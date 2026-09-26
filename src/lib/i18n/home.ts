@@ -25,8 +25,11 @@ export interface HomeTranslation {
     eyebrow: string;
     heading: string;
     text: string;
+    referencesLabel: string;
+    references: string[];
     steps: { number: string; title: string; text: string }[];
     cta: string;
+    ctaNote: string;
   };
   values: { eyebrow: string; heading: string; items: { title: string; text: string }[] };
   story: {
@@ -71,7 +74,7 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
     },
     paths: {
       eyebrow: "dois caminhos, uma memória",
-      heading: "Como queres que a tua parede fale?",
+      heading: "Uma coleção já feita, ou uma memória só tua.",
       signature: {
         eyebrow: "prints autorais",
         heading: "Escolhe uma das nossas coleções.",
@@ -95,6 +98,14 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
       eyebrow: "prints personalizados",
       heading: "Como nasce um print personalizado.",
       text: "Não é um configurador. É uma conversa sobre o lugar, a memória ou a sensação que queres na parede.",
+      referencesLabel: "Podes começar por qualquer coisa:",
+      references: [
+        "uma foto",
+        "uma cor",
+        "um lugar",
+        "um objeto com história",
+        "uma sensação difícil de explicar",
+      ],
       steps: [
         {
           number: "01",
@@ -108,11 +119,17 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
         },
         {
           number: "03",
+          title: "Aprovas antes de finalizarmos",
+          text: "Vês o print em traço e cor antes de seguir para a impressão. Ajustamos o que for preciso.",
+        },
+        {
+          number: "04",
           title: "Chega à tua parede",
           text: "O teu print, feito à tua medida, pronto para pertencer.",
         },
       ],
       cta: "Pedir o meu print personalizado",
+      ctaNote: "Sem compromisso. É só uma conversa.",
     },
     values: {
       eyebrow: "a marca",
@@ -176,7 +193,7 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
     },
     paths: {
       eyebrow: "two paths, one memory",
-      heading: "How do you want your wall to speak?",
+      heading: "A collection already made, or a memory that's only yours.",
       signature: {
         eyebrow: "signature prints",
         heading: "Choose one of our collections.",
@@ -200,6 +217,14 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
       eyebrow: "custom prints",
       heading: "How a custom print comes to life.",
       text: "It's not a configurator. It's a conversation about the place, the memory or the feeling you want on your wall.",
+      referencesLabel: "You can start with anything:",
+      references: [
+        "a photo",
+        "a colour",
+        "a place",
+        "an object with history",
+        "a feeling that's hard to explain",
+      ],
       steps: [
         {
           number: "01",
@@ -213,11 +238,17 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
         },
         {
           number: "03",
+          title: "You approve before we finalise",
+          text: "You'll see the print in line and colour before it goes to print. We adjust whatever's needed.",
+        },
+        {
+          number: "04",
           title: "It arrives at your wall",
           text: "Your print, made just for you, ready to belong.",
         },
       ],
       cta: "Request my custom print",
+      ctaNote: "No commitment. It's just a conversation.",
     },
     values: {
       eyebrow: "the brand",
@@ -281,7 +312,7 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
     },
     paths: {
       eyebrow: "dos caminos, un recuerdo",
-      heading: "¿Cómo quieres que hable tu pared?",
+      heading: "Una colección ya hecha, o un recuerdo que solo es tuyo.",
       signature: {
         eyebrow: "prints de autor",
         heading: "Elige una de nuestras colecciones.",
@@ -305,6 +336,14 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
       eyebrow: "prints personalizados",
       heading: "Cómo nace un print personalizado.",
       text: "No es un configurador. Es una conversación sobre el lugar, el recuerdo o la sensación que quieres en tu pared.",
+      referencesLabel: "Puedes empezar por cualquier cosa:",
+      references: [
+        "una foto",
+        "un color",
+        "un lugar",
+        "un objeto con historia",
+        "una sensación difícil de explicar",
+      ],
       steps: [
         {
           number: "01",
@@ -318,11 +357,17 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
         },
         {
           number: "03",
+          title: "Apruebas antes de finalizar",
+          text: "Ves el print en trazo y color antes de pasar a la impresión. Ajustamos lo que haga falta.",
+        },
+        {
+          number: "04",
           title: "Llega a tu pared",
           text: "Tu print, hecho a tu medida, listo para pertenecer.",
         },
       ],
       cta: "Pedir mi print personalizado",
+      ctaNote: "Sin compromiso. Es solo una conversación.",
     },
     values: {
       eyebrow: "la marca",

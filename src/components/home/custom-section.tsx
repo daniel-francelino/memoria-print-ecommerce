@@ -1,11 +1,18 @@
-import { DoodleLeaf, DoodleSun, DoodleVase } from "@/components/doodles";
+import { DoodleLeaf, DoodleStar, DoodleSun, DoodleVase } from "@/components/doodles";
 import { FadeIn } from "@/components/motion/fade-in";
 import { MotionLink } from "@/components/motion/motion-link";
 import { whatsappUrl } from "@/lib/contact";
 import type { CommonTranslation } from "@/lib/i18n/common";
 import type { HomeTranslation } from "@/lib/i18n/home";
 
-const stepIcons = [DoodleSun, DoodleVase, DoodleLeaf];
+const stepIcons = [DoodleSun, DoodleVase, DoodleStar, DoodleLeaf];
+const referenceAccents = [
+  "text-azul",
+  "text-cacto",
+  "text-amarelo",
+  "text-argila",
+  "text-terracota",
+];
 
 export function CustomSection({ t, tc }: { t: HomeTranslation["custom"]; tc: CommonTranslation }) {
   return (
@@ -17,8 +24,19 @@ export function CustomSection({ t, tc }: { t: HomeTranslation["custom"]; tc: Com
             {t.heading}
           </h2>
           <p className="mt-5 text-lg leading-relaxed text-tinta-suave">{t.text}</p>
+          <div className="mt-6 flex flex-wrap items-center gap-2">
+            <span className="mr-1 text-sm font-medium text-tinta-suave">{t.referencesLabel}</span>
+            {t.references.map((reference, i) => (
+              <span
+                key={reference}
+                className={`font-hand rounded-full border border-borda bg-areia-clara px-3 py-1 text-base ${referenceAccents[i % referenceAccents.length]}`}
+              >
+                {reference}
+              </span>
+            ))}
+          </div>
         </FadeIn>
-        <div className="mt-14 grid gap-12 sm:grid-cols-3">
+        <div className="mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           {stepIcons.map((Icon, i) => {
             const step = t.steps[i];
             if (!step) return null;
@@ -41,6 +59,7 @@ export function CustomSection({ t, tc }: { t: HomeTranslation["custom"]; tc: Com
           >
             {t.cta}
           </MotionLink>
+          <p className="mt-3 text-sm text-tinta-suave">{t.ctaNote}</p>
         </div>
       </div>
     </section>
