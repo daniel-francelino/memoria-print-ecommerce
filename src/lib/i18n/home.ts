@@ -1,0 +1,360 @@
+import type { Language } from "@/lib/language";
+
+export interface HomeTranslation {
+  hero: {
+    eyebrow: string;
+    titleTop: string;
+    titleBottomPre: string;
+    titleHighlight: string;
+    subtitle: string;
+    subtitle2: string;
+    ctaPrimary: string;
+    ctaSecondary: string;
+    imageAlt: string;
+    caption: string;
+  };
+  manifesto: { line1: string; line2: string; text: string };
+  paths: {
+    eyebrow: string;
+    heading: string;
+    signature: { eyebrow: string; heading: string; text: string; cta: string };
+    custom: { eyebrow: string; heading: string; text: string; cta: string };
+  };
+  collections: { eyebrow: string; heading: string; text: string; viewAll: string };
+  custom: {
+    eyebrow: string;
+    heading: string;
+    text: string;
+    steps: { number: string; title: string; text: string }[];
+    cta: string;
+  };
+  values: { eyebrow: string; heading: string; items: { title: string; text: string }[] };
+  story: {
+    eyebrow: string;
+    heading: string;
+    paragraph1: string;
+    paragraph2: string;
+    imageAlt: string;
+    caption: string;
+  };
+  quote: string;
+  finalCta: {
+    heading1: string;
+    heading2: string;
+    text: string;
+    ctaSignature: string;
+    ctaCustom: string;
+  };
+}
+
+export const homeTranslations: Record<Language, HomeTranslation> = {
+  pt: {
+    hero: {
+      eyebrow: "arte nascida de memórias",
+      titleTop: "A luz do nordeste,",
+      titleBottomPre: "na parede da",
+      titleHighlight: "tua sala",
+      subtitle:
+        "A Memoria Print transforma memórias, lugares e sensações em arte para a tua parede. Não para decorar.",
+      subtitle2: "Para pertencer.",
+      ctaPrimary: "Escolher a minha memória",
+      ctaSecondary: "Conhecer a história",
+      imageAlt:
+        "Sala quente e habitada com prints da Memoria Print na parede, em luz natural de fim de tarde",
+      caption: "chega a casa",
+    },
+    manifesto: {
+      line1: "Não vendemos quadros.",
+      line2: "Vendemos o sentimento de chegar a casa.",
+      text: "Cada print nasce de uma memória, de um lugar, de uma sensação que merecia não ser esquecida. Escolhido com intenção. Feito para ficar.",
+    },
+    paths: {
+      eyebrow: "dois caminhos, uma memória",
+      heading: "Como queres que a tua parede fale?",
+      signature: {
+        eyebrow: "prints autorais",
+        heading: "Escolhe uma das nossas coleções.",
+        text: "Três territórios já traduzidos em traço e cor — o litoral, o deserto, o artesanal. Prontos para escolher, prontos para ficar.",
+        cta: "Ver a coleção",
+      },
+      custom: {
+        eyebrow: "prints personalizados",
+        heading: "Ou traz a tua própria memória.",
+        text: "Uma foto, um lugar, uma sensação que só é tua. Nós traduzimo-la para a linguagem da Memoria Print.",
+        cta: "Pedir o meu print",
+      },
+    },
+    collections: {
+      eyebrow: "coleções autorais",
+      heading: "Cada print nasce de um lugar.",
+      text: "Três territórios inspiram cada peça — e traduzem a luz, o silêncio e o calor do nordeste brasileiro. Já prontos, à espera da tua parede.",
+      viewAll: "Ver o catálogo completo",
+    },
+    custom: {
+      eyebrow: "prints personalizados",
+      heading: "Como nasce um print personalizado.",
+      text: "Não é um configurador. É uma conversa — sobre o lugar, a memória ou a sensação que queres na parede.",
+      steps: [
+        {
+          number: "01",
+          title: "Conta-nos a tua memória",
+          text: "Uma foto, um lugar, uma sensação — o que for mais teu.",
+        },
+        {
+          number: "02",
+          title: "Nós traduzimo-la",
+          text: "A curadoria da Memoria Print transforma isso em traço, cor e composição.",
+        },
+        {
+          number: "03",
+          title: "Chega à tua parede",
+          text: "O teu print, feito à tua medida, pronto para pertencer.",
+        },
+      ],
+      cta: "Pedir o meu print personalizado",
+    },
+    values: {
+      eyebrow: "a marca",
+      heading: "Escolher o que está nas tuas paredes é escolher o que queres lembrar.",
+      items: [
+        {
+          title: "Memória como matéria-prima",
+          text: "Nada nasce de tendências. Cada peça nasce de um lugar real, de algo sentido.",
+        },
+        {
+          title: "Minimalismo afetivo",
+          text: "Menos elementos, mais sentimento. O que fica, pesa mais.",
+        },
+        {
+          title: "Slow living",
+          text: "Contra a decoração descartável. Feito para durar — visual, emocional e fisicamente.",
+        },
+      ],
+    },
+    story: {
+      eyebrow: "a nossa história",
+      heading: "Nasceu de uma vontade simples: a de não deixar escapar certas sensações.",
+      paragraph1:
+        "Há momentos que a fotografia não consegue guardar. A luz da tarde numa praia do nordeste. O cheiro do sal misturado com terra quente. O silêncio colorido de uma feira de artesanato.",
+      paragraph2:
+        "A Memoria Print nasceu para transformar esses momentos em arte. Não para os reproduzir — mas para os eternizar numa linguagem que qualquer pessoa, em qualquer casa do mundo, possa sentir na parede.",
+      imageAlt:
+        "Prateleira de madeira com prints apoiados, cerâmicas artesanais e livros, em luz quente de janela",
+      caption: "paredes que dizem algo verdadeiro",
+    },
+    quote: "Cada parede tem uma história à espera de ser contada.",
+    finalCta: {
+      heading1: "Há uma memória à espera",
+      heading2: "de ganhar moldura.",
+      text: "Uma das nossas coleções, ou a tua própria memória — a escolha é tua.",
+      ctaSignature: "Ver os prints autorais",
+      ctaCustom: "Pedir um print personalizado",
+    },
+  },
+  en: {
+    hero: {
+      eyebrow: "art born from memories",
+      titleTop: "The light of the northeast,",
+      titleBottomPre: "on the wall of",
+      titleHighlight: "your living room",
+      subtitle:
+        "Memoria Print turns memories, places and feelings into art for your wall. Not to decorate.",
+      subtitle2: "To belong.",
+      ctaPrimary: "Choose my memory",
+      ctaSecondary: "Discover our story",
+      imageAlt:
+        "Warm, lived-in living room with Memoria Print prints on the wall, in natural late-afternoon light",
+      caption: "coming home",
+    },
+    manifesto: {
+      line1: "We don't sell frames.",
+      line2: "We sell the feeling of coming home.",
+      text: "Every print is born from a memory, a place, a feeling that deserved not to be forgotten. Chosen with intention. Made to stay.",
+    },
+    paths: {
+      eyebrow: "two paths, one memory",
+      heading: "How do you want your wall to speak?",
+      signature: {
+        eyebrow: "signature prints",
+        heading: "Choose one of our collections.",
+        text: "Three territories already translated into line and colour — the coast, the desert, the handmade. Ready to choose, ready to stay.",
+        cta: "See the collection",
+      },
+      custom: {
+        eyebrow: "custom prints",
+        heading: "Or bring your own memory.",
+        text: "A photo, a place, a feeling that's only yours. We translate it into the language of Memoria Print.",
+        cta: "Request my print",
+      },
+    },
+    collections: {
+      eyebrow: "signature collections",
+      heading: "Every print is born from a place.",
+      text: "Three territories inspire each piece — translating the light, the silence and the warmth of Brazil's northeast. Already made, waiting for your wall.",
+      viewAll: "See the full catalogue",
+    },
+    custom: {
+      eyebrow: "custom prints",
+      heading: "How a custom print comes to life.",
+      text: "It's not a configurator. It's a conversation — about the place, the memory or the feeling you want on your wall.",
+      steps: [
+        {
+          number: "01",
+          title: "Tell us your memory",
+          text: "A photo, a place, a feeling — whatever is most yours.",
+        },
+        {
+          number: "02",
+          title: "We translate it",
+          text: "Memoria Print's curation turns it into line, colour and composition.",
+        },
+        {
+          number: "03",
+          title: "It arrives at your wall",
+          text: "Your print, made just for you, ready to belong.",
+        },
+      ],
+      cta: "Request my custom print",
+    },
+    values: {
+      eyebrow: "the brand",
+      heading: "Choosing what's on your walls is choosing what you want to remember.",
+      items: [
+        {
+          title: "Memory as raw material",
+          text: "Nothing here is born from trends. Every piece is born from a real place, from something felt.",
+        },
+        {
+          title: "Emotional minimalism",
+          text: "Fewer elements, more feeling. What remains, weighs more.",
+        },
+        {
+          title: "Slow living",
+          text: "Against disposable decor. Made to last — visually, emotionally and physically.",
+        },
+      ],
+    },
+    story: {
+      eyebrow: "our story",
+      heading: "It was born from a simple wish: not to let certain feelings slip away.",
+      paragraph1:
+        "There are moments photography can't fully keep. The afternoon light on a northeastern beach. The smell of salt mixed with warm earth. The colourful silence of a craft fair.",
+      paragraph2:
+        "Memoria Print was born to turn those moments into art. Not to reproduce them — but to make them lasting, in a language that anyone, in any home in the world, can feel on their wall.",
+      imageAlt:
+        "Wooden shelf with prints leaning against it, handmade ceramics and books, in warm window light",
+      caption: "walls that say something true",
+    },
+    quote: "Every wall has a story waiting to be told.",
+    finalCta: {
+      heading1: "There's a memory waiting",
+      heading2: "to be framed.",
+      text: "One of our collections, or your own memory — the choice is yours.",
+      ctaSignature: "See the signature prints",
+      ctaCustom: "Request a custom print",
+    },
+  },
+  es: {
+    hero: {
+      eyebrow: "arte nacido de recuerdos",
+      titleTop: "La luz del nordeste,",
+      titleBottomPre: "en la pared de",
+      titleHighlight: "tu salón",
+      subtitle:
+        "Memoria Print transforma recuerdos, lugares y sensaciones en arte para tu pared. No para decorar.",
+      subtitle2: "Para pertenecer.",
+      ctaPrimary: "Elegir mi recuerdo",
+      ctaSecondary: "Conocer la historia",
+      imageAlt:
+        "Sala cálida y habitada con prints de Memoria Print en la pared, con luz natural de última hora de la tarde",
+      caption: "llegar a casa",
+    },
+    manifesto: {
+      line1: "No vendemos cuadros.",
+      line2: "Vendemos la sensación de llegar a casa.",
+      text: "Cada print nace de un recuerdo, de un lugar, de una sensación que merecía no ser olvidada. Elegido con intención. Hecho para quedarse.",
+    },
+    paths: {
+      eyebrow: "dos caminos, un recuerdo",
+      heading: "¿Cómo quieres que hable tu pared?",
+      signature: {
+        eyebrow: "prints de autor",
+        heading: "Elige una de nuestras colecciones.",
+        text: "Tres territorios ya traducidos en trazo y color — el litoral, el desierto, lo artesanal. Listos para elegir, listos para quedarse.",
+        cta: "Ver la colección",
+      },
+      custom: {
+        eyebrow: "prints personalizados",
+        heading: "O trae tu propio recuerdo.",
+        text: "Una foto, un lugar, una sensación que solo es tuya. Nosotros la traducimos al lenguaje de Memoria Print.",
+        cta: "Pedir mi print",
+      },
+    },
+    collections: {
+      eyebrow: "colecciones de autor",
+      heading: "Cada print nace de un lugar.",
+      text: "Tres territorios inspiran cada pieza — y traducen la luz, el silencio y el calor del nordeste brasileño. Ya listos, esperando tu pared.",
+      viewAll: "Ver el catálogo completo",
+    },
+    custom: {
+      eyebrow: "prints personalizados",
+      heading: "Cómo nace un print personalizado.",
+      text: "No es un configurador. Es una conversación — sobre el lugar, el recuerdo o la sensación que quieres en tu pared.",
+      steps: [
+        {
+          number: "01",
+          title: "Cuéntanos tu recuerdo",
+          text: "Una foto, un lugar, una sensación — lo que sea más tuyo.",
+        },
+        {
+          number: "02",
+          title: "Nosotros lo traducimos",
+          text: "La curaduría de Memoria Print lo transforma en trazo, color y composición.",
+        },
+        {
+          number: "03",
+          title: "Llega a tu pared",
+          text: "Tu print, hecho a tu medida, listo para pertenecer.",
+        },
+      ],
+      cta: "Pedir mi print personalizado",
+    },
+    values: {
+      eyebrow: "la marca",
+      heading: "Elegir lo que hay en tus paredes es elegir lo que quieres recordar.",
+      items: [
+        {
+          title: "La memoria como materia prima",
+          text: "Nada nace de tendencias. Cada pieza nace de un lugar real, de algo sentido.",
+        },
+        {
+          title: "Minimalismo afectivo",
+          text: "Menos elementos, más sentimiento. Lo que queda, pesa más.",
+        },
+        {
+          title: "Slow living",
+          text: "Contra la decoración desechable. Hecho para durar — visual, emocional y físicamente.",
+        },
+      ],
+    },
+    story: {
+      eyebrow: "nuestra historia",
+      heading: "Nació de un deseo simple: el de no dejar escapar ciertas sensaciones.",
+      paragraph1:
+        "Hay momentos que la fotografía no logra guardar. La luz de la tarde en una playa del nordeste. El olor a sal mezclado con tierra caliente. El silencio colorido de una feria de artesanía.",
+      paragraph2:
+        "Memoria Print nació para transformar esos momentos en arte. No para reproducirlos — sino para eternizarlos en un lenguaje que cualquier persona, en cualquier casa del mundo, pueda sentir en la pared.",
+      imageAlt:
+        "Estantería de madera con prints apoyados, cerámicas artesanales y libros, con luz cálida de ventana",
+      caption: "paredes que dicen algo verdadero",
+    },
+    quote: "Cada pared tiene una historia esperando ser contada.",
+    finalCta: {
+      heading1: "Hay un recuerdo esperando",
+      heading2: "ganar un marco.",
+      text: "Una de nuestras colecciones, o tu propio recuerdo — la elección es tuya.",
+      ctaSignature: "Ver los prints de autor",
+      ctaCustom: "Pedir un print personalizado",
+    },
+  },
+};

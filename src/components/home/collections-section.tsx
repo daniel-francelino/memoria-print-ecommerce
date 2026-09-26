@@ -1,0 +1,50 @@
+import { PrintCard } from "@/components/print-card";
+import { prints } from "@/data/prints";
+import { whatsappUrl } from "@/lib/contact";
+import type { CommonTranslation } from "@/lib/i18n/common";
+import type { HomeTranslation } from "@/lib/i18n/home";
+import type { Language } from "@/lib/language";
+
+export function CollectionsSection({
+  t,
+  tc,
+  language,
+}: {
+  t: HomeTranslation["collections"];
+  tc: CommonTranslation;
+  language: Language;
+}) {
+  return (
+    <section id="collections" className="scroll-mt-24 px-6 py-24 lg:py-32">
+      <div className="mx-auto max-w-6xl">
+        <div className="max-w-2xl">
+          <p className="font-hand text-2xl text-terracota">{t.eyebrow}</p>
+          <h2 className="mt-3 font-display text-4xl font-semibold tracking-tight text-tinta sm:text-5xl">
+            {t.heading}
+          </h2>
+          <p className="mt-5 text-lg leading-relaxed text-tinta-suave">{t.text}</p>
+        </div>
+        <div className="mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
+          {prints.map((print, i) => (
+            <PrintCard
+              key={print.id}
+              print={print}
+              language={language}
+              rotateClass={i % 2 === 0 ? "sm:-rotate-1" : "sm:rotate-1"}
+              ctaLabel={tc.printCta}
+              ctaHref={whatsappUrl(tc.whatsapp.perPrint(print.translations[language].title))}
+            />
+          ))}
+        </div>
+        <div className="mt-14 text-center">
+          <a
+            href="/catalogo"
+            className="text-sm font-semibold text-terracota underline decoration-amarelo decoration-2 underline-offset-4 transition-colors hover:text-terracota-escura"
+          >
+            {t.viewAll}
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}

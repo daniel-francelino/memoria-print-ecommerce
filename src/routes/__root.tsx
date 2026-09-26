@@ -91,6 +91,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "Prints decorativos inspirados na luz do litoral nordestino, no deserto e no artesanal brasileiro. Não para decorar. Para pertencer.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "Memoria Print" },
+      { property: "og:locale", content: "pt_PT" },
+      { property: "og:locale:alternate", content: "en_US" },
+      { property: "og:locale:alternate", content: "es_ES" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
@@ -115,7 +119,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    // Português é a língua principal da marca; o seletor de idioma no
+    // header atualiza este atributo no cliente assim que deteta a
+    // preferência do visitante (ver src/lib/language.ts).
+    <html lang="pt">
       <head>
         <HeadContent />
       </head>
