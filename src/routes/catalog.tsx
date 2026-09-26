@@ -17,13 +17,13 @@ const OG_IMAGE_URL = new URL(printLitoral, SITE_URL).href;
 export const Route = createFileRoute("/catalog")({
   head: () => ({
     meta: [
-      { title: "Catálogo de prints — Memoria Print" },
+      { title: "Memoria Print: Catálogo de prints" },
       {
         name: "description",
         content:
           "Todos os prints autorais da Memoria Print: o litoral, o deserto e a caatinga, o artesanal. Escolhe o teu, ou pede uma versão personalizada.",
       },
-      { property: "og:title", content: "Catálogo de prints — Memoria Print" },
+      { property: "og:title", content: "Memoria Print: Catálogo de prints" },
       {
         property: "og:description",
         content:

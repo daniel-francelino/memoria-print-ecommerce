@@ -75,7 +75,7 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
       signature: {
         eyebrow: "prints autorais",
         heading: "Escolhe uma das nossas coleções.",
-        text: "Três territórios já traduzidos em traço e cor — o litoral, o deserto, o artesanal. Prontos para escolher, prontos para ficar.",
+        text: "Três territórios já traduzidos em traço e cor: o litoral, o deserto, o artesanal. Prontos para escolher, prontos para ficar.",
         cta: "Ver a coleção",
       },
       custom: {
@@ -88,18 +88,18 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
     collections: {
       eyebrow: "coleções autorais",
       heading: "Cada print nasce de um lugar.",
-      text: "Três territórios inspiram cada peça — e traduzem a luz, o silêncio e o calor do nordeste brasileiro. Já prontos, à espera da tua parede.",
+      text: "Três territórios inspiram cada peça. Traduzem a luz, o silêncio e o calor do nordeste brasileiro. Já prontos, à espera da tua parede.",
       viewAll: "Ver o catálogo completo",
     },
     custom: {
       eyebrow: "prints personalizados",
       heading: "Como nasce um print personalizado.",
-      text: "Não é um configurador. É uma conversa — sobre o lugar, a memória ou a sensação que queres na parede.",
+      text: "Não é um configurador. É uma conversa sobre o lugar, a memória ou a sensação que queres na parede.",
       steps: [
         {
           number: "01",
           title: "Conta-nos a tua memória",
-          text: "Uma foto, um lugar, uma sensação — o que for mais teu.",
+          text: "Uma foto, um lugar, uma sensação: o que for mais teu.",
         },
         {
           number: "02",
@@ -128,7 +128,7 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
         },
         {
           title: "Slow living",
-          text: "Contra a decoração descartável. Feito para durar — visual, emocional e fisicamente.",
+          text: "Contra a decoração descartável. Feito para durar: visual, emocional e fisicamente.",
         },
       ],
     },
@@ -138,9 +138,9 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
       paragraph1:
         "Há momentos que a fotografia não consegue guardar. A luz da tarde numa praia do nordeste. O cheiro do sal misturado com terra quente. O silêncio colorido de uma feira de artesanato.",
       paragraph2:
-        "A Memoria Print nasceu para transformar esses momentos em arte. Não para os reproduzir — mas para os eternizar numa linguagem que qualquer pessoa, em qualquer casa do mundo, possa sentir na parede.",
+        "A Memoria Print nasceu para transformar esses momentos em arte. Não para os reproduzir, mas para os eternizar numa linguagem que qualquer pessoa, em qualquer casa do mundo, possa sentir na parede.",
       paragraph3:
-        "Cada peça começa nalgum lugar impreciso — uma referência encontrada, uma textura testada, a sugestão de uma ferramenta nova. Isso nunca é o que interessa. O que interessa é o que fica depois de escolher, de recusar, de ajustar traço a traço até a imagem deixar de ser de qualquer pessoa. Chamamos-lhe curadoria. É esse cuidado — não a ferramenta — que faz um print pertencer à Memoria Print.",
+        "Cada peça começa nalgum lugar impreciso: uma referência encontrada, uma textura testada, a sugestão de uma ferramenta nova. Isso nunca é o que interessa. O que interessa é o que fica depois de escolher, de recusar, de ajustar traço a traço até a imagem deixar de ser de qualquer pessoa. Chamamos-lhe curadoria. É esse cuidado, não a ferramenta, que faz um print pertencer à Memoria Print.",
       imageAlt:
         "Prateleira de madeira com prints apoiados, cerâmicas artesanais e livros, em luz quente de janela",
       caption: "paredes que dizem algo verdadeiro",
@@ -149,7 +149,7 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
     finalCta: {
       heading1: "Há uma memória à espera",
       heading2: "de ganhar moldura.",
-      text: "Uma das nossas coleções, ou a tua própria memória — a escolha é tua.",
+      text: "Uma das nossas coleções, ou a tua própria memória: a escolha é tua.",
       ctaSignature: "Ver prints",
       ctaCustom: "Pedir um print personalizado",
     },
@@ -180,7 +180,7 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
       signature: {
         eyebrow: "signature prints",
         heading: "Choose one of our collections.",
-        text: "Three territories already translated into line and colour — the coast, the desert, the handmade. Ready to choose, ready to stay.",
+        text: "Three territories already translated into line and colour: the coast, the desert, the handmade. Ready to choose, ready to stay.",
         cta: "See the collection",
       },
       custom: {
@@ -193,18 +193,18 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
     collections: {
       eyebrow: "signature collections",
       heading: "Every print is born from a place.",
-      text: "Three territories inspire each piece — translating the light, the silence and the warmth of Brazil's northeast. Already made, waiting for your wall.",
+      text: "Three territories inspire each piece. They translate the light, the silence and the warmth of Brazil's northeast. Already made, waiting for your wall.",
       viewAll: "See the full catalogue",
     },
     custom: {
       eyebrow: "custom prints",
       heading: "How a custom print comes to life.",
-      text: "It's not a configurator. It's a conversation — about the place, the memory or the feeling you want on your wall.",
+      text: "It's not a configurator. It's a conversation about the place, the memory or the feeling you want on your wall.",
       steps: [
         {
           number: "01",
           title: "Tell us your memory",
-          text: "A photo, a place, a feeling — whatever is most yours.",
+          text: "A photo, a place, a feeling: whatever is most yours.",
         },
         {
           number: "02",
@@ -233,7 +233,7 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
         },
         {
           title: "Slow living",
-          text: "Against disposable decor. Made to last — visually, emotionally and physically.",
+          text: "Against disposable decor. Made to last: visually, emotionally and physically.",
         },
       ],
     },
@@ -243,9 +243,9 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
       paragraph1:
         "There are moments photography can't fully keep. The afternoon light on a northeastern beach. The smell of salt mixed with warm earth. The colourful silence of a craft fair.",
       paragraph2:
-        "Memoria Print was born to turn those moments into art. Not to reproduce them — but to make them lasting, in a language that anyone, in any home in the world, can feel on their wall.",
+        "Memoria Print was born to turn those moments into art. Not to reproduce them, but to make them lasting, in a language that anyone, in any home in the world, can feel on their wall.",
       paragraph3:
-        "Every piece starts somewhere imprecise — a reference we found, a texture we tried, a suggestion from some new tool. That's never what matters. What matters is what's left after choosing, rejecting, adjusting line by line, until the image stops belonging to anyone else. We call it curation. It's that care — not the tool — that makes a print belong to Memoria Print.",
+        "Every piece starts somewhere imprecise: a reference we found, a texture we tried, a suggestion from some new tool. That's never what matters. What matters is what's left after choosing, rejecting, adjusting line by line, until the image stops belonging to anyone else. We call it curation. It's that care, not the tool, that makes a print belong to Memoria Print.",
       imageAlt:
         "Wooden shelf with prints leaning against it, handmade ceramics and books, in warm window light",
       caption: "walls that say something true",
@@ -254,7 +254,7 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
     finalCta: {
       heading1: "There's a memory waiting",
       heading2: "to be framed.",
-      text: "One of our collections, or your own memory — the choice is yours.",
+      text: "One of our collections, or your own memory: the choice is yours.",
       ctaSignature: "See prints",
       ctaCustom: "Request a custom print",
     },
@@ -285,7 +285,7 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
       signature: {
         eyebrow: "prints de autor",
         heading: "Elige una de nuestras colecciones.",
-        text: "Tres territorios ya traducidos en trazo y color — el litoral, el desierto, lo artesanal. Listos para elegir, listos para quedarse.",
+        text: "Tres territorios ya traducidos en trazo y color: el litoral, el desierto, lo artesanal. Listos para elegir, listos para quedarse.",
         cta: "Ver la colección",
       },
       custom: {
@@ -298,18 +298,18 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
     collections: {
       eyebrow: "colecciones de autor",
       heading: "Cada print nace de un lugar.",
-      text: "Tres territorios inspiran cada pieza — y traducen la luz, el silencio y el calor del nordeste brasileño. Ya listos, esperando tu pared.",
+      text: "Tres territorios inspiran cada pieza. Traducen la luz, el silencio y el calor del nordeste brasileño. Ya listos, esperando tu pared.",
       viewAll: "Ver el catálogo completo",
     },
     custom: {
       eyebrow: "prints personalizados",
       heading: "Cómo nace un print personalizado.",
-      text: "No es un configurador. Es una conversación — sobre el lugar, el recuerdo o la sensación que quieres en tu pared.",
+      text: "No es un configurador. Es una conversación sobre el lugar, el recuerdo o la sensación que quieres en tu pared.",
       steps: [
         {
           number: "01",
           title: "Cuéntanos tu recuerdo",
-          text: "Una foto, un lugar, una sensación — lo que sea más tuyo.",
+          text: "Una foto, un lugar, una sensación: lo que sea más tuyo.",
         },
         {
           number: "02",
@@ -338,7 +338,7 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
         },
         {
           title: "Slow living",
-          text: "Contra la decoración desechable. Hecho para durar — visual, emocional y físicamente.",
+          text: "Contra la decoración desechable. Hecho para durar: visual, emocional y físicamente.",
         },
       ],
     },
@@ -348,9 +348,9 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
       paragraph1:
         "Hay momentos que la fotografía no logra guardar. La luz de la tarde en una playa del nordeste. El olor a sal mezclado con tierra caliente. El silencio colorido de una feria de artesanía.",
       paragraph2:
-        "Memoria Print nació para transformar esos momentos en arte. No para reproducirlos — sino para eternizarlos en un lenguaje que cualquier persona, en cualquier casa del mundo, pueda sentir en la pared.",
+        "Memoria Print nació para transformar esos momentos en arte. No para reproducirlos, sino para eternizarlos en un lenguaje que cualquier persona, en cualquier casa del mundo, pueda sentir en la pared.",
       paragraph3:
-        "Cada pieza empieza en algún lugar impreciso — una referencia encontrada, una textura probada, la sugerencia de una herramienta nueva. Eso nunca es lo que importa. Lo que importa es lo que queda después de elegir, de rechazar, de ajustar trazo a trazo, hasta que la imagen deja de pertenecer a cualquier otra persona. A eso le llamamos curaduría. Es ese cuidado — no la herramienta — lo que hace que un print pertenezca a Memoria Print.",
+        "Cada pieza empieza en algún lugar impreciso: una referencia encontrada, una textura probada, la sugerencia de una herramienta nueva. Eso nunca es lo que importa. Lo que importa es lo que queda después de elegir, de rechazar, de ajustar trazo a trazo, hasta que la imagen deja de pertenecer a cualquier otra persona. A eso le llamamos curaduría. Es ese cuidado, no la herramienta, lo que hace que un print pertenezca a Memoria Print.",
       imageAlt:
         "Estantería de madera con prints apoyados, cerámicas artesanales y libros, con luz cálida de ventana",
       caption: "paredes que dicen algo verdadero",
@@ -359,7 +359,7 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
     finalCta: {
       heading1: "Hay un recuerdo esperando",
       heading2: "ganar un marco.",
-      text: "Una de nuestras colecciones, o tu propio recuerdo — la elección es tuya.",
+      text: "Una de nuestras colecciones, o tu propio recuerdo: la elección es tuya.",
       ctaSignature: "Ver prints",
       ctaCustom: "Pedir un print personalizado",
     },

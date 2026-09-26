@@ -79,14 +79,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Memoria Print — Arte mural nascida de memórias" },
+      { title: "Memoria Print: Arte mural nascida de memórias" },
       {
         name: "description",
         content:
           "Prints decorativos inspirados na luz do litoral nordestino, no deserto e no artesanal brasileiro. Não para decorar. Para pertencer.",
       },
       { name: "author", content: "Memoria Print" },
-      { property: "og:title", content: "Memoria Print — Arte mural nascida de memórias" },
+      { property: "og:title", content: "Memoria Print: Arte mural nascida de memórias" },
       {
         property: "og:description",
         content:

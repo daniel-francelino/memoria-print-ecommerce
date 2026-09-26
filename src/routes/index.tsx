@@ -21,13 +21,13 @@ const OG_IMAGE_URL = new URL(heroSala, SITE_URL).href;
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Memoria Print — Há memórias à espera de uma parede" },
+      { title: "Memoria Print: Há memórias à espera de uma parede" },
       {
         name: "description",
         content:
           "Prints autorais e personalizados nascidos de memórias: a luz do litoral nordestino, o deserto, o artesanal. Não é sobre preencher espaço. É sobre guardar tempo.",
       },
-      { property: "og:title", content: "Memoria Print — Há memórias à espera de uma parede" },
+      { property: "og:title", content: "Memoria Print: Há memórias à espera de uma parede" },
       {
         property: "og:description",
         content:
