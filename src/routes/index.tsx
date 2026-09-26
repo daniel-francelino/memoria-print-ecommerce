@@ -204,7 +204,7 @@ function Index() {
       <header className="sticky top-0 z-50 border-b border-borda/70 bg-areia/90 backdrop-blur-sm">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <a href="#" className="flex items-center">
-            <img src={logoAsset.url} alt="Memoria Print" className="h-11 w-auto" />
+            <img src={logoAsset.url} alt="Memoria Print" className="h-14 w-auto" />
           </a>
           <nav className="hidden items-center gap-8 text-sm font-medium text-tinta-suave md:flex">
             <a href="#colecoes" className="transition-colors hover:text-terracota">
@@ -429,7 +429,7 @@ function Index() {
       <footer className="border-t border-borda px-6 py-14">
         <div className="mx-auto flex max-w-6xl flex-col items-center gap-8 text-center md:flex-row md:justify-between md:text-left">
           <div>
-            <img src={logoAsset.url} alt="Memoria Print" className="mx-auto h-12 w-auto md:mx-0" />
+            <img src={logoAsset.url} alt="Memoria Print" className="mx-auto h-16 w-auto md:mx-0" />
             <p className="mt-3 text-sm text-tinta-suave">
               Arte mural nascida de memórias. Feita com intenção.
             </p>
