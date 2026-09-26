@@ -20,7 +20,7 @@ export function PathsSection({ t }: { t: HomeTranslation["paths"] }) {
             </h3>
             <p className="mt-3 leading-relaxed text-tinta-suave">{t.signature.text}</p>
             <a
-              href="/catalogo"
+              href="/catalog"
               className="mt-6 inline-block rounded-full bg-terracota px-6 py-2.5 text-sm font-semibold text-areia transition-colors hover:bg-terracota-escura"
             >
               {t.signature.cta}

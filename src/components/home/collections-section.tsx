@@ -38,7 +38,7 @@ export function CollectionsSection({
         </div>
         <div className="mt-14 text-center">
           <a
-            href="/catalogo"
+            href="/catalog"
             className="text-sm font-semibold text-terracota underline decoration-amarelo decoration-2 underline-offset-4 transition-colors hover:text-terracota-escura"
           >
             {t.viewAll}

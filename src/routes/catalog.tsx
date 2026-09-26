@@ -12,7 +12,7 @@ import printLitoral from "@/assets/print-litoral.jpg";
 
 const OG_IMAGE_URL = new URL(printLitoral, SITE_URL).href;
 
-export const Route = createFileRoute("/catalogo")({
+export const Route = createFileRoute("/catalog")({
   head: () => ({
     meta: [
       { title: "Catálogo de prints — Memoria Print" },
@@ -28,17 +28,17 @@ export const Route = createFileRoute("/catalogo")({
           "Todos os prints autorais da Memoria Print: o litoral, o deserto e a caatinga, o artesanal. Escolhe o teu, ou pede uma versão personalizada.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: `${SITE_URL}/catalogo` },
+      { property: "og:url", content: `${SITE_URL}/catalog` },
       { property: "og:image", content: OG_IMAGE_URL },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:image", content: OG_IMAGE_URL },
     ],
-    links: [{ rel: "canonical", href: `${SITE_URL}/catalogo` }],
+    links: [{ rel: "canonical", href: `${SITE_URL}/catalog` }],
   }),
-  component: Catalogo,
+  component: Catalog,
 });
 
-function Catalogo() {
+function Catalog() {
   const { language, setLanguage } = useLanguage();
   const tc = commonTranslations[language];
   const t = catalogTranslations[language];

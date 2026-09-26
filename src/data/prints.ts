@@ -19,7 +19,7 @@ export interface PrintItem {
 
 /**
  * Signature print catalogue. Single source of truth: used by both the
- * home page teaser ("Collections" section) and the /catalogo page.
+ * home page teaser ("Collections" section) and the /catalog page.
  * No API — new pieces are simply added here.
  */
 export const prints: PrintItem[] = [

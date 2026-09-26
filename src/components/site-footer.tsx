@@ -12,7 +12,7 @@ export function SiteFooter({ t }: { t: CommonTranslation }) {
           <p className="mt-3 text-sm text-tinta-suave">{t.footerTagline}</p>
         </div>
         <nav className="flex flex-wrap items-center justify-center gap-6 text-sm font-medium text-tinta-suave">
-          <a href="/catalogo" className="transition-colors hover:text-terracota">
+          <a href="/catalog" className="transition-colors hover:text-terracota">
             {t.nav.collections}
           </a>
           <a href="/#custom" className="transition-colors hover:text-terracota">

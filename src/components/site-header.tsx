@@ -20,7 +20,7 @@ export function SiteHeader({
         </a>
         <div className="flex items-center gap-3 sm:gap-6">
           <nav className="hidden items-center gap-8 text-sm font-medium text-tinta-suave md:flex">
-            <a href="/catalogo" className="transition-colors hover:text-terracota">
+            <a href="/catalog" className="transition-colors hover:text-terracota">
               {t.nav.collections}
             </a>
             <a href="/#custom" className="transition-colors hover:text-terracota">
