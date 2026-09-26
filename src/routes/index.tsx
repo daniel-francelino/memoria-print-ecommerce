@@ -21,17 +21,17 @@ const OG_IMAGE_URL = new URL(heroSala, SITE_URL).href;
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Memoria Print — A luz do nordeste, na tua parede" },
+      { title: "Memoria Print — Há memórias à espera de uma parede" },
       {
         name: "description",
         content:
-          "Prints decorativos nascidos de memórias: a luz do litoral nordestino, o deserto, o artesanal. Não vendemos quadros. Vendemos o sentimento de chegar a casa.",
+          "Prints autorais e personalizados nascidos de memórias: a luz do litoral nordestino, o deserto, o artesanal. Não é sobre preencher espaço. É sobre guardar tempo.",
       },
-      { property: "og:title", content: "Memoria Print — A luz do nordeste, na tua parede" },
+      { property: "og:title", content: "Memoria Print — Há memórias à espera de uma parede" },
       {
         property: "og:description",
         content:
-          "Prints decorativos nascidos de memórias: a luz do litoral nordestino, o deserto, o artesanal. Não vendemos quadros. Vendemos o sentimento de chegar a casa.",
+          "Prints autorais e personalizados nascidos de memórias: a luz do litoral nordestino, o deserto, o artesanal. Não é sobre preencher espaço. É sobre guardar tempo.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: SITE_URL },

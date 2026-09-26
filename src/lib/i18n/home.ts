@@ -52,9 +52,9 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
   pt: {
     hero: {
       eyebrow: "arte nascida de memórias",
-      titleTop: "A luz do nordeste,",
-      titleBottomPre: "na parede da",
-      titleHighlight: "tua sala",
+      titleTop: "Há memórias",
+      titleBottomPre: "à espera de uma",
+      titleHighlight: "parede",
       subtitle:
         "A Memoria Print transforma memórias, lugares e sensações em arte para a tua parede. Não para decorar.",
       subtitle2: "Para pertencer.",
@@ -65,8 +65,8 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
       caption: "chega a casa",
     },
     manifesto: {
-      line1: "Não vendemos quadros.",
-      line2: "Vendemos o sentimento de chegar a casa.",
+      line1: "Não é sobre preencher espaço.",
+      line2: "É sobre guardar tempo.",
       text: "Cada print nasce de uma memória, de um lugar, de uma sensação que merecia não ser esquecida. Escolhido com intenção. Feito para ficar.",
     },
     paths: {
@@ -157,9 +157,9 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
   en: {
     hero: {
       eyebrow: "art born from memories",
-      titleTop: "The light of the northeast,",
-      titleBottomPre: "on the wall of",
-      titleHighlight: "your living room",
+      titleTop: "There are memories",
+      titleBottomPre: "waiting for a",
+      titleHighlight: "wall",
       subtitle:
         "Memoria Print turns memories, places and feelings into art for your wall. Not to decorate.",
       subtitle2: "To belong.",
@@ -170,8 +170,8 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
       caption: "coming home",
     },
     manifesto: {
-      line1: "We don't sell frames.",
-      line2: "We sell the feeling of coming home.",
+      line1: "It's not about filling space.",
+      line2: "It's about keeping time.",
       text: "Every print is born from a memory, a place, a feeling that deserved not to be forgotten. Chosen with intention. Made to stay.",
     },
     paths: {
@@ -262,9 +262,9 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
   es: {
     hero: {
       eyebrow: "arte nacido de recuerdos",
-      titleTop: "La luz del nordeste,",
-      titleBottomPre: "en la pared de",
-      titleHighlight: "tu salón",
+      titleTop: "Hay recuerdos",
+      titleBottomPre: "esperando una",
+      titleHighlight: "pared",
       subtitle:
         "Memoria Print transforma recuerdos, lugares y sensaciones en arte para tu pared. No para decorar.",
       subtitle2: "Para pertenecer.",
@@ -275,8 +275,8 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
       caption: "llegar a casa",
     },
     manifesto: {
-      line1: "No vendemos cuadros.",
-      line2: "Vendemos la sensación de llegar a casa.",
+      line1: "No es sobre llenar espacio.",
+      line2: "Es sobre guardar tiempo.",
       text: "Cada print nace de un recuerdo, de un lugar, de una sensación que merecía no ser olvidada. Elegido con intención. Hecho para quedarse.",
     },
     paths: {
