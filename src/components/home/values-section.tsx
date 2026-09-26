@@ -24,9 +24,7 @@ export function ValuesSection({ t }: { t: HomeTranslation["values"] }) {
             return (
               <div key={item.title}>
                 <media.icon className={`w-12 ${media.accentClass}`} />
-                <h3 className="mt-5 font-display text-xl font-semibold text-tinta">
-                  {item.title}
-                </h3>
+                <h3 className="mt-5 font-display text-xl font-semibold text-tinta">{item.title}</h3>
                 <p className="mt-2 leading-relaxed text-tinta-suave">{item.text}</p>
               </div>
             );

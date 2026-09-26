@@ -78,9 +78,7 @@ function Catalog() {
           <h2 className="mt-6 font-display text-3xl font-semibold tracking-tight text-tinta sm:text-4xl">
             {t.custom.heading}
           </h2>
-          <p className="mx-auto mt-4 max-w-md leading-relaxed text-tinta-suave">
-            {t.custom.text}
-          </p>
+          <p className="mx-auto mt-4 max-w-md leading-relaxed text-tinta-suave">{t.custom.text}</p>
           <a
             href={whatsappUrl(tc.whatsapp.custom)}
             target="_blank"

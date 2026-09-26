@@ -5,13 +5,7 @@ import type { HomeTranslation } from "@/lib/i18n/home";
 
 const stepIcons = [DoodleSun, DoodleVase, DoodleLeaf];
 
-export function CustomSection({
-  t,
-  tc,
-}: {
-  t: HomeTranslation["custom"];
-  tc: CommonTranslation;
-}) {
+export function CustomSection({ t, tc }: { t: HomeTranslation["custom"]; tc: CommonTranslation }) {
   return (
     <section id="custom" className="scroll-mt-24 border-t border-borda/70 px-6 py-24 lg:py-32">
       <div className="mx-auto max-w-6xl">
@@ -30,9 +24,7 @@ export function CustomSection({
               <div key={step.title} className="relative">
                 <p className="font-hand text-3xl text-terracota">{step.number}</p>
                 <Icon className="mt-2 w-10 text-cacto" />
-                <h3 className="mt-4 font-display text-xl font-semibold text-tinta">
-                  {step.title}
-                </h3>
+                <h3 className="mt-4 font-display text-xl font-semibold text-tinta">{step.title}</h3>
                 <p className="mt-2 leading-relaxed text-tinta-suave">{step.text}</p>
               </div>
             );
