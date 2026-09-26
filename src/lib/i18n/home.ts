@@ -164,8 +164,8 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
     },
     quote: "Cada parede tem uma história à espera de ser contada.",
     finalCta: {
-      heading1: "Há uma memória à espera",
-      heading2: "de ganhar moldura.",
+      heading1: "A tua parede",
+      heading2: "está à tua espera.",
       text: "Uma das nossas coleções, ou a tua própria memória: a escolha é tua.",
       ctaSignature: "Ver prints",
       ctaCustom: "Pedir um print personalizado",
@@ -283,8 +283,8 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
     },
     quote: "Every wall has a story waiting to be told.",
     finalCta: {
-      heading1: "There's a memory waiting",
-      heading2: "to be framed.",
+      heading1: "Your wall",
+      heading2: "is waiting for you.",
       text: "One of our collections, or your own memory: the choice is yours.",
       ctaSignature: "See prints",
       ctaCustom: "Request a custom print",
@@ -402,8 +402,8 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
     },
     quote: "Cada pared tiene una historia esperando ser contada.",
     finalCta: {
-      heading1: "Hay un recuerdo esperando",
-      heading2: "ganar un marco.",
+      heading1: "Tu pared",
+      heading2: "te está esperando.",
       text: "Una de nuestras colecciones, o tu propio recuerdo: la elección es tuya.",
       ctaSignature: "Ver prints",
       ctaCustom: "Pedir un print personalizado",
