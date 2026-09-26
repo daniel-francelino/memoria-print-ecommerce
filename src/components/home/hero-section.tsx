@@ -2,7 +2,7 @@ import { DoodleDots, DoodleStar, DoodleWave } from "@/components/doodles";
 import { FadeIn } from "@/components/motion/fade-in";
 import { MotionLink } from "@/components/motion/motion-link";
 import type { HomeTranslation } from "@/lib/i18n/home";
-import heroSala from "@/assets/hero-sala.jpg";
+import heroSala from "@/assets/hero-sala.png";
 
 export function HeroSection({ t }: { t: HomeTranslation["hero"] }) {
   return (

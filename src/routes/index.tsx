@@ -14,7 +14,7 @@ import { SITE_URL } from "@/lib/contact";
 import { commonTranslations } from "@/lib/i18n/common";
 import { homeTranslations } from "@/lib/i18n/home";
 import { useLanguage } from "@/lib/language";
-import heroSala from "@/assets/hero-sala.jpg";
+import heroSala from "@/assets/hero-sala.png";
 
 const OG_IMAGE_URL = new URL(heroSala, SITE_URL).href;
 

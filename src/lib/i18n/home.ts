@@ -61,7 +61,7 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
       ctaPrimary: "Escolher a minha memória",
       ctaSecondary: "Conhecer a história",
       imageAlt:
-        "Sala quente e habitada com prints da Memoria Print na parede, em luz natural de fim de tarde",
+        "Pátio ensolarado com uma prateleira de cerâmicas artesanais, um cacto e uma almofada tecida, em luz quente de tarde",
       caption: "chega a casa",
     },
     manifesto: {
@@ -166,7 +166,7 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
       ctaPrimary: "Choose my memory",
       ctaSecondary: "Discover our story",
       imageAlt:
-        "Warm, lived-in living room with Memoria Print prints on the wall, in natural late-afternoon light",
+        "Sun-drenched patio with a shelf of handmade ceramics, a cactus and a woven cushion, in warm afternoon light",
       caption: "coming home",
     },
     manifesto: {
@@ -271,7 +271,7 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
       ctaPrimary: "Elegir mi recuerdo",
       ctaSecondary: "Conocer la historia",
       imageAlt:
-        "Sala cálida y habitada con prints de Memoria Print en la pared, con luz natural de última hora de la tarde",
+        "Patio soleado con una estantería de cerámicas artesanales, un cactus y un cojín tejido, con luz cálida de tarde",
       caption: "llegar a casa",
     },
     manifesto: {
