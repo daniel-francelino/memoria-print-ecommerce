@@ -30,6 +30,7 @@ export function StorySection({ t }: { t: HomeTranslation["story"] }) {
           </h2>
           <p className="mt-6 leading-relaxed text-tinta-suave">{t.paragraph1}</p>
           <p className="mt-4 leading-relaxed text-tinta-suave">{t.paragraph2}</p>
+          <p className="mt-4 leading-relaxed text-tinta-suave">{t.paragraph3}</p>
         </FadeIn>
       </div>
     </section>

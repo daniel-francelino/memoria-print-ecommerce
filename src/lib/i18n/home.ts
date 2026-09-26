@@ -34,6 +34,7 @@ export interface HomeTranslation {
     heading: string;
     paragraph1: string;
     paragraph2: string;
+    paragraph3: string;
     imageAlt: string;
     caption: string;
   };
@@ -138,6 +139,8 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
         "Há momentos que a fotografia não consegue guardar. A luz da tarde numa praia do nordeste. O cheiro do sal misturado com terra quente. O silêncio colorido de uma feira de artesanato.",
       paragraph2:
         "A Memoria Print nasceu para transformar esses momentos em arte. Não para os reproduzir — mas para os eternizar numa linguagem que qualquer pessoa, em qualquer casa do mundo, possa sentir na parede.",
+      paragraph3:
+        "Cada peça começa nalgum lugar impreciso — uma referência encontrada, uma textura testada, a sugestão de uma ferramenta nova. Isso nunca é o que interessa. O que interessa é o que fica depois de escolher, de recusar, de ajustar traço a traço até a imagem deixar de ser de qualquer pessoa. Chamamos-lhe curadoria. É esse cuidado — não a ferramenta — que faz um print pertencer à Memoria Print.",
       imageAlt:
         "Prateleira de madeira com prints apoiados, cerâmicas artesanais e livros, em luz quente de janela",
       caption: "paredes que dizem algo verdadeiro",
@@ -241,6 +244,8 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
         "There are moments photography can't fully keep. The afternoon light on a northeastern beach. The smell of salt mixed with warm earth. The colourful silence of a craft fair.",
       paragraph2:
         "Memoria Print was born to turn those moments into art. Not to reproduce them — but to make them lasting, in a language that anyone, in any home in the world, can feel on their wall.",
+      paragraph3:
+        "Every piece starts somewhere imprecise — a reference we found, a texture we tried, a suggestion from some new tool. That's never what matters. What matters is what's left after choosing, rejecting, adjusting line by line, until the image stops belonging to anyone else. We call it curation. It's that care — not the tool — that makes a print belong to Memoria Print.",
       imageAlt:
         "Wooden shelf with prints leaning against it, handmade ceramics and books, in warm window light",
       caption: "walls that say something true",
@@ -344,6 +349,8 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
         "Hay momentos que la fotografía no logra guardar. La luz de la tarde en una playa del nordeste. El olor a sal mezclado con tierra caliente. El silencio colorido de una feria de artesanía.",
       paragraph2:
         "Memoria Print nació para transformar esos momentos en arte. No para reproducirlos — sino para eternizarlos en un lenguaje que cualquier persona, en cualquier casa del mundo, pueda sentir en la pared.",
+      paragraph3:
+        "Cada pieza empieza en algún lugar impreciso — una referencia encontrada, una textura probada, la sugerencia de una herramienta nueva. Eso nunca es lo que importa. Lo que importa es lo que queda después de elegir, de rechazar, de ajustar trazo a trazo, hasta que la imagen deja de pertenecer a cualquier otra persona. A eso le llamamos curaduría. Es ese cuidado — no la herramienta — lo que hace que un print pertenezca a Memoria Print.",
       imageAlt:
         "Estantería de madera con prints apoyados, cerámicas artesanales y libros, con luz cálida de ventana",
       caption: "paredes que dicen algo verdadero",
