@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { Globe, Instagram, MessageCircle } from "lucide-react";
 import logoAsset from "@/assets/logo-memoria.png.asset.json";
 import heroSala from "@/assets/hero-sala.jpg";
 import prateleira from "@/assets/prateleira.jpg";
@@ -27,6 +28,24 @@ export const Route = createFileRoute("/")({
   }),
   component: Index,
 });
+
+/* ---------- Contacto: encomendas via WhatsApp ---------- */
+
+const WHATSAPP_NUMBER = "351926855686";
+
+function whatsappUrl(mensagem: string) {
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(mensagem)}`;
+}
+
+const WHATSAPP_URL = whatsappUrl("Olá! Gostava de saber mais sobre os prints da Memoria Print.");
+const WHATSAPP_URL_AUTORAL = whatsappUrl(
+  "Olá! Gostava de saber mais sobre os prints autorais da Memoria Print.",
+);
+const WHATSAPP_URL_PERSONALIZADO = whatsappUrl(
+  "Olá! Quero encomendar um print personalizado com a minha memória.",
+);
+const INSTAGRAM_URL = "https://www.instagram.com/memoriaprint_/";
+const SITE_URL = "https://memoriaprint.pt";
 
 /* ---------- Doodles: o vocabulário visual da marca ---------- */
 
@@ -176,6 +195,27 @@ const colecoes = [
   },
 ];
 
+const passosPersonalizado = [
+  {
+    icone: DoodleSun,
+    numero: "01",
+    titulo: "Conta-nos a tua memória",
+    texto: "Uma foto, um lugar, uma sensação — o que for mais teu.",
+  },
+  {
+    icone: DoodleVase,
+    numero: "02",
+    titulo: "Nós traduzimo-la",
+    texto: "A curadoria da Memoria Print transforma isso em traço, cor e composição.",
+  },
+  {
+    icone: DoodleLeaf,
+    numero: "03",
+    titulo: "Chega à tua parede",
+    texto: "O teu print, feito à tua medida, pronto para pertencer.",
+  },
+];
+
 const valores = [
   {
     icone: DoodleSun,
@@ -210,6 +250,9 @@ function Index() {
             <a href="#colecoes" className="transition-colors hover:text-terracota">
               Coleções
             </a>
+            <a href="#personalizado" className="transition-colors hover:text-terracota">
+              Personalizado
+            </a>
             <a href="#valores" className="transition-colors hover:text-terracota">
               A marca
             </a>
@@ -218,7 +261,7 @@ function Index() {
             </a>
           </nav>
           <a
-            href="#colecoes"
+            href="#caminhos"
             className="rounded-full bg-terracota px-5 py-2.5 text-sm font-semibold text-areia transition-colors hover:bg-terracota-escura"
           >
             Ver prints
@@ -249,8 +292,8 @@ function Index() {
             <p className="mt-1 font-display text-xl italic text-tinta">Para pertencer.</p>
             <div className="mt-10 flex flex-wrap items-center gap-5">
               <a
-                href="#colecoes"
-                className="rounded-full bg-terracota px-8 py-3.5 text-base font-semibold text-areia shadow-[0_12px_30px_-12px] shadow-terracota/50 transition-colors hover:bg-terracota-escura"
+                href="#caminhos"
+                className="rounded-full bg-terracota px-8 py-3.5 text-base font-semibold text-areia transition-colors hover:bg-terracota-escura"
               >
                 Escolher a minha memória
               </a>
@@ -296,23 +339,74 @@ function Index() {
         </div>
       </section>
 
-      {/* Coleções */}
+      {/* Dois caminhos */}
+      <section id="caminhos" className="scroll-mt-24 bg-areia-clara px-6 py-24 lg:py-32">
+        <div className="mx-auto max-w-6xl">
+          <div className="max-w-2xl">
+            <p className="font-hand text-2xl text-terracota">dois caminhos, uma memória</p>
+            <h2 className="mt-3 font-display text-4xl font-semibold tracking-tight text-tinta sm:text-5xl">
+              Como queres que a tua parede fale?
+            </h2>
+          </div>
+          <div className="mt-14 grid gap-8 md:grid-cols-2">
+            <div className="paper-grain relative rounded-[2rem] rounded-bl-[3rem] border border-borda bg-areia p-8 shadow-[6px_8px_0_0] shadow-argila/25 sm:-rotate-1">
+              <DoodleVase className="w-11 text-argila" />
+              <p className="font-hand mt-4 text-xl text-argila">prints autorais</p>
+              <h3 className="mt-2 font-display text-2xl font-semibold text-tinta">
+                Escolhe uma das nossas coleções.
+              </h3>
+              <p className="mt-3 leading-relaxed text-tinta-suave">
+                Três territórios já traduzidos em traço e cor — o litoral, o deserto, o
+                artesanal. Prontos para escolher, prontos para ficar.
+              </p>
+              <a
+                href="#colecoes"
+                className="mt-6 inline-block rounded-full bg-terracota px-6 py-2.5 text-sm font-semibold text-areia transition-colors hover:bg-terracota-escura"
+              >
+                Ver a coleção
+              </a>
+            </div>
+            <div className="paper-grain relative rounded-[2rem] rounded-tr-[3rem] border border-borda bg-areia p-8 shadow-[6px_8px_0_0] shadow-azul/20 sm:rotate-1">
+              <DoodleWave className="w-11 text-azul" />
+              <p className="font-hand mt-4 text-xl text-azul">prints personalizados</p>
+              <h3 className="mt-2 font-display text-2xl font-semibold text-tinta">
+                Ou traz a tua própria memória.
+              </h3>
+              <p className="mt-3 leading-relaxed text-tinta-suave">
+                Uma foto, um lugar, uma sensação que só é tua. Nós traduzimo-la para a
+                linguagem da Memoria Print.
+              </p>
+              <a
+                href="#personalizado"
+                className="mt-6 inline-block rounded-full bg-terracota px-6 py-2.5 text-sm font-semibold text-areia transition-colors hover:bg-terracota-escura"
+              >
+                Pedir o meu print
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Coleções autorais */}
       <section id="colecoes" className="scroll-mt-24 px-6 py-24 lg:py-32">
         <div className="mx-auto max-w-6xl">
           <div className="max-w-2xl">
-            <p className="font-hand text-2xl text-terracota">coleções</p>
+            <p className="font-hand text-2xl text-terracota">coleções autorais</p>
             <h2 className="mt-3 font-display text-4xl font-semibold tracking-tight text-tinta sm:text-5xl">
               Cada print nasce de um lugar.
             </h2>
             <p className="mt-5 text-lg leading-relaxed text-tinta-suave">
-              Quatro territórios inspiram cada peça — e traduzem a luz, o silêncio e o calor do
-              nordeste brasileiro.
+              Três territórios inspiram cada peça — e traduzem a luz, o silêncio e o calor do
+              nordeste brasileiro. Já prontos, à espera da tua parede.
             </p>
           </div>
           <div className="mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
-            {colecoes.map((c) => (
-              <article key={c.titulo} className="group">
-                <div className="rounded-3xl bg-areia-clara p-4 shadow-[0_20px_45px_-25px] shadow-argila/40 transition-transform duration-300 group-hover:-translate-y-1.5">
+            {colecoes.map((c, i) => (
+              <article
+                key={c.titulo}
+                className={`group ${i % 2 === 0 ? "sm:-rotate-1" : "sm:rotate-1"}`}
+              >
+                <div className="paper-grain relative rounded-[1.75rem] border border-borda bg-areia-clara p-4 shadow-[6px_8px_0_0] shadow-argila/25 transition-transform duration-300 group-hover:-translate-y-1.5">
                   <div className="overflow-hidden rounded-2xl">
                     <img
                       src={c.img}
@@ -327,8 +421,55 @@ function Index() {
                 <h3 className="mt-6 font-display text-2xl font-semibold text-tinta">{c.titulo}</h3>
                 <p className="mt-2 leading-relaxed text-tinta-suave">{c.texto}</p>
                 <p className={`font-hand mt-3 text-xl ${c.cor}`}>{c.nota}</p>
+                <a
+                  href={whatsappUrl(`Olá! Quero saber mais sobre o print "${c.titulo}".`)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 inline-block text-sm font-semibold text-terracota underline decoration-amarelo decoration-2 underline-offset-4 transition-colors hover:text-terracota-escura"
+                >
+                  Quero este print
+                </a>
               </article>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Como nasce um print personalizado */}
+      <section
+        id="personalizado"
+        className="scroll-mt-24 border-t border-borda/70 px-6 py-24 lg:py-32"
+      >
+        <div className="mx-auto max-w-6xl">
+          <div className="max-w-2xl">
+            <p className="font-hand text-2xl text-azul">prints personalizados</p>
+            <h2 className="mt-3 font-display text-4xl font-semibold tracking-tight text-tinta sm:text-5xl">
+              Como nasce um print personalizado.
+            </h2>
+            <p className="mt-5 text-lg leading-relaxed text-tinta-suave">
+              Não é um configurador. É uma conversa — sobre o lugar, a memória ou a sensação
+              que queres na parede.
+            </p>
+          </div>
+          <div className="mt-14 grid gap-12 sm:grid-cols-3">
+            {passosPersonalizado.map((p) => (
+              <div key={p.titulo} className="relative">
+                <p className="font-hand text-3xl text-terracota">{p.numero}</p>
+                <p.icone className="mt-2 w-10 text-cacto" />
+                <h3 className="mt-4 font-display text-xl font-semibold text-tinta">{p.titulo}</h3>
+                <p className="mt-2 leading-relaxed text-tinta-suave">{p.texto}</p>
+              </div>
+            ))}
+          </div>
+          <div className="mt-14 text-center">
+            <a
+              href={WHATSAPP_URL_PERSONALIZADO}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-block rounded-full bg-terracota px-8 py-3.5 text-base font-semibold text-areia transition-colors hover:bg-terracota-escura"
+            >
+              Pedir o meu print personalizado
+            </a>
           </div>
         </div>
       </section>
@@ -414,14 +555,26 @@ function Index() {
             de ganhar moldura.
           </h2>
           <p className="mx-auto mt-5 max-w-md text-areia/85">
-            Quando estiveres pronta, ela está aqui.
+            Uma das nossas coleções, ou a tua própria memória — a escolha é tua.
           </p>
-          <a
-            href="#colecoes"
-            className="mt-9 inline-block rounded-full bg-areia px-8 py-3.5 text-base font-semibold text-terracota transition-colors hover:bg-areia-clara"
-          >
-            Ver os prints
-          </a>
+          <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
+            <a
+              href={WHATSAPP_URL_AUTORAL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-block rounded-full bg-areia px-8 py-3.5 text-base font-semibold text-terracota transition-colors hover:bg-areia-clara"
+            >
+              Ver os prints autorais
+            </a>
+            <a
+              href={WHATSAPP_URL_PERSONALIZADO}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-block rounded-full border-2 border-areia px-8 py-3.5 text-base font-semibold text-areia transition-colors hover:bg-areia/10"
+            >
+              Pedir um print personalizado
+            </a>
+          </div>
         </div>
       </section>
 
@@ -438,6 +591,9 @@ function Index() {
             <a href="#colecoes" className="transition-colors hover:text-terracota">
               Coleções
             </a>
+            <a href="#personalizado" className="transition-colors hover:text-terracota">
+              Personalizado
+            </a>
             <a href="#valores" className="transition-colors hover:text-terracota">
               A marca
             </a>
@@ -445,9 +601,35 @@ function Index() {
               A história
             </a>
           </nav>
-          <p className="text-sm text-tinta-suave">
-            @memoriaprint · Juazeiro do Norte · CE
-          </p>
+          <div className="flex flex-col items-center gap-2 text-sm font-medium text-tinta-suave md:items-end">
+            <a
+              href={INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 transition-colors hover:text-terracota"
+            >
+              <Instagram className="h-4 w-4" aria-hidden="true" />
+              @memoriaprint_
+            </a>
+            <a
+              href={SITE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 transition-colors hover:text-terracota"
+            >
+              <Globe className="h-4 w-4" aria-hidden="true" />
+              memoriaprint.pt
+            </a>
+            <a
+              href={WHATSAPP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 transition-colors hover:text-terracota"
+            >
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              +351 926 855 686
+            </a>
+          </div>
         </div>
       </footer>
     </div>
