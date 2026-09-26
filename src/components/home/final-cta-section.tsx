@@ -26,9 +26,7 @@ export function FinalCtaSection({
         <p className="mx-auto mt-5 max-w-md text-areia/85">{t.text}</p>
         <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
           <MotionLink
-            href={whatsappUrl(tc.whatsapp.signature)}
-            target="_blank"
-            rel="noopener noreferrer"
+            href="/catalog"
             className="inline-block rounded-full bg-areia px-8 py-3.5 text-base font-semibold text-terracota transition-colors hover:bg-areia-clara"
           >
             {t.ctaSignature}

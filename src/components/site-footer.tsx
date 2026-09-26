@@ -1,4 +1,5 @@
-import { Globe, Instagram, Mail, MessageCircle } from "lucide-react";
+import { Globe, Instagram, Mail } from "lucide-react";
+import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
 import logoAsset from "@/assets/logo-memoria.png.asset.json";
 import { EMAIL_ADDRESS, INSTAGRAM_URL, SITE_URL, whatsappUrl } from "@/lib/contact";
 import type { CommonTranslation } from "@/lib/i18n/common";
@@ -50,7 +51,7 @@ export function SiteFooter({ t }: { t: CommonTranslation }) {
             rel="noopener noreferrer"
             className="flex items-center gap-2 transition-colors hover:text-terracota"
           >
-            <MessageCircle className="h-4 w-4" aria-hidden="true" />
+            <WhatsAppIcon className="h-4 w-4" />
             +351 926 855 686
           </a>
           <a
