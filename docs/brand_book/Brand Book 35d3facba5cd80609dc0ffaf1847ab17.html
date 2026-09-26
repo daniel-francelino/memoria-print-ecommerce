@@ -1,0 +1,799 @@
+<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8"/><title>Brand Book</title><meta name="data-notion-page-icon" content="📔"/><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Ctext%20y%3D%22.9em%22%20font-size%3D%2290%22%3E%F0%9F%93%94%3C%2Ftext%3E%3C%2Fsvg%3E"/><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	display: block;
+	position: relative;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	overflow: hidden;
+	max-height: 4.5em;
+	word-break: break-word;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style><style>@import url('https://cdn.jsdelivr.net/npm/katex@0.16.25/dist/katex-swap.min.css')</style></head><body><article id="35d3facb-a5cd-8060-9dc0-ffaf1847ab17" class="page sans" data-notion-page-icon="📔"><header><img class="page-cover-image" src="ChatGPT_Image_11_de_mai._de_2026_10_37_07.png" style="object-position:center 50%"/><div class="page-header-icon page-header-icon-with-cover"><span class="icon" data-emoji="📔"></span></div><h1 class="page-title" dir="auto">Brand Book</h1><p class="page-description" dir="auto"></p></header><div class="page-body"><h2 id="35d3facb-a5cd-8015-b59a-c19609edbc1e" class="" dir="auto">1. Visão Geral da Marca</h2><p id="35d3facb-a5cd-80a0-bd56-de4414be9fd2" class="" dir="auto">A Memoria Print é uma marca de arte mural e prints decorativos fundada numa crença simples: os espaços que habitamos devem contar a história de quem somos.<br/><br/>Cada peça nasce de uma memória, de um lugar, de uma sensação que merecia não ser esquecida. Não de uma tendência. Não de um algoritmo. De algo verdadeiramente sentido.<br/>A marca bebe da luz intensa e das cores vivas do litoral nordestino brasileiro, da beleza silenciosa do deserto e da caatinga, da imperfeição do artesanal e da filosofia do slow living — e traduz tudo isso em ilustrações orgânicas, paletas quentes e composições que respiram.<br/><br/>A Memoria Print não vende quadros.<br/><br/>Vende atmosfera. Vende sentimento. Vende memória com moldura.</p><hr id="35d3facb-a5cd-8060-9d42-e3ecb04efdd7" dir="auto"/><h1 id="35d3facb-a5cd-8078-971e-edbfe921b288" class="" dir="auto">2. Propósito da Marca</h1><p id="35d3facb-a5cd-80b1-8717-d90f95c41467" class="" dir="auto">A Memoria Print existe para transformar memórias e emoções em arte que as pessoas queiram ter nas suas paredes todos os dias.<br/><br/>Vivemos numa época em que as imagens passam rápido demais para serem sentidas. Os feeds rolam, os momentos somem e os espaços onde vivemos ficam cada vez mais genéricos. A Memoria Print vai na direção contrária.<br/><br/>Acreditamos que cada parede é uma oportunidade de dizer algo verdadeiro. Que a arte não precisa de ser cara ou intimidante para ser significativa. Que uma ilustração bem escolhida pode mudar a energia inteira de um ambiente — e fazer uma pessoa sentir, toda vez que olha para ela, que está em casa.<br/><br/>É por isso que criamos prints que nascem de lugares reais, de sensações reais e de memórias reais. Inspirados pela luz e pela vida do litoral nordestino, pela textura do artesanal e pela filosofia de viver com intenção.<br/><br/>Não para decorar.<br/><br/>Para pertencer.</p><hr id="35d3facb-a5cd-8049-8a24-f147b9a84f66" dir="auto"/><h1 id="35d3facb-a5cd-8054-827f-ea53979155db" class="" dir="auto">3. Missão</h1><p id="35d3facb-a5cd-80da-a1da-de686e4fbfad" class="" dir="auto">Criar arte mural acessível, emocionalmente honesta e visualmente distinta — que ajude pessoas a transformar os seus espaços em reflexos da sua identidade, das suas memórias e dos lugares que as marcaram.<br/><br/>Fazemo-lo através de ilustrações orgânicas inspiradas na luz e no cultural, na textura do que é feito à mão e na crença de que a beleza do dia a dia começa em casa.</p><hr id="35d3facb-a5cd-80bd-98b5-da3ea871d9af" dir="auto"/><h1 id="35d3facb-a5cd-8037-b790-e1ab5793d23b" class="" dir="auto">4. Visão</h1><p id="35d3facb-a5cd-8057-a0e6-c74147696ca6" class="" dir="auto">Ser a marca que as pessoas pensam primeiro quando querem preencher uma parede com algo que realmente signifique alguma coisa.<br/><br/>Não a maior. A mais sentida.<br/><br/>Queremos construir uma comunidade de pessoas que vivem com intenção, que decoram com personalidade e que reconhecem num print da Memoria Print não apenas um quadro bonito — mas um pedaço de algo que já sentiram, que já viram ou que sempre quiseram lembrar.</p><hr id="35d3facb-a5cd-8029-a773-c584e34d28ff" dir="auto"/><h1 id="35d3facb-a5cd-803d-9858-d12e991b3a3c" class="" dir="auto">5. Valores da Marca</h1><p id="35d3facb-a5cd-8019-b1e6-e7f70ced75d7" class="" dir="auto"><strong>Memória como Matéria-Prima</strong><br/>Cada peça nasce de um lugar real, de uma sensação vivida, de uma imagem que ficou. Não criamos por tendência. Criamos por lembrança.</p><p id="35d3facb-a5cd-8090-a736-f9b44f4a1840" class="" dir="auto"><strong>Humanização dos Espaços</strong><br/>Acreditamos que um espaço só se torna um lar quando tem personalidade. A nossa arte existe para ajudar as pessoas a transformar quatro paredes em algo que pareça verdadeiramente delas.</p><p id="35d3facb-a5cd-80cd-8b51-fbdaa8d0aec3" class="" dir="auto"><strong>Minimalismo Afetivo</strong><br/>Menos elementos, mais sentimento. As nossas composições são intencionalmente simples — para que o que fica tenha ainda mais peso emocional.</p><p id="35d3facb-a5cd-806a-a648-d6eaeb87497a" class="" dir="auto"><strong>Arte Acessível</strong><br/>Arte boa não deve ser exclusiva de galerias ou de quem tem muito dinheiro. A Memoria Print existe para levar beleza com significado a casas reais, de pessoas reais.</p><p id="35d3facb-a5cd-8077-b9cd-d670c16a307d" class="" dir="auto"><strong>Slow Living</strong><br/>Somos contra a decoração descartável e a velocidade do consumo rápido. Cada print é feito para durar — visualmente, emocionalmente e fisicamente.</p><hr id="35d3facb-a5cd-807f-9ef7-eacebab1fe36" dir="auto"/><h1 id="35d3facb-a5cd-8095-b3f9-ca5a45419ab9" class="" dir="auto">6. Personalidade da Marca</h1><p id="35d3facb-a5cd-805c-9d6c-fd12ece4246d" class="" dir="auto">A Memoria Print é curadora antes de ser criadora. Tem o olho treinado para reconhecer o que emociona, o que dura e o que transforma um espaço — e a sensibilidade para transformar isso em arte que as pessoas queiram ter nas suas paredes.</p><p id="35d3facb-a5cd-8025-918c-fade105c1ed4" class="" dir="auto">É uma marca que fala baixo — mas o que diz fica.</p><p id="35d3facb-a5cd-805b-8a2a-c999e215762a" class="" dir="auto"><strong>Em adjetivos:</strong><br/>Curatorial · Acolhedora · Nostálgica · Humana · Orgânica · Inspiradora · Intencional · Autêntica</p><p id="35d3facb-a5cd-80f2-9fec-fb231f967a06" class="" dir="auto"><strong>Se a Memoria Print fosse uma pessoa, seria:</strong></p><p id="35d3facb-a5cd-80ca-89e8-d09c73feec7f" class="" dir="auto">Uma curadora criativa de 28 anos criada no litoral nordestino. Alguém que não pinta, mas que sabe exatamente o que pendurar numa parede e porquê.</p><p id="35d3facb-a5cd-804c-8f53-f02eed264c92" class="" dir="auto">Passa horas a pesquisar referências visuais, a afinar paletas, a encontrar o print certo para o sentimento certo. Tem um olho aguçado para a estética e uma sensibilidade rara para perceber o que toca as pessoas emocionalmente.</p><p id="35d3facb-a5cd-806f-a956-ea35e33b5739" class="" dir="auto">Vive num apartamento com paredes curadas ao detalhe — cada peça escolhida com intenção. Bebe café devagar. Acredita que decorar é um ato de autoconhecimento. Que escolher o que tens nas tuas paredes é escolher o que queres lembrar todos os dias.</p><p id="35d3facb-a5cd-808d-b2a0-f3b8fc3489fb" class="" dir="auto">Não cria por impulso. Escolhe com propósito.</p><hr id="35d3facb-a5cd-809f-b8c7-c1ec7aa61a62" dir="auto"/><h1 id="35d3facb-a5cd-8051-b3b7-e195b5cb004c" class="" dir="auto">7. Arquétipo da Marca</h1><p id="35d3facb-a5cd-80ca-8415-ede41ae42f12" class="" dir="auto"><strong>Arquétipo Principal — O Criador</strong></p><p id="35d3facb-a5cd-80e0-8863-d913526bed89" class="" dir="auto">O Criador não precisa de fazer com as mãos para criar com intenção. A Memoria Print cria significado — pesquisa, seleciona, refina e combina até que cada print diga exatamente o que precisa de dizer.</p><p id="35d3facb-a5cd-80e2-98ff-c60f55e0c83f" class="" dir="auto">É o arquétipo de quem acredita que o mundo fica melhor quando tem mais beleza nele. Que uma parede bem escolhida pode mudar o estado de espírito de uma divisão inteira. Que curar é também um ato criativo — talvez o mais exigente de todos.</p><p id="35d3facb-a5cd-8017-bc5f-fb1abdbfd94d" class="" dir="auto"><em>Manifesta-se na marca através de:</em> curadoria rigorosa de estética, paletas pensadas ao detalhe, composições que parecem simples mas foram muito trabalhadas.</p><p id="35d3facb-a5cd-80be-97be-e27fb9ba3ff9" class="" dir="auto"><strong>Arquétipo Secundário — O Inocente</strong></p><p id="35d3facb-a5cd-800d-9fa0-d107e149130c" class="" dir="auto">O Inocente traz à marca a sua leveza, o seu calor e a sua capacidade de fazer as pessoas sentirem-se seguras e em casa. É o lado da Memoria Print que não complica, não intimida e não exclui.</p><p id="35d3facb-a5cd-804e-a900-e351fabd6cb3" class="" dir="auto">Arte para toda a gente. Espaços que acolhem. Estética que conforta sem esforço.</p><p id="35d3facb-a5cd-8021-aa24-dac7f78a1e4e" class="" dir="auto">É a sensação de entrar numa divisão decorada com prints da Memoria Print e respirar fundo — sem saber exatamente porquê, mas sabendo que ali é um bom lugar para estar.</p><p id="35d3facb-a5cd-8076-a703-f3702fe1a5d9" class="" dir="auto"><em>Manifesta-se na marca através de:</em> tons quentes, composições que respiram, linguagem acessível e a filosofia de que beleza não precisa de ser complicada para ser profunda.</p><hr id="35d3facb-a5cd-80b3-a66d-c0404a16995c" dir="auto"/><h1 id="35d3facb-a5cd-80d1-886c-e4c288f7d8c6" class="" dir="auto">8. Posicionamento Emocional</h1><p id="35d3facb-a5cd-80d5-9c8b-c9e722ac6352" class="" dir="auto">A Memoria Print posiciona-se no espaço entre a memória e o presente — entre o lugar que ficou em ti e a parede onde ele vai viver daqui para a frente.</p><p id="35d3facb-a5cd-80df-95b3-eb3bf9daaba7" class="" dir="auto"><strong>Frase de posicionamento:</strong><em>&quot;Arte que transforma quatro paredes numa lembrança que tu escolheste guardar.&quot;</em></p><p id="35d3facb-a5cd-8041-b9d2-d9b6c9a01536" class="" dir="auto">Numa época em que a decoração virou conteúdo descartável e as casas parecem cada vez mais iguais, a Memoria Print vai na direção contrária. Cada print é uma escolha intencional. Uma declaração silenciosa de quem és, donde vieste e o que queres sentir todos os dias ao acordar.</p><p id="35d3facb-a5cd-80fd-ab5f-ce3221a7a9a7" class="" dir="auto"><strong>As emoções que a marca deve despertar — e como:</strong></p><p id="35d3facb-a5cd-8094-ad8d-c5b8d3c70f79" class="" dir="auto"><strong>Nostalgia</strong><br/>Não a saudade que dói — a saudade que aquece. O print que faz lembrar o cheiro do mar do nordeste, uma viagem, uma tarde que não se quer esquecer.</p><p id="35d3facb-a5cd-80ac-b6e8-f62b05d6fb89" class="" dir="auto"><strong>Aconchego</strong><br/>A sensação de entrar num espaço com arte da Memoria Print e imediatamente querer ficar. Paletas quentes, composições que respiram, texturas que confortam.</p><p id="35d3facb-a5cd-8085-8ce0-e704ee8ec9a0" class="" dir="auto"><strong>Calma</strong><br/>Num mundo que acelera, a marca desacelera. Cada peça foi escolhida para acrescentar silêncio visual — não ruído — a um ambiente.</p><p id="35d3facb-a5cd-800a-b1ef-f88f10cdb8ad" class="" dir="auto"><strong>Inspiração</strong><br/>O print que faz o cliente olhar para a parede e sentir vontade de criar, de viajar, de viver com mais intenção. Arte que move sem gritar.</p><p id="35d3facb-a5cd-8065-8f85-cbeddfcd18a2" class="" dir="auto"><strong>Pertencimento</strong><br/>A sensação de que aquele print foi feito para ti. Que o espaço onde estás te conhece. Que aquela parede é a tua parede — e não podia ser de mais ninguém.</p><p id="35d3facb-a5cd-8096-927b-c1173de71a18" class="" dir="auto"><strong>Conexão Afetiva</strong><br/>A marca que o cliente recomenda com emoção, não apenas com opinião. Porque o que a Memoria Print vende não é um produto — é um sentimento que as pessoas querem partilhar.</p><hr id="35d3facb-a5cd-80a1-8987-c67deb9e92bc" dir="auto"/><h1 id="35d3facb-a5cd-80f7-bdd6-c0d779f3dfc3" class="" dir="auto">9. Público-Alvo</h1><p id="35d3facb-a5cd-804d-ae8b-c30ca51322f1" class="" dir="auto">A Memoria Print fala para pessoas na Europa que decoram com intenção — não para preencher espaço, mas para criar um ambiente que diga algo verdadeiro sobre quem são.</p><p id="35d3facb-a5cd-803f-ac41-f728a8637f57" class="" dir="auto"><strong>Perfil Principal</strong></p><p id="35d3facb-a5cd-80ba-a6fc-e7dae7c5ab1b" class="" dir="auto">Mulheres e homens entre 20 e 40 anos, predominantemente urbanos, residentes em países como Portugal, Alemanha, Reino Unido, Espanha e França. Rendimento médio a médio-alto, com uma relação ativa com estética, cultura e consumo consciente.</p><p id="35d3facb-a5cd-805e-acbd-eb41c1b7994c" class="" dir="auto">Vivem em apartamentos que tratam como extensões da sua identidade. Seguem perfis de decoração e lifestyle no Instagram e Pinterest. Compram menos, mas escolhem melhor. Preferem uma peça com história a dez peças sem alma.</p><p id="35d3facb-a5cd-8060-8c17-f990cb584393" class="" dir="auto"><strong>Quem são na prática:</strong></p><p id="35d3facb-a5cd-808e-aa21-ebf4e8bf582f" class="" dir="auto">Designers, arquitetos e criativos que usam a própria casa como laboratório visual. Freelancers e empreendedores que trabalham em casa e querem um ambiente que os inspire. Jovens casais a montar o primeiro apartamento e a construir uma identidade partilhada. Viajantes e curiosos culturais que se sentem atraídos por estéticas fora do óbvio europeu.</p><p id="35d3facb-a5cd-80d8-b1aa-cb3007ba35aa" class="" dir="auto"><strong>O que os une não é a profissão — é a mentalidade:</strong></p><ul id="35d3facb-a5cd-80cd-8e8a-d51c7a4eb8d1" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Estão saturados da estética escandinava genérica que domina o mercado europeu de decoração</li></ul><ul id="35d3facb-a5cd-8021-b6c7-e40799cf2139" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Procuram algo com calor, cor e identidade cultural genuína — mas com acabamento moderno</li></ul><ul id="35d3facb-a5cd-8053-8f8f-c85d87cc1e57" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Valorizam marcas com uma história real por trás, não apenas um produto bonito</li></ul><ul id="35d3facb-a5cd-8087-979f-ec0ebbef65d4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Partilham o que os inspira porque querem que os outros também sintam o que sentiram</li></ul><ul id="35d3facb-a5cd-806c-b2b1-d49bab91c335" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Veem a decoração como um ato de autoexpressão, não de conformidade</li></ul><p id="35d3facb-a5cd-8044-bdd1-cef47f77a53e" class="" dir="auto"><strong>Por que a estética nordestina ressoa neste público:</strong></p><p id="35d3facb-a5cd-801d-a1a0-d7adf50778b7" class="" dir="auto">O mercado europeu de wall art está saturado de referências nórdicas, minimalistas e mediterrâneas. A Memoria Print traz algo que este público ainda não tem — a luz, a cor, o calor e a alma do litoral nordestino brasileiro. Uma estética genuína, inesperada e emocionalmente rica que se destaca em qualquer parede europeia.</p><p id="35d3facb-a5cd-8070-baec-cd14baedb6a8" class="" dir="auto">Não é exótico. É diferente com propósito.</p><hr id="35d3facb-a5cd-80bf-b7ad-eb4edab323d7" dir="auto"/><h1 id="35d3facb-a5cd-80a3-aa4b-eea67cddd71d" class="" dir="auto">10. Storytelling da Marca</h1><p id="35d3facb-a5cd-8079-bd6e-f999c54566c6" class="" dir="auto">A Memoria Print nasceu de uma necessidade simples e profunda — a de não deixar escapar certas sensações.<br/><br/>Há momentos que a fotografia não consegue guardar completamente. A luz da tarde numa praia do nordeste. O cheiro do sal misturado com terra quente. O silêncio colorido de uma feira de artesanato. A sensação de pertencer a um lugar que é simultaneamente íntimo e imenso.<br/><br/>A marca nasceu da vontade de transformar esses momentos em arte. Não para os reproduzir — mas para os eternizar numa linguagem visual que qualquer pessoa, em qualquer lugar do mundo, pudesse sentir na parede da sua casa.</p><p id="35d3facb-a5cd-803e-b6f0-ed5c9fd33a3e" class="" dir="auto"><strong>Os territórios que inspiram cada peça:</strong></p><p id="35d3facb-a5cd-8036-a156-e63bdb1eaaf2" class="" dir="auto"><strong>O Litoral Nordestino</strong><br/>A origem de tudo. A luz intensa, as cores vivas, a textura do artesanal, a vida que acontece devagar perto do mar. É a alma da marca — quente, genuína e inconfundível.</p><p id="35d3facb-a5cd-80bc-a9c0-c45921af2291" class="" dir="auto"><strong>O Deserto e a Caatinga</strong><br/>Calma. Silêncio. A beleza do que é árido e resistente. Paisagens que ensinam que menos pode ser imenso.</p><p id="35d3facb-a5cd-8024-a6d7-d0617777b5db" class="" dir="auto"><strong>A Cultura Artesanal Brasileira</strong><br/>A imperfeição do feito à mão. O orgulho do local. A riqueza visual de uma cultura que transforma materiais simples em arte extraordinária.</p><p id="35d3facb-a5cd-80cb-8980-ed5898e55e89" class="" dir="auto"><strong>A Viagem como Sentimento</strong><br/>Não um destino específico — mas a sensação universal de chegar a algum lugar e sentir que aquilo já era teu antes de o conheceres.</p><p id="35d3facb-a5cd-8073-9001-ebcc5037c6fb" class="" dir="auto"><strong>O que a marca acredita:</strong></p><p id="35d3facb-a5cd-8055-902f-db26a04bbfa9" class="" dir="auto">Que uma parede bem escolhida é um diário silencioso.<br/>Que a melhor decoração não impressiona — faz sentir.<br/>Que há uma memória à espera de ganhar moldura em cada casa do mundo.</p><hr id="35d3facb-a5cd-80c1-94f2-e60e67225cfd" dir="auto"/><h1 id="35d3facb-a5cd-8077-b3a1-e1e441846c48" class="" dir="auto">11. Tom de Voz</h1><p id="35d3facb-a5cd-80a6-b3be-c6940a27f8a2" class="" dir="auto">A Memoria Print fala como uma amiga com bom gosto — não como uma loja, não como uma galeria, não como uma marca a tentar vender alguma coisa. Fala com calor, com poesia contida e com a confiança tranquila de quem sabe o que quer dizer.</p><p id="35d3facb-a5cd-80af-aaa3-c00d878cf3b0" class="" dir="auto"><strong>Como a marca fala:</strong></p><p id="35d3facb-a5cd-8016-ae96-f95d985b3a90" class="" dir="auto"><strong>Acolhedora</strong><br/>Cada palavra deve fazer o cliente sentir que foi escrita para ele. Não para um público genérico — para aquela pessoa específica que está a olhar para uma parede vazia e a imaginar o que ela podia ser.</p><p id="35d3facb-a5cd-80ba-823f-f7bc42973f4d" class="" dir="auto"><strong>Poética sem ser difícil</strong><br/>Usamos imagens, metáforas e referências sensoriais — mas nunca ao ponto de confundir. A poesia da marca é acessível. Qualquer pessoa deve conseguir ler e sentir, não apenas entender.</p><p id="35d3facb-a5cd-8006-84cb-d022010787af" class="" dir="auto"><strong>Emocional mas contida</strong><br/>Não gritamos emoções — evocamo-las. A diferença entre &quot;este print vai fazer-te sentir em casa&quot; e &quot;chega a casa&quot; é enorme. Preferimos sempre a segunda.</p><p id="35d3facb-a5cd-80d0-874a-ee0fc62cf640" class="" dir="auto"><strong>Humana e imperfeita</strong><br/>A marca pode usar frases curtas. Pode começar uma frase com &quot;E&quot;. Pode deixar uma ideia em suspenso. A perfeição gramatical nunca deve custar a naturalidade da voz.</p><p id="35d3facb-a5cd-80f7-b9ad-c378a4bd8f8c" class="" dir="auto"><strong>Lenta e intencional</strong><br/>O ritmo da escrita da Memoria Print é pausado. Frases curtas intercaladas com frases mais longas. Espaço para respirar entre ideias. Como a própria filosofia da marca — sem pressa.</p><p id="35d3facb-a5cd-8037-82a2-fef6652e5088" class="" dir="auto"><strong>Como a marca NÃO fala:</strong></p><table id="35d3facb-a5cd-80af-8c1b-f61ccc848609" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="35d3facb-a5cd-808e-91a3-df7202d76e1f" dir="ltr"><th id="ByDB" class="simple-table-header-color simple-table-header" style="width:258px">Evitar</th><th id="kbB;" class="simple-table-header-color simple-table-header" style="width:421px">Em vez disso</th></tr></thead><tbody><tr id="35d3facb-a5cd-804f-9b2e-cf3ff3a0787e" dir="ltr"><td id="ByDB" class="" style="width:258px">&quot;Compre agora e aproveite&quot;</td><td id="kbB;" class="" style="width:421px">&quot;Quando estiveres pronta, ela está aqui.&quot;</td></tr><tr id="35d3facb-a5cd-80bd-8f5a-d4e0a676ea25" dir="ltr"><td id="ByDB" class="" style="width:258px">&quot;Alta qualidade garantida&quot;</td><td id="kbB;" class="" style="width:421px">&quot;Feita para durar tanto quanto a memória que representa.&quot;</td></tr><tr id="35d3facb-a5cd-80f4-ba5b-db8cee23f920" dir="ltr"><td id="ByDB" class="" style="width:258px">&quot;Produto exclusivo e limitado&quot;</td><td id="kbB;" class="" style="width:421px">&quot;Cada peça é escolhida com tempo e intenção.&quot;</td></tr><tr id="35d3facb-a5cd-8026-9f41-d83edad0d5bf" dir="ltr"><td id="ByDB" class="" style="width:258px">&quot;Frete grátis acima de X€&quot;</td><td id="kbB;" class="" style="width:421px">&quot;A tua encomenda já está a caminho.&quot;</td></tr><tr id="35d3facb-a5cd-80b0-a8d1-c5f934a2bc5f" dir="ltr"><td id="ByDB" class="" style="width:258px">&quot;Clientes satisfeitos&quot;</td><td id="kbB;" class="" style="width:421px">&quot;Paredes que finalmente dizem algo verdadeiro.&quot;</td></tr></tbody></table><p id="35d3facb-a5cd-8051-a8f6-e5095d54435f" class="" dir="auto"><strong>Palavras que pertencem à marca:</strong></p><p id="35d3facb-a5cd-80d2-b05c-e03071257353" class="" dir="auto">Memória · Sentir · Calor · Escolher · Pertencer · Respirar · Guardar · Intenção · Lembrar · Acolher</p><p id="35d3facb-a5cd-8000-9889-c9d970d7e51b" class="" dir="auto"><strong>Palavras que não pertencem à marca:</strong></p><p id="35d3facb-a5cd-8081-af23-e7e35ba8e56c" class="" dir="auto">Exclusivo · Tendência · Luxo · Premium · Aproveite · Oferta · Clique · Produto</p><hr id="35d3facb-a5cd-806c-b35a-d4ef25f45dce" dir="auto"/><h1 id="35d3facb-a5cd-804c-9b4a-e0eb9037aac6" class="" dir="auto">12. Diretrizes de Comunicação</h1><p id="35d3facb-a5cd-80a7-ba2b-cb3541137828" class="" dir="auto">Toda a comunicação da Memoria Print parte de um princípio simples: <strong>primeiro o sentimento, depois o produto.</strong><br/>Nunca começamos pelo que vendemos. Começamos pelo que o cliente vai sentir.</p><p id="35d3facb-a5cd-80ae-8d2b-cbb14fda268f" class="" dir="auto"><strong>A estrutura de mensagem da marca:</strong></p><p id="35d3facb-a5cd-8015-9d8a-e5a5323a908b" class="" dir="auto">Toda a comunicação — seja uma legenda, uma descrição de produto ou um email — deve seguir esta lógica:</p><p id="35d3facb-a5cd-80b3-a2ea-c0673b2ed3fa" class="" dir="auto"><strong>1. Evoca</strong> — começa com uma imagem, sensação ou memória<br/><strong>2. Conecta</strong> — liga essa sensação ao espaço, à parede, ao momento<br/><strong>3. Convida</strong> — termina com um convite suave, nunca uma pressão</p><p id="35d3facb-a5cd-80d5-8e9d-c7464acbac8c" class="" dir="auto"><em>Exemplo aplicado:</em></p><blockquote id="35d3facb-a5cd-80ac-8180-ccae1c504dd1" class="" dir="auto">&quot;Há uma luz no fim da tarde que só o nordeste tem. Quente, dourada, impossível de descrever — mas impossível de esquecer. Este print nasceu dessa luz. <em>(convite implícito na própria descrição)</em>&quot;</blockquote><p id="35d3facb-a5cd-80c9-bf6e-dd8bd9378fb8" class="" dir="auto"><strong>Por canal:</strong></p><p id="35d3facb-a5cd-801d-a777-eec87d60c6d0" class="" dir="auto"><strong>Instagram — legendas</strong><br/>Começar com uma imagem sensorial ou uma pergunta. Máximo de três parágrafos curtos. Terminar com uma frase que convide à reflexão, não à compra. Emojis com moderação — apenas os que reforçam o tom quente da marca.</p><p id="35d3facb-a5cd-80e7-a453-ff13bbe7b41f" class="" dir="auto"><strong>Descrições de produto</strong><br/>Primeiro parágrafo: a inspiração ou memória por trás da peça. Segundo parágrafo: o que o cliente vai sentir ao olhar para ela todos os dias. Terceiro parágrafo, opcional: detalhes técnicos em linguagem simples e quente.</p><p id="35d3facb-a5cd-80e5-9e61-cb676eb20dcb" class="" dir="auto"><strong>Email</strong><br/>Assunto que parece uma carta, não uma promoção. Nunca &quot;Novidades da loja&quot; — sempre algo como &quot;Uma peça que te vai lembrar de qualquer coisa boa.&quot; Corpo do email com uma história curta antes de qualquer chamada à ação.</p><p id="35d3facb-a5cd-8035-9e62-cb1380665998" class="" dir="auto"><strong>Embalagem e inserções</strong><br/>Tom pessoal e manuscrito. Falar diretamente para o cliente como se soubéssemos o que ele está a sentir ao abrir a encomenda. Sempre terminar com um convite a partilhar — nunca uma obrigação.</p><p id="35d3facb-a5cd-8086-80e5-f880434a3889" class="" dir="auto"><strong>Palavras que pertencem à marca:</strong></p><p id="35d3facb-a5cd-80b7-8451-e94873844745" class="" dir="auto">Memória · Atmosfera · Acolhimento · Sentir · Guardar · Pertencer · Lugar · Calor · Intenção · Lembrar · Respirar · Viagem · Escolher</p><p id="35d3facb-a5cd-80b7-b70a-cb85c32250ae" class="" dir="auto"><strong>Palavras e expressões a evitar:</strong></p><p id="35d3facb-a5cd-8015-8cd5-d9f3e5af33df" class="" dir="auto">Tendência · Exclusivo · Aproveite · Promoção · Clique aqui · Alta qualidade · Produto · Frete · Stock limitado</p><p id="35d3facb-a5cd-809c-9fa7-c0ea22c3d0e6" class="" dir="auto"><strong>Frases modelo que soam a Memoria Print:</strong></p><ul id="35d3facb-a5cd-80c7-bb14-ef493b8c20c7" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><em>&quot;Cada parede tem uma história à espera de ser contada.&quot;</em></li></ul><ul id="35d3facb-a5cd-8068-a20d-dba94773f3ed" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><em>&quot;Não vendemos quadros. Vendemos o sentimento de chegar a casa.&quot;</em></li></ul><ul id="35d3facb-a5cd-80c3-a84f-eb3a5538ed3b" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><em>&quot;Escolhido com intenção. Feito para ficar.&quot;</em></li></ul><ul id="35d3facb-a5cd-80a7-9175-ca4d9e53c210" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><em>&quot;A luz do nordeste, na parede da tua sala.&quot;</em></li></ul><ul id="35d3facb-a5cd-8001-b75c-f658015e18ee" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><em>&quot;Para as paredes que merecem dizer algo verdadeiro.&quot;</em></li></ul><hr id="35d3facb-a5cd-8093-9cf9-caf08bb310dc" dir="auto"/><h1 id="35d3facb-a5cd-8001-97c7-d5777b3628cd" class="" dir="auto">13. Direção Visual</h1><p id="35d3facb-a5cd-8094-ba9c-eabe271a7dfd" class="" dir="auto">A identidade visual da Memoria Print é construída sobre uma premissa simples: <strong>tudo deve parecer que foi escolhido com calma, por alguém com muito bom gosto.</strong></p><p id="35d3facb-a5cd-8061-80c9-d2ba283a3c0e" class="" dir="auto">Não há pressa nas composições. Não há elementos a competir pela atenção. Cada decisão visual — cor, forma, espaço, tipografia — existe por uma razão e serve um sentimento.</p><p id="35d3facb-a5cd-80a1-84c7-ea098d64776c" class="" dir="auto"><strong>Princípios visuais:</strong></p><p id="35d3facb-a5cd-8069-9567-eec9abfee0a4" class="" dir="auto"><strong>Minimalismo Caloroso</strong><br/>Menos elementos, mais impacto. As composições respiram — há sempre espaço vazio intencional. Mas o minimalismo da Memoria Print nunca é frio ou clínico. É quente, orgânico e cheio de textura.</p><p id="35d3facb-a5cd-8042-b81d-df94c39fac5d" class="" dir="auto"><strong>Imperfeição Charmosa</strong><br/>Linhas que oscilam ligeiramente. Formas que não são perfeitamente simétricas. Texturas que mostram a origem artesanal. A imperfeição não é um erro — é a prova de que há uma mão humana e uma intenção por trás de cada peça.</p><p id="35d3facb-a5cd-806b-8ab6-e096f8834bba" class="" dir="auto"><strong>Handmade Moderno</strong><br/>A estética artesanal do nordeste brasileiro — o barro, o tecido, a palha, o azulejo pintado à mão — reinterpretada com sensibilidade contemporânea. Não é folclore. É cultura visual com acabamento editorial.</p><p id="35d3facb-a5cd-8068-a0c7-cadd99960d8b" class="" dir="auto"><strong>Composição Orgânica</strong><br/>Os elementos visuais fluem em vez de serem alinhados rigidamente. Há assimetria calculada, sobreposições suaves e uma sensação de que a composição cresceu naturalmente em vez de ter sido construída.</p><p id="35d3facb-a5cd-8030-8cc4-fe94952d9b1f" class="" dir="auto"><strong>Doodles como Linguagem Visual</strong><br/>A Memoria Print tem uma linguagem ilustrativa própria — doodles orgânicos inspirados simultaneamente na cultura visual nordestina e na estética contemporânea do desenho expressivo. Sol, cacto, vaso, folha, onda, moldura, estrela, pontos — estes elementos não são apenas decoração. São o vocabulário visual da marca. Devem aparecer com consistência em embalagens, redes sociais e materiais de comunicação, e sempre que a marca precisa de se afirmar visualmente sem usar o logotipo completo.</p><p id="35d3facb-a5cd-80c2-b534-e3ae80198e12" class="" dir="auto"><strong>Calor Visual</strong><br/>A marca vive em tons quentes — terracota (<code>#D9412E</code>), areia (<code>#F5EFE7</code>), amarelo sol (<code>#E8A323</code>), verde cacto (<code>#587A3C</code>) e castanho argila (<code>#B56D2A</code>). O azul mediterrâneo (<code>#3E6FB6</code>) é a única exceção fria da paleta — e funciona precisamente por contrastar com o calor dos restantes tons, criando equilíbrio sem perder identidade. O cinzento puro e o preto duro não pertencem a este universo.</p><p id="35d3facb-a5cd-8091-bec2-d0bf1a831b8e" class="" dir="auto"><strong>Referências visuais:</strong></p><p id="35d3facb-a5cd-80c8-b61f-c39a03eed00d" class="" dir="auto"><strong>Estética e interiores</strong><br/>Revista Kinfolk · Revista Apartamento · Interiores do Pinterest com paletas terrosas · Casas de ceramistas e artesãos contemporâneos</p><p id="35d3facb-a5cd-8052-81bc-d1b899d2d2eb" class="" dir="auto"><strong>Ilustração e arte</strong><br/>Ilustração botânica contemporânea · Posters vintage de viagem brasileiros · Arte popular nordestina reinterpretada · Gravura em bico de pena com cor</p><p id="35d3facb-a5cd-803a-92df-db358db767c1" class="" dir="auto"><strong>Fotografia</strong><br/>Luz natural da tarde · Texturas de linho, madeira e cerâmica · Espaços habitados com personalidade · Nada demasiado limpo ou demasiado perfeito</p><p id="35d3facb-a5cd-8024-a6d1-c02137b5749b" class="" dir="auto"><strong>Tipografia de referência</strong><br/>Editoras independentes de lifestyle · Capas de livros de arte contemporâneos · Design editorial de revistas como Monocle e Apartamento</p><p id="35d3facb-a5cd-804b-be2b-dbaaa89fcf59" class="" dir="auto"><strong>O que não pertence ao universo visual da marca:</strong></p><ul id="35d3facb-a5cd-800a-8f8f-d3d98c6507a0" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Fundos brancos clínicos sem textura ou calor</li></ul><ul id="35d3facb-a5cd-8019-b6ad-d187ae8e9772" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Tipografia tecnológica ou geométrica em excesso</li></ul><ul id="35d3facb-a5cd-8025-bad3-deaff0ebccef" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Fotografias demasiado editadas ou filtros artificiais</li></ul><ul id="35d3facb-a5cd-809f-92bc-e4036086af7d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Ilustrações vetoriais perfeitas sem imperfeição ou carácter</li></ul><ul id="35d3facb-a5cd-807c-9a00-dec2cc25d45b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Paletas frias — azuis elétricos, cinzentos puros, pretos duros</li></ul><ul id="35d3facb-a5cd-80b8-8c6a-c7a7bf767b5d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Composições simétricas e rígidas sem respiro</li></ul><p id="35d3facb-a5cd-802e-a9bd-fb75c958d504" class="" dir="auto"><strong>Em resumo:</strong></p><blockquote id="35d3facb-a5cd-801f-a133-f56830956b01" class="" dir="auto">A Memoria Print deve parecer uma galeria pequena e acolhedora no litoral nordestino — onde a curadoria é rigorosa, a luz é sempre quente e cada peça parece estar exatamente no lugar certo.</blockquote><p id="35d3facb-a5cd-80ba-b070-ea17e4ba57ea" class="" dir="auto">
+</p><hr id="35d3facb-a5cd-80a3-9933-cbcd748f72a8" dir="auto"/><h1 id="35d3facb-a5cd-8099-8ac7-d0b1362abde0" class="" dir="auto">14. Diretrizes do Logo</h1><p id="35d3facb-a5cd-80f3-890c-e8b2dbfd0c21" class="" dir="auto">O logotipo da Memoria Print é a síntese visual de tudo o que a marca representa — a mistura do universo nordestino brasileiro com a linguagem descontraída e expressiva dos doodles contemporâneos. É reconhecível, quente e inconfundível.</p><p id="35d3facb-a5cd-80a0-a2dd-e8ff9ecd1f76" class="" dir="auto"><strong>Anatomia do Logotipo</strong></p><p id="35d3facb-a5cd-80a0-8960-f7eca140d74c" class="" dir="auto">O logo é composto por três camadas que funcionam sempre em conjunto:</p><p id="35d3facb-a5cd-80d6-ad34-c38db3543fa8" class="" dir="auto"><strong>Wordmark</strong><br/>Dois blocos de texto em estilo hand-drawn que âncora a identidade da marca:</p><ul id="35d3facb-a5cd-801b-80cd-e3012ccddee6" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>MEMORIA</strong> — em terracota (<code>#D9412E</code>), bold, uppercase. É a palavra dominante, a cor da marca, o calor do nordeste.</li></ul><ul id="35d3facb-a5cd-80c7-bb43-c60b46218dc0" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>PRINT</strong> — em azul mediterrâneo (<code>#3E6FB6</code>), peso médio, uppercase. Complementa e equilibra com frescura.</li></ul><p id="35d3facb-a5cd-809e-a0dc-c6b161a0f11e" class="" dir="auto">Ambas as palavras têm traço desenhado à mão — com a imperfeição intencional que distingue a marca de qualquer identidade gerada digitalmente.</p><p id="35d3facb-a5cd-8025-b76f-e3cd94ea93fb" class="" dir="auto"><strong>Elementos Ilustrativos</strong><br/>Oito doodles orgânicos distribuídos em torno do wordmark, cada um com significado dentro do universo da marca:</p><table id="35d3facb-a5cd-80e2-a2e6-eb9c4e0e3101" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="35d3facb-a5cd-80ce-bd12-c22ecf40e088" dir="ltr"><th id="@`}[" class="simple-table-header-color simple-table-header">Elemento</th><th id="p[sk" class="simple-table-header-color simple-table-header">Cor</th><th id=":?ZK" class="simple-table-header-color simple-table-header" style="width:339px">Significado</th></tr></thead><tbody><tr id="35d3facb-a5cd-8056-bda6-f0e4def6dc31" dir="ltr"><td id="@`}[" class="">Sol</td><td id="p[sk" class=""><code>#E8A323</code> — Amarelo âmbar</td><td id=":?ZK" class="" style="width:339px">A luz intensa do nordeste</td></tr><tr id="35d3facb-a5cd-80a2-a934-ca677de3eab4" dir="ltr"><td id="@`}[" class="">Cacto</td><td id="p[sk" class=""><code>#587A3C</code> — Verde cacto</td><td id=":?ZK" class="" style="width:339px">O deserto, a resistência, a beleza árida</td></tr><tr id="35d3facb-a5cd-804a-9fa9-f2835dd0abcc" dir="ltr"><td id="@`}[" class="">Moldura</td><td id="p[sk" class=""><code>#3E6FB6</code> — Azul mediterrâneo</td><td id=":?ZK" class="" style="width:339px">A arte, a curadoria, o enquadramento</td></tr><tr id="35d3facb-a5cd-8054-9377-dde717e97830" dir="ltr"><td id="@`}[" class="">Vaso</td><td id="p[sk" class=""><code>#B56D2A</code> — Castanho argila</td><td id=":?ZK" class="" style="width:339px">O artesanal, o feito à mão, a cerâmica nordestina</td></tr><tr id="35d3facb-a5cd-80fb-97c0-df482fc7f9df" dir="ltr"><td id="@`}[" class="">Folha</td><td id="p[sk" class=""><code>#587A3C</code> — Verde cacto</td><td id=":?ZK" class="" style="width:339px">A natureza orgânica, o botânico, o crescimento</td></tr><tr id="35d3facb-a5cd-800e-9afa-e8a4b75d5a84" dir="ltr"><td id="@`}[" class="">Onda</td><td id="p[sk" class=""><code>#3E6FB6</code> — Azul mediterrâneo</td><td id=":?ZK" class="" style="width:339px">O litoral nordestino, o movimento, a leveza</td></tr><tr id="35d3facb-a5cd-80f8-8a56-d4e3afb60b33" dir="ltr"><td id="@`}[" class="">Estrela</td><td id="p[sk" class=""><code>#D9412E</code> — Terracota</td><td id=":?ZK" class="" style="width:339px">Energia, brilho, o céu do sertão</td></tr><tr id="35d3facb-a5cd-80af-92b2-e2d3421caa08" dir="ltr"><td id="@`}[" class="">Pontos</td><td id="p[sk" class=""><code>#D9412E</code> — Terracota</td><td id=":?ZK" class="" style="width:339px">Textura, artesanal, padrão popular brasileiro</td></tr></tbody></table><p id="35d3facb-a5cd-8061-ad2e-d0fb529f2145" class="" dir="auto"><strong>Fundo</strong><br/>Tom areia suave (<code>#F5EFE7</code>) com textura de papel. Nunca branco puro — o fundo é parte da identidade quente e orgânica do logo.</p><figure id="35d3facb-a5cd-8040-8233-ccca0796844c" class="image" data-notion-image="image.png" dir="ltr"><a href="image.png"><img style="width:710px" src="image.png"/></a></figure><p id="35d3facb-a5cd-80d5-8302-ff1ec6b68516" class="" dir="auto"><strong>Paleta oficial do logotipo</strong></p><table id="35d3facb-a5cd-80fd-9aee-ea931b45ec85" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="35d3facb-a5cd-80ae-a1c3-e6096d77ff88" dir="ltr"><th id="Er?=" class="simple-table-header-color simple-table-header">Nome</th><th id="}fZB" class="simple-table-header-color simple-table-header">HEX</th><th id="Gt`I" class="simple-table-header-color simple-table-header" style="width:256.5625px">Uso no logo</th></tr></thead><tbody><tr id="35d3facb-a5cd-80e5-aff2-f13a94fe2a2f" dir="ltr"><td id="Er?=" class="">Terracota</td><td id="}fZB" class=""><code>#D9412E</code></td><td id="Gt`I" class="" style="width:256.5625px">MEMORIA + estrela + pontos</td></tr><tr id="35d3facb-a5cd-806a-a29a-c0180cff1307" dir="ltr"><td id="Er?=" class="">Azul Mediterrâneo</td><td id="}fZB" class=""><code>#3E6FB6</code></td><td id="Gt`I" class="" style="width:256.5625px">PRINT + moldura + onda</td></tr><tr id="35d3facb-a5cd-805f-8961-d54c8e2b6638" dir="ltr"><td id="Er?=" class="">Verde Cacto</td><td id="}fZB" class=""><code>#587A3C</code></td><td id="Gt`I" class="" style="width:256.5625px">Cacto + folha</td></tr><tr id="35d3facb-a5cd-805d-9725-cc412674a551" dir="ltr"><td id="Er?=" class="">Amarelo Sol</td><td id="}fZB" class=""><code>#E8A323</code></td><td id="Gt`I" class="" style="width:256.5625px">Sol</td></tr><tr id="35d3facb-a5cd-8011-9567-c980d3d5c65e" dir="ltr"><td id="Er?=" class="">Castanho Argila</td><td id="}fZB" class=""><code>#B56D2A</code></td><td id="Gt`I" class="" style="width:256.5625px">Vaso</td></tr><tr id="35d3facb-a5cd-8009-ba96-f50dc33addf2" dir="ltr"><td id="Er?=" class="">Areia</td><td id="}fZB" class=""><code>#F5EFE7</code></td><td id="Gt`I" class="" style="width:256.5625px">Fundo</td></tr></tbody></table><p id="35d3facb-a5cd-80d2-99e0-cff395637c78" class="" dir="auto"><strong>Variações de uso</strong></p><p id="35d3facb-a5cd-80b7-b8b1-df23248883ce" class="" dir="auto"><strong>Versão principal</strong><br/>Logo completo com todos os elementos ilustrativos sobre fundo areia (<code>#F5EFE7</code>). Usar sempre que o espaço e as condições o permitirem.</p><p id="35d3facb-a5cd-8028-a042-f5e5764e1797" class="" dir="auto"><strong>Versão fundo branco</strong><br/>Idêntica à principal sobre fundo branco (<code>#FFFFFF</code>). Para contextos digitais onde o fundo areia não é possível.</p><p id="35d3facb-a5cd-8048-ae75-de72a742dd99" class="" dir="auto"><strong>Versão fundo escuro</strong><br/>Wordmark e ilustrações adaptados para tons claros sobre fundo escuro. Usar em embalagens escuras, fotografias noturnas ou aplicações premium.</p><p id="35d3facb-a5cd-80f7-ad69-dc29cc0c7fdd" class="" dir="auto"><strong>Versão com fundo transparente</strong><br/>Disponível para sobreposição em fotografias e composições editoriais. Verificar sempre legibilidade sobre o fundo onde é aplicada.</p><p id="35d3facb-a5cd-804a-ac0d-fc05d900be26" class="" dir="auto"><strong>Versão simplificada</strong><br/>Apenas o wordmark MEMORIA PRINT sem os elementos ilustrativos. Usar exclusivamente em espaços muito reduzidos — abaixo de 40mm de largura em impressão ou 120px em digital.</p><p id="35d3facb-a5cd-8015-9944-f3b29754b462" class="" dir="auto"><strong>Área de respiro</strong></p><p id="35d3facb-a5cd-80f0-96a4-f8b88c5361d0" class="" dir="auto">Manter sempre um espaço livre em torno do logo equivalente à altura da letra &quot;M&quot; em todos os lados. Nenhum elemento externo deve invadir este espaço.</p><p id="35d3facb-a5cd-8080-8d1d-f912fbdebabc" class="" dir="auto"><strong>Regras de utilização</strong></p><p id="35d3facb-a5cd-80b8-871e-d146ff0d419a" class="" dir="auto">✓ Usar sempre sobre fundos claros e quentes — areia ou branco<br/>✓ Preservar sempre as seis cores oficiais sem alteração<br/>✓ Manter todos os elementos ilustrativos visíveis e proporcionais<br/>✓ Garantir contraste suficiente em qualquer aplicação<br/>✓ Usar sempre os ficheiros originais fornecidos</p><p id="35d3facb-a5cd-80c3-829c-ff4458ca4eda" class="" dir="auto"><strong>O que nunca fazer</strong></p><p id="35d3facb-a5cd-8006-8024-e0c113e13919" class="" dir="auto">✗ Alterar qualquer cor — mesmo para &quot;tons parecidos&quot;<br/>✗ Remover ou substituir elementos ilustrativos individualmente<br/>✗ Distorcer, esticar ou comprimir o logo em qualquer direção<br/>✗ Aplicar sombras, brilhos, gradientes ou efeitos 3D<br/>✗ Colocar sobre fundos com padrões complexos ou fotografias ocupadas<br/>✗ Recriar os doodles com outros traços ou estilos<br/>✗ Usar o logo abaixo do tamanho mínimo definido</p><p id="35d3facb-a5cd-806f-a3e3-ff3ddc5336d4" class="" dir="auto"><strong>Em resumo</strong></p><blockquote id="35d3facb-a5cd-8079-a8c6-f9cf137b4f71" class="" dir="auto">O logotipo da Memoria Print é uma peça curada — exatamente como os prints que a marca vende. Os seus doodles nordestinos não são decoração. São a alma da marca tornada visível. Merecem o mesmo respeito e intenção em cada aplicação.</blockquote><hr id="35d3facb-a5cd-80ef-b80b-de66a96223fd" dir="auto"/><h1 id="35d3facb-a5cd-800d-b156-c1a4f9ac6344" class="" dir="auto">15. Paleta de Cores</h1><p id="35d3facb-a5cd-8036-890a-e58262b1c037" class="" dir="auto">A paleta da Memoria Print não foi construída a partir de tendências — foi extraída de memórias. A terracota do barro nordestino, o azul do céu sobre o litoral, o verde da caatinga resistente, o amarelo da luz que só existe àquela hora da tarde, o castanho da cerâmica feita à mão. Cada cor tem uma origem, um território e um sentimento que lhe corresponde. Juntas, formam um sistema visual coeso que é imediatamente reconhecível como pertencendo à Memoria Print — quente, orgânico e cheio de intenção.</p><table id="35d3facb-a5cd-805e-ba27-c0562f163265" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="35d3facb-a5cd-806b-a3b6-e43cb5c028b9" dir="ltr"><th id="&gt;T{o" class="simple-table-header-color simple-table-header" style="width:151.6041717529297px">Nome</th><th id="x?`{" class="simple-table-header-color simple-table-header">HEX</th><th id="oclb" class="simple-table-header-color simple-table-header" style="width:264.5625px">Uso no logo</th></tr></thead><tbody><tr id="35d3facb-a5cd-80d6-9010-c12a71f0fe66" dir="ltr"><td id="&gt;T{o" class="" style="width:151.6041717529297px">Terracota</td><td id="x?`{" class=""><code>#D9412E</code></td><td id="oclb" class="" style="width:264.5625px">MEMORIA + estrela + pontos</td></tr><tr id="35d3facb-a5cd-8065-8517-c6554c8869f3" dir="ltr"><td id="&gt;T{o" class="" style="width:151.6041717529297px">Azul Mediterrâneo</td><td id="x?`{" class=""><code>#3E6FB6</code></td><td id="oclb" class="" style="width:264.5625px">PRINT + moldura + onda</td></tr><tr id="35d3facb-a5cd-8050-b779-e32f12a1e12e" dir="ltr"><td id="&gt;T{o" class="" style="width:151.6041717529297px">Verde Cacto</td><td id="x?`{" class=""><code>#587A3C</code></td><td id="oclb" class="" style="width:264.5625px">Cacto + folha</td></tr><tr id="35d3facb-a5cd-8019-8d4a-eb924fe05972" dir="ltr"><td id="&gt;T{o" class="" style="width:151.6041717529297px">Amarelo Sol</td><td id="x?`{" class=""><code>#E8A323</code></td><td id="oclb" class="" style="width:264.5625px">Sol</td></tr><tr id="35d3facb-a5cd-805f-9950-ca7807ccd15c" dir="ltr"><td id="&gt;T{o" class="" style="width:151.6041717529297px">Castanho Argila</td><td id="x?`{" class=""><code>#B56D2A</code></td><td id="oclb" class="" style="width:264.5625px">Vaso</td></tr><tr id="35d3facb-a5cd-80cd-8ed4-db334d4c2c61" dir="ltr"><td id="&gt;T{o" class="" style="width:151.6041717529297px">Areia</td><td id="x?`{" class=""><code>#F5EFE7</code></td><td id="oclb" class="" style="width:264.5625px">Fundo</td></tr></tbody></table><p id="35d3facb-a5cd-8003-88d1-e6874c8a7f41" class="" dir="auto">O uso das cores não é livre nem decorativo — é estruturado. A terracota ancora todos os momentos de maior força comunicativa. A areia é o respiro, o fundo que dá espaço a tudo o resto. O azul mediterrâneo é a única exceção fria permitida, e funciona precisamente por contrastar com o calor dos restantes tons. As cores secundárias — verde cacto, amarelo sol e castanho argila — enriquecem composições específicas sem nunca competir com a identidade principal. Cinzentos puros, pretos duros e azuis elétricos estão fora deste universo.<br/></p><figure id="35d3facb-a5cd-80a1-b0d2-d1e955499ff7" class="image" data-notion-image="image%201.png" dir="ltr"><a href="image%201.png"><img style="width:703.9896240234375px" src="image%201.png"/></a></figure><figure id="35d3facb-a5cd-8015-89a3-dba9657e011e" class="image" data-notion-image="image%202.png" dir="ltr"><a href="image%202.png"><img style="width:704px" src="image%202.png"/></a></figure><figure id="35d3facb-a5cd-80cc-92f4-c566b74bdaa4" class="image" data-notion-image="image%203.png" dir="ltr"><a href="image%203.png"><img style="width:703.9583740234375px" src="image%203.png"/></a></figure><p id="35d3facb-a5cd-8049-a6ea-ce5cca73f07b" class="" dir="auto"><em>&quot;Cada cor tem a temperatura certa. Juntas, dizem exactamente de onde vimos.&quot;</em></p><hr id="35d3facb-a5cd-8082-aa95-f7741a2c3324" dir="auto"/><h1 id="35d3facb-a5cd-8041-9dcd-c3804fe60dbe" class="" dir="auto">16. Tipografia</h1><p id="35d3facb-a5cd-8054-a3d4-c50805b4f7b0" class="" dir="auto">A Memoria Print usa um trio de tipografias que trabalham em camadas — cada uma com um papel preciso e uma razão para existir. A Playfair Display traz a gravidade editorial e o carácter atemporal que a marca precisa nos momentos de maior impacto. A DM Sans garante legibilidade limpa e moderna em todo o texto funcional sem competir com a serifa. E a Caveat é a alma manuscrita da marca — o toque humano que aparece nos bilhetes de embalagem, nas citações e nos momentos onde a marca precisa de parecer uma pessoa, não uma identidade corporativa.<br/><br/>As três tipografias estão disponíveis gratuitamente no Google Fonts e devem ser sempre usadas dentro da hierarquia definida. Misturar pesos, tamanhos ou contextos fora do sistema estabelecido quebra a coerência visual da marca. A Caveat em particular deve ser usada com moderação — o seu valor está precisamente na raridade com que aparece.</p><figure id="35d3facb-a5cd-801b-82bc-e34bc53d15af" class="image" data-notion-image="image%204.png" dir="ltr"><a href="image%204.png"><img style="width:704px" src="image%204.png"/></a></figure><figure id="35d3facb-a5cd-8054-9f11-e2d044741f68" class="image" data-notion-image="image%205.png" dir="ltr"><a href="image%205.png"><img style="width:704px" src="image%205.png"/></a></figure><figure id="35d3facb-a5cd-8089-9415-eaf73ed2457f" class="image" data-notion-image="image%206.png" dir="ltr"><a href="image%206.png"><img style="width:703.9896240234375px" src="image%206.png"/></a></figure><figure id="35d3facb-a5cd-8059-934b-ee88f25a0e03" class="image" data-notion-image="image%207.png" dir="ltr"><a href="image%207.png"><img style="width:703.9791870117188px" src="image%207.png"/></a></figure><p id="35d3facb-a5cd-80b3-87c4-e84102329528" class="" dir="auto">&quot;A tipografia certa não se vê — sente-se.”</p><hr id="35d3facb-a5cd-8054-86a9-c117a5e6b885" dir="auto"/><h1 id="35d3facb-a5cd-8000-98a3-c065ff017825" class="" dir="auto">17. Estilo de Ilustração</h1><p id="35d3facb-a5cd-80d9-aca3-d017b3787007" class="" dir="auto">&quot;As ilustrações da Memoria Print não são decoração. São o vocabulário da marca — cada elemento tem um significado, uma origem e um lugar certo para aparecer.”</p><p id="35d3facb-a5cd-804e-a76c-f3bca745aacf" class="" dir="auto"><strong>Princípios do estilo</strong></p><p id="35d3facb-a5cd-800d-8868-c83dadf8b44e" class="" dir="auto"><strong>Linhas orgânicas<br/></strong>Nenhuma linha é perfeitamente reta. O traço oscila ligeiramente — como se tivesse sido desenhado com uma caneta de ponta fina num papel com textura.</p><p id="35d3facb-a5cd-8004-b83c-cfabffe7ac8e" class="" dir="auto"><strong>Imperfeição Intencional<br/></strong>Formas que não fecham na perfeição. Proporções ligeiramente irregulares. Estas imperfeições são a prova de origem humana e nunca devem ser corrigidas.</p><p id="35d3facb-a5cd-80e4-a3f1-f5a607008b39" class="" dir="auto"><strong>Formas Simples<br/></strong>Cada elemento é reconhecível à primeira vista. A complexidade está na coleção, não em cada peça individual. Um cacto é um cacto — limpo, direto, expressivo.</p><p id="35d3facb-a5cd-809a-a2c5-f68c855c449d" class="" dir="auto"><strong>Estética Doodle Editorial<br/></strong>A mistura do doodle contemporâneo com a sensibilidade editorial — espontâneo mas curado. Parece desenhado numa tarde, mas foi escolhido com muito critério.</p><p id="35d3facb-a5cd-80c2-81cc-e144be9d081a" class="" dir="auto"><strong>Cultura Nordestina Reinterpretada<br/></strong>Os motivos remetem para o universo visual do nordeste brasileiro — a vegetação da caatinga, a cerâmica de barro, o sol forte, as ondas do litoral — mas reinterpretados com linguagem contemporânea. Não é folclore. É identidade cultural com acabamento moderno.</p><figure id="35d3facb-a5cd-8037-a35a-daaefcb6e3d9" class="image" data-notion-image="image%208.png" dir="ltr"><a href="image%208.png"><img style="width:607px" src="image%208.png"/></a></figure><p id="35d3facb-a5cd-80d9-ae56-c76d4d056844" class="" dir="auto"><strong>O que fazer e evitar</strong></p><p id="35d3facb-a5cd-808b-989d-d235de3cd26f" class="" dir="auto"><strong>Fazer</strong></p><ul id="35d3facb-a5cd-80cd-ba1d-e40f09b5ec7a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Usar traço irregular com variação natural de espessura ao longo da linha</li></ul><ul id="35d3facb-a5cd-80fe-ac43-f62e96dc5547" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Manter formas simples e reconhecíveis — cada elemento deve ser lido à primeira vista</li></ul><ul id="35d3facb-a5cd-801a-b1de-e8834d760c79" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Deixar imperfeições visíveis — formas que não fecham na perfeição são bem-vindas</li></ul><ul id="35d3facb-a5cd-8030-a013-d7302af0b8b3" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Criar composições com espaço para respirar — o vazio é parte da ilustração</li></ul><ul id="35d3facb-a5cd-8027-bab1-f4c1b8e6873e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Usar apenas as cores da paleta oficial com preenchimentos suaves e baixa opacidade</li></ul><ul id="35d3facb-a5cd-8000-b237-db57099366c5" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Misturar elementos do vocabulário definido com coerência e intenção</li></ul><p id="35d3facb-a5cd-80cf-a95d-d7a8d333c77e" class="" dir="auto"><strong>Evitar</strong></p><ul id="35d3facb-a5cd-808f-9f59-fadd22527592" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Linhas vetoriais perfeitamente uniformes e mecânicas</li></ul><ul id="35d3facb-a5cd-803b-baa7-c08df199bf07" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Formas simétricas ou demasiado geométricas que percam o carácter orgânico</li></ul><ul id="35d3facb-a5cd-8056-af21-da90d6e88bba" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Gradientes, sombras, efeitos 3D ou qualquer tratamento digital evidente</li></ul><ul id="35d3facb-a5cd-80a6-b5f3-ff078db2a647" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Composições demasiado cheias sem espaço vazio intencional</li></ul><ul id="35d3facb-a5cd-80f9-9f2d-d6dc46598d54" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Cores fora da paleta oficial — mesmo tons aproximados quebram a coerência</li></ul><ul id="35d3facb-a5cd-8025-a280-e0188b0405ee" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Elementos novos que não pertencem ao vocabulário visual definido da marca</li></ul><ul id="35d3facb-a5cd-8083-8e98-d46668d07246" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Ilustrações que remetam para outras culturas visuais sem ligação ao universo nordestino</li></ul><hr id="35d3facb-a5cd-801e-9683-cde14fc65446" dir="auto"/><h1 id="35d3facb-a5cd-8077-a8f0-f39eebb60dd3" class="" dir="auto">18. Direção Fotográfica</h1><p id="35d3facb-a5cd-8061-8578-cf9a0f10f3f3" class="" dir="auto"><em>&quot;A melhor fotografia da Memoria Print é aquela que faz a pessoa querer estar naquele espaço — não apenas comprar aquele print.&quot;</em></p><p id="35d3facb-a5cd-808c-ae9f-eabe0d3aa789" class="" dir="auto">A fotografia da Memoria Print nunca é clínica, encenada ou demasiado perfeita. É quente, habitada e emocionalmente honesta — mostra os prints no contexto real das vidas das pessoas, não numa caixa de luz de estúdio. O objetivo de cada imagem não é apresentar um produto. É fazer quem vê querer estar naquele espaço, sentir aquela luz, e perceber que aquele print era exatamente o que faltava na sua parede.</p><p id="35d3facb-a5cd-80ad-bf1d-e2213c92fbcc" class="" dir="auto">A luz é o elemento mais importante de qualquer fotografia da marca. Deve ser sempre natural — a luz da tarde a entrar por uma janela, o dourado do fim do dia, a sombra suave que dá profundidade sem escurecer. As texturas são o segundo elemento: linho, madeira, barro, rattan, papel — superfícies que se sentem mesmo numa imagem. E os espaços devem parecer habitados: uma chávena, um livro aberto, uma planta, um objeto com história. Nunca demasiado limpo, nunca demasiado vazio, nunca demasiado perfeito.</p><p id="35d3facb-a5cd-809c-a5e7-d391686e64d9" class="" dir="auto"><strong>Princípios de luz e composição</strong></p><p id="35d3facb-a5cd-80d9-abd1-fdd1732ce068" class="" dir="auto">Usar exclusivamente luz natural quente — nunca flash nem iluminação artificial fria. As sombras são bem-vindas e dão profundidade e textura à imagem. A composição deve ter espaço para respirar — o print não precisa de dominar o enquadramento, pois a relação com o ambiente ao redor é parte da narrativa. A edição deve manter tons quentes com sombras ligeiramente levantadas, temperatura acima dos 5000K e saturação reduzida nos azuis e verdes. Quando aparecem pessoas, devem ser casuais e naturais — mãos a segurar um print, uma figura ao fundo, nunca poses de catálogo.</p><figure id="35d3facb-a5cd-8044-897c-d4a24f6ac618" class="image" data-notion-image="image%209.png" dir="ltr"><a href="image%209.png"><img style="width:610px" src="image%209.png"/></a></figure><p id="35d3facb-a5cd-8098-88a5-d8f2764dd1ad" class="" dir="auto"><strong>Cenários ideais</strong></p><p id="35d3facb-a5cd-808e-9304-cd2589b5d66c" class="" dir="auto">Apartamentos criativos com prints na parede rodeados de prateleiras, plantas e objetos com personalidade. Estúdios e ateliers com luz natural e materiais artesanais à vista. Paredes texturizadas em cimento, tijolo à vista ou madeira como fundo. Cafés acolhedores com mesas de madeira e luz de janela. Prateleiras com prints apoiados, misturados com cerâmicas, livros e objetos artesanais. Referências ao litoral nordestino para contextos de campanha e storytelling de marca.</p><figure id="35d3facb-a5cd-80ca-9e2c-f90f6f78a531" class="image" data-notion-image="image%2010.png" dir="ltr"><a href="image%2010.png"><img style="width:603.984375px" src="image%2010.png"/></a></figure><p id="35d3facb-a5cd-8002-b092-c7fef413bd14" class="" dir="auto"><strong>Paleta de Edição Fotográfica</strong></p><p id="35d3facb-a5cd-80b0-9084-c24aaaccc0fc" class="" dir="auto">Tons quentes em toda a gama tonal. Sombras levantadas (+15 a +25). Altas luzes ligeiramente comprimidas. Saturação reduzida em azuis e verdes. Temperatura sempre acima de 5000K.</p><table id="35d3facb-a5cd-8085-a5d0-c17602e67585" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="35d3facb-a5cd-8066-aad7-da939fea9cbf" dir="ltr"><th id="qRtu" class="simple-table-header-color simple-table-header">Zona Tonal</th><th id="pzc&gt;" class="simple-table-header-color simple-table-header" style="width:368px">Direção</th></tr></thead><tbody><tr id="35d3facb-a5cd-80ed-80da-d985aea7b7ca" dir="ltr"><td id="qRtu" class="">Altas luzes</td><td id="pzc&gt;" class="" style="width:368px">Ligeiramente comprimidas — evitar queimar</td></tr><tr id="35d3facb-a5cd-803d-9ee1-d333a13de4ad" dir="ltr"><td id="qRtu" class="">Médios altos</td><td id="pzc&gt;" class="" style="width:368px">Tom creme e dourado — base da paleta quente</td></tr><tr id="35d3facb-a5cd-80d2-a82e-f7b33ecc02d7" dir="ltr"><td id="qRtu" class="">Médios</td><td id="pzc&gt;" class="" style="width:368px">Terracota e areia — o coração da imagem</td></tr><tr id="35d3facb-a5cd-8063-854e-e268bfdee0b6" dir="ltr"><td id="qRtu" class="">Médios baixos</td><td id="pzc&gt;" class="" style="width:368px">Castanho quente — nunca frio ou acinzentado</td></tr><tr id="35d3facb-a5cd-80e8-82b9-f8bcc56d2808" dir="ltr"><td id="qRtu" class="">Sombras</td><td id="pzc&gt;" class="" style="width:368px">Levantadas +15 a +25 — nunca preto puro</td></tr><tr id="35d3facb-a5cd-80ee-8bbf-e260f6153635" dir="ltr"><td id="qRtu" class="">Pretos</td><td id="pzc&gt;" class="" style="width:368px">Substituir por terra escura — suaves e quentes</td></tr></tbody></table><hr id="35d3facb-a5cd-8067-8a7a-e65559ef95f1" dir="auto"/><p id="35d3facb-a5cd-80e0-ba57-da259b9a0c27" class="" dir="auto"><strong>Fazer</strong></p><ul id="35d3facb-a5cd-80e8-978a-f313212b6442" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Luz natural de janela ou da tarde</li></ul><ul id="35d3facb-a5cd-8097-b9a6-e1ca50aa212f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Espaços com vida e personalidade</li></ul><ul id="35d3facb-a5cd-8059-8a22-f716482e57f6" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Texturas visíveis — linho, madeira, barro</li></ul><ul id="35d3facb-a5cd-80e5-87f3-fe25d183d01a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Composições com espaço para respirar</li></ul><ul id="35d3facb-a5cd-8036-87f5-de901aba91e3" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Edição quente e ligeiramente desaturada</li></ul><p id="35d3facb-a5cd-809a-8288-fb4a4499ade5" class="" dir="auto"><strong>Evitar</strong></p><ul id="35d3facb-a5cd-80ed-b433-f3bcb1a4bd1b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Flash ou luz artificial fria</li></ul><ul id="35d3facb-a5cd-8067-b138-e6447e098a94" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Espaços clínicos ou demasiado perfeitos</li></ul><ul id="35d3facb-a5cd-801e-a13b-c5da4a50ff5c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Fundos brancos sem textura ou calor</li></ul><ul id="35d3facb-a5cd-800d-bb5b-edd08b9b2a89" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Edição com filtros frios ou azulados</li></ul><ul id="35d3facb-a5cd-8000-8eff-cfbc1cac42a2" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Poses de catálogo ou cenários encenados</li></ul><hr id="35d3facb-a5cd-80da-a148-fc2156cc8100" dir="auto"/><h1 id="35d3facb-a5cd-8017-a1f0-c92a1b5c5f9e" class="" dir="auto">19. Estética das Redes Sociais</h1><p id="35d3facb-a5cd-8033-808d-d032ace2af1d" class="" dir="auto"><em>&quot;O feed da Memoria Print não é uma loja. É uma galeria com alma — onde cada publicação existe por uma razão e contribui para uma história maior.&quot;</em></p><p id="35d3facb-a5cd-80c8-8818-c5d1392f8cb7" class="" dir="auto">As redes sociais da Memoria Print não são uma loja online com publicações. São uma galeria com alma — onde cada imagem foi escolhida com intenção, cada legenda foi escrita com cuidado e cada publicação contribui para uma narrativa maior. O feed deve parecer uma revista de lifestyle curada, não um catálogo de produtos. Quem o vê pela primeira vez deve sentir imediatamente o universo da marca — quente, artístico, com respiro e inconfundivelmente seu.</p><p id="35d3facb-a5cd-80d0-a059-c93a789859a9" class="" dir="auto">A consistência visual é inegociável. Todos os conteúdos devem respeitar a paleta de cores oficial, a estética de fotografia quente e o ritmo definido de tipos de publicação. O tom das legendas segue sempre a mesma estrutura: primeiro evoca uma imagem ou sensação, depois conecta com o espaço e a vida do cliente, e termina com um convite suave à reflexão — nunca uma pressão para comprar.</p><figure id="35d3facb-a5cd-80c5-bc06-c0e2443c81dd" class="image" data-notion-image="image%2011.png" dir="ltr"><a href="image%2011.png"><img style="width:1248px" src="image%2011.png"/></a></figure><p id="35d3facb-a5cd-80dc-81e6-d572914e854f" class="" dir="auto"><strong>Ritmo de publicação</strong></p><p id="35d3facb-a5cd-80d4-9144-ea85422c6788" class="" dir="auto">O feed deve alternar entre quatro tipos de conteúdo: produto em contexto real, lifestyle e ambientes habitados, citação ou texto da marca, e natureza ou referências visuais. Nunca publicar dois posts de produto consecutivos. O domingo é reservado a pausa ou conteúdo muito leve. A frequência ideal é cinco a seis publicações por semana no feed, complementadas por stories diários com bastidores, processo e momentos humanos da marca.</p><p id="35d3facb-a5cd-80cc-a010-ff8cb2ad8749" class="" dir="auto"><strong>Por plataforma</strong></p><p id="35d3facb-a5cd-8035-bd16-c40e6f667402" class="" dir="auto">No Instagram, o feed é o cartão de visita — curado, consistente e visualmente irrecusável. Os stories mostram o lado humano e os bastidores. Os Reels capturam transformações, unboxings e o processo criativo. No Pinterest, a marca organiza boards temáticos com descrições otimizadas para pesquisa — é o canal com maior potencial de tráfego orgânico para o Etsy. Nas lojas Etsy e Amazon, as imagens de produto devem mostrar sempre os prints em ambientes reais, com múltiplos ângulos e referência de escala clara.</p><figure id="35d3facb-a5cd-8056-bf70-c0dd4f13e148" class="image" data-notion-image="image%2012.png" dir="ltr"><a href="image%2012.png"><img style="width:613px" src="image%2012.png"/></a></figure><p id="35d3facb-a5cd-80da-91ee-d1fbac13955b" class="" dir="auto"><strong>Estrutura de legenda</strong></p><p id="35d3facb-a5cd-807c-95da-c19fc034ed6c" class="" dir="auto">Toda a legenda segue três momentos: evoca com uma imagem sensorial ou memória, conecta essa sensação ao espaço e à vida do cliente, e convida com uma pergunta ou reflexão final. Nunca começa pela oferta. Nunca termina com urgência. Os emojis são usados com moderação — apenas os que reforçam o tom quente da marca.</p><figure id="35d3facb-a5cd-80e9-b81b-e68ea23df44e" class="image" data-notion-image="image%2013.png" dir="ltr"><a href="image%2013.png"><img style="width:607px" src="image%2013.png"/></a></figure><p id="35d3facb-a5cd-80cc-924f-ce2492f2f740" class="" dir="auto"><strong>Fazer</strong></p><ul id="35d3facb-a5cd-800d-b806-f9b20ddac049" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Feed consistente em paleta, tom e ritmo de publicação</li></ul><ul id="35d3facb-a5cd-80da-92ec-ec169603f576" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Alternar sempre entre produto, lifestyle, citação e natureza</li></ul><ul id="35d3facb-a5cd-80c2-b0ff-d558a5642405" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Legendas que evocam antes de vender</li></ul><ul id="35d3facb-a5cd-80d1-821b-f8f8260210bb" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Stories com bastidores, processo e momentos reais</li></ul><ul id="35d3facb-a5cd-80c2-a48e-df228dc60ab4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Responder a comentários com calor e personalidade</li></ul><p id="35d3facb-a5cd-8043-b4da-d6ab4db6f490" class="" dir="auto"><strong>Evitar</strong></p><ul id="35d3facb-a5cd-8034-b058-e8c06037b508" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Dois posts de produto consecutivos</li></ul><ul id="35d3facb-a5cd-801a-9a41-fb689de39dce" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Legendas com linguagem de promoção ou urgência</li></ul><ul id="35d3facb-a5cd-8016-aab7-eda9166b1376" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Imagens fora da paleta quente da marca</li></ul><ul id="35d3facb-a5cd-80cb-9b69-fcbcff3b4b38" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Publicar por obrigação sem intenção ou coerência</li></ul><ul id="35d3facb-a5cd-80fa-a7e3-edd89d8f7b17" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Seguir tendências visuais que não pertencem ao universo da marca</li></ul><hr id="35d3facb-a5cd-80b7-b2d0-ce85e0748b2f" dir="auto"/><h1 id="35d3facb-a5cd-805e-bb7d-c6246e136c62" class="" dir="auto">20. Direção de Embalagem e Aplicações</h1><figure id="35d3facb-a5cd-8087-8c94-cdcee3f44102" class="image" data-notion-image="image%2014.png" dir="ltr"><a href="image%2014.png"><img style="width:1200px" src="image%2014.png"/></a></figure><p id="35d3facb-a5cd-80d4-92d8-d559285448f7" class="" dir="auto">A embalagem da Memoria Print é o primeiro momento físico da marca na vida do cliente. É o instante em que o universo visual e emocional que ele descobriu online se torna real, tangível e memorável. Por isso, a embalagem não é um problema logístico — é uma extensão da identidade da marca e deve ser tratada com o mesmo cuidado e intenção de qualquer outro elemento visual.</p><p id="35d3facb-a5cd-80a0-abdf-d4045174b5a4" class="" dir="auto">O princípio que orienta toda a embalagem é simples: o cliente deve sentir, antes mesmo de abrir a encomenda, que algo especial está prestes a acontecer. A experiência de unboxing é um momento de marca tão importante quanto qualquer campanha de Instagram.</p><hr id="35d3facb-a5cd-80d7-b872-ced3a779e3da" dir="auto"/><p id="35d3facb-a5cd-8063-a535-e08204ee536a" class="" dir="auto"><strong>Embalagem exterior</strong></p><p id="35d3facb-a5cd-8024-a734-f69303a6acaf" class="" dir="auto">Envelope rígido kraft natural com carimbo da Memoria Print em tinta terracota. A simplicidade do exterior é intencional — cria antecipação pelo que está dentro. Uma ilustração botânica simples na aba traseira, com aspeto de carimbo feito à mão, reforça a identidade artesanal da marca. Nunca caixas genéricas sem identidade visual.</p><p id="35d3facb-a5cd-8070-b41c-f6d34e3f6b91" class="" dir="auto"><strong>Papel de embrulho</strong></p><p id="35d3facb-a5cd-80a2-b46c-c5e1b9cc0951" class="" dir="auto">Papel de seda em tom creme ou areia com um padrão subtil dos doodles da marca — sol, folhas, ondas — em terracota ou verde cacto. O print é embrulhado com cuidado e selado com um autocolante redondo da marca ou um selo de cera em terracota. O ato de desembrulhar deve parecer abrir um presente de alguém com bom gosto.</p><p id="35d3facb-a5cd-80c7-a3ee-ceb0fbaf86d3" class="" dir="auto"><strong>Cartão de inserção</strong></p><p id="35d3facb-a5cd-806c-add0-f01a1e6a32a7" class="" dir="auto">Um cartão pequeno em papel creme de gramagem alta, impresso com o tagline da marca e uma história curta sobre a peça específica que o cliente recebeu. Tipografia Playfair Display para o título, DM Sans para o corpo e Caveat para o toque manuscrito final. Termina sempre com um convite a partilhar — nunca uma obrigação.</p><p id="35d3facb-a5cd-80a1-b475-f61b023a1004" class="" dir="auto"><strong>Nota pessoal</strong></p><p id="35d3facb-a5cd-80a1-bba2-c8ec7184c601" class="" dir="auto">Uma nota curta e calorosa que referencia diretamente a peça comprada. Escrita no tom de voz da marca — pessoal, quente e genuíno. Nunca uma mensagem genérica de agradecimento. O cliente deve sentir que a nota foi escrita para ele.</p><p id="35d3facb-a5cd-80e3-b112-d31e74688c79" class="" dir="auto"><strong>Fita e acabamentos</strong></p><p id="35d3facb-a5cd-804c-abc7-f0a480e2657f" class="" dir="auto">Fita de papel impressa com motivos botânicos repetidos em terracota sobre fundo areia. Funcional mas também um elemento de marca visível no exterior da embalagem. Cada detalhe de acabamento deve reforçar a sensação de que a encomenda foi preparada com cuidado e não produzida em série.</p><hr id="35d3facb-a5cd-8031-a617-d0c8b8b78b0e" dir="auto"/><p id="35d3facb-a5cd-8043-bfcc-fd45fe7a2571" class="" dir="auto"><strong>Aplicações da marca</strong></p><p id="35d3facb-a5cd-8031-a52e-f2ef93f7db7b" class="" dir="auto"><strong>Loja Etsy</strong><br/>Banner e foto de perfil consistentes com a identidade visual. Thumbnails dos produtos com fundo areia ou em ambientes reais. Descrições escritas na voz da marca — primeiro o sentimento, depois as especificações técnicas.</p><p id="35d3facb-a5cd-80d3-ab4b-e3923addb669" class="" dir="auto"><strong>Amazon Europa</strong><br/>Storefront com identidade visual coerente. Imagens de produto em múltiplos contextos — ambiente real, detalhe de textura, referência de escala. A + Content com narrativa da marca e apresentação das coleções.</p><p id="35d3facb-a5cd-8042-8adc-eedac6848a6a" class="" dir="auto"><strong>Instagram</strong><br/>Perfil com bio na voz da marca, destaques organizados por tema e foto de perfil com o logotipo sobre fundo areia. Feed curado conforme a direção visual definida.</p><p id="35d3facb-a5cd-80b3-82b3-ffbd81f526ac" class="" dir="auto"><strong>Pinterest</strong><br/>Boards organizados por estética, coleção e tema de decoração. Pins com títulos e descrições otimizados para pesquisa orgânica — o canal com maior potencial de tráfego para o Etsy.</p><p id="35d3facb-a5cd-80bc-834d-ca0901eb5268" class="" dir="auto"><strong>Email</strong><br/>Cabeçalho com logotipo sobre fundo areia. Assuntos que parecem cartas, não promoções. Uma história por email antes de qualquer chamada à ação. Assinatura com o tagline da marca.</p><hr id="35d3facb-a5cd-8039-b71b-dca14478ab87" dir="auto"/><h1 id="35d3facb-a5cd-8036-8b77-eb245517e6a0" class="" dir="auto">21. Aplicações da Marca</h1><p id="35d3facb-a5cd-802d-a429-fcf025187460" class="" dir="auto">A identidade visual da Memoria Print foi construída para ser versátil sem perder coerência. Em qualquer superfície onde apareça — física ou digital, grande ou pequena — deve ser imediatamente reconhecível e transmitir o mesmo universo de calor, artesanal e intenção criativa.</p><p id="35d3facb-a5cd-805f-aaff-de187d6ca06e" class="" dir="auto">Cada aplicação deve respeitar a paleta oficial, a hierarquia tipográfica e o vocabulário visual dos doodles definidos neste guia. A consistência entre todos os pontos de contacto é o que transforma uma marca com bom design numa marca com identidade real.</p><hr id="35d3facb-a5cd-8081-9739-dd55a46a2608" dir="auto"/><p id="35d3facb-a5cd-804a-924b-df6bab246fec" class="" dir="auto"><strong>Aplicações físicas</strong></p><p id="35d3facb-a5cd-801d-8137-e9db66a9b6b9" class="" dir="auto"><strong>Posters e prints</strong> — O produto central da marca. Devem seguir rigorosamente a direção visual definida: composições orgânicas, paleta quente, espaço para respirar e ilustrações do vocabulário da marca.</p><p id="35d3facb-a5cd-8049-aae0-e41ec46c378f" class="" dir="auto"><strong>Embalagens e etiquetas</strong> — Kraft natural, tinta terracota, doodles botânicos. Cada elemento de embalagem é uma extensão da identidade e deve parecer tão cuidado quanto o produto que protege.</p><p id="35d3facb-a5cd-80e4-985e-d407f3dd3043" class="" dir="auto"><strong>Stickers</strong> — Os doodles individuais da marca — sol, cacto, folha, vaso, onda — funcionam como stickers autónomos. Fundo areia ou transparente. Usados em embalagens, cartões e como brindes.</p><p id="35d3facb-a5cd-8042-9b2e-f19ff0d661ff" class="" dir="auto"><strong>Cartões</strong> — Cartões de visita, cartões de agradecimento e cartões de inserção em papel creme de alta gramagem. Playfair Display para o nome, DM Sans para os detalhes, Caveat para o toque manuscrito.</p><p id="35d3facb-a5cd-80d4-8b3a-c56913838731" class="" dir="auto"><strong>Tote bags</strong> — Algodão cru ou linho natural com o logotipo ou um doodle da marca em serigrafia terracota. Um produto de extensão de marca que o cliente usa e que comunica em qualquer lugar.</p><p id="35d3facb-a5cd-8091-a029-e335e07349d2" class="" dir="auto"><strong>Canecas e papelaria</strong> — Aplicações com os doodles da marca em fundo areia ou branco quente. Produtos secundários que reforçam o universo lifestyle e podem funcionar como complemento nas lojas Etsy e Amazon.</p><p id="35d3facb-a5cd-808f-b7ed-cf54efcde243" class="" dir="auto"><strong>Decoração e merchandising</strong> — Qualquer produto físico com a identidade da marca deve sentir-se parte do mesmo universo — artesanal, quente e com propósito. Nunca aplicações genéricas sem intenção criativa.</p><figure id="35d3facb-a5cd-80d9-931e-e23cf7baada3" class="image" data-notion-image="image%2015.png" dir="ltr"><a href="image%2015.png"><img style="width:1104px" src="image%2015.png"/></a></figure><hr id="35d3facb-a5cd-8000-950f-df0bcc551e46" dir="auto"/><p id="35d3facb-a5cd-8070-a183-da4de2dc43a1" class="" dir="auto"><strong>Aplicações digitais</strong></p><p id="35d3facb-a5cd-80d1-967f-cfba7550bfaf" class="" dir="auto"><strong>Website</strong> — Fundo areia, tipografia Playfair Display para títulos e DM Sans para corpo. Composições com respiro, fotografia quente e doodles como elementos decorativos de separação entre secções.</p><p id="35d3facb-a5cd-8025-8715-fcb998e00893" class="" dir="auto"><strong>Instagram</strong> — Feed curado com paleta consistente, stories com bastidores e reels com unboxing e transformações. O perfil é a montra principal da marca na Europa.</p><p id="35d3facb-a5cd-80f5-8dca-f2faf7ebab73" class="" dir="auto"><strong>Pinterest</strong> — Boards organizados por estética e tema. Pins com imagens em contexto real e descrições otimizadas para pesquisa orgânica. Canal estratégico para tráfego para o Etsy.</p><figure id="35d3facb-a5cd-80ba-abe6-e321530e6205" class="image" data-notion-image="image%2016.png" dir="ltr"><a href="image%2016.png"><img style="width:1056px" src="image%2016.png"/></a></figure><hr id="35d3facb-a5cd-804b-aafa-d46fd0bbf54b" dir="auto"/><p id="35d3facb-a5cd-80eb-8ca1-c4ee067338df" class="" dir="auto"><strong>Princípio geral de aplicação</strong></p><p id="35d3facb-a5cd-8080-8454-cbe89034075e" class="" dir="auto">Em qualquer suporte — físico ou digital, grande ou pequeno — a identidade da Memoria Print deve responder afirmativamente a uma pergunta simples: isto parece Memoria Print? Se a resposta for incerta, a aplicação precisa de ser revista.</p><hr id="35d3facb-a5cd-804a-88dd-fff407c94a60" dir="auto"/><h1 id="35d3facb-a5cd-809e-a66a-fda87d632807" class="" dir="auto">22. Direção Criativa</h1><figure id="35d3facb-a5cd-80d8-9ecc-dce45653334c" class="image" data-notion-image="image%2017.png" dir="ltr"><a href="image%2017.png"><img style="width:1104px" src="image%2017.png"/></a></figure><p id="35d3facb-a5cd-80b6-815f-ed4b1f3816dd" class="" dir="auto">A Memoria Print vive num equilíbrio deliberado entre forças aparentemente opostas — e é precisamente nessa tensão que reside a sua identidade. Contemporânea mas nostálgica. Editorial mas artesanal. Sofisticada mas acessível. Nenhum destes valores existe isolado. É a combinação de todos eles, calibrada com intenção, que cria o universo visual e emocional inconfundível da marca.</p><p id="35d3facb-a5cd-803c-af75-c950979a990b" class="" dir="auto">A direção criativa não é um conjunto de regras — é uma bússola. Cada decisão de design, cada imagem escolhida, cada palavra escrita deve ser filtrada pela mesma pergunta: isto equilibra o contemporâneo com o nostálgico, o editorial com o humano, o sofisticado com o acessível? Se uma dessas forças dominar completamente as outras, a marca perde a sua tensão criativa e, com ela, a sua singularidade.</p><hr id="35d3facb-a5cd-80f9-91b1-e52e96564e0f" dir="auto"/><p id="35d3facb-a5cd-803d-8014-c1661348e956" class="" dir="auto"><strong>Os seis eixos criativos</strong></p><p id="35d3facb-a5cd-80e8-aab1-d1a4b3b8967d" class="" dir="auto"><strong>Arte contemporânea com alma nordestina</strong><br/>A Memoria Print não é folclore nem é minimalismo nórdico. É uma terceira coisa — arte contemporânea com raízes culturais genuínas. O vocabulário visual do nordeste brasileiro reinterpretado com sensibilidade editorial moderna. O resultado deve parecer fresco e específico, nunca genérico ou importado.</p><p id="35d3facb-a5cd-800a-bc3a-c586f61f51ca" class="" dir="auto"><strong>Nostalgia sem melancolia</strong><br/>A marca evoca memórias e sentimentos passados, mas nunca de forma pesada ou saudosista. A nostalgia da Memoria Print é a que aquece — a lembrança de uma tarde boa, de um lugar bonito, de uma sensação que se quer guardar. Nunca a nostalgia que pesa.</p><p id="35d3facb-a5cd-80ec-8400-f046b8611a20" class="" dir="auto"><strong>Design emocional com contenção</strong><br/>As emoções são evocadas, não declaradas. A diferença entre mostrar e gritar. Uma composição bem feita provoca sentimento sem precisar de o nomear. O design emocional da marca é subtil, acumulativo e duradouro — não imediato e superficial.</p><p id="35d3facb-a5cd-8038-a95c-ea95a791e63b" class="" dir="auto"><strong>Handmade moderno</strong><br/>O traço artesanal e o acabamento contemporâneo coexistem em tudo o que a marca produz. Não é artesanato no sentido folclórico, nem é design digital no sentido frio. É o ponto de encontro entre a mão que desenha e o olho que edita — entre o impulso criativo e a decisão curatorial.</p><p id="35d3facb-a5cd-8075-b2aa-f5eee80cdcbe" class="" dir="auto"><strong>Estética editorial</strong><br/>A Memoria Print pensa visualmente como uma publicação independente de lifestyle — com hierarquia tipográfica clara, composições respiradas, fotografia com ponto de vista e uma coerência visual que se sente mesmo antes de se analisar. A referência é a revista que se guarda, não a que se deita fora.</p><p id="35d3facb-a5cd-801e-bc03-ddfba3067e99" class="" dir="auto"><strong>Simplicidade sofisticada</strong><br/>Menos é mais — mas o menos tem de ser o certo. A sofisticação da Memoria Print não está na complexidade, está na escolha. Uma cor a menos. Um elemento a menos. Um segundo a mais de atenção a cada detalhe. A simplicidade que parece fácil mas exigiu muito.</p><hr id="35d3facb-a5cd-805b-9608-d6dc1d07de0c" dir="auto"/><p id="35d3facb-a5cd-80fe-a860-fd9888188fc0" class="" dir="auto"><strong>Como aplicar na prática</strong></p><p id="35d3facb-a5cd-80c1-b2bd-e67497c103b6" class="" dir="auto">Antes de aprovar qualquer peça criativa — um post, um produto, uma embalagem, uma campanha — fazer as seguintes perguntas:</p><ul id="35d3facb-a5cd-8053-ade9-c7abb4c9fa44" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Parece contemporâneo sem perder a alma artesanal?</li></ul><ul id="35d3facb-a5cd-806f-af76-e40557d4c7f3" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Evoca nostalgia sem ser pesado ou datado?</li></ul><ul id="35d3facb-a5cd-8082-9306-d361acf7840f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Provoca emoção sem precisar de a declarar?</li></ul><ul id="35d3facb-a5cd-8058-a627-e93a03b23582" class="bulleted-list" dir="auto"><li style="list-style-type:disc">O traço humano está presente e é visível?</li></ul><ul id="35d3facb-a5cd-80b8-a4c5-daddb17891cd" class="bulleted-list" dir="auto"><li style="list-style-type:disc">A composição tem espaço para respirar?</li></ul><ul id="35d3facb-a5cd-8036-b736-fb9cbc083c60" class="bulleted-list" dir="auto"><li style="list-style-type:disc">Foi retirado tudo o que não era necessário?</li></ul><p id="35d3facb-a5cd-808c-9e1e-ccc06bdb5a30" class="" dir="auto">Se a resposta a qualquer uma destas perguntas for negativa, a peça precisa de ser revista antes de avançar.</p><hr id="35d3facb-a5cd-802a-b5d9-c5124476b45d" dir="auto"/><h1 id="35d3facb-a5cd-8064-94bd-cb8ca550d5c6" class="" dir="auto">23. Referências de Art Direction</h1><figure id="35d3facb-a5cd-80d8-9397-e18f9e5e849c" class="image" data-notion-image="image%2018.png" dir="ltr"><a href="image%2018.png"><img style="width:1248px" src="image%2018.png"/></a></figure><p id="35d3facb-a5cd-805d-8aba-d694f68e7b2d" class="" dir="auto">As referências de art direction da Memoria Print não são fontes a copiar — são territórios a habitar com interpretação própria. Cada uma delas contribui com uma qualidade específica para o universo visual da marca, e é a mistura particular de todas elas — filtrada pela identidade nordestina e pela filosofia curatorial da Memoria Print — que cria algo genuinamente único.</p><hr id="35d3facb-a5cd-8073-976c-ed1c60cd2411" dir="auto"/><p id="35d3facb-a5cd-80b2-8f5c-f4863cfbb9e9" class="" dir="auto"><strong>Studio Mira</strong><br/>Referência central para a linguagem ilustrativa e editorial da marca. O que importa aqui é a capacidade de criar composições que parecem simultaneamente desenhadas à mão e impecavelmente curadas — onde a imperfeição do traço coexiste com uma sofisticação compositiva evidente. A Memoria Print bebe desta estética para calibrar o equilíbrio entre o doodle espontâneo e o resultado editorial.</p><p id="35d3facb-a5cd-8030-b49a-f1456a711c20" class="" dir="auto"><strong>Pinterest Interiors</strong><br/>Não o Pinterest genérico — mas a curadoria específica de interiores com paletas terrosas, texturas naturais e uma sensação de vida habitada com intenção. É a referência de como o produto deve aparecer em contexto: apoiado numa prateleira com cerâmicas, pendurado numa parede de cimento, rodeado de plantas e livros. O Pinterest é a linguagem visual do público-alvo da marca na Europa e deve ser compreendido e falado fluentemente.</p><p id="35d3facb-a5cd-8081-b47a-e2110791d07d" class="" dir="auto"><strong>Design Editorial Mediterrânico</strong><br/>Publicações independentes de lifestyle do sul da Europa — com tipografia serif elegante, fotografia com luz natural quente e composições que respiram. O que a Memoria Print retira desta referência é a seriedade editorial aplicada a temas de vida quotidiana — a capacidade de tornar uma chávena de café ou uma parede branca num objeto de contemplação visual.</p><p id="35d3facb-a5cd-80b6-8121-f8af1ce90611" class="" dir="auto"><strong>Cafés de Lisboa</strong><br/>Uma referência de atmosfera mais do que de design. Os cafés de Lisboa — com os seus azulejos, a luz filtrada, as mesas de madeira desgastada e a sensação de que o tempo passa de forma diferente ali dentro — traduzem em espaço físico o sentimento que a Memoria Print quer criar em cada casa. É a referência emocional de como um ambiente curado faz as pessoas sentir.</p><p id="35d3facb-a5cd-802d-8618-f760d1e50d11" class="" dir="auto"><strong>Estética Boho Minimalista</strong><br/>O boho depurado de tudo o que é excessivo — sem franjas, sem sobrecarregamento, sem o caos que por vezes define o estilo. O que fica é o essencial: texturas naturais, formas orgânicas, paletas terrosas e uma sensação de liberdade criativa contida. A Memoria Print usa esta referência para calibrar a leveza e a espontaneidade das composições sem cair no excesso decorativo.</p><p id="35d3facb-a5cd-80a6-96df-c780e826e40c" class="" dir="auto"><strong>Design Escandinavo com Calor Humano</strong><br/>Do design escandinavo, a Memoria Print retira a disciplina compositiva, o respeito pelo espaço vazio e a clareza funcional. Mas rejeita a frieza e o distanciamento que por vezes o caracterizam. O resultado é um minimalismo que tem alma — estruturado como o norte da Europa mas aquecido pela luz e pela cultura do sul. É a tensão entre a ordem e o calor que define grande parte da identidade visual da marca.</p><hr id="35d3facb-a5cd-8051-b1fa-f57f86d58313" dir="auto"/><p id="35d3facb-a5cd-804d-b037-dfa9d519de11" class="" dir="auto"><strong>Como usar estas referências</strong></p><p id="35d3facb-a5cd-8045-bb6f-f5cfc20f96e6" class="" dir="auto">Nenhuma destas referências deve ser replicada diretamente. O exercício criativo correto é perguntar: o que é que cada uma delas tem que serve a Memoria Print, e como é que isso se traduz numa peça com identidade própria? A marca não é nenhuma destas referências — é o ponto de encontro singular entre todas elas, visto através do olhar nordestino e da filosofia curatorial que a define.</p><hr id="35d3facb-a5cd-8082-9b52-f475d2bec1e8" dir="auto"/><h1 id="35d3facb-a5cd-803e-bda4-f0b551d64a1e" class="" dir="auto">24. Do’s &amp; Don’ts</h1><p id="35d3facb-a5cd-80d1-8169-ed3c65792406" class="" dir="auto">Estas diretrizes existem para proteger a coerência e a integridade da Memoria Print em todos os pontos de contacto. Qualquer peça criativa — produto, publicação, embalagem, campanha — deve ser avaliada contra estes princípios antes de ser aprovada e publicada.</p><p id="35d3facb-a5cd-8020-a779-f92b351d38d6" class="" dir="auto"><strong>Fazer</strong></p><p id="35d3facb-a5cd-80f1-9223-ef94c7fa6352" class="" dir="auto"><strong>Usar composições leves e com respiro</strong><br/>O espaço vazio é um elemento de design, não uma ausência de conteúdo. Cada composição deve ter espaço suficiente para respirar — o olho precisa de descansar para poder sentir. Quanto menos elementos competem pela atenção, mais cada um deles comunica.</p><p id="35d3facb-a5cd-80a3-a4aa-e68ee52384cb" class="" dir="auto"><strong>Incorporar texturas naturais</strong><br/>Linho, madeira, barro, papel, rattan, pedra. As texturas são a forma como a marca torna o tato presente numa imagem. Uma fotografia sem textura é uma fotografia sem temperatura — e a Memoria Print vive de temperatura.</p><p id="35d3facb-a5cd-807a-8654-f7475bae08a6" class="" dir="auto"><strong>Manter o visual limpo e curado</strong><br/>Limpo não significa vazio. Significa que cada elemento presente foi escolhido com uma razão. A curadoria é o ato de retirar o que não serve — e fazer isso até que o que resta seja exatamente o certo.</p><p id="35d3facb-a5cd-8039-a0d4-fa9da59e0922" class="" dir="auto"><strong>Transmitir emoção antes de transmitir informação</strong><br/>A primeira reação a qualquer peça da marca deve ser emocional, não racional. O cliente sente antes de pensar. A emoção abre a porta — a informação entra depois.</p><p id="35d3facb-a5cd-80a3-a451-fb7c12561038" class="" dir="auto"><strong>Usar espaço em branco com intenção</strong><br/>O branco — ou o creme, no caso da Memoria Print — não é o fundo onde as coisas acontecem. É parte da composição. Deve ser tratado como qualquer outro elemento visual: com intenção, medida e propósito.</p><p id="35d3facb-a5cd-8061-b9a5-f40d085f6173" class="" dir="auto"><strong>Evitar</strong></p><p id="35d3facb-a5cd-8061-a424-f45d3479a1db" class="" dir="auto"><strong>Excesso de informação visual</strong><br/>Quando tudo grita, nada se ouve. O excesso de elementos, cores, tipografias ou mensagens numa única peça destrói a identidade da marca e confunde quem a vê. A regra é simples: se tiveres dúvida se um elemento é necessário, retira-o.</p><p id="35d3facb-a5cd-801d-a93e-f65945cbd2dd" class="" dir="auto"><strong>Cores neon ou fora da paleta oficial</strong><br/>Qualquer cor que não pertença à paleta definida quebra a coerência visual da marca. As cores neon, os azuis elétricos, os verdes saturados e os tons sintéticos são o oposto do universo terroso e quente que a Memoria Print representa.</p><p id="35d3facb-a5cd-80d1-86f2-eb2eab53cb9b" class="" dir="auto"><strong>Visual corporativo ou impessoal</strong><br/>A Memoria Print é uma marca humana. Layouts simétricos e rígidos, tipografias sem carácter, fotografia de stock genérica e linguagem formal destroem a identidade artesanal e emocional que distingue a marca de qualquer outra.</p><p id="35d3facb-a5cd-8011-97a4-cc2cdf00ea33" class="" dir="auto"><strong>Layouts agressivos ou sobrecarregados</strong><br/>Hierarquias tipográficas excessivas, elementos a competir pelo mesmo espaço, composições sem respiro — tudo o que cria tensão visual em vez de calma. A marca deve sempre fazer as pessoas respirar fundo, nunca apertar o peito.</p><p id="35d3facb-a5cd-8080-b7fe-d9ddd61ae2e7" class="" dir="auto"><strong>Tipografias futuristas ou tecnológicas</strong><br/>Qualquer tipografia que remeta para o digital, o tecnológico, o geométrico puro ou o corporativo está fora do universo da Memoria Print. A marca vive em serifs com alma, sans-serifs quentes e traços manuscritos — nunca em fontes que pareçam ter saído de uma apresentação de startup.</p><hr id="35d3facb-a5cd-8093-a83c-c377f5f06365" dir="auto"/><h1 id="35d3facb-a5cd-8037-b043-e3b076b91feb" class="" dir="auto">25. Experiência da Marca</h1><p id="35d3facb-a5cd-8035-9cbb-c1f1b7620475" class="" dir="auto">A experiência da Memoria Print não começa quando o cliente compra. Começa na primeira vez que vê uma imagem da marca no feed, sente algo que não consegue explicar completamente e decide seguir. E não termina quando o print chega a casa — termina, se terminar, na décima vez que o cliente olha para a parede e ainda sente qualquer coisa.<br/><br/>Cada ponto de contacto com a marca — uma publicação, uma descrição de produto, uma embalagem, uma resposta a um comentário — deve contribuir para uma experiência que é, acima de tudo, consistente. O cliente que descobre a Memoria Print no Instagram deve reconhecê-la quando abre a encomenda. Quem lê uma legenda deve sentir a mesma voz que encontra no cartão de inserção. A marca deve parecer sempre a mesma pessoa — independentemente do canal, do momento ou do formato.</p><figure id="35d3facb-a5cd-80eb-a56e-f7d03c0d3966" class="image" data-notion-image="image%2019.png" dir="ltr"><a href="image%2019.png"><img style="width:1152px" src="image%2019.png"/></a></figure><p id="35d3facb-a5cd-80f8-8b92-eb30a758f553" class="" dir="auto"><strong>As seis qualidades da experiência Memoria Print</strong></p><p id="35d3facb-a5cd-8031-8c17-ce15efd54554" class="" dir="auto"><strong>Calma</strong><br/>Em cada interação com a marca, o cliente deve abrandar. A estética visual respira. A linguagem não apressa. As composições têm espaço. A experiência Memoria Print é o antídoto à velocidade e ao ruído — e deve ser sentida assim desde o primeiro scroll até ao último detalhe da embalagem.</p><p id="35d3facb-a5cd-8032-8a91-d9d2523fa008" class="" dir="auto"><strong>Inspiradora</strong><br/>A marca deve deixar o cliente com vontade de fazer algo — reorganizar uma prateleira, mudar um quadro, repensar uma parede, planear uma viagem, viver com mais intenção. A inspiração não é um efeito colateral da experiência Memoria Print. É um objetivo central.</p><p id="35d3facb-a5cd-80ae-a0ef-f764e5b1d795" class="" dir="auto"><strong>Íntima</strong><br/>A Memoria Print fala diretamente para cada pessoa, não para uma audiência. A linguagem é pessoal. A embalagem parece ter sido preparada a pensar naquele cliente específico. As histórias por trás de cada print criam uma sensação de partilha genuína. A intimidade é o que transforma uma transação numa relação.</p><p id="35d3facb-a5cd-8010-b5cf-ff46d3cdcc1f" class="" dir="auto"><strong>Artística</strong><br/>Em cada momento de contacto, a marca reforça a ideia de que o que está a ser oferecido é arte — não apenas decoração. A curadoria rigorosa, a atenção ao detalhe visual, a seriedade com que cada decisão criativa é tomada comunicam, por si só, que a Memoria Print tem um ponto de vista estético próprio e não abre mão dele.</p><p id="35d3facb-a5cd-805c-ab51-f420e4cd2c05" class="" dir="auto"><strong>Acolhedora</strong><br/>A marca nunca intimida, nunca exclui e nunca faz o cliente sentir que precisa de saber muito sobre arte para pertencer. A Memoria Print é para quem ama espaços bonitos — independentemente do background cultural ou do conhecimento artístico. A acolhedora é a qualidade que mantém a porta sempre aberta.</p><p id="35d3facb-a5cd-80c1-bd4c-f025097e5e7b" class="" dir="auto"><strong>Memorável</strong><br/>Uma semana depois de receber uma encomenda, o cliente ainda deve lembrar como se sentiu ao abri-la. Um mês depois de seguir a marca no Instagram, ainda deve reconhecer instantaneamente uma publicação da Memoria Print no meio de um feed cheio. A memorabilidade não se cria com o extraordinário — cria-se com a consistência do que é genuinamente bom, repetida ao longo do tempo.</p><p id="35d3facb-a5cd-80ee-a21b-fdb4ab0686e2" class="" dir="auto"><strong>A experiência na prática</strong></p><p id="35d3facb-a5cd-80cb-b0f4-f95c1d7c9004" class="" dir="auto">A experiência da Memoria Print é a soma de todos os detalhes que, individualmente, poderiam parecer pequenos — a escolha do papel da embalagem, o tom da nota de agradecimento, a luz da fotografia de produto, a palavra escolhida numa legenda, o tempo de resposta a uma mensagem. Nenhum destes momentos é insignificante. São precisamente os detalhes que o cliente não consegue nomear, mas que sente, que transformam uma marca com bom design numa marca que as pessoas recomendam com emoção.</p><hr id="35d3facb-a5cd-80d9-8b26-d058283f8392" dir="auto"/><h1 id="35d3facb-a5cd-80e2-a706-c4d67ac383de" class="" dir="auto">26. Jornada Emocional do Cliente</h1><p id="35d3facb-a5cd-8048-bbec-e7541452d327" class="" dir="auto">A jornada do cliente da Memoria Print não é uma sequência de passos comerciais. É uma progressão emocional — de estranha a cliente, de cliente a fã, de fã a parte da comunidade. Cada etapa tem um sentimento dominante e uma responsabilidade clara da marca para o provocar e sustentar.</p><hr id="35d3facb-a5cd-8060-b989-e05688225030" dir="auto"/><p id="35d3facb-a5cd-80b2-91e6-f0edc318183c" class="" dir="auto"><strong>Descoberta — &quot;Essa marca parece comigo.&quot;</strong></p><p id="35d3facb-a5cd-802e-ab96-e62d65b7084a" class="" dir="auto">O primeiro contacto acontece normalmente através do Instagram ou do Pinterest — uma imagem que para no scroll, uma legenda que ressoa, uma estética que parece familiar mesmo sendo nova. Neste momento, o cliente não está a comprar. Está a reconhecer-se.</p><p id="35d3facb-a5cd-8063-8c65-ef61a57274d7" class="" dir="auto">A responsabilidade da marca nesta fase é ser inconfundível. O feed deve comunicar uma identidade tão clara que quem a vê sabe imediatamente se é para ela ou não. Não se trata de agradar a todos — trata-se de fazer as pessoas certas sentirem que finalmente encontraram uma marca que as entende.</p><hr id="35d3facb-a5cd-80ca-811a-c8f031e68ee2" dir="auto"/><p id="35d3facb-a5cd-805c-9860-fd7a95270fc4" class="" dir="auto"><strong>Conexão — &quot;Essas artes fazem-me sentir algo.&quot;</strong></p><p id="35d3facb-a5cd-8087-a576-e664be366641" class="" dir="auto">Depois do reconhecimento vem a ligação emocional. O cliente começa a explorar — vê mais publicações, lê as legendas, descobre as histórias por trás das peças, percebe a identidade nordestina e a filosofia curatorial da marca. Começa a sentir.</p><p id="35d3facb-a5cd-801a-a70c-c4530c62608b" class="" dir="auto">A responsabilidade da marca nesta fase é aprofundar. As histórias por trás de cada print, o tom de voz caloroso e poético das legendas, os bastidores e o processo criativo partilhado nos stories — tudo contribui para transformar uma admiração estética numa ligação genuína. O cliente passa de observador a envolvido.</p><hr id="35d3facb-a5cd-8068-bd84-daadd059933e" dir="auto"/><p id="35d3facb-a5cd-8059-b661-cdf487ad1fbc" class="" dir="auto"><strong>Compra — &quot;Quero essa atmosfera no meu espaço.&quot;</strong></p><p id="35d3facb-a5cd-80e9-ba6d-d8e00a2651a8" class="" dir="auto">A decisão de compra da Memoria Print raramente é impulsiva. É o resultado de um desejo que foi crescendo — a imagem de como o espaço podia ser, a sensação de que aquela peça específica era exatamente o que faltava. Quando o cliente compra, não está a comprar um print. Está a comprar a versão do seu espaço que imaginou quando viu a peça pela primeira vez.</p><p id="35d3facb-a5cd-808d-a62a-d6debf016184" class="" dir="auto">A responsabilidade da marca nesta fase é não decepcionar. As descrições de produto devem confirmar o sentimento, não substituí-lo por especificações técnicas. O processo de compra deve ser simples e humano. E a confirmação de encomenda deve parecer o início de algo, não o fim de uma transação.</p><hr id="35d3facb-a5cd-80be-ac0b-d46cd8725cb2" dir="auto"/><p id="35d3facb-a5cd-8083-b73d-c79a6f60a2f2" class="" dir="auto"><strong>Recepção e Unboxing — &quot;Isto foi mesmo feito com cuidado.&quot;</strong></p><p id="35d3facb-a5cd-80d5-a1de-ee6635daa695" class="" dir="auto">Este é o momento mais físico e mais íntimo da jornada — o instante em que o universo digital da marca se torna real nas mãos do cliente. A embalagem, o papel de seda, o cartão de inserção, a nota pessoal — cada detalhe comunica que a Memoria Print não trata as encomendas como volumes, mas como presentes.</p><p id="35d3facb-a5cd-801f-8627-f48fdacca503" class="" dir="auto">A responsabilidade da marca nesta fase é superar as expectativas sem as trair. O que o cliente recebe deve parecer ainda mais cuidado do que imaginava. Não mais caro — mais intencional.</p><hr id="35d3facb-a5cd-809d-b52a-fc7ea5bb72e4" dir="auto"/><p id="35d3facb-a5cd-80f6-9978-cd4b8a1b1d77" class="" dir="auto"><strong>Pós-compra — &quot;O meu espaço ficou mais vivo e pessoal.&quot;</strong></p><p id="35d3facb-a5cd-8028-958e-cf66235ee21f" class="" dir="auto">O print está na parede. O espaço mudou. O cliente olha para ele e sente exatamente o que a marca prometeu — atmosfera, memória, pertencimento. Esta é a fase em que um cliente se torna fiel e, potencialmente, um embaixador da marca.</p><p id="35d3facb-a5cd-80e5-bf18-c8c9c7fea66e" class="" dir="auto">A responsabilidade da marca nesta fase é manter a relação viva. Um email de acompanhamento caloroso. Um convite a partilhar o espaço transformado. O reconhecimento genuíno quando o cliente marca a marca nas redes sociais. A Memoria Print deve fazer o cliente sentir que a relação não terminou com a compra — está apenas a começar.</p><hr id="35d3facb-a5cd-8052-8bae-cd54fd48b87b" dir="auto"/><h1 id="35d3facb-a5cd-80de-8d3c-d73ee7ffb696" class="" dir="auto">27. Campanhas de Marketing</h1><p id="35d3facb-a5cd-8020-acaa-f6ec647e2b8e" class="" dir="auto">As campanhas da Memoria Print não vendem produtos — vendem sentimentos e atmosferas. Cada conceito parte de uma verdade emocional do público-alvo e constrói em torno dela uma narrativa visual e textual coerente. As três campanhas abaixo representam os três territórios emocionais centrais da marca e podem ser ativadas em diferentes momentos do ano.</p><hr id="35d3facb-a5cd-8044-9043-fd3b69ad4b81" dir="auto"/><p id="35d3facb-a5cd-80ae-9ef7-db152465a409" class="" dir="auto"><strong>Walls Full of Memories</strong></p><p id="35d3facb-a5cd-806d-bb22-ebb7de5ab5a8" class="" dir="auto"><em>Território: memória, pertencimento, espaço pessoal</em></p><p id="35d3facb-a5cd-8042-a317-c18550a59b31" class="" dir="auto">A campanha parte de uma verdade simples — as paredes das nossas casas são o único lugar onde escolhemos deliberadamente o que queremos ver todos os dias. E essa escolha diz tudo sobre quem somos, onde fomos e o que queremos guardar.</p><p id="35d3facb-a5cd-805a-a530-d1b642aab724" class="" dir="auto">O conceito visual mostra ambientes reais e habitados — não showrooms, não interiores de revista demasiado perfeitos. Casas com vida, com camadas, com a marca de quem as habita. Os prints da Memoria Print aparecem integrados nestes espaços como se sempre tivessem pertencido ali.</p><p id="35d3facb-a5cd-8068-b5fc-c2b087e92756" class="" dir="auto">A linguagem segue o tom poético e íntimo da marca. As legendas falam de memórias específicas — uma tarde, um lugar, uma sensação — e convidam o público a pensar nas suas próprias. O CTA nunca é &quot;compra agora&quot;. É &quot;qual é a memória que queres ter na parede?&quot;</p><p id="35d3facb-a5cd-808d-8124-f9baeb9a8a69" class="" dir="auto">Canais prioritários: Instagram, Pinterest, email para base de clientes existentes.</p><hr id="35d3facb-a5cd-80ea-9427-ca4ab25ecfc0" dir="auto"/><p id="35d3facb-a5cd-80be-a2df-fdff2431afcb" class="" dir="auto"><strong>A Place That Feels Like You</strong></p><p id="35d3facb-a5cd-8085-9ae0-f34fa5c9974f" class="" dir="auto"><em>Território: identidade, autoexpressão, curadoria do espaço</em></p><p id="35d3facb-a5cd-80e7-8f3b-d38b2bb2d766" class="" dir="auto">Esta campanha fala para quem está a construir um espaço — um primeiro apartamento, uma mudança de casa, uma redecorção — e quer que ele reflita genuinamente quem é. Não o que está na moda. Não o que é mais barato. O que é verdadeiramente seu.</p><p id="35d3facb-a5cd-80f9-b07b-ddd2a3bbd028" class="" dir="auto">O conceito visual mostra o processo de escolha e colocação — mãos a segurar prints, paredes a transformar-se, espaços antes e depois. O foco está na jornada de curadoria, não no produto final. A mensagem é que decorar com intenção é um ato de autoconhecimento.</p><p id="35d3facb-a5cd-806a-b6cb-ea89f54d8f73" class="" dir="auto">A linguagem é mais direta e pessoal do que nas outras campanhas. Fala em segunda pessoa, cria proximidade e convida o público a imaginar o seu próprio espaço transformado. Ideal para ativar no início do ano ou em alturas de transição — mudanças de casa, começos de semestre, outono.</p><p id="35d3facb-a5cd-804a-b9ea-c7c60bc2ee1e" class="" dir="auto">Canais prioritários: Instagram Reels, Pinterest, colaborações com criadores de conteúdo de decoração.</p><hr id="35d3facb-a5cd-80e9-a13f-e5e453a2611f" dir="auto"/><p id="35d3facb-a5cd-8063-9d43-ce9defc4afcf" class="" dir="auto"><strong>Postcards From Somewhere Beautiful</strong></p><p id="35d3facb-a5cd-804e-9a6f-f6f18f642175" class="" dir="auto"><em>Território: viagem, nostalgia, o litoral nordestino como origem</em></p><p id="35d3facb-a5cd-8013-ab15-ee542927d21f" class="" dir="auto">A campanha mais identitária da marca — aquela que conta a história de onde a Memoria Print vem e porque é que isso importa. Cada print é apresentado como um postal de um lugar que ficou — a luz do nordeste, a textura de uma parede caiada, o silêncio de uma tarde junto ao mar.</p><p id="35d3facb-a5cd-8014-88dc-f4527c617c0d" class="" dir="auto">O conceito visual mistura fotografia de lugares com os prints da marca — o lugar real e a sua interpretação artística lado a lado. A mensagem é que a Memoria Print não inventa mundos — preserva os que existem e que merecem não ser esquecidos.</p><p id="35d3facb-a5cd-8005-9b4c-e8983d91dd3f" class="" dir="auto">A linguagem é a mais poética e narrativa das três campanhas. Cada post conta uma história de lugar. Cada print tem uma origem. O público é convidado a descobrir não apenas o produto, mas o mundo que o inspirou.</p><p id="35d3facb-a5cd-80c1-9882-dc0773d79ac9" class="" dir="auto">Canais prioritários: Instagram, Pinterest, Etsy campaign, conteúdo editorial para blog ou newsletter.</p><hr id="35d3facb-a5cd-80e7-9049-d4561e0ff50e" dir="auto"/><h1 id="35d3facb-a5cd-80c4-83e7-d8a8a1dd5b58" class="" dir="auto">28. Sugestões de Tagline</h1><p id="35d3facb-a5cd-809e-981f-d016b964805d" class="" dir="auto">O tagline da Memoria Print deve ser curto, emocional e imediatamente reconhecível como pertencendo à marca. Deve funcionar em português e em inglês — para o mercado europeu onde a marca opera — e deve resistir ao tempo sem parecer datado.</p><hr id="35d3facb-a5cd-8029-857d-e516d273b77d" dir="auto"/><p id="35d3facb-a5cd-8035-89a7-e5696df9b7da" class="" dir="auto"><strong>Opção principal recomendada</strong></p><p id="35d3facb-a5cd-80e9-877c-ce2a7526b4a4" class="" dir="auto"><em>&quot;Prints made of memories.&quot;</em></p><p id="35d3facb-a5cd-80cb-8cff-d2800eb04f9e" class="" dir="auto">Direta, poética e completamente fiel à identidade da marca. Liga o produto à emoção numa única frase. Funciona em qualquer contexto — packaging, bio de Instagram, rodapé de email, cartão de inserção. É a opção com maior equilíbrio entre clareza e profundidade emocional.</p><hr id="35d3facb-a5cd-803b-b3c7-d32a51bfe657" dir="auto"/><p id="35d3facb-a5cd-80b2-b5f5-cac4a1819210" class="" dir="auto"><strong>Opções alternativas por contexto</strong></p><p id="35d3facb-a5cd-80c7-875f-c297caa35578" class="" dir="auto"><em>&quot;Frames that tell stories.&quot;</em><br/>Mais narrativa e literária. Ideal para campanhas editoriais e contextos onde a marca quer enfatizar o poder da arte mural como meio de comunicação pessoal.</p><p id="35d3facb-a5cd-8031-a3a9-de77f7b997ec" class="" dir="auto"><em>&quot;Decor with soul.&quot;</em><br/>Curta e impactante. Funciona muito bem como bio de Instagram ou tagline secundário em contextos onde a brevidade é necessária. Posiciona a marca claramente contra a decoração genérica e sem identidade.</p><p id="35d3facb-a5cd-80f4-8919-f50fc38fcbbc" class="" dir="auto"><em>&quot;Your walls deserve stories.&quot;</em><br/>Fala diretamente para o cliente e cria um senso de valor e merecimento. Funciona bem em campanhas de conversão e em contextos onde a marca quer ativar a decisão de compra de forma emocional mas direta.</p><p id="35d3facb-a5cd-8045-af39-ec04137ec2b2" class="" dir="auto"><em>&quot;Spaces with feeling.&quot;</em><br/>A mais atmosférica das opções. Ideal para campanhas de lifestyle e contextos onde a marca quer evocar uma experiência mais do que um produto específico.</p><p id="35d3facb-a5cd-80df-9d4c-fc96e9a1f51b" class="" dir="auto"><em>&quot;Art inspired by memories.&quot;</em><br/>A mais descritiva — explica o que a marca faz enquanto o posiciona emocionalmente. Boa opção para contextos de apresentação da marca a novos públicos que ainda não a conhecem.</p><p id="35d3facb-a5cd-807b-98d4-dc3e625a45cd" class="" dir="auto"><em>&quot;More than decor.&quot;</em><br/>Simples e provocadora. Funciona bem como headline de campanha — cria curiosidade e posiciona a marca acima do mercado de decoração genérica sem precisar de explicar porquê.</p><p id="35d3facb-a5cd-8002-a236-df41fe01d063" class="" dir="auto"><em>&quot;Inspired by places and emotions.&quot;</em><br/>A mais completa em termos de posicionamento — une o território geográfico ao território emocional da marca. Ideal para contextos editoriais onde há espaço para desenvolver o conceito.</p><hr id="35d3facb-a5cd-8068-8fd0-d0ce95870c00" dir="auto"/><h1 id="35d3facb-a5cd-8030-864b-ff3aa5727f0f" class="" dir="auto">29. Essência Final da Marca</h1><p id="35d3facb-a5cd-80d9-be70-e4d40ebca01a" class="" dir="auto">A Memoria Print é uma marca que transforma paredes em sentimentos.</p><p id="35d3facb-a5cd-80bc-af2c-d54088c5d0e5" class="" dir="auto">Nasceu do litoral nordestino e da crença de que os espaços onde vivemos devem contar a história de quem somos — das viagens que nos marcaram, das sensações que não queremos esquecer, dos lugares que ficaram connosco muito depois de os termos deixado. É uma marca construída não em produtos, mas em emoções. Não em tendências, mas em memórias. Não em cliques, mas em ligações genuínas entre a arte e quem a escolhe.</p><p id="35d3facb-a5cd-8002-a6c0-c530a4d0a703" class="" dir="auto">A sua identidade visual é quente, orgânica e inconfundível — doodles com alma nordestina, paletas terrosas que respiram, composições que parecem simples mas foram muito pensadas. A sua voz é poética mas acessível, inspiradora mas humana, editorial mas nunca distante. E a sua filosofia é a do slow living aplicada à decoração: menos e melhor, com intenção, para durar.</p><p id="35d3facb-a5cd-8068-b4d1-d7dd4fdbef20" class="" dir="auto">A Memoria Print posiciona-se no espaço entre a memória e o presente — entre o lugar que ficou em ti e a parede onde ele vai viver daqui para a frente. Não vende quadros. Vende atmosfera emocional traduzida em arte. Vende a sensação de chegar a casa e sentir que o espaço te conhece. Vende a versão do teu ambiente que sempre imaginaste mas nunca tinhas encontrado onde comprar.</p><p id="35d3facb-a5cd-8053-9e79-cf3950bdec9c" class="" dir="auto">Não é apenas decoração.<br/>É o sentimento de pertencer a um espaço que é verdadeiramente teu.</p><hr id="35d3facb-a5cd-80bd-9a0d-d52be0c1c899" dir="auto"/><p id="35d3facb-a5cd-80b3-ad4a-c79280f7215a" class="" dir="auto"><strong>Frase de posicionamento</strong></p><p id="35d3facb-a5cd-80c7-ab30-d1c644f034e2" class="" dir="auto"><em>&quot;Arte que transforma quatro paredes numa lembrança que tu escolheste guardar.&quot;</em></p><hr id="35d3facb-a5cd-80e5-993c-d83403eaa368" dir="auto"/><p id="35d3facb-a5cd-801c-979b-c8d4a464d235" class="" dir="auto"><strong>A marca em uma frase</strong></p><p id="35d3facb-a5cd-807c-be5a-f9be876b408a" class="" dir="auto"><em>Prints made of memories.</em></p><hr id="35d3facb-a5cd-8012-80bb-e551ad977d98" dir="auto"/><p id="35d3facb-a5cd-8063-897a-d5f794c70ae3" class="" dir="auto"><strong>A marca em uma palavra</strong></p><p id="35d3facb-a5cd-804b-8955-eb345a994abe" class="" dir="auto"><em>Memória.</em></p><figure id="35d3facb-a5cd-805e-bcb4-c1abf63cea6e" class="image" data-notion-image="image%2020.png" dir="ltr"><a href="image%2020.png"><img style="width:1104px" src="image%2020.png"/></a></figure><p id="35d3facb-a5cd-80f5-a6a0-f607ccbd3c40" class="" dir="auto">
+</p></div></article><span class="sans" style="font-size:14px;padding-top:2em"></span></body></html>
