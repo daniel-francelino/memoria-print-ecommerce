@@ -1,5 +1,6 @@
 import logoAsset from "@/assets/logo-memoria.png.asset.json";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { MotionLink } from "@/components/motion/motion-link";
 import type { CommonTranslation } from "@/lib/i18n/common";
 import type { Language } from "@/lib/language";
 
@@ -34,12 +35,12 @@ export function SiteHeader({
             </a>
           </nav>
           <LanguageSwitcher language={language} onChange={onLanguageChange} />
-          <a
+          <MotionLink
             href="/#paths"
             className="rounded-full bg-terracota px-5 py-2.5 text-sm font-semibold text-areia transition-colors hover:bg-terracota-escura"
           >
             {t.headerCta}
-          </a>
+          </MotionLink>
         </div>
       </div>
     </header>

@@ -1,3 +1,4 @@
+import { FadeIn } from "@/components/motion/fade-in";
 import { PrintCard } from "@/components/print-card";
 import { prints } from "@/data/prints";
 import { whatsappUrl } from "@/lib/contact";
@@ -17,13 +18,13 @@ export function CollectionsSection({
   return (
     <section id="collections" className="scroll-mt-24 px-6 py-24 lg:py-32">
       <div className="mx-auto max-w-6xl">
-        <div className="max-w-2xl">
+        <FadeIn className="max-w-2xl">
           <p className="font-hand text-2xl text-terracota">{t.eyebrow}</p>
           <h2 className="mt-3 font-display text-4xl font-semibold tracking-tight text-tinta sm:text-5xl">
             {t.heading}
           </h2>
           <p className="mt-5 text-lg leading-relaxed text-tinta-suave">{t.text}</p>
-        </div>
+        </FadeIn>
         <div className="mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
           {prints.map((print, i) => (
             <PrintCard
@@ -31,6 +32,7 @@ export function CollectionsSection({
               print={print}
               language={language}
               rotateClass={i % 2 === 0 ? "sm:-rotate-1" : "sm:rotate-1"}
+              delay={i * 0.1}
               ctaLabel={tc.printCta}
               ctaHref={whatsappUrl(tc.whatsapp.perPrint(print.translations[language].title))}
             />
