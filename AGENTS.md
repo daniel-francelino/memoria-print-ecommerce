@@ -8,3 +8,10 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+# Decisões do projeto
+
+- Design system da Memoria Print vive em `src/styles.css` com as cores oficiais exatas em hex (Terracota #D9412E, Azul #3E6FB6, Verde Cacto #587A3C, Amarelo #E8A323, Argila #B56D2A, Areia #F5EFE7) — nunca alterar tons nem usar cinzentos/puros ou gradientes.
+- Tipografia: Playfair Display (títulos), DM Sans (corpo), Caveat (notas manuscritas, com moderação) — carregadas via `<link>` no `__root.tsx`, nunca `@import` remoto no CSS.
+- O logotipo é um asset CDN (`src/assets/logo-memoria.png.asset.json`) criado a partir da imagem enviada pela utilizadora — não regenerar o logo.
+- Copy sempre em português europeu, seguindo o tom de voz da marca (evocar → conectar → convidar; evitar "compre", "promoção", "exclusivo").
