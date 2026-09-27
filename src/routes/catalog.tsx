@@ -3,10 +3,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { CatalogFilters } from "@/components/catalog/catalog-filters";
+import { VirtualizedPrintGrid } from "@/components/catalog/virtualized-print-grid";
 import { DoodleWave } from "@/components/doodles";
 import { FadeIn } from "@/components/motion/fade-in";
 import { MotionLink } from "@/components/motion/motion-link";
-import { PrintCard } from "@/components/print-card";
 import { collections, fortalezaByTheSea } from "@/data/collections";
 import { SITE_URL, whatsappUrl } from "@/lib/contact";
 import { catalogTranslations } from "@/lib/i18n/catalog";
@@ -100,20 +100,15 @@ function Catalog() {
                   {collection.description[language]}
                 </p>
               </FadeIn>
-              <div className="mt-10 grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-4 lg:gap-8">
-                {collection.prints.map((print, i) => (
-                  <PrintCard
-                    key={print.id}
-                    print={print}
-                    language={language}
-                    rotateClass={i % 2 === 0 ? "sm:-rotate-1" : "sm:rotate-1"}
-                    delay={(i % 6) * 0.1}
-                    ctaLabel={tc.printCta}
-                    ctaHref={whatsappUrl(tc.whatsapp.perPrint(print.title[language]))}
-                    enableLightbox
-                    closeLabel={tc.close}
-                  />
-                ))}
+              <div className="mt-10">
+                <VirtualizedPrintGrid
+                  prints={collection.prints}
+                  language={language}
+                  ctaLabel={tc.printCta}
+                  ctaHrefFor={(print) => whatsappUrl(tc.whatsapp.perPrint(print.title[language]))}
+                  enableLightbox
+                  closeLabel={tc.close}
+                />
               </div>
             </div>
           ))}
