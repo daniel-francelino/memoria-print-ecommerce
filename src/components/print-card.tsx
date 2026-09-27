@@ -34,28 +34,26 @@ export function PrintCard({
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const alt = print.alt[language];
 
-  // The "frame" (outer band + paper mat) simulates a print hanging in a
-  // picture frame; the image keeps its own natural aspect ratio via
-  // print.format instead of a fixed crop, since pieces aren't all the same
-  // shape.
+  // A real picture frame: a thick, square-cornered border sitting directly
+  // against the artwork (no rounded corners, no mat) — the image keeps its
+  // own natural aspect ratio via print.format instead of a fixed crop, since
+  // pieces aren't all the same shape.
   const framedArt = (
     <motion.div
       variants={frameVariants}
       transition={{ type: "spring", stiffness: 300, damping: 20 }}
-      className="rounded-[1.5rem] bg-argila p-3 shadow-[6px_8px_0_0] shadow-argila/25"
+      className="paper-grain border-12 border-argila shadow-[6px_8px_0_0] shadow-argila/25"
     >
-      <div className="paper-grain rounded-[1.1rem] bg-areia-clara p-3">
-        <div className="overflow-hidden rounded-md">
-          <img
-            src={print.image}
-            alt={alt}
-            width={print.format.width}
-            height={print.format.height}
-            loading="lazy"
-            style={{ aspectRatio: `${print.format.width} / ${print.format.height}` }}
-            className="w-full object-cover"
-          />
-        </div>
+      <div className="overflow-hidden">
+        <img
+          src={print.image}
+          alt={alt}
+          width={print.format.width}
+          height={print.format.height}
+          loading="lazy"
+          style={{ aspectRatio: `${print.format.width} / ${print.format.height}` }}
+          className="w-full object-cover"
+        />
       </div>
     </motion.div>
   );
