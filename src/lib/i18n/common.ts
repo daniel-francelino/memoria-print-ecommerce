@@ -6,6 +6,7 @@ export interface CommonTranslation {
   headerCta: string;
   footerTagline: string;
   printCta: string;
+  close: string;
   whatsapp: {
     generic: string;
     custom: string;
@@ -24,6 +25,7 @@ export const commonTranslations: Record<Language, CommonTranslation> = {
     headerCta: "Ver prints",
     footerTagline: "Arte mural nascida de memórias. Feita com intenção.",
     printCta: "Quero este print",
+    close: "Fechar",
     whatsapp: {
       generic: "Olá! Gostava de saber mais sobre os prints da Memoria Print.",
       custom: "Olá! Quero encomendar um print personalizado com a minha memória.",
@@ -40,6 +42,7 @@ export const commonTranslations: Record<Language, CommonTranslation> = {
     headerCta: "See the prints",
     footerTagline: "Wall art born from memories. Made with intention.",
     printCta: "I want this print",
+    close: "Close",
     whatsapp: {
       generic: "Hi! I'd like to know more about Memoria Print's prints.",
       custom: "Hi! I'd like to order a custom print with my own memory.",
@@ -56,6 +59,7 @@ export const commonTranslations: Record<Language, CommonTranslation> = {
     headerCta: "Ver los prints",
     footerTagline: "Arte mural nacido de recuerdos. Hecho con intención.",
     printCta: "Quiero este print",
+    close: "Cerrar",
     whatsapp: {
       generic: "¡Hola! Me gustaría saber más sobre los prints de Memoria Print.",
       custom: "¡Hola! Quiero encargar un print personalizado con mi recuerdo.",

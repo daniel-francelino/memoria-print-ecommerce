@@ -78,6 +78,8 @@ function Catalog() {
                     delay={(i % 6) * 0.1}
                     ctaLabel={tc.printCta}
                     ctaHref={whatsappUrl(tc.whatsapp.perPrint(print.title))}
+                    enableLightbox
+                    closeLabel={tc.close}
                   />
                 ))}
               </div>

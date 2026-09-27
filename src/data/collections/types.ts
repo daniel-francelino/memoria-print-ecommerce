@@ -4,6 +4,8 @@ export interface CollectionPrint {
   id: string;
   title: string;
   image: string;
+  /** Natural pixel size of the artwork, used to render it at its own aspect ratio. */
+  format: { width: number; height: number };
   alt: Record<Language, string>;
   text: Record<Language, string>;
 }
