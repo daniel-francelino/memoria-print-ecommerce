@@ -2,7 +2,7 @@ import type { Language } from "@/lib/language";
 
 export interface CollectionPrint {
   id: string;
-  title: string;
+  title: Record<Language, string>;
   image: string;
   /** Natural pixel size of the artwork, used to render it at its own aspect ratio. */
   format: { width: number; height: number };

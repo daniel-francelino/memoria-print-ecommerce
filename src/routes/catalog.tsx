@@ -77,7 +77,7 @@ function Catalog() {
                     rotateClass={i % 2 === 0 ? "sm:-rotate-1" : "sm:rotate-1"}
                     delay={(i % 6) * 0.1}
                     ctaLabel={tc.printCta}
-                    ctaHref={whatsappUrl(tc.whatsapp.perPrint(print.title))}
+                    ctaHref={whatsappUrl(tc.whatsapp.perPrint(print.title[language]))}
                     enableLightbox
                     closeLabel={tc.close}
                   />

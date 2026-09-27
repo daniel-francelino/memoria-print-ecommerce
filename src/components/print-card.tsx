@@ -78,7 +78,9 @@ export function PrintCard({
           ) : (
             framedArt
           )}
-          <h3 className="mt-6 font-display text-2xl font-semibold text-tinta">{print.title}</h3>
+          <h3 className="mt-6 font-display text-2xl font-semibold text-tinta">
+            {print.title[language]}
+          </h3>
           <p className="mt-2 leading-relaxed text-tinta-suave">{print.text[language]}</p>
           <a
             href={ctaHref}
@@ -94,7 +96,7 @@ export function PrintCard({
         <ImageLightbox
           src={print.image}
           alt={alt}
-          caption={print.title}
+          caption={print.title[language]}
           closeLabel={closeLabel ?? ""}
           onClose={() => setLightboxOpen(false)}
         />

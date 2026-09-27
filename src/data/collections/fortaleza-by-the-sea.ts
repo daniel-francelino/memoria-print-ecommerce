@@ -41,7 +41,7 @@ export const fortalezaByTheSea: Collection = {
   prints: [
     {
       id: "coastal-sol",
-      title: "Coastal Sol",
+      title: { pt: "Sol da Costa", en: "Coastal Sol", es: "Sol de la Costa" },
       image: coastalSol,
       format: { width: 735, height: 1105 },
       alt: {
@@ -57,7 +57,7 @@ export const fortalezaByTheSea: Collection = {
     },
     {
       id: "golden-tide",
-      title: "Golden Tide",
+      title: { pt: "Maré Dourada", en: "Golden Tide", es: "Marea Dorada" },
       image: goldenTide,
       format: { width: 735, height: 1105 },
       alt: {
@@ -73,7 +73,7 @@ export const fortalezaByTheSea: Collection = {
     },
     {
       id: "tropical-night",
-      title: "Tropical Night",
+      title: { pt: "Noite Tropical", en: "Tropical Night", es: "Noche Tropical" },
       image: tropicalNight,
       format: { width: 735, height: 1105 },
       alt: {
@@ -89,7 +89,7 @@ export const fortalezaByTheSea: Collection = {
     },
     {
       id: "siren-of-the-coast",
-      title: "Siren of the Coast",
+      title: { pt: "Sereia da Costa", en: "Siren of the Coast", es: "Sirena de la Costa" },
       image: sirenOfTheCoast,
       format: { width: 735, height: 1105 },
       alt: {
@@ -105,7 +105,7 @@ export const fortalezaByTheSea: Collection = {
     },
     {
       id: "jangada-nights",
-      title: "Jangada Nights",
+      title: { pt: "Noites de Jangada", en: "Jangada Nights", es: "Noches de Jangada" },
       image: jangadaNights,
       format: { width: 735, height: 1105 },
       alt: {
@@ -121,7 +121,7 @@ export const fortalezaByTheSea: Collection = {
     },
     {
       id: "palm-coast",
-      title: "Palm Coast",
+      title: { pt: "Costa das Palmeiras", en: "Palm Coast", es: "Costa de Palmeras" },
       image: palmCoast,
       format: { width: 735, height: 1105 },
       alt: {
@@ -137,7 +137,11 @@ export const fortalezaByTheSea: Collection = {
     },
     {
       id: "fortaleza-by-the-sea",
-      title: "Fortaleza by the Sea",
+      title: {
+        pt: "Fortaleza à Beira-Mar",
+        en: "Fortaleza by the Sea",
+        es: "Fortaleza junto al Mar",
+      },
       image: fortalezaByTheSeaCover,
       format: { width: 735, height: 1105 },
       alt: {
@@ -153,7 +157,7 @@ export const fortalezaByTheSea: Collection = {
     },
     {
       id: "fortaleza",
-      title: "Fortaleza",
+      title: { pt: "Fortaleza", en: "Fortaleza", es: "Fortaleza" },
       image: fortaleza,
       format: { width: 736, height: 1104 },
       alt: {
@@ -169,7 +173,7 @@ export const fortalezaByTheSea: Collection = {
     },
     {
       id: "iracema-fortaleza",
-      title: "Iracema Fortaleza",
+      title: { pt: "Iracema de Fortaleza", en: "Iracema of Fortaleza", es: "Iracema de Fortaleza" },
       image: iracemaFortaleza,
       format: { width: 736, height: 1104 },
       alt: {
@@ -185,7 +189,7 @@ export const fortalezaByTheSea: Collection = {
     },
     {
       id: "ceara-rock-arch",
-      title: "Ceará Rock Arch",
+      title: { pt: "Arco de Rocha do Ceará", en: "Ceará Rock Arch", es: "Arco de Roca de Ceará" },
       image: cearaRockArch,
       format: { width: 736, height: 1104 },
       alt: {
@@ -201,7 +205,7 @@ export const fortalezaByTheSea: Collection = {
     },
     {
       id: "ceara-cliffs",
-      title: "Ceará Cliffs",
+      title: { pt: "Falésias do Ceará", en: "Ceará Cliffs", es: "Acantilados de Ceará" },
       image: cearaCliffs,
       format: { width: 736, height: 1104 },
       alt: {
@@ -217,7 +221,7 @@ export const fortalezaByTheSea: Collection = {
     },
     {
       id: "tropical-lagoon",
-      title: "Tropical Lagoon",
+      title: { pt: "Lagoa Tropical", en: "Tropical Lagoon", es: "Laguna Tropical" },
       image: tropicalLagoon,
       format: { width: 736, height: 1040 },
       alt: {
@@ -233,7 +237,7 @@ export const fortalezaByTheSea: Collection = {
     },
     {
       id: "lencois-maranhenses",
-      title: "Lençóis Maranhenses",
+      title: { pt: "Lençóis Maranhenses", en: "Lençóis Maranhenses", es: "Lençóis Maranhenses" },
       image: lencoisMaranhenses,
       format: { width: 736, height: 1040 },
       alt: {
@@ -249,7 +253,11 @@ export const fortalezaByTheSea: Collection = {
     },
     {
       id: "arvore-da-preguica",
-      title: "Árvore da Preguiça",
+      title: {
+        pt: "Árvore da Preguiça",
+        en: "The Sloth Tree",
+        es: "El Árbol de la Pereza",
+      },
       image: arvoreDaPreguica,
       format: { width: 736, height: 1040 },
       alt: {
@@ -265,7 +273,11 @@ export const fortalezaByTheSea: Collection = {
     },
     {
       id: "ghost-crab-beach",
-      title: "Ghost Crab Beach",
+      title: {
+        pt: "Praia do Caranguejo-Fantasma",
+        en: "Ghost Crab Beach",
+        es: "Playa del Cangrejo Fantasma",
+      },
       image: ghostCrabBeach,
       format: { width: 736, height: 1040 },
       alt: {
@@ -281,7 +293,11 @@ export const fortalezaByTheSea: Collection = {
     },
     {
       id: "tropical-palm-leaves",
-      title: "Tropical Palm Leaves",
+      title: {
+        pt: "Folhas de Palmeira Tropical",
+        en: "Tropical Palm Leaves",
+        es: "Hojas de Palmera Tropical",
+      },
       image: tropicalPalmLeaves,
       format: { width: 736, height: 1040 },
       alt: {
@@ -297,7 +313,11 @@ export const fortalezaByTheSea: Collection = {
     },
     {
       id: "sunset-sandbar",
-      title: "Sunset Sandbar",
+      title: {
+        pt: "Banco de Areia ao Pôr do Sol",
+        en: "Sunset Sandbar",
+        es: "Banco de Arena al Atardecer",
+      },
       image: sunsetSandbar,
       format: { width: 736, height: 1040 },
       alt: {
@@ -313,7 +333,7 @@ export const fortalezaByTheSea: Collection = {
     },
     {
       id: "cocktails-by-the-sea",
-      title: "Cocktails by the Sea",
+      title: { pt: "Cocktails à Beira-Mar", en: "Cocktails by the Sea", es: "Cócteles junto al Mar" },
       image: cocktailsByTheSea,
       format: { width: 736, height: 1040 },
       alt: {
@@ -329,7 +349,11 @@ export const fortalezaByTheSea: Collection = {
     },
     {
       id: "tropical-sunset-beach",
-      title: "Tropical Sunset Beach",
+      title: {
+        pt: "Praia do Pôr do Sol Tropical",
+        en: "Tropical Sunset Beach",
+        es: "Playa del Atardecer Tropical",
+      },
       image: tropicalSunsetBeach,
       format: { width: 736, height: 1040 },
       alt: {
@@ -345,7 +369,7 @@ export const fortalezaByTheSea: Collection = {
     },
     {
       id: "peaceful-sunset",
-      title: "Peaceful Sunset",
+      title: { pt: "Pôr do Sol Tranquilo", en: "Peaceful Sunset", es: "Atardecer Tranquilo" },
       image: peacefulSunset,
       format: { width: 736, height: 1040 },
       alt: {
@@ -361,7 +385,7 @@ export const fortalezaByTheSea: Collection = {
     },
     {
       id: "sunset-ocean",
-      title: "Sunset Ocean",
+      title: { pt: "Oceano ao Pôr do Sol", en: "Sunset Ocean", es: "Océano al Atardecer" },
       image: sunsetOcean,
       format: { width: 736, height: 1040 },
       alt: {
