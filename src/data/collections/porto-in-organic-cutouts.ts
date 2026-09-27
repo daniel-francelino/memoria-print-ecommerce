@@ -1,14 +1,14 @@
 import type { Collection } from "./types";
-import portoAfterDark from "@/assets/collections/porto-in-organic-cutouts/porto-after-dark.jpg";
-import domLuisIBridge from "@/assets/collections/porto-in-organic-cutouts/dom-luis-i-bridge.jpg";
-import clerigosTower from "@/assets/collections/porto-in-organic-cutouts/clerigos-tower.jpg";
-import jardimDoMorro from "@/assets/collections/porto-in-organic-cutouts/jardim-do-morro.jpg";
-import crystalPalaceGardens from "@/assets/collections/porto-in-organic-cutouts/crystal-palace-gardens.jpg";
-import clerigosTowerIlluminated from "@/assets/collections/porto-in-organic-cutouts/clerigos-tower-illuminated.jpg";
-import lightsOfMatosinhos from "@/assets/collections/porto-in-organic-cutouts/lights-of-matosinhos.jpg";
-import livrariaLello from "@/assets/collections/porto-in-organic-cutouts/livraria-lello.jpg";
-import saoBentoStation from "@/assets/collections/porto-in-organic-cutouts/sao-bento-station.jpg";
-import ribeiraDoPorto from "@/assets/collections/porto-in-organic-cutouts/ribeira-do-porto.jpg";
+import portoAfterDark from "@/assets/collections/porto-in-organic-cutouts/porto-after-dark.webp";
+import domLuisIBridge from "@/assets/collections/porto-in-organic-cutouts/dom-luis-i-bridge.webp";
+import clerigosTower from "@/assets/collections/porto-in-organic-cutouts/clerigos-tower.webp";
+import jardimDoMorro from "@/assets/collections/porto-in-organic-cutouts/jardim-do-morro.webp";
+import crystalPalaceGardens from "@/assets/collections/porto-in-organic-cutouts/crystal-palace-gardens.webp";
+import clerigosTowerIlluminated from "@/assets/collections/porto-in-organic-cutouts/clerigos-tower-illuminated.webp";
+import lightsOfMatosinhos from "@/assets/collections/porto-in-organic-cutouts/lights-of-matosinhos.webp";
+import livrariaLello from "@/assets/collections/porto-in-organic-cutouts/livraria-lello.webp";
+import saoBentoStation from "@/assets/collections/porto-in-organic-cutouts/sao-bento-station.webp";
+import ribeiraDoPorto from "@/assets/collections/porto-in-organic-cutouts/ribeira-do-porto.webp";
 
 /**
  * Titles, alt text and descriptions are grounded in the real captions the

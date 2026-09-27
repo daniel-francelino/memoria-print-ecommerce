@@ -48,6 +48,7 @@ export function PrintCard({
         width={print.format.width}
         height={print.format.height}
         loading="lazy"
+        decoding="async"
         style={{ aspectRatio: `${print.format.width} / ${print.format.height}` }}
         className="w-full object-cover"
       />

@@ -1,25 +1,25 @@
 import type { Collection } from "./types";
-import coastalSol from "@/assets/collections/fortaleza-by-the-sea/coastal-sol.jpg";
-import goldenTide from "@/assets/collections/fortaleza-by-the-sea/golden-tide.jpg";
-import tropicalNight from "@/assets/collections/fortaleza-by-the-sea/tropical-night.jpg";
-import sirenOfTheCoast from "@/assets/collections/fortaleza-by-the-sea/siren-of-the-coast.jpg";
-import jangadaNights from "@/assets/collections/fortaleza-by-the-sea/jangada-nights.jpg";
-import palmCoast from "@/assets/collections/fortaleza-by-the-sea/palm-coast.jpg";
-import fortalezaByTheSeaCover from "@/assets/collections/fortaleza-by-the-sea/fortaleza-by-the-sea.jpg";
-import fortaleza from "@/assets/collections/fortaleza-by-the-sea/fortaleza.jpg";
-import iracemaFortaleza from "@/assets/collections/fortaleza-by-the-sea/iracema-fortaleza.jpg";
-import cearaRockArch from "@/assets/collections/fortaleza-by-the-sea/ceara-rock-arch.jpg";
-import cearaCliffs from "@/assets/collections/fortaleza-by-the-sea/ceara-cliffs.jpg";
-import tropicalLagoon from "@/assets/collections/fortaleza-by-the-sea/tropical-lagoon.jpg";
-import lencoisMaranhenses from "@/assets/collections/fortaleza-by-the-sea/lencois-maranhenses.jpg";
-import arvoreDaPreguica from "@/assets/collections/fortaleza-by-the-sea/arvore-da-preguica.jpg";
-import ghostCrabBeach from "@/assets/collections/fortaleza-by-the-sea/ghost-crab-beach.jpg";
-import tropicalPalmLeaves from "@/assets/collections/fortaleza-by-the-sea/tropical-palm-leaves.jpg";
-import sunsetSandbar from "@/assets/collections/fortaleza-by-the-sea/sunset-sandbar.jpg";
-import cocktailsByTheSea from "@/assets/collections/fortaleza-by-the-sea/cocktails-by-the-sea.jpg";
-import tropicalSunsetBeach from "@/assets/collections/fortaleza-by-the-sea/tropical-sunset-beach.jpg";
-import peacefulSunset from "@/assets/collections/fortaleza-by-the-sea/peaceful-sunset.jpg";
-import sunsetOcean from "@/assets/collections/fortaleza-by-the-sea/sunset-ocean.jpg";
+import coastalSol from "@/assets/collections/fortaleza-by-the-sea/coastal-sol.webp";
+import goldenTide from "@/assets/collections/fortaleza-by-the-sea/golden-tide.webp";
+import tropicalNight from "@/assets/collections/fortaleza-by-the-sea/tropical-night.webp";
+import sirenOfTheCoast from "@/assets/collections/fortaleza-by-the-sea/siren-of-the-coast.webp";
+import jangadaNights from "@/assets/collections/fortaleza-by-the-sea/jangada-nights.webp";
+import palmCoast from "@/assets/collections/fortaleza-by-the-sea/palm-coast.webp";
+import fortalezaByTheSeaCover from "@/assets/collections/fortaleza-by-the-sea/fortaleza-by-the-sea.webp";
+import fortaleza from "@/assets/collections/fortaleza-by-the-sea/fortaleza.webp";
+import iracemaFortaleza from "@/assets/collections/fortaleza-by-the-sea/iracema-fortaleza.webp";
+import cearaRockArch from "@/assets/collections/fortaleza-by-the-sea/ceara-rock-arch.webp";
+import cearaCliffs from "@/assets/collections/fortaleza-by-the-sea/ceara-cliffs.webp";
+import tropicalLagoon from "@/assets/collections/fortaleza-by-the-sea/tropical-lagoon.webp";
+import lencoisMaranhenses from "@/assets/collections/fortaleza-by-the-sea/lencois-maranhenses.webp";
+import arvoreDaPreguica from "@/assets/collections/fortaleza-by-the-sea/arvore-da-preguica.webp";
+import ghostCrabBeach from "@/assets/collections/fortaleza-by-the-sea/ghost-crab-beach.webp";
+import tropicalPalmLeaves from "@/assets/collections/fortaleza-by-the-sea/tropical-palm-leaves.webp";
+import sunsetSandbar from "@/assets/collections/fortaleza-by-the-sea/sunset-sandbar.webp";
+import cocktailsByTheSea from "@/assets/collections/fortaleza-by-the-sea/cocktails-by-the-sea.webp";
+import tropicalSunsetBeach from "@/assets/collections/fortaleza-by-the-sea/tropical-sunset-beach.webp";
+import peacefulSunset from "@/assets/collections/fortaleza-by-the-sea/peaceful-sunset.webp";
+import sunsetOcean from "@/assets/collections/fortaleza-by-the-sea/sunset-ocean.webp";
 
 /**
  * Titles, alt text and descriptions are grounded in the real captions the
