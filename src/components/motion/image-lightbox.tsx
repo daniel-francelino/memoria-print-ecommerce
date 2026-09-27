@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { X } from "lucide-react";
+import { preventImageContextMenu, protectedImageStyle } from "@/lib/protected-image";
 
 /**
  * Rendered through a portal to document.body so the fixed overlay always
@@ -63,6 +64,9 @@ export function ImageLightbox({
           <img
             src={src}
             alt={alt}
+            draggable={false}
+            onContextMenu={preventImageContextMenu}
+            style={protectedImageStyle}
             className="max-h-[85vh] max-w-full rounded-lg object-contain shadow-2xl"
           />
           {caption && (

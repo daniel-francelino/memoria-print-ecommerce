@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion, type Variants } from "motion/react";
 import { FadeIn } from "@/components/motion/fade-in";
 import { ImageLightbox } from "@/components/motion/image-lightbox";
+import { preventImageContextMenu, protectedImageStyle } from "@/lib/protected-image";
 import type { Language } from "@/lib/language";
 import type { CollectionPrint } from "@/data/collections/types";
 
@@ -49,7 +50,12 @@ export function PrintCard({
         height={print.format.height}
         loading="lazy"
         decoding="async"
-        style={{ aspectRatio: `${print.format.width} / ${print.format.height}` }}
+        draggable={false}
+        onContextMenu={preventImageContextMenu}
+        style={{
+          aspectRatio: `${print.format.width} / ${print.format.height}`,
+          ...protectedImageStyle,
+        }}
         className="w-full object-cover"
       />
     </motion.div>
