@@ -5,6 +5,7 @@ export interface CollectionPrint {
   title: string;
   image: string;
   alt: Record<Language, string>;
+  text: Record<Language, string>;
 }
 
 /**

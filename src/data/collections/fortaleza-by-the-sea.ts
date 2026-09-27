@@ -21,6 +21,13 @@ import tropicalSunsetBeach from "@/assets/collections/fortaleza-by-the-sea/tropi
 import peacefulSunset from "@/assets/collections/fortaleza-by-the-sea/peaceful-sunset.jpg";
 import sunsetOcean from "@/assets/collections/fortaleza-by-the-sea/sunset-ocean.jpg";
 
+/**
+ * Titles, alt text and descriptions are grounded in the real captions the
+ * artist wrote for this board on Pinterest (br.pinterest.com/memoriaprint_/
+ * fortaleza-by-the-sea), matched to each local file by visual comparison
+ * with the pin thumbnails, then rewritten in the brand's own voice rather
+ * than the raw SEO copy Pinterest stores them as.
+ */
 export const fortalezaByTheSea: Collection = {
   slug: "fortaleza-by-the-sea",
   name: "Fortaleza by the Sea",
@@ -41,6 +48,11 @@ export const fortalezaByTheSea: Collection = {
         en: "Print of an orange sunset over the sea, a fort on the cliff with a palm tree, a blue sailboat and green foliage",
         es: "Print con puesta de sol naranja sobre el mar, un fuerte en el acantilado con palmera, velero azul y follaje verde",
       },
+      text: {
+        pt: "Um poente sereno sobre o mar, com um forte na falésia e a vida vegetal da costa em terracota e azul.",
+        en: "A tranquil sunset over the sea, with a fort on the cliff and the coast's plant life in terracotta and blue.",
+        es: "Un atardecer sereno sobre el mar, con un fuerte en el acantilado y la vida vegetal de la costa en terracota y azul.",
+      },
     },
     {
       id: "golden-tide",
@@ -50,6 +62,11 @@ export const fortalezaByTheSea: Collection = {
         pt: "Print com o sol a refletir-se em ondas azuis, aves a voar e um coral marinho no canto inferior",
         en: "Print of the sun reflecting on blue waves, birds flying and a sea coral shape in the corner",
         es: "Print con el sol reflejándose en olas azules, aves volando y un coral marino en la esquina",
+      },
+      text: {
+        pt: "O sol a derreter-se sobre as ondas, num poente dourado que fica na memória.",
+        en: "The sun melting over the waves, in a golden sunset that stays with you.",
+        es: "El sol derritiéndose sobre las olas, en un atardecer dorado que se queda en la memoria.",
       },
     },
     {
@@ -61,6 +78,11 @@ export const fortalezaByTheSea: Collection = {
         en: "Night print with a crescent moon, a fort and lighthouse on the point and a pair of flip-flops on the sand in the foreground",
         es: "Print nocturno con luna creciente, un fuerte con faro en la punta y un par de chanclas en la arena en primer plano",
       },
+      text: {
+        pt: "Uma noite tropical em silêncio, com a lua a desenhar caminho sobre o mar.",
+        en: "A quiet tropical night, with the moon drawing a path across the sea.",
+        es: "Una noche tropical en silencio, con la luna dibujando un camino sobre el mar.",
+      },
     },
     {
       id: "siren-of-the-coast",
@@ -70,6 +92,11 @@ export const fortalezaByTheSea: Collection = {
         pt: "Print com uma sereia sentada numa rocha à noite, o horizonte da cidade refletido no mar e corais em primeiro plano",
         en: "Print of a mermaid seated on a rock at night, the city skyline reflected on the sea and coral shapes in the foreground",
         es: "Print con una sirena sentada en una roca de noche, el perfil de la ciudad reflejado en el mar y corales en primer plano",
+      },
+      text: {
+        pt: "Uma sereia a observar a cidade ao longe, entre corais e luar.",
+        en: "A mermaid watching the city in the distance, among coral and moonlight.",
+        es: "Una sirena observando la ciudad a lo lejos, entre corales y luz de luna.",
       },
     },
     {
@@ -81,6 +108,11 @@ export const fortalezaByTheSea: Collection = {
         en: "Night print of two fishermen on a traditional jangada raft, moonlight over the sea and the city skyline in the background",
         es: "Print nocturno con dos pescadores en una jangada, luz de luna sobre el mar y el perfil de la ciudad al fondo",
       },
+      text: {
+        pt: "Duas figuras numa jangada tradicional, sob o luar do nordeste brasileiro.",
+        en: "Two figures on a traditional jangada raft, under the moonlight of Brazil's northeast.",
+        es: "Dos figuras en una jangada tradicional, bajo la luz de luna del nordeste brasileño.",
+      },
     },
     {
       id: "palm-coast",
@@ -90,6 +122,11 @@ export const fortalezaByTheSea: Collection = {
         pt: "Print com duas palmeiras azuis à beira-mar, o perfil da cidade ao longe e o sol entre nuvens",
         en: "Print with two blue palm trees by the sea, the city skyline in the distance and the sun among the clouds",
         es: "Print con dos palmeras azules junto al mar, el perfil de la ciudad a lo lejos y el sol entre nubes",
+      },
+      text: {
+        pt: "Palmeiras a abraçar a costa, com a cidade a espreitar ao longe.",
+        en: "Palm trees embracing the coast, with the city peeking in the distance.",
+        es: "Palmeras abrazando la costa, con la ciudad asomando a lo lejos.",
       },
     },
     {
@@ -101,6 +138,11 @@ export const fortalezaByTheSea: Collection = {
         en: "Print of the sun over the sea, Fortaleza's skyline in the distance, a breakwater, a sailboat and small boats",
         es: "Print con el sol sobre el mar, el perfil de Fortaleza a lo lejos, un rompeolas, un velero y barcos pequeños",
       },
+      text: {
+        pt: "O horizonte de Fortaleza ao sol, entre o quebra-mar e o mar aberto.",
+        en: "Fortaleza's skyline in the sun, between the breakwater and the open sea.",
+        es: "El horizonte de Fortaleza al sol, entre el rompeolas y el mar abierto.",
+      },
     },
     {
       id: "fortaleza",
@@ -110,6 +152,11 @@ export const fortalezaByTheSea: Collection = {
         pt: "Print com um longo quebra-mar sobre o mar até ao horizonte e uma pessoa a caminhar sozinha",
         en: "Print of a long breakwater stretching to the horizon over the sea, with a lone figure walking on it",
         es: "Print con un largo rompeolas sobre el mar hasta el horizonte y una persona caminando sola",
+      },
+      text: {
+        pt: "Um caminho solitário sobre o mar, até onde a vista alcança.",
+        en: "A solitary path over the sea, as far as the eye can see.",
+        es: "Un camino solitario sobre el mar, hasta donde alcanza la vista.",
       },
     },
     {
@@ -121,6 +168,11 @@ export const fortalezaByTheSea: Collection = {
         en: "Print of the Iracema statue on the rocks, Fortaleza's skyline in the background and boats on the sea",
         es: "Print con la estatua de Iracema sobre las rocas, el perfil de Fortaleza al fondo y barcos en el mar",
       },
+      text: {
+        pt: "Iracema a olhar o mar de Fortaleza, guardiã da costa.",
+        en: "Iracema watching over the sea of Fortaleza, guardian of the coast.",
+        es: "Iracema mirando el mar de Fortaleza, guardiana de la costa.",
+      },
     },
     {
       id: "ceara-rock-arch",
@@ -130,6 +182,11 @@ export const fortalezaByTheSea: Collection = {
         pt: "Print com um arco de rocha terracota sobre o mar e o sol entre nuvens azuis",
         en: "Print of a terracotta rock arch over the sea, with the sun among blue clouds",
         es: "Print con un arco de roca terracota sobre el mar y el sol entre nubes azules",
+      },
+      text: {
+        pt: "O arco de rocha do Ceará, esculpido pelo tempo e pelo mar.",
+        en: "Ceará's rock arch, sculpted by time and the sea.",
+        es: "El arco de roca de Ceará, esculpido por el tiempo y el mar.",
       },
     },
     {
@@ -141,6 +198,11 @@ export const fortalezaByTheSea: Collection = {
         en: "Print of orange sandstone cliffs, sand dunes, distant palm trees and the sea on the horizon",
         es: "Print con acantilados de arenisca naranja, dunas de arena, palmeras a lo lejos y el mar en el horizonte",
       },
+      text: {
+        pt: "As falésias do Ceará, entre dunas e o calor do sol.",
+        en: "Ceará's cliffs, between dunes and the warmth of the sun.",
+        es: "Los acantilados de Ceará, entre dunas y el calor del sol.",
+      },
     },
     {
       id: "tropical-lagoon",
@@ -150,6 +212,11 @@ export const fortalezaByTheSea: Collection = {
         pt: "Print com uma lagoa turquesa, redes suspensas sobre a água, guarda-sóis de palha e uma palmeira",
         en: "Print of a turquoise lagoon, hammocks suspended over the water, straw beach umbrellas and a palm tree",
         es: "Print con una laguna turquesa, hamacas suspendidas sobre el agua, sombrillas de paja y una palmera",
+      },
+      text: {
+        pt: "Redes suspensas sobre uma lagoa cristalina, onde o tempo passa devagar.",
+        en: "Hammocks suspended over a crystal-clear lagoon, where time passes slowly.",
+        es: "Hamacas suspendidas sobre una laguna cristalina, donde el tiempo pasa despacio.",
       },
     },
     {
@@ -161,6 +228,11 @@ export const fortalezaByTheSea: Collection = {
         en: "Print of the Lençóis Maranhenses sand dunes with a blue lagoon winding between them",
         es: "Print con las dunas de arena de Lençóis Maranhenses y una laguna azul serpenteando entre ellas",
       },
+      text: {
+        pt: "As dunas dos Lençóis Maranhenses, com uma lagoa a serpentear entre a areia.",
+        en: "The dunes of Lençóis Maranhenses, with a lagoon winding through the sand.",
+        es: "Las dunas de Lençóis Maranhenses, con una laguna serpenteando entre la arena.",
+      },
     },
     {
       id: "arvore-da-preguica",
@@ -170,6 +242,11 @@ export const fortalezaByTheSea: Collection = {
         pt: "Print com a Árvore da Preguiça, o seu tronco curvado pelo vento sobre as dunas de areia",
         en: "Print of the Sloth Tree, its trunk bent by the wind over the sand dunes",
         es: "Print con el Árbol de la Pereza, su tronco curvado por el viento sobre las dunas de arena",
+      },
+      text: {
+        pt: "A Árvore da Preguiça, curvada pelo vento que nunca para no Ceará.",
+        en: "The Sloth Tree, bent by the wind that never stops in Ceará.",
+        es: "El Árbol de la Pereza, curvado por el viento que nunca para en Ceará.",
       },
     },
     {
@@ -181,6 +258,11 @@ export const fortalezaByTheSea: Collection = {
         en: "Print of a little ghost crab on the sand, with the sea and the sun in the background",
         es: "Print con un pequeño cangrejo fantasma en la arena, con el mar y el sol al fondo",
       },
+      text: {
+        pt: "Um pequeno caranguejo-fantasma, o detalhe que só quem para para ver a praia encontra.",
+        en: "A little ghost crab, the detail only those who stop to look at the beach ever find.",
+        es: "Un pequeño cangrejo fantasma, el detalle que solo encuentra quien se detiene a mirar la playa.",
+      },
     },
     {
       id: "tropical-palm-leaves",
@@ -190,6 +272,11 @@ export const fortalezaByTheSea: Collection = {
         pt: "Print em close-up de folhas de palmeira azuis contra o céu com o sol e nuvens",
         en: "Close-up print of blue palm leaves against the sky with the sun and clouds",
         es: "Print en primer plano de hojas de palmera azules contra el cielo con el sol y nubes",
+      },
+      text: {
+        pt: "Folhas de palmeira a filtrar o sol, num close-up que é só verão.",
+        en: "Palm leaves filtering the sun, in a close-up that's pure summer.",
+        es: "Hojas de palmera filtrando el sol, en un primer plano que es puro verano.",
       },
     },
     {
@@ -201,6 +288,11 @@ export const fortalezaByTheSea: Collection = {
         en: "Print of footprints in the sand leading toward the sunset, with a kitesurfing kite in the sky",
         es: "Print con huellas en la arena que llevan hasta la puesta de sol y una cometa de kitesurf en el cielo",
       },
+      text: {
+        pt: "Pegadas na areia a caminho do pôr do sol, com uma pipa a dançar no céu.",
+        en: "Footprints in the sand on the way to the sunset, with a kite dancing in the sky.",
+        es: "Huellas en la arena camino a la puesta de sol, con una cometa bailando en el cielo.",
+      },
     },
     {
       id: "cocktails-by-the-sea",
@@ -210,6 +302,11 @@ export const fortalezaByTheSea: Collection = {
         pt: "Print com dois copos de cocktail sobre um muro de pedra à beira-mar e o sol ao fundo",
         en: "Print of two cocktail glasses on a stone ledge by the sea, with the sun in the background",
         es: "Print con dos copas de cóctel sobre un muro de piedra junto al mar y el sol al fondo",
+      },
+      text: {
+        pt: "Dois copos à beira-mar, para brindar ao fim de tarde.",
+        en: "Two glasses by the sea, to toast the end of the afternoon.",
+        es: "Dos copas junto al mar, para brindar por el final de la tarde.",
       },
     },
     {
@@ -221,6 +318,11 @@ export const fortalezaByTheSea: Collection = {
         en: "Print of the sunset over the sea framed by palm leaves, with two figures standing in the shallow water",
         es: "Print con la puesta de sol sobre el mar enmarcada por hojas de palmera y dos figuras en el agua poco profunda",
       },
+      text: {
+        pt: "O pôr do sol emoldurado por folhas de palmeira, com um veleiro parado no tempo.",
+        en: "The sunset framed by palm leaves, with a sailboat still in time.",
+        es: "La puesta de sol enmarcada por hojas de palmera, con un velero detenido en el tiempo.",
+      },
     },
     {
       id: "peaceful-sunset",
@@ -231,6 +333,11 @@ export const fortalezaByTheSea: Collection = {
         en: "Print of a couple sitting in beach chairs watching the sunset over the sea",
         es: "Print con una pareja sentada en sillas de playa observando la puesta de sol sobre el mar",
       },
+      text: {
+        pt: "Duas figuras sentadas a ver o sol descer, devagar, sobre o mar.",
+        en: "Two figures sitting and watching the sun go down, slowly, over the sea.",
+        es: "Dos figuras sentadas viendo el sol descender, despacio, sobre el mar.",
+      },
     },
     {
       id: "sunset-ocean",
@@ -240,6 +347,11 @@ export const fortalezaByTheSea: Collection = {
         pt: "Print com ondas azuis e o reflexo alaranjado do pôr do sol a chegar até à praia",
         en: "Print of blue waves with the orange reflection of the sunset reaching the shore",
         es: "Print con olas azules y el reflejo anaranjado de la puesta de sol llegando hasta la playa",
+      },
+      text: {
+        pt: "Ondas azuis e o reflexo do pôr do sol a chegar até à praia, sem pressa.",
+        en: "Blue waves and the sunset's reflection reaching the shore, unhurried.",
+        es: "Olas azules y el reflejo de la puesta de sol llegando hasta la playa, sin prisa.",
       },
     },
   ],
