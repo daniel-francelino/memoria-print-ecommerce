@@ -1,7 +1,7 @@
 import { motion, type Variants } from "motion/react";
 import { FadeIn } from "@/components/motion/fade-in";
 import type { Language } from "@/lib/language";
-import type { PrintItem } from "@/data/prints";
+import type { CollectionPrint } from "@/data/collections/types";
 
 const frameVariants: Variants = {
   rest: { y: 0 },
@@ -16,15 +16,13 @@ export function PrintCard({
   rotateClass = "",
   delay = 0,
 }: {
-  print: PrintItem;
+  print: CollectionPrint;
   language: Language;
   ctaHref: string;
   ctaLabel: string;
   rotateClass?: string;
   delay?: number;
 }) {
-  const text = print.translations[language];
-
   // The static tilt (rotateClass) lives on this plain wrapper — never on a
   // motion-animated element, since Motion's inline transform would silently
   // override a Tailwind `rotate-*` class on the same node.
@@ -40,7 +38,7 @@ export function PrintCard({
             <div className="overflow-hidden rounded-2xl">
               <img
                 src={print.image}
-                alt={text.alt}
+                alt={print.alt[language]}
                 width={768}
                 height={960}
                 loading="lazy"
@@ -48,9 +46,7 @@ export function PrintCard({
               />
             </div>
           </motion.div>
-          <h3 className="mt-6 font-display text-2xl font-semibold text-tinta">{text.title}</h3>
-          <p className="mt-2 leading-relaxed text-tinta-suave">{text.text}</p>
-          <p className={`font-hand mt-3 text-xl ${print.accentClass}`}>{text.note}</p>
+          <h3 className="mt-6 font-display text-2xl font-semibold text-tinta">{print.title}</h3>
           <a
             href={ctaHref}
             target="_blank"

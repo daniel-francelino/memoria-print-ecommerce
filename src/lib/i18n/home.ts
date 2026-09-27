@@ -91,7 +91,7 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
     collections: {
       eyebrow: "coleções autorais",
       heading: "Cada print nasce de um lugar.",
-      text: "Três territórios inspiram cada peça. Traduzem a luz, o silêncio e o calor do nordeste brasileiro. Já prontos, à espera da tua parede.",
+      text: "Cada coleção captura um lugar em traço e cor. Já prontas, à espera da tua parede.",
       viewAll: "Ver o catálogo completo",
     },
     custom: {
@@ -210,7 +210,7 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
     collections: {
       eyebrow: "signature collections",
       heading: "Every print is born from a place.",
-      text: "Three territories inspire each piece. They translate the light, the silence and the warmth of Brazil's northeast. Already made, waiting for your wall.",
+      text: "Every collection captures a place in line and colour. Already made, waiting for your wall.",
       viewAll: "See the full catalogue",
     },
     custom: {
@@ -329,7 +329,7 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
     collections: {
       eyebrow: "colecciones de autor",
       heading: "Cada print nace de un lugar.",
-      text: "Tres territorios inspiran cada pieza. Traducen la luz, el silencio y el calor del nordeste brasileño. Ya listos, esperando tu pared.",
+      text: "Cada colección captura un lugar en trazo y color. Ya listas, esperando tu pared.",
       viewAll: "Ver el catálogo completo",
     },
     custom: {

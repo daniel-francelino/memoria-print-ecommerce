@@ -5,29 +5,28 @@ import { DoodleWave } from "@/components/doodles";
 import { FadeIn } from "@/components/motion/fade-in";
 import { MotionLink } from "@/components/motion/motion-link";
 import { PrintCard } from "@/components/print-card";
-import { prints } from "@/data/prints";
+import { collections, fortalezaByTheSea } from "@/data/collections";
 import { SITE_URL, whatsappUrl } from "@/lib/contact";
 import { catalogTranslations } from "@/lib/i18n/catalog";
 import { commonTranslations } from "@/lib/i18n/common";
 import { useLanguage } from "@/lib/language";
-import printLitoral from "@/assets/print-litoral.jpg";
 
-const OG_IMAGE_URL = new URL(printLitoral, SITE_URL).href;
+const OG_IMAGE_URL = new URL(fortalezaByTheSea.cover, SITE_URL).href;
 
 export const Route = createFileRoute("/catalog")({
   head: () => ({
     meta: [
-      { title: "Memoria Print: Catálogo de prints" },
+      { title: "Memoria Print: Catálogo de coleções" },
       {
         name: "description",
         content:
-          "Todos os prints autorais da Memoria Print: o litoral, o deserto e a caatinga, o artesanal. Escolhe o teu, ou pede uma versão personalizada.",
+          "Todas as coleções autorais da Memoria Print, organizadas por lugar. Escolhe o teu print, ou pede uma versão personalizada.",
       },
-      { property: "og:title", content: "Memoria Print: Catálogo de prints" },
+      { property: "og:title", content: "Memoria Print: Catálogo de coleções" },
       {
         property: "og:description",
         content:
-          "Todos os prints autorais da Memoria Print: o litoral, o deserto e a caatinga, o artesanal. Escolhe o teu, ou pede uma versão personalizada.",
+          "Todas as coleções autorais da Memoria Print, organizadas por lugar. Escolhe o teu print, ou pede uma versão personalizada.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: `${SITE_URL}/catalog` },
@@ -58,19 +57,32 @@ function Catalog() {
             </h1>
             <p className="mt-5 text-lg leading-relaxed text-tinta-suave">{t.text}</p>
           </FadeIn>
-          <div className="mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
-            {prints.map((print, i) => (
-              <PrintCard
-                key={print.id}
-                print={print}
-                language={language}
-                rotateClass={i % 2 === 0 ? "sm:-rotate-1" : "sm:rotate-1"}
-                delay={i * 0.1}
-                ctaLabel={tc.printCta}
-                ctaHref={whatsappUrl(tc.whatsapp.perPrint(print.translations[language].title))}
-              />
-            ))}
-          </div>
+
+          {collections.map((collection) => (
+            <div key={collection.slug} id={collection.slug} className="mt-20 scroll-mt-24 first:mt-14">
+              <FadeIn className="max-w-2xl">
+                <h2 className="font-display text-3xl font-semibold tracking-tight text-tinta sm:text-4xl">
+                  {collection.name}
+                </h2>
+                <p className="mt-3 leading-relaxed text-tinta-suave">
+                  {collection.description[language]}
+                </p>
+              </FadeIn>
+              <div className="mt-10 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
+                {collection.prints.map((print, i) => (
+                  <PrintCard
+                    key={print.id}
+                    print={print}
+                    language={language}
+                    rotateClass={i % 2 === 0 ? "sm:-rotate-1" : "sm:rotate-1"}
+                    delay={(i % 6) * 0.1}
+                    ctaLabel={tc.printCta}
+                    ctaHref={whatsappUrl(tc.whatsapp.perPrint(print.title))}
+                  />
+                ))}
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 

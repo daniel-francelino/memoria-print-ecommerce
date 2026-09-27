@@ -1,10 +1,13 @@
 import { FadeIn } from "@/components/motion/fade-in";
 import { PrintCard } from "@/components/print-card";
-import { prints } from "@/data/prints";
+import { collections } from "@/data/collections";
 import { whatsappUrl } from "@/lib/contact";
 import type { CommonTranslation } from "@/lib/i18n/common";
 import type { HomeTranslation } from "@/lib/i18n/home";
 import type { Language } from "@/lib/language";
+
+const TEASER_COUNT = 6;
+const teaserPrints = collections.flatMap((collection) => collection.prints).slice(0, TEASER_COUNT);
 
 export function CollectionsSection({
   t,
@@ -26,7 +29,7 @@ export function CollectionsSection({
           <p className="mt-5 text-lg leading-relaxed text-tinta-suave">{t.text}</p>
         </FadeIn>
         <div className="mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
-          {prints.map((print, i) => (
+          {teaserPrints.map((print, i) => (
             <PrintCard
               key={print.id}
               print={print}
@@ -34,7 +37,7 @@ export function CollectionsSection({
               rotateClass={i % 2 === 0 ? "sm:-rotate-1" : "sm:rotate-1"}
               delay={i * 0.1}
               ctaLabel={tc.printCta}
-              ctaHref={whatsappUrl(tc.whatsapp.perPrint(print.translations[language].title))}
+              ctaHref={whatsappUrl(tc.whatsapp.perPrint(print.title))}
             />
           ))}
         </div>

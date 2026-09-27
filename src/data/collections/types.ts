@@ -1,0 +1,23 @@
+import type { Language } from "@/lib/language";
+
+export interface CollectionPrint {
+  id: string;
+  title: string;
+  image: string;
+  alt: Record<Language, string>;
+}
+
+/**
+ * A themed set of prints (e.g. "Fortaleza by the Sea"). Each collection lives
+ * in its own file under src/data/collections/, with its images under a
+ * matching folder in src/assets/collections/<slug>/. No API: new collections
+ * are added by creating both and registering the collection in ./index.ts.
+ */
+export interface Collection {
+  slug: string;
+  name: string;
+  accentClass: string;
+  cover: string;
+  description: Record<Language, string>;
+  prints: CollectionPrint[];
+}
