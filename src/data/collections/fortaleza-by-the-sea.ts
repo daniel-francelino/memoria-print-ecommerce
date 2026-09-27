@@ -44,6 +44,7 @@ export const fortalezaByTheSea: Collection = {
       title: { pt: "Sol da Costa", en: "Coastal Sol", es: "Sol de la Costa" },
       image: coastalSol,
       format: { width: 735, height: 1105 },
+      frameColor: "terracota",
       alt: {
         pt: "Print com pôr do sol laranja sobre o mar, um forte na falésia com palmeira, veleiro azul e folhagem verde",
         en: "Print of an orange sunset over the sea, a fort on the cliff with a palm tree, a blue sailboat and green foliage",
@@ -60,6 +61,7 @@ export const fortalezaByTheSea: Collection = {
       title: { pt: "Maré Dourada", en: "Golden Tide", es: "Marea Dorada" },
       image: goldenTide,
       format: { width: 735, height: 1105 },
+      frameColor: "azul",
       alt: {
         pt: "Print com o sol a refletir-se em ondas azuis, aves a voar e um coral marinho no canto inferior",
         en: "Print of the sun reflecting on blue waves, birds flying and a sea coral shape in the corner",
@@ -76,6 +78,7 @@ export const fortalezaByTheSea: Collection = {
       title: { pt: "Noite Tropical", en: "Tropical Night", es: "Noche Tropical" },
       image: tropicalNight,
       format: { width: 735, height: 1105 },
+      frameColor: "azul",
       alt: {
         pt: "Print noturno com lua crescente, um forte com farol na ponta e um par de chinelos na areia em primeiro plano",
         en: "Night print with a crescent moon, a fort and lighthouse on the point and a pair of flip-flops on the sand in the foreground",
@@ -92,6 +95,7 @@ export const fortalezaByTheSea: Collection = {
       title: { pt: "Sereia da Costa", en: "Siren of the Coast", es: "Sirena de la Costa" },
       image: sirenOfTheCoast,
       format: { width: 735, height: 1105 },
+      frameColor: "azul",
       alt: {
         pt: "Print com uma sereia sentada numa rocha à noite, o horizonte da cidade refletido no mar e corais em primeiro plano",
         en: "Print of a mermaid seated on a rock at night, the city skyline reflected on the sea and coral shapes in the foreground",
@@ -108,6 +112,7 @@ export const fortalezaByTheSea: Collection = {
       title: { pt: "Noites de Jangada", en: "Jangada Nights", es: "Noches de Jangada" },
       image: jangadaNights,
       format: { width: 735, height: 1105 },
+      frameColor: "azul",
       alt: {
         pt: "Print noturno com dois pescadores numa jangada, luar sobre o mar e o perfil da cidade ao fundo",
         en: "Night print of two fishermen on a traditional jangada raft, moonlight over the sea and the city skyline in the background",
@@ -124,6 +129,7 @@ export const fortalezaByTheSea: Collection = {
       title: { pt: "Costa das Palmeiras", en: "Palm Coast", es: "Costa de Palmeras" },
       image: palmCoast,
       format: { width: 735, height: 1105 },
+      frameColor: "azul",
       alt: {
         pt: "Print com duas palmeiras azuis à beira-mar, o perfil da cidade ao longe e o sol entre nuvens",
         en: "Print with two blue palm trees by the sea, the city skyline in the distance and the sun among the clouds",
@@ -144,6 +150,7 @@ export const fortalezaByTheSea: Collection = {
       },
       image: fortalezaByTheSeaCover,
       format: { width: 735, height: 1105 },
+      frameColor: "azul",
       alt: {
         pt: "Print com o sol sobre o mar, o perfil de Fortaleza ao longe, um quebra-mar, veleiro e barcos pequenos",
         en: "Print of the sun over the sea, Fortaleza's skyline in the distance, a breakwater, a sailboat and small boats",
@@ -160,6 +167,7 @@ export const fortalezaByTheSea: Collection = {
       title: { pt: "Fortaleza", en: "Fortaleza", es: "Fortaleza" },
       image: fortaleza,
       format: { width: 736, height: 1104 },
+      frameColor: "azul",
       alt: {
         pt: "Print com um longo quebra-mar sobre o mar até ao horizonte e uma pessoa a caminhar sozinha",
         en: "Print of a long breakwater stretching to the horizon over the sea, with a lone figure walking on it",
@@ -176,6 +184,7 @@ export const fortalezaByTheSea: Collection = {
       title: { pt: "Iracema de Fortaleza", en: "Iracema of Fortaleza", es: "Iracema de Fortaleza" },
       image: iracemaFortaleza,
       format: { width: 736, height: 1104 },
+      frameColor: "azul",
       alt: {
         pt: "Print com a estátua de Iracema sobre as rochas, o perfil de Fortaleza ao fundo e barcos no mar",
         en: "Print of the Iracema statue on the rocks, Fortaleza's skyline in the background and boats on the sea",
@@ -192,6 +201,7 @@ export const fortalezaByTheSea: Collection = {
       title: { pt: "Arco de Rocha do Ceará", en: "Ceará Rock Arch", es: "Arco de Roca de Ceará" },
       image: cearaRockArch,
       format: { width: 736, height: 1104 },
+      frameColor: "argila",
       alt: {
         pt: "Print com um arco de rocha terracota sobre o mar e o sol entre nuvens azuis",
         en: "Print of a terracotta rock arch over the sea, with the sun among blue clouds",
@@ -208,6 +218,7 @@ export const fortalezaByTheSea: Collection = {
       title: { pt: "Falésias do Ceará", en: "Ceará Cliffs", es: "Acantilados de Ceará" },
       image: cearaCliffs,
       format: { width: 736, height: 1104 },
+      frameColor: "argila",
       alt: {
         pt: "Print com falésias de arenito laranja, dunas de areia, palmeiras ao longe e o mar no horizonte",
         en: "Print of orange sandstone cliffs, sand dunes, distant palm trees and the sea on the horizon",
@@ -224,6 +235,7 @@ export const fortalezaByTheSea: Collection = {
       title: { pt: "Lagoa Tropical", en: "Tropical Lagoon", es: "Laguna Tropical" },
       image: tropicalLagoon,
       format: { width: 736, height: 1040 },
+      frameColor: "azul",
       alt: {
         pt: "Print com uma lagoa turquesa, redes suspensas sobre a água, guarda-sóis de palha e uma palmeira",
         en: "Print of a turquoise lagoon, hammocks suspended over the water, straw beach umbrellas and a palm tree",
@@ -240,6 +252,7 @@ export const fortalezaByTheSea: Collection = {
       title: { pt: "Lençóis Maranhenses", en: "Lençóis Maranhenses", es: "Lençóis Maranhenses" },
       image: lencoisMaranhenses,
       format: { width: 736, height: 1040 },
+      frameColor: "amarelo",
       alt: {
         pt: "Print com as dunas de areia dos Lençóis Maranhenses e uma lagoa azul serpenteando entre elas",
         en: "Print of the Lençóis Maranhenses sand dunes with a blue lagoon winding between them",
@@ -260,6 +273,7 @@ export const fortalezaByTheSea: Collection = {
       },
       image: arvoreDaPreguica,
       format: { width: 736, height: 1040 },
+      frameColor: "azul",
       alt: {
         pt: "Print com a Árvore da Preguiça, o seu tronco curvado pelo vento sobre as dunas de areia",
         en: "Print of the Sloth Tree, its trunk bent by the wind over the sand dunes",
@@ -280,6 +294,7 @@ export const fortalezaByTheSea: Collection = {
       },
       image: ghostCrabBeach,
       format: { width: 736, height: 1040 },
+      frameColor: "amarelo",
       alt: {
         pt: "Print com um pequeno caranguejo-fantasma na areia, o mar e o sol ao fundo",
         en: "Print of a little ghost crab on the sand, with the sea and the sun in the background",
@@ -300,6 +315,7 @@ export const fortalezaByTheSea: Collection = {
       },
       image: tropicalPalmLeaves,
       format: { width: 736, height: 1040 },
+      frameColor: "azul",
       alt: {
         pt: "Print em close-up de folhas de palmeira azuis contra o céu com o sol e nuvens",
         en: "Close-up print of blue palm leaves against the sky with the sun and clouds",
@@ -320,6 +336,7 @@ export const fortalezaByTheSea: Collection = {
       },
       image: sunsetSandbar,
       format: { width: 736, height: 1040 },
+      frameColor: "amarelo",
       alt: {
         pt: "Print com pegadas na areia a seguir até ao pôr do sol e uma pipa de kitesurf no céu",
         en: "Print of footprints in the sand leading toward the sunset, with a kitesurfing kite in the sky",
@@ -336,6 +353,7 @@ export const fortalezaByTheSea: Collection = {
       title: { pt: "Cocktails à Beira-Mar", en: "Cocktails by the Sea", es: "Cócteles junto al Mar" },
       image: cocktailsByTheSea,
       format: { width: 736, height: 1040 },
+      frameColor: "azul",
       alt: {
         pt: "Print com dois copos de cocktail sobre um muro de pedra à beira-mar e o sol ao fundo",
         en: "Print of two cocktail glasses on a stone ledge by the sea, with the sun in the background",
@@ -356,6 +374,7 @@ export const fortalezaByTheSea: Collection = {
       },
       image: tropicalSunsetBeach,
       format: { width: 736, height: 1040 },
+      frameColor: "azul",
       alt: {
         pt: "Print com o pôr do sol sobre o mar emoldurado por folhas de palmeira e duas figuras na água rasa",
         en: "Print of the sunset over the sea framed by palm leaves, with two figures standing in the shallow water",
@@ -372,6 +391,7 @@ export const fortalezaByTheSea: Collection = {
       title: { pt: "Pôr do Sol Tranquilo", en: "Peaceful Sunset", es: "Atardecer Tranquilo" },
       image: peacefulSunset,
       format: { width: 736, height: 1040 },
+      frameColor: "azul",
       alt: {
         pt: "Print com um casal sentado em cadeiras de praia a observar o pôr do sol sobre o mar",
         en: "Print of a couple sitting in beach chairs watching the sunset over the sea",
@@ -388,6 +408,7 @@ export const fortalezaByTheSea: Collection = {
       title: { pt: "Oceano ao Pôr do Sol", en: "Sunset Ocean", es: "Océano al Atardecer" },
       image: sunsetOcean,
       format: { width: 736, height: 1040 },
+      frameColor: "azul",
       alt: {
         pt: "Print com ondas azuis e o reflexo alaranjado do pôr do sol a chegar até à praia",
         en: "Print of blue waves with the orange reflection of the sunset reaching the shore",
