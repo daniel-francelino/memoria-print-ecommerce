@@ -1,6 +1,6 @@
 import { Instagram, Mail } from "lucide-react";
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
-import logoAsset from "@/assets/logo-memoria.png.asset.json";
+import logoMemoria from "@/assets/logo-memoria-transparent.png";
 import { EMAIL_ADDRESS, INSTAGRAM_URL, whatsappUrl } from "@/lib/contact";
 import type { CommonTranslation } from "@/lib/i18n/common";
 
@@ -9,7 +9,7 @@ export function SiteFooter({ t }: { t: CommonTranslation }) {
     <footer className="border-t border-borda px-6 py-14">
       <div className="mx-auto flex max-w-6xl flex-col items-center gap-8 text-center md:flex-row md:justify-between md:text-left">
         <div>
-          <img src={logoAsset.url} alt="Memoria Print" className="mx-auto h-16 w-auto md:mx-0" />
+          <img src={logoMemoria} alt="Memoria Print" className="mx-auto h-16 w-auto md:mx-0" />
           <p className="mt-3 text-sm text-tinta-suave">{t.footerTagline}</p>
         </div>
         <nav className="flex flex-wrap items-center justify-center gap-6 text-sm font-medium text-tinta-suave">

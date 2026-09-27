@@ -1,4 +1,4 @@
-import logoAsset from "@/assets/logo-memoria.png.asset.json";
+import logoMemoria from "@/assets/logo-memoria-transparent.png";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { MotionLink } from "@/components/motion/motion-link";
 import type { CommonTranslation } from "@/lib/i18n/common";
@@ -17,7 +17,7 @@ export function SiteHeader({
     <header className="sticky top-0 z-50 border-b border-borda/70 bg-areia/90 backdrop-blur-sm">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
         <a href="/" className="flex items-center">
-          <img src={logoAsset.url} alt="Memoria Print" className="h-14 w-auto" />
+          <img src={logoMemoria} alt="Memoria Print" className="h-14 w-auto" />
         </a>
         <div className="flex items-center gap-3 sm:gap-6">
           <nav className="hidden items-center gap-8 text-sm font-medium text-tinta-suave md:flex">
