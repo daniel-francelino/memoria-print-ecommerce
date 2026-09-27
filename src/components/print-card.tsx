@@ -34,17 +34,21 @@ export function PrintCard({
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const alt = print.alt[language];
 
-  // A real picture frame: a thick, square-cornered border sitting directly
-  // against the artwork (no rounded corners, no mat) — the image keeps its
-  // own natural aspect ratio via print.format instead of a fixed crop, since
-  // pieces aren't all the same shape.
+  // A real picture frame: a thick, square-cornered band sitting directly
+  // against the artwork (no rounded corners, no mat). It's built with
+  // padding + background rather than a CSS border so paper-grain's texture
+  // (an absolutely-positioned ::before covering the whole padding-box) has
+  // somewhere to show — the image wrapper below is stacked above it with
+  // z-10, so the grain only reads on the frame band, not over the art.
+  // The inset shadow on that wrapper reads as the frame's lip casting a
+  // shadow onto the print, instead of two flat, equally-lit rectangles.
   const framedArt = (
     <motion.div
       variants={frameVariants}
       transition={{ type: "spring", stiffness: 300, damping: 20 }}
-      className="paper-grain border-12 border-argila shadow-[6px_8px_0_0] shadow-argila/25"
+      className="paper-grain relative bg-argila p-3 shadow-[6px_8px_0_0] shadow-argila/25"
     >
-      <div className="overflow-hidden">
+      <div className="relative z-10 overflow-hidden shadow-[inset_0_0_18px_rgba(0,0,0,0.4)]">
         <img
           src={print.image}
           alt={alt}
