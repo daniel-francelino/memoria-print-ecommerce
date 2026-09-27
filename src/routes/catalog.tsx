@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { CatalogFilters } from "@/components/catalog/catalog-filters";
 import { DoodleWave } from "@/components/doodles";
 import { FadeIn } from "@/components/motion/fade-in";
 import { MotionLink } from "@/components/motion/motion-link";
@@ -43,6 +45,23 @@ function Catalog() {
   const { language, setLanguage } = useLanguage();
   const tc = commonTranslations[language];
   const t = catalogTranslations[language];
+  const [query, setQuery] = useState("");
+  const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
+
+  const normalizedQuery = query.trim().toLowerCase();
+  const visibleCollections = collections
+    .filter((collection) => selectedSlug === null || collection.slug === selectedSlug)
+    .map((collection) => ({
+      ...collection,
+      prints: normalizedQuery
+        ? collection.prints.filter(
+            (print) =>
+              print.title[language].toLowerCase().includes(normalizedQuery) ||
+              print.text[language].toLowerCase().includes(normalizedQuery),
+          )
+        : collection.prints,
+    }))
+    .filter((collection) => collection.prints.length > 0);
 
   return (
     <div className="min-h-screen bg-areia text-tinta">
@@ -58,7 +77,20 @@ function Catalog() {
             <p className="mt-5 text-lg leading-relaxed text-tinta-suave">{t.text}</p>
           </FadeIn>
 
-          {collections.map((collection) => (
+          <CatalogFilters
+            t={t}
+            collections={collections}
+            query={query}
+            onQueryChange={setQuery}
+            selectedSlug={selectedSlug}
+            onSelectSlug={setSelectedSlug}
+          />
+
+          {visibleCollections.length === 0 && (
+            <p className="mt-14 text-lg leading-relaxed text-tinta-suave">{t.noResults}</p>
+          )}
+
+          {visibleCollections.map((collection) => (
             <div key={collection.slug} id={collection.slug} className="mt-20 scroll-mt-24 first:mt-14">
               <FadeIn className="max-w-2xl">
                 <h2 className="font-display text-3xl font-semibold tracking-tight text-tinta sm:text-4xl">
