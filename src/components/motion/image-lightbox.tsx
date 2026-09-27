@@ -61,14 +61,19 @@ export function ImageLightbox({
           className="relative max-h-full max-w-full"
           onClick={(event) => event.stopPropagation()}
         >
-          <img
-            src={src}
-            alt={alt}
-            draggable={false}
-            onContextMenu={preventImageContextMenu}
-            style={protectedImageStyle}
-            className="max-h-[85vh] max-w-full rounded-lg object-contain shadow-2xl"
-          />
+          <div className="relative inline-block max-h-[85vh] max-w-full">
+            <img
+              src={src}
+              alt={alt}
+              draggable={false}
+              onContextMenu={preventImageContextMenu}
+              style={protectedImageStyle}
+              className="max-h-[85vh] max-w-full rounded-lg object-contain shadow-2xl"
+            />
+            <span className="absolute bottom-3 right-3 rounded-md bg-tinta/60 px-2 py-1 font-sans text-xs font-medium tracking-wide text-areia backdrop-blur-sm">
+              Memoria Print
+            </span>
+          </div>
           {caption && (
             <figcaption className="mt-3 text-center font-display text-lg text-areia">
               {caption}
