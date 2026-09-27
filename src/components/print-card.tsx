@@ -40,15 +40,29 @@ export function PrintCard({
   // (an absolutely-positioned ::before covering the whole padding-box) has
   // somewhere to show — the image wrapper below is stacked above it with
   // z-10, so the grain only reads on the frame band, not over the art.
-  // The inset shadow on that wrapper reads as the frame's lip casting a
-  // shadow onto the print, instead of two flat, equally-lit rectangles.
+  //
+  // Two flat (unblurred, on-brand with the site's hard sticker-shadows)
+  // inset shadows fake a light source from the top-left across the band
+  // itself — areia for the catch-light edge, tinta for the shadow edge —
+  // instead of one flat, evenly-lit rectangle. The inner wrapper repeats
+  // that same light/dark split as a thin 2px bevel border (the groove
+  // where a mat or glass would meet the print), plus a soft inset shadow
+  // for the frame's lip casting shadow onto the print itself.
   const framedArt = (
     <motion.div
       variants={frameVariants}
       transition={{ type: "spring", stiffness: 300, damping: 20 }}
-      className="paper-grain relative bg-argila p-3 shadow-[6px_8px_0_0] shadow-argila/25"
+      className="paper-grain relative bg-argila p-3 shadow-[inset_3px_3px_0_rgba(245,239,231,0.35),inset_-3px_-3px_0_rgba(70,48,31,0.3),6px_8px_0_0_rgba(181,109,42,0.25)]"
     >
-      <div className="relative z-10 overflow-hidden shadow-[inset_0_0_18px_rgba(0,0,0,0.4)]">
+      <div
+        className="relative z-10 overflow-hidden border-2 shadow-[inset_0_0_16px_rgba(70,48,31,0.45)]"
+        style={{
+          borderTopColor: "rgba(245,239,231,0.55)",
+          borderLeftColor: "rgba(245,239,231,0.45)",
+          borderBottomColor: "rgba(70,48,31,0.45)",
+          borderRightColor: "rgba(70,48,31,0.35)",
+        }}
+      >
         <img
           src={print.image}
           alt={alt}
