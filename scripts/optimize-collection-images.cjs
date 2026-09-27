@@ -1,17 +1,18 @@
 /**
- * Optimizes every image under src/assets/collections/: caps dimensions at
- * 1200px on the long edge and re-encodes as WebP, replacing the original
- * file. Run this after adding a new collection's raw images (from Pinterest
- * or anywhere else) and before importing them in a collection data file —
+ * Optimizes every image under a target directory (default
+ * src/assets/collections/): caps dimensions at 1200px on the long edge and
+ * re-encodes as WebP, replacing the original file. Run this after adding raw
+ * images (from Pinterest or anywhere else) and before importing them —
  * update those imports to the resulting .webp filenames.
  *
- * Usage: node scripts/optimize-collection-images.cjs
+ * Usage: node scripts/optimize-collection-images.cjs [dir]
  * Requires the `sharp` devDependency (already in package.json).
  */
 const sharp = require("sharp");
 const fs = require("fs");
 const path = require("path");
 
+const targetDir = process.argv[2] || "src/assets/collections";
 const SOURCE_EXTENSIONS = /\.(jpe?g|png)$/i;
 
 function walk(dir) {
@@ -25,7 +26,7 @@ function walk(dir) {
 }
 
 (async () => {
-  const files = walk("src/assets/collections");
+  const files = walk(targetDir);
   let totalBefore = 0;
   let totalAfter = 0;
   for (const file of files) {

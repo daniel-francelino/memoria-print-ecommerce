@@ -30,6 +30,7 @@ export interface HomeTranslation {
     steps: { number: string; title: string; text: string }[];
     cta: string;
     ctaNote: string;
+    imagesAlt: string[];
   };
   values: { eyebrow: string; heading: string; items: { title: string; text: string }[] };
   story: {
@@ -130,6 +131,13 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
       ],
       cta: "Pedir o meu print personalizado",
       ctaNote: "Sem compromisso. É só uma conversa.",
+      imagesAlt: [
+        "Print personalizado de um gato preto com lenço, sobre fundo axadrezado rosa e laranja",
+        "Print personalizado de um casal a caminhar em direção à Torre Eiffel, em estilo pintado",
+        "Print personalizado de uma gata branca fofa com laço, sobre fundo às riscas lilás e amarelo",
+        "Print personalizado de um retrato pintado de uma mulher com um ramo de flores amarelas",
+        "Print personalizado de um gato preto e branco com óculos de sol, sobre fundo ondulado azul e verde",
+      ],
     },
     values: {
       eyebrow: "a marca",
@@ -249,6 +257,13 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
       ],
       cta: "Request my custom print",
       ctaNote: "No commitment. It's just a conversation.",
+      imagesAlt: [
+        "Custom pet portrait print of a black cat with a bandana, on a pink and orange checkered background",
+        "Custom painted print of a couple walking towards the Eiffel Tower",
+        "Custom pet portrait print of a fluffy white cat with a bow, on a lilac and yellow striped background",
+        "Custom painted portrait print of a woman holding a bouquet of yellow flowers",
+        "Custom pet portrait print of a black and white cat wearing sunglasses, on a blue and green wavy background",
+      ],
     },
     values: {
       eyebrow: "the brand",
@@ -368,6 +383,13 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
       ],
       cta: "Pedir mi print personalizado",
       ctaNote: "Sin compromiso. Es solo una conversación.",
+      imagesAlt: [
+        "Print personalizado de un gato negro con pañuelo, sobre fondo a cuadros rosa y naranja",
+        "Print personalizado de una pareja caminando hacia la Torre Eiffel, en estilo pintado",
+        "Print personalizado de una gata blanca esponjosa con lazo, sobre fondo de rayas lila y amarillo",
+        "Print personalizado de un retrato pintado de una mujer con un ramo de flores amarillas",
+        "Print personalizado de un gato blanco y negro con gafas de sol, sobre fondo ondulado azul y verde",
+      ],
     },
     values: {
       eyebrow: "la marca",
