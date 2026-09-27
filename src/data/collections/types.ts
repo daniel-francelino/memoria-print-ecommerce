@@ -1,16 +1,11 @@
 import type { Language } from "@/lib/language";
 
-/** One of the brand's official accent colors (never an arbitrary hex). */
-export type FrameColor = "terracota" | "azul" | "cacto" | "amarelo" | "argila";
-
 export interface CollectionPrint {
   id: string;
   title: Record<Language, string>;
   image: string;
   /** Natural pixel size of the artwork, used to render it at its own aspect ratio. */
   format: { width: number; height: number };
-  /** Picked to match each artwork's dominant color, so its frame echoes the piece. */
-  frameColor: FrameColor;
   alt: Record<Language, string>;
   text: Record<Language, string>;
 }
