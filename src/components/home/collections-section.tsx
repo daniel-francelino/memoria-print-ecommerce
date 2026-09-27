@@ -1,13 +1,28 @@
+import { useEffect, useState } from "react";
 import { FadeIn } from "@/components/motion/fade-in";
 import { PrintCard } from "@/components/print-card";
 import { collections } from "@/data/collections";
 import { whatsappUrl } from "@/lib/contact";
 import type { CommonTranslation } from "@/lib/i18n/common";
+import type { CollectionPrint } from "@/data/collections/types";
 import type { HomeTranslation } from "@/lib/i18n/home";
 import type { Language } from "@/lib/language";
 
 const TEASER_COUNT = 6;
-const teaserPrints = collections.flatMap((collection) => collection.prints).slice(0, TEASER_COUNT);
+const allPrints = collections.flatMap((collection) => collection.prints);
+
+function shuffled(prints: CollectionPrint[]): CollectionPrint[] {
+  const result = prints.slice();
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const a = result[i];
+    const b = result[j];
+    if (a === undefined || b === undefined) continue;
+    result[i] = b;
+    result[j] = a;
+  }
+  return result;
+}
 
 export function CollectionsSection({
   t,
@@ -18,6 +33,14 @@ export function CollectionsSection({
   tc: CommonTranslation;
   language: Language;
 }) {
+  // Starts with a fixed slice so server and first client render match, then
+  // swaps to a random pick once mounted so every visit sees a different mix.
+  const [teaserPrints, setTeaserPrints] = useState(() => allPrints.slice(0, TEASER_COUNT));
+
+  useEffect(() => {
+    setTeaserPrints(shuffled(allPrints).slice(0, TEASER_COUNT));
+  }, []);
+
   return (
     <section id="collections" className="scroll-mt-24 px-6 py-24 lg:py-32">
       <div className="mx-auto max-w-6xl">
