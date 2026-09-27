@@ -10,6 +10,7 @@ import customPrintParisCouple from "@/assets/custom/jessica.webp";
 import customPrintWhiteCat from "@/assets/custom/khaleensi.webp";
 import customPrintFlowerPortrait from "@/assets/custom/marquise.webp";
 import customPrintTuxedoCat from "@/assets/custom/ny.webp";
+import customPrintCouplePopArt from "@/assets/custom/r_and_d.webp";
 
 const stepIcons = [DoodleSun, DoodleVase, DoodleStar, DoodleLeaf];
 const referenceAccents = [
@@ -55,6 +56,7 @@ export function CustomSection({ t, tc }: { t: HomeTranslation["custom"]; tc: Com
                 { src: customPrintWhiteCat, alt: t.imagesAlt[2] ?? "" },
                 { src: customPrintFlowerPortrait, alt: t.imagesAlt[3] ?? "" },
                 { src: customPrintTuxedoCat, alt: t.imagesAlt[4] ?? "" },
+                { src: customPrintCouplePopArt, alt: t.imagesAlt[5] ?? "" },
               ]}
             />
           </FadeIn>

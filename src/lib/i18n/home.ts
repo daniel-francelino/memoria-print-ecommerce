@@ -137,6 +137,7 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
         "Print personalizado de uma gata branca fofa com laço, sobre fundo às riscas lilás e amarelo",
         "Print personalizado de um retrato pintado de uma mulher com um ramo de flores amarelas",
         "Print personalizado de um gato preto e branco com óculos de sol, sobre fundo ondulado azul e verde",
+        "Print personalizado em estilo pop art de um casal a dar um beijo, sobre fundo geométrico colorido",
       ],
     },
     values: {
@@ -263,6 +264,7 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
         "Custom pet portrait print of a fluffy white cat with a bow, on a lilac and yellow striped background",
         "Custom painted portrait print of a woman holding a bouquet of yellow flowers",
         "Custom pet portrait print of a black and white cat wearing sunglasses, on a blue and green wavy background",
+        "Custom pop-art style print of a couple kissing, on a colourful geometric background",
       ],
     },
     values: {
@@ -389,6 +391,7 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
         "Print personalizado de una gata blanca esponjosa con lazo, sobre fondo de rayas lila y amarillo",
         "Print personalizado de un retrato pintado de una mujer con un ramo de flores amarillas",
         "Print personalizado de un gato blanco y negro con gafas de sol, sobre fondo ondulado azul y verde",
+        "Print personalizado en estilo pop art de una pareja besándose, sobre fondo geométrico colorido",
       ],
     },
     values: {
