@@ -8,7 +8,7 @@ import type { CollectionPrint } from "@/data/collections/types";
 import type { HomeTranslation } from "@/lib/i18n/home";
 import type { Language } from "@/lib/language";
 
-const TEASER_COUNT = 6;
+const TEASER_COUNT = 8;
 const allPrints = collections.flatMap((collection) => collection.prints);
 
 function shuffled(prints: CollectionPrint[]): CollectionPrint[] {
@@ -51,7 +51,7 @@ export function CollectionsSection({
           </h2>
           <p className="mt-5 text-lg leading-relaxed text-tinta-suave">{t.text}</p>
         </FadeIn>
-        <div className="mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-14 grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-4 lg:gap-8">
           {teaserPrints.map((print, i) => (
             <PrintCard
               key={print.id}

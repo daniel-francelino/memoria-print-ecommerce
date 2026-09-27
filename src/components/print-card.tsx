@@ -72,15 +72,15 @@ export function PrintCard({
           ) : (
             art
           )}
-          <h3 className="mt-6 font-display text-2xl font-semibold text-tinta">
+          <h3 className="mt-4 font-display text-lg font-semibold text-tinta">
             {print.title[language]}
           </h3>
-          <p className="mt-2 leading-relaxed text-tinta-suave">{print.text[language]}</p>
+          <p className="mt-1 text-sm leading-relaxed text-tinta-suave">{print.text[language]}</p>
           <a
             href={ctaHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-3 inline-block text-sm font-semibold text-terracota underline decoration-amarelo decoration-2 underline-offset-4 transition-colors hover:text-terracota-escura"
+            className="mt-2 inline-block text-sm font-semibold text-terracota underline decoration-amarelo decoration-2 underline-offset-4 transition-colors hover:text-terracota-escura"
           >
             {ctaLabel}
           </a>
