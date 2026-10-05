@@ -21,6 +21,7 @@ function AdminHome() {
   return (
     <div className="space-y-6">
       <PageHeader
+        breadcrumbs={[{ label: "Início", to: "/admin" }]}
         title={`Olá${firstName ? `, ${firstName}` : ""}`}
         description={`Perfil: ${role ? role.name : "—"}. Os módulos do backoffice vão aparecer aqui à medida que forem sendo construídos.`}
       />
