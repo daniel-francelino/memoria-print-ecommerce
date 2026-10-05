@@ -33,9 +33,7 @@ export function CustomSection({ t, tc }: { t: HomeTranslation["custom"]; tc: Com
             </h2>
             <p className="mt-5 text-lg leading-relaxed text-tinta-suave">{t.text}</p>
             <div className="mt-6 flex flex-wrap items-center gap-2">
-              <span className="mr-1 text-sm font-medium text-tinta-suave">
-                {t.referencesLabel}
-              </span>
+              <span className="mr-1 text-sm font-medium text-tinta-suave">{t.referencesLabel}</span>
               {t.references.map((reference, i) => (
                 <span
                   key={reference}

@@ -17,6 +17,7 @@ export interface HomeTranslation {
     eyebrow: string;
     heading: string;
     text: string;
+    invitation: string;
     caption: string;
     videoLabel: string;
     photosAlt: string[];
@@ -77,10 +78,12 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
       caption: "chega a casa",
     },
     fairs: {
-      eyebrow: "encontramo-nos por aí",
-      heading: "Estamos nas feiras, de mesa em mesa",
-      text: "Entre uma conversa e outra, os prints saem das molduras e chegam às mãos de quem os escolhe. Passa por lá, toca no papel e conta-nos a tua memória.",
-      caption: "vemo-nos na próxima?",
+      eyebrow: "a Memoria Print nas feiras",
+      heading: "Há memórias que começam com um olá.",
+      text: "Nas feiras, cada print é um ponto de partida para uma conversa. Há quem reconheça um lugar, quem se lembre de alguém e quem encontre uma nova história para levar para casa.",
+      invitation:
+        "Passa pela nossa banca. Vê as cores de perto, sente o papel e conta-nos a tua memória.",
+      caption: "entre prints e boas conversas",
       videoLabel: "Vídeo da nossa banca numa feira, com prints expostos",
       photosAlt: [
         "Fundador da Memoria Print a arrumar prints na banca de uma feira",
@@ -189,8 +192,8 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
       paragraph3:
         "Cada peça começa nalgum lugar impreciso: uma referência encontrada, uma textura testada, a sugestão de uma ferramenta nova. Isso nunca é o que interessa. O que interessa é o que fica depois de escolher, de recusar, de ajustar traço a traço até a imagem deixar de ser de qualquer pessoa. Chamamos-lhe curadoria. É esse cuidado, não a ferramenta, que faz um print pertencer à Memoria Print.",
       imageAlt:
-        "Prateleira de madeira com prints apoiados, cerâmicas artesanais e livros, em luz quente de janela",
-      caption: "paredes que dizem algo verdadeiro",
+        "Duas pessoas numa feira, cada uma a mostrar o mesmo print emoldurado do Porto ao pôr do sol",
+      caption: "a mesma memória, em duas mãos",
     },
     quote: "Cada parede tem uma história à espera de ser contada.",
     finalCta: {
@@ -217,10 +220,12 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
       caption: "coming home",
     },
     fairs: {
-      eyebrow: "see you out there",
-      heading: "We're at the fairs, table by table",
-      text: "Between one conversation and the next, the prints leave their frames and land in the hands of whoever picks them. Come by, touch the paper and tell us your memory.",
-      caption: "see you at the next one?",
+      eyebrow: "Memoria Print at the fairs",
+      heading: "Some memories begin with a hello.",
+      text: "At the fairs, every print starts a conversation. Someone recognises a place, someone thinks of a loved one, and someone finds a new story to take home.",
+      invitation:
+        "Come by our stall. See the colours up close, feel the paper and tell us your memory.",
+      caption: "prints and good conversations",
       videoLabel: "Video of our stall at a fair, with prints on display",
       photosAlt: [
         "Memoria Print's founder arranging prints on a fair stall",
@@ -328,9 +333,8 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
         "Memoria Print was born to turn those moments into art. Not to reproduce them, but to make them lasting, in a language that anyone, in any home in the world, can feel on their wall.",
       paragraph3:
         "Every piece starts somewhere imprecise: a reference we found, a texture we tried, a suggestion from some new tool. That's never what matters. What matters is what's left after choosing, rejecting, adjusting line by line, until the image stops belonging to anyone else. We call it curation. It's that care, not the tool, that makes a print belong to Memoria Print.",
-      imageAlt:
-        "Wooden shelf with prints leaning against it, handmade ceramics and books, in warm window light",
-      caption: "walls that say something true",
+      imageAlt: "Two people at a fair, each showing the same framed print of Porto at sunset",
+      caption: "the same memory, in two hands",
     },
     quote: "Every wall has a story waiting to be told.",
     finalCta: {
@@ -357,10 +361,12 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
       caption: "llegar a casa",
     },
     fairs: {
-      eyebrow: "nos vemos por ahí",
-      heading: "Estamos en las ferias, mesa a mesa",
-      text: "Entre una conversación y otra, las láminas salen de los marcos y llegan a las manos de quien las elige. Pasa por ahí, toca el papel y cuéntanos tu recuerdo.",
-      caption: "¿nos vemos en la próxima?",
+      eyebrow: "Memoria Print en las ferias",
+      heading: "Hay recuerdos que empiezan con un hola.",
+      text: "En las ferias, cada lámina es el inicio de una conversación. Hay quien reconoce un lugar, quien se acuerda de alguien y quien encuentra una nueva historia para llevarse a casa.",
+      invitation:
+        "Acércate a nuestro puesto. Mira los colores de cerca, siente el papel y cuéntanos tu recuerdo.",
+      caption: "entre láminas y buenas conversaciones",
       videoLabel: "Vídeo de nuestro puesto en una feria, con láminas expuestas",
       photosAlt: [
         "El fundador de Memoria Print colocando láminas en el puesto de una feria",
@@ -469,8 +475,8 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
       paragraph3:
         "Cada pieza empieza en algún lugar impreciso: una referencia encontrada, una textura probada, la sugerencia de una herramienta nueva. Eso nunca es lo que importa. Lo que importa es lo que queda después de elegir, de rechazar, de ajustar trazo a trazo, hasta que la imagen deja de pertenecer a cualquier otra persona. A eso le llamamos curaduría. Es ese cuidado, no la herramienta, lo que hace que un print pertenezca a Memoria Print.",
       imageAlt:
-        "Estantería de madera con prints apoyados, cerámicas artesanales y libros, con luz cálida de ventana",
-      caption: "paredes que dicen algo verdadero",
+        "Dos personas en una feria, cada una mostrando la misma lámina enmarcada de Oporto al atardecer",
+      caption: "el mismo recuerdo, en dos manos",
     },
     quote: "Cada pared tiene una historia esperando ser contada.",
     finalCta: {

@@ -14,16 +14,16 @@ const allPrints = Object.values(
 
 // Posições (em %) para cada print; a altura segue a proporção original da imagem.
 const slots5 = [
-  "left-0 top-[4%] z-10 w-[46%]",
-  "right-0 top-0 z-20 w-[40%]",
-  "bottom-0 right-[4%] z-10 w-[36%]",
-  "bottom-0 left-[6%] z-20 w-[26%]",
-  "bottom-[10%] left-[40%] z-30 w-[22%]",
+  "left-[5%] top-[7%] z-10 w-[51%]",
+  "right-[5%] top-[3%] z-20 w-[46%]",
+  "bottom-[7%] right-[4%] z-30 w-[43%]",
+  "bottom-[5%] left-[9%] z-40 w-[38%]",
+  "bottom-[12%] left-[34%] z-50 w-[32%]",
 ];
 const slots3 = [
-  "left-0 top-[6%] z-10 w-[50%]",
-  "right-0 top-0 z-20 w-[40%]",
-  "bottom-0 right-[8%] z-30 w-[34%]",
+  "left-[5%] top-[10%] z-10 w-[57%]",
+  "right-[5%] top-[4%] z-20 w-[49%]",
+  "bottom-[6%] right-[18%] z-30 w-[48%]",
 ];
 
 type Piece = { src: string; className: string; rotate: number };
@@ -53,7 +53,11 @@ function PrintCollage({ alt }: { alt: string }) {
   useEffect(() => setPieces(buildCollage()), []);
 
   return (
-    <div role="img" aria-label={alt} className="relative mx-auto aspect-[10/11] w-full max-w-lg">
+    <div
+      role="img"
+      aria-label={alt}
+      className="relative isolate mx-auto aspect-square w-full max-w-lg"
+    >
       {pieces.map((p, i) => (
         <img
           key={p.src}
@@ -61,7 +65,7 @@ function PrintCollage({ alt }: { alt: string }) {
           alt=""
           loading="eager"
           style={{ rotate: `${p.rotate}deg`, animationDelay: `${i * 90}ms` }}
-          className={`animate-in fade-in absolute h-auto border-[5px] border-areia shadow-[0_18px_35px_-15px] shadow-argila/50 duration-700 fill-mode-backwards ${p.className}`}
+          className={`animate-in fade-in absolute h-auto shadow-[0_12px_24px_-10px] shadow-argila/40 duration-700 fill-mode-backwards motion-reduce:animate-none ${p.className}`}
         />
       ))}
     </div>

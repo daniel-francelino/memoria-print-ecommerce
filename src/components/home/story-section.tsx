@@ -1,22 +1,35 @@
 import { DoodleCactus } from "@/components/doodles";
 import { FadeIn } from "@/components/motion/fade-in";
 import type { HomeTranslation } from "@/lib/i18n/home";
-import prateleira from "@/assets/prateleira.jpg";
+import founder from "@/assets/markets/market_1_2.webp";
+import visitor from "@/assets/markets/market_1_3.webp";
 
 export function StorySection({ t }: { t: HomeTranslation["story"] }) {
   return (
     <section id="story" className="scroll-mt-24 px-6 py-24 lg:py-32">
       <div className="mx-auto grid max-w-6xl items-center gap-14 lg:grid-cols-2">
         <FadeIn className="relative order-2 lg:order-1">
-          <DoodleCactus className="absolute -right-6 -top-8 w-12 rotate-6 text-cacto" />
-          <div className="overflow-hidden rounded-[2.5rem] rounded-bl-[6rem] shadow-[0_30px_60px_-25px] shadow-argila/40">
+          <DoodleCactus className="absolute -right-6 -top-8 z-30 w-12 rotate-6 text-cacto" />
+          <div
+            role="img"
+            aria-label={t.imageAlt}
+            className="relative mx-auto aspect-[5/6] w-full max-w-md"
+          >
             <img
-              src={prateleira}
-              alt={t.imageAlt}
-              width={1200}
-              height={912}
+              src={founder}
+              alt=""
+              width={720}
+              height={960}
               loading="lazy"
-              className="h-full w-full object-cover"
+              className="absolute left-0 top-0 z-10 w-[58%] -rotate-3 rounded-xl border-[5px] border-areia object-cover shadow-[0_25px_50px_-25px] shadow-argila/50"
+            />
+            <img
+              src={visitor}
+              alt=""
+              width={720}
+              height={960}
+              loading="lazy"
+              className="absolute bottom-0 right-0 z-20 w-[58%] rotate-3 rounded-xl border-[5px] border-areia object-cover shadow-[0_25px_50px_-25px] shadow-argila/50"
             />
           </div>
           <p className="font-hand absolute -bottom-7 left-6 rotate-[-2deg] text-2xl text-azul">
