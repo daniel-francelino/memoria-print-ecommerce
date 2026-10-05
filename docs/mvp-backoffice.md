@@ -73,9 +73,13 @@ Vêm da lista de ideias e entram logo a seguir ao MVP validado:
 - Faturação certificada e integração com a Autoridade Tributária (ver secção 10).
 - Integrações automáticas com Instagram, WhatsApp ou terminais de pagamento.
 - Multi-moeda e multi-idioma no backoffice (EUR e português europeu apenas).
-- Aplicação nativa; usa-se como **PWA** instalável.
+- Aplicação nativa; PWA instalável é uma evolução prevista, sem comprovação de implementação nesta fase.
 
 ## 5. Requisitos por módulo
+
+> Infraestrutura transversal proposta: [Biblioteca multimédia](biblioteca-multimedia.md), com uploads e seleção partilhados para produtos, coleções, variações, OS, comprovativos e feiras. Distingue ficheiros editoriais de anexos privados e não publica automaticamente no site.
+
+> Atualização de especificação: os módulos 1 a 7 têm documentação detalhada em [Módulos de gestão](modulos.md). Para estes módulos, os documentos específicos prevalecem sobre o esboço desta secção e da secção 6. Em particular, [Encomendas](encomendas.md) passa a funcionar como ordem de serviço, com estados independentes de trabalho/entrega/pagamento; a [venda](vendas.md) é gerada no encerramento da OS; [Pagamentos](pagamentos.md) usa uma conta a receber partilhada; [Custos](custos.md) separa aquisição, consumo, despesa e liquidação para evitar dupla contagem. São propostas, não funcionalidades implementadas.
 
 ### 5.1 Produtos
 
@@ -143,6 +147,8 @@ Aguardando pagamento → Criação → Aprovação → Produção → Entrega
 
 ### 5.8 Relatórios
 
+> Especificação detalhada: [Relatórios](relatorios.md). Define as fórmulas, datas de referência, revisões de períodos anteriores, filtros, qualidade dos custos e permissões. Vendas líquidas e recebimentos são indicadores distintos; lucro é apresentado como resultado de gestão.
+
 Para o MVP, um **painel** com filtro por período (mês, trimestre, ano, intervalo livre):
 
 - **Faturação** total e por canal.
@@ -161,6 +167,8 @@ Para o MVP, um **painel** com filtro por período (mês, trimestre, ano, interva
 
 ### 5.9 Feiras
 
+> Especificação detalhada: [Feiras](feiras.md). Cada edição tem preparação e reconciliação próprias. O resultado inclui produção vendida e despesas atribuídas, seguindo [Custos](custos.md), e distingue vendas durante o evento de vendas posteriores provenientes de OS captadas na feira.
+
 Cada feira é um registo próprio (e pode repetir-se: a mesma feira todos os anos ou todos os meses).
 
 - **Dados**: nome, organizador (futuramente ligado a Parceiros), local/morada, **datas de início e fim**, horário, contactos, notas.
@@ -172,6 +180,8 @@ Cada feira é um registo próprio (e pode repetir-se: a mesma feira todos os ano
 - Notas pós-feira (o que correu bem, o que falhou), para orientar decisões futuras.
 
 ### 5.10 Calendário
+
+> Especificação detalhada: [Calendário](calendario.md). Eventos comerciais são derivados e alterados na origem; compromissos livres são os únicos registos manuais da agenda. Acesso exige permissão do Calendário e da origem. Chegadas de materiais dependem de Compras a fornecedores.
 
 Um calendário único para ver **tudo o que tem data**, no dia a dia e nas semanas seguintes.
 
@@ -200,7 +210,7 @@ Um calendário único para ver **tudo o que tem data**, no dia a dia e nas seman
 
 ## 6. Modelo de dados (Supabase / Postgres)
 
-Esboço inicial — nomes em inglês nas tabelas e colunas, interface em português.
+Esboço histórico simplificado, não executável. Para implementação, usar os modelos dos módulos e as migrações revistas: roles configuráveis, categorias/variações, conta a receber partilhada, custos protegidos e versões multimédia não estão integralmente representados abaixo.
 
 ```
 profiles            (id → auth.users, name, role: admin | operator)
@@ -267,9 +277,9 @@ Notas de modelação:
 
 ## 8. Experiência em feira (mobile e tablet)
 
-- **PWA** instalável no ecrã inicial; abre direto em «Nova venda».
+- **PWA** instalável é uma evolução futura; nesta fase o modo feira funciona no navegador, com acesso rápido a «Nova venda».
 - Alvos de toque grandes (mínimo 44 px), pouca digitação, teclado numérico para valores.
-- **Funcionar com ligação fraca**: feiras têm rede instável. No MVP, **registar vendas offline e sincronizar depois** é um *deve ter* a validar; alternativa mínima: guardar a venda localmente se falhar o envio e reenviar ao recuperar rede.
+- **Ligação fraca:** preservar o rascunho e permitir repetir o pedido de forma idempotente. A venda só fica confirmada após sucesso do servidor. Confirmação offline e sincronização entre dispositivos estão fora desta fase, conforme [Vendas](vendas.md).
 - Leitura clara ao sol: contraste alto, sem depender de hover.
 - Layout responsivo: telemóvel (uma coluna), tablet (duas colunas: produtos + carrinho), computador (gestão).
 
@@ -278,15 +288,16 @@ Notas de modelação:
 | Necessidade | Solução |
 |---|---|
 | Backup automático da base de dados | Backups diários do Supabase (verificar o plano contratado e o período de retenção) |
-| Cópia própria periódica | Rotina semanal/mensal de exportação para CSV de todas as tabelas, guardada fora do Supabase (ex.: Google Drive) |
+| Exportação para consulta | CSV com filtros e permissões; não é uma cópia de segurança completa nem substitui restauro |
+| Cópia de segurança externa | Procedimento ainda por definir para dados, schema, relações, autenticação e objetos de Storage; validar o que cada mecanismo efetivamente inclui |
 | Exportação manual | Botão «Exportar» em cada listagem |
 | Ficheiros (imagens, comprovativos) | Cópia periódica do Storage |
 | Restauro | Procedimento documentado e **testado pelo menos uma vez** antes de usar dados reais |
 
 ## 10. Notas legais (Portugal)
 
-- Este sistema é **controlo interno**; **não substitui** o programa de faturação certificado exigido por lei. Se a Memoria Print emite faturas, é preciso manter o software certificado em paralelo (ou integrar numa fase futura).
-- Dados pessoais de clientes: aplica-se o **RGPD**. Recolher só o necessário, ter forma de apagar/exportar os dados de um cliente, e acesso restrito por perfil.
+- Este sistema é de **controlo interno** e não implementa emissão de documentos fiscais. O enquadramento aplicável à marca e uma eventual integração com faturação devem ser validados separadamente; esta documentação não constitui uma validação legal.
+- Definir o procedimento de tratamento de dados pessoais, acesso, exportação e anonimização compatível com a retenção dos documentos da marca. Arquivo não equivale a eliminação; ver [Clientes](clientes.md) e [Biblioteca multimédia](biblioteca-multimedia.md).
 - Confirmar com contabilista o tratamento de vendas em feiras e de despesas.
 
 ## 11. Stack técnica e design
@@ -299,6 +310,8 @@ Notas de modelação:
 - **Lovable**: o repositório está ligado ao Lovable; manter a branch principal sempre funcional e não reescrever histórico já publicado.
 
 ## 12. Fases de construção
+
+Visão geral inicial; a ordem operacional atual, incluindo biblioteca e contas a receber antes dos fluxos dependentes, está em [Módulos de gestão](modulos.md#entrega-por-etapas).
 
 | Fase | Conteúdo | Resultado |
 |---|---|---|
@@ -326,6 +339,8 @@ Notas de modelação:
 - [ ] Testado com **produtos e pedidos reais** durante, pelo menos, uma feira ou um mês de operação.
 
 ## 14. Questões em aberto
+
+Esta lista é histórica. As propostas atuais já definem registo manual por canal, sem vendas confirmadas offline, estados de feira, notificações internas e calendário sem sincronização externa. As decisões ainda necessárias e dependências estão consolidadas na [Revisão da documentação](revisao-documentacao.md); não tratar perguntas já respondidas pelos módulos como bloqueios novos.
 
 1. Quantas pessoas usam o sistema e com que perfis (secção 3)?
 2. A venda offline na feira é obrigatória no MVP ou basta tolerar rede fraca?
