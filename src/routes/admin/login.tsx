@@ -20,6 +20,14 @@ export const Route = createFileRoute("/admin/login")({
   component: LoginPage,
 });
 
+const loginErrors = {
+  invalid: "Email, nome de utilizador ou palavra-passe incorretos.",
+  email_not_confirmed: "Confirme primeiro o seu email: enviámos-lhe uma ligação.",
+  rate_limited: "Demasiadas tentativas. Aguarde um momento e tente de novo.",
+  unavailable:
+    "Não foi possível iniciar sessão neste momento. Tente novamente dentro de instantes.",
+} as const;
+
 function LoginPage() {
   const router = useRouter();
   const search = Route.useSearch();
@@ -39,13 +47,7 @@ function LoginPage() {
     const result = await signIn({ data: parsed.data });
     if (!result.ok) {
       setBusy(false);
-      setError(
-        result.reason === "email_not_confirmed"
-          ? "Confirme primeiro o seu email: enviámos-lhe uma ligação."
-          : result.reason === "rate_limited"
-            ? "Demasiadas tentativas. Aguarde um momento e tente de novo."
-            : "Credenciais incorretas.",
-      );
+      setError(loginErrors[result.reason]);
       return;
     }
 
@@ -55,6 +57,7 @@ function LoginPage() {
   return (
     <AuthShell
       title="Entrar"
+      description="Backoffice da Memoria Print. Use o seu email ou o seu nome de utilizador."
       footer={
         <>
           Ainda não tem conta?{" "}
@@ -69,6 +72,7 @@ function LoginPage() {
           id="identifier"
           label="Email ou nome de utilizador"
           autoComplete="username"
+          autoFocus
           autoCapitalize="none"
           spellCheck={false}
           value={identifier}

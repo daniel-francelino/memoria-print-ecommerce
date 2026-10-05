@@ -1,7 +1,7 @@
 import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 
-import { AuthShell, Field, FormError, PasswordField } from "@/components/admin/auth-shell";
+import { AuthShell, FormError, PasswordField } from "@/components/admin/auth-shell";
 import { Button } from "@/components/ui/button";
 import { adminHead } from "@/lib/auth/head";
 import { firstIssue, resetPasswordSchema } from "@/lib/auth/schemas";
