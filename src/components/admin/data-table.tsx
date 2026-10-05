@@ -1,0 +1,214 @@
+import { MoreHorizontal, type LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
+
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { cn } from "@/lib/utils";
+import { PaginationBar } from "./pagination-bar";
+
+export type DataTableColumn<T> = {
+  id: string;
+  label: string;
+  cell: (row: T) => ReactNode;
+  className?: string;
+};
+
+export type DataTableAction<T> = {
+  id: string;
+  label: string;
+  icon: LucideIcon;
+  onSelect: (row: T) => void;
+  destructive?: boolean;
+  disabled?: boolean;
+};
+
+/** Permissions are resolved by the caller before actions reach this component. */
+export function DataTableRowActions<T>({
+  row,
+  label,
+  actions,
+  disabled = false,
+}: {
+  row: T;
+  label: string;
+  actions: DataTableAction<T>[];
+  disabled?: boolean;
+}) {
+  if (!actions.length) return null;
+  if (actions.length > 2) {
+    return (
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="size-11"
+            disabled={disabled}
+            aria-label={`Ações de ${label}`}
+          >
+            <MoreHorizontal aria-hidden="true" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          {actions.map((action) => (
+            <DropdownMenuItem
+              key={action.id}
+              disabled={action.disabled ?? false}
+              onSelect={() => action.onSelect(row)}
+              className={cn(action.destructive && "text-destructive focus:text-destructive")}
+            >
+              <action.icon className="size-4" aria-hidden="true" />
+              {action.label}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    );
+  }
+  return (
+    <div className="flex justify-end gap-1">
+      {actions.map((action) => (
+        <Button
+          key={action.id}
+          type="button"
+          variant="ghost"
+          size="icon"
+          className={cn("size-11", action.destructive && "text-destructive hover:text-destructive")}
+          disabled={disabled || action.disabled}
+          aria-label={`${action.label}: ${label}`}
+          title={action.label}
+          onClick={() => action.onSelect(row)}
+        >
+          <action.icon aria-hidden="true" />
+        </Button>
+      ))}
+    </div>
+  );
+}
+
+/** Controlled, server-friendly table: the caller owns fetching, filters and permissions. */
+export function DataTable<T>({
+  rows,
+  columns,
+  rowKey,
+  rowLabel,
+  actions,
+  caption,
+  loading = false,
+  refreshing = false,
+  error,
+  onRetry,
+  empty,
+  pagination,
+}: {
+  rows: T[];
+  columns: DataTableColumn<T>[];
+  rowKey: (row: T) => string;
+  rowLabel: (row: T) => string;
+  actions?: (row: T) => DataTableAction<T>[];
+  caption: string;
+  loading?: boolean;
+  refreshing?: boolean;
+  error?: string | null;
+  onRetry?: () => void;
+  empty?: ReactNode;
+  pagination?: {
+    page: number;
+    pageSize: number;
+    total: number;
+    onPageChange: (page: number) => void;
+  };
+}) {
+  const count = columns.length + (actions ? 1 : 0);
+  return (
+    <div className="space-y-4" aria-busy={loading || refreshing}>
+      <div className="overflow-hidden rounded-2xl border border-border bg-card">
+        <Table>
+          <caption className="sr-only">{caption}</caption>
+          <TableHeader>
+            <TableRow>
+              {columns.map((column) => (
+                <TableHead key={column.id} scope="col" className={cn("px-4", column.className)}>
+                  {column.label}
+                </TableHead>
+              ))}
+              {actions ? (
+                <TableHead scope="col" className="w-28 px-4 text-right">
+                  Ações
+                </TableHead>
+              ) : null}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {loading ? (
+              Array.from({ length: 4 }, (_, index) => (
+                <TableRow key={index}>
+                  {Array.from({ length: count }, (_, cell) => (
+                    <TableCell key={cell} className="p-4">
+                      <Skeleton className="h-6 w-full" />
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))
+            ) : error ? (
+              <TableRow>
+                <TableCell colSpan={count} className="p-6 text-center">
+                  <p role="alert">{error}</p>
+                  {onRetry ? (
+                    <Button className="mt-3" variant="outline" onClick={onRetry}>
+                      Tentar novamente
+                    </Button>
+                  ) : null}
+                </TableCell>
+              </TableRow>
+            ) : rows.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={count} className="p-6">
+                  {empty ?? <p className="text-center text-muted-foreground">Sem registos.</p>}
+                </TableCell>
+              </TableRow>
+            ) : (
+              rows.map((row) => (
+                <TableRow key={rowKey(row)} className={cn(refreshing && "opacity-60")}>
+                  {columns.map((column) => (
+                    <TableCell key={column.id} className={cn("px-4 py-3", column.className)}>
+                      {column.cell(row)}
+                    </TableCell>
+                  ))}
+                  {actions ? (
+                    <TableCell className="px-4 text-right">
+                      <DataTableRowActions
+                        row={row}
+                        label={rowLabel(row)}
+                        actions={actions(row)}
+                        disabled={refreshing}
+                      />
+                    </TableCell>
+                  ) : null}
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </div>
+      {pagination && !loading && !error && pagination.total > 0 ? (
+        <PaginationBar {...pagination} disabled={refreshing} />
+      ) : null}
+    </div>
+  );
+}

@@ -1,5 +1,5 @@
 import { useRouter } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { Field, FormError } from "@/components/admin/auth-shell";
@@ -15,9 +15,13 @@ import { categoryFormSchema } from "@/lib/catalog/schemas";
 export function CategoryForm({
   category,
   readOnly = false,
+  onSaved,
+  onStateChange,
 }: {
   category?: { id: string; name: string; description: string | null };
   readOnly?: boolean;
+  onSaved?: () => void | Promise<void>;
+  onStateChange?: (state: { dirty: boolean; busy: boolean }) => void;
 }) {
   const router = useRouter();
   const form = useFormSubmit();
@@ -27,6 +31,20 @@ export function CategoryForm({
   const dirty =
     name.trim() !== (category?.name ?? "") || description.trim() !== (category?.description ?? "");
   useUnsavedChanges(dirty);
+  useEffect(() => {
+    onStateChange?.({ dirty, busy: form.busy });
+  }, [dirty, form.busy, onStateChange]);
+
+  async function save(values: { id: string; name: string; description?: string | undefined }) {
+    try {
+      return await updateCategory({ data: values });
+    } catch {
+      return {
+        ok: false as const,
+        message: "Não foi possível guardar. Verifique a ligação e tente novamente.",
+      };
+    }
+  }
 
   function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -36,9 +54,13 @@ export function CategoryForm({
       void form.submit(
         categoryFormSchema,
         values,
-        (data) => updateCategory({ data: { ...data, id: category.id } }),
+        (data) => save({ ...data, id: category.id }),
         async () => {
           toast.success("Categoria guardada.");
+          if (onSaved) {
+            await onSaved();
+            return;
+          }
           await router.invalidate();
         },
       );
@@ -48,8 +70,22 @@ export function CategoryForm({
     void form.submit(
       categoryFormSchema,
       values,
-      (data) => createCategory({ data }),
+      async (data) => {
+        try {
+          return await createCategory({ data });
+        } catch {
+          return {
+            ok: false as const,
+            message: "Não foi possível guardar. Verifique a ligação e tente novamente.",
+          };
+        }
+      },
       async (result) => {
+        if (onSaved) {
+          toast.success("Categoria criada.");
+          await onSaved();
+          return;
+        }
         toast.success("Categoria criada. Acrescente agora os atributos.");
         bypassUnsavedGuard();
         await router.navigate({
