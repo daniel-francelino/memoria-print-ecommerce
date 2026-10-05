@@ -4,13 +4,23 @@ import { useCallback } from "react";
 
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
+let intentional = false;
+
+/** True while the user is signing out on purpose (so the session watcher stays quiet). */
+export const isIntentionalSignOut = () => intentional;
+
 export const useSignOut = () => {
   const router = useRouter();
   const queryClient = useQueryClient();
 
   return useCallback(async () => {
-    await getSupabaseBrowserClient().auth.signOut();
-    queryClient.clear();
-    await router.navigate({ to: "/admin/login", replace: true });
+    intentional = true;
+    try {
+      await getSupabaseBrowserClient().auth.signOut();
+      queryClient.clear();
+      await router.navigate({ to: "/admin/login", replace: true });
+    } finally {
+      intentional = false;
+    }
   }, [router, queryClient]);
 };

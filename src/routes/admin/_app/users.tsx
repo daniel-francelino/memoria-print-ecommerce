@@ -1,7 +1,15 @@
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { SearchX, UserX, Users } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
 
 import { FormError } from "@/components/admin/auth-shell";
+import { ConfirmDialog } from "@/components/admin/confirm-dialog";
+import { EmptyState } from "@/components/admin/empty-state";
+import { PageHeader } from "@/components/admin/page-header";
+import { PaginationBar } from "@/components/admin/pagination-bar";
+import { ListSkeleton, PageSkeleton } from "@/components/admin/skeletons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,87 +20,156 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { can, canAny } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
-import { listAssignableRoles, listProfiles, setAccess } from "@/lib/auth/users.functions";
 import { statusLabels, type ProfileRow, type RoleSummary } from "@/lib/auth/types";
 import { useAuth } from "@/lib/auth/use-auth";
+import { listAssignableRoles, listProfiles, setAccess } from "@/lib/auth/users.functions";
+import { formatDate } from "@/lib/format";
 
 export const Route = createFileRoute("/admin/_app/users")({
   beforeLoad: ({ context }) => requireAction(context, "users.view"),
   loader: async ({ context }) => ({
-    profiles: await listProfiles(),
     roles: canAny(context.auth, ["users.approve", "users.manage"])
       ? await listAssignableRoles()
       : { ok: true as const, roles: [] as RoleSummary[] },
   }),
+  pendingComponent: () => <PageSkeleton />,
   component: UsersPage,
 });
 
+const PAGE_SIZE = 10;
+type StatusTab = "pending" | "approved" | "other" | "all";
+
 function UsersPage() {
-  const { profiles, roles } = Route.useLoaderData();
+  const { roles } = Route.useLoaderData();
+  const [status, setStatus] = useState<StatusTab>("pending");
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const debouncedSearch = useDebouncedValue(search.trim(), 300);
 
-  if (!profiles.ok) return <FormError message={profiles.message} />;
+  // The previous page stays on screen while the next one loads; an older response never
+  // replaces a newer one because each combination of filters has its own query key.
+  const { data, isLoading, isFetching, refetch } = useQuery({
+    queryKey: ["users", status, debouncedSearch, page],
+    queryFn: () =>
+      listProfiles({
+        data: { page, pageSize: PAGE_SIZE, status, search: debouncedSearch || undefined },
+      }),
+    placeholderData: keepPreviousData,
+  });
 
-  const rows = profiles.rows;
   const assignable = roles.ok ? roles.roles : [];
-  const pending = rows.filter((r) => r.status === "pending");
-  const active = rows.filter((r) => r.status === "approved");
-  const others = rows.filter((r) => r.status === "rejected" || r.status === "suspended");
+  const counts = data?.ok ? data.counts : null;
+  const label = (text: string, count: number | undefined) =>
+    count === undefined ? text : `${text} (${count})`;
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-3xl text-foreground">Utilizadores</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Aprove pedidos de acesso e escolha o perfil de cada pessoa.
-        </p>
-      </div>
+      <PageHeader
+        title="Utilizadores"
+        description="Aprove pedidos de acesso e escolha o perfil de cada pessoa."
+        breadcrumbs={[{ label: "Administração" }, { label: "Utilizadores" }]}
+      />
       {roles.ok ? null : <FormError message={roles.message} />}
 
-      <Tabs defaultValue={pending.length > 0 ? "pending" : "active"}>
-        <TabsList className="h-auto flex-wrap">
-          <TabsTrigger value="pending">Pedidos pendentes ({pending.length})</TabsTrigger>
-          <TabsTrigger value="active">Ativos ({active.length})</TabsTrigger>
-          <TabsTrigger value="others">Recusados e suspensos ({others.length})</TabsTrigger>
-        </TabsList>
-        <TabsContent value="pending">
-          <UserList rows={pending} roles={assignable} empty="Não há pedidos por analisar." />
-        </TabsContent>
-        <TabsContent value="active">
-          <UserList rows={active} roles={assignable} empty="Ainda não há utilizadores ativos." />
-        </TabsContent>
-        <TabsContent value="others">
-          <UserList rows={others} roles={assignable} empty="Nenhuma conta recusada ou suspensa." />
-        </TabsContent>
-      </Tabs>
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <Tabs
+          value={status}
+          onValueChange={(value) => {
+            setStatus(value as StatusTab);
+            setPage(1);
+          }}
+        >
+          <TabsList className="h-auto flex-wrap justify-start">
+            <TabsTrigger value="pending">{label("Pendentes", counts?.pending)}</TabsTrigger>
+            <TabsTrigger value="approved">{label("Ativos", counts?.approved)}</TabsTrigger>
+            <TabsTrigger value="other">
+              {label("Recusados e suspensos", counts?.other)}
+            </TabsTrigger>
+            <TabsTrigger value="all">Todos</TabsTrigger>
+          </TabsList>
+        </Tabs>
+
+        <Input
+          type="search"
+          value={search}
+          onChange={(event) => {
+            setSearch(event.target.value);
+            setPage(1);
+          }}
+          placeholder="Pesquisar por nome, utilizador ou email"
+          aria-label="Pesquisar utilizadores"
+          maxLength={80}
+          className="lg:w-80"
+        />
+      </div>
+
+      {isLoading ? (
+        <ListSkeleton rows={4} height="h-28" />
+      ) : !data || !data.ok ? (
+        <EmptyState
+          icon={UserX}
+          title="Não foi possível carregar os utilizadores"
+          description={data?.ok === false ? data.message : "Verifique a ligação e tente de novo."}
+          action={<Button onClick={() => void refetch()}>Tentar novamente</Button>}
+        />
+      ) : data.rows.length === 0 ? (
+        debouncedSearch ? (
+          <EmptyState
+            icon={SearchX}
+            title="Nenhum resultado"
+            description={`Não encontrámos utilizadores para «${debouncedSearch}». Tente outro termo ou outro separador.`}
+            action={
+              <Button variant="outline" onClick={() => setSearch("")}>
+                Limpar pesquisa
+              </Button>
+            }
+          />
+        ) : (
+          <EmptyState
+            icon={Users}
+            title={
+              status === "pending"
+                ? "Não há pedidos por analisar"
+                : status === "approved"
+                  ? "Ainda não há utilizadores ativos"
+                  : status === "other"
+                    ? "Nenhuma conta recusada ou suspensa"
+                    : "Ainda não há utilizadores"
+            }
+          />
+        )
+      ) : (
+        <div className={isFetching ? "opacity-70 transition-opacity" : "transition-opacity"}>
+          <ul className="space-y-3">
+            {data.rows.map((row) => (
+              <UserCard key={row.id} row={row} roles={assignable} />
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {data?.ok && data.total > 0 ? (
+        <PaginationBar
+          page={page}
+          pageSize={PAGE_SIZE}
+          total={data.total}
+          onPageChange={setPage}
+          disabled={isFetching}
+        />
+      ) : null}
     </div>
   );
 }
 
-function UserList({
-  rows,
-  roles,
-  empty,
-}: {
-  rows: ProfileRow[];
-  roles: RoleSummary[];
-  empty: string;
-}) {
-  if (rows.length === 0) return <p className="py-6 text-sm text-muted-foreground">{empty}</p>;
-
-  return (
-    <ul className="mt-2 space-y-3">
-      {rows.map((row) => (
-        <UserCard key={row.id} row={row} roles={roles} />
-      ))}
-    </ul>
-  );
-}
+type Decision = "approved" | "rejected" | "suspended";
 
 function UserCard({ row, roles }: { row: ProfileRow; roles: RoleSummary[] }) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const auth = useAuth();
   const canApprove = can(auth, "users.approve");
   const canManage = can(auth, "users.manage");
@@ -102,10 +179,15 @@ function UserCard({ row, roles }: { row: ProfileRow; roles: RoleSummary[] }) {
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [confirm, setConfirm] = useState<"rejected" | "suspended" | null>(null);
 
-  async function run(status: "approved" | "rejected" | "suspended") {
+  /** Runs the decision and reports whether it succeeded. Inputs are kept when it fails. */
+  async function run(status: Decision, success: string) {
     setError(null);
-    if (status === "approved" && !roleId) return setError("Escolha o perfil antes de aprovar.");
+    if (status === "approved" && !roleId) {
+      setError("Escolha o perfil antes de aprovar.");
+      return false;
+    }
 
     setBusy(true);
     const res = await setAccess({
@@ -113,14 +195,26 @@ function UserCard({ row, roles }: { row: ProfileRow; roles: RoleSummary[] }) {
     });
     setBusy(false);
 
-    if (!res.ok) return setError(res.message);
+    if (!res.ok) {
+      setError(res.message);
+      return false;
+    }
+
+    toast.success(success);
     setNote("");
-    await router.invalidate();
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["users"] }),
+      router.invalidate(),
+    ]);
+    return true;
   }
+
+  const who = row.name || row.username;
+  const roleName = roles.find((role) => role.id === roleId)?.name;
 
   const roleSelect = (
     <Select value={roleId} onValueChange={setRoleId} disabled={busy}>
-      <SelectTrigger className="w-full sm:w-48" aria-label="Perfil">
+      <SelectTrigger className="w-full sm:w-48" aria-label={`Perfil de ${who}`}>
         <SelectValue placeholder="Escolher perfil" />
       </SelectTrigger>
       <SelectContent>
@@ -144,9 +238,7 @@ function UserCard({ row, roles }: { row: ProfileRow; roles: RoleSummary[] }) {
           <p className="truncate text-sm text-muted-foreground">
             @{row.username} · {row.email}
           </p>
-          <p className="text-xs text-muted-foreground">
-            Criada em {new Date(row.created_at).toLocaleDateString("pt-PT")}
-          </p>
+          <p className="text-xs text-muted-foreground">Criada em {formatDate(row.created_at)}</p>
         </div>
         <div className="flex gap-2">
           <Badge variant="outline">{statusLabels[row.status]}</Badge>
@@ -165,18 +257,22 @@ function UserCard({ row, roles }: { row: ProfileRow; roles: RoleSummary[] }) {
             {row.status === "pending" ? (
               <Input
                 value={note}
-                onChange={(e) => setNote(e.target.value)}
+                onChange={(event) => setNote(event.target.value)}
                 placeholder="Nota (opcional)"
                 maxLength={300}
+                disabled={busy}
                 className="sm:w-56"
-                aria-label="Nota"
+                aria-label={`Nota sobre ${who}`}
               />
             ) : null}
-            <Button disabled={busy} onClick={() => run("approved")}>
-              Aprovar
+            <Button
+              disabled={busy}
+              onClick={() => void run("approved", `Acesso de ${who} aprovado.`)}
+            >
+              {busy ? "A guardar…" : "Aprovar"}
             </Button>
             {row.status === "pending" ? (
-              <Button variant="outline" disabled={busy} onClick={() => run("rejected")}>
+              <Button variant="outline" disabled={busy} onClick={() => setConfirm("rejected")}>
                 Rejeitar
               </Button>
             ) : null}
@@ -189,19 +285,27 @@ function UserCard({ row, roles }: { row: ProfileRow; roles: RoleSummary[] }) {
             <Button
               variant="outline"
               disabled={busy || roleId === row.role?.id}
-              onClick={() => run("approved")}
+              onClick={() =>
+                void run(
+                  "approved",
+                  `Perfil de ${who} alterado para ${roleName ?? "o novo perfil"}.`,
+                )
+              }
             >
-              Guardar perfil
+              {busy ? "A guardar…" : "Guardar perfil"}
             </Button>
-            <Button variant="outline" disabled={busy} onClick={() => run("suspended")}>
+            <Button variant="outline" disabled={busy} onClick={() => setConfirm("suspended")}>
               Suspender
             </Button>
           </>
         ) : null}
 
         {canManage && row.status === "suspended" ? (
-          <Button disabled={busy || !row.role} onClick={() => run("approved")}>
-            Reativar
+          <Button
+            disabled={busy || !row.role}
+            onClick={() => void run("approved", `Acesso de ${who} reativado.`)}
+          >
+            {busy ? "A guardar…" : "Reativar"}
           </Button>
         ) : null}
       </div>
@@ -209,6 +313,28 @@ function UserCard({ row, roles }: { row: ProfileRow; roles: RoleSummary[] }) {
       <div className="mt-2">
         <FormError message={error} />
       </div>
+
+      <ConfirmDialog
+        open={confirm !== null}
+        onOpenChange={(open) => !open && setConfirm(null)}
+        destructive
+        busy={busy}
+        title={confirm === "rejected" ? "Rejeitar pedido de acesso?" : "Suspender acesso?"}
+        description={
+          <p>
+            {confirm === "rejected"
+              ? `O pedido de ${who} (${row.email}) será recusado.`
+              : `${who} (${row.email}) deixará de poder entrar no backoffice até ser reativado.`}
+          </p>
+        }
+        confirmLabel={confirm === "rejected" ? "Rejeitar pedido" : "Suspender"}
+        onConfirm={() =>
+          run(
+            confirm ?? "rejected",
+            confirm === "rejected" ? `Pedido de ${who} rejeitado.` : `Acesso de ${who} suspenso.`,
+          )
+        }
+      />
     </li>
   );
 }

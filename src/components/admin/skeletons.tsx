@@ -1,0 +1,25 @@
+import { Skeleton } from "@/components/ui/skeleton";
+
+/** Placeholder rows that keep the height of a loaded list, so the layout does not jump. */
+export function ListSkeleton({ rows = 5, height = "h-24" }: { rows?: number; height?: string }) {
+  return (
+    <div className="space-y-3" role="status" aria-label="A carregar">
+      {Array.from({ length: rows }, (_, index) => (
+        <Skeleton key={index} className={`${height} w-full rounded-2xl`} />
+      ))}
+    </div>
+  );
+}
+
+/** Placeholder for a whole page: header plus a list. Used as `pendingComponent`. */
+export function PageSkeleton({ rows = 4 }: { rows?: number }) {
+  return (
+    <div className="space-y-6" role="status" aria-label="A carregar">
+      <div className="space-y-2">
+        <Skeleton className="h-9 w-56" />
+        <Skeleton className="h-4 w-80 max-w-full" />
+      </div>
+      <ListSkeleton rows={rows} />
+    </div>
+  );
+}

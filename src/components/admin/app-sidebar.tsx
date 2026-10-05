@@ -1,0 +1,244 @@
+import { Link, useRouterState } from "@tanstack/react-router";
+import { ChevronRight, ChevronsUpDown, LogOut, UserCog } from "lucide-react";
+
+import logoMemoria from "@/assets/logo-memoria-transparent.png";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuBadge,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
+  SidebarRail,
+  useSidebar,
+} from "@/components/ui/sidebar";
+import type { AuthState } from "@/lib/auth/types";
+import { useSignOut } from "@/lib/auth/use-sign-out";
+
+import { isActive, visibleNavigation, type NavBadge, type NavItem } from "./nav-config";
+
+type Counters = Partial<Record<NavBadge, number>>;
+
+function ItemBadge({ badge, counters }: { badge: NavBadge | undefined; counters: Counters }) {
+  const count = badge ? (counters[badge] ?? 0) : 0;
+  if (count === 0) return null;
+  return (
+    <SidebarMenuBadge className="bg-primary text-primary-foreground">
+      <span className="sr-only">{count} por analisar: </span>
+      {count}
+    </SidebarMenuBadge>
+  );
+}
+
+function NavLeaf({
+  item,
+  pathname,
+  counters,
+}: {
+  item: NavItem;
+  pathname: string;
+  counters: Counters;
+}) {
+  const { isMobile, setOpenMobile } = useSidebar();
+  if (!item.to) return null;
+
+  return (
+    <SidebarMenuItem>
+      <SidebarMenuButton asChild isActive={isActive(item, pathname)} tooltip={item.title}>
+        <Link
+          to={item.to}
+          aria-current={isActive(item, pathname) ? "page" : undefined}
+          onClick={() => isMobile && setOpenMobile(false)}
+        >
+          <item.icon />
+          <span>{item.title}</span>
+        </Link>
+      </SidebarMenuButton>
+      <ItemBadge badge={item.badge} counters={counters} />
+    </SidebarMenuItem>
+  );
+}
+
+function NavParent({
+  item,
+  pathname,
+  counters,
+}: {
+  item: NavItem;
+  pathname: string;
+  counters: Counters;
+}) {
+  const { state, setOpen, isMobile, setOpenMobile } = useSidebar();
+  const active = isActive(item, pathname);
+
+  return (
+    <Collapsible asChild defaultOpen={active} className="group/collapsible">
+      <SidebarMenuItem>
+        <CollapsibleTrigger asChild>
+          <SidebarMenuButton
+            tooltip={item.title}
+            isActive={active}
+            // In icon mode the children are not visible: open the sidebar first.
+            onClick={() => state === "collapsed" && setOpen(true)}
+          >
+            <item.icon />
+            <span>{item.title}</span>
+            <ChevronRight className="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-90" />
+          </SidebarMenuButton>
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+          <SidebarMenuSub>
+            {item.children?.map((child) => (
+              <SidebarMenuSubItem key={child.title}>
+                <SidebarMenuSubButton asChild isActive={isActive(child, pathname)}>
+                  {child.to ? (
+                    <Link
+                      to={child.to}
+                      aria-current={isActive(child, pathname) ? "page" : undefined}
+                      onClick={() => isMobile && setOpenMobile(false)}
+                    >
+                      <child.icon />
+                      <span>{child.title}</span>
+                      {child.badge && (counters[child.badge] ?? 0) > 0 ? (
+                        <span className="ml-auto rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">
+                          <span className="sr-only">{counters[child.badge]} por analisar: </span>
+                          {counters[child.badge]}
+                        </span>
+                      ) : null}
+                    </Link>
+                  ) : (
+                    <span>{child.title}</span>
+                  )}
+                </SidebarMenuSubButton>
+              </SidebarMenuSubItem>
+            ))}
+          </SidebarMenuSub>
+        </CollapsibleContent>
+      </SidebarMenuItem>
+    </Collapsible>
+  );
+}
+
+function UserMenu({ auth }: { auth: AuthState }) {
+  const signOut = useSignOut();
+  const { isMobile } = useSidebar();
+  const name = auth.profile?.name || auth.profile?.username || auth.user?.email || "";
+
+  return (
+    <SidebarMenu>
+      <SidebarMenuItem>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <SidebarMenuButton size="lg" tooltip={name}>
+              <span
+                aria-hidden
+                className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary font-display text-sm text-primary-foreground"
+              >
+                {name.charAt(0).toUpperCase()}
+              </span>
+              <span className="grid flex-1 text-left text-sm leading-tight">
+                <span className="truncate font-medium">{name}</span>
+                <span className="truncate text-xs text-muted-foreground">
+                  {auth.profile?.role?.name ?? "—"}
+                </span>
+              </span>
+              <ChevronsUpDown className="ml-auto" />
+            </SidebarMenuButton>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            side={isMobile ? "bottom" : "right"}
+            align="end"
+            className="min-w-56"
+          >
+            <DropdownMenuLabel className="font-normal">
+              <p className="truncate text-sm font-medium">{name}</p>
+              <p className="truncate text-xs text-muted-foreground">{auth.user?.email}</p>
+            </DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem asChild>
+              <Link to="/admin/profile">
+                <UserCog className="mr-2 size-4" />
+                O meu perfil
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => void signOut()}>
+              <LogOut className="mr-2 size-4" />
+              Terminar sessão
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </SidebarMenuItem>
+    </SidebarMenu>
+  );
+}
+
+export function AppSidebar({ auth, counters }: { auth: AuthState; counters: Counters }) {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const sections = visibleNavigation(auth);
+
+  return (
+    <Sidebar collapsible="icon">
+      <SidebarHeader>
+        <Link
+          to="/admin"
+          aria-label="Memoria Print — início do backoffice"
+          className="flex items-center justify-center rounded-md p-1 outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+        >
+          <img
+            src={logoMemoria}
+            alt="Memoria Print"
+            className="h-10 w-auto group-data-[collapsible=icon]:hidden"
+          />
+          <span
+            aria-hidden
+            className="hidden size-8 items-center justify-center rounded-lg bg-primary font-display text-primary-foreground group-data-[collapsible=icon]:flex"
+          >
+            M
+          </span>
+        </Link>
+      </SidebarHeader>
+
+      <SidebarContent>
+        {sections.map((section, index) => (
+          <SidebarGroup key={section.label ?? index}>
+            {section.label ? <SidebarGroupLabel>{section.label}</SidebarGroupLabel> : null}
+            <SidebarMenu>
+              {section.items.map((item) =>
+                item.children ? (
+                  <NavParent key={item.title} item={item} pathname={pathname} counters={counters} />
+                ) : (
+                  <NavLeaf key={item.title} item={item} pathname={pathname} counters={counters} />
+                ),
+              )}
+            </SidebarMenu>
+          </SidebarGroup>
+        ))}
+      </SidebarContent>
+
+      <SidebarFooter>
+        <UserMenu auth={auth} />
+      </SidebarFooter>
+      <SidebarRail />
+    </Sidebar>
+  );
+}

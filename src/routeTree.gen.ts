@@ -21,6 +21,7 @@ import { Route as AdminRecoverPasswordRouteImport } from './routes/admin/recover
 import { Route as AdminRegisterRouteImport } from './routes/admin/register'
 import { Route as AdminResetPasswordRouteImport } from './routes/admin/reset-password'
 import { Route as AdminAppIndexRouteImport } from './routes/admin/_app/index'
+import { Route as AdminAppForbiddenRouteImport } from './routes/admin/_app/forbidden'
 import { Route as AdminAppNotificationsRouteImport } from './routes/admin/_app/notifications'
 import { Route as AdminAppProfileRouteImport } from './routes/admin/_app/profile'
 import { Route as AdminAppRolesRouteImport } from './routes/admin/_app/roles'
@@ -86,6 +87,11 @@ const AdminAppIndexRoute = AdminAppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AdminAppRoute,
 } as any)
+const AdminAppForbiddenRoute = AdminAppForbiddenRouteImport.update({
+  id: '/forbidden',
+  path: '/forbidden',
+  getParentRoute: () => AdminAppRoute,
+} as any)
 const AdminAppNotificationsRoute = AdminAppNotificationsRouteImport.update({
   id: '/notifications',
   path: '/notifications',
@@ -119,6 +125,7 @@ export interface FileRoutesByFullPath {
   '/admin/recover-password': typeof AdminRecoverPasswordRoute
   '/admin/register': typeof AdminRegisterRoute
   '/admin/reset-password': typeof AdminResetPasswordRoute
+  '/admin/forbidden': typeof AdminAppForbiddenRoute
   '/admin/notifications': typeof AdminAppNotificationsRoute
   '/admin/profile': typeof AdminAppProfileRoute
   '/admin/roles': typeof AdminAppRolesRoute
@@ -136,6 +143,7 @@ export interface FileRoutesByTo {
   '/admin/recover-password': typeof AdminRecoverPasswordRoute
   '/admin/register': typeof AdminRegisterRoute
   '/admin/reset-password': typeof AdminResetPasswordRoute
+  '/admin/forbidden': typeof AdminAppForbiddenRoute
   '/admin/notifications': typeof AdminAppNotificationsRoute
   '/admin/profile': typeof AdminAppProfileRoute
   '/admin/roles': typeof AdminAppRolesRoute
@@ -155,6 +163,7 @@ export interface FileRoutesById {
   '/admin/recover-password': typeof AdminRecoverPasswordRoute
   '/admin/register': typeof AdminRegisterRoute
   '/admin/reset-password': typeof AdminResetPasswordRoute
+  '/admin/_app/forbidden': typeof AdminAppForbiddenRoute
   '/admin/_app/notifications': typeof AdminAppNotificationsRoute
   '/admin/_app/profile': typeof AdminAppProfileRoute
   '/admin/_app/roles': typeof AdminAppRolesRoute
@@ -175,6 +184,7 @@ export interface FileRouteTypes {
     | '/admin/recover-password'
     | '/admin/register'
     | '/admin/reset-password'
+    | '/admin/forbidden'
     | '/admin/notifications'
     | '/admin/profile'
     | '/admin/roles'
@@ -192,6 +202,7 @@ export interface FileRouteTypes {
     | '/admin/recover-password'
     | '/admin/register'
     | '/admin/reset-password'
+    | '/admin/forbidden'
     | '/admin/notifications'
     | '/admin/profile'
     | '/admin/roles'
@@ -210,6 +221,7 @@ export interface FileRouteTypes {
     | '/admin/recover-password'
     | '/admin/register'
     | '/admin/reset-password'
+    | '/admin/_app/forbidden'
     | '/admin/_app/notifications'
     | '/admin/_app/profile'
     | '/admin/_app/roles'
@@ -317,6 +329,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAppIndexRouteImport
       parentRoute: typeof AdminAppRoute
     }
+    '/admin/_app/forbidden': {
+      id: '/admin/_app/forbidden'
+      path: '/forbidden'
+      fullPath: '/admin/forbidden'
+      preLoaderRoute: typeof AdminAppForbiddenRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
     '/admin/_app/notifications': {
       id: '/admin/_app/notifications'
       path: '/notifications'
@@ -349,6 +368,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AdminAppRouteChildren {
+  AdminAppForbiddenRoute: typeof AdminAppForbiddenRoute
   AdminAppNotificationsRoute: typeof AdminAppNotificationsRoute
   AdminAppProfileRoute: typeof AdminAppProfileRoute
   AdminAppRolesRoute: typeof AdminAppRolesRoute
@@ -357,6 +377,7 @@ interface AdminAppRouteChildren {
 }
 
 const AdminAppRouteChildren: AdminAppRouteChildren = {
+  AdminAppForbiddenRoute: AdminAppForbiddenRoute,
   AdminAppNotificationsRoute: AdminAppNotificationsRoute,
   AdminAppProfileRoute: AdminAppProfileRoute,
   AdminAppRolesRoute: AdminAppRolesRoute,

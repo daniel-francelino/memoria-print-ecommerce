@@ -59,6 +59,13 @@ export const setAccessSchema = z
     path: ["roleId"],
   });
 
+export const listProfilesSchema = z.object({
+  page: z.number().int().min(1),
+  pageSize: z.number().int().min(1).max(50),
+  search: z.string().trim().max(80).optional(),
+  status: z.enum(["all", "pending", "approved", "other"]),
+});
+
 const actionKey = z.string().regex(/^[a-z_]+\.[a-z_]+$/);
 
 export const saveRoleSchema = z.object({

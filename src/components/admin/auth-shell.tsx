@@ -30,16 +30,72 @@ export function AuthShell({
   );
 }
 
+type FieldExtras = {
+  id: string;
+  label: string;
+  /** Message of the validation error, shown next to the field. */
+  error?: string | undefined;
+  /** Expected format or limits, shown under the field. */
+  hint?: string | undefined;
+};
+
+/** Label, hint and error shared by the text and password fields. */
+function FieldFrame({
+  id,
+  label,
+  error,
+  hint,
+  required,
+  children,
+}: FieldExtras & { required?: boolean | undefined; children: ReactNode }) {
+  return (
+    <div className="space-y-1.5">
+      <Label htmlFor={id}>
+        {label}
+        {required ? (
+          <span aria-hidden className="ml-0.5 text-destructive">
+            *
+          </span>
+        ) : null}
+      </Label>
+      {children}
+      {hint && !error ? (
+        <p id={`${id}-hint`} className="text-xs text-muted-foreground">
+          {hint}
+        </p>
+      ) : null}
+      {error ? (
+        <p id={`${id}-error`} className="text-xs text-destructive">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+const describedBy = (id: string, error?: string, hint?: string) =>
+  error ? `${id}-error` : hint ? `${id}-hint` : undefined;
+
 export function Field({
   id,
   label,
+  error,
+  hint,
   ...props
-}: { id: string; label: string } & ComponentProps<"input">) {
+}: FieldExtras & ComponentProps<"input">) {
   return (
-    <div className="space-y-1.5">
-      <Label htmlFor={id}>{label}</Label>
-      <Input id={id} name={id} className="h-11 md:h-10" {...props} />
-    </div>
+    <FieldFrame id={id} label={label} error={error} hint={hint} required={props.required}>
+      <Input
+        id={id}
+        name={id}
+        className="h-11 md:h-10"
+        aria-invalid={error ? true : undefined}
+        aria-required={props.required}
+        aria-describedby={describedBy(id, error, hint)}
+        {...props}
+        required={false}
+      />
+    </FieldFrame>
   );
 }
 
@@ -47,20 +103,25 @@ export function Field({
 export function PasswordField({
   id,
   label,
+  error,
+  hint,
   ...props
-}: { id: string; label: string } & Omit<ComponentProps<"input">, "type">) {
+}: FieldExtras & Omit<ComponentProps<"input">, "type">) {
   const [visible, setVisible] = useState(false);
 
   return (
-    <div className="space-y-1.5">
-      <Label htmlFor={id}>{label}</Label>
+    <FieldFrame id={id} label={label} error={error} hint={hint} required={props.required}>
       <div className="relative">
         <Input
           id={id}
           name={id}
           type={visible ? "text" : "password"}
           className="h-11 pr-11 md:h-10"
+          aria-invalid={error ? true : undefined}
+          aria-required={props.required}
+          aria-describedby={describedBy(id, error, hint)}
           {...props}
+          required={false}
         />
         <button
           type="button"
@@ -72,7 +133,7 @@ export function PasswordField({
           {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
         </button>
       </div>
-    </div>
+    </FieldFrame>
   );
 }
 

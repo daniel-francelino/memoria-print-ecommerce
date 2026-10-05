@@ -1,14 +1,25 @@
-import { Link, Outlet, createFileRoute, redirect } from "@tanstack/react-router";
+import {
+  Link,
+  Outlet,
+  createFileRoute,
+  redirect,
+  type ErrorComponentProps,
+} from "@tanstack/react-router";
+import { FileQuestion, TriangleAlert } from "lucide-react";
 
-import logoMemoria from "@/assets/logo-memoria-transparent.png";
+import { AppSidebar } from "@/components/admin/app-sidebar";
+import { EmptyState } from "@/components/admin/empty-state";
 import { NotificationBell } from "@/components/notifications/notification-bell";
 import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { Toaster } from "@/components/ui/sonner";
+import { can } from "@/lib/auth/actions";
 import { adminHead } from "@/lib/auth/head";
 import { blockedDestination } from "@/lib/auth/redirect";
-import { can } from "@/lib/auth/actions";
 import { getAuthState } from "@/lib/auth/session.functions";
-import { useSignOut } from "@/lib/auth/use-sign-out";
 import { getPendingCount } from "@/lib/auth/users.functions";
+import { useSessionWatch } from "@/lib/auth/use-session-watch";
 
 /** Protected layout: only approved accounts with a role get in. */
 export const Route = createFileRoute("/admin/_app")({
@@ -27,79 +38,72 @@ export const Route = createFileRoute("/admin/_app")({
   loader: async ({ context }) => ({
     pending: can(context.auth, "users.approve") ? await getPendingCount() : 0,
   }),
+  notFoundComponent: AdminNotFound,
+  errorComponent: AdminError,
   component: AdminLayout,
 });
-
-const navLink =
-  "rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground";
 
 function AdminLayout() {
   const { auth } = Route.useRouteContext();
   const { pending } = Route.useLoaderData();
-  const signOut = useSignOut();
-  const canSeeUsers = can(auth, "users.view");
-  const canManageRoles = can(auth, "roles.manage");
+  useSessionWatch();
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b border-border bg-card">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-          <Link to="/admin" aria-label="Memoria Print — início do backoffice">
-            <img src={logoMemoria} alt="Memoria Print" className="h-10 w-auto" />
-          </Link>
+    <SidebarProvider>
+      <a
+        href="#main-content"
+        className="sr-only z-50 rounded-md bg-primary px-3 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
+      >
+        Saltar para o conteúdo
+      </a>
 
-          <nav className="flex flex-1 flex-wrap items-center gap-1" aria-label="Principal">
-            <Link
-              to="/admin"
-              activeOptions={{ exact: true }}
-              className={navLink}
-              activeProps={{ className: "text-foreground font-medium" }}
-            >
-              Início
-            </Link>
-            {canSeeUsers ? (
-              <Link
-                to="/admin/users"
-                className={navLink}
-                activeProps={{ className: "text-foreground font-medium" }}
-              >
-                Utilizadores
-                {pending > 0 ? (
-                  <span className="ml-2 rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">
-                    {pending}
-                  </span>
-                ) : null}
-              </Link>
-            ) : null}
-            {canManageRoles ? (
-              <Link
-                to="/admin/roles"
-                className={navLink}
-                activeProps={{ className: "text-foreground font-medium" }}
-              >
-                Perfis
-              </Link>
-            ) : null}
-          </nav>
+      <AppSidebar auth={auth} counters={{ pendingUsers: pending }} />
 
-          <div className="flex items-center gap-2">
-            <NotificationBell />
-            <Link
-              to="/admin/profile"
-              className="max-w-40 truncate text-sm text-foreground hover:underline"
-            >
-              {auth.profile?.name || auth.user?.email}
-            </Link>
-            <Button variant="outline" size="sm" onClick={signOut}>
-              Sair
-            </Button>
-          </div>
-        </div>
-      </header>
+      <SidebarInset>
+        <header className="sticky top-0 z-10 flex h-14 items-center gap-2 border-b border-border bg-background/95 px-4 backdrop-blur">
+          <SidebarTrigger aria-label="Abrir ou fechar a barra lateral" />
+          <Separator orientation="vertical" className="h-5" />
+          <div className="flex-1" />
+          <NotificationBell />
+        </header>
 
-      <main className="mx-auto max-w-5xl px-4 py-8">
-        <Outlet />
-      </main>
-    </div>
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 outline-none sm:px-6 sm:py-8"
+        >
+          <Outlet />
+        </main>
+      </SidebarInset>
+
+      <Toaster position="top-right" />
+    </SidebarProvider>
+  );
+}
+
+function AdminNotFound() {
+  return (
+    <EmptyState
+      icon={FileQuestion}
+      title="Página não encontrada"
+      description="Esta página não existe ou foi movida."
+      action={
+        <Button asChild>
+          <Link to="/admin">Voltar ao início</Link>
+        </Button>
+      }
+    />
+  );
+}
+
+function AdminError({ error, reset }: ErrorComponentProps) {
+  console.error(error);
+  return (
+    <EmptyState
+      icon={TriangleAlert}
+      title="Algo correu mal"
+      description="Não foi possível carregar esta página. Tente novamente; se continuar, fale com a equipa."
+      action={<Button onClick={reset}>Tentar novamente</Button>}
+    />
   );
 }
