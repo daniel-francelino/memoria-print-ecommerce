@@ -38,11 +38,14 @@ export function CustomerPicker({
   onChange,
   disabled = false,
   error,
+  optional = false,
 }: {
   value: PickedCustomer | null;
-  onChange: (customer: PickedCustomer) => void;
+  onChange: (customer: PickedCustomer | null) => void;
   disabled?: boolean;
   error?: string | undefined;
+  /** Optional pickers (for example an anonymous sale) show no asterisk and allow removing the choice. */
+  optional?: boolean;
 }) {
   const auth = useAuth();
   const queryClient = useQueryClient();
@@ -125,9 +128,13 @@ export function CustomerPicker({
     <div className="space-y-1.5">
       <Label>
         Cliente{" "}
-        <span aria-hidden className="text-destructive">
-          *
-        </span>
+        {optional ? (
+          <span className="text-muted-foreground">(opcional)</span>
+        ) : (
+          <span aria-hidden className="text-destructive">
+            *
+          </span>
+        )}
       </Label>
       <div className="flex flex-wrap items-center gap-2">
         <span
@@ -143,6 +150,11 @@ export function CustomerPicker({
         <Button type="button" variant="outline" disabled={disabled} onClick={() => setOpen(true)}>
           {value ? "Alterar" : "Escolher cliente"}
         </Button>
+        {optional && value ? (
+          <Button type="button" variant="ghost" disabled={disabled} onClick={() => onChange(null)}>
+            Remover
+          </Button>
+        ) : null}
       </div>
       {error ? <p className="text-xs text-destructive">{error}</p> : null}
 

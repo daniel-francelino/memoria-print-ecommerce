@@ -2,16 +2,20 @@ import type { LucideIcon } from "lucide-react";
 import {
   Bell,
   Boxes,
+  Calculator,
   ClipboardList,
   Contact,
+  HandCoins,
   Images,
   KeyRound,
   Layers,
   LayoutDashboard,
   Package,
+  Receipt,
   Shapes,
   ShieldCheck,
   Users,
+  Wallet,
   Warehouse,
 } from "lucide-react";
 
@@ -65,8 +69,17 @@ export const navigation: NavSection[] = [
     label: "Operação",
     items: [
       { title: "Encomendas", icon: ClipboardList, to: "/admin/orders", action: "orders.view" },
+      { title: "Vendas", icon: Receipt, to: "/admin/sales", action: "sales.view" },
       { title: "Clientes", icon: Contact, to: "/admin/customers", action: "customers.view" },
       { title: "Stock", icon: Warehouse, to: "/admin/stock", action: "stock.view" },
+    ],
+  },
+  {
+    label: "Finanças",
+    items: [
+      { title: "Pagamentos", icon: Wallet, to: "/admin/payments", action: "payments.view" },
+      { title: "Despesas", icon: HandCoins, to: "/admin/expenses", action: "expenses.view" },
+      { title: "Custos", icon: Calculator, to: "/admin/costs", action: "costs.view" },
     ],
   },
   {

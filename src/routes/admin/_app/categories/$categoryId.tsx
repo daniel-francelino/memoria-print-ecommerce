@@ -1,5 +1,5 @@
 import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
-import { CircleCheck, CircleOff } from "lucide-react";
+import { CircleCheck, CircleOff, Tag } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -49,7 +49,6 @@ function CategoryPage() {
     <div className="max-w-3xl space-y-8">
       <PageHeader
         title={category.name}
-        description={`Identificador: ${category.slug}`}
         breadcrumbs={[
           { label: "Catálogo" },
           { label: "Categorias", to: "/admin/categories" },
@@ -57,6 +56,11 @@ function CategoryPage() {
         ]}
         actions={
           <>
+            <Badge variant="outline" className="gap-1.5 font-mono text-xs">
+              <Tag aria-hidden="true" />
+              <span className="sr-only">Identificador: </span>
+              {category.slug}
+            </Badge>
             <Badge variant="outline">{activeStatusLabels[category.status]}</Badge>
             <CategoryStatusAction category={category} />
           </>

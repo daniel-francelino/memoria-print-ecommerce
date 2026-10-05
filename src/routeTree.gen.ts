@@ -32,17 +32,26 @@ import { Route as AdminAppCategoriesNewRouteImport } from './routes/admin/_app/c
 import { Route as AdminAppCollectionsIndexRouteImport } from './routes/admin/_app/collections/index'
 import { Route as AdminAppCollectionsCollectionIdRouteImport } from './routes/admin/_app/collections/$collectionId'
 import { Route as AdminAppCollectionsNewRouteImport } from './routes/admin/_app/collections/new'
+import { Route as AdminAppCostsIndexRouteImport } from './routes/admin/_app/costs/index'
+import { Route as AdminAppCostsOrderIdRouteImport } from './routes/admin/_app/costs/$orderId'
 import { Route as AdminAppCustomersIndexRouteImport } from './routes/admin/_app/customers/index'
 import { Route as AdminAppCustomersCustomerIdRouteImport } from './routes/admin/_app/customers/$customerId'
 import { Route as AdminAppCustomersNewRouteImport } from './routes/admin/_app/customers/new'
+import { Route as AdminAppExpensesIndexRouteImport } from './routes/admin/_app/expenses/index'
+import { Route as AdminAppExpensesExpenseIdRouteImport } from './routes/admin/_app/expenses/$expenseId'
+import { Route as AdminAppExpensesNewRouteImport } from './routes/admin/_app/expenses/new'
 import { Route as AdminAppMediaIndexRouteImport } from './routes/admin/_app/media/index'
 import { Route as AdminAppMediaAssetIdRouteImport } from './routes/admin/_app/media/$assetId'
 import { Route as AdminAppOrdersIndexRouteImport } from './routes/admin/_app/orders/index'
 import { Route as AdminAppOrdersOrderIdRouteImport } from './routes/admin/_app/orders/$orderId'
 import { Route as AdminAppOrdersNewRouteImport } from './routes/admin/_app/orders/new'
+import { Route as AdminAppPaymentsIndexRouteImport } from './routes/admin/_app/payments/index'
 import { Route as AdminAppProductsIndexRouteImport } from './routes/admin/_app/products/index'
 import { Route as AdminAppProductsProductIdRouteImport } from './routes/admin/_app/products/$productId'
 import { Route as AdminAppProductsNewRouteImport } from './routes/admin/_app/products/new'
+import { Route as AdminAppSalesIndexRouteImport } from './routes/admin/_app/sales/index'
+import { Route as AdminAppSalesSaleIdRouteImport } from './routes/admin/_app/sales/$saleId'
+import { Route as AdminAppSalesNewRouteImport } from './routes/admin/_app/sales/new'
 import { Route as AdminAppStockIndexRouteImport } from './routes/admin/_app/stock/index'
 import { Route as AdminAppStockStockItemIdRouteImport } from './routes/admin/_app/stock/$stockItemId'
 import { Route as AdminAppStockNewRouteImport } from './routes/admin/_app/stock/new'
@@ -168,6 +177,16 @@ const AdminAppCollectionsNewRoute = AdminAppCollectionsNewRouteImport.update({
   path: '/collections/new',
   getParentRoute: () => AdminAppRoute,
 } as any)
+const AdminAppCostsIndexRoute = AdminAppCostsIndexRouteImport.update({
+  id: '/costs/',
+  path: '/costs/',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminAppCostsOrderIdRoute = AdminAppCostsOrderIdRouteImport.update({
+  id: '/costs/$orderId',
+  path: '/costs/$orderId',
+  getParentRoute: () => AdminAppRoute,
+} as any)
 const AdminAppCustomersIndexRoute = AdminAppCustomersIndexRouteImport.update({
   id: '/customers/',
   path: '/customers/',
@@ -182,6 +201,22 @@ const AdminAppCustomersCustomerIdRoute =
 const AdminAppCustomersNewRoute = AdminAppCustomersNewRouteImport.update({
   id: '/customers/new',
   path: '/customers/new',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminAppExpensesIndexRoute = AdminAppExpensesIndexRouteImport.update({
+  id: '/expenses/',
+  path: '/expenses/',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminAppExpensesExpenseIdRoute =
+  AdminAppExpensesExpenseIdRouteImport.update({
+    id: '/expenses/$expenseId',
+    path: '/expenses/$expenseId',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const AdminAppExpensesNewRoute = AdminAppExpensesNewRouteImport.update({
+  id: '/expenses/new',
+  path: '/expenses/new',
   getParentRoute: () => AdminAppRoute,
 } as any)
 const AdminAppMediaIndexRoute = AdminAppMediaIndexRouteImport.update({
@@ -209,6 +244,11 @@ const AdminAppOrdersNewRoute = AdminAppOrdersNewRouteImport.update({
   path: '/orders/new',
   getParentRoute: () => AdminAppRoute,
 } as any)
+const AdminAppPaymentsIndexRoute = AdminAppPaymentsIndexRouteImport.update({
+  id: '/payments/',
+  path: '/payments/',
+  getParentRoute: () => AdminAppRoute,
+} as any)
 const AdminAppProductsIndexRoute = AdminAppProductsIndexRouteImport.update({
   id: '/products/',
   path: '/products/',
@@ -223,6 +263,21 @@ const AdminAppProductsProductIdRoute =
 const AdminAppProductsNewRoute = AdminAppProductsNewRouteImport.update({
   id: '/products/new',
   path: '/products/new',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminAppSalesIndexRoute = AdminAppSalesIndexRouteImport.update({
+  id: '/sales/',
+  path: '/sales/',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminAppSalesSaleIdRoute = AdminAppSalesSaleIdRouteImport.update({
+  id: '/sales/$saleId',
+  path: '/sales/$saleId',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminAppSalesNewRoute = AdminAppSalesNewRouteImport.update({
+  id: '/sales/new',
+  path: '/sales/new',
   getParentRoute: () => AdminAppRoute,
 } as any)
 const AdminAppStockIndexRoute = AdminAppStockIndexRouteImport.update({
@@ -280,23 +335,32 @@ export interface FileRoutesByFullPath {
   '/admin/categories/new': typeof AdminAppCategoriesNewRoute
   '/admin/collections/$collectionId': typeof AdminAppCollectionsCollectionIdRoute
   '/admin/collections/new': typeof AdminAppCollectionsNewRoute
+  '/admin/costs/$orderId': typeof AdminAppCostsOrderIdRoute
   '/admin/customers/$customerId': typeof AdminAppCustomersCustomerIdRoute
   '/admin/customers/new': typeof AdminAppCustomersNewRoute
+  '/admin/expenses/$expenseId': typeof AdminAppExpensesExpenseIdRoute
+  '/admin/expenses/new': typeof AdminAppExpensesNewRoute
   '/admin/media/$assetId': typeof AdminAppMediaAssetIdRoute
   '/admin/orders/$orderId': typeof AdminAppOrdersOrderIdRoute
   '/admin/orders/new': typeof AdminAppOrdersNewRoute
   '/admin/products/$productId': typeof AdminAppProductsProductIdRoute
   '/admin/products/new': typeof AdminAppProductsNewRoute
+  '/admin/sales/$saleId': typeof AdminAppSalesSaleIdRoute
+  '/admin/sales/new': typeof AdminAppSalesNewRoute
   '/admin/stock/$stockItemId': typeof AdminAppStockStockItemIdRoute
   '/admin/stock/new': typeof AdminAppStockNewRoute
   '/admin/variants/$variantId': typeof AdminAppVariantsVariantIdRoute
   '/admin/variants/new': typeof AdminAppVariantsNewRoute
   '/admin/categories/': typeof AdminAppCategoriesIndexRoute
   '/admin/collections/': typeof AdminAppCollectionsIndexRoute
+  '/admin/costs/': typeof AdminAppCostsIndexRoute
   '/admin/customers/': typeof AdminAppCustomersIndexRoute
+  '/admin/expenses/': typeof AdminAppExpensesIndexRoute
   '/admin/media/': typeof AdminAppMediaIndexRoute
   '/admin/orders/': typeof AdminAppOrdersIndexRoute
+  '/admin/payments/': typeof AdminAppPaymentsIndexRoute
   '/admin/products/': typeof AdminAppProductsIndexRoute
+  '/admin/sales/': typeof AdminAppSalesIndexRoute
   '/admin/stock/': typeof AdminAppStockIndexRoute
   '/admin/variants/': typeof AdminAppVariantsIndexRoute
 }
@@ -321,23 +385,32 @@ export interface FileRoutesByTo {
   '/admin/categories/new': typeof AdminAppCategoriesNewRoute
   '/admin/collections/$collectionId': typeof AdminAppCollectionsCollectionIdRoute
   '/admin/collections/new': typeof AdminAppCollectionsNewRoute
+  '/admin/costs/$orderId': typeof AdminAppCostsOrderIdRoute
   '/admin/customers/$customerId': typeof AdminAppCustomersCustomerIdRoute
   '/admin/customers/new': typeof AdminAppCustomersNewRoute
+  '/admin/expenses/$expenseId': typeof AdminAppExpensesExpenseIdRoute
+  '/admin/expenses/new': typeof AdminAppExpensesNewRoute
   '/admin/media/$assetId': typeof AdminAppMediaAssetIdRoute
   '/admin/orders/$orderId': typeof AdminAppOrdersOrderIdRoute
   '/admin/orders/new': typeof AdminAppOrdersNewRoute
   '/admin/products/$productId': typeof AdminAppProductsProductIdRoute
   '/admin/products/new': typeof AdminAppProductsNewRoute
+  '/admin/sales/$saleId': typeof AdminAppSalesSaleIdRoute
+  '/admin/sales/new': typeof AdminAppSalesNewRoute
   '/admin/stock/$stockItemId': typeof AdminAppStockStockItemIdRoute
   '/admin/stock/new': typeof AdminAppStockNewRoute
   '/admin/variants/$variantId': typeof AdminAppVariantsVariantIdRoute
   '/admin/variants/new': typeof AdminAppVariantsNewRoute
   '/admin/categories': typeof AdminAppCategoriesIndexRoute
   '/admin/collections': typeof AdminAppCollectionsIndexRoute
+  '/admin/costs': typeof AdminAppCostsIndexRoute
   '/admin/customers': typeof AdminAppCustomersIndexRoute
+  '/admin/expenses': typeof AdminAppExpensesIndexRoute
   '/admin/media': typeof AdminAppMediaIndexRoute
   '/admin/orders': typeof AdminAppOrdersIndexRoute
+  '/admin/payments': typeof AdminAppPaymentsIndexRoute
   '/admin/products': typeof AdminAppProductsIndexRoute
+  '/admin/sales': typeof AdminAppSalesIndexRoute
   '/admin/stock': typeof AdminAppStockIndexRoute
   '/admin/variants': typeof AdminAppVariantsIndexRoute
 }
@@ -364,23 +437,32 @@ export interface FileRoutesById {
   '/admin/_app/categories/new': typeof AdminAppCategoriesNewRoute
   '/admin/_app/collections/$collectionId': typeof AdminAppCollectionsCollectionIdRoute
   '/admin/_app/collections/new': typeof AdminAppCollectionsNewRoute
+  '/admin/_app/costs/$orderId': typeof AdminAppCostsOrderIdRoute
   '/admin/_app/customers/$customerId': typeof AdminAppCustomersCustomerIdRoute
   '/admin/_app/customers/new': typeof AdminAppCustomersNewRoute
+  '/admin/_app/expenses/$expenseId': typeof AdminAppExpensesExpenseIdRoute
+  '/admin/_app/expenses/new': typeof AdminAppExpensesNewRoute
   '/admin/_app/media/$assetId': typeof AdminAppMediaAssetIdRoute
   '/admin/_app/orders/$orderId': typeof AdminAppOrdersOrderIdRoute
   '/admin/_app/orders/new': typeof AdminAppOrdersNewRoute
   '/admin/_app/products/$productId': typeof AdminAppProductsProductIdRoute
   '/admin/_app/products/new': typeof AdminAppProductsNewRoute
+  '/admin/_app/sales/$saleId': typeof AdminAppSalesSaleIdRoute
+  '/admin/_app/sales/new': typeof AdminAppSalesNewRoute
   '/admin/_app/stock/$stockItemId': typeof AdminAppStockStockItemIdRoute
   '/admin/_app/stock/new': typeof AdminAppStockNewRoute
   '/admin/_app/variants/$variantId': typeof AdminAppVariantsVariantIdRoute
   '/admin/_app/variants/new': typeof AdminAppVariantsNewRoute
   '/admin/_app/categories/': typeof AdminAppCategoriesIndexRoute
   '/admin/_app/collections/': typeof AdminAppCollectionsIndexRoute
+  '/admin/_app/costs/': typeof AdminAppCostsIndexRoute
   '/admin/_app/customers/': typeof AdminAppCustomersIndexRoute
+  '/admin/_app/expenses/': typeof AdminAppExpensesIndexRoute
   '/admin/_app/media/': typeof AdminAppMediaIndexRoute
   '/admin/_app/orders/': typeof AdminAppOrdersIndexRoute
+  '/admin/_app/payments/': typeof AdminAppPaymentsIndexRoute
   '/admin/_app/products/': typeof AdminAppProductsIndexRoute
+  '/admin/_app/sales/': typeof AdminAppSalesIndexRoute
   '/admin/_app/stock/': typeof AdminAppStockIndexRoute
   '/admin/_app/variants/': typeof AdminAppVariantsIndexRoute
 }
@@ -408,23 +490,32 @@ export interface FileRouteTypes {
     | '/admin/categories/new'
     | '/admin/collections/$collectionId'
     | '/admin/collections/new'
+    | '/admin/costs/$orderId'
     | '/admin/customers/$customerId'
     | '/admin/customers/new'
+    | '/admin/expenses/$expenseId'
+    | '/admin/expenses/new'
     | '/admin/media/$assetId'
     | '/admin/orders/$orderId'
     | '/admin/orders/new'
     | '/admin/products/$productId'
     | '/admin/products/new'
+    | '/admin/sales/$saleId'
+    | '/admin/sales/new'
     | '/admin/stock/$stockItemId'
     | '/admin/stock/new'
     | '/admin/variants/$variantId'
     | '/admin/variants/new'
     | '/admin/categories/'
     | '/admin/collections/'
+    | '/admin/costs/'
     | '/admin/customers/'
+    | '/admin/expenses/'
     | '/admin/media/'
     | '/admin/orders/'
+    | '/admin/payments/'
     | '/admin/products/'
+    | '/admin/sales/'
     | '/admin/stock/'
     | '/admin/variants/'
   fileRoutesByTo: FileRoutesByTo
@@ -449,23 +540,32 @@ export interface FileRouteTypes {
     | '/admin/categories/new'
     | '/admin/collections/$collectionId'
     | '/admin/collections/new'
+    | '/admin/costs/$orderId'
     | '/admin/customers/$customerId'
     | '/admin/customers/new'
+    | '/admin/expenses/$expenseId'
+    | '/admin/expenses/new'
     | '/admin/media/$assetId'
     | '/admin/orders/$orderId'
     | '/admin/orders/new'
     | '/admin/products/$productId'
     | '/admin/products/new'
+    | '/admin/sales/$saleId'
+    | '/admin/sales/new'
     | '/admin/stock/$stockItemId'
     | '/admin/stock/new'
     | '/admin/variants/$variantId'
     | '/admin/variants/new'
     | '/admin/categories'
     | '/admin/collections'
+    | '/admin/costs'
     | '/admin/customers'
+    | '/admin/expenses'
     | '/admin/media'
     | '/admin/orders'
+    | '/admin/payments'
     | '/admin/products'
+    | '/admin/sales'
     | '/admin/stock'
     | '/admin/variants'
   id:
@@ -491,23 +591,32 @@ export interface FileRouteTypes {
     | '/admin/_app/categories/new'
     | '/admin/_app/collections/$collectionId'
     | '/admin/_app/collections/new'
+    | '/admin/_app/costs/$orderId'
     | '/admin/_app/customers/$customerId'
     | '/admin/_app/customers/new'
+    | '/admin/_app/expenses/$expenseId'
+    | '/admin/_app/expenses/new'
     | '/admin/_app/media/$assetId'
     | '/admin/_app/orders/$orderId'
     | '/admin/_app/orders/new'
     | '/admin/_app/products/$productId'
     | '/admin/_app/products/new'
+    | '/admin/_app/sales/$saleId'
+    | '/admin/_app/sales/new'
     | '/admin/_app/stock/$stockItemId'
     | '/admin/_app/stock/new'
     | '/admin/_app/variants/$variantId'
     | '/admin/_app/variants/new'
     | '/admin/_app/categories/'
     | '/admin/_app/collections/'
+    | '/admin/_app/costs/'
     | '/admin/_app/customers/'
+    | '/admin/_app/expenses/'
     | '/admin/_app/media/'
     | '/admin/_app/orders/'
+    | '/admin/_app/payments/'
     | '/admin/_app/products/'
+    | '/admin/_app/sales/'
     | '/admin/_app/stock/'
     | '/admin/_app/variants/'
   fileRoutesById: FileRoutesById
@@ -689,6 +798,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAppCollectionsNewRouteImport
       parentRoute: typeof AdminAppRoute
     }
+    '/admin/_app/costs/': {
+      id: '/admin/_app/costs/'
+      path: '/costs'
+      fullPath: '/admin/costs/'
+      preLoaderRoute: typeof AdminAppCostsIndexRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/costs/$orderId': {
+      id: '/admin/_app/costs/$orderId'
+      path: '/costs/$orderId'
+      fullPath: '/admin/costs/$orderId'
+      preLoaderRoute: typeof AdminAppCostsOrderIdRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
     '/admin/_app/customers/': {
       id: '/admin/_app/customers/'
       path: '/customers'
@@ -708,6 +831,27 @@ declare module '@tanstack/react-router' {
       path: '/customers/new'
       fullPath: '/admin/customers/new'
       preLoaderRoute: typeof AdminAppCustomersNewRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/expenses/': {
+      id: '/admin/_app/expenses/'
+      path: '/expenses'
+      fullPath: '/admin/expenses/'
+      preLoaderRoute: typeof AdminAppExpensesIndexRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/expenses/$expenseId': {
+      id: '/admin/_app/expenses/$expenseId'
+      path: '/expenses/$expenseId'
+      fullPath: '/admin/expenses/$expenseId'
+      preLoaderRoute: typeof AdminAppExpensesExpenseIdRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/expenses/new': {
+      id: '/admin/_app/expenses/new'
+      path: '/expenses/new'
+      fullPath: '/admin/expenses/new'
+      preLoaderRoute: typeof AdminAppExpensesNewRouteImport
       parentRoute: typeof AdminAppRoute
     }
     '/admin/_app/media/': {
@@ -745,6 +889,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAppOrdersNewRouteImport
       parentRoute: typeof AdminAppRoute
     }
+    '/admin/_app/payments/': {
+      id: '/admin/_app/payments/'
+      path: '/payments'
+      fullPath: '/admin/payments/'
+      preLoaderRoute: typeof AdminAppPaymentsIndexRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
     '/admin/_app/products/': {
       id: '/admin/_app/products/'
       path: '/products'
@@ -764,6 +915,27 @@ declare module '@tanstack/react-router' {
       path: '/products/new'
       fullPath: '/admin/products/new'
       preLoaderRoute: typeof AdminAppProductsNewRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/sales/': {
+      id: '/admin/_app/sales/'
+      path: '/sales'
+      fullPath: '/admin/sales/'
+      preLoaderRoute: typeof AdminAppSalesIndexRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/sales/$saleId': {
+      id: '/admin/_app/sales/$saleId'
+      path: '/sales/$saleId'
+      fullPath: '/admin/sales/$saleId'
+      preLoaderRoute: typeof AdminAppSalesSaleIdRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/sales/new': {
+      id: '/admin/_app/sales/new'
+      path: '/sales/new'
+      fullPath: '/admin/sales/new'
+      preLoaderRoute: typeof AdminAppSalesNewRouteImport
       parentRoute: typeof AdminAppRoute
     }
     '/admin/_app/stock/': {
@@ -822,23 +994,32 @@ interface AdminAppRouteChildren {
   AdminAppCategoriesNewRoute: typeof AdminAppCategoriesNewRoute
   AdminAppCollectionsCollectionIdRoute: typeof AdminAppCollectionsCollectionIdRoute
   AdminAppCollectionsNewRoute: typeof AdminAppCollectionsNewRoute
+  AdminAppCostsOrderIdRoute: typeof AdminAppCostsOrderIdRoute
   AdminAppCustomersCustomerIdRoute: typeof AdminAppCustomersCustomerIdRoute
   AdminAppCustomersNewRoute: typeof AdminAppCustomersNewRoute
+  AdminAppExpensesExpenseIdRoute: typeof AdminAppExpensesExpenseIdRoute
+  AdminAppExpensesNewRoute: typeof AdminAppExpensesNewRoute
   AdminAppMediaAssetIdRoute: typeof AdminAppMediaAssetIdRoute
   AdminAppOrdersOrderIdRoute: typeof AdminAppOrdersOrderIdRoute
   AdminAppOrdersNewRoute: typeof AdminAppOrdersNewRoute
   AdminAppProductsProductIdRoute: typeof AdminAppProductsProductIdRoute
   AdminAppProductsNewRoute: typeof AdminAppProductsNewRoute
+  AdminAppSalesSaleIdRoute: typeof AdminAppSalesSaleIdRoute
+  AdminAppSalesNewRoute: typeof AdminAppSalesNewRoute
   AdminAppStockStockItemIdRoute: typeof AdminAppStockStockItemIdRoute
   AdminAppStockNewRoute: typeof AdminAppStockNewRoute
   AdminAppVariantsVariantIdRoute: typeof AdminAppVariantsVariantIdRoute
   AdminAppVariantsNewRoute: typeof AdminAppVariantsNewRoute
   AdminAppCategoriesIndexRoute: typeof AdminAppCategoriesIndexRoute
   AdminAppCollectionsIndexRoute: typeof AdminAppCollectionsIndexRoute
+  AdminAppCostsIndexRoute: typeof AdminAppCostsIndexRoute
   AdminAppCustomersIndexRoute: typeof AdminAppCustomersIndexRoute
+  AdminAppExpensesIndexRoute: typeof AdminAppExpensesIndexRoute
   AdminAppMediaIndexRoute: typeof AdminAppMediaIndexRoute
   AdminAppOrdersIndexRoute: typeof AdminAppOrdersIndexRoute
+  AdminAppPaymentsIndexRoute: typeof AdminAppPaymentsIndexRoute
   AdminAppProductsIndexRoute: typeof AdminAppProductsIndexRoute
+  AdminAppSalesIndexRoute: typeof AdminAppSalesIndexRoute
   AdminAppStockIndexRoute: typeof AdminAppStockIndexRoute
   AdminAppVariantsIndexRoute: typeof AdminAppVariantsIndexRoute
 }
@@ -854,23 +1035,32 @@ const AdminAppRouteChildren: AdminAppRouteChildren = {
   AdminAppCategoriesNewRoute: AdminAppCategoriesNewRoute,
   AdminAppCollectionsCollectionIdRoute: AdminAppCollectionsCollectionIdRoute,
   AdminAppCollectionsNewRoute: AdminAppCollectionsNewRoute,
+  AdminAppCostsOrderIdRoute: AdminAppCostsOrderIdRoute,
   AdminAppCustomersCustomerIdRoute: AdminAppCustomersCustomerIdRoute,
   AdminAppCustomersNewRoute: AdminAppCustomersNewRoute,
+  AdminAppExpensesExpenseIdRoute: AdminAppExpensesExpenseIdRoute,
+  AdminAppExpensesNewRoute: AdminAppExpensesNewRoute,
   AdminAppMediaAssetIdRoute: AdminAppMediaAssetIdRoute,
   AdminAppOrdersOrderIdRoute: AdminAppOrdersOrderIdRoute,
   AdminAppOrdersNewRoute: AdminAppOrdersNewRoute,
   AdminAppProductsProductIdRoute: AdminAppProductsProductIdRoute,
   AdminAppProductsNewRoute: AdminAppProductsNewRoute,
+  AdminAppSalesSaleIdRoute: AdminAppSalesSaleIdRoute,
+  AdminAppSalesNewRoute: AdminAppSalesNewRoute,
   AdminAppStockStockItemIdRoute: AdminAppStockStockItemIdRoute,
   AdminAppStockNewRoute: AdminAppStockNewRoute,
   AdminAppVariantsVariantIdRoute: AdminAppVariantsVariantIdRoute,
   AdminAppVariantsNewRoute: AdminAppVariantsNewRoute,
   AdminAppCategoriesIndexRoute: AdminAppCategoriesIndexRoute,
   AdminAppCollectionsIndexRoute: AdminAppCollectionsIndexRoute,
+  AdminAppCostsIndexRoute: AdminAppCostsIndexRoute,
   AdminAppCustomersIndexRoute: AdminAppCustomersIndexRoute,
+  AdminAppExpensesIndexRoute: AdminAppExpensesIndexRoute,
   AdminAppMediaIndexRoute: AdminAppMediaIndexRoute,
   AdminAppOrdersIndexRoute: AdminAppOrdersIndexRoute,
+  AdminAppPaymentsIndexRoute: AdminAppPaymentsIndexRoute,
   AdminAppProductsIndexRoute: AdminAppProductsIndexRoute,
+  AdminAppSalesIndexRoute: AdminAppSalesIndexRoute,
   AdminAppStockIndexRoute: AdminAppStockIndexRoute,
   AdminAppVariantsIndexRoute: AdminAppVariantsIndexRoute,
 }

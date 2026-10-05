@@ -302,6 +302,13 @@ function AttributeCard({
 
           {canEdit ? (
             <div className="flex flex-wrap gap-1">
+              {!addingOption ? (
+                <IconTooltipButton
+                  label="Nova opção"
+                  icon={Plus}
+                  onClick={() => setAddingOption(true)}
+                />
+              ) : null}
               <IconTooltipButton
                 label="Editar atributo"
                 icon={Pencil}
@@ -334,11 +341,9 @@ function AttributeCard({
         </div>
       )}
 
-      <ul className="mt-3 space-y-2">
-        {attribute.options.length === 0 ? (
-          <li className="text-sm text-muted-foreground">Sem opções.</li>
-        ) : (
-          optionDrag.orderedItems.map((option) => (
+      {attribute.options.length > 0 ? (
+        <ul className="mt-3 space-y-2">
+          {optionDrag.orderedItems.map((option) => (
             <OptionRow
               key={option.id}
               option={option}
@@ -347,25 +352,16 @@ function AttributeCard({
               isDragging={optionDrag.draggingId === option.id}
               isDropTarget={optionDrag.overId === option.id}
             />
-          ))
-        )}
-      </ul>
+          ))}
+        </ul>
+      ) : null}
 
       {canEdit ? (
         addingOption ? (
           <div className="mt-3 rounded-lg border border-border bg-background p-3">
             <OptionForm attributeId={attribute.id} onDone={() => setAddingOption(false)} />
           </div>
-        ) : (
-          <Button
-            variant="outline"
-            size="sm"
-            className="mt-3"
-            onClick={() => setAddingOption(true)}
-          >
-            Nova opção
-          </Button>
-        )
+        ) : null
       ) : null}
 
       <ConfirmDialog
