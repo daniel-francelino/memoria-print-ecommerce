@@ -68,6 +68,9 @@ export type Collection = {
 
 export type ProductRef = { id: string; name: string };
 
+/** Category or collection of a product, with its status (it may have been inactivated). */
+export type ProductLink = ProductRef & { status: string };
+
 export type Product = {
   id: string;
   name: string;
@@ -75,11 +78,26 @@ export type Product = {
   customizationNotes: string | null;
   offer: Offer;
   status: ProductStatus;
-  category: ProductRef | null;
-  collection: ProductRef | null;
+  category: ProductLink | null;
+  collection: ProductLink | null;
+  /** Attributes the product uses to tell its variations apart. */
+  attributeIds: string[];
 };
 
-export type ProductListItem = Product & { variantCount: number | null };
+export type ProductListItem = Product & {
+  /** `null` when the user cannot see variations. */
+  variantCount: number | null;
+  /** Price range of the active variations; `null` when hidden or when there are none. */
+  priceRange: { min: number; max: number } | null;
+};
+
+/** Attribute of a category offered when choosing what a product uses. */
+export type CategoryAttribute = {
+  id: string;
+  name: string;
+  required: boolean;
+  optionCount: number;
+};
 
 export type Variant = {
   id: string;

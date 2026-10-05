@@ -25,6 +25,7 @@ import {
   supplyLabels,
   type Product,
   type ProductStatus,
+  type Variant,
 } from "@/lib/catalog/types";
 import { listVariants } from "@/lib/catalog/variants.functions";
 import { formatMoney } from "@/lib/format";
@@ -71,8 +72,18 @@ function ProductPage() {
 
   const { product, variantCount } = result;
   const canUpdate = can(auth, "products.update");
-  // The category depends on the attributes of its variations: only drafts without them can move.
-  const categoryLocked = product.status !== "draft" || (variantCount ?? 0) > 0;
+  // Without variants.view we cannot tell whether there are variations: stay on the safe side.
+  const hasVariants = variantCount === null || variantCount > 0;
+  // The category and the attributes depend on the variations: only drafts without them can move.
+  const categoryLocked = product.status !== "draft" || hasVariants;
+  const warnings = [
+    product.category && product.category.status !== "active"
+      ? `A categoria «${product.category.name}» está inativa. O produto continua a funcionar, mas a categoria já não aparece ao criar novos produtos.`
+      : null,
+    product.collection && product.collection.status !== "active"
+      ? `A coleção «${product.collection.name}» já não está ativa (${product.collection.status === "archived" ? "arquivada" : "em rascunho"}).`
+      : null,
+  ].filter((warning): warning is string => warning !== null);
 
   return (
     <div className="max-w-3xl space-y-8">
@@ -86,12 +97,27 @@ function ProductPage() {
         actions={<Badge variant="outline">{productStatusLabels[product.status]}</Badge>}
       />
 
+      {warnings.length > 0 ? (
+        <div
+          role="status"
+          className="space-y-1 rounded-2xl border border-border bg-card p-4 text-sm"
+        >
+          <p className="font-medium text-foreground">Atenção</p>
+          {warnings.map((warning) => (
+            <p key={warning} className="text-muted-foreground">
+              {warning}
+            </p>
+          ))}
+        </div>
+      ) : null}
+
       <ProductForm
         product={product}
         categories={options.ok ? options.categories : []}
         collections={options.ok ? options.collections : []}
         readOnly={!canUpdate}
         categoryLocked={categoryLocked}
+        attributesLocked={hasVariants}
       />
 
       {variants ? (
@@ -146,12 +172,25 @@ function ProductPage() {
         </section>
       ) : null}
 
-      <ProductStatusPanel product={product} hasVariants={(variantCount ?? 0) > 0} />
+      <ProductStatusPanel
+        product={product}
+        hasVariants={hasVariants}
+        variants={variants?.ok ? variants.rows : null}
+      />
     </div>
   );
 }
 
-function ProductStatusPanel({ product, hasVariants }: { product: Product; hasVariants: boolean }) {
+function ProductStatusPanel({
+  product,
+  hasVariants,
+  variants,
+}: {
+  product: Product;
+  hasVariants: boolean;
+  /** Variations of the product, when the user may see them. */
+  variants: Variant[] | null;
+}) {
   const auth = useAuth();
   const router = useRouter();
   const canUpdate = can(auth, "products.update");
@@ -197,6 +236,7 @@ function ProductStatusPanel({ product, hasVariants }: { product: Product; hasVar
             ? "Ativo: disponível para novas vendas e encomendas."
             : "Arquivado: não aceita novas vendas nem encomendas. O histórico mantém-se."}
       </p>
+      {product.status === "draft" && variants ? <ReadinessChecklist variants={variants} /> : null}
       <div className="flex flex-wrap gap-2">
         {product.status === "draft" && canUpdate ? (
           <Button disabled={busy} onClick={() => void change("active", "Produto ativado.")}>
@@ -258,5 +298,39 @@ function ProductStatusPanel({ product, hasVariants }: { product: Product; hasVar
         onConfirm={remove}
       />
     </section>
+  );
+}
+
+/** What is still missing before the product can be activated. */
+function ReadinessChecklist({ variants }: { variants: Variant[] }) {
+  const active = variants.filter((variant) => variant.status === "active");
+  const withoutPrice = active.filter((variant) => variant.priceCents <= 0);
+
+  const items = [
+    { done: active.length > 0, text: "Pelo menos uma variação ativa" },
+    {
+      done: active.length > 0 && withoutPrice.length === 0,
+      text:
+        withoutPrice.length > 0
+          ? `Preço superior a zero em todas as variações ativas (faltam ${withoutPrice.length})`
+          : "Preço superior a zero em todas as variações ativas",
+    },
+  ];
+
+  return (
+    <div className="rounded-lg border border-border bg-background p-3">
+      <p className="text-sm font-medium text-foreground">Para ativar o produto</p>
+      <ul className="mt-2 space-y-1 text-sm">
+        {items.map((item) => (
+          <li key={item.text} className="flex items-center gap-2 text-muted-foreground">
+            <span aria-hidden>{item.done ? "✔" : "○"}</span>
+            <span>
+              {item.text}
+              <span className="sr-only">{item.done ? " — cumprido" : " — em falta"}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

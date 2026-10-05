@@ -4,26 +4,47 @@ import { requireActionServer } from "@/lib/auth/server-guards";
 import { cleanSearch, denied, fail, rangeOf, type Page, type Result } from "@/lib/server-utils";
 
 import {
+  categoryAttributesSchema,
   idSchema,
   listProductsSchema,
   productFormSchema,
   setProductStatusSchema,
   updateProductSchema,
 } from "./schemas";
-import type { Offer, Product, ProductListItem, ProductRef, ProductStatus } from "./types";
+import type {
+  CategoryAttribute,
+  Offer,
+  Product,
+  ProductLink,
+  ProductListItem,
+  ProductRef,
+  ProductStatus,
+} from "./types";
+
+type Caller = NonNullable<Awaited<ReturnType<typeof requireActionServer>>>;
+
+const hasAction = async (caller: Caller, action: string) =>
+  (await caller.supabase.rpc("has_action", { p_action: action })).data === true;
 
 const countOf = (value: unknown) => {
   const first = Array.isArray(value) ? (value[0] as { count?: number } | undefined) : undefined;
   return first?.count ?? 0;
 };
 
-const ref = (value: unknown): ProductRef | null => {
-  const row = (Array.isArray(value) ? value[0] : value) as { id: string; name: string } | null;
-  return row ? { id: row.id, name: row.name } : null;
+const link = (value: unknown): ProductLink | null => {
+  const row = (Array.isArray(value) ? value[0] : value) as {
+    id: string;
+    name: string;
+    status: string;
+  } | null;
+  return row ? { id: row.id, name: row.name, status: row.status } : null;
 };
 
 const SELECT =
-  "id, name, description, customization_notes, offer, status, product_categories(id, name), collections(id, name)";
+  "id, name, description, customization_notes, offer, status, product_categories(id, name, status), collections(id, name, status), product_attribute_usage(attribute_id)";
+
+const LIST_SELECT =
+  "id, name, description, customization_notes, offer, status, product_categories(id, name, status), collections(id, name, status), product_variants(count)";
 
 const toProduct = (row: Record<string, unknown>): Product => ({
   id: row["id"] as string,
@@ -32,8 +53,11 @@ const toProduct = (row: Record<string, unknown>): Product => ({
   customizationNotes: row["customization_notes"] as string | null,
   offer: row["offer"] as Offer,
   status: row["status"] as ProductStatus,
-  category: ref(row["product_categories"]),
-  collection: ref(row["collections"]),
+  category: link(row["product_categories"]),
+  collection: link(row["collections"]),
+  attributeIds: ((row["product_attribute_usage"] ?? []) as { attribute_id: string }[]).map(
+    (item) => item.attribute_id,
+  ),
 });
 
 export const listProducts = createServerFn({ method: "GET" })
@@ -42,24 +66,66 @@ export const listProducts = createServerFn({ method: "GET" })
     const caller = await requireActionServer("products.view");
     if (!caller) return denied;
 
+    const seeVariants = await hasAction(caller, "variants.view");
     const [from, to] = rangeOf(data.page, data.pageSize);
+
     let query = caller.supabase
       .from("products")
-      .select(`${SELECT}, product_variants(count)`, { count: "exact" })
+      .select(LIST_SELECT, { count: "exact" })
       .order("name")
       .order("id")
       .range(from, to);
 
     if (data.status !== "all") query = query.eq("status", data.status);
     if (data.categoryId) query = query.eq("category_id", data.categoryId);
+    if (data.collectionId) query = query.eq("collection_id", data.collectionId);
+    if (data.offer) query = query.eq("offer", data.offer);
+
+    // Search by product name or, for people who can see variations, by SKU.
     const search = cleanSearch(data.search);
-    if (search) query = query.ilike("name", `%${search}%`);
+    if (search) {
+      let skuMatches: string[] = [];
+      if (seeVariants) {
+        const { data: variants } = await caller.supabase
+          .from("product_variants")
+          .select("product_id")
+          .ilike("sku", `%${search}%`)
+          .limit(200);
+        skuMatches = [...new Set((variants ?? []).map((row) => row.product_id as string))];
+      }
+      query = query.or(
+        skuMatches.length > 0
+          ? `name.ilike.%${search}%,id.in.(${skuMatches.join(",")})`
+          : `name.ilike.%${search}%`,
+      );
+    }
 
     const { data: rows, count, error } = await query;
     if (error) return fail(error, "Não foi possível carregar os produtos.");
 
-    const seeVariants =
-      (await caller.supabase.rpc("has_action", { p_action: "variants.view" })).data === true;
+    // Price range of the active variations of the products on this page.
+    const ranges = new Map<string, { min: number; max: number }>();
+    if (seeVariants && rows.length > 0) {
+      const { data: prices } = await caller.supabase
+        .from("product_variants")
+        .select("product_id, price_cents")
+        .eq("status", "active")
+        .in(
+          "product_id",
+          rows.map((row) => row.id as string),
+        );
+      for (const price of prices ?? []) {
+        const id = price.product_id as string;
+        const cents = price.price_cents as number;
+        const current = ranges.get(id);
+        ranges.set(
+          id,
+          current
+            ? { min: Math.min(current.min, cents), max: Math.max(current.max, cents) }
+            : { min: cents, max: cents },
+        );
+      }
+    }
 
     return {
       ok: true,
@@ -67,6 +133,7 @@ export const listProducts = createServerFn({ method: "GET" })
       rows: rows.map((row) => ({
         ...toProduct(row),
         variantCount: seeVariants ? countOf(row.product_variants) : null,
+        priceRange: ranges.get(row.id as string) ?? null,
       })),
     };
   });
@@ -93,6 +160,50 @@ export const listProductFormOptions = createServerFn({ method: "GET" }).handler(
   },
 );
 
+/** Every category and collection (not only the active ones), for the list filters. */
+export const listProductFilters = createServerFn({ method: "GET" }).handler(
+  async (): Promise<Result<{ categories: ProductRef[]; collections: ProductRef[] }>> => {
+    const caller = await requireActionServer("products.view");
+    if (!caller) return denied;
+
+    const [categories, collections] = await Promise.all([
+      caller.supabase.from("product_categories").select("id, name").order("name"),
+      caller.supabase.from("collections").select("id, name").order("name"),
+    ]);
+    if (categories.error) return fail(categories.error);
+
+    const toRefs = (rows: { id: unknown; name: unknown }[] | null) =>
+      (rows ?? []).map((row) => ({ id: row.id as string, name: row.name as string }));
+    return { ok: true, categories: toRefs(categories.data), collections: toRefs(collections.data) };
+  },
+);
+
+/** Active attributes of a category: what a product of that category can use. */
+export const listCategoryAttributes = createServerFn({ method: "GET" })
+  .validator(categoryAttributesSchema)
+  .handler(async ({ data }): Promise<Result<{ attributes: CategoryAttribute[] }>> => {
+    const caller = await requireActionServer("products.view");
+    if (!caller) return denied;
+
+    const { data: rows, error } = await caller.supabase
+      .from("product_attributes")
+      .select("id, name, required, product_attribute_options(count)")
+      .eq("category_id", data.categoryId)
+      .eq("status", "active")
+      .order("sort_order");
+    if (error) return fail(error);
+
+    return {
+      ok: true,
+      attributes: rows.map((row) => ({
+        id: row.id as string,
+        name: row.name as string,
+        required: row.required as boolean,
+        optionCount: countOf(row.product_attribute_options),
+      })),
+    };
+  });
+
 export const getProduct = createServerFn({ method: "GET" })
   .validator(idSchema)
   .handler(async ({ data }): Promise<Result<{ product: Product; variantCount: number | null }>> => {
@@ -108,8 +219,7 @@ export const getProduct = createServerFn({ method: "GET" })
     if (error) return fail(error, "Não foi possível carregar o produto.");
     if (!row) return { ok: false, message: "Produto não encontrado." };
 
-    const seeVariants =
-      (await caller.supabase.rpc("has_action", { p_action: "variants.view" })).data === true;
+    const seeVariants = await hasAction(caller, "variants.view");
     return {
       ok: true,
       product: toProduct(row),
@@ -123,21 +233,19 @@ export const createProduct = createServerFn({ method: "POST" })
     const caller = await requireActionServer("products.create");
     if (!caller) return denied;
 
-    const { data: row, error } = await caller.supabase
-      .from("products")
-      .insert({
-        name: data.name,
-        category_id: data.categoryId,
-        collection_id: data.collectionId ?? null,
-        offer: data.offer,
-        description: data.description ?? null,
-        customization_notes: data.customizationNotes ?? null,
-      })
-      .select("id")
-      .single();
+    // One transaction: the product (always a draft) and the attributes it uses.
+    const { data: id, error } = await caller.supabase.rpc("create_product", {
+      p_name: data.name,
+      p_category: data.categoryId,
+      p_collection: data.collectionId ?? null,
+      p_offer: data.offer,
+      p_description: data.description ?? null,
+      p_notes: data.customizationNotes ?? null,
+      p_attribute_ids: data.attributeIds,
+    });
 
     if (error) return fail(error);
-    return { ok: true, id: row.id as string };
+    return { ok: true, id: id as string };
   });
 
 export const updateProduct = createServerFn({ method: "POST" })
@@ -146,21 +254,18 @@ export const updateProduct = createServerFn({ method: "POST" })
     const caller = await requireActionServer("products.update");
     if (!caller) return denied;
 
-    const { data: rows, error } = await caller.supabase
-      .from("products")
-      .update({
-        name: data.name,
-        category_id: data.categoryId,
-        collection_id: data.collectionId ?? null,
-        offer: data.offer,
-        description: data.description ?? null,
-        customization_notes: data.customizationNotes ?? null,
-      })
-      .eq("id", data.id)
-      .select("id");
+    const { error } = await caller.supabase.rpc("update_product", {
+      p_id: data.id,
+      p_name: data.name,
+      p_category: data.categoryId,
+      p_collection: data.collectionId ?? null,
+      p_offer: data.offer,
+      p_description: data.description ?? null,
+      p_notes: data.customizationNotes ?? null,
+      p_attribute_ids: data.attributeIds ?? null,
+    });
 
     if (error) return fail(error);
-    if (!rows?.length) return { ok: false, message: "Produto não encontrado." };
     return { ok: true };
   });
 

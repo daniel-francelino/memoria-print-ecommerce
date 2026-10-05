@@ -1,5 +1,7 @@
 # Prints Personalizados & Autorais — Análise e Plano para a Landing Page
 
+> **Referência histórica.** O diagnóstico abaixo descreve uma versão anterior, não uma lista de trabalho atual. Em 5 de outubro de 2026, `src/routes/index.tsx` já compõe secções de percursos, personalizados, coleções e feiras através de `src/components/home/`. Consultar o código antes de reutilizar propostas. Regras de marca em AGENTS.md e no Brand Book; gestão atual em [Módulos](modulos.md).
+
 > Documento de trabalho. Objetivo: servir de base para implementar (1) o reposicionamento de produto em torno de **prints autorais** e **prints personalizados**, e (2) o ajuste visual da landing page para um registo mais **artesanal** e menos **"premium"/DTC**.
 >
 > Não substitui o [Brand Book](brand_book/brand_book.html) — a voz, a paleta e a tipografia da marca mantêm-se exatamente como estão definidas ali. Este documento cobre o que o Brand Book não cobre (a oferta de produto) e traduz princípios do Brand Book em decisões concretas para `src/routes/index.tsx` e `src/styles.css`, que hoje não os aplicam.

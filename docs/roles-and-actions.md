@@ -1,6 +1,6 @@
 # Backoffice Memoria Print — Roles e ações (permissões)
 
-> Documento de implementação. Substitui o modelo de dois roles fixos (`admin` / `operator`) descrito em [authentication.md](authentication.md) por um modelo de **roles configuráveis**, formados por **ações**. Mantém-se tudo o resto da autenticação (registo, aprovação interna, estados da conta).
+> Documento de implementação. Descreve o modelo atual de **roles configuráveis**, formados por **ações**, usado em [Autenticação](authentication.md). Mantém-se tudo o resto da autenticação (registo, aprovação interna, estados da conta).
 
 ## 1. Objetivo
 
@@ -36,11 +36,16 @@ Porquê o catálogo de ações fixo: cada ação corresponde a algo que o códig
 
 ## 4. Catálogo de ações
 
+Estado local: categorias, coleções e variações têm migração e integração em desenvolvimento. A etiqueta «proposta» nas tabelas descreve o contrato do módulo, não ausência absoluta de código. Confirmar a cobertura em `ACTION_KEYS`, SQL e interface por entrega; ver [Documentação](README.md).
+
 Convenção: `modulo.verbo`, em inglês. `view` = ver; as restantes escrevem. Os nomes abaixo são a proposta inicial; cada módulo acrescenta as suas quando for implementado.
 
 | Módulo | Ações |
 |---|---|
 | **Produtos** | `products.view`, `products.create`, `products.update`, `products.delete` |
+| **Categorias** (ver [categorias.md](categorias.md)) | `categories.view`, `categories.create`, `categories.update`, `categories.delete` |
+| **Coleções** (ver [colecoes.md](colecoes.md)) | `collections.view`, `collections.create`, `collections.update`, `collections.delete` |
+| **Variações** (ver [variacoes.md](variacoes.md)) | `variants.view`, `variants.create`, `variants.update`, `variants.delete` |
 | **Preços e custos** | `costs.view` (ver custo unitário e margem), `prices.update` |
 | **Stock** | `stock.view`, `stock.adjust` (entradas, saídas e ajustes), `stock.manage_items` |
 | **Clientes** | `customers.view`, `customers.create`, `customers.update`, `customers.delete` |
@@ -84,6 +89,8 @@ O `operator` **não** tem `costs.view`, `reports.*`, `expenses.*`, `data.export`
 
 ## 7. Modelo de dados
 
+Excertos explicativos; a fonte executável é `supabase/migrations/20261005000000_auth_profiles.sql`. Não usar estes excertos como migração adicional. O catálogo em desenvolvimento exige sincronização entre SQL, `ACTION_KEYS`, políticas e interface; ver [revisão](revisao-documentacao.md).
+
 ```sql
 create table roles (
   id          uuid primary key default gen_random_uuid(),
@@ -109,9 +116,7 @@ create table role_actions (
   primary key (role_id, action_key)
 );
 
-alter table profiles
-  add column role_id uuid references roles (id),
-  drop column role;                       -- substitui o enum app_role
+-- profiles já nasce com role_id na migração atual; não executar ALTER sobre um modelo antigo.
 
 create table role_audit (
   id         bigint generated always as identity primary key,
@@ -174,7 +179,7 @@ create policy "create sales" on sales    for insert with check (has_action('sale
 create policy "read costs"   on expenses for select using (has_action('expenses.view'));
 ```
 
-Dados sensíveis dentro de tabelas partilhadas (por exemplo, `unit_cost` em `product_variants`, que o `operator` não deve ver) resolvem-se com **colunas protegidas por vista**: o cliente lê de uma vista que só devolve o custo a quem tem `costs.view`.
+Custos não podem ficar acessíveis através de tabelas de leitura geral. A migração local de catálogo separa-os em `product_variant_costs`, protegida por `costs.view`. Uma vista filtrada só protege dados se o acesso direto à origem também estiver restringido. Histórico, filtros e exportações seguem a mesma regra.
 
 ## 8. Na aplicação
 
@@ -197,7 +202,7 @@ type AuthState = {
 |---|---|
 | `can(auth, "sales.create")` | Verificação pontual no código |
 | `<Can action="orders.cancel">…</Can>` | Mostrar/esconder partes do ecrã |
-| `requireAction(context, "reports.view")` | Guard em `beforeLoad` de rotas: redireciona para `/admin` se faltar a ação |
+| `requireAction(context, "reports.view")` | Guard em `beforeLoad` de rotas: recusa acesso se faltar a ação; consultar o guard para o destino de erro |
 | `requireActionServer("expenses.create")` | Dentro de *server functions*: devolve erro claro antes de tocar na base de dados |
 
 O menu lateral mostra apenas as secções para as quais a pessoa tem a ação `*.view`.
@@ -257,6 +262,28 @@ A autenticação usa hoje o enum `app_role` e `has_role('admin')`. Como a migra�
 - [ ] O `operator` pré-criado não vê custos, lucro, despesas nem utilizadores.
 
 ## 12. Questões em aberto
+
+### Ações adicionais propostas nos módulos 4 a 7
+
+As especificações de [Vendas](vendas.md), [Pagamentos](pagamentos.md) e [Custos](custos.md) propõem as ações abaixo. Ainda não constam do catálogo em código ou das migrações; implementar também dependências e políticas antes de disponibilizar os fluxos. Não atribuir automaticamente ao perfil Operação.
+
+| Ação proposta | Dependências | Finalidade |
+|---|---|---|
+| `sales.update_customer` | `sales.view`, `customers.view` | Associar cliente a venda inicialmente anónima, com auditoria |
+| `payments.refund` | `payments.view` | Registar dinheiro efetivamente reembolsado |
+| `payments.record_overpayment` | `payments.register` | Registar exceção de recebimento real em excesso |
+| `costs.manage` | `costs.view` | Apurar e rever custos de produção e taxas internas |
+| `expenses.pay` | `expenses.view` | Registar liquidações e devoluções de fornecedores |
+
+Nesta proposta, `payments.delete` significa estornar um lançamento errado, sem eliminação física; `expenses.delete` permite anular despesas confirmadas; `sales.void` cobre anulação e devolução comercial. A geração automática de venda na conclusão de OS é efeito controlado de `orders.change_status`, sem conceder edição ou leitura de vendas. Estas semânticas devem ser refletidas nas descrições das ações quando os módulos forem implementados.
+
+### Ações propostas para a Biblioteca multimédia
+
+A [Biblioteca multimédia](biblioteca-multimedia.md) propõe `media.view`, `media.upload`, `media.update`, `media.delete` e `media.publish`. Todas as escritas dependem de `media.view`; carregar uma nova versão exige também `media.upload`. Ainda exigem implementação em catálogo, tipos, migrações e políticas. `media.publish` só fica disponível com a integração de publicação.
+
+Estas ações não substituem permissões dos módulos: associar exige escrita no destino; ler ficheiro privado exige leitura da origem. Consultar ficheiros já associados numa ficha usa a permissão dessa ficha sem exigir navegação na biblioteca. Aprovação, comprovativos e outras referências históricas não podem ser apagados através da gestão de ficheiros. A especificação define o mapeamento completo e limites do seletor.
+
+### Questões gerais de perfis
 
 1. Uma pessoa deve poder ter **mais de um role** ao mesmo tempo, ou um só chega? (Este documento assume um só; várias permissões somam-se criando um role novo.)
 2. Precisamos de **exceções por pessoa** (dar ou retirar uma ação a um utilizador específico) ou apenas roles?

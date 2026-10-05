@@ -135,7 +135,7 @@ export const getVariantAttributes = createServerFn({ method: "GET" })
       const { data: product, error } = await caller.supabase
         .from("products")
         .select(
-          "id, name, status, product_categories(product_attributes(id, name, required, status, sort_order, product_attribute_options(id, name, short_code, status, sort_order)))",
+          "id, name, status, product_attribute_usage(product_attributes(id, name, required, status, sort_order, product_attribute_options(id, name, short_code, status, sort_order)))",
         )
         .eq("id", data.id)
         .maybeSingle();
@@ -157,13 +157,14 @@ export const getVariantAttributes = createServerFn({ method: "GET" })
           sort_order: number;
         }[];
       };
-      const category = (
-        Array.isArray(product.product_categories)
-          ? product.product_categories[0]
-          : product.product_categories
-      ) as { product_attributes: RawAttr[] } | null;
+      // Only the attributes this product uses (chosen on its ficha).
+      const used = (product.product_attribute_usage ?? []) as unknown as {
+        product_attributes: RawAttr | null;
+      }[];
 
-      const attributes = (category?.product_attributes ?? [])
+      const attributes = used
+        .map((item) => item.product_attributes)
+        .filter((attribute): attribute is RawAttr => attribute !== null)
         .sort((a, b) => a.sort_order - b.sort_order)
         .map((attribute) => ({
           id: attribute.id,

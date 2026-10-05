@@ -23,16 +23,18 @@ Um produto personalizado não exige criar uma variação por cliente: usa uma va
 
 ## Dados
 
+Uma variação pode ter uma imagem editorial específica, selecionada através da [Biblioteca multimédia](biblioteca-multimedia.md), com referência a versão e texto alternativo próprios. Sem imagem específica, usar a principal do produto. Alterar esta associação exige `variants.create/update` e as permissões de seleção/upload aplicáveis; não altera a galeria do produto nem outras variações.
+
 | Campo | Regra |
 |---|---|
 | Produto | Obrigatório; **não muda** depois de a variação ser criada |
 | Opções | Uma opção ativa por cada atributo que o produto usa, vindas da categoria do produto |
 | SKU | Obrigatório e único; ver normalização abaixo |
-| Preço de venda | Em cêntimos, nunca negativo; zero só em rascunho; superior a zero para ativar |
+| Preço de venda | Em cêntimos, nunca negativo; zero só em preparação/inativa; superior a zero para ativar |
 | Custo unitário estimado | Opcional; em cêntimos, nunca negativo; **vazio significa «desconhecido», não zero** |
 | Fornecimento | Stock ou por encomenda |
 | Prazo estimado | Dias úteis; obrigatório e positivo quando é por encomenda |
-| Estado | Ativa ou inativa |
+| Estado | Ativa ou inativa; a preparação usa inativa, sem terceiro estado «rascunho» |
 | Nome apresentado | Derivado das opções, pela ordem dos atributos (ex.: «A4 / mate / sem moldura»); não editável |
 
 Texto de ajuda junto aos campos indica formatos e limites (SKU com 3 a 40 caracteres, letras, números e hífens, por exemplo — a confirmar com a marca).
@@ -50,7 +52,7 @@ Também é possível **acrescentar uma variação isolada** (por exemplo, um nov
 
 ## Ativação e ciclo de vida
 
-- **Ativar o produto** ([Produtos](produtos.md)) exige pelo menos uma variação **ativa** e preço superior a zero em **todas** as variações ativas; as por encomenda exigem prazo positivo. Variações em rascunho podem ficar com preço por preencher.
+- **Ativar o produto** ([Produtos](produtos.md)) exige pelo menos uma variação **ativa** e preço superior a zero em **todas** as variações ativas; as por encomenda exigem prazo positivo. Variações inativas em preparação podem ficar com preço por preencher; a representação persistida deve ser explicitada no contrato da implementação.
 - **Inativar** uma variação impede novas vendas/encomendas dela e preserva a consulta e a conclusão das existentes. Avisar se há stock ou operações pendentes. Não elimina quantidades.
 - **Reativar** exige que as opções que usa continuem ativas e que o SKU continue único.
 - **Eliminar** só é possível para variações **sem histórico**: sem encomendas, vendas, item de stock com movimentos ou reservas. Caso contrário, inativar.
@@ -103,18 +105,18 @@ Usar identificadores estáveis e datas de criação/alteração. Restrições de
 
 ## Permissões
 
-Ações propostas, ainda por acrescentar ao catálogo de [roles e ações](roles-and-actions.md). As ações `prices.update` e `costs.view` já existem e mantêm-se.
+Ações previstas na migração local de catálogo; validar integração entre catálogo de ações, políticas e interface antes da entrega. Ver [estado observado](README.md). As ações `prices.update` e `costs.view` mantêm-se.
 
 | Ação | Aplicação proposta |
 |---|---|
 | `variants.view` | Consultar variações (sem custos); exige `products.view` |
 | `variants.create` | Criar e gerar variações |
-| `variants.update` | Editar SKU, opções (enquanto sem histórico), fornecimento, prazo; ativar |
-| `variants.delete` | Inativar/reativar variações e eliminar as elegíveis; não pode ser contornado através de uma edição de estado |
+| `variants.update` | Editar SKU, opções (enquanto sem histórico), fornecimento e prazo |
+| `variants.delete` | Ativar/inativar/reativar variações e eliminar as elegíveis; não pode ser contornado através de uma edição de estado |
 | `prices.update` | Definir ou alterar preço e custo estimado, em conjunto com criar/editar |
 | `costs.view` | Ver custos; exigida também para os editar |
 
-Cada ação de escrita exige `variants.view`. Sem `prices.update`, o rascunho pode ficar com preço por preencher. O servidor valida as permissões em cada operação, para além do menu e das rotas.
+Cada ação de escrita exige `variants.view`. Sem `prices.update`, o rascunho pode ficar com preço por preencher. Criar uma variação inativa exige `variants.create`; criá-la já ativa exige também `variants.delete`. O servidor valida as permissões em cada operação, para além do menu e das rotas.
 
 ## Critérios de aceitação
 
@@ -129,3 +131,18 @@ Cada ação de escrita exige `variants.view`. Sem `prices.update`, o rascunho po
 - Mudar o fornecimento de stock para encomenda com stock ou reservas exige resolvê-los primeiro.
 - Dois utilizadores a editar a mesma variação: o segundo a guardar é avisado do conflito.
 - Sem `costs.view`, nenhum custo aparece nas respostas do servidor; sem `prices.update`, não é possível alterar preços, também por chamada direta ao servidor.
+
+## Estado da implementação
+
+CRUD básico implementado (`supabase/migrations/20261005000300_catalog.sql`; rotas `/admin/variants`, `/admin/variants/new` e `/admin/variants/$variantId`, mais a secção «Variações» na ficha do produto).
+
+| Feito | Ainda não |
+|---|---|
+| Lista global paginada (pesquisa por SKU; filtros por estado e fornecimento); criar e editar numa única transação (`save_variant`) | Gerador de combinações com pré-visualização e criação em lote |
+| SKU único sem distinguir maiúsculas, combinação única por produto (assinatura canónica), «Padrão» sem opções, validação das opções (da categoria do produto, uma por atributo) | Edição em lote de preços e fornecimento |
+| Preço em cêntimos (exige `prices.update`); **custo numa tabela própria** que o RLS esconde sem `costs.view`; vazio = desconhecido | Pesquisa por produto/opção e filtros por categoria e coleção |
+| Fornecimento stock/por encomenda com prazo obrigatório; inativar/reativar (`variants.delete`) e eliminar | Item de stock ligado à variação (depende do módulo Stock) |
+| Edição simultânea: verificação de versão | Bloquear a edição das opções quando existir histórico (depende de Encomendas/Vendas) |
+| Histórico de alterações (preço, custo, SKU, fornecimento, estado) com autor e data; o de custos só com `costs.view` | — |
+
+Para poder criar variações foi preciso criar também a tabela `products` e um **CRUD mínimo de Produtos** (ver [Produtos](produtos.md)).

@@ -113,6 +113,8 @@ export const listProductsSchema = z.object({
   ...pageParams,
   status: z.enum(["all", "draft", "active", "archived"]),
   categoryId: id.optional(),
+  collectionId: id.optional(),
+  offer: z.enum(["authorial", "custom"]).optional(),
 });
 
 export const productFormSchema = z.object({
@@ -122,9 +124,16 @@ export const productFormSchema = z.object({
   offer: z.enum(["authorial", "custom"]),
   description: optionalText(2000),
   customizationNotes: optionalText(1000),
+  /** Attributes that tell the variations apart (required ones are always added). */
+  attributeIds: z.array(id).max(20),
 });
 
-export const updateProductSchema = productFormSchema.extend({ id });
+/** `attributeIds` is left out when the set is locked (the product already has variations). */
+export const updateProductSchema = productFormSchema
+  .omit({ attributeIds: true })
+  .extend({ id, attributeIds: z.array(id).max(20).optional() });
+
+export const categoryAttributesSchema = z.object({ categoryId: id });
 
 export const setProductStatusSchema = z.object({
   id,

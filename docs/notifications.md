@@ -17,7 +17,7 @@
 
 1. **Acionável**: cada notificação leva diretamente ao registo em causa (encomenda, feira, stock…).
 2. **Sem duplicados**: o mesmo aviso não se repete a cada verificação (chave de deduplicação).
-3. **Autocorrige-se**: quando o problema resolve-se (encomenda entregue, stock reposto), o aviso deixa de ser relevante e é arquivado.
+3. **Autocorrige-se**: quando o problema resolve-se (encomenda entregue, stock reposto), o aviso deixa de ser relevante e é resolvido.
 4. **Controlável**: cada pessoa pode ligar/desligar tipos de aviso e ajustar antecedências.
 5. **Segura**: cada utilizador só lê as suas próprias notificações (RLS) e só as recebe se tiver a ação correspondente.
 
@@ -30,17 +30,17 @@ Cada tipo exige uma **ação** (de [roles-and-actions.md](roles-and-actions.md))
 | `access.requested` | Alguém cria conta e confirma email | `users.approve` | Evento (trigger) | Imediato |
 | `order.due_soon` | Entrega de encomenda a aproximar-se | `orders.view` | Agendado | 3 dias e no próprio dia |
 | `order.overdue` | Prazo de entrega ultrapassado e encomenda não entregue | `orders.view` | Agendado | Diário até resolver |
-| `order.approval_pending` | Encomenda parada em «Aprovação» há N dias | `orders.view` | Agendado | 3 dias |
-| `payment.overdue` | Valor pendente há mais de N dias | `payments.view` | Agendado | 7 dias |
+| `order.approval_pending` | Versão de arte à espera de aprovação há N dias | `orders.view` | Agendado | 3 dias |
+| `payment.overdue` | Prestação vencida e não liquidada há N dias | `payments.view` | Agendado | 7 dias |
 | `supply.arriving` | Chegada de material prevista a aproximar-se | `supply.view` | Agendado | 2 dias e no próprio dia |
 | `supply.late` | Material previsto e não recebido | `supply.view` | Agendado | Dia seguinte |
-| `stock.low` | Quantidade desce ao mínimo ou abaixo | `stock.view` | Evento (trigger) | Imediato |
+| `stock.low` | Disponível (físico menos reservado) desce ao mínimo ou abaixo | `stock.view` | Evento (trigger) | Imediato |
 | `fair.upcoming` | Feira a aproximar-se | `fairs.view` | Agendado | 14 e 3 dias |
 | `fair.packing_pending` | Lista do que levar por fechar perto da feira | `fairs.update` | Agendado | 2 dias antes |
 | `calendar.reminder` | Lembrete criado à mão num compromisso | Quem o criou | Agendado | Definida no compromisso |
 | `data.backup_due` | Passou o intervalo sem exportar uma cópia | `data.export` | Agendado | Mensal |
 
-Os tipos, ações exigidas e antecedências padrão ficam num **catálogo** (`notification_kinds`), semeado pelas migrações como as ações. Cada módulo acrescenta os seus quando for implementado. **O `admin` recebe todos os tipos** (tem todas as ações).
+Os tipos, ações exigidas e antecedências padrão ficam num **catálogo** (`notification_kinds`), semeado pelas migrações como as ações. Cada módulo acrescenta os seus quando for implementado. **O `admin` é elegível para tipos gerais**, respeitando preferências e disponibilidade. Lembretes pessoais são enviados apenas ao criador, com acesso ao compromisso, mesmo quando existem outros administradores.
 
 Cada notificação tem ainda uma **gravidade**: `info`, `warning` (a requerer atenção) ou `urgent` (atraso/risco). Define a cor e a ordenação, dentro da paleta da marca.
 
@@ -48,23 +48,20 @@ Cada notificação tem ainda uma **gravidade**: `info`, `warning` (a requerer at
 
 ### Ciclo de vida
 
-```
-Criada (não lida) ──▶ Lida ──▶ Arquivada (automático ao fim de 90 dias)
-        │                         ▲
-        └─▶ Adiada (snoozed) ──────┘  volta a aparecer quando chega a data
-        └─▶ Resolvida (automático)    o motivo deixou de existir
-```
+O estado persistido é `active` ou `resolved`. Leitura (`read_at`) e adiamento (`snoozed_until`) são campos independentes, não estados adicionais. A interface pode agrupar notificações lidas, adiadas e resolvidas sem inventar um estado SQL «arquivado».
 
-- **Lida**: ao abrir a notificação (ou marcar como lida).
-- **Adiar**: «Lembrar amanhã» / «daqui a 1 semana»; reaparece como não lida na data escolhida.
-- **Resolvida automaticamente**: quando a origem muda (encomenda entregue, stock reposto, pagamento recebido, pedido de acesso decidido), a notificação passa a `resolved` e deixa de contar como pendente.
-- **Limpeza**: notificações lidas/resolvidas com mais de 90 dias são apagadas por rotina agendada.
+- Abrir/marcar como lida define `read_at`.
+- Adiar coloca `read_at` a nulo e define a data; volta a aparecer quando essa data chega, sem precisar de uma rotina para a reativar.
+- Resolver a origem muda o estado para `resolved`, sem alterar a operação de negócio.
+- A limpeza atual elimina notificações criadas há mais de 90 dias se lidas ou resolvidas. Antes de ativar avisos comerciais de longa duração, preservar uma chave de ciclo fora da linha eliminada ou restringir a limpeza: apagar um aviso ativo lido pode permitir recriá-lo no próximo scanner.
 
 ### Deduplicação
 
 Cada notificação tem uma `dedupe_key` única por utilizador (por exemplo `order.due_soon:<order_id>:3d`). Se a verificação voltar a encontrar a mesma situação, **não cria outra**. Uma situação nova (ex.: prazo da encomenda alterado) gera uma chave diferente.
 
 ### Quem recebe
+
+Para os módulos futuros, verificar também acesso ao registo de origem na geração e leitura, sobretudo compromissos pessoais. A infraestrutura atual por ação/tipo não deve ser considerada suficiente para esses âmbitos sem a integração adicional. Uma falha ou falta de permissão resolve-se sem revelar títulos, contagens ou links privados.
 
 No momento de gerar, o sistema calcula os destinatários: **todas as contas aprovadas cujo role tem a ação exigida** pelo tipo e que **não desligaram** esse tipo nas preferências. Se as permissões de alguém mudarem, deixa de receber os novos avisos, e as já existentes que deixou de poder ver **ficam ocultas** (a leitura de notificações volta a verificar a ação).
 
@@ -110,7 +107,7 @@ Tom calmo e direto, sem urgência artificial.
 
 ## 6. Modelo de dados
 
-Nomes em inglês; interface em português.
+Nomes em inglês; interface em português. O SQL abaixo é explicativo; a migração `20261005000200_notifications.sql` é a fonte executável, com triggers, políticas e campos completos.
 
 ```sql
 create type notification_severity as enum ('info', 'warning', 'urgent');
@@ -123,7 +120,8 @@ create table notification_kinds (
   required_action text not null references actions (key),
   severity        notification_severity not null default 'info',
   default_lead_days int[],                       -- {3,0}; null para tipos de evento
-  schedulable     boolean not null default false
+  schedulable     boolean not null default false,
+  available       boolean not null default false
 );
 
 create table notifications (
@@ -172,7 +170,7 @@ As notificações são **criadas só por funções `security definer`** (trigger
 Funções na base de dados disparam no momento da alteração:
 
 - `profiles` passa a `pending` e confirmou o email → `access.requested`.
-- `stock_movements` faz a quantidade ficar `<= min_quantity` → `stock.low` (chave com o item e o «ciclo» de stock, para só voltar a avisar depois de o stock ser reposto).
+- Movimentos, reservas, libertações ou alteração do mínimo deixam o disponível `<= min_quantity` → `stock.low`. Chave por item e ciclo; só abrir novo ciclo depois de resolver a falta de disponibilidade.
 - Origem resolvida (encomenda `delivered`, pagamento completo, perfil decidido…) → marca as notificações ligadas como `resolved`.
 
 ### 7.2 Por rotina agendada
@@ -183,7 +181,7 @@ Uma função `generate_due_notifications()` corre **uma vez por dia** (e opciona
 2. Calcula os destinatários (secção 4) e respetivas preferências.
 3. Insere com `on conflict (user_id, dedupe_key) do nothing`.
 4. Marca como resolvidas as que já não se aplicam.
-5. Reativa as **adiadas** cuja data chegou.
+5. A interface volta a incluir avisos adiados quando termina `snoozed_until`; não altera o estado por agendamento.
 6. Apaga as lidas/resolvidas com mais de 90 dias.
 
 Alternativa à `pg_cron` (se o plano não a incluir): uma **Edge Function** do Supabase chamada por um agendador. A lógica fica igual.
