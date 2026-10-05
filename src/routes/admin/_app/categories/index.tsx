@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { Pencil, Plus, Shapes, Trash2 } from "lucide-react";
+import { Pencil, Plus, Save, Shapes, Trash2, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -20,6 +20,7 @@ import {
   Sheet,
   SheetContent,
   SheetDescription,
+  SheetFooter,
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
@@ -228,13 +229,13 @@ function CategoriesPage() {
       >
         <SheetContent
           overlayClassName="bg-argila/40"
-          className="w-full overflow-y-auto sm:max-w-xl"
+          className="flex h-full w-full flex-col gap-0 p-0 sm:max-w-xl"
           onCloseAutoFocus={(event) => {
             event.preventDefault();
             editorTrigger.current?.focus();
           }}
         >
-          <SheetHeader className="mb-6 pr-8 text-left">
+          <SheetHeader className="shrink-0 px-6 pb-6 pt-6 pr-14 text-left">
             <SheetTitle>{editor?.category ? "Editar categoria" : "Nova categoria"}</SheetTitle>
             <SheetDescription>
               {editor?.category
@@ -242,30 +243,46 @@ function CategoriesPage() {
                 : "Dê um nome ao tipo de objeto. Depois pode acrescentar atributos e opções na ficha."}
             </SheetDescription>
           </SheetHeader>
-          {editor ? (
-            <CategoryForm
-              key={editor.category?.id ?? "new"}
-              {...(editor.category ? { category: editor.category } : {})}
-              onSaved={saved}
-              onStateChange={setFormState}
-            />
-          ) : null}
-          <div className="mt-4 flex flex-wrap items-center gap-2">
-            <Button variant="outline" onClick={closeEditor} disabled={formState.busy}>
-              Cancelar
-            </Button>
-            {editor?.category ? (
-              <Button asChild variant="ghost" disabled={formState.busy}>
-                <Link
-                  to="/admin/categories/$categoryId"
-                  params={{ categoryId: editor.category.id }}
-                  disabled={formState.busy}
-                >
-                  Gerir atributos e opções
-                </Link>
-              </Button>
+          <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-6">
+            {editor ? (
+              <CategoryForm
+                id="category-editor-form"
+                key={editor.category?.id ?? "new"}
+                {...(editor.category ? { category: editor.category } : {})}
+                onSaved={saved}
+                onStateChange={setFormState}
+              />
             ) : null}
           </div>
+          <SheetFooter className="shrink-0 border-t border-border px-6 py-4 sm:justify-between sm:space-x-0">
+            <div>
+              {editor?.category ? (
+                <Button asChild variant="ghost" size="sm" disabled={formState.busy}>
+                  <Link
+                    to="/admin/categories/$categoryId"
+                    params={{ categoryId: editor.category.id }}
+                    disabled={formState.busy}
+                  >
+                    Gerir atributos e opções
+                  </Link>
+                </Button>
+              ) : null}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button variant="outline" onClick={closeEditor} disabled={formState.busy}>
+                <X aria-hidden="true" />
+                Cancelar
+              </Button>
+              <Button
+                type="submit"
+                form="category-editor-form"
+                disabled={formState.busy || (!!editor?.category && !formState.dirty)}
+              >
+                <Save aria-hidden="true" />
+                {formState.busy ? "A guardar…" : "Guardar"}
+              </Button>
+            </div>
+          </SheetFooter>
         </SheetContent>
       </Sheet>
       <ConfirmDialog

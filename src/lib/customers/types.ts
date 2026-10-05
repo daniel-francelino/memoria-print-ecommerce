@@ -1,0 +1,56 @@
+export type CustomerStatus = "active" | "archived";
+
+export const customerStatusLabels: Record<CustomerStatus, string> = {
+  active: "Ativo",
+  archived: "Arquivado",
+};
+
+export type Address = {
+  recipient: string;
+  line1: string;
+  line2: string;
+  postalCode: string;
+  city: string;
+  country: string;
+};
+
+export type Customer = {
+  id: string;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  address: Address;
+  sourceId: string | null;
+  sourceName: string | null;
+  sourceRef: string | null;
+  notes: string | null;
+  status: CustomerStatus;
+  createdAt: string;
+};
+
+export type CustomerListItem = Pick<
+  Customer,
+  "id" | "name" | "email" | "phone" | "status" | "sourceName" | "createdAt"
+>;
+
+export type CustomerMatch = {
+  id: string;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  status: CustomerStatus;
+  matchedBy: "email" | "phone";
+};
+
+export type CustomerSource = { id: string; name: string };
+
+export type CustomerOrderSummary = {
+  id: string;
+  number: string;
+  status: string;
+  dueDate: string | null;
+  totalCents: number;
+};
+
+export const hasFullAddress = (address: Address) =>
+  !!(address.line1 && address.postalCode && address.city && address.country);

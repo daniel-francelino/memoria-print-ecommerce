@@ -17,11 +17,14 @@ export function CategoryForm({
   readOnly = false,
   onSaved,
   onStateChange,
+  id,
 }: {
   category?: { id: string; name: string; description: string | null };
   readOnly?: boolean;
   onSaved?: () => void | Promise<void>;
   onStateChange?: (state: { dirty: boolean; busy: boolean }) => void;
+  /** Lets a panel footer submit this form without duplicating the primary action. */
+  id?: string;
 }) {
   const router = useRouter();
   const form = useFormSubmit();
@@ -97,12 +100,7 @@ export function CategoryForm({
   }
 
   return (
-    <form
-      ref={form.formRef}
-      onSubmit={onSubmit}
-      noValidate
-      className="space-y-4 rounded-2xl border border-border bg-card p-5"
-    >
+    <form id={id} ref={form.formRef} onSubmit={onSubmit} noValidate className="space-y-4">
       <Field
         id="category-name"
         label="Nome"
@@ -138,12 +136,11 @@ export function CategoryForm({
       </div>
 
       <FormError message={form.error} />
-
-      {readOnly ? null : (
+      {!id && !readOnly ? (
         <Button type="submit" disabled={form.busy || (!!category && !dirty)}>
-          {form.busy ? "A guardar…" : category ? "Guardar alterações" : "Criar categoria"}
+          {form.busy ? "A guardar…" : "Guardar"}
         </Button>
-      )}
+      ) : null}
     </form>
   );
 }

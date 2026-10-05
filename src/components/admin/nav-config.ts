@@ -2,6 +2,8 @@ import type { LucideIcon } from "lucide-react";
 import {
   Bell,
   Boxes,
+  ClipboardList,
+  Contact,
   Images,
   KeyRound,
   Layers,
@@ -10,6 +12,7 @@ import {
   Shapes,
   ShieldCheck,
   Users,
+  Warehouse,
 } from "lucide-react";
 
 import type { FileRoutesByTo } from "@/routeTree.gen";
@@ -56,6 +59,14 @@ export const navigation: NavSection[] = [
       { title: "Produtos", icon: Package, to: "/admin/products", action: "products.view" },
       { title: "Variações", icon: Boxes, to: "/admin/variants", action: "variants.view" },
       { title: "Biblioteca multimédia", icon: Images, to: "/admin/media", action: "media.view" },
+    ],
+  },
+  {
+    label: "Operação",
+    items: [
+      { title: "Encomendas", icon: ClipboardList, to: "/admin/orders", action: "orders.view" },
+      { title: "Clientes", icon: Contact, to: "/admin/customers", action: "customers.view" },
+      { title: "Stock", icon: Warehouse, to: "/admin/stock", action: "stock.view" },
     ],
   },
   {

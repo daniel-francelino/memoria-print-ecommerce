@@ -1,0 +1,245 @@
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { toast } from "sonner";
+
+import { FormError } from "@/components/admin/auth-shell";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { can } from "@/lib/auth/actions";
+import { useAuth } from "@/lib/auth/use-auth";
+import {
+  createCustomer,
+  findCustomerMatches,
+  searchCustomers,
+} from "@/lib/customers/customers.functions";
+import { customerFormSchema } from "@/lib/customers/schemas";
+import type { CustomerMatch } from "@/lib/customers/types";
+
+import { DuplicateDialog } from "./duplicate-dialog";
+
+export type PickedCustomer = { id: string; name: string };
+
+/**
+ * Chooses an existing customer or creates a quick one (name, email, phone) without leaving the
+ * order being edited. Creating next to a similar contact asks before adding another record.
+ */
+export function CustomerPicker({
+  value,
+  onChange,
+  disabled = false,
+  error,
+}: {
+  value: PickedCustomer | null;
+  onChange: (customer: PickedCustomer) => void;
+  disabled?: boolean;
+  error?: string | undefined;
+}) {
+  const auth = useAuth();
+  const queryClient = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const debounced = useDebouncedValue(search.trim(), 300);
+  const [creating, setCreating] = useState(false);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [formError, setFormError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [matches, setMatches] = useState<CustomerMatch[] | null>(null);
+
+  const { data, isFetching } = useQuery({
+    queryKey: ["customer-picker", debounced],
+    queryFn: () => searchCustomers({ data: { search: debounced || undefined } }),
+    enabled: open,
+  });
+
+  const canCreate = can(auth, "customers.create");
+
+  function choose(customer: PickedCustomer) {
+    onChange(customer);
+    setOpen(false);
+    setCreating(false);
+    setSearch("");
+  }
+
+  async function create(duplicateReason?: string) {
+    setFormError(null);
+    const parsed = customerFormSchema.safeParse({ name, email, phone });
+    if (!parsed.success) {
+      setFormError(parsed.error.issues[0]?.message ?? "Dados inválidos.");
+      return;
+    }
+
+    setBusy(true);
+    const res = await createCustomer({
+      data: { ...parsed.data, ...(duplicateReason ? { duplicateReason } : {}) },
+    });
+    setBusy(false);
+    setMatches(null);
+
+    if (!res.ok) {
+      setFormError(res.message);
+      return;
+    }
+    toast.success("Cliente criado.");
+    await queryClient.invalidateQueries({ queryKey: ["customers"] });
+    choose({ id: res.id, name: parsed.data.name });
+    setName("");
+    setEmail("");
+    setPhone("");
+  }
+
+  async function submitNew() {
+    setFormError(null);
+    const parsed = customerFormSchema.safeParse({ name, email, phone });
+    if (!parsed.success) {
+      setFormError(parsed.error.issues[0]?.message ?? "Dados inválidos.");
+      return;
+    }
+    if (parsed.data.email || parsed.data.phone) {
+      const found = await findCustomerMatches({
+        data: {
+          ...(parsed.data.email ? { email: parsed.data.email } : {}),
+          ...(parsed.data.phone ? { phone: parsed.data.phone } : {}),
+        },
+      });
+      if (found.ok && found.matches.length > 0) {
+        setMatches(found.matches);
+        return;
+      }
+    }
+    await create();
+  }
+
+  return (
+    <div className="space-y-1.5">
+      <Label>
+        Cliente <span aria-hidden className="text-destructive">*</span>
+      </Label>
+      <div className="flex flex-wrap items-center gap-2">
+        <span
+          className="min-w-0 flex-1 truncate rounded-md border border-input bg-background px-3 py-2 text-sm"
+          aria-invalid={error ? true : undefined}
+        >
+          {value ? value.name : <span className="text-muted-foreground">Nenhum cliente escolhido</span>}
+        </span>
+        <Button type="button" variant="outline" disabled={disabled} onClick={() => setOpen(true)}>
+          {value ? "Alterar" : "Escolher cliente"}
+        </Button>
+      </div>
+      {error ? <p className="text-xs text-destructive">{error}</p> : null}
+
+      <Dialog open={open} onOpenChange={(next) => !busy && setOpen(next)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{creating ? "Novo cliente" : "Escolher cliente"}</DialogTitle>
+            <DialogDescription>
+              {creating
+                ? "Só o nome é obrigatório. Pode completar a ficha mais tarde."
+                : "Pesquise por nome, email ou telefone."}
+            </DialogDescription>
+          </DialogHeader>
+
+          {creating ? (
+            <div className="space-y-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="quick-name">Nome</Label>
+                <Input id="quick-name" value={name} maxLength={120} onChange={(e) => setName(e.target.value)} />
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="quick-email">Email</Label>
+                  <Input id="quick-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="quick-phone">Telemóvel</Label>
+                  <Input id="quick-phone" value={phone} onChange={(e) => setPhone(e.target.value)} />
+                </div>
+              </div>
+              <FormError message={formError} />
+            </div>
+          ) : (
+            <div className="space-y-3">
+              <Input
+                type="search"
+                value={search}
+                autoFocus
+                placeholder="Pesquisar cliente"
+                aria-label="Pesquisar cliente"
+                maxLength={80}
+                onChange={(event) => setSearch(event.target.value)}
+              />
+              <ul className={isFetching ? "max-h-64 space-y-1 overflow-y-auto opacity-70" : "max-h-64 space-y-1 overflow-y-auto"}>
+                {data?.ok && data.customers.length === 0 ? (
+                  <li className="py-4 text-center text-sm text-muted-foreground">Nenhum cliente encontrado.</li>
+                ) : null}
+                {data?.ok
+                  ? data.customers.map((customer) => (
+                      <li key={customer.id}>
+                        <button
+                          type="button"
+                          onClick={() => choose({ id: customer.id, name: customer.name })}
+                          className="block w-full rounded-lg border border-border bg-card px-3 py-2 text-left text-sm transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                          <span className="block font-medium text-foreground">{customer.name}</span>
+                          <span className="block text-xs text-muted-foreground">
+                            {[customer.email, customer.phone].filter(Boolean).join(" · ") || "Sem contactos"}
+                          </span>
+                        </button>
+                      </li>
+                    ))
+                  : null}
+              </ul>
+            </div>
+          )}
+
+          <DialogFooter className="gap-2">
+            {creating ? (
+              <>
+                <Button type="button" variant="outline" disabled={busy} onClick={() => setCreating(false)}>
+                  Voltar
+                </Button>
+                <Button type="button" disabled={busy} onClick={() => void submitNew()}>
+                  {busy ? "A criar…" : "Criar e usar"}
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+                  Cancelar
+                </Button>
+                {canCreate ? (
+                  <Button type="button" onClick={() => setCreating(true)}>
+                    Novo cliente
+                  </Button>
+                ) : null}
+              </>
+            )}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <DuplicateDialog
+        open={matches !== null}
+        matches={matches ?? []}
+        busy={busy}
+        onCancel={() => setMatches(null)}
+        onUseExisting={(match) => {
+          setMatches(null);
+          choose({ id: match.id, name: match.name });
+        }}
+        onCreateAnyway={(reason) => void create(reason)}
+      />
+    </div>
+  );
+}

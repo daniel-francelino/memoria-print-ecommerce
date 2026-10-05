@@ -103,6 +103,14 @@ Hooks e utilitários:
 
 ## 4. Conformidade com [base.md](base.md)
 
+### Tabela reutilizável e edição contextual
+
+`src/components/admin/data-table.tsx` fornece `DataTable<T>` e `DataTableRowActions<T>`, usados na lista de categorias. As colunas têm `id`, `label`, função `cell(row)` e `className` opcional. A tabela recebe `rows`, `rowKey`, `rowLabel`, `caption`, estados de carregamento/atualização/erro, conteúdo vazio e paginação controlada (`page`, `pageSize`, `total`, `onPageChange`). Pesquisa, filtros, ordenação de dados e pedidos ao servidor continuam a pertencer ao módulo; a tabela não reordena apenas a página carregada.
+
+A função `actions(row)` devolve só as ações autorizadas, com `id`, `label`, `icon`, `onSelect`, `disabled` e `destructive` opcionais. Até duas ações são botões de ícone com nome acessível; mais de duas são agrupadas num botão «…» com menu. A confirmação e a operação de negócio são responsabilidade do módulo. Omitir `actions` oculta a coluna.
+
+Na lista de categorias, criar/editar usa `Sheet` com `CategoryForm`: `onSaved` fecha o painel e invalida a consulta; `onStateChange` permite bloquear fecho durante gravação e avisar sobre alterações por guardar. A ficha completa continua acessível pelo nome da categoria e pela ação «Gerir atributos e opções». A eliminação confirma o nome do registo e mantém as restrições do servidor.
+
 > Os estados e testes abaixo são registos históricos da implementação, não uma verificação contínua. A revisão documental de 5 de outubro de 2026 não repetiu lint, build, testes SQL ou validação visual. Consultar [Documentação](README.md) para o estado observado e as pendências.
 
 Estado desta versão. ✅ cumprido · 🟡 parcial · ⬜ ainda não aplicável (depende de módulos por construir).

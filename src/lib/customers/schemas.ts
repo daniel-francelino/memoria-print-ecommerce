@@ -1,0 +1,60 @@
+import { z } from "zod";
+
+const id = z.string().uuid();
+
+const optional = (schema: z.ZodString) =>
+  z.preprocess((value) => (typeof value === "string" && value.trim() === "" ? undefined : value), schema.optional());
+
+const text = (max: number) =>
+  z.string().trim().max(max, `Use no máximo ${max} caracteres.`);
+
+export const customerFormSchema = z.object({
+  name: z.string().trim().min(1, "Indique o nome.").max(120, "Use no máximo 120 caracteres."),
+  email: optional(z.string().trim().email("Email inválido.").max(254)),
+  phone: optional(
+    z
+      .string()
+      .trim()
+      .regex(/^\+?[0-9 ()./-]{6,25}$/, "Telemóvel inválido. Use números e, se quiser, o indicativo (+351)."),
+  ),
+  addressRecipient: optional(text(120)),
+  addressLine1: optional(text(160)),
+  addressLine2: optional(text(160)),
+  postalCode: optional(text(20)),
+  city: optional(text(80)),
+  country: optional(text(60)),
+  sourceId: id.nullable().optional(),
+  sourceRef: optional(text(120)),
+  notes: optional(text(2000)),
+});
+
+export const createCustomerSchema = customerFormSchema.extend({
+  /** Why a customer is created next to someone with the same email or phone. */
+  duplicateReason: optional(text(300)),
+});
+
+export const updateCustomerSchema = customerFormSchema.extend({ id });
+
+export const listCustomersSchema = z.object({
+  page: z.number().int().min(1),
+  pageSize: z.number().int().min(1).max(50),
+  search: z.string().trim().max(80).optional(),
+  status: z.enum(["all", "active", "archived"]),
+  sourceId: id.optional(),
+});
+
+export const findMatchesSchema = z.object({
+  email: z.string().trim().max(254).optional(),
+  phone: z.string().trim().max(25).optional(),
+  excludeId: id.optional(),
+});
+
+export const customerIdSchema = z.object({ id });
+export const setCustomerStatusSchema = z.object({ id, status: z.enum(["active", "archived"]) });
+export const searchCustomersSchema = z.object({ search: z.string().trim().max(80).optional() });
+
+export const customerOrdersSchema = z.object({
+  customerId: id,
+  page: z.number().int().min(1),
+  pageSize: z.number().int().min(1).max(20),
+});
