@@ -1,5 +1,5 @@
 import { useBlocker } from "@tanstack/react-router";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 
@@ -20,6 +20,7 @@ export const bypassUnsavedGuard = () => {
 export function UnsavedChangesProvider({ children }: { children: React.ReactNode }) {
   const [dirtyIds, setDirtyIds] = useState<Set<symbol>>(() => new Set());
   const [manualConfirm, setManualConfirm] = useState<((confirmed: boolean) => void) | null>(null);
+  const handledPrompt = useRef(false);
   const blocked = useBlocker({
     shouldBlockFn: () => {
       if (bypassNext) {
@@ -54,6 +55,7 @@ export function UnsavedChangesProvider({ children }: { children: React.ReactNode
   const routerBlocked = blocked.status === "blocked";
 
   function closePrompt(confirmed: boolean) {
+    if (confirmed) handledPrompt.current = true;
     if (routerBlocked) {
       if (confirmed) blocked.proceed();
       else blocked.reset();
@@ -69,7 +71,14 @@ export function UnsavedChangesProvider({ children }: { children: React.ReactNode
       {children}
       <ConfirmDialog
         open={routerBlocked || manualConfirm !== null}
-        onOpenChange={(open) => !open && closePrompt(false)}
+        onOpenChange={(open) => {
+          if (open) return;
+          if (handledPrompt.current) {
+            handledPrompt.current = false;
+            return;
+          }
+          closePrompt(false);
+        }}
         title="Sair sem guardar?"
         description="Tem alterações por guardar. Se sair agora, essas alterações serão perdidas."
         confirmLabel="Sair sem guardar"

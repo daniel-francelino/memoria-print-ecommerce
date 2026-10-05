@@ -351,7 +351,11 @@ function CategoriesPage() {
               ) : null}
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <Button variant="outline" onClick={() => void closeEditor()} disabled={formState.busy}>
+              <Button
+                variant="outline"
+                onClick={() => void closeEditor()}
+                disabled={formState.busy}
+              >
                 <X aria-hidden="true" />
                 Cancelar
               </Button>

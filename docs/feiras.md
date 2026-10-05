@@ -1,6 +1,6 @@
 # Módulo 10 — Feiras e eventos
 
-> Especificação proposta, ainda não implementada. Convenções em [Módulos de gestão](modulos.md). Integra [Stock](stock.md), [Vendas](vendas.md), [Encomendas](encomendas.md), [Custos](custos.md), [Relatórios](relatorios.md) e [Calendário](calendario.md).
+> Implementação inicial concluída (ver «Estado da implementação» no fim). Convenções em [Módulos de gestão](modulos.md). Integra [Stock](stock.md), [Vendas](vendas.md), [Encomendas](encomendas.md), [Custos](custos.md), [Relatórios](relatorios.md) e [Calendário](calendario.md).
 
 ## Objetivo
 
@@ -118,3 +118,31 @@ Reservas, quantidades levadas e reconciliação exigem `stock.adjust` e acesso �
 - Ratear despesa por duas edições e reconciliar o total com Custos/Relatórios.
 - Alterar datas e atualizar o Calendário e avisos sem duplicados.
 - Operação prepara stock e regista vendas sem acesso a custos ou resultado.
+
+## Estado da implementação
+
+Implementado em `supabase/migrations/20261005001300_fairs.sql` e `20261005001400_fairs_fixes.sql` e nas rotas `/admin/fairs`, `/admin/fairs/new` e `/admin/fairs/$fairId` (Resumo, Preparação, Stock, Vendas e encomendas, Balanço).
+
+- **Feito:**
+  - **Edições:** ficha completa; série opcional, com edições da mesma série ligadas por identificador; estados em avaliação, candidatura enviada, confirmada, realizada, cancelada e recusada; confirmar exige datas, local (nome e morada) e responsável; o cancelamento exige motivo e `fairs.delete`, liberta as reservas não usadas e é recusado se já houve vendas (nesse caso marca-se como realizada); alterar datas fica no histórico; duplicar edição copia condições, checklist, custos previstos e lista de artigos como rascunho e não copia movimentos, reservas, vendas nem despesas; arquivar (não se elimina uma edição referenciada) e eliminar rascunhos limpos.
+  - **Stock:**
+    - Lista prevista que não reserva.
+    - «Reservar para a feira» é tudo ou nada: se faltar stock, devolve os conflitos e não reserva nada.
+    - Confirmar o que foi levado: menos que o reservado liberta a diferença, mais reserva o adicional.
+    - Reforços antes de poderem ser vendidos.
+    - Regresso à loja (liberta a reserva sem criar entrada) e perdas (saída que consome a reserva).
+    - Reconciliação por artigo: levado + reforços + devoluções de clientes = vendido + regresso + perdas + ainda na banca.
+    - As quantidades são derivadas de eventos imutáveis e cada comando tem chave de idempotência.
+  - **Vendas e encomendas:** o modo feira da venda (`/admin/sales/new?fair=…`) só vende o que está na banca e consome a reserva dessa edição; vender mais do que está na banca é recusado; uma devolução de cliente com reposição volta à banca (nova reserva) numa só operação; a encomenda captada na feira fica ligada à edição (`/admin/orders/new?fair=…`) e a venda gerada ao encerrá-la herda a feira.
+  - **Custos e balanço:** custos previstos sem efeito financeiro (valor vazio = por apurar, não zero); parcelas de despesa com a feira (`fairId`), uma parcela por edição; balanço da edição inteira, com vendas na banca, vendas posteriores de encomendas, encomendas em curso à parte, resultado provisório quando há encomendas abertas ou custos por apurar, e «Balanço pendente» até o regresso estar registado; o relatório por feira passa a usar as edições.
+  - **Avisos:** `fair.upcoming` e `fair.packing_pending`, deduplicados por edição e data (mover a feira abre novo ciclo); cancelar resolve-os.
+  - **Permissões:** operação prepara stock e vende sem ver custos nem resultado; `fairs.view` não revela faturação.
+- **Por fazer:**
+  - Calendário (o módulo ainda não existe: datas e avisos já estão prontos para o alimentar).
+  - Horários por dia, equipamento como lista própria (hoje usa a checklist de tarefas) e participantes.
+  - Anexos privados (Biblioteca multimédia).
+  - Transferir a reserva da feira para uma OS de forma atómica.
+  - Anulação de venda de feira com reposição da reserva.
+  - Consumo de materiais e embalagens na feira com custo associado.
+  - Comparação de edições da mesma série no ecrã (a série já existe).
+  - Alternar o balanço entre «Toda a edição» e «Durante o evento» (hoje mostra os dois valores).

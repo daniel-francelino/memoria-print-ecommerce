@@ -364,7 +364,11 @@ function CollectionsPage() {
           </div>
           <SheetFooter className="shrink-0 border-t border-border px-6 py-4 sm:justify-end sm:space-x-0">
             <div className="flex flex-wrap items-center gap-2">
-              <Button variant="outline" onClick={() => void closeEditor()} disabled={formState.busy}>
+              <Button
+                variant="outline"
+                onClick={() => void closeEditor()}
+                disabled={formState.busy}
+              >
                 <X aria-hidden="true" />
                 Cancelar
               </Button>
