@@ -145,7 +145,6 @@ function MediaPage() {
           />
         }
       />
-      />
 
       {isLoading ? (
         <ul

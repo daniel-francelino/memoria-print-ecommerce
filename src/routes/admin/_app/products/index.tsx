@@ -370,7 +370,10 @@ function ProductsPage() {
                 defaultValue: ALL,
                 options: [
                   { value: ALL, label: "Todas as categorias" },
-                  ...(filters?.ok ? filters.categories : []).map((item) => ({ value: item.id, label: item.name })),
+                  ...(filters?.ok ? filters.categories : []).map((item) => ({
+                    value: item.id,
+                    label: item.name,
+                  })),
                 ],
                 onChange: (value) => {
                   setCategoryId(value);
@@ -384,7 +387,10 @@ function ProductsPage() {
                 defaultValue: ALL,
                 options: [
                   { value: ALL, label: "Todas as coleções" },
-                  ...(filters?.ok ? filters.collections : []).map((item) => ({ value: item.id, label: item.name })),
+                  ...(filters?.ok ? filters.collections : []).map((item) => ({
+                    value: item.id,
+                    label: item.name,
+                  })),
                 ],
                 onChange: (value) => {
                   setCollectionId(value);
@@ -398,7 +404,10 @@ function ProductsPage() {
                 defaultValue: ALL,
                 options: [
                   { value: ALL, label: "Toda a oferta" },
-                  ...(Object.keys(offerLabels) as Offer[]).map((item) => ({ value: item, label: offerLabels[item] })),
+                  ...(Object.keys(offerLabels) as Offer[]).map((item) => ({
+                    value: item,
+                    label: offerLabels[item],
+                  })),
                 ],
                 onChange: (value) => {
                   setOffer(value);
@@ -408,7 +417,6 @@ function ProductsPage() {
             ]}
           />
         }
-      />
       />
 
       <DataTable

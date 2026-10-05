@@ -144,7 +144,6 @@ function SalesPage() {
           </FilterPopover>
         }
       />
-      />
 
       <ListContent
         isLoading={isLoading}

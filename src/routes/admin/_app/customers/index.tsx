@@ -95,7 +95,10 @@ function CustomersPage() {
                 defaultValue: ALL,
                 options: [
                   { value: ALL, label: "Todas as origens" },
-                  ...(sources?.ok ? sources.sources : []).map((item) => ({ value: item.id, label: item.name })),
+                  ...(sources?.ok ? sources.sources : []).map((item) => ({
+                    value: item.id,
+                    label: item.name,
+                  })),
                 ],
                 onChange: (value) => {
                   setSourceId(value);
@@ -105,7 +108,6 @@ function CustomersPage() {
             ]}
           />
         }
-      />
       />
 
       <ListContent

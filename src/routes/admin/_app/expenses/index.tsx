@@ -100,7 +100,10 @@ function ExpensesPage() {
                 defaultValue: ALL,
                 options: [
                   { value: ALL, label: "Todas as naturezas" },
-                  ...(Object.keys(expenseNatureLabels) as ExpenseNature[]).map((item) => ({ value: item, label: expenseNatureLabels[item] })),
+                  ...(Object.keys(expenseNatureLabels) as ExpenseNature[]).map((item) => ({
+                    value: item,
+                    label: expenseNatureLabels[item],
+                  })),
                 ],
                 onChange: (value) => {
                   setNature(value as "all" | ExpenseNature);
@@ -114,7 +117,10 @@ function ExpensesPage() {
                 defaultValue: ALL,
                 options: [
                   { value: ALL, label: "Toda a liquidação" },
-                  ...(Object.keys(settlementLabels) as Settlement[]).map((item) => ({ value: item, label: settlementLabels[item] })),
+                  ...(Object.keys(settlementLabels) as Settlement[]).map((item) => ({
+                    value: item,
+                    label: settlementLabels[item],
+                  })),
                 ],
                 onChange: (value) => {
                   setSettlement(value as "all" | Settlement);
@@ -124,7 +130,6 @@ function ExpensesPage() {
             ]}
           />
         }
-      />
       />
 
       <ListContent

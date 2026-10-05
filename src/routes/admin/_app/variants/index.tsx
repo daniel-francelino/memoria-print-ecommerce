@@ -343,7 +343,6 @@ function VariantsPage() {
           />
         }
       />
-      />
 
       <DataTable
         caption="Variações do catálogo"

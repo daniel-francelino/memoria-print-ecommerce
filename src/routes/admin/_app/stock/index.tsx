@@ -97,7 +97,10 @@ function StockPage() {
                 defaultValue: "all",
                 options: [
                   { value: "all", label: "Todos os tipos" },
-                  ...(Object.keys(stockKindLabels) as StockKind[]).map((item) => ({ value: item, label: stockKindLabels[item] })),
+                  ...(Object.keys(stockKindLabels) as StockKind[]).map((item) => ({
+                    value: item,
+                    label: stockKindLabels[item],
+                  })),
                 ],
                 onChange: (value) => {
                   setKind(value as "all" | StockKind);
@@ -123,7 +126,6 @@ function StockPage() {
             ]}
           />
         }
-      />
       />
 
       <ListContent
