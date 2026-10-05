@@ -1,10 +1,11 @@
 import { Link, createFileRoute, redirect, useRouter } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 
 import { AuthShell, Field, FormError, PasswordField } from "@/components/admin/auth-shell";
 import { Button } from "@/components/ui/button";
 import { adminHead } from "@/lib/auth/head";
-import { firstIssue, registerSchema } from "@/lib/auth/schemas";
+import { registerSchema } from "@/lib/auth/schemas";
+import { focusFirstInvalid, zodFieldErrors } from "@/lib/forms";
 import { getAuthState } from "@/lib/auth/session.functions";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
@@ -26,13 +27,21 @@ function RegisterPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const formRef = useRef<HTMLFormElement>(null);
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
+    if (busy) return;
     setError(null);
+    setFieldErrors({});
 
     const parsed = registerSchema.safeParse({ name, username, email, password, confirmPassword });
-    if (!parsed.success) return setError(firstIssue(parsed.error));
+    if (!parsed.success) {
+      setFieldErrors(zodFieldErrors(parsed.error));
+      focusFirstInvalid(formRef.current);
+      return;
+    }
 
     setBusy(true);
     const supabase = getSupabaseBrowserClient();
@@ -42,7 +51,9 @@ function RegisterPage() {
     });
     if (available === false) {
       setBusy(false);
-      return setError("Este nome de utilizador já está em uso. Escolha outro.");
+      setFieldErrors({ username: "Este nome de utilizador já está em uso. Escolha outro." });
+      focusFirstInvalid(formRef.current);
+      return;
     }
 
     const { error: authError } = await supabase.auth.signUp({
@@ -81,10 +92,12 @@ function RegisterPage() {
         </>
       }
     >
-      <form onSubmit={onSubmit} className="space-y-4" noValidate>
+      <form ref={formRef} onSubmit={onSubmit} className="space-y-4" noValidate>
         <Field
           id="name"
           label="Nome"
+          required
+          error={fieldErrors["name"]}
           autoComplete="name"
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -92,6 +105,9 @@ function RegisterPage() {
         <Field
           id="username"
           label="Nome de utilizador"
+          required
+          hint="3 a 30 caracteres: letras minúsculas, números, ponto, hífen ou sublinhado."
+          error={fieldErrors["username"]}
           autoComplete="username"
           autoCapitalize="none"
           spellCheck={false}
@@ -101,6 +117,8 @@ function RegisterPage() {
         <Field
           id="email"
           label="Email"
+          required
+          error={fieldErrors["email"]}
           type="email"
           autoComplete="email"
           value={email}
@@ -108,7 +126,10 @@ function RegisterPage() {
         />
         <PasswordField
           id="password"
-          label="Palavra-passe (mínimo 10 caracteres)"
+          label="Palavra-passe"
+          required
+          hint="Mínimo de 10 caracteres."
+          error={fieldErrors["password"]}
           autoComplete="new-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
@@ -116,6 +137,8 @@ function RegisterPage() {
         <PasswordField
           id="confirmPassword"
           label="Repita a palavra-passe"
+          required
+          error={fieldErrors["confirmPassword"]}
           autoComplete="new-password"
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}

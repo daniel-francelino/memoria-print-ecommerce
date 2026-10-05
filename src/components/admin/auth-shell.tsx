@@ -76,13 +76,7 @@ function FieldFrame({
 const describedBy = (id: string, error?: string, hint?: string) =>
   error ? `${id}-error` : hint ? `${id}-hint` : undefined;
 
-export function Field({
-  id,
-  label,
-  error,
-  hint,
-  ...props
-}: FieldExtras & ComponentProps<"input">) {
+export function Field({ id, label, error, hint, ...props }: FieldExtras & ComponentProps<"input">) {
   return (
     <FieldFrame id={id} label={label} error={error} hint={hint} required={props.required}>
       <Input

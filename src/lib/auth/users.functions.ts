@@ -45,9 +45,7 @@ export const listProfiles = createServerFn({ method: "GET" })
 
     const search = cleanSearch(data.search ?? "");
     if (search) {
-      query = query.or(
-        `name.ilike.%${search}%,username.ilike.%${search}%,email.ilike.%${search}%`,
-      );
+      query = query.or(`name.ilike.%${search}%,username.ilike.%${search}%,email.ilike.%${search}%`);
     }
 
     const countOf = (statuses: string[]) =>

@@ -2,11 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { ChevronRight, ChevronsUpDown, LogOut, UserCog } from "lucide-react";
 
 import logoMemoria from "@/assets/logo-memoria-transparent.png";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -177,8 +173,7 @@ function UserMenu({ auth }: { auth: AuthState }) {
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
               <Link to="/admin/profile">
-                <UserCog className="mr-2 size-4" />
-                O meu perfil
+                <UserCog className="mr-2 size-4" />O meu perfil
               </Link>
             </DropdownMenuItem>
             <DropdownMenuItem onSelect={() => void signOut()}>

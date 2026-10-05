@@ -1,10 +1,11 @@
 import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 
 import { AuthShell, FormError, PasswordField } from "@/components/admin/auth-shell";
 import { Button } from "@/components/ui/button";
 import { adminHead } from "@/lib/auth/head";
-import { firstIssue, resetPasswordSchema } from "@/lib/auth/schemas";
+import { resetPasswordSchema } from "@/lib/auth/schemas";
+import { focusFirstInvalid, zodFieldErrors } from "@/lib/forms";
 import { getAuthState } from "@/lib/auth/session.functions";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
@@ -23,13 +24,21 @@ function ResetPasswordPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const formRef = useRef<HTMLFormElement>(null);
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
+    if (busy) return;
     setError(null);
+    setFieldErrors({});
 
     const parsed = resetPasswordSchema.safeParse({ password, confirmPassword });
-    if (!parsed.success) return setError(firstIssue(parsed.error));
+    if (!parsed.success) {
+      setFieldErrors(zodFieldErrors(parsed.error));
+      focusFirstInvalid(formRef.current);
+      return;
+    }
 
     setBusy(true);
     const { error: authError } = await getSupabaseBrowserClient().auth.updateUser({
@@ -49,10 +58,13 @@ function ResetPasswordPage() {
       title="Nova palavra-passe"
       description="Escolha uma palavra-passe com pelo menos 10 caracteres."
     >
-      <form onSubmit={onSubmit} className="space-y-4" noValidate>
+      <form ref={formRef} onSubmit={onSubmit} className="space-y-4" noValidate>
         <PasswordField
           id="password"
           label="Nova palavra-passe"
+          required
+          hint="Mínimo de 10 caracteres."
+          error={fieldErrors["password"]}
           autoComplete="new-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
@@ -60,6 +72,8 @@ function ResetPasswordPage() {
         <PasswordField
           id="confirmPassword"
           label="Repita a palavra-passe"
+          required
+          error={fieldErrors["confirmPassword"]}
           autoComplete="new-password"
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}

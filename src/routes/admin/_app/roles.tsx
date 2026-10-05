@@ -1,24 +1,32 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { KeyRound } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { toast } from "sonner";
 
-import { FormError } from "@/components/admin/auth-shell";
+import { Field, FormError } from "@/components/admin/auth-shell";
+import { ConfirmDialog } from "@/components/admin/confirm-dialog";
+import { EmptyState } from "@/components/admin/empty-state";
+import { PageHeader } from "@/components/admin/page-header";
+import { PageSkeleton } from "@/components/admin/skeletons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { moduleLabels } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
 import { grant, groupByModule, revoke } from "@/lib/auth/role-matrix";
 import { deleteRole, listRoles, saveRole } from "@/lib/auth/roles.functions";
-import { firstIssue, saveRoleSchema } from "@/lib/auth/schemas";
+import { saveRoleSchema } from "@/lib/auth/schemas";
 import type { ActionInfo, RoleDetail } from "@/lib/auth/types";
+import { focusFirstInvalid, zodFieldErrors } from "@/lib/forms";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/admin/_app/roles")({
   beforeLoad: ({ context }) => requireAction(context, "roles.manage"),
   loader: () => listRoles(),
+  pendingComponent: () => <PageSkeleton />,
   component: RolesPage,
 });
 
@@ -50,35 +58,58 @@ const toDraft = (role: RoleDetail): Draft => ({
   userCount: role.userCount,
 });
 
+const sameActions = (a: Iterable<string>, b: Iterable<string>) => {
+  const left = new Set(a);
+  const right = new Set(b);
+  return left.size === right.size && [...left].every((key) => right.has(key));
+};
+
 function RolesPage() {
   const result = Route.useLoaderData();
   const [draft, setDraft] = useState<Draft | null>(null);
+  const [dirty, setDirty] = useState(false);
+  const confirmDiscard = useUnsavedChanges(dirty);
 
-  if (!result.ok) return <FormError message={result.message} />;
+  /** Switches the record being edited, asking first if there are unsaved changes. */
+  const select = (next: Draft | null, force = false) => {
+    if (!force && !confirmDiscard()) return;
+    setDirty(false);
+    setDraft(next);
+  };
+
+  if (!result.ok) {
+    return (
+      <div className="space-y-6">
+        <PageHeader
+          title="Perfis"
+          breadcrumbs={[{ label: "Administração" }, { label: "Perfis" }]}
+        />
+        <FormError message={result.message} />
+      </div>
+    );
+  }
 
   const { roles, catalog } = result;
   const editable = catalog.filter((action) => !action.adminOnly);
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-3xl text-foreground">Perfis</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Um perfil é um conjunto de ações. Escolha o que cada perfil pode fazer.
-        </p>
-      </div>
+      <PageHeader
+        title="Perfis"
+        description="Um perfil é um conjunto de ações. Escolha o que cada perfil pode fazer."
+        breadcrumbs={[{ label: "Administração" }, { label: "Perfis" }]}
+        actions={<Button onClick={() => select({ ...emptyDraft })}>Novo perfil</Button>}
+      />
 
       <div className="grid gap-6 md:grid-cols-[16rem_1fr]">
-        <aside className="space-y-2">
-          <Button className="w-full" onClick={() => setDraft({ ...emptyDraft })}>
-            Novo perfil
-          </Button>
+        <aside aria-label="Lista de perfis">
           <ul className="space-y-1">
             {roles.map((role) => (
               <li key={role.id}>
                 <button
                   type="button"
-                  onClick={() => setDraft(toDraft(role))}
+                  onClick={() => select(toDraft(role))}
+                  aria-current={draft?.id === role.id ? "true" : undefined}
                   className={cn(
                     "flex w-full items-center justify-between gap-2 rounded-md border px-3 py-2 text-left text-sm transition-colors",
                     draft?.id === role.id
@@ -88,7 +119,7 @@ function RolesPage() {
                 >
                   <span className="truncate">{role.name}</span>
                   <span className="shrink-0 text-xs text-muted-foreground">
-                    {role.isSystem ? "Sistema" : `${role.userCount}`}
+                    {role.isSystem ? "Sistema" : `${role.userCount} util.`}
                   </span>
                 </button>
               </li>
@@ -102,12 +133,15 @@ function RolesPage() {
               key={draft.id ?? "new"}
               initial={draft}
               catalog={editable}
-              onSelect={setDraft}
+              onSelect={select}
+              onDirtyChange={setDirty}
             />
           ) : (
-            <p className="rounded-2xl border border-border bg-card p-6 text-sm text-muted-foreground">
-              Escolha um perfil à esquerda, ou crie um novo.
-            </p>
+            <EmptyState
+              icon={KeyRound}
+              title="Escolha um perfil"
+              description="Selecione um perfil na lista para ver ou alterar as suas ações, ou crie um novo."
+            />
           )}
         </section>
       </div>
@@ -119,12 +153,15 @@ function RoleEditor({
   initial,
   catalog,
   onSelect,
+  onDirtyChange,
 }: {
   initial: Draft;
   catalog: ActionInfo[];
-  onSelect: (draft: Draft | null) => void;
+  onSelect: (draft: Draft | null, force?: boolean) => void;
+  onDirtyChange: (dirty: boolean) => void;
 }) {
   const router = useRouter();
+  const formRef = useRef<HTMLFormElement>(null);
   const readOnly = initial.isSystem;
 
   const [name, setName] = useState(initial.name);
@@ -132,8 +169,16 @@ function RoleEditor({
   const [selected, setSelected] = useState(() => new Set(initial.actions));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [confirmDelete, setConfirmDelete] = useState(false);
+
+  const dirty =
+    !readOnly &&
+    (name !== initial.name ||
+      description !== initial.description ||
+      !sameActions(selected, initial.actions));
+
+  useEffect(() => onDirtyChange(dirty), [dirty, onDirtyChange]);
 
   const groups = useMemo(() => groupByModule(catalog), [catalog]);
   const withoutAccess = groups
@@ -141,35 +186,45 @@ function RoleEditor({
     .map(([module]) => moduleLabels[module] ?? module);
 
   function toggle(key: string, on: boolean) {
-    setSaved(false);
     setSelected((current) =>
       on ? grant(current, [key], catalog) : revoke(current, [key], catalog),
     );
   }
 
   function toggleModule(actions: ActionInfo[], on: boolean) {
-    setSaved(false);
     const keys = actions.map((action) => action.key);
     setSelected((current) => (on ? grant(current, keys, catalog) : revoke(current, keys, catalog)));
   }
 
   async function onSave() {
     setError(null);
-    setSaved(false);
+    setFieldErrors({});
 
-    const payload = { id: initial.id, name, description, actions: [...selected] };
-    const parsed = saveRoleSchema.safeParse(payload);
-    if (!parsed.success) return setError(firstIssue(parsed.error));
+    const parsed = saveRoleSchema.safeParse({
+      id: initial.id,
+      name,
+      description,
+      actions: [...selected],
+    });
+    if (!parsed.success) {
+      setFieldErrors(zodFieldErrors(parsed.error));
+      focusFirstInvalid(formRef.current);
+      return;
+    }
 
     setBusy(true);
     const res = await saveRole({ data: parsed.data });
     setBusy(false);
 
+    // On failure everything the user typed stays as it is.
     if (!res.ok) return setError(res.message);
-    setSaved(true);
+
+    toast.success(initial.id ? "Perfil guardado." : `Perfil «${parsed.data.name}» criado.`);
+    onSelect(
+      { ...initial, id: res.id, name: parsed.data.name, description, actions: [...selected] },
+      true,
+    );
     await router.invalidate();
-    if (!initial.id)
-      onSelect({ ...initial, id: res.id, name, description, actions: [...selected] });
   }
 
   function onDuplicate() {
@@ -184,21 +239,34 @@ function RoleEditor({
   }
 
   async function onDelete() {
-    if (!initial.id) return;
-    if (!confirmDelete) return setConfirmDelete(true);
+    if (!initial.id) return false;
 
     setError(null);
     setBusy(true);
     const res = await deleteRole({ data: { id: initial.id } });
     setBusy(false);
 
-    if (!res.ok) return setError(res.message);
-    onSelect(null);
+    if (!res.ok) {
+      setError(res.message);
+      return false;
+    }
+
+    toast.success(`Perfil «${initial.name}» apagado.`);
+    onSelect(null, true);
     await router.invalidate();
+    return true;
   }
 
   return (
-    <div className="space-y-5 rounded-2xl border border-border bg-card p-5">
+    <form
+      ref={formRef}
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        void onSave();
+      }}
+      className="space-y-5 rounded-2xl border border-border bg-card p-5"
+    >
       {readOnly ? (
         <div className="rounded-md border border-border bg-background p-3 text-sm">
           <Badge variant="secondary" className="mr-2">
@@ -210,19 +278,17 @@ function RoleEditor({
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-1.5">
-          <Label htmlFor="role-name">Nome</Label>
-          <Input
-            id="role-name"
-            value={name}
-            disabled={readOnly || busy}
-            maxLength={60}
-            onChange={(e) => {
-              setName(e.target.value);
-              setSaved(false);
-            }}
-          />
-        </div>
+        <Field
+          id="role-name"
+          label="Nome"
+          required
+          hint="Entre 2 e 60 caracteres."
+          error={fieldErrors["name"]}
+          value={name}
+          disabled={readOnly || busy}
+          maxLength={60}
+          onChange={(event) => setName(event.target.value)}
+        />
         <div className="space-y-1.5 sm:col-span-2">
           <Label htmlFor="role-description">Descrição</Label>
           <Textarea
@@ -231,11 +297,14 @@ function RoleEditor({
             disabled={readOnly || busy}
             maxLength={200}
             rows={2}
-            onChange={(e) => {
-              setDescription(e.target.value);
-              setSaved(false);
-            }}
+            aria-invalid={fieldErrors["description"] ? true : undefined}
+            onChange={(event) => setDescription(event.target.value)}
           />
+          {fieldErrors["description"] ? (
+            <p className="text-xs text-destructive">{fieldErrors["description"]}</p>
+          ) : (
+            <p className="text-xs text-muted-foreground">Opcional, até 200 caracteres.</p>
+          )}
         </div>
       </div>
 
@@ -297,28 +366,30 @@ function RoleEditor({
       )}
 
       <FormError message={error} />
-      {saved ? <p className="text-sm text-cacto">Perfil guardado.</p> : null}
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         {readOnly ? null : (
-          <Button onClick={onSave} disabled={busy}>
-            {initial.id ? "Guardar alterações" : "Criar perfil"}
+          <Button type="submit" disabled={busy || (!!initial.id && !dirty)}>
+            {busy ? "A guardar…" : initial.id ? "Guardar alterações" : "Criar perfil"}
           </Button>
         )}
         {initial.id ? (
-          <Button variant="outline" onClick={onDuplicate} disabled={busy}>
+          <Button type="button" variant="outline" onClick={onDuplicate} disabled={busy}>
             Duplicar
           </Button>
         ) : null}
         {initial.id && !readOnly ? (
           <Button
+            type="button"
             variant="outline"
-            onClick={onDelete}
+            onClick={() => setConfirmDelete(true)}
             disabled={busy || initial.userCount > 0}
-            title={initial.userCount > 0 ? "Há utilizadores com este perfil." : undefined}
           >
-            {confirmDelete ? "Confirmar: apagar perfil" : "Apagar"}
+            Apagar
           </Button>
+        ) : null}
+        {dirty ? (
+          <span className="text-xs text-muted-foreground">Alterações por guardar</span>
         ) : null}
       </div>
       {initial.userCount > 0 && !readOnly ? (
@@ -327,6 +398,22 @@ function RoleEditor({
           este perfil; mude-lhes o perfil antes de o apagar.
         </p>
       ) : null}
-    </div>
+
+      <ConfirmDialog
+        open={confirmDelete}
+        onOpenChange={setConfirmDelete}
+        destructive
+        busy={busy}
+        title="Apagar perfil?"
+        description={
+          <p>
+            O perfil «{initial.name}» será apagado de forma definitiva. Esta ação não pode ser
+            desfeita.
+          </p>
+        }
+        confirmLabel="Apagar perfil"
+        onConfirm={onDelete}
+      />
+    </form>
   );
 }

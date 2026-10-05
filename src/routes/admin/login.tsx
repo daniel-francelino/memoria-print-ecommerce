@@ -1,12 +1,13 @@
 import { Link, createFileRoute, redirect, useRouter } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { z } from "zod";
 
 import { AuthShell, Field, FormError, PasswordField } from "@/components/admin/auth-shell";
 import { Button } from "@/components/ui/button";
 import { adminHead } from "@/lib/auth/head";
 import { safeRedirect } from "@/lib/auth/redirect";
-import { firstIssue, loginSchema } from "@/lib/auth/schemas";
+import { loginSchema } from "@/lib/auth/schemas";
+import { focusFirstInvalid, zodFieldErrors } from "@/lib/forms";
 import { getAuthState } from "@/lib/auth/session.functions";
 import { signIn } from "@/lib/auth/login.functions";
 
@@ -35,13 +36,21 @@ function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const formRef = useRef<HTMLFormElement>(null);
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
+    if (busy) return;
     setError(null);
+    setFieldErrors({});
 
     const parsed = loginSchema.safeParse({ identifier, password });
-    if (!parsed.success) return setError(firstIssue(parsed.error));
+    if (!parsed.success) {
+      setFieldErrors(zodFieldErrors(parsed.error));
+      focusFirstInvalid(formRef.current);
+      return;
+    }
 
     setBusy(true);
     const result = await signIn({ data: parsed.data });
@@ -67,10 +76,12 @@ function LoginPage() {
         </>
       }
     >
-      <form onSubmit={onSubmit} className="space-y-4" noValidate>
+      <form ref={formRef} onSubmit={onSubmit} className="space-y-4" noValidate>
         <Field
           id="identifier"
           label="Email ou nome de utilizador"
+          required
+          error={fieldErrors["identifier"]}
           autoComplete="username"
           autoFocus
           autoCapitalize="none"
@@ -81,6 +92,8 @@ function LoginPage() {
         <PasswordField
           id="password"
           label="Palavra-passe"
+          required
+          error={fieldErrors["password"]}
           autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}

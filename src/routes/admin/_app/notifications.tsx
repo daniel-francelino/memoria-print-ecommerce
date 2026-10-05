@@ -1,8 +1,11 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { BellOff, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 
-import { FormError } from "@/components/admin/auth-shell";
+import { EmptyState } from "@/components/admin/empty-state";
+import { PageHeader } from "@/components/admin/page-header";
+import { ListSkeleton } from "@/components/admin/skeletons";
 import { NotificationRow } from "@/components/notifications/notification-item";
 import { Button } from "@/components/ui/button";
 import {
@@ -42,12 +45,18 @@ function NotificationsPage() {
     queryFn: () => listPreferences(),
   });
 
-  const { data: page } = useQuery({
+  const {
+    data: page,
+    isLoading,
+    isFetching,
+    refetch,
+  } = useQuery({
     queryKey: [...notificationsKey, "list", filter, kind, limit],
     queryFn: () =>
       listNotifications({
         data: { filter, kind: kind === ALL_KINDS ? undefined : kind, limit },
       }),
+    placeholderData: keepPreviousData,
   });
 
   const unread = summary?.unread ?? 0;
@@ -55,19 +64,17 @@ function NotificationsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="font-display text-3xl text-foreground">Notificações</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {unread === 0 ? "Está tudo em dia." : `${unread} por ler.`}
-          </p>
-        </div>
-        {unread > 0 ? (
-          <Button variant="outline" onClick={() => void actions.readAll()}>
-            Marcar todas como lidas
-          </Button>
-        ) : null}
-      </div>
+      <PageHeader
+        title="Notificações"
+        description={unread === 0 ? "Está tudo em dia." : `${unread} por ler.`}
+        actions={
+          unread > 0 ? (
+            <Button variant="outline" onClick={() => void actions.readAll()}>
+              Marcar todas como lidas
+            </Button>
+          ) : null
+        }
+      />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <Tabs
@@ -107,16 +114,27 @@ function NotificationsPage() {
         ) : null}
       </div>
 
-      {!page ? null : !page.ok ? (
-        <FormError message={page.message} />
+      {isLoading ? (
+        <ListSkeleton rows={4} height="h-20" />
+      ) : !page || !page.ok ? (
+        <EmptyState
+          icon={TriangleAlert}
+          title="Não foi possível carregar as notificações"
+          description={page?.ok === false ? page.message : "Verifique a ligação e tente de novo."}
+          action={<Button onClick={() => void refetch()}>Tentar novamente</Button>}
+        />
       ) : page.items.length === 0 ? (
-        <p className="rounded-2xl border border-border bg-card p-6 text-sm text-muted-foreground">
-          {filter === "unread"
-            ? "Não há notificações por ler."
-            : filter === "snoozed"
-              ? "Não há notificações adiadas."
-              : "Ainda não há notificações."}
-        </p>
+        <EmptyState
+          icon={BellOff}
+          title={
+            filter === "unread"
+              ? "Não há notificações por ler"
+              : filter === "snoozed"
+                ? "Não há notificações adiadas"
+                : "Ainda não há notificações"
+          }
+          description="Os avisos de pedidos de acesso, entregas, feiras e stock aparecem aqui."
+        />
       ) : (
         <>
           {[...new Set(page.items.map((item) => dayGroup(item.createdAt)))].map((group) => (
@@ -142,8 +160,12 @@ function NotificationsPage() {
 
           {page.items.length < page.total ? (
             <div className="text-center">
-              <Button variant="outline" onClick={() => setLimit((current) => current + PAGE_SIZE)}>
-                Carregar mais
+              <Button
+                variant="outline"
+                disabled={isFetching}
+                onClick={() => setLimit((current) => current + PAGE_SIZE)}
+              >
+                {isFetching ? "A carregar…" : "Carregar mais"}
               </Button>
             </div>
           ) : null}

@@ -86,9 +86,7 @@ function UsersPage() {
           <TabsList className="h-auto flex-wrap justify-start">
             <TabsTrigger value="pending">{label("Pendentes", counts?.pending)}</TabsTrigger>
             <TabsTrigger value="approved">{label("Ativos", counts?.approved)}</TabsTrigger>
-            <TabsTrigger value="other">
-              {label("Recusados e suspensos", counts?.other)}
-            </TabsTrigger>
+            <TabsTrigger value="other">{label("Recusados e suspensos", counts?.other)}</TabsTrigger>
             <TabsTrigger value="all">Todos</TabsTrigger>
           </TabsList>
         </Tabs>

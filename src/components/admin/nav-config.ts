@@ -82,5 +82,7 @@ export const visibleNavigation = (auth: Pick<AuthState, "actions">): NavSection[
 export const isActive = (item: NavItem, pathname: string): boolean => {
   if (item.children) return item.children.some((child) => isActive(child, pathname));
   if (!item.to) return false;
-  return item.exact ? pathname === item.to : pathname === item.to || pathname.startsWith(`${item.to}/`);
+  return item.exact
+    ? pathname === item.to
+    : pathname === item.to || pathname.startsWith(`${item.to}/`);
 };
