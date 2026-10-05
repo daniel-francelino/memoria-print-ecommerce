@@ -2,6 +2,7 @@ import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 
 import { Field, FormError } from "@/components/admin/auth-shell";
+import { NotificationPreferences } from "@/components/notifications/notification-preferences";
 import { Button } from "@/components/ui/button";
 import { firstIssue, profileNameSchema, resetPasswordSchema } from "@/lib/auth/schemas";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -111,6 +112,8 @@ function ProfilePage() {
         ) : null}
         <Button type="submit">Alterar palavra-passe</Button>
       </form>
+
+      <NotificationPreferences />
     </div>
   );
 }

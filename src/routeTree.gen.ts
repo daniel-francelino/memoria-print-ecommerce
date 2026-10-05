@@ -21,6 +21,7 @@ import { Route as AdminRecoverPasswordRouteImport } from './routes/admin/recover
 import { Route as AdminRegisterRouteImport } from './routes/admin/register'
 import { Route as AdminResetPasswordRouteImport } from './routes/admin/reset-password'
 import { Route as AdminAppIndexRouteImport } from './routes/admin/_app/index'
+import { Route as AdminAppNotificationsRouteImport } from './routes/admin/_app/notifications'
 import { Route as AdminAppProfileRouteImport } from './routes/admin/_app/profile'
 import { Route as AdminAppRolesRouteImport } from './routes/admin/_app/roles'
 import { Route as AdminAppUsersRouteImport } from './routes/admin/_app/users'
@@ -85,6 +86,11 @@ const AdminAppIndexRoute = AdminAppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AdminAppRoute,
 } as any)
+const AdminAppNotificationsRoute = AdminAppNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => AdminAppRoute,
+} as any)
 const AdminAppProfileRoute = AdminAppProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
@@ -113,6 +119,7 @@ export interface FileRoutesByFullPath {
   '/admin/recover-password': typeof AdminRecoverPasswordRoute
   '/admin/register': typeof AdminRegisterRoute
   '/admin/reset-password': typeof AdminResetPasswordRoute
+  '/admin/notifications': typeof AdminAppNotificationsRoute
   '/admin/profile': typeof AdminAppProfileRoute
   '/admin/roles': typeof AdminAppRolesRoute
   '/admin/users': typeof AdminAppUsersRoute
@@ -129,6 +136,7 @@ export interface FileRoutesByTo {
   '/admin/recover-password': typeof AdminRecoverPasswordRoute
   '/admin/register': typeof AdminRegisterRoute
   '/admin/reset-password': typeof AdminResetPasswordRoute
+  '/admin/notifications': typeof AdminAppNotificationsRoute
   '/admin/profile': typeof AdminAppProfileRoute
   '/admin/roles': typeof AdminAppRolesRoute
   '/admin/users': typeof AdminAppUsersRoute
@@ -147,6 +155,7 @@ export interface FileRoutesById {
   '/admin/recover-password': typeof AdminRecoverPasswordRoute
   '/admin/register': typeof AdminRegisterRoute
   '/admin/reset-password': typeof AdminResetPasswordRoute
+  '/admin/_app/notifications': typeof AdminAppNotificationsRoute
   '/admin/_app/profile': typeof AdminAppProfileRoute
   '/admin/_app/roles': typeof AdminAppRolesRoute
   '/admin/_app/users': typeof AdminAppUsersRoute
@@ -166,6 +175,7 @@ export interface FileRouteTypes {
     | '/admin/recover-password'
     | '/admin/register'
     | '/admin/reset-password'
+    | '/admin/notifications'
     | '/admin/profile'
     | '/admin/roles'
     | '/admin/users'
@@ -182,6 +192,7 @@ export interface FileRouteTypes {
     | '/admin/recover-password'
     | '/admin/register'
     | '/admin/reset-password'
+    | '/admin/notifications'
     | '/admin/profile'
     | '/admin/roles'
     | '/admin/users'
@@ -199,6 +210,7 @@ export interface FileRouteTypes {
     | '/admin/recover-password'
     | '/admin/register'
     | '/admin/reset-password'
+    | '/admin/_app/notifications'
     | '/admin/_app/profile'
     | '/admin/_app/roles'
     | '/admin/_app/users'
@@ -305,6 +317,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAppIndexRouteImport
       parentRoute: typeof AdminAppRoute
     }
+    '/admin/_app/notifications': {
+      id: '/admin/_app/notifications'
+      path: '/notifications'
+      fullPath: '/admin/notifications'
+      preLoaderRoute: typeof AdminAppNotificationsRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
     '/admin/_app/profile': {
       id: '/admin/_app/profile'
       path: '/profile'
@@ -330,6 +349,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AdminAppRouteChildren {
+  AdminAppNotificationsRoute: typeof AdminAppNotificationsRoute
   AdminAppProfileRoute: typeof AdminAppProfileRoute
   AdminAppRolesRoute: typeof AdminAppRolesRoute
   AdminAppUsersRoute: typeof AdminAppUsersRoute
@@ -337,6 +357,7 @@ interface AdminAppRouteChildren {
 }
 
 const AdminAppRouteChildren: AdminAppRouteChildren = {
+  AdminAppNotificationsRoute: AdminAppNotificationsRoute,
   AdminAppProfileRoute: AdminAppProfileRoute,
   AdminAppRolesRoute: AdminAppRolesRoute,
   AdminAppUsersRoute: AdminAppUsersRoute,

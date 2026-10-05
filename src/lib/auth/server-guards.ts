@@ -20,3 +20,16 @@ export const requireActionServer = async (action: ActionKey | ActionKey[]) => {
   }
   return null;
 };
+
+/** Server-side check that the caller is an approved account; returns its session client. */
+export const requireApprovedServer = async () => {
+  const supabase = getSupabaseServerClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return null;
+
+  const { data } = await supabase.rpc("is_approved");
+  if (data !== true) return null;
+  return { supabase, userId: user.id };
+};

@@ -34,7 +34,8 @@ export const catalogTranslations: Record<Language, CatalogTranslation> = {
     searchLabel: "Search prints",
     searchPlaceholder: "Search by name...",
     filterAllLabel: "All",
-    noResults: "We couldn't find a print with that name. Try another word, or ask us for a custom print.",
+    noResults:
+      "We couldn't find a print with that name. Try another word, or ask us for a custom print.",
     custom: {
       heading: "Not quite what you're looking for?",
       text: "Bring your own memory and we'll translate it into the language of Memoria Print.",

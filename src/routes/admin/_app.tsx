@@ -1,6 +1,7 @@
 import { Link, Outlet, createFileRoute, redirect } from "@tanstack/react-router";
 
 import logoMemoria from "@/assets/logo-memoria-transparent.png";
+import { NotificationBell } from "@/components/notifications/notification-bell";
 import { Button } from "@/components/ui/button";
 import { adminHead } from "@/lib/auth/head";
 import { blockedDestination } from "@/lib/auth/redirect";
@@ -82,6 +83,7 @@ function AdminLayout() {
           </nav>
 
           <div className="flex items-center gap-2">
+            <NotificationBell />
             <Link
               to="/admin/profile"
               className="max-w-40 truncate text-sm text-foreground hover:underline"
