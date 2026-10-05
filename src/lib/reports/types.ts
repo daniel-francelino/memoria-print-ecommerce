@@ -42,8 +42,18 @@ export type Overview = {
     resultPercent: number | null;
   };
   /** Needs payments.view; absent when filters make it meaningless. */
-  cash: { netCents: number; receiptsCents: number; refundsCents: number; reversalsCents: number } | null;
-  balances: { toCollectCents: number; toRefundCents: number; overdueAccounts: number; overdueCents: number } | null;
+  cash: {
+    netCents: number;
+    receiptsCents: number;
+    refundsCents: number;
+    reversalsCents: number;
+  } | null;
+  balances: {
+    toCollectCents: number;
+    toRefundCents: number;
+    overdueAccounts: number;
+    overdueCents: number;
+  } | null;
   supplierNetCents: number | null;
   openOrders: { count: number; agreedCents: number } | null;
 };

@@ -25,7 +25,8 @@ type Search = {
   productName?: string | undefined;
 };
 
-const isDate = (value: unknown): value is string => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
+const isDate = (value: unknown): value is string =>
+  typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
 const text = (value: unknown) => (typeof value === "string" && value !== "" ? value : undefined);
 
 export const Route = createFileRoute("/admin/_app/reports/")({
@@ -34,7 +35,8 @@ export const Route = createFileRoute("/admin/_app/reports/")({
   // Filters live in the URL: a report can be shared and survives a refresh.
   validateSearch: (search: Record<string, unknown>): Search => {
     const month = presets[0]!.range(todayLisbon());
-    const offer = search["offer"] === "authorial" || search["offer"] === "custom" ? search["offer"] : undefined;
+    const offer =
+      search["offer"] === "authorial" || search["offer"] === "custom" ? search["offer"] : undefined;
     return {
       area: AREAS.includes(search["area"] as Area) ? (search["area"] as Area) : "overview",
       from: isDate(search["from"]) ? search["from"] : month.from,
@@ -114,7 +116,9 @@ function ReportsPage() {
       <ReportFilterBar
         value={filters}
         onChange={update}
-        hideChannel={search.area === "channels" || search.area === "fairs" || search.area === "cash"}
+        hideChannel={
+          search.area === "channels" || search.area === "fairs" || search.area === "cash"
+        }
         hideArticleFilters={search.area === "fairs" || search.area === "cash"}
       />
 
@@ -124,7 +128,9 @@ function ReportsPage() {
             key={area}
             type="button"
             aria-current={search.area === area ? "page" : undefined}
-            onClick={() => void navigate({ replace: true, search: (previous) => ({ ...previous, area }) })}
+            onClick={() =>
+              void navigate({ replace: true, search: (previous) => ({ ...previous, area }) })
+            }
             className={
               search.area === area
                 ? "rounded-full bg-primary px-4 py-1.5 text-sm text-primary-foreground"
@@ -137,7 +143,10 @@ function ReportsPage() {
       </nav>
 
       {invalid ? (
-        <p className="rounded-xl border border-border bg-accent p-3 text-sm text-foreground" role="alert">
+        <p
+          className="rounded-xl border border-border bg-accent p-3 text-sm text-foreground"
+          role="alert"
+        >
           A data final é anterior à inicial. Corrija o período.
         </p>
       ) : search.area === "overview" ? (

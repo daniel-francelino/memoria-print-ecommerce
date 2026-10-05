@@ -15,6 +15,7 @@ import {
 } from "@/components/payments/payment-lines";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { DatePickerField } from "@/components/ui/date-picker-field";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -453,12 +454,13 @@ export function SalePos({ channels }: { channels: ChannelOption[] }) {
 
         {cart.length > 0 && remaining > 0 ? (
           <div className="space-y-1.5">
-            <Label htmlFor="sale-due">Por receber {formatMoney(remaining)} — vencimento</Label>
-            <Input
+            <DatePickerField
               id="sale-due"
-              type="date"
+              label={`Por receber ${formatMoney(remaining)} — vencimento`}
+              hint="Escolha quando espera receber o valor em falta."
               value={dueDate}
-              onChange={(event) => setDueDate(event.target.value)}
+              onChange={setDueDate}
+              clearable
             />
             <p className="text-xs text-muted-foreground">
               É preciso escolher o cliente para ficar valor por receber.

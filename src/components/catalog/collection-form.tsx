@@ -4,6 +4,7 @@ import { toast } from "sonner";
 
 import { Field, FormError } from "@/components/admin/auth-shell";
 import { Button } from "@/components/ui/button";
+import { DatePickerField } from "@/components/ui/date-picker-field";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useFormSubmit } from "@/hooks/use-form-submit";
@@ -103,15 +104,15 @@ export function CollectionForm({
             "Opcional: a história ou o tema da coleção, até 600 caracteres."}
         </p>
       </div>
-      <Field
+      <DatePickerField
         id="collection-launch"
         label="Data de lançamento"
-        type="date"
         hint="Opcional e informativa; não publica nada."
+        clearable
         error={form.errors["launchDate"]}
         value={launchDate}
         disabled={readOnly || form.busy}
-        onChange={(event) => setLaunchDate(event.target.value)}
+        onChange={setLaunchDate}
       />
 
       <FormError message={form.error} />

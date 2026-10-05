@@ -119,7 +119,8 @@ const messages: Record<string, string> = {
   cost_closed: "O custo desta linha já está fechado.",
   entry_not_found: "Registo de custo não encontrado ou já apurado.",
   range_invalid: "Período inválido: use datas válidas e no máximo cerca de 5 anos.",
-  range_too_large: "Período demasiado longo para este detalhe. Reduza o período ou agrupe por semana ou mês.",
+  range_too_large:
+    "Período demasiado longo para este detalhe. Reduza o período ou agrupe por semana ou mês.",
   bucket_invalid: "Agrupamento inválido.",
   group_invalid: "Agrupamento do ranking inválido.",
   // Database constraints (matched by name in the error message)

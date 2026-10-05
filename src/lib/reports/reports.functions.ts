@@ -32,7 +32,8 @@ import type {
  */
 
 const num = (value: unknown) => Number(value ?? 0);
-const numOrNull = (value: unknown) => (value === null || value === undefined ? null : Number(value));
+const numOrNull = (value: unknown) =>
+  value === null || value === undefined ? null : Number(value);
 
 const params = (filters: ReportFilters) => ({
   p_from: filters.from,
@@ -134,7 +135,14 @@ export const getTopItems = createServerFn({ method: "GET" })
   .handler(async ({ data }): Promise<Result<Page<TopItem>>> => {
     const caller = await requireActionServer("reports.view");
     if (!caller) return denied;
-    const result = await topItemsPage(caller, data, data.group, data.order, data.pageSize, (data.page - 1) * data.pageSize);
+    const result = await topItemsPage(
+      caller,
+      data,
+      data.group,
+      data.order,
+      data.pageSize,
+      (data.page - 1) * data.pageSize,
+    );
     if ("error" in result && result.error) return fail(result.error, REPORT_ERROR);
     return { ok: true, rows: result.items ?? [], total: result.total ?? 0 };
   });
@@ -221,6 +229,8 @@ export const getCashflow = createServerFn({ method: "GET" })
 
 // CSV export ---------------------------------------------------------------------------------------------
 
+/** Lets spreadsheets open the file as UTF-8. */
+const BOM = String.fromCharCode(0xfeff);
 const PAGE = 200;
 const MAX_PAGES = 50;
 
@@ -274,5 +284,5 @@ export const exportTopItems = createServerFn({ method: "POST" })
           .join(","),
       ),
     ];
-    return { ok: true, csv: `﻿${lines.join("\r\n")}\r\n`, rows: all.length, truncated };
+    return { ok: true, csv: `${BOM}${lines.join("\r\n")}\r\n`, rows: all.length, truncated };
   });

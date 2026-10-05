@@ -35,7 +35,9 @@ const Th = ({ children, right = false }: { children: React.ReactNode; right?: bo
   </th>
 );
 const Td = ({ children, right = false }: { children: React.ReactNode; right?: boolean }) => (
-  <td className={right ? "px-3 py-2 text-right text-foreground" : "px-3 py-2 text-foreground"}>{children}</td>
+  <td className={right ? "px-3 py-2 text-right text-foreground" : "px-3 py-2 text-foreground"}>
+    {children}
+  </td>
 );
 
 const Table = ({ caption, children }: { caption: string; children: React.ReactNode }) => (
@@ -76,7 +78,11 @@ export function ProductsTab({ filters }: { filters: ReportFilters }) {
     link.download = `produtos-${filters.from}-${filters.to}.csv`;
     link.click();
     URL.revokeObjectURL(url);
-    toast.success(result.truncated ? `Exportadas ${result.rows} linhas (lista truncada).` : `Exportadas ${result.rows} linhas.`);
+    toast.success(
+      result.truncated
+        ? `Exportadas ${result.rows} linhas (lista truncada).`
+        : `Exportadas ${result.rows} linhas.`,
+    );
   }
 
   const rows = data?.ok ? data.rows : [];
@@ -125,15 +131,21 @@ export function ProductsTab({ filters }: { filters: ReportFilters }) {
           </Select>
         </div>
         {can(auth, "data.export") ? (
-          <Button type="button" variant="outline" disabled={exporting} onClick={() => void download()}>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={exporting}
+            onClick={() => void download()}
+          >
             {exporting ? "A exportar…" : "Exportar CSV"}
           </Button>
         ) : null}
       </div>
 
       <p className="text-xs text-muted-foreground">
-        Unidades e valor líquidos de devoluções, por identificador estável (a classificação de categoria e coleção é a
-        da data da venda). Portes e serviços não aparecem aqui: reconcilie com o total em «Visão geral».
+        Unidades e valor líquidos de devoluções, por identificador estável (a classificação de
+        categoria e coleção é a da data da venda). Portes e serviços não aparecem aqui: reconcilie
+        com o total em «Visão geral».
       </p>
 
       {isLoading ? (
@@ -172,7 +184,13 @@ export function ProductsTab({ filters }: { filters: ReportFilters }) {
               ))}
             </tbody>
           </Table>
-          <PaginationBar page={page} pageSize={PAGE_SIZE} total={data.total} onPageChange={setPage} disabled={isFetching} />
+          <PaginationBar
+            page={page}
+            pageSize={PAGE_SIZE}
+            total={data.total}
+            onPageChange={setPage}
+            disabled={isFetching}
+          />
         </>
       )}
     </div>
@@ -188,7 +206,8 @@ export function ChannelsTab({ filters }: { filters: ReportFilters }) {
   });
 
   if (isLoading) return <p className="text-sm text-muted-foreground">A calcular…</p>;
-  if (!data?.ok) return <Notice>{data?.message ?? "Não foi possível calcular o relatório."}</Notice>;
+  if (!data?.ok)
+    return <Notice>{data?.message ?? "Não foi possível calcular o relatório."}</Notice>;
   if (data.rows.length === 0) return <Notice>Sem vendas neste período e filtros.</Notice>;
 
   const withCost = data.rows.some((row) => row.costCents !== null);
@@ -197,7 +216,11 @@ export function ChannelsTab({ filters }: { filters: ReportFilters }) {
       <BarChart
         title="Vendas líquidas por canal"
         valueLabel="Vendas líquidas"
-        data={data.rows.map((row) => ({ label: row.name, value: row.netCents, extra: `${row.sales} venda(s)` }))}
+        data={data.rows.map((row) => ({
+          label: row.name,
+          value: row.netCents,
+          extra: `${row.sales} venda(s)`,
+        }))}
       />
       <Table caption="Vendas por canal">
         <thead className="border-b border-border text-xs text-muted-foreground">
@@ -218,7 +241,9 @@ export function ChannelsTab({ filters }: { filters: ReportFilters }) {
               <Td right>{formatMoney(row.netCents)}</Td>
               {withCost ? (
                 <Td right>
-                  {row.costCents === null ? "—" : `${formatMoney(row.netCents - row.costCents)}${row.costMissing ? " (provisória)" : ""}`}
+                  {row.costCents === null
+                    ? "—"
+                    : `${formatMoney(row.netCents - row.costCents)}${row.costMissing ? " (provisória)" : ""}`}
                 </Td>
               ) : null}
             </tr>
@@ -233,18 +258,21 @@ export function FairsTab({ filters }: { filters: ReportFilters }) {
   const [page, setPage] = useState(1);
   const { data, isLoading, isFetching } = useQuery({
     queryKey: ["report-fairs", filters.from, filters.to, page],
-    queryFn: () => getFairs({ data: { from: filters.from, to: filters.to, page, pageSize: PAGE_SIZE } }),
+    queryFn: () =>
+      getFairs({ data: { from: filters.from, to: filters.to, page, pageSize: PAGE_SIZE } }),
     placeholderData: keepPreviousData,
   });
 
   if (isLoading) return <p className="text-sm text-muted-foreground">A calcular…</p>;
-  if (!data?.ok) return <Notice>{data?.message ?? "Não foi possível calcular o relatório."}</Notice>;
+  if (!data?.ok)
+    return <Notice>{data?.message ?? "Não foi possível calcular o relatório."}</Notice>;
 
   return (
     <div className="space-y-4" aria-busy={isFetching}>
       <Notice>
-        As feiras ainda não existem como registo próprio: agrupam-se pelo nome indicado nas vendas do canal «Feira» e
-        nas parcelas de despesa «Feira». Os filtros de artigo não se aplicam. Use um período que cubra toda a feira.
+        As feiras ainda não existem como registo próprio: agrupam-se pelo nome indicado nas vendas
+        do canal «Feira» e nas parcelas de despesa «Feira». Os filtros de artigo não se aplicam. Use
+        um período que cubra toda a feira.
       </Notice>
       {data.rows.length === 0 ? (
         <Notice>Sem feiras neste período.</Notice>
@@ -278,7 +306,13 @@ export function FairsTab({ filters }: { filters: ReportFilters }) {
               ))}
             </tbody>
           </Table>
-          <PaginationBar page={page} pageSize={PAGE_SIZE} total={data.total} onPageChange={setPage} disabled={isFetching} />
+          <PaginationBar
+            page={page}
+            pageSize={PAGE_SIZE}
+            total={data.total}
+            onPageChange={setPage}
+            disabled={isFetching}
+          />
         </>
       )}
     </div>
@@ -300,8 +334,8 @@ export function CashTab({ filters }: { filters: ReportFilters }) {
   return (
     <div className="space-y-4">
       <Notice>
-        Fluxo de dinheiro pela data efetiva do movimento. É independente das vendas: um reembolso aparece na sua data, não na
-        da venda. Os filtros de canal e artigo não se aplicam.
+        Fluxo de dinheiro pela data efetiva do movimento. É independente das vendas: um reembolso
+        aparece na sua data, não na da venda. Os filtros de canal e artigo não se aplicam.
       </Notice>
       <BarChart
         title="Recebido líquido"

@@ -14,7 +14,11 @@ const iso = (date: Date) =>
   `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())}`;
 const parse = (value: string) => new Date(`${value}T00:00:00Z`);
 
-export type Preset = { key: string; label: string; range: (today: string) => { from: string; to: string } };
+export type Preset = {
+  key: string;
+  label: string;
+  range: (today: string) => { from: string; to: string };
+};
 
 export const presets: Preset[] = [
   {
@@ -50,7 +54,15 @@ export const presets: Preset[] = [
 export const bucketLabel = (bucket: string, size: "day" | "week" | "month") => {
   const date = parse(bucket);
   if (size === "month") {
-    return new Intl.DateTimeFormat("pt-PT", { month: "short", year: "2-digit", timeZone: "UTC" }).format(date);
+    return new Intl.DateTimeFormat("pt-PT", {
+      month: "short",
+      year: "2-digit",
+      timeZone: "UTC",
+    }).format(date);
   }
-  return new Intl.DateTimeFormat("pt-PT", { day: "2-digit", month: "2-digit", timeZone: "UTC" }).format(date);
+  return new Intl.DateTimeFormat("pt-PT", {
+    day: "2-digit",
+    month: "2-digit",
+    timeZone: "UTC",
+  }).format(date);
 };

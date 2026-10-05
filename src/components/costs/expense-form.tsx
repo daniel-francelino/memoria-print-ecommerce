@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { Field, FormError } from "@/components/admin/auth-shell";
+import { DatePickerField } from "@/components/ui/date-picker-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -226,20 +227,20 @@ export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
             value={amount}
             onChange={(event) => touch(setAmount)(event.target.value)}
           />
-          <Field
+          <DatePickerField
             id="expense-date"
             label="Data da despesa"
-            type="date"
+            required
             error={form.errors["occurredOn"]}
             value={occurredOn}
-            onChange={(event) => touch(setOccurredOn)(event.target.value)}
+            onChange={touch(setOccurredOn)}
           />
-          <Field
+          <DatePickerField
             id="expense-due"
             label="Vencimento (opcional)"
-            type="date"
+            clearable
             value={dueOn}
-            onChange={(event) => touch(setDueOn)(event.target.value)}
+            onChange={touch(setDueOn)}
           />
         </div>
 

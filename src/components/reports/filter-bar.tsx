@@ -32,8 +32,14 @@ export function ReportFilterBar({
   hideChannel?: boolean;
   hideArticleFilters?: boolean;
 }) {
-  const options = useQuery({ queryKey: ["report-options"], queryFn: () => getReportOptions(), staleTime: 300_000 });
-  const opts = options.data?.ok ? options.data.options : { channels: [], categories: [], collections: [] };
+  const options = useQuery({
+    queryKey: ["report-options"],
+    queryFn: () => getReportOptions(),
+    staleTime: 300_000,
+  });
+  const opts = options.data?.ok
+    ? options.data.options
+    : { channels: [], categories: [], collections: [] };
 
   const [productSearch, setProductSearch] = useState("");
   const debounced = useDebouncedValue(productSearch.trim(), 300);
@@ -46,7 +52,10 @@ export function ReportFilterBar({
   const set = (patch: Partial<FilterState>) => onChange({ ...value, ...patch });
 
   return (
-    <section aria-label="Filtros" className="space-y-3 rounded-2xl border border-border bg-card p-4">
+    <section
+      aria-label="Filtros"
+      className="space-y-3 rounded-2xl border border-border bg-card p-4"
+    >
       <div className="flex flex-wrap gap-2">
         {presets.map((preset) => (
           <Button
@@ -64,17 +73,30 @@ export function ReportFilterBar({
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-1.5">
           <Label htmlFor="rep-from">Desde</Label>
-          <Input id="rep-from" type="date" value={value.from} onChange={(event) => event.target.value && set({ from: event.target.value })} />
+          <Input
+            id="rep-from"
+            type="date"
+            value={value.from}
+            onChange={(event) => event.target.value && set({ from: event.target.value })}
+          />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="rep-to">Até (inclusive)</Label>
-          <Input id="rep-to" type="date" value={value.to} onChange={(event) => event.target.value && set({ to: event.target.value })} />
+          <Input
+            id="rep-to"
+            type="date"
+            value={value.to}
+            onChange={(event) => event.target.value && set({ to: event.target.value })}
+          />
         </div>
 
         {!hideChannel ? (
           <div className="space-y-1.5">
             <Label htmlFor="rep-channel">Canal</Label>
-            <Select value={value.channel ?? ALL} onValueChange={(next) => set({ channel: next === ALL ? undefined : next })}>
+            <Select
+              value={value.channel ?? ALL}
+              onValueChange={(next) => set({ channel: next === ALL ? undefined : next })}
+            >
               <SelectTrigger id="rep-channel">
                 <SelectValue />
               </SelectTrigger>
@@ -96,7 +118,9 @@ export function ReportFilterBar({
               <Label htmlFor="rep-offer">Oferta</Label>
               <Select
                 value={value.offer ?? ALL}
-                onValueChange={(next) => set({ offer: next === ALL ? undefined : (next as "authorial" | "custom") })}
+                onValueChange={(next) =>
+                  set({ offer: next === ALL ? undefined : (next as "authorial" | "custom") })
+                }
               >
                 <SelectTrigger id="rep-offer">
                   <SelectValue />
@@ -110,7 +134,10 @@ export function ReportFilterBar({
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="rep-category">Categoria</Label>
-              <Select value={value.categoryId ?? ALL} onValueChange={(next) => set({ categoryId: next === ALL ? undefined : next })}>
+              <Select
+                value={value.categoryId ?? ALL}
+                onValueChange={(next) => set({ categoryId: next === ALL ? undefined : next })}
+              >
                 <SelectTrigger id="rep-category">
                   <SelectValue />
                 </SelectTrigger>
@@ -126,7 +153,10 @@ export function ReportFilterBar({
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="rep-collection">Coleção</Label>
-              <Select value={value.collectionId ?? ALL} onValueChange={(next) => set({ collectionId: next === ALL ? undefined : next })}>
+              <Select
+                value={value.collectionId ?? ALL}
+                onValueChange={(next) => set({ collectionId: next === ALL ? undefined : next })}
+              >
                 <SelectTrigger id="rep-collection">
                   <SelectValue />
                 </SelectTrigger>
@@ -144,8 +174,15 @@ export function ReportFilterBar({
               <Label htmlFor="rep-product">Produto</Label>
               {value.productId ? (
                 <div className="flex items-center gap-2 text-sm">
-                  <span className="truncate text-foreground">{value.productName ?? "Produto escolhido"}</span>
-                  <Button type="button" size="sm" variant="ghost" onClick={() => set({ productId: undefined, productName: undefined })}>
+                  <span className="truncate text-foreground">
+                    {value.productName ?? "Produto escolhido"}
+                  </span>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => set({ productId: undefined, productName: undefined })}
+                  >
                     Retirar
                   </Button>
                 </div>

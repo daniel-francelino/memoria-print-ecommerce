@@ -111,6 +111,8 @@ A função `actions(row)` devolve só as ações autorizadas, com `id`, `label`,
 
 O breadcrumb da página aparece na barra superior fixa do backoffice, junto ao controlo da navegação lateral. O título, a descrição e as ações ficam no conteúdo, sem ocupar uma linha adicional com a localização; caminhos longos são truncados na barra superior.
 
+As mensagens de resultado de ações passam pelo `Toaster` global (`src/components/ui/sonner.tsx`): `toast.success` usa ícone verde cacto, `toast.error` terracota, `toast.info` azul e `toast.warning` argila. A cor aparece no ícone e no contorno, mantendo os textos definidos por cada operação. As páginas não devem criar estilos ou ícones de notificação próprios.
+
 Na lista de categorias, criar/editar usa `Sheet` com `CategoryForm`: `onSaved` fecha o painel e invalida a consulta; `onStateChange` permite bloquear fecho durante gravação e avisar sobre alterações por guardar. O formulário dentro de um painel não usa cartão, margem nem ações próprias. O rodapé fixo do `Sheet` contém «Cancelar» e «Guardar», ambos com ícone; «Guardar» é o mesmo para criar e editar e submete o formulário através do respetivo `id`. Este padrão deve ser usado nos próximos painéis de criação e edição. A ficha completa continua acessível pelo nome da categoria e pela ação «Gerir atributos e opções». A eliminação confirma o nome do registo e mantém as restrições do servidor.
 
 > Os estados e testes abaixo são registos históricos da implementação, não uma verificação contínua. A revisão documental de 5 de outubro de 2026 não repetiu lint, build, testes SQL ou validação visual. Consultar [Documentação](README.md) para o estado observado e as pendências.

@@ -3,7 +3,9 @@ import type { ReactNode } from "react";
 import { formatMoney } from "@/lib/format";
 
 export const percent = (value: number | null) =>
-  value === null ? "—" : `${new Intl.NumberFormat("pt-PT", { maximumFractionDigits: 1 }).format(value)} %`;
+  value === null
+    ? "—"
+    : `${new Intl.NumberFormat("pt-PT", { maximumFractionDigits: 1 }).format(value)} %`;
 
 /** One indicator: value, unit/period and its definition, always visible (never only on hover). */
 export function Kpi({
@@ -39,8 +41,8 @@ export function Delta({ current, previous }: { current: number; previous: number
   return (
     <span>
       {sign}
-      {new Intl.NumberFormat("pt-PT", { maximumFractionDigits: 1 }).format(change)} % face ao período anterior (
-      {formatMoney(previous)})
+      {new Intl.NumberFormat("pt-PT", { maximumFractionDigits: 1 }).format(change)} % face ao
+      período anterior ({formatMoney(previous)})
     </span>
   );
 }
@@ -75,7 +77,9 @@ export function BarChart({
           <div key={item.label} className="flex h-full min-w-4 flex-1 flex-col justify-end">
             <div
               className="w-full rounded-t bg-primary"
-              style={{ height: `${Math.max((Math.abs(item.value) / max) * 100, item.value === 0 ? 0 : 3)}%` }}
+              style={{
+                height: `${Math.max((Math.abs(item.value) / max) * 100, item.value === 0 ? 0 : 3)}%`,
+              }}
               title={`${item.label}: ${format(item.value)}`}
             />
           </div>
@@ -101,7 +105,9 @@ export function BarChart({
                   <td className="py-1 pr-2 text-foreground">{item.label}</td>
                   <td className="py-1 text-right text-foreground">
                     {format(item.value)}
-                    {item.extra ? <span className="text-xs text-muted-foreground"> · {item.extra}</span> : null}
+                    {item.extra ? (
+                      <span className="text-xs text-muted-foreground"> · {item.extra}</span>
+                    ) : null}
                   </td>
                 </tr>
               ))}
@@ -115,7 +121,10 @@ export function BarChart({
 
 export function Notice({ children }: { children: ReactNode }) {
   return (
-    <p className="rounded-xl border border-border bg-accent p-3 text-sm text-foreground" role="note">
+    <p
+      className="rounded-xl border border-border bg-accent p-3 text-sm text-foreground"
+      role="note"
+    >
       {children}
     </p>
   );

@@ -50,25 +50,30 @@ export function OverviewTab({ filters }: { filters: ReportFilters }) {
     <div className="space-y-6" aria-busy={current.isFetching}>
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
         <span>
-          Consulta feita em {formatDateTime(o.generatedAt)} · versão de cálculo {o.version}. Devoluções e custos revistos
-          depois atualizam o período da venda original, por isso períodos anteriores podem mudar.
+          Consulta feita em {formatDateTime(o.generatedAt)} · versão de cálculo {o.version}.
+          Devoluções e custos revistos depois atualizam o período da venda original, por isso
+          períodos anteriores podem mudar.
         </span>
         <label className="flex items-center gap-2 text-sm text-foreground">
-          <input type="checkbox" checked={compare} onChange={(event) => setCompare(event.target.checked)} />
+          <input
+            type="checkbox"
+            checked={compare}
+            onChange={(event) => setCompare(event.target.checked)}
+          />
           Comparar com {previous.from} a {previous.to}
         </label>
       </div>
 
       {o.filtered ? (
         <Notice>
-          Filtros de artigo ativos: os valores são das linhas escolhidas, sem portes. O número de vendas conta vendas
-          com pelo menos uma linha escolhida. Pagamentos, despesas gerais e o resultado global não se aplicam a este
-          subconjunto e ficam ocultos.
+          Filtros de artigo ativos: os valores são das linhas escolhidas, sem portes. O número de
+          vendas conta vendas com pelo menos uma linha escolhida. Pagamentos, despesas gerais e o
+          resultado global não se aplicam a este subconjunto e ficam ocultos.
         </Notice>
       ) : o.scoped ? (
         <Notice>
-          Com um canal escolhido, o resultado global e os pagamentos ficam ocultos: as despesas gerais e o dinheiro não
-          estão atribuídos a canais.
+          Com um canal escolhido, o resultado global e os pagamentos ficam ocultos: as despesas
+          gerais e o dinheiro não estão atribuídos a canais.
         </Notice>
       ) : null}
 
@@ -90,7 +95,11 @@ export function OverviewTab({ filters }: { filters: ReportFilters }) {
             delta={prev ? <Delta current={o.sales.count} previous={prev.sales.count} /> : null}
           />
           <Kpi
-            label={o.filtered ? "Valor médio dos artigos selecionados por venda" : "Valor médio por venda"}
+            label={
+              o.filtered
+                ? "Valor médio dos artigos selecionados por venda"
+                : "Valor médio por venda"
+            }
             value={o.sales.averageCents === null ? "—" : formatMoney(o.sales.averageCents)}
             definition="Vendas líquidas ÷ número de vendas."
           />
@@ -102,7 +111,11 @@ export function OverviewTab({ filters }: { filters: ReportFilters }) {
           />
           <Kpi
             label="Devoluções"
-            value={o.sales.returnsCount === null ? formatMoney(o.sales.returnsCents) : `${o.sales.returnsCount}`}
+            value={
+              o.sales.returnsCount === null
+                ? formatMoney(o.sales.returnsCents)
+                : `${o.sales.returnsCount}`
+            }
             note={o.sales.returnsCount === null ? undefined : formatMoney(o.sales.returnsCents)}
             definition="Créditos comerciais já descontados nas vendas líquidas. O reembolso em dinheiro aparece em Recebimentos."
           />
