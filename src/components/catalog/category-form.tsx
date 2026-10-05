@@ -106,7 +106,7 @@ export function CategoryForm({
         id="category-name"
         label="Nome"
         required
-        hint="Entre 2 e 60 caracteres."
+        hint={`${name.length}/60 caracteres`}
         error={form.errors["name"]}
         value={name}
         disabled={readOnly || form.busy}
@@ -131,8 +131,7 @@ export function CategoryForm({
               : "text-xs text-muted-foreground"
           }
         >
-          {form.errors["description"] ??
-            "Opcional, até 200 caracteres. Só serve de apoio à equipa."}
+          {form.errors["description"] ?? `${description.length}/200 caracteres`}
         </p>
       </div>
 

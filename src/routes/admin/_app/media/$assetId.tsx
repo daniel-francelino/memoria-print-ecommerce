@@ -1,5 +1,5 @@
 import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
-import { Download } from "lucide-react";
+import { Archive, ArchiveRestore, Download, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -11,6 +11,7 @@ import { PageSkeleton } from "@/components/admin/skeletons";
 import { MediaThumb } from "@/components/media/media-thumb";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useFormSubmit } from "@/hooks/use-form-submit";
 import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { can } from "@/lib/auth/actions";
@@ -57,7 +58,7 @@ function MediaDetailPage() {
   const version = item.version;
 
   return (
-    <div className="max-w-4xl space-y-8">
+    <div className="mx-auto w-full max-w-5xl space-y-8">
       <PageHeader
         title={item.title}
         breadcrumbs={[
@@ -75,6 +76,7 @@ function MediaDetailPage() {
                 </a>
               </Button>
             ) : null}
+            <StatusPanel item={item} used={usages.length > 0} />
           </>
         }
       />
@@ -103,7 +105,6 @@ function MediaDetailPage() {
       </div>
 
       <UsagePanel usages={usages} />
-      <StatusPanel item={item} used={usages.length > 0} />
     </div>
   );
 }
@@ -289,22 +290,39 @@ function StatusPanel({ item, used }: { item: MediaDetail["item"]; used: boolean 
   }
 
   return (
-    <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
-      <h2 className="font-display text-xl text-foreground">Estado do ficheiro</h2>
-      <p className="text-sm text-muted-foreground">
-        {archived
-          ? "Arquivado: não aparece ao escolher imagens, mas as utilizações existentes mantêm-se."
-          : "Arquivar retira o ficheiro das novas seleções sem afetar onde já é usado."}
-        {used ? " Tem utilizações, por isso não pode ser eliminado." : ""}
-      </p>
-      <div className="flex flex-wrap gap-2">
-        <Button variant="outline" disabled={busy} onClick={() => setConfirm("archive")}>
-          {archived ? "Reativar ficheiro" : "Arquivar ficheiro"}
-        </Button>
-        <Button variant="outline" disabled={busy || used} onClick={() => setConfirm("delete")}>
-          Eliminar ficheiro
-        </Button>
-      </div>
+    <>
+      <TooltipProvider delayDuration={0}>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={archived ? "Reativar ficheiro" : "Arquivar ficheiro"}
+              disabled={busy}
+              onClick={() => setConfirm("archive")}
+            >
+              {archived ? <ArchiveRestore aria-hidden="true" /> : <Archive aria-hidden="true" />}
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>{archived ? "Reativar ficheiro" : "Arquivar ficheiro"}</TooltipContent>
+        </Tooltip>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Eliminar ficheiro"
+              disabled={busy || used}
+              onClick={() => setConfirm("delete")}
+            >
+              <Trash2 aria-hidden="true" />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>
+            {used ? "O ficheiro está a ser utilizado" : "Eliminar ficheiro"}
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
 
       <ConfirmDialog
         open={confirm === "archive"}
@@ -337,6 +355,6 @@ function StatusPanel({ item, used }: { item: MediaDetail["item"]; used: boolean 
         confirmLabel="Eliminar ficheiro"
         onConfirm={remove}
       />
-    </section>
+    </>
   );
 }

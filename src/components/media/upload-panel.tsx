@@ -17,8 +17,10 @@ import type { UploadOutcome } from "@/lib/media/types";
  */
 export function UploadPanel({
   onUploaded,
+  onBusyChange,
 }: {
   onUploaded: (outcomes: UploadOutcome[]) => void | Promise<void>;
+  onBusyChange?: (busy: boolean) => void;
 }) {
   const upload = useMediaUpload();
   const input = useRef<HTMLInputElement>(null);
@@ -29,8 +31,13 @@ export function UploadPanel({
   const allDone = upload.items.length > 0 && upload.items.every((item) => item.status === "done");
 
   async function run() {
-    const outcomes = await upload.start();
-    if (outcomes.length > 0) await onUploaded(outcomes);
+    onBusyChange?.(true);
+    try {
+      const outcomes = await upload.start();
+      if (outcomes.length > 0) await onUploaded(outcomes);
+    } finally {
+      onBusyChange?.(false);
+    }
   }
 
   return (

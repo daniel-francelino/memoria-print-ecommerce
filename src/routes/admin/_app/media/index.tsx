@@ -1,10 +1,11 @@
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { Images } from "lucide-react";
+import { Images, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
 import { EmptyState } from "@/components/admin/empty-state";
+import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { FilterPopover } from "@/components/admin/filter-popover";
 import { ListToolbar } from "@/components/admin/list-content";
 import { PageHeader } from "@/components/admin/page-header";
@@ -30,6 +31,14 @@ import { cleanupAbandonedUploads, listMedia } from "@/lib/media/media.functions"
 import { mediaStatusLabels } from "@/lib/media/types";
 import { formatBytes } from "@/lib/media/limits";
 import { cn } from "@/lib/utils";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 export const Route = createFileRoute("/admin/_app/media/")({
   head: adminHead("Biblioteca multimédia"),
@@ -46,6 +55,8 @@ function MediaPage() {
   const list = useListState<Tab>("active");
   const [usage, setUsage] = useState<"all" | "unused">("all");
   const [uploading, setUploading] = useState(false);
+  const [confirmCleanup, setConfirmCleanup] = useState(false);
+  const [uploadBusy, setUploadBusy] = useState(false);
   const [cleaning, setCleaning] = useState(false);
 
   const { data, isLoading, isFetching, refetch } = useQuery({
@@ -65,17 +76,24 @@ function MediaPage() {
 
   async function cleanup() {
     setCleaning(true);
-    const res = await cleanupAbandonedUploads();
-    setCleaning(false);
-    if (!res.ok) {
-      toast.error(res.message);
-      return;
+    try {
+      const res = await cleanupAbandonedUploads();
+      if (!res.ok) {
+        toast.error(res.message);
+        return false;
+      }
+      toast.success(
+        res.removed === 0
+          ? "Não há uploads abandonados."
+          : `${res.removed} uploads abandonados removidos.`,
+      );
+      return true;
+    } catch {
+      toast.error("Não foi possível limpar os uploads abandonados. Tente novamente.");
+      return false;
+    } finally {
+      setCleaning(false);
     }
-    toast.success(
-      res.removed === 0
-        ? "Não há uploads abandonados."
-        : `${res.removed} uploads abandonados removidos.`,
-    );
   }
 
   const items = data?.ok ? data.rows : [];
@@ -89,29 +107,64 @@ function MediaPage() {
         actions={
           <>
             {can(auth, "media.delete") ? (
-              <Button variant="outline" disabled={cleaning} onClick={() => void cleanup()}>
-                {cleaning ? "A limpar…" : "Limpar uploads abandonados"}
-              </Button>
+              <TooltipProvider delayDuration={0}>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      aria-label="Limpar uploads abandonados"
+                      disabled={cleaning}
+                      onClick={() => setConfirmCleanup(true)}
+                    >
+                      <Trash2 aria-hidden="true" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>Limpar uploads abandonados</TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
             ) : null}
             {can(auth, "media.upload") ? (
-              <Button onClick={() => setUploading((open) => !open)}>
-                {uploading ? "Fechar carregamento" : "Carregar imagens"}
-              </Button>
+              <Button onClick={() => setUploading(true)}>Carregar imagens</Button>
             ) : null}
           </>
         }
       />
 
-      {uploading ? (
-        <div className="rounded-2xl border border-border bg-card p-5">
+      <Dialog
+        open={uploading}
+        onOpenChange={(open) => {
+          if (!open && uploadBusy) return;
+          setUploading(open);
+        }}
+      >
+        <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Carregar imagens</DialogTitle>
+            <DialogDescription>
+              Adicione imagens à biblioteca para as usar em produtos, coleções e variações.
+            </DialogDescription>
+          </DialogHeader>
           <UploadPanel
+            onBusyChange={setUploadBusy}
             onUploaded={async () => {
               await queryClient.invalidateQueries({ queryKey: ["media"] });
               await queryClient.invalidateQueries({ queryKey: ["media-picker"] });
             }}
           />
-        </div>
-      ) : null}
+        </DialogContent>
+      </Dialog>
+
+      <ConfirmDialog
+        open={confirmCleanup}
+        onOpenChange={setConfirmCleanup}
+        destructive
+        busy={cleaning}
+        title="Limpar uploads abandonados?"
+        description="Os ficheiros temporários que não foram associados a um registo serão removidos."
+        confirmLabel="Limpar uploads"
+        onConfirm={cleanup}
+      />
 
       <ListToolbar<Tab>
         tabs={[

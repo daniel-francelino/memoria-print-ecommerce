@@ -174,7 +174,7 @@ export function ProductForm({
         id="product-name"
         label="Nome"
         required
-        hint="Entre 2 e 120 caracteres."
+        hint={`${name.length}/120 caracteres`}
         error={form.errors["name"]}
         value={name}
         disabled={disabled}
@@ -333,9 +333,7 @@ export function ProductForm({
           rows={4}
           onChange={(event) => setDescription(event.target.value)}
         />
-        <p className="text-xs text-muted-foreground">
-          Opcional: explica a peça e o que está incluído.
-        </p>
+        <p className="text-xs text-muted-foreground">{description.length}/2000 caracteres</p>
       </div>
 
       <div className="space-y-1.5">
@@ -348,9 +346,7 @@ export function ProductForm({
           rows={3}
           onChange={(event) => setNotes(event.target.value)}
         />
-        <p className="text-xs text-muted-foreground">
-          Opcional: orientações genéricas, sem dados de clientes.
-        </p>
+        <p className="text-xs text-muted-foreground">{notes.length}/1000 caracteres</p>
       </div>
 
       <FormError message={form.error} />
