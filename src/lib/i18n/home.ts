@@ -13,6 +13,14 @@ export interface HomeTranslation {
     imageAlt: string;
     caption: string;
   };
+  fairs: {
+    eyebrow: string;
+    heading: string;
+    text: string;
+    caption: string;
+    videoLabel: string;
+    photosAlt: string[];
+  };
   manifesto: { line1: string; line2: string; text: string };
   paths: {
     eyebrow: string;
@@ -65,8 +73,21 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
       ctaPrimary: "Escolher a minha memória",
       ctaSecondary: "Conhecer a história",
       imageAlt:
-        "Pátio ensolarado com uma prateleira de cerâmicas artesanais, um cacto e uma almofada tecida, em luz quente de tarde",
+        "Montagem de cinco prints da Memoria Print em tamanhos diferentes: uma biblioteca em tons quentes, um pôr do sol sobre o mar, um gato de óculos de sol e outras ilustrações",
       caption: "chega a casa",
+    },
+    fairs: {
+      eyebrow: "encontramo-nos por aí",
+      heading: "Estamos nas feiras, de mesa em mesa",
+      text: "Entre uma conversa e outra, os prints saem das molduras e chegam às mãos de quem os escolhe. Passa por lá, toca no papel e conta-nos a tua memória.",
+      caption: "vemo-nos na próxima?",
+      videoLabel: "Vídeo da nossa banca numa feira, com prints expostos",
+      photosAlt: [
+        "Fundador da Memoria Print a arrumar prints na banca de uma feira",
+        "Sorriso de quem mostra um print emoldurado do rio Douro ao entardecer",
+        "Visitante da feira com um print emoldurado do Porto ao pôr do sol",
+        "Visitante a mostrar dois prints: flores coloridas e fogo de artifício sobre o rio",
+      ],
     },
     manifesto: {
       line1: "Não é sobre preencher espaço.",
@@ -192,8 +213,21 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
       ctaPrimary: "Choose my memory",
       ctaSecondary: "Discover our story",
       imageAlt:
-        "Sun-drenched patio with a shelf of handmade ceramics, a cactus and a woven cushion, in warm afternoon light",
+        "Collage of five Memoria Print artworks in different sizes: a warm-toned library, a sunset over the sea, a cat in sunglasses and other illustrations",
       caption: "coming home",
+    },
+    fairs: {
+      eyebrow: "see you out there",
+      heading: "We're at the fairs, table by table",
+      text: "Between one conversation and the next, the prints leave their frames and land in the hands of whoever picks them. Come by, touch the paper and tell us your memory.",
+      caption: "see you at the next one?",
+      videoLabel: "Video of our stall at a fair, with prints on display",
+      photosAlt: [
+        "Memoria Print's founder arranging prints on a fair stall",
+        "A smiling founder holding a framed print of the Douro river at dusk",
+        "A fair visitor holding a framed print of Porto at sunset",
+        "A visitor showing two prints: colourful flowers and fireworks over the river",
+      ],
     },
     manifesto: {
       line1: "It's not about filling space.",
@@ -319,8 +353,21 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
       ctaPrimary: "Elegir mi recuerdo",
       ctaSecondary: "Conocer la historia",
       imageAlt:
-        "Patio soleado con una estantería de cerámicas artesanales, un cactus y un cojín tejido, con luz cálida de tarde",
+        "Montaje de cinco láminas de Memoria Print en distintos tamaños: una biblioteca en tonos cálidos, un atardecer sobre el mar, un gato con gafas de sol y otras ilustraciones",
       caption: "llegar a casa",
+    },
+    fairs: {
+      eyebrow: "nos vemos por ahí",
+      heading: "Estamos en las ferias, mesa a mesa",
+      text: "Entre una conversación y otra, las láminas salen de los marcos y llegan a las manos de quien las elige. Pasa por ahí, toca el papel y cuéntanos tu recuerdo.",
+      caption: "¿nos vemos en la próxima?",
+      videoLabel: "Vídeo de nuestro puesto en una feria, con láminas expuestas",
+      photosAlt: [
+        "El fundador de Memoria Print colocando láminas en el puesto de una feria",
+        "Una sonrisa mostrando una lámina enmarcada del río Duero al atardecer",
+        "Visitante de la feria con una lámina enmarcada de Oporto al atardecer",
+        "Visitante mostrando dos láminas: flores de colores y fuegos artificiales sobre el río",
+      ],
     },
     manifesto: {
       line1: "No es sobre llenar espacio.",
