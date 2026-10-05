@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
+import { ActiveStatusBadge } from "@/components/admin/active-status-badge";
 import {
   DataTable,
   type DataTableAction,
@@ -200,11 +201,7 @@ function CollectionsPage() {
       label: "Coleção",
       cell: (collection) => (
         <div className="flex min-w-56 items-center gap-3">
-          <MediaThumb
-            url={thumbOf(collection.id)}
-            alt=""
-            className="size-12 shrink-0 rounded-md"
-          />
+          <MediaThumb url={thumbOf(collection.id)} alt="" className="size-12 shrink-0 rounded-md" />
           <div className="min-w-0">
             <Link
               to="/admin/collections/$collectionId"
@@ -240,9 +237,12 @@ function CollectionsPage() {
     {
       id: "status",
       label: "Estado",
-      cell: (collection) => (
-        <Badge variant="outline">{collectionStatusLabels[collection.status]}</Badge>
-      ),
+      cell: (collection) =>
+        collection.status === "active" ? (
+          <ActiveStatusBadge status="active" label={collectionStatusLabels.active} />
+        ) : (
+          <Badge variant="outline">{collectionStatusLabels[collection.status]}</Badge>
+        ),
     },
   ];
 
@@ -276,59 +276,64 @@ function CollectionsPage() {
         placeholder="Pesquisar por nome"
       />
 
-      <ListContent
-        isLoading={isLoading}
-        isStale={isFetching}
-        failure={listFailure(data, isLoading)}
-        onRetry={() => void refetch()}
-        rows={data?.ok ? data.rows : []}
-        search={list.debouncedSearch}
-        onClearSearch={() => list.setSearch("")}
-        emptyIcon={Layers}
-        emptyTitle="Ainda não há coleções"
-        emptyDescription="Crie uma coleção para agrupar peças ligadas por um lugar, uma história ou um tema."
-        renderRow={(collection) => (
-          <li key={collection.id}>
-            <Link
-              to="/admin/collections/$collectionId"
-              params={{ collectionId: collection.id }}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 transition-colors hover:bg-accent"
-            >
-              <span className="flex min-w-0 items-center gap-3">
-                <MediaThumb
-                  url={thumbOf(collection.id)}
-                  alt=""
-                  className="size-14 shrink-0 rounded-md"
-                />
-                <span className="min-w-0">
-                  <span className="block font-medium text-foreground">{collection.name}</span>
-                  <span className="block text-sm text-muted-foreground">
-                    {collection.productCount === null
-                      ? "Produtos indisponíveis para o seu perfil"
-                      : collection.productCount === 1
-                        ? "1 produto"
-                        : `${collection.productCount} produtos`}
-                    {collection.launchDate
-                      ? ` · Lançamento ${formatDate(collection.launchDate)}`
-                      : ""}
-                  </span>
-                </span>
-              </span>
-              <Badge variant="outline">{collectionStatusLabels[collection.status]}</Badge>
-            </Link>
-          </li>
-        )}
-      />
-
-      {data?.ok && data.total > 0 ? (
-        <PaginationBar
-          page={list.page}
-          pageSize={PAGE_SIZE}
-          total={data.total}
-          onPageChange={list.setPage}
-          disabled={isFetching}
-        />
+      {selectedIds.length > 0 && can(auth, "collections.delete") ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3">
+          <p className="text-sm text-foreground">
+            {selectedIds.length === 1
+              ? "1 coleção selecionada"
+              : `${selectedIds.length} coleções selecionadas`}
+          </p>
+          <Button
+            variant="destructive"
+            disabled={deleting}
+            onClick={() => setConfirmBulkDelete(true)}
+          >
+            <Trash2 aria-hidden="true" />
+            Eliminar selecionadas
+          </Button>
+        </div>
       ) : null}
+      <DataTable
+        caption="Coleções do catálogo"
+        columns={columns}
+        rows={data?.ok ? data.rows : []}
+        rowKey={(collection) => collection.id}
+        rowLabel={(collection) => collection.name}
+        {...(rowActions().length ? { actions: rowActions } : {})}
+        selection={
+          can(auth, "collections.delete")
+            ? { selectedIds, onChange: setSelectedIds, disabled: deleting }
+            : undefined
+        }
+        loading={isLoading}
+        refreshing={isFetching || deleting}
+        error={listFailure(data, isLoading)}
+        onRetry={() => void refetch()}
+        empty={
+          <EmptyState
+            icon={Layers}
+            title={list.debouncedSearch ? "Nenhum resultado" : "Ainda não há coleções"}
+            description={
+              list.debouncedSearch
+                ? "Tente outro nome ou altere os filtros."
+                : "Crie uma coleção para agrupar peças ligadas por um lugar, uma história ou um tema."
+            }
+            action={
+              list.debouncedSearch ? (
+                <Button variant="outline" onClick={() => list.setSearch("")}>
+                  Limpar pesquisa
+                </Button>
+              ) : undefined
+            }
+          />
+        }
+        pagination={{
+          page: list.page,
+          pageSize: PAGE_SIZE,
+          total: data?.ok ? data.total : 0,
+          onPageChange: list.setPage,
+        }}
+      />
       <Sheet
         open={editorOpen}
         onOpenChange={(open) => {
@@ -372,6 +377,34 @@ function CollectionsPage() {
           </SheetFooter>
         </SheetContent>
       </Sheet>
+      <ConfirmDialog
+        open={removing !== null}
+        onOpenChange={(open) => {
+          if (!open) setRemoving(null);
+        }}
+        title="Eliminar coleção?"
+        description={`A coleção «${removing?.name ?? ""}» será eliminada. Coleções com produtos associados não podem ser eliminadas; nesse caso, arquive a coleção.`}
+        confirmLabel="Eliminar coleção"
+        destructive
+        busy={deleting}
+        onConfirm={remove}
+      />
+      <ConfirmDialog
+        open={confirmBulkDelete}
+        onOpenChange={setConfirmBulkDelete}
+        title="Eliminar coleções selecionadas?"
+        description={
+          <p>
+            Serão processadas {selectedIds.length} coleções. As que tiverem produtos associados não
+            serão eliminadas e continuarão selecionadas para que possa arquivá-las na respetiva
+            ficha.
+          </p>
+        }
+        confirmLabel="Eliminar selecionadas"
+        destructive
+        busy={deleting}
+        onConfirm={removeSelected}
+      />
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
+import { ActiveStatusBadge } from "@/components/admin/active-status-badge";
 import { EmptyState } from "@/components/admin/empty-state";
 import { PageHeader } from "@/components/admin/page-header";
 import { PageSkeleton } from "@/components/admin/skeletons";
@@ -76,7 +77,11 @@ function CollectionPage() {
               <span className="sr-only">Identificador: </span>
               {collection.slug}
             </Badge>
-            <Badge variant="outline">{collectionStatusLabels[collection.status]}</Badge>
+            {collection.status === "active" ? (
+              <ActiveStatusBadge status="active" label={collectionStatusLabels.active} />
+            ) : (
+              <Badge variant="outline">{collectionStatusLabels[collection.status]}</Badge>
+            )}
           </>
         }
       />
