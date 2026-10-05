@@ -20,6 +20,9 @@ export interface HomeTranslation {
     invitation: string;
     caption: string;
     videoLabel: string;
+    prevLabel: string;
+    nextLabel: string;
+    goToLabel: string;
     photosAlt: string[];
   };
   manifesto: { line1: string; line2: string; text: string };
@@ -84,11 +87,18 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
         "Passa pela nossa banca. Vê as cores de perto, sente o papel e conta-nos a tua memória.",
       caption: "entre prints e boas conversas",
       videoLabel: "Vídeo da nossa banca num mercado, com prints expostos",
+      prevLabel: "Anterior",
+      nextLabel: "Seguinte",
+      goToLabel: "Ver imagem",
       photosAlt: [
+        "O fundador da Memoria Print a arrumar prints na mesa da banca, num mercado",
         "Banca da Memoria Print num mercado, com prints expostos em cavaletes e espalhados sobre a mesa",
+        "Visitante do mercado, a sorrir, com um print emoldurado do Porto ao pôr do sol",
         "Criança vestida de princesa a segurar um print emoldurado com a frase “Seja forte e corajosa”",
-        "Prints de flores, lugares do Porto e frases, dispostos lado a lado sobre a mesa",
         "Mão a segurar um print emoldurado de uma bola de discoteca azul com o texto Dancing Queen",
+        "A fundadora da Memoria Print a mostrar um print emoldurado do Porto ao pôr do sol",
+        "Visitante a mostrar dois prints: flores coloridas e fogo de artifício sobre o rio",
+        "Prints de flores, lugares do Porto e frases, dispostos lado a lado sobre a mesa",
       ],
     },
     manifesto: {
@@ -185,8 +195,8 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
       eyebrow: "a nossa história",
       heading: "Nasceu de uma vontade simples: a de não deixar escapar certas sensações.",
       paragraphs: [
-        "Começámos em Fortaleza, no início da pandemia, com o Viagem no Quadro: quadros personalizados, feitos por encomenda, cada um nascido de uma memória que alguém nos confiava.",
-        "Após cinco anos a viver no Porto, algo nos continuava a chamar para cá: para a arte, para a criatividade. Agora recomeçamos o caminho, com um novo olhar, mais maturidade e novas expectativas.",
+        "Começámos em Fortaleza/CE, no início da pandemia, com o Viagem no Quadro: quadros personalizados, feitos por encomenda, cada um nascido de uma memória que alguém nos confiava.",
+        "Já a viver no Porto, algo nos continuava a chamar para cá: para a arte, para a criatividade. Recomeçamos o caminho, com um novo olhar, mais maturidade e novas expectativas.",
         "A Memoria Print nasceu para transformar esses momentos em arte. Não para os reproduzir, mas para os eternizar numa linguagem que qualquer pessoa, em qualquer casa do mundo, possa sentir na parede.",
         "Cada peça começa nalgum lugar impreciso: uma referência encontrada, uma textura testada, a sugestão de uma ferramenta nova. Isso nunca é o que interessa. O que interessa é o que fica depois de escolher, de recusar, de ajustar traço a traço até a imagem deixar de ser de qualquer pessoa. É esse cuidado que faz um print pertencer à Memoria Print.",
       ],
@@ -227,11 +237,18 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
         "Come by our stall. See the colours up close, feel the paper and tell us your memory.",
       caption: "prints and good conversations",
       videoLabel: "Video of our stall at a market, with prints on display",
+      prevLabel: "Previous",
+      nextLabel: "Next",
+      goToLabel: "View image",
       photosAlt: [
+        "Memoria Print's founder arranging prints on the stall table at a market",
         "Memoria Print stall at a market, with prints displayed on easels and laid out on the table",
+        "A smiling market visitor holding a framed print of Porto at sunset",
         "A child dressed as a princess holding a framed print that reads “Be strong and brave”",
-        "Prints of flowers, places in Porto and phrases, laid side by side on the table",
         "A hand holding a framed print of a blue disco ball with the text Dancing Queen",
+        "Memoria Print's founder showing a framed print of Porto at sunset",
+        "A visitor showing two prints: colourful flowers and fireworks over the river",
+        "Prints of flowers, places in Porto and phrases, laid side by side on the table",
       ],
     },
     manifesto: {
@@ -328,8 +345,8 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
       eyebrow: "our story",
       heading: "It was born from a simple wish: not to let certain feelings slip away.",
       paragraphs: [
-        "We began in Fortaleza, at the start of the pandemic, with Viagem no Quadro: custom framed pieces made to order, each one born from a memory someone trusted us with.",
-        "After five years living in Porto, something kept calling us back: to art, to creativity. Now we are starting our path again, with a new outlook, more maturity and new expectations.",
+        "We began in Fortaleza/CE, at the start of the pandemic, with Viagem no Quadro: custom framed pieces made to order, each one born from a memory someone trusted us with.",
+        "Once in Porto, something kept calling us back: to art, to creativity. We are starting our path again, with a new outlook, more maturity and new expectations.",
         "Memoria Print was born to turn those moments into art. Not to reproduce them, but to make them lasting, in a language that anyone, in any home in the world, can feel on their wall.",
         "Every piece starts somewhere imprecise: a reference we found, a texture we tried, a suggestion from some new tool. That's never what matters. What matters is what's left after choosing, rejecting, adjusting line by line, until the image stops belonging to anyone else. It's that care that makes a print belong to Memoria Print.",
       ],
@@ -370,11 +387,18 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
         "Acércate a nuestro puesto. Mira los colores de cerca, siente el papel y cuéntanos tu recuerdo.",
       caption: "entre láminas y buenas conversaciones",
       videoLabel: "Vídeo de nuestro puesto en un mercado, con láminas expuestas",
+      prevLabel: "Anterior",
+      nextLabel: "Siguiente",
+      goToLabel: "Ver imagen",
       photosAlt: [
+        "El fundador de Memoria Print colocando láminas en la mesa del puesto, en un mercado",
         "Puesto de Memoria Print en un mercado, con láminas expuestas en caballetes y sobre la mesa",
+        "Visitante del mercado, sonriendo, con una lámina enmarcada de Oporto al atardecer",
         "Niña disfrazada de princesa sosteniendo una lámina enmarcada con la frase “Sé fuerte y valiente”",
-        "Láminas de flores, lugares de Oporto y frases, dispuestas una junto a otra sobre la mesa",
         "Una mano sosteniendo una lámina enmarcada de una bola de discoteca azul con el texto Dancing Queen",
+        "La fundadora de Memoria Print mostrando una lámina enmarcada de Oporto al atardecer",
+        "Visitante mostrando dos láminas: flores de colores y fuegos artificiales sobre el río",
+        "Láminas de flores, lugares de Oporto y frases, dispuestas una junto a otra sobre la mesa",
       ],
     },
     manifesto: {
@@ -471,8 +495,8 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
       eyebrow: "nuestra historia",
       heading: "Nació de un deseo simple: el de no dejar escapar ciertas sensaciones.",
       paragraphs: [
-        "Empezamos en Fortaleza, al comienzo de la pandemia, con Viagem no Quadro: cuadros personalizados, hechos por encargo, cada uno nacido de un recuerdo que alguien nos confiaba.",
-        "Tras cinco años viviendo en Oporto, algo seguía llamándonos de vuelta: al arte, a la creatividad. Ahora retomamos el camino, con una mirada nueva, más madurez y nuevas expectativas.",
+        "Empezamos en Fortaleza/CE, al comienzo de la pandemia, con Viagem no Quadro: cuadros personalizados, hechos por encargo, cada uno nacido de un recuerdo que alguien nos confiaba.",
+        "Ya en Oporto, algo seguía llamándonos de vuelta: al arte, a la creatividad. Retomamos el camino, con una mirada nueva, más madurez y nuevas expectativas.",
         "Memoria Print nació para transformar esos momentos en arte. No para reproducirlos, sino para eternizarlos en un lenguaje que cualquier persona, en cualquier casa del mundo, pueda sentir en la pared.",
         "Cada pieza empieza en algún lugar impreciso: una referencia encontrada, una textura probada, la sugerencia de una herramienta nueva. Eso nunca es lo que importa. Lo que importa es lo que queda después de elegir, de rechazar, de ajustar trazo a trazo, hasta que la imagen deja de pertenecer a cualquier otra persona. Es ese cuidado lo que hace que un print pertenezca a Memoria Print.",
       ],
