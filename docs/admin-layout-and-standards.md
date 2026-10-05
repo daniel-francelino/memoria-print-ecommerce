@@ -105,7 +105,7 @@ Hooks e utilitários:
 
 ### Tabela reutilizável e edição contextual
 
-`src/components/admin/data-table.tsx` fornece `DataTable<T>` e `DataTableRowActions<T>`, usados na lista de categorias. As colunas têm `id`, `label`, função `cell(row)` e `className` opcional. A tabela recebe `rows`, `rowKey`, `rowLabel`, `caption`, estados de carregamento/atualização/erro, conteúdo vazio e paginação controlada (`page`, `pageSize`, `total`, `onPageChange`). A seleção opcional expõe `selectedIds` e `onChange`; a caixa no cabeçalho seleciona apenas as linhas visíveis na página. Pesquisa, filtros, ordenação de dados e pedidos ao servidor continuam a pertencer ao módulo; a tabela não reordena apenas a página carregada.
+`src/components/admin/data-table.tsx` fornece `DataTable<T>` e `DataTableRowActions<T>`, usados nas listas de categorias e coleções. As colunas têm `id`, `label`, função `cell(row)` e `className` opcional. A tabela recebe `rows`, `rowKey`, `rowLabel`, `caption`, estados de carregamento/atualização/erro, conteúdo vazio e paginação controlada (`page`, `pageSize`, `total`, `onPageChange`). A seleção opcional expõe `selectedIds` e `onChange`; a caixa no cabeçalho seleciona apenas as linhas visíveis na página. Pesquisa, filtros, ordenação de dados e pedidos ao servidor continuam a pertencer ao módulo; a tabela não reordena apenas a página carregada.
 
 A função `actions(row)` devolve só as ações autorizadas, com `id`, `label`, `icon`, `onSelect`, `disabled` e `destructive` opcionais. Até duas ações são botões de ícone com nome acessível; mais de duas são agrupadas num botão «…» com menu. A confirmação e a operação de negócio são responsabilidade do módulo. Omitir `actions` oculta a coluna.
 
@@ -113,7 +113,9 @@ O breadcrumb da página aparece na barra superior fixa do backoffice, junto ao c
 
 As mensagens de resultado de ações passam pelo `Toaster` global (`src/components/ui/sonner.tsx`): `toast.success` usa ícone verde cacto, `toast.error` terracota, `toast.info` azul e `toast.warning` argila. A cor aparece no ícone e no contorno, mantendo os textos definidos por cada operação. As páginas não devem criar estilos ou ícones de notificação próprios.
 
-Na lista de categorias, criar/editar usa `Sheet` com `CategoryForm`: `onSaved` fecha o painel e invalida a consulta; `onStateChange` permite bloquear fecho durante gravação e avisar sobre alterações por guardar. O formulário dentro de um painel não usa cartão, margem nem ações próprias. O rodapé fixo do `Sheet` contém «Cancelar» e «Guardar», ambos com ícone; «Guardar» é o mesmo para criar e editar e submete o formulário através do respetivo `id`. Este padrão deve ser usado nos próximos painéis de criação e edição. A ficha completa continua acessível pelo nome da categoria e pela ação «Gerir atributos e opções». A eliminação confirma o nome do registo e mantém as restrições do servidor.
+Campos de data usam `DatePickerField` (`src/components/ui/date-picker-field.tsx`) com o calendário em português europeu, apresentação `d de mês de aaaa` e valor de formulário `aaaa-mm-dd`. Campos opcionais podem expor a ação «Limpar data».
+
+Nas listas de categorias e coleções, criar usa `Sheet`: `onSaved` fecha o painel e invalida a consulta; `onStateChange` permite bloquear fecho durante gravação e avisar sobre alterações por guardar. O formulário dentro de um painel não usa cartão, margem nem ações próprias. O rodapé fixo do `Sheet` contém «Cancelar» e «Salvar», ambos com ícone; «Salvar» submete o formulário através do respetivo `id`. A edição de categorias e coleções abre a respetiva ficha completa. A eliminação confirma o nome do registo e mantém as restrições do servidor.
 
 > Os estados e testes abaixo são registos históricos da implementação, não uma verificação contínua. A revisão documental de 5 de outubro de 2026 não repetiu lint, build, testes SQL ou validação visual. Consultar [Documentação](README.md) para o estado observado e as pendências.
 

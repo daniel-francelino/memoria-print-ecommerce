@@ -1,6 +1,6 @@
 # Módulo 8 — Relatórios
 
-> Especificação proposta, ainda não implementada. Convenções em [Módulos de gestão](modulos.md). Fontes: [Vendas](vendas.md), [Pagamentos](pagamentos.md), [Custos](custos.md) e [Feiras](feiras.md).
+> Implementação inicial concluída (ver «Estado da implementação» no fim). Convenções em [Módulos de gestão](modulos.md). Fontes: [Vendas](vendas.md), [Pagamentos](pagamentos.md), [Custos](custos.md) e [Feiras](feiras.md).
 
 ## Objetivo e âmbito
 
@@ -102,3 +102,14 @@ Recebimentos e saldos exigem também `payments.view`; fluxo com pagamentos a for
 - Custos em falta impedem apresentar um resultado definitivo; ausência de integração não aparece como zero.
 - Exportação e tabela reconciliam com os mesmos filtros; permissões impedem inferir custos por gráficos, totais ou exportações.
 - Limites de período funcionam também em dias de mudança de hora em Lisboa.
+
+## Estado da implementação
+
+Implementado em `supabase/migrations/20261005001200_reports.sql` e na rota `/admin/reports` (Visão geral, Produtos, Canais, Feiras, Recebimentos). Os filtros ficam na URL.
+
+**Como respeita os limites do Supabase (máximo de 1000 registos por pedido):** nenhum relatório descarrega registos para somar no servidor da aplicação ou no browser. Cada indicador é calculado dentro da base de dados por funções (`report_overview`, `report_series`, `report_top_items`, `report_channels`, `report_fairs`, `report_cashflow`) que devolvem poucas linhas: um resumo, uma linha por dia/semana/mês (no máximo 400), uma por canal, ou **uma página** de um ranking (no máximo 200 linhas, com o total de linhas). Os períodos têm limite (cerca de 5 anos) e um detalhe diário demasiado longo é recusado com a indicação de agrupar por semana ou mês. A exportação CSV percorre o ranking em páginas de 200 até 10 000 linhas e indica no ficheiro se foi truncada. Não há tabelas de totais: tudo lê as fontes (vendas, linhas, devoluções, pagamentos, despesas), agregando cada uma separadamente antes de juntar por venda, com índices por data, canal e identificadores.
+
+- **Feito:** vendas líquidas, número de vendas, valor médio, unidades líquidas e devoluções (a venda totalmente devolvida continua contada); custo de produção vendido (o custo volta só quando o artigo devolvido regressa ao stock), margem de produção e resultado de gestão (estimado ou «por apurar» quando há custo em falta, nunca um valor definitivo); despesas operacionais por data da despesa, sem duplicar parcelas (60 € repartidos continuam 60 €); recebido líquido por data efetiva e saldos atuais (por receber, por devolver, em atraso); pago a fornecedores; encomendas em curso à parte; comparação com o período anterior (mês completo → mês anterior; senão a mesma duração) com «Sem base de comparação» quando a base é zero; ranking por produto, variação/SKU, categoria ou coleção (identificadores estáveis, classificação histórica da venda, desempate estável, paginado); canais; feiras (agrupadas pelo nome indicado na venda e nas parcelas de despesa); fluxo de dinheiro; filtros por período, canal, oferta, categoria, coleção e produto (filtros de artigo aplicam-se às linhas, sem portes, e escondem o resultado global e os pagamentos); gráficos de colunas com tabela equivalente e definição visível em cada indicador; exportação CSV do ranking com `data.export` (filtros, hora, versão de cálculo, células neutralizadas, sem contactos nem custos não autorizados).
+- **Permissões:** `reports.view` dá vendas, unidades e rankings; custos, margem e resultado exigem `reports.view_profit` e `costs.view` (as funções omitem esses valores para os outros); dinheiro e saldos exigem `payments.view`; pagamentos a fornecedores exigem `expenses.view`.
+- **Datas:** datas locais inclusivas (`date`), por isso uma mudança de hora em Lisboa não move registos entre dias; a venda conta pela data comercial (numa encomenda, a do encerramento) e os recebimentos pela data efetiva.
+- **Por fazer:** vista «à data da venda» versus «revista» do custo (as revisões ficam guardadas em `cost_revisions`, mas o relatório mostra só a versão revista); feira como entidade (edição completa independente das datas); resultado por feira com despesas gerais rateadas; filtros de saldos por cliente, origem e vencimento; «Ver registos» a abrir a lista de origem já filtrada; CSV das outras áreas; cache de consultas; relatórios fechados imutáveis, PDF e agendamento (fora do MVP).
