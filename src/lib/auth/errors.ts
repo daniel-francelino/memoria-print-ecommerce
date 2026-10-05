@@ -123,6 +123,28 @@ const messages: Record<string, string> = {
     "Período demasiado longo para este detalhe. Reduza o período ou agrupe por semana ou mês.",
   bucket_invalid: "Agrupamento inválido.",
   group_invalid: "Agrupamento do ranking inválido.",
+  fair_not_found: "Feira não encontrada.",
+  fair_invalid: "Dados da feira inválidos: confirme o nome e que o fim não é anterior ao início.",
+  fair_incomplete:
+    "Para confirmar a participação são precisos as datas, o local (nome e morada) e o responsável.",
+  fair_status_invalid: "Esta mudança de estado não é possível neste momento.",
+  fair_has_activity:
+    "Já há vendas nesta feira: não se cancela. Marque-a como realizada e registe o que aconteceu nas notas.",
+  fair_not_confirmed: "A feira tem de estar confirmada para esta operação.",
+  fair_stock_missing:
+    "Não há esse stock na banca. Registe primeiro um reforço de stock levado para a feira.",
+  fair_not_carried: "Confirme primeiro as quantidades levadas deste artigo.",
+  fair_already_carried:
+    "As quantidades levadas já foram confirmadas. Use «Reforço» para levar mais.",
+  fair_item_in_use: "O artigo já tem movimentos nesta feira e não pode ser retirado da lista.",
+  fair_stock_pending:
+    "Ainda há stock na banca: registe o regresso ou as perdas antes de concluir o balanço.",
+  fair_archive_blocked: "Só se arquiva uma feira realizada ou cancelada e sem stock na banca.",
+  fair_delete_blocked:
+    "Só se elimina uma edição em avaliação sem vendas, encomendas, despesas nem movimentos.",
+  fair_events_immutable: "Os movimentos da feira não podem ser alterados.",
+  task_not_found: "Tarefa não encontrada.",
+  budget_not_found: "Custo previsto não encontrado.",
   // Database constraints (matched by name in the error message)
   product_categories_name_uniq: "Já existe uma categoria com este nome.",
   product_attributes_name_uniq: "Já existe um atributo com este nome nesta categoria.",

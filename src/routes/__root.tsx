@@ -12,6 +12,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import { PageTransition } from "@/components/motion/page-transition";
+import { UnsavedChangesProvider } from "@/hooks/use-unsaved-changes";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
@@ -144,16 +145,16 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      {isBackoffice ? (
-        // The backoffice navigates instantly: a fade-out/fade-in of the whole layout (sidebar
-        // included) on every click felt like the page was stuck before changing.
-        <Outlet />
-      ) : (
-        <PageTransition pathname={pathname}>
+      <UnsavedChangesProvider>
+        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+        {isBackoffice ? (
           <Outlet />
-        </PageTransition>
-      )}
+        ) : (
+          <PageTransition pathname={pathname}>
+            <Outlet />
+          </PageTransition>
+        )}
+      </UnsavedChangesProvider>
     </QueryClientProvider>
   );
 }

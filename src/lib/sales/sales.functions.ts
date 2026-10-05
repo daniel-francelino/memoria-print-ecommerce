@@ -286,6 +286,7 @@ export const createSale = createServerFn({ method: "POST" })
       })),
       p_due: data.dueDate,
       p_idem: data.idempotencyKey,
+      p_fair: data.fairId ?? null,
     });
     if (error) return fail(error, "Não foi possível concluir a venda.");
     return { ok: true, id: id as string };

@@ -57,6 +57,7 @@ export type ExpenseAllocation = {
   orderNumber: string | null;
   orderItemId: string | null;
   saleId: string | null;
+  fairId: string | null;
   targetLabel: string | null;
 };
 

@@ -71,8 +71,8 @@ function RolesPage() {
   const confirmDiscard = useUnsavedChanges(dirty);
 
   /** Switches the record being edited, asking first if there are unsaved changes. */
-  const select = (next: Draft | null, force = false) => {
-    if (!force && !confirmDiscard()) return;
+  const select = async (next: Draft | null, force = false) => {
+    if (!force && !(await confirmDiscard())) return;
     setDirty(false);
     setDraft(next);
   };
@@ -98,7 +98,7 @@ function RolesPage() {
         title="Perfis"
         description="Um perfil é um conjunto de ações. Escolha o que cada perfil pode fazer."
         breadcrumbs={[{ label: "Administração" }, { label: "Perfis" }]}
-        actions={<Button onClick={() => select({ ...emptyDraft })}>Novo perfil</Button>}
+        actions={<Button onClick={() => void select({ ...emptyDraft })}>Novo perfil</Button>}
       />
 
       <div className="grid gap-6 md:grid-cols-[16rem_1fr]">
@@ -108,7 +108,7 @@ function RolesPage() {
               <li key={role.id}>
                 <button
                   type="button"
-                  onClick={() => select(toDraft(role))}
+                  onClick={() => void select(toDraft(role))}
                   aria-current={draft?.id === role.id ? "true" : undefined}
                   className={cn(
                     "flex w-full items-center justify-between gap-2 rounded-md border px-3 py-2 text-left text-sm transition-colors",

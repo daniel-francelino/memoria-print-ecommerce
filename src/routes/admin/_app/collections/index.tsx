@@ -27,7 +27,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { MediaThumb } from "@/components/media/media-thumb";
 import { useListState } from "@/hooks/use-list-state";
-import { UNSAVED_MESSAGE } from "@/hooks/use-unsaved-changes";
+import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { getCollectionThumbs } from "@/lib/media/links.functions";
 
 import { can } from "@/lib/auth/actions";
@@ -54,6 +54,7 @@ function CollectionsPage() {
   const list = useListState<Tab>("all");
   const [editorOpen, setEditorOpen] = useState(false);
   const [formState, setFormState] = useState({ dirty: false, busy: false });
+  const confirmDiscard = useUnsavedChanges(formState.dirty);
   const [removing, setRemoving] = useState<Collection | null>(null);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [confirmBulkDelete, setConfirmBulkDelete] = useState(false);
@@ -93,9 +94,9 @@ function CollectionsPage() {
     setEditorOpen(true);
   }
 
-  function closeEditor() {
+  async function closeEditor() {
     if (formState.busy) return;
-    if (formState.dirty && !window.confirm(UNSAVED_MESSAGE)) return;
+    if (formState.dirty && !(await confirmDiscard())) return;
     setEditorOpen(false);
   }
 
@@ -335,7 +336,7 @@ function CollectionsPage() {
       <Sheet
         open={editorOpen}
         onOpenChange={(open) => {
-          if (!open) closeEditor();
+          if (!open) void closeEditor();
         }}
       >
         <SheetContent
@@ -363,7 +364,7 @@ function CollectionsPage() {
           </div>
           <SheetFooter className="shrink-0 border-t border-border px-6 py-4 sm:justify-end sm:space-x-0">
             <div className="flex flex-wrap items-center gap-2">
-              <Button variant="outline" onClick={closeEditor} disabled={formState.busy}>
+              <Button variant="outline" onClick={() => void closeEditor()} disabled={formState.busy}>
                 <X aria-hidden="true" />
                 Cancelar
               </Button>

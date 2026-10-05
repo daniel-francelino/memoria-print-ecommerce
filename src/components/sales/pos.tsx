@@ -31,6 +31,7 @@ import { can } from "@/lib/auth/actions";
 import { useAuth } from "@/lib/auth/use-auth";
 import { centsToEurosInput, formatMoney, parseEurosToCents } from "@/lib/format";
 import { createSaleSchema } from "@/lib/sales/schemas";
+import { searchFairVariants } from "@/lib/fairs/fairs.functions";
 import { createSale, searchSaleVariants } from "@/lib/sales/sales.functions";
 import type { ChannelOption, SaleVariant } from "@/lib/sales/types";
 
@@ -59,13 +60,21 @@ const remember = (key: string, value: string) => {
  * Counter / fair sale: search, tap to add, split payment, confirm. Nothing is announced as done before
  * the server answers, and the cart is kept when the server refuses (for example the last unit is gone).
  */
-export function SalePos({ channels }: { channels: ChannelOption[] }) {
+export function SalePos({
+  channels,
+  fairContext,
+}: {
+  channels: ChannelOption[];
+  /** Selling at a fair edition: only what is on the stand can be sold, and the sale is attached to it. */
+  fairContext?: { id: string; name: string } | undefined;
+}) {
   const auth = useAuth();
   const canPrice = can(auth, "prices.update");
   const canDiscount = can(auth, "sales.apply_discount");
   const canPay = can(auth, "payments.register");
 
   const [channel, setChannel] = useState(() => {
+    if (fairContext) return "fair";
     const saved = remembered(CHANNEL_KEY);
     return channels.some((item) => item.key === saved) ? saved : (channels[0]?.key ?? "direct");
   });
@@ -87,12 +96,19 @@ export function SalePos({ channels }: { channels: ChannelOption[] }) {
 
   const debounced = useDebouncedValue(search.trim(), 250);
   const { data: found, isFetching } = useQuery({
-    queryKey: ["sale-variants", debounced],
-    queryFn: () => searchSaleVariants({ data: { search: debounced || undefined } }),
+    queryKey: ["sale-variants", debounced, fairContext?.id ?? null],
+    queryFn: () =>
+      fairContext
+        ? searchFairVariants({ data: { fairId: fairContext.id, search: debounced || undefined } })
+        : searchSaleVariants({ data: { search: debounced || undefined } }),
   });
 
-  useEffect(() => remember(CHANNEL_KEY, channel), [channel]);
-  useEffect(() => remember(FAIR_KEY, fair), [fair]);
+  useEffect(() => {
+    if (!fairContext) remember(CHANNEL_KEY, channel);
+  }, [channel, fairContext]);
+  useEffect(() => {
+    if (!fairContext) remember(FAIR_KEY, fair);
+  }, [fair, fairContext]);
 
   const subtotal = cart.reduce((sum, line) => {
     const price = parseEurosToCents(line.price);
@@ -146,7 +162,8 @@ export function SalePos({ channels }: { channels: ChannelOption[] }) {
 
     const parsed = createSaleSchema.safeParse({
       channel,
-      ...(fair.trim() ? { channelRef: fair.trim() } : {}),
+      ...(!fairContext && fair.trim() ? { channelRef: fair.trim() } : {}),
+      ...(fairContext ? { fairId: fairContext.id } : {}),
       customerId: customer?.id ?? null,
       items: cart.map((line) => {
         const price = parseEurosToCents(line.price);
@@ -207,35 +224,45 @@ export function SalePos({ channels }: { channels: ChannelOption[] }) {
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_24rem]">
       <section className="space-y-4">
-        <div className="grid gap-3 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2">
-          <div className="space-y-1.5">
-            <Label htmlFor="sale-channel">Canal</Label>
-            <Select value={channel} onValueChange={setChannel}>
-              <SelectTrigger id="sale-channel">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {channels.map((item) => (
-                  <SelectItem key={item.key} value={item.key}>
-                    {item.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          {needsFair || fair ? (
+        {fairContext ? (
+          <p
+            className="rounded-2xl border border-border bg-card p-4 text-sm text-foreground"
+            role="status"
+          >
+            Venda na feira <strong>{fairContext.name}</strong>. Só se vende o que está na banca;
+            para mais stock registe um reforço na ficha da feira.
+          </p>
+        ) : (
+          <div className="grid gap-3 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="sale-fair">{needsFair ? "Feira" : "Referência do canal"}</Label>
-              <Input
-                id="sale-fair"
-                maxLength={120}
-                value={fair}
-                placeholder={needsFair ? "Nome da feira" : "Opcional"}
-                onChange={(event) => setFair(event.target.value)}
-              />
+              <Label htmlFor="sale-channel">Canal</Label>
+              <Select value={channel} onValueChange={setChannel}>
+                <SelectTrigger id="sale-channel">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {channels.map((item) => (
+                    <SelectItem key={item.key} value={item.key}>
+                      {item.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
-          ) : null}
-        </div>
+            {needsFair || fair ? (
+              <div className="space-y-1.5">
+                <Label htmlFor="sale-fair">{needsFair ? "Feira" : "Referência do canal"}</Label>
+                <Input
+                  id="sale-fair"
+                  maxLength={120}
+                  value={fair}
+                  placeholder={needsFair ? "Nome da feira" : "Opcional"}
+                  onChange={(event) => setFair(event.target.value)}
+                />
+              </div>
+            ) : null}
+          </div>
+        )}
 
         <div className="space-y-3 rounded-2xl border border-border bg-card p-4">
           <Input

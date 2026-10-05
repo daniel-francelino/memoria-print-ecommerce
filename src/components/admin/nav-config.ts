@@ -1,7 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import {
   BarChart3,
-  Bell,
   Boxes,
   Calculator,
   ClipboardList,
@@ -15,6 +14,7 @@ import {
   Receipt,
   Shapes,
   ShieldCheck,
+  Tent,
   Users,
   Wallet,
   Warehouse,
@@ -51,10 +51,7 @@ export type NavSection = {
  */
 export const navigation: NavSection[] = [
   {
-    items: [
-      { title: "Início", icon: LayoutDashboard, to: "/admin", exact: true },
-      { title: "Notificações", icon: Bell, to: "/admin/notifications" },
-    ],
+    items: [{ title: "Início", icon: LayoutDashboard, to: "/admin", exact: true }],
   },
   {
     label: "Catálogo",
@@ -71,6 +68,7 @@ export const navigation: NavSection[] = [
     items: [
       { title: "Encomendas", icon: ClipboardList, to: "/admin/orders", action: "orders.view" },
       { title: "Vendas", icon: Receipt, to: "/admin/sales", action: "sales.view" },
+      { title: "Feiras", icon: Tent, to: "/admin/fairs", action: "fairs.view" },
       { title: "Clientes", icon: Contact, to: "/admin/customers", action: "customers.view" },
       { title: "Stock", icon: Warehouse, to: "/admin/stock", action: "stock.view" },
     ],

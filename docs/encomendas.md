@@ -124,3 +124,11 @@ Cada comando usa chave de idempotência e versão esperada da OS. Confirmação,
 - Alterar o preço do catálogo sem modificar a OS aceite; alterar a OS mediante revisão auditada.
 - Concluir uma entrega a prazo com estado operacional concluído e pagamento pendente.
 - Operação vê tarefas e quantidades, mas não recebe custos ou margens nas respostas do servidor.
+
+## Estado da implementação
+
+Implementado em `supabase/migrations/20261005000800_orders.sql` e nas rotas `/admin/orders`. Todas as escritas passam por funções SQL com verificação de permissões; as tabelas só têm políticas de leitura.
+
+- **Feito:** rascunho (cliente, canal, prazo, responsável, prioridade, entrega, sinal acordado, linhas com preço/desconto conforme permissões), confirmação com validações e reserva de stock tudo-ou-nada, etapas por linha (stock → preparação; sob encomenda personalizada → briefing → criação → aprovação → produção; autoral sob encomenda → produção), preparação parcial, entrega parcial idempotente (recolha entrega logo; envio aguarda confirmação de receção), bloqueio, alteração de prazo com motivo, cancelamento (liberta reservas; parcial conclui com o entregue; bloqueado com envio em transporte), tarefas, histórico, lembretes `order.due_soon` e `order.overdue`.
+- **Integração:** confirmar a encomenda abre a conta a receber (com o sinal acordado) e guarda a estimativa de custo; concluí-la gera a venda; o painel «Pagamentos» e o consumo de materiais estão na ficha.
+- **Por fazer:** revisões de preço auditadas, versões de arte e anexos, calendário, antecedência de lembretes por utilizador (usa os valores do catálogo).

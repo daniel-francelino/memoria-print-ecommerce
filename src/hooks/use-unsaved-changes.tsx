@@ -1,0 +1,97 @@
+import { useBlocker } from "@tanstack/react-router";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+
+import { ConfirmDialog } from "@/components/admin/confirm-dialog";
+
+type GuardContextValue = {
+  setDirty: (id: symbol, dirty: boolean) => void;
+  confirmDiscard: () => Promise<boolean>;
+};
+
+const GuardContext = createContext<GuardContextValue | null>(null);
+let bypassNext = false;
+
+/** Call before navigating after a successful save, so the guard stays quiet once. */
+export const bypassUnsavedGuard = () => {
+  bypassNext = true;
+};
+
+/** Place once inside the router to provide the shared, branded confirmation modal. */
+export function UnsavedChangesProvider({ children }: { children: React.ReactNode }) {
+  const [dirtyIds, setDirtyIds] = useState<Set<symbol>>(() => new Set());
+  const [manualConfirm, setManualConfirm] = useState<((confirmed: boolean) => void) | null>(null);
+  const blocked = useBlocker({
+    shouldBlockFn: () => {
+      if (bypassNext) {
+        bypassNext = false;
+        return false;
+      }
+      return dirtyIds.size > 0;
+    },
+    withResolver: true,
+    enableBeforeUnload: false,
+  });
+
+  const setDirty = useCallback((id: symbol, dirty: boolean) => {
+    setDirtyIds((current) => {
+      if (current.has(id) === dirty) return current;
+      const next = new Set(current);
+      if (dirty) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  }, []);
+
+  const confirmDiscard = useCallback(
+    () =>
+      new Promise<boolean>((resolve) => {
+        setManualConfirm(() => resolve);
+      }),
+    [],
+  );
+
+  const contextValue = useMemo(() => ({ setDirty, confirmDiscard }), [setDirty, confirmDiscard]);
+  const routerBlocked = blocked.status === "blocked";
+
+  function closePrompt(confirmed: boolean) {
+    if (routerBlocked) {
+      if (confirmed) blocked.proceed();
+      else blocked.reset();
+    }
+    if (manualConfirm) {
+      manualConfirm(confirmed);
+      setManualConfirm(null);
+    }
+  }
+
+  return (
+    <GuardContext.Provider value={contextValue}>
+      {children}
+      <ConfirmDialog
+        open={routerBlocked || manualConfirm !== null}
+        onOpenChange={(open) => !open && closePrompt(false)}
+        title="Sair sem guardar?"
+        description="Tem alterações por guardar. Se sair agora, essas alterações serão perdidas."
+        confirmLabel="Sair sem guardar"
+        onConfirm={() => {
+          closePrompt(true);
+          return true;
+        }}
+      />
+    </GuardContext.Provider>
+  );
+}
+
+/** Guards in-app navigation and exposes the same modal for in-page record changes. */
+export function useUnsavedChanges(dirty: boolean) {
+  const context = useContext(GuardContext);
+  if (!context) throw new Error("useUnsavedChanges tem de estar dentro de UnsavedChangesProvider.");
+
+  const id = useMemo(() => Symbol("unsaved-changes"), []);
+  useEffect(() => {
+    context.setDirty(id, dirty);
+    return () => context.setDirty(id, false);
+  }, [context, dirty, id]);
+
+  return dirty ? context.confirmDiscard : async () => true;
+}

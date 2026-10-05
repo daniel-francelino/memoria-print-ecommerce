@@ -40,6 +40,9 @@ import { Route as AdminAppCustomersNewRouteImport } from './routes/admin/_app/cu
 import { Route as AdminAppExpensesIndexRouteImport } from './routes/admin/_app/expenses/index'
 import { Route as AdminAppExpensesExpenseIdRouteImport } from './routes/admin/_app/expenses/$expenseId'
 import { Route as AdminAppExpensesNewRouteImport } from './routes/admin/_app/expenses/new'
+import { Route as AdminAppFairsIndexRouteImport } from './routes/admin/_app/fairs/index'
+import { Route as AdminAppFairsFairIdRouteImport } from './routes/admin/_app/fairs/$fairId'
+import { Route as AdminAppFairsNewRouteImport } from './routes/admin/_app/fairs/new'
 import { Route as AdminAppMediaIndexRouteImport } from './routes/admin/_app/media/index'
 import { Route as AdminAppMediaAssetIdRouteImport } from './routes/admin/_app/media/$assetId'
 import { Route as AdminAppOrdersIndexRouteImport } from './routes/admin/_app/orders/index'
@@ -220,6 +223,21 @@ const AdminAppExpensesNewRoute = AdminAppExpensesNewRouteImport.update({
   path: '/expenses/new',
   getParentRoute: () => AdminAppRoute,
 } as any)
+const AdminAppFairsIndexRoute = AdminAppFairsIndexRouteImport.update({
+  id: '/fairs/',
+  path: '/fairs/',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminAppFairsFairIdRoute = AdminAppFairsFairIdRouteImport.update({
+  id: '/fairs/$fairId',
+  path: '/fairs/$fairId',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminAppFairsNewRoute = AdminAppFairsNewRouteImport.update({
+  id: '/fairs/new',
+  path: '/fairs/new',
+  getParentRoute: () => AdminAppRoute,
+} as any)
 const AdminAppMediaIndexRoute = AdminAppMediaIndexRouteImport.update({
   id: '/media/',
   path: '/media/',
@@ -346,6 +364,8 @@ export interface FileRoutesByFullPath {
   '/admin/customers/new': typeof AdminAppCustomersNewRoute
   '/admin/expenses/$expenseId': typeof AdminAppExpensesExpenseIdRoute
   '/admin/expenses/new': typeof AdminAppExpensesNewRoute
+  '/admin/fairs/$fairId': typeof AdminAppFairsFairIdRoute
+  '/admin/fairs/new': typeof AdminAppFairsNewRoute
   '/admin/media/$assetId': typeof AdminAppMediaAssetIdRoute
   '/admin/orders/$orderId': typeof AdminAppOrdersOrderIdRoute
   '/admin/orders/new': typeof AdminAppOrdersNewRoute
@@ -362,6 +382,7 @@ export interface FileRoutesByFullPath {
   '/admin/costs/': typeof AdminAppCostsIndexRoute
   '/admin/customers/': typeof AdminAppCustomersIndexRoute
   '/admin/expenses/': typeof AdminAppExpensesIndexRoute
+  '/admin/fairs/': typeof AdminAppFairsIndexRoute
   '/admin/media/': typeof AdminAppMediaIndexRoute
   '/admin/orders/': typeof AdminAppOrdersIndexRoute
   '/admin/payments/': typeof AdminAppPaymentsIndexRoute
@@ -397,6 +418,8 @@ export interface FileRoutesByTo {
   '/admin/customers/new': typeof AdminAppCustomersNewRoute
   '/admin/expenses/$expenseId': typeof AdminAppExpensesExpenseIdRoute
   '/admin/expenses/new': typeof AdminAppExpensesNewRoute
+  '/admin/fairs/$fairId': typeof AdminAppFairsFairIdRoute
+  '/admin/fairs/new': typeof AdminAppFairsNewRoute
   '/admin/media/$assetId': typeof AdminAppMediaAssetIdRoute
   '/admin/orders/$orderId': typeof AdminAppOrdersOrderIdRoute
   '/admin/orders/new': typeof AdminAppOrdersNewRoute
@@ -413,6 +436,7 @@ export interface FileRoutesByTo {
   '/admin/costs': typeof AdminAppCostsIndexRoute
   '/admin/customers': typeof AdminAppCustomersIndexRoute
   '/admin/expenses': typeof AdminAppExpensesIndexRoute
+  '/admin/fairs': typeof AdminAppFairsIndexRoute
   '/admin/media': typeof AdminAppMediaIndexRoute
   '/admin/orders': typeof AdminAppOrdersIndexRoute
   '/admin/payments': typeof AdminAppPaymentsIndexRoute
@@ -450,6 +474,8 @@ export interface FileRoutesById {
   '/admin/_app/customers/new': typeof AdminAppCustomersNewRoute
   '/admin/_app/expenses/$expenseId': typeof AdminAppExpensesExpenseIdRoute
   '/admin/_app/expenses/new': typeof AdminAppExpensesNewRoute
+  '/admin/_app/fairs/$fairId': typeof AdminAppFairsFairIdRoute
+  '/admin/_app/fairs/new': typeof AdminAppFairsNewRoute
   '/admin/_app/media/$assetId': typeof AdminAppMediaAssetIdRoute
   '/admin/_app/orders/$orderId': typeof AdminAppOrdersOrderIdRoute
   '/admin/_app/orders/new': typeof AdminAppOrdersNewRoute
@@ -466,6 +492,7 @@ export interface FileRoutesById {
   '/admin/_app/costs/': typeof AdminAppCostsIndexRoute
   '/admin/_app/customers/': typeof AdminAppCustomersIndexRoute
   '/admin/_app/expenses/': typeof AdminAppExpensesIndexRoute
+  '/admin/_app/fairs/': typeof AdminAppFairsIndexRoute
   '/admin/_app/media/': typeof AdminAppMediaIndexRoute
   '/admin/_app/orders/': typeof AdminAppOrdersIndexRoute
   '/admin/_app/payments/': typeof AdminAppPaymentsIndexRoute
@@ -504,6 +531,8 @@ export interface FileRouteTypes {
     | '/admin/customers/new'
     | '/admin/expenses/$expenseId'
     | '/admin/expenses/new'
+    | '/admin/fairs/$fairId'
+    | '/admin/fairs/new'
     | '/admin/media/$assetId'
     | '/admin/orders/$orderId'
     | '/admin/orders/new'
@@ -520,6 +549,7 @@ export interface FileRouteTypes {
     | '/admin/costs/'
     | '/admin/customers/'
     | '/admin/expenses/'
+    | '/admin/fairs/'
     | '/admin/media/'
     | '/admin/orders/'
     | '/admin/payments/'
@@ -555,6 +585,8 @@ export interface FileRouteTypes {
     | '/admin/customers/new'
     | '/admin/expenses/$expenseId'
     | '/admin/expenses/new'
+    | '/admin/fairs/$fairId'
+    | '/admin/fairs/new'
     | '/admin/media/$assetId'
     | '/admin/orders/$orderId'
     | '/admin/orders/new'
@@ -571,6 +603,7 @@ export interface FileRouteTypes {
     | '/admin/costs'
     | '/admin/customers'
     | '/admin/expenses'
+    | '/admin/fairs'
     | '/admin/media'
     | '/admin/orders'
     | '/admin/payments'
@@ -607,6 +640,8 @@ export interface FileRouteTypes {
     | '/admin/_app/customers/new'
     | '/admin/_app/expenses/$expenseId'
     | '/admin/_app/expenses/new'
+    | '/admin/_app/fairs/$fairId'
+    | '/admin/_app/fairs/new'
     | '/admin/_app/media/$assetId'
     | '/admin/_app/orders/$orderId'
     | '/admin/_app/orders/new'
@@ -623,6 +658,7 @@ export interface FileRouteTypes {
     | '/admin/_app/costs/'
     | '/admin/_app/customers/'
     | '/admin/_app/expenses/'
+    | '/admin/_app/fairs/'
     | '/admin/_app/media/'
     | '/admin/_app/orders/'
     | '/admin/_app/payments/'
@@ -866,6 +902,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAppExpensesNewRouteImport
       parentRoute: typeof AdminAppRoute
     }
+    '/admin/_app/fairs/': {
+      id: '/admin/_app/fairs/'
+      path: '/fairs'
+      fullPath: '/admin/fairs/'
+      preLoaderRoute: typeof AdminAppFairsIndexRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/fairs/$fairId': {
+      id: '/admin/_app/fairs/$fairId'
+      path: '/fairs/$fairId'
+      fullPath: '/admin/fairs/$fairId'
+      preLoaderRoute: typeof AdminAppFairsFairIdRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/fairs/new': {
+      id: '/admin/_app/fairs/new'
+      path: '/fairs/new'
+      fullPath: '/admin/fairs/new'
+      preLoaderRoute: typeof AdminAppFairsNewRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
     '/admin/_app/media/': {
       id: '/admin/_app/media/'
       path: '/media'
@@ -1018,6 +1075,8 @@ interface AdminAppRouteChildren {
   AdminAppCustomersNewRoute: typeof AdminAppCustomersNewRoute
   AdminAppExpensesExpenseIdRoute: typeof AdminAppExpensesExpenseIdRoute
   AdminAppExpensesNewRoute: typeof AdminAppExpensesNewRoute
+  AdminAppFairsFairIdRoute: typeof AdminAppFairsFairIdRoute
+  AdminAppFairsNewRoute: typeof AdminAppFairsNewRoute
   AdminAppMediaAssetIdRoute: typeof AdminAppMediaAssetIdRoute
   AdminAppOrdersOrderIdRoute: typeof AdminAppOrdersOrderIdRoute
   AdminAppOrdersNewRoute: typeof AdminAppOrdersNewRoute
@@ -1034,6 +1093,7 @@ interface AdminAppRouteChildren {
   AdminAppCostsIndexRoute: typeof AdminAppCostsIndexRoute
   AdminAppCustomersIndexRoute: typeof AdminAppCustomersIndexRoute
   AdminAppExpensesIndexRoute: typeof AdminAppExpensesIndexRoute
+  AdminAppFairsIndexRoute: typeof AdminAppFairsIndexRoute
   AdminAppMediaIndexRoute: typeof AdminAppMediaIndexRoute
   AdminAppOrdersIndexRoute: typeof AdminAppOrdersIndexRoute
   AdminAppPaymentsIndexRoute: typeof AdminAppPaymentsIndexRoute
@@ -1060,6 +1120,8 @@ const AdminAppRouteChildren: AdminAppRouteChildren = {
   AdminAppCustomersNewRoute: AdminAppCustomersNewRoute,
   AdminAppExpensesExpenseIdRoute: AdminAppExpensesExpenseIdRoute,
   AdminAppExpensesNewRoute: AdminAppExpensesNewRoute,
+  AdminAppFairsFairIdRoute: AdminAppFairsFairIdRoute,
+  AdminAppFairsNewRoute: AdminAppFairsNewRoute,
   AdminAppMediaAssetIdRoute: AdminAppMediaAssetIdRoute,
   AdminAppOrdersOrderIdRoute: AdminAppOrdersOrderIdRoute,
   AdminAppOrdersNewRoute: AdminAppOrdersNewRoute,
@@ -1076,6 +1138,7 @@ const AdminAppRouteChildren: AdminAppRouteChildren = {
   AdminAppCostsIndexRoute: AdminAppCostsIndexRoute,
   AdminAppCustomersIndexRoute: AdminAppCustomersIndexRoute,
   AdminAppExpensesIndexRoute: AdminAppExpensesIndexRoute,
+  AdminAppFairsIndexRoute: AdminAppFairsIndexRoute,
   AdminAppMediaIndexRoute: AdminAppMediaIndexRoute,
   AdminAppOrdersIndexRoute: AdminAppOrdersIndexRoute,
   AdminAppPaymentsIndexRoute: AdminAppPaymentsIndexRoute,

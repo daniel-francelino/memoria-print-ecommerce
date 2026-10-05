@@ -25,7 +25,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { useListState } from "@/hooks/use-list-state";
-import { UNSAVED_MESSAGE } from "@/hooks/use-unsaved-changes";
+import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { can } from "@/lib/auth/actions";
 import { adminHead } from "@/lib/auth/head";
 import { requireAction } from "@/lib/auth/guards";
@@ -80,6 +80,7 @@ function CategoriesPage() {
   const list = useListState<Tab>("active");
   const [editor, setEditor] = useState<{ category?: Category } | null>(null);
   const [formState, setFormState] = useState({ dirty: false, busy: false });
+  const confirmDiscard = useUnsavedChanges(formState.dirty);
   const [removing, setRemoving] = useState<Category | null>(null);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [confirmBulkDelete, setConfirmBulkDelete] = useState(false);
@@ -109,9 +110,9 @@ function CategoriesPage() {
     setEditor(category ? { category } : {});
   }
 
-  function closeEditor() {
+  async function closeEditor() {
     if (formState.busy) return;
-    if (formState.dirty && !window.confirm(UNSAVED_MESSAGE)) return;
+    if (formState.dirty && !(await confirmDiscard())) return;
     setEditor(null);
   }
 
@@ -305,7 +306,7 @@ function CategoriesPage() {
       <Sheet
         open={editor !== null}
         onOpenChange={(open) => {
-          if (!open) closeEditor();
+          if (!open) void closeEditor();
         }}
       >
         <SheetContent
@@ -350,7 +351,7 @@ function CategoriesPage() {
               ) : null}
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <Button variant="outline" onClick={closeEditor} disabled={formState.busy}>
+              <Button variant="outline" onClick={() => void closeEditor()} disabled={formState.busy}>
                 <X aria-hidden="true" />
                 Cancelar
               </Button>

@@ -34,6 +34,7 @@ export const createSaleSchema = z
     channel: z.string().min(2).max(31),
     channelRef: z.string().trim().max(120).optional(),
     customerId: id.nullable(),
+    fairId: id.optional(),
     items: z.array(saleLineSchema).min(1, "Acrescente pelo menos um artigo.").max(50),
     discountCents: z.number().int().min(0).optional(),
     discountPercent: z.number().min(0).max(100).optional(),

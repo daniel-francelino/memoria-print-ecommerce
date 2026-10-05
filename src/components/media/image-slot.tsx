@@ -26,6 +26,7 @@ export function ImageSlot({
   canEdit,
   canPick,
   onSave,
+  variant = "default",
 }: {
   title: string;
   description: string;
@@ -36,6 +37,7 @@ export function ImageSlot({
   /** The user may open the library (`media.view`). */
   canPick: boolean;
   onSave: (versionId: string | null, alt: string) => Promise<Outcome>;
+  variant?: "default" | "cover";
 }) {
   const router = useRouter();
   const [picking, setPicking] = useState(false);
@@ -70,22 +72,36 @@ export function ImageSlot({
   return (
     <section
       aria-labelledby={`slot-${title}`}
-      className="space-y-3 rounded-2xl border border-border bg-card p-5"
+      className={
+        variant === "cover"
+          ? "relative overflow-hidden rounded-2xl border border-border bg-card"
+          : "space-y-3 rounded-2xl border border-border bg-card p-5"
+      }
     >
-      <div>
-        <h2 id={`slot-${title}`} className="font-display text-xl text-foreground">
+      {variant === "default" ? (
+        <div>
+          <h2 id={`slot-${title}`} className="font-display text-xl text-foreground">
+            {title}
+          </h2>
+          <p className="text-sm text-muted-foreground">{description}</p>
+        </div>
+      ) : (
+        <h2 id={`slot-${title}`} className="sr-only">
           {title}
         </h2>
-        <p className="text-sm text-muted-foreground">{description}</p>
-      </div>
+      )}
 
-      <div className="flex flex-col gap-4 sm:flex-row">
-        <div className="w-full shrink-0 sm:w-48">
+      <div className={variant === "cover" ? "relative" : "flex flex-col gap-4 sm:flex-row"}>
+        <div className={variant === "cover" ? "w-full" : "w-full shrink-0 sm:w-48"}>
           <MediaThumb
             url={shownUrl ?? (hasImage ? null : (fallback?.displayUrl ?? null))}
             alt={alt || (hasImage ? "" : "Sem imagem")}
-            fit="contain"
-            className="aspect-square w-full rounded-lg border border-border"
+            fit={variant === "cover" ? "cover" : "contain"}
+            className={
+              variant === "cover"
+                ? "aspect-[3/1] w-full"
+                : "aspect-square w-full rounded-lg border border-border"
+            }
           />
           {!hasImage && fallback ? (
             <p className="mt-1 text-xs text-muted-foreground">
@@ -94,7 +110,13 @@ export function ImageSlot({
           ) : null}
         </div>
 
-        <div className="min-w-0 flex-1 space-y-3">
+        <div
+          className={
+            variant === "cover"
+              ? "absolute right-3 top-3 flex max-w-[calc(100%-1.5rem)] flex-wrap gap-2 rounded-xl bg-card/95 p-2 shadow-sm"
+              : "min-w-0 flex-1 space-y-3"
+          }
+        >
           {hasImage ? (
             <div className="space-y-1.5">
               <Label htmlFor={`slot-alt-${title}`}>Texto alternativo</Label>

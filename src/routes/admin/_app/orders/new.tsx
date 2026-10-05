@@ -11,6 +11,12 @@ import { listAssignees } from "@/lib/orders/orders.functions";
 export const Route = createFileRoute("/admin/_app/orders/new")({
   head: adminHead("Nova encomenda"),
   beforeLoad: ({ context }) => requireAction(context, "orders.create"),
+  validateSearch: (search: Record<string, unknown>): { fair?: string | undefined } => ({
+    fair:
+      typeof search["fair"] === "string" && search["fair"] !== ""
+        ? (search["fair"] as string)
+        : undefined,
+  }),
   loader: () => listAssignees(),
   pendingComponent: () => <PageSkeleton />,
   component: NewOrderPage,
@@ -19,6 +25,7 @@ export const Route = createFileRoute("/admin/_app/orders/new")({
 function NewOrderPage() {
   const result = Route.useLoaderData();
   const auth = useAuth();
+  const { fair } = Route.useSearch();
 
   return (
     <div className="max-w-4xl space-y-6">
@@ -34,6 +41,7 @@ function NewOrderPage() {
       <OrderEditor
         assignees={result.ok ? result.assignees : []}
         defaultResponsibleId={auth.user?.id ?? null}
+        fairId={fair}
       />
     </div>
   );

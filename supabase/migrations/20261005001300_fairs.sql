@@ -1387,7 +1387,9 @@ begin
 
     if f.status = 'confirmed' and f.starts_on - current_date <= pack_lead
        and (not exists (select 1 from public.fair_packing_items where fair_id = f.id)
-            or exists (select 1 from public.fair_packing_status s where s.fair_id = f.id and not s.is_carried)) then
+            or exists (select 1 from public.fair_packing_items pi
+                        where pi.fair_id = f.id
+                          and not exists (select 1 from public.fair_stock_events e where e.packing_item_id = pi.id and e.kind = 'carry'))) then
       perform public.notify_users('fair.packing_pending', 'Lista da feira por fechar',
         f.name || ' começa a ' || to_char(f.starts_on, 'DD/MM/YYYY') || ' e a lista de artigos não está levada.',
         '/admin/fairs/' || f.id, 'fair', f.id, 'fair.packing_pending:' || f.id || ':' || f.starts_on);

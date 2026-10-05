@@ -26,6 +26,8 @@ import {
   searchOrdersForCosts,
 } from "@/lib/costs/costs.functions";
 import { saveExpenseSchema } from "@/lib/costs/schemas";
+import { listFairOptions } from "@/lib/fairs/fairs.functions";
+import { fairTitle } from "@/lib/fairs/types";
 import {
   costComponentLabels,
   expenseNatureLabels,
@@ -42,6 +44,7 @@ type AllocationDraft = {
   nature: ExpenseNature;
   component: CostComponent | typeof NONE;
   order: { id: string; number: string } | null;
+  fair: string;
   label: string;
 };
 
@@ -51,6 +54,7 @@ const blankAllocation = (nature: ExpenseNature, amount = ""): AllocationDraft =>
   nature,
   component: NONE,
   order: null,
+  fair: NONE,
   label: "",
 });
 
@@ -87,6 +91,7 @@ export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
         component: item.component ?? NONE,
         order:
           item.orderId && item.orderNumber ? { id: item.orderId, number: item.orderNumber } : null,
+        fair: item.fairId ?? NONE,
         label: item.targetLabel ?? "",
       })) ?? [],
   );
@@ -133,6 +138,7 @@ export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
             nature: item.nature,
             ...(item.component !== NONE ? { component: item.component } : {}),
             ...(item.order ? { orderId: item.order.id } : {}),
+            ...(item.fair !== NONE ? { fairId: item.fair } : {}),
             ...(item.label.trim() ? { targetLabel: item.label.trim() } : {}),
           }))
         : [],
@@ -369,6 +375,11 @@ function AllocationRow({
 }) {
   const [search, setSearch] = useState("");
   const debounced = useDebouncedValue(search.trim(), 300);
+  const fairs = useQuery({
+    queryKey: ["fair-options"],
+    queryFn: () => listFairOptions({ data: {} }),
+    staleTime: 60_000,
+  });
   const orders = useQuery({
     queryKey: ["expense-orders", debounced],
     queryFn: () => searchOrdersForCosts({ data: { search: debounced || undefined } }),
@@ -432,7 +443,23 @@ function AllocationRow({
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <Label htmlFor={`alloc-label-${item.key}`}>Feira ou lote</Label>
+          <Label htmlFor={`alloc-fair-${item.key}`}>Feira</Label>
+          <Select value={item.fair} onValueChange={(value) => onChange({ fair: value })}>
+            <SelectTrigger id={`alloc-fair-${item.key}`}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={NONE}>Nenhuma</SelectItem>
+              {(fairs.data?.ok ? fairs.data.fairs : []).map((option) => (
+                <SelectItem key={option.id} value={option.id}>
+                  {fairTitle(option)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor={`alloc-label-${item.key}`}>Lote (opcional)</Label>
           <Input
             id={`alloc-label-${item.key}`}
             maxLength={120}

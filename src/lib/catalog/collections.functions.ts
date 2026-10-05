@@ -144,6 +144,7 @@ export const createCollection = createServerFn({ method: "POST" })
         name: data.name,
         description: data.description ?? null,
         launch_date: data.launchDate ?? null,
+        status: "active",
       })
       .select("id")
       .single();

@@ -30,6 +30,7 @@ import { bypassUnsavedGuard, useUnsavedChanges } from "@/hooks/use-unsaved-chang
 import { can } from "@/lib/auth/actions";
 import { useAuth } from "@/lib/auth/use-auth";
 import { centsToEurosInput, formatMoney, parseEurosToCents } from "@/lib/format";
+import { setOrderFair } from "@/lib/fairs/fairs.functions";
 import { createOrder, searchOrderVariants, updateOrder } from "@/lib/orders/orders.functions";
 import { createOrderSchema, updateOrderSchema } from "@/lib/orders/schemas";
 import {
@@ -85,10 +86,13 @@ export function OrderEditor({
   order,
   assignees,
   defaultResponsibleId,
+  fairId,
 }: {
   order?: OrderDetail;
   assignees: Assignee[];
   defaultResponsibleId: string | null;
+  /** Order captured at a fair: the edition is attached right after the draft is created. */
+  fairId?: string | undefined;
 }) {
   const router = useRouter();
   const auth = useAuth();
@@ -198,6 +202,10 @@ export function OrderEditor({
       values,
       (data) => createOrder({ data }),
       async (result) => {
+        if (fairId) {
+          const linked = await setOrderFair({ data: { orderId: result.id, fairId } });
+          if (!linked.ok) toast.error(linked.message);
+        }
         toast.success("Rascunho criado.");
         bypassUnsavedGuard();
         await router.navigate({ to: "/admin/orders/$orderId", params: { orderId: result.id } });

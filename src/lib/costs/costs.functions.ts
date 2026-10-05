@@ -159,6 +159,7 @@ export const getExpense = createServerFn({ method: "GET" })
               orderNumber: (Array.isArray(order) ? order[0]?.number : order?.number) ?? null,
               orderItemId: item["order_item_id"] as string | null,
               saleId: item["sale_id"] as string | null,
+              fairId: item["fair_id"] as string | null,
               targetLabel: item["target_label"] as string | null,
             };
           },
@@ -269,6 +270,7 @@ export const saveExpense = createServerFn({ method: "POST" })
         orderId: item.orderId ?? null,
         orderItemId: item.orderItemId ?? null,
         saleId: item.saleId ?? null,
+        fairId: item.fairId ?? null,
         targetLabel: item.targetLabel ?? null,
       })),
       p_confirm: data.confirm,

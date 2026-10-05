@@ -29,6 +29,7 @@ export const allocationSchema = z.object({
   orderId: id.optional(),
   orderItemId: id.optional(),
   saleId: id.optional(),
+  fairId: id.optional(),
   targetLabel: z.string().trim().max(120, "Use no máximo 120 caracteres.").optional(),
 });
 

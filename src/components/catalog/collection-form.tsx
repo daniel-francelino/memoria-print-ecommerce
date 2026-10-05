@@ -69,11 +69,11 @@ export function CollectionForm({
       (data) => createCollection({ data }),
       async (result) => {
         if (onSaved) {
-          toast.success("Coleção criada como rascunho.");
+          toast.success("Coleção criada.");
           await onSaved();
           return;
         }
-        toast.success("Coleção criada como rascunho.");
+        toast.success("Coleção criada.");
         bypassUnsavedGuard();
         await router.navigate({
           to: "/admin/collections/$collectionId",
@@ -95,7 +95,7 @@ export function CollectionForm({
         id="collection-name"
         label="Nome"
         required
-        hint="Entre 2 e 80 caracteres."
+        hint={`${name.length}/80 caracteres`}
         error={form.errors["name"]}
         value={name}
         disabled={readOnly || form.busy}
@@ -120,14 +120,12 @@ export function CollectionForm({
               : "text-xs text-muted-foreground"
           }
         >
-          {form.errors["description"] ??
-            "Opcional: a história ou o tema da coleção, até 600 caracteres."}
+          {form.errors["description"] ?? `${description.length}/600 caracteres`}
         </p>
       </div>
       <DatePickerField
         id="collection-launch"
         label="Data de lançamento"
-        hint="Opcional e informativa; não publica nada."
         clearable
         error={form.errors["launchDate"]}
         value={launchDate}

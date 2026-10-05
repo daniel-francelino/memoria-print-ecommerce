@@ -1,5 +1,5 @@
 import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
-import { Tag } from "lucide-react";
+import { Archive, ArchiveRestore, Check, Tag, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -14,6 +14,7 @@ import { getCollectionCover, saveCollectionCover } from "@/lib/media/links.funct
 import { CollectionProductsPanel } from "@/components/catalog/collection-products-panel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
@@ -62,7 +63,21 @@ function CollectionPage() {
   const canSeeProducts = collection.productCount !== null;
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-8">
+    <div className="mx-auto w-full max-w-4xl space-y-8">
+      {cover.ok ? (
+        <ImageSlot
+          key={collection.id}
+          title="Capa da coleção"
+          description=""
+          image={cover.cover}
+          canEdit={can(auth, "collections.update")}
+          canPick={can(auth, "media.view")}
+          variant="cover"
+          onSave={(versionId, alt) =>
+            saveCollectionCover({ data: { collectionId: collection.id, versionId, alt } })
+          }
+        />
+      ) : null}
       <PageHeader
         title={collection.name}
         breadcrumbs={[
@@ -82,25 +97,12 @@ function CollectionPage() {
             ) : (
               <Badge variant="outline">{collectionStatusLabels[collection.status]}</Badge>
             )}
+            <CollectionStatusActions collection={collection} />
           </>
         }
       />
 
       <CollectionForm collection={collection} readOnly={!can(auth, "collections.update")} />
-
-      {cover.ok ? (
-        <ImageSlot
-          key={collection.id}
-          title="Capa"
-          description="A imagem que representa a coleção. Pode ser uma imagem já usada noutros sítios."
-          image={cover.cover}
-          canEdit={can(auth, "collections.update")}
-          canPick={can(auth, "media.view")}
-          onSave={(versionId, alt) =>
-            saveCollectionCover({ data: { collectionId: collection.id, versionId, alt } })
-          }
-        />
-      ) : null}
 
       <CollectionProductsPanel
         collectionId={collection.id}
@@ -110,13 +112,11 @@ function CollectionPage() {
         canSeeProducts={canSeeProducts}
         canAssign={can(auth, "collections.update") && can(auth, "products.update")}
       />
-
-      <CollectionStatusPanel collection={collection} />
     </div>
   );
 }
 
-function CollectionStatusPanel({ collection }: { collection: Collection }) {
+function CollectionStatusActions({ collection }: { collection: Collection }) {
   const auth = useAuth();
   const router = useRouter();
   const canUpdate = can(auth, "collections.update");
@@ -125,8 +125,7 @@ function CollectionStatusPanel({ collection }: { collection: Collection }) {
   const [confirm, setConfirm] = useState<"archive" | "delete" | null>(null);
 
   const status = collection.status;
-  const nothing = !canUpdate && !canDelete;
-  if (nothing) return null;
+  if (!canDelete && !(status === "draft" && canUpdate)) return null;
 
   async function change(next: CollectionStatus, success: string) {
     setBusy(true);
@@ -155,37 +154,73 @@ function CollectionStatusPanel({ collection }: { collection: Collection }) {
   }
 
   return (
-    <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
-      <h2 className="font-display text-xl text-foreground">Estado da coleção</h2>
-      <p className="text-sm text-muted-foreground">
-        {status === "draft"
-          ? "Em rascunho: ainda não aparece ao escolher a coleção de um produto."
-          : status === "active"
-            ? "Ativa: disponível ao escolher a coleção de um produto."
-            : "Arquivada: não aceita novos produtos. Os produtos que já tem mantêm-se."}
-      </p>
-      <div className="flex flex-wrap gap-2">
+    <>
+      <TooltipProvider delayDuration={0}>
         {status === "draft" && canUpdate ? (
-          <Button disabled={busy} onClick={() => void change("active", "Coleção ativada.")}>
-            Ativar coleção
-          </Button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="outline"
+                size="icon"
+                aria-label="Ativar coleção"
+                disabled={busy}
+                onClick={() => void change("active", "Coleção ativada.")}
+              >
+                <Check aria-hidden="true" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Ativar coleção</TooltipContent>
+          </Tooltip>
         ) : null}
-        {status === "archived" && canDelete ? (
-          <Button disabled={busy} onClick={() => void change("active", "Coleção reativada.")}>
-            Reativar coleção
-          </Button>
+        {canDelete && status === "archived" ? (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="outline"
+                size="icon"
+                aria-label="Reativar coleção"
+                disabled={busy}
+                onClick={() => void change("active", "Coleção reativada.")}
+              >
+                <ArchiveRestore aria-hidden="true" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Reativar coleção</TooltipContent>
+          </Tooltip>
         ) : null}
-        {status !== "archived" && canDelete ? (
-          <Button variant="outline" disabled={busy} onClick={() => setConfirm("archive")}>
-            Arquivar coleção
-          </Button>
+        {canDelete && status !== "archived" ? (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="outline"
+                size="icon"
+                aria-label="Arquivar coleção"
+                disabled={busy}
+                onClick={() => setConfirm("archive")}
+              >
+                <Archive aria-hidden="true" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Arquivar coleção</TooltipContent>
+          </Tooltip>
         ) : null}
         {canDelete ? (
-          <Button variant="outline" disabled={busy} onClick={() => setConfirm("delete")}>
-            Eliminar coleção
-          </Button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="outline"
+                size="icon"
+                aria-label="Eliminar coleção"
+                disabled={busy}
+                onClick={() => setConfirm("delete")}
+              >
+                <Trash2 aria-hidden="true" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Eliminar coleção</TooltipContent>
+          </Tooltip>
         ) : null}
-      </div>
+      </TooltipProvider>
 
       <ConfirmDialog
         open={confirm === "archive"}
@@ -220,6 +255,6 @@ function CollectionStatusPanel({ collection }: { collection: Collection }) {
         confirmLabel="Eliminar coleção"
         onConfirm={remove}
       />
-    </section>
+    </>
   );
 }
