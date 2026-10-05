@@ -6,7 +6,7 @@ import { ManifestoSection } from "@/components/home/manifesto-section";
 import { PathsSection } from "@/components/home/paths-section";
 import { CollectionsSection } from "@/components/home/collections-section";
 import { CustomSection } from "@/components/home/custom-section";
-import { FairsSection } from "@/components/home/fairs-section";
+import { MarketsSection } from "@/components/home/markets-section";
 import { ValuesSection } from "@/components/home/values-section";
 import { StorySection } from "@/components/home/story-section";
 import { QuoteSection } from "@/components/home/quote-section";
@@ -58,7 +58,7 @@ function Index() {
       <PathsSection t={t.paths} />
       <CollectionsSection t={t.collections} tc={tc} language={language} />
       <CustomSection t={t.custom} tc={tc} />
-      <FairsSection t={t.fairs} />
+      <MarketsSection t={t.markets} />
       <ValuesSection t={t.values} />
       <StorySection t={t.story} />
       <QuoteSection quote={t.quote} />

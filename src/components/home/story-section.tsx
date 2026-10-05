@@ -1,8 +1,8 @@
 import { DoodleCactus } from "@/components/doodles";
 import { FadeIn } from "@/components/motion/fade-in";
 import type { HomeTranslation } from "@/lib/i18n/home";
-import founder from "@/assets/markets/market_1_2.webp";
-import visitor from "@/assets/markets/market_1_3.webp";
+import stall from "@/assets/markets/market_1_1.webp";
+import portrait from "@/assets/markets/market_1_2.webp";
 
 export function StorySection({ t }: { t: HomeTranslation["story"] }) {
   return (
@@ -13,23 +13,23 @@ export function StorySection({ t }: { t: HomeTranslation["story"] }) {
           <div
             role="img"
             aria-label={t.imageAlt}
-            className="relative mx-auto aspect-[5/6] w-full max-w-md"
+            className="relative mx-auto aspect-square w-full max-w-md"
           >
             <img
-              src={founder}
+              src={stall}
               alt=""
-              width={720}
-              height={960}
+              width={1400}
+              height={788}
               loading="lazy"
-              className="absolute left-0 top-0 z-10 w-[58%] -rotate-3 rounded-xl border-[5px] border-areia object-cover shadow-[0_25px_50px_-25px] shadow-argila/50"
+              className="absolute left-0 top-0 z-10 w-[84%] -rotate-2 rounded-xl border-[5px] border-areia object-cover shadow-[0_25px_50px_-25px] shadow-argila/50"
             />
             <img
-              src={visitor}
+              src={portrait}
               alt=""
               width={720}
               height={960}
               loading="lazy"
-              className="absolute bottom-0 right-0 z-20 w-[58%] rotate-3 rounded-xl border-[5px] border-areia object-cover shadow-[0_25px_50px_-25px] shadow-argila/50"
+              className="absolute bottom-0 right-0 z-20 w-[50%] rotate-3 rounded-xl border-[5px] border-areia object-cover shadow-[0_25px_50px_-25px] shadow-argila/50"
             />
           </div>
           <p className="font-hand absolute -bottom-7 left-6 rotate-[-2deg] text-2xl text-azul">

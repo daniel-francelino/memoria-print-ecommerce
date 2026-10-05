@@ -1,20 +1,18 @@
 ﻿import { DoodleStar, DoodleWave } from "@/components/doodles";
 import { FadeIn } from "@/components/motion/fade-in";
 import type { HomeTranslation } from "@/lib/i18n/home";
-import fair1 from "@/assets/markets/market_1_1.webp";
-import fair2 from "@/assets/markets/market_1_2.webp";
-import fair3 from "@/assets/markets/market_1_3.webp";
-import fair4 from "@/assets/markets/market_1_4.webp";
-import fairVideo from "@/assets/markets/market_1_5.mp4";
-import fairPoster from "@/assets/markets/market_1_5_poster.webp";
+import market3 from "@/assets/markets/market_1_3.webp";
+import market4 from "@/assets/markets/market_1_4.webp";
+import marketVideo from "@/assets/markets/market_1_5.mp4";
+import marketPoster from "@/assets/markets/market_1_5_poster.webp";
 
-const portraits = [fair2, fair3, fair4];
+const portraits = [market3, market4];
 
-export function FairsSection({ t }: { t: HomeTranslation["fairs"] }) {
+export function MarketsSection({ t }: { t: HomeTranslation["markets"] }) {
   return (
     <section
-      id="fairs"
-      aria-labelledby="fairs-heading"
+      id="markets"
+      aria-labelledby="markets-heading"
       className="scroll-mt-24 px-6 py-20 lg:py-28"
     >
       <div className="mx-auto max-w-6xl">
@@ -24,7 +22,7 @@ export function FairsSection({ t }: { t: HomeTranslation["fairs"] }) {
               {t.eyebrow}
             </p>
             <h2
-              id="fairs-heading"
+              id="markets-heading"
               className="mt-4 max-w-xl text-balance font-display text-4xl leading-[1.12] font-semibold tracking-tight text-tinta sm:text-5xl"
             >
               {t.heading}
@@ -50,8 +48,8 @@ export function FairsSection({ t }: { t: HomeTranslation["fairs"] }) {
               <div className="relative aspect-[9/16] overflow-hidden rounded-t-[5rem] rounded-b-2xl bg-areia shadow-[0_18px_35px_-20px] shadow-argila/40">
                 {/* Sem som: o ficheiro não tem faixa de áudio e corre em mute, sem controlos. */}
                 <video
-                  src={fairVideo}
-                  poster={fairPoster}
+                  src={marketVideo}
+                  poster={marketPoster}
                   aria-label={t.videoLabel}
                   autoPlay
                   muted
@@ -62,24 +60,16 @@ export function FairsSection({ t }: { t: HomeTranslation["fairs"] }) {
                 />
               </div>
             </div>
-            <div className="mt-6 grid grid-cols-3 gap-2 sm:mt-0 sm:gap-3 lg:gap-4">
-              <img
-                src={fair1}
-                alt={t.photosAlt[0] ?? ""}
-                width={1400}
-                height={788}
-                loading="lazy"
-                className="col-span-3 aspect-video w-full rounded-2xl object-cover sm:rounded-3xl"
-              />
+            <div className="mt-6 grid grid-cols-2 gap-2 sm:mt-0 sm:gap-3 lg:gap-4">
               {portraits.map((src, i) => (
                 <img
                   key={src}
                   src={src}
-                  alt={t.photosAlt[i + 1] ?? ""}
+                  alt={t.photosAlt[i] ?? ""}
                   width={720}
                   height={960}
                   loading="lazy"
-                  className={`aspect-[3/4] w-full rounded-xl object-cover sm:rounded-2xl ${i === 1 ? "translate-y-3" : ""}`}
+                  className={`aspect-[3/4] w-full rounded-xl object-cover sm:rounded-2xl ${i === 1 ? "translate-y-6" : ""}`}
                 />
               ))}
             </div>

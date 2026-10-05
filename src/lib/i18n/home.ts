@@ -13,7 +13,7 @@ export interface HomeTranslation {
     imageAlt: string;
     caption: string;
   };
-  fairs: {
+  markets: {
     eyebrow: string;
     heading: string;
     text: string;
@@ -77,18 +77,16 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
         "Montagem de cinco prints da Memoria Print em tamanhos diferentes: uma biblioteca em tons quentes, um pôr do sol sobre o mar, um gato de óculos de sol e outras ilustrações",
       caption: "chega a casa",
     },
-    fairs: {
-      eyebrow: "a Memoria Print nas feiras",
+    markets: {
+      eyebrow: "a Memoria Print nos mercados",
       heading: "Há memórias que começam com um olá.",
-      text: "Nas feiras, cada print é um ponto de partida para uma conversa. Há quem reconheça um lugar, quem se lembre de alguém e quem encontre uma nova história para levar para casa.",
+      text: "Nos mercados, cada print é um ponto de partida para uma conversa. Há quem reconheça um lugar, quem se lembre de alguém e quem encontre uma nova história para levar para casa.",
       invitation:
         "Passa pela nossa banca. Vê as cores de perto, sente o papel e conta-nos a tua memória.",
       caption: "entre prints e boas conversas",
-      videoLabel: "Vídeo da nossa banca numa feira, com prints expostos",
+      videoLabel: "Vídeo da nossa banca num mercado, com prints expostos",
       photosAlt: [
-        "Fundador da Memoria Print a arrumar prints na banca de uma feira",
-        "Sorriso de quem mostra um print emoldurado do rio Douro ao entardecer",
-        "Visitante da feira com um print emoldurado do Porto ao pôr do sol",
+        "Visitante do mercado com um print emoldurado do Porto ao pôr do sol",
         "Visitante a mostrar dois prints: flores coloridas e fogo de artifício sobre o rio",
       ],
     },
@@ -186,14 +184,14 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
       eyebrow: "a nossa história",
       heading: "Nasceu de uma vontade simples: a de não deixar escapar certas sensações.",
       paragraph1:
-        "Há momentos que a fotografia não consegue guardar. A luz da tarde numa praia do nordeste. O cheiro do sal misturado com terra quente. O silêncio colorido de uma feira de artesanato.",
+        "Há momentos que a fotografia não consegue guardar. A luz da tarde numa praia do nordeste. O cheiro do sal misturado com terra quente. O silêncio colorido de um mercado de artesanato.",
       paragraph2:
         "A Memoria Print nasceu para transformar esses momentos em arte. Não para os reproduzir, mas para os eternizar numa linguagem que qualquer pessoa, em qualquer casa do mundo, possa sentir na parede.",
       paragraph3:
         "Cada peça começa nalgum lugar impreciso: uma referência encontrada, uma textura testada, a sugestão de uma ferramenta nova. Isso nunca é o que interessa. O que interessa é o que fica depois de escolher, de recusar, de ajustar traço a traço até a imagem deixar de ser de qualquer pessoa. Chamamos-lhe curadoria. É esse cuidado, não a ferramenta, que faz um print pertencer à Memoria Print.",
       imageAlt:
-        "Duas pessoas numa feira, cada uma a mostrar o mesmo print emoldurado do Porto ao pôr do sol",
-      caption: "a mesma memória, em duas mãos",
+        "Duas imagens da banca da Memoria Print num mercado: a arrumar prints na mesa e a mostrar um print emoldurado do Porto ao pôr do sol",
+      caption: "de mão em mão",
     },
     quote: "Cada parede tem uma história à espera de ser contada.",
     finalCta: {
@@ -219,18 +217,16 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
         "Collage of five Memoria Print artworks in different sizes: a warm-toned library, a sunset over the sea, a cat in sunglasses and other illustrations",
       caption: "coming home",
     },
-    fairs: {
-      eyebrow: "Memoria Print at the fairs",
+    markets: {
+      eyebrow: "Memoria Print at the markets",
       heading: "Some memories begin with a hello.",
-      text: "At the fairs, every print starts a conversation. Someone recognises a place, someone thinks of a loved one, and someone finds a new story to take home.",
+      text: "At the markets, every print starts a conversation. Someone recognises a place, someone thinks of a loved one, and someone finds a new story to take home.",
       invitation:
         "Come by our stall. See the colours up close, feel the paper and tell us your memory.",
       caption: "prints and good conversations",
-      videoLabel: "Video of our stall at a fair, with prints on display",
+      videoLabel: "Video of our stall at a market, with prints on display",
       photosAlt: [
-        "Memoria Print's founder arranging prints on a fair stall",
-        "A smiling founder holding a framed print of the Douro river at dusk",
-        "A fair visitor holding a framed print of Porto at sunset",
+        "A market visitor holding a framed print of Porto at sunset",
         "A visitor showing two prints: colourful flowers and fireworks over the river",
       ],
     },
@@ -328,13 +324,14 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
       eyebrow: "our story",
       heading: "It was born from a simple wish: not to let certain feelings slip away.",
       paragraph1:
-        "There are moments photography can't fully keep. The afternoon light on a northeastern beach. The smell of salt mixed with warm earth. The colourful silence of a craft fair.",
+        "There are moments photography can't fully keep. The afternoon light on a northeastern beach. The smell of salt mixed with warm earth. The colourful silence of a craft market.",
       paragraph2:
         "Memoria Print was born to turn those moments into art. Not to reproduce them, but to make them lasting, in a language that anyone, in any home in the world, can feel on their wall.",
       paragraph3:
         "Every piece starts somewhere imprecise: a reference we found, a texture we tried, a suggestion from some new tool. That's never what matters. What matters is what's left after choosing, rejecting, adjusting line by line, until the image stops belonging to anyone else. We call it curation. It's that care, not the tool, that makes a print belong to Memoria Print.",
-      imageAlt: "Two people at a fair, each showing the same framed print of Porto at sunset",
-      caption: "the same memory, in two hands",
+      imageAlt:
+        "Two moments at the Memoria Print stall in a market: arranging prints on the table and showing a framed print of Porto at sunset",
+      caption: "hand to hand",
     },
     quote: "Every wall has a story waiting to be told.",
     finalCta: {
@@ -360,18 +357,16 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
         "Montaje de cinco láminas de Memoria Print en distintos tamaños: una biblioteca en tonos cálidos, un atardecer sobre el mar, un gato con gafas de sol y otras ilustraciones",
       caption: "llegar a casa",
     },
-    fairs: {
-      eyebrow: "Memoria Print en las ferias",
+    markets: {
+      eyebrow: "Memoria Print en los mercados",
       heading: "Hay recuerdos que empiezan con un hola.",
-      text: "En las ferias, cada lámina es el inicio de una conversación. Hay quien reconoce un lugar, quien se acuerda de alguien y quien encuentra una nueva historia para llevarse a casa.",
+      text: "En los mercados, cada lámina es el inicio de una conversación. Hay quien reconoce un lugar, quien se acuerda de alguien y quien encuentra una nueva historia para llevarse a casa.",
       invitation:
         "Acércate a nuestro puesto. Mira los colores de cerca, siente el papel y cuéntanos tu recuerdo.",
       caption: "entre láminas y buenas conversaciones",
-      videoLabel: "Vídeo de nuestro puesto en una feria, con láminas expuestas",
+      videoLabel: "Vídeo de nuestro puesto en un mercado, con láminas expuestas",
       photosAlt: [
-        "El fundador de Memoria Print colocando láminas en el puesto de una feria",
-        "Una sonrisa mostrando una lámina enmarcada del río Duero al atardecer",
-        "Visitante de la feria con una lámina enmarcada de Oporto al atardecer",
+        "Visitante del mercado con una lámina enmarcada de Oporto al atardecer",
         "Visitante mostrando dos láminas: flores de colores y fuegos artificiales sobre el río",
       ],
     },
@@ -469,14 +464,14 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
       eyebrow: "nuestra historia",
       heading: "Nació de un deseo simple: el de no dejar escapar ciertas sensaciones.",
       paragraph1:
-        "Hay momentos que la fotografía no logra guardar. La luz de la tarde en una playa del nordeste. El olor a sal mezclado con tierra caliente. El silencio colorido de una feria de artesanía.",
+        "Hay momentos que la fotografía no logra guardar. La luz de la tarde en una playa del nordeste. El olor a sal mezclado con tierra caliente. El silencio colorido de un mercado de artesanía.",
       paragraph2:
         "Memoria Print nació para transformar esos momentos en arte. No para reproducirlos, sino para eternizarlos en un lenguaje que cualquier persona, en cualquier casa del mundo, pueda sentir en la pared.",
       paragraph3:
         "Cada pieza empieza en algún lugar impreciso: una referencia encontrada, una textura probada, la sugerencia de una herramienta nueva. Eso nunca es lo que importa. Lo que importa es lo que queda después de elegir, de rechazar, de ajustar trazo a trazo, hasta que la imagen deja de pertenecer a cualquier otra persona. A eso le llamamos curaduría. Es ese cuidado, no la herramienta, lo que hace que un print pertenezca a Memoria Print.",
       imageAlt:
-        "Dos personas en una feria, cada una mostrando la misma lámina enmarcada de Oporto al atardecer",
-      caption: "el mismo recuerdo, en dos manos",
+        "Dos momentos en el puesto de Memoria Print en un mercado: colocando láminas en la mesa y mostrando una lámina enmarcada de Oporto al atardecer",
+      caption: "de mano en mano",
     },
     quote: "Cada pared tiene una historia esperando ser contada.",
     finalCta: {
