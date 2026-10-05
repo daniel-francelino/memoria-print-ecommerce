@@ -15,28 +15,32 @@ export function StorySection({ t }: { t: HomeTranslation["story"] }) {
             aria-label={t.imageAlt}
             className="relative mx-auto aspect-[5/6] w-full max-w-md"
           >
-            <img
-              src={then}
-              alt=""
-              width={608}
-              height={608}
-              loading="lazy"
-              className="absolute left-0 top-0 z-10 w-[60%] -rotate-3 rounded-xl border-[5px] border-areia object-cover shadow-[0_25px_50px_-25px] shadow-argila/50"
-            />
-            <img
-              src={now}
-              alt=""
-              width={720}
-              height={900}
-              loading="lazy"
-              className="absolute bottom-0 right-0 z-20 w-[54%] rotate-3 rounded-xl border-[5px] border-areia object-cover shadow-[0_25px_50px_-25px] shadow-argila/50"
-            />
-            <p className="font-hand absolute bottom-[14%] left-1 z-30 -rotate-3 text-2xl text-azul">
-              {t.captionThen}
-            </p>
-            <p className="font-hand absolute right-1 top-[10%] z-30 rotate-2 text-2xl text-terracota">
-              {t.captionNow}
-            </p>
+            <figure className="absolute left-0 top-0 z-10 w-[60%] -rotate-3">
+              <img
+                src={then}
+                alt=""
+                width={608}
+                height={608}
+                loading="lazy"
+                className="block w-full rounded-xl border-[5px] border-areia object-cover shadow-[0_25px_50px_-25px] shadow-argila/50"
+              />
+              <figcaption className="absolute -bottom-3 left-3 bg-azul px-3 py-1 font-hand text-xl font-bold text-areia shadow-md">
+                {t.captionThen}
+              </figcaption>
+            </figure>
+            <figure className="absolute bottom-4 right-0 z-20 w-[54%] rotate-3">
+              <img
+                src={now}
+                alt=""
+                width={720}
+                height={900}
+                loading="lazy"
+                className="block w-full rounded-xl border-[5px] border-areia object-cover shadow-[0_25px_50px_-25px] shadow-argila/50"
+              />
+              <figcaption className="absolute -bottom-3 right-3 bg-terracota px-3 py-1 font-hand text-xl font-bold text-areia shadow-md">
+                {t.captionNow}
+              </figcaption>
+            </figure>
           </div>
         </FadeIn>
         <FadeIn delay={0.15} className="order-1 lg:order-2">

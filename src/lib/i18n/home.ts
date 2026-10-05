@@ -192,8 +192,8 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
       ],
       imageAlt:
         "À esquerda, os dois fundadores de máscara, abraçados, com mochilas às costas, nos tempos da pandemia. À direita, os dois sorridentes na sua banca num mercado do Porto, rodeados de prints",
-      captionThen: "Fortaleza, na pandemia",
-      captionNow: "Porto, agora",
+      captionThen: "Fortaleza, 2020",
+      captionNow: "Porto, 2026",
     },
     quote: "Cada parede tem uma história à espera de ser contada.",
     finalCta: {
@@ -335,8 +335,8 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
       ],
       imageAlt:
         "On the left, the two founders in face masks, hugging with backpacks on, during the pandemic. On the right, the two of them smiling at their stall in a Porto market, surrounded by prints",
-      captionThen: "Fortaleza, in the pandemic",
-      captionNow: "Porto, now",
+      captionThen: "Fortaleza, 2020",
+      captionNow: "Porto, 2026",
     },
     quote: "Every wall has a story waiting to be told.",
     finalCta: {
@@ -478,8 +478,8 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
       ],
       imageAlt:
         "A la izquierda, los dos fundadores con mascarilla, abrazados y con mochilas, en tiempos de pandemia. A la derecha, los dos sonriendo en su puesto en un mercado de Oporto, rodeados de láminas",
-      captionThen: "Fortaleza, en la pandemia",
-      captionNow: "Oporto, ahora",
+      captionThen: "Fortaleza, 2020",
+      captionNow: "Oporto, 2026",
     },
     quote: "Cada pared tiene una historia esperando ser contada.",
     finalCta: {
