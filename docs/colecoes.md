@@ -106,7 +106,9 @@ CRUD básico implementado (`supabase/migrations/20261005000300_catalog.sql`; rot
 
 | Feito | Ainda não |
 |---|---|
-| Lista paginada com pesquisa e filtro por estado; criar (nasce em rascunho), editar, ativar, arquivar/reativar e eliminar | Imagem de capa (depende de uploads) |
+| Lista paginada com pesquisa e filtro por estado; criar (nasce em rascunho), editar, ativar, arquivar/reativar e eliminar | — |
 | Associar e retirar produtos na ficha, com pesquisa e confirmação ao mover de outra coleção; exige `collections.update` **e** `products.update` | Filtros e paginação na lista de produtos da coleção (mostra até 100) |
 | Só coleções ativas aceitam novos produtos; arquivar mantém os produtos; eliminar só sem produtos | Ordem dos produtos dentro da coleção |
 | Sem `products.view` não se mostram nomes de produtos | — |
+
+**Capa:** implementada com a [Biblioteca multimédia](biblioteca-multimedia.md): uma imagem por coleção, com texto alternativo, e miniatura na lista.

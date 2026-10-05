@@ -121,3 +121,10 @@ Eliminação e anonimização com histórico exigem um procedimento próprio, a 
 - Arquivar e reativar mantendo encomendas e compras anteriores.
 - Impedir que `customers.view` exponha dados de vendas, encomendas ou pagamentos sem as respetivas permissões.
 - Distinguir integração indisponível de histórico disponível mas vazio.
+
+## Estado da implementação
+
+Implementado em `supabase/migrations/20261005000600_customers.sql` e nas rotas `/admin/customers`.
+
+- **Feito:** ficha (contactos, morada, origem, notas), listagem com pesquisa, filtros e paginação, deteção de duplicados por email ou telefone (nunca só por nome) com confirmação e motivo auditado, criação rápida a partir da encomenda, arquivar/reativar/eliminar (eliminar bloqueado com encomendas), histórico de encomendas na ficha.
+- **Por fazer:** histórico de **compras** e totais (aguarda Vendas e Pagamentos; a ficha mostra «Histórico ainda não disponível»), gestão das origens (apenas as predefinidas: Feira, Instagram, Site, Recomendação, Outro), importação.

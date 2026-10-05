@@ -123,3 +123,11 @@ Movimentos automáticos exigem a permissão da operação de origem e validaçã
 - Recusar quantidades fracionárias para itens vendidos à unidade.
 - Corrigir uma contagem através de ajuste auditável e rejeitar alteração direta do saldo.
 - Verificar que uma venda convertida de encomenda entregue não desconta novamente.
+
+## Estado da implementação
+
+Implementado em `supabase/migrations/20261005000700_stock.sql` e nas rotas `/admin/stock`.
+
+- **Feito:** itens (produto acabado criado automaticamente por cada variação fornecida por stock; embalagens e materiais criados à mão), movimentos imutáveis (entrada, saída, ajuste por contagem) com chave de idempotência, estorno auditado, reservas por linha de encomenda, saldos derivados (físico, reservado, disponível), bloqueio de saídas acima do disponível com trava de linha (duas saídas simultâneas da última unidade), recusa de frações em itens à unidade, alerta único por ciclo de stock baixo (resolvido ao repor), histórico filtrável e paginado.
+- **Por fazer:** reservas e regresso de **feiras**; baixa a partir de **vendas**; consumo automático de materiais por produção; histórico de custos por entrada.
+- **Não testado com o Supabase real:** a lógica SQL foi validada num Postgres local (PGlite); alertas diários dependem do `pg_cron` descrito em [Notificações](notifications.md).
