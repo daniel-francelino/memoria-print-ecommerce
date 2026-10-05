@@ -118,10 +118,17 @@ Preços, custos e variações têm as suas ações em [Variações](variacoes.md
 
 ## Estado da implementação
 
-Implementado o mínimo necessário para as Variações e as Coleções (`supabase/migrations/20261005000300_catalog.sql`; rotas `/admin/products`, `/admin/products/new` e `/admin/products/$productId`):
+Implementado em `supabase/migrations/20261005000300_catalog.sql` e `20261005000400_product_attributes.sql`; rotas `/admin/products`, `/admin/products/new` e `/admin/products/$productId`.
 
-- Lista paginada com pesquisa e filtro por estado; criar (sempre em rascunho), editar a ficha, ativar (só com variação ativa e preços superiores a zero), voltar a rascunho, arquivar, reabrir e eliminar rascunhos.
-- A categoria só muda num rascunho sem variações; categorias e coleções têm de estar ativas ao escolhê-las.
-- Na ficha: lista de variações e atalho «Nova variação».
+| Feito | Ainda não |
+|---|---|
+| Lista paginada no servidor, com pesquisa por **nome ou SKU** (o SKU só com `variants.view`) e filtros por estado, categoria, coleção e oferta; mostra categoria, coleção, oferta, nº de variações e **intervalo de preços** das variações ativas (só com `variants.view`) | Vídeos (ver abaixo) |
+| Criar (sempre em rascunho), editar a ficha, voltar a rascunho, arquivar, reabrir e eliminar rascunhos sem variações; confirmação das ações destrutivas e avisos de resultado | Aviso de stock ou operações pendentes ao arquivar (dependem de Stock e Encomendas) |
+| **Atributos do produto**: escolhe-se, entre os da categoria, os que distinguem as variações; os obrigatórios entram sempre; ficam bloqueados quando existem variações (criação e edição numa só transação) | Mostrar stock na ficha (depende do módulo Stock) |
+| As variações só aceitam opções dos atributos do produto; produtos anteriores à migração ficam com todos os atributos da categoria | — |
+| A categoria só muda num rascunho sem variações (e repõe os atributos obrigatórios da nova); categorias e coleções têm de estar ativas ao escolhê-las; **aviso** na ficha se a categoria ou a coleção foram entretanto inativadas | — |
+| Ativação com **lista do que falta** (variação ativa e preços superiores a zero), validada também na base de dados | — |
 
-Ainda não: imagens, escolha dos atributos que cada produto usa (usa todos os da categoria), filtros por categoria/coleção na lista e pesquisa por SKU.
+**Imagens.** Implementadas com a [Biblioteca multimédia](biblioteca-multimedia.md) (`20261005000500_media.sql`): galeria de até 10 imagens por produto, uma principal, ordem por botões, texto alternativo e seletor partilhado; a miniatura da imagem principal aparece nas listas. Os **vídeos** (até 2 por produto) ficam para a etapa 4 da biblioteca.
+
+Sem `variants.view` não é possível saber se o produto tem variações; por precaução, a categoria e os atributos ficam bloqueados nesse caso.

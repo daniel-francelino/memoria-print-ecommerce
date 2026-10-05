@@ -1,6 +1,6 @@
 # Módulo — Biblioteca multimédia
 
-> Especificação proposta, ainda não implementada. Módulo transversal de [Módulos de gestão](modulos.md): centraliza ficheiros e disponibiliza um seletor reutilizável dentro das restantes páginas.
+> Especificação proposta; as etapas 1 e 2 estão implementadas (ver «Estado da implementação»). Módulo transversal de [Módulos de gestão](modulos.md): centraliza ficheiros e disponibiliza um seletor reutilizável dentro das restantes páginas.
 
 ## Objetivo e âmbito
 
@@ -175,3 +175,25 @@ O logotipo existente não é regenerado nem substituído. Imagens atuais do site
 - Bloquear eliminação de ficheiro usado, incluindo histórico/arquivados, também perante associação simultânea.
 - Ativar produto ou carregar imagem não publica ficheiros; anexos privados não podem tornar-se editoriais por mudança de visibilidade.
 - Biblioteca e uploads funcionam com permissões próprias sem conceder edição de módulos de origem.
+
+## Estado da implementação
+
+Etapas 1 e 2 (infraestrutura privada, uploads de imagem, biblioteca editorial, galeria de produto, capa de coleção e imagem de variação), em `supabase/migrations/20261005000500_media.sql`. Rotas `/admin/media` e `/admin/media/$assetId`; entrada «Biblioteca multimédia» no menu «Catálogo».
+
+**Armazenamento:** os ficheiros ficam no **Supabase Storage**, no bucket privado `media` (criado pela migração, só JPEG/PNG/WebP e 20 MiB por ficheiro). A base de dados guarda apenas o registo lógico (`media_assets`), o binário imutável (`media_versions`, com chave opaca, checksum, tipo, tamanho e dimensões) e as utilizações. Nenhum ficheiro vai para a base de dados e nenhuma URL fica guardada.
+
+| Feito | Ainda não |
+|---|---|
+| Upload em 4 passos: o servidor valida e reserva quota (5 GiB; 200 uploads por pessoa e dia) e assina caminhos opacos; o browser envia o original e duas cópias redimensionadas (miniatura e apresentação, sem metadados EXIF); o servidor **descarrega e verifica o conteúdo real** (JPEG/PNG/WebP pelos bytes, tamanho, 40 milhões de píxeis) e calcula o checksum; só então entra na biblioteca | Vídeo e PDF (etapa 4) |
+| Confirmação **idempotente**; ficheiro igual (mesmo checksum) **reutiliza** o existente em vez de duplicar; sessões que expiram ao fim de 24 h e botão «Limpar uploads abandonados» (`media.delete`) | Substituir um ficheiro por **nova versão** (a estrutura de versões existe; a interface cria sempre a versão 1) |
+| Biblioteca com grelha, pesquisa por título/etiqueta, filtros (ativos, arquivados, sem utilização) e paginação no servidor; ficha com pré-visualização, título, etiquetas, «Utilizado em» (respeita o acesso), descarregar original, arquivar/reativar e eliminar | Contextos privados de OS, comprovativos e feiras (etapa 3) |
+| Eliminação em 3 passos (bloqueia novas utilizações, remove os objetos, apaga os registos); recusada se houver utilizações | Publicação de derivados no site (etapa 5) e URLs revogáveis |
+| **Seletor partilhado** (biblioteca + carregar, sem sair da página; cancelar não associa nada) | Pastas virtuais e alterações em lote |
+| **Produto:** galeria até 10 imagens, uma principal, ordem por botões, texto alternativo, guardada numa transação; miniatura da principal nas listas | Vídeos do produto |
+| **Coleção:** capa; **variação:** imagem própria, com a principal do produto como alternativa; miniaturas nas listas | Quota por pessoa em bytes e limites configuráveis centralmente (hoje são constantes em `src/lib/media/limits.ts`) |
+| Permissões `media.view/upload/update/delete`; escrever numa origem exige também a permissão dessa origem (por exemplo `products.update`) | Ação `media.publish` |
+
+Notas:
+- As ligações de apresentação são assinadas com validade de **1 hora** (material editorial); os anexos privados, quando existirem, usarão até 5 minutos.
+- Quem só tem `products.view`, `collections.view` ou `variants.view` vê as imagens associadas, mesmo sem `media.view`; escolher novas imagens exige `media.view`.
+- A verificação do conteúdo foi testada com ficheiros reais (JPEG, JPEG progressivo, PNG, WebP com e sem perdas e com transparência) e a lógica SQL num Postgres local; o **armazenamento real do Supabase não foi testado**: antes de usar em produção, carregar uma imagem, confirmar que aparece e que um utilizador sem permissões não a consegue ler.
