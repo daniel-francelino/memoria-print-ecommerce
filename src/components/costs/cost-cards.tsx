@@ -16,7 +16,9 @@ import { centsToEurosInput, formatMoney, parseEurosToCents } from "@/lib/format"
 export function StockCostCard({ itemId }: { itemId: string }) {
   const queryClient = useQueryClient();
   const { data } = useQuery({ queryKey: ["materials"], queryFn: () => listMaterials() });
-  const current = data?.ok ? (data.materials.find((item) => item.id === itemId)?.costCents ?? null) : null;
+  const current = data?.ok
+    ? (data.materials.find((item) => item.id === itemId)?.costCents ?? null)
+    : null;
 
   const [value, setValue] = useState("");
   const [busy, setBusy] = useState(false);
@@ -28,7 +30,10 @@ export function StockCostCard({ itemId }: { itemId: string }) {
     if (busy) return;
     setError(null);
     const cents = parseEurosToCents(value);
-    const parsed = stockCostSchema.safeParse({ itemId, costCents: cents === undefined ? Number.NaN : cents });
+    const parsed = stockCostSchema.safeParse({
+      itemId,
+      costCents: cents === undefined ? Number.NaN : cents,
+    });
     if (!parsed.success) {
       setError("Indique um valor válido ou deixe vazio para «por definir».");
       return;
@@ -49,12 +54,20 @@ export function StockCostCard({ itemId }: { itemId: string }) {
       <h2 className="font-display text-xl text-foreground">Custo de referência</h2>
       <p className="text-sm text-muted-foreground">
         Custo por unidade usado nos consumos. Alterá-lo não muda consumos anteriores.
-        {current === null ? " Por definir: os consumos ficam com «custo por apurar»." : ` Atual: ${formatMoney(current)}.`}
+        {current === null
+          ? " Por definir: os consumos ficam com «custo por apurar»."
+          : ` Atual: ${formatMoney(current)}.`}
       </p>
       <div className="flex flex-wrap items-end gap-2">
         <div className="space-y-1.5">
           <Label htmlFor="stock-cost">Custo por unidade (€)</Label>
-          <Input id="stock-cost" inputMode="decimal" className="w-40" value={value} onChange={(event) => setValue(event.target.value)} />
+          <Input
+            id="stock-cost"
+            inputMode="decimal"
+            className="w-40"
+            value={value}
+            onChange={(event) => setValue(event.target.value)}
+          />
         </div>
         <Button type="button" disabled={busy} onClick={() => void save()}>
           {busy ? "A guardar…" : "Guardar"}
@@ -87,7 +100,11 @@ export function RefreshSaleCostsCard({ saleId }: { saleId: string }) {
       setError(result.message);
       return;
     }
-    toast.success(result.changed > 0 ? `Custo revisto em ${result.changed} linha(s).` : "O custo já estava atualizado.");
+    toast.success(
+      result.changed > 0
+        ? `Custo revisto em ${result.changed} linha(s).`
+        : "O custo já estava atualizado.",
+    );
     setReason("");
     await router.invalidate();
   }
@@ -95,9 +112,21 @@ export function RefreshSaleCostsCard({ saleId }: { saleId: string }) {
   return (
     <div className="mt-4 space-y-2 border-t border-border pt-4">
       <Label htmlFor="refresh-reason">Rever custo com o apuramento mais recente</Label>
-      <Textarea id="refresh-reason" rows={2} maxLength={300} value={reason} onChange={(event) => setReason(event.target.value)} />
+      <Textarea
+        id="refresh-reason"
+        rows={2}
+        maxLength={300}
+        value={reason}
+        onChange={(event) => setReason(event.target.value)}
+      />
       <FormError message={error} />
-      <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => void submit()}>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        disabled={busy}
+        onClick={() => void submit()}
+      >
         {busy ? "A rever…" : "Rever custo"}
       </Button>
     </div>

@@ -179,7 +179,9 @@ function SalePage() {
               </Badge>
             ) : null}
           </p>
-                  {sale.order && can(auth, "costs.manage") ? <RefreshSaleCostsCard saleId={sale.id} /> : null}
+          {sale.order && can(auth, "costs.manage") ? (
+            <RefreshSaleCostsCard saleId={sale.id} />
+          ) : null}
         </section>
       ) : null}
 
