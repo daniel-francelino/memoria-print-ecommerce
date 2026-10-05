@@ -1,0 +1,65 @@
+import { z } from "zod";
+
+import { paymentLineSchema } from "@/lib/payments/schemas";
+
+const id = z.string().uuid();
+const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use uma data válida.");
+
+export const listSalesSchema = z.object({
+  page: z.number().int().min(1),
+  pageSize: z.number().int().min(1).max(50),
+  search: z.string().trim().max(80).optional(),
+  status: z.enum(["confirmed", "voided", "all"]),
+  channel: z.string().max(31).optional(),
+  from: date.optional(),
+  to: date.optional(),
+});
+
+export const saleIdSchema = z.object({ id });
+export const searchSaleVariantsSchema = z.object({ search: z.string().trim().max(80).optional() });
+export const customerSalesSchema = z.object({ customerId: id });
+
+export const saleLineSchema = z.object({
+  variantId: id,
+  quantity: z
+    .number({ invalid_type_error: "Indique a quantidade." })
+    .int("A quantidade tem de ser um número inteiro.")
+    .min(1, "A quantidade mínima é 1.")
+    .max(999),
+  unitPriceCents: z.number().int().min(0).optional(),
+});
+
+export const createSaleSchema = z
+  .object({
+    channel: z.string().min(2).max(31),
+    channelRef: z.string().trim().max(120).optional(),
+    customerId: id.nullable(),
+    items: z.array(saleLineSchema).min(1, "Acrescente pelo menos um artigo.").max(50),
+    discountCents: z.number().int().min(0).optional(),
+    discountPercent: z.number().min(0).max(100).optional(),
+    shippingCents: z.number().int().min(0).optional(),
+    zeroReason: z.string().trim().max(300).optional(),
+    payments: z.array(paymentLineSchema).max(6),
+    dueDate: date.nullable(),
+    /** One key per cart: repeating a confirmation after a network failure returns the same sale. */
+    idempotencyKey: z.string().min(8).max(80),
+  })
+  .refine((value) => !(value.discountCents && value.discountPercent), {
+    message: "Use uma percentagem ou um valor de desconto, não ambos.",
+    path: ["discountPercent"],
+  });
+
+export const voidSaleSchema = z.object({
+  id,
+  reason: z.string().trim().min(1, "Indique o motivo.").max(300, "Use no máximo 300 caracteres."),
+});
+
+export const returnSchema = z.object({
+  saleId: id,
+  items: z
+    .array(z.object({ itemId: id, quantity: z.number().int().min(1) }))
+    .min(1, "Escolha pelo menos um artigo."),
+  reason: z.string().trim().min(1, "Indique o motivo.").max(300, "Use no máximo 300 caracteres."),
+  restock: z.boolean(),
+  idempotencyKey: z.string().min(8).max(80),
+});

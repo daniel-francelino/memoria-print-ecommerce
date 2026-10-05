@@ -1,0 +1,84 @@
+export type SaleStatus = "confirmed" | "voided";
+export const saleStatusLabels: Record<SaleStatus, string> = {
+  confirmed: "Confirmada",
+  voided: "Anulada",
+};
+
+export type ChannelOption = { key: string; name: string };
+
+export type SaleVariant = {
+  id: string;
+  sku: string;
+  productName: string;
+  label: string;
+  priceCents: number;
+  available: number;
+};
+
+export type SaleListItem = {
+  id: string;
+  number: string;
+  saleDate: string;
+  status: SaleStatus;
+  customerName: string | null;
+  channel: string;
+  channelRef: string | null;
+  orderNumber: string | null;
+  totalCents: number;
+  returnedCents: number;
+};
+
+export type SaleItem = {
+  id: string;
+  lineNo: number;
+  sku: string;
+  description: string;
+  quantity: number;
+  returned: number;
+  unitPriceCents: number;
+  discountCents: number;
+  /** Only filled for people who can see costs. */
+  costCents: number | null;
+  costQuality: "missing" | "estimated" | "partial" | "actual" | null;
+};
+
+export type SaleReturn = {
+  id: string;
+  reason: string;
+  restocked: boolean;
+  creditCents: number;
+  createdAt: string;
+};
+
+export type SaleDetail = {
+  id: string;
+  number: string;
+  saleDate: string;
+  status: SaleStatus;
+  customer: { id: string; name: string } | null;
+  channel: string;
+  channelRef: string | null;
+  order: { id: string; number: string } | null;
+  subtotalCents: number;
+  discountCents: number;
+  shippingCents: number;
+  totalCents: number;
+  returnedCents: number;
+  zeroReason: string | null;
+  voidReason: string | null;
+  createdAt: string;
+  items: SaleItem[];
+  returns: SaleReturn[];
+  /** Only for people with costs.view. */
+  margin: { costCents: number | null; marginCents: number; provisional: boolean } | null;
+};
+
+export const costQualityLabels = {
+  missing: "Por apurar",
+  estimated: "Estimado",
+  partial: "Parcial",
+  actual: "Apurado",
+} as const;
+
+export const lineNetCents = (item: Pick<SaleItem, "quantity" | "unitPriceCents" | "discountCents">) =>
+  item.quantity * item.unitPriceCents - item.discountCents;

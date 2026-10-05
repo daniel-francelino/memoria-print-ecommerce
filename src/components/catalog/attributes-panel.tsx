@@ -1,19 +1,29 @@
 import { useRouter } from "@tanstack/react-router";
-import { ArrowDown, ArrowUp, GripVertical, Plus, Save } from "lucide-react";
-import { useState, type DragEvent, type FormEvent, type HTMLAttributes } from "react";
+import {
+  CircleCheck,
+  CircleOff,
+  GripVertical,
+  ListPlus,
+  Pencil,
+  Plus,
+  Save,
+  Trash2,
+} from "lucide-react";
+import { useEffect, useState, type DragEvent, type FormEvent, type HTMLAttributes } from "react";
 import { toast } from "sonner";
 
 import { Field, FormError } from "@/components/admin/auth-shell";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
+import { EmptyState } from "@/components/admin/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useFormSubmit } from "@/hooks/use-form-submit";
 import {
   deleteAttribute,
   deleteOption,
-  moveItem,
   reorderItems,
   saveAttribute,
   saveOption,
@@ -29,7 +39,7 @@ type Outcome = { ok: true } | { ok: false; message: string };
 type DragProps = Pick<
   HTMLAttributes<HTMLLIElement>,
   "draggable" | "onDragStart" | "onDragOver" | "onDrop" | "onDragEnd"
->;
+> & { "data-reorder-id"?: string };
 
 function useDragReorder(
   kind: "attribute" | "option",
@@ -39,10 +49,20 @@ function useDragReorder(
 ) {
   const router = useRouter();
   const [draggingId, setDraggingId] = useState<string | null>(null);
+  const [overId, setOverId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const ids = items.map((item) => item.id);
+  const idsKey = ids.join("|");
+  const [orderedIds, setOrderedIds] = useState(ids);
+
+  useEffect(() => setOrderedIds(idsKey ? idsKey.split("|") : []), [idsKey]);
+  const orderedItems = [...items].sort(
+    (left, right) => orderedIds.indexOf(left.id) - orderedIds.indexOf(right.id),
+  );
 
   function props(id: string): DragProps {
     return {
+      "data-reorder-id": id,
       draggable: enabled && items.length > 1,
       onDragStart: (event: DragEvent<HTMLLIElement>) => {
         event.stopPropagation();
@@ -55,6 +75,7 @@ function useDragReorder(
         if (draggingId) {
           event.preventDefault();
           event.dataTransfer.dropEffect = "move";
+          setOverId(id);
         }
       },
       onDrop: (event: DragEvent<HTMLLIElement>) => {
@@ -62,26 +83,48 @@ function useDragReorder(
         event.preventDefault();
         const sourceId = draggingId ?? event.dataTransfer.getData("text/plain");
         setDraggingId(null);
+        setOverId(null);
         if (!enabled || !sourceId || sourceId === id || busy) return;
 
-        const orderedIds = items.map((item) => item.id);
-        const from = orderedIds.indexOf(sourceId);
-        const to = orderedIds.indexOf(id);
+        const nextIds = orderedItems.map((item) => item.id);
+        const from = nextIds.indexOf(sourceId);
+        const to = nextIds.indexOf(id);
         if (from < 0 || to < 0) return;
-        orderedIds.splice(from, 1);
-        orderedIds.splice(to, 0, sourceId);
+        nextIds.splice(from, 1);
+        nextIds.splice(to, 0, sourceId);
+        const list = event.currentTarget.parentElement;
+        const oldPositions = new Map<string, number>();
+        list?.querySelectorAll<HTMLElement>("[data-reorder-id]").forEach((element) => {
+          oldPositions.set(element.dataset["reorderId"] ?? "", element.getBoundingClientRect().top);
+        });
+        setOrderedIds(nextIds);
+        requestAnimationFrame(() => {
+          if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          list?.querySelectorAll<HTMLElement>("[data-reorder-id]").forEach((element) => {
+            const oldTop = oldPositions.get(element.dataset["reorderId"] ?? "");
+            if (oldTop === undefined) return;
+            const delta = oldTop - element.getBoundingClientRect().top;
+            if (delta !== 0)
+              element.animate(
+                [{ transform: `translateY(${delta}px)` }, { transform: "translateY(0)" }],
+                { duration: 220, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
+              );
+          });
+        });
 
         void (async () => {
           setBusy(true);
           try {
-            const result = await reorderItems({ data: { kind, parentId, orderedIds } });
+            const result = await reorderItems({ data: { kind, parentId, orderedIds: nextIds } });
             if (!result.ok) {
+              setOrderedIds(ids);
               toast.error(result.message);
               return;
             }
             toast.success("Ordem atualizada.");
             await router.invalidate();
           } catch {
+            setOrderedIds(ids);
             toast.error("Não foi possível alterar a ordem. Verifique a ligação e tente novamente.");
           } finally {
             setBusy(false);
@@ -91,11 +134,12 @@ function useDragReorder(
       onDragEnd: (event: DragEvent<HTMLLIElement>) => {
         event.stopPropagation();
         setDraggingId(null);
+        setOverId(null);
       },
     };
   }
 
-  return { props, draggingId };
+  return { props, draggingId, overId, orderedItems };
 }
 
 /** Runs a change, tells the user how it went and refreshes the page data. */
@@ -142,10 +186,9 @@ export function AttributesPanel({
           </h2>
           <p className="text-sm text-muted-foreground">
             Cada variação de um produto escolhe uma opção por atributo (por exemplo, tamanho A4).
-            {canEdit ? " Arraste os itens para mudar a posição ou use as setas." : ""}
           </p>
         </div>
-        {canEdit && !adding && attributes.length < MAX_ATTRIBUTES ? (
+        {canEdit && !adding && attributes.length > 0 && attributes.length < MAX_ATTRIBUTES ? (
           <Button variant="outline" onClick={() => setAdding(true)}>
             <Plus aria-hidden="true" />
             Novo atributo
@@ -160,20 +203,33 @@ export function AttributesPanel({
       ) : null}
 
       {attributes.length === 0 && !adding ? (
-        <p className="rounded-2xl border border-dashed border-border bg-card p-6 text-sm text-muted-foreground">
-          Esta categoria ainda não tem atributos.
-        </p>
+        <EmptyState
+          icon={ListPlus}
+          title="Ainda sem atributos"
+          description={
+            canEdit
+              ? "Adicione atributos como tamanho, cor ou tipo de papel para organizar as variações dos produtos desta categoria."
+              : "Esta categoria ainda não tem atributos para distinguir as variações dos seus produtos."
+          }
+          action={
+            canEdit ? (
+              <Button onClick={() => setAdding(true)}>
+                <Plus aria-hidden="true" />
+                Criar primeiro atributo
+              </Button>
+            ) : undefined
+          }
+        />
       ) : (
         <ul className="space-y-4">
-          {attributes.map((attribute, index) => (
+          {attributeDrag.orderedItems.map((attribute) => (
             <AttributeCard
               key={attribute.id}
               attribute={attribute}
               canEdit={canEdit}
-              isFirst={index === 0}
-              isLast={index === attributes.length - 1}
               dragProps={attributeDrag.props(attribute.id)}
               isDragging={attributeDrag.draggingId === attribute.id}
+              isDropTarget={attributeDrag.overId === attribute.id}
             />
           ))}
         </ul>
@@ -190,17 +246,15 @@ export function AttributesPanel({
 function AttributeCard({
   attribute,
   canEdit,
-  isFirst,
-  isLast,
   dragProps,
   isDragging,
+  isDropTarget,
 }: {
   attribute: Attribute;
   canEdit: boolean;
-  isFirst: boolean;
-  isLast: boolean;
   dragProps: DragProps;
   isDragging: boolean;
+  isDropTarget: boolean;
 }) {
   const change = useChange();
   const [editing, setEditing] = useState(false);
@@ -212,7 +266,13 @@ function AttributeCard({
   return (
     <li
       {...dragProps}
-      className={`rounded-2xl border border-border bg-card p-4 ${isDragging ? "opacity-50" : ""}`}
+      className={`rounded-2xl border bg-card p-4 transition-all duration-200 ease-out ${
+        isDragging
+          ? "scale-[0.98] border-argila opacity-50 shadow-md"
+          : isDropTarget
+            ? "border-argila border-dashed bg-areia"
+            : "border-border"
+      }`}
     >
       {editing ? (
         <AttributeForm
@@ -230,9 +290,11 @@ function AttributeCard({
               />
             ) : null}
             <div className="min-w-0">
-              <h3 className="font-medium text-foreground">{attribute.name}</h3>
-              <div className="mt-1 flex flex-wrap gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="font-medium text-foreground">{attribute.name}</h3>
                 <Badge variant="outline">{activeStatusLabels[attribute.status]}</Badge>
+              </div>
+              <div className="mt-1 flex flex-wrap gap-2">
                 {attribute.required ? <Badge variant="secondary">Obrigatório</Badge> : null}
               </div>
             </div>
@@ -240,19 +302,14 @@ function AttributeCard({
 
           {canEdit ? (
             <div className="flex flex-wrap gap-1">
-              <MoveButtons
-                kind="attribute"
-                id={attribute.id}
-                isFirst={isFirst}
-                isLast={isLast}
-                label={attribute.name}
+              <IconTooltipButton
+                label="Editar atributo"
+                icon={Pencil}
+                onClick={() => setEditing(true)}
               />
-              <Button variant="ghost" size="sm" onClick={() => setEditing(true)}>
-                Editar
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
+              <IconTooltipButton
+                label={inactive ? "Reativar atributo" : "Inativar atributo"}
+                icon={inactive ? CircleCheck : CircleOff}
                 disabled={change.busy}
                 onClick={() =>
                   void change.run(
@@ -265,12 +322,13 @@ function AttributeCard({
                       : `Atributo «${attribute.name}» inativado.`,
                   )
                 }
-              >
-                {inactive ? "Reativar" : "Inativar"}
-              </Button>
-              <Button variant="ghost" size="sm" onClick={() => setConfirmDelete(true)}>
-                Eliminar
-              </Button>
+              />
+              <IconTooltipButton
+                label="Eliminar atributo"
+                icon={Trash2}
+                destructive
+                onClick={() => setConfirmDelete(true)}
+              />
             </div>
           ) : null}
         </div>
@@ -280,15 +338,14 @@ function AttributeCard({
         {attribute.options.length === 0 ? (
           <li className="text-sm text-muted-foreground">Sem opções.</li>
         ) : (
-          attribute.options.map((option, index) => (
+          optionDrag.orderedItems.map((option) => (
             <OptionRow
               key={option.id}
               option={option}
               canEdit={canEdit}
-              isFirst={index === 0}
-              isLast={index === attribute.options.length - 1}
               dragProps={optionDrag.props(option.id)}
               isDragging={optionDrag.draggingId === option.id}
+              isDropTarget={optionDrag.overId === option.id}
             />
           ))
         )}
@@ -335,61 +392,53 @@ function AttributeCard({
   );
 }
 
-function MoveButtons({
-  kind,
-  id,
-  isFirst,
-  isLast,
+function IconTooltipButton({
   label,
+  icon: Icon,
+  onClick,
+  disabled = false,
+  destructive = false,
 }: {
-  kind: "attribute" | "option";
-  id: string;
-  isFirst: boolean;
-  isLast: boolean;
   label: string;
+  icon: typeof Pencil;
+  onClick: () => void;
+  disabled?: boolean;
+  destructive?: boolean;
 }) {
-  const change = useChange();
-  const move = (direction: "up" | "down") =>
-    void change.run(() => moveItem({ data: { kind, id, direction } }), "Ordem alterada.");
-
   return (
-    <>
-      <Button
-        variant="ghost"
-        size="icon"
-        aria-label={`Subir ${label}`}
-        disabled={isFirst || change.busy}
-        onClick={() => move("up")}
-      >
-        <ArrowUp />
-      </Button>
-      <Button
-        variant="ghost"
-        size="icon"
-        aria-label={`Descer ${label}`}
-        disabled={isLast || change.busy}
-        onClick={() => move("down")}
-      >
-        <ArrowDown />
-      </Button>
-    </>
+    <TooltipProvider delayDuration={250}>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label={label}
+            disabled={disabled}
+            className={destructive ? "text-destructive hover:text-destructive" : undefined}
+            onClick={onClick}
+          >
+            <Icon aria-hidden="true" />
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent>{label}</TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
   );
 }
 
 function OptionRow({
   option,
   canEdit,
-  isFirst,
-  isLast,
   dragProps,
   isDragging,
+  isDropTarget,
 }: {
   option: AttributeOption;
   canEdit: boolean;
-  isFirst: boolean;
-  isLast: boolean;
   dragProps: DragProps;
   isDragging: boolean;
+  isDropTarget: boolean;
 }) {
   const change = useChange();
   const [editing, setEditing] = useState(false);
@@ -411,8 +460,12 @@ function OptionRow({
   return (
     <li
       {...dragProps}
-      className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-background px-3 py-2 ${
-        isDragging ? "opacity-50" : ""
+      className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-background px-3 py-2 transition-all duration-200 ease-out ${
+        isDragging
+          ? "scale-[0.98] border-argila opacity-50 shadow-md"
+          : isDropTarget
+            ? "border-argila border-dashed bg-areia"
+            : "border-border"
       }`}
     >
       <span className="flex min-w-0 items-center gap-2 text-sm">
@@ -438,19 +491,10 @@ function OptionRow({
 
       {canEdit ? (
         <span className="flex flex-wrap gap-1">
-          <MoveButtons
-            kind="option"
-            id={option.id}
-            isFirst={isFirst}
-            isLast={isLast}
-            label={option.name}
-          />
-          <Button variant="ghost" size="sm" onClick={() => setEditing(true)}>
-            Editar
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
+          <IconTooltipButton label="Editar opção" icon={Pencil} onClick={() => setEditing(true)} />
+          <IconTooltipButton
+            label={inactive ? "Reativar opção" : "Inativar opção"}
+            icon={inactive ? CircleCheck : CircleOff}
             disabled={change.busy}
             onClick={() =>
               void change.run(
@@ -463,12 +507,13 @@ function OptionRow({
                   : `Opção «${option.name}» inativada.`,
               )
             }
-          >
-            {inactive ? "Reativar" : "Inativar"}
-          </Button>
-          <Button variant="ghost" size="sm" onClick={() => setConfirmDelete(true)}>
-            Eliminar
-          </Button>
+          />
+          <IconTooltipButton
+            label="Eliminar opção"
+            icon={Trash2}
+            destructive
+            onClick={() => setConfirmDelete(true)}
+          />
         </span>
       ) : null}
 
