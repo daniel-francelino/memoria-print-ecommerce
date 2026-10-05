@@ -20,7 +20,7 @@ function NewProductPage() {
   const options = Route.useLoaderData();
 
   return (
-    <div className="max-w-2xl space-y-6">
+    <div className="mx-auto w-full max-w-2xl space-y-6">
       <PageHeader
         title="Novo produto"
         description="O produto nasce como rascunho. Depois acrescente as variações com SKU e preço."

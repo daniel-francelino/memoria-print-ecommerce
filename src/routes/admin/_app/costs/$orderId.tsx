@@ -85,7 +85,7 @@ function OrderCostsPage() {
   }
 
   return (
-    <div className="max-w-4xl space-y-6">
+    <div className="mx-auto w-full max-w-4xl space-y-6">
       <PageHeader
         title={`Custos de ${order.number}`}
         description="O custo estimado é substituído pelo apurado quando a linha é fechada. Nunca se somam os dois."

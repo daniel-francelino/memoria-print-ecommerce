@@ -13,7 +13,7 @@ export const Route = createFileRoute("/admin/_app/collections/new")({
 
 function NewCollectionPage() {
   return (
-    <div className="max-w-2xl space-y-6">
+    <div className="mx-auto w-full max-w-2xl space-y-6">
       <PageHeader
         title="Nova coleção"
         description="A coleção nasce como rascunho. Depois pode associar produtos e ativá-la."

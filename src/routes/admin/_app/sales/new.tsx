@@ -33,7 +33,7 @@ function NewSalePage() {
   const fairContext = fair?.ok ? { id: fair.fair.id, name: fairTitle(fair.fair) } : undefined;
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto w-full max-w-7xl space-y-6">
       <PageHeader
         title="Nova venda"
         description="Venda direta de artigos em stock. Para personalizados ou por produzir, crie uma encomenda."

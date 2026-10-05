@@ -1,9 +1,21 @@
 import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
-import { Archive, ArchiveRestore, Download, Trash2 } from "lucide-react";
+import {
+  Archive,
+  ArchiveRestore,
+  CalendarClock,
+  Download,
+  FileType,
+  HardDrive,
+  Layers,
+  Ruler,
+  Trash2,
+  type LucideIcon,
+} from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { Field, FormError } from "@/components/admin/auth-shell";
+import { ActiveStatusBadge } from "@/components/admin/active-status-badge";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { EmptyState } from "@/components/admin/empty-state";
 import { PageHeader } from "@/components/admin/page-header";
@@ -68,7 +80,16 @@ function MediaDetailPage() {
         ]}
         actions={
           <>
-            <Badge variant="outline">{mediaStatusLabels[item.status]}</Badge>
+            {item.status === "active" ? (
+              <ActiveStatusBadge status="active" label={mediaStatusLabels.active} />
+            ) : (
+              <Badge variant="outline" className="gap-1.5">
+                {item.status === "archived" ? (
+                  <Archive className="size-3" aria-hidden="true" />
+                ) : null}
+                {mediaStatusLabels[item.status]}
+              </Badge>
+            )}
             {originalUrl ? (
               <Button asChild variant="outline" size="sm">
                 <a href={originalUrl} download>
@@ -94,11 +115,19 @@ function MediaDetailPage() {
 
           {version ? (
             <dl className="space-y-1 rounded-2xl border border-border bg-card p-4 text-sm">
-              <Row label="Tipo" value={version.mime} />
-              <Row label="Dimensões" value={`${version.width} × ${version.height} px`} />
-              <Row label="Tamanho" value={formatBytes(version.sizeBytes)} />
-              <Row label="Carregado em" value={formatDateTime(version.createdAt)} />
-              <Row label="Versões" value={String(versions.length)} />
+              <Row icon={FileType} label="Tipo" value={version.mime} />
+              <Row
+                icon={Ruler}
+                label="Dimensões"
+                value={`${version.width} × ${version.height} px`}
+              />
+              <Row icon={HardDrive} label="Tamanho" value={formatBytes(version.sizeBytes)} />
+              <Row
+                icon={CalendarClock}
+                label="Carregado em"
+                value={formatDateTime(version.createdAt)}
+              />
+              <Row icon={Layers} label="Versões" value={String(versions.length)} />
             </dl>
           ) : null}
         </div>
@@ -109,10 +138,13 @@ function MediaDetailPage() {
   );
 }
 
-function Row({ label, value }: { label: string; value: string }) {
+function Row({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: string }) {
   return (
-    <div className="flex justify-between gap-3">
-      <dt className="text-muted-foreground">{label}</dt>
+    <div className="flex items-center justify-between gap-3">
+      <dt className="flex items-center gap-2 text-muted-foreground">
+        <Icon className="size-4 shrink-0" aria-hidden="true" />
+        {label}
+      </dt>
       <dd className="text-right text-foreground">{value}</dd>
     </div>
   );

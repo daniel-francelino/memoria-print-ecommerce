@@ -26,7 +26,7 @@ function NewVariantPage() {
   const auth = useAuth();
 
   return (
-    <div className="max-w-2xl space-y-6">
+    <div className="mx-auto w-full max-w-2xl space-y-6">
       <PageHeader
         title="Nova variação"
         description="Escolha o produto, as opções e defina o SKU e o preço."

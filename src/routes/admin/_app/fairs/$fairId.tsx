@@ -70,7 +70,7 @@ function FairPage() {
   const tabs = Object.keys(tabLabels) as Tab[];
 
   return (
-    <div className="max-w-5xl space-y-6">
+    <div className="mx-auto w-full max-w-5xl space-y-6">
       <PageHeader
         title={fairTitle(fair)}
         description={

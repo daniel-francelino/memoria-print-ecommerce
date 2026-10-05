@@ -58,7 +58,7 @@ function CustomerPage() {
 
   const { customer } = result;
   return (
-    <div className="max-w-3xl space-y-8">
+    <div className="mx-auto w-full max-w-3xl space-y-8">
       <PageHeader
         title={customer.name}
         breadcrumbs={[

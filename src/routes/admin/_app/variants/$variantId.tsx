@@ -57,7 +57,7 @@ function VariantPage() {
   const canEditCost = can(auth, "costs.view") && can(auth, "prices.update");
 
   return (
-    <div className="max-w-3xl space-y-8">
+    <div className="mx-auto w-full max-w-3xl space-y-8">
       <PageHeader
         title={`${variant.productName} · ${variant.label}`}
         description={`SKU ${variant.sku}`}

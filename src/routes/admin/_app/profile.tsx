@@ -88,7 +88,7 @@ function ProfilePage() {
   }
 
   return (
-    <div className="max-w-lg space-y-8">
+    <div className="mx-auto w-full max-w-lg space-y-8">
       <PageHeader
         title="O meu perfil"
         description={`@${auth.profile?.username} · ${auth.user?.email} · ${auth.profile?.role?.name ?? "—"}`}

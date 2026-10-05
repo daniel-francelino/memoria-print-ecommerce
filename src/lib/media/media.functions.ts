@@ -7,9 +7,13 @@ import { inspectImage } from "./image-info";
 import { MAX_FILE_BYTES, MAX_PIXELS, MAX_SESSIONS_PER_DAY, QUOTA_BYTES } from "./limits";
 import {
   confirmUploadSchema,
+  createFolderSchema,
   createUploadsSchema,
+  folderIdSchema,
   listMediaSchema,
   mediaIdSchema,
+  moveMediaSchema,
+  renameFolderSchema,
   sessionSchema,
   setMediaStatusSchema,
   updateMediaSchema,
@@ -17,6 +21,7 @@ import {
 import { signUrls } from "./signing";
 import type {
   MediaDetail,
+  MediaFolder,
   MediaItem,
   MediaStatus,
   MediaUsage,
@@ -104,6 +109,10 @@ export const listMedia = createServerFn({ method: "GET" })
     if (data.status !== "all") query = query.eq("status", data.status);
 
     const search = cleanSearch(data.search);
+    // Searching looks in the whole library; browsing shows one folder at a time.
+    if (!search && data.folderId !== undefined) {
+      query = data.folderId === null ? query.is("folder_id", null) : query.eq("folder_id", data.folderId);
+    }
     if (search) query = query.or(`title.ilike.%${search}%,tags.cs.{${search.toLowerCase()}}`);
 
     if (data.usage === "unused") {
@@ -460,3 +469,77 @@ export const cleanupAbandonedUploads = createServerFn({ method: "POST" }).handle
     return { ok: true, removed: list.length / 3 };
   },
 );
+
+// Folders -------------------------------------------------------------------------------------------------
+
+/** Every folder with the number of files directly inside (a few rows: folders are few). */
+export const listMediaFolders = createServerFn({ method: "GET" }).handler(
+  async (): Promise<Result<{ folders: MediaFolder[] }>> => {
+    const caller = await requireActionServer("media.view");
+    if (!caller) return denied;
+
+    const [folders, counts] = await Promise.all([
+      caller.supabase.from("media_folders").select("id, parent_id, name").order("name").limit(500),
+      caller.supabase.from("media_folder_counts").select("folder_id, asset_count").limit(500),
+    ]);
+    const failure = folders.error ?? counts.error;
+    if (failure) return fail(failure, "Não foi possível carregar as pastas.");
+
+    const countOf = new Map((counts.data ?? []).map((row) => [row.folder_id as string, Number(row.asset_count)]));
+    return {
+      ok: true,
+      folders: (folders.data ?? []).map((row) => ({
+        id: row.id as string,
+        parentId: row.parent_id as string | null,
+        name: row.name as string,
+        assetCount: countOf.get(row.id as string) ?? 0,
+      })),
+    };
+  },
+);
+
+export const createMediaFolder = createServerFn({ method: "POST" })
+  .validator(createFolderSchema)
+  .handler(async ({ data }): Promise<Result<{ id: string }>> => {
+    const caller = await requireActionServer("media.update");
+    if (!caller) return denied;
+    const { data: id, error } = await caller.supabase.rpc("create_media_folder", {
+      p_parent: data.parentId,
+      p_name: data.name,
+    });
+    if (error) return fail(error, "Não foi possível criar a pasta.");
+    return { ok: true, id: id as string };
+  });
+
+export const renameMediaFolder = createServerFn({ method: "POST" })
+  .validator(renameFolderSchema)
+  .handler(async ({ data }): Promise<Result> => {
+    const caller = await requireActionServer("media.update");
+    if (!caller) return denied;
+    const { error } = await caller.supabase.rpc("rename_media_folder", { p_id: data.id, p_name: data.name });
+    if (error) return fail(error, "Não foi possível renomear a pasta.");
+    return { ok: true };
+  });
+
+export const deleteMediaFolder = createServerFn({ method: "POST" })
+  .validator(folderIdSchema)
+  .handler(async ({ data }): Promise<Result> => {
+    const caller = await requireActionServer("media.delete");
+    if (!caller) return denied;
+    const { error } = await caller.supabase.rpc("delete_media_folder", { p_id: data.id });
+    if (error) return fail(error, "Não foi possível eliminar a pasta.");
+    return { ok: true };
+  });
+
+export const moveMedia = createServerFn({ method: "POST" })
+  .validator(moveMediaSchema)
+  .handler(async ({ data }): Promise<Result<{ moved: number }>> => {
+    const caller = await requireActionServer("media.update");
+    if (!caller) return denied;
+    const { data: moved, error } = await caller.supabase.rpc("move_media_assets", {
+      p_assets: data.assetIds,
+      p_folder: data.folderId,
+    });
+    if (error) return fail(error, "Não foi possível mover as imagens.");
+    return { ok: true, moved: Number(moved ?? 0) };
+  });

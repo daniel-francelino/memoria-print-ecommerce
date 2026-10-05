@@ -82,3 +82,24 @@ export type UploadTicket = {
 };
 
 export type UploadOutcome = { assetId: string; versionId: string; reused: boolean };
+
+export type MediaFolder = {
+  id: string;
+  parentId: string | null;
+  name: string;
+  /** Files directly inside this folder. */
+  assetCount: number;
+};
+
+/** "Praias / Algarve" for a folder, from the flat list. */
+export const folderPath = (folders: MediaFolder[], id: string | null): string => {
+  const names: string[] = [];
+  let current = id ? folders.find((folder) => folder.id === id) : undefined;
+  let guard = 0;
+  while (current && guard < 5) {
+    names.unshift(current.name);
+    current = current.parentId ? folders.find((folder) => folder.id === current?.parentId) : undefined;
+    guard += 1;
+  }
+  return names.join(" / ");
+};

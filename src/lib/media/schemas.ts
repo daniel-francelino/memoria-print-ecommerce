@@ -15,6 +15,8 @@ export const listMediaSchema = z.object({
   search: z.string().trim().max(80).optional(),
   status: z.enum(["active", "archived", "all"]),
   usage: z.enum(["all", "unused"]),
+  /** A folder, or `null` for the root of the library. Left out, the whole library is listed. */
+  folderId: z.string().uuid().nullable().optional(),
 });
 
 export const createUploadsSchema = z.object({
@@ -25,7 +27,7 @@ export const createUploadsSchema = z.object({
         mime: z.enum(IMAGE_MIME_TYPES, {
           errorMap: () => ({ message: "Formato não aceite. Use JPEG, PNG ou WebP." }),
         }),
-        size: z.number().int().min(1).max(MAX_FILE_BYTES, "O ficheiro excede o limite de 20 MiB."),
+        size: z.number().int().min(1).max(MAX_FILE_BYTES, "O ficheiro excede o limite de 20 MB."),
       }),
     )
     .min(1)
@@ -83,4 +85,21 @@ export const saveVariantImageSchema = z.object({
   variantId: id,
   versionId: id.nullable(),
   alt,
+});
+
+const folderName = z
+  .string()
+  .trim()
+  .min(1, "Indique o nome da pasta.")
+  .max(60, "Use no máximo 60 caracteres.");
+
+export const createFolderSchema = z.object({
+  parentId: z.string().uuid().nullable(),
+  name: folderName,
+});
+export const renameFolderSchema = z.object({ id: z.string().uuid(), name: folderName });
+export const folderIdSchema = z.object({ id: z.string().uuid() });
+export const moveMediaSchema = z.object({
+  assetIds: z.array(z.string().uuid()).min(1).max(200),
+  folderId: z.string().uuid().nullable(),
 });

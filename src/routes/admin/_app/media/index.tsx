@@ -1,48 +1,75 @@
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, createFileRoute } from "@tanstack/react-router";
-import { Images, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import {
+  ChevronRight,
+  Folder,
+  FolderInput,
+  FolderPlus,
+  Images,
+  MoreHorizontal,
+  Pencil,
+  Trash2,
+} from "lucide-react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import { EmptyState } from "@/components/admin/empty-state";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
+import { EmptyState } from "@/components/admin/empty-state";
 import { FilterPopover } from "@/components/admin/filter-popover";
 import { ListToolbar } from "@/components/admin/list-content";
 import { PageHeader } from "@/components/admin/page-header";
 import { PaginationBar } from "@/components/admin/pagination-bar";
-import { Skeleton } from "@/components/ui/skeleton";
 import { MediaThumb } from "@/components/media/media-thumb";
 import { UploadPanel } from "@/components/media/upload-panel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useListState } from "@/hooks/use-list-state";
 import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
 import { useAuth } from "@/lib/auth/use-auth";
-import { cleanupAbandonedUploads, listMedia } from "@/lib/media/media.functions";
-import { mediaStatusLabels } from "@/lib/media/types";
 import { formatBytes } from "@/lib/media/limits";
-import { cn } from "@/lib/utils";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+  cleanupAbandonedUploads,
+  createMediaFolder,
+  deleteMediaFolder,
+  listMedia,
+  listMediaFolders,
+  moveMedia,
+  renameMediaFolder,
+} from "@/lib/media/media.functions";
+import { folderPath, mediaStatusLabels, type MediaFolder } from "@/lib/media/types";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/admin/_app/media/")({
   head: adminHead("Biblioteca multimédia"),
   beforeLoad: ({ context }) => requireAction(context, "media.view"),
+  // The open folder lives in the URL: it can be shared and survives a refresh.
+  validateSearch: (search: Record<string, unknown>): { folder?: string | undefined } => ({
+    folder:
+      typeof search["folder"] === "string" && /^[0-9a-f-]{36}$/i.test(search["folder"])
+        ? (search["folder"] as string)
+        : undefined,
+  }),
   component: MediaPage,
 });
 
@@ -52,15 +79,33 @@ type Tab = "active" | "archived" | "all";
 function MediaPage() {
   const auth = useAuth();
   const queryClient = useQueryClient();
+  const navigate = useNavigate({ from: Route.fullPath });
+  const { folder: folderId } = Route.useSearch();
   const list = useListState<Tab>("active");
   const [usage, setUsage] = useState<"all" | "unused">("all");
   const [uploading, setUploading] = useState(false);
   const [confirmCleanup, setConfirmCleanup] = useState(false);
   const [uploadBusy, setUploadBusy] = useState(false);
   const [cleaning, setCleaning] = useState(false);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [folderDialog, setFolderDialog] = useState<{ mode: "create" | "rename"; folder?: MediaFolder } | null>(null);
+  const [removingFolder, setRemovingFolder] = useState<MediaFolder | null>(null);
+  const [moving, setMoving] = useState(false);
+
+  const canUpdate = can(auth, "media.update");
+  const canDelete = can(auth, "media.delete");
+  const searching = list.debouncedSearch !== "";
+
+  const { data: foldersData } = useQuery({
+    queryKey: ["media-folders"],
+    queryFn: () => listMediaFolders(),
+  });
+  const folders = useMemo(() => (foldersData?.ok ? foldersData.folders : []), [foldersData]);
+  const current = folderId ? folders.find((folder) => folder.id === folderId) : undefined;
+  const children = folders.filter((folder) => (folder.parentId ?? null) === (current?.id ?? null));
 
   const { data, isLoading, isFetching, refetch } = useQuery({
-    queryKey: ["media", list.status, usage, list.debouncedSearch, list.page],
+    queryKey: ["media", list.status, usage, list.debouncedSearch, list.page, folderId ?? null],
     queryFn: () =>
       listMedia({
         data: {
@@ -69,10 +114,36 @@ function MediaPage() {
           status: list.status,
           usage,
           search: list.debouncedSearch || undefined,
+          folderId: folderId ?? null,
         },
       }),
     placeholderData: keepPreviousData,
   });
+
+  const refreshAll = async () => {
+    await queryClient.invalidateQueries({ queryKey: ["media"] });
+    await queryClient.invalidateQueries({ queryKey: ["media-folders"] });
+    await queryClient.invalidateQueries({ queryKey: ["media-picker"] });
+  };
+
+  const openFolder = (id: string | undefined) => {
+    setSelected([]);
+    list.setPage(1);
+    void navigate({ search: { folder: id }, replace: false });
+  };
+
+  // Path of the open folder, for the breadcrumb (root first).
+  const trail = useMemo(() => {
+    const out: MediaFolder[] = [];
+    let node = current;
+    let guard = 0;
+    while (node && guard < 5) {
+      out.unshift(node);
+      node = node.parentId ? folders.find((folder) => folder.id === node?.parentId) : undefined;
+      guard += 1;
+    }
+    return out;
+  }, [current, folders]);
 
   async function cleanup() {
     setCleaning(true);
@@ -96,17 +167,39 @@ function MediaPage() {
     }
   }
 
+  async function removeFolder() {
+    if (!removingFolder) return false;
+    const result = await deleteMediaFolder({ data: { id: removingFolder.id } });
+    if (!result.ok) {
+      toast.error(result.message);
+      return false;
+    }
+    toast.success(`Pasta «${removingFolder.name}» eliminada.`);
+    await refreshAll();
+    return true;
+  }
+
   const items = data?.ok ? data.rows : [];
+  const pageIds = items.map((item) => item.id);
+  const allSelected = pageIds.length > 0 && pageIds.every((id) => selected.includes(id));
+  const toggle = (id: string, checked: boolean) =>
+    setSelected((currentIds) => (checked ? [...new Set([...currentIds, id])] : currentIds.filter((item) => item !== id)));
 
   return (
-    <div className="space-y-6">
+    <div className="flex min-h-[calc(100vh-9rem)] flex-col gap-6">
       <PageHeader
         title="Biblioteca multimédia"
         description="As imagens da marca, num só sítio: carregue uma vez e use em produtos, coleções e variações."
         breadcrumbs={[{ label: "Catálogo" }, { label: "Biblioteca multimédia" }]}
         actions={
           <>
-            {can(auth, "media.delete") ? (
+            {canUpdate ? (
+              <Button variant="outline" onClick={() => setFolderDialog({ mode: "create" })}>
+                <FolderPlus aria-hidden="true" />
+                Nova pasta
+              </Button>
+            ) : null}
+            {canDelete ? (
               <TooltipProvider delayDuration={0}>
                 <Tooltip>
                   <TooltipTrigger asChild>
@@ -142,14 +235,23 @@ function MediaPage() {
           <DialogHeader>
             <DialogTitle>Carregar imagens</DialogTitle>
             <DialogDescription>
-              Adicione imagens à biblioteca para as usar em produtos, coleções e variações.
+              {current
+                ? `As imagens novas ficam na pasta «${current.name}».`
+                : "Adicione imagens à biblioteca para as usar em produtos, coleções e variações."}
             </DialogDescription>
           </DialogHeader>
           <UploadPanel
             onBusyChange={setUploadBusy}
-            onUploaded={async () => {
-              await queryClient.invalidateQueries({ queryKey: ["media"] });
-              await queryClient.invalidateQueries({ queryKey: ["media-picker"] });
+            onUploaded={async (outcomes) => {
+              // New files go to the open folder; a duplicate keeps the place it already had.
+              if (current && canUpdate) {
+                const fresh = outcomes.filter((outcome) => !outcome.reused).map((outcome) => outcome.assetId);
+                if (fresh.length > 0) {
+                  const moved = await moveMedia({ data: { assetIds: fresh, folderId: current.id } });
+                  if (!moved.ok) toast.error(moved.message);
+                }
+              }
+              await refreshAll();
             }}
           />
         </DialogContent>
@@ -164,6 +266,37 @@ function MediaPage() {
         description="Os ficheiros temporários que não foram associados a um registo serão removidos."
         confirmLabel="Limpar uploads"
         onConfirm={cleanup}
+      />
+
+      <ConfirmDialog
+        open={removingFolder !== null}
+        onOpenChange={(open) => {
+          if (!open) setRemovingFolder(null);
+        }}
+        destructive
+        title="Eliminar pasta?"
+        description={`A pasta «${removingFolder?.name ?? ""}» é eliminada. Só é possível se estiver vazia; as imagens nunca se apagam com a pasta.`}
+        confirmLabel="Eliminar pasta"
+        onConfirm={removeFolder}
+      />
+
+      <FolderNameDialog
+        state={folderDialog}
+        parent={current}
+        onClose={() => setFolderDialog(null)}
+        onDone={refreshAll}
+      />
+
+      <MoveDialog
+        open={moving}
+        onOpenChange={setMoving}
+        folders={folders}
+        assetIds={selected}
+        currentId={current?.id ?? null}
+        onDone={async () => {
+          setSelected([]);
+          await refreshAll();
+        }}
       />
 
       <ListToolbar<Tab>
@@ -199,74 +332,394 @@ function MediaPage() {
         }
       />
 
-      {isLoading ? (
-        <ul
-          className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6"
-          role="status"
-          aria-label="A carregar"
-        >
-          {Array.from({ length: 12 }, (_, index) => (
-            <li key={index}>
-              <Skeleton className="aspect-square w-full rounded-lg" />
-            </li>
-          ))}
-        </ul>
-      ) : !data || !data.ok ? (
-        <EmptyState
-          icon={Images}
-          title="Não foi possível carregar a biblioteca"
-          description={data?.ok === false ? data.message : "Verifique a ligação e tente de novo."}
-          action={<Button onClick={() => void refetch()}>Tentar novamente</Button>}
-        />
-      ) : items.length === 0 ? (
-        <EmptyState
-          icon={Images}
-          title={list.debouncedSearch ? "Nenhum resultado" : "A biblioteca está vazia"}
-          description={
-            list.debouncedSearch
-              ? "Tente outro termo ou outro separador."
-              : "Carregue as primeiras imagens para as poder usar nos produtos."
-          }
-        />
-      ) : (
-        <ul
-          className={cn(
-            "grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6",
-            isFetching && "opacity-70 transition-opacity",
-          )}
-        >
-          {items.map((item) => (
-            <li key={item.id}>
-              <Link
-                to="/admin/media/$assetId"
-                params={{ assetId: item.id }}
-                className="block overflow-hidden rounded-lg border border-border bg-card transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <MediaThumb url={item.version?.thumbUrl} alt="" className="aspect-square w-full" />
-                <span className="block space-y-0.5 px-2 py-1.5">
-                  <span className="block truncate text-sm text-foreground">{item.title}</span>
-                  <span className="flex items-center justify-between gap-1 text-xs text-muted-foreground">
-                    <span>{item.version ? formatBytes(item.version.sizeBytes) : ""}</span>
-                    {item.status !== "active" ? (
-                      <Badge variant="outline">{mediaStatusLabels[item.status]}</Badge>
-                    ) : null}
+      <section
+        aria-label="Imagens"
+        className="flex flex-1 flex-col gap-4 rounded-2xl border border-border bg-muted/40 p-4 sm:p-5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <nav aria-label="Pasta aberta" className="flex flex-wrap items-center gap-1 text-sm">
+            {searching ? (
+              <span className="text-muted-foreground">Resultados da pesquisa em toda a biblioteca</span>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => openFolder(undefined)}
+                  className={cn(
+                    "rounded px-1 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    trail.length === 0 ? "font-medium text-foreground" : "text-muted-foreground",
+                  )}
+                  aria-current={trail.length === 0 ? "page" : undefined}
+                >
+                  Biblioteca
+                </button>
+                {trail.map((node, index) => (
+                  <span key={node.id} className="flex items-center gap-1">
+                    <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />
+                    <button
+                      type="button"
+                      onClick={() => openFolder(node.id)}
+                      aria-current={index === trail.length - 1 ? "page" : undefined}
+                      className={cn(
+                        "rounded px-1 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        index === trail.length - 1 ? "font-medium text-foreground" : "text-muted-foreground",
+                      )}
+                    >
+                      {node.name}
+                    </button>
                   </span>
-                </span>
-              </Link>
+                ))}
+              </>
+            )}
+          </nav>
+
+          {canUpdate && items.length > 0 ? (
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+              <label className="flex items-center gap-2 text-muted-foreground">
+                <Checkbox
+                  checked={allSelected}
+                  onCheckedChange={(checked) =>
+                    setSelected((currentIds) =>
+                      checked === true
+                        ? [...new Set([...currentIds, ...pageIds])]
+                        : currentIds.filter((id) => !pageIds.includes(id)),
+                    )
+                  }
+                  aria-label="Selecionar todas as imagens desta página"
+                />
+                Selecionar página
+              </label>
+              {selected.length > 0 ? (
+                <>
+                  <span className="text-foreground">{selected.length} selecionada(s)</span>
+                  <Button size="sm" onClick={() => setMoving(true)}>
+                    <FolderInput aria-hidden="true" />
+                    Mover para…
+                  </Button>
+                  <Button size="sm" variant="ghost" onClick={() => setSelected([])}>
+                    Limpar
+                  </Button>
+                </>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+
+        {!searching && children.length > 0 ? (
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+            {children.map((folder) => (
+              <li key={folder.id} className="group relative">
+                <button
+                  type="button"
+                  onClick={() => openFolder(folder.id)}
+                  className="flex w-full items-center gap-3 rounded-xl border border-border bg-card p-3 text-left transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <Folder className="size-8 shrink-0 text-primary" aria-hidden="true" />
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-medium text-foreground">{folder.name}</span>
+                    <span className="block text-xs text-muted-foreground">
+                      {folder.assetCount === 1 ? "1 imagem" : `${folder.assetCount} imagens`}
+                    </span>
+                  </span>
+                </button>
+                {canUpdate || canDelete ? (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="absolute right-1 top-1 size-8"
+                        aria-label={`Ações da pasta ${folder.name}`}
+                      >
+                        <MoreHorizontal aria-hidden="true" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      {canUpdate ? (
+                        <DropdownMenuItem onSelect={() => setFolderDialog({ mode: "rename", folder })}>
+                          <Pencil className="size-4" aria-hidden="true" />
+                          Renomear
+                        </DropdownMenuItem>
+                      ) : null}
+                      {canDelete ? (
+                        <DropdownMenuItem
+                          className="text-destructive focus:text-destructive"
+                          onSelect={() => setRemovingFolder(folder)}
+                        >
+                          <Trash2 className="size-4" aria-hidden="true" />
+                          Eliminar
+                        </DropdownMenuItem>
+                      ) : null}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+
+        {isLoading ? (
+          <ul
+            className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6"
+            role="status"
+            aria-label="A carregar"
+          >
+            {Array.from({ length: 12 }, (_, index) => (
+              <li key={index}>
+                <Skeleton className="aspect-square w-full rounded-lg" />
+              </li>
+            ))}
+          </ul>
+        ) : !data || !data.ok ? (
+          <EmptyState
+            icon={Images}
+            title="Não foi possível carregar a biblioteca"
+            description={data?.ok === false ? data.message : "Verifique a ligação e tente de novo."}
+            action={<Button onClick={() => void refetch()}>Tentar novamente</Button>}
+          />
+        ) : items.length === 0 ? (
+          children.length > 0 && !searching ? (
+            <p className="py-6 text-center text-sm text-muted-foreground">
+              Sem imagens diretamente nesta pasta. Abra uma subpasta ou carregue imagens.
+            </p>
+          ) : (
+            <EmptyState
+              icon={Images}
+              title={searching ? "Nenhum resultado" : current ? "A pasta está vazia" : "A biblioteca está vazia"}
+              description={
+                searching
+                  ? "Tente outro termo ou outro separador."
+                  : current
+                    ? "Carregue imagens aqui ou mova-as de outra pasta."
+                    : "Carregue as primeiras imagens para as poder usar nos produtos."
+              }
+            />
+          )
+        ) : (
+          <ul
+            className={cn(
+              "grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6",
+              isFetching && "opacity-70 transition-opacity",
+            )}
+          >
+            {items.map((item) => (
+              <li key={item.id} className="group relative">
+                <Link
+                  to="/admin/media/$assetId"
+                  params={{ assetId: item.id }}
+                  className="block overflow-hidden rounded-lg border border-border bg-card transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <MediaThumb url={item.version?.thumbUrl} alt="" className="aspect-square w-full" />
+                  <span className="block space-y-0.5 px-2 py-1.5">
+                    <span className="block truncate text-sm text-foreground">{item.title}</span>
+                    <span className="flex items-center justify-between gap-1 text-xs text-muted-foreground">
+                      <span>{item.version ? formatBytes(item.version.sizeBytes) : ""}</span>
+                      {item.status !== "active" ? (
+                        <Badge variant="outline">{mediaStatusLabels[item.status]}</Badge>
+                      ) : null}
+                    </span>
+                  </span>
+                </Link>
+                {canUpdate ? (
+                  <Checkbox
+                    className="absolute left-2 top-2 size-5 rounded-sm border-2 bg-background"
+                    checked={selected.includes(item.id)}
+                    onCheckedChange={(checked) => toggle(item.id, checked === true)}
+                    aria-label={`Selecionar ${item.title}`}
+                  />
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {data?.ok && data.total > 0 ? (
+          <div className="mt-auto pt-2">
+            <PaginationBar
+              page={list.page}
+              pageSize={PAGE_SIZE}
+              total={data.total}
+              onPageChange={list.setPage}
+              disabled={isFetching}
+            />
+          </div>
+        ) : null}
+      </section>
+    </div>
+  );
+}
+
+/** Creates a folder inside the open one, or renames an existing folder. */
+function FolderNameDialog({
+  state,
+  parent,
+  onClose,
+  onDone,
+}: {
+  state: { mode: "create" | "rename"; folder?: MediaFolder } | null;
+  parent: MediaFolder | undefined;
+  onClose: () => void;
+  onDone: () => void | Promise<void>;
+}) {
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [seenState, setSeenState] = useState<typeof state>(null);
+
+  // Start from the folder's own name whenever the dialog opens.
+  if (state !== seenState) {
+    setSeenState(state);
+    setName(state?.mode === "rename" ? (state.folder?.name ?? "") : "");
+    setError(null);
+  }
+
+  async function submit() {
+    if (!state || busy) return;
+    const clean = name.trim();
+    if (!clean) {
+      setError("Indique o nome da pasta.");
+      return;
+    }
+    setBusy(true);
+    const result =
+      state.mode === "create"
+        ? await createMediaFolder({ data: { parentId: parent?.id ?? null, name: clean } })
+        : await renameMediaFolder({ data: { id: state.folder?.id ?? "", name: clean } });
+    setBusy(false);
+    if (!result.ok) {
+      setError(result.message);
+      return;
+    }
+    toast.success(state.mode === "create" ? "Pasta criada." : "Pasta renomeada.");
+    onClose();
+    await onDone();
+  }
+
+  return (
+    <Dialog open={state !== null} onOpenChange={(open) => !busy && !open && onClose()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{state?.mode === "rename" ? "Renomear pasta" : "Nova pasta"}</DialogTitle>
+          <DialogDescription>
+            {state?.mode === "create"
+              ? parent
+                ? `Fica dentro de «${parent.name}».`
+                : "Fica na raiz da biblioteca."
+              : "Os ficheiros e as utilizações não mudam."}
+          </DialogDescription>
+        </DialogHeader>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            void submit();
+          }}
+          className="space-y-1.5"
+        >
+          <Label htmlFor="folder-name">Nome</Label>
+          <Input
+            id="folder-name"
+            autoFocus
+            maxLength={60}
+            value={name}
+            aria-invalid={error ? true : undefined}
+            onChange={(event) => setName(event.target.value)}
+          />
+          <p className={error ? "text-xs text-destructive" : "text-xs text-muted-foreground"}>
+            {error ?? `${name.length}/60 caracteres`}
+          </p>
+        </form>
+        <DialogFooter>
+          <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
+            Cancelar
+          </Button>
+          <Button type="button" disabled={busy} onClick={() => void submit()}>
+            {busy ? "A guardar…" : "Guardar"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** Chooses where the selected images go: the root or any folder (shown with its full path). */
+function MoveDialog({
+  open,
+  onOpenChange,
+  folders,
+  assetIds,
+  currentId,
+  onDone,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  folders: MediaFolder[];
+  assetIds: string[];
+  currentId: string | null;
+  onDone: () => void | Promise<void>;
+}) {
+  const [busy, setBusy] = useState(false);
+  const options = [...folders]
+    .map((folder) => ({ id: folder.id, label: folderPath(folders, folder.id) }))
+    .sort((a, b) => a.label.localeCompare(b.label, "pt"));
+
+  async function move(target: string | null) {
+    if (busy) return;
+    setBusy(true);
+    const result = await moveMedia({ data: { assetIds, folderId: target } });
+    setBusy(false);
+    if (!result.ok) {
+      toast.error(result.message);
+      return;
+    }
+    toast.success(result.moved === 1 ? "1 imagem movida." : `${result.moved} imagens movidas.`);
+    onOpenChange(false);
+    await onDone();
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Mover {assetIds.length === 1 ? "1 imagem" : `${assetIds.length} imagens`}</DialogTitle>
+          <DialogDescription>
+            As imagens mantêm as utilizações em produtos, coleções e variações.
+          </DialogDescription>
+        </DialogHeader>
+        <ul className="max-h-72 space-y-1 overflow-y-auto">
+          <li>
+            <Button
+              type="button"
+              variant="ghost"
+              className="w-full justify-start"
+              disabled={busy || currentId === null}
+              onClick={() => void move(null)}
+            >
+              <Images aria-hidden="true" />
+              Raiz da biblioteca
+            </Button>
+          </li>
+          {options.map((option) => (
+            <li key={option.id}>
+              <Button
+                type="button"
+                variant="ghost"
+                className="w-full justify-start"
+                disabled={busy || option.id === currentId}
+                onClick={() => void move(option.id)}
+              >
+                <Folder aria-hidden="true" />
+                {option.label}
+              </Button>
             </li>
           ))}
+          {options.length === 0 ? (
+            <li className="px-2 py-3 text-sm text-muted-foreground">
+              Ainda não há pastas. Crie uma com «Nova pasta».
+            </li>
+          ) : null}
         </ul>
-      )}
-
-      {data?.ok && data.total > 0 ? (
-        <PaginationBar
-          page={list.page}
-          pageSize={PAGE_SIZE}
-          total={data.total}
-          onPageChange={list.setPage}
-          disabled={isFetching}
-        />
-      ) : null}
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

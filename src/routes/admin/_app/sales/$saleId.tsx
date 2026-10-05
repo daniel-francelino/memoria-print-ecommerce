@@ -74,7 +74,7 @@ function SalePage() {
   const active = sale.status === "confirmed";
 
   return (
-    <div className="max-w-4xl space-y-6">
+    <div className="mx-auto w-full max-w-4xl space-y-6">
       <PageHeader
         title={`${sale.number} · ${sale.customer?.name ?? "Venda anónima"}`}
         description={`${formatDate(sale.saleDate)} · ${channelName}${sale.channelRef ? ` (${sale.channelRef})` : ""}`}

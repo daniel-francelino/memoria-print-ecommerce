@@ -145,6 +145,12 @@ const messages: Record<string, string> = {
   fair_events_immutable: "Os movimentos da feira não podem ser alterados.",
   task_not_found: "Tarefa não encontrada.",
   budget_not_found: "Custo previsto não encontrado.",
+  folder_invalid: "Indique um nome de pasta com 1 a 60 caracteres.",
+  folder_not_found: "Pasta não encontrada.",
+  folder_duplicate: "Já existe uma pasta com este nome neste nível.",
+  folder_depth: "As pastas podem ter no máximo 3 níveis.",
+  folder_not_empty: "A pasta não está vazia: mova ou elimine primeiro o que contém.",
+  too_many_assets: "Escolha no máximo 200 imagens de cada vez.",
   // Database constraints (matched by name in the error message)
   product_categories_name_uniq: "Já existe uma categoria com este nome.",
   product_attributes_name_uniq: "Já existe um atributo com este nome nesta categoria.",

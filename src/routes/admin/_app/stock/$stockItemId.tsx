@@ -87,7 +87,7 @@ function StockItemPage() {
   const { item, variant } = result;
 
   return (
-    <div className="max-w-4xl space-y-8">
+    <div className="mx-auto w-full max-w-4xl space-y-8">
       <PageHeader
         title={item.name}
         description={

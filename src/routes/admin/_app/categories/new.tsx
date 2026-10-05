@@ -13,7 +13,7 @@ export const Route = createFileRoute("/admin/_app/categories/new")({
 
 function NewCategoryPage() {
   return (
-    <div className="max-w-2xl space-y-6">
+    <div className="mx-auto w-full max-w-2xl space-y-6">
       <PageHeader
         title="Nova categoria"
         description="Dê um nome ao tipo de objeto. Depois acrescenta os atributos e as opções."

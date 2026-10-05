@@ -16,7 +16,7 @@ export const Route = createFileRoute("/admin/_app/fairs/new")({
 function NewFairPage() {
   const assignees = Route.useLoaderData();
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="mx-auto w-full max-w-3xl space-y-6">
       <PageHeader
         title="Nova feira"
         description="Pode começar só com o nome. Para confirmar a participação são precisos datas, local e responsável."

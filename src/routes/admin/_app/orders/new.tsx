@@ -28,7 +28,7 @@ function NewOrderPage() {
   const { fair } = Route.useSearch();
 
   return (
-    <div className="max-w-4xl space-y-6">
+    <div className="mx-auto w-full max-w-4xl space-y-6">
       <PageHeader
         title="Nova encomenda"
         description="Fica em rascunho até ser confirmada; só então reserva stock e arranca a produção."

@@ -80,7 +80,7 @@ function ExpensePage() {
   const isDraft = expense.status === "draft";
 
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="mx-auto w-full max-w-3xl space-y-6">
       <PageHeader
         title={expense.description}
         description={`${formatDate(expense.occurredOn)} · ${expenseNatureLabels[expense.nature]}`}

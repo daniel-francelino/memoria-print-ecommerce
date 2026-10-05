@@ -18,7 +18,7 @@ export const isImageMime = (mime: string): mime is ImageMime =>
   (IMAGE_MIME_TYPES as readonly string[]).includes(mime);
 
 export const formatBytes = (bytes: number) => {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KiB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MiB`;
+  if (bytes < 1000) return `${bytes} B`;
+  if (bytes < 1_000_000) return `${(bytes / 1000).toFixed(0)} KB`;
+  return `${(bytes / 1_000_000).toFixed(1).replace(".", ",")} MB`;
 };

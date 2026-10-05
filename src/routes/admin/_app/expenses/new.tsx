@@ -13,7 +13,7 @@ export const Route = createFileRoute("/admin/_app/expenses/new")({
 
 function NewExpensePage() {
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="mx-auto w-full max-w-3xl space-y-6">
       <PageHeader
         title="Nova despesa"
         description="Guarde como rascunho ou confirme já. Uma despesa confirmada não se edita: anula-se e regista-se outra."
