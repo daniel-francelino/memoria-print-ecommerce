@@ -11,6 +11,18 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CatalogRouteImport } from './routes/catalog'
+import { Route as AdminAppRouteImport } from './routes/admin/_app'
+import { Route as AdminAccessDeniedRouteImport } from './routes/admin/access-denied'
+import { Route as AdminCallbackRouteImport } from './routes/admin/callback'
+import { Route as AdminConfirmEmailRouteImport } from './routes/admin/confirm-email'
+import { Route as AdminLoginRouteImport } from './routes/admin/login'
+import { Route as AdminPendingRouteImport } from './routes/admin/pending'
+import { Route as AdminRecoverPasswordRouteImport } from './routes/admin/recover-password'
+import { Route as AdminRegisterRouteImport } from './routes/admin/register'
+import { Route as AdminResetPasswordRouteImport } from './routes/admin/reset-password'
+import { Route as AdminAppIndexRouteImport } from './routes/admin/_app/index'
+import { Route as AdminAppProfileRouteImport } from './routes/admin/_app/profile'
+import { Route as AdminAppUsersRouteImport } from './routes/admin/_app/users'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +34,177 @@ const CatalogRoute = CatalogRouteImport.update({
   path: '/catalog',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminAppRoute = AdminAppRouteImport.update({
+  id: '/admin/_app',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminAccessDeniedRoute = AdminAccessDeniedRouteImport.update({
+  id: '/admin/access-denied',
+  path: '/admin/access-denied',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminCallbackRoute = AdminCallbackRouteImport.update({
+  id: '/admin/callback',
+  path: '/admin/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminConfirmEmailRoute = AdminConfirmEmailRouteImport.update({
+  id: '/admin/confirm-email',
+  path: '/admin/confirm-email',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminLoginRoute = AdminLoginRouteImport.update({
+  id: '/admin/login',
+  path: '/admin/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminPendingRoute = AdminPendingRouteImport.update({
+  id: '/admin/pending',
+  path: '/admin/pending',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRecoverPasswordRoute = AdminRecoverPasswordRouteImport.update({
+  id: '/admin/recover-password',
+  path: '/admin/recover-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRegisterRoute = AdminRegisterRouteImport.update({
+  id: '/admin/register',
+  path: '/admin/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminResetPasswordRoute = AdminResetPasswordRouteImport.update({
+  id: '/admin/reset-password',
+  path: '/admin/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminAppIndexRoute = AdminAppIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminAppProfileRoute = AdminAppProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminAppUsersRoute = AdminAppUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => AdminAppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/catalog': typeof CatalogRoute
+  '/admin': typeof AdminAppRouteWithChildren
+  '/admin/access-denied': typeof AdminAccessDeniedRoute
+  '/admin/callback': typeof AdminCallbackRoute
+  '/admin/confirm-email': typeof AdminConfirmEmailRoute
+  '/admin/login': typeof AdminLoginRoute
+  '/admin/pending': typeof AdminPendingRoute
+  '/admin/recover-password': typeof AdminRecoverPasswordRoute
+  '/admin/register': typeof AdminRegisterRoute
+  '/admin/reset-password': typeof AdminResetPasswordRoute
+  '/admin/profile': typeof AdminAppProfileRoute
+  '/admin/users': typeof AdminAppUsersRoute
+  '/admin/': typeof AdminAppIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/catalog': typeof CatalogRoute
+  '/admin/access-denied': typeof AdminAccessDeniedRoute
+  '/admin/callback': typeof AdminCallbackRoute
+  '/admin/confirm-email': typeof AdminConfirmEmailRoute
+  '/admin/login': typeof AdminLoginRoute
+  '/admin/pending': typeof AdminPendingRoute
+  '/admin/recover-password': typeof AdminRecoverPasswordRoute
+  '/admin/register': typeof AdminRegisterRoute
+  '/admin/reset-password': typeof AdminResetPasswordRoute
+  '/admin/profile': typeof AdminAppProfileRoute
+  '/admin/users': typeof AdminAppUsersRoute
+  '/admin': typeof AdminAppIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/catalog': typeof CatalogRoute
+  '/admin/_app': typeof AdminAppRouteWithChildren
+  '/admin/access-denied': typeof AdminAccessDeniedRoute
+  '/admin/callback': typeof AdminCallbackRoute
+  '/admin/confirm-email': typeof AdminConfirmEmailRoute
+  '/admin/login': typeof AdminLoginRoute
+  '/admin/pending': typeof AdminPendingRoute
+  '/admin/recover-password': typeof AdminRecoverPasswordRoute
+  '/admin/register': typeof AdminRegisterRoute
+  '/admin/reset-password': typeof AdminResetPasswordRoute
+  '/admin/_app/profile': typeof AdminAppProfileRoute
+  '/admin/_app/users': typeof AdminAppUsersRoute
+  '/admin/_app/': typeof AdminAppIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/catalog'
+  fullPaths:
+    | '/'
+    | '/catalog'
+    | '/admin'
+    | '/admin/access-denied'
+    | '/admin/callback'
+    | '/admin/confirm-email'
+    | '/admin/login'
+    | '/admin/pending'
+    | '/admin/recover-password'
+    | '/admin/register'
+    | '/admin/reset-password'
+    | '/admin/profile'
+    | '/admin/users'
+    | '/admin/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/catalog'
-  id: '__root__' | '/' | '/catalog'
+  to:
+    | '/'
+    | '/catalog'
+    | '/admin/access-denied'
+    | '/admin/callback'
+    | '/admin/confirm-email'
+    | '/admin/login'
+    | '/admin/pending'
+    | '/admin/recover-password'
+    | '/admin/register'
+    | '/admin/reset-password'
+    | '/admin/profile'
+    | '/admin/users'
+    | '/admin'
+  id:
+    | '__root__'
+    | '/'
+    | '/catalog'
+    | '/admin/_app'
+    | '/admin/access-denied'
+    | '/admin/callback'
+    | '/admin/confirm-email'
+    | '/admin/login'
+    | '/admin/pending'
+    | '/admin/recover-password'
+    | '/admin/register'
+    | '/admin/reset-password'
+    | '/admin/_app/profile'
+    | '/admin/_app/users'
+    | '/admin/_app/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CatalogRoute: typeof CatalogRoute
+  AdminAppRoute: typeof AdminAppRouteWithChildren
+  AdminAccessDeniedRoute: typeof AdminAccessDeniedRoute
+  AdminCallbackRoute: typeof AdminCallbackRoute
+  AdminConfirmEmailRoute: typeof AdminConfirmEmailRoute
+  AdminLoginRoute: typeof AdminLoginRoute
+  AdminPendingRoute: typeof AdminPendingRoute
+  AdminRecoverPasswordRoute: typeof AdminRecoverPasswordRoute
+  AdminRegisterRoute: typeof AdminRegisterRoute
+  AdminResetPasswordRoute: typeof AdminResetPasswordRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +223,121 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CatalogRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/_app': {
+      id: '/admin/_app'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminAppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/access-denied': {
+      id: '/admin/access-denied'
+      path: '/admin/access-denied'
+      fullPath: '/admin/access-denied'
+      preLoaderRoute: typeof AdminAccessDeniedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/callback': {
+      id: '/admin/callback'
+      path: '/admin/callback'
+      fullPath: '/admin/callback'
+      preLoaderRoute: typeof AdminCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/confirm-email': {
+      id: '/admin/confirm-email'
+      path: '/admin/confirm-email'
+      fullPath: '/admin/confirm-email'
+      preLoaderRoute: typeof AdminConfirmEmailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/login': {
+      id: '/admin/login'
+      path: '/admin/login'
+      fullPath: '/admin/login'
+      preLoaderRoute: typeof AdminLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/pending': {
+      id: '/admin/pending'
+      path: '/admin/pending'
+      fullPath: '/admin/pending'
+      preLoaderRoute: typeof AdminPendingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/recover-password': {
+      id: '/admin/recover-password'
+      path: '/admin/recover-password'
+      fullPath: '/admin/recover-password'
+      preLoaderRoute: typeof AdminRecoverPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/register': {
+      id: '/admin/register'
+      path: '/admin/register'
+      fullPath: '/admin/register'
+      preLoaderRoute: typeof AdminRegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/reset-password': {
+      id: '/admin/reset-password'
+      path: '/admin/reset-password'
+      fullPath: '/admin/reset-password'
+      preLoaderRoute: typeof AdminResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/_app/': {
+      id: '/admin/_app/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminAppIndexRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/profile': {
+      id: '/admin/_app/profile'
+      path: '/profile'
+      fullPath: '/admin/profile'
+      preLoaderRoute: typeof AdminAppProfileRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/users': {
+      id: '/admin/_app/users'
+      path: '/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof AdminAppUsersRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
   }
 }
+
+interface AdminAppRouteChildren {
+  AdminAppProfileRoute: typeof AdminAppProfileRoute
+  AdminAppUsersRoute: typeof AdminAppUsersRoute
+  AdminAppIndexRoute: typeof AdminAppIndexRoute
+}
+
+const AdminAppRouteChildren: AdminAppRouteChildren = {
+  AdminAppProfileRoute: AdminAppProfileRoute,
+  AdminAppUsersRoute: AdminAppUsersRoute,
+  AdminAppIndexRoute: AdminAppIndexRoute,
+}
+
+const AdminAppRouteWithChildren = AdminAppRoute._addFileChildren(
+  AdminAppRouteChildren,
+)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CatalogRoute: CatalogRoute,
+  AdminAppRoute: AdminAppRouteWithChildren,
+  AdminAccessDeniedRoute: AdminAccessDeniedRoute,
+  AdminCallbackRoute: AdminCallbackRoute,
+  AdminConfirmEmailRoute: AdminConfirmEmailRoute,
+  AdminLoginRoute: AdminLoginRoute,
+  AdminPendingRoute: AdminPendingRoute,
+  AdminRecoverPasswordRoute: AdminRecoverPasswordRoute,
+  AdminRegisterRoute: AdminRegisterRoute,
+  AdminResetPasswordRoute: AdminResetPasswordRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
