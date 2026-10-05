@@ -3,6 +3,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { Boxes } from "lucide-react";
 import { useState } from "react";
 
+import { FilterPopover } from "@/components/admin/filter-popover";
 import { ListContent, ListToolbar, listFailure } from "@/components/admin/list-content";
 import { PageHeader } from "@/components/admin/page-header";
 import { PaginationBar } from "@/components/admin/pagination-bar";
@@ -87,45 +88,42 @@ function StockPage() {
         onSearchChange={list.setSearch}
         placeholder="Pesquisar por nome ou SKU"
         extra={
-          <div className="flex flex-wrap gap-2">
-            <Select
-              value={kind}
-              onValueChange={(value) => {
-                setKind(value as "all" | StockKind);
-                list.setPage(1);
-              }}
-            >
-              <SelectTrigger className="sm:w-44" aria-label="Tipo">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Todos os tipos</SelectItem>
-                {(Object.keys(stockKindLabels) as StockKind[]).map((key) => (
-                  <SelectItem key={key} value={key}>
-                    {stockKindLabels[key]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Select
-              value={availability}
-              onValueChange={(value) => {
-                setAvailability(value as Availability);
-                list.setPage(1);
-              }}
-            >
-              <SelectTrigger className="sm:w-44" aria-label="Disponibilidade">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Toda a disponibilidade</SelectItem>
-                <SelectItem value="low">Stock baixo</SelectItem>
-                <SelectItem value="empty">Sem disponibilidade</SelectItem>
-                <SelectItem value="ok">Disponível</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+          <FilterPopover
+            groups={[
+              {
+                id: "kind",
+                label: "Tipo",
+                value: kind,
+                defaultValue: "all",
+                options: [
+                  { value: "all", label: "Todos os tipos" },
+                  ...(Object.keys(stockKindLabels) as StockKind[]).map((item) => ({ value: item, label: stockKindLabels[item] })),
+                ],
+                onChange: (value) => {
+                  setKind(value as "all" | StockKind);
+                  list.setPage(1);
+                },
+              },
+              {
+                id: "availability",
+                label: "Disponibilidade",
+                value: availability,
+                defaultValue: "all",
+                options: [
+                  { value: "all", label: "Toda a disponibilidade" },
+                  { value: "low", label: "Stock baixo" },
+                  { value: "empty", label: "Sem disponibilidade" },
+                  { value: "ok", label: "Disponível" },
+                ],
+                onChange: (value) => {
+                  setAvailability(value as Availability);
+                  list.setPage(1);
+                },
+              },
+            ]}
+          />
         }
+      />
       />
 
       <ListContent

@@ -50,6 +50,9 @@ export function VariantForm({
   canEditPrice,
   canSeeCost,
   canEditCost,
+  onSaved,
+  onStateChange,
+  id,
 }: {
   variant?: Variant;
   productId?: string | undefined;
@@ -58,6 +61,11 @@ export function VariantForm({
   canEditPrice: boolean;
   canSeeCost: boolean;
   canEditCost: boolean;
+  /** When given (side panel), the parent decides what happens after creating or saving. */
+  onSaved?: (createdId?: string) => void | Promise<void>;
+  onStateChange?: (state: { dirty: boolean; busy: boolean }) => void;
+  /** Form id, so a button outside the form (the panel footer) can submit it. */
+  id?: string;
 }) {
   const router = useRouter();
   const form = useFormSubmit();
@@ -101,6 +109,9 @@ export function VariantForm({
     lead !== (variant?.leadTimeDays ? String(variant.leadTimeDays) : "") ||
     (variant ? seeded && [...optionIds].sort().join() !== initialIds : optionIds.length > 0);
   useUnsavedChanges(dirty);
+  useEffect(() => {
+    onStateChange?.({ dirty, busy: form.busy });
+  }, [dirty, form.busy, onStateChange]);
 
   function onSuggest() {
     const names = attributes
@@ -139,6 +150,10 @@ export function VariantForm({
       (data) => saveVariant({ data }),
       async (result) => {
         toast.success(variant ? "Variação guardada." : "Variação criada.");
+        if (onSaved) {
+          await onSaved(variant ? undefined : result.id);
+          return;
+        }
         if (variant) {
           await router.invalidate();
           return;
@@ -156,10 +171,11 @@ export function VariantForm({
 
   return (
     <form
+      id={id}
       ref={form.formRef}
       onSubmit={onSubmit}
       noValidate
-      className="space-y-4 rounded-2xl border border-border bg-card p-5"
+      className={id ? "space-y-4" : "space-y-4 rounded-2xl border border-border bg-card p-5"}
     >
       <div className="space-y-1.5">
         <Label htmlFor="variant-product">
@@ -347,7 +363,7 @@ export function VariantForm({
 
       <FormError message={form.error} />
 
-      {canEdit ? (
+      {canEdit && !id ? (
         <Button type="submit" disabled={form.busy || (!!variant && !dirty)}>
           {form.busy ? "A guardar…" : variant ? "Guardar alterações" : "Criar variação"}
         </Button>

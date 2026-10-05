@@ -3,6 +3,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { Contact } from "lucide-react";
 import { useState } from "react";
 
+import { FilterPopover } from "@/components/admin/filter-popover";
 import { ListContent, ListToolbar, listFailure } from "@/components/admin/list-content";
 import { PageHeader } from "@/components/admin/page-header";
 import { PaginationBar } from "@/components/admin/pagination-bar";
@@ -85,26 +86,26 @@ function CustomersPage() {
         onSearchChange={list.setSearch}
         placeholder="Pesquisar por nome, email ou telefone"
         extra={
-          <Select
-            value={sourceId}
-            onValueChange={(value) => {
-              setSourceId(value);
-              list.setPage(1);
-            }}
-          >
-            <SelectTrigger className="sm:w-44" aria-label="Origem">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL}>Todas as origens</SelectItem>
-              {(sources?.ok ? sources.sources : []).map((source) => (
-                <SelectItem key={source.id} value={source.id}>
-                  {source.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <FilterPopover
+            groups={[
+              {
+                id: "source",
+                label: "Origem",
+                value: sourceId,
+                defaultValue: ALL,
+                options: [
+                  { value: ALL, label: "Todas as origens" },
+                  ...(sources?.ok ? sources.sources : []).map((item) => ({ value: item.id, label: item.name })),
+                ],
+                onChange: (value) => {
+                  setSourceId(value);
+                  list.setPage(1);
+                },
+              },
+            ]}
+          />
         }
+      />
       />
 
       <ListContent

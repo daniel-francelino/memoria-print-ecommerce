@@ -3,6 +3,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { HandCoins } from "lucide-react";
 import { useState } from "react";
 
+import { FilterPopover } from "@/components/admin/filter-popover";
 import { ListContent, ListToolbar, listFailure } from "@/components/admin/list-content";
 import { PageHeader } from "@/components/admin/page-header";
 import { PaginationBar } from "@/components/admin/pagination-bar";
@@ -90,47 +91,40 @@ function ExpensesPage() {
         onSearchChange={list.setSearch}
         placeholder="Pesquisar por descrição, fornecedor ou referência"
         extra={
-          <div className="flex flex-wrap gap-2">
-            <Select
-              value={nature}
-              onValueChange={(value) => {
-                setNature(value as "all" | ExpenseNature);
-                list.setPage(1);
-              }}
-            >
-              <SelectTrigger className="sm:w-48" aria-label="Natureza">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={ALL}>Todas as naturezas</SelectItem>
-                {(Object.keys(expenseNatureLabels) as ExpenseNature[]).map((key) => (
-                  <SelectItem key={key} value={key}>
-                    {expenseNatureLabels[key]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Select
-              value={settlement}
-              onValueChange={(value) => {
-                setSettlement(value as "all" | Settlement);
-                list.setPage(1);
-              }}
-            >
-              <SelectTrigger className="sm:w-40" aria-label="Liquidação">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={ALL}>Toda a liquidação</SelectItem>
-                {(Object.keys(settlementLabels) as Settlement[]).map((key) => (
-                  <SelectItem key={key} value={key}>
-                    {settlementLabels[key]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+          <FilterPopover
+            groups={[
+              {
+                id: "nature",
+                label: "Natureza",
+                value: nature,
+                defaultValue: ALL,
+                options: [
+                  { value: ALL, label: "Todas as naturezas" },
+                  ...(Object.keys(expenseNatureLabels) as ExpenseNature[]).map((item) => ({ value: item, label: expenseNatureLabels[item] })),
+                ],
+                onChange: (value) => {
+                  setNature(value as "all" | ExpenseNature);
+                  list.setPage(1);
+                },
+              },
+              {
+                id: "settlement",
+                label: "Liquidação",
+                value: settlement,
+                defaultValue: ALL,
+                options: [
+                  { value: ALL, label: "Toda a liquidação" },
+                  ...(Object.keys(settlementLabels) as Settlement[]).map((item) => ({ value: item, label: settlementLabels[item] })),
+                ],
+                onChange: (value) => {
+                  setSettlement(value as "all" | Settlement);
+                  list.setPage(1);
+                },
+              },
+            ]}
+          />
         }
+      />
       />
 
       <ListContent

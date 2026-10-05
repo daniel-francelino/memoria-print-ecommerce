@@ -5,6 +5,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { EmptyState } from "@/components/admin/empty-state";
+import { FilterPopover } from "@/components/admin/filter-popover";
 import { ListToolbar } from "@/components/admin/list-content";
 import { PageHeader } from "@/components/admin/page-header";
 import { PaginationBar } from "@/components/admin/pagination-bar";
@@ -124,22 +125,26 @@ function MediaPage() {
         onSearchChange={list.setSearch}
         placeholder="Pesquisar por título ou etiqueta"
         extra={
-          <Select
-            value={usage}
-            onValueChange={(value) => {
-              setUsage(value as "all" | "unused");
-              list.setPage(1);
-            }}
-          >
-            <SelectTrigger className="sm:w-44" aria-label="Utilização">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Com ou sem utilização</SelectItem>
-              <SelectItem value="unused">Sem utilização</SelectItem>
-            </SelectContent>
-          </Select>
+          <FilterPopover
+            groups={[
+              {
+                id: "usage",
+                label: "Utilização",
+                value: usage,
+                defaultValue: "all",
+                options: [
+                  { value: "all", label: "Com ou sem utilização" },
+                  { value: "unused", label: "Sem utilização" },
+                ],
+                onChange: (value) => {
+                  setUsage(value as "all" | "unused");
+                  list.setPage(1);
+                },
+              },
+            ]}
+          />
         }
+      />
       />
 
       {isLoading ? (

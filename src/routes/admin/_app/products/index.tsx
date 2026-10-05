@@ -12,6 +12,7 @@ import {
   type DataTableColumn,
 } from "@/components/admin/data-table";
 import { EmptyState } from "@/components/admin/empty-state";
+import { FilterPopover } from "@/components/admin/filter-popover";
 import { ListToolbar, listFailure } from "@/components/admin/list-content";
 import { PageHeader } from "@/components/admin/page-header";
 import { ProductForm } from "@/components/catalog/product-form";
@@ -360,42 +361,54 @@ function ProductsPage() {
         onSearchChange={list.setSearch}
         placeholder="Pesquisar por nome ou SKU"
         extra={
-          <div className="flex flex-wrap gap-2">
-            <FilterSelect
-              label="Categoria"
-              all="Todas as categorias"
-              value={categoryId}
-              onChange={(value) => {
-                setCategoryId(value);
-                list.setPage(1);
-              }}
-              options={filters?.ok ? filters.categories : []}
-            />
-            <FilterSelect
-              label="Coleção"
-              all="Todas as coleções"
-              value={collectionId}
-              onChange={(value) => {
-                setCollectionId(value);
-                list.setPage(1);
-              }}
-              options={filters?.ok ? filters.collections : []}
-            />
-            <FilterSelect
-              label="Oferta"
-              all="Toda a oferta"
-              value={offer}
-              onChange={(value) => {
-                setOffer(value);
-                list.setPage(1);
-              }}
-              options={(Object.keys(offerLabels) as Offer[]).map((key) => ({
-                id: key,
-                name: offerLabels[key],
-              }))}
-            />
-          </div>
+          <FilterPopover
+            groups={[
+              {
+                id: "category",
+                label: "Categoria",
+                value: categoryId,
+                defaultValue: ALL,
+                options: [
+                  { value: ALL, label: "Todas as categorias" },
+                  ...(filters?.ok ? filters.categories : []).map((item) => ({ value: item.id, label: item.name })),
+                ],
+                onChange: (value) => {
+                  setCategoryId(value);
+                  list.setPage(1);
+                },
+              },
+              {
+                id: "collection",
+                label: "Coleção",
+                value: collectionId,
+                defaultValue: ALL,
+                options: [
+                  { value: ALL, label: "Todas as coleções" },
+                  ...(filters?.ok ? filters.collections : []).map((item) => ({ value: item.id, label: item.name })),
+                ],
+                onChange: (value) => {
+                  setCollectionId(value);
+                  list.setPage(1);
+                },
+              },
+              {
+                id: "offer",
+                label: "Oferta",
+                value: offer,
+                defaultValue: ALL,
+                options: [
+                  { value: ALL, label: "Toda a oferta" },
+                  ...(Object.keys(offerLabels) as Offer[]).map((item) => ({ value: item, label: offerLabels[item] })),
+                ],
+                onChange: (value) => {
+                  setOffer(value);
+                  list.setPage(1);
+                },
+              },
+            ]}
+          />
         }
+      />
       />
 
       <DataTable

@@ -3,6 +3,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { Receipt } from "lucide-react";
 import { useState } from "react";
 
+import { FilterPopover } from "@/components/admin/filter-popover";
 import { ListContent, ListToolbar, listFailure } from "@/components/admin/list-content";
 import { PageHeader } from "@/components/admin/page-header";
 import { PaginationBar } from "@/components/admin/pagination-bar";
@@ -91,48 +92,58 @@ function SalesPage() {
         onSearchChange={list.setSearch}
         placeholder="Pesquisar por número ou cliente"
         extra={
-          <div className="flex flex-wrap gap-2">
-            <Select
-              value={channel}
-              onValueChange={(value) => {
-                setChannel(value);
-                list.setPage(1);
-              }}
-            >
-              <SelectTrigger className="sm:w-44" aria-label="Canal">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={ALL}>Todos os canais</SelectItem>
-                {channels.map((item) => (
-                  <SelectItem key={item.key} value={item.key}>
-                    {item.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Input
-              type="date"
-              aria-label="Desde"
-              className="sm:w-40"
-              value={from}
-              onChange={(event) => {
-                setFrom(event.target.value);
-                list.setPage(1);
-              }}
-            />
-            <Input
-              type="date"
-              aria-label="Até"
-              className="sm:w-40"
-              value={to}
-              onChange={(event) => {
-                setTo(event.target.value);
-                list.setPage(1);
-              }}
-            />
-          </div>
+          <FilterPopover
+            groups={[
+              {
+                id: "channel",
+                label: "Canal",
+                value: channel,
+                defaultValue: ALL,
+                options: [
+                  { value: ALL, label: "Todos os canais" },
+                  ...channels.map((item) => ({ value: item.key, label: item.name })),
+                ],
+                onChange: (value) => {
+                  setChannel(value);
+                  list.setPage(1);
+                },
+              },
+            ]}
+            extraActive={(from ? 1 : 0) + (to ? 1 : 0)}
+            onClear={() => {
+              setFrom("");
+              setTo("");
+              list.setPage(1);
+            }}
+          >
+            <fieldset className="space-y-1.5">
+              <legend className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                Período
+              </legend>
+              <div className="grid grid-cols-2 gap-2">
+                <Input
+                  type="date"
+                  aria-label="Desde"
+                  value={from}
+                  onChange={(event) => {
+                    setFrom(event.target.value);
+                    list.setPage(1);
+                  }}
+                />
+                <Input
+                  type="date"
+                  aria-label="Até"
+                  value={to}
+                  onChange={(event) => {
+                    setTo(event.target.value);
+                    list.setPage(1);
+                  }}
+                />
+              </div>
+            </fieldset>
+          </FilterPopover>
         }
+      />
       />
 
       <ListContent

@@ -1,5 +1,7 @@
 import { useRouter } from "@tanstack/react-router";
 import {
+  ArrowDown,
+  ArrowUp,
   CircleCheck,
   CircleOff,
   GripVertical,
@@ -25,6 +27,7 @@ import { useFormSubmit } from "@/hooks/use-form-submit";
 import {
   deleteAttribute,
   deleteOption,
+  moveItem,
   reorderItems,
   saveAttribute,
   saveOption,
@@ -67,6 +70,10 @@ function useDragReorder(
       draggable: enabled && items.length > 1,
       onDragStart: (event: DragEvent<HTMLLIElement>) => {
         event.stopPropagation();
+        if (!(event.target instanceof Element) || !event.target.closest("[data-reorder-handle]")) {
+          event.preventDefault();
+          return;
+        }
         if (!enabled || items.length < 2) return;
         setDraggingId(id);
         event.dataTransfer.effectAllowed = "move";
@@ -285,10 +292,16 @@ function AttributeCard({
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="flex min-w-0 items-start gap-2">
             {canEdit ? (
-              <GripVertical
-                className="mt-0.5 size-4 shrink-0 cursor-grab text-muted-foreground active:cursor-grabbing"
-                aria-hidden="true"
-              />
+              <span
+                data-reorder-handle
+                className="mt-0.5 inline-flex cursor-grab active:cursor-grabbing"
+                aria-label="Arrastar para reordenar"
+              >
+                <GripVertical
+                  className="size-4 shrink-0 text-muted-foreground"
+                  aria-hidden="true"
+                />
+              </span>
             ) : null}
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
@@ -347,7 +360,7 @@ function AttributeCard({
 
       {attribute.options.length > 0 ? (
         <ul className="mt-3 space-y-2">
-          {optionDrag.orderedItems.map((option) => (
+          {optionDrag.orderedItems.map((option, index) => (
             <OptionRow
               key={option.id}
               option={option}
@@ -355,6 +368,8 @@ function AttributeCard({
               dragProps={optionDrag.props(option.id)}
               isDragging={optionDrag.draggingId === option.id}
               isDropTarget={optionDrag.overId === option.id}
+              position={index}
+              itemCount={optionDrag.orderedItems.length}
             />
           ))}
         </ul>
@@ -433,12 +448,16 @@ function OptionRow({
   dragProps,
   isDragging,
   isDropTarget,
+  position,
+  itemCount,
 }: {
   option: AttributeOption;
   canEdit: boolean;
   dragProps: DragProps;
   isDragging: boolean;
   isDropTarget: boolean;
+  position: number;
+  itemCount: number;
 }) {
   const change = useChange();
   const [editing, setEditing] = useState(false);
@@ -470,10 +489,13 @@ function OptionRow({
     >
       <span className="flex min-w-0 items-center gap-2 text-sm">
         {canEdit ? (
-          <GripVertical
-            className="size-4 shrink-0 cursor-grab text-muted-foreground active:cursor-grabbing"
-            aria-hidden="true"
-          />
+          <span
+            data-reorder-handle
+            className="inline-flex cursor-grab active:cursor-grabbing"
+            aria-label="Arrastar para reordenar"
+          >
+            <GripVertical className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          </span>
         ) : null}
         {option.swatch ? (
           <span
@@ -491,6 +513,28 @@ function OptionRow({
 
       {canEdit ? (
         <span className="flex flex-wrap gap-1">
+          <IconTooltipButton
+            label="Mover opção para cima"
+            icon={ArrowUp}
+            disabled={change.busy || position === 0}
+            onClick={() =>
+              void change.run(
+                () => moveItem({ data: { kind: "option", id: option.id, direction: "up" } }),
+                "Ordem atualizada.",
+              )
+            }
+          />
+          <IconTooltipButton
+            label="Mover opção para baixo"
+            icon={ArrowDown}
+            disabled={change.busy || position === itemCount - 1}
+            onClick={() =>
+              void change.run(
+                () => moveItem({ data: { kind: "option", id: option.id, direction: "down" } }),
+                "Ordem atualizada.",
+              )
+            }
+          />
           <IconTooltipButton label="Editar opção" icon={Pencil} onClick={() => setEditing(true)} />
           <IconTooltipButton
             label={inactive ? "Reativar opção" : "Inativar opção"}
