@@ -28,7 +28,7 @@ Um produto pertence a **no máximo uma coleção** nesta fase. Produtos sem cole
 | Data de lançamento | Opcional e informativa; não publica nada |
 | Estado | Rascunho, ativa ou arquivada |
 
-- **Rascunho:** em preparação; pode receber produtos, não está disponível como destino para novos produtos fora da gestão de coleções.
+- **Rascunho:** em preparação; ainda não recebe novas associações de produtos. Ativar primeiro para a disponibilizar nos seletores.
 - **Ativa:** disponível nos seletores de produtos.
 - **Arquivada:** retirada de novas associações; mantém os produtos e a consulta.
 
@@ -41,15 +41,15 @@ Podem criar-se, como ponto de partida, as coleções do catálogo público atual
 Rotas propostas: `/admin/collections`, `/admin/collections/new` e `/admin/collections/$collectionId`. Entrada no menu em «Catálogo».
 
 - **Lista:** capa, nome, nº de produtos, estado. Pesquisa por nome; filtro por estado. Ação principal: «Nova coleção». Listagem paginada no servidor, com os estados de carregamento, vazio, sem resultados e erro do [layout do backoffice](admin-layout-and-standards.md).
-- **Ficha:** dados da coleção e produtos associados. A lista de produtos é paginada, com pesquisa e filtros por categoria e estado, e mostra o intervalo de preços **apenas** a quem tem `products.view`.
+- **Ficha:** dados da coleção e produtos associados. A lista de produtos é paginada, com pesquisa e filtros por categoria e estado, e mostra o intervalo de preços **apenas** a quem tem `products.view` e `variants.view`.
 - **Associar produtos:** a partir da ficha, procurar produtos e adicioná-los ou retirá-los, em lote. Cada produto só pode estar numa coleção: adicionar um produto que já pertence a outra pede confirmação e mostra a coleção de origem.
 
 ### Criar e ativar
 
 1. Registar o nome (e a descrição); guardar como rascunho.
 2. Acrescentar imagem de capa, se existir.
-3. Associar produtos.
-4. Ativar. Exige nome válido; não exige produtos associados.
+3. Ativar. Exige nome válido; não exige produtos associados.
+4. Associar produtos à coleção ativa.
 
 ### Arquivar e eliminar
 
@@ -58,6 +58,8 @@ Rotas propostas: `/admin/collections`, `/admin/collections/new` e `/admin/collec
 - **Eliminar** só é possível para coleções **sem produtos associados e sem histórico**. Uma coleção que já teve produtos é arquivada, não eliminada.
 
 ## Regras e integrações
+
+A capa é escolhida ou carregada pelo seletor da [Biblioteca multimédia](biblioteca-multimedia.md): uma imagem editorial, referência à versão concreta e texto alternativo próprio da coleção. Pode reutilizar uma fotografia de produto sem duplicar o ficheiro. Retirar/substituir a capa altera apenas esta associação. A ação exige criação/edição da coleção e as permissões de seleção/upload da biblioteca; nenhuma publicação é automática.
 
 - Normalizar o nome removendo espaços nas extremidades e comparando sem distinguir maiúsculas/minúsculas; garantir a unicidade também na base de dados, incluindo pedidos simultâneos.
 - A coleção é uma propriedade do produto (`products.collection_id`). **Alterar a coleção de um produto exige `products.update`**, tanto na ficha do produto como na ficha da coleção. A associação em lote na ficha da coleção exige `collections.update` **e** `products.update`.
@@ -77,7 +79,7 @@ Usar identificadores estáveis, datas de criação/alteração e autor das alter
 
 ## Permissões
 
-Ações propostas, ainda por acrescentar ao catálogo de [roles e ações](roles-and-actions.md):
+Ações previstas na migração local de catálogo; validar integração entre catálogo de ações, políticas e interface antes da entrega. Ver [estado observado](README.md):
 
 | Ação | Aplicação proposta |
 |---|---|
@@ -97,3 +99,14 @@ Cada ação de escrita exige `collections.view`. Sem `products.view`, a ficha da
 - Eliminar uma coleção com produtos ou histórico é recusado; arquivá-la é permitido.
 - Sem `products.update`, não é possível alterar a coleção de um produto, também por chamada direta ao servidor.
 - Sem `products.view`, a ficha da coleção não revela nomes nem preços de produtos.
+
+## Estado da implementação
+
+CRUD básico implementado (`supabase/migrations/20261005000300_catalog.sql`; rotas `/admin/collections`, `/admin/collections/new` e `/admin/collections/$collectionId`).
+
+| Feito | Ainda não |
+|---|---|
+| Lista paginada com pesquisa e filtro por estado; criar (nasce em rascunho), editar, ativar, arquivar/reativar e eliminar | Imagem de capa (depende de uploads) |
+| Associar e retirar produtos na ficha, com pesquisa e confirmação ao mover de outra coleção; exige `collections.update` **e** `products.update` | Filtros e paginação na lista de produtos da coleção (mostra até 100) |
+| Só coleções ativas aceitam novos produtos; arquivar mantém os produtos; eliminar só sem produtos | Ordem dos produtos dentro da coleção |
+| Sem `products.view` não se mostram nomes de produtos | — |

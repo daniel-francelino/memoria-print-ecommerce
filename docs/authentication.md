@@ -43,18 +43,13 @@ Regras:
 
 ## 4. Perfis (roles)
 
-> **Evolução decidida:** os roles deixam de ser um enum fixo e passam a ser **configuráveis**, compostos por **ações**, com o role de sistema `admin` a ter acesso a tudo. O modelo completo está em [roles-and-actions.md](roles-and-actions.md) e substitui o enum `app_role` descrito abaixo e usado na migração atual (ainda por aplicar). A tabela seguinte descreve o ponto de partida (`admin` e `operator`), que se mantém como roles de arranque.
+O modelo atual usa `profiles.role_id` e as tabelas `roles`, `actions` e `role_actions`, conforme [Roles e ações](roles-and-actions.md) e a migração `20261005000000_auth_profiles.sql`. Não existe um enum fixo `app_role` como contrato atual.
 
-Definidos no enum `app_role`. Para o MVP existem dois, conforme o [MVP](mvp-backoffice.md#3-utilizadores-e-perfis):
-
-| Role | Acesso |
-|---|---|
-| `admin` | Tudo: financeiro, custos, lucro, configurações e gestão de utilizadores |
-| `operator` | Vendas, stock (consulta/movimentos), encomendas, clientes, feiras e calendário; **sem** custos, lucro, configurações nem utilizadores |
-
-A matriz detalhada por módulo é fechada quando cada módulo for implementado; o princípio é **o role mais restrito que permita trabalhar**. Novos roles (ex.: `viewer`, só leitura) acrescentam-se ao enum sem mudar a arquitetura.
-
-> O role **nunca** se guarda em `user_metadata` do Supabase Auth (a própria pessoa consegue editá-lo). Vive só em `profiles`, onde só a administração escreve.
+- `admin` é o perfil de sistema, protegido, com todas as ações.
+- `operator` é um perfil inicial editável; concede apenas as ações atribuídas, sem custos/lucro por omissão.
+- Novos perfis são criados no ecrã de perfis, sem alterar enums.
+- As operações verificam ações concretas: `users.view`, `users.approve`, `users.manage` e `roles.manage`, conforme a tarefa. Atribuir o perfil de sistema continua reservado à administração.
+- A pessoa não pode conceder acesso através de `user_metadata`; o perfil autorizado é mantido na base de dados.
 
 ## 5. Funcionalidades e ecrãs
 
@@ -69,7 +64,7 @@ Todas sob `/admin`, em português europeu e com o design system da marca.
 | `/admin/reset-password` | Com ligação válida | Define nova palavra-passe |
 | `/admin/pending` | Autenticado, `pending` | Estado do pedido; botão de terminar sessão |
 | `/admin/access-denied` | Autenticado, `rejected`/`suspended` | Mensagem adequada ao estado |
-| `/admin/users` | `admin` | Lista de pedidos e utilizadores; aprovar, rejeitar, mudar role, suspender, reativar |
+| `/admin/users` | `users.view`; ações específicas para decidir/gerir | Lista de pedidos e utilizadores; aprovar, rejeitar, mudar role, suspender, reativar |
 | `/admin/profile` | Aprovado | Alterar nome e palavra-passe |
 
 ### Ecrã «Utilizadores» (administração)
@@ -87,99 +82,30 @@ Todas sob `/admin`, em português europeu e com o design system da marca.
 
 ### Aviso à administração
 
-- MVP: **contador de pedidos pendentes** no menu e no Início.
+- Existe contador de pedidos pendentes e infraestrutura de avisos internos `access.requested`; ver [Notificações](notifications.md). Confirmar aplicação/configuração no ambiente de destino.
 - Opcional (fase seguinte): email aos administradores quando surge um pedido, e email à pessoa quando é aprovada/recusada. Ver questões em aberto.
 
-## 6. Modelo de dados
+## 6. Modelo de dados e proteção
 
-```sql
-create type app_role as enum ('admin', 'operator');
-create type account_status as enum ('pending', 'approved', 'rejected', 'suspended');
+A fonte executável é [a migração de autenticação](../supabase/migrations/20261005000000_auth_profiles.sql). Não copiar exemplos de um modelo antigo para o SQL Editor.
 
--- Nota: ver supabase/migrations para a versão atual (username, role_id, roles/ações).
-create table profiles (
-  id          uuid primary key references auth.users (id) on delete cascade,
-  name        text not null,
-  email       text not null,
-  status      account_status not null default 'pending',
-  role        app_role,                              -- null until approved
-  decided_by  uuid references profiles (id),
-  decided_at  timestamptz,
-  decision_note text,
-  created_at  timestamptz not null default now(),
-  updated_at  timestamptz not null default now(),
-  constraint approved_has_role check (status <> 'approved' or role is not null)
-);
-
-create table profile_audit (
-  id          bigint generated always as identity primary key,
-  profile_id  uuid not null references profiles (id) on delete cascade,
-  actor_id    uuid references profiles (id),
-  action      text not null,          -- approved | rejected | role_changed | suspended | reactivated
-  old_value   jsonb,
-  new_value   jsonb,
-  created_at  timestamptz not null default now()
-);
-```
-
-### Criação automática do perfil
-
-Um *trigger* em `auth.users` cria o perfil sempre como `pending`, sem role, ignorando qualquer dado que o cliente tente enviar:
-
-```sql
-create function handle_new_user() returns trigger
-language plpgsql security definer set search_path = public as $$
-begin
-  insert into profiles (id, name, email)
-  values (new.id, coalesce(new.raw_user_meta_data->>'name', ''), new.email);
-  return new;
-end $$;
-
-create trigger on_auth_user_created
-  after insert on auth.users
-  for each row execute function handle_new_user();
-```
-
-### Funções auxiliares
-
-Usadas por todas as políticas RLS dos restantes módulos (`security definer`, para evitar recursão em `profiles`):
-
-```sql
-create function current_role_name() returns app_role
-language sql stable security definer set search_path = public as $$
-  select role from profiles where id = auth.uid() and status = 'approved'
-$$;
-
-create function is_approved() returns boolean
-language sql stable security definer set search_path = public as $$
-  select exists (select 1 from profiles where id = auth.uid() and status = 'approved')
-$$;
-
-create function has_role(r app_role) returns boolean
-language sql stable security definer set search_path = public as $$
-  select exists (select 1 from profiles
-                 where id = auth.uid() and status = 'approved' and role = r)
-$$;
-```
-
-Exemplo de uso numa tabela futura:
-
-```sql
-create policy "read sales" on sales for select using (is_approved());
-create policy "read expenses" on expenses for select using (has_role('admin'));
-```
-
-Como as políticas consultam `profiles` a cada pedido, **suspender ou mudar o role tem efeito imediato**, mesmo com a sessão ainda aberta.
-
-### RLS em `profiles`
-
-| Operação | Regra |
+| Entidade | Responsabilidade |
 |---|---|
-| `select` | A própria pessoa vê o seu perfil; `admin` vê todos |
-| `update` | A própria pessoa só pode alterar `name`; `admin` pode alterar `status`, `role` e notas |
-| `insert` / `delete` | Ninguém pelo cliente (insert só pelo trigger) |
+| `profiles` | Identidade, `username`, email, estado e `role_id`; aprovação exige role |
+| `roles` / `actions` / `role_actions` | Perfis, catálogo de permissões e dependências |
+| `profile_audit` / `role_audit` | Histórico das decisões e alterações de acesso |
 
-Como o RLS não restringe colunas, um *trigger* `before update` reforça a regra: se quem escreve não for `admin`, repõe `status`, `role`, `decided_*` com os valores antigos. O mesmo *trigger* impede deixar a base de dados sem nenhum `admin` ativo e escreve em `profile_audit`.
+O trigger de registo cria perfil pendente, sem role autorizado pelo cliente. O nome de utilizador é normalizado e validado. `is_admin()`, `has_action(p_action)` e `my_actions()` resolvem autorização a partir da conta aprovada e do perfil.
+
+| Operação em perfis | Regra |
+|---|---|
+| Consultar | Próprio perfil ou `users.view` para os restantes |
+| Editar os próprios dados | Campos pessoais permitidos; nunca estado/role por esta via |
+| Aprovar/rejeitar | `users.approve`, com validação do estado anterior e perfil atribuível |
+| Gerir acesso já aprovado | `users.manage`, com proteções de autoalteração e último admin |
+| Inserir/eliminar pelo cliente | Não permitido; criação através do fluxo de Auth |
+
+Políticas de linha e triggers protegem colunas, transições e auditoria. Funções de servidor verificam ações antes de escrever. Alterar permissões afeta novas verificações no servidor; os ecrãs e caches devem refletir a alteração, sem confundir dados já apresentados com autorização de novas operações.
 
 ## 7. Primeiro administrador (arranque)
 
@@ -230,7 +156,7 @@ src/
     schemas.ts         # zod: registo, login, recuperação, decisões
     redirect.ts        # redirecionamentos seguros e destino por estado
     session.functions.ts   # getAuthState (server function)
-    users.functions.ts     # listProfiles, getPendingCount, setAccess (só admin)
+    users.functions.ts     # listProfiles, getPendingCount, setAccess (ações users.*)
     use-sign-out.ts
   components/admin/auth-shell.tsx
   routes/admin/
@@ -239,7 +165,7 @@ src/
     pending.tsx  access-denied.tsx
     _app.tsx                 # layout protegido (guard)
     _app/index.tsx
-    _app/users.tsx           # só admin
+    _app/users.tsx           # users.view e ações específicas
     _app/profile.tsx
 ```
 
@@ -254,7 +180,7 @@ O layout protegido `_app.tsx` usa `beforeLoad` para decidir o destino, com este 
 | Sem sessão | `/admin/login` (guardando a rota pedida) |
 | `pending` | `/admin/pending` |
 | `rejected` / `suspended` | `/admin/access-denied` |
-| `approved` | Entra; páginas restritas verificam o role (`admin` para `/admin/users`, etc.) |
+| `approved` | Entra; páginas restritas verificam ações (`users.view` para `/admin/users`, etc.) |
 
 Os guards **melhoram a experiência**; a proteção real está no RLS e nas *server functions*.
 
@@ -263,7 +189,7 @@ Os guards **melhoram a experiência**; a proteção real está no RLS e nas *ser
 Aprovar, rejeitar, mudar role, suspender e reativar são **server functions** que:
 
 1. Validam a entrada com zod.
-2. Confirmam no servidor que quem chama é `admin` aprovado (não confiar no cliente).
+2. Confirmam no servidor a ação necessária e deixam a base de dados validar a transição e o perfil atribuível (não confiar no cliente).
 3. Fazem a alteração (com o cliente do utilizador, deixando o RLS e os *triggers* validar, ou com service role apenas se necessário).
 4. Devolvem erros claros em português europeu.
 
@@ -273,7 +199,7 @@ Aprovar, rejeitar, mudar role, suspender e reativar são **server functions** qu
 - **Palavra-passe**: mínimo de 10 caracteres; verificar a proteção contra palavras-passe expostas nas definições do Supabase.
 - **Limites de pedidos** (rate limiting) nos endpoints de Auth, para travar tentativas em massa; considerar CAPTCHA no registo.
 - **Mensagens genéricas** no login («credenciais incorretas»), sem revelar se o email ou o nome de utilizador existe.
-- **Login por nome de utilizador:** o servidor resolve o nome de utilizador para o email (função `email_for_username`) e inicia a sessão do lado do servidor, por isso o email não é enviado ao browser. Limitação: a função pode ser chamada com a chave pública, o que revela o email de um nome de utilizador existente. Aceitável para um backoffice interno; para fechar, definir `SUPABASE_SERVICE_ROLE_KEY` no servidor, usá-la para a resolução e retirar a permissão `anon` da função.
+- **Login por nome de utilizador:** o servidor resolve o nome de utilizador para o email (função `email_for_username`) e inicia a sessão do lado do servidor, por isso o email não é enviado ao browser. Limitação: a função pode ser chamada com a chave pública, o que revela o email de um nome de utilizador existente. Esta exposição permanece uma limitação a resolver antes da utilização em produção; a correção prevista é definir `SUPABASE_SERVICE_ROLE_KEY` no servidor, usá-la para a resolução e retirar a permissão `anon` da função.
 - **Proteção CSRF** já ativa em `src/start.ts` para as *server functions*.
 - **Ligações de recuperação e confirmação**: configurar os URLs de redirecionamento permitidos (produção e preview) no Supabase.
 - Terminar sessão limpa os cookies e a cache do TanStack Query.
@@ -312,6 +238,8 @@ Tom: calmo, direto, português europeu.
 
 ### Estado da implementação
 
+> Os estados abaixo são registos históricos, não confirmação do ambiente remoto. A revisão de 5 de outubro de 2026 verificou referências locais; não confirmou migrações aplicadas, SMTP ou testes anteriores. Ver [estado observado](README.md).
+
 | Passo | Estado |
 |---|---|
 | 1 — Projeto Supabase e variáveis de ambiente | Feito (`.env.local`; modelo em `.env.example`) |
@@ -343,7 +271,7 @@ Estes passos são feitos no painel do Supabase e **não ficam no repositório**.
 ### Limitações conhecidas
 
 - As ligações de confirmação e recuperação só funcionam se abertas **no mesmo navegador** em que foram pedidas (fluxo PKCE). Abertas noutro aparelho, o ecrã `callback` mostra «Ligação inválida» e é preciso pedir uma nova.
-- Ainda não há avisos por email à administração nem à pessoa aprovada (apenas o contador de pedidos pendentes no menu e no Início).
+- Ainda não há avisos por email à administração nem à pessoa aprovada. Os avisos internos e contador são descritos em Notificações.
 - Ainda não há 2FA.
 
 ## 11. Critérios de aceitação

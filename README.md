@@ -1,6 +1,6 @@
-# Brand Launchpad
+# Memoria Print
 
-Preciso do landing page para essa marca.
+Site da marca e backoffice em desenvolvimento. A documentação funcional e o estado observado estão no [índice de documentação](docs/README.md). Consultar também a [revisão e pendências](docs/revisao-documentacao.md) antes de implementar novos módulos.
 
 This project was built with [Lovable](https://lovable.dev).
 

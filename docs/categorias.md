@@ -16,7 +16,7 @@ Inclui categorias, atributos de cada categoria (tamanho, cor, papel…) e as op�
 | Atributo | Característica que distingue as opções vendáveis de uma categoria | Tamanho, cor, papel, moldura |
 | Opção | Valor possível de um atributo | A4, A3, M, areia, mate |
 
-Uma categoria define **que atributos** os seus produtos podem ter. Cada produto escolhe, entre eles, os que usa; cada variação escolhe **uma opção por atributo** (ver [Variações](variacoes.md)).
+Uma categoria define **que atributos** os seus produtos podem ter. Ao configurar um produto, incluir os atributos obrigatórios então ativos e escolher os opcionais que usa; cada variação escolhe **uma opção por atributo desse conjunto** (ver [Variações](variacoes.md)). O conjunto fica fixo após criar variações; alterações posteriores da categoria não reescrevem combinações existentes.
 
 Categoria (o objeto vendido), oferta autoral/personalizada e modo de fornecimento são conceitos independentes; esta especificação só trata do primeiro.
 
@@ -37,7 +37,7 @@ Categoria (o objeto vendido), oferta autoral/personalizada e modo de forneciment
 | Campo | Regra |
 |---|---|
 | Nome | Obrigatório; 2 a 40 caracteres; único dentro da categoria |
-| Obrigatório | Se verdadeiro, toda a variação ativa de um produto que use o atributo tem de ter uma opção escolhida |
+| Obrigatório | Se verdadeiro, entra no conjunto de atributos de novos produtos; todas as variações preenchem os atributos do conjunto escolhido |
 | Ordem | Define a ordem dos seletores e do nome apresentado da variação (ex.: «A4 / mate / sem moldura») |
 | Estado | Ativo ou inativo |
 
@@ -76,7 +76,7 @@ Rotas propostas: `/admin/categories`, `/admin/categories/new` e `/admin/categori
 - **Renomear** categorias, atributos e opções é permitido; altera a apresentação, não a identidade. Encomendas e vendas anteriores conservam a cópia dos dados do momento ([convenções](modulos.md#convenções-partilhadas)).
 - **Inativar uma categoria** impede novos produtos nela; os produtos existentes continuam a funcionar. Mostrar antes quantos produtos e variações estão afetados.
 - **Inativar um atributo ou uma opção** impede o seu uso em novas variações; as variações que já os usam mantêm o valor. Mostrar antes onde estão em uso.
-- **Acrescentar um atributo obrigatório** a uma categoria com produtos não altera as variações existentes: ficam assinaladas como incompletas e o produto só pode ser ativado de novo depois de as completar.
+- **Acrescentar um atributo obrigatório** aplica-se a produtos ainda sem variações e a novos produtos. Os conjuntos já fixados mantêm-se válidos; não assinalar como incompleta uma combinação vendida. Para mudar estruturalmente um produto que já tem variações, criar outra ficha e preservar a anterior.
 - **Eliminar** só é possível para categorias, atributos e opções **nunca usados** por produtos nem variações. Tudo o que foi referenciado é inativado, não eliminado.
 - **Mudar a categoria de um produto** não é feito aqui; ver regra em [Produtos](produtos.md).
 
@@ -100,7 +100,7 @@ Usar identificadores estáveis, datas de criação/alteração e autor das alter
 
 ## Permissões
 
-Ações propostas, ainda por acrescentar ao catálogo de [roles e ações](roles-and-actions.md) (`src/lib/auth/actions.ts` e migração):
+Ações previstas na migração local de catálogo; validar integração entre catálogo de ações, políticas e interface antes da entrega. Ver [estado observado](README.md):
 
 | Ação | Aplicação proposta |
 |---|---|
@@ -117,7 +117,21 @@ Cada ação de escrita exige `categories.view`. `products.create` e `products.up
 - Rejeitar nomes duplicados de categoria, de atributo na mesma categoria e de opção no mesmo atributo, incluindo pedidos simultâneos.
 - Inativar uma categoria sem afetar os produtos existentes e sem aparecer para novos produtos; o aviso mostra o número de produtos afetados.
 - Inativar uma opção em uso mantém as variações existentes e retira-a das novas.
-- Acrescentar um atributo obrigatório a uma categoria com produtos assinala as variações incompletas.
+- Acrescentar um atributo obrigatório exige-o nos novos conjuntos de produto, sem invalidar variações existentes.
 - Eliminar uma categoria, atributo ou opção já usado é recusado; um nunca usado é eliminado.
 - Renomear uma opção não altera o SKU nem os documentos comerciais anteriores.
 - Sem a ação adequada, não é possível ver nem alterar categorias, também por chamada direta ao servidor.
+
+## Estado da implementação
+
+CRUD básico implementado (`supabase/migrations/20261005000300_catalog.sql`; rotas `/admin/categories`, `/admin/categories/new` e `/admin/categories/$categoryId`).
+
+| Feito | Ainda não |
+|---|---|
+| Lista paginada com pesquisa e filtro por estado; criar, editar, inativar/reativar e eliminar categorias | Pré-visualização dos seletores |
+| Atributos (nome, obrigatório) e opções (nome, código curto, cor), com criar, editar, inativar, eliminar e **subir/descer** | Aviso com o número de variações afetadas ao inativar (mostra-se o de produtos) |
+| Unicidade de nomes sem distinguir maiúsculas, `slug` gerado e imutável, limites de 6 atributos e 50 opções, tudo validado também na base de dados | Assinalar variações incompletas ao acrescentar um atributo obrigatório |
+| Eliminação só de itens nunca usados (chaves estrangeiras `restrict`) | — |
+| Permissões `categories.*` no menu, nas rotas, nas funções de servidor e no RLS; a carga inicial cria a categoria **Print** com os atributos Tamanho, Papel e Moldura (sem opções) | — |
+
+Simplificação: o atributo «obrigatório» aplica-se a **todas** as variações ativas da categoria (ainda não existe a escolha, por produto, dos atributos que usa).
