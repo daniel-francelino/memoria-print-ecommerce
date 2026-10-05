@@ -1,14 +1,25 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { Layers } from "lucide-react";
+import { Layers, Plus, Save, X } from "lucide-react";
+import { useRef, useState } from "react";
 
 import { ListContent, ListToolbar, listFailure } from "@/components/admin/list-content";
 import { PageHeader } from "@/components/admin/page-header";
+import { CollectionForm } from "@/components/catalog/collection-form";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { PaginationBar } from "@/components/admin/pagination-bar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { MediaThumb } from "@/components/media/media-thumb";
 import { useListState } from "@/hooks/use-list-state";
+import { UNSAVED_MESSAGE } from "@/hooks/use-unsaved-changes";
 import { getCollectionThumbs } from "@/lib/media/links.functions";
 
 import { can } from "@/lib/auth/actions";
@@ -30,7 +41,11 @@ type Tab = "all" | "draft" | "active" | "archived";
 
 function CollectionsPage() {
   const auth = useAuth();
+  const queryClient = useQueryClient();
   const list = useListState<Tab>("all");
+  const [editorOpen, setEditorOpen] = useState(false);
+  const [formState, setFormState] = useState({ dirty: false, busy: false });
+  const editorTrigger = useRef<HTMLElement | null>(null);
 
   const { data, isLoading, isFetching, refetch } = useQuery({
     queryKey: ["collections", list.status, list.debouncedSearch, list.page],
@@ -56,6 +71,24 @@ function CollectionsPage() {
   });
   const thumbOf = (id: string) => (thumbs?.ok ? thumbs.thumbs[id] : undefined);
 
+  function openEditor() {
+    editorTrigger.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setFormState({ dirty: false, busy: false });
+    setEditorOpen(true);
+  }
+
+  function closeEditor() {
+    if (formState.busy) return;
+    if (formState.dirty && !window.confirm(UNSAVED_MESSAGE)) return;
+    setEditorOpen(false);
+  }
+
+  async function saved() {
+    setEditorOpen(false);
+    await queryClient.invalidateQueries({ queryKey: ["collections"] });
+  }
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -64,8 +97,9 @@ function CollectionsPage() {
         breadcrumbs={[{ label: "Catálogo" }, { label: "Coleções" }]}
         actions={
           can(auth, "collections.create") ? (
-            <Button asChild>
-              <Link to="/admin/collections/new">Nova coleção</Link>
+            <Button onClick={openEditor}>
+              <Plus aria-hidden="true" />
+              Nova coleção
             </Button>
           ) : null
         }
@@ -138,6 +172,49 @@ function CollectionsPage() {
           disabled={isFetching}
         />
       ) : null}
+      <Sheet
+        open={editorOpen}
+        onOpenChange={(open) => {
+          if (!open) closeEditor();
+        }}
+      >
+        <SheetContent
+          overlayClassName="bg-argila/40"
+          className="flex h-full w-full flex-col gap-0 p-0 sm:max-w-xl"
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            editorTrigger.current?.focus();
+          }}
+        >
+          <SheetHeader className="shrink-0 px-6 pb-6 pt-6 pr-14 text-left">
+            <SheetTitle>Nova coleção</SheetTitle>
+            <SheetDescription>
+              Agrupe peças ligadas por um lugar, uma história ou um tema.
+            </SheetDescription>
+          </SheetHeader>
+          <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-6">
+            {editorOpen ? (
+              <CollectionForm
+                id="collection-editor-form"
+                onSaved={saved}
+                onStateChange={setFormState}
+              />
+            ) : null}
+          </div>
+          <SheetFooter className="shrink-0 border-t border-border px-6 py-4 sm:justify-end sm:space-x-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <Button variant="outline" onClick={closeEditor} disabled={formState.busy}>
+                <X aria-hidden="true" />
+                Cancelar
+              </Button>
+              <Button type="submit" form="collection-editor-form" disabled={formState.busy}>
+                <Save aria-hidden="true" />
+                {formState.busy ? "A salvar…" : "Salvar"}
+              </Button>
+            </div>
+          </SheetFooter>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
+import { Tag } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -60,16 +61,24 @@ function CollectionPage() {
   const canSeeProducts = collection.productCount !== null;
 
   return (
-    <div className="max-w-3xl space-y-8">
+    <div className="mx-auto w-full max-w-3xl space-y-8">
       <PageHeader
         title={collection.name}
-        description={`Identificador: ${collection.slug}`}
         breadcrumbs={[
           { label: "Catálogo" },
           { label: "Coleções", to: "/admin/collections" },
           { label: collection.name },
         ]}
-        actions={<Badge variant="outline">{collectionStatusLabels[collection.status]}</Badge>}
+        actions={
+          <>
+            <Badge variant="outline" className="gap-1.5 font-mono text-xs">
+              <Tag className="size-3" aria-hidden="true" />
+              <span className="sr-only">Identificador: </span>
+              {collection.slug}
+            </Badge>
+            <Badge variant="outline">{collectionStatusLabels[collection.status]}</Badge>
+          </>
+        }
       />
 
       <CollectionForm collection={collection} readOnly={!can(auth, "collections.update")} />

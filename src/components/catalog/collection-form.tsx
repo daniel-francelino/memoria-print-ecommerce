@@ -1,5 +1,6 @@
 import { useRouter } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { Save } from "lucide-react";
+import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { Field, FormError } from "@/components/admin/auth-shell";
@@ -16,9 +17,15 @@ import { collectionFormSchema } from "@/lib/catalog/schemas";
 export function CollectionForm({
   collection,
   readOnly = false,
+  onSaved,
+  onStateChange,
+  id,
 }: {
   collection?: { id: string; name: string; description: string | null; launchDate: string | null };
   readOnly?: boolean;
+  onSaved?: () => void | Promise<void>;
+  onStateChange?: (state: { dirty: boolean; busy: boolean }) => void;
+  id?: string;
 }) {
   const router = useRouter();
   const form = useFormSubmit();
@@ -31,6 +38,9 @@ export function CollectionForm({
     description.trim() !== (collection?.description ?? "") ||
     launchDate !== (collection?.launchDate ?? "");
   useUnsavedChanges(dirty);
+  useEffect(() => {
+    onStateChange?.({ dirty, busy: form.busy });
+  }, [dirty, form.busy, onStateChange]);
 
   function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -43,6 +53,10 @@ export function CollectionForm({
         (data) => updateCollection({ data: { ...data, id: collection.id } }),
         async () => {
           toast.success("Coleção guardada.");
+          if (onSaved) {
+            await onSaved();
+            return;
+          }
           await router.invalidate();
         },
       );
@@ -54,6 +68,11 @@ export function CollectionForm({
       values,
       (data) => createCollection({ data }),
       async (result) => {
+        if (onSaved) {
+          toast.success("Coleção criada como rascunho.");
+          await onSaved();
+          return;
+        }
         toast.success("Coleção criada como rascunho.");
         bypassUnsavedGuard();
         await router.navigate({
@@ -66,10 +85,11 @@ export function CollectionForm({
 
   return (
     <form
+      id={id}
       ref={form.formRef}
       onSubmit={onSubmit}
       noValidate
-      className="space-y-4 rounded-2xl border border-border bg-card p-5"
+      className={id ? "space-y-4" : "space-y-4 rounded-2xl border border-border bg-card p-5"}
     >
       <Field
         id="collection-name"
@@ -117,9 +137,10 @@ export function CollectionForm({
 
       <FormError message={form.error} />
 
-      {readOnly ? null : (
+      {readOnly || id ? null : (
         <Button type="submit" disabled={form.busy || (!!collection && !dirty)}>
-          {form.busy ? "A guardar…" : collection ? "Guardar alterações" : "Criar coleção"}
+          <Save aria-hidden="true" />
+          {form.busy ? "A salvar…" : "Salvar"}
         </Button>
       )}
     </form>
