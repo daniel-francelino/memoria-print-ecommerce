@@ -22,11 +22,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { formatMoney, parseEurosToCents } from "@/lib/format";
-import {
-  refundPayment,
-  registerPayments,
-  reversePayment,
-} from "@/lib/payments/payments.functions";
+import { refundPayment, registerPayments, reversePayment } from "@/lib/payments/payments.functions";
 import { refundSchema, registerPaymentsSchema, reverseSchema } from "@/lib/payments/schemas";
 import { paymentMethodLabels, type PaymentMethod } from "@/lib/payments/types";
 
@@ -133,7 +129,12 @@ export function RegisterPaymentDialog({
         </div>
 
         <DialogFooter>
-          <Button type="button" variant="outline" disabled={busy} onClick={() => onOpenChange(false)}>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={busy}
+            onClick={() => onOpenChange(false)}
+          >
             Cancelar
           </Button>
           <Button type="button" disabled={busy} onClick={() => void submit()}>
@@ -207,7 +208,8 @@ export function RefundDialog({
         <DialogHeader>
           <DialogTitle>Registar reembolso</DialogTitle>
           <DialogDescription>
-            Por devolver ao cliente: {formatMoney(toRefundCents)}. Registe só o dinheiro que foi mesmo devolvido.
+            Por devolver ao cliente: {formatMoney(toRefundCents)}. Registe só o dinheiro que foi
+            mesmo devolvido.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
@@ -250,7 +252,12 @@ export function RefundDialog({
           <FormError message={error} />
         </div>
         <DialogFooter>
-          <Button type="button" variant="outline" disabled={busy} onClick={() => onOpenChange(false)}>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={busy}
+            onClick={() => onOpenChange(false)}
+          >
             Cancelar
           </Button>
           <Button type="button" disabled={busy} onClick={() => void submit()}>
@@ -309,8 +316,8 @@ export function ReverseDialog({
         <DialogHeader>
           <DialogTitle>Estornar movimento</DialogTitle>
           <DialogDescription>
-            Use quando o lançamento estava errado. O original fica preservado e é criada a compensação. Não
-            significa que o dinheiro foi devolvido.
+            Use quando o lançamento estava errado. O original fica preservado e é criada a
+            compensação. Não significa que o dinheiro foi devolvido.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-1.5">

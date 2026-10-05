@@ -1,9 +1,12 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
+import { useState } from "react";
 
 import { EmptyState } from "@/components/admin/empty-state";
 import { PageHeader } from "@/components/admin/page-header";
 import { PageSkeleton } from "@/components/admin/skeletons";
+import { ConsumeMaterialDialog } from "@/components/costs/consume-dialog";
 import { OrderEditor } from "@/components/orders/order-editor";
+import { ReceivablePanel } from "@/components/payments/receivable-panel";
 import {
   FulfillmentPanel,
   HistoryPanel,
@@ -18,6 +21,8 @@ import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
 import { useAuth } from "@/lib/auth/use-auth";
 import { formatDate, formatMoney } from "@/lib/format";
+import { getReceivable } from "@/lib/payments/payments.functions";
+import { receivableStatusLabels } from "@/lib/payments/types";
 import { getOrder, listAssignees } from "@/lib/orders/orders.functions";
 import {
   activeQuantity,
@@ -26,6 +31,7 @@ import {
   deliveryState,
   orderStatusLabels,
   priorityLabels,
+  type OrderDetail,
 } from "@/lib/orders/types";
 
 export const Route = createFileRoute("/admin/_app/orders/$orderId")({
@@ -34,13 +40,14 @@ export const Route = createFileRoute("/admin/_app/orders/$orderId")({
   loader: async ({ params }) => ({
     order: await getOrder({ data: { id: params.orderId } }),
     assignees: await listAssignees(),
+    receivable: await getReceivable({ data: { orderId: params.orderId } }),
   }),
   pendingComponent: () => <PageSkeleton />,
   component: OrderPage,
 });
 
 function OrderPage() {
-  const { order: result, assignees: assigneesResult } = Route.useLoaderData();
+  const { order: result, assignees: assigneesResult, receivable } = Route.useLoaderData();
   const auth = useAuth();
   const assignees = assigneesResult.ok ? assigneesResult.assignees : [];
 
@@ -62,6 +69,10 @@ function OrderPage() {
   const active = order.lines.reduce((sum, line) => sum + activeQuantity(line), 0);
   const prepared = order.lines.reduce((sum, line) => sum + line.prepared, 0);
   const isDraft = order.status === "draft";
+  const account = receivable.ok ? receivable.receivable : null;
+  const paymentIndicator = account
+    ? `${receivableStatusLabels[account.status]}${account.overdue ? " · em atraso" : ""}`
+    : "Sem acesso aos valores";
 
   return (
     <div className="max-w-4xl space-y-6">
@@ -84,7 +95,7 @@ function OrderPage() {
         <section className="grid gap-3 rounded-2xl border border-border bg-card p-5 text-sm sm:grid-cols-4">
           <Indicator label="Trabalho" value={`${prepared}/${active} preparados`} />
           <Indicator label="Entrega" value={deliveryState(order.lines)} />
-          <Indicator label="Pagamento" value="Módulo ainda não disponível" />
+          <Indicator label="Pagamento" value={paymentIndicator} />
           <Indicator label="Total acordado" value={formatMoney(order.agreedCents)} />
           <Indicator label="Prazo" value={order.dueDate ? formatDate(order.dueDate) : "—"} />
           <Indicator label="Responsável" value={order.responsibleName ?? "—"} />
@@ -109,6 +120,8 @@ function OrderPage() {
           <OrderLines order={order} />
           <FulfillmentPanel order={order} />
           <TasksPanel order={order} assignees={assignees} />
+          {account ? <ReceivablePanel receivable={account} title={order.number} /> : null}
+          <MaterialsPanel order={order} />
         </>
       )}
 
@@ -135,5 +148,50 @@ function Indicator({ label, value }: { label: string; value: string }) {
       <p className="text-xs text-muted-foreground">{label}</p>
       <p className="text-foreground">{value}</p>
     </div>
+  );
+}
+
+/** Consume packaging or materials for a line (needs stock.adjust); costs are a link for those who may see them. */
+function MaterialsPanel({ order }: { order: OrderDetail }) {
+  const auth = useAuth();
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+
+  if (!can(auth, "stock.adjust") && !can(auth, "costs.view")) return null;
+  if (order.status === "cancelled") return null;
+
+  return (
+    <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-5">
+      <div>
+        <h2 className="font-display text-xl text-foreground">Materiais e custos</h2>
+        <p className="text-sm text-muted-foreground">
+          Embalagens e materiais usados nesta encomenda saem do stock e ficam associados às linhas.
+        </p>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {can(auth, "stock.adjust") ? (
+          <Button type="button" variant="outline" onClick={() => setOpen(true)}>
+            Consumir material
+          </Button>
+        ) : null}
+        {can(auth, "costs.view") ? (
+          <Button asChild variant="outline">
+            <Link to="/admin/costs/$orderId" params={{ orderId: order.id }}>
+              Ver custos
+            </Link>
+          </Button>
+        ) : null}
+      </div>
+      <ConsumeMaterialDialog
+        open={open}
+        onOpenChange={setOpen}
+        lines={order.lines.map((line) => ({
+          id: line.id,
+          label: `${line.lineNo}. ${line.productName} · ${line.description}`,
+        }))}
+        showCost={can(auth, "costs.view")}
+        onDone={() => router.invalidate()}
+      />
+    </section>
   );
 }

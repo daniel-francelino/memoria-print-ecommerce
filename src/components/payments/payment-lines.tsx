@@ -46,7 +46,9 @@ export const toPayloadLines = (lines: DraftLine[]) =>
       method: line.method,
       amountCents: amount ?? Number.NaN,
       verified: line.verified,
-      ...(line.method === "cash" && typeof tendered === "number" ? { tenderedCents: tendered } : {}),
+      ...(line.method === "cash" && typeof tendered === "number"
+        ? { tenderedCents: tendered }
+        : {}),
       ...(line.reference ? { reference: line.reference } : {}),
     };
   });
@@ -77,7 +79,10 @@ export function PaymentLinesEditor({
         const amount = parseEurosToCents(line.amount);
         const tendered = parseEurosToCents(line.tendered);
         const change =
-          line.method === "cash" && typeof amount === "number" && typeof tendered === "number" && tendered > amount
+          line.method === "cash" &&
+          typeof amount === "number" &&
+          typeof tendered === "number" &&
+          tendered > amount
             ? tendered - amount
             : 0;
         return (
@@ -114,7 +119,9 @@ export function PaymentLinesEditor({
 
             {line.method === "cash" ? (
               <div className="space-y-1.5">
-                <Label htmlFor={`${idPrefix}-tendered-${line.key}`}>Valor entregue (€, opcional)</Label>
+                <Label htmlFor={`${idPrefix}-tendered-${line.key}`}>
+                  Valor entregue (€, opcional)
+                </Label>
                 <Input
                   id={`${idPrefix}-tendered-${line.key}`}
                   inputMode="decimal"
@@ -123,8 +130,8 @@ export function PaymentLinesEditor({
                 />
                 {change > 0 ? (
                   <p className="text-sm text-foreground" aria-live="polite">
-                    Troco: <strong>{formatMoney(change)}</strong> (só {formatMoney(amount as number)} fica
-                    registado)
+                    Troco: <strong>{formatMoney(change)}</strong> (só{" "}
+                    {formatMoney(amount as number)} fica registado)
                   </p>
                 ) : null}
               </div>

@@ -160,7 +160,9 @@ function ExpensesPage() {
                 </span>
               </span>
               <span className="flex flex-wrap items-center gap-2 text-sm">
-                {item.status === "confirmed" ? <Badge variant="outline">{settlementLabels[item.settlement]}</Badge> : null}
+                {item.status === "confirmed" ? (
+                  <Badge variant="outline">{settlementLabels[item.settlement]}</Badge>
+                ) : null}
                 <Badge variant={item.status === "voided" ? "destructive" : "secondary"}>
                   {expenseStatusLabels[item.status]}
                 </Badge>

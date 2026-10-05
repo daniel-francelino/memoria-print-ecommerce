@@ -210,15 +210,13 @@ export const getReceivable = createServerFn({ method: "GET" })
       ok: true,
       receivable: {
         ...receivable,
-        installments: (installments.data ?? []).map(
-          (item): Installment => ({
-            id: item.id as string,
-            label: item.label as Installment["label"],
-            amountCents: num(item.amount_cents),
-            paidCents: num(item.paid_cents),
-            dueDate: item.due_date as string,
-          }),
-        ),
+        installments: (installments.data ?? []).map((item): Installment => ({
+          id: item.id as string,
+          label: item.label as Installment["label"],
+          amountCents: num(item.amount_cents),
+          paidCents: num(item.paid_cents),
+          dueDate: item.due_date as string,
+        })),
         movements: movementRows.map((item) => toMovement(item, reversedIds)),
       },
     };

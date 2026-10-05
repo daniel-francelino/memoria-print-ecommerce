@@ -80,5 +80,6 @@ export const costQualityLabels = {
   actual: "Apurado",
 } as const;
 
-export const lineNetCents = (item: Pick<SaleItem, "quantity" | "unitPriceCents" | "discountCents">) =>
-  item.quantity * item.unitPriceCents - item.discountCents;
+export const lineNetCents = (
+  item: Pick<SaleItem, "quantity" | "unitPriceCents" | "discountCents">,
+) => item.quantity * item.unitPriceCents - item.discountCents;

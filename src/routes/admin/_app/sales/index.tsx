@@ -172,7 +172,9 @@ function SalesPage() {
                 <Badge variant={sale.status === "voided" ? "destructive" : "outline"}>
                   {saleStatusLabels[sale.status]}
                 </Badge>
-                <span className="text-foreground">{formatMoney(sale.totalCents - sale.returnedCents)}</span>
+                <span className="text-foreground">
+                  {formatMoney(sale.totalCents - sale.returnedCents)}
+                </span>
               </span>
             </Link>
           </li>

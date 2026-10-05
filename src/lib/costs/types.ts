@@ -1,9 +1,5 @@
 export type ExpenseNature =
-  | "stock_purchase"
-  | "direct_production"
-  | "general"
-  | "fair"
-  | "sale_delivery";
+  "stock_purchase" | "direct_production" | "general" | "fair" | "sale_delivery";
 export const expenseNatureLabels: Record<ExpenseNature, string> = {
   stock_purchase: "Aquisição de stock",
   direct_production: "Produção direta",

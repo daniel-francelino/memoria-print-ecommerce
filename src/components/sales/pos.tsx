@@ -114,7 +114,10 @@ export function SalePos({ channels }: { channels: ChannelOption[] }) {
           line.id === variant.id ? { ...line, quantity: Math.min(line.quantity + 1, 999) } : line,
         );
       }
-      return [...current, { ...variant, quantity: 1, price: centsToEurosInput(variant.priceCents) }];
+      return [
+        ...current,
+        { ...variant, quantity: 1, price: centsToEurosInput(variant.priceCents) },
+      ];
     });
   }
 
@@ -122,7 +125,9 @@ export function SalePos({ channels }: { channels: ChannelOption[] }) {
     setCart((current) =>
       quantity <= 0
         ? current.filter((line) => line.id !== id)
-        : current.map((line) => (line.id === id ? { ...line, quantity: Math.min(quantity, 999) } : line)),
+        : current.map((line) =>
+            line.id === id ? { ...line, quantity: Math.min(quantity, 999) } : line,
+          ),
     );
 
   function startPayment() {
@@ -151,7 +156,9 @@ export function SalePos({ channels }: { channels: ChannelOption[] }) {
         };
       }),
       ...(canDiscount && discountKind === "amount" && discountCents > 0 ? { discountCents } : {}),
-      ...(canDiscount && discountKind === "percent" && percentValue > 0 ? { discountPercent: percentValue } : {}),
+      ...(canDiscount && discountKind === "percent" && percentValue > 0
+        ? { discountPercent: percentValue }
+        : {}),
       ...(total === 0 && zeroReason.trim() ? { zeroReason: zeroReason.trim() } : {}),
       payments: toPayloadLines(payments),
       dueDate: dueDate || null,
@@ -241,9 +248,7 @@ export function SalePos({ channels }: { channels: ChannelOption[] }) {
           {found && !found.ok ? <p className="text-sm text-destructive">{found.message}</p> : null}
           <ul
             className={
-              isFetching
-                ? "grid gap-2 opacity-70 sm:grid-cols-2"
-                : "grid gap-2 sm:grid-cols-2"
+              isFetching ? "grid gap-2 opacity-70 sm:grid-cols-2" : "grid gap-2 sm:grid-cols-2"
             }
           >
             {found?.ok && found.variants.length === 0 ? (
@@ -268,11 +273,14 @@ export function SalePos({ channels }: { channels: ChannelOption[] }) {
                             {variant.productName} · {variant.label}
                           </span>
                           <span className="block text-xs text-muted-foreground">
-                            {variant.sku} · {none ? "Sem disponibilidade" : `disponível ${variant.available}`}
+                            {variant.sku} ·{" "}
+                            {none ? "Sem disponibilidade" : `disponível ${variant.available}`}
                             {inCart ? ` · no carrinho ${inCart}` : ""}
                           </span>
                         </span>
-                        <span className="shrink-0 text-foreground">{formatMoney(variant.priceCents)}</span>
+                        <span className="shrink-0 text-foreground">
+                          {formatMoney(variant.priceCents)}
+                        </span>
                       </button>
                     </li>
                   );
@@ -303,7 +311,10 @@ export function SalePos({ channels }: { channels: ChannelOption[] }) {
         ) : (
           <ul className="space-y-2">
             {cart.map((line) => (
-              <li key={line.id} className="space-y-2 rounded-xl border border-border bg-background p-3">
+              <li
+                key={line.id}
+                className="space-y-2 rounded-xl border border-border bg-background p-3"
+              >
                 <p className="text-sm font-medium text-foreground">
                   {line.productName} · {line.label}
                 </p>
@@ -337,11 +348,18 @@ export function SalePos({ channels }: { channels: ChannelOption[] }) {
                     value={line.price}
                     onChange={(event) =>
                       setCart((current) =>
-                        current.map((item) => (item.id === line.id ? { ...item, price: event.target.value } : item)),
+                        current.map((item) =>
+                          item.id === line.id ? { ...item, price: event.target.value } : item,
+                        ),
                       )
                     }
                   />
-                  <Button type="button" size="sm" variant="ghost" onClick={() => setQuantity(line.id, 0)}>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => setQuantity(line.id, 0)}
+                  >
                     Retirar
                   </Button>
                 </div>
@@ -368,7 +386,10 @@ export function SalePos({ channels }: { channels: ChannelOption[] }) {
                 onChange={(event) => setDiscount(event.target.value)}
               />
             </div>
-            <Select value={discountKind} onValueChange={(value) => setDiscountKind(value as "percent" | "amount")}>
+            <Select
+              value={discountKind}
+              onValueChange={(value) => setDiscountKind(value as "percent" | "amount")}
+            >
               <SelectTrigger aria-label="Tipo de desconto" className="w-24">
                 <SelectValue />
               </SelectTrigger>
@@ -417,7 +438,12 @@ export function SalePos({ channels }: { channels: ChannelOption[] }) {
             </Button>
           ) : (
             <div className="space-y-2">
-              <PaymentLinesEditor lines={payments} onChange={setPayments} toCollectCents={total} idPrefix="pos" />
+              <PaymentLinesEditor
+                lines={payments}
+                onChange={setPayments}
+                toCollectCents={total}
+                idPrefix="pos"
+              />
               <Button type="button" variant="ghost" size="sm" onClick={() => setPayments([])}>
                 Não receber agora
               </Button>
@@ -427,17 +453,28 @@ export function SalePos({ channels }: { channels: ChannelOption[] }) {
 
         {cart.length > 0 && remaining > 0 ? (
           <div className="space-y-1.5">
-            <Label htmlFor="sale-due">
-              Por receber {formatMoney(remaining)} — vencimento
-            </Label>
-            <Input id="sale-due" type="date" value={dueDate} onChange={(event) => setDueDate(event.target.value)} />
-            <p className="text-xs text-muted-foreground">É preciso escolher o cliente para ficar valor por receber.</p>
+            <Label htmlFor="sale-due">Por receber {formatMoney(remaining)} — vencimento</Label>
+            <Input
+              id="sale-due"
+              type="date"
+              value={dueDate}
+              onChange={(event) => setDueDate(event.target.value)}
+            />
+            <p className="text-xs text-muted-foreground">
+              É preciso escolher o cliente para ficar valor por receber.
+            </p>
           </div>
         ) : null}
 
         <FormError message={error} />
 
-        <Button type="button" className="w-full" size="lg" disabled={busy || cart.length === 0} onClick={() => void confirm()}>
+        <Button
+          type="button"
+          className="w-full"
+          size="lg"
+          disabled={busy || cart.length === 0}
+          onClick={() => void confirm()}
+        >
           {busy ? "A concluir…" : "Concluir venda"}
         </Button>
       </aside>

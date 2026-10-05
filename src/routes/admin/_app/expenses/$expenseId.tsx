@@ -101,7 +101,9 @@ function ExpensePage() {
           {can(auth, "expenses.update") ? (
             <ExpenseForm expense={expense} />
           ) : (
-            <p className="text-sm text-muted-foreground">Sem permissão para editar este rascunho.</p>
+            <p className="text-sm text-muted-foreground">
+              Sem permissão para editar este rascunho.
+            </p>
           )}
           <DraftActions expense={expense} />
         </>
@@ -119,7 +121,10 @@ function DraftActions({ expense }: { expense: ExpenseDetail }) {
   const [deleting, setDeleting] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  async function run(action: () => Promise<{ ok: true } | { ok: false; message: string }>, success: string) {
+  async function run(
+    action: () => Promise<{ ok: true } | { ok: false; message: string }>,
+    success: string,
+  ) {
     setBusy(true);
     const result = await action();
     setBusy(false);
@@ -152,7 +157,10 @@ function DraftActions({ expense }: { expense: ExpenseDetail }) {
         confirmLabel="Confirmar"
         busy={busy}
         onConfirm={async () => {
-          const ok = await run(() => confirmExpense({ data: { id: expense.id } }), "Despesa confirmada.");
+          const ok = await run(
+            () => confirmExpense({ data: { id: expense.id } }),
+            "Despesa confirmada.",
+          );
           if (ok) await router.invalidate();
           return ok;
         }}
@@ -166,7 +174,10 @@ function DraftActions({ expense }: { expense: ExpenseDetail }) {
         destructive
         busy={busy}
         onConfirm={async () => {
-          const ok = await run(() => deleteExpenseDraft({ data: { id: expense.id } }), "Rascunho eliminado.");
+          const ok = await run(
+            () => deleteExpenseDraft({ data: { id: expense.id } }),
+            "Rascunho eliminado.",
+          );
           if (ok) await router.navigate({ to: "/admin/expenses" });
           return ok;
         }}
@@ -250,8 +261,8 @@ function ConfirmedExpense({ expense }: { expense: ExpenseDetail }) {
         </dl>
         {expense.voidReason ? (
           <p className="text-foreground">
-            Anulada: {expense.voidReason}. A anulação não prova que o fornecedor devolveu o dinheiro: registe a
-            devolução abaixo, se existir.
+            Anulada: {expense.voidReason}. A anulação não prova que o fornecedor devolveu o
+            dinheiro: registe a devolução abaixo, se existir.
           </p>
         ) : null}
       </section>
@@ -344,7 +355,9 @@ function ConfirmedExpense({ expense }: { expense: ExpenseDetail }) {
       <Dialog open={paying !== null} onOpenChange={(next) => !busy && !next && setPaying(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{paying === "refund" ? "Registar devolução do fornecedor" : "Registar pagamento"}</DialogTitle>
+            <DialogTitle>
+              {paying === "refund" ? "Registar devolução do fornecedor" : "Registar pagamento"}
+            </DialogTitle>
             <DialogDescription>
               Não cria uma nova despesa: altera só a liquidação desta.
             </DialogDescription>
@@ -353,7 +366,12 @@ function ConfirmedExpense({ expense }: { expense: ExpenseDetail }) {
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="exp-amount">Valor (€)</Label>
-                <Input id="exp-amount" inputMode="decimal" value={amount} onChange={(event) => setAmount(event.target.value)} />
+                <Input
+                  id="exp-amount"
+                  inputMode="decimal"
+                  value={amount}
+                  onChange={(event) => setAmount(event.target.value)}
+                />
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="exp-method">Meio</Label>
@@ -374,7 +392,13 @@ function ConfirmedExpense({ expense }: { expense: ExpenseDetail }) {
             {paying === "refund" ? (
               <div className="space-y-1.5">
                 <Label htmlFor="exp-reason">Motivo</Label>
-                <Textarea id="exp-reason" rows={2} maxLength={300} value={reason} onChange={(event) => setReason(event.target.value)} />
+                <Textarea
+                  id="exp-reason"
+                  rows={2}
+                  maxLength={300}
+                  value={reason}
+                  onChange={(event) => setReason(event.target.value)}
+                />
               </div>
             ) : null}
             <FormError message={error} />
@@ -395,19 +419,36 @@ function ConfirmedExpense({ expense }: { expense: ExpenseDetail }) {
           <DialogHeader>
             <DialogTitle>Anular despesa</DialogTitle>
             <DialogDescription>
-              O registo fica preservado e deixa de contar nos custos. Para corrigir, registe depois uma nova despesa.
+              O registo fica preservado e deixa de contar nos custos. Para corrigir, registe depois
+              uma nova despesa.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-1.5">
             <Label htmlFor="exp-void-reason">Motivo</Label>
-            <Textarea id="exp-void-reason" rows={3} maxLength={300} value={reason} onChange={(event) => setReason(event.target.value)} />
+            <Textarea
+              id="exp-void-reason"
+              rows={3}
+              maxLength={300}
+              value={reason}
+              onChange={(event) => setReason(event.target.value)}
+            />
           </div>
           <FormError message={error} />
           <DialogFooter>
-            <Button type="button" variant="outline" disabled={busy} onClick={() => setVoiding(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={busy}
+              onClick={() => setVoiding(false)}
+            >
               Voltar
             </Button>
-            <Button type="button" variant="destructive" disabled={busy} onClick={() => void submitVoid()}>
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={busy}
+              onClick={() => void submitVoid()}
+            >
               {busy ? "A anular…" : "Anular despesa"}
             </Button>
           </DialogFooter>

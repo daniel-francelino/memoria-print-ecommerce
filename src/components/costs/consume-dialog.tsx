@@ -49,7 +49,11 @@ export function ConsumeMaterialDialog({
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(() => crypto.randomUUID());
 
-  const materials = useQuery({ queryKey: ["materials"], queryFn: () => listMaterials(), enabled: open });
+  const materials = useQuery({
+    queryKey: ["materials"],
+    queryFn: () => listMaterials(),
+    enabled: open,
+  });
 
   useEffect(() => {
     if (open) {
@@ -95,7 +99,8 @@ export function ConsumeMaterialDialog({
         <DialogHeader>
           <DialogTitle>Consumir material</DialogTitle>
           <DialogDescription>
-            Sai do stock e fica associado à linha da encomenda. Repetir o pedido não consome duas vezes.
+            Sai do stock e fica associado à linha da encomenda. Repetir o pedido não consome duas
+            vezes.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
@@ -131,7 +136,12 @@ export function ConsumeMaterialDialog({
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="consume-qty">Quantidade</Label>
-            <Input id="consume-qty" inputMode="decimal" value={quantity} onChange={(event) => setQuantity(event.target.value)} />
+            <Input
+              id="consume-qty"
+              inputMode="decimal"
+              value={quantity}
+              onChange={(event) => setQuantity(event.target.value)}
+            />
             {showCost && chosen ? (
               <p className="text-xs text-muted-foreground">
                 {chosen.costCents === null
@@ -143,7 +153,12 @@ export function ConsumeMaterialDialog({
           <FormError message={error} />
         </div>
         <DialogFooter>
-          <Button type="button" variant="outline" disabled={busy} onClick={() => onOpenChange(false)}>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={busy}
+            onClick={() => onOpenChange(false)}
+          >
             Cancelar
           </Button>
           <Button type="button" disabled={busy} onClick={() => void submit()}>

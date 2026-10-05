@@ -24,6 +24,7 @@ import {
 } from "@/lib/customers/customers.functions";
 import { customerStatusLabels, type Customer } from "@/lib/customers/types";
 import { formatDate, formatMoney } from "@/lib/format";
+import { listCustomerSales } from "@/lib/sales/sales.functions";
 import { orderStatusLabels, type OrderStatus } from "@/lib/orders/types";
 
 export const Route = createFileRoute("/admin/_app/customers/$customerId")({
@@ -83,7 +84,7 @@ function CustomerPage() {
 
 const PAGE_SIZE = 5;
 
-/** Orders come from the orders module; purchases will come from Sales when it exists. */
+/** Orders come from the orders module; purchases from Sales (confirmed, net of returns). */
 function History({ customerId }: { customerId: string }) {
   const auth = useAuth();
   const allowed = can(auth, "orders.view");
@@ -157,13 +158,7 @@ function History({ customerId }: { customerId: string }) {
         )}
       </div>
 
-      <div className="space-y-2">
-        <h3 className="text-sm font-medium text-foreground">Compras</h3>
-        <p className="text-sm text-muted-foreground">
-          Histórico ainda não disponível: as vendas serão listadas aqui quando o módulo de Vendas
-          existir. Os totais de compras não incluem, por isso, nenhum valor por agora.
-        </p>
-      </div>
+      <Purchases customerId={customerId} />
     </section>
   );
 }
@@ -260,5 +255,58 @@ function StatusPanel({ customer }: { customer: Customer }) {
         onConfirm={remove}
       />
     </section>
+  );
+}
+
+function Purchases({ customerId }: { customerId: string }) {
+  const auth = useAuth();
+  const allowed = can(auth, "sales.view");
+  const { data, isLoading } = useQuery({
+    queryKey: ["customer-sales", customerId],
+    queryFn: () => listCustomerSales({ data: { customerId } }),
+    enabled: allowed,
+  });
+
+  return (
+    <div className="space-y-2">
+      <h3 className="text-sm font-medium text-foreground">Compras</h3>
+      {!allowed ? (
+        <p className="text-sm text-muted-foreground">
+          Sem permissão para ver as vendas deste cliente.
+        </p>
+      ) : isLoading ? (
+        <p className="text-sm text-muted-foreground">A carregar…</p>
+      ) : data && !data.ok ? (
+        <p className="text-sm text-destructive">{data.message}</p>
+      ) : data?.ok && data.sales.length === 0 ? (
+        <p className="text-sm text-muted-foreground">Ainda não há compras registadas.</p>
+      ) : data?.ok ? (
+        <>
+          <p className="text-sm text-foreground">
+            Total líquido (sem vendas anuladas, descontadas devoluções):{" "}
+            <strong>{formatMoney(data.netCents)}</strong>
+          </p>
+          <ul className="space-y-1 text-sm">
+            {data.sales.map((sale) => (
+              <li key={sale.id}>
+                <Link
+                  to="/admin/sales/$saleId"
+                  params={{ saleId: sale.id }}
+                  className="flex flex-wrap justify-between gap-2 rounded-lg border border-border bg-card px-3 py-2 hover:bg-accent"
+                >
+                  <span className="text-foreground">
+                    {sale.number} · {formatDate(sale.saleDate)}
+                    {sale.status === "voided" ? " · anulada" : ""}
+                  </span>
+                  <span className="text-muted-foreground">
+                    {formatMoney(sale.totalCents - sale.returnedCents)}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+    </div>
   );
 }

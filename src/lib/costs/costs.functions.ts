@@ -38,7 +38,8 @@ import type {
 } from "./types";
 
 const num = (value: unknown) => Number(value ?? 0);
-const numOrNull = (value: unknown) => (value === null || value === undefined ? null : Number(value));
+const numOrNull = (value: unknown) =>
+  value === null || value === undefined ? null : Number(value);
 
 const toExpense = (row: Record<string, unknown>): Expense => ({
   id: row["id"] as string,
@@ -69,7 +70,10 @@ export const listExpenseCategories = createServerFn({ method: "GET" }).handler(
       .eq("active", true)
       .order("name");
     if (error) return fail(error, "Não foi possível carregar as categorias.");
-    return { ok: true, categories: data.map((row) => ({ id: row.id as string, name: row.name as string })) };
+    return {
+      ok: true,
+      categories: data.map((row) => ({ id: row.id as string, name: row.name as string })),
+    };
   },
 );
 
@@ -159,16 +163,14 @@ export const getExpense = createServerFn({ method: "GET" })
             };
           },
         ),
-        payments: (payments.data ?? []).map(
-          (item): ExpensePayment => ({
-            id: item.id as string,
-            kind: item.kind as ExpensePayment["kind"],
-            amountCents: num(item.amount_cents),
-            method: item.method as ExpensePayment["method"],
-            paidOn: item.paid_on as string,
-            reason: item.reason as string | null,
-          }),
-        ),
+        payments: (payments.data ?? []).map((item): ExpensePayment => ({
+          id: item.id as string,
+          kind: item.kind as ExpensePayment["kind"],
+          amountCents: num(item.amount_cents),
+          method: item.method as ExpensePayment["method"],
+          paidOn: item.paid_on as string,
+          reason: item.reason as string | null,
+        })),
       },
     };
   });
@@ -179,7 +181,9 @@ export const findExpenseDuplicates = createServerFn({ method: "GET" })
     async ({
       data,
     }): Promise<
-      Result<{ matches: { id: string; description: string; amountCents: number; occurredOn: string }[] }>
+      Result<{
+        matches: { id: string; description: string; amountCents: number; occurredOn: string }[];
+      }>
     > => {
       const caller = await requireActionServer("expenses.view");
       if (!caller) return denied;
@@ -205,8 +209,16 @@ export const findExpenseDuplicates = createServerFn({ method: "GET" })
 export const searchOrdersForCosts = createServerFn({ method: "GET" })
   .validator(searchOrdersSchema)
   .handler(
-    async ({ data }): Promise<Result<{ orders: { id: string; number: string; customerName: string | null }[] }>> => {
-      const caller = await requireActionServer(["expenses.create", "expenses.update", "costs.manage"]);
+    async ({
+      data,
+    }): Promise<
+      Result<{ orders: { id: string; number: string; customerName: string | null }[] }>
+    > => {
+      const caller = await requireActionServer([
+        "expenses.create",
+        "expenses.update",
+        "costs.manage",
+      ]);
       if (!caller) return denied;
 
       let query = caller.supabase
@@ -280,7 +292,10 @@ export const voidExpense = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<Result> => {
     const caller = await requireActionServer("expenses.delete");
     if (!caller) return denied;
-    const { error } = await caller.supabase.rpc("void_expense", { p_id: data.id, p_reason: data.reason });
+    const { error } = await caller.supabase.rpc("void_expense", {
+      p_id: data.id,
+      p_reason: data.reason,
+    });
     if (error) return fail(error, "Não foi possível anular a despesa.");
     return { ok: true };
   });
@@ -356,7 +371,9 @@ export const getOrderCosts = createServerFn({ method: "GET" })
   .handler(
     async ({
       data,
-    }): Promise<Result<{ order: { id: string; number: string; status: string }; lines: OrderLineCost[] }>> => {
+    }): Promise<
+      Result<{ order: { id: string; number: string; status: string }; lines: OrderLineCost[] }>
+    > => {
       const caller = await requireActionServer("costs.view");
       if (!caller) return denied;
 
@@ -384,12 +401,19 @@ export const getOrderCosts = createServerFn({ method: "GET" })
       if (failure) return fail(failure, "Não foi possível carregar os custos.");
 
       const costByItem = new Map(
-        ((costs.data ?? []) as Record<string, unknown>[]).map((row) => [row["order_item_id"] as string, row]),
+        ((costs.data ?? []) as Record<string, unknown>[]).map((row) => [
+          row["order_item_id"] as string,
+          row,
+        ]),
       );
 
       return {
         ok: true,
-        order: { id: order.id as string, number: order.number as string, status: order.status as string },
+        order: {
+          id: order.id as string,
+          number: order.number as string,
+          status: order.status as string,
+        },
         lines: (items.data ?? []).map((item): OrderLineCost => {
           const cost = costByItem.get(item.id as string);
           return {
@@ -426,7 +450,11 @@ export const listSaleMargins = createServerFn({ method: "GET" })
     if (!caller) return denied;
 
     const [from, to] = rangeOf(data.page, data.pageSize);
-    const { data: rows, count, error } = await caller.supabase
+    const {
+      data: rows,
+      count,
+      error,
+    } = await caller.supabase
       .from("sale_margin")
       .select("*", { count: "exact" })
       .order("sale_date", { ascending: false })
@@ -464,7 +492,9 @@ export const listMaterials = createServerFn({ method: "GET" }).handler(
       caller.supabase.from("stock_item_costs").select("item_id, cost_cents"),
     ]);
     if (items.error) return fail(items.error, "Não foi possível carregar os materiais.");
-    const costById = new Map((costs.data ?? []).map((row) => [row.item_id as string, num(row.cost_cents)]));
+    const costById = new Map(
+      (costs.data ?? []).map((row) => [row.item_id as string, num(row.cost_cents)]),
+    );
     return {
       ok: true,
       materials: (items.data ?? []).map((row) => ({
@@ -510,7 +540,9 @@ export const closeItemCost = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<Result> => {
     const caller = await requireActionServer("costs.manage");
     if (!caller) return denied;
-    const { error } = await caller.supabase.rpc("close_item_cost", { p_order_item: data.orderItemId });
+    const { error } = await caller.supabase.rpc("close_item_cost", {
+      p_order_item: data.orderItemId,
+    });
     if (error) return fail(error, "Não foi possível fechar o custo da linha.");
     return { ok: true };
   });

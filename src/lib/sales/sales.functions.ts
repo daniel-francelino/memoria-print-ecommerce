@@ -22,7 +22,8 @@ import type {
 } from "./types";
 
 const num = (value: unknown) => Number(value ?? 0);
-const one = <T>(value: T | T[] | null): T | null => (Array.isArray(value) ? (value[0] ?? null) : value);
+const one = <T>(value: T | T[] | null): T | null =>
+  Array.isArray(value) ? (value[0] ?? null) : value;
 
 const LIST_SELECT =
   "id, number, sale_date, status, channel, channel_ref, total_cents, customers(name), orders(number), sale_returns(credit_cents)";
@@ -35,7 +36,8 @@ const toListItem = (row: Record<string, unknown>): SaleListItem => ({
   customerName: one(row["customers"] as { name: string } | { name: string }[] | null)?.name ?? null,
   channel: row["channel"] as string,
   channelRef: row["channel_ref"] as string | null,
-  orderNumber: one(row["orders"] as { number: string } | { number: string }[] | null)?.number ?? null,
+  orderNumber:
+    one(row["orders"] as { number: string } | { number: string }[] | null)?.number ?? null,
   totalCents: num(row["total_cents"]),
   returnedCents: ((row["sale_returns"] ?? []) as { credit_cents: number }[]).reduce(
     (sum, item) => sum + num(item.credit_cents),
@@ -53,7 +55,10 @@ export const listChannels = createServerFn({ method: "GET" }).handler(
       .eq("active", true)
       .order("sort_order");
     if (error) return fail(error, "Não foi possível carregar os canais.");
-    return { ok: true, channels: data.map((row) => ({ key: row.key as string, name: row.name as string })) };
+    return {
+      ok: true,
+      channels: data.map((row) => ({ key: row.key as string, name: row.name as string })),
+    };
   },
 );
 
@@ -166,9 +171,16 @@ export const getSale = createServerFn({ method: "GET" })
       (costs.data ?? []).map((item) => [item.sale_item_id as string, item]),
     );
 
-    const customer = one(row.customers as { id: string; name: string } | { id: string; name: string }[] | null);
-    const order = one(row.orders as { id: string; number: string } | { id: string; number: string }[] | null);
-    const returnedCents = (returns.data ?? []).reduce((sum, item) => sum + num(item.credit_cents), 0);
+    const customer = one(
+      row.customers as { id: string; name: string } | { id: string; name: string }[] | null,
+    );
+    const order = one(
+      row.orders as { id: string; number: string } | { id: string; number: string }[] | null,
+    );
+    const returnedCents = (returns.data ?? []).reduce(
+      (sum, item) => sum + num(item.credit_cents),
+      0,
+    );
 
     return {
       ok: true,
@@ -285,7 +297,10 @@ export const voidSale = createServerFn({ method: "POST" })
     const caller = await requireActionServer("sales.void");
     if (!caller) return denied;
 
-    const { error } = await caller.supabase.rpc("void_sale", { p_sale: data.id, p_reason: data.reason });
+    const { error } = await caller.supabase.rpc("void_sale", {
+      p_sale: data.id,
+      p_reason: data.reason,
+    });
     if (error) return fail(error, "Não foi possível anular a venda.");
     return { ok: true };
   });

@@ -77,7 +77,12 @@ function Accounts({ view, list }: { view: "to_collect" | "to_refund"; list: List
     queryKey: ["receivables", view, list.debouncedSearch, list.page],
     queryFn: () =>
       listReceivables({
-        data: { page: list.page, pageSize: PAGE_SIZE, view, search: list.debouncedSearch || undefined },
+        data: {
+          page: list.page,
+          pageSize: PAGE_SIZE,
+          view,
+          search: list.debouncedSearch || undefined,
+        },
       }),
     placeholderData: keepPreviousData,
   });
@@ -113,7 +118,9 @@ function Accounts({ view, list }: { view: "to_collect" | "to_refund"; list: List
               {item.overdue ? <Badge variant="destructive">Em atraso</Badge> : null}
               <Badge variant="outline">{receivableStatusLabels[item.status]}</Badge>
               <span className="text-foreground">
-                {view === "to_collect" ? formatMoney(item.toCollectCents) : formatMoney(item.toRefundCents)}
+                {view === "to_collect"
+                  ? formatMoney(item.toCollectCents)
+                  : formatMoney(item.toRefundCents)}
               </span>
               {view === "to_collect" && can(auth, "payments.register") ? (
                 <Button size="sm" onClick={() => setPaying(item)}>
@@ -180,7 +187,9 @@ function Movements({ list }: { list: ListState }) {
   const { data, isLoading, isFetching, refetch } = useQuery({
     queryKey: ["payments", list.debouncedSearch, list.page],
     queryFn: () =>
-      listPayments({ data: { page: list.page, pageSize: PAGE_SIZE, search: list.debouncedSearch || undefined } }),
+      listPayments({
+        data: { page: list.page, pageSize: PAGE_SIZE, search: list.debouncedSearch || undefined },
+      }),
     placeholderData: keepPreviousData,
   });
 
@@ -203,7 +212,13 @@ function Movements({ list }: { list: ListState }) {
             className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4"
           >
             <span className="min-w-0">
-              <span className={item.reversed ? "block font-medium text-muted-foreground line-through" : "block font-medium text-foreground"}>
+              <span
+                className={
+                  item.reversed
+                    ? "block font-medium text-muted-foreground line-through"
+                    : "block font-medium text-foreground"
+                }
+              >
                 {paymentKindLabels[item.kind]} · {paymentMethodLabels[item.method]}
               </span>
               <span className="block text-sm text-muted-foreground">

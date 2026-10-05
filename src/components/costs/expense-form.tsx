@@ -57,18 +57,25 @@ const blankAllocation = (nature: ExpenseNature, amount = ""): AllocationDraft =>
 export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
   const router = useRouter();
   const form = useFormSubmit();
-  const categories = useQuery({ queryKey: ["expense-categories"], queryFn: () => listExpenseCategories() });
+  const categories = useQuery({
+    queryKey: ["expense-categories"],
+    queryFn: () => listExpenseCategories(),
+  });
 
   const [description, setDescription] = useState(expense?.description ?? "");
   const [nature, setNature] = useState<ExpenseNature>(expense?.nature ?? "general");
   const [categoryId, setCategoryId] = useState(expense?.categoryId ?? NONE);
   const [amount, setAmount] = useState(centsToEurosInput(expense?.amountCents));
-  const [occurredOn, setOccurredOn] = useState(expense?.occurredOn ?? new Date().toISOString().slice(0, 10));
+  const [occurredOn, setOccurredOn] = useState(
+    expense?.occurredOn ?? new Date().toISOString().slice(0, 10),
+  );
   const [dueOn, setDueOn] = useState(expense?.dueOn ?? "");
   const [supplier, setSupplier] = useState(expense?.supplier ?? "");
   const [reference, setReference] = useState(expense?.reference ?? "");
   const [split, setSplit] = useState(
-    () => (expense?.allocations.length ?? 0) > 1 || expense?.allocations.some((item) => item.orderId || item.targetLabel) === true,
+    () =>
+      (expense?.allocations.length ?? 0) > 1 ||
+      expense?.allocations.some((item) => item.orderId || item.targetLabel) === true,
   );
   const [allocations, setAllocations] = useState<AllocationDraft[]>(
     () =>
@@ -77,23 +84,28 @@ export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
         amount: centsToEurosInput(item.amountCents),
         nature: item.nature,
         component: item.component ?? NONE,
-        order: item.orderId && item.orderNumber ? { id: item.orderId, number: item.orderNumber } : null,
+        order:
+          item.orderId && item.orderNumber ? { id: item.orderId, number: item.orderNumber } : null,
         label: item.targetLabel ?? "",
       })) ?? [],
   );
   const [dirty, setDirty] = useState(false);
   useUnsavedChanges(dirty);
 
-  const touch = <T,>(setter: (value: T) => void) => (value: T) => {
-    setter(value);
-    setDirty(true);
-  };
+  const touch =
+    <T,>(setter: (value: T) => void) =>
+    (value: T) => {
+      setter(value);
+      setDirty(true);
+    };
 
   const debouncedRef = useDebouncedValue(`${supplier}|${reference}`, 500);
   const duplicates = useQuery({
     queryKey: ["expense-duplicates", debouncedRef, expense?.id],
     queryFn: () =>
-      findExpenseDuplicates({ data: { supplier, reference, ...(expense ? { excludeId: expense.id } : {}) } }),
+      findExpenseDuplicates({
+        data: { supplier, reference, ...(expense ? { excludeId: expense.id } : {}) },
+      }),
     enabled: supplier.trim() !== "" && reference.trim() !== "",
   });
 
@@ -135,7 +147,11 @@ export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
         bypassUnsavedGuard();
         setDirty(false);
         if (expense) await router.invalidate();
-        else await router.navigate({ to: "/admin/expenses/$expenseId", params: { expenseId: result.id } });
+        else
+          await router.navigate({
+            to: "/admin/expenses/$expenseId",
+            params: { expenseId: result.id },
+          });
       },
     );
   }
@@ -148,7 +164,12 @@ export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
   const disabled = form.busy;
 
   return (
-    <form ref={form.formRef} onSubmit={onSubmit} noValidate className="space-y-5 rounded-2xl border border-border bg-card p-5">
+    <form
+      ref={form.formRef}
+      onSubmit={onSubmit}
+      noValidate
+      className="space-y-5 rounded-2xl border border-border bg-card p-5"
+    >
       <fieldset disabled={disabled} className="space-y-4">
         <Field
           id="expense-description"
@@ -162,7 +183,10 @@ export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="expense-nature">Natureza</Label>
-            <Select value={nature} onValueChange={touch((value) => setNature(value as ExpenseNature))}>
+            <Select
+              value={nature}
+              onValueChange={touch((value) => setNature(value as ExpenseNature))}
+            >
               <SelectTrigger id="expense-nature">
                 <SelectValue />
               </SelectTrigger>
@@ -238,8 +262,10 @@ export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
         {duplicates.data?.ok && duplicates.data.matches.length > 0 ? (
           <p className="rounded-lg bg-accent p-3 text-sm text-foreground" role="status">
             Já existe uma despesa deste fornecedor com a mesma referência:{" "}
-            {duplicates.data.matches.map((item) => `${item.description} (${formatMoney(item.amountCents)})`).join("; ")}.
-            Confirme que não é um duplicado.
+            {duplicates.data.matches
+              .map((item) => `${item.description} (${formatMoney(item.amountCents)})`)
+              .join("; ")}
+            . Confirme que não é um duplicado.
           </p>
         ) : null}
       </fieldset>
@@ -287,7 +313,8 @@ export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
                 variant="outline"
                 size="sm"
                 onClick={() => {
-                  const left = typeof totalCents === "number" ? Math.max(totalCents - splitTotal, 0) : 0;
+                  const left =
+                    typeof totalCents === "number" ? Math.max(totalCents - splitTotal, 0) : 0;
                   setAllocations((current) => [
                     ...current,
                     blankAllocation(nature, left > 0 ? centsToEurosInput(left) : ""),
@@ -301,10 +328,13 @@ export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
                 className={splitTotal === totalCents ? "text-foreground" : "text-destructive"}
                 aria-live="polite"
               >
-                Parcelas: {formatMoney(splitTotal)} de {typeof totalCents === "number" ? formatMoney(totalCents) : "—"}
+                Parcelas: {formatMoney(splitTotal)} de{" "}
+                {typeof totalCents === "number" ? formatMoney(totalCents) : "—"}
               </span>
             </div>
-            {form.errors["allocations"] ? <p className="text-xs text-destructive">{form.errors["allocations"]}</p> : null}
+            {form.errors["allocations"] ? (
+              <p className="text-xs text-destructive">{form.errors["allocations"]}</p>
+            ) : null}
           </div>
         ) : (
           <p className="text-sm text-muted-foreground">
@@ -358,7 +388,10 @@ function AllocationRow({
         </div>
         <div className="space-y-1.5">
           <Label htmlFor={`alloc-nature-${item.key}`}>Natureza</Label>
-          <Select value={item.nature} onValueChange={(value) => onChange({ nature: value as ExpenseNature })}>
+          <Select
+            value={item.nature}
+            onValueChange={(value) => onChange({ nature: value as ExpenseNature })}
+          >
             <SelectTrigger id={`alloc-nature-${item.key}`}>
               <SelectValue />
             </SelectTrigger>
@@ -376,7 +409,9 @@ function AllocationRow({
             <Label htmlFor={`alloc-component-${item.key}`}>Componente</Label>
             <Select
               value={item.component}
-              onValueChange={(value) => onChange({ component: value as CostComponent | typeof NONE })}
+              onValueChange={(value) =>
+                onChange({ component: value as CostComponent | typeof NONE })
+              }
             >
               <SelectTrigger id={`alloc-component-${item.key}`}>
                 <SelectValue />
@@ -410,7 +445,12 @@ function AllocationRow({
           {item.order ? (
             <div className="flex items-center gap-2 text-sm">
               <span className="text-foreground">{item.order.number}</span>
-              <Button type="button" size="sm" variant="ghost" onClick={() => onChange({ order: null })}>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={() => onChange({ order: null })}
+              >
                 Retirar
               </Button>
             </div>

@@ -56,7 +56,9 @@ function OrderCosts({ list }: { list: ListState }) {
   const { data, isLoading, isFetching, refetch } = useQuery({
     queryKey: ["order-costs", list.debouncedSearch, list.page],
     queryFn: () =>
-      listOrderCosts({ data: { page: list.page, pageSize: PAGE_SIZE, search: list.debouncedSearch || undefined } }),
+      listOrderCosts({
+        data: { page: list.page, pageSize: PAGE_SIZE, search: list.debouncedSearch || undefined },
+      }),
     placeholderData: keepPreviousData,
   });
 
@@ -85,9 +87,11 @@ function OrderCosts({ list }: { list: ListState }) {
                   {item.number} · {item.customerName ?? "Sem cliente"}
                 </span>
                 <span className="block text-sm text-muted-foreground">
-                  Estimado {item.estimatedCents === null ? "por apurar" : formatMoney(item.estimatedCents)}
-                  {item.estimateIncomplete && item.estimatedCents !== null ? " (incompleto)" : ""} · apurado{" "}
-                  {formatMoney(item.actualCents)} · linhas fechadas {item.closedLines}/{item.lines}
+                  Estimado{" "}
+                  {item.estimatedCents === null ? "por apurar" : formatMoney(item.estimatedCents)}
+                  {item.estimateIncomplete && item.estimatedCents !== null ? " (incompleto)" : ""} ·
+                  apurado {formatMoney(item.actualCents)} · linhas fechadas {item.closedLines}/
+                  {item.lines}
                 </span>
               </span>
               <span className="flex flex-wrap items-center gap-2 text-sm">
@@ -103,7 +107,13 @@ function OrderCosts({ list }: { list: ListState }) {
         )}
       />
       {data?.ok && data.total > 0 ? (
-        <PaginationBar page={list.page} pageSize={PAGE_SIZE} total={data.total} onPageChange={list.setPage} disabled={isFetching} />
+        <PaginationBar
+          page={list.page}
+          pageSize={PAGE_SIZE}
+          total={data.total}
+          onPageChange={list.setPage}
+          disabled={isFetching}
+        />
       ) : null}
     </>
   );
@@ -152,7 +162,13 @@ function Margins({ list }: { list: ListState }) {
         )}
       />
       {data?.ok && data.total > 0 ? (
-        <PaginationBar page={list.page} pageSize={PAGE_SIZE} total={data.total} onPageChange={list.setPage} disabled={isFetching} />
+        <PaginationBar
+          page={list.page}
+          pageSize={PAGE_SIZE}
+          total={data.total}
+          onPageChange={list.setPage}
+          disabled={isFetching}
+        />
       ) : null}
     </>
   );

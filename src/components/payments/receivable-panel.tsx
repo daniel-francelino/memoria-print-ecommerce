@@ -93,7 +93,11 @@ export function ReceivablePanel({
                 key={item.id}
                 className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-background p-3 text-sm"
               >
-                <span className={item.reversed ? "text-muted-foreground line-through" : "text-foreground"}>
+                <span
+                  className={
+                    item.reversed ? "text-muted-foreground line-through" : "text-foreground"
+                  }
+                >
                   {paymentKindLabels[item.kind]} · {paymentMethodLabels[item.method]} ·{" "}
                   {formatDate(item.effectiveDate)}
                   <span className="block text-xs text-muted-foreground">
@@ -109,7 +113,12 @@ export function ReceivablePanel({
                     {formatMoney(item.amountCents)}
                   </span>
                   {item.kind !== "reversal" && !item.reversed && can(auth, "payments.delete") ? (
-                    <Button type="button" size="sm" variant="ghost" onClick={() => setReversing(item.id)}>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => setReversing(item.id)}
+                    >
                       Estornar
                     </Button>
                   ) : null}

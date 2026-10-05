@@ -8,6 +8,7 @@ import { EmptyState } from "@/components/admin/empty-state";
 import { PageHeader } from "@/components/admin/page-header";
 import { PaginationBar } from "@/components/admin/pagination-bar";
 import { PageSkeleton } from "@/components/admin/skeletons";
+import { StockCostCard } from "@/components/costs/cost-cards";
 import { MovementForm } from "@/components/stock/movement-form";
 import { StockItemForm } from "@/components/stock/item-form";
 import { Badge } from "@/components/ui/badge";
@@ -107,6 +108,9 @@ function StockItemPage() {
       {can(auth, "stock.adjust") && item.status === "active" ? <MovementForm item={item} /> : null}
 
       {can(auth, "stock.manage_items") ? <ManageSection item={item} /> : null}
+      {can(auth, "costs.manage") && item.kind !== "finished_product" ? (
+        <StockCostCard itemId={item.id} />
+      ) : null}
 
       <Reservations item={item} reservations={reservations.ok ? reservations.reservations : []} />
       <History item={item} />

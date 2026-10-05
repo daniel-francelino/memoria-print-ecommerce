@@ -113,12 +113,14 @@ function OrderCostsPage() {
                 </p>
                 <p className="text-sm text-muted-foreground">
                   {line.quantity} un. · estimado{" "}
-                  {line.estimatedCents === null ? "por apurar" : formatMoney(line.estimatedCents)} · apurado{" "}
-                  {formatMoney(line.actualCents)}
+                  {line.estimatedCents === null ? "por apurar" : formatMoney(line.estimatedCents)} ·
+                  apurado {formatMoney(line.actualCents)}
                 </p>
               </div>
               <div className="flex items-center gap-2 text-sm">
-                <Badge variant={line.closed ? "outline" : "secondary"}>{costQualityLabels[line.quality]}</Badge>
+                <Badge variant={line.closed ? "outline" : "secondary"}>
+                  {costQualityLabels[line.quality]}
+                </Badge>
                 <span className="text-foreground">
                   {line.effectiveCents === null ? "—" : formatMoney(line.effectiveCents)}
                 </span>
@@ -136,13 +138,20 @@ function OrderCostsPage() {
                       {entry.fromStock ? " (consumo de stock)" : ""}
                     </span>
                     <span className="flex items-center gap-2 text-muted-foreground">
-                      {entry.amountCents === null ? "Custo por apurar" : formatMoney(entry.amountCents)}
+                      {entry.amountCents === null
+                        ? "Custo por apurar"
+                        : formatMoney(entry.amountCents)}
                       {entry.amountCents === null && manage ? (
                         <Button
                           type="button"
                           size="sm"
                           variant="outline"
-                          onClick={() => setPending({ id: entry.id, label: entry.note ?? costComponentLabels[entry.component] })}
+                          onClick={() =>
+                            setPending({
+                              id: entry.id,
+                              label: entry.note ?? costComponentLabels[entry.component],
+                            })
+                          }
                         >
                           Apurar
                         </Button>
@@ -173,16 +182,27 @@ function OrderCostsPage() {
       </ul>
 
       <p className="text-sm text-muted-foreground">
-        Despesas de produção externa atribuídas a esta encomenda (em «Despesas») contam aqui assim que forem
-        confirmadas.
+        Despesas de produção externa atribuídas a esta encomenda (em «Despesas») contam aqui assim
+        que forem confirmadas.
       </p>
 
-      <EntryDialog line={entryFor} onClose={() => setEntryFor(null)} onDone={() => router.invalidate()} />
-      <PendingDialog entry={pending} onClose={() => setPending(null)} onDone={() => router.invalidate()} />
+      <EntryDialog
+        line={entryFor}
+        onClose={() => setEntryFor(null)}
+        onDone={() => router.invalidate()}
+      />
+      <PendingDialog
+        entry={pending}
+        onClose={() => setPending(null)}
+        onDone={() => router.invalidate()}
+      />
       <ConsumeMaterialDialog
         open={consuming}
         onOpenChange={setConsuming}
-        lines={lines.map((line) => ({ id: line.itemId, label: `${line.lineNo}. ${line.description}` }))}
+        lines={lines.map((line) => ({
+          id: line.itemId,
+          label: `${line.lineNo}. ${line.description}`,
+        }))}
         showCost
         onDone={() => router.invalidate()}
       />
@@ -242,7 +262,10 @@ function EntryDialog({
         <div className="space-y-3">
           <div className="space-y-1.5">
             <Label htmlFor="entry-component">Componente</Label>
-            <Select value={component} onValueChange={(value) => setComponent(value as CostComponent)}>
+            <Select
+              value={component}
+              onValueChange={(value) => setComponent(value as CostComponent)}
+            >
               <SelectTrigger id="entry-component">
                 <SelectValue />
               </SelectTrigger>
@@ -258,11 +281,21 @@ function EntryDialog({
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="entry-amount">Valor (€)</Label>
-              <Input id="entry-amount" inputMode="decimal" value={amount} onChange={(event) => setAmount(event.target.value)} />
+              <Input
+                id="entry-amount"
+                inputMode="decimal"
+                value={amount}
+                onChange={(event) => setAmount(event.target.value)}
+              />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="entry-note">Nota</Label>
-              <Input id="entry-note" maxLength={200} value={note} onChange={(event) => setNote(event.target.value)} />
+              <Input
+                id="entry-note"
+                maxLength={200}
+                value={note}
+                onChange={(event) => setNote(event.target.value)}
+              />
             </div>
           </div>
           <FormError message={error} />
@@ -326,7 +359,12 @@ function PendingDialog({
         </DialogHeader>
         <div className="space-y-1.5">
           <Label htmlFor="pending-amount">Valor (€)</Label>
-          <Input id="pending-amount" inputMode="decimal" value={amount} onChange={(event) => setAmount(event.target.value)} />
+          <Input
+            id="pending-amount"
+            inputMode="decimal"
+            value={amount}
+            onChange={(event) => setAmount(event.target.value)}
+          />
         </div>
         <FormError message={error} />
         <DialogFooter>
