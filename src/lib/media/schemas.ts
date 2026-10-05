@@ -1,6 +1,11 @@
 import { z } from "zod";
 
-import { IMAGE_MIME_TYPES, MAX_FILE_BYTES, MAX_FILES_PER_UPLOAD, MAX_PRODUCT_IMAGES } from "./limits";
+import {
+  IMAGE_MIME_TYPES,
+  MAX_FILE_BYTES,
+  MAX_FILES_PER_UPLOAD,
+  MAX_PRODUCT_IMAGES,
+} from "./limits";
 
 const id = z.string().uuid();
 
@@ -20,11 +25,7 @@ export const createUploadsSchema = z.object({
         mime: z.enum(IMAGE_MIME_TYPES, {
           errorMap: () => ({ message: "Formato não aceite. Use JPEG, PNG ou WebP." }),
         }),
-        size: z
-          .number()
-          .int()
-          .min(1)
-          .max(MAX_FILE_BYTES, "O ficheiro excede o limite de 20 MiB."),
+        size: z.number().int().min(1).max(MAX_FILE_BYTES, "O ficheiro excede o limite de 20 MiB."),
       }),
     )
     .min(1)

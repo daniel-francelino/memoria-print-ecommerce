@@ -20,7 +20,12 @@ import { useAuth } from "@/lib/auth/use-auth";
 import { formatBytes } from "@/lib/media/limits";
 import { deleteMedia, getMedia, setMediaStatus, updateMedia } from "@/lib/media/media.functions";
 import { updateMediaSchema } from "@/lib/media/schemas";
-import { mediaStatusLabels, usageKindLabels, type MediaDetail, type UsageKind } from "@/lib/media/types";
+import {
+  mediaStatusLabels,
+  usageKindLabels,
+  type MediaDetail,
+  type UsageKind,
+} from "@/lib/media/types";
 import { formatDateTime } from "@/lib/format";
 
 export const Route = createFileRoute("/admin/_app/media/$assetId")({
@@ -179,14 +184,51 @@ function MetadataForm({ item }: { item: MediaDetail["item"] }) {
   );
 }
 
-function UsagePanel({ usages }: { usages: MediaDetail["usages"] }) {
-  const route = (kind: UsageKind, id: string) =>
-    kind === "product"
-      ? { to: "/admin/products/$productId" as const, params: { productId: id } }
-      : kind === "collection"
-        ? { to: "/admin/collections/$collectionId" as const, params: { collectionId: id } }
-        : { to: "/admin/variants/$variantId" as const, params: { variantId: id } };
+const usageClass =
+  "flex items-center justify-between gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm transition-colors hover:bg-accent";
 
+function UsageLink({ usage }: { usage: MediaDetail["usages"][number] }) {
+  const content = (
+    <>
+      <span className="text-foreground">{usage.label}</span>
+      <span className="text-muted-foreground">{usageKindLabels[usage.kind]}</span>
+    </>
+  );
+
+  if (usage.kind === "product") {
+    return (
+      <Link
+        to="/admin/products/$productId"
+        params={{ productId: usage.refId }}
+        className={usageClass}
+      >
+        {content}
+      </Link>
+    );
+  }
+  if (usage.kind === "collection") {
+    return (
+      <Link
+        to="/admin/collections/$collectionId"
+        params={{ collectionId: usage.refId }}
+        className={usageClass}
+      >
+        {content}
+      </Link>
+    );
+  }
+  return (
+    <Link
+      to="/admin/variants/$variantId"
+      params={{ variantId: usage.refId }}
+      className={usageClass}
+    >
+      {content}
+    </Link>
+  );
+}
+
+function UsagePanel({ usages }: { usages: MediaDetail["usages"] }) {
   return (
     <section aria-labelledby="media-usage" className="space-y-3">
       <h2 id="media-usage" className="font-display text-xl text-foreground">
@@ -198,20 +240,11 @@ function UsagePanel({ usages }: { usages: MediaDetail["usages"] }) {
         </p>
       ) : (
         <ul className="space-y-2">
-          {usages.map((usage) => {
-            const target = route(usage.kind, usage.refId);
-            return (
-              <li key={`${usage.kind}-${usage.refId}`}>
-                <Link
-                  {...(target as never)}
-                  className="flex items-center justify-between gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm transition-colors hover:bg-accent"
-                >
-                  <span className="text-foreground">{usage.label}</span>
-                  <span className="text-muted-foreground">{usageKindLabels[usage.kind]}</span>
-                </Link>
-              </li>
-            );
-          })}
+          {usages.map((usage) => (
+            <li key={`${usage.kind}-${usage.refId}`}>
+              <UsageLink usage={usage} />
+            </li>
+          ))}
         </ul>
       )}
     </section>
@@ -229,7 +262,9 @@ function StatusPanel({ item, used }: { item: MediaDetail["item"]; used: boolean 
 
   async function toggleArchive() {
     setBusy(true);
-    const res = await setMediaStatus({ data: { id: item.id, status: archived ? "active" : "archived" } });
+    const res = await setMediaStatus({
+      data: { id: item.id, status: archived ? "active" : "archived" },
+    });
     setBusy(false);
     if (!res.ok) {
       toast.error(res.message);

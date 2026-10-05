@@ -68,7 +68,10 @@ export function ImageSlot({
   }
 
   return (
-    <section aria-labelledby={`slot-${title}`} className="space-y-3 rounded-2xl border border-border bg-card p-5">
+    <section
+      aria-labelledby={`slot-${title}`}
+      className="space-y-3 rounded-2xl border border-border bg-card p-5"
+    >
       <div>
         <h2 id={`slot-${title}`} className="font-display text-xl text-foreground">
           {title}
@@ -113,7 +116,12 @@ export function ImageSlot({
           {canEdit ? (
             <div className="flex flex-wrap gap-2">
               {canPick ? (
-                <Button type="button" variant="outline" disabled={busy} onClick={() => setPicking(true)}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() => setPicking(true)}
+                >
                   {hasImage ? "Substituir imagem" : "Escolher imagem"}
                 </Button>
               ) : (

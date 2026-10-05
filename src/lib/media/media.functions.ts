@@ -4,12 +4,7 @@ import { requireActionServer } from "@/lib/auth/server-guards";
 import { cleanSearch, denied, fail, rangeOf, type Page, type Result } from "@/lib/server-utils";
 
 import { inspectImage } from "./image-info";
-import {
-  MAX_FILE_BYTES,
-  MAX_PIXELS,
-  MAX_SESSIONS_PER_DAY,
-  QUOTA_BYTES,
-} from "./limits";
+import { MAX_FILE_BYTES, MAX_PIXELS, MAX_SESSIONS_PER_DAY, QUOTA_BYTES } from "./limits";
 import {
   confirmUploadSchema,
   createUploadsSchema,
@@ -62,7 +57,11 @@ const toVersion = (raw: RawVersion, urls: Map<string, string>): MediaVersionInfo
   originalName: raw.original_name,
   createdAt: raw.created_at,
   // Derivatives are optional: fall back to the original when one is missing.
-  thumbUrl: urls.get(raw.thumb_key ?? "") ?? urls.get(raw.display_key ?? "") ?? urls.get(raw.storage_key) ?? null,
+  thumbUrl:
+    urls.get(raw.thumb_key ?? "") ??
+    urls.get(raw.display_key ?? "") ??
+    urls.get(raw.storage_key) ??
+    null,
   displayUrl: urls.get(raw.display_key ?? "") ?? urls.get(raw.storage_key) ?? null,
 });
 
@@ -108,7 +107,10 @@ export const listMedia = createServerFn({ method: "GET" })
     if (search) query = query.or(`title.ilike.%${search}%,tags.cs.{${search.toLowerCase()}}`);
 
     if (data.usage === "unused") {
-      const { data: used } = await caller.supabase.from("media_usages").select("asset_id").limit(5000);
+      const { data: used } = await caller.supabase
+        .from("media_usages")
+        .select("asset_id")
+        .limit(5000);
       const ids = [...new Set((used ?? []).map((row) => row.asset_id as string))];
       if (ids.length > 0) query = query.not("id", "in", `(${ids.join(",")})`);
     }
@@ -118,7 +120,9 @@ export const listMedia = createServerFn({ method: "GET" })
 
     const urls = await signUrls(
       caller,
-      rows.flatMap((row) => keysOf((row.media_versions ?? []) as RawVersion[]).filter(Boolean) as string[]),
+      rows.flatMap(
+        (row) => keysOf((row.media_versions ?? []) as RawVersion[]).filter(Boolean) as string[],
+      ),
     );
     return { ok: true, total: count ?? 0, rows: rows.map((row) => toItem(row, urls)) };
   });
@@ -136,7 +140,8 @@ export const getMedia = createServerFn({ method: "GET" })
       .maybeSingle();
 
     if (error) return fail(error, "Não foi possível carregar o ficheiro.");
-    if (!row || row.status === "deleting") return { ok: false, message: "Ficheiro não encontrado." };
+    if (!row || row.status === "deleting")
+      return { ok: false, message: "Ficheiro não encontrado." };
 
     const rawVersions = (row.media_versions ?? []) as RawVersion[];
     const urls = await signUrls(caller, keysOf(rawVersions).filter(Boolean) as string[]);
@@ -158,13 +163,11 @@ export const getMedia = createServerFn({ method: "GET" })
       versions: [...rawVersions]
         .sort((a, b) => b.version_number - a.version_number)
         .map((version) => toVersion(version, urls)),
-      usages: (usages ?? []).map(
-        (usage): MediaUsage => ({
-          kind: usage.kind as UsageKind,
-          refId: usage.ref_id as string,
-          label: usage.label as string,
-        }),
-      ),
+      usages: (usages ?? []).map((usage): MediaUsage => ({
+        kind: usage.kind as UsageKind,
+        refId: usage.ref_id as string,
+        label: usage.label as string,
+      })),
       originalUrl: newest ? (original.get(newest.storage_key) ?? null) : null,
     };
   });
@@ -457,4 +460,3 @@ export const cleanupAbandonedUploads = createServerFn({ method: "POST" }).handle
     return { ok: true, removed: list.length / 3 };
   },
 );
-

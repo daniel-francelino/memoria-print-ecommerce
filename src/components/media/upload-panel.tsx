@@ -83,7 +83,8 @@ export function UploadPanel({
                 <span className="min-w-0">
                   <span className="block truncate text-foreground">{item.file.name}</span>
                   <span className="block text-xs text-muted-foreground">
-                    {item.status === "queued" && `Pronto a carregar · ${formatBytes(item.file.size)}`}
+                    {item.status === "queued" &&
+                      `Pronto a carregar · ${formatBytes(item.file.size)}`}
                     {item.status === "uploading" && "A carregar e a verificar…"}
                     {item.status === "done" &&
                       (item.outcome?.reused
@@ -112,7 +113,11 @@ export function UploadPanel({
       <div className="flex flex-wrap gap-2">
         {queued.length > 0 ? (
           <Button type="button" disabled={busy} onClick={() => void run()}>
-            {busy ? "A carregar…" : queued.length === 1 ? "Carregar 1 ficheiro" : `Carregar ${queued.length} ficheiros`}
+            {busy
+              ? "A carregar…"
+              : queued.length === 1
+                ? "Carregar 1 ficheiro"
+                : `Carregar ${queued.length} ficheiros`}
           </Button>
         ) : null}
         {failed.some((item) => item.status === "failed") && !busy ? (

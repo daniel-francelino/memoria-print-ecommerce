@@ -163,7 +163,9 @@ export function ProductGallery({
 
               <div className="min-w-0 flex-1 space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="truncate text-sm font-medium text-foreground">{image.title}</span>
+                  <span className="truncate text-sm font-medium text-foreground">
+                    {image.title}
+                  </span>
                   {image.role === "primary" ? (
                     <Badge variant="secondary">
                       <Star className="mr-1 size-3" aria-hidden /> Principal
@@ -230,7 +232,9 @@ export function ProductGallery({
                       size="sm"
                       disabled={busy}
                       onClick={() =>
-                        setImages((current) => withPrimary(current.filter((_, position) => position !== index)))
+                        setImages((current) =>
+                          withPrimary(current.filter((_, position) => position !== index)),
+                        )
                       }
                     >
                       Retirar
@@ -250,7 +254,12 @@ export function ProductGallery({
           <Button type="button" disabled={busy} onClick={() => void save()}>
             {busy ? "A guardar…" : "Guardar galeria"}
           </Button>
-          <Button type="button" variant="outline" disabled={busy} onClick={() => setImages(initial)}>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={busy}
+            onClick={() => setImages(initial)}
+          >
             Descartar alterações
           </Button>
           <span className="text-xs text-muted-foreground">Alterações por guardar</span>

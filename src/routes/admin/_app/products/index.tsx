@@ -15,7 +15,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { MediaThumb } from "@/components/media/media-thumb";
 import { useListState } from "@/hooks/use-list-state";
+import { getProductThumbs } from "@/lib/media/links.functions";
+
 import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
@@ -77,6 +80,14 @@ function ProductsPage() {
       }),
     placeholderData: keepPreviousData,
   });
+
+  const { data: thumbs } = useQuery({
+    queryKey: ["product-thumbs", data?.ok ? data.rows.map((row) => row.id) : []],
+    queryFn: () =>
+      getProductThumbs({ data: { productIds: data?.ok ? data.rows.map((row) => row.id) : [] } }),
+    enabled: !!data?.ok && data.rows.length > 0,
+  });
+  const thumbOf = (id: string) => (thumbs?.ok ? thumbs.thumbs[id] : undefined);
 
   return (
     <div className="space-y-6">
@@ -162,22 +173,29 @@ function ProductsPage() {
               params={{ productId: product.id }}
               className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 transition-colors hover:bg-accent"
             >
-              <span className="min-w-0">
-                <span className="block font-medium text-foreground">{product.name}</span>
-                <span className="block text-sm text-muted-foreground">
-                  {[
-                    product.category?.name,
-                    product.collection?.name,
-                    offerLabels[product.offer],
-                    product.variantCount === null
-                      ? null
-                      : product.variantCount === 1
-                        ? "1 variação"
-                        : `${product.variantCount} variações`,
-                    priceText(product.priceRange),
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
+              <span className="flex min-w-0 items-center gap-3">
+                <MediaThumb
+                  url={thumbOf(product.id)}
+                  alt=""
+                  className="size-14 shrink-0 rounded-md"
+                />
+                <span className="min-w-0">
+                  <span className="block font-medium text-foreground">{product.name}</span>
+                  <span className="block text-sm text-muted-foreground">
+                    {[
+                      product.category?.name,
+                      product.collection?.name,
+                      offerLabels[product.offer],
+                      product.variantCount === null
+                        ? null
+                        : product.variantCount === 1
+                          ? "1 variação"
+                          : `${product.variantCount} variações`,
+                      priceText(product.priceRange),
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </span>
                 </span>
               </span>
               <Badge variant="outline">{productStatusLabels[product.status]}</Badge>

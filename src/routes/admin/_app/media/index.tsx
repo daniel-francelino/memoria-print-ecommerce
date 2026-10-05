@@ -66,9 +66,14 @@ function MediaPage() {
     setCleaning(true);
     const res = await cleanupAbandonedUploads();
     setCleaning(false);
-    if (!res.ok) return toast.error(res.message);
+    if (!res.ok) {
+      toast.error(res.message);
+      return;
+    }
     toast.success(
-      res.removed === 0 ? "Não há uploads abandonados." : `${res.removed} uploads abandonados removidos.`,
+      res.removed === 0
+        ? "Não há uploads abandonados."
+        : `${res.removed} uploads abandonados removidos.`,
     );
   }
 
@@ -138,7 +143,11 @@ function MediaPage() {
       />
 
       {isLoading ? (
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6" role="status" aria-label="A carregar">
+        <ul
+          className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6"
+          role="status"
+          aria-label="A carregar"
+        >
           {Array.from({ length: 12 }, (_, index) => (
             <li key={index}>
               <Skeleton className="aspect-square w-full rounded-lg" />

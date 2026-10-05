@@ -15,7 +15,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { MediaThumb } from "@/components/media/media-thumb";
 import { useListState } from "@/hooks/use-list-state";
+import { getVariantThumbs } from "@/lib/media/links.functions";
+
 import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
@@ -53,6 +56,14 @@ function VariantsPage() {
       }),
     placeholderData: keepPreviousData,
   });
+
+  const { data: thumbs } = useQuery({
+    queryKey: ["variant-thumbs", data?.ok ? data.rows.map((row) => row.id) : []],
+    queryFn: () =>
+      getVariantThumbs({ data: { variantIds: data?.ok ? data.rows.map((row) => row.id) : [] } }),
+    enabled: !!data?.ok && data.rows.length > 0,
+  });
+  const thumbOf = (id: string) => (thumbs?.ok ? thumbs.thumbs[id] : undefined);
 
   const seeCosts = data?.ok ? data.canSeeCosts : false;
 
@@ -122,15 +133,22 @@ function VariantsPage() {
               params={{ variantId: variant.id }}
               className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 transition-colors hover:bg-accent"
             >
-              <span className="min-w-0">
-                <span className="block font-medium text-foreground">
-                  {variant.productName} · {variant.label}
-                </span>
-                <span className="block text-sm text-muted-foreground">
-                  {variant.sku} · {supplyLabels[variant.supply]}
-                  {variant.supply === "made_to_order" && variant.leadTimeDays
-                    ? ` (${variant.leadTimeDays} dias úteis)`
-                    : ""}
+              <span className="flex min-w-0 items-center gap-3">
+                <MediaThumb
+                  url={thumbOf(variant.id)}
+                  alt=""
+                  className="size-14 shrink-0 rounded-md"
+                />
+                <span className="min-w-0">
+                  <span className="block font-medium text-foreground">
+                    {variant.productName} · {variant.label}
+                  </span>
+                  <span className="block text-sm text-muted-foreground">
+                    {variant.sku} · {supplyLabels[variant.supply]}
+                    {variant.supply === "made_to_order" && variant.leadTimeDays
+                      ? ` (${variant.leadTimeDays} dias úteis)`
+                      : ""}
+                  </span>
                 </span>
               </span>
               <span className="flex items-center gap-3">

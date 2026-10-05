@@ -1,11 +1,6 @@
 import { useCallback, useRef, useState } from "react";
 
-import {
-  MAX_FILE_BYTES,
-  MAX_FILES_PER_UPLOAD,
-  formatBytes,
-  isImageMime,
-} from "@/lib/media/limits";
+import { MAX_FILE_BYTES, MAX_FILES_PER_UPLOAD, formatBytes, isImageMime } from "@/lib/media/limits";
 import { cancelUpload, confirmUpload, createUploadSessions } from "@/lib/media/media.functions";
 import { makeDerivative } from "@/lib/media/resize";
 import type { UploadOutcome, UploadTicket } from "@/lib/media/types";
@@ -89,9 +84,14 @@ export const useMediaUpload = () => {
 
       // Copies are optional: without them the original is shown.
       if (thumb) {
-        await storage.uploadToSignedUrl(ticket.uploads.thumb.path, ticket.uploads.thumb.token, thumb, {
-          contentType: thumb.type || "image/webp",
-        });
+        await storage.uploadToSignedUrl(
+          ticket.uploads.thumb.path,
+          ticket.uploads.thumb.token,
+          thumb,
+          {
+            contentType: thumb.type || "image/webp",
+          },
+        );
       }
       if (display) {
         await storage.uploadToSignedUrl(
@@ -154,7 +154,10 @@ export const useMediaUpload = () => {
         return [];
       }
 
-      const queue = queued.map((item, index) => ({ item, ticket: sessions.tickets[index] as UploadTicket }));
+      const queue = queued.map((item, index) => ({
+        item,
+        ticket: sessions.tickets[index] as UploadTicket,
+      }));
       const workers = Array.from({ length: Math.min(CONCURRENCY, queue.length) }, async () => {
         for (let next = queue.shift(); next; next = queue.shift()) {
           await uploadOne(next.item, next.ticket);

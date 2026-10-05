@@ -28,15 +28,23 @@ type RawVersion = {
   media_assets: { title: string } | { title: string }[] | null;
 };
 
-const VERSION = "media_versions(id, asset_id, thumb_key, display_key, storage_key, width, height, media_assets(title))";
+const VERSION =
+  "media_versions(id, asset_id, thumb_key, display_key, storage_key, width, height, media_assets(title))";
 
 const one = <T>(value: T | T[] | null | undefined): T | null =>
   (Array.isArray(value) ? value[0] : value) ?? null;
 
-const keysOf = (version: RawVersion) => [version.thumb_key, version.display_key, version.storage_key];
+const keysOf = (version: RawVersion) => [
+  version.thumb_key,
+  version.display_key,
+  version.storage_key,
+];
 
 const thumb = (version: RawVersion, urls: Map<string, string>) =>
-  urls.get(version.thumb_key ?? "") ?? urls.get(version.display_key ?? "") ?? urls.get(version.storage_key) ?? null;
+  urls.get(version.thumb_key ?? "") ??
+  urls.get(version.display_key ?? "") ??
+  urls.get(version.storage_key) ??
+  null;
 
 const display = (version: RawVersion, urls: Map<string, string>) =>
   urls.get(version.display_key ?? "") ?? urls.get(version.storage_key) ?? null;
@@ -56,7 +64,9 @@ export const getProductGallery = createServerFn({ method: "GET" })
       .order("sort_order");
     if (error) return fail(error, "Não foi possível carregar as imagens.");
 
-    const versions = rows.map((row) => one(row.media_versions as unknown as RawVersion | RawVersion[]));
+    const versions = rows.map((row) =>
+      one(row.media_versions as unknown as RawVersion | RawVersion[]),
+    );
     const urls = await signUrls(
       caller,
       versions.flatMap((version) => (version ? keysOf(version) : [])),
@@ -120,7 +130,9 @@ export const getProductThumbs = createServerFn({ method: "GET" })
       .in("product_id", data.productIds);
     if (error) return fail(error);
 
-    const versions = rows.map((row) => one(row.media_versions as unknown as RawVersion | RawVersion[]));
+    const versions = rows.map((row) =>
+      one(row.media_versions as unknown as RawVersion | RawVersion[]),
+    );
     const urls = await signUrls(
       caller,
       versions.flatMap((version) => (version ? [version.thumb_key, version.storage_key] : [])),
@@ -196,7 +208,9 @@ export const getCollectionThumbs = createServerFn({ method: "GET" })
       .in("collection_id", data.collectionIds);
     if (error) return fail(error);
 
-    const versions = rows.map((row) => one(row.media_versions as unknown as RawVersion | RawVersion[]));
+    const versions = rows.map((row) =>
+      one(row.media_versions as unknown as RawVersion | RawVersion[]),
+    );
     const urls = await signUrls(
       caller,
       versions.flatMap((version) => (version ? [version.thumb_key, version.storage_key] : [])),
@@ -244,8 +258,12 @@ export const getVariantImage = createServerFn({ method: "GET" })
             .maybeSingle()
         : { data: null };
 
-      const ownVersion = own ? one(own.media_versions as unknown as RawVersion | RawVersion[]) : null;
-      const mainVersion = main ? one(main.media_versions as unknown as RawVersion | RawVersion[]) : null;
+      const ownVersion = own
+        ? one(own.media_versions as unknown as RawVersion | RawVersion[])
+        : null;
+      const mainVersion = main
+        ? one(main.media_versions as unknown as RawVersion | RawVersion[])
+        : null;
       const urls = await signUrls(caller, [
         ...(ownVersion ? keysOf(ownVersion) : []),
         ...(mainVersion ? keysOf(mainVersion) : []),
@@ -294,7 +312,10 @@ export const getVariantThumbs = createServerFn({ method: "GET" })
     if (data.variantIds.length === 0) return { ok: true, thumbs: {} };
 
     const [own, variants] = await Promise.all([
-      caller.supabase.from("variant_images").select(`variant_id, ${VERSION}`).in("variant_id", data.variantIds),
+      caller.supabase
+        .from("variant_images")
+        .select(`variant_id, ${VERSION}`)
+        .in("variant_id", data.variantIds),
       caller.supabase.from("product_variants").select("id, product_id").in("id", data.variantIds),
     ]);
     if (own.error) return fail(own.error);
@@ -308,9 +329,13 @@ export const getVariantThumbs = createServerFn({ method: "GET" })
           .in("product_id", productIds)
       : { data: [] as Record<string, unknown>[] };
 
-    const ownVersions = own.data.map((row) => one(row.media_versions as unknown as RawVersion | RawVersion[]));
+    const ownVersions = own.data.map((row) =>
+      one(row.media_versions as unknown as RawVersion | RawVersion[]),
+    );
     const mainRows = (mains.data ?? []) as Record<string, unknown>[];
-    const mainVersions = mainRows.map((row) => one(row["media_versions"] as RawVersion | RawVersion[]));
+    const mainVersions = mainRows.map((row) =>
+      one(row["media_versions"] as RawVersion | RawVersion[]),
+    );
 
     const urls = await signUrls(
       caller,
