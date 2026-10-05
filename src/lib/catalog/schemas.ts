@@ -73,6 +73,15 @@ export const moveSchema = z.object({
   id,
   direction: z.enum(["up", "down"]),
 });
+export const reorderSchema = z.object({
+  kind: z.enum(["attribute", "option"]),
+  parentId: id,
+  orderedIds: z
+    .array(id)
+    .min(1)
+    .max(100)
+    .refine((ids) => new Set(ids).size === ids.length),
+});
 
 // Collections -----------------------------------------------------------------
 

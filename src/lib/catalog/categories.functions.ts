@@ -8,6 +8,7 @@ import {
   idSchema,
   listCategoriesSchema,
   moveSchema,
+  reorderSchema,
   saveAttributeSchema,
   saveOptionSchema,
   setStatusSchema,
@@ -385,6 +386,40 @@ export const moveItem = createServerFn({ method: "POST" })
         .from(table)
         .update({ sort_order: position + 1 })
         .eq("id", id);
+      if (updateError) return fail(updateError);
+    }
+    return { ok: true };
+  });
+
+/** Persists a drag-and-drop order after confirming all submitted rows share the same parent. */
+export const reorderItems = createServerFn({ method: "POST" })
+  .validator(reorderSchema)
+  .handler(async ({ data }): Promise<Result> => {
+    const caller = await requireActionServer("categories.update");
+    if (!caller) return denied;
+
+    const table = data.kind === "attribute" ? "product_attributes" : "product_attribute_options";
+    const parentColumn = data.kind === "attribute" ? "category_id" : "attribute_id";
+    const { data: siblings, error } = await caller.supabase
+      .from(table)
+      .select("id")
+      .eq(parentColumn, data.parentId);
+    if (error) return fail(error);
+
+    const siblingIds = new Set(siblings.map((row) => row.id as string));
+    if (
+      siblingIds.size !== data.orderedIds.length ||
+      data.orderedIds.some((id) => !siblingIds.has(id))
+    ) {
+      return { ok: false, message: "A lista foi alterada. Atualize a página e tente novamente." };
+    }
+
+    for (const [position, id] of data.orderedIds.entries()) {
+      const { error: updateError } = await caller.supabase
+        .from(table)
+        .update({ sort_order: position + 1 })
+        .eq("id", id)
+        .eq(parentColumn, data.parentId);
       if (updateError) return fail(updateError);
     }
     return { ok: true };

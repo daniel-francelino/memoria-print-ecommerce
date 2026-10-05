@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
 import { Pencil, Plus, Save, Shapes, Trash2, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
@@ -72,6 +72,7 @@ const columns: DataTableColumn<Category>[] = [
 ];
 
 function CategoriesPage() {
+  const router = useRouter();
   const auth = useAuth();
   const queryClient = useQueryClient();
   const list = useListState<Tab>("active");
@@ -140,7 +141,16 @@ function CategoriesPage() {
   function rowActions(): DataTableAction<Category>[] {
     const actions: DataTableAction<Category>[] = [];
     if (can(auth, "categories.update"))
-      actions.push({ id: "edit", label: "Editar", icon: Pencil, onSelect: openEditor });
+      actions.push({
+        id: "edit",
+        label: "Editar",
+        icon: Pencil,
+        onSelect: (category) =>
+          void router.navigate({
+            to: "/admin/categories/$categoryId",
+            params: { categoryId: category.id },
+          }),
+      });
     if (can(auth, "categories.delete"))
       actions.push({
         id: "delete",
@@ -279,7 +289,7 @@ function CategoriesPage() {
                 disabled={formState.busy || (!!editor?.category && !formState.dirty)}
               >
                 <Save aria-hidden="true" />
-                {formState.busy ? "A guardar…" : "Guardar"}
+                {formState.busy ? "A salvar…" : "Salvar"}
               </Button>
             </div>
           </SheetFooter>

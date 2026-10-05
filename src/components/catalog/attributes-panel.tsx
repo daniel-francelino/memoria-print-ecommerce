@@ -1,6 +1,6 @@
 import { useRouter } from "@tanstack/react-router";
-import { ArrowDown, ArrowUp } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { ArrowDown, ArrowUp, GripVertical, Plus, Save } from "lucide-react";
+import { useState, type DragEvent, type FormEvent, type HTMLAttributes } from "react";
 import { toast } from "sonner";
 
 import { Field, FormError } from "@/components/admin/auth-shell";
@@ -14,6 +14,7 @@ import {
   deleteAttribute,
   deleteOption,
   moveItem,
+  reorderItems,
   saveAttribute,
   saveOption,
   setAttributeStatus,
@@ -25,6 +26,77 @@ import { activeStatusLabels, type Attribute, type AttributeOption } from "@/lib/
 const MAX_ATTRIBUTES = 6;
 
 type Outcome = { ok: true } | { ok: false; message: string };
+type DragProps = Pick<
+  HTMLAttributes<HTMLLIElement>,
+  "draggable" | "onDragStart" | "onDragOver" | "onDrop" | "onDragEnd"
+>;
+
+function useDragReorder(
+  kind: "attribute" | "option",
+  parentId: string,
+  items: { id: string }[],
+  enabled: boolean,
+) {
+  const router = useRouter();
+  const [draggingId, setDraggingId] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  function props(id: string): DragProps {
+    return {
+      draggable: enabled && items.length > 1,
+      onDragStart: (event: DragEvent<HTMLLIElement>) => {
+        event.stopPropagation();
+        if (!enabled || items.length < 2) return;
+        setDraggingId(id);
+        event.dataTransfer.effectAllowed = "move";
+        event.dataTransfer.setData("text/plain", id);
+      },
+      onDragOver: (event: DragEvent<HTMLLIElement>) => {
+        if (draggingId) {
+          event.preventDefault();
+          event.dataTransfer.dropEffect = "move";
+        }
+      },
+      onDrop: (event: DragEvent<HTMLLIElement>) => {
+        event.stopPropagation();
+        event.preventDefault();
+        const sourceId = draggingId ?? event.dataTransfer.getData("text/plain");
+        setDraggingId(null);
+        if (!enabled || !sourceId || sourceId === id || busy) return;
+
+        const orderedIds = items.map((item) => item.id);
+        const from = orderedIds.indexOf(sourceId);
+        const to = orderedIds.indexOf(id);
+        if (from < 0 || to < 0) return;
+        orderedIds.splice(from, 1);
+        orderedIds.splice(to, 0, sourceId);
+
+        void (async () => {
+          setBusy(true);
+          try {
+            const result = await reorderItems({ data: { kind, parentId, orderedIds } });
+            if (!result.ok) {
+              toast.error(result.message);
+              return;
+            }
+            toast.success("Ordem atualizada.");
+            await router.invalidate();
+          } catch {
+            toast.error("Não foi possível alterar a ordem. Verifique a ligação e tente novamente.");
+          } finally {
+            setBusy(false);
+          }
+        })();
+      },
+      onDragEnd: (event: DragEvent<HTMLLIElement>) => {
+        event.stopPropagation();
+        setDraggingId(null);
+      },
+    };
+  }
+
+  return { props, draggingId };
+}
 
 /** Runs a change, tells the user how it went and refreshes the page data. */
 function useChange() {
@@ -59,6 +131,7 @@ export function AttributesPanel({
   canEdit: boolean;
 }) {
   const [adding, setAdding] = useState(false);
+  const attributeDrag = useDragReorder("attribute", categoryId, attributes, canEdit);
 
   return (
     <section aria-labelledby="attributes-title" className="space-y-4">
@@ -69,10 +142,12 @@ export function AttributesPanel({
           </h2>
           <p className="text-sm text-muted-foreground">
             Cada variação de um produto escolhe uma opção por atributo (por exemplo, tamanho A4).
+            {canEdit ? " Arraste os itens para mudar a posição ou use as setas." : ""}
           </p>
         </div>
         {canEdit && !adding && attributes.length < MAX_ATTRIBUTES ? (
           <Button variant="outline" onClick={() => setAdding(true)}>
+            <Plus aria-hidden="true" />
             Novo atributo
           </Button>
         ) : null}
@@ -97,6 +172,8 @@ export function AttributesPanel({
               canEdit={canEdit}
               isFirst={index === 0}
               isLast={index === attributes.length - 1}
+              dragProps={attributeDrag.props(attribute.id)}
+              isDragging={attributeDrag.draggingId === attribute.id}
             />
           ))}
         </ul>
@@ -115,20 +192,28 @@ function AttributeCard({
   canEdit,
   isFirst,
   isLast,
+  dragProps,
+  isDragging,
 }: {
   attribute: Attribute;
   canEdit: boolean;
   isFirst: boolean;
   isLast: boolean;
+  dragProps: DragProps;
+  isDragging: boolean;
 }) {
   const change = useChange();
   const [editing, setEditing] = useState(false);
   const [addingOption, setAddingOption] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const inactive = attribute.status === "inactive";
+  const optionDrag = useDragReorder("option", attribute.id, attribute.options, canEdit);
 
   return (
-    <li className="rounded-2xl border border-border bg-card p-4">
+    <li
+      {...dragProps}
+      className={`rounded-2xl border border-border bg-card p-4 ${isDragging ? "opacity-50" : ""}`}
+    >
       {editing ? (
         <AttributeForm
           categoryId={attribute.categoryId}
@@ -137,11 +222,19 @@ function AttributeCard({
         />
       ) : (
         <div className="flex flex-wrap items-start justify-between gap-2">
-          <div className="min-w-0">
-            <h3 className="font-medium text-foreground">{attribute.name}</h3>
-            <div className="mt-1 flex flex-wrap gap-2">
-              <Badge variant="outline">{activeStatusLabels[attribute.status]}</Badge>
-              {attribute.required ? <Badge variant="secondary">Obrigatório</Badge> : null}
+          <div className="flex min-w-0 items-start gap-2">
+            {canEdit ? (
+              <GripVertical
+                className="mt-0.5 size-4 shrink-0 cursor-grab text-muted-foreground active:cursor-grabbing"
+                aria-hidden="true"
+              />
+            ) : null}
+            <div className="min-w-0">
+              <h3 className="font-medium text-foreground">{attribute.name}</h3>
+              <div className="mt-1 flex flex-wrap gap-2">
+                <Badge variant="outline">{activeStatusLabels[attribute.status]}</Badge>
+                {attribute.required ? <Badge variant="secondary">Obrigatório</Badge> : null}
+              </div>
             </div>
           </div>
 
@@ -194,6 +287,8 @@ function AttributeCard({
               canEdit={canEdit}
               isFirst={index === 0}
               isLast={index === attribute.options.length - 1}
+              dragProps={optionDrag.props(option.id)}
+              isDragging={optionDrag.draggingId === option.id}
             />
           ))
         )}
@@ -286,11 +381,15 @@ function OptionRow({
   canEdit,
   isFirst,
   isLast,
+  dragProps,
+  isDragging,
 }: {
   option: AttributeOption;
   canEdit: boolean;
   isFirst: boolean;
   isLast: boolean;
+  dragProps: DragProps;
+  isDragging: boolean;
 }) {
   const change = useChange();
   const [editing, setEditing] = useState(false);
@@ -299,7 +398,7 @@ function OptionRow({
 
   if (editing) {
     return (
-      <li className="rounded-lg border border-border bg-background p-3">
+      <li {...dragProps} className="rounded-lg border border-border bg-background p-3">
         <OptionForm
           attributeId={option.attributeId}
           option={option}
@@ -310,8 +409,19 @@ function OptionRow({
   }
 
   return (
-    <li className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-background px-3 py-2">
+    <li
+      {...dragProps}
+      className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-background px-3 py-2 ${
+        isDragging ? "opacity-50" : ""
+      }`}
+    >
       <span className="flex min-w-0 items-center gap-2 text-sm">
+        {canEdit ? (
+          <GripVertical
+            className="size-4 shrink-0 cursor-grab text-muted-foreground active:cursor-grabbing"
+            aria-hidden="true"
+          />
+        ) : null}
         {option.swatch ? (
           <span
             className="size-4 shrink-0 rounded-full border border-border"
@@ -444,7 +554,8 @@ function AttributeForm({
       <FormError message={form.error} />
       <div className="flex gap-2">
         <Button type="submit" disabled={form.busy}>
-          {form.busy ? "A guardar…" : "Guardar"}
+          <Save aria-hidden="true" />
+          {form.busy ? "A salvar…" : "Salvar"}
         </Button>
         <Button type="button" variant="outline" disabled={form.busy} onClick={onDone}>
           Cancelar
@@ -522,7 +633,8 @@ function OptionForm({
       <FormError message={form.error} />
       <div className="flex gap-2">
         <Button type="submit" disabled={form.busy}>
-          {form.busy ? "A guardar…" : "Guardar"}
+          <Save aria-hidden="true" />
+          {form.busy ? "A salvar…" : "Salvar"}
         </Button>
         <Button type="button" variant="outline" disabled={form.busy} onClick={onDone}>
           Cancelar

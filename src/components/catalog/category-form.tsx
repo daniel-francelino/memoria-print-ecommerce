@@ -1,4 +1,5 @@
 import { useRouter } from "@tanstack/react-router";
+import { Save } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -138,7 +139,8 @@ export function CategoryForm({
       <FormError message={form.error} />
       {!id && !readOnly ? (
         <Button type="submit" disabled={form.busy || (!!category && !dirty)}>
-          {form.busy ? "A guardar…" : "Guardar"}
+          <Save aria-hidden="true" />
+          {form.busy ? "A salvar…" : "Salvar"}
         </Button>
       ) : null}
     </form>

@@ -9,6 +9,7 @@ import { FileQuestion, TriangleAlert } from "lucide-react";
 
 import { AppSidebar } from "@/components/admin/app-sidebar";
 import { EmptyState } from "@/components/admin/empty-state";
+import { AppBreadcrumbs, BreadcrumbProvider } from "@/components/admin/page-header";
 import { NotificationBell } from "@/components/notifications/notification-bell";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -49,35 +50,37 @@ function AdminLayout() {
   useSessionWatch();
 
   return (
-    <SidebarProvider>
-      <a
-        href="#main-content"
-        className="sr-only z-50 rounded-md bg-primary px-3 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
-      >
-        Saltar para o conteúdo
-      </a>
-
-      <AppSidebar auth={auth} counters={{ pendingUsers: pending }} />
-
-      <SidebarInset>
-        <header className="sticky top-0 z-10 flex h-14 items-center gap-2 border-b border-border bg-background/95 px-4 backdrop-blur">
-          <SidebarTrigger aria-label="Abrir ou fechar a barra lateral" />
-          <Separator orientation="vertical" className="h-5" />
-          <div className="flex-1" />
-          <NotificationBell />
-        </header>
-
-        <main
-          id="main-content"
-          tabIndex={-1}
-          className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 outline-none sm:px-6 sm:py-8"
+    <BreadcrumbProvider>
+      <SidebarProvider>
+        <a
+          href="#main-content"
+          className="sr-only z-50 rounded-md bg-primary px-3 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
         >
-          <Outlet />
-        </main>
-      </SidebarInset>
+          Saltar para o conteúdo
+        </a>
 
-      <Toaster position="top-right" />
-    </SidebarProvider>
+        <AppSidebar auth={auth} counters={{ pendingUsers: pending }} />
+
+        <SidebarInset>
+          <header className="sticky top-0 z-10 flex h-14 items-center gap-2 border-b border-border bg-background/95 px-4 backdrop-blur">
+            <SidebarTrigger aria-label="Abrir ou fechar a barra lateral" />
+            <Separator orientation="vertical" className="h-5" />
+            <AppBreadcrumbs />
+            <NotificationBell />
+          </header>
+
+          <main
+            id="main-content"
+            tabIndex={-1}
+            className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 outline-none sm:px-6 sm:py-8"
+          >
+            <Outlet />
+          </main>
+        </SidebarInset>
+
+        <Toaster position="top-right" />
+      </SidebarProvider>
+    </BreadcrumbProvider>
   );
 }
 
