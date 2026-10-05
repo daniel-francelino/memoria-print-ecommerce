@@ -1,0 +1,84 @@
+export type MediaStatus = "active" | "archived" | "deleting";
+export type UsageKind = "product" | "collection" | "variant";
+
+export const mediaStatusLabels: Record<MediaStatus, string> = {
+  active: "Ativo",
+  archived: "Arquivado",
+  deleting: "A eliminar",
+};
+
+export const usageKindLabels: Record<UsageKind, string> = {
+  product: "Produto",
+  collection: "Coleção (capa)",
+  variant: "Variação",
+};
+
+/** The binary of a file. URLs are temporary (signed) and never part of the identity. */
+export type MediaVersionInfo = {
+  id: string;
+  versionNumber: number;
+  mime: string;
+  sizeBytes: number;
+  width: number;
+  height: number;
+  originalName: string | null;
+  createdAt: string;
+  thumbUrl: string | null;
+  displayUrl: string | null;
+};
+
+export type MediaItem = {
+  id: string;
+  title: string;
+  status: MediaStatus;
+  tags: string[];
+  createdAt: string;
+  /** Latest version; `null` only if the asset has none. */
+  version: MediaVersionInfo | null;
+};
+
+export type MediaUsage = { kind: UsageKind; refId: string; label: string };
+
+export type MediaDetail = {
+  item: MediaItem;
+  versions: MediaVersionInfo[];
+  usages: MediaUsage[];
+  /** Short-lived link to download the original. */
+  originalUrl: string | null;
+};
+
+/** One image of a product gallery. */
+export type GalleryImage = {
+  versionId: string;
+  assetId: string;
+  title: string;
+  role: "primary" | "gallery";
+  alt: string;
+  caption: string;
+  width: number;
+  height: number;
+  thumbUrl: string | null;
+  displayUrl: string | null;
+};
+
+/** The single image of a collection cover or a variation. */
+export type SingleImage = {
+  versionId: string;
+  assetId: string;
+  title: string;
+  alt: string;
+  thumbUrl: string | null;
+  displayUrl: string | null;
+};
+
+/** What the browser needs to upload one file straight to the private bucket. */
+export type UploadTicket = {
+  sessionId: string;
+  uploads: {
+    original: { path: string; token: string };
+    thumb: { path: string; token: string };
+    display: { path: string; token: string };
+  };
+};
+
+export type UploadOutcome = { assetId: string; versionId: string; reused: boolean };

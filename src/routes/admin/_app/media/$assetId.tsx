@@ -1,0 +1,307 @@
+import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
+import { Download } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { toast } from "sonner";
+
+import { Field, FormError } from "@/components/admin/auth-shell";
+import { ConfirmDialog } from "@/components/admin/confirm-dialog";
+import { EmptyState } from "@/components/admin/empty-state";
+import { PageHeader } from "@/components/admin/page-header";
+import { PageSkeleton } from "@/components/admin/skeletons";
+import { MediaThumb } from "@/components/media/media-thumb";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { useFormSubmit } from "@/hooks/use-form-submit";
+import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
+import { can } from "@/lib/auth/actions";
+import { requireAction } from "@/lib/auth/guards";
+import { adminHead } from "@/lib/auth/head";
+import { useAuth } from "@/lib/auth/use-auth";
+import { formatBytes } from "@/lib/media/limits";
+import { deleteMedia, getMedia, setMediaStatus, updateMedia } from "@/lib/media/media.functions";
+import { updateMediaSchema } from "@/lib/media/schemas";
+import { mediaStatusLabels, usageKindLabels, type MediaDetail, type UsageKind } from "@/lib/media/types";
+import { formatDateTime } from "@/lib/format";
+
+export const Route = createFileRoute("/admin/_app/media/$assetId")({
+  head: adminHead("Ficheiro"),
+  beforeLoad: ({ context }) => requireAction(context, "media.view"),
+  loader: ({ params }) => getMedia({ data: { id: params.assetId } }),
+  pendingComponent: () => <PageSkeleton />,
+  component: MediaDetailPage,
+});
+
+function MediaDetailPage() {
+  const result = Route.useLoaderData();
+
+  if (!result.ok) {
+    return (
+      <EmptyState
+        title="Ficheiro indisponível"
+        description={result.message}
+        action={
+          <Button asChild>
+            <Link to="/admin/media">Voltar à biblioteca</Link>
+          </Button>
+        }
+      />
+    );
+  }
+
+  const { item, versions, usages, originalUrl } = result;
+  const version = item.version;
+
+  return (
+    <div className="max-w-4xl space-y-8">
+      <PageHeader
+        title={item.title}
+        breadcrumbs={[
+          { label: "Catálogo" },
+          { label: "Biblioteca multimédia", to: "/admin/media" },
+          { label: item.title },
+        ]}
+        actions={
+          <>
+            <Badge variant="outline">{mediaStatusLabels[item.status]}</Badge>
+            {originalUrl ? (
+              <Button asChild variant="outline" size="sm">
+                <a href={originalUrl} download>
+                  <Download aria-hidden /> Descarregar original
+                </a>
+              </Button>
+            ) : null}
+          </>
+        }
+      />
+
+      <div className="grid gap-6 md:grid-cols-[1fr_20rem]">
+        <MediaThumb
+          url={version?.displayUrl}
+          alt={item.title}
+          fit="contain"
+          className="min-h-64 w-full rounded-2xl border border-border"
+        />
+
+        <div className="space-y-6">
+          <MetadataForm item={item} />
+
+          {version ? (
+            <dl className="space-y-1 rounded-2xl border border-border bg-card p-4 text-sm">
+              <Row label="Tipo" value={version.mime} />
+              <Row label="Dimensões" value={`${version.width} × ${version.height} px`} />
+              <Row label="Tamanho" value={formatBytes(version.sizeBytes)} />
+              <Row label="Carregado em" value={formatDateTime(version.createdAt)} />
+              <Row label="Versões" value={String(versions.length)} />
+            </dl>
+          ) : null}
+        </div>
+      </div>
+
+      <UsagePanel usages={usages} />
+      <StatusPanel item={item} used={usages.length > 0} />
+    </div>
+  );
+}
+
+function Row({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex justify-between gap-3">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className="text-right text-foreground">{value}</dd>
+    </div>
+  );
+}
+
+function MetadataForm({ item }: { item: MediaDetail["item"] }) {
+  const auth = useAuth();
+  const router = useRouter();
+  const form = useFormSubmit();
+  const canUpdate = can(auth, "media.update");
+  const [title, setTitle] = useState(item.title);
+  const [tags, setTags] = useState(item.tags.join(", "));
+
+  const dirty = title.trim() !== item.title || tags.trim() !== item.tags.join(", ");
+  useUnsavedChanges(dirty);
+
+  function onSubmit(event: FormEvent) {
+    event.preventDefault();
+    void form.submit(
+      updateMediaSchema,
+      {
+        id: item.id,
+        title,
+        tags: tags
+          .split(",")
+          .map((tag) => tag.trim())
+          .filter(Boolean),
+      },
+      (data) => updateMedia({ data }),
+      async () => {
+        toast.success("Ficheiro guardado.");
+        await router.invalidate();
+      },
+    );
+  }
+
+  return (
+    <form
+      ref={form.formRef}
+      onSubmit={onSubmit}
+      noValidate
+      className="space-y-3 rounded-2xl border border-border bg-card p-4"
+    >
+      <Field
+        id="media-title"
+        label="Título"
+        required
+        error={form.errors["title"]}
+        value={title}
+        disabled={!canUpdate || form.busy}
+        maxLength={120}
+        onChange={(event) => setTitle(event.target.value)}
+      />
+      <Field
+        id="media-tags"
+        label="Etiquetas"
+        hint="Separadas por vírgulas (até 10)."
+        error={form.errors["tags"]}
+        value={tags}
+        disabled={!canUpdate || form.busy}
+        onChange={(event) => setTags(event.target.value)}
+      />
+      <FormError message={form.error} />
+      {canUpdate ? (
+        <Button type="submit" disabled={form.busy || !dirty}>
+          {form.busy ? "A guardar…" : "Guardar"}
+        </Button>
+      ) : null}
+    </form>
+  );
+}
+
+function UsagePanel({ usages }: { usages: MediaDetail["usages"] }) {
+  const route = (kind: UsageKind, id: string) =>
+    kind === "product"
+      ? { to: "/admin/products/$productId" as const, params: { productId: id } }
+      : kind === "collection"
+        ? { to: "/admin/collections/$collectionId" as const, params: { collectionId: id } }
+        : { to: "/admin/variants/$variantId" as const, params: { variantId: id } };
+
+  return (
+    <section aria-labelledby="media-usage" className="space-y-3">
+      <h2 id="media-usage" className="font-display text-xl text-foreground">
+        Utilizado em
+      </h2>
+      {usages.length === 0 ? (
+        <p className="text-sm text-muted-foreground">
+          Este ficheiro não tem utilizações visíveis para o seu perfil.
+        </p>
+      ) : (
+        <ul className="space-y-2">
+          {usages.map((usage) => {
+            const target = route(usage.kind, usage.refId);
+            return (
+              <li key={`${usage.kind}-${usage.refId}`}>
+                <Link
+                  {...(target as never)}
+                  className="flex items-center justify-between gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm transition-colors hover:bg-accent"
+                >
+                  <span className="text-foreground">{usage.label}</span>
+                  <span className="text-muted-foreground">{usageKindLabels[usage.kind]}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function StatusPanel({ item, used }: { item: MediaDetail["item"]; used: boolean }) {
+  const auth = useAuth();
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [confirm, setConfirm] = useState<"archive" | "delete" | null>(null);
+
+  if (!can(auth, "media.delete")) return null;
+  const archived = item.status === "archived";
+
+  async function toggleArchive() {
+    setBusy(true);
+    const res = await setMediaStatus({ data: { id: item.id, status: archived ? "active" : "archived" } });
+    setBusy(false);
+    if (!res.ok) {
+      toast.error(res.message);
+      return false;
+    }
+    toast.success(archived ? "Ficheiro reativado." : "Ficheiro arquivado.");
+    await router.invalidate();
+    return true;
+  }
+
+  async function remove() {
+    setBusy(true);
+    const res = await deleteMedia({ data: { id: item.id } });
+    setBusy(false);
+    if (!res.ok) {
+      toast.error(res.message);
+      return false;
+    }
+    toast.success(`Ficheiro «${item.title}» eliminado.`);
+    await router.navigate({ to: "/admin/media" });
+    return true;
+  }
+
+  return (
+    <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
+      <h2 className="font-display text-xl text-foreground">Estado do ficheiro</h2>
+      <p className="text-sm text-muted-foreground">
+        {archived
+          ? "Arquivado: não aparece ao escolher imagens, mas as utilizações existentes mantêm-se."
+          : "Arquivar retira o ficheiro das novas seleções sem afetar onde já é usado."}
+        {used ? " Tem utilizações, por isso não pode ser eliminado." : ""}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <Button variant="outline" disabled={busy} onClick={() => setConfirm("archive")}>
+          {archived ? "Reativar ficheiro" : "Arquivar ficheiro"}
+        </Button>
+        <Button variant="outline" disabled={busy || used} onClick={() => setConfirm("delete")}>
+          Eliminar ficheiro
+        </Button>
+      </div>
+
+      <ConfirmDialog
+        open={confirm === "archive"}
+        onOpenChange={(open) => !open && setConfirm(null)}
+        destructive={!archived}
+        busy={busy}
+        title={archived ? "Reativar ficheiro?" : "Arquivar ficheiro?"}
+        description={
+          <p>
+            {archived
+              ? `«${item.title}» volta a aparecer ao escolher imagens.`
+              : `«${item.title}» deixa de aparecer ao escolher imagens. Onde já é usado, mantém-se.`}
+          </p>
+        }
+        confirmLabel={archived ? "Reativar" : "Arquivar"}
+        onConfirm={toggleArchive}
+      />
+      <ConfirmDialog
+        open={confirm === "delete"}
+        onOpenChange={(open) => !open && setConfirm(null)}
+        destructive
+        busy={busy}
+        title="Eliminar ficheiro?"
+        description={
+          <p>
+            «{item.title}» e todas as suas versões serão eliminados do armazenamento de forma
+            definitiva. Esta ação não pode ser desfeita.
+          </p>
+        }
+        confirmLabel="Eliminar ficheiro"
+        onConfirm={remove}
+      />
+    </section>
+  );
+}

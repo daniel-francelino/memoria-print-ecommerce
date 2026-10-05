@@ -1,0 +1,173 @@
+import { useRouter } from "@tanstack/react-router";
+import { useState } from "react";
+import { toast } from "sonner";
+
+import { FormError } from "@/components/admin/auth-shell";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
+import type { MediaItem, SingleImage } from "@/lib/media/types";
+
+import { MediaPicker } from "./media-picker";
+import { MediaThumb } from "./media-thumb";
+
+type Outcome = { ok: true } | { ok: false; message: string };
+
+/**
+ * A place that holds one image (collection cover, variation image): choose from the library,
+ * set the alternative text, save or remove. `fallback` is shown, labelled, while there is none.
+ */
+export function ImageSlot({
+  title,
+  description,
+  image,
+  fallback,
+  canEdit,
+  canPick,
+  onSave,
+}: {
+  title: string;
+  description: string;
+  image: SingleImage | null;
+  /** Image used instead while this place has none (e.g. the product's main image). */
+  fallback?: SingleImage | null;
+  canEdit: boolean;
+  /** The user may open the library (`media.view`). */
+  canPick: boolean;
+  onSave: (versionId: string | null, alt: string) => Promise<Outcome>;
+}) {
+  const router = useRouter();
+  const [picking, setPicking] = useState(false);
+  const [picked, setPicked] = useState<MediaItem | null>(null);
+  const [removed, setRemoved] = useState(false);
+  const [alt, setAlt] = useState(image?.alt ?? "");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const shownUrl = removed ? null : (picked?.version?.displayUrl ?? image?.displayUrl ?? null);
+  const hasImage = !removed && (picked !== null || image !== null);
+  const dirty = picked !== null || removed || (image !== null && alt !== image.alt);
+  useUnsavedChanges(dirty);
+
+  async function save() {
+    setError(null);
+    setBusy(true);
+    const versionId = removed ? null : (picked?.version?.id ?? image?.versionId ?? null);
+    const result = await onSave(versionId, versionId ? alt : "");
+    setBusy(false);
+
+    if (!result.ok) {
+      setError(result.message);
+      return;
+    }
+    toast.success(versionId ? "Imagem guardada." : "Imagem retirada.");
+    setPicked(null);
+    setRemoved(false);
+    await router.invalidate();
+  }
+
+  return (
+    <section aria-labelledby={`slot-${title}`} className="space-y-3 rounded-2xl border border-border bg-card p-5">
+      <div>
+        <h2 id={`slot-${title}`} className="font-display text-xl text-foreground">
+          {title}
+        </h2>
+        <p className="text-sm text-muted-foreground">{description}</p>
+      </div>
+
+      <div className="flex flex-col gap-4 sm:flex-row">
+        <div className="w-full shrink-0 sm:w-48">
+          <MediaThumb
+            url={shownUrl ?? (hasImage ? null : (fallback?.displayUrl ?? null))}
+            alt={alt || (hasImage ? "" : "Sem imagem")}
+            fit="contain"
+            className="aspect-square w-full rounded-lg border border-border"
+          />
+          {!hasImage && fallback ? (
+            <p className="mt-1 text-xs text-muted-foreground">
+              Sem imagem própria: mostra-se a imagem principal do produto.
+            </p>
+          ) : null}
+        </div>
+
+        <div className="min-w-0 flex-1 space-y-3">
+          {hasImage ? (
+            <div className="space-y-1.5">
+              <Label htmlFor={`slot-alt-${title}`}>Texto alternativo</Label>
+              <Input
+                id={`slot-alt-${title}`}
+                value={alt}
+                maxLength={200}
+                disabled={!canEdit || busy}
+                onChange={(event) => setAlt(event.target.value)}
+              />
+              <p className="text-xs text-muted-foreground">
+                Descreve a imagem para quem não a vê. Obrigatório antes de publicar no site.
+              </p>
+            </div>
+          ) : null}
+
+          <FormError message={error} />
+
+          {canEdit ? (
+            <div className="flex flex-wrap gap-2">
+              {canPick ? (
+                <Button type="button" variant="outline" disabled={busy} onClick={() => setPicking(true)}>
+                  {hasImage ? "Substituir imagem" : "Escolher imagem"}
+                </Button>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  O seu perfil não inclui a biblioteca multimédia.
+                </p>
+              )}
+              {hasImage ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() => {
+                    setPicked(null);
+                    setRemoved(true);
+                  }}
+                >
+                  Retirar
+                </Button>
+              ) : null}
+              {dirty ? (
+                <Button type="button" disabled={busy} onClick={() => void save()}>
+                  {busy ? "A guardar…" : "Guardar"}
+                </Button>
+              ) : null}
+              {dirty && !busy ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => {
+                    setPicked(null);
+                    setRemoved(false);
+                    setAlt(image?.alt ?? "");
+                  }}
+                >
+                  Descartar
+                </Button>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+      </div>
+
+      <MediaPicker
+        open={picking}
+        onOpenChange={setPicking}
+        max={1}
+        title={title}
+        excludeVersionIds={image ? [image.versionId] : []}
+        onConfirm={(items) => {
+          setPicked(items[0] ?? null);
+          setRemoved(false);
+        }}
+      />
+    </section>
+  );
+}

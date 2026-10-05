@@ -1,0 +1,85 @@
+import { z } from "zod";
+
+import { IMAGE_MIME_TYPES, MAX_FILE_BYTES, MAX_FILES_PER_UPLOAD, MAX_PRODUCT_IMAGES } from "./limits";
+
+const id = z.string().uuid();
+
+export const listMediaSchema = z.object({
+  page: z.number().int().min(1),
+  pageSize: z.number().int().min(1).max(48),
+  search: z.string().trim().max(80).optional(),
+  status: z.enum(["active", "archived", "all"]),
+  usage: z.enum(["all", "unused"]),
+});
+
+export const createUploadsSchema = z.object({
+  files: z
+    .array(
+      z.object({
+        name: z.string().trim().min(1).max(200),
+        mime: z.enum(IMAGE_MIME_TYPES, {
+          errorMap: () => ({ message: "Formato não aceite. Use JPEG, PNG ou WebP." }),
+        }),
+        size: z
+          .number()
+          .int()
+          .min(1)
+          .max(MAX_FILE_BYTES, "O ficheiro excede o limite de 20 MiB."),
+      }),
+    )
+    .min(1)
+    .max(MAX_FILES_PER_UPLOAD, `No máximo ${MAX_FILES_PER_UPLOAD} ficheiros de cada vez.`),
+});
+
+export const confirmUploadSchema = z.object({
+  sessionId: id,
+  title: z.string().trim().max(120).optional(),
+});
+
+export const sessionSchema = z.object({ sessionId: id });
+export const mediaIdSchema = z.object({ id });
+
+export const updateMediaSchema = z.object({
+  id,
+  title: z.string().trim().min(1, "Indique um título.").max(120, "Use no máximo 120 caracteres."),
+  tags: z
+    .array(z.string().trim().min(1).max(30, "Cada etiqueta tem no máximo 30 caracteres."))
+    .max(10, "No máximo 10 etiquetas."),
+});
+
+export const setMediaStatusSchema = z.object({ id, status: z.enum(["active", "archived"]) });
+
+const alt = z.string().trim().max(200, "Use no máximo 200 caracteres.");
+
+export const saveGallerySchema = z.object({
+  productId: id,
+  items: z
+    .array(
+      z.object({
+        versionId: id,
+        role: z.enum(["primary", "gallery"]),
+        alt,
+        caption: alt,
+      }),
+    )
+    .max(MAX_PRODUCT_IMAGES, `No máximo ${MAX_PRODUCT_IMAGES} imagens por produto.`),
+});
+
+export const productIdSchema = z.object({ productId: id });
+export const productIdsSchema = z.object({ productIds: z.array(id).max(50) });
+export const collectionIdsSchema = z.object({ collectionIds: z.array(id).max(50) });
+export const variantIdsSchema = z.object({ variantIds: z.array(id).max(50) });
+export const collectionIdSchema = z.object({ collectionId: id });
+export const variantIdSchema = z.object({ variantId: id });
+
+export const saveCoverSchema = z.object({
+  collectionId: id,
+  versionId: id.nullable(),
+  alt,
+});
+
+export const saveVariantImageSchema = z.object({
+  variantId: id,
+  versionId: id.nullable(),
+  alt,
+});

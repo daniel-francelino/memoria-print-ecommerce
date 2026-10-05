@@ -146,3 +146,5 @@ CRUD básico implementado (`supabase/migrations/20261005000300_catalog.sql`; rot
 | Histórico de alterações (preço, custo, SKU, fornecimento, estado) com autor e data; o de custos só com `costs.view` | — |
 
 Para poder criar variações foi preciso criar também a tabela `products` e um **CRUD mínimo de Produtos** (ver [Produtos](produtos.md)).
+
+**Atributos do produto.** As opções de uma variação têm de pertencer aos atributos que o produto usa (`product_attribute_usage`, migração `20261005000400`); os atributos obrigatórios desse conjunto têm de estar presentes nas variações ativas.

@@ -7,6 +7,8 @@ import { EmptyState } from "@/components/admin/empty-state";
 import { PageHeader } from "@/components/admin/page-header";
 import { PageSkeleton } from "@/components/admin/skeletons";
 import { CollectionForm } from "@/components/catalog/collection-form";
+import { ImageSlot } from "@/components/media/image-slot";
+import { getCollectionCover, saveCollectionCover } from "@/lib/media/links.functions";
 import { CollectionProductsPanel } from "@/components/catalog/collection-products-panel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -28,13 +30,16 @@ import {
 export const Route = createFileRoute("/admin/_app/collections/$collectionId")({
   head: adminHead("Coleção"),
   beforeLoad: ({ context }) => requireAction(context, "collections.view"),
-  loader: ({ params }) => getCollection({ data: { id: params.collectionId } }),
+  loader: async ({ params }) => ({
+    collection: await getCollection({ data: { id: params.collectionId } }),
+    cover: await getCollectionCover({ data: { collectionId: params.collectionId } }),
+  }),
   pendingComponent: () => <PageSkeleton />,
   component: CollectionPage,
 });
 
 function CollectionPage() {
-  const result = Route.useLoaderData();
+  const { collection: result, cover } = Route.useLoaderData();
   const auth = useAuth();
 
   if (!result.ok) {
@@ -68,6 +73,20 @@ function CollectionPage() {
       />
 
       <CollectionForm collection={collection} readOnly={!can(auth, "collections.update")} />
+
+      {cover.ok ? (
+        <ImageSlot
+          key={collection.id}
+          title="Capa"
+          description="A imagem que representa a coleção. Pode ser uma imagem já usada noutros sítios."
+          image={cover.cover}
+          canEdit={can(auth, "collections.update")}
+          canPick={can(auth, "media.view")}
+          onSave={(versionId, alt) =>
+            saveCollectionCover({ data: { collectionId: collection.id, versionId, alt } })
+          }
+        />
+      ) : null}
 
       <CollectionProductsPanel
         collectionId={collection.id}

@@ -25,6 +25,14 @@ const messages: Record<string, string> = {
   attributes_locked:
     "Os atributos do produto já não podem mudar porque tem variações. Crie outro produto, se for preciso.",
   attribute_invalid: "Algum dos atributos escolhidos não pertence à categoria ou não está ativo.",
+  session_invalid: "O upload expirou ou já não é válido. Carregue o ficheiro de novo.",
+  media_in_use: "O ficheiro tem utilizações que impedem a eliminação.",
+  media_not_found: "Ficheiro não encontrado.",
+  media_unavailable:
+    "Alguma das imagens escolhidas já não está disponível (arquivada, eliminada ou sem permissão para a escolher).",
+  too_many_images: "Cada produto pode ter no máximo 10 imagens.",
+  image_primary_required: "Escolha exatamente uma imagem principal.",
+  product_images_pkey: "A mesma imagem não pode aparecer duas vezes na galeria.",
   version_conflict:
     "Esta variação foi alterada por outra pessoa entretanto. Recarregue a página para ver as alterações.",
   option_invalid:

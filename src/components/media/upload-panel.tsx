@@ -1,0 +1,138 @@
+import { CheckCircle2, CircleAlert, Loader2, Upload, X } from "lucide-react";
+import { useRef } from "react";
+
+import { Button } from "@/components/ui/button";
+import { useMediaUpload } from "@/hooks/use-media-upload";
+import {
+  IMAGE_MIME_TYPES,
+  MAX_FILES_PER_UPLOAD,
+  formatBytes,
+  MAX_FILE_BYTES,
+} from "@/lib/media/limits";
+import type { UploadOutcome } from "@/lib/media/types";
+
+/**
+ * File chooser + upload list with the state of each file. Calls `onUploaded` with the files
+ * that made it to the library (new ones and reused duplicates).
+ */
+export function UploadPanel({
+  onUploaded,
+}: {
+  onUploaded: (outcomes: UploadOutcome[]) => void | Promise<void>;
+}) {
+  const upload = useMediaUpload();
+  const input = useRef<HTMLInputElement>(null);
+
+  const queued = upload.items.filter((item) => item.status === "queued");
+  const failed = upload.items.filter((item) => item.status === "failed");
+  const busy = upload.items.some((item) => item.status === "uploading");
+  const allDone = upload.items.length > 0 && upload.items.every((item) => item.status === "done");
+
+  async function run() {
+    const outcomes = await upload.start();
+    if (outcomes.length > 0) await onUploaded(outcomes);
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="rounded-lg border border-dashed border-border bg-background p-6 text-center">
+        <Upload className="mx-auto size-8 text-muted-foreground" aria-hidden />
+        <p className="mt-2 text-sm text-foreground">Escolha as imagens a carregar</p>
+        <p className="mt-1 text-xs text-muted-foreground">
+          JPEG, PNG ou WebP, até {formatBytes(MAX_FILE_BYTES)} cada e {MAX_FILES_PER_UPLOAD} de cada
+          vez.
+        </p>
+        <input
+          ref={input}
+          type="file"
+          multiple
+          accept={IMAGE_MIME_TYPES.join(",")}
+          className="sr-only"
+          id="media-file-input"
+          onChange={(event) => {
+            upload.add(Array.from(event.target.files ?? []));
+            event.target.value = "";
+          }}
+        />
+        <Button
+          type="button"
+          variant="outline"
+          className="mt-3"
+          disabled={busy || upload.items.length >= MAX_FILES_PER_UPLOAD}
+          onClick={() => input.current?.click()}
+        >
+          Escolher ficheiros
+        </Button>
+      </div>
+
+      {upload.items.length > 0 ? (
+        <ul className="space-y-2" aria-live="polite">
+          {upload.items.map((item) => (
+            <li
+              key={item.id}
+              className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card px-3 py-2 text-sm"
+            >
+              <span className="flex min-w-0 items-center gap-2">
+                {item.status === "uploading" ? (
+                  <Loader2 className="size-4 shrink-0 animate-spin" aria-hidden />
+                ) : item.status === "done" ? (
+                  <CheckCircle2 className="size-4 shrink-0 text-cacto" aria-hidden />
+                ) : item.status === "failed" ? (
+                  <CircleAlert className="size-4 shrink-0 text-destructive" aria-hidden />
+                ) : null}
+                <span className="min-w-0">
+                  <span className="block truncate text-foreground">{item.file.name}</span>
+                  <span className="block text-xs text-muted-foreground">
+                    {item.status === "queued" && `Pronto a carregar · ${formatBytes(item.file.size)}`}
+                    {item.status === "uploading" && "A carregar e a verificar…"}
+                    {item.status === "done" &&
+                      (item.outcome?.reused
+                        ? "Já existia na biblioteca: usámos o ficheiro existente"
+                        : "Carregado")}
+                    {item.status === "failed" && (item.error ?? "Falhou")}
+                  </span>
+                </span>
+              </span>
+              {item.status !== "uploading" && item.status !== "done" ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`Retirar ${item.file.name} da lista`}
+                  onClick={() => upload.remove(item.id)}
+                >
+                  <X />
+                </Button>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
+      <div className="flex flex-wrap gap-2">
+        {queued.length > 0 ? (
+          <Button type="button" disabled={busy} onClick={() => void run()}>
+            {busy ? "A carregar…" : queued.length === 1 ? "Carregar 1 ficheiro" : `Carregar ${queued.length} ficheiros`}
+          </Button>
+        ) : null}
+        {failed.some((item) => item.status === "failed") && !busy ? (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              upload.retryFailed();
+              window.setTimeout(() => void run(), 0);
+            }}
+          >
+            Repetir os que falharam
+          </Button>
+        ) : null}
+        {allDone ? (
+          <Button type="button" variant="outline" onClick={upload.clear}>
+            Limpar lista
+          </Button>
+        ) : null}
+      </div>
+    </div>
+  );
+}

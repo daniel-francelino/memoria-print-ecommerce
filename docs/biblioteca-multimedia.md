@@ -1,0 +1,177 @@
+# Módulo — Biblioteca multimédia
+
+> Especificação proposta, ainda não implementada. Módulo transversal de [Módulos de gestão](modulos.md): centraliza ficheiros e disponibiliza um seletor reutilizável dentro das restantes páginas.
+
+## Objetivo e âmbito
+
+Carregar, organizar, encontrar e reutilizar imagens, vídeos e documentos sem repetir uploads em cada módulo. Um produto pode ter uma galeria, uma coleção uma capa e uma OS referências privadas, usando a mesma infraestrutura com acesso adequado a cada contexto.
+
+Inclui biblioteca autónoma, upload, pré-visualização, pesquisa, etiquetas, seleção contextual, associações, versões e indicação de utilização. Edição avançada de imagem/vídeo, geração de imagens, importação automática de URLs, sincronização com serviços externos e partilha pública de pastas ficam fora desta fase.
+
+## Ficheiro, versão e utilização
+
+| Conceito | Significado |
+|---|---|
+| Ficheiro (`media_asset`) | Registo lógico, com título, etiquetas, âmbito de acesso e versões |
+| Versão | Conteúdo binário imutável, formato, tamanho, dimensões/duração e localização de armazenamento |
+| Utilização | Associação de uma versão concreta a produto, coleção, OS, pagamento, despesa ou feira |
+| Derivado | Miniatura, imagem otimizada ou cartaz de vídeo gerado a partir da versão |
+
+Um ficheiro editorial pode ser usado por vários produtos e coleções sem duplicar o binário. Cada utilização guarda a sua função (principal, galeria, capa, referência, comprovativo), ordem, texto alternativo e legenda. Alterar o texto alternativo de um produto não altera o de outro que use a mesma imagem.
+
+Anexos privados pertencem a um contexto: por exemplo, uma OS ou um pagamento. Não reutilizar uma fotografia de cliente noutra OS por aparecer na pesquisa. Partilha entre contextos privados distintos fica fora do MVP; o comprovativo de uma despesa rateada continua na despesa original, consultado através dela.
+
+## Âmbito de acesso e publicação
+
+- **Editorial:** material da marca destinado a produtos, coleções e comunicação. Disponível para reutilização por pessoas autorizadas; permanece privado no armazenamento até publicação explícita.
+- **Privado de uma origem:** briefing, arte em aprovação, comprovativo ou documento de evento. Leitura depende da permissão sobre essa origem, além do estado do ficheiro.
+- **Publicação:** disponibilização explícita de um derivado editorial aprovado através de um destino público integrado. É independente de carregar, selecionar ou ativar um produto.
+
+Nenhum upload fica público por omissão. Não permitir mudar um anexo privado para editorial através de um campo de visibilidade. Eventual utilização de trabalho de cliente na comunicação exige um processo separado, autorização registada e cópia editorial revista; esse processo fica para uma fase posterior.
+
+Originais e derivados privados usam armazenamento protegido e acesso temporário autorizado. Miniaturas, pesquisa, contagens, nomes de ficheiros e lista «Utilizado em» obedecem às mesmas regras; não revelar comprovativos de pagamentos a quem tem apenas `orders.view`.
+
+O catálogo público atual é estático. Associar imagens no backoffice não altera o site. Quando existir publicação integrada, criar apenas derivados editoriais próprios para o destino público; nunca expor o original privado. Retirar uma publicação deve invalidar a distribuição controlada, mas não pode garantir eliminação de cópias já descarregadas.
+
+## Integrações nas páginas
+
+| Página / módulo | Utilização | Regras |
+|---|---|---|
+| [Produtos](produtos.md) | Imagem principal, galeria e vídeos opcionais | Editorial; principal obrigatoriamente imagem; galeria ordenável |
+| [Variações](variacoes.md) | Imagem específica, por exemplo cor da t-shirt | Uma imagem opcional; na ausência, usar a principal do produto |
+| [Coleções](colecoes.md) | Capa | Uma imagem editorial com texto alternativo |
+| [Encomendas](encomendas.md) | Briefing, referências, versões de arte e aprovação | Privado da OS; aprovação fixa a versão exata |
+| [Pagamentos](pagamentos.md) | Comprovativos | Privado do pagamento; anexar não confirma recebimento |
+| [Custos](custos.md) | Fatura/recibo de fornecedor e comprovativos | Privado da despesa; um documento pode suportar vários rateios |
+| [Feiras](feiras.md) | Regulamento, planta, condições e fotografias internas | Privado da edição; despesas continuam com anexos na origem financeira |
+| [Stock](stock.md), [Vendas](vendas.md) e [Clientes](clientes.md) | Imagem do artigo ou ligação à origem | Reutilizar a associação existente; não copiar anexos privados para estas fichas |
+| [Calendário](calendario.md) e [Relatórios](relatorios.md) | Navegação para os ficheiros da origem | Sem biblioteca paralela nem upload próprio nesta fase |
+
+Uma OS pode mostrar imagens editoriais do artigo e referências privadas do cliente em áreas identificadas. Remover a imagem do produto não elimina referências privadas da OS. Se um documento comercial precisar de preservar uma imagem histórica, criar uma utilização fixada à versão; não depender da imagem principal atual do catálogo.
+
+## Seletor partilhado
+
+Todas as páginas usam o mesmo componente de seleção, configurado por contexto, tipos aceites, quantidade máxima, seleção única/múltipla e função da associação. O servidor valida essas regras; não confia na configuração enviada pelo browser.
+
+1. Na ficha do produto, escolher «Adicionar imagens».
+2. Abrir painel com «Biblioteca» e «Carregar ficheiros», mostrando apenas ficheiros editoriais acessíveis e compatíveis.
+3. Pesquisar, filtrar e selecionar existentes ou carregar novos, sem sair da ficha nem perder alterações por guardar.
+4. Confirmar a seleção, definir principal, ordem e texto alternativo.
+5. Guardar o produto para confirmar as associações; voltar à ficha na mesma posição.
+
+Exemplo: carregar três fotografias de um print, escolher uma como principal e ordenar as restantes. A mesma fotografia editorial pode depois ser selecionada como capa de coleção sem novo upload. Retirá-la da galeria do produto mantém a capa da coleção.
+
+Nos contextos privados, o seletor mostra apenas anexos dessa origem e novos uploads destinados a ela. Não oferece a biblioteca global de comprovativos. Em formulário ainda sem registo, usar sessão temporária de upload, limitada ao autor e finalidade; a gravação converte-a numa associação autorizada.
+
+Cancelar a seleção não associa ficheiros. Upload concluído e associação guardada são estados diferentes: um editorial carregado explicitamente na biblioteca pode permanecer sem utilização; um upload temporário abandonado é limpo após o prazo definido abaixo. Mostrar progresso por ficheiro, falhas e possibilidade de repetir só os falhados. Não prometer sucesso do formulário enquanto houver upload obrigatório incompleto.
+
+## Biblioteca autónoma e ficha do ficheiro
+
+Rotas propostas: `/admin/media` e `/admin/media/$assetId`; entrada «Biblioteca multimédia» no menu.
+
+- Grelha/lista com miniatura, título, tipo, tamanho, estado e data; pesquisa por título/nome/etiqueta; filtros por tipo, âmbito autorizado, utilização e estado. Paginação e filtros no servidor.
+- Ficha com pré-visualização, metadados, versões, etiquetas, autor e utilizações acessíveis. Ficheiros sem pré-visualização têm ícone e ação de descarregar autorizada.
+- Pesquisa e seleção mantêm-se ao alternar páginas; alterações em lote apenas para ficheiros elegíveis, com indicação dos que falharam.
+- Não reproduzir áudio/vídeo automaticamente. Controlo por teclado e alternativa textual; reordenação por botões além de arrastar.
+
+Pastas virtuais e árvore de navegação ficam para depois; título e etiquetas cobrem a organização inicial. «Utilizado em» não revela nomes nem contagens de origens sem acesso. Uma eliminação bloqueada por referências não visíveis mostra apenas «O ficheiro tem utilizações que impedem a eliminação».
+
+## Formatos e limites propostos
+
+Valores iniciais de produto, a configurar centralmente e validar no cliente e servidor:
+
+| Tipo | Formatos aceites | Limite por ficheiro | Tratamento |
+|---|---|---|---|
+| Imagem | JPEG, PNG, WebP | 20 MiB e 40 milhões de píxeis | Miniatura e derivado para apresentação; preservar proporção/transparência |
+| Vídeo | MP4 com H.264/AAC | 100 MiB e 2 minutos | Pré-visualização e cartaz; rejeitar codecs incompatíveis nesta fase |
+| Documento | PDF | 25 MiB | Pré-visualização protegida ou descarga; nunca publicação automática |
+
+Áudio isolado, SVG, HTML, executáveis, ZIP, ficheiros de design editáveis e formatos não listados não são aceites nesta fase. Os ficheiros já existentes no repositório não são alterados por esta regra de novos uploads.
+
+Máximo de 10 ficheiros por operação de upload. Produto: até 10 imagens e 2 vídeos; coleção: 1 imagem; variação: 1 imagem; anexos privados: até 30 versões associadas por origem nesta fase. Permitir vários lotes dentro desses limites. Versões substituídas contam para armazenamento e para o limite privado; não as apagar para contornar a preservação de histórico.
+
+Antes de ativar uploads em produção, configurar também quota total e limite por utilizador/período segundo a capacidade de armazenamento. Ao atingir a quota, preservar os ficheiros existentes e rejeitar novos uploads com mensagem clara; não eliminar automaticamente dados em uso.
+
+## Upload e processamento
+
+Estados: a carregar → em validação/processamento → disponível; ou falhou/rejeitado. Arquivado e eliminação pendente pertencem ao ciclo de gestão. Só versões disponíveis podem ser confirmadas em associações.
+
+- Criar sessão autorizada, reservar quota e atribuir caminho opaco no servidor; não usar o nome original como caminho confiável.
+- Verificar tamanho, conteúdo real, formato/codec e limites de descodificação, não apenas extensão ou MIME declarado. Fazer verificação de conteúdo malicioso antes de disponibilizar documentos; indisponibilidade desse processamento mantém-os pendentes.
+- Guardar checksum e metadados técnicos; gerar derivados sem alterar o original. Remover metadados de localização e outros dados privados dos derivados destinados a apresentação/publicação.
+- Tentativas repetidas usam a mesma chave de idempotência: não criar vários assets nem associações para o mesmo comando.
+- Sugerir reutilização por checksum apenas dentro do mesmo âmbito autorizado. Não revelar que existe uma imagem idêntica numa OS de outro contexto.
+- Upload para armazenamento e gravação na base de dados não formam uma transação única: usar sessões, confirmação e limpeza compensatória para ficheiros órfãos.
+
+Sessões temporárias expiram após 24 horas sem confirmação. A limpeza remove apenas objetos temporários sem associações, sem publicação e sem processamento ativo, revalidando o estado no momento da remoção. Não apagar editoriais guardados explicitamente na biblioteca só por estarem sem utilização.
+
+## Versões, remoção e eliminação
+
+«Substituir» cria nova versão; nunca sobrescreve o objeto de armazenamento. A utilização atual só muda mediante confirmação e permissão sobre a origem. Outras utilizações mantêm a versão anterior; atualização em lote exige autorização em cada origem. Aprovações de arte continuam ligadas à versão aprovada e uma nova versão exige nova aprovação na OS.
+
+Metadados editoriais globais (título/etiquetas) são editáveis com `media.update`. Texto alternativo, principal e ordem são da utilização, geridos com a permissão do produto/coleção/variação. Texto alternativo é exigido nas imagens de conteúdo destinadas a publicação; vídeos públicos precisam de alternativa acessível adequada antes de publicar.
+
+Para ficheiros privados, qualquer alteração de metadados, versão, estado ou associação exige também escrita na origem e cumprimento das suas regras de histórico. `media.update` ou `media.delete` isoladas não permitem modificar anexos de pagamentos ou OS.
+
+- **Remover da ficha:** remove apenas a associação, respeitando as regras da origem. Comprovativos confirmados e arte aprovada conservam a referência histórica; correções acrescentam versão/substituição auditada, sem apagar evidência.
+- **Arquivar ficheiro:** retira-o de novas seleções, mantendo utilizações e acesso existentes. Não retira publicações automaticamente.
+- **Eliminar definitivamente:** exige ausência de utilizações, referências históricas e publicações, e que não haja retenção aplicável. A verificação abrange todas as versões, incluindo origens arquivadas.
+
+Ao eliminar, bloquear novas associações, marcar eliminação pendente e executar remoção de originais/derivados com repetição segura. Confirmar eliminação só após o armazenamento responder; manter estado de falha recuperável se necessário. Corridas entre associação e eliminação devem ser resolvidas no servidor. Retenção e pedidos sobre dados pessoais seguem o procedimento da origem, sem definir aqui prazos legais.
+
+## Modelo de dados proposto
+
+| Entidade | Responsabilidade |
+|---|---|
+| `media_assets` | Título, âmbito, contexto privado opcional, estado, etiquetas, autor e datas |
+| `media_versions` | Asset, número de versão, bucket/chave únicos, checksum, MIME, tamanho, dimensões/duração e estado |
+| `media_derivatives` | Versão de origem, finalidade, formato e localização |
+| `media_upload_sessions` | Autor, finalidade, contexto, quota reservada, expiração e estado |
+| Associações tipadas | Origem concreta, versão, função, ordem, texto alternativo e legenda |
+| `media_publications` | Versão/derivado editorial, destino, estado e auditoria, quando a publicação existir |
+
+Reutilizar `product_images` e `order_attachments` como associações a `media_versions`; acrescentar associações equivalentes de coleção, variação, pagamento, despesa e feira. Preferir chaves estrangeiras reais por origem, evitando um `entity_id` arbitrário sem integridade ou validação de autorização. Uma vista unificada pode alimentar «Utilizado em».
+
+Garantir uma só principal por produto, uma capa por coleção e unicidade da associação versão/função na origem, exceto quando o domínio justificar repetição. Guardar ordem de forma transacional. URLs assinadas são temporárias: não as guardar como identidade do ficheiro nem em documentos persistentes.
+
+## Permissões propostas
+
+Estas ações ainda precisam de catálogo, tipos, dependências e políticas; não são permissões já implementadas.
+
+| Ação | Aplicação e dependência |
+|---|---|
+| `media.view` | Abrir biblioteca e selecionar editoriais; privados continuam dependentes da leitura da origem |
+| `media.upload` | Carregar; exige `media.view` e, em contexto, permissão de escrita na origem |
+| `media.update` | Editar metadados globais e criar versões; exige `media.view`; nova versão exige também `media.upload` |
+| `media.delete` | Arquivar/eliminar elegíveis; exige `media.view` e autorização da origem para privados |
+| `media.publish` | Publicar/retirar derivados editoriais quando existir integração; exige `media.view` e escrita no destino |
+
+Consultar uma imagem ou anexo já associado dentro de uma ficha exige leitura da origem, não acesso à biblioteca global. Selecionar outro editorial exige `media.view` e escrita na origem. Upload novo exige `media.upload` e escrita na origem; ter acesso à biblioteca nunca permite editar um produto ou uma OS.
+
+Mapeamento de escrita: `products.create/update`, `collections.create/update`, `variants.create/update`, `orders.create/update`, `fairs.create/update`, `payments.register` para anexar ao lançamento em curso e `expenses.create/update` para despesas elegíveis. Depois de confirmação, comprovativos só aceitam adição/correção auditada na origem, mantendo anteriores; isso não altera valores financeiros. Consultar privados exige respetivamente `orders.view`, `fairs.view`, `payments.view` ou `expenses.view`.
+
+Validar permissões tanto nas funções de servidor como nas políticas de metadados/armazenamento. Retirada de acesso impede novas consultas e emissão de ligações. Ligações privadas já emitidas expiram em prazo curto proposto de até 5 minutos; se for exigida revogação imediata, servir através de uma rota que revalida acesso em cada pedido. Não guardar ficheiros privados em caches públicos.
+
+## Assets existentes e entrega por etapas
+
+O logotipo existente não é regenerado nem substituído. Imagens atuais do site e referências CDN continuam válidas; esta documentação não migra ou publica assets. Uma importação futura deve inventariar origens, validar ficheiros e criar associações explicitamente, sem reescrever todos os caminhos de uma vez.
+
+1. Infraestrutura privada, permissões, uploads de imagens/PDF, processamento e seletor partilhado.
+2. Biblioteca editorial, galeria de produto, capa de coleção e imagem de variação.
+3. Contextos privados de OS, comprovativos e feiras, com versões e histórico.
+4. Vídeo e derivados; só ativar formatos quando validação/processamento estiverem disponíveis.
+5. Publicação de derivados editoriais quando existir integração do catálogo público.
+
+## Critérios de aceitação
+
+- Adicionar três imagens ao produto, escolher principal e reordenar com rato ou teclado.
+- Reutilizar uma imagem como capa sem novo upload; removê-la do produto mantém a coleção.
+- Mostrar imagem específica da variação e usar a principal do produto quando não existe uma específica.
+- Abrir seletor, carregar e cancelar sem criar associação nem perder dados do formulário.
+- Rejeitar formato/tamanho inválido, MIME falsificado e imagem acima do limite de píxeis; falhas não disponibilizam ficheiros incompletos.
+- Repetir upload/confirmação sem duplicar versão ou associação e limpar apenas temporários abandonados elegíveis.
+- Não revelar anexos de OS/comprovativos sem leitura da origem, mesmo por ID, miniatura, pesquisa, checksum ou URL solicitada diretamente.
+- Nova versão de arte não altera aprovação anterior; substituição no produto não muda outras utilizações.
+- Bloquear eliminação de ficheiro usado, incluindo histórico/arquivados, também perante associação simultânea.
+- Ativar produto ou carregar imagem não publica ficheiros; anexos privados não podem tornar-se editoriais por mudança de visibilidade.
+- Biblioteca e uploads funcionam com permissões próprias sem conceder edição de módulos de origem.

@@ -29,6 +29,8 @@ import {
 } from "@/lib/catalog/types";
 import { listVariants } from "@/lib/catalog/variants.functions";
 import { formatMoney } from "@/lib/format";
+import { ProductGallery } from "@/components/media/product-gallery";
+import { getProductGallery } from "@/lib/media/links.functions";
 
 export const Route = createFileRoute("/admin/_app/products/$productId")({
   head: adminHead("Produto"),
@@ -36,6 +38,7 @@ export const Route = createFileRoute("/admin/_app/products/$productId")({
   loader: async ({ params, context }) => ({
     product: await getProduct({ data: { id: params.productId } }),
     options: await listProductFormOptions(),
+    gallery: await getProductGallery({ data: { productId: params.productId } }),
     variants: can(context.auth, "variants.view")
       ? await listVariants({
           data: {
@@ -53,7 +56,7 @@ export const Route = createFileRoute("/admin/_app/products/$productId")({
 });
 
 function ProductPage() {
-  const { product: result, options, variants } = Route.useLoaderData();
+  const { product: result, options, variants, gallery } = Route.useLoaderData();
   const auth = useAuth();
 
   if (!result.ok) {
@@ -119,6 +122,16 @@ function ProductPage() {
         categoryLocked={categoryLocked}
         attributesLocked={hasVariants}
       />
+
+      {gallery.ok ? (
+        <ProductGallery
+          key={product.id}
+          productId={product.id}
+          initial={gallery.images}
+          canEdit={canUpdate}
+          canPick={can(auth, "media.view")}
+        />
+      ) : null}
 
       {variants ? (
         <section aria-labelledby="product-variants" className="space-y-4">

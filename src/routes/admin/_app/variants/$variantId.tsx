@@ -6,6 +6,8 @@ import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { EmptyState } from "@/components/admin/empty-state";
 import { PageHeader } from "@/components/admin/page-header";
 import { PageSkeleton } from "@/components/admin/skeletons";
+import { ImageSlot } from "@/components/media/image-slot";
+import { getVariantImage, saveVariantImage } from "@/lib/media/links.functions";
 import { VariantForm } from "@/components/catalog/variant-form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -25,13 +27,16 @@ import { formatDateTime, formatMoney } from "@/lib/format";
 export const Route = createFileRoute("/admin/_app/variants/$variantId")({
   head: adminHead("Variação"),
   beforeLoad: ({ context }) => requireAction(context, "variants.view"),
-  loader: ({ params }) => getVariant({ data: { id: params.variantId } }),
+  loader: async ({ params }) => ({
+    variant: await getVariant({ data: { id: params.variantId } }),
+    image: await getVariantImage({ data: { variantId: params.variantId } }),
+  }),
   pendingComponent: () => <PageSkeleton />,
   component: VariantPage,
 });
 
 function VariantPage() {
-  const result = Route.useLoaderData();
+  const { variant: result, image } = Route.useLoaderData();
   const auth = useAuth();
 
   if (!result.ok) {
@@ -81,6 +86,21 @@ function VariantPage() {
         canSeeCost={canSeeCosts}
         canEditCost={canEditCost}
       />
+
+      {image.ok ? (
+        <ImageSlot
+          key={variant.id}
+          title="Imagem da variação"
+          description="Opcional, por exemplo a cor da t-shirt. Sem imagem própria, usa-se a principal do produto."
+          image={image.image}
+          fallback={image.fallback}
+          canEdit={can(auth, "variants.update")}
+          canPick={can(auth, "media.view")}
+          onSave={(versionId, alt) =>
+            saveVariantImage({ data: { variantId: variant.id, versionId, alt } })
+          }
+        />
+      ) : null}
 
       <VariantStatusPanel variant={variant} />
       <ChangeHistory changes={changes} />
