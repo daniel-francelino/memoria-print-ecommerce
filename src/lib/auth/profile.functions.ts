@@ -16,6 +16,7 @@ export const updateOwnName = createServerFn({ method: "POST" })
       .eq("id", caller.userId)
       .select("id");
 
-    if (error || !updated?.length) return { ok: false, message: "Não foi possível guardar o nome." };
+    if (error || !updated?.length)
+      return { ok: false, message: "Não foi possível guardar o nome." };
     return { ok: true };
   });
