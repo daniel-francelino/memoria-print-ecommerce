@@ -405,9 +405,9 @@ function ProductsPage() {
         rowKey={(product) => product.id}
         rowLabel={(product) => product.name}
         {...(can(auth, "products.update") || canDelete ? { actions: rowActions } : {})}
-        selection={
-          canDelete ? { selectedIds, onChange: setSelectedIds, disabled: deleting } : undefined
-        }
+        {...(canDelete
+          ? { selection: { selectedIds, onChange: setSelectedIds, disabled: deleting } }
+          : {})}
         loading={isLoading}
         refreshing={isFetching || deleting}
         error={listFailure(data, isLoading)}
