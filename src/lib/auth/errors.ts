@@ -22,6 +22,9 @@ const messages: Record<string, string> = {
   product_not_found: "Produto não encontrado.",
   variant_not_found: "Variação não encontrada.",
   limit_reached: "Foi atingido o limite de itens permitido.",
+  attributes_locked:
+    "Os atributos do produto já não podem mudar porque tem variações. Crie outro produto, se for preciso.",
+  attribute_invalid: "Algum dos atributos escolhidos não pertence à categoria ou não está ativo.",
   version_conflict:
     "Esta variação foi alterada por outra pessoa entretanto. Recarregue a página para ver as alterações.",
   option_invalid:
