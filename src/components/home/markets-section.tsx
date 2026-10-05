@@ -11,12 +11,13 @@ import market4 from "@/assets/markets/market_1_4.webp";
 import market6 from "@/assets/markets/market_1_6.webp";
 import market7 from "@/assets/markets/market_1_7.webp";
 import market8 from "@/assets/markets/market_1_8.webp";
+import market9 from "@/assets/markets/market_1_9.webp";
 import market10 from "@/assets/markets/market_1_10.webp";
 import marketVideo from "@/assets/markets/market_1_5.mp4";
 import marketPoster from "@/assets/markets/market_1_5_poster.webp";
 
 // Ordem das fotos = ordem dos textos alternativos em `photosAlt`.
-const photos = [market1, market8, market3, market6, market10, market2, market4, market7];
+const photos = [market1, market9, market8, market3, market6, market10, market2, market4, market7];
 // O slide 0 é o vídeo; as fotos seguem-no.
 const slideCount = photos.length + 1;
 const PHOTO_DURATION_MS = 4500;

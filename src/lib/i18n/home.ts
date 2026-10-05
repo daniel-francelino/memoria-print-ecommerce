@@ -92,6 +92,7 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
       goToLabel: "Ver imagem",
       photosAlt: [
         "O fundador da Memoria Print a arrumar prints na mesa da banca, num mercado",
+        "A fundadora da Memoria Print a sorrir atrás da banca, com prints expostos sobre a mesa",
         "Banca da Memoria Print num mercado, com prints expostos em cavaletes e espalhados sobre a mesa",
         "Visitante do mercado, a sorrir, com um print emoldurado do Porto ao pôr do sol",
         "Criança vestida de princesa a segurar um print emoldurado com a frase “Seja forte e corajosa”",
@@ -242,6 +243,7 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
       goToLabel: "View image",
       photosAlt: [
         "Memoria Print's founder arranging prints on the stall table at a market",
+        "Memoria Print's founder smiling behind the stall, with prints displayed on the table",
         "Memoria Print stall at a market, with prints displayed on easels and laid out on the table",
         "A smiling market visitor holding a framed print of Porto at sunset",
         "A child dressed as a princess holding a framed print that reads “Be strong and brave”",
@@ -392,6 +394,7 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
       goToLabel: "Ver imagen",
       photosAlt: [
         "El fundador de Memoria Print colocando láminas en la mesa del puesto, en un mercado",
+        "La fundadora de Memoria Print sonriendo detrás del puesto, con láminas expuestas sobre la mesa",
         "Puesto de Memoria Print en un mercado, con láminas expuestas en caballetes y sobre la mesa",
         "Visitante del mercado, sonriendo, con una lámina enmarcada de Oporto al atardecer",
         "Niña disfrazada de princesa sosteniendo una lámina enmarcada con la frase “Sé fuerte y valiente”",
