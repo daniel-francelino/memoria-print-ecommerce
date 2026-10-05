@@ -35,12 +35,10 @@ function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [detail, setDetail] = useState<string | null>(null);
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
     setError(null);
-    setDetail(null);
 
     const parsed = loginSchema.safeParse({ identifier, password });
     if (!parsed.success) return setError(firstIssue(parsed.error));
@@ -50,7 +48,6 @@ function LoginPage() {
     if (!result.ok) {
       setBusy(false);
       setError(loginErrors[result.reason]);
-      setDetail(result.reason === "unavailable" ? (result.detail ?? null) : null);
       return;
     }
 
@@ -89,11 +86,6 @@ function LoginPage() {
           onChange={(e) => setPassword(e.target.value)}
         />
         <FormError message={error} />
-        {detail ? (
-          <p className="break-words font-mono text-xs text-muted-foreground">
-            Detalhe técnico: {detail}
-          </p>
-        ) : null}
         <Button type="submit" className="h-11 w-full md:h-10" disabled={busy}>
           {busy ? "A entrar…" : "Entrar"}
         </Button>
