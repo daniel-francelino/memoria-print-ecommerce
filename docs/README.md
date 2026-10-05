@@ -1,0 +1,29 @@
+# Documentação da Memoria Print
+
+Começar por [Módulos de gestão](modulos.md), que liga todas as especificações funcionais. O [MVP](mvp-backoffice.md) resume o âmbito; os documentos de cada módulo detalham as regras atuais propostas.
+
+## Como interpretar os documentos
+
+| Tipo | Referências | Significado |
+|---|---|---|
+| Regras do projeto | [AGENTS.md](../AGENTS.md), [Brand Book](brand_book/brand_book.html) | Marca, linguagem e restrições do projeto; as decisões de AGENTS.md prevalecem |
+| Padrões transversais | [Base](base.md), [Layout](admin-layout-and-standards.md), [Permissões](roles-and-actions.md) | Regras comuns de interface, comportamento e acesso |
+| Especificações de negócio | [Índice de módulos](modulos.md) | Comportamento pretendido; não prova de implementação |
+| Implementação das fundações | [Autenticação](authentication.md), [Notificações](notifications.md) | Código existente, propostas de evolução e configuração externa a confirmar |
+| Planeamento inicial | [MVP](mvp-backoffice.md) | Visão geral; esboços antigos não devem ser usados como migrações |
+| Referência histórica | [Plano da landing page](plano-prints-personalizados-e-autorais.md) | Diagnóstico da altura em que foi escrito; não descreve necessariamente o site atual |
+| Revisão e pendências | [Revisão da documentação](revisao-documentacao.md) | Contradições corrigidas, lacunas e decisões ainda em aberto |
+
+## Estado observado no repositório — 5 de outubro de 2026
+
+- Autenticação, perfis, permissões e infraestrutura de notificações têm código e migrações. Aplicação no Supabase, configuração do alojamento e testes em produção não foram verificados nesta revisão.
+- Existe uma migração local de catálogo, `20261005000300_catalog.sql`, com categorias, coleções, produtos e variações. A sua existência não prova aplicação, cobertura integral da especificação ou conclusão da interface.
+- O catálogo está a ser desenvolvido em paralelo com esta revisão: já se observam `categories.*`, `collections.*` e `variants.*` em `src/lib/auth/actions.ts`, funções em `src/lib/catalog/` e novas rotas em criação. Não foi validada a conclusão dessa integração nem a correspondência de todas as regras SQL com a especificação.
+- Os restantes módulos comerciais e a Biblioteca multimédia são especificações; não considerar disponíveis operações só porque as permissões base já existem.
+- O catálogo público usa dados estáticos. Não há sincronização documentada como concluída entre backoffice e site.
+
+Este estado é uma fotografia local, não uma auditoria do ambiente remoto. Afirmações anteriores de testes executados são relatos históricos; nesta revisão foram verificadas referências e coerência documental, sem executar testes funcionais da aplicação.
+
+## Regra de manutenção
+
+Cada entrega deve atualizar o estado, indicar ficheiros/migrações relevantes, registar validação efetuada e distinguir pendências externas. Uma proposta que altera outro módulo deve atualizar também esse contrato e os critérios de aceitação envolvidos. Novas migrações devem ser confrontadas com estas regras, sem tratar automaticamente diferenças no código como decisões de negócio aceites.

@@ -333,7 +333,11 @@ export const fortalezaByTheSea: Collection = {
     },
     {
       id: "cocktails-by-the-sea",
-      title: { pt: "Cocktails à Beira-Mar", en: "Cocktails by the Sea", es: "Cócteles junto al Mar" },
+      title: {
+        pt: "Cocktails à Beira-Mar",
+        en: "Cocktails by the Sea",
+        es: "Cócteles junto al Mar",
+      },
       image: cocktailsByTheSea,
       format: { width: 736, height: 1040 },
       alt: {

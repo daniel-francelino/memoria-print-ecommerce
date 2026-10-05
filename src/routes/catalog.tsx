@@ -91,7 +91,11 @@ function Catalog() {
           )}
 
           {visibleCollections.map((collection) => (
-            <div key={collection.slug} id={collection.slug} className="mt-20 scroll-mt-24 first:mt-14">
+            <div
+              key={collection.slug}
+              id={collection.slug}
+              className="mt-20 scroll-mt-24 first:mt-14"
+            >
               <FadeIn className="max-w-2xl">
                 <h2 className="font-display text-3xl font-semibold tracking-tight text-tinta sm:text-4xl">
                   {collection.name}

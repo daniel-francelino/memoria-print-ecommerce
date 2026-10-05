@@ -1,0 +1,180 @@
+import { z } from "zod";
+
+const id = z.string().uuid();
+const nameOf = (label: string, min: number, max: number) =>
+  z.string().trim().min(min, `Indique ${label}.`).max(max, `Use no máximo ${max} caracteres.`);
+
+const optionalText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max, `Use no máximo ${max} caracteres.`)
+    .optional()
+    .transform((value) => value || undefined);
+
+const pageParams = {
+  page: z.number().int().min(1),
+  pageSize: z.number().int().min(1).max(50),
+  search: z.string().trim().max(80).optional(),
+};
+
+// Categories ----------------------------------------------------------------
+
+export const listCategoriesSchema = z.object({
+  ...pageParams,
+  status: z.enum(["all", "active", "inactive"]),
+});
+
+export const categoryFormSchema = z.object({
+  name: nameOf("o nome da categoria", 2, 60),
+  description: optionalText(200),
+});
+
+export const updateCategorySchema = categoryFormSchema.extend({ id });
+
+export const attributeFormSchema = z.object({
+  name: nameOf("o nome do atributo", 2, 40),
+  required: z.boolean(),
+});
+
+export const saveAttributeSchema = attributeFormSchema.extend({
+  id: id.nullable().optional(),
+  categoryId: id,
+});
+
+const emptyToUndefined = <T extends z.ZodTypeAny>(schema: T) =>
+  z.preprocess((value) => (value === "" ? undefined : value), schema.optional());
+
+export const optionFormSchema = z.object({
+  name: nameOf("o nome da opção", 1, 40),
+  shortCode: emptyToUndefined(
+    z
+      .string()
+      .trim()
+      .regex(/^[A-Za-z0-9]{1,12}$/, "Use 1 a 12 letras ou números, sem espaços."),
+  ),
+  swatch: emptyToUndefined(
+    z
+      .string()
+      .trim()
+      .regex(/^#[0-9a-fA-F]{6}$/, "Use uma cor no formato #RRGGBB."),
+  ),
+});
+
+export const saveOptionSchema = optionFormSchema.extend({
+  id: id.nullable().optional(),
+  attributeId: id,
+});
+
+export const setStatusSchema = z.object({ id, status: z.enum(["active", "inactive"]) });
+export const idSchema = z.object({ id });
+export const moveSchema = z.object({
+  kind: z.enum(["attribute", "option"]),
+  id,
+  direction: z.enum(["up", "down"]),
+});
+
+// Collections -----------------------------------------------------------------
+
+export const listCollectionsSchema = z.object({
+  ...pageParams,
+  status: z.enum(["all", "draft", "active", "archived"]),
+});
+
+export const collectionFormSchema = z.object({
+  name: nameOf("o nome da coleção", 2, 80),
+  description: optionalText(600),
+  launchDate: emptyToUndefined(
+    z
+      .string()
+      .trim()
+      .regex(/^\d{4}-\d{2}-\d{2}$/, "Use uma data válida."),
+  ),
+});
+
+export const updateCollectionSchema = collectionFormSchema.extend({ id });
+
+export const setCollectionStatusSchema = z.object({
+  id,
+  status: z.enum(["draft", "active", "archived"]),
+});
+
+export const assignProductsSchema = z.object({
+  collectionId: id,
+  productIds: z.array(id).min(1).max(50),
+  mode: z.enum(["add", "remove"]),
+});
+
+export const searchProductsSchema = z.object({ search: z.string().trim().max(80).optional() });
+
+// Products ------------------------------------------------------------------
+
+export const listProductsSchema = z.object({
+  ...pageParams,
+  status: z.enum(["all", "draft", "active", "archived"]),
+  categoryId: id.optional(),
+});
+
+export const productFormSchema = z.object({
+  name: nameOf("o nome do produto", 2, 120),
+  categoryId: id,
+  collectionId: id.nullable().optional(),
+  offer: z.enum(["authorial", "custom"]),
+  description: optionalText(2000),
+  customizationNotes: optionalText(1000),
+});
+
+export const updateProductSchema = productFormSchema.extend({ id });
+
+export const setProductStatusSchema = z.object({
+  id,
+  status: z.enum(["draft", "active", "archived"]),
+});
+
+// Variations ----------------------------------------------------------------
+
+export const listVariantsSchema = z.object({
+  ...pageParams,
+  status: z.enum(["all", "active", "inactive"]),
+  supply: z.enum(["all", "stock", "made_to_order"]),
+  productId: id.optional(),
+});
+
+export const saveVariantSchema = z
+  .object({
+    id: id.nullable().optional(),
+    productId: id,
+    sku: z
+      .string()
+      .trim()
+      .regex(
+        /^[A-Za-z0-9][A-Za-z0-9._-]{2,39}$/,
+        "O SKU deve ter 3 a 40 caracteres: letras, números, ponto, hífen ou sublinhado.",
+      ),
+    optionIds: z.array(id).max(10),
+    priceCents: z
+      .number({ invalid_type_error: "Indique um preço válido, por exemplo 12,50." })
+      .int()
+      .min(0, "O preço não pode ser negativo."),
+    supply: z.enum(["stock", "made_to_order"]),
+    leadTimeDays: z
+      .number({ invalid_type_error: "Indique um número de dias úteis." })
+      .int("Indique um número inteiro de dias.")
+      .min(1, "Indique pelo menos 1 dia útil.")
+      .nullable(),
+    status: z.enum(["active", "inactive"]),
+    /** Only sent by someone allowed to change costs; `undefined` leaves the cost as it is. */
+    costCents: z
+      .number({ invalid_type_error: "Indique um custo válido, por exemplo 4,50." })
+      .int()
+      .min(0, "O custo não pode ser negativo.")
+      .nullable()
+      .optional(),
+    version: z.number().int().min(1).nullable().optional(),
+  })
+  .refine((v) => v.supply !== "made_to_order" || v.status !== "active" || v.leadTimeDays !== null, {
+    message: "Indique o prazo estimado em dias úteis.",
+    path: ["leadTimeDays"],
+  });
+
+export const setVariantStatusSchema = z.object({ id, status: z.enum(["active", "inactive"]) });

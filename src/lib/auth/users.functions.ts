@@ -3,6 +3,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { dbErrorMessage } from "./errors";
 import { toUserRole } from "./mappers";
 import { listProfilesSchema, setAccessSchema } from "./schemas";
+import { cleanSearch } from "@/lib/server-utils";
+
 import { requireActionServer } from "./server-guards";
 import type { AccountStatus, ProfileRow, RoleSummary } from "./types";
 
@@ -15,9 +17,6 @@ export type ProfilesPage = {
   /** Totals per status tab, ignoring the search box. */
   counts: { pending: number; approved: number; other: number };
 };
-
-/** Characters with a meaning in PostgREST filters and LIKE patterns are dropped from searches. */
-const cleanSearch = (search: string) => search.replace(/[,()%*\\_]/g, " ").trim();
 
 /** Server-side pagination, search and status filter over every profile. */
 export const listProfiles = createServerFn({ method: "GET" })
@@ -43,7 +42,7 @@ export const listProfiles = createServerFn({ method: "GET" })
       query = query.in("status", ["rejected", "suspended"]);
     }
 
-    const search = cleanSearch(data.search ?? "");
+    const search = cleanSearch(data.search);
     if (search) {
       query = query.or(`name.ilike.%${search}%,username.ilike.%${search}%,email.ilike.%${search}%`);
     }

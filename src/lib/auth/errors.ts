@@ -11,6 +11,38 @@ const messages: Record<string, string> = {
     "Algumas ações exigem outras (por exemplo, para criar é preciso também poder ver).",
   role_not_found: "Perfil não encontrado.",
   forbidden: "Sem permissões para esta ação.",
+  category_not_active: "A categoria escolhida não está ativa.",
+  collection_not_active: "A coleção escolhida não está ativa.",
+  category_locked:
+    "A categoria só pode mudar num rascunho sem variações. Crie um novo produto, se for preciso.",
+  product_not_ready:
+    "Para ativar o produto é preciso pelo menos uma variação ativa e um preço superior a zero em todas as variações ativas.",
+  product_not_deletable: "Só é possível eliminar produtos em rascunho. Arquive-o em alternativa.",
+  product_archived: "Este produto está arquivado e não aceita novas variações.",
+  product_not_found: "Produto não encontrado.",
+  variant_not_found: "Variação não encontrada.",
+  limit_reached: "Foi atingido o limite de itens permitido.",
+  version_conflict:
+    "Esta variação foi alterada por outra pessoa entretanto. Recarregue a página para ver as alterações.",
+  option_invalid:
+    "As opções escolhidas não são válidas: use uma opção ativa por atributo, da categoria do produto.",
+  required_option_missing: "Falta escolher uma opção num atributo obrigatório.",
+  price_required: "O preço tem de ser superior a zero numa variação ativa de um produto ativo.",
+  price_requires_permission: "Sem permissão para definir ou alterar preços.",
+  cost_requires_permission: "Sem permissão para definir ou alterar custos.",
+  // Database constraints (matched by name in the error message)
+  product_categories_name_uniq: "Já existe uma categoria com este nome.",
+  product_attributes_name_uniq: "Já existe um atributo com este nome nesta categoria.",
+  product_attribute_options_name_uniq: "Já existe uma opção com este nome neste atributo.",
+  collections_name_uniq: "Já existe uma coleção com este nome.",
+  product_variants_sku_uniq: "Já existe uma variação com este SKU.",
+  product_variants_signature_uniq:
+    "Este produto já tem uma variação com esta combinação de opções.",
+  made_to_order_has_lead_time:
+    "Indique o prazo estimado em dias úteis para produção por encomenda.",
+  product_variants_sku_check:
+    "SKU inválido: use 3 a 40 caracteres (letras, números, ponto, hífen ou sublinhado).",
+  "violates RESTRICT setting of foreign key": "Não é possível eliminar: o registo está em uso.",
 };
 
 export const dbErrorMessage = (raw: string, fallback = "Não foi possível guardar a alteração.") => {

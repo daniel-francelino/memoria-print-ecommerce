@@ -140,13 +140,20 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const isBackoffice = pathname === "/admin" || pathname.startsWith("/admin/");
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <PageTransition pathname={pathname}>
+      {isBackoffice ? (
+        // The backoffice navigates instantly: a fade-out/fade-in of the whole layout (sidebar
+        // included) on every click felt like the page was stuck before changing.
         <Outlet />
-      </PageTransition>
+      ) : (
+        <PageTransition pathname={pathname}>
+          <Outlet />
+        </PageTransition>
+      )}
     </QueryClientProvider>
   );
 }

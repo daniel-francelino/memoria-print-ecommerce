@@ -26,6 +26,18 @@ import { Route as AdminAppNotificationsRouteImport } from './routes/admin/_app/n
 import { Route as AdminAppProfileRouteImport } from './routes/admin/_app/profile'
 import { Route as AdminAppRolesRouteImport } from './routes/admin/_app/roles'
 import { Route as AdminAppUsersRouteImport } from './routes/admin/_app/users'
+import { Route as AdminAppCategoriesIndexRouteImport } from './routes/admin/_app/categories/index'
+import { Route as AdminAppCategoriesCategoryIdRouteImport } from './routes/admin/_app/categories/$categoryId'
+import { Route as AdminAppCategoriesNewRouteImport } from './routes/admin/_app/categories/new'
+import { Route as AdminAppCollectionsIndexRouteImport } from './routes/admin/_app/collections/index'
+import { Route as AdminAppCollectionsCollectionIdRouteImport } from './routes/admin/_app/collections/$collectionId'
+import { Route as AdminAppCollectionsNewRouteImport } from './routes/admin/_app/collections/new'
+import { Route as AdminAppProductsIndexRouteImport } from './routes/admin/_app/products/index'
+import { Route as AdminAppProductsProductIdRouteImport } from './routes/admin/_app/products/$productId'
+import { Route as AdminAppProductsNewRouteImport } from './routes/admin/_app/products/new'
+import { Route as AdminAppVariantsIndexRouteImport } from './routes/admin/_app/variants/index'
+import { Route as AdminAppVariantsVariantIdRouteImport } from './routes/admin/_app/variants/$variantId'
+import { Route as AdminAppVariantsNewRouteImport } from './routes/admin/_app/variants/new'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -112,6 +124,71 @@ const AdminAppUsersRoute = AdminAppUsersRouteImport.update({
   path: '/users',
   getParentRoute: () => AdminAppRoute,
 } as any)
+const AdminAppCategoriesIndexRoute = AdminAppCategoriesIndexRouteImport.update({
+  id: '/categories/',
+  path: '/categories/',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminAppCategoriesCategoryIdRoute =
+  AdminAppCategoriesCategoryIdRouteImport.update({
+    id: '/categories/$categoryId',
+    path: '/categories/$categoryId',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const AdminAppCategoriesNewRoute = AdminAppCategoriesNewRouteImport.update({
+  id: '/categories/new',
+  path: '/categories/new',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminAppCollectionsIndexRoute =
+  AdminAppCollectionsIndexRouteImport.update({
+    id: '/collections/',
+    path: '/collections/',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const AdminAppCollectionsCollectionIdRoute =
+  AdminAppCollectionsCollectionIdRouteImport.update({
+    id: '/collections/$collectionId',
+    path: '/collections/$collectionId',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const AdminAppCollectionsNewRoute = AdminAppCollectionsNewRouteImport.update({
+  id: '/collections/new',
+  path: '/collections/new',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminAppProductsIndexRoute = AdminAppProductsIndexRouteImport.update({
+  id: '/products/',
+  path: '/products/',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminAppProductsProductIdRoute =
+  AdminAppProductsProductIdRouteImport.update({
+    id: '/products/$productId',
+    path: '/products/$productId',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const AdminAppProductsNewRoute = AdminAppProductsNewRouteImport.update({
+  id: '/products/new',
+  path: '/products/new',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminAppVariantsIndexRoute = AdminAppVariantsIndexRouteImport.update({
+  id: '/variants/',
+  path: '/variants/',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminAppVariantsVariantIdRoute =
+  AdminAppVariantsVariantIdRouteImport.update({
+    id: '/variants/$variantId',
+    path: '/variants/$variantId',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const AdminAppVariantsNewRoute = AdminAppVariantsNewRouteImport.update({
+  id: '/variants/new',
+  path: '/variants/new',
+  getParentRoute: () => AdminAppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -131,6 +208,18 @@ export interface FileRoutesByFullPath {
   '/admin/roles': typeof AdminAppRolesRoute
   '/admin/users': typeof AdminAppUsersRoute
   '/admin/': typeof AdminAppIndexRoute
+  '/admin/categories/$categoryId': typeof AdminAppCategoriesCategoryIdRoute
+  '/admin/categories/new': typeof AdminAppCategoriesNewRoute
+  '/admin/collections/$collectionId': typeof AdminAppCollectionsCollectionIdRoute
+  '/admin/collections/new': typeof AdminAppCollectionsNewRoute
+  '/admin/products/$productId': typeof AdminAppProductsProductIdRoute
+  '/admin/products/new': typeof AdminAppProductsNewRoute
+  '/admin/variants/$variantId': typeof AdminAppVariantsVariantIdRoute
+  '/admin/variants/new': typeof AdminAppVariantsNewRoute
+  '/admin/categories/': typeof AdminAppCategoriesIndexRoute
+  '/admin/collections/': typeof AdminAppCollectionsIndexRoute
+  '/admin/products/': typeof AdminAppProductsIndexRoute
+  '/admin/variants/': typeof AdminAppVariantsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -149,6 +238,18 @@ export interface FileRoutesByTo {
   '/admin/roles': typeof AdminAppRolesRoute
   '/admin/users': typeof AdminAppUsersRoute
   '/admin': typeof AdminAppIndexRoute
+  '/admin/categories/$categoryId': typeof AdminAppCategoriesCategoryIdRoute
+  '/admin/categories/new': typeof AdminAppCategoriesNewRoute
+  '/admin/collections/$collectionId': typeof AdminAppCollectionsCollectionIdRoute
+  '/admin/collections/new': typeof AdminAppCollectionsNewRoute
+  '/admin/products/$productId': typeof AdminAppProductsProductIdRoute
+  '/admin/products/new': typeof AdminAppProductsNewRoute
+  '/admin/variants/$variantId': typeof AdminAppVariantsVariantIdRoute
+  '/admin/variants/new': typeof AdminAppVariantsNewRoute
+  '/admin/categories': typeof AdminAppCategoriesIndexRoute
+  '/admin/collections': typeof AdminAppCollectionsIndexRoute
+  '/admin/products': typeof AdminAppProductsIndexRoute
+  '/admin/variants': typeof AdminAppVariantsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -169,6 +270,18 @@ export interface FileRoutesById {
   '/admin/_app/roles': typeof AdminAppRolesRoute
   '/admin/_app/users': typeof AdminAppUsersRoute
   '/admin/_app/': typeof AdminAppIndexRoute
+  '/admin/_app/categories/$categoryId': typeof AdminAppCategoriesCategoryIdRoute
+  '/admin/_app/categories/new': typeof AdminAppCategoriesNewRoute
+  '/admin/_app/collections/$collectionId': typeof AdminAppCollectionsCollectionIdRoute
+  '/admin/_app/collections/new': typeof AdminAppCollectionsNewRoute
+  '/admin/_app/products/$productId': typeof AdminAppProductsProductIdRoute
+  '/admin/_app/products/new': typeof AdminAppProductsNewRoute
+  '/admin/_app/variants/$variantId': typeof AdminAppVariantsVariantIdRoute
+  '/admin/_app/variants/new': typeof AdminAppVariantsNewRoute
+  '/admin/_app/categories/': typeof AdminAppCategoriesIndexRoute
+  '/admin/_app/collections/': typeof AdminAppCollectionsIndexRoute
+  '/admin/_app/products/': typeof AdminAppProductsIndexRoute
+  '/admin/_app/variants/': typeof AdminAppVariantsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -190,6 +303,18 @@ export interface FileRouteTypes {
     | '/admin/roles'
     | '/admin/users'
     | '/admin/'
+    | '/admin/categories/$categoryId'
+    | '/admin/categories/new'
+    | '/admin/collections/$collectionId'
+    | '/admin/collections/new'
+    | '/admin/products/$productId'
+    | '/admin/products/new'
+    | '/admin/variants/$variantId'
+    | '/admin/variants/new'
+    | '/admin/categories/'
+    | '/admin/collections/'
+    | '/admin/products/'
+    | '/admin/variants/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -208,6 +333,18 @@ export interface FileRouteTypes {
     | '/admin/roles'
     | '/admin/users'
     | '/admin'
+    | '/admin/categories/$categoryId'
+    | '/admin/categories/new'
+    | '/admin/collections/$collectionId'
+    | '/admin/collections/new'
+    | '/admin/products/$productId'
+    | '/admin/products/new'
+    | '/admin/variants/$variantId'
+    | '/admin/variants/new'
+    | '/admin/categories'
+    | '/admin/collections'
+    | '/admin/products'
+    | '/admin/variants'
   id:
     | '__root__'
     | '/'
@@ -227,6 +364,18 @@ export interface FileRouteTypes {
     | '/admin/_app/roles'
     | '/admin/_app/users'
     | '/admin/_app/'
+    | '/admin/_app/categories/$categoryId'
+    | '/admin/_app/categories/new'
+    | '/admin/_app/collections/$collectionId'
+    | '/admin/_app/collections/new'
+    | '/admin/_app/products/$productId'
+    | '/admin/_app/products/new'
+    | '/admin/_app/variants/$variantId'
+    | '/admin/_app/variants/new'
+    | '/admin/_app/categories/'
+    | '/admin/_app/collections/'
+    | '/admin/_app/products/'
+    | '/admin/_app/variants/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -364,6 +513,90 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAppUsersRouteImport
       parentRoute: typeof AdminAppRoute
     }
+    '/admin/_app/categories/': {
+      id: '/admin/_app/categories/'
+      path: '/categories'
+      fullPath: '/admin/categories/'
+      preLoaderRoute: typeof AdminAppCategoriesIndexRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/categories/$categoryId': {
+      id: '/admin/_app/categories/$categoryId'
+      path: '/categories/$categoryId'
+      fullPath: '/admin/categories/$categoryId'
+      preLoaderRoute: typeof AdminAppCategoriesCategoryIdRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/categories/new': {
+      id: '/admin/_app/categories/new'
+      path: '/categories/new'
+      fullPath: '/admin/categories/new'
+      preLoaderRoute: typeof AdminAppCategoriesNewRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/collections/': {
+      id: '/admin/_app/collections/'
+      path: '/collections'
+      fullPath: '/admin/collections/'
+      preLoaderRoute: typeof AdminAppCollectionsIndexRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/collections/$collectionId': {
+      id: '/admin/_app/collections/$collectionId'
+      path: '/collections/$collectionId'
+      fullPath: '/admin/collections/$collectionId'
+      preLoaderRoute: typeof AdminAppCollectionsCollectionIdRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/collections/new': {
+      id: '/admin/_app/collections/new'
+      path: '/collections/new'
+      fullPath: '/admin/collections/new'
+      preLoaderRoute: typeof AdminAppCollectionsNewRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/products/': {
+      id: '/admin/_app/products/'
+      path: '/products'
+      fullPath: '/admin/products/'
+      preLoaderRoute: typeof AdminAppProductsIndexRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/products/$productId': {
+      id: '/admin/_app/products/$productId'
+      path: '/products/$productId'
+      fullPath: '/admin/products/$productId'
+      preLoaderRoute: typeof AdminAppProductsProductIdRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/products/new': {
+      id: '/admin/_app/products/new'
+      path: '/products/new'
+      fullPath: '/admin/products/new'
+      preLoaderRoute: typeof AdminAppProductsNewRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/variants/': {
+      id: '/admin/_app/variants/'
+      path: '/variants'
+      fullPath: '/admin/variants/'
+      preLoaderRoute: typeof AdminAppVariantsIndexRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/variants/$variantId': {
+      id: '/admin/_app/variants/$variantId'
+      path: '/variants/$variantId'
+      fullPath: '/admin/variants/$variantId'
+      preLoaderRoute: typeof AdminAppVariantsVariantIdRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/variants/new': {
+      id: '/admin/_app/variants/new'
+      path: '/variants/new'
+      fullPath: '/admin/variants/new'
+      preLoaderRoute: typeof AdminAppVariantsNewRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
   }
 }
 
@@ -374,6 +607,18 @@ interface AdminAppRouteChildren {
   AdminAppRolesRoute: typeof AdminAppRolesRoute
   AdminAppUsersRoute: typeof AdminAppUsersRoute
   AdminAppIndexRoute: typeof AdminAppIndexRoute
+  AdminAppCategoriesCategoryIdRoute: typeof AdminAppCategoriesCategoryIdRoute
+  AdminAppCategoriesNewRoute: typeof AdminAppCategoriesNewRoute
+  AdminAppCollectionsCollectionIdRoute: typeof AdminAppCollectionsCollectionIdRoute
+  AdminAppCollectionsNewRoute: typeof AdminAppCollectionsNewRoute
+  AdminAppProductsProductIdRoute: typeof AdminAppProductsProductIdRoute
+  AdminAppProductsNewRoute: typeof AdminAppProductsNewRoute
+  AdminAppVariantsVariantIdRoute: typeof AdminAppVariantsVariantIdRoute
+  AdminAppVariantsNewRoute: typeof AdminAppVariantsNewRoute
+  AdminAppCategoriesIndexRoute: typeof AdminAppCategoriesIndexRoute
+  AdminAppCollectionsIndexRoute: typeof AdminAppCollectionsIndexRoute
+  AdminAppProductsIndexRoute: typeof AdminAppProductsIndexRoute
+  AdminAppVariantsIndexRoute: typeof AdminAppVariantsIndexRoute
 }
 
 const AdminAppRouteChildren: AdminAppRouteChildren = {
@@ -383,6 +628,18 @@ const AdminAppRouteChildren: AdminAppRouteChildren = {
   AdminAppRolesRoute: AdminAppRolesRoute,
   AdminAppUsersRoute: AdminAppUsersRoute,
   AdminAppIndexRoute: AdminAppIndexRoute,
+  AdminAppCategoriesCategoryIdRoute: AdminAppCategoriesCategoryIdRoute,
+  AdminAppCategoriesNewRoute: AdminAppCategoriesNewRoute,
+  AdminAppCollectionsCollectionIdRoute: AdminAppCollectionsCollectionIdRoute,
+  AdminAppCollectionsNewRoute: AdminAppCollectionsNewRoute,
+  AdminAppProductsProductIdRoute: AdminAppProductsProductIdRoute,
+  AdminAppProductsNewRoute: AdminAppProductsNewRoute,
+  AdminAppVariantsVariantIdRoute: AdminAppVariantsVariantIdRoute,
+  AdminAppVariantsNewRoute: AdminAppVariantsNewRoute,
+  AdminAppCategoriesIndexRoute: AdminAppCategoriesIndexRoute,
+  AdminAppCollectionsIndexRoute: AdminAppCollectionsIndexRoute,
+  AdminAppProductsIndexRoute: AdminAppProductsIndexRoute,
+  AdminAppVariantsIndexRoute: AdminAppVariantsIndexRoute,
 }
 
 const AdminAppRouteWithChildren = AdminAppRoute._addFileChildren(

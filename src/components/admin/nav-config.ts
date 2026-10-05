@@ -1,5 +1,15 @@
 import type { LucideIcon } from "lucide-react";
-import { Bell, KeyRound, LayoutDashboard, ShieldCheck, Users } from "lucide-react";
+import {
+  Bell,
+  Boxes,
+  KeyRound,
+  Layers,
+  LayoutDashboard,
+  Package,
+  Shapes,
+  ShieldCheck,
+  Users,
+} from "lucide-react";
 
 import type { FileRoutesByTo } from "@/routeTree.gen";
 import { can, type ActionKey } from "@/lib/auth/actions";
@@ -35,6 +45,15 @@ export const navigation: NavSection[] = [
     items: [
       { title: "Início", icon: LayoutDashboard, to: "/admin", exact: true },
       { title: "Notificações", icon: Bell, to: "/admin/notifications" },
+    ],
+  },
+  {
+    label: "Catálogo",
+    items: [
+      { title: "Categorias", icon: Shapes, to: "/admin/categories", action: "categories.view" },
+      { title: "Coleções", icon: Layers, to: "/admin/collections", action: "collections.view" },
+      { title: "Produtos", icon: Package, to: "/admin/products", action: "products.view" },
+      { title: "Variações", icon: Boxes, to: "/admin/variants", action: "variants.view" },
     ],
   },
   {
