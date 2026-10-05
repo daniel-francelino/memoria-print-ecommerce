@@ -22,6 +22,7 @@ import { Route as AdminRegisterRouteImport } from './routes/admin/register'
 import { Route as AdminResetPasswordRouteImport } from './routes/admin/reset-password'
 import { Route as AdminAppIndexRouteImport } from './routes/admin/_app/index'
 import { Route as AdminAppProfileRouteImport } from './routes/admin/_app/profile'
+import { Route as AdminAppRolesRouteImport } from './routes/admin/_app/roles'
 import { Route as AdminAppUsersRouteImport } from './routes/admin/_app/users'
 
 const IndexRoute = IndexRouteImport.update({
@@ -89,6 +90,11 @@ const AdminAppProfileRoute = AdminAppProfileRouteImport.update({
   path: '/profile',
   getParentRoute: () => AdminAppRoute,
 } as any)
+const AdminAppRolesRoute = AdminAppRolesRouteImport.update({
+  id: '/roles',
+  path: '/roles',
+  getParentRoute: () => AdminAppRoute,
+} as any)
 const AdminAppUsersRoute = AdminAppUsersRouteImport.update({
   id: '/users',
   path: '/users',
@@ -108,6 +114,7 @@ export interface FileRoutesByFullPath {
   '/admin/register': typeof AdminRegisterRoute
   '/admin/reset-password': typeof AdminResetPasswordRoute
   '/admin/profile': typeof AdminAppProfileRoute
+  '/admin/roles': typeof AdminAppRolesRoute
   '/admin/users': typeof AdminAppUsersRoute
   '/admin/': typeof AdminAppIndexRoute
 }
@@ -123,6 +130,7 @@ export interface FileRoutesByTo {
   '/admin/register': typeof AdminRegisterRoute
   '/admin/reset-password': typeof AdminResetPasswordRoute
   '/admin/profile': typeof AdminAppProfileRoute
+  '/admin/roles': typeof AdminAppRolesRoute
   '/admin/users': typeof AdminAppUsersRoute
   '/admin': typeof AdminAppIndexRoute
 }
@@ -140,6 +148,7 @@ export interface FileRoutesById {
   '/admin/register': typeof AdminRegisterRoute
   '/admin/reset-password': typeof AdminResetPasswordRoute
   '/admin/_app/profile': typeof AdminAppProfileRoute
+  '/admin/_app/roles': typeof AdminAppRolesRoute
   '/admin/_app/users': typeof AdminAppUsersRoute
   '/admin/_app/': typeof AdminAppIndexRoute
 }
@@ -158,6 +167,7 @@ export interface FileRouteTypes {
     | '/admin/register'
     | '/admin/reset-password'
     | '/admin/profile'
+    | '/admin/roles'
     | '/admin/users'
     | '/admin/'
   fileRoutesByTo: FileRoutesByTo
@@ -173,6 +183,7 @@ export interface FileRouteTypes {
     | '/admin/register'
     | '/admin/reset-password'
     | '/admin/profile'
+    | '/admin/roles'
     | '/admin/users'
     | '/admin'
   id:
@@ -189,6 +200,7 @@ export interface FileRouteTypes {
     | '/admin/register'
     | '/admin/reset-password'
     | '/admin/_app/profile'
+    | '/admin/_app/roles'
     | '/admin/_app/users'
     | '/admin/_app/'
   fileRoutesById: FileRoutesById
@@ -300,6 +312,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAppProfileRouteImport
       parentRoute: typeof AdminAppRoute
     }
+    '/admin/_app/roles': {
+      id: '/admin/_app/roles'
+      path: '/roles'
+      fullPath: '/admin/roles'
+      preLoaderRoute: typeof AdminAppRolesRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
     '/admin/_app/users': {
       id: '/admin/_app/users'
       path: '/users'
@@ -312,12 +331,14 @@ declare module '@tanstack/react-router' {
 
 interface AdminAppRouteChildren {
   AdminAppProfileRoute: typeof AdminAppProfileRoute
+  AdminAppRolesRoute: typeof AdminAppRolesRoute
   AdminAppUsersRoute: typeof AdminAppUsersRoute
   AdminAppIndexRoute: typeof AdminAppIndexRoute
 }
 
 const AdminAppRouteChildren: AdminAppRouteChildren = {
   AdminAppProfileRoute: AdminAppProfileRoute,
+  AdminAppRolesRoute: AdminAppRolesRoute,
   AdminAppUsersRoute: AdminAppUsersRoute,
   AdminAppIndexRoute: AdminAppIndexRoute,
 }

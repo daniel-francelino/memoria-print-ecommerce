@@ -8,7 +8,7 @@ import { adminHead } from "@/lib/auth/head";
 import { safeRedirect } from "@/lib/auth/redirect";
 import { firstIssue, loginSchema } from "@/lib/auth/schemas";
 import { getAuthState } from "@/lib/auth/session.functions";
-import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { signIn } from "@/lib/auth/login.functions";
 
 export const Route = createFileRoute("/admin/login")({
   head: adminHead("Entrar"),
@@ -23,7 +23,7 @@ export const Route = createFileRoute("/admin/login")({
 function LoginPage() {
   const router = useRouter();
   const search = Route.useSearch();
-  const [email, setEmail] = useState("");
+  const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -32,19 +32,19 @@ function LoginPage() {
     event.preventDefault();
     setError(null);
 
-    const parsed = loginSchema.safeParse({ email, password });
+    const parsed = loginSchema.safeParse({ identifier, password });
     if (!parsed.success) return setError(firstIssue(parsed.error));
 
     setBusy(true);
-    const { error: authError } = await getSupabaseBrowserClient().auth.signInWithPassword(
-      parsed.data,
-    );
-    if (authError) {
+    const result = await signIn({ data: parsed.data });
+    if (!result.ok) {
       setBusy(false);
       setError(
-        authError.code === "email_not_confirmed"
+        result.reason === "email_not_confirmed"
           ? "Confirme primeiro o seu email: enviámos-lhe uma ligação."
-          : "Email ou palavra-passe incorretos.",
+          : result.reason === "rate_limited"
+            ? "Demasiadas tentativas. Aguarde um momento e tente de novo."
+            : "Credenciais incorretas.",
       );
       return;
     }
@@ -67,12 +67,13 @@ function LoginPage() {
     >
       <form onSubmit={onSubmit} className="space-y-4" noValidate>
         <Field
-          id="email"
-          label="Email"
-          type="email"
-          autoComplete="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          id="identifier"
+          label="Email ou nome de utilizador"
+          autoComplete="username"
+          autoCapitalize="none"
+          spellCheck={false}
+          value={identifier}
+          onChange={(e) => setIdentifier(e.target.value)}
         />
         <Field
           id="password"

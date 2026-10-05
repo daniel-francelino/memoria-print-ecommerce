@@ -4,7 +4,6 @@ import { useState, type FormEvent } from "react";
 import { Field, FormError } from "@/components/admin/auth-shell";
 import { Button } from "@/components/ui/button";
 import { firstIssue, profileNameSchema, resetPasswordSchema } from "@/lib/auth/schemas";
-import { roleLabels } from "@/lib/auth/types";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export const Route = createFileRoute("/admin/_app/profile")({
@@ -59,7 +58,8 @@ function ProfilePage() {
       <div>
         <h1 className="font-display text-3xl text-foreground">O meu perfil</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          {auth.user?.email} · {auth.profile?.role ? roleLabels[auth.profile.role] : "—"}
+          @{auth.profile?.username} · {auth.user?.email} ·{" "}
+          {auth.profile?.role ? auth.profile.role.name : "—"}
         </p>
       </div>
 

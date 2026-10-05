@@ -7,14 +7,24 @@ const password = z
   .min(10, "A palavra-passe deve ter pelo menos 10 caracteres.")
   .max(72, "A palavra-passe deve ter no máximo 72 caracteres.");
 
+export const username = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .regex(
+    /^[a-z0-9._-]{3,30}$/,
+    "O nome de utilizador deve ter 3 a 30 caracteres: letras minúsculas, números, ponto, hífen ou sublinhado.",
+  );
+
 export const loginSchema = z.object({
-  email,
+  identifier: z.string().trim().min(1, "Indique o email ou o nome de utilizador."),
   password: z.string().min(1, "Indique a palavra-passe."),
 });
 
 export const registerSchema = z
   .object({
     name: z.string().trim().min(2, "Indique o seu nome.").max(80, "Nome demasiado longo."),
+    username,
     email,
     password,
     confirmPassword: z.string(),
@@ -41,12 +51,23 @@ export const setAccessSchema = z
   .object({
     id: z.string().uuid(),
     status: z.enum(["approved", "rejected", "suspended"]),
-    role: z.enum(["admin", "operator"]).nullable().optional(),
+    roleId: z.string().uuid().nullable().optional(),
     note: z.string().trim().max(300).optional(),
   })
-  .refine((v) => v.status !== "approved" || !!v.role, {
+  .refine((v) => v.status !== "approved" || !!v.roleId, {
     message: "Escolha o perfil antes de aprovar.",
-    path: ["role"],
+    path: ["roleId"],
   });
+
+const actionKey = z.string().regex(/^[a-z_]+\.[a-z_]+$/);
+
+export const saveRoleSchema = z.object({
+  id: z.string().uuid().nullable().optional(),
+  name: z.string().trim().min(2, "Indique o nome do perfil.").max(60, "Nome demasiado longo."),
+  description: z.string().trim().max(200, "Descrição demasiado longa.").optional(),
+  actions: z.array(actionKey).max(200),
+});
+
+export const deleteRoleSchema = z.object({ id: z.string().uuid() });
 
 export const firstIssue = (error: z.ZodError) => error.issues[0]?.message ?? "Dados inválidos.";

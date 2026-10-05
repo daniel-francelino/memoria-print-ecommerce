@@ -1,4 +1,4 @@
-import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
+import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { FormError } from "@/components/admin/auth-shell";
@@ -13,24 +13,30 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { listProfiles, setAccess } from "@/lib/auth/users.functions";
-import { roleLabels, statusLabels, type AppRole, type ProfileRow } from "@/lib/auth/types";
+import { can, canAny } from "@/lib/auth/actions";
+import { requireAction } from "@/lib/auth/guards";
+import { listAssignableRoles, listProfiles, setAccess } from "@/lib/auth/users.functions";
+import { statusLabels, type ProfileRow, type RoleSummary } from "@/lib/auth/types";
+import { useAuth } from "@/lib/auth/use-auth";
 
 export const Route = createFileRoute("/admin/_app/users")({
-  beforeLoad: ({ context }) => {
-    if (context.auth.profile?.role !== "admin") throw redirect({ to: "/admin" });
-  },
-  loader: () => listProfiles(),
+  beforeLoad: ({ context }) => requireAction(context, "users.view"),
+  loader: async ({ context }) => ({
+    profiles: await listProfiles(),
+    roles: canAny(context.auth, ["users.approve", "users.manage"])
+      ? await listAssignableRoles()
+      : { ok: true as const, roles: [] as RoleSummary[] },
+  }),
   component: UsersPage,
 });
 
 function UsersPage() {
-  const result = Route.useLoaderData();
-  const { auth } = Route.useRouteContext();
+  const { profiles, roles } = Route.useLoaderData();
 
-  if (!result.ok) return <FormError message={result.message} />;
+  if (!profiles.ok) return <FormError message={profiles.message} />;
 
-  const rows = result.rows;
+  const rows = profiles.rows;
+  const assignable = roles.ok ? roles.roles : [];
   const pending = rows.filter((r) => r.status === "pending");
   const active = rows.filter((r) => r.status === "approved");
   const others = rows.filter((r) => r.status === "rejected" || r.status === "suspended");
@@ -43,6 +49,7 @@ function UsersPage() {
           Aprove pedidos de acesso e escolha o perfil de cada pessoa.
         </p>
       </div>
+      {roles.ok ? null : <FormError message={roles.message} />}
 
       <Tabs defaultValue={pending.length > 0 ? "pending" : "active"}>
         <TabsList className="h-auto flex-wrap">
@@ -51,21 +58,13 @@ function UsersPage() {
           <TabsTrigger value="others">Recusados e suspensos ({others.length})</TabsTrigger>
         </TabsList>
         <TabsContent value="pending">
-          <UserList rows={pending} selfId={auth.user?.id} empty="Não há pedidos por analisar." />
+          <UserList rows={pending} roles={assignable} empty="Não há pedidos por analisar." />
         </TabsContent>
         <TabsContent value="active">
-          <UserList
-            rows={active}
-            selfId={auth.user?.id}
-            empty="Ainda não há utilizadores ativos."
-          />
+          <UserList rows={active} roles={assignable} empty="Ainda não há utilizadores ativos." />
         </TabsContent>
         <TabsContent value="others">
-          <UserList
-            rows={others}
-            selfId={auth.user?.id}
-            empty="Nenhuma conta recusada ou suspensa."
-          />
+          <UserList rows={others} roles={assignable} empty="Nenhuma conta recusada ou suspensa." />
         </TabsContent>
       </Tabs>
     </div>
@@ -74,11 +73,11 @@ function UsersPage() {
 
 function UserList({
   rows,
-  selfId,
+  roles,
   empty,
 }: {
   rows: ProfileRow[];
-  selfId: string | undefined;
+  roles: RoleSummary[];
   empty: string;
 }) {
   if (rows.length === 0) return <p className="py-6 text-sm text-muted-foreground">{empty}</p>;
@@ -86,26 +85,31 @@ function UserList({
   return (
     <ul className="mt-2 space-y-3">
       {rows.map((row) => (
-        <UserCard key={row.id} row={row} isSelf={row.id === selfId} />
+        <UserCard key={row.id} row={row} roles={roles} />
       ))}
     </ul>
   );
 }
 
-function UserCard({ row, isSelf }: { row: ProfileRow; isSelf: boolean }) {
+function UserCard({ row, roles }: { row: ProfileRow; roles: RoleSummary[] }) {
   const router = useRouter();
-  const [role, setRole] = useState<AppRole | "">(row.role ?? "");
+  const auth = useAuth();
+  const canApprove = can(auth, "users.approve");
+  const canManage = can(auth, "users.manage");
+  const isSelf = row.id === auth.user?.id;
+
+  const [roleId, setRoleId] = useState(row.role?.id ?? "");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function run(status: "approved" | "rejected" | "suspended") {
     setError(null);
-    if (status === "approved" && !role) return setError("Escolha o perfil antes de aprovar.");
+    if (status === "approved" && !roleId) return setError("Escolha o perfil antes de aprovar.");
 
     setBusy(true);
     const res = await setAccess({
-      data: { id: row.id, status, role: role || null, note: note || undefined },
+      data: { id: row.id, status, roleId: roleId || null, note: note || undefined },
     });
     setBusy(false);
 
@@ -115,14 +119,14 @@ function UserCard({ row, isSelf }: { row: ProfileRow; isSelf: boolean }) {
   }
 
   const roleSelect = (
-    <Select value={role} onValueChange={(v) => setRole(v as AppRole)} disabled={busy}>
+    <Select value={roleId} onValueChange={setRoleId} disabled={busy}>
       <SelectTrigger className="w-full sm:w-48" aria-label="Perfil">
         <SelectValue placeholder="Escolher perfil" />
       </SelectTrigger>
       <SelectContent>
-        {(Object.keys(roleLabels) as AppRole[]).map((r) => (
-          <SelectItem key={r} value={r}>
-            {roleLabels[r]}
+        {roles.map((role) => (
+          <SelectItem key={role.id} value={role.id}>
+            {role.name}
           </SelectItem>
         ))}
       </SelectContent>
@@ -137,14 +141,16 @@ function UserCard({ row, isSelf }: { row: ProfileRow; isSelf: boolean }) {
             {row.name || "Sem nome"}
             {isSelf ? <span className="ml-2 text-xs text-muted-foreground">(você)</span> : null}
           </p>
-          <p className="truncate text-sm text-muted-foreground">{row.email}</p>
+          <p className="truncate text-sm text-muted-foreground">
+            @{row.username} · {row.email}
+          </p>
           <p className="text-xs text-muted-foreground">
             Criada em {new Date(row.created_at).toLocaleDateString("pt-PT")}
           </p>
         </div>
         <div className="flex gap-2">
           <Badge variant="outline">{statusLabels[row.status]}</Badge>
-          {row.role ? <Badge variant="secondary">{roleLabels[row.role]}</Badge> : null}
+          {row.role ? <Badge variant="secondary">{row.role.name}</Badge> : null}
         </div>
       </div>
 
@@ -153,7 +159,7 @@ function UserCard({ row, isSelf }: { row: ProfileRow; isSelf: boolean }) {
       ) : null}
 
       <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-        {row.status === "pending" || row.status === "rejected" ? (
+        {canApprove && !isSelf && (row.status === "pending" || row.status === "rejected") ? (
           <>
             {roleSelect}
             {row.status === "pending" ? (
@@ -177,12 +183,12 @@ function UserCard({ row, isSelf }: { row: ProfileRow; isSelf: boolean }) {
           </>
         ) : null}
 
-        {row.status === "approved" && !isSelf ? (
+        {canManage && row.status === "approved" && !isSelf ? (
           <>
             {roleSelect}
             <Button
               variant="outline"
-              disabled={busy || role === row.role}
+              disabled={busy || roleId === row.role?.id}
               onClick={() => run("approved")}
             >
               Guardar perfil
@@ -193,7 +199,7 @@ function UserCard({ row, isSelf }: { row: ProfileRow; isSelf: boolean }) {
           </>
         ) : null}
 
-        {row.status === "suspended" ? (
+        {canManage && row.status === "suspended" ? (
           <Button disabled={busy || !row.role} onClick={() => run("approved")}>
             Reativar
           </Button>

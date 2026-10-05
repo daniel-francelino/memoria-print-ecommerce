@@ -1,0 +1,22 @@
+import { getSupabaseServerClient } from "@/lib/supabase/server";
+
+import type { ActionKey } from "./actions";
+
+/**
+ * Server-side check that the caller holds one of the actions. Real protection lives in
+ * RLS and the database triggers; this only gives clearer errors before touching data.
+ * Returns the Supabase client bound to the caller's session, or null when not allowed.
+ */
+export const requireActionServer = async (action: ActionKey | ActionKey[]) => {
+  const supabase = getSupabaseServerClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return null;
+
+  for (const key of Array.isArray(action) ? action : [action]) {
+    const { data } = await supabase.rpc("has_action", { p_action: key });
+    if (data === true) return { supabase, userId: user.id };
+  }
+  return null;
+};

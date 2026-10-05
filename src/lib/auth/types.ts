@@ -1,10 +1,4 @@
-export type AppRole = "admin" | "operator";
 export type AccountStatus = "pending" | "approved" | "rejected" | "suspended";
-
-export const roleLabels: Record<AppRole, string> = {
-  admin: "Administração",
-  operator: "Operação",
-};
 
 export const statusLabels: Record<AccountStatus, string> = {
   pending: "Pendente",
@@ -13,20 +7,49 @@ export const statusLabels: Record<AccountStatus, string> = {
   suspended: "Suspensa",
 };
 
+/** Role as shown next to a user. `isSystem` marks the protected `admin` role. */
+export type UserRole = {
+  id: string;
+  key: string;
+  name: string;
+  isSystem: boolean;
+};
+
+export type RoleSummary = UserRole & {
+  description: string | null;
+};
+
 export type AuthProfile = {
   id: string;
   name: string;
+  username: string;
   email: string;
   status: AccountStatus;
-  role: AppRole | null;
+  role: UserRole | null;
 };
 
 export type AuthState = {
   user: { id: string; email: string } | null;
   profile: AuthProfile | null;
+  /** Effective actions of the caller (every action for the `admin` role). */
+  actions: string[];
 };
 
 export type ProfileRow = AuthProfile & {
   created_at: string;
   decision_note: string | null;
+};
+
+export type ActionInfo = {
+  key: string;
+  module: string;
+  description: string;
+  adminOnly: boolean;
+  requires: string[];
+};
+
+export type RoleDetail = RoleSummary & {
+  /** Empty for system roles, which hold every action implicitly. */
+  actions: string[];
+  userCount: number;
 };

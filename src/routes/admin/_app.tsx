@@ -4,6 +4,7 @@ import logoMemoria from "@/assets/logo-memoria-transparent.png";
 import { Button } from "@/components/ui/button";
 import { adminHead } from "@/lib/auth/head";
 import { blockedDestination } from "@/lib/auth/redirect";
+import { can } from "@/lib/auth/actions";
 import { getAuthState } from "@/lib/auth/session.functions";
 import { useSignOut } from "@/lib/auth/use-sign-out";
 import { getPendingCount } from "@/lib/auth/users.functions";
@@ -23,7 +24,7 @@ export const Route = createFileRoute("/admin/_app")({
     return { auth };
   },
   loader: async ({ context }) => ({
-    pending: context.auth.profile?.role === "admin" ? await getPendingCount() : 0,
+    pending: can(context.auth, "users.approve") ? await getPendingCount() : 0,
   }),
   component: AdminLayout,
 });
@@ -35,7 +36,8 @@ function AdminLayout() {
   const { auth } = Route.useRouteContext();
   const { pending } = Route.useLoaderData();
   const signOut = useSignOut();
-  const isAdmin = auth.profile?.role === "admin";
+  const canSeeUsers = can(auth, "users.view");
+  const canManageRoles = can(auth, "roles.manage");
 
   return (
     <div className="min-h-screen bg-background">
@@ -54,7 +56,7 @@ function AdminLayout() {
             >
               Início
             </Link>
-            {isAdmin ? (
+            {canSeeUsers ? (
               <Link
                 to="/admin/users"
                 className={navLink}
@@ -66,6 +68,15 @@ function AdminLayout() {
                     {pending}
                   </span>
                 ) : null}
+              </Link>
+            ) : null}
+            {canManageRoles ? (
+              <Link
+                to="/admin/roles"
+                className={navLink}
+                activeProps={{ className: "text-foreground font-medium" }}
+              >
+                Perfis
               </Link>
             ) : null}
           </nav>

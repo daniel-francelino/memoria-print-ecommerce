@@ -20,6 +20,7 @@ export const Route = createFileRoute("/admin/register")({
 function RegisterPage() {
   const router = useRouter();
   const [name, setName] = useState("");
+  const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -30,15 +31,25 @@ function RegisterPage() {
     event.preventDefault();
     setError(null);
 
-    const parsed = registerSchema.safeParse({ name, email, password, confirmPassword });
+    const parsed = registerSchema.safeParse({ name, username, email, password, confirmPassword });
     if (!parsed.success) return setError(firstIssue(parsed.error));
 
     setBusy(true);
-    const { error: authError } = await getSupabaseBrowserClient().auth.signUp({
+    const supabase = getSupabaseBrowserClient();
+
+    const { data: available } = await supabase.rpc("username_available", {
+      p_username: parsed.data.username,
+    });
+    if (available === false) {
+      setBusy(false);
+      return setError("Este nome de utilizador já está em uso. Escolha outro.");
+    }
+
+    const { error: authError } = await supabase.auth.signUp({
       email: parsed.data.email,
       password: parsed.data.password,
       options: {
-        data: { name: parsed.data.name },
+        data: { name: parsed.data.name, username: parsed.data.username },
         emailRedirectTo: `${window.location.origin}/admin/callback?next=/admin`,
       },
     });
@@ -77,6 +88,15 @@ function RegisterPage() {
           autoComplete="name"
           value={name}
           onChange={(e) => setName(e.target.value)}
+        />
+        <Field
+          id="username"
+          label="Nome de utilizador"
+          autoComplete="username"
+          autoCapitalize="none"
+          spellCheck={false}
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
         />
         <Field
           id="email"

@@ -1,6 +1,6 @@
 import { Link, createFileRoute, getRouteApi } from "@tanstack/react-router";
 
-import { roleLabels } from "@/lib/auth/types";
+import { can } from "@/lib/auth/actions";
 
 const layoutRoute = getRouteApi("/admin/_app");
 
@@ -20,12 +20,12 @@ function AdminHome() {
           Olá{auth.profile?.name ? `, ${auth.profile.name}` : ""}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Perfil: {role ? roleLabels[role] : "—"}. Os módulos do backoffice vão aparecer aqui à
-          medida que forem sendo construídos.
+          Perfil: {role ? role.name : "—"}. Os módulos do backoffice vão aparecer aqui à medida que
+          forem sendo construídos.
         </p>
       </div>
 
-      {role === "admin" && pending > 0 ? (
+      {can(auth, "users.approve") && pending > 0 ? (
         <Link
           to="/admin/users"
           className="block rounded-2xl border border-border bg-card p-5 transition-colors hover:bg-accent"

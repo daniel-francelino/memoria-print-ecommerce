@@ -1,64 +1,47 @@
 import { createServerFn } from "@tanstack/react-start";
 
-import { getSupabaseServerClient } from "@/lib/supabase/server";
-
+import { dbErrorMessage } from "./errors";
+import { toUserRole } from "./mappers";
 import { setAccessSchema } from "./schemas";
-import type { ProfileRow } from "./types";
+import { requireActionServer } from "./server-guards";
+import type { AccountStatus, ProfileRow, RoleSummary } from "./types";
 
 type Result<T = object> = ({ ok: true } & T) | { ok: false; message: string };
 
-/**
- * Confirms on the server that the caller is an approved admin. Real protection lives
- * in RLS and the database triggers; this only gives clearer error messages.
- */
-const requireAdmin = async () => {
-  const supabase = getSupabaseServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return null;
-
-  const { data } = await supabase
-    .from("profiles")
-    .select("status, role")
-    .eq("id", user.id)
-    .maybeSingle();
-
-  if (data?.status !== "approved" || data.role !== "admin") return null;
-  return { supabase, userId: user.id };
-};
-
-// The database triggers raise error codes; the UI text is Portuguese.
-const accessErrorMessage = (code: string) => {
-  if (code.includes("cannot_change_own_access")) {
-    return "Não pode alterar o seu próprio estado ou perfil.";
-  }
-  if (code.includes("last_admin_required"))
-    return "Tem de existir pelo menos um administrador ativo.";
-  return "Não foi possível guardar a alteração.";
-};
-
 export const listProfiles = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ rows: ProfileRow[] }>> => {
-    const admin = await requireAdmin();
-    if (!admin) return { ok: false, message: "Sem permissões para ver utilizadores." };
+    const caller = await requireActionServer("users.view");
+    if (!caller) return { ok: false, message: "Sem permissões para ver utilizadores." };
 
-    const { data, error } = await admin.supabase
+    const { data, error } = await caller.supabase
       .from("profiles")
-      .select("id, name, email, status, role, created_at, decision_note")
+      .select(
+        "id, name, username, email, status, created_at, decision_note, roles(id, key, name, is_system)",
+      )
       .order("created_at", { ascending: false });
 
     if (error) return { ok: false, message: "Não foi possível carregar os utilizadores." };
-    return { ok: true, rows: data as ProfileRow[] };
+
+    const rows: ProfileRow[] = data.map((row) => ({
+      id: row.id as string,
+      name: row.name as string,
+      username: row.username as string,
+      email: row.email as string,
+      status: row.status as AccountStatus,
+      created_at: row.created_at as string,
+      decision_note: row.decision_note as string | null,
+      role: toUserRole(row.roles),
+    }));
+    return { ok: true, rows };
   },
 );
 
 export const getPendingCount = createServerFn({ method: "GET" }).handler(
   async (): Promise<number> => {
-    const admin = await requireAdmin();
-    if (!admin) return 0;
+    const caller = await requireActionServer("users.approve");
+    if (!caller) return 0;
 
-    const { count } = await admin.supabase
+    const { count } = await caller.supabase
       .from("profiles")
       .select("id", { count: "exact", head: true })
       .eq("status", "pending");
@@ -67,26 +50,54 @@ export const getPendingCount = createServerFn({ method: "GET" }).handler(
   },
 );
 
+/** Roles the caller may hand out: every role for admins, only non-system roles for the rest. */
+export const listAssignableRoles = createServerFn({ method: "GET" }).handler(
+  async (): Promise<Result<{ roles: RoleSummary[] }>> => {
+    const caller = await requireActionServer(["users.approve", "users.manage"]);
+    if (!caller) return { ok: false, message: "Sem permissões para esta ação." };
+
+    const { data: isAdmin } = await caller.supabase.rpc("is_admin");
+    const { data, error } = await caller.supabase
+      .from("roles")
+      .select("id, key, name, description, is_system")
+      .order("is_system", { ascending: false })
+      .order("name");
+
+    if (error) return { ok: false, message: "Não foi possível carregar os perfis." };
+
+    const roles = data
+      .filter((role) => isAdmin === true || !role.is_system)
+      .map((role) => ({
+        id: role.id as string,
+        key: role.key as string,
+        name: role.name as string,
+        description: role.description as string | null,
+        isSystem: role.is_system as boolean,
+      }));
+    return { ok: true, roles };
+  },
+);
+
 /** Approve (with role), reject or suspend; also changes the role of someone already approved. */
 export const setAccess = createServerFn({ method: "POST" })
   .validator(setAccessSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const admin = await requireAdmin();
-    if (!admin) return { ok: false, message: "Sem permissões para esta ação." };
+    const caller = await requireActionServer(["users.approve", "users.manage"]);
+    if (!caller) return { ok: false, message: "Sem permissões para esta ação." };
 
-    const changes: { status: string; decision_note: string | null; role?: string } = {
+    const changes: { status: string; decision_note: string | null; role_id?: string } = {
       status: data.status,
       decision_note: data.note || null,
     };
-    if (data.status === "approved" && data.role) changes.role = data.role;
+    if (data.status === "approved" && data.roleId) changes.role_id = data.roleId;
 
-    const { data: updated, error } = await admin.supabase
+    const { data: updated, error } = await caller.supabase
       .from("profiles")
       .update(changes)
       .eq("id", data.id)
       .select("id");
 
-    if (error) return { ok: false, message: accessErrorMessage(error.message) };
+    if (error) return { ok: false, message: dbErrorMessage(error.message) };
     if (!updated?.length) return { ok: false, message: "Utilizador não encontrado." };
     return { ok: true };
   });
