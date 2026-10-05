@@ -77,7 +77,9 @@ export function DatePickerField({
           >
             <CalendarDays className="size-4 text-argila" aria-hidden="true" />
             <span>
-              {selected ? format(selected, "d 'de' MMMM 'de' yyyy", { locale: pt }) : "Escolher data"}
+              {selected
+                ? format(selected, "d 'de' MMMM 'de' yyyy", { locale: pt })
+                : "Escolher data"}
             </span>
           </Button>
         </PopoverTrigger>
