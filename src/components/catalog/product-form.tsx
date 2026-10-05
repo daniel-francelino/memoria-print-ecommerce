@@ -35,6 +35,9 @@ export function ProductForm({
   readOnly = false,
   categoryLocked = false,
   attributesLocked = false,
+  onSaved,
+  onStateChange,
+  id,
 }: {
   product?: Product;
   categories: ProductRef[];
@@ -44,6 +47,11 @@ export function ProductForm({
   categoryLocked?: boolean;
   /** The attributes cannot change (the product already has variations). */
   attributesLocked?: boolean;
+  /** When given (side panel), the form stays where it is after creating and the parent decides what to do. */
+  onSaved?: (createdId?: string) => void | Promise<void>;
+  onStateChange?: (state: { dirty: boolean; busy: boolean }) => void;
+  /** Form id, so a button outside the form (the panel footer) can submit it. */
+  id?: string;
 }) {
   const router = useRouter();
   const form = useFormSubmit();
@@ -92,6 +100,9 @@ export function ProductForm({
     notes.trim() !== (product?.customizationNotes ?? "") ||
     (!attributesLocked && attributes.length > 0 && [...usedIds].sort().join() !== initialUsed);
   useUnsavedChanges(dirty);
+  useEffect(() => {
+    onStateChange?.({ dirty, busy: form.busy });
+  }, [dirty, form.busy, onStateChange]);
 
   function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -120,6 +131,10 @@ export function ProductForm({
           }),
         async () => {
           toast.success("Produto guardado.");
+          if (onSaved) {
+            await onSaved();
+            return;
+          }
           await router.invalidate();
         },
       );
@@ -132,6 +147,10 @@ export function ProductForm({
       (data) => createProduct({ data }),
       async (result) => {
         toast.success("Produto criado como rascunho.");
+        if (onSaved) {
+          await onSaved(result.id);
+          return;
+        }
         bypassUnsavedGuard();
         await router.navigate({
           to: "/admin/products/$productId",
@@ -145,10 +164,11 @@ export function ProductForm({
 
   return (
     <form
+      id={id}
       ref={form.formRef}
       onSubmit={onSubmit}
       noValidate
-      className="space-y-4 rounded-2xl border border-border bg-card p-5"
+      className={id ? "space-y-4" : "space-y-4 rounded-2xl border border-border bg-card p-5"}
     >
       <Field
         id="product-name"
@@ -335,7 +355,7 @@ export function ProductForm({
 
       <FormError message={form.error} />
 
-      {readOnly ? null : (
+      {readOnly || id ? null : (
         <Button type="submit" disabled={form.busy || (!!product && !dirty)}>
           {form.busy ? "A guardar…" : product ? "Guardar alterações" : "Criar produto"}
         </Button>
