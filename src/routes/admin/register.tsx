@@ -1,7 +1,7 @@
 import { Link, createFileRoute, redirect, useRouter } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 
-import { AuthShell, Field, FormError } from "@/components/admin/auth-shell";
+import { AuthShell, Field, FormError, PasswordField } from "@/components/admin/auth-shell";
 import { Button } from "@/components/ui/button";
 import { adminHead } from "@/lib/auth/head";
 import { firstIssue, registerSchema } from "@/lib/auth/schemas";
@@ -106,18 +106,16 @@ function RegisterPage() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
-        <Field
+        <PasswordField
           id="password"
           label="Palavra-passe (mínimo 10 caracteres)"
-          type="password"
           autoComplete="new-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
-        <Field
+        <PasswordField
           id="confirmPassword"
           label="Repita a palavra-passe"
-          type="password"
           autoComplete="new-password"
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}

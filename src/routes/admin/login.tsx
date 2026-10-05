@@ -2,7 +2,7 @@ import { Link, createFileRoute, redirect, useRouter } from "@tanstack/react-rout
 import { useState, type FormEvent } from "react";
 import { z } from "zod";
 
-import { AuthShell, Field, FormError } from "@/components/admin/auth-shell";
+import { AuthShell, Field, FormError, PasswordField } from "@/components/admin/auth-shell";
 import { Button } from "@/components/ui/button";
 import { adminHead } from "@/lib/auth/head";
 import { safeRedirect } from "@/lib/auth/redirect";
@@ -55,7 +55,6 @@ function LoginPage() {
   return (
     <AuthShell
       title="Entrar"
-      description="Backoffice da Memoria Print."
       footer={
         <>
           Ainda não tem conta?{" "}
@@ -75,10 +74,9 @@ function LoginPage() {
           value={identifier}
           onChange={(e) => setIdentifier(e.target.value)}
         />
-        <Field
+        <PasswordField
           id="password"
           label="Palavra-passe"
-          type="password"
           autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}

@@ -5,7 +5,8 @@ import { getSupabaseServerClient } from "@/lib/supabase/server";
 import { loginSchema } from "./schemas";
 
 export type SignInResult =
-  { ok: true } | { ok: false; reason: "invalid" | "email_not_confirmed" | "rate_limited" };
+  | { ok: true }
+  | { ok: false; reason: "invalid" | "email_not_confirmed" | "rate_limited" | "unavailable" };
 
 /**
  * Signs in with email or username. The username is resolved to its email on the server,
@@ -14,21 +15,35 @@ export type SignInResult =
 export const signIn = createServerFn({ method: "POST" })
   .validator(loginSchema)
   .handler(async ({ data }): Promise<SignInResult> => {
-    const supabase = getSupabaseServerClient();
+    try {
+      const supabase = getSupabaseServerClient();
 
-    let email = data.identifier;
-    if (!email.includes("@")) {
-      const { data: resolved } = await supabase.rpc("email_for_username", {
-        p_username: email,
-      });
-      if (typeof resolved !== "string" || !resolved) return { ok: false, reason: "invalid" };
-      email = resolved;
+      let email = data.identifier;
+      if (!email.includes("@")) {
+        const { data: resolved, error } = await supabase.rpc("email_for_username", {
+          p_username: email,
+        });
+        if (error) {
+          console.error("[signIn] username lookup failed:", error.message);
+          return { ok: false, reason: "unavailable" };
+        }
+        if (typeof resolved !== "string" || !resolved) return { ok: false, reason: "invalid" };
+        email = resolved;
+      }
+
+      const { error } = await supabase.auth.signInWithPassword({ email, password: data.password });
+      if (!error) return { ok: true };
+
+      if (error.code === "email_not_confirmed") {
+        return { ok: false, reason: "email_not_confirmed" };
+      }
+      if (error.status === 429) return { ok: false, reason: "rate_limited" };
+      if (error.code === "invalid_credentials") return { ok: false, reason: "invalid" };
+
+      console.error("[signIn] unexpected auth error:", error.code, error.status, error.message);
+      return { ok: false, reason: "unavailable" };
+    } catch (error) {
+      console.error("[signIn] failed:", error);
+      return { ok: false, reason: "unavailable" };
     }
-
-    const { error } = await supabase.auth.signInWithPassword({ email, password: data.password });
-    if (!error) return { ok: true };
-
-    if (error.code === "email_not_confirmed") return { ok: false, reason: "email_not_confirmed" };
-    if (error.status === 429) return { ok: false, reason: "rate_limited" };
-    return { ok: false, reason: "invalid" };
   });

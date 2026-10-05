@@ -1,7 +1,7 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 
-import { Field, FormError } from "@/components/admin/auth-shell";
+import { Field, FormError, PasswordField } from "@/components/admin/auth-shell";
 import { NotificationPreferences } from "@/components/notifications/notification-preferences";
 import { Button } from "@/components/ui/button";
 import { firstIssue, profileNameSchema, resetPasswordSchema } from "@/lib/auth/schemas";
@@ -87,18 +87,16 @@ function ProfilePage() {
         noValidate
       >
         <h2 className="font-medium text-foreground">Palavra-passe</h2>
-        <Field
+        <PasswordField
           id="password"
           label="Nova palavra-passe"
-          type="password"
           autoComplete="new-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
-        <Field
+        <PasswordField
           id="confirmPassword"
           label="Repita a palavra-passe"
-          type="password"
           autoComplete="new-password"
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}
