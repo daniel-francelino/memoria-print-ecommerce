@@ -88,7 +88,10 @@ function MediaPage() {
   const [uploadBusy, setUploadBusy] = useState(false);
   const [cleaning, setCleaning] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
-  const [folderDialog, setFolderDialog] = useState<{ mode: "create" | "rename"; folder?: MediaFolder } | null>(null);
+  const [folderDialog, setFolderDialog] = useState<{
+    mode: "create" | "rename";
+    folder?: MediaFolder;
+  } | null>(null);
   const [removingFolder, setRemovingFolder] = useState<MediaFolder | null>(null);
   const [moving, setMoving] = useState(false);
 
@@ -183,7 +186,9 @@ function MediaPage() {
   const pageIds = items.map((item) => item.id);
   const allSelected = pageIds.length > 0 && pageIds.every((id) => selected.includes(id));
   const toggle = (id: string, checked: boolean) =>
-    setSelected((currentIds) => (checked ? [...new Set([...currentIds, id])] : currentIds.filter((item) => item !== id)));
+    setSelected((currentIds) =>
+      checked ? [...new Set([...currentIds, id])] : currentIds.filter((item) => item !== id),
+    );
 
   return (
     <div className="flex min-h-[calc(100vh-9rem)] flex-col gap-6">
@@ -245,9 +250,13 @@ function MediaPage() {
             onUploaded={async (outcomes) => {
               // New files go to the open folder; a duplicate keeps the place it already had.
               if (current && canUpdate) {
-                const fresh = outcomes.filter((outcome) => !outcome.reused).map((outcome) => outcome.assetId);
+                const fresh = outcomes
+                  .filter((outcome) => !outcome.reused)
+                  .map((outcome) => outcome.assetId);
                 if (fresh.length > 0) {
-                  const moved = await moveMedia({ data: { assetIds: fresh, folderId: current.id } });
+                  const moved = await moveMedia({
+                    data: { assetIds: fresh, folderId: current.id },
+                  });
                   if (!moved.ok) toast.error(moved.message);
                 }
               }
@@ -339,7 +348,9 @@ function MediaPage() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <nav aria-label="Pasta aberta" className="flex flex-wrap items-center gap-1 text-sm">
             {searching ? (
-              <span className="text-muted-foreground">Resultados da pesquisa em toda a biblioteca</span>
+              <span className="text-muted-foreground">
+                Resultados da pesquisa em toda a biblioteca
+              </span>
             ) : (
               <>
                 <button
@@ -362,7 +373,9 @@ function MediaPage() {
                       aria-current={index === trail.length - 1 ? "page" : undefined}
                       className={cn(
                         "rounded px-1 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                        index === trail.length - 1 ? "font-medium text-foreground" : "text-muted-foreground",
+                        index === trail.length - 1
+                          ? "font-medium text-foreground"
+                          : "text-muted-foreground",
                       )}
                     >
                       {node.name}
@@ -416,7 +429,9 @@ function MediaPage() {
                 >
                   <Folder className="size-8 shrink-0 text-primary" aria-hidden="true" />
                   <span className="min-w-0">
-                    <span className="block truncate text-sm font-medium text-foreground">{folder.name}</span>
+                    <span className="block truncate text-sm font-medium text-foreground">
+                      {folder.name}
+                    </span>
                     <span className="block text-xs text-muted-foreground">
                       {folder.assetCount === 1 ? "1 imagem" : `${folder.assetCount} imagens`}
                     </span>
@@ -437,7 +452,9 @@ function MediaPage() {
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                       {canUpdate ? (
-                        <DropdownMenuItem onSelect={() => setFolderDialog({ mode: "rename", folder })}>
+                        <DropdownMenuItem
+                          onSelect={() => setFolderDialog({ mode: "rename", folder })}
+                        >
                           <Pencil className="size-4" aria-hidden="true" />
                           Renomear
                         </DropdownMenuItem>
@@ -486,7 +503,13 @@ function MediaPage() {
           ) : (
             <EmptyState
               icon={Images}
-              title={searching ? "Nenhum resultado" : current ? "A pasta está vazia" : "A biblioteca está vazia"}
+              title={
+                searching
+                  ? "Nenhum resultado"
+                  : current
+                    ? "A pasta está vazia"
+                    : "A biblioteca está vazia"
+              }
               description={
                 searching
                   ? "Tente outro termo ou outro separador."
@@ -510,7 +533,11 @@ function MediaPage() {
                   params={{ assetId: item.id }}
                   className="block overflow-hidden rounded-lg border border-border bg-card transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <MediaThumb url={item.version?.thumbUrl} alt="" className="aspect-square w-full" />
+                  <MediaThumb
+                    url={item.version?.thumbUrl}
+                    alt=""
+                    className="aspect-square w-full"
+                  />
                   <span className="block space-y-0.5 px-2 py-1.5">
                     <span className="block truncate text-sm text-foreground">{item.title}</span>
                     <span className="flex items-center justify-between gap-1 text-xs text-muted-foreground">
@@ -681,7 +708,9 @@ function MoveDialog({
     <Dialog open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Mover {assetIds.length === 1 ? "1 imagem" : `${assetIds.length} imagens`}</DialogTitle>
+          <DialogTitle>
+            Mover {assetIds.length === 1 ? "1 imagem" : `${assetIds.length} imagens`}
+          </DialogTitle>
           <DialogDescription>
             As imagens mantêm as utilizações em produtos, coleções e variações.
           </DialogDescription>

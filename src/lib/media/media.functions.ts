@@ -111,7 +111,8 @@ export const listMedia = createServerFn({ method: "GET" })
     const search = cleanSearch(data.search);
     // Searching looks in the whole library; browsing shows one folder at a time.
     if (!search && data.folderId !== undefined) {
-      query = data.folderId === null ? query.is("folder_id", null) : query.eq("folder_id", data.folderId);
+      query =
+        data.folderId === null ? query.is("folder_id", null) : query.eq("folder_id", data.folderId);
     }
     if (search) query = query.or(`title.ilike.%${search}%,tags.cs.{${search.toLowerCase()}}`);
 
@@ -485,7 +486,9 @@ export const listMediaFolders = createServerFn({ method: "GET" }).handler(
     const failure = folders.error ?? counts.error;
     if (failure) return fail(failure, "Não foi possível carregar as pastas.");
 
-    const countOf = new Map((counts.data ?? []).map((row) => [row.folder_id as string, Number(row.asset_count)]));
+    const countOf = new Map(
+      (counts.data ?? []).map((row) => [row.folder_id as string, Number(row.asset_count)]),
+    );
     return {
       ok: true,
       folders: (folders.data ?? []).map((row) => ({
@@ -516,7 +519,10 @@ export const renameMediaFolder = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<Result> => {
     const caller = await requireActionServer("media.update");
     if (!caller) return denied;
-    const { error } = await caller.supabase.rpc("rename_media_folder", { p_id: data.id, p_name: data.name });
+    const { error } = await caller.supabase.rpc("rename_media_folder", {
+      p_id: data.id,
+      p_name: data.name,
+    });
     if (error) return fail(error, "Não foi possível renomear a pasta.");
     return { ok: true };
   });

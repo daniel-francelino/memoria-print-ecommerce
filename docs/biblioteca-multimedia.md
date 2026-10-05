@@ -74,7 +74,7 @@ Rotas propostas: `/admin/media` e `/admin/media/$assetId`; entrada «Biblioteca 
 - Pesquisa e seleção mantêm-se ao alternar páginas; alterações em lote apenas para ficheiros elegíveis, com indicação dos que falharam.
 - Não reproduzir áudio/vídeo automaticamente. Controlo por teclado e alternativa textual; reordenação por botões além de arrastar.
 
-Pastas virtuais e árvore de navegação ficam para depois; título e etiquetas cobrem a organização inicial. «Utilizado em» não revela nomes nem contagens de origens sem acesso. Uma eliminação bloqueada por referências não visíveis mostra apenas «O ficheiro tem utilizações que impedem a eliminação».
+**Pastas (implementadas em `20261005001500_media_folders.sql`):** as imagens podem ser organizadas em pastas com até 3 níveis; uma pasta é só uma etiqueta de navegação, por isso mover uma imagem não muda a sua identidade, URLs nem utilizações. O nome é único dentro da mesma pasta (sem distinguir maiúsculas), uma pasta só se elimina vazia (as imagens nunca se apagam com ela), criar e renomear exigem `media.update`, eliminar exige `media.delete`, e mover imagens (até 200 de cada vez) exige `media.update`. A pesquisa procura em toda a biblioteca; as imagens carregadas com uma pasta aberta ficam nessa pasta, e um duplicado mantém o lugar onde já estava. Não há mover pastas nem pastas partilhadas publicamente. Título e etiquetas continuam a servir para pesquisar. «Utilizado em» não revela nomes nem contagens de origens sem acesso. Uma eliminação bloqueada por referências não visíveis mostra apenas «O ficheiro tem utilizações que impedem a eliminação».
 
 ## Formatos e limites propostos
 

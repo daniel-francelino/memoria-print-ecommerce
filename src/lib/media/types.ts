@@ -98,7 +98,9 @@ export const folderPath = (folders: MediaFolder[], id: string | null): string =>
   let guard = 0;
   while (current && guard < 5) {
     names.unshift(current.name);
-    current = current.parentId ? folders.find((folder) => folder.id === current?.parentId) : undefined;
+    current = current.parentId
+      ? folders.find((folder) => folder.id === current?.parentId)
+      : undefined;
     guard += 1;
   }
   return names.join(" / ");
