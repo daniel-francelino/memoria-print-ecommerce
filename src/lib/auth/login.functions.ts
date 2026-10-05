@@ -12,11 +12,11 @@ export type SignInResult =
       detail?: string;
     };
 
-/** The technical detail is only sent to the browser while developing. */
-const unavailable = (detail: string): SignInResult =>
-  import.meta.env.DEV
-    ? { ok: false, reason: "unavailable", detail }
-    : { ok: false, reason: "unavailable" };
+/**
+ * The technical detail (Supabase error code/message, never credentials) goes to the browser
+ * so a failing deployment can be diagnosed without access to the server logs.
+ */
+const unavailable = (detail: string): SignInResult => ({ ok: false, reason: "unavailable", detail });
 
 /**
  * Signs in with email or username. The username is resolved to its email on the server,

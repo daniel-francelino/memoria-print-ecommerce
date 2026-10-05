@@ -91,7 +91,7 @@ function LoginPage() {
         <FormError message={error} />
         {detail ? (
           <p className="break-words font-mono text-xs text-muted-foreground">
-            Detalhe (dev): {detail}
+            Detalhe técnico: {detail}
           </p>
         ) : null}
         <Button type="submit" className="h-11 w-full md:h-10" disabled={busy}>
