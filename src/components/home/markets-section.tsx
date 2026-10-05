@@ -1,12 +1,14 @@
 ﻿import { DoodleStar, DoodleWave } from "@/components/doodles";
 import { FadeIn } from "@/components/motion/fade-in";
 import type { HomeTranslation } from "@/lib/i18n/home";
-import market3 from "@/assets/markets/market_1_3.webp";
-import market4 from "@/assets/markets/market_1_4.webp";
+import market8 from "@/assets/markets/market_1_8.webp";
+import market6 from "@/assets/markets/market_1_6.webp";
+import market7 from "@/assets/markets/market_1_7.webp";
+import market10 from "@/assets/markets/market_1_10.webp";
 import marketVideo from "@/assets/markets/market_1_5.mp4";
 import marketPoster from "@/assets/markets/market_1_5_poster.webp";
 
-const portraits = [market3, market4];
+const photos = [market8, market6, market7, market10];
 
 export function MarketsSection({ t }: { t: HomeTranslation["markets"] }) {
   return (
@@ -61,15 +63,15 @@ export function MarketsSection({ t }: { t: HomeTranslation["markets"] }) {
               </div>
             </div>
             <div className="mt-6 grid grid-cols-2 gap-2 sm:mt-0 sm:gap-3 lg:gap-4">
-              {portraits.map((src, i) => (
+              {photos.map((src, i) => (
                 <img
                   key={src}
                   src={src}
                   alt={t.photosAlt[i] ?? ""}
                   width={720}
-                  height={960}
+                  height={720}
                   loading="lazy"
-                  className={`aspect-[3/4] w-full rounded-xl object-cover sm:rounded-2xl ${i === 1 ? "translate-y-6" : ""}`}
+                  className={`aspect-square w-full rounded-xl object-cover sm:rounded-2xl ${i % 2 === 1 ? "translate-y-6" : ""}`}
                 />
               ))}
             </div>
