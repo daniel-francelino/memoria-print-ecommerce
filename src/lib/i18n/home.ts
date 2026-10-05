@@ -185,11 +185,10 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
       eyebrow: "a nossa história",
       heading: "Nasceu de uma vontade simples: a de não deixar escapar certas sensações.",
       paragraphs: [
-        "Há momentos que a fotografia não consegue guardar. A luz da tarde numa praia do nordeste. O cheiro do sal misturado com terra quente. O silêncio colorido de um mercado de artesanato.",
         "Começámos em Fortaleza, no início da pandemia, com o Viagem no Quadro: quadros personalizados, feitos por encomenda, cada um nascido de uma memória que alguém nos confiava.",
-        "Há cinco anos que vivemos no Porto, e algo nos continuava a chamar para cá: para a arte, para a criatividade. Agora recomeçamos o caminho, com um novo olhar, mais maturidade e novas expectativas.",
+        "Após cinco anos a viver no Porto, algo nos continuava a chamar para cá: para a arte, para a criatividade. Agora recomeçamos o caminho, com um novo olhar, mais maturidade e novas expectativas.",
         "A Memoria Print nasceu para transformar esses momentos em arte. Não para os reproduzir, mas para os eternizar numa linguagem que qualquer pessoa, em qualquer casa do mundo, possa sentir na parede.",
-        "Cada peça começa nalgum lugar impreciso: uma referência encontrada, uma textura testada, a sugestão de uma ferramenta nova. Isso nunca é o que interessa. O que interessa é o que fica depois de escolher, de recusar, de ajustar traço a traço até a imagem deixar de ser de qualquer pessoa. Chamamos-lhe curadoria. É esse cuidado, não a ferramenta, que faz um print pertencer à Memoria Print.",
+        "Cada peça começa nalgum lugar impreciso: uma referência encontrada, uma textura testada, a sugestão de uma ferramenta nova. Isso nunca é o que interessa. O que interessa é o que fica depois de escolher, de recusar, de ajustar traço a traço até a imagem deixar de ser de qualquer pessoa. É esse cuidado que faz um print pertencer à Memoria Print.",
       ],
       imageAlt:
         "À esquerda, os dois fundadores de máscara, abraçados, com mochilas às costas, nos tempos da pandemia. À direita, os dois sorridentes na sua banca num mercado do Porto, rodeados de prints",
@@ -329,11 +328,10 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
       eyebrow: "our story",
       heading: "It was born from a simple wish: not to let certain feelings slip away.",
       paragraphs: [
-        "There are moments photography can't fully keep. The afternoon light on a northeastern beach. The smell of salt mixed with warm earth. The colourful silence of a craft market.",
         "We began in Fortaleza, at the start of the pandemic, with Viagem no Quadro: custom framed pieces made to order, each one born from a memory someone trusted us with.",
-        "We have lived in Porto for five years, and something kept calling us back: to art, to creativity. Now we are starting our path again, with a new outlook, more maturity and new expectations.",
+        "After five years living in Porto, something kept calling us back: to art, to creativity. Now we are starting our path again, with a new outlook, more maturity and new expectations.",
         "Memoria Print was born to turn those moments into art. Not to reproduce them, but to make them lasting, in a language that anyone, in any home in the world, can feel on their wall.",
-        "Every piece starts somewhere imprecise: a reference we found, a texture we tried, a suggestion from some new tool. That's never what matters. What matters is what's left after choosing, rejecting, adjusting line by line, until the image stops belonging to anyone else. We call it curation. It's that care, not the tool, that makes a print belong to Memoria Print.",
+        "Every piece starts somewhere imprecise: a reference we found, a texture we tried, a suggestion from some new tool. That's never what matters. What matters is what's left after choosing, rejecting, adjusting line by line, until the image stops belonging to anyone else. It's that care that makes a print belong to Memoria Print.",
       ],
       imageAlt:
         "On the left, the two founders in face masks, hugging with backpacks on, during the pandemic. On the right, the two of them smiling at their stall in a Porto market, surrounded by prints",
@@ -473,11 +471,10 @@ export const homeTranslations: Record<Language, HomeTranslation> = {
       eyebrow: "nuestra historia",
       heading: "Nació de un deseo simple: el de no dejar escapar ciertas sensaciones.",
       paragraphs: [
-        "Hay momentos que la fotografía no logra guardar. La luz de la tarde en una playa del nordeste. El olor a sal mezclado con tierra caliente. El silencio colorido de un mercado de artesanía.",
         "Empezamos en Fortaleza, al comienzo de la pandemia, con Viagem no Quadro: cuadros personalizados, hechos por encargo, cada uno nacido de un recuerdo que alguien nos confiaba.",
-        "Llevamos cinco años viviendo en Oporto, y algo seguía llamándonos de vuelta: al arte, a la creatividad. Ahora retomamos el camino, con una mirada nueva, más madurez y nuevas expectativas.",
+        "Tras cinco años viviendo en Oporto, algo seguía llamándonos de vuelta: al arte, a la creatividad. Ahora retomamos el camino, con una mirada nueva, más madurez y nuevas expectativas.",
         "Memoria Print nació para transformar esos momentos en arte. No para reproducirlos, sino para eternizarlos en un lenguaje que cualquier persona, en cualquier casa del mundo, pueda sentir en la pared.",
-        "Cada pieza empieza en algún lugar impreciso: una referencia encontrada, una textura probada, la sugerencia de una herramienta nueva. Eso nunca es lo que importa. Lo que importa es lo que queda después de elegir, de rechazar, de ajustar trazo a trazo, hasta que la imagen deja de pertenecer a cualquier otra persona. A eso le llamamos curaduría. Es ese cuidado, no la herramienta, lo que hace que un print pertenezca a Memoria Print.",
+        "Cada pieza empieza en algún lugar impreciso: una referencia encontrada, una textura probada, la sugerencia de una herramienta nueva. Eso nunca es lo que importa. Lo que importa es lo que queda después de elegir, de rechazar, de ajustar trazo a trazo, hasta que la imagen deja de pertenecer a cualquier otra persona. Es ese cuidado lo que hace que un print pertenezca a Memoria Print.",
       ],
       imageAlt:
         "A la izquierda, los dos fundadores con mascarilla, abrazados y con mochilas, en tiempos de pandemia. A la derecha, los dos sonriendo en su puesto en un mercado de Oporto, rodeados de láminas",

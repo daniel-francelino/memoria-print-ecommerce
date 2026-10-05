@@ -27,9 +27,9 @@ export function StorySection({ t }: { t: HomeTranslation["story"] }) {
               src={now}
               alt=""
               width={720}
-              height={1280}
+              height={900}
               loading="lazy"
-              className="absolute bottom-0 right-0 z-20 w-[48%] rotate-3 rounded-xl border-[5px] border-areia object-cover shadow-[0_25px_50px_-25px] shadow-argila/50"
+              className="absolute bottom-0 right-0 z-20 w-[54%] rotate-3 rounded-xl border-[5px] border-areia object-cover shadow-[0_25px_50px_-25px] shadow-argila/50"
             />
             <p className="font-hand absolute bottom-[14%] left-1 z-30 -rotate-3 text-2xl text-azul">
               {t.captionThen}
