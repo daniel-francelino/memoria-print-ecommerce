@@ -177,6 +177,7 @@ export function DataTable<T>({
                 <TableHead scope="col" className="w-12 px-4">
                   <Checkbox
                     aria-label="Selecionar todas as linhas desta página"
+                    className="rounded-none"
                     checked={allPageSelected ? true : somePageSelected ? "indeterminate" : false}
                     disabled={loading || refreshing || selection.disabled}
                     onCheckedChange={(checked) => togglePage(checked === true)}
@@ -230,6 +231,7 @@ export function DataTable<T>({
                     <TableCell className="w-12 px-4">
                       <Checkbox
                         aria-label={`Selecionar ${rowLabel(row)}`}
+                        className="rounded-none"
                         checked={selection.selectedIds.includes(rowKey(row))}
                         disabled={refreshing || selection.disabled}
                         onCheckedChange={(checked) => toggleRow(rowKey(row), checked === true)}

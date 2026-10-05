@@ -216,11 +216,26 @@ function CategoriesPage() {
         description="Os tipos de objeto que vende e as opções que os distinguem (tamanho, cor, papel…)."
         breadcrumbs={[{ label: "Catálogo" }, { label: "Categorias" }]}
         actions={
-          can(auth, "categories.create") ? (
-            <Button onClick={() => openEditor()}>
-              <Plus aria-hidden="true" />
-              Nova categoria
-            </Button>
+          can(auth, "categories.create") ||
+          (selectedIds.length > 0 && can(auth, "categories.delete")) ? (
+            <div className="flex flex-wrap items-center gap-2">
+              {selectedIds.length > 0 && can(auth, "categories.delete") ? (
+                <Button
+                  variant="destructive"
+                  disabled={deleting}
+                  onClick={() => setConfirmBulkDelete(true)}
+                >
+                  <Trash2 aria-hidden="true" />
+                  Eliminar
+                </Button>
+              ) : null}
+              {can(auth, "categories.create") ? (
+                <Button onClick={() => openEditor()}>
+                  <Plus aria-hidden="true" />
+                  Nova categoria
+                </Button>
+              ) : null}
+            </div>
           ) : null
         }
       />
@@ -236,23 +251,6 @@ function CategoriesPage() {
         onSearchChange={list.setSearch}
         placeholder="Pesquisar por nome"
       />
-      {selectedIds.length > 0 && can(auth, "categories.delete") ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3">
-          <p className="text-sm text-foreground">
-            {selectedIds.length === 1
-              ? "1 categoria selecionada"
-              : `${selectedIds.length} categorias selecionadas`}
-          </p>
-          <Button
-            variant="destructive"
-            disabled={deleting}
-            onClick={() => setConfirmBulkDelete(true)}
-          >
-            <Trash2 aria-hidden="true" />
-            Eliminar selecionadas
-          </Button>
-        </div>
-      ) : null}
       <DataTable
         caption="Categorias do catálogo"
         columns={columns.filter((column) => column.id !== "products" || can(auth, "products.view"))}

@@ -253,11 +253,26 @@ function CollectionsPage() {
         description="Agrupamentos criativos das suas peças, que podem juntar prints, postais e outros produtos."
         breadcrumbs={[{ label: "Catálogo" }, { label: "Coleções" }]}
         actions={
-          can(auth, "collections.create") ? (
-            <Button onClick={openEditor}>
-              <Plus aria-hidden="true" />
-              Nova coleção
-            </Button>
+          can(auth, "collections.create") ||
+          (selectedIds.length > 0 && can(auth, "collections.delete")) ? (
+            <div className="flex flex-wrap items-center gap-2">
+              {selectedIds.length > 0 && can(auth, "collections.delete") ? (
+                <Button
+                  variant="destructive"
+                  disabled={deleting}
+                  onClick={() => setConfirmBulkDelete(true)}
+                >
+                  <Trash2 aria-hidden="true" />
+                  Eliminar
+                </Button>
+              ) : null}
+              {can(auth, "collections.create") ? (
+                <Button onClick={openEditor}>
+                  <Plus aria-hidden="true" />
+                  Nova coleção
+                </Button>
+              ) : null}
+            </div>
           ) : null
         }
       />
@@ -276,23 +291,6 @@ function CollectionsPage() {
         placeholder="Pesquisar por nome"
       />
 
-      {selectedIds.length > 0 && can(auth, "collections.delete") ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3">
-          <p className="text-sm text-foreground">
-            {selectedIds.length === 1
-              ? "1 coleção selecionada"
-              : `${selectedIds.length} coleções selecionadas`}
-          </p>
-          <Button
-            variant="destructive"
-            disabled={deleting}
-            onClick={() => setConfirmBulkDelete(true)}
-          >
-            <Trash2 aria-hidden="true" />
-            Eliminar selecionadas
-          </Button>
-        </div>
-      ) : null}
       <DataTable
         caption="Coleções do catálogo"
         columns={columns}
