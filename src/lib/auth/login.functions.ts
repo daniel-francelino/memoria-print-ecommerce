@@ -6,7 +6,17 @@ import { loginSchema } from "./schemas";
 
 export type SignInResult =
   | { ok: true }
-  | { ok: false; reason: "invalid" | "email_not_confirmed" | "rate_limited" | "unavailable" };
+  | {
+      ok: false;
+      reason: "invalid" | "email_not_confirmed" | "rate_limited" | "unavailable";
+      detail?: string;
+    };
+
+/** The technical detail is only sent to the browser while developing. */
+const unavailable = (detail: string): SignInResult =>
+  import.meta.env.DEV
+    ? { ok: false, reason: "unavailable", detail }
+    : { ok: false, reason: "unavailable" };
 
 /**
  * Signs in with email or username. The username is resolved to its email on the server,
@@ -25,7 +35,7 @@ export const signIn = createServerFn({ method: "POST" })
         });
         if (error) {
           console.error("[signIn] username lookup failed:", error.message);
-          return { ok: false, reason: "unavailable" };
+          return unavailable(`username lookup: ${error.message}`);
         }
         if (typeof resolved !== "string" || !resolved) return { ok: false, reason: "invalid" };
         email = resolved;
@@ -41,9 +51,11 @@ export const signIn = createServerFn({ method: "POST" })
       if (error.code === "invalid_credentials") return { ok: false, reason: "invalid" };
 
       console.error("[signIn] unexpected auth error:", error.code, error.status, error.message);
-      return { ok: false, reason: "unavailable" };
+      return unavailable(`auth: ${error.code ?? "?"} / ${error.status ?? "?"} / ${error.message}`);
     } catch (error) {
       console.error("[signIn] failed:", error);
-      return { ok: false, reason: "unavailable" };
+      return unavailable(
+        error instanceof Error ? `${error.name}: ${error.message}` : String(error),
+      );
     }
   });
