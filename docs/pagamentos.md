@@ -1,6 +1,6 @@
 # Módulo 6 — Pagamentos
 
-> Especificação proposta, ainda não implementada. Convenções em [Módulos de gestão](modulos.md).
+> Implementação inicial concluída (ver «Estado da implementação» no fim). Convenções em [Módulos de gestão](modulos.md).
 
 ## Objetivo e âmbito
 
@@ -123,3 +123,10 @@ Proteger conta e movimentos por transação ao calcular saldo, validar e gravar.
 - Rejeitar dois recebimentos concorrentes cuja soma excede o saldo.
 - Resolver aviso de atraso após liquidação e preservar a data efetiva do recebimento.
 - Impedir reembolso sem a nova permissão e impedir acesso a comprovativos só com `orders.view`.
+
+## Estado da implementação
+
+Implementado em `supabase/migrations/20261005000900_payments.sql` e na rota `/admin/payments` (A receber, A devolver, Recebimentos), mais o painel «Pagamentos» nas fichas de encomenda e de venda.
+
+- **Feito:** uma conta a receber por encomenda confirmada ou venda direta (a venda gerada por uma encomenda reutiliza a mesma); valor devido derivado (base + ajustes comerciais; nunca editável); recebido, por receber, por devolver e estados (pendente, parcial, pago, sem valor, reembolso pendente) calculados no servidor; plano com sinal e restante (o sinal acordado na encomenda vira a primeira prestação) e alocação por vencimento, recalculada ao estornar; recebimentos divididos por meios numa só transação; troco em numerário (só o valor retido conta); verificação obrigatória nos meios não numerários; recusa de valor acima do saldo (a conta é bloqueada durante a gravação, por isso duas entradas concorrentes não passam); movimentos imutáveis com estorno que preserva o original (recusado se deixar reembolsos sem cobertura); reembolso (ação nova `payments.refund`) limitado ao valor por devolver e, quando escolhido, ao que o recebimento original permite; cancelar uma encomenda paga mantém o valor por devolver até ao reembolso; aviso `payment.overdue` (um por prestação e vencimento, resolvido ao liquidar); quem só tem `orders.view` não vê valores.
+- **Por fazer:** comprovativos (Biblioteca multimédia); `payments.record_overpayment` e o recebimento em excesso; versões do plano e planos com várias prestações personalizadas (hoje: sinal + restante); escolher no ecrã o recebimento original de um reembolso (a função já aceita); bloqueio do trabalho quando o sinal é estornado; transferência de um recebimento entre contas; filtros por canal e vencimento na lista.

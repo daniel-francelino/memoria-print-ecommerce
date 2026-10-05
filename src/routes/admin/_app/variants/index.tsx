@@ -4,9 +4,9 @@ import { Boxes } from "lucide-react";
 import { useState } from "react";
 
 import { ListContent, ListToolbar, listFailure } from "@/components/admin/list-content";
+import { ActiveStatusBadge } from "@/components/admin/active-status-badge";
 import { PageHeader } from "@/components/admin/page-header";
 import { PaginationBar } from "@/components/admin/pagination-bar";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -163,7 +163,10 @@ function VariantsPage() {
                     </span>
                   ) : null}
                 </span>
-                <Badge variant="outline">{activeStatusLabels[variant.status]}</Badge>
+                <ActiveStatusBadge
+                  status={variant.status}
+                  label={activeStatusLabels[variant.status]}
+                />
               </span>
             </Link>
           </li>

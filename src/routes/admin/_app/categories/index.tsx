@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
+import { ActiveStatusBadge } from "@/components/admin/active-status-badge";
 import {
   DataTable,
   type DataTableAction,
@@ -14,7 +15,6 @@ import { EmptyState } from "@/components/admin/empty-state";
 import { ListToolbar, listFailure } from "@/components/admin/list-content";
 import { PageHeader } from "@/components/admin/page-header";
 import { CategoryForm } from "@/components/catalog/category-form";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -67,7 +67,9 @@ const columns: DataTableColumn<Category>[] = [
   {
     id: "status",
     label: "Estado",
-    cell: (category) => <Badge variant="outline">{activeStatusLabels[category.status]}</Badge>,
+    cell: (category) => (
+      <ActiveStatusBadge status={category.status} label={activeStatusLabels[category.status]} />
+    ),
   },
 ];
 
@@ -79,8 +81,11 @@ function CategoriesPage() {
   const [editor, setEditor] = useState<{ category?: Category } | null>(null);
   const [formState, setFormState] = useState({ dirty: false, busy: false });
   const [removing, setRemoving] = useState<Category | null>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [confirmBulkDelete, setConfirmBulkDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const deleteLock = useRef(false);
+  const bulkDeleteLock = useRef(false);
   const editorTrigger = useRef<HTMLElement | null>(null);
 
   const { data, isLoading, isFetching, refetch } = useQuery({
@@ -126,6 +131,7 @@ function CategoriesPage() {
         return false;
       }
       toast.success(`Categoria «${removing.name}» eliminada.`);
+      setSelectedIds((current) => current.filter((id) => id !== removing.id));
       if (data?.ok && data.rows.length === 1 && list.page > 1) list.setPage(list.page - 1);
       await queryClient.invalidateQueries({ queryKey: ["categories"] });
       return true;
@@ -134,6 +140,47 @@ function CategoriesPage() {
       return false;
     } finally {
       deleteLock.current = false;
+      setDeleting(false);
+    }
+  }
+
+  async function removeSelected() {
+    if (selectedIds.length === 0 || bulkDeleteLock.current) return false;
+    bulkDeleteLock.current = true;
+    setDeleting(true);
+    const failedIds: string[] = [];
+    let removedCount = 0;
+    try {
+      for (const id of selectedIds) {
+        try {
+          const result = await deleteCategory({ data: { id } });
+          if (result.ok) removedCount += 1;
+          else failedIds.push(id);
+        } catch {
+          failedIds.push(id);
+        }
+      }
+
+      setSelectedIds(failedIds);
+      if (removedCount > 0) {
+        toast.success(
+          removedCount === 1 ? "1 categoria eliminada." : `${removedCount} categorias eliminadas.`,
+        );
+      }
+      if (failedIds.length > 0) {
+        toast.error(
+          `${failedIds.length} categoria(s) não eliminada(s). Categorias associadas a produtos têm de ser inativadas.`,
+        );
+      }
+      if (data?.ok && removedCount > 0) {
+        const lastPage = Math.max(1, Math.ceil((data.total - removedCount) / PAGE_SIZE));
+        if (list.page > lastPage) list.setPage(lastPage);
+      }
+      if (removedCount === 0) return false;
+      await queryClient.invalidateQueries({ queryKey: ["categories"] });
+      return true;
+    } finally {
+      bulkDeleteLock.current = false;
       setDeleting(false);
     }
   }
@@ -189,12 +236,38 @@ function CategoriesPage() {
         onSearchChange={list.setSearch}
         placeholder="Pesquisar por nome"
       />
+      {selectedIds.length > 0 && can(auth, "categories.delete") ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3">
+          <p className="text-sm text-foreground">
+            {selectedIds.length === 1
+              ? "1 categoria selecionada"
+              : `${selectedIds.length} categorias selecionadas`}
+          </p>
+          <Button
+            variant="destructive"
+            disabled={deleting}
+            onClick={() => setConfirmBulkDelete(true)}
+          >
+            <Trash2 aria-hidden="true" />
+            Eliminar selecionadas
+          </Button>
+        </div>
+      ) : null}
       <DataTable
         caption="Categorias do catálogo"
         columns={columns.filter((column) => column.id !== "products" || can(auth, "products.view"))}
         rows={data?.ok ? data.rows : []}
         rowKey={(category) => category.id}
         rowLabel={(category) => category.name}
+        selection={
+          can(auth, "categories.delete")
+            ? {
+                selectedIds,
+                onChange: setSelectedIds,
+                disabled: deleting,
+              }
+            : undefined
+        }
         {...(rowActions().length ? { actions: rowActions } : {})}
         loading={isLoading}
         refreshing={isFetching || deleting}
@@ -306,6 +379,22 @@ function CategoriesPage() {
         destructive
         busy={deleting}
         onConfirm={remove}
+      />
+      <ConfirmDialog
+        open={confirmBulkDelete}
+        onOpenChange={setConfirmBulkDelete}
+        title="Eliminar categorias selecionadas?"
+        description={
+          <p>
+            Serão processadas {selectedIds.length} categorias. As que estiverem associadas a
+            produtos não serão eliminadas e continuarão selecionadas para que possa inativá-las na
+            respetiva ficha.
+          </p>
+        }
+        confirmLabel="Eliminar selecionadas"
+        destructive
+        busy={deleting}
+        onConfirm={removeSelected}
       />
     </div>
   );

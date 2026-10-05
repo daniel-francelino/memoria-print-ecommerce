@@ -127,4 +127,5 @@ Eliminação e anonimização com histórico exigem um procedimento próprio, a 
 Implementado em `supabase/migrations/20261005000600_customers.sql` e nas rotas `/admin/customers`.
 
 - **Feito:** ficha (contactos, morada, origem, notas), listagem com pesquisa, filtros e paginação, deteção de duplicados por email ou telefone (nunca só por nome) com confirmação e motivo auditado, criação rápida a partir da encomenda, arquivar/reativar/eliminar (eliminar bloqueado com encomendas), histórico de encomendas na ficha.
-- **Por fazer:** histórico de **compras** e totais (aguarda Vendas e Pagamentos; a ficha mostra «Histórico ainda não disponível»), gestão das origens (apenas as predefinidas: Feira, Instagram, Site, Recomendação, Outro), importação.
+- **Por fazer:** gestão das origens (apenas as predefinidas: Feira, Instagram, Site, Recomendação, Outro), importação.
+- **Compras:** a ficha lista as vendas (confirmadas e anuladas) com o total líquido de devoluções, para quem tem `sales.view`. Os totais de pagamentos continuam por mostrar.

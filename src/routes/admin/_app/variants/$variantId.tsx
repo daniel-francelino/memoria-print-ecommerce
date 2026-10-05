@@ -3,13 +3,13 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
+import { ActiveStatusBadge } from "@/components/admin/active-status-badge";
 import { EmptyState } from "@/components/admin/empty-state";
 import { PageHeader } from "@/components/admin/page-header";
 import { PageSkeleton } from "@/components/admin/skeletons";
 import { ImageSlot } from "@/components/media/image-slot";
 import { getVariantImage, saveVariantImage } from "@/lib/media/links.functions";
 import { VariantForm } from "@/components/catalog/variant-form";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
@@ -68,7 +68,7 @@ function VariantPage() {
         ]}
         actions={
           <>
-            <Badge variant="outline">{activeStatusLabels[variant.status]}</Badge>
+            <ActiveStatusBadge status={variant.status} label={activeStatusLabels[variant.status]} />
             <Button asChild variant="outline" size="sm">
               <Link to="/admin/products/$productId" params={{ productId: variant.productId }}>
                 Ver produto

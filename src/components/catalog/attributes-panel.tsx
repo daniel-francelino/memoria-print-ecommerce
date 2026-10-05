@@ -13,6 +13,7 @@ import { useEffect, useState, type DragEvent, type FormEvent, type HTMLAttribute
 import { toast } from "sonner";
 
 import { Field, FormError } from "@/components/admin/auth-shell";
+import { ActiveStatusBadge } from "@/components/admin/active-status-badge";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { EmptyState } from "@/components/admin/empty-state";
 import { Badge } from "@/components/ui/badge";
@@ -292,7 +293,10 @@ function AttributeCard({
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="font-medium text-foreground">{attribute.name}</h3>
-                <Badge variant="outline">{activeStatusLabels[attribute.status]}</Badge>
+                <ActiveStatusBadge
+                  status={attribute.status}
+                  label={activeStatusLabels[attribute.status]}
+                />
               </div>
               <div className="mt-1 flex flex-wrap gap-2">
                 {attribute.required ? <Badge variant="secondary">Obrigatório</Badge> : null}
@@ -482,7 +486,7 @@ function OptionRow({
         {option.shortCode ? (
           <span className="text-xs text-muted-foreground">({option.shortCode})</span>
         ) : null}
-        <Badge variant="outline">{activeStatusLabels[option.status]}</Badge>
+        <ActiveStatusBadge status={option.status} label={activeStatusLabels[option.status]} />
       </span>
 
       {canEdit ? (

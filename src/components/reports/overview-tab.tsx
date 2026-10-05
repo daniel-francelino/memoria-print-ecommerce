@@ -1,0 +1,225 @@
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+
+import { formatDateTime, formatMoney } from "@/lib/format";
+import { getOverview, getSeries } from "@/lib/reports/reports.functions";
+import { bucketLabel } from "@/lib/reports/dates";
+import { bucketFor, previousRange, type CostState, type ReportFilters } from "@/lib/reports/types";
+
+import { BarChart, Delta, Kpi, Notice, percent } from "./widgets";
+
+const stateLabel: Record<CostState, string> = {
+  definitive: "Resultado de gestão",
+  estimated: "Resultado estimado",
+  pending: "Resultado por apurar",
+};
+
+export function OverviewTab({ filters }: { filters: ReportFilters }) {
+  const [compare, setCompare] = useState(false);
+  const previous = previousRange(filters.from, filters.to);
+  const bucket = bucketFor(filters.from, filters.to);
+
+  const current = useQuery({
+    queryKey: ["report-overview", filters],
+    queryFn: () => getOverview({ data: filters }),
+    placeholderData: keepPreviousData,
+  });
+  const before = useQuery({
+    queryKey: ["report-overview", { ...filters, ...previous }],
+    queryFn: () => getOverview({ data: { ...filters, ...previous } }),
+    enabled: compare,
+  });
+  const series = useQuery({
+    queryKey: ["report-series", filters, bucket],
+    queryFn: () => getSeries({ data: { ...filters, bucket } }),
+    placeholderData: keepPreviousData,
+  });
+
+  if (current.isLoading) return <p className="text-sm text-muted-foreground">A calcular…</p>;
+  if (!current.data?.ok) {
+    return <Notice>{current.data?.message ?? "Não foi possível calcular o relatório."}</Notice>;
+  }
+
+  const o = current.data.overview;
+  const prev = compare && before.data?.ok ? before.data.overview : null;
+  const prevNet = prev ? prev.sales.netCents : null;
+  const profit = o.profit;
+  const q = o.quality;
+
+  return (
+    <div className="space-y-6" aria-busy={current.isFetching}>
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+        <span>
+          Consulta feita em {formatDateTime(o.generatedAt)} · versão de cálculo {o.version}. Devoluções e custos revistos
+          depois atualizam o período da venda original, por isso períodos anteriores podem mudar.
+        </span>
+        <label className="flex items-center gap-2 text-sm text-foreground">
+          <input type="checkbox" checked={compare} onChange={(event) => setCompare(event.target.checked)} />
+          Comparar com {previous.from} a {previous.to}
+        </label>
+      </div>
+
+      {o.filtered ? (
+        <Notice>
+          Filtros de artigo ativos: os valores são das linhas escolhidas, sem portes. O número de vendas conta vendas
+          com pelo menos uma linha escolhida. Pagamentos, despesas gerais e o resultado global não se aplicam a este
+          subconjunto e ficam ocultos.
+        </Notice>
+      ) : o.scoped ? (
+        <Notice>
+          Com um canal escolhido, o resultado global e os pagamentos ficam ocultos: as despesas gerais e o dinheiro não
+          estão atribuídos a canais.
+        </Notice>
+      ) : null}
+
+      <section aria-labelledby="rep-sales" className="space-y-3">
+        <h2 id="rep-sales" className="font-display text-xl text-foreground">
+          Vendas
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <Kpi
+            label="Vendas líquidas"
+            value={formatMoney(o.sales.netCents)}
+            definition="Vendas confirmadas, após descontos e devoluções comerciais. Não inclui anuladas nem dinheiro recebido."
+            delta={prev ? <Delta current={o.sales.netCents} previous={prevNet} /> : null}
+          />
+          <Kpi
+            label="Número de vendas"
+            value={o.sales.count}
+            definition="Vendas confirmadas; uma venda com várias linhas conta uma vez."
+            delta={prev ? <Delta current={o.sales.count} previous={prev.sales.count} /> : null}
+          />
+          <Kpi
+            label={o.filtered ? "Valor médio dos artigos selecionados por venda" : "Valor médio por venda"}
+            value={o.sales.averageCents === null ? "—" : formatMoney(o.sales.averageCents)}
+            definition="Vendas líquidas ÷ número de vendas."
+          />
+          <Kpi
+            label="Unidades vendidas líquidas"
+            value={o.sales.units}
+            definition="Unidades vendidas menos devolvidas. Portes e serviços não contam."
+            delta={prev ? <Delta current={o.sales.units} previous={prev.sales.units} /> : null}
+          />
+          <Kpi
+            label="Devoluções"
+            value={o.sales.returnsCount === null ? formatMoney(o.sales.returnsCents) : `${o.sales.returnsCount}`}
+            note={o.sales.returnsCount === null ? undefined : formatMoney(o.sales.returnsCents)}
+            definition="Créditos comerciais já descontados nas vendas líquidas. O reembolso em dinheiro aparece em Recebimentos."
+          />
+        </div>
+
+        {series.data?.ok ? (
+          <BarChart
+            title={`Vendas líquidas por ${bucket === "day" ? "dia" : bucket === "week" ? "semana" : "mês"}`}
+            valueLabel="Vendas líquidas"
+            data={series.data.points.map((point) => ({
+              label: bucketLabel(point.bucket, bucket),
+              value: point.netCents,
+              extra: `${point.sales} venda(s)`,
+            }))}
+          />
+        ) : series.data ? (
+          <Notice>{series.data.message}</Notice>
+        ) : null}
+      </section>
+
+      {profit ? (
+        <section aria-labelledby="rep-profit" className="space-y-3">
+          <h2 id="rep-profit" className="font-display text-xl text-foreground">
+            Custos e resultado
+          </h2>
+          {profit.costState !== "definitive" ? (
+            <Notice>
+              {profit.costState === "pending"
+                ? `Há ${q.missing} linha(s) com custo por apurar: não se apresenta um resultado definitivo. Os valores abaixo são só os custos conhecidos.`
+                : `Há custos estimados (${q.estimated}) ou parciais (${q.partial}): o resultado é uma estimativa.`}
+            </Notice>
+          ) : null}
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <Kpi
+              label="Custo de produção vendido"
+              value={formatMoney(profit.costCents)}
+              definition="Custo atribuído às unidades vendidas; sobe de volta quando os artigos devolvidos regressam ao stock."
+              note={`${q.actual} apurado(s), ${q.partial} parcial(is), ${q.estimated} estimado(s), ${q.missing} por apurar`}
+            />
+            <Kpi
+              label="Margem de produção"
+              value={formatMoney(profit.marginCents)}
+              note={percent(profit.marginPercent)}
+              definition="Vendas líquidas − custo de produção vendido."
+            />
+            {profit.operatingExpensesCents !== null ? (
+              <Kpi
+                label="Despesas operacionais"
+                value={formatMoney(profit.operatingExpensesCents)}
+                definition="Despesas gerais, de feira e de venda confirmadas no período (por data da despesa), sem repetir o que já está no custo de produção."
+              />
+            ) : null}
+            {profit.operatingExpensesCents !== null ? (
+              <Kpi
+                label={stateLabel[profit.costState]}
+                value={profit.resultCents === null ? "Por apurar" : formatMoney(profit.resultCents)}
+                note={profit.resultCents === null ? undefined : percent(profit.resultPercent)}
+                definition="Vendas líquidas − custo vendido − despesas operacionais. Valor de gestão, não fiscal."
+              />
+            ) : null}
+          </div>
+        </section>
+      ) : null}
+
+      {o.balances || o.cash ? (
+        <section aria-labelledby="rep-money" className="space-y-3">
+          <h2 id="rep-money" className="font-display text-xl text-foreground">
+            Dinheiro
+          </h2>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {o.cash ? (
+              <Kpi
+                label="Recebido líquido no período"
+                value={formatMoney(o.cash.netCents)}
+                note={`Recebimentos ${formatMoney(o.cash.receiptsCents)} · reembolsos ${formatMoney(o.cash.refundsCents)}`}
+                definition="Dinheiro efetivamente recebido menos reembolsos, pela data do movimento. Não aumenta as vendas."
+              />
+            ) : null}
+            {o.supplierNetCents !== null ? (
+              <Kpi
+                label="Pago a fornecedores"
+                value={formatMoney(o.supplierNetCents)}
+                definition="Pagamentos menos devoluções de fornecedores no período. É uma saída de dinheiro, separada do resultado."
+              />
+            ) : null}
+            {o.balances ? (
+              <>
+                <Kpi
+                  label="Por receber (saldo atual)"
+                  value={formatMoney(o.balances.toCollectCents)}
+                  note={`${o.balances.overdueAccounts} conta(s) em atraso: ${formatMoney(o.balances.overdueCents)}`}
+                  definition="Situação à hora da consulta; o período não limita este saldo."
+                />
+                <Kpi
+                  label="Por devolver (saldo atual)"
+                  value={formatMoney(o.balances.toRefundCents)}
+                  definition="Dinheiro recebido acima do que é devido, a reembolsar."
+                />
+              </>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
+
+      {o.openOrders ? (
+        <section aria-labelledby="rep-open" className="space-y-3">
+          <h2 id="rep-open" className="font-display text-xl text-foreground">
+            Trabalho em curso
+          </h2>
+          <Kpi
+            label="Encomendas em curso"
+            value={o.openOrders.count}
+            note={formatMoney(o.openOrders.agreedCents)}
+            definition="Encomendas confirmadas ainda por fechar. Só entram nas vendas quando a encomenda é encerrada."
+          />
+        </section>
+      ) : null}
+    </div>
+  );
+}

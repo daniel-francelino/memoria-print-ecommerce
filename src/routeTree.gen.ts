@@ -49,6 +49,7 @@ import { Route as AdminAppPaymentsIndexRouteImport } from './routes/admin/_app/p
 import { Route as AdminAppProductsIndexRouteImport } from './routes/admin/_app/products/index'
 import { Route as AdminAppProductsProductIdRouteImport } from './routes/admin/_app/products/$productId'
 import { Route as AdminAppProductsNewRouteImport } from './routes/admin/_app/products/new'
+import { Route as AdminAppReportsIndexRouteImport } from './routes/admin/_app/reports/index'
 import { Route as AdminAppSalesIndexRouteImport } from './routes/admin/_app/sales/index'
 import { Route as AdminAppSalesSaleIdRouteImport } from './routes/admin/_app/sales/$saleId'
 import { Route as AdminAppSalesNewRouteImport } from './routes/admin/_app/sales/new'
@@ -265,6 +266,11 @@ const AdminAppProductsNewRoute = AdminAppProductsNewRouteImport.update({
   path: '/products/new',
   getParentRoute: () => AdminAppRoute,
 } as any)
+const AdminAppReportsIndexRoute = AdminAppReportsIndexRouteImport.update({
+  id: '/reports/',
+  path: '/reports/',
+  getParentRoute: () => AdminAppRoute,
+} as any)
 const AdminAppSalesIndexRoute = AdminAppSalesIndexRouteImport.update({
   id: '/sales/',
   path: '/sales/',
@@ -360,6 +366,7 @@ export interface FileRoutesByFullPath {
   '/admin/orders/': typeof AdminAppOrdersIndexRoute
   '/admin/payments/': typeof AdminAppPaymentsIndexRoute
   '/admin/products/': typeof AdminAppProductsIndexRoute
+  '/admin/reports/': typeof AdminAppReportsIndexRoute
   '/admin/sales/': typeof AdminAppSalesIndexRoute
   '/admin/stock/': typeof AdminAppStockIndexRoute
   '/admin/variants/': typeof AdminAppVariantsIndexRoute
@@ -410,6 +417,7 @@ export interface FileRoutesByTo {
   '/admin/orders': typeof AdminAppOrdersIndexRoute
   '/admin/payments': typeof AdminAppPaymentsIndexRoute
   '/admin/products': typeof AdminAppProductsIndexRoute
+  '/admin/reports': typeof AdminAppReportsIndexRoute
   '/admin/sales': typeof AdminAppSalesIndexRoute
   '/admin/stock': typeof AdminAppStockIndexRoute
   '/admin/variants': typeof AdminAppVariantsIndexRoute
@@ -462,6 +470,7 @@ export interface FileRoutesById {
   '/admin/_app/orders/': typeof AdminAppOrdersIndexRoute
   '/admin/_app/payments/': typeof AdminAppPaymentsIndexRoute
   '/admin/_app/products/': typeof AdminAppProductsIndexRoute
+  '/admin/_app/reports/': typeof AdminAppReportsIndexRoute
   '/admin/_app/sales/': typeof AdminAppSalesIndexRoute
   '/admin/_app/stock/': typeof AdminAppStockIndexRoute
   '/admin/_app/variants/': typeof AdminAppVariantsIndexRoute
@@ -515,6 +524,7 @@ export interface FileRouteTypes {
     | '/admin/orders/'
     | '/admin/payments/'
     | '/admin/products/'
+    | '/admin/reports/'
     | '/admin/sales/'
     | '/admin/stock/'
     | '/admin/variants/'
@@ -565,6 +575,7 @@ export interface FileRouteTypes {
     | '/admin/orders'
     | '/admin/payments'
     | '/admin/products'
+    | '/admin/reports'
     | '/admin/sales'
     | '/admin/stock'
     | '/admin/variants'
@@ -616,6 +627,7 @@ export interface FileRouteTypes {
     | '/admin/_app/orders/'
     | '/admin/_app/payments/'
     | '/admin/_app/products/'
+    | '/admin/_app/reports/'
     | '/admin/_app/sales/'
     | '/admin/_app/stock/'
     | '/admin/_app/variants/'
@@ -917,6 +929,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAppProductsNewRouteImport
       parentRoute: typeof AdminAppRoute
     }
+    '/admin/_app/reports/': {
+      id: '/admin/_app/reports/'
+      path: '/reports'
+      fullPath: '/admin/reports/'
+      preLoaderRoute: typeof AdminAppReportsIndexRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
     '/admin/_app/sales/': {
       id: '/admin/_app/sales/'
       path: '/sales'
@@ -1019,6 +1038,7 @@ interface AdminAppRouteChildren {
   AdminAppOrdersIndexRoute: typeof AdminAppOrdersIndexRoute
   AdminAppPaymentsIndexRoute: typeof AdminAppPaymentsIndexRoute
   AdminAppProductsIndexRoute: typeof AdminAppProductsIndexRoute
+  AdminAppReportsIndexRoute: typeof AdminAppReportsIndexRoute
   AdminAppSalesIndexRoute: typeof AdminAppSalesIndexRoute
   AdminAppStockIndexRoute: typeof AdminAppStockIndexRoute
   AdminAppVariantsIndexRoute: typeof AdminAppVariantsIndexRoute
@@ -1060,6 +1080,7 @@ const AdminAppRouteChildren: AdminAppRouteChildren = {
   AdminAppOrdersIndexRoute: AdminAppOrdersIndexRoute,
   AdminAppPaymentsIndexRoute: AdminAppPaymentsIndexRoute,
   AdminAppProductsIndexRoute: AdminAppProductsIndexRoute,
+  AdminAppReportsIndexRoute: AdminAppReportsIndexRoute,
   AdminAppSalesIndexRoute: AdminAppSalesIndexRoute,
   AdminAppStockIndexRoute: AdminAppStockIndexRoute,
   AdminAppVariantsIndexRoute: AdminAppVariantsIndexRoute,

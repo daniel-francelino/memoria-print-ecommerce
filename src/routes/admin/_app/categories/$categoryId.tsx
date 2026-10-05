@@ -4,6 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { EmptyState } from "@/components/admin/empty-state";
+import { ActiveStatusBadge } from "@/components/admin/active-status-badge";
 import { PageHeader } from "@/components/admin/page-header";
 import { PageSkeleton } from "@/components/admin/skeletons";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
@@ -57,11 +58,14 @@ function CategoryPage() {
         actions={
           <>
             <Badge variant="outline" className="gap-1.5 font-mono text-xs">
-              <Tag aria-hidden="true" />
+              <Tag className="size-3" aria-hidden="true" />
               <span className="sr-only">Identificador: </span>
               {category.slug}
             </Badge>
-            <Badge variant="outline">{activeStatusLabels[category.status]}</Badge>
+            <ActiveStatusBadge
+              status={category.status}
+              label={activeStatusLabels[category.status]}
+            />
             <CategoryStatusAction category={category} />
           </>
         }

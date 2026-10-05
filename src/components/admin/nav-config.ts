@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import {
+  BarChart3,
   Bell,
   Boxes,
   Calculator,
@@ -80,6 +81,7 @@ export const navigation: NavSection[] = [
       { title: "Pagamentos", icon: Wallet, to: "/admin/payments", action: "payments.view" },
       { title: "Despesas", icon: HandCoins, to: "/admin/expenses", action: "expenses.view" },
       { title: "Custos", icon: Calculator, to: "/admin/costs", action: "costs.view" },
+      { title: "Relatórios", icon: BarChart3, to: "/admin/reports", action: "reports.view" },
     ],
   },
   {

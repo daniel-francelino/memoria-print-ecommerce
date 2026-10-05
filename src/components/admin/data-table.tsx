@@ -9,6 +9,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Table,
   TableBody,
@@ -115,6 +116,7 @@ export function DataTable<T>({
   onRetry,
   empty,
   pagination,
+  selection,
 }: {
   rows: T[];
   columns: DataTableColumn<T>[];
@@ -127,6 +129,11 @@ export function DataTable<T>({
   error?: string | null;
   onRetry?: () => void;
   empty?: ReactNode;
+  selection?: {
+    selectedIds: string[];
+    onChange: (ids: string[]) => void;
+    disabled?: boolean;
+  };
   pagination?: {
     page: number;
     pageSize: number;
@@ -134,7 +141,31 @@ export function DataTable<T>({
     onPageChange: (page: number) => void;
   };
 }) {
-  const count = columns.length + (actions ? 1 : 0);
+  const count = columns.length + (actions ? 1 : 0) + (selection ? 1 : 0);
+  const pageIds = rows.map(rowKey);
+  const selectedOnPage = pageIds.filter((id) => selection?.selectedIds.includes(id)).length;
+  const allPageSelected = pageIds.length > 0 && selectedOnPage === pageIds.length;
+  const somePageSelected = selectedOnPage > 0 && !allPageSelected;
+
+  function togglePage(checked: boolean) {
+    if (!selection) return;
+    const pageIdSet = new Set(pageIds);
+    selection.onChange(
+      checked
+        ? [...new Set([...selection.selectedIds, ...pageIds])]
+        : selection.selectedIds.filter((id) => !pageIdSet.has(id)),
+    );
+  }
+
+  function toggleRow(id: string, checked: boolean) {
+    if (!selection) return;
+    selection.onChange(
+      checked
+        ? [...new Set([...selection.selectedIds, id])]
+        : selection.selectedIds.filter((selectedId) => selectedId !== id),
+    );
+  }
+
   return (
     <div className="space-y-4" aria-busy={loading || refreshing}>
       <div className="overflow-hidden rounded-2xl border border-border bg-card">
@@ -142,6 +173,16 @@ export function DataTable<T>({
           <caption className="sr-only">{caption}</caption>
           <TableHeader>
             <TableRow>
+              {selection ? (
+                <TableHead scope="col" className="w-12 px-4">
+                  <Checkbox
+                    aria-label="Selecionar todas as linhas desta página"
+                    checked={allPageSelected ? true : somePageSelected ? "indeterminate" : false}
+                    disabled={loading || refreshing || selection.disabled}
+                    onCheckedChange={(checked) => togglePage(checked === true)}
+                  />
+                </TableHead>
+              ) : null}
               {columns.map((column) => (
                 <TableHead key={column.id} scope="col" className={cn("px-4", column.className)}>
                   {column.label}
@@ -185,6 +226,16 @@ export function DataTable<T>({
             ) : (
               rows.map((row) => (
                 <TableRow key={rowKey(row)} className={cn(refreshing && "opacity-60")}>
+                  {selection ? (
+                    <TableCell className="w-12 px-4">
+                      <Checkbox
+                        aria-label={`Selecionar ${rowLabel(row)}`}
+                        checked={selection.selectedIds.includes(rowKey(row))}
+                        disabled={refreshing || selection.disabled}
+                        onCheckedChange={(checked) => toggleRow(rowKey(row), checked === true)}
+                      />
+                    </TableCell>
+                  ) : null}
                   {columns.map((column) => (
                     <TableCell key={column.id} className={cn("px-4 py-3", column.className)}>
                       {column.cell(row)}

@@ -118,6 +118,10 @@ const messages: Record<string, string> = {
   cost_invalid: "Valor de custo inválido, ou há custos ainda por apurar nesta linha.",
   cost_closed: "O custo desta linha já está fechado.",
   entry_not_found: "Registo de custo não encontrado ou já apurado.",
+  range_invalid: "Período inválido: use datas válidas e no máximo cerca de 5 anos.",
+  range_too_large: "Período demasiado longo para este detalhe. Reduza o período ou agrupe por semana ou mês.",
+  bucket_invalid: "Agrupamento inválido.",
+  group_invalid: "Agrupamento do ranking inválido.",
   // Database constraints (matched by name in the error message)
   product_categories_name_uniq: "Já existe uma categoria com este nome.",
   product_attributes_name_uniq: "Já existe um atributo com este nome nesta categoria.",

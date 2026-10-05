@@ -1,6 +1,6 @@
 # Módulo 7 — Custos
 
-> Especificação proposta, ainda não implementada. Convenções em [Módulos de gestão](modulos.md). Regras para gestão interna, sem implementar contabilidade ou faturação.
+> Implementação inicial concluída (ver «Estado da implementação» no fim). Convenções em [Módulos de gestão](modulos.md). Regras para gestão interna, sem implementar contabilidade ou faturação.
 
 ## Objetivo e âmbito
 
@@ -139,3 +139,10 @@ As duas ações novas exigem atualização do catálogo, tipos, dependências e 
 - Devolver artigo danificado sem repor stock vendável nem eliminar o respetivo custo.
 - Mostrar margem provisória quando há custo em falta e auditar apuramento posterior.
 - Impedir leitura de custos por Operação e rejeitar rateios acima do total da despesa.
+
+## Estado da implementação
+
+Implementado em `supabase/migrations/20261005001100_costs.sql` e nas rotas `/admin/expenses` (despesas) e `/admin/costs` (apuramento e margens). As ações novas são `costs.manage` e `expenses.pay`.
+
+- **Feito:** despesas com natureza e categoria, rascunho → confirmada → anulada (nunca apagada depois de confirmada), aviso de possível duplicado (fornecedor + referência), parcelas que somam sempre o total (60 € repartidos por duas feiras mantêm 60 €), liquidação derivada de pagamentos parciais ao fornecedor e devoluções, sem criar novas despesas; estimativa copiada da variação quando a encomenda é confirmada («por apurar» nunca é zero); consumo de materiais/embalagens por linha de encomenda com um único custo ligado ao movimento (repetir o pedido não duplica) e custo de referência por item (`costs.manage`), copiado para cada consumo; quem só tem `stock.adjust` regista quantidades sem ver custos; custo por apurar quando o material não tem custo de referência; despesas de produção externa atribuídas à encomenda/linha entram no apurado (repartidas por quantidade, ao cêntimo); fecho de custo por linha (o apurado substitui a estimativa; nunca se somam); a venda guarda o custo e a sua qualidade (estimado, parcial, apurado, por apurar); a revisão posterior, com motivo, gera uma versão (`cost_revisions`) em vez de substituir em silêncio; margem por venda marcada como provisória enquanto houver custo em falta ou não final.
+- **Por fazer:** decomposição da estimativa por componente (o exemplo 3 € + 5 € → 9 €; hoje a estimativa é um valor global por variação); taxa interna de trabalho com duração; custo por lote de reposição de stock; perdas e recuperação no cancelamento de encomendas; reversão de custo em devoluções com reposição; comprovativos e rateio de comprovativos (Biblioteca multimédia); resultado por feira e do período (Relatórios); ligação dos fornecedores ao módulo Parceiros; gestão das categorias de despesa (apenas as predefinidas); a pesquisa de encomendas no formulário de despesas exige `orders.view` (sem ela, usar o campo «Feira ou lote»).

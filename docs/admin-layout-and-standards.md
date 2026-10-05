@@ -27,7 +27,7 @@
 - **Cabeçalho**: botão da barra e sino de notificações (sempre na mesma posição).
 - **Conteúdo**: largura máxima de 72 rem, margens responsivas, `id="main-content"` e ligação «Saltar para o conteúdo» para teclado.
 - **Dentro do layout**: páginas inexistentes («Página não encontrada»), erros («Algo correu mal» + tentar novamente) e falta de permissão («Sem acesso a esta área») aparecem **no mesmo layout**, com um caminho para continuar.
-- **Feedback**: notificações *toast* (Sonner) no canto superior direito.
+- **Feedback**: notificações _toast_ (Sonner) no canto superior direito.
 - **Sessão**: se a sessão terminar sem a pessoa pedir (expirou, revogada, outro separador), vai para o login com a página atual como destino de retorno.
 
 ## 2. Como acrescentar um módulo ao menu
@@ -61,32 +61,32 @@ Editar **um único ficheiro**: `src/components/admin/nav-config.ts`.
 
 Em `src/components/admin/` (genéricos, sem regras de negócio). Antes de criar outro, usar ou adaptar estes.
 
-| Componente | Para quê |
-|---|---|
-| `PageHeader` | Breadcrumbs, título, descrição e **ação principal** no topo direito. Todas as páginas começam com ele |
-| `EmptyState` | Lista vazia, «nenhum resultado» e erro, com ícone, texto e ação (ex.: «Tentar novamente») |
-| `ListSkeleton` / `PageSkeleton` | Esqueletos que mantêm a altura dos elementos (carregamento inicial; usar também como `pendingComponent`) |
-| `PaginationBar` | Paginação anterior/seguinte com «A mostrar 1–10 de 57» |
-| `ConfirmDialog` | Confirmação de ações destrutivas, identificando o registo; fica aberto com o botão em *loading* e só fecha se a ação tiver sucesso |
-| `Field` / `PasswordField` | Campo com rótulo, `*` de obrigatório, dica de formato, erro junto ao campo (`aria-invalid`, `aria-describedby`); a palavra-passe tem o olho para mostrar/esconder |
-| `FormError` | Erro geral do formulário (`role="alert"`) |
-| `Can` | Mostra conteúdo só a quem tem a ação |
-| `NotificationBell` / `NotificationRow` | Sino e linha de notificação |
+| Componente                             | Para quê                                                                                                                                                          |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PageHeader`                           | Breadcrumbs, título, descrição e **ação principal** no topo direito. Todas as páginas começam com ele                                                             |
+| `EmptyState`                           | Lista vazia, «nenhum resultado» e erro, com ícone, texto e ação (ex.: «Tentar novamente»)                                                                         |
+| `ListSkeleton` / `PageSkeleton`        | Esqueletos que mantêm a altura dos elementos (carregamento inicial; usar também como `pendingComponent`)                                                          |
+| `PaginationBar`                        | Paginação anterior/seguinte com «A mostrar 1–10 de 57»                                                                                                            |
+| `ConfirmDialog`                        | Confirmação de ações destrutivas, identificando o registo; fica aberto com o botão em _loading_ e só fecha se a ação tiver sucesso                                |
+| `Field` / `PasswordField`              | Campo com rótulo, `*` de obrigatório, dica de formato, erro junto ao campo (`aria-invalid`, `aria-describedby`); a palavra-passe tem o olho para mostrar/esconder |
+| `FormError`                            | Erro geral do formulário (`role="alert"`)                                                                                                                         |
+| `Can`                                  | Mostra conteúdo só a quem tem a ação                                                                                                                              |
+| `NotificationBell` / `NotificationRow` | Sino e linha de notificação                                                                                                                                       |
 
 Hooks e utilitários:
 
-| Peça | Para quê |
-|---|---|
-| `useDebouncedValue` | Debounce de pesquisas (300 ms) |
-| `useUnsavedChanges(dirty)` | Aviso antes de sair com alterações por guardar (navegação, fechar o separador, trocar de registo) |
-| `zodFieldErrors` + `focusFirstInvalid` | Erros por campo a partir do zod e foco no primeiro campo inválido |
-| `formatDate`, `formatDateTime`, `formatMoney` (`src/lib/format.ts`) | Datas em `pt-PT` e fuso `Europe/Lisbon`; dinheiro em **cêntimos** (inteiros), moeda EUR |
-| `requireAction` / `requireActionServer` / `can` | Permissões na rota, no servidor e no ecrã |
+| Peça                                                                | Para quê                                                                                          |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `useDebouncedValue`                                                 | Debounce de pesquisas (300 ms)                                                                    |
+| `useUnsavedChanges(dirty)`                                          | Aviso antes de sair com alterações por guardar (navegação, fechar o separador, trocar de registo) |
+| `zodFieldErrors` + `focusFirstInvalid`                              | Erros por campo a partir do zod e foco no primeiro campo inválido                                 |
+| `formatDate`, `formatDateTime`, `formatMoney` (`src/lib/format.ts`) | Datas em `pt-PT` e fuso `Europe/Lisbon`; dinheiro em **cêntimos** (inteiros), moeda EUR           |
+| `requireAction` / `requireActionServer` / `can`                     | Permissões na rota, no servidor e no ecrã                                                         |
 
 ### Padrão de uma listagem
 
 1. `PageHeader` com a ação principal («Novo …»).
-2. Separadores/filtros + caixa de pesquisa (com *debounce*); alterar um filtro **volta à página 1**.
+2. Separadores/filtros + caixa de pesquisa (com _debounce_); alterar um filtro **volta à página 1**.
 3. Dados por `useQuery` com a pesquisa/filtros/página na chave (a resposta antiga nunca substitui a nova) e `keepPreviousData` para não piscar.
 4. Estados: **esqueleto** (1.º carregamento) → **erro** com tentar novamente → **vazio** → **sem resultados** (com «Limpar pesquisa») → lista.
 5. `PaginationBar` no fim; pesquisa, filtros e total vêm **do servidor**, sobre todos os registos.
@@ -96,8 +96,8 @@ Hooks e utilitários:
 
 1. Validação com **zod no cliente** (mesmo esquema) e **de novo no servidor** (`createServerFn(...).validator(schema)`), mais o RLS/triggers.
 2. Campos obrigatórios marcados; dicas de formato/limites; erro junto ao campo; foco no primeiro erro.
-3. Botão em *loading* e **sem duplo envio**; ações dependentes bloqueadas enquanto corre.
-4. Se falhar, **os dados preenchidos mantêm-se**; sucesso só depois de confirmado, com *toast*.
+3. Botão em _loading_ e **sem duplo envio**; ações dependentes bloqueadas enquanto corre.
+4. Se falhar, **os dados preenchidos mantêm-se**; sucesso só depois de confirmado, com _toast_.
 5. `useUnsavedChanges` quando há alterações por guardar.
 6. Referência: `src/routes/admin/_app/roles.tsx` e `profile.tsx`.
 
@@ -105,7 +105,7 @@ Hooks e utilitários:
 
 ### Tabela reutilizável e edição contextual
 
-`src/components/admin/data-table.tsx` fornece `DataTable<T>` e `DataTableRowActions<T>`, usados na lista de categorias. As colunas têm `id`, `label`, função `cell(row)` e `className` opcional. A tabela recebe `rows`, `rowKey`, `rowLabel`, `caption`, estados de carregamento/atualização/erro, conteúdo vazio e paginação controlada (`page`, `pageSize`, `total`, `onPageChange`). Pesquisa, filtros, ordenação de dados e pedidos ao servidor continuam a pertencer ao módulo; a tabela não reordena apenas a página carregada.
+`src/components/admin/data-table.tsx` fornece `DataTable<T>` e `DataTableRowActions<T>`, usados na lista de categorias. As colunas têm `id`, `label`, função `cell(row)` e `className` opcional. A tabela recebe `rows`, `rowKey`, `rowLabel`, `caption`, estados de carregamento/atualização/erro, conteúdo vazio e paginação controlada (`page`, `pageSize`, `total`, `onPageChange`). A seleção opcional expõe `selectedIds` e `onChange`; a caixa no cabeçalho seleciona apenas as linhas visíveis na página. Pesquisa, filtros, ordenação de dados e pedidos ao servidor continuam a pertencer ao módulo; a tabela não reordena apenas a página carregada.
 
 A função `actions(row)` devolve só as ações autorizadas, com `id`, `label`, `icon`, `onSelect`, `disabled` e `destructive` opcionais. Até duas ações são botões de ícone com nome acessível; mais de duas são agrupadas num botão «…» com menu. A confirmação e a operação de negócio são responsabilidade do módulo. Omitir `actions` oculta a coluna.
 
@@ -118,16 +118,19 @@ Na lista de categorias, criar/editar usa `Sheet` com `CategoryForm`: `onSaved` f
 Estado desta versão. ✅ cumprido · 🟡 parcial · ⬜ ainda não aplicável (depende de módulos por construir).
 
 ### 1. Listagens e paginação
+
 - ✅ Utilizadores: paginação, pesquisa e filtro **no servidor**, página volta a 1 ao filtrar, esqueleto, vazio, sem resultados e erro.
-- ✅ Notificações: «Carregar mais» com total, filtros, esqueleto, vazio e erro (a lista é por *offset*; sem duplicados porque a ordem é estável).
+- ✅ Notificações: «Carregar mais» com total, filtros, esqueleto, vazio e erro (a lista é por _offset_; sem duplicados porque a ordem é estável).
 - ⬜ Scroll infinito: não usado.
 
 ### 2. Carregamento e bloqueio de ações
+
 - ✅ Esqueletos nas páginas de utilizadores, perfis e notificações (`pendingComponent`/`isLoading`), com altura estável.
-- ✅ Botões em *loading* e sem duplo envio nos formulários (login, registo, redefinir, perfil, perfis, decisões de acesso); campos desativados durante o envio.
-- ✅ Em caso de erro o *loading* termina e os dados preenchidos mantêm-se.
+- ✅ Botões em _loading_ e sem duplo envio nos formulários (login, registo, redefinir, perfil, perfis, decisões de acesso); campos desativados durante o envio.
+- ✅ Em caso de erro o _loading_ termina e os dados preenchidos mantêm-se.
 
 ### 3. Formulários e validação
+
 - ✅ Validação no frontend e no backend (zod nas funções de servidor; RLS e triggers na base de dados).
 - ✅ Obrigatórios, dicas, erro junto ao campo, foco no primeiro erro.
 - ✅ Aviso de alterações não guardadas (perfis, perfil).
@@ -135,51 +138,62 @@ Estado desta versão. ✅ cumprido · 🟡 parcial · ⬜ ainda não aplicável 
 - 🟡 Os formulários de autenticação validam no servidor via Supabase Auth (palavra-passe mínima configurada no Supabase).
 
 ### 4. Feedback das operações
-- ✅ *Toasts* de sucesso/erro; confirmação de ações destrutivas (apagar perfil, rejeitar, suspender) identificando o registo.
+
+- ✅ _Toasts_ de sucesso/erro; confirmação de ações destrutivas (apagar perfil, rejeitar, suspender) identificando o registo.
 - ✅ Mensagens de erro úteis sem detalhes internos (códigos da base de dados traduzidos; detalhes técnicos só no log do servidor).
 - 🟡 «Desfazer»: não há; as ações destrutivas pedem confirmação.
 
 ### 5. Navegação e consistência
+
 - ✅ Barra lateral única, `PageHeader` com ação principal sempre no mesmo sítio, componentes partilhados.
 - ✅ Página inexistente, acesso negado e erro com saída para continuar.
-- 🟡 Preservar filtros e posição ao voltar de um detalhe: ainda não há detalhes; quando houver, guardar filtros/página na URL (*search params*).
+- 🟡 Preservar filtros e posição ao voltar de um detalhe: ainda não há detalhes; quando houver, guardar filtros/página na URL (_search params_).
 
 ### 6. Responsividade e acessibilidade
-- ✅ Barra lateral em gaveta no telemóvel, sem *overflow* horizontal, alvos de toque de 44 px nos formulários de acesso.
+
+- ✅ Barra lateral em gaveta no telemóvel, sem _overflow_ horizontal, alvos de toque de 44 px nos formulários de acesso.
 - ✅ «Saltar para o conteúdo», foco visível, rótulos, `aria-current`, `aria-invalid`/`aria-describedby`, estados com texto além da cor (selos «Pendente», «Adiada», «Resolvida»).
 - 🟡 Tabelas: as listagens atuais são cartões; criar um componente de tabela responsivo quando surgirem listagens densas (produtos, stock).
 
 ### 7. Autenticação, permissões e isolamento
+
 - ✅ Rotas protegidas; permissões validadas no servidor, no RLS e na interface; sessão que termina leva ao login com retorno.
 - ⬜ Multiempresa: o sistema é de **uma** marca; sem `company_id`.
 
 ### 8. Dados e confiabilidade
+
 - ✅ Padrões de data (`pt-PT`, `Europe/Lisbon`) e moeda (cêntimos, EUR) centralizados em `src/lib/format.ts`.
 - ✅ Auditoria de decisões de acesso e de perfis (`profile_audit`, `role_audit`); dados sensíveis fora dos logs.
 - ⬜ Duplicidade em pedidos e pagamentos: aplicar chaves de idempotência quando existirem.
 - ⬜ Backup e exportação: previstos no [MVP](mvp-backoffice.md#9-backup-e-exportação).
 
 ### 9. Componentes reutilizáveis · 10. Código · 11. Tipagem
+
 - ✅ Componentes genéricos separados da lógica de negócio; módulos por pasta (`lib/auth`, `lib/notifications`); respostas das funções de servidor tipadas (`Result`) e entradas validadas em tempo de execução com zod.
 - 🟡 Os metadados de paginação (`rows`, `total`, `counts`) ainda são por função; ao surgir o 2.º módulo paginado, extrair um tipo `Page<T>` comum.
 
 ### 12. Integração com APIs
-- ✅ Pesquisa com *debounce*; pedidos antigos ignorados pela chave da *query*; cache invalidada após alterações; filtros e página preservados ao atualizar.
+
+- ✅ Pesquisa com _debounce_; pedidos antigos ignorados pela chave da _query_; cache invalidada após alterações; filtros e página preservados ao atualizar.
 - ✅ Sem tentativas automáticas em operações que escrevem.
 
 ### 13. Design system
-- ✅ Cores, tipografia e raios em *tokens* (`src/styles.css`); a barra lateral usa tokens `--sidebar-*` mapeados para a paleta oficial.
+
+- ✅ Cores, tipografia e raios em _tokens_ (`src/styles.css`); a barra lateral usa tokens `--sidebar-*` mapeados para a paleta oficial.
 
 ### 14. Segurança
+
 - ✅ Segredos só no servidor; permissões verificadas em cada operação; pesquisas com caracteres especiais limpos antes de entrarem no filtro.
 - 🟡 Limites de pedidos e de uploads: configurar rate limits no Supabase; uploads por fazer.
 
 ### 15. Qualidade · 16. Desempenho
+
 - ✅ ESLint, Prettier e `tsc` limpos; a lógica SQL de roles, perfis e notificações foi testada num Postgres local.
-- ⬜ Testes automáticos no repositório e *pipeline* (tipos, lint, testes, build) antes da publicação.
+- ⬜ Testes automáticos no repositório e _pipeline_ (tipos, lint, testes, build) antes da publicação.
 - ✅ Módulos por rota (carregamento sob demanda); contadores em consultas só de contagem.
 
 ### Checklist de conclusão de uma funcionalidade
+
 Use-a em cada módulo novo:
 
 - [ ] Paginação, pesquisa e filtros no servidor (quando a lista pode crescer).
@@ -187,6 +201,6 @@ Use-a em cada módulo novo:
 - [ ] Ações conflitantes bloqueadas; sem duplo envio.
 - [ ] Validação no cliente **e** no servidor; foco no 1.º erro; aviso de alterações por guardar.
 - [ ] Permissões (`action`) no menu, na rota, no servidor e no RLS.
-- [ ] Confirmação das ações destrutivas, com *toast* do resultado.
+- [ ] Confirmação das ações destrutivas, com _toast_ do resultado.
 - [ ] Layout testado em telemóvel, tablet e computador.
 - [ ] Fluxos principais e falhas relevantes verificados.
