@@ -1,9 +1,17 @@
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, createFileRoute } from "@tanstack/react-router";
-import { Layers, Plus, Save, X } from "lucide-react";
+import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
+import { Layers, Pencil, Plus, Save, Shapes, Trash2, X } from "lucide-react";
 import { useRef, useState } from "react";
+import { toast } from "sonner";
 
-import { ListContent, ListToolbar, listFailure } from "@/components/admin/list-content";
+import { ConfirmDialog } from "@/components/admin/confirm-dialog";
+import {
+  DataTable,
+  type DataTableAction,
+  type DataTableColumn,
+} from "@/components/admin/data-table";
+import { EmptyState } from "@/components/admin/empty-state";
+import { ListToolbar, listFailure } from "@/components/admin/list-content";
 import { PageHeader } from "@/components/admin/page-header";
 import { CollectionForm } from "@/components/catalog/collection-form";
 import {
@@ -14,7 +22,6 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { PaginationBar } from "@/components/admin/pagination-bar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { MediaThumb } from "@/components/media/media-thumb";
@@ -26,8 +33,8 @@ import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
 import { useAuth } from "@/lib/auth/use-auth";
-import { listCollections } from "@/lib/catalog/collections.functions";
-import { collectionStatusLabels } from "@/lib/catalog/types";
+import { deleteCollection, listCollections } from "@/lib/catalog/collections.functions";
+import { collectionStatusLabels, type Collection } from "@/lib/catalog/types";
 import { formatDate } from "@/lib/format";
 
 export const Route = createFileRoute("/admin/_app/collections/")({
@@ -41,10 +48,17 @@ type Tab = "all" | "draft" | "active" | "archived";
 
 function CollectionsPage() {
   const auth = useAuth();
+  const router = useRouter();
   const queryClient = useQueryClient();
   const list = useListState<Tab>("all");
   const [editorOpen, setEditorOpen] = useState(false);
   const [formState, setFormState] = useState({ dirty: false, busy: false });
+  const [removing, setRemoving] = useState<Collection | null>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [confirmBulkDelete, setConfirmBulkDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const deleteLock = useRef(false);
+  const bulkDeleteLock = useRef(false);
   const editorTrigger = useRef<HTMLElement | null>(null);
 
   const { data, isLoading, isFetching, refetch } = useQuery({
@@ -88,6 +102,149 @@ function CollectionsPage() {
     setEditorOpen(false);
     await queryClient.invalidateQueries({ queryKey: ["collections"] });
   }
+
+  async function remove() {
+    if (!removing || deleteLock.current) return false;
+    deleteLock.current = true;
+    setDeleting(true);
+    try {
+      const result = await deleteCollection({ data: { id: removing.id } });
+      if (!result.ok) {
+        toast.error(result.message);
+        return false;
+      }
+      toast.success(`Coleção «${removing.name}» eliminada.`);
+      setSelectedIds((current) => current.filter((id) => id !== removing.id));
+      if (data?.ok && data.rows.length === 1 && list.page > 1) list.setPage(list.page - 1);
+      await queryClient.invalidateQueries({ queryKey: ["collections"] });
+      return true;
+    } catch {
+      toast.error("Não foi possível eliminar. Verifique a ligação e tente novamente.");
+      return false;
+    } finally {
+      deleteLock.current = false;
+      setDeleting(false);
+    }
+  }
+
+  async function removeSelected() {
+    if (selectedIds.length === 0 || bulkDeleteLock.current) return false;
+    bulkDeleteLock.current = true;
+    setDeleting(true);
+    const failedIds: string[] = [];
+    let removedCount = 0;
+    try {
+      for (const id of selectedIds) {
+        try {
+          const result = await deleteCollection({ data: { id } });
+          if (result.ok) removedCount += 1;
+          else failedIds.push(id);
+        } catch {
+          failedIds.push(id);
+        }
+      }
+
+      setSelectedIds(failedIds);
+      if (removedCount > 0) {
+        toast.success(
+          removedCount === 1 ? "1 coleção eliminada." : `${removedCount} coleções eliminadas.`,
+        );
+      }
+      if (failedIds.length > 0) {
+        toast.error(
+          `${failedIds.length} coleção(ões) não eliminada(s). Coleções com produtos associados têm de ser arquivadas.`,
+        );
+      }
+      if (data?.ok && removedCount > 0) {
+        const lastPage = Math.max(1, Math.ceil((data.total - removedCount) / PAGE_SIZE));
+        if (list.page > lastPage) list.setPage(lastPage);
+      }
+      if (removedCount === 0) return false;
+      await queryClient.invalidateQueries({ queryKey: ["collections"] });
+      return true;
+    } finally {
+      bulkDeleteLock.current = false;
+      setDeleting(false);
+    }
+  }
+
+  function rowActions(): DataTableAction<Collection>[] {
+    const actions: DataTableAction<Collection>[] = [];
+    if (can(auth, "collections.update")) {
+      actions.push({
+        id: "edit",
+        label: "Editar",
+        icon: Pencil,
+        onSelect: (collection) =>
+          void router.navigate({
+            to: "/admin/collections/$collectionId",
+            params: { collectionId: collection.id },
+          }),
+      });
+    }
+    if (can(auth, "collections.delete")) {
+      actions.push({
+        id: "delete",
+        label: "Eliminar",
+        icon: Trash2,
+        destructive: true,
+        onSelect: setRemoving,
+      });
+    }
+    return actions;
+  }
+
+  const columns: DataTableColumn<Collection>[] = [
+    {
+      id: "name",
+      label: "Coleção",
+      cell: (collection) => (
+        <div className="flex min-w-56 items-center gap-3">
+          <MediaThumb
+            url={thumbOf(collection.id)}
+            alt=""
+            className="size-12 shrink-0 rounded-md"
+          />
+          <div className="min-w-0">
+            <Link
+              to="/admin/collections/$collectionId"
+              params={{ collectionId: collection.id }}
+              className="font-medium text-azul underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {collection.name}
+            </Link>
+            {collection.description ? (
+              <p className="mt-1 max-w-md truncate text-sm text-muted-foreground">
+                {collection.description}
+              </p>
+            ) : null}
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: "products",
+      label: "Produtos",
+      cell: (collection) =>
+        collection.productCount === null
+          ? "—"
+          : collection.productCount === 1
+            ? "1 produto"
+            : `${collection.productCount} produtos`,
+    },
+    {
+      id: "launchDate",
+      label: "Lançamento",
+      cell: (collection) => (collection.launchDate ? formatDate(collection.launchDate) : "—"),
+    },
+    {
+      id: "status",
+      label: "Estado",
+      cell: (collection) => (
+        <Badge variant="outline">{collectionStatusLabels[collection.status]}</Badge>
+      ),
+    },
+  ];
 
   return (
     <div className="space-y-6">
