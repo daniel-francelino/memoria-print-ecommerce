@@ -59,7 +59,20 @@ export function CustomerForm({
   const [matches, setMatches] = useState<CustomerMatch[] | null>(null);
   const [creating, setCreating] = useState(false);
 
-  const current = [name, email, phone, recipient, line1, line2, postalCode, city, country, sourceId, sourceRef, notes]
+  const current = [
+    name,
+    email,
+    phone,
+    recipient,
+    line1,
+    line2,
+    postalCode,
+    city,
+    country,
+    sourceId,
+    sourceRef,
+    notes,
+  ]
     .map((value) => value.trim())
     .join("\u0000");
   const initial = [
@@ -100,11 +113,15 @@ export function CustomerForm({
     await form.submit(
       customerFormSchema,
       values(),
-      (data) => createCustomer({ data: { ...data, ...(duplicateReason ? { duplicateReason } : {}) } }),
+      (data) =>
+        createCustomer({ data: { ...data, ...(duplicateReason ? { duplicateReason } : {}) } }),
       async (result) => {
         toast.success("Cliente criado.");
         bypassUnsavedGuard();
-        await router.navigate({ to: "/admin/customers/$customerId", params: { customerId: result.id } });
+        await router.navigate({
+          to: "/admin/customers/$customerId",
+          params: { customerId: result.id },
+        });
       },
     );
     setCreating(false);
@@ -187,7 +204,8 @@ export function CustomerForm({
         <fieldset className="space-y-4" disabled={disabled}>
           <legend className="text-sm font-medium text-foreground">Morada principal</legend>
           <p className="-mt-2 text-xs text-muted-foreground">
-            Opcional. Só é obrigatória para encomendas com envio, e cada encomenda guarda a sua cópia.
+            Opcional. Só é obrigatória para encomendas com envio, e cada encomenda guarda a sua
+            cópia.
           </p>
           <Field
             id="customer-recipient"

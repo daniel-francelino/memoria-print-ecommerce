@@ -7,7 +7,10 @@ const quantity = (label: string) =>
     .number({ invalid_type_error: `Indique ${label}.` })
     .min(0, "A quantidade não pode ser negativa.")
     .max(999_999_999, "Valor demasiado grande.")
-    .refine((value) => Math.abs(value * 1000 - Math.round(value * 1000)) < 1e-6, "No máximo 3 casas decimais.");
+    .refine(
+      (value) => Math.abs(value * 1000 - Math.round(value * 1000)) < 1e-6,
+      "No máximo 3 casas decimais.",
+    );
 
 export const listStockSchema = z.object({
   page: z.number().int().min(1),

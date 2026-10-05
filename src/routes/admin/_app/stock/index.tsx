@@ -149,7 +149,8 @@ function StockPage() {
               <span className="min-w-0">
                 <span className="block font-medium text-foreground">{item.name}</span>
                 <span className="block text-sm text-muted-foreground">
-                  {stockKindLabels[item.kind]} · mínimo {formatQuantity(item.minQuantity, item.unit)}
+                  {stockKindLabels[item.kind]} · mínimo{" "}
+                  {formatQuantity(item.minQuantity, item.unit)}
                 </span>
               </span>
               <span className="flex flex-wrap items-center gap-3 text-sm">

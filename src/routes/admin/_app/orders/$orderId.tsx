@@ -68,7 +68,9 @@ function OrderPage() {
       <PageHeader
         title={`${order.number} · ${order.customer?.name ?? "Sem cliente"}`}
         description={
-          order.blockedReason ? `Bloqueada: ${order.blockedReason}` : "Estado da encomenda, trabalho e entregas."
+          order.blockedReason
+            ? `Bloqueada: ${order.blockedReason}`
+            : "Estado da encomenda, trabalho e entregas."
         }
         breadcrumbs={[
           { label: "Operação" },
@@ -117,7 +119,9 @@ function OrderPage() {
         </p>
       ) : null}
       {order.cancelReason ? (
-        <p className="text-sm text-muted-foreground">Motivo do cancelamento: {order.cancelReason}</p>
+        <p className="text-sm text-muted-foreground">
+          Motivo do cancelamento: {order.cancelReason}
+        </p>
       ) : null}
 
       <HistoryPanel order={order} />

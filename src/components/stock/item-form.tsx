@@ -59,7 +59,12 @@ export function StockItemForm({
     if (item) {
       void form.submit(
         updateItemSchema,
-        { id: item.id, name, unit, minQuantity: Number.isFinite(minQuantity) ? minQuantity : Number.NaN },
+        {
+          id: item.id,
+          name,
+          unit,
+          minQuantity: Number.isFinite(minQuantity) ? minQuantity : Number.NaN,
+        },
         (data) => updateStockItem({ data }),
         async () => {
           toast.success("Item guardado.");
@@ -76,7 +81,10 @@ export function StockItemForm({
       async (result) => {
         toast.success("Item criado. Registe agora a primeira entrada.");
         bypassUnsavedGuard();
-        await router.navigate({ to: "/admin/stock/$stockItemId", params: { stockItemId: result.id } });
+        await router.navigate({
+          to: "/admin/stock/$stockItemId",
+          params: { stockItemId: result.id },
+        });
       },
     );
   }
@@ -131,7 +139,11 @@ export function StockItemForm({
 
         <div className="space-y-1.5">
           <Label htmlFor="stock-unit">Unidade</Label>
-          <Select value={unit} onValueChange={(value) => setUnit(value as StockUnit)} disabled={disabled || unitLocked}>
+          <Select
+            value={unit}
+            onValueChange={(value) => setUnit(value as StockUnit)}
+            disabled={disabled || unitLocked}
+          >
             <SelectTrigger id="stock-unit">
               <SelectValue />
             </SelectTrigger>

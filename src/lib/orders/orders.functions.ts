@@ -43,7 +43,10 @@ const num = (value: unknown) => Number(value ?? 0);
 
 const loadAssignees = async (caller: Caller) => {
   const { data } = await caller.supabase.rpc("order_assignees");
-  return ((data ?? []) as { id: string; name: string }[]).map((row) => ({ id: row.id, name: row.name }));
+  return ((data ?? []) as { id: string; name: string }[]).map((row) => ({
+    id: row.id,
+    name: row.name,
+  }));
 };
 
 const itemsPayload = (
@@ -132,7 +135,9 @@ export const listOrders = createServerFn({ method: "GET" })
     const { data: rows, count, error } = await query;
     if (error) return fail(error, "Não foi possível carregar as encomendas.");
 
-    const assignees = new Map((await loadAssignees(caller)).map((person) => [person.id, person.name]));
+    const assignees = new Map(
+      (await loadAssignees(caller)).map((person) => [person.id, person.name]),
+    );
 
     return {
       ok: true,
@@ -157,12 +162,16 @@ export const listOrders = createServerFn({ method: "GET" })
               sum +
               Math.round(
                 (num(line["quantity"]) - num(line["quantity_cancelled"])) *
-                  ((num(line["quantity"]) * num(line["unit_price_cents"]) - num(line["discount_cents"])) /
+                  ((num(line["quantity"]) * num(line["unit_price_cents"]) -
+                    num(line["discount_cents"])) /
                     Math.max(num(line["quantity"]), 1)),
               ),
             0,
           ),
-          quantity: lines.reduce((sum, line) => sum + num(line["quantity"]) - num(line["quantity_cancelled"]), 0),
+          quantity: lines.reduce(
+            (sum, line) => sum + num(line["quantity"]) - num(line["quantity_cancelled"]),
+            0,
+          ),
           prepared: lines.reduce((sum, line) => sum + num(line["quantity_prepared"]), 0),
           delivered: lines.reduce((sum, line) => sum + num(line["quantity_delivered"]), 0),
         };
@@ -189,7 +198,9 @@ export const getOrder = createServerFn({ method: "GET" })
       caller.supabase.from("order_tasks").select("*").eq("order_id", data.id).order("created_at"),
       caller.supabase
         .from("order_fulfillments")
-        .select("id, method, tracking, shipped_at, received_at, order_fulfillment_items(quantity, order_item_id)")
+        .select(
+          "id, method, tracking, shipped_at, received_at, order_fulfillment_items(quantity, order_item_id)",
+        )
         .eq("order_id", data.id)
         .order("shipped_at", { ascending: false }),
       caller.supabase
@@ -198,7 +209,11 @@ export const getOrder = createServerFn({ method: "GET" })
         .eq("order_id", data.id)
         .order("created_at", { ascending: false })
         .limit(100),
-      caller.supabase.from("order_totals").select("agreed_cents, current_cents").eq("order_id", data.id).maybeSingle(),
+      caller.supabase
+        .from("order_totals")
+        .select("agreed_cents, current_cents")
+        .eq("order_id", data.id)
+        .maybeSingle(),
       loadAssignees(caller),
     ]);
 
@@ -234,42 +249,39 @@ export const getOrder = createServerFn({ method: "GET" })
         completedAt: row.completed_at as string | null,
         createdAt: row.created_at as string,
         lines: orderLines,
-        tasks: (tasks.data ?? []).map(
-          (task): OrderTask => ({
-            id: task.id as string,
-            lineId: task.order_item_id as string | null,
-            title: task.title as string,
-            assigneeName: names.get(task.assignee_id as string) ?? null,
-            dueDate: task.due_date as string | null,
-            status: task.status as TaskStatus,
-          }),
-        ),
-        fulfillments: (fulfillments.data ?? []).map(
-          (fulfillment): Fulfillment => ({
-            id: fulfillment.id as string,
-            method: fulfillment.method as DeliveryMethod,
-            tracking: fulfillment.tracking as string | null,
-            shippedAt: fulfillment.shipped_at as string,
-            receivedAt: fulfillment.received_at as string | null,
-            items: ((fulfillment.order_fulfillment_items ?? []) as { quantity: number; order_item_id: string }[]).map(
-              (item) => ({
-                lineNo: lineById.get(item.order_item_id)?.lineNo ?? 0,
-                description: lineById.get(item.order_item_id)?.description ?? "",
-                quantity: item.quantity,
-              }),
-            ),
-          }),
-        ),
-        log: (log.data ?? []).map(
-          (entry): LogEntry => ({
-            id: entry.id as number,
-            action: entry.action as string,
-            fromStatus: entry.from_status as string | null,
-            toStatus: entry.to_status as string | null,
-            reason: entry.reason as string | null,
-            createdAt: entry.created_at as string,
-          }),
-        ),
+        tasks: (tasks.data ?? []).map((task): OrderTask => ({
+          id: task.id as string,
+          lineId: task.order_item_id as string | null,
+          title: task.title as string,
+          assigneeName: names.get(task.assignee_id as string) ?? null,
+          dueDate: task.due_date as string | null,
+          status: task.status as TaskStatus,
+        })),
+        fulfillments: (fulfillments.data ?? []).map((fulfillment): Fulfillment => ({
+          id: fulfillment.id as string,
+          method: fulfillment.method as DeliveryMethod,
+          tracking: fulfillment.tracking as string | null,
+          shippedAt: fulfillment.shipped_at as string,
+          receivedAt: fulfillment.received_at as string | null,
+          items: (
+            (fulfillment.order_fulfillment_items ?? []) as {
+              quantity: number;
+              order_item_id: string;
+            }[]
+          ).map((item) => ({
+            lineNo: lineById.get(item.order_item_id)?.lineNo ?? 0,
+            description: lineById.get(item.order_item_id)?.description ?? "",
+            quantity: item.quantity,
+          })),
+        })),
+        log: (log.data ?? []).map((entry): LogEntry => ({
+          id: entry.id as number,
+          action: entry.action as string,
+          fromStatus: entry.from_status as string | null,
+          toStatus: entry.to_status as string | null,
+          reason: entry.reason as string | null,
+          createdAt: entry.created_at as string,
+        })),
         agreedCents: Number(totals.data?.agreed_cents ?? 0),
         currentCents: Number(totals.data?.current_cents ?? 0),
       },

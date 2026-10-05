@@ -44,7 +44,13 @@ export function MovementForm({ item }: { item: StockItem }) {
 
   const value = parse(quantity);
   const valid = Number.isFinite(value) && value >= 0;
-  const delta = !valid ? null : kind === "entry" ? value : kind === "exit" ? -value : value - item.physical;
+  const delta = !valid
+    ? null
+    : kind === "entry"
+      ? value
+      : kind === "exit"
+        ? -value
+        : value - item.physical;
   const after = delta === null ? null : item.physical + delta;
   const problem =
     delta === null
@@ -72,7 +78,10 @@ export function MovementForm({ item }: { item: StockItem }) {
         attempt.current = crypto.randomUUID();
         setQuantity("");
         setReason("");
-        await Promise.all([router.invalidate(), queryClient.invalidateQueries({ queryKey: ["stock"] })]);
+        await Promise.all([
+          router.invalidate(),
+          queryClient.invalidateQueries({ queryKey: ["stock"] }),
+        ]);
       },
     );
   }

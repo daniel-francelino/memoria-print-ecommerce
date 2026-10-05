@@ -62,7 +62,12 @@ export function DuplicateDialog({
                 </span>
               </span>
               {onUseExisting ? (
-                <Button type="button" variant="outline" size="sm" onClick={() => onUseExisting(match)}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => onUseExisting(match)}
+                >
                   Usar este
                 </Button>
               ) : (
@@ -94,7 +99,11 @@ export function DuplicateDialog({
           <Button type="button" variant="outline" disabled={busy} onClick={onCancel}>
             Cancelar
           </Button>
-          <Button type="button" disabled={busy || !valid} onClick={() => onCreateAnyway(reason.trim())}>
+          <Button
+            type="button"
+            disabled={busy || !valid}
+            onClick={() => onCreateAnyway(reason.trim())}
+          >
             {busy ? "A criar…" : "Criar mesmo assim"}
           </Button>
         </DialogFooter>

@@ -75,14 +75,20 @@ function useRun() {
 }
 
 const lineActions = (line: OrderLine) => {
-  const actions: { action: Parameters<typeof advanceOrderItem>[0]["data"]["action"]; label: string }[] = [];
-  if (line.stage === "briefing") actions.push({ action: "start_creation", label: "Iniciar criação" });
-  if (line.stage === "creation") actions.push({ action: "request_approval", label: "Pedir aprovação" });
+  const actions: {
+    action: Parameters<typeof advanceOrderItem>[0]["data"]["action"];
+    label: string;
+  }[] = [];
+  if (line.stage === "briefing")
+    actions.push({ action: "start_creation", label: "Iniciar criação" });
+  if (line.stage === "creation")
+    actions.push({ action: "request_approval", label: "Pedir aprovação" });
   if (line.stage === "approval") {
     actions.push({ action: "approve", label: "Aprovar" });
     actions.push({ action: "reject", label: "Pedir ajustes" });
   }
-  if (line.stage === "production") actions.push({ action: "complete_production", label: "Produção concluída" });
+  if (line.stage === "production")
+    actions.push({ action: "complete_production", label: "Produção concluída" });
   return actions;
 };
 
@@ -90,7 +96,10 @@ const lineActions = (line: OrderLine) => {
 export function OrderLines({ order }: { order: OrderDetail }) {
   const auth = useAuth();
   const { busy, run } = useRun();
-  const canWork = can(auth, "orders.change_status") && order.status !== "completed" && order.status !== "cancelled";
+  const canWork =
+    can(auth, "orders.change_status") &&
+    order.status !== "completed" &&
+    order.status !== "cancelled";
   const [qty, setQty] = useState<Record<string, string>>({});
 
   return (
@@ -100,7 +109,10 @@ export function OrderLines({ order }: { order: OrderDetail }) {
         {order.lines.map((line) => {
           const toPrepare = activeQuantity(line) - line.prepared;
           return (
-            <li key={line.id} className="space-y-2 rounded-xl border border-border bg-background p-3">
+            <li
+              key={line.id}
+              className="space-y-2 rounded-xl border border-border bg-background p-3"
+            >
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-foreground">
@@ -115,10 +127,12 @@ export function OrderLines({ order }: { order: OrderDetail }) {
               </div>
               <p className="text-xs text-muted-foreground">
                 Pedido {line.quantity}
-                {line.cancelled ? ` (cancelado ${line.cancelled})` : ""} · preparado {line.prepared} · enviado{" "}
-                {line.shipped} · entregue {line.delivered}
+                {line.cancelled ? ` (cancelado ${line.cancelled})` : ""} · preparado {line.prepared}{" "}
+                · enviado {line.shipped} · entregue {line.delivered}
               </p>
-              {line.briefing ? <p className="text-sm text-foreground">Briefing: {line.briefing}</p> : null}
+              {line.briefing ? (
+                <p className="text-sm text-foreground">Briefing: {line.briefing}</p>
+              ) : null}
               {line.personalization ? (
                 <p className="text-sm text-foreground">Personalização: {line.personalization}</p>
               ) : null}
@@ -133,7 +147,9 @@ export function OrderLines({ order }: { order: OrderDetail }) {
                       variant="outline"
                       disabled={busy}
                       onClick={() =>
-                        void run(() => advanceOrderItem({ data: { itemId: line.id, action: item.action } }))
+                        void run(() =>
+                          advanceOrderItem({ data: { itemId: line.id, action: item.action } }),
+                        )
                       }
                     >
                       {item.label}
@@ -150,7 +166,9 @@ export function OrderLines({ order }: { order: OrderDetail }) {
                           className="h-8 w-20"
                           inputMode="numeric"
                           value={qty[line.id] ?? String(toPrepare)}
-                          onChange={(event) => setQty((current) => ({ ...current, [line.id]: event.target.value }))}
+                          onChange={(event) =>
+                            setQty((current) => ({ ...current, [line.id]: event.target.value }))
+                          }
                         />
                       </div>
                       <Button
@@ -161,7 +179,10 @@ export function OrderLines({ order }: { order: OrderDetail }) {
                           void run(
                             () =>
                               prepareOrderItem({
-                                data: { itemId: line.id, quantity: Number(qty[line.id] ?? toPrepare) },
+                                data: {
+                                  itemId: line.id,
+                                  quantity: Number(qty[line.id] ?? toPrepare),
+                                },
                               }),
                             "Preparação registada.",
                           )
@@ -185,7 +206,8 @@ export function OrderLines({ order }: { order: OrderDetail }) {
 export function FulfillmentPanel({ order }: { order: OrderDetail }) {
   const auth = useAuth();
   const { busy, run } = useRun();
-  const canDeliver = can(auth, "orders.change_status") && order.status !== "draft" && order.status !== "cancelled";
+  const canDeliver =
+    can(auth, "orders.change_status") && order.status !== "draft" && order.status !== "cancelled";
   const [method, setMethod] = useState(order.deliveryMethod);
   const [tracking, setTracking] = useState("");
   const [quantities, setQuantities] = useState<Record<string, string>>({});
@@ -205,7 +227,13 @@ export function FulfillmentPanel({ order }: { order: OrderDetail }) {
     const ok = await run(
       () =>
         fulfillOrder({
-          data: { orderId: order.id, method, tracking: tracking || undefined, items, idempotencyKey: attempt },
+          data: {
+            orderId: order.id,
+            method,
+            tracking: tracking || undefined,
+            items,
+            idempotencyKey: attempt,
+          },
         }),
       "Entrega registada.",
     );
@@ -223,7 +251,10 @@ export function FulfillmentPanel({ order }: { order: OrderDetail }) {
       {canDeliver && deliverable.length > 0 ? (
         <div className="space-y-3 rounded-xl border border-border bg-background p-3">
           {deliverable.map(({ line, ready }) => (
-            <div key={line.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
+            <div
+              key={line.id}
+              className="flex flex-wrap items-center justify-between gap-2 text-sm"
+            >
               <span>
                 {line.productName} · {line.description} (pronto: {ready})
               </span>
@@ -232,7 +263,9 @@ export function FulfillmentPanel({ order }: { order: OrderDetail }) {
                 className="h-8 w-20"
                 inputMode="numeric"
                 value={quantities[line.id] ?? String(ready)}
-                onChange={(event) => setQuantities((current) => ({ ...current, [line.id]: event.target.value }))}
+                onChange={(event) =>
+                  setQuantities((current) => ({ ...current, [line.id]: event.target.value }))
+                }
               />
             </div>
           ))}
@@ -244,11 +277,13 @@ export function FulfillmentPanel({ order }: { order: OrderDetail }) {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {(Object.keys(deliveryMethodLabels) as (keyof typeof deliveryMethodLabels)[]).map((key) => (
-                    <SelectItem key={key} value={key}>
-                      {deliveryMethodLabels[key]}
-                    </SelectItem>
-                  ))}
+                  {(Object.keys(deliveryMethodLabels) as (keyof typeof deliveryMethodLabels)[]).map(
+                    (key) => (
+                      <SelectItem key={key} value={key}>
+                        {deliveryMethodLabels[key]}
+                      </SelectItem>
+                    ),
+                  )}
                 </SelectContent>
               </Select>
             </div>
@@ -275,16 +310,23 @@ export function FulfillmentPanel({ order }: { order: OrderDetail }) {
       ) : (
         <ul className="space-y-2">
           {order.fulfillments.map((fulfillment) => (
-            <li key={fulfillment.id} className="space-y-1 rounded-xl border border-border bg-background p-3 text-sm">
+            <li
+              key={fulfillment.id}
+              className="space-y-1 rounded-xl border border-border bg-background p-3 text-sm"
+            >
               <p className="text-foreground">
                 {deliveryMethodLabels[fulfillment.method]} · {formatDateTime(fulfillment.shippedAt)}
                 {fulfillment.tracking ? ` · ${fulfillment.tracking}` : ""}
               </p>
               <p className="text-xs text-muted-foreground">
-                {fulfillment.items.map((item) => `${item.quantity}× ${item.description}`).join(", ")}
+                {fulfillment.items
+                  .map((item) => `${item.quantity}× ${item.description}`)
+                  .join(", ")}
               </p>
               {fulfillment.receivedAt ? (
-                <p className="text-xs text-muted-foreground">Receção confirmada a {formatDate(fulfillment.receivedAt)}.</p>
+                <p className="text-xs text-muted-foreground">
+                  Receção confirmada a {formatDate(fulfillment.receivedAt)}.
+                </p>
               ) : canDeliver ? (
                 <Button
                   type="button"
@@ -292,7 +334,10 @@ export function FulfillmentPanel({ order }: { order: OrderDetail }) {
                   variant="outline"
                   disabled={busy}
                   onClick={() =>
-                    void run(() => confirmReceipt({ data: { fulfillmentId: fulfillment.id } }), "Receção confirmada.")
+                    void run(
+                      () => confirmReceipt({ data: { fulfillmentId: fulfillment.id } }),
+                      "Receção confirmada.",
+                    )
                   }
                 >
                   Confirmar receção
@@ -308,7 +353,11 @@ export function FulfillmentPanel({ order }: { order: OrderDetail }) {
   );
 }
 
-const nextTaskStatus: Record<TaskStatus, TaskStatus> = { todo: "doing", doing: "done", done: "todo" };
+const nextTaskStatus: Record<TaskStatus, TaskStatus> = {
+  todo: "doing",
+  doing: "done",
+  done: "todo",
+};
 
 /** Internal tasks of the order (briefing, art, packaging, …). */
 export function TasksPanel({ order, assignees }: { order: OrderDetail; assignees: Assignee[] }) {
@@ -357,10 +406,16 @@ export function TasksPanel({ order, assignees }: { order: OrderDetail; assignees
               key={task.id}
               className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-background p-3 text-sm"
             >
-              <span className={task.status === "done" ? "text-muted-foreground line-through" : "text-foreground"}>
+              <span
+                className={
+                  task.status === "done" ? "text-muted-foreground line-through" : "text-foreground"
+                }
+              >
                 {task.title}
                 <span className="block text-xs text-muted-foreground">
-                  {[task.assigneeName, task.dueDate ? formatDate(task.dueDate) : null].filter(Boolean).join(" · ")}
+                  {[task.assigneeName, task.dueDate ? formatDate(task.dueDate) : null]
+                    .filter(Boolean)
+                    .join(" · ")}
                 </span>
               </span>
               <Button
@@ -369,7 +424,11 @@ export function TasksPanel({ order, assignees }: { order: OrderDetail; assignees
                 variant="outline"
                 disabled={busy || !canEdit}
                 onClick={() =>
-                  void run(() => setOrderTaskStatus({ data: { taskId: task.id, status: nextTaskStatus[task.status] } }))
+                  void run(() =>
+                    setOrderTaskStatus({
+                      data: { taskId: task.id, status: nextTaskStatus[task.status] },
+                    }),
+                  )
                 }
               >
                 {taskStatusLabels[task.status]}
@@ -404,7 +463,12 @@ export function TasksPanel({ order, assignees }: { order: OrderDetail; assignees
               ))}
             </SelectContent>
           </Select>
-          <Input type="date" aria-label="Prazo da tarefa" value={due} onChange={(event) => setDue(event.target.value)} />
+          <Input
+            type="date"
+            aria-label="Prazo da tarefa"
+            value={due}
+            onChange={(event) => setDue(event.target.value)}
+          />
           <Button type="button" disabled={busy} onClick={() => void add()}>
             Adicionar
           </Button>
@@ -436,7 +500,9 @@ export function HistoryPanel({ order }: { order: OrderDetail }) {
           <li key={entry.id} className="flex flex-wrap justify-between gap-2">
             <span className="text-foreground">
               {logLabels[entry.action] ?? entry.action}
-              {entry.reason ? <span className="text-muted-foreground"> — {entry.reason}</span> : null}
+              {entry.reason ? (
+                <span className="text-muted-foreground"> — {entry.reason}</span>
+              ) : null}
             </span>
             <span className="text-xs text-muted-foreground">{formatDateTime(entry.createdAt)}</span>
           </li>
@@ -498,7 +564,15 @@ export function OrderActions({ order }: { order: OrderDetail }) {
         </Button>
       ) : null}
       {!closed && order.status !== "draft" && can(auth, "orders.update") ? (
-        <Button type="button" variant="outline" onClick={() => { setReason(""); setFieldError(null); setEditing(true); }}>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => {
+            setReason("");
+            setFieldError(null);
+            setEditing(true);
+          }}
+        >
           Alterar prazo
         </Button>
       ) : null}
@@ -508,15 +582,30 @@ export function OrderActions({ order }: { order: OrderDetail }) {
           variant="outline"
           disabled={busy}
           onClick={() => {
-            if (order.blockedReason) void run(() => setOrderBlocked({ data: { id: order.id, reason: null } }), "Desbloqueada.");
-            else { setReason(""); setBlocking(true); }
+            if (order.blockedReason)
+              void run(
+                () => setOrderBlocked({ data: { id: order.id, reason: null } }),
+                "Desbloqueada.",
+              );
+            else {
+              setReason("");
+              setBlocking(true);
+            }
           }}
         >
           {order.blockedReason ? "Desbloquear" : "Bloquear"}
         </Button>
       ) : null}
       {!closed && can(auth, "orders.cancel") ? (
-        <Button type="button" variant="outline" onClick={() => { setReason(""); setFieldError(null); setCancelling(true); }}>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => {
+            setReason("");
+            setFieldError(null);
+            setCancelling(true);
+          }}
+        >
           Cancelar encomenda
         </Button>
       ) : null}
@@ -528,7 +617,12 @@ export function OrderActions({ order }: { order: OrderDetail }) {
         description="Os artigos de stock ficam reservados e a produção por encomenda arranca. Se faltar alguma coisa, nada é reservado."
         confirmLabel="Confirmar"
         busy={busy}
-        onConfirm={() => run(() => confirmOrder({ data: { id: order.id, version: order.version } }), "Encomenda confirmada.")}
+        onConfirm={() =>
+          run(
+            () => confirmOrder({ data: { id: order.id, version: order.version } }),
+            "Encomenda confirmada.",
+          )
+        }
       />
 
       <Dialog open={cancelling} onOpenChange={(next) => !busy && setCancelling(next)}>
@@ -541,7 +635,12 @@ export function OrderActions({ order }: { order: OrderDetail }) {
           </DialogHeader>
           <ReasonField id="cancel-reason" value={reason} onChange={setReason} error={fieldError} />
           <DialogFooter>
-            <Button type="button" variant="outline" disabled={busy} onClick={() => setCancelling(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={busy}
+              onClick={() => setCancelling(false)}
+            >
               Voltar
             </Button>
             <Button
@@ -550,7 +649,12 @@ export function OrderActions({ order }: { order: OrderDetail }) {
               disabled={busy}
               onClick={async () => {
                 if (!reason.trim()) return setFieldError("Indique o motivo.");
-                if (await run(() => cancelOrder({ data: { id: order.id, reason, version: order.version } }), "Encomenda cancelada.")) {
+                if (
+                  await run(
+                    () => cancelOrder({ data: { id: order.id, reason, version: order.version } }),
+                    "Encomenda cancelada.",
+                  )
+                ) {
                   setCancelling(false);
                 }
               }}
@@ -569,14 +673,27 @@ export function OrderActions({ order }: { order: OrderDetail }) {
           </DialogHeader>
           <ReasonField id="block-reason" value={reason} onChange={setReason} error={null} />
           <DialogFooter>
-            <Button type="button" variant="outline" disabled={busy} onClick={() => setBlocking(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={busy}
+              onClick={() => setBlocking(false)}
+            >
               Voltar
             </Button>
             <Button
               type="button"
               disabled={busy}
               onClick={async () => {
-                if (await run(() => setOrderBlocked({ data: { id: order.id, reason: reason.trim() || "Em espera" } }), "Encomenda bloqueada.")) {
+                if (
+                  await run(
+                    () =>
+                      setOrderBlocked({
+                        data: { id: order.id, reason: reason.trim() || "Em espera" },
+                      }),
+                    "Encomenda bloqueada.",
+                  )
+                ) {
                   setBlocking(false);
                 }
               }}
@@ -595,11 +712,21 @@ export function OrderActions({ order }: { order: OrderDetail }) {
           </DialogHeader>
           <div className="space-y-1.5">
             <Label htmlFor="due-edit">Novo prazo</Label>
-            <Input id="due-edit" type="date" value={dueDate} onChange={(event) => setDueDate(event.target.value)} />
+            <Input
+              id="due-edit"
+              type="date"
+              value={dueDate}
+              onChange={(event) => setDueDate(event.target.value)}
+            />
           </div>
           <ReasonField id="due-reason" value={reason} onChange={setReason} error={fieldError} />
           <DialogFooter>
-            <Button type="button" variant="outline" disabled={busy} onClick={() => setEditing(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={busy}
+              onClick={() => setEditing(false)}
+            >
               Voltar
             </Button>
             <Button

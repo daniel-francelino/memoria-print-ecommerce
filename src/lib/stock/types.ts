@@ -16,7 +16,12 @@ export const stockUnitLabels: Record<StockUnit, string> = {
   milliliter: "mililitro",
 };
 
-const unitSuffix: Record<StockUnit, string> = { unit: "un.", sheet: "folhas", meter: "m", milliliter: "ml" };
+const unitSuffix: Record<StockUnit, string> = {
+  unit: "un.",
+  sheet: "folhas",
+  meter: "m",
+  milliliter: "ml",
+};
 
 export const movementKindLabels: Record<MovementKind, string> = {
   entry: "Entrada",
@@ -25,7 +30,10 @@ export const movementKindLabels: Record<MovementKind, string> = {
   reversal: "Estorno",
 };
 
-export const stockStatusLabels: Record<StockStatus, string> = { active: "Ativo", inactive: "Inativo" };
+export const stockStatusLabels: Record<StockStatus, string> = {
+  active: "Ativo",
+  inactive: "Inativo",
+};
 
 /** Whole units and sheets; meters and milliliters take up to three decimals. */
 export const isWholeUnit = (unit: StockUnit) => unit === "unit" || unit === "sheet";

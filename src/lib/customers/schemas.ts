@@ -3,10 +3,12 @@ import { z } from "zod";
 const id = z.string().uuid();
 
 const optional = (schema: z.ZodString) =>
-  z.preprocess((value) => (typeof value === "string" && value.trim() === "" ? undefined : value), schema.optional());
+  z.preprocess(
+    (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
+    schema.optional(),
+  );
 
-const text = (max: number) =>
-  z.string().trim().max(max, `Use no máximo ${max} caracteres.`);
+const text = (max: number) => z.string().trim().max(max, `Use no máximo ${max} caracteres.`);
 
 export const customerFormSchema = z.object({
   name: z.string().trim().min(1, "Indique o nome.").max(120, "Use no máximo 120 caracteres."),
@@ -15,7 +17,10 @@ export const customerFormSchema = z.object({
     z
       .string()
       .trim()
-      .regex(/^\+?[0-9 ()./-]{6,25}$/, "Telemóvel inválido. Use números e, se quiser, o indicativo (+351)."),
+      .regex(
+        /^\+?[0-9 ()./-]{6,25}$/,
+        "Telemóvel inválido. Use números e, se quiser, o indicativo (+351).",
+      ),
   ),
   addressRecipient: optional(text(120)),
   addressLine1: optional(text(160)),

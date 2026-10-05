@@ -84,13 +84,22 @@ export const cancelOrderSchema = z.object({
 
 export const advanceItemSchema = z.object({
   itemId: id,
-  action: z.enum(["start_creation", "request_approval", "approve", "reject", "complete_production"]),
+  action: z.enum([
+    "start_creation",
+    "request_approval",
+    "approve",
+    "reject",
+    "complete_production",
+  ]),
   note: optionalText(200),
 });
 
 export const prepareItemSchema = z.object({
   itemId: id,
-  quantity: z.number({ invalid_type_error: "Indique a quantidade." }).int().min(1, "A quantidade mínima é 1."),
+  quantity: z
+    .number({ invalid_type_error: "Indique a quantidade." })
+    .int()
+    .min(1, "A quantidade mínima é 1."),
 });
 
 export const blockOrderSchema = z.object({
@@ -121,7 +130,11 @@ export const addTaskSchema = z.object({
   itemId: id.nullable(),
   title: z.string().trim().min(1, "Indique a tarefa.").max(160, "Use no máximo 160 caracteres."),
   assigneeId: id.nullable(),
-  dueDate: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
+  dueDate: z
+    .string()
+    .trim()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .nullable(),
 });
 
 export const taskStatusSchema = z.object({

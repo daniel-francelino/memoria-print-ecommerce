@@ -1,11 +1,5 @@
 export type OrderStatus =
-  | "draft"
-  | "confirmed"
-  | "in_progress"
-  | "ready"
-  | "delivering"
-  | "completed"
-  | "cancelled";
+  "draft" | "confirmed" | "in_progress" | "ready" | "delivering" | "completed" | "cancelled";
 
 export const orderStatusLabels: Record<OrderStatus, string> = {
   draft: "Rascunho",
@@ -180,8 +174,9 @@ export type Assignee = { id: string; name: string };
 export const activeQuantity = (line: Pick<OrderLine, "quantity" | "cancelled">) =>
   line.quantity - line.cancelled;
 
-export const lineTotalCents = (line: Pick<OrderLine, "quantity" | "unitPriceCents" | "discountCents">) =>
-  line.quantity * line.unitPriceCents - line.discountCents;
+export const lineTotalCents = (
+  line: Pick<OrderLine, "quantity" | "unitPriceCents" | "discountCents">,
+) => line.quantity * line.unitPriceCents - line.discountCents;
 
 /** Delivery indicator, separate from the work and from payment. */
 export const deliveryState = (lines: OrderLine[]) => {
@@ -196,4 +191,7 @@ export const deliveryState = (lines: OrderLine[]) => {
 };
 
 export const isOpen = (status: OrderStatus) =>
-  status === "confirmed" || status === "in_progress" || status === "ready" || status === "delivering";
+  status === "confirmed" ||
+  status === "in_progress" ||
+  status === "ready" ||
+  status === "delivering";

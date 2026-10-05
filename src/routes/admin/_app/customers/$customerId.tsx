@@ -129,7 +129,9 @@ function History({ customerId }: { customerId: string }) {
                     <span>
                       <span className="font-medium text-foreground">{order.number}</span>
                       {order.dueDate ? (
-                        <span className="ml-2 text-muted-foreground">prazo {formatDate(order.dueDate)}</span>
+                        <span className="ml-2 text-muted-foreground">
+                          prazo {formatDate(order.dueDate)}
+                        </span>
                       ) : null}
                     </span>
                     <span className="flex items-center gap-2">

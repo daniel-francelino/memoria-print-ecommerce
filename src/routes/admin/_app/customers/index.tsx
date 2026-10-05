@@ -128,8 +128,9 @@ function CustomersPage() {
               <span className="min-w-0">
                 <span className="block font-medium text-foreground">{customer.name}</span>
                 <span className="block text-sm text-muted-foreground">
-                  {[customer.email, customer.phone, customer.sourceName].filter(Boolean).join(" · ") ||
-                    "Sem contactos"}
+                  {[customer.email, customer.phone, customer.sourceName]
+                    .filter(Boolean)
+                    .join(" · ") || "Sem contactos"}
                 </span>
               </span>
               <Badge variant="outline">{customerStatusLabels[customer.status]}</Badge>

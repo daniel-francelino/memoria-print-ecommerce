@@ -71,7 +71,9 @@ export const getStockItem = createServerFn({ method: "GET" })
   .handler(
     async ({
       data,
-    }): Promise<Result<{ item: StockItem; variant: { sku: string; productName: string } | null }>> => {
+    }): Promise<
+      Result<{ item: StockItem; variant: { sku: string; productName: string } | null }>
+    > => {
       const caller = await requireActionServer("stock.view");
       if (!caller) return denied;
 
@@ -91,7 +93,9 @@ export const getStockItem = createServerFn({ method: "GET" })
           .eq("id", row.variant_id as string)
           .maybeSingle();
         if (v) {
-          const product = (Array.isArray(v.products) ? v.products[0] : v.products) as { name: string } | null;
+          const product = (Array.isArray(v.products) ? v.products[0] : v.products) as {
+            name: string;
+          } | null;
           variant = { sku: v.sku as string, productName: product?.name ?? "" };
         }
       }
@@ -269,7 +273,9 @@ export const registerMovement = createServerFn({ method: "POST" })
       p_kind: data.kind,
       p_quantity: data.quantity,
       p_reason: data.reason,
-      p_occurred: data.occurredAt ? new Date(data.occurredAt).toISOString() : new Date().toISOString(),
+      p_occurred: data.occurredAt
+        ? new Date(data.occurredAt).toISOString()
+        : new Date().toISOString(),
       p_idem: data.idempotencyKey,
     });
     if (error) return fail(error, "Não foi possível registar o movimento.");

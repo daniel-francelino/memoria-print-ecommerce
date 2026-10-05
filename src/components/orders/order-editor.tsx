@@ -99,7 +99,9 @@ export function OrderEditor({
   const [customer, setCustomer] = useState<PickedCustomer | null>(order?.customer ?? null);
   const [channel, setChannel] = useState<Channel>(order?.channel ?? "direct");
   const [dueDate, setDueDate] = useState(order?.dueDate ?? "");
-  const [responsibleId, setResponsibleId] = useState(order?.responsibleId ?? defaultResponsibleId ?? NONE);
+  const [responsibleId, setResponsibleId] = useState(
+    order?.responsibleId ?? defaultResponsibleId ?? NONE,
+  );
   const [priority, setPriority] = useState<Priority>(order?.priority ?? "normal");
   const [delivery, setDelivery] = useState<DeliveryMethod>(order?.deliveryMethod ?? "pickup");
   const [terms, setTerms] = useState<PaymentTerms | typeof NONE>(order?.paymentTerms ?? NONE);
@@ -128,10 +130,12 @@ export function OrderEditor({
   useUnsavedChanges(dirty);
 
   // Any edit makes the draft dirty (the form is small enough to not need field-by-field diffs).
-  const touch = <T,>(setter: (value: T) => void) => (value: T) => {
-    setter(value);
-    setDirty(true);
-  };
+  const touch =
+    <T,>(setter: (value: T) => void) =>
+    (value: T) => {
+      setter(value);
+      setDirty(true);
+    };
 
   const totals = lines.reduce((sum, line) => {
     const quantity = Number(line.quantity);
@@ -150,8 +154,12 @@ export function OrderEditor({
       return {
         variantId: line.variantId,
         quantity: Number(line.quantity),
-        ...(canPrice || price !== line.referenceCents ? { unitPriceCents: price ?? Number.NaN } : {}),
-        ...(canDiscount ? { discountCents: discount === undefined ? Number.NaN : (discount ?? 0) } : {}),
+        ...(canPrice || price !== line.referenceCents
+          ? { unitPriceCents: price ?? Number.NaN }
+          : {}),
+        ...(canDiscount
+          ? { discountCents: discount === undefined ? Number.NaN : (discount ?? 0) }
+          : {}),
         briefing: line.briefing,
         personalization: line.personalization,
       };
@@ -208,7 +216,12 @@ export function OrderEditor({
     >
       <fieldset disabled={disabled} className="space-y-4">
         <legend className="font-display text-xl text-foreground">Pedido</legend>
-        <CustomerPicker value={customer} onChange={touch(setCustomer)} disabled={disabled} error={form.errors["customerId"]} />
+        <CustomerPicker
+          value={customer}
+          onChange={touch(setCustomer)}
+          disabled={disabled}
+          error={form.errors["customerId"]}
+        />
 
         <div className="grid gap-4 sm:grid-cols-3">
           <div className="space-y-1.5">
@@ -255,7 +268,10 @@ export function OrderEditor({
         <div className="grid gap-4 sm:grid-cols-4">
           <div className="space-y-1.5">
             <Label htmlFor="order-priority">Prioridade</Label>
-            <Select value={priority} onValueChange={touch((value) => setPriority(value as Priority))}>
+            <Select
+              value={priority}
+              onValueChange={touch((value) => setPriority(value as Priority))}
+            >
               <SelectTrigger id="order-priority">
                 <SelectValue />
               </SelectTrigger>
@@ -270,7 +286,10 @@ export function OrderEditor({
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="order-delivery">Entrega</Label>
-            <Select value={delivery} onValueChange={touch((value) => setDelivery(value as DeliveryMethod))}>
+            <Select
+              value={delivery}
+              onValueChange={touch((value) => setDelivery(value as DeliveryMethod))}
+            >
               <SelectTrigger id="order-delivery">
                 <SelectValue />
               </SelectTrigger>
@@ -285,7 +304,10 @@ export function OrderEditor({
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="order-terms">Condições de pagamento</Label>
-            <Select value={terms} onValueChange={touch((value) => setTerms(value as PaymentTerms | typeof NONE))}>
+            <Select
+              value={terms}
+              onValueChange={touch((value) => setTerms(value as PaymentTerms | typeof NONE))}
+            >
               <SelectTrigger id="order-terms">
                 <SelectValue />
               </SelectTrigger>
@@ -321,7 +343,10 @@ export function OrderEditor({
         ) : (
           <ul className="space-y-3">
             {lines.map((line, index) => (
-              <li key={line.key} className="space-y-3 rounded-xl border border-border bg-background p-3">
+              <li
+                key={line.key}
+                className="space-y-3 rounded-xl border border-border bg-background p-3"
+              >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="text-sm font-medium text-foreground">{line.title}</p>
@@ -354,7 +379,11 @@ export function OrderEditor({
                     value={line.quantity}
                     onChange={(event) => {
                       const value = event.target.value;
-                      setLines((current) => current.map((item) => (item.key === line.key ? { ...item, quantity: value } : item)));
+                      setLines((current) =>
+                        current.map((item) =>
+                          item.key === line.key ? { ...item, quantity: value } : item,
+                        ),
+                      );
                       setDirty(true);
                     }}
                   />
@@ -367,7 +396,11 @@ export function OrderEditor({
                     value={line.price}
                     onChange={(event) => {
                       const value = event.target.value;
-                      setLines((current) => current.map((item) => (item.key === line.key ? { ...item, price: value } : item)));
+                      setLines((current) =>
+                        current.map((item) =>
+                          item.key === line.key ? { ...item, price: value } : item,
+                        ),
+                      );
                       setDirty(true);
                     }}
                   />
@@ -380,7 +413,11 @@ export function OrderEditor({
                     value={line.discount}
                     onChange={(event) => {
                       const value = event.target.value;
-                      setLines((current) => current.map((item) => (item.key === line.key ? { ...item, discount: value } : item)));
+                      setLines((current) =>
+                        current.map((item) =>
+                          item.key === line.key ? { ...item, discount: value } : item,
+                        ),
+                      );
                       setDirty(true);
                     }}
                   />
@@ -389,7 +426,9 @@ export function OrderEditor({
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="space-y-1.5">
                     <Label htmlFor={`line-briefing-${line.key}`}>
-                      {line.offer === "custom" ? "Briefing (memória, referências, instruções)" : "Notas da linha"}
+                      {line.offer === "custom"
+                        ? "Briefing (memória, referências, instruções)"
+                        : "Notas da linha"}
                     </Label>
                     <Textarea
                       id={`line-briefing-${line.key}`}
@@ -398,7 +437,11 @@ export function OrderEditor({
                       value={line.briefing}
                       onChange={(event) => {
                         const value = event.target.value;
-                        setLines((current) => current.map((item) => (item.key === line.key ? { ...item, briefing: value } : item)));
+                        setLines((current) =>
+                          current.map((item) =>
+                            item.key === line.key ? { ...item, briefing: value } : item,
+                          ),
+                        );
                         setDirty(true);
                       }}
                     />
@@ -412,7 +455,11 @@ export function OrderEditor({
                       value={line.personalization}
                       onChange={(event) => {
                         const value = event.target.value;
-                        setLines((current) => current.map((item) => (item.key === line.key ? { ...item, personalization: value } : item)));
+                        setLines((current) =>
+                          current.map((item) =>
+                            item.key === line.key ? { ...item, personalization: value } : item,
+                          ),
+                        );
                         setDirty(true);
                       }}
                     />
@@ -502,10 +549,18 @@ function VariantPicker({
           maxLength={80}
           onChange={(event) => setSearch(event.target.value)}
         />
-        <ul className={isFetching ? "max-h-72 space-y-1 overflow-y-auto opacity-70" : "max-h-72 space-y-1 overflow-y-auto"}>
+        <ul
+          className={
+            isFetching
+              ? "max-h-72 space-y-1 overflow-y-auto opacity-70"
+              : "max-h-72 space-y-1 overflow-y-auto"
+          }
+        >
           {data && !data.ok ? <li className="text-sm text-destructive">{data.message}</li> : null}
           {data?.ok && data.variants.length === 0 ? (
-            <li className="py-4 text-center text-sm text-muted-foreground">Nenhum artigo encontrado.</li>
+            <li className="py-4 text-center text-sm text-muted-foreground">
+              Nenhum artigo encontrado.
+            </li>
           ) : null}
           {data?.ok
             ? data.variants.map((variant) => (
@@ -529,7 +584,9 @@ function VariantPicker({
                           : ""}
                       </span>
                     </span>
-                    <span className="shrink-0 text-foreground">{formatMoney(variant.priceCents)}</span>
+                    <span className="shrink-0 text-foreground">
+                      {formatMoney(variant.priceCents)}
+                    </span>
                   </button>
                 </li>
               ))

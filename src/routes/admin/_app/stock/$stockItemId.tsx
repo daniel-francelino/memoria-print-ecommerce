@@ -144,8 +144,7 @@ function ManageSection({ item }: { item: StockItem }) {
   // The unit is locked after the first movement; the physical balance tells us if there were any.
   const { data: moves } = useQuery({
     queryKey: ["stock", "has-movements", item.id],
-    queryFn: () =>
-      listMovements({ data: { itemId: item.id, page: 1, pageSize: 1, kind: "all" } }),
+    queryFn: () => listMovements({ data: { itemId: item.id, page: 1, pageSize: 1, kind: "all" } }),
   });
   const hasMovements = moves?.ok ? moves.total > 0 : true;
 
@@ -186,8 +185,8 @@ function ManageSection({ item }: { item: StockItem }) {
 
       <div className="space-y-3 rounded-2xl border border-border bg-card p-5">
         <p className="text-sm text-muted-foreground">
-          Inativar exige stock físico zero e sem reservas. Eliminar só é possível se o item nunca teve
-          movimentos nem reservas.
+          Inativar exige stock físico zero e sem reservas. Eliminar só é possível se o item nunca
+          teve movimentos nem reservas.
         </p>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" disabled={busy} onClick={() => setConfirm("status")}>
@@ -238,7 +237,13 @@ function Reservations({
   reservations,
 }: {
   item: StockItem;
-  reservations: { id: string; originType: string; originId: string; quantityRemaining: number; quantityInitial: number }[];
+  reservations: {
+    id: string;
+    originType: string;
+    originId: string;
+    quantityRemaining: number;
+    quantityInitial: number;
+  }[];
 }) {
   return (
     <section aria-labelledby="stock-reservations" className="space-y-3">
@@ -421,7 +426,13 @@ function History({ item }: { item: StockItem }) {
       )}
 
       {data?.ok && data.total > 0 ? (
-        <PaginationBar page={page} pageSize={PAGE_SIZE} total={data.total} onPageChange={setPage} disabled={isFetching} />
+        <PaginationBar
+          page={page}
+          pageSize={PAGE_SIZE}
+          total={data.total}
+          onPageChange={setPage}
+          disabled={isFetching}
+        />
       ) : null}
 
       <ReverseDialog
@@ -430,7 +441,10 @@ function History({ item }: { item: StockItem }) {
         onClose={() => setReversing(null)}
         onDone={async () => {
           setReversing(null);
-          await Promise.all([router.invalidate(), queryClient.invalidateQueries({ queryKey: ["stock"] })]);
+          await Promise.all([
+            router.invalidate(),
+            queryClient.invalidateQueries({ queryKey: ["stock"] }),
+          ]);
         }}
       />
     </section>
@@ -498,7 +512,11 @@ function ReverseDialog({
           <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
             Cancelar
           </Button>
-          <Button type="button" disabled={busy || reason.trim() === ""} onClick={() => void submit()}>
+          <Button
+            type="button"
+            disabled={busy || reason.trim() === ""}
+            onClick={() => void submit()}
+          >
             {busy ? "A estornar…" : "Estornar"}
           </Button>
         </DialogFooter>

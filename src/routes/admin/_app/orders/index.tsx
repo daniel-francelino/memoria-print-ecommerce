@@ -102,7 +102,9 @@ function OrdersPage() {
                 </span>
               </span>
               <span className="flex flex-wrap items-center gap-2 text-sm">
-                {order.priority === "high" ? <Badge variant="secondary">Prioridade alta</Badge> : null}
+                {order.priority === "high" ? (
+                  <Badge variant="secondary">Prioridade alta</Badge>
+                ) : null}
                 {order.blockedReason ? <Badge variant="destructive">Bloqueada</Badge> : null}
                 <Badge variant="outline">{orderStatusLabels[order.status]}</Badge>
                 <span className="text-foreground">{formatMoney(order.totalCents)}</span>

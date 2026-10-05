@@ -200,7 +200,10 @@ export const createCustomer = createServerFn({ method: "POST" })
 
     const id = row.id as string;
     if (duplicateReason) {
-      await caller.supabase.rpc("note_customer_duplicate", { p_customer: id, p_reason: duplicateReason });
+      await caller.supabase.rpc("note_customer_duplicate", {
+        p_customer: id,
+        p_reason: duplicateReason,
+      });
     }
     return { ok: true, id };
   });
@@ -272,7 +275,9 @@ export const searchCustomers = createServerFn({ method: "GET" })
     async ({
       data,
     }): Promise<
-      Result<{ customers: { id: string; name: string; email: string | null; phone: string | null }[] }>
+      Result<{
+        customers: { id: string; name: string; email: string | null; phone: string | null }[];
+      }>
     > => {
       const caller = await requireActionServer("customers.view");
       if (!caller) return denied;
@@ -313,11 +318,16 @@ export const getCustomerOrders = createServerFn({ method: "GET" })
     const caller = await requireActionServer(["customers.view"]);
     if (!caller) return denied;
 
-    const allowed = (await caller.supabase.rpc("has_action", { p_action: "orders.view" })).data === true;
+    const allowed =
+      (await caller.supabase.rpc("has_action", { p_action: "orders.view" })).data === true;
     if (!allowed) return denied;
 
     const [from, to] = rangeOf(data.page, data.pageSize);
-    const { data: rows, count, error } = await caller.supabase
+    const {
+      data: rows,
+      count,
+      error,
+    } = await caller.supabase
       .from("orders")
       .select("id, number, status, due_date", { count: "exact" })
       .eq("customer_id", data.customerId)

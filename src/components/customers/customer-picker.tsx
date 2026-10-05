@@ -124,14 +124,21 @@ export function CustomerPicker({
   return (
     <div className="space-y-1.5">
       <Label>
-        Cliente <span aria-hidden className="text-destructive">*</span>
+        Cliente{" "}
+        <span aria-hidden className="text-destructive">
+          *
+        </span>
       </Label>
       <div className="flex flex-wrap items-center gap-2">
         <span
           className="min-w-0 flex-1 truncate rounded-md border border-input bg-background px-3 py-2 text-sm"
           aria-invalid={error ? true : undefined}
         >
-          {value ? value.name : <span className="text-muted-foreground">Nenhum cliente escolhido</span>}
+          {value ? (
+            value.name
+          ) : (
+            <span className="text-muted-foreground">Nenhum cliente escolhido</span>
+          )}
         </span>
         <Button type="button" variant="outline" disabled={disabled} onClick={() => setOpen(true)}>
           {value ? "Alterar" : "Escolher cliente"}
@@ -154,16 +161,30 @@ export function CustomerPicker({
             <div className="space-y-3">
               <div className="space-y-1.5">
                 <Label htmlFor="quick-name">Nome</Label>
-                <Input id="quick-name" value={name} maxLength={120} onChange={(e) => setName(e.target.value)} />
+                <Input
+                  id="quick-name"
+                  value={name}
+                  maxLength={120}
+                  onChange={(e) => setName(e.target.value)}
+                />
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <Label htmlFor="quick-email">Email</Label>
-                  <Input id="quick-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+                  <Input
+                    id="quick-email"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="quick-phone">Telemóvel</Label>
-                  <Input id="quick-phone" value={phone} onChange={(e) => setPhone(e.target.value)} />
+                  <Input
+                    id="quick-phone"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                  />
                 </div>
               </div>
               <FormError message={formError} />
@@ -179,9 +200,17 @@ export function CustomerPicker({
                 maxLength={80}
                 onChange={(event) => setSearch(event.target.value)}
               />
-              <ul className={isFetching ? "max-h-64 space-y-1 overflow-y-auto opacity-70" : "max-h-64 space-y-1 overflow-y-auto"}>
+              <ul
+                className={
+                  isFetching
+                    ? "max-h-64 space-y-1 overflow-y-auto opacity-70"
+                    : "max-h-64 space-y-1 overflow-y-auto"
+                }
+              >
                 {data?.ok && data.customers.length === 0 ? (
-                  <li className="py-4 text-center text-sm text-muted-foreground">Nenhum cliente encontrado.</li>
+                  <li className="py-4 text-center text-sm text-muted-foreground">
+                    Nenhum cliente encontrado.
+                  </li>
                 ) : null}
                 {data?.ok
                   ? data.customers.map((customer) => (
@@ -193,7 +222,8 @@ export function CustomerPicker({
                         >
                           <span className="block font-medium text-foreground">{customer.name}</span>
                           <span className="block text-xs text-muted-foreground">
-                            {[customer.email, customer.phone].filter(Boolean).join(" · ") || "Sem contactos"}
+                            {[customer.email, customer.phone].filter(Boolean).join(" · ") ||
+                              "Sem contactos"}
                           </span>
                         </button>
                       </li>
@@ -206,7 +236,12 @@ export function CustomerPicker({
           <DialogFooter className="gap-2">
             {creating ? (
               <>
-                <Button type="button" variant="outline" disabled={busy} onClick={() => setCreating(false)}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() => setCreating(false)}
+                >
                   Voltar
                 </Button>
                 <Button type="button" disabled={busy} onClick={() => void submitNew()}>

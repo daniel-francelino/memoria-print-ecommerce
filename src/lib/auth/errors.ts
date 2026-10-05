@@ -62,11 +62,13 @@ const messages: Record<string, string> = {
   responsible_required: "Indique o responsável antes de confirmar.",
   terms_required: "Indique as condições de pagamento antes de confirmar.",
   contact_required: "Uma encomenda personalizada precisa de um email ou telemóvel do cliente.",
-  address_required: "Para envio, o cliente precisa de morada completa (rua, código postal, localidade e país).",
+  address_required:
+    "Para envio, o cliente precisa de morada completa (rua, código postal, localidade e país).",
   order_price_required: "Todas as linhas precisam de um valor superior a zero.",
   variant_unavailable: "Algum dos artigos já não está disponível para venda.",
   discount_requires_permission: "Sem permissão para aplicar descontos.",
-  stage_invalid: "Esta etapa não é possível neste momento (siga a ordem: criação, aprovação, produção).",
+  stage_invalid:
+    "Esta etapa não é possível neste momento (siga a ordem: criação, aprovação, produção).",
   in_transit: "Há artigos em transporte: confirme a receção antes de cancelar.",
   reason_required: "Indique o motivo.",
   fulfillment_invalid: "Quantidades inválidas: só se entrega o que está preparado.",
