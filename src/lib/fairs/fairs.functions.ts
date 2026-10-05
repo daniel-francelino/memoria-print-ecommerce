@@ -354,37 +354,45 @@ export const setFairStatus = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-const simple = (action: "fairs.update" | "fairs.delete", rpc: string, message: string) =>
-  createServerFn({ method: "POST" })
-    .validator(fairIdSchema)
-    .handler(async ({ data }): Promise<Result> => {
-      const caller = await requireActionServer(action);
-      if (!caller) return denied;
-      const { error } = await caller.supabase.rpc(rpc as never, { p_fair: data.id } as never);
-      if (error) return fail(error, message);
-      return { ok: true };
-    });
+export const closeFairBalance = createServerFn({ method: "POST" })
+  .validator(fairIdSchema)
+  .handler(async ({ data }): Promise<Result> => {
+    const caller = await requireActionServer("fairs.update");
+    if (!caller) return denied;
+    const { error } = await caller.supabase.rpc("close_fair_balance", { p_fair: data.id });
+    if (error) return fail(error, "Não foi possível concluir o balanço.");
+    return { ok: true };
+  });
 
-export const closeFairBalance = simple(
-  "fairs.update",
-  "close_fair_balance",
-  "Não foi possível concluir o balanço.",
-);
-export const archiveFair = simple(
-  "fairs.delete",
-  "archive_fair",
-  "Não foi possível arquivar a feira.",
-);
-export const unarchiveFair = simple(
-  "fairs.delete",
-  "unarchive_fair",
-  "Não foi possível repor a feira.",
-);
-export const deleteFair = simple(
-  "fairs.delete",
-  "delete_fair",
-  "Não foi possível eliminar a feira.",
-);
+export const archiveFair = createServerFn({ method: "POST" })
+  .validator(fairIdSchema)
+  .handler(async ({ data }): Promise<Result> => {
+    const caller = await requireActionServer("fairs.delete");
+    if (!caller) return denied;
+    const { error } = await caller.supabase.rpc("archive_fair", { p_fair: data.id });
+    if (error) return fail(error, "Não foi possível arquivar a feira.");
+    return { ok: true };
+  });
+
+export const unarchiveFair = createServerFn({ method: "POST" })
+  .validator(fairIdSchema)
+  .handler(async ({ data }): Promise<Result> => {
+    const caller = await requireActionServer("fairs.delete");
+    if (!caller) return denied;
+    const { error } = await caller.supabase.rpc("unarchive_fair", { p_fair: data.id });
+    if (error) return fail(error, "Não foi possível repor a feira.");
+    return { ok: true };
+  });
+
+export const deleteFair = createServerFn({ method: "POST" })
+  .validator(fairIdSchema)
+  .handler(async ({ data }): Promise<Result> => {
+    const caller = await requireActionServer("fairs.delete");
+    if (!caller) return denied;
+    const { error } = await caller.supabase.rpc("delete_fair", { p_fair: data.id });
+    if (error) return fail(error, "Não foi possível eliminar a feira.");
+    return { ok: true };
+  });
 
 export const duplicateFair = createServerFn({ method: "POST" })
   .validator(duplicateSchema)
