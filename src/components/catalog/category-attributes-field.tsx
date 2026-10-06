@@ -590,8 +590,7 @@ function OptionEditor({
         <div className="sm:col-span-2">
           <ColorField
             id={`option-swatch-${idKey}`}
-            label="Cor (opcional)"
-            hint="Escolha no seletor, use uma cor da marca ou escreva o código (#RRGGBB)."
+            label="Cor"
             error={errors["swatch"]}
             value={swatch}
             onChange={setSwatch}
