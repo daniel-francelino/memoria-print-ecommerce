@@ -20,6 +20,7 @@ export function MediaUploadDialog({
   folder,
   canMove,
   exposed = false,
+  initialFiles,
   onUploaded,
 }: {
   open: boolean;
@@ -30,6 +31,8 @@ export function MediaUploadDialog({
   canMove: boolean;
   /** The open folder has an active share link: new files become visible through it. */
   exposed?: boolean;
+  /** Files dropped on the library: they are uploaded as soon as the dialog opens. */
+  initialFiles?: File[] | undefined;
   onUploaded: () => void | Promise<void>;
 }) {
   const [busy, setBusy] = useState(false);
@@ -55,6 +58,7 @@ export function MediaUploadDialog({
           </DialogDescription>
         </DialogHeader>
         <UploadPanel
+          initialFiles={initialFiles}
           onBusyChange={setBusy}
           onUploaded={async (outcomes) => {
             // New files go to the open folder; a duplicate keeps the place it already had.

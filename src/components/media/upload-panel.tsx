@@ -1,7 +1,8 @@
 import { CheckCircle2, CircleAlert, Loader2, Upload, X } from "lucide-react";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 
 import { Button } from "@/components/ui/button";
+import { useFileDrop } from "@/hooks/use-file-drop";
 import { useMediaUpload } from "@/hooks/use-media-upload";
 import {
   MAX_DOCUMENT_BYTES,
@@ -21,11 +22,14 @@ export function UploadPanel({
   onUploaded,
   onBusyChange,
   kinds = ["image", "document"],
+  initialFiles,
 }: {
   onUploaded: (outcomes: UploadOutcome[]) => void | Promise<void>;
   onBusyChange?: (busy: boolean) => void;
   /** What can be uploaded: images, documents (PDF) or both. */
   kinds?: readonly MediaKind[];
+  /** Files already chosen (for example dropped on the library): added and uploaded at once. */
+  initialFiles?: File[] | undefined;
 }) {
   const upload = useMediaUpload(kinds);
   const withDocuments = kinds.includes("document");
@@ -46,14 +50,32 @@ export function UploadPanel({
     }
   }
 
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current || !initialFiles || initialFiles.length === 0) return;
+    started.current = true;
+    upload.add(initialFiles);
+    // Let the list settle, then upload what is valid.
+    window.setTimeout(() => void run(), 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const drop = useFileDrop({
+    onFiles: (files) => upload.add(files),
+    disabled: busy || upload.items.length >= MAX_FILES_PER_UPLOAD,
+  });
+
   return (
     <div className="space-y-4">
-      <div className="rounded-lg border border-dashed border-border bg-background p-6 text-center">
+      <div
+        {...drop.handlers}
+        className={`rounded-lg border border-dashed bg-background p-6 text-center transition-colors ${drop.active ? "border-primary bg-accent" : "border-border"}`}
+      >
         <Upload className="mx-auto size-8 text-muted-foreground" aria-hidden />
         <p className="mt-2 text-sm text-foreground">
           {withDocuments
-            ? "Escolha as imagens ou os PDF a carregar"
-            : "Escolha as imagens a carregar"}
+            ? "Largue aqui as imagens ou os PDF, ou escolha-os"
+            : "Largue aqui as imagens, ou escolha-as"}
         </p>
         <p className="mt-1 text-xs text-muted-foreground">
           {withDocuments

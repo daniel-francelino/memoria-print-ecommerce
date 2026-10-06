@@ -13,6 +13,7 @@ import {
   Upload,
 } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
 
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { ListToolbar } from "@/components/admin/list-content";
@@ -46,6 +47,7 @@ import {
 import { useIdSelection } from "@/hooks/use-id-selection";
 import { useListState } from "@/hooks/use-list-state";
 import { useBatchDownload } from "@/hooks/use-batch-download";
+import { useFileDrop } from "@/hooks/use-file-drop";
 import { useMediaDragMove } from "@/hooks/use-media-drag-move";
 import { useMediaFolders } from "@/hooks/use-media-folders";
 import { useServerAction } from "@/hooks/use-server-action";
@@ -55,7 +57,7 @@ import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
 import { useAuth } from "@/lib/auth/use-auth";
-import type { MediaKind } from "@/lib/media/limits";
+import { MAX_FILES_PER_UPLOAD, type MediaKind } from "@/lib/media/limits";
 import {
   cleanupAbandonedUploads,
   deleteMedia,
@@ -103,6 +105,8 @@ function MediaPage() {
   const searching = list.debouncedSearch !== "";
 
   const [uploading, setUploading] = useState(false);
+  // Files dropped on the library; the key restarts the upload dialog for each drop.
+  const [dropped, setDropped] = useState<{ files: File[]; key: number } | null>(null);
   const [movingIds, setMovingIds] = useState<string[] | null>(null);
   const [previewing, setPreviewing] = useState<MediaItem | null>(null);
   const [confirmCleanup, setConfirmCleanup] = useState(false);
@@ -180,6 +184,20 @@ function MediaPage() {
   const openDetails = (item: MediaItem) =>
     void navigate({ to: "/admin/media/$assetId", params: { assetId: item.id } });
 
+  const canUpload = can(auth, "media.upload");
+  const fileDrop = useFileDrop({
+    disabled: !canUpload,
+    onFiles: (files) => {
+      if (files.length > MAX_FILES_PER_UPLOAD) {
+        toast.info(
+          `Só se carregam ${MAX_FILES_PER_UPLOAD} ficheiros de cada vez: os restantes ficaram de fora.`,
+        );
+      }
+      setDropped((previous) => ({ files, key: (previous?.key ?? 0) + 1 }));
+      setUploading(true);
+    },
+  });
+
   const drag = useMediaDragMove({
     items,
     selected: selection.selected,
@@ -219,60 +237,50 @@ function MediaPage() {
                 Carregar ficheiros
               </Button>
             ) : null}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button type="button" variant="outline" size="icon" aria-label="Mais ações">
-                  <MoreHorizontal aria-hidden="true" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-64">
-                <DropdownMenuLabel>
-                  {selected > 0
-                    ? selected === 1
-                      ? "1 ficheiro selecionado"
-                      : `${selected} ficheiros selecionados`
-                    : "Selecione ficheiros para estas ações"}
-                </DropdownMenuLabel>
-                <DropdownMenuItem
-                  disabled={selected === 0 || download.busy}
-                  onSelect={() => void download.run({ assetIds: selection.selected })}
-                >
-                  <Download className="size-4" aria-hidden="true" />
-                  {download.progress && download.progress.total > 0
-                    ? `A descarregar ${download.progress.done}/${download.progress.total}`
-                    : "Descarregar"}
-                </DropdownMenuItem>
-                {canUpdate ? (
-                  <DropdownMenuItem
-                    disabled={selected === 0}
-                    onSelect={() => setAddingToVirtual(selection.selected)}
-                  >
-                    <Folders className="size-4" aria-hidden="true" />
-                    Adicionar a pasta virtual…
-                  </DropdownMenuItem>
-                ) : null}
-                {canUpdate ? (
-                  <DropdownMenuItem
-                    disabled={selected === 0}
-                    onSelect={() => setMovingIds(selection.selected)}
-                  >
-                    <FolderInput className="size-4" aria-hidden="true" />
-                    Mover para…
-                  </DropdownMenuItem>
-                ) : null}
-                {canDelete ? (
-                  <DropdownMenuItem
-                    disabled={selected === 0}
-                    className="text-destructive focus:text-destructive"
-                    onSelect={() => setDeleteIds(selection.selected)}
-                  >
-                    <Trash2 className="size-4" aria-hidden="true" />
-                    Eliminar
-                  </DropdownMenuItem>
-                ) : null}
-                {canDelete ? (
-                  <>
-                    <DropdownMenuSeparator />
+            {selected > 0 || canDelete ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button type="button" variant="outline" size="icon" aria-label="Mais ações">
+                    <MoreHorizontal aria-hidden="true" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-64">
+                  {selected > 0 ? (
+                    <>
+                      <DropdownMenuItem
+                        disabled={download.busy}
+                        onSelect={() => void download.run({ assetIds: selection.selected })}
+                      >
+                        <Download className="size-4" aria-hidden="true" />
+                        {download.progress && download.progress.total > 0
+                          ? `A descarregar ${download.progress.done}/${download.progress.total}`
+                          : "Descarregar"}
+                      </DropdownMenuItem>
+                      {canUpdate ? (
+                        <DropdownMenuItem onSelect={() => setAddingToVirtual(selection.selected)}>
+                          <Folders className="size-4" aria-hidden="true" />
+                          Adicionar a pasta virtual…
+                        </DropdownMenuItem>
+                      ) : null}
+                      {canUpdate ? (
+                        <DropdownMenuItem onSelect={() => setMovingIds(selection.selected)}>
+                          <FolderInput className="size-4" aria-hidden="true" />
+                          Mover para…
+                        </DropdownMenuItem>
+                      ) : null}
+                      {canDelete ? (
+                        <DropdownMenuItem
+                          className="text-destructive focus:text-destructive"
+                          onSelect={() => setDeleteIds(selection.selected)}
+                        >
+                          <Trash2 className="size-4" aria-hidden="true" />
+                          Eliminar
+                        </DropdownMenuItem>
+                      ) : null}
+                    </>
+                  ) : null}
+                  {selected > 0 && canDelete ? <DropdownMenuSeparator /> : null}
+                  {canDelete ? (
                     <DropdownMenuItem
                       disabled={cleanup.busy}
                       onSelect={() => setConfirmCleanup(true)}
@@ -280,10 +288,10 @@ function MediaPage() {
                       <BrushCleaning className="size-4" aria-hidden="true" />
                       Limpar uploads abandonados
                     </DropdownMenuItem>
-                  </>
-                ) : null}
-              </DropdownMenuContent>
-            </DropdownMenu>
+                  ) : null}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : null}
           </>
         }
       />
@@ -344,8 +352,21 @@ function MediaPage() {
       >
         <section
           aria-label="Ficheiros"
-          className="flex flex-1 flex-col gap-4 rounded-2xl border border-border bg-muted/40 p-4 sm:p-5"
+          {...fileDrop.handlers}
+          className="relative flex flex-1 flex-col gap-4 rounded-2xl border border-border bg-muted/40 p-4 sm:p-5"
         >
+          {fileDrop.active ? (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-primary bg-background/90 text-center"
+            >
+              <Upload className="size-10 text-primary" />
+              <p className="font-medium text-foreground">Largue os ficheiros para os carregar</p>
+              <p className="text-sm text-muted-foreground">
+                {current ? `Ficam na pasta «${current.name}».` : "Ficam na raiz da biblioteca."}
+              </p>
+            </div>
+          ) : null}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <FolderTrail
               trail={trail}
@@ -493,8 +514,13 @@ function MediaPage() {
       </DndContext>
 
       <MediaUploadDialog
+        key={dropped?.key ?? 0}
         open={uploading}
-        onOpenChange={setUploading}
+        onOpenChange={(open) => {
+          setUploading(open);
+          if (!open) setDropped(null);
+        }}
+        initialFiles={dropped?.files}
         folder={current}
         canMove={canUpdate}
         exposed={exposure !== undefined}

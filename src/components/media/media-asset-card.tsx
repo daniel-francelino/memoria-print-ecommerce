@@ -78,7 +78,7 @@ export function MediaAssetCard({
   );
 
   return (
-    <div className="relative">
+    <div className="group relative">
       {link && onOpen ? (
         <button
           type="button"
@@ -131,7 +131,13 @@ export function MediaAssetCard({
           {collect.added ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />}
         </Button>
       ) : null}
-      {menu ? <div className="absolute right-2 top-2">{menu}</div> : null}
+      {menu ? (
+        // Only on hover or keyboard focus (and while its menu is open); always there on touch
+        // screens, which have no hover.
+        <div className="absolute right-2 top-2 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100 has-[[data-state=open]]:opacity-100 [@media(hover:none)]:opacity-100">
+          {menu}
+        </div>
+      ) : null}
       {selectable ? (
         <Checkbox
           id={inputId}
