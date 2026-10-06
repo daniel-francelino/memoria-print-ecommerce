@@ -213,9 +213,9 @@ export function AppSidebar({ auth, counters }: { auth: AuthState; counters: Coun
         </Link>
       </SidebarHeader>
 
-      <SidebarContent>
+      <SidebarContent className="gap-0">
         {sections.map((section, index) => (
-          <SidebarGroup key={section.label ?? index}>
+          <SidebarGroup key={section.label ?? index} className="py-1">
             {section.label ? <SidebarGroupLabel>{section.label}</SidebarGroupLabel> : null}
             <SidebarMenu>
               {section.items.map((item) =>
