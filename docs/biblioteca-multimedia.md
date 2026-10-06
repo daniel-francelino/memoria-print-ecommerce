@@ -6,7 +6,7 @@
 
 Carregar, organizar, encontrar e reutilizar imagens, vídeos e documentos sem repetir uploads em cada módulo. Um produto pode ter uma galeria, uma coleção uma capa e uma OS referências privadas, usando a mesma infraestrutura com acesso adequado a cada contexto.
 
-Inclui biblioteca autónoma, upload, pré-visualização, pesquisa, etiquetas, seleção contextual, associações, versões e indicação de utilização. Edição avançada de imagem/vídeo, geração de imagens, importação automática de URLs, sincronização com serviços externos e partilha pública de pastas ficam fora desta fase.
+Inclui biblioteca autónoma, upload, pré-visualização, pesquisa, etiquetas, seleção contextual, associações, versões e indicação de utilização. Edição avançada de imagem/vídeo, geração de imagens, importação automática de URLs, sincronização com serviços externos e publicação no site ficam fora desta fase. A partilha por ligação com validade e palavra-passe, as pastas virtuais e a descarga em lote estão propostas em [Partilha e descarga de multimédia](partilha-multimedia.md).
 
 ## Ficheiro, versão e utilização
 
@@ -74,7 +74,7 @@ Rotas propostas: `/admin/media` e `/admin/media/$assetId`; entrada «Biblioteca 
 - Pesquisa e seleção mantêm-se ao alternar páginas; alterações em lote apenas para ficheiros elegíveis, com indicação dos que falharam.
 - Não reproduzir áudio/vídeo automaticamente. Controlo por teclado e alternativa textual; reordenação por botões além de arrastar.
 
-**Pastas (implementadas em `20261005001500_media_folders.sql`):** as imagens podem ser organizadas em pastas com até 3 níveis; uma pasta é só uma etiqueta de navegação, por isso mover uma imagem não muda a sua identidade, URLs nem utilizações. O nome é único dentro da mesma pasta (sem distinguir maiúsculas), uma pasta só se elimina vazia (as imagens nunca se apagam com ela), criar e renomear exigem `media.update`, eliminar exige `media.delete`, e mover imagens (até 200 de cada vez) exige `media.update`. A pesquisa procura em toda a biblioteca; as imagens carregadas com uma pasta aberta ficam nessa pasta, e um duplicado mantém o lugar onde já estava. Não há mover pastas nem pastas partilhadas publicamente. Título e etiquetas continuam a servir para pesquisar. «Utilizado em» não revela nomes nem contagens de origens sem acesso. Uma eliminação bloqueada por referências não visíveis mostra apenas «O ficheiro tem utilizações que impedem a eliminação».
+**Pastas (implementadas em `20261005001500_media_folders.sql`):** as imagens podem ser organizadas em pastas com até 3 níveis; uma pasta é só uma etiqueta de navegação, por isso mover uma imagem não muda a sua identidade, URLs nem utilizações. O nome é único dentro da mesma pasta (sem distinguir maiúsculas), uma pasta só se elimina vazia (as imagens nunca se apagam com ela), criar e renomear exigem `media.update`, eliminar exige `media.delete`, e mover imagens (até 200 de cada vez) exige `media.update`. A pesquisa procura em toda a biblioteca; as imagens carregadas com uma pasta aberta ficam nessa pasta, e um duplicado mantém o lugar onde já estava. Não há mover pastas; a partilha de pastas por ligação está proposta em [Partilha e descarga de multimédia](partilha-multimedia.md). Título e etiquetas continuam a servir para pesquisar. «Utilizado em» não revela nomes nem contagens de origens sem acesso. Uma eliminação bloqueada por referências não visíveis mostra apenas «O ficheiro tem utilizações que impedem a eliminação».
 
 ## Formatos e limites propostos
 
@@ -199,6 +199,8 @@ Notas:
 - A verificação do conteúdo foi testada com ficheiros reais (JPEG, JPEG progressivo, PNG, WebP com e sem perdas e com transparência) e a lógica SQL num Postgres local; o **armazenamento real do Supabase não foi testado**: antes de usar em produção, carregar uma imagem, confirmar que aparece e que um utilizador sem permissões não a consegue ler.
 
 ### Armazenamento e PDF (implementado)
+
+> O código já suporta o Cloudflare R2 (variável `STORAGE_PROVIDER=r2`), por causa do limite do plano gratuito do Supabase; falta configurar e migrar os ficheiros. Ver [Armazenamento — migração para Cloudflare R2](armazenamento-r2.md). A partilha por ligação, as pastas virtuais e a descarga em lote estão em [Partilha e descarga de multimédia](partilha-multimedia.md). A interface abaixo e as chaves de ficheiro mantêm-se.
 
 - **Camada de armazenamento** (`src/lib/storage/`): tudo o que lê, escreve ou remove ficheiros passa por `ServerStorage` / `BrowserStorage` (`types.ts`). Só `supabase-storage.ts` conhece o Supabase Storage, e `index.ts` é o único sítio que escolhe o fornecedor (`mediaServerStorage`, `mediaBrowserStorage`). Para mudar de fornecedor, implementa-se essa interface e troca-se o retorno nesse ficheiro; as funcionalidades não mudam. As políticas do bucket (SQL) continuam nas migrações e têm de ser reproduzidas no novo fornecedor.
 - **PDF:** aceites na biblioteca (`application/pdf`, até 50 MiB). Migração `20261005001600_media_documents.sql`: aceita o tipo, torna largura e altura opcionais só para documentos, não guarda chaves de miniatura e impede, por *trigger*, que um documento seja imagem de produto, capa ou variação. O seletor de imagens mostra só imagens.

@@ -22,8 +22,9 @@ export type ObjectInfo = { size: number; contentType: string | null };
 /** Storage operations that run on the server. */
 export interface ServerStorage {
   /**
-   * Issues a one-off upload target for a new object, or `null` when it cannot be issued. With a
-   * `contentType` the upload is only valid for that type.
+   * Issues a one-off upload target for a new object, or `null` when it cannot be issued. A
+   * provider that can bind the upload to a `contentType` does; the caller must not rely on it and
+   * checks the stored object afterwards (`stat`).
    */
   createUploadTarget(path: string, contentType?: string): Promise<UploadTarget | null>;
   /** Temporary download links by object key; keys that cannot be signed are left out. */

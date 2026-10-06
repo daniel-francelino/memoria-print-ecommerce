@@ -9,7 +9,8 @@ import type { BrowserStorage, ServerStorage, UploadTarget } from "./types";
  */
 
 export type R2Config = {
-  accountId: string;
+  /** The S3 address of the account, without the bucket. */
+  endpoint: string;
   accessKeyId: string;
   secretAccessKey: string;
   bucket: string;
@@ -24,11 +25,16 @@ const readEnv = (name: string): string | undefined => {
 /** The R2 settings, or `null` when any is missing. */
 export const readR2Config = (): R2Config | null => {
   const accountId = readEnv("R2_ACCOUNT_ID");
+  // `R2_ENDPOINT` wins (needed for buckets in a jurisdiction such as the EU); otherwise it is
+  // built from the account id.
+  const endpoint =
+    readEnv("R2_ENDPOINT")?.replace(/\/+$/, "") ??
+    (accountId ? `https://${accountId}.r2.cloudflarestorage.com` : undefined);
   const accessKeyId = readEnv("R2_ACCESS_KEY_ID");
   const secretAccessKey = readEnv("R2_SECRET_ACCESS_KEY");
   const bucket = readEnv("R2_BUCKET");
-  return accountId && accessKeyId && secretAccessKey && bucket
-    ? { accountId, accessKeyId, secretAccessKey, bucket }
+  return endpoint && accessKeyId && secretAccessKey && bucket
+    ? { endpoint, accessKeyId, secretAccessKey, bucket }
     : null;
 };
 
@@ -54,7 +60,7 @@ export const r2ServerStorage = (config: R2Config): ServerStorage => {
     service: "s3",
     region: "auto",
   });
-  const base = `https://${config.accountId}.r2.cloudflarestorage.com/${config.bucket}`;
+  const base = `${config.endpoint}/${config.bucket}`;
   const urlOf = (path: string) => new URL(`${base}/${encodeKey(path)}`);
 
   /** A pre-signed address (the signature travels in the query string). */
@@ -77,15 +83,11 @@ export const r2ServerStorage = (config: R2Config): ServerStorage => {
   };
 
   return {
-    async createUploadTarget(path, contentType) {
+    // A pre-signed `PUT` does not bind the type or the size (R2 has no bucket rules for them), so
+    // the server checks both after the upload (see `confirmUpload`).
+    async createUploadTarget(path) {
       try {
-        const url = await presign(
-          "PUT",
-          path,
-          PUT_SECONDS,
-          {},
-          contentType ? { "Content-Type": contentType } : {},
-        );
+        const url = await presign("PUT", path, PUT_SECONDS);
         return { path, token: url, url };
       } catch (error) {
         console.error("[storage] r2 upload target failed:", error);

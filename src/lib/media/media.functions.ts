@@ -285,6 +285,9 @@ export const createUploadSessions = createServerFn({ method: "POST" })
     return { ok: true, tickets };
   });
 
+/** `image/webp; charset=x` → `image/webp`. */
+const baseType = (contentType: string) => (contentType.split(";")[0] ?? "").trim().toLowerCase();
+
 const sha256 = async (buffer: ArrayBuffer) => {
   const digest = await crypto.subtle.digest("SHA-256", buffer);
   return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
@@ -348,10 +351,18 @@ export const confirmUpload = createServerFn({ method: "POST" })
       ) {
         return discard(caller, target, "O tamanho do ficheiro não corresponde ao esperado.");
       }
+      // The type the object is served with must be the declared one (the bucket does not enforce
+      // it), so a file cannot be stored as one type and later served as another.
+      if (info.contentType !== null && baseType(info.contentType) !== String(session.mime)) {
+        return discard(caller, target, "O tipo do ficheiro não corresponde ao esperado.");
+      }
       for (const key of [target.thumb_key, target.display_key]) {
         const copy = await storage.stat(key);
         if (copy && copy.size > MAX_DERIVATIVE_BYTES) {
           return discard(caller, target, "Uma das cópias reduzidas excede o limite de tamanho.");
+        }
+        if (copy && copy.contentType !== null && !baseType(copy.contentType).startsWith("image/")) {
+          return discard(caller, target, "Uma das cópias reduzidas não é uma imagem.");
         }
       }
 

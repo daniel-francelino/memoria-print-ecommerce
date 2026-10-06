@@ -18,7 +18,7 @@ export const mediaServerStorage = (caller: Caller): ServerStorage => {
     const config = readR2Config();
     if (!config)
       throw new Error(
-        "STORAGE_PROVIDER=r2 needs R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY and R2_BUCKET.",
+        "STORAGE_PROVIDER=r2 needs R2_ENDPOINT (or R2_ACCOUNT_ID), R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY and R2_BUCKET.",
       );
     return r2ServerStorage(config);
   }

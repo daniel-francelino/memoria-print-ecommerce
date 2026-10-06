@@ -279,7 +279,7 @@ Nesta proposta, `payments.delete` significa estornar um lançamento errado, sem 
 
 ### Ações propostas para a Biblioteca multimédia
 
-A [Biblioteca multimédia](biblioteca-multimedia.md) propõe `media.view`, `media.upload`, `media.update`, `media.delete` e `media.publish`. Todas as escritas dependem de `media.view`; carregar uma nova versão exige também `media.upload`. Ainda exigem implementação em catálogo, tipos, migrações e políticas. `media.publish` só fica disponível com a integração de publicação.
+A [Biblioteca multimédia](biblioteca-multimedia.md) propõe `media.view`, `media.upload`, `media.update`, `media.delete` e `media.publish`. A [partilha por ligação](partilha-multimedia.md) acrescenta `media.share` (exige `media.view`; implementada na migração `20261005001700_media_sharing.sql`), que dá acesso a criar, editar e revogar ligações e a ver os acessos; criar e editar pastas virtuais usa `media.update`. Todas as escritas dependem de `media.view`; carregar uma nova versão exige também `media.upload`. Ainda exigem implementação em catálogo, tipos, migrações e políticas. `media.publish` só fica disponível com a integração de publicação.
 
 Estas ações não substituem permissões dos módulos: associar exige escrita no destino; ler ficheiro privado exige leitura da origem. Consultar ficheiros já associados numa ficha usa a permissão dessa ficha sem exigir navegação na biblioteca. Aprovação, comprovativos e outras referências históricas não podem ser apagados através da gestão de ficheiros. A especificação define o mapeamento completo e limites do seletor.
 
