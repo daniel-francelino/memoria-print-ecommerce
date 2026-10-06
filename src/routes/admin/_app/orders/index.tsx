@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import { ClipboardList } from "lucide-react";
 
 import { DataTable } from "@/components/admin/data-table";
@@ -13,11 +13,13 @@ import {
   orderTabs,
   type OrderTab,
 } from "@/components/orders/order-columns";
+import { FocusChip } from "@/components/admin/focus-chip";
 import { useListState } from "@/hooks/use-list-state";
 import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
 import { useAuth } from "@/lib/auth/use-auth";
+import { orderFocusLabels, orderFocusSchema, type OrderFocus } from "@/lib/dashboard/focus";
 import { listTableProps, rowActionsFor } from "@/lib/list-table";
 import { listOrders } from "@/lib/orders/orders.functions";
 import type { OrderListItem } from "@/lib/orders/types";
@@ -25,16 +27,23 @@ import type { OrderListItem } from "@/lib/orders/types";
 export const Route = createFileRoute("/admin/_app/orders/")({
   head: adminHead("Encomendas"),
   beforeLoad: ({ context }) => requireAction(context, "orders.view"),
+  // Situation the dashboard narrowed the list to.
+  validateSearch: (search: Record<string, unknown>): { focus?: OrderFocus | undefined } => {
+    const parsed = orderFocusSchema.safeParse(search["focus"]);
+    return parsed.success ? { focus: parsed.data } : {};
+  },
   component: OrdersPage,
 });
 
 function OrdersPage() {
   const router = useRouter();
   const auth = useAuth();
-  const list = useListState<OrderTab>("open");
+  const navigate = useNavigate({ from: Route.fullPath });
+  const { focus } = Route.useSearch();
+  const list = useListState<OrderTab>(focus === "stale" ? "draft" : "open");
 
   const query = useQuery({
-    queryKey: ["orders", list.status, list.debouncedSearch, list.page],
+    queryKey: ["orders", list.status, focus, list.debouncedSearch, list.page],
     queryFn: () =>
       listOrders({
         data: {
@@ -42,6 +51,7 @@ function OrdersPage() {
           pageSize: ORDER_PAGE_SIZE,
           status: list.status,
           search: list.debouncedSearch || undefined,
+          ...(focus ? { focus } : {}),
         },
       }),
     placeholderData: keepPreviousData,
@@ -66,6 +76,13 @@ function OrdersPage() {
           />
         }
       />
+
+      {focus ? (
+        <FocusChip
+          label={orderFocusLabels[focus]}
+          onClear={() => void navigate({ search: {}, replace: true })}
+        />
+      ) : null}
 
       <ListToolbar<OrderTab>
         tabs={orderTabs}

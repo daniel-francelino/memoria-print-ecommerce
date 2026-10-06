@@ -79,7 +79,7 @@ export function MediaPicker({
     }
   }, [open]);
 
-  const { trail, children } = useMediaFolders(folderId, open);
+  const { trail, children, isLoading: foldersLoading } = useMediaFolders(folderId, open);
 
   const { data, isLoading, isFetching } = useQuery({
     queryKey: ["media-picker", debounced, page, folderId],
@@ -199,7 +199,12 @@ export function MediaPicker({
               className="flex min-h-80 flex-col gap-4 rounded-2xl border border-border bg-muted/40 p-4"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <FolderTrail trail={trail} searching={searching} onOpen={openFolder} />
+                <FolderTrail
+                  trail={trail}
+                  searching={searching}
+                  isLoading={foldersLoading}
+                  onOpen={openFolder}
+                />
                 {max > 1 && selectable.length > 0 ? (
                   <label className="flex items-center gap-2 text-sm text-muted-foreground">
                     <Checkbox
@@ -212,11 +217,17 @@ export function MediaPicker({
                 ) : null}
               </div>
 
-              {!searching ? <MediaFolderGrid folders={children} onOpen={openFolder} /> : null}
+              {!searching ? (
+                <MediaFolderGrid
+                  folders={children}
+                  isLoading={foldersLoading}
+                  onOpen={openFolder}
+                />
+              ) : null}
 
               <MediaGrid
                 data={data}
-                isLoading={isLoading}
+                isLoading={isLoading || foldersLoading}
                 isFetching={isFetching}
                 columns="grid-cols-2 sm:grid-cols-3 md:grid-cols-4"
                 skeletons={PAGE_SIZE}

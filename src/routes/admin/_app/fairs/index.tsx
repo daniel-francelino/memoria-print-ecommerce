@@ -1,10 +1,11 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import { Tent } from "lucide-react";
 
 import { DataTable } from "@/components/admin/data-table";
 import { DeleteRecordDialogs } from "@/components/admin/delete-record-dialogs";
 import { EditorSheet } from "@/components/admin/editor-sheet";
+import { FocusChip } from "@/components/admin/focus-chip";
 import { ListHeaderActions } from "@/components/admin/list-header-actions";
 import { ListToolbar } from "@/components/admin/list-content";
 import { PageHeader } from "@/components/admin/page-header";
@@ -24,6 +25,7 @@ import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
 import { useAuth } from "@/lib/auth/use-auth";
+import { fairFocusLabels, fairFocusSchema, type FairFocus } from "@/lib/dashboard/focus";
 import { deleteFair, listFairs } from "@/lib/fairs/fairs.functions";
 import type { FairListItem } from "@/lib/fairs/types";
 import { listTableProps, rowActionsFor } from "@/lib/list-table";
@@ -32,6 +34,11 @@ import { listAssignees } from "@/lib/orders/orders.functions";
 export const Route = createFileRoute("/admin/_app/fairs/")({
   head: adminHead("Feiras"),
   beforeLoad: ({ context }) => requireAction(context, "fairs.view"),
+  // Situation the dashboard narrowed the list to.
+  validateSearch: (search: Record<string, unknown>): { focus?: FairFocus | undefined } => {
+    const parsed = fairFocusSchema.safeParse(search["focus"]);
+    return parsed.success ? { focus: parsed.data } : {};
+  },
   component: FairsPage,
 });
 
@@ -40,7 +47,9 @@ function FairsPage() {
   const auth = useAuth();
   const canDelete = can(auth, "fairs.delete");
 
-  const list = useListState<FairTab>("active");
+  const navigate = useNavigate({ from: Route.fullPath });
+  const { focus } = Route.useSearch();
+  const list = useListState<FairTab>(focus === "balance" ? "held" : "active");
   // A new fair opens its own page, where the rest of the preparation is done.
   const sheet = useEditorSheet<FairListItem>(["fairs"], {
     onCreated: (id) => router.navigate({ to: "/admin/fairs/$fairId", params: { fairId: id } }),
@@ -52,7 +61,7 @@ function FairsPage() {
   });
 
   const query = useQuery({
-    queryKey: ["fairs", list.status, list.debouncedSearch, list.page],
+    queryKey: ["fairs", list.status, focus, list.debouncedSearch, list.page],
     queryFn: () =>
       listFairs({
         data: {
@@ -61,6 +70,7 @@ function FairsPage() {
           status: list.status,
           search: list.debouncedSearch || undefined,
           includeArchived: list.status === "all",
+          ...(focus ? { focus } : {}),
         },
       }),
     placeholderData: keepPreviousData,
@@ -98,6 +108,13 @@ function FairsPage() {
           />
         }
       />
+
+      {focus ? (
+        <FocusChip
+          label={fairFocusLabels[focus]}
+          onClear={() => void navigate({ search: {}, replace: true })}
+        />
+      ) : null}
 
       <ListToolbar<FairTab>
         tabs={fairTabs}

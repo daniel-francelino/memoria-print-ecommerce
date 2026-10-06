@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { orderFocusSchema } from "@/lib/dashboard/focus";
+
 const id = z.string().uuid();
 const optionalText = (max: number) =>
   z
@@ -16,6 +18,7 @@ export const listOrdersSchema = z.object({
   status: z.enum(["open", "draft", "completed", "cancelled", "all"]),
   responsibleId: id.optional(),
   blockedOnly: z.boolean().optional(),
+  focus: orderFocusSchema.optional(),
 });
 
 export const orderLineSchema = z.object({

@@ -1,6 +1,6 @@
 # Documentação da Memoria Print
 
-Começar por [Módulos de gestão](modulos.md), que liga todas as especificações funcionais. O [MVP](mvp-backoffice.md) resume o âmbito; os documentos de cada módulo detalham as regras atuais propostas.
+Começar por [Módulos de gestão](modulos.md), que liga todas as especificações funcionais. O ecrã [Início](inicio.md) reúne, por permissões, o que o resto do sistema produz. O [MVP](mvp-backoffice.md) resume o âmbito; os documentos de cada módulo detalham as regras atuais propostas.
 
 ## Como interpretar os documentos
 

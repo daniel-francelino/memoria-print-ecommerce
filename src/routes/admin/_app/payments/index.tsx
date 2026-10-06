@@ -1,9 +1,10 @@
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import { ExternalLink, HandCoins, Undo2, Wallet } from "lucide-react";
 import { useState } from "react";
 
 import { DataTable, type DataTableAction } from "@/components/admin/data-table";
+import { FocusChip } from "@/components/admin/focus-chip";
 import { ListToolbar } from "@/components/admin/list-content";
 import { PageHeader } from "@/components/admin/page-header";
 import { SearchableEmptyState } from "@/components/admin/searchable-empty-state";
@@ -27,11 +28,20 @@ import type { Receivable } from "@/lib/payments/types";
 export const Route = createFileRoute("/admin/_app/payments/")({
   head: adminHead("Pagamentos"),
   beforeLoad: ({ context }) => requireAction(context, "payments.view"),
+  // Accounts with an installment past due, as the dashboard counts them.
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { overdue?: true | undefined; tab?: "to_refund" | undefined } => ({
+    overdue: search["overdue"] === true || search["overdue"] === "true" ? true : undefined,
+    tab: search["tab"] === "to_refund" ? "to_refund" : undefined,
+  }),
   component: PaymentsPage,
 });
 
 function PaymentsPage() {
-  const list = useListState<PaymentTab>("to_collect");
+  const navigate = useNavigate({ from: Route.fullPath });
+  const { overdue, tab } = Route.useSearch();
+  const list = useListState<PaymentTab>(tab ?? "to_collect");
 
   return (
     <div className="space-y-6">
@@ -40,6 +50,13 @@ function PaymentsPage() {
         description="O que está acordado, recebido, por receber e por devolver — numa só conta por encomenda ou venda."
         breadcrumbs={[{ label: "Finanças" }, { label: "Pagamentos" }]}
       />
+
+      {overdue && list.status === "to_collect" ? (
+        <FocusChip
+          label="Contas com prestações vencidas"
+          onClear={() => void navigate({ search: {}, replace: true })}
+        />
+      ) : null}
 
       <ListToolbar<PaymentTab>
         tabs={paymentTabs}
@@ -53,7 +70,7 @@ function PaymentsPage() {
       {list.status === "movements" ? (
         <Movements list={list} />
       ) : (
-        <Accounts view={list.status} list={list} />
+        <Accounts view={list.status} list={list} overdueOnly={Boolean(overdue)} />
       )}
     </div>
   );
@@ -61,7 +78,15 @@ function PaymentsPage() {
 
 type ListState = ReturnType<typeof useListState<PaymentTab>>;
 
-function Accounts({ view, list }: { view: "to_collect" | "to_refund"; list: ListState }) {
+function Accounts({
+  view,
+  list,
+  overdueOnly,
+}: {
+  view: "to_collect" | "to_refund";
+  list: ListState;
+  overdueOnly: boolean;
+}) {
   const auth = useAuth();
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -69,7 +94,7 @@ function Accounts({ view, list }: { view: "to_collect" | "to_refund"; list: List
   const [refunding, setRefunding] = useState<Receivable | null>(null);
 
   const query = useQuery({
-    queryKey: ["receivables", view, list.debouncedSearch, list.page],
+    queryKey: ["receivables", view, overdueOnly, list.debouncedSearch, list.page],
     queryFn: () =>
       listReceivables({
         data: {
@@ -77,6 +102,7 @@ function Accounts({ view, list }: { view: "to_collect" | "to_refund"; list: List
           pageSize: PAYMENT_PAGE_SIZE,
           view,
           search: list.debouncedSearch || undefined,
+          ...(overdueOnly && view === "to_collect" ? { overdueOnly: true } : {}),
         },
       }),
     placeholderData: keepPreviousData,

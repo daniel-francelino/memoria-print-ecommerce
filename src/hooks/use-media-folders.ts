@@ -9,7 +9,7 @@ import { folderTrail } from "@/lib/media/types";
  * subfolders and the path from the root (for a breadcrumb). `null`/`undefined` is the root.
  */
 export function useMediaFolders(folderId: string | null | undefined, enabled = true) {
-  const { data } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ["media-folders"],
     queryFn: () => listMediaFolders(),
     enabled,
@@ -19,5 +19,5 @@ export function useMediaFolders(folderId: string | null | undefined, enabled = t
   const trail = useMemo(() => folderTrail(folders, current), [folders, current]);
   const children = folders.filter((folder) => (folder.parentId ?? null) === (current?.id ?? null));
 
-  return { folders, current, trail, children };
+  return { folders, current, trail, children, isLoading };
 }

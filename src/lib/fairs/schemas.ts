@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { fairFocusSchema } from "@/lib/dashboard/focus";
+
 const id = z.string().uuid();
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use uma data válida.");
 const text = (max: number) =>
@@ -16,6 +18,7 @@ export const listFairsSchema = z.object({
   search: z.string().trim().max(80).optional(),
   status: z.enum(["active", "held", "closed", "all"]),
   includeArchived: z.boolean().optional(),
+  focus: fairFocusSchema.optional(),
 });
 
 export const fairIdSchema = z.object({ id });

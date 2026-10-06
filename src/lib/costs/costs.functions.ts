@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 
+import { focusIds } from "@/lib/dashboard/focus";
 import { requireActionServer } from "@/lib/auth/server-guards";
 import { cleanSearch, denied, fail, rangeOf, type Page, type Result } from "@/lib/server-utils";
 
@@ -97,6 +98,12 @@ export const listExpenses = createServerFn({ method: "GET" })
     if (data.settlement) query = query.eq("settlement", data.settlement);
     if (data.from) query = query.gte("occurred_on", data.from);
     if (data.to) query = query.lte("occurred_on", data.to);
+    if (data.focus) {
+      const ids = await focusIds(caller.supabase, "expenses_stale");
+      if (!ids) return fail({ message: "focus" }, "Não foi possível carregar as despesas.");
+      if (ids.length === 0) return { ok: true, total: 0, rows: [] };
+      query = query.in("id", ids);
+    }
 
     const search = cleanSearch(data.search);
     if (search) {

@@ -115,7 +115,13 @@ function MediaPage() {
   const [sharing, setSharing] = useState<ShareDialogState>(null);
   const [addingToVirtual, setAddingToVirtual] = useState<string[] | null>(null);
 
-  const { folders, current, trail, children } = useMediaFolders(folderId);
+  const {
+    folders,
+    current,
+    trail,
+    children,
+    isLoading: foldersLoading,
+  } = useMediaFolders(folderId);
   const { find, folderExposure } = useShareTargets();
   const { folders: virtualFolders } = useVirtualFolders();
 
@@ -370,6 +376,7 @@ function MediaPage() {
             <FolderTrail
               trail={trail}
               searching={searching}
+              isLoading={foldersLoading}
               onOpen={openFolder}
               droppable={canUpdate}
             />
@@ -388,6 +395,7 @@ function MediaPage() {
           {!searching ? (
             <MediaFolderGrid
               folders={children}
+              isLoading={foldersLoading}
               onOpen={openFolder}
               droppable={canUpdate}
               onDownload={(folder) => void download.run({ folderId: folder.id })}
@@ -412,16 +420,30 @@ function MediaPage() {
 
           <MediaGrid
             data={data}
-            isLoading={isLoading}
+            isLoading={isLoading || foldersLoading}
             isFetching={isFetching}
             columns={GRID}
             skeletons={12}
             onRetry={() => void refetch()}
             empty={
               children.length > 0 && !searching ? (
-                <p className="py-6 text-center text-sm text-muted-foreground">
-                  Sem ficheiros diretamente nesta pasta. Abra uma subpasta ou carregue ficheiros.
-                </p>
+                <div className="flex min-h-0 flex-1 items-center justify-center">
+                  <div className="w-full max-w-xl">
+                    <EmptyState
+                      icon={Images}
+                      title="Sem ficheiros nesta pasta"
+                      description="Esta pasta ainda não tem ficheiros próprios. Pode abrir uma subpasta ou carregar ficheiros aqui."
+                      action={
+                        canUpload ? (
+                          <Button onClick={() => setUploading(true)}>
+                            <Upload aria-hidden="true" />
+                            Carregar ficheiros
+                          </Button>
+                        ) : undefined
+                      }
+                    />
+                  </div>
+                </div>
               ) : (
                 <div className="flex min-h-0 flex-1 items-center justify-center">
                   <EmptyState

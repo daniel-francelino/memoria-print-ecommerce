@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { expenseFocusSchema } from "@/lib/dashboard/focus";
+
 const id = z.string().uuid();
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use uma data válida.");
 const nature = z.enum(["stock_purchase", "direct_production", "general", "fair", "sale_delivery"]);
@@ -18,6 +20,7 @@ export const listExpensesSchema = z.object({
   settlement: z.enum(["unpaid", "partial", "paid"]).optional(),
   from: date.optional(),
   to: date.optional(),
+  focus: expenseFocusSchema.optional(),
 });
 
 export const expenseIdSchema = z.object({ id });

@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 
+import { focusIds } from "@/lib/dashboard/focus";
 import { requireActionServer } from "@/lib/auth/server-guards";
 import { cleanSearch, denied, fail, rangeOf, type Page, type Result } from "@/lib/server-utils";
 
@@ -115,6 +116,12 @@ export const listOrders = createServerFn({ method: "GET" })
     }
     if (data.responsibleId) query = query.eq("responsible_id", data.responsibleId);
     if (data.blockedOnly) query = query.not("blocked_reason", "is", null);
+    if (data.focus) {
+      const ids = await focusIds(caller.supabase, `orders_${data.focus}`);
+      if (!ids) return fail({ message: "focus" }, "Não foi possível carregar as encomendas.");
+      if (ids.length === 0) return { ok: true, total: 0, rows: [] };
+      query = query.in("id", ids);
+    }
 
     const search = cleanSearch(data.search);
     if (search) {

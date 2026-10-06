@@ -1,6 +1,7 @@
 import { Download, Link2, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,6 +19,7 @@ import { FolderTile } from "./media-folder-parts";
  */
 export function MediaFolderGrid({
   folders,
+  isLoading = false,
   onOpen,
   onRename,
   onDelete,
@@ -27,6 +29,7 @@ export function MediaFolderGrid({
   droppable = false,
 }: {
   folders: MediaFolder[];
+  isLoading?: boolean;
   onOpen: (folderId: string) => void;
   onRename?: (folder: MediaFolder) => void;
   onDelete?: (folder: MediaFolder) => void;
@@ -36,6 +39,22 @@ export function MediaFolderGrid({
   sharedOf?: (folder: MediaFolder) => { expiresAt: string | null } | undefined;
   droppable?: boolean;
 }) {
+  if (isLoading) {
+    return (
+      <ul
+        className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
+        role="status"
+        aria-label="A carregar pastas"
+      >
+        {Array.from({ length: 4 }, (_, index) => (
+          <li key={index}>
+            <Skeleton className="h-[4.75rem] w-full rounded-xl" />
+          </li>
+        ))}
+      </ul>
+    );
+  }
+
   if (folders.length === 0) return null;
 
   return (

@@ -1,6 +1,7 @@
 import { ChevronRight, Folder } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { Skeleton } from "@/components/ui/skeleton";
 import type { MediaFolder } from "@/lib/media/types";
 import { cn } from "@/lib/utils";
 
@@ -46,11 +47,13 @@ const crumb =
 export function FolderTrail({
   trail,
   searching,
+  isLoading = false,
   onOpen,
   droppable = false,
 }: {
   trail: MediaFolder[];
   searching: boolean;
+  isLoading?: boolean;
   /** `undefined` opens the root of the library. */
   onOpen: (folderId: string | undefined) => void;
   droppable?: boolean;
@@ -65,8 +68,19 @@ export function FolderTrail({
     );
 
   return (
-    <nav aria-label="Pasta aberta" className="flex flex-wrap items-center gap-1 text-sm">
-      {searching ? (
+    <nav
+      aria-label="Pasta aberta"
+      aria-busy={isLoading || undefined}
+      className="flex flex-wrap items-center gap-1 text-sm"
+    >
+      {isLoading ? (
+        <>
+          <span className="sr-only">A carregar pastas</span>
+          <Skeleton className="h-4 w-20" aria-hidden="true" />
+          <Skeleton className="h-4 w-4 rounded-full" aria-hidden="true" />
+          <Skeleton className="h-4 w-28" aria-hidden="true" />
+        </>
+      ) : searching ? (
         <span className="text-muted-foreground">Resultados da pesquisa em toda a biblioteca</span>
       ) : (
         <>

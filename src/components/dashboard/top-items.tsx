@@ -1,0 +1,83 @@
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { ArrowRight } from "lucide-react";
+
+import {
+  BlockError,
+  BlockSkeleton,
+  DashboardBlock,
+  LIVE,
+} from "@/components/dashboard/dashboard-block";
+import { formatMoney } from "@/lib/format";
+import { todayLisbon } from "@/lib/reports/dates";
+import { getTopItems } from "@/lib/reports/reports.functions";
+
+/** The five products that sold the most this month, by net revenue (same query as the reports). */
+export function TopItems() {
+  const to = todayLisbon();
+  const from = `${to.slice(0, 8)}01`;
+  const query = useQuery({
+    queryKey: ["dashboard", "top-items", from, to],
+    queryFn: () =>
+      getTopItems({
+        data: { from, to, group: "product", order: "revenue", page: 1, pageSize: 5 },
+      }),
+    ...LIVE,
+  });
+
+  const title = "Mais vendidos do mês";
+  if (query.isLoading) {
+    return (
+      <DashboardBlock id="dash-top" title={title}>
+        <BlockSkeleton rows={1} height="h-40" />
+      </DashboardBlock>
+    );
+  }
+  if (!query.data?.ok) {
+    return (
+      <DashboardBlock id="dash-top" title={title}>
+        <BlockError
+          message={query.data?.message ?? "Não foi possível carregar este bloco."}
+          onRetry={() => void query.refetch()}
+          retrying={query.isFetching}
+        />
+      </DashboardBlock>
+    );
+  }
+
+  const rows = query.data.rows;
+  return (
+    <DashboardBlock
+      id="dash-top"
+      title={title}
+      action={
+        <Link
+          to="/admin/reports"
+          search={{ area: "products", from, to }}
+          className="inline-flex items-center gap-1 text-sm text-primary underline-offset-4 hover:underline"
+        >
+          Ver relatório <ArrowRight className="size-3.5" aria-hidden="true" />
+        </Link>
+      }
+    >
+      {rows.length === 0 ? (
+        <p className="rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground">
+          Ainda não há vendas este mês.
+        </p>
+      ) : (
+        <ol className="divide-y divide-border rounded-2xl border border-border bg-card">
+          {rows.map((item, index) => (
+            <li key={item.key} className="flex items-center gap-3 px-4 py-2.5 text-sm">
+              <span className="w-5 text-muted-foreground">{index + 1}.</span>
+              <span className="min-w-0 flex-1 truncate text-foreground">{item.label}</span>
+              <span className="shrink-0 text-muted-foreground">{item.units} un.</span>
+              <span className="w-24 shrink-0 text-right font-medium text-foreground">
+                {formatMoney(item.revenueCents)}
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
+    </DashboardBlock>
+  );
+}

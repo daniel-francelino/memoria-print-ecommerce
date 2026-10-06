@@ -1,10 +1,11 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import { HandCoins } from "lucide-react";
 import { useState } from "react";
 
 import { DataTable } from "@/components/admin/data-table";
 import { DeleteRecordDialogs } from "@/components/admin/delete-record-dialogs";
+import { FocusChip } from "@/components/admin/focus-chip";
 import { ListFilters } from "@/components/admin/list-filters";
 import { ListHeaderActions } from "@/components/admin/list-header-actions";
 import { ListToolbar } from "@/components/admin/list-content";
@@ -31,11 +32,17 @@ import {
   type ExpenseNature,
   type Settlement,
 } from "@/lib/costs/types";
+import { expenseFocusLabels, expenseFocusSchema, type ExpenseFocus } from "@/lib/dashboard/focus";
 import { listTableProps, rowActionsFor } from "@/lib/list-table";
 
 export const Route = createFileRoute("/admin/_app/expenses/")({
   head: adminHead("Despesas"),
   beforeLoad: ({ context }) => requireAction(context, "expenses.view"),
+  // Situation the dashboard narrowed the list to.
+  validateSearch: (search: Record<string, unknown>): { focus?: ExpenseFocus | undefined } => {
+    const parsed = expenseFocusSchema.safeParse(search["focus"]);
+    return parsed.success ? { focus: parsed.data } : {};
+  },
   component: ExpensesPage,
 });
 
@@ -46,12 +53,14 @@ function ExpensesPage() {
   const auth = useAuth();
   const canDelete = can(auth, "expenses.delete");
 
-  const list = useListState<ExpenseTab>("confirmed");
+  const navigate = useNavigate({ from: Route.fullPath });
+  const { focus } = Route.useSearch();
+  const list = useListState<ExpenseTab>(focus ? "draft" : "confirmed");
   const [nature, setNature] = useState<"all" | ExpenseNature>(ALL);
   const [settlement, setSettlement] = useState<"all" | Settlement>(ALL);
 
   const query = useQuery({
-    queryKey: ["expenses", list.status, nature, settlement, list.debouncedSearch, list.page],
+    queryKey: ["expenses", list.status, nature, settlement, focus, list.debouncedSearch, list.page],
     queryFn: () =>
       listExpenses({
         data: {
@@ -61,6 +70,7 @@ function ExpensesPage() {
           search: list.debouncedSearch || undefined,
           ...(nature !== ALL ? { nature } : {}),
           ...(settlement !== ALL ? { settlement } : {}),
+          ...(focus ? { focus } : {}),
         },
       }),
     placeholderData: keepPreviousData,
@@ -98,6 +108,13 @@ function ExpensesPage() {
           />
         }
       />
+
+      {focus ? (
+        <FocusChip
+          label={expenseFocusLabels[focus]}
+          onClear={() => void navigate({ search: {}, replace: true })}
+        />
+      ) : null}
 
       <ListToolbar<ExpenseTab>
         tabs={expenseTabs}

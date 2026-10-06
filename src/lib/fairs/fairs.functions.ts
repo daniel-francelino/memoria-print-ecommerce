@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 
+import { focusIds } from "@/lib/dashboard/focus";
 import { requireActionServer } from "@/lib/auth/server-guards";
 import { cleanSearch, denied, fail, rangeOf, type Page, type Result } from "@/lib/server-utils";
 
@@ -82,6 +83,12 @@ export const listFairs = createServerFn({ method: "GET" })
       query = query.in("status", ["evaluating", "applied", "confirmed"]);
     if (data.status === "held") query = query.eq("status", "held");
     if (data.status === "closed") query = query.in("status", ["cancelled", "rejected"]);
+    if (data.focus) {
+      const ids = await focusIds(caller.supabase, `fairs_${data.focus}`);
+      if (!ids) return fail({ message: "focus" }, "Não foi possível carregar as feiras.");
+      if (ids.length === 0) return { ok: true, total: 0, rows: [] };
+      query = query.in("id", ids);
+    }
 
     const search = cleanSearch(data.search);
     if (search)

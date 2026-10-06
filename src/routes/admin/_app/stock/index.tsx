@@ -33,6 +33,15 @@ import { stockKindLabels, type StockItem, type StockKind } from "@/lib/stock/typ
 export const Route = createFileRoute("/admin/_app/stock/")({
   head: adminHead("Stock"),
   beforeLoad: ({ context }) => requireAction(context, "stock.view"),
+  // Availability the dashboard narrowed the list to.
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { availability?: "low" | "empty" | undefined } => ({
+    availability:
+      search["availability"] === "low" || search["availability"] === "empty"
+        ? search["availability"]
+        : undefined,
+  }),
   component: StockPage,
 });
 
@@ -50,7 +59,8 @@ function StockPage() {
       router.navigate({ to: "/admin/stock/$stockItemId", params: { stockItemId: id } }),
   });
   const [kind, setKind] = useState<"all" | StockKind>("all");
-  const [availability, setAvailability] = useState<Availability>("all");
+  const initial = Route.useSearch().availability;
+  const [availability, setAvailability] = useState<Availability>(initial ?? "all");
 
   const query = useQuery({
     queryKey: ["stock", list.status, kind, availability, list.debouncedSearch, list.page],
