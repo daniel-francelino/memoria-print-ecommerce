@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { can } from "@/lib/auth/actions";
@@ -147,7 +148,18 @@ export function MediaPicker({
             />
 
             {isLoading ? (
-              <p className="py-8 text-center text-sm text-muted-foreground">A carregar…</p>
+              <ul
+                className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4"
+                role="status"
+                aria-label="A carregar a biblioteca"
+              >
+                {Array.from({ length: PAGE_SIZE }, (_, index) => (
+                  <li key={index} className="space-y-1.5">
+                    <Skeleton className="aspect-square w-full rounded-lg" />
+                    <Skeleton className="h-4 w-3/4" />
+                  </li>
+                ))}
+              </ul>
             ) : !data || !data.ok ? (
               <p className="py-8 text-center text-sm text-destructive">
                 {data?.ok === false ? data.message : "Não foi possível carregar a biblioteca."}

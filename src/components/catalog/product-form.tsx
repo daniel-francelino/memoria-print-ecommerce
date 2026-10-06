@@ -383,7 +383,13 @@ export function ProductForm({
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="product-notes">Instruções de personalização</Label>
+        <div className="flex items-center gap-1.5">
+          <Label htmlFor="product-notes">Instruções de personalização</Label>
+          <InfoTip label="O que são as instruções de personalização">
+            Diga ao cliente o que pode personalizar nesta peça e o que precisa de enviar, por
+            exemplo um nome, uma data ou uma frase. Aparece em encomendas personalizadas.
+          </InfoTip>
+        </div>
         <Textarea
           id="product-notes"
           value={notes}
