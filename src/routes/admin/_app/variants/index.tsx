@@ -6,7 +6,7 @@ import { useState } from "react";
 import { DataTable } from "@/components/admin/data-table";
 import { DeleteRecordDialogs } from "@/components/admin/delete-record-dialogs";
 import { EditorSheet } from "@/components/admin/editor-sheet";
-import { FilterPopover } from "@/components/admin/filter-popover";
+import { ListFilters } from "@/components/admin/list-filters";
 import { ListToolbar } from "@/components/admin/list-content";
 import { ListHeaderActions } from "@/components/admin/list-header-actions";
 import { PageHeader } from "@/components/admin/page-header";
@@ -123,7 +123,7 @@ function VariantsPage() {
         onSearchChange={list.setSearch}
         placeholder="Pesquisar por SKU"
         extra={
-          <FilterPopover
+          <ListFilters
             groups={[
               {
                 id: "supply",

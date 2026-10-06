@@ -1,0 +1,78 @@
+import { ChevronRight, Folder } from "lucide-react";
+
+import type { MediaFolder } from "@/lib/media/types";
+import { cn } from "@/lib/utils";
+
+/** A folder of the library as a card: icon, name and how many images it holds. */
+export function FolderTile({ folder, onOpen }: { folder: MediaFolder; onOpen: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className="flex w-full items-center gap-3 rounded-xl border border-border bg-card p-3 text-left transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <Folder className="size-8 shrink-0 text-primary" aria-hidden="true" />
+      <span className="min-w-0">
+        <span className="block truncate text-sm font-medium text-foreground">{folder.name}</span>
+        <span className="block text-xs text-muted-foreground">
+          {folder.assetCount === 1 ? "1 imagem" : `${folder.assetCount} imagens`}
+        </span>
+      </span>
+    </button>
+  );
+}
+
+const crumb =
+  "rounded px-1 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
+/** Breadcrumb of the open folder, root first. While searching it says the search is global. */
+export function FolderTrail({
+  trail,
+  searching,
+  onOpen,
+}: {
+  trail: MediaFolder[];
+  searching: boolean;
+  /** `undefined` opens the root of the library. */
+  onOpen: (folderId: string | undefined) => void;
+}) {
+  return (
+    <nav aria-label="Pasta aberta" className="flex flex-wrap items-center gap-1 text-sm">
+      {searching ? (
+        <span className="text-muted-foreground">Resultados da pesquisa em toda a biblioteca</span>
+      ) : (
+        <>
+          <button
+            type="button"
+            onClick={() => onOpen(undefined)}
+            className={cn(
+              crumb,
+              trail.length === 0 ? "font-medium text-foreground" : "text-muted-foreground",
+            )}
+            aria-current={trail.length === 0 ? "page" : undefined}
+          >
+            Biblioteca
+          </button>
+          {trail.map((node, index) => (
+            <span key={node.id} className="flex items-center gap-1">
+              <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />
+              <button
+                type="button"
+                onClick={() => onOpen(node.id)}
+                aria-current={index === trail.length - 1 ? "page" : undefined}
+                className={cn(
+                  crumb,
+                  index === trail.length - 1
+                    ? "font-medium text-foreground"
+                    : "text-muted-foreground",
+                )}
+              >
+                {node.name}
+              </button>
+            </span>
+          ))}
+        </>
+      )}
+    </nav>
+  );
+}

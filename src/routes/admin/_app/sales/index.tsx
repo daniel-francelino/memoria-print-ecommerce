@@ -3,7 +3,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { Receipt } from "lucide-react";
 import { useState } from "react";
 
-import { FilterPopover } from "@/components/admin/filter-popover";
+import { ListFilters } from "@/components/admin/list-filters";
 import { ListContent, ListToolbar, listFailure } from "@/components/admin/list-content";
 import { PageHeader } from "@/components/admin/page-header";
 import { PaginationBar } from "@/components/admin/pagination-bar";
@@ -92,7 +92,7 @@ function SalesPage() {
         onSearchChange={list.setSearch}
         placeholder="Pesquisar por número ou cliente"
         extra={
-          <FilterPopover
+          <ListFilters
             groups={[
               {
                 id: "channel",
@@ -116,32 +116,29 @@ function SalesPage() {
               list.setPage(1);
             }}
           >
-            <fieldset className="space-y-1.5">
-              <legend className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                Período
-              </legend>
-              <div className="grid grid-cols-2 gap-2">
-                <Input
-                  type="date"
-                  aria-label="Desde"
-                  value={from}
-                  onChange={(event) => {
-                    setFrom(event.target.value);
-                    list.setPage(1);
-                  }}
-                />
-                <Input
-                  type="date"
-                  aria-label="Até"
-                  value={to}
-                  onChange={(event) => {
-                    setTo(event.target.value);
-                    list.setPage(1);
-                  }}
-                />
-              </div>
-            </fieldset>
-          </FilterPopover>
+            <div className="flex gap-2">
+              <Input
+                type="date"
+                aria-label="Desde"
+                className="sm:w-40"
+                value={from}
+                onChange={(event) => {
+                  setFrom(event.target.value);
+                  list.setPage(1);
+                }}
+              />
+              <Input
+                type="date"
+                aria-label="Até"
+                className="sm:w-40"
+                value={to}
+                onChange={(event) => {
+                  setTo(event.target.value);
+                  list.setPage(1);
+                }}
+              />
+            </div>
+          </ListFilters>
         }
       />
 

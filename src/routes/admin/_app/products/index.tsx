@@ -10,7 +10,7 @@ import { ListHeaderActions } from "@/components/admin/list-header-actions";
 import { PageHeader } from "@/components/admin/page-header";
 import { ResultGate } from "@/components/admin/result-gate";
 import { SearchableEmptyState } from "@/components/admin/searchable-empty-state";
-import { ProductFilterPopover } from "@/components/catalog/product-filter-popover";
+import { ProductListFilters } from "@/components/catalog/product-list-filters";
 import {
   PRODUCT_PAGE_SIZE,
   productColumns,
@@ -126,7 +126,7 @@ function ProductsPage() {
         onSearchChange={list.setSearch}
         placeholder="Pesquisar por nome ou SKU"
         extra={
-          <ProductFilterPopover
+          <ProductListFilters
             filters={filters}
             categories={filterOptions?.ok ? filterOptions.categories : []}
             collections={filterOptions?.ok ? filterOptions.collections : []}

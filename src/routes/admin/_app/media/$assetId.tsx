@@ -75,7 +75,7 @@ function MediaDetailPage() {
         title={item.title}
         breadcrumbs={[
           { label: "Catálogo" },
-          { label: "Biblioteca multimédia", to: "/admin/media" },
+          { label: "Multimédia", to: "/admin/media" },
           { label: item.title },
         ]}
         actions={

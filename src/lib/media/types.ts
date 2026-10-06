@@ -105,3 +105,16 @@ export const folderPath = (folders: MediaFolder[], id: string | null): string =>
   }
   return names.join(" / ");
 };
+
+/** The open folder and its ancestors, root first (for a breadcrumb). */
+export const folderTrail = (folders: MediaFolder[], current: MediaFolder | undefined) => {
+  const trail: MediaFolder[] = [];
+  let node = current;
+  let guard = 0;
+  while (node && guard < 5) {
+    trail.unshift(node);
+    node = node.parentId ? folders.find((folder) => folder.id === node?.parentId) : undefined;
+    guard += 1;
+  }
+  return trail;
+};

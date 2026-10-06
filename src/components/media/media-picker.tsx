@@ -1,9 +1,11 @@
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Check, Images, Upload } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 
+import { EmptyState } from "@/components/admin/empty-state";
 import { PaginationBar } from "@/components/admin/pagination-bar";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -18,18 +20,22 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { can } from "@/lib/auth/actions";
 import { useAuth } from "@/lib/auth/use-auth";
-import { listMedia } from "@/lib/media/media.functions";
-import type { MediaItem } from "@/lib/media/types";
+import { formatBytes } from "@/lib/media/limits";
+import { listMedia, listMediaFolders } from "@/lib/media/media.functions";
+import { folderTrail, type MediaItem } from "@/lib/media/types";
 import { cn } from "@/lib/utils";
 
+import { FolderTile, FolderTrail } from "./media-folder-parts";
 import { MediaThumb } from "./media-thumb";
 import { UploadPanel } from "./upload-panel";
 
 const PAGE_SIZE = 12;
+const GRID = "grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4";
 
 /**
- * Shared chooser of library images: pick existing ones or upload new ones without leaving the
- * page. Cancelling associates nothing; the caller decides what to do with the confirmed files.
+ * Shared chooser of library images, laid out like the library page (folders, image cards with
+ * a checkbox, page selection, pagination). Uploading is a second tab. Cancelling associates
+ * nothing; the caller decides what to do with the confirmed files.
  */
 export function MediaPicker({
   open,
@@ -55,7 +61,9 @@ export function MediaPicker({
   const [tab, setTab] = useState<"library" | "upload">("library");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
+  const [folderId, setFolderId] = useState<string | null>(null);
   const debounced = useDebouncedValue(search.trim(), 300);
+  const searching = debounced !== "";
   const [selected, setSelected] = useState<MediaItem[]>([]);
   const [justUploaded, setJustUploaded] = useState<string[]>([]);
 
@@ -67,11 +75,22 @@ export function MediaPicker({
       setTab("library");
       setSearch("");
       setPage(1);
+      setFolderId(null);
     }
   }, [open]);
 
+  const { data: foldersData } = useQuery({
+    queryKey: ["media-folders"],
+    queryFn: () => listMediaFolders(),
+    enabled: open,
+  });
+  const folders = useMemo(() => (foldersData?.ok ? foldersData.folders : []), [foldersData]);
+  const current = folderId ? folders.find((folder) => folder.id === folderId) : undefined;
+  const trail = useMemo(() => folderTrail(folders, current), [folders, current]);
+  const children = folders.filter((folder) => (folder.parentId ?? null) === folderId);
+
   const { data, isLoading, isFetching } = useQuery({
-    queryKey: ["media-picker", debounced, page],
+    queryKey: ["media-picker", debounced, page, folderId],
     queryFn: () =>
       listMedia({
         data: {
@@ -80,13 +99,19 @@ export function MediaPicker({
           status: "active",
           usage: "all",
           search: debounced || undefined,
+          folderId,
         },
       }),
     enabled: open,
     placeholderData: keepPreviousData,
   });
 
-  const items = data?.ok ? data.rows : [];
+  const items = useMemo(() => (data?.ok ? data.rows : []), [data]);
+  const isExcluded = (item: MediaItem) =>
+    !item.version || excludeVersionIds.includes(item.version.id);
+  const selectable = items.filter((item) => !isExcluded(item));
+  const isSelected = (item: MediaItem) => selected.some((existing) => existing.id === item.id);
+  const pageSelected = selectable.length > 0 && selectable.every(isSelected);
 
   // Files that were just uploaded start out selected (once the refreshed library has them).
   useEffect(() => {
@@ -108,18 +133,34 @@ export function MediaPicker({
     setJustUploaded([]);
   }, [items, justUploaded, excludeVersionIds, max]);
 
-  function toggle(item: MediaItem) {
+  function toggle(item: MediaItem, checked: boolean) {
     setSelected((current) => {
-      if (current.some((existing) => existing.id === item.id)) {
-        return current.filter((existing) => existing.id !== item.id);
-      }
+      if (!checked) return current.filter((existing) => existing.id !== item.id);
+      if (current.some((existing) => existing.id === item.id)) return current;
       return max === 1 ? [item] : current.length >= max ? current : [...current, item];
     });
   }
 
+  function togglePage(checked: boolean) {
+    setSelected((current) => {
+      if (!checked) return current.filter((item) => !selectable.some((row) => row.id === item.id));
+      const merged = [...current];
+      for (const item of selectable) {
+        if (merged.length >= max) break;
+        if (!merged.some((existing) => existing.id === item.id)) merged.push(item);
+      }
+      return merged;
+    });
+  }
+
+  function openFolder(id: string | undefined) {
+    setFolderId(id ?? null);
+    setPage(1);
+  }
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
+      <DialogContent className="flex max-h-[90vh] max-w-4xl flex-col gap-4 overflow-hidden">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>
@@ -128,13 +169,25 @@ export function MediaPicker({
           </DialogDescription>
         </DialogHeader>
 
-        <Tabs value={tab} onValueChange={(value) => setTab(value as "library" | "upload")}>
-          <TabsList>
-            <TabsTrigger value="library">Biblioteca</TabsTrigger>
-            {canUpload ? <TabsTrigger value="upload">Carregar ficheiros</TabsTrigger> : null}
+        <Tabs
+          value={tab}
+          onValueChange={(value) => setTab(value as "library" | "upload")}
+          className="flex min-h-0 flex-1 flex-col"
+        >
+          <TabsList className="self-start">
+            <TabsTrigger value="library" className="gap-1.5">
+              <Images className="size-3.5" aria-hidden="true" />
+              Biblioteca
+            </TabsTrigger>
+            {canUpload ? (
+              <TabsTrigger value="upload" className="gap-1.5">
+                <Upload className="size-3.5" aria-hidden="true" />
+                Carregar imagens
+              </TabsTrigger>
+            ) : null}
           </TabsList>
 
-          <TabsContent value="library" className="space-y-3">
+          <TabsContent value="library" className="min-h-0 flex-1 space-y-3 overflow-y-auto">
             <Input
               type="search"
               value={search}
@@ -145,95 +198,110 @@ export function MediaPicker({
               placeholder="Pesquisar por título ou etiqueta"
               aria-label="Pesquisar na biblioteca"
               maxLength={80}
+              className="sm:max-w-sm"
             />
 
-            {isLoading ? (
-              <ul
-                className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4"
-                role="status"
-                aria-label="A carregar a biblioteca"
-              >
-                {Array.from({ length: PAGE_SIZE }, (_, index) => (
-                  <li key={index} className="space-y-1.5">
-                    <Skeleton className="aspect-square w-full rounded-lg" />
-                    <Skeleton className="h-4 w-3/4" />
-                  </li>
-                ))}
-              </ul>
-            ) : !data || !data.ok ? (
-              <p className="py-8 text-center text-sm text-destructive">
-                {data?.ok === false ? data.message : "Não foi possível carregar a biblioteca."}
-              </p>
-            ) : items.length === 0 ? (
-              <p className="py-8 text-center text-sm text-muted-foreground">
-                {debounced
-                  ? "Nenhuma imagem encontrada."
-                  : "A biblioteca ainda está vazia. Carregue as primeiras imagens."}
-              </p>
-            ) : (
-              <ul
-                className={cn(
-                  "grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4",
-                  isFetching && "opacity-70",
-                )}
-              >
-                {items.map((item) => {
-                  const versionId = item.version?.id ?? "";
-                  const excluded = excludeVersionIds.includes(versionId);
-                  const isSelected = selected.some((existing) => existing.id === item.id);
-                  return (
-                    <li key={item.id}>
-                      <button
-                        type="button"
-                        disabled={excluded || !item.version}
-                        aria-pressed={isSelected}
-                        onClick={() => toggle(item)}
-                        className={cn(
-                          "relative block w-full overflow-hidden rounded-lg border text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50",
-                          isSelected ? "border-primary ring-2 ring-primary" : "border-border",
-                        )}
-                      >
-                        <MediaThumb
-                          url={item.version?.thumbUrl}
-                          alt=""
-                          className="aspect-square w-full"
-                        />
-                        {isSelected ? (
-                          <span className="absolute right-1.5 top-1.5 flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                            <Check className="size-4" aria-hidden />
-                          </span>
-                        ) : null}
-                        <span className="block truncate bg-card px-2 py-1.5 text-xs text-foreground">
-                          {item.title}
-                          {excluded ? " (já adicionada)" : ""}
-                        </span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
+            <section
+              aria-label="Imagens"
+              className="flex min-h-80 flex-col gap-4 rounded-2xl border border-border bg-muted/40 p-4"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <FolderTrail trail={trail} searching={searching} onOpen={openFolder} />
+                {max > 1 && selectable.length > 0 ? (
+                  <label className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <Checkbox
+                      checked={pageSelected}
+                      onCheckedChange={(checked) => togglePage(checked === true)}
+                      aria-label="Selecionar as imagens desta página"
+                    />
+                    Selecionar página
+                  </label>
+                ) : null}
+              </div>
 
-            {data?.ok && data.total > PAGE_SIZE ? (
-              <PaginationBar
-                page={page}
-                pageSize={PAGE_SIZE}
-                total={data.total}
-                onPageChange={setPage}
-                disabled={isFetching}
-              />
-            ) : null}
+              {!searching && children.length > 0 ? (
+                <ul className={GRID}>
+                  {children.map((folder) => (
+                    <li key={folder.id}>
+                      <FolderTile folder={folder} onOpen={() => openFolder(folder.id)} />
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+
+              {isLoading ? (
+                <ul className={GRID} role="status" aria-label="A carregar a biblioteca">
+                  {Array.from({ length: PAGE_SIZE }, (_, index) => (
+                    <li key={index} className="space-y-1.5">
+                      <Skeleton className="aspect-square w-full rounded-lg" />
+                      <Skeleton className="h-4 w-3/4" />
+                    </li>
+                  ))}
+                </ul>
+              ) : !data || !data.ok ? (
+                <EmptyState
+                  icon={Images}
+                  title="Não foi possível carregar a biblioteca"
+                  description={
+                    data?.ok === false ? data.message : "Verifique a ligação e tente de novo."
+                  }
+                />
+              ) : items.length === 0 ? (
+                children.length > 0 && !searching ? (
+                  <p className="py-6 text-center text-sm text-muted-foreground">
+                    Sem imagens diretamente nesta pasta. Abra uma subpasta.
+                  </p>
+                ) : (
+                  <EmptyState
+                    icon={Images}
+                    title={searching ? "Nenhum resultado" : "Sem imagens aqui"}
+                    description={
+                      searching
+                        ? "Tente outro termo."
+                        : "Carregue imagens no separador «Carregar imagens»."
+                    }
+                  />
+                )
+              ) : (
+                <ul className={cn(GRID, isFetching && "opacity-70 transition-opacity")}>
+                  {items.map((item) => (
+                    <PickCard
+                      key={item.id}
+                      item={item}
+                      selected={isSelected(item)}
+                      excluded={isExcluded(item)}
+                      full={max > 1 && selected.length >= max}
+                      onToggle={(checked) => toggle(item, checked)}
+                    />
+                  ))}
+                </ul>
+              )}
+
+              {data?.ok && data.total > 0 ? (
+                <div className="mt-auto pt-2">
+                  <PaginationBar
+                    page={page}
+                    pageSize={PAGE_SIZE}
+                    total={data.total}
+                    onPageChange={setPage}
+                    disabled={isFetching}
+                  />
+                </div>
+              ) : null}
+            </section>
           </TabsContent>
 
           {canUpload ? (
-            <TabsContent value="upload">
+            <TabsContent value="upload" className="min-h-0 flex-1 overflow-y-auto">
               <UploadPanel
                 onUploaded={async (outcomes) => {
                   setJustUploaded(outcomes.map((outcome) => outcome.versionId));
                   await queryClient.invalidateQueries({ queryKey: ["media"] });
                   await queryClient.invalidateQueries({ queryKey: ["media-picker"] });
+                  await queryClient.invalidateQueries({ queryKey: ["media-folders"] });
                   setSearch("");
                   setPage(1);
+                  setFolderId(null);
                   setTab("library");
                 }}
               />
@@ -241,22 +309,80 @@ export function MediaPicker({
           ) : null}
         </Tabs>
 
-        <DialogFooter className="gap-2">
-          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-            Cancelar
-          </Button>
-          <Button
-            type="button"
-            disabled={selected.length === 0}
-            onClick={() => {
-              onConfirm(selected);
-              onOpenChange(false);
-            }}
-          >
-            Usar {selected.length > 1 ? "imagens" : "imagem"}
-          </Button>
+        <DialogFooter className="items-center gap-2 sm:justify-between sm:space-x-0">
+          <span className="text-sm text-muted-foreground" aria-live="polite">
+            {max > 1 ? `${selected.length} de ${max} selecionadas` : ""}
+          </span>
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+              Cancelar
+            </Button>
+            <Button
+              type="button"
+              disabled={selected.length === 0}
+              onClick={() => {
+                onConfirm(selected);
+                onOpenChange(false);
+              }}
+            >
+              <Check aria-hidden="true" />
+              Usar {selected.length > 1 ? "imagens" : "imagem"}
+            </Button>
+          </div>
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** An image of the library: the whole card toggles its checkbox. */
+function PickCard({
+  item,
+  selected,
+  excluded,
+  full,
+  onToggle,
+}: {
+  item: MediaItem;
+  selected: boolean;
+  excluded: boolean;
+  /** The maximum was reached: unselected cards cannot be added. */
+  full: boolean;
+  onToggle: (checked: boolean) => void;
+}) {
+  const inputId = `pick-${item.id}`;
+  const disabled = excluded || (full && !selected);
+
+  return (
+    <li className="relative">
+      <label
+        htmlFor={inputId}
+        className={cn(
+          "block overflow-hidden rounded-lg border bg-card transition-colors",
+          disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer hover:bg-accent",
+          selected ? "border-primary ring-2 ring-primary" : "border-border",
+        )}
+      >
+        <MediaThumb url={item.version?.thumbUrl} alt="" className="aspect-square w-full" />
+        <span className="block space-y-0.5 px-2 py-1.5">
+          <span className="block truncate text-sm text-foreground">{item.title}</span>
+          <span className="block truncate text-xs text-muted-foreground">
+            {excluded
+              ? "Já adicionada"
+              : item.version
+                ? formatBytes(item.version.sizeBytes)
+                : "Sem ficheiro"}
+          </span>
+        </span>
+      </label>
+      <Checkbox
+        id={inputId}
+        className="absolute left-2 top-2 size-5 rounded-sm border-2 bg-background"
+        checked={selected}
+        disabled={disabled}
+        onCheckedChange={(checked) => onToggle(checked === true)}
+        aria-label={`Selecionar ${item.title}`}
+      />
+    </li>
   );
 }

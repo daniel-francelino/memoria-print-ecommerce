@@ -5,6 +5,7 @@ import {
   Folder,
   FolderInput,
   FolderPlus,
+  Upload,
   Images,
   MoreHorizontal,
   Pencil,
@@ -15,10 +16,11 @@ import { toast } from "sonner";
 
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { EmptyState } from "@/components/admin/empty-state";
-import { FilterPopover } from "@/components/admin/filter-popover";
+import { ListFilters } from "@/components/admin/list-filters";
 import { ListToolbar } from "@/components/admin/list-content";
 import { PageHeader } from "@/components/admin/page-header";
 import { PaginationBar } from "@/components/admin/pagination-bar";
+import { FolderTile, FolderTrail } from "@/components/media/media-folder-parts";
 import { MediaThumb } from "@/components/media/media-thumb";
 import { UploadPanel } from "@/components/media/upload-panel";
 import { Badge } from "@/components/ui/badge";
@@ -57,11 +59,11 @@ import {
   moveMedia,
   renameMediaFolder,
 } from "@/lib/media/media.functions";
-import { folderPath, mediaStatusLabels, type MediaFolder } from "@/lib/media/types";
+import { folderPath, folderTrail, mediaStatusLabels, type MediaFolder } from "@/lib/media/types";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/admin/_app/media/")({
-  head: adminHead("Biblioteca multimédia"),
+  head: adminHead("Multimédia"),
   beforeLoad: ({ context }) => requireAction(context, "media.view"),
   // The open folder lives in the URL: it can be shared and survives a refresh.
   validateSearch: (search: Record<string, unknown>): { folder?: string | undefined } => ({
@@ -135,18 +137,7 @@ function MediaPage() {
     void navigate({ search: { folder: id }, replace: false });
   };
 
-  // Path of the open folder, for the breadcrumb (root first).
-  const trail = useMemo(() => {
-    const out: MediaFolder[] = [];
-    let node = current;
-    let guard = 0;
-    while (node && guard < 5) {
-      out.unshift(node);
-      node = node.parentId ? folders.find((folder) => folder.id === node?.parentId) : undefined;
-      guard += 1;
-    }
-    return out;
-  }, [current, folders]);
+  const trail = useMemo(() => folderTrail(folders, current), [current, folders]);
 
   async function cleanup() {
     setCleaning(true);
@@ -193,9 +184,9 @@ function MediaPage() {
   return (
     <div className="flex min-h-[calc(100vh-9rem)] flex-col gap-6">
       <PageHeader
-        title="Biblioteca multimédia"
+        title="Multimédia"
         description="As imagens da marca, num só sítio: carregue uma vez e use em produtos, coleções e variações."
-        breadcrumbs={[{ label: "Catálogo" }, { label: "Biblioteca multimédia" }]}
+        breadcrumbs={[{ label: "Catálogo" }, { label: "Multimédia" }]}
         actions={
           <>
             {canUpdate ? (
@@ -223,7 +214,10 @@ function MediaPage() {
               </TooltipProvider>
             ) : null}
             {can(auth, "media.upload") ? (
-              <Button onClick={() => setUploading(true)}>Carregar imagens</Button>
+              <Button onClick={() => setUploading(true)}>
+                <Upload aria-hidden="true" />
+                Carregar imagens
+              </Button>
             ) : null}
           </>
         }
@@ -320,7 +314,7 @@ function MediaPage() {
         onSearchChange={list.setSearch}
         placeholder="Pesquisar por título ou etiqueta"
         extra={
-          <FilterPopover
+          <ListFilters
             groups={[
               {
                 id: "usage",
@@ -346,45 +340,7 @@ function MediaPage() {
         className="flex flex-1 flex-col gap-4 rounded-2xl border border-border bg-muted/40 p-4 sm:p-5"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <nav aria-label="Pasta aberta" className="flex flex-wrap items-center gap-1 text-sm">
-            {searching ? (
-              <span className="text-muted-foreground">
-                Resultados da pesquisa em toda a biblioteca
-              </span>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  onClick={() => openFolder(undefined)}
-                  className={cn(
-                    "rounded px-1 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                    trail.length === 0 ? "font-medium text-foreground" : "text-muted-foreground",
-                  )}
-                  aria-current={trail.length === 0 ? "page" : undefined}
-                >
-                  Biblioteca
-                </button>
-                {trail.map((node, index) => (
-                  <span key={node.id} className="flex items-center gap-1">
-                    <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />
-                    <button
-                      type="button"
-                      onClick={() => openFolder(node.id)}
-                      aria-current={index === trail.length - 1 ? "page" : undefined}
-                      className={cn(
-                        "rounded px-1 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                        index === trail.length - 1
-                          ? "font-medium text-foreground"
-                          : "text-muted-foreground",
-                      )}
-                    >
-                      {node.name}
-                    </button>
-                  </span>
-                ))}
-              </>
-            )}
-          </nav>
+          <FolderTrail trail={trail} searching={searching} onOpen={openFolder} />
 
           {canUpdate && items.length > 0 ? (
             <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -422,21 +378,7 @@ function MediaPage() {
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
             {children.map((folder) => (
               <li key={folder.id} className="group relative">
-                <button
-                  type="button"
-                  onClick={() => openFolder(folder.id)}
-                  className="flex w-full items-center gap-3 rounded-xl border border-border bg-card p-3 text-left transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <Folder className="size-8 shrink-0 text-primary" aria-hidden="true" />
-                  <span className="min-w-0">
-                    <span className="block truncate text-sm font-medium text-foreground">
-                      {folder.name}
-                    </span>
-                    <span className="block text-xs text-muted-foreground">
-                      {folder.assetCount === 1 ? "1 imagem" : `${folder.assetCount} imagens`}
-                    </span>
-                  </span>
-                </button>
+                <FolderTile folder={folder} onOpen={() => openFolder(folder.id)} />
                 {canUpdate || canDelete ? (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>

@@ -67,7 +67,7 @@ export function ListToolbar<S extends string>({
   extra?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+    <div className="space-y-3 pb-2">
       <Tabs value={status} onValueChange={(value) => onStatusChange(value as S)}>
         <TabsList className="h-auto flex-wrap justify-start">
           {tabs.map((tab) => {
@@ -81,8 +81,7 @@ export function ListToolbar<S extends string>({
           })}
         </TabsList>
       </Tabs>
-      <div className="flex flex-col gap-2 sm:flex-row">
-        {extra}
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
         <Input
           type="search"
           value={search}
@@ -90,8 +89,9 @@ export function ListToolbar<S extends string>({
           placeholder={placeholder}
           aria-label={placeholder}
           maxLength={80}
-          className="lg:w-72"
+          className="sm:w-80"
         />
+        {extra}
       </div>
     </div>
   );

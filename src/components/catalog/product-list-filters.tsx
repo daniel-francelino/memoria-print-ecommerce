@@ -1,9 +1,9 @@
-import { FilterPopover } from "@/components/admin/filter-popover";
+import { ListFilters } from "@/components/admin/list-filters";
 import { ALL_FILTER, type ProductFilters } from "@/hooks/use-product-filters";
 import { offerLabels, type Offer, type ProductRef } from "@/lib/catalog/types";
 
 /** Category, collection and offer filters of the products list. */
-export function ProductFilterPopover({
+export function ProductListFilters({
   filters,
   categories,
   collections,
@@ -19,7 +19,7 @@ export function ProductFilterPopover({
   ];
 
   return (
-    <FilterPopover
+    <ListFilters
       groups={[
         {
           id: "category",

@@ -60,7 +60,7 @@ export const navigation: NavSection[] = [
       { title: "Coleções", icon: Layers, to: "/admin/collections", action: "collections.view" },
       { title: "Produtos", icon: Package, to: "/admin/products", action: "products.view" },
       { title: "Variações", icon: Boxes, to: "/admin/variants", action: "variants.view" },
-      { title: "Biblioteca multimédia", icon: Images, to: "/admin/media", action: "media.view" },
+      { title: "Multimédia", icon: Images, to: "/admin/media", action: "media.view" },
     ],
   },
   {

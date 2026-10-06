@@ -80,7 +80,7 @@ export const moduleLabels: Record<string, string> = {
   categories: "Categorias",
   collections: "Coleções",
   variants: "Variações",
-  media: "Biblioteca multimédia",
+  media: "Multimédia",
   costs: "Preços e custos",
   stock: "Stock",
   customers: "Clientes",

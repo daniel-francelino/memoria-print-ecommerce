@@ -3,7 +3,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { Contact } from "lucide-react";
 import { useState } from "react";
 
-import { FilterPopover } from "@/components/admin/filter-popover";
+import { ListFilters } from "@/components/admin/list-filters";
 import { ListContent, ListToolbar, listFailure } from "@/components/admin/list-content";
 import { PageHeader } from "@/components/admin/page-header";
 import { PaginationBar } from "@/components/admin/pagination-bar";
@@ -86,7 +86,7 @@ function CustomersPage() {
         onSearchChange={list.setSearch}
         placeholder="Pesquisar por nome, email ou telefone"
         extra={
-          <FilterPopover
+          <ListFilters
             groups={[
               {
                 id: "source",

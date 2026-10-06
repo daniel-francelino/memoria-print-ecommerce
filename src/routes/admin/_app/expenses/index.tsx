@@ -3,7 +3,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { HandCoins } from "lucide-react";
 import { useState } from "react";
 
-import { FilterPopover } from "@/components/admin/filter-popover";
+import { ListFilters } from "@/components/admin/list-filters";
 import { ListContent, ListToolbar, listFailure } from "@/components/admin/list-content";
 import { PageHeader } from "@/components/admin/page-header";
 import { PaginationBar } from "@/components/admin/pagination-bar";
@@ -91,7 +91,7 @@ function ExpensesPage() {
         onSearchChange={list.setSearch}
         placeholder="Pesquisar por descrição, fornecedor ou referência"
         extra={
-          <FilterPopover
+          <ListFilters
             groups={[
               {
                 id: "nature",
