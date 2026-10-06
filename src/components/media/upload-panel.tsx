@@ -57,7 +57,7 @@ export function UploadPanel({
         </p>
         <p className="mt-1 text-xs text-muted-foreground">
           {withDocuments
-            ? `JPEG, PNG ou WebP até ${formatBytes(MAX_FILE_BYTES)}; PDF até ${formatBytes(MAX_DOCUMENT_BYTES)}.`
+            ? `JPEG, PNG, WebP ou PDF, até ${formatBytes(Math.max(MAX_FILE_BYTES, MAX_DOCUMENT_BYTES))} cada.`
             : `JPEG, PNG ou WebP, até ${formatBytes(MAX_FILE_BYTES)} cada.`}{" "}
           {MAX_FILES_PER_UPLOAD} de cada vez.
         </p>

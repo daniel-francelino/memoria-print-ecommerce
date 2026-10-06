@@ -9,7 +9,7 @@ export type DocumentMime = (typeof DOCUMENT_MIME_TYPES)[number];
 export const MEDIA_MIME_TYPES = [...IMAGE_MIME_TYPES, ...DOCUMENT_MIME_TYPES] as const;
 export type MediaMime = (typeof MEDIA_MIME_TYPES)[number];
 
-export const MAX_FILE_BYTES = 20 * 1024 * 1024;
+export const MAX_FILE_BYTES = 50 * 1024 * 1024;
 /** Print-ready PDFs are heavier than web images. */
 export const MAX_DOCUMENT_BYTES = 50 * 1024 * 1024;
 /** Each smaller copy (thumbnail, display) of an image; the bucket may not enforce this. */

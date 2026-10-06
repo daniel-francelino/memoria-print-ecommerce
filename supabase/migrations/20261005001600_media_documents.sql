@@ -124,7 +124,7 @@ create trigger variant_images_require_image
   before insert or update of version_id on public.variant_images
   for each row execute function public.require_image_version();
 
--- Storage bucket: accept PDFs and allow them to be bigger (images stay limited to 20 MB by the app).
+-- Storage bucket: accept PDFs and allow them to be bigger (the app limits every file to 50 MB).
 do $$
 begin
   if exists (select 1 from information_schema.schemata where schema_name = 'storage') then

@@ -37,7 +37,7 @@ export const createUploadsSchema = z.object({
     .min(1)
     .max(MAX_FILES_PER_UPLOAD, `No máximo ${MAX_FILES_PER_UPLOAD} ficheiros de cada vez.`)
     .refine((files) => files.every((file) => file.size <= maxBytesFor(file.mime)), {
-      message: "Há ficheiros acima do limite de tamanho (20 MB para imagens, 50 MB para PDF).",
+      message: "Há ficheiros acima do limite de tamanho (50 MB).",
     }),
 });
 

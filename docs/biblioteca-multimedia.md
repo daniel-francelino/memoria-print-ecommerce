@@ -82,7 +82,7 @@ Valores iniciais de produto, a configurar centralmente e validar no cliente e se
 
 | Tipo | Formatos aceites | Limite por ficheiro | Tratamento |
 |---|---|---|---|
-| Imagem | JPEG, PNG, WebP | 20 MiB e 40 milhões de píxeis | Miniatura e derivado para apresentação; preservar proporção/transparência |
+| Imagem | JPEG, PNG, WebP | 50 MiB e 40 milhões de píxeis | Miniatura e derivado para apresentação; preservar proporção/transparência |
 | Vídeo | MP4 com H.264/AAC | 100 MiB e 2 minutos | Pré-visualização e cartaz; rejeitar codecs incompatíveis nesta fase |
 | Documento | PDF | 50 MiB (PDF prontos para impressão) | Sem miniatura; pré-visualização na ficha e descarga; validado pelo cabeçalho `%PDF-` e pelo `%%EOF`; nunca usado como imagem; nunca publicação automática |
 
@@ -180,7 +180,7 @@ O logotipo existente não é regenerado nem substituído. Imagens atuais do site
 
 Etapas 1 e 2 (infraestrutura privada, uploads de imagem, biblioteca editorial, galeria de produto, capa de coleção e imagem de variação), em `supabase/migrations/20261005000500_media.sql`. Rotas `/admin/media` e `/admin/media/$assetId`; entrada «Biblioteca multimédia» no menu «Catálogo».
 
-**Armazenamento:** os ficheiros ficam no **Supabase Storage**, no bucket privado `media` (criado pela migração, só JPEG/PNG/WebP e 20 MiB por ficheiro). A base de dados guarda apenas o registo lógico (`media_assets`), o binário imutável (`media_versions`, com chave opaca, checksum, tipo, tamanho e dimensões) e as utilizações. Nenhum ficheiro vai para a base de dados e nenhuma URL fica guardada.
+**Armazenamento:** os ficheiros ficam no **Supabase Storage**, no bucket privado `media` (criado pela migração, só JPEG/PNG/WebP e PDF, 50 MiB por ficheiro). A base de dados guarda apenas o registo lógico (`media_assets`), o binário imutável (`media_versions`, com chave opaca, checksum, tipo, tamanho e dimensões) e as utilizações. Nenhum ficheiro vai para a base de dados e nenhuma URL fica guardada.
 
 | Feito | Ainda não |
 |---|---|
