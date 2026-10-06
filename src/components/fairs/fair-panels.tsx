@@ -4,7 +4,6 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { FormError } from "@/components/admin/auth-shell";
-import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -30,13 +29,10 @@ import { can } from "@/lib/auth/actions";
 import { useAuth } from "@/lib/auth/use-auth";
 import {
   addFairTask,
-  archiveFair,
   carryFairStock,
   closeFairBalance,
-  deleteFair,
   deleteFairBudgetItem,
   deleteFairTask,
-  duplicateFair,
   getFairActivity,
   getFairBalance,
   reinforceFairStock,
@@ -46,11 +42,9 @@ import {
   saveFairBudgetItem,
   saveFairPackingItem,
   searchStockForFair,
-  setFairStatus,
   setFairTaskDone,
-  unarchiveFair,
 } from "@/lib/fairs/fairs.functions";
-import { budgetSchema, duplicateSchema } from "@/lib/fairs/schemas";
+import { budgetSchema } from "@/lib/fairs/schemas";
 import {
   eventLabels,
   fairStatusLabels,

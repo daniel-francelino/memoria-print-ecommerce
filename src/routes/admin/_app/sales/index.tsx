@@ -1,31 +1,30 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { Receipt } from "lucide-react";
 import { useState } from "react";
 
+import { DataTable } from "@/components/admin/data-table";
 import { ListFilters } from "@/components/admin/list-filters";
-import { ListContent, ListToolbar, listFailure } from "@/components/admin/list-content";
+import { ListHeaderActions } from "@/components/admin/list-header-actions";
+import { ListToolbar } from "@/components/admin/list-content";
 import { PageHeader } from "@/components/admin/page-header";
-import { PaginationBar } from "@/components/admin/pagination-bar";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { SearchableEmptyState } from "@/components/admin/searchable-empty-state";
+import {
+  SALE_PAGE_SIZE,
+  saleColumns,
+  saleTabs,
+  type SaleTab,
+} from "@/components/sales/sale-columns";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { useListState } from "@/hooks/use-list-state";
 import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
 import { useAuth } from "@/lib/auth/use-auth";
-import { formatDate, formatMoney } from "@/lib/format";
+import { listTableProps, rowActionsFor } from "@/lib/list-table";
 import { listChannels, listSales } from "@/lib/sales/sales.functions";
-import { saleStatusLabels } from "@/lib/sales/types";
+import type { SaleListItem } from "@/lib/sales/types";
 
 export const Route = createFileRoute("/admin/_app/sales/")({
   head: adminHead("Vendas"),
@@ -34,28 +33,27 @@ export const Route = createFileRoute("/admin/_app/sales/")({
   component: SalesPage,
 });
 
-const PAGE_SIZE = 10;
-type Tab = "confirmed" | "voided" | "all";
 const ALL = "all";
 
 function SalesPage() {
+  const router = useRouter();
   const auth = useAuth();
   const channelsResult = Route.useLoaderData();
   const channels = channelsResult.ok ? channelsResult.channels : [];
   const channelName = (key: string) => channels.find((item) => item.key === key)?.name ?? key;
 
-  const list = useListState<Tab>("confirmed");
+  const list = useListState<SaleTab>("confirmed");
   const [channel, setChannel] = useState(ALL);
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
 
-  const { data, isLoading, isFetching, refetch } = useQuery({
+  const query = useQuery({
     queryKey: ["sales", list.status, channel, from, to, list.debouncedSearch, list.page],
     queryFn: () =>
       listSales({
         data: {
           page: list.page,
-          pageSize: PAGE_SIZE,
+          pageSize: SALE_PAGE_SIZE,
           status: list.status,
           search: list.debouncedSearch || undefined,
           ...(channel !== ALL ? { channel } : {}),
@@ -65,6 +63,7 @@ function SalesPage() {
       }),
     placeholderData: keepPreviousData,
   });
+  const table = listTableProps({ query, list, pageSize: SALE_PAGE_SIZE });
 
   return (
     <div className="space-y-6">
@@ -73,20 +72,20 @@ function SalesPage() {
         description="O que foi vendido, em que canal e por quanto. Registo interno, sem valor fiscal."
         breadcrumbs={[{ label: "Operação" }, { label: "Vendas" }]}
         actions={
-          can(auth, "sales.create") ? (
-            <Button asChild>
-              <Link to="/admin/sales/new">Nova venda</Link>
-            </Button>
-          ) : null
+          <ListHeaderActions
+            createLabel="Nova venda"
+            canCreate={can(auth, "sales.create")}
+            onCreate={() => void router.navigate({ to: "/admin/sales/new" })}
+            canDelete={false}
+            selectedCount={0}
+            deleting={false}
+            onDeleteSelected={() => undefined}
+          />
         }
       />
 
-      <ListToolbar<Tab>
-        tabs={[
-          { value: "confirmed", label: "Confirmadas" },
-          { value: "voided", label: "Anuladas" },
-          { value: "all", label: "Todas" },
-        ]}
+      <ListToolbar<SaleTab>
+        tabs={saleTabs}
         status={list.status}
         onStatusChange={list.setStatus}
         search={list.search}
@@ -123,7 +122,6 @@ function SalesPage() {
                 <Input
                   type="date"
                   aria-label="Desde"
-
                   value={from}
                   onChange={(event) => {
                     setFrom(event.target.value);
@@ -133,7 +131,6 @@ function SalesPage() {
                 <Input
                   type="date"
                   aria-label="Até"
-
                   value={to}
                   onChange={(event) => {
                     setTo(event.target.value);
@@ -146,61 +143,27 @@ function SalesPage() {
         }
       />
 
-      <ListContent
-        isLoading={isLoading}
-        isStale={isFetching}
-        failure={listFailure(data, isLoading)}
-        onRetry={() => void refetch()}
-        rows={data?.ok ? data.rows : []}
-        search={list.debouncedSearch}
-        onClearSearch={() => list.setSearch("")}
-        emptyIcon={Receipt}
-        emptyTitle="Ainda não há vendas"
-        emptyDescription="As vendas diretas e as geradas por encomendas concluídas aparecem aqui."
-        renderRow={(sale) => (
-          <li key={sale.id}>
-            <Link
-              to="/admin/sales/$saleId"
-              params={{ saleId: sale.id }}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 transition-colors hover:bg-accent"
-            >
-              <span className="min-w-0">
-                <span className="block font-medium text-foreground">
-                  {sale.number} · {sale.customerName ?? "Venda anónima"}
-                </span>
-                <span className="block text-sm text-muted-foreground">
-                  {formatDate(sale.saleDate)} · {channelName(sale.channel)}
-                  {sale.channelRef ? ` (${sale.channelRef})` : ""}
-                  {sale.orderNumber ? ` · ${sale.orderNumber}` : ""}
-                </span>
-              </span>
-              <span className="flex flex-wrap items-center gap-2 text-sm">
-                {sale.returnedCents > 0 ? (
-                  <Badge variant="secondary">
-                    {sale.returnedCents >= sale.totalCents ? "Devolvida" : "Devolução parcial"}
-                  </Badge>
-                ) : null}
-                <Badge variant={sale.status === "voided" ? "destructive" : "outline"}>
-                  {saleStatusLabels[sale.status]}
-                </Badge>
-                <span className="text-foreground">
-                  {formatMoney(sale.totalCents - sale.returnedCents)}
-                </span>
-              </span>
-            </Link>
-          </li>
-        )}
+      <DataTable
+        {...table}
+        caption="Vendas"
+        columns={saleColumns(channelName)}
+        rowKey={(sale) => sale.id}
+        rowLabel={(sale) => sale.number}
+        actions={rowActionsFor<SaleListItem>({
+          onEdit: (sale) =>
+            void router.navigate({ to: "/admin/sales/$saleId", params: { saleId: sale.id } }),
+        })}
+        empty={
+          <SearchableEmptyState
+            icon={Receipt}
+            search={list.debouncedSearch}
+            onClearSearch={() => list.setSearch("")}
+            emptyTitle="Ainda não há vendas"
+            emptyDescription="As vendas diretas e as geradas por encomendas concluídas aparecem aqui."
+            noResultsDescription="Tente outro número ou cliente, ou altere os filtros."
+          />
+        }
       />
-
-      {data?.ok && data.total > 0 ? (
-        <PaginationBar
-          page={list.page}
-          pageSize={PAGE_SIZE}
-          total={data.total}
-          onPageChange={list.setPage}
-          disabled={isFetching}
-        />
-      ) : null}
     </div>
   );
 }
