@@ -366,7 +366,7 @@ export function VariantForm({
       {canEdit && !id ? (
         <div className="flex justify-end">
           <Button type="submit" disabled={form.busy || (!!variant && !dirty)}>
-            {form.busy ? "A guardar…" : variant ? "Guardar alterações" : "Criar variação"}
+            {form.busy ? "A guardar…" : variant ? "Salvar" : "Criar variação"}
           </Button>
         </div>
       ) : null}

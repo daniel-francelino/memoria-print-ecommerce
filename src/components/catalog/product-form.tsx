@@ -68,9 +68,9 @@ export function ProductForm({
   /** The attributes cannot change (the product already has variations). */
   attributesLocked?: boolean;
   /** Images of the product; when given they are edited together with the form. */
-  gallery?: { initial: GalleryImage[]; canEdit: boolean; canPick: boolean };
+  gallery?: { initial: GalleryImage[]; canEdit: boolean; canPick: boolean } | undefined;
   /** Variations of the product; when given they are edited together with the form. */
-  variants?: { rows: Variant[]; permissions: VariantsPermissions; addAllowed: boolean };
+  variants?: { rows: Variant[]; permissions: VariantsPermissions; addAllowed: boolean } | undefined;
   /** When given (side panel), the form stays where it is after creating and the parent decides what to do. */
   onSaved?: (createdId?: string) => void | Promise<void>;
   onStateChange?: (state: { dirty: boolean; busy: boolean }) => void;
