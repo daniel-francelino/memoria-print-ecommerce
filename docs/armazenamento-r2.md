@@ -73,6 +73,22 @@ O browser envia diretamente ao R2, por isso o bucket precisa de uma regra CORS:
 
 Pré-visualização de PDF em `iframe` e miniaturas em `<img>` não precisam de CORS.
 
+No painel do Cloudflare: R2 → o bucket → Settings → CORS Policy → Add/Edit. Exemplo (trocar os endereços pelos que usa; a porta do `localhost` tem de ser exatamente a do servidor de desenvolvimento):
+
+```json
+[
+  {
+    "AllowedOrigins": ["http://localhost:8080", "https://o-seu-dominio.pt"],
+    "AllowedMethods": ["GET", "PUT", "HEAD"],
+    "AllowedHeaders": ["Content-Type"],
+    "ExposeHeaders": ["ETag", "Content-Length"],
+    "MaxAgeSeconds": 3600
+  }
+]
+```
+
+Sem esta regra, o browser bloqueia o envio com «CORS error» antes de o pedido chegar ao R2, e o upload falha com «Não foi possível enviar o ficheiro».
+
 ### 6. Bucket privado, sempre
 
 Não ativar o acesso público do bucket (`r2.dev`) nem associar domínio público: os ficheiros editoriais são privados até serem **publicados** (etapa 5 da biblioteca). Quando a publicação existir, usar um **segundo bucket público** só para derivados aprovados, num domínio próprio com *cache* da Cloudflare; nunca o bucket dos originais.

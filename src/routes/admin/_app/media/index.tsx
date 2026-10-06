@@ -9,12 +9,13 @@ import {
   Folders,
   Images,
   Link2,
+  MoreHorizontal,
+  Trash2,
   Upload,
 } from "lucide-react";
 import { useState } from "react";
 
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
-import { IconButton } from "@/components/admin/icon-button";
 import { ListToolbar } from "@/components/admin/list-content";
 import { ListFilters } from "@/components/admin/list-filters";
 import { PageHeader } from "@/components/admin/page-header";
@@ -33,6 +34,14 @@ import { MoveMediaDialog } from "@/components/media/move-media-dialog";
 import { ShareDialog, type ShareDialogState } from "@/components/media/share-dialog";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useIdSelection } from "@/hooks/use-id-selection";
 import { useListState } from "@/hooks/use-list-state";
 import { useBatchDownload } from "@/hooks/use-batch-download";
@@ -46,7 +55,12 @@ import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
 import { useAuth } from "@/lib/auth/use-auth";
 import type { MediaKind } from "@/lib/media/limits";
-import { cleanupAbandonedUploads, deleteMediaFolder, listMedia } from "@/lib/media/media.functions";
+import {
+  cleanupAbandonedUploads,
+  deleteMedia,
+  deleteMediaFolder,
+  listMedia,
+} from "@/lib/media/media.functions";
 import { addToVirtualFolder, getVirtualFolder } from "@/lib/media/sharing.functions";
 import type { MediaFolder } from "@/lib/media/types";
 
@@ -90,6 +104,7 @@ function MediaPage() {
   const [uploading, setUploading] = useState(false);
   const [moving, setMoving] = useState(false);
   const [confirmCleanup, setConfirmCleanup] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [folderDialog, setFolderDialog] = useState<FolderDialogState>(null);
   const [removingFolder, setRemovingFolder] = useState<MediaFolder | null>(null);
   const [sharing, setSharing] = useState<ShareDialogState>(null);
@@ -174,6 +189,8 @@ function MediaPage() {
 
   const download = useBatchDownload();
   const addCollected = useServerAction();
+  const deletion = useServerAction();
+  const selected = selection.selected.length;
   const cleanup = useServerAction();
   const folderRemoval = useServerAction();
 
@@ -185,58 +202,6 @@ function MediaPage() {
         breadcrumbs={[{ label: "Catálogo" }, { label: "Multimédia" }]}
         actions={
           <>
-            {canDelete ? (
-              <IconButton
-                variant="outline"
-                label="Limpar uploads abandonados"
-                icon={BrushCleaning}
-                disabled={cleanup.busy}
-                onClick={() => setConfirmCleanup(true)}
-              />
-            ) : null}
-            {selection.selected.length > 0 ? (
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={download.busy}
-                onClick={() => void download.run({ assetIds: selection.selected })}
-              >
-                <Download aria-hidden="true" />
-                {download.progress && download.progress.total > 0
-                  ? `A descarregar ${download.progress.done}/${download.progress.total}`
-                  : "Descarregar"}
-              </Button>
-            ) : null}
-            {selection.selected.length > 0 && canUpdate ? (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setAddingToVirtual(selection.selected)}
-              >
-                <Folders aria-hidden="true" />
-                Adicionar a pasta virtual…
-              </Button>
-            ) : null}
-            {selection.selected.length > 0 && canUpdate ? (
-              <Button size="sm" onClick={() => setMoving(true)}>
-                <FolderInput aria-hidden="true" />
-                Mover para…
-              </Button>
-            ) : null}
-            <Button asChild variant="outline">
-              <Link to="/admin/media/virtual">
-                <Folders aria-hidden="true" />
-                Pastas virtuais
-              </Link>
-            </Button>
-            {canShare ? (
-              <Button asChild variant="outline">
-                <Link to="/admin/media/shares">
-                  <Link2 aria-hidden="true" />
-                  Partilhas
-                </Link>
-              </Button>
-            ) : null}
             {canUpdate ? (
               <Button variant="outline" onClick={() => setFolderDialog({ mode: "create" })}>
                 <FolderPlus aria-hidden="true" />
@@ -249,6 +214,83 @@ function MediaPage() {
                 Carregar ficheiros
               </Button>
             ) : null}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button type="button" variant="outline" size="icon" aria-label="Mais ações">
+                  <MoreHorizontal aria-hidden="true" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-64">
+                <DropdownMenuLabel>
+                  {selected > 0
+                    ? selected === 1
+                      ? "1 ficheiro selecionado"
+                      : `${selected} ficheiros selecionados`
+                    : "Selecione ficheiros para estas ações"}
+                </DropdownMenuLabel>
+                <DropdownMenuItem
+                  disabled={selected === 0 || download.busy}
+                  onSelect={() => void download.run({ assetIds: selection.selected })}
+                >
+                  <Download className="size-4" aria-hidden="true" />
+                  {download.progress && download.progress.total > 0
+                    ? `A descarregar ${download.progress.done}/${download.progress.total}`
+                    : "Descarregar"}
+                </DropdownMenuItem>
+                {canUpdate ? (
+                  <DropdownMenuItem
+                    disabled={selected === 0}
+                    onSelect={() => setAddingToVirtual(selection.selected)}
+                  >
+                    <Folders className="size-4" aria-hidden="true" />
+                    Adicionar a pasta virtual…
+                  </DropdownMenuItem>
+                ) : null}
+                {canUpdate ? (
+                  <DropdownMenuItem disabled={selected === 0} onSelect={() => setMoving(true)}>
+                    <FolderInput className="size-4" aria-hidden="true" />
+                    Mover para…
+                  </DropdownMenuItem>
+                ) : null}
+                {canDelete ? (
+                  <DropdownMenuItem
+                    disabled={selected === 0}
+                    className="text-destructive focus:text-destructive"
+                    onSelect={() => setConfirmDelete(true)}
+                  >
+                    <Trash2 className="size-4" aria-hidden="true" />
+                    Eliminar
+                  </DropdownMenuItem>
+                ) : null}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link to="/admin/media/virtual">
+                    <Folders className="size-4" aria-hidden="true" />
+                    Pastas virtuais
+                  </Link>
+                </DropdownMenuItem>
+                {canShare ? (
+                  <DropdownMenuItem asChild>
+                    <Link to="/admin/media/shares">
+                      <Link2 className="size-4" aria-hidden="true" />
+                      Partilhas
+                    </Link>
+                  </DropdownMenuItem>
+                ) : null}
+                {canDelete ? (
+                  <>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      disabled={cleanup.busy}
+                      onSelect={() => setConfirmCleanup(true)}
+                    >
+                      <BrushCleaning className="size-4" aria-hidden="true" />
+                      Limpar uploads abandonados
+                    </DropdownMenuItem>
+                  </>
+                ) : null}
+              </DropdownMenuContent>
+            </DropdownMenu>
           </>
         }
       />
@@ -493,6 +535,49 @@ function MediaPage() {
           await drag.confirmPending();
           return true;
         }}
+      />
+
+      <ConfirmDialog
+        open={confirmDelete}
+        onOpenChange={setConfirmDelete}
+        destructive
+        busy={deletion.busy}
+        title={selected === 1 ? "Eliminar 1 ficheiro?" : `Eliminar ${selected} ficheiros?`}
+        description={
+          <p>
+            Os ficheiros e todas as suas versões são eliminados do armazenamento de forma
+            definitiva, e saem das pastas virtuais. Os que estão a ser usados em produtos, coleções
+            ou variações não são eliminados. As ligações de partilha que os incluíam deixam de os
+            mostrar.
+          </p>
+        }
+        confirmLabel="Eliminar"
+        onConfirm={() =>
+          deletion.run(
+            async () => {
+              const removed: string[] = [];
+              let blocked = 0;
+              for (const id of selection.selected) {
+                const result = await deleteMedia({ data: { id } });
+                if (result.ok) removed.push(id);
+                else blocked += 1;
+              }
+              selection.setSelected((current) => current.filter((id) => !removed.includes(id)));
+              return removed.length > 0
+                ? { ok: true as const, removed: removed.length, blocked }
+                : {
+                    ok: false as const,
+                    message:
+                      "Não foi possível eliminar: os ficheiros estão a ser usados ou ocorreu um erro.",
+                  };
+            },
+            {
+              success: (result) =>
+                `${result.removed === 1 ? "1 ficheiro eliminado" : `${result.removed} ficheiros eliminados`}${result.blocked > 0 ? `; ${result.blocked} em uso ou com erro, mantidos` : ""}.`,
+              after: refreshAll,
+            },
+          )
+        }
       />
 
       <ConfirmDialog
