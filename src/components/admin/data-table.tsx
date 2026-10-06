@@ -129,11 +129,13 @@ export function DataTable<T>({
   error?: string | null;
   onRetry?: () => void;
   empty?: ReactNode;
-  selection?: {
-    selectedIds: string[];
-    onChange: (ids: string[]) => void;
-    disabled?: boolean;
-  };
+  selection?:
+    | {
+        selectedIds: string[];
+        onChange: (ids: string[]) => void;
+        disabled?: boolean;
+      }
+    | undefined;
   pagination?: {
     page: number;
     pageSize: number;

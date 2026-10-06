@@ -1,19 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import {
-  Check,
-  CircleCheck,
-  CircleOff,
-  Plus,
-  Trash2,
-  Undo2,
-  X,
-  type LucideIcon,
-} from "lucide-react";
+import { Check, CircleCheck, CircleOff, Plus, Trash2, Undo2, X } from "lucide-react";
 import { useState } from "react";
 
 import { ActiveStatusBadge } from "@/components/admin/active-status-badge";
 import { Field } from "@/components/admin/auth-shell";
+import { IconButton } from "@/components/admin/icon-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -24,7 +16,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import type { NewVariantDraft, ProductVariantsDraft } from "@/hooks/use-product-variants";
 import { saveVariantSchema } from "@/lib/catalog/schemas";
 import { activeStatusLabels, supplyLabels, type Supply, type Variant } from "@/lib/catalog/types";
@@ -135,7 +126,7 @@ export function ProductVariantsField({
                   {permissions.canManage ? (
                     <span className="flex gap-1">
                       {removed ? (
-                        <IconAction
+                        <IconButton
                           label="Anular remoção"
                           icon={Undo2}
                           disabled={disabled}
@@ -143,13 +134,13 @@ export function ProductVariantsField({
                         />
                       ) : (
                         <>
-                          <IconAction
+                          <IconButton
                             label={inactive ? "Reativar variação" : "Inativar variação"}
                             icon={inactive ? CircleCheck : CircleOff}
                             disabled={disabled}
                             onClick={() => draft.toggleStatus(variant)}
                           />
-                          <IconAction
+                          <IconButton
                             label="Remover variação"
                             icon={Trash2}
                             destructive
@@ -177,7 +168,7 @@ export function ProductVariantsField({
                 <span className="text-foreground">{formatMoney(item.priceCents)}</span>
                 <span className="text-muted-foreground">{supplyLabels[item.supply]}</span>
                 <Badge variant="outline">Nova</Badge>
-                <IconAction
+                <IconButton
                   label="Descartar variação nova"
                   icon={X}
                   disabled={disabled}
@@ -189,41 +180,6 @@ export function ProductVariantsField({
         </ul>
       )}
     </section>
-  );
-}
-
-function IconAction({
-  label,
-  icon: Icon,
-  onClick,
-  disabled,
-  destructive = false,
-}: {
-  label: string;
-  icon: LucideIcon;
-  onClick: () => void;
-  disabled?: boolean | undefined;
-  destructive?: boolean;
-}) {
-  return (
-    <TooltipProvider delayDuration={250}>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label={label}
-            disabled={disabled}
-            className={destructive ? "text-destructive hover:text-destructive" : undefined}
-            onClick={onClick}
-          >
-            <Icon aria-hidden="true" />
-          </Button>
-        </TooltipTrigger>
-        <TooltipContent>{label}</TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
   );
 }
 

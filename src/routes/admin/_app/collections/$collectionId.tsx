@@ -1,5 +1,5 @@
 import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
-import { Archive, ArchiveRestore, Check, Tag, Trash2 } from "lucide-react";
+import { Archive, ArchiveRestore, Check, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -7,6 +7,7 @@ import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { ActiveStatusBadge } from "@/components/admin/active-status-badge";
 import { EmptyState } from "@/components/admin/empty-state";
 import { PageHeader } from "@/components/admin/page-header";
+import { SlugBadge } from "@/components/admin/slug-badge";
 import { PageSkeleton } from "@/components/admin/skeletons";
 import { CollectionForm } from "@/components/catalog/collection-form";
 import { ImageSlot } from "@/components/media/image-slot";
@@ -86,11 +87,7 @@ function CollectionPage() {
         ]}
         actions={
           <>
-            <Badge variant="outline" className="gap-1.5 font-mono text-xs">
-              <Tag className="size-3" aria-hidden="true" />
-              <span className="sr-only">Identificador: </span>
-              {collection.slug}
-            </Badge>
+            <SlugBadge slug={collection.slug} />
             {collection.status === "active" ? (
               <ActiveStatusBadge status="active" label={collectionStatusLabels.active} />
             ) : (

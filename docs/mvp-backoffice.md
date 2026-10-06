@@ -354,3 +354,7 @@ Esta lista é histórica. As propostas atuais já definem registo manual por can
 10. Que compromissos entram no calendário além de entregas, materiais e feiras (pagamentos, reuniões, prazos de candidatura)?
 11. Querem receber lembretes (email ou notificação) ou basta o painel «Esta semana»?
 12. Interessa sincronizar o calendário com o Google Calendar já no início?
+
+
+- GERENCIAR SITE (CMS);
+- CRIAR UM PDV;

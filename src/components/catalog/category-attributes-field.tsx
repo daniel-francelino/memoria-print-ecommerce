@@ -25,17 +25,16 @@ import {
   Plus,
   Trash2,
   X,
-  type LucideIcon,
 } from "lucide-react";
 import { useState, type KeyboardEvent, type ReactNode } from "react";
 
 import { ActiveStatusBadge } from "@/components/admin/active-status-badge";
 import { Field } from "@/components/admin/auth-shell";
+import { IconButton } from "@/components/admin/icon-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   MAX_ATTRIBUTES,
   type AttributeValues,
@@ -258,19 +257,19 @@ function AttributeCard({
 
           {canEdit ? (
             <div className="flex flex-wrap gap-1">
-              <IconAction
+              <IconButton
                 label="Nova opção"
                 icon={Plus}
                 disabled={locked || addingOption}
                 onClick={() => setAddingOption(true)}
               />
-              <IconAction
+              <IconButton
                 label="Editar atributo"
                 icon={Pencil}
                 disabled={locked}
                 onClick={() => setEditing(true)}
               />
-              <IconAction
+              <IconButton
                 label={inactive ? "Reativar atributo" : "Inativar atributo"}
                 icon={inactive ? CircleCheck : CircleOff}
                 disabled={locked}
@@ -278,7 +277,7 @@ function AttributeCard({
                   draft.updateAttribute(attribute.key, { status: inactive ? "active" : "inactive" })
                 }
               />
-              <IconAction
+              <IconButton
                 label="Remover atributo"
                 icon={Trash2}
                 destructive
@@ -421,13 +420,13 @@ function OptionRow({
 
       {canEdit ? (
         <span className="flex flex-wrap gap-1">
-          <IconAction
+          <IconButton
             label="Editar opção"
             icon={Pencil}
             disabled={locked}
             onClick={() => setEditing(true)}
           />
-          <IconAction
+          <IconButton
             label={inactive ? "Reativar opção" : "Inativar opção"}
             icon={inactive ? CircleCheck : CircleOff}
             disabled={locked}
@@ -437,7 +436,7 @@ function OptionRow({
               })
             }
           />
-          <IconAction
+          <IconButton
             label="Remover opção"
             icon={Trash2}
             destructive
@@ -447,41 +446,6 @@ function OptionRow({
         </span>
       ) : null}
     </li>
-  );
-}
-
-function IconAction({
-  label,
-  icon: Icon,
-  onClick,
-  disabled = false,
-  destructive = false,
-}: {
-  label: string;
-  icon: LucideIcon;
-  onClick: () => void;
-  disabled?: boolean | undefined;
-  destructive?: boolean;
-}) {
-  return (
-    <TooltipProvider delayDuration={250}>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label={label}
-            disabled={disabled}
-            className={destructive ? "text-destructive hover:text-destructive" : undefined}
-            onClick={onClick}
-          >
-            <Icon aria-hidden="true" />
-          </Button>
-        </TooltipTrigger>
-        <TooltipContent>{label}</TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
   );
 }
 
