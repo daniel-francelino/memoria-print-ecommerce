@@ -6,7 +6,8 @@
       "Bash(sed -n 1,80p \"src/routes/admin/_app/stock/\\\\$stockItemId.tsx\" && sed -n 1,40p src/lib/auth/guards.ts)",
       "Read(//c/Users/daniel.francelino/Desktop/projects_study/memoria-print/src/routes/admin/_app/stock/**)",
       "Read(//c/Users/DANIEL~1.FRA/AppData/Local/Temp/claude/c--Users-daniel-francelino-Desktop-projects-study-memoria-print/7af211d0-01ff-40c8-a470-3a2a6fae1855/scratchpad/**)",
-      "Bash(node sqltest10.mjs)"
+      "Bash(node sqltest10.mjs)",
+      "Bash(npx tsc *)"
     ]
   }
 }

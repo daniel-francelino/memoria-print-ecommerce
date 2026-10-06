@@ -66,6 +66,27 @@ export const saveOptionSchema = optionFormSchema.extend({
   attributeId: id,
 });
 
+/** Whole attribute tree of a category, in display order; `id: null` marks new rows. */
+export const saveStructureSchema = z.object({
+  categoryId: id,
+  attributes: z
+    .array(
+      attributeFormSchema.extend({
+        id: id.nullable(),
+        status: z.enum(["active", "inactive"]),
+        options: z
+          .array(
+            optionFormSchema.extend({
+              id: id.nullable(),
+              status: z.enum(["active", "inactive"]),
+            }),
+          )
+          .max(100),
+      }),
+    )
+    .max(6),
+});
+
 export const setStatusSchema = z.object({ id, status: z.enum(["active", "inactive"]) });
 export const idSchema = z.object({ id });
 export const moveSchema = z.object({

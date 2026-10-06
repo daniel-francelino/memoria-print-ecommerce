@@ -17,7 +17,6 @@ import { ListToolbar, listFailure } from "@/components/admin/list-content";
 import { PageHeader } from "@/components/admin/page-header";
 import { ProductForm } from "@/components/catalog/product-form";
 import { MediaThumb } from "@/components/media/media-thumb";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -46,11 +45,7 @@ import {
   listProductFormOptions,
   listProducts,
 } from "@/lib/catalog/products.functions";
-import {
-  offerLabels,
-  type Offer,
-  type ProductListItem,
-} from "@/lib/catalog/types";
+import { offerLabels, type Offer, type ProductListItem } from "@/lib/catalog/types";
 import { formatMoney } from "@/lib/format";
 import { getProductThumbs } from "@/lib/media/links.functions";
 
@@ -305,8 +300,7 @@ function ProductsPage() {
     {
       id: "status",
       label: "Estado",
-      cell: (product) =>
-        <ProductStatusBadge status={product.status} />,
+      cell: (product) => <ProductStatusBadge status={product.status} />,
     },
   ];
 

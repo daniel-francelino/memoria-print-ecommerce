@@ -8,7 +8,6 @@ import { ActiveStatusBadge } from "@/components/admin/active-status-badge";
 import { PageHeader } from "@/components/admin/page-header";
 import { PageSkeleton } from "@/components/admin/skeletons";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
-import { AttributesPanel } from "@/components/catalog/attributes-panel";
 import { CategoryForm } from "@/components/catalog/category-form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -81,14 +80,7 @@ function CategoryDetails({ category }: { category: CategoryDetail }) {
   const canUpdate = can(auth, "categories.update");
 
   return (
-    <div className="space-y-8">
-      <CategoryForm category={category} readOnly={!canUpdate} />
-      <AttributesPanel
-        categoryId={category.id}
-        attributes={category.attributes}
-        canEdit={canUpdate}
-      />
-    </div>
+    <CategoryForm category={category} attributes={category.attributes} readOnly={!canUpdate} />
   );
 }
 

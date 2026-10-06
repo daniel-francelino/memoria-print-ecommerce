@@ -4,24 +4,34 @@ import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { Field, FormError } from "@/components/admin/auth-shell";
+import { CategoryAttributesField } from "@/components/catalog/category-attributes-field";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { useCategoryAttributes } from "@/hooks/use-category-attributes";
 import { useFormSubmit } from "@/hooks/use-form-submit";
 import { bypassUnsavedGuard, useUnsavedChanges } from "@/hooks/use-unsaved-changes";
-import { createCategory, updateCategory } from "@/lib/catalog/categories.functions";
+import {
+  createCategory,
+  saveCategoryStructure,
+  updateCategory,
+} from "@/lib/catalog/categories.functions";
 import { categoryFormSchema } from "@/lib/catalog/schemas";
+import type { Attribute } from "@/lib/catalog/types";
 
 /** Name and description of a category; creates when there is no `category`, edits otherwise. */
 export function CategoryForm({
   category,
   readOnly = false,
+  attributes,
   onSaved,
   onStateChange,
   id,
 }: {
   category?: { id: string; name: string; description: string | null };
   readOnly?: boolean;
+  /** Attributes of the category; when given, they are edited together with the form. */
+  attributes?: Attribute[];
   onSaved?: () => void | Promise<void>;
   onStateChange?: (state: { dirty: boolean; busy: boolean }) => void;
   /** Lets a panel footer submit this form without duplicating the primary action. */
@@ -32,8 +42,12 @@ export function CategoryForm({
   const [name, setName] = useState(category?.name ?? "");
   const [description, setDescription] = useState(category?.description ?? "");
 
+  const attributesDraft = useCategoryAttributes(attributes ?? []);
+
   const dirty =
-    name.trim() !== (category?.name ?? "") || description.trim() !== (category?.description ?? "");
+    attributesDraft.dirty ||
+    name.trim() !== (category?.name ?? "") ||
+    description.trim() !== (category?.description ?? "");
   useUnsavedChanges(dirty);
   useEffect(() => {
     onStateChange?.({ dirty, busy: form.busy });
@@ -50,6 +64,21 @@ export function CategoryForm({
     }
   }
 
+  async function saveAll(values: { id: string; name: string; description?: string | undefined }) {
+    const saved = await save(values);
+    if (!saved.ok || !attributes || !attributesDraft.dirty) return saved;
+    try {
+      return await saveCategoryStructure({
+        data: { categoryId: values.id, attributes: attributesDraft.payload },
+      });
+    } catch {
+      return {
+        ok: false as const,
+        message: "Não foi possível guardar os atributos. Verifique a ligação e tente novamente.",
+      };
+    }
+  }
+
   function onSubmit(event: FormEvent) {
     event.preventDefault();
     const values = { name, description };
@@ -58,7 +87,7 @@ export function CategoryForm({
       void form.submit(
         categoryFormSchema,
         values,
-        (data) => save({ ...data, id: category.id }),
+        (data) => saveAll({ ...data, id: category.id }),
         async () => {
           toast.success("Categoria guardada.");
           if (onSaved) {
@@ -101,7 +130,13 @@ export function CategoryForm({
   }
 
   return (
-    <form id={id} ref={form.formRef} onSubmit={onSubmit} noValidate className="space-y-4">
+    <form
+      id={id}
+      ref={form.formRef}
+      onSubmit={onSubmit}
+      noValidate
+      className={id ? "space-y-4" : "space-y-4 rounded-2xl border border-border bg-card p-5"}
+    >
       <Field
         id="category-name"
         label="Nome"
@@ -134,6 +169,10 @@ export function CategoryForm({
           {form.errors["description"] ?? `${description.length}/200 caracteres`}
         </p>
       </div>
+
+      {category && attributes ? (
+        <CategoryAttributesField draft={attributesDraft} canEdit={!readOnly} disabled={form.busy} />
+      ) : null}
 
       <FormError message={form.error} />
       {!id && !readOnly ? (

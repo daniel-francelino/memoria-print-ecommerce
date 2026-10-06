@@ -9,6 +9,7 @@ import {
   listCategoriesSchema,
   moveSchema,
   reorderSchema,
+  saveStructureSchema,
   saveAttributeSchema,
   saveOptionSchema,
   setStatusSchema,
@@ -421,6 +422,109 @@ export const reorderItems = createServerFn({ method: "POST" })
         .eq("id", id)
         .eq(parentColumn, data.parentId);
       if (updateError) return fail(updateError);
+    }
+    return { ok: true };
+  });
+
+/**
+ * Applies the whole attribute tree of a category at once: removes what is gone, updates what
+ * exists, creates what is new and stores the submitted order.
+ */
+export const saveCategoryStructure = createServerFn({ method: "POST" })
+  .validator(saveStructureSchema)
+  .handler(async ({ data }): Promise<Result> => {
+    const caller = await requireActionServer("categories.update");
+    if (!caller) return denied;
+    const db = caller.supabase;
+    const partial = "Algumas alterações aos atributos podem já ter sido guardadas. ";
+
+    const { data: current, error: loadError } = await db
+      .from("product_attributes")
+      .select("id, name, product_attribute_options(id, name)")
+      .eq("category_id", data.categoryId);
+    if (loadError) return fail(loadError, "Não foi possível carregar os atributos.");
+
+    type Existing = {
+      id: string;
+      name: string;
+      product_attribute_options: { id: string; name: string }[];
+    };
+    const existing = current as unknown as Existing[];
+    const keptAttributes = new Set(data.attributes.flatMap((item) => (item.id ? [item.id] : [])));
+    const keptOptions = new Set(
+      data.attributes.flatMap((item) => item.options.flatMap((o) => (o.id ? [o.id] : []))),
+    );
+
+    // Removals first, so names and codes freed by them can be reused below.
+    for (const attribute of existing) {
+      if (!keptAttributes.has(attribute.id)) continue;
+      for (const option of attribute.product_attribute_options) {
+        if (keptOptions.has(option.id)) continue;
+        const { error } = await db.from("product_attribute_options").delete().eq("id", option.id);
+        if (error) {
+          return fail(
+            error,
+            `${partial}Não foi possível eliminar a opção «${option.name}». Se já foi usada em variações, inative-a.`,
+          );
+        }
+      }
+    }
+    for (const attribute of existing) {
+      if (keptAttributes.has(attribute.id)) continue;
+      const { error } = await db.from("product_attributes").delete().eq("id", attribute.id);
+      if (error) {
+        return fail(
+          error,
+          `${partial}Não foi possível eliminar o atributo «${attribute.name}». Se já foi usado em variações, inative-o.`,
+        );
+      }
+    }
+
+    for (const [index, attribute] of data.attributes.entries()) {
+      const values = {
+        name: attribute.name,
+        required: attribute.required,
+        status: attribute.status,
+        sort_order: index + 1,
+      };
+      let attributeId = attribute.id;
+      if (attributeId) {
+        const { error } = await db.from("product_attributes").update(values).eq("id", attributeId);
+        if (error)
+          return fail(
+            error,
+            partial + "Não foi possível guardar o atributo «" + attribute.name + "».",
+          );
+      } else {
+        const { data: row, error } = await db
+          .from("product_attributes")
+          .insert({ ...values, category_id: data.categoryId })
+          .select("id")
+          .single();
+        if (error)
+          return fail(
+            error,
+            partial + "Não foi possível criar o atributo «" + attribute.name + "».",
+          );
+        attributeId = row.id as string;
+      }
+
+      for (const [position, option] of attribute.options.entries()) {
+        const optionValues = {
+          name: option.name,
+          short_code: option.shortCode ?? null,
+          swatch: option.swatch ?? null,
+          status: option.status,
+          sort_order: position + 1,
+        };
+        const { error } = option.id
+          ? await db.from("product_attribute_options").update(optionValues).eq("id", option.id)
+          : await db
+              .from("product_attribute_options")
+              .insert({ ...optionValues, attribute_id: attributeId });
+        if (error)
+          return fail(error, partial + "Não foi possível guardar a opção «" + option.name + "».");
+      }
     }
     return { ok: true };
   });
