@@ -4,6 +4,7 @@ import {
   Boxes,
   Calculator,
   ClipboardList,
+  Clapperboard,
   Contact,
   Folders,
   HandCoins,
@@ -66,7 +67,7 @@ export const navigation: NavSection[] = [
       { title: "Variações", icon: Boxes, to: "/admin/variants", action: "variants.view" },
       {
         title: "Multimédia",
-        icon: Images,
+        icon: Clapperboard,
         children: [
           {
             title: "Biblioteca",
