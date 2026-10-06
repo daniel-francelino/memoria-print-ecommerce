@@ -1,7 +1,17 @@
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  DndContext,
+  DragOverlay,
+  PointerSensor,
+  TouchSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+  type DragStartEvent,
+} from "@dnd-kit/core";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
-  ChevronRight,
+  BrushCleaning,
   Folder,
   FolderInput,
   FolderPlus,
@@ -15,11 +25,14 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
+import { IconButton } from "@/components/admin/icon-button";
 import { EmptyState } from "@/components/admin/empty-state";
 import { ListFilters } from "@/components/admin/list-filters";
 import { ListToolbar } from "@/components/admin/list-content";
 import { PageHeader } from "@/components/admin/page-header";
 import { PaginationBar } from "@/components/admin/pagination-bar";
+import { DraggableAsset, FolderDropZone } from "@/components/media/media-dnd";
+import { parseAssetDrag, parseFolderDrop } from "@/lib/media/dnd-ids";
 import { FolderTile, FolderTrail } from "@/components/media/media-folder-parts";
 import { MediaThumb } from "@/components/media/media-thumb";
 import { UploadPanel } from "@/components/media/upload-panel";
@@ -59,7 +72,13 @@ import {
   moveMedia,
   renameMediaFolder,
 } from "@/lib/media/media.functions";
-import { folderPath, folderTrail, mediaStatusLabels, type MediaFolder } from "@/lib/media/types";
+import {
+  folderPath,
+  folderTrail,
+  mediaStatusLabels,
+  type MediaFolder,
+  type MediaItem,
+} from "@/lib/media/types";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/admin/_app/media/")({
@@ -174,6 +193,42 @@ function MediaPage() {
   }
 
   const items = data?.ok ? data.rows : [];
+
+  // Drag images onto a folder (or a breadcrumb) to move them; a selected image takes the whole
+  // selection along.
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 5 } }),
+  );
+  const [dragging, setDragging] = useState<{ ids: string[]; item: MediaItem } | null>(null);
+
+  function onDragStart({ active }: DragStartEvent) {
+    const assetId = parseAssetDrag(String(active.id));
+    const item = items.find((row) => row.id === assetId);
+    if (!assetId || !item) return;
+    setDragging({ ids: selected.includes(assetId) ? selected : [assetId], item });
+  }
+
+  async function onDragEnd({ over }: DragEndEvent) {
+    const moving = dragging;
+    setDragging(null);
+    const target = over ? parseFolderDrop(String(over.id)) : undefined;
+    if (!moving || target === undefined || target === (current?.id ?? null)) return;
+
+    const result = await moveMedia({ data: { assetIds: moving.ids, folderId: target } });
+    if (!result.ok) {
+      toast.error(result.message);
+      return;
+    }
+    const name = target ? (folders.find((folder) => folder.id === target)?.name ?? "") : "";
+    toast.success(
+      `${moving.ids.length === 1 ? "Imagem movida" : `${moving.ids.length} imagens movidas`} para ${
+        target ? `«${name}»` : "a raiz da biblioteca"
+      }.`,
+    );
+    setSelected([]);
+    await refreshAll();
+  }
   const pageIds = items.map((item) => item.id);
   const allSelected = pageIds.length > 0 && pageIds.every((id) => selected.includes(id));
   const toggle = (id: string, checked: boolean) =>
@@ -189,29 +244,20 @@ function MediaPage() {
         breadcrumbs={[{ label: "Catálogo" }, { label: "Multimédia" }]}
         actions={
           <>
+            {canDelete ? (
+              <IconButton
+                variant="outline"
+                label="Limpar uploads abandonados"
+                icon={BrushCleaning}
+                disabled={cleaning}
+                onClick={() => setConfirmCleanup(true)}
+              />
+            ) : null}
             {canUpdate ? (
               <Button variant="outline" onClick={() => setFolderDialog({ mode: "create" })}>
                 <FolderPlus aria-hidden="true" />
                 Nova pasta
               </Button>
-            ) : null}
-            {canDelete ? (
-              <TooltipProvider delayDuration={0}>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      aria-label="Limpar uploads abandonados"
-                      disabled={cleaning}
-                      onClick={() => setConfirmCleanup(true)}
-                    >
-                      <Trash2 aria-hidden="true" />
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>Limpar uploads abandonados</TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
             ) : null}
             {can(auth, "media.upload") ? (
               <Button onClick={() => setUploading(true)}>
@@ -335,186 +381,220 @@ function MediaPage() {
         }
       />
 
-      <section
-        aria-label="Imagens"
-        className="flex flex-1 flex-col gap-4 rounded-2xl border border-border bg-muted/40 p-4 sm:p-5"
+      <DndContext
+        sensors={sensors}
+        onDragStart={onDragStart}
+        onDragEnd={(event) => void onDragEnd(event)}
+        onDragCancel={() => setDragging(null)}
       >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <FolderTrail trail={trail} searching={searching} onOpen={openFolder} />
+        <section
+          aria-label="Imagens"
+          className="flex flex-1 flex-col gap-4 rounded-2xl border border-border bg-muted/40 p-4 sm:p-5"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <FolderTrail
+              trail={trail}
+              searching={searching}
+              onOpen={openFolder}
+              droppable={canUpdate}
+            />
 
-          {canUpdate && items.length > 0 ? (
-            <div className="flex flex-wrap items-center gap-2 text-sm">
-              <label className="flex items-center gap-2 text-muted-foreground">
-                <Checkbox
-                  checked={allSelected}
-                  onCheckedChange={(checked) =>
-                    setSelected((currentIds) =>
-                      checked === true
-                        ? [...new Set([...currentIds, ...pageIds])]
-                        : currentIds.filter((id) => !pageIds.includes(id)),
-                    )
-                  }
-                  aria-label="Selecionar todas as imagens desta página"
-                />
-                Selecionar página
-              </label>
-              {selected.length > 0 ? (
-                <>
-                  <span className="text-foreground">{selected.length} selecionada(s)</span>
-                  <Button size="sm" onClick={() => setMoving(true)}>
-                    <FolderInput aria-hidden="true" />
-                    Mover para…
-                  </Button>
-                  <Button size="sm" variant="ghost" onClick={() => setSelected([])}>
-                    Limpar
-                  </Button>
-                </>
+            {canUpdate && items.length > 0 ? (
+              <div className="flex flex-wrap items-center gap-2 text-sm">
+                <label className="flex items-center gap-2 text-muted-foreground">
+                  <Checkbox
+                    checked={allSelected}
+                    onCheckedChange={(checked) =>
+                      setSelected((currentIds) =>
+                        checked === true
+                          ? [...new Set([...currentIds, ...pageIds])]
+                          : currentIds.filter((id) => !pageIds.includes(id)),
+                      )
+                    }
+                    aria-label="Selecionar todas as imagens desta página"
+                  />
+                  Selecionar página
+                </label>
+                {selected.length > 0 ? (
+                  <>
+                    <span className="text-foreground">{selected.length} selecionada(s)</span>
+                    <Button size="sm" onClick={() => setMoving(true)}>
+                      <FolderInput aria-hidden="true" />
+                      Mover para…
+                    </Button>
+                    <Button size="sm" variant="ghost" onClick={() => setSelected([])}>
+                      Limpar
+                    </Button>
+                  </>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+
+          {!searching && children.length > 0 ? (
+            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+              {children.map((folder) => (
+                <li key={folder.id} className="group relative">
+                  {canUpdate ? (
+                    <FolderDropZone folderId={folder.id}>
+                      <FolderTile folder={folder} onOpen={() => openFolder(folder.id)} />
+                    </FolderDropZone>
+                  ) : (
+                    <FolderTile folder={folder} onOpen={() => openFolder(folder.id)} />
+                  )}
+                  {canUpdate || canDelete ? (
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="absolute right-1 top-1 size-8"
+                          aria-label={`Ações da pasta ${folder.name}`}
+                        >
+                          <MoreHorizontal aria-hidden="true" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        {canUpdate ? (
+                          <DropdownMenuItem
+                            onSelect={() => setFolderDialog({ mode: "rename", folder })}
+                          >
+                            <Pencil className="size-4" aria-hidden="true" />
+                            Renomear
+                          </DropdownMenuItem>
+                        ) : null}
+                        {canDelete ? (
+                          <DropdownMenuItem
+                            className="text-destructive focus:text-destructive"
+                            onSelect={() => setRemovingFolder(folder)}
+                          >
+                            <Trash2 className="size-4" aria-hidden="true" />
+                            Eliminar
+                          </DropdownMenuItem>
+                        ) : null}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+
+          {isLoading ? (
+            <ul
+              className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6"
+              role="status"
+              aria-label="A carregar"
+            >
+              {Array.from({ length: 12 }, (_, index) => (
+                <li key={index}>
+                  <Skeleton className="aspect-square w-full rounded-lg" />
+                </li>
+              ))}
+            </ul>
+          ) : !data || !data.ok ? (
+            <EmptyState
+              icon={Images}
+              title="Não foi possível carregar a biblioteca"
+              description={
+                data?.ok === false ? data.message : "Verifique a ligação e tente de novo."
+              }
+              action={<Button onClick={() => void refetch()}>Tentar novamente</Button>}
+            />
+          ) : items.length === 0 ? (
+            children.length > 0 && !searching ? (
+              <p className="py-6 text-center text-sm text-muted-foreground">
+                Sem imagens diretamente nesta pasta. Abra uma subpasta ou carregue imagens.
+              </p>
+            ) : (
+              <EmptyState
+                icon={Images}
+                title={
+                  searching
+                    ? "Nenhum resultado"
+                    : current
+                      ? "A pasta está vazia"
+                      : "A biblioteca está vazia"
+                }
+                description={
+                  searching
+                    ? "Tente outro termo ou outro separador."
+                    : current
+                      ? "Carregue imagens aqui ou mova-as de outra pasta."
+                      : "Carregue as primeiras imagens para as poder usar nos produtos."
+                }
+              />
+            )
+          ) : (
+            <ul
+              className={cn(
+                "grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6",
+                isFetching && "opacity-70 transition-opacity",
+              )}
+            >
+              {items.map((item) => (
+                <li key={item.id} className="group relative">
+                  <DraggableAsset assetId={item.id} disabled={!canUpdate}>
+                    <Link
+                      to="/admin/media/$assetId"
+                      params={{ assetId: item.id }}
+                      className="block overflow-hidden rounded-lg border border-border bg-card transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <MediaThumb
+                        url={item.version?.thumbUrl}
+                        alt=""
+                        className="aspect-square w-full"
+                      />
+                      <span className="block space-y-0.5 px-2 py-1.5">
+                        <span className="block truncate text-sm text-foreground">{item.title}</span>
+                        <span className="flex items-center justify-between gap-1 text-xs text-muted-foreground">
+                          <span>{item.version ? formatBytes(item.version.sizeBytes) : ""}</span>
+                          {item.status !== "active" ? (
+                            <Badge variant="outline">{mediaStatusLabels[item.status]}</Badge>
+                          ) : null}
+                        </span>
+                      </span>
+                    </Link>
+                    {canUpdate ? (
+                      <Checkbox
+                        className="absolute left-2 top-2 size-5 rounded-sm border-2 bg-background"
+                        checked={selected.includes(item.id)}
+                        onCheckedChange={(checked) => toggle(item.id, checked === true)}
+                        aria-label={`Selecionar ${item.title}`}
+                      />
+                    ) : null}
+                  </DraggableAsset>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {data?.ok && data.total > 0 ? (
+            <div className="mt-auto pt-2">
+              <PaginationBar
+                page={list.page}
+                pageSize={PAGE_SIZE}
+                total={data.total}
+                onPageChange={list.setPage}
+                disabled={isFetching}
+              />
+            </div>
+          ) : null}
+        </section>
+        <DragOverlay dropAnimation={null}>
+          {dragging ? (
+            <div className="relative size-24 overflow-hidden rounded-lg border border-border bg-card shadow-lg">
+              <MediaThumb url={dragging.item.version?.thumbUrl} alt="" className="size-full" />
+              {dragging.ids.length > 1 ? (
+                <span className="absolute right-1 top-1 flex size-6 items-center justify-center rounded-full bg-primary text-xs font-medium text-primary-foreground">
+                  {dragging.ids.length}
+                </span>
               ) : null}
             </div>
           ) : null}
-        </div>
-
-        {!searching && children.length > 0 ? (
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-            {children.map((folder) => (
-              <li key={folder.id} className="group relative">
-                <FolderTile folder={folder} onOpen={() => openFolder(folder.id)} />
-                {canUpdate || canDelete ? (
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="absolute right-1 top-1 size-8"
-                        aria-label={`Ações da pasta ${folder.name}`}
-                      >
-                        <MoreHorizontal aria-hidden="true" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      {canUpdate ? (
-                        <DropdownMenuItem
-                          onSelect={() => setFolderDialog({ mode: "rename", folder })}
-                        >
-                          <Pencil className="size-4" aria-hidden="true" />
-                          Renomear
-                        </DropdownMenuItem>
-                      ) : null}
-                      {canDelete ? (
-                        <DropdownMenuItem
-                          className="text-destructive focus:text-destructive"
-                          onSelect={() => setRemovingFolder(folder)}
-                        >
-                          <Trash2 className="size-4" aria-hidden="true" />
-                          Eliminar
-                        </DropdownMenuItem>
-                      ) : null}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        ) : null}
-
-        {isLoading ? (
-          <ul
-            className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6"
-            role="status"
-            aria-label="A carregar"
-          >
-            {Array.from({ length: 12 }, (_, index) => (
-              <li key={index}>
-                <Skeleton className="aspect-square w-full rounded-lg" />
-              </li>
-            ))}
-          </ul>
-        ) : !data || !data.ok ? (
-          <EmptyState
-            icon={Images}
-            title="Não foi possível carregar a biblioteca"
-            description={data?.ok === false ? data.message : "Verifique a ligação e tente de novo."}
-            action={<Button onClick={() => void refetch()}>Tentar novamente</Button>}
-          />
-        ) : items.length === 0 ? (
-          children.length > 0 && !searching ? (
-            <p className="py-6 text-center text-sm text-muted-foreground">
-              Sem imagens diretamente nesta pasta. Abra uma subpasta ou carregue imagens.
-            </p>
-          ) : (
-            <EmptyState
-              icon={Images}
-              title={
-                searching
-                  ? "Nenhum resultado"
-                  : current
-                    ? "A pasta está vazia"
-                    : "A biblioteca está vazia"
-              }
-              description={
-                searching
-                  ? "Tente outro termo ou outro separador."
-                  : current
-                    ? "Carregue imagens aqui ou mova-as de outra pasta."
-                    : "Carregue as primeiras imagens para as poder usar nos produtos."
-              }
-            />
-          )
-        ) : (
-          <ul
-            className={cn(
-              "grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6",
-              isFetching && "opacity-70 transition-opacity",
-            )}
-          >
-            {items.map((item) => (
-              <li key={item.id} className="group relative">
-                <Link
-                  to="/admin/media/$assetId"
-                  params={{ assetId: item.id }}
-                  className="block overflow-hidden rounded-lg border border-border bg-card transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <MediaThumb
-                    url={item.version?.thumbUrl}
-                    alt=""
-                    className="aspect-square w-full"
-                  />
-                  <span className="block space-y-0.5 px-2 py-1.5">
-                    <span className="block truncate text-sm text-foreground">{item.title}</span>
-                    <span className="flex items-center justify-between gap-1 text-xs text-muted-foreground">
-                      <span>{item.version ? formatBytes(item.version.sizeBytes) : ""}</span>
-                      {item.status !== "active" ? (
-                        <Badge variant="outline">{mediaStatusLabels[item.status]}</Badge>
-                      ) : null}
-                    </span>
-                  </span>
-                </Link>
-                {canUpdate ? (
-                  <Checkbox
-                    className="absolute left-2 top-2 size-5 rounded-sm border-2 bg-background"
-                    checked={selected.includes(item.id)}
-                    onCheckedChange={(checked) => toggle(item.id, checked === true)}
-                    aria-label={`Selecionar ${item.title}`}
-                  />
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {data?.ok && data.total > 0 ? (
-          <div className="mt-auto pt-2">
-            <PaginationBar
-              page={list.page}
-              pageSize={PAGE_SIZE}
-              total={data.total}
-              onPageChange={list.setPage}
-              disabled={isFetching}
-            />
-          </div>
-        ) : null}
-      </section>
+        </DragOverlay>
+      </DndContext>
     </div>
   );
 }
