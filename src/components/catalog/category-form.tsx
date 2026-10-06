@@ -137,10 +137,12 @@ export function CategoryForm({
 
       <FormError message={form.error} />
       {!id && !readOnly ? (
-        <Button type="submit" disabled={form.busy || (!!category && !dirty)}>
-          <Save aria-hidden="true" />
-          {form.busy ? "A salvar…" : "Salvar"}
-        </Button>
+        <div className="flex justify-end">
+          <Button type="submit" disabled={form.busy || (!!category && !dirty)}>
+            <Save aria-hidden="true" />
+            {form.busy ? "A salvar…" : "Salvar"}
+          </Button>
+        </div>
       ) : null}
     </form>
   );

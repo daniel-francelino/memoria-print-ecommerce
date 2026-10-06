@@ -6,6 +6,7 @@ import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { EmptyState } from "@/components/admin/empty-state";
 import { PageHeader } from "@/components/admin/page-header";
 import { PageSkeleton } from "@/components/admin/skeletons";
+import { ProductStatusBadge } from "@/components/admin/product-status-badge";
 import { ProductForm } from "@/components/catalog/product-form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -21,7 +22,6 @@ import {
 } from "@/lib/catalog/products.functions";
 import {
   activeStatusLabels,
-  productStatusLabels,
   supplyLabels,
   type Product,
   type ProductStatus,
@@ -97,7 +97,7 @@ function ProductPage() {
           { label: "Produtos", to: "/admin/products" },
           { label: product.name },
         ]}
-        actions={<Badge variant="outline">{productStatusLabels[product.status]}</Badge>}
+        actions={<ProductStatusBadge status={product.status} />}
       />
 
       {warnings.length > 0 ? (

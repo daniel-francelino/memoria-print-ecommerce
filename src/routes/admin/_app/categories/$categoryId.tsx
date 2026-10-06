@@ -129,7 +129,7 @@ function CategoryStatusAction({ category }: { category: CategoryDetail }) {
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
-              variant="ghost"
+              variant="outline"
               size="icon"
               aria-label={label}
               disabled={busy}

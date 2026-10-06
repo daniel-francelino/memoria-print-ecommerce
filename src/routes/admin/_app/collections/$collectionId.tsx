@@ -11,7 +11,6 @@ import { PageSkeleton } from "@/components/admin/skeletons";
 import { CollectionForm } from "@/components/catalog/collection-form";
 import { ImageSlot } from "@/components/media/image-slot";
 import { getCollectionCover, saveCollectionCover } from "@/lib/media/links.functions";
-import { CollectionProductsPanel } from "@/components/catalog/collection-products-panel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -102,15 +101,11 @@ function CollectionPage() {
         }
       />
 
-      <CollectionForm collection={collection} readOnly={!can(auth, "collections.update")} />
-
-      <CollectionProductsPanel
-        collectionId={collection.id}
-        collectionName={collection.name}
-        collectionActive={collection.status === "active"}
-        products={products}
-        canSeeProducts={canSeeProducts}
-        canAssign={can(auth, "collections.update") && can(auth, "products.update")}
+      <CollectionForm
+        collection={collection}
+        readOnly={!can(auth, "collections.update")}
+        products={{ items: products, visible: canSeeProducts }}
+        canAssignProducts={can(auth, "products.update")}
       />
     </div>
   );

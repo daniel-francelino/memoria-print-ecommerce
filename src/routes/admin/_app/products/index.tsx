@@ -4,7 +4,7 @@ import { Package, Pencil, Plus, Save, Trash2, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { ActiveStatusBadge } from "@/components/admin/active-status-badge";
+import { ProductStatusBadge } from "@/components/admin/product-status-badge";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import {
   DataTable,
@@ -48,7 +48,6 @@ import {
 } from "@/lib/catalog/products.functions";
 import {
   offerLabels,
-  productStatusLabels,
   type Offer,
   type ProductListItem,
 } from "@/lib/catalog/types";
@@ -307,11 +306,7 @@ function ProductsPage() {
       id: "status",
       label: "Estado",
       cell: (product) =>
-        product.status === "active" ? (
-          <ActiveStatusBadge status="active" label={productStatusLabels.active} />
-        ) : (
-          <Badge variant="outline">{productStatusLabels[product.status]}</Badge>
-        ),
+        <ProductStatusBadge status={product.status} />,
     },
   ];
 

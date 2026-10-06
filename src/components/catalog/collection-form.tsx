@@ -8,21 +8,41 @@ import { Button } from "@/components/ui/button";
 import { DatePickerField } from "@/components/ui/date-picker-field";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { CollectionProductsField } from "@/components/catalog/collection-products-field";
+import {
+  useCollectionProducts,
+  type CollectionProductItem,
+} from "@/hooks/use-collection-products";
 import { useFormSubmit } from "@/hooks/use-form-submit";
 import { bypassUnsavedGuard, useUnsavedChanges } from "@/hooks/use-unsaved-changes";
-import { createCollection, updateCollection } from "@/lib/catalog/collections.functions";
+import {
+  assignProducts,
+  createCollection,
+  updateCollection,
+} from "@/lib/catalog/collections.functions";
 import { collectionFormSchema } from "@/lib/catalog/schemas";
 
 /** Name, description and launch date of a collection; creates when there is no `collection`. */
 export function CollectionForm({
   collection,
   readOnly = false,
+  products,
+  canAssignProducts = false,
   onSaved,
   onStateChange,
   id,
 }: {
-  collection?: { id: string; name: string; description: string | null; launchDate: string | null };
+  collection?: {
+    id: string;
+    name: string;
+    description: string | null;
+    launchDate: string | null;
+    status?: string;
+  };
   readOnly?: boolean;
+  /** Products of the collection; when given, they are edited together with the form. */
+  products?: { items: CollectionProductItem[]; visible: boolean };
+  canAssignProducts?: boolean;
   onSaved?: () => void | Promise<void>;
   onStateChange?: (state: { dirty: boolean; busy: boolean }) => void;
   id?: string;
@@ -33,7 +53,10 @@ export function CollectionForm({
   const [description, setDescription] = useState(collection?.description ?? "");
   const [launchDate, setLaunchDate] = useState(collection?.launchDate ?? "");
 
+  const productsDraft = useCollectionProducts(products?.items ?? []);
+
   const dirty =
+    productsDraft.dirty ||
     name.trim() !== (collection?.name ?? "") ||
     description.trim() !== (collection?.description ?? "") ||
     launchDate !== (collection?.launchDate ?? "");
@@ -41,6 +64,35 @@ export function CollectionForm({
   useEffect(() => {
     onStateChange?.({ dirty, busy: form.busy });
   }, [dirty, form.busy, onStateChange]);
+
+  async function saveProducts(
+    collectionId: string,
+    toAdd: CollectionProductItem[],
+    toRemove: CollectionProductItem[],
+  ) {
+    const batches = [
+      { mode: "add" as const, items: toAdd },
+      { mode: "remove" as const, items: toRemove },
+    ];
+    for (const { mode, items } of batches) {
+      for (let start = 0; start < items.length; start += 50) {
+        const result = await assignProducts({
+          data: {
+            collectionId,
+            mode,
+            productIds: items.slice(start, start + 50).map((item) => item.id),
+          },
+        });
+        if (!result.ok) {
+          return {
+            ok: false as const,
+            message: `Os dados da coleção foram guardados, mas os produtos não: ${result.message}`,
+          };
+        }
+      }
+    }
+    return { ok: true as const };
+  }
 
   function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -50,7 +102,11 @@ export function CollectionForm({
       void form.submit(
         collectionFormSchema,
         values,
-        (data) => updateCollection({ data: { ...data, id: collection.id } }),
+        async (data) => {
+          const saved = await updateCollection({ data: { ...data, id: collection.id } });
+          if (!saved.ok || !products?.visible) return saved;
+          return saveProducts(collection.id, productsDraft.toAdd, productsDraft.toRemove);
+        },
         async () => {
           toast.success("Coleção guardada.");
           if (onSaved) {
@@ -133,13 +189,30 @@ export function CollectionForm({
         onChange={setLaunchDate}
       />
 
+      {collection && products ? (
+        products.visible ? (
+          <CollectionProductsField
+            draft={productsDraft}
+            canAssign={canAssignProducts && !readOnly}
+            collectionActive={collection.status === "active"}
+            disabled={form.busy}
+          />
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            O seu perfil não inclui a consulta de produtos, por isso a lista não é apresentada.
+          </p>
+        )
+      ) : null}
+
       <FormError message={form.error} />
 
       {readOnly || id ? null : (
-        <Button type="submit" disabled={form.busy || (!!collection && !dirty)}>
-          <Save aria-hidden="true" />
-          {form.busy ? "A salvar…" : "Salvar"}
-        </Button>
+        <div className="flex justify-end">
+          <Button type="submit" disabled={form.busy || (!!collection && !dirty)}>
+            <Save aria-hidden="true" />
+            {form.busy ? "A salvar…" : "Salvar"}
+          </Button>
+        </div>
       )}
     </form>
   );

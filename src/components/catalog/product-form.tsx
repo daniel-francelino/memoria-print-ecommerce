@@ -352,9 +352,11 @@ export function ProductForm({
       <FormError message={form.error} />
 
       {readOnly || id ? null : (
-        <Button type="submit" disabled={form.busy || (!!product && !dirty)}>
-          {form.busy ? "A guardar…" : product ? "Guardar alterações" : "Criar produto"}
-        </Button>
+        <div className="flex justify-end">
+          <Button type="submit" disabled={form.busy || (!!product && !dirty)}>
+            {form.busy ? "A guardar…" : product ? "Guardar alterações" : "Criar produto"}
+          </Button>
+        </div>
       )}
     </form>
   );
