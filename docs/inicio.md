@@ -1,6 +1,6 @@
 # Início — painel de gestão
 
-> Especificação proposta, ainda não implementada. Convenções em [Módulos de gestão](modulos.md) e [Layout e padrões](admin-layout-and-standards.md). Fontes: [Encomendas](encomendas.md), [Pagamentos](pagamentos.md), [Stock](stock.md), [Feiras](feiras.md), [Vendas](vendas.md), [Custos](custos.md), [Relatórios](relatorios.md), [Notificações](notifications.md) e [Calendário](calendario.md).
+> Implementação das etapas 1 a 3 concluída (ver «Estado da implementação» no fim). Convenções em [Módulos de gestão](modulos.md) e [Layout e padrões](admin-layout-and-standards.md). Fontes: [Encomendas](encomendas.md), [Pagamentos](pagamentos.md), [Stock](stock.md), [Feiras](feiras.md), [Vendas](vendas.md), [Custos](custos.md), [Relatórios](relatorios.md), [Notificações](notifications.md) e [Calendário](calendario.md).
 
 ## 1. Ponto de partida
 
@@ -256,3 +256,19 @@ Retirar uma ação a um perfil retira o bloco na consulta seguinte. Operação v
 3. Querem que o Início mostre a **faturação de feiras** à parte, durante uma feira em curso?
 4. «Encomendas em rascunho antigas» e «Despesas em rascunho» são ruído ou ajudam? Se são ruído, ficam só na lista.
 5. Vale a pena um cartão «Clientes a contactar» (encomendas entregues há X dias sem nova compra)? Exigiria uma regra de negócio nova; deixei fora.
+
+## 11. Estado da implementação
+
+Implementado em `supabase/migrations/20261005001800_dashboard.sql` (funções `dashboard_focus_ids`, `dashboard_attention`, `dashboard_week`, `dashboard_pipeline` e `dashboard_start`; só leitura, sem tabelas), em `src/lib/dashboard/` e em `src/components/dashboard/`. A página é `src/routes/admin/_app/index.tsx`.
+
+- **Feito:**
+  - **Precisa de atenção:** entregas em atraso, encomendas bloqueadas, arte por aprovar, rascunhos de encomenda parados (14 dias), contas com prestação vencida, reembolsos por devolver, stock baixo (com o número de itens sem disponibilidade), feiras sem balanço, feiras próximas com preparação por fechar, rascunhos de despesa parados (7 dias) e pedidos de acesso. Cada cartão só existe com a ação de leitura da origem; sem nada a mostrar aparece «Tudo em dia».
+  - **Cartão e lista dizem o mesmo:** a função `dashboard_focus_ids` define cada situação uma única vez; o cartão conta esses ids e a lista de destino filtra por eles (`?focus=` em Encomendas, Despesas e Feiras; `?overdue` e `?tab=to_refund` em Pagamentos; `?availability=` em Stock). A lista mostra um aviso «A mostrar só: …» com «Ver tudo».
+  - **Esta semana:** entregas, feiras, tarefas de preparação e vencimentos dos próximos 7 dias, com os atrasos primeiro, sem montantes (máximo de 15 linhas e o total).
+  - **Em curso:** encomendas abertas por estado e a feira a decorrer ou a seguir, com «Vender na banca» quando a feira está a decorrer.
+  - **Dinheiro e resultado do mês** e **Mais vendidos do mês:** usam `report_overview` e `report_top_items`, com a comparação do relatório. O resultado só aparece com `reports.view_profit` e `costs.view`, e «por apurar» quando faltam custos.
+  - **Atalhos** (no máximo 6, por permissão) e **Primeiros passos** (escondidos quando já existem vendas ou encomendas).
+  - Cada bloco carrega à parte, com esqueleto, erro com «Tentar novamente», atualização ao voltar ao separador e de 60 em 60 segundos.
+- **Diferenças em relação ao desenho:** o cartão «Custos por apurar» ficou de fora (o bloco de dinheiro já mostra a qualidade do custo e o relatório detalha). Os filtros `focus` limitam-se às primeiras 500 ocorrências por situação. O funil de encomendas liga à lista de encomendas em curso, sem filtro por estado.
+- **Por fazer:** bloco «Dados a completar» (etapa 4), painel por Calendário quando existir, filtro das encomendas por estado a partir do funil.
+- **Não testado:** a lógica SQL foi validada num Postgres local (PGlite), incluindo permissões por ação, mas o Supabase real e a interface no browser não foram testados.
