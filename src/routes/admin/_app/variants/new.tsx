@@ -1,14 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 
-import { EmptyState } from "@/components/admin/empty-state";
 import { PageHeader } from "@/components/admin/page-header";
+import { ResultGate } from "@/components/admin/result-gate";
 import { PageSkeleton } from "@/components/admin/skeletons";
 import { VariantForm } from "@/components/catalog/variant-form";
-import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
 import { useAuth } from "@/lib/auth/use-auth";
+import { variantMoneyAccess } from "@/lib/catalog/variant-permissions";
 import { listProductsForVariants } from "@/lib/catalog/variants.functions";
 
 export const Route = createFileRoute("/admin/_app/variants/new")({
@@ -23,7 +23,7 @@ export const Route = createFileRoute("/admin/_app/variants/new")({
 function NewVariantPage() {
   const products = Route.useLoaderData();
   const { productId } = Route.useSearch();
-  const auth = useAuth();
+  const { canEditPrice, canEditCost } = variantMoneyAccess(useAuth());
 
   return (
     <div className="mx-auto w-full max-w-2xl space-y-6">
@@ -36,25 +36,25 @@ function NewVariantPage() {
           { label: "Nova variação" },
         ]}
       />
-      {products.ok ? (
-        products.products.length === 0 ? (
-          <EmptyState
-            title="Ainda não há produtos"
-            description="Crie primeiro um produto; as variações pertencem sempre a um produto."
-          />
-        ) : (
+      <ResultGate
+        result={products}
+        isEmpty={(data) => data.products.length === 0}
+        empty={{
+          title: "Ainda não há produtos",
+          description: "Crie primeiro um produto; as variações pertencem sempre a um produto.",
+        }}
+      >
+        {(data) => (
           <VariantForm
             productId={productId}
-            products={products.products}
+            products={data.products}
             canEdit
-            canEditPrice={can(auth, "prices.update")}
-            canSeeCost={can(auth, "costs.view") && can(auth, "prices.update")}
-            canEditCost={can(auth, "costs.view") && can(auth, "prices.update")}
+            canEditPrice={canEditPrice}
+            canSeeCost={canEditCost}
+            canEditCost={canEditCost}
           />
-        )
-      ) : (
-        <EmptyState title="Não foi possível carregar o formulário" description={products.message} />
-      )}
+        )}
+      </ResultGate>
     </div>
   );
 }
