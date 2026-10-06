@@ -7,7 +7,14 @@ import type { ActiveStatus } from "@/lib/catalog/types";
 export function ActiveStatusBadge({ status, label }: { status: ActiveStatus; label: string }) {
   const Icon = status === "active" ? CircleCheck : CircleOff;
   return (
-    <Badge variant="outline" className="gap-1.5">
+    <Badge
+      variant="outline"
+      className={
+        status === "active"
+          ? "gap-1.5 border-cacto/40 bg-cacto/10 text-cacto"
+          : "gap-1.5 border-terracota/40 bg-terracota/10 text-terracota-escura"
+      }
+    >
       <Icon className="size-3" aria-hidden="true" />
       {label}
     </Badge>
