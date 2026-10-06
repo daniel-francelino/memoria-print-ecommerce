@@ -9,10 +9,7 @@ import { DatePickerField } from "@/components/ui/date-picker-field";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { CollectionProductsField } from "@/components/catalog/collection-products-field";
-import {
-  useCollectionProducts,
-  type CollectionProductItem,
-} from "@/hooks/use-collection-products";
+import { useCollectionProducts, type CollectionProductItem } from "@/hooks/use-collection-products";
 import { useFormSubmit } from "@/hooks/use-form-submit";
 import { bypassUnsavedGuard, useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import {

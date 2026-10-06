@@ -1,4 +1,5 @@
 import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
+import { Archive, ArchiveRestore, Check, PencilLine, Trash2, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -8,8 +9,8 @@ import { PageHeader } from "@/components/admin/page-header";
 import { PageSkeleton } from "@/components/admin/skeletons";
 import { ProductStatusBadge } from "@/components/admin/product-status-badge";
 import { ProductForm } from "@/components/catalog/product-form";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
@@ -20,16 +21,8 @@ import {
   listProductFormOptions,
   setProductStatus,
 } from "@/lib/catalog/products.functions";
-import {
-  activeStatusLabels,
-  supplyLabels,
-  type Product,
-  type ProductStatus,
-  type Variant,
-} from "@/lib/catalog/types";
+import { type Product, type ProductStatus, type Variant } from "@/lib/catalog/types";
 import { listVariants } from "@/lib/catalog/variants.functions";
-import { formatMoney } from "@/lib/format";
-import { ProductGallery } from "@/components/media/product-gallery";
 import { getProductGallery } from "@/lib/media/links.functions";
 
 export const Route = createFileRoute("/admin/_app/products/$productId")({
@@ -97,8 +90,17 @@ function ProductPage() {
           { label: "Produtos", to: "/admin/products" },
           { label: product.name },
         ]}
-        actions={<ProductStatusBadge status={product.status} />}
+        actions={
+          <>
+            <ProductStatusBadge status={product.status} />
+            <ProductStatusActions product={product} hasVariants={hasVariants} />
+          </>
+        }
       />
+
+      {product.status === "draft" && canUpdate && variants?.ok ? (
+        <ReadinessChecklist variants={variants.rows} />
+      ) : null}
 
       {warnings.length > 0 ? (
         <div
@@ -121,88 +123,41 @@ function ProductPage() {
         readOnly={!canUpdate}
         categoryLocked={categoryLocked}
         attributesLocked={hasVariants}
-      />
-
-      {gallery.ok ? (
-        <ProductGallery
-          key={product.id}
-          productId={product.id}
-          initial={gallery.images}
-          canEdit={canUpdate}
-          canPick={can(auth, "media.view")}
-        />
-      ) : null}
-
-      {variants ? (
-        <section aria-labelledby="product-variants" className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 id="product-variants" className="font-display text-xl text-foreground">
-                Variações
-              </h2>
-              <p className="text-sm text-muted-foreground">
-                O que se vende em concreto: cada combinação de opções, com SKU e preço.
-              </p>
-            </div>
-            {can(auth, "variants.create") && product.status !== "archived" ? (
-              <Button asChild variant="outline">
-                <Link to="/admin/variants/new" search={{ productId: product.id }}>
-                  Nova variação
-                </Link>
-              </Button>
-            ) : null}
-          </div>
-
-          {!variants.ok ? (
-            <p className="text-sm text-destructive">{variants.message}</p>
-          ) : variants.rows.length === 0 ? (
-            <p className="rounded-2xl border border-dashed border-border bg-card p-6 text-sm text-muted-foreground">
-              Este produto ainda não tem variações. Sem uma variação ativa não pode ser ativado.
-            </p>
-          ) : (
-            <ul className="space-y-2">
-              {variants.rows.map((variant) => (
-                <li key={variant.id}>
-                  <Link
-                    to="/admin/variants/$variantId"
-                    params={{ variantId: variant.id }}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-card px-4 py-3 text-sm transition-colors hover:bg-accent"
-                  >
-                    <span className="min-w-0">
-                      <span className="font-medium text-foreground">{variant.label}</span>
-                      <span className="ml-2 text-muted-foreground">{variant.sku}</span>
-                    </span>
-                    <span className="flex items-center gap-2">
-                      <span className="text-foreground">{formatMoney(variant.priceCents)}</span>
-                      <span className="text-muted-foreground">{supplyLabels[variant.supply]}</span>
-                      <Badge variant="outline">{activeStatusLabels[variant.status]}</Badge>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      ) : null}
-
-      <ProductStatusPanel
-        product={product}
-        hasVariants={hasVariants}
-        variants={variants?.ok ? variants.rows : null}
+        gallery={
+          gallery.ok
+            ? {
+                initial: gallery.images,
+                canEdit: canUpdate,
+                canPick: can(auth, "media.view"),
+              }
+            : undefined
+        }
+        variants={
+          variants?.ok
+            ? {
+                rows: variants.rows,
+                addAllowed: product.status !== "archived",
+                permissions: {
+                  canCreate: can(auth, "variants.create"),
+                  canManage: can(auth, "variants.delete"),
+                  canEditPrice: can(auth, "prices.update"),
+                  canSeeCost: can(auth, "costs.view"),
+                  canEditCost: can(auth, "costs.view") && can(auth, "prices.update"),
+                },
+              }
+            : undefined
+        }
       />
     </div>
   );
 }
 
-function ProductStatusPanel({
+function ProductStatusActions({
   product,
   hasVariants,
-  variants,
 }: {
   product: Product;
   hasVariants: boolean;
-  /** Variations of the product, when the user may see them. */
-  variants: Variant[] | null;
 }) {
   const auth = useAuth();
   const router = useRouter();
@@ -239,51 +194,66 @@ function ProductStatusPanel({
     return true;
   }
 
+  const actions: {
+    label: string;
+    icon: LucideIcon;
+    show: boolean;
+    onClick: () => void;
+  }[] = [
+    {
+      label: "Ativar produto",
+      icon: Check,
+      show: product.status === "draft" && canUpdate,
+      onClick: () => void change("active", "Produto ativado."),
+    },
+    {
+      label: "Voltar a rascunho",
+      icon: PencilLine,
+      show: product.status === "active" && canUpdate,
+      onClick: () => void change("draft", "Produto voltou a rascunho."),
+    },
+    {
+      label: "Reabrir como rascunho",
+      icon: ArchiveRestore,
+      show: product.status === "archived" && canDelete,
+      onClick: () => void change("draft", "Produto reaberto como rascunho."),
+    },
+    {
+      label: "Arquivar produto",
+      icon: Archive,
+      show: product.status !== "archived" && canDelete,
+      onClick: () => setConfirm("archive"),
+    },
+    {
+      label: "Eliminar produto",
+      icon: Trash2,
+      show: product.status === "draft" && canDelete && !hasVariants,
+      onClick: () => setConfirm("delete"),
+    },
+  ];
+
   return (
-    <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
-      <h2 className="font-display text-xl text-foreground">Estado do produto</h2>
-      <p className="text-sm text-muted-foreground">
-        {product.status === "draft"
-          ? "Em rascunho: ainda não pode ser vendido nem encomendado."
-          : product.status === "active"
-            ? "Ativo: disponível para novas vendas e encomendas."
-            : "Arquivado: não aceita novas vendas nem encomendas. O histórico mantém-se."}
-      </p>
-      {product.status === "draft" && variants ? <ReadinessChecklist variants={variants} /> : null}
-      <div className="flex flex-wrap gap-2">
-        {product.status === "draft" && canUpdate ? (
-          <Button disabled={busy} onClick={() => void change("active", "Produto ativado.")}>
-            Ativar produto
-          </Button>
-        ) : null}
-        {product.status === "active" && canUpdate ? (
-          <Button
-            variant="outline"
-            disabled={busy}
-            onClick={() => void change("draft", "Produto voltou a rascunho.")}
-          >
-            Voltar a rascunho
-          </Button>
-        ) : null}
-        {product.status === "archived" && canDelete ? (
-          <Button
-            disabled={busy}
-            onClick={() => void change("draft", "Produto reaberto como rascunho.")}
-          >
-            Reabrir como rascunho
-          </Button>
-        ) : null}
-        {product.status !== "archived" && canDelete ? (
-          <Button variant="outline" disabled={busy} onClick={() => setConfirm("archive")}>
-            Arquivar produto
-          </Button>
-        ) : null}
-        {product.status === "draft" && canDelete && !hasVariants ? (
-          <Button variant="outline" disabled={busy} onClick={() => setConfirm("delete")}>
-            Eliminar produto
-          </Button>
-        ) : null}
-      </div>
+    <>
+      <TooltipProvider delayDuration={0}>
+        {actions
+          .filter((action) => action.show)
+          .map(({ label, icon: Icon, onClick }) => (
+            <Tooltip key={label}>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  aria-label={label}
+                  disabled={busy}
+                  onClick={onClick}
+                >
+                  <Icon aria-hidden="true" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>{label}</TooltipContent>
+            </Tooltip>
+          ))}
+      </TooltipProvider>
 
       <ConfirmDialog
         open={confirm === "archive"}
@@ -310,7 +280,7 @@ function ProductStatusPanel({
         confirmLabel="Eliminar produto"
         onConfirm={remove}
       />
-    </section>
+    </>
   );
 }
 

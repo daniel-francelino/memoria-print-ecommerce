@@ -13,8 +13,10 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
+import { MediaThumb } from "@/components/media/media-thumb";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { useProductThumbs } from "@/hooks/use-product-thumbs";
 import type {
   CollectionProductItem,
   CollectionProductsDraft,
@@ -35,6 +37,7 @@ export function CollectionProductsField({
   disabled?: boolean | undefined;
 }) {
   const canAdd = canAssign && collectionActive;
+  const thumbs = useProductThumbs(draft.pickedIds);
 
   return (
     <section aria-labelledby="collection-products" className="space-y-3">
@@ -73,7 +76,7 @@ export function CollectionProductsField({
               className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-background px-3 py-2"
             >
               {row.product ? (
-                <PickedProduct product={row.product} />
+                <PickedProduct product={row.product} thumb={thumbs[row.product.id]} />
               ) : (
                 <ProductPicker
                   excludeIds={draft.pickedIds}
@@ -107,9 +110,16 @@ export function CollectionProductsField({
   );
 }
 
-function PickedProduct({ product }: { product: CollectionProductItem }) {
+function PickedProduct({
+  product,
+  thumb,
+}: {
+  product: CollectionProductItem;
+  thumb: string | undefined;
+}) {
   return (
-    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-sm">
+    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3 text-sm">
+      <MediaThumb url={thumb} alt="" className="size-10 shrink-0 rounded-md" />
       <Link
         to="/admin/products/$productId"
         params={{ productId: product.id }}
@@ -120,9 +130,7 @@ function PickedProduct({ product }: { product: CollectionProductItem }) {
           <span className="ml-2 text-muted-foreground">{product.category}</span>
         ) : null}
       </Link>
-      {product.status ? (
-        <ProductStatusBadge status={product.status as ProductStatus} />
-      ) : null}
+      {product.status ? <ProductStatusBadge status={product.status as ProductStatus} /> : null}
       {product.from ? (
         <span className="text-xs text-muted-foreground">
           Será movido da coleção «{product.from}»
@@ -152,6 +160,7 @@ function ProductPicker({
     placeholderData: keepPreviousData,
   });
   const options = data?.ok ? data.products.filter((item) => !excludeIds.includes(item.id)) : [];
+  const thumbs = useProductThumbs(options.map((item) => item.id));
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -193,6 +202,11 @@ function ProductPicker({
                         setSearch("");
                       }}
                     >
+                      <MediaThumb
+                        url={thumbs[product.id]}
+                        alt=""
+                        className="mr-3 size-9 shrink-0 rounded-md"
+                      />
                       <span>{product.name}</span>
                       {product.collection ? (
                         <span className="ml-2 text-xs text-muted-foreground">

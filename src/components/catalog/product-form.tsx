@@ -1,9 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
+import { Save } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { Field, FormError } from "@/components/admin/auth-shell";
+import { InfoTip } from "@/components/admin/info-tip";
+import { ProductGalleryField } from "@/components/catalog/product-gallery-field";
+import {
+  ProductVariantsField,
+  type VariantsPermissions,
+} from "@/components/catalog/product-variants-field";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
@@ -16,6 +23,8 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useFormSubmit } from "@/hooks/use-form-submit";
+import { useProductGallery } from "@/hooks/use-product-gallery";
+import { useProductVariants } from "@/hooks/use-product-variants";
 import { bypassUnsavedGuard, useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import {
   createProduct,
@@ -23,7 +32,16 @@ import {
   updateProduct,
 } from "@/lib/catalog/products.functions";
 import { productFormSchema } from "@/lib/catalog/schemas";
-import { offerLabels, type Offer, type Product, type ProductRef } from "@/lib/catalog/types";
+import {
+  offerLabels,
+  type Offer,
+  type Product,
+  type ProductRef,
+  type Variant,
+} from "@/lib/catalog/types";
+import { deleteVariant, saveVariant, setVariantStatus } from "@/lib/catalog/variants.functions";
+import { saveProductGallery } from "@/lib/media/links.functions";
+import type { GalleryImage } from "@/lib/media/types";
 
 const NO_COLLECTION = "none";
 
@@ -35,6 +53,8 @@ export function ProductForm({
   readOnly = false,
   categoryLocked = false,
   attributesLocked = false,
+  gallery,
+  variants,
   onSaved,
   onStateChange,
   id,
@@ -47,6 +67,10 @@ export function ProductForm({
   categoryLocked?: boolean;
   /** The attributes cannot change (the product already has variations). */
   attributesLocked?: boolean;
+  /** Images of the product; when given they are edited together with the form. */
+  gallery?: { initial: GalleryImage[]; canEdit: boolean; canPick: boolean };
+  /** Variations of the product; when given they are edited together with the form. */
+  variants?: { rows: Variant[]; permissions: VariantsPermissions; addAllowed: boolean };
   /** When given (side panel), the form stays where it is after creating and the parent decides what to do. */
   onSaved?: (createdId?: string) => void | Promise<void>;
   onStateChange?: (state: { dirty: boolean; busy: boolean }) => void;
@@ -91,7 +115,12 @@ export function ProductForm({
       ? [product.collection, ...collections]
       : collections;
 
+  const galleryDraft = useProductGallery(gallery?.initial ?? []);
+  const variantsDraft = useProductVariants(variants?.rows ?? []);
+
   const dirty =
+    (!!gallery && galleryDraft.dirty) ||
+    (!!variants && variantsDraft.dirty) ||
     name.trim() !== (product?.name ?? "") ||
     categoryId !== (product?.category?.id ?? "") ||
     collectionId !== (product?.collection?.id ?? NO_COLLECTION) ||
@@ -103,6 +132,55 @@ export function ProductForm({
   useEffect(() => {
     onStateChange?.({ dirty, busy: form.busy });
   }, [dirty, form.busy, onStateChange]);
+
+  /** Saves images and variations once the product itself was saved. */
+  async function saveRelated(productId: string) {
+    const partial = "O produto foi guardado, mas nem tudo o resto: ";
+    try {
+      if (gallery?.canEdit && galleryDraft.dirty) {
+        const result = await saveProductGallery({
+          data: { productId, items: galleryDraft.payload },
+        });
+        if (!result.ok) return { ok: false as const, message: partial + result.message };
+      }
+      if (variants) {
+        const { permissions } = variants;
+        for (const id of variantsDraft.removed) {
+          const result = await deleteVariant({ data: { id } });
+          if (!result.ok) return { ok: false as const, message: partial + result.message };
+        }
+        for (const change of variantsDraft.changedStatus) {
+          const result = await setVariantStatus({ data: change });
+          if (!result.ok) return { ok: false as const, message: partial + result.message };
+        }
+        for (const item of variantsDraft.added) {
+          const result = await saveVariant({
+            data: {
+              id: null,
+              productId,
+              sku: item.sku,
+              optionIds: item.optionIds,
+              priceCents: item.priceCents,
+              supply: item.supply,
+              leadTimeDays: item.leadTimeDays,
+              status: "active",
+              ...(permissions.canEditCost ? { costCents: item.costCents ?? null } : {}),
+              version: null,
+            },
+          });
+          if (!result.ok) {
+            return { ok: false as const, message: `${partial}«${item.sku}»: ${result.message}` };
+          }
+        }
+      }
+      return { ok: true as const };
+    } catch {
+      return {
+        ok: false as const,
+        message: partial + "verifique a ligação e tente novamente.",
+      };
+    }
+  }
 
   function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -120,15 +198,17 @@ export function ProductForm({
       void form.submit(
         productFormSchema,
         values,
-        ({ attributeIds, ...data }) =>
-          updateProduct({
+        async ({ attributeIds, ...data }) => {
+          const saved = await updateProduct({
             data: {
               ...data,
               id: product.id,
               // Locked once the product has variations: leave the set as it is.
               ...(attributesLocked ? {} : { attributeIds }),
             },
-          }),
+          });
+          return saved.ok ? saveRelated(product.id) : saved;
+        },
         async () => {
           toast.success("Produto guardado.");
           if (onSaved) {
@@ -184,12 +264,19 @@ export function ProductForm({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <Label htmlFor="product-category">
-            Categoria{" "}
-            <span aria-hidden className="text-destructive">
-              *
-            </span>
-          </Label>
+          <div className="flex items-center gap-1.5">
+            <Label htmlFor="product-category">
+              Categoria{" "}
+              <span aria-hidden className="text-destructive">
+                *
+              </span>
+            </Label>
+            {categoryLocked ? (
+              <InfoTip label="Porque não pode mudar">
+                Não pode mudar depois de o produto sair de rascunho ou ter variações.
+              </InfoTip>
+            ) : null}
+          </div>
           <Select
             value={categoryId}
             onValueChange={setCategoryId}
@@ -217,10 +304,7 @@ export function ProductForm({
                 : "text-xs text-muted-foreground"
             }
           >
-            {form.errors["categoryId"] ??
-              (categoryLocked
-                ? "Não pode mudar depois de o produto sair de rascunho ou ter variações."
-                : "Só aparecem categorias ativas.")}
+            {form.errors["categoryId"] ?? (categoryLocked ? "" : "Só aparecem categorias ativas.")}
           </p>
         </div>
 
@@ -239,7 +323,6 @@ export function ProductForm({
               ))}
             </SelectContent>
           </Select>
-          <p className="text-xs text-muted-foreground">Opcional. Só aparecem coleções ativas.</p>
         </div>
       </div>
 
@@ -249,7 +332,15 @@ export function ProductForm({
           disabled={disabled || attributesLocked}
         >
           <legend className="px-1 text-sm font-medium text-foreground">
-            Atributos das variações
+            <span className="inline-flex items-center gap-1.5">
+              Atributos das variações
+              {attributesLocked ? (
+                <InfoTip label="Porque não podem mudar">
+                  Já não podem mudar porque o produto tem variações. Crie outro produto, se for
+                  preciso.
+                </InfoTip>
+              ) : null}
+            </span>
           </legend>
           {attributes.length === 0 ? (
             <p className="text-sm text-muted-foreground">
@@ -296,9 +387,7 @@ export function ProductForm({
             </ul>
           )}
           <p className="text-xs text-muted-foreground">
-            {attributesLocked
-              ? "Já não podem mudar porque o produto tem variações. Crie outro produto, se for preciso."
-              : "Cada variação escolhe uma opção por cada atributo marcado."}
+            {attributesLocked ? "" : "Cada variação escolhe uma opção por cada atributo marcado."}
           </p>
         </fieldset>
       ) : null}
@@ -349,12 +438,33 @@ export function ProductForm({
         <p className="text-xs text-muted-foreground">{notes.length}/1000 caracteres</p>
       </div>
 
+      {product && gallery ? (
+        <ProductGalleryField
+          draft={galleryDraft}
+          canEdit={gallery.canEdit}
+          canPick={gallery.canPick}
+          disabled={form.busy}
+        />
+      ) : null}
+
+      {product && variants ? (
+        <ProductVariantsField
+          productId={product.id}
+          variants={variants.rows}
+          draft={variantsDraft}
+          permissions={variants.permissions}
+          addAllowed={variants.addAllowed}
+          disabled={form.busy}
+        />
+      ) : null}
+
       <FormError message={form.error} />
 
       {readOnly || id ? null : (
         <div className="flex justify-end">
           <Button type="submit" disabled={form.busy || (!!product && !dirty)}>
-            {form.busy ? "A guardar…" : product ? "Guardar alterações" : "Criar produto"}
+            {product ? <Save aria-hidden="true" /> : null}
+            {form.busy ? "A salvar…" : product ? "Salvar" : "Criar produto"}
           </Button>
         </div>
       )}

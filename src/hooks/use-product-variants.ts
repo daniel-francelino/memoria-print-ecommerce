@@ -1,0 +1,61 @@
+import { useEffect, useState } from "react";
+
+import type { ActiveStatus, Supply, Variant } from "@/lib/catalog/types";
+
+export type NewVariantDraft = {
+  key: string;
+  label: string;
+  sku: string;
+  optionIds: string[];
+  priceCents: number;
+  /** `undefined` leaves the cost alone (user may not change costs). */
+  costCents: number | null | undefined;
+  supply: Supply;
+  leadTimeDays: number | null;
+};
+
+let counter = 0;
+
+/**
+ * Local draft of the variations of a product: new ones, status changes and removals of the
+ * existing ones. Nothing is persisted here; the product form applies it on save.
+ */
+export function useProductVariants(initial: Variant[]) {
+  const [added, setAdded] = useState<NewVariantDraft[]>([]);
+  const [statuses, setStatuses] = useState<Record<string, ActiveStatus>>({});
+  const [removed, setRemoved] = useState<string[]>([]);
+
+  const signature = initial.map((item) => `${item.id}:${item.status}`).join("|");
+  useEffect(() => {
+    setAdded([]);
+    setStatuses({});
+    setRemoved([]);
+  }, [signature]);
+
+  const statusOf = (variant: Variant) => statuses[variant.id] ?? variant.status;
+  const changedStatus = initial.filter(
+    (item) => !removed.includes(item.id) && statusOf(item) !== item.status,
+  );
+
+  return {
+    added,
+    removed,
+    changedStatus: changedStatus.map((item) => ({ id: item.id, status: statusOf(item) })),
+    statusOf,
+    isRemoved: (id: string) => removed.includes(id),
+    dirty: added.length > 0 || removed.length > 0 || changedStatus.length > 0,
+
+    add: (draft: Omit<NewVariantDraft, "key">) =>
+      setAdded((current) => [...current, { ...draft, key: `new-${++counter}` }]),
+    discardNew: (key: string) => setAdded((current) => current.filter((item) => item.key !== key)),
+    toggleStatus: (variant: Variant) =>
+      setStatuses((current) => ({
+        ...current,
+        [variant.id]: statusOf(variant) === "active" ? "inactive" : "active",
+      })),
+    remove: (id: string) => setRemoved((current) => [...current, id]),
+    restore: (id: string) => setRemoved((current) => current.filter((item) => item !== id)),
+  };
+}
+
+export type ProductVariantsDraft = ReturnType<typeof useProductVariants>;

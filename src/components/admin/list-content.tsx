@@ -1,4 +1,23 @@
-import { SearchX, TriangleAlert, type LucideIcon } from "lucide-react";
+import {
+  Archive,
+  ArrowLeftRight,
+  Ban,
+  CalendarCheck,
+  CheckCheck,
+  CircleCheck,
+  CircleOff,
+  CircleX,
+  Clock,
+  HandCoins,
+  List,
+  PencilLine,
+  SearchX,
+  ShoppingBag,
+  TrendingUp,
+  TriangleAlert,
+  Undo2,
+  type LucideIcon,
+} from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -7,6 +26,27 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 import { EmptyState } from "./empty-state";
 import { ListSkeleton } from "./skeletons";
+
+/** Icon of each status tab, picked by the tab's value so every list stays consistent. */
+const tabIcons: Record<string, LucideIcon> = {
+  all: List,
+  active: CircleCheck,
+  inactive: CircleOff,
+  draft: PencilLine,
+  archived: Archive,
+  confirmed: CircleCheck,
+  voided: Ban,
+  held: CalendarCheck,
+  closed: CircleX,
+  open: Clock,
+  completed: CheckCheck,
+  cancelled: CircleX,
+  to_collect: HandCoins,
+  to_refund: Undo2,
+  movements: ArrowLeftRight,
+  orders: ShoppingBag,
+  margins: TrendingUp,
+};
 
 /** Status tabs plus the search box that sit above every list. */
 export function ListToolbar<S extends string>({
@@ -18,7 +58,7 @@ export function ListToolbar<S extends string>({
   placeholder,
   extra,
 }: {
-  tabs: { value: S; label: string }[];
+  tabs: { value: S; label: string; icon?: LucideIcon }[];
   status: S;
   onStatusChange: (status: S) => void;
   search: string;
@@ -30,11 +70,15 @@ export function ListToolbar<S extends string>({
     <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
       <Tabs value={status} onValueChange={(value) => onStatusChange(value as S)}>
         <TabsList className="h-auto flex-wrap justify-start">
-          {tabs.map((tab) => (
-            <TabsTrigger key={tab.value} value={tab.value}>
-              {tab.label}
-            </TabsTrigger>
-          ))}
+          {tabs.map((tab) => {
+            const Icon = tab.icon ?? tabIcons[tab.value];
+            return (
+              <TabsTrigger key={tab.value} value={tab.value} className="gap-1.5">
+                {Icon ? <Icon className="size-3.5" aria-hidden="true" /> : null}
+                {tab.label}
+              </TabsTrigger>
+            );
+          })}
         </TabsList>
       </Tabs>
       <div className="flex flex-col gap-2 sm:flex-row">

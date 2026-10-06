@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { Tent } from "lucide-react";
+import { Hourglass, Tent } from "lucide-react";
 
 import { ListContent, ListToolbar, listFailure } from "@/components/admin/list-content";
 import { PageHeader } from "@/components/admin/page-header";
@@ -61,7 +61,7 @@ function FairsPage() {
 
       <ListToolbar<Tab>
         tabs={[
-          { value: "active", label: "Em preparação" },
+          { value: "active", label: "Em preparação", icon: Hourglass },
           { value: "held", label: "Realizadas" },
           { value: "closed", label: "Canceladas e recusadas" },
           { value: "all", label: "Todas" },
