@@ -16,6 +16,7 @@ import { Separator } from "@/components/ui/separator";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Toaster } from "@/components/ui/sonner";
 import { can } from "@/lib/auth/actions";
+import { rememberAuth, reusableAuth } from "@/lib/auth/auth-cache";
 import { adminHead } from "@/lib/auth/head";
 import { blockedDestination } from "@/lib/auth/redirect";
 import { getAuthState } from "@/lib/auth/session.functions";
@@ -25,8 +26,8 @@ import { useSessionWatch } from "@/lib/auth/use-session-watch";
 /** Protected layout: only approved accounts with a role get in. */
 export const Route = createFileRoute("/admin/_app")({
   head: adminHead("Backoffice"),
-  beforeLoad: async ({ location }) => {
-    const auth = await getAuthState();
+  beforeLoad: async ({ location, cause }) => {
+    const auth = reusableAuth(location.pathname, cause) ?? (await getAuthState());
     const destination = blockedDestination(auth);
 
     if (destination === "/admin/login") {
@@ -34,8 +35,11 @@ export const Route = createFileRoute("/admin/_app")({
     }
     if (destination) throw redirect({ to: destination });
 
+    rememberAuth(location.pathname, auth);
     return { auth };
   },
+  // The count of access requests only changes when someone decides one, which refreshes it.
+  staleTime: 30_000,
   loader: async ({ context }) => ({
     pending: can(context.auth, "users.approve") ? await getPendingCount() : 0,
   }),

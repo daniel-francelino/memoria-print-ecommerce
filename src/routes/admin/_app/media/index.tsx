@@ -8,6 +8,7 @@ import {
   FolderInput,
   FolderPlus,
   Folders,
+  HardDrive,
   Images,
   MoreHorizontal,
   Trash2,
@@ -35,9 +36,9 @@ import { MediaGrid } from "@/components/media/media-grid";
 import { MediaUploadDialog } from "@/components/media/media-upload-dialog";
 import { MoveMediaDialog } from "@/components/media/move-media-dialog";
 import { ShareDialog, type ShareDialogState } from "@/components/media/share-dialog";
-import { Button } from "@/components/ui/button";
 import { StorageMeter, STORAGE_USAGE_KEY } from "@/components/media/storage-meter";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Button } from "@/components/ui/button";
 import {
   Select,
   SelectContent,
@@ -125,6 +126,7 @@ function MediaPage() {
   const [removingFolder, setRemovingFolder] = useState<MediaFolder | null>(null);
   const [sharing, setSharing] = useState<ShareDialogState>(null);
   const [addingToVirtual, setAddingToVirtual] = useState<string[] | null>(null);
+  const [storageOpen, setStorageOpen] = useState(false);
 
   const {
     folders,
@@ -256,66 +258,69 @@ function MediaPage() {
                 Carregar ficheiros
               </Button>
             ) : null}
-            {selected > 0 || canDelete ? (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button type="button" variant="outline" size="icon" aria-label="Mais ações">
-                    <MoreHorizontal aria-hidden="true" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-64">
-                  {selected > 0 ? (
-                    <>
-                      <DropdownMenuItem
-                        disabled={download.busy}
-                        onSelect={() => void download.run({ assetIds: selection.selected })}
-                      >
-                        <Download className="size-4" aria-hidden="true" />
-                        {download.progress && download.progress.total > 0
-                          ? `A descarregar ${download.progress.done}/${download.progress.total}`
-                          : "Descarregar"}
-                      </DropdownMenuItem>
-                      {canUpdate ? (
-                        <DropdownMenuItem onSelect={() => setAddingToVirtual(selection.selected)}>
-                          <Folders className="size-4" aria-hidden="true" />
-                          Adicionar a pasta virtual…
-                        </DropdownMenuItem>
-                      ) : null}
-                      {canUpdate ? (
-                        <DropdownMenuItem onSelect={() => setMovingIds(selection.selected)}>
-                          <FolderInput className="size-4" aria-hidden="true" />
-                          Mover para…
-                        </DropdownMenuItem>
-                      ) : null}
-                      {canDelete ? (
-                        <DropdownMenuItem
-                          className="text-destructive focus:text-destructive"
-                          onSelect={() => setDeleteIds(selection.selected)}
-                        >
-                          <Trash2 className="size-4" aria-hidden="true" />
-                          Eliminar
-                        </DropdownMenuItem>
-                      ) : null}
-                    </>
-                  ) : null}
-                  {selected > 0 && canDelete ? <DropdownMenuSeparator /> : null}
-                  {canDelete ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button type="button" variant="outline" size="icon" aria-label="Mais ações">
+                  <MoreHorizontal aria-hidden="true" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-64">
+                <DropdownMenuItem onSelect={() => setStorageOpen(true)}>
+                  <HardDrive className="size-4" aria-hidden="true" />
+                  Ver armazenamento
+                </DropdownMenuItem>
+                {selected > 0 || canDelete ? <DropdownMenuSeparator /> : null}
+                {selected > 0 ? (
+                  <>
                     <DropdownMenuItem
-                      disabled={cleanup.busy}
-                      onSelect={() => setConfirmCleanup(true)}
+                      disabled={download.busy}
+                      onSelect={() => void download.run({ assetIds: selection.selected })}
                     >
-                      <BrushCleaning className="size-4" aria-hidden="true" />
-                      Limpar uploads abandonados
+                      <Download className="size-4" aria-hidden="true" />
+                      {download.progress && download.progress.total > 0
+                        ? `A descarregar ${download.progress.done}/${download.progress.total}`
+                        : "Descarregar"}
                     </DropdownMenuItem>
-                  ) : null}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            ) : null}
+                    {canUpdate ? (
+                      <DropdownMenuItem onSelect={() => setAddingToVirtual(selection.selected)}>
+                        <Folders className="size-4" aria-hidden="true" />
+                        Adicionar a pasta virtual…
+                      </DropdownMenuItem>
+                    ) : null}
+                    {canUpdate ? (
+                      <DropdownMenuItem onSelect={() => setMovingIds(selection.selected)}>
+                        <FolderInput className="size-4" aria-hidden="true" />
+                        Mover para…
+                      </DropdownMenuItem>
+                    ) : null}
+                    {canDelete ? (
+                      <DropdownMenuItem
+                        className="text-destructive focus:text-destructive"
+                        onSelect={() => setDeleteIds(selection.selected)}
+                      >
+                        <Trash2 className="size-4" aria-hidden="true" />
+                        Eliminar
+                      </DropdownMenuItem>
+                    ) : null}
+                  </>
+                ) : null}
+                {selected > 0 && canDelete ? <DropdownMenuSeparator /> : null}
+                {canDelete ? (
+                  <DropdownMenuItem
+                    disabled={cleanup.busy}
+                    onSelect={() => setConfirmCleanup(true)}
+                  >
+                    <BrushCleaning className="size-4" aria-hidden="true" />
+                    Limpar uploads abandonados
+                  </DropdownMenuItem>
+                ) : null}
+              </DropdownMenuContent>
+            </DropdownMenu>
           </>
         }
       />
 
-      <StorageMeter />
+      <StorageMeter open={storageOpen} onOpenChange={setStorageOpen} />
 
       <ListToolbar<Tab>
         tabs={[

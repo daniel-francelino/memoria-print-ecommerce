@@ -1,3 +1,4 @@
+import { resetAuthCache } from "@/lib/auth/auth-cache";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { KeyRound } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -224,6 +225,7 @@ function RoleEditor({
       { ...initial, id: res.id, name: parsed.data.name, description, actions: [...selected] },
       true,
     );
+    resetAuthCache();
     await router.invalidate();
   }
 
@@ -253,6 +255,7 @@ function RoleEditor({
 
     toast.success(`Perfil «${initial.name}» apagado.`);
     onSelect(null, true);
+    resetAuthCache();
     await router.invalidate();
     return true;
   }

@@ -1,3 +1,4 @@
+import { resetAuthCache } from "@/lib/auth/auth-cache";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
@@ -59,6 +60,7 @@ function ProfilePage() {
 
     if (!res.ok) return setNameError(res.message);
     toast.success("Nome guardado.");
+    resetAuthCache();
     await router.invalidate();
   }
 

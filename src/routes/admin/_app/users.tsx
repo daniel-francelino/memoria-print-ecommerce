@@ -1,3 +1,4 @@
+import { resetAuthCache } from "@/lib/auth/auth-cache";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { SearchX, UserX, Users } from "lucide-react";
@@ -200,6 +201,7 @@ function UserCard({ row, roles }: { row: ProfileRow; roles: RoleSummary[] }) {
 
     toast.success(success);
     setNote("");
+    resetAuthCache();
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ["users"] }),
       router.invalidate(),
