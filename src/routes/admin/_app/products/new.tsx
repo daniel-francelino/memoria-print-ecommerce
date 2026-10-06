@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { EmptyState } from "@/components/admin/empty-state";
 import { PageHeader } from "@/components/admin/page-header";
+import { ResultGate } from "@/components/admin/result-gate";
 import { PageSkeleton } from "@/components/admin/skeletons";
 import { ProductForm } from "@/components/catalog/product-form";
 import { requireAction } from "@/lib/auth/guards";
@@ -30,18 +30,16 @@ function NewProductPage() {
           { label: "Novo produto" },
         ]}
       />
-      {options.ok ? (
-        options.categories.length === 0 ? (
-          <EmptyState
-            title="Ainda não há categorias ativas"
-            description="Crie uma categoria antes de criar o primeiro produto."
-          />
-        ) : (
-          <ProductForm categories={options.categories} collections={options.collections} />
-        )
-      ) : (
-        <EmptyState title="Não foi possível carregar o formulário" description={options.message} />
-      )}
+      <ResultGate
+        result={options}
+        isEmpty={(data) => data.categories.length === 0}
+        empty={{
+          title: "Ainda não há categorias ativas",
+          description: "Crie uma categoria antes de criar o primeiro produto.",
+        }}
+      >
+        {(data) => <ProductForm categories={data.categories} collections={data.collections} />}
+      </ResultGate>
     </div>
   );
 }

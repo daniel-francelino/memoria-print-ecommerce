@@ -1,0 +1,92 @@
+import { useRouter } from "@tanstack/react-router";
+import { Archive, ArchiveRestore, Check, PencilLine, Trash2 } from "lucide-react";
+
+import { RecordActions } from "@/components/admin/record-actions";
+import { productDeleteBlock } from "@/components/catalog/product-columns";
+import { useServerAction } from "@/hooks/use-server-action";
+import { can } from "@/lib/auth/actions";
+import { useAuth } from "@/lib/auth/use-auth";
+import { deleteProduct, setProductStatus } from "@/lib/catalog/products.functions";
+import type { Product, ProductStatus } from "@/lib/catalog/types";
+
+/** Header buttons of a product: activate, back to draft, reopen, archive and delete. */
+export function ProductStatusActions({
+  product,
+  variantCount,
+}: {
+  product: Product;
+  /** `null` when the user cannot see variations. */
+  variantCount: number | null;
+}) {
+  const auth = useAuth();
+  const router = useRouter();
+  const action = useServerAction();
+  const canUpdate = can(auth, "products.update");
+  const canDelete = can(auth, "products.delete");
+
+  const changeStatus = (status: ProductStatus, success: string) =>
+    action.run(() => setProductStatus({ data: { id: product.id, status } }), {
+      success,
+      after: () => router.invalidate(),
+    });
+
+  return (
+    <RecordActions
+      busy={action.busy}
+      actions={[
+        {
+          label: "Ativar produto",
+          icon: Check,
+          show: product.status === "draft" && canUpdate,
+          run: () => changeStatus("active", "Produto ativado."),
+        },
+        {
+          label: "Voltar a rascunho",
+          icon: PencilLine,
+          show: product.status === "active" && canUpdate,
+          run: () => changeStatus("draft", "Produto voltou a rascunho."),
+        },
+        {
+          label: "Reabrir como rascunho",
+          icon: ArchiveRestore,
+          show: product.status === "archived" && canDelete,
+          run: () => changeStatus("draft", "Produto reaberto como rascunho."),
+        },
+        {
+          label: "Arquivar produto",
+          icon: Archive,
+          show: product.status !== "archived" && canDelete,
+          confirm: {
+            title: "Arquivar produto?",
+            description: (
+              <p>
+                «{product.name}» deixa de aceitar novas vendas e encomendas. As operações existentes
+                mantêm-se consultáveis.
+              </p>
+            ),
+            confirmLabel: "Arquivar",
+            destructive: true,
+          },
+          run: () => changeStatus("archived", "Produto arquivado."),
+        },
+        {
+          label: "Eliminar produto",
+          icon: Trash2,
+          show: canDelete,
+          blockedReason: productDeleteBlock({ status: product.status, variantCount }) ?? undefined,
+          confirm: {
+            title: "Eliminar produto?",
+            description: <p>O rascunho «{product.name}» será eliminado de forma definitiva.</p>,
+            confirmLabel: "Eliminar produto",
+            destructive: true,
+          },
+          run: () =>
+            action.run(() => deleteProduct({ data: { id: product.id } }), {
+              success: `Produto «${product.name}» eliminado.`,
+              after: () => router.navigate({ to: "/admin/products" }),
+            }),
+        },
+      ]}
+    />
+  );
+}
