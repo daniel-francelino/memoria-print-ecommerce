@@ -1,5 +1,6 @@
 import { useRouter } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { Save } from "lucide-react";
+import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { Field, FormError } from "@/components/admin/auth-shell";
@@ -26,10 +27,18 @@ export function FairForm({
   fair,
   assignees,
   readOnly = false,
+  onSaved,
+  onStateChange,
+  id,
 }: {
   fair?: FairDetail;
   assignees: { id: string; name: string }[];
   readOnly?: boolean;
+  /** Runs after saving (in a side panel), with the id of a new fair. */
+  onSaved?: (createdId?: string) => void | Promise<void>;
+  onStateChange?: (state: { dirty: boolean; busy: boolean }) => void;
+  /** Form id, so a button outside it (the panel footer) can submit it. */
+  id?: string;
 }) {
   const router = useRouter();
   const form = useFormSubmit();
@@ -57,6 +66,9 @@ export function FairForm({
   const [finalNotes, setFinalNotes] = useState(fair?.finalNotes ?? "");
   const [dirty, setDirty] = useState(false);
   useUnsavedChanges(dirty);
+  useEffect(() => {
+    onStateChange?.({ dirty, busy: form.busy });
+  }, [dirty, form.busy, onStateChange]);
 
   const touch =
     <T,>(setter: (value: T) => void) =>
@@ -99,8 +111,12 @@ export function FairForm({
       },
       (data) => saveFair({ data }),
       async (result) => {
-        toast.success("Feira guardada.");
+        toast.success(fair ? "Feira guardada." : "Feira criada.");
         setDirty(false);
+        if (onSaved) {
+          await onSaved(fair ? undefined : result.id);
+          return;
+        }
         bypassUnsavedGuard();
         if (fair) await router.invalidate();
         else await router.navigate({ to: "/admin/fairs/$fairId", params: { fairId: result.id } });
@@ -112,10 +128,11 @@ export function FairForm({
 
   return (
     <form
+      id={id}
       ref={form.formRef}
       onSubmit={onSubmit}
       noValidate
-      className="space-y-6 rounded-2xl border border-border bg-card p-5"
+      className={id ? "space-y-6" : "space-y-6 rounded-2xl border border-border bg-card p-5"}
     >
       <fieldset disabled={disabled} className="space-y-4">
         <legend className="font-display text-xl text-foreground">Identificação</legend>
@@ -282,11 +299,14 @@ export function FairForm({
       </fieldset>
 
       <FormError message={form.error} />
-      {!readOnly ? (
-        <Button type="submit" disabled={disabled}>
-          {form.busy ? "A guardar…" : fair ? "Guardar alterações" : "Criar feira"}
-        </Button>
-      ) : null}
+      {readOnly || id ? null : (
+        <div className="flex justify-end">
+          <Button type="submit" disabled={disabled || (!!fair && !dirty)}>
+            <Save aria-hidden="true" />
+            {form.busy ? "A salvar…" : "Salvar"}
+          </Button>
+        </div>
+      )}
     </form>
   );
 }

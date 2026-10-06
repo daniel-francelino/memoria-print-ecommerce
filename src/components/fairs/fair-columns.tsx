@@ -1,0 +1,66 @@
+import { Link } from "@tanstack/react-router";
+import { Hourglass, type LucideIcon } from "lucide-react";
+
+import type { DataTableColumn } from "@/components/admin/data-table";
+import { RecordCell } from "@/components/admin/record-cell";
+import { FairStatusBadge } from "@/components/fairs/fair-status-badge";
+import { Badge } from "@/components/ui/badge";
+import { fairKindLabels, fairTitle, type FairListItem } from "@/lib/fairs/types";
+import { formatDate } from "@/lib/format";
+
+export const FAIR_PAGE_SIZE = 10;
+
+export type FairTab = "active" | "held" | "closed" | "all";
+
+export const fairTabs: { value: FairTab; label: string; icon?: LucideIcon }[] = [
+  { value: "active", label: "Em preparação", icon: Hourglass },
+  { value: "held", label: "Realizadas" },
+  { value: "closed", label: "Canceladas e recusadas" },
+  { value: "all", label: "Todas" },
+];
+
+/** Why a fair cannot be deleted, or `null` when it can (the server also checks its activity). */
+export const fairDeleteBlock = (fair: Pick<FairListItem, "status">) =>
+  fair.status === "evaluating"
+    ? null
+    : "Só se eliminam as edições em avaliação. Arquive esta feira em vez de a eliminar.";
+
+const dates = (fair: Pick<FairListItem, "startsOn" | "endsOn">) =>
+  fair.startsOn
+    ? `${formatDate(fair.startsOn)}${fair.endsOn && fair.endsOn !== fair.startsOn ? ` a ${formatDate(fair.endsOn)}` : ""}`
+    : "Datas por definir";
+
+export const fairColumns: DataTableColumn<FairListItem>[] = [
+  {
+    id: "name",
+    label: "Feira",
+    cell: (fair) => (
+      <RecordCell
+        subtitle={[
+          fairKindLabels[fair.kind],
+          fair.venueName,
+          fair.seriesName ? `série ${fair.seriesName}` : null,
+        ]
+          .filter(Boolean)
+          .join(" · ")}
+        truncateSubtitle
+      >
+        <Link to="/admin/fairs/$fairId" params={{ fairId: fair.id }}>
+          {fairTitle(fair)}
+        </Link>
+      </RecordCell>
+    ),
+  },
+  { id: "dates", label: "Datas", cell: (fair) => dates(fair) },
+  {
+    id: "status",
+    label: "Estado",
+    cell: (fair) => (
+      <div className="flex flex-wrap items-center gap-1.5">
+        <FairStatusBadge status={fair.status} />
+        {fair.balancePending ? <Badge variant="secondary">Balanço pendente</Badge> : null}
+        {fair.archived ? <Badge variant="outline">Arquivada</Badge> : null}
+      </div>
+    ),
+  },
+];

@@ -1,28 +1,37 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { Contact } from "lucide-react";
 import { useState } from "react";
 
+import { DataTable } from "@/components/admin/data-table";
+import { DeleteRecordDialogs } from "@/components/admin/delete-record-dialogs";
+import { EditorSheet } from "@/components/admin/editor-sheet";
 import { ListFilters } from "@/components/admin/list-filters";
-import { ListContent, ListToolbar, listFailure } from "@/components/admin/list-content";
+import { ListHeaderActions } from "@/components/admin/list-header-actions";
+import { ListToolbar } from "@/components/admin/list-content";
 import { PageHeader } from "@/components/admin/page-header";
-import { PaginationBar } from "@/components/admin/pagination-bar";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { SearchableEmptyState } from "@/components/admin/searchable-empty-state";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  CUSTOMER_PAGE_SIZE,
+  customerColumns,
+  customerTabs,
+  type CustomerTab,
+} from "@/components/customers/customer-columns";
+import { CustomerForm } from "@/components/customers/customer-form";
+import { useDeleteRecords } from "@/hooks/use-delete-records";
+import { useEditorSheet } from "@/hooks/use-editor-sheet";
 import { useListState } from "@/hooks/use-list-state";
 import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
 import { useAuth } from "@/lib/auth/use-auth";
-import { listCustomerSources, listCustomers } from "@/lib/customers/customers.functions";
-import { customerStatusLabels } from "@/lib/customers/types";
+import {
+  deleteCustomer,
+  listCustomerSources,
+  listCustomers,
+} from "@/lib/customers/customers.functions";
+import type { CustomerListItem } from "@/lib/customers/types";
+import { listTableProps, rowActionsFor } from "@/lib/list-table";
 
 export const Route = createFileRoute("/admin/_app/customers/")({
   head: adminHead("Clientes"),
@@ -30,13 +39,15 @@ export const Route = createFileRoute("/admin/_app/customers/")({
   component: CustomersPage,
 });
 
-const PAGE_SIZE = 10;
 const ALL = "all";
-type Tab = "active" | "archived" | "all";
 
 function CustomersPage() {
+  const router = useRouter();
   const auth = useAuth();
-  const list = useListState<Tab>("active");
+  const canDelete = can(auth, "customers.delete");
+
+  const list = useListState<CustomerTab>("active");
+  const sheet = useEditorSheet<CustomerListItem>(["customers"]);
   const [sourceId, setSourceId] = useState(ALL);
 
   const { data: sources } = useQuery({
@@ -44,19 +55,34 @@ function CustomersPage() {
     queryFn: () => listCustomerSources(),
   });
 
-  const { data, isLoading, isFetching, refetch } = useQuery({
+  const query = useQuery({
     queryKey: ["customers", list.status, sourceId, list.debouncedSearch, list.page],
     queryFn: () =>
       listCustomers({
         data: {
           page: list.page,
-          pageSize: PAGE_SIZE,
+          pageSize: CUSTOMER_PAGE_SIZE,
           status: list.status,
           search: list.debouncedSearch || undefined,
           ...(sourceId !== ALL ? { sourceId } : {}),
         },
       }),
     placeholderData: keepPreviousData,
+  });
+  const table = listTableProps({ query, list, pageSize: CUSTOMER_PAGE_SIZE });
+
+  const records = useDeleteRecords<CustomerListItem>({
+    queryKey: ["customers"],
+    deleteRecord: (id) => deleteCustomer({ data: { id } }),
+    list: { ...list, pageSize: CUSTOMER_PAGE_SIZE, total: table.pagination.total },
+    messages: {
+      removed: (customer) => `Cliente «${customer.name}» eliminado.`,
+      removedMany: (count) =>
+        count === 1 ? "1 cliente eliminado." : `${count} clientes eliminados.`,
+      failed: "Não foi possível eliminar. Verifique a ligação e tente novamente.",
+      failedMany: (count) =>
+        `${count} cliente(s) não eliminado(s). Clientes com encomendas têm de ser arquivados.`,
+    },
   });
 
   return (
@@ -66,20 +92,20 @@ function CustomersPage() {
         description="Os contactos de quem compra ou encomenda. O cliente não tem acesso ao backoffice."
         breadcrumbs={[{ label: "Operação" }, { label: "Clientes" }]}
         actions={
-          can(auth, "customers.create") ? (
-            <Button asChild>
-              <Link to="/admin/customers/new">Novo cliente</Link>
-            </Button>
-          ) : null
+          <ListHeaderActions
+            createLabel="Novo cliente"
+            canCreate={can(auth, "customers.create")}
+            onCreate={() => sheet.open()}
+            canDelete={canDelete}
+            selectedCount={records.selectedIds.length}
+            deleting={records.deleting}
+            onDeleteSelected={() => records.setConfirmBulk(true)}
+          />
         }
       />
 
-      <ListToolbar<Tab>
-        tabs={[
-          { value: "active", label: "Ativos" },
-          { value: "archived", label: "Arquivados" },
-          { value: "all", label: "Todos" },
-        ]}
+      <ListToolbar<CustomerTab>
+        tabs={customerTabs}
         status={list.status}
         onStatusChange={list.setStatus}
         search={list.search}
@@ -110,47 +136,84 @@ function CustomersPage() {
         }
       />
 
-      <ListContent
-        isLoading={isLoading}
-        isStale={isFetching}
-        failure={listFailure(data, isLoading)}
-        onRetry={() => void refetch()}
-        rows={data?.ok ? data.rows : []}
-        search={list.debouncedSearch}
-        onClearSearch={() => list.setSearch("")}
-        emptyIcon={Contact}
-        emptyTitle="Ainda não há clientes"
-        emptyDescription="Crie a primeira ficha. Só o nome é obrigatório."
-        renderRow={(customer) => (
-          <li key={customer.id}>
-            <Link
-              to="/admin/customers/$customerId"
-              params={{ customerId: customer.id }}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 transition-colors hover:bg-accent"
-            >
-              <span className="min-w-0">
-                <span className="block font-medium text-foreground">{customer.name}</span>
-                <span className="block text-sm text-muted-foreground">
-                  {[customer.email, customer.phone, customer.sourceName]
-                    .filter(Boolean)
-                    .join(" · ") || "Sem contactos"}
-                </span>
-              </span>
-              <Badge variant="outline">{customerStatusLabels[customer.status]}</Badge>
-            </Link>
-          </li>
-        )}
+      <DataTable
+        {...table}
+        refreshing={table.refreshing || records.deleting}
+        caption="Clientes"
+        columns={customerColumns}
+        rowKey={(customer) => customer.id}
+        rowLabel={(customer) => customer.name}
+        actions={rowActionsFor<CustomerListItem>({
+          onEdit: can(auth, "customers.update")
+            ? (customer) =>
+                void router.navigate({
+                  to: "/admin/customers/$customerId",
+                  params: { customerId: customer.id },
+                })
+            : undefined,
+          onDelete: canDelete ? records.setRemoving : undefined,
+        })}
+        selection={
+          canDelete
+            ? {
+                selectedIds: records.selectedIds,
+                onChange: records.setSelectedIds,
+                disabled: records.deleting,
+              }
+            : undefined
+        }
+        empty={
+          <SearchableEmptyState
+            icon={Contact}
+            search={list.debouncedSearch}
+            onClearSearch={() => list.setSearch("")}
+            emptyTitle={
+              list.status === "archived" ? "Não há clientes arquivados" : "Ainda não há clientes"
+            }
+            emptyDescription="Crie a primeira ficha. Só o nome é obrigatório."
+            noResultsDescription="Tente outro nome, email ou telefone, ou altere os filtros."
+          />
+        }
       />
 
-      {data?.ok && data.total > 0 ? (
-        <PaginationBar
-          page={list.page}
-          pageSize={PAGE_SIZE}
-          total={data.total}
-          onPageChange={list.setPage}
-          disabled={isFetching}
-        />
-      ) : null}
+      <EditorSheet
+        open={sheet.editor !== null}
+        onClose={() => void sheet.close()}
+        restoreFocus={sheet.restoreFocus}
+        title="Novo cliente"
+        description="Só o nome é obrigatório. Se já existir alguém com o mesmo email ou telemóvel, mostramos antes de criar."
+        formId="customer-editor-form"
+        busy={sheet.formState.busy}
+      >
+        {sheet.editor ? (
+          <CustomerForm
+            id="customer-editor-form"
+            sources={sources?.ok ? sources.sources : []}
+            onSaved={sheet.saved}
+            onStateChange={sheet.setFormState}
+          />
+        ) : null}
+      </EditorSheet>
+
+      <DeleteRecordDialogs
+        records={records}
+        single={{
+          title: "Eliminar cliente?",
+          confirmLabel: "Eliminar cliente",
+          description: (customer) =>
+            `A ficha de «${customer.name}» será eliminada de forma definitiva. Clientes com encomendas não podem ser eliminados; nesse caso, arquive a ficha.`,
+        }}
+        bulk={{
+          title: "Eliminar clientes selecionados?",
+          confirmLabel: "Eliminar selecionados",
+          description: (count) => (
+            <p>
+              Serão processados {count} clientes. Os que tiverem encomendas não serão eliminados e
+              continuarão selecionados para que possa arquivá-los na respetiva ficha.
+            </p>
+          ),
+        }}
+      />
     </div>
   );
 }

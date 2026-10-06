@@ -1,12 +1,13 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 
-import { EmptyState } from "@/components/admin/empty-state";
 import { PageHeader } from "@/components/admin/page-header";
+import { RecordUnavailable } from "@/components/admin/record-unavailable";
 import { PageSkeleton } from "@/components/admin/skeletons";
+import { FairStatusBadge } from "@/components/fairs/fair-status-badge";
 import { FairForm } from "@/components/fairs/fair-form";
+import { FairStatusActions } from "@/components/fairs/fair-status-actions";
 import {
-  FairActions,
   FairActivity,
   FairBalancePanel,
   FairBudget,
@@ -15,13 +16,13 @@ import {
   FairTasks,
 } from "@/components/fairs/fair-panels";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
 import { useAuth } from "@/lib/auth/use-auth";
 import { getFair } from "@/lib/fairs/fairs.functions";
-import { fairStatusLabels, fairTitle } from "@/lib/fairs/types";
+import { fairTitle } from "@/lib/fairs/types";
 import { formatDate } from "@/lib/format";
 import { listAssignees } from "@/lib/orders/orders.functions";
 
@@ -52,14 +53,11 @@ function FairPage() {
 
   if (!result.ok) {
     return (
-      <EmptyState
+      <RecordUnavailable
         title="Feira indisponível"
-        description={result.message}
-        action={
-          <Button asChild>
-            <Link to="/admin/fairs">Voltar às feiras</Link>
-          </Button>
-        }
+        message={result.message}
+        backTo="/admin/fairs"
+        backLabel="Voltar às feiras"
       />
     );
   }
@@ -84,37 +82,26 @@ function FairPage() {
           { label: fair.name },
         ]}
         actions={
-          <div className="flex items-center gap-2">
+          <>
             {fair.status === "held" && !fair.balanceClosedAt ? (
               <Badge variant="secondary">Balanço pendente</Badge>
             ) : null}
             {fair.archived ? <Badge variant="outline">Arquivada</Badge> : null}
-            <Badge variant={closed ? "destructive" : "outline"}>
-              {fairStatusLabels[fair.status]}
-            </Badge>
-          </div>
+            <FairStatusBadge status={fair.status} />
+            <FairStatusActions fair={fair} />
+          </>
         }
       />
 
-      <FairActions fair={fair} />
-
-      <nav aria-label="Áreas da feira" className="flex flex-wrap gap-2">
-        {tabs.map((key) => (
-          <button
-            key={key}
-            type="button"
-            aria-current={tab === key ? "page" : undefined}
-            onClick={() => setTab(key)}
-            className={
-              tab === key
-                ? "rounded-full bg-primary px-4 py-1.5 text-sm text-primary-foreground"
-                : "rounded-full border border-border bg-card px-4 py-1.5 text-sm text-foreground hover:bg-accent"
-            }
-          >
-            {tabLabels[key]}
-          </button>
-        ))}
-      </nav>
+      <Tabs value={tab} onValueChange={(value) => setTab(value as Tab)}>
+        <TabsList className="h-auto flex-wrap justify-start" aria-label="Áreas da feira">
+          {tabs.map((key) => (
+            <TabsTrigger key={key} value={key}>
+              {tabLabels[key]}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
 
       {tab === "summary" ? (
         <FairForm

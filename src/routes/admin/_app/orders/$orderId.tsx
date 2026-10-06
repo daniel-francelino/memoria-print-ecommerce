@@ -1,8 +1,8 @@
 import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 
-import { EmptyState } from "@/components/admin/empty-state";
 import { PageHeader } from "@/components/admin/page-header";
+import { RecordUnavailable } from "@/components/admin/record-unavailable";
 import { PageSkeleton } from "@/components/admin/skeletons";
 import { ConsumeMaterialDialog } from "@/components/costs/consume-dialog";
 import { OrderEditor } from "@/components/orders/order-editor";
@@ -10,11 +10,11 @@ import { ReceivablePanel } from "@/components/payments/receivable-panel";
 import {
   FulfillmentPanel,
   HistoryPanel,
-  OrderActions,
   OrderLines,
   TasksPanel,
 } from "@/components/orders/order-panels";
-import { Badge } from "@/components/ui/badge";
+import { OrderStatusActions } from "@/components/orders/order-status-actions";
+import { OrderStatusBadge } from "@/components/orders/order-status-badge";
 import { Button } from "@/components/ui/button";
 import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
@@ -29,7 +29,6 @@ import {
   channelLabels,
   deliveryMethodLabels,
   deliveryState,
-  orderStatusLabels,
   priorityLabels,
   type OrderDetail,
 } from "@/lib/orders/types";
@@ -53,14 +52,11 @@ function OrderPage() {
 
   if (!result.ok) {
     return (
-      <EmptyState
+      <RecordUnavailable
         title="Encomenda indisponível"
-        description={result.message}
-        action={
-          <Button asChild>
-            <Link to="/admin/orders">Voltar às encomendas</Link>
-          </Button>
-        }
+        message={result.message}
+        backTo="/admin/orders"
+        backLabel="Voltar às encomendas"
       />
     );
   }
@@ -88,7 +84,12 @@ function OrderPage() {
           { label: "Encomendas", to: "/admin/orders" },
           { label: order.number },
         ]}
-        actions={<Badge variant="outline">{orderStatusLabels[order.status]}</Badge>}
+        actions={
+          <>
+            <OrderStatusBadge status={order.status} />
+            <OrderStatusActions order={order} />
+          </>
+        }
       />
 
       {!isDraft ? (
@@ -106,8 +107,6 @@ function OrderPage() {
           />
         </section>
       ) : null}
-
-      <OrderActions order={order} />
 
       {isDraft ? (
         can(auth, "orders.update") ? (

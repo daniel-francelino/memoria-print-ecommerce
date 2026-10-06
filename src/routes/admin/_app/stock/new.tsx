@@ -13,7 +13,7 @@ export const Route = createFileRoute("/admin/_app/stock/new")({
 
 function NewStockItemPage() {
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-6">
+    <div className="mx-auto w-full max-w-3xl space-y-6">
       <PageHeader
         title="Novo item de stock"
         description="Embalagens e materiais. O item nasce sem quantidade: a primeira entrada é um movimento."

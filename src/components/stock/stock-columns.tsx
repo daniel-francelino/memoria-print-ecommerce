@@ -1,0 +1,52 @@
+import { Link } from "@tanstack/react-router";
+
+import type { DataTableColumn } from "@/components/admin/data-table";
+import { RecordCell } from "@/components/admin/record-cell";
+import { StockAvailabilityBadge } from "@/components/stock/stock-availability-badge";
+import {
+  formatQuantity,
+  stockKindLabels,
+  type StockItem,
+  type StockStatus,
+} from "@/lib/stock/types";
+
+export const STOCK_PAGE_SIZE = 10;
+
+export type StockTab = StockStatus | "all";
+
+export const stockTabs: { value: StockTab; label: string }[] = [
+  { value: "active", label: "Ativos" },
+  { value: "inactive", label: "Inativos" },
+  { value: "all", label: "Todos" },
+];
+
+/** Why an item cannot be deleted, or `null` when it can (the server also checks its history). */
+export const stockDeleteBlock = (item: Pick<StockItem, "kind">) =>
+  item.kind === "finished_product"
+    ? "Os produtos acabados nascem das variações e não se eliminam aqui. Inative o item."
+    : null;
+
+export const stockColumns: DataTableColumn<StockItem>[] = [
+  {
+    id: "name",
+    label: "Item",
+    cell: (item) => (
+      <RecordCell
+        subtitle={`${stockKindLabels[item.kind]} · mínimo ${formatQuantity(item.minQuantity, item.unit)}`}
+        truncateSubtitle
+      >
+        <Link to="/admin/stock/$stockItemId" params={{ stockItemId: item.id }}>
+          {item.name}
+        </Link>
+      </RecordCell>
+    ),
+  },
+  { id: "physical", label: "Físico", cell: (item) => formatQuantity(item.physical, item.unit) },
+  { id: "reserved", label: "Reservado", cell: (item) => formatQuantity(item.reserved, item.unit) },
+  {
+    id: "available",
+    label: "Disponível",
+    cell: (item) => formatQuantity(item.available, item.unit),
+  },
+  { id: "status", label: "Estado", cell: (item) => <StockAvailabilityBadge item={item} /> },
+];

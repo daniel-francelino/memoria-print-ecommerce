@@ -1,5 +1,6 @@
 import { useRouter } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { Save } from "lucide-react";
+import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { Field, FormError } from "@/components/admin/auth-shell";
@@ -35,10 +36,18 @@ export function CustomerForm({
   customer,
   sources,
   readOnly = false,
+  onSaved,
+  onStateChange,
+  id,
 }: {
   customer?: Customer;
   sources: CustomerSource[];
   readOnly?: boolean;
+  /** Runs after saving (in a side panel); without it a new customer opens its own page. */
+  onSaved?: () => void | Promise<void>;
+  onStateChange?: (state: { dirty: boolean; busy: boolean }) => void;
+  /** Form id, so a button outside it (the panel footer) can submit it. */
+  id?: string;
 }) {
   const router = useRouter();
   const form = useFormSubmit();
@@ -93,6 +102,9 @@ export function CustomerForm({
     .join("\u0000");
   const dirty = customer ? current !== initial : name.trim() !== "" || email !== "" || phone !== "";
   useUnsavedChanges(dirty);
+  useEffect(() => {
+    onStateChange?.({ dirty, busy: form.busy });
+  }, [dirty, form.busy, onStateChange]);
 
   const values = () => ({
     name,
@@ -117,6 +129,10 @@ export function CustomerForm({
         createCustomer({ data: { ...data, ...(duplicateReason ? { duplicateReason } : {}) } }),
       async (result) => {
         toast.success("Cliente criado.");
+        if (onSaved) {
+          await onSaved();
+          return;
+        }
         bypassUnsavedGuard();
         await router.navigate({
           to: "/admin/customers/$customerId",
@@ -137,6 +153,10 @@ export function CustomerForm({
         (data) => updateCustomer({ data: { ...data, id: customer.id } }),
         async () => {
           toast.success("Cliente guardado.");
+          if (onSaved) {
+            await onSaved();
+            return;
+          }
           await router.invalidate();
         },
       );
@@ -165,10 +185,11 @@ export function CustomerForm({
   return (
     <>
       <form
+        id={id}
         ref={form.formRef}
         onSubmit={(event) => void onSubmit(event)}
         noValidate
-        className="space-y-6 rounded-2xl border border-border bg-card p-5"
+        className={id ? "space-y-6" : "space-y-6 rounded-2xl border border-border bg-card p-5"}
       >
         <fieldset className="space-y-4" disabled={disabled}>
           <legend className="sr-only">Contacto</legend>
@@ -291,10 +312,13 @@ export function CustomerForm({
 
         <FormError message={form.error} />
 
-        {readOnly ? null : (
-          <Button type="submit" disabled={form.busy || creating || (!!customer && !dirty)}>
-            {form.busy ? "A guardar…" : customer ? "Guardar alterações" : "Criar cliente"}
-          </Button>
+        {readOnly || id ? null : (
+          <div className="flex justify-end">
+            <Button type="submit" disabled={form.busy || creating || (!!customer && !dirty)}>
+              <Save aria-hidden="true" />
+              {form.busy ? "A salvar…" : "Salvar"}
+            </Button>
+          </div>
         )}
       </form>
 

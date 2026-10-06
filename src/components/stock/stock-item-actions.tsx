@@ -1,0 +1,84 @@
+import { useRouter } from "@tanstack/react-router";
+import { Check, CircleOff, Trash2 } from "lucide-react";
+
+import { RecordActions } from "@/components/admin/record-actions";
+import { stockDeleteBlock } from "@/components/stock/stock-columns";
+import { useServerAction } from "@/hooks/use-server-action";
+import { can } from "@/lib/auth/actions";
+import { useAuth } from "@/lib/auth/use-auth";
+import { deleteStockItem, setStockItemStatus } from "@/lib/stock/stock.functions";
+import type { StockItem } from "@/lib/stock/types";
+
+/** Header buttons of a stock item: inactivate or reactivate it, and delete it. */
+export function StockItemActions({
+  item,
+  hasMovements,
+}: {
+  item: StockItem;
+  hasMovements: boolean;
+}) {
+  const auth = useAuth();
+  const router = useRouter();
+  const action = useServerAction();
+  const canManage = can(auth, "stock.manage_items");
+  const inactive = item.status === "inactive";
+
+  return (
+    <RecordActions
+      busy={action.busy}
+      actions={[
+        {
+          label: "Reativar item",
+          icon: Check,
+          show: inactive && canManage,
+          run: () =>
+            action.run(() => setStockItemStatus({ data: { id: item.id, status: "active" } }), {
+              success: "Item reativado.",
+              after: () => router.invalidate(),
+            }),
+        },
+        {
+          label: "Inativar item",
+          icon: CircleOff,
+          show: !inactive && canManage,
+          blockedReason:
+            item.physical !== 0 || item.reserved !== 0
+              ? "Só se inativa um item sem stock físico nem reservas."
+              : undefined,
+          confirm: {
+            title: "Inativar item?",
+            description: (
+              <p>«{item.name}» deixa de aceitar movimentos e o aviso de stock baixo é encerrado.</p>
+            ),
+            confirmLabel: "Inativar",
+            destructive: true,
+          },
+          run: () =>
+            action.run(() => setStockItemStatus({ data: { id: item.id, status: "inactive" } }), {
+              success: "Item inativado.",
+              after: () => router.invalidate(),
+            }),
+        },
+        {
+          label: "Eliminar item",
+          icon: Trash2,
+          show: canManage && item.kind !== "finished_product",
+          blockedReason: hasMovements
+            ? "Este item já teve movimentos ou reservas. Inative-o em vez de o eliminar."
+            : (stockDeleteBlock(item) ?? undefined),
+          confirm: {
+            title: "Eliminar item?",
+            description: <p>«{item.name}» será eliminado de forma definitiva.</p>,
+            confirmLabel: "Eliminar item",
+            destructive: true,
+          },
+          run: () =>
+            action.run(() => deleteStockItem({ data: { id: item.id } }), {
+              success: `Item «${item.name}» eliminado.`,
+              after: () => router.navigate({ to: "/admin/stock" }),
+            }),
+        },
+      ]}
+    />
+  );
+}

@@ -1,5 +1,6 @@
 import { useRouter } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { Save } from "lucide-react";
+import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { Field, FormError } from "@/components/admin/auth-shell";
@@ -34,11 +35,19 @@ export function StockItemForm({
   item,
   readOnly = false,
   unitLocked = false,
+  onSaved,
+  onStateChange,
+  id,
 }: {
   item?: StockItem;
   readOnly?: boolean;
   /** The unit cannot change after the first movement. */
   unitLocked?: boolean;
+  /** Runs after saving (in a side panel), with the id of a new item. */
+  onSaved?: (createdId?: string) => void | Promise<void>;
+  onStateChange?: (state: { dirty: boolean; busy: boolean }) => void;
+  /** Form id, so a button outside it (the panel footer) can submit it. */
+  id?: string;
 }) {
   const router = useRouter();
   const form = useFormSubmit();
@@ -51,6 +60,9 @@ export function StockItemForm({
     ? name.trim() !== item.name || unit !== item.unit || parseDecimal(min) !== item.minQuantity
     : name.trim() !== "";
   useUnsavedChanges(dirty);
+  useEffect(() => {
+    onStateChange?.({ dirty, busy: form.busy });
+  }, [dirty, form.busy, onStateChange]);
 
   function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -68,6 +80,10 @@ export function StockItemForm({
         (data) => updateStockItem({ data }),
         async () => {
           toast.success("Item guardado.");
+          if (onSaved) {
+            await onSaved();
+            return;
+          }
           await router.invalidate();
         },
       );
@@ -80,6 +96,10 @@ export function StockItemForm({
       (data) => createStockItem({ data }),
       async (result) => {
         toast.success("Item criado. Registe agora a primeira entrada.");
+        if (onSaved) {
+          await onSaved(result.id);
+          return;
+        }
         bypassUnsavedGuard();
         await router.navigate({
           to: "/admin/stock/$stockItemId",
@@ -93,10 +113,11 @@ export function StockItemForm({
 
   return (
     <form
+      id={id}
       ref={form.formRef}
       onSubmit={onSubmit}
       noValidate
-      className="space-y-4 rounded-2xl border border-border bg-card p-5"
+      className={id ? "space-y-4" : "space-y-4 rounded-2xl border border-border bg-card p-5"}
     >
       <Field
         id="stock-name"
@@ -178,10 +199,13 @@ export function StockItemForm({
 
       <FormError message={form.error} />
 
-      {readOnly ? null : (
-        <Button type="submit" disabled={form.busy || (!!item && !dirty)}>
-          {form.busy ? "A guardar…" : item ? "Guardar alterações" : "Criar item"}
-        </Button>
+      {readOnly || id ? null : (
+        <div className="flex justify-end">
+          <Button type="submit" disabled={form.busy || (!!item && !dirty)}>
+            <Save aria-hidden="true" />
+            {form.busy ? "A salvar…" : "Salvar"}
+          </Button>
+        </div>
       )}
     </form>
   );

@@ -1,33 +1,34 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { Boxes } from "lucide-react";
 import { useState } from "react";
 
+import { DataTable } from "@/components/admin/data-table";
+import { DeleteRecordDialogs } from "@/components/admin/delete-record-dialogs";
+import { EditorSheet } from "@/components/admin/editor-sheet";
 import { ListFilters } from "@/components/admin/list-filters";
-import { ListContent, ListToolbar, listFailure } from "@/components/admin/list-content";
+import { ListHeaderActions } from "@/components/admin/list-header-actions";
+import { ListToolbar } from "@/components/admin/list-content";
 import { PageHeader } from "@/components/admin/page-header";
-import { PaginationBar } from "@/components/admin/pagination-bar";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { SearchableEmptyState } from "@/components/admin/searchable-empty-state";
+import { StockItemForm } from "@/components/stock/item-form";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  STOCK_PAGE_SIZE,
+  stockColumns,
+  stockDeleteBlock,
+  stockTabs,
+  type StockTab,
+} from "@/components/stock/stock-columns";
+import { useDeleteRecords } from "@/hooks/use-delete-records";
+import { useEditorSheet } from "@/hooks/use-editor-sheet";
 import { useListState } from "@/hooks/use-list-state";
 import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
 import { useAuth } from "@/lib/auth/use-auth";
-import { listStock } from "@/lib/stock/stock.functions";
-import {
-  availabilityLabel,
-  formatQuantity,
-  stockKindLabels,
-  type StockKind,
-} from "@/lib/stock/types";
+import { listTableProps, rowActionsFor } from "@/lib/list-table";
+import { deleteStockItem, listStock } from "@/lib/stock/stock.functions";
+import { stockKindLabels, type StockItem, type StockKind } from "@/lib/stock/types";
 
 export const Route = createFileRoute("/admin/_app/stock/")({
   head: adminHead("Stock"),
@@ -35,23 +36,29 @@ export const Route = createFileRoute("/admin/_app/stock/")({
   component: StockPage,
 });
 
-const PAGE_SIZE = 10;
-type Tab = "active" | "inactive" | "all";
 type Availability = "all" | "low" | "empty" | "ok";
 
 function StockPage() {
+  const router = useRouter();
   const auth = useAuth();
-  const list = useListState<Tab>("active");
+  const canManage = can(auth, "stock.manage_items");
+
+  const list = useListState<StockTab>("active");
+  // A new item opens its own page, where the first entry is registered.
+  const sheet = useEditorSheet<StockItem>(["stock"], {
+    onCreated: (id) =>
+      router.navigate({ to: "/admin/stock/$stockItemId", params: { stockItemId: id } }),
+  });
   const [kind, setKind] = useState<"all" | StockKind>("all");
   const [availability, setAvailability] = useState<Availability>("all");
 
-  const { data, isLoading, isFetching, refetch } = useQuery({
+  const query = useQuery({
     queryKey: ["stock", list.status, kind, availability, list.debouncedSearch, list.page],
     queryFn: () =>
       listStock({
         data: {
           page: list.page,
-          pageSize: PAGE_SIZE,
+          pageSize: STOCK_PAGE_SIZE,
           status: list.status,
           kind,
           availability,
@@ -59,6 +66,20 @@ function StockPage() {
         },
       }),
     placeholderData: keepPreviousData,
+  });
+  const table = listTableProps({ query, list, pageSize: STOCK_PAGE_SIZE });
+
+  const records = useDeleteRecords<StockItem>({
+    queryKey: ["stock"],
+    deleteRecord: (id) => deleteStockItem({ data: { id } }),
+    list: { ...list, pageSize: STOCK_PAGE_SIZE, total: table.pagination.total },
+    messages: {
+      removed: (item) => `Item «${item.name}» eliminado.`,
+      removedMany: (count) => (count === 1 ? "1 item eliminado." : `${count} itens eliminados.`),
+      failed: "Não foi possível eliminar. Verifique a ligação e tente novamente.",
+      failedMany: (count) =>
+        `${count} item(ns) não eliminado(s). Itens com movimentos ou reservas têm de ser inativados.`,
+    },
   });
 
   return (
@@ -68,20 +89,20 @@ function StockPage() {
         description="Quanto há, quanto está reservado e quanto está disponível: produtos acabados, embalagens e materiais."
         breadcrumbs={[{ label: "Operação" }, { label: "Stock" }]}
         actions={
-          can(auth, "stock.manage_items") ? (
-            <Button asChild>
-              <Link to="/admin/stock/new">Novo item</Link>
-            </Button>
-          ) : null
+          <ListHeaderActions
+            createLabel="Novo item"
+            canCreate={canManage}
+            onCreate={() => sheet.open()}
+            canDelete={canManage}
+            selectedCount={records.selectedIds.length}
+            deleting={records.deleting}
+            onDeleteSelected={() => records.setConfirmBulk(true)}
+          />
         }
       />
 
-      <ListToolbar<Tab>
-        tabs={[
-          { value: "active", label: "Ativos" },
-          { value: "inactive", label: "Inativos" },
-          { value: "all", label: "Todos" },
-        ]}
+      <ListToolbar<StockTab>
+        tabs={stockTabs}
         status={list.status}
         onStatusChange={list.setStatus}
         search={list.search}
@@ -128,59 +149,83 @@ function StockPage() {
         }
       />
 
-      <ListContent
-        isLoading={isLoading}
-        isStale={isFetching}
-        failure={listFailure(data, isLoading)}
-        onRetry={() => void refetch()}
-        rows={data?.ok ? data.rows : []}
-        search={list.debouncedSearch}
-        onClearSearch={() => list.setSearch("")}
-        emptyIcon={Boxes}
-        emptyTitle="Ainda não há itens de stock"
-        emptyDescription="Os produtos acabados aparecem quando uma variação é fornecida por stock; crie aqui embalagens e materiais."
-        renderRow={(item) => (
-          <li key={item.id}>
-            <Link
-              to="/admin/stock/$stockItemId"
-              params={{ stockItemId: item.id }}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 transition-colors hover:bg-accent"
-            >
-              <span className="min-w-0">
-                <span className="block font-medium text-foreground">{item.name}</span>
-                <span className="block text-sm text-muted-foreground">
-                  {stockKindLabels[item.kind]} · mínimo{" "}
-                  {formatQuantity(item.minQuantity, item.unit)}
-                </span>
-              </span>
-              <span className="flex flex-wrap items-center gap-3 text-sm">
-                <span className="text-right">
-                  <span className="block text-foreground">
-                    Físico {formatQuantity(item.physical, item.unit)}
-                  </span>
-                  <span className="block text-xs text-muted-foreground">
-                    Reservado {formatQuantity(item.reserved, item.unit)} · Disponível{" "}
-                    {formatQuantity(item.available, item.unit)}
-                  </span>
-                </span>
-                <Badge variant={item.isLow && item.status === "active" ? "secondary" : "outline"}>
-                  {availabilityLabel(item)}
-                </Badge>
-              </span>
-            </Link>
-          </li>
-        )}
+      <DataTable
+        {...table}
+        refreshing={table.refreshing || records.deleting}
+        caption="Itens de stock"
+        columns={stockColumns}
+        rowKey={(item) => item.id}
+        rowLabel={(item) => item.name}
+        actions={rowActionsFor<StockItem>({
+          onEdit: (item) =>
+            void router.navigate({
+              to: "/admin/stock/$stockItemId",
+              params: { stockItemId: item.id },
+            }),
+          onDelete: canManage ? records.setRemoving : undefined,
+          deleteBlockedReason: stockDeleteBlock,
+        })}
+        selection={
+          canManage
+            ? {
+                selectedIds: records.selectedIds,
+                onChange: records.setSelectedIds,
+                disabled: records.deleting,
+                rowDisabledReason: stockDeleteBlock,
+              }
+            : undefined
+        }
+        empty={
+          <SearchableEmptyState
+            icon={Boxes}
+            search={list.debouncedSearch}
+            onClearSearch={() => list.setSearch("")}
+            emptyTitle={
+              list.status === "inactive" ? "Não há itens inativos" : "Ainda não há itens de stock"
+            }
+            emptyDescription="Os produtos acabados aparecem quando uma variação é fornecida por stock; crie aqui embalagens e materiais."
+            noResultsDescription="Tente outro nome ou SKU, ou altere os filtros."
+          />
+        }
       />
 
-      {data?.ok && data.total > 0 ? (
-        <PaginationBar
-          page={list.page}
-          pageSize={PAGE_SIZE}
-          total={data.total}
-          onPageChange={list.setPage}
-          disabled={isFetching}
-        />
-      ) : null}
+      <EditorSheet
+        open={sheet.editor !== null}
+        onClose={() => void sheet.close()}
+        restoreFocus={sheet.restoreFocus}
+        title="Novo item de stock"
+        description="Embalagens e materiais. O item nasce sem quantidade: a primeira entrada é um movimento."
+        formId="stock-editor-form"
+        busy={sheet.formState.busy}
+      >
+        {sheet.editor ? (
+          <StockItemForm
+            id="stock-editor-form"
+            onSaved={sheet.saved}
+            onStateChange={sheet.setFormState}
+          />
+        ) : null}
+      </EditorSheet>
+
+      <DeleteRecordDialogs
+        records={records}
+        single={{
+          title: "Eliminar item?",
+          confirmLabel: "Eliminar item",
+          description: (item) =>
+            `O item «${item.name}» será eliminado de forma definitiva. Só é possível se nunca teve movimentos nem reservas; caso contrário, inative-o na ficha.`,
+        }}
+        bulk={{
+          title: "Eliminar itens selecionados?",
+          confirmLabel: "Eliminar selecionados",
+          description: (count) => (
+            <p>
+              Serão processados {count} itens. Os que já tiveram movimentos ou reservas não serão
+              eliminados e continuarão selecionados para que possa inativá-los na respetiva ficha.
+            </p>
+          ),
+        }}
+      />
     </div>
   );
 }

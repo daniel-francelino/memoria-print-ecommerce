@@ -3,15 +3,15 @@ import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { ConfirmDialog } from "@/components/admin/confirm-dialog";
-import { EmptyState } from "@/components/admin/empty-state";
 import { PageHeader } from "@/components/admin/page-header";
 import { PaginationBar } from "@/components/admin/pagination-bar";
-import { PageSkeleton } from "@/components/admin/skeletons";
+import { RecordUnavailable } from "@/components/admin/record-unavailable";
+import { ListSkeleton, PageSkeleton } from "@/components/admin/skeletons";
 import { StockCostCard } from "@/components/costs/cost-cards";
 import { MovementForm } from "@/components/stock/movement-form";
 import { StockItemForm } from "@/components/stock/item-form";
-import { Badge } from "@/components/ui/badge";
+import { StockItemActions } from "@/components/stock/stock-item-actions";
+import { StockAvailabilityBadge } from "@/components/stock/stock-availability-badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -32,21 +32,19 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { useStockHasMovements } from "@/hooks/use-stock-has-movements";
 import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
 import { useAuth } from "@/lib/auth/use-auth";
 import { formatDateTime } from "@/lib/format";
 import {
-  deleteStockItem,
   getStockItem,
   listMovements,
   listReservations,
   reverseMovement,
-  setStockItemStatus,
 } from "@/lib/stock/stock.functions";
 import {
-  availabilityLabel,
   formatQuantity,
   movementKindLabels,
   stockKindLabels,
@@ -72,14 +70,11 @@ function StockItemPage() {
 
   if (!result.ok) {
     return (
-      <EmptyState
+      <RecordUnavailable
         title="Item indisponível"
-        description={result.message}
-        action={
-          <Button asChild>
-            <Link to="/admin/stock">Voltar ao stock</Link>
-          </Button>
-        }
+        message={result.message}
+        backTo="/admin/stock"
+        backLabel="Voltar ao stock"
       />
     );
   }
@@ -100,14 +95,14 @@ function StockItemPage() {
           { label: "Stock", to: "/admin/stock" },
           { label: item.name },
         ]}
-        actions={<Badge variant="outline">{availabilityLabel(item)}</Badge>}
+        actions={<ItemHeaderActions item={item} />}
       />
 
       <Summary item={item} />
 
       {can(auth, "stock.adjust") && item.status === "active" ? <MovementForm item={item} /> : null}
 
-      {can(auth, "stock.manage_items") ? <ManageSection item={item} /> : null}
+      <ItemDataSection item={item} readOnly={!can(auth, "stock.manage_items")} />
       {can(auth, "costs.manage") && item.kind !== "finished_product" ? (
         <StockCostCard itemId={item.id} />
       ) : null}
@@ -115,6 +110,16 @@ function StockItemPage() {
       <Reservations item={item} reservations={reservations.ok ? reservations.reservations : []} />
       <History item={item} />
     </div>
+  );
+}
+
+function ItemHeaderActions({ item }: { item: StockItem }) {
+  const hasMovements = useStockHasMovements(item.id);
+  return (
+    <>
+      <StockAvailabilityBadge item={item} />
+      <StockItemActions item={item} hasMovements={hasMovements} />
+    </>
   );
 }
 
@@ -139,97 +144,15 @@ function Summary({ item }: { item: StockItem }) {
   );
 }
 
-function ManageSection({ item }: { item: StockItem }) {
-  const router = useRouter();
-  const [busy, setBusy] = useState(false);
-  const [confirm, setConfirm] = useState<"status" | "delete" | null>(null);
-  const inactive = item.status === "inactive";
-
-  // The unit is locked after the first movement; the physical balance tells us if there were any.
-  const { data: moves } = useQuery({
-    queryKey: ["stock", "has-movements", item.id],
-    queryFn: () => listMovements({ data: { itemId: item.id, page: 1, pageSize: 1, kind: "all" } }),
-  });
-  const hasMovements = moves?.ok ? moves.total > 0 : true;
-
-  async function changeStatus() {
-    setBusy(true);
-    const res = await setStockItemStatus({
-      data: { id: item.id, status: inactive ? "active" : "inactive" },
-    });
-    setBusy(false);
-    if (!res.ok) {
-      toast.error(res.message);
-      return false;
-    }
-    toast.success(inactive ? "Item reativado." : "Item inativado.");
-    await router.invalidate();
-    return true;
-  }
-
-  async function remove() {
-    setBusy(true);
-    const res = await deleteStockItem({ data: { id: item.id } });
-    setBusy(false);
-    if (!res.ok) {
-      toast.error(res.message);
-      return false;
-    }
-    toast.success(`Item «${item.name}» eliminado.`);
-    await router.navigate({ to: "/admin/stock" });
-    return true;
-  }
-
+/** Name, unit and minimum of the item. The unit is locked after the first movement. */
+function ItemDataSection({ item, readOnly }: { item: StockItem; readOnly: boolean }) {
+  const hasMovements = useStockHasMovements(item.id);
   return (
     <section aria-labelledby="stock-manage" className="space-y-4">
       <h2 id="stock-manage" className="font-display text-xl text-foreground">
-        Gerir item
+        Dados do item
       </h2>
-      <StockItemForm key={item.id} item={item} unitLocked={hasMovements} />
-
-      <div className="space-y-3 rounded-2xl border border-border bg-card p-5">
-        <p className="text-sm text-muted-foreground">
-          Inativar exige stock físico zero e sem reservas. Eliminar só é possível se o item nunca
-          teve movimentos nem reservas.
-        </p>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" disabled={busy} onClick={() => setConfirm("status")}>
-            {inactive ? "Reativar item" : "Inativar item"}
-          </Button>
-          {item.kind !== "finished_product" ? (
-            <Button variant="outline" disabled={busy} onClick={() => setConfirm("delete")}>
-              Eliminar item
-            </Button>
-          ) : null}
-        </div>
-      </div>
-
-      <ConfirmDialog
-        open={confirm === "status"}
-        onOpenChange={(open) => !open && setConfirm(null)}
-        destructive={!inactive}
-        busy={busy}
-        title={inactive ? "Reativar item?" : "Inativar item?"}
-        description={
-          <p>
-            {inactive
-              ? `«${item.name}» volta a aceitar movimentos.`
-              : `«${item.name}» deixa de aceitar movimentos e o aviso de stock baixo é encerrado.`}
-          </p>
-        }
-        confirmLabel={inactive ? "Reativar" : "Inativar"}
-        onConfirm={changeStatus}
-      />
-      <ConfirmDialog
-        open={confirm === "delete"}
-        onOpenChange={(open) => !open && setConfirm(null)}
-        destructive
-        busy={busy}
-        title="Eliminar item?"
-        description={<p>«{item.name}» será eliminado de forma definitiva.</p>}
-        confirmLabel="Eliminar item"
-        onConfirm={remove}
-      />
+      <StockItemForm key={item.id} item={item} unitLocked={hasMovements} readOnly={readOnly} />
     </section>
   );
 }
@@ -383,7 +306,7 @@ function History({ item }: { item: StockItem }) {
       </div>
 
       {isLoading ? (
-        <p className="text-sm text-muted-foreground">A carregar…</p>
+        <ListSkeleton rows={3} height="h-12" />
       ) : !data || !data.ok ? (
         <p className="text-sm text-destructive">
           {data?.ok === false ? data.message : "Não foi possível carregar o histórico."}
