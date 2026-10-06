@@ -26,6 +26,8 @@ export function MediaAssetCard({
   link = true,
   shared,
   collect,
+  onOpen,
+  menu,
 }: {
   item: MediaItem;
   selected: boolean;
@@ -42,6 +44,10 @@ export function MediaAssetCard({
   shared?: { expiresAt: string | null } | undefined;
   /** Collecting into a virtual folder: a button adds this file to it. */
   collect?: { added: boolean; onAdd: () => void; busy: boolean } | undefined;
+  /** Clicking the picture runs this (for example a preview) instead of opening the page. */
+  onOpen?: (() => void) | undefined;
+  /** Actions of the file, shown in the top right corner. */
+  menu?: ReactNode;
 }) {
   const inputId = `asset-${item.id}`;
   const body: ReactNode = (
@@ -73,7 +79,19 @@ export function MediaAssetCard({
 
   return (
     <div className="relative">
-      {link ? (
+      {link && onOpen ? (
+        <button
+          type="button"
+          onClick={onOpen}
+          aria-label={`Ver ${item.title}`}
+          className={cn(
+            frame,
+            "w-full text-left hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          )}
+        >
+          {body}
+        </button>
+      ) : link ? (
         <Link
           to="/admin/media/$assetId"
           params={{ assetId: item.id }}
@@ -103,7 +121,7 @@ export function MediaAssetCard({
           type="button"
           size="icon"
           variant={collect.added ? "secondary" : "default"}
-          className="absolute right-2 top-2 size-8 rounded-full"
+          className={cn("absolute top-2 size-8 rounded-full", menu ? "right-12" : "right-2")}
           disabled={collect.added || collect.busy}
           aria-label={
             collect.added ? `${item.title} já está na pasta` : `Adicionar ${item.title} à pasta`
@@ -113,6 +131,7 @@ export function MediaAssetCard({
           {collect.added ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />}
         </Button>
       ) : null}
+      {menu ? <div className="absolute right-2 top-2">{menu}</div> : null}
       {selectable ? (
         <Checkbox
           id={inputId}

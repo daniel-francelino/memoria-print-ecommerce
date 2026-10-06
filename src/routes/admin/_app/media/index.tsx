@@ -24,6 +24,8 @@ import { AddToVirtualFolderDialog } from "@/components/media/add-to-virtual-fold
 import { CollectBar } from "@/components/media/collect-bar";
 import { FolderNameDialog, type FolderDialogState } from "@/components/media/folder-name-dialog";
 import { MediaAssetCard } from "@/components/media/media-asset-card";
+import { MediaAssetMenu } from "@/components/media/media-asset-menu";
+import { MediaPreviewDialog } from "@/components/media/media-preview-dialog";
 import { DraggableAsset, MediaDragOverlay } from "@/components/media/media-dnd";
 import { FolderTrail } from "@/components/media/media-folder-parts";
 import { MediaFolderGrid } from "@/components/media/media-folder-grid";
@@ -61,7 +63,7 @@ import {
   listMedia,
 } from "@/lib/media/media.functions";
 import { addToVirtualFolder, getVirtualFolder } from "@/lib/media/sharing.functions";
-import type { MediaFolder } from "@/lib/media/types";
+import type { MediaFolder, MediaItem } from "@/lib/media/types";
 
 const idOf = (value: unknown) =>
   typeof value === "string" && /^[0-9a-f-]{36}$/i.test(value) ? value : undefined;
@@ -101,9 +103,10 @@ function MediaPage() {
   const searching = list.debouncedSearch !== "";
 
   const [uploading, setUploading] = useState(false);
-  const [moving, setMoving] = useState(false);
+  const [movingIds, setMovingIds] = useState<string[] | null>(null);
+  const [previewing, setPreviewing] = useState<MediaItem | null>(null);
   const [confirmCleanup, setConfirmCleanup] = useState(false);
-  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleteIds, setDeleteIds] = useState<string[] | null>(null);
   const [folderDialog, setFolderDialog] = useState<FolderDialogState>(null);
   const [removingFolder, setRemovingFolder] = useState<MediaFolder | null>(null);
   const [sharing, setSharing] = useState<ShareDialogState>(null);
@@ -173,6 +176,9 @@ function MediaPage() {
     list.setPage(1);
     void navigate({ search: (previous) => ({ ...previous, folder: id }), replace: false });
   };
+
+  const openDetails = (item: MediaItem) =>
+    void navigate({ to: "/admin/media/$assetId", params: { assetId: item.id } });
 
   const drag = useMediaDragMove({
     items,
@@ -246,7 +252,10 @@ function MediaPage() {
                   </DropdownMenuItem>
                 ) : null}
                 {canUpdate ? (
-                  <DropdownMenuItem disabled={selected === 0} onSelect={() => setMoving(true)}>
+                  <DropdownMenuItem
+                    disabled={selected === 0}
+                    onSelect={() => setMovingIds(selection.selected)}
+                  >
                     <FolderInput className="size-4" aria-hidden="true" />
                     Mover para…
                   </DropdownMenuItem>
@@ -255,7 +264,7 @@ function MediaPage() {
                   <DropdownMenuItem
                     disabled={selected === 0}
                     className="text-destructive focus:text-destructive"
-                    onSelect={() => setConfirmDelete(true)}
+                    onSelect={() => setDeleteIds(selection.selected)}
                   >
                     <Trash2 className="size-4" aria-hidden="true" />
                     Eliminar
@@ -421,6 +430,32 @@ function MediaPage() {
                   selected={selection.has(item.id)}
                   onSelectedChange={(checked) => selection.toggle(item.id, checked)}
                   shared={find("asset", item.id)}
+                  onOpen={() => setPreviewing(item)}
+                  menu={
+                    <MediaAssetMenu
+                      title={item.title}
+                      onDetails={() => openDetails(item)}
+                      onDownload={() => void download.run({ assetIds: [item.id] })}
+                      {...(canShare && item.status === "active"
+                        ? {
+                            onShare: () =>
+                              setSharing({
+                                mode: "create",
+                                kind: "asset",
+                                id: item.id,
+                                name: item.title,
+                              }),
+                          }
+                        : {})}
+                      {...(canUpdate
+                        ? {
+                            onAddToVirtual: () => setAddingToVirtual([item.id]),
+                            onMove: () => setMovingIds([item.id]),
+                          }
+                        : {})}
+                      {...(canDelete ? { onDelete: () => setDeleteIds([item.id]) } : {})}
+                    />
+                  }
                   collect={
                     collecting && item.status === "active"
                       ? {
@@ -475,13 +510,24 @@ function MediaPage() {
       />
 
       <MoveMediaDialog
-        open={moving}
-        onOpenChange={setMoving}
-        assetIds={selection.selected}
+        open={movingIds !== null}
+        onOpenChange={(open) => {
+          if (!open) setMovingIds(null);
+        }}
+        assetIds={movingIds ?? []}
         currentId={current?.id ?? null}
         onDone={async () => {
           selection.clear();
           await refreshAll();
+        }}
+      />
+
+      <MediaPreviewDialog
+        item={previewing}
+        onClose={() => setPreviewing(null)}
+        onDetails={(item) => {
+          setPreviewing(null);
+          openDetails(item);
         }}
       />
 
@@ -522,11 +568,17 @@ function MediaPage() {
       />
 
       <ConfirmDialog
-        open={confirmDelete}
-        onOpenChange={setConfirmDelete}
+        open={deleteIds !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeleteIds(null);
+        }}
         destructive
         busy={deletion.busy}
-        title={selected === 1 ? "Eliminar 1 ficheiro?" : `Eliminar ${selected} ficheiros?`}
+        title={
+          (deleteIds?.length ?? 0) === 1
+            ? "Eliminar 1 ficheiro?"
+            : `Eliminar ${deleteIds?.length ?? 0} ficheiros?`
+        }
         description={
           <p>
             Os ficheiros e todas as suas versões são eliminados do armazenamento de forma
@@ -541,7 +593,7 @@ function MediaPage() {
             async () => {
               const removed: string[] = [];
               let blocked = 0;
-              for (const id of selection.selected) {
+              for (const id of deleteIds ?? []) {
                 const result = await deleteMedia({ data: { id } });
                 if (result.ok) removed.push(id);
                 else blocked += 1;
