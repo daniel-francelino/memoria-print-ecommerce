@@ -1,16 +1,35 @@
-import { ArrowDown, ArrowUp, ImagePlus, Star, X } from "lucide-react";
+import {
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  rectSortingStrategy,
+  sortableKeyboardCoordinates,
+  useSortable,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import { ImagePlus, Star, Trash2 } from "lucide-react";
 import { useState } from "react";
 
+import { IconButton } from "@/components/admin/icon-button";
 import { MediaPicker } from "@/components/media/media-picker";
 import { MediaThumb } from "@/components/media/media-thumb";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import type { ProductGalleryDraft } from "@/hooks/use-product-gallery";
 import { MAX_PRODUCT_IMAGES } from "@/lib/media/limits";
+import type { GalleryImage } from "@/lib/media/types";
+import { cn } from "@/lib/utils";
 
-/** Images of a product: edits stay in the draft until the product form is saved. */
+/**
+ * Images of a product as a grid: drag a tile to reorder, star to make it the main one, bin to
+ * remove. Edits stay in the draft until the product form is saved.
+ */
 export function ProductGalleryField({
   draft,
   canEdit,
@@ -25,6 +44,14 @@ export function ProductGalleryField({
   const [picking, setPicking] = useState(false);
   const { images } = draft;
   const locked = !canEdit || disabled;
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+
+  function onDragEnd({ active, over }: DragEndEvent) {
+    if (over && active.id !== over.id) draft.reorder(String(active.id), String(over.id));
+  }
 
   return (
     <section aria-labelledby="product-gallery" className="space-y-3">
@@ -34,7 +61,8 @@ export function ProductGalleryField({
             Imagens
           </h2>
           <p className="text-sm text-muted-foreground">
-            Até {MAX_PRODUCT_IMAGES} imagens. A principal é a que representa o produto nas listas.
+            Até {MAX_PRODUCT_IMAGES} imagens. Arraste para mudar a ordem; a principal representa o
+            produto nas listas.
           </p>
         </div>
         {canEdit && canPick ? (
@@ -57,90 +85,26 @@ export function ProductGalleryField({
           {canEdit && !canPick ? " O seu perfil não inclui a biblioteca multimédia." : ""}
         </p>
       ) : (
-        <ul className="space-y-2">
-          {images.map((image, index) => (
-            <li
-              key={image.versionId}
-              className="flex flex-col gap-3 rounded-lg border border-border bg-background p-3 sm:flex-row"
-            >
-              <MediaThumb
-                url={image.thumbUrl}
-                alt=""
-                className="aspect-square w-full shrink-0 rounded-lg sm:w-24"
-              />
-              <div className="min-w-0 flex-1 space-y-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="truncate text-sm font-medium text-foreground">
-                    {image.title}
-                  </span>
-                  {image.role === "primary" ? (
-                    <Badge variant="secondary" className="gap-1">
-                      <Star className="size-3" aria-hidden /> Principal
-                    </Badge>
-                  ) : null}
-                </div>
-                <div className="space-y-1">
-                  <Label htmlFor={`gallery-alt-${image.versionId}`} className="text-xs">
-                    Texto alternativo
-                  </Label>
-                  <Input
-                    id={`gallery-alt-${image.versionId}`}
-                    value={image.alt}
-                    maxLength={200}
-                    disabled={locked}
-                    onChange={(event) => draft.edit(index, { alt: event.target.value })}
-                  />
-                </div>
-                {canEdit ? (
-                  <div className="flex flex-wrap items-center gap-1">
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      aria-label={`Subir ${image.title}`}
-                      disabled={index === 0 || locked}
-                      onClick={() => draft.move(index, -1)}
-                    >
-                      <ArrowUp aria-hidden="true" />
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      aria-label={`Descer ${image.title}`}
-                      disabled={index === images.length - 1 || locked}
-                      onClick={() => draft.move(index, 1)}
-                    >
-                      <ArrowDown aria-hidden="true" />
-                    </Button>
-                    {image.role !== "primary" ? (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        disabled={locked}
-                        onClick={() => draft.setPrimary(index)}
-                      >
-                        <Star aria-hidden="true" />
-                        Tornar principal
-                      </Button>
-                    ) : null}
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      disabled={locked}
-                      onClick={() => draft.remove(index)}
-                    >
-                      <X aria-hidden="true" />
-                      Retirar
-                    </Button>
-                  </div>
-                ) : null}
-              </div>
-            </li>
-          ))}
-        </ul>
+        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+          <SortableContext
+            items={images.map((image) => image.versionId)}
+            strategy={rectSortingStrategy}
+          >
+            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+              {images.map((image, index) => (
+                <GalleryTile
+                  key={image.versionId}
+                  image={image}
+                  canEdit={canEdit}
+                  locked={locked}
+                  sortable={images.length > 1}
+                  onMakePrimary={() => draft.setPrimary(index)}
+                  onRemove={() => draft.remove(index)}
+                />
+              ))}
+            </ul>
+          </SortableContext>
+        </DndContext>
       )}
 
       <MediaPicker
@@ -152,5 +116,87 @@ export function ProductGalleryField({
         onConfirm={draft.add}
       />
     </section>
+  );
+}
+
+function GalleryTile({
+  image,
+  canEdit,
+  locked,
+  sortable,
+  onMakePrimary,
+  onRemove,
+}: {
+  image: GalleryImage;
+  canEdit: boolean;
+  locked: boolean | undefined;
+  sortable: boolean;
+  onMakePrimary: () => void;
+  onRemove: () => void;
+}) {
+  const {
+    setNodeRef,
+    setActivatorNodeRef,
+    attributes,
+    listeners,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: image.versionId, disabled: !canEdit || !sortable });
+  const primary = image.role === "primary";
+
+  return (
+    <li
+      ref={setNodeRef}
+      style={{ transform: CSS.Transform.toString(transform), transition }}
+      className={cn("relative", isDragging && "z-10")}
+    >
+      <div
+        ref={setActivatorNodeRef}
+        {...attributes}
+        {...listeners}
+        aria-label={`${image.title}${primary ? " (principal)" : ""}. Arraste para reordenar.`}
+        className={cn(
+          "group relative aspect-square overflow-hidden rounded-lg border bg-background",
+          canEdit && sortable && "cursor-grab touch-none active:cursor-grabbing",
+          primary ? "border-argila" : "border-border",
+          isDragging && "shadow-lg ring-2 ring-argila",
+        )}
+      >
+        <MediaThumb url={image.thumbUrl} alt="" className="size-full" />
+
+        {primary ? (
+          <span className="absolute left-1.5 top-1.5 flex items-center gap-1 rounded-md bg-card/90 px-1.5 py-0.5 text-xs font-medium text-foreground shadow-sm">
+            <Star className="size-3 fill-amarelo text-amarelo" aria-hidden /> Principal
+          </span>
+        ) : null}
+
+        <span className="absolute inset-x-0 bottom-0 truncate bg-card/90 px-2 py-1 text-xs text-foreground">
+          {image.title}
+        </span>
+
+        {canEdit ? (
+          <div className="absolute right-1 top-1 flex gap-1 opacity-100 transition-opacity sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
+            {!primary ? (
+              <IconButton
+                variant="secondary"
+                label="Tornar principal"
+                icon={Star}
+                disabled={locked}
+                onClick={onMakePrimary}
+              />
+            ) : null}
+            <IconButton
+              variant="secondary"
+              label="Retirar imagem"
+              icon={Trash2}
+              destructive
+              disabled={locked}
+              onClick={onRemove}
+            />
+          </div>
+        ) : null}
+      </div>
+    </li>
   );
 }

@@ -1,3 +1,4 @@
+import { arrayMove } from "@dnd-kit/sortable";
 import { useEffect, useState } from "react";
 
 import type { GalleryImage, MediaItem } from "@/lib/media/types";
@@ -37,17 +38,12 @@ export function useProductGallery(initial: GalleryImage[]) {
       alt: image.alt,
       caption: image.caption,
     })),
-    edit: (index: number, change: Partial<GalleryImage>) =>
-      setImages((current) =>
-        current.map((image, position) => (position === index ? { ...image, ...change } : image)),
-      ),
-    move: (index: number, direction: -1 | 1) =>
+    /** Moves the image `activeId` to where `overId` is (ids are version ids). */
+    reorder: (activeId: string, overId: string) =>
       setImages((current) => {
-        const target = index + direction;
-        if (target < 0 || target >= current.length) return current;
-        const next = [...current];
-        [next[index], next[target]] = [next[target] as GalleryImage, next[index] as GalleryImage];
-        return next;
+        const from = current.findIndex((image) => image.versionId === activeId);
+        const to = current.findIndex((image) => image.versionId === overId);
+        return from < 0 || to < 0 ? current : arrayMove(current, from, to);
       }),
     setPrimary: (index: number) =>
       setImages((current) =>
