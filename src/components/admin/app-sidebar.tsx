@@ -1,5 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { ChevronRight, ChevronsUpDown, LogOut, UserCog } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
+import type { CSSProperties } from "react";
 
 import logoMemoria from "@/assets/logo-memoria-transparent.png";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -86,6 +88,7 @@ function NavParent({
 }) {
   const { state, setOpen, isMobile, setOpenMobile } = useSidebar();
   const active = isActive(item, pathname);
+  const shouldReduceMotion = useReducedMotion();
 
   return (
     <Collapsible asChild defaultOpen={active} className="group/collapsible">
@@ -102,30 +105,51 @@ function NavParent({
             <ChevronRight className="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-90" />
           </SidebarMenuButton>
         </CollapsibleTrigger>
-        <CollapsibleContent>
+        <CollapsibleContent
+          className={
+            shouldReduceMotion
+              ? "overflow-hidden"
+              : "overflow-hidden data-[state=open]:animate-accordion-down data-[state=closed]:animate-accordion-up"
+          }
+          style={
+            {
+              "--radix-accordion-content-height": "var(--radix-collapsible-content-height)",
+            } as CSSProperties
+          }
+        >
           <SidebarMenuSub>
-            {item.children?.map((child) => (
+            {item.children?.map((child, index) => (
               <SidebarMenuSubItem key={child.title}>
-                <SidebarMenuSubButton asChild isActive={isActive(child, pathname)}>
-                  {child.to ? (
-                    <Link
-                      to={child.to}
-                      aria-current={isActive(child, pathname) ? "page" : undefined}
-                      onClick={() => isMobile && setOpenMobile(false)}
-                    >
-                      <child.icon />
+                <motion.div
+                  initial={shouldReduceMotion ? false : { opacity: 0, x: -6 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{
+                    duration: shouldReduceMotion ? 0 : 0.16,
+                    delay: shouldReduceMotion ? 0 : index * 0.025,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                >
+                  <SidebarMenuSubButton asChild isActive={isActive(child, pathname)}>
+                    {child.to ? (
+                      <Link
+                        to={child.to}
+                        aria-current={isActive(child, pathname) ? "page" : undefined}
+                        onClick={() => isMobile && setOpenMobile(false)}
+                      >
+                        <child.icon />
+                        <span>{child.title}</span>
+                        {child.badge && (counters[child.badge] ?? 0) > 0 ? (
+                          <span className="ml-auto rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">
+                            <span className="sr-only">{counters[child.badge]} por analisar: </span>
+                            {counters[child.badge]}
+                          </span>
+                        ) : null}
+                      </Link>
+                    ) : (
                       <span>{child.title}</span>
-                      {child.badge && (counters[child.badge] ?? 0) > 0 ? (
-                        <span className="ml-auto rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">
-                          <span className="sr-only">{counters[child.badge]} por analisar: </span>
-                          {counters[child.badge]}
-                        </span>
-                      ) : null}
-                    </Link>
-                  ) : (
-                    <span>{child.title}</span>
-                  )}
-                </SidebarMenuSubButton>
+                    )}
+                  </SidebarMenuSubButton>
+                </motion.div>
               </SidebarMenuSubItem>
             ))}
           </SidebarMenuSub>

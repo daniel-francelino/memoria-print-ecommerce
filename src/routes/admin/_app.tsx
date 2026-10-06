@@ -102,11 +102,31 @@ function AdminNotFound() {
 function AdminError({ error, reset }: ErrorComponentProps) {
   console.error(error);
   return (
-    <EmptyState
-      icon={TriangleAlert}
-      title="Algo correu mal"
-      description="Não foi possível carregar esta página. Tente novamente; se continuar, fale com a equipa."
-      action={<Button onClick={reset}>Tentar novamente</Button>}
-    />
+    <section
+      role="alert"
+      className="flex min-h-[calc(100dvh-12rem)] items-center justify-center py-8"
+    >
+      <div className="flex w-full max-w-xl flex-col items-center rounded-3xl border border-border bg-card px-6 py-10 text-center shadow-sm sm:px-10 sm:py-12">
+        <div className="mb-5 flex size-14 items-center justify-center rounded-full bg-areia-escura text-argila">
+          <TriangleAlert className="size-7" aria-hidden />
+        </div>
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-argila">
+          A página não abriu
+        </p>
+        <h1 className="mt-2 font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+          Algo correu mal
+        </h1>
+        <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base">
+          Não foi possível carregar esta página. Tente novamente; se o problema continuar, fale com
+          a equipa.
+        </p>
+        <div className="mt-7 flex flex-wrap justify-center gap-3">
+          <Button onClick={reset}>Tentar novamente</Button>
+          <Button asChild variant="outline">
+            <Link to="/admin">Voltar ao início</Link>
+          </Button>
+        </div>
+      </div>
+    </section>
   );
 }
