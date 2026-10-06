@@ -24,8 +24,8 @@ type RawVersion = {
   thumb_key: string | null;
   display_key: string | null;
   storage_key: string;
-  width: number;
-  height: number;
+  width: number | null;
+  height: number | null;
   media_assets: { title: string } | { title: string }[] | null;
 };
 

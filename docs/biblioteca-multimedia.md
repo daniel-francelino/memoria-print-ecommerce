@@ -84,7 +84,7 @@ Valores iniciais de produto, a configurar centralmente e validar no cliente e se
 |---|---|---|---|
 | Imagem | JPEG, PNG, WebP | 20 MiB e 40 milhões de píxeis | Miniatura e derivado para apresentação; preservar proporção/transparência |
 | Vídeo | MP4 com H.264/AAC | 100 MiB e 2 minutos | Pré-visualização e cartaz; rejeitar codecs incompatíveis nesta fase |
-| Documento | PDF | 25 MiB | Pré-visualização protegida ou descarga; nunca publicação automática |
+| Documento | PDF | 50 MiB (PDF prontos para impressão) | Sem miniatura; pré-visualização na ficha e descarga; validado pelo cabeçalho `%PDF-` e pelo `%%EOF`; nunca usado como imagem; nunca publicação automática |
 
 Áudio isolado, SVG, HTML, executáveis, ZIP, ficheiros de design editáveis e formatos não listados não são aceites nesta fase. Os ficheiros já existentes no repositório não são alterados por esta regra de novos uploads.
 
@@ -197,3 +197,8 @@ Notas:
 - As ligações de apresentação são assinadas com validade de **1 hora** (material editorial); os anexos privados, quando existirem, usarão até 5 minutos.
 - Quem só tem `products.view`, `collections.view` ou `variants.view` vê as imagens associadas, mesmo sem `media.view`; escolher novas imagens exige `media.view`.
 - A verificação do conteúdo foi testada com ficheiros reais (JPEG, JPEG progressivo, PNG, WebP com e sem perdas e com transparência) e a lógica SQL num Postgres local; o **armazenamento real do Supabase não foi testado**: antes de usar em produção, carregar uma imagem, confirmar que aparece e que um utilizador sem permissões não a consegue ler.
+
+### Armazenamento e PDF (implementado)
+
+- **Camada de armazenamento** (`src/lib/storage/`): tudo o que lê, escreve ou remove ficheiros passa por `ServerStorage` / `BrowserStorage` (`types.ts`). Só `supabase-storage.ts` conhece o Supabase Storage, e `index.ts` é o único sítio que escolhe o fornecedor (`mediaServerStorage`, `mediaBrowserStorage`). Para mudar de fornecedor, implementa-se essa interface e troca-se o retorno nesse ficheiro; as funcionalidades não mudam. As políticas do bucket (SQL) continuam nas migrações e têm de ser reproduzidas no novo fornecedor.
+- **PDF:** aceites na biblioteca (`application/pdf`, até 50 MiB). Migração `20261005001600_media_documents.sql`: aceita o tipo, torna largura e altura opcionais só para documentos, não guarda chaves de miniatura e impede, por *trigger*, que um documento seja imagem de produto, capa ou variação. O seletor de imagens mostra só imagens.

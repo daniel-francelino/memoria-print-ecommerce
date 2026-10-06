@@ -21,6 +21,9 @@ export const requireActionServer = async (action: ActionKey | ActionKey[]) => {
   return null;
 };
 
+/** What `requireActionServer` hands back: the caller's session client and id. */
+export type Caller = NonNullable<Awaited<ReturnType<typeof requireActionServer>>>;
+
 /** Server-side check that the caller is an approved account; returns its session client. */
 export const requireApprovedServer = async () => {
   const supabase = getSupabaseServerClient();

@@ -4,6 +4,7 @@ import {
   ArchiveRestore,
   CalendarClock,
   Download,
+  ExternalLink,
   FileType,
   HardDrive,
   Layers,
@@ -34,6 +35,7 @@ import { formatBytes } from "@/lib/media/limits";
 import { deleteMedia, getMedia, setMediaStatus, updateMedia } from "@/lib/media/media.functions";
 import { updateMediaSchema } from "@/lib/media/schemas";
 import {
+  isDocumentVersion,
   mediaStatusLabels,
   usageKindLabels,
   type MediaDetail,
@@ -103,12 +105,16 @@ function MediaDetailPage() {
       />
 
       <div className="grid gap-6 md:grid-cols-[1fr_20rem]">
-        <MediaThumb
-          url={version?.displayUrl}
-          alt={item.title}
-          fit="contain"
-          className="min-h-64 w-full rounded-2xl border border-border"
-        />
+        {isDocumentVersion(version) ? (
+          <DocumentPreview url={version?.displayUrl ?? null} title={item.title} />
+        ) : (
+          <MediaThumb
+            url={version?.displayUrl}
+            alt={item.title}
+            fit="contain"
+            className="min-h-64 w-full rounded-2xl border border-border"
+          />
+        )}
 
         <div className="space-y-6">
           <MetadataForm item={item} />
@@ -116,11 +122,13 @@ function MediaDetailPage() {
           {version ? (
             <dl className="space-y-1 rounded-2xl border border-border bg-card p-4 text-sm">
               <Row icon={FileType} label="Tipo" value={version.mime} />
-              <Row
-                icon={Ruler}
-                label="Dimensões"
-                value={`${version.width} × ${version.height} px`}
-              />
+              {version.width && version.height ? (
+                <Row
+                  icon={Ruler}
+                  label="Dimensões"
+                  value={`${version.width} × ${version.height} px`}
+                />
+              ) : null}
               <Row icon={HardDrive} label="Tamanho" value={formatBytes(version.sizeBytes)} />
               <Row
                 icon={CalendarClock}
@@ -134,6 +142,34 @@ function MediaDetailPage() {
       </div>
 
       <UsagePanel usages={usages} />
+    </div>
+  );
+}
+
+/** A PDF: shown in place when the browser can, with a link to open it in its own tab. */
+function DocumentPreview({ url, title }: { url: string | null; title: string }) {
+  if (!url) {
+    return (
+      <MediaThumb
+        url={null}
+        alt={title}
+        document
+        className="min-h-64 w-full rounded-2xl border border-border"
+      />
+    );
+  }
+  return (
+    <div className="space-y-2">
+      <iframe
+        src={url}
+        title={`Pré-visualização de ${title}`}
+        className="h-[70vh] w-full rounded-2xl border border-border bg-muted"
+      />
+      <Button asChild variant="outline" size="sm">
+        <a href={url} target="_blank" rel="noreferrer">
+          <ExternalLink aria-hidden /> Abrir PDF noutro separador
+        </a>
+      </Button>
     </div>
   );
 }

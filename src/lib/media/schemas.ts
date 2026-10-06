@@ -1,10 +1,11 @@
 import { z } from "zod";
 
 import {
-  IMAGE_MIME_TYPES,
-  MAX_FILE_BYTES,
+  MAX_DOCUMENT_BYTES,
   MAX_FILES_PER_UPLOAD,
   MAX_PRODUCT_IMAGES,
+  MEDIA_MIME_TYPES,
+  maxBytesFor,
 } from "./limits";
 
 const id = z.string().uuid();
@@ -17,6 +18,8 @@ export const listMediaSchema = z.object({
   usage: z.enum(["all", "unused"]),
   /** A folder, or `null` for the root of the library. Left out, the whole library is listed. */
   folderId: z.string().uuid().nullable().optional(),
+  /** Only images or only documents; left out, both. */
+  kind: z.enum(["image", "document"]).optional(),
 });
 
 export const createUploadsSchema = z.object({
@@ -24,14 +27,18 @@ export const createUploadsSchema = z.object({
     .array(
       z.object({
         name: z.string().trim().min(1).max(200),
-        mime: z.enum(IMAGE_MIME_TYPES, {
-          errorMap: () => ({ message: "Formato não aceite. Use JPEG, PNG ou WebP." }),
+        mime: z.enum(MEDIA_MIME_TYPES, {
+          errorMap: () => ({ message: "Formato não aceite. Use JPEG, PNG, WebP ou PDF." }),
         }),
-        size: z.number().int().min(1).max(MAX_FILE_BYTES, "O ficheiro excede o limite de 20 MB."),
+        size: z.number().int().min(1).max(MAX_DOCUMENT_BYTES, "O ficheiro excede o limite."),
       }),
     )
+
     .min(1)
-    .max(MAX_FILES_PER_UPLOAD, `No máximo ${MAX_FILES_PER_UPLOAD} ficheiros de cada vez.`),
+    .max(MAX_FILES_PER_UPLOAD, `No máximo ${MAX_FILES_PER_UPLOAD} ficheiros de cada vez.`)
+    .refine((files) => files.every((file) => file.size <= maxBytesFor(file.mime)), {
+      message: "Há ficheiros acima do limite de tamanho (20 MB para imagens, 50 MB para PDF).",
+    }),
 });
 
 export const confirmUploadSchema = z.object({

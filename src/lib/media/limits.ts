@@ -2,7 +2,16 @@
 export const IMAGE_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 export type ImageMime = (typeof IMAGE_MIME_TYPES)[number];
 
+/** Documents (for example print-ready PDFs) live in the library next to the images. */
+export const DOCUMENT_MIME_TYPES = ["application/pdf"] as const;
+export type DocumentMime = (typeof DOCUMENT_MIME_TYPES)[number];
+
+export const MEDIA_MIME_TYPES = [...IMAGE_MIME_TYPES, ...DOCUMENT_MIME_TYPES] as const;
+export type MediaMime = (typeof MEDIA_MIME_TYPES)[number];
+
 export const MAX_FILE_BYTES = 20 * 1024 * 1024;
+/** Print-ready PDFs are heavier than web images. */
+export const MAX_DOCUMENT_BYTES = 50 * 1024 * 1024;
 export const MAX_PIXELS = 40_000_000;
 export const MAX_FILES_PER_UPLOAD = 10;
 export const MAX_PRODUCT_IMAGES = 10;
@@ -16,6 +25,25 @@ export const SIGNED_URL_SECONDS = 3600;
 
 export const isImageMime = (mime: string): mime is ImageMime =>
   (IMAGE_MIME_TYPES as readonly string[]).includes(mime);
+
+export const isDocumentMime = (mime: string): mime is DocumentMime =>
+  (DOCUMENT_MIME_TYPES as readonly string[]).includes(mime);
+
+export const isMediaMime = (mime: string): mime is MediaMime =>
+  (MEDIA_MIME_TYPES as readonly string[]).includes(mime);
+
+/** Size limit of a file of this type. */
+export const maxBytesFor = (mime: string) =>
+  isDocumentMime(mime) ? MAX_DOCUMENT_BYTES : MAX_FILE_BYTES;
+
+/** What the library can be filtered by. */
+export type MediaKind = "image" | "document";
+
+/** The file types that belong to these kinds. */
+export const mimesForKinds = (kinds: readonly MediaKind[]): string[] => [
+  ...(kinds.includes("image") ? IMAGE_MIME_TYPES : []),
+  ...(kinds.includes("document") ? DOCUMENT_MIME_TYPES : []),
+];
 
 export const formatBytes = (bytes: number) => {
   if (bytes < 1000) return `${bytes} B`;

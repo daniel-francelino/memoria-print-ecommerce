@@ -4,10 +4,12 @@ import { useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { useMediaUpload } from "@/hooks/use-media-upload";
 import {
-  IMAGE_MIME_TYPES,
+  MAX_DOCUMENT_BYTES,
   MAX_FILES_PER_UPLOAD,
-  formatBytes,
   MAX_FILE_BYTES,
+  formatBytes,
+  mimesForKinds,
+  type MediaKind,
 } from "@/lib/media/limits";
 import type { UploadOutcome } from "@/lib/media/types";
 
@@ -18,11 +20,15 @@ import type { UploadOutcome } from "@/lib/media/types";
 export function UploadPanel({
   onUploaded,
   onBusyChange,
+  kinds = ["image", "document"],
 }: {
   onUploaded: (outcomes: UploadOutcome[]) => void | Promise<void>;
   onBusyChange?: (busy: boolean) => void;
+  /** What can be uploaded: images, documents (PDF) or both. */
+  kinds?: readonly MediaKind[];
 }) {
-  const upload = useMediaUpload();
+  const upload = useMediaUpload(kinds);
+  const withDocuments = kinds.includes("document");
   const input = useRef<HTMLInputElement>(null);
 
   const queued = upload.items.filter((item) => item.status === "queued");
@@ -44,16 +50,22 @@ export function UploadPanel({
     <div className="space-y-4">
       <div className="rounded-lg border border-dashed border-border bg-background p-6 text-center">
         <Upload className="mx-auto size-8 text-muted-foreground" aria-hidden />
-        <p className="mt-2 text-sm text-foreground">Escolha as imagens a carregar</p>
+        <p className="mt-2 text-sm text-foreground">
+          {withDocuments
+            ? "Escolha as imagens ou os PDF a carregar"
+            : "Escolha as imagens a carregar"}
+        </p>
         <p className="mt-1 text-xs text-muted-foreground">
-          JPEG, PNG ou WebP, até {formatBytes(MAX_FILE_BYTES)} cada e {MAX_FILES_PER_UPLOAD} de cada
-          vez.
+          {withDocuments
+            ? `JPEG, PNG ou WebP até ${formatBytes(MAX_FILE_BYTES)}; PDF até ${formatBytes(MAX_DOCUMENT_BYTES)}.`
+            : `JPEG, PNG ou WebP, até ${formatBytes(MAX_FILE_BYTES)} cada.`}{" "}
+          {MAX_FILES_PER_UPLOAD} de cada vez.
         </p>
         <input
           ref={input}
           type="file"
           multiple
-          accept={IMAGE_MIME_TYPES.join(",")}
+          accept={mimesForKinds(kinds).join(",")}
           className="sr-only"
           id="media-file-input"
           onChange={(event) => {

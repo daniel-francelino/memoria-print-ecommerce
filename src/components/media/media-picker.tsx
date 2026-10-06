@@ -15,27 +15,27 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { useMediaFolders } from "@/hooks/use-media-folders";
 import { can } from "@/lib/auth/actions";
 import { useAuth } from "@/lib/auth/use-auth";
-import { formatBytes } from "@/lib/media/limits";
-import { listMedia, listMediaFolders } from "@/lib/media/media.functions";
-import { folderTrail, type MediaItem } from "@/lib/media/types";
-import { cn } from "@/lib/utils";
+import { listMedia } from "@/lib/media/media.functions";
+import type { MediaItem } from "@/lib/media/types";
 
-import { FolderTile, FolderTrail } from "./media-folder-parts";
-import { MediaThumb } from "./media-thumb";
+import { MediaAssetCard } from "./media-asset-card";
+import { MediaFolderGrid } from "./media-folder-grid";
+import { FolderTrail } from "./media-folder-parts";
+import { MediaGrid } from "./media-grid";
 import { UploadPanel } from "./upload-panel";
 
 const PAGE_SIZE = 12;
-const GRID = "grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4";
 
 /**
- * Shared chooser of library images, laid out like the library page (folders, image cards with
- * a checkbox, page selection, pagination). Uploading is a second tab. Cancelling associates
- * nothing; the caller decides what to do with the confirmed files.
+ * Shared chooser of library images, laid out like the library page (folders, file cards with a
+ * checkbox, page selection, pagination). Uploading is a second tab. Only images can be chosen
+ * here (documents are not used as pictures). Cancelling associates nothing; the caller decides
+ * what to do with the confirmed files.
  */
 export function MediaPicker({
   open,
@@ -79,15 +79,7 @@ export function MediaPicker({
     }
   }, [open]);
 
-  const { data: foldersData } = useQuery({
-    queryKey: ["media-folders"],
-    queryFn: () => listMediaFolders(),
-    enabled: open,
-  });
-  const folders = useMemo(() => (foldersData?.ok ? foldersData.folders : []), [foldersData]);
-  const current = folderId ? folders.find((folder) => folder.id === folderId) : undefined;
-  const trail = useMemo(() => folderTrail(folders, current), [folders, current]);
-  const children = folders.filter((folder) => (folder.parentId ?? null) === folderId);
+  const { trail, children } = useMediaFolders(folderId, open);
 
   const { data, isLoading, isFetching } = useQuery({
     queryKey: ["media-picker", debounced, page, folderId],
@@ -100,6 +92,7 @@ export function MediaPicker({
           usage: "all",
           search: debounced || undefined,
           folderId,
+          kind: "image",
         },
       }),
     enabled: open,
@@ -219,63 +212,46 @@ export function MediaPicker({
                 ) : null}
               </div>
 
-              {!searching && children.length > 0 ? (
-                <ul className={GRID}>
-                  {children.map((folder) => (
-                    <li key={folder.id}>
-                      <FolderTile folder={folder} onOpen={() => openFolder(folder.id)} />
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
+              {!searching ? <MediaFolderGrid folders={children} onOpen={openFolder} /> : null}
 
-              {isLoading ? (
-                <ul className={GRID} role="status" aria-label="A carregar a biblioteca">
-                  {Array.from({ length: PAGE_SIZE }, (_, index) => (
-                    <li key={index} className="space-y-1.5">
-                      <Skeleton className="aspect-square w-full rounded-lg" />
-                      <Skeleton className="h-4 w-3/4" />
-                    </li>
-                  ))}
-                </ul>
-              ) : !data || !data.ok ? (
-                <EmptyState
-                  icon={Images}
-                  title="Não foi possível carregar a biblioteca"
-                  description={
-                    data?.ok === false ? data.message : "Verifique a ligação e tente de novo."
-                  }
-                />
-              ) : items.length === 0 ? (
-                children.length > 0 && !searching ? (
-                  <p className="py-6 text-center text-sm text-muted-foreground">
-                    Sem imagens diretamente nesta pasta. Abra uma subpasta.
-                  </p>
-                ) : (
-                  <EmptyState
-                    icon={Images}
-                    title={searching ? "Nenhum resultado" : "Sem imagens aqui"}
-                    description={
-                      searching
-                        ? "Tente outro termo."
-                        : "Carregue imagens no separador «Carregar imagens»."
-                    }
-                  />
-                )
-              ) : (
-                <ul className={cn(GRID, isFetching && "opacity-70 transition-opacity")}>
-                  {items.map((item) => (
-                    <PickCard
-                      key={item.id}
-                      item={item}
-                      selected={isSelected(item)}
-                      excluded={isExcluded(item)}
-                      full={max > 1 && selected.length >= max}
-                      onToggle={(checked) => toggle(item, checked)}
+              <MediaGrid
+                data={data}
+                isLoading={isLoading}
+                isFetching={isFetching}
+                columns="grid-cols-2 sm:grid-cols-3 md:grid-cols-4"
+                skeletons={PAGE_SIZE}
+                empty={
+                  children.length > 0 && !searching ? (
+                    <p className="py-6 text-center text-sm text-muted-foreground">
+                      Sem imagens diretamente nesta pasta. Abra uma subpasta.
+                    </p>
+                  ) : (
+                    <EmptyState
+                      icon={Images}
+                      title={searching ? "Nenhum resultado" : "Sem imagens aqui"}
+                      description={
+                        searching
+                          ? "Tente outro termo."
+                          : "Carregue imagens no separador «Carregar imagens»."
+                      }
                     />
-                  ))}
-                </ul>
-              )}
+                  )
+                }
+                renderItem={(item) => {
+                  const excluded = isExcluded(item);
+                  const picked = isSelected(item);
+                  return (
+                    <MediaAssetCard
+                      item={item}
+                      link={false}
+                      selected={picked}
+                      disabled={excluded || (max > 1 && selected.length >= max && !picked)}
+                      {...(excluded ? { note: "Já adicionada" } : {})}
+                      onSelectedChange={(checked) => toggle(item, checked)}
+                    />
+                  );
+                }}
+              />
 
               {data?.ok && data.total > 0 ? (
                 <div className="mt-auto pt-2">
@@ -294,6 +270,7 @@ export function MediaPicker({
           {canUpload ? (
             <TabsContent value="upload" className="min-h-0 flex-1 overflow-y-auto">
               <UploadPanel
+                kinds={["image"]}
                 onUploaded={async (outcomes) => {
                   setJustUploaded(outcomes.map((outcome) => outcome.versionId));
                   await queryClient.invalidateQueries({ queryKey: ["media"] });
@@ -332,57 +309,5 @@ export function MediaPicker({
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  );
-}
-
-/** An image of the library: the whole card toggles its checkbox. */
-function PickCard({
-  item,
-  selected,
-  excluded,
-  full,
-  onToggle,
-}: {
-  item: MediaItem;
-  selected: boolean;
-  excluded: boolean;
-  /** The maximum was reached: unselected cards cannot be added. */
-  full: boolean;
-  onToggle: (checked: boolean) => void;
-}) {
-  const inputId = `pick-${item.id}`;
-  const disabled = excluded || (full && !selected);
-
-  return (
-    <li className="relative">
-      <label
-        htmlFor={inputId}
-        className={cn(
-          "block overflow-hidden rounded-lg border bg-card transition-colors",
-          disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer hover:bg-accent",
-          selected ? "border-primary ring-2 ring-primary" : "border-border",
-        )}
-      >
-        <MediaThumb url={item.version?.thumbUrl} alt="" className="aspect-square w-full" />
-        <span className="block space-y-0.5 px-2 py-1.5">
-          <span className="block truncate text-sm text-foreground">{item.title}</span>
-          <span className="block truncate text-xs text-muted-foreground">
-            {excluded
-              ? "Já adicionada"
-              : item.version
-                ? formatBytes(item.version.sizeBytes)
-                : "Sem ficheiro"}
-          </span>
-        </span>
-      </label>
-      <Checkbox
-        id={inputId}
-        className="absolute left-2 top-2 size-5 rounded-sm border-2 bg-background"
-        checked={selected}
-        disabled={disabled}
-        onCheckedChange={(checked) => onToggle(checked === true)}
-        aria-label={`Selecionar ${item.title}`}
-      />
-    </li>
   );
 }

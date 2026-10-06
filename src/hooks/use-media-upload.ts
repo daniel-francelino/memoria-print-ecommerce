@@ -1,10 +1,18 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 
-import { MAX_FILE_BYTES, MAX_FILES_PER_UPLOAD, formatBytes, isImageMime } from "@/lib/media/limits";
+import {
+  MAX_FILES_PER_UPLOAD,
+  formatBytes,
+  isDocumentMime,
+  maxBytesFor,
+  mimesForKinds,
+  type MediaKind,
+  type MediaMime,
+} from "@/lib/media/limits";
 import { cancelUpload, confirmUpload, createUploadSessions } from "@/lib/media/media.functions";
 import { makeDerivative } from "@/lib/media/resize";
 import type { UploadOutcome, UploadTicket } from "@/lib/media/types";
-import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { mediaBrowserStorage } from "@/lib/storage";
 
 export type UploadItem = {
   id: number;
@@ -14,25 +22,30 @@ export type UploadItem = {
   outcome: UploadOutcome | null;
 };
 
-const BUCKET = "media";
 const CONCURRENCY = 3;
 
-const validate = (file: File) => {
-  if (!isImageMime(file.type)) return "Formato não aceite. Use JPEG, PNG ou WebP.";
-  if (file.size > MAX_FILE_BYTES) {
-    return `O ficheiro tem ${formatBytes(file.size)} e o limite é ${formatBytes(MAX_FILE_BYTES)}.`;
+const validate = (file: File, allowed: string[]) => {
+  if (!allowed.includes(file.type)) {
+    return allowed.includes("application/pdf")
+      ? "Formato não aceite. Use JPEG, PNG, WebP ou PDF."
+      : "Formato não aceite. Use JPEG, PNG ou WebP.";
+  }
+  if (file.size > maxBytesFor(file.type)) {
+    return `O ficheiro tem ${formatBytes(file.size)} e o limite é ${formatBytes(maxBytesFor(file.type))}.`;
   }
   if (file.size === 0) return "O ficheiro está vazio.";
   return null;
 };
 
 /**
- * Uploads images straight to the private bucket in four steps: the server opens a session and
+ * Uploads images and PDFs straight to the private bucket in four steps: the server opens a session and
  * signs the paths, the browser uploads the original plus a thumbnail and a display copy, and the
  * server verifies the real content before the file joins the library. Failed files can be
  * retried on their own; files that succeeded are never uploaded again.
  */
-export const useMediaUpload = () => {
+export const useMediaUpload = (kinds: readonly MediaKind[] = ["image", "document"]) => {
+  const kindsKey = kinds.join(",");
+  const allowed = useMemo(() => mimesForKinds(kindsKey.split(",") as MediaKind[]), [kindsKey]);
   const [items, setItems] = useState<UploadItem[]>([]);
   const nextId = useRef(1);
   const running = useRef(false);
@@ -46,7 +59,7 @@ export const useMediaUpload = () => {
     setItems((current) => {
       const accepted = files.slice(0, Math.max(0, MAX_FILES_PER_UPLOAD - current.length));
       const added = accepted.map((file): UploadItem => {
-        const error = validate(file);
+        const error = validate(file, allowed);
         return {
           id: nextId.current++,
           file,
@@ -66,40 +79,24 @@ export const useMediaUpload = () => {
   const clear = useCallback(() => setItems([]), []);
 
   async function uploadOne(item: UploadItem, ticket: UploadTicket) {
-    const storage = getSupabaseBrowserClient().storage.from(BUCKET);
+    const storage = mediaBrowserStorage();
 
     try {
-      const [thumb, display] = await Promise.all([
-        makeDerivative(item.file, 400),
-        makeDerivative(item.file, 1600),
-      ]);
+      // Documents are stored as they are; images also get a thumbnail and a display copy.
+      const isDocument = isDocumentMime(item.file.type);
+      const [thumb, display] = isDocument
+        ? [null, null]
+        : await Promise.all([makeDerivative(item.file, 400), makeDerivative(item.file, 1600)]);
 
-      const original = await storage.uploadToSignedUrl(
-        ticket.uploads.original.path,
-        ticket.uploads.original.token,
-        item.file,
-        { contentType: item.file.type },
-      );
-      if (original.error) throw new Error("Não foi possível enviar o ficheiro.");
+      const sent = await storage.upload(ticket.uploads.original, item.file, item.file.type);
+      if (!sent) throw new Error("Não foi possível enviar o ficheiro.");
 
       // Copies are optional: without them the original is shown.
-      if (thumb) {
-        await storage.uploadToSignedUrl(
-          ticket.uploads.thumb.path,
-          ticket.uploads.thumb.token,
-          thumb,
-          {
-            contentType: thumb.type || "image/webp",
-          },
-        );
+      if (thumb && ticket.uploads.thumb) {
+        await storage.upload(ticket.uploads.thumb, thumb, thumb.type || "image/webp");
       }
-      if (display) {
-        await storage.uploadToSignedUrl(
-          ticket.uploads.display.path,
-          ticket.uploads.display.token,
-          display,
-          { contentType: display.type || "image/webp" },
-        );
+      if (display && ticket.uploads.display) {
+        await storage.upload(ticket.uploads.display, display, display.type || "image/webp");
       }
 
       const confirmed = await confirmUpload({ data: { sessionId: ticket.sessionId } });
@@ -143,7 +140,7 @@ export const useMediaUpload = () => {
         data: {
           files: queued.map((item) => ({
             name: item.file.name,
-            mime: item.file.type as "image/jpeg" | "image/png" | "image/webp",
+            mime: item.file.type as MediaMime,
             size: item.file.size,
           })),
         },
@@ -180,7 +177,7 @@ export const useMediaUpload = () => {
   const retryFailed = useCallback(() => {
     setItems((current) =>
       current.map((item) =>
-        item.status === "failed" && validate(item.file) === null
+        item.status === "failed" && validate(item.file, allowed) === null
           ? { ...item, status: "queued" as const, error: null }
           : item,
       ),

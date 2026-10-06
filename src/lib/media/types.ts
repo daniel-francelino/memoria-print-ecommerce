@@ -1,3 +1,5 @@
+import type { UploadTarget } from "@/lib/storage";
+
 export type MediaStatus = "active" | "archived" | "deleting";
 export type UsageKind = "product" | "collection" | "variant";
 
@@ -19,8 +21,9 @@ export type MediaVersionInfo = {
   versionNumber: number;
   mime: string;
   sizeBytes: number;
-  width: number;
-  height: number;
+  /** Pixels; `null` for documents. */
+  width: number | null;
+  height: number | null;
   originalName: string | null;
   createdAt: string;
   thumbUrl: string | null;
@@ -55,8 +58,8 @@ export type GalleryImage = {
   role: "primary" | "gallery";
   alt: string;
   caption: string;
-  width: number;
-  height: number;
+  width: number | null;
+  height: number | null;
   thumbUrl: string | null;
   displayUrl: string | null;
 };
@@ -75,9 +78,10 @@ export type SingleImage = {
 export type UploadTicket = {
   sessionId: string;
   uploads: {
-    original: { path: string; token: string };
-    thumb: { path: string; token: string };
-    display: { path: string; token: string };
+    original: UploadTarget;
+    /** Smaller copies exist for images only. */
+    thumb?: UploadTarget;
+    display?: UploadTarget;
   };
 };
 
@@ -118,3 +122,7 @@ export const folderTrail = (folders: MediaFolder[], current: MediaFolder | undef
   }
   return trail;
 };
+
+/** Whether a version is a document (PDF) rather than an image. */
+export const isDocumentVersion = (version: { mime: string } | null | undefined) =>
+  version?.mime === "application/pdf";

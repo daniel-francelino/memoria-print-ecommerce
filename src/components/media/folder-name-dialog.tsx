@@ -1,0 +1,110 @@
+import { useState } from "react";
+import { toast } from "sonner";
+
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { createMediaFolder, renameMediaFolder } from "@/lib/media/media.functions";
+import type { MediaFolder } from "@/lib/media/types";
+
+export type FolderDialogState = { mode: "create" | "rename"; folder?: MediaFolder } | null;
+
+/** Creates a folder inside `parent` (the open one), or renames an existing folder. */
+export function FolderNameDialog({
+  state,
+  parent,
+  onClose,
+  onDone,
+}: {
+  state: FolderDialogState;
+  parent: MediaFolder | undefined;
+  onClose: () => void;
+  onDone: () => void | Promise<void>;
+}) {
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [seenState, setSeenState] = useState<FolderDialogState>(null);
+
+  // Start from the folder's own name whenever the dialog opens.
+  if (state !== seenState) {
+    setSeenState(state);
+    setName(state?.mode === "rename" ? (state.folder?.name ?? "") : "");
+    setError(null);
+  }
+
+  async function submit() {
+    if (!state || busy) return;
+    const clean = name.trim();
+    if (!clean) {
+      setError("Indique o nome da pasta.");
+      return;
+    }
+    setBusy(true);
+    const result =
+      state.mode === "create"
+        ? await createMediaFolder({ data: { parentId: parent?.id ?? null, name: clean } })
+        : await renameMediaFolder({ data: { id: state.folder?.id ?? "", name: clean } });
+    setBusy(false);
+    if (!result.ok) {
+      setError(result.message);
+      return;
+    }
+    toast.success(state.mode === "create" ? "Pasta criada." : "Pasta renomeada.");
+    onClose();
+    await onDone();
+  }
+
+  return (
+    <Dialog open={state !== null} onOpenChange={(open) => !busy && !open && onClose()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{state?.mode === "rename" ? "Renomear pasta" : "Nova pasta"}</DialogTitle>
+          <DialogDescription>
+            {state?.mode === "create"
+              ? parent
+                ? `Fica dentro de «${parent.name}».`
+                : "Fica na raiz da biblioteca."
+              : "Os ficheiros e as utilizações não mudam."}
+          </DialogDescription>
+        </DialogHeader>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            void submit();
+          }}
+          className="space-y-1.5"
+        >
+          <Label htmlFor="folder-name">Nome</Label>
+          <Input
+            id="folder-name"
+            autoFocus
+            maxLength={60}
+            value={name}
+            aria-invalid={error ? true : undefined}
+            onChange={(event) => setName(event.target.value)}
+          />
+          <p className={error ? "text-xs text-destructive" : "text-xs text-muted-foreground"}>
+            {error ?? `${name.length}/60 caracteres`}
+          </p>
+        </form>
+        <DialogFooter>
+          <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
+            Cancelar
+          </Button>
+          <Button type="button" disabled={busy} onClick={() => void submit()}>
+            {busy ? "A guardar…" : "Guardar"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

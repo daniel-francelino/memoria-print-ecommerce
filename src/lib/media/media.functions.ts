@@ -1,10 +1,18 @@
 import { createServerFn } from "@tanstack/react-start";
 
-import { requireActionServer } from "@/lib/auth/server-guards";
+import { requireActionServer, type Caller } from "@/lib/auth/server-guards";
 import { cleanSearch, denied, fail, rangeOf, type Page, type Result } from "@/lib/server-utils";
+import { mediaServerStorage } from "@/lib/storage";
 
 import { inspectImage } from "./image-info";
-import { MAX_FILE_BYTES, MAX_PIXELS, MAX_SESSIONS_PER_DAY, QUOTA_BYTES } from "./limits";
+import {
+  MAX_PIXELS,
+  MAX_SESSIONS_PER_DAY,
+  QUOTA_BYTES,
+  isDocumentMime,
+  maxBytesFor,
+} from "./limits";
+import { inspectPdf } from "./pdf-info";
 import {
   confirmUploadSchema,
   createFolderSchema,
@@ -31,10 +39,6 @@ import type {
   UsageKind,
 } from "./types";
 
-type Caller = NonNullable<Awaited<ReturnType<typeof requireActionServer>>>;
-
-const BUCKET = "media";
-
 type RawVersion = {
   id: string;
   version_number: number;
@@ -43,8 +47,8 @@ type RawVersion = {
   display_key: string | null;
   mime: string;
   size_bytes: number;
-  width: number;
-  height: number;
+  width: number | null;
+  height: number | null;
   original_name: string | null;
   created_at: string;
 };
@@ -96,9 +100,11 @@ export const listMedia = createServerFn({ method: "GET" })
     if (!caller) return denied;
 
     const [from, to] = rangeOf(data.page, data.pageSize);
+    // Filtering by kind needs an inner join, so only the matching files are counted and listed.
+    const versions = data.kind ? "media_versions!inner" : "media_versions";
     let query = caller.supabase
       .from("media_assets")
-      .select(`id, title, status, tags, created_at, media_versions(${VERSION_COLUMNS})`, {
+      .select(`id, title, status, tags, created_at, ${versions}(${VERSION_COLUMNS})`, {
         count: "exact",
       })
       .neq("status", "deleting")
@@ -107,6 +113,12 @@ export const listMedia = createServerFn({ method: "GET" })
       .range(from, to);
 
     if (data.status !== "all") query = query.eq("status", data.status);
+    if (data.kind) {
+      query =
+        data.kind === "document"
+          ? query.eq("media_versions.mime", "application/pdf")
+          : query.like("media_versions.mime", "image/%");
+    }
 
     const search = cleanSearch(data.search);
     // Searching looks in the whole library; browsing shows one folder at a time.
@@ -240,11 +252,8 @@ export const deleteMedia = createServerFn({ method: "POST" })
       };
     }
 
-    const { error: storageError } = await caller.supabase.storage
-      .from(BUCKET)
-      .remove((keys as string[]) ?? []);
-    if (storageError) {
-      console.error("[media] storage removal failed:", storageError.message);
+    const removed = await mediaServerStorage(caller).remove((keys as string[]) ?? []);
+    if (!removed.ok) {
       return {
         ok: false,
         message: "Não foi possível remover os ficheiros do armazenamento. Tente de novo.",
@@ -288,10 +297,15 @@ export const createUploadSessions = createServerFn({ method: "POST" })
       };
     }
 
+    const storage = mediaServerStorage(caller);
     const tickets: UploadTicket[] = [];
     for (const file of data.files) {
       const base = `editorial/${crypto.randomUUID()}`;
+      // Documents have no smaller copies; their two spare keys are never uploaded.
       const keys = { original: base, thumb: `${base}-thumb`, display: `${base}-display` };
+      const wanted = (
+        isDocumentMime(file.mime) ? ["original"] : Object.keys(keys)
+      ) as (keyof typeof keys)[];
 
       const { data: session, error } = await caller.supabase
         .from("media_upload_sessions")
@@ -308,15 +322,10 @@ export const createUploadSessions = createServerFn({ method: "POST" })
       if (error) return fail(error, "Não foi possível preparar o upload.");
 
       const signed = {} as UploadTicket["uploads"];
-      for (const [kind, path] of Object.entries(keys) as [keyof typeof keys, string][]) {
-        const { data: upload, error: signError } = await caller.supabase.storage
-          .from(BUCKET)
-          .createSignedUploadUrl(path);
-        if (signError || !upload) {
-          console.error("[media] signed upload failed:", signError?.message);
-          return { ok: false, message: "Não foi possível preparar o upload." };
-        }
-        signed[kind] = { path: upload.path, token: upload.token };
+      for (const kind of wanted) {
+        const target = await storage.createUploadTarget(keys[kind]);
+        if (!target) return { ok: false, message: "Não foi possível preparar o upload." };
+        signed[kind] = target;
       }
       tickets.push({ sessionId: session.id as string, uploads: signed });
     }
@@ -334,9 +343,11 @@ const discard = async (
   session: { id: string; storage_key: string; thumb_key: string; display_key: string },
   message: string,
 ) => {
-  await caller.supabase.storage
-    .from(BUCKET)
-    .remove([session.storage_key, session.thumb_key, session.display_key]);
+  await mediaServerStorage(caller).remove([
+    session.storage_key,
+    session.thumb_key,
+    session.display_key,
+  ]);
   await caller.supabase.rpc("reject_upload_session", { p_session: session.id });
   return { ok: false, message } as const;
 };
@@ -371,24 +382,37 @@ export const confirmUpload = createServerFn({ method: "POST" })
         return { ok: false, message: "Este upload já não é válido. Carregue o ficheiro de novo." };
       }
 
-      const { data: blob, error: downloadError } = await caller.supabase.storage
-        .from(BUCKET)
-        .download(target.storage_key);
-      if (downloadError || !blob) {
+      const storage = mediaServerStorage(caller);
+      const blob = await storage.download(target.storage_key);
+      if (!blob) {
         return { ok: false, message: "O ficheiro não chegou ao armazenamento. Tente de novo." };
       }
 
-      if (blob.size > MAX_FILE_BYTES || blob.size !== Number(session.size_bytes)) {
+      if (
+        blob.size > maxBytesFor(String(session.mime)) ||
+        blob.size !== Number(session.size_bytes)
+      ) {
         return discard(caller, target, "O tamanho do ficheiro não corresponde ao esperado.");
       }
 
       const buffer = await blob.arrayBuffer();
-      const info = inspectImage(new Uint8Array(buffer));
-      if (!info || info.mime !== session.mime) {
-        return discard(caller, target, "O ficheiro não é uma imagem JPEG, PNG ou WebP válida.");
-      }
-      if (info.width * info.height > MAX_PIXELS) {
-        return discard(caller, target, "A imagem excede o limite de 40 milhões de píxeis.");
+      const bytes = new Uint8Array(buffer);
+
+      // What the file really is decides, not what the browser declared.
+      let width: number | null = null;
+      let height: number | null = null;
+      if (isDocumentMime(String(session.mime))) {
+        if (!inspectPdf(bytes)) return discard(caller, target, "O ficheiro não é um PDF válido.");
+      } else {
+        const info = inspectImage(bytes);
+        if (!info || info.mime !== session.mime) {
+          return discard(caller, target, "O ficheiro não é uma imagem JPEG, PNG ou WebP válida.");
+        }
+        if (info.width * info.height > MAX_PIXELS) {
+          return discard(caller, target, "A imagem excede o limite de 40 milhões de píxeis.");
+        }
+        width = info.width;
+        height = info.height;
       }
 
       const { data: outcome, error } = await caller.supabase.rpc("finalize_media_upload", {
@@ -396,17 +420,15 @@ export const confirmUpload = createServerFn({ method: "POST" })
         p_title: data.title ?? null,
         p_checksum: await sha256(buffer),
         p_size: blob.size,
-        p_width: info.width,
-        p_height: info.height,
+        p_width: width,
+        p_height: height,
       });
       if (error) return fail(error, "Não foi possível concluir o upload.");
 
       const result = outcome as { assetId: string; versionId: string; reused: boolean };
       // The same file was already in the library: keep that one, drop the duplicate objects.
       if (result.reused) {
-        await caller.supabase.storage
-          .from(BUCKET)
-          .remove([target.storage_key, target.thumb_key, target.display_key]);
+        await storage.remove([target.storage_key, target.thumb_key, target.display_key]);
       }
       return { ok: true, ...result };
     }
@@ -464,8 +486,7 @@ export const cleanupAbandonedUploads = createServerFn({ method: "POST" }).handle
 
     const list = (keys as string[]) ?? [];
     if (list.length > 0) {
-      const { error: storageError } = await caller.supabase.storage.from(BUCKET).remove(list);
-      if (storageError) console.error("[media] cleanup failed:", storageError.message);
+      await mediaServerStorage(caller).remove(list);
     }
     return { ok: true, removed: list.length / 3 };
   },

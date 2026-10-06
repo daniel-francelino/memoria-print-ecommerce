@@ -28,6 +28,7 @@ const messages: Record<string, string> = {
   session_invalid: "O upload expirou ou já não é válido. Carregue o ficheiro de novo.",
   media_in_use: "O ficheiro tem utilizações que impedem a eliminação.",
   media_not_found: "Ficheiro não encontrado.",
+  not_an_image: "Este ficheiro é um documento e não pode ser usado como imagem.",
   media_unavailable:
     "Alguma das imagens escolhidas já não está disponível (arquivada, eliminada ou sem permissão para a escolher).",
   too_many_images: "Cada produto pode ter no máximo 10 imagens.",

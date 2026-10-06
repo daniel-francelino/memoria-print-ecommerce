@@ -14,9 +14,14 @@ export function useServerAction() {
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
 
-  async function run(
-    action: () => Promise<Outcome>,
-    options: { success: string; failure?: string; after?: () => void | Promise<void> },
+  async function run<R extends Outcome>(
+    action: () => Promise<R>,
+    options: {
+      /** The success message, or a function of the result when it depends on it. */
+      success: string | ((result: Extract<R, { ok: true }>) => string);
+      failure?: string;
+      after?: () => void | Promise<void>;
+    },
   ) {
     if (lock.current) return false;
     lock.current = true;
@@ -27,7 +32,11 @@ export function useServerAction() {
         toast.error(result.message);
         return false;
       }
-      toast.success(options.success);
+      toast.success(
+        typeof options.success === "function"
+          ? options.success(result as Extract<R, { ok: true }>)
+          : options.success,
+      );
       await options.after?.();
       return true;
     } catch {

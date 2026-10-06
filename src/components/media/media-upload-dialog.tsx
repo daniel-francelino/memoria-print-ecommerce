@@ -1,0 +1,70 @@
+import { useState } from "react";
+import { toast } from "sonner";
+
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { moveMedia } from "@/lib/media/media.functions";
+import type { MediaFolder } from "@/lib/media/types";
+
+import { UploadPanel } from "./upload-panel";
+
+/** Upload dialog of the library: new files go to the open folder; it cannot close mid-upload. */
+export function MediaUploadDialog({
+  open,
+  onOpenChange,
+  folder,
+  canMove,
+  onUploaded,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** The open folder, where new files are put. */
+  folder: MediaFolder | undefined;
+  /** The user may move files (needed to put them in the open folder). */
+  canMove: boolean;
+  onUploaded: () => void | Promise<void>;
+}) {
+  const [busy, setBusy] = useState(false);
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next && busy) return;
+        onOpenChange(next);
+      }}
+    >
+      <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>Carregar ficheiros</DialogTitle>
+          <DialogDescription>
+            {folder
+              ? `Os ficheiros novos ficam na pasta «${folder.name}».`
+              : "Adicione imagens e PDF à biblioteca para os usar em produtos, coleções e variações."}
+          </DialogDescription>
+        </DialogHeader>
+        <UploadPanel
+          onBusyChange={setBusy}
+          onUploaded={async (outcomes) => {
+            // New files go to the open folder; a duplicate keeps the place it already had.
+            if (folder && canMove) {
+              const fresh = outcomes
+                .filter((outcome) => !outcome.reused)
+                .map((outcome) => outcome.assetId);
+              if (fresh.length > 0) {
+                const moved = await moveMedia({ data: { assetIds: fresh, folderId: folder.id } });
+                if (!moved.ok) toast.error(moved.message);
+              }
+            }
+            await onUploaded();
+          }}
+        />
+      </DialogContent>
+    </Dialog>
+  );
+}

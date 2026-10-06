@@ -7,7 +7,11 @@
       "Read(//c/Users/daniel.francelino/Desktop/projects_study/memoria-print/src/routes/admin/_app/stock/**)",
       "Read(//c/Users/DANIEL~1.FRA/AppData/Local/Temp/claude/c--Users-daniel-francelino-Desktop-projects-study-memoria-print/7af211d0-01ff-40c8-a470-3a2a6fae1855/scratchpad/**)",
       "Bash(node sqltest10.mjs)",
-      "Bash(npx tsc *)"
+      "Bash(npx tsc *)",
+      "Bash(python \"C:/Users/DANIEL~1.FRA/AppData/Local/Temp/claude/c--Users-daniel-francelino-Desktop-projects-study-memoria-print/36c1bf40-4b30-4716-b6c2-ca3e93acd8ad/scratchpad/patch_storage.py\")",
+      "Bash(npx prettier *)",
+      "Bash(npx eslint *)",
+      "Bash(python -)"
     ]
   }
 }
