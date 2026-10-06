@@ -34,8 +34,17 @@ export const useFormSubmit = () => {
     }
 
     setBusy(true);
-    const result = await action(parsed.data);
-    setBusy(false);
+    let result: Res;
+    try {
+      result = await action(parsed.data);
+    } catch {
+      result = {
+        ok: false,
+        message: "Não foi possível guardar. Verifique a ligação e tente novamente.",
+      } as Res;
+    } finally {
+      setBusy(false);
+    }
 
     if (!result.ok) {
       setError(result.message);

@@ -14,6 +14,7 @@ import {
   variantIdSchema,
   variantIdsSchema,
 } from "./schemas";
+import { saveGalleryRows } from "@/lib/catalog/catalog-writes";
 import { signUrls } from "./signing";
 import type { GalleryImage, SingleImage } from "./types";
 
@@ -101,18 +102,7 @@ export const saveProductGallery = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<Result> => {
     const caller = await requireActionServer("products.update");
     if (!caller) return denied;
-
-    const { error } = await caller.supabase.rpc("set_product_images", {
-      p_product: data.productId,
-      p_items: data.items.map((item) => ({
-        versionId: item.versionId,
-        role: item.role,
-        alt: item.alt,
-        caption: item.caption,
-      })),
-    });
-    if (error) return fail(error, "Não foi possível guardar as imagens.");
-    return { ok: true };
+    return saveGalleryRows(caller, data.productId, data.items);
   });
 
 /** Main image of each product, for lists. Products without one are left out. */

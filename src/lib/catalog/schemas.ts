@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { saveGallerySchema } from "@/lib/media/schemas";
+
 const id = z.string().uuid();
 const nameOf = (label: string, min: number, max: number) =>
   z.string().trim().min(min, `Indique ${label}.`).max(max, `Use no máximo ${max} caracteres.`);
@@ -67,24 +69,26 @@ export const saveOptionSchema = optionFormSchema.extend({
 });
 
 /** Whole attribute tree of a category, in display order; `id: null` marks new rows. */
-export const saveStructureSchema = z.object({
-  categoryId: id,
-  attributes: z
-    .array(
-      attributeFormSchema.extend({
-        id: id.nullable(),
-        status: z.enum(["active", "inactive"]),
-        options: z
-          .array(
-            optionFormSchema.extend({
-              id: id.nullable(),
-              status: z.enum(["active", "inactive"]),
-            }),
-          )
-          .max(100),
-      }),
-    )
-    .max(6),
+export const structureAttributesSchema = z
+  .array(
+    attributeFormSchema.extend({
+      id: id.nullable(),
+      status: z.enum(["active", "inactive"]),
+      options: z
+        .array(
+          optionFormSchema.extend({
+            id: id.nullable(),
+            status: z.enum(["active", "inactive"]),
+          }),
+        )
+        .max(100),
+    }),
+  )
+  .max(6);
+
+/** Category fields plus, when they changed, its attribute tree: one request saves both. */
+export const saveCategorySchema = updateCategorySchema.extend({
+  attributes: structureAttributesSchema.optional(),
 });
 
 export const setStatusSchema = z.object({ id, status: z.enum(["active", "inactive"]) });
@@ -127,6 +131,12 @@ export const updateCollectionSchema = collectionFormSchema.extend({ id });
 export const setCollectionStatusSchema = z.object({
   id,
   status: z.enum(["draft", "active", "archived"]),
+});
+
+/** Collection fields plus the products to put in / take out, saved in one request. */
+export const saveCollectionSchema = updateCollectionSchema.extend({
+  addProductIds: z.array(id).max(100),
+  removeProductIds: z.array(id).max(100),
 });
 
 export const assignProductsSchema = z.object({
@@ -215,5 +225,20 @@ export const saveVariantSchema = z
     message: "Indique o prazo estimado em dias úteis.",
     path: ["leadTimeDays"],
   });
+
+/**
+ * A product with everything edited on its page, saved in one request: the images (only when
+ * they changed) and the variations to remove, to inactivate / reactivate and to create.
+ */
+export const saveProductSchema = updateProductSchema.extend({
+  gallery: saveGallerySchema.shape.items.optional(),
+  variants: z
+    .object({
+      removeIds: z.array(id).max(50),
+      statuses: z.array(z.object({ id, status: z.enum(["active", "inactive"]) })).max(50),
+      added: z.array(saveVariantSchema).max(20),
+    })
+    .optional(),
+});
 
 export const setVariantStatusSchema = z.object({ id, status: z.enum(["active", "inactive"]) });

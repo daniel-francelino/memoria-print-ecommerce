@@ -12,11 +12,7 @@ import { CollectionProductsField } from "@/components/catalog/collection-product
 import { useCollectionProducts, type CollectionProductItem } from "@/hooks/use-collection-products";
 import { useFormSubmit } from "@/hooks/use-form-submit";
 import { bypassUnsavedGuard, useUnsavedChanges } from "@/hooks/use-unsaved-changes";
-import {
-  assignProducts,
-  createCollection,
-  updateCollection,
-} from "@/lib/catalog/collections.functions";
+import { createCollection, saveCollection } from "@/lib/catalog/collections.functions";
 import { collectionFormSchema } from "@/lib/catalog/schemas";
 
 /** Name, description and launch date of a collection; creates when there is no `collection`. */
@@ -62,35 +58,6 @@ export function CollectionForm({
     onStateChange?.({ dirty, busy: form.busy });
   }, [dirty, form.busy, onStateChange]);
 
-  async function saveProducts(
-    collectionId: string,
-    toAdd: CollectionProductItem[],
-    toRemove: CollectionProductItem[],
-  ) {
-    const batches = [
-      { mode: "add" as const, items: toAdd },
-      { mode: "remove" as const, items: toRemove },
-    ];
-    for (const { mode, items } of batches) {
-      for (let start = 0; start < items.length; start += 50) {
-        const result = await assignProducts({
-          data: {
-            collectionId,
-            mode,
-            productIds: items.slice(start, start + 50).map((item) => item.id),
-          },
-        });
-        if (!result.ok) {
-          return {
-            ok: false as const,
-            message: `Os dados da coleção foram guardados, mas os produtos não: ${result.message}`,
-          };
-        }
-      }
-    }
-    return { ok: true as const };
-  }
-
   function onSubmit(event: FormEvent) {
     event.preventDefault();
     const values = { name, description, launchDate };
@@ -99,11 +66,17 @@ export function CollectionForm({
       void form.submit(
         collectionFormSchema,
         values,
-        async (data) => {
-          const saved = await updateCollection({ data: { ...data, id: collection.id } });
-          if (!saved.ok || !products?.visible) return saved;
-          return saveProducts(collection.id, productsDraft.toAdd, productsDraft.toRemove);
-        },
+        (data) =>
+          saveCollection({
+            data: {
+              ...data,
+              id: collection.id,
+              addProductIds: products?.visible ? productsDraft.toAdd.map((item) => item.id) : [],
+              removeProductIds: products?.visible
+                ? productsDraft.toRemove.map((item) => item.id)
+                : [],
+            },
+          }),
         async () => {
           toast.success("Coleção guardada.");
           if (onSaved) {

@@ -3,11 +3,13 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireActionServer } from "@/lib/auth/server-guards";
 import { cleanSearch, denied, fail, rangeOf, type Page, type Result } from "@/lib/server-utils";
 
+import { assignProductRows, updateCollectionRow } from "./catalog-writes";
 import {
   assignProductsSchema,
   collectionFormSchema,
   idSchema,
   listCollectionsSchema,
+  saveCollectionSchema,
   searchProductsSchema,
   setCollectionStatusSchema,
   updateCollectionSchema,
@@ -158,19 +160,33 @@ export const updateCollection = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<Result> => {
     const caller = await requireActionServer("collections.update");
     if (!caller) return denied;
+    return updateCollectionRow(caller, data);
+  });
 
-    const { data: rows, error } = await caller.supabase
-      .from("collections")
-      .update({
-        name: data.name,
-        description: data.description ?? null,
-        launch_date: data.launchDate ?? null,
-      })
-      .eq("id", data.id)
-      .select("id");
+/**
+ * Saves a collection and its product list in one request: the fields, then every product to
+ * add with a single update and every product to remove with another.
+ */
+export const saveCollection = createServerFn({ method: "POST" })
+  .validator(saveCollectionSchema)
+  .handler(async ({ data }): Promise<Result> => {
+    const caller = await requireActionServer("collections.update");
+    if (!caller) return denied;
+    const changesProducts = data.addProductIds.length + data.removeProductIds.length > 0;
+    if (changesProducts && !(await canSee(caller, "products.update"))) return denied;
 
-    if (error) return fail(error);
-    if (!rows?.length) return { ok: false, message: "Coleção não encontrada." };
+    const saved = await updateCollectionRow(caller, data);
+    if (!saved.ok) return saved;
+
+    const note = "Os dados da coleção foram guardados, mas os produtos não: ";
+    for (const [mode, ids] of [
+      ["add", data.addProductIds],
+      ["remove", data.removeProductIds],
+    ] as const) {
+      if (ids.length === 0) continue;
+      const result = await assignProductRows(caller, data.id, mode, ids);
+      if (!result.ok) return { ok: false, message: note + result.message };
+    }
     return { ok: true };
   });
 
@@ -253,17 +269,5 @@ export const assignProducts = createServerFn({ method: "POST" })
     const caller = await requireActionServer("collections.update");
     if (!caller) return denied;
     if (!(await canSee(caller, "products.update"))) return denied;
-
-    const query = caller.supabase
-      .from("products")
-      .update({ collection_id: data.mode === "add" ? data.collectionId : null })
-      .in("id", data.productIds);
-
-    const { data: rows, error } = await (
-      data.mode === "remove" ? query.eq("collection_id", data.collectionId) : query
-    ).select("id");
-
-    if (error) return fail(error);
-    if (!rows?.length) return { ok: false, message: "Nenhum produto foi alterado." };
-    return { ok: true };
+    return assignProductRows(caller, data.collectionId, data.mode, data.productIds);
   });

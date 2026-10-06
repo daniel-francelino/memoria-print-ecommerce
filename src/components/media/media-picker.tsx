@@ -230,13 +230,6 @@ export function MediaPicker({
         </Tabs>
 
         <DialogFooter className="gap-2">
-          <span className="mr-auto self-center text-sm text-muted-foreground">
-            {selected.length === 0
-              ? "Nada escolhido"
-              : selected.length === 1
-                ? "1 imagem escolhida"
-                : `${selected.length} imagens escolhidas`}
-          </span>
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
             Cancelar
           </Button>

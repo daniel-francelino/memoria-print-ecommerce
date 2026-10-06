@@ -29,7 +29,7 @@ import { bypassUnsavedGuard, useUnsavedChanges } from "@/hooks/use-unsaved-chang
 import {
   createProduct,
   listCategoryAttributes,
-  updateProduct,
+  saveProduct,
 } from "@/lib/catalog/products.functions";
 import { productFormSchema } from "@/lib/catalog/schemas";
 import {
@@ -39,8 +39,6 @@ import {
   type ProductRef,
   type Variant,
 } from "@/lib/catalog/types";
-import { deleteVariant, saveVariant, setVariantStatus } from "@/lib/catalog/variants.functions";
-import { saveProductGallery } from "@/lib/media/links.functions";
 import type { GalleryImage } from "@/lib/media/types";
 
 const NO_COLLECTION = "none";
@@ -133,55 +131,6 @@ export function ProductForm({
     onStateChange?.({ dirty, busy: form.busy });
   }, [dirty, form.busy, onStateChange]);
 
-  /** Saves images and variations once the product itself was saved. */
-  async function saveRelated(productId: string) {
-    const partial = "O produto foi guardado, mas nem tudo o resto: ";
-    try {
-      if (gallery?.canEdit && galleryDraft.dirty) {
-        const result = await saveProductGallery({
-          data: { productId, items: galleryDraft.payload },
-        });
-        if (!result.ok) return { ok: false as const, message: partial + result.message };
-      }
-      if (variants) {
-        const { permissions } = variants;
-        for (const id of variantsDraft.removed) {
-          const result = await deleteVariant({ data: { id } });
-          if (!result.ok) return { ok: false as const, message: partial + result.message };
-        }
-        for (const change of variantsDraft.changedStatus) {
-          const result = await setVariantStatus({ data: change });
-          if (!result.ok) return { ok: false as const, message: partial + result.message };
-        }
-        for (const item of variantsDraft.added) {
-          const result = await saveVariant({
-            data: {
-              id: null,
-              productId,
-              sku: item.sku,
-              optionIds: item.optionIds,
-              priceCents: item.priceCents,
-              supply: item.supply,
-              leadTimeDays: item.leadTimeDays,
-              status: "active",
-              ...(permissions.canEditCost ? { costCents: item.costCents ?? null } : {}),
-              version: null,
-            },
-          });
-          if (!result.ok) {
-            return { ok: false as const, message: `${partial}«${item.sku}»: ${result.message}` };
-          }
-        }
-      }
-      return { ok: true as const };
-    } catch {
-      return {
-        ok: false as const,
-        message: partial + "verifique a ligação e tente novamente.",
-      };
-    }
-  }
-
   function onSubmit(event: FormEvent) {
     event.preventDefault();
     const values = {
@@ -198,17 +147,25 @@ export function ProductForm({
       void form.submit(
         productFormSchema,
         values,
-        async ({ attributeIds, ...data }) => {
-          const saved = await updateProduct({
+        ({ attributeIds, ...data }) =>
+          saveProduct({
             data: {
               ...data,
               id: product.id,
               // Locked once the product has variations: leave the set as it is.
               ...(attributesLocked ? {} : { attributeIds }),
+              // Images and variations travel in the same request, and only when they changed.
+              ...(gallery?.canEdit && galleryDraft.dirty ? { gallery: galleryDraft.payload } : {}),
+              ...(variants && variantsDraft.dirty
+                ? {
+                    variants: variantsDraft.savePayload(
+                      product.id,
+                      variants.permissions.canEditCost,
+                    ),
+                  }
+                : {}),
             },
-          });
-          return saved.ok ? saveRelated(product.id) : saved;
-        },
+          }),
         async () => {
           toast.success("Produto guardado.");
           if (onSaved) {

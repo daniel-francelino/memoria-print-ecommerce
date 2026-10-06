@@ -3,6 +3,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireActionServer } from "@/lib/auth/server-guards";
 import { cleanSearch, denied, fail, rangeOf, type Page, type Result } from "@/lib/server-utils";
 
+import { saveVariantRow } from "./catalog-writes";
 import { idSchema, listVariantsSchema, saveVariantSchema, setVariantStatusSchema } from "./schemas";
 import type {
   ActiveStatus,
@@ -242,23 +243,7 @@ export const saveVariant = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<Result<{ id: string }>> => {
     const caller = await requireActionServer(data.id ? "variants.update" : "variants.create");
     if (!caller) return denied;
-
-    const { data: id, error } = await caller.supabase.rpc("save_variant", {
-      p_id: data.id ?? null,
-      p_product: data.productId,
-      p_sku: data.sku,
-      p_option_ids: data.optionIds,
-      p_price: data.priceCents,
-      p_supply: data.supply,
-      p_lead: data.supply === "made_to_order" ? data.leadTimeDays : null,
-      p_status: data.status,
-      p_set_cost: data.costCents !== undefined,
-      p_cost: data.costCents ?? null,
-      p_expected_version: data.version ?? null,
-    });
-
-    if (error) return fail(error);
-    return { ok: true, id: id as string };
+    return saveVariantRow(caller, data);
   });
 
 /** Inactivating and reactivating needs `variants.delete` (enforced again by the database). */

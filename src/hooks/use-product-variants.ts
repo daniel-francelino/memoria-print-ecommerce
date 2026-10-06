@@ -45,6 +45,24 @@ export function useProductVariants(initial: Variant[]) {
     isRemoved: (id: string) => removed.includes(id),
     dirty: added.length > 0 || removed.length > 0 || changedStatus.length > 0,
 
+    /** The `variants` part of the product save request. */
+    savePayload: (productId: string, includeCost: boolean) => ({
+      removeIds: removed,
+      statuses: changedStatus.map((item) => ({ id: item.id, status: statusOf(item) })),
+      added: added.map((item) => ({
+        id: null,
+        productId,
+        sku: item.sku,
+        optionIds: item.optionIds,
+        priceCents: item.priceCents,
+        supply: item.supply,
+        leadTimeDays: item.leadTimeDays,
+        status: "active" as const,
+        ...(includeCost ? { costCents: item.costCents ?? null } : {}),
+        version: null,
+      })),
+    }),
+
     add: (draft: Omit<NewVariantDraft, "key">) =>
       setAdded((current) => [...current, { ...draft, key: `new-${++counter}` }]),
     discardNew: (key: string) => setAdded((current) => current.filter((item) => item.key !== key)),

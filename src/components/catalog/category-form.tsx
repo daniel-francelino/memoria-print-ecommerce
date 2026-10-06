@@ -11,11 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useCategoryAttributes } from "@/hooks/use-category-attributes";
 import { useFormSubmit } from "@/hooks/use-form-submit";
 import { bypassUnsavedGuard, useUnsavedChanges } from "@/hooks/use-unsaved-changes";
-import {
-  createCategory,
-  saveCategoryStructure,
-  updateCategory,
-} from "@/lib/catalog/categories.functions";
+import { createCategory, saveCategory } from "@/lib/catalog/categories.functions";
 import { categoryFormSchema } from "@/lib/catalog/schemas";
 import type { Attribute } from "@/lib/catalog/types";
 
@@ -53,32 +49,6 @@ export function CategoryForm({
     onStateChange?.({ dirty, busy: form.busy });
   }, [dirty, form.busy, onStateChange]);
 
-  async function save(values: { id: string; name: string; description?: string | undefined }) {
-    try {
-      return await updateCategory({ data: values });
-    } catch {
-      return {
-        ok: false as const,
-        message: "Não foi possível guardar. Verifique a ligação e tente novamente.",
-      };
-    }
-  }
-
-  async function saveAll(values: { id: string; name: string; description?: string | undefined }) {
-    const saved = await save(values);
-    if (!saved.ok || !attributes || !attributesDraft.dirty) return saved;
-    try {
-      return await saveCategoryStructure({
-        data: { categoryId: values.id, attributes: attributesDraft.payload },
-      });
-    } catch {
-      return {
-        ok: false as const,
-        message: "Não foi possível guardar os atributos. Verifique a ligação e tente novamente.",
-      };
-    }
-  }
-
   function onSubmit(event: FormEvent) {
     event.preventDefault();
     const values = { name, description };
@@ -87,7 +57,17 @@ export function CategoryForm({
       void form.submit(
         categoryFormSchema,
         values,
-        (data) => saveAll({ ...data, id: category.id }),
+        (data) =>
+          saveCategory({
+            data: {
+              ...data,
+              id: category.id,
+              // The attribute tree only travels when it changed.
+              ...(attributes && attributesDraft.dirty
+                ? { attributes: attributesDraft.payload }
+                : {}),
+            },
+          }),
         async () => {
           toast.success("Categoria guardada.");
           if (onSaved) {
@@ -103,16 +83,7 @@ export function CategoryForm({
     void form.submit(
       categoryFormSchema,
       values,
-      async (data) => {
-        try {
-          return await createCategory({ data });
-        } catch {
-          return {
-            ok: false as const,
-            message: "Não foi possível guardar. Verifique a ligação e tente novamente.",
-          };
-        }
-      },
+      (data) => createCategory({ data }),
       async (result) => {
         if (onSaved) {
           toast.success("Categoria criada.");

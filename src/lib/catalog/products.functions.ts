@@ -4,10 +4,18 @@ import { requireActionServer } from "@/lib/auth/server-guards";
 import { cleanSearch, denied, fail, rangeOf, type Page, type Result } from "@/lib/server-utils";
 
 import {
+  deleteVariantRows,
+  saveGalleryRows,
+  saveVariantRow,
+  setVariantRowsStatus,
+  updateProductRow,
+} from "./catalog-writes";
+import {
   categoryAttributesSchema,
   idSchema,
   listProductsSchema,
   productFormSchema,
+  saveProductSchema,
   setProductStatusSchema,
   updateProductSchema,
 } from "./schemas";
@@ -253,19 +261,55 @@ export const updateProduct = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<Result> => {
     const caller = await requireActionServer("products.update");
     if (!caller) return denied;
+    return updateProductRow(caller, data);
+  });
 
-    const { error } = await caller.supabase.rpc("update_product", {
-      p_id: data.id,
-      p_name: data.name,
-      p_category: data.categoryId,
-      p_collection: data.collectionId ?? null,
-      p_offer: data.offer,
-      p_description: data.description ?? null,
-      p_notes: data.customizationNotes ?? null,
-      p_attribute_ids: data.attributeIds ?? null,
-    });
+/**
+ * Saves a product and everything edited on its page in one request: its fields, its images
+ * (when they changed) and its variations. Removals and status changes go as one query each;
+ * new variations are created one by one, since each is its own transaction.
+ */
+export const saveProduct = createServerFn({ method: "POST" })
+  .validator(saveProductSchema)
+  .handler(async ({ data }): Promise<Result> => {
+    const caller = await requireActionServer("products.update");
+    if (!caller) return denied;
 
-    if (error) return fail(error);
+    const variants = data.variants;
+    const managesVariants =
+      !!variants && (variants.removeIds.length > 0 || variants.statuses.length > 0);
+    if (managesVariants && !(await hasAction(caller, "variants.delete"))) return denied;
+    if (variants?.added.length && !(await hasAction(caller, "variants.create"))) return denied;
+
+    const { gallery, variants: _variants, ...fields } = data;
+    const saved = await updateProductRow(caller, fields);
+    if (!saved.ok) return saved;
+
+    const note = "O produto foi guardado, mas nem tudo o resto: ";
+    const stop = (message: string) => ({ ok: false, message: note + message }) as const;
+
+    if (gallery) {
+      const result = await saveGalleryRows(caller, data.id, gallery);
+      if (!result.ok) return stop(result.message);
+    }
+    if (variants) {
+      if (variants.removeIds.length > 0) {
+        const result = await deleteVariantRows(caller, variants.removeIds);
+        if (!result.ok) return stop(result.message);
+      }
+      for (const status of ["active", "inactive"] as const) {
+        const ids = variants.statuses
+          .filter((item) => item.status === status)
+          .map((item) => item.id);
+        if (ids.length === 0) continue;
+        const result = await setVariantRowsStatus(caller, ids, status);
+        if (!result.ok) return stop(result.message);
+      }
+      for (const variant of variants.added) {
+        const result = await saveVariantRow(caller, variant);
+        if (!result.ok) return stop(`«${variant.sku}»: ${result.message}`);
+      }
+    }
     return { ok: true };
   });
 
