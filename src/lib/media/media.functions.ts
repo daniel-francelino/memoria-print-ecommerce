@@ -10,6 +10,7 @@ import {
   MAX_PIXELS,
   MAX_SESSIONS_PER_DAY,
   QUOTA_BYTES,
+  formatBytes,
   isDocumentMime,
   maxBytesFor,
 } from "./limits";
@@ -35,9 +36,38 @@ import type {
   MediaItem,
   MediaUsage,
   UploadOutcome,
+  StorageUsage,
   UploadTicket,
   UsageKind,
 } from "./types";
+
+/** Column and direction of each way of ordering the library. */
+const SORTS = {
+  recent: ["created_at", false],
+  oldest: ["created_at", true],
+  name_asc: ["title", true],
+  name_desc: ["title", false],
+  size_desc: ["size_bytes", false],
+  size_asc: ["size_bytes", true],
+} as const;
+
+/** How much of the storage limit is taken. Needs `media.view`. */
+export const getStorageUsage = createServerFn({ method: "GET" }).handler(
+  async (): Promise<Result<{ usage: StorageUsage }>> => {
+    const caller = await requireActionServer("media.view");
+    if (!caller) return denied;
+    const { data: used, error } = await caller.supabase.rpc("media_storage_used");
+    if (error) return fail(error, "Não foi possível medir o armazenamento.");
+    const { count } = await caller.supabase
+      .from("media_assets")
+      .select("id", { count: "exact", head: true })
+      .neq("status", "deleting");
+    return {
+      ok: true,
+      usage: { usedBytes: Number(used ?? 0), limitBytes: QUOTA_BYTES, files: count ?? 0 },
+    };
+  },
+);
 
 /** The library: one page of files with a thumbnail each. Needs `media.view`. */
 export const listMedia = createServerFn({ method: "GET" })
@@ -55,9 +85,10 @@ export const listMedia = createServerFn({ method: "GET" })
         count: "exact",
       })
       .neq("status", "deleting")
-      .order("created_at", { ascending: false })
-      .order("id")
       .range(from, to);
+
+    const [column, ascending] = SORTS[data.sort ?? "recent"];
+    query = query.order(column, { ascending }).order("id");
 
     if (data.status !== "all") query = query.eq("status", data.status);
     if (data.kind) {
@@ -238,9 +269,10 @@ export const createUploadSessions = createServerFn({ method: "POST" })
     const { data: used } = await caller.supabase.rpc("media_storage_used");
     const incoming = data.files.reduce((sum, file) => sum + file.size, 0);
     if (Number(used ?? 0) + incoming > QUOTA_BYTES) {
+      const free = Math.max(QUOTA_BYTES - Number(used ?? 0), 0);
       return {
         ok: false,
-        message: "O armazenamento disponível esgotou-se. Os ficheiros existentes mantêm-se.",
+        message: `Sem espaço suficiente: restam ${formatBytes(free)} dos ${formatBytes(QUOTA_BYTES)} e estes ficheiros ocupam ${formatBytes(incoming)}. Os ficheiros existentes mantêm-se.`,
       };
     }
 
@@ -354,8 +386,10 @@ export const confirmUpload = createServerFn({ method: "POST" })
       if (info.contentType !== null && baseType(info.contentType) !== String(session.mime)) {
         return discard(caller, target, "O tipo do ficheiro não corresponde ao esperado.");
       }
+      let extraBytes = 0;
       for (const key of [target.thumb_key, target.display_key]) {
         const copy = await storage.stat(key);
+        extraBytes += copy?.size ?? 0;
         if (copy && copy.size > MAX_DERIVATIVE_BYTES) {
           return discard(caller, target, "Uma das cópias reduzidas excede o limite de tamanho.");
         }
@@ -396,15 +430,12 @@ export const confirmUpload = createServerFn({ method: "POST" })
         p_size: blob.size,
         p_width: width,
         p_height: height,
+        p_extra_bytes: extraBytes,
       });
       if (error) return fail(error, "Não foi possível concluir o upload.");
 
-      const result = outcome as { assetId: string; versionId: string; reused: boolean };
-      // The same file was already in the library: keep that one, drop the duplicate objects.
-      if (result.reused) {
-        await storage.remove([target.storage_key, target.thumb_key, target.display_key]);
-      }
-      return { ok: true, ...result };
+      // Every upload is a new file (a name already taken is numbered by the database).
+      return { ok: true, ...(outcome as UploadOutcome) };
     }
 
     // Already confirmed: return the same outcome.

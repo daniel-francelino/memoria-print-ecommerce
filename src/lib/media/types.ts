@@ -85,7 +85,15 @@ export type UploadTicket = {
   };
 };
 
-export type UploadOutcome = { assetId: string; versionId: string; reused: boolean };
+export type UploadOutcome = {
+  assetId: string;
+  versionId: string;
+  reused: boolean;
+  /** Title it was saved with: the file name, numbered when that name was already taken. */
+  title?: string | undefined;
+};
+
+export type StorageUsage = { usedBytes: number; limitBytes: number; files: number };
 
 export type MediaFolder = {
   id: string;

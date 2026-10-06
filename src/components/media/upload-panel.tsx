@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 
 import { Button } from "@/components/ui/button";
 import { useFileDrop } from "@/hooks/use-file-drop";
-import { useMediaUpload } from "@/hooks/use-media-upload";
+import { useMediaUpload, type UploadItem } from "@/hooks/use-media-upload";
 import {
   MAX_DOCUMENT_BYTES,
   MAX_FILES_PER_UPLOAD,
@@ -14,9 +14,25 @@ import {
 } from "@/lib/media/limits";
 import type { UploadOutcome } from "@/lib/media/types";
 
+/** Name of a file without its extension, for comparing with the title it was saved with. */
+const baseName = (name: string) =>
+  name
+    .replace(/\.[A-Za-z0-9]{2,5}$/, "")
+    .trim()
+    .toLowerCase();
+
+/** What to say about a file that was uploaded: renamed when its name was already in the library. */
+const doneText = (item: UploadItem) => {
+  const title = item.outcome?.title;
+  if (title && title.toLowerCase() !== baseName(item.file.name).slice(0, 120)) {
+    return `Já havia um ficheiro com este nome: guardado como «${title}»`;
+  }
+  return "Carregado";
+};
+
 /**
  * File chooser + upload list with the state of each file. Calls `onUploaded` with the files
- * that made it to the library (new ones and reused duplicates).
+ * that made it to the library.
  */
 export function UploadPanel({
   onUploaded,
@@ -127,10 +143,7 @@ export function UploadPanel({
                     {item.status === "queued" &&
                       `Pronto a carregar · ${formatBytes(item.file.size)}`}
                     {item.status === "uploading" && "A carregar e a verificar…"}
-                    {item.status === "done" &&
-                      (item.outcome?.reused
-                        ? "Já existia na biblioteca: usámos o ficheiro existente"
-                        : "Carregado")}
+                    {item.status === "done" && doneText(item)}
                     {item.status === "failed" && (item.error ?? "Falhou")}
                   </span>
                 </span>

@@ -60,7 +60,7 @@ O bucket do Supabase impunha tamanho e tipos MIME (`file_size_limit`, `allowed_m
 - Para PDF, ler só o início e o fim por **pedido com `Range`** (a validação usa `%PDF-` e `%%EOF`) em vez do ficheiro todo; interface: `read(path, { range })`.
 - Miniatura e cópia de apresentação: hoje só o original é validado. Medir também estes dois objetos (teto de, por exemplo, 2 MiB cada) e apagar a sessão se passarem.
 - Objetos carregados e nunca confirmados continuam a ser limpos pelo mecanismo de sessões expiradas (24 h) e pelo botão «Limpar uploads abandonados». Opcional: regra de ciclo de vida do R2 para abortar *multipart* incompletos.
-- Quota: `media_storage_used()` soma só os originais e as sessões pendentes; **as cópias reduzidas não contam**. Para comparar com o limite do R2, contar mais 10–20 %.
+- Quota (10 GB): `media_storage_used()` soma os originais, as cópias reduzidas (medidas no upload desde a migração `20261005001900`) e as sessões pendentes. Ficheiros anteriores a essa migração contam só o original.
 
 ### 5. CORS do bucket
 
@@ -152,7 +152,7 @@ Variáveis (só no servidor): `STORAGE_PROVIDER=r2`, `R2_ENDPOINT` (ou `R2_ACCOU
 ### Diferenças em relação à proposta
 
 - Um `PUT` pré-assinado **não fixa o tipo nem o tamanho**. Por isso o servidor confere depois do envio, no `confirmUpload`, o tamanho e o tipo com que o objeto ficou guardado.
-- O `confirmUpload` continua a **ler o ficheiro todo**, porque o *checksum* SHA-256 (usado para evitar duplicados) precisa de todos os bytes; a leitura por intervalo (`readRange`) existe mas não evita isto. Com PDF de 50 MiB, confirmar a memória do Worker no alojamento real.
+- O `confirmUpload` continua a **ler o ficheiro todo**, porque o *checksum* SHA-256 precisa de todos os bytes; a leitura por intervalo (`readRange`) existe mas não evita isto. Com PDF de 50 MiB, confirmar a memória do Worker no alojamento real.
 - Com o fornecedor R2, as políticas de `storage.objects` do Supabase deixam de contar; a limpeza final (passo 6 da migração) continua por fazer.
 
 ### Ainda por fazer (fora do código)

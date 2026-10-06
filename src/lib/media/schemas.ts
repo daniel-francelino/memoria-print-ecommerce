@@ -10,6 +10,25 @@ import {
 
 const id = z.string().uuid();
 
+export const mediaSortSchema = z.enum([
+  "recent",
+  "oldest",
+  "name_asc",
+  "name_desc",
+  "size_desc",
+  "size_asc",
+]);
+export type MediaSort = z.infer<typeof mediaSortSchema>;
+
+export const mediaSortLabels: Record<MediaSort, string> = {
+  recent: "Mais recentes",
+  oldest: "Mais antigos",
+  name_asc: "Nome (A–Z)",
+  name_desc: "Nome (Z–A)",
+  size_desc: "Maior tamanho",
+  size_asc: "Menor tamanho",
+};
+
 export const listMediaSchema = z.object({
   page: z.number().int().min(1),
   pageSize: z.number().int().min(1).max(48),
@@ -20,6 +39,8 @@ export const listMediaSchema = z.object({
   folderId: z.string().uuid().nullable().optional(),
   /** Only images or only documents; left out, both. */
   kind: z.enum(["image", "document"]).optional(),
+  /** Order of the files; the newest first when left out. */
+  sort: mediaSortSchema.optional(),
 });
 
 export const createUploadsSchema = z.object({

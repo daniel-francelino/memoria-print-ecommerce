@@ -22,8 +22,11 @@ export const MAX_PRODUCT_IMAGES = 10;
 export const MAX_ZIP_FILES = 100;
 export const MAX_ZIP_BYTES = 500 * 1024 * 1024;
 
-/** Total editorial storage allowed, and uploads a person may start per day. */
-export const QUOTA_BYTES = 5 * 1024 * 1024 * 1024;
+/** Total storage allowed (10 GB, the R2 free tier), and uploads a person may start per day. */
+export const QUOTA_BYTES = 10_000_000_000;
+/** From this share of the limit the library warns, and then alerts. */
+export const QUOTA_WARN_RATIO = 0.8;
+export const QUOTA_ALERT_RATIO = 0.95;
 export const MAX_SESSIONS_PER_DAY = 200;
 
 /** Lifetime of the signed links used to show editorial images (seconds). */
@@ -54,5 +57,6 @@ export const mimesForKinds = (kinds: readonly MediaKind[]): string[] => [
 export const formatBytes = (bytes: number) => {
   if (bytes < 1000) return `${bytes} B`;
   if (bytes < 1_000_000) return `${(bytes / 1000).toFixed(0)} KB`;
+  if (bytes >= 1_000_000_000) return `${(bytes / 1_000_000_000).toFixed(2).replace(".", ",")} GB`;
   return `${(bytes / 1_000_000).toFixed(1).replace(".", ",")} MB`;
 };

@@ -109,6 +109,7 @@ export const useMediaUpload = (kinds: readonly MediaKind[] = ["image", "document
           assetId: confirmed.assetId,
           versionId: confirmed.versionId,
           reused: confirmed.reused,
+          title: confirmed.title,
         },
       });
     } catch (error) {

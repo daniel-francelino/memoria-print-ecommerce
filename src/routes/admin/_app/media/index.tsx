@@ -2,6 +2,7 @@ import { DndContext } from "@dnd-kit/core";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
+  ArrowUpDown,
   BrushCleaning,
   Download,
   FolderInput,
@@ -35,7 +36,15 @@ import { MediaUploadDialog } from "@/components/media/media-upload-dialog";
 import { MoveMediaDialog } from "@/components/media/move-media-dialog";
 import { ShareDialog, type ShareDialogState } from "@/components/media/share-dialog";
 import { Button } from "@/components/ui/button";
+import { StorageMeter, STORAGE_USAGE_KEY } from "@/components/media/storage-meter";
 import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -57,6 +66,7 @@ import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
 import { useAuth } from "@/lib/auth/use-auth";
 import { MAX_FILES_PER_UPLOAD, type MediaKind } from "@/lib/media/limits";
+import { mediaSortLabels, type MediaSort } from "@/lib/media/schemas";
 import {
   cleanupAbandonedUploads,
   deleteMedia,
@@ -100,6 +110,7 @@ function MediaPage() {
   const list = useListState<Tab>("active");
   const [usage, setUsage] = useState<"all" | "unused">("all");
   const [kind, setKind] = useState<KindFilter>("all");
+  const [sort, setSort] = useState<MediaSort>("recent");
   const selection = useIdSelection();
   const searching = list.debouncedSearch !== "";
 
@@ -145,6 +156,7 @@ function MediaPage() {
       list.status,
       usage,
       kind,
+      sort,
       list.debouncedSearch,
       list.page,
       folderId ?? null,
@@ -158,6 +170,7 @@ function MediaPage() {
           usage,
           search: list.debouncedSearch || undefined,
           folderId: folderId ?? null,
+          sort,
           ...(kind !== "all" ? { kind } : {}),
         },
       }),
@@ -171,6 +184,7 @@ function MediaPage() {
     await queryClient.invalidateQueries({ queryKey: ["media"] });
     await queryClient.invalidateQueries({ queryKey: ["media-folders"] });
     await queryClient.invalidateQueries({ queryKey: ["media-picker"] });
+    await queryClient.invalidateQueries({ queryKey: STORAGE_USAGE_KEY });
     await queryClient.invalidateQueries({ queryKey: SHARE_TARGETS_KEY });
   };
 
@@ -301,6 +315,8 @@ function MediaPage() {
         }
       />
 
+      <StorageMeter />
+
       <ListToolbar<Tab>
         tabs={[
           { value: "active", label: "Ativos" },
@@ -373,23 +389,41 @@ function MediaPage() {
             </div>
           ) : null}
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <FolderTrail
-              trail={trail}
-              searching={searching}
-              isLoading={foldersLoading}
-              onOpen={openFolder}
-              droppable={canUpdate}
-            />
-            {canUpdate && items.length > 0 ? (
-              <label className="flex items-center gap-2 text-sm text-muted-foreground">
+            <div className="flex min-w-0 items-center gap-3">
+              {canUpdate && items.length > 0 ? (
                 <Checkbox
                   checked={allSelected}
                   onCheckedChange={(checked) => selection.toggleMany(pageIds, checked === true)}
                   aria-label="Selecionar todos os ficheiros desta página"
                 />
-                Selecionar página
-              </label>
-            ) : null}
+              ) : null}
+              <FolderTrail
+                trail={trail}
+                searching={searching}
+                isLoading={foldersLoading}
+                onOpen={openFolder}
+                droppable={canUpdate}
+              />
+            </div>
+            <Select
+              value={sort}
+              onValueChange={(value) => {
+                setSort(value as MediaSort);
+                list.setPage(1);
+              }}
+            >
+              <SelectTrigger className="h-8 w-auto gap-2 text-sm" aria-label="Ordenar por">
+                <ArrowUpDown className="size-3.5 text-muted-foreground" aria-hidden="true" />
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent align="end">
+                {(Object.keys(mediaSortLabels) as MediaSort[]).map((key) => (
+                  <SelectItem key={key} value={key}>
+                    {mediaSortLabels[key]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           {!searching ? (
