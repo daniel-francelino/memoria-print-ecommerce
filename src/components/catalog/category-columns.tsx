@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 
 import { ActiveStatusBadge } from "@/components/admin/active-status-badge";
 import type { DataTableColumn } from "@/components/admin/data-table";
+import { RecordCell } from "@/components/admin/record-cell";
 import { activeStatusLabels, type ActiveStatus, type Category } from "@/lib/catalog/types";
 
 export const CATEGORY_PAGE_SIZE = 10;
@@ -20,20 +21,11 @@ export const categoryColumns = (canSeeProducts: boolean): DataTableColumn<Catego
     id: "name",
     label: "Categoria",
     cell: (category) => (
-      <div className="min-w-40">
-        <Link
-          to="/admin/categories/$categoryId"
-          params={{ categoryId: category.id }}
-          className="font-medium text-azul underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
+      <RecordCell subtitle={category.description}>
+        <Link to="/admin/categories/$categoryId" params={{ categoryId: category.id }}>
           {category.name}
         </Link>
-        {category.description ? (
-          <p className="mt-1 max-w-md whitespace-normal text-sm text-muted-foreground">
-            {category.description}
-          </p>
-        ) : null}
-      </div>
+      </RecordCell>
     ),
   },
   { id: "attributes", label: "Atributos", cell: (category) => category.attributeCount },

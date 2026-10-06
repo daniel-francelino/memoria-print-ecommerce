@@ -11,6 +11,20 @@ export function ListSkeleton({ rows = 5, height = "h-24" }: { rows?: number; hei
   );
 }
 
+/** Placeholder for a form while the data it needs (options to choose from) is loading. */
+export function FormSkeleton({ fields = 4 }: { fields?: number }) {
+  return (
+    <div className="space-y-5" role="status" aria-label="A carregar">
+      {Array.from({ length: fields }, (_, index) => (
+        <div key={index} className="space-y-2">
+          <Skeleton className="h-4 w-28" />
+          <Skeleton className="h-10 w-full rounded-md" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /** Placeholder for a whole page: header plus a list. Used as `pendingComponent`. */
 export function PageSkeleton({ rows = 4 }: { rows?: number }) {
   return (

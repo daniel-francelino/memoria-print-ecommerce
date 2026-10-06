@@ -8,6 +8,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { WhyDisabled } from "@/components/admin/why-disabled";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -35,6 +36,8 @@ export type DataTableAction<T> = {
   onSelect: (row: T) => void;
   destructive?: boolean;
   disabled?: boolean;
+  /** Shown disabled, saying why (for example "in use"), instead of hiding the action. */
+  disabledReason?: string | undefined;
 };
 
 /** Permissions are resolved by the caller before actions reach this component. */
@@ -69,12 +72,19 @@ export function DataTableRowActions<T>({
           {actions.map((action) => (
             <DropdownMenuItem
               key={action.id}
-              disabled={action.disabled ?? false}
+              disabled={(action.disabled ?? false) || !!action.disabledReason}
               onSelect={() => action.onSelect(row)}
               className={cn(action.destructive && "text-destructive focus:text-destructive")}
             >
               <action.icon className="size-4" aria-hidden="true" />
-              {action.label}
+              <span className="flex flex-col">
+                {action.label}
+                {action.disabledReason ? (
+                  <span className="max-w-56 whitespace-normal text-xs font-normal text-muted-foreground">
+                    {action.disabledReason}
+                  </span>
+                ) : null}
+              </span>
             </DropdownMenuItem>
           ))}
         </DropdownMenuContent>
@@ -84,19 +94,27 @@ export function DataTableRowActions<T>({
   return (
     <div className="flex justify-end gap-1">
       {actions.map((action) => (
-        <Button
-          key={action.id}
-          type="button"
-          variant="ghost"
-          size="icon"
-          className={cn("size-11", action.destructive && "text-destructive hover:text-destructive")}
-          disabled={disabled || action.disabled}
-          aria-label={`${action.label}: ${label}`}
-          title={action.label}
-          onClick={() => action.onSelect(row)}
-        >
-          <action.icon aria-hidden="true" />
-        </Button>
+        <WhyDisabled key={action.id} reason={action.disabledReason}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className={cn(
+              "size-11",
+              action.destructive && "text-destructive hover:text-destructive",
+            )}
+            disabled={disabled || action.disabled || !!action.disabledReason}
+            aria-label={
+              action.disabledReason
+                ? `${action.label}: ${label}. ${action.disabledReason}`
+                : `${action.label}: ${label}`
+            }
+            title={action.disabledReason ? undefined : action.label}
+            onClick={() => action.onSelect(row)}
+          >
+            <action.icon aria-hidden="true" />
+          </Button>
+        </WhyDisabled>
       ))}
     </div>
   );
@@ -122,7 +140,7 @@ export function DataTable<T>({
   columns: DataTableColumn<T>[];
   rowKey: (row: T) => string;
   rowLabel: (row: T) => string;
-  actions?: (row: T) => DataTableAction<T>[];
+  actions?: ((row: T) => DataTableAction<T>[]) | undefined;
   caption: string;
   loading?: boolean;
   refreshing?: boolean;
@@ -134,6 +152,8 @@ export function DataTable<T>({
         selectedIds: string[];
         onChange: (ids: string[]) => void;
         disabled?: boolean;
+        /** Rows that cannot be selected (for example not deletable), with the reason. */
+        rowDisabledReason?: (row: T) => string | null | undefined;
       }
     | undefined;
   pagination?: {
@@ -144,7 +164,7 @@ export function DataTable<T>({
   };
 }) {
   const count = columns.length + (actions ? 1 : 0) + (selection ? 1 : 0);
-  const pageIds = rows.map(rowKey);
+  const pageIds = rows.filter((row) => !selection?.rowDisabledReason?.(row)).map(rowKey);
   const selectedOnPage = pageIds.filter((id) => selection?.selectedIds.includes(id)).length;
   const allPageSelected = pageIds.length > 0 && selectedOnPage === pageIds.length;
   const somePageSelected = selectedOnPage > 0 && !allPageSelected;
@@ -231,13 +251,17 @@ export function DataTable<T>({
                 <TableRow key={rowKey(row)} className={cn(refreshing && "opacity-60")}>
                   {selection ? (
                     <TableCell className="w-12 px-4">
-                      <Checkbox
-                        aria-label={`Selecionar ${rowLabel(row)}`}
-                        className="rounded-none"
-                        checked={selection.selectedIds.includes(rowKey(row))}
-                        disabled={refreshing || selection.disabled}
-                        onCheckedChange={(checked) => toggleRow(rowKey(row), checked === true)}
-                      />
+                      <WhyDisabled reason={selection.rowDisabledReason?.(row)}>
+                        <Checkbox
+                          aria-label={`Selecionar ${rowLabel(row)}`}
+                          className="rounded-none"
+                          checked={selection.selectedIds.includes(rowKey(row))}
+                          disabled={
+                            refreshing || selection.disabled || !!selection.rowDisabledReason?.(row)
+                          }
+                          onCheckedChange={(checked) => toggleRow(rowKey(row), checked === true)}
+                        />
+                      </WhyDisabled>
                     </TableCell>
                   ) : null}
                   {columns.map((column) => (

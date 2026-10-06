@@ -7,8 +7,13 @@ import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
  * State of the create/edit side panel opened from a list: which record is being edited, the
  * form's dirty/busy state (reported by the form), the unsaved-changes confirmation on close
  * and returning focus to whatever opened the panel.
+ *
+ * `onCreated` runs after a record was created from the panel (for example to open its page).
  */
-export function useEditorSheet<T>(listQueryKey: readonly unknown[]) {
+export function useEditorSheet<T>(
+  listQueryKey: readonly unknown[],
+  options: { onCreated?: (id: string) => void | Promise<void> } = {},
+) {
   const queryClient = useQueryClient();
   const [editor, setEditor] = useState<{ item?: T } | null>(null);
   const [formState, setFormState] = useState({ dirty: false, busy: false });
@@ -28,9 +33,10 @@ export function useEditorSheet<T>(listQueryKey: readonly unknown[]) {
   }
 
   /** Called by the form once it saved: closes the panel and refreshes the list. */
-  async function saved() {
+  async function saved(createdId?: string) {
     setEditor(null);
     await queryClient.invalidateQueries({ queryKey: listQueryKey });
+    if (createdId) await options.onCreated?.(createdId);
   }
 
   return {

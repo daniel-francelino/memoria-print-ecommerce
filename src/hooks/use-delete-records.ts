@@ -9,7 +9,7 @@ type Outcome = { ok: true } | { ok: false; message: string };
  * selection. Keeps the selection in sync, steps back a page when the last row of it goes and
  * refreshes the list queries.
  */
-export function useDeleteRecords<T extends { id: string; name: string }>({
+export function useDeleteRecords<T extends { id: string }>({
   queryKey,
   deleteRecord,
   list,
@@ -19,7 +19,7 @@ export function useDeleteRecords<T extends { id: string; name: string }>({
   deleteRecord: (id: string) => Promise<Outcome>;
   list: { page: number; pageSize: number; total: number; setPage: (page: number) => void };
   messages: {
-    removed: (name: string) => string;
+    removed: (item: T) => string;
     removedMany: (count: number) => string;
     failed: string;
     failedMany: (count: number) => string;
@@ -50,7 +50,7 @@ export function useDeleteRecords<T extends { id: string; name: string }>({
         toast.error(result.message);
         return false;
       }
-      toast.success(messages.removed(removing.name));
+      toast.success(messages.removed(removing));
       setSelectedIds((current) => current.filter((id) => id !== removing.id));
       clampPage(1);
       await refresh();
@@ -107,3 +107,5 @@ export function useDeleteRecords<T extends { id: string; name: string }>({
     removeSelected,
   };
 }
+
+export type DeleteRecords<T extends { id: string }> = ReturnType<typeof useDeleteRecords<T>>;

@@ -34,6 +34,7 @@ import { IconButton } from "@/components/admin/icon-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { ColorField } from "@/components/ui/color-field";
 import { Label } from "@/components/ui/label";
 import {
   MAX_ATTRIBUTES,
@@ -566,7 +567,7 @@ function OptionEditor({
 
   return (
     <div className="space-y-3" onKeyDown={applyOnEnter(apply)}>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2">
         <Field
           id={`option-name-${idKey}`}
           label="Nome"
@@ -580,22 +581,22 @@ function OptionEditor({
         <Field
           id={`option-code-${idKey}`}
           label="Código curto"
-          hint="Opcional. Ajuda a sugerir o SKU (ex.: A4)."
+          hint="Ajuda a sugerir o SKU (ex.: A4)."
           error={errors["shortCode"]}
           value={shortCode}
           maxLength={12}
           onChange={(event) => setShortCode(event.target.value)}
         />
-        <Field
-          id={`option-swatch-${idKey}`}
-          label="Cor (opcional)"
-          hint="Formato #RRGGBB."
-          error={errors["swatch"]}
-          value={swatch}
-          maxLength={7}
-          placeholder="#D9412E"
-          onChange={(event) => setSwatch(event.target.value)}
-        />
+        <div className="sm:col-span-2">
+          <ColorField
+            id={`option-swatch-${idKey}`}
+            label="Cor (opcional)"
+            hint="Escolha no seletor, use uma cor da marca ou escreva o código (#RRGGBB)."
+            error={errors["swatch"]}
+            value={swatch}
+            onChange={setSwatch}
+          />
+        </div>
       </div>
       <EditorActions submitLabel={submitLabel} onSubmit={apply} onCancel={onCancel} />
     </div>

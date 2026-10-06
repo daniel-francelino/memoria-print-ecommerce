@@ -1,13 +1,14 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Shapes } from "lucide-react";
 
-import { ConfirmDialog } from "@/components/admin/confirm-dialog";
-import { DataTable, type DataTableAction } from "@/components/admin/data-table";
+import { DataTable } from "@/components/admin/data-table";
+import { DeleteRecordDialogs } from "@/components/admin/delete-record-dialogs";
 import { EditorSheet } from "@/components/admin/editor-sheet";
-import { ListToolbar, listFailure } from "@/components/admin/list-content";
+import { ListHeaderActions } from "@/components/admin/list-header-actions";
+import { ListToolbar } from "@/components/admin/list-content";
 import { PageHeader } from "@/components/admin/page-header";
-import { CategoriesEmptyState } from "@/components/catalog/categories-empty-state";
+import { SearchableEmptyState } from "@/components/admin/searchable-empty-state";
 import {
   CATEGORY_PAGE_SIZE,
   categoryColumns,
@@ -25,6 +26,7 @@ import { adminHead } from "@/lib/auth/head";
 import { useAuth } from "@/lib/auth/use-auth";
 import { deleteCategory, listCategories } from "@/lib/catalog/categories.functions";
 import type { Category } from "@/lib/catalog/types";
+import { listTableProps, rowActionsFor } from "@/lib/list-table";
 
 export const Route = createFileRoute("/admin/_app/categories/")({
   head: adminHead("Categorias"),
@@ -35,14 +37,12 @@ export const Route = createFileRoute("/admin/_app/categories/")({
 function CategoriesPage() {
   const router = useRouter();
   const auth = useAuth();
-  const canCreate = can(auth, "categories.create");
-  const canUpdate = can(auth, "categories.update");
   const canDelete = can(auth, "categories.delete");
 
   const list = useListState<CategoryTab>("active");
   const sheet = useEditorSheet<Category>(["categories"]);
 
-  const { data, isLoading, isFetching, refetch } = useQuery({
+  const query = useQuery({
     queryKey: ["categories", list.status, list.debouncedSearch, list.page],
     queryFn: () =>
       listCategories({
@@ -55,18 +55,14 @@ function CategoriesPage() {
       }),
     placeholderData: keepPreviousData,
   });
+  const table = listTableProps({ query, list, pageSize: CATEGORY_PAGE_SIZE });
 
   const records = useDeleteRecords<Category>({
     queryKey: ["categories"],
     deleteRecord: (id) => deleteCategory({ data: { id } }),
-    list: {
-      page: list.page,
-      pageSize: CATEGORY_PAGE_SIZE,
-      total: data?.ok ? data.total : 0,
-      setPage: list.setPage,
-    },
+    list: { ...list, pageSize: CATEGORY_PAGE_SIZE, total: table.pagination.total },
     messages: {
-      removed: (name) => `Categoria «${name}» eliminada.`,
+      removed: (category) => `Categoria «${category.name}» eliminada.`,
       removedMany: (count) =>
         count === 1 ? "1 categoria eliminada." : `${count} categorias eliminadas.`,
       failed: "Não foi possível eliminar. Verifique a ligação e tente novamente.",
@@ -75,36 +71,7 @@ function CategoriesPage() {
     },
   });
 
-  const rowActions = (): DataTableAction<Category>[] => [
-    ...(canUpdate
-      ? [
-          {
-            id: "edit",
-            label: "Editar",
-            icon: Pencil,
-            onSelect: (category: Category) =>
-              void router.navigate({
-                to: "/admin/categories/$categoryId",
-                params: { categoryId: category.id },
-              }),
-          },
-        ]
-      : []),
-    ...(canDelete
-      ? [
-          {
-            id: "delete",
-            label: "Eliminar",
-            icon: Trash2,
-            destructive: true,
-            onSelect: records.setRemoving,
-          },
-        ]
-      : []),
-  ];
-
   const editing = sheet.editor?.item;
-  const hasSelection = records.selectedIds.length > 0 && canDelete;
 
   return (
     <div className="space-y-6">
@@ -113,26 +80,15 @@ function CategoriesPage() {
         description="Os tipos de objeto que vende e as opções que os distinguem (tamanho, cor, papel…)."
         breadcrumbs={[{ label: "Catálogo" }, { label: "Categorias" }]}
         actions={
-          canCreate || hasSelection ? (
-            <div className="flex flex-wrap items-center gap-2">
-              {hasSelection ? (
-                <Button
-                  variant="destructive"
-                  disabled={records.deleting}
-                  onClick={() => records.setConfirmBulk(true)}
-                >
-                  <Trash2 aria-hidden="true" />
-                  Eliminar
-                </Button>
-              ) : null}
-              {canCreate ? (
-                <Button onClick={() => sheet.open()}>
-                  <Plus aria-hidden="true" />
-                  Nova categoria
-                </Button>
-              ) : null}
-            </div>
-          ) : null
+          <ListHeaderActions
+            createLabel="Nova categoria"
+            canCreate={can(auth, "categories.create")}
+            onCreate={() => sheet.open()}
+            canDelete={canDelete}
+            selectedCount={records.selectedIds.length}
+            deleting={records.deleting}
+            onDeleteSelected={() => records.setConfirmBulk(true)}
+          />
         }
       />
       <ListToolbar<CategoryTab>
@@ -144,11 +100,22 @@ function CategoriesPage() {
         placeholder="Pesquisar por nome"
       />
       <DataTable
+        {...table}
+        refreshing={table.refreshing || records.deleting}
         caption="Categorias do catálogo"
         columns={categoryColumns(can(auth, "products.view"))}
-        rows={data?.ok ? data.rows : []}
         rowKey={(category) => category.id}
         rowLabel={(category) => category.name}
+        actions={rowActionsFor<Category>({
+          onEdit: can(auth, "categories.update")
+            ? (category) =>
+                void router.navigate({
+                  to: "/admin/categories/$categoryId",
+                  params: { categoryId: category.id },
+                })
+            : undefined,
+          onDelete: canDelete ? records.setRemoving : undefined,
+        })}
         selection={
           canDelete
             ? {
@@ -158,24 +125,17 @@ function CategoriesPage() {
               }
             : undefined
         }
-        {...(rowActions().length ? { actions: rowActions } : {})}
-        loading={isLoading}
-        refreshing={isFetching || records.deleting}
-        error={listFailure(data, isLoading)}
-        onRetry={() => void refetch()}
         empty={
-          <CategoriesEmptyState
+          <SearchableEmptyState
+            icon={Shapes}
             search={list.debouncedSearch}
-            status={list.status}
             onClearSearch={() => list.setSearch("")}
+            emptyTitle={
+              list.status === "inactive" ? "Não há categorias inativas" : "Ainda não há categorias"
+            }
+            emptyDescription="Crie uma categoria para começar a organizar os produtos."
           />
         }
-        pagination={{
-          page: list.page,
-          pageSize: CATEGORY_PAGE_SIZE,
-          total: data?.ok ? data.total : 0,
-          onPageChange: list.setPage,
-        }}
       />
 
       <EditorSheet
@@ -216,33 +176,24 @@ function CategoriesPage() {
         ) : null}
       </EditorSheet>
 
-      <ConfirmDialog
-        open={records.removing !== null}
-        onOpenChange={(open) => {
-          if (!open) records.setRemoving(null);
+      <DeleteRecordDialogs
+        records={records}
+        single={{
+          title: "Eliminar categoria?",
+          confirmLabel: "Eliminar categoria",
+          description: (category) =>
+            `A categoria «${category.name}» e os seus atributos serão eliminados. Categorias utilizadas por produtos não podem ser eliminadas; nesse caso, inative a categoria na sua ficha.`,
         }}
-        title="Eliminar categoria?"
-        description={`A categoria «${records.removing?.name ?? ""}» e os seus atributos serão eliminados. Categorias utilizadas por produtos não podem ser eliminadas; nesse caso, inative a categoria na sua ficha.`}
-        confirmLabel="Eliminar categoria"
-        destructive
-        busy={records.deleting}
-        onConfirm={records.remove}
-      />
-      <ConfirmDialog
-        open={records.confirmBulk}
-        onOpenChange={records.setConfirmBulk}
-        title="Eliminar categorias selecionadas?"
-        description={
-          <p>
-            Serão processadas {records.selectedIds.length} categorias. As que estiverem associadas a
-            produtos não serão eliminadas e continuarão selecionadas para que possa inativá-las na
-            respetiva ficha.
-          </p>
-        }
-        confirmLabel="Eliminar selecionadas"
-        destructive
-        busy={records.deleting}
-        onConfirm={records.removeSelected}
+        bulk={{
+          title: "Eliminar categorias selecionadas?",
+          confirmLabel: "Eliminar selecionadas",
+          description: (count) => (
+            <p>
+              Serão processadas {count} categorias. As que estiverem associadas a produtos não serão
+              eliminadas e continuarão selecionadas para que possa inativá-las na respetiva ficha.
+            </p>
+          ),
+        }}
       />
     </div>
   );

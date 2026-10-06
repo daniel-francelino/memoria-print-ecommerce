@@ -16,7 +16,7 @@ import {
 import { MediaThumb } from "@/components/media/media-thumb";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
-import { useProductThumbs } from "@/hooks/use-product-thumbs";
+import { useProductThumbs } from "@/hooks/use-thumbs";
 import type {
   CollectionProductItem,
   CollectionProductsDraft,

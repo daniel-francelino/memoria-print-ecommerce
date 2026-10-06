@@ -1,0 +1,68 @@
+import type { UseQueryResult } from "@tanstack/react-query";
+import { Pencil, Trash2 } from "lucide-react";
+
+import type { DataTableAction } from "@/components/admin/data-table";
+import { listFailure } from "@/components/admin/list-content";
+
+type PageResult<T> = { ok: true; rows: T[]; total: number } | { ok: false; message: string };
+
+/** The `DataTable` props that come straight from a paginated list query. */
+export function listTableProps<T>({
+  query,
+  list,
+  pageSize,
+  busy = false,
+}: {
+  query: Pick<UseQueryResult<PageResult<T>>, "data" | "isLoading" | "isFetching" | "refetch">;
+  list: { page: number; setPage: (page: number) => void };
+  pageSize: number;
+  /** Something else is changing the list (for example a delete in progress). */
+  busy?: boolean;
+}) {
+  const { data, isLoading, isFetching, refetch } = query;
+  return {
+    rows: data?.ok ? data.rows : [],
+    loading: isLoading,
+    refreshing: isFetching || busy,
+    error: listFailure(data, isLoading),
+    onRetry: () => void refetch(),
+    pagination: {
+      page: list.page,
+      pageSize,
+      total: data?.ok ? data.total : 0,
+      onPageChange: list.setPage,
+    },
+  };
+}
+
+/**
+ * Edit / delete row actions. Pass only the handlers the user is allowed to use; with none,
+ * the result is `undefined` and the table shows no actions column.
+ */
+export function rowActionsFor<T>({
+  onEdit,
+  onDelete,
+  deleteBlockedReason,
+}: {
+  onEdit?: ((row: T) => void) | undefined;
+  onDelete?: ((row: T) => void) | undefined;
+  /** Why this row cannot be deleted (in use…); the action then shows disabled with the reason. */
+  deleteBlockedReason?: (row: T) => string | null | undefined;
+}): ((row: T) => DataTableAction<T>[]) | undefined {
+  if (!onEdit && !onDelete) return undefined;
+  return (row) => [
+    ...(onEdit ? [{ id: "edit", label: "Editar", icon: Pencil, onSelect: onEdit }] : []),
+    ...(onDelete
+      ? [
+          {
+            id: "delete",
+            label: "Eliminar",
+            icon: Trash2,
+            destructive: true,
+            onSelect: onDelete,
+            disabledReason: deleteBlockedReason?.(row) ?? undefined,
+          },
+        ]
+      : []),
+  ];
+}
