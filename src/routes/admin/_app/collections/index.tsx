@@ -40,7 +40,7 @@ function CollectionsPage() {
   const router = useRouter();
   const canDelete = can(auth, "collections.delete");
 
-  const list = useListState<CollectionTab>("all");
+  const list = useListState<CollectionTab>("active");
   const sheet = useEditorSheet<Collection>(["collections"]);
 
   const query = useQuery({

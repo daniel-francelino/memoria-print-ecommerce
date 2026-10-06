@@ -48,7 +48,7 @@ function ProductsPage() {
   const router = useRouter();
   const canDelete = can(auth, "products.delete");
 
-  const list = useListState<ProductTab>("all");
+  const list = useListState<ProductTab>("active");
   const filters = useProductFilters(list);
   // A new product starts as a draft: go straight to its page to add the variations.
   const sheet = useEditorSheet<ProductListItem>(["products"], {

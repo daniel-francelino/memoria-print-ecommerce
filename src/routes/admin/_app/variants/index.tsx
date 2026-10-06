@@ -50,7 +50,7 @@ function VariantsPage() {
   const canDelete = can(auth, "variants.delete");
   const { canEditPrice, canEditCost } = variantMoneyAccess(auth);
 
-  const list = useListState<VariantTab>("all");
+  const list = useListState<VariantTab>("active");
   const [supply, setSupply] = useState<SupplyFilter>("all");
   // A new variation opens its own page, where stock, images and the rest are managed.
   const sheet = useEditorSheet<Variant>(["variants"], {
