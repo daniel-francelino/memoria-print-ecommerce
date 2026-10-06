@@ -1,13 +1,15 @@
-import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
+import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { PackageMinus } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
 import { FormError } from "@/components/admin/auth-shell";
-import { EmptyState } from "@/components/admin/empty-state";
+import { IconButton } from "@/components/admin/icon-button";
 import { PageHeader } from "@/components/admin/page-header";
+import { RecordUnavailable } from "@/components/admin/record-unavailable";
 import { PageSkeleton } from "@/components/admin/skeletons";
 import { ConsumeMaterialDialog } from "@/components/costs/consume-dialog";
-import { Badge } from "@/components/ui/badge";
+import { CostQualityBadge } from "@/components/costs/cost-quality-badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -39,7 +41,6 @@ import {
 import { costEntrySchema, entryAmountSchema } from "@/lib/costs/schemas";
 import { costComponentLabels, type CostComponent, type OrderLineCost } from "@/lib/costs/types";
 import { formatMoney, parseEurosToCents } from "@/lib/format";
-import { costQualityLabels } from "@/lib/sales/types";
 
 export const Route = createFileRoute("/admin/_app/costs/$orderId")({
   head: adminHead("Custos da encomenda"),
@@ -59,14 +60,11 @@ function OrderCostsPage() {
 
   if (!result.ok) {
     return (
-      <EmptyState
+      <RecordUnavailable
         title="Custos indisponíveis"
-        description={result.message}
-        action={
-          <Button asChild>
-            <Link to="/admin/costs">Voltar aos custos</Link>
-          </Button>
-        }
+        message={result.message}
+        backTo="/admin/costs"
+        backLabel="Voltar aos custos"
       />
     );
   }
@@ -96,9 +94,12 @@ function OrderCostsPage() {
         ]}
         actions={
           can(auth, "stock.adjust") ? (
-            <Button type="button" variant="outline" onClick={() => setConsuming(true)}>
-              Consumir material
-            </Button>
+            <IconButton
+              variant="outline"
+              label="Consumir material"
+              icon={PackageMinus}
+              onClick={() => setConsuming(true)}
+            />
           ) : null
         }
       />
@@ -118,9 +119,7 @@ function OrderCostsPage() {
                 </p>
               </div>
               <div className="flex items-center gap-2 text-sm">
-                <Badge variant={line.closed ? "outline" : "secondary"}>
-                  {costQualityLabels[line.quality]}
-                </Badge>
+                <CostQualityBadge quality={line.quality} />
                 <span className="text-foreground">
                   {line.effectiveCents === null ? "—" : formatMoney(line.effectiveCents)}
                 </span>

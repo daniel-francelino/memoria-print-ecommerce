@@ -44,7 +44,6 @@ import {
   mediaStatusLabels,
   usageKindLabels,
   type MediaDetail,
-  type UsageKind,
 } from "@/lib/media/types";
 import { formatDateTime } from "@/lib/format";
 

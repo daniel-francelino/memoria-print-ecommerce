@@ -1,0 +1,57 @@
+import { Link } from "@tanstack/react-router";
+
+import type { DataTableColumn } from "@/components/admin/data-table";
+import { RecordCell } from "@/components/admin/record-cell";
+import { ExpenseStatusBadge, SettlementBadge } from "@/components/costs/expense-status-badge";
+import { expenseNatureLabels, type Expense, type ExpenseStatus } from "@/lib/costs/types";
+import { formatDate, formatMoney } from "@/lib/format";
+
+export const EXPENSE_PAGE_SIZE = 10;
+
+export type ExpenseTab = ExpenseStatus | "all";
+
+export const expenseTabs: { value: ExpenseTab; label: string }[] = [
+  { value: "confirmed", label: "Confirmadas" },
+  { value: "draft", label: "Rascunhos" },
+  { value: "voided", label: "Anuladas" },
+  { value: "all", label: "Todas" },
+];
+
+/** Why an expense cannot be deleted, or `null` when it can: only drafts go, the rest is voided. */
+export const expenseDeleteBlock = (expense: Pick<Expense, "status">) =>
+  expense.status === "draft"
+    ? null
+    : "Só se eliminam rascunhos. Anule uma despesa confirmada na sua ficha.";
+
+export const expenseColumns: DataTableColumn<Expense>[] = [
+  {
+    id: "description",
+    label: "Despesa",
+    cell: (expense) => (
+      <RecordCell
+        subtitle={[expenseNatureLabels[expense.nature], expense.categoryName, expense.supplier]
+          .filter(Boolean)
+          .join(" · ")}
+        truncateSubtitle
+      >
+        <Link to="/admin/expenses/$expenseId" params={{ expenseId: expense.id }}>
+          {expense.description}
+        </Link>
+      </RecordCell>
+    ),
+  },
+  { id: "date", label: "Data", cell: (expense) => formatDate(expense.occurredOn) },
+  {
+    id: "status",
+    label: "Estado",
+    cell: (expense) => (
+      <div className="flex flex-wrap items-center gap-1.5">
+        <ExpenseStatusBadge status={expense.status} />
+        {expense.status === "confirmed" ? (
+          <SettlementBadge settlement={expense.settlement} />
+        ) : null}
+      </div>
+    ),
+  },
+  { id: "amount", label: "Valor", cell: (expense) => formatMoney(expense.amountCents) },
+];

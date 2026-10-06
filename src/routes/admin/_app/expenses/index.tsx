@@ -1,35 +1,37 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { HandCoins } from "lucide-react";
 import { useState } from "react";
 
+import { DataTable } from "@/components/admin/data-table";
+import { DeleteRecordDialogs } from "@/components/admin/delete-record-dialogs";
 import { ListFilters } from "@/components/admin/list-filters";
-import { ListContent, ListToolbar, listFailure } from "@/components/admin/list-content";
+import { ListHeaderActions } from "@/components/admin/list-header-actions";
+import { ListToolbar } from "@/components/admin/list-content";
 import { PageHeader } from "@/components/admin/page-header";
-import { PaginationBar } from "@/components/admin/pagination-bar";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { SearchableEmptyState } from "@/components/admin/searchable-empty-state";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  EXPENSE_PAGE_SIZE,
+  expenseColumns,
+  expenseDeleteBlock,
+  expenseTabs,
+  type ExpenseTab,
+} from "@/components/costs/expense-columns";
+import { useDeleteRecords } from "@/hooks/use-delete-records";
 import { useListState } from "@/hooks/use-list-state";
 import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
 import { useAuth } from "@/lib/auth/use-auth";
-import { listExpenses } from "@/lib/costs/costs.functions";
+import { deleteExpenseDraft, listExpenses } from "@/lib/costs/costs.functions";
 import {
   expenseNatureLabels,
-  expenseStatusLabels,
   settlementLabels,
+  type Expense,
   type ExpenseNature,
   type Settlement,
 } from "@/lib/costs/types";
-import { formatDate, formatMoney } from "@/lib/format";
+import { listTableProps, rowActionsFor } from "@/lib/list-table";
 
 export const Route = createFileRoute("/admin/_app/expenses/")({
   head: adminHead("Despesas"),
@@ -37,23 +39,24 @@ export const Route = createFileRoute("/admin/_app/expenses/")({
   component: ExpensesPage,
 });
 
-const PAGE_SIZE = 10;
-type Tab = "confirmed" | "draft" | "voided" | "all";
 const ALL = "all";
 
 function ExpensesPage() {
+  const router = useRouter();
   const auth = useAuth();
-  const list = useListState<Tab>("confirmed");
+  const canDelete = can(auth, "expenses.delete");
+
+  const list = useListState<ExpenseTab>("confirmed");
   const [nature, setNature] = useState<"all" | ExpenseNature>(ALL);
   const [settlement, setSettlement] = useState<"all" | Settlement>(ALL);
 
-  const { data, isLoading, isFetching, refetch } = useQuery({
+  const query = useQuery({
     queryKey: ["expenses", list.status, nature, settlement, list.debouncedSearch, list.page],
     queryFn: () =>
       listExpenses({
         data: {
           page: list.page,
-          pageSize: PAGE_SIZE,
+          pageSize: EXPENSE_PAGE_SIZE,
           status: list.status,
           search: list.debouncedSearch || undefined,
           ...(nature !== ALL ? { nature } : {}),
@@ -61,6 +64,20 @@ function ExpensesPage() {
         },
       }),
     placeholderData: keepPreviousData,
+  });
+  const table = listTableProps({ query, list, pageSize: EXPENSE_PAGE_SIZE });
+
+  const records = useDeleteRecords<Expense>({
+    queryKey: ["expenses"],
+    deleteRecord: (id) => deleteExpenseDraft({ data: { id } }),
+    list: { ...list, pageSize: EXPENSE_PAGE_SIZE, total: table.pagination.total },
+    messages: {
+      removed: (expense) => `Rascunho «${expense.description}» eliminado.`,
+      removedMany: (count) =>
+        count === 1 ? "1 rascunho eliminado." : `${count} rascunhos eliminados.`,
+      failed: "Não foi possível eliminar. Verifique a ligação e tente novamente.",
+      failedMany: (count) => `${count} despesa(s) não eliminada(s).`,
+    },
   });
 
   return (
@@ -70,21 +87,20 @@ function ExpensesPage() {
         description="Documentos de despesa, a que dizem respeito e se já foram pagos ao fornecedor."
         breadcrumbs={[{ label: "Finanças" }, { label: "Despesas" }]}
         actions={
-          can(auth, "expenses.create") ? (
-            <Button asChild>
-              <Link to="/admin/expenses/new">Nova despesa</Link>
-            </Button>
-          ) : null
+          <ListHeaderActions
+            createLabel="Nova despesa"
+            canCreate={can(auth, "expenses.create")}
+            onCreate={() => void router.navigate({ to: "/admin/expenses/new" })}
+            canDelete={canDelete}
+            selectedCount={records.selectedIds.length}
+            deleting={records.deleting}
+            onDeleteSelected={() => records.setConfirmBulk(true)}
+          />
         }
       />
 
-      <ListToolbar<Tab>
-        tabs={[
-          { value: "confirmed", label: "Confirmadas" },
-          { value: "draft", label: "Rascunhos" },
-          { value: "voided", label: "Anuladas" },
-          { value: "all", label: "Todas" },
-        ]}
+      <ListToolbar<ExpenseTab>
+        tabs={expenseTabs}
         status={list.status}
         onStatusChange={list.setStatus}
         search={list.search}
@@ -132,55 +148,58 @@ function ExpensesPage() {
         }
       />
 
-      <ListContent
-        isLoading={isLoading}
-        isStale={isFetching}
-        failure={listFailure(data, isLoading)}
-        onRetry={() => void refetch()}
-        rows={data?.ok ? data.rows : []}
-        search={list.debouncedSearch}
-        onClearSearch={() => list.setSearch("")}
-        emptyIcon={HandCoins}
-        emptyTitle="Ainda não há despesas"
-        emptyDescription="Registe materiais, impressões, feiras e outras despesas."
-        renderRow={(item) => (
-          <li key={item.id}>
-            <Link
-              to="/admin/expenses/$expenseId"
-              params={{ expenseId: item.id }}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 transition-colors hover:bg-accent"
-            >
-              <span className="min-w-0">
-                <span className="block font-medium text-foreground">{item.description}</span>
-                <span className="block text-sm text-muted-foreground">
-                  {formatDate(item.occurredOn)} · {expenseNatureLabels[item.nature]}
-                  {item.categoryName ? ` · ${item.categoryName}` : ""}
-                  {item.supplier ? ` · ${item.supplier}` : ""}
-                </span>
-              </span>
-              <span className="flex flex-wrap items-center gap-2 text-sm">
-                {item.status === "confirmed" ? (
-                  <Badge variant="outline">{settlementLabels[item.settlement]}</Badge>
-                ) : null}
-                <Badge variant={item.status === "voided" ? "destructive" : "secondary"}>
-                  {expenseStatusLabels[item.status]}
-                </Badge>
-                <span className="text-foreground">{formatMoney(item.amountCents)}</span>
-              </span>
-            </Link>
-          </li>
-        )}
+      <DataTable
+        {...table}
+        refreshing={table.refreshing || records.deleting}
+        caption="Despesas"
+        columns={expenseColumns}
+        rowKey={(expense) => expense.id}
+        rowLabel={(expense) => expense.description}
+        actions={rowActionsFor<Expense>({
+          onEdit: (expense) =>
+            void router.navigate({
+              to: "/admin/expenses/$expenseId",
+              params: { expenseId: expense.id },
+            }),
+          onDelete: canDelete ? records.setRemoving : undefined,
+          deleteBlockedReason: expenseDeleteBlock,
+        })}
+        selection={
+          canDelete
+            ? {
+                selectedIds: records.selectedIds,
+                onChange: records.setSelectedIds,
+                disabled: records.deleting,
+                rowDisabledReason: expenseDeleteBlock,
+              }
+            : undefined
+        }
+        empty={
+          <SearchableEmptyState
+            icon={HandCoins}
+            search={list.debouncedSearch}
+            onClearSearch={() => list.setSearch("")}
+            emptyTitle="Ainda não há despesas"
+            emptyDescription="Registe materiais, impressões, feiras e outras despesas."
+            noResultsDescription="Tente outra descrição, fornecedor ou referência, ou altere os filtros."
+          />
+        }
       />
 
-      {data?.ok && data.total > 0 ? (
-        <PaginationBar
-          page={list.page}
-          pageSize={PAGE_SIZE}
-          total={data.total}
-          onPageChange={list.setPage}
-          disabled={isFetching}
-        />
-      ) : null}
+      <DeleteRecordDialogs
+        records={records}
+        single={{
+          title: "Eliminar rascunho?",
+          confirmLabel: "Eliminar rascunho",
+          description: (expense) =>
+            `O rascunho «${expense.description}» é eliminado definitivamente.`,
+        }}
+        bulk={{
+          title: "Eliminar rascunhos selecionados?",
+          confirmLabel: "Eliminar selecionados",
+          description: (count) => <p>Serão eliminados {count} rascunhos de despesa.</p>,
+        }}
+      />
     </div>
   );
 }

@@ -11,7 +11,8 @@
       "Bash(python \"C:/Users/DANIEL~1.FRA/AppData/Local/Temp/claude/c--Users-daniel-francelino-Desktop-projects-study-memoria-print/36c1bf40-4b30-4716-b6c2-ca3e93acd8ad/scratchpad/patch_storage.py\")",
       "Bash(npx prettier *)",
       "Bash(npx eslint *)",
-      "Bash(python -)"
+      "Bash(python -)",
+      "Bash(python \"C:/Users/DANIEL~1.FRA/AppData/Local/Temp/claude/c--Users-daniel-francelino-Desktop-projects-study-memoria-print/36c1bf40-4b30-4716-b6c2-ca3e93acd8ad/scratchpad/patch_finance.py\")"
     ]
   }
 }

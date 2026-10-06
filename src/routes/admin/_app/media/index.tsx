@@ -423,23 +423,25 @@ function MediaPage() {
                   Sem ficheiros diretamente nesta pasta. Abra uma subpasta ou carregue ficheiros.
                 </p>
               ) : (
-                <EmptyState
-                  icon={Images}
-                  title={
-                    searching
-                      ? "Nenhum resultado"
-                      : current
-                        ? "A pasta está vazia"
-                        : "A biblioteca está vazia"
-                  }
-                  description={
-                    searching
-                      ? "Tente outro termo ou outro separador."
-                      : current
-                        ? "Carregue ficheiros aqui ou mova-os de outra pasta."
-                        : "Carregue as primeiras imagens para as poder usar nos produtos."
-                  }
-                />
+                <div className="flex min-h-0 flex-1 items-center justify-center">
+                  <EmptyState
+                    icon={Images}
+                    title={
+                      searching
+                        ? "Nenhum resultado"
+                        : current
+                          ? "A pasta está vazia"
+                          : "A biblioteca está vazia"
+                    }
+                    description={
+                      searching
+                        ? "Tente outro termo ou outro separador."
+                        : current
+                          ? "Carregue ficheiros aqui ou mova-os de outra pasta."
+                          : "Carregue as primeiras imagens para as poder usar nos produtos."
+                    }
+                  />
+                </div>
               )
             }
             renderItem={(item) => (

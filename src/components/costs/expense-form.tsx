@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
+import { Check, Save } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -352,12 +353,14 @@ export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
 
       <FormError message={form.error} />
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap justify-end gap-2">
         <Button type="submit" variant="outline" disabled={disabled}>
-          {disabled ? "A guardar…" : "Guardar rascunho"}
+          <Save aria-hidden="true" />
+          {disabled ? "A salvar…" : "Salvar rascunho"}
         </Button>
         <Button type="button" disabled={disabled} onClick={() => submit(true)}>
-          Guardar e confirmar
+          <Check aria-hidden="true" />
+          Salvar e confirmar
         </Button>
       </div>
     </form>

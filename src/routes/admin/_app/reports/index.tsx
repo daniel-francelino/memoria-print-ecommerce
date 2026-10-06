@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/admin/page-header";
 import { ReportFilterBar, type FilterState } from "@/components/reports/filter-bar";
 import { OverviewTab } from "@/components/reports/overview-tab";
 import { CashTab, ChannelsTab, FairsTab, ProductsTab } from "@/components/reports/tables-tab";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
@@ -122,25 +123,23 @@ function ReportsPage() {
         hideArticleFilters={search.area === "fairs" || search.area === "cash"}
       />
 
-      <nav aria-label="Áreas do relatório" className="flex flex-wrap gap-2">
-        {areas.map((area) => (
-          <button
-            key={area}
-            type="button"
-            aria-current={search.area === area ? "page" : undefined}
-            onClick={() =>
-              void navigate({ replace: true, search: (previous) => ({ ...previous, area }) })
-            }
-            className={
-              search.area === area
-                ? "rounded-full bg-primary px-4 py-1.5 text-sm text-primary-foreground"
-                : "rounded-full border border-border bg-card px-4 py-1.5 text-sm text-foreground hover:bg-accent"
-            }
-          >
-            {areaLabels[area]}
-          </button>
-        ))}
-      </nav>
+      <Tabs
+        value={search.area}
+        onValueChange={(area) =>
+          void navigate({
+            replace: true,
+            search: (previous) => ({ ...previous, area: area as Area }),
+          })
+        }
+      >
+        <TabsList className="h-auto flex-wrap justify-start" aria-label="Áreas do relatório">
+          {areas.map((area) => (
+            <TabsTrigger key={area} value={area}>
+              {areaLabels[area]}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
 
       {invalid ? (
         <p

@@ -1,17 +1,24 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { Calculator } from "lucide-react";
 
-import { ListContent, ListToolbar, listFailure } from "@/components/admin/list-content";
+import { DataTable } from "@/components/admin/data-table";
+import { ListToolbar } from "@/components/admin/list-content";
 import { PageHeader } from "@/components/admin/page-header";
-import { PaginationBar } from "@/components/admin/pagination-bar";
-import { Badge } from "@/components/ui/badge";
+import { SearchableEmptyState } from "@/components/admin/searchable-empty-state";
+import {
+  COST_PAGE_SIZE,
+  costTabs,
+  marginColumns,
+  orderCostColumns,
+  type CostTab,
+} from "@/components/costs/cost-columns";
 import { useListState } from "@/hooks/use-list-state";
 import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
 import { listOrderCosts, listSaleMargins } from "@/lib/costs/costs.functions";
-import { formatDate, formatMoney } from "@/lib/format";
-import { costQualityLabels } from "@/lib/sales/types";
+import type { OrderCostSummary, SaleMarginRow } from "@/lib/costs/types";
+import { listTableProps, rowActionsFor } from "@/lib/list-table";
 
 export const Route = createFileRoute("/admin/_app/costs/")({
   head: adminHead("Custos"),
@@ -19,11 +26,8 @@ export const Route = createFileRoute("/admin/_app/costs/")({
   component: CostsPage,
 });
 
-const PAGE_SIZE = 10;
-type Tab = "orders" | "margins";
-
 function CostsPage() {
-  const list = useListState<Tab>("orders");
+  const list = useListState<CostTab>("orders");
 
   return (
     <div className="space-y-6">
@@ -33,11 +37,8 @@ function CostsPage() {
         breadcrumbs={[{ label: "Finanças" }, { label: "Custos" }]}
       />
 
-      <ListToolbar<Tab>
-        tabs={[
-          { value: "orders", label: "Encomendas" },
-          { value: "margins", label: "Margem das vendas" },
-        ]}
+      <ListToolbar<CostTab>
+        tabs={costTabs}
         status={list.status}
         onStatusChange={list.setStatus}
         search={list.search}
@@ -50,126 +51,78 @@ function CostsPage() {
   );
 }
 
-type ListState = ReturnType<typeof useListState<Tab>>;
+type ListState = ReturnType<typeof useListState<CostTab>>;
 
 function OrderCosts({ list }: { list: ListState }) {
-  const { data, isLoading, isFetching, refetch } = useQuery({
+  const router = useRouter();
+  const query = useQuery({
     queryKey: ["order-costs", list.debouncedSearch, list.page],
     queryFn: () =>
       listOrderCosts({
-        data: { page: list.page, pageSize: PAGE_SIZE, search: list.debouncedSearch || undefined },
+        data: {
+          page: list.page,
+          pageSize: COST_PAGE_SIZE,
+          search: list.debouncedSearch || undefined,
+        },
       }),
     placeholderData: keepPreviousData,
   });
+  const table = listTableProps({ query, list, pageSize: COST_PAGE_SIZE });
 
   return (
-    <>
-      <ListContent
-        isLoading={isLoading}
-        isStale={isFetching}
-        failure={listFailure(data, isLoading)}
-        onRetry={() => void refetch()}
-        rows={data?.ok ? data.rows : []}
-        search={list.debouncedSearch}
-        onClearSearch={() => list.setSearch("")}
-        emptyIcon={Calculator}
-        emptyTitle="Ainda não há custos"
-        emptyDescription="As encomendas confirmadas aparecem aqui com o custo estimado."
-        renderRow={(item) => (
-          <li key={item.orderId}>
-            <Link
-              to="/admin/costs/$orderId"
-              params={{ orderId: item.orderId }}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 transition-colors hover:bg-accent"
-            >
-              <span className="min-w-0">
-                <span className="block font-medium text-foreground">
-                  {item.number} · {item.customerName ?? "Sem cliente"}
-                </span>
-                <span className="block text-sm text-muted-foreground">
-                  Estimado{" "}
-                  {item.estimatedCents === null ? "por apurar" : formatMoney(item.estimatedCents)}
-                  {item.estimateIncomplete && item.estimatedCents !== null ? " (incompleto)" : ""} ·
-                  apurado {formatMoney(item.actualCents)} · linhas fechadas {item.closedLines}/
-                  {item.lines}
-                </span>
-              </span>
-              <span className="flex flex-wrap items-center gap-2 text-sm">
-                <Badge variant={item.quality === "actual" ? "outline" : "secondary"}>
-                  {costQualityLabels[item.quality]}
-                </Badge>
-                <span className="text-foreground">
-                  {item.effectiveCents === null ? "—" : formatMoney(item.effectiveCents)}
-                </span>
-              </span>
-            </Link>
-          </li>
-        )}
-      />
-      {data?.ok && data.total > 0 ? (
-        <PaginationBar
-          page={list.page}
-          pageSize={PAGE_SIZE}
-          total={data.total}
-          onPageChange={list.setPage}
-          disabled={isFetching}
+    <DataTable
+      {...table}
+      caption="Custos por encomenda"
+      columns={orderCostColumns}
+      rowKey={(item) => item.orderId}
+      rowLabel={(item) => item.number}
+      actions={rowActionsFor<OrderCostSummary>({
+        onEdit: (item) =>
+          void router.navigate({ to: "/admin/costs/$orderId", params: { orderId: item.orderId } }),
+      })}
+      empty={
+        <SearchableEmptyState
+          icon={Calculator}
+          search={list.debouncedSearch}
+          onClearSearch={() => list.setSearch("")}
+          emptyTitle="Ainda não há custos"
+          emptyDescription="As encomendas confirmadas aparecem aqui com o custo estimado."
+          noResultsDescription="Tente outro número ou cliente."
         />
-      ) : null}
-    </>
+      }
+    />
   );
 }
 
 function Margins({ list }: { list: ListState }) {
-  const { data, isLoading, isFetching, refetch } = useQuery({
+  const router = useRouter();
+  const query = useQuery({
     queryKey: ["sale-margins", list.page],
-    queryFn: () => listSaleMargins({ data: { page: list.page, pageSize: PAGE_SIZE } }),
+    queryFn: () => listSaleMargins({ data: { page: list.page, pageSize: COST_PAGE_SIZE } }),
     placeholderData: keepPreviousData,
   });
+  const table = listTableProps({ query, list, pageSize: COST_PAGE_SIZE });
 
   return (
-    <>
-      <ListContent
-        isLoading={isLoading}
-        isStale={isFetching}
-        failure={listFailure(data, isLoading)}
-        onRetry={() => void refetch()}
-        rows={data?.ok ? data.rows : []}
-        search=""
-        onClearSearch={() => undefined}
-        emptyIcon={Calculator}
-        emptyTitle="Ainda não há vendas"
-        emptyDescription="A margem de cada venda confirmada aparece aqui."
-        renderRow={(item) => (
-          <li key={item.saleId}>
-            <Link
-              to="/admin/sales/$saleId"
-              params={{ saleId: item.saleId }}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 transition-colors hover:bg-accent"
-            >
-              <span className="min-w-0">
-                <span className="block font-medium text-foreground">{item.number}</span>
-                <span className="block text-sm text-muted-foreground">
-                  {formatDate(item.saleDate)} · líquido {formatMoney(item.netCents)} · custo{" "}
-                  {item.costCents === null ? "por apurar" : formatMoney(item.costCents)}
-                </span>
-              </span>
-              <span className="flex items-center gap-2 text-sm">
-                {item.provisional ? <Badge variant="secondary">Provisória</Badge> : null}
-                <span className="text-foreground">{formatMoney(item.marginCents)}</span>
-              </span>
-            </Link>
-          </li>
-        )}
-      />
-      {data?.ok && data.total > 0 ? (
-        <PaginationBar
-          page={list.page}
-          pageSize={PAGE_SIZE}
-          total={data.total}
-          onPageChange={list.setPage}
-          disabled={isFetching}
+    <DataTable
+      {...table}
+      caption="Margem das vendas"
+      columns={marginColumns}
+      rowKey={(item) => item.saleId}
+      rowLabel={(item) => item.number}
+      actions={rowActionsFor<SaleMarginRow>({
+        onEdit: (item) =>
+          void router.navigate({ to: "/admin/sales/$saleId", params: { saleId: item.saleId } }),
+      })}
+      empty={
+        <SearchableEmptyState
+          icon={Calculator}
+          search=""
+          onClearSearch={() => undefined}
+          emptyTitle="Ainda não há vendas"
+          emptyDescription="A margem de cada venda confirmada aparece aqui."
         />
-      ) : null}
-    </>
+      }
+    />
   );
 }
