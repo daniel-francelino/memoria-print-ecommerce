@@ -1,19 +1,28 @@
-import type { Caller } from "@/lib/auth/server-guards";
+import { r2BrowserStorage } from "./r2-storage";
+import { supabaseBrowserStorage } from "./supabase-storage";
+import type { BrowserStorage } from "./types";
 
-import { supabaseBrowserStorage, supabaseServerStorage } from "./supabase-storage";
-import type { BrowserStorage, ServerStorage } from "./types";
-
-export type { BrowserStorage, ServerStorage, StorageResult, UploadTarget } from "./types";
+export type {
+  BrowserStorage,
+  ObjectInfo,
+  ServerStorage,
+  StorageResult,
+  UploadTarget,
+} from "./types";
 
 /**
- * The single place that picks the storage provider. To move to another one, implement
- * `ServerStorage` / `BrowserStorage` for it and return it from the two functions below.
+ * Browser side of the storage layer (server side: `./server.ts`, which also picks the provider).
+ * A target issued with an address is uploaded to it directly (R2); any other goes through
+ * Supabase Storage. The browser never needs to know which provider is configured.
  */
-const MEDIA_BUCKET = "media";
-
-/** Storage of the media library (images and documents), for server code. */
-export const mediaServerStorage = (caller: Caller): ServerStorage =>
-  supabaseServerStorage(caller.supabase, MEDIA_BUCKET);
+export const MEDIA_BUCKET = "media";
 
 /** Storage of the media library, for browser code. */
-export const mediaBrowserStorage = (): BrowserStorage => supabaseBrowserStorage(MEDIA_BUCKET);
+export const mediaBrowserStorage = (): BrowserStorage => {
+  const supabase = supabaseBrowserStorage(MEDIA_BUCKET);
+  const r2 = r2BrowserStorage();
+  return {
+    upload: (target, body, contentType) =>
+      (target.url ? r2 : supabase).upload(target, body, contentType),
+  };
+};

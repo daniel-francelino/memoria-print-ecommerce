@@ -20,6 +20,7 @@ import { Route as AdminPendingRouteImport } from './routes/admin/pending'
 import { Route as AdminRecoverPasswordRouteImport } from './routes/admin/recover-password'
 import { Route as AdminRegisterRouteImport } from './routes/admin/register'
 import { Route as AdminResetPasswordRouteImport } from './routes/admin/reset-password'
+import { Route as STokenRouteImport } from './routes/s.$token'
 import { Route as AdminAppIndexRouteImport } from './routes/admin/_app/index'
 import { Route as AdminAppForbiddenRouteImport } from './routes/admin/_app/forbidden'
 import { Route as AdminAppNotificationsRouteImport } from './routes/admin/_app/notifications'
@@ -45,6 +46,7 @@ import { Route as AdminAppFairsFairIdRouteImport } from './routes/admin/_app/fai
 import { Route as AdminAppFairsNewRouteImport } from './routes/admin/_app/fairs/new'
 import { Route as AdminAppMediaIndexRouteImport } from './routes/admin/_app/media/index'
 import { Route as AdminAppMediaAssetIdRouteImport } from './routes/admin/_app/media/$assetId'
+import { Route as AdminAppMediaSharesRouteImport } from './routes/admin/_app/media/shares'
 import { Route as AdminAppOrdersIndexRouteImport } from './routes/admin/_app/orders/index'
 import { Route as AdminAppOrdersOrderIdRouteImport } from './routes/admin/_app/orders/$orderId'
 import { Route as AdminAppOrdersNewRouteImport } from './routes/admin/_app/orders/new'
@@ -62,6 +64,8 @@ import { Route as AdminAppStockNewRouteImport } from './routes/admin/_app/stock/
 import { Route as AdminAppVariantsIndexRouteImport } from './routes/admin/_app/variants/index'
 import { Route as AdminAppVariantsVariantIdRouteImport } from './routes/admin/_app/variants/$variantId'
 import { Route as AdminAppVariantsNewRouteImport } from './routes/admin/_app/variants/new'
+import { Route as AdminAppMediaVirtualIndexRouteImport } from './routes/admin/_app/media/virtual/index'
+import { Route as AdminAppMediaVirtualFolderIdRouteImport } from './routes/admin/_app/media/virtual/$folderId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -116,6 +120,11 @@ const AdminRegisterRoute = AdminRegisterRouteImport.update({
 const AdminResetPasswordRoute = AdminResetPasswordRouteImport.update({
   id: '/admin/reset-password',
   path: '/admin/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const STokenRoute = STokenRouteImport.update({
+  id: '/s/$token',
+  path: '/s/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminAppIndexRoute = AdminAppIndexRouteImport.update({
@@ -248,6 +257,11 @@ const AdminAppMediaAssetIdRoute = AdminAppMediaAssetIdRouteImport.update({
   path: '/media/$assetId',
   getParentRoute: () => AdminAppRoute,
 } as any)
+const AdminAppMediaSharesRoute = AdminAppMediaSharesRouteImport.update({
+  id: '/media/shares',
+  path: '/media/shares',
+  getParentRoute: () => AdminAppRoute,
+} as any)
 const AdminAppOrdersIndexRoute = AdminAppOrdersIndexRouteImport.update({
   id: '/orders/',
   path: '/orders/',
@@ -336,6 +350,18 @@ const AdminAppVariantsNewRoute = AdminAppVariantsNewRouteImport.update({
   path: '/variants/new',
   getParentRoute: () => AdminAppRoute,
 } as any)
+const AdminAppMediaVirtualIndexRoute =
+  AdminAppMediaVirtualIndexRouteImport.update({
+    id: '/media/virtual/',
+    path: '/media/virtual/',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const AdminAppMediaVirtualFolderIdRoute =
+  AdminAppMediaVirtualFolderIdRouteImport.update({
+    id: '/media/virtual/$folderId',
+    path: '/media/virtual/$folderId',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -349,6 +375,7 @@ export interface FileRoutesByFullPath {
   '/admin/recover-password': typeof AdminRecoverPasswordRoute
   '/admin/register': typeof AdminRegisterRoute
   '/admin/reset-password': typeof AdminResetPasswordRoute
+  '/s/$token': typeof STokenRoute
   '/admin/forbidden': typeof AdminAppForbiddenRoute
   '/admin/notifications': typeof AdminAppNotificationsRoute
   '/admin/profile': typeof AdminAppProfileRoute
@@ -367,6 +394,7 @@ export interface FileRoutesByFullPath {
   '/admin/fairs/$fairId': typeof AdminAppFairsFairIdRoute
   '/admin/fairs/new': typeof AdminAppFairsNewRoute
   '/admin/media/$assetId': typeof AdminAppMediaAssetIdRoute
+  '/admin/media/shares': typeof AdminAppMediaSharesRoute
   '/admin/orders/$orderId': typeof AdminAppOrdersOrderIdRoute
   '/admin/orders/new': typeof AdminAppOrdersNewRoute
   '/admin/products/$productId': typeof AdminAppProductsProductIdRoute
@@ -391,6 +419,8 @@ export interface FileRoutesByFullPath {
   '/admin/sales/': typeof AdminAppSalesIndexRoute
   '/admin/stock/': typeof AdminAppStockIndexRoute
   '/admin/variants/': typeof AdminAppVariantsIndexRoute
+  '/admin/media/virtual/$folderId': typeof AdminAppMediaVirtualFolderIdRoute
+  '/admin/media/virtual/': typeof AdminAppMediaVirtualIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -403,6 +433,7 @@ export interface FileRoutesByTo {
   '/admin/recover-password': typeof AdminRecoverPasswordRoute
   '/admin/register': typeof AdminRegisterRoute
   '/admin/reset-password': typeof AdminResetPasswordRoute
+  '/s/$token': typeof STokenRoute
   '/admin/forbidden': typeof AdminAppForbiddenRoute
   '/admin/notifications': typeof AdminAppNotificationsRoute
   '/admin/profile': typeof AdminAppProfileRoute
@@ -421,6 +452,7 @@ export interface FileRoutesByTo {
   '/admin/fairs/$fairId': typeof AdminAppFairsFairIdRoute
   '/admin/fairs/new': typeof AdminAppFairsNewRoute
   '/admin/media/$assetId': typeof AdminAppMediaAssetIdRoute
+  '/admin/media/shares': typeof AdminAppMediaSharesRoute
   '/admin/orders/$orderId': typeof AdminAppOrdersOrderIdRoute
   '/admin/orders/new': typeof AdminAppOrdersNewRoute
   '/admin/products/$productId': typeof AdminAppProductsProductIdRoute
@@ -445,6 +477,8 @@ export interface FileRoutesByTo {
   '/admin/sales': typeof AdminAppSalesIndexRoute
   '/admin/stock': typeof AdminAppStockIndexRoute
   '/admin/variants': typeof AdminAppVariantsIndexRoute
+  '/admin/media/virtual/$folderId': typeof AdminAppMediaVirtualFolderIdRoute
+  '/admin/media/virtual': typeof AdminAppMediaVirtualIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -459,6 +493,7 @@ export interface FileRoutesById {
   '/admin/recover-password': typeof AdminRecoverPasswordRoute
   '/admin/register': typeof AdminRegisterRoute
   '/admin/reset-password': typeof AdminResetPasswordRoute
+  '/s/$token': typeof STokenRoute
   '/admin/_app/forbidden': typeof AdminAppForbiddenRoute
   '/admin/_app/notifications': typeof AdminAppNotificationsRoute
   '/admin/_app/profile': typeof AdminAppProfileRoute
@@ -477,6 +512,7 @@ export interface FileRoutesById {
   '/admin/_app/fairs/$fairId': typeof AdminAppFairsFairIdRoute
   '/admin/_app/fairs/new': typeof AdminAppFairsNewRoute
   '/admin/_app/media/$assetId': typeof AdminAppMediaAssetIdRoute
+  '/admin/_app/media/shares': typeof AdminAppMediaSharesRoute
   '/admin/_app/orders/$orderId': typeof AdminAppOrdersOrderIdRoute
   '/admin/_app/orders/new': typeof AdminAppOrdersNewRoute
   '/admin/_app/products/$productId': typeof AdminAppProductsProductIdRoute
@@ -501,6 +537,8 @@ export interface FileRoutesById {
   '/admin/_app/sales/': typeof AdminAppSalesIndexRoute
   '/admin/_app/stock/': typeof AdminAppStockIndexRoute
   '/admin/_app/variants/': typeof AdminAppVariantsIndexRoute
+  '/admin/_app/media/virtual/$folderId': typeof AdminAppMediaVirtualFolderIdRoute
+  '/admin/_app/media/virtual/': typeof AdminAppMediaVirtualIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -516,6 +554,7 @@ export interface FileRouteTypes {
     | '/admin/recover-password'
     | '/admin/register'
     | '/admin/reset-password'
+    | '/s/$token'
     | '/admin/forbidden'
     | '/admin/notifications'
     | '/admin/profile'
@@ -534,6 +573,7 @@ export interface FileRouteTypes {
     | '/admin/fairs/$fairId'
     | '/admin/fairs/new'
     | '/admin/media/$assetId'
+    | '/admin/media/shares'
     | '/admin/orders/$orderId'
     | '/admin/orders/new'
     | '/admin/products/$productId'
@@ -558,6 +598,8 @@ export interface FileRouteTypes {
     | '/admin/sales/'
     | '/admin/stock/'
     | '/admin/variants/'
+    | '/admin/media/virtual/$folderId'
+    | '/admin/media/virtual/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -570,6 +612,7 @@ export interface FileRouteTypes {
     | '/admin/recover-password'
     | '/admin/register'
     | '/admin/reset-password'
+    | '/s/$token'
     | '/admin/forbidden'
     | '/admin/notifications'
     | '/admin/profile'
@@ -588,6 +631,7 @@ export interface FileRouteTypes {
     | '/admin/fairs/$fairId'
     | '/admin/fairs/new'
     | '/admin/media/$assetId'
+    | '/admin/media/shares'
     | '/admin/orders/$orderId'
     | '/admin/orders/new'
     | '/admin/products/$productId'
@@ -612,6 +656,8 @@ export interface FileRouteTypes {
     | '/admin/sales'
     | '/admin/stock'
     | '/admin/variants'
+    | '/admin/media/virtual/$folderId'
+    | '/admin/media/virtual'
   id:
     | '__root__'
     | '/'
@@ -625,6 +671,7 @@ export interface FileRouteTypes {
     | '/admin/recover-password'
     | '/admin/register'
     | '/admin/reset-password'
+    | '/s/$token'
     | '/admin/_app/forbidden'
     | '/admin/_app/notifications'
     | '/admin/_app/profile'
@@ -643,6 +690,7 @@ export interface FileRouteTypes {
     | '/admin/_app/fairs/$fairId'
     | '/admin/_app/fairs/new'
     | '/admin/_app/media/$assetId'
+    | '/admin/_app/media/shares'
     | '/admin/_app/orders/$orderId'
     | '/admin/_app/orders/new'
     | '/admin/_app/products/$productId'
@@ -667,6 +715,8 @@ export interface FileRouteTypes {
     | '/admin/_app/sales/'
     | '/admin/_app/stock/'
     | '/admin/_app/variants/'
+    | '/admin/_app/media/virtual/$folderId'
+    | '/admin/_app/media/virtual/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -681,6 +731,7 @@ export interface RootRouteChildren {
   AdminRecoverPasswordRoute: typeof AdminRecoverPasswordRoute
   AdminRegisterRoute: typeof AdminRegisterRoute
   AdminResetPasswordRoute: typeof AdminResetPasswordRoute
+  STokenRoute: typeof STokenRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -760,6 +811,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/reset-password'
       fullPath: '/admin/reset-password'
       preLoaderRoute: typeof AdminResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/s/$token': {
+      id: '/s/$token'
+      path: '/s/$token'
+      fullPath: '/s/$token'
+      preLoaderRoute: typeof STokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/_app/': {
@@ -937,6 +995,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAppMediaAssetIdRouteImport
       parentRoute: typeof AdminAppRoute
     }
+    '/admin/_app/media/shares': {
+      id: '/admin/_app/media/shares'
+      path: '/media/shares'
+      fullPath: '/admin/media/shares'
+      preLoaderRoute: typeof AdminAppMediaSharesRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
     '/admin/_app/orders/': {
       id: '/admin/_app/orders/'
       path: '/orders'
@@ -1056,6 +1121,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAppVariantsNewRouteImport
       parentRoute: typeof AdminAppRoute
     }
+    '/admin/_app/media/virtual/': {
+      id: '/admin/_app/media/virtual/'
+      path: '/media/virtual'
+      fullPath: '/admin/media/virtual/'
+      preLoaderRoute: typeof AdminAppMediaVirtualIndexRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/media/virtual/$folderId': {
+      id: '/admin/_app/media/virtual/$folderId'
+      path: '/media/virtual/$folderId'
+      fullPath: '/admin/media/virtual/$folderId'
+      preLoaderRoute: typeof AdminAppMediaVirtualFolderIdRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
   }
 }
 
@@ -1078,6 +1157,7 @@ interface AdminAppRouteChildren {
   AdminAppFairsFairIdRoute: typeof AdminAppFairsFairIdRoute
   AdminAppFairsNewRoute: typeof AdminAppFairsNewRoute
   AdminAppMediaAssetIdRoute: typeof AdminAppMediaAssetIdRoute
+  AdminAppMediaSharesRoute: typeof AdminAppMediaSharesRoute
   AdminAppOrdersOrderIdRoute: typeof AdminAppOrdersOrderIdRoute
   AdminAppOrdersNewRoute: typeof AdminAppOrdersNewRoute
   AdminAppProductsProductIdRoute: typeof AdminAppProductsProductIdRoute
@@ -1102,6 +1182,8 @@ interface AdminAppRouteChildren {
   AdminAppSalesIndexRoute: typeof AdminAppSalesIndexRoute
   AdminAppStockIndexRoute: typeof AdminAppStockIndexRoute
   AdminAppVariantsIndexRoute: typeof AdminAppVariantsIndexRoute
+  AdminAppMediaVirtualFolderIdRoute: typeof AdminAppMediaVirtualFolderIdRoute
+  AdminAppMediaVirtualIndexRoute: typeof AdminAppMediaVirtualIndexRoute
 }
 
 const AdminAppRouteChildren: AdminAppRouteChildren = {
@@ -1123,6 +1205,7 @@ const AdminAppRouteChildren: AdminAppRouteChildren = {
   AdminAppFairsFairIdRoute: AdminAppFairsFairIdRoute,
   AdminAppFairsNewRoute: AdminAppFairsNewRoute,
   AdminAppMediaAssetIdRoute: AdminAppMediaAssetIdRoute,
+  AdminAppMediaSharesRoute: AdminAppMediaSharesRoute,
   AdminAppOrdersOrderIdRoute: AdminAppOrdersOrderIdRoute,
   AdminAppOrdersNewRoute: AdminAppOrdersNewRoute,
   AdminAppProductsProductIdRoute: AdminAppProductsProductIdRoute,
@@ -1147,6 +1230,8 @@ const AdminAppRouteChildren: AdminAppRouteChildren = {
   AdminAppSalesIndexRoute: AdminAppSalesIndexRoute,
   AdminAppStockIndexRoute: AdminAppStockIndexRoute,
   AdminAppVariantsIndexRoute: AdminAppVariantsIndexRoute,
+  AdminAppMediaVirtualFolderIdRoute: AdminAppMediaVirtualFolderIdRoute,
+  AdminAppMediaVirtualIndexRoute: AdminAppMediaVirtualIndexRoute,
 }
 
 const AdminAppRouteWithChildren = AdminAppRoute._addFileChildren(
@@ -1165,6 +1250,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRecoverPasswordRoute: AdminRecoverPasswordRoute,
   AdminRegisterRoute: AdminRegisterRoute,
   AdminResetPasswordRoute: AdminResetPasswordRoute,
+  STokenRoute: STokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

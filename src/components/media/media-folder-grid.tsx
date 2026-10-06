@@ -1,4 +1,4 @@
-import { MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { Download, Link2, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -13,7 +13,7 @@ import { FolderDropZone } from "./media-dnd";
 import { FolderTile } from "./media-folder-parts";
 
 /**
- * The subfolders of the open folder. With `onRename` / `onDelete` each one gets an actions menu;
+ * The subfolders of the open folder. With `onRename` / `onDelete` / `onDownload` each one gets an actions menu;
  * with `droppable` images can be dropped on them (needs a `DndContext` above).
  */
 export function MediaFolderGrid({
@@ -21,12 +21,19 @@ export function MediaFolderGrid({
   onOpen,
   onRename,
   onDelete,
+  onDownload,
+  onShare,
+  sharedOf,
   droppable = false,
 }: {
   folders: MediaFolder[];
   onOpen: (folderId: string) => void;
   onRename?: (folder: MediaFolder) => void;
   onDelete?: (folder: MediaFolder) => void;
+  onDownload?: (folder: MediaFolder) => void;
+  onShare?: (folder: MediaFolder) => void;
+  /** The active share link that exposes a folder, if any (for the badge). */
+  sharedOf?: (folder: MediaFolder) => { expiresAt: string | null } | undefined;
   droppable?: boolean;
 }) {
   if (folders.length === 0) return null;
@@ -34,11 +41,17 @@ export function MediaFolderGrid({
   return (
     <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
       {folders.map((folder) => {
-        const tile = <FolderTile folder={folder} onOpen={() => onOpen(folder.id)} />;
+        const tile = (
+          <FolderTile
+            folder={folder}
+            onOpen={() => onOpen(folder.id)}
+            shared={sharedOf?.(folder)}
+          />
+        );
         return (
           <li key={folder.id} className="group relative">
             {droppable ? <FolderDropZone folderId={folder.id}>{tile}</FolderDropZone> : tile}
-            {onRename || onDelete ? (
+            {onRename || onDelete || onDownload || onShare ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button
@@ -52,6 +65,18 @@ export function MediaFolderGrid({
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
+                  {onDownload ? (
+                    <DropdownMenuItem onSelect={() => onDownload(folder)}>
+                      <Download className="size-4" aria-hidden="true" />
+                      Descarregar pasta (.zip)
+                    </DropdownMenuItem>
+                  ) : null}
+                  {onShare ? (
+                    <DropdownMenuItem onSelect={() => onShare(folder)}>
+                      <Link2 className="size-4" aria-hidden="true" />
+                      Partilhar pasta
+                    </DropdownMenuItem>
+                  ) : null}
                   {onRename ? (
                     <DropdownMenuItem onSelect={() => onRename(folder)}>
                       <Pencil className="size-4" aria-hidden="true" />

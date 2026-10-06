@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
 import {
   Archive,
@@ -8,6 +9,7 @@ import {
   FileType,
   HardDrive,
   Layers,
+  Link2,
   Ruler,
   Trash2,
   type LucideIcon,
@@ -22,10 +24,13 @@ import { EmptyState } from "@/components/admin/empty-state";
 import { PageHeader } from "@/components/admin/page-header";
 import { PageSkeleton } from "@/components/admin/skeletons";
 import { MediaThumb } from "@/components/media/media-thumb";
+import { ShareDialog, type ShareDialogState } from "@/components/media/share-dialog";
+import { SharedBadge } from "@/components/media/shared-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useFormSubmit } from "@/hooks/use-form-submit";
+import { SHARE_TARGETS_KEY, useShareTargets } from "@/hooks/use-share-targets";
 import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
@@ -53,6 +58,10 @@ export const Route = createFileRoute("/admin/_app/media/$assetId")({
 
 function MediaDetailPage() {
   const result = Route.useLoaderData();
+  const auth = useAuth();
+  const queryClient = useQueryClient();
+  const { find } = useShareTargets();
+  const [sharing, setSharing] = useState<ShareDialogState>(null);
 
   if (!result.ok) {
     return (
@@ -70,6 +79,7 @@ function MediaDetailPage() {
 
   const { item, versions, usages, originalUrl } = result;
   const version = item.version;
+  const shared = find("asset", item.id);
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-8">
@@ -92,6 +102,18 @@ function MediaDetailPage() {
                 {mediaStatusLabels[item.status]}
               </Badge>
             )}
+            {shared ? <SharedBadge expiresAt={shared.expiresAt} /> : null}
+            {can(auth, "media.share") && item.status === "active" ? (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  setSharing({ mode: "create", kind: "asset", id: item.id, name: item.title })
+                }
+              >
+                <Link2 aria-hidden /> Partilhar
+              </Button>
+            ) : null}
             {originalUrl ? (
               <Button asChild variant="outline" size="sm">
                 <a href={originalUrl} download>
@@ -142,6 +164,12 @@ function MediaDetailPage() {
       </div>
 
       <UsagePanel usages={usages} />
+
+      <ShareDialog
+        state={sharing}
+        onClose={() => setSharing(null)}
+        onChanged={() => queryClient.invalidateQueries({ queryKey: SHARE_TARGETS_KEY })}
+      />
     </div>
   );
 }

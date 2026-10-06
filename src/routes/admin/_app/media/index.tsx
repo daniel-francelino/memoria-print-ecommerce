@@ -1,7 +1,16 @@
 import { DndContext } from "@dnd-kit/core";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { BrushCleaning, FolderInput, FolderPlus, Images, Upload } from "lucide-react";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import {
+  BrushCleaning,
+  Download,
+  FolderInput,
+  FolderPlus,
+  Folders,
+  Images,
+  Link2,
+  Upload,
+} from "lucide-react";
 import { useState } from "react";
 
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
@@ -11,6 +20,8 @@ import { ListFilters } from "@/components/admin/list-filters";
 import { PageHeader } from "@/components/admin/page-header";
 import { PaginationBar } from "@/components/admin/pagination-bar";
 import { EmptyState } from "@/components/admin/empty-state";
+import { AddToVirtualFolderDialog } from "@/components/media/add-to-virtual-folder-dialog";
+import { CollectBar } from "@/components/media/collect-bar";
 import { FolderNameDialog, type FolderDialogState } from "@/components/media/folder-name-dialog";
 import { MediaAssetCard } from "@/components/media/media-asset-card";
 import { DraggableAsset, MediaDragOverlay } from "@/components/media/media-dnd";
@@ -19,30 +30,39 @@ import { MediaFolderGrid } from "@/components/media/media-folder-grid";
 import { MediaGrid } from "@/components/media/media-grid";
 import { MediaUploadDialog } from "@/components/media/media-upload-dialog";
 import { MoveMediaDialog } from "@/components/media/move-media-dialog";
+import { ShareDialog, type ShareDialogState } from "@/components/media/share-dialog";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useIdSelection } from "@/hooks/use-id-selection";
 import { useListState } from "@/hooks/use-list-state";
+import { useBatchDownload } from "@/hooks/use-batch-download";
 import { useMediaDragMove } from "@/hooks/use-media-drag-move";
 import { useMediaFolders } from "@/hooks/use-media-folders";
 import { useServerAction } from "@/hooks/use-server-action";
+import { SHARE_TARGETS_KEY, useShareTargets } from "@/hooks/use-share-targets";
+import { VIRTUAL_FOLDERS_KEY, useVirtualFolders } from "@/hooks/use-virtual-folders";
 import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
 import { useAuth } from "@/lib/auth/use-auth";
 import type { MediaKind } from "@/lib/media/limits";
 import { cleanupAbandonedUploads, deleteMediaFolder, listMedia } from "@/lib/media/media.functions";
+import { addToVirtualFolder, getVirtualFolder } from "@/lib/media/sharing.functions";
 import type { MediaFolder } from "@/lib/media/types";
+
+const idOf = (value: unknown) =>
+  typeof value === "string" && /^[0-9a-f-]{36}$/i.test(value) ? value : undefined;
 
 export const Route = createFileRoute("/admin/_app/media/")({
   head: adminHead("Multimédia"),
   beforeLoad: ({ context }) => requireAction(context, "media.view"),
-  // The open folder lives in the URL: it can be shared and survives a refresh.
-  validateSearch: (search: Record<string, unknown>): { folder?: string | undefined } => ({
-    folder:
-      typeof search["folder"] === "string" && /^[0-9a-f-]{36}$/i.test(search["folder"])
-        ? (search["folder"] as string)
-        : undefined,
+  // The open folder lives in the URL: it can be shared and survives a refresh. So does the
+  // virtual folder files are being collected into (`collect`).
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { folder?: string | undefined; collect?: string | undefined } => ({
+    folder: idOf(search["folder"]),
+    collect: idOf(search["collect"]),
   }),
   component: MediaPage,
 });
@@ -56,7 +76,8 @@ function MediaPage() {
   const auth = useAuth();
   const queryClient = useQueryClient();
   const navigate = useNavigate({ from: Route.fullPath });
-  const { folder: folderId } = Route.useSearch();
+  const { folder: folderId, collect: collectId } = Route.useSearch();
+  const canShare = can(auth, "media.share");
   const canUpdate = can(auth, "media.update");
   const canDelete = can(auth, "media.delete");
 
@@ -71,8 +92,26 @@ function MediaPage() {
   const [confirmCleanup, setConfirmCleanup] = useState(false);
   const [folderDialog, setFolderDialog] = useState<FolderDialogState>(null);
   const [removingFolder, setRemovingFolder] = useState<MediaFolder | null>(null);
+  const [sharing, setSharing] = useState<ShareDialogState>(null);
+  const [addingToVirtual, setAddingToVirtual] = useState<string[] | null>(null);
 
   const { folders, current, trail, children } = useMediaFolders(folderId);
+  const { find, folderExposure } = useShareTargets();
+  const { folders: virtualFolders } = useVirtualFolders();
+
+  // Collecting: a virtual folder is open for adding files with the + button.
+  const collecting = collectId
+    ? virtualFolders.find((folder) => folder.id === collectId)
+    : undefined;
+  const collected = useQuery({
+    queryKey: ["media-virtual-folder", collectId],
+    queryFn: () => getVirtualFolder({ data: { id: collectId ?? "" } }),
+    enabled: collecting !== undefined,
+  });
+  const collectedIds = new Set(
+    collected.data?.ok ? collected.data.items.map((item) => item.id) : [],
+  );
+  const exposure = folderExposure(folders, current?.id);
 
   const { data, isLoading, isFetching, refetch } = useQuery({
     queryKey: [
@@ -106,12 +145,19 @@ function MediaPage() {
     await queryClient.invalidateQueries({ queryKey: ["media"] });
     await queryClient.invalidateQueries({ queryKey: ["media-folders"] });
     await queryClient.invalidateQueries({ queryKey: ["media-picker"] });
+    await queryClient.invalidateQueries({ queryKey: SHARE_TARGETS_KEY });
+  };
+
+  const refreshVirtual = async () => {
+    await queryClient.invalidateQueries({ queryKey: VIRTUAL_FOLDERS_KEY });
+    await queryClient.invalidateQueries({ queryKey: ["media-virtual-folder"] });
+    await queryClient.invalidateQueries({ queryKey: SHARE_TARGETS_KEY });
   };
 
   const openFolder = (id: string | undefined) => {
     selection.clear();
     list.setPage(1);
-    void navigate({ search: { folder: id }, replace: false });
+    void navigate({ search: (previous) => ({ ...previous, folder: id }), replace: false });
   };
 
   const drag = useMediaDragMove({
@@ -119,12 +165,15 @@ function MediaPage() {
     selected: selection.selected,
     folders,
     currentFolderId: current?.id ?? null,
+    isExposed: (id) => folderExposure(folders, id) !== undefined,
     onMoved: async () => {
       selection.clear();
       await refreshAll();
     },
   });
 
+  const download = useBatchDownload();
+  const addCollected = useServerAction();
   const cleanup = useServerAction();
   const folderRemoval = useServerAction();
 
@@ -145,10 +194,47 @@ function MediaPage() {
                 onClick={() => setConfirmCleanup(true)}
               />
             ) : null}
+            {selection.selected.length > 0 ? (
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={download.busy}
+                onClick={() => void download.run({ assetIds: selection.selected })}
+              >
+                <Download aria-hidden="true" />
+                {download.progress && download.progress.total > 0
+                  ? `A descarregar ${download.progress.done}/${download.progress.total}`
+                  : "Descarregar"}
+              </Button>
+            ) : null}
+            {selection.selected.length > 0 && canUpdate ? (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setAddingToVirtual(selection.selected)}
+              >
+                <Folders aria-hidden="true" />
+                Adicionar a pasta virtual…
+              </Button>
+            ) : null}
             {selection.selected.length > 0 && canUpdate ? (
               <Button size="sm" onClick={() => setMoving(true)}>
                 <FolderInput aria-hidden="true" />
                 Mover para…
+              </Button>
+            ) : null}
+            <Button asChild variant="outline">
+              <Link to="/admin/media/virtual">
+                <Folders aria-hidden="true" />
+                Pastas virtuais
+              </Link>
+            </Button>
+            {canShare ? (
+              <Button asChild variant="outline">
+                <Link to="/admin/media/shares">
+                  <Link2 aria-hidden="true" />
+                  Partilhas
+                </Link>
               </Button>
             ) : null}
             {canUpdate ? (
@@ -249,6 +335,19 @@ function MediaPage() {
               folders={children}
               onOpen={openFolder}
               droppable={canUpdate}
+              onDownload={(folder) => void download.run({ folderId: folder.id })}
+              sharedOf={(folder) => find("folder", folder.id)}
+              {...(canShare
+                ? {
+                    onShare: (folder: MediaFolder) =>
+                      setSharing({
+                        mode: "create",
+                        kind: "folder",
+                        id: folder.id,
+                        name: folder.name,
+                      }),
+                  }
+                : {})}
               {...(canUpdate
                 ? { onRename: (folder: MediaFolder) => setFolderDialog({ mode: "rename", folder }) }
                 : {})}
@@ -295,6 +394,23 @@ function MediaPage() {
                   selectable={canUpdate}
                   selected={selection.has(item.id)}
                   onSelectedChange={(checked) => selection.toggle(item.id, checked)}
+                  shared={find("asset", item.id)}
+                  collect={
+                    collecting && item.status === "active"
+                      ? {
+                          added: collectedIds.has(item.id),
+                          busy: addCollected.busy,
+                          onAdd: () =>
+                            void addCollected.run(
+                              () =>
+                                addToVirtualFolder({
+                                  data: { id: collecting.id, assetIds: [item.id] },
+                                }),
+                              { success: "Adicionado à pasta.", after: refreshVirtual },
+                            ),
+                        }
+                      : undefined
+                  }
                 />
               </DraggableAsset>
             )}
@@ -320,12 +436,14 @@ function MediaPage() {
         onOpenChange={setUploading}
         folder={current}
         canMove={canUpdate}
+        exposed={exposure !== undefined}
         onUploaded={refreshAll}
       />
 
       <FolderNameDialog
         state={folderDialog}
         parent={current}
+        exposed={exposure?.includeSubfolders === true}
         onClose={() => setFolderDialog(null)}
         onDone={refreshAll}
       />
@@ -338,6 +456,42 @@ function MediaPage() {
         onDone={async () => {
           selection.clear();
           await refreshAll();
+        }}
+      />
+
+      <ShareDialog state={sharing} onClose={() => setSharing(null)} onChanged={refreshAll} />
+
+      <AddToVirtualFolderDialog
+        open={addingToVirtual !== null}
+        onOpenChange={(open) => {
+          if (!open) setAddingToVirtual(null);
+        }}
+        assetIds={addingToVirtual ?? []}
+        onDone={async ({ id, collect }) => {
+          selection.clear();
+          await refreshVirtual();
+          if (collect) {
+            void navigate({ search: (previous) => ({ ...previous, collect: id }) });
+          }
+        }}
+      />
+
+      <ConfirmDialog
+        open={drag.pending !== null}
+        onOpenChange={(open) => {
+          if (!open) drag.cancelPending();
+        }}
+        title="Mover para uma pasta partilhada?"
+        description={
+          <p>
+            A pasta «{drag.pending?.name}» tem uma ligação de partilha ativa: os ficheiros movidos
+            para lá ficam acessíveis a quem a tiver.
+          </p>
+        }
+        confirmLabel="Mover"
+        onConfirm={async () => {
+          await drag.confirmPending();
+          return true;
         }}
       />
 
@@ -379,6 +533,27 @@ function MediaPage() {
             : false
         }
       />
+      {collecting ? (
+        <CollectBar
+          folder={collecting}
+          count={collectedIds.size}
+          exposed={find("virtual_folder", collecting.id) !== undefined}
+          {...(canShare
+            ? {
+                onShare: () =>
+                  setSharing({
+                    mode: "create",
+                    kind: "virtual_folder",
+                    id: collecting.id,
+                    name: collecting.name,
+                  }),
+              }
+            : {})}
+          onDone={() =>
+            void navigate({ search: (previous) => ({ ...previous, collect: undefined }) })
+          }
+        />
+      ) : null}
     </div>
   );
 }

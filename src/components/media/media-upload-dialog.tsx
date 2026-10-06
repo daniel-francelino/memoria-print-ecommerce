@@ -19,6 +19,7 @@ export function MediaUploadDialog({
   onOpenChange,
   folder,
   canMove,
+  exposed = false,
   onUploaded,
 }: {
   open: boolean;
@@ -27,6 +28,8 @@ export function MediaUploadDialog({
   folder: MediaFolder | undefined;
   /** The user may move files (needed to put them in the open folder). */
   canMove: boolean;
+  /** The open folder has an active share link: new files become visible through it. */
+  exposed?: boolean;
   onUploaded: () => void | Promise<void>;
 }) {
   const [busy, setBusy] = useState(false);
@@ -46,6 +49,9 @@ export function MediaUploadDialog({
             {folder
               ? `Os ficheiros novos ficam na pasta «${folder.name}».`
               : "Adicione imagens e PDF à biblioteca para os usar em produtos, coleções e variações."}
+            {exposed
+              ? " Esta pasta tem uma ligação de partilha ativa: os ficheiros novos ficam acessíveis a quem a tiver."
+              : ""}
           </DialogDescription>
         </DialogHeader>
         <UploadPanel

@@ -12,9 +12,15 @@ export type MediaMime = (typeof MEDIA_MIME_TYPES)[number];
 export const MAX_FILE_BYTES = 20 * 1024 * 1024;
 /** Print-ready PDFs are heavier than web images. */
 export const MAX_DOCUMENT_BYTES = 50 * 1024 * 1024;
+/** Each smaller copy (thumbnail, display) of an image; the bucket may not enforce this. */
+export const MAX_DERIVATIVE_BYTES = 2 * 1024 * 1024;
 export const MAX_PIXELS = 40_000_000;
 export const MAX_FILES_PER_UPLOAD = 10;
 export const MAX_PRODUCT_IMAGES = 10;
+
+/** Largest `.zip` the browser builds (it is kept in memory); bigger ones are downloaded in parts. */
+export const MAX_ZIP_FILES = 100;
+export const MAX_ZIP_BYTES = 500 * 1024 * 1024;
 
 /** Total editorial storage allowed, and uploads a person may start per day. */
 export const QUOTA_BYTES = 5 * 1024 * 1024 * 1024;

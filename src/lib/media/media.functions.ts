@@ -2,10 +2,11 @@ import { createServerFn } from "@tanstack/react-start";
 
 import { requireActionServer, type Caller } from "@/lib/auth/server-guards";
 import { cleanSearch, denied, fail, rangeOf, type Page, type Result } from "@/lib/server-utils";
-import { mediaServerStorage } from "@/lib/storage";
+import { mediaServerStorage } from "@/lib/storage/server";
 
 import { inspectImage } from "./image-info";
 import {
+  MAX_DERIVATIVE_BYTES,
   MAX_PIXELS,
   MAX_SESSIONS_PER_DAY,
   QUOTA_BYTES,
@@ -26,6 +27,7 @@ import {
   setMediaStatusSchema,
   updateMediaSchema,
 } from "./schemas";
+import { keysOf, latest, toItem, toVersion, VERSION_COLUMNS, type RawVersion } from "./mappers";
 import { signUrls } from "./signing";
 import type {
   MediaDetail,
@@ -38,59 +40,6 @@ import type {
   UploadTicket,
   UsageKind,
 } from "./types";
-
-type RawVersion = {
-  id: string;
-  version_number: number;
-  storage_key: string;
-  thumb_key: string | null;
-  display_key: string | null;
-  mime: string;
-  size_bytes: number;
-  width: number | null;
-  height: number | null;
-  original_name: string | null;
-  created_at: string;
-};
-
-const VERSION_COLUMNS =
-  "id, version_number, storage_key, thumb_key, display_key, mime, size_bytes, width, height, original_name, created_at";
-
-const toVersion = (raw: RawVersion, urls: Map<string, string>): MediaVersionInfo => ({
-  id: raw.id,
-  versionNumber: raw.version_number,
-  mime: raw.mime,
-  sizeBytes: Number(raw.size_bytes),
-  width: raw.width,
-  height: raw.height,
-  originalName: raw.original_name,
-  createdAt: raw.created_at,
-  // Derivatives are optional: fall back to the original when one is missing.
-  thumbUrl:
-    urls.get(raw.thumb_key ?? "") ??
-    urls.get(raw.display_key ?? "") ??
-    urls.get(raw.storage_key) ??
-    null,
-  displayUrl: urls.get(raw.display_key ?? "") ?? urls.get(raw.storage_key) ?? null,
-});
-
-const latest = (versions: RawVersion[]) =>
-  [...versions].sort((a, b) => b.version_number - a.version_number)[0];
-
-const toItem = (row: Record<string, unknown>, urls: Map<string, string>): MediaItem => {
-  const newest = latest((row["media_versions"] ?? []) as RawVersion[]);
-  return {
-    id: row["id"] as string,
-    title: row["title"] as string,
-    status: row["status"] as MediaStatus,
-    tags: (row["tags"] ?? []) as string[],
-    createdAt: row["created_at"] as string,
-    version: newest ? toVersion(newest, urls) : null,
-  };
-};
-
-const keysOf = (versions: RawVersion[]) =>
-  versions.flatMap((version) => [version.thumb_key, version.display_key, version.storage_key]);
 
 /** The library: one page of files with a thumbnail each. Needs `media.view`. */
 export const listMedia = createServerFn({ method: "GET" })
@@ -323,7 +272,11 @@ export const createUploadSessions = createServerFn({ method: "POST" })
 
       const signed = {} as UploadTicket["uploads"];
       for (const kind of wanted) {
-        const target = await storage.createUploadTarget(keys[kind]);
+        // The original is only accepted with the type declared for it; the copies are not typed.
+        const target = await storage.createUploadTarget(
+          keys[kind],
+          kind === "original" ? file.mime : undefined,
+        );
         if (!target) return { ok: false, message: "Não foi possível preparar o upload." };
         signed[kind] = target;
       }
@@ -383,16 +336,28 @@ export const confirmUpload = createServerFn({ method: "POST" })
       }
 
       const storage = mediaServerStorage(caller);
+      // Measure before reading: the bucket may not limit sizes, and a huge object must never be
+      // pulled into memory.
+      const info = await storage.stat(target.storage_key);
+      if (!info) {
+        return { ok: false, message: "O ficheiro não chegou ao armazenamento. Tente de novo." };
+      }
+      if (
+        info.size > maxBytesFor(String(session.mime)) ||
+        info.size !== Number(session.size_bytes)
+      ) {
+        return discard(caller, target, "O tamanho do ficheiro não corresponde ao esperado.");
+      }
+      for (const key of [target.thumb_key, target.display_key]) {
+        const copy = await storage.stat(key);
+        if (copy && copy.size > MAX_DERIVATIVE_BYTES) {
+          return discard(caller, target, "Uma das cópias reduzidas excede o limite de tamanho.");
+        }
+      }
+
       const blob = await storage.download(target.storage_key);
       if (!blob) {
         return { ok: false, message: "O ficheiro não chegou ao armazenamento. Tente de novo." };
-      }
-
-      if (
-        blob.size > maxBytesFor(String(session.mime)) ||
-        blob.size !== Number(session.size_bytes)
-      ) {
-        return discard(caller, target, "O tamanho do ficheiro não corresponde ao esperado.");
       }
 
       const buffer = await blob.arrayBuffer();

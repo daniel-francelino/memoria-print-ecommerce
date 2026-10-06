@@ -1,5 +1,5 @@
 import type { Caller } from "@/lib/auth/server-guards";
-import { mediaServerStorage } from "@/lib/storage";
+import { mediaServerStorage } from "@/lib/storage/server";
 
 import { SIGNED_URL_SECONDS } from "./limits";
 

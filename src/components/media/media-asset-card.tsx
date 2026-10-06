@@ -1,13 +1,16 @@
 import { Link } from "@tanstack/react-router";
+import { Check, Plus } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { formatBytes } from "@/lib/media/limits";
 import { isDocumentVersion, mediaStatusLabels, type MediaItem } from "@/lib/media/types";
 import { cn } from "@/lib/utils";
 
 import { MediaThumb } from "./media-thumb";
+import { SharedBadge } from "./shared-badge";
 
 /**
  * A file of the library as a card with a checkbox. In the library it opens the file; in a
@@ -21,6 +24,8 @@ export function MediaAssetCard({
   disabled = false,
   note,
   link = true,
+  shared,
+  collect,
 }: {
   item: MediaItem;
   selected: boolean;
@@ -33,6 +38,10 @@ export function MediaAssetCard({
   note?: string;
   /** Opens the file's page on click; otherwise the card toggles its checkbox. */
   link?: boolean;
+  /** The file has an active share link (`expiresAt`: when it ends, or `null`). */
+  shared?: { expiresAt: string | null } | undefined;
+  /** Collecting into a virtual folder: a button adds this file to it. */
+  collect?: { added: boolean; onAdd: () => void; busy: boolean } | undefined;
 }) {
   const inputId = `asset-${item.id}`;
   const body: ReactNode = (
@@ -86,6 +95,24 @@ export function MediaAssetCard({
           {body}
         </label>
       )}
+      {shared ? (
+        <SharedBadge expiresAt={shared.expiresAt} className="absolute bottom-14 left-2" />
+      ) : null}
+      {collect ? (
+        <Button
+          type="button"
+          size="icon"
+          variant={collect.added ? "secondary" : "default"}
+          className="absolute right-2 top-2 size-8 rounded-full"
+          disabled={collect.added || collect.busy}
+          aria-label={
+            collect.added ? `${item.title} já está na pasta` : `Adicionar ${item.title} à pasta`
+          }
+          onClick={collect.onAdd}
+        >
+          {collect.added ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />}
+        </Button>
+      ) : null}
       {selectable ? (
         <Checkbox
           id={inputId}

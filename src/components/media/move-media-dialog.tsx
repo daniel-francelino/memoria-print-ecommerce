@@ -2,7 +2,9 @@ import { ChevronRight, Folder } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -12,6 +14,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useMediaFolders } from "@/hooks/use-media-folders";
+import { useShareTargets } from "@/hooks/use-share-targets";
 import { moveMedia } from "@/lib/media/media.functions";
 
 import { FolderTrail } from "./media-folder-parts";
@@ -36,18 +39,23 @@ export function MoveMediaDialog({
 }) {
   const [busy, setBusy] = useState(false);
   const [target, setTarget] = useState<string | null>(null);
-  const { trail, children, current } = useMediaFolders(target, open);
+  const [acknowledged, setAcknowledged] = useState(false);
+  const { folders, trail, children, current } = useMediaFolders(target, open);
+  const { folderExposure } = useShareTargets(open);
+  const exposure = folderExposure(folders, target);
 
   // Start at the root of the library every time the dialog opens.
   useEffect(() => {
     if (open) setTarget(null);
   }, [open]);
+  // Opening another folder asks again: each one may or may not be shared.
+  useEffect(() => setAcknowledged(false), [target]);
 
   const same = target === currentId;
   const count = assetIds.length;
 
   async function confirm() {
-    if (busy || same) return;
+    if (busy || same || (exposure && !acknowledged)) return;
     setBusy(true);
     const result = await moveMedia({ data: { assetIds, folderId: target } });
     setBusy(false);
@@ -106,6 +114,24 @@ export function MoveMediaDialog({
               ? "Os ficheiros já estão aqui. Abra outra pasta."
               : `Destino: ${current ? `«${current.name}»` : "raiz da biblioteca"}`}
           </p>
+          {exposure ? (
+            <Alert>
+              <AlertDescription className="space-y-2">
+                <p>
+                  Esta pasta tem uma ligação de partilha ativa: os ficheiros movidos para aqui ficam
+                  acessíveis a quem a tiver.
+                </p>
+                <label className="flex items-start gap-2 text-sm">
+                  <Checkbox
+                    checked={acknowledged}
+                    onCheckedChange={(checked) => setAcknowledged(checked === true)}
+                    className="mt-0.5"
+                  />
+                  Compreendo e quero mover.
+                </label>
+              </AlertDescription>
+            </Alert>
+          ) : null}
         </div>
 
         <DialogFooter>
@@ -117,7 +143,11 @@ export function MoveMediaDialog({
           >
             Cancelar
           </Button>
-          <Button type="button" disabled={busy || same} onClick={() => void confirm()}>
+          <Button
+            type="button"
+            disabled={busy || same || (exposure !== undefined && !acknowledged)}
+            onClick={() => void confirm()}
+          >
             {busy ? "A mover…" : "Mover para aqui"}
           </Button>
         </DialogFooter>

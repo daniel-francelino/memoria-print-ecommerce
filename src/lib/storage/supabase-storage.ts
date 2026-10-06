@@ -34,9 +34,21 @@ export const supabaseServerStorage = (client: SupabaseClient, bucket: string): S
     return urls;
   },
 
+  async stat(path) {
+    const { data, error } = await client.storage.from(bucket).info(path);
+    if (error || !data) return null;
+    return { size: Number(data.size ?? 0), contentType: data.contentType ?? null };
+  },
+
   async download(path) {
     const { data, error } = await client.storage.from(bucket).download(path);
     return error ? null : data;
+  },
+
+  async readRange(path, start, end) {
+    const { data, error } = await client.storage.from(bucket).download(path);
+    if (error || !data) return null;
+    return new Uint8Array(await data.slice(start, end + 1).arrayBuffer());
   },
 
   async remove(paths) {

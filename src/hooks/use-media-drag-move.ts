@@ -22,12 +22,15 @@ export function useMediaDragMove({
   selected,
   folders,
   currentFolderId,
+  isExposed,
   onMoved,
 }: {
   items: MediaItem[];
   selected: string[];
   folders: MediaFolder[];
   currentFolderId: string | null;
+  /** Whether a folder is visible through an active share link (moving there needs confirming). */
+  isExposed?: ((folderId: string) => boolean) | undefined;
   /** Runs after the move, to clear the selection and refresh the library. */
   onMoved: () => void | Promise<void>;
 }) {
@@ -36,6 +39,9 @@ export function useMediaDragMove({
     useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 5 } }),
   );
   const [dragging, setDragging] = useState<{ ids: string[]; item: MediaItem } | null>(null);
+  const [pending, setPending] = useState<{ ids: string[]; target: string; name: string } | null>(
+    null,
+  );
 
   function onDragStart({ active }: DragStartEvent) {
     const assetId = parseAssetDrag(String(active.id));
@@ -50,6 +56,16 @@ export function useMediaDragMove({
     const target = over ? parseFolderDrop(String(over.id)) : undefined;
     if (!moving || target === undefined || target === currentFolderId) return;
 
+    if (target && isExposed?.(target)) {
+      const name = folders.find((folder) => folder.id === target)?.name ?? "";
+      setPending({ ids: moving.ids, target, name });
+      return;
+    }
+    await move(moving.ids, target);
+  }
+
+  async function move(ids: string[], target: string | null) {
+    const moving = { ids };
     const result = await moveMedia({ data: { assetIds: moving.ids, folderId: target } });
     if (!result.ok) {
       toast.error(result.message);
@@ -68,6 +84,14 @@ export function useMediaDragMove({
     onDragStart,
     onDragEnd: (event: DragEndEvent) => void onDragEnd(event),
     onDragCancel: () => setDragging(null),
+    /** A drop on a shared folder, waiting for the person to confirm. */
+    pending,
+    confirmPending: async () => {
+      const next = pending;
+      setPending(null);
+      if (next) await move(next.ids, next.target);
+    },
+    cancelPending: () => setPending(null),
   };
 }
 

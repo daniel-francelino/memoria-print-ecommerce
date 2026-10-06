@@ -5,9 +5,19 @@ import type { MediaFolder } from "@/lib/media/types";
 import { cn } from "@/lib/utils";
 
 import { FolderDropZone } from "./media-dnd";
+import { SharedBadge } from "./shared-badge";
 
 /** A folder of the library as a card: icon, name and how many images it holds. */
-export function FolderTile({ folder, onOpen }: { folder: MediaFolder; onOpen: () => void }) {
+export function FolderTile({
+  folder,
+  onOpen,
+  shared,
+}: {
+  folder: MediaFolder;
+  onOpen: () => void;
+  /** The folder is visible through an active share link. */
+  shared?: { expiresAt: string | null } | undefined;
+}) {
   return (
     <button
       type="button"
@@ -17,8 +27,9 @@ export function FolderTile({ folder, onOpen }: { folder: MediaFolder; onOpen: ()
       <Folder className="size-10 shrink-0 text-primary" aria-hidden="true" />
       <span className="min-w-0">
         <span className="block truncate text-base font-medium text-foreground">{folder.name}</span>
-        <span className="block text-sm text-muted-foreground">
-          {folder.assetCount === 1 ? "1 imagem" : `${folder.assetCount} imagens`}
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+          {folder.assetCount === 1 ? "1 ficheiro" : `${folder.assetCount} ficheiros`}
+          {shared ? <SharedBadge expiresAt={shared.expiresAt} /> : null}
         </span>
       </span>
     </button>

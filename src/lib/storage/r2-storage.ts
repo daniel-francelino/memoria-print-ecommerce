@@ -1,0 +1,167 @@
+import { AwsClient } from "aws4fetch";
+
+import type { BrowserStorage, ServerStorage, UploadTarget } from "./types";
+
+/**
+ * Cloudflare R2 through its S3 API. Requests are signed with SigV4 (`aws4fetch`), so this works the
+ * same in development, on Workers and on Node. The bucket stays private: the browser only ever
+ * receives pre-signed, short-lived addresses.
+ */
+
+export type R2Config = {
+  accountId: string;
+  accessKeyId: string;
+  secretAccessKey: string;
+  bucket: string;
+};
+
+/** Reads a server secret. These are never `VITE_*` variables, which would reach the browser. */
+const readEnv = (name: string): string | undefined => {
+  const value = typeof process !== "undefined" ? process.env[name] : undefined;
+  return value && value.trim() !== "" ? value.trim() : undefined;
+};
+
+/** The R2 settings, or `null` when any is missing. */
+export const readR2Config = (): R2Config | null => {
+  const accountId = readEnv("R2_ACCOUNT_ID");
+  const accessKeyId = readEnv("R2_ACCESS_KEY_ID");
+  const secretAccessKey = readEnv("R2_SECRET_ACCESS_KEY");
+  const bucket = readEnv("R2_BUCKET");
+  return accountId && accessKeyId && secretAccessKey && bucket
+    ? { accountId, accessKeyId, secretAccessKey, bucket }
+    : null;
+};
+
+/** Whether the app was told to keep files in R2. */
+export const wantsR2 = () => readEnv("STORAGE_PROVIDER") === "r2";
+
+const PUT_SECONDS = 600;
+
+/** `a/b c` → `a/b%20c`: every segment encoded, slashes kept. */
+const encodeKey = (key: string) => key.split("/").map(encodeURIComponent).join("/");
+
+/** A download name that is safe in a header, with the UTF-8 form for accented names. */
+const dispositionOf = (name: string) => {
+  const clean = name.replace(/[\r\n"\\/]/g, "_").slice(0, 200);
+  const ascii = clean.replace(/[^\x20-\x7e]/g, "_");
+  return `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(clean)}`;
+};
+
+export const r2ServerStorage = (config: R2Config): ServerStorage => {
+  const client = new AwsClient({
+    accessKeyId: config.accessKeyId,
+    secretAccessKey: config.secretAccessKey,
+    service: "s3",
+    region: "auto",
+  });
+  const base = `https://${config.accountId}.r2.cloudflarestorage.com/${config.bucket}`;
+  const urlOf = (path: string) => new URL(`${base}/${encodeKey(path)}`);
+
+  /** A pre-signed address (the signature travels in the query string). */
+  const presign = async (
+    method: "GET" | "PUT",
+    path: string,
+    seconds: number,
+    extra: Record<string, string> = {},
+    headers: Record<string, string> = {},
+  ) => {
+    const url = urlOf(path);
+    url.searchParams.set("X-Amz-Expires", String(seconds));
+    for (const [key, value] of Object.entries(extra)) url.searchParams.set(key, value);
+    const signed = await client.sign(url.toString(), {
+      method,
+      headers,
+      aws: { signQuery: true },
+    });
+    return signed.url;
+  };
+
+  return {
+    async createUploadTarget(path, contentType) {
+      try {
+        const url = await presign(
+          "PUT",
+          path,
+          PUT_SECONDS,
+          {},
+          contentType ? { "Content-Type": contentType } : {},
+        );
+        return { path, token: url, url };
+      } catch (error) {
+        console.error("[storage] r2 upload target failed:", error);
+        return null;
+      }
+    },
+
+    async signUrls(paths, seconds, downloadName) {
+      const keys = [...new Set(paths.filter((key): key is string => !!key))];
+      const urls = new Map<string, string>();
+      const extra = downloadName
+        ? { "response-content-disposition": dispositionOf(downloadName) }
+        : {};
+      await Promise.all(
+        keys.map(async (key) => {
+          try {
+            urls.set(key, await presign("GET", key, seconds, extra));
+          } catch (error) {
+            console.error("[storage] r2 signing failed:", error);
+          }
+        }),
+      );
+      return urls;
+    },
+
+    async stat(path) {
+      const response = await client.fetch(urlOf(path).toString(), { method: "HEAD" });
+      if (!response.ok) return null;
+      return {
+        size: Number(response.headers.get("content-length") ?? 0),
+        contentType: response.headers.get("content-type"),
+      };
+    },
+
+    async download(path) {
+      const response = await client.fetch(urlOf(path).toString());
+      return response.ok ? await response.blob() : null;
+    },
+
+    async readRange(path, start, end) {
+      const response = await client.fetch(urlOf(path).toString(), {
+        headers: { Range: `bytes=${start}-${end}` },
+      });
+      return response.ok ? new Uint8Array(await response.arrayBuffer()) : null;
+    },
+
+    async remove(paths) {
+      const keys = paths.filter((key): key is string => !!key);
+      const results = await Promise.all(
+        keys.map(async (key) => {
+          const response = await client.fetch(urlOf(key).toString(), { method: "DELETE" });
+          return response.ok || response.status === 404;
+        }),
+      );
+      if (results.some((ok) => !ok)) {
+        console.error("[storage] r2 removal failed");
+        return { ok: false, message: "Não foi possível remover os ficheiros do armazenamento." };
+      }
+      return { ok: true };
+    },
+  };
+};
+
+/** Uploads with a plain `PUT` to the pre-signed address the server issued. */
+export const r2BrowserStorage = (): BrowserStorage => ({
+  async upload(target: UploadTarget, body, contentType) {
+    if (!target.url) return false;
+    try {
+      const response = await fetch(target.url, {
+        method: "PUT",
+        body,
+        headers: { "Content-Type": contentType },
+      });
+      return response.ok;
+    } catch {
+      return false;
+    }
+  },
+});

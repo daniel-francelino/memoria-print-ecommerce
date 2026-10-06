@@ -21,11 +21,14 @@ export type FolderDialogState = { mode: "create" | "rename"; folder?: MediaFolde
 export function FolderNameDialog({
   state,
   parent,
+  exposed = false,
   onClose,
   onDone,
 }: {
   state: FolderDialogState;
   parent: MediaFolder | undefined;
+  /** The parent is visible through a share link that includes subfolders. */
+  exposed?: boolean;
   onClose: () => void;
   onDone: () => void | Promise<void>;
 }) {
@@ -71,7 +74,7 @@ export function FolderNameDialog({
           <DialogDescription>
             {state?.mode === "create"
               ? parent
-                ? `Fica dentro de «${parent.name}».`
+                ? `Fica dentro de «${parent.name}».${exposed ? " Esta pasta tem uma ligação de partilha ativa, por isso a nova pasta também ficará acessível a quem a tiver." : ""}`
                 : "Fica na raiz da biblioteca."
               : "Os ficheiros e as utilizações não mudam."}
           </DialogDescription>

@@ -1,7 +1,7 @@
 /**
  * What the app needs from file storage, whatever provider is behind it. Everything that reads,
- * writes or removes files goes through these interfaces (see `./index.ts`), so moving to
- * another provider means writing one new implementation instead of touching the features.
+ * writes or removes files goes through these interfaces (see `./index.ts` and `./server.ts`), so
+ * moving to another provider means writing one new implementation instead of touching the features.
  */
 
 /** Where the browser may upload one object, as issued by the server. */
@@ -10,22 +10,34 @@ export type UploadTarget = {
   path: string;
   /** Provider credential for this single upload (opaque to the app). */
   token: string;
+  /** Set when the provider uploads with a plain pre-signed `PUT` to this address. */
+  url?: string;
 };
 
 export type StorageResult = { ok: true } | { ok: false; message: string };
 
-/** Storage operations that run on the server, with the caller's own permissions. */
+/** Size and type of a stored object, without reading it. */
+export type ObjectInfo = { size: number; contentType: string | null };
+
+/** Storage operations that run on the server. */
 export interface ServerStorage {
-  /** Issues a one-off upload target for a new object, or `null` when it cannot be issued. */
-  createUploadTarget(path: string): Promise<UploadTarget | null>;
+  /**
+   * Issues a one-off upload target for a new object, or `null` when it cannot be issued. With a
+   * `contentType` the upload is only valid for that type.
+   */
+  createUploadTarget(path: string, contentType?: string): Promise<UploadTarget | null>;
   /** Temporary download links by object key; keys that cannot be signed are left out. */
   signUrls(
     paths: (string | null | undefined)[],
     seconds: number,
     downloadName?: string,
   ): Promise<Map<string, string>>;
+  /** Size and type of an object, or `null` when it is not there. */
+  stat(path: string): Promise<ObjectInfo | null>;
   /** The bytes of an object, or `null` when it is not there. */
   download(path: string): Promise<Blob | null>;
+  /** A slice of an object (inclusive byte offsets), or `null` when it cannot be read. */
+  readRange(path: string, start: number, end: number): Promise<Uint8Array | null>;
   /** Removes objects; keys that are empty or missing are ignored. */
   remove(paths: (string | null | undefined)[]): Promise<StorageResult>;
 }
