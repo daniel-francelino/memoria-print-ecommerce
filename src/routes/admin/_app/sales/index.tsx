@@ -10,6 +10,7 @@ import { PaginationBar } from "@/components/admin/pagination-bar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -116,27 +117,30 @@ function SalesPage() {
               list.setPage(1);
             }}
           >
-            <div className="flex gap-2">
-              <Input
-                type="date"
-                aria-label="Desde"
-                className="sm:w-40"
-                value={from}
-                onChange={(event) => {
-                  setFrom(event.target.value);
-                  list.setPage(1);
-                }}
-              />
-              <Input
-                type="date"
-                aria-label="Até"
-                className="sm:w-40"
-                value={to}
-                onChange={(event) => {
-                  setTo(event.target.value);
-                  list.setPage(1);
-                }}
-              />
+            <div className="space-y-1.5">
+              <Label>Período</Label>
+              <div className="grid grid-cols-2 gap-2">
+                <Input
+                  type="date"
+                  aria-label="Desde"
+
+                  value={from}
+                  onChange={(event) => {
+                    setFrom(event.target.value);
+                    list.setPage(1);
+                  }}
+                />
+                <Input
+                  type="date"
+                  aria-label="Até"
+
+                  value={to}
+                  onChange={(event) => {
+                    setTo(event.target.value);
+                    list.setPage(1);
+                  }}
+                />
+              </div>
             </div>
           </ListFilters>
         }

@@ -358,3 +358,4 @@ Esta lista é histórica. As propostas atuais já definem registo manual por can
 
 - GERENCIAR SITE (CMS);
 - CRIAR UM PDV;
+- Fornecedores e Material que precisa comprar, porque tem embalagens, cartão de visita, e outras coisas, material para produção. hoje temos o produto, mas é o produto que vamos vender.
