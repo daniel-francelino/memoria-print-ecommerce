@@ -5,10 +5,12 @@ import {
   Calculator,
   ClipboardList,
   Contact,
+  Folders,
   HandCoins,
   Images,
   KeyRound,
   Layers,
+  Link2,
   LayoutDashboard,
   Package,
   Receipt,
@@ -37,6 +39,8 @@ export type NavItem = {
   badge?: NavBadge;
   /** Only highlight on the exact route (for the dashboard). */
   exact?: boolean;
+  /** Paths below `to` that belong to another entry and must not highlight this one. */
+  exclude?: string[];
   children?: NavItem[];
 };
 
@@ -60,7 +64,27 @@ export const navigation: NavSection[] = [
       { title: "Coleções", icon: Layers, to: "/admin/collections", action: "collections.view" },
       { title: "Produtos", icon: Package, to: "/admin/products", action: "products.view" },
       { title: "Variações", icon: Boxes, to: "/admin/variants", action: "variants.view" },
-      { title: "Multimédia", icon: Images, to: "/admin/media", action: "media.view" },
+      {
+        title: "Multimédia",
+        icon: Images,
+        children: [
+          {
+            title: "Biblioteca",
+            icon: Images,
+            to: "/admin/media",
+            action: "media.view",
+            // The other two screens live under the same path but have their own entries.
+            exclude: ["/admin/media/virtual", "/admin/media/shares"],
+          },
+          {
+            title: "Pastas virtuais",
+            icon: Folders,
+            to: "/admin/media/virtual",
+            action: "media.view",
+          },
+          { title: "Partilhas", icon: Link2, to: "/admin/media/shares", action: "media.share" },
+        ],
+      },
     ],
   },
   {
@@ -127,6 +151,9 @@ export const visibleNavigation = (auth: Pick<AuthState, "actions">): NavSection[
 export const isActive = (item: NavItem, pathname: string): boolean => {
   if (item.children) return item.children.some((child) => isActive(child, pathname));
   if (!item.to) return false;
+  if (item.exclude?.some((path) => pathname === path || pathname.startsWith(`${path}/`))) {
+    return false;
+  }
   return item.exact
     ? pathname === item.to
     : pathname === item.to || pathname.startsWith(`${item.to}/`);

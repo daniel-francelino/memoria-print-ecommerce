@@ -79,9 +79,6 @@ function VirtualFoldersPage() {
         ]}
         actions={
           <>
-            <Button asChild variant="outline">
-              <Link to="/admin/media">Voltar à multimédia</Link>
-            </Button>
             {canUpdate ? (
               <Button onClick={() => setEditor({ mode: "create" })}>
                 <Plus aria-hidden="true" />

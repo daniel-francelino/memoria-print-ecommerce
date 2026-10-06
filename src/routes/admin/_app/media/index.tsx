@@ -1,6 +1,6 @@
 import { DndContext } from "@dnd-kit/core";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
   BrushCleaning,
   Download,
@@ -8,7 +8,6 @@ import {
   FolderPlus,
   Folders,
   Images,
-  Link2,
   MoreHorizontal,
   Trash2,
   Upload,
@@ -260,21 +259,6 @@ function MediaPage() {
                   >
                     <Trash2 className="size-4" aria-hidden="true" />
                     Eliminar
-                  </DropdownMenuItem>
-                ) : null}
-                <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link to="/admin/media/virtual">
-                    <Folders className="size-4" aria-hidden="true" />
-                    Pastas virtuais
-                  </Link>
-                </DropdownMenuItem>
-                {canShare ? (
-                  <DropdownMenuItem asChild>
-                    <Link to="/admin/media/shares">
-                      <Link2 className="size-4" aria-hidden="true" />
-                      Partilhas
-                    </Link>
                   </DropdownMenuItem>
                 ) : null}
                 {canDelete ? (

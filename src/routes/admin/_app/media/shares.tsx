@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { Ban, Copy, ExternalLink, Link2, Lock, Pencil } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -11,7 +11,6 @@ import { ListToolbar } from "@/components/admin/list-content";
 import { PageHeader } from "@/components/admin/page-header";
 import { ShareDialog, type ShareDialogState } from "@/components/media/share-dialog";
 import { ShareStatusBadge } from "@/components/media/share-status-badge";
-import { Button } from "@/components/ui/button";
 import { SHARE_TARGETS_KEY } from "@/hooks/use-share-targets";
 import { useServerAction } from "@/hooks/use-server-action";
 import { requireAction } from "@/lib/auth/guards";
@@ -138,11 +137,6 @@ function SharesPage() {
           { label: "Multimédia", to: "/admin/media" },
           { label: "Ligações partilhadas" },
         ]}
-        actions={
-          <Button asChild variant="outline">
-            <Link to="/admin/media">Voltar à multimédia</Link>
-          </Button>
-        }
       />
 
       <ListToolbar<Tab>
