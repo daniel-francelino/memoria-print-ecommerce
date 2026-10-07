@@ -28,3 +28,20 @@ export const parseEurosToCents = (text: string) => {
 /** 1250 -> "12,50" for editing in a text field. */
 export const centsToEurosInput = (cents: number | null | undefined) =>
   cents === null || cents === undefined ? "" : (cents / 100).toFixed(2).replace(".", ",");
+
+/**
+ * Mask for money fields, "bank app" style: only digits are typed and they fill from the right, so 1 -> "0,01",
+ * 125 -> "1,25", 12500 -> "125,00". Use it in the `onChange` of a text input whose value is a euro string
+ * (the same "12,50" that `parseEurosToCents` and `centsToEurosInput` use):
+ *
+ *   onChange={(event) => setPrice(maskMoney(event.target.value, price))}
+ *
+ * `previous` is the value before the keystroke: deleting down to zero clears the field (so an optional amount
+ * can be left empty), while typing keeps "0,00". Capped at 7 whole digits, as `parseEurosToCents` accepts.
+ */
+export const maskMoney = (typed: string, previous = "") => {
+  const digits = typed.replace(/\D/g, "").replace(/^0+/, "").slice(0, 9);
+  if (digits === "") return typed.length < previous.length ? "" : "0,00";
+  const padded = digits.padStart(3, "0");
+  return `${padded.slice(0, -2)},${padded.slice(-2)}`;
+};

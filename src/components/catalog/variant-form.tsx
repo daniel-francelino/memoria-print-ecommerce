@@ -19,7 +19,7 @@ import { saveVariantSchema } from "@/lib/catalog/schemas";
 import { suggestSku } from "@/lib/catalog/sku";
 import { supplyLabels, type ProductRef, type Supply, type Variant } from "@/lib/catalog/types";
 import { getVariantAttributes, saveVariant } from "@/lib/catalog/variants.functions";
-import { centsToEurosInput, parseEurosToCents } from "@/lib/format";
+import { centsToEurosInput, maskMoney, parseEurosToCents } from "@/lib/format";
 
 const NONE = "none";
 
@@ -288,7 +288,7 @@ export function VariantForm({
           id="variant-price"
           label="Preço de venda (€)"
           required
-          inputMode="decimal"
+          inputMode="numeric"
           hint={
             canEditPrice
               ? "Tem de ser superior a zero para ativar o produto."
@@ -297,18 +297,19 @@ export function VariantForm({
           error={form.errors["priceCents"]}
           value={price}
           disabled={disabled || !canEditPrice}
-          onChange={(event) => setPrice(event.target.value)}
+          onChange={(event) => setPrice(maskMoney(event.target.value, price))}
         />
         {canSeeCost ? (
           <Field
             id="variant-cost"
             label="Custo estimado (€)"
-            inputMode="decimal"
+            inputMode="numeric"
+            placeholder="0,00"
             hint={canEditCost ? "Opcional. Vazio significa «desconhecido»." : "Só leitura."}
             error={form.errors["costCents"]}
             value={cost}
             disabled={disabled || !canEditCost}
-            onChange={(event) => setCost(event.target.value)}
+            onChange={(event) => setCost(maskMoney(event.target.value, cost))}
           />
         ) : null}
       </div>

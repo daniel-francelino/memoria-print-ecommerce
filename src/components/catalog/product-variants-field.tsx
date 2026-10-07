@@ -21,7 +21,7 @@ import { suggestSku } from "@/lib/catalog/sku";
 import { saveVariantSchema } from "@/lib/catalog/schemas";
 import { activeStatusLabels, supplyLabels, type Supply, type Variant } from "@/lib/catalog/types";
 import { getVariantAttributes } from "@/lib/catalog/variants.functions";
-import { centsToEurosInput, formatMoney, parseEurosToCents } from "@/lib/format";
+import { centsToEurosInput, formatMoney, maskMoney, parseEurosToCents } from "@/lib/format";
 import { zodFieldErrors } from "@/lib/forms";
 
 const NONE = "none";
@@ -358,21 +358,22 @@ function VariantDraftEditor({
           id="draft-variant-price"
           label="Preço de venda (€)"
           required
-          inputMode="decimal"
+          inputMode="numeric"
           error={errors["priceCents"]}
           value={price}
           disabled={!permissions.canEditPrice}
-          onChange={(event) => setPrice(event.target.value)}
+          onChange={(event) => setPrice(maskMoney(event.target.value, price))}
         />
         {permissions.canSeeCost ? (
           <Field
             id="draft-variant-cost"
             label="Custo estimado (€)"
-            inputMode="decimal"
+            inputMode="numeric"
+            placeholder="0,00"
             error={errors["costCents"]}
             value={cost}
             disabled={!permissions.canEditCost}
-            onChange={(event) => setCost(event.target.value)}
+            onChange={(event) => setCost(maskMoney(event.target.value, cost))}
           />
         ) : null}
       </div>
