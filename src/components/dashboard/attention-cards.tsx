@@ -20,6 +20,7 @@ import {
 import type { ReactNode } from "react";
 
 import {
+  BlockEmpty,
   BlockError,
   BlockSkeleton,
   DashboardBlock,
@@ -89,7 +90,7 @@ export function AttentionCards({ pendingUsers }: { pendingUsers: number }) {
     ...LIVE,
   });
 
-  if (query.isLoading) {
+  if (query.isPending) {
     return (
       <DashboardBlock id="dash-attention" title="Precisa de atenção">
         <BlockSkeleton rows={4} />
@@ -354,10 +355,7 @@ export function AttentionCards({ pendingUsers }: { pendingUsers: number }) {
       }
     >
       {cards.length === 0 ? (
-        <p className="flex items-center gap-2 rounded-2xl border border-cacto/40 bg-cacto/10 p-4 text-sm text-foreground">
-          <CircleCheck className="size-5 shrink-0 text-cacto" aria-hidden="true" />
-          Tudo em dia. Sem atrasos nem bloqueios.
-        </p>
+        <BlockEmpty icon={CircleCheck}>Tudo em dia. Sem atrasos nem bloqueios.</BlockEmpty>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2">
           {cards.map((card) => (

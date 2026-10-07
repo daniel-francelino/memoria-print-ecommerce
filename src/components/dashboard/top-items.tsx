@@ -1,8 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ChartNoAxesColumn } from "lucide-react";
 
 import {
+  BlockEmpty,
   BlockError,
   BlockSkeleton,
   DashboardBlock,
@@ -26,10 +27,10 @@ export function TopItems() {
   });
 
   const title = "Mais vendidos do mês";
-  if (query.isLoading) {
+  if (query.isPending) {
     return (
       <DashboardBlock id="dash-top" title={title}>
-        <BlockSkeleton rows={1} height="h-40" />
+        <BlockSkeleton rows={5} height="h-12" stack />
       </DashboardBlock>
     );
   }
@@ -61,9 +62,9 @@ export function TopItems() {
       }
     >
       {rows.length === 0 ? (
-        <p className="rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground">
+        <BlockEmpty icon={ChartNoAxesColumn} className="min-h-48">
           Ainda não há vendas este mês.
-        </p>
+        </BlockEmpty>
       ) : (
         <ol className="divide-y divide-border rounded-2xl border border-border bg-card">
           {rows.map((item, index) => (

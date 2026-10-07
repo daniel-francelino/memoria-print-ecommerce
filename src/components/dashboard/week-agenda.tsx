@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 
 import {
+  BlockEmpty,
   BlockError,
   BlockSkeleton,
   DashboardBlock,
@@ -91,10 +92,10 @@ export function WeekAgenda() {
     ...LIVE,
   });
 
-  if (query.isLoading) {
+  if (query.isPending) {
     return (
       <DashboardBlock id="dash-week" title="Esta semana">
-        <BlockSkeleton rows={3} height="h-12" />
+        <BlockSkeleton rows={5} height="h-14" stack />
       </DashboardBlock>
     );
   }
@@ -128,10 +129,9 @@ export function WeekAgenda() {
       }
     >
       {items.length === 0 ? (
-        <p className="flex items-center gap-2 rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground">
-          <CalendarClock className="size-5 shrink-0" aria-hidden="true" />
+        <BlockEmpty icon={CalendarClock} className="min-h-72">
           Nada agendado para os próximos 7 dias.
-        </p>
+        </BlockEmpty>
       ) : (
         <div className="rounded-2xl border border-border bg-card p-2">
           <ul>

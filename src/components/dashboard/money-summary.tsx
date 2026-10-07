@@ -51,7 +51,7 @@ export function MoneySummary() {
     </Link>
   );
 
-  if (current.isLoading) {
+  if (current.isPending) {
     return (
       <DashboardBlock id="dash-money" title={title}>
         <BlockSkeleton rows={4} height="h-24" />

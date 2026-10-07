@@ -1,7 +1,9 @@
+import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
 
 /** A section of the dashboard: heading, optional side action and its content. */
 export function DashboardBlock({
@@ -29,12 +31,55 @@ export function DashboardBlock({
 }
 
 /** Keeps the height of a block while its data arrives. */
-export function BlockSkeleton({ rows = 2, height = "h-20" }: { rows?: number; height?: string }) {
+export function BlockSkeleton({
+  rows = 2,
+  height = "h-20",
+  stack = false,
+}: {
+  rows?: number;
+  height?: string;
+  /** One column (lists and blocks that live in a half-width column) instead of a grid of cards. */
+  stack?: boolean;
+}) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2" role="status" aria-label="A carregar">
+    <div
+      className={cn("grid gap-3", !stack && "sm:grid-cols-2")}
+      role="status"
+      aria-busy="true"
+      aria-label="A carregar"
+    >
       {Array.from({ length: rows }, (_, index) => (
         <Skeleton key={index} className={`${height} w-full rounded-2xl`} />
       ))}
+    </div>
+  );
+}
+
+/** Nothing to show yet: a centred icon with a short text, in a box tall enough not to look broken. */
+export function BlockEmpty({
+  icon: Icon,
+  children,
+  className,
+  framed = true,
+}: {
+  icon: LucideIcon;
+  children: ReactNode;
+  className?: string;
+  /** Own border and background; turn off when the empty message sits inside another card. */
+  framed?: boolean;
+}) {
+  return (
+    <div
+      className={cn(
+        "flex min-h-40 flex-col items-center justify-center gap-3 px-6 py-8 text-center",
+        framed && "rounded-2xl border border-border bg-card",
+        className,
+      )}
+    >
+      <span className="flex size-12 items-center justify-center rounded-full bg-areia-escura text-muted-foreground">
+        <Icon className="size-6" aria-hidden="true" />
+      </span>
+      <p className="max-w-xs text-sm text-muted-foreground">{children}</p>
     </div>
   );
 }

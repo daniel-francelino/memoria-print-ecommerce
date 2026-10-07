@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, ShoppingBag, Tent } from "lucide-react";
 
 import {
+  BlockEmpty,
   BlockError,
   BlockSkeleton,
   DashboardBlock,
@@ -26,10 +27,10 @@ export function PipelineCard() {
     ...LIVE,
   });
 
-  if (query.isLoading) {
+  if (query.isPending) {
     return (
       <DashboardBlock id="dash-pipeline" title="Em curso">
-        <BlockSkeleton rows={2} height="h-28" />
+        <BlockSkeleton rows={2} height="h-36" stack />
       </DashboardBlock>
     );
   }
@@ -63,7 +64,9 @@ export function PipelineCard() {
               <span className="text-2xl font-medium text-foreground">{total}</span>
             </div>
             {total === 0 ? (
-              <p className="text-sm text-muted-foreground">Não há encomendas em curso.</p>
+              <BlockEmpty icon={ShoppingBag} framed={false} className="min-h-28 py-4">
+                Não há encomendas em curso.
+              </BlockEmpty>
             ) : (
               <dl className="grid grid-cols-2 gap-2 text-sm">
                 {STATES.map((state) => (
@@ -122,7 +125,9 @@ export function PipelineCard() {
                 </div>
               </>
             ) : (
-              <p className="text-sm text-muted-foreground">Não há feiras confirmadas por vir.</p>
+              <BlockEmpty icon={Tent} framed={false} className="min-h-28 py-4">
+                Não há feiras confirmadas por vir.
+              </BlockEmpty>
             )}
           </div>
         ) : null}
