@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { Field, FormError } from "@/components/admin/auth-shell";
@@ -32,15 +32,29 @@ const parse = (text: string) => {
 };
 
 /** Register an entry, an exit or a count, with the resulting balance shown before saving. */
-export function MovementForm({ item }: { item: StockItem }) {
+export function MovementForm({
+  item,
+  onRefreshingChange,
+}: {
+  item: StockItem;
+  /** True while the movement is saved and the page data reloads: the cards show skeletons meanwhile. */
+  onRefreshingChange?: (refreshing: boolean) => void;
+}) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const form = useFormSubmit();
+  const [reloading, setReloading] = useState(false);
   const [kind, setKind] = useState<Kind>("entry");
   const [quantity, setQuantity] = useState("");
   const [reason, setReason] = useState("");
   // One key per attempt: a retry after a network error never creates a second movement.
   const attempt = useRef(crypto.randomUUID());
+
+  const refreshing = form.busy || reloading;
+  useEffect(() => {
+    onRefreshingChange?.(refreshing);
+    return () => onRefreshingChange?.(false);
+  }, [refreshing, onRefreshingChange]);
 
   const value = parse(quantity);
   const valid = Number.isFinite(value) && value >= 0;
@@ -78,10 +92,15 @@ export function MovementForm({ item }: { item: StockItem }) {
         attempt.current = crypto.randomUUID();
         setQuantity("");
         setReason("");
-        await Promise.all([
-          router.invalidate(),
-          queryClient.invalidateQueries({ queryKey: ["stock"] }),
-        ]);
+        setReloading(true);
+        try {
+          await Promise.all([
+            router.invalidate(),
+            queryClient.invalidateQueries({ queryKey: ["stock"] }),
+          ]);
+        } finally {
+          setReloading(false);
+        }
       },
     );
   }

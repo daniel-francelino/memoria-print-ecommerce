@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
+import { Link, createFileRoute, useRouter, useRouterState } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/admin/page-header";
 import { PaginationBar } from "@/components/admin/pagination-bar";
 import { RecordUnavailable } from "@/components/admin/record-unavailable";
 import { ListSkeleton, PageSkeleton } from "@/components/admin/skeletons";
+import { Skeleton } from "@/components/ui/skeleton";
 import { StockCostCard } from "@/components/costs/cost-cards";
 import { MovementForm } from "@/components/stock/movement-form";
 import { StockItemForm } from "@/components/stock/item-form";
@@ -67,6 +68,8 @@ export const Route = createFileRoute("/admin/_app/stock/$stockItemId")({
 function StockItemPage() {
   const { item: result, reservations } = Route.useLoaderData();
   const auth = useAuth();
+  // True while a movement is being saved and the numbers reload.
+  const [refreshing, setRefreshing] = useState(false);
 
   if (!result.ok) {
     return (
@@ -99,7 +102,7 @@ function StockItemPage() {
       />
 
       {item.tracked ? (
-        <Summary item={item} />
+        <Summary item={item} loading={refreshing} />
       ) : (
         <p className="rounded-2xl border border-border bg-card p-4 text-sm text-foreground">
           Este item não tem contagem de quantidades: não há saldo nem aviso de stock baixo.{" "}
@@ -110,7 +113,7 @@ function StockItemPage() {
       )}
 
       {item.tracked && can(auth, "stock.adjust") && item.status === "active" ? (
-        <MovementForm item={item} />
+        <MovementForm item={item} onRefreshingChange={setRefreshing} />
       ) : null}
 
       <ItemDataSection item={item} readOnly={!can(auth, "stock.manage_items")} />
@@ -123,8 +126,9 @@ function StockItemPage() {
           <Reservations
             item={item}
             reservations={reservations.ok ? reservations.reservations : []}
+            loading={refreshing}
           />
-          <History item={item} />
+          <History item={item} loading={refreshing} />
         </>
       ) : null}
     </div>
@@ -141,13 +145,30 @@ function ItemHeaderActions({ item }: { item: StockItem }) {
   );
 }
 
-function Summary({ item }: { item: StockItem }) {
+/** The four balances. While a movement is saved they show skeletons with the same height, so nothing jumps. */
+function Summary({ item, loading }: { item: StockItem; loading: boolean }) {
   const cells = [
     { label: "Físico", value: item.physical },
     { label: "Reservado", value: item.reserved },
     { label: "Disponível", value: item.available },
     { label: "Mínimo", value: item.minQuantity },
   ];
+  // Any other change that reloads the item (editing the minimum, inactivating it) also shows the skeletons.
+  const reloading = useRouterState({ select: (state) => state.isLoading });
+  if (loading || reloading) {
+    return (
+      <div
+        className="grid grid-cols-2 gap-3 sm:grid-cols-4"
+        role="status"
+        aria-busy="true"
+        aria-label="A atualizar o stock"
+      >
+        {cells.map((cell) => (
+          <Skeleton key={cell.label} className="h-[4.5rem] w-full rounded-2xl" />
+        ))}
+      </div>
+    );
+  }
   return (
     <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
       {cells.map((cell) => (
@@ -180,8 +201,10 @@ const originLabels: Record<string, string> = { order: "Encomenda", fair: "Feira"
 function Reservations({
   item,
   reservations,
+  loading,
 }: {
   item: StockItem;
+  loading: boolean;
   reservations: {
     id: string;
     originType: string;
@@ -195,7 +218,9 @@ function Reservations({
       <h2 id="stock-reservations" className="font-display text-xl text-foreground">
         Reservas ativas
       </h2>
-      {reservations.length === 0 ? (
+      {loading ? (
+        <ListSkeleton rows={2} height="h-12" />
+      ) : reservations.length === 0 ? (
         <p className="text-sm text-muted-foreground">Não há reservas ativas.</p>
       ) : (
         <ul className="space-y-2">
@@ -231,7 +256,7 @@ function Reservations({
 const PAGE_SIZE = 10;
 const ALL = "all";
 
-function History({ item }: { item: StockItem }) {
+function History({ item, loading }: { item: StockItem; loading: boolean }) {
   const auth = useAuth();
   const queryClient = useQueryClient();
   const router = useRouter();
@@ -323,7 +348,7 @@ function History({ item }: { item: StockItem }) {
         />
       </div>
 
-      {isLoading ? (
+      {isLoading || loading ? (
         <ListSkeleton rows={3} height="h-12" />
       ) : !data || !data.ok ? (
         <p className="text-sm text-destructive">
