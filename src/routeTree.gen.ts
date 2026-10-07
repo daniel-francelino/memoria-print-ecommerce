@@ -22,6 +22,7 @@ import { Route as AdminRegisterRouteImport } from './routes/admin/register'
 import { Route as AdminResetPasswordRouteImport } from './routes/admin/reset-password'
 import { Route as STokenRouteImport } from './routes/s.$token'
 import { Route as AdminAppIndexRouteImport } from './routes/admin/_app/index'
+import { Route as AdminAppCalendarRouteImport } from './routes/admin/_app/calendar'
 import { Route as AdminAppForbiddenRouteImport } from './routes/admin/_app/forbidden'
 import { Route as AdminAppNotificationsRouteImport } from './routes/admin/_app/notifications'
 import { Route as AdminAppProfileRouteImport } from './routes/admin/_app/profile'
@@ -136,6 +137,11 @@ const STokenRoute = STokenRouteImport.update({
 const AdminAppIndexRoute = AdminAppIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminAppCalendarRoute = AdminAppCalendarRouteImport.update({
+  id: '/calendar',
+  path: '/calendar',
   getParentRoute: () => AdminAppRoute,
 } as any)
 const AdminAppForbiddenRoute = AdminAppForbiddenRouteImport.update({
@@ -414,6 +420,7 @@ export interface FileRoutesByFullPath {
   '/admin/register': typeof AdminRegisterRoute
   '/admin/reset-password': typeof AdminResetPasswordRoute
   '/s/$token': typeof STokenRoute
+  '/admin/calendar': typeof AdminAppCalendarRoute
   '/admin/forbidden': typeof AdminAppForbiddenRoute
   '/admin/notifications': typeof AdminAppNotificationsRoute
   '/admin/profile': typeof AdminAppProfileRoute
@@ -478,6 +485,7 @@ export interface FileRoutesByTo {
   '/admin/register': typeof AdminRegisterRoute
   '/admin/reset-password': typeof AdminResetPasswordRoute
   '/s/$token': typeof STokenRoute
+  '/admin/calendar': typeof AdminAppCalendarRoute
   '/admin/forbidden': typeof AdminAppForbiddenRoute
   '/admin/notifications': typeof AdminAppNotificationsRoute
   '/admin/profile': typeof AdminAppProfileRoute
@@ -544,6 +552,7 @@ export interface FileRoutesById {
   '/admin/register': typeof AdminRegisterRoute
   '/admin/reset-password': typeof AdminResetPasswordRoute
   '/s/$token': typeof STokenRoute
+  '/admin/_app/calendar': typeof AdminAppCalendarRoute
   '/admin/_app/forbidden': typeof AdminAppForbiddenRoute
   '/admin/_app/notifications': typeof AdminAppNotificationsRoute
   '/admin/_app/profile': typeof AdminAppProfileRoute
@@ -611,6 +620,7 @@ export interface FileRouteTypes {
     | '/admin/register'
     | '/admin/reset-password'
     | '/s/$token'
+    | '/admin/calendar'
     | '/admin/forbidden'
     | '/admin/notifications'
     | '/admin/profile'
@@ -675,6 +685,7 @@ export interface FileRouteTypes {
     | '/admin/register'
     | '/admin/reset-password'
     | '/s/$token'
+    | '/admin/calendar'
     | '/admin/forbidden'
     | '/admin/notifications'
     | '/admin/profile'
@@ -740,6 +751,7 @@ export interface FileRouteTypes {
     | '/admin/register'
     | '/admin/reset-password'
     | '/s/$token'
+    | '/admin/_app/calendar'
     | '/admin/_app/forbidden'
     | '/admin/_app/notifications'
     | '/admin/_app/profile'
@@ -899,6 +911,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminAppIndexRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/calendar': {
+      id: '/admin/_app/calendar'
+      path: '/calendar'
+      fullPath: '/admin/calendar'
+      preLoaderRoute: typeof AdminAppCalendarRouteImport
       parentRoute: typeof AdminAppRoute
     }
     '/admin/_app/forbidden': {
@@ -1255,6 +1274,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AdminAppRouteChildren {
+  AdminAppCalendarRoute: typeof AdminAppCalendarRoute
   AdminAppForbiddenRoute: typeof AdminAppForbiddenRoute
   AdminAppNotificationsRoute: typeof AdminAppNotificationsRoute
   AdminAppProfileRoute: typeof AdminAppProfileRoute
@@ -1309,6 +1329,7 @@ interface AdminAppRouteChildren {
 }
 
 const AdminAppRouteChildren: AdminAppRouteChildren = {
+  AdminAppCalendarRoute: AdminAppCalendarRoute,
   AdminAppForbiddenRoute: AdminAppForbiddenRoute,
   AdminAppNotificationsRoute: AdminAppNotificationsRoute,
   AdminAppProfileRoute: AdminAppProfileRoute,

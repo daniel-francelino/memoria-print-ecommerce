@@ -273,3 +273,4 @@ Implementado em `supabase/migrations/20261005001800_dashboard.sql` (funções `d
 - **Por fazer:** bloco «Dados a completar» (etapa 4), painel por Calendário quando existir, filtro das encomendas por estado a partir do funil.
 - **Não testado:** a lógica SQL foi validada num Postgres local (PGlite), incluindo permissões por ação, mas o Supabase real e a interface no browser não foram testados.
 - **Compras (adicionado com [Fornecedores e compras](compras-fornecedores.md)):** cartões «itens por comprar» (`/admin/purchases/needs`) e «compras com a chegada em atraso» (`?focus=late`), e as chegadas previstas na agenda «Esta semana». Migração `20261005002100_purchases.sql`.
+- **Calendário:** o bloco «Esta semana» tem a ligação «Abrir calendário» (semana atual) quando a pessoa tem `calendar.view`. A agenda completa vive em [Calendário](calendario.md).

@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
   BarChart3,
+  CalendarDays,
   Boxes,
   Calculator,
   ClipboardList,
@@ -60,7 +61,10 @@ export type NavSection = {
  */
 export const navigation: NavSection[] = [
   {
-    items: [{ title: "Início", icon: LayoutDashboard, to: "/admin", exact: true }],
+    items: [
+      { title: "Início", icon: LayoutDashboard, to: "/admin", exact: true },
+      { title: "Calendário", icon: CalendarDays, to: "/admin/calendar", action: "calendar.view" },
+    ],
   },
   {
     label: "Catálogo",

@@ -1,6 +1,6 @@
 # Módulo 11 — Calendário
 
-> Especificação proposta, ainda não implementada. Convenções em [Módulos de gestão](modulos.md). Complementa [Encomendas](encomendas.md), [Feiras](feiras.md) e [Notificações](notifications.md).
+> Implementado (ver «Estado da implementação» no fim). Convenções em [Módulos de gestão](modulos.md). Complementa [Encomendas](encomendas.md), [Feiras](feiras.md) e [Notificações](notifications.md).
 
 ## Objetivo e âmbito
 
@@ -120,3 +120,21 @@ Exigir `calendar.view` para entrar. Eventos automáticos exigem também leitura 
 - Assinalar material tardio apenas quando existe dependência explícita; não inventar risco se faltam dados.
 - Desligar notificações e continuar a ver os eventos; concluir na origem resolve o aviso respetivo.
 - Mostrar integração de compras indisponível em vez de uma falsa lista vazia de materiais a chegar.
+
+## Estado da implementação
+
+Implementado em `supabase/migrations/20261005002200_calendar.sql` e na rota `/admin/calendar` (menu «Calendário»). A interface segue o **Google Calendar**.
+
+- **Interface:**
+  - Coluna lateral com o botão «Criar», um mês pequeno para saltar para qualquer dia e os filtros por tipo (cada um com a sua cor e o nome); em ecrãs estreitos os filtros ficam num menu.
+  - Vistas **Mês**, **Semana**, **Dia** e **Programação** (escolhidas num menu, como no Google).
+  - No mês, os eventos de vários dias são barras contínuas que atravessam os dias e continuam na semana seguinte; os que têm hora aparecem como ponto com a hora; o que não cabe vira «+ N mais», com a lista do dia.
+  - Na semana e no dia, faixa «dia todo» e grelha por horas com cada evento como bloco (lado a lado quando se sobrepõem) e a linha da hora atual.
+  - Clicar num dia ou numa hora livre cria um compromisso nesse sítio. Atalhos como no Google: T hoje, M mês, W semana, D dia, A programação, J/K seguinte e anterior, C criar.
+  - A vista, o dia e os filtros ficam no endereço. Em telemóvel a vista inicial é a Programação, que mostra primeiro o que está em atraso.
+- **Fontes (sem cópias):** entregas e tarefas das encomendas, feiras (dias, montagem, desmontagem, prazo de candidatura e tarefas de preparação), vencimentos de prestações (sem montantes), chegadas de material e compromissos livres. Cada fonte exige a sua ação de leitura; sem `calendar.view` não se devolve nada, nem contagens.
+- **Compromissos livres:** criar, editar (reagendar), concluir, reabrir e cancelar; equipa ou pessoal (só o autor vê e gere os pessoais; só o autor pode tornar pessoal um compromisso de equipa); responsável; dia todo, com hora, ou vários dias; lembrete no próprio dia ou 1, 2 ou 7 dias antes (`calendar.reminder`, só para quem o criou, uma vez por data). Reagendar recomeça o lembrete.
+- **Datas:** guardam-se como data e hora locais (Europe/Lisbon), sem instantes, por isso uma mudança de hora não desloca nada. Os eventos que começam antes do período e acabam dentro dele aparecem.
+- **Diferenças em relação à proposta:** sem alertas de conflito entre eventos (mesmo responsável, entrega durante feira), sem aprovação de arte (não há prazo guardado) e sem eliminar compromissos (cancelam-se, ficam no histórico).
+- **Por fazer:** alertas de conflito; prazo de aprovação de arte; arrastar para reagendar (propositadamente não existe para datas comerciais); recorrência.
+- **Não testado:** a lógica SQL foi validada num Postgres local (PGlite): fontes, estados, eventos de vários dias, visibilidade pessoal e de equipa, permissões por fonte e lembrete único. A disposição das barras e dos blocos foi verificada em testes unitários. A interface não foi aberta num browser.

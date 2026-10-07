@@ -17,6 +17,8 @@ import {
   LIVE,
 } from "@/components/dashboard/dashboard-block";
 import { Badge } from "@/components/ui/badge";
+import { can } from "@/lib/auth/actions";
+import { useAuth } from "@/lib/auth/use-auth";
 import { getWeek } from "@/lib/dashboard/dashboard.functions";
 import { weekKindLabels, type WeekItem, type WeekKind } from "@/lib/dashboard/types";
 import { todayLisbon } from "@/lib/reports/dates";
@@ -81,6 +83,7 @@ function Row({ item, today }: { item: WeekItem; today: string }) {
 
 /** What is late and what falls in the next seven days, from the sources the person may read. */
 export function WeekAgenda() {
+  const auth = useAuth();
   const today = todayLisbon();
   const query = useQuery({
     queryKey: ["dashboard", "week", today],
@@ -109,7 +112,21 @@ export function WeekAgenda() {
 
   const { items, total } = query.data.week;
   return (
-    <DashboardBlock id="dash-week" title="Esta semana">
+    <DashboardBlock
+      id="dash-week"
+      title="Esta semana"
+      action={
+        can(auth, "calendar.view") ? (
+          <Link
+            to="/admin/calendar"
+            search={{ view: "week" }}
+            className="text-sm text-primary underline-offset-4 hover:underline"
+          >
+            Abrir calendário
+          </Link>
+        ) : null
+      }
+    >
       {items.length === 0 ? (
         <p className="flex items-center gap-2 rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground">
           <CalendarClock className="size-5 shrink-0" aria-hidden="true" />
