@@ -25,7 +25,7 @@
     { "src": "/icons/icon-maskable-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Nova venda (PDV)", "url": "/admin/sales/new", "icons": [{ "src": "/icons/icon-96x96.png", "sizes": "96x96" }] },
+    { "name": "Ponto de venda", "url": "/admin/pos", "icons": [{ "src": "/icons/icon-96x96.png", "sizes": "96x96" }] },
     { "name": "Encomendas", "url": "/admin/orders", "icons": [{ "src": "/icons/icon-96x96.png", "sizes": "96x96" }] },
     { "name": "Calendário", "url": "/admin/calendar", "icons": [{ "src": "/icons/icon-96x96.png", "sizes": "96x96" }] }
   ]

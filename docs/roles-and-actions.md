@@ -51,6 +51,7 @@ Convenção: `modulo.verbo`, em inglês. `view` = ver; as restantes escrevem. Os
 | **Clientes** | `customers.view`, `customers.create`, `customers.update`, `customers.delete` |
 | **Encomendas** | `orders.view`, `orders.create`, `orders.update`, `orders.change_status`, `orders.cancel` |
 | **Vendas** | `sales.view`, `sales.create`, `sales.apply_discount`, `sales.void` |
+| **Ponto de venda** | `pos.use`, `pos.manage_sessions` |
 | **Pagamentos** | `payments.view`, `payments.register`, `payments.delete` |
 | **Despesas** | `expenses.view`, `expenses.create`, `expenses.update`, `expenses.delete` |
 | **Feiras** | `fairs.view`, `fairs.create`, `fairs.update`, `fairs.delete` |
@@ -66,6 +67,8 @@ Dependências (`requires`) guardadas no catálogo, por exemplo:
 
 - `sales.create` → `sales.view`, `products.view`
 - `sales.apply_discount` → `sales.create`
+- `pos.use` → `sales.create`, `products.view`
+- `pos.manage_sessions` → `pos.use`
 - `orders.change_status` → `orders.view`
 - `reports.view_profit` → `reports.view`, `costs.view`
 - `users.approve` → `users.view`
@@ -83,7 +86,7 @@ Só o role de sistema `admin` as tem; **não aparecem como opção** ao editar o
 | Role | Tipo | Ações |
 |---|---|---|
 | `admin` | Sistema, protegido | Todas (implícito) |
-| `operator` | Pré-criado, editável | `products.view`, `stock.view`, `stock.adjust`, `customers.view`, `customers.create`, `customers.update`, `orders.view`, `orders.create`, `orders.update`, `orders.change_status`, `sales.view`, `sales.create`, `payments.view`, `payments.register`, `fairs.view`, `calendar.view`, `supply.view` + dependências |
+| `operator` | Pré-criado, editável | `products.view`, `stock.view`, `stock.adjust`, `customers.view`, `customers.create`, `customers.update`, `orders.view`, `orders.create`, `orders.update`, `orders.change_status`, `sales.view`, `sales.create`, `payments.view`, `payments.register`, `fairs.view`, `calendar.view`, `supply.view`, `pos.use` + dependências |
 
 O `operator` **não** tem `costs.view`, `reports.*`, `expenses.*`, `data.export`, nem nada de utilizadores, tal como o [MVP](mvp-backoffice.md#3-utilizadores-e-perfis) pede. Roles futuros (por exemplo, `Contabilista`: só `expenses.view`, `reports.view`, `reports.view_profit`, `data.export`) criam-se pela interface.
 

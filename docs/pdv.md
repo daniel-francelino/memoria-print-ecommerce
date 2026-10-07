@@ -1,6 +1,6 @@
 # Espaço PDV — Ponto de venda
 
-> Especificação proposta, de 7 de outubro de 2026. Define o terceiro espaço do backoffice (ao lado do ERP e do CMS, ver [Espaços e gestão do site](cms-site.md)): uma interface de **venda rápida em ecrã inteiro**, pensada para feiras e balcão, com **sessão de caixa**. Assenta em [Vendas](vendas.md), [Pagamentos](pagamentos.md), [Stock](stock.md) e [Feiras](feiras.md); não descreve funcionalidades já implementadas, exceto onde indicado em «Ponto de partida».
+> Especificação de 7 de outubro de 2026 (fases 0 e 1 já implementadas, ver «Estado da implementação»). Define o terceiro espaço do backoffice (ao lado do ERP e do CMS, ver [Espaços e gestão do site](cms-site.md)): uma interface de **venda rápida em ecrã inteiro**, pensada para feiras e balcão, com **sessão de caixa**. Assenta em [Vendas](vendas.md), [Pagamentos](pagamentos.md), [Stock](stock.md) e [Feiras](feiras.md); não descreve funcionalidades já implementadas, exceto onde indicado em «Ponto de partida».
 
 ## 1. Objetivo
 
@@ -371,4 +371,38 @@ Em todas as fases: `npm run lint` e `npm run build` limpos; testes manuais com u
 
 ## Estado da implementação
 
-**Não implementado como espaço.** Existe a base: venda direta e modo feira em `/admin/sales/new` (`SalePos`, `create_sale`, pagamentos divididos, troco, idempotência) e as reservas de feira. Não existem a ação `pos.use`, as tabelas de sessão de caixa, o layout de ecrã inteiro, as vendas em espera, o recibo nem o seletor de espaços. Validar a secção 17 antes de começar a fase 0.
+Atualizado a 7 de outubro de 2026. **Fases 0 a 5 implementadas no código; as migrações `20261007000100_pos.sql`, `20261007000200_pos_selling.sql`, `20261007000300_pos_sales.sql` e `20261007000400_pos_orders.sql` não foram aplicadas nem testadas contra uma base de dados** (Docker indisponível durante o desenvolvimento). Validado: `tsc` e `vite build`.
+
+| Parte | Estado | Onde |
+|---|---|---|
+| Ação `pos.use` e `pos.manage_sessions` | Feito (catálogo, rótulo «Ponto de venda», `operator` recebe `pos.use`) | `src/lib/auth/actions.ts`, migração |
+| Espaço em ecrã inteiro | Feito, **com desvio**: as rotas vivem em `/admin/_app/pos/*` e o layout `_app` esconde a barra lateral e o cabeçalho abaixo de `/admin/pos` (não há ainda layout por grupo de rotas nem seletor de espaços; entrada pelo menu «Ponto de venda») | `src/routes/admin/_app.tsx`, `nav-config.ts` |
+| Entrada: abrir ou retomar a caixa | Feito | `/admin/pos` |
+| Ecrã de venda | Feito: grelha, carrinho em folha inferior (telemóvel) ou coluna (tablet/desktop), cobrança com notas rápidas e troco, vendas em espera locais, carrinho recuperado ao recarregar, estado de ligação, «Concluir» desativado sem ligação, mesma chave de idempotência ao repetir | `src/components/pos/pos-sell.tsx`, `/admin/pos/sell` |
+| Sessão de caixa | Feito: abrir (fundo, canal, feira, contagem às cegas), suprimentos e sangrias, resumo por meio, fecho com contagem e diferença (nota obrigatória acima de 2 €), snapshot no fecho | `supabase/migrations/20261007000100_pos.sql`, `/admin/pos/cash` |
+| Histórico e reabertura | Feito (`pos.manage_sessions`, motivo obrigatório, registo em `pos_session_events`) | `/admin/pos/sessions` |
+| Grelha de artigos (fase 2) | Feito: uma só pesquisa por sessão (`pos_search_variants`) que, em feira, só devolve o que está na banca e, fora dela, o stock livre; filtros por categoria e coleção; «Vendido N nesta caixa» e os mais vendidos da sessão primeiro; «Restam N» e «Esgotado» | `20261007000200_pos_selling.sql`, `pos-sell.tsx` |
+| Reforçar a banca | Feito para artigos **já levados** para a feira (`fair_reinforce`, exige `stock.adjust` e `fairs.view`) | `pos-sell.tsx` |
+| Tentativa pendente | Feito: a venda fica marcada como pendente antes de ser enviada; ao recarregar, o PDV pergunta ao servidor pela chave (`pos_sale_by_key`) e conclui ou mantém o carrinho; o fecho da caixa fica bloqueado enquanto houver uma | `pos-sell.tsx`, `cash.tsx` |
+| Últimas vendas (fase 3) | Feito: lista das vendas da caixa com meios de pagamento, «Anulada» e «Por devolver X €»; detalhe da venda | `pos_session_sales` (`20261007000300_pos_sales.sql`), `/admin/pos/sales` |
+| Anular e devolver | Feito reutilizando `SaleStatusActions` (`void_sale`, `register_sale_return`, `sales.void`); os diálogos explicam os efeitos (dinheiro passa a «por devolver», stock só repõe com devolução e `stock.adjust`) | `pos/sales.tsx` |
+| Reembolsar | Feito (`refund_payment`, `payments.refund`): valor sugerido = o que está por devolver, máximo validado; em numerário reduz o numerário esperado no fecho | `pos/sales.tsx` |
+| Recibo de gestão | Feito: no ecrã, partilha (`navigator.share`) e impressão do navegador (80 mm, só o recibo); sem dados do cliente e com «Documento interno sem valor fiscal.» | `pos-receipt.tsx`, `styles.css` |
+| Encomenda a partir do carrinho (fase 4) | Feito: modo «Sob encomenda» na grelha (todas as variações ativas, incluindo por produzir e personalizadas); com artigos por produzir «Cobrar» fica desativado e propõe «Criar encomenda»; o diálogo pede cliente, prazo, responsável, entrega, pagamento do resto, briefing dos personalizados e, opcionalmente, o sinal recebido agora | `pos-order-dialog.tsx`, `pos-sell.tsx` |
+| Criação atómica | `pos_create_order` faz, numa transação, `create_order` → `confirm_order` → `register_payments` do sinal (só reserva stock, **nada sai do stock**); liga a encomenda à feira da sessão; a chave de idempotência devolve a mesma encomenda ao repetir | `20261007000400_pos_orders.sql` |
+| Sinal na caixa | Os sinais ficam ligados à sessão (`pos_order_deposits`) e entram no numerário esperado e no resumo por meio (`pos_session_totals` foi reescrita) | migração |
+| Ler código pela câmara (fase 5) | Feito com a API `BarcodeDetector` do navegador (QR, Code 128/39, EAN, UPC, ITF), sem dependências: leitura contínua, cada código acrescenta 1 unidade, o mesmo código é ignorado 2 s, vibração ao ler. **Só funciona onde o navegador tem `BarcodeDetector` (Chrome/Edge); no Safari/iPhone o botão não aparece** e usa-se a pesquisa ou um leitor. Exige HTTPS e permissão da câmara | `pos-scanner.tsx` |
+| Leitor de código físico | Um leitor USB/Bluetooth escreve o código e carrega em Enter: na caixa de pesquisa, Enter acrescenta o artigo (SKU exato, ou resultado único) e fica pronto para o seguinte | `pos-sell.tsx` |
+| Ecrã sempre ligado | Feito com a Screen Wake Lock API: ligado por omissão enquanto se vende, interruptor no cabeçalho, pedido de novo ao voltar ao separador; sem a API o interruptor não aparece | `use-wake-lock.ts` |
+| Atalhos configuráveis | Feito: **fixar artigos** como atalhos (até 12, por dispositivo, guardados no navegador; ao tocar volta a procurar o artigo para ter stock e preço atuais) e teclas **/** (pesquisa), **F2** (cobrar) e **F4** (pôr em espera) | `pos-sell.tsx` |
+| PWA | Instalável (ver [Mobile, tablet e PWA](pwa-e-mobile.md)); o atalho da app instalada abre o PDV | `public/manifest.webmanifest` |
+| Venda ligada à sessão | `pos_create_sale` chama `create_sale` (mesma transação) e grava `sales.pos_session_id`; `create_sale` **não** foi alterado | migração |
+
+Pontos a conhecer:
+
+- O numerário esperado soma os pagamentos da sessão **entre a abertura e o fecho** (`payments.recorded_at`), com o efeito líquido (recebimentos − reembolsos); o troco nunca entra.
+- «Fechar com venda por confirmar» é bloqueado só na interface (o servidor não conhece tentativas pendentes); a tentativa pendente é recuperada pelo carrinho guardado e pela chave de idempotência.
+- Reabrir uma sessão apaga os valores de fecho; voltam a ser calculados e guardados no fecho seguinte.
+- A contagem às cegas é por sessão (escolha ao abrir; por omissão ligada).
+
+Por fazer: leitura de códigos em navegadores sem `BarcodeDetector` (exigiria uma biblioteca de leitura, que não foi adicionada); teclas configuráveis (as três teclas são fixas); testar a câmara e o ecrã ligado em telemóveis reais de gama média; o desconto do carrinho é repartido pelas linhas da encomenda mas não há ainda edição de linhas por produto no diálogo; as encomendas não aparecem na lista «Últimas vendas» nem no contador de vendas da caixa; a lista de vendas mostra só as da caixa aberta e as 100 mais recentes; devolver artigos de uma feira não os volta a reservar para a edição (ver §10); `SalePos` (`/admin/sales/new`) **não** foi repartido em componentes partilhados com o PDV (a lógica do carrinho está duplicada); «Acrescentar à banca» de artigos **ainda não levados** para a feira (hoje só se reforça o que já foi confirmado como levado; o resto faz-se na ficha da feira); medição real dos 30 segundos por venda; fase 6; avisos de sessão aberta há mais de 24 h; cartão «Caixa aberta» no Início; fecho da sessão a alimentar o balanço da feira. Aplicar a migração no Supabase, testar com três roles (sem `pos.use`, sem `sales.apply_discount`, sem `costs.view`) e numa feira ou dia de balcão reais antes de dar a fase por fechada.

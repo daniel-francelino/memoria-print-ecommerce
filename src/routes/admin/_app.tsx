@@ -6,6 +6,7 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { FileQuestion, TriangleAlert } from "lucide-react";
+import { useRouterState } from "@tanstack/react-router";
 
 import { AppSidebar } from "@/components/admin/app-sidebar";
 import { PwaInstallBanner } from "@/components/admin/pwa-install-banner";
@@ -53,6 +54,19 @@ function AdminLayout() {
   const { auth } = Route.useRouteContext();
   const { pending } = Route.useLoaderData();
   useSessionWatch();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+
+  // The point of sale is a full-screen space: no sidebar or top bar, only its own header.
+  if (pathname === "/admin/pos" || pathname.startsWith("/admin/pos/")) {
+    return (
+      <>
+        <main id="main-content" tabIndex={-1} className="outline-none">
+          <Outlet />
+        </main>
+        <Toaster position="top-center" />
+      </>
+    );
+  }
 
   return (
     <BreadcrumbProvider>

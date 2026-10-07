@@ -17,6 +17,7 @@ import {
   Package,
   PackageSearch,
   Receipt,
+  ScanBarcode,
   Shapes,
   ShieldCheck,
   ShoppingCart,
@@ -100,6 +101,7 @@ export const navigation: NavSection[] = [
     label: "Operação",
     items: [
       { title: "Encomendas", icon: ClipboardList, to: "/admin/orders", action: "orders.view" },
+      { title: "Ponto de venda", icon: ScanBarcode, to: "/admin/pos", action: "pos.use" },
       { title: "Vendas", icon: Receipt, to: "/admin/sales", action: "sales.view" },
       { title: "Feiras", icon: Tent, to: "/admin/fairs", action: "fairs.view" },
       { title: "Clientes", icon: Contact, to: "/admin/customers", action: "customers.view" },
