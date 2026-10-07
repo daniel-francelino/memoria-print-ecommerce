@@ -9,6 +9,7 @@ import { FileQuestion, TriangleAlert } from "lucide-react";
 import { useRouterState } from "@tanstack/react-router";
 
 import { AppSidebar } from "@/components/admin/app-sidebar";
+import { SpaceSwitcher } from "@/components/admin/space-switcher";
 import { PwaInstallBanner } from "@/components/admin/pwa-install-banner";
 import { EmptyState } from "@/components/admin/empty-state";
 import { AppBreadcrumbs, BreadcrumbProvider } from "@/components/admin/page-header";
@@ -85,6 +86,7 @@ function AdminLayout() {
             <SidebarTrigger aria-label="Abrir ou fechar a barra lateral" />
             <Separator orientation="vertical" className="h-5" />
             <AppBreadcrumbs />
+            <SpaceSwitcher />
             <NotificationBell />
           </header>
 

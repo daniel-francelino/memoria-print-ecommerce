@@ -396,6 +396,7 @@ Atualizado a 7 de outubro de 2026. **Fases 0 a 5 implementadas no código; as mi
 | Ecrã sempre ligado | Feito com a Screen Wake Lock API: ligado por omissão enquanto se vende, interruptor no cabeçalho, pedido de novo ao voltar ao separador; sem a API o interruptor não aparece | `use-wake-lock.ts` |
 | Atalhos configuráveis | Feito: **fixar artigos** como atalhos (até 12, por dispositivo, guardados no navegador; ao tocar volta a procurar o artigo para ter stock e preço atuais) e teclas **/** (pesquisa), **F2** (cobrar) e **F4** (pôr em espera) | `pos-sell.tsx` |
 | PWA | Instalável (ver [Mobile, tablet e PWA](pwa-e-mobile.md)); o atalho da app instalada abre o PDV | `public/manifest.webmanifest` |
+| Seletor de espaços | Feito: botão em grelha (como o dos apps da Google) no cabeçalho do ERP e do PDV, com «Gestão», «Ponto de venda» (só com `pos.use`) e «Site» (planeado, ainda desativado «Em breve»); marca o espaço atual. Esconde-se se só houver um espaço disponível | `space-switcher.tsx` |
 | Venda ligada à sessão | `pos_create_sale` chama `create_sale` (mesma transação) e grava `sales.pos_session_id`; `create_sale` **não** foi alterado | migração |
 
 Pontos a conhecer:

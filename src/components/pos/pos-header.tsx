@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft, Wifi, WifiOff } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
+import { SpaceSwitcher } from "@/components/admin/space-switcher";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -67,6 +68,7 @@ export function PosHeader({
       </div>
       <ConnectionBadge />
       {children}
+      <SpaceSwitcher />
     </header>
   );
 }
