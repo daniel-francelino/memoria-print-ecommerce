@@ -88,7 +88,7 @@ export function TimeGrid({
         <div />
         {days.map((day) => (
           <div key={day} className="py-2 text-center">
-            <p className="text-[0.7rem] font-medium uppercase tracking-wide text-muted-foreground">
+            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
               {weekdayNames[weekdayIndex(day)]}
             </p>
             <button
@@ -117,7 +117,7 @@ export function TimeGrid({
           }}
         >
           <div
-            className="row-span-full pr-2 text-right text-[0.65rem] text-muted-foreground"
+            className="row-span-full pr-2 text-right text-xs text-muted-foreground"
             style={{ gridColumn: 1, gridRow: "1 / -1" }}
           >
             dia todo
@@ -154,7 +154,7 @@ export function TimeGrid({
             {Array.from({ length: 23 }, (_, index) => (
               <span
                 key={index}
-                className="absolute right-2 -translate-y-1/2 text-[0.65rem] text-muted-foreground"
+                className="absolute right-2 -translate-y-1/2 text-xs text-muted-foreground"
                 style={{ top: (index + 1) * HOUR }}
               >
                 {timeOf((index + 1) * 60)}

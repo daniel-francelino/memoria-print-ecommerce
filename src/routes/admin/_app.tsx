@@ -8,6 +8,7 @@ import {
 import { FileQuestion, TriangleAlert } from "lucide-react";
 
 import { AppSidebar } from "@/components/admin/app-sidebar";
+import { PwaInstallBanner } from "@/components/admin/pwa-install-banner";
 import { EmptyState } from "@/components/admin/empty-state";
 import { AppBreadcrumbs, BreadcrumbProvider } from "@/components/admin/page-header";
 import { NotificationBell } from "@/components/notifications/notification-bell";
@@ -66,7 +67,7 @@ function AdminLayout() {
         <AppSidebar auth={auth} counters={{ pendingUsers: pending }} />
 
         <SidebarInset>
-          <header className="sticky top-0 z-10 flex h-14 items-center gap-2 border-b border-border bg-background/95 px-4 backdrop-blur">
+          <header className="sticky top-0 z-10 flex h-[calc(3.5rem+env(safe-area-inset-top))] items-center gap-2 border-b border-border bg-background/95 px-4 pt-[env(safe-area-inset-top)] backdrop-blur pointer-coarse:h-[calc(4rem+env(safe-area-inset-top))]">
             <SidebarTrigger aria-label="Abrir ou fechar a barra lateral" />
             <Separator orientation="vertical" className="h-5" />
             <AppBreadcrumbs />
@@ -76,12 +77,13 @@ function AdminLayout() {
           <main
             id="main-content"
             tabIndex={-1}
-            className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 outline-none sm:px-6 sm:py-8"
+            className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] outline-none sm:px-6 sm:py-8"
           >
             <Outlet />
           </main>
         </SidebarInset>
 
+        <PwaInstallBanner />
         <Toaster position="top-right" />
       </SidebarProvider>
     </BreadcrumbProvider>

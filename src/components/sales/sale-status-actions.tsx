@@ -142,7 +142,7 @@ export function SaleStatusActions({ sale }: { sale: SaleDetail }) {
                 </span>
                 <Input
                   aria-label={`Quantidade a devolver de ${item.description}`}
-                  className="h-8 w-20"
+                  className="h-8 pointer-coarse:h-11 w-20"
                   inputMode="numeric"
                   value={quantities[item.id] ?? ""}
                   onChange={(event) =>

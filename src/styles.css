@@ -159,6 +159,42 @@
 
   html {
     scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  /* Telemóveis e tablets: texto-base ligeiramente maior (tudo em rem acompanha). */
+  @media (pointer: coarse) {
+    html {
+      font-size: 106.25%;
+    }
+  }
+
+  /* Toque: sem atraso de duplo toque nem realce cinzento do navegador. */
+  a,
+  button,
+  [role="button"],
+  [role="tab"],
+  [role="menuitem"],
+  label,
+  select,
+  summary {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* App instalada: sem "puxar para atualizar" a desfazer formulários e sem seleção acidental. */
+  @media (display-mode: standalone) {
+    html,
+    body {
+      overscroll-behavior-y: none;
+    }
+  }
+
+  /* Orientação horizontal em telemóvel: respeita o recorte (notch). */
+  body {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
   }
 
   body {

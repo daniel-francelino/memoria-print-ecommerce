@@ -13,7 +13,7 @@ export function FocusChip({ label, onClear }: { label: string; onClear: () => vo
       <span>
         A mostrar só: <strong className="font-medium">{label}</strong>
       </span>
-      <Button type="button" variant="ghost" size="sm" className="ml-auto h-7" onClick={onClear}>
+      <Button type="button" variant="ghost" size="sm" className="ml-auto" onClick={onClear}>
         <X aria-hidden="true" />
         Ver tudo
       </Button>

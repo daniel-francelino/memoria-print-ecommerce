@@ -38,7 +38,7 @@ export function MediaAssetMenu({
           type="button"
           variant="secondary"
           size="icon"
-          className="size-8 rounded-full shadow-sm"
+          className="size-8 pointer-coarse:size-11 rounded-full shadow-sm"
           aria-label={`Ações de ${title}`}
         >
           <MoreHorizontal aria-hidden="true" />

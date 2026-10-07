@@ -49,7 +49,7 @@ export function EventBar({
       }}
       aria-label={eventLabel(event)}
       title={event.subtitle ? `${event.title} · ${event.subtitle}` : event.title}
-      className={`relative z-10 flex h-[1.3rem] w-full min-w-0 items-center gap-1 px-1.5 text-left text-xs font-medium transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-1 ${barLook(event)} ${
+      className={`relative z-10 flex h-[1.3rem] pointer-coarse:h-6 w-full min-w-0 items-center gap-1 px-1.5 text-left text-xs font-medium transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-1 ${barLook(event)} ${
         fromLeft ? "rounded-l-none" : "rounded-l-md"
       } ${toRight ? "rounded-r-none" : "rounded-r-md"} ${finishedOf(event) ? "opacity-60" : ""}`}
     >
@@ -79,7 +79,7 @@ export function EventDot({
       }}
       aria-label={eventLabel(event)}
       title={event.subtitle ? `${event.title} · ${event.subtitle}` : event.title}
-      className={`relative z-10 flex h-[1.3rem] w-full min-w-0 items-center gap-1.5 rounded-md px-1.5 text-left text-xs text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-1 ${
+      className={`relative z-10 flex h-[1.3rem] pointer-coarse:h-6 w-full min-w-0 items-center gap-1.5 rounded-md px-1.5 text-left text-xs text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-1 ${
         finishedOf(event) ? "opacity-60" : ""
       }`}
     >

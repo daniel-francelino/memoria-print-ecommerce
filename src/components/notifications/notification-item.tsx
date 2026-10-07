@@ -94,7 +94,7 @@ export function NotificationRow({
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="h-7 px-2"
+                  className="px-2"
                   onClick={() => onRead(item.id)}
                 >
                   Marcar como lida
@@ -102,7 +102,7 @@ export function NotificationRow({
               ) : null}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm" className="h-7 px-2">
+                  <Button variant="ghost" size="sm" className="px-2">
                     Adiar
                   </Button>
                 </DropdownMenuTrigger>

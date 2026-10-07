@@ -417,7 +417,7 @@ function MediaPage() {
                 list.setPage(1);
               }}
             >
-              <SelectTrigger className="h-8 w-auto gap-2 text-sm" aria-label="Ordenar por">
+              <SelectTrigger className="h-8 pointer-coarse:h-11 w-auto gap-2 text-sm" aria-label="Ordenar por">
                 <ArrowUpDown className="size-3.5 text-muted-foreground" aria-hidden="true" />
                 <SelectValue />
               </SelectTrigger>

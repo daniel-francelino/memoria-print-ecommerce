@@ -675,7 +675,7 @@ export function FairStock({ fair }: { fair: FairDetail }) {
                 </span>
                 <Input
                   aria-label={`Quantidade levada de ${item.name}`}
-                  className="h-8 w-24"
+                  className="h-8 pointer-coarse:h-11 w-24"
                   inputMode="decimal"
                   value={carry?.[item.id] ?? ""}
                   onChange={(event) =>

@@ -356,7 +356,7 @@ export function SalePos({
                   >
                     −
                   </Button>
-                  <span className="w-8 text-center text-sm" aria-live="polite">
+                  <span className="w-8 text-center text-base" aria-live="polite">
                     {line.quantity}
                   </span>
                   <Button
@@ -370,7 +370,7 @@ export function SalePos({
                   </Button>
                   <Input
                     aria-label={`Preço de ${line.label}`}
-                    className="h-9 w-24"
+                    className="w-24"
                     inputMode="decimal"
                     disabled={!canPrice}
                     value={line.price}

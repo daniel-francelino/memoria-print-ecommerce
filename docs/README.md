@@ -8,7 +8,7 @@ Começar por [Módulos de gestão](modulos.md), que liga todas as especificaçõ
 |---|---|---|
 | Regras do projeto | [AGENTS.md](../AGENTS.md), [Brand Book](brand_book/brand_book.html) | Marca, linguagem e restrições do projeto; as decisões de AGENTS.md prevalecem |
 | Espaços, site (CMS) e PDV | [Espaços e gestão do site](cms-site.md), [PDV](pdv.md) | Proposta dos espaços ERP / CMS / PDV e da gestão de conteúdos do site público |
-| Padrões transversais | [Base](base.md), [Layout](admin-layout-and-standards.md), [Permissões](roles-and-actions.md) | Regras comuns de interface, comportamento e acesso |
+| Padrões transversais | [Base](base.md), [Layout](admin-layout-and-standards.md), [Mobile, tablet e PWA](pwa-e-mobile.md), [Permissões](roles-and-actions.md) | Regras comuns de interface, comportamento e acesso |
 | Especificações de negócio | [Índice de módulos](modulos.md) | Comportamento pretendido; não prova de implementação |
 | Implementação das fundações | [Autenticação](authentication.md), [Notificações](notifications.md) | Código existente, propostas de evolução e configuração externa a confirmar |
 | Planeamento inicial | [MVP](mvp-backoffice.md) | Visão geral; esboços antigos não devem ser usados como migrações |

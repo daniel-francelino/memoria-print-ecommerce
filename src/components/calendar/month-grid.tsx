@@ -49,7 +49,7 @@ export function MonthGrid({
     >
       <div
         role="row"
-        className="grid grid-cols-7 border-b border-border text-center text-[0.7rem] font-medium uppercase tracking-wide text-muted-foreground"
+        className="grid grid-cols-7 border-b border-border text-center text-xs font-medium uppercase tracking-wide text-muted-foreground"
       >
         {weekdayNames.map((name) => (
           <div key={name} role="columnheader" className="py-2">
@@ -139,7 +139,7 @@ function WeekRow({
             type="button"
             onClick={() => onOpenDay(day)}
             aria-label={`Abrir ${formatLongDay(day)}`}
-            className={`pointer-events-auto flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-xs hover:bg-accent focus-visible:outline-2 ${
+            className={`pointer-events-auto flex h-6 min-w-6 pointer-coarse:h-9 pointer-coarse:min-w-9 items-center justify-center rounded-full px-1 text-xs hover:bg-accent focus-visible:outline-2 ${
               day === today
                 ? "bg-primary font-semibold text-primary-foreground hover:bg-primary"
                 : day.slice(0, 7) === anchor.slice(0, 7)

@@ -149,7 +149,7 @@ export function OrderLines({ order }: { order: OrderDetail }) {
                         </Label>
                         <Input
                           id={`prep-${line.id}`}
-                          className="h-8 w-20"
+                          className="h-8 pointer-coarse:h-11 w-20"
                           inputMode="numeric"
                           value={qty[line.id] ?? String(toPrepare)}
                           onChange={(event) =>
@@ -246,7 +246,7 @@ export function FulfillmentPanel({ order }: { order: OrderDetail }) {
               </span>
               <Input
                 aria-label={`Quantidade a entregar de ${line.description}`}
-                className="h-8 w-20"
+                className="h-8 pointer-coarse:h-11 w-20"
                 inputMode="numeric"
                 value={quantities[line.id] ?? String(ready)}
                 onChange={(event) =>

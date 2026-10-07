@@ -77,7 +77,7 @@ export function MediaFolderGrid({
                     type="button"
                     variant="ghost"
                     size="icon"
-                    className="absolute right-1 top-1 size-8"
+                    className="absolute right-1 top-1 size-8 pointer-coarse:size-11"
                     aria-label={`Ações da pasta ${folder.name}`}
                   >
                     <MoreHorizontal aria-hidden="true" />
