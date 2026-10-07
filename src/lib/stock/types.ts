@@ -55,17 +55,27 @@ export type StockItem = {
   available: number;
   isLow: boolean;
   isEmpty: boolean;
+  /** Quantities are counted; `false` for what is only bought (business cards, tape…). */
+  tracked: boolean;
+  /** Someone said "I need to buy this". */
+  buyFlaggedAt: string | null;
 };
 
 /** Availability as text (never only a colour). */
-export const availabilityLabel = (item: Pick<StockItem, "isEmpty" | "isLow" | "status">) =>
+export const availabilityLabel = (
+  item: Pick<StockItem, "isEmpty" | "isLow" | "status" | "tracked" | "buyFlaggedAt">,
+) =>
   item.status === "inactive"
     ? "Inativo"
-    : item.isEmpty
-      ? "Sem disponibilidade"
-      : item.isLow
-        ? "Stock baixo"
-        : "Disponível";
+    : !item.tracked
+      ? item.buyFlaggedAt
+        ? "A comprar"
+        : "Sem contagem"
+      : item.isEmpty
+        ? "Sem disponibilidade"
+        : item.isLow
+          ? "Stock baixo"
+          : "Disponível";
 
 export type Movement = {
   id: string;

@@ -98,17 +98,35 @@ function StockItemPage() {
         actions={<ItemHeaderActions item={item} />}
       />
 
-      <Summary item={item} />
+      {item.tracked ? (
+        <Summary item={item} />
+      ) : (
+        <p className="rounded-2xl border border-border bg-card p-4 text-sm text-foreground">
+          Este item não tem contagem de quantidades: não há saldo nem aviso de stock baixo.{" "}
+          {item.buyFlaggedAt
+            ? "Está marcado como «a comprar» e aparece na lista de compras até chegar."
+            : "Use «Preciso de comprar» no cabeçalho quando for preciso repor."}
+        </p>
+      )}
 
-      {can(auth, "stock.adjust") && item.status === "active" ? <MovementForm item={item} /> : null}
+      {item.tracked && can(auth, "stock.adjust") && item.status === "active" ? (
+        <MovementForm item={item} />
+      ) : null}
 
       <ItemDataSection item={item} readOnly={!can(auth, "stock.manage_items")} />
       {can(auth, "costs.manage") && item.kind !== "finished_product" ? (
         <StockCostCard itemId={item.id} />
       ) : null}
 
-      <Reservations item={item} reservations={reservations.ok ? reservations.reservations : []} />
-      <History item={item} />
+      {item.tracked ? (
+        <>
+          <Reservations
+            item={item}
+            reservations={reservations.ok ? reservations.reservations : []}
+          />
+          <History item={item} />
+        </>
+      ) : null}
     </div>
   );
 }

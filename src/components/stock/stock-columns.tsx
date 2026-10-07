@@ -32,7 +32,11 @@ export const stockColumns: DataTableColumn<StockItem>[] = [
     label: "Item",
     cell: (item) => (
       <RecordCell
-        subtitle={`${stockKindLabels[item.kind]} · mínimo ${formatQuantity(item.minQuantity, item.unit)}`}
+        subtitle={
+          item.tracked
+            ? `${stockKindLabels[item.kind]} · mínimo ${formatQuantity(item.minQuantity, item.unit)}`
+            : `${stockKindLabels[item.kind]} · sem contagem`
+        }
         truncateSubtitle
       >
         <Link to="/admin/stock/$stockItemId" params={{ stockItemId: item.id }}>
@@ -41,12 +45,20 @@ export const stockColumns: DataTableColumn<StockItem>[] = [
       </RecordCell>
     ),
   },
-  { id: "physical", label: "Físico", cell: (item) => formatQuantity(item.physical, item.unit) },
-  { id: "reserved", label: "Reservado", cell: (item) => formatQuantity(item.reserved, item.unit) },
+  {
+    id: "physical",
+    label: "Físico",
+    cell: (item) => (item.tracked ? formatQuantity(item.physical, item.unit) : "—"),
+  },
+  {
+    id: "reserved",
+    label: "Reservado",
+    cell: (item) => (item.tracked ? formatQuantity(item.reserved, item.unit) : "—"),
+  },
   {
     id: "available",
     label: "Disponível",
-    cell: (item) => formatQuantity(item.available, item.unit),
+    cell: (item) => (item.tracked ? formatQuantity(item.available, item.unit) : "—"),
   },
   { id: "status", label: "Estado", cell: (item) => <StockAvailabilityBadge item={item} /> },
 ];

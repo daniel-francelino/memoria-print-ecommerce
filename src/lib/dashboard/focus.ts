@@ -13,6 +13,13 @@ export type FairFocus = z.infer<typeof fairFocusSchema>;
 export const expenseFocusSchema = z.enum(["stale"]);
 export type ExpenseFocus = z.infer<typeof expenseFocusSchema>;
 
+export const purchaseFocusSchema = z.enum(["late"]);
+export type PurchaseFocus = z.infer<typeof purchaseFocusSchema>;
+
+export const purchaseFocusLabels: Record<PurchaseFocus, string> = {
+  late: "Compras com a chegada em atraso",
+};
+
 export const orderFocusLabels: Record<OrderFocus, string> = {
   overdue: "Entregas em atraso",
   blocked: "Encomendas bloqueadas",
@@ -37,7 +44,8 @@ export type FocusKind =
   | "orders_stale"
   | "expenses_stale"
   | "fairs_balance"
-  | "fairs_packing";
+  | "fairs_packing"
+  | "purchases_late";
 
 type Rpc = {
   rpc: (

@@ -36,6 +36,8 @@ export const getAttention = createServerFn({ method: "GET" }).handler(
     set("fairsBalance", "fairs_balance");
     set("fairsPacking", "fairs_packing");
     set("expensesStale", "expenses_stale");
+    set("purchaseNeeds", "purchase_needs");
+    set("purchasesLate", "purchases_late");
     return { ok: true, attention };
   },
 );

@@ -26,7 +26,7 @@
 | Prioridade | Pendência | O que falta definir ou validar |
 |---|---|---|
 | Alta | Catálogo em desenvolvimento | Durante a revisão surgiram ações, funções e rotas de catálogo. Reconciliar `20261005000300_catalog.sql`, `ACTION_KEYS`, rotas e especificações antes de declarar entrega. A migração observada valida atributos obrigatórios da categoria, mas o contrato revisto prevê conjunto fixado por produto; essa diferença ainda precisa de implementação/validação |
-| Alta | Compras a fornecedores | Documento próprio: encomenda ao fornecedor, receções parciais, cancelamento do remanescente, custos de aquisição, datas previstas e entrada idempotente de stock. Calendário contém apenas o contrato mínimo |
+| Alta | Compras a fornecedores | Proposta em [Fornecedores e compras](compras-fornecedores.md), à espera de decisão nas questões em aberto. Documento próprio: encomenda ao fornecedor, receções parciais, cancelamento do remanescente, custos de aquisição, datas previstas e entrada idempotente de stock. Calendário contém apenas o contrato mínimo |
 | Alta | Exportação (módulo 9) | Documento próprio: conjuntos/colunas permitidos, filtros, limites, exportações extensas, ficheiros temporários, expiração e consistência temporal |
 | Alta | Backup e recuperação | Responsável, frequência, retenção, destino, acessos, ficheiros incluídos, perda de dados tolerada e tempo de recuperação. Validar restauro conjunto de dados e objetos, não só descarga de CSV |
 | Alta | Valores comerciais e impostos | Confirmar se os valores introduzidos são montantes finais e qual a base usada nos custos; não misturar bases nem apresentar resultado como lucro contabilístico antes de definir esse contrato. Não há cálculo fiscal especificado |

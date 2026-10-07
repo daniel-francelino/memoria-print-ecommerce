@@ -54,6 +54,10 @@ import { Route as AdminAppPaymentsIndexRouteImport } from './routes/admin/_app/p
 import { Route as AdminAppProductsIndexRouteImport } from './routes/admin/_app/products/index'
 import { Route as AdminAppProductsProductIdRouteImport } from './routes/admin/_app/products/$productId'
 import { Route as AdminAppProductsNewRouteImport } from './routes/admin/_app/products/new'
+import { Route as AdminAppPurchasesIndexRouteImport } from './routes/admin/_app/purchases/index'
+import { Route as AdminAppPurchasesPurchaseIdRouteImport } from './routes/admin/_app/purchases/$purchaseId'
+import { Route as AdminAppPurchasesNeedsRouteImport } from './routes/admin/_app/purchases/needs'
+import { Route as AdminAppPurchasesNewRouteImport } from './routes/admin/_app/purchases/new'
 import { Route as AdminAppReportsIndexRouteImport } from './routes/admin/_app/reports/index'
 import { Route as AdminAppSalesIndexRouteImport } from './routes/admin/_app/sales/index'
 import { Route as AdminAppSalesSaleIdRouteImport } from './routes/admin/_app/sales/$saleId'
@@ -61,6 +65,8 @@ import { Route as AdminAppSalesNewRouteImport } from './routes/admin/_app/sales/
 import { Route as AdminAppStockIndexRouteImport } from './routes/admin/_app/stock/index'
 import { Route as AdminAppStockStockItemIdRouteImport } from './routes/admin/_app/stock/$stockItemId'
 import { Route as AdminAppStockNewRouteImport } from './routes/admin/_app/stock/new'
+import { Route as AdminAppSuppliersIndexRouteImport } from './routes/admin/_app/suppliers/index'
+import { Route as AdminAppSuppliersSupplierIdRouteImport } from './routes/admin/_app/suppliers/$supplierId'
 import { Route as AdminAppVariantsIndexRouteImport } from './routes/admin/_app/variants/index'
 import { Route as AdminAppVariantsVariantIdRouteImport } from './routes/admin/_app/variants/$variantId'
 import { Route as AdminAppVariantsNewRouteImport } from './routes/admin/_app/variants/new'
@@ -298,6 +304,27 @@ const AdminAppProductsNewRoute = AdminAppProductsNewRouteImport.update({
   path: '/products/new',
   getParentRoute: () => AdminAppRoute,
 } as any)
+const AdminAppPurchasesIndexRoute = AdminAppPurchasesIndexRouteImport.update({
+  id: '/purchases/',
+  path: '/purchases/',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminAppPurchasesPurchaseIdRoute =
+  AdminAppPurchasesPurchaseIdRouteImport.update({
+    id: '/purchases/$purchaseId',
+    path: '/purchases/$purchaseId',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const AdminAppPurchasesNeedsRoute = AdminAppPurchasesNeedsRouteImport.update({
+  id: '/purchases/needs',
+  path: '/purchases/needs',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminAppPurchasesNewRoute = AdminAppPurchasesNewRouteImport.update({
+  id: '/purchases/new',
+  path: '/purchases/new',
+  getParentRoute: () => AdminAppRoute,
+} as any)
 const AdminAppReportsIndexRoute = AdminAppReportsIndexRouteImport.update({
   id: '/reports/',
   path: '/reports/',
@@ -334,6 +361,17 @@ const AdminAppStockNewRoute = AdminAppStockNewRouteImport.update({
   path: '/stock/new',
   getParentRoute: () => AdminAppRoute,
 } as any)
+const AdminAppSuppliersIndexRoute = AdminAppSuppliersIndexRouteImport.update({
+  id: '/suppliers/',
+  path: '/suppliers/',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminAppSuppliersSupplierIdRoute =
+  AdminAppSuppliersSupplierIdRouteImport.update({
+    id: '/suppliers/$supplierId',
+    path: '/suppliers/$supplierId',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
 const AdminAppVariantsIndexRoute = AdminAppVariantsIndexRouteImport.update({
   id: '/variants/',
   path: '/variants/',
@@ -399,10 +437,14 @@ export interface FileRoutesByFullPath {
   '/admin/orders/new': typeof AdminAppOrdersNewRoute
   '/admin/products/$productId': typeof AdminAppProductsProductIdRoute
   '/admin/products/new': typeof AdminAppProductsNewRoute
+  '/admin/purchases/$purchaseId': typeof AdminAppPurchasesPurchaseIdRoute
+  '/admin/purchases/needs': typeof AdminAppPurchasesNeedsRoute
+  '/admin/purchases/new': typeof AdminAppPurchasesNewRoute
   '/admin/sales/$saleId': typeof AdminAppSalesSaleIdRoute
   '/admin/sales/new': typeof AdminAppSalesNewRoute
   '/admin/stock/$stockItemId': typeof AdminAppStockStockItemIdRoute
   '/admin/stock/new': typeof AdminAppStockNewRoute
+  '/admin/suppliers/$supplierId': typeof AdminAppSuppliersSupplierIdRoute
   '/admin/variants/$variantId': typeof AdminAppVariantsVariantIdRoute
   '/admin/variants/new': typeof AdminAppVariantsNewRoute
   '/admin/categories/': typeof AdminAppCategoriesIndexRoute
@@ -415,9 +457,11 @@ export interface FileRoutesByFullPath {
   '/admin/orders/': typeof AdminAppOrdersIndexRoute
   '/admin/payments/': typeof AdminAppPaymentsIndexRoute
   '/admin/products/': typeof AdminAppProductsIndexRoute
+  '/admin/purchases/': typeof AdminAppPurchasesIndexRoute
   '/admin/reports/': typeof AdminAppReportsIndexRoute
   '/admin/sales/': typeof AdminAppSalesIndexRoute
   '/admin/stock/': typeof AdminAppStockIndexRoute
+  '/admin/suppliers/': typeof AdminAppSuppliersIndexRoute
   '/admin/variants/': typeof AdminAppVariantsIndexRoute
   '/admin/media/virtual/$folderId': typeof AdminAppMediaVirtualFolderIdRoute
   '/admin/media/virtual/': typeof AdminAppMediaVirtualIndexRoute
@@ -457,10 +501,14 @@ export interface FileRoutesByTo {
   '/admin/orders/new': typeof AdminAppOrdersNewRoute
   '/admin/products/$productId': typeof AdminAppProductsProductIdRoute
   '/admin/products/new': typeof AdminAppProductsNewRoute
+  '/admin/purchases/$purchaseId': typeof AdminAppPurchasesPurchaseIdRoute
+  '/admin/purchases/needs': typeof AdminAppPurchasesNeedsRoute
+  '/admin/purchases/new': typeof AdminAppPurchasesNewRoute
   '/admin/sales/$saleId': typeof AdminAppSalesSaleIdRoute
   '/admin/sales/new': typeof AdminAppSalesNewRoute
   '/admin/stock/$stockItemId': typeof AdminAppStockStockItemIdRoute
   '/admin/stock/new': typeof AdminAppStockNewRoute
+  '/admin/suppliers/$supplierId': typeof AdminAppSuppliersSupplierIdRoute
   '/admin/variants/$variantId': typeof AdminAppVariantsVariantIdRoute
   '/admin/variants/new': typeof AdminAppVariantsNewRoute
   '/admin/categories': typeof AdminAppCategoriesIndexRoute
@@ -473,9 +521,11 @@ export interface FileRoutesByTo {
   '/admin/orders': typeof AdminAppOrdersIndexRoute
   '/admin/payments': typeof AdminAppPaymentsIndexRoute
   '/admin/products': typeof AdminAppProductsIndexRoute
+  '/admin/purchases': typeof AdminAppPurchasesIndexRoute
   '/admin/reports': typeof AdminAppReportsIndexRoute
   '/admin/sales': typeof AdminAppSalesIndexRoute
   '/admin/stock': typeof AdminAppStockIndexRoute
+  '/admin/suppliers': typeof AdminAppSuppliersIndexRoute
   '/admin/variants': typeof AdminAppVariantsIndexRoute
   '/admin/media/virtual/$folderId': typeof AdminAppMediaVirtualFolderIdRoute
   '/admin/media/virtual': typeof AdminAppMediaVirtualIndexRoute
@@ -517,10 +567,14 @@ export interface FileRoutesById {
   '/admin/_app/orders/new': typeof AdminAppOrdersNewRoute
   '/admin/_app/products/$productId': typeof AdminAppProductsProductIdRoute
   '/admin/_app/products/new': typeof AdminAppProductsNewRoute
+  '/admin/_app/purchases/$purchaseId': typeof AdminAppPurchasesPurchaseIdRoute
+  '/admin/_app/purchases/needs': typeof AdminAppPurchasesNeedsRoute
+  '/admin/_app/purchases/new': typeof AdminAppPurchasesNewRoute
   '/admin/_app/sales/$saleId': typeof AdminAppSalesSaleIdRoute
   '/admin/_app/sales/new': typeof AdminAppSalesNewRoute
   '/admin/_app/stock/$stockItemId': typeof AdminAppStockStockItemIdRoute
   '/admin/_app/stock/new': typeof AdminAppStockNewRoute
+  '/admin/_app/suppliers/$supplierId': typeof AdminAppSuppliersSupplierIdRoute
   '/admin/_app/variants/$variantId': typeof AdminAppVariantsVariantIdRoute
   '/admin/_app/variants/new': typeof AdminAppVariantsNewRoute
   '/admin/_app/categories/': typeof AdminAppCategoriesIndexRoute
@@ -533,9 +587,11 @@ export interface FileRoutesById {
   '/admin/_app/orders/': typeof AdminAppOrdersIndexRoute
   '/admin/_app/payments/': typeof AdminAppPaymentsIndexRoute
   '/admin/_app/products/': typeof AdminAppProductsIndexRoute
+  '/admin/_app/purchases/': typeof AdminAppPurchasesIndexRoute
   '/admin/_app/reports/': typeof AdminAppReportsIndexRoute
   '/admin/_app/sales/': typeof AdminAppSalesIndexRoute
   '/admin/_app/stock/': typeof AdminAppStockIndexRoute
+  '/admin/_app/suppliers/': typeof AdminAppSuppliersIndexRoute
   '/admin/_app/variants/': typeof AdminAppVariantsIndexRoute
   '/admin/_app/media/virtual/$folderId': typeof AdminAppMediaVirtualFolderIdRoute
   '/admin/_app/media/virtual/': typeof AdminAppMediaVirtualIndexRoute
@@ -578,10 +634,14 @@ export interface FileRouteTypes {
     | '/admin/orders/new'
     | '/admin/products/$productId'
     | '/admin/products/new'
+    | '/admin/purchases/$purchaseId'
+    | '/admin/purchases/needs'
+    | '/admin/purchases/new'
     | '/admin/sales/$saleId'
     | '/admin/sales/new'
     | '/admin/stock/$stockItemId'
     | '/admin/stock/new'
+    | '/admin/suppliers/$supplierId'
     | '/admin/variants/$variantId'
     | '/admin/variants/new'
     | '/admin/categories/'
@@ -594,9 +654,11 @@ export interface FileRouteTypes {
     | '/admin/orders/'
     | '/admin/payments/'
     | '/admin/products/'
+    | '/admin/purchases/'
     | '/admin/reports/'
     | '/admin/sales/'
     | '/admin/stock/'
+    | '/admin/suppliers/'
     | '/admin/variants/'
     | '/admin/media/virtual/$folderId'
     | '/admin/media/virtual/'
@@ -636,10 +698,14 @@ export interface FileRouteTypes {
     | '/admin/orders/new'
     | '/admin/products/$productId'
     | '/admin/products/new'
+    | '/admin/purchases/$purchaseId'
+    | '/admin/purchases/needs'
+    | '/admin/purchases/new'
     | '/admin/sales/$saleId'
     | '/admin/sales/new'
     | '/admin/stock/$stockItemId'
     | '/admin/stock/new'
+    | '/admin/suppliers/$supplierId'
     | '/admin/variants/$variantId'
     | '/admin/variants/new'
     | '/admin/categories'
@@ -652,9 +718,11 @@ export interface FileRouteTypes {
     | '/admin/orders'
     | '/admin/payments'
     | '/admin/products'
+    | '/admin/purchases'
     | '/admin/reports'
     | '/admin/sales'
     | '/admin/stock'
+    | '/admin/suppliers'
     | '/admin/variants'
     | '/admin/media/virtual/$folderId'
     | '/admin/media/virtual'
@@ -695,10 +763,14 @@ export interface FileRouteTypes {
     | '/admin/_app/orders/new'
     | '/admin/_app/products/$productId'
     | '/admin/_app/products/new'
+    | '/admin/_app/purchases/$purchaseId'
+    | '/admin/_app/purchases/needs'
+    | '/admin/_app/purchases/new'
     | '/admin/_app/sales/$saleId'
     | '/admin/_app/sales/new'
     | '/admin/_app/stock/$stockItemId'
     | '/admin/_app/stock/new'
+    | '/admin/_app/suppliers/$supplierId'
     | '/admin/_app/variants/$variantId'
     | '/admin/_app/variants/new'
     | '/admin/_app/categories/'
@@ -711,9 +783,11 @@ export interface FileRouteTypes {
     | '/admin/_app/orders/'
     | '/admin/_app/payments/'
     | '/admin/_app/products/'
+    | '/admin/_app/purchases/'
     | '/admin/_app/reports/'
     | '/admin/_app/sales/'
     | '/admin/_app/stock/'
+    | '/admin/_app/suppliers/'
     | '/admin/_app/variants/'
     | '/admin/_app/media/virtual/$folderId'
     | '/admin/_app/media/virtual/'
@@ -1051,6 +1125,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAppProductsNewRouteImport
       parentRoute: typeof AdminAppRoute
     }
+    '/admin/_app/purchases/': {
+      id: '/admin/_app/purchases/'
+      path: '/purchases'
+      fullPath: '/admin/purchases/'
+      preLoaderRoute: typeof AdminAppPurchasesIndexRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/purchases/$purchaseId': {
+      id: '/admin/_app/purchases/$purchaseId'
+      path: '/purchases/$purchaseId'
+      fullPath: '/admin/purchases/$purchaseId'
+      preLoaderRoute: typeof AdminAppPurchasesPurchaseIdRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/purchases/needs': {
+      id: '/admin/_app/purchases/needs'
+      path: '/purchases/needs'
+      fullPath: '/admin/purchases/needs'
+      preLoaderRoute: typeof AdminAppPurchasesNeedsRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/purchases/new': {
+      id: '/admin/_app/purchases/new'
+      path: '/purchases/new'
+      fullPath: '/admin/purchases/new'
+      preLoaderRoute: typeof AdminAppPurchasesNewRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
     '/admin/_app/reports/': {
       id: '/admin/_app/reports/'
       path: '/reports'
@@ -1098,6 +1200,20 @@ declare module '@tanstack/react-router' {
       path: '/stock/new'
       fullPath: '/admin/stock/new'
       preLoaderRoute: typeof AdminAppStockNewRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/suppliers/': {
+      id: '/admin/_app/suppliers/'
+      path: '/suppliers'
+      fullPath: '/admin/suppliers/'
+      preLoaderRoute: typeof AdminAppSuppliersIndexRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/suppliers/$supplierId': {
+      id: '/admin/_app/suppliers/$supplierId'
+      path: '/suppliers/$supplierId'
+      fullPath: '/admin/suppliers/$supplierId'
+      preLoaderRoute: typeof AdminAppSuppliersSupplierIdRouteImport
       parentRoute: typeof AdminAppRoute
     }
     '/admin/_app/variants/': {
@@ -1162,10 +1278,14 @@ interface AdminAppRouteChildren {
   AdminAppOrdersNewRoute: typeof AdminAppOrdersNewRoute
   AdminAppProductsProductIdRoute: typeof AdminAppProductsProductIdRoute
   AdminAppProductsNewRoute: typeof AdminAppProductsNewRoute
+  AdminAppPurchasesPurchaseIdRoute: typeof AdminAppPurchasesPurchaseIdRoute
+  AdminAppPurchasesNeedsRoute: typeof AdminAppPurchasesNeedsRoute
+  AdminAppPurchasesNewRoute: typeof AdminAppPurchasesNewRoute
   AdminAppSalesSaleIdRoute: typeof AdminAppSalesSaleIdRoute
   AdminAppSalesNewRoute: typeof AdminAppSalesNewRoute
   AdminAppStockStockItemIdRoute: typeof AdminAppStockStockItemIdRoute
   AdminAppStockNewRoute: typeof AdminAppStockNewRoute
+  AdminAppSuppliersSupplierIdRoute: typeof AdminAppSuppliersSupplierIdRoute
   AdminAppVariantsVariantIdRoute: typeof AdminAppVariantsVariantIdRoute
   AdminAppVariantsNewRoute: typeof AdminAppVariantsNewRoute
   AdminAppCategoriesIndexRoute: typeof AdminAppCategoriesIndexRoute
@@ -1178,9 +1298,11 @@ interface AdminAppRouteChildren {
   AdminAppOrdersIndexRoute: typeof AdminAppOrdersIndexRoute
   AdminAppPaymentsIndexRoute: typeof AdminAppPaymentsIndexRoute
   AdminAppProductsIndexRoute: typeof AdminAppProductsIndexRoute
+  AdminAppPurchasesIndexRoute: typeof AdminAppPurchasesIndexRoute
   AdminAppReportsIndexRoute: typeof AdminAppReportsIndexRoute
   AdminAppSalesIndexRoute: typeof AdminAppSalesIndexRoute
   AdminAppStockIndexRoute: typeof AdminAppStockIndexRoute
+  AdminAppSuppliersIndexRoute: typeof AdminAppSuppliersIndexRoute
   AdminAppVariantsIndexRoute: typeof AdminAppVariantsIndexRoute
   AdminAppMediaVirtualFolderIdRoute: typeof AdminAppMediaVirtualFolderIdRoute
   AdminAppMediaVirtualIndexRoute: typeof AdminAppMediaVirtualIndexRoute
@@ -1210,10 +1332,14 @@ const AdminAppRouteChildren: AdminAppRouteChildren = {
   AdminAppOrdersNewRoute: AdminAppOrdersNewRoute,
   AdminAppProductsProductIdRoute: AdminAppProductsProductIdRoute,
   AdminAppProductsNewRoute: AdminAppProductsNewRoute,
+  AdminAppPurchasesPurchaseIdRoute: AdminAppPurchasesPurchaseIdRoute,
+  AdminAppPurchasesNeedsRoute: AdminAppPurchasesNeedsRoute,
+  AdminAppPurchasesNewRoute: AdminAppPurchasesNewRoute,
   AdminAppSalesSaleIdRoute: AdminAppSalesSaleIdRoute,
   AdminAppSalesNewRoute: AdminAppSalesNewRoute,
   AdminAppStockStockItemIdRoute: AdminAppStockStockItemIdRoute,
   AdminAppStockNewRoute: AdminAppStockNewRoute,
+  AdminAppSuppliersSupplierIdRoute: AdminAppSuppliersSupplierIdRoute,
   AdminAppVariantsVariantIdRoute: AdminAppVariantsVariantIdRoute,
   AdminAppVariantsNewRoute: AdminAppVariantsNewRoute,
   AdminAppCategoriesIndexRoute: AdminAppCategoriesIndexRoute,
@@ -1226,9 +1352,11 @@ const AdminAppRouteChildren: AdminAppRouteChildren = {
   AdminAppOrdersIndexRoute: AdminAppOrdersIndexRoute,
   AdminAppPaymentsIndexRoute: AdminAppPaymentsIndexRoute,
   AdminAppProductsIndexRoute: AdminAppProductsIndexRoute,
+  AdminAppPurchasesIndexRoute: AdminAppPurchasesIndexRoute,
   AdminAppReportsIndexRoute: AdminAppReportsIndexRoute,
   AdminAppSalesIndexRoute: AdminAppSalesIndexRoute,
   AdminAppStockIndexRoute: AdminAppStockIndexRoute,
+  AdminAppSuppliersIndexRoute: AdminAppSuppliersIndexRoute,
   AdminAppVariantsIndexRoute: AdminAppVariantsIndexRoute,
   AdminAppMediaVirtualFolderIdRoute: AdminAppMediaVirtualFolderIdRoute,
   AdminAppMediaVirtualIndexRoute: AdminAppMediaVirtualIndexRoute,

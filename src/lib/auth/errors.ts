@@ -162,7 +162,28 @@ const messages: Record<string, string> = {
   password_weak: "A palavra-passe tem de ter entre 8 e 128 caracteres.",
   share_not_found: "Ligação não encontrada.",
   share_not_active: "Esta ligação já foi revogada ou deixou de ser válida.",
+  supplier_inactive: "O fornecedor está inativo: reative-o ou escolha outro.",
+  supplier_item_not_found: "Artigo do fornecedor não encontrado.",
+  purchase_not_found: "Compra não encontrada.",
+  purchase_locked: "Esta compra já não pode ser alterada neste estado.",
+  purchase_invalid: "Compra inválida: confirme o fornecedor e os valores.",
+  purchase_lines_required: "Acrescente pelo menos uma linha (no máximo 100).",
+  purchase_line_invalid:
+    "Alguma linha não é válida: confirme a descrição, a quantidade (até 3 casas) e o preço.",
+  receipt_empty: "Indique o que chegou.",
+  receipt_date_invalid: "A data de receção não pode ser futura.",
+  receipt_invalid: "Receção inválida: confirme as linhas e as quantidades.",
+  receipt_over:
+    "Chegou mais do que o pedido. Confirme a receção a mais para a aceitar.",
+  receipt_not_found: "Receção não encontrada.",
+  receipt_reversed: "Esta receção já foi estornada.",
+  nothing_to_invoice: "Não há valor a faturar nesta compra: indique os preços das linhas.",
+  tracking_locked:
+    "A contagem de um item não muda depois de ter movimentos ou reservas, nem nos produtos acabados.",
   // Database constraints (matched by name in the error message)
+  suppliers_name_uniq: "Já existe um fornecedor com este nome.",
+  supplier_items_name_uniq: "Este fornecedor já tem um artigo com este nome.",
+  supplier_items_preferred_uniq: "Já existe um fornecedor preferido para este item.",
   product_categories_name_uniq: "Já existe uma categoria com este nome.",
   product_attributes_name_uniq: "Já existe um atributo com este nome nesta categoria.",
   product_attribute_options_name_uniq: "Já existe uma opção com este nome neste atributo.",

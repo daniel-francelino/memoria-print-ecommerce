@@ -1,0 +1,78 @@
+import { useRouter } from "@tanstack/react-router";
+import { Check, CircleOff, Trash2 } from "lucide-react";
+
+import { RecordActions } from "@/components/admin/record-actions";
+import { useServerAction } from "@/hooks/use-server-action";
+import { can } from "@/lib/auth/actions";
+import { useAuth } from "@/lib/auth/use-auth";
+import { deleteSupplier, setSupplierStatus } from "@/lib/purchases/suppliers.functions";
+import type { Supplier } from "@/lib/purchases/types";
+
+/** Header buttons of a supplier: make it inactive or active again, and delete it. */
+export function SupplierStatusActions({ supplier }: { supplier: Supplier }) {
+  const auth = useAuth();
+  const router = useRouter();
+  const action = useServerAction();
+  const allowed = can(auth, "supply.manage");
+  const inactive = supplier.status === "inactive";
+
+  return (
+    <RecordActions
+      busy={action.busy}
+      actions={[
+        {
+          label: "Reativar fornecedor",
+          icon: Check,
+          show: inactive && allowed,
+          run: () =>
+            action.run(() => setSupplierStatus({ data: { id: supplier.id, status: "active" } }), {
+              success: "Fornecedor reativado.",
+              after: () => router.invalidate(),
+            }),
+        },
+        {
+          label: "Inativar fornecedor",
+          icon: CircleOff,
+          show: !inactive && allowed,
+          confirm: {
+            title: "Inativar fornecedor?",
+            description: (
+              <p>
+                «{supplier.name}» deixa de aparecer em compras novas. As compras e despesas já
+                registadas mantêm-se.
+              </p>
+            ),
+            confirmLabel: "Inativar",
+            destructive: true,
+          },
+          run: () =>
+            action.run(() => setSupplierStatus({ data: { id: supplier.id, status: "inactive" } }), {
+              success: "Fornecedor inativado.",
+              after: () => router.invalidate(),
+            }),
+        },
+        {
+          label: "Eliminar fornecedor",
+          icon: Trash2,
+          show: allowed,
+          confirm: {
+            title: "Eliminar fornecedor?",
+            description: (
+              <p>
+                A ficha de «{supplier.name}» será eliminada de forma definitiva. Só é possível sem
+                compras nem despesas; caso contrário, inative-a.
+              </p>
+            ),
+            confirmLabel: "Eliminar fornecedor",
+            destructive: true,
+          },
+          run: () =>
+            action.run(() => deleteSupplier({ data: { id: supplier.id } }), {
+              success: `Fornecedor «${supplier.name}» eliminado.`,
+              after: () => router.navigate({ to: "/admin/suppliers" }),
+            }),
+        },
+      ]}
+    />
+  );
+}

@@ -62,6 +62,7 @@ export const ACTION_KEYS = [
   "calendar.manage",
   "supply.view",
   "supply.manage",
+  "supply.receive",
   "reports.view",
   "reports.view_profit",
   "data.export",

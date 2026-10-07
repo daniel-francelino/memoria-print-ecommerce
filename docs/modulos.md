@@ -18,6 +18,7 @@ Especificação funcional proposta para uma loja que começa com prints e pode a
 | Feiras | Edições, preparação, stock levado, vendas, custos e balanço | [Feiras](feiras.md) |
 | Calendário | Entregas, chegadas de materiais, eventos e compromissos | [Calendário](calendario.md) |
 | Biblioteca multimédia | Ficheiros, versões e seleção integrada nas restantes páginas | [Biblioteca multimédia](biblioteca-multimedia.md) |
+| Fornecedores e compras | Quem fornece, o que é preciso comprar, pedidos, receções e custo de aquisição | [Fornecedores e compras](compras-fornecedores.md) |
 | Início | Painel de trabalho: o que precisa de atenção, o que vem aí e como vai o mês | [Início](inicio.md) |
 
 ## Relação com o projeto

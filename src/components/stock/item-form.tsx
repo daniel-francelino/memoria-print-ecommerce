@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Field, FormError } from "@/components/admin/auth-shell";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import {
   Select,
   SelectContent,
@@ -35,6 +36,7 @@ export function StockItemForm({
   item,
   readOnly = false,
   unitLocked = false,
+  trackLocked = unitLocked,
   onSaved,
   onStateChange,
   id,
@@ -43,6 +45,8 @@ export function StockItemForm({
   readOnly?: boolean;
   /** The unit cannot change after the first movement. */
   unitLocked?: boolean;
+  /** The counting cannot change once there are movements or reservations. */
+  trackLocked?: boolean;
   /** Runs after saving (in a side panel), with the id of a new item. */
   onSaved?: (createdId?: string) => void | Promise<void>;
   onStateChange?: (state: { dirty: boolean; busy: boolean }) => void;
@@ -55,9 +59,13 @@ export function StockItemForm({
   const [kind, setKind] = useState<Exclude<StockKind, "finished_product">>("material");
   const [unit, setUnit] = useState<StockUnit>(item?.unit ?? "unit");
   const [min, setMin] = useState(item ? String(item.minQuantity).replace(".", ",") : "0");
+  const [track, setTrack] = useState(item?.tracked ?? true);
 
   const dirty = item
-    ? name.trim() !== item.name || unit !== item.unit || parseDecimal(min) !== item.minQuantity
+    ? name.trim() !== item.name ||
+      unit !== item.unit ||
+      parseDecimal(min) !== item.minQuantity ||
+      track !== item.tracked
     : name.trim() !== "";
   useUnsavedChanges(dirty);
   useEffect(() => {
@@ -76,6 +84,7 @@ export function StockItemForm({
           name,
           unit,
           minQuantity: Number.isFinite(minQuantity) ? minQuantity : Number.NaN,
+          trackQuantity: track,
         },
         (data) => updateStockItem({ data }),
         async () => {
@@ -92,7 +101,13 @@ export function StockItemForm({
 
     void form.submit(
       createItemSchema,
-      { name, kind, unit, minQuantity: Number.isFinite(minQuantity) ? minQuantity : Number.NaN },
+      {
+        name,
+        kind,
+        unit,
+        minQuantity: Number.isFinite(minQuantity) ? minQuantity : Number.NaN,
+        trackQuantity: track,
+      },
       (data) => createStockItem({ data }),
       async (result) => {
         toast.success("Item criado. Registe agora a primeira entrada.");
@@ -185,17 +200,41 @@ export function StockItemForm({
           </p>
         </div>
 
-        <Field
-          id="stock-min"
-          label="Quantidade mínima"
-          inputMode="decimal"
-          hint="Abaixo ou igual a este valor aparece o aviso de stock baixo."
-          error={form.errors["minQuantity"]}
-          value={min}
-          disabled={disabled}
-          onChange={(event) => setMin(event.target.value)}
-        />
+        {track ? (
+          <Field
+            id="stock-min"
+            label="Quantidade mínima"
+            inputMode="decimal"
+            hint="Abaixo ou igual a este valor aparece o aviso de stock baixo."
+            error={form.errors["minQuantity"]}
+            value={min}
+            disabled={disabled}
+            onChange={(event) => setMin(event.target.value)}
+          />
+        ) : null}
       </div>
+
+      {item?.kind === "finished_product" ? null : (
+        <div className="flex items-start gap-3 rounded-xl border border-border bg-muted/40 p-3">
+          <Switch
+            id="stock-track"
+            checked={track}
+            onCheckedChange={setTrack}
+            disabled={disabled || trackLocked}
+            aria-describedby="stock-track-hint"
+          />
+          <div className="space-y-0.5">
+            <Label htmlFor="stock-track">Contar quantidades</Label>
+            <p id="stock-track-hint" className="text-xs text-muted-foreground">
+              {trackLocked
+                ? "Já não pode mudar: há movimentos ou reservas registados."
+                : track
+                  ? "Há saldo, movimentos e aviso de stock baixo."
+                  : "Sem saldo nem avisos: só se marca quando é preciso comprar (cartões de visita, fita-cola…)."}
+            </p>
+          </div>
+        </div>
+      )}
 
       <FormError message={form.error} />
 

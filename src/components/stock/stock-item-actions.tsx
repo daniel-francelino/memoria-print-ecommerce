@@ -1,11 +1,12 @@
 import { useRouter } from "@tanstack/react-router";
-import { Check, CircleOff, Trash2 } from "lucide-react";
+import { Check, CircleOff, ShoppingCart, Trash2 } from "lucide-react";
 
 import { RecordActions } from "@/components/admin/record-actions";
 import { stockDeleteBlock } from "@/components/stock/stock-columns";
 import { useServerAction } from "@/hooks/use-server-action";
 import { can } from "@/lib/auth/actions";
 import { useAuth } from "@/lib/auth/use-auth";
+import { setBuyFlag } from "@/lib/purchases/purchases.functions";
 import { deleteStockItem, setStockItemStatus } from "@/lib/stock/stock.functions";
 import type { StockItem } from "@/lib/stock/types";
 
@@ -22,11 +23,26 @@ export function StockItemActions({
   const action = useServerAction();
   const canManage = can(auth, "stock.manage_items");
   const inactive = item.status === "inactive";
+  const canFlag =
+    (can(auth, "supply.manage") || can(auth, "stock.adjust")) &&
+    item.kind !== "finished_product" &&
+    !inactive;
+  const flagged = item.buyFlaggedAt !== null;
 
   return (
     <RecordActions
       busy={action.busy}
       actions={[
+        {
+          label: flagged ? "Já não preciso de comprar" : "Preciso de comprar",
+          icon: ShoppingCart,
+          show: canFlag,
+          run: () =>
+            action.run(() => setBuyFlag({ data: { itemId: item.id, flag: !flagged } }), {
+              success: flagged ? "Marca retirada." : "Marcado para comprar.",
+              after: () => router.invalidate(),
+            }),
+        },
         {
           label: "Reativar item",
           icon: Check,

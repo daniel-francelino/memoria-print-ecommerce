@@ -11,10 +11,12 @@ export type Attention = {
   fairsBalance?: number;
   fairsPacking?: number;
   expensesStale?: number;
+  purchaseNeeds?: number;
+  purchasesLate?: number;
   generatedAt: string;
 };
 
-export type WeekKind = "order_due" | "fair" | "fair_task" | "installment";
+export type WeekKind = "order_due" | "fair" | "fair_task" | "installment" | "purchase_arrival";
 
 export type WeekItem = {
   kind: WeekKind;
@@ -59,4 +61,5 @@ export const weekKindLabels: Record<WeekKind, string> = {
   fair: "Feira",
   fair_task: "Preparação de feira",
   installment: "Vencimento",
+  purchase_arrival: "Chegada de material",
 };

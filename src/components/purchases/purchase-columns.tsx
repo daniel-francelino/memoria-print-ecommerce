@@ -1,0 +1,52 @@
+import { Link } from "@tanstack/react-router";
+
+import type { DataTableColumn } from "@/components/admin/data-table";
+import { RecordCell } from "@/components/admin/record-cell";
+import { PurchaseStatusBadge } from "@/components/purchases/purchase-status-badge";
+import { formatDate, formatMoney } from "@/lib/format";
+import type { PurchaseListItem } from "@/lib/purchases/types";
+
+export const PURCHASE_PAGE_SIZE = 10;
+
+export type PurchaseTab = "open" | "draft" | "received" | "cancelled" | "all";
+
+export const purchaseTabs: { value: PurchaseTab; label: string }[] = [
+  { value: "open", label: "A chegar" },
+  { value: "draft", label: "Rascunhos" },
+  { value: "received", label: "Recebidas" },
+  { value: "cancelled", label: "Canceladas" },
+  { value: "all", label: "Todas" },
+];
+
+export const purchaseColumns: DataTableColumn<PurchaseListItem>[] = [
+  {
+    id: "number",
+    label: "Compra",
+    cell: (purchase) => (
+      <RecordCell
+        subtitle={`${purchase.supplierName} · ${purchase.lineCount} ${purchase.lineCount === 1 ? "linha" : "linhas"}`}
+        truncateSubtitle
+      >
+        <Link to="/admin/purchases/$purchaseId" params={{ purchaseId: purchase.id }}>
+          {purchase.number}
+        </Link>
+      </RecordCell>
+    ),
+  },
+  {
+    id: "ordered",
+    label: "Pedida em",
+    cell: (purchase) => (purchase.orderedOn ? formatDate(purchase.orderedOn) : "—"),
+  },
+  {
+    id: "expected",
+    label: "Prevista",
+    cell: (purchase) => (purchase.expectedOn ? formatDate(purchase.expectedOn) : "Por confirmar"),
+  },
+  { id: "total", label: "Total previsto", cell: (purchase) => formatMoney(purchase.totalCents) },
+  {
+    id: "status",
+    label: "Estado",
+    cell: (purchase) => <PurchaseStatusBadge state={purchase.state} overdue={purchase.overdue} />,
+  },
+];

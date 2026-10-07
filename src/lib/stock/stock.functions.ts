@@ -36,6 +36,8 @@ const toItem = (row: Record<string, unknown>): StockItem => ({
   available: Number(row["available"]),
   isLow: row["is_low"] as boolean,
   isEmpty: row["is_empty"] as boolean,
+  tracked: row["track_quantity"] !== false,
+  buyFlaggedAt: (row["buy_flagged_at"] as string | null) ?? null,
 });
 
 export const listStock = createServerFn({ method: "GET" })
@@ -198,6 +200,7 @@ export const createStockItem = createServerFn({ method: "POST" })
         name: data.name,
         unit: data.unit,
         min_quantity: data.minQuantity,
+        track_quantity: data.trackQuantity,
       })
       .select("id")
       .single();
@@ -213,7 +216,12 @@ export const updateStockItem = createServerFn({ method: "POST" })
 
     const { data: rows, error } = await caller.supabase
       .from("stock_items")
-      .update({ name: data.name, unit: data.unit, min_quantity: data.minQuantity })
+      .update({
+        name: data.name,
+        unit: data.unit,
+        min_quantity: data.minQuantity,
+        track_quantity: data.trackQuantity,
+      })
       .eq("id", data.id)
       .select("id");
     if (error) return fail(error);

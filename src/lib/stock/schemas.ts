@@ -30,6 +30,8 @@ export const createItemSchema = z
     kind: z.enum(["packaging", "material"]),
     unit,
     minQuantity: quantity("a quantidade mínima"),
+    /** Whether quantities are counted (the stock balance and the low-stock alert). */
+    trackQuantity: z.boolean(),
   })
   .refine((v) => v.unit === "meter" || v.unit === "milliliter" || Number.isInteger(v.minQuantity), {
     message: "O mínimo tem de ser um número inteiro para unidades e folhas.",
@@ -37,7 +39,13 @@ export const createItemSchema = z
   });
 
 export const updateItemSchema = z
-  .object({ id, name, unit, minQuantity: quantity("a quantidade mínima") })
+  .object({
+    id,
+    name,
+    unit,
+    minQuantity: quantity("a quantidade mínima"),
+    trackQuantity: z.boolean(),
+  })
   .refine((v) => v.unit === "meter" || v.unit === "milliliter" || Number.isInteger(v.minQuantity), {
     message: "O mínimo tem de ser um número inteiro para unidades e folhas.",
     path: ["minQuantity"],

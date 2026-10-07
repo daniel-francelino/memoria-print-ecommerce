@@ -13,7 +13,9 @@
       "Bash(npx eslint *)",
       "Bash(python -)",
       "Bash(python \"C:/Users/DANIEL~1.FRA/AppData/Local/Temp/claude/c--Users-daniel-francelino-Desktop-projects-study-memoria-print/36c1bf40-4b30-4716-b6c2-ca3e93acd8ad/scratchpad/patch_finance.py\")",
-      "Bash(cd /c/Users/daniel.francelino/Desktop/projects_study/memoria-print/src && grep -n \"balancePending\\\\|LIST_SELECT\" -B1 -A6 lib/fairs/fairs.functions.ts | head -50; cat routes/admin/_app/fairs/index.tsx | sed -n 1,60p; sed -n 1,40p lib/list-table.ts* 2>/dev/null | head -5; cat hooks/use-list-state.ts | head -60)"
+      "Bash(cd /c/Users/daniel.francelino/Desktop/projects_study/memoria-print/src && grep -n \"balancePending\\\\|LIST_SELECT\" -B1 -A6 lib/fairs/fairs.functions.ts | head -50; cat routes/admin/_app/fairs/index.tsx | sed -n 1,60p; sed -n 1,40p lib/list-table.ts* 2>/dev/null | head -5; cat hooks/use-list-state.ts | head -60)",
+      "Bash(node dash.mjs)",
+      "Bash(node gen-tree.tmp.mjs)"
     ],
     "additionalDirectories": [
       "C:\\Users\\daniel.francelino\\Desktop\\projects_study\\memoria-print\\src\\lib\\lib"

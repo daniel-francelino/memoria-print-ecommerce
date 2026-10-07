@@ -7,6 +7,8 @@ import {
   CircleCheck,
   FileClock,
   OctagonAlert,
+  PackageSearch,
+  Truck,
   Palette,
   Receipt,
   Tent,
@@ -190,6 +192,40 @@ export function AttentionCards({ pendingUsers }: { pendingUsers: number }) {
           ...(a.stockEmpty ? { hint: `${a.stockEmpty} sem disponibilidade` } : {}),
           link: (className, children) => (
             <Link to="/admin/stock" search={{ availability: "low" }} className={className}>
+              {children}
+            </Link>
+          ),
+        }
+      : null,
+  );
+  add(
+    a.purchaseNeeds
+      ? {
+          key: "purchase-needs",
+          severity: "warning",
+          icon: PackageSearch,
+          count: a.purchaseNeeds,
+          one: "item por comprar",
+          many: "itens por comprar",
+          link: (className, children) => (
+            <Link to="/admin/purchases/needs" className={className}>
+              {children}
+            </Link>
+          ),
+        }
+      : null,
+  );
+  add(
+    a.purchasesLate
+      ? {
+          key: "purchases-late",
+          severity: "urgent",
+          icon: Truck,
+          count: a.purchasesLate,
+          one: "compra com a chegada em atraso",
+          many: "compras com a chegada em atraso",
+          link: (className, children) => (
+            <Link to="/admin/purchases" search={{ focus: "late" }} className={className}>
               {children}
             </Link>
           ),

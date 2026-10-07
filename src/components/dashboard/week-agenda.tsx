@@ -4,6 +4,7 @@ import {
   CalendarClock,
   ClipboardList,
   ListChecks,
+  PackageCheck,
   Tent,
   Wallet,
   type LucideIcon,
@@ -29,6 +30,7 @@ const kindIcon: Record<WeekKind, LucideIcon> = {
   fair: Tent,
   fair_task: ListChecks,
   installment: Wallet,
+  purchase_arrival: PackageCheck,
 };
 
 const weekday = new Intl.DateTimeFormat("pt-PT", {

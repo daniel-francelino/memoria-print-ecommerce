@@ -1,0 +1,225 @@
+import { useRouter } from "@tanstack/react-router";
+import { Ban, CalendarClock, PackageCheck, Receipt, Send, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+
+import { RecordActions } from "@/components/admin/record-actions";
+import { ReasonDialog } from "@/components/purchases/reason-dialog";
+import { ReceiveDialog } from "@/components/purchases/receive-dialog";
+import { Button } from "@/components/ui/button";
+import { DatePickerField } from "@/components/ui/date-picker-field";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { useServerAction } from "@/hooks/use-server-action";
+import { can } from "@/lib/auth/actions";
+import { useAuth } from "@/lib/auth/use-auth";
+import {
+  cancelPurchase,
+  deletePurchaseDraft,
+  orderPurchase,
+  purchaseToExpense,
+  setPurchaseExpected,
+} from "@/lib/purchases/purchases.functions";
+import type { PurchaseDetail } from "@/lib/purchases/types";
+
+/**
+ * Header buttons of a purchase: order a draft, record what arrived, change the expected date,
+ * start the invoice as an expense, and cancel or delete.
+ */
+export function PurchaseActions({ purchase }: { purchase: PurchaseDetail }) {
+  const auth = useAuth();
+  const router = useRouter();
+  const action = useServerAction();
+  const [receiving, setReceiving] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
+  const [moving, setMoving] = useState(false);
+
+  const manage = can(auth, "supply.manage");
+  const draft = purchase.state === "draft";
+  const waiting = purchase.state === "ordered" || purchase.state === "partial";
+  const hasReceipts = purchase.receipts.some((receipt) => !receipt.reversed);
+
+  return (
+    <>
+      <RecordActions
+        busy={action.busy}
+        actions={[
+          {
+            label: "Pedir ao fornecedor",
+            icon: Send,
+            show: draft && manage,
+            confirm: {
+              title: "Marcar como pedida?",
+              description: (
+                <p>
+                  Fica registado que {purchase.number} foi pedida a {purchase.supplierName}. Já não
+                  se edita; depois só se regista o que chega.
+                </p>
+              ),
+              confirmLabel: "Marcar como pedida",
+            },
+            run: () =>
+              action.run(
+                () => orderPurchase({ data: { id: purchase.id, expectedOn: purchase.expectedOn } }),
+                { success: "Compra pedida.", after: () => router.invalidate() },
+              ),
+          },
+          {
+            label: "Registar o que chegou",
+            icon: PackageCheck,
+            show: waiting && can(auth, "supply.receive"),
+            run: () => {
+              setReceiving(true);
+              return Promise.resolve(true);
+            },
+          },
+          {
+            label: "Mudar a data prevista",
+            icon: CalendarClock,
+            show: waiting && manage,
+            run: () => {
+              setMoving(true);
+              return Promise.resolve(true);
+            },
+          },
+          {
+            label: "Registar a fatura como despesa",
+            icon: Receipt,
+            show: waiting && can(auth, "expenses.create"),
+            confirm: {
+              title: "Registar a fatura?",
+              description: (
+                <p>
+                  Cria uma despesa em rascunho com o valor{" "}
+                  {hasReceipts ? "do que já chegou" : "pedido"}, ligada a esta compra. Poderá
+                  corrigi-la antes de a confirmar.
+                </p>
+              ),
+              confirmLabel: "Criar despesa",
+            },
+            run: async () => {
+              const result = await purchaseToExpense({ data: { id: purchase.id } });
+              if (!result.ok) {
+                toast.error(result.message);
+                return false;
+              }
+              toast.success("Despesa criada em rascunho.");
+              await router.navigate({
+                to: "/admin/expenses/$expenseId",
+                params: { expenseId: result.expenseId },
+              });
+              return true;
+            },
+          },
+          {
+            label: "Eliminar rascunho",
+            icon: Trash2,
+            show: draft && manage,
+            confirm: {
+              title: "Eliminar rascunho?",
+              description: <p>O rascunho {purchase.number} é eliminado definitivamente.</p>,
+              confirmLabel: "Eliminar",
+              destructive: true,
+            },
+            run: () =>
+              action.run(() => deletePurchaseDraft({ data: { id: purchase.id } }), {
+                success: "Rascunho eliminado.",
+                after: () => router.navigate({ to: "/admin/purchases" }),
+              }),
+          },
+          {
+            label: hasReceipts ? "Cancelar o que falta chegar" : "Cancelar compra",
+            icon: Ban,
+            show: waiting && manage,
+            run: () => {
+              setCancelling(true);
+              return Promise.resolve(true);
+            },
+          },
+        ]}
+      />
+
+      {receiving ? <ReceiveDialog purchase={purchase} open onOpenChange={setReceiving} /> : null}
+
+      <ReasonDialog
+        open={cancelling}
+        onOpenChange={setCancelling}
+        title={hasReceipts ? "Cancelar o que falta chegar?" : "Cancelar compra?"}
+        description={
+          <p>
+            {hasReceipts
+              ? "O que já chegou mantém-se no stock; só o restante deixa de ser esperado."
+              : `A compra ${purchase.number} fica cancelada e deixa de contar como material a chegar.`}
+          </p>
+        }
+        confirmLabel={hasReceipts ? "Cancelar o restante" : "Cancelar compra"}
+        onSubmit={async (reason) => {
+          const result = await cancelPurchase({ data: { id: purchase.id, reason } });
+          if (!result.ok) return result.message;
+          toast.success(hasReceipts ? "Restante cancelado." : "Compra cancelada.");
+          await router.invalidate();
+          return null;
+        }}
+      />
+
+      {moving ? <ExpectedDialog purchase={purchase} onClose={() => setMoving(false)} /> : null}
+    </>
+  );
+}
+
+function ExpectedDialog({ purchase, onClose }: { purchase: PurchaseDetail; onClose: () => void }) {
+  const router = useRouter();
+  const [date, setDate] = useState(purchase.expectedOn ?? "");
+  const [busy, setBusy] = useState(false);
+
+  async function save() {
+    if (busy) return;
+    setBusy(true);
+    const result = await setPurchaseExpected({
+      data: { id: purchase.id, expectedOn: date || null },
+    });
+    setBusy(false);
+    if (!result.ok) {
+      toast.error(result.message);
+      return;
+    }
+    toast.success("Data prevista atualizada.");
+    onClose();
+    await router.invalidate();
+  }
+
+  return (
+    <Dialog open onOpenChange={(open) => !busy && !open && onClose()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Nova data prevista</DialogTitle>
+          <DialogDescription>
+            A alteração fica registada nas notas da compra e recomeça os avisos de chegada.
+          </DialogDescription>
+        </DialogHeader>
+        <DatePickerField
+          id="expected-date"
+          label="Chegada prevista"
+          clearable
+          value={date}
+          onChange={setDate}
+          hint="Deixe vazio para «Data por confirmar»."
+        />
+        <DialogFooter>
+          <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
+            Voltar
+          </Button>
+          <Button type="button" disabled={busy} onClick={() => void save()}>
+            {busy ? "A guardar…" : "Guardar data"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

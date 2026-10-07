@@ -14,10 +14,14 @@ import {
   Link2,
   LayoutDashboard,
   Package,
+  PackageSearch,
   Receipt,
   Shapes,
   ShieldCheck,
+  ShoppingCart,
+  Store,
   Tent,
+  Truck,
   Users,
   Wallet,
   Warehouse,
@@ -96,6 +100,27 @@ export const navigation: NavSection[] = [
       { title: "Feiras", icon: Tent, to: "/admin/fairs", action: "fairs.view" },
       { title: "Clientes", icon: Contact, to: "/admin/customers", action: "customers.view" },
       { title: "Stock", icon: Warehouse, to: "/admin/stock", action: "stock.view" },
+      {
+        title: "Compras",
+        icon: ShoppingCart,
+        children: [
+          {
+            title: "Compras",
+            icon: Truck,
+            to: "/admin/purchases",
+            action: "supply.view",
+            // The shopping list has its own entry.
+            exclude: ["/admin/purchases/needs"],
+          },
+          {
+            title: "O que falta comprar",
+            icon: PackageSearch,
+            to: "/admin/purchases/needs",
+            action: "supply.view",
+          },
+          { title: "Fornecedores", icon: Store, to: "/admin/suppliers", action: "supply.view" },
+        ],
+      },
     ],
   },
   {
