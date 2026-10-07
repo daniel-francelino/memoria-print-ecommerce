@@ -81,7 +81,7 @@ export function MediaPicker({
 
   const { trail, children, isLoading: foldersLoading } = useMediaFolders(folderId, open);
 
-  const { data, isLoading, isFetching } = useQuery({
+  const { data, isLoading, isFetching, isPlaceholderData } = useQuery({
     queryKey: ["media-picker", debounced, page, folderId],
     queryFn: () =>
       listMedia({
@@ -227,7 +227,14 @@ export function MediaPicker({
 
               <MediaGrid
                 data={data}
-                isLoading={isLoading || foldersLoading}
+                // A new search, folder or page keeps the old images on screen while it loads; show the
+                // skeleton instead (also while the person is still typing), so it is clear that it is loading.
+                isLoading={
+                  isLoading ||
+                  foldersLoading ||
+                  (isFetching && isPlaceholderData) ||
+                  search.trim() !== debounced
+                }
                 isFetching={isFetching}
                 columns="grid-cols-2 sm:grid-cols-3 md:grid-cols-4"
                 skeletons={PAGE_SIZE}

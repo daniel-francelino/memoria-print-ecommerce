@@ -152,7 +152,7 @@ function MediaPage() {
   );
   const exposure = folderExposure(folders, current?.id);
 
-  const { data, isLoading, isFetching, refetch } = useQuery({
+  const { data, isLoading, isFetching, isPlaceholderData, refetch } = useQuery({
     queryKey: [
       "media",
       list.status,
@@ -417,7 +417,10 @@ function MediaPage() {
                 list.setPage(1);
               }}
             >
-              <SelectTrigger className="h-8 pointer-coarse:h-11 w-auto gap-2 text-sm" aria-label="Ordenar por">
+              <SelectTrigger
+                className="h-8 pointer-coarse:h-11 w-auto gap-2 text-sm"
+                aria-label="Ordenar por"
+              >
                 <ArrowUpDown className="size-3.5 text-muted-foreground" aria-hidden="true" />
                 <SelectValue />
               </SelectTrigger>
@@ -459,7 +462,7 @@ function MediaPage() {
 
           <MediaGrid
             data={data}
-            isLoading={isLoading || foldersLoading}
+            isLoading={isLoading || foldersLoading || (isFetching && isPlaceholderData)}
             isFetching={isFetching}
             columns={GRID}
             skeletons={12}
