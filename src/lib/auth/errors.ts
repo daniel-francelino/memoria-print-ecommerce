@@ -173,8 +173,7 @@ const messages: Record<string, string> = {
   receipt_empty: "Indique o que chegou.",
   receipt_date_invalid: "A data de receção não pode ser futura.",
   receipt_invalid: "Receção inválida: confirme as linhas e as quantidades.",
-  receipt_over:
-    "Chegou mais do que o pedido. Confirme a receção a mais para a aceitar.",
+  receipt_over: "Chegou mais do que o pedido. Confirme a receção a mais para a aceitar.",
   receipt_not_found: "Receção não encontrada.",
   receipt_reversed: "Esta receção já foi estornada.",
   nothing_to_invoice: "Não há valor a faturar nesta compra: indique os preços das linhas.",

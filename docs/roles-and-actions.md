@@ -55,7 +55,7 @@ Convenção: `modulo.verbo`, em inglês. `view` = ver; as restantes escrevem. Os
 | **Despesas** | `expenses.view`, `expenses.create`, `expenses.update`, `expenses.delete` |
 | **Feiras** | `fairs.view`, `fairs.create`, `fairs.update`, `fairs.delete` |
 | **Calendário** | `calendar.view`, `calendar.manage` |
-| **Compras a fornecedores** | `supply.view`, `supply.manage` |
+| **Compras a fornecedores** | `supply.view`, `supply.manage`, `supply.receive` (confirmar receções; exige também `stock.adjust`) |
 | **Relatórios** | `reports.view` (faturação, mais vendidos), `reports.view_profit` (lucro e custos) |
 | **Dados** | `data.export` |
 | **Notificações** | `notifications.configure` (regras globais; ver [notifications.md](notifications.md)) |

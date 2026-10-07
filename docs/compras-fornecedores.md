@@ -1,6 +1,6 @@
 # Fornecedores e compras de material
 
-> Especificação proposta, ainda não implementada. Convenções em [Módulos de gestão](modulos.md). Liga-se a [Stock](stock.md), [Custos](custos.md), [Calendário](calendario.md), [Notificações](notifications.md), [Relatórios](relatorios.md) e [Feiras](feiras.md). Responde à pendência «Compras a fornecedores» da [Revisão da documentação](revisao-documentacao.md).
+> Implementada (ver «Estado da implementação» e «Decisões» no fim). Convenções em [Módulos de gestão](modulos.md). Liga-se a [Stock](stock.md), [Custos](custos.md), [Calendário](calendario.md), [Notificações](notifications.md), [Relatórios](relatorios.md) e [Feiras](feiras.md). Responde à pendência «Compras a fornecedores» da [Revisão da documentação](revisao-documentacao.md).
 
 ## 1. O problema
 
@@ -278,7 +278,7 @@ Regras de integridade (na base de dados, não só no ecrã):
 |---|---|---|
 | `supply.view` (existe) | — | Ver fornecedores, compras, necessidades e datas |
 | `supply.manage` (existe) | `supply.view` | Criar e editar fornecedores, artigos e compras; pedir, cancelar |
-| `supply.receive` (nova) | `supply.view`, `stock.adjust` | Confirmar receções e estornos: é o que mexe no stock |
+| `supply.receive` (nova, criada pela migração) | `supply.view`, `stock.adjust` | Confirmar receções e estornos: é o que mexe no stock |
 | `costs.view` (existe) | — | Ver preços e totais; sem ela, só quantidades |
 | `expenses.create` (existe) | `expenses.view` | «Registar fatura» a partir da compra |
 
@@ -311,25 +311,41 @@ Separar `supply.receive` impede que quem só gere pedidos mexa no stock, e que q
 5. **Calendário e avisos** (`supply.arriving`, `supply.late`) e cartões do **Início**.
 6. **Depois:** devolução ao fornecedor, material de entrega habitual por encomenda, comparação de preços entre fornecedores, importação de faturas.
 
-## 15. Questões em aberto
+## 15. Decisões
 
-1. **Preços com ou sem IVA?** Todos os valores do sistema são «montantes finais»; confirmar se os preços de compra são com IVA (e o que fazer se a empresa o recuperar). Ver pendência «Valores comerciais e impostos» da [Revisão da documentação](revisao-documentacao.md).
-- Deixa como montante final
-2. **Cartões de visita e embalagens que vão em cada encomenda:** acompanhar o consumo (item de stock, com consumo por encomenda ou venda) ou tratar a compra como despesa geral, sem stock? A segunda é mais simples; a primeira dá o custo por encomenda e aviso de fim.
-- Não precisa acompanhar, mas eu posso sinalizar se já preciso comprar ou não, tipo posso alterar lá como estoque baixo, e saber que preciso comrprar
-3. **Portes:** ficam como linha da despesa de compra, ou rateiam-se pelo custo das unidades recebidas? Proposta inicial: ficam na despesa, sem entrar no custo unitário.
-- Não entendi também.
-4. **Compras feitas na loja, na hora:** basta a «receção direta» no stock existente, ou querem registar sempre uma compra (mesmo já concluída) para ter histórico por fornecedor?
-- Quero ter histórico por fornecedor.
-5. **Quantos fornecedores por item** costumam existir? Se quase sempre um, o «preferido» é dispensável.
-- Pode ter mais de um fornecedor por item, que pode ter preços diferentes.
-6. **Faturas que cobrem várias compras** (o fornecedor agrega no fim do mês): precisam já de suporte, ou fica para depois?
-- Não entendi.
-7. **Material emprestado ou por conta do cliente** (o cliente traz a t-shirt): fora do âmbito, como custo? Hoje não existe.
-- Hoje não existe.
-8. **Quem compra e quem recebe?** São a mesma pessoa? Determina se `supply.receive` justifica uma ação separada.
-- Pode ser pessoas diferentes.
+Respostas às questões que estavam em aberto, e o que ficou implementado por causa delas.
+
+| Questão | Decisão | Consequência |
+|---|---|---|
+| Preços com ou sem IVA | **Montante final**, como no resto do sistema | Os campos dizem «montante final, com IVA»; não há cálculo fiscal |
+| Cartões de visita e embalagens que vão em cada encomenda | **Não se acompanha o consumo**; basta sinalizar quando é preciso comprar | Um item pode ser **«sem contagem»**: não tem saldo nem aviso de stock baixo, e marca-se «Preciso de comprar» à mão. Aparece em «O que falta comprar» até a compra chegar, e a marca sai sozinha |
+| Portes | Ficam na despesa, sem entrar no custo unitário | Ver explicação abaixo |
+| Compras feitas na loja, na hora | **Quer histórico por fornecedor** | «Compra já feita» regista pedido e receção de uma vez; o material entra no stock e a compra fica no histórico |
+| Fornecedores por item | **Pode haver vários**, com preços diferentes | Um artigo de compra por fornecedor e item; o preferido é opcional e, sem ele, sugere-se o mais barato |
+| Fatura que cobre várias compras | Fica para depois | Cada compra gera a sua fatura; uma compra pode ter várias |
+| Material do cliente | Não existe hoje | Fora do âmbito |
+| Quem compra e quem recebe | **Podem ser pessoas diferentes** | Ação própria `supply.receive` para confirmar receções |
+
+**Portes, em português simples.** Se o fornecedor cobra 4 € de transporte por 1000 folhas, há duas formas de contar: somar os 4 € ao preço do papel (cada folha passa a custar um bocadinho mais) ou guardar os 4 € à parte, como despesa. Escolheu-se a segunda: o preço de cada folha é o que o fornecedor pede, e os portes aparecem como despesa geral. É mais simples e mais fácil de conferir com a fatura.
+
+**Fatura de várias compras, em português simples.** Alguns fornecedores juntam tudo o que comprou no mês numa só fatura. Nesse caso uma fatura cobriria várias compras. Por agora não é preciso: cada compra tem a sua fatura. Se um dia for útil, acrescenta-se.
 
 ## 16. Estado da implementação
 
-Ainda por implementar. Já existem: itens de stock `material` e `packaging` com mínimo e alerta de stock baixo, despesas com natureza `stock_purchase` e fornecedor em texto, pagamentos ao fornecedor, custo de referência por item, as ações `supply.view` e `supply.manage`, os tipos de aviso `supply.arriving` e `supply.late` (desligados) e a origem `ref_type`/`ref_id` nos movimentos de stock.
+Implementado em `supabase/migrations/20261005002100_purchases.sql` e nas rotas `/admin/suppliers`, `/admin/purchases`, `/admin/purchases/new`, `/admin/purchases/needs` e `/admin/purchases/$purchaseId`. Menu: Operação → Compras (Compras, O que falta comprar, Fornecedores).
+
+- **Feito:**
+  - **Fornecedores:** ficha com contactos e condições, inativar e eliminar (só sem compras nem despesas), nome único sem distinguir maiúsculas, compras do fornecedor na ficha.
+  - **Artigos de compra:** por fornecedor e item de stock (ou sem item, para serviços), com unidade de compra e fator de conversão, preço, último preço pago, encomenda mínima, prazo e preferido (um por item).
+  - **Itens sem contagem** (`stock_items.track_quantity`) e marca «Preciso de comprar» (`set_buy_flag`), na ficha do item de stock.
+  - **O que falta comprar:** função `purchase_needs()` (mínimo − (disponível + a chegar), e itens marcados que não estão já pedidos), agrupada por fornecedor, com «Criar compra».
+  - **Compras:** rascunho (lista de compras), pedir, receções parciais (idempotentes, com conversão de unidade e confirmação de receção a mais), estorno de receção, cancelar (ou cancelar só o que falta), nova data prevista, «compra já feita».
+  - **Dinheiro:** «Registar a fatura como despesa» cria uma despesa em rascunho com os valores certos, repartida em compra de stock e despesa geral (itens sem contagem, linhas livres e portes), ligada à compra (`expenses.purchase_id`, `expenses.supplier_id`).
+  - **Avisos e Início:** `supply.arriving` e `supply.late` (rotina `notify_scan_supply`), chegadas na agenda «Esta semana» e cartões «itens por comprar» e «compras com a chegada em atraso».
+  - **Permissões:** `supply.view`, `supply.manage` e a nova `supply.receive`.
+- **Diferenças em relação ao desenho:**
+  - Os preços de compra são visíveis a quem tem `supply.view` (não é preciso `costs.view`): a equipa que compra precisa de os ver, e os custos de produção e margens continuam protegidos.
+  - O estado «Recebida» e «Parcialmente recebida» é derivado das receções, como previsto.
+  - Não há ainda sugestão automática de atualizar o custo de referência na receção, nem a secção «Fornecedores» na ficha do item de stock.
+- **Por fazer:** sugestão do custo de referência ao receber; fornecedores do item na ficha de stock; fatura que cobre várias compras; devolução ao fornecedor; comparação de preços; importação de faturas.
+- **Não testado:** a lógica SQL foi validada num Postgres local (PGlite): necessidades, preferido, pedido, receção parcial e repetida, receção a mais, estorno, itens sem contagem, fatura repartida, permissões e «compra já feita» idempotente. O Supabase real e a interface no browser não foram testados.
