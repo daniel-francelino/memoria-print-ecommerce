@@ -356,6 +356,6 @@ Esta lista é histórica. As propostas atuais já definem registo manual por can
 12. Interessa sincronizar o calendário com o Google Calendar já no início?
 
 
-- GERENCIAR SITE (CMS);
-- CRIAR UM PDV;
+- GERENCIAR SITE (CMS); *(Especificado em [Espaços e gestão do site](cms-site.md).)*
+- CRIAR UM PDV; *(Especificado em [PDV](pdv.md); fronteira entre espaços em [Espaços e gestão do site](cms-site.md).)*
 - Fornecedores e Material que precisa comprar, porque tem embalagens, cartão de visita, e outras coisas, material para produção. hoje temos o produto, mas é o produto que vamos vender. *(Especificado em [Fornecedores e compras](compras-fornecedores.md).)*

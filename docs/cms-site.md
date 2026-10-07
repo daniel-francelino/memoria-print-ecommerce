@@ -1,0 +1,554 @@
+# Espaços do backoffice e gestão do site (CMS)
+
+> Especificação proposta, de 7 de outubro de 2026. Define como o backoffice passa a ter **três espaços** — **ERP** (gestão), **CMS** (site) e **PDV** (ponto de venda, futuro) — e especifica em detalhe o **CMS**: textos, imagens, coleções e produtos publicados, contactos e SEO do site público. Não descreve funcionalidades implementadas. Contexto e convenções em [Módulos de gestão](modulos.md); regras de interface em [Layout e padrões](admin-layout-and-standards.md).
+
+## 1. Porquê e para quê
+
+Hoje o site público é **código**: textos em `src/lib/i18n/home.ts` (≈520 linhas, 3 idiomas), coleções e prints em `src/data/collections/*.ts`, imagens em `src/assets/`, contactos em `src/lib/contact.ts`, meta tags dentro de cada rota. Mudar uma frase, trocar uma foto de feira ou lançar uma coleção exige mexer no repositório e fazer deploy.
+
+Ao mesmo tempo, o backoffice já tem os dados de que o site precisa — coleções, produtos, variações, imagens e a Biblioteca multimédia — mas **nada os liga ao site** (as especificações dizem expressamente que criar ou ativar uma coleção não publica nada).
+
+Objetivos:
+
+1. Quem gere a marca **edita o site sem tocar em código**: textos, imagens, vídeo, contactos, SEO e ordem das secções.
+2. **Coleções e produtos publicados vêm do que já está cadastrado** no ERP — uma só fonte de verdade, sem escrever duas vezes.
+3. **Nada vai para o ar sem ação explícita** («Publicar»), com pré-visualização, histórico e reversão.
+4. O backoffice fica organizado em **espaços** com propósito claro, em vez de um menu único cada vez maior.
+5. A arquitetura prepara, sem o construir já, o espaço do **PDV**.
+
+Fora de âmbito (ver secção 17): loja online com carrinho, blog, newsletter, analytics, editor visual livre de layouts.
+
+## 2. Os três espaços
+
+| | **ERP — Gestão** | **CMS — Site** | **PDV — Ponto de venda** |
+|---|---|---|---|
+| Pergunta que responde | Como corre o negócio? | O que mostra o site? | Como vendo agora, ao balcão? |
+| Quem usa | Administração, operação | Quem comunica a marca | Quem vende (feira, loja) |
+| Dispositivo | Computador e telemóvel | Computador | Telemóvel e tablet, ecrã inteiro |
+| Conteúdo | Catálogo interno, stock, clientes, encomendas, vendas, finanças | Páginas, secções, textos, imagens, montra do catálogo, contactos, SEO | Venda rápida, caixa do dia, recibo de gestão |
+| Dados próprios | Todos os dados comerciais | Conteúdo editorial e **montra** (camada de apresentação) | Nenhuns: **escreve nas Vendas do ERP** |
+| Estado | Implementado (ver [Módulos](modulos.md#estado-da-implementação)) | **Esta especificação** | Especificado em [PDV](pdv.md) |
+| Rotas | `/admin/*` (inalteradas) | `/admin/site/*` | `/admin/pos/*` |
+
+### Regras de fronteira
+
+1. **O ERP é dono dos factos comerciais** (o que existe, o que custa, o que há em stock). O CMS **nunca duplica nem altera** esses dados: referencia-os.
+2. **O CMS é dono da apresentação**: como, onde e em que idioma algo aparece no site. Texto de marketing de uma coleção não vive na ficha interna de ERP.
+3. **Publicar é um ato do CMS**, não consequência de uma ação no ERP. Ativar um produto não o mostra no site; arquivar-o no ERP **retira-o** da montra (secção 7.4).
+4. **O PDV não tem modelo de dados próprio**: usa o módulo Vendas, Pagamentos e Stock. Evita uma segunda versão da verdade.
+5. **Permissões separadas**: ter acesso ao ERP não dá acesso ao CMS, e vice-versa (secção 11).
+6. **As rotas do ERP não mudam.** Não se renomeia `/admin/products` para `/admin/erp/products`: seria uma migração sem ganho. O «espaço» é uma noção do menu e do layout, não do URL do ERP.
+
+## 3. Estado atual do site (inventário)
+
+Base para a migração (secção 15) e para saber o que cada bloco do CMS tem de cobrir.
+
+| Onde está hoje | O que contém | Destino no CMS |
+|---|---|---|
+| `src/routes/index.tsx` | Meta tags, título, descrição, Open Graph e canónico da página inicial; ordem das 10 secções | Página «Início»: SEO + lista ordenada de blocos |
+| `src/routes/catalog.tsx` | Página `/catalog`: textos, filtros por coleção, pesquisa, grelha, convite ao personalizado | Página «Catálogo» (textos) + **montra** (dados vêm do ERP) |
+| `src/components/home/*.tsx` (10 secções) | Hero, Manifesto, Paths, Coleções, Personalizado, Feiras, Valores, História, Citação, CTA final | Blocos editáveis (secção 8) |
+| `src/lib/i18n/home.ts`, `catalog.ts`, `common.ts` | Todos os textos em **pt / en / es** | Campos traduzíveis dos blocos e das definições globais |
+| `src/data/collections/*.ts` | 2 coleções (`fortaleza-by-the-sea`, `porto-in-organic-cutouts`), 31 prints com título, texto, `alt`, formato em px e imagem, em 3 idiomas | **Montra** ligada a coleções e produtos do ERP |
+| `src/assets/{collections,custom,markets,our_history,home}` | Imagens `.webp`, vídeo `.mp4` e cartaz da secção de feiras | [Biblioteca multimédia](biblioteca-multimedia.md) + publicação de derivados |
+| `src/lib/contact.ts` | WhatsApp, email, Instagram, URL do site | Definições globais |
+| `src/components/site-header.tsx`, `site-footer.tsx` | Navegação, CTA do cabeçalho, rodapé, contactos | Navegação e rodapé (definições globais) |
+| `commonTranslations.whatsapp.*` | Mensagens pré-preenchidas do WhatsApp (uma delas com o nome do print) | Modelos de mensagem com variável (secção 8.3) |
+| `src/lib/language.ts` | 3 idiomas; preferência em `localStorage`; sem idioma no URL | Idiomas ativos (definição global); ver nota em 10.5 |
+| `logo-memoria.png.asset.json` | Logótipo (asset CDN) | **Não se regenera.** Referenciado nas definições, não editável no CMS |
+
+> **Observação.** Dois comportamentos de hoje têm de sobreviver ao CMS: a colagem **aleatória** de prints no hero e no teaser de coleções (sorteada só no cliente, para SSR e hidratação coincidirem), e a **proteção de imagem** (`protected-image.ts`, sem menu de contexto nem arrastar). São regras de apresentação, não de conteúdo.
+
+## 4. Princípios do CMS
+
+1. **Estruturado, não livre.** Páginas compostas por **blocos tipados** com campos definidos (título, texto, imagem, CTA). Sem HTML livre nem editor de layout. Garante coerência de marca, segurança e que o site continua a ser renderizado pelos mesmos componentes React.
+2. **A marca é uma barreira, não uma opção.** Cores só da paleta oficial, escolhidas **por nome** (terracota, azul, cacto, amarelo, argila), nunca com seletor livre; tipografia fixa; sem gradientes nem cinzentos puros ([AGENTS.md](../AGENTS.md)). Os campos de texto avisam (sem bloquear) quando aparecem palavras contrárias ao tom de voz («compre», «promoção», «exclusivo»).
+3. **Um instantâneo publicado.** Edita-se uma **cópia de trabalho**; «Publicar» valida e gera uma **versão publicada** imutável (secção 6.3). O site público lê só a última versão publicada.
+4. **Pré-visualizar = o mesmo site.** A pré-visualização renderiza os **mesmos componentes** com os dados de rascunho. Exige que os componentes do site passem a receber o conteúdo por parâmetro, em vez de importarem os textos diretamente (secção 10.2).
+5. **Falha segura.** Se a versão publicada não existir ou não carregar, o site usa o **conteúdo estático** que vem no código (o atual). O site nunca fica vazio.
+6. **Português primeiro.** `pt` é o idioma de referência e obrigatório; `en` e `es` são ativados por definição e têm indicador de completude.
+7. **Publicar ≠ partilhar ≠ carregar.** Segue a regra da [Biblioteca multimédia](biblioteca-multimedia.md#âmbito-de-acesso-e-publicação): carregar uma imagem não a torna pública; só os **derivados editoriais aprovados** são publicados, nunca o original privado.
+8. **Mínimo de acesso anónimo.** O visitante do site não tem acesso a nenhuma tabela: só a uma função de leitura que devolve a versão publicada (secção 10.1).
+
+## 5. Fontes de dados do site
+
+Cada coisa que aparece no site tem exatamente **uma** origem:
+
+| Dado no site | Origem | Quem edita | Observação |
+|---|---|---|---|
+| Nome da coleção, slug, data de lançamento | ERP — Coleções | Catálogo | Só leitura no CMS |
+| Descrição pública da coleção (por idioma), destaque, ordem | **CMS — montra** | Site | Complementa a descrição interna (≤600 caracteres, só em pt) |
+| Nome, categoria, oferta (autoral/personalizada) do produto | ERP — Produtos | Catálogo | Só leitura no CMS |
+| Título, texto e `alt` públicos do print (por idioma) | **CMS — montra** | Site | Substituem o nome/descrição internos no site |
+| Imagem principal e galeria | ERP — imagens do produto (Biblioteca) | Catálogo | O CMS escolhe **quais** se publicam |
+| Formato (largura × altura) | Versão da imagem (Biblioteca) | automático | Para o site reservar o espaço certo, sem saltos de layout |
+| Preço | ERP — Variações | Catálogo | **Escondido por omissão** (o site hoje não mostra preços); opção explícita por produto, secção 7.5 |
+| Disponibilidade | ERP — Stock/Variações | automático | Fase posterior; hoje o CTA é «Quero este print» |
+| Textos de secções, citação, valores, história | **CMS — blocos** | Site | |
+| Fotografias e vídeo das feiras, exemplos de personalizados | **CMS — blocos** + Biblioteca | Site | Imagens reais, não ligadas a produtos |
+| Próximas feiras (opcional) | ERP — Feiras (marcadas «visível no site») | Operação + Site | Fase 6; nunca expõe custos nem resultados |
+| Contactos, redes, URL do site, idiomas | **CMS — definições** | Site | |
+| SEO por página e defaults | **CMS — páginas/definições** | Site | |
+
+## 6. Modelo de dados proposto
+
+Nomes em inglês (convenção do projeto); esboço conceptual, **não executável**. A migração real seguirá o padrão das anteriores (ações em `public.actions`, RLS por `has_action`, `*_stamp` de auditoria, códigos de erro mapeados).
+
+### 6.1 Definições globais
+
+```
+site_settings         (key primary key, value jsonb, updated_at, updated_by)
+  -- keys: contacts, social, languages, seo_defaults, navigation, footer,
+  --       message_templates, announcement
+```
+
+Uma linha por grupo, validada por esquema `zod` no servidor. Exemplos:
+
+| Chave | Conteúdo |
+|---|---|
+| `contacts` | WhatsApp (só dígitos, com indicativo), email, URL do site |
+| `social` | Instagram e, futuramente, Pinterest/TikTok |
+| `languages` | `{ default: "pt", active: ["pt","en","es"] }` |
+| `seo_defaults` | Título base, descrição base, imagem Open Graph por omissão |
+| `navigation` | Itens do cabeçalho (rótulo por idioma, destino), CTA do cabeçalho |
+| `footer` | Frase da marca por idioma, ligações |
+| `message_templates` | Mensagens do WhatsApp com variáveis (secção 8.3) |
+| `announcement` | Faixa de aviso opcional (ex.: «Estaremos na feira X este sábado»), com datas |
+
+### 6.2 Páginas e blocos (área de trabalho)
+
+```
+site_pages            (id, slug unique, kind: home | catalog | custom_page,
+                       title jsonb {pt,en,es}, seo jsonb, status: draft | active | archived,
+                       sort_order, created/updated_at/by)
+site_blocks           (id, page_id → site_pages, type, content jsonb, sort_order,
+                       visible bool, created/updated_at/by)
+                      -- content validado por esquema do `type`; textos como {pt,en,es}
+```
+
+`kind` evita páginas arbitrárias na fase 1: existem **Início** e **Catálogo**; páginas novas (`custom_page`, ex.: «Perguntas frequentes») ficam para uma fase posterior.
+
+### 6.3 Montra do catálogo (camada de apresentação)
+
+```
+site_collection_listings (collection_id pk → collections, published bool, featured bool,
+                          sort_order, accent text (nome de cor da paleta),
+                          description jsonb {pt,en,es}, cover_asset_id?, updated_at/by)
+site_product_listings    (product_id pk → products, published bool, featured bool,
+                          sort_order, title jsonb, text jsonb, alt jsonb,
+                          image_asset_id (da galeria do produto), show_price bool default false,
+                          cta jsonb, updated_at/by)
+```
+
+Chave primária = chave estrangeira: **uma montra por coleção/produto**, criada ao «Adicionar ao site». Eliminar uma coleção/produto no ERP já é bloqueado por histórico; a montra segue o mesmo destino (restrição `on delete restrict`).
+
+### 6.4 Versões publicadas
+
+```
+site_releases         (id, number serial, snapshot jsonb, published_at, published_by,
+                       note, source_release_id? -- preenchido quando é uma reversão)
+```
+
+Um **instantâneo** completo (definições + páginas + blocos + montra, já resolvidos com URLs de imagem públicas). O site lê a de maior `number`.
+
+| Alternativa considerada | Porque não |
+|---|---|
+| Publicar entidade a entidade (cada página/listagem com estado próprio) | Estados parcialmente publicados e referências cruzadas inconsistentes (coleção publicada com produtos por publicar) |
+| Ler as tabelas de trabalho diretamente no site, com um campo `published` | Edições a meio ficariam visíveis; sem reversão; leituras públicas ligadas ao esquema de trabalho |
+| **Instantâneo por versão (recomendado)** | Publicação atómica, reversão trivial (republicar um instantâneo antigo), leitura rápida e cacheável. O conteúdo desta marca (dezenas de prints × 3 idiomas) cabe folgadamente num `jsonb`. Custo: não se publica uma só página isoladamente (aceitável) |
+
+### 6.5 Auditoria
+
+Aplica-se o padrão já existente: `created_by/updated_by` em todas as tabelas, mais o registo de publicações (`site_releases`) e de reversões. Não guardar dados pessoais em campos de conteúdo.
+
+## 7. Montra do catálogo
+
+É a ponte entre ERP e site e a parte de maior valor da fase inicial: lançar uma coleção deixa de ser mexer em código.
+
+### 7.1 Ecrã `/admin/site/catalog`
+
+Duas vistas, com os padrões habituais de listagem (pesquisa, filtros e paginação no servidor; estados de carregamento, vazio, sem resultados e erro):
+
+- **Coleções:** todas as coleções **ativas** do ERP, com interruptor «No site», destaque, ordem (arrastar) e estado de completude por idioma. Ação rápida «Adicionar ao site» a partir das que ainda não têm montra.
+- **Produtos:** produtos ativos, filtráveis por coleção, categoria, oferta e «No site / Fora do site / Incompleto».
+
+```
+┌ Montra do catálogo ──────────────────────────────────────────────┐
+│ [Coleções] [Produtos]                       Alterações por publicar: 3 │
+│ ┌──────────────────────────────────────────────────────────────┐ │
+│ │ ▣ Fortaleza by the Sea        21 prints   No site ●   pt ✓ en ✓ es ✓ │
+│ │ ▣ Porto in Organic Cutouts    10 prints   No site ●   pt ✓ en ✓ es ⚠ │
+│ │ ▢ Nova coleção (rascunho)     0 prints    Fora do site ○             │
+│ └──────────────────────────────────────────────────────────────┘ │
+└──────────────────────────────────────────────────────────────────┘
+```
+
+### 7.2 Ficha de uma coleção na montra
+
+Dados do ERP em modo leitura (nome, slug, nº de produtos, estado) com ligação «Editar no ERP»; abaixo, os campos do CMS:
+
+- Descrição pública por idioma (≤ 600 caracteres), cor de destaque (**paleta**), destaque na página inicial.
+- Capa: escolhida entre os ficheiros **publicáveis** da Biblioteca.
+- Lista dos produtos da coleção com o seu estado na montra; ordenação por arrastar.
+
+### 7.3 Ficha de um produto na montra
+
+- Título, texto curto e `alt` por idioma. Por omissão pré-preenchidos com o nome do ERP (pt), sinalizados como «herdado» até serem editados.
+- Imagem do site: uma das imagens da galeria do produto (a principal por omissão). Mostra o formato e avisa se a imagem for demasiado pequena para o espaço.
+- CTA: tipo e modelo de mensagem (secção 8.3).
+- Preço público (secção 7.5).
+- Pré-visualização do cartão (`PrintCard`) tal como aparece no site.
+
+### 7.4 Regras de elegibilidade e retirada
+
+| Regra | Efeito |
+|---|---|
+| Só coleções e produtos com estado **ativo** no ERP podem ser publicados | O interruptor fica desativado, com a razão visível |
+| Produto publicado cuja **coleção** não está publicada | Aviso; publica-se na lista geral sem coleção, ou bloqueia — configurável por regra (decisão em aberto, secção 18) |
+| Produto/coleção **arquivados** no ERP | Saem da montra **no próximo «Publicar»** e aparecem como «A retirar» até lá. O CMS avisa também as pessoas com `site.publish` através das [notificações](notifications.md) |
+| Imagem do produto removida ou substituída | A montra assinala «imagem em falta/alterada»; a publicação bloqueia até ser escolhida outra |
+| Falta o `alt` ou o título num idioma ativo | Estado «Incompleto»; **bloqueia a publicação** do item |
+
+### 7.5 Preços
+
+O site atual não mostra preços e o convite é «escolher a memória» (tom da marca: evocar → conectar → convidar). Portanto:
+
+- `show_price` é **falso por omissão** e só pode ser ativado por produto, por quem tenha `site.catalog` **e** `variants.view`.
+- Quando ativo, mostra «desde X €» calculado das variações **ativas** no momento de publicar (o instantâneo guarda o valor, não consulta o ERP em cada visita). Alterar um preço no ERP **não** altera o site até nova publicação; o CMS mostra «Preço desatualizado» quando diverge.
+- Custos e margens **nunca** entram no instantâneo.
+
+## 8. Páginas e blocos
+
+### 8.1 Páginas da fase 1
+
+| Página | Rota pública | Blocos |
+|---|---|---|
+| **Início** | `/` | Os 10 blocos da secção 8.2, reordenáveis e ocultáveis |
+| **Catálogo** | `/catalog` | Cabeçalho (eyebrow, título, texto), textos de pesquisa/filtros/«sem resultados», bloco de convite ao personalizado; as coleções vêm da montra |
+
+### 8.2 Catálogo de blocos
+
+Cada tipo de bloco corresponde a um componente existente, que passa a receber os campos por parâmetro. `T` = traduzível (`pt/en/es`); `M` = multimédia da Biblioteca.
+
+| Bloco (`type`) | Componente atual | Campos |
+|---|---|---|
+| `hero` | `hero-section.tsx` | eyebrow T, linha 1 T, linha 2 T, **palavra destacada** T, subtítulo T, frase de fecho T, CTA principal (rótulo T + destino), CTA secundário (rótulo T + âncora), legenda manuscrita T, `alt` da colagem T, **origem da colagem** (todos os prints da montra \| seleção manual M) |
+| `manifesto` | `manifesto-section.tsx` | linha 1 T, linha 2 T, texto T |
+| `paths` | `paths-section.tsx` | eyebrow T, título T, dois cartões («assinatura» e «personalizado»: eyebrow T, título T, texto T, CTA rótulo T + destino) |
+| `collections_teaser` | `collections-section.tsx` | eyebrow T, título T, texto T, ligação «ver todas» T, **nº de prints** (4–12), **origem** (aleatórios da montra \| destaque \| seleção manual) |
+| `custom` | `custom-section.tsx` | eyebrow T, título T, texto T, legenda das referências T, lista de referências T, passos (nº, título T, texto T) ×3–5, imagens de exemplo M (+ `alt` T), CTA T, nota do CTA T |
+| `markets` | `markets-section.tsx` | eyebrow T, título T, texto T, convite T, legenda T, galeria M (imagens + 1 vídeo com cartaz), rótulos de acessibilidade T |
+| `values` | `values-section.tsx` | eyebrow T, título T, 3 itens (título T, texto T, **ícone** do conjunto fixo: sol, folha, onda; cor da paleta) |
+| `story` | `story-section.tsx` | eyebrow T, título T, parágrafos T (lista), imagem «então» M, imagem «agora» M, `alt` T, legendas T |
+| `quote` | `quote-section.tsx` | citação T |
+| `final_cta` | `final-cta-section.tsx` | título linha 1 T, linha 2 T, texto T, dois CTA (rótulo T + destino) |
+
+Blocos genéricos para páginas futuras (fase posterior): `rich_text`, `image_text`, `gallery`, `faq`.
+
+### 8.3 CTA e modelos de mensagem
+
+Um CTA é `{ label (T), kind, target }` com `kind` entre:
+
+| `kind` | `target` | Validação |
+|---|---|---|
+| `whatsapp` | chave de um modelo em `message_templates` | O modelo tem de existir |
+| `route` | caminho interno (`/catalog`, `/#custom`) | Tem de existir na lista de rotas/âncoras conhecidas |
+| `external` | URL `https://…` | Só `https`; abre em separador novo com `rel="noopener noreferrer"` |
+| `email` | modelo de assunto | |
+
+Modelos de mensagem com variáveis, por idioma, substituindo a função `perPrint(title)` atual:
+
+```
+generic   → "Olá! Gostava de saber mais sobre os prints da Memoria Print."
+custom    → "Olá! Quero encomendar um print personalizado com a minha memória."
+per_print → "Olá! Quero saber mais sobre o print \"{{print}}\"."
+```
+
+Variáveis permitidas: `{{print}}`, `{{collection}}`. Variáveis desconhecidas **bloqueiam** a publicação.
+
+### 8.4 Texto formatado
+
+Os campos de texto são **texto simples** com quebras de linha. Onde seja necessário realce (o `<em>` da palavra destacada do hero), o campo é **próprio** (palavra destacada) e não marcação dentro do texto. Se mais tarde houver `rich_text`, aceita-se um conjunto fechado (negrito, itálico, ligação) guardado como estrutura, nunca HTML, e sanitizado ao publicar.
+
+### 8.5 Regras de edição
+
+- `pt` obrigatório em todos os campos de texto; `en`/`es` obrigatórios apenas se o idioma estiver ativo (secção 6.1).
+- Limites de comprimento por campo (ex.: título ≤ 80, subtítulo ≤ 220, parágrafo ≤ 600) para o design não partir; contador visível.
+- **Blocos ocultos** mantêm o conteúdo mas não entram na versão publicada.
+- **Âncoras** (`#paths`, `#custom`, `#values`, `#story`) pertencem ao tipo do bloco e não são editáveis, para a navegação não partir.
+- **Alterações por guardar:** aviso ao sair, como no resto do backoffice (`UnsavedChangesProvider`).
+- **Conflitos:** edição com versão otimista (`version_conflict`), como no catálogo.
+
+## 9. Multimédia do site
+
+Reaproveita a [Biblioteca multimédia](biblioteca-multimedia.md); **não há uploads independentes no CMS**.
+
+### 9.1 Do privado ao público
+
+1. A imagem é carregada na Biblioteca (privada, editorial).
+2. No CMS escolhe-se numa ficha de bloco ou de montra; o seletor mostra só imagens editoriais com título e `alt` base.
+3. **Ao publicar a versão do site**, para cada imagem referenciada geram-se **derivados públicos** (a especificação da Biblioteca já prevê a ação `media.publish` e a tabela `media_publications`): `webp` em larguras fixas (por exemplo 480, 960 e 1600 px), sem metadados de localização, com nome imutável por *hash* do conteúdo.
+4. Os derivados vão para um espaço **de leitura pública** separado do bucket privado, servido por domínio próprio (por exemplo `media.memoriaprint.pt`) com cache longo. O instantâneo guarda estes URLs.
+5. **O original nunca é exposto.** Retirar uma imagem de todas as versões ativas permite removê-la do espaço público (sem garantia sobre cópias já descarregadas).
+
+Com o armazenamento em Cloudflare R2 ([migração](armazenamento-r2.md)), o espaço público é um *bucket* próprio com domínio personalizado; o *bucket* privado `media` mantém-se como está. Se o armazenamento ficar no Supabase, usa-se um *bucket* público distinto. Decisão a confirmar com a migração (secção 18).
+
+### 9.2 Regras
+
+| Regra | Detalhe |
+|---|---|
+| Texto alternativo | Por **utilização** e por idioma, obrigatório em imagens de conteúdo; decorativas marcam-se «decorativa» (`alt=""`) |
+| Formato | Imagens: JPEG/PNG/WebP (já suportados); o site serve `webp`. Vídeo: MP4 com cartaz obrigatório |
+| Vídeo | Hoje há um único vídeo (`market_1_5.mp4`); a Biblioteca ainda não aceita vídeo (etapa posterior). Até lá, o bloco `markets` mantém o vídeo como ativo estático |
+| Dimensões | Guardadas na versão; o site usa-as para evitar *layout shift* |
+| Logótipo | Ativo CDN existente; **fora** do CMS |
+| Direitos | Campo «crédito» opcional por imagem (legenda de autoria), útil para fotografias de feira |
+
+## 10. Entrega ao site público
+
+### 10.1 Leitura
+
+O site público (rotas `/`, `/catalog`, futuras) obtém o conteúdo com **uma única chamada** servidor → base de dados, usando a **chave pública** e uma função SQL `security definer` concedida a `anon`, que devolve só o instantâneo mais recente (`site_releases.snapshot`). Nenhuma tabela `site_*` tem política para `anon`. É o mesmo padrão já escolhido para a [partilha de multimédia](partilha-multimedia.md). Requer um cliente Supabase sem sessão (hoje `src/lib/supabase/server.ts` assume a sessão da pessoa autenticada), isolado num módulo próprio do servidor.
+
+### 10.2 Desacoplar os componentes do conteúdo
+
+Pré-requisito técnico. Hoje:
+
+```tsx
+const t = homeTranslations[language];
+<HeroSection t={t.hero} />
+```
+
+Passa a:
+
+```tsx
+const content = useSiteContent();        // versão publicada (público) ou rascunho (pré-visualização)
+const t = content.pages.home.blocks.hero[language];
+```
+
+O tipo `HomeTranslation` e os esquemas `zod` de cada bloco passam a ser a **mesma fonte de tipos** (schema → tipo), para o editor, a validação e os componentes não divergirem. Os ficheiros `src/lib/i18n/*.ts` e `src/data/collections/*.ts` ficam como **conteúdo de arranque e de reserva** (secção 15).
+
+### 10.3 Cache e atualização
+
+- Instantâneo guardado em cache no servidor/borda com validade curta (por exemplo 60 s) **e** invalidado ao publicar.
+- Respostas HTTP cacheáveis para visitantes anónimos; nada específico do utilizador no HTML.
+- A confirmar: como a plataforma de alojamento atual (Lovable) permite configurar cache/revalidação.
+
+### 10.4 Pré-visualização
+
+`/admin/site/preview/…` (autenticada, `site.view`) renderiza o site com o **rascunho** através dos mesmos componentes, num `iframe` com seletor de idioma e de largura (telemóvel/tablet/computador), sem indexação (`noindex`). Mostra um aviso permanente «Pré-visualização — não publicado».
+
+### 10.5 SEO e idiomas
+
+- Cada página tem título, descrição, imagem Open Graph e URL canónico editáveis, com **valores por omissão** das definições. Pré-visualização do resultado de pesquisa e do cartão de partilha no editor.
+- O CMS gera `sitemap.xml` e `robots.txt` a partir das páginas e coleções publicadas.
+- Alterar o `slug` de uma coleção/página cria um **redirecionamento** (`site_redirects`, fase 5) para não partir ligações.
+- **Nota sobre idiomas.** Hoje o idioma é escolhido no cliente (`localStorage`, SSR em inglês) e **não está no URL**: os motores de pesquisa veem uma única versão. Recomenda-se, numa fase própria, rotas por idioma (`/pt`, `/en`, `/es`) com `hreflang`, aproveitando que o CMS passa a conhecer os idiomas ativos. Não é pré-requisito da fase 1.
+
+## 11. Permissões
+
+Novas ações (convenção `modulo.verbo`; módulo `site`, etiqueta «Site» em `moduleLabels`). Seguem as regras de [Roles e ações](roles-and-actions.md): escrita exige leitura, o `admin` tem todas.
+
+| Ação | Permite | Exige |
+|---|---|---|
+| `site.view` | Ver o espaço Site, conteúdo de trabalho, histórico e pré-visualização | — |
+| `site.edit` | Editar páginas, blocos, textos e traduções | `site.view` |
+| `site.catalog` | Gerir a montra: o que se publica, textos públicos, destaques e ordem | `site.view`, `collections.view`, `products.view` |
+| `site.settings` | Contactos, redes, idiomas, navegação, rodapé, modelos de mensagem, SEO global | `site.view` |
+| `site.publish` | Publicar e reverter versões do site | `site.view` |
+| `media.publish` | Publicar derivados editoriais (já prevista na Biblioteca) | `media.view` |
+| `pos.use` | *(reservada)* Usar o PDV | `sales.create` |
+
+Regras:
+
+1. **Quem edita não publica por omissão.** `site.publish` é uma ação à parte para que seja possível o fluxo «prepara → aprova» (por exemplo, `Editor de conteúdo` sem `site.publish`).
+2. Preços na montra exigem também `variants.view` (secção 7.5).
+3. As funções de servidor e as políticas SQL verificam as ações; esconder botões não basta.
+4. Sugestão de role pré-criado: **`Editor de conteúdo`** com `site.view`, `site.edit`, `site.catalog`, `media.view`, `media.upload`, `products.view`, `collections.view`. Editável como qualquer role não-sistema.
+5. Publicar gera notificação interna para as pessoas com `site.publish` (quem publicou, nota, ligação para a versão), no sistema de [notificações](notifications.md).
+
+## 12. Ecrãs e navegação do CMS
+
+### 12.1 Estrutura
+
+| Rota | Ecrã | Ação mínima |
+|---|---|---|
+| `/admin/site` | **Visão geral**: estado (publicado em…, alterações por publicar), atalhos, itens incompletos, ligação «Ver site» | `site.view` |
+| `/admin/site/pages` | Lista de páginas (Início, Catálogo) | `site.view` |
+| `/admin/site/pages/$pageId` | **Editor de página**: blocos à esquerda (arrastar, ocultar), formulário do bloco ao centro, pré-visualização à direita | `site.edit` para guardar |
+| `/admin/site/catalog` | **Montra** (secção 7) | `site.catalog` |
+| `/admin/site/media` | Vista da Biblioteca filtrada por «usado no site / publicado» | `media.view` |
+| `/admin/site/navigation` | Menu, cabeçalho e rodapé | `site.settings` |
+| `/admin/site/settings` | Contactos, redes, idiomas, modelos de mensagem, aviso | `site.settings` |
+| `/admin/site/seo` | SEO global e por página | `site.settings` |
+| `/admin/site/publications` | Histórico de versões publicadas, diferenças, reverter | `site.publish` |
+| `/admin/site/preview/$page` | Pré-visualização (secção 10.4) | `site.view` |
+
+```
+┌ Início ──────────────────────────────────────────────────────────────┐
+│ Blocos              │ Hero                         │ Pré-visualização │
+│ ⠿ Hero        ●     │ [pt] [en] [es]               │ ┌──────────────┐ │
+│ ⠿ Manifesto         │ Eyebrow    [arte nascida…]   │ │  (site)      │ │
+│ ⠿ Caminhos          │ Linha 1    [Há memórias]     │ │              │ │
+│ ⠿ Coleções   (auto) │ Destaque   [parede]          │ └──────────────┘ │
+│ ⠿ Personalizado     │ CTA        [Escolher…] →…    │ ◻ 📱 ▭ 🖥        │
+│ ⠿ Feiras      ○     │ Imagem da colagem [Escolher] │                  │
+│  …                  │ ⚠ en: falta o subtítulo      │                  │
+│ [Guardar]  [Publicar…] — Alterações por publicar: 2                   │
+└──────────────────────────────────────────────────────────────────────┘
+```
+
+### 12.2 Publicar
+
+Botão «Publicar…» abre uma lista de **verificação** (nunca publica às cegas):
+
+- ✔ / ✖ itens incompletos por idioma (campos em falta, `alt`, imagens sem derivado, modelos de mensagem inválidos, preços desatualizados);
+- resumo das **alterações desde a última versão** (páginas e montra);
+- campo «Nota da versão» (opcional);
+- confirmação. Erros bloqueiam; avisos (tom de voz, comprimentos) não.
+
+**Reverter** republica um instantâneo anterior como nova versão (com `source_release_id`), nunca apaga histórico.
+
+### 12.3 Padrões de interface
+
+Seguem [Layout e padrões](admin-layout-and-standards.md): `PageHeader`, `EmptyState`, skeletons, `ConfirmDialog`, paginação, aviso de alterações por guardar. Responsivo: no telemóvel o editor de página mostra uma coluna com separadores «Blocos / Campos / Pré-visualização». O CMS é pensado para computador, mas não parte em ecrãs pequenos.
+
+## 13. Shell multi-espaço (ERP · CMS · PDV)
+
+### 13.1 Comportamento
+
+- **Seletor de espaço** no topo da barra lateral (`app-sidebar.tsx`): mostra apenas os espaços a que a pessoa tem acesso; se só tiver um, não há seletor.
+- O espaço ativo deduz-se da **rota** (`/admin/site/*` → Site; `/admin/pos/*` → PDV; restantes → Gestão), para ligações diretas e recarregar funcionarem sem estado extra.
+- Cada espaço tem o seu «Início» e menu; o utilizador regressa ao último espaço usado (preferência por pessoa, tolerando `localStorage` indisponível).
+- Cores/identidade: mesma marca em todos os espaços; distinguir o espaço por **ícone e rótulo**, não por tons novos.
+- Notificações e perfil são **globais**, comuns aos espaços.
+
+### 13.2 Alteração de `nav-config.ts`
+
+Hoje `navigation` é uma lista única de secções. Evolui para:
+
+```ts
+export type Space = {
+  id: "erp" | "site" | "pos";
+  title: string;            // "Gestão", "Site", "Ponto de venda"
+  icon: LucideIcon;
+  home: keyof FileRoutesByTo; // "/admin", "/admin/site", "/admin/pos"
+  /** Ação mínima para o espaço aparecer; por omissão, qualquer item visível. */
+  action?: ActionKey;
+  sections: NavSection[];
+};
+export const spaces: Space[] = [ /* erp: secções atuais; site: secção nova; pos: reservado */ ];
+```
+
+`visibleNavigation` e `isActive` mantêm a lógica atual aplicada às secções do espaço corrente. As secções atuais («Catálogo», «Operação», «Finanças», «Administração») passam **sem alteração** para o espaço Gestão.
+
+### 13.3 Menu do espaço Site
+
+```
+Site
+├─ Visão geral
+├─ Páginas
+├─ Montra do catálogo
+├─ Multimédia do site
+├─ Navegação e rodapé
+├─ SEO
+├─ Definições
+└─ Publicações
+```
+
+### 13.4 Layout e rotas
+
+- `/admin/site/*` vive em `src/routes/admin/_app/site/` e herda o layout `_app` (sessão, permissões, notificações). Cada rota usa o guarda de ação correspondente (`site.view`, etc.).
+- O PDV usará um **layout próprio sem barra lateral** (ecrã inteiro), também sob `_app` para reutilizar autenticação; por isso o shell deve permitir a um grupo de rotas **escolher o seu layout**.
+
+## 14. Espaço PDV (reservado)
+
+Não é construído agora; ficam definidos os limites para que o resto o suporte.
+
+| Tema | Direção |
+|---|---|
+| Âmbito | Venda rápida ao balcão/feira, caixa do dia (abertura, fecho, totais por forma de pagamento) e recibo de **gestão** (não fiscal) |
+| Dados | Escreve em **Vendas, Pagamentos e Stock** do ERP, usando as regras existentes ([Vendas](vendas.md), [Pagamentos](pagamentos.md), [Stock](stock.md)); sem tabelas paralelas de «vendas PDV» |
+| Ponto de partida | O ecrã `/admin/sales/new` (modo feira) é o embrião: o PDV é a evolução dedicada, em ecrã inteiro, com alvos de toque ≥ 44 px |
+| Catálogo | Mostra o catálogo **do ERP** (não da montra do site); o site e o PDV partilham dados mas não dependem um do outro |
+| Permissões | `pos.use` (reservada) + as de Vendas/Pagamentos; sem acesso a custos nem lucro |
+| Rede | Mantém a regra de [Vendas](vendas.md): sem confirmação offline; rascunho preservado e pedido repetível de forma idempotente |
+| Fora | Faturação certificada, terminais de pagamento integrados, impressoras fiscais |
+| Pré-requisitos do shell | Seletor de espaço (13.1), layout por grupo de rotas (13.4), ação `pos.use` no catálogo de ações |
+
+A especificação completa está em [PDV](pdv.md); esta secção apenas fixa a fronteira.
+
+## 15. Migração do conteúdo atual
+
+Princípio: **ninguém perde o site de hoje** e a transição é reversível.
+
+1. **Inventariar** (secção 3) e **congelar** `src/lib/i18n/*.ts` e `src/data/collections/*.ts` como conteúdo de reserva.
+2. **Carregar as imagens** atuais (31 prints, 6 personalizados, 9 fotos de feira, vídeo e cartaz, 2 de história) na Biblioteca, com título, `alt` e etiquetas (`site`, nome da coleção). Os `alt` por idioma existentes passam para as utilizações.
+3. **Criar no ERP** as 2 coleções (`fortaleza-by-the-sea`, `porto-in-organic-cutouts`) e os 31 produtos (oferta autoral; variações com preços reais, a definir pela marca), conforme a «Carga inicial» de [Coleções](colecoes.md).
+4. **Semear a montra** a partir dos dados estáticos: título, texto e `alt` em 3 idiomas, formato e imagem principal, ordem atual. Conservar o `id` estático como `legacy_id` para conferência.
+5. **Semear as páginas e blocos** a partir de `homeTranslations`/`catalogTranslations`/`commonTranslations` com um *script* único e repetível (sem dados fictícios).
+6. **Publicar a versão 1** e comparar o site renderizado com o atual (capturas lado a lado, por idioma e por largura).
+7. **Mudar a fonte** do site para a versão publicada, mantendo o conteúdo estático como reserva durante um período de observação.
+8. Só depois, e em separado, remover o que ficou redundante.
+
+Não reescrever histórico git já publicado (Lovable). Não regenerar o logótipo.
+
+## 16. Fases de entrega e critérios de aceitação
+
+| Fase | Entrega | Critérios de aceitação |
+|---|---|---|
+| **0 — Shell** | Seletor de espaços, `spaces` em `nav-config`, layout por grupo de rotas, módulo `site` nas ações, espaço Site vazio com «Visão geral» | Quem só tem ações de ERP **não vê** o espaço Site; o ERP continua igual; links diretos funcionam |
+| **1 — Definições e SEO** | `site_settings`, `site_releases`, publicar/reverter, leitura pública por função `anon`, contactos, redes, SEO global, modelos de mensagem; componentes do cabeçalho/rodapé a ler do conteúdo | Alterar o WhatsApp no CMS e publicar muda o site sem deploy; reverter repõe o anterior; `anon` não lê nenhuma tabela `site_*` |
+| **2 — Montra do catálogo** | `site_collection_listings`, `site_product_listings`, ecrã de montra, regras de elegibilidade, preço opcional, `/catalog` a ler do instantâneo | Lançar uma coleção nova (ERP + montra + publicar) sem tocar no código; arquivar no ERP retira-a do site na publicação seguinte; item sem `alt` num idioma ativo não publica |
+| **3 — Páginas e blocos** | Editor de blocos para **Início** e **Catálogo**, ordem/ocultar, pré-visualização, aviso de alterações por guardar | Todos os textos da home editáveis em pt/en/es; pré-visualização idêntica ao site publicado; `pt` em falta bloqueia |
+| **4 — Multimédia pública** | `media.publish`, derivados públicos, domínio de imagens, seletor do CMS, galerias de feiras e personalizados | O site serve imagens de URL público com nome por *hash*; o original continua inacessível; retirar publicação revoga o derivado |
+| **5 — Qualidade** | `site_redirects`, `sitemap.xml`/`robots.txt`, avisos de tom de voz, notificações de publicação, vídeo na Biblioteca | Mudar `slug` não parte ligações; sitemap só lista o publicado |
+| **6 — Extensões** | Rotas por idioma (`/pt`…) com `hreflang`; blocos genéricos e páginas novas; próximas feiras a partir do ERP; agendamento de publicações; formulário de pedido de personalizado → ERP | Cada item com o seu documento/decisão |
+
+Em todas as fases: `npm run lint` e `npm run build` limpos; texto de interface em português europeu; rotas, código e SQL em inglês; testes manuais com um role **sem** `site.publish` e outro **sem** `site.view`.
+
+## 17. Fora de âmbito (por agora)
+
+- Loja online, carrinho e pagamento no site (o convite continua a ser WhatsApp/contacto).
+- Contas de cliente e área reservada.
+- Blog, newsletter, formulários genéricos, comentários.
+- Editor visual livre (arrastar elementos no ecrã), temas e alterações de design: o design está no [Brand Book](brand_book/brand_book.html) e em `src/styles.css`.
+- Analytics, banner de cookies e consentimento: tema próprio, a validar com a política de privacidade (RGPD).
+- Tradução automática. Pode vir como apoio, mas a revisão humana mantém-se obrigatória.
+- Sincronização com Instagram/Pinterest.
+- Multi-marca ou multi-site.
+
+## 18. Decisões em aberto
+
+| # | Questão | Recomendação provisória |
+|---|---|---|
+| 1 | Os três idiomas (pt/en/es) mantêm-se? Quem traduz e revê? | Manter; `pt` obrigatório, `en`/`es` por idioma ativo |
+| 2 | Quem edita o site no dia a dia e quem publica? | Dois níveis: editor sem `site.publish` e administração a publicar |
+| 3 | O site mostra preços alguma vez? | Não por omissão; opção por produto |
+| 4 | Produto publicado sem coleção publicada: permite ou bloqueia? | Permitir, com aviso |
+| 5 | Onde ficam os derivados públicos (Supabase público vs. R2 com domínio)? | R2 com domínio próprio, junto da [migração](armazenamento-r2.md) |
+| 6 | O alojamento atual (Lovable) permite cache/revalidação configuráveis e segredos de servidor? | Confirmar antes da fase 1 |
+| 7 | Rotas por idioma, com impacto em SEO, passam para a fase 6 ou antecipam-se? | Fase 6; antecipar se o tráfego orgânico for prioridade |
+| 8 | Um pedido de personalizado feito no site deve criar contacto/rascunho de OS no ERP? | Sim, numa fase posterior, por uma única função de servidor validada e com limite de pedidos |
+| 9 | As «próximas feiras» aparecem no site? | Sim, com sinalizador explícito na feira e sem dados financeiros |
+| 10 | Os 31 prints atuais correspondem a produtos reais para vender (preços, variações)? | Confirmar com a marca antes do passo 3 da migração |
+| 11 | O PDV será usado sobretudo em feiras ou também numa loja física? | Define o nível de caixa/recibo; decidir ao especificar o PDV |
+
+## 19. Relação com os outros documentos
+
+| Documento | Relação |
+|---|---|
+| [Módulos de gestão](modulos.md) | Lista o CMS como módulo transversal |
+| [Coleções](colecoes.md), [Produtos](produtos.md), [Variações](variacoes.md) | Fonte dos dados da montra; passam a ter «Publicar no site» como ligação ao CMS, nunca como efeito automático |
+| [Biblioteca multimédia](biblioteca-multimedia.md), [Armazenamento R2](armazenamento-r2.md) | Fornecem ficheiros, derivados e a publicação (`media.publish`) |
+| [Roles e ações](roles-and-actions.md) | Recebe as ações `site.*` e `pos.use` |
+| [Layout e padrões](admin-layout-and-standards.md) | Padrões de interface do CMS; o seletor de espaços acrescenta-se ao layout |
+| [Notificações](notifications.md) | Avisos de publicação e de itens a retirar |
+| [Feiras](feiras.md) | Fonte opcional de «próximas feiras» |
+| [PDV](pdv.md) | Terceiro espaço; depende do seletor de espaços e do layout por grupo de rotas definidos aqui |
+| [Vendas](vendas.md) | Base do PDV |
+| [MVP](mvp-backoffice.md) | O CMS e o PDV deixam de ser notas soltas e passam a ter âmbito aqui |
+
+## Estado da implementação
+
+**Nada implementado.** Esta é a especificação para validação. Estado observado no código a 7 de outubro de 2026: o site público lê exclusivamente conteúdo estático do repositório; o backoffice tem um único menu (sem espaços); não existem ações `site.*`, tabelas `site_*`, derivados públicos nem função de leitura anónima. Validar a secção 18 antes de começar a fase 0.

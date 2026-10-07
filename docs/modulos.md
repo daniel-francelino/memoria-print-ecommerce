@@ -19,6 +19,8 @@ Especificação funcional proposta para uma loja que começa com prints e pode a
 | Calendário | Entregas, chegadas de materiais, eventos e compromissos, ao estilo do Google Calendar | [Calendário](calendario.md) |
 | Biblioteca multimédia | Ficheiros, versões e seleção integrada nas restantes páginas | [Biblioteca multimédia](biblioteca-multimedia.md) |
 | Fornecedores e compras | Quem fornece, o que é preciso comprar, pedidos, receções e custo de aquisição | [Fornecedores e compras](compras-fornecedores.md) |
+| Site (CMS) | Conteúdo do site público, montra do catálogo, multimédia, SEO e publicação; define também os espaços ERP/CMS/PDV | [Espaços e gestão do site](cms-site.md) |
+| PDV | Venda rápida em ecrã inteiro, sessão de caixa, contexto de feira e recibo de gestão | [PDV](pdv.md) |
 | Início | Painel de trabalho: o que precisa de atenção, o que vem aí e como vai o mês | [Início](inicio.md) |
 
 ## Relação com o projeto
