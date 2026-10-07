@@ -8,6 +8,7 @@ import { Field } from "@/components/admin/auth-shell";
 import { IconButton } from "@/components/admin/icon-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -195,7 +196,7 @@ function VariantDraftEditor({
   onSubmit: (values: Omit<NewVariantDraft, "key">) => void;
   onCancel: () => void;
 }) {
-  const { data } = useQuery({
+  const { data, isPending } = useQuery({
     queryKey: ["variant-attributes", productId],
     queryFn: () => getVariantAttributes({ data: { id: productId } }),
   });
@@ -269,7 +270,24 @@ function VariantDraftEditor({
         }
       }}
     >
-      {attributes.length > 0 ? (
+      {isPending ? (
+        <div
+          className="space-y-2 rounded-lg border border-border p-3"
+          role="status"
+          aria-busy="true"
+          aria-label="A carregar as opções"
+        >
+          <Skeleton className="h-4 w-16" />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Skeleton className="h-16 w-full rounded-md" />
+            <Skeleton className="h-16 w-full rounded-md" />
+          </div>
+        </div>
+      ) : data && !data.ok ? (
+        <p role="alert" className="text-sm text-destructive">
+          {data.message}
+        </p>
+      ) : attributes.length > 0 ? (
         <fieldset className="space-y-2 rounded-lg border border-border p-3">
           <legend className="px-1 text-sm font-medium text-foreground">Opções</legend>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -334,6 +352,7 @@ function VariantDraftEditor({
           type="button"
           variant="outline"
           className="mb-6 h-11 md:h-10"
+          disabled={isPending}
           onClick={() =>
             setSku(
               suggestSku(
@@ -408,7 +427,7 @@ function VariantDraftEditor({
       </div>
 
       <div className="flex gap-2">
-        <Button type="button" size="sm" onClick={apply}>
+        <Button type="button" size="sm" disabled={isPending} onClick={apply}>
           <Check aria-hidden="true" />
           Adicionar
         </Button>

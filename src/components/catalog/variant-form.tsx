@@ -13,6 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useFormSubmit } from "@/hooks/use-form-submit";
 import { bypassUnsavedGuard, useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { saveVariantSchema } from "@/lib/catalog/schemas";
@@ -63,7 +64,7 @@ export function VariantForm({
   const [supply, setSupply] = useState<Supply>(variant?.supply ?? "stock");
   const [lead, setLead] = useState(variant?.leadTimeDays ? String(variant.leadTimeDays) : "");
 
-  const { data: attrs } = useQuery({
+  const { data: attrs, isLoading: attrsLoading } = useQuery({
     queryKey: ["variant-attributes", productId],
     queryFn: () => getVariantAttributes({ data: { id: productId } }),
     enabled: productId !== "",
@@ -204,7 +205,20 @@ export function VariantForm({
         </p>
       </div>
 
-      {productId && attrs?.ok && attributes.length > 0 ? (
+      {productId && attrsLoading ? (
+        <div
+          className="space-y-3 rounded-lg border border-border p-3"
+          role="status"
+          aria-busy="true"
+          aria-label="A carregar as opções"
+        >
+          <Skeleton className="h-4 w-16" />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Skeleton className="h-16 w-full rounded-md" />
+            <Skeleton className="h-16 w-full rounded-md" />
+          </div>
+        </div>
+      ) : productId && attrs?.ok && attributes.length > 0 ? (
         <fieldset className="space-y-3 rounded-lg border border-border p-3" disabled={disabled}>
           <legend className="px-1 text-sm font-medium text-foreground">Opções</legend>
           <div className="grid gap-3 sm:grid-cols-2">

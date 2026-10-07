@@ -64,6 +64,8 @@ export function MediaPicker({
   const [folderId, setFolderId] = useState<string | null>(null);
   const debounced = useDebouncedValue(search.trim(), 300);
   const searching = debounced !== "";
+  // Folders are hidden the moment something is typed, not only when the (delayed) search starts.
+  const typing = search.trim() !== "";
   const [selected, setSelected] = useState<MediaItem[]>([]);
   const [justUploaded, setJustUploaded] = useState<string[]>([]);
 
@@ -201,7 +203,7 @@ export function MediaPicker({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <FolderTrail
                   trail={trail}
-                  searching={searching}
+                  searching={searching || typing}
                   isLoading={foldersLoading}
                   onOpen={openFolder}
                 />
@@ -217,7 +219,7 @@ export function MediaPicker({
                 ) : null}
               </div>
 
-              {!searching ? (
+              {!searching && !typing ? (
                 <MediaFolderGrid
                   folders={children}
                   isLoading={foldersLoading}
