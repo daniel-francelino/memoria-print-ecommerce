@@ -3,7 +3,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireApprovedServer } from "@/lib/auth/server-guards";
 import { denied, fail, type Result } from "@/lib/server-utils";
 
-import type { Attention, Pipeline, StartSteps, Week, WeekItem, WeekKind } from "./types";
+import type { Attention, Pipeline, Week, WeekItem, WeekKind } from "./types";
 
 /**
  * The dashboard only reads. Each function returns counters or a short list computed in the database,
@@ -95,15 +95,5 @@ export const getPipeline = createServerFn({ method: "GET" }).handler(
         : null;
     }
     return { ok: true, pipeline };
-  },
-);
-
-export const getStartSteps = createServerFn({ method: "GET" }).handler(
-  async (): Promise<Result<{ steps: StartSteps }>> => {
-    const caller = await requireApprovedServer();
-    if (!caller) return denied;
-    const { data, error } = await caller.supabase.rpc("dashboard_start");
-    if (error) return fail(error, ERROR);
-    return { ok: true, steps: (data ?? {}) as StartSteps };
   },
 );

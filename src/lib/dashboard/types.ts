@@ -47,15 +47,6 @@ export type Pipeline = {
   } | null;
 };
 
-export type StartSteps = {
-  categories?: boolean;
-  products?: boolean;
-  variants?: boolean;
-  stock?: boolean;
-  customers?: boolean;
-  sales?: boolean;
-};
-
 export const weekKindLabels: Record<WeekKind, string> = {
   order_due: "Entrega",
   fair: "Feira",

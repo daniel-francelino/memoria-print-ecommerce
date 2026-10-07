@@ -2,7 +2,6 @@ import { createFileRoute, getRouteApi } from "@tanstack/react-router";
 
 import { PageHeader } from "@/components/admin/page-header";
 import { AttentionCards } from "@/components/dashboard/attention-cards";
-import { GettingStarted } from "@/components/dashboard/getting-started";
 import { MoneySummary } from "@/components/dashboard/money-summary";
 import { PipelineCard } from "@/components/dashboard/pipeline-card";
 import { Shortcuts } from "@/components/dashboard/shortcuts";
@@ -63,7 +62,6 @@ function AdminHome() {
       {sees.money ? <TopItems /> : null}
 
       <Shortcuts />
-      <GettingStarted />
     </div>
   );
 }

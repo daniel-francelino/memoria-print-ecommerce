@@ -144,7 +144,9 @@ Verificações de qualidade que evitam surpresas mais tarde. Cada uma só aparec
 
 Este bloco é discreto, em baixo, e recolhe quando está vazio.
 
-### 3.8 Primeiros passos (sistema vazio)
+### 3.8 Primeiros passos (sistema vazio) — removido
+
+> Removido do ecrã a 7 de outubro de 2026, a pedido: o Início já não mostra a lista de arranque (o componente e a função `getStartSteps` foram retirados; a função SQL `dashboard_start` continua nas migrações, sem uso). O texto abaixo fica como proposta original.
 
 Enquanto não existem dados, substituir os blocos de números por uma lista de arranque, na ordem natural do negócio: configurar categorias → criar um produto e a variação → registar stock → registar um cliente → fazer a primeira venda ou encomenda. Cada passo fica riscado quando existe pelo menos um registo e só aparece se a pessoa tiver a ação. Desaparece quando todos estão feitos (ou ao ser dispensada, guardado por utilizador).
 
