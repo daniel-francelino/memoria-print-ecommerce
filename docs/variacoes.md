@@ -8,12 +8,27 @@ Gerir **tudo o que se vende em concreto**: cada combinação de opções de um p
 
 Inclui criação e geração de combinações, SKU, preços e custo estimado, fornecimento, estado e histórico de alterações, com uma lista própria de todas as variações da loja. Quantidades pertencem a [Stock](stock.md); o preço final acordado, suplementos e briefings pertencem à encomenda.
 
+## Padrão do SKU
+
+Implementado a 7 de outubro de 2026 (migração `20261007000600_art_code.sql`, não aplicada nem testada contra uma base de dados; lógica em `src/lib/catalog/sku.ts`).
+
+```
+MP-{ARTE}-{TAMANHO}-{PAPEL}-{GRAMATURA}      ex.: MP-NOT001-A4-OFFSET-170
+```
+
+- **MP**: prefixo fixo da marca.
+- **ARTE**: **código gerado para cada produto** (cada arte): três letras do nome mais um número de sequência (`NOT001`, `PRT014`…). É único por construção, nasce com o produto, é **fixo** (a base de dados recusa alterá-lo, porque os SKUs já etiquetados e vendidos levam-no) e aparece só de leitura na ficha do produto. Produtos já existentes receberam o código por ordem de criação.
+- **TAMANHO, PAPEL, GRAMATURA**: preenchidos com o **código curto** da opção escolhida (ou, na falta dele, o nome, em maiúsculas e sem acentos nem separadores). Os atributos são reconhecidos pelo nome («Tamanho» ou «Formato», «Papel», «Gramatura»). Para o SKU sair curto, definir códigos curtos nas opções (`A4`, `OFFSET`, `170`).
+- **Outros atributos** (por exemplo moldura): vão **depois** dos três, pela ordem da categoria, para duas variações que só diferem aí não ficarem com o mesmo SKU. Um atributo sem opção escolhida fica de fora.
+- O resultado é só uma **sugestão**: pode ser editado, e continua sujeito à validação do SKU (3 a 40 caracteres, único).
+- **Clonar um produto:** os SKUs no padrão `MP-{código antigo}-…` são refeitos com o código da nova arte, sem sufixo; os que não seguem o padrão levam o sufixo escolhido no diálogo.
+
 ## Conceitos
 
 | Conceito | Significado | Exemplo |
 |---|---|---|
 | Variação | Combinação concreta de opções de um produto, vendável | A4, papel mate, sem moldura |
-| SKU | Código único da variação | `PRINT-RIBEIRA-A4-MATE` (formato livre, definido pela marca) |
+| SKU | Código único da variação | `MP-NOT001-A4-OFFSET-170` (padrão da marca, ver «Padrão do SKU») |
 | Assinatura canónica | Representação normalizada das opções escolhidas; impede combinações repetidas no mesmo produto | Atributo + opção, em ordem estável |
 | Fornecimento | Disponível em **stock** ou produzido **por encomenda** | Autoral impresso apenas após pedido |
 | Variação «Padrão» | Variação única de um produto sem opções | Produto sem tamanhos nem acabamentos |
@@ -43,7 +58,7 @@ Texto de ajuda junto aos campos indica formatos e limites (SKU com 3 a 40 caract
 
 1. Na ficha do produto, escolher os **atributos** que ele usa (entre os da categoria).
 2. **Gerar combinações** apresenta uma pré-visualização com todas as combinações possíveis das opções escolhidas; a equipa **marca apenas as que vende**.
-3. Para cada combinação marcada, o sistema sugere o SKU (a partir do produto e dos códigos curtos das opções), que pode ser editado; preço, custo e fornecimento preenchem-se em lote e afinam-se linha a linha.
+3. Para cada combinação marcada, o sistema sugere o SKU no padrão da marca (ver «Padrão do SKU»), que pode ser editado; preço, custo e fornecimento preenchem-se em lote e afinam-se linha a linha.
 4. Antes de guardar, mostrar erros por linha (SKU duplicado, preço em falta, prazo em falta) sem perder o que foi preenchido.
 5. Combinações já existentes no produto aparecem assinaladas e não podem ser criadas de novo.
 6. **Produto sem opções:** recebe uma única variação «Padrão».

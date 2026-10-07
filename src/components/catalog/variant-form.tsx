@@ -16,27 +16,12 @@ import {
 import { useFormSubmit } from "@/hooks/use-form-submit";
 import { bypassUnsavedGuard, useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { saveVariantSchema } from "@/lib/catalog/schemas";
+import { suggestSku } from "@/lib/catalog/sku";
 import { supplyLabels, type ProductRef, type Supply, type Variant } from "@/lib/catalog/types";
 import { getVariantAttributes, saveVariant } from "@/lib/catalog/variants.functions";
 import { centsToEurosInput, parseEurosToCents } from "@/lib/format";
 
 const NONE = "none";
-
-/** "Print Ribeira" + options -> "PRINT-RIBEIRA-A4-MATE" (a suggestion the user can edit). */
-const suggestSku = (productName: string, parts: string[]) =>
-  [productName, ...parts]
-    .map((part) =>
-      part
-        .normalize("NFD")
-        .replace(/[̀-ͯ]/g, "")
-        .replace(/[^A-Za-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "")
-        .toUpperCase(),
-    )
-    .filter(Boolean)
-    .join("-")
-    .slice(0, 40)
-    .replace(/-$/, "");
 
 /**
  * Create/edit form of a variation. `products` is only needed when there is no variation yet
@@ -85,6 +70,7 @@ export function VariantForm({
   });
   const attributes = attrs?.ok ? attrs.attributes : [];
   const productName = attrs?.ok ? attrs.product.name : (variant?.productName ?? "");
+  const artCode = attrs?.ok ? attrs.product.artCode : "";
 
   // Start from the options the variation already has (attribute -> option).
   const [seeded, setSeeded] = useState(false);
@@ -114,13 +100,13 @@ export function VariantForm({
   }, [dirty, form.busy, onStateChange]);
 
   function onSuggest() {
-    const names = attributes
-      .map((attribute) => {
-        const option = attribute.options.find((item) => item.id === chosen[attribute.id]);
-        return option ? (option.shortCode ?? option.name) : "";
-      })
-      .filter(Boolean);
-    setSku(suggestSku(productName, names));
+    const picked = attributes.flatMap((attribute) => {
+      const option = attribute.options.find((item) => item.id === chosen[attribute.id]);
+      return option
+        ? [{ attributeName: attribute.name, code: option.shortCode ?? option.name }]
+        : [];
+    });
+    setSku(suggestSku(artCode, picked, productName));
   }
 
   function onSubmit(event: FormEvent) {

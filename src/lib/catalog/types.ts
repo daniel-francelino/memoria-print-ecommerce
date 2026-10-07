@@ -74,6 +74,8 @@ export type ProductLink = ProductRef & { status: string };
 export type Product = {
   id: string;
   name: string;
+  /** Generated with the product, never changes: the ARTE part of the SKUs. */
+  artCode: string;
   description: string | null;
   customizationNotes: string | null;
   offer: Offer;

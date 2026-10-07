@@ -128,7 +128,10 @@ export const getVariantAttributes = createServerFn({ method: "GET" })
     async ({
       data,
     }): Promise<
-      Result<{ product: ProductRef & { status: ProductStatus }; attributes: VariantAttribute[] }>
+      Result<{
+        product: ProductRef & { status: ProductStatus; artCode: string };
+        attributes: VariantAttribute[];
+      }>
     > => {
       const caller = await requireActionServer("variants.view");
       if (!caller) return denied;
@@ -136,7 +139,7 @@ export const getVariantAttributes = createServerFn({ method: "GET" })
       const { data: product, error } = await caller.supabase
         .from("products")
         .select(
-          "id, name, status, product_attribute_usage(product_attributes(id, name, required, status, sort_order, product_attribute_options(id, name, short_code, status, sort_order)))",
+          "id, name, art_code, status, product_attribute_usage(product_attributes(id, name, required, status, sort_order, product_attribute_options(id, name, short_code, status, sort_order)))",
         )
         .eq("id", data.id)
         .maybeSingle();
@@ -189,6 +192,7 @@ export const getVariantAttributes = createServerFn({ method: "GET" })
         product: {
           id: product.id as string,
           name: product.name as string,
+          artCode: product.art_code as string,
           status: product.status as ProductStatus,
         },
         attributes,

@@ -50,14 +50,15 @@ const link = (value: unknown): ProductLink | null => {
 };
 
 const SELECT =
-  "id, name, description, customization_notes, offer, status, product_categories(id, name, status), collections(id, name, status), product_attribute_usage(attribute_id)";
+  "id, name, art_code, description, customization_notes, offer, status, product_categories(id, name, status), collections(id, name, status), product_attribute_usage(attribute_id)";
 
 const LIST_SELECT =
-  "id, name, description, customization_notes, offer, status, product_categories(id, name, status), collections(id, name, status), product_variants(count)";
+  "id, name, art_code, description, customization_notes, offer, status, product_categories(id, name, status), collections(id, name, status), product_variants(count)";
 
 const toProduct = (row: Record<string, unknown>): Product => ({
   id: row["id"] as string,
   name: row["name"] as string,
+  artCode: row["art_code"] as string,
   description: row["description"] as string | null,
   customizationNotes: row["customization_notes"] as string | null,
   offer: row["offer"] as Offer,

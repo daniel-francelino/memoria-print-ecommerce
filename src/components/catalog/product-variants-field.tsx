@@ -17,6 +17,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { NewVariantDraft, ProductVariantsDraft } from "@/hooks/use-product-variants";
+import { suggestSku } from "@/lib/catalog/sku";
 import { saveVariantSchema } from "@/lib/catalog/schemas";
 import { activeStatusLabels, supplyLabels, type Supply, type Variant } from "@/lib/catalog/types";
 import { getVariantAttributes } from "@/lib/catalog/variants.functions";
@@ -183,22 +184,6 @@ export function ProductVariantsField({
   );
 }
 
-/** SKU suggestion, same rule as the standalone variation form. */
-const suggestSku = (productName: string, parts: string[]) =>
-  [productName, ...parts]
-    .map((part) =>
-      part
-        .normalize("NFD")
-        .replace(/[̀-ͯ]/g, "")
-        .replace(/[^A-Za-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "")
-        .toUpperCase(),
-    )
-    .filter(Boolean)
-    .join("-")
-    .slice(0, 40)
-    .replace(/-$/, "");
-
 function VariantDraftEditor({
   productId,
   permissions,
@@ -216,6 +201,7 @@ function VariantDraftEditor({
   });
   const attributes = data?.ok ? data.attributes : [];
   const productName = data?.ok ? data.product.name : "";
+  const artCode = data?.ok ? data.product.artCode : "";
 
   const [chosen, setChosen] = useState<Record<string, string>>({});
   const [sku, setSku] = useState("");
@@ -351,10 +337,14 @@ function VariantDraftEditor({
           onClick={() =>
             setSku(
               suggestSku(
+                artCode,
+                attributes.flatMap((attribute) => {
+                  const option = attribute.options.find((item) => item.id === chosen[attribute.id]);
+                  return option
+                    ? [{ attributeName: attribute.name, code: option.shortCode ?? option.name }]
+                    : [];
+                }),
                 productName,
-                chosenOptions(Object.values(chosen)).map(
-                  (option) => option.shortCode ?? option.name,
-                ),
               ),
             )
           }

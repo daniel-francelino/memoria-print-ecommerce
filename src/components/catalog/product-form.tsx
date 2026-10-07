@@ -219,6 +219,17 @@ export function ProductForm({
         onChange={(event) => setName(event.target.value)}
       />
 
+      {product ? (
+        <Field
+          id="product-art-code"
+          label="Código da arte"
+          hint="Gerado com o produto e fixo. Faz parte dos SKUs: MP-código-tamanho-papel-gramatura."
+          value={product.artCode}
+          readOnly
+          disabled
+        />
+      ) : null}
+
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <div className="flex items-center gap-1.5">

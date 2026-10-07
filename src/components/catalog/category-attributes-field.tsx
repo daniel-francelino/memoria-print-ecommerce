@@ -581,7 +581,7 @@ function OptionEditor({
         <Field
           id={`option-code-${idKey}`}
           label="Código curto"
-          hint="Ajuda a sugerir o SKU (ex.: A4)."
+          hint="Entra no SKU sugerido: MP-arte-tamanho-papel-gramatura (ex.: A4, OFFSET, 170)."
           error={errors["shortCode"]}
           value={shortCode}
           maxLength={12}

@@ -68,10 +68,6 @@ export function CloneProductDialog({
       setError(parsed.error.issues[0]?.message ?? "Verifique os dados.");
       return;
     }
-    if (parsed.data.copyVariants && parsed.data.skuSuffix === "") {
-      setError("Indique o sufixo que se junta aos SKUs copiados, por exemplo -2.");
-      return;
-    }
 
     setBusy(true);
     const result = await cloneProduct({ data: parsed.data });
@@ -128,12 +124,13 @@ export function CloneProductDialog({
                 onCheckedChange={(checked) => setCopyVariants(checked === true)}
               />
               <Label htmlFor="clone-variants" className="font-normal leading-snug">
-                Copiar as variações (opções, preço e fornecimento; sem custos)
+                Copiar as variações (opções, preço e fornecimento; sem custos). Os SKUs MP-… levam o
+                código da nova arte
               </Label>
             </div>
             {copyVariants ? (
               <div className="space-y-1.5 pl-8">
-                <Label htmlFor="clone-suffix">Sufixo dos SKUs</Label>
+                <Label htmlFor="clone-suffix">Sufixo para SKUs fora do padrão MP-…</Label>
                 <Input
                   id="clone-suffix"
                   maxLength={20}
@@ -141,8 +138,8 @@ export function CloneProductDialog({
                   onChange={(event) => setSuffix(event.target.value)}
                 />
                 <p className="text-xs text-muted-foreground">
-                  Junta-se ao fim de cada SKU, que é único. Por exemplo, PRINT-A4 passa a PRINT-A4
-                  {suffix || "-2"}.
+                  Um SKU no padrão MP-ARTE-… é refeito com o código da nova arte. Só os outros levam
+                  este sufixo (PRINT-A4 passa a PRINT-A4{suffix || "-2"}), porque o SKU é único.
                 </p>
               </div>
             ) : null}
