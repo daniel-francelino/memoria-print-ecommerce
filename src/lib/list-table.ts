@@ -1,5 +1,5 @@
 import type { UseQueryResult } from "@tanstack/react-query";
-import { Pencil, Trash2 } from "lucide-react";
+import { Copy, Pencil, Trash2 } from "lucide-react";
 
 import type { DataTableAction } from "@/components/admin/data-table";
 import { listFailure } from "@/components/admin/list-content";
@@ -41,17 +41,21 @@ export function listTableProps<T>({
  */
 export function rowActionsFor<T>({
   onEdit,
+  onClone,
   onDelete,
   deleteBlockedReason,
 }: {
   onEdit?: ((row: T) => void) | undefined;
+  /** Make a copy of the record (only for lists whose records can be cloned). */
+  onClone?: ((row: T) => void) | undefined;
   onDelete?: ((row: T) => void) | undefined;
   /** Why this row cannot be deleted (in use…); the action then shows disabled with the reason. */
   deleteBlockedReason?: (row: T) => string | null | undefined;
 }): ((row: T) => DataTableAction<T>[]) | undefined {
-  if (!onEdit && !onDelete) return undefined;
+  if (!onEdit && !onClone && !onDelete) return undefined;
   return (row) => [
     ...(onEdit ? [{ id: "edit", label: "Editar", icon: Pencil, onSelect: onEdit }] : []),
+    ...(onClone ? [{ id: "clone", label: "Clonar", icon: Copy, onSelect: onClone }] : []),
     ...(onDelete
       ? [
           {

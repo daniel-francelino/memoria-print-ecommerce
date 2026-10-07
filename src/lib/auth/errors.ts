@@ -101,6 +101,8 @@ const messages: Record<string, string> = {
   amount_invalid: "Valor inválido. Indique um valor positivo.",
   cash_count_required: "Indique o numerário contado.",
   cash_note_required: "A diferença é superior a 2 €: escreva uma nota a explicar.",
+  sku_invalid:
+    "Com o sufixo, algum SKU deixa de ser válido (3 a 40 caracteres: letras, números, ponto, hífen ou _). Use um sufixo mais curto.",
   channel_invalid: "O canal escolhido não é válido.",
   fair_required: "Indique a feira onde a venda foi feita.",
   variant_made_to_order:

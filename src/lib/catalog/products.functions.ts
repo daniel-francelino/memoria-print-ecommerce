@@ -12,6 +12,7 @@ import {
 } from "./catalog-writes";
 import {
   categoryAttributesSchema,
+  cloneProductSchema,
   idSchema,
   listProductsSchema,
   productFormSchema,
@@ -346,4 +347,22 @@ export const deleteProduct = createServerFn({ method: "POST" })
     if (error) return fail(error, "Não foi possível eliminar o produto.");
     if (!rows?.length) return { ok: false, message: "Produto não encontrado." };
     return { ok: true };
+  });
+
+/** A new draft from an existing product: ficha and attributes, optionally gallery and variations (new SKUs). */
+export const cloneProduct = createServerFn({ method: "POST" })
+  .validator(cloneProductSchema)
+  .handler(async ({ data }): Promise<Result<{ id: string }>> => {
+    const caller = await requireActionServer("products.create");
+    if (!caller) return denied;
+
+    const { data: id, error } = await caller.supabase.rpc("clone_product", {
+      p_source: data.id,
+      p_name: data.name,
+      p_copy_gallery: data.copyGallery,
+      p_copy_variants: data.copyVariants,
+      p_sku_suffix: data.skuSuffix,
+    });
+    if (error) return fail(error, "Não foi possível clonar o produto.");
+    return { ok: true, id: id as string };
   });

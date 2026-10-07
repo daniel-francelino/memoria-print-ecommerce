@@ -242,3 +242,16 @@ export const saveProductSchema = updateProductSchema.extend({
 });
 
 export const setVariantStatusSchema = z.object({ id, status: z.enum(["active", "inactive"]) });
+
+export const cloneProductSchema = z.object({
+  id,
+  name: nameOf("o nome do produto", 2, 120),
+  copyGallery: z.boolean(),
+  copyVariants: z.boolean(),
+  /** Added to the end of every copied SKU (a SKU is unique). */
+  skuSuffix: z
+    .string()
+    .trim()
+    .max(20, "Use no máximo 20 caracteres.")
+    .regex(/^[A-Za-z0-9._-]*$/, "Use só letras, números, ponto, hífen ou _."),
+});

@@ -1,6 +1,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { Package } from "lucide-react";
+import { useState } from "react";
 
 import { DataTable } from "@/components/admin/data-table";
 import { DeleteRecordDialogs } from "@/components/admin/delete-record-dialogs";
@@ -10,6 +11,7 @@ import { ListHeaderActions } from "@/components/admin/list-header-actions";
 import { PageHeader } from "@/components/admin/page-header";
 import { ResultGate } from "@/components/admin/result-gate";
 import { SearchableEmptyState } from "@/components/admin/searchable-empty-state";
+import { CloneProductDialog } from "@/components/catalog/clone-product-dialog";
 import { ProductListFilters } from "@/components/catalog/product-list-filters";
 import {
   PRODUCT_PAGE_SIZE,
@@ -85,6 +87,8 @@ function ProductsPage() {
   const table = listTableProps({ query, list, pageSize: PRODUCT_PAGE_SIZE });
   const thumbs = useProductThumbs(table.rows.map((row) => row.id));
 
+  const [cloning, setCloning] = useState<{ id: string; name: string } | null>(null);
+
   const records = useDeleteRecords<ProductListItem>({
     queryKey: ["products"],
     deleteRecord: (id) => deleteProduct({ data: { id } }),
@@ -149,6 +153,7 @@ function ProductsPage() {
                   params: { productId: product.id },
                 })
             : undefined,
+          onClone: can(auth, "products.create") ? setCloning : undefined,
           onDelete: canDelete ? records.setRemoving : undefined,
           deleteBlockedReason: productDeleteBlock,
         })}
@@ -205,6 +210,8 @@ function ProductsPage() {
           </ResultGate>
         ) : null}
       </EditorSheet>
+
+      <CloneProductDialog product={cloning} onClose={() => setCloning(null)} />
 
       <DeleteRecordDialogs
         records={records}

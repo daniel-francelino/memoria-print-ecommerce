@@ -116,6 +116,17 @@ Preços, custos e variações têm as suas ações em [Variações](variacoes.md
 - Inativar uma categoria ou coleção não altera os produtos existentes e o produto mostra o aviso.
 - Impedir alterar a coleção ou arquivar sem a permissão adequada, também por chamada direta ao servidor.
 
+## Clonar um produto
+
+Implementado a 7 de outubro de 2026 (migração `20261007000500_clone_product.sql`, não aplicada nem testada contra uma base de dados).
+
+- **Onde:** ação «Clonar» na linha da lista de Produtos e «Clonar produto» no cabeçalho da ficha. Exige `products.create`.
+- **O que se copia sempre:** nome (proposto como «Nome (cópia)», editável), categoria, coleção, oferta, descrição, notas de personalização e os atributos usados. O novo produto é **sempre um rascunho**.
+- **Opcional, imagens** (exige `products.update`): ficam ligadas as mesmas versões de imagem, com texto alternativo e legenda. Não se duplicam ficheiros.
+- **Opcional, variações** (exige `variants.create` e `variants.view`): copia opções, fornecimento, prazo, estado e preço. O **SKU** é único, por isso junta-se um **sufixo** (por omissão `-2`); com SKU inválido ou já existente nada é criado. Sem `prices.update` os preços copiados ficam a zero.
+- **Nunca se copia:** custos estimados (um custo desconhecido continua desconhecido), stock, histórico de alterações, estado «ativo» do produto.
+- **Atomicidade:** tudo numa transação (`clone_product`). Depois de clonar, a ficha da cópia abre para ser ajustada.
+
 ## Estado da implementação
 
 Implementado em `supabase/migrations/20261005000300_catalog.sql` e `20261005000400_product_attributes.sql`; rotas `/admin/products`, `/admin/products/new` e `/admin/products/$productId`.
