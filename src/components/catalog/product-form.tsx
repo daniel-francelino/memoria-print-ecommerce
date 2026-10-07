@@ -272,7 +272,7 @@ export function ProductForm({
                 : "text-xs text-muted-foreground"
             }
           >
-            {form.errors["categoryId"] ?? (categoryLocked ? "" : "Só aparecem categorias ativas.")}
+            {form.errors["categoryId"]}
           </p>
         </div>
 
