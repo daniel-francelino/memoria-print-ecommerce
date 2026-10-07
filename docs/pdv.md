@@ -376,7 +376,7 @@ Atualizado a 7 de outubro de 2026. **Fases 0 a 5 implementadas no código; as mi
 | Parte | Estado | Onde |
 |---|---|---|
 | Ação `pos.use` e `pos.manage_sessions` | Feito (catálogo, rótulo «Ponto de venda», `operator` recebe `pos.use`) | `src/lib/auth/actions.ts`, migração |
-| Espaço em ecrã inteiro | Feito, **com desvio**: as rotas vivem em `/admin/_app/pos/*` e o layout `_app` esconde a barra lateral e o cabeçalho abaixo de `/admin/pos` (não há ainda layout por grupo de rotas nem seletor de espaços; entrada pelo menu «Ponto de venda») | `src/routes/admin/_app.tsx`, `nav-config.ts` |
+| Espaço em ecrã inteiro | Feito, **com desvio**: as rotas vivem em `/admin/_app/pos/*` e o layout `_app` esconde a barra lateral e o cabeçalho abaixo de `/admin/pos` (não há ainda layout por grupo de rotas nem seletor de espaços; entrada pelo seletor de espaços; o item foi retirado do menu «Operação» a pedido) | `src/routes/admin/_app.tsx`, `nav-config.ts` |
 | Entrada: abrir ou retomar a caixa | Feito | `/admin/pos` |
 | Ecrã de venda | Feito: grelha, carrinho em folha inferior (telemóvel) ou coluna (tablet/desktop), cobrança com notas rápidas e troco, vendas em espera locais, carrinho recuperado ao recarregar, estado de ligação, «Concluir» desativado sem ligação, mesma chave de idempotência ao repetir | `src/components/pos/pos-sell.tsx`, `/admin/pos/sell` |
 | Sessão de caixa | Feito: abrir (fundo, canal, feira, contagem às cegas), suprimentos e sangrias, resumo por meio, fecho com contagem e diferença (nota obrigatória acima de 2 €), snapshot no fecho | `supabase/migrations/20261007000100_pos.sql`, `/admin/pos/cash` |

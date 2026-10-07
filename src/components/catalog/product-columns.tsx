@@ -52,12 +52,7 @@ export const productColumns = (
     id: "name",
     label: "Produto",
     cell: (product) => (
-      <RecordCell
-        showThumb
-        thumbUrl={thumbs[product.id]}
-        subtitle={product.description}
-        truncateSubtitle
-      >
+      <RecordCell showThumb thumbUrl={thumbs[product.id]}>
         <Link to="/admin/products/$productId" params={{ productId: product.id }}>
           {product.name}
         </Link>
