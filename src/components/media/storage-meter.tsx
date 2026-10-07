@@ -1,5 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
-import { HardDrive } from "lucide-react";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { HardDrive, ScanSearch } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -10,8 +10,11 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
+import { can } from "@/lib/auth/actions";
+import { useAuth } from "@/lib/auth/use-auth";
 import { QUOTA_ALERT_RATIO, QUOTA_WARN_RATIO, formatBytes } from "@/lib/media/limits";
-import { getStorageUsage } from "@/lib/media/media.functions";
+import { auditStorage, getStorageUsage } from "@/lib/media/media.functions";
+import type { StorageAudit } from "@/lib/media/types";
 
 /** Query key to refresh after an upload or a deletion. */
 export const STORAGE_USAGE_KEY = ["media-storage"] as const;
@@ -24,6 +27,8 @@ export function StorageMeter({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const auth = useAuth();
+  const audit = useMutation({ mutationFn: () => auditStorage() });
   const query = useQuery({
     queryKey: STORAGE_USAGE_KEY,
     queryFn: () => getStorageUsage(),
@@ -90,6 +95,12 @@ export function StorageMeter({
               </span>
               {note ? <span className="text-argila">{note}</span> : null}
             </div>
+            {usage.reservedBytes > 0 ? (
+              <p className="text-xs text-muted-foreground">
+                Mais {formatBytes(usage.reservedBytes)} reservados por uploads em curso: contam para
+                novos uploads, mas ainda não estão no bucket.
+              </p>
+            ) : null}
           </div>
         ) : (
           <div className="space-y-3 py-2">
@@ -107,7 +118,90 @@ export function StorageMeter({
             </Button>
           </div>
         )}
+
+        {can(auth, "media.delete") ? (
+          <div className="space-y-3 border-t border-border pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm text-muted-foreground">
+                Compara o que a biblioteca regista com o que o bucket tem, objeto a objeto.
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={audit.isPending}
+                onClick={() => audit.mutate()}
+              >
+                <ScanSearch aria-hidden="true" />
+                {audit.isPending ? "A contar…" : "Verificar com o bucket"}
+              </Button>
+            </div>
+            {audit.data?.ok ? (
+              <AuditResult audit={audit.data.audit} />
+            ) : audit.data ? (
+              <p className="text-sm text-destructive" role="alert">
+                {audit.data.message}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
       </DialogContent>
     </Dialog>
+  );
+}
+
+function Row({ label, value, hint }: { label: string; value: string; hint?: string }) {
+  return (
+    <div className="flex flex-wrap items-baseline justify-between gap-x-4 py-2">
+      <dt className="text-foreground">
+        {label}
+        {hint ? <span className="block text-xs text-muted-foreground">{hint}</span> : null}
+      </dt>
+      <dd className="font-medium text-foreground">{value}</dd>
+    </div>
+  );
+}
+
+function AuditResult({ audit }: { audit: StorageAudit }) {
+  const gap = audit.libraryBytes - audit.bucketBytes;
+  return (
+    <div className="space-y-2 text-sm">
+      {audit.truncated ? (
+        <p className="rounded-xl border border-border bg-accent p-3 text-foreground" role="note">
+          O bucket tem muitos objetos: a listagem foi cortada e os totais são um mínimo.
+        </p>
+      ) : null}
+      <dl className="divide-y divide-border">
+        <Row
+          label="O bucket tem"
+          value={formatBytes(audit.bucketBytes)}
+          hint={`${audit.bucketObjects} objetos, contados um a um`}
+        />
+        <Row
+          label="A biblioteca regista"
+          value={formatBytes(audit.libraryBytes)}
+          hint="O valor da barra acima"
+        />
+        <Row
+          label="Diferença"
+          value={`${gap >= 0 ? "+" : "−"}${formatBytes(Math.abs(gap))}`}
+          hint={gap > 0 ? "A biblioteca regista mais do que o bucket tem" : "O bucket tem mais"}
+        />
+        <Row
+          label="Objetos que a biblioteca não conhece"
+          value={`${audit.orphans.objects} (${formatBytes(audit.orphans.bytes)})`}
+          hint="Restos de uploads falhados ou ficheiros copiados à mão: ocupam espaço e não aparecem"
+        />
+        <Row
+          label="Ficheiros registados sem objeto no bucket"
+          value={`${audit.missing.files} (${formatBytes(audit.missing.bytes)})`}
+          hint="Contam para o limite mas não existem: costumam ser ficheiros por copiar do Supabase"
+        />
+        <Row label="Miniaturas ou cópias em falta" value={String(audit.missingCopies)} />
+      </dl>
+      <p className="text-xs text-muted-foreground">
+        O painel da Cloudflare demora a atualizar e arredonda, por isso pode diferir ligeiramente.
+      </p>
+    </div>
   );
 }

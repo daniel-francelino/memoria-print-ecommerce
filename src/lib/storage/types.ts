@@ -39,6 +39,13 @@ export interface ServerStorage {
   download(path: string): Promise<Blob | null>;
   /** A slice of an object (inclusive byte offsets), or `null` when it cannot be read. */
   readRange(path: string, start: number, end: number): Promise<Uint8Array | null>;
+  /**
+   * Every object under a prefix with its size, to check the bucket against the database. `null`
+   * when the provider cannot list, or the listing was cut short (`truncated` says so).
+   */
+  list?(
+    prefix: string,
+  ): Promise<{ objects: { key: string; size: number }[]; truncated: boolean } | null>;
   /** Removes objects; keys that are empty or missing are ignored. */
   remove(paths: (string | null | undefined)[]): Promise<StorageResult>;
 }

@@ -36,6 +36,7 @@ import type {
   MediaItem,
   MediaUsage,
   UploadOutcome,
+  StorageAudit,
   StorageUsage,
   UploadTicket,
   UsageKind,
@@ -58,13 +59,123 @@ export const getStorageUsage = createServerFn({ method: "GET" }).handler(
     if (!caller) return denied;
     const { data: used, error } = await caller.supabase.rpc("media_storage_used");
     if (error) return fail(error, "Não foi possível medir o armazenamento.");
+    const { data: reserved } = await caller.supabase.rpc("media_storage_reserved");
     const { count } = await caller.supabase
       .from("media_assets")
       .select("id", { count: "exact", head: true })
       .neq("status", "deleting");
     return {
       ok: true,
-      usage: { usedBytes: Number(used ?? 0), limitBytes: QUOTA_BYTES, files: count ?? 0 },
+      usage: {
+        usedBytes: Number(used ?? 0),
+        reservedBytes: Number(reserved ?? 0),
+        limitBytes: QUOTA_BYTES,
+        files: count ?? 0,
+      },
+    };
+  },
+);
+
+/** Rows of a query, a thousand at a time (the API never returns more than that in one go). */
+const allRows = async <T>(
+  page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>,
+): Promise<T[] | null> => {
+  const rows: T[] = [];
+  for (let from = 0; from < 50_000; from += 1000) {
+    const { data, error } = await page(from, from + 999);
+    if (error || !data) return null;
+    rows.push(...data);
+    if (data.length < 1000) return rows;
+  }
+  return rows;
+};
+
+/**
+ * Compares the bucket with the library, object by object: what the bucket really holds, what the library says
+ * it holds, objects nothing points to and library files whose object is gone. Read-only; needs `media.delete`.
+ */
+export const auditStorage = createServerFn({ method: "POST" }).handler(
+  async (): Promise<Result<{ audit: StorageAudit }>> => {
+    const caller = await requireActionServer("media.delete");
+    if (!caller) return denied;
+
+    const storage = mediaServerStorage(caller);
+    if (!storage.list) {
+      return { ok: false, message: "Este armazenamento não permite listar os ficheiros." };
+    }
+    const listing = await storage.list("");
+    if (!listing) return { ok: false, message: "Não foi possível listar o bucket." };
+
+    const versions = await allRows<Record<string, unknown>>((from, to) =>
+      caller.supabase
+        .from("media_versions")
+        .select(
+          "id, storage_key, thumb_key, display_key, size_bytes, extra_bytes, media_assets(status)",
+        )
+        .order("id")
+        .range(from, to),
+    );
+    const sessions = await allRows<Record<string, unknown>>((from, to) =>
+      caller.supabase
+        .from("media_upload_sessions")
+        .select("id, storage_key, thumb_key, display_key")
+        .eq("status", "pending")
+        .gt("expires_at", new Date().toISOString())
+        .order("id")
+        .range(from, to),
+    );
+    if (!versions || !sessions)
+      return fail({ message: "audit" }, "Não foi possível ler a biblioteca.");
+
+    const inBucket = new Map(listing.objects.map((object) => [object.key, object.size]));
+    const known = new Set<string>();
+    let libraryBytes = 0;
+    let missingFiles = 0;
+    let missingBytes = 0;
+    let missingCopies = 0;
+    for (const row of versions) {
+      const keys = [row["storage_key"], row["thumb_key"], row["display_key"]] as (string | null)[];
+      for (const key of keys) if (key) known.add(key);
+      const asset = row["media_assets"] as { status?: string } | null;
+      if (asset?.status !== "deleting") {
+        libraryBytes += Number(row["size_bytes"] ?? 0) + Number(row["extra_bytes"] ?? 0);
+      }
+      if (!inBucket.has(row["storage_key"] as string)) {
+        missingFiles += 1;
+        missingBytes += Number(row["size_bytes"] ?? 0);
+      }
+      for (const copy of [row["thumb_key"], row["display_key"]] as (string | null)[]) {
+        if (copy && !inBucket.has(copy)) missingCopies += 1;
+      }
+    }
+    for (const row of sessions) {
+      for (const key of [row["storage_key"], row["thumb_key"], row["display_key"]] as string[]) {
+        known.add(key);
+      }
+    }
+
+    let orphanObjects = 0;
+    let orphanBytes = 0;
+    let bucketBytes = 0;
+    for (const object of listing.objects) {
+      bucketBytes += object.size;
+      if (!known.has(object.key)) {
+        orphanObjects += 1;
+        orphanBytes += object.size;
+      }
+    }
+
+    return {
+      ok: true,
+      audit: {
+        bucketBytes,
+        bucketObjects: listing.objects.length,
+        libraryBytes,
+        orphans: { objects: orphanObjects, bytes: orphanBytes },
+        missing: { files: missingFiles, bytes: missingBytes },
+        missingCopies,
+        truncated: listing.truncated,
+      },
     };
   },
 );
@@ -267,9 +378,11 @@ export const createUploadSessions = createServerFn({ method: "POST" })
     }
 
     const { data: used } = await caller.supabase.rpc("media_storage_used");
+    const { data: reserved } = await caller.supabase.rpc("media_storage_reserved");
+    const taken = Number(used ?? 0) + Number(reserved ?? 0);
     const incoming = data.files.reduce((sum, file) => sum + file.size, 0);
-    if (Number(used ?? 0) + incoming > QUOTA_BYTES) {
-      const free = Math.max(QUOTA_BYTES - Number(used ?? 0), 0);
+    if (taken + incoming > QUOTA_BYTES) {
+      const free = Math.max(QUOTA_BYTES - taken, 0);
       return {
         ok: false,
         message: `Sem espaço suficiente: restam ${formatBytes(free)} dos ${formatBytes(QUOTA_BYTES)} e estes ficheiros ocupam ${formatBytes(incoming)}. Os ficheiros existentes mantêm-se.`,

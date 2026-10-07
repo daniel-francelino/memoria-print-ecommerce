@@ -93,7 +93,31 @@ export type UploadOutcome = {
   title?: string | undefined;
 };
 
-export type StorageUsage = { usedBytes: number; limitBytes: number; files: number };
+export type StorageUsage = {
+  /** Files in the library, with their smaller copies. */
+  usedBytes: number;
+  /** Space promised to uploads still in progress; it counts for new uploads, not as used. */
+  reservedBytes: number;
+  limitBytes: number;
+  files: number;
+};
+
+/** The bucket compared with the database (see `auditStorage`). */
+export type StorageAudit = {
+  /** What the bucket really holds. */
+  bucketBytes: number;
+  bucketObjects: number;
+  /** What the library says it holds (the figure shown and limited). */
+  libraryBytes: number;
+  /** Objects in the bucket that nothing in the library points to. */
+  orphans: { objects: number; bytes: number };
+  /** Files of the library whose original is not in the bucket. */
+  missing: { files: number; bytes: number };
+  /** Files whose thumbnail or display copy is not in the bucket. */
+  missingCopies: number;
+  /** The listing was cut short: the totals are a lower bound. */
+  truncated: boolean;
+};
 
 export type MediaFolder = {
   id: string;

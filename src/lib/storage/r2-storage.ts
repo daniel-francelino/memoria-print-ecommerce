@@ -43,6 +43,15 @@ export const wantsR2 = () => readEnv("STORAGE_PROVIDER") === "r2";
 
 const PUT_SECONDS = 600;
 
+/** The five entities XML escapes in text. */
+const unescapeXml = (text: string) =>
+  text
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&amp;/g, "&");
+
 /** `a/b c` → `a/b%20c`: every segment encoded, slashes kept. */
 const encodeKey = (key: string) => key.split("/").map(encodeURIComponent).join("/");
 
@@ -132,6 +141,34 @@ export const r2ServerStorage = (config: R2Config): ServerStorage => {
         headers: { Range: `bytes=${start}-${end}` },
       });
       return response.ok ? new Uint8Array(await response.arrayBuffer()) : null;
+    },
+
+    async list(prefix) {
+      const objects: { key: string; size: number }[] = [];
+      let token: string | null = null;
+      // 1000 keys per page; stops at 100 pages (100 000 objects) instead of looping for ever.
+      for (let page = 0; page < 100; page += 1) {
+        const url = new URL(base);
+        url.searchParams.set("list-type", "2");
+        url.searchParams.set("max-keys", "1000");
+        if (prefix) url.searchParams.set("prefix", prefix);
+        if (token) url.searchParams.set("continuation-token", token);
+        const response = await client.fetch(url.toString());
+        if (!response.ok) return null;
+        const xml = await response.text();
+        for (const block of xml.match(/<Contents>[\s\S]*?<\/Contents>/g) ?? []) {
+          const key = /<Key>([\s\S]*?)<\/Key>/.exec(block)?.[1];
+          const size = /<Size>(\d+)<\/Size>/.exec(block)?.[1];
+          if (key !== undefined && size !== undefined)
+            objects.push({ key: unescapeXml(key), size: Number(size) });
+        }
+        const next = /<NextContinuationToken>([\s\S]*?)<\/NextContinuationToken>/.exec(xml)?.[1];
+        if (!/<IsTruncated>true<\/IsTruncated>/.test(xml) || !next) {
+          return { objects, truncated: false };
+        }
+        token = unescapeXml(next);
+      }
+      return { objects, truncated: true };
     },
 
     async remove(paths) {
