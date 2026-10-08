@@ -1,5 +1,18 @@
-export type Bucket = "day" | "week" | "month";
-export type Group = "product" | "variant" | "category" | "collection";
+import type { ValueOf } from "@/lib/enums";
+
+export const Bucket = {
+  Day: "day",
+  Week: "week",
+  Month: "month",
+} as const;
+export type Bucket = ValueOf<typeof Bucket>;
+export const Group = {
+  Product: "product",
+  Variant: "variant",
+  Category: "category",
+  Collection: "collection",
+} as const;
+export type Group = ValueOf<typeof Group>;
 
 export type ReportFilters = {
   from: string;
@@ -11,7 +24,12 @@ export type ReportFilters = {
   productId?: string | undefined;
 };
 
-export type CostState = "definitive" | "estimated" | "pending";
+export const CostState = {
+  Definitive: "definitive",
+  Estimated: "estimated",
+  Pending: "pending",
+} as const;
+export type CostState = ValueOf<typeof CostState>;
 
 export type Overview = {
   version: string;

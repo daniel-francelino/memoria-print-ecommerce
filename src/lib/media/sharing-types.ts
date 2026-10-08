@@ -1,3 +1,5 @@
+import type { ValueOf } from "@/lib/enums";
+
 /** Types of virtual folders and share links (see docs/partilha-multimedia.md). */
 
 export type VirtualFolder = {
@@ -11,8 +13,18 @@ export type VirtualFolder = {
   assetCount: number;
 };
 
-export type ShareKind = "asset" | "folder" | "virtual_folder";
-export type ShareStatus = "active" | "revoked" | "target_deleted";
+export const ShareKind = {
+  Asset: "asset",
+  Folder: "folder",
+  VirtualFolder: "virtual_folder",
+} as const;
+export type ShareKind = ValueOf<typeof ShareKind>;
+export const ShareStatus = {
+  Active: "active",
+  Revoked: "revoked",
+  TargetDeleted: "target_deleted",
+} as const;
+export type ShareStatus = ValueOf<typeof ShareStatus>;
 
 /** A share link as the backoffice lists it. */
 export type ShareSummary = {
@@ -36,7 +48,14 @@ export type ShareSummary = {
 };
 
 /** What a link can be used for right now, from its status, expiry and download limit. */
-export type ShareState = "active" | "expired" | "exhausted" | "revoked" | "unavailable";
+export const ShareState = {
+  Active: "active",
+  Expired: "expired",
+  Exhausted: "exhausted",
+  Revoked: "revoked",
+  Unavailable: "unavailable",
+} as const;
+export type ShareState = ValueOf<typeof ShareState>;
 
 export const shareStateOf = (share: ShareSummary, now = Date.now()): ShareState => {
   if (share.status === "revoked") return "revoked";
@@ -74,18 +93,20 @@ export const shareUrlOf = (origin: string, token: string) => `${origin}/s/${toke
 // Public side -----------------------------------------------------------------------------------
 
 /** Why a link cannot be used (or `ok`). Mirrors what the database answers. */
-export type PublicShareState =
-  | "ok"
-  | "not_found"
-  | "revoked"
-  | "unavailable"
-  | "expired"
-  | "locked"
-  | "exhausted"
-  | "password_required"
-  | "password_wrong"
-  | "download_disabled"
-  | "unconfigured";
+export const PublicShareState = {
+  Ok: "ok",
+  NotFound: "not_found",
+  Revoked: "revoked",
+  Unavailable: "unavailable",
+  Expired: "expired",
+  Locked: "locked",
+  Exhausted: "exhausted",
+  PasswordRequired: "password_required",
+  PasswordWrong: "password_wrong",
+  DownloadDisabled: "download_disabled",
+  Unconfigured: "unconfigured",
+} as const;
+export type PublicShareState = ValueOf<typeof PublicShareState>;
 
 export const publicStateMessages: Record<
   Exclude<PublicShareState, "ok" | "password_required" | "password_wrong" | "download_disabled">,

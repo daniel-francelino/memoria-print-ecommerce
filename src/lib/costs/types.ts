@@ -1,5 +1,13 @@
-export type ExpenseNature =
-  "stock_purchase" | "direct_production" | "general" | "fair" | "sale_delivery";
+import type { ValueOf } from "@/lib/enums";
+
+export const ExpenseNature = {
+  StockPurchase: "stock_purchase",
+  DirectProduction: "direct_production",
+  General: "general",
+  Fair: "fair",
+  SaleDelivery: "sale_delivery",
+} as const;
+export type ExpenseNature = ValueOf<typeof ExpenseNature>;
 export const expenseNatureLabels: Record<ExpenseNature, string> = {
   stock_purchase: "Aquisição de stock",
   direct_production: "Produção direta",
@@ -8,21 +16,38 @@ export const expenseNatureLabels: Record<ExpenseNature, string> = {
   sale_delivery: "Venda / entrega",
 };
 
-export type ExpenseStatus = "draft" | "confirmed" | "voided";
+export const ExpenseStatus = {
+  Draft: "draft",
+  Confirmed: "confirmed",
+  Voided: "voided",
+} as const;
+export type ExpenseStatus = ValueOf<typeof ExpenseStatus>;
 export const expenseStatusLabels: Record<ExpenseStatus, string> = {
   draft: "Rascunho",
   confirmed: "Confirmada",
   voided: "Anulada",
 };
 
-export type Settlement = "unpaid" | "partial" | "paid";
+export const Settlement = {
+  Unpaid: "unpaid",
+  Partial: "partial",
+  Paid: "paid",
+} as const;
+export type Settlement = ValueOf<typeof Settlement>;
 export const settlementLabels: Record<Settlement, string> = {
   unpaid: "Por pagar",
   partial: "Parcial",
   paid: "Paga",
 };
 
-export type CostComponent = "material" | "external" | "packaging" | "labor" | "other";
+export const CostComponent = {
+  Material: "material",
+  External: "external",
+  Packaging: "packaging",
+  Labor: "labor",
+  Other: "other",
+} as const;
+export type CostComponent = ValueOf<typeof CostComponent>;
 export const costComponentLabels: Record<CostComponent, string> = {
   material: "Material",
   external: "Produção externa",
@@ -75,7 +100,13 @@ export type ExpenseDetail = Expense & {
   payments: ExpensePayment[];
 };
 
-export type CostQuality = "missing" | "estimated" | "partial" | "actual";
+export const CostQuality = {
+  Missing: "missing",
+  Estimated: "estimated",
+  Partial: "partial",
+  Actual: "actual",
+} as const;
+export type CostQuality = ValueOf<typeof CostQuality>;
 
 export type OrderCostSummary = {
   orderId: string;

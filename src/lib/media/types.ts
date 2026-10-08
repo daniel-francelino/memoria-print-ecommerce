@@ -1,7 +1,18 @@
 import type { UploadTarget } from "@/lib/storage";
 
-export type MediaStatus = "active" | "archived" | "deleting";
-export type UsageKind = "product" | "collection" | "variant";
+import type { ValueOf } from "@/lib/enums";
+export const MediaStatus = {
+  Active: "active",
+  Archived: "archived",
+  Deleting: "deleting",
+} as const;
+export type MediaStatus = ValueOf<typeof MediaStatus>;
+export const UsageKind = {
+  Product: "product",
+  Collection: "collection",
+  Variant: "variant",
+} as const;
+export type UsageKind = ValueOf<typeof UsageKind>;
 
 export const mediaStatusLabels: Record<MediaStatus, string> = {
   active: "Ativo",

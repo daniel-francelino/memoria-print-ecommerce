@@ -1,6 +1,11 @@
 import { z } from "zod";
 
-export type SortDirection = "asc" | "desc";
+import type { ValueOf } from "@/lib/enums";
+export const SortDirection = {
+  Asc: "asc",
+  Desc: "desc",
+} as const;
+export type SortDirection = ValueOf<typeof SortDirection>;
 
 /** Sort requested by a list: the column key plus a direction. `null` means the default order. */
 export type ListSort = { key: string; dir: SortDirection } | null;

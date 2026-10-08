@@ -1,3 +1,5 @@
+import type { ValueOf } from "@/lib/enums";
+
 /**
  * Date arithmetic on plain `YYYY-MM-DD` strings (the calendar works with local dates, never with
  * instants, so a clock change cannot move an event to another day).
@@ -35,7 +37,13 @@ export const daysBetween = (from: string, to: string) =>
 export const eachDay = (from: string, to: string) =>
   Array.from({ length: daysBetween(from, to) + 1 }, (_, index) => addDays(from, index));
 
-export type CalendarView = "month" | "week" | "day" | "agenda";
+export const CalendarView = {
+  Month: "month",
+  Week: "week",
+  Day: "day",
+  Agenda: "agenda",
+} as const;
+export type CalendarView = ValueOf<typeof CalendarView>;
 export const AGENDA_DAYS = 30;
 
 /** The dates the grid of a view shows (the month view includes the days of the neighbour months). */

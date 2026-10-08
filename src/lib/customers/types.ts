@@ -1,4 +1,10 @@
-export type CustomerStatus = "active" | "archived";
+import type { ValueOf } from "@/lib/enums";
+
+export const CustomerStatus = {
+  Active: "active",
+  Archived: "archived",
+} as const;
+export type CustomerStatus = ValueOf<typeof CustomerStatus>;
 
 export const customerStatusLabels: Record<CustomerStatus, string> = {
   active: "Ativo",

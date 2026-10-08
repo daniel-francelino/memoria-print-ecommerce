@@ -1,15 +1,25 @@
-export type EventKind =
-  | "order_due"
-  | "order_task"
-  | "fair"
-  | "fair_setup"
-  | "fair_deadline"
-  | "fair_task"
-  | "installment"
-  | "purchase_arrival"
-  | "appointment";
+import type { ValueOf } from "@/lib/enums";
 
-export type EventStatus = "planned" | "done" | "cancelled" | "tentative";
+export const EventKind = {
+  OrderDue: "order_due",
+  OrderTask: "order_task",
+  Fair: "fair",
+  FairSetup: "fair_setup",
+  FairDeadline: "fair_deadline",
+  FairTask: "fair_task",
+  Installment: "installment",
+  PurchaseArrival: "purchase_arrival",
+  Appointment: "appointment",
+} as const;
+export type EventKind = ValueOf<typeof EventKind>;
+
+export const EventStatus = {
+  Planned: "planned",
+  Done: "done",
+  Cancelled: "cancelled",
+  Tentative: "tentative",
+} as const;
+export type EventStatus = ValueOf<typeof EventStatus>;
 
 export const eventStatusLabels: Record<EventStatus, string> = {
   planned: "Planeado",

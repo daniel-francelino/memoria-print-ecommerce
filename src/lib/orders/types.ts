@@ -1,5 +1,15 @@
-export type OrderStatus =
-  "draft" | "confirmed" | "in_progress" | "ready" | "delivering" | "completed" | "cancelled";
+import type { ValueOf } from "@/lib/enums";
+
+export const OrderStatus = {
+  Draft: "draft",
+  Confirmed: "confirmed",
+  InProgress: "in_progress",
+  Ready: "ready",
+  Delivering: "delivering",
+  Completed: "completed",
+  Cancelled: "cancelled",
+} as const;
+export type OrderStatus = ValueOf<typeof OrderStatus>;
 
 export const orderStatusLabels: Record<OrderStatus, string> = {
   draft: "Rascunho",
@@ -11,7 +21,14 @@ export const orderStatusLabels: Record<OrderStatus, string> = {
   cancelled: "Cancelada",
 };
 
-export type Channel = "direct" | "fair" | "site" | "social" | "other";
+export const Channel = {
+  Direct: "direct",
+  Fair: "fair",
+  Site: "site",
+  Social: "social",
+  Other: "other",
+} as const;
+export type Channel = ValueOf<typeof Channel>;
 export const channelLabels: Record<Channel, string> = {
   direct: "Direto",
   fair: "Feira",
@@ -20,22 +37,42 @@ export const channelLabels: Record<Channel, string> = {
   other: "Outro",
 };
 
-export type Priority = "normal" | "high";
+export const Priority = {
+  Normal: "normal",
+  High: "high",
+} as const;
+export type Priority = ValueOf<typeof Priority>;
 export const priorityLabels: Record<Priority, string> = { normal: "Normal", high: "Alta" };
 
-export type DeliveryMethod = "pickup" | "shipping";
+export const DeliveryMethod = {
+  Pickup: "pickup",
+  Shipping: "shipping",
+} as const;
+export type DeliveryMethod = ValueOf<typeof DeliveryMethod>;
 export const deliveryMethodLabels: Record<DeliveryMethod, string> = {
   pickup: "Recolha",
   shipping: "Envio",
 };
 
-export type PaymentTerms = "on_delivery" | "deferred";
+export const PaymentTerms = {
+  OnDelivery: "on_delivery",
+  Deferred: "deferred",
+} as const;
+export type PaymentTerms = ValueOf<typeof PaymentTerms>;
 export const paymentTermsLabels: Record<PaymentTerms, string> = {
   on_delivery: "Pagamento na entrega",
   deferred: "A prazo (acordado)",
 };
 
-export type Stage = "pending" | "briefing" | "creation" | "approval" | "production" | "preparation";
+export const Stage = {
+  Pending: "pending",
+  Briefing: "briefing",
+  Creation: "creation",
+  Approval: "approval",
+  Production: "production",
+  Preparation: "preparation",
+} as const;
+export type Stage = ValueOf<typeof Stage>;
 export const stageLabels: Record<Stage, string> = {
   pending: "Por iniciar",
   briefing: "Briefing",
@@ -45,7 +82,12 @@ export const stageLabels: Record<Stage, string> = {
   preparation: "Preparação",
 };
 
-export type TaskStatus = "todo" | "doing" | "done";
+export const TaskStatus = {
+  Todo: "todo",
+  Doing: "doing",
+  Done: "done",
+} as const;
+export type TaskStatus = ValueOf<typeof TaskStatus>;
 export const taskStatusLabels: Record<TaskStatus, string> = {
   todo: "Por fazer",
   doing: "Em curso",

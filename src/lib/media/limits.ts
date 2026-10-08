@@ -1,3 +1,5 @@
+import type { ValueOf } from "@/lib/enums";
+
 /** Upload rules, in one place (see docs/biblioteca-multimedia.md). Checked on client and server. */
 export const IMAGE_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 export type ImageMime = (typeof IMAGE_MIME_TYPES)[number];
@@ -46,7 +48,11 @@ export const maxBytesFor = (mime: string) =>
   isDocumentMime(mime) ? MAX_DOCUMENT_BYTES : MAX_FILE_BYTES;
 
 /** What the library can be filtered by. */
-export type MediaKind = "image" | "document";
+export const MediaKind = {
+  Image: "image",
+  Document: "document",
+} as const;
+export type MediaKind = ValueOf<typeof MediaKind>;
 
 /** The file types that belong to these kinds. */
 export const mimesForKinds = (kinds: readonly MediaKind[]): string[] => [

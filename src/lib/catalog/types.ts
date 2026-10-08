@@ -1,8 +1,32 @@
-export type ActiveStatus = "active" | "inactive";
-export type CollectionStatus = "draft" | "active" | "archived";
-export type ProductStatus = "draft" | "active" | "archived";
-export type Offer = "authorial" | "custom";
-export type Supply = "stock" | "made_to_order";
+import type { ValueOf } from "@/lib/enums";
+
+export const ActiveStatus = {
+  Active: "active",
+  Inactive: "inactive",
+} as const;
+export type ActiveStatus = ValueOf<typeof ActiveStatus>;
+export const CollectionStatus = {
+  Draft: "draft",
+  Active: "active",
+  Archived: "archived",
+} as const;
+export type CollectionStatus = ValueOf<typeof CollectionStatus>;
+export const ProductStatus = {
+  Draft: "draft",
+  Active: "active",
+  Archived: "archived",
+} as const;
+export type ProductStatus = ValueOf<typeof ProductStatus>;
+export const Offer = {
+  Authorial: "authorial",
+  Custom: "custom",
+} as const;
+export type Offer = ValueOf<typeof Offer>;
+export const Supply = {
+  Stock: "stock",
+  MadeToOrder: "made_to_order",
+} as const;
+export type Supply = ValueOf<typeof Supply>;
 
 export const activeStatusLabels: Record<ActiveStatus, string> = {
   active: "Ativa",

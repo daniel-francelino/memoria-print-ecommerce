@@ -1,4 +1,14 @@
-export type SupplierKind = "printer" | "stationery" | "textile" | "packaging" | "online" | "other";
+import type { ValueOf } from "@/lib/enums";
+
+export const SupplierKind = {
+  Printer: "printer",
+  Stationery: "stationery",
+  Textile: "textile",
+  Packaging: "packaging",
+  Online: "online",
+  Other: "other",
+} as const;
+export type SupplierKind = ValueOf<typeof SupplierKind>;
 export const supplierKindLabels: Record<SupplierKind, string> = {
   printer: "Gráfica",
   stationery: "Papelaria",
@@ -8,7 +18,11 @@ export const supplierKindLabels: Record<SupplierKind, string> = {
   other: "Outro",
 };
 
-export type SupplierStatus = "active" | "inactive";
+export const SupplierStatus = {
+  Active: "active",
+  Inactive: "inactive",
+} as const;
+export type SupplierStatus = ValueOf<typeof SupplierStatus>;
 export const supplierStatusLabels: Record<SupplierStatus, string> = {
   active: "Ativo",
   inactive: "Inativo",
@@ -72,7 +86,14 @@ export type PurchasableItem = {
   suppliers: SupplierItem[];
 };
 
-export type PurchaseState = "draft" | "ordered" | "partial" | "received" | "cancelled";
+export const PurchaseState = {
+  Draft: "draft",
+  Ordered: "ordered",
+  Partial: "partial",
+  Received: "received",
+  Cancelled: "cancelled",
+} as const;
+export type PurchaseState = ValueOf<typeof PurchaseState>;
 export const purchaseStateLabels: Record<PurchaseState, string> = {
   draft: "Rascunho",
   ordered: "Pedida",
@@ -81,7 +102,14 @@ export const purchaseStateLabels: Record<PurchaseState, string> = {
   cancelled: "Cancelada",
 };
 
-export type PlacedVia = "shop" | "phone" | "email" | "online" | "other";
+export const PlacedVia = {
+  Shop: "shop",
+  Phone: "phone",
+  Email: "email",
+  Online: "online",
+  Other: "other",
+} as const;
+export type PlacedVia = ValueOf<typeof PlacedVia>;
 export const placedViaLabels: Record<PlacedVia, string> = {
   shop: "Na loja",
   phone: "Telefone",

@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import type { ValueOf } from "@/lib/enums";
 /**
  * Situations the dashboard counts and the lists can be narrowed to. The database defines each one once
  * (`dashboard_focus_ids`), so a card's number is always the total of the list it opens.
@@ -37,15 +38,17 @@ export const expenseFocusLabels: Record<ExpenseFocus, string> = {
 };
 
 /** Kind understood by `dashboard_focus_ids`. */
-export type FocusKind =
-  | "orders_overdue"
-  | "orders_blocked"
-  | "orders_approval"
-  | "orders_stale"
-  | "expenses_stale"
-  | "fairs_balance"
-  | "fairs_packing"
-  | "purchases_late";
+export const FocusKind = {
+  OrdersOverdue: "orders_overdue",
+  OrdersBlocked: "orders_blocked",
+  OrdersApproval: "orders_approval",
+  OrdersStale: "orders_stale",
+  ExpensesStale: "expenses_stale",
+  FairsBalance: "fairs_balance",
+  FairsPacking: "fairs_packing",
+  PurchasesLate: "purchases_late",
+} as const;
+export type FocusKind = ValueOf<typeof FocusKind>;
 
 type Rpc = {
   rpc: (

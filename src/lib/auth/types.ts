@@ -1,4 +1,12 @@
-export type AccountStatus = "pending" | "approved" | "rejected" | "suspended";
+import type { ValueOf } from "@/lib/enums";
+
+export const AccountStatus = {
+  Pending: "pending",
+  Approved: "approved",
+  Rejected: "rejected",
+  Suspended: "suspended",
+} as const;
+export type AccountStatus = ValueOf<typeof AccountStatus>;
 
 export const statusLabels: Record<AccountStatus, string> = {
   pending: "Pendente",

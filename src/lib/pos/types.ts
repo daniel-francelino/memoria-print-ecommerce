@@ -1,4 +1,10 @@
-export type PosSessionStatus = "open" | "closed";
+import type { ValueOf } from "@/lib/enums";
+
+export const PosSessionStatus = {
+  Open: "open",
+  Closed: "closed",
+} as const;
+export type PosSessionStatus = ValueOf<typeof PosSessionStatus>;
 
 export type PosSession = {
   id: string;

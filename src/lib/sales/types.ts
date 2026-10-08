@@ -1,4 +1,10 @@
-export type SaleStatus = "confirmed" | "voided";
+import type { ValueOf } from "@/lib/enums";
+
+export const SaleStatus = {
+  Confirmed: "confirmed",
+  Voided: "voided",
+} as const;
+export type SaleStatus = ValueOf<typeof SaleStatus>;
 export const saleStatusLabels: Record<SaleStatus, string> = {
   confirmed: "Confirmada",
   voided: "Anulada",

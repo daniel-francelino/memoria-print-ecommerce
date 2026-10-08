@@ -1,4 +1,13 @@
-export type PaymentMethod = "cash" | "mbway" | "transfer" | "card" | "other";
+import type { ValueOf } from "@/lib/enums";
+
+export const PaymentMethod = {
+  Cash: "cash",
+  Mbway: "mbway",
+  Transfer: "transfer",
+  Card: "card",
+  Other: "other",
+} as const;
+export type PaymentMethod = ValueOf<typeof PaymentMethod>;
 export const paymentMethodLabels: Record<PaymentMethod, string> = {
   cash: "Numerário",
   mbway: "MB Way",
@@ -7,7 +16,14 @@ export const paymentMethodLabels: Record<PaymentMethod, string> = {
   other: "Outro",
 };
 
-export type ReceivableStatus = "pending" | "partial" | "paid" | "no_amount" | "refund_pending";
+export const ReceivableStatus = {
+  Pending: "pending",
+  Partial: "partial",
+  Paid: "paid",
+  NoAmount: "no_amount",
+  RefundPending: "refund_pending",
+} as const;
+export type ReceivableStatus = ValueOf<typeof ReceivableStatus>;
 export const receivableStatusLabels: Record<ReceivableStatus, string> = {
   pending: "Pendente",
   partial: "Parcial",
@@ -45,7 +61,12 @@ export const installmentLabels: Record<Installment["label"], string> = {
   other: "Prestação",
 };
 
-export type PaymentKind = "receipt" | "refund" | "reversal";
+export const PaymentKind = {
+  Receipt: "receipt",
+  Refund: "refund",
+  Reversal: "reversal",
+} as const;
+export type PaymentKind = ValueOf<typeof PaymentKind>;
 export const paymentKindLabels: Record<PaymentKind, string> = {
   receipt: "Recebimento",
   refund: "Reembolso",

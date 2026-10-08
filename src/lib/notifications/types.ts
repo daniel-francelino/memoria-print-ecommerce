@@ -1,5 +1,17 @@
-export type NotificationSeverity = "info" | "warning" | "urgent";
-export type NotificationFilter = "all" | "unread" | "snoozed";
+import type { ValueOf } from "@/lib/enums";
+
+export const NotificationSeverity = {
+  Info: "info",
+  Warning: "warning",
+  Urgent: "urgent",
+} as const;
+export type NotificationSeverity = ValueOf<typeof NotificationSeverity>;
+export const NotificationFilter = {
+  All: "all",
+  Unread: "unread",
+  Snoozed: "snoozed",
+} as const;
+export type NotificationFilter = ValueOf<typeof NotificationFilter>;
 
 export type NotificationItem = {
   id: string;

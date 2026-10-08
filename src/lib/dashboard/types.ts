@@ -1,3 +1,5 @@
+import type { ValueOf } from "@/lib/enums";
+
 /** Counters of what needs attention. A missing key means the person cannot see that module. */
 export type Attention = {
   ordersOverdue?: number;
@@ -16,7 +18,14 @@ export type Attention = {
   generatedAt: string;
 };
 
-export type WeekKind = "order_due" | "fair" | "fair_task" | "installment" | "purchase_arrival";
+export const WeekKind = {
+  OrderDue: "order_due",
+  Fair: "fair",
+  FairTask: "fair_task",
+  Installment: "installment",
+  PurchaseArrival: "purchase_arrival",
+} as const;
+export type WeekKind = ValueOf<typeof WeekKind>;
 
 export type WeekItem = {
   kind: WeekKind;
@@ -30,7 +39,13 @@ export type WeekItem = {
 
 export type Week = { items: WeekItem[]; total: number; generatedAt: string };
 
-export type PipelineStatus = "confirmed" | "in_progress" | "ready" | "delivering";
+export const PipelineStatus = {
+  Confirmed: "confirmed",
+  InProgress: "in_progress",
+  Ready: "ready",
+  Delivering: "delivering",
+} as const;
+export type PipelineStatus = ValueOf<typeof PipelineStatus>;
 
 export type Pipeline = {
   /** Open orders by state; absent without orders.view. */

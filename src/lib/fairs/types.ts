@@ -1,4 +1,14 @@
-export type FairStatus = "evaluating" | "applied" | "confirmed" | "held" | "cancelled" | "rejected";
+import type { ValueOf } from "@/lib/enums";
+
+export const FairStatus = {
+  Evaluating: "evaluating",
+  Applied: "applied",
+  Confirmed: "confirmed",
+  Held: "held",
+  Cancelled: "cancelled",
+  Rejected: "rejected",
+} as const;
+export type FairStatus = ValueOf<typeof FairStatus>;
 export const fairStatusLabels: Record<FairStatus, string> = {
   evaluating: "Em avaliação",
   applied: "Candidatura enviada",
@@ -8,7 +18,12 @@ export const fairStatusLabels: Record<FairStatus, string> = {
   rejected: "Recusada",
 };
 
-export type FairKind = "fair" | "market" | "other";
+export const FairKind = {
+  Fair: "fair",
+  Market: "market",
+  Other: "other",
+} as const;
+export type FairKind = ValueOf<typeof FairKind>;
 export const fairKindLabels: Record<FairKind, string> = {
   fair: "Feira",
   market: "Mercado",
