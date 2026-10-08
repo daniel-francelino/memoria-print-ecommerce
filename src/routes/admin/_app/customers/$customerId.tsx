@@ -22,6 +22,7 @@ import {
 import { formatDate, formatMoney } from "@/lib/format";
 import { orderStatusLabels, type OrderStatus } from "@/lib/orders/types";
 import { listCustomerSales } from "@/lib/sales/sales.functions";
+import { SaleStatus } from "@/lib/sales/types";
 
 export const Route = createFileRoute("/admin/_app/customers/$customerId")({
   head: adminHead("Cliente"),
@@ -211,7 +212,7 @@ function Purchases({ customerId }: { customerId: string }) {
                 <Link to="/admin/sales/$saleId" params={{ saleId: sale.id }} className={rowClass}>
                   <span className="text-foreground">
                     {sale.number} · {formatDate(sale.saleDate)}
-                    {sale.status === "voided" ? " · anulada" : ""}
+                    {sale.status === SaleStatus.Voided ? " · anulada" : ""}
                   </span>
                   <span className="text-muted-foreground">
                     {formatMoney(sale.totalCents - sale.returnedCents)}

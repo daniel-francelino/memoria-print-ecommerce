@@ -13,7 +13,7 @@ import {
 import { formatDateTime, formatMoney } from "@/lib/format";
 import { paymentMethodLabels, type PaymentMethod } from "@/lib/payments/types";
 import type { PosSale } from "@/lib/pos/types";
-import { lineNetCents, type SaleDetail } from "@/lib/sales/types";
+import { lineNetCents, type SaleDetail, SaleStatus } from "@/lib/sales/types";
 
 export const RECEIPT_NOTICE = "Documento interno sem valor fiscal.";
 
@@ -130,7 +130,7 @@ export function PosReceipt({
               ) : null}
             </dl>
 
-            {sale.status === "voided" ? (
+            {sale.status === SaleStatus.Voided ? (
               <p className="text-center font-medium text-terracota">Venda anulada</p>
             ) : null}
             <p className="text-center text-xs text-muted-foreground">{RECEIPT_NOTICE}</p>

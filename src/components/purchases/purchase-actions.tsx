@@ -27,6 +27,7 @@ import {
   setPurchaseExpected,
 } from "@/lib/purchases/purchases.functions";
 import type { PurchaseDetail } from "@/lib/purchases/types";
+import { PurchaseState } from "@/lib/purchases/types";
 
 /**
  * Header buttons of a purchase: order a draft, record what arrived, change the expected date,
@@ -41,8 +42,9 @@ export function PurchaseActions({ purchase }: { purchase: PurchaseDetail }) {
   const [moving, setMoving] = useState(false);
 
   const manage = can(auth, "supply.manage");
-  const draft = purchase.state === "draft";
-  const waiting = purchase.state === "ordered" || purchase.state === "partial";
+  const draft = purchase.state === PurchaseState.Draft;
+  const waiting =
+    purchase.state === PurchaseState.Ordered || purchase.state === PurchaseState.Partial;
   const hasReceipts = purchase.receipts.some((receipt) => !receipt.reversed);
 
   return (

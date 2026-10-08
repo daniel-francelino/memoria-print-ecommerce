@@ -23,6 +23,7 @@ import {
   updateCollectionSchema,
 } from "./schemas";
 import type { Collection, CollectionStatus, ProductRef } from "./types";
+import { ALL } from "@/lib/enums";
 
 const countOf = (value: unknown) => {
   const first = Array.isArray(value) ? (value[0] as { count?: number } | undefined) : undefined;
@@ -58,7 +59,7 @@ export const listCollections = createServerFn({ method: "GET" })
       })
       .range(from, to);
 
-    if (data.status !== "all") query = query.eq("status", data.status);
+    if (data.status !== ALL) query = query.eq("status", data.status);
     query = applySort(query, data, {
       name: "name",
       launchDate: "launch_date",

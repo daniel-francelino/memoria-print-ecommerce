@@ -120,13 +120,15 @@ function SharePage() {
             text="Verifique a ligação à internet e tente de novo."
             action={<Button onClick={() => void query.refetch()}>Tentar novamente</Button>}
           />
-        ) : data.state === "ok" ? (
+        ) : data.state === PublicShareState.Ok ? (
           <ShareContent token={token} view={data.view} folder={folder} />
-        ) : data.state === "password_required" ? (
+        ) : data.state === PublicShareState.PasswordRequired ? (
           <PasswordGate token={token} onUnlocked={refresh} />
-        ) : data.state === "download_disabled" ? null : (
+        ) : data.state === PublicShareState.DownloadDisabled ? null : (
           <Notice
-            {...publicStateMessages[data.state === "password_wrong" ? "not_found" : data.state]}
+            {...publicStateMessages[
+              data.state === PublicShareState.PasswordWrong ? "not_found" : data.state
+            ]}
           />
         )}
       </main>
@@ -169,18 +171,18 @@ function PasswordGate({ token, onUnlocked }: { token: string; onUnlocked: () => 
     setError(null);
     try {
       const result = await unlockShare({ data: { token, password } });
-      if (result.state === "ok") {
+      if (result.state === PublicShareState.Ok) {
         await onUnlocked();
         return;
       }
       setError(
-        result.state === "password_wrong"
+        result.state === PublicShareState.PasswordWrong
           ? "Palavra-passe errada."
-          : result.state === "locked"
+          : result.state === PublicShareState.Locked
             ? "Demasiadas tentativas. Tente de novo dentro de 15 minutos."
-            : result.state === "expired"
+            : result.state === PublicShareState.Expired
               ? "Esta ligação expirou."
-              : result.state === "revoked"
+              : result.state === PublicShareState.Revoked
                 ? "Esta ligação foi retirada."
                 : "Não foi possível abrir a ligação.",
       );
@@ -246,7 +248,7 @@ function ShareContent({
     if (tab) tab.opener = null;
     try {
       const result = await getShareFileLink({ data: { token, assetId: file.assetId, mode } });
-      if (result.state !== "ok") {
+      if (result.state !== PublicShareState.Ok) {
         tab?.close();
         setMessage(failureText(result.state));
         return;
@@ -275,7 +277,7 @@ function ShareContent({
     setBusy("zip");
     try {
       const result = await getShareZip({ data: { token, ...(folder ? { folder } : {}) } });
-      if (result.state !== "ok") {
+      if (result.state !== PublicShareState.Ok) {
         setMessage(failureText(result.state));
         return;
       }

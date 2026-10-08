@@ -72,7 +72,7 @@ export const openShare = createServerFn({ method: "GET" })
       p_record: data.record ?? false,
     });
     if (!raw) return { state: PublicShareState.Unconfigured };
-    if (raw.state !== "ok") return { state: raw.state };
+    if (raw.state !== PublicShareState.Ok) return { state: raw.state };
 
     const share = raw["share"] as {
       kind: ShareKind;
@@ -131,7 +131,7 @@ export const unlockShare = createServerFn({ method: "POST" })
     if (!raw) return { state: PublicShareState.Unconfigured };
 
     const grant = raw["grant"];
-    if (raw.state === "ok" && typeof grant === "string") {
+    if (raw.state === PublicShareState.Ok && typeof grant === "string") {
       setCookie(cookieName(data.token), grant, {
         httpOnly: true,
         sameSite: "lax",
@@ -160,7 +160,7 @@ export const getShareFileLink = createServerFn({ method: "POST" })
       p_download: data.mode === "download",
     });
     if (!raw) return { state: PublicShareState.Unconfigured };
-    if (raw.state !== "ok") return { state: raw.state };
+    if (raw.state !== PublicShareState.Ok) return { state: raw.state };
 
     const file = raw["file"] as {
       title: string;
@@ -206,7 +206,7 @@ export const getShareZip = createServerFn({ method: "POST" })
       { p_token: data.token, p_grant: grantOf(data.token), p_folder: data.folder ?? null },
     );
     if (!raw) return { state: "unconfigured" };
-    if (raw.state !== "ok") return { state: raw.state } as ShareZipResult;
+    if (raw.state !== PublicShareState.Ok) return { state: raw.state } as ShareZipResult;
 
     const files = raw["files"] as (Omit<RawFile, "assetId" | "thumbKey" | "displayKey"> & {
       path: string;

@@ -37,6 +37,7 @@ import type {
   TaskStatus,
   VariantChoice,
 } from "./types";
+import { ALL } from "@/lib/enums";
 
 type Caller = NonNullable<Awaited<ReturnType<typeof requireActionServer>>>;
 
@@ -111,7 +112,7 @@ export const listOrders = createServerFn({ method: "GET" })
 
     if (data.status === "open") {
       query = query.in("status", ["confirmed", "in_progress", "ready", "delivering"]);
-    } else if (data.status !== "all") {
+    } else if (data.status !== ALL) {
       query = query.eq("status", data.status);
     }
     if (data.responsibleId) query = query.eq("responsible_id", data.responsibleId);

@@ -30,6 +30,7 @@ import { getCalendarEvents } from "@/lib/calendar/calendar.functions";
 import { addDays, eachDay, periodTitle, rangeOf, shift, CalendarView } from "@/lib/calendar/dates";
 import type { CalendarEvent } from "@/lib/calendar/types";
 import { todayLisbon } from "@/lib/reports/dates";
+import { EventStatus } from "@/lib/calendar/types";
 
 const VIEWS: CalendarView[] = [
   CalendarView.Month,
@@ -122,11 +123,11 @@ function CalendarPage() {
     queryKey: ["calendar", "late", today],
     queryFn: () =>
       getCalendarEvents({ data: { from: addDays(today, -90), to: addDays(today, -1) } }),
-    enabled: view === "agenda",
+    enabled: view === CalendarView.Agenda,
   });
 
   useEffect(() => {
-    if (!search.view && defaultView !== "month") {
+    if (!search.view && defaultView !== CalendarView.Month) {
       void navigate({ search: (previous) => ({ ...previous, view: defaultView }), replace: true });
     }
   }, [defaultView, navigate, search.view]);
@@ -159,7 +160,10 @@ function CalendarPage() {
     events.filter(
       (event) =>
         activeGroups.has(eventKinds[event.kind].group) &&
-        !(search.hideDone && (event.status === "done" || event.status === "cancelled")),
+        !(
+          search.hideDone &&
+          (event.status === EventStatus.Done || event.status === EventStatus.Cancelled)
+        ),
     );
   const events = query.data?.ok ? visible(query.data.period.events) : [];
   const late = lateQuery.data?.ok
@@ -286,7 +290,7 @@ function CalendarPage() {
                   período mais curto ou filtre por tipo.
                 </p>
               ) : null}
-              {view === "month" ? (
+              {view === CalendarView.Month ? (
                 <MonthGrid
                   from={from}
                   to={to}
@@ -297,7 +301,7 @@ function CalendarPage() {
                   onOpenDay={(day) => go({ view: "day", date: day })}
                   onCreate={create ? (day) => create(day) : undefined}
                 />
-              ) : view === "agenda" ? (
+              ) : view === CalendarView.Agenda ? (
                 <AgendaList
                   from={from}
                   to={to}

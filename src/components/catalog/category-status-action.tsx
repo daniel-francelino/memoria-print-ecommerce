@@ -14,7 +14,7 @@ export function CategoryStatusAction({ category }: { category: CategoryDetail })
   const auth = useAuth();
   const router = useRouter();
   const action = useServerAction();
-  const inactive = category.status === "inactive";
+  const inactive = category.status === ActiveStatus.Inactive;
   const existing = category.productCount
     ? `Os ${category.productCount} produtos existentes mantêm-se.`
     : "Os produtos existentes mantêm-se.";

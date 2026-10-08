@@ -28,7 +28,7 @@ export const useListState = <S extends string>(initialStatus: S) => {
       setSort((current) =>
         current?.key !== key
           ? { key, dir: SortDirection.Asc }
-          : current.dir === "asc"
+          : current.dir === SortDirection.Asc
             ? { key, dir: SortDirection.Desc }
             : null,
       );

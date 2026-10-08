@@ -52,25 +52,25 @@ export function ProductStatusActions({
           {
             label: "Ativar produto",
             icon: Check,
-            show: product.status === "draft" && canUpdate,
+            show: product.status === ProductStatus.Draft && canUpdate,
             run: () => changeStatus(ProductStatus.Active, "Produto ativado."),
           },
           {
             label: "Voltar a rascunho",
             icon: PencilLine,
-            show: product.status === "active" && canUpdate,
+            show: product.status === ProductStatus.Active && canUpdate,
             run: () => changeStatus(ProductStatus.Draft, "Produto voltou a rascunho."),
           },
           {
             label: "Reabrir como rascunho",
             icon: ArchiveRestore,
-            show: product.status === "archived" && canDelete,
+            show: product.status === ProductStatus.Archived && canDelete,
             run: () => changeStatus(ProductStatus.Draft, "Produto reaberto como rascunho."),
           },
           {
             label: "Arquivar produto",
             icon: Archive,
-            show: product.status !== "archived" && canDelete,
+            show: product.status !== ProductStatus.Archived && canDelete,
             confirm: {
               title: "Arquivar produto?",
               description: (

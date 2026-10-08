@@ -224,10 +224,16 @@ export const saveVariantSchema = z
       .optional(),
     version: z.number().int().min(1).nullable().optional(),
   })
-  .refine((v) => v.supply !== "made_to_order" || v.status !== "active" || v.leadTimeDays !== null, {
-    message: "Indique o prazo estimado em dias úteis.",
-    path: ["leadTimeDays"],
-  });
+  .refine(
+    (v) =>
+      v.supply !== Supply.MadeToOrder ||
+      v.status !== ActiveStatus.Active ||
+      v.leadTimeDays !== null,
+    {
+      message: "Indique o prazo estimado em dias úteis.",
+      path: ["leadTimeDays"],
+    },
+  );
 
 /**
  * A product with everything edited on its page, saved in one request: the images (only when

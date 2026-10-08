@@ -54,7 +54,7 @@ export const variantColumns = ({
     label: "Fornecimento",
     cell: (variant) =>
       `${supplyLabels[variant.supply]}${
-        variant.supply === "made_to_order" && variant.leadTimeDays
+        variant.supply === Supply.MadeToOrder && variant.leadTimeDays
           ? ` (${variant.leadTimeDays} dias úteis)`
           : ""
       }`,

@@ -23,6 +23,7 @@ import type {
 } from "./sharing-types";
 import { signUrls } from "./signing";
 import type { MediaItem } from "./types";
+import { MediaStatus } from "@/lib/media/types";
 
 // Virtual folders -------------------------------------------------------------------------------
 
@@ -116,7 +117,7 @@ export const getVirtualFolder = createServerFn({ method: "GET" })
       ok: true,
       folder: toVirtualFolder(
         row,
-        new Map([[data.id, items.filter((i) => i.status === "active").length]]),
+        new Map([[data.id, items.filter((i) => i.status === MediaStatus.Active).length]]),
       ),
       items,
     };

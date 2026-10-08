@@ -2,7 +2,7 @@ import { CircleAlert } from "lucide-react";
 
 import { eventKinds } from "@/components/calendar/event-kinds";
 import { Badge } from "@/components/ui/badge";
-import { eventStatusLabels, type CalendarEvent } from "@/lib/calendar/types";
+import { eventStatusLabels, type CalendarEvent, EventStatus } from "@/lib/calendar/types";
 
 /** The accessible description of an event: what, when, and its state. */
 export const eventLabel = (event: CalendarEvent) =>
@@ -16,12 +16,14 @@ export const eventLabel = (event: CalendarEvent) =>
     .join(", ");
 
 const finishedOf = (event: CalendarEvent) =>
-  event.status === "done" || event.status === "cancelled";
+  event.status === EventStatus.Done || event.status === EventStatus.Cancelled;
 
 /** Filled in the colour of its kind; "to be confirmed" ones are outlined and dashed instead. */
 const barLook = (event: CalendarEvent) => {
   const kind = eventKinds[event.kind];
-  return event.status === "tentative" ? `${kind.className} border border-dashed` : kind.solid;
+  return event.status === EventStatus.Tentative
+    ? `${kind.className} border border-dashed`
+    : kind.solid;
 };
 
 /**
@@ -54,7 +56,7 @@ export function EventBar({
       } ${toRight ? "rounded-r-none" : "rounded-r-md"} ${finishedOf(event) ? "opacity-60" : ""}`}
     >
       {Icon ? <Icon className="size-3 shrink-0" aria-hidden="true" /> : null}
-      <span className={`truncate ${event.status === "cancelled" ? "line-through" : ""}`}>
+      <span className={`truncate ${event.status === EventStatus.Cancelled ? "line-through" : ""}`}>
         {event.title}
       </span>
     </button>
@@ -88,7 +90,7 @@ export function EventDot({
         <span className="shrink-0 text-muted-foreground">{event.startTime}</span>
       ) : null}
       <span
-        className={`truncate font-medium ${event.status === "cancelled" ? "line-through" : ""}`}
+        className={`truncate font-medium ${event.status === EventStatus.Cancelled ? "line-through" : ""}`}
       >
         {event.title}
       </span>
@@ -124,7 +126,7 @@ export function EventRow({
       </span>
       <span className="min-w-0 flex-1">
         <span
-          className={`block truncate font-medium text-foreground ${event.status === "cancelled" ? "line-through" : ""}`}
+          className={`block truncate font-medium text-foreground ${event.status === EventStatus.Cancelled ? "line-through" : ""}`}
         >
           {event.title}
         </span>
@@ -143,7 +145,7 @@ export function EventRow({
           <CircleAlert className="size-3" aria-hidden="true" />
           Em atraso
         </Badge>
-      ) : event.status !== "planned" ? (
+      ) : event.status !== EventStatus.Planned ? (
         <Badge variant="outline" className="shrink-0 bg-background text-foreground">
           {eventStatusLabels[event.status]}
         </Badge>

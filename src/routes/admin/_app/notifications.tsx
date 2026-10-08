@@ -18,7 +18,7 @@ import {
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { dayGroup } from "@/lib/notifications/format";
 import { listNotifications, listPreferences } from "@/lib/notifications/notifications.functions";
-import type { NotificationFilter } from "@/lib/notifications/types";
+import { NotificationFilter } from "@/lib/notifications/types";
 import {
   notificationsKey,
   useNotificationActions,
@@ -127,9 +127,9 @@ function NotificationsPage() {
         <EmptyState
           icon={BellOff}
           title={
-            filter === "unread"
+            filter === NotificationFilter.Unread
               ? "Não há notificações por ler"
-              : filter === "snoozed"
+              : filter === NotificationFilter.Snoozed
                 ? "Não há notificações adiadas"
                 : "Ainda não há notificações"
           }

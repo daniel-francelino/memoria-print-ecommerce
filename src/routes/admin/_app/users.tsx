@@ -183,7 +183,7 @@ function UserCard({ row, roles }: { row: ProfileRow; roles: RoleSummary[] }) {
   /** Runs the decision and reports whether it succeeded. Inputs are kept when it fails. */
   async function run(status: Decision, success: string) {
     setError(null);
-    if (status === "approved" && !roleId) {
+    if (status === AccountStatus.Approved && !roleId) {
       setError("Escolha o perfil antes de aprovar.");
       return false;
     }
@@ -251,10 +251,12 @@ function UserCard({ row, roles }: { row: ProfileRow; roles: RoleSummary[] }) {
       ) : null}
 
       <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-        {canApprove && !isSelf && (row.status === "pending" || row.status === "rejected") ? (
+        {canApprove &&
+        !isSelf &&
+        (row.status === AccountStatus.Pending || row.status === AccountStatus.Rejected) ? (
           <>
             {roleSelect}
-            {row.status === "pending" ? (
+            {row.status === AccountStatus.Pending ? (
               <Input
                 value={note}
                 onChange={(event) => setNote(event.target.value)}
@@ -271,7 +273,7 @@ function UserCard({ row, roles }: { row: ProfileRow; roles: RoleSummary[] }) {
             >
               {busy ? "A guardar…" : "Aprovar"}
             </Button>
-            {row.status === "pending" ? (
+            {row.status === AccountStatus.Pending ? (
               <Button variant="outline" disabled={busy} onClick={() => setConfirm("rejected")}>
                 Rejeitar
               </Button>
@@ -279,7 +281,7 @@ function UserCard({ row, roles }: { row: ProfileRow; roles: RoleSummary[] }) {
           </>
         ) : null}
 
-        {canManage && row.status === "approved" && !isSelf ? (
+        {canManage && row.status === AccountStatus.Approved && !isSelf ? (
           <>
             {roleSelect}
             <Button
@@ -300,7 +302,7 @@ function UserCard({ row, roles }: { row: ProfileRow; roles: RoleSummary[] }) {
           </>
         ) : null}
 
-        {canManage && row.status === "suspended" ? (
+        {canManage && row.status === AccountStatus.Suspended ? (
           <Button
             disabled={busy || !row.role}
             onClick={() => void run(AccountStatus.Approved, `Acesso de ${who} reativado.`)}

@@ -40,6 +40,7 @@ import {
   type PurchaseDetail,
   type SupplierItem,
   type SupplierOption,
+  PurchaseState,
 } from "@/lib/purchases/types";
 import { todayLisbon } from "@/lib/reports/dates";
 
@@ -82,7 +83,7 @@ export function PurchaseForm({
   const router = useRouter();
   const auth = useAuth();
   const form = useFormSubmit();
-  const received = mode === "received";
+  const received = mode === PurchaseState.Received;
   const today = todayLisbon();
 
   const [supplierId, setSupplierId] = useState(purchase?.supplierId ?? initialSupplierId ?? "");

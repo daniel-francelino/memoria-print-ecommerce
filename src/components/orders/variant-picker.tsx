@@ -15,6 +15,7 @@ import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { formatMoney } from "@/lib/format";
 import { searchOrderVariants } from "@/lib/orders/orders.functions";
 import type { VariantChoice } from "@/lib/orders/types";
+import { Supply } from "@/lib/catalog/types";
 
 /** Searches active variations and adds one to the order. */
 export function VariantPicker({
@@ -84,8 +85,9 @@ export function VariantPicker({
                         {variant.productName} · {variant.label}
                       </span>
                       <span className="block text-xs text-muted-foreground">
-                        {variant.sku} · {variant.supply === "stock" ? "Em stock" : "Por encomenda"}
-                        {variant.supply === "stock" && variant.available !== null
+                        {variant.sku} ·{" "}
+                        {variant.supply === Supply.Stock ? "Em stock" : "Por encomenda"}
+                        {variant.supply === Supply.Stock && variant.available !== null
                           ? ` · disponível ${variant.available}`
                           : ""}
                       </span>

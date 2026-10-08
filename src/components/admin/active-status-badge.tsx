@@ -1,16 +1,16 @@
 import { CircleCheck, CircleOff } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import type { ActiveStatus } from "@/lib/catalog/types";
+import { ActiveStatus } from "@/lib/catalog/types";
 
 /** Compact status label used for active/inactive records across the backoffice. */
 export function ActiveStatusBadge({ status, label }: { status: ActiveStatus; label: string }) {
-  const Icon = status === "active" ? CircleCheck : CircleOff;
+  const Icon = status === ActiveStatus.Active ? CircleCheck : CircleOff;
   return (
     <Badge
       variant="outline"
       className={
-        status === "active"
+        status === ActiveStatus.Active
           ? "gap-1.5 border-cacto/40 bg-cacto/10 text-cacto"
           : "gap-1.5 border-terracota/40 bg-terracota/10 text-terracota-escura"
       }

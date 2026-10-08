@@ -45,6 +45,7 @@ import {
   usageKindLabels,
   type MediaDetail,
   MediaStatus,
+  UsageKind,
 } from "@/lib/media/types";
 import { formatDateTime } from "@/lib/format";
 import { ShareKind } from "@/lib/media/sharing-types";
@@ -94,18 +95,18 @@ function MediaDetailPage() {
         ]}
         actions={
           <>
-            {item.status === "active" ? (
+            {item.status === MediaStatus.Active ? (
               <ActiveStatusBadge status={ActiveStatus.Active} label={mediaStatusLabels.active} />
             ) : (
               <Badge variant="outline" className="gap-1.5">
-                {item.status === "archived" ? (
+                {item.status === MediaStatus.Archived ? (
                   <Archive className="size-3" aria-hidden="true" />
                 ) : null}
                 {mediaStatusLabels[item.status]}
               </Badge>
             )}
             {shared ? <SharedBadge expiresAt={shared.expiresAt} /> : null}
-            {can(auth, "media.share") && item.status === "active" ? (
+            {can(auth, "media.share") && item.status === MediaStatus.Active ? (
               <Button
                 variant="outline"
                 size="sm"
@@ -299,7 +300,7 @@ function UsageLink({ usage }: { usage: MediaDetail["usages"][number] }) {
     </>
   );
 
-  if (usage.kind === "product") {
+  if (usage.kind === UsageKind.Product) {
     return (
       <Link
         to="/admin/products/$productId"
@@ -310,7 +311,7 @@ function UsageLink({ usage }: { usage: MediaDetail["usages"][number] }) {
       </Link>
     );
   }
-  if (usage.kind === "collection") {
+  if (usage.kind === UsageKind.Collection) {
     return (
       <Link
         to="/admin/collections/$collectionId"
@@ -362,7 +363,7 @@ function StatusPanel({ item, used }: { item: MediaDetail["item"]; used: boolean 
   const [confirm, setConfirm] = useState<"archive" | "delete" | null>(null);
 
   if (!can(auth, "media.delete")) return null;
-  const archived = item.status === "archived";
+  const archived = item.status === MediaStatus.Archived;
 
   async function toggleArchive() {
     setBusy(true);

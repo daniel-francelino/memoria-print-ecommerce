@@ -15,7 +15,7 @@ export function VariantStatusActions({ variant }: { variant: Variant }) {
   const router = useRouter();
   const action = useServerAction();
   const canDelete = can(auth, "variants.delete");
-  const inactive = variant.status === "inactive";
+  const inactive = variant.status === ActiveStatus.Inactive;
 
   return (
     <RecordActions

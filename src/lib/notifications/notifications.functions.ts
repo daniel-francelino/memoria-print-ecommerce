@@ -15,6 +15,7 @@ import type {
   NotificationSeverity,
   NotificationSummary,
 } from "./types";
+import { NotificationFilter } from "@/lib/notifications/types";
 
 type Result<T = object> = ({ ok: true } & T) | { ok: false; message: string };
 
@@ -81,9 +82,9 @@ export const listNotifications = createServerFn({ method: "GET" })
       .order("created_at", { ascending: false })
       .limit(data.limit);
 
-    if (data.filter === "unread") {
+    if (data.filter === NotificationFilter.Unread) {
       query = query.eq("status", "active").is("read_at", null).or(notSnoozed(nowIso));
-    } else if (data.filter === "snoozed") {
+    } else if (data.filter === NotificationFilter.Snoozed) {
       query = query.gt("snoozed_until", nowIso);
     }
     if (data.kind) query = query.eq("kind", data.kind);

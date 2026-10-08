@@ -13,6 +13,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { customerStatusLabels, type CustomerMatch } from "@/lib/customers/types";
+import { PlacedVia } from "@/lib/purchases/types";
 
 /**
  * Shown when a new customer shares the email or the phone of existing ones. Nothing is merged:
@@ -57,7 +58,7 @@ export function DuplicateDialog({
                 <span className="block font-medium text-foreground">{match.name}</span>
                 <span className="block text-xs text-muted-foreground">
                   {[match.email, match.phone].filter(Boolean).join(" · ")} · mesmo{" "}
-                  {match.matchedBy === "email" ? "email" : "telemóvel"} ·{" "}
+                  {match.matchedBy === PlacedVia.Email ? "email" : "telemóvel"} ·{" "}
                   {customerStatusLabels[match.status]}
                 </span>
               </span>

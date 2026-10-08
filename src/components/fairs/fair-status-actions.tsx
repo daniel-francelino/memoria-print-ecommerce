@@ -59,9 +59,11 @@ export function FairStatusActions({ fair }: { fair: FairDetail }) {
 
   const canUpdate = can(auth, "fairs.update");
   const canDelete = can(auth, "fairs.delete");
-  const open = fair.status === "evaluating" || fair.status === "applied";
+  const open = fair.status === FairStatus.Evaluating || fair.status === FairStatus.Applied;
   const finished =
-    fair.status === "held" || fair.status === "cancelled" || fair.status === "rejected";
+    fair.status === FairStatus.Held ||
+    fair.status === FairStatus.Cancelled ||
+    fair.status === FairStatus.Rejected;
 
   const change = (status: "applied" | "confirmed" | "held") =>
     action.run(() => setFairStatus({ data: { id: fair.id, status, version: fair.version } }), {
@@ -126,7 +128,7 @@ export function FairStatusActions({ fair }: { fair: FairDetail }) {
           {
             label: "Candidatura enviada",
             icon: Send,
-            show: canUpdate && fair.status === "evaluating",
+            show: canUpdate && fair.status === FairStatus.Evaluating,
             run: () => change(FairStatus.Applied),
           },
           {
@@ -138,7 +140,7 @@ export function FairStatusActions({ fair }: { fair: FairDetail }) {
           {
             label: "Marcar como realizada",
             icon: CalendarCheck,
-            show: canUpdate && fair.status === "confirmed",
+            show: canUpdate && fair.status === FairStatus.Confirmed,
             run: () => change(FairStatus.Held),
           },
           {
@@ -150,7 +152,7 @@ export function FairStatusActions({ fair }: { fair: FairDetail }) {
           {
             label: "Cancelar participação",
             icon: Ban,
-            show: canDelete && (open || fair.status === "confirmed"),
+            show: canDelete && (open || fair.status === FairStatus.Confirmed),
             run: () => ask(FairStatus.Cancelled),
           },
           {
@@ -185,7 +187,7 @@ export function FairStatusActions({ fair }: { fair: FairDetail }) {
           {
             label: "Eliminar rascunho",
             icon: Trash2,
-            show: canDelete && fair.status === "evaluating",
+            show: canDelete && fair.status === FairStatus.Evaluating,
             confirm: {
               title: "Eliminar rascunho?",
               description: (

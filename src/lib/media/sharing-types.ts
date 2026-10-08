@@ -58,8 +58,8 @@ export const ShareState = {
 export type ShareState = ValueOf<typeof ShareState>;
 
 export const shareStateOf = (share: ShareSummary, now = Date.now()): ShareState => {
-  if (share.status === "revoked") return ShareState.Revoked;
-  if (share.status === "target_deleted") return ShareState.Unavailable;
+  if (share.status === ShareStatus.Revoked) return ShareState.Revoked;
+  if (share.status === ShareStatus.TargetDeleted) return ShareState.Unavailable;
   if (share.expiresAt && new Date(share.expiresAt).getTime() <= now) return ShareState.Expired;
   if (share.maxDownloads !== null && share.downloadCount >= share.maxDownloads)
     return ShareState.Exhausted;

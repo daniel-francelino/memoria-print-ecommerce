@@ -16,6 +16,7 @@ import { variantMoneyAccess } from "@/lib/catalog/variant-permissions";
 import { listVariants } from "@/lib/catalog/variants.functions";
 import { getProductGallery } from "@/lib/media/links.functions";
 import { ALL } from "@/lib/enums";
+import { ProductStatus } from "@/lib/catalog/types";
 
 export const Route = createFileRoute("/admin/_app/products/$productId")({
   head: adminHead("Produto"),
@@ -60,7 +61,7 @@ function ProductPage() {
   // Without variants.view we cannot tell whether there are variations: stay on the safe side.
   const hasVariants = variantCount === null || variantCount > 0;
   // The category and the attributes depend on the variations: only drafts without them can move.
-  const categoryLocked = product.status !== "draft" || hasVariants;
+  const categoryLocked = product.status !== ProductStatus.Draft || hasVariants;
   const warnings = [
     product.category && product.category.status !== "active"
       ? `A categoria «${product.category.name}» está inativa. O produto continua a funcionar, mas a categoria já não aparece ao criar novos produtos.`
@@ -87,7 +88,7 @@ function ProductPage() {
         }
       />
 
-      {product.status === "draft" && canUpdate && variants?.ok ? (
+      {product.status === ProductStatus.Draft && canUpdate && variants?.ok ? (
         <ProductReadinessChecklist variants={variants.rows} />
       ) : null}
 
@@ -121,7 +122,7 @@ function ProductPage() {
           variants?.ok
             ? {
                 rows: variants.rows,
-                addAllowed: product.status !== "archived",
+                addAllowed: product.status !== ProductStatus.Archived,
                 permissions: {
                   canCreate: can(auth, "variants.create"),
                   canManage: can(auth, "variants.delete"),

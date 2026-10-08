@@ -236,7 +236,7 @@ export const deliveryState = (lines: OrderLine[]) => {
 };
 
 export const isOpen = (status: OrderStatus) =>
-  status === "confirmed" ||
-  status === "in_progress" ||
-  status === "ready" ||
-  status === "delivering";
+  status === OrderStatus.Confirmed ||
+  status === OrderStatus.InProgress ||
+  status === OrderStatus.Ready ||
+  status === OrderStatus.Delivering;

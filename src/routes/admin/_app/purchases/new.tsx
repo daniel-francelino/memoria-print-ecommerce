@@ -7,6 +7,7 @@ import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
 import { listSupplierOptions } from "@/lib/purchases/suppliers.functions";
+import { PurchaseState } from "@/lib/purchases/types";
 
 export const Route = createFileRoute("/admin/_app/purchases/new")({
   head: adminHead("Nova compra"),
@@ -37,16 +38,16 @@ function NewPurchasePage() {
   return (
     <div className="mx-auto w-full max-w-4xl space-y-6">
       <PageHeader
-        title={mode === "received" ? "Registar compra já feita" : "Nova compra"}
+        title={mode === PurchaseState.Received ? "Registar compra já feita" : "Nova compra"}
         description={
-          mode === "received"
+          mode === PurchaseState.Received
             ? "Para o que comprou na loja e trouxe logo: fica no histórico do fornecedor e o material entra no stock."
             : "Prepare o pedido. Pode guardá-lo como rascunho (serve de lista de compras) ou marcá-lo como pedido."
         }
         breadcrumbs={[
           { label: "Operação" },
           { label: "Compras", to: "/admin/purchases" },
-          { label: mode === "received" ? "Compra já feita" : "Nova compra" },
+          { label: mode === PurchaseState.Received ? "Compra já feita" : "Nova compra" },
         ]}
       />
       <PurchaseForm

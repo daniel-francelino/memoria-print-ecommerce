@@ -6,7 +6,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { formatBytes } from "@/lib/media/limits";
-import { isDocumentVersion, mediaStatusLabels, type MediaItem } from "@/lib/media/types";
+import {
+  isDocumentVersion,
+  mediaStatusLabels,
+  type MediaItem,
+  MediaStatus,
+} from "@/lib/media/types";
 import { cn } from "@/lib/utils";
 
 import { MediaThumb } from "./media-thumb";
@@ -64,7 +69,7 @@ export function MediaAssetCard({
           <span className="truncate">
             {note ?? (item.version ? formatBytes(item.version.sizeBytes) : "Sem ficheiro")}
           </span>
-          {link && item.status !== "active" ? (
+          {link && item.status !== MediaStatus.Active ? (
             <Badge variant="outline">{mediaStatusLabels[item.status]}</Badge>
           ) : null}
         </span>

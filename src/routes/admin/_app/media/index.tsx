@@ -176,7 +176,7 @@ function MediaPage() {
           search: list.debouncedSearch || undefined,
           folderId: folderId ?? null,
           sort,
-          ...(kind !== "all" ? { kind } : {}),
+          ...(kind !== ALL ? { kind } : {}),
         },
       }),
     placeholderData: keepPreviousData,
@@ -525,7 +525,7 @@ function MediaPage() {
                       title={item.title}
                       onDetails={() => openDetails(item)}
                       onDownload={() => void download.run({ assetIds: [item.id] })}
-                      {...(canShare && item.status === "active"
+                      {...(canShare && item.status === MediaStatus.Active
                         ? {
                             onShare: () =>
                               setSharing({
@@ -546,7 +546,7 @@ function MediaPage() {
                     />
                   }
                   collect={
-                    collecting && item.status === "active"
+                    collecting && item.status === MediaStatus.Active
                       ? {
                           added: collectedIds.has(item.id),
                           busy: addCollected.busy,

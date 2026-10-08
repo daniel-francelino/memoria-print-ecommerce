@@ -12,14 +12,9 @@ import {
   searchSaleVariantsSchema,
   voidSaleSchema,
 } from "./schemas";
-import type {
-  ChannelOption,
-  SaleDetail,
-  SaleItem,
-  SaleListItem,
-  SaleStatus,
-  SaleVariant,
-} from "./types";
+import type { ChannelOption, SaleDetail, SaleItem, SaleListItem, SaleVariant } from "./types";
+import { ALL } from "@/lib/enums";
+import { SaleStatus } from "./types";
 
 const num = (value: unknown) => Number(value ?? 0);
 const one = <T>(value: T | T[] | null): T | null =>
@@ -76,7 +71,7 @@ export const listSales = createServerFn({ method: "GET" })
       .order("created_at", { ascending: false })
       .range(from, to);
 
-    if (data.status !== "all") query = query.eq("status", data.status);
+    if (data.status !== ALL) query = query.eq("status", data.status);
     if (data.channel) query = query.eq("channel", data.channel);
     if (data.from) query = query.gte("sale_date", data.from);
     if (data.to) query = query.lte("sale_date", data.to);
@@ -122,7 +117,7 @@ export const listCustomerSales = createServerFn({ method: "GET" })
 
     const sales = (rows as unknown as Record<string, unknown>[]).map(toListItem);
     const netCents = sales
-      .filter((sale) => sale.status === "confirmed")
+      .filter((sale) => sale.status === SaleStatus.Confirmed)
       .reduce((sum, sale) => sum + sale.totalCents - sale.returnedCents, 0);
     return { ok: true, sales, netCents };
   });

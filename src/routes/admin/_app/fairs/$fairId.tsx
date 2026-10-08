@@ -22,7 +22,7 @@ import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
 import { useAuth } from "@/lib/auth/use-auth";
 import { getFair } from "@/lib/fairs/fairs.functions";
-import { fairTitle } from "@/lib/fairs/types";
+import { fairTitle, FairStatus } from "@/lib/fairs/types";
 import { formatDate } from "@/lib/format";
 import { listAssignees } from "@/lib/orders/orders.functions";
 
@@ -64,7 +64,7 @@ function FairPage() {
 
   const { fair } = result;
   const assignees = assigneesResult.ok ? assigneesResult.assignees : [];
-  const closed = fair.status === "cancelled" || fair.status === "rejected";
+  const closed = fair.status === FairStatus.Cancelled || fair.status === FairStatus.Rejected;
   const tabs = Object.keys(tabLabels) as Tab[];
 
   return (
@@ -83,7 +83,7 @@ function FairPage() {
         ]}
         actions={
           <>
-            {fair.status === "held" && !fair.balanceClosedAt ? (
+            {fair.status === FairStatus.Held && !fair.balanceClosedAt ? (
               <Badge variant="secondary">Balanço pendente</Badge>
             ) : null}
             {fair.archived ? <Badge variant="outline">Arquivada</Badge> : null}

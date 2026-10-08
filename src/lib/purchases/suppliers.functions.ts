@@ -21,6 +21,7 @@ import type {
   SupplierOption,
   SupplierStatus,
 } from "./types";
+import { ALL } from "@/lib/enums";
 
 const COLUMNS =
   "id, name, kind, contact_name, email, phone, address, website, tax_id, lead_time_days, min_order_cents, free_shipping_cents, payment_terms_days, notes, status, created_at";
@@ -85,7 +86,7 @@ export const listSuppliers = createServerFn({ method: "GET" })
       .order("name")
       .order("id")
       .range(from, to);
-    if (data.status !== "all") query = query.eq("status", data.status);
+    if (data.status !== ALL) query = query.eq("status", data.status);
     const search = cleanSearch(data.search);
     if (search)
       query = query.or(

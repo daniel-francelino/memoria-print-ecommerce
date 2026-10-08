@@ -25,6 +25,7 @@ import {
   type PurchaseLine,
   type PurchaseListItem,
   type PurchaseReceipt,
+  PurchaseState,
 } from "./types";
 
 const num = (value: unknown) => Number(value ?? 0);
@@ -80,9 +81,11 @@ export const listPurchases = createServerFn({ method: "GET" })
       .range(from, to);
 
     if (data.status === "open") query = query.in("effective_status", ["ordered", "partial"]);
-    else if (data.status === "draft") query = query.eq("effective_status", "draft");
-    else if (data.status === "received") query = query.eq("effective_status", "received");
-    else if (data.status === "cancelled") query = query.eq("effective_status", "cancelled");
+    else if (data.status === PurchaseState.Draft) query = query.eq("effective_status", "draft");
+    else if (data.status === PurchaseState.Received)
+      query = query.eq("effective_status", "received");
+    else if (data.status === PurchaseState.Cancelled)
+      query = query.eq("effective_status", "cancelled");
     if (data.supplierId) query = query.eq("supplier_id", data.supplierId);
 
     if (data.focus) {

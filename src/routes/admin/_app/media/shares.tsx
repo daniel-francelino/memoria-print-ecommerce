@@ -22,6 +22,8 @@ import {
   shareStateOf,
   shareUrlOf,
   type ShareSummary,
+  ShareStatus,
+  ShareState,
 } from "@/lib/media/sharing-types";
 import { ALL } from "@/lib/enums";
 
@@ -107,7 +109,7 @@ function SharesPage() {
   const rows = useMemo(() => {
     const term = search.trim().toLowerCase();
     return all.filter((share) => {
-      const active = shareStateOf(share) === "active";
+      const active = shareStateOf(share) === ShareState.Active;
       if (tab === "active" && !active) return false;
       if (tab === "ended" && active) return false;
       return term === "" || `${share.label} ${share.targetName ?? ""}`.toLowerCase().includes(term);
@@ -172,7 +174,7 @@ function SharesPage() {
         rowKey={(share) => share.id}
         rowLabel={(share) => share.label}
         actions={(share) => {
-          const active = shareStateOf(share) === "active";
+          const active = shareStateOf(share) === ShareState.Active;
           const endedReason = active ? undefined : "Esta ligação já não está ativa.";
           return [
             { id: "copy", label: "Copiar ligação", icon: Copy, onSelect: (row) => void copy(row) },
@@ -189,7 +191,7 @@ function SharesPage() {
               icon: Pencil,
               onSelect: (row) => setDialog({ mode: "edit", share: row }),
               disabledReason:
-                share.status === "active"
+                share.status === ShareStatus.Active
                   ? undefined
                   : "Só se edita uma ligação que não foi revogada.",
             },
@@ -199,7 +201,7 @@ function SharesPage() {
               icon: Ban,
               destructive: true,
               onSelect: setRevoking,
-              disabledReason: share.status === "active" ? undefined : endedReason,
+              disabledReason: share.status === ShareStatus.Active ? undefined : endedReason,
             },
           ];
         }}

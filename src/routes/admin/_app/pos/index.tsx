@@ -23,7 +23,7 @@ import { listFairOptions } from "@/lib/fairs/fairs.functions";
 import { fairTitle } from "@/lib/fairs/types";
 import { formatDateTime, formatMoney, parseEurosToCents } from "@/lib/format";
 import { listPosSessions, openPosSession } from "@/lib/pos/pos.functions";
-import { sessionCode } from "@/lib/pos/types";
+import { sessionCode, PosSessionStatus } from "@/lib/pos/types";
 import { listChannels } from "@/lib/sales/sales.functions";
 
 export const Route = createFileRoute("/admin/_app/pos/")({
@@ -57,7 +57,9 @@ function PosEntry() {
   const navigate = useNavigate();
 
   const mine = sessions.ok ? sessions.mine : null;
-  const recent = sessions.ok ? sessions.sessions.filter((item) => item.status === "closed") : [];
+  const recent = sessions.ok
+    ? sessions.sessions.filter((item) => item.status === PosSessionStatus.Closed)
+    : [];
 
   const [channel, setChannel] = useState("direct");
   const [fairId, setFairId] = useState("");

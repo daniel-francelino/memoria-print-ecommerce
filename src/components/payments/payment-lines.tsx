@@ -46,7 +46,7 @@ export const toPayloadLines = (lines: DraftLine[]) =>
       method: line.method,
       amountCents: amount ?? Number.NaN,
       verified: line.verified,
-      ...(line.method === "cash" && typeof tendered === "number"
+      ...(line.method === PaymentMethod.Cash && typeof tendered === "number"
         ? { tenderedCents: tendered }
         : {}),
       ...(line.reference ? { reference: line.reference } : {}),
@@ -55,7 +55,7 @@ export const toPayloadLines = (lines: DraftLine[]) =>
 
 /** Non-cash receipts must be confirmed by whoever checked that the money arrived. */
 export const needsVerification = (lines: DraftLine[]) =>
-  lines.some((line) => line.method !== "cash" && !line.verified);
+  lines.some((line) => line.method !== PaymentMethod.Cash && !line.verified);
 
 /** Rows for splitting one payment between methods; cash can show the change. */
 export function PaymentLinesEditor({
@@ -79,7 +79,7 @@ export function PaymentLinesEditor({
         const amount = parseEurosToCents(line.amount);
         const tendered = parseEurosToCents(line.tendered);
         const change =
-          line.method === "cash" &&
+          line.method === PaymentMethod.Cash &&
           typeof amount === "number" &&
           typeof tendered === "number" &&
           tendered > amount
@@ -117,7 +117,7 @@ export function PaymentLinesEditor({
               </div>
             </div>
 
-            {line.method === "cash" ? (
+            {line.method === PaymentMethod.Cash ? (
               <div className="space-y-1.5">
                 <Label htmlFor={`${idPrefix}-tendered-${line.key}`}>
                   Valor entregue (€, opcional)

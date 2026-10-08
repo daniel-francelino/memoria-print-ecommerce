@@ -22,6 +22,7 @@ import {
 import type { ListSort } from "@/lib/list-sort";
 import { cn } from "@/lib/utils";
 import { PaginationBar } from "./pagination-bar";
+import { SortDirection } from "@/lib/list-sort";
 
 export type DataTableColumn<T> = {
   id: string;
@@ -245,7 +246,7 @@ export function DataTable<T>({
                     sort && column.sortable
                       ? sort.current?.key !== column.id
                         ? "none"
-                        : sort.current.dir === "asc"
+                        : sort.current.dir === SortDirection.Asc
                           ? "ascending"
                           : "descending"
                       : undefined

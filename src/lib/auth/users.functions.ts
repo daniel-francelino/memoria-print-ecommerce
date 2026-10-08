@@ -6,7 +6,8 @@ import { listProfilesSchema, setAccessSchema } from "./schemas";
 import { cleanSearch } from "@/lib/server-utils";
 
 import { requireActionServer } from "./server-guards";
-import type { AccountStatus, ProfileRow, RoleSummary } from "./types";
+import type { ProfileRow, RoleSummary } from "./types";
+import { AccountStatus } from "./types";
 
 type Result<T = object> = ({ ok: true } & T) | { ok: false; message: string };
 
@@ -138,7 +139,7 @@ export const setAccess = createServerFn({ method: "POST" })
       status: data.status,
       decision_note: data.note || null,
     };
-    if (data.status === "approved" && data.roleId) changes.role_id = data.roleId;
+    if (data.status === AccountStatus.Approved && data.roleId) changes.role_id = data.roleId;
 
     const { data: updated, error } = await caller.supabase
       .from("profiles")

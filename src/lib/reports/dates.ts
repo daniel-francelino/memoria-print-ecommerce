@@ -1,3 +1,5 @@
+import { Bucket } from "@/lib/reports/types";
+
 const TIME_ZONE = "Europe/Lisbon";
 
 /** Today's date in Lisbon as YYYY-MM-DD (en-CA formats dates that way). */
@@ -53,7 +55,7 @@ export const presets: Preset[] = [
 
 export const bucketLabel = (bucket: string, size: "day" | "week" | "month") => {
   const date = parse(bucket);
-  if (size === "month") {
+  if (size === Bucket.Month) {
     return new Intl.DateTimeFormat("pt-PT", {
       month: "short",
       year: "2-digit",

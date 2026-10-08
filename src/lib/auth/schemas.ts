@@ -55,7 +55,7 @@ export const setAccessSchema = z
     roleId: z.string().uuid().nullable().optional(),
     note: z.string().trim().max(300).optional(),
   })
-  .refine((v) => v.status !== "approved" || !!v.roleId, {
+  .refine((v) => v.status !== AccountStatus.Approved || !!v.roleId, {
     message: "Escolha o perfil antes de aprovar.",
     path: ["roleId"],
   });

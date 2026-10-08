@@ -31,6 +31,7 @@ import {
   deliveryState,
   priorityLabels,
   type OrderDetail,
+  OrderStatus,
 } from "@/lib/orders/types";
 
 export const Route = createFileRoute("/admin/_app/orders/$orderId")({
@@ -64,7 +65,7 @@ function OrderPage() {
   const { order } = result;
   const active = order.lines.reduce((sum, line) => sum + activeQuantity(line), 0);
   const prepared = order.lines.reduce((sum, line) => sum + line.prepared, 0);
-  const isDraft = order.status === "draft";
+  const isDraft = order.status === OrderStatus.Draft;
   const account = receivable.ok ? receivable.receivable : null;
   const paymentIndicator = account
     ? `${receivableStatusLabels[account.status]}${account.overdue ? " · em atraso" : ""}`
@@ -157,7 +158,7 @@ function MaterialsPanel({ order }: { order: OrderDetail }) {
   const [open, setOpen] = useState(false);
 
   if (!can(auth, "stock.adjust") && !can(auth, "costs.view")) return null;
-  if (order.status === "cancelled") return null;
+  if (order.status === OrderStatus.Cancelled) return null;
 
   return (
     <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-5">

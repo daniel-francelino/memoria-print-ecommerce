@@ -13,6 +13,7 @@ import {
   formatBytes,
   isDocumentMime,
   maxBytesFor,
+  MediaKind,
 } from "./limits";
 import { inspectPdf } from "./pdf-info";
 import {
@@ -41,6 +42,7 @@ import type {
   UploadTicket,
   UsageKind,
 } from "./types";
+import { ALL } from "@/lib/enums";
 
 /** Column and direction of each way of ordering the library. */
 const SORTS = {
@@ -201,10 +203,10 @@ export const listMedia = createServerFn({ method: "GET" })
     const [column, ascending] = SORTS[data.sort ?? "recent"];
     query = query.order(column, { ascending }).order("id");
 
-    if (data.status !== "all") query = query.eq("status", data.status);
+    if (data.status !== ALL) query = query.eq("status", data.status);
     if (data.kind) {
       query =
-        data.kind === "document"
+        data.kind === MediaKind.Document
           ? query.eq("media_versions.mime", "application/pdf")
           : query.like("media_versions.mime", "image/%");
     }

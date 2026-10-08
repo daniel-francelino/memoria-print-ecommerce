@@ -16,6 +16,7 @@ import {
   sessionIdSchema,
 } from "./schemas";
 import type { PosFilter, PosMovement, PosSale, PosSession, PosTotals, PosVariant } from "./types";
+import { PosSessionStatus } from "@/lib/pos/types";
 
 const num = (value: unknown) => Number(value ?? 0);
 const nullableNum = (value: unknown) => (value === null || value === undefined ? null : num(value));
@@ -51,7 +52,9 @@ export const listPosSessions = createServerFn({ method: "GET" }).handler(
     if (error) return fail(error, "Não foi possível carregar as caixas.");
     const sessions = ((data ?? []) as Record<string, unknown>[]).map(toSession);
     const mine =
-      sessions.find((item) => item.status === "open" && item.openedBy === caller.userId) ?? null;
+      sessions.find(
+        (item) => item.status === PosSessionStatus.Open && item.openedBy === caller.userId,
+      ) ?? null;
     return { ok: true, sessions, mine };
   },
 );

@@ -16,7 +16,7 @@ export function CustomerStatusActions({ customer }: { customer: Customer }) {
   const action = useServerAction();
   const canUpdate = can(auth, "customers.update");
   const canDelete = can(auth, "customers.delete");
-  const archived = customer.status === "archived";
+  const archived = customer.status === CustomerStatus.Archived;
 
   return (
     <RecordActions

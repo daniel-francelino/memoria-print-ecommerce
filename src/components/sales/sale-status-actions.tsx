@@ -23,6 +23,7 @@ import { useAuth } from "@/lib/auth/use-auth";
 import { returnSchema, voidSaleSchema } from "@/lib/sales/schemas";
 import { registerSaleReturn, voidSale } from "@/lib/sales/sales.functions";
 import type { SaleDetail } from "@/lib/sales/types";
+import { SaleStatus } from "@/lib/sales/types";
 
 /** Header buttons of a confirmed sale: register a return, and void it (both ask for a reason). */
 export function SaleStatusActions({ sale }: { sale: SaleDetail }) {
@@ -38,7 +39,7 @@ export function SaleStatusActions({ sale }: { sale: SaleDetail }) {
   const [attempt, setAttempt] = useState(() => crypto.randomUUID());
 
   const returnable = sale.items.filter((item) => item.quantity - item.returned > 0);
-  const canVoid = sale.status === "confirmed" && can(auth, "sales.void");
+  const canVoid = sale.status === SaleStatus.Confirmed && can(auth, "sales.void");
 
   async function submitReturn() {
     if (busy) return;

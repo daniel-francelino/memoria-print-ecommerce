@@ -77,6 +77,7 @@ import { sessionCode, type PosSession, type PosVariant } from "@/lib/pos/types";
 import type { SaleVariant } from "@/lib/sales/types";
 import { cn } from "@/lib/utils";
 import { Offer } from "@/lib/catalog/types";
+import { PaymentMethod } from "@/lib/payments/types";
 
 /** `supply` and `offer` only come from the order search: made-to-order lines cannot be sold directly. */
 type GridVariant = SaleVariant & {
@@ -324,7 +325,7 @@ export function PosSell({ session }: { session: PosSession }) {
   const units = cart.reduce((sum, line) => sum + line.quantity, 0);
   const paid = linesTotal(payments);
   const remaining = Math.max(total - paid, 0);
-  const cashLine = payments.find((line) => line.method === "cash");
+  const cashLine = payments.find((line) => line.method === PaymentMethod.Cash);
   const tendered = cashLine ? parseEurosToCents(cashLine.tendered) : null;
   const cashAmount = cashLine ? parseEurosToCents(cashLine.amount) : null;
   const change =
@@ -465,7 +466,7 @@ export function PosSell({ session }: { session: PosSession }) {
   function setCashTendered(cents: number | null) {
     setPayments((lines) =>
       lines.map((line) =>
-        line.method === "cash"
+        line.method === PaymentMethod.Cash
           ? { ...line, tendered: cents === null ? "" : centsText(cents) }
           : line,
       ),

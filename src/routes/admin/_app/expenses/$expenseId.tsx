@@ -16,6 +16,7 @@ import {
   expenseNatureLabels,
   settlementLabels,
   type ExpenseDetail,
+  ExpenseStatus,
 } from "@/lib/costs/types";
 import { formatDate, formatMoney } from "@/lib/format";
 import { paymentMethodLabels } from "@/lib/payments/types";
@@ -44,7 +45,7 @@ function ExpensePage() {
   }
 
   const { expense } = result;
-  const isDraft = expense.status === "draft";
+  const isDraft = expense.status === ExpenseStatus.Draft;
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6">

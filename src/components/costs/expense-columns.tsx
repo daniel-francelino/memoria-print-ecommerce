@@ -20,7 +20,7 @@ export const expenseTabs: { value: ExpenseTab; label: string }[] = [
 
 /** Why an expense cannot be deleted, or `null` when it can: only drafts go, the rest is voided. */
 export const expenseDeleteBlock = (expense: Pick<Expense, "status">) =>
-  expense.status === "draft"
+  expense.status === ExpenseStatus.Draft
     ? null
     : "Só se eliminam rascunhos. Anule uma despesa confirmada na sua ficha.";
 
@@ -48,7 +48,7 @@ export const expenseColumns: DataTableColumn<Expense>[] = [
     cell: (expense) => (
       <div className="flex flex-wrap items-center gap-1.5">
         <ExpenseStatusBadge status={expense.status} />
-        {expense.status === "confirmed" ? (
+        {expense.status === ExpenseStatus.Confirmed ? (
           <SettlementBadge settlement={expense.settlement} />
         ) : null}
       </div>

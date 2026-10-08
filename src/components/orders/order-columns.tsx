@@ -5,7 +5,7 @@ import { RecordCell } from "@/components/admin/record-cell";
 import { OrderStatusBadge } from "@/components/orders/order-status-badge";
 import { Badge } from "@/components/ui/badge";
 import { formatDate, formatMoney } from "@/lib/format";
-import { channelLabels, type OrderListItem } from "@/lib/orders/types";
+import { channelLabels, type OrderListItem, Priority } from "@/lib/orders/types";
 import { ALL } from "@/lib/enums";
 
 export const ORDER_PAGE_SIZE = 10;
@@ -46,7 +46,9 @@ export const orderColumns: DataTableColumn<OrderListItem>[] = [
     cell: (order) => (
       <div className="flex flex-wrap items-center gap-1.5">
         <OrderStatusBadge status={order.status} />
-        {order.priority === "high" ? <Badge variant="secondary">Prioridade alta</Badge> : null}
+        {order.priority === Priority.High ? (
+          <Badge variant="secondary">Prioridade alta</Badge>
+        ) : null}
         {order.blockedReason ? <Badge variant="destructive">Bloqueada</Badge> : null}
       </div>
     ),

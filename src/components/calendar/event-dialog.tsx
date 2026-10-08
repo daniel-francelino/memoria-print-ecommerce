@@ -17,7 +17,12 @@ import {
 } from "@/components/ui/dialog";
 import { setCalendarEntryStatus } from "@/lib/calendar/calendar.functions";
 import { formatLongDay, formatShortDay } from "@/lib/calendar/dates";
-import { eventStatusLabels, type CalendarEvent, EventStatus } from "@/lib/calendar/types";
+import {
+  eventStatusLabels,
+  type CalendarEvent,
+  EventStatus,
+  EventKind,
+} from "@/lib/calendar/types";
 
 const openLabels: Record<string, string> = {
   order_due: "Abrir encomenda",
@@ -49,7 +54,7 @@ export function EventDialog({
   const [busy, setBusy] = useState(false);
   const kind = eventKinds[event.kind];
   const Icon = kind.icon;
-  const entryId = event.kind === "appointment" ? event.id.split(":")[1] : undefined;
+  const entryId = event.kind === EventKind.Appointment ? event.id.split(":")[1] : undefined;
 
   async function setStatus(status: "planned" | "done" | "cancelled", message: string) {
     if (!entryId || busy) return;
@@ -145,7 +150,7 @@ export function EventDialog({
                   <Pencil aria-hidden="true" />
                   Editar
                 </Button>
-                {event.status === "planned" ? (
+                {event.status === EventStatus.Planned ? (
                   <>
                     <Button
                       type="button"

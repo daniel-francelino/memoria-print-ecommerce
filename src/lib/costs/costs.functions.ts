@@ -37,6 +37,7 @@ import type {
   Settlement,
 } from "./types";
 import { CostQuality } from "./types";
+import { ALL } from "@/lib/enums";
 
 const num = (value: unknown) => Number(value ?? 0);
 const numOrNull = (value: unknown) =>
@@ -92,7 +93,7 @@ export const listExpenses = createServerFn({ method: "GET" })
       .order("created_at", { ascending: false })
       .range(from, to);
 
-    if (data.status !== "all") query = query.eq("status", data.status);
+    if (data.status !== ALL) query = query.eq("status", data.status);
     if (data.nature) query = query.eq("nature", data.nature);
     if (data.categoryId) query = query.eq("category_id", data.categoryId);
     if (data.settlement) query = query.eq("settlement", data.settlement);

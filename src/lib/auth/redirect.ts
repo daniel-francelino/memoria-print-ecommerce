@@ -1,4 +1,5 @@
 import type { AuthState } from "./types";
+import { AccountStatus } from "@/lib/auth/types";
 
 /** Only accepts internal backoffice paths, to avoid open redirects. */
 export const safeRedirect = (target: string | undefined, fallback = "/admin") => {
@@ -10,7 +11,8 @@ export const safeRedirect = (target: string | undefined, fallback = "/admin") =>
 export const blockedDestination = (auth: AuthState) => {
   if (!auth.user) return "/admin/login" as const;
   const status = auth.profile?.status ?? "pending";
-  if (status === "approved" && auth.profile?.role) return null;
-  if (status === "rejected" || status === "suspended") return "/admin/access-denied" as const;
+  if (status === AccountStatus.Approved && auth.profile?.role) return null;
+  if (status === AccountStatus.Rejected || status === AccountStatus.Suspended)
+    return "/admin/access-denied" as const;
   return "/admin/pending" as const;
 };

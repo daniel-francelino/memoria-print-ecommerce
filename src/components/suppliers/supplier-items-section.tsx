@@ -25,6 +25,7 @@ import { centsToEurosInput, formatDate, formatMoney, parseEurosToCents } from "@
 import { supplierItemFormSchema } from "@/lib/purchases/schemas";
 import { deleteSupplierItem, saveSupplierItem } from "@/lib/purchases/suppliers.functions";
 import type { Supplier, SupplierItem } from "@/lib/purchases/types";
+import { SupplierStatus } from "@/lib/purchases/types";
 
 /** What this supplier sells: the items, their code, the unit they are bought in and the price. */
 export function SupplierItemsSection({
@@ -74,7 +75,7 @@ export function SupplierItemsSection({
                       <Star className="size-3" aria-hidden="true" /> Preferido
                     </span>
                   ) : null}
-                  {item.status === "inactive" ? (
+                  {item.status === SupplierStatus.Inactive ? (
                     <span className="ml-2 text-xs font-normal text-muted-foreground">Inativo</span>
                   ) : null}
                 </p>
@@ -178,7 +179,7 @@ function ItemDialog({
   const [minQty, setMinQty] = useState(item?.minOrderQty?.toString() ?? "");
   const [lead, setLead] = useState(item?.leadTimeDays?.toString() ?? "");
   const [preferred, setPreferred] = useState(item?.preferred ?? false);
-  const [active, setActive] = useState((item?.status ?? "active") === "active");
+  const [active, setActive] = useState((item?.status ?? "active") === SupplierStatus.Active);
 
   const decimal = (text: string) => Number(text.trim().replace(",", "."));
 

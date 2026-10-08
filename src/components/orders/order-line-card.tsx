@@ -2,6 +2,7 @@ import { Field } from "@/components/admin/auth-shell";
 import { MoneyField, TextAreaField } from "@/components/admin/form-fields";
 import type { EditorLine } from "@/components/orders/order-editor-lines";
 import { Button } from "@/components/ui/button";
+import { Supply, Offer } from "@/lib/catalog/types";
 
 /** What the user may change on a line, and the form error for the lines as a whole. */
 export type LinePermissions = { canPrice: boolean; canDiscount: boolean };
@@ -27,8 +28,8 @@ export function OrderLineCard({
         <div className="min-w-0">
           <p className="text-sm font-medium text-foreground">{line.title}</p>
           <p className="text-xs text-muted-foreground">
-            {line.sku} · {line.supply === "stock" ? "Em stock" : "Por encomenda"}
-            {line.supply === "stock" && line.available !== null
+            {line.sku} · {line.supply === Supply.Stock ? "Em stock" : "Por encomenda"}
+            {line.supply === Supply.Stock && line.available !== null
               ? ` · disponível ${line.available}`
               : ""}
           </p>
@@ -69,7 +70,7 @@ export function OrderLineCard({
         <TextAreaField
           id={`line-briefing-${line.key}`}
           label={
-            line.offer === "custom"
+            line.offer === Offer.Custom
               ? "Briefing (memória, referências, instruções)"
               : "Notas da linha"
           }

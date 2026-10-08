@@ -5,7 +5,7 @@ import type { DataTableColumn } from "@/components/admin/data-table";
 import { RecordCell } from "@/components/admin/record-cell";
 import { FairStatusBadge } from "@/components/fairs/fair-status-badge";
 import { Badge } from "@/components/ui/badge";
-import { fairKindLabels, fairTitle, type FairListItem } from "@/lib/fairs/types";
+import { fairKindLabels, fairTitle, type FairListItem, FairStatus } from "@/lib/fairs/types";
 import { formatDate } from "@/lib/format";
 import { ALL } from "@/lib/enums";
 
@@ -22,7 +22,7 @@ export const fairTabs: { value: FairTab; label: string; icon?: LucideIcon }[] = 
 
 /** Why a fair cannot be deleted, or `null` when it can (the server also checks its activity). */
 export const fairDeleteBlock = (fair: Pick<FairListItem, "status">) =>
-  fair.status === "evaluating"
+  fair.status === FairStatus.Evaluating
     ? null
     : "Só se eliminam as edições em avaliação. Arquive esta feira em vez de a eliminar.";
 

@@ -19,7 +19,12 @@ import { useAuth } from "@/lib/auth/use-auth";
 import { formatDate, formatMoney } from "@/lib/format";
 import { getPurchase, reversePurchaseReceipt } from "@/lib/purchases/purchases.functions";
 import { listSupplierOptions } from "@/lib/purchases/suppliers.functions";
-import { placedViaLabels, type PurchaseDetail, type PurchaseReceipt } from "@/lib/purchases/types";
+import {
+  placedViaLabels,
+  type PurchaseDetail,
+  type PurchaseReceipt,
+  PurchaseState,
+} from "@/lib/purchases/types";
 
 export const Route = createFileRoute("/admin/_app/purchases/$purchaseId")({
   head: adminHead("Compra"),
@@ -49,7 +54,7 @@ function PurchasePage() {
   }
 
   const { purchase } = result;
-  const draft = purchase.state === "draft";
+  const draft = purchase.state === PurchaseState.Draft;
 
   return (
     <div className="mx-auto w-full max-w-4xl space-y-8">

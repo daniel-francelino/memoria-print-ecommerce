@@ -4,7 +4,7 @@ import { EventBar } from "@/components/calendar/event-bar";
 import { eventKinds } from "@/components/calendar/event-kinds";
 import { formatLongDay, startOfWeek, weekdayIndex, weekdayNames } from "@/lib/calendar/dates";
 import { MINUTES_IN_DAY, layoutTimed, timeOf, weekSegments } from "@/lib/calendar/layout";
-import { coversDay, type CalendarEvent } from "@/lib/calendar/types";
+import { coversDay, type CalendarEvent, EventStatus } from "@/lib/calendar/types";
 
 /** Height of one hour, in pixels. */
 const HOUR = 52;
@@ -186,7 +186,8 @@ export function TimeGrid({
                   const kind = eventKinds[block.event.kind];
                   const height = Math.max(((block.end - block.start) / 60) * HOUR - 2, 18);
                   const finished =
-                    block.event.status === "done" || block.event.status === "cancelled";
+                    block.event.status === EventStatus.Done ||
+                    block.event.status === EventStatus.Cancelled;
                   return (
                     <button
                       key={block.event.id}
@@ -207,7 +208,7 @@ export function TimeGrid({
                       }}
                     >
                       <span
-                        className={`block truncate font-medium ${block.event.status === "cancelled" ? "line-through" : ""}`}
+                        className={`block truncate font-medium ${block.event.status === EventStatus.Cancelled ? "line-through" : ""}`}
                       >
                         {block.event.title}
                       </span>

@@ -15,7 +15,13 @@ import { useSingleImage } from "@/hooks/use-single-image";
 import { bypassUnsavedGuard, useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { SKU_MAX_LENGTH, SKU_MESSAGE, SKU_PATTERN, saveVariantSchema } from "@/lib/catalog/schemas";
 import { suggestSku } from "@/lib/catalog/sku";
-import { supplyLabels, type ProductRef, type Supply, type Variant } from "@/lib/catalog/types";
+import {
+  supplyLabels,
+  type ProductRef,
+  Supply,
+  type Variant,
+  ActiveStatus,
+} from "@/lib/catalog/types";
 import { getVariantAttributes, saveVariant } from "@/lib/catalog/variants.functions";
 import { centsToEurosInput, parseEurosToCents } from "@/lib/format";
 import { saveVariantImage } from "@/lib/media/links.functions";
@@ -252,12 +258,15 @@ export function VariantForm({
                   { value: NONE, label: "Nenhuma" },
                   ...attribute.options
                     .filter(
-                      (option) => option.status === "active" || option.id === chosen[attribute.id],
+                      (option) =>
+                        option.status === ActiveStatus.Active || option.id === chosen[attribute.id],
                     )
                     .map((option) => ({
                       value: option.id,
                       label:
-                        option.status === "inactive" ? `${option.name} (inativa)` : option.name,
+                        option.status === ActiveStatus.Inactive
+                          ? `${option.name} (inativa)`
+                          : option.name,
                     })),
                 ]}
               />
@@ -274,8 +283,7 @@ export function VariantForm({
             required
             tip={{
               label: "Sobre o SKU",
-              content:
-                "letras, números, ponto, hífen ou sublinhado. Único em toda a loja.",
+              content: "letras, números, ponto, hífen ou sublinhado. Único em toda a loja.",
             }}
             counter
             maxLength={SKU_MAX_LENGTH}
@@ -344,7 +352,7 @@ export function VariantForm({
           }))}
           disabled={disabled}
         />
-        {supply === "made_to_order" ? (
+        {supply === Supply.MadeToOrder ? (
           <Field
             id="variant-lead"
             label="Prazo estimado (dias úteis)"

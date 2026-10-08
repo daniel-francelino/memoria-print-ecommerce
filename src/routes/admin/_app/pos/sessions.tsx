@@ -21,7 +21,7 @@ import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
 import { formatDateTime, formatMoney } from "@/lib/format";
 import { listPosSessions, reopenPosSession } from "@/lib/pos/pos.functions";
-import { sessionCode, type PosSession } from "@/lib/pos/types";
+import { sessionCode, type PosSession, PosSessionStatus } from "@/lib/pos/types";
 
 export const Route = createFileRoute("/admin/_app/pos/sessions")({
   head: adminHead("Sessões de caixa"),
@@ -75,8 +75,10 @@ function SessionsPage() {
                   <p className="font-medium text-foreground">
                     {sessionCode(item.number)}
                     {item.fairName ? ` · ${item.fairName}` : ""}{" "}
-                    <Badge variant={item.status === "open" ? "default" : "secondary"}>
-                      {item.status === "open" ? "Aberta" : "Fechada"}
+                    <Badge
+                      variant={item.status === PosSessionStatus.Open ? "default" : "secondary"}
+                    >
+                      {item.status === PosSessionStatus.Open ? "Aberta" : "Fechada"}
                     </Badge>
                   </p>
                   <p className="text-sm text-muted-foreground">
@@ -89,7 +91,7 @@ function SessionsPage() {
                     {item.reopenedCount > 0 ? ` · reaberta ${item.reopenedCount}×` : ""}
                   </p>
                 </div>
-                {item.status === "closed" ? (
+                {item.status === PosSessionStatus.Closed ? (
                   <div className="text-right text-sm">
                     <p>
                       Esperado {formatMoney(item.expectedCashCents ?? 0)} · contado{" "}
@@ -106,7 +108,7 @@ function SessionsPage() {
                     </p>
                   </div>
                 ) : null}
-                {item.status === "closed" ? (
+                {item.status === PosSessionStatus.Closed ? (
                   <Button type="button" variant="outline" onClick={() => setTarget(item)}>
                     <RotateCcw aria-hidden="true" />
                     Reabrir

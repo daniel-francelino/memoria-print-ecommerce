@@ -209,7 +209,7 @@ function AttributeCard({
     transition,
     isDragging,
   } = useSortable({ id: attribute.key, disabled: !canEdit || !sortable });
-  const inactive = attribute.status === "inactive";
+  const inactive = attribute.status === ActiveStatus.Inactive;
 
   return (
     <li
@@ -368,7 +368,7 @@ function OptionRow({
     transition,
     isDragging,
   } = useSortable({ id: option.key, disabled: !canEdit || !sortable });
-  const inactive = option.status === "inactive";
+  const inactive = option.status === ActiveStatus.Inactive;
   const style = { transform: CSS.Transform.toString(transform), transition };
 
   if (editing) {

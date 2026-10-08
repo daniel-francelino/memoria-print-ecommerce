@@ -38,6 +38,7 @@ import { listAssignees } from "@/lib/orders/orders.functions";
 import { createPosOrder } from "@/lib/pos/pos.functions";
 import { posOrderSchema } from "@/lib/pos/schemas";
 import type { PosSession } from "@/lib/pos/types";
+import { Offer } from "@/lib/catalog/types";
 
 export type OrderCartLine = {
   id: string;
@@ -213,7 +214,7 @@ export function PosOrderDialog({
               <span>
                 {line.quantity}× {line.label}
               </span>
-              <span className="shrink-0">{line.offer === "custom" ? "Personalizado" : ""}</span>
+              <span className="shrink-0">{line.offer === Offer.Custom ? "Personalizado" : ""}</span>
             </li>
           ))}
           <li className="flex justify-between border-t border-border pt-1 font-medium">
@@ -285,7 +286,7 @@ export function PosOrderDialog({
         </div>
 
         {lines
-          .filter((line) => line.offer === "custom")
+          .filter((line) => line.offer === Offer.Custom)
           .map((line) => (
             <div key={line.id} className="space-y-1.5">
               <Label htmlFor={`pos-briefing-${line.id}`}>Briefing: {line.label}</Label>

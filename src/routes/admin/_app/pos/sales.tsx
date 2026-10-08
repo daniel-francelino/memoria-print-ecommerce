@@ -38,6 +38,7 @@ import { paymentMethodLabels, type PaymentMethod } from "@/lib/payments/types";
 import { listPosSessionSales, listPosSessions } from "@/lib/pos/pos.functions";
 import { sessionCode, type PosSale } from "@/lib/pos/types";
 import { getSale } from "@/lib/sales/sales.functions";
+import { SaleStatus } from "@/lib/sales/types";
 
 export const Route = createFileRoute("/admin/_app/pos/sales")({
   head: adminHead("Últimas vendas"),
@@ -188,7 +189,7 @@ function SalesPage() {
                 ) : null}
                 <SaleStatusActions sale={sale} />
               </div>
-              {sale.status === "confirmed" && !can(auth, "sales.void") ? (
+              {sale.status === SaleStatus.Confirmed && !can(auth, "sales.void") ? (
                 <p className="text-xs text-muted-foreground">
                   Anular e devolver exigem a permissão «Anular vendas».
                 </p>

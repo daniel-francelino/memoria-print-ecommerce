@@ -32,19 +32,19 @@ export function CollectionStatusActions({ collection }: { collection: Collection
         {
           label: "Ativar coleção",
           icon: Check,
-          show: status === "draft" && canUpdate,
+          show: status === CollectionStatus.Draft && canUpdate,
           run: () => changeStatus(CollectionStatus.Active, "Coleção ativada."),
         },
         {
           label: "Reativar coleção",
           icon: ArchiveRestore,
-          show: status === "archived" && canDelete,
+          show: status === CollectionStatus.Archived && canDelete,
           run: () => changeStatus(CollectionStatus.Active, "Coleção reativada."),
         },
         {
           label: "Arquivar coleção",
           icon: Archive,
-          show: status !== "archived" && canDelete,
+          show: status !== CollectionStatus.Archived && canDelete,
           confirm: {
             title: "Arquivar coleção?",
             description: (

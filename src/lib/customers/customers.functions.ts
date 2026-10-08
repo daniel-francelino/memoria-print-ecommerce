@@ -19,8 +19,9 @@ import type {
   CustomerMatch,
   CustomerOrderSummary,
   CustomerSource,
-  CustomerStatus,
 } from "./types";
+import { ALL } from "@/lib/enums";
+import { CustomerStatus } from "./types";
 
 const COLUMNS =
   "id, name, email, phone, address_recipient, address_line1, address_line2, postal_code, city, country, source_id, source_ref, notes, status, created_at, customer_sources(name)";
@@ -65,7 +66,7 @@ export const listCustomers = createServerFn({ method: "GET" })
       .order("id")
       .range(from, to);
 
-    if (data.status !== "all") query = query.eq("status", data.status);
+    if (data.status !== ALL) query = query.eq("status", data.status);
     if (data.sourceId) query = query.eq("source_id", data.sourceId);
 
     // Name, email, or phone digits (so "912 345" finds "+351 912 345 678").
@@ -230,7 +231,7 @@ export const setCustomerStatus = createServerFn({ method: "POST" })
   .validator(setCustomerStatusSchema)
   .handler(async ({ data }): Promise<Result> => {
     const caller = await requireActionServer(
-      data.status === "archived" ? "customers.delete" : "customers.update",
+      data.status === CustomerStatus.Archived ? "customers.delete" : "customers.update",
     );
     if (!caller) return denied;
 

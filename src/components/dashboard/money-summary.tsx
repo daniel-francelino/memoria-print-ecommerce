@@ -80,9 +80,9 @@ export function MoneySummary() {
       <p className="text-xs text-muted-foreground">
         De {from} a {to} (até hoje). Mesmas definições dos relatórios.
       </p>
-      {profit && profit.costState !== "definitive" ? (
+      {profit && profit.costState !== CostState.Definitive ? (
         <Notice>
-          {profit.costState === "pending"
+          {profit.costState === CostState.Pending
             ? `Há ${q.missing} linha(s) com custo por apurar: o resultado ainda não é definitivo.`
             : `Há custos estimados (${q.estimated}) ou parciais (${q.partial}): o resultado é uma estimativa.`}
         </Notice>

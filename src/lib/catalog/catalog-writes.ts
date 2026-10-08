@@ -10,6 +10,7 @@ import type {
   updateCollectionSchema,
   updateProductSchema,
 } from "./schemas";
+import { Supply } from "@/lib/catalog/types";
 
 /**
  * The database writes behind the "save" server functions. They take an already authorised
@@ -299,7 +300,7 @@ export async function saveVariantRow(
     p_option_ids: data.optionIds,
     p_price: data.priceCents,
     p_supply: data.supply,
-    p_lead: data.supply === "made_to_order" ? data.leadTimeDays : null,
+    p_lead: data.supply === Supply.MadeToOrder ? data.leadTimeDays : null,
     p_status: data.status,
     p_set_cost: data.costCents !== undefined,
     p_cost: data.costCents ?? null,

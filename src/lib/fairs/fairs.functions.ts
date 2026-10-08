@@ -34,10 +34,10 @@ import type {
   FairKind,
   FairListItem,
   FairOption,
-  FairStatus,
   FairTask,
   PackingItem,
 } from "./types";
+import { FairStatus } from "./types";
 import { Group } from "@/lib/reports/types";
 
 const num = (value: unknown) => Number(value ?? 0);
@@ -61,7 +61,7 @@ const toListItem = (row: Record<string, unknown>): FairListItem => {
     endsOn: row["ends_on"] as string | null,
     status,
     archived: Boolean(row["archived"]),
-    balancePending: status === "held" && row["balance_closed_at"] === null,
+    balancePending: status === FairStatus.Held && row["balance_closed_at"] === null,
   };
 };
 
@@ -349,7 +349,7 @@ export const setFairStatus = createServerFn({ method: "POST" })
   .validator(setStatusSchema)
   .handler(async ({ data }): Promise<Result> => {
     const caller = await requireActionServer(
-      data.status === "cancelled" ? "fairs.delete" : "fairs.update",
+      data.status === FairStatus.Cancelled ? "fairs.delete" : "fairs.update",
     );
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("set_fair_status", {

@@ -34,7 +34,7 @@ import {
   expenseNatureLabels,
   type CostComponent,
   type ExpenseDetail,
-  type ExpenseNature,
+  ExpenseNature,
 } from "@/lib/costs/types";
 
 const NONE = "none";
@@ -419,7 +419,7 @@ function AllocationRow({
             </SelectContent>
           </Select>
         </div>
-        {item.nature === "direct_production" ? (
+        {item.nature === ExpenseNature.DirectProduction ? (
           <div className="space-y-1.5">
             <Label htmlFor={`alloc-component-${item.key}`}>Componente</Label>
             <Select

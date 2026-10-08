@@ -37,6 +37,7 @@ import type {
   ProductRef,
   ProductStatus,
 } from "./types";
+import { ALL } from "@/lib/enums";
 
 type Caller = NonNullable<Awaited<ReturnType<typeof requireActionServer>>>;
 
@@ -92,7 +93,7 @@ export const listProducts = createServerFn({ method: "GET" })
       .select(LIST_SELECT, { count: "exact" })
       .range(from, to);
 
-    if (data.status !== "all") query = query.eq("status", data.status);
+    if (data.status !== ALL) query = query.eq("status", data.status);
     query = applySort(query, data, { name: "name", offer: "offer", status: "status" })
       .order("name")
       .order("id");

@@ -169,7 +169,9 @@ function CustomersPage() {
             search={list.debouncedSearch}
             onClearSearch={() => list.setSearch("")}
             emptyTitle={
-              list.status === "archived" ? "Não há clientes arquivados" : "Ainda não há clientes"
+              list.status === CustomerStatus.Archived
+                ? "Não há clientes arquivados"
+                : "Ainda não há clientes"
             }
             emptyDescription="Crie a primeira ficha. Só o nome é obrigatório."
             noResultsDescription="Tente outro nome, email ou telefone, ou altere os filtros."

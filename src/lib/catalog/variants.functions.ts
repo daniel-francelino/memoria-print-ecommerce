@@ -5,15 +5,9 @@ import { cleanSearch, denied, fail, rangeOf, type Page, type Result } from "@/li
 
 import { saveVariantRow } from "./catalog-writes";
 import { idSchema, listVariantsSchema, saveVariantSchema, setVariantStatusSchema } from "./schemas";
-import type {
-  ActiveStatus,
-  ProductRef,
-  Supply,
-  Variant,
-  VariantAttribute,
-  VariantChange,
-} from "./types";
-import { ProductStatus } from "./types";
+import type { ProductRef, Supply, Variant, VariantAttribute, VariantChange } from "./types";
+import { ActiveStatus, ProductStatus } from "./types";
+import { ALL } from "@/lib/enums";
 
 type Caller = NonNullable<Awaited<ReturnType<typeof requireActionServer>>>;
 
@@ -83,8 +77,8 @@ export const listVariants = createServerFn({ method: "GET" })
       .order("sku_key")
       .range(from, to);
 
-    if (data.status !== "all") query = query.eq("status", data.status);
-    if (data.supply !== "all") query = query.eq("supply", data.supply);
+    if (data.status !== ALL) query = query.eq("status", data.status);
+    if (data.supply !== ALL) query = query.eq("supply", data.supply);
     if (data.productId) query = query.eq("product_id", data.productId);
     const search = cleanSearch(data.search);
     if (search) query = query.ilike("sku", `%${search}%`);
@@ -184,7 +178,9 @@ export const getVariantAttributes = createServerFn({ method: "GET" })
             })),
           status: attribute.status,
         }))
-        .filter((attribute) => attribute.status === "active" || attribute.options.length > 0)
+        .filter(
+          (attribute) => attribute.status === ActiveStatus.Active || attribute.options.length > 0,
+        )
         .map(({ status: _status, ...attribute }) => attribute);
 
       return {

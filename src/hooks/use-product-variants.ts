@@ -58,7 +58,7 @@ export function useProductVariants(initial: Variant[]) {
         priceCents: item.priceCents,
         supply: item.supply,
         leadTimeDays: item.leadTimeDays,
-        status: ActiveStatus.Active as const,
+        status: ActiveStatus.Active,
         ...(includeCost ? { costCents: item.costCents ?? null } : {}),
         version: null,
       })),
@@ -70,7 +70,8 @@ export function useProductVariants(initial: Variant[]) {
     toggleStatus: (variant: Variant) =>
       setStatuses((current) => ({
         ...current,
-        [variant.id]: statusOf(variant) === "active" ? ActiveStatus.Inactive : ActiveStatus.Active,
+        [variant.id]:
+          statusOf(variant) === ActiveStatus.Active ? ActiveStatus.Inactive : ActiveStatus.Active,
       })),
     remove: (id: string) => setRemoved((current) => [...current, id]),
     restore: (id: string) => setRemoved((current) => current.filter((item) => item !== id)),

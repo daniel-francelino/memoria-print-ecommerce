@@ -37,6 +37,7 @@ import { payExpenseSchema, voidExpenseSchema } from "@/lib/costs/schemas";
 import type { ExpenseDetail } from "@/lib/costs/types";
 import { parseEurosToCents } from "@/lib/format";
 import { paymentMethodLabels, type PaymentMethod } from "@/lib/payments/types";
+import { ExpenseStatus } from "@/lib/costs/types";
 
 /**
  * Header buttons of an expense: confirm or delete a draft; once confirmed, register a payment or a
@@ -55,8 +56,8 @@ export function ExpenseStatusActions({ expense }: { expense: ExpenseDetail }) {
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(() => crypto.randomUUID());
 
-  const draft = expense.status === "draft";
-  const confirmed = expense.status === "confirmed";
+  const draft = expense.status === ExpenseStatus.Draft;
+  const confirmed = expense.status === ExpenseStatus.Confirmed;
   const toPay = Math.max(expense.amountCents - expense.paidCents, 0);
   const canPay = can(auth, "expenses.pay");
 

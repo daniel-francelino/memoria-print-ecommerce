@@ -20,7 +20,13 @@ import {
 import type { NewVariantDraft, ProductVariantsDraft } from "@/hooks/use-product-variants";
 import { suggestSku } from "@/lib/catalog/sku";
 import { saveVariantSchema } from "@/lib/catalog/schemas";
-import { activeStatusLabels, supplyLabels, type Supply, type Variant } from "@/lib/catalog/types";
+import {
+  activeStatusLabels,
+  supplyLabels,
+  Supply,
+  type Variant,
+  ActiveStatus,
+} from "@/lib/catalog/types";
 import { getVariantAttributes } from "@/lib/catalog/variants.functions";
 import { centsToEurosInput, formatMoney, maskMoney, parseEurosToCents } from "@/lib/format";
 import { zodFieldErrors } from "@/lib/forms";
@@ -105,7 +111,7 @@ export function ProductVariantsField({
           {variants.map((variant) => {
             const removed = draft.isRemoved(variant.id);
             const status = draft.statusOf(variant);
-            const inactive = status === "inactive";
+            const inactive = status === ActiveStatus.Inactive;
             return (
               <li
                 key={variant.id}
@@ -318,7 +324,7 @@ function VariantDraftEditor({
                   <SelectContent>
                     <SelectItem value={NONE}>Nenhuma</SelectItem>
                     {attribute.options
-                      .filter((option) => option.status === "active")
+                      .filter((option) => option.status === ActiveStatus.Active)
                       .map((option) => (
                         <SelectItem key={option.id} value={option.id}>
                           {option.name}
@@ -413,7 +419,7 @@ function VariantDraftEditor({
             </SelectContent>
           </Select>
         </div>
-        {supply === "made_to_order" ? (
+        {supply === Supply.MadeToOrder ? (
           <Field
             id="draft-variant-lead"
             label="Prazo estimado (dias úteis)"

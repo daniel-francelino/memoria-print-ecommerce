@@ -4,7 +4,13 @@ import { useState } from "react";
 import { formatDateTime, formatMoney } from "@/lib/format";
 import { getOverview, getSeries } from "@/lib/reports/reports.functions";
 import { bucketLabel } from "@/lib/reports/dates";
-import { bucketFor, previousRange, CostState, type ReportFilters } from "@/lib/reports/types";
+import {
+  bucketFor,
+  previousRange,
+  CostState,
+  type ReportFilters,
+  Bucket,
+} from "@/lib/reports/types";
 
 import { BarChart, Delta, Kpi, Notice, percent } from "./widgets";
 
@@ -123,7 +129,7 @@ export function OverviewTab({ filters }: { filters: ReportFilters }) {
 
         {series.data?.ok ? (
           <BarChart
-            title={`Vendas líquidas por ${bucket === "day" ? "dia" : bucket === "week" ? "semana" : "mês"}`}
+            title={`Vendas líquidas por ${bucket === Bucket.Day ? "dia" : bucket === Bucket.Week ? "semana" : "mês"}`}
             valueLabel="Vendas líquidas"
             data={series.data.points.map((point) => ({
               label: bucketLabel(point.bucket, bucket),
@@ -141,9 +147,9 @@ export function OverviewTab({ filters }: { filters: ReportFilters }) {
           <h2 id="rep-profit" className="font-display text-xl text-foreground">
             Custos e resultado
           </h2>
-          {profit.costState !== "definitive" ? (
+          {profit.costState !== CostState.Definitive ? (
             <Notice>
-              {profit.costState === "pending"
+              {profit.costState === CostState.Pending
                 ? `Há ${q.missing} linha(s) com custo por apurar: não se apresenta um resultado definitivo. Os valores abaixo são só os custos conhecidos.`
                 : `Há custos estimados (${q.estimated}) ou parciais (${q.partial}): o resultado é uma estimativa.`}
             </Notice>

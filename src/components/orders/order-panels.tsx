@@ -34,7 +34,11 @@ import {
   type OrderDetail,
   type OrderLine,
   TaskStatus,
+  DeliveryMethod,
+  OrderStatus,
+  Stage,
 } from "@/lib/orders/types";
+import { Supply } from "@/lib/catalog/types";
 
 type Outcome = { ok: true } | { ok: false; message: string };
 
@@ -65,15 +69,15 @@ const lineActions = (line: OrderLine) => {
     action: Parameters<typeof advanceOrderItem>[0]["data"]["action"];
     label: string;
   }[] = [];
-  if (line.stage === "briefing")
+  if (line.stage === Stage.Briefing)
     actions.push({ action: "start_creation", label: "Iniciar criação" });
-  if (line.stage === "creation")
+  if (line.stage === Stage.Creation)
     actions.push({ action: "request_approval", label: "Pedir aprovação" });
-  if (line.stage === "approval") {
+  if (line.stage === Stage.Approval) {
     actions.push({ action: "approve", label: "Aprovar" });
     actions.push({ action: "reject", label: "Pedir ajustes" });
   }
-  if (line.stage === "production")
+  if (line.stage === Stage.Production)
     actions.push({ action: "complete_production", label: "Produção concluída" });
   return actions;
 };
@@ -84,8 +88,8 @@ export function OrderLines({ order }: { order: OrderDetail }) {
   const { busy, run } = useRun();
   const canWork =
     can(auth, "orders.change_status") &&
-    order.status !== "completed" &&
-    order.status !== "cancelled";
+    order.status !== OrderStatus.Completed &&
+    order.status !== OrderStatus.Cancelled;
   const [qty, setQty] = useState<Record<string, string>>({});
 
   return (
@@ -105,7 +109,7 @@ export function OrderLines({ order }: { order: OrderDetail }) {
                     {line.lineNo}. {line.productName} · {line.description}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {line.sku} · {line.supply === "stock" ? "Em stock" : "Por encomenda"} ·{" "}
+                    {line.sku} · {line.supply === Supply.Stock ? "Em stock" : "Por encomenda"} ·{" "}
                     {formatMoney(lineTotalCents(line))}
                   </p>
                 </div>
@@ -141,7 +145,7 @@ export function OrderLines({ order }: { order: OrderDetail }) {
                       {item.label}
                     </Button>
                   ))}
-                  {line.stage === "preparation" && toPrepare > 0 ? (
+                  {line.stage === Stage.Preparation && toPrepare > 0 ? (
                     <div className="flex items-end gap-2">
                       <div className="space-y-1">
                         <Label htmlFor={`prep-${line.id}`} className="text-xs">
@@ -193,7 +197,9 @@ export function FulfillmentPanel({ order }: { order: OrderDetail }) {
   const auth = useAuth();
   const { busy, run } = useRun();
   const canDeliver =
-    can(auth, "orders.change_status") && order.status !== "draft" && order.status !== "cancelled";
+    can(auth, "orders.change_status") &&
+    order.status !== OrderStatus.Draft &&
+    order.status !== OrderStatus.Cancelled;
   const [method, setMethod] = useState(order.deliveryMethod);
   const [tracking, setTracking] = useState("");
   const [quantities, setQuantities] = useState<Record<string, string>>({});
@@ -273,7 +279,7 @@ export function FulfillmentPanel({ order }: { order: OrderDetail }) {
                 </SelectContent>
               </Select>
             </div>
-            {method === "shipping" ? (
+            {method === DeliveryMethod.Shipping ? (
               <div className="space-y-1.5">
                 <Label htmlFor="fulfil-tracking">Código de seguimento</Label>
                 <Input
@@ -286,7 +292,11 @@ export function FulfillmentPanel({ order }: { order: OrderDetail }) {
             ) : null}
           </div>
           <Button type="button" disabled={busy} onClick={() => void submit()}>
-            {busy ? "A registar…" : method === "pickup" ? "Registar entrega" : "Registar envio"}
+            {busy
+              ? "A registar…"
+              : method === DeliveryMethod.Pickup
+                ? "Registar entrega"
+                : "Registar envio"}
           </Button>
         </div>
       ) : null}
@@ -349,7 +359,7 @@ const nextTaskStatus: Record<TaskStatus, TaskStatus> = {
 export function TasksPanel({ order, assignees }: { order: OrderDetail; assignees: Assignee[] }) {
   const auth = useAuth();
   const { busy, run } = useRun();
-  const canEdit = can(auth, "orders.update") && order.status !== "cancelled";
+  const canEdit = can(auth, "orders.update") && order.status !== OrderStatus.Cancelled;
   const [title, setTitle] = useState("");
   const [assigneeId, setAssigneeId] = useState("none");
   const [due, setDue] = useState("");
@@ -394,7 +404,9 @@ export function TasksPanel({ order, assignees }: { order: OrderDetail; assignees
             >
               <span
                 className={
-                  task.status === "done" ? "text-muted-foreground line-through" : "text-foreground"
+                  task.status === TaskStatus.Done
+                    ? "text-muted-foreground line-through"
+                    : "text-foreground"
                 }
               >
                 {task.title}

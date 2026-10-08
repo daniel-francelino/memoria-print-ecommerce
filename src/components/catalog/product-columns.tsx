@@ -29,7 +29,7 @@ export const productDeleteBlock = (product: {
   status: ProductStatus;
   variantCount: number | null;
 }) => {
-  if (product.status !== "draft") {
+  if (product.status !== ProductStatus.Draft) {
     return "Só os rascunhos podem ser eliminados. Arquive este produto em vez de o eliminar.";
   }
   if (product.variantCount) {

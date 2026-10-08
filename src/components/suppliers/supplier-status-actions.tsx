@@ -7,6 +7,7 @@ import { can } from "@/lib/auth/actions";
 import { useAuth } from "@/lib/auth/use-auth";
 import { deleteSupplier, setSupplierStatus } from "@/lib/purchases/suppliers.functions";
 import type { Supplier } from "@/lib/purchases/types";
+import { SupplierStatus } from "@/lib/purchases/types";
 
 /** Header buttons of a supplier: make it inactive or active again, and delete it. */
 export function SupplierStatusActions({ supplier }: { supplier: Supplier }) {
@@ -14,7 +15,7 @@ export function SupplierStatusActions({ supplier }: { supplier: Supplier }) {
   const router = useRouter();
   const action = useServerAction();
   const allowed = can(auth, "supply.manage");
-  const inactive = supplier.status === "inactive";
+  const inactive = supplier.status === SupplierStatus.Inactive;
 
   return (
     <RecordActions

@@ -12,6 +12,7 @@ import {
   paymentMethodLabels,
   receivableStatusLabels,
   type ReceivableDetail,
+  PaymentKind,
 } from "@/lib/payments/types";
 
 import { RefundDialog, RegisterPaymentDialog, ReverseDialog } from "./payment-dialogs";
@@ -112,7 +113,9 @@ export function ReceivablePanel({
                     {item.effectCents < 0 ? "−" : ""}
                     {formatMoney(item.amountCents)}
                   </span>
-                  {item.kind !== "reversal" && !item.reversed && can(auth, "payments.delete") ? (
+                  {item.kind !== PaymentKind.Reversal &&
+                  !item.reversed &&
+                  can(auth, "payments.delete") ? (
                     <Button
                       type="button"
                       size="sm"

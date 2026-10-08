@@ -22,6 +22,7 @@ import {
   type StockItem,
   type StockKind,
   type StockUnit,
+  StockAvailability,
 } from "./types";
 
 const toItem = (row: Record<string, unknown>): StockItem => ({
@@ -57,9 +58,9 @@ export const listStock = createServerFn({ method: "GET" })
 
     if (data.kind !== ALL) query = query.eq("kind", data.kind);
     if (data.status !== ALL) query = query.eq("status", data.status);
-    if (data.availability === "low") query = query.eq("is_low", true);
-    if (data.availability === "empty") query = query.eq("is_empty", true);
-    if (data.availability === "ok") query = query.eq("is_low", false);
+    if (data.availability === StockAvailability.Low) query = query.eq("is_low", true);
+    if (data.availability === StockAvailability.Empty) query = query.eq("is_empty", true);
+    if (data.availability === StockAvailability.Ok) query = query.eq("is_low", false);
 
     const search = cleanSearch(data.search);
     if (search) query = query.ilike("name", `%${search}%`);

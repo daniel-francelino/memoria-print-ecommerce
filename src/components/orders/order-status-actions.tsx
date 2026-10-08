@@ -25,6 +25,7 @@ import {
   updateOrder,
 } from "@/lib/orders/orders.functions";
 import type { OrderDetail } from "@/lib/orders/types";
+import { OrderStatus } from "@/lib/orders/types";
 
 /**
  * Header buttons of an order: confirm it, change the due date, block or unblock it and cancel it,
@@ -41,8 +42,8 @@ export function OrderStatusActions({ order }: { order: OrderDetail }) {
   const [dueDate, setDueDate] = useState(order.dueDate ?? "");
   const [fieldError, setFieldError] = useState<string | null>(null);
 
-  const closed = order.status === "completed" || order.status === "cancelled";
-  const draft = order.status === "draft";
+  const closed = order.status === OrderStatus.Completed || order.status === OrderStatus.Cancelled;
+  const draft = order.status === OrderStatus.Draft;
   const canStatus = can(auth, "orders.change_status");
   const refresh = () => router.invalidate();
 

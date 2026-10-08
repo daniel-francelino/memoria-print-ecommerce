@@ -56,7 +56,7 @@ function ExpensesPage() {
 
   const navigate = useNavigate({ from: Route.fullPath });
   const { focus } = Route.useSearch();
-  const list = useListState<ExpenseTab>(focus ? ExpenseStatus.Draft : "confirmed");
+  const list = useListState<ExpenseTab>(focus ? ExpenseStatus.Draft : ExpenseStatus.Confirmed);
   const [nature, setNature] = useState<"all" | ExpenseNature>(ALL);
   const [settlement, setSettlement] = useState<"all" | Settlement>(ALL);
 

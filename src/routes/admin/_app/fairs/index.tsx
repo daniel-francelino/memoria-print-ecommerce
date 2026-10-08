@@ -30,6 +30,7 @@ import { deleteFair, listFairs } from "@/lib/fairs/fairs.functions";
 import type { FairListItem } from "@/lib/fairs/types";
 import { listTableProps, rowActionsFor } from "@/lib/list-table";
 import { listAssignees } from "@/lib/orders/orders.functions";
+import { ALL } from "@/lib/enums";
 
 export const Route = createFileRoute("/admin/_app/fairs/")({
   head: adminHead("Feiras"),
@@ -69,7 +70,7 @@ function FairsPage() {
           pageSize: FAIR_PAGE_SIZE,
           status: list.status,
           search: list.debouncedSearch || undefined,
-          includeArchived: list.status === "all",
+          includeArchived: list.status === ALL,
           ...(focus ? { focus } : {}),
         },
       }),

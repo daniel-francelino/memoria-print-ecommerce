@@ -51,8 +51,10 @@ import {
   packingDifference,
   type FairDetail,
   type PackingItem,
+  FairStatus,
 } from "@/lib/fairs/types";
 import { formatDate, formatDateTime, formatMoney, parseEurosToCents } from "@/lib/format";
+import { CostState } from "@/lib/reports/types";
 
 type Outcome = { ok: true } | { ok: false; message: string };
 
@@ -534,12 +536,15 @@ export function FairStock({ fair }: { fair: FairDetail }) {
       ) : null}
 
       <div className="flex flex-wrap gap-2">
-        {canStock && fair.status === "confirmed" && notReserved && fair.packing.length > 0 ? (
+        {canStock &&
+        fair.status === FairStatus.Confirmed &&
+        notReserved &&
+        fair.packing.length > 0 ? (
           <Button type="button" disabled={busy} onClick={() => void reserve()}>
             Reservar para a feira
           </Button>
         ) : null}
-        {canStock && fair.status === "confirmed" && notCarried.length > 0 ? (
+        {canStock && fair.status === FairStatus.Confirmed && notCarried.length > 0 ? (
           <Button
             type="button"
             variant="outline"
@@ -577,7 +582,9 @@ export function FairStock({ fair }: { fair: FairDetail }) {
         ) : null}
       </div>
 
-      {canStock && fair.status === "confirmed" && fair.packing.some((item) => item.isCarried) ? (
+      {canStock &&
+      fair.status === FairStatus.Confirmed &&
+      fair.packing.some((item) => item.isCarried) ? (
         <div className="flex flex-wrap gap-2">
           {fair.packing
             .filter((item) => item.isCarried)
@@ -904,7 +911,7 @@ export function FairActivity({ fair }: { fair: FairDetail }) {
       title="Vendas e encomendas"
       action={
         <div className="flex flex-wrap gap-2">
-          {can(auth, "sales.create") && fair.status === "confirmed" ? (
+          {can(auth, "sales.create") && fair.status === FairStatus.Confirmed ? (
             <Button asChild size="sm">
               <Link to="/admin/sales/new" search={{ fair: fair.id }}>
                 Nova venda
@@ -1079,7 +1086,7 @@ export function FairBalancePanel({ fair }: { fair: FairDetail }) {
                 />
                 <Fig
                   label={
-                    b.profit.costState === "pending"
+                    b.profit.costState === CostState.Pending
                       ? "Resultado por apurar"
                       : b.profit.provisional
                         ? "Resultado estimado"
@@ -1093,7 +1100,7 @@ export function FairBalancePanel({ fair }: { fair: FairDetail }) {
             </div>
           ) : null}
 
-          {fair.status === "held" ? (
+          {fair.status === FairStatus.Held ? (
             <div className="flex flex-wrap items-center gap-2">
               {fair.balanceClosedAt ? (
                 <Badge variant="outline">
@@ -1143,7 +1150,7 @@ function Fig({ label, value, note }: { label: string; value: string; note?: stri
 export function FairHistory({ fair }: { fair: FairDetail }) {
   return (
     <Section title="Histórico">
-      {fair.status === "cancelled" || fair.status === "rejected" ? (
+      {fair.status === FairStatus.Cancelled || fair.status === FairStatus.Rejected ? (
         <p className="text-sm text-foreground">
           {fairStatusLabels[fair.status]}
           {fair.cancelReason ? `: ${fair.cancelReason}` : ""}

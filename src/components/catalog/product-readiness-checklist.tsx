@@ -1,8 +1,9 @@
 import type { Variant } from "@/lib/catalog/types";
+import { ActiveStatus } from "@/lib/catalog/types";
 
 /** What is still missing before the product can be activated. */
 export function ProductReadinessChecklist({ variants }: { variants: Variant[] }) {
-  const active = variants.filter((variant) => variant.status === "active");
+  const active = variants.filter((variant) => variant.status === ActiveStatus.Active);
   const withoutPrice = active.filter((variant) => variant.priceCents <= 0);
 
   const items = [
