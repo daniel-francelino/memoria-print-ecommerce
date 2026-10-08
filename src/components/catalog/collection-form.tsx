@@ -4,16 +4,16 @@ import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { Field, FormError } from "@/components/admin/auth-shell";
+import { TextAreaField } from "@/components/admin/form-fields";
 import { Button } from "@/components/ui/button";
 import { DatePickerField } from "@/components/ui/date-picker-field";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { CollectionProductsField } from "@/components/catalog/collection-products-field";
 import { useCollectionProducts, type CollectionProductItem } from "@/hooks/use-collection-products";
 import { useFormSubmit } from "@/hooks/use-form-submit";
 import { bypassUnsavedGuard, useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { createCollection, saveCollection } from "@/lib/catalog/collections.functions";
 import { collectionFormSchema } from "@/lib/catalog/schemas";
+import { formClassName } from "@/lib/utils";
 
 /** Name, description and launch date of a collection; creates when there is no `collection`. */
 export function CollectionForm({
@@ -110,13 +110,7 @@ export function CollectionForm({
   }
 
   return (
-    <form
-      id={id}
-      ref={form.formRef}
-      onSubmit={onSubmit}
-      noValidate
-      className={id ? "space-y-4" : "space-y-4 rounded-2xl border border-border bg-card p-5"}
-    >
+    <form id={id} ref={form.formRef} onSubmit={onSubmit} noValidate className={formClassName(!!id)}>
       <Field
         id="collection-name"
         label="Nome"
@@ -128,27 +122,16 @@ export function CollectionForm({
         maxLength={80}
         onChange={(event) => setName(event.target.value)}
       />
-      <div className="space-y-1.5">
-        <Label htmlFor="collection-description">Descrição</Label>
-        <Textarea
-          id="collection-description"
-          value={description}
-          disabled={readOnly || form.busy}
-          maxLength={600}
-          rows={3}
-          aria-invalid={form.errors["description"] ? true : undefined}
-          onChange={(event) => setDescription(event.target.value)}
-        />
-        <p
-          className={
-            form.errors["description"]
-              ? "text-xs text-destructive"
-              : "text-xs text-muted-foreground"
-          }
-        >
-          {form.errors["description"] ?? `${description.length}/600 caracteres`}
-        </p>
-      </div>
+      <TextAreaField
+        id="collection-description"
+        label="Descrição"
+        value={description}
+        onValueChange={setDescription}
+        maxLength={600}
+        rows={3}
+        error={form.errors["description"]}
+        disabled={readOnly || form.busy}
+      />
       <DatePickerField
         id="collection-launch"
         label="Data de lançamento"

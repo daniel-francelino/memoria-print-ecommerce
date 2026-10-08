@@ -1,6 +1,7 @@
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Images, Upload } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
 
 import { EmptyState } from "@/components/admin/empty-state";
 import { PaginationBar } from "@/components/admin/pagination-bar";
@@ -20,7 +21,7 @@ import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useMediaFolders } from "@/hooks/use-media-folders";
 import { can } from "@/lib/auth/actions";
 import { useAuth } from "@/lib/auth/use-auth";
-import { listMedia } from "@/lib/media/media.functions";
+import { listMedia, moveMedia } from "@/lib/media/media.functions";
 import type { MediaItem } from "@/lib/media/types";
 
 import { MediaAssetCard } from "./media-asset-card";
@@ -57,6 +58,8 @@ export function MediaPicker({
   const auth = useAuth();
   const queryClient = useQueryClient();
   const canUpload = can(auth, "media.upload");
+  const canMove = can(auth, "media.update");
+  const [uploading, setUploading] = useState(false);
 
   const [tab, setTab] = useState<"library" | "upload">("library");
   const [search, setSearch] = useState("");
@@ -154,7 +157,14 @@ export function MediaPicker({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        // Closing mid-upload would lose the files that are still being sent.
+        if (!next && uploading) return;
+        onOpenChange(next);
+      }}
+    >
       <DialogContent className="flex max-h-[90vh] max-w-4xl flex-col gap-4 overflow-hidden">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
@@ -207,6 +217,17 @@ export function MediaPicker({
                   isLoading={foldersLoading}
                   onOpen={openFolder}
                 />
+                {canUpload ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setTab("upload")}
+                  >
+                    <Upload aria-hidden="true" />
+                    Carregar imagem
+                  </Button>
+                ) : null}
                 {max > 1 && selectable.length > 0 ? (
                   <label className="flex items-center gap-2 text-sm text-muted-foreground">
                     <Checkbox
@@ -252,7 +273,17 @@ export function MediaPicker({
                       description={
                         searching
                           ? "Tente outro termo."
-                          : "Carregue imagens no separador «Carregar imagens»."
+                          : canUpload
+                            ? "Esqueceu-se de adicionar a imagem? Carregue-a agora."
+                            : "Peça a quem gere a biblioteca para carregar imagens."
+                      }
+                      action={
+                        canUpload && !searching ? (
+                          <Button type="button" size="sm" onClick={() => setTab("upload")}>
+                            <Upload aria-hidden="true" />
+                            Carregar imagem
+                          </Button>
+                        ) : undefined
                       }
                     />
                   )
@@ -291,14 +322,24 @@ export function MediaPicker({
             <TabsContent value="upload" className="min-h-0 flex-1 overflow-y-auto">
               <UploadPanel
                 kinds={["image"]}
+                onBusyChange={setUploading}
                 onUploaded={async (outcomes) => {
+                  // New files go to the folder that was open; a duplicate keeps its place.
+                  if (folderId && canMove) {
+                    const fresh = outcomes
+                      .filter((outcome) => !outcome.reused)
+                      .map((outcome) => outcome.assetId);
+                    if (fresh.length > 0) {
+                      const moved = await moveMedia({ data: { assetIds: fresh, folderId } });
+                      if (!moved.ok) toast.error(moved.message);
+                    }
+                  }
                   setJustUploaded(outcomes.map((outcome) => outcome.versionId));
                   await queryClient.invalidateQueries({ queryKey: ["media"] });
                   await queryClient.invalidateQueries({ queryKey: ["media-picker"] });
                   await queryClient.invalidateQueries({ queryKey: ["media-folders"] });
                   setSearch("");
                   setPage(1);
-                  setFolderId(null);
                   setTab("library");
                 }}
               />
@@ -311,12 +352,17 @@ export function MediaPicker({
             {max > 1 ? `${selected.length} de ${max} selecionadas` : ""}
           </span>
           <div className="flex flex-wrap justify-end gap-2">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={uploading}
+              onClick={() => onOpenChange(false)}
+            >
               Cancelar
             </Button>
             <Button
               type="button"
-              disabled={selected.length === 0}
+              disabled={selected.length === 0 || uploading}
               onClick={() => {
                 onConfirm(selected);
                 onOpenChange(false);

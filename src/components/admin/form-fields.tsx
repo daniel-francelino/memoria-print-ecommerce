@@ -1,0 +1,154 @@
+import type { ReactNode } from "react";
+
+import { InfoTip } from "@/components/admin/info-tip";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
+
+/** Label with an optional required mark and an optional help tip beside it. */
+function FieldLabel({
+  htmlFor,
+  required,
+  tip,
+  children,
+}: {
+  htmlFor: string;
+  required?: boolean | undefined;
+  tip?: { label: string; content: ReactNode } | undefined;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex items-center gap-1.5">
+      <Label htmlFor={htmlFor}>
+        {children}
+        {required ? (
+          <>
+            {" "}
+            <span aria-hidden className="text-destructive">
+              *
+            </span>
+          </>
+        ) : null}
+      </Label>
+      {tip ? <InfoTip label={tip.label}>{tip.content}</InfoTip> : null}
+    </div>
+  );
+}
+
+/** Line under a field: the error when there is one, otherwise the hint. */
+function FieldMessage({
+  error,
+  hint,
+}: {
+  error?: string | undefined;
+  hint?: ReactNode | undefined;
+}) {
+  const content = error ?? hint;
+  if (!content) return null;
+  return (
+    <p className={cn("text-xs", error ? "text-destructive" : "text-muted-foreground")}>{content}</p>
+  );
+}
+
+/** Multi-line text with a "n/max caracteres" counter. */
+export function TextAreaField({
+  id,
+  label,
+  tip,
+  value,
+  onValueChange,
+  maxLength,
+  rows,
+  error,
+  disabled,
+}: {
+  id: string;
+  label: string;
+  tip?: { label: string; content: ReactNode } | undefined;
+  value: string;
+  onValueChange: (value: string) => void;
+  maxLength: number;
+  rows: number;
+  error?: string | undefined;
+  disabled?: boolean;
+}) {
+  return (
+    <div className="space-y-1.5">
+      <FieldLabel htmlFor={id} tip={tip}>
+        {label}
+      </FieldLabel>
+      <Textarea
+        id={id}
+        value={value}
+        disabled={disabled}
+        maxLength={maxLength}
+        rows={rows}
+        aria-invalid={error ? true : undefined}
+        onChange={(event) => onValueChange(event.target.value)}
+      />
+      <FieldMessage error={error} hint={`${value.length}/${maxLength} caracteres`} />
+    </div>
+  );
+}
+
+export type SelectOption = { value: string; label: string };
+
+/** Dropdown with label, optional required mark, help tip and error line. */
+export function SelectField({
+  id,
+  label,
+  required,
+  tip,
+  value,
+  onValueChange,
+  options,
+  placeholder,
+  error,
+  disabled,
+  triggerClassName,
+}: {
+  id: string;
+  label: string;
+  required?: boolean;
+  tip?: { label: string; content: ReactNode } | undefined;
+  value: string;
+  onValueChange: (value: string) => void;
+  options: SelectOption[];
+  placeholder?: string;
+  error?: string | undefined;
+  disabled?: boolean;
+  triggerClassName?: string;
+}) {
+  return (
+    <div className="space-y-1.5">
+      <FieldLabel htmlFor={id} required={required} tip={tip}>
+        {label}
+      </FieldLabel>
+      <Select value={value} onValueChange={onValueChange} disabled={disabled ?? false}>
+        <SelectTrigger
+          id={id}
+          className={triggerClassName}
+          aria-invalid={error ? true : undefined}
+          aria-required={required}
+        >
+          <SelectValue placeholder={placeholder} />
+        </SelectTrigger>
+        <SelectContent>
+          {options.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      <FieldMessage error={error} />
+    </div>
+  );
+}

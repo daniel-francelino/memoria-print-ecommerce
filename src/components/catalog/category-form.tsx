@@ -4,15 +4,15 @@ import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { Field, FormError } from "@/components/admin/auth-shell";
+import { TextAreaField } from "@/components/admin/form-fields";
 import { CategoryAttributesField } from "@/components/catalog/category-attributes-field";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { useCategoryAttributes } from "@/hooks/use-category-attributes";
 import { useFormSubmit } from "@/hooks/use-form-submit";
 import { bypassUnsavedGuard, useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { createCategory, saveCategory } from "@/lib/catalog/categories.functions";
 import { categoryFormSchema } from "@/lib/catalog/schemas";
+import { formClassName } from "@/lib/utils";
 import type { Attribute } from "@/lib/catalog/types";
 
 /** Name and description of a category; creates when there is no `category`, edits otherwise. */
@@ -101,13 +101,7 @@ export function CategoryForm({
   }
 
   return (
-    <form
-      id={id}
-      ref={form.formRef}
-      onSubmit={onSubmit}
-      noValidate
-      className={id ? "space-y-4" : "space-y-4 rounded-2xl border border-border bg-card p-5"}
-    >
+    <form id={id} ref={form.formRef} onSubmit={onSubmit} noValidate className={formClassName(!!id)}>
       <Field
         id="category-name"
         label="Nome"
@@ -119,27 +113,16 @@ export function CategoryForm({
         maxLength={60}
         onChange={(event) => setName(event.target.value)}
       />
-      <div className="space-y-1.5">
-        <Label htmlFor="category-description">Descrição</Label>
-        <Textarea
-          id="category-description"
-          value={description}
-          disabled={readOnly || form.busy}
-          maxLength={200}
-          rows={2}
-          aria-invalid={form.errors["description"] ? true : undefined}
-          onChange={(event) => setDescription(event.target.value)}
-        />
-        <p
-          className={
-            form.errors["description"]
-              ? "text-xs text-destructive"
-              : "text-xs text-muted-foreground"
-          }
-        >
-          {form.errors["description"] ?? `${description.length}/200 caracteres`}
-        </p>
-      </div>
+      <TextAreaField
+        id="category-description"
+        label="Descrição"
+        value={description}
+        onValueChange={setDescription}
+        maxLength={200}
+        rows={2}
+        error={form.errors["description"]}
+        disabled={readOnly || form.busy}
+      />
 
       {category && attributes ? (
         <CategoryAttributesField draft={attributesDraft} canEdit={!readOnly} disabled={form.busy} />

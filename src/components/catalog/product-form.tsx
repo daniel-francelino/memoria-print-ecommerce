@@ -5,23 +5,14 @@ import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { Field, FormError } from "@/components/admin/auth-shell";
-import { InfoTip } from "@/components/admin/info-tip";
+import { SelectField, TextAreaField, type SelectOption } from "@/components/admin/form-fields";
+import { ProductAttributesField } from "@/components/catalog/product-attributes-field";
 import { ProductGalleryField } from "@/components/catalog/product-gallery-field";
 import {
   ProductVariantsField,
   type VariantsPermissions,
 } from "@/components/catalog/product-variants-field";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
 import { useFormSubmit } from "@/hooks/use-form-submit";
 import { useProductGallery } from "@/hooks/use-product-gallery";
 import { useProductVariants } from "@/hooks/use-product-variants";
@@ -32,6 +23,7 @@ import {
   saveProduct,
 } from "@/lib/catalog/products.functions";
 import { productFormSchema } from "@/lib/catalog/schemas";
+import { formClassName } from "@/lib/utils";
 import {
   offerLabels,
   type Offer,
@@ -42,6 +34,9 @@ import {
 import type { GalleryImage } from "@/lib/media/types";
 
 const NO_COLLECTION = "none";
+
+const toOptions = (items: ProductRef[]): SelectOption[] =>
+  items.map((item) => ({ value: item.id, label: item.name }));
 
 /** Ficha of a product; creates when there is no `product`. */
 export function ProductForm({
@@ -112,6 +107,14 @@ export function ProductForm({
     product?.collection && !collections.some((item) => item.id === product.collection?.id)
       ? [product.collection, ...collections]
       : collections;
+
+  function toggleAttribute(attributeId: string, checked: boolean) {
+    setChosen((current) =>
+      checked
+        ? [...new Set([...current, attributeId])]
+        : current.filter((value) => value !== attributeId),
+    );
+  }
 
   const galleryDraft = useProductGallery(gallery?.initial ?? []);
   const variantsDraft = useProductVariants(variants?.rows ?? []);
@@ -200,13 +203,7 @@ export function ProductForm({
   const disabled = readOnly || form.busy;
 
   return (
-    <form
-      id={id}
-      ref={form.formRef}
-      onSubmit={onSubmit}
-      noValidate
-      className={id ? "space-y-4" : "space-y-4 rounded-2xl border border-border bg-card p-5"}
-    >
+    <form id={id} ref={form.formRef} onSubmit={onSubmit} noValidate className={formClassName(!!id)}>
       <Field
         id="product-name"
         label="Nome"
@@ -231,186 +228,86 @@ export function ProductForm({
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-1.5">
-          <div className="flex items-center gap-1.5">
-            <Label htmlFor="product-category">
-              Categoria{" "}
-              <span aria-hidden className="text-destructive">
-                *
-              </span>
-            </Label>
-            {categoryLocked ? (
-              <InfoTip label="Porque não pode mudar">
-                Não pode mudar depois de o produto sair de rascunho ou ter variações.
-              </InfoTip>
-            ) : null}
-          </div>
-          <Select
-            value={categoryId}
-            onValueChange={setCategoryId}
-            disabled={disabled || categoryLocked}
-          >
-            <SelectTrigger
-              id="product-category"
-              aria-invalid={form.errors["categoryId"] ? true : undefined}
-              aria-required
-            >
-              <SelectValue placeholder="Escolher categoria" />
-            </SelectTrigger>
-            <SelectContent>
-              {categoryOptions.map((item) => (
-                <SelectItem key={item.id} value={item.id}>
-                  {item.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <p
-            className={
-              form.errors["categoryId"]
-                ? "text-xs text-destructive"
-                : "text-xs text-muted-foreground"
-            }
-          >
-            {form.errors["categoryId"]}
-          </p>
-        </div>
-
-        <div className="space-y-1.5">
-          <Label htmlFor="product-collection">Coleção</Label>
-          <Select value={collectionId} onValueChange={setCollectionId} disabled={disabled}>
-            <SelectTrigger id="product-collection">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={NO_COLLECTION}>Sem coleção</SelectItem>
-              {collectionOptions.map((item) => (
-                <SelectItem key={item.id} value={item.id}>
-                  {item.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+        <SelectField
+          id="product-category"
+          label="Categoria"
+          required
+          tip={
+            categoryLocked
+              ? {
+                  label: "Porque não pode mudar",
+                  content: "Não pode mudar depois de o produto sair de rascunho ou ter variações.",
+                }
+              : undefined
+          }
+          value={categoryId}
+          onValueChange={setCategoryId}
+          options={toOptions(categoryOptions)}
+          placeholder="Escolher categoria"
+          error={form.errors["categoryId"]}
+          disabled={disabled || categoryLocked}
+        />
+        <SelectField
+          id="product-collection"
+          label="Coleção"
+          value={collectionId}
+          onValueChange={setCollectionId}
+          options={[
+            { value: NO_COLLECTION, label: "Sem coleção" },
+            ...toOptions(collectionOptions),
+          ]}
+          disabled={disabled}
+        />
       </div>
 
       {categoryId ? (
-        <fieldset
-          className="space-y-3 rounded-lg border border-border p-3"
-          disabled={disabled || attributesLocked}
-        >
-          <legend className="px-1 text-sm font-medium text-foreground">
-            <span className="inline-flex items-center gap-1.5">
-              Atributos das variações
-              {attributesLocked ? (
-                <InfoTip label="Porque não podem mudar">
-                  Já não podem mudar porque o produto tem variações. Crie outro produto, se for
-                  preciso.
-                </InfoTip>
-              ) : null}
-            </span>
-          </legend>
-          {attributes.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              {categoryAttributes ? "Esta categoria não tem atributos ativos." : "A carregar…"}
-            </p>
-          ) : (
-            <ul className="space-y-2">
-              {attributes.map((attribute) => {
-                const checked = usedIds.includes(attribute.id);
-                return (
-                  <li key={attribute.id} className="flex items-start gap-2">
-                    <Checkbox
-                      id={`product-attr-${attribute.id}`}
-                      checked={checked}
-                      disabled={attribute.required}
-                      onCheckedChange={(next) =>
-                        setChosen((current) =>
-                          next === true
-                            ? [...new Set([...current, attribute.id])]
-                            : current.filter((id) => id !== attribute.id),
-                        )
-                      }
-                      className="mt-0.5"
-                    />
-                    <Label
-                      htmlFor={`product-attr-${attribute.id}`}
-                      className="text-sm font-normal leading-snug"
-                    >
-                      {attribute.name}
-                      {attribute.required ? (
-                        <span className="ml-2 text-xs text-muted-foreground">
-                          (obrigatório, sempre incluído)
-                        </span>
-                      ) : null}
-                      <span className="ml-2 text-xs text-muted-foreground">
-                        {attribute.optionCount === 1
-                          ? "1 opção"
-                          : `${attribute.optionCount} opções`}
-                      </span>
-                    </Label>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-          <p className="text-xs text-muted-foreground">
-            {attributesLocked ? "" : "Cada variação escolhe uma opção por cada atributo marcado."}
-          </p>
-        </fieldset>
+        <ProductAttributesField
+          attributes={attributes}
+          loading={!categoryAttributes}
+          usedIds={usedIds}
+          onToggle={toggleAttribute}
+          locked={attributesLocked}
+          disabled={disabled}
+        />
       ) : null}
 
-      <div className="space-y-1.5">
-        <Label htmlFor="product-offer">Oferta</Label>
-        <Select
-          value={offer}
-          onValueChange={(value) => setOffer(value as Offer)}
-          disabled={disabled}
-        >
-          <SelectTrigger id="product-offer" className="sm:w-60">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {(Object.keys(offerLabels) as Offer[]).map((key) => (
-              <SelectItem key={key} value={key}>
-                {offerLabels[key]}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+      <SelectField
+        id="product-offer"
+        label="Oferta"
+        value={offer}
+        onValueChange={(value) => setOffer(value as Offer)}
+        options={(Object.keys(offerLabels) as Offer[]).map((key) => ({
+          value: key,
+          label: offerLabels[key],
+        }))}
+        disabled={disabled}
+        triggerClassName="sm:w-60"
+      />
 
-      <div className="space-y-1.5">
-        <Label htmlFor="product-description">Descrição</Label>
-        <Textarea
-          id="product-description"
-          value={description}
-          disabled={disabled}
-          maxLength={2000}
-          rows={4}
-          onChange={(event) => setDescription(event.target.value)}
-        />
-        <p className="text-xs text-muted-foreground">{description.length}/2000 caracteres</p>
-      </div>
+      <TextAreaField
+        id="product-description"
+        label="Descrição"
+        value={description}
+        onValueChange={setDescription}
+        maxLength={2000}
+        rows={4}
+        disabled={disabled}
+      />
 
-      <div className="space-y-1.5">
-        <div className="flex items-center gap-1.5">
-          <Label htmlFor="product-notes">Instruções de personalização</Label>
-          <InfoTip label="O que são as instruções de personalização">
-            Diga ao cliente o que pode personalizar nesta peça e o que precisa de enviar, por
-            exemplo um nome, uma data ou uma frase. Aparece em encomendas personalizadas.
-          </InfoTip>
-        </div>
-        <Textarea
-          id="product-notes"
-          value={notes}
-          disabled={disabled}
-          maxLength={1000}
-          rows={3}
-          onChange={(event) => setNotes(event.target.value)}
-        />
-        <p className="text-xs text-muted-foreground">{notes.length}/1000 caracteres</p>
-      </div>
+      <TextAreaField
+        id="product-notes"
+        label="Instruções de personalização"
+        tip={{
+          label: "O que são as instruções de personalização",
+          content:
+            "Diga ao cliente o que pode personalizar nesta peça e o que precisa de enviar, por exemplo um nome, uma data ou uma frase. Aparece em encomendas personalizadas.",
+        }}
+        value={notes}
+        onValueChange={setNotes}
+        maxLength={1000}
+        rows={3}
+        disabled={disabled}
+      />
 
       {product && gallery ? (
         <ProductGalleryField
