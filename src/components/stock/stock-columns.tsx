@@ -26,12 +26,15 @@ export const stockDeleteBlock = (item: Pick<StockItem, "kind">) =>
     ? "Os produtos acabados nascem das variações e não se eliminam aqui. Inative o item."
     : null;
 
-export const stockColumns: DataTableColumn<StockItem>[] = [
+/** Columns of the stock table; `thumbs` maps a variation id to its thumbnail (finished products). */
+export const stockColumns = (thumbs: Record<string, string>): DataTableColumn<StockItem>[] => [
   {
     id: "name",
     label: "Item",
     cell: (item) => (
       <RecordCell
+        showThumb
+        thumbUrl={item.variantId ? thumbs[item.variantId] : undefined}
         subtitle={
           item.tracked
             ? `${stockKindLabels[item.kind]} · mínimo ${formatQuantity(item.minQuantity, item.unit)}`

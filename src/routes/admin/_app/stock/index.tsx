@@ -22,6 +22,7 @@ import {
 import { useDeleteRecords } from "@/hooks/use-delete-records";
 import { useEditorSheet } from "@/hooks/use-editor-sheet";
 import { useListState } from "@/hooks/use-list-state";
+import { useVariantThumbs } from "@/hooks/use-thumbs";
 import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
@@ -78,6 +79,10 @@ function StockPage() {
     placeholderData: keepPreviousData,
   });
   const table = listTableProps({ query, list, pageSize: STOCK_PAGE_SIZE });
+  // Finished products show the image of their variation; packaging and materials have none.
+  const thumbs = useVariantThumbs(
+    table.rows.flatMap((row) => (row.variantId ? [row.variantId] : [])),
+  );
 
   const records = useDeleteRecords<StockItem>({
     queryKey: ["stock"],
@@ -163,7 +168,7 @@ function StockPage() {
         {...table}
         refreshing={table.refreshing || records.deleting}
         caption="Itens de stock"
-        columns={stockColumns}
+        columns={stockColumns(thumbs)}
         rowKey={(item) => item.id}
         rowLabel={(item) => item.name}
         actions={rowActionsFor<StockItem>({
