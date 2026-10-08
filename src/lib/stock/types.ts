@@ -74,7 +74,7 @@ export const availabilityLabel = (
       : item.isEmpty
         ? "Sem disponibilidade"
         : item.isLow
-          ? "Stock baixo"
+          ? "Estoque baixo"
           : "Disponível";
 
 export type Movement = {

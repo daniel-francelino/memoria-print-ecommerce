@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { useFormSubmit } from "@/hooks/use-form-submit";
 import { movementSchema } from "@/lib/stock/schemas";
 import { registerMovement } from "@/lib/stock/stock.functions";
+import { maskQuantity } from "@/lib/format";
 import { formatQuantity, isWholeUnit, type StockItem } from "@/lib/stock/types";
 
 type Kind = "entry" | "exit" | "adjustment";
@@ -50,6 +51,7 @@ export function MovementForm({
     return () => onRefreshingChange?.(false);
   }, [refreshing, onRefreshingChange]);
 
+  const decimals = isWholeUnit(item.unit) ? 0 : 3;
   const value = parse(quantity);
   const valid = Number.isFinite(value) && value >= 0;
   const delta = !valid
@@ -64,13 +66,13 @@ export function MovementForm({
     delta === null
       ? null
       : kind !== "adjustment" && value <= 0
-        ? "A quantidade tem de ser superior a zero."
+        ? "A quantidade precisa ser maior que zero."
         : after !== null && after < 0
           ? "O saldo ficaria negativo."
           : after !== null && after < item.reserved
             ? kind === "adjustment"
-              ? "A contagem é inferior ao stock reservado."
-              : "O stock reservado para encomendas não pode ser consumido."
+              ? "A contagem é inferior ao estoque reservado."
+              : "O estoque reservado para encomendas não pode ser consumido."
             : kind === "adjustment" && delta === 0
               ? "A contagem é igual ao saldo atual."
               : null;
@@ -82,7 +84,7 @@ export function MovementForm({
       { itemId: item.id, kind, quantity: value, reason, idempotencyKey: attempt.current },
       (data) => registerMovement({ data }),
       async () => {
-        toast.success(kind === "adjustment" ? "Contagem registada." : "Movimento registado.");
+        toast.success(kind === "adjustment" ? "Contagem registrada." : "Movimento registrado.");
         attempt.current = crypto.randomUUID();
         setQuantity("");
         setReason("");
@@ -106,7 +108,7 @@ export function MovementForm({
       noValidate
       className="space-y-4 rounded-2xl border border-border bg-card p-5"
     >
-      <h2 className="font-display text-xl text-foreground">Registar movimento</h2>
+      <h2 className="font-display text-xl text-foreground">Registrar movimento</h2>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <SelectField
@@ -137,7 +139,7 @@ export function MovementForm({
           error={form.errors["quantity"]}
           value={quantity}
           disabled={form.busy}
-          onValueChange={setQuantity}
+          onValueChange={(typed) => setQuantity(maskQuantity(typed, decimals))}
         />
       </div>
 
@@ -169,10 +171,12 @@ export function MovementForm({
       ) : null}
 
       <FormError message={form.error} />
-      <Button type="submit" disabled={form.busy || problem !== null}>
-        <ArrowLeftRight aria-hidden="true" />
-        {form.busy ? "A registar…" : "Registar"}
-      </Button>
+      <div className="flex justify-end">
+        <Button type="submit" disabled={form.busy || problem !== null}>
+          <ArrowLeftRight aria-hidden="true" />
+          {form.busy ? "Registrando…" : "Registrar"}
+        </Button>
+      </div>
     </form>
   );
 }

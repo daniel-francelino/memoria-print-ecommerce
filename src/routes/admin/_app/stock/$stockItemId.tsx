@@ -69,7 +69,7 @@ import {
 } from "@/lib/stock/types";
 
 export const Route = createFileRoute("/admin/_app/stock/$stockItemId")({
-  head: adminHead("Item de stock"),
+  head: adminHead("Item de estoque"),
   beforeLoad: ({ context }) => requireAction(context, "stock.view"),
   loader: async ({ params }) => ({
     item: await getStockItem({ data: { id: params.stockItemId } }),
@@ -91,7 +91,7 @@ function StockItemPage() {
         title="Item indisponível"
         message={result.message}
         backTo="/admin/stock"
-        backLabel="Voltar ao stock"
+        backLabel="Voltar ao estoque"
       />
     );
   }
@@ -119,7 +119,7 @@ function StockItemPage() {
         <Summary item={item} loading={refreshing} />
       ) : (
         <p className="rounded-2xl border border-border bg-card p-4 text-sm text-foreground">
-          Este item não tem contagem de quantidades: não há saldo nem aviso de stock baixo.{" "}
+          Este item não tem contagem de quantidades: não há saldo nem aviso de estoque baixo.{" "}
           {item.buyFlaggedAt
             ? "Está marcado como «a comprar» e aparece na lista de compras até chegar."
             : "Use «Preciso de comprar» no cabeçalho quando for preciso repor."}
@@ -175,7 +175,7 @@ function Summary({ item, loading }: { item: StockItem; loading: boolean }) {
         className="grid grid-cols-2 gap-3 sm:grid-cols-4"
         role="status"
         aria-busy="true"
-        aria-label="A atualizar o stock"
+        aria-label="Atualizando o estoque"
       >
         {cells.map((cell) => (
           <Skeleton key={cell.label} className="h-[4.5rem] w-full rounded-2xl" />
@@ -408,7 +408,7 @@ function History({ item, loading }: { item: StockItem; loading: boolean }) {
           description={
             filtered
               ? "Tente outro tipo, outro período ou outro termo."
-              : "As entradas, saídas e contagens deste item ficam registadas aqui."
+              : "As entradas, saídas e contagens deste item ficam registradas aqui."
           }
         />
       ) : (
@@ -542,7 +542,7 @@ function ReverseDialog({
             onClick={() => void submit()}
           >
             <Undo2 aria-hidden="true" />
-            {busy ? "A estornar…" : "Estornar"}
+            {busy ? "Estornando…" : "Estornar"}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -64,7 +64,7 @@ export const listStock = createServerFn({ method: "GET" })
     if (search) query = query.ilike("name", `%${search}%`);
 
     const { data: rows, count, error } = await query;
-    if (error) return fail(error, "Não foi possível carregar o stock.");
+    if (error) return fail(error, "Não foi possível carregar o estoque.");
     return { ok: true, total: count ?? 0, rows: rows.map(toItem) };
   });
 
@@ -85,7 +85,7 @@ export const getStockItem = createServerFn({ method: "GET" })
         .eq("id", data.id)
         .maybeSingle();
       if (error) return fail(error, "Não foi possível carregar o item.");
-      if (!row) return { ok: false, message: "Item de stock não encontrado." };
+      if (!row) return { ok: false, message: "Item de estoque não encontrado." };
 
       let variant: { sku: string; productName: string } | null = null;
       if (row.variant_id) {
@@ -225,7 +225,7 @@ export const updateStockItem = createServerFn({ method: "POST" })
       .eq("id", data.id)
       .select("id");
     if (error) return fail(error);
-    if (!rows?.length) return { ok: false, message: "Item de stock não encontrado." };
+    if (!rows?.length) return { ok: false, message: "Item de estoque não encontrado." };
     return { ok: true };
   });
 
@@ -241,7 +241,7 @@ export const setStockItemStatus = createServerFn({ method: "POST" })
       .eq("id", data.id)
       .select("id");
     if (error) return fail(error);
-    if (!rows?.length) return { ok: false, message: "Item de stock não encontrado." };
+    if (!rows?.length) return { ok: false, message: "Item de estoque não encontrado." };
     return { ok: true };
   });
 
@@ -265,7 +265,7 @@ export const deleteStockItem = createServerFn({ method: "POST" })
           : "Não foi possível eliminar o item.",
       };
     }
-    if (!rows?.length) return { ok: false, message: "Item de stock não encontrado." };
+    if (!rows?.length) return { ok: false, message: "Item de estoque não encontrado." };
     return { ok: true };
   });
 
@@ -286,7 +286,7 @@ export const registerMovement = createServerFn({ method: "POST" })
         : new Date().toISOString(),
       p_idem: data.idempotencyKey,
     });
-    if (error) return fail(error, "Não foi possível registar o movimento.");
+    if (error) return fail(error, "Não foi possível registrar o movimento.");
     return { ok: true, id: id as string };
   });
 

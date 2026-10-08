@@ -59,12 +59,14 @@ export function StockItemActions({
           show: !inactive && canManage,
           blockedReason:
             item.physical !== 0 || item.reserved !== 0
-              ? "Só se inativa um item sem stock físico nem reservas."
+              ? "Só se inativa um item sem estoque físico nem reservas."
               : undefined,
           confirm: {
             title: "Inativar item?",
             description: (
-              <p>«{item.name}» deixa de aceitar movimentos e o aviso de stock baixo é encerrado.</p>
+              <p>
+                «{item.name}» deixa de aceitar movimentos e o aviso de estoque baixo é encerrado.
+              </p>
             ),
             confirmLabel: "Inativar",
             destructive: true,

@@ -45,3 +45,17 @@ export const maskMoney = (typed: string, previous = "") => {
   const padded = digits.padStart(3, "0");
   return `${padded.slice(0, -2)},${padded.slice(-2)}`;
 };
+
+/**
+ * Mask for quantity fields: only digits are accepted, and, when `decimals` is above zero, one comma
+ * followed by at most that many digits ("12,5" or "12.5" -> "12,5"). Use it in the `onChange` of a
+ * text input whose value is a quantity string, with `decimals` 0 for whole units.
+ */
+export const maskQuantity = (typed: string, decimals: number) => {
+  const cleaned = typed.replace(/[^\d.,]/g, "");
+  if (decimals <= 0) return cleaned.replace(/\D/g, "").slice(0, 9);
+  const [whole = "", ...rest] = cleaned.split(/[.,]/);
+  const wholeDigits = whole.slice(0, 9);
+  if (rest.length === 0) return wholeDigits;
+  return `${wholeDigits},${rest.join("").slice(0, decimals)}`;
+};

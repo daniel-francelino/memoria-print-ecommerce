@@ -34,7 +34,7 @@ export const createItemSchema = z
     trackQuantity: z.boolean(),
   })
   .refine((v) => v.unit === "meter" || v.unit === "milliliter" || Number.isInteger(v.minQuantity), {
-    message: "O mínimo tem de ser um número inteiro para unidades e folhas.",
+    message: "O mínimo precisa ser um número inteiro para unidades e folhas.",
     path: ["minQuantity"],
   });
 
@@ -47,7 +47,7 @@ export const updateItemSchema = z
     trackQuantity: z.boolean(),
   })
   .refine((v) => v.unit === "meter" || v.unit === "milliliter" || Number.isInteger(v.minQuantity), {
-    message: "O mínimo tem de ser um número inteiro para unidades e folhas.",
+    message: "O mínimo precisa ser um número inteiro para unidades e folhas.",
     path: ["minQuantity"],
   });
 

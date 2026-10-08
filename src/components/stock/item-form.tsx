@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useFormSubmit } from "@/hooks/use-form-submit";
 import { bypassUnsavedGuard, useUnsavedChanges } from "@/hooks/use-unsaved-changes";
+import { maskQuantity } from "@/lib/format";
 import { createItemSchema, updateItemSchema } from "@/lib/stock/schemas";
 import { createStockItem, updateStockItem } from "@/lib/stock/stock.functions";
 import {
@@ -87,7 +88,7 @@ export function StockItemForm({
         },
         (data) => updateStockItem({ data }),
         async () => {
-          toast.success("Item guardado.");
+          toast.success("Item salvo.");
           if (onSaved) {
             await onSaved();
             return;
@@ -109,7 +110,7 @@ export function StockItemForm({
       },
       (data) => createStockItem({ data }),
       async (result) => {
-        toast.success("Item criado. Registe agora a primeira entrada.");
+        toast.success("Item criado. Registre agora a primeira entrada.");
         if (onSaved) {
           await onSaved(result.id);
           return;
@@ -172,7 +173,7 @@ export function StockItemForm({
             label="Tipo"
             tip={{
               label: "Sobre o tipo",
-              content: "Produtos acabados nascem das variações fornecidas por stock.",
+              content: "Produtos acabados nascem das variações fornecidas por estoque.",
             }}
             value={kind}
             onValueChange={(value) => setKind(value as typeof kind)}
@@ -190,7 +191,7 @@ export function StockItemForm({
           tip={{
             label: "Sobre a unidade",
             content: unitLocked
-              ? "Já não pode mudar: há movimentos registados."
+              ? "Não pode mais mudar: há movimentos registrados."
               : isWholeUnit(unit)
                 ? "Quantidades inteiras."
                 : "Aceita até 3 casas decimais.",
@@ -210,13 +211,13 @@ export function StockItemForm({
             label="Quantidade mínima"
             tip={{
               label: "Sobre a quantidade mínima",
-              content: "Abaixo ou igual a este valor aparece o aviso de stock baixo.",
+              content: "Abaixo ou igual a este valor aparece o aviso de estoque baixo.",
             }}
             inputMode="decimal"
             error={form.errors["minQuantity"]}
             value={min}
             disabled={disabled}
-            onValueChange={setMin}
+            onValueChange={(typed) => setMin(maskQuantity(typed, isWholeUnit(unit) ? 0 : 3))}
           />
         ) : null}
       </div>
@@ -233,10 +234,10 @@ export function StockItemForm({
             <Label htmlFor="stock-track">Contar quantidades</Label>
             <InfoTip label="Sobre a contagem de quantidades">
               {trackLocked
-                ? "Já não pode mudar: há movimentos ou reservas registados."
+                ? "Não pode mais mudar: há movimentos ou reservas registrados."
                 : track
-                  ? "Há saldo, movimentos e aviso de stock baixo."
-                  : "Sem saldo nem avisos: só se marca quando é preciso comprar (cartões de visita, fita-cola…)."}
+                  ? "Há saldo, movimentos e aviso de estoque baixo."
+                  : "Sem saldo nem avisos: só se marca quando é preciso comprar (cartões de visita, fita adesiva…)."}
             </InfoTip>
           </div>
         </div>

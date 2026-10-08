@@ -150,7 +150,7 @@ function StockPage() {
                 defaultValue: "all",
                 options: [
                   { value: "all", label: "Toda a disponibilidade" },
-                  { value: "low", label: "Stock baixo" },
+                  { value: "low", label: "Estoque baixo" },
                   { value: "empty", label: "Sem disponibilidade" },
                   { value: "ok", label: "Disponível" },
                 ],
