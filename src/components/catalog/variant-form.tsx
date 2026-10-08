@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { Field, FormError } from "@/components/admin/auth-shell";
-import { MoneyField, SelectField } from "@/components/admin/form-fields";
+import { MoneyField, SelectField, TextField } from "@/components/admin/form-fields";
 import { InfoTip } from "@/components/admin/info-tip";
 import { Button } from "@/components/ui/button";
 import { SingleImageField } from "@/components/media/single-image-field";
@@ -13,7 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useFormSubmit } from "@/hooks/use-form-submit";
 import { useSingleImage } from "@/hooks/use-single-image";
 import { bypassUnsavedGuard, useUnsavedChanges } from "@/hooks/use-unsaved-changes";
-import { saveVariantSchema } from "@/lib/catalog/schemas";
+import { SKU_MAX_LENGTH, SKU_MESSAGE, SKU_PATTERN, saveVariantSchema } from "@/lib/catalog/schemas";
 import { suggestSku } from "@/lib/catalog/sku";
 import { supplyLabels, type ProductRef, type Supply, type Variant } from "@/lib/catalog/types";
 import { getVariantAttributes, saveVariant } from "@/lib/catalog/variants.functions";
@@ -177,6 +177,8 @@ export function VariantForm({
   }
 
   const disabled = !canEdit || form.busy;
+  // Live check once something is typed; an empty SKU is reported on save.
+  const skuInvalid = sku.trim() !== "" && !SKU_PATTERN.test(sku.trim());
 
   return (
     <form
@@ -266,16 +268,21 @@ export function VariantForm({
 
       <div className="flex items-end gap-2">
         <div className="flex-1">
-          <Field
+          <TextField
             id="variant-sku"
             label="SKU"
             required
-            hint="3 a 40 caracteres: letras, números, ponto, hífen ou sublinhado. Único em toda a loja."
-            error={form.errors["sku"]}
+            tip={{
+              label: "Sobre o SKU",
+              content:
+                "3 a 40 caracteres: letras, números, ponto, hífen ou sublinhado. Único em toda a loja.",
+            }}
+            counter
+            maxLength={SKU_MAX_LENGTH}
+            error={form.errors["sku"] ?? (skuInvalid ? SKU_MESSAGE : undefined)}
             value={sku}
             disabled={disabled}
-            maxLength={40}
-            onChange={(event) => setSku(event.target.value)}
+            onValueChange={setSku}
           />
         </div>
         {!variant && productId ? (

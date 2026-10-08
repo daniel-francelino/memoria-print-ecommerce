@@ -59,6 +59,55 @@ function FieldMessage({
   );
 }
 
+/** Single-line text with label, help tip, error line and an optional "n/max caracteres" counter. */
+export function TextField({
+  id,
+  label,
+  required,
+  tip,
+  value,
+  onValueChange,
+  maxLength,
+  counter = false,
+  error,
+  disabled,
+}: {
+  id: string;
+  label: string;
+  required?: boolean;
+  tip?: { label: string; content: ReactNode } | undefined;
+  value: string;
+  onValueChange: (value: string) => void;
+  maxLength?: number;
+  /** Show "n/max caracteres" under the field (needs `maxLength`). */
+  counter?: boolean;
+  error?: string | undefined;
+  disabled?: boolean;
+}) {
+  return (
+    <div className="space-y-1.5">
+      <FieldLabel htmlFor={id} required={required} tip={tip}>
+        {label}
+      </FieldLabel>
+      <Input
+        id={id}
+        name={id}
+        className="h-11 md:h-10"
+        value={value}
+        maxLength={maxLength}
+        disabled={disabled}
+        aria-invalid={error ? true : undefined}
+        aria-required={required}
+        onChange={(event) => onValueChange(event.target.value)}
+      />
+      <FieldMessage
+        error={error}
+        hint={counter && maxLength ? `${value.length}/${maxLength} caracteres` : undefined}
+      />
+    </div>
+  );
+}
+
 /** Multi-line text with a "n/max caracteres" counter. */
 export function TextAreaField({
   id,

@@ -24,6 +24,11 @@ const pageParams = {
 
 // Categories ----------------------------------------------------------------
 
+export const SKU_MAX_LENGTH = 40;
+export const SKU_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{2,39}$/;
+export const SKU_MESSAGE =
+  "O SKU deve ter 3 a 40 caracteres: letras, números, ponto, hífen ou sublinhado.";
+
 export const listCategoriesSchema = z.object({
   ...pageParams,
   status: z.enum(["all", "active", "inactive"]),
@@ -195,13 +200,7 @@ export const saveVariantSchema = z
   .object({
     id: id.nullable().optional(),
     productId: id,
-    sku: z
-      .string()
-      .trim()
-      .regex(
-        /^[A-Za-z0-9][A-Za-z0-9._-]{2,39}$/,
-        "O SKU deve ter 3 a 40 caracteres: letras, números, ponto, hífen ou sublinhado.",
-      ),
+    sku: z.string().trim().regex(SKU_PATTERN, SKU_MESSAGE),
     optionIds: z.array(id).max(10),
     priceCents: z
       .number({ invalid_type_error: "Indique um preço válido, por exemplo 12,50." })
