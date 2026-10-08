@@ -37,6 +37,7 @@ import {
   listProducts,
 } from "@/lib/catalog/products.functions";
 import type { ProductListItem } from "@/lib/catalog/types";
+import { sortRequest } from "@/lib/list-sort";
 import { listTableProps, rowActionsFor } from "@/lib/list-table";
 
 export const Route = createFileRoute("/admin/_app/products/")({
@@ -71,7 +72,7 @@ function ProductsPage() {
   });
 
   const query = useQuery({
-    queryKey: ["products", list.status, filters.values, list.debouncedSearch, list.page],
+    queryKey: ["products", list.status, filters.values, list.debouncedSearch, list.page, list.sort],
     queryFn: () =>
       listProducts({
         data: {
@@ -79,6 +80,7 @@ function ProductsPage() {
           pageSize: PRODUCT_PAGE_SIZE,
           status: list.status,
           search: list.debouncedSearch || undefined,
+          ...sortRequest(list.sort),
           ...filters.params,
         },
       }),

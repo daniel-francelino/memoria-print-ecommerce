@@ -1,7 +1,15 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import { requireActionServer } from "@/lib/auth/server-guards";
-import { cleanSearch, denied, fail, rangeOf, type Page, type Result } from "@/lib/server-utils";
+import {
+  applySort,
+  cleanSearch,
+  denied,
+  fail,
+  rangeOf,
+  type Page,
+  type Result,
+} from "@/lib/server-utils";
 
 import {
   deleteVariantRows,
@@ -82,11 +90,12 @@ export const listProducts = createServerFn({ method: "GET" })
     let query = caller.supabase
       .from("products")
       .select(LIST_SELECT, { count: "exact" })
-      .order("name")
-      .order("id")
       .range(from, to);
 
     if (data.status !== "all") query = query.eq("status", data.status);
+    query = applySort(query, data, { name: "name", offer: "offer", status: "status" })
+      .order("name")
+      .order("id");
     if (data.categoryId) query = query.eq("category_id", data.categoryId);
     if (data.collectionId) query = query.eq("collection_id", data.collectionId);
     if (data.offer) query = query.eq("offer", data.offer);

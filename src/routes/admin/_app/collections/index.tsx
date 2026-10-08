@@ -27,6 +27,7 @@ import { adminHead } from "@/lib/auth/head";
 import { useAuth } from "@/lib/auth/use-auth";
 import { deleteCollection, listCollections } from "@/lib/catalog/collections.functions";
 import type { Collection } from "@/lib/catalog/types";
+import { sortRequest } from "@/lib/list-sort";
 import { listTableProps, rowActionsFor } from "@/lib/list-table";
 
 export const Route = createFileRoute("/admin/_app/collections/")({
@@ -44,7 +45,7 @@ function CollectionsPage() {
   const sheet = useEditorSheet<Collection>(["collections"]);
 
   const query = useQuery({
-    queryKey: ["collections", list.status, list.debouncedSearch, list.page],
+    queryKey: ["collections", list.status, list.debouncedSearch, list.page, list.sort],
     queryFn: () =>
       listCollections({
         data: {
@@ -52,6 +53,7 @@ function CollectionsPage() {
           pageSize: COLLECTION_PAGE_SIZE,
           status: list.status,
           search: list.debouncedSearch || undefined,
+          ...sortRequest(list.sort),
         },
       }),
     placeholderData: keepPreviousData,

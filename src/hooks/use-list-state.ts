@@ -1,23 +1,38 @@
 import { useState } from "react";
 
+import type { ListSort } from "@/lib/list-sort";
+
 import { useDebouncedValue } from "./use-debounced-value";
 
 /**
- * State of a server-paginated list: status tab, search box (debounced) and page. Changing the
- * status or the search always goes back to the first page.
+ * State of a server-paginated list: status tab, search box (debounced), sort and page. Changing
+ * the status, the search or the sort always goes back to the first page. Clicking a sortable
+ * column header cycles ascending, descending and the default order.
  */
 export const useListState = <S extends string>(initialStatus: S) => {
   const [status, setStatusValue] = useState<S>(initialStatus);
   const [search, setSearchValue] = useState("");
   const [page, setPage] = useState(1);
+  const [sort, setSort] = useState<ListSort>(null);
   const debouncedSearch = useDebouncedValue(search.trim(), 300);
 
   return {
     status,
     search,
     page,
+    sort,
     debouncedSearch,
     setPage,
+    toggleSort: (key: string) => {
+      setSort((current) =>
+        current?.key !== key
+          ? { key, dir: "asc" }
+          : current.dir === "asc"
+            ? { key, dir: "desc" }
+            : null,
+      );
+      setPage(1);
+    },
     setStatus: (value: S) => {
       setStatusValue(value);
       setPage(1);

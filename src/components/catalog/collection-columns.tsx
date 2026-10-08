@@ -32,6 +32,7 @@ export const collectionColumns = (
 ): DataTableColumn<Collection>[] => [
   {
     id: "name",
+    sortable: true,
     label: "Coleção",
     cell: (collection) => (
       <RecordCell
@@ -56,11 +57,13 @@ export const collectionColumns = (
   },
   {
     id: "launchDate",
+    sortable: true,
     label: "Lançamento",
     cell: (collection) => (collection.launchDate ? formatDate(collection.launchDate) : "—"),
   },
   {
     id: "status",
+    sortable: true,
     label: "Estado",
     cell: (collection) => <CollectionStatusBadge status={collection.status} />,
   },

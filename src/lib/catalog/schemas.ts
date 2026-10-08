@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { sortParams } from "@/lib/list-sort";
 import { saveGallerySchema } from "@/lib/media/schemas";
 
 const id = z.string().uuid();
@@ -18,6 +19,7 @@ const pageParams = {
   page: z.number().int().min(1),
   pageSize: z.number().int().min(1).max(50),
   search: z.string().trim().max(80).optional(),
+  ...sortParams,
 };
 
 // Categories ----------------------------------------------------------------

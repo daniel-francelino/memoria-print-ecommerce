@@ -1,7 +1,15 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import { requireActionServer } from "@/lib/auth/server-guards";
-import { cleanSearch, denied, fail, rangeOf, type Page, type Result } from "@/lib/server-utils";
+import {
+  applySort,
+  cleanSearch,
+  denied,
+  fail,
+  rangeOf,
+  type Page,
+  type Result,
+} from "@/lib/server-utils";
 
 import { assignProductRows, updateCollectionRow } from "./catalog-writes";
 import {
@@ -48,10 +56,14 @@ export const listCollections = createServerFn({ method: "GET" })
       .select("id, name, slug, description, launch_date, status, products(count)", {
         count: "exact",
       })
-      .order("name")
       .range(from, to);
 
     if (data.status !== "all") query = query.eq("status", data.status);
+    query = applySort(query, data, {
+      name: "name",
+      launchDate: "launch_date",
+      status: "status",
+    }).order("name");
     const search = cleanSearch(data.search);
     if (search) query = query.ilike("name", `%${search}%`);
 

@@ -1,4 +1,4 @@
-import { MoreHorizontal, type LucideIcon } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, MoreHorizontal, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import type { ListSort } from "@/lib/list-sort";
 import { cn } from "@/lib/utils";
 import { PaginationBar } from "./pagination-bar";
 
@@ -27,6 +28,8 @@ export type DataTableColumn<T> = {
   label: string;
   cell: (row: T) => ReactNode;
   className?: string;
+  /** The header becomes a button that sorts by this column (the table also needs `sort`). */
+  sortable?: boolean;
 };
 
 export type DataTableAction<T> = {
@@ -120,6 +123,36 @@ export function DataTableRowActions<T>({
   );
 }
 
+/** Column header that sorts when clicked; the icon shows the current direction. */
+function SortHeaderButton({
+  label,
+  dir,
+  disabled,
+  onClick,
+}: {
+  label: string;
+  dir: "asc" | "desc" | null;
+  disabled: boolean;
+  onClick: () => void;
+}) {
+  const Icon = dir === "asc" ? ArrowUp : dir === "desc" ? ArrowDown : ArrowUpDown;
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      title={dir === "asc" ? "Crescente" : dir === "desc" ? "Decrescente" : "Ordenar"}
+      className="-mx-2 inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-medium hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none"
+    >
+      {label}
+      <Icon
+        aria-hidden="true"
+        className={cn("size-3.5", dir ? "text-foreground" : "text-muted-foreground/60")}
+      />
+    </button>
+  );
+}
+
 /** Controlled, server-friendly table: the caller owns fetching, filters and permissions. */
 export function DataTable<T>({
   rows,
@@ -135,6 +168,7 @@ export function DataTable<T>({
   empty,
   pagination,
   selection,
+  sort,
 }: {
   rows: T[];
   columns: DataTableColumn<T>[];
@@ -156,6 +190,8 @@ export function DataTable<T>({
         rowDisabledReason?: (row: T) => string | null | undefined;
       }
     | undefined;
+  /** Current sort and the handler for a click on a sortable header (the key is the column id). */
+  sort?: { current: ListSort; onToggle: (key: string) => void } | undefined;
   pagination?: {
     page: number;
     pageSize: number;
@@ -207,8 +243,30 @@ export function DataTable<T>({
                 </TableHead>
               ) : null}
               {columns.map((column) => (
-                <TableHead key={column.id} scope="col" className={cn("px-4", column.className)}>
-                  {column.label}
+                <TableHead
+                  key={column.id}
+                  scope="col"
+                  className={cn("px-4", column.className)}
+                  aria-sort={
+                    sort && column.sortable
+                      ? sort.current?.key !== column.id
+                        ? "none"
+                        : sort.current.dir === "asc"
+                          ? "ascending"
+                          : "descending"
+                      : undefined
+                  }
+                >
+                  {sort && column.sortable ? (
+                    <SortHeaderButton
+                      label={column.label}
+                      dir={sort.current?.key === column.id ? sort.current.dir : null}
+                      disabled={loading || refreshing}
+                      onClick={() => sort.onToggle(column.id)}
+                    />
+                  ) : (
+                    column.label
+                  )}
                 </TableHead>
               ))}
               {actions ? (

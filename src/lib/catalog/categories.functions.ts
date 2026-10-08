@@ -1,7 +1,15 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import { requireActionServer } from "@/lib/auth/server-guards";
-import { cleanSearch, denied, fail, rangeOf, type Page, type Result } from "@/lib/server-utils";
+import {
+  applySort,
+  cleanSearch,
+  denied,
+  fail,
+  rangeOf,
+  type Page,
+  type Result,
+} from "@/lib/server-utils";
 
 import { applyCategoryStructure, updateCategoryRow } from "./catalog-writes";
 import {
@@ -34,11 +42,12 @@ export const listCategories = createServerFn({ method: "GET" })
       .select("id, name, slug, description, status, product_attributes(count), products(count)", {
         count: "exact",
       })
-      .order("sort_order")
-      .order("name")
       .range(from, to);
 
     if (data.status !== "all") query = query.eq("status", data.status);
+    query = applySort(query, data, { name: "name", status: "status" })
+      .order("sort_order")
+      .order("name");
     const search = cleanSearch(data.search);
     if (search) query = query.ilike("name", `%${search}%`);
 

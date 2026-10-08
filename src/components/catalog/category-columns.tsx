@@ -19,6 +19,7 @@ export const categoryTabs: { value: CategoryTab; label: string }[] = [
 export const categoryColumns = (canSeeProducts: boolean): DataTableColumn<Category>[] => [
   {
     id: "name",
+    sortable: true,
     label: "Categoria",
     cell: (category) => (
       <RecordCell subtitle={category.description}>
@@ -40,6 +41,7 @@ export const categoryColumns = (canSeeProducts: boolean): DataTableColumn<Catego
     : []),
   {
     id: "status",
+    sortable: true,
     label: "Estado",
     cell: (category) => (
       <ActiveStatusBadge status={category.status} label={activeStatusLabels[category.status]} />

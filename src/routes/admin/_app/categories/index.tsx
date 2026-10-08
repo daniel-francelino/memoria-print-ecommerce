@@ -26,6 +26,7 @@ import { adminHead } from "@/lib/auth/head";
 import { useAuth } from "@/lib/auth/use-auth";
 import { deleteCategory, listCategories } from "@/lib/catalog/categories.functions";
 import type { Category } from "@/lib/catalog/types";
+import { sortRequest } from "@/lib/list-sort";
 import { listTableProps, rowActionsFor } from "@/lib/list-table";
 
 export const Route = createFileRoute("/admin/_app/categories/")({
@@ -43,7 +44,7 @@ function CategoriesPage() {
   const sheet = useEditorSheet<Category>(["categories"]);
 
   const query = useQuery({
-    queryKey: ["categories", list.status, list.debouncedSearch, list.page],
+    queryKey: ["categories", list.status, list.debouncedSearch, list.page, list.sort],
     queryFn: () =>
       listCategories({
         data: {
@@ -51,6 +52,7 @@ function CategoriesPage() {
           pageSize: CATEGORY_PAGE_SIZE,
           status: list.status,
           search: list.debouncedSearch || undefined,
+          ...sortRequest(list.sort),
         },
       }),
     placeholderData: keepPreviousData,

@@ -50,6 +50,7 @@ export const productColumns = (
 ): DataTableColumn<ProductListItem>[] => [
   {
     id: "name",
+    sortable: true,
     label: "Produto",
     cell: (product) => (
       <RecordCell showThumb thumbUrl={thumbs[product.id]}>
@@ -61,7 +62,7 @@ export const productColumns = (
   },
   { id: "category", label: "Categoria", cell: (product) => product.category?.name ?? "—" },
   { id: "collection", label: "Coleção", cell: (product) => product.collection?.name ?? "—" },
-  { id: "offer", label: "Oferta", cell: (product) => offerLabels[product.offer] },
+  { id: "offer", sortable: true, label: "Oferta", cell: (product) => offerLabels[product.offer] },
   {
     id: "variants",
     label: "Variações",
@@ -71,6 +72,7 @@ export const productColumns = (
   { id: "price", label: "Preço", cell: (product) => priceText(product.priceRange) },
   {
     id: "status",
+    sortable: true,
     label: "Estado",
     cell: (product) => <ProductStatusBadge status={product.status} />,
   },

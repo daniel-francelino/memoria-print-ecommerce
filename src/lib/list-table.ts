@@ -3,6 +3,7 @@ import { Copy, Pencil, Trash2 } from "lucide-react";
 
 import type { DataTableAction } from "@/components/admin/data-table";
 import { listFailure } from "@/components/admin/list-content";
+import type { ListSort } from "@/lib/list-sort";
 
 type PageResult<T> = { ok: true; rows: T[]; total: number } | { ok: false; message: string };
 
@@ -14,7 +15,12 @@ export function listTableProps<T>({
   busy = false,
 }: {
   query: Pick<UseQueryResult<PageResult<T>>, "data" | "isLoading" | "isFetching" | "refetch">;
-  list: { page: number; setPage: (page: number) => void };
+  list: {
+    page: number;
+    setPage: (page: number) => void;
+    sort?: ListSort;
+    toggleSort?: (key: string) => void;
+  };
   pageSize: number;
   /** Something else is changing the list (for example a delete in progress). */
   busy?: boolean;
@@ -26,6 +32,7 @@ export function listTableProps<T>({
     refreshing: isFetching || busy,
     error: listFailure(data, isLoading),
     onRetry: () => void refetch(),
+    sort: list.toggleSort ? { current: list.sort ?? null, onToggle: list.toggleSort } : undefined,
     pagination: {
       page: list.page,
       pageSize,
