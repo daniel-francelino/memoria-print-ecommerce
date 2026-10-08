@@ -126,27 +126,8 @@ export function StockItemForm({
 
   const disabled = readOnly || form.busy;
 
-  return (
-    <form
-      id={id}
-      ref={form.formRef}
-      onSubmit={onSubmit}
-      noValidate
-      className={id ? "space-y-4" : "space-y-4 rounded-2xl border border-border bg-card p-5"}
-    >
-      {image ? (
-        <div className="flex items-center gap-3">
-          <MediaThumb
-            url={image.url}
-            alt=""
-            className="size-20 shrink-0 rounded-lg border border-border"
-          />
-          <p className="text-sm text-muted-foreground">
-            Imagem da variação. Para a alterar, edite a variação.
-          </p>
-        </div>
-      ) : null}
-
+  const fields = (
+    <>
       <TextField
         id="stock-name"
         label="Nome"
@@ -241,6 +222,31 @@ export function StockItemForm({
             </InfoTip>
           </div>
         </div>
+      )}
+    </>
+  );
+
+  return (
+    <form
+      id={id}
+      ref={form.formRef}
+      onSubmit={onSubmit}
+      noValidate
+      className={id ? "space-y-4" : "space-y-4 rounded-2xl border border-border bg-card p-5"}
+    >
+      {image ? (
+        <div className="grid gap-4 md:grid-cols-12">
+          <div className="md:col-span-4">
+            <MediaThumb
+              url={image.url}
+              alt=""
+              className="aspect-square w-full rounded-lg border border-border"
+            />
+          </div>
+          <div className="space-y-4 md:col-span-8">{fields}</div>
+        </div>
+      ) : (
+        fields
       )}
 
       <FormError message={form.error} />
