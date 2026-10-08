@@ -6,7 +6,6 @@ import {
   Boxes,
   Lock,
   PackageCheck,
-  Pencil,
   SearchX,
   Undo2,
 } from "lucide-react";
@@ -22,7 +21,6 @@ import { RecordUnavailable } from "@/components/admin/record-unavailable";
 import { ListSkeleton, PageSkeleton } from "@/components/admin/skeletons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StockCostCard } from "@/components/costs/cost-cards";
-import { MediaThumb } from "@/components/media/media-thumb";
 import { MovementForm } from "@/components/stock/movement-form";
 import { StockItemForm } from "@/components/stock/item-form";
 import { StockItemActions } from "@/components/stock/stock-item-actions";
@@ -188,14 +186,19 @@ function Summary({ item, loading }: { item: StockItem; loading: boolean }) {
   return (
     <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
       {cells.map((cell) => (
-        <div key={cell.label} className="rounded-2xl border border-border bg-card p-4">
-          <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <cell.icon className="size-3.5" aria-hidden="true" />
-            {cell.label}
-          </dt>
-          <dd className="mt-1 text-lg font-medium text-foreground">
-            {formatQuantity(cell.value, item.unit)}
-          </dd>
+        <div
+          key={cell.label}
+          className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4"
+        >
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted text-argila">
+            <cell.icon className="size-5" aria-hidden="true" />
+          </span>
+          <div className="min-w-0">
+            <dt className="text-xs text-muted-foreground">{cell.label}</dt>
+            <dd className="text-lg font-medium text-foreground">
+              {formatQuantity(cell.value, item.unit)}
+            </dd>
+          </div>
         </div>
       ))}
     </dl>
@@ -205,37 +208,22 @@ function Summary({ item, loading }: { item: StockItem; loading: boolean }) {
 /** Name, unit and minimum of the item. The unit is locked after the first movement. */
 function ItemDataSection({ item, readOnly }: { item: StockItem; readOnly: boolean }) {
   const hasMovements = useStockHasMovements(item.id);
+  // Finished products show the image of their variation (it is edited there, never here).
+  const thumbs = useVariantThumbs(item.variantId ? [item.variantId] : []);
+  const thumb = item.variantId ? (thumbs[item.variantId] ?? null) : null;
   return (
     <section aria-labelledby="stock-manage" className="space-y-4">
       <h2 id="stock-manage" className="font-display text-xl text-foreground">
         Dados do item
       </h2>
-      {item.variantId ? <VariantImage variantId={item.variantId} /> : null}
-      <StockItemForm key={item.id} item={item} unitLocked={hasMovements} readOnly={readOnly} />
-    </section>
-  );
-}
-
-/** Image of the variation a finished product comes from (read only: it is edited on the variation). */
-function VariantImage({ variantId }: { variantId: string }) {
-  const url = useVariantThumbs([variantId])[variantId];
-  return (
-    <div className="flex items-center gap-4 rounded-2xl border border-border bg-card p-4">
-      <MediaThumb
-        url={url ?? null}
-        alt=""
-        className="size-20 shrink-0 rounded-lg border border-border"
+      <StockItemForm
+        key={item.id}
+        item={item}
+        unitLocked={hasMovements}
+        readOnly={readOnly}
+        {...(item.variantId ? { image: { url: thumb } } : {})}
       />
-      <div className="space-y-1 text-sm">
-        <p className="text-foreground">Imagem da variação</p>
-        <Button asChild variant="outline" size="sm">
-          <Link to="/admin/variants/$variantId" params={{ variantId }}>
-            <Pencil aria-hidden="true" />
-            Editar na variação
-          </Link>
-        </Button>
-      </div>
-    </div>
+    </section>
   );
 }
 

@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { FormError } from "@/components/admin/auth-shell";
 import { SelectField, TextField } from "@/components/admin/form-fields";
 import { InfoTip } from "@/components/admin/info-tip";
+import { MediaThumb } from "@/components/media/media-thumb";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -32,6 +33,7 @@ export function StockItemForm({
   readOnly = false,
   unitLocked = false,
   trackLocked = unitLocked,
+  image,
   onSaved,
   onStateChange,
   id,
@@ -42,6 +44,8 @@ export function StockItemForm({
   unitLocked?: boolean;
   /** The counting cannot change once there are movements or reservations. */
   trackLocked?: boolean;
+  /** Image of the variation behind a finished product: shown, never editable here. */
+  image?: { url: string | null };
   /** Runs after saving (in a side panel), with the id of a new item. */
   onSaved?: (createdId?: string) => void | Promise<void>;
   onStateChange?: (state: { dirty: boolean; busy: boolean }) => void;
@@ -129,6 +133,19 @@ export function StockItemForm({
       noValidate
       className={id ? "space-y-4" : "space-y-4 rounded-2xl border border-border bg-card p-5"}
     >
+      {image ? (
+        <div className="flex items-center gap-3">
+          <MediaThumb
+            url={image.url}
+            alt=""
+            className="size-20 shrink-0 rounded-lg border border-border"
+          />
+          <p className="text-sm text-muted-foreground">
+            Imagem da variação. Para a alterar, edite a variação.
+          </p>
+        </div>
+      ) : null}
+
       <TextField
         id="stock-name"
         label="Nome"
