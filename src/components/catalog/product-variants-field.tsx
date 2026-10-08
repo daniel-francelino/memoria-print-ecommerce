@@ -341,7 +341,7 @@ function VariantDraftEditor({
             id="draft-variant-sku"
             label="SKU"
             required
-            hint="3 a 40 caracteres: letras, números, ponto, hífen ou sublinhado."
+            hint="letras, números, ponto, hífen ou sublinhado."
             error={errors["sku"]}
             value={sku}
             maxLength={40}

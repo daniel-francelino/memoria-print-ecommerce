@@ -54,14 +54,6 @@ export function SingleImageField({
             fit="contain"
             className="aspect-square w-full rounded-lg border border-border"
           />
-          {!hasImage && fallback ? (
-            <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
-              Imagem do produto
-              <InfoTip label="Sem imagem própria">
-                Sem imagem própria: mostra-se a imagem principal do produto.
-              </InfoTip>
-            </p>
-          ) : null}
         </div>
 
         <div className="min-w-0 flex-1 space-y-3">

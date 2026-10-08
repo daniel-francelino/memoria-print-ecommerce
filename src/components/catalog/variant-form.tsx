@@ -275,7 +275,7 @@ export function VariantForm({
             tip={{
               label: "Sobre o SKU",
               content:
-                "3 a 40 caracteres: letras, números, ponto, hífen ou sublinhado. Único em toda a loja.",
+                "letras, números, ponto, hífen ou sublinhado. Único em toda a loja.",
             }}
             counter
             maxLength={SKU_MAX_LENGTH}
