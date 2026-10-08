@@ -11,14 +11,18 @@ import { useFormSubmit } from "@/hooks/use-form-submit";
 import { movementSchema } from "@/lib/stock/schemas";
 import { registerMovement } from "@/lib/stock/stock.functions";
 import { maskQuantity } from "@/lib/format";
-import { formatQuantity, isWholeUnit, type StockItem } from "@/lib/stock/types";
+import {
+  MovementKind,
+  formatQuantity,
+  isWholeUnit,
+  type RegisterableMovementKind,
+  type StockItem,
+} from "@/lib/stock/types";
 
-type Kind = "entry" | "exit" | "adjustment";
-
-const kindLabels: Record<Kind, string> = {
-  entry: "Entrada (receber material)",
-  exit: "Saída (consumo, perda)",
-  adjustment: "Contagem de inventário",
+const kindLabels: Record<RegisterableMovementKind, string> = {
+  [MovementKind.Entry]: "Entrada (receber material)",
+  [MovementKind.Exit]: "Saída (consumo, perda)",
+  [MovementKind.Adjustment]: "Contagem de inventário",
 };
 
 const parse = (text: string) => {
@@ -45,7 +49,7 @@ export function MovementForm({
   const queryClient = useQueryClient();
   const form = useFormSubmit();
   const [reloading, setReloading] = useState(false);
-  const [kind, setKind] = useState<Kind>("entry");
+  const [kind, setKind] = useState<RegisterableMovementKind>(MovementKind.Entry);
   const [quantity, setQuantity] = useState("");
   const [reason, setReason] = useState("");
   // One key per attempt: a retry after a network error never creates a second movement.
@@ -62,24 +66,24 @@ export function MovementForm({
   const valid = Number.isFinite(value) && value >= 0;
   const delta = !valid
     ? null
-    : kind === "entry"
+    : kind === MovementKind.Entry
       ? value
-      : kind === "exit"
+      : kind === MovementKind.Exit
         ? -value
         : value - item.physical;
   const after = delta === null ? null : item.physical + delta;
   const problem =
     delta === null
       ? null
-      : kind !== "adjustment" && value <= 0
+      : kind !== MovementKind.Adjustment && value <= 0
         ? "A quantidade precisa ser maior que zero."
         : after !== null && after < 0
           ? "O saldo ficaria negativo."
           : after !== null && after < item.reserved
-            ? kind === "adjustment"
+            ? kind === MovementKind.Adjustment
               ? "A contagem é inferior ao estoque reservado."
               : "O estoque reservado para encomendas não pode ser consumido."
-            : kind === "adjustment" && delta === 0
+            : kind === MovementKind.Adjustment && delta === 0
               ? "A contagem é igual ao saldo atual."
               : null;
 
@@ -90,7 +94,9 @@ export function MovementForm({
       { itemId: item.id, kind, quantity: value, reason, idempotencyKey: attempt.current },
       (data) => registerMovement({ data }),
       async () => {
-        toast.success(kind === "adjustment" ? "Contagem registrada." : "Movimento registrado.");
+        toast.success(
+          kind === MovementKind.Adjustment ? "Contagem registrada." : "Movimento registrado.",
+        );
         attempt.current = crypto.randomUUID();
         setQuantity("");
         setReason("");
@@ -129,8 +135,8 @@ export function MovementForm({
               "A entrada soma ao saldo, a saída subtrai e a contagem de inventário define o saldo pelo valor contado.",
           }}
           value={kind}
-          onValueChange={(next) => setKind(next as Kind)}
-          options={(Object.keys(kindLabels) as Kind[]).map((key) => ({
+          onValueChange={(next) => setKind(next as RegisterableMovementKind)}
+          options={(Object.keys(kindLabels) as RegisterableMovementKind[]).map((key) => ({
             value: key,
             label: kindLabels[key],
           }))}
@@ -138,7 +144,7 @@ export function MovementForm({
         />
         <TextField
           id="movement-quantity"
-          label={kind === "adjustment" ? "Quantidade contada" : "Quantidade"}
+          label={kind === MovementKind.Adjustment ? "Quantidade contada" : "Quantidade"}
           required
           tip={{
             label: "Sobre a quantidade",

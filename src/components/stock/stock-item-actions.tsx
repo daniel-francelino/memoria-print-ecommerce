@@ -8,7 +8,7 @@ import { can } from "@/lib/auth/actions";
 import { useAuth } from "@/lib/auth/use-auth";
 import { setBuyFlag } from "@/lib/purchases/purchases.functions";
 import { deleteStockItem, setStockItemStatus } from "@/lib/stock/stock.functions";
-import type { StockItem } from "@/lib/stock/types";
+import { StockKind, StockStatus, type StockItem } from "@/lib/stock/types";
 
 /** Header buttons of a stock item: inactivate or reactivate it, and delete it. */
 export function StockItemActions({
@@ -22,10 +22,10 @@ export function StockItemActions({
   const router = useRouter();
   const action = useServerAction();
   const canManage = can(auth, "stock.manage_items");
-  const inactive = item.status === "inactive";
+  const inactive = item.status === StockStatus.Inactive;
   const canFlag =
     (can(auth, "supply.manage") || can(auth, "stock.adjust")) &&
-    item.kind !== "finished_product" &&
+    item.kind !== StockKind.FinishedProduct &&
     !inactive;
   const flagged = item.buyFlaggedAt !== null;
 
@@ -48,10 +48,13 @@ export function StockItemActions({
           icon: Check,
           show: inactive && canManage,
           run: () =>
-            action.run(() => setStockItemStatus({ data: { id: item.id, status: "active" } }), {
-              success: "Item reativado.",
-              after: () => router.invalidate(),
-            }),
+            action.run(
+              () => setStockItemStatus({ data: { id: item.id, status: StockStatus.Active } }),
+              {
+                success: "Item reativado.",
+                after: () => router.invalidate(),
+              },
+            ),
         },
         {
           label: "Inativar item",
@@ -72,15 +75,18 @@ export function StockItemActions({
             destructive: true,
           },
           run: () =>
-            action.run(() => setStockItemStatus({ data: { id: item.id, status: "inactive" } }), {
-              success: "Item inativado.",
-              after: () => router.invalidate(),
-            }),
+            action.run(
+              () => setStockItemStatus({ data: { id: item.id, status: StockStatus.Inactive } }),
+              {
+                success: "Item inativado.",
+                after: () => router.invalidate(),
+              },
+            ),
         },
         {
           label: "Eliminar item",
           icon: Trash2,
-          show: canManage && item.kind !== "finished_product",
+          show: canManage && item.kind !== StockKind.FinishedProduct,
           blockedReason: hasMovements
             ? "Este item já teve movimentos ou reservas. Inative-o em vez de o eliminar."
             : (stockDeleteBlock(item) ?? undefined),

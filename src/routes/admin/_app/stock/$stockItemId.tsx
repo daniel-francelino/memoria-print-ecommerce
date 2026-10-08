@@ -52,6 +52,7 @@ import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
 import { useAuth } from "@/lib/auth/use-auth";
+import { ALL, type All } from "@/lib/enums";
 import { formatDateTime } from "@/lib/format";
 import {
   getStockItem,
@@ -60,11 +61,13 @@ import {
   reverseMovement,
 } from "@/lib/stock/stock.functions";
 import {
+  MovementKind,
+  StockKind,
+  StockStatus,
   formatQuantity,
   movementKindLabels,
   stockKindLabels,
   type Movement,
-  type MovementKind,
   type StockItem,
 } from "@/lib/stock/types";
 
@@ -126,12 +129,12 @@ function StockItemPage() {
         </p>
       )}
 
-      {item.tracked && can(auth, "stock.adjust") && item.status === "active" ? (
+      {item.tracked && can(auth, "stock.adjust") && item.status === StockStatus.Active ? (
         <MovementForm item={item} onRefreshingChange={setRefreshing} />
       ) : null}
 
       <ItemDataSection item={item} readOnly={!can(auth, "stock.manage_items")} />
-      {can(auth, "costs.manage") && item.kind !== "finished_product" ? (
+      {can(auth, "costs.manage") && item.kind !== StockKind.FinishedProduct ? (
         <StockCostCard itemId={item.id} />
       ) : null}
 
@@ -289,7 +292,6 @@ function Reservations({
 }
 
 const PAGE_SIZE = 10;
-const ALL = "all";
 
 function History({ item, loading }: { item: StockItem; loading: boolean }) {
   const auth = useAuth();
@@ -311,7 +313,7 @@ function History({ item, loading }: { item: StockItem; loading: boolean }) {
           itemId: item.id,
           page,
           pageSize: PAGE_SIZE,
-          kind: kind as MovementKind | "all",
+          kind: kind as MovementKind | All,
           ...(from ? { from } : {}),
           ...(to ? { to } : {}),
           ...(debounced ? { search: debounced } : {}),
@@ -427,7 +429,7 @@ function History({ item, loading }: { item: StockItem; loading: boolean }) {
               </span>
               {canReverse &&
               !movement.originType &&
-              movement.kind !== "reversal" &&
+              movement.kind !== MovementKind.Reversal &&
               !movement.isReversed ? (
                 <Button variant="ghost" size="sm" onClick={() => setReversing(movement)}>
                   <Undo2 aria-hidden="true" />

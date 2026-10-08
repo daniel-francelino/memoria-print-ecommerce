@@ -1,28 +1,30 @@
 import { Link } from "@tanstack/react-router";
 
+import { ALL, type All } from "@/lib/enums";
 import type { DataTableColumn } from "@/components/admin/data-table";
 import { RecordCell } from "@/components/admin/record-cell";
 import { StockAvailabilityBadge } from "@/components/stock/stock-availability-badge";
 import {
+  StockKind,
   formatQuantity,
   stockKindLabels,
   type StockItem,
-  type StockStatus,
+  StockStatus,
 } from "@/lib/stock/types";
 
 export const STOCK_PAGE_SIZE = 10;
 
-export type StockTab = StockStatus | "all";
+export type StockTab = StockStatus | All;
 
 export const stockTabs: { value: StockTab; label: string }[] = [
-  { value: "active", label: "Ativos" },
-  { value: "inactive", label: "Inativos" },
-  { value: "all", label: "Todos" },
+  { value: StockStatus.Active, label: "Ativos" },
+  { value: StockStatus.Inactive, label: "Inativos" },
+  { value: ALL, label: "Todos" },
 ];
 
 /** Why an item cannot be deleted, or `null` when it can (the server also checks its history). */
 export const stockDeleteBlock = (item: Pick<StockItem, "kind">) =>
-  item.kind === "finished_product"
+  item.kind === StockKind.FinishedProduct
     ? "Os produtos acabados nascem das variações e não se eliminam aqui. Inative o item."
     : null;
 

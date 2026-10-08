@@ -1,42 +1,72 @@
-export type StockKind = "finished_product" | "packaging" | "material";
-export type StockUnit = "unit" | "sheet" | "meter" | "milliliter";
-export type StockStatus = "active" | "inactive";
-export type MovementKind = "entry" | "exit" | "adjustment" | "reversal";
+import type { ValueOf } from "@/lib/enums";
+
+export const StockKind = {
+  FinishedProduct: "finished_product",
+  Packaging: "packaging",
+  Material: "material",
+} as const;
+export type StockKind = ValueOf<typeof StockKind>;
+
+export const StockUnit = {
+  Unit: "unit",
+  Sheet: "sheet",
+  Meter: "meter",
+  Milliliter: "milliliter",
+} as const;
+export type StockUnit = ValueOf<typeof StockUnit>;
+
+export const StockStatus = { Active: "active", Inactive: "inactive" } as const;
+export type StockStatus = ValueOf<typeof StockStatus>;
+
+export const MovementKind = {
+  Entry: "entry",
+  Exit: "exit",
+  Adjustment: "adjustment",
+  Reversal: "reversal",
+} as const;
+export type MovementKind = ValueOf<typeof MovementKind>;
+
+/** Movements a person registers by hand (a reversal is created by "Estornar"). */
+export type RegisterableMovementKind = Exclude<MovementKind, typeof MovementKind.Reversal>;
+
+/** How much of an item is left, as the availability filter sees it. */
+export const StockAvailability = { Low: "low", Empty: "empty", Ok: "ok" } as const;
+export type StockAvailability = ValueOf<typeof StockAvailability>;
 
 export const stockKindLabels: Record<StockKind, string> = {
-  finished_product: "Produto acabado",
-  packaging: "Embalagem",
-  material: "Material",
+  [StockKind.FinishedProduct]: "Produto acabado",
+  [StockKind.Packaging]: "Embalagem",
+  [StockKind.Material]: "Material",
 };
 
 export const stockUnitLabels: Record<StockUnit, string> = {
-  unit: "unidade",
-  sheet: "folha",
-  meter: "metro",
-  milliliter: "mililitro",
+  [StockUnit.Unit]: "unidade",
+  [StockUnit.Sheet]: "folha",
+  [StockUnit.Meter]: "metro",
+  [StockUnit.Milliliter]: "mililitro",
 };
 
 const unitSuffix: Record<StockUnit, string> = {
-  unit: "un.",
-  sheet: "folhas",
-  meter: "m",
-  milliliter: "ml",
+  [StockUnit.Unit]: "un.",
+  [StockUnit.Sheet]: "folhas",
+  [StockUnit.Meter]: "m",
+  [StockUnit.Milliliter]: "ml",
 };
 
 export const movementKindLabels: Record<MovementKind, string> = {
-  entry: "Entrada",
-  exit: "Saída",
-  adjustment: "Contagem",
-  reversal: "Estorno",
+  [MovementKind.Entry]: "Entrada",
+  [MovementKind.Exit]: "Saída",
+  [MovementKind.Adjustment]: "Contagem",
+  [MovementKind.Reversal]: "Estorno",
 };
 
 export const stockStatusLabels: Record<StockStatus, string> = {
-  active: "Ativo",
-  inactive: "Inativo",
+  [StockStatus.Active]: "Ativo",
+  [StockStatus.Inactive]: "Inativo",
 };
 
 /** Whole units and sheets; meters and milliliters take up to three decimals. */
-export const isWholeUnit = (unit: StockUnit) => unit === "unit" || unit === "sheet";
+export const isWholeUnit = (unit: StockUnit) => unit === StockUnit.Unit || unit === StockUnit.Sheet;
 
 const numberFormat = new Intl.NumberFormat("pt-PT", { maximumFractionDigits: 3 });
 export const formatQuantity = (value: number, unit: StockUnit) =>
@@ -65,7 +95,7 @@ export type StockItem = {
 export const availabilityLabel = (
   item: Pick<StockItem, "isEmpty" | "isLow" | "status" | "tracked" | "buyFlaggedAt">,
 ) =>
-  item.status === "inactive"
+  item.status === StockStatus.Inactive
     ? "Inativo"
     : !item.tracked
       ? item.buyFlaggedAt

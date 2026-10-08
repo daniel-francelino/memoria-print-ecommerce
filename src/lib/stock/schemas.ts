@@ -1,5 +1,15 @@
 import { z } from "zod";
 
+import { ALL } from "@/lib/enums";
+import {
+  MovementKind,
+  StockAvailability,
+  StockKind,
+  StockStatus,
+  StockUnit,
+  isWholeUnit,
+} from "./types";
+
 const id = z.string().uuid();
 
 const quantity = (label: string) =>
@@ -16,24 +26,24 @@ export const listStockSchema = z.object({
   page: z.number().int().min(1),
   pageSize: z.number().int().min(1).max(50),
   search: z.string().trim().max(80).optional(),
-  kind: z.enum(["all", "finished_product", "packaging", "material"]),
-  availability: z.enum(["all", "low", "empty", "ok"]),
-  status: z.enum(["all", "active", "inactive"]),
+  kind: z.nativeEnum(StockKind).or(z.literal(ALL)),
+  availability: z.nativeEnum(StockAvailability).or(z.literal(ALL)),
+  status: z.nativeEnum(StockStatus).or(z.literal(ALL)),
 });
 
 const name = z.string().trim().min(2, "Indique o nome.").max(160, "Use no máximo 160 caracteres.");
-const unit = z.enum(["unit", "sheet", "meter", "milliliter"]);
+const unit = z.nativeEnum(StockUnit);
 
 export const createItemSchema = z
   .object({
     name,
-    kind: z.enum(["packaging", "material"]),
+    kind: z.enum([StockKind.Packaging, StockKind.Material]),
     unit,
     minQuantity: quantity("a quantidade mínima"),
     /** Whether quantities are counted (the stock balance and the low-stock alert). */
     trackQuantity: z.boolean(),
   })
-  .refine((v) => v.unit === "meter" || v.unit === "milliliter" || Number.isInteger(v.minQuantity), {
+  .refine((v) => !isWholeUnit(v.unit) || Number.isInteger(v.minQuantity), {
     message: "O mínimo precisa ser um número inteiro para unidades e folhas.",
     path: ["minQuantity"],
   });
@@ -46,17 +56,17 @@ export const updateItemSchema = z
     minQuantity: quantity("a quantidade mínima"),
     trackQuantity: z.boolean(),
   })
-  .refine((v) => v.unit === "meter" || v.unit === "milliliter" || Number.isInteger(v.minQuantity), {
+  .refine((v) => !isWholeUnit(v.unit) || Number.isInteger(v.minQuantity), {
     message: "O mínimo precisa ser um número inteiro para unidades e folhas.",
     path: ["minQuantity"],
   });
 
-export const setItemStatusSchema = z.object({ id, status: z.enum(["active", "inactive"]) });
+export const setItemStatusSchema = z.object({ id, status: z.nativeEnum(StockStatus) });
 export const itemIdSchema = z.object({ id });
 
 export const movementSchema = z.object({
   itemId: id,
-  kind: z.enum(["entry", "exit", "adjustment"]),
+  kind: z.enum([MovementKind.Entry, MovementKind.Exit, MovementKind.Adjustment]),
   quantity: quantity("a quantidade"),
   reason: z.string().trim().min(1, "Indique o motivo.").max(300, "Use no máximo 300 caracteres."),
   occurredAt: z.string().trim().optional(),
@@ -73,7 +83,7 @@ export const listMovementsSchema = z.object({
   itemId: id,
   page: z.number().int().min(1),
   pageSize: z.number().int().min(1).max(50),
-  kind: z.enum(["all", "entry", "exit", "adjustment", "reversal"]),
+  kind: z.nativeEnum(MovementKind).or(z.literal(ALL)),
   from: z.string().trim().optional(),
   to: z.string().trim().optional(),
   search: z.string().trim().max(80).optional(),

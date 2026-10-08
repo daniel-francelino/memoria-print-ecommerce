@@ -16,11 +16,12 @@ import { maskQuantity } from "@/lib/format";
 import { createItemSchema, updateItemSchema } from "@/lib/stock/schemas";
 import { createStockItem, updateStockItem } from "@/lib/stock/stock.functions";
 import {
+  StockKind,
+  StockUnit,
   isWholeUnit,
+  stockKindLabels,
   stockUnitLabels,
   type StockItem,
-  type StockKind,
-  type StockUnit,
 } from "@/lib/stock/types";
 
 const parseDecimal = (text: string) => {
@@ -56,8 +57,10 @@ export function StockItemForm({
   const router = useRouter();
   const form = useFormSubmit();
   const [name, setName] = useState(item?.name ?? "");
-  const [kind, setKind] = useState<Exclude<StockKind, "finished_product">>("material");
-  const [unit, setUnit] = useState<StockUnit>(item?.unit ?? "unit");
+  const [kind, setKind] = useState<Exclude<StockKind, typeof StockKind.FinishedProduct>>(
+    StockKind.Material,
+  );
+  const [unit, setUnit] = useState<StockUnit>(item?.unit ?? StockUnit.Unit);
   const [min, setMin] = useState(item ? String(item.minQuantity).replace(".", ",") : "0");
   const [track, setTrack] = useState(item?.tracked ?? true);
 
@@ -135,7 +138,7 @@ export function StockItemForm({
         tip={{
           label: "Sobre o nome",
           content:
-            item?.kind === "finished_product"
+            item?.kind === StockKind.FinishedProduct
               ? "O nome vem do produto e da variação."
               : "Por exemplo: Papel A4 (folhas) ou Envelope pequeno.",
         }}
@@ -159,8 +162,8 @@ export function StockItemForm({
             value={kind}
             onValueChange={(value) => setKind(value as typeof kind)}
             options={[
-              { value: "material", label: "Material" },
-              { value: "packaging", label: "Embalagem" },
+              { value: StockKind.Material, label: stockKindLabels[StockKind.Material] },
+              { value: StockKind.Packaging, label: stockKindLabels[StockKind.Packaging] },
             ]}
             disabled={disabled}
           />
@@ -203,7 +206,7 @@ export function StockItemForm({
         ) : null}
       </div>
 
-      {item?.kind === "finished_product" ? null : (
+      {item?.kind === StockKind.FinishedProduct ? null : (
         <div className="flex items-start gap-3 rounded-xl border border-border bg-muted/40 p-3">
           <Switch
             id="stock-track"

@@ -28,9 +28,16 @@ import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
 import { useAuth } from "@/lib/auth/use-auth";
+import { ALL, type All } from "@/lib/enums";
 import { listTableProps, rowActionsFor } from "@/lib/list-table";
 import { deleteStockItem, listStock } from "@/lib/stock/stock.functions";
-import { stockKindLabels, type StockItem, type StockKind } from "@/lib/stock/types";
+import {
+  StockAvailability,
+  StockStatus,
+  stockKindLabels,
+  type StockItem,
+  type StockKind,
+} from "@/lib/stock/types";
 
 export const Route = createFileRoute("/admin/_app/stock/")({
   head: adminHead("Stock"),
@@ -38,16 +45,19 @@ export const Route = createFileRoute("/admin/_app/stock/")({
   // Availability the dashboard narrowed the list to.
   validateSearch: (
     search: Record<string, unknown>,
-  ): { availability?: "low" | "empty" | undefined } => ({
+  ): {
+    availability?: typeof StockAvailability.Low | typeof StockAvailability.Empty | undefined;
+  } => ({
     availability:
-      search["availability"] === "low" || search["availability"] === "empty"
+      search["availability"] === StockAvailability.Low ||
+      search["availability"] === StockAvailability.Empty
         ? search["availability"]
         : undefined,
   }),
   component: StockPage,
 });
 
-type Availability = "all" | "low" | "empty" | "ok";
+type Availability = All | StockAvailability;
 
 function StockPage() {
   const router = useRouter();
@@ -55,15 +65,15 @@ function StockPage() {
   const canManage = can(auth, "stock.manage_items");
   const canAdjust = can(auth, "stock.adjust");
 
-  const list = useListState<StockTab>("active");
+  const list = useListState<StockTab>(StockStatus.Active);
   // A new item opens its own page, where the first entry is registered.
   const sheet = useEditorSheet<StockItem>(["stock"], {
     onCreated: (id) =>
       router.navigate({ to: "/admin/stock/$stockItemId", params: { stockItemId: id } }),
   });
-  const [kind, setKind] = useState<"all" | StockKind>("all");
+  const [kind, setKind] = useState<All | StockKind>(ALL);
   const initial = Route.useSearch().availability;
-  const [availability, setAvailability] = useState<Availability>(initial ?? "all");
+  const [availability, setAvailability] = useState<Availability>(initial ?? ALL);
 
   const query = useQuery({
     queryKey: ["stock", list.status, kind, availability, list.debouncedSearch, list.page],
@@ -112,7 +122,7 @@ function StockPage() {
   });
   const actions = canAdjust
     ? (item: StockItem) => [
-        ...(item.tracked && item.status === "active"
+        ...(item.tracked && item.status === StockStatus.Active
           ? [
               {
                 id: "adjust",
@@ -159,16 +169,16 @@ function StockPage() {
                 id: "kind",
                 label: "Tipo",
                 value: kind,
-                defaultValue: "all",
+                defaultValue: ALL,
                 options: [
-                  { value: "all", label: "Todos os tipos" },
+                  { value: ALL, label: "Todos os tipos" },
                   ...(Object.keys(stockKindLabels) as StockKind[]).map((item) => ({
                     value: item,
                     label: stockKindLabels[item],
                   })),
                 ],
                 onChange: (value) => {
-                  setKind(value as "all" | StockKind);
+                  setKind(value as All | StockKind);
                   list.setPage(1);
                 },
               },
@@ -176,12 +186,12 @@ function StockPage() {
                 id: "availability",
                 label: "Disponibilidade",
                 value: availability,
-                defaultValue: "all",
+                defaultValue: ALL,
                 options: [
-                  { value: "all", label: "Toda a disponibilidade" },
-                  { value: "low", label: "Estoque baixo" },
-                  { value: "empty", label: "Sem disponibilidade" },
-                  { value: "ok", label: "Disponível" },
+                  { value: ALL, label: "Toda a disponibilidade" },
+                  { value: StockAvailability.Low, label: "Estoque baixo" },
+                  { value: StockAvailability.Empty, label: "Sem disponibilidade" },
+                  { value: StockAvailability.Ok, label: "Disponível" },
                 ],
                 onChange: (value) => {
                   setAvailability(value as Availability);
@@ -217,7 +227,9 @@ function StockPage() {
             search={list.debouncedSearch}
             onClearSearch={() => list.setSearch("")}
             emptyTitle={
-              list.status === "inactive" ? "Não há itens inativos" : "Ainda não há itens de stock"
+              list.status === StockStatus.Inactive
+                ? "Não há itens inativos"
+                : "Ainda não há itens de stock"
             }
             emptyDescription="Os produtos acabados aparecem quando uma variação é fornecida por stock; crie aqui embalagens e materiais."
             noResultsDescription="Tente outro nome ou SKU, ou altere os filtros."

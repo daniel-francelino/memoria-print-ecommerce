@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import { requireActionServer } from "@/lib/auth/server-guards";
+import { ALL } from "@/lib/enums";
 import { cleanSearch, denied, fail, rangeOf, type Page, type Result } from "@/lib/server-utils";
 
 import {
@@ -13,14 +14,14 @@ import {
   setItemStatusSchema,
   updateItemSchema,
 } from "./schemas";
-import type {
-  Movement,
-  MovementKind,
-  Reservation,
-  StockItem,
-  StockKind,
+import {
   StockStatus,
-  StockUnit,
+  type Movement,
+  type MovementKind,
+  type Reservation,
+  type StockItem,
+  type StockKind,
+  type StockUnit,
 } from "./types";
 
 const toItem = (row: Record<string, unknown>): StockItem => ({
@@ -54,8 +55,8 @@ export const listStock = createServerFn({ method: "GET" })
       .order("id")
       .range(from, to);
 
-    if (data.kind !== "all") query = query.eq("kind", data.kind);
-    if (data.status !== "all") query = query.eq("status", data.status);
+    if (data.kind !== ALL) query = query.eq("kind", data.kind);
+    if (data.status !== ALL) query = query.eq("status", data.status);
     if (data.availability === "low") query = query.eq("is_low", true);
     if (data.availability === "empty") query = query.eq("is_empty", true);
     if (data.availability === "ok") query = query.eq("is_low", false);
@@ -123,7 +124,7 @@ export const listMovements = createServerFn({ method: "GET" })
       .order("created_at", { ascending: false })
       .range(from, to);
 
-    if (data.kind !== "all") query = query.eq("kind", data.kind);
+    if (data.kind !== ALL) query = query.eq("kind", data.kind);
     if (data.from) query = query.gte("occurred_at", `${data.from}T00:00:00`);
     if (data.to) query = query.lte("occurred_at", `${data.to}T23:59:59`);
     const search = cleanSearch(data.search);
@@ -170,7 +171,7 @@ export const listReservations = createServerFn({ method: "GET" })
       .from("stock_reservations")
       .select("id, origin_type, origin_id, quantity_initial, quantity_remaining, created_at")
       .eq("item_id", data.id)
-      .eq("status", "active")
+      .eq("status", StockStatus.Active)
       .order("created_at");
     if (error) return fail(error);
 

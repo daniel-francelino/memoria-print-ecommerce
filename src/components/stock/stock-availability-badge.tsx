@@ -9,13 +9,13 @@ import {
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { availabilityLabel, type StockItem } from "@/lib/stock/types";
+import { StockStatus, availabilityLabel, type StockItem } from "@/lib/stock/types";
 
 const availabilityStyle = (
   item: Pick<StockItem, "isEmpty" | "isLow" | "status" | "tracked" | "buyFlaggedAt">,
 ) => {
   const style: { icon: LucideIcon; className: string } =
-    item.status === "inactive"
+    item.status === StockStatus.Inactive
       ? { icon: CircleOff, className: "border-border bg-muted text-muted-foreground" }
       : !item.tracked
         ? item.buyFlaggedAt
