@@ -12,13 +12,13 @@ export const OrderStatus = {
 export type OrderStatus = ValueOf<typeof OrderStatus>;
 
 export const orderStatusLabels: Record<OrderStatus, string> = {
-  draft: "Rascunho",
-  confirmed: "Confirmada",
-  in_progress: "Em execução",
-  ready: "Pronta",
-  delivering: "Em entrega",
-  completed: "Concluída",
-  cancelled: "Cancelada",
+  [OrderStatus.Draft]: "Rascunho",
+  [OrderStatus.Confirmed]: "Confirmada",
+  [OrderStatus.InProgress]: "Em execução",
+  [OrderStatus.Ready]: "Pronta",
+  [OrderStatus.Delivering]: "Em entrega",
+  [OrderStatus.Completed]: "Concluída",
+  [OrderStatus.Cancelled]: "Cancelada",
 };
 
 export const Channel = {
@@ -30,11 +30,11 @@ export const Channel = {
 } as const;
 export type Channel = ValueOf<typeof Channel>;
 export const channelLabels: Record<Channel, string> = {
-  direct: "Direto",
-  fair: "Feira",
-  site: "Site",
-  social: "Redes sociais",
-  other: "Outro",
+  [Channel.Direct]: "Direto",
+  [Channel.Fair]: "Feira",
+  [Channel.Site]: "Site",
+  [Channel.Social]: "Redes sociais",
+  [Channel.Other]: "Outro",
 };
 
 export const Priority = {
@@ -42,7 +42,10 @@ export const Priority = {
   High: "high",
 } as const;
 export type Priority = ValueOf<typeof Priority>;
-export const priorityLabels: Record<Priority, string> = { normal: "Normal", high: "Alta" };
+export const priorityLabels: Record<Priority, string> = {
+  [Priority.Normal]: "Normal",
+  [Priority.High]: "Alta",
+};
 
 export const DeliveryMethod = {
   Pickup: "pickup",
@@ -50,8 +53,8 @@ export const DeliveryMethod = {
 } as const;
 export type DeliveryMethod = ValueOf<typeof DeliveryMethod>;
 export const deliveryMethodLabels: Record<DeliveryMethod, string> = {
-  pickup: "Recolha",
-  shipping: "Envio",
+  [DeliveryMethod.Pickup]: "Recolha",
+  [DeliveryMethod.Shipping]: "Envio",
 };
 
 export const PaymentTerms = {
@@ -60,8 +63,8 @@ export const PaymentTerms = {
 } as const;
 export type PaymentTerms = ValueOf<typeof PaymentTerms>;
 export const paymentTermsLabels: Record<PaymentTerms, string> = {
-  on_delivery: "Pagamento na entrega",
-  deferred: "A prazo (acordado)",
+  [PaymentTerms.OnDelivery]: "Pagamento na entrega",
+  [PaymentTerms.Deferred]: "A prazo (acordado)",
 };
 
 export const Stage = {
@@ -74,12 +77,12 @@ export const Stage = {
 } as const;
 export type Stage = ValueOf<typeof Stage>;
 export const stageLabels: Record<Stage, string> = {
-  pending: "Por iniciar",
-  briefing: "Briefing",
-  creation: "Criação",
-  approval: "Aprovação",
-  production: "Produção",
-  preparation: "Preparação",
+  [Stage.Pending]: "Por iniciar",
+  [Stage.Briefing]: "Briefing",
+  [Stage.Creation]: "Criação",
+  [Stage.Approval]: "Aprovação",
+  [Stage.Production]: "Produção",
+  [Stage.Preparation]: "Preparação",
 };
 
 export const TaskStatus = {
@@ -89,9 +92,9 @@ export const TaskStatus = {
 } as const;
 export type TaskStatus = ValueOf<typeof TaskStatus>;
 export const taskStatusLabels: Record<TaskStatus, string> = {
-  todo: "Por fazer",
-  doing: "Em curso",
-  done: "Concluída",
+  [TaskStatus.Todo]: "Por fazer",
+  [TaskStatus.Doing]: "Em curso",
+  [TaskStatus.Done]: "Concluída",
 };
 
 export type OrderLine = {

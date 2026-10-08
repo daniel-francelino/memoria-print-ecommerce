@@ -32,6 +32,7 @@ import {
 } from "@/lib/customers/customers.functions";
 import type { CustomerListItem } from "@/lib/customers/types";
 import { listTableProps, rowActionsFor } from "@/lib/list-table";
+import { CustomerStatus } from "@/lib/customers/types";
 
 export const Route = createFileRoute("/admin/_app/customers/")({
   head: adminHead("Clientes"),
@@ -46,7 +47,7 @@ function CustomersPage() {
   const auth = useAuth();
   const canDelete = can(auth, "customers.delete");
 
-  const list = useListState<CustomerTab>("active");
+  const list = useListState<CustomerTab>(CustomerStatus.Active);
   const sheet = useEditorSheet<CustomerListItem>(["customers"]);
   const [sourceId, setSourceId] = useState(ALL);
 

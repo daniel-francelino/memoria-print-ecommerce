@@ -76,6 +76,9 @@ import {
 } from "@/lib/media/media.functions";
 import { addToVirtualFolder, getVirtualFolder } from "@/lib/media/sharing.functions";
 import type { MediaFolder, MediaItem } from "@/lib/media/types";
+import { MediaStatus } from "@/lib/media/types";
+import { ShareKind } from "@/lib/media/sharing-types";
+import { ALL } from "@/lib/enums";
 
 const idOf = (value: unknown) =>
   typeof value === "string" && /^[0-9a-f-]{36}$/i.test(value) ? value : undefined;
@@ -108,7 +111,7 @@ function MediaPage() {
   const canUpdate = can(auth, "media.update");
   const canDelete = can(auth, "media.delete");
 
-  const list = useListState<Tab>("active");
+  const list = useListState<Tab>(MediaStatus.Active);
   const [usage, setUsage] = useState<"all" | "unused">("all");
   const [kind, setKind] = useState<KindFilter>("all");
   const [sort, setSort] = useState<MediaSort>("recent");
@@ -324,9 +327,9 @@ function MediaPage() {
 
       <ListToolbar<Tab>
         tabs={[
-          { value: "active", label: "Ativos" },
-          { value: "archived", label: "Arquivados" },
-          { value: "all", label: "Todos" },
+          { value: MediaStatus.Active, label: "Ativos" },
+          { value: MediaStatus.Archived, label: "Arquivados" },
+          { value: ALL, label: "Todos" },
         ]}
         status={list.status}
         onStatusChange={list.setStatus}
@@ -441,13 +444,13 @@ function MediaPage() {
               onOpen={openFolder}
               droppable={canUpdate}
               onDownload={(folder) => void download.run({ folderId: folder.id })}
-              sharedOf={(folder) => find("folder", folder.id)}
+              sharedOf={(folder) => find(ShareKind.Folder, folder.id)}
               {...(canShare
                 ? {
                     onShare: (folder: MediaFolder) =>
                       setSharing({
                         mode: "create",
-                        kind: "folder",
+                        kind: ShareKind.Folder,
                         id: folder.id,
                         name: folder.name,
                       }),
@@ -515,7 +518,7 @@ function MediaPage() {
                   selectable={canUpdate}
                   selected={selection.has(item.id)}
                   onSelectedChange={(checked) => selection.toggle(item.id, checked)}
-                  shared={find("asset", item.id)}
+                  shared={find(ShareKind.Asset, item.id)}
                   onOpen={() => setPreviewing(item)}
                   menu={
                     <MediaAssetMenu
@@ -527,7 +530,7 @@ function MediaPage() {
                             onShare: () =>
                               setSharing({
                                 mode: "create",
-                                kind: "asset",
+                                kind: ShareKind.Asset,
                                 id: item.id,
                                 name: item.title,
                               }),
@@ -749,13 +752,13 @@ function MediaPage() {
         <CollectBar
           folder={collecting}
           count={collectedIds.size}
-          exposed={find("virtual_folder", collecting.id) !== undefined}
+          exposed={find(ShareKind.VirtualFolder, collecting.id) !== undefined}
           {...(canShare
             ? {
                 onShare: () =>
                   setSharing({
                     mode: "create",
-                    kind: "virtual_folder",
+                    kind: ShareKind.VirtualFolder,
                     id: collecting.id,
                     name: collecting.name,
                   }),

@@ -9,7 +9,8 @@ import { useServerAction } from "@/hooks/use-server-action";
 import { can } from "@/lib/auth/actions";
 import { useAuth } from "@/lib/auth/use-auth";
 import { deleteProduct, setProductStatus } from "@/lib/catalog/products.functions";
-import type { Product, ProductStatus } from "@/lib/catalog/types";
+import type { Product } from "@/lib/catalog/types";
+import { ProductStatus } from "@/lib/catalog/types";
 
 /** Header buttons of a product: activate, back to draft, reopen, archive and delete. */
 export function ProductStatusActions({
@@ -52,19 +53,19 @@ export function ProductStatusActions({
             label: "Ativar produto",
             icon: Check,
             show: product.status === "draft" && canUpdate,
-            run: () => changeStatus("active", "Produto ativado."),
+            run: () => changeStatus(ProductStatus.Active, "Produto ativado."),
           },
           {
             label: "Voltar a rascunho",
             icon: PencilLine,
             show: product.status === "active" && canUpdate,
-            run: () => changeStatus("draft", "Produto voltou a rascunho."),
+            run: () => changeStatus(ProductStatus.Draft, "Produto voltou a rascunho."),
           },
           {
             label: "Reabrir como rascunho",
             icon: ArchiveRestore,
             show: product.status === "archived" && canDelete,
-            run: () => changeStatus("draft", "Produto reaberto como rascunho."),
+            run: () => changeStatus(ProductStatus.Draft, "Produto reaberto como rascunho."),
           },
           {
             label: "Arquivar produto",
@@ -81,7 +82,7 @@ export function ProductStatusActions({
               confirmLabel: "Arquivar",
               destructive: true,
             },
-            run: () => changeStatus("archived", "Produto arquivado."),
+            run: () => changeStatus(ProductStatus.Archived, "Produto arquivado."),
           },
           {
             label: "Eliminar produto",

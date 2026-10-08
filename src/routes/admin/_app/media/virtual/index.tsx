@@ -41,6 +41,7 @@ import { useAuth } from "@/lib/auth/use-auth";
 import { formatDate } from "@/lib/format";
 import { deleteVirtualFolder } from "@/lib/media/sharing.functions";
 import type { VirtualFolder } from "@/lib/media/sharing-types";
+import { ShareKind } from "@/lib/media/sharing-types";
 
 export const Route = createFileRoute("/admin/_app/media/virtual/")({
   head: adminHead("Pastas virtuais"),
@@ -118,7 +119,7 @@ function VirtualFoldersPage() {
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {folders.map((folder) => {
-            const shared = find("virtual_folder", folder.id);
+            const shared = find(ShareKind.VirtualFolder, folder.id);
             return (
               <li key={folder.id} className="relative">
                 <Link
@@ -175,7 +176,7 @@ function VirtualFoldersPage() {
                         onSelect={() =>
                           setSharing({
                             mode: "create",
-                            kind: "virtual_folder",
+                            kind: ShareKind.VirtualFolder,
                             id: folder.id,
                             name: folder.name,
                           })

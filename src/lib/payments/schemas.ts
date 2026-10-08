@@ -1,7 +1,8 @@
 import { z } from "zod";
+import { PaymentMethod } from "@/lib/payments/types";
 
 const id = z.string().uuid();
-const method = z.enum(["cash", "mbway", "transfer", "card", "other"]);
+const method = z.nativeEnum(PaymentMethod);
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use uma data válida.");
 const cents = (message: string) =>
   z.number({ invalid_type_error: message, required_error: message }).int(message).min(1, message);

@@ -11,7 +11,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import type { EventKind } from "@/lib/calendar/types";
+import { EventKind } from "@/lib/calendar/types";
 
 /** Colour, icon and name of each kind of event. The name always travels with the colour. */
 export const eventKinds: Record<
@@ -28,7 +28,7 @@ export const eventKinds: Record<
     group: FilterGroup;
   }
 > = {
-  order_due: {
+  [EventKind.OrderDue]: {
     label: "Entrega",
     icon: ClipboardList,
     className: "border-terracota/40 bg-terracota/10 text-terracota-escura",
@@ -36,7 +36,7 @@ export const eventKinds: Record<
     dot: "bg-terracota",
     group: "orders",
   },
-  order_task: {
+  [EventKind.OrderTask]: {
     label: "Tarefa da encomenda",
     icon: ListChecks,
     className: "border-terracota/40 bg-terracota/10 text-terracota-escura",
@@ -44,7 +44,7 @@ export const eventKinds: Record<
     dot: "bg-terracota",
     group: "orders",
   },
-  fair: {
+  [EventKind.Fair]: {
     label: "Feira",
     icon: Tent,
     className: "border-azul/40 bg-azul/10 text-azul",
@@ -52,7 +52,7 @@ export const eventKinds: Record<
     dot: "bg-azul",
     group: "fairs",
   },
-  fair_setup: {
+  [EventKind.FairSetup]: {
     label: "Montagem ou desmontagem",
     icon: Wrench,
     className: "border-azul/40 bg-azul/10 text-azul",
@@ -60,7 +60,7 @@ export const eventKinds: Record<
     dot: "bg-azul",
     group: "fairs",
   },
-  fair_deadline: {
+  [EventKind.FairDeadline]: {
     label: "Prazo de candidatura",
     icon: CalendarClock,
     className: "border-azul/40 bg-azul/10 text-azul",
@@ -68,7 +68,7 @@ export const eventKinds: Record<
     dot: "bg-azul",
     group: "fairs",
   },
-  fair_task: {
+  [EventKind.FairTask]: {
     label: "Preparação de feira",
     icon: ListChecks,
     className: "border-azul/40 bg-azul/10 text-azul",
@@ -76,7 +76,7 @@ export const eventKinds: Record<
     dot: "bg-azul",
     group: "fairs",
   },
-  installment: {
+  [EventKind.Installment]: {
     label: "Vencimento",
     icon: Wallet,
     className: "border-cacto/40 bg-cacto/10 text-cacto",
@@ -84,7 +84,7 @@ export const eventKinds: Record<
     dot: "bg-cacto",
     group: "payments",
   },
-  purchase_arrival: {
+  [EventKind.PurchaseArrival]: {
     label: "Chegada de material",
     icon: Truck,
     className: "border-amarelo/50 bg-amarelo/10 text-foreground",
@@ -92,7 +92,7 @@ export const eventKinds: Record<
     dot: "bg-amarelo",
     group: "supply",
   },
-  appointment: {
+  [EventKind.Appointment]: {
     label: "Compromisso",
     icon: CalendarPlus,
     className: "border-argila/40 bg-argila/10 text-argila",

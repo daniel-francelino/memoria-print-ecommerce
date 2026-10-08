@@ -2,7 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
 
 import { listShareTargets } from "@/lib/media/sharing.functions";
-import type { ShareKind, ShareTarget } from "@/lib/media/sharing-types";
+import type { ShareTarget } from "@/lib/media/sharing-types";
+import { ShareKind } from "@/lib/media/sharing-types";
 import type { MediaFolder } from "@/lib/media/types";
 
 /** Query key to invalidate after a link is created, changed or revoked. */
@@ -36,7 +37,7 @@ export function useShareTargets(enabled = true) {
       let node = folderId ? folders.find((folder) => folder.id === folderId) : undefined;
       let own = true;
       for (let guard = 0; node && guard < 5; guard += 1) {
-        const target = find("folder", node.id);
+        const target = find(ShareKind.Folder, node.id);
         if (target && (own || target.includeSubfolders)) return target;
         own = false;
         const parentId: string | null = node.parentId;

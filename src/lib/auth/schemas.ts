@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { AccountStatus } from "@/lib/auth/types";
 
 const email = z.string().trim().min(1, "Indique o seu email.").email("Email inválido.");
 
@@ -50,7 +51,7 @@ export const profileNameSchema = z.object({
 export const setAccessSchema = z
   .object({
     id: z.string().uuid(),
-    status: z.enum(["approved", "rejected", "suspended"]),
+    status: z.enum([AccountStatus.Approved, AccountStatus.Rejected, AccountStatus.Suspended]),
     roleId: z.string().uuid().nullable().optional(),
     note: z.string().trim().max(300).optional(),
   })

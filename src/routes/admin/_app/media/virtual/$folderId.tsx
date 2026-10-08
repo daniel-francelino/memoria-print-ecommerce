@@ -31,6 +31,7 @@ import {
   getVirtualFolder,
   removeFromVirtualFolder,
 } from "@/lib/media/sharing.functions";
+import { ShareKind } from "@/lib/media/sharing-types";
 
 export const Route = createFileRoute("/admin/_app/media/virtual/$folderId")({
   head: adminHead("Pasta virtual"),
@@ -87,7 +88,7 @@ function VirtualFolderPage() {
   }
 
   const { folder, items } = query.data;
-  const shared = find("virtual_folder", folder.id);
+  const shared = find(ShareKind.VirtualFolder, folder.id);
   const selected = selection.selected.filter((id) => items.some((item) => item.id === id));
   const allSelected = items.length > 0 && items.every((item) => selection.has(item.id));
 
@@ -132,7 +133,7 @@ function VirtualFolderPage() {
                 onClick={() =>
                   setSharing({
                     mode: "create",
-                    kind: "virtual_folder",
+                    kind: ShareKind.VirtualFolder,
                     id: folder.id,
                     name: folder.name,
                   })

@@ -7,17 +7,18 @@ import {
   supplierKindLabels,
   supplierStatusLabels,
   type SupplierListItem,
-  type SupplierStatus,
+  SupplierStatus,
 } from "@/lib/purchases/types";
+import { ALL } from "@/lib/enums";
 
 export const SUPPLIER_PAGE_SIZE = 10;
 
 export type SupplierTab = SupplierStatus | "all";
 
 export const supplierTabs: { value: SupplierTab; label: string }[] = [
-  { value: "active", label: "Ativos" },
-  { value: "inactive", label: "Inativos" },
-  { value: "all", label: "Todos" },
+  { value: SupplierStatus.Active, label: "Ativos" },
+  { value: SupplierStatus.Inactive, label: "Inativos" },
+  { value: ALL, label: "Todos" },
 ];
 
 export const supplierColumns: DataTableColumn<SupplierListItem>[] = [

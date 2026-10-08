@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { CustomerStatus } from "@/lib/customers/types";
+import { ALL } from "@/lib/enums";
 
 const id = z.string().uuid();
 
@@ -44,7 +46,7 @@ export const listCustomersSchema = z.object({
   page: z.number().int().min(1),
   pageSize: z.number().int().min(1).max(50),
   search: z.string().trim().max(80).optional(),
-  status: z.enum(["all", "active", "archived"]),
+  status: z.nativeEnum(CustomerStatus).or(z.literal(ALL)),
   sourceId: id.optional(),
 });
 
@@ -55,7 +57,7 @@ export const findMatchesSchema = z.object({
 });
 
 export const customerIdSchema = z.object({ id });
-export const setCustomerStatusSchema = z.object({ id, status: z.enum(["active", "archived"]) });
+export const setCustomerStatusSchema = z.object({ id, status: z.nativeEnum(CustomerStatus) });
 export const searchCustomersSchema = z.object({ search: z.string().trim().max(80).optional() });
 
 export const customerOrdersSchema = z.object({

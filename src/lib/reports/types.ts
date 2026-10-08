@@ -129,10 +129,10 @@ export type FilterOptions = {
 };
 
 export const groupLabels: Record<Group, string> = {
-  product: "Produto",
-  variant: "Variação / SKU",
-  category: "Categoria",
-  collection: "Coleção",
+  [Group.Product]: "Produto",
+  [Group.Variant]: "Variação / SKU",
+  [Group.Category]: "Categoria",
+  [Group.Collection]: "Coleção",
 };
 
 export const MAX_DAYS_DAILY = 62;
@@ -144,9 +144,9 @@ export const daysBetween = (from: string, to: string) =>
 /** Bucket size that keeps a chart readable and the response small. */
 export const bucketFor = (from: string, to: string): Bucket => {
   const days = daysBetween(from, to) + 1;
-  if (days <= MAX_DAYS_DAILY) return "day";
-  if (days <= 400) return "week";
-  return "month";
+  if (days <= MAX_DAYS_DAILY) return Bucket.Day;
+  if (days <= 400) return Bucket.Week;
+  return Bucket.Month;
 };
 
 const iso = (time: number) => new Date(time).toISOString().slice(0, 10);

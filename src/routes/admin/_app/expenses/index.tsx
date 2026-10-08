@@ -31,6 +31,7 @@ import {
   type Expense,
   type ExpenseNature,
   type Settlement,
+  ExpenseStatus,
 } from "@/lib/costs/types";
 import { expenseFocusLabels, expenseFocusSchema, type ExpenseFocus } from "@/lib/dashboard/focus";
 import { listTableProps, rowActionsFor } from "@/lib/list-table";
@@ -55,7 +56,7 @@ function ExpensesPage() {
 
   const navigate = useNavigate({ from: Route.fullPath });
   const { focus } = Route.useSearch();
-  const list = useListState<ExpenseTab>(focus ? "draft" : "confirmed");
+  const list = useListState<ExpenseTab>(focus ? ExpenseStatus.Draft : "confirmed");
   const [nature, setNature] = useState<"all" | ExpenseNature>(ALL);
   const [settlement, setSettlement] = useState<"all" | Settlement>(ALL);
 

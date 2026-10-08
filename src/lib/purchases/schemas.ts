@@ -1,6 +1,8 @@
 import { z } from "zod";
 
 import { purchaseFocusSchema } from "@/lib/dashboard/focus";
+import { SupplierKind, SupplierStatus, PlacedVia } from "@/lib/purchases/types";
+import { ALL } from "@/lib/enums";
 
 const id = z.string().uuid();
 
@@ -24,7 +26,7 @@ const optionalInt = (min: number, max: number, message: string) =>
       .optional(),
   );
 
-const kind = z.enum(["printer", "stationery", "textile", "packaging", "online", "other"]);
+const kind = z.nativeEnum(SupplierKind);
 
 export const supplierFormSchema = z.object({
   name: z.string().trim().min(2, "Indique o nome.").max(120, "Use no máximo 120 caracteres."),
@@ -51,11 +53,11 @@ export const listSuppliersSchema = z.object({
   page: z.number().int().min(1),
   pageSize: z.number().int().min(1).max(50),
   search: z.string().trim().max(80).optional(),
-  status: z.enum(["all", "active", "inactive"]),
+  status: z.nativeEnum(SupplierStatus).or(z.literal(ALL)),
 });
 
 export const supplierIdSchema = z.object({ id });
-export const setSupplierStatusSchema = z.object({ id, status: z.enum(["active", "inactive"]) });
+export const setSupplierStatusSchema = z.object({ id, status: z.nativeEnum(SupplierStatus) });
 
 export const supplierItemFormSchema = z.object({
   name: z.string().trim().min(2, "Indique o nome.").max(160, "Use no máximo 160 caracteres."),
@@ -73,7 +75,7 @@ export const supplierItemFormSchema = z.object({
   ),
   leadTimeDays: optionalInt(0, 365, "Indique um prazo entre 0 e 365 dias."),
   preferred: z.boolean(),
-  status: z.enum(["active", "inactive"]),
+  status: z.nativeEnum(SupplierStatus),
 });
 
 export const saveSupplierItemSchema = supplierItemFormSchema.extend({
@@ -115,7 +117,7 @@ const lineSchema = z.object({
   unitPriceCents: z.number().int().min(0).max(100_000_000).nullable(),
 });
 
-const placedVia = z.enum(["shop", "phone", "email", "online", "other"]);
+const placedVia = z.nativeEnum(PlacedVia);
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use uma data válida.");
 
 export const savePurchaseSchema = z.object({

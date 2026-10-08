@@ -38,6 +38,7 @@ import type {
   FairTask,
   PackingItem,
 } from "./types";
+import { Group } from "@/lib/reports/types";
 
 const num = (value: unknown) => Number(value ?? 0);
 const one = <T>(value: T | T[] | null): T | null =>
@@ -155,7 +156,7 @@ export const getFair = createServerFn({ method: "GET" })
         .from("fair_budget_items")
         .select("*")
         .eq("fair_id", data.id)
-        .order("category"),
+        .order(Group.Category),
       caller.supabase.from("fair_packing_status").select("*").eq("fair_id", data.id).order("name"),
       caller.supabase
         .from("fair_events")

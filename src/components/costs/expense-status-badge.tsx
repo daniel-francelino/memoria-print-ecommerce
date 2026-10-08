@@ -11,14 +11,23 @@ import { Badge } from "@/components/ui/badge";
 import {
   expenseStatusLabels,
   settlementLabels,
-  type ExpenseStatus,
-  type Settlement,
+  ExpenseStatus,
+  Settlement,
 } from "@/lib/costs/types";
 
 const statusStyles: Record<ExpenseStatus, { icon: LucideIcon; className: string }> = {
-  draft: { icon: PencilLine, className: "border-border bg-muted text-muted-foreground" },
-  confirmed: { icon: CircleCheck, className: "border-cacto/40 bg-cacto/10 text-cacto" },
-  voided: { icon: Ban, className: "border-terracota/40 bg-terracota/10 text-terracota-escura" },
+  [ExpenseStatus.Draft]: {
+    icon: PencilLine,
+    className: "border-border bg-muted text-muted-foreground",
+  },
+  [ExpenseStatus.Confirmed]: {
+    icon: CircleCheck,
+    className: "border-cacto/40 bg-cacto/10 text-cacto",
+  },
+  [ExpenseStatus.Voided]: {
+    icon: Ban,
+    className: "border-terracota/40 bg-terracota/10 text-terracota-escura",
+  },
 };
 
 /** The state of an expense: draft, confirmed or voided. */
@@ -33,9 +42,15 @@ export function ExpenseStatusBadge({ status }: { status: ExpenseStatus }) {
 }
 
 const settlementStyles: Record<Settlement, { icon: LucideIcon; className: string }> = {
-  unpaid: { icon: CircleDashed, className: "border-amarelo/50 bg-amarelo/10 text-foreground" },
-  partial: { icon: CircleDollarSign, className: "border-azul/40 bg-azul/10 text-azul" },
-  paid: { icon: CircleCheck, className: "border-cacto/40 bg-cacto/10 text-cacto" },
+  [Settlement.Unpaid]: {
+    icon: CircleDashed,
+    className: "border-amarelo/50 bg-amarelo/10 text-foreground",
+  },
+  [Settlement.Partial]: {
+    icon: CircleDollarSign,
+    className: "border-azul/40 bg-azul/10 text-azul",
+  },
+  [Settlement.Paid]: { icon: CircleCheck, className: "border-cacto/40 bg-cacto/10 text-cacto" },
 };
 
 /** Whether the supplier was paid: not yet, in part or in full. */

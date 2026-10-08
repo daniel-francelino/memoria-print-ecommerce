@@ -6,11 +6,12 @@ import { RecordCell } from "@/components/admin/record-cell";
 import {
   activeStatusLabels,
   supplyLabels,
-  type ActiveStatus,
-  type Supply,
+  ActiveStatus,
+  Supply,
   type Variant,
 } from "@/lib/catalog/types";
 import { formatMoney } from "@/lib/format";
+import { ALL } from "@/lib/enums";
 
 export const VARIANT_PAGE_SIZE = 10;
 
@@ -18,15 +19,15 @@ export type VariantTab = ActiveStatus | "all";
 export type SupplyFilter = Supply | "all";
 
 export const variantTabs: { value: VariantTab; label: string }[] = [
-  { value: "all", label: "Todas" },
-  { value: "active", label: "Ativas" },
-  { value: "inactive", label: "Inativas" },
+  { value: ALL, label: "Todas" },
+  { value: ActiveStatus.Active, label: "Ativas" },
+  { value: ActiveStatus.Inactive, label: "Inativas" },
 ];
 
 export const supplyFilterOptions: { value: SupplyFilter; label: string }[] = [
-  { value: "all", label: "Todo o fornecimento" },
-  { value: "stock", label: supplyLabels.stock },
-  { value: "made_to_order", label: supplyLabels.made_to_order },
+  { value: ALL, label: "Todo o fornecimento" },
+  { value: Supply.Stock, label: supplyLabels.stock },
+  { value: Supply.MadeToOrder, label: supplyLabels.made_to_order },
 ];
 
 /** Columns of the variations table; the cost column only exists for who may see costs. */

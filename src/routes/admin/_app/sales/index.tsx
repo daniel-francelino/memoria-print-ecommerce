@@ -24,6 +24,7 @@ import { useAuth } from "@/lib/auth/use-auth";
 import { listTableProps, rowActionsFor } from "@/lib/list-table";
 import { listChannels, listSales } from "@/lib/sales/sales.functions";
 import type { SaleListItem } from "@/lib/sales/types";
+import { SaleStatus } from "@/lib/sales/types";
 
 export const Route = createFileRoute("/admin/_app/sales/")({
   head: adminHead("Vendas"),
@@ -41,7 +42,7 @@ function SalesPage() {
   const channels = channelsResult.ok ? channelsResult.channels : [];
   const channelName = (key: string) => channels.find((item) => item.key === key)?.name ?? key;
 
-  const list = useListState<SaleTab>("confirmed");
+  const list = useListState<SaleTab>(SaleStatus.Confirmed);
   const [channel, setChannel] = useState(ALL);
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");

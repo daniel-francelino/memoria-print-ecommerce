@@ -9,10 +9,10 @@ export const AccountStatus = {
 export type AccountStatus = ValueOf<typeof AccountStatus>;
 
 export const statusLabels: Record<AccountStatus, string> = {
-  pending: "Pendente",
-  approved: "Aprovada",
-  rejected: "Recusada",
-  suspended: "Suspensa",
+  [AccountStatus.Pending]: "Pendente",
+  [AccountStatus.Approved]: "Aprovada",
+  [AccountStatus.Rejected]: "Recusada",
+  [AccountStatus.Suspended]: "Suspensa",
 };
 
 /** Role as shown next to a user. `isSystem` marks the protected `admin` role. */

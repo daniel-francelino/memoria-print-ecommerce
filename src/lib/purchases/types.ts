@@ -10,12 +10,12 @@ export const SupplierKind = {
 } as const;
 export type SupplierKind = ValueOf<typeof SupplierKind>;
 export const supplierKindLabels: Record<SupplierKind, string> = {
-  printer: "Gráfica",
-  stationery: "Papelaria",
-  textile: "Têxtil",
-  packaging: "Embalagens",
-  online: "Loja online",
-  other: "Outro",
+  [SupplierKind.Printer]: "Gráfica",
+  [SupplierKind.Stationery]: "Papelaria",
+  [SupplierKind.Textile]: "Têxtil",
+  [SupplierKind.Packaging]: "Embalagens",
+  [SupplierKind.Online]: "Loja online",
+  [SupplierKind.Other]: "Outro",
 };
 
 export const SupplierStatus = {
@@ -24,8 +24,8 @@ export const SupplierStatus = {
 } as const;
 export type SupplierStatus = ValueOf<typeof SupplierStatus>;
 export const supplierStatusLabels: Record<SupplierStatus, string> = {
-  active: "Ativo",
-  inactive: "Inativo",
+  [SupplierStatus.Active]: "Ativo",
+  [SupplierStatus.Inactive]: "Inativo",
 };
 
 export type Supplier = {
@@ -95,11 +95,11 @@ export const PurchaseState = {
 } as const;
 export type PurchaseState = ValueOf<typeof PurchaseState>;
 export const purchaseStateLabels: Record<PurchaseState, string> = {
-  draft: "Rascunho",
-  ordered: "Pedida",
-  partial: "Parcialmente recebida",
-  received: "Recebida",
-  cancelled: "Cancelada",
+  [PurchaseState.Draft]: "Rascunho",
+  [PurchaseState.Ordered]: "Pedida",
+  [PurchaseState.Partial]: "Parcialmente recebida",
+  [PurchaseState.Received]: "Recebida",
+  [PurchaseState.Cancelled]: "Cancelada",
 };
 
 export const PlacedVia = {
@@ -111,11 +111,11 @@ export const PlacedVia = {
 } as const;
 export type PlacedVia = ValueOf<typeof PlacedVia>;
 export const placedViaLabels: Record<PlacedVia, string> = {
-  shop: "Na loja",
-  phone: "Telefone",
-  email: "Email",
-  online: "Online",
-  other: "Outro",
+  [PlacedVia.Shop]: "Na loja",
+  [PlacedVia.Phone]: "Telefone",
+  [PlacedVia.Email]: "Email",
+  [PlacedVia.Online]: "Online",
+  [PlacedVia.Other]: "Outro",
 };
 
 export type PurchaseListItem = {

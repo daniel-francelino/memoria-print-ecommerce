@@ -4,7 +4,8 @@ import { z } from "zod";
 import { requireActionServer } from "@/lib/auth/server-guards";
 import { denied, fail, type Result } from "@/lib/server-utils";
 
-import type { CalendarEntry, CalendarEvent, CalendarPeriod, EventKind, EventStatus } from "./types";
+import type { CalendarEntry, CalendarEvent, CalendarPeriod, EventKind } from "./types";
+import { EventStatus } from "./types";
 
 const id = z.string().uuid();
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use uma data válida.");
@@ -50,7 +51,7 @@ export const entryFormSchema = z
 export const saveEntrySchema = z.object({ id: id.optional(), entry: entryFormSchema });
 export const entryStatusSchema = z.object({
   id,
-  status: z.enum(["planned", "done", "cancelled"]),
+  status: z.enum([EventStatus.Planned, EventStatus.Done, EventStatus.Cancelled]),
 });
 
 const toEvent = (row: Record<string, unknown>): CalendarEvent => ({

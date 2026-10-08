@@ -15,6 +15,7 @@ import { getProduct, listProductFormOptions } from "@/lib/catalog/products.funct
 import { variantMoneyAccess } from "@/lib/catalog/variant-permissions";
 import { listVariants } from "@/lib/catalog/variants.functions";
 import { getProductGallery } from "@/lib/media/links.functions";
+import { ALL } from "@/lib/enums";
 
 export const Route = createFileRoute("/admin/_app/products/$productId")({
   head: adminHead("Produto"),
@@ -28,8 +29,8 @@ export const Route = createFileRoute("/admin/_app/products/$productId")({
           data: {
             page: 1,
             pageSize: 50,
-            status: "all",
-            supply: "all",
+            status: ALL,
+            supply: ALL,
             productId: params.productId,
           },
         })

@@ -8,14 +8,26 @@ import {
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { receivableStatusLabels, type ReceivableStatus } from "@/lib/payments/types";
+import { receivableStatusLabels, ReceivableStatus } from "@/lib/payments/types";
 
 const styles: Record<ReceivableStatus, { icon: LucideIcon; className: string }> = {
-  pending: { icon: Clock, className: "border-amarelo/50 bg-amarelo/10 text-foreground" },
-  partial: { icon: CircleDollarSign, className: "border-azul/40 bg-azul/10 text-azul" },
-  paid: { icon: CircleCheck, className: "border-cacto/40 bg-cacto/10 text-cacto" },
-  no_amount: { icon: CircleDashed, className: "border-border bg-muted text-muted-foreground" },
-  refund_pending: {
+  [ReceivableStatus.Pending]: {
+    icon: Clock,
+    className: "border-amarelo/50 bg-amarelo/10 text-foreground",
+  },
+  [ReceivableStatus.Partial]: {
+    icon: CircleDollarSign,
+    className: "border-azul/40 bg-azul/10 text-azul",
+  },
+  [ReceivableStatus.Paid]: {
+    icon: CircleCheck,
+    className: "border-cacto/40 bg-cacto/10 text-cacto",
+  },
+  [ReceivableStatus.NoAmount]: {
+    icon: CircleDashed,
+    className: "border-border bg-muted text-muted-foreground",
+  },
+  [ReceivableStatus.RefundPending]: {
     icon: Undo2,
     className: "border-terracota/40 bg-terracota/10 text-terracota-escura",
   },

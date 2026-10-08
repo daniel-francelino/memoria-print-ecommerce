@@ -3,17 +3,19 @@ import { Link } from "@tanstack/react-router";
 import type { DataTableColumn } from "@/components/admin/data-table";
 import { RecordCell } from "@/components/admin/record-cell";
 import { CustomerStatusBadge } from "@/components/customers/customer-status-badge";
-import type { CustomerListItem, CustomerStatus } from "@/lib/customers/types";
+import type { CustomerListItem } from "@/lib/customers/types";
+import { CustomerStatus } from "@/lib/customers/types";
 import { formatDate } from "@/lib/format";
+import { ALL } from "@/lib/enums";
 
 export const CUSTOMER_PAGE_SIZE = 10;
 
 export type CustomerTab = CustomerStatus | "all";
 
 export const customerTabs: { value: CustomerTab; label: string }[] = [
-  { value: "active", label: "Ativos" },
-  { value: "archived", label: "Arquivados" },
-  { value: "all", label: "Todos" },
+  { value: CustomerStatus.Active, label: "Ativos" },
+  { value: CustomerStatus.Archived, label: "Arquivados" },
+  { value: ALL, label: "Todos" },
 ];
 
 export const customerColumns: DataTableColumn<CustomerListItem>[] = [

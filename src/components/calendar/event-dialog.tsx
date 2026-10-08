@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/dialog";
 import { setCalendarEntryStatus } from "@/lib/calendar/calendar.functions";
 import { formatLongDay, formatShortDay } from "@/lib/calendar/dates";
-import { eventStatusLabels, type CalendarEvent } from "@/lib/calendar/types";
+import { eventStatusLabels, type CalendarEvent, EventStatus } from "@/lib/calendar/types";
 
 const openLabels: Record<string, string> = {
   order_due: "Abrir encomenda",
@@ -151,7 +151,7 @@ export function EventDialog({
                       type="button"
                       variant="outline"
                       disabled={busy}
-                      onClick={() => void setStatus("done", "Compromisso concluído.")}
+                      onClick={() => void setStatus(EventStatus.Done, "Compromisso concluído.")}
                     >
                       <Check aria-hidden="true" />
                       Concluir
@@ -160,7 +160,9 @@ export function EventDialog({
                       type="button"
                       variant="outline"
                       disabled={busy}
-                      onClick={() => void setStatus("cancelled", "Compromisso cancelado.")}
+                      onClick={() =>
+                        void setStatus(EventStatus.Cancelled, "Compromisso cancelado.")
+                      }
                     >
                       <Ban aria-hidden="true" />
                       Cancelar
@@ -171,7 +173,7 @@ export function EventDialog({
                     type="button"
                     variant="outline"
                     disabled={busy}
-                    onClick={() => void setStatus("planned", "Compromisso reaberto.")}
+                    onClick={() => void setStatus(EventStatus.Planned, "Compromisso reaberto.")}
                   >
                     <RotateCcw aria-hidden="true" />
                     Reabrir

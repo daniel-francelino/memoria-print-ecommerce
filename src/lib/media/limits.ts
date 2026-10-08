@@ -56,8 +56,8 @@ export type MediaKind = ValueOf<typeof MediaKind>;
 
 /** The file types that belong to these kinds. */
 export const mimesForKinds = (kinds: readonly MediaKind[]): string[] => [
-  ...(kinds.includes("image") ? IMAGE_MIME_TYPES : []),
-  ...(kinds.includes("document") ? DOCUMENT_MIME_TYPES : []),
+  ...(kinds.includes(MediaKind.Image) ? IMAGE_MIME_TYPES : []),
+  ...(kinds.includes(MediaKind.Document) ? DOCUMENT_MIME_TYPES : []),
 ];
 
 export const formatBytes = (bytes: number) => {

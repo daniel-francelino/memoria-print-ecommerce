@@ -58,25 +58,26 @@ export const ShareState = {
 export type ShareState = ValueOf<typeof ShareState>;
 
 export const shareStateOf = (share: ShareSummary, now = Date.now()): ShareState => {
-  if (share.status === "revoked") return "revoked";
-  if (share.status === "target_deleted") return "unavailable";
-  if (share.expiresAt && new Date(share.expiresAt).getTime() <= now) return "expired";
-  if (share.maxDownloads !== null && share.downloadCount >= share.maxDownloads) return "exhausted";
-  return "active";
+  if (share.status === "revoked") return ShareState.Revoked;
+  if (share.status === "target_deleted") return ShareState.Unavailable;
+  if (share.expiresAt && new Date(share.expiresAt).getTime() <= now) return ShareState.Expired;
+  if (share.maxDownloads !== null && share.downloadCount >= share.maxDownloads)
+    return ShareState.Exhausted;
+  return ShareState.Active;
 };
 
 export const shareStateLabels: Record<ShareState, string> = {
-  active: "Ativa",
-  expired: "Expirada",
-  exhausted: "Limite atingido",
-  revoked: "Revogada",
-  unavailable: "Conteúdo removido",
+  [ShareState.Active]: "Ativa",
+  [ShareState.Expired]: "Expirada",
+  [ShareState.Exhausted]: "Limite atingido",
+  [ShareState.Revoked]: "Revogada",
+  [ShareState.Unavailable]: "Conteúdo removido",
 };
 
 export const shareKindLabels: Record<ShareKind, string> = {
-  asset: "Ficheiro",
-  folder: "Pasta",
-  virtual_folder: "Pasta virtual",
+  [ShareKind.Asset]: "Ficheiro",
+  [ShareKind.Folder]: "Pasta",
+  [ShareKind.VirtualFolder]: "Pasta virtual",
 };
 
 /** Something with an active link right now (for the "Partilhada" badges). */

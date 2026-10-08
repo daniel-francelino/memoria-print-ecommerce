@@ -13,7 +13,7 @@ export type ListSort = { key: string; dir: SortDirection } | null;
 /** Sort fields of a list request, to spread into its zod schema. */
 export const sortParams = {
   sort: z.string().max(40).optional(),
-  dir: z.enum(["asc", "desc"]).optional(),
+  dir: z.nativeEnum(SortDirection).optional(),
 };
 
 /** The `sort`/`dir` request fields for a list sort (nothing when the default order is used). */

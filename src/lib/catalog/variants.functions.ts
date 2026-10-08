@@ -8,12 +8,12 @@ import { idSchema, listVariantsSchema, saveVariantSchema, setVariantStatusSchema
 import type {
   ActiveStatus,
   ProductRef,
-  ProductStatus,
   Supply,
   Variant,
   VariantAttribute,
   VariantChange,
 } from "./types";
+import { ProductStatus } from "./types";
 
 type Caller = NonNullable<Awaited<ReturnType<typeof requireActionServer>>>;
 
@@ -56,7 +56,7 @@ const toVariant = (row: Record<string, unknown>, seeCosts: boolean): Variant => 
     id: row["id"] as string,
     productId: row["product_id"] as string,
     productName: product?.name ?? "",
-    productStatus: (product?.status ?? "draft") as ProductStatus,
+    productStatus: (product?.status ?? ProductStatus.Draft) as ProductStatus,
     sku: row["sku"] as string,
     label: labelOf(options),
     optionIds: options.map((option) => option.option_id),

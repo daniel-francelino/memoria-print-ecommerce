@@ -9,15 +9,24 @@ import {
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { fairStatusLabels, type FairStatus } from "@/lib/fairs/types";
+import { fairStatusLabels, FairStatus } from "@/lib/fairs/types";
 
 const statusStyles: Record<FairStatus, { icon: LucideIcon; className: string }> = {
-  evaluating: { icon: Hourglass, className: "border-amarelo/50 bg-amarelo/10 text-foreground" },
-  applied: { icon: Send, className: "border-azul/40 bg-azul/10 text-azul" },
-  confirmed: { icon: CircleCheck, className: "border-cacto/40 bg-cacto/10 text-cacto" },
-  held: { icon: CalendarCheck, className: "border-border bg-muted text-foreground" },
-  cancelled: { icon: Ban, className: "border-terracota/40 bg-terracota/10 text-terracota-escura" },
-  rejected: {
+  [FairStatus.Evaluating]: {
+    icon: Hourglass,
+    className: "border-amarelo/50 bg-amarelo/10 text-foreground",
+  },
+  [FairStatus.Applied]: { icon: Send, className: "border-azul/40 bg-azul/10 text-azul" },
+  [FairStatus.Confirmed]: {
+    icon: CircleCheck,
+    className: "border-cacto/40 bg-cacto/10 text-cacto",
+  },
+  [FairStatus.Held]: { icon: CalendarCheck, className: "border-border bg-muted text-foreground" },
+  [FairStatus.Cancelled]: {
+    icon: Ban,
+    className: "border-terracota/40 bg-terracota/10 text-terracota-escura",
+  },
+  [FairStatus.Rejected]: {
     icon: CircleX,
     className: "border-terracota/40 bg-terracota/10 text-terracota-escura",
   },

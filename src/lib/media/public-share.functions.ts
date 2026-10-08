@@ -10,12 +10,8 @@ import {
   shareZipSchema,
   unlockShareSchema,
 } from "./sharing-schemas";
-import type {
-  PublicShareFile,
-  PublicShareState,
-  PublicShareView,
-  ShareKind,
-} from "./sharing-types";
+import type { PublicShareFile, PublicShareView, ShareKind } from "./sharing-types";
+import { PublicShareState } from "./sharing-types";
 import type { DownloadEntry } from "./zip-download";
 import { downloadNameOf, safeSegment, uniquePath, zipNameOf } from "./zip-names";
 
@@ -67,7 +63,7 @@ export const openShare = createServerFn({ method: "GET" })
   .validator(openShareSchema)
   .handler(async ({ data }): Promise<OpenShareResult> => {
     const storage = mediaPublicStorage();
-    if (!storage) return { state: "unconfigured" };
+    if (!storage) return { state: PublicShareState.Unconfigured };
 
     const raw = await callDatabase<Raw>("resolve_media_share", {
       p_token: data.token,
@@ -75,7 +71,7 @@ export const openShare = createServerFn({ method: "GET" })
       p_folder: data.folder ?? null,
       p_record: data.record ?? false,
     });
-    if (!raw) return { state: "unconfigured" };
+    if (!raw) return { state: PublicShareState.Unconfigured };
     if (raw.state !== "ok") return { state: raw.state };
 
     const share = raw["share"] as {
@@ -112,7 +108,7 @@ export const openShare = createServerFn({ method: "GET" })
     }));
 
     return {
-      state: "ok",
+      state: PublicShareState.Ok,
       view: {
         ...share,
         trail: raw["trail"] as PublicShareView["trail"],
@@ -127,12 +123,12 @@ export const openShare = createServerFn({ method: "GET" })
 export const unlockShare = createServerFn({ method: "POST" })
   .validator(unlockShareSchema)
   .handler(async ({ data }): Promise<{ state: PublicShareState }> => {
-    if (!mediaPublicStorage()) return { state: "unconfigured" };
+    if (!mediaPublicStorage()) return { state: PublicShareState.Unconfigured };
     const raw = await callDatabase<Raw>("verify_share_password", {
       p_token: data.token,
       p_password: data.password,
     });
-    if (!raw) return { state: "unconfigured" };
+    if (!raw) return { state: PublicShareState.Unconfigured };
 
     const grant = raw["grant"];
     if (raw.state === "ok" && typeof grant === "string") {
@@ -155,7 +151,7 @@ export const getShareFileLink = createServerFn({ method: "POST" })
   .validator(shareFileSchema)
   .handler(async ({ data }): Promise<ShareFileResult> => {
     const storage = mediaPublicStorage();
-    if (!storage) return { state: "unconfigured" };
+    if (!storage) return { state: PublicShareState.Unconfigured };
 
     const raw = await callDatabase<Raw>("access_share_file", {
       p_token: data.token,
@@ -163,7 +159,7 @@ export const getShareFileLink = createServerFn({ method: "POST" })
       p_asset: data.assetId,
       p_download: data.mode === "download",
     });
-    if (!raw) return { state: "unconfigured" };
+    if (!raw) return { state: PublicShareState.Unconfigured };
     if (raw.state !== "ok") return { state: raw.state };
 
     const file = raw["file"] as {
@@ -189,7 +185,9 @@ export const getShareFileLink = createServerFn({ method: "POST" })
       data.mode === "download" ? fileName : undefined,
     );
     const url = urls.get(key);
-    return url ? { state: "ok", url, fileName } : { state: "unconfigured" };
+    return url
+      ? { state: PublicShareState.Ok, url, fileName }
+      : { state: PublicShareState.Unconfigured };
   });
 
 export type ShareZipResult =
@@ -241,5 +239,9 @@ export const getShareZip = createServerFn({ method: "POST" })
     }
     if (entries.length === 0) return { state: "unconfigured" };
 
-    return { state: "ok", zipName: zipNameOf(String(raw["name"] ?? "partilha")), entries };
+    return {
+      state: PublicShareState.Ok,
+      zipName: zipNameOf(String(raw["name"] ?? "partilha")),
+      entries,
+    };
   });

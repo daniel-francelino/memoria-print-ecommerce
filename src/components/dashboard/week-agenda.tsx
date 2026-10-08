@@ -21,7 +21,7 @@ import { Badge } from "@/components/ui/badge";
 import { can } from "@/lib/auth/actions";
 import { useAuth } from "@/lib/auth/use-auth";
 import { getWeek } from "@/lib/dashboard/dashboard.functions";
-import { weekKindLabels, type WeekItem, type WeekKind } from "@/lib/dashboard/types";
+import { weekKindLabels, type WeekItem, WeekKind } from "@/lib/dashboard/types";
 import { todayLisbon } from "@/lib/reports/dates";
 
 const DAY = 86_400_000;
@@ -29,11 +29,11 @@ const addDays = (date: string, days: number) =>
   new Date(new Date(`${date}T00:00:00Z`).getTime() + days * DAY).toISOString().slice(0, 10);
 
 const kindIcon: Record<WeekKind, LucideIcon> = {
-  order_due: ClipboardList,
-  fair: Tent,
-  fair_task: ListChecks,
-  installment: Wallet,
-  purchase_arrival: PackageCheck,
+  [WeekKind.OrderDue]: ClipboardList,
+  [WeekKind.Fair]: Tent,
+  [WeekKind.FairTask]: ListChecks,
+  [WeekKind.Installment]: Wallet,
+  [WeekKind.PurchaseArrival]: PackageCheck,
 };
 
 const weekday = new Intl.DateTimeFormat("pt-PT", {

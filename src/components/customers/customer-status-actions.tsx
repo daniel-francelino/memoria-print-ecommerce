@@ -7,6 +7,7 @@ import { can } from "@/lib/auth/actions";
 import { useAuth } from "@/lib/auth/use-auth";
 import { deleteCustomer, setCustomerStatus } from "@/lib/customers/customers.functions";
 import type { Customer } from "@/lib/customers/types";
+import { CustomerStatus } from "@/lib/customers/types";
 
 /** Header buttons of a customer: archive or reactivate the record, and delete it. */
 export function CustomerStatusActions({ customer }: { customer: Customer }) {
@@ -26,10 +27,13 @@ export function CustomerStatusActions({ customer }: { customer: Customer }) {
           icon: ArchiveRestore,
           show: archived && canUpdate,
           run: () =>
-            action.run(() => setCustomerStatus({ data: { id: customer.id, status: "active" } }), {
-              success: "Cliente reativado.",
-              after: () => router.invalidate(),
-            }),
+            action.run(
+              () => setCustomerStatus({ data: { id: customer.id, status: CustomerStatus.Active } }),
+              {
+                success: "Cliente reativado.",
+                after: () => router.invalidate(),
+              },
+            ),
         },
         {
           label: "Arquivar cliente",
@@ -47,10 +51,14 @@ export function CustomerStatusActions({ customer }: { customer: Customer }) {
             destructive: true,
           },
           run: () =>
-            action.run(() => setCustomerStatus({ data: { id: customer.id, status: "archived" } }), {
-              success: "Cliente arquivado.",
-              after: () => router.invalidate(),
-            }),
+            action.run(
+              () =>
+                setCustomerStatus({ data: { id: customer.id, status: CustomerStatus.Archived } }),
+              {
+                success: "Cliente arquivado.",
+                after: () => router.invalidate(),
+              },
+            ),
         },
         {
           label: "Eliminar cliente",

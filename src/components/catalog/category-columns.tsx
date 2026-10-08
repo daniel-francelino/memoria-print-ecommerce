@@ -3,16 +3,17 @@ import { Link } from "@tanstack/react-router";
 import { ActiveStatusBadge } from "@/components/admin/active-status-badge";
 import type { DataTableColumn } from "@/components/admin/data-table";
 import { RecordCell } from "@/components/admin/record-cell";
-import { activeStatusLabels, type ActiveStatus, type Category } from "@/lib/catalog/types";
+import { activeStatusLabels, ActiveStatus, type Category } from "@/lib/catalog/types";
+import { ALL } from "@/lib/enums";
 
 export const CATEGORY_PAGE_SIZE = 10;
 
 export type CategoryTab = ActiveStatus | "all";
 
 export const categoryTabs: { value: CategoryTab; label: string }[] = [
-  { value: "active", label: "Ativas" },
-  { value: "inactive", label: "Inativas" },
-  { value: "all", label: "Todas" },
+  { value: ActiveStatus.Active, label: "Ativas" },
+  { value: ActiveStatus.Inactive, label: "Inativas" },
+  { value: ALL, label: "Todas" },
 ];
 
 /** Columns of the categories table; the products column needs `products.view`. */

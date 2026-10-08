@@ -17,6 +17,7 @@ import { formatDate, formatMoney } from "@/lib/format";
 import { listPurchases } from "@/lib/purchases/purchases.functions";
 import { getSupplier } from "@/lib/purchases/suppliers.functions";
 import { supplierStatusLabels } from "@/lib/purchases/types";
+import { ALL } from "@/lib/enums";
 
 export const Route = createFileRoute("/admin/_app/suppliers/$supplierId")({
   head: adminHead("Fornecedor"),
@@ -83,7 +84,7 @@ function Purchases({ supplierId }: { supplierId: string }) {
     queryKey: ["purchases", "supplier", supplierId],
     queryFn: () =>
       listPurchases({
-        data: { page: 1, pageSize: 10, status: "all", supplierId },
+        data: { page: 1, pageSize: 10, status: ALL, supplierId },
       }),
   });
 

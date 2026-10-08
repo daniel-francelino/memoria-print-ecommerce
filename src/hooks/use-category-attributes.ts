@@ -1,7 +1,8 @@
 import { arrayMove } from "@dnd-kit/sortable";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import type { ActiveStatus, Attribute } from "@/lib/catalog/types";
+import type { Attribute } from "@/lib/catalog/types";
+import { ActiveStatus } from "@/lib/catalog/types";
 
 export type DraftOption = {
   key: string;
@@ -103,7 +104,10 @@ export function useCategoryAttributes(initial: Attribute[]) {
       setAttributes((current) =>
         current.length >= MAX_ATTRIBUTES
           ? current
-          : [...current, { key: newKey(), id: null, status: "active", options: [], ...values }],
+          : [
+              ...current,
+              { key: newKey(), id: null, status: ActiveStatus.Active, options: [], ...values },
+            ],
       );
     }, []),
     updateAttribute: (key: string, values: Partial<AttributeValues & { status: ActiveStatus }>) =>
@@ -116,7 +120,10 @@ export function useCategoryAttributes(initial: Attribute[]) {
     addOption: (attributeKey: string, values: OptionValues) =>
       patchAttribute(attributeKey, (item) => ({
         ...item,
-        options: [...item.options, { key: newKey(), id: null, status: "active", ...values }],
+        options: [
+          ...item.options,
+          { key: newKey(), id: null, status: ActiveStatus.Active, ...values },
+        ],
       })),
     updateOption: (
       attributeKey: string,

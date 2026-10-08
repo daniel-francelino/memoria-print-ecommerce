@@ -1,12 +1,15 @@
 import { z } from "zod";
 
 import { expenseFocusSchema } from "@/lib/dashboard/focus";
+import { ExpenseNature, CostComponent, ExpenseStatus, Settlement } from "@/lib/costs/types";
+import { PaymentMethod } from "@/lib/payments/types";
+import { ALL } from "@/lib/enums";
 
 const id = z.string().uuid();
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use uma data válida.");
-const nature = z.enum(["stock_purchase", "direct_production", "general", "fair", "sale_delivery"]);
-const component = z.enum(["material", "external", "packaging", "labor", "other"]);
-const method = z.enum(["cash", "mbway", "transfer", "card", "other"]);
+const nature = z.nativeEnum(ExpenseNature);
+const component = z.nativeEnum(CostComponent);
+const method = z.nativeEnum(PaymentMethod);
 const cents = (message: string) =>
   z.number({ invalid_type_error: message, required_error: message }).int(message).min(1, message);
 
@@ -14,10 +17,10 @@ export const listExpensesSchema = z.object({
   page: z.number().int().min(1),
   pageSize: z.number().int().min(1).max(50),
   search: z.string().trim().max(80).optional(),
-  status: z.enum(["draft", "confirmed", "voided", "all"]),
+  status: z.nativeEnum(ExpenseStatus).or(z.literal(ALL)),
   nature: nature.optional(),
   categoryId: id.optional(),
-  settlement: z.enum(["unpaid", "partial", "paid"]).optional(),
+  settlement: z.nativeEnum(Settlement).optional(),
   from: date.optional(),
   to: date.optional(),
   focus: expenseFocusSchema.optional(),

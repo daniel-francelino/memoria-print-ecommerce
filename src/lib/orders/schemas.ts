@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { orderFocusSchema } from "@/lib/dashboard/focus";
+import { Channel, Priority, DeliveryMethod, PaymentTerms, TaskStatus } from "@/lib/orders/types";
 
 const id = z.string().uuid();
 const optionalText = (max: number) =>
@@ -44,21 +45,21 @@ export const orderLineSchema = z.object({
 
 const header = {
   customerId: id.nullable(),
-  channel: z.enum(["direct", "fair", "site", "social", "other"]),
+  channel: z.nativeEnum(Channel),
   dueDate: z
     .string()
     .trim()
     .regex(/^\d{4}-\d{2}-\d{2}$/, "Use uma data válida.")
     .nullable(),
   responsibleId: id.nullable(),
-  priority: z.enum(["normal", "high"]),
+  priority: z.nativeEnum(Priority),
   notes: optionalText(2000),
-  deliveryMethod: z.enum(["pickup", "shipping"]),
+  deliveryMethod: z.nativeEnum(DeliveryMethod),
   depositCents: z
     .number({ invalid_type_error: "Indique um valor válido." })
     .int()
     .min(0, "O sinal não pode ser negativo."),
-  paymentTerms: z.enum(["on_delivery", "deferred"]).nullable(),
+  paymentTerms: z.nativeEnum(PaymentTerms).nullable(),
 };
 
 export const createOrderSchema = z.object({
@@ -112,7 +113,7 @@ export const blockOrderSchema = z.object({
 
 export const fulfillSchema = z.object({
   orderId: id,
-  method: z.enum(["pickup", "shipping"]),
+  method: z.nativeEnum(DeliveryMethod),
   tracking: optionalText(120),
   items: z
     .array(
@@ -142,7 +143,7 @@ export const addTaskSchema = z.object({
 
 export const taskStatusSchema = z.object({
   taskId: id,
-  status: z.enum(["todo", "doing", "done"]),
+  status: z.nativeEnum(TaskStatus),
 });
 
 export const searchVariantsSchema = z.object({ search: z.string().trim().max(80).optional() });

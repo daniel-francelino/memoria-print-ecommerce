@@ -3,18 +3,19 @@ import { Link } from "@tanstack/react-router";
 import type { DataTableColumn } from "@/components/admin/data-table";
 import { ProductStatusBadge } from "@/components/admin/product-status-badge";
 import { RecordCell } from "@/components/admin/record-cell";
-import { offerLabels, type ProductListItem, type ProductStatus } from "@/lib/catalog/types";
+import { offerLabels, type ProductListItem, ProductStatus } from "@/lib/catalog/types";
 import { formatMoney } from "@/lib/format";
+import { ALL } from "@/lib/enums";
 
 export const PRODUCT_PAGE_SIZE = 10;
 
 export type ProductTab = ProductStatus | "all";
 
 export const productTabs: { value: ProductTab; label: string }[] = [
-  { value: "all", label: "Todos" },
-  { value: "draft", label: "Rascunho" },
-  { value: "active", label: "Ativos" },
-  { value: "archived", label: "Arquivados" },
+  { value: ALL, label: "Todos" },
+  { value: ProductStatus.Draft, label: "Rascunho" },
+  { value: ProductStatus.Active, label: "Ativos" },
+  { value: ProductStatus.Archived, label: "Arquivados" },
 ];
 
 const plural = (count: number, one: string, many: string) =>

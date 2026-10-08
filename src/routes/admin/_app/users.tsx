@@ -25,7 +25,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { can, canAny } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
-import { statusLabels, type ProfileRow, type RoleSummary } from "@/lib/auth/types";
+import { statusLabels, type ProfileRow, type RoleSummary, AccountStatus } from "@/lib/auth/types";
 import { useAuth } from "@/lib/auth/use-auth";
 import { listAssignableRoles, listProfiles, setAccess } from "@/lib/auth/users.functions";
 import { formatDate } from "@/lib/format";
@@ -267,7 +267,7 @@ function UserCard({ row, roles }: { row: ProfileRow; roles: RoleSummary[] }) {
             ) : null}
             <Button
               disabled={busy}
-              onClick={() => void run("approved", `Acesso de ${who} aprovado.`)}
+              onClick={() => void run(AccountStatus.Approved, `Acesso de ${who} aprovado.`)}
             >
               {busy ? "A guardar…" : "Aprovar"}
             </Button>
@@ -287,7 +287,7 @@ function UserCard({ row, roles }: { row: ProfileRow; roles: RoleSummary[] }) {
               disabled={busy || roleId === row.role?.id}
               onClick={() =>
                 void run(
-                  "approved",
+                  AccountStatus.Approved,
                   `Perfil de ${who} alterado para ${roleName ?? "o novo perfil"}.`,
                 )
               }
@@ -303,7 +303,7 @@ function UserCard({ row, roles }: { row: ProfileRow; roles: RoleSummary[] }) {
         {canManage && row.status === "suspended" ? (
           <Button
             disabled={busy || !row.role}
-            onClick={() => void run("approved", `Acesso de ${who} reativado.`)}
+            onClick={() => void run(AccountStatus.Approved, `Acesso de ${who} reativado.`)}
           >
             {busy ? "A guardar…" : "Reativar"}
           </Button>
@@ -330,7 +330,7 @@ function UserCard({ row, roles }: { row: ProfileRow; roles: RoleSummary[] }) {
         confirmLabel={confirm === "rejected" ? "Rejeitar pedido" : "Suspender"}
         onConfirm={() =>
           run(
-            confirm ?? "rejected",
+            confirm ?? AccountStatus.Rejected,
             confirm === "rejected" ? `Pedido de ${who} rejeitado.` : `Acesso de ${who} suspenso.`,
           )
         }

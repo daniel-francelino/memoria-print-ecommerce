@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { Offer } from "@/lib/catalog/types";
+import { Bucket, Group } from "@/lib/reports/types";
 
 const id = z.string().uuid();
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use uma data válida.");
@@ -7,17 +9,17 @@ export const reportFiltersSchema = z.object({
   from: date,
   to: date,
   channel: z.string().max(31).optional(),
-  offer: z.enum(["authorial", "custom"]).optional(),
+  offer: z.nativeEnum(Offer).optional(),
   categoryId: id.optional(),
   collectionId: id.optional(),
   productId: id.optional(),
 });
 
-export const bucketSchema = z.enum(["day", "week", "month"]);
+export const bucketSchema = z.nativeEnum(Bucket);
 
 export const seriesSchema = reportFiltersSchema.extend({ bucket: bucketSchema });
 
-export const groupSchema = z.enum(["product", "variant", "category", "collection"]);
+export const groupSchema = z.nativeEnum(Group);
 
 export const topItemsSchema = reportFiltersSchema.extend({
   group: groupSchema,

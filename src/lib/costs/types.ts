@@ -9,11 +9,11 @@ export const ExpenseNature = {
 } as const;
 export type ExpenseNature = ValueOf<typeof ExpenseNature>;
 export const expenseNatureLabels: Record<ExpenseNature, string> = {
-  stock_purchase: "Aquisição de stock",
-  direct_production: "Produção direta",
-  general: "Despesa geral",
-  fair: "Feira",
-  sale_delivery: "Venda / entrega",
+  [ExpenseNature.StockPurchase]: "Aquisição de stock",
+  [ExpenseNature.DirectProduction]: "Produção direta",
+  [ExpenseNature.General]: "Despesa geral",
+  [ExpenseNature.Fair]: "Feira",
+  [ExpenseNature.SaleDelivery]: "Venda / entrega",
 };
 
 export const ExpenseStatus = {
@@ -23,9 +23,9 @@ export const ExpenseStatus = {
 } as const;
 export type ExpenseStatus = ValueOf<typeof ExpenseStatus>;
 export const expenseStatusLabels: Record<ExpenseStatus, string> = {
-  draft: "Rascunho",
-  confirmed: "Confirmada",
-  voided: "Anulada",
+  [ExpenseStatus.Draft]: "Rascunho",
+  [ExpenseStatus.Confirmed]: "Confirmada",
+  [ExpenseStatus.Voided]: "Anulada",
 };
 
 export const Settlement = {
@@ -35,9 +35,9 @@ export const Settlement = {
 } as const;
 export type Settlement = ValueOf<typeof Settlement>;
 export const settlementLabels: Record<Settlement, string> = {
-  unpaid: "Por pagar",
-  partial: "Parcial",
-  paid: "Paga",
+  [Settlement.Unpaid]: "Por pagar",
+  [Settlement.Partial]: "Parcial",
+  [Settlement.Paid]: "Paga",
 };
 
 export const CostComponent = {
@@ -49,11 +49,11 @@ export const CostComponent = {
 } as const;
 export type CostComponent = ValueOf<typeof CostComponent>;
 export const costComponentLabels: Record<CostComponent, string> = {
-  material: "Material",
-  external: "Produção externa",
-  packaging: "Embalagem",
-  labor: "Trabalho",
-  other: "Outro",
+  [CostComponent.Material]: "Material",
+  [CostComponent.External]: "Produção externa",
+  [CostComponent.Packaging]: "Embalagem",
+  [CostComponent.Labor]: "Trabalho",
+  [CostComponent.Other]: "Outro",
 };
 
 export type Expense = {

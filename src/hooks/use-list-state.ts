@@ -3,6 +3,7 @@ import { useState } from "react";
 import type { ListSort } from "@/lib/list-sort";
 
 import { useDebouncedValue } from "./use-debounced-value";
+import { SortDirection } from "@/lib/list-sort";
 
 /**
  * State of a server-paginated list: status tab, search box (debounced), sort and page. Changing
@@ -26,9 +27,9 @@ export const useListState = <S extends string>(initialStatus: S) => {
     toggleSort: (key: string) => {
       setSort((current) =>
         current?.key !== key
-          ? { key, dir: "asc" }
+          ? { key, dir: SortDirection.Asc }
           : current.dir === "asc"
-            ? { key, dir: "desc" }
+            ? { key, dir: SortDirection.Desc }
             : null,
       );
       setPage(1);

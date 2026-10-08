@@ -46,7 +46,7 @@ import {
 } from "@/hooks/use-category-attributes";
 import { zodFieldErrors } from "@/lib/forms";
 import { attributeFormSchema, optionFormSchema } from "@/lib/catalog/schemas";
-import { activeStatusLabels } from "@/lib/catalog/types";
+import { activeStatusLabels, ActiveStatus } from "@/lib/catalog/types";
 
 const verticalOnly: Modifier = ({ transform }) => ({ ...transform, x: 0 });
 
@@ -275,7 +275,9 @@ function AttributeCard({
                 icon={inactive ? CircleCheck : CircleOff}
                 disabled={locked}
                 onClick={() =>
-                  draft.updateAttribute(attribute.key, { status: inactive ? "active" : "inactive" })
+                  draft.updateAttribute(attribute.key, {
+                    status: inactive ? ActiveStatus.Active : ActiveStatus.Inactive,
+                  })
                 }
               />
               <IconButton
@@ -433,7 +435,7 @@ function OptionRow({
             disabled={locked}
             onClick={() =>
               draft.updateOption(attributeKey, option.key, {
-                status: inactive ? "active" : "inactive",
+                status: inactive ? ActiveStatus.Active : ActiveStatus.Inactive,
               })
             }
           />

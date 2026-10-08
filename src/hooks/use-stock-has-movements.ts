@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { listMovements } from "@/lib/stock/stock.functions";
+import { ALL } from "@/lib/enums";
 
 /**
  * Whether an item ever had a movement: the unit is locked after the first one and the item can
@@ -9,7 +10,7 @@ import { listMovements } from "@/lib/stock/stock.functions";
 export function useStockHasMovements(itemId: string) {
   const { data } = useQuery({
     queryKey: ["stock", "has-movements", itemId],
-    queryFn: () => listMovements({ data: { itemId, page: 1, pageSize: 1, kind: "all" } }),
+    queryFn: () => listMovements({ data: { itemId, page: 1, pageSize: 1, kind: ALL } }),
   });
   return data?.ok ? data.total > 0 : true;
 }

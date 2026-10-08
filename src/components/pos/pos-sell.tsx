@@ -76,6 +76,7 @@ import { posSaleSchema } from "@/lib/pos/schemas";
 import { sessionCode, type PosSession, type PosVariant } from "@/lib/pos/types";
 import type { SaleVariant } from "@/lib/sales/types";
 import { cn } from "@/lib/utils";
+import { Offer } from "@/lib/catalog/types";
 
 /** `supply` and `offer` only come from the order search: made-to-order lines cannot be sold directly. */
 type GridVariant = SaleVariant & {
@@ -1246,7 +1247,7 @@ export function PosSell({ session }: { session: PosSession }) {
           quantity: line.quantity,
           priceCents: line.priceCents,
           price: line.price,
-          offer: line.offer ?? "authorial",
+          offer: line.offer ?? Offer.Authorial,
         }))}
         discountCents={discountCents}
         customer={customer}

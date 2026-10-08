@@ -6,7 +6,7 @@ import {
   isDocumentMime,
   maxBytesFor,
   mimesForKinds,
-  type MediaKind,
+  MediaKind,
   type MediaMime,
 } from "@/lib/media/limits";
 import { cancelUpload, confirmUpload, createUploadSessions } from "@/lib/media/media.functions";
@@ -43,7 +43,9 @@ const validate = (file: File, allowed: string[]) => {
  * server verifies the real content before the file joins the library. Failed files can be
  * retried on their own; files that succeeded are never uploaded again.
  */
-export const useMediaUpload = (kinds: readonly MediaKind[] = ["image", "document"]) => {
+export const useMediaUpload = (
+  kinds: readonly MediaKind[] = [MediaKind.Image, MediaKind.Document],
+) => {
   const kindsKey = kinds.join(",");
   const allowed = useMemo(() => mimesForKinds(kindsKey.split(",") as MediaKind[]), [kindsKey]);
   const [items, setItems] = useState<UploadItem[]>([]);

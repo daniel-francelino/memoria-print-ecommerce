@@ -9,11 +9,11 @@ export const PaymentMethod = {
 } as const;
 export type PaymentMethod = ValueOf<typeof PaymentMethod>;
 export const paymentMethodLabels: Record<PaymentMethod, string> = {
-  cash: "Numerário",
-  mbway: "MB Way",
-  transfer: "Transferência",
-  card: "Cartão",
-  other: "Outro",
+  [PaymentMethod.Cash]: "Numerário",
+  [PaymentMethod.Mbway]: "MB Way",
+  [PaymentMethod.Transfer]: "Transferência",
+  [PaymentMethod.Card]: "Cartão",
+  [PaymentMethod.Other]: "Outro",
 };
 
 export const ReceivableStatus = {
@@ -25,11 +25,11 @@ export const ReceivableStatus = {
 } as const;
 export type ReceivableStatus = ValueOf<typeof ReceivableStatus>;
 export const receivableStatusLabels: Record<ReceivableStatus, string> = {
-  pending: "Pendente",
-  partial: "Parcial",
-  paid: "Pago",
-  no_amount: "Sem valor a receber",
-  refund_pending: "Reembolso pendente",
+  [ReceivableStatus.Pending]: "Pendente",
+  [ReceivableStatus.Partial]: "Parcial",
+  [ReceivableStatus.Paid]: "Pago",
+  [ReceivableStatus.NoAmount]: "Sem valor a receber",
+  [ReceivableStatus.RefundPending]: "Reembolso pendente",
 };
 
 export type Receivable = {
@@ -68,9 +68,9 @@ export const PaymentKind = {
 } as const;
 export type PaymentKind = ValueOf<typeof PaymentKind>;
 export const paymentKindLabels: Record<PaymentKind, string> = {
-  receipt: "Recebimento",
-  refund: "Reembolso",
-  reversal: "Estorno",
+  [PaymentKind.Receipt]: "Recebimento",
+  [PaymentKind.Refund]: "Reembolso",
+  [PaymentKind.Reversal]: "Estorno",
 };
 
 export type PaymentMovement = {

@@ -5,6 +5,7 @@ import { RecordCell } from "@/components/admin/record-cell";
 import { PurchaseStatusBadge } from "@/components/purchases/purchase-status-badge";
 import { formatDate, formatMoney } from "@/lib/format";
 import type { PurchaseListItem } from "@/lib/purchases/types";
+import { ALL } from "@/lib/enums";
 
 export const PURCHASE_PAGE_SIZE = 10;
 
@@ -15,7 +16,7 @@ export const purchaseTabs: { value: PurchaseTab; label: string }[] = [
   { value: "draft", label: "Rascunhos" },
   { value: "received", label: "Recebidas" },
   { value: "cancelled", label: "Canceladas" },
-  { value: "all", label: "Todas" },
+  { value: ALL, label: "Todas" },
 ];
 
 export const purchaseColumns: DataTableColumn<PurchaseListItem>[] = [

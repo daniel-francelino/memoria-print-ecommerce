@@ -29,6 +29,7 @@ import {
   plural,
 } from "@/components/dashboard/dashboard-block";
 import { getAttention } from "@/lib/dashboard/dashboard.functions";
+import { NotificationSeverity } from "@/lib/notifications/types";
 
 type Severity = "urgent" | "warning" | "info";
 
@@ -117,7 +118,7 @@ export function AttentionCards({ pendingUsers }: { pendingUsers: number }) {
     a.ordersOverdue
       ? {
           key: "orders-overdue",
-          severity: "urgent",
+          severity: NotificationSeverity.Urgent,
           icon: AlarmClock,
           count: a.ordersOverdue,
           one: "entrega em atraso",
@@ -134,7 +135,7 @@ export function AttentionCards({ pendingUsers }: { pendingUsers: number }) {
     a.receivablesOverdue
       ? {
           key: "receivables-overdue",
-          severity: "urgent",
+          severity: NotificationSeverity.Urgent,
           icon: Wallet,
           count: a.receivablesOverdue,
           one: "conta com prestação vencida",
@@ -151,7 +152,7 @@ export function AttentionCards({ pendingUsers }: { pendingUsers: number }) {
     a.ordersBlocked
       ? {
           key: "orders-blocked",
-          severity: "warning",
+          severity: NotificationSeverity.Warning,
           icon: OctagonAlert,
           count: a.ordersBlocked,
           one: "encomenda bloqueada",
@@ -168,7 +169,7 @@ export function AttentionCards({ pendingUsers }: { pendingUsers: number }) {
     a.ordersApproval
       ? {
           key: "orders-approval",
-          severity: "warning",
+          severity: NotificationSeverity.Warning,
           icon: Palette,
           count: a.ordersApproval,
           one: "encomenda com arte por aprovar",
@@ -185,7 +186,7 @@ export function AttentionCards({ pendingUsers }: { pendingUsers: number }) {
     a.stockLow
       ? {
           key: "stock-low",
-          severity: "warning",
+          severity: NotificationSeverity.Warning,
           icon: Boxes,
           count: a.stockLow,
           one: "item com stock baixo",
@@ -203,7 +204,7 @@ export function AttentionCards({ pendingUsers }: { pendingUsers: number }) {
     a.purchaseNeeds
       ? {
           key: "purchase-needs",
-          severity: "warning",
+          severity: NotificationSeverity.Warning,
           icon: PackageSearch,
           count: a.purchaseNeeds,
           one: "item por comprar",
@@ -220,7 +221,7 @@ export function AttentionCards({ pendingUsers }: { pendingUsers: number }) {
     a.purchasesLate
       ? {
           key: "purchases-late",
-          severity: "urgent",
+          severity: NotificationSeverity.Urgent,
           icon: Truck,
           count: a.purchasesLate,
           one: "compra com a chegada em atraso",
@@ -237,7 +238,7 @@ export function AttentionCards({ pendingUsers }: { pendingUsers: number }) {
     a.refundsPending
       ? {
           key: "refunds-pending",
-          severity: "warning",
+          severity: NotificationSeverity.Warning,
           icon: Undo2,
           count: a.refundsPending,
           one: "reembolso por devolver",
@@ -254,7 +255,7 @@ export function AttentionCards({ pendingUsers }: { pendingUsers: number }) {
     a.fairsPacking
       ? {
           key: "fairs-packing",
-          severity: "warning",
+          severity: NotificationSeverity.Warning,
           icon: Tent,
           count: a.fairsPacking,
           one: "feira próxima com preparação por fechar",
@@ -271,7 +272,7 @@ export function AttentionCards({ pendingUsers }: { pendingUsers: number }) {
     a.fairsBalance
       ? {
           key: "fairs-balance",
-          severity: "info",
+          severity: NotificationSeverity.Info,
           icon: Receipt,
           count: a.fairsBalance,
           one: "feira sem balanço",
@@ -288,7 +289,7 @@ export function AttentionCards({ pendingUsers }: { pendingUsers: number }) {
     a.ordersStale
       ? {
           key: "orders-stale",
-          severity: "info",
+          severity: NotificationSeverity.Info,
           icon: FileClock,
           count: a.ordersStale,
           one: "rascunho de encomenda parado",
@@ -306,7 +307,7 @@ export function AttentionCards({ pendingUsers }: { pendingUsers: number }) {
     a.expensesStale
       ? {
           key: "expenses-stale",
-          severity: "info",
+          severity: NotificationSeverity.Info,
           icon: FileClock,
           count: a.expensesStale,
           one: "rascunho de despesa parado",
@@ -324,7 +325,7 @@ export function AttentionCards({ pendingUsers }: { pendingUsers: number }) {
     pendingUsers > 0
       ? {
           key: "access-requests",
-          severity: "info",
+          severity: NotificationSeverity.Info,
           icon: UserPlus,
           count: pendingUsers,
           one: "pedido de acesso por analisar",

@@ -3,18 +3,19 @@ import { Link } from "@tanstack/react-router";
 import type { DataTableColumn } from "@/components/admin/data-table";
 import { RecordCell } from "@/components/admin/record-cell";
 import { ExpenseStatusBadge, SettlementBadge } from "@/components/costs/expense-status-badge";
-import { expenseNatureLabels, type Expense, type ExpenseStatus } from "@/lib/costs/types";
+import { expenseNatureLabels, type Expense, ExpenseStatus } from "@/lib/costs/types";
 import { formatDate, formatMoney } from "@/lib/format";
+import { ALL } from "@/lib/enums";
 
 export const EXPENSE_PAGE_SIZE = 10;
 
 export type ExpenseTab = ExpenseStatus | "all";
 
 export const expenseTabs: { value: ExpenseTab; label: string }[] = [
-  { value: "confirmed", label: "Confirmadas" },
-  { value: "draft", label: "Rascunhos" },
-  { value: "voided", label: "Anuladas" },
-  { value: "all", label: "Todas" },
+  { value: ExpenseStatus.Confirmed, label: "Confirmadas" },
+  { value: ExpenseStatus.Draft, label: "Rascunhos" },
+  { value: ExpenseStatus.Voided, label: "Anuladas" },
+  { value: ALL, label: "Todas" },
 ];
 
 /** Why an expense cannot be deleted, or `null` when it can: only drafts go, the rest is voided. */

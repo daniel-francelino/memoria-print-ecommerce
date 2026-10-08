@@ -2,6 +2,8 @@ import { z } from "zod";
 
 import { sortParams } from "@/lib/list-sort";
 import { saveGallerySchema } from "@/lib/media/schemas";
+import { ActiveStatus, Offer, Supply } from "@/lib/catalog/types";
+import { ALL } from "@/lib/enums";
 
 const id = z.string().uuid();
 const nameOf = (label: string, min: number, max: number) =>
@@ -31,7 +33,7 @@ export const SKU_MESSAGE =
 
 export const listCategoriesSchema = z.object({
   ...pageParams,
-  status: z.enum(["all", "active", "inactive"]),
+  status: z.nativeEnum(ActiveStatus).or(z.literal(ALL)),
 });
 
 export const categoryFormSchema = z.object({
@@ -80,12 +82,12 @@ export const structureAttributesSchema = z
   .array(
     attributeFormSchema.extend({
       id: id.nullable(),
-      status: z.enum(["active", "inactive"]),
+      status: z.nativeEnum(ActiveStatus),
       options: z
         .array(
           optionFormSchema.extend({
             id: id.nullable(),
-            status: z.enum(["active", "inactive"]),
+            status: z.nativeEnum(ActiveStatus),
           }),
         )
         .max(100),
@@ -98,7 +100,7 @@ export const saveCategorySchema = updateCategorySchema.extend({
   attributes: structureAttributesSchema.optional(),
 });
 
-export const setStatusSchema = z.object({ id, status: z.enum(["active", "inactive"]) });
+export const setStatusSchema = z.object({ id, status: z.nativeEnum(ActiveStatus) });
 export const idSchema = z.object({ id });
 export const moveSchema = z.object({
   kind: z.enum(["attribute", "option"]),
@@ -161,14 +163,14 @@ export const listProductsSchema = z.object({
   status: z.enum(["all", "draft", "active", "archived"]),
   categoryId: id.optional(),
   collectionId: id.optional(),
-  offer: z.enum(["authorial", "custom"]).optional(),
+  offer: z.nativeEnum(Offer).optional(),
 });
 
 export const productFormSchema = z.object({
   name: nameOf("o nome do produto", 2, 120),
   categoryId: id,
   collectionId: id.nullable().optional(),
-  offer: z.enum(["authorial", "custom"]),
+  offer: z.nativeEnum(Offer),
   description: optionalText(2000),
   customizationNotes: optionalText(1000),
   /** Attributes that tell the variations apart (required ones are always added). */
@@ -191,8 +193,8 @@ export const setProductStatusSchema = z.object({
 
 export const listVariantsSchema = z.object({
   ...pageParams,
-  status: z.enum(["all", "active", "inactive"]),
-  supply: z.enum(["all", "stock", "made_to_order"]),
+  status: z.nativeEnum(ActiveStatus).or(z.literal(ALL)),
+  supply: z.nativeEnum(Supply).or(z.literal(ALL)),
   productId: id.optional(),
 });
 
@@ -206,13 +208,13 @@ export const saveVariantSchema = z
       .number({ invalid_type_error: "Indique um preço válido, por exemplo 12,50." })
       .int()
       .min(0, "O preço não pode ser negativo."),
-    supply: z.enum(["stock", "made_to_order"]),
+    supply: z.nativeEnum(Supply),
     leadTimeDays: z
       .number({ invalid_type_error: "Indique um número de dias úteis." })
       .int("Indique um número inteiro de dias.")
       .min(1, "Indique pelo menos 1 dia útil.")
       .nullable(),
-    status: z.enum(["active", "inactive"]),
+    status: z.nativeEnum(ActiveStatus),
     /** Only sent by someone allowed to change costs; `undefined` leaves the cost as it is. */
     costCents: z
       .number({ invalid_type_error: "Indique um custo válido, por exemplo 4,50." })
@@ -236,13 +238,13 @@ export const saveProductSchema = updateProductSchema.extend({
   variants: z
     .object({
       removeIds: z.array(id).max(50),
-      statuses: z.array(z.object({ id, status: z.enum(["active", "inactive"]) })).max(50),
+      statuses: z.array(z.object({ id, status: z.nativeEnum(ActiveStatus) })).max(50),
       added: z.array(saveVariantSchema).max(20),
     })
     .optional(),
 });
 
-export const setVariantStatusSchema = z.object({ id, status: z.enum(["active", "inactive"]) });
+export const setVariantStatusSchema = z.object({ id, status: z.nativeEnum(ActiveStatus) });
 
 export const cloneProductSchema = z.object({
   id,

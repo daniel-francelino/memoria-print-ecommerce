@@ -63,9 +63,9 @@ export type Pipeline = {
 };
 
 export const weekKindLabels: Record<WeekKind, string> = {
-  order_due: "Entrega",
-  fair: "Feira",
-  fair_task: "Preparação de feira",
-  installment: "Vencimento",
-  purchase_arrival: "Chegada de material",
+  [WeekKind.OrderDue]: "Entrega",
+  [WeekKind.Fair]: "Feira",
+  [WeekKind.FairTask]: "Preparação de feira",
+  [WeekKind.Installment]: "Vencimento",
+  [WeekKind.PurchaseArrival]: "Chegada de material",
 };

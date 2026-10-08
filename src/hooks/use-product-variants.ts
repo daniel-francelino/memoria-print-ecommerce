@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
-import type { ActiveStatus, Supply, Variant } from "@/lib/catalog/types";
+import type { Supply, Variant } from "@/lib/catalog/types";
+import { ActiveStatus } from "@/lib/catalog/types";
 
 export type NewVariantDraft = {
   key: string;
@@ -57,7 +58,7 @@ export function useProductVariants(initial: Variant[]) {
         priceCents: item.priceCents,
         supply: item.supply,
         leadTimeDays: item.leadTimeDays,
-        status: "active" as const,
+        status: ActiveStatus.Active as const,
         ...(includeCost ? { costCents: item.costCents ?? null } : {}),
         version: null,
       })),
@@ -69,7 +70,7 @@ export function useProductVariants(initial: Variant[]) {
     toggleStatus: (variant: Variant) =>
       setStatuses((current) => ({
         ...current,
-        [variant.id]: statusOf(variant) === "active" ? "inactive" : "active",
+        [variant.id]: statusOf(variant) === "active" ? ActiveStatus.Inactive : ActiveStatus.Active,
       })),
     remove: (id: string) => setRemoved((current) => [...current, id]),
     restore: (id: string) => setRemoved((current) => current.filter((item) => item !== id)),

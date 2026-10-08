@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 
-import { focusIds } from "@/lib/dashboard/focus";
+import { focusIds, FocusKind } from "@/lib/dashboard/focus";
 import { requireActionServer } from "@/lib/auth/server-guards";
 import { cleanSearch, denied, fail, rangeOf, type Page, type Result } from "@/lib/server-utils";
 
@@ -24,7 +24,6 @@ import {
 } from "./schemas";
 import type {
   CostComponent,
-  CostQuality,
   Expense,
   ExpenseAllocation,
   ExpenseDetail,
@@ -37,6 +36,7 @@ import type {
   SaleMarginRow,
   Settlement,
 } from "./types";
+import { CostQuality } from "./types";
 
 const num = (value: unknown) => Number(value ?? 0);
 const numOrNull = (value: unknown) =>
@@ -99,7 +99,7 @@ export const listExpenses = createServerFn({ method: "GET" })
     if (data.from) query = query.gte("occurred_on", data.from);
     if (data.to) query = query.lte("occurred_on", data.to);
     if (data.focus) {
-      const ids = await focusIds(caller.supabase, "expenses_stale");
+      const ids = await focusIds(caller.supabase, FocusKind.ExpensesStale);
       if (!ids) return fail({ message: "focus" }, "Não foi possível carregar as despesas.");
       if (ids.length === 0) return { ok: true, total: 0, rows: [] };
       query = query.in("id", ids);
@@ -435,7 +435,7 @@ export const getOrderCosts = createServerFn({ method: "GET" })
             effectiveCents: numOrNull(cost?.["effective_cents"]),
             pendingEntries: num(cost?.["pending_entries"]),
             closed: Boolean(cost?.["closed"]),
-            quality: (cost?.["quality"] as CostQuality) ?? "missing",
+            quality: (cost?.["quality"] as CostQuality) ?? CostQuality.Missing,
             entries: ((entries.data ?? []) as Record<string, unknown>[])
               .filter((entry) => entry["order_item_id"] === item.id)
               .map((entry) => ({

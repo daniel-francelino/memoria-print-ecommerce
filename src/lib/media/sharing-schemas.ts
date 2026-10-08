@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ShareKind } from "@/lib/media/sharing-types";
 
 const id = z.string().uuid();
 
@@ -63,7 +64,7 @@ const maxDownloads = z
   .max(10000, "O máximo é 10 000.");
 
 export const createShareSchema = z.object({
-  kind: z.enum(["asset", "folder", "virtual_folder"]),
+  kind: z.nativeEnum(ShareKind),
   targetId: id,
   label,
   message: message.optional(),

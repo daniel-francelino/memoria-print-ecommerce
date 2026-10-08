@@ -23,6 +23,7 @@ import {
   shareUrlOf,
   type ShareSummary,
 } from "@/lib/media/sharing-types";
+import { ALL } from "@/lib/enums";
 
 export const Route = createFileRoute("/admin/_app/media/shares")({
   head: adminHead("Ligações partilhadas"),
@@ -143,7 +144,7 @@ function SharesPage() {
         tabs={[
           { value: "active", label: "Ativas" },
           { value: "ended", label: "Terminadas" },
-          { value: "all", label: "Todas" },
+          { value: ALL, label: "Todas" },
         ]}
         status={tab}
         onStatusChange={setTab}

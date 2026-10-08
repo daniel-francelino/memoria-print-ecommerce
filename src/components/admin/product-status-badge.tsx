@@ -1,12 +1,12 @@
 import { Archive, CircleCheck, PencilLine } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { productStatusLabels, type ProductStatus } from "@/lib/catalog/types";
+import { productStatusLabels, ProductStatus } from "@/lib/catalog/types";
 
 const tones: Record<ProductStatus, string> = {
-  draft: "border-argila/40 bg-argila/10 text-argila",
-  active: "border-cacto/40 bg-cacto/10 text-cacto",
-  archived: "border-terracota/40 bg-terracota/10 text-terracota-escura",
+  [ProductStatus.Draft]: "border-argila/40 bg-argila/10 text-argila",
+  [ProductStatus.Active]: "border-cacto/40 bg-cacto/10 text-cacto",
+  [ProductStatus.Archived]: "border-terracota/40 bg-terracota/10 text-terracota-escura",
 };
 
 const icons = { draft: PencilLine, active: CircleCheck, archived: Archive } as const;

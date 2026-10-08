@@ -21,6 +21,7 @@ import { setOrderFair } from "@/lib/fairs/fairs.functions";
 import { createOrder, updateOrder } from "@/lib/orders/orders.functions";
 import { createOrderSchema, updateOrderSchema } from "@/lib/orders/schemas";
 import type { Assignee, OrderDetail } from "@/lib/orders/types";
+import { Channel, Priority, DeliveryMethod } from "@/lib/orders/types";
 
 /** Draft of an order: header, customer and lines. Creates when there is no `order`. */
 export function OrderEditor({
@@ -45,11 +46,11 @@ export function OrderEditor({
 
   const [header, setHeader] = useState<OrderHeader>({
     customer: order?.customer ?? null,
-    channel: order?.channel ?? "direct",
+    channel: order?.channel ?? Channel.Direct,
     dueDate: order?.dueDate ?? "",
     responsibleId: order?.responsibleId ?? defaultResponsibleId ?? NONE,
-    priority: order?.priority ?? "normal",
-    delivery: order?.deliveryMethod ?? "pickup",
+    priority: order?.priority ?? Priority.Normal,
+    delivery: order?.deliveryMethod ?? DeliveryMethod.Pickup,
     terms: order?.paymentTerms ?? NONE,
     deposit: centsToEurosInput(order?.depositCents ?? 0),
   });

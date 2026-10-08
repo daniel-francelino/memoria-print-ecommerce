@@ -6,8 +6,8 @@ export const SaleStatus = {
 } as const;
 export type SaleStatus = ValueOf<typeof SaleStatus>;
 export const saleStatusLabels: Record<SaleStatus, string> = {
-  confirmed: "Confirmada",
-  voided: "Anulada",
+  [SaleStatus.Confirmed]: "Confirmada",
+  [SaleStatus.Voided]: "Anulada",
 };
 
 export type ChannelOption = { key: string; name: string };

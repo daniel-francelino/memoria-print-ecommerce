@@ -1,3 +1,5 @@
+import { Bucket } from "@/lib/reports/types";
+
 const rtf = new Intl.RelativeTimeFormat("pt-PT", { numeric: "auto" });
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -11,7 +13,7 @@ export const formatWhen = (iso: string, now = Date.now()) => {
   if (abs < MINUTE) return "agora mesmo";
   if (abs < HOUR) return rtf.format(Math.round(diff / MINUTE), "minute");
   if (abs < DAY) return rtf.format(Math.round(diff / HOUR), "hour");
-  if (abs < 7 * DAY) return rtf.format(Math.round(diff / DAY), "day");
+  if (abs < 7 * DAY) return rtf.format(Math.round(diff / DAY), Bucket.Day);
   return new Date(iso).toLocaleDateString("pt-PT", { day: "numeric", month: "short" });
 };
 

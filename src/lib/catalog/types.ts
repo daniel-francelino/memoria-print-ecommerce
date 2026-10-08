@@ -29,23 +29,26 @@ export const Supply = {
 export type Supply = ValueOf<typeof Supply>;
 
 export const activeStatusLabels: Record<ActiveStatus, string> = {
-  active: "Ativa",
-  inactive: "Inativa",
+  [ActiveStatus.Active]: "Ativa",
+  [ActiveStatus.Inactive]: "Inativa",
 };
 export const collectionStatusLabels: Record<CollectionStatus, string> = {
-  draft: "Rascunho",
-  active: "Ativa",
-  archived: "Arquivada",
+  [CollectionStatus.Draft]: "Rascunho",
+  [CollectionStatus.Active]: "Ativa",
+  [CollectionStatus.Archived]: "Arquivada",
 };
 export const productStatusLabels: Record<ProductStatus, string> = {
-  draft: "Rascunho",
-  active: "Ativo",
-  archived: "Arquivado",
+  [ProductStatus.Draft]: "Rascunho",
+  [ProductStatus.Active]: "Ativo",
+  [ProductStatus.Archived]: "Arquivado",
 };
-export const offerLabels: Record<Offer, string> = { authorial: "Autoral", custom: "Personalizada" };
+export const offerLabels: Record<Offer, string> = {
+  [Offer.Authorial]: "Autoral",
+  [Offer.Custom]: "Personalizada",
+};
 export const supplyLabels: Record<Supply, string> = {
-  stock: "Em stock",
-  made_to_order: "Por encomenda",
+  [Supply.Stock]: "Em stock",
+  [Supply.MadeToOrder]: "Por encomenda",
 };
 
 export type Category = {

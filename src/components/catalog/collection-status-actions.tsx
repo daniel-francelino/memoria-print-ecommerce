@@ -7,7 +7,8 @@ import { useServerAction } from "@/hooks/use-server-action";
 import { can } from "@/lib/auth/actions";
 import { useAuth } from "@/lib/auth/use-auth";
 import { deleteCollection, setCollectionStatus } from "@/lib/catalog/collections.functions";
-import type { Collection, CollectionStatus } from "@/lib/catalog/types";
+import type { Collection } from "@/lib/catalog/types";
+import { CollectionStatus } from "@/lib/catalog/types";
 
 /** Header buttons of a collection: activate, reactivate, archive and delete. */
 export function CollectionStatusActions({ collection }: { collection: Collection }) {
@@ -32,13 +33,13 @@ export function CollectionStatusActions({ collection }: { collection: Collection
           label: "Ativar coleção",
           icon: Check,
           show: status === "draft" && canUpdate,
-          run: () => changeStatus("active", "Coleção ativada."),
+          run: () => changeStatus(CollectionStatus.Active, "Coleção ativada."),
         },
         {
           label: "Reativar coleção",
           icon: ArchiveRestore,
           show: status === "archived" && canDelete,
-          run: () => changeStatus("active", "Coleção reativada."),
+          run: () => changeStatus(CollectionStatus.Active, "Coleção reativada."),
         },
         {
           label: "Arquivar coleção",
@@ -58,7 +59,7 @@ export function CollectionStatusActions({ collection }: { collection: Collection
             confirmLabel: "Arquivar",
             destructive: true,
           },
-          run: () => changeStatus("archived", "Coleção arquivada."),
+          run: () => changeStatus(CollectionStatus.Archived, "Coleção arquivada."),
         },
         {
           label: "Eliminar coleção",

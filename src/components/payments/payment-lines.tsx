@@ -9,7 +9,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { formatMoney, parseEurosToCents } from "@/lib/format";
-import { paymentMethodLabels, type PaymentMethod } from "@/lib/payments/types";
+import { paymentMethodLabels, PaymentMethod } from "@/lib/payments/types";
 
 export type DraftLine = {
   key: string;
@@ -24,7 +24,7 @@ export const centsText = (cents: number) => (cents / 100).toFixed(2).replace("."
 
 export const newLine = (amount = ""): DraftLine => ({
   key: crypto.randomUUID(),
-  method: "cash",
+  method: PaymentMethod.Cash,
   amount,
   tendered: "",
   verified: false,

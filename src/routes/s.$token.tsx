@@ -26,7 +26,7 @@ import {
 import {
   publicStateMessages,
   type PublicShareFile,
-  type PublicShareState,
+  PublicShareState,
   type PublicShareView,
 } from "@/lib/media/sharing-types";
 import { downloadEntries } from "@/lib/media/zip-download";
@@ -263,7 +263,7 @@ function ShareContent({
       }
     } catch {
       tab?.close();
-      setMessage(failureText("unconfigured"));
+      setMessage(failureText(PublicShareState.Unconfigured));
     } finally {
       setBusy(null);
     }
@@ -286,7 +286,7 @@ function ShareContent({
         );
       }
     } catch {
-      setMessage(failureText("unconfigured"));
+      setMessage(failureText(PublicShareState.Unconfigured));
     } finally {
       setBusy(null);
       setProgress(null);

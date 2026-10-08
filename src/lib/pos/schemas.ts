@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { paymentLineSchema } from "@/lib/payments/schemas";
+import { DeliveryMethod, PaymentTerms } from "@/lib/orders/types";
 
 const id = z.string().uuid();
 const cents = z.number().int().min(0).max(100_000_000);
@@ -75,8 +76,8 @@ export const posOrderSchema = z.object({
   dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Indique o prazo prometido."),
   responsibleId: id,
   notes: z.string().trim().max(2000).optional(),
-  deliveryMethod: z.enum(["pickup", "shipping"]),
-  paymentTerms: z.enum(["on_delivery", "deferred"]),
+  deliveryMethod: z.nativeEnum(DeliveryMethod),
+  paymentTerms: z.nativeEnum(PaymentTerms),
   items: z
     .array(
       z.object({

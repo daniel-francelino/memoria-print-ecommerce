@@ -4,14 +4,14 @@ import { useState } from "react";
 import { formatDateTime, formatMoney } from "@/lib/format";
 import { getOverview, getSeries } from "@/lib/reports/reports.functions";
 import { bucketLabel } from "@/lib/reports/dates";
-import { bucketFor, previousRange, type CostState, type ReportFilters } from "@/lib/reports/types";
+import { bucketFor, previousRange, CostState, type ReportFilters } from "@/lib/reports/types";
 
 import { BarChart, Delta, Kpi, Notice, percent } from "./widgets";
 
 const stateLabel: Record<CostState, string> = {
-  definitive: "Resultado de gestão",
-  estimated: "Resultado estimado",
-  pending: "Resultado por apurar",
+  [CostState.Definitive]: "Resultado de gestão",
+  [CostState.Estimated]: "Resultado estimado",
+  [CostState.Pending]: "Resultado por apurar",
 };
 
 export function OverviewTab({ filters }: { filters: ReportFilters }) {

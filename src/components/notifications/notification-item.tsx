@@ -18,11 +18,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { formatWhen } from "@/lib/notifications/format";
-import {
-  isUnread,
-  type NotificationItem,
-  type NotificationSeverity,
-} from "@/lib/notifications/types";
+import { isUnread, type NotificationItem, NotificationSeverity } from "@/lib/notifications/types";
 import { cn } from "@/lib/utils";
 
 const icons: Record<string, ComponentType<{ className?: string }>> = {
@@ -36,9 +32,9 @@ const icons: Record<string, ComponentType<{ className?: string }>> = {
 };
 
 const severityColor: Record<NotificationSeverity, string> = {
-  info: "text-azul",
-  warning: "text-amarelo",
-  urgent: "text-terracota",
+  [NotificationSeverity.Info]: "text-azul",
+  [NotificationSeverity.Warning]: "text-amarelo",
+  [NotificationSeverity.Urgent]: "text-terracota",
 };
 
 export function NotificationRow({
@@ -91,12 +87,7 @@ export function NotificationRow({
           {item.status === "active" ? (
             <span className="ml-auto flex items-center gap-1">
               {unread ? (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="px-2"
-                  onClick={() => onRead(item.id)}
-                >
+                <Button variant="ghost" size="sm" className="px-2" onClick={() => onRead(item.id)}>
                   Marcar como lida
                 </Button>
               ) : null}

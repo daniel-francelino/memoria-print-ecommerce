@@ -7,6 +7,7 @@ import { FairStatusBadge } from "@/components/fairs/fair-status-badge";
 import { Badge } from "@/components/ui/badge";
 import { fairKindLabels, fairTitle, type FairListItem } from "@/lib/fairs/types";
 import { formatDate } from "@/lib/format";
+import { ALL } from "@/lib/enums";
 
 export const FAIR_PAGE_SIZE = 10;
 
@@ -16,7 +17,7 @@ export const fairTabs: { value: FairTab; label: string; icon?: LucideIcon }[] = 
   { value: "active", label: "Em preparação", icon: Hourglass },
   { value: "held", label: "Realizadas" },
   { value: "closed", label: "Canceladas e recusadas" },
-  { value: "all", label: "Todas" },
+  { value: ALL, label: "Todas" },
 ];
 
 /** Why a fair cannot be deleted, or `null` when it can (the server also checks its activity). */

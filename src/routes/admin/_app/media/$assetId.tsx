@@ -44,8 +44,11 @@ import {
   mediaStatusLabels,
   usageKindLabels,
   type MediaDetail,
+  MediaStatus,
 } from "@/lib/media/types";
 import { formatDateTime } from "@/lib/format";
+import { ShareKind } from "@/lib/media/sharing-types";
+import { ActiveStatus } from "@/lib/catalog/types";
 
 export const Route = createFileRoute("/admin/_app/media/$assetId")({
   head: adminHead("Ficheiro"),
@@ -78,7 +81,7 @@ function MediaDetailPage() {
 
   const { item, versions, usages, originalUrl } = result;
   const version = item.version;
-  const shared = find("asset", item.id);
+  const shared = find(ShareKind.Asset, item.id);
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-8">
@@ -92,7 +95,7 @@ function MediaDetailPage() {
         actions={
           <>
             {item.status === "active" ? (
-              <ActiveStatusBadge status="active" label={mediaStatusLabels.active} />
+              <ActiveStatusBadge status={ActiveStatus.Active} label={mediaStatusLabels.active} />
             ) : (
               <Badge variant="outline" className="gap-1.5">
                 {item.status === "archived" ? (
@@ -107,7 +110,12 @@ function MediaDetailPage() {
                 variant="outline"
                 size="sm"
                 onClick={() =>
-                  setSharing({ mode: "create", kind: "asset", id: item.id, name: item.title })
+                  setSharing({
+                    mode: "create",
+                    kind: ShareKind.Asset,
+                    id: item.id,
+                    name: item.title,
+                  })
                 }
               >
                 <Link2 aria-hidden /> Partilhar
@@ -359,7 +367,7 @@ function StatusPanel({ item, used }: { item: MediaDetail["item"]; used: boolean 
   async function toggleArchive() {
     setBusy(true);
     const res = await setMediaStatus({
-      data: { id: item.id, status: archived ? "active" : "archived" },
+      data: { id: item.id, status: archived ? MediaStatus.Active : MediaStatus.Archived },
     });
     setBusy(false);
     if (!res.ok) {

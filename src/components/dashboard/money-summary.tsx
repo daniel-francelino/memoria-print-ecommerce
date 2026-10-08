@@ -12,12 +12,12 @@ import { Delta, Kpi, Notice, percent } from "@/components/reports/widgets";
 import { formatMoney } from "@/lib/format";
 import { todayLisbon } from "@/lib/reports/dates";
 import { getOverview } from "@/lib/reports/reports.functions";
-import { previousRange, type CostState } from "@/lib/reports/types";
+import { previousRange, CostState } from "@/lib/reports/types";
 
 const resultLabel: Record<CostState, string> = {
-  definitive: "Resultado de gestão",
-  estimated: "Resultado estimado",
-  pending: "Resultado por apurar",
+  [CostState.Definitive]: "Resultado de gestão",
+  [CostState.Estimated]: "Resultado estimado",
+  [CostState.Pending]: "Resultado por apurar",
 };
 
 /**

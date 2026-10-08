@@ -6,6 +6,7 @@ import { OrderStatusBadge } from "@/components/orders/order-status-badge";
 import { Badge } from "@/components/ui/badge";
 import { formatDate, formatMoney } from "@/lib/format";
 import { channelLabels, type OrderListItem } from "@/lib/orders/types";
+import { ALL } from "@/lib/enums";
 
 export const ORDER_PAGE_SIZE = 10;
 
@@ -16,7 +17,7 @@ export const orderTabs: { value: OrderTab; label: string }[] = [
   { value: "draft", label: "Rascunhos" },
   { value: "completed", label: "Concluídas" },
   { value: "cancelled", label: "Canceladas" },
-  { value: "all", label: "Todas" },
+  { value: ALL, label: "Todas" },
 ];
 
 export const orderColumns: DataTableColumn<OrderListItem>[] = [

@@ -22,10 +22,10 @@ export const EventStatus = {
 export type EventStatus = ValueOf<typeof EventStatus>;
 
 export const eventStatusLabels: Record<EventStatus, string> = {
-  planned: "Planeado",
-  done: "Concluído",
-  cancelled: "Cancelado",
-  tentative: "Por confirmar",
+  [EventStatus.Planned]: "Planeado",
+  [EventStatus.Done]: "Concluído",
+  [EventStatus.Cancelled]: "Cancelado",
+  [EventStatus.Tentative]: "Por confirmar",
 };
 
 export type CalendarEvent = {

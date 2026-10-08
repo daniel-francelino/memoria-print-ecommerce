@@ -6,7 +6,9 @@ import {
   MAX_PRODUCT_IMAGES,
   MEDIA_MIME_TYPES,
   maxBytesFor,
+  MediaKind,
 } from "./limits";
+import { MediaStatus } from "@/lib/media/types";
 
 const id = z.string().uuid();
 
@@ -38,7 +40,7 @@ export const listMediaSchema = z.object({
   /** A folder, or `null` for the root of the library. Left out, the whole library is listed. */
   folderId: z.string().uuid().nullable().optional(),
   /** Only images or only documents; left out, both. */
-  kind: z.enum(["image", "document"]).optional(),
+  kind: z.nativeEnum(MediaKind).optional(),
   /** Order of the files; the newest first when left out. */
   sort: mediaSortSchema.optional(),
 });
@@ -78,7 +80,10 @@ export const updateMediaSchema = z.object({
     .max(10, "No máximo 10 etiquetas."),
 });
 
-export const setMediaStatusSchema = z.object({ id, status: z.enum(["active", "archived"]) });
+export const setMediaStatusSchema = z.object({
+  id,
+  status: z.enum([MediaStatus.Active, MediaStatus.Archived]),
+});
 
 const alt = z.string().trim().max(200, "Use no máximo 200 caracteres.");
 

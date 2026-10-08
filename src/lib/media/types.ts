@@ -15,15 +15,15 @@ export const UsageKind = {
 export type UsageKind = ValueOf<typeof UsageKind>;
 
 export const mediaStatusLabels: Record<MediaStatus, string> = {
-  active: "Ativo",
-  archived: "Arquivado",
-  deleting: "A eliminar",
+  [MediaStatus.Active]: "Ativo",
+  [MediaStatus.Archived]: "Arquivado",
+  [MediaStatus.Deleting]: "A eliminar",
 };
 
 export const usageKindLabels: Record<UsageKind, string> = {
-  product: "Produto",
-  collection: "Coleção (capa)",
-  variant: "Variação",
+  [UsageKind.Product]: "Produto",
+  [UsageKind.Collection]: "Coleção (capa)",
+  [UsageKind.Variant]: "Variação",
 };
 
 /** The binary of a file. URLs are temporary (signed) and never part of the identity. */

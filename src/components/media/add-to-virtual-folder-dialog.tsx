@@ -24,7 +24,7 @@ import {
 import { useShareTargets } from "@/hooks/use-share-targets";
 import { useVirtualFolders } from "@/hooks/use-virtual-folders";
 import { addToVirtualFolder, createVirtualFolder } from "@/lib/media/sharing.functions";
-import { EXPIRY_CHOICES } from "@/lib/media/sharing-types";
+import { EXPIRY_CHOICES, ShareKind } from "@/lib/media/sharing-types";
 
 const NEW = "__new__";
 
@@ -87,7 +87,7 @@ function Body({
 
   const creating = choice === NEW || (choice === "" && !isLoading && folders.length === 0);
   const selected = creating ? undefined : folders.find((folder) => folder.id === choice);
-  const exposure = selected ? find("virtual_folder", selected.id) : undefined;
+  const exposure = selected ? find(ShareKind.VirtualFolder, selected.id) : undefined;
   const count = assetIds.length;
 
   async function confirm() {

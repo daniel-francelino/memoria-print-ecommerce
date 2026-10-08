@@ -10,12 +10,12 @@ export const FairStatus = {
 } as const;
 export type FairStatus = ValueOf<typeof FairStatus>;
 export const fairStatusLabels: Record<FairStatus, string> = {
-  evaluating: "Em avaliação",
-  applied: "Candidatura enviada",
-  confirmed: "Confirmada",
-  held: "Realizada",
-  cancelled: "Cancelada",
-  rejected: "Recusada",
+  [FairStatus.Evaluating]: "Em avaliação",
+  [FairStatus.Applied]: "Candidatura enviada",
+  [FairStatus.Confirmed]: "Confirmada",
+  [FairStatus.Held]: "Realizada",
+  [FairStatus.Cancelled]: "Cancelada",
+  [FairStatus.Rejected]: "Recusada",
 };
 
 export const FairKind = {
@@ -25,9 +25,9 @@ export const FairKind = {
 } as const;
 export type FairKind = ValueOf<typeof FairKind>;
 export const fairKindLabels: Record<FairKind, string> = {
-  fair: "Feira",
-  market: "Mercado",
-  other: "Outro",
+  [FairKind.Fair]: "Feira",
+  [FairKind.Market]: "Mercado",
+  [FairKind.Other]: "Outro",
 };
 
 export type FairListItem = {

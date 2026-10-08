@@ -12,11 +12,16 @@ import {
 import { can } from "@/lib/auth/actions";
 import { useAuth } from "@/lib/auth/use-auth";
 import { getPipeline } from "@/lib/dashboard/dashboard.functions";
-import type { PipelineStatus } from "@/lib/dashboard/types";
+import { PipelineStatus } from "@/lib/dashboard/types";
 import { formatDate } from "@/lib/format";
 import { orderStatusLabels } from "@/lib/orders/types";
 
-const STATES: PipelineStatus[] = ["confirmed", "in_progress", "ready", "delivering"];
+const STATES: PipelineStatus[] = [
+  PipelineStatus.Confirmed,
+  PipelineStatus.InProgress,
+  PipelineStatus.Ready,
+  PipelineStatus.Delivering,
+];
 
 /** Open orders by state, and the fair that is on or next. */
 export function PipelineCard() {

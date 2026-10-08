@@ -7,6 +7,7 @@ import { can } from "@/lib/auth/actions";
 import { useAuth } from "@/lib/auth/use-auth";
 import type { Variant } from "@/lib/catalog/types";
 import { deleteVariant, setVariantStatus } from "@/lib/catalog/variants.functions";
+import { ActiveStatus } from "@/lib/catalog/types";
 
 /** Header buttons of a variation: inactivate / reactivate and delete. */
 export function VariantStatusActions({ variant }: { variant: Variant }) {
@@ -40,7 +41,10 @@ export function VariantStatusActions({ variant }: { variant: Variant }) {
             action.run(
               () =>
                 setVariantStatus({
-                  data: { id: variant.id, status: inactive ? "active" : "inactive" },
+                  data: {
+                    id: variant.id,
+                    status: inactive ? ActiveStatus.Active : ActiveStatus.Inactive,
+                  },
                 }),
               {
                 success: inactive ? "Variação reativada." : "Variação inativada.",

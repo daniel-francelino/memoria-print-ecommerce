@@ -3,18 +3,20 @@ import { Link } from "@tanstack/react-router";
 import type { DataTableColumn } from "@/components/admin/data-table";
 import { RecordCell } from "@/components/admin/record-cell";
 import { CollectionStatusBadge } from "@/components/catalog/collection-status-badge";
-import type { Collection, CollectionStatus } from "@/lib/catalog/types";
+import type { Collection } from "@/lib/catalog/types";
+import { CollectionStatus } from "@/lib/catalog/types";
 import { formatDate } from "@/lib/format";
+import { ALL } from "@/lib/enums";
 
 export const COLLECTION_PAGE_SIZE = 10;
 
 export type CollectionTab = CollectionStatus | "all";
 
 export const collectionTabs: { value: CollectionTab; label: string }[] = [
-  { value: "all", label: "Todas" },
-  { value: "draft", label: "Rascunho" },
-  { value: "active", label: "Ativas" },
-  { value: "archived", label: "Arquivadas" },
+  { value: ALL, label: "Todas" },
+  { value: CollectionStatus.Draft, label: "Rascunho" },
+  { value: CollectionStatus.Active, label: "Ativas" },
+  { value: CollectionStatus.Archived, label: "Arquivadas" },
 ];
 
 const plural = (count: number, one: string, many: string) =>

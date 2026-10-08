@@ -6,15 +6,17 @@ import { SaleStatusBadge } from "@/components/sales/sale-status-badge";
 import { Badge } from "@/components/ui/badge";
 import { formatDate, formatMoney } from "@/lib/format";
 import type { SaleListItem } from "@/lib/sales/types";
+import { SaleStatus } from "@/lib/sales/types";
+import { ALL } from "@/lib/enums";
 
 export const SALE_PAGE_SIZE = 10;
 
 export type SaleTab = "confirmed" | "voided" | "all";
 
 export const saleTabs: { value: SaleTab; label: string }[] = [
-  { value: "confirmed", label: "Confirmadas" },
-  { value: "voided", label: "Anuladas" },
-  { value: "all", label: "Todas" },
+  { value: SaleStatus.Confirmed, label: "Confirmadas" },
+  { value: SaleStatus.Voided, label: "Anuladas" },
+  { value: ALL, label: "Todas" },
 ];
 
 /** Columns of the sales table; `channelName` turns a channel key into its name. */

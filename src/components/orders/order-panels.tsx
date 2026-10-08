@@ -33,7 +33,7 @@ import {
   type Assignee,
   type OrderDetail,
   type OrderLine,
-  type TaskStatus,
+  TaskStatus,
 } from "@/lib/orders/types";
 
 type Outcome = { ok: true } | { ok: false; message: string };
@@ -340,9 +340,9 @@ export function FulfillmentPanel({ order }: { order: OrderDetail }) {
 }
 
 const nextTaskStatus: Record<TaskStatus, TaskStatus> = {
-  todo: "doing",
-  doing: "done",
-  done: "todo",
+  [TaskStatus.Todo]: TaskStatus.Doing,
+  [TaskStatus.Doing]: TaskStatus.Done,
+  [TaskStatus.Done]: TaskStatus.Todo,
 };
 
 /** Internal tasks of the order (briefing, art, packaging, …). */

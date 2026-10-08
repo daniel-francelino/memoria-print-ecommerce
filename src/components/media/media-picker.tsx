@@ -29,6 +29,9 @@ import { MediaFolderGrid } from "./media-folder-grid";
 import { FolderTrail } from "./media-folder-parts";
 import { MediaGrid } from "./media-grid";
 import { UploadPanel } from "./upload-panel";
+import { MediaStatus } from "@/lib/media/types";
+import { MediaKind } from "@/lib/media/limits";
+import { ALL } from "@/lib/enums";
 
 const PAGE_SIZE = 12;
 
@@ -93,8 +96,8 @@ export function MediaPicker({
         data: {
           page,
           pageSize: PAGE_SIZE,
-          status: "active",
-          usage: "all",
+          status: MediaStatus.Active,
+          usage: ALL,
           search: debounced || undefined,
           folderId,
           kind: "image",
@@ -321,7 +324,7 @@ export function MediaPicker({
           {canUpload ? (
             <TabsContent value="upload" className="min-h-0 flex-1 overflow-y-auto">
               <UploadPanel
-                kinds={["image"]}
+                kinds={[MediaKind.Image]}
                 onBusyChange={setUploading}
                 onUploaded={async (outcomes) => {
                   // New files go to the folder that was open; a duplicate keeps its place.

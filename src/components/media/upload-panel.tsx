@@ -10,7 +10,7 @@ import {
   MAX_FILE_BYTES,
   formatBytes,
   mimesForKinds,
-  type MediaKind,
+  MediaKind,
 } from "@/lib/media/limits";
 import type { UploadOutcome } from "@/lib/media/types";
 
@@ -37,7 +37,7 @@ const doneText = (item: UploadItem) => {
 export function UploadPanel({
   onUploaded,
   onBusyChange,
-  kinds = ["image", "document"],
+  kinds = [MediaKind.Image, MediaKind.Document],
   initialFiles,
 }: {
   onUploaded: (outcomes: UploadOutcome[]) => void | Promise<void>;
@@ -48,7 +48,7 @@ export function UploadPanel({
   initialFiles?: File[] | undefined;
 }) {
   const upload = useMediaUpload(kinds);
-  const withDocuments = kinds.includes("document");
+  const withDocuments = kinds.includes(MediaKind.Document);
   const input = useRef<HTMLInputElement>(null);
 
   const queued = upload.items.filter((item) => item.status === "queued");

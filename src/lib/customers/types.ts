@@ -7,8 +7,8 @@ export const CustomerStatus = {
 export type CustomerStatus = ValueOf<typeof CustomerStatus>;
 
 export const customerStatusLabels: Record<CustomerStatus, string> = {
-  active: "Ativo",
-  archived: "Arquivado",
+  [CustomerStatus.Active]: "Ativo",
+  [CustomerStatus.Archived]: "Arquivado",
 };
 
 export type Address = {

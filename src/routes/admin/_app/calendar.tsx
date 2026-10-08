@@ -27,25 +27,28 @@ import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
 import { useAuth } from "@/lib/auth/use-auth";
 import { getCalendarEvents } from "@/lib/calendar/calendar.functions";
-import {
-  addDays,
-  eachDay,
-  periodTitle,
-  rangeOf,
-  shift,
-  type CalendarView,
-} from "@/lib/calendar/dates";
+import { addDays, eachDay, periodTitle, rangeOf, shift, CalendarView } from "@/lib/calendar/dates";
 import type { CalendarEvent } from "@/lib/calendar/types";
 import { todayLisbon } from "@/lib/reports/dates";
 
-const VIEWS: CalendarView[] = ["month", "week", "day", "agenda"];
+const VIEWS: CalendarView[] = [
+  CalendarView.Month,
+  CalendarView.Week,
+  CalendarView.Day,
+  CalendarView.Agenda,
+];
 const viewLabels: Record<CalendarView, string> = {
-  month: "Mês",
-  week: "Semana",
-  day: "Dia",
-  agenda: "Programação",
+  [CalendarView.Month]: "Mês",
+  [CalendarView.Week]: "Semana",
+  [CalendarView.Day]: "Dia",
+  [CalendarView.Agenda]: "Programação",
 };
-const viewKeys: Record<string, CalendarView> = { m: "month", w: "week", d: "day", a: "agenda" };
+const viewKeys: Record<string, CalendarView> = {
+  m: CalendarView.Month,
+  w: CalendarView.Week,
+  d: CalendarView.Day,
+  a: CalendarView.Agenda,
+};
 const GROUPS = filterGroups.map((group) => group.value);
 
 type Search = {
@@ -88,8 +91,8 @@ function CalendarPage() {
   // On a phone the schedule is the natural view; elsewhere the month, as in Google Calendar.
   const [defaultView] = useState<CalendarView>(() =>
     typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches
-      ? "agenda"
-      : "month",
+      ? CalendarView.Agenda
+      : CalendarView.Month,
   );
   const view = search.view ?? defaultView;
   const { from, to } = rangeOf(view, anchor);

@@ -39,6 +39,7 @@ import {
 } from "@/lib/fairs/fairs.functions";
 import { duplicateSchema } from "@/lib/fairs/schemas";
 import type { FairDetail } from "@/lib/fairs/types";
+import { FairStatus } from "@/lib/fairs/types";
 
 /**
  * Header buttons of a fair: move it along (applied, confirmed, held), refuse or cancel it (with a
@@ -85,7 +86,7 @@ export function FairStatusActions({ fair }: { fair: FairDetail }) {
         setFairStatus({
           data: {
             id: fair.id,
-            status: cancelling ?? "cancelled",
+            status: cancelling ?? FairStatus.Cancelled,
             ...(reason.trim() ? { reason } : {}),
             version: fair.version,
           },
@@ -126,31 +127,31 @@ export function FairStatusActions({ fair }: { fair: FairDetail }) {
             label: "Candidatura enviada",
             icon: Send,
             show: canUpdate && fair.status === "evaluating",
-            run: () => change("applied"),
+            run: () => change(FairStatus.Applied),
           },
           {
             label: "Confirmar participação",
             icon: CircleCheck,
             show: canUpdate && open,
-            run: () => change("confirmed"),
+            run: () => change(FairStatus.Confirmed),
           },
           {
             label: "Marcar como realizada",
             icon: CalendarCheck,
             show: canUpdate && fair.status === "confirmed",
-            run: () => change("held"),
+            run: () => change(FairStatus.Held),
           },
           {
             label: "Candidatura recusada",
             icon: CircleX,
             show: canUpdate && open,
-            run: () => ask("rejected"),
+            run: () => ask(FairStatus.Rejected),
           },
           {
             label: "Cancelar participação",
             icon: Ban,
             show: canDelete && (open || fair.status === "confirmed"),
-            run: () => ask("cancelled"),
+            run: () => ask(FairStatus.Cancelled),
           },
           {
             label: "Duplicar edição",

@@ -9,14 +9,26 @@ import {
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { purchaseStateLabels, type PurchaseState } from "@/lib/purchases/types";
+import { purchaseStateLabels, PurchaseState } from "@/lib/purchases/types";
 
 const styles: Record<PurchaseState, { icon: LucideIcon; className: string }> = {
-  draft: { icon: PencilLine, className: "border-border bg-muted text-muted-foreground" },
-  ordered: { icon: Truck, className: "border-azul/40 bg-azul/10 text-azul" },
-  partial: { icon: PackageCheck, className: "border-amarelo/50 bg-amarelo/10 text-foreground" },
-  received: { icon: CircleCheck, className: "border-cacto/40 bg-cacto/10 text-cacto" },
-  cancelled: { icon: Ban, className: "border-terracota/40 bg-terracota/10 text-terracota-escura" },
+  [PurchaseState.Draft]: {
+    icon: PencilLine,
+    className: "border-border bg-muted text-muted-foreground",
+  },
+  [PurchaseState.Ordered]: { icon: Truck, className: "border-azul/40 bg-azul/10 text-azul" },
+  [PurchaseState.Partial]: {
+    icon: PackageCheck,
+    className: "border-amarelo/50 bg-amarelo/10 text-foreground",
+  },
+  [PurchaseState.Received]: {
+    icon: CircleCheck,
+    className: "border-cacto/40 bg-cacto/10 text-cacto",
+  },
+  [PurchaseState.Cancelled]: {
+    icon: Ban,
+    className: "border-terracota/40 bg-terracota/10 text-terracota-escura",
+  },
 };
 
 /** The state of a purchase, plus a late marker when the arrival date has passed. */

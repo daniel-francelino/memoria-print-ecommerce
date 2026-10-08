@@ -7,6 +7,7 @@ import { can } from "@/lib/auth/actions";
 import { useAuth } from "@/lib/auth/use-auth";
 import { setCategoryStatus } from "@/lib/catalog/categories.functions";
 import type { CategoryDetail } from "@/lib/catalog/types";
+import { ActiveStatus } from "@/lib/catalog/types";
 
 /** Header button to inactivate / reactivate a category, with its confirmation. */
 export function CategoryStatusAction({ category }: { category: CategoryDetail }) {
@@ -42,7 +43,10 @@ export function CategoryStatusAction({ category }: { category: CategoryDetail })
             action.run(
               () =>
                 setCategoryStatus({
-                  data: { id: category.id, status: inactive ? "active" : "inactive" },
+                  data: {
+                    id: category.id,
+                    status: inactive ? ActiveStatus.Active : ActiveStatus.Inactive,
+                  },
                 }),
               {
                 success: inactive ? "Categoria reativada." : "Categoria inativada.",

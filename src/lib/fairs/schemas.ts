@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { fairFocusSchema } from "@/lib/dashboard/focus";
+import { FairKind, FairStatus } from "@/lib/fairs/types";
 
 const id = z.string().uuid();
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use uma data válida.");
@@ -31,7 +32,7 @@ export const saveFairSchema = z
     name: z.string().trim().min(2, "Indique o nome.").max(160, "Use no máximo 160 caracteres."),
     edition: text(80),
     series: text(120),
-    kind: z.enum(["fair", "market", "other"]),
+    kind: z.nativeEnum(FairKind),
     organizer: text(160),
     contact: text(200),
     signupUrl: text(400),
@@ -57,7 +58,13 @@ export const saveFairSchema = z
 
 export const setStatusSchema = z.object({
   id,
-  status: z.enum(["applied", "confirmed", "held", "cancelled", "rejected"]),
+  status: z.enum([
+    FairStatus.Applied,
+    FairStatus.Confirmed,
+    FairStatus.Held,
+    FairStatus.Cancelled,
+    FairStatus.Rejected,
+  ]),
   reason: z.string().trim().max(300).optional(),
   version: z.number().int().min(1).optional(),
 });
