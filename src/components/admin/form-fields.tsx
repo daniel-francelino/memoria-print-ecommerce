@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
-import { Field } from "@/components/admin/auth-shell";
 import { InfoTip } from "@/components/admin/info-tip";
 import { maskMoney } from "@/lib/format";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -104,35 +104,43 @@ export function TextAreaField({
 export function MoneyField({
   id,
   label,
+  required,
+  tip,
   value,
   onValueChange,
   hint,
   error,
   disabled,
-  required,
 }: {
   id: string;
   label: string;
+  required?: boolean;
+  tip?: { label: string; content: ReactNode } | undefined;
   value: string;
   onValueChange: (value: string) => void;
   hint?: string | undefined;
   error?: string | undefined;
   disabled?: boolean;
-  required?: boolean;
 }) {
   return (
-    <Field
-      id={id}
-      label={label}
-      inputMode="numeric"
-      placeholder="0,00"
-      hint={hint}
-      error={error}
-      required={required}
-      disabled={disabled}
-      value={value}
-      onChange={(event) => onValueChange(maskMoney(event.target.value, value))}
-    />
+    <div className="space-y-1.5">
+      <FieldLabel htmlFor={id} required={required} tip={tip}>
+        {label}
+      </FieldLabel>
+      <Input
+        id={id}
+        name={id}
+        className="h-11 md:h-10"
+        inputMode="numeric"
+        placeholder="0,00"
+        value={value}
+        disabled={disabled}
+        aria-invalid={error ? true : undefined}
+        aria-required={required}
+        onChange={(event) => onValueChange(maskMoney(event.target.value, value))}
+      />
+      <FieldMessage error={error} hint={hint} />
+    </div>
   );
 }
 

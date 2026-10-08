@@ -1,18 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
-import { useEffect, useState, type FormEvent } from "react";
+import { Save } from "lucide-react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { Field, FormError } from "@/components/admin/auth-shell";
+import { MoneyField, SelectField } from "@/components/admin/form-fields";
+import { InfoTip } from "@/components/admin/info-tip";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useFormSubmit } from "@/hooks/use-form-submit";
 import { bypassUnsavedGuard, useUnsavedChanges } from "@/hooks/use-unsaved-changes";
@@ -20,7 +15,7 @@ import { saveVariantSchema } from "@/lib/catalog/schemas";
 import { suggestSku } from "@/lib/catalog/sku";
 import { supplyLabels, type ProductRef, type Supply, type Variant } from "@/lib/catalog/types";
 import { getVariantAttributes, saveVariant } from "@/lib/catalog/variants.functions";
-import { centsToEurosInput, maskMoney, parseEurosToCents } from "@/lib/format";
+import { centsToEurosInput, parseEurosToCents } from "@/lib/format";
 
 const NONE = "none";
 
@@ -57,7 +52,8 @@ export function VariantForm({
   const form = useFormSubmit();
 
   const [productId, setProductId] = useState(variant?.productId ?? initialProductId ?? "");
-  const [chosen, setChosen] = useState<Record<string, string>>({});
+  // Options the user changed (attribute -> option, null = cleared) on top of the variation's own.
+  const [edits, setEdits] = useState<Record<string, string | null>>({});
   const [sku, setSku] = useState(variant?.sku ?? "");
   const [price, setPrice] = useState(centsToEurosInput(variant?.priceCents ?? 0));
   const [cost, setCost] = useState(centsToEurosInput(variant?.costCents));
@@ -73,18 +69,21 @@ export function VariantForm({
   const productName = attrs?.ok ? attrs.product.name : (variant?.productName ?? "");
   const artCode = attrs?.ok ? attrs.product.artCode : "";
 
-  // Start from the options the variation already has (attribute -> option).
-  const [seeded, setSeeded] = useState(false);
-  useEffect(() => {
-    if (seeded || !variant || !attrs?.ok) return;
-    const initial: Record<string, string> = {};
-    for (const attribute of attrs.attributes) {
-      const option = attribute.options.find((item) => variant.optionIds.includes(item.id));
-      if (option) initial[attribute.id] = option.id;
+  // The variation's current options (attribute -> option), then the user's edits on top.
+  const chosen = useMemo(() => {
+    const result: Record<string, string> = {};
+    if (variant && attrs?.ok) {
+      for (const attribute of attrs.attributes) {
+        const option = attribute.options.find((item) => variant.optionIds.includes(item.id));
+        if (option) result[attribute.id] = option.id;
+      }
     }
-    setChosen(initial);
-    setSeeded(true);
-  }, [seeded, variant, attrs]);
+    for (const [attributeId, optionId] of Object.entries(edits)) {
+      if (optionId === null) delete result[attributeId];
+      else result[attributeId] = optionId;
+    }
+    return result;
+  }, [variant, attrs, edits]);
 
   const optionIds = Object.values(chosen);
   const initialIds = [...(variant?.optionIds ?? [])].sort().join();
@@ -94,7 +93,9 @@ export function VariantForm({
     (canSeeCost && cost !== centsToEurosInput(variant?.costCents)) ||
     supply !== (variant?.supply ?? "stock") ||
     lead !== (variant?.leadTimeDays ? String(variant.leadTimeDays) : "") ||
-    (variant ? seeded && [...optionIds].sort().join() !== initialIds : optionIds.length > 0);
+    (variant
+      ? attrs?.ok === true && [...optionIds].sort().join() !== initialIds
+      : optionIds.length > 0);
   useUnsavedChanges(dirty);
   useEffect(() => {
     onStateChange?.({ dirty, busy: form.busy });
@@ -164,46 +165,28 @@ export function VariantForm({
       noValidate
       className={id ? "space-y-4" : "space-y-4 rounded-2xl border border-border bg-card p-5"}
     >
-      <div className="space-y-1.5">
-        <Label htmlFor="variant-product">
-          Produto{" "}
-          <span aria-hidden className="text-destructive">
-            *
-          </span>
-        </Label>
-        <Select
-          value={productId}
-          onValueChange={(value) => {
-            setProductId(value);
-            setChosen({});
-          }}
-          disabled={disabled || !!variant || !products}
-        >
-          <SelectTrigger
-            id="variant-product"
-            aria-invalid={form.errors["productId"] ? true : undefined}
-          >
-            <SelectValue placeholder="Escolher produto" />
-          </SelectTrigger>
-          <SelectContent>
-            {(products ?? (attrs?.ok ? [attrs.product] : [])).map((product) => (
-              <SelectItem key={product.id} value={product.id}>
-                {product.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <p
-          className={
-            form.errors["productId"] ? "text-xs text-destructive" : "text-xs text-muted-foreground"
-          }
-        >
-          {form.errors["productId"] ??
-            (variant
-              ? "O produto de uma variação não muda."
-              : "Produtos que não estão arquivados.")}
-        </p>
-      </div>
+      <SelectField
+        id="variant-product"
+        label="Produto"
+        required
+        tip={
+          variant
+            ? { label: "Sobre o produto", content: "O produto de uma variação não muda." }
+            : { label: "Sobre o produto", content: "Produtos que não estão arquivados." }
+        }
+        value={productId}
+        onValueChange={(value) => {
+          setProductId(value);
+          setEdits({});
+        }}
+        options={(products ?? (attrs?.ok ? [attrs.product] : [])).map((product) => ({
+          value: product.id,
+          label: product.name,
+        }))}
+        placeholder="Escolher produto"
+        error={form.errors["productId"]}
+        disabled={disabled || !!variant || !products}
+      />
 
       {productId && attrsLoading ? (
         <div
@@ -220,53 +203,43 @@ export function VariantForm({
         </div>
       ) : productId && attrs?.ok && attributes.length > 0 ? (
         <fieldset className="space-y-3 rounded-lg border border-border p-3" disabled={disabled}>
-          <legend className="px-1 text-sm font-medium text-foreground">Opções</legend>
+          <legend className="px-1 text-sm font-medium text-foreground">
+            <span className="flex items-center gap-1.5">
+              Opções
+              <InfoTip label="Sobre as opções">
+                Uma opção por atributo. Sem opções, a variação é a variação «Padrão» do produto.
+              </InfoTip>
+            </span>
+          </legend>
           <div className="grid gap-3 sm:grid-cols-2">
-            {attributes.map((attribute) => {
-              const current = attribute.options.find((item) => item.id === chosen[attribute.id]);
-              return (
-                <div key={attribute.id} className="space-y-1.5">
-                  <Label htmlFor={`variant-attr-${attribute.id}`}>
-                    {attribute.name}
-                    {attribute.required ? (
-                      <span aria-hidden className="ml-0.5 text-destructive">
-                        *
-                      </span>
-                    ) : null}
-                  </Label>
-                  <Select
-                    value={chosen[attribute.id] ?? NONE}
-                    onValueChange={(value) =>
-                      setChosen((previous) => {
-                        const next = { ...previous };
-                        if (value === NONE) delete next[attribute.id];
-                        else next[attribute.id] = value;
-                        return next;
-                      })
-                    }
-                  >
-                    <SelectTrigger id={`variant-attr-${attribute.id}`}>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value={NONE}>Nenhuma</SelectItem>
-                      {attribute.options
-                        .filter((option) => option.status === "active" || option.id === current?.id)
-                        .map((option) => (
-                          <SelectItem key={option.id} value={option.id}>
-                            {option.name}
-                            {option.status === "inactive" ? " (inativa)" : ""}
-                          </SelectItem>
-                        ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              );
-            })}
+            {attributes.map((attribute) => (
+              <SelectField
+                key={attribute.id}
+                id={`variant-attr-${attribute.id}`}
+                label={attribute.name}
+                required={attribute.required}
+                value={chosen[attribute.id] ?? NONE}
+                onValueChange={(value) =>
+                  setEdits((previous) => ({
+                    ...previous,
+                    [attribute.id]: value === NONE ? null : value,
+                  }))
+                }
+                options={[
+                  { value: NONE, label: "Nenhuma" },
+                  ...attribute.options
+                    .filter(
+                      (option) => option.status === "active" || option.id === chosen[attribute.id],
+                    )
+                    .map((option) => ({
+                      value: option.id,
+                      label:
+                        option.status === "inactive" ? `${option.name} (inativa)` : option.name,
+                    })),
+                ]}
+              />
+            ))}
           </div>
-          <p className="text-xs text-muted-foreground">
-            Uma opção por atributo. Sem opções, a variação é a variação «Padrão» do produto.
-          </p>
         </fieldset>
       ) : null}
 
@@ -298,56 +271,51 @@ export function VariantForm({
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field
+        <MoneyField
           id="variant-price"
           label="Preço de venda (€)"
           required
-          inputMode="numeric"
-          hint={
+          tip={
             canEditPrice
-              ? "Tem de ser superior a zero para ativar o produto."
-              : "Sem permissão para definir preços."
+              ? {
+                  label: "Sobre o preço de venda",
+                  content: "Tem de ser superior a zero para ativar o produto.",
+                }
+              : { label: "Sobre o preço de venda", content: "Sem permissão para definir preços." }
           }
           error={form.errors["priceCents"]}
           value={price}
           disabled={disabled || !canEditPrice}
-          onChange={(event) => setPrice(maskMoney(event.target.value, price))}
+          onValueChange={setPrice}
         />
         {canSeeCost ? (
-          <Field
+          <MoneyField
             id="variant-cost"
             label="Custo estimado (€)"
-            inputMode="numeric"
-            placeholder="0,00"
-            hint={canEditCost ? "Opcional. Vazio significa «desconhecido»." : "Só leitura."}
+            tip={{
+              label: "Sobre o custo estimado",
+              content: canEditCost ? "Opcional. Vazio significa «desconhecido»." : "Só leitura.",
+            }}
             error={form.errors["costCents"]}
             value={cost}
             disabled={disabled || !canEditCost}
-            onChange={(event) => setCost(maskMoney(event.target.value, cost))}
+            onValueChange={setCost}
           />
         ) : null}
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-1.5">
-          <Label htmlFor="variant-supply">Fornecimento</Label>
-          <Select
-            value={supply}
-            onValueChange={(value) => setSupply(value as Supply)}
-            disabled={disabled}
-          >
-            <SelectTrigger id="variant-supply">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {(Object.keys(supplyLabels) as Supply[]).map((key) => (
-                <SelectItem key={key} value={key}>
-                  {supplyLabels[key]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+        <SelectField
+          id="variant-supply"
+          label="Fornecimento"
+          value={supply}
+          onValueChange={(value) => setSupply(value as Supply)}
+          options={(Object.keys(supplyLabels) as Supply[]).map((key) => ({
+            value: key,
+            label: supplyLabels[key],
+          }))}
+          disabled={disabled}
+        />
         {supply === "made_to_order" ? (
           <Field
             id="variant-lead"
@@ -367,6 +335,7 @@ export function VariantForm({
       {canEdit && !id ? (
         <div className="flex justify-end">
           <Button type="submit" disabled={form.busy || (!!variant && !dirty)}>
+            {variant ? <Save aria-hidden="true" /> : null}
             {form.busy ? "A guardar…" : variant ? "Salvar" : "Criar variação"}
           </Button>
         </div>

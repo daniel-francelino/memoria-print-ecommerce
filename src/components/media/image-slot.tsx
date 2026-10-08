@@ -3,6 +3,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { FormError } from "@/components/admin/auth-shell";
+import { InfoTip } from "@/components/admin/info-tip";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -104,8 +105,11 @@ export function ImageSlot({
             }
           />
           {!hasImage && fallback ? (
-            <p className="mt-1 text-xs text-muted-foreground">
-              Sem imagem própria: mostra-se a imagem principal do produto.
+            <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
+              Imagem do produto
+              <InfoTip label="Sem imagem própria">
+                Sem imagem própria: mostra-se a imagem principal do produto.
+              </InfoTip>
             </p>
           ) : null}
         </div>

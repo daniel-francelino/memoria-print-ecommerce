@@ -1,4 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
+import { Package } from "lucide-react";
 
 import { ActiveStatusBadge } from "@/components/admin/active-status-badge";
 import { PageHeader } from "@/components/admin/page-header";
@@ -62,6 +63,7 @@ function VariantPage() {
             <ActiveStatusBadge status={variant.status} label={activeStatusLabels[variant.status]} />
             <Button asChild variant="outline" size="sm">
               <Link to="/admin/products/$productId" params={{ productId: variant.productId }}>
+                <Package aria-hidden="true" />
                 Ver produto
               </Link>
             </Button>
