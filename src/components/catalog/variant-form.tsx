@@ -8,14 +8,18 @@ import { Field, FormError } from "@/components/admin/auth-shell";
 import { MoneyField, SelectField } from "@/components/admin/form-fields";
 import { InfoTip } from "@/components/admin/info-tip";
 import { Button } from "@/components/ui/button";
+import { SingleImageField } from "@/components/media/single-image-field";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useFormSubmit } from "@/hooks/use-form-submit";
+import { useSingleImage } from "@/hooks/use-single-image";
 import { bypassUnsavedGuard, useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { saveVariantSchema } from "@/lib/catalog/schemas";
 import { suggestSku } from "@/lib/catalog/sku";
 import { supplyLabels, type ProductRef, type Supply, type Variant } from "@/lib/catalog/types";
 import { getVariantAttributes, saveVariant } from "@/lib/catalog/variants.functions";
 import { centsToEurosInput, parseEurosToCents } from "@/lib/format";
+import { saveVariantImage } from "@/lib/media/links.functions";
+import type { SingleImage } from "@/lib/media/types";
 
 const NONE = "none";
 
@@ -31,6 +35,7 @@ export function VariantForm({
   canEditPrice,
   canSeeCost,
   canEditCost,
+  image,
   onSaved,
   onStateChange,
   id,
@@ -42,6 +47,8 @@ export function VariantForm({
   canEditPrice: boolean;
   canSeeCost: boolean;
   canEditCost: boolean;
+  /** The variation's own image (edited and saved with the form); absent in the side panel. */
+  image?: { initial: SingleImage | null; fallback: SingleImage | null; canPick: boolean };
   /** When given (side panel), the parent decides what happens after creating or saving. */
   onSaved?: (createdId?: string) => void | Promise<void>;
   onStateChange?: (state: { dirty: boolean; busy: boolean }) => void;
@@ -59,6 +66,8 @@ export function VariantForm({
   const [cost, setCost] = useState(centsToEurosInput(variant?.costCents));
   const [supply, setSupply] = useState<Supply>(variant?.supply ?? "stock");
   const [lead, setLead] = useState(variant?.leadTimeDays ? String(variant.leadTimeDays) : "");
+
+  const imageDraft = useSingleImage(image?.initial ?? null);
 
   const { data: attrs, isLoading: attrsLoading } = useQuery({
     queryKey: ["variant-attributes", productId],
@@ -88,6 +97,7 @@ export function VariantForm({
   const optionIds = Object.values(chosen);
   const initialIds = [...(variant?.optionIds ?? [])].sort().join();
   const dirty =
+    (!!image && canEdit && imageDraft.dirty) ||
     sku.trim() !== (variant?.sku ?? "") ||
     price !== centsToEurosInput(variant?.priceCents ?? 0) ||
     (canSeeCost && cost !== centsToEurosInput(variant?.costCents)) ||
@@ -137,6 +147,17 @@ export function VariantForm({
       values,
       (data) => saveVariant({ data }),
       async (result) => {
+        if (image && canEdit && imageDraft.dirty) {
+          const saved = await saveVariantImage({
+            data: {
+              variantId: result.id,
+              versionId: imageDraft.versionId,
+              alt: imageDraft.versionId ? imageDraft.alt : "",
+            },
+          });
+          if (saved.ok) imageDraft.reset();
+          else toast.error(`A variação foi guardada, mas a imagem não: ${saved.message}`);
+        }
         toast.success(variant ? "Variação guardada." : "Variação criada.");
         if (onSaved) {
           await onSaved(variant ? undefined : result.id);
@@ -329,6 +350,18 @@ export function VariantForm({
           />
         ) : null}
       </div>
+
+      {variant && image ? (
+        <SingleImageField
+          draft={imageDraft}
+          title="Imagem da variação"
+          tip="Opcional, por exemplo a cor da t-shirt. Sem imagem própria, usa-se a principal do produto."
+          fallback={image.fallback}
+          canEdit={canEdit}
+          canPick={image.canPick}
+          disabled={form.busy}
+        />
+      ) : null}
 
       <FormError message={form.error} />
 

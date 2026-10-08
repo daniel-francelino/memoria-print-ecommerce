@@ -8,7 +8,6 @@ import { PageSkeleton } from "@/components/admin/skeletons";
 import { VariantChangeHistory } from "@/components/catalog/variant-change-history";
 import { VariantForm } from "@/components/catalog/variant-form";
 import { VariantStatusActions } from "@/components/catalog/variant-status-actions";
-import { ImageSlot } from "@/components/media/image-slot";
 import { Button } from "@/components/ui/button";
 import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
@@ -17,7 +16,7 @@ import { useAuth } from "@/lib/auth/use-auth";
 import { activeStatusLabels } from "@/lib/catalog/types";
 import { variantMoneyAccess } from "@/lib/catalog/variant-permissions";
 import { getVariant } from "@/lib/catalog/variants.functions";
-import { getVariantImage, saveVariantImage } from "@/lib/media/links.functions";
+import { getVariantImage } from "@/lib/media/links.functions";
 
 export const Route = createFileRoute("/admin/_app/variants/$variantId")({
   head: adminHead("Variação"),
@@ -77,23 +76,17 @@ function VariantPage() {
         variant={variant}
         canEdit={canUpdate}
         canSeeCost={canSeeCosts}
+        {...(image.ok
+          ? {
+              image: {
+                initial: image.image,
+                fallback: image.fallback,
+                canPick: can(auth, "media.view"),
+              },
+            }
+          : {})}
         {...variantMoneyAccess(auth)}
       />
-
-      {image.ok ? (
-        <ImageSlot
-          key={variant.id}
-          title="Imagem da variação"
-          description="Opcional, por exemplo a cor da t-shirt. Sem imagem própria, usa-se a principal do produto."
-          image={image.image}
-          fallback={image.fallback}
-          canEdit={canUpdate}
-          canPick={can(auth, "media.view")}
-          onSave={(versionId, alt) =>
-            saveVariantImage({ data: { variantId: variant.id, versionId, alt } })
-          }
-        />
-      ) : null}
 
       <VariantChangeHistory changes={changes} />
     </div>
