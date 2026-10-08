@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 
+import { Field } from "@/components/admin/auth-shell";
 import { InfoTip } from "@/components/admin/info-tip";
+import { maskMoney } from "@/lib/format";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -95,6 +97,42 @@ export function TextAreaField({
       />
       <FieldMessage error={error} hint={`${value.length}/${maxLength} caracteres`} />
     </div>
+  );
+}
+
+/** Euro amount with the "bank app" mask; `value` is the "12,50" string `parseEurosToCents` reads. */
+export function MoneyField({
+  id,
+  label,
+  value,
+  onValueChange,
+  hint,
+  error,
+  disabled,
+  required,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onValueChange: (value: string) => void;
+  hint?: string | undefined;
+  error?: string | undefined;
+  disabled?: boolean;
+  required?: boolean;
+}) {
+  return (
+    <Field
+      id={id}
+      label={label}
+      inputMode="numeric"
+      placeholder="0,00"
+      hint={hint}
+      error={error}
+      required={required}
+      disabled={disabled}
+      value={value}
+      onChange={(event) => onValueChange(maskMoney(event.target.value, value))}
+    />
   );
 }
 
