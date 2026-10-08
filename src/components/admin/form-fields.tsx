@@ -69,6 +69,8 @@ export function TextField({
   onValueChange,
   maxLength,
   counter = false,
+  inputMode,
+  placeholder,
   error,
   disabled,
 }: {
@@ -79,6 +81,8 @@ export function TextField({
   value: string;
   onValueChange: (value: string) => void;
   maxLength?: number;
+  inputMode?: "numeric" | "decimal" | "text";
+  placeholder?: string;
   /** Show "n/max caracteres" under the field (needs `maxLength`). */
   counter?: boolean;
   error?: string | undefined;
@@ -95,6 +99,8 @@ export function TextField({
         className="h-11 md:h-10"
         value={value}
         maxLength={maxLength}
+        inputMode={inputMode}
+        placeholder={placeholder}
         disabled={disabled}
         aria-invalid={error ? true : undefined}
         aria-required={required}

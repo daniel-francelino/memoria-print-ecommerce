@@ -1,18 +1,12 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
+import { ArrowLeftRight } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
-import { Field, FormError } from "@/components/admin/auth-shell";
+import { FormError } from "@/components/admin/auth-shell";
+import { SelectField, TextField } from "@/components/admin/form-fields";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { useFormSubmit } from "@/hooks/use-form-submit";
 import { movementSchema } from "@/lib/stock/schemas";
 import { registerMovement } from "@/lib/stock/stock.functions";
@@ -115,44 +109,53 @@ export function MovementForm({
       <h2 className="font-display text-xl text-foreground">Registar movimento</h2>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-1.5">
-          <Label htmlFor="movement-kind">Tipo</Label>
-          <Select value={kind} onValueChange={(next) => setKind(next as Kind)} disabled={form.busy}>
-            <SelectTrigger id="movement-kind">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {(Object.keys(kindLabels) as Kind[]).map((key) => (
-                <SelectItem key={key} value={key}>
-                  {kindLabels[key]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <Field
+        <SelectField
+          id="movement-kind"
+          label="Tipo"
+          tip={{
+            label: "Sobre o tipo de movimento",
+            content:
+              "A entrada soma ao saldo, a saída subtrai e a contagem de inventário define o saldo pelo valor contado.",
+          }}
+          value={kind}
+          onValueChange={(next) => setKind(next as Kind)}
+          options={(Object.keys(kindLabels) as Kind[]).map((key) => ({
+            value: key,
+            label: kindLabels[key],
+          }))}
+          disabled={form.busy}
+        />
+        <TextField
           id="movement-quantity"
           label={kind === "adjustment" ? "Quantidade contada" : "Quantidade"}
           required
+          tip={{
+            label: "Sobre a quantidade",
+            content: isWholeUnit(item.unit) ? "Número inteiro." : "Até 3 casas decimais.",
+          }}
           inputMode="decimal"
-          hint={isWholeUnit(item.unit) ? "Número inteiro." : "Até 3 casas decimais."}
           error={form.errors["quantity"]}
           value={quantity}
           disabled={form.busy}
-          onChange={(event) => setQuantity(event.target.value)}
+          onValueChange={setQuantity}
         />
       </div>
 
-      <Field
+      <TextField
         id="movement-reason"
         label="Motivo ou origem"
         required
-        hint="Por exemplo: compra à gráfica, consumo na encomenda OS-2026-0003, contagem de outubro."
+        tip={{
+          label: "Sobre o motivo",
+          content:
+            "Por exemplo: compra à gráfica, consumo na encomenda OS-2026-0003, contagem de outubro.",
+        }}
+        counter
+        maxLength={300}
         error={form.errors["reason"]}
         value={reason}
         disabled={form.busy}
-        maxLength={300}
-        onChange={(event) => setReason(event.target.value)}
+        onValueChange={setReason}
       />
 
       {after !== null ? (
@@ -167,6 +170,7 @@ export function MovementForm({
 
       <FormError message={form.error} />
       <Button type="submit" disabled={form.busy || problem !== null}>
+        <ArrowLeftRight aria-hidden="true" />
         {form.busy ? "A registar…" : "Registar"}
       </Button>
     </form>

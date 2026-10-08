@@ -3,17 +3,12 @@ import { Save } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
-import { Field, FormError } from "@/components/admin/auth-shell";
+import { FormError } from "@/components/admin/auth-shell";
+import { SelectField, TextField } from "@/components/admin/form-fields";
+import { InfoTip } from "@/components/admin/info-tip";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { useFormSubmit } from "@/hooks/use-form-submit";
 import { bypassUnsavedGuard, useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { createItemSchema, updateItemSchema } from "@/lib/stock/schemas";
@@ -134,82 +129,77 @@ export function StockItemForm({
       noValidate
       className={id ? "space-y-4" : "space-y-4 rounded-2xl border border-border bg-card p-5"}
     >
-      <Field
+      <TextField
         id="stock-name"
         label="Nome"
         required
-        hint={
-          item?.kind === "finished_product"
-            ? "O nome vem do produto e da variação."
-            : "Por exemplo: Papel A4 (folhas) ou Envelope pequeno."
-        }
+        tip={{
+          label: "Sobre o nome",
+          content:
+            item?.kind === "finished_product"
+              ? "O nome vem do produto e da variação."
+              : "Por exemplo: Papel A4 (folhas) ou Envelope pequeno.",
+        }}
+        counter
+        maxLength={160}
         error={form.errors["name"]}
         value={name}
         disabled={disabled}
-        maxLength={160}
-        onChange={(event) => setName(event.target.value)}
+        onValueChange={setName}
       />
 
       <div className="grid gap-4 sm:grid-cols-3">
         {item ? null : (
-          <div className="space-y-1.5">
-            <Label htmlFor="stock-kind">Tipo</Label>
-            <Select
-              value={kind}
-              onValueChange={(value) => setKind(value as typeof kind)}
-              disabled={disabled}
-            >
-              <SelectTrigger id="stock-kind">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="material">Material</SelectItem>
-                <SelectItem value="packaging">Embalagem</SelectItem>
-              </SelectContent>
-            </Select>
-            <p className="text-xs text-muted-foreground">
-              Produtos acabados nascem das variações fornecidas por stock.
-            </p>
-          </div>
+          <SelectField
+            id="stock-kind"
+            label="Tipo"
+            tip={{
+              label: "Sobre o tipo",
+              content: "Produtos acabados nascem das variações fornecidas por stock.",
+            }}
+            value={kind}
+            onValueChange={(value) => setKind(value as typeof kind)}
+            options={[
+              { value: "material", label: "Material" },
+              { value: "packaging", label: "Embalagem" },
+            ]}
+            disabled={disabled}
+          />
         )}
 
-        <div className="space-y-1.5">
-          <Label htmlFor="stock-unit">Unidade</Label>
-          <Select
-            value={unit}
-            onValueChange={(value) => setUnit(value as StockUnit)}
-            disabled={disabled || unitLocked}
-          >
-            <SelectTrigger id="stock-unit">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {(Object.keys(stockUnitLabels) as StockUnit[]).map((key) => (
-                <SelectItem key={key} value={key}>
-                  {stockUnitLabels[key]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <p className="text-xs text-muted-foreground">
-            {unitLocked
+        <SelectField
+          id="stock-unit"
+          label="Unidade"
+          tip={{
+            label: "Sobre a unidade",
+            content: unitLocked
               ? "Já não pode mudar: há movimentos registados."
               : isWholeUnit(unit)
                 ? "Quantidades inteiras."
-                : "Aceita até 3 casas decimais."}
-          </p>
-        </div>
+                : "Aceita até 3 casas decimais.",
+          }}
+          value={unit}
+          onValueChange={(value) => setUnit(value as StockUnit)}
+          options={(Object.keys(stockUnitLabels) as StockUnit[]).map((key) => ({
+            value: key,
+            label: stockUnitLabels[key],
+          }))}
+          disabled={disabled || unitLocked}
+        />
 
         {track ? (
-          <Field
+          <TextField
             id="stock-min"
             label="Quantidade mínima"
+            tip={{
+              label: "Sobre a quantidade mínima",
+              content: "Abaixo ou igual a este valor aparece o aviso de stock baixo.",
+            }}
             inputMode="decimal"
-            hint="Abaixo ou igual a este valor aparece o aviso de stock baixo."
             error={form.errors["minQuantity"]}
             value={min}
             disabled={disabled}
-            onChange={(event) => setMin(event.target.value)}
+            onValueChange={setMin}
           />
         ) : null}
       </div>
@@ -221,17 +211,16 @@ export function StockItemForm({
             checked={track}
             onCheckedChange={setTrack}
             disabled={disabled || trackLocked}
-            aria-describedby="stock-track-hint"
           />
-          <div className="space-y-0.5">
+          <div className="flex items-center gap-1.5">
             <Label htmlFor="stock-track">Contar quantidades</Label>
-            <p id="stock-track-hint" className="text-xs text-muted-foreground">
+            <InfoTip label="Sobre a contagem de quantidades">
               {trackLocked
                 ? "Já não pode mudar: há movimentos ou reservas registados."
                 : track
                   ? "Há saldo, movimentos e aviso de stock baixo."
                   : "Sem saldo nem avisos: só se marca quando é preciso comprar (cartões de visita, fita-cola…)."}
-            </p>
+            </InfoTip>
           </div>
         </div>
       )}

@@ -1,9 +1,21 @@
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute, useRouter, useRouterState } from "@tanstack/react-router";
-import { Pencil } from "lucide-react";
+import {
+  ArrowDownToLine,
+  ArrowLeftRight,
+  Boxes,
+  Lock,
+  PackageCheck,
+  Pencil,
+  SearchX,
+  Undo2,
+} from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { EmptyState } from "@/components/admin/empty-state";
+import { TextAreaField } from "@/components/admin/form-fields";
+import { ListFilters } from "@/components/admin/list-filters";
 import { PageHeader } from "@/components/admin/page-header";
 import { PaginationBar } from "@/components/admin/pagination-bar";
 import { RecordUnavailable } from "@/components/admin/record-unavailable";
@@ -16,6 +28,7 @@ import { StockItemForm } from "@/components/stock/item-form";
 import { StockItemActions } from "@/components/stock/stock-item-actions";
 import { StockAvailabilityBadge } from "@/components/stock/stock-availability-badge";
 import { Button } from "@/components/ui/button";
+import { DatePickerField } from "@/components/ui/date-picker-field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -151,10 +164,10 @@ function ItemHeaderActions({ item }: { item: StockItem }) {
 /** The four balances. While a movement is saved they show skeletons with the same height, so nothing jumps. */
 function Summary({ item, loading }: { item: StockItem; loading: boolean }) {
   const cells = [
-    { label: "Físico", value: item.physical },
-    { label: "Reservado", value: item.reserved },
-    { label: "Disponível", value: item.available },
-    { label: "Mínimo", value: item.minQuantity },
+    { label: "Físico", value: item.physical, icon: Boxes },
+    { label: "Reservado", value: item.reserved, icon: Lock },
+    { label: "Disponível", value: item.available, icon: PackageCheck },
+    { label: "Mínimo", value: item.minQuantity, icon: ArrowDownToLine },
   ];
   // Any other change that reloads the item (editing the minimum, inactivating it) also shows the skeletons.
   const reloading = useRouterState({ select: (state) => state.isLoading });
@@ -176,7 +189,10 @@ function Summary({ item, loading }: { item: StockItem; loading: boolean }) {
     <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
       {cells.map((cell) => (
         <div key={cell.label} className="rounded-2xl border border-border bg-card p-4">
-          <dt className="text-xs text-muted-foreground">{cell.label}</dt>
+          <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <cell.icon className="size-3.5" aria-hidden="true" />
+            {cell.label}
+          </dt>
           <dd className="mt-1 text-lg font-medium text-foreground">
             {formatQuantity(cell.value, item.unit)}
           </dd>
@@ -248,7 +264,11 @@ function Reservations({
       {loading ? (
         <ListSkeleton rows={2} height="h-12" />
       ) : reservations.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Não há reservas ativas.</p>
+        <EmptyState
+          icon={Lock}
+          title="Não há reservas ativas"
+          description="Quando uma encomenda ou feira reservar este item, aparece aqui."
+        />
       ) : (
         <ul className="space-y-2">
           {reservations.map((reservation) => (
@@ -313,6 +333,7 @@ function History({ item, loading }: { item: StockItem; loading: boolean }) {
   });
 
   const reset = () => setPage(1);
+  const filtered = kind !== ALL || from !== "" || to !== "" || debounced !== "";
   const canReverse = can(auth, "stock.adjust");
 
   return (
@@ -321,52 +342,63 @@ function History({ item, loading }: { item: StockItem; loading: boolean }) {
         Histórico de movimentos
       </h2>
 
-      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-        <Select
-          value={kind}
-          onValueChange={(value) => {
-            setKind(value);
+      <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
+        <ListFilters
+          groups={[
+            {
+              id: "movement-kind",
+              label: "Tipo de movimento",
+              value: kind,
+              defaultValue: ALL,
+              options: [
+                { value: ALL, label: "Todos os tipos" },
+                ...(Object.keys(movementKindLabels) as MovementKind[]).map((key) => ({
+                  value: key,
+                  label: movementKindLabels[key],
+                })),
+              ],
+              onChange: (value) => {
+                setKind(value);
+                reset();
+              },
+            },
+          ]}
+          extraActive={(from ? 1 : 0) + (to ? 1 : 0)}
+          onClear={() => {
+            setFrom("");
+            setTo("");
             reset();
           }}
         >
-          <SelectTrigger className="sm:w-40" aria-label="Tipo de movimento">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ALL}>Todos os tipos</SelectItem>
-            {(Object.keys(movementKindLabels) as MovementKind[]).map((key) => (
-              <SelectItem key={key} value={key}>
-                {movementKindLabels[key]}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Input
-          type="date"
-          value={from}
-          aria-label="Desde"
-          className="sm:w-40"
-          onChange={(event) => {
-            setFrom(event.target.value);
-            reset();
-          }}
-        />
-        <Input
-          type="date"
-          value={to}
-          aria-label="Até"
-          className="sm:w-40"
-          onChange={(event) => {
-            setTo(event.target.value);
-            reset();
-          }}
-        />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <DatePickerField
+              id="movement-from"
+              label="Desde"
+              clearable
+              value={from}
+              onChange={(value) => {
+                setFrom(value);
+                reset();
+              }}
+            />
+            <DatePickerField
+              id="movement-to"
+              label="Até"
+              clearable
+              value={to}
+              onChange={(value) => {
+                setTo(value);
+                reset();
+              }}
+            />
+          </div>
+        </ListFilters>
         <Input
           type="search"
           value={search}
           placeholder="Pesquisar no motivo"
           aria-label="Pesquisar no motivo"
-          className="sm:w-56"
+          className="sm:w-64"
           maxLength={80}
           onChange={(event) => {
             setSearch(event.target.value);
@@ -382,7 +414,15 @@ function History({ item, loading }: { item: StockItem; loading: boolean }) {
           {data?.ok === false ? data.message : "Não foi possível carregar o histórico."}
         </p>
       ) : data.rows.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Sem movimentos para estes filtros.</p>
+        <EmptyState
+          icon={filtered ? SearchX : ArrowLeftRight}
+          title={filtered ? "Sem movimentos para estes filtros" : "Ainda não há movimentos"}
+          description={
+            filtered
+              ? "Tente outro tipo, outro período ou outro termo."
+              : "As entradas, saídas e contagens deste item ficam registadas aqui."
+          }
+        />
       ) : (
         <ul className={isFetching ? "space-y-2 opacity-70" : "space-y-2"}>
           {data.rows.map((movement) => (
@@ -414,6 +454,7 @@ function History({ item, loading }: { item: StockItem; loading: boolean }) {
               movement.kind !== "reversal" &&
               !movement.isReversed ? (
                 <Button variant="ghost" size="sm" onClick={() => setReversing(movement)}>
+                  <Undo2 aria-hidden="true" />
                   Estornar
                 </Button>
               ) : null}
@@ -489,17 +530,15 @@ function ReverseDialog({
               : ""}
           </DialogDescription>
         </DialogHeader>
-        <div className="space-y-1.5">
-          <Label htmlFor="reverse-reason">Motivo</Label>
-          <Textarea
-            id="reverse-reason"
-            value={reason}
-            rows={2}
-            maxLength={300}
-            disabled={busy}
-            onChange={(event) => setReason(event.target.value)}
-          />
-        </div>
+        <TextAreaField
+          id="reverse-reason"
+          label="Motivo"
+          value={reason}
+          rows={2}
+          maxLength={300}
+          disabled={busy}
+          onValueChange={setReason}
+        />
         {error ? (
           <p role="alert" className="text-sm text-destructive">
             {error}
@@ -514,6 +553,7 @@ function ReverseDialog({
             disabled={busy || reason.trim() === ""}
             onClick={() => void submit()}
           >
+            <Undo2 aria-hidden="true" />
             {busy ? "A estornar…" : "Estornar"}
           </Button>
         </DialogFooter>
