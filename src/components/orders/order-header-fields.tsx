@@ -109,7 +109,10 @@ export function OrderHeaderFields({
         <MoneyField
           id="order-deposit"
           label="Sinal acordado (€)"
-          hint="Apenas registado: o recebimento chega com os Pagamentos."
+          tip={{
+            label: "Sobre o sinal acordado",
+            content: "Apenas registado: o recebimento chega com os Pagamentos.",
+          }}
           error={errors["depositCents"]}
           value={header.deposit}
           onValueChange={(deposit) => onChange({ deposit })}
