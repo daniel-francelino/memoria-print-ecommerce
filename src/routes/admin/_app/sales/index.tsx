@@ -15,8 +15,7 @@ import {
   saleTabs,
   type SaleTab,
 } from "@/components/sales/sale-columns";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { DateRangePicker } from "@/components/ui/date-range-picker";
 import { useListState } from "@/hooks/use-list-state";
 import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
@@ -116,29 +115,16 @@ function SalesPage() {
               list.setPage(1);
             }}
           >
-            <div className="space-y-1.5">
-              <Label>Período</Label>
-              <div className="grid grid-cols-2 gap-2">
-                <Input
-                  type="date"
-                  aria-label="Desde"
-                  value={from}
-                  onChange={(event) => {
-                    setFrom(event.target.value);
-                    list.setPage(1);
-                  }}
-                />
-                <Input
-                  type="date"
-                  aria-label="Até"
-                  value={to}
-                  onChange={(event) => {
-                    setTo(event.target.value);
-                    list.setPage(1);
-                  }}
-                />
-              </div>
-            </div>
+            <DateRangePicker
+              id="sales-period"
+              label="Período"
+              value={{ from, to }}
+              onChange={(range) => {
+                setFrom(range.from);
+                setTo(range.to);
+                list.setPage(1);
+              }}
+            />
           </ListFilters>
         }
       />

@@ -7,25 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-
-function parseDate(value: string): Date | undefined {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
-  if (!match) return undefined;
-  const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
-  return date.getFullYear() === Number(match[1]) &&
-    date.getMonth() === Number(match[2]) - 1 &&
-    date.getDate() === Number(match[3])
-    ? date
-    : undefined;
-}
-
-function toDateValue(date: Date): string {
-  return [
-    date.getFullYear(),
-    String(date.getMonth() + 1).padStart(2, "0"),
-    String(date.getDate()).padStart(2, "0"),
-  ].join("-");
-}
+import { parseDateValue, toDateValue } from "@/lib/date-value";
 
 export function DatePickerField({
   id,
@@ -49,7 +31,7 @@ export function DatePickerField({
   required?: boolean;
 }) {
   const [open, setOpen] = useState(false);
-  const selected = parseDate(value);
+  const selected = parseDateValue(value);
 
   return (
     <div className="space-y-1.5">

@@ -26,7 +26,7 @@ import { StockItemForm } from "@/components/stock/item-form";
 import { StockItemActions } from "@/components/stock/stock-item-actions";
 import { StockAvailabilityBadge } from "@/components/stock/stock-availability-badge";
 import { Button } from "@/components/ui/button";
-import { DatePickerField } from "@/components/ui/date-picker-field";
+import { DateRangePicker } from "@/components/ui/date-range-picker";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -358,28 +358,16 @@ function History({ item, loading }: { item: StockItem; loading: boolean }) {
             reset();
           }}
         >
-          <div className="grid gap-3 sm:grid-cols-2">
-            <DatePickerField
-              id="movement-from"
-              label="Desde"
-              clearable
-              value={from}
-              onChange={(value) => {
-                setFrom(value);
-                reset();
-              }}
-            />
-            <DatePickerField
-              id="movement-to"
-              label="Até"
-              clearable
-              value={to}
-              onChange={(value) => {
-                setTo(value);
-                reset();
-              }}
-            />
-          </div>
+          <DateRangePicker
+            id="movement-period"
+            label="Período"
+            value={{ from, to }}
+            onChange={(range) => {
+              setFrom(range.from);
+              setTo(range.to);
+              reset();
+            }}
+          />
         </ListFilters>
         <Input
           type="search"
