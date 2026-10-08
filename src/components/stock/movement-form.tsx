@@ -30,8 +30,14 @@ const parse = (text: string) => {
 export function MovementForm({
   item,
   onRefreshingChange,
+  embedded = false,
+  onSaved,
 }: {
   item: StockItem;
+  /** Inside a dialog: no card and no heading (the dialog has its own). */
+  embedded?: boolean;
+  /** Runs after the movement is saved and the lists reloaded (the dialog closes here). */
+  onSaved?: () => void;
   /** True while the movement is saved and the page data reloads: the cards show skeletons meanwhile. */
   onRefreshingChange?: (refreshing: boolean) => void;
 }) {
@@ -97,6 +103,7 @@ export function MovementForm({
         } finally {
           setReloading(false);
         }
+        onSaved?.();
       },
     );
   }
@@ -106,9 +113,11 @@ export function MovementForm({
       ref={form.formRef}
       onSubmit={onSubmit}
       noValidate
-      className="space-y-4 rounded-2xl border border-border bg-card p-5"
+      className={embedded ? "space-y-4" : "space-y-4 rounded-2xl border border-border bg-card p-5"}
     >
-      <h2 className="font-display text-xl text-foreground">Registrar movimento</h2>
+      {embedded ? null : (
+        <h2 className="font-display text-xl text-foreground">Registrar movimento</h2>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <SelectField

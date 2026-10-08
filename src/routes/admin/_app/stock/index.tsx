@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { Boxes } from "lucide-react";
+import { ArrowLeftRight, Boxes } from "lucide-react";
 import { useState } from "react";
 
 import { DataTable } from "@/components/admin/data-table";
@@ -12,6 +12,7 @@ import { ListToolbar } from "@/components/admin/list-content";
 import { PageHeader } from "@/components/admin/page-header";
 import { SearchableEmptyState } from "@/components/admin/searchable-empty-state";
 import { StockItemForm } from "@/components/stock/item-form";
+import { StockAdjustDialog } from "@/components/stock/stock-adjust-dialog";
 import {
   STOCK_PAGE_SIZE,
   stockColumns,
@@ -52,6 +53,7 @@ function StockPage() {
   const router = useRouter();
   const auth = useAuth();
   const canManage = can(auth, "stock.manage_items");
+  const canAdjust = can(auth, "stock.adjust");
 
   const list = useListState<StockTab>("active");
   // A new item opens its own page, where the first entry is registered.
@@ -96,6 +98,33 @@ function StockPage() {
         `${count} item(ns) não eliminado(s). Itens com movimentos ou reservas têm de ser inativados.`,
     },
   });
+
+  // Quick adjustment: counted items that are active, for who may register movements.
+  const [adjusting, setAdjusting] = useState<StockItem | null>(null);
+  const baseActions = rowActionsFor<StockItem>({
+    onEdit: (item) =>
+      void router.navigate({
+        to: "/admin/stock/$stockItemId",
+        params: { stockItemId: item.id },
+      }),
+    onDelete: canManage ? records.setRemoving : undefined,
+    deleteBlockedReason: stockDeleteBlock,
+  });
+  const actions = canAdjust
+    ? (item: StockItem) => [
+        ...(item.tracked && item.status === "active"
+          ? [
+              {
+                id: "adjust",
+                label: "Ajustar estoque",
+                icon: ArrowLeftRight,
+                onSelect: setAdjusting,
+              },
+            ]
+          : []),
+        ...(baseActions?.(item) ?? []),
+      ]
+    : baseActions;
 
   return (
     <div className="space-y-6">
@@ -171,15 +200,7 @@ function StockPage() {
         columns={stockColumns(thumbs)}
         rowKey={(item) => item.id}
         rowLabel={(item) => item.name}
-        actions={rowActionsFor<StockItem>({
-          onEdit: (item) =>
-            void router.navigate({
-              to: "/admin/stock/$stockItemId",
-              params: { stockItemId: item.id },
-            }),
-          onDelete: canManage ? records.setRemoving : undefined,
-          deleteBlockedReason: stockDeleteBlock,
-        })}
+        actions={actions}
         selection={
           canManage
             ? {
@@ -221,6 +242,8 @@ function StockPage() {
           />
         ) : null}
       </EditorSheet>
+
+      <StockAdjustDialog item={adjusting} onClose={() => setAdjusting(null)} />
 
       <DeleteRecordDialogs
         records={records}
