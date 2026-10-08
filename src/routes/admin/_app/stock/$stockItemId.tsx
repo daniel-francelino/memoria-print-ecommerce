@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute, useRouter, useRouterState } from "@tanstack/react-router";
+import { Pencil } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -9,6 +10,7 @@ import { RecordUnavailable } from "@/components/admin/record-unavailable";
 import { ListSkeleton, PageSkeleton } from "@/components/admin/skeletons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StockCostCard } from "@/components/costs/cost-cards";
+import { MediaThumb } from "@/components/media/media-thumb";
 import { MovementForm } from "@/components/stock/movement-form";
 import { StockItemForm } from "@/components/stock/item-form";
 import { StockItemActions } from "@/components/stock/stock-item-actions";
@@ -34,6 +36,7 @@ import {
 } from "@/components/ui/dialog";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useStockHasMovements } from "@/hooks/use-stock-has-movements";
+import { useVariantThumbs } from "@/hooks/use-thumbs";
 import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
@@ -191,8 +194,32 @@ function ItemDataSection({ item, readOnly }: { item: StockItem; readOnly: boolea
       <h2 id="stock-manage" className="font-display text-xl text-foreground">
         Dados do item
       </h2>
+      {item.variantId ? <VariantImage variantId={item.variantId} /> : null}
       <StockItemForm key={item.id} item={item} unitLocked={hasMovements} readOnly={readOnly} />
     </section>
+  );
+}
+
+/** Image of the variation a finished product comes from (read only: it is edited on the variation). */
+function VariantImage({ variantId }: { variantId: string }) {
+  const url = useVariantThumbs([variantId])[variantId];
+  return (
+    <div className="flex items-center gap-4 rounded-2xl border border-border bg-card p-4">
+      <MediaThumb
+        url={url ?? null}
+        alt=""
+        className="size-20 shrink-0 rounded-lg border border-border"
+      />
+      <div className="space-y-1 text-sm">
+        <p className="text-foreground">Imagem da variação</p>
+        <Button asChild variant="outline" size="sm">
+          <Link to="/admin/variants/$variantId" params={{ variantId }}>
+            <Pencil aria-hidden="true" />
+            Editar na variação
+          </Link>
+        </Button>
+      </div>
+    </div>
   );
 }
 
