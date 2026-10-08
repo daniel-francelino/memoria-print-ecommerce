@@ -73,22 +73,16 @@ export function DataTableRowActions<T>({
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           {actions.map((action) => (
-            <DropdownMenuItem
-              key={action.id}
-              disabled={(action.disabled ?? false) || !!action.disabledReason}
-              onSelect={() => action.onSelect(row)}
-              className={cn(action.destructive && "text-destructive focus:text-destructive")}
-            >
-              <action.icon className="size-4" aria-hidden="true" />
-              <span className="flex flex-col">
+            <WhyDisabled key={action.id} reason={action.disabledReason} inMenu>
+              <DropdownMenuItem
+                disabled={(action.disabled ?? false) || !!action.disabledReason}
+                onSelect={() => action.onSelect(row)}
+                className={cn(action.destructive && "text-destructive focus:text-destructive")}
+              >
+                <action.icon className="size-4" aria-hidden="true" />
                 {action.label}
-                {action.disabledReason ? (
-                  <span className="max-w-56 whitespace-normal text-xs font-normal text-muted-foreground">
-                    {action.disabledReason}
-                  </span>
-                ) : null}
-              </span>
-            </DropdownMenuItem>
+              </DropdownMenuItem>
+            </WhyDisabled>
           ))}
         </DropdownMenuContent>
       </DropdownMenu>
