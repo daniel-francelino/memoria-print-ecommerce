@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 
 import type { DataTableColumn } from "@/components/admin/data-table";
 import { RecordCell } from "@/components/admin/record-cell";
+import { CustomerSourceBadge } from "@/components/customers/customer-source-badge";
 import { CustomerStatusBadge } from "@/components/customers/customer-status-badge";
 import type { CustomerListItem } from "@/lib/customers/types";
 import { CustomerStatus } from "@/lib/customers/types";
@@ -36,7 +37,8 @@ export const customerColumns: DataTableColumn<CustomerListItem>[] = [
   {
     id: "source",
     label: "Origem",
-    cell: (customer) => customer.sourceName ?? "—",
+    cell: (customer) =>
+      customer.sourceName ? <CustomerSourceBadge name={customer.sourceName} /> : "—",
   },
   {
     id: "createdAt",
