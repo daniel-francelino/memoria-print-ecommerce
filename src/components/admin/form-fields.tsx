@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 
 import { InfoTip } from "@/components/admin/info-tip";
 import { maskMoney } from "@/lib/format";
@@ -73,6 +73,10 @@ export function TextField({
   placeholder,
   error,
   disabled,
+  type,
+  hint,
+  inputRef,
+  autoComplete,
 }: {
   id: string;
   label: string;
@@ -81,8 +85,13 @@ export function TextField({
   value: string;
   onValueChange: (value: string) => void;
   maxLength?: number;
-  inputMode?: "numeric" | "decimal" | "text";
+  inputMode?: "numeric" | "decimal" | "text" | "email" | "tel";
   placeholder?: string;
+  type?: "text" | "email" | "tel";
+  /** A line under the field, shown while there is no error and no counter. */
+  hint?: string | undefined;
+  inputRef?: Ref<HTMLInputElement>;
+  autoComplete?: string;
   /** Show "n/max caracteres" under the field (needs `maxLength`). */
   counter?: boolean;
   error?: string | undefined;
@@ -94,12 +103,15 @@ export function TextField({
         {label}
       </FieldLabel>
       <Input
+        ref={inputRef}
         id={id}
         name={id}
+        type={type}
         className="h-11 md:h-10"
         value={value}
         maxLength={maxLength}
         inputMode={inputMode}
+        autoComplete={autoComplete}
         placeholder={placeholder}
         disabled={disabled}
         aria-invalid={error ? true : undefined}
@@ -108,7 +120,7 @@ export function TextField({
       />
       <FieldMessage
         error={error}
-        hint={counter && maxLength ? `${value.length}/${maxLength} caracteres` : undefined}
+        hint={counter && maxLength ? `${value.length}/${maxLength} caracteres` : hint}
       />
     </div>
   );

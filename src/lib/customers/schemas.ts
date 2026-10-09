@@ -21,7 +21,7 @@ export const customerFormSchema = z.object({
       .trim()
       .regex(
         /^\+?[0-9 ()./-]{6,25}$/,
-        "Telemóvel inválido. Use números e, se quiser, o indicativo (+351).",
+        "Celular inválido. Use números e, se quiser, o código do país (+351, +55).",
       ),
   ),
   addressRecipient: optional(text(120)),

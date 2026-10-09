@@ -1,21 +1,15 @@
 import { useRouter } from "@tanstack/react-router";
 import { Save } from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
-import { Field, FormError } from "@/components/admin/auth-shell";
+import { FormError } from "@/components/admin/auth-shell";
+import { SelectField, TextAreaField, TextField } from "@/components/admin/form-fields";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
 import { useFormSubmit } from "@/hooks/use-form-submit";
 import { bypassUnsavedGuard, useUnsavedChanges } from "@/hooks/use-unsaved-changes";
+import { lookupPostalCode } from "@/lib/address/address.functions";
+import { maskPostalCode, postalKindOf } from "@/lib/address/postal-code";
 import {
   createCustomer,
   findCustomerMatches,
@@ -23,14 +17,19 @@ import {
 } from "@/lib/customers/customers.functions";
 import { customerFormSchema } from "@/lib/customers/schemas";
 import type { Customer, CustomerMatch, CustomerSource } from "@/lib/customers/types";
+import { maskEmail, maskPhone } from "@/lib/format";
 
 import { DuplicateDialog } from "./duplicate-dialog";
 
 const NO_SOURCE = "none";
 
+/** The address the last postal-code lookup filled in, to refill only what the person did not change. */
+type Filled = { line1: string; city: string; country: string };
+
 /**
  * Customer record. Only the name is required. When creating, a shared email or phone shows
- * the possible duplicates first (nothing is merged automatically).
+ * the possible duplicates first (nothing is merged automatically). A complete postal code (CEP or
+ * Portuguese código postal) fills in the street, city and country.
  */
 export function CustomerForm({
   customer,
@@ -67,6 +66,13 @@ export function CustomerForm({
 
   const [matches, setMatches] = useState<CustomerMatch[] | null>(null);
   const [creating, setCreating] = useState(false);
+
+  const [looking, setLooking] = useState(false);
+  const [lookupError, setLookupError] = useState<string | null>(null);
+  const line1Input = useRef<HTMLInputElement>(null);
+  const filled = useRef<Filled | null>(null);
+  /** Only the answer to the latest lookup counts. */
+  const lookupId = useRef(0);
 
   const current = [
     name,
@@ -121,6 +127,53 @@ export function CustomerForm({
     notes,
   });
 
+  /** Fills the street, city and country from a complete postal code, never over what was typed by hand. */
+  async function fillFromPostalCode(code: string) {
+    const ticket = ++lookupId.current;
+    setLookupError(null);
+    setLooking(true);
+    const result = await lookupPostalCode({ data: { postalCode: code } });
+    if (ticket !== lookupId.current) return;
+    setLooking(false);
+    if (!result.ok) {
+      setLookupError(result.message);
+      return;
+    }
+
+    const previous = filled.current;
+    const street = result.address.street ? `${result.address.street}, ` : "";
+    const next: Filled = {
+      line1: street,
+      city: result.address.city,
+      country: result.address.country,
+    };
+    // A field is refilled when it is empty or still holds what the previous lookup put there.
+    const refill = (value: string, before: string | undefined) =>
+      value.trim() === "" || value === before;
+    if (street && refill(line1, previous?.line1)) setLine1(next.line1);
+    if (refill(city, previous?.city)) setCity(next.city);
+    if (refill(country, previous?.country)) setCountry(next.country);
+    filled.current = next;
+
+    // The number comes next: leave the cursor at the end of the street.
+    if (street) {
+      requestAnimationFrame(() => {
+        const input = line1Input.current;
+        if (!input) return;
+        input.focus();
+        input.setSelectionRange(input.value.length, input.value.length);
+      });
+    }
+  }
+
+  function onPostalCodeChange(typed: string) {
+    const masked = maskPostalCode(typed);
+    setPostalCode(masked);
+    setLookupError(null);
+    if (postalKindOf(masked)) void fillFromPostalCode(masked);
+    else lookupId.current += 1;
+  }
+
   async function create(duplicateReason?: string) {
     await form.submit(
       customerFormSchema,
@@ -152,7 +205,7 @@ export function CustomerForm({
         values(),
         (data) => updateCustomer({ data: { ...data, id: customer.id } }),
         async () => {
-          toast.success("Cliente guardado.");
+          toast.success("Cliente salvo.");
           if (onSaved) {
             await onSaved();
             return;
@@ -192,78 +245,126 @@ export function CustomerForm({
         className={id ? "space-y-6" : "space-y-6 rounded-2xl border border-border bg-card p-5"}
       >
         <fieldset className="space-y-4" disabled={disabled}>
-          <legend className="sr-only">Contacto</legend>
-          <Field
+          <legend className="sr-only">Contato</legend>
+          <TextField
             id="customer-name"
             label="Nome"
             required
             error={form.errors["name"]}
             value={name}
             maxLength={120}
-            onChange={(event) => setName(event.target.value)}
+            autoComplete="off"
+            onValueChange={setName}
           />
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field
+            <TextField
               id="customer-email"
               label="Email"
               type="email"
+              inputMode="email"
               error={form.errors["email"]}
               value={email}
-              onChange={(event) => setEmail(event.target.value)}
+              placeholder="nome@exemplo.com"
+              tip={{
+                label: "Sobre o email",
+                content: "Usamos para avisar o cliente e para reconhecer quem já está registrado.",
+              }}
+              onValueChange={(value) => setEmail(maskEmail(value))}
             />
-            <Field
+            <TextField
               id="customer-phone"
-              label="Telemóvel"
-              hint="Com indicativo, por exemplo +351 912 345 678."
+              label="Celular"
+              type="tel"
+              inputMode="tel"
               error={form.errors["phone"]}
               value={phone}
-              onChange={(event) => setPhone(event.target.value)}
+              placeholder="+351 912 345 678"
+              tip={{
+                label: "Sobre o celular",
+                content:
+                  "Comece pelo código do país: +351 para Portugal, +55 para o Brasil. O número é formatado enquanto você digita.",
+              }}
+              onValueChange={(value) => setPhone(maskPhone(value))}
             />
           </div>
         </fieldset>
 
         <fieldset className="space-y-4" disabled={disabled}>
-          <legend className="text-sm font-medium text-foreground">Morada principal</legend>
+          <legend className="text-sm font-medium text-foreground">Endereço principal</legend>
           <p className="-mt-2 text-xs text-muted-foreground">
-            Opcional. Só é obrigatória para encomendas com envio, e cada encomenda guarda a sua
+            Opcional. Só é obrigatório para pedidos com envio, e cada pedido guarda a sua própria
             cópia.
           </p>
-          <Field
-            id="customer-recipient"
-            label="Destinatário"
-            value={recipient}
-            onChange={(event) => setRecipient(event.target.value)}
-          />
-          <Field
-            id="customer-line1"
-            label="Morada"
-            value={line1}
-            onChange={(event) => setLine1(event.target.value)}
-          />
-          <Field
-            id="customer-line2"
-            label="Complemento"
-            value={line2}
-            onChange={(event) => setLine2(event.target.value)}
-          />
-          <div className="grid gap-4 sm:grid-cols-3">
-            <Field
+          <div className="grid gap-4 sm:grid-cols-[minmax(0,12rem)_1fr]">
+            <TextField
               id="customer-postal"
-              label="Código postal"
+              label="CEP / Código postal"
+              inputMode="numeric"
+              autoComplete="postal-code"
               value={postalCode}
-              onChange={(event) => setPostalCode(event.target.value)}
+              placeholder="0000-000"
+              error={lookupError ?? undefined}
+              hint={looking ? "Buscando o endereço…" : undefined}
+              tip={{
+                label: "Sobre o código postal",
+                content:
+                  "Digite o código completo (Portugal: 4000-322, Brasil: 01001-000) e preenchemos a rua, a cidade e o país. Depois é só acrescentar o número.",
+              }}
+              onValueChange={onPostalCodeChange}
             />
-            <Field
+            <TextField
+              id="customer-line1"
+              label="Endereço"
+              inputRef={line1Input}
+              autoComplete="address-line1"
+              placeholder="Rua, número"
+              value={line1}
+              maxLength={160}
+              onValueChange={setLine1}
+            />
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <TextField
+              id="customer-line2"
+              label="Complemento"
+              autoComplete="address-line2"
+              value={line2}
+              maxLength={160}
+              tip={{
+                label: "Sobre o complemento",
+                content: "Andar, apartamento, bloco ou ponto de referência. Ajuda o transportador.",
+              }}
+              onValueChange={setLine2}
+            />
+            <TextField
+              id="customer-recipient"
+              label="Destinatário"
+              value={recipient}
+              maxLength={120}
+              tip={{
+                label: "Sobre o destinatário",
+                content:
+                  "Quem recebe a encomenda, quando não é o próprio cliente (por exemplo, um presente).",
+              }}
+              onValueChange={setRecipient}
+            />
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <TextField
               id="customer-city"
-              label="Localidade"
+              label="Cidade"
+              autoComplete="address-level2"
               value={city}
-              onChange={(event) => setCity(event.target.value)}
+              maxLength={80}
+              onValueChange={setCity}
             />
-            <Field
+            <TextField
               id="customer-country"
               label="País"
+              autoComplete="country-name"
               value={country}
-              onChange={(event) => setCountry(event.target.value)}
+              maxLength={60}
+              onValueChange={setCountry}
             />
           </div>
         </fieldset>
@@ -271,43 +372,47 @@ export function CustomerForm({
         <fieldset className="space-y-4" disabled={disabled}>
           <legend className="sr-only">Origem e notas</legend>
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="customer-source">Origem</Label>
-              <Select value={sourceId} onValueChange={setSourceId}>
-                <SelectTrigger id="customer-source">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={NO_SOURCE}>Sem origem</SelectItem>
-                  {sources.map((source) => (
-                    <SelectItem key={source.id} value={source.id}>
-                      {source.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <Field
+            <SelectField
+              id="customer-source"
+              label="Origem"
+              value={sourceId}
+              onValueChange={setSourceId}
+              tip={{
+                label: "Sobre a origem",
+                content:
+                  "De onde o cliente veio: feira, Instagram, site ou indicação. Serve para ver o que traz clientes.",
+              }}
+              options={[
+                { value: NO_SOURCE, label: "Sem origem" },
+                ...sources.map((source) => ({ value: source.id, label: source.name })),
+              ]}
+            />
+            <TextField
               id="customer-source-ref"
               label="Referência da origem"
-              hint="Por exemplo, a feira onde nos conheceu."
               value={sourceRef}
-              onChange={(event) => setSourceRef(event.target.value)}
+              maxLength={120}
+              placeholder="Ex.: Feira de Artesanato do Porto"
+              tip={{
+                label: "Sobre a referência da origem",
+                content: "O detalhe da origem: o nome da feira, de quem indicou ou do post.",
+              }}
+              onValueChange={setSourceRef}
             />
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="customer-notes">Notas internas</Label>
-            <Textarea
-              id="customer-notes"
-              value={notes}
-              maxLength={2000}
-              rows={3}
-              onChange={(event) => setNotes(event.target.value)}
-            />
-            <p className="text-xs text-muted-foreground">
-              Apenas o que ajuda no atendimento. Não guarde aqui dados que não sejam necessários.
-            </p>
-          </div>
+          <TextAreaField
+            id="customer-notes"
+            label="Notas internas"
+            value={notes}
+            maxLength={2000}
+            rows={3}
+            tip={{
+              label: "Sobre as notas",
+              content:
+                "Só o que ajuda no atendimento. Não guarde aqui dados que não sejam necessários.",
+            }}
+            onValueChange={setNotes}
+          />
         </fieldset>
 
         <FormError message={form.error} />
@@ -316,7 +421,7 @@ export function CustomerForm({
           <div className="flex justify-end">
             <Button type="submit" disabled={form.busy || creating || (!!customer && !dirty)}>
               <Save aria-hidden="true" />
-              {form.busy ? "A salvar…" : "Salvar"}
+              {form.busy ? "Salvando…" : "Salvar"}
             </Button>
           </div>
         )}
