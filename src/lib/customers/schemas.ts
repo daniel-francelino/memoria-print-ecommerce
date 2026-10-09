@@ -31,6 +31,17 @@ export const customerFormSchema = z.object({
       .trim()
       .regex(/^[A-Z]{2}$/),
   ),
+  /** Birthday as `aaaa-mm-dd`; not in the future, not before 1900. */
+  birthDate: optional(
+    z
+      .string()
+      .trim()
+      .regex(/^\d{4}-\d{2}-\d{2}$/, "Data de aniversário inválida.")
+      .refine(
+        (value) => value >= "1900-01-01" && value <= new Date().toISOString().slice(0, 10),
+        "Escolha uma data de aniversário que já tenha passado.",
+      ),
+  ),
   addressRecipient: optional(text(120)),
   addressLine1: optional(text(160)),
   addressLine2: optional(text(160)),

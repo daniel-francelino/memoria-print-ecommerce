@@ -18,6 +18,7 @@ export function DatePickerField({
   error,
   hint,
   tip,
+  yearRange,
   disabled = false,
   clearable = false,
   required = false,
@@ -30,6 +31,8 @@ export function DatePickerField({
   hint?: string | undefined;
   /** An explanation in a tooltip beside the label, for what does not need a line of its own. */
   tip?: { label: string; content: ReactNode } | undefined;
+  /** Years to choose from in a dropdown, for dates far from today (a birthday). */
+  yearRange?: { from: number; to: number } | undefined;
   disabled?: boolean;
   clearable?: boolean;
   required?: boolean;
@@ -77,6 +80,14 @@ export function DatePickerField({
             mode="single"
             locale={pt}
             selected={selected}
+            {...(yearRange
+              ? {
+                  captionLayout: "dropdown" as const,
+                  startMonth: new Date(yearRange.from, 0),
+                  endMonth: new Date(yearRange.to, 11),
+                  defaultMonth: selected ?? new Date(Math.min(yearRange.to, 1990), 0),
+                }
+              : {})}
             onSelect={(date) => {
               if (date) onChange(toDateValue(date));
               else if (clearable) onChange("");

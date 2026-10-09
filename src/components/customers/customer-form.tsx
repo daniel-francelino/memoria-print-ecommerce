@@ -9,6 +9,7 @@ import { CountryField } from "@/components/admin/country-field";
 import { InfoTip } from "@/components/admin/info-tip";
 import { PhoneField } from "@/components/admin/phone-field";
 import { Button } from "@/components/ui/button";
+import { DatePickerField } from "@/components/ui/date-picker-field";
 import { useFormSubmit } from "@/hooks/use-form-submit";
 import { bypassUnsavedGuard, useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { lookupPostalCode } from "@/lib/address/address.functions";
@@ -60,6 +61,7 @@ export function CustomerForm({
   // The number is kept in the international format; older numbers are read with their country.
   const [initialPhone] = useState(() => splitPhone(customer?.phone, customer?.phoneCountry));
   const [phone, setPhone] = useState(initialPhone.phone);
+  const [birthDate, setBirthDate] = useState(customer?.birthDate ?? "");
   const [phoneCountry, setPhoneCountry] = useState<string>(initialPhone.country);
   const [recipient, setRecipient] = useState(customer?.address.recipient ?? "");
   const [line1, setLine1] = useState(customer?.address.line1 ?? "");
@@ -86,6 +88,7 @@ export function CustomerForm({
     email,
     phone,
     phone ? phoneCountry : "",
+    birthDate,
     recipient,
     line1,
     line2,
@@ -103,6 +106,7 @@ export function CustomerForm({
     customer?.email,
     initialPhone.phone,
     initialPhone.phone ? initialPhone.country : "",
+    customer?.birthDate,
     customer?.address.recipient,
     customer?.address.line1,
     customer?.address.line2,
@@ -126,6 +130,7 @@ export function CustomerForm({
     email,
     phone,
     phoneCountry: phone ? phoneCountry : "",
+    birthDate,
     addressRecipient: recipient,
     addressLine1: line1,
     addressLine2: line2,
@@ -295,6 +300,19 @@ export function CustomerForm({
               onChange={(next) => {
                 setPhone(next.phone);
                 setPhoneCountry(next.country);
+              }}
+            />
+            <DatePickerField
+              id="customer-birth-date"
+              label="Aniversário"
+              value={birthDate}
+              onChange={setBirthDate}
+              error={form.errors["birthDate"]}
+              clearable
+              yearRange={{ from: 1920, to: new Date().getFullYear() }}
+              tip={{
+                label: "Sobre o aniversário",
+                content: "Opcional. Serve para lembrar de avisar o cliente no dia do aniversário.",
               }}
             />
           </div>

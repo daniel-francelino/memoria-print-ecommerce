@@ -27,6 +27,8 @@ export type Customer = {
   phone: string | null;
   /** ISO code of the phone's country (`PT`, `BR`); `null` for numbers saved without one. */
   phoneCountry: string | null;
+  /** Birthday as `aaaa-mm-dd`. */
+  birthDate: string | null;
   address: Address;
   sourceId: string | null;
   sourceName: string | null;
