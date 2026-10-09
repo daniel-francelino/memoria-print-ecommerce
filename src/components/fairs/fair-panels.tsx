@@ -4,13 +4,21 @@ import {
   Boxes,
   CheckCheck,
   CircleCheck,
+  ClipboardList,
+  HandCoins,
   History,
   ListChecks,
   PackageCheck,
+  PackageMinus,
   Plus,
+  Receipt,
   Scale,
   ShoppingBag,
   Truck,
+  Hourglass,
+  Sigma,
+  Tent,
+  TrendingUp,
   TriangleAlert,
   Undo2,
   Wallet,
@@ -1275,32 +1283,37 @@ export function FairBalancePanel({ fair }: { fair: FairDetail }) {
         <>
           <dl className="grid gap-3 text-sm sm:grid-cols-3">
             <Fig
+              icon={ShoppingBag}
               label="Vendas líquidas"
               value={formatMoney(b.sales.netCents)}
               note={`${b.sales.count} venda(s) · ${b.sales.units} un.`}
             />
             <Fig
+              icon={Tent}
               label="Durante o evento (banca)"
               value={formatMoney(b.sales.duringEventCents)}
               note={`${b.sales.duringEventCount} venda(s); não é o resultado completo`}
             />
             <Fig
+              icon={ClipboardList}
               label="Posteriores de encomendas"
               value={formatMoney(b.sales.fromOrdersCents)}
               note={`${b.sales.fromOrdersCount} venda(s)`}
             />
             {b.openOrders ? (
               <Fig
+                icon={Hourglass}
                 label="Encomendas em curso"
                 value={String(b.openOrders.count)}
                 note={`${formatMoney(b.openOrders.agreedCents)} — ainda não são vendas`}
               />
             ) : null}
             {b.sales.averageCents !== null ? (
-              <Fig label="Valor médio" value={formatMoney(b.sales.averageCents)} />
+              <Fig icon={Sigma} label="Valor médio" value={formatMoney(b.sales.averageCents)} />
             ) : null}
             {b.payments ? (
               <Fig
+                icon={HandCoins}
                 label="Por receber"
                 value={formatMoney(b.payments.toCollectCents)}
                 note={`recebido ${formatMoney(b.payments.receivedCents)}`}
@@ -1322,9 +1335,14 @@ export function FairBalancePanel({ fair }: { fair: FairDetail }) {
                 </p>
               ) : null}
               <dl className="grid gap-3 sm:grid-cols-4">
-                <Fig label="Custo vendido" value={formatMoney(b.profit.costCents)} />
-                <Fig label="Margem" value={formatMoney(b.profit.marginCents)} />
                 <Fig
+                  icon={PackageMinus}
+                  label="Custo vendido"
+                  value={formatMoney(b.profit.costCents)}
+                />
+                <Fig icon={TrendingUp} label="Margem" value={formatMoney(b.profit.marginCents)} />
+                <Fig
+                  icon={Receipt}
                   label="Despesas da feira"
                   value={
                     b.profit.fairExpensesCents === null
@@ -1338,6 +1356,7 @@ export function FairBalancePanel({ fair }: { fair: FairDetail }) {
                   }
                 />
                 <Fig
+                  icon={Scale}
                   label={
                     b.profit.costState === CostState.Pending
                       ? "Resultado por apurar"
@@ -1392,12 +1411,27 @@ export function FairBalancePanel({ fair }: { fair: FairDetail }) {
   );
 }
 
-function Fig({ label, value, note }: { label: string; value: string; note?: string | undefined }) {
+function Fig({
+  icon: Icon,
+  label,
+  value,
+  note,
+}: {
+  icon: LucideIcon;
+  label: string;
+  value: string;
+  note?: string | undefined;
+}) {
   return (
-    <div>
-      <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="text-foreground">{value}</dd>
-      {note ? <dd className="text-xs text-muted-foreground">{note}</dd> : null}
+    <div className="flex items-start gap-3">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-argila">
+        <Icon className="size-4" aria-hidden="true" />
+      </span>
+      <div className="min-w-0">
+        <dt className="text-xs text-muted-foreground">{label}</dt>
+        <dd className="text-foreground">{value}</dd>
+        {note ? <dd className="text-xs text-muted-foreground">{note}</dd> : null}
+      </div>
     </div>
   );
 }
