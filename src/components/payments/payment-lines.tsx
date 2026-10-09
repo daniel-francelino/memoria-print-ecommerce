@@ -117,19 +117,47 @@ export function PaymentLinesEditor({
         return (
           <div key={line.key} className="relative space-y-3 rounded-xl border border-border p-3">
             <div className="grid gap-3 sm:grid-cols-2">
-              <SelectField id={`${idPrefix}-method-${line.key}`} label="Meio" value={line.method} onValueChange={(value) => update(line.key, { method: value as PaymentMethod })} options={(Object.keys(paymentMethodLabels) as PaymentMethod[]).map((key) => ({ value: key, label: paymentMethodLabels[key] }))} />
-              <MoneyField id={`${idPrefix}-amount-${line.key}`} label="Valor (?)" value={line.amount} onValueChange={(value) => update(line.key, { amount: value })} />
+              <SelectField
+                id={`${idPrefix}-method-${line.key}`}
+                label="Meio"
+                value={line.method}
+                onValueChange={(value) => update(line.key, { method: value as PaymentMethod })}
+                options={(Object.keys(paymentMethodLabels) as PaymentMethod[]).map((key) => ({
+                  value: key,
+                  label: paymentMethodLabels[key],
+                }))}
+              />
+              <MoneyField
+                id={`${idPrefix}-amount-${line.key}`}
+                label="Valor (€)"
+                value={line.amount}
+                onValueChange={(value) => update(line.key, { amount: value })}
+              />
             </div>
 
             {line.method === PaymentMethod.Cash ? (
               askTendered ? (
-                <MoneyField id={`${idPrefix}-tendered-${line.key}`} label="Valor entregue (?, opcional)" value={line.tendered} onValueChange={(value) => update(line.key, { tendered: value })} />
+                <MoneyField
+                  id={`${idPrefix}-tendered-${line.key}`}
+                  label="Valor entregue (€, opcional)"
+                  value={line.tendered}
+                  onValueChange={(value) => update(line.key, { tendered: value })}
+                />
               ) : null
             ) : (
               <div className="space-y-2">
-                <TextField id={`${idPrefix}-ref-${line.key}`} label="Refer?ncia (opcional)" maxLength={120} value={line.reference} onValueChange={(value) => update(line.key, { reference: value })} />
+                <TextField
+                  id={`${idPrefix}-ref-${line.key}`}
+                  label="Refer?ncia (opcional)"
+                  maxLength={120}
+                  value={line.reference}
+                  onValueChange={(value) => update(line.key, { reference: value })}
+                />
                 <label className="flex items-center gap-2 text-sm text-foreground">
-                  <Checkbox checked={line.verified} onCheckedChange={(checked) => update(line.key, { verified: checked === true })} />
+                  <Checkbox
+                    checked={line.verified}
+                    onCheckedChange={(checked) => update(line.key, { verified: checked === true })}
+                  />
                   Verifiquei que o valor foi recebido
                 </label>
               </div>

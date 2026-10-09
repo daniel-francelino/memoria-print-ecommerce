@@ -98,7 +98,14 @@ function Margins({ list }: { list: ListState }) {
   const router = useRouter();
   const query = useQuery({
     queryKey: ["sale-margins", list.debouncedSearch, list.page],
-    queryFn: () => listSaleMargins({ data: { page: list.page, pageSize: COST_PAGE_SIZE, search: list.debouncedSearch || undefined } }),
+    queryFn: () =>
+      listSaleMargins({
+        data: {
+          page: list.page,
+          pageSize: COST_PAGE_SIZE,
+          search: list.debouncedSearch || undefined,
+        },
+      }),
     placeholderData: keepPreviousData,
   });
   const table = listTableProps({ query, list, pageSize: COST_PAGE_SIZE });

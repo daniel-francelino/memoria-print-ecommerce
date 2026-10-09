@@ -74,9 +74,7 @@ export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
   const [nature, setNature] = useState<ExpenseNature>(expense?.nature ?? "general");
   const [categoryId, setCategoryId] = useState(expense?.categoryId ?? NONE);
   const [amount, setAmount] = useState(centsToEurosInput(expense?.amountCents));
-  const [occurredOn, setOccurredOn] = useState(
-    expense?.occurredOn ?? todayLisbon(),
-  );
+  const [occurredOn, setOccurredOn] = useState(expense?.occurredOn ?? todayLisbon());
   const [dueOn, setDueOn] = useState(expense?.dueOn ?? "");
   const [supplier, setSupplier] = useState(expense?.supplier ?? "");
   const [reference, setReference] = useState(expense?.reference ?? "");
@@ -228,7 +226,14 @@ export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
         </div>
 
         <div className="grid gap-4 sm:grid-cols-3">
-          <MoneyField id="expense-amount" label="Valor (?)" required error={form.errors["amountCents"]} value={amount} onValueChange={touch(setAmount)} />
+          <MoneyField
+            id="expense-amount"
+            label="Valor (€)"
+            required
+            error={form.errors["amountCents"]}
+            value={amount}
+            onValueChange={touch(setAmount)}
+          />
           <DatePickerField
             id="expense-date"
             label="Data da despesa"

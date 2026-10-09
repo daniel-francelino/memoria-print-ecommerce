@@ -1,11 +1,12 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
-import { CircleCheck, ShoppingBasket, X } from "lucide-react";
+import { CircleCheck, Plus, ShoppingBasket, ShoppingCart, Store, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
 import { EmptyState } from "@/components/admin/empty-state";
 import { IconButton } from "@/components/admin/icon-button";
+import { InfoTip } from "@/components/admin/info-tip";
 import { PageHeader } from "@/components/admin/page-header";
 import { ListSkeleton } from "@/components/admin/skeletons";
 import { Badge } from "@/components/ui/badge";
@@ -29,6 +30,7 @@ const NEEDS_KEY = ["purchase-needs"] as const;
 const NONE = "none";
 
 function NeedsPage() {
+  const auth = useAuth();
   const query = useQuery({
     queryKey: NEEDS_KEY,
     queryFn: () => listNeeds(),
@@ -62,6 +64,16 @@ function NeedsPage() {
           { label: "Compras", to: "/admin/purchases" },
           { label: "O que falta comprar" },
         ]}
+        actions={
+          can(auth, "supply.manage") ? (
+            <Button asChild variant="outline">
+              <Link to="/admin/purchases/new">
+                <Plus aria-hidden="true" />
+                Nova compra
+              </Link>
+            </Button>
+          ) : undefined
+        }
       />
 
       {query.isLoading ? (
@@ -73,10 +85,11 @@ function NeedsPage() {
           action={<Button onClick={() => void query.refetch()}>Tentar novamente</Button>}
         />
       ) : needs.length === 0 ? (
-        <p className="flex items-center gap-2 rounded-2xl border border-cacto/40 bg-cacto/10 p-4 text-sm text-foreground">
-          <CircleCheck className="size-5 shrink-0 text-cacto" aria-hidden="true" />
-          Nada por comprar. Tudo o que tem mínimo está acima dele, ou já está pedido.
-        </p>
+        <EmptyState
+          icon={CircleCheck}
+          title="Nada por comprar"
+          description="Tudo o que tem mínimo está acima dele, ou já foi pedido. Quando alguém marcar um item como «a comprar», ele aparece aqui."
+        />
       ) : (
         <div className="space-y-6">
           {ordered.map((group) => (
@@ -120,7 +133,7 @@ function Group({ group }: { group: { id: string | null; name: string; rows: Need
       toast.error(result.message);
       return;
     }
-    toast.success("Rascunho criado. Reveja as quantidades antes de pedir.");
+    toast.success("Rascunho criado. Revise as quantidades antes de pedir.");
     await queryClient.invalidateQueries({ queryKey: NEEDS_KEY });
     await router.navigate({
       to: "/admin/purchases/$purchaseId",
@@ -134,7 +147,8 @@ function Group({ group }: { group: { id: string | null; name: string; rows: Need
       className="space-y-3 rounded-2xl border border-border bg-card p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-display text-xl text-foreground">
+        <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+          <Store className="size-5 text-argila" aria-hidden="true" />
           {group.id ? (
             <Link
               to="/admin/suppliers/$supplierId"
@@ -150,12 +164,12 @@ function Group({ group }: { group: { id: string | null; name: string; rows: Need
         {canCreate ? (
           <Button type="button" size="sm" disabled={busy} onClick={() => void createPurchase()}>
             <ShoppingBasket aria-hidden="true" />
-            {busy ? "A criar…" : "Criar compra"}
+            {busy ? "Criando…" : "Criar compra"}
           </Button>
         ) : group.id === null ? (
-          <span className="text-xs text-muted-foreground">
-            Associe estes itens a um fornecedor para criar a compra.
-          </span>
+          <InfoTip label="Itens sem fornecedor">
+            Associe estes itens a um fornecedor para poder criar a compra.
+          </InfoTip>
         ) : null}
       </div>
 
@@ -184,7 +198,7 @@ function NeedRow({ need }: { need: Need }) {
       toast.error(result.message);
       return;
     }
-    toast.success("Marca retirada.");
+    toast.success("Marca removida.");
     await queryClient.invalidateQueries({ queryKey: NEEDS_KEY });
   }
 
@@ -200,7 +214,11 @@ function NeedRow({ need }: { need: Need }) {
             {need.name}
           </Link>
           {need.flaggedAt ? (
-            <Badge variant="outline" className="ml-2 border-amarelo/50 bg-amarelo/10">
+            <Badge
+              variant="outline"
+              className="ml-2 gap-1.5 border-amarelo/50 bg-amarelo/10 font-normal"
+            >
+              <ShoppingCart className="size-3" aria-hidden="true" />
               Marcado para comprar
             </Badge>
           ) : null}

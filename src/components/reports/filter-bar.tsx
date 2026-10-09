@@ -65,36 +65,69 @@ export function ReportFilterBar({
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <DatePickerField id="rep-from" label="Desde" required value={value.from} onChange={(from) => set({ from })} />
-        <DatePickerField id="rep-to" label="At? (inclusive)" required value={value.to} onChange={(to) => set({ to })} />
+        <DatePickerField
+          id="rep-from"
+          label="Desde"
+          required
+          value={value.from}
+          onChange={(from) => set({ from })}
+        />
+        <DatePickerField
+          id="rep-to"
+          label="Até (inclusive)"
+          required
+          value={value.to}
+          onChange={(to) => set({ to })}
+        />
 
         {!hideChannel ? (
-          <div className="space-y-1.5">
-            <Label htmlFor="rep-channel">Canal</Label>
-            <Select
-              value={value.channel ?? ALL}
-              onValueChange={(next) => set({ channel: next === ALL ? undefined : next })}
-            >
-              <SelectTrigger id="rep-channel">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={ALL}>Todos os canais</SelectItem>
-                {opts.channels.map((item) => (
-                  <SelectItem key={item.key} value={item.key}>
-                    {item.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+          <SelectField
+            id="rep-channel"
+            label="Canal"
+            value={value.channel ?? ALL}
+            onValueChange={(next) => set({ channel: next === ALL ? undefined : next })}
+            options={[
+              { value: ALL, label: "Todos os canais" },
+              ...opts.channels.map((item) => ({ value: item.key, label: item.name })),
+            ]}
+          />
         ) : null}
 
         {!hideArticleFilters ? (
           <>
-            <SelectField id="rep-offer" label="Oferta" value={value.offer ?? ALL} onValueChange={(next) => set({ offer: next === ALL ? undefined : (next as "authorial" | "custom") })} options={[{ value: ALL, label: "Autoral e personalizada" }, { value: "authorial", label: "Autoral" }, { value: "custom", label: "Personalizada" }]} />
-            <SelectField id="rep-category" label="Categoria" value={value.categoryId ?? ALL} onValueChange={(next) => set({ categoryId: next === ALL ? undefined : next })} options={[{ value: ALL, label: "Todas as categorias" }, ...opts.categories.map((item) => ({ value: item.id, label: item.name }))]} />
-            <SelectField id="rep-collection" label="Cole??o" value={value.collectionId ?? ALL} onValueChange={(next) => set({ collectionId: next === ALL ? undefined : next })} options={[{ value: ALL, label: "Todas as cole??es" }, ...opts.collections.map((item) => ({ value: item.id, label: item.name }))]} />
+            <SelectField
+              id="rep-offer"
+              label="Oferta"
+              value={value.offer ?? ALL}
+              onValueChange={(next) =>
+                set({ offer: next === ALL ? undefined : (next as "authorial" | "custom") })
+              }
+              options={[
+                { value: ALL, label: "Autoral e personalizada" },
+                { value: "authorial", label: "Autoral" },
+                { value: "custom", label: "Personalizada" },
+              ]}
+            />
+            <SelectField
+              id="rep-category"
+              label="Categoria"
+              value={value.categoryId ?? ALL}
+              onValueChange={(next) => set({ categoryId: next === ALL ? undefined : next })}
+              options={[
+                { value: ALL, label: "Todas as categorias" },
+                ...opts.categories.map((item) => ({ value: item.id, label: item.name })),
+              ]}
+            />
+            <SelectField
+              id="rep-collection"
+              label="Coleção"
+              value={value.collectionId ?? ALL}
+              onValueChange={(next) => set({ collectionId: next === ALL ? undefined : next })}
+              options={[
+                { value: ALL, label: "Todas as coleções" },
+                ...opts.collections.map((item) => ({ value: item.id, label: item.name })),
+              ]}
+            />
             <div className="space-y-1.5">
               <Label htmlFor="rep-product">Produto</Label>
               {value.productId ? (
