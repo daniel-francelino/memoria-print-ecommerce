@@ -37,6 +37,7 @@ export const stockColumns = (thumbs: Record<string, string>): DataTableColumn<St
       <RecordCell
         showThumb
         thumbUrl={item.variantId ? thumbs[item.variantId] : undefined}
+        thumbTitle={item.name}
         subtitle={
           item.tracked
             ? `${stockKindLabels[item.kind]} · mínimo ${formatQuantity(item.minQuantity, item.unit)}`

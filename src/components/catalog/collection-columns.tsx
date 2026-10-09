@@ -40,6 +40,7 @@ export const collectionColumns = (
       <RecordCell
         showThumb
         thumbUrl={thumbs[collection.id]}
+        thumbTitle={collection.name}
         subtitle={collection.description}
         truncateSubtitle
       >

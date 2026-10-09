@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { MediaThumb } from "@/components/media/media-thumb";
+import { ZoomableThumb } from "@/components/media/zoomable-thumb";
 
 /**
  * First column of a list: an optional thumbnail, the record's link (any `<Link>` passed as
@@ -11,6 +11,7 @@ export function RecordCell({
   subtitle,
   showThumb = false,
   thumbUrl,
+  thumbTitle,
   truncateSubtitle = false,
 }: {
   children: ReactNode;
@@ -18,6 +19,8 @@ export function RecordCell({
   /** Reserve the thumbnail slot (with a placeholder when the record has no image). */
   showThumb?: boolean;
   thumbUrl?: string | undefined;
+  /** Name shown when the thumbnail is enlarged. */
+  thumbTitle?: string;
   truncateSubtitle?: boolean;
 }) {
   const title = (
@@ -40,7 +43,11 @@ export function RecordCell({
   if (!showThumb) return <div className="min-w-40">{title}</div>;
   return (
     <div className="flex min-w-56 items-center gap-3">
-      <MediaThumb url={thumbUrl} alt="" className="size-12 shrink-0 rounded-md" />
+      <ZoomableThumb
+        url={thumbUrl}
+        title={thumbTitle ?? "registo"}
+        className="size-12 shrink-0 rounded-md"
+      />
       {title}
     </div>
   );

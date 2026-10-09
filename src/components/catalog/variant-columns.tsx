@@ -42,7 +42,12 @@ export const variantColumns = ({
     id: "name",
     label: "Variação",
     cell: (variant) => (
-      <RecordCell showThumb thumbUrl={thumbs[variant.id]} subtitle={variant.sku}>
+      <RecordCell
+        showThumb
+        thumbUrl={thumbs[variant.id]}
+        thumbTitle={`${variant.productName} · ${variant.label}`}
+        subtitle={variant.sku}
+      >
         <Link to="/admin/variants/$variantId" params={{ variantId: variant.id }}>
           {variant.productName} · {variant.label}
         </Link>

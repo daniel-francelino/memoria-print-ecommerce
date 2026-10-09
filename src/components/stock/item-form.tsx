@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { FormError } from "@/components/admin/auth-shell";
 import { SelectField, TextField } from "@/components/admin/form-fields";
 import { InfoTip } from "@/components/admin/info-tip";
-import { MediaThumb } from "@/components/media/media-thumb";
+import { ZoomableThumb } from "@/components/media/zoomable-thumb";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -240,9 +240,10 @@ export function StockItemForm({
       {image ? (
         <div className="grid gap-4 md:grid-cols-12">
           <div className="md:col-span-4">
-            <MediaThumb
+            <ZoomableThumb
               url={image.url}
-              alt=""
+              title={item?.name ?? "item"}
+              buttonClassName="w-full"
               className="aspect-square w-full rounded-lg border border-border"
             />
           </div>

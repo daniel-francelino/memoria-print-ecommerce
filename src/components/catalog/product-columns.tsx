@@ -54,7 +54,7 @@ export const productColumns = (
     sortable: true,
     label: "Produto",
     cell: (product) => (
-      <RecordCell showThumb thumbUrl={thumbs[product.id]}>
+      <RecordCell showThumb thumbUrl={thumbs[product.id]} thumbTitle={product.name}>
         <Link to="/admin/products/$productId" params={{ productId: product.id }}>
           {product.name}
         </Link>
