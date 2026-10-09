@@ -1,9 +1,12 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { Store } from "lucide-react";
+import { Check, CircleOff, Store } from "lucide-react";
+import { useState } from "react";
 
 import { DataTable } from "@/components/admin/data-table";
+import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { EditorSheet } from "@/components/admin/editor-sheet";
+import { ListFilters } from "@/components/admin/list-filters";
 import { ListHeaderActions } from "@/components/admin/list-header-actions";
 import { ListToolbar } from "@/components/admin/list-content";
 import { PageHeader } from "@/components/admin/page-header";
@@ -17,13 +20,21 @@ import {
 import { SupplierForm } from "@/components/suppliers/supplier-form";
 import { useEditorSheet } from "@/hooks/use-editor-sheet";
 import { useListState } from "@/hooks/use-list-state";
+import { useServerAction } from "@/hooks/use-server-action";
 import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
 import { useAuth } from "@/lib/auth/use-auth";
 import { listTableProps, rowActionsFor } from "@/lib/list-table";
-import { listSuppliers } from "@/lib/purchases/suppliers.functions";
-import type { SupplierListItem } from "@/lib/purchases/types";
+import { sortRequest } from "@/lib/list-sort";
+import { listSuppliers, setSupplierStatus } from "@/lib/purchases/suppliers.functions";
+import {
+  supplierKindLabels,
+  SupplierStatus,
+  type SupplierKind,
+  type SupplierListItem,
+} from "@/lib/purchases/types";
+import { ALL } from "@/lib/enums";
 
 export const Route = createFileRoute("/admin/_app/suppliers/")({
   head: adminHead("Fornecedores"),
@@ -33,10 +44,14 @@ export const Route = createFileRoute("/admin/_app/suppliers/")({
 
 function SuppliersPage() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const auth = useAuth();
   const canManage = can(auth, "supply.manage");
+  const action = useServerAction();
 
   const list = useListState<SupplierTab>("active");
+  const [kind, setKind] = useState<SupplierKind | typeof ALL>(ALL);
+  const [deactivating, setDeactivating] = useState<SupplierListItem | null>(null);
   // A new supplier opens its own page, where its items are added.
   const sheet = useEditorSheet<SupplierListItem>(["suppliers"], {
     onCreated: (id) =>
@@ -44,7 +59,7 @@ function SuppliersPage() {
   });
 
   const query = useQuery({
-    queryKey: ["suppliers", list.status, list.debouncedSearch, list.page],
+    queryKey: ["suppliers", list.status, kind, list.debouncedSearch, list.page, list.sort],
     queryFn: () =>
       listSuppliers({
         data: {
@@ -52,11 +67,51 @@ function SuppliersPage() {
           pageSize: SUPPLIER_PAGE_SIZE,
           status: list.status,
           search: list.debouncedSearch || undefined,
+          ...(kind !== ALL ? { kind } : {}),
+          ...sortRequest(list.sort),
         },
       }),
     placeholderData: keepPreviousData,
   });
   const table = listTableProps({ query, list, pageSize: SUPPLIER_PAGE_SIZE });
+
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ["suppliers"] });
+  const baseActions = rowActionsFor<SupplierListItem>({
+    onEdit: (supplier) =>
+      void router.navigate({
+        to: "/admin/suppliers/$supplierId",
+        params: { supplierId: supplier.id },
+      }),
+  });
+  // Make inactive (it leaves the new purchases) or active again, without opening the record.
+  const actions = (supplier: SupplierListItem) => [
+    ...(baseActions?.(supplier) ?? []),
+    ...(canManage
+      ? [
+          supplier.status === SupplierStatus.Inactive
+            ? {
+                id: "activate",
+                label: "Reativar",
+                icon: Check,
+                onSelect: () =>
+                  void action.run(
+                    () =>
+                      setSupplierStatus({
+                        data: { id: supplier.id, status: SupplierStatus.Active },
+                      }),
+                    { success: "Fornecedor reativado.", after: refresh },
+                  ),
+              }
+            : {
+                id: "deactivate",
+                label: "Inativar",
+                icon: CircleOff,
+                destructive: true,
+                onSelect: () => setDeactivating(supplier),
+              },
+        ]
+      : []),
+  ];
 
   return (
     <div className="space-y-6">
@@ -83,7 +138,30 @@ function SuppliersPage() {
         onStatusChange={list.setStatus}
         search={list.search}
         onSearchChange={list.setSearch}
-        placeholder="Pesquisar por nome, contacto ou email"
+        placeholder="Pesquisar por nome, contato ou email"
+        extra={
+          <ListFilters
+            groups={[
+              {
+                id: "kind",
+                label: "Tipo",
+                value: kind,
+                defaultValue: ALL,
+                options: [
+                  { value: ALL, label: "Todos os tipos" },
+                  ...(Object.keys(supplierKindLabels) as SupplierKind[]).map((item) => ({
+                    value: item,
+                    label: supplierKindLabels[item],
+                  })),
+                ],
+                onChange: (value) => {
+                  setKind(value as SupplierKind | typeof ALL);
+                  list.setPage(1);
+                },
+              },
+            ]}
+          />
+        }
       />
 
       <DataTable
@@ -92,13 +170,7 @@ function SuppliersPage() {
         columns={supplierColumns}
         rowKey={(supplier) => supplier.id}
         rowLabel={(supplier) => supplier.name}
-        actions={rowActionsFor<SupplierListItem>({
-          onEdit: (supplier) =>
-            void router.navigate({
-              to: "/admin/suppliers/$supplierId",
-              params: { supplierId: supplier.id },
-            }),
-        })}
+        actions={actions}
         empty={
           <SearchableEmptyState
             icon={Store}
@@ -108,6 +180,32 @@ function SuppliersPage() {
             emptyDescription="Registe a gráfica, a papelaria ou a loja a quem compra. Só o nome é obrigatório."
             noResultsDescription="Tente outro nome ou contacto, ou outro separador."
           />
+        }
+      />
+
+      <ConfirmDialog
+        open={deactivating !== null}
+        onOpenChange={(open) => !open && setDeactivating(null)}
+        destructive
+        busy={action.busy}
+        title="Inativar fornecedor?"
+        description={
+          <p>
+            «{deactivating?.name}» deixa de aparecer em compras novas. As compras e despesas já
+            registradas continuam como estão.
+          </p>
+        }
+        confirmLabel="Inativar"
+        onConfirm={() =>
+          deactivating
+            ? action.run(
+                () =>
+                  setSupplierStatus({
+                    data: { id: deactivating.id, status: SupplierStatus.Inactive },
+                  }),
+                { success: "Fornecedor inativado.", after: refresh },
+              )
+            : false
         }
       />
 

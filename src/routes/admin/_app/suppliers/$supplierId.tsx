@@ -1,7 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
+import { Plus, ShoppingBasket } from "lucide-react";
 
 import { ActiveStatusBadge } from "@/components/admin/active-status-badge";
+import { EmptyState } from "@/components/admin/empty-state";
 import { PageHeader } from "@/components/admin/page-header";
 import { RecordUnavailable } from "@/components/admin/record-unavailable";
 import { ListSkeleton, PageSkeleton } from "@/components/admin/skeletons";
@@ -9,6 +11,7 @@ import { PurchaseStatusBadge } from "@/components/purchases/purchase-status-badg
 import { SupplierForm } from "@/components/suppliers/supplier-form";
 import { SupplierItemsSection } from "@/components/suppliers/supplier-items-section";
 import { SupplierStatusActions } from "@/components/suppliers/supplier-status-actions";
+import { Button } from "@/components/ui/button";
 import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
@@ -80,6 +83,7 @@ const rowClass =
 
 /** The latest purchases from this supplier: the history by supplier. */
 function Purchases({ supplierId }: { supplierId: string }) {
+  const auth = useAuth();
   const { data, isLoading } = useQuery({
     queryKey: ["purchases", "supplier", supplierId],
     queryFn: () =>
@@ -93,7 +97,11 @@ function Purchases({ supplierId }: { supplierId: string }) {
       aria-labelledby="supplier-purchases"
       className="space-y-3 rounded-2xl border border-border bg-card p-5"
     >
-      <h2 id="supplier-purchases" className="font-display text-xl text-foreground">
+      <h2
+        id="supplier-purchases"
+        className="flex items-center gap-2 font-display text-xl text-foreground"
+      >
+        <ShoppingBasket className="size-5 text-argila" aria-hidden="true" />
         Compras
       </h2>
       {isLoading ? (
@@ -103,7 +111,21 @@ function Purchases({ supplierId }: { supplierId: string }) {
           {data?.message ?? "Não foi possível carregar as compras."}
         </p>
       ) : data.rows.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Ainda não há compras a este fornecedor.</p>
+        <EmptyState
+          icon={ShoppingBasket}
+          title="Nenhuma compra a este fornecedor"
+          description="As compras pedidas a este fornecedor aparecem aqui, com o estado de cada uma."
+          action={
+            can(auth, "supply.manage") ? (
+              <Button asChild>
+                <Link to="/admin/purchases/new" search={{ supplier: supplierId }}>
+                  <Plus aria-hidden="true" />
+                  Nova compra
+                </Link>
+              </Button>
+            ) : undefined
+          }
+        />
       ) : (
         <ul className="space-y-2">
           {data.rows.map((purchase) => (

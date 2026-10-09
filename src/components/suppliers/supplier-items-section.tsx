@@ -1,13 +1,15 @@
 import { useRouter } from "@tanstack/react-router";
-import { Pencil, Plus, Star, Trash2 } from "lucide-react";
+import { Boxes, CircleOff, Pencil, PackageSearch, Plus, Save, Star, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { Field, FormError } from "@/components/admin/auth-shell";
+import { FormError } from "@/components/admin/auth-shell";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
-import { MoneyField, NumberField } from "@/components/admin/form-fields";
+import { EmptyState } from "@/components/admin/empty-state";
+import { MoneyField, NumberField, TextField } from "@/components/admin/form-fields";
 import { IconButton } from "@/components/admin/icon-button";
 import { StockItemPicker } from "@/components/purchases/stock-item-picker";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -48,8 +50,11 @@ export function SupplierItemsSection({
       className="space-y-3 rounded-2xl border border-border bg-card p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="supplier-items" className="font-display text-xl text-foreground">
-          O que vende
+        <h2
+          id="supplier-items"
+          className="flex items-center gap-2 font-display text-xl text-foreground"
+        >
+          <Boxes className="size-5 text-argila" aria-hidden="true" />O que vende
         </h2>
         {canManage ? (
           <Button type="button" variant="outline" size="sm" onClick={() => setEditing("new")}>
@@ -60,10 +65,19 @@ export function SupplierItemsSection({
       </div>
 
       {items.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          Ainda não há artigos. Acrescente o que compra a este fornecedor, com o preço e a unidade
-          em que vende (por exemplo, «resma de 500 folhas»).
-        </p>
+        <EmptyState
+          icon={PackageSearch}
+          title="Nenhum artigo ainda"
+          description="Acrescente o que compra a este fornecedor, com o preço e a unidade em que ele vende (por exemplo, «resma de 500 folhas»)."
+          action={
+            canManage ? (
+              <Button type="button" onClick={() => setEditing("new")}>
+                <Plus aria-hidden="true" />
+                Acrescentar artigo
+              </Button>
+            ) : undefined
+          }
+        />
       ) : (
         <ul className="divide-y divide-border">
           {items.map((item) => (
@@ -72,12 +86,22 @@ export function SupplierItemsSection({
                 <p className="font-medium text-foreground">
                   {item.name}
                   {item.preferred ? (
-                    <span className="ml-2 inline-flex items-center gap-1 text-xs font-normal text-argila">
-                      <Star className="size-3" aria-hidden="true" /> Preferido
-                    </span>
+                    <Badge
+                      variant="outline"
+                      className="ml-2 gap-1.5 border-argila/40 bg-argila/10 font-normal text-argila"
+                    >
+                      <Star className="size-3" aria-hidden="true" />
+                      Preferido
+                    </Badge>
                   ) : null}
                   {item.status === SupplierStatus.Inactive ? (
-                    <span className="ml-2 text-xs font-normal text-muted-foreground">Inativo</span>
+                    <Badge
+                      variant="outline"
+                      className="ml-2 gap-1.5 border-border bg-muted font-normal text-muted-foreground"
+                    >
+                      <CircleOff className="size-3" aria-hidden="true" />
+                      Inativo
+                    </Badge>
                   ) : null}
                 </p>
                 <p className="text-sm text-muted-foreground">
@@ -204,7 +228,7 @@ function ItemDialog({
       (data) =>
         saveSupplierItem({ data: { ...data, supplierId, ...(item ? { id: item.id } : {}) } }),
       async () => {
-        toast.success("Artigo guardado.");
+        toast.success("Artigo salvo.");
         await onSaved();
       },
     );
@@ -251,6 +275,11 @@ function ItemDialog({
                     size="sm"
                     onClick={() => setPicking(true)}
                   >
+                    {stockItem ? (
+                      <Pencil aria-hidden="true" />
+                    ) : (
+                      <PackageSearch aria-hidden="true" />
+                    )}
                     {stockItem ? "Mudar" : "Escolher item"}
                   </Button>
                   {stockItem ? (
@@ -263,6 +292,7 @@ function ItemDialog({
                         setPreferred(false);
                       }}
                     >
+                      <X aria-hidden="true" />
                       Retirar
                     </Button>
                   ) : null}
@@ -270,41 +300,50 @@ function ItemDialog({
               )}
             </div>
 
-            <Field
+            <TextField
               id="si-name"
               label="Nome neste fornecedor"
               required
               error={form.errors["name"]}
               value={name}
               maxLength={160}
-              onChange={(event) => setName(event.target.value)}
+              onValueChange={setName}
             />
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field
+              <TextField
                 id="si-code"
                 label="Código do fornecedor"
                 value={code}
-                onChange={(event) => setCode(event.target.value)}
+                onValueChange={setCode}
               />
-              <Field
+              <TextField
                 id="si-url"
-                label="Ligação"
-                hint="Página do produto, opcional."
+                label="Link"
+                placeholder="https://"
+                tip={{ label: "Sobre o link", content: "Opcional. A página do produto." }}
                 value={url}
-                onChange={(event) => setUrl(event.target.value)}
+                onValueChange={(value) => setUrl(value.replace(/\s/g, ""))}
               />
-              <Field
+              <TextField
                 id="si-unit"
                 label="Unidade de compra"
-                hint="Por exemplo: resma, caixa, rolo."
+                placeholder="resma"
+                tip={{
+                  label: "Sobre a unidade de compra",
+                  content: "Como o fornecedor vende: resma, caixa, rolo.",
+                }}
                 error={form.errors["unitLabel"]}
                 value={unitLabel}
-                onChange={(event) => setUnitLabel(event.target.value)}
+                onValueChange={setUnitLabel}
               />
               <NumberField
                 id="si-factor"
-                label="Unidades de stock em cada"
-                hint="Uma resma de 500 folhas → 500."
+                label="Unidades de estoque em cada"
+                tip={{
+                  label: "Sobre as unidades de estoque",
+                  content:
+                    "Quantas unidades do estoque vêm em cada unidade de compra. Uma resma de 500 folhas → 500.",
+                }}
                 error={form.errors["unitFactor"]}
                 value={factor}
                 onValueChange={setFactor}
@@ -312,7 +351,10 @@ function ItemDialog({
               <MoneyField
                 id="si-price"
                 label="Preço por unidade de compra (€)"
-                hint="Montante final, com IVA."
+                tip={{
+                  label: "Sobre o preço",
+                  content: "Montante final, com IVA.",
+                }}
                 error={form.errors["priceCents"]}
                 value={price}
                 onValueChange={setPrice}
@@ -356,10 +398,12 @@ function ItemDialog({
 
         <DialogFooter>
           <Button type="button" variant="outline" disabled={form.busy} onClick={onClose}>
+            <X aria-hidden="true" />
             Cancelar
           </Button>
           <Button type="submit" form="supplier-item-form" disabled={form.busy}>
-            {form.busy ? "A salvar…" : "Salvar"}
+            <Save aria-hidden="true" />
+            {form.busy ? "Salvando…" : "Salvar"}
           </Button>
         </DialogFooter>
       </DialogContent>

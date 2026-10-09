@@ -1,8 +1,20 @@
 import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
-import { Undo2 } from "lucide-react";
+import {
+  Ban,
+  CircleCheck,
+  Hourglass,
+  PackageCheck,
+  PencilLine,
+  Receipt,
+  ShoppingBasket,
+  TriangleAlert,
+  Undo2,
+  type LucideIcon,
+} from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { EmptyState } from "@/components/admin/empty-state";
 import { IconButton } from "@/components/admin/icon-button";
 import { PageHeader } from "@/components/admin/page-header";
 import { RecordUnavailable } from "@/components/admin/record-unavailable";
@@ -133,7 +145,11 @@ function Summary({ purchase }: { purchase: PurchaseDetail }) {
 function Lines({ purchase }: { purchase: PurchaseDetail }) {
   return (
     <section aria-labelledby="purchase-lines" className="space-y-3">
-      <h2 id="purchase-lines" className="font-display text-xl text-foreground">
+      <h2
+        id="purchase-lines"
+        className="flex items-center gap-2 font-display text-xl text-foreground"
+      >
+        <ShoppingBasket className="size-5 text-argila" aria-hidden="true" />
         Linhas
       </h2>
       <ul className="space-y-2">
@@ -171,11 +187,33 @@ function Lines({ purchase }: { purchase: PurchaseDetail }) {
                 <span>
                   Chegaram {qty(line.received)} de {qty(line.quantity)} {line.unitLabel}
                 </span>
-                {open > 0 ? <Badge variant="outline">Faltam {qty(open)}</Badge> : null}
-                {line.cancelled > 0 ? (
-                  <Badge variant="outline">Cancelados {qty(line.cancelled)}</Badge>
+                {open > 0 ? (
+                  <Badge
+                    variant="outline"
+                    className="gap-1.5 border-amarelo/50 bg-amarelo/10 text-foreground"
+                  >
+                    <Hourglass className="size-3" aria-hidden="true" />
+                    Faltam {qty(open)}
+                  </Badge>
                 ) : null}
-                {over ? <Badge variant="outline">Recebido a mais</Badge> : null}
+                {line.cancelled > 0 ? (
+                  <Badge
+                    variant="outline"
+                    className="gap-1.5 border-terracota/40 bg-terracota/10 text-terracota-escura"
+                  >
+                    <Ban className="size-3" aria-hidden="true" />
+                    Cancelados {qty(line.cancelled)}
+                  </Badge>
+                ) : null}
+                {over ? (
+                  <Badge
+                    variant="outline"
+                    className="gap-1.5 border-amarelo/50 bg-amarelo/10 text-foreground"
+                  >
+                    <TriangleAlert className="size-3" aria-hidden="true" />
+                    Recebido a mais
+                  </Badge>
+                ) : null}
               </div>
             </li>
           );
@@ -195,11 +233,19 @@ function Receipts({ purchase }: { purchase: PurchaseDetail }) {
       aria-labelledby="purchase-receipts"
       className="space-y-3 rounded-2xl border border-border bg-card p-5"
     >
-      <h2 id="purchase-receipts" className="font-display text-xl text-foreground">
-        Receções
+      <h2
+        id="purchase-receipts"
+        className="flex items-center gap-2 font-display text-xl text-foreground"
+      >
+        <PackageCheck className="size-5 text-argila" aria-hidden="true" />
+        Recebimentos
       </h2>
       {purchase.receipts.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Ainda não chegou nada.</p>
+        <EmptyState
+          icon={PackageCheck}
+          title="Ainda não chegou nada"
+          description="Quando o material chegar, registre o recebimento: o que for item de estoque com contagem entra no estoque."
+        />
       ) : (
         <ul className="space-y-3">
           {purchase.receipts.map((receipt) => (
@@ -211,7 +257,11 @@ function Receipts({ purchase }: { purchase: PurchaseDetail }) {
                 <p className="font-medium text-foreground">
                   {formatDate(receipt.receivedOn)}
                   {receipt.reversed ? (
-                    <Badge variant="outline" className="ml-2">
+                    <Badge
+                      variant="outline"
+                      className="ml-2 gap-1.5 border-border bg-muted text-muted-foreground"
+                    >
+                      <Undo2 className="size-3" aria-hidden="true" />
                       Estornada
                     </Badge>
                   ) : null}
@@ -245,21 +295,21 @@ function Receipts({ purchase }: { purchase: PurchaseDetail }) {
       <ReasonDialog
         open={reversing !== null}
         onOpenChange={(open) => !open && setReversing(null)}
-        title="Estornar receção?"
+        title="Estornar recebimento?"
         description={
           <p>
             O material desta receção sai do stock outra vez. Só é possível se ainda houver
             quantidade disponível.
           </p>
         }
-        confirmLabel="Estornar receção"
+        confirmLabel="Estornar recebimento"
         onSubmit={async (reason) => {
           if (!reversing) return "Receção não encontrada.";
           const result = await reversePurchaseReceipt({
             data: { receiptId: reversing.id, reason },
           });
           if (!result.ok) return result.message;
-          toast.success("Receção estornada.");
+          toast.success("Recebimento estornado.");
           setReversing(null);
           await router.invalidate();
           return null;
@@ -272,13 +322,25 @@ function Receipts({ purchase }: { purchase: PurchaseDetail }) {
 function Invoices({ purchase }: { purchase: PurchaseDetail }) {
   if (purchase.invoices.length === 0) return null;
   const labels = { draft: "Rascunho", confirmed: "Confirmada", voided: "Anulada" } as const;
+  const styles: Record<keyof typeof labels, { icon: LucideIcon; className: string }> = {
+    draft: { icon: PencilLine, className: "border-border bg-muted text-muted-foreground" },
+    confirmed: { icon: CircleCheck, className: "border-cacto/40 bg-cacto/10 text-cacto" },
+    voided: {
+      icon: Ban,
+      className: "border-terracota/40 bg-terracota/10 text-terracota-escura",
+    },
+  };
   return (
     <section
       aria-labelledby="purchase-invoices"
       className="space-y-3 rounded-2xl border border-border bg-card p-5"
     >
-      <h2 id="purchase-invoices" className="font-display text-xl text-foreground">
-        Faturas registadas
+      <h2
+        id="purchase-invoices"
+        className="flex items-center gap-2 font-display text-xl text-foreground"
+      >
+        <Receipt className="size-5 text-argila" aria-hidden="true" />
+        Faturas registradas
       </h2>
       <ul className="space-y-2">
         {purchase.invoices.map((invoice) => (
@@ -291,7 +353,13 @@ function Invoices({ purchase }: { purchase: PurchaseDetail }) {
               <span className="text-foreground">{invoice.description}</span>
               <span className="flex items-center gap-2">
                 <span className="text-foreground">{formatMoney(invoice.amountCents)}</span>
-                <Badge variant="outline">{labels[invoice.status]}</Badge>
+                <Badge variant="outline" className={`gap-1.5 ${styles[invoice.status].className}`}>
+                  {(() => {
+                    const Icon = styles[invoice.status].icon;
+                    return <Icon className="size-3" aria-hidden="true" />;
+                  })()}
+                  {labels[invoice.status]}
+                </Badge>
               </span>
             </Link>
           </li>

@@ -1,14 +1,13 @@
 import { Link } from "@tanstack/react-router";
+import { Clock, Truck } from "lucide-react";
 
 import { ActiveStatusBadge } from "@/components/admin/active-status-badge";
 import type { DataTableColumn } from "@/components/admin/data-table";
 import { RecordCell } from "@/components/admin/record-cell";
-import {
-  supplierKindLabels,
-  supplierStatusLabels,
-  type SupplierListItem,
-  SupplierStatus,
-} from "@/lib/purchases/types";
+import { SupplierKindBadge } from "@/components/suppliers/supplier-kind-badge";
+import { Badge } from "@/components/ui/badge";
+import { formatPhone } from "@/lib/phone";
+import { supplierStatusLabels, type SupplierListItem, SupplierStatus } from "@/lib/purchases/types";
 import { ALL } from "@/lib/enums";
 
 export const SUPPLIER_PAGE_SIZE = 10;
@@ -24,10 +23,14 @@ export const supplierTabs: { value: SupplierTab; label: string }[] = [
 export const supplierColumns: DataTableColumn<SupplierListItem>[] = [
   {
     id: "name",
+    sortable: true,
     label: "Fornecedor",
     cell: (supplier) => (
       <RecordCell
-        subtitle={[supplier.email, supplier.phone].filter(Boolean).join(" · ") || "Sem contactos"}
+        subtitle={
+          [supplier.email, formatPhone(supplier.phone)].filter(Boolean).join(" · ") ||
+          "Sem contatos"
+        }
         truncateSubtitle
       >
         <Link to="/admin/suppliers/$supplierId" params={{ supplierId: supplier.id }}>
@@ -36,16 +39,38 @@ export const supplierColumns: DataTableColumn<SupplierListItem>[] = [
       </RecordCell>
     ),
   },
-  { id: "kind", label: "Tipo", cell: (supplier) => supplierKindLabels[supplier.kind] },
+  {
+    id: "kind",
+    sortable: true,
+    label: "Tipo",
+    cell: (supplier) => <SupplierKindBadge kind={supplier.kind} />,
+  },
   {
     id: "lead",
+    sortable: true,
     label: "Prazo habitual",
-    cell: (supplier) => (supplier.leadTimeDays === null ? "—" : `${supplier.leadTimeDays} dias`),
+    cell: (supplier) =>
+      supplier.leadTimeDays === null ? (
+        "—"
+      ) : (
+        <span className="flex items-center gap-1.5">
+          <Clock className="size-3.5 shrink-0 text-argila" aria-hidden="true" />
+          {supplier.leadTimeDays} dias
+        </span>
+      ),
   },
   {
     id: "open",
     label: "Compras a chegar",
-    cell: (supplier) => (supplier.openPurchases > 0 ? supplier.openPurchases : "—"),
+    cell: (supplier) =>
+      supplier.openPurchases > 0 ? (
+        <Badge variant="outline" className="gap-1.5 border-azul/40 bg-azul/10 text-azul">
+          <Truck className="size-3" aria-hidden="true" />
+          {supplier.openPurchases}
+        </Badge>
+      ) : (
+        "—"
+      ),
   },
   {
     id: "status",

@@ -1,7 +1,15 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import { requireActionServer } from "@/lib/auth/server-guards";
-import { cleanSearch, denied, fail, rangeOf, type Page, type Result } from "@/lib/server-utils";
+import {
+  applySort,
+  cleanSearch,
+  denied,
+  fail,
+  rangeOf,
+  type Page,
+  type Result,
+} from "@/lib/server-utils";
 
 import {
   listSuppliersSchema,
@@ -83,10 +91,12 @@ export const listSuppliers = createServerFn({ method: "GET" })
     let query = caller.supabase
       .from("suppliers")
       .select("id, name, kind, email, phone, lead_time_days, status", { count: "exact" })
-      .order("name")
-      .order("id")
       .range(from, to);
+    query = applySort(query, data, { name: "name", kind: "kind", lead: "lead_time_days" })
+      .order("name")
+      .order("id");
     if (data.status !== ALL) query = query.eq("status", data.status);
+    if (data.kind) query = query.eq("kind", data.kind);
     const search = cleanSearch(data.search);
     if (search)
       query = query.or(

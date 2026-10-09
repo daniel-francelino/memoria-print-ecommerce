@@ -1,4 +1,5 @@
 import { useRouter } from "@tanstack/react-router";
+import { PackageCheck, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -90,7 +91,7 @@ export function ReceiveDialog({
       setError(result.message);
       return;
     }
-    toast.success("Receção registada.");
+    toast.success("Recebimento registrado.");
     setAttempt(crypto.randomUUID());
     onOpenChange(false);
     await router.invalidate();
@@ -100,7 +101,7 @@ export function ReceiveDialog({
     <Dialog open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Registar o que chegou</DialogTitle>
+          <DialogTitle>Registrar o que chegou</DialogTitle>
           <DialogDescription>
             Indique a quantidade recebida de cada linha. O que for item de stock com contagem entra
             no stock; deixe a 0 o que ainda não chegou.
@@ -110,7 +111,7 @@ export function ReceiveDialog({
         <div className="space-y-4">
           <DatePickerField
             id="receipt-date"
-            label="Data de receção"
+            label="Data do recebimento"
             required
             value={receivedOn}
             onChange={setReceivedOn}
@@ -185,10 +186,12 @@ export function ReceiveDialog({
             disabled={busy}
             onClick={() => onOpenChange(false)}
           >
+            <X aria-hidden="true" />
             Cancelar
           </Button>
           <Button type="button" disabled={busy} onClick={() => void submit()}>
-            {busy ? "A registar…" : "Confirmar receção"}
+            <PackageCheck aria-hidden="true" />
+            {busy ? "Registrando…" : "Confirmar recebimento"}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,7 +1,9 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { Search } from "lucide-react";
+import { PackageSearch, Search } from "lucide-react";
 import { useState } from "react";
 
+import { EmptyState } from "@/components/admin/empty-state";
+import { ListSkeleton } from "@/components/admin/skeletons";
 import { Input } from "@/components/ui/input";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { formatMoney } from "@/lib/format";
@@ -50,17 +52,17 @@ export function StockItemPicker({
       </div>
 
       {query.isLoading ? (
-        <p className="text-sm text-muted-foreground" role="status">
-          A procurar…
-        </p>
+        <ListSkeleton rows={3} height="h-16" />
       ) : query.data && !query.data.ok ? (
         <p className="text-sm text-destructive" role="alert">
           {query.data.message}
         </p>
       ) : items.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          Nenhum item encontrado. Crie-o primeiro em Stock, ou use uma linha livre.
-        </p>
+        <EmptyState
+          icon={PackageSearch}
+          title="Nenhum item encontrado"
+          description="Crie o item primeiro em Estoque, ou use uma linha livre."
+        />
       ) : (
         <ul className="max-h-72 space-y-2 overflow-y-auto">
           {items.map((item) => {

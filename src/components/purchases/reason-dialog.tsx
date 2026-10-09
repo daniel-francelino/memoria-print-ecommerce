@@ -1,3 +1,4 @@
+import { ArrowLeft, Ban } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { FormError } from "@/components/admin/auth-shell";
@@ -77,10 +78,12 @@ export function ReasonDialog({
             disabled={busy}
             onClick={() => onOpenChange(false)}
           >
+            <ArrowLeft aria-hidden="true" />
             Voltar
           </Button>
           <Button type="button" variant="destructive" disabled={busy} onClick={() => void submit()}>
-            {busy ? "A guardar…" : confirmLabel}
+            <Ban aria-hidden="true" />
+            {busy ? "Processando…" : confirmLabel}
           </Button>
         </DialogFooter>
       </DialogContent>

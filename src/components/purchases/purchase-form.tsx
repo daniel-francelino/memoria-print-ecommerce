@@ -1,16 +1,19 @@
 import { useRouter } from "@tanstack/react-router";
-import { PackagePlus, PenLine, Save, Send, Trash2 } from "lucide-react";
+import { PackagePlus, PenLine, Save, Send, ShoppingBasket, Trash2 } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
-import { Field, FormError } from "@/components/admin/auth-shell";
+import { FormError } from "@/components/admin/auth-shell";
+import { EmptyState } from "@/components/admin/empty-state";
 import {
   MoneyField,
   NumberField,
   SelectField,
   TextAreaField,
+  TextField,
 } from "@/components/admin/form-fields";
 import { IconButton } from "@/components/admin/icon-button";
+import { InfoTip } from "@/components/admin/info-tip";
 import { StockItemPicker } from "@/components/purchases/stock-item-picker";
 import { Button } from "@/components/ui/button";
 import { DatePickerField } from "@/components/ui/date-picker-field";
@@ -196,7 +199,7 @@ export function PurchaseForm({
       },
       (data) => savePurchase({ data }),
       async (result) => {
-        toast.success(order ? "Compra pedida." : "Rascunho guardado.");
+        toast.success(order ? "Compra pedida." : "Rascunho salvo.");
         bypassUnsavedGuard();
         if (purchase) {
           await router.invalidate();
@@ -217,7 +220,7 @@ export function PurchaseForm({
       { ...payload(), receivedOn, idempotencyKey },
       (data) => createReceivedPurchase({ data }),
       async (result) => {
-        toast.success("Compra registada e material recebido.");
+        toast.success("Compra registrada e material recebido.");
         bypassUnsavedGuard();
         await router.navigate({
           to: "/admin/purchases/$purchaseId",
@@ -279,11 +282,13 @@ export function PurchaseForm({
               <DatePickerField
                 id="purchase-expected"
                 label="Chegada prevista"
-                hint={
-                  supplier?.leadTimeDays != null
-                    ? `Prazo habitual deste fornecedor: ${supplier.leadTimeDays} dias.`
-                    : "Deixe vazio se ainda não souber: aparece como «Data por confirmar»."
-                }
+                tip={{
+                  label: "Sobre a chegada prevista",
+                  content:
+                    supplier?.leadTimeDays != null
+                      ? `Prazo habitual deste fornecedor: ${supplier.leadTimeDays} dias. Deixe vazio se ainda não souber: aparece como «Data por confirmar».`
+                      : "Deixe vazio se ainda não souber: aparece como «Data por confirmar».",
+                }}
                 clearable
                 value={expectedOn}
                 onChange={setExpectedOn}
@@ -301,21 +306,27 @@ export function PurchaseForm({
                 ...Object.entries(placedViaLabels).map(([value, label]) => ({ value, label })),
               ]}
             />
-            <Field
+            <TextField
               id="purchase-ref"
               label="Referência do fornecedor"
-              hint="Número do pedido, da fatura ou da encomenda online."
+              tip={{
+                label: "Sobre a referência",
+                content: "Número do pedido, da fatura ou da encomenda online.",
+              }}
               value={reference}
               maxLength={120}
-              onChange={(event) => setReference(event.target.value)}
+              onValueChange={setReference}
             />
           </div>
         </fieldset>
 
         <section aria-labelledby="purchase-lines" className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="purchase-lines" className="font-display text-xl text-foreground">
-              O que se compra
+            <h2
+              id="purchase-lines"
+              className="flex items-center gap-2 font-display text-xl text-foreground"
+            >
+              <ShoppingBasket className="size-5 text-argila" aria-hidden="true" />O que se compra
             </h2>
             <div className="flex flex-wrap gap-2">
               <Button
@@ -356,10 +367,11 @@ export function PurchaseForm({
           </div>
 
           {lines.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground">
-              Acrescente o que vai comprar. Uma linha livre serve para o que não se conta no stock
-              (fita-cola, cartões de visita…).
-            </p>
+            <EmptyState
+              icon={ShoppingBasket}
+              title="Nenhum artigo na compra"
+              description="Acrescente o que vai comprar. Uma linha livre serve para o que não se conta no estoque (fita adesiva, cartões de visita…)."
+            />
           ) : (
             <ul className="space-y-3">
               {lines.map((line, index) => (
@@ -372,13 +384,13 @@ export function PurchaseForm({
                       Linha {index + 1}
                       {line.stockItemId ? " · item de stock" : " · linha livre"}
                     </p>
-                    <Field
+                    <TextField
                       id={`line-${line.key}`}
                       label="Descrição"
                       value={line.description}
                       maxLength={200}
                       disabled={disabled}
-                      onChange={(event) => patchLine(line.key, { description: event.target.value })}
+                      onValueChange={(value) => patchLine(line.key, { description: value })}
                     />
                   </div>
                   <NumberField
@@ -421,8 +433,8 @@ export function PurchaseForm({
           <legend className="sr-only">Portes e notas</legend>
           <MoneyField
             id="purchase-shipping"
-            label="Portes (€)"
-            hint="Montante final, com IVA."
+            label="Frete (€)"
+            tip={{ label: "Sobre o frete", content: "Montante final, com IVA." }}
             error={form.errors["shippingCents"]}
             value={shipping}
             disabled={disabled}
@@ -441,10 +453,13 @@ export function PurchaseForm({
           </div>
         </fieldset>
 
-        <p className="text-sm text-foreground">
+        <p className="flex items-center gap-1.5 text-sm text-foreground">
           Total {received ? "" : "previsto "}
-          <strong>{formatMoney(total)}</strong>. Os preços são montantes finais; o valor só conta
-          nas contas quando a fatura é registada como despesa.
+          <strong>{formatMoney(total)}</strong>
+          <InfoTip label="Sobre o total">
+            Os preços são montantes finais; o valor só conta nas contas quando a fatura é registrada
+            como despesa.
+          </InfoTip>
         </p>
 
         <FormError message={form.error} />
@@ -453,13 +468,13 @@ export function PurchaseForm({
           {received ? (
             <Button type="submit" disabled={disabled}>
               <Save aria-hidden="true" />
-              {form.busy ? "A registar…" : "Registar compra recebida"}
+              {form.busy ? "Registrando…" : "Registrar compra recebida"}
             </Button>
           ) : (
             <>
               <Button type="submit" variant="outline" disabled={disabled}>
                 <Save aria-hidden="true" />
-                {form.busy ? "A salvar…" : "Salvar rascunho"}
+                {form.busy ? "Salvando…" : "Salvar rascunho"}
               </Button>
               {canOrder ? (
                 <Button type="button" disabled={disabled} onClick={() => save(true)}>

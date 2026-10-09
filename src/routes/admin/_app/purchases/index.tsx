@@ -1,6 +1,6 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
-import { PackageCheck, PackageSearch, ShoppingBasket } from "lucide-react";
+import { Ban, PackageCheck, PackageSearch, Send, ShoppingBasket } from "lucide-react";
 
 import { DataTable } from "@/components/admin/data-table";
 import { FocusChip } from "@/components/admin/focus-chip";
@@ -15,6 +15,12 @@ import {
   purchaseTabs,
   type PurchaseTab,
 } from "@/components/purchases/purchase-columns";
+import {
+  PurchaseCancelDialog,
+  PurchaseOrderDialog,
+  PurchaseReceiveDialog,
+  type PurchaseRef,
+} from "@/components/purchases/purchase-list-dialogs";
 import { Button } from "@/components/ui/button";
 import { useListState } from "@/hooks/use-list-state";
 import { can } from "@/lib/auth/actions";
@@ -27,9 +33,10 @@ import {
   purchaseFocusSchema,
   type PurchaseFocus,
 } from "@/lib/dashboard/focus";
+import { sortRequest } from "@/lib/list-sort";
 import { listTableProps, rowActionsFor } from "@/lib/list-table";
 import { listPurchases } from "@/lib/purchases/purchases.functions";
-import type { PurchaseListItem } from "@/lib/purchases/types";
+import { PurchaseState, type PurchaseListItem } from "@/lib/purchases/types";
 import { ALL } from "@/lib/enums";
 import { useState } from "react";
 
@@ -47,6 +54,7 @@ export const Route = createFileRoute("/admin/_app/purchases/")({
 
 function PurchasesPage() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const auth = useAuth();
   const navigate = useNavigate({ from: Route.fullPath });
   const { focus } = Route.useSearch();
@@ -56,7 +64,15 @@ function PurchasesPage() {
   const list = useListState<PurchaseTab>("open");
 
   const query = useQuery({
-    queryKey: ["purchases", list.status, focus, supplierId, list.debouncedSearch, list.page],
+    queryKey: [
+      "purchases",
+      list.status,
+      focus,
+      supplierId,
+      list.debouncedSearch,
+      list.page,
+      list.sort,
+    ],
     queryFn: () =>
       listPurchases({
         data: {
@@ -66,11 +82,64 @@ function PurchasesPage() {
           search: list.debouncedSearch || undefined,
           ...(supplierId !== ALL ? { supplierId } : {}),
           ...(focus ? { focus } : {}),
+          ...sortRequest(list.sort),
         },
       }),
     placeholderData: keepPreviousData,
   });
   const table = listTableProps({ query, list, pageSize: PURCHASE_PAGE_SIZE });
+
+  // Order a draft, record what arrived and cancel what is still to come, for who may.
+  const [ordering, setOrdering] = useState<PurchaseRef | null>(null);
+  const [receiving, setReceiving] = useState<PurchaseRef | null>(null);
+  const [cancelling, setCancelling] = useState<PurchaseRef | null>(null);
+  const canManage = can(auth, "supply.manage");
+  const canReceive = can(auth, "supply.receive");
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ["purchases"] });
+  const baseActions = rowActionsFor<PurchaseListItem>({
+    onEdit: (purchase) =>
+      void router.navigate({
+        to: "/admin/purchases/$purchaseId",
+        params: { purchaseId: purchase.id },
+      }),
+  });
+  const actions = (purchase: PurchaseListItem) => {
+    const ref = {
+      id: purchase.id,
+      number: purchase.number,
+      supplierName: purchase.supplierName,
+      expectedOn: purchase.expectedOn,
+    };
+    const waiting =
+      purchase.state === PurchaseState.Ordered || purchase.state === PurchaseState.Partial;
+    return [
+      ...(baseActions?.(purchase) ?? []),
+      ...(canManage && purchase.state === PurchaseState.Draft
+        ? [{ id: "order", label: "Pedir", icon: Send, onSelect: () => setOrdering(ref) }]
+        : []),
+      ...(canReceive && waiting
+        ? [
+            {
+              id: "receive",
+              label: "Chegou",
+              icon: PackageCheck,
+              onSelect: () => setReceiving(ref),
+            },
+          ]
+        : []),
+      ...(canManage && waiting
+        ? [
+            {
+              id: "cancel",
+              label: "Cancelar",
+              icon: Ban,
+              destructive: true,
+              onSelect: () => setCancelling(ref),
+            },
+          ]
+        : []),
+    ];
+  };
 
   return (
     <div className="space-y-6">
@@ -157,13 +226,7 @@ function PurchasesPage() {
         columns={purchaseColumns}
         rowKey={(purchase) => purchase.id}
         rowLabel={(purchase) => purchase.number}
-        actions={rowActionsFor<PurchaseListItem>({
-          onEdit: (purchase) =>
-            void router.navigate({
-              to: "/admin/purchases/$purchaseId",
-              params: { purchaseId: purchase.id },
-            }),
-        })}
+        actions={actions}
         empty={
           <SearchableEmptyState
             icon={ShoppingBasket}
@@ -174,6 +237,18 @@ function PurchasesPage() {
             noResultsDescription="Tente outro número ou fornecedor, ou outro separador."
           />
         }
+      />
+
+      <PurchaseOrderDialog purchase={ordering} onClose={() => setOrdering(null)} onDone={refresh} />
+      <PurchaseReceiveDialog
+        purchase={receiving}
+        onClose={() => setReceiving(null)}
+        onDone={refresh}
+      />
+      <PurchaseCancelDialog
+        purchase={cancelling}
+        onClose={() => setCancelling(null)}
+        onDone={refresh}
       />
     </div>
   );

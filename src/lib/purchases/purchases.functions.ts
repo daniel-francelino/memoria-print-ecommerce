@@ -2,7 +2,15 @@ import { createServerFn } from "@tanstack/react-start";
 
 import { focusIds } from "@/lib/dashboard/focus";
 import { requireActionServer } from "@/lib/auth/server-guards";
-import { cleanSearch, denied, fail, rangeOf, type Page, type Result } from "@/lib/server-utils";
+import {
+  applySort,
+  cleanSearch,
+  denied,
+  fail,
+  rangeOf,
+  type Page,
+  type Result,
+} from "@/lib/server-utils";
 
 import {
   buyFlagSchema,
@@ -76,9 +84,17 @@ export const listPurchases = createServerFn({ method: "GET" })
     let query = caller.supabase
       .from("purchase_overview")
       .select("*", { count: "exact" })
-      .order("expected_on", { ascending: true, nullsFirst: false })
-      .order("created_at", { ascending: false })
       .range(from, to);
+
+    // The sort the person chose, then the usual order (soonest arrival first) for ties.
+    query = applySort(query, data, {
+      number: "number",
+      ordered: "ordered_on",
+      expected: "expected_on",
+      total: "total_cents",
+    })
+      .order("expected_on", { ascending: true, nullsFirst: false })
+      .order("created_at", { ascending: false });
 
     if (data.status === "open") query = query.in("effective_status", ["ordered", "partial"]);
     else if (data.status === PurchaseState.Draft) query = query.eq("effective_status", "draft");

@@ -3,14 +3,8 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { DatePickerField } from "@/components/ui/date-picker-field";
+import { SelectField } from "@/components/admin/form-fields";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { getReportOptions, searchReportProducts } from "@/lib/reports/reports.functions";
 import { presets, todayLisbon } from "@/lib/reports/dates";
@@ -71,24 +65,8 @@ export function ReportFilterBar({
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="space-y-1.5">
-          <Label htmlFor="rep-from">Desde</Label>
-          <Input
-            id="rep-from"
-            type="date"
-            value={value.from}
-            onChange={(event) => event.target.value && set({ from: event.target.value })}
-          />
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="rep-to">Até (inclusive)</Label>
-          <Input
-            id="rep-to"
-            type="date"
-            value={value.to}
-            onChange={(event) => event.target.value && set({ to: event.target.value })}
-          />
-        </div>
+        <DatePickerField id="rep-from" label="Desde" required value={value.from} onChange={(from) => set({ from })} />
+        <DatePickerField id="rep-to" label="At? (inclusive)" required value={value.to} onChange={(to) => set({ to })} />
 
         {!hideChannel ? (
           <div className="space-y-1.5">
@@ -114,62 +92,9 @@ export function ReportFilterBar({
 
         {!hideArticleFilters ? (
           <>
-            <div className="space-y-1.5">
-              <Label htmlFor="rep-offer">Oferta</Label>
-              <Select
-                value={value.offer ?? ALL}
-                onValueChange={(next) =>
-                  set({ offer: next === ALL ? undefined : (next as "authorial" | "custom") })
-                }
-              >
-                <SelectTrigger id="rep-offer">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={ALL}>Autoral e personalizada</SelectItem>
-                  <SelectItem value="authorial">Autoral</SelectItem>
-                  <SelectItem value="custom">Personalizada</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="rep-category">Categoria</Label>
-              <Select
-                value={value.categoryId ?? ALL}
-                onValueChange={(next) => set({ categoryId: next === ALL ? undefined : next })}
-              >
-                <SelectTrigger id="rep-category">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={ALL}>Todas as categorias</SelectItem>
-                  {opts.categories.map((item) => (
-                    <SelectItem key={item.id} value={item.id}>
-                      {item.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="rep-collection">Coleção</Label>
-              <Select
-                value={value.collectionId ?? ALL}
-                onValueChange={(next) => set({ collectionId: next === ALL ? undefined : next })}
-              >
-                <SelectTrigger id="rep-collection">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={ALL}>Todas as coleções</SelectItem>
-                  {opts.collections.map((item) => (
-                    <SelectItem key={item.id} value={item.id}>
-                      {item.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+            <SelectField id="rep-offer" label="Oferta" value={value.offer ?? ALL} onValueChange={(next) => set({ offer: next === ALL ? undefined : (next as "authorial" | "custom") })} options={[{ value: ALL, label: "Autoral e personalizada" }, { value: "authorial", label: "Autoral" }, { value: "custom", label: "Personalizada" }]} />
+            <SelectField id="rep-category" label="Categoria" value={value.categoryId ?? ALL} onValueChange={(next) => set({ categoryId: next === ALL ? undefined : next })} options={[{ value: ALL, label: "Todas as categorias" }, ...opts.categories.map((item) => ({ value: item.id, label: item.name }))]} />
+            <SelectField id="rep-collection" label="Cole??o" value={value.collectionId ?? ALL} onValueChange={(next) => set({ collectionId: next === ALL ? undefined : next })} options={[{ value: ALL, label: "Todas as cole??es" }, ...opts.collections.map((item) => ({ value: item.id, label: item.name }))]} />
             <div className="space-y-1.5">
               <Label htmlFor="rep-product">Produto</Label>
               {value.productId ? (

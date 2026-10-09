@@ -1,5 +1,14 @@
 import { useRouter } from "@tanstack/react-router";
-import { Ban, CalendarClock, PackageCheck, Receipt, Send, Trash2 } from "lucide-react";
+import {
+  ArrowLeft,
+  Ban,
+  CalendarClock,
+  PackageCheck,
+  Receipt,
+  Save,
+  Send,
+  Trash2,
+} from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -73,7 +82,7 @@ export function PurchaseActions({ purchase }: { purchase: PurchaseDetail }) {
               ),
           },
           {
-            label: "Registar o que chegou",
+            label: "Registrar o que chegou",
             icon: PackageCheck,
             show: waiting && can(auth, "supply.receive"),
             run: () => {
@@ -91,7 +100,7 @@ export function PurchaseActions({ purchase }: { purchase: PurchaseDetail }) {
             },
           },
           {
-            label: "Registar a fatura como despesa",
+            label: "Registrar a fatura como despesa",
             icon: Receipt,
             show: waiting && can(auth, "expenses.create"),
             confirm: {
@@ -211,14 +220,19 @@ function ExpectedDialog({ purchase, onClose }: { purchase: PurchaseDetail; onClo
           clearable
           value={date}
           onChange={setDate}
-          hint="Deixe vazio para «Data por confirmar»."
+          tip={{
+            label: "Sobre a data prevista",
+            content: "Deixe vazio para «Data por confirmar».",
+          }}
         />
         <DialogFooter>
           <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
+            <ArrowLeft aria-hidden="true" />
             Voltar
           </Button>
           <Button type="button" disabled={busy} onClick={() => void save()}>
-            {busy ? "A guardar…" : "Guardar data"}
+            <Save aria-hidden="true" />
+            {busy ? "Salvando…" : "Salvar data"}
           </Button>
         </DialogFooter>
       </DialogContent>

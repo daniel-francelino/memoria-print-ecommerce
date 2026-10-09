@@ -130,6 +130,7 @@ export function TextField({
 export function NumberField({
   id,
   label,
+  tip,
   ariaLabel,
   value,
   onValueChange,
@@ -141,6 +142,7 @@ export function NumberField({
 }: {
   id: string;
   label?: string;
+  tip?: { label: string; content: ReactNode } | undefined;
   ariaLabel?: string;
   value: string;
   onValueChange: (value: string) => void;
@@ -152,7 +154,11 @@ export function NumberField({
 }) {
   return (
     <div className="space-y-1.5">
-      {label ? <FieldLabel htmlFor={id}>{label}</FieldLabel> : null}
+      {label ? (
+        <FieldLabel htmlFor={id} tip={tip}>
+          {label}
+        </FieldLabel>
+      ) : null}
       <Input
         id={id}
         name={id}

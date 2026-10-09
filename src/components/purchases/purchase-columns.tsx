@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { CalendarClock, CalendarDays } from "lucide-react";
 
 import type { DataTableColumn } from "@/components/admin/data-table";
 import { RecordCell } from "@/components/admin/record-cell";
@@ -22,6 +23,7 @@ export const purchaseTabs: { value: PurchaseTab; label: string }[] = [
 export const purchaseColumns: DataTableColumn<PurchaseListItem>[] = [
   {
     id: "number",
+    sortable: true,
     label: "Compra",
     cell: (purchase) => (
       <RecordCell
@@ -36,15 +38,35 @@ export const purchaseColumns: DataTableColumn<PurchaseListItem>[] = [
   },
   {
     id: "ordered",
+    sortable: true,
     label: "Pedida em",
-    cell: (purchase) => (purchase.orderedOn ? formatDate(purchase.orderedOn) : "—"),
+    cell: (purchase) =>
+      purchase.orderedOn ? (
+        <span className="flex items-center gap-1.5">
+          <CalendarDays className="size-3.5 shrink-0 text-argila" aria-hidden="true" />
+          {formatDate(purchase.orderedOn)}
+        </span>
+      ) : (
+        "—"
+      ),
   },
   {
     id: "expected",
+    sortable: true,
     label: "Prevista",
-    cell: (purchase) => (purchase.expectedOn ? formatDate(purchase.expectedOn) : "Por confirmar"),
+    cell: (purchase) => (
+      <span className="flex items-center gap-1.5">
+        <CalendarClock className="size-3.5 shrink-0 text-argila" aria-hidden="true" />
+        {purchase.expectedOn ? formatDate(purchase.expectedOn) : "Por confirmar"}
+      </span>
+    ),
   },
-  { id: "total", label: "Total previsto", cell: (purchase) => formatMoney(purchase.totalCents) },
+  {
+    id: "total",
+    sortable: true,
+    label: "Total previsto",
+    cell: (purchase) => formatMoney(purchase.totalCents),
+  },
   {
     id: "status",
     label: "Estado",

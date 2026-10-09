@@ -1,15 +1,8 @@
 import { Plus, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { MoneyField, SelectField, TextField } from "@/components/admin/form-fields";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatMoney, parseEurosToCents } from "@/lib/format";
 import { paymentMethodLabels, PaymentMethod } from "@/lib/payments/types";
@@ -124,72 +117,19 @@ export function PaymentLinesEditor({
         return (
           <div key={line.key} className="relative space-y-3 rounded-xl border border-border p-3">
             <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label htmlFor={`${idPrefix}-method-${line.key}`}>Meio</Label>
-                <Select
-                  value={line.method}
-                  onValueChange={(value) => update(line.key, { method: value as PaymentMethod })}
-                >
-                  <SelectTrigger id={`${idPrefix}-method-${line.key}`}>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {(Object.keys(paymentMethodLabels) as PaymentMethod[]).map((key) => (
-                      <SelectItem key={key} value={key}>
-                        {paymentMethodLabels[key]}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor={`${idPrefix}-amount-${line.key}`}>Valor (€)</Label>
-                <Input
-                  id={`${idPrefix}-amount-${line.key}`}
-                  inputMode="decimal"
-                  value={line.amount}
-                  onChange={(event) => update(line.key, { amount: event.target.value })}
-                />
-              </div>
+              <SelectField id={`${idPrefix}-method-${line.key}`} label="Meio" value={line.method} onValueChange={(value) => update(line.key, { method: value as PaymentMethod })} options={(Object.keys(paymentMethodLabels) as PaymentMethod[]).map((key) => ({ value: key, label: paymentMethodLabels[key] }))} />
+              <MoneyField id={`${idPrefix}-amount-${line.key}`} label="Valor (?)" value={line.amount} onValueChange={(value) => update(line.key, { amount: value })} />
             </div>
 
             {line.method === PaymentMethod.Cash ? (
               askTendered ? (
-                <div className="space-y-1.5">
-                  <Label htmlFor={`${idPrefix}-tendered-${line.key}`}>
-                    Valor entregue (€, opcional)
-                  </Label>
-                  <Input
-                    id={`${idPrefix}-tendered-${line.key}`}
-                    inputMode="decimal"
-                    value={line.tendered}
-                    onChange={(event) => update(line.key, { tendered: event.target.value })}
-                  />
-                  {change > 0 ? (
-                    <p className="text-sm text-foreground" aria-live="polite">
-                      Troco: <strong>{formatMoney(change)}</strong> (só{" "}
-                      {formatMoney(amount as number)} fica registado)
-                    </p>
-                  ) : null}
-                </div>
+                <MoneyField id={`${idPrefix}-tendered-${line.key}`} label="Valor entregue (?, opcional)" value={line.tendered} onValueChange={(value) => update(line.key, { tendered: value })} />
               ) : null
             ) : (
               <div className="space-y-2">
-                <div className="space-y-1.5">
-                  <Label htmlFor={`${idPrefix}-ref-${line.key}`}>Referência (opcional)</Label>
-                  <Input
-                    id={`${idPrefix}-ref-${line.key}`}
-                    maxLength={120}
-                    value={line.reference}
-                    onChange={(event) => update(line.key, { reference: event.target.value })}
-                  />
-                </div>
+                <TextField id={`${idPrefix}-ref-${line.key}`} label="Refer?ncia (opcional)" maxLength={120} value={line.reference} onValueChange={(value) => update(line.key, { reference: value })} />
                 <label className="flex items-center gap-2 text-sm text-foreground">
-                  <input
-                    type="checkbox"
-                    checked={line.verified}
-                    onChange={(event) => update(line.key, { verified: event.target.checked })}
-                  />
+                  <Checkbox checked={line.verified} onCheckedChange={(checked) => update(line.key, { verified: checked === true })} />
                   Verifiquei que o valor foi recebido
                 </label>
               </div>

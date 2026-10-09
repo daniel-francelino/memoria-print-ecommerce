@@ -1,22 +1,43 @@
 import { useRouter } from "@tanstack/react-router";
-import { Save } from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
+import { Contact, Handshake, Save, Store, type LucideIcon } from "lucide-react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 
-import { Field, FormError } from "@/components/admin/auth-shell";
+import { FormError } from "@/components/admin/auth-shell";
 import {
   MoneyField,
   NumberField,
   SelectField,
   TextAreaField,
+  TextField,
 } from "@/components/admin/form-fields";
+import { InfoTip } from "@/components/admin/info-tip";
 import { Button } from "@/components/ui/button";
 import { useFormSubmit } from "@/hooks/use-form-submit";
 import { bypassUnsavedGuard, useUnsavedChanges } from "@/hooks/use-unsaved-changes";
-import { centsToEurosInput, parseEurosToCents } from "@/lib/format";
+import { centsToEurosInput, maskEmail, parseEurosToCents } from "@/lib/format";
 import { supplierFormSchema } from "@/lib/purchases/schemas";
 import { saveSupplier } from "@/lib/purchases/suppliers.functions";
 import { supplierKindLabels, type Supplier, type SupplierKind } from "@/lib/purchases/types";
+
+/** Title of a block of the form: an icon, the name and, when it helps, a tooltip. */
+function Legend({
+  icon: Icon,
+  tip,
+  children,
+}: {
+  icon: LucideIcon;
+  tip?: { label: string; content: ReactNode };
+  children: ReactNode;
+}) {
+  return (
+    <legend className="flex items-center gap-2 text-sm font-medium text-foreground">
+      <Icon className="size-4 text-argila" aria-hidden="true" />
+      {children}
+      {tip ? <InfoTip label={tip.label}>{tip.content}</InfoTip> : null}
+    </legend>
+  );
+}
 
 const numberOrUndefined = (text: string) => (text.trim() === "" ? undefined : Number(text.trim()));
 
@@ -118,7 +139,7 @@ export function SupplierForm({
       },
       (data) => saveSupplier({ data: { ...data, ...(supplier ? { id: supplier.id } : {}) } }),
       async (result) => {
-        toast.success(supplier ? "Fornecedor guardado." : "Fornecedor criado.");
+        toast.success(supplier ? "Fornecedor salvo." : "Fornecedor criado.");
         if (onSaved) {
           await onSaved(supplier ? undefined : result.id);
           return;
@@ -147,16 +168,16 @@ export function SupplierForm({
       className={id ? "space-y-6" : "space-y-6 rounded-2xl border border-border bg-card p-5"}
     >
       <fieldset className="space-y-4" disabled={disabled}>
-        <legend className="sr-only">Fornecedor</legend>
+        <Legend icon={Store}>Fornecedor</Legend>
         <div className="grid gap-4 sm:grid-cols-[1fr_12rem]">
-          <Field
+          <TextField
             id="supplier-name"
             label="Nome"
             required
             error={form.errors["name"]}
             value={name}
             maxLength={120}
-            onChange={(event) => setName(event.target.value)}
+            onValueChange={setName}
           />
           <SelectField
             id="supplier-kind"
@@ -170,59 +191,77 @@ export function SupplierForm({
       </fieldset>
 
       <fieldset className="space-y-4" disabled={disabled}>
-        <legend className="text-sm font-medium text-foreground">Contactos</legend>
+        <Legend icon={Contact}>Contatos</Legend>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field
+          <TextField
             id="supplier-contact"
-            label="Pessoa de contacto"
+            label="Pessoa de contato"
             value={contactName}
-            onChange={(event) => setContactName(event.target.value)}
+            onValueChange={setContactName}
           />
-          <Field
+          <TextField
             id="supplier-phone"
             label="Telefone"
+            type="tel"
+            inputMode="tel"
+            placeholder="+351 912 345 678"
             error={form.errors["phone"]}
+            tip={{
+              label: "Sobre o telefone",
+              content: "Comece pelo código do país (+351 para Portugal, +55 para o Brasil).",
+            }}
             value={phone}
-            onChange={(event) => setPhone(event.target.value)}
+            onValueChange={setPhone}
           />
-          <Field
+          <TextField
             id="supplier-email"
             label="Email"
             type="email"
+            inputMode="email"
+            placeholder="nome@exemplo.com"
             error={form.errors["email"]}
             value={email}
-            onChange={(event) => setEmail(event.target.value)}
+            onValueChange={(value) => setEmail(maskEmail(value))}
           />
-          <Field
+          <TextField
             id="supplier-website"
             label="Site ou loja online"
+            placeholder="https://"
             value={website}
-            onChange={(event) => setWebsite(event.target.value)}
+            onValueChange={(value) => setWebsite(value.replace(/\s/g, ""))}
           />
         </div>
-        <Field
+        <TextField
           id="supplier-address"
-          label="Morada"
+          label="Endereço"
+          autoComplete="off"
           value={address}
-          onChange={(event) => setAddress(event.target.value)}
+          onValueChange={setAddress}
         />
-        <Field
+        <TextField
           id="supplier-tax"
           label="NIF"
-          hint="Opcional."
+          inputMode="numeric"
+          tip={{
+            label: "Sobre o NIF",
+            content: "Opcional. O número de contribuinte do fornecedor.",
+          }}
           value={taxId}
           maxLength={20}
-          onChange={(event) => setTaxId(event.target.value)}
+          onValueChange={setTaxId}
         />
       </fieldset>
 
       <fieldset className="space-y-4" disabled={disabled}>
-        <legend className="text-sm font-medium text-foreground">Condições habituais</legend>
+        <Legend icon={Handshake}>Condições habituais</Legend>
         <div className="grid gap-4 sm:grid-cols-2">
           <NumberField
             id="supplier-lead"
             label="Prazo de entrega (dias)"
-            hint="Serve para sugerir a data prevista de uma compra."
+            tip={{
+              label: "Sobre o prazo de entrega",
+              content: "Serve para sugerir a data prevista de uma compra.",
+            }}
             value={leadTime}
             onValueChange={setLeadTime}
             disabled={disabled}
@@ -237,7 +276,7 @@ export function SupplierForm({
           />
           <MoneyField
             id="supplier-min"
-            label="Encomenda mínima (€)"
+            label="Pedido mínimo (€)"
             error={form.errors["minOrderCents"]}
             value={minOrder}
             onValueChange={setMinOrder}
@@ -245,28 +284,27 @@ export function SupplierForm({
           />
           <MoneyField
             id="supplier-free"
-            label="Portes grátis a partir de (€)"
+            label="Frete grátis a partir de (€)"
             error={form.errors["freeShippingCents"]}
             value={freeShipping}
             onValueChange={setFreeShipping}
             disabled={disabled}
           />
         </div>
-        <div>
-          <TextAreaField
-            id="supplier-notes"
-            label="Notas"
-            value={notes}
-            maxLength={1000}
-            rows={3}
-            onValueChange={setNotes}
-            disabled={disabled}
-          />
-          <p className="text-xs text-muted-foreground">
-            Horário, quem atende, como encomendar. Se o fornecedor for uma pessoa, guarde só o
-            necessário.
-          </p>
-        </div>
+        <TextAreaField
+          id="supplier-notes"
+          label="Notas"
+          tip={{
+            label: "Sobre as notas",
+            content:
+              "Horário, quem atende, como encomendar. Se o fornecedor for uma pessoa, guarde só o necessário.",
+          }}
+          value={notes}
+          maxLength={1000}
+          rows={3}
+          onValueChange={setNotes}
+          disabled={disabled}
+        />
       </fieldset>
 
       <FormError message={form.error} />
@@ -275,7 +313,7 @@ export function SupplierForm({
         <div className="flex justify-end">
           <Button type="submit" disabled={form.busy || (!!supplier && !dirty)}>
             <Save aria-hidden="true" />
-            {form.busy ? "A salvar…" : "Salvar"}
+            {form.busy ? "Salvando…" : "Salvar"}
           </Button>
         </div>
       )}

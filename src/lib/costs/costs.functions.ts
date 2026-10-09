@@ -467,6 +467,7 @@ export const listSaleMargins = createServerFn({ method: "GET" })
     } = await caller.supabase
       .from("sale_margin")
       .select("*", { count: "exact" })
+      .ilike("number", `%${data.search ?? ""}%`)
       .order("sale_date", { ascending: false })
       .range(from, to);
     if (error) return fail(error, "Não foi possível carregar as margens.");

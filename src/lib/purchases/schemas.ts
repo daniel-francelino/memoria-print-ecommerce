@@ -3,6 +3,7 @@ import { z } from "zod";
 import { purchaseFocusSchema } from "@/lib/dashboard/focus";
 import { SupplierKind, SupplierStatus, PlacedVia } from "@/lib/purchases/types";
 import { ALL } from "@/lib/enums";
+import { sortParams } from "@/lib/list-sort";
 
 const id = z.string().uuid();
 
@@ -54,6 +55,8 @@ export const listSuppliersSchema = z.object({
   pageSize: z.number().int().min(1).max(50),
   search: z.string().trim().max(80).optional(),
   status: z.nativeEnum(SupplierStatus).or(z.literal(ALL)),
+  kind: z.nativeEnum(SupplierKind).optional(),
+  ...sortParams,
 });
 
 export const supplierIdSchema = z.object({ id });
@@ -96,6 +99,7 @@ export const listPurchasesSchema = z.object({
   status: z.enum(["open", "draft", "received", "cancelled", "all"]),
   supplierId: id.optional(),
   focus: purchaseFocusSchema.optional(),
+  ...sortParams,
 });
 
 export const purchaseIdSchema = z.object({ id });

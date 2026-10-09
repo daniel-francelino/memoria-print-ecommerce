@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { Field, FormError } from "@/components/admin/auth-shell";
+import { MoneyField } from "@/components/admin/form-fields";
 import { DatePickerField } from "@/components/ui/date-picker-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,6 +30,7 @@ import {
 import { saveExpenseSchema } from "@/lib/costs/schemas";
 import { listFairOptions } from "@/lib/fairs/fairs.functions";
 import { fairTitle } from "@/lib/fairs/types";
+import { todayLisbon } from "@/lib/reports/dates";
 import {
   costComponentLabels,
   expenseNatureLabels,
@@ -73,7 +75,7 @@ export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
   const [categoryId, setCategoryId] = useState(expense?.categoryId ?? NONE);
   const [amount, setAmount] = useState(centsToEurosInput(expense?.amountCents));
   const [occurredOn, setOccurredOn] = useState(
-    expense?.occurredOn ?? new Date().toISOString().slice(0, 10),
+    expense?.occurredOn ?? todayLisbon(),
   );
   const [dueOn, setDueOn] = useState(expense?.dueOn ?? "");
   const [supplier, setSupplier] = useState(expense?.supplier ?? "");
@@ -226,14 +228,7 @@ export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
         </div>
 
         <div className="grid gap-4 sm:grid-cols-3">
-          <Field
-            id="expense-amount"
-            label="Valor (€)"
-            inputMode="decimal"
-            error={form.errors["amountCents"]}
-            value={amount}
-            onChange={(event) => touch(setAmount)(event.target.value)}
-          />
+          <MoneyField id="expense-amount" label="Valor (?)" required error={form.errors["amountCents"]} value={amount} onValueChange={touch(setAmount)} />
           <DatePickerField
             id="expense-date"
             label="Data da despesa"
