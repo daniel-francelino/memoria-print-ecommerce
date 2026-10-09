@@ -30,7 +30,7 @@ import { adminHead } from "@/lib/auth/head";
 import { useAuth } from "@/lib/auth/use-auth";
 import { ALL, type All } from "@/lib/enums";
 import { listTableProps, rowActionsFor } from "@/lib/list-table";
-import { deleteStockItem, listStock } from "@/lib/stock/stock.functions";
+import { deleteStockItem, listStock, listStockCollections } from "@/lib/stock/stock.functions";
 import {
   StockAvailability,
   StockStatus,
@@ -75,8 +75,24 @@ function StockPage() {
   const initial = Route.useSearch().availability;
   const [availability, setAvailability] = useState<Availability>(initial ?? ALL);
 
+  const [collectionId, setCollectionId] = useState<string>(ALL);
+  const collectionsQuery = useQuery({
+    queryKey: ["stock-collections"],
+    queryFn: () => listStockCollections(),
+    staleTime: 5 * 60_000,
+  });
+  const collections = collectionsQuery.data?.ok ? collectionsQuery.data.collections : [];
+
   const query = useQuery({
-    queryKey: ["stock", list.status, kind, availability, list.debouncedSearch, list.page],
+    queryKey: [
+      "stock",
+      list.status,
+      kind,
+      availability,
+      collectionId,
+      list.debouncedSearch,
+      list.page,
+    ],
     queryFn: () =>
       listStock({
         data: {
@@ -85,6 +101,7 @@ function StockPage() {
           status: list.status,
           kind,
           availability,
+          collectionId,
           search: list.debouncedSearch || undefined,
         },
       }),
@@ -179,6 +196,20 @@ function StockPage() {
                 ],
                 onChange: (value) => {
                   setKind(value as All | StockKind);
+                  list.setPage(1);
+                },
+              },
+              {
+                id: "collection",
+                label: "Coleção",
+                value: collectionId,
+                defaultValue: ALL,
+                options: [
+                  { value: ALL, label: "Todas as coleções" },
+                  ...collections.map((item) => ({ value: item.id, label: item.name })),
+                ],
+                onChange: (value) => {
+                  setCollectionId(value);
                   list.setPage(1);
                 },
               },

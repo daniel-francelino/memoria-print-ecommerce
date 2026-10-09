@@ -58,6 +58,7 @@ export const listStock = createServerFn({ method: "GET" })
 
     if (data.kind !== ALL) query = query.eq("kind", data.kind);
     if (data.status !== ALL) query = query.eq("status", data.status);
+    if (data.collectionId !== ALL) query = query.eq("collection_id", data.collectionId);
     if (data.availability === StockAvailability.Low) query = query.eq("is_low", true);
     if (data.availability === StockAvailability.Empty) query = query.eq("is_empty", true);
     if (data.availability === StockAvailability.Ok) query = query.eq("is_low", false);
@@ -70,7 +71,25 @@ export const listStock = createServerFn({ method: "GET" })
     return { ok: true, total: count ?? 0, rows: rows.map(toItem) };
   });
 
-export const getStockItem = createServerFn({ method: "GET" })
+/** Every collection, for the stock list filter. */
+export const listStockCollections = createServerFn({ method: "GET" }).handler(
+  async (): Promise<Result<{ collections: { id: string; name: string }[] }>> => {
+    const caller = await requireActionServer("stock.view");
+    if (!caller) return denied;
+
+    const { data: rows, error } = await caller.supabase
+      .from("collections")
+      .select("id, name")
+      .order("name");
+    if (error) return fail(error, "Não foi possível carregar as coleções.");
+    return {
+      ok: true,
+      collections: rows.map((row) => ({ id: row.id as string, name: row.name as string })),
+    };
+  },
+);
+
+export const getStockItem =createServerFn({ method: "GET" })
   .validator(itemIdSchema)
   .handler(
     async ({

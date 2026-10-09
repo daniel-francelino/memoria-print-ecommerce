@@ -29,6 +29,7 @@ export const listStockSchema = z.object({
   kind: z.nativeEnum(StockKind).or(z.literal(ALL)),
   availability: z.nativeEnum(StockAvailability).or(z.literal(ALL)),
   status: z.nativeEnum(StockStatus).or(z.literal(ALL)),
+  collectionId: id.or(z.literal(ALL)),
 });
 
 const name = z.string().trim().min(2, "Indique o nome.").max(160, "Use no máximo 160 caracteres.");
