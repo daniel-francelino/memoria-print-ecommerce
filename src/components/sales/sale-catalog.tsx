@@ -100,10 +100,12 @@ export function SaleCatalog({
 }) {
   const debouncedSearch = useDebouncedValue(search.trim(), 250);
   const catalog = useSaleCatalog({ search: debouncedSearch, fairId });
+  // Also while the typed text waits for the debounce: the list on screen is already out of date.
+  const loading = catalog.loading || search.trim() !== debouncedSearch;
   const thumbs = useVariantThumbs(catalog.variants.map((variant) => variant.id));
   const sentinel = useInfiniteScroll<HTMLDivElement>(
     catalog.loadMore,
-    catalog.hasMore && !catalog.loadingMore && !catalog.loading,
+    catalog.hasMore && !catalog.loadingMore && !loading,
   );
 
   return (
@@ -129,14 +131,10 @@ export function SaleCatalog({
 
       {catalog.error ? <p className="text-sm text-destructive">{catalog.error}</p> : null}
       <p className="text-sm text-muted-foreground" role="status">
-        {catalog.loading
-          ? "A carregar…"
-          : catalog.total === 1
-            ? "1 artigo"
-            : `${catalog.total} artigos`}
+        {loading ? "A carregar…" : catalog.total === 1 ? "1 artigo" : `${catalog.total} artigos`}
       </p>
 
-      {catalog.loading && catalog.variants.length === 0 ? (
+      {loading ? (
         <SaleCatalogSkeleton count={8} />
       ) : catalog.variants.length === 0 ? (
         <SearchableEmptyState
@@ -153,7 +151,7 @@ export function SaleCatalog({
         />
       ) : (
         <>
-          <ul className={cn(GRID, catalog.loading && "opacity-70")}>
+          <ul className={GRID}>
             {catalog.variants.map((variant) => (
               <SaleCatalogItem
                 key={variant.id}
