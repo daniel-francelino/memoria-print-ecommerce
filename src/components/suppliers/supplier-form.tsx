@@ -4,16 +4,13 @@ import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { Field, FormError } from "@/components/admin/auth-shell";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
+  MoneyField,
+  NumberField,
+  SelectField,
+  TextAreaField,
+} from "@/components/admin/form-fields";
+import { Button } from "@/components/ui/button";
 import { useFormSubmit } from "@/hooks/use-form-submit";
 import { bypassUnsavedGuard, useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { centsToEurosInput, parseEurosToCents } from "@/lib/format";
@@ -161,21 +158,14 @@ export function SupplierForm({
             maxLength={120}
             onChange={(event) => setName(event.target.value)}
           />
-          <div className="space-y-1.5">
-            <Label htmlFor="supplier-kind">Tipo</Label>
-            <Select value={kind} onValueChange={(value) => setKind(value as SupplierKind)}>
-              <SelectTrigger id="supplier-kind">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {(Object.keys(supplierKindLabels) as SupplierKind[]).map((key) => (
-                  <SelectItem key={key} value={key}>
-                    {supplierKindLabels[key]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+          <SelectField
+            id="supplier-kind"
+            label="Tipo"
+            value={kind}
+            onValueChange={(value) => setKind(value as SupplierKind)}
+            options={Object.entries(supplierKindLabels).map(([value, label]) => ({ value, label }))}
+            disabled={disabled}
+          />
         </div>
       </fieldset>
 
@@ -229,48 +219,48 @@ export function SupplierForm({
       <fieldset className="space-y-4" disabled={disabled}>
         <legend className="text-sm font-medium text-foreground">Condições habituais</legend>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field
+          <NumberField
             id="supplier-lead"
             label="Prazo de entrega (dias)"
-            inputMode="numeric"
             hint="Serve para sugerir a data prevista de uma compra."
-            error={form.errors["leadTimeDays"]}
             value={leadTime}
-            onChange={(event) => setLeadTime(event.target.value)}
+            onValueChange={setLeadTime}
+            disabled={disabled}
           />
-          <Field
+          <NumberField
             id="supplier-payment"
             label="Prazo de pagamento (dias)"
-            inputMode="numeric"
             error={form.errors["paymentTermsDays"]}
             value={paymentTerms}
-            onChange={(event) => setPaymentTerms(event.target.value)}
+            onValueChange={setPaymentTerms}
+            disabled={disabled}
           />
-          <Field
+          <MoneyField
             id="supplier-min"
             label="Encomenda mínima (€)"
-            inputMode="decimal"
             error={form.errors["minOrderCents"]}
             value={minOrder}
-            onChange={(event) => setMinOrder(event.target.value)}
+            onValueChange={setMinOrder}
+            disabled={disabled}
           />
-          <Field
+          <MoneyField
             id="supplier-free"
             label="Portes grátis a partir de (€)"
-            inputMode="decimal"
             error={form.errors["freeShippingCents"]}
             value={freeShipping}
-            onChange={(event) => setFreeShipping(event.target.value)}
+            onValueChange={setFreeShipping}
+            disabled={disabled}
           />
         </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="supplier-notes">Notas</Label>
-          <Textarea
+        <div>
+          <TextAreaField
             id="supplier-notes"
+            label="Notas"
             value={notes}
             maxLength={1000}
             rows={3}
-            onChange={(event) => setNotes(event.target.value)}
+            onValueChange={setNotes}
+            disabled={disabled}
           />
           <p className="text-xs text-muted-foreground">
             Horário, quem atende, como encomendar. Se o fornecedor for uma pessoa, guarde só o

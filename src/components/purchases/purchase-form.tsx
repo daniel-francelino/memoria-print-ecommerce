@@ -1,9 +1,15 @@
 import { useRouter } from "@tanstack/react-router";
 import { PackagePlus, PenLine, Save, Send, Trash2 } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { Field, FormError } from "@/components/admin/auth-shell";
+import {
+  MoneyField,
+  NumberField,
+  SelectField,
+  TextAreaField,
+} from "@/components/admin/form-fields";
 import { IconButton } from "@/components/admin/icon-button";
 import { StockItemPicker } from "@/components/purchases/stock-item-picker";
 import { Button } from "@/components/ui/button";
@@ -15,16 +21,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
 import { useFormSubmit } from "@/hooks/use-form-submit";
 import { bypassUnsavedGuard, useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { can } from "@/lib/auth/actions";
@@ -101,6 +97,18 @@ export function PurchaseForm({
   const [picking, setPicking] = useState(false);
   const [idempotencyKey] = useState(key);
 
+  const initialDraft = useRef({
+    supplierId: purchase?.supplierId ?? initialSupplierId ?? "",
+    expectedOn: purchase?.expectedOn ?? "",
+    receivedOn: today,
+    via: purchase?.placedVia ?? NO_VIA,
+    reference: purchase?.supplierRef ?? "",
+    shipping:
+      purchase && purchase.shippingCents > 0 ? centsToEurosInput(purchase.shippingCents) : "",
+    notes: purchase?.notes ?? "",
+    lines: purchase ? draftOf(purchase) : (initialLines ?? []),
+  });
+
   const supplier = suppliers.find((item) => item.id === supplierId);
   const total =
     lines.reduce((sum, line) => {
@@ -111,12 +119,17 @@ export function PurchaseForm({
       );
     }, 0) + (parseEurosToCents(shipping) || 0);
 
-  const dirty = purchase
-    ? true
-    : lines.length > 0 ||
-      notes.trim() !== "" ||
-      reference.trim() !== "" ||
-      supplierId !== (initialSupplierId ?? "");
+  const dirty =
+    JSON.stringify({
+      supplierId,
+      expectedOn,
+      receivedOn,
+      via,
+      reference,
+      shipping,
+      notes,
+      lines,
+    }) !== JSON.stringify(initialDraft.current);
   useUnsavedChanges(dirty && !form.busy);
 
   function changeSupplier(next: string) {
@@ -236,30 +249,17 @@ export function PurchaseForm({
           <legend className="sr-only">Compra</legend>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="purchase-supplier">
-                Fornecedor
-                <span aria-hidden="true" className="ml-1 text-destructive">
-                  *
-                </span>
-              </Label>
-              <Select value={supplierId} onValueChange={changeSupplier}>
-                <SelectTrigger
-                  id="purchase-supplier"
-                  aria-invalid={form.errors["supplierId"] ? true : undefined}
-                >
-                  <SelectValue placeholder="Escolher fornecedor" />
-                </SelectTrigger>
-                <SelectContent>
-                  {suppliers.map((item) => (
-                    <SelectItem key={item.id} value={item.id}>
-                      {item.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {form.errors["supplierId"] ? (
-                <p className="text-sm text-destructive">{form.errors["supplierId"]}</p>
-              ) : suppliers.length === 0 ? (
+              <SelectField
+                id="purchase-supplier"
+                label="Fornecedor"
+                required
+                value={supplierId}
+                onValueChange={changeSupplier}
+                placeholder="Escolher fornecedor"
+                options={suppliers.map((item) => ({ value: item.id, label: item.name }))}
+                error={form.errors["supplierId"]}
+              />
+              {!form.errors["supplierId"] && suppliers.length === 0 ? (
                 <p className="text-xs text-muted-foreground">
                   Ainda não há fornecedores ativos: crie primeiro um em Fornecedores.
                 </p>
@@ -291,22 +291,16 @@ export function PurchaseForm({
               />
             )}
 
-            <div className="space-y-1.5">
-              <Label htmlFor="purchase-via">Como se pede</Label>
-              <Select value={via} onValueChange={setVia}>
-                <SelectTrigger id="purchase-via">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={NO_VIA}>Por indicar</SelectItem>
-                  {(Object.keys(placedViaLabels) as PlacedVia[]).map((item) => (
-                    <SelectItem key={item} value={item}>
-                      {placedViaLabels[item]}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+            <SelectField
+              id="purchase-via"
+              label="Como se pede"
+              value={via}
+              onValueChange={setVia}
+              options={[
+                { value: NO_VIA, label: "Por indicar" },
+                ...Object.entries(placedViaLabels).map(([value, label]) => ({ value, label })),
+              ]}
+            />
             <Field
               id="purchase-ref"
               label="Referência do fornecedor"
@@ -374,42 +368,33 @@ export function PurchaseForm({
                   className="grid gap-3 rounded-xl border border-border bg-background p-3 sm:grid-cols-[1fr_7rem_8rem_auto]"
                 >
                   <div className="space-y-1">
-                    <Label htmlFor={`line-${line.key}`} className="text-xs">
+                    <p className="text-xs text-muted-foreground">
                       Linha {index + 1}
                       {line.stockItemId ? " · item de stock" : " · linha livre"}
-                    </Label>
-                    <Input
+                    </p>
+                    <Field
                       id={`line-${line.key}`}
+                      label="Descrição"
                       value={line.description}
                       maxLength={200}
                       disabled={disabled}
                       onChange={(event) => patchLine(line.key, { description: event.target.value })}
                     />
                   </div>
-                  <div className="space-y-1">
-                    <Label htmlFor={`qty-${line.key}`} className="text-xs">
-                      Quantidade ({line.unitLabel})
-                    </Label>
-                    <Input
-                      id={`qty-${line.key}`}
-                      inputMode="decimal"
-                      value={line.quantity}
-                      disabled={disabled}
-                      onChange={(event) => patchLine(line.key, { quantity: event.target.value })}
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <Label htmlFor={`price-${line.key}`} className="text-xs">
-                      Preço unit. (€)
-                    </Label>
-                    <Input
-                      id={`price-${line.key}`}
-                      inputMode="decimal"
-                      value={line.price}
-                      disabled={disabled}
-                      onChange={(event) => patchLine(line.key, { price: event.target.value })}
-                    />
-                  </div>
+                  <NumberField
+                    id={`qty-${line.key}`}
+                    label={`Quantidade (${line.unitLabel})`}
+                    value={line.quantity}
+                    disabled={disabled}
+                    onValueChange={(value) => patchLine(line.key, { quantity: value })}
+                  />
+                  <MoneyField
+                    id={`price-${line.key}`}
+                    label="Preço unit. (€)"
+                    value={line.price}
+                    disabled={disabled}
+                    onValueChange={(value) => patchLine(line.key, { price: value })}
+                  />
                   <div className="flex items-end">
                     <IconButton
                       label={`Retirar a linha ${index + 1}`}
@@ -434,23 +419,24 @@ export function PurchaseForm({
 
         <fieldset className="grid gap-4 sm:grid-cols-2" disabled={disabled}>
           <legend className="sr-only">Portes e notas</legend>
-          <Field
+          <MoneyField
             id="purchase-shipping"
             label="Portes (€)"
-            inputMode="decimal"
             hint="Montante final, com IVA."
             error={form.errors["shippingCents"]}
             value={shipping}
-            onChange={(event) => setShipping(event.target.value)}
+            disabled={disabled}
+            onValueChange={setShipping}
           />
-          <div className="space-y-1.5 sm:row-span-1">
-            <Label htmlFor="purchase-notes">Notas</Label>
-            <Textarea
+          <div className="sm:row-span-1">
+            <TextAreaField
               id="purchase-notes"
+              label="Notas"
               value={notes}
               maxLength={1000}
               rows={2}
-              onChange={(event) => setNotes(event.target.value)}
+              disabled={disabled}
+              onValueChange={setNotes}
             />
           </div>
         </fieldset>

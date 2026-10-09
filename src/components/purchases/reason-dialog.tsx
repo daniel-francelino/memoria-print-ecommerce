@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 
 import { FormError } from "@/components/admin/auth-shell";
+import { TextAreaField } from "@/components/admin/form-fields";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -10,8 +11,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 
 /** Asks for a reason (at least 3 characters) before something that cannot be undone silently. */
 export function ReasonDialog({
@@ -61,17 +60,15 @@ export function ReasonDialog({
             <div>{description}</div>
           </DialogDescription>
         </DialogHeader>
-        <div className="space-y-1.5">
-          <Label htmlFor="reason-text">Motivo</Label>
-          <Textarea
-            id="reason-text"
-            rows={3}
-            maxLength={300}
-            value={reason}
-            disabled={busy}
-            onChange={(event) => setReason(event.target.value)}
-          />
-        </div>
+        <TextAreaField
+          id="reason-text"
+          label="Motivo"
+          rows={3}
+          maxLength={300}
+          value={reason}
+          disabled={busy}
+          onValueChange={setReason}
+        />
         <FormError message={error} />
         <DialogFooter>
           <Button

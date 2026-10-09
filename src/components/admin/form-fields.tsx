@@ -134,6 +134,7 @@ export function NumberField({
   value,
   onValueChange,
   placeholder,
+  hint,
   error,
   disabled,
   className,
@@ -144,6 +145,7 @@ export function NumberField({
   value: string;
   onValueChange: (value: string) => void;
   placeholder?: string;
+  hint?: string | undefined;
   error?: string | undefined;
   disabled?: boolean;
   className?: string;
@@ -162,12 +164,15 @@ export function NumberField({
         disabled={disabled}
         aria-label={label ? undefined : ariaLabel}
         aria-invalid={error ? true : undefined}
-        aria-describedby={error ? `${id}-error` : undefined}
+        aria-describedby={error || hint ? `${id}-message` : undefined}
         onChange={(event) => onValueChange(event.target.value)}
       />
-      {error ? (
-        <p id={`${id}-error`} className="text-xs text-destructive">
-          {error}
+      {error || hint ? (
+        <p
+          id={`${id}-message`}
+          className={cn("text-xs", error ? "text-destructive" : "text-muted-foreground")}
+        >
+          {error ?? hint}
         </p>
       ) : null}
     </div>

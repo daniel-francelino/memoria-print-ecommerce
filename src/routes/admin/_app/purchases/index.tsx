@@ -4,6 +4,7 @@ import { PackageCheck, PackageSearch, ShoppingBasket } from "lucide-react";
 
 import { DataTable } from "@/components/admin/data-table";
 import { FocusChip } from "@/components/admin/focus-chip";
+import { ListFilters } from "@/components/admin/list-filters";
 import { ListHeaderActions } from "@/components/admin/list-header-actions";
 import { ListToolbar } from "@/components/admin/list-content";
 import { PageHeader } from "@/components/admin/page-header";
@@ -20,6 +21,7 @@ import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
 import { useAuth } from "@/lib/auth/use-auth";
+import { listSuppliers } from "@/lib/purchases/suppliers.functions";
 import {
   purchaseFocusLabels,
   purchaseFocusSchema,
@@ -28,10 +30,13 @@ import {
 import { listTableProps, rowActionsFor } from "@/lib/list-table";
 import { listPurchases } from "@/lib/purchases/purchases.functions";
 import type { PurchaseListItem } from "@/lib/purchases/types";
+import { ALL } from "@/lib/enums";
+import { useState } from "react";
 
 export const Route = createFileRoute("/admin/_app/purchases/")({
   head: adminHead("Compras"),
   beforeLoad: ({ context }) => requireAction(context, "supply.view"),
+  loader: () => listSuppliers({ data: { page: 1, pageSize: 50, status: ALL } }),
   // Situation the dashboard narrowed the list to.
   validateSearch: (search: Record<string, unknown>): { focus?: PurchaseFocus | undefined } => {
     const parsed = purchaseFocusSchema.safeParse(search["focus"]);
@@ -45,10 +50,13 @@ function PurchasesPage() {
   const auth = useAuth();
   const navigate = useNavigate({ from: Route.fullPath });
   const { focus } = Route.useSearch();
+  const supplierResult = Route.useLoaderData();
+  const suppliers = supplierResult.ok ? supplierResult.rows : [];
+  const [supplierId, setSupplierId] = useState(ALL);
   const list = useListState<PurchaseTab>("open");
 
   const query = useQuery({
-    queryKey: ["purchases", list.status, focus, list.debouncedSearch, list.page],
+    queryKey: ["purchases", list.status, focus, supplierId, list.debouncedSearch, list.page],
     queryFn: () =>
       listPurchases({
         data: {
@@ -56,6 +64,7 @@ function PurchasesPage() {
           pageSize: PURCHASE_PAGE_SIZE,
           status: list.status,
           search: list.debouncedSearch || undefined,
+          ...(supplierId !== ALL ? { supplierId } : {}),
           ...(focus ? { focus } : {}),
         },
       }),
@@ -117,6 +126,29 @@ function PurchasesPage() {
         search={list.search}
         onSearchChange={list.setSearch}
         placeholder="Pesquisar por número, fornecedor ou referência"
+        extra={
+          <ListFilters
+            groups={[
+              {
+                id: "supplier",
+                label: "Fornecedor",
+                value: supplierId,
+                defaultValue: ALL,
+                options: [
+                  { value: ALL, label: "Todos os fornecedores" },
+                  ...suppliers.map((supplier) => ({
+                    value: supplier.id,
+                    label: supplier.name,
+                  })),
+                ],
+                onChange: (value) => {
+                  setSupplierId(value);
+                  list.setPage(1);
+                },
+              },
+            ]}
+          />
+        }
       />
 
       <DataTable

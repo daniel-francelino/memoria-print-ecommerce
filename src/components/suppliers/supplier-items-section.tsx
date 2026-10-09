@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import { Field, FormError } from "@/components/admin/auth-shell";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
+import { MoneyField, NumberField } from "@/components/admin/form-fields";
 import { IconButton } from "@/components/admin/icon-button";
 import { StockItemPicker } from "@/components/purchases/stock-item-picker";
 import { Button } from "@/components/ui/button";
@@ -227,127 +228,130 @@ function ItemDialog({
           noValidate
           className="space-y-4"
         >
-          <div className="space-y-1.5">
-            <Label>Item de stock</Label>
-            {picking ? (
-              <StockItemPicker
-                supplierId={supplierId}
-                onPick={(picked) => {
-                  setStockItem({ id: picked.id, name: picked.name });
-                  if (!name) setName(picked.name);
-                  setPicking(false);
-                }}
-              />
-            ) : (
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm text-foreground">
-                  {stockItem ? stockItem.name : "Nenhum (serviço ou algo que não se conta)"}
-                </span>
-                <Button type="button" variant="outline" size="sm" onClick={() => setPicking(true)}>
-                  {stockItem ? "Mudar" : "Escolher item"}
-                </Button>
-                {stockItem ? (
+          <fieldset disabled={form.busy} className="space-y-4">
+            <div className="space-y-1.5">
+              <Label>Item de stock</Label>
+              {picking ? (
+                <StockItemPicker
+                  supplierId={supplierId}
+                  onPick={(picked) => {
+                    setStockItem({ id: picked.id, name: picked.name });
+                    if (!name) setName(picked.name);
+                    setPicking(false);
+                  }}
+                />
+              ) : (
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-sm text-foreground">
+                    {stockItem ? stockItem.name : "Nenhum (serviço ou algo que não se conta)"}
+                  </span>
                   <Button
                     type="button"
-                    variant="ghost"
+                    variant="outline"
                     size="sm"
-                    onClick={() => {
-                      setStockItem(null);
-                      setPreferred(false);
-                    }}
+                    onClick={() => setPicking(true)}
                   >
-                    Retirar
+                    {stockItem ? "Mudar" : "Escolher item"}
                   </Button>
-                ) : null}
-              </div>
-            )}
-          </div>
+                  {stockItem ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        setStockItem(null);
+                        setPreferred(false);
+                      }}
+                    >
+                      Retirar
+                    </Button>
+                  ) : null}
+                </div>
+              )}
+            </div>
 
-          <Field
-            id="si-name"
-            label="Nome neste fornecedor"
-            required
-            error={form.errors["name"]}
-            value={name}
-            maxLength={160}
-            onChange={(event) => setName(event.target.value)}
-          />
-          <div className="grid gap-4 sm:grid-cols-2">
             <Field
-              id="si-code"
-              label="Código do fornecedor"
-              value={code}
-              onChange={(event) => setCode(event.target.value)}
+              id="si-name"
+              label="Nome neste fornecedor"
+              required
+              error={form.errors["name"]}
+              value={name}
+              maxLength={160}
+              onChange={(event) => setName(event.target.value)}
             />
-            <Field
-              id="si-url"
-              label="Ligação"
-              hint="Página do produto, opcional."
-              value={url}
-              onChange={(event) => setUrl(event.target.value)}
-            />
-            <Field
-              id="si-unit"
-              label="Unidade de compra"
-              hint="Por exemplo: resma, caixa, rolo."
-              error={form.errors["unitLabel"]}
-              value={unitLabel}
-              onChange={(event) => setUnitLabel(event.target.value)}
-            />
-            <Field
-              id="si-factor"
-              label="Unidades de stock em cada"
-              inputMode="decimal"
-              hint="Uma resma de 500 folhas → 500."
-              error={form.errors["unitFactor"]}
-              value={factor}
-              onChange={(event) => setFactor(event.target.value)}
-            />
-            <Field
-              id="si-price"
-              label="Preço por unidade de compra (€)"
-              inputMode="decimal"
-              hint="Montante final, com IVA."
-              error={form.errors["priceCents"]}
-              value={price}
-              onChange={(event) => setPrice(event.target.value)}
-            />
-            <Field
-              id="si-min"
-              label="Encomenda mínima"
-              inputMode="decimal"
-              error={form.errors["minOrderQty"]}
-              value={minQty}
-              onChange={(event) => setMinQty(event.target.value)}
-            />
-            <Field
-              id="si-lead"
-              label="Prazo (dias)"
-              inputMode="numeric"
-              error={form.errors["leadTimeDays"]}
-              value={lead}
-              onChange={(event) => setLead(event.target.value)}
-            />
-          </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field
+                id="si-code"
+                label="Código do fornecedor"
+                value={code}
+                onChange={(event) => setCode(event.target.value)}
+              />
+              <Field
+                id="si-url"
+                label="Ligação"
+                hint="Página do produto, opcional."
+                value={url}
+                onChange={(event) => setUrl(event.target.value)}
+              />
+              <Field
+                id="si-unit"
+                label="Unidade de compra"
+                hint="Por exemplo: resma, caixa, rolo."
+                error={form.errors["unitLabel"]}
+                value={unitLabel}
+                onChange={(event) => setUnitLabel(event.target.value)}
+              />
+              <NumberField
+                id="si-factor"
+                label="Unidades de stock em cada"
+                hint="Uma resma de 500 folhas → 500."
+                error={form.errors["unitFactor"]}
+                value={factor}
+                onValueChange={setFactor}
+              />
+              <MoneyField
+                id="si-price"
+                label="Preço por unidade de compra (€)"
+                hint="Montante final, com IVA."
+                error={form.errors["priceCents"]}
+                value={price}
+                onValueChange={setPrice}
+              />
+              <NumberField
+                id="si-min"
+                label="Encomenda mínima"
+                error={form.errors["minOrderQty"]}
+                value={minQty}
+                onValueChange={setMinQty}
+              />
+              <NumberField
+                id="si-lead"
+                label="Prazo (dias)"
+                error={form.errors["leadTimeDays"]}
+                value={lead}
+                onValueChange={setLead}
+              />
+            </div>
 
-          <div className="space-y-2">
-            <label className="flex items-center gap-2 text-sm text-foreground">
-              <Checkbox
-                checked={preferred}
-                disabled={!stockItem}
-                onCheckedChange={(checked) => setPreferred(checked === true)}
-              />
-              Fornecedor preferido para este item
-            </label>
-            <label className="flex items-center gap-2 text-sm text-foreground">
-              <Checkbox
-                checked={active}
-                onCheckedChange={(checked) => setActive(checked === true)}
-              />
-              Ativo
-            </label>
-          </div>
-          <FormError message={form.error} />
+            <div className="space-y-2">
+              <label className="flex items-center gap-2 text-sm text-foreground">
+                <Checkbox
+                  checked={preferred}
+                  disabled={!stockItem}
+                  onCheckedChange={(checked) => setPreferred(checked === true)}
+                />
+                Fornecedor preferido para este item
+              </label>
+              <label className="flex items-center gap-2 text-sm text-foreground">
+                <Checkbox
+                  checked={active}
+                  onCheckedChange={(checked) => setActive(checked === true)}
+                />
+                Ativo
+              </label>
+            </div>
+            <FormError message={form.error} />
+          </fieldset>
         </form>
 
         <DialogFooter>

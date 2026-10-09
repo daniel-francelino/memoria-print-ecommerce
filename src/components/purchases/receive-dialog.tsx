@@ -3,6 +3,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { FormError } from "@/components/admin/auth-shell";
+import { MoneyField, NumberField, TextAreaField } from "@/components/admin/form-fields";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { DatePickerField } from "@/components/ui/date-picker-field";
@@ -14,8 +15,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { centsToEurosInput, parseEurosToCents } from "@/lib/format";
 import { receivePurchase } from "@/lib/purchases/purchases.functions";
 import { receivePurchaseSchema } from "@/lib/purchases/schemas";
@@ -115,6 +114,7 @@ export function ReceiveDialog({
             required
             value={receivedOn}
             onChange={setReceivedOn}
+            disabled={busy}
           />
 
           <ul className="space-y-3">
@@ -133,34 +133,24 @@ export function ReceiveDialog({
                     {line.stockItemId && !line.tracked ? " · sem contagem de stock" : ""}
                   </p>
                 </div>
-                <div className="space-y-1">
-                  <Label htmlFor={`rq-${line.id}`} className="text-xs">
-                    Chegou ({line.unitLabel})
-                  </Label>
-                  <Input
-                    id={`rq-${line.id}`}
-                    inputMode="decimal"
-                    value={quantities[line.id] ?? ""}
-                    disabled={busy}
-                    onChange={(event) =>
-                      setQuantities((current) => ({ ...current, [line.id]: event.target.value }))
-                    }
-                  />
-                </div>
-                <div className="space-y-1">
-                  <Label htmlFor={`rp-${line.id}`} className="text-xs">
-                    Preço unit. (€)
-                  </Label>
-                  <Input
-                    id={`rp-${line.id}`}
-                    inputMode="decimal"
-                    value={prices[line.id] ?? ""}
-                    disabled={busy}
-                    onChange={(event) =>
-                      setPrices((current) => ({ ...current, [line.id]: event.target.value }))
-                    }
-                  />
-                </div>
+                <NumberField
+                  id={`rq-${line.id}`}
+                  label={`Chegou (${line.unitLabel})`}
+                  value={quantities[line.id] ?? ""}
+                  disabled={busy}
+                  onValueChange={(value) =>
+                    setQuantities((current) => ({ ...current, [line.id]: value }))
+                  }
+                />
+                <MoneyField
+                  id={`rp-${line.id}`}
+                  label="Preço unit. (€)"
+                  value={prices[line.id] ?? ""}
+                  disabled={busy}
+                  onValueChange={(value) =>
+                    setPrices((current) => ({ ...current, [line.id]: value }))
+                  }
+                />
               </li>
             ))}
           </ul>
@@ -169,22 +159,22 @@ export function ReceiveDialog({
             <label className="flex items-start gap-2 rounded-xl border border-amarelo/50 bg-amarelo/10 p-3 text-sm text-foreground">
               <Checkbox
                 checked={allowOver}
+                disabled={busy}
                 onCheckedChange={(checked) => setAllowOver(checked === true)}
               />
               Chegou mais do que foi pedido: confirmo a receção a mais.
             </label>
           ) : null}
 
-          <div className="space-y-1.5">
-            <Label htmlFor="receipt-note">Nota</Label>
-            <Input
-              id="receipt-note"
-              value={note}
-              maxLength={300}
-              disabled={busy}
-              onChange={(event) => setNote(event.target.value)}
-            />
-          </div>
+          <TextAreaField
+            id="receipt-note"
+            label="Nota"
+            value={note}
+            maxLength={300}
+            rows={2}
+            disabled={busy}
+            onValueChange={setNote}
+          />
           <FormError message={error} />
         </div>
 
