@@ -7,6 +7,7 @@ import { CustomerStatusBadge } from "@/components/customers/customer-status-badg
 import type { CustomerListItem } from "@/lib/customers/types";
 import { CustomerStatus } from "@/lib/customers/types";
 import { formatDate } from "@/lib/format";
+import { formatPhone } from "@/lib/phone";
 import { ALL } from "@/lib/enums";
 
 export const CUSTOMER_PAGE_SIZE = 10;
@@ -25,7 +26,10 @@ export const customerColumns: DataTableColumn<CustomerListItem>[] = [
     label: "Cliente",
     cell: (customer) => (
       <RecordCell
-        subtitle={[customer.email, customer.phone].filter(Boolean).join(" · ") || "Sem contactos"}
+        subtitle={
+          [customer.email, formatPhone(customer.phone)].filter(Boolean).join(" · ") ||
+          "Sem contatos"
+        }
         truncateSubtitle
       >
         <Link to="/admin/customers/$customerId" params={{ customerId: customer.id }}>

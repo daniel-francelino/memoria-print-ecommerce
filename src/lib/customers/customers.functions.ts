@@ -24,7 +24,7 @@ import { ALL } from "@/lib/enums";
 import { CustomerStatus } from "./types";
 
 const COLUMNS =
-  "id, name, email, phone, address_recipient, address_line1, address_line2, postal_code, city, country, source_id, source_ref, notes, status, created_at, customer_sources(name)";
+  "id, name, email, phone, phone_country, address_recipient, address_line1, address_line2, postal_code, city, country, source_id, source_ref, notes, status, created_at, customer_sources(name)";
 
 const sourceName = (value: unknown) =>
   ((Array.isArray(value) ? value[0] : value) as { name: string } | null)?.name ?? null;
@@ -34,6 +34,7 @@ const toCustomer = (row: Record<string, unknown>): Customer => ({
   name: row["name"] as string,
   email: row["email"] as string | null,
   phone: row["phone"] as string | null,
+  phoneCountry: row["phone_country"] as string | null,
   address: {
     recipient: (row["address_recipient"] as string | null) ?? "",
     line1: (row["address_line1"] as string | null) ?? "",
@@ -161,6 +162,7 @@ const toRow = (data: {
   name: string;
   email?: string | undefined;
   phone?: string | undefined;
+  phoneCountry?: string | undefined;
   addressRecipient?: string | undefined;
   addressLine1?: string | undefined;
   addressLine2?: string | undefined;
@@ -174,6 +176,8 @@ const toRow = (data: {
   name: data.name,
   email: data.email ?? null,
   phone: data.phone ?? null,
+  // A country only goes with a number.
+  phone_country: data.phone ? (data.phoneCountry ?? null) : null,
   address_recipient: data.addressRecipient ?? null,
   address_line1: data.addressLine1 ?? null,
   address_line2: data.addressLine2 ?? null,

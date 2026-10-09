@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { FormError } from "@/components/admin/auth-shell";
 import { SelectField, TextAreaField, TextField } from "@/components/admin/form-fields";
 import { InfoTip } from "@/components/admin/info-tip";
+import { PhoneField } from "@/components/admin/phone-field";
 import { Button } from "@/components/ui/button";
 import { useFormSubmit } from "@/hooks/use-form-submit";
 import { bypassUnsavedGuard, useUnsavedChanges } from "@/hooks/use-unsaved-changes";
@@ -18,7 +19,8 @@ import {
 } from "@/lib/customers/customers.functions";
 import { customerFormSchema } from "@/lib/customers/schemas";
 import type { Customer, CustomerMatch, CustomerSource } from "@/lib/customers/types";
-import { maskEmail, maskPhone } from "@/lib/format";
+import { maskEmail } from "@/lib/format";
+import { splitPhone } from "@/lib/phone";
 
 import { DuplicateDialog } from "./duplicate-dialog";
 
@@ -54,7 +56,10 @@ export function CustomerForm({
 
   const [name, setName] = useState(customer?.name ?? "");
   const [email, setEmail] = useState(customer?.email ?? "");
-  const [phone, setPhone] = useState(customer?.phone ?? "");
+  // The number is kept in the international format; older numbers are read with their country.
+  const [initialPhone] = useState(() => splitPhone(customer?.phone, customer?.phoneCountry));
+  const [phone, setPhone] = useState(initialPhone.phone);
+  const [phoneCountry, setPhoneCountry] = useState<string>(initialPhone.country);
   const [recipient, setRecipient] = useState(customer?.address.recipient ?? "");
   const [line1, setLine1] = useState(customer?.address.line1 ?? "");
   const [line2, setLine2] = useState(customer?.address.line2 ?? "");
@@ -79,6 +84,7 @@ export function CustomerForm({
     name,
     email,
     phone,
+    phone ? phoneCountry : "",
     recipient,
     line1,
     line2,
@@ -94,7 +100,8 @@ export function CustomerForm({
   const initial = [
     customer?.name,
     customer?.email,
-    customer?.phone,
+    initialPhone.phone,
+    initialPhone.phone ? initialPhone.country : "",
     customer?.address.recipient,
     customer?.address.line1,
     customer?.address.line2,
@@ -117,6 +124,7 @@ export function CustomerForm({
     name,
     email,
     phone,
+    phoneCountry: phone ? phoneCountry : "",
     addressRecipient: recipient,
     addressLine1: line1,
     addressLine2: line2,
@@ -272,20 +280,21 @@ export function CustomerForm({
               }}
               onValueChange={(value) => setEmail(maskEmail(value))}
             />
-            <TextField
+            <PhoneField
               id="customer-phone"
               label="Celular"
-              type="tel"
-              inputMode="tel"
               error={form.errors["phone"]}
               value={phone}
-              placeholder="+351 912 345 678"
+              country={phoneCountry}
               tip={{
                 label: "Sobre o celular",
                 content:
-                  "Comece pelo código do país: +351 para Portugal, +55 para o Brasil. O número é formatado enquanto você digita.",
+                  "Escolha o país e digite só o número: o código do país entra sozinho e o número é formatado como naquele país.",
               }}
-              onValueChange={(value) => setPhone(maskPhone(value))}
+              onChange={(next) => {
+                setPhone(next.phone);
+                setPhoneCountry(next.country);
+              }}
             />
           </div>
         </fieldset>

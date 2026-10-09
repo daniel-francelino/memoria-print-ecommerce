@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import { FormError } from "@/components/admin/auth-shell";
 import { EmptyState } from "@/components/admin/empty-state";
+import { PhoneField } from "@/components/admin/phone-field";
 import { ListSkeleton } from "@/components/admin/skeletons";
 import { Button } from "@/components/ui/button";
 import {
@@ -27,6 +28,8 @@ import {
   searchCustomers,
 } from "@/lib/customers/customers.functions";
 import { customerFormSchema } from "@/lib/customers/schemas";
+import { maskEmail } from "@/lib/format";
+import { DEFAULT_PHONE_COUNTRY, formatPhone, splitPhone } from "@/lib/phone";
 import type { CustomerMatch } from "@/lib/customers/types";
 
 import { DuplicateDialog } from "./duplicate-dialog";
@@ -60,6 +63,7 @@ export function CustomerPicker({
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [phoneCountry, setPhoneCountry] = useState<string>(DEFAULT_PHONE_COUNTRY);
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [matches, setMatches] = useState<CustomerMatch[] | null>(null);
@@ -76,8 +80,11 @@ export function CustomerPicker({
   function startCreating(searched: string) {
     setFormError(null);
     if (searched.includes("@")) setEmail(searched);
-    else if (/^[\d\s+()-]{6,}$/.test(searched)) setPhone(searched);
-    else setName(searched);
+    else if (/^[\d\s+()-]{6,}$/.test(searched)) {
+      const found = splitPhone(searched);
+      setPhone(found.phone);
+      setPhoneCountry(found.country);
+    } else setName(searched);
     setCreating(true);
   }
 
@@ -90,7 +97,7 @@ export function CustomerPicker({
 
   async function create(duplicateReason?: string) {
     setFormError(null);
-    const parsed = customerFormSchema.safeParse({ name, email, phone });
+    const parsed = customerFormSchema.safeParse({ name, email, phone, phoneCountry });
     if (!parsed.success) {
       setFormError(parsed.error.issues[0]?.message ?? "Dados inválidos.");
       return;
@@ -117,7 +124,7 @@ export function CustomerPicker({
 
   async function submitNew() {
     setFormError(null);
-    const parsed = customerFormSchema.safeParse({ name, email, phone });
+    const parsed = customerFormSchema.safeParse({ name, email, phone, phoneCountry });
     if (!parsed.success) {
       setFormError(parsed.error.issues[0]?.message ?? "Dados inválidos.");
       return;
@@ -206,25 +213,25 @@ export function CustomerPicker({
                   onChange={(e) => setName(e.target.value)}
                 />
               </div>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div className="space-y-1.5">
-                  <Label htmlFor="quick-email">Email</Label>
-                  <Input
-                    id="quick-email"
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="quick-phone">Telemóvel</Label>
-                  <Input
-                    id="quick-phone"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                  />
-                </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="quick-email">Email</Label>
+                <Input
+                  id="quick-email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(maskEmail(e.target.value))}
+                />
               </div>
+              <PhoneField
+                id="quick-phone"
+                label="Celular"
+                value={phone}
+                country={phoneCountry}
+                onChange={(next) => {
+                  setPhone(next.phone);
+                  setPhoneCountry(next.country);
+                }}
+              />
               <FormError message={formError} />
             </div>
           ) : (
@@ -281,8 +288,9 @@ export function CustomerPicker({
                         >
                           <span className="block font-medium text-foreground">{customer.name}</span>
                           <span className="block text-xs text-muted-foreground">
-                            {[customer.email, customer.phone].filter(Boolean).join(" · ") ||
-                              "Sem contactos"}
+                            {[customer.email, formatPhone(customer.phone)]
+                              .filter(Boolean)
+                              .join(" · ") || "Sem contactos"}
                           </span>
                         </button>
                       </li>
