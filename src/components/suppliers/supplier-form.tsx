@@ -225,7 +225,7 @@ export function SupplierForm({
           />
           <TextField
             id="supplier-website"
-            label="Site ou loja online"
+            label="Site"
             placeholder="https://"
             value={website}
             onValueChange={(value) => setWebsite(value.replace(/\s/g, ""))}

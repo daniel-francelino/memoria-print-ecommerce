@@ -60,7 +60,7 @@ function PurchasesPage() {
   const supplierResult = Route.useLoaderData();
   const suppliers = supplierResult.ok ? supplierResult.rows : [];
   const [supplierId, setSupplierId] = useState(ALL);
-  const list = useListState<PurchaseTab>("open");
+  const list = useListState<PurchaseTab>(ALL);
 
   const query = useQuery({
     queryKey: [

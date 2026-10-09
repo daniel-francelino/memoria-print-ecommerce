@@ -8,6 +8,7 @@ import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { EmptyState } from "@/components/admin/empty-state";
 import { MoneyField, NumberField, TextField } from "@/components/admin/form-fields";
 import { IconButton } from "@/components/admin/icon-button";
+import { InfoTip } from "@/components/admin/info-tip";
 import { StockItemPicker } from "@/components/purchases/stock-item-picker";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -15,7 +16,6 @@ import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -236,13 +236,19 @@ function ItemDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && !form.busy && onClose()}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
+      <DialogContent
+        aria-describedby={undefined}
+        className="max-h-[90vh] overflow-y-auto sm:max-w-xl"
+      >
         <DialogHeader>
-          <DialogTitle>{item ? "Editar artigo" : "Novo artigo"}</DialogTitle>
-          <DialogDescription>
-            Como este fornecedor vende o item, e a que preço. A compra converte para a unidade do
-            estoque.
-          </DialogDescription>
+          <DialogTitle className="flex items-center gap-2">
+            <Boxes className="size-5 text-argila" aria-hidden="true" />
+            {item ? "Editar artigo" : "Novo artigo"}
+            <InfoTip label="Sobre o artigo">
+              Como este fornecedor vende o item, e a que preço. A compra converte para a unidade do
+              estoque.
+            </InfoTip>
+          </DialogTitle>
         </DialogHeader>
 
         <form
@@ -254,48 +260,61 @@ function ItemDialog({
         >
           <fieldset disabled={form.busy} className="space-y-4">
             <div className="space-y-1.5">
-              <Label>Item de estoque</Label>
+              <Label className="flex items-center gap-1.5">
+                Item de estoque
+                <InfoTip label="Sobre o item de estoque">
+                  Opcional. Sem item (um serviço, ou algo que não se conta), a compra não mexe no
+                  estoque.
+                </InfoTip>
+              </Label>
               {picking ? (
-                <StockItemPicker
-                  supplierId={supplierId}
-                  onPick={(picked) => {
-                    setStockItem({ id: picked.id, name: picked.name });
-                    if (!name) setName(picked.name);
-                    setPicking(false);
-                  }}
-                />
+                <div className="space-y-2 rounded-xl border border-border p-3">
+                  <div className="flex justify-end">
+                    <IconButton label="Fechar a busca" icon={X} onClick={() => setPicking(false)} />
+                  </div>
+                  <StockItemPicker
+                    supplierId={supplierId}
+                    onPick={(picked) => {
+                      setStockItem({ id: picked.id, name: picked.name });
+                      if (!name) setName(picked.name);
+                      setPicking(false);
+                    }}
+                  />
+                </div>
               ) : (
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm text-foreground">
-                    {stockItem ? stockItem.name : "Nenhum (serviço ou algo que não se conta)"}
-                  </span>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setPicking(true)}
-                  >
-                    {stockItem ? (
-                      <Pencil aria-hidden="true" />
-                    ) : (
-                      <PackageSearch aria-hidden="true" />
-                    )}
-                    {stockItem ? "Mudar" : "Escolher item"}
-                  </Button>
-                  {stockItem ? (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => {
-                        setStockItem(null);
-                        setPreferred(false);
-                      }}
+                <div className="flex items-center justify-between gap-2 rounded-xl border border-border bg-card px-3 py-2">
+                  <span className="flex min-w-0 items-center gap-2 text-sm">
+                    <PackageSearch
+                      className="size-4 shrink-0 text-muted-foreground"
+                      aria-hidden="true"
+                    />
+                    <span
+                      className={
+                        stockItem ? "truncate text-foreground" : "truncate text-muted-foreground"
+                      }
                     >
-                      <X aria-hidden="true" />
-                      Remover
-                    </Button>
-                  ) : null}
+                      {stockItem ? stockItem.name : "Nenhum item"}
+                    </span>
+                  </span>
+                  <span className="flex shrink-0 gap-1">
+                    <IconButton
+                      label={stockItem ? "Mudar item" : "Escolher item"}
+                      icon={stockItem ? Pencil : Plus}
+                      variant="outline"
+                      onClick={() => setPicking(true)}
+                    />
+                    {stockItem ? (
+                      <IconButton
+                        label="Remover item"
+                        icon={X}
+                        destructive
+                        onClick={() => {
+                          setStockItem(null);
+                          setPreferred(false);
+                        }}
+                      />
+                    ) : null}
+                  </span>
                 </div>
               )}
             </div>
@@ -375,14 +394,19 @@ function ItemDialog({
               />
             </div>
 
-            <div className="space-y-2">
+            <div className="flex flex-wrap gap-x-6 gap-y-2 border-t border-border pt-4">
               <label className="flex items-center gap-2 text-sm text-foreground">
                 <Checkbox
                   checked={preferred}
                   disabled={!stockItem}
                   onCheckedChange={(checked) => setPreferred(checked === true)}
                 />
-                Fornecedor preferido para este item
+                <Star className="size-4 text-argila" aria-hidden="true" />
+                Fornecedor preferido
+                <InfoTip label="Sobre o fornecedor preferido">
+                  Só para artigos ligados a um item de estoque. É o primeiro a ser sugerido nas
+                  compras.
+                </InfoTip>
               </label>
               <label className="flex items-center gap-2 text-sm text-foreground">
                 <Checkbox
