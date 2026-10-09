@@ -1,6 +1,7 @@
-import { useQuery } from "@tanstack/react-query";
+import { X } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { SaleCatalog } from "@/components/sales/sale-catalog";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -10,98 +11,70 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { useDebouncedValue } from "@/hooks/use-debounced-value";
-import { formatMoney } from "@/lib/format";
-import { searchOrderVariants } from "@/lib/orders/orders.functions";
+import { orderCatalogSource } from "@/lib/sales/catalog-sources";
 import type { VariantChoice } from "@/lib/orders/types";
 import { Supply } from "@/lib/catalog/types";
 
-/** Searches active variations and adds one to the order. */
+/**
+ * Searches every active variation and adds one to the order. It is the catalog of the sales screen
+ * (picture, filters, sort, infinite scroll), over what an order can hold: stocked or made to order.
+ */
 export function VariantPicker({
   open,
   onOpenChange,
   onPick,
+  inOrder = {},
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onPick: (choice: VariantChoice) => void;
+  /** Quantity of each variation already on the order. */
+  inOrder?: Record<string, number>;
 }) {
   const [search, setSearch] = useState("");
-  const debounced = useDebouncedValue(search.trim(), 300);
 
   useEffect(() => {
     if (open) setSearch("");
   }, [open]);
 
-  const { data, isFetching } = useQuery({
-    queryKey: ["order-variants", debounced],
-    queryFn: () => searchOrderVariants({ data: { search: debounced || undefined } }),
-    enabled: open,
-  });
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent className="flex max-h-[90vh] max-w-3xl flex-col gap-4">
         <DialogHeader>
           <DialogTitle>Adicionar artigo</DialogTitle>
-          <DialogDescription>Pesquise por produto ou SKU.</DialogDescription>
+          <DialogDescription>
+            Pesquise por produto ou SKU, ou filtre pelas opções.
+          </DialogDescription>
         </DialogHeader>
-        <Input
-          type="search"
-          value={search}
-          autoFocus
-          placeholder="Pesquisar artigo"
-          aria-label="Pesquisar artigo"
-          maxLength={80}
-          onChange={(event) => setSearch(event.target.value)}
-        />
-        <ul
-          className={
-            isFetching
-              ? "max-h-72 space-y-1 overflow-y-auto opacity-70"
-              : "max-h-72 space-y-1 overflow-y-auto"
-          }
-        >
-          {data && !data.ok ? <li className="text-sm text-destructive">{data.message}</li> : null}
-          {data?.ok && data.variants.length === 0 ? (
-            <li className="py-4 text-center text-sm text-muted-foreground">
-              Nenhum artigo encontrado.
-            </li>
+        <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1">
+          {open ? (
+            <SaleCatalog
+              source={orderCatalogSource}
+              search={search}
+              onSearchChange={setSearch}
+              inCart={inOrder}
+              inCartLabel="na encomenda"
+              allowOutOfStock
+              className="border-0 bg-transparent p-0"
+              onAdd={(variant) => {
+                onPick({
+                  id: variant.id,
+                  sku: variant.sku,
+                  productName: variant.productName,
+                  label: variant.label,
+                  priceCents: variant.priceCents,
+                  supply: variant.supply ?? Supply.Stock,
+                  offer: variant.offer ?? "authorial",
+                  available: variant.available,
+                });
+                onOpenChange(false);
+              }}
+            />
           ) : null}
-          {data?.ok
-            ? data.variants.map((variant) => (
-                <li key={variant.id}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onPick(variant);
-                      onOpenChange(false);
-                    }}
-                    className="flex w-full items-center justify-between gap-2 rounded-lg border border-border bg-card px-3 py-2 text-left text-sm transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    <span className="min-w-0">
-                      <span className="block font-medium text-foreground">
-                        {variant.productName} · {variant.label}
-                      </span>
-                      <span className="block text-xs text-muted-foreground">
-                        {variant.sku} ·{" "}
-                        {variant.supply === Supply.Stock ? "Em stock" : "Por encomenda"}
-                        {variant.supply === Supply.Stock && variant.available !== null
-                          ? ` · disponível ${variant.available}`
-                          : ""}
-                      </span>
-                    </span>
-                    <span className="shrink-0 text-foreground">
-                      {formatMoney(variant.priceCents)}
-                    </span>
-                  </button>
-                </li>
-              ))
-            : null}
-        </ul>
+        </div>
         <DialogFooter>
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            <X aria-hidden="true" />
             Fechar
           </Button>
         </DialogFooter>

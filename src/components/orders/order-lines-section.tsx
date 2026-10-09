@@ -66,6 +66,10 @@ export function OrderLinesSection({
         open={picking}
         onOpenChange={setPicking}
         onPick={(choice) => onChange([...lines, lineFromChoice(choice)])}
+        inOrder={lines.reduce<Record<string, number>>((sum, line) => {
+          sum[line.variantId] = (sum[line.variantId] ?? 0) + (Number(line.quantity) || 0);
+          return sum;
+        }, {})}
       />
     </fieldset>
   );

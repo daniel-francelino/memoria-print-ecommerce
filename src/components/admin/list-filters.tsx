@@ -70,7 +70,7 @@ export function ListFilters({
   }
 
   return (
-    <Popover open={open} onOpenChange={onOpenChange}>
+    <Popover modal open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>
         <Button type="button" variant="outline" className="w-full justify-center sm:w-auto">
           <ListFilter aria-hidden="true" />

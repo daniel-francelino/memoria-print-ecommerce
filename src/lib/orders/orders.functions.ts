@@ -38,6 +38,10 @@ import type {
   VariantChoice,
 } from "./types";
 import { ALL } from "@/lib/enums";
+import { SaleSort } from "@/lib/sales/catalog";
+import { toSaleCatalogVariant } from "@/lib/sales/mappers";
+import { saleCatalogFacetsSchema, searchSaleVariantsSchema } from "@/lib/sales/schemas";
+import type { SaleCatalogFacets, SaleCatalogVariant } from "@/lib/sales/types";
 
 type Caller = NonNullable<Awaited<ReturnType<typeof requireActionServer>>>;
 
@@ -333,6 +337,50 @@ export const searchOrderVariants = createServerFn({ method: "GET" })
         available: row["available"] === null ? null : Number(row["available"]),
       })),
     };
+  });
+
+/** One page of the order catalog (every active variation), filtered and sorted by the database. */
+export const searchOrderCatalog = createServerFn({ method: "GET" })
+  .validator(searchSaleVariantsSchema)
+  .handler(async ({ data }): Promise<Result<Page<SaleCatalogVariant>>> => {
+    const caller = await requireActionServer(["orders.create", "orders.update"]);
+    if (!caller) return denied;
+
+    const [offset] = rangeOf(data.page, data.pageSize);
+    const { data: rows, error } = await caller.supabase.rpc("search_order_catalog", {
+      p_search: data.search ?? "",
+      p_category: data.categoryId ?? null,
+      p_collection: data.collectionId ?? null,
+      p_in_stock: data.inStock ?? false,
+      p_options: data.options ?? {},
+      p_sort: data.sort ?? SaleSort.Name,
+      p_offset: offset,
+      p_limit: data.pageSize,
+    });
+    if (error) return fail(error, "Não foi possível pesquisar os artigos.");
+    const list = (rows ?? []) as Record<string, unknown>[];
+    return {
+      ok: true,
+      total: Number(list[0]?.["total"] ?? 0),
+      rows: list.map(toSaleCatalogVariant),
+    };
+  });
+
+/** What the filters of the order catalog can offer for the current search. */
+export const getOrderCatalogFacets = createServerFn({ method: "GET" })
+  .validator(saleCatalogFacetsSchema)
+  .handler(async ({ data }): Promise<Result<{ facets: SaleCatalogFacets }>> => {
+    const caller = await requireActionServer(["orders.create", "orders.update"]);
+    if (!caller) return denied;
+
+    const { data: facets, error } = await caller.supabase.rpc("order_catalog_facets", {
+      p_search: data.search ?? "",
+      p_category: data.categoryId ?? null,
+      p_collection: data.collectionId ?? null,
+      p_in_stock: data.inStock ?? false,
+    });
+    if (error) return fail(error, "Não foi possível carregar os filtros.");
+    return { ok: true, facets: facets as SaleCatalogFacets };
   });
 
 export const createOrder = createServerFn({ method: "POST" })

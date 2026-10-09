@@ -69,7 +69,7 @@ export function SaleCartLine({
             onChange={(event) => onPrice(event.target.value)}
           />
         </div>
-        {line.quantity > line.available ? (
+        {line.available !== null && line.quantity > line.available ? (
           <p className="text-xs text-destructive">
             Só há {line.available} disponíveis: o servidor vai recusar esta venda.
           </p>

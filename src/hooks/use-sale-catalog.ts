@@ -11,7 +11,7 @@ import {
   noSaleFilters,
   type SaleCatalogFilters,
 } from "@/lib/sales/catalog";
-import { getSaleCatalogFacets, searchSaleVariants } from "@/lib/sales/sales.functions";
+import { saleCatalogSource, type CatalogSource } from "@/lib/sales/catalog-sources";
 
 const OPTION_PREFIX = "option:";
 
@@ -26,10 +26,13 @@ export const SALE_CATALOG_PAGE_SIZE = 24;
 export function useSaleCatalog({
   search,
   fairId,
+  source = saleCatalogSource,
 }: {
   search: string;
   /** Selling at a fair edition: only what is on its stand. */
-  fairId: string | undefined;
+  fairId?: string | undefined;
+  /** Where the articles come from; the sales ones by default. */
+  source?: CatalogSource;
 }) {
   const [filters, setFilters] = useState<SaleCatalogFilters>(noSaleFilters);
   const [sort, setSort] = useState<SaleSort>(SaleSort.Name);
@@ -38,8 +41,8 @@ export function useSaleCatalog({
   const scopeFilters = filterRequest({ ...filters, options: {} });
 
   const facetsQuery = useQuery({
-    queryKey: ["sale-catalog-facets", scope, scopeFilters],
-    queryFn: () => getSaleCatalogFacets({ data: { ...scope, ...scopeFilters } }),
+    queryKey: ["sale-catalog-facets", source.key, scope, scopeFilters],
+    queryFn: () => source.facets({ ...scope, ...scopeFilters }),
     placeholderData: keepPreviousData,
   });
   const facets = facetsQuery.data?.ok ? facetsQuery.data.facets : undefined;
@@ -62,8 +65,8 @@ export function useSaleCatalog({
     pageSize: SALE_CATALOG_PAGE_SIZE,
   };
   const query = useInfiniteQuery({
-    queryKey: ["sale-variants", request],
-    queryFn: ({ pageParam }) => searchSaleVariants({ data: { ...request, page: pageParam } }),
+    queryKey: ["sale-variants", source.key, request],
+    queryFn: ({ pageParam }) => source.search({ ...request, page: pageParam }),
     initialPageParam: 1,
     getNextPageParam: (last, pages) => {
       if (!last.ok) return undefined;

@@ -13,6 +13,7 @@ import { useSaleCatalog } from "@/hooks/use-sale-catalog";
 import { useVariantThumbs } from "@/hooks/use-thumbs";
 import { formatMoney } from "@/lib/format";
 import { SaleSort, saleSortLabels } from "@/lib/sales/catalog";
+import type { CatalogSource } from "@/lib/sales/catalog-sources";
 import type { SaleCatalogVariant } from "@/lib/sales/types";
 import { cn } from "@/lib/utils";
 
@@ -28,14 +29,19 @@ function SaleCatalogItem({
   variant,
   thumb,
   inCart,
+  inCartLabel,
+  allowOutOfStock,
   onAdd,
 }: {
   variant: SaleCatalogVariant;
   thumb: string | undefined;
   inCart: number;
+  inCartLabel: string;
+  allowOutOfStock: boolean;
   onAdd: (variant: SaleCatalogVariant) => void;
 }) {
-  const none = variant.available <= 0;
+  // Without stock an article cannot be sold, but it can still be put on an order.
+  const none = !allowOutOfStock && variant.available !== null && variant.available <= 0;
   const title = `${variant.productName} · ${variant.label}`;
   return (
     <li className="relative flex items-stretch gap-3 rounded-xl border border-border bg-background p-2">
@@ -50,13 +56,16 @@ function SaleCatalogItem({
           <span className="block font-medium text-foreground">{title}</span>
           <span className="mt-1 block text-xs text-muted-foreground">
             {variant.sku}
-            {inCart ? ` · no carrinho ${inCart}` : null}
+            {inCart ? ` · ${inCartLabel} ${inCart}` : null}
           </span>
         </span>
         <span className="shrink-0 self-end text-foreground">{formatMoney(variant.priceCents)}</span>
       </button>
       <span className="absolute right-2 top-2">
-        <SaleStockBadge available={variant.available} />
+        <SaleStockBadge
+          available={variant.available}
+          madeToOrder={variant.supply === "made_to_order"}
+        />
       </span>
     </li>
   );
@@ -89,21 +98,36 @@ function SaleCatalogSkeleton({ count }: { count: number }) {
  */
 export function SaleCatalog({
   fairId,
+  source,
   search,
   onSearchChange,
   inCart,
+  inCartLabel = "no carrinho",
+  allowOutOfStock = false,
+  className,
   onAdd,
 }: {
   /** Selling at a fair edition: only what is on its stand. */
-  fairId: string | undefined;
+  fairId?: string | undefined;
+  /** Where the articles come from; the sales ones by default. */
+  source?: CatalogSource;
   search: string;
   onSearchChange: (value: string) => void;
-  /** Quantity of each variation already in the cart. */
+  /** Quantity of each variation already in the cart (or on the order). */
   inCart: Record<string, number>;
+  /** How the quantity already chosen is called: "no carrinho", "na encomenda". */
+  inCartLabel?: string;
+  /** Articles without stock can still be picked (an order can wait for them). */
+  allowOutOfStock?: boolean;
+  className?: string;
   onAdd: (variant: SaleCatalogVariant) => void;
 }) {
   const debouncedSearch = useDebouncedValue(search.trim(), 250);
-  const catalog = useSaleCatalog({ search: debouncedSearch, fairId });
+  const catalog = useSaleCatalog({
+    search: debouncedSearch,
+    fairId,
+    ...(source ? { source } : {}),
+  });
   // Also while the typed text waits for the debounce: the list on screen is already out of date.
   const loading = catalog.loading || search.trim() !== debouncedSearch;
   const thumbs = useVariantThumbs(catalog.variants.map((variant) => variant.id));
@@ -113,7 +137,7 @@ export function SaleCatalog({
   );
 
   return (
-    <div className="space-y-4 rounded-2xl border border-border bg-card p-4">
+    <div className={cn("space-y-4 rounded-2xl border border-border bg-card p-4", className)}>
       <div className="grid items-end gap-3 sm:grid-cols-[1fr_13rem_auto]">
         <Input
           type="search"
@@ -166,6 +190,8 @@ export function SaleCatalog({
                 variant={variant}
                 thumb={thumbs[variant.id]}
                 inCart={inCart[variant.id] ?? 0}
+                inCartLabel={inCartLabel}
+                allowOutOfStock={allowOutOfStock}
                 onAdd={onAdd}
               />
             ))}

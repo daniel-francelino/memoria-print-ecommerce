@@ -57,7 +57,9 @@ export function CountryCombobox({
   const selected = options.find((item) => item.code === value);
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    // `modal`: inside a side panel (a dialog) the page scroll is locked, and the list of a
+    // popover that is not modal would not scroll with the wheel or the finger.
+    <Popover modal open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
           id={id}

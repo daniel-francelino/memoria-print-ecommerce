@@ -30,7 +30,12 @@ export type SaleVariantOption = {
 };
 
 /** A sellable variation with what the sales screen needs to filter and sort like a shop. */
-export type SaleCatalogVariant = SaleVariant & {
+export type SaleCatalogVariant = Omit<SaleVariant, "available"> & {
+  /** Units left; `null` when the stock is not counted (made to order, or hidden from the viewer). */
+  available: number | null;
+  /** Only in the order catalog: how the variation is supplied, and its offer. */
+  supply?: "stock" | "made_to_order";
+  offer?: "authorial" | "custom";
   productId: string;
   categoryId: string;
   categoryName: string;
