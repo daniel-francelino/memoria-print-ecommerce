@@ -1,4 +1,4 @@
-import { Minus, Plus, Trash2 } from "lucide-react";
+import { Minus, Plus, X } from "lucide-react";
 
 import { ZoomableThumb } from "@/components/media/zoomable-thumb";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,7 @@ import type { CartLine } from "@/lib/sales/cart";
 
 /**
  * A line of the cart: the picture on the left (opens large), then the name, a quantity stepper, the
- * price (editable by who may) and a trash button to take it out.
+ * price (editable by who may). A small × in the top right corner takes the line out.
  */
 export function SaleCartLine({
   line,
@@ -25,10 +25,19 @@ export function SaleCartLine({
   const title = `${line.productName} · ${line.label}`;
 
   return (
-    <li className="flex items-start gap-3 rounded-xl border border-border bg-background p-3">
+    <li className="relative flex items-start gap-3 rounded-xl border border-border bg-background p-3">
+      <button
+        type="button"
+        aria-label={`Retirar ${title}`}
+        title="Retirar"
+        onClick={() => onQuantity(0)}
+        className="absolute right-1.5 top-1.5 flex size-6 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <X className="size-4" aria-hidden="true" />
+      </button>
       <ZoomableThumb url={thumb} title={title} className="size-16 rounded-lg" />
       <div className="min-w-0 flex-1 space-y-2">
-        <p className="text-sm font-medium text-foreground">{title}</p>
+        <p className="pr-5 text-sm font-medium text-foreground">{title}</p>
         <div className="flex flex-wrap items-center gap-2">
           <Button
             type="button"
@@ -59,16 +68,6 @@ export function SaleCartLine({
             value={line.price}
             onChange={(event) => onPrice(event.target.value)}
           />
-          <Button
-            type="button"
-            size="icon"
-            variant="ghost"
-            aria-label={`Retirar ${title}`}
-            title="Retirar"
-            onClick={() => onQuantity(0)}
-          >
-            <Trash2 aria-hidden="true" />
-          </Button>
         </div>
         {line.quantity > line.available ? (
           <p className="text-xs text-destructive">

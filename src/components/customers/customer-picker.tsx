@@ -1,8 +1,11 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft, Pencil, UserCheck, UserPlus, UserSearch, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
 import { FormError } from "@/components/admin/auth-shell";
+import { EmptyState } from "@/components/admin/empty-state";
+import { ListSkeleton } from "@/components/admin/skeletons";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -67,6 +70,15 @@ export function CustomerPicker({
   });
 
   const canCreate = can(auth, "customers.create");
+
+  /** Opens the quick form; what was searched becomes the name (an email or phone goes to its field). */
+  function startCreating(searched: string) {
+    setFormError(null);
+    if (searched.includes("@")) setEmail(searched);
+    else if (/^[\d\s+()-]{6,}$/.test(searched)) setPhone(searched);
+    else setName(searched);
+    setCreating(true);
+  }
 
   function choose(customer: PickedCustomer) {
     onChange(customer);
@@ -146,10 +158,12 @@ export function CustomerPicker({
           )}
         </span>
         <Button type="button" variant="outline" disabled={disabled} onClick={() => setOpen(true)}>
+          {value ? <Pencil aria-hidden="true" /> : <UserSearch aria-hidden="true" />}
           {value ? "Alterar" : "Escolher cliente"}
         </Button>
         {optional && value ? (
           <Button type="button" variant="ghost" disabled={disabled} onClick={() => onChange(null)}>
+            <X aria-hidden="true" />
             Remover
           </Button>
         ) : null}
@@ -217,9 +231,30 @@ export function CustomerPicker({
                     : "max-h-64 space-y-1 overflow-y-auto"
                 }
               >
+                {!data ? (
+                  <li role="status" aria-busy="true" aria-label="A carregar clientes">
+                    <ListSkeleton rows={3} height="h-14" />
+                  </li>
+                ) : null}
                 {data?.ok && data.customers.length === 0 ? (
-                  <li className="py-4 text-center text-sm text-muted-foreground">
-                    Nenhum cliente encontrado.
+                  <li>
+                    <EmptyState
+                      icon={UserSearch}
+                      title="Nenhum cliente encontrado"
+                      description={
+                        debounced
+                          ? `Não encontrámos ninguém para «${debounced}». Tente o nome completo, o email ou o telefone.`
+                          : "Ainda não há clientes registados."
+                      }
+                      action={
+                        canCreate ? (
+                          <Button type="button" onClick={() => startCreating(debounced)}>
+                            <UserPlus aria-hidden="true" />
+                            {debounced ? `Criar «${debounced}»` : "Novo cliente"}
+                          </Button>
+                        ) : undefined
+                      }
+                    />
                   </li>
                 ) : null}
                 {data?.ok
@@ -252,19 +287,23 @@ export function CustomerPicker({
                   disabled={busy}
                   onClick={() => setCreating(false)}
                 >
+                  <ArrowLeft aria-hidden="true" />
                   Voltar
                 </Button>
                 <Button type="button" disabled={busy} onClick={() => void submitNew()}>
+                  <UserCheck aria-hidden="true" />
                   {busy ? "A criar…" : "Criar e usar"}
                 </Button>
               </>
             ) : (
               <>
                 <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+                  <X aria-hidden="true" />
                   Cancelar
                 </Button>
                 {canCreate ? (
-                  <Button type="button" onClick={() => setCreating(true)}>
+                  <Button type="button" onClick={() => startCreating(debounced)}>
+                    <UserPlus aria-hidden="true" />
                     Novo cliente
                   </Button>
                 ) : null}
