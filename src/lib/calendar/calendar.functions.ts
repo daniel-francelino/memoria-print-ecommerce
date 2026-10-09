@@ -45,7 +45,7 @@ export const entryFormSchema = z
       v.startTime === null ||
       (v.endsOn !== null && v.endsOn > v.startsOn) ||
       v.endTime > v.startTime,
-    { message: "A hora de fim tem de ser posterior à de início.", path: ["endTime"] },
+    { message: "A hora de fim precisa ser posterior à de início.", path: ["endTime"] },
   );
 
 export const saveEntrySchema = z.object({ id: id.optional(), entry: entryFormSchema });
@@ -148,7 +148,7 @@ export const saveCalendarEntry = createServerFn({ method: "POST" })
       p_assignee: entry.assigneeId,
       p_remind_days: entry.remindDays,
     });
-    if (error) return fail(error, "Não foi possível guardar o compromisso.");
+    if (error) return fail(error, "Não foi possível salvar o compromisso.");
     return { ok: true, id: saved as string };
   });
 

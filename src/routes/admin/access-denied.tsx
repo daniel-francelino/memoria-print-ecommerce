@@ -29,8 +29,8 @@ function DeniedPage() {
       title={suspended ? "Acesso suspenso" : "Pedido recusado"}
       description={
         suspended
-          ? "O acesso desta conta está suspenso. Fale com a equipa para o reativar."
-          : "Não foi possível aprovar o acesso a esta conta. Se acha que é um engano, fale com a equipa."
+          ? "O acesso desta conta está suspenso. Fale com a equipe para o reativar."
+          : "Não foi possível aprovar o acesso a esta conta. Se acha que é um engano, fale com a equipe."
       }
     >
       <Button variant="outline" className="h-11 w-full md:h-10" onClick={signOut}>

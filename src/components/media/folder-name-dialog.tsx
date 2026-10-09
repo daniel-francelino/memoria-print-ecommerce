@@ -74,9 +74,9 @@ export function FolderNameDialog({
           <DialogDescription>
             {state?.mode === "create"
               ? parent
-                ? `Fica dentro de «${parent.name}».${exposed ? " Esta pasta tem uma ligação de partilha ativa, por isso a nova pasta também ficará acessível a quem a tiver." : ""}`
+                ? `Fica dentro de «${parent.name}».${exposed ? " Esta pasta tem uma link de compartilhamento ativa, por isso a nova pasta também ficará acessível a quem a tiver." : ""}`
                 : "Fica na raiz da biblioteca."
-              : "Os ficheiros e as utilizações não mudam."}
+              : "Os arquivos e as utilizações não mudam."}
           </DialogDescription>
         </DialogHeader>
         <form
@@ -104,7 +104,7 @@ export function FolderNameDialog({
             Cancelar
           </Button>
           <Button type="button" disabled={busy} onClick={() => void submit()}>
-            {busy ? "A guardar…" : "Guardar"}
+            {busy ? "Salvando…" : "Salvar"}
           </Button>
         </DialogFooter>
       </DialogContent>

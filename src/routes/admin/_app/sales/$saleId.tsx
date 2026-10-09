@@ -71,7 +71,7 @@ function SalePage() {
 
       {sale.voidReason ? (
         <p className="rounded-2xl border border-border bg-card p-4 text-sm text-foreground">
-          Anulada: {sale.voidReason}. O que já foi recebido continua registado; o stock não é
+          Anulada: {sale.voidReason}. O que já foi recebido continua registrado; o estoque não é
           reposto automaticamente.
         </p>
       ) : null}
@@ -89,7 +89,7 @@ function SalePage() {
             <Row label="Desconto" value={`−${formatMoney(sale.discountCents)}`} />
           ) : null}
           {sale.shippingCents > 0 ? (
-            <Row label="Portes" value={formatMoney(sale.shippingCents)} />
+            <Row label="Frete" value={formatMoney(sale.shippingCents)} />
           ) : null}
           <Row label="Total" value={formatMoney(sale.totalCents)} strong />
           {sale.returnedCents > 0 ? (
@@ -156,7 +156,7 @@ function SalePage() {
               <li key={item.id} className="flex flex-wrap justify-between gap-2">
                 <span className="text-foreground">
                   {formatDate(item.createdAt)} — {item.reason}
-                  {item.restocked ? " (artigos repostos em stock)" : ""}
+                  {item.restocked ? " (artigos repostos em estoque)" : ""}
                 </span>
                 <span className="text-muted-foreground">−{formatMoney(item.creditCents)}</span>
               </li>

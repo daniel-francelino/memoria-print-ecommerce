@@ -55,7 +55,7 @@ type StoredAttribute = {
   product_attribute_options: StoredOption[];
 };
 
-const partial = "Algumas alterações aos atributos podem já ter sido guardadas. ";
+const partial = "Algumas alterações aos atributos podem já ter sido salvas. ";
 
 /**
  * Makes the attributes and options of a category match the submitted tree: removes what is
@@ -102,7 +102,7 @@ export async function applyCategoryStructure(
     if (error) {
       return fail(
         error,
-        `${partial}Não foi possível eliminar as opções removidas. Se já foram usadas em variações, inative-as.`,
+        `${partial}Não foi possível excluir as opções removidas. Se já foram usadas em variações, inative-as.`,
       );
     }
   }
@@ -118,7 +118,7 @@ export async function applyCategoryStructure(
     if (error) {
       return fail(
         error,
-        `${partial}Não foi possível eliminar os atributos removidos. Se já foram usados em variações, inative-os.`,
+        `${partial}Não foi possível excluir os atributos removidos. Se já foram usados em variações, inative-os.`,
       );
     }
   }
@@ -140,7 +140,7 @@ export async function applyCategoryStructure(
         before.sort_order !== values.sort_order);
     if (before && changed) {
       const { error } = await db.from("product_attributes").update(values).eq("id", before.id);
-      if (error) return fail(error, `${partial}Não foi possível guardar «${attribute.name}».`);
+      if (error) return fail(error, `${partial}Não foi possível salvar «${attribute.name}».`);
     }
   }
 
@@ -197,7 +197,7 @@ export async function applyCategoryStructure(
           .update(values)
           .eq("id", before.id);
         if (error)
-          return fail(error, `${partial}Não foi possível guardar a opção «${option.name}».`);
+          return fail(error, `${partial}Não foi possível salvar a opção «${option.name}».`);
       }
     }
   }
@@ -284,7 +284,7 @@ export async function saveGalleryRows(
       caption: item.caption,
     })),
   });
-  if (error) return fail(error, "Não foi possível guardar as imagens.");
+  if (error) return fail(error, "Não foi possível salvar as imagens.");
   return { ok: true };
 }
 
@@ -316,7 +316,7 @@ export async function deleteVariantRows(caller: Caller, ids: string[]): Promise<
     .delete()
     .in("id", ids)
     .select("id");
-  if (error) return fail(error, "Não foi possível eliminar as variações.");
+  if (error) return fail(error, "Não foi possível excluir as variações.");
   if (rows.length !== ids.length) return { ok: false, message: "Variação não encontrada." };
   return { ok: true };
 }

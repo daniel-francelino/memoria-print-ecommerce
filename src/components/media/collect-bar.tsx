@@ -33,12 +33,12 @@ export function CollectBar({
           <Folders className="size-4 shrink-0 text-primary" aria-hidden="true" />
           <span className="truncate">A recolher para «{folder.name}»</span>
           <span className="shrink-0 font-normal text-muted-foreground">
-            {count === 1 ? "1 ficheiro" : `${count} ficheiros`}
+            {count === 1 ? "1 arquivo" : `${count} arquivos`}
           </span>
         </p>
         <p className="text-xs text-muted-foreground">
-          Use o botão + nos ficheiros. Pode abrir outras pastas à vontade.
-          {exposed ? " Esta pasta virtual tem uma ligação ativa: o que juntar fica acessível." : ""}
+          Use o botão + nos arquivos. Pode abrir outras pastas à vontade.
+          {exposed ? " Esta pasta virtual tem um link ativo: o que juntar fica acessível." : ""}
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
@@ -50,7 +50,7 @@ export function CollectBar({
         {onShare ? (
           <Button type="button" variant="outline" size="sm" onClick={onShare}>
             <Link2 aria-hidden="true" />
-            Partilhar
+            Compartilhar
           </Button>
         ) : null}
         <Button type="button" size="sm" onClick={onDone}>

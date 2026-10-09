@@ -28,7 +28,7 @@ export function ListHeaderActions({
       {showDelete ? (
         <Button variant="destructive" disabled={deleting} onClick={onDeleteSelected}>
           <Trash2 aria-hidden="true" />
-          Eliminar
+          Excluir
         </Button>
       ) : null}
       {canCreate ? (

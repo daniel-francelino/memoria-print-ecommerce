@@ -5,7 +5,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-/** «Partilhada»: something has an active share link; the tooltip says when it ends. */
+/** «Compartilhada»: something has an active share link; the tooltip says when it ends. */
 export function SharedBadge({
   expiresAt,
   className,
@@ -22,13 +22,13 @@ export function SharedBadge({
             className={cn("gap-1 border-azul/40 bg-background/90 text-azul", className)}
           >
             <Link2 className="size-3" aria-hidden="true" />
-            Partilhada
+            Compartilhada
           </Badge>
         </TooltipTrigger>
         <TooltipContent>
           {expiresAt
-            ? `Tem uma ligação ativa até ${formatDateTime(expiresAt)}.`
-            : "Tem uma ligação ativa, sem data de fim."}
+            ? `Tem um link ativo até ${formatDateTime(expiresAt)}.`
+            : "Tem um link ativo, sem data de fim."}
         </TooltipContent>
       </Tooltip>
     </TooltipProvider>

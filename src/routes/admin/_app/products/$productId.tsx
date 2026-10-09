@@ -64,10 +64,10 @@ function ProductPage() {
   const categoryLocked = product.status !== ProductStatus.Draft || hasVariants;
   const warnings = [
     product.category && product.category.status !== "active"
-      ? `A categoria «${product.category.name}» está inativa. O produto continua a funcionar, mas a categoria já não aparece ao criar novos produtos.`
+      ? `A categoria «${product.category.name}» está inativa. O produto continua a funcionar, mas a categoria não aparece mais ao criar novos produtos.`
       : null,
     product.collection && product.collection.status !== "active"
-      ? `A coleção «${product.collection.name}» já não está ativa (${product.collection.status === "archived" ? "arquivada" : "em rascunho"}).`
+      ? `A coleção «${product.collection.name}» não está mais ativa (${product.collection.status === "archived" ? "arquivada" : "em rascunho"}).`
       : null,
   ].filter((warning): warning is string => warning !== null);
 

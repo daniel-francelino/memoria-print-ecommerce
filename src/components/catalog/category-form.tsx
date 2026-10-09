@@ -69,7 +69,7 @@ export function CategoryForm({
             },
           }),
         async () => {
-          toast.success("Categoria guardada.");
+          toast.success("Categoria salva.");
           if (onSaved) {
             await onSaved();
             return;
@@ -133,7 +133,7 @@ export function CategoryForm({
         <div className="flex justify-end">
           <Button type="submit" disabled={form.busy || (!!category && !dirty)}>
             <Save aria-hidden="true" />
-            {form.busy ? "A salvar…" : "Salvar"}
+            {form.busy ? "Salvando…" : "Salvar"}
           </Button>
         </div>
       ) : null}

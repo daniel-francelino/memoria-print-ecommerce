@@ -24,7 +24,7 @@ export const listProfiles = createServerFn({ method: "GET" })
   .validator(listProfilesSchema)
   .handler(async ({ data }): Promise<Result<ProfilesPage>> => {
     const caller = await requireActionServer("users.view");
-    if (!caller) return { ok: false, message: "Sem permissões para ver utilizadores." };
+    if (!caller) return { ok: false, message: "Sem permissões para ver usuários." };
 
     const from = (data.page - 1) * data.pageSize;
     let query = caller.supabase
@@ -61,7 +61,7 @@ export const listProfiles = createServerFn({ method: "GET" })
       countOf(["rejected", "suspended"]),
     ]);
 
-    if (list.error) return { ok: false, message: "Não foi possível carregar os utilizadores." };
+    if (list.error) return { ok: false, message: "Não foi possível carregar os usuários." };
 
     const rows: ProfileRow[] = list.data.map((row) => ({
       id: row.id as string,
@@ -148,6 +148,6 @@ export const setAccess = createServerFn({ method: "POST" })
       .select("id");
 
     if (error) return { ok: false, message: dbErrorMessage(error.message) };
-    if (!updated?.length) return { ok: false, message: "Utilizador não encontrado." };
+    if (!updated?.length) return { ok: false, message: "Usuário não encontrado." };
     return { ok: true };
   });

@@ -8,7 +8,7 @@ import { firstIssue, recoverSchema } from "@/lib/auth/schemas";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export const Route = createFileRoute("/admin/recover-password")({
-  head: adminHead("Recuperar palavra-passe"),
+  head: adminHead("Recuperar senha"),
   component: RecoverPage,
 });
 
@@ -36,11 +36,11 @@ function RecoverPage() {
 
   return (
     <AuthShell
-      title="Recuperar palavra-passe"
+      title="Recuperar senha"
       description={
         sent
-          ? "Se o email estiver registado, enviámos-lhe uma ligação para definir uma nova palavra-passe."
-          : "Indique o seu email e enviamos uma ligação para definir uma nova palavra-passe."
+          ? "Se o email estiver registrado, enviamos um link para você definir uma nova senha."
+          : "Indique o seu email e enviamos um link para definir uma nova senha."
       }
       footer={
         <Link to="/admin/login" className="text-primary underline-offset-4 hover:underline">
@@ -60,7 +60,7 @@ function RecoverPage() {
           />
           <FormError message={error} />
           <Button type="submit" className="h-11 w-full md:h-10" disabled={busy}>
-            {busy ? "A enviar…" : "Enviar ligação"}
+            {busy ? "Enviando…" : "Enviar link"}
           </Button>
         </form>
       )}

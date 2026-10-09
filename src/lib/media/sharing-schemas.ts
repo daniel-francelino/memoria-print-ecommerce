@@ -55,8 +55,8 @@ const label = z
 const message = z.string().trim().max(500, "Use no máximo 500 caracteres.");
 const password = z
   .string()
-  .min(8, "A palavra-passe tem pelo menos 8 caracteres.")
-  .max(128, "A palavra-passe tem no máximo 128 caracteres.");
+  .min(8, "A senha tem pelo menos 8 caracteres.")
+  .max(128, "A senha tem no máximo 128 caracteres.");
 const maxDownloads = z
   .number()
   .int("Use um número inteiro.")
@@ -91,7 +91,7 @@ export const updateShareSchema = z
     password: password.optional(),
   })
   .refine((value) => value.passwordAction !== "set" || value.password !== undefined, {
-    message: "Indique a nova palavra-passe.",
+    message: "Indique a nova senha.",
     path: ["password"],
   });
 

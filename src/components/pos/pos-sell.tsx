@@ -206,7 +206,7 @@ export function PosSell({ session }: { session: PosSession }) {
         }
       })
       .catch(() => {
-        toast.warning("Não foi possível verificar a venda anterior. Verifique a ligação.");
+        toast.warning("Não foi possível verificar a venda anterior. Verifique sua conexão.");
       });
   }, [draftKey, heldKey]);
   useEffect(() => {
@@ -307,7 +307,7 @@ export function PosSell({ session }: { session: PosSession }) {
       setReinforceError(result.message);
       return;
     }
-    toast.success("Reforço registado na banca.");
+    toast.success("Reforço registrado na banca.");
     setReinforce(null);
     setReinforceQty("");
     await queryClient.invalidateQueries({ queryKey: ["pos-variants"] });
@@ -385,7 +385,7 @@ export function PosSell({ session }: { session: PosSession }) {
         exact.length === 1 ? exact[0] : result.variants.length === 1 ? result.variants[0] : null;
       if (!chosen) {
         return result.variants.length === 0
-          ? `Código ${code.trim()} não encontrado${orderMode ? "" : " (ou sem stock para venda)"}.`
+          ? `Código ${code.trim()} não encontrado${orderMode ? "" : " (ou sem estoque para venda)"}.`
           : `O código ${code.trim()} corresponde a vários artigos. Use a pesquisa.`;
       }
       if (!orderMode && chosen.available <= 0) return `${chosen.productName}: esgotado.`;
@@ -421,7 +421,7 @@ export function PosSell({ session }: { session: PosSession }) {
     setHeld((current) => [...current, draft]);
     setDraft(emptyDraft());
     setCartOpen(false);
-    toast.info("Venda posta em espera. Não reserva stock.");
+    toast.info("Venda posta em espera. Não reserva estoque.");
   }
 
   function resume(index: number) {
@@ -477,11 +477,11 @@ export function PosSell({ session }: { session: PosSession }) {
     if (busy) return;
     setError(null);
     if (!online) {
-      setError("Venda não concluída: sem ligação. O carrinho foi mantido.");
+      setError("Venda não concluída: sem conexão. O carrinho foi mantido.");
       return;
     }
     if (needsVerification(payments)) {
-      setError("Confirme que recebeu o valor (exceto numerário).");
+      setError("Confirme que recebeu o valor (exceto dinheiro).");
       return;
     }
 
@@ -557,7 +557,7 @@ export function PosSell({ session }: { session: PosSession }) {
     <div className="flex h-full flex-col gap-3">
       {cart.length === 0 ? (
         <p className="py-6 text-center text-muted-foreground">
-          Toque num artigo para o acrescentar.
+          Toque em um artigo para adicioná-lo.
         </p>
       ) : (
         <ul className="space-y-2">
@@ -610,7 +610,7 @@ export function PosSell({ session }: { session: PosSession }) {
                   size="icon"
                   variant="ghost"
                   className="ml-auto text-destructive"
-                  aria-label={`Retirar ${line.label}`}
+                  aria-label={`Remover ${line.label}`}
                   onClick={() => setQuantity(line.id, 0)}
                 >
                   <Trash2 aria-hidden="true" />
@@ -733,11 +733,11 @@ export function PosSell({ session }: { session: PosSession }) {
             aria-label={
               keepAwake
                 ? wake.active
-                  ? "Ecrã sempre ligado: ativo. Tocar para desativar"
-                  : "Ecrã sempre ligado: pedido. Tocar para desativar"
-                : "Manter o ecrã ligado"
+                  ? "Tela sempre ligada: ativa. Toque para desativar"
+                  : "Tela sempre ligada: solicitada. Toque para desativar"
+                : "Manter a tela ligada"
             }
-            title="Manter o ecrã ligado"
+            title="Manter a tela ligada"
             onClick={() => setKeepAwake((current) => !current)}
           >
             <Sun aria-hidden="true" />
@@ -915,7 +915,7 @@ export function PosSell({ session }: { session: PosSession }) {
               <li className="col-span-full py-6 text-center text-muted-foreground">
                 {orderMode
                   ? "Nenhum artigo encontrado."
-                  : "Nenhum artigo encontrado. Só artigos de stock podem ser vendidos diretamente."}
+                  : "Nenhum artigo encontrado. Só artigos de estoque podem ser vendidos diretamente."}
               </li>
             ) : null}
             {grid?.ok
@@ -986,7 +986,7 @@ export function PosSell({ session }: { session: PosSession }) {
                           <Pin aria-hidden="true" />
                         )}
                         {favorites.some((item) => item.id === variant.id)
-                          ? "Retirar atalho"
+                          ? "Remover atalho"
                           : "Fixar atalho"}
                       </Button>
                       {session.fairId && variant.packId && canReinforce ? (
@@ -1039,7 +1039,7 @@ export function PosSell({ session }: { session: PosSession }) {
         <SheetContent side="bottom" className="max-h-[92dvh] rounded-t-2xl lg:hidden">
           <SheetHeader>
             <SheetTitle className="font-display text-xl">Carrinho</SheetTitle>
-            <SheetDescription>Reveja os artigos antes de cobrar.</SheetDescription>
+            <SheetDescription>Revise os artigos antes de cobrar.</SheetDescription>
           </SheetHeader>
           <div className="mt-3">{cartPanel}</div>
         </SheetContent>
@@ -1124,7 +1124,7 @@ export function PosSell({ session }: { session: PosSession }) {
               <div className="space-y-3">
                 {cashLine ? (
                   <div className="space-y-2">
-                    <p className="text-sm text-muted-foreground">Numerário recebido</p>
+                    <p className="text-sm text-muted-foreground">Dinheiro recebido</p>
                     <div className="flex flex-wrap gap-2">
                       <Button type="button" variant="outline" onClick={() => setCashTendered(null)}>
                         Valor certo
@@ -1196,7 +1196,7 @@ export function PosSell({ session }: { session: PosSession }) {
               disabled={busy || !online}
               onClick={() => void confirm()}
             >
-              {busy ? "A concluir…" : !online ? "Sem ligação" : "Concluir venda"}
+              {busy ? "Concluindo…" : !online ? "Sem conexão" : "Concluir venda"}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -1211,7 +1211,7 @@ export function PosSell({ session }: { session: PosSession }) {
             <DialogTitle className="font-display text-xl">Reforçar a banca</DialogTitle>
             <DialogDescription>
               {reinforce
-                ? `${reinforce.productName} · ${reinforce.label}: acrescenta unidades à banca desta feira (sai do stock livre).`
+                ? `${reinforce.productName} · ${reinforce.label}: acrescenta unidades à banca desta feira (sai do estoque livre).`
                 : ""}
             </DialogDescription>
           </DialogHeader>
@@ -1235,7 +1235,7 @@ export function PosSell({ session }: { session: PosSession }) {
               Cancelar
             </Button>
             <Button type="button" disabled={reinforceBusy} onClick={() => void saveReinforce()}>
-              {reinforceBusy ? "A registar…" : "Reforçar"}
+              {reinforceBusy ? "Registrando…" : "Reforçar"}
             </Button>
           </DialogFooter>
         </DialogContent>

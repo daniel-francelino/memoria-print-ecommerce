@@ -34,14 +34,14 @@ export function PipelineCard() {
 
   if (query.isPending) {
     return (
-      <DashboardBlock id="dash-pipeline" title="Em curso">
+      <DashboardBlock id="dash-pipeline" title="Em andamento">
         <BlockSkeleton rows={2} height="h-36" stack />
       </DashboardBlock>
     );
   }
   if (!query.data?.ok) {
     return (
-      <DashboardBlock id="dash-pipeline" title="Em curso">
+      <DashboardBlock id="dash-pipeline" title="Em andamento">
         <BlockError
           message={query.data?.message ?? "Não foi possível carregar este bloco."}
           onRetry={() => void query.refetch()}
@@ -57,20 +57,20 @@ export function PipelineCard() {
   const total = orders ? STATES.reduce((sum, state) => sum + (orders[state] ?? 0), 0) : 0;
 
   return (
-    <DashboardBlock id="dash-pipeline" title="Em curso">
+    <DashboardBlock id="dash-pipeline" title="Em andamento">
       <div className="space-y-3">
         {orders ? (
           <div className="space-y-3 rounded-2xl border border-border bg-card p-4">
             <div className="flex items-center justify-between gap-2">
               <p className="flex items-center gap-2 text-sm font-medium text-foreground">
                 <ShoppingBag className="size-4 text-muted-foreground" aria-hidden="true" />
-                Encomendas em curso
+                Encomendas em andamento
               </p>
               <span className="text-2xl font-medium text-foreground">{total}</span>
             </div>
             {total === 0 ? (
               <BlockEmpty icon={ShoppingBag} framed={false} className="min-h-28 py-4">
-                Não há encomendas em curso.
+                Não há encomendas em andamento.
               </BlockEmpty>
             ) : (
               <dl className="grid grid-cols-2 gap-2 text-sm">

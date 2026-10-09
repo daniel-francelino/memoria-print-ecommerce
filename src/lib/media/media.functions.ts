@@ -103,7 +103,7 @@ export const auditStorage = createServerFn({ method: "POST" }).handler(
 
     const storage = mediaServerStorage(caller);
     if (!storage.list) {
-      return { ok: false, message: "Este armazenamento não permite listar os ficheiros." };
+      return { ok: false, message: "Este armazenamento não permite listar os arquivos." };
     }
     const listing = await storage.list("");
     if (!listing) return { ok: false, message: "Não foi possível listar o bucket." };
@@ -252,9 +252,8 @@ export const getMedia = createServerFn({ method: "GET" })
       .eq("id", data.id)
       .maybeSingle();
 
-    if (error) return fail(error, "Não foi possível carregar o ficheiro.");
-    if (!row || row.status === "deleting")
-      return { ok: false, message: "Ficheiro não encontrado." };
+    if (error) return fail(error, "Não foi possível carregar o arquivo.");
+    if (!row || row.status === "deleting") return { ok: false, message: "Arquivo não encontrado." };
 
     const rawVersions = (row.media_versions ?? []) as RawVersion[];
     const urls = await signUrls(caller, keysOf(rawVersions).filter(Boolean) as string[]);
@@ -298,7 +297,7 @@ export const updateMedia = createServerFn({ method: "POST" })
       .select("id");
 
     if (error) return fail(error);
-    if (!rows?.length) return { ok: false, message: "Ficheiro não encontrado." };
+    if (!rows?.length) return { ok: false, message: "Arquivo não encontrado." };
     return { ok: true };
   });
 
@@ -316,7 +315,7 @@ export const setMediaStatus = createServerFn({ method: "POST" })
       .select("id");
 
     if (error) return fail(error);
-    if (!rows?.length) return { ok: false, message: "Ficheiro não encontrado." };
+    if (!rows?.length) return { ok: false, message: "Arquivo não encontrado." };
     return { ok: true };
   });
 
@@ -338,8 +337,8 @@ export const deleteMedia = createServerFn({ method: "POST" })
       return {
         ok: false,
         message: error.message.includes("media_in_use")
-          ? "O ficheiro tem utilizações que impedem a eliminação."
-          : fail(error, "Não foi possível eliminar o ficheiro.").message,
+          ? "O arquivo tem utilizações que impedem a eliminação."
+          : fail(error, "Não foi possível excluir o arquivo.").message,
       };
     }
 
@@ -347,7 +346,7 @@ export const deleteMedia = createServerFn({ method: "POST" })
     if (!removed.ok) {
       return {
         ok: false,
-        message: "Não foi possível remover os ficheiros do armazenamento. Tente de novo.",
+        message: "Não foi possível remover os arquivos do armazenamento. Tente de novo.",
       };
     }
 
@@ -387,7 +386,7 @@ export const createUploadSessions = createServerFn({ method: "POST" })
       const free = Math.max(QUOTA_BYTES - taken, 0);
       return {
         ok: false,
-        message: `Sem espaço suficiente: restam ${formatBytes(free)} dos ${formatBytes(QUOTA_BYTES)} e estes ficheiros ocupam ${formatBytes(incoming)}. Os ficheiros existentes mantêm-se.`,
+        message: `Sem espaço suficiente: restam ${formatBytes(free)} dos ${formatBytes(QUOTA_BYTES)} e estes arquivos ocupam ${formatBytes(incoming)}. Os arquivos existentes mantêm-se.`,
       };
     }
 
@@ -480,7 +479,7 @@ export const confirmUpload = createServerFn({ method: "POST" })
 
     if (session.status !== "confirmed") {
       if (session.status !== "pending") {
-        return { ok: false, message: "Este upload já não é válido. Carregue o ficheiro de novo." };
+        return { ok: false, message: "Este upload não é mais válido. Envie o arquivo de novo." };
       }
 
       const storage = mediaServerStorage(caller);
@@ -488,18 +487,18 @@ export const confirmUpload = createServerFn({ method: "POST" })
       // pulled into memory.
       const info = await storage.stat(target.storage_key);
       if (!info) {
-        return { ok: false, message: "O ficheiro não chegou ao armazenamento. Tente de novo." };
+        return { ok: false, message: "O arquivo não chegou ao armazenamento. Tente de novo." };
       }
       if (
         info.size > maxBytesFor(String(session.mime)) ||
         info.size !== Number(session.size_bytes)
       ) {
-        return discard(caller, target, "O tamanho do ficheiro não corresponde ao esperado.");
+        return discard(caller, target, "O tamanho do arquivo não corresponde ao esperado.");
       }
       // The type the object is served with must be the declared one (the bucket does not enforce
       // it), so a file cannot be stored as one type and later served as another.
       if (info.contentType !== null && baseType(info.contentType) !== String(session.mime)) {
-        return discard(caller, target, "O tipo do ficheiro não corresponde ao esperado.");
+        return discard(caller, target, "O tipo do arquivo não corresponde ao esperado.");
       }
       let extraBytes = 0;
       for (const key of [target.thumb_key, target.display_key]) {
@@ -515,7 +514,7 @@ export const confirmUpload = createServerFn({ method: "POST" })
 
       const blob = await storage.download(target.storage_key);
       if (!blob) {
-        return { ok: false, message: "O ficheiro não chegou ao armazenamento. Tente de novo." };
+        return { ok: false, message: "O arquivo não chegou ao armazenamento. Tente de novo." };
       }
 
       const buffer = await blob.arrayBuffer();
@@ -525,11 +524,11 @@ export const confirmUpload = createServerFn({ method: "POST" })
       let width: number | null = null;
       let height: number | null = null;
       if (isDocumentMime(String(session.mime))) {
-        if (!inspectPdf(bytes)) return discard(caller, target, "O ficheiro não é um PDF válido.");
+        if (!inspectPdf(bytes)) return discard(caller, target, "O arquivo não é um PDF válido.");
       } else {
         const info = inspectImage(bytes);
         if (!info || info.mime !== session.mime) {
-          return discard(caller, target, "O ficheiro não é uma imagem JPEG, PNG ou WebP válida.");
+          return discard(caller, target, "O arquivo não é uma imagem JPEG, PNG ou WebP válida.");
         }
         if (info.width * info.height > MAX_PIXELS) {
           return discard(caller, target, "A imagem excede o limite de 40 milhões de píxeis.");
@@ -674,7 +673,7 @@ export const deleteMediaFolder = createServerFn({ method: "POST" })
     const caller = await requireActionServer("media.delete");
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("delete_media_folder", { p_id: data.id });
-    if (error) return fail(error, "Não foi possível eliminar a pasta.");
+    if (error) return fail(error, "Não foi possível excluir a pasta.");
     return { ok: true };
   });
 

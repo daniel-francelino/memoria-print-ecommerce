@@ -215,7 +215,7 @@ export const saveSupplier = createServerFn({ method: "POST" })
         .update(values)
         .eq("id", data.id)
         .select("id");
-      if (error) return fail(error, "Não foi possível guardar o fornecedor.");
+      if (error) return fail(error, "Não foi possível salvar o fornecedor.");
       if (!rows?.length) return { ok: false, message: "Fornecedor não encontrado." };
       return { ok: true, id: data.id };
     }
@@ -224,7 +224,7 @@ export const saveSupplier = createServerFn({ method: "POST" })
       .insert(values)
       .select("id")
       .single();
-    if (error) return fail(error, "Não foi possível guardar o fornecedor.");
+    if (error) return fail(error, "Não foi possível salvar o fornecedor.");
     return { ok: true, id: row.id as string };
   });
 
@@ -258,8 +258,8 @@ export const deleteSupplier = createServerFn({ method: "POST" })
       return {
         ok: false,
         message: error.message.includes("foreign key")
-          ? "Este fornecedor tem compras ou despesas: inative-o em vez de o eliminar."
-          : "Não foi possível eliminar o fornecedor.",
+          ? "Este fornecedor tem compras ou despesas: inative-o em vez de o excluir."
+          : "Não foi possível excluir o fornecedor.",
       };
     }
     if (!rows?.length) return { ok: false, message: "Fornecedor não encontrado." };
@@ -286,7 +286,7 @@ export const saveSupplierItem = createServerFn({ method: "POST" })
       p_preferred: data.preferred,
       p_status: data.status,
     });
-    if (error) return fail(error, "Não foi possível guardar o artigo.");
+    if (error) return fail(error, "Não foi possível salvar o artigo.");
     return { ok: true, id: id as string };
   });
 
@@ -296,7 +296,7 @@ export const deleteSupplierItem = createServerFn({ method: "POST" })
     const caller = await requireActionServer("supply.manage");
     if (!caller) return denied;
     const { error } = await caller.supabase.from("supplier_items").delete().eq("id", data.id);
-    if (error) return fail(error, "Não foi possível eliminar o artigo.");
+    if (error) return fail(error, "Não foi possível excluir o artigo.");
     return { ok: true };
   });
 

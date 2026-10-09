@@ -198,7 +198,7 @@ export const r2ServerStorage = (config: R2Config): ServerStorage => {
       );
       if (results.some((ok) => !ok)) {
         console.error("[storage] r2 removal failed");
-        return { ok: false, message: "Não foi possível remover os ficheiros do armazenamento." };
+        return { ok: false, message: "Não foi possível remover os arquivos do armazenamento." };
       }
       return { ok: true };
     },

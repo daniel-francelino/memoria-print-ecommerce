@@ -10,7 +10,7 @@ import { getAuthState } from "@/lib/auth/session.functions";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export const Route = createFileRoute("/admin/reset-password")({
-  head: adminHead("Nova palavra-passe"),
+  head: adminHead("Nova senha"),
   beforeLoad: async () => {
     const auth = await getAuthState();
     if (!auth.user) throw redirect({ to: "/admin/recover-password" });
@@ -47,21 +47,18 @@ function ResetPasswordPage() {
     setBusy(false);
 
     if (authError) {
-      setError("Não foi possível guardar a nova palavra-passe. Peça uma nova ligação.");
+      setError("Não foi possível salvar a nova senha. Peça uma novo link.");
       return;
     }
     await router.navigate({ to: "/admin" });
   }
 
   return (
-    <AuthShell
-      title="Nova palavra-passe"
-      description="Escolha uma palavra-passe com pelo menos 10 caracteres."
-    >
+    <AuthShell title="Nova senha" description="Escolha uma senha com pelo menos 10 caracteres.">
       <form ref={formRef} onSubmit={onSubmit} className="space-y-4" noValidate>
         <PasswordField
           id="password"
-          label="Nova palavra-passe"
+          label="Nova senha"
           required
           hint="Mínimo de 10 caracteres."
           error={fieldErrors["password"]}
@@ -71,7 +68,7 @@ function ResetPasswordPage() {
         />
         <PasswordField
           id="confirmPassword"
-          label="Repita a palavra-passe"
+          label="Repita a senha"
           required
           error={fieldErrors["confirmPassword"]}
           autoComplete="new-password"
@@ -80,7 +77,7 @@ function ResetPasswordPage() {
         />
         <FormError message={error} />
         <Button type="submit" className="h-11 w-full md:h-10" disabled={busy}>
-          {busy ? "A guardar…" : "Guardar"}
+          {busy ? "Salvando…" : "Salvar"}
         </Button>
       </form>
     </AuthShell>

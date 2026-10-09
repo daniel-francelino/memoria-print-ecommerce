@@ -283,7 +283,7 @@ export const saveExpense = createServerFn({ method: "POST" })
       })),
       p_confirm: data.confirm,
     });
-    if (error) return fail(error, "Não foi possível guardar a despesa.");
+    if (error) return fail(error, "Não foi possível salvar a despesa.");
     return { ok: true, id: id as string };
   });
 
@@ -316,7 +316,7 @@ export const deleteExpenseDraft = createServerFn({ method: "POST" })
     const caller = await requireActionServer("expenses.delete");
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("delete_expense_draft", { p_id: data.id });
-    if (error) return fail(error, "Não foi possível eliminar o rascunho.");
+    if (error) return fail(error, "Não foi possível excluir o rascunho.");
     return { ok: true };
   });
 
@@ -334,7 +334,7 @@ export const payExpense = createServerFn({ method: "POST" })
       p_reason: data.reason ?? null,
       p_idem: data.idempotencyKey,
     });
-    if (error) return fail(error, "Não foi possível registar o pagamento.");
+    if (error) return fail(error, "Não foi possível registrar o pagamento.");
     return { ok: true };
   });
 
@@ -529,7 +529,7 @@ export const addCostEntry = createServerFn({ method: "POST" })
       p_amount: data.amountCents,
       p_note: data.note ?? null,
     });
-    if (error) return fail(error, "Não foi possível registar o custo.");
+    if (error) return fail(error, "Não foi possível registrar o custo.");
     return { ok: true };
   });
 
@@ -569,7 +569,7 @@ export const consumeMaterial = createServerFn({ method: "POST" })
       p_quantity: data.quantity,
       p_idem: data.idempotencyKey,
     });
-    if (error) return fail(error, "Não foi possível registar o consumo.");
+    if (error) return fail(error, "Não foi possível registrar o consumo.");
     return { ok: true };
   });
 
@@ -582,7 +582,7 @@ export const setStockItemCost = createServerFn({ method: "POST" })
       p_item: data.itemId,
       p_cost: data.costCents,
     });
-    if (error) return fail(error, "Não foi possível guardar o custo de referência.");
+    if (error) return fail(error, "Não foi possível salvar o custo de referência.");
     return { ok: true };
   });
 
@@ -595,6 +595,6 @@ export const refreshSaleCosts = createServerFn({ method: "POST" })
       p_sale: data.saleId,
       p_reason: data.reason,
     });
-    if (error) return fail(error, "Não foi possível rever o custo da venda.");
+    if (error) return fail(error, "Não foi possível revisar o custo da venda.");
     return { ok: true, changed: Number(changed ?? 0) };
   });

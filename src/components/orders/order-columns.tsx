@@ -13,7 +13,7 @@ export const ORDER_PAGE_SIZE = 10;
 export type OrderTab = "open" | "draft" | "completed" | "cancelled" | "all";
 
 export const orderTabs: { value: OrderTab; label: string }[] = [
-  { value: "open", label: "Em curso" },
+  { value: "open", label: "Em andamento" },
   { value: "draft", label: "Rascunhos" },
   { value: "completed", label: "Concluídas" },
   { value: "cancelled", label: "Canceladas" },

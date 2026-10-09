@@ -151,7 +151,7 @@ export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
       values,
       (data) => saveExpense({ data }),
       async (result) => {
-        toast.success(confirm ? "Despesa confirmada." : "Rascunho guardado.");
+        toast.success(confirm ? "Despesa confirmada." : "Rascunho salvo.");
         bypassUnsavedGuard();
         setDirty(false);
         if (expense) await router.invalidate();
@@ -356,7 +356,7 @@ export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
       <div className="flex flex-wrap justify-end gap-2">
         <Button type="submit" variant="outline" disabled={disabled}>
           <Save aria-hidden="true" />
-          {disabled ? "A salvar…" : "Salvar rascunho"}
+          {disabled ? "Salvando…" : "Salvar rascunho"}
         </Button>
         <Button type="button" disabled={disabled} onClick={() => submit(true)}>
           <Check aria-hidden="true" />
@@ -482,7 +482,7 @@ function AllocationRow({
                 variant="ghost"
                 onClick={() => onChange({ order: null })}
               >
-                Retirar
+                Remover
               </Button>
             </div>
           ) : (
@@ -518,7 +518,7 @@ function AllocationRow({
       </div>
 
       <Button type="button" size="sm" variant="ghost" onClick={onRemove}>
-        Retirar parcela
+        Remover parcela
       </Button>
     </div>
   );

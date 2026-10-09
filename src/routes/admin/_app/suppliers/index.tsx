@@ -117,7 +117,7 @@ function SuppliersPage() {
     <div className="space-y-6">
       <PageHeader
         title="Fornecedores"
-        description="A quem se compra o material, com contactos, condições habituais e o que cada um vende."
+        description="A quem se compra o material, com contatos, condições habituais e o que cada um vende."
         breadcrumbs={[{ label: "Operação" }, { label: "Compras" }, { label: "Fornecedores" }]}
         actions={
           <ListHeaderActions
@@ -177,8 +177,8 @@ function SuppliersPage() {
             search={list.debouncedSearch}
             onClearSearch={() => list.setSearch("")}
             emptyTitle="Ainda não há fornecedores"
-            emptyDescription="Registe a gráfica, a papelaria ou a loja a quem compra. Só o nome é obrigatório."
-            noResultsDescription="Tente outro nome ou contacto, ou outro separador."
+            emptyDescription="Registre a gráfica, a papelaria ou a loja a quem compra. Só o nome é obrigatório."
+            noResultsDescription="Tente outro nome ou contato, ou outro separador."
           />
         }
       />
@@ -214,7 +214,7 @@ function SuppliersPage() {
         onClose={() => void sheet.close()}
         restoreFocus={sheet.restoreFocus}
         title="Novo fornecedor"
-        description="Só o nome é obrigatório. Depois de guardar, acrescente o que compra a este fornecedor."
+        description="Só o nome é obrigatório. Depois de salvar, acrescente o que compra a este fornecedor."
         formId="supplier-editor-form"
         busy={sheet.formState.busy}
       >

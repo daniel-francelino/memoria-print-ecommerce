@@ -83,13 +83,13 @@ export function SingleImageField({
                 </Button>
               ) : (
                 <p className="text-sm text-muted-foreground">
-                  O seu perfil não inclui a biblioteca multimédia.
+                  O seu perfil não inclui a biblioteca de mídia.
                 </p>
               )}
               {hasImage ? (
                 <Button type="button" variant="outline" disabled={locked} onClick={draft.remove}>
                   <Trash2 aria-hidden="true" />
-                  Retirar
+                  Remover
                 </Button>
               ) : null}
             </div>

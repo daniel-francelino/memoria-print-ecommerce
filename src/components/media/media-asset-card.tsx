@@ -67,7 +67,7 @@ export function MediaAssetCard({
         <span className="block truncate text-sm text-foreground">{item.title}</span>
         <span className="flex items-center justify-between gap-1 text-xs text-muted-foreground">
           <span className="truncate">
-            {note ?? (item.version ? formatBytes(item.version.sizeBytes) : "Sem ficheiro")}
+            {note ?? (item.version ? formatBytes(item.version.sizeBytes) : "Sem arquivo")}
           </span>
           {link && item.status !== MediaStatus.Active ? (
             <Badge variant="outline">{mediaStatusLabels[item.status]}</Badge>

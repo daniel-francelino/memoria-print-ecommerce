@@ -162,7 +162,7 @@ function PosEntry() {
             <div>
               <h2 className="font-display text-2xl text-foreground">Abrir caixa</h2>
               <p className="text-sm text-muted-foreground">
-                Escolha onde vai vender e quanto numerário tem na caixa para trocos.
+                Escolha onde vai vender e quanto dinheiro tem na caixa para trocos.
               </p>
             </div>
 
@@ -227,7 +227,7 @@ function PosEntry() {
               <Input
                 id="pos-device"
                 maxLength={60}
-                placeholder="Por exemplo: telemóvel da banca"
+                placeholder="Por exemplo: celular da banca"
                 value={device}
                 onChange={(event) => setDevice(event.target.value)}
               />
@@ -254,7 +254,7 @@ function PosEntry() {
               onClick={() => void open()}
             >
               <Play aria-hidden="true" />
-              {busy ? "A abrir…" : "Abrir caixa e vender"}
+              {busy ? "Abrindo…" : "Abrir caixa e vender"}
             </Button>
           </section>
         )}

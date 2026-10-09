@@ -67,7 +67,7 @@ export function EditorSheet({
             </Button>
             <Button type="submit" form={formId} disabled={busy || saveDisabled}>
               <Save aria-hidden="true" />
-              {busy ? "A salvar…" : "Salvar"}
+              {busy ? "Salvando…" : "Salvar"}
             </Button>
           </div>
         </SheetFooter>

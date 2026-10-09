@@ -25,7 +25,7 @@ export const stockTabs: { value: StockTab; label: string }[] = [
 /** Why an item cannot be deleted, or `null` when it can (the server also checks its history). */
 export const stockDeleteBlock = (item: Pick<StockItem, "kind">) =>
   item.kind === StockKind.FinishedProduct
-    ? "Os produtos acabados nascem das variações e não se eliminam aqui. Inative o item."
+    ? "Os produtos acabados nascem das variações e não se excluem aqui. Inative o item."
     : null;
 
 /** Columns of the stock table; `thumbs` maps a variation id to its thumbnail (finished products). */

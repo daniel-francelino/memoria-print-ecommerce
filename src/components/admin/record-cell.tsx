@@ -45,7 +45,7 @@ export function RecordCell({
     <div className="flex min-w-56 items-center gap-3">
       <ZoomableThumb
         url={thumbUrl}
-        title={thumbTitle ?? "registo"}
+        title={thumbTitle ?? "registro"}
         className="size-12 shrink-0 rounded-md"
       />
       {title}

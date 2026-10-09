@@ -22,7 +22,7 @@ export const expenseTabs: { value: ExpenseTab; label: string }[] = [
 export const expenseDeleteBlock = (expense: Pick<Expense, "status">) =>
   expense.status === ExpenseStatus.Draft
     ? null
-    : "Só se eliminam rascunhos. Anule uma despesa confirmada na sua ficha.";
+    : "Só se excluem rascunhos. Anule uma despesa confirmada na sua ficha.";
 
 export const expenseColumns: DataTableColumn<Expense>[] = [
   {

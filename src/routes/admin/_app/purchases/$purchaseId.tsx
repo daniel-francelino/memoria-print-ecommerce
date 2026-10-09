@@ -129,7 +129,7 @@ function Summary({ purchase }: { purchase: PurchaseDetail }) {
           value={purchase.placedVia ? placedViaLabels[purchase.placedVia] : "—"}
         />
         <Info label="Referência" value={purchase.supplierRef ?? "—"} />
-        <Info label="Portes" value={formatMoney(purchase.shippingCents)} />
+        <Info label="Frete" value={formatMoney(purchase.shippingCents)} />
         <Info label="Total previsto" value={formatMoney(purchase.totalCents)} />
       </dl>
       {purchase.cancelReason ? (
@@ -171,7 +171,7 @@ function Lines({ purchase }: { purchase: PurchaseDetail }) {
                         params={{ stockItemId: line.stockItemId }}
                         className="text-primary underline-offset-4 hover:underline"
                       >
-                        {line.stockItemName ?? "Item de stock"}
+                        {line.stockItemName ?? "Item de estoque"}
                       </Link>
                       {line.tracked ? "" : " · sem contagem"}
                     </>
@@ -268,7 +268,7 @@ function Receipts({ purchase }: { purchase: PurchaseDetail }) {
                 </p>
                 {can(auth, "supply.receive") && !receipt.reversed ? (
                   <IconButton
-                    label="Estornar esta receção"
+                    label="Estornar esta recepção"
                     icon={Undo2}
                     destructive
                     onClick={() => setReversing(receipt)}
@@ -298,13 +298,13 @@ function Receipts({ purchase }: { purchase: PurchaseDetail }) {
         title="Estornar recebimento?"
         description={
           <p>
-            O material desta receção sai do stock outra vez. Só é possível se ainda houver
+            O material desta recepção sai do estoque outra vez. Só é possível se ainda houver
             quantidade disponível.
           </p>
         }
         confirmLabel="Estornar recebimento"
         onSubmit={async (reason) => {
-          if (!reversing) return "Receção não encontrada.";
+          if (!reversing) return "Recepção não encontrada.";
           const result = await reversePurchaseReceipt({
             data: { receiptId: reversing.id, reason },
           });

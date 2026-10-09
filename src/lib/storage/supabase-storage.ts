@@ -57,7 +57,7 @@ export const supabaseServerStorage = (client: SupabaseClient, bucket: string): S
     const { error } = await client.storage.from(bucket).remove(keys);
     if (error) {
       console.error("[storage] removal failed:", error.message);
-      return { ok: false, message: "Não foi possível remover os ficheiros do armazenamento." };
+      return { ok: false, message: "Não foi possível remover os arquivos do armazenamento." };
     }
     return { ok: true };
   },

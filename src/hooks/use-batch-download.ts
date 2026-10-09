@@ -19,7 +19,7 @@ export function useBatchDownload() {
   const run = useCallback(async (source: DownloadSource) => {
     if (running.current) return;
     if ("assetIds" in source && source.assetIds.length > MAX_ZIP_FILES) {
-      toast.error(`Escolha no máximo ${MAX_ZIP_FILES} ficheiros de cada vez.`);
+      toast.error(`Escolha no máximo ${MAX_ZIP_FILES} arquivos de cada vez.`);
       return;
     }
     running.current = true;
@@ -35,13 +35,13 @@ export function useBatchDownload() {
         toast.success(
           prepared.entries.length === 1
             ? "Descarga concluída."
-            : `${prepared.entries.length} ficheiros descarregados.`,
+            : `${prepared.entries.length} arquivos baixados.`,
         );
       } else if (failed.length === prepared.entries.length) {
-        toast.error("Não foi possível descarregar os ficheiros. Tente de novo.");
+        toast.error("Não foi possível baixar os arquivos. Tente de novo.");
       } else {
         toast.warning(
-          `${failed.length} ${failed.length === 1 ? "ficheiro falhou" : "ficheiros falharam"}: ${failed.slice(0, 3).join(", ")}${failed.length > 3 ? "…" : ""}`,
+          `${failed.length} ${failed.length === 1 ? "arquivo falhou" : "arquivos falharam"}: ${failed.slice(0, 3).join(", ")}${failed.length > 3 ? "…" : ""}`,
         );
       }
     } catch {

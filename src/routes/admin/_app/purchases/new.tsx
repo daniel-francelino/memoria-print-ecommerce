@@ -38,10 +38,10 @@ function NewPurchasePage() {
   return (
     <div className="mx-auto w-full max-w-4xl space-y-6">
       <PageHeader
-        title={mode === PurchaseState.Received ? "Registar compra já feita" : "Nova compra"}
+        title={mode === PurchaseState.Received ? "Registrar compra já feita" : "Nova compra"}
         description={
           mode === PurchaseState.Received
-            ? "Para o que comprou na loja e trouxe logo: fica no histórico do fornecedor e o material entra no stock."
+            ? "Para o que comprou na loja e trouxe logo: fica no histórico do fornecedor e o material entra no estoque."
             : "Prepare o pedido. Pode guardá-lo como rascunho (serve de lista de compras) ou marcá-lo como pedido."
         }
         breadcrumbs={[

@@ -75,12 +75,12 @@ export const shareStateLabels: Record<ShareState, string> = {
 };
 
 export const shareKindLabels: Record<ShareKind, string> = {
-  [ShareKind.Asset]: "Ficheiro",
+  [ShareKind.Asset]: "Arquivo",
   [ShareKind.Folder]: "Pasta",
   [ShareKind.VirtualFolder]: "Pasta virtual",
 };
 
-/** Something with an active link right now (for the "Partilhada" badges). */
+/** Something with an active link right now (for the "Compartilhada" badges). */
 export type ShareTarget = {
   kind: ShareKind;
   id: string;
@@ -114,32 +114,32 @@ export const publicStateMessages: Record<
   { title: string; text: string }
 > = {
   not_found: {
-    title: "Ligação não encontrada",
-    text: "Confirme o endereço que recebeu. Pode também ter sido retirada.",
+    title: "Link não encontrada",
+    text: "Confirme o endereço que recebeu. Pode também ter sido removida.",
   },
   revoked: {
-    title: "Ligação retirada",
-    text: "Quem a partilhou deixou de a disponibilizar. Peça uma nova, se precisar.",
+    title: "Link removido",
+    text: "Quem compartilhou removeu o acesso. Peça um novo link, se precisar.",
   },
   unavailable: {
     title: "Conteúdo indisponível",
-    text: "O que estava partilhado já não existe. Peça uma nova ligação.",
+    text: "O que estava compartilhado não existe mais. Peça uma novo link.",
   },
   expired: {
-    title: "Esta ligação expirou",
-    text: "Peça a quem a partilhou uma ligação nova.",
+    title: "Este link expirou",
+    text: "Peça a quem compartilhou um link novo.",
   },
   locked: {
-    title: "Ligação bloqueada por agora",
-    text: "Houve demasiadas tentativas com a palavra-passe. Tente de novo dentro de 15 minutos.",
+    title: "Link bloqueado por agora",
+    text: "Houve demasiadas tentativas com a senha. Tente de novo dentro de 15 minutos.",
   },
   exhausted: {
     title: "Limite de descargas atingido",
-    text: "Esta ligação já foi usada o número de vezes permitido. Peça uma nova.",
+    text: "Este link já foi usada o número de vezes permitido. Peça uma nova.",
   },
   unconfigured: {
-    title: "Partilha indisponível",
-    text: "Esta ligação não pode ser aberta neste momento. Tente mais tarde.",
+    title: "Compartilhamento indisponível",
+    text: "Este link não pode ser aberta neste momento. Tente mais tarde.",
   },
 };
 

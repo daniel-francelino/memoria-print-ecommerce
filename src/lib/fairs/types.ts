@@ -156,9 +156,9 @@ export const eventLabels: Record<string, string> = {
   created: "Edição criada",
   status: "Estado alterado",
   dates_changed: "Datas alteradas",
-  reserved: "Stock reservado",
+  reserved: "Estoque reservado",
   carried: "Quantidades levadas confirmadas",
-  returned: "Regresso registado",
+  returned: "Regresso registrado",
   balance_closed: "Balanço concluído",
   duplicated: "Criada por duplicação",
 };

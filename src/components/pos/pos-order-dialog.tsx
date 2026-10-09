@@ -130,7 +130,7 @@ export function PosOrderDialog({
     if (busy) return;
     setError(null);
     if (needsVerification(deposit)) {
-      setError("Confirme que recebeu o valor do sinal (exceto numerário).");
+      setError("Confirme que recebeu o valor do sinal (exceto dinheiro).");
       return;
     }
     if (received > total) {
@@ -203,8 +203,8 @@ export function PosOrderDialog({
         <DialogHeader>
           <DialogTitle className="font-display text-xl">Criar encomenda</DialogTitle>
           <DialogDescription>
-            A encomenda fica confirmada e o stock dos artigos em armazém fica reservado. Nada sai do
-            stock agora.
+            A encomenda fica confirmada e o estoque dos artigos em armazém fica reservado. Nada sai
+            do estoque agora.
           </DialogDescription>
         </DialogHeader>
 
@@ -346,7 +346,7 @@ export function PosOrderDialog({
             Voltar
           </Button>
           <Button type="button" size="lg" disabled={busy} onClick={() => void submit()}>
-            {busy ? "A criar…" : "Criar encomenda"}
+            {busy ? "Criando…" : "Criar encomenda"}
           </Button>
         </DialogFooter>
       </DialogContent>

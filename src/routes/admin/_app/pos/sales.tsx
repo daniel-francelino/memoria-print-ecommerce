@@ -145,7 +145,7 @@ function SalesPage() {
             </DialogDescription>
           </DialogHeader>
 
-          {detail.isLoading ? <p className="text-muted-foreground">A carregar…</p> : null}
+          {detail.isLoading ? <p className="text-muted-foreground">Carregando…</p> : null}
           {detail.data && !detail.data.ok ? (
             <p role="alert" className="text-destructive">
               {detail.data.message}
@@ -274,7 +274,7 @@ function RefundDialog({
       setError(result.message);
       return;
     }
-    toast.success("Reembolso registado.");
+    toast.success("Reembolso registrado.");
     setAttempt(crypto.randomUUID());
     await onDone();
   }
@@ -285,7 +285,7 @@ function RefundDialog({
         <DialogHeader>
           <DialogTitle className="font-display text-xl">Reembolsar {sale?.number}</DialogTitle>
           <DialogDescription>
-            Em numerário, o valor sai da caixa e reduz o numerário esperado no fecho.
+            Em dinheiro, o valor sai da caixa e reduz o dinheiro esperado no fecho.
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -330,7 +330,7 @@ function RefundDialog({
             Cancelar
           </Button>
           <Button type="button" disabled={busy} onClick={() => void submit()}>
-            {busy ? "A registar…" : "Reembolsar"}
+            {busy ? "Registrando…" : "Reembolsar"}
           </Button>
         </DialogFooter>
       </DialogContent>

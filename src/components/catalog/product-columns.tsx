@@ -30,7 +30,7 @@ export const productDeleteBlock = (product: {
   variantCount: number | null;
 }) => {
   if (product.status !== ProductStatus.Draft) {
-    return "Só os rascunhos podem ser eliminados. Arquive este produto em vez de o eliminar.";
+    return "Só os rascunhos podem ser excluídos. Arquive este produto em vez de o excluir.";
   }
   if (product.variantCount) {
     return `Este produto tem ${plural(product.variantCount, "variação", "variações")}. Elimine-as primeiro.`;

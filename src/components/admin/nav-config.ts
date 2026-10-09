@@ -74,7 +74,7 @@ export const navigation: NavSection[] = [
       { title: "Produtos", icon: Package, to: "/admin/products", action: "products.view" },
       { title: "Variações", icon: Boxes, to: "/admin/variants", action: "variants.view" },
       {
-        title: "Multimédia",
+        title: "Mídia",
         icon: Clapperboard,
         children: [
           {
@@ -91,7 +91,12 @@ export const navigation: NavSection[] = [
             to: "/admin/media/virtual",
             action: "media.view",
           },
-          { title: "Partilhas", icon: Link2, to: "/admin/media/shares", action: "media.share" },
+          {
+            title: "Compartilhamentos",
+            icon: Link2,
+            to: "/admin/media/shares",
+            action: "media.share",
+          },
         ],
       },
     ],
@@ -144,7 +149,7 @@ export const navigation: NavSection[] = [
         icon: ShieldCheck,
         children: [
           {
-            title: "Utilizadores",
+            title: "Usuários",
             icon: Users,
             to: "/admin/users",
             action: "users.view",

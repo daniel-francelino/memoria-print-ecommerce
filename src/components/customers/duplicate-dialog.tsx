@@ -42,7 +42,7 @@ export function DuplicateDialog({
     <Dialog open={open} onOpenChange={(next) => !next && !busy && onCancel()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Já existe alguém com este contacto</DialogTitle>
+          <DialogTitle>Já existe alguém com este contato</DialogTitle>
           <DialogDescription>
             Confirme se é a mesma pessoa. Não juntamos fichas automaticamente.
           </DialogDescription>
@@ -58,7 +58,7 @@ export function DuplicateDialog({
                 <span className="block font-medium text-foreground">{match.name}</span>
                 <span className="block text-xs text-muted-foreground">
                   {[match.email, match.phone].filter(Boolean).join(" · ")} · mesmo{" "}
-                  {match.matchedBy === PlacedVia.Email ? "email" : "telemóvel"} ·{" "}
+                  {match.matchedBy === PlacedVia.Email ? "email" : "celular"} ·{" "}
                   {customerStatusLabels[match.status]}
                 </span>
               </span>
@@ -91,7 +91,7 @@ export function DuplicateDialog({
             rows={2}
             disabled={busy}
             onChange={(event) => setReason(event.target.value)}
-            placeholder="Por exemplo: a filha partilha o telemóvel da mãe"
+            placeholder="Por exemplo: a filha compartilha o celular da mãe"
           />
           <p className="text-xs text-muted-foreground">Obrigatório para criar mesmo assim.</p>
         </div>
@@ -105,7 +105,7 @@ export function DuplicateDialog({
             disabled={busy || !valid}
             onClick={() => onCreateAnyway(reason.trim())}
           >
-            {busy ? "A criar…" : "Criar mesmo assim"}
+            {busy ? "Criando…" : "Criar mesmo assim"}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -31,7 +31,7 @@ function NewOrderPage() {
     <div className="mx-auto w-full max-w-4xl space-y-6">
       <PageHeader
         title="Nova encomenda"
-        description="Fica em rascunho até ser confirmada; só então reserva stock e arranca a produção."
+        description="Fica em rascunho até ser confirmada; só então reserva estoque e arranca a produção."
         breadcrumbs={[
           { label: "Operação" },
           { label: "Encomendas", to: "/admin/orders" },

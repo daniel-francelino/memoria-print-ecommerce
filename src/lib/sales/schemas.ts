@@ -43,7 +43,7 @@ export const saleLineSchema = z.object({
   variantId: id,
   quantity: z
     .number({ invalid_type_error: "Indique a quantidade." })
-    .int("A quantidade tem de ser um número inteiro.")
+    .int("A quantidade precisa ser um número inteiro.")
     .min(1, "A quantidade mínima é 1.")
     .max(999),
   unitPriceCents: z.number().int().min(0).optional(),

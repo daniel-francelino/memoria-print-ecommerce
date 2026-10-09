@@ -64,7 +64,7 @@ export function ImageSlot({
       setError(result.message);
       return;
     }
-    toast.success(versionId ? "Imagem guardada." : "Imagem retirada.");
+    toast.success(versionId ? "Imagem salva." : "Imagem removida.");
     setPicked(null);
     setRemoved(false);
     await router.invalidate();
@@ -152,7 +152,7 @@ export function ImageSlot({
                 </Button>
               ) : (
                 <p className="text-sm text-muted-foreground">
-                  O seu perfil não inclui a biblioteca multimédia.
+                  O seu perfil não inclui a biblioteca de mídia.
                 </p>
               )}
               {hasImage ? (
@@ -165,12 +165,12 @@ export function ImageSlot({
                     setRemoved(true);
                   }}
                 >
-                  Retirar
+                  Remover
                 </Button>
               ) : null}
               {dirty ? (
                 <Button type="button" disabled={busy} onClick={() => void save()}>
-                  {busy ? "A guardar…" : "Guardar"}
+                  {busy ? "Salvando…" : "Salvar"}
                 </Button>
               ) : null}
               {dirty && !busy ? (

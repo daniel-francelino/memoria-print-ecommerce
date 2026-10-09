@@ -77,12 +77,12 @@ function CustomersPage() {
     deleteRecord: (id) => deleteCustomer({ data: { id } }),
     list: { ...list, pageSize: CUSTOMER_PAGE_SIZE, total: table.pagination.total },
     messages: {
-      removed: (customer) => `Cliente «${customer.name}» eliminado.`,
+      removed: (customer) => `Cliente «${customer.name}» excluído.`,
       removedMany: (count) =>
-        count === 1 ? "1 cliente eliminado." : `${count} clientes eliminados.`,
-      failed: "Não foi possível eliminar. Verifique a ligação e tente novamente.",
+        count === 1 ? "1 cliente excluído." : `${count} clientes excluídos.`,
+      failed: "Não foi possível excluir. Verifique sua conexão e tente novamente.",
       failedMany: (count) =>
-        `${count} cliente(s) não eliminado(s). Clientes com encomendas têm de ser arquivados.`,
+        `${count} cliente(s) não excluído(s). Clientes com encomendas precisam ser arquivados.`,
     },
   });
 
@@ -90,7 +90,7 @@ function CustomersPage() {
     <div className="space-y-6">
       <PageHeader
         title="Clientes"
-        description="Os contactos de quem compra ou encomenda. O cliente não tem acesso ao backoffice."
+        description="Os contatos de quem compra ou encomenda. O cliente não tem acesso ao backoffice."
         breadcrumbs={[{ label: "Operação" }, { label: "Clientes" }]}
         actions={
           <ListHeaderActions
@@ -200,18 +200,18 @@ function CustomersPage() {
       <DeleteRecordDialogs
         records={records}
         single={{
-          title: "Eliminar cliente?",
-          confirmLabel: "Eliminar cliente",
+          title: "Excluir cliente?",
+          confirmLabel: "Excluir cliente",
           description: (customer) =>
-            `A ficha de «${customer.name}» será eliminada de forma definitiva. Clientes com encomendas não podem ser eliminados; nesse caso, arquive a ficha.`,
+            `A ficha de «${customer.name}» será excluída de forma definitiva. Clientes com encomendas não podem ser excluídos; nesse caso, arquive a ficha.`,
         }}
         bulk={{
-          title: "Eliminar clientes selecionados?",
-          confirmLabel: "Eliminar selecionados",
+          title: "Excluir clientes selecionados?",
+          confirmLabel: "Excluir selecionados",
           description: (count) => (
             <p>
-              Serão processados {count} clientes. Os que tiverem encomendas não serão eliminados e
-              continuarão selecionados para que possa arquivá-los na respetiva ficha.
+              Serão processados {count} clientes. Os que tiverem encomendas não serão excluídos e
+              continuarão selecionados para que possa arquivá-los na respectiva ficha.
             </p>
           ),
         }}

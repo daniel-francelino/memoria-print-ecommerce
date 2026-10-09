@@ -78,7 +78,7 @@ export function MoneySummary() {
   return (
     <DashboardBlock id="dash-money" title={title} action={reportLink}>
       <p className="text-xs text-muted-foreground">
-        De {from} a {to} (até hoje). Mesmas definições dos relatórios.
+        De {from} a {to} (até hoje). Mesmas configurações dos relatórios.
       </p>
       {profit && profit.costState !== CostState.Definitive ? (
         <Notice>

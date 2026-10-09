@@ -61,7 +61,7 @@ export function useSaleCheckout({
     setError(null);
 
     if (needsVerification(payments)) {
-      setError("Confirme que verificou a receção do valor (exceto numerário).");
+      setError("Confirme que verificou a recepção do valor (exceto dinheiro).");
       return;
     }
 

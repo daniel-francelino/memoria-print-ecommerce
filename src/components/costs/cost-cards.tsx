@@ -46,7 +46,7 @@ export function StockCostCard({ itemId }: { itemId: string }) {
       setError(result.message);
       return;
     }
-    toast.success("Custo de referência guardado.");
+    toast.success("Custo de referência salvo.");
     await queryClient.invalidateQueries({ queryKey: ["materials"] });
   }
 
@@ -71,7 +71,7 @@ export function StockCostCard({ itemId }: { itemId: string }) {
           />
         </div>
         <Button type="button" disabled={busy} onClick={() => void save()}>
-          {busy ? "A guardar…" : "Guardar"}
+          {busy ? "Salvando…" : "Salvar"}
         </Button>
       </div>
       <FormError message={error} />
@@ -112,7 +112,7 @@ export function RefreshSaleCostsCard({ saleId }: { saleId: string }) {
 
   return (
     <div className="mt-4 space-y-2 border-t border-border pt-4">
-      <Label htmlFor="refresh-reason">Rever custo com o apuramento mais recente</Label>
+      <Label htmlFor="refresh-reason">Revisar custo com o apuramento mais recente</Label>
       <Textarea
         id="refresh-reason"
         rows={2}
@@ -129,7 +129,7 @@ export function RefreshSaleCostsCard({ saleId }: { saleId: string }) {
         onClick={() => void submit()}
       >
         <RefreshCw aria-hidden="true" />
-        {busy ? "A rever…" : "Rever custo"}
+        {busy ? "Revisando…" : "Revisar custo"}
       </Button>
     </div>
   );

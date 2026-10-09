@@ -128,16 +128,16 @@ function Body({
         added = result.added;
         toast.success(
           added === 0
-            ? "Os ficheiros já estavam na pasta."
+            ? "Os arquivos já estavam na pasta."
             : added === 1
-              ? `1 ficheiro adicionado a «${folderName}».`
-              : `${added} ficheiros adicionados a «${folderName}».`,
+              ? `1 arquivo adicionado a «${folderName}».`
+              : `${added} arquivos adicionados a «${folderName}».`,
         );
       }
       onClose();
       await onDone({ id, name: folderName, added, collect });
     } catch {
-      setError("Não foi possível concluir. Verifique a ligação e tente de novo.");
+      setError("Não foi possível concluir. Verifique sua conexão e tente de novo.");
     } finally {
       setBusy(false);
     }
@@ -153,11 +153,11 @@ function Body({
       <DialogHeader>
         <DialogTitle>
           {count > 0
-            ? `Adicionar ${count === 1 ? "1 ficheiro" : `${count} ficheiros`} a uma pasta virtual`
-            : "Recolher ficheiros"}
+            ? `Adicionar ${count === 1 ? "1 arquivo" : `${count} arquivos`} a uma pasta virtual`
+            : "Recolher arquivos"}
         </DialogTitle>
         <DialogDescription>
-          Os ficheiros ficam onde estão: a pasta virtual só os lista, por exemplo para imprimir ou
+          Os arquivos ficam onde estão: a pasta virtual só os lista, por exemplo para imprimir ou
           enviar de uma vez.
         </DialogDescription>
       </DialogHeader>
@@ -214,9 +214,7 @@ function Body({
         {exposure ? (
           <Alert>
             <AlertDescription className="space-y-2">
-              <p>
-                Esta pasta virtual tem uma ligação ativa: quem a tiver passa a ver estes ficheiros.
-              </p>
+              <p>Esta pasta virtual tem um link ativo: quem a tiver passa a ver estes arquivos.</p>
               <label className="flex items-start gap-2 text-sm">
                 <Checkbox
                   checked={acknowledged}
@@ -235,7 +233,7 @@ function Body({
             disabled={busy}
             onCheckedChange={(checked) => setCollect(checked === true)}
           />
-          Continuar a recolher ficheiros para esta pasta
+          Continuar a recolher arquivos para esta pasta
         </label>
 
         <FormError message={error} />
@@ -246,7 +244,7 @@ function Body({
           Cancelar
         </Button>
         <Button type="button" disabled={blocked} onClick={() => void confirm()}>
-          {busy ? "A guardar…" : count > 0 ? "Adicionar" : "Começar a recolher"}
+          {busy ? "Salvando…" : count > 0 ? "Adicionar" : "Começar a recolher"}
         </Button>
       </DialogFooter>
     </>

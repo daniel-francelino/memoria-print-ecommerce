@@ -53,14 +53,14 @@ export const createUploadsSchema = z.object({
         mime: z.enum(MEDIA_MIME_TYPES, {
           errorMap: () => ({ message: "Formato não aceite. Use JPEG, PNG, WebP ou PDF." }),
         }),
-        size: z.number().int().min(1).max(MAX_DOCUMENT_BYTES, "O ficheiro excede o limite."),
+        size: z.number().int().min(1).max(MAX_DOCUMENT_BYTES, "O arquivo excede o limite."),
       }),
     )
 
     .min(1)
-    .max(MAX_FILES_PER_UPLOAD, `No máximo ${MAX_FILES_PER_UPLOAD} ficheiros de cada vez.`)
+    .max(MAX_FILES_PER_UPLOAD, `No máximo ${MAX_FILES_PER_UPLOAD} arquivos de cada vez.`)
     .refine((files) => files.every((file) => file.size <= maxBytesFor(file.mime)), {
-      message: "Há ficheiros acima do limite de tamanho (50 MB).",
+      message: "Há arquivos acima do limite de tamanho (50 MB).",
     }),
 });
 

@@ -97,7 +97,7 @@ function CashPage() {
       setError(result.message);
       return;
     }
-    toast.success(movement === "supply" ? "Suprimento registado." : "Sangria registada.");
+    toast.success(movement === "supply" ? "Suprimento registrado." : "Sangria registrada.");
     setMovement(null);
     setAmount("");
     setReason("");
@@ -108,7 +108,7 @@ function CashPage() {
     if (busy) return;
     setError(null);
     if (typeof countedCents !== "number") {
-      setError("Indique o numerário contado, por exemplo 45,00.");
+      setError("Indique o dinheiro contado, por exemplo 45,00.");
       return;
     }
     setBusy(true);
@@ -187,19 +187,19 @@ function CashPage() {
             <dl className="space-y-2">
               <Row label="Fundo de maneio" value={formatMoney(session.openingFloatCents)} />
               <Row
-                label="Numerário recebido (líquido de trocos)"
+                label="Dinheiro recebido (líquido de trocos)"
                 value={formatMoney(totals.cashCents)}
               />
               <Row label="Suprimentos" value={formatMoney(totals.suppliesCents)} />
               <Row label="Sangrias" value={`−${formatMoney(totals.withdrawalsCents)}`} />
               {showExpected ? (
                 <Row
-                  label="Numerário esperado"
+                  label="Dinheiro esperado"
                   value={formatMoney(totals.expectedCashCents)}
                   strong
                 />
               ) : (
-                <Row label="Numerário esperado" value="Escondido até contar" />
+                <Row label="Dinheiro esperado" value="Escondido até contar" />
               )}
               <div className="border-t border-border pt-2" />
               <Row
@@ -215,7 +215,7 @@ function CashPage() {
               ))}
             </dl>
           ) : (
-            <p className="text-muted-foreground">A calcular…</p>
+            <p className="text-muted-foreground">Calculando…</p>
           )}
         </section>
 
@@ -262,7 +262,7 @@ function CashPage() {
 
         {pendingSale ? (
           <p role="alert" className="rounded-xl border border-terracota bg-card p-3 text-sm">
-            Há uma venda por confirmar. Abra o ecrã de venda para a verificar antes de fechar a
+            Há uma venda por confirmar. Abra a tela de venda para a verificar antes de fechar a
             caixa.
           </p>
         ) : null}
@@ -297,8 +297,8 @@ function CashPage() {
             </DialogTitle>
             <DialogDescription>
               {movement === "supply"
-                ? "Entra numerário na caixa, por exemplo mais troco."
-                : "Sai numerário da caixa, por exemplo levar dinheiro para casa."}
+                ? "Entra dinheiro na caixa, por exemplo mais troco."
+                : "Sai dinheiro da caixa, por exemplo levar dinheiro para casa."}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-1.5">
@@ -330,7 +330,7 @@ function CashPage() {
               Cancelar
             </Button>
             <Button type="button" disabled={busy} onClick={() => void saveMovement()}>
-              {busy ? "A guardar…" : "Registar"}
+              {busy ? "Salvando…" : "Registrar"}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -341,11 +341,11 @@ function CashPage() {
           <DialogHeader>
             <DialogTitle className="font-display text-xl">Fechar caixa</DialogTitle>
             <DialogDescription>
-              Conte o numerário que tem na caixa. Depois de fechada, a caixa não se altera.
+              Conte o dinheiro que tem na caixa. Depois de fechada, a caixa não se altera.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-1.5">
-            <Label htmlFor="close-counted">Numerário contado (€)</Label>
+            <Label htmlFor="close-counted">Dinheiro contado (€)</Label>
             <Input
               id="close-counted"
               inputMode="decimal"
@@ -397,7 +397,7 @@ function CashPage() {
               Cancelar
             </Button>
             <Button type="button" disabled={busy} onClick={() => void closeSession()}>
-              {busy ? "A fechar…" : "Fechar caixa"}
+              {busy ? "Fechando…" : "Fechar caixa"}
             </Button>
           </DialogFooter>
         </DialogContent>

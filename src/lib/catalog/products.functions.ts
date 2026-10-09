@@ -297,7 +297,7 @@ export const saveProduct = createServerFn({ method: "POST" })
     const saved = await updateProductRow(caller, fields);
     if (!saved.ok) return saved;
 
-    const note = "O produto foi guardado, mas nem tudo o resto: ";
+    const note = "O produto foi salvo, mas nem tudo o resto: ";
     const stop = (message: string) => ({ ok: false, message: note + message }) as const;
 
     if (gallery) {
@@ -355,7 +355,7 @@ export const deleteProduct = createServerFn({ method: "POST" })
       .eq("id", data.id)
       .select("id");
 
-    if (error) return fail(error, "Não foi possível eliminar o produto.");
+    if (error) return fail(error, "Não foi possível excluir o produto.");
     if (!rows?.length) return { ok: false, message: "Produto não encontrado." };
     return { ok: true };
   });

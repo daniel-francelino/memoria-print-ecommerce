@@ -113,7 +113,7 @@ export function PosScanner({
         const denied = cause instanceof DOMException && cause.name === "NotAllowedError";
         setError(
           denied
-            ? "Sem permissão para usar a câmara. Permita o acesso nas definições do navegador."
+            ? "Sem permissão para usar a câmara. Permita o acesso nas configurações do navegador."
             : "Não foi possível abrir a câmara.",
         );
       }

@@ -132,7 +132,7 @@ export const addPosCashMovement = createServerFn({ method: "POST" })
       p_amount_cents: data.amountCents,
       p_reason: data.reason,
     });
-    if (error) return fail(error, "Não foi possível registar o movimento.");
+    if (error) return fail(error, "Não foi possível registrar o movimento.");
     return { ok: true };
   });
 

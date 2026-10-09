@@ -38,7 +38,7 @@ export const Route = createFileRoute("/s/$token")({
   // A private link: never indexed, never cached, and it does not tell the next site where it came from.
   head: () => ({
     meta: [
-      { title: "Ficheiros partilhados · Memoria Print" },
+      { title: "Arquivos compartilhados · Memoria Print" },
       { name: "robots", content: "noindex, nofollow" },
       { name: "referrer", content: "no-referrer" },
     ],
@@ -58,21 +58,21 @@ export const Route = createFileRoute("/s/$token")({
 const failureText = (state: PublicShareState | "empty" | "too_large") => {
   switch (state) {
     case "download_disabled":
-      return "Esta ligação só permite ver os ficheiros.";
+      return "Este link só permite ver os arquivos.";
     case "exhausted":
-      return "O limite de descargas desta ligação foi atingido.";
+      return "O limite de downloads desta link foi atingido.";
     case "expired":
-      return "Esta ligação expirou.";
+      return "Este link expirou.";
     case "revoked":
-      return "Esta ligação foi retirada.";
+      return "Este link foi removida.";
     case "password_required":
-      return "A sessão expirou. Volte a indicar a palavra-passe.";
+      return "A sessão expirou. Volte a indicar a senha.";
     case "empty":
-      return "Não há ficheiros para descarregar.";
+      return "Não há arquivos para baixar.";
     case "too_large":
-      return "Há ficheiros a mais para um só descarregamento. Abra as pastas e descarregue por partes.";
+      return "Há arquivos a mais para um só download. Abra as pastas e baixe por partes.";
     default:
-      return "Não foi possível obter o ficheiro. Tente de novo.";
+      return "Não foi possível obter o arquivo. Tente de novo.";
   }
 };
 
@@ -109,15 +109,15 @@ function SharePage() {
 
       <main className="mx-auto max-w-4xl px-4 py-8">
         {query.isLoading ? (
-          <div className="space-y-4" role="status" aria-label="A abrir a ligação">
+          <div className="space-y-4" role="status" aria-label="Abrindo o link">
             <Skeleton className="h-9 w-2/3" />
             <Skeleton className="h-20 w-full" />
             <Skeleton className="h-20 w-full" />
           </div>
         ) : !data ? (
           <Notice
-            title="Não foi possível abrir a ligação"
-            text="Verifique a ligação à internet e tente de novo."
+            title="Não foi possível abrir o link"
+            text="Verifique sua conexão à internet e tente de novo."
             action={<Button onClick={() => void query.refetch()}>Tentar novamente</Button>}
           />
         ) : data.state === PublicShareState.Ok ? (
@@ -134,7 +134,7 @@ function SharePage() {
       </main>
 
       <footer className="mx-auto max-w-4xl px-4 pb-10 text-xs text-muted-foreground">
-        Ligação privada partilhada pela Memoria Print. Se a recebeu sem a esperar, ignore-a.
+        Link privado compartilhada pela Memoria Print. Se você a recebeu sem esperar, ignore.
       </footer>
     </div>
   );
@@ -177,17 +177,17 @@ function PasswordGate({ token, onUnlocked }: { token: string; onUnlocked: () => 
       }
       setError(
         result.state === PublicShareState.PasswordWrong
-          ? "Palavra-passe errada."
+          ? "Senha errada."
           : result.state === PublicShareState.Locked
             ? "Demasiadas tentativas. Tente de novo dentro de 15 minutos."
             : result.state === PublicShareState.Expired
-              ? "Esta ligação expirou."
+              ? "Este link expirou."
               : result.state === PublicShareState.Revoked
-                ? "Esta ligação foi retirada."
-                : "Não foi possível abrir a ligação.",
+                ? "Este link foi removida."
+                : "Não foi possível abrir o link.",
       );
     } catch {
-      setError("Não foi possível verificar a palavra-passe. Tente de novo.");
+      setError("Não foi possível verificar a senha. Tente de novo.");
     } finally {
       setBusy(false);
     }
@@ -200,14 +200,14 @@ function PasswordGate({ token, onUnlocked }: { token: string; onUnlocked: () => 
     >
       <div className="flex items-center gap-2">
         <LockKeyhole className="size-5 text-primary" aria-hidden="true" />
-        <h1 className="font-display text-2xl text-foreground">Ligação protegida</h1>
+        <h1 className="font-display text-2xl text-foreground">Link protegido</h1>
       </div>
       <p className="text-sm text-muted-foreground">
-        Indique a palavra-passe que lhe foi enviada para ver os ficheiros.
+        Indique a senha que lhe foi enviada para ver os arquivos.
       </p>
       <PasswordField
         id="share-gate-password"
-        label="Palavra-passe"
+        label="Senha"
         autoComplete="off"
         autoFocus
         error={error ?? undefined}
@@ -216,7 +216,7 @@ function PasswordGate({ token, onUnlocked }: { token: string; onUnlocked: () => 
         onChange={(event) => setPassword(event.target.value)}
       />
       <Button type="submit" className="w-full" disabled={busy || password === ""}>
-        {busy ? "A verificar…" : "Abrir"}
+        {busy ? "Verificando…" : "Abrir"}
       </Button>
     </form>
   );
@@ -284,7 +284,7 @@ function ShareContent({
       const { failed } = await downloadEntries(result.entries, result.zipName, setProgress);
       if (failed.length > 0) {
         setMessage(
-          `${failed.length === 1 ? "1 ficheiro não foi descarregado" : `${failed.length} ficheiros não foram descarregados`}. Tente de novo.`,
+          `${failed.length === 1 ? "1 arquivo não foi baixado" : `${failed.length} arquivos não foram baixados`}. Tente de novo.`,
         );
       }
     } catch {
@@ -342,11 +342,11 @@ function ShareContent({
           <Download aria-hidden="true" />
           {busy === "zip"
             ? progress && progress.total > 0
-              ? `A descarregar ${progress.done}/${progress.total}`
-              : "A preparar…"
+              ? `Baixando ${progress.done}/${progress.total}`
+              : "Preparando…"
             : view.folders.length > 0
-              ? "Descarregar tudo (.zip)"
-              : "Descarregar todos (.zip)"}
+              ? "Baixar tudo (.zip)"
+              : "Baixar todos (.zip)"}
         </Button>
       ) : null}
 
@@ -413,7 +413,7 @@ function ShareContent({
                     onClick={() => void openFile(file, "download")}
                   >
                     <Download aria-hidden="true" />
-                    {busy === `download-${file.assetId}` ? "A preparar…" : "Descarregar"}
+                    {busy === `download-${file.assetId}` ? "Preparando…" : "Baixar"}
                   </Button>
                 ) : null}
               </div>
@@ -424,14 +424,14 @@ function ShareContent({
 
       {view.truncated ? (
         <p className="text-sm text-muted-foreground">
-          Esta pasta tem mais ficheiros do que os mostrados. Use «Descarregar tudo» ou peça uma
-          ligação com menos ficheiros.
+          Esta pasta tem mais arquivos do que os mostrados. Use «Baixar tudo» ou peça uma link com
+          menos arquivos.
         </p>
       ) : null}
 
       {!hasContent ? (
         <p className="rounded-xl border border-dashed border-border bg-card px-4 py-8 text-center text-muted-foreground">
-          Ainda não há ficheiros aqui.
+          Ainda não há arquivos aqui.
         </p>
       ) : null}
     </div>

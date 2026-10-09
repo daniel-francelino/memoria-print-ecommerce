@@ -51,7 +51,7 @@ export function CategoryStatusAction({ category }: { category: CategoryDetail })
               {
                 success: inactive ? "Categoria reativada." : "Categoria inativada.",
                 failure:
-                  "Não foi possível alterar o estado. Verifique a ligação e tente novamente.",
+                  "Não foi possível alterar o estado. Verifique sua conexão e tente novamente.",
                 after: () => router.invalidate(),
               },
             ),

@@ -9,7 +9,7 @@ export const PaymentMethod = {
 } as const;
 export type PaymentMethod = ValueOf<typeof PaymentMethod>;
 export const paymentMethodLabels: Record<PaymentMethod, string> = {
-  [PaymentMethod.Cash]: "Numerário",
+  [PaymentMethod.Cash]: "Dinheiro",
   [PaymentMethod.Mbway]: "MB Way",
   [PaymentMethod.Transfer]: "Transferência",
   [PaymentMethod.Card]: "Cartão",

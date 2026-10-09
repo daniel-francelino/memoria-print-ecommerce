@@ -35,7 +35,7 @@ export function OrderLineCard({
           <div className="min-w-0">
             <p className="text-sm font-medium text-foreground">{line.title}</p>
             <p className="text-xs text-muted-foreground">
-              {line.sku} · {line.supply === Supply.Stock ? "Em stock" : "Por encomenda"}
+              {line.sku} · {line.supply === Supply.Stock ? "Em estoque" : "Por encomenda"}
               {line.supply === Supply.Stock && line.available !== null
                 ? ` · disponível ${line.available}`
                 : ""}
@@ -46,8 +46,8 @@ export function OrderLineCard({
           type="button"
           variant="ghost"
           size="icon"
-          aria-label={`Retirar ${line.title}`}
-          title="Retirar"
+          aria-label={`Remover ${line.title}`}
+          title="Remover"
           onClick={onRemove}
         >
           <X aria-hidden="true" />

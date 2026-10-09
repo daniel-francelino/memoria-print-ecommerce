@@ -211,7 +211,7 @@ function PurchasesPage() {
             search={list.debouncedSearch}
             onClearSearch={() => list.setSearch("")}
             emptyTitle="Ainda não há compras"
-            emptyDescription="Crie uma compra a partir do que falta, ou registe uma compra já feita na loja."
+            emptyDescription="Crie uma compra a partir do que falta, ou registre uma compra já feita na loja."
             noResultsDescription="Tente outro número ou fornecedor, ou outro separador."
           />
         }

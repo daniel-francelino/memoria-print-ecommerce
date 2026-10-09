@@ -140,7 +140,7 @@ function AdminError({ error, reset }: ErrorComponentProps) {
         </h1>
         <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base">
           Não foi possível carregar esta página. Tente novamente; se o problema continuar, fale com
-          a equipa.
+          a equipe.
         </p>
         <div className="mt-7 flex flex-wrap justify-center gap-3">
           <Button onClick={reset}>Tentar novamente</Button>

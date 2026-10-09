@@ -34,7 +34,7 @@ export function ConnectionBadge() {
       )}
     >
       <Icon className="size-3.5" aria-hidden="true" />
-      {online ? "Ligado" : "Sem ligação"}
+      {online ? "Conectado" : "Sem conexão"}
     </span>
   );
 }

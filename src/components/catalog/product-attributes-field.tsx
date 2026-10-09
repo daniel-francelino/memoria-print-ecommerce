@@ -35,14 +35,15 @@ export function ProductAttributesField({
           Atributos das variações
           {locked ? (
             <InfoTip label="Porque não podem mudar">
-              Já não podem mudar porque o produto tem variações. Crie outro produto, se for preciso.
+              Não podem mais mudar porque o produto tem variações. Crie outro produto, se for
+              preciso.
             </InfoTip>
           ) : null}
         </span>
       </legend>
       {attributes.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          {loading ? "A carregar…" : "Esta categoria não tem atributos ativos."}
+          {loading ? "Carregando…" : "Esta categoria não tem atributos ativos."}
         </p>
       ) : (
         <ul className="space-y-2">

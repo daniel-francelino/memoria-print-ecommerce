@@ -52,7 +52,7 @@ import { ShareKind } from "@/lib/media/sharing-types";
 import { ActiveStatus } from "@/lib/catalog/types";
 
 export const Route = createFileRoute("/admin/_app/media/$assetId")({
-  head: adminHead("Ficheiro"),
+  head: adminHead("Arquivo"),
   beforeLoad: ({ context }) => requireAction(context, "media.view"),
   loader: ({ params }) => getMedia({ data: { id: params.assetId } }),
   pendingComponent: () => <PageSkeleton />,
@@ -69,7 +69,7 @@ function MediaDetailPage() {
   if (!result.ok) {
     return (
       <EmptyState
-        title="Ficheiro indisponível"
+        title="Arquivo indisponível"
         description={result.message}
         action={
           <Button asChild>
@@ -90,7 +90,7 @@ function MediaDetailPage() {
         title={item.title}
         breadcrumbs={[
           { label: "Catálogo" },
-          { label: "Multimédia", to: "/admin/media" },
+          { label: "Mídia", to: "/admin/media" },
           { label: item.title },
         ]}
         actions={
@@ -119,13 +119,13 @@ function MediaDetailPage() {
                   })
                 }
               >
-                <Link2 aria-hidden /> Partilhar
+                <Link2 aria-hidden /> Compartilhar
               </Button>
             ) : null}
             {originalUrl ? (
               <Button asChild variant="outline" size="sm">
                 <a href={originalUrl} download>
-                  <Download aria-hidden /> Descarregar original
+                  <Download aria-hidden /> Baixar original
                 </a>
               </Button>
             ) : null}
@@ -162,7 +162,7 @@ function MediaDetailPage() {
               <Row icon={HardDrive} label="Tamanho" value={formatBytes(version.sizeBytes)} />
               <Row
                 icon={CalendarClock}
-                label="Carregado em"
+                label="Enviado em"
                 value={formatDateTime(version.createdAt)}
               />
               <Row icon={Layers} label="Versões" value={String(versions.length)} />
@@ -247,7 +247,7 @@ function MetadataForm({ item }: { item: MediaDetail["item"] }) {
       },
       (data) => updateMedia({ data }),
       async () => {
-        toast.success("Ficheiro guardado.");
+        toast.success("Arquivo salvo.");
         await router.invalidate();
       },
     );
@@ -282,7 +282,7 @@ function MetadataForm({ item }: { item: MediaDetail["item"] }) {
       <FormError message={form.error} />
       {canUpdate ? (
         <Button type="submit" disabled={form.busy || !dirty}>
-          {form.busy ? "A guardar…" : "Guardar"}
+          {form.busy ? "Salvando…" : "Salvar"}
         </Button>
       ) : null}
     </form>
@@ -337,11 +337,11 @@ function UsagePanel({ usages }: { usages: MediaDetail["usages"] }) {
   return (
     <section aria-labelledby="media-usage" className="space-y-3">
       <h2 id="media-usage" className="font-display text-xl text-foreground">
-        Utilizado em
+        Usado em
       </h2>
       {usages.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          Este ficheiro não tem utilizações visíveis para o seu perfil.
+          Este arquivo não tem utilizações visíveis para o seu perfil.
         </p>
       ) : (
         <ul className="space-y-2">
@@ -375,7 +375,7 @@ function StatusPanel({ item, used }: { item: MediaDetail["item"]; used: boolean 
       toast.error(res.message);
       return false;
     }
-    toast.success(archived ? "Ficheiro reativado." : "Ficheiro arquivado.");
+    toast.success(archived ? "Arquivo reativado." : "Arquivo arquivado.");
     await router.invalidate();
     return true;
   }
@@ -388,7 +388,7 @@ function StatusPanel({ item, used }: { item: MediaDetail["item"]; used: boolean 
       toast.error(res.message);
       return false;
     }
-    toast.success(`Ficheiro «${item.title}» eliminado.`);
+    toast.success(`Arquivo «${item.title}» excluído.`);
     await router.navigate({ to: "/admin/media" });
     return true;
   }
@@ -401,30 +401,28 @@ function StatusPanel({ item, used }: { item: MediaDetail["item"]; used: boolean 
             <Button
               variant="ghost"
               size="icon"
-              aria-label={archived ? "Reativar ficheiro" : "Arquivar ficheiro"}
+              aria-label={archived ? "Reativar arquivo" : "Arquivar arquivo"}
               disabled={busy}
               onClick={() => setConfirm("archive")}
             >
               {archived ? <ArchiveRestore aria-hidden="true" /> : <Archive aria-hidden="true" />}
             </Button>
           </TooltipTrigger>
-          <TooltipContent>{archived ? "Reativar ficheiro" : "Arquivar ficheiro"}</TooltipContent>
+          <TooltipContent>{archived ? "Reativar arquivo" : "Arquivar arquivo"}</TooltipContent>
         </Tooltip>
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
               variant="ghost"
               size="icon"
-              aria-label="Eliminar ficheiro"
+              aria-label="Excluir arquivo"
               disabled={busy || used}
               onClick={() => setConfirm("delete")}
             >
               <Trash2 aria-hidden="true" />
             </Button>
           </TooltipTrigger>
-          <TooltipContent>
-            {used ? "O ficheiro está a ser utilizado" : "Eliminar ficheiro"}
-          </TooltipContent>
+          <TooltipContent>{used ? "O arquivo está sendo usado" : "Excluir arquivo"}</TooltipContent>
         </Tooltip>
       </TooltipProvider>
 
@@ -433,7 +431,7 @@ function StatusPanel({ item, used }: { item: MediaDetail["item"]; used: boolean 
         onOpenChange={(open) => !open && setConfirm(null)}
         destructive={!archived}
         busy={busy}
-        title={archived ? "Reativar ficheiro?" : "Arquivar ficheiro?"}
+        title={archived ? "Reativar arquivo?" : "Arquivar arquivo?"}
         description={
           <p>
             {archived
@@ -449,14 +447,14 @@ function StatusPanel({ item, used }: { item: MediaDetail["item"]; used: boolean 
         onOpenChange={(open) => !open && setConfirm(null)}
         destructive
         busy={busy}
-        title="Eliminar ficheiro?"
+        title="Excluir arquivo?"
         description={
           <p>
-            «{item.title}» e todas as suas versões serão eliminados do armazenamento de forma
+            «{item.title}» e todas as suas versões serão excluídos do armazenamento de forma
             definitiva. Esta ação não pode ser desfeita.
           </p>
         }
-        confirmLabel="Eliminar ficheiro"
+        confirmLabel="Excluir arquivo"
         onConfirm={remove}
       />
     </>

@@ -3,7 +3,8 @@ import { toast } from "sonner";
 
 type Outcome = { ok: true } | { ok: false; message: string };
 
-const NETWORK_FAILURE = "Não foi possível concluir a ação. Verifique a ligação e tente novamente.";
+const NETWORK_FAILURE =
+  "Não foi possível concluir a ação. Verifique sua conexão e tente novamente.";
 
 /**
  * Runs one server action at a time: blocks double clicks, tells the user how it went and

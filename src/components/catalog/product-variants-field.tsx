@@ -281,7 +281,7 @@ function VariantDraftEditor({
           className="space-y-2 rounded-lg border border-border p-3"
           role="status"
           aria-busy="true"
-          aria-label="A carregar as opções"
+          aria-label="Carregando as opções"
         >
           <Skeleton className="h-4 w-16" />
           <div className="grid gap-3 sm:grid-cols-2">

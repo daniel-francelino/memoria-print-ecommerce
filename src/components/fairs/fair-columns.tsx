@@ -28,7 +28,7 @@ export const fairTabs: { value: FairTab; label: string; icon?: LucideIcon }[] = 
 export const fairDeleteBlock = (fair: Pick<FairListItem, "status">) =>
   fair.status === FairStatus.Evaluating
     ? null
-    : "Só se eliminam as edições em avaliação. Arquive esta feira em vez de a eliminar.";
+    : "Só se excluem as edições em avaliação. Arquive esta feira em vez de excluindo.";
 
 const dates = (fair: Pick<FairListItem, "startsOn" | "endsOn">) =>
   fair.startsOn

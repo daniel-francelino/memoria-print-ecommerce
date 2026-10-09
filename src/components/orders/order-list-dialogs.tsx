@@ -43,8 +43,8 @@ export function OrderConfirmDialog({ order, onClose, onDone }: DialogProps) {
       title={`Confirmar ${order?.number ?? ""}?`}
       description={
         <p>
-          Os artigos de stock ficam reservados e a produção por encomenda arranca. Se faltar alguma
-          coisa, nada é reservado.
+          Os artigos de estoque ficam reservados e a produção por encomenda arranca. Se faltar
+          alguma coisa, nada é reservado.
         </p>
       }
       confirmLabel="Confirmar"
@@ -99,7 +99,7 @@ export function OrderCancelDialog({ order, onClose, onDone }: DialogProps) {
         <DialogHeader>
           <DialogTitle>Cancelar {order?.number}</DialogTitle>
           <DialogDescription>
-            As reservas de stock são libertadas. O que já foi entregue mantém-se registado.
+            As reservas de estoque são libertadas. O que já foi entregue mantém-se registrado.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-1.5">
@@ -126,7 +126,7 @@ export function OrderCancelDialog({ order, onClose, onDone }: DialogProps) {
             onClick={() => void submit()}
           >
             <Ban aria-hidden="true" />
-            {action.busy ? "A cancelar…" : "Cancelar encomenda"}
+            {action.busy ? "Cancelando…" : "Cancelar encomenda"}
           </Button>
         </DialogFooter>
       </DialogContent>

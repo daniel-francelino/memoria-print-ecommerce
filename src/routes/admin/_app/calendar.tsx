@@ -191,7 +191,7 @@ function CalendarPage() {
     <div className="space-y-4">
       <PageHeader
         title="Calendário"
-        description="Entregas, feiras, vencimentos, chegadas de material e compromissos, num só sítio."
+        description="Entregas, feiras, vencimentos, chegadas de material e compromissos, num só lugar."
         breadcrumbs={[{ label: "Calendário" }]}
         actions={
           canManage ? (

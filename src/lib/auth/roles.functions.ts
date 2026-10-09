@@ -10,7 +10,7 @@ type Result<T = object> = ({ ok: true } & T) | { ok: false; message: string };
 export const listRoles = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ roles: RoleDetail[]; catalog: ActionInfo[] }>> => {
     const caller = await requireActionServer("roles.manage");
-    if (!caller) return { ok: false, message: "Sem permissões para gerir perfis." };
+    if (!caller) return { ok: false, message: "Sem permissões para gerenciar perfis." };
 
     const [roles, roleActions, actions, profiles] = await Promise.all([
       caller.supabase
@@ -66,7 +66,7 @@ export const saveRole = createServerFn({ method: "POST" })
   .validator(saveRoleSchema)
   .handler(async ({ data }): Promise<Result<{ id: string }>> => {
     const caller = await requireActionServer("roles.manage");
-    if (!caller) return { ok: false, message: "Sem permissões para gerir perfis." };
+    if (!caller) return { ok: false, message: "Sem permissões para gerenciar perfis." };
 
     const { data: id, error } = await caller.supabase.rpc("save_role", {
       p_id: data.id ?? null,
@@ -83,7 +83,7 @@ export const deleteRole = createServerFn({ method: "POST" })
   .validator(deleteRoleSchema)
   .handler(async ({ data }): Promise<Result> => {
     const caller = await requireActionServer("roles.manage");
-    if (!caller) return { ok: false, message: "Sem permissões para gerir perfis." };
+    if (!caller) return { ok: false, message: "Sem permissões para gerenciar perfis." };
 
     const { data: deleted, error } = await caller.supabase
       .from("roles")

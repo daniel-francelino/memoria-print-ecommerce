@@ -29,7 +29,7 @@ export function FolderTile({
       <span className="min-w-0">
         <span className="block truncate text-base font-medium text-foreground">{folder.name}</span>
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-          {folder.assetCount === 1 ? "1 ficheiro" : `${folder.assetCount} ficheiros`}
+          {folder.assetCount === 1 ? "1 arquivo" : `${folder.assetCount} arquivos`}
           {shared ? <SharedBadge expiresAt={shared.expiresAt} /> : null}
         </span>
       </span>
@@ -75,7 +75,7 @@ export function FolderTrail({
     >
       {isLoading ? (
         <>
-          <span className="sr-only">A carregar pastas</span>
+          <span className="sr-only">Carregando pastas</span>
           <Skeleton className="h-4 w-20" aria-hidden="true" />
           <Skeleton className="h-4 w-4 rounded-full" aria-hidden="true" />
           <Skeleton className="h-4 w-28" aria-hidden="true" />

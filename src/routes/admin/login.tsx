@@ -22,8 +22,8 @@ export const Route = createFileRoute("/admin/login")({
 });
 
 const loginErrors = {
-  invalid: "Email, nome de utilizador ou palavra-passe incorretos.",
-  email_not_confirmed: "Confirme primeiro o seu email: enviámos-lhe uma ligação.",
+  invalid: "Email, nome de usuário ou senha incorretos.",
+  email_not_confirmed: "Confirme primeiro o seu email: enviamos um link para você.",
   rate_limited: "Demasiadas tentativas. Aguarde um momento e tente de novo.",
   unavailable:
     "Não foi possível iniciar sessão neste momento. Tente novamente dentro de instantes.",
@@ -66,7 +66,7 @@ function LoginPage() {
   return (
     <AuthShell
       title="Entrar"
-      description="Backoffice da Memoria Print. Use o seu email ou o seu nome de utilizador."
+      description="Backoffice da Memoria Print. Use o seu email ou o seu nome de usuário."
       footer={
         <>
           Ainda não tem conta?{" "}
@@ -79,7 +79,7 @@ function LoginPage() {
       <form ref={formRef} onSubmit={onSubmit} className="space-y-4" noValidate>
         <Field
           id="identifier"
-          label="Email ou nome de utilizador"
+          label="Email ou nome de usuário"
           required
           error={fieldErrors["identifier"]}
           autoComplete="username"
@@ -91,7 +91,7 @@ function LoginPage() {
         />
         <PasswordField
           id="password"
-          label="Palavra-passe"
+          label="Senha"
           required
           error={fieldErrors["password"]}
           autoComplete="current-password"
@@ -100,14 +100,14 @@ function LoginPage() {
         />
         <FormError message={error} />
         <Button type="submit" className="h-11 w-full md:h-10" disabled={busy}>
-          {busy ? "A entrar…" : "Entrar"}
+          {busy ? "Entrando…" : "Entrar"}
         </Button>
         <p className="text-center text-sm">
           <Link
             to="/admin/recover-password"
             className="text-muted-foreground underline-offset-4 hover:underline"
           >
-            Esqueci-me da palavra-passe
+            Esqueci-me da senha
           </Link>
         </p>
       </form>

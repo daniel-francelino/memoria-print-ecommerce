@@ -25,9 +25,9 @@ const baseName = (name: string) =>
 const doneText = (item: UploadItem) => {
   const title = item.outcome?.title;
   if (title && title.toLowerCase() !== baseName(item.file.name).slice(0, 120)) {
-    return `Já havia um ficheiro com este nome: guardado como «${title}»`;
+    return `Já havia um arquivo com este nome: salvo como «${title}»`;
   }
-  return "Carregado";
+  return "Enviado";
 };
 
 /**
@@ -118,7 +118,7 @@ export function UploadPanel({
           disabled={busy || upload.items.length >= MAX_FILES_PER_UPLOAD}
           onClick={() => input.current?.click()}
         >
-          Escolher ficheiros
+          Escolher arquivos
         </Button>
       </div>
 
@@ -141,8 +141,8 @@ export function UploadPanel({
                   <span className="block truncate text-foreground">{item.file.name}</span>
                   <span className="block text-xs text-muted-foreground">
                     {item.status === "queued" &&
-                      `Pronto a carregar · ${formatBytes(item.file.size)}`}
-                    {item.status === "uploading" && "A carregar e a verificar…"}
+                      `Pronto carregando · ${formatBytes(item.file.size)}`}
+                    {item.status === "uploading" && "Carregando e a verificar…"}
                     {item.status === "done" && doneText(item)}
                     {item.status === "failed" && (item.error ?? "Falhou")}
                   </span>
@@ -153,7 +153,7 @@ export function UploadPanel({
                   type="button"
                   variant="ghost"
                   size="icon"
-                  aria-label={`Retirar ${item.file.name} da lista`}
+                  aria-label={`Remover ${item.file.name} da lista`}
                   onClick={() => upload.remove(item.id)}
                 >
                   <X />
@@ -168,10 +168,10 @@ export function UploadPanel({
         {queued.length > 0 ? (
           <Button type="button" disabled={busy} onClick={() => void run()}>
             {busy
-              ? "A carregar…"
+              ? "Carregando…"
               : queued.length === 1
-                ? "Carregar 1 ficheiro"
-                : `Carregar ${queued.length} ficheiros`}
+                ? "Enviar 1 arquivo"
+                : `Enviar ${queued.length} arquivos`}
           </Button>
         ) : null}
         {failed.some((item) => item.status === "failed") && !busy ? (

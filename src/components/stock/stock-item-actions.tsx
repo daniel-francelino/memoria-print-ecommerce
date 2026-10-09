@@ -34,12 +34,12 @@ export function StockItemActions({
       busy={action.busy}
       actions={[
         {
-          label: flagged ? "Já não preciso de comprar" : "Preciso de comprar",
+          label: flagged ? "Não preciso mais comprar" : "Preciso de comprar",
           icon: ShoppingCart,
           show: canFlag,
           run: () =>
             action.run(() => setBuyFlag({ data: { itemId: item.id, flag: !flagged } }), {
-              success: flagged ? "Marca retirada." : "Marcado para comprar.",
+              success: flagged ? "Marca removida." : "Marcado para comprar.",
               after: () => router.invalidate(),
             }),
         },
@@ -84,21 +84,21 @@ export function StockItemActions({
             ),
         },
         {
-          label: "Eliminar item",
+          label: "Excluir item",
           icon: Trash2,
           show: canManage && item.kind !== StockKind.FinishedProduct,
           blockedReason: hasMovements
-            ? "Este item já teve movimentos ou reservas. Inative-o em vez de o eliminar."
+            ? "Este item já teve movimentos ou reservas. Inative-o em vez de o excluir."
             : (stockDeleteBlock(item) ?? undefined),
           confirm: {
-            title: "Eliminar item?",
-            description: <p>«{item.name}» será eliminado de forma definitiva.</p>,
-            confirmLabel: "Eliminar item",
+            title: "Excluir item?",
+            description: <p>«{item.name}» será excluído de forma definitiva.</p>,
+            confirmLabel: "Excluir item",
             destructive: true,
           },
           run: () =>
             action.run(() => deleteStockItem({ data: { id: item.id } }), {
-              success: `Item «${item.name}» eliminado.`,
+              success: `Item «${item.name}» excluído.`,
               after: () => router.navigate({ to: "/admin/stock" }),
             }),
         },

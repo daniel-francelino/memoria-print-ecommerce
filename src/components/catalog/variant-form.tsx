@@ -165,9 +165,9 @@ export function VariantForm({
           if (saved.ok) {
             imageDraft.reset();
             forgetThumbs();
-          } else toast.error(`A variação foi guardada, mas a imagem não: ${saved.message}`);
+          } else toast.error(`A variação foi salva, mas a imagem não: ${saved.message}`);
         }
-        toast.success(variant ? "Variação guardada." : "Variação criada.");
+        toast.success(variant ? "Variação salva." : "Variação criada.");
         if (onSaved) {
           await onSaved(variant ? undefined : result.id);
           return;
@@ -225,7 +225,7 @@ export function VariantForm({
           className="space-y-3 rounded-lg border border-border p-3"
           role="status"
           aria-busy="true"
-          aria-label="A carregar as opções"
+          aria-label="Carregando as opções"
         >
           <Skeleton className="h-4 w-16" />
           <div className="grid gap-3 sm:grid-cols-2">
@@ -318,7 +318,7 @@ export function VariantForm({
             canEditPrice
               ? {
                   label: "Sobre o preço de venda",
-                  content: "Tem de ser superior a zero para ativar o produto.",
+                  content: "Precisa ser superior a zero para ativar o produto.",
                 }
               : { label: "Sobre o preço de venda", content: "Sem permissão para definir preços." }
           }
@@ -387,7 +387,7 @@ export function VariantForm({
         <div className="flex justify-end">
           <Button type="submit" disabled={form.busy || (!!variant && !dirty)}>
             {variant ? <Save aria-hidden="true" /> : null}
-            {form.busy ? "A guardar…" : variant ? "Salvar" : "Criar variação"}
+            {form.busy ? "Salvando…" : variant ? "Salvar" : "Criar variação"}
           </Button>
         </div>
       ) : null}

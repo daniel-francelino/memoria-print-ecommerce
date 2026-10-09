@@ -22,7 +22,7 @@ export function SaleChannelCard({
         role="status"
       >
         Venda na feira <strong>{fairContext.name}</strong>. Só se vende o que está na banca; para
-        mais stock registe um reforço na ficha da feira.
+        mais estoque registre um reforço na ficha da feira.
       </p>
     );
   }

@@ -88,7 +88,7 @@ export function ConsumeMaterialDialog({
       setError(result.message);
       return;
     }
-    toast.success("Consumo registado.");
+    toast.success("Consumo registrado.");
     onOpenChange(false);
     await onDone();
   }
@@ -99,7 +99,7 @@ export function ConsumeMaterialDialog({
         <DialogHeader>
           <DialogTitle>Consumir material</DialogTitle>
           <DialogDescription>
-            Sai do stock e fica associado à linha da encomenda. Repetir o pedido não consome duas
+            Sai do estoque e fica associado à linha da encomenda. Repetir o pedido não consome duas
             vezes.
           </DialogDescription>
         </DialogHeader>
@@ -162,7 +162,7 @@ export function ConsumeMaterialDialog({
             Cancelar
           </Button>
           <Button type="button" disabled={busy} onClick={() => void submit()}>
-            {busy ? "A registar…" : "Registar consumo"}
+            {busy ? "Registrando…" : "Registrar consumo"}
           </Button>
         </DialogFooter>
       </DialogContent>

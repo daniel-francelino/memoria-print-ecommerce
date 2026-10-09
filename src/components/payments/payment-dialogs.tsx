@@ -84,7 +84,7 @@ export function RegisterPaymentDialog({
       return;
     }
     if (needsVerification(lines)) {
-      setError("Confirme que verificou a receção do valor (exceto numerário).");
+      setError("Confirme que verificou a recepção do valor (exceto dinheiro).");
       return;
     }
     if (total > toCollectCents) {
@@ -99,7 +99,7 @@ export function RegisterPaymentDialog({
       setError(result.message);
       return;
     }
-    toast.success("Pagamento registado.");
+    toast.success("Pagamento registrado.");
     onOpenChange(false);
     await onDone();
   }
@@ -108,7 +108,7 @@ export function RegisterPaymentDialog({
     <Dialog open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>
       <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Registar pagamento</DialogTitle>
+          <DialogTitle>Registrar pagamento</DialogTitle>
           <DialogDescription>
             {title} · falta receber {formatMoney(toCollectCents)}.
           </DialogDescription>
@@ -123,7 +123,7 @@ export function RegisterPaymentDialog({
           />
 
           <p className="text-sm text-foreground" aria-live="polite">
-            Total a registar: <strong>{formatMoney(total)}</strong> · ficará por receber{" "}
+            Total a registrar: <strong>{formatMoney(total)}</strong> · ficará por receber{" "}
             <strong>{formatMoney(Math.max(toCollectCents - total, 0))}</strong>
           </p>
           <FormError message={error} />
@@ -141,7 +141,7 @@ export function RegisterPaymentDialog({
           </Button>
           <Button type="button" disabled={busy} onClick={() => void submit()}>
             <HandCoins aria-hidden="true" />
-            {busy ? "A registar…" : "Registar"}
+            {busy ? "Registrando…" : "Registrar"}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -200,7 +200,7 @@ export function RefundDialog({
       setError(result.message);
       return;
     }
-    toast.success("Reembolso registado.");
+    toast.success("Reembolso registrado.");
     onOpenChange(false);
     await onDone();
   }
@@ -209,9 +209,9 @@ export function RefundDialog({
     <Dialog open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Registar reembolso</DialogTitle>
+          <DialogTitle>Registrar reembolso</DialogTitle>
           <DialogDescription>
-            Por devolver ao cliente: {formatMoney(toRefundCents)}. Registe só o dinheiro que foi
+            Por devolver ao cliente: {formatMoney(toRefundCents)}. Registre só o dinheiro que foi
             mesmo devolvido.
           </DialogDescription>
         </DialogHeader>
@@ -266,7 +266,7 @@ export function RefundDialog({
           </Button>
           <Button type="button" disabled={busy} onClick={() => void submit()}>
             <Undo2 aria-hidden="true" />
-            {busy ? "A registar…" : "Registar reembolso"}
+            {busy ? "Registrando…" : "Registrar reembolso"}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -343,7 +343,7 @@ export function ReverseDialog({
           </Button>
           <Button type="button" variant="destructive" disabled={busy} onClick={() => void submit()}>
             <RotateCcw aria-hidden="true" />
-            {busy ? "A estornar…" : "Estornar"}
+            {busy ? "Estornando…" : "Estornar"}
           </Button>
         </DialogFooter>
       </DialogContent>

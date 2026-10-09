@@ -121,11 +121,11 @@ function StockPage() {
     deleteRecord: (id) => deleteStockItem({ data: { id } }),
     list: { ...list, pageSize: STOCK_PAGE_SIZE, total: table.pagination.total },
     messages: {
-      removed: (item) => `Item «${item.name}» eliminado.`,
-      removedMany: (count) => (count === 1 ? "1 item eliminado." : `${count} itens eliminados.`),
-      failed: "Não foi possível eliminar. Verifique a ligação e tente novamente.",
+      removed: (item) => `Item «${item.name}» excluído.`,
+      removedMany: (count) => (count === 1 ? "1 item excluído." : `${count} itens excluídos.`),
+      failed: "Não foi possível excluir. Verifique sua conexão e tente novamente.",
       failedMany: (count) =>
-        `${count} item(ns) não eliminado(s). Itens com movimentos ou reservas têm de ser inativados.`,
+        `${count} item(ns) não excluído(s). Itens com movimentos ou reservas precisam ser inativados.`,
     },
   });
 
@@ -240,7 +240,7 @@ function StockPage() {
       <DataTable
         {...table}
         refreshing={table.refreshing || records.deleting}
-        caption="Itens de stock"
+        caption="Itens de estoque"
         columns={stockColumns(thumbs)}
         rowKey={(item) => item.id}
         rowLabel={(item) => item.name}
@@ -263,9 +263,9 @@ function StockPage() {
             emptyTitle={
               list.status === StockStatus.Inactive
                 ? "Não há itens inativos"
-                : "Ainda não há itens de stock"
+                : "Ainda não há itens de estoque"
             }
-            emptyDescription="Os produtos acabados aparecem quando uma variação é fornecida por stock; crie aqui embalagens e materiais."
+            emptyDescription="Os produtos acabados aparecem quando uma variação é fornecida por estoque; crie aqui embalagens e materiais."
             noResultsDescription="Tente outro nome ou SKU, ou altere os filtros."
           />
         }
@@ -275,7 +275,7 @@ function StockPage() {
         open={sheet.editor !== null}
         onClose={() => void sheet.close()}
         restoreFocus={sheet.restoreFocus}
-        title="Novo item de stock"
+        title="Novo item de estoque"
         description="Embalagens e materiais. O item nasce sem quantidade: a primeira entrada é um movimento."
         formId="stock-editor-form"
         busy={sheet.formState.busy}
@@ -294,18 +294,18 @@ function StockPage() {
       <DeleteRecordDialogs
         records={records}
         single={{
-          title: "Eliminar item?",
-          confirmLabel: "Eliminar item",
+          title: "Excluir item?",
+          confirmLabel: "Excluir item",
           description: (item) =>
-            `O item «${item.name}» será eliminado de forma definitiva. Só é possível se nunca teve movimentos nem reservas; caso contrário, inative-o na ficha.`,
+            `O item «${item.name}» será excluído de forma definitiva. Só é possível se nunca teve movimentos nem reservas; caso contrário, inative-o na ficha.`,
         }}
         bulk={{
-          title: "Eliminar itens selecionados?",
-          confirmLabel: "Eliminar selecionados",
+          title: "Excluir itens selecionados?",
+          confirmLabel: "Excluir selecionados",
           description: (count) => (
             <p>
               Serão processados {count} itens. Os que já tiveram movimentos ou reservas não serão
-              eliminados e continuarão selecionados para que possa inativá-los na respetiva ficha.
+              excluídos e continuarão selecionados para que possa inativá-los na respectiva ficha.
             </p>
           ),
         }}

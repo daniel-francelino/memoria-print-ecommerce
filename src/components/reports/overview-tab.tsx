@@ -41,7 +41,7 @@ export function OverviewTab({ filters }: { filters: ReportFilters }) {
     placeholderData: keepPreviousData,
   });
 
-  if (current.isLoading) return <p className="text-sm text-muted-foreground">A calcular…</p>;
+  if (current.isLoading) return <p className="text-sm text-muted-foreground">Calculando…</p>;
   if (!current.data?.ok) {
     return <Notice>{current.data?.message ?? "Não foi possível calcular o relatório."}</Notice>;
   }
@@ -72,7 +72,7 @@ export function OverviewTab({ filters }: { filters: ReportFilters }) {
 
       {o.filtered ? (
         <Notice>
-          Filtros de artigo ativos: os valores são das linhas escolhidas, sem portes. O número de
+          Filtros de artigo ativos: os valores são das linhas escolhidas, sem frete. O número de
           vendas conta vendas com pelo menos uma linha escolhida. Pagamentos, despesas gerais e o
           resultado global não se aplicam a este subconjunto e ficam ocultos.
         </Notice>
@@ -112,7 +112,7 @@ export function OverviewTab({ filters }: { filters: ReportFilters }) {
           <Kpi
             label="Unidades vendidas líquidas"
             value={o.sales.units}
-            definition="Unidades vendidas menos devolvidas. Portes e serviços não contam."
+            definition="Unidades vendidas menos devolvidas. Frete e serviços não contam."
             delta={prev ? <Delta current={o.sales.units} previous={prev.sales.units} /> : null}
           />
           <Kpi
@@ -158,7 +158,7 @@ export function OverviewTab({ filters }: { filters: ReportFilters }) {
             <Kpi
               label="Custo de produção vendido"
               value={formatMoney(profit.costCents)}
-              definition="Custo atribuído às unidades vendidas; sobe de volta quando os artigos devolvidos regressam ao stock."
+              definition="Custo atribuído às unidades vendidas; sobe de volta quando os artigos devolvidos regressam ao estoque."
               note={`${q.actual} apurado(s), ${q.partial} parcial(is), ${q.estimated} estimado(s), ${q.missing} por apurar`}
             />
             <Kpi
@@ -229,10 +229,10 @@ export function OverviewTab({ filters }: { filters: ReportFilters }) {
       {o.openOrders ? (
         <section aria-labelledby="rep-open" className="space-y-3">
           <h2 id="rep-open" className="font-display text-xl text-foreground">
-            Trabalho em curso
+            Trabalho em andamento
           </h2>
           <Kpi
-            label="Encomendas em curso"
+            label="Encomendas em andamento"
             value={o.openOrders.count}
             note={formatMoney(o.openOrders.agreedCents)}
             definition="Encomendas confirmadas ainda por fechar. Só entram nas vendas quando a encomenda é encerrada."

@@ -85,20 +85,20 @@ export function ProductStatusActions({
             run: () => changeStatus(ProductStatus.Archived, "Produto arquivado."),
           },
           {
-            label: "Eliminar produto",
+            label: "Excluir produto",
             icon: Trash2,
             show: canDelete,
             blockedReason:
               productDeleteBlock({ status: product.status, variantCount }) ?? undefined,
             confirm: {
-              title: "Eliminar produto?",
-              description: <p>O rascunho «{product.name}» será eliminado de forma definitiva.</p>,
-              confirmLabel: "Eliminar produto",
+              title: "Excluir produto?",
+              description: <p>O rascunho «{product.name}» será excluído de forma definitiva.</p>,
+              confirmLabel: "Excluir produto",
               destructive: true,
             },
             run: () =>
               action.run(() => deleteProduct({ data: { id: product.id } }), {
-                success: `Produto «${product.name}» eliminado.`,
+                success: `Produto «${product.name}» excluído.`,
                 after: () => router.navigate({ to: "/admin/products" }),
               }),
           },

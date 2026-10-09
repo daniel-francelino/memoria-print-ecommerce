@@ -120,7 +120,7 @@ function NotificationsPage() {
         <EmptyState
           icon={TriangleAlert}
           title="Não foi possível carregar as notificações"
-          description={page?.ok === false ? page.message : "Verifique a ligação e tente de novo."}
+          description={page?.ok === false ? page.message : "Verifique sua conexão e tente de novo."}
           action={<Button onClick={() => void refetch()}>Tentar novamente</Button>}
         />
       ) : page.items.length === 0 ? (
@@ -133,7 +133,7 @@ function NotificationsPage() {
                 ? "Não há notificações adiadas"
                 : "Ainda não há notificações"
           }
-          description="Os avisos de pedidos de acesso, entregas, feiras e stock aparecem aqui."
+          description="Os avisos de pedidos de acesso, entregas, feiras e estoque aparecem aqui."
         />
       ) : (
         <>
@@ -165,7 +165,7 @@ function NotificationsPage() {
                 disabled={isFetching}
                 onClick={() => setLimit((current) => current + PAGE_SIZE)}
               >
-                {isFetching ? "A carregar…" : "Carregar mais"}
+                {isFetching ? "Carregando…" : "Carregar mais"}
               </Button>
             </div>
           ) : null}

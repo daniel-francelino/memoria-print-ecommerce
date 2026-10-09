@@ -296,7 +296,7 @@ export function DataTable<T>({
             ) : rows.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={count} className="p-6">
-                  {empty ?? <p className="text-center text-muted-foreground">Sem registos.</p>}
+                  {empty ?? <p className="text-center text-muted-foreground">Sem registros.</p>}
                 </TableCell>
               </TableRow>
             ) : (

@@ -101,11 +101,11 @@ function FairsPage() {
     deleteRecord: (id) => deleteFair({ data: { id } }),
     list: { ...list, pageSize: FAIR_PAGE_SIZE, total: table.pagination.total },
     messages: {
-      removed: (fair) => `Feira «${fair.name}» eliminada.`,
-      removedMany: (count) => (count === 1 ? "1 feira eliminada." : `${count} feiras eliminadas.`),
-      failed: "Não foi possível eliminar. Verifique a ligação e tente novamente.",
+      removed: (fair) => `Feira «${fair.name}» excluída.`,
+      removedMany: (count) => (count === 1 ? "1 feira excluída." : `${count} feiras excluídas.`),
+      failed: "Não foi possível excluir. Verifique sua conexão e tente novamente.",
       failedMany: (count) =>
-        `${count} feira(s) não eliminada(s). Só se eliminam edições sem vendas, encomendas, despesas nem movimentos.`,
+        `${count} feira(s) não excluída(s). Só se excluem edições sem vendas, encomendas, despesas nem movimentos.`,
     },
   });
 
@@ -154,7 +154,7 @@ function FairsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Feiras"
-        description="Cada edição é um registo próprio: candidatura, preparação, stock levado, vendas, despesas e balanço."
+        description="Cada edição é um registro próprio: candidatura, preparação, estoque levado, vendas, despesas e balanço."
         breadcrumbs={[{ label: "Operação" }, { label: "Feiras" }]}
         actions={
           <ListHeaderActions
@@ -232,7 +232,7 @@ function FairsPage() {
             search={list.debouncedSearch}
             onClearSearch={() => list.setSearch("")}
             emptyTitle="Ainda não há feiras"
-            emptyDescription="Registe uma feira para preparar o stock, vender no modo feira e fazer o balanço."
+            emptyDescription="Registre uma feira para preparar o estoque, vender no modo feira e fazer o balanço."
             noResultsDescription="Tente outro nome, edição ou local, ou outro separador."
           />
         }
@@ -263,18 +263,18 @@ function FairsPage() {
       <DeleteRecordDialogs
         records={records}
         single={{
-          title: "Eliminar feira?",
-          confirmLabel: "Eliminar feira",
+          title: "Excluir feira?",
+          confirmLabel: "Excluir feira",
           description: (fair) =>
-            `A edição «${fair.name}» é eliminada definitivamente. Só é possível sem vendas, encomendas, despesas nem movimentos.`,
+            `A edição «${fair.name}» é excluída definitivamente. Só é possível sem vendas, encomendas, despesas nem movimentos.`,
         }}
         bulk={{
-          title: "Eliminar feiras selecionadas?",
-          confirmLabel: "Eliminar selecionadas",
+          title: "Excluir feiras selecionadas?",
+          confirmLabel: "Excluir selecionadas",
           description: (count) => (
             <p>
               Serão processadas {count} feiras. As que tiverem vendas, encomendas, despesas ou
-              movimentos não serão eliminadas e continuarão selecionadas.
+              movimentos não serão excluídas e continuarão selecionadas.
             </p>
           ),
         }}

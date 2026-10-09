@@ -69,8 +69,8 @@ export function PurchaseActions({ purchase }: { purchase: PurchaseDetail }) {
               title: "Marcar como pedida?",
               description: (
                 <p>
-                  Fica registado que {purchase.number} foi pedida a {purchase.supplierName}. Já não
-                  se edita; depois só se regista o que chega.
+                  Fica registrado que {purchase.number} foi pedida a {purchase.supplierName}. Não se
+                  edita mais; depois só se registra o que chega.
                 </p>
               ),
               confirmLabel: "Marcar como pedida",
@@ -104,7 +104,7 @@ export function PurchaseActions({ purchase }: { purchase: PurchaseDetail }) {
             icon: Receipt,
             show: waiting && can(auth, "expenses.create"),
             confirm: {
-              title: "Registar a fatura?",
+              title: "Registrar a fatura?",
               description: (
                 <p>
                   Cria uma despesa em rascunho com o valor{" "}
@@ -129,18 +129,18 @@ export function PurchaseActions({ purchase }: { purchase: PurchaseDetail }) {
             },
           },
           {
-            label: "Eliminar rascunho",
+            label: "Excluir rascunho",
             icon: Trash2,
             show: draft && manage,
             confirm: {
-              title: "Eliminar rascunho?",
-              description: <p>O rascunho {purchase.number} é eliminado definitivamente.</p>,
-              confirmLabel: "Eliminar",
+              title: "Excluir rascunho?",
+              description: <p>O rascunho {purchase.number} é excluído definitivamente.</p>,
+              confirmLabel: "Excluir",
               destructive: true,
             },
             run: () =>
               action.run(() => deletePurchaseDraft({ data: { id: purchase.id } }), {
-                success: "Rascunho eliminado.",
+                success: "Rascunho excluído.",
                 after: () => router.navigate({ to: "/admin/purchases" }),
               }),
           },
@@ -165,7 +165,7 @@ export function PurchaseActions({ purchase }: { purchase: PurchaseDetail }) {
         description={
           <p>
             {hasReceipts
-              ? "O que já chegou mantém-se no stock; só o restante deixa de ser esperado."
+              ? "O que já chegou mantém-se no estoque; só o restante deixa de ser esperado."
               : `A compra ${purchase.number} fica cancelada e deixa de contar como material a chegar.`}
           </p>
         }
@@ -211,7 +211,7 @@ function ExpectedDialog({ purchase, onClose }: { purchase: PurchaseDetail; onClo
         <DialogHeader>
           <DialogTitle>Nova data prevista</DialogTitle>
           <DialogDescription>
-            A alteração fica registada nas notas da compra e recomeça os avisos de chegada.
+            A alteração fica registrada nas notas da compra e recomeça os avisos de chegada.
           </DialogDescription>
         </DialogHeader>
         <DatePickerField

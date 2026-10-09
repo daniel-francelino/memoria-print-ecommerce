@@ -38,7 +38,7 @@ export function MediaGrid({
 
   if (isLoading) {
     return (
-      <ul className={grid} role="status" aria-label="A carregar a biblioteca">
+      <ul className={grid} role="status" aria-label="Carregando a biblioteca">
         {Array.from({ length: skeletons }, (_, index) => (
           <li key={index} className="space-y-1.5">
             <Skeleton className="aspect-square w-full rounded-lg" />
@@ -54,7 +54,7 @@ export function MediaGrid({
       <EmptyState
         icon={Images}
         title="Não foi possível carregar a biblioteca"
-        description={data?.ok === false ? data.message : "Verifique a ligação e tente de novo."}
+        description={data?.ok === false ? data.message : "Verifique sua conexão e tente de novo."}
         action={onRetry ? <Button onClick={onRetry}>Tentar novamente</Button> : undefined}
       />
     );

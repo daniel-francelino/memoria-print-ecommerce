@@ -44,7 +44,7 @@ export function MediaFolderGrid({
       <ul
         className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
         role="status"
-        aria-label="A carregar pastas"
+        aria-label="Carregando pastas"
       >
         {Array.from({ length: 4 }, (_, index) => (
           <li key={index}>
@@ -87,13 +87,13 @@ export function MediaFolderGrid({
                   {onDownload ? (
                     <DropdownMenuItem onSelect={() => onDownload(folder)}>
                       <Download className="size-4" aria-hidden="true" />
-                      Descarregar pasta (.zip)
+                      Baixar pasta (.zip)
                     </DropdownMenuItem>
                   ) : null}
                   {onShare ? (
                     <DropdownMenuItem onSelect={() => onShare(folder)}>
                       <Link2 className="size-4" aria-hidden="true" />
-                      Partilhar pasta
+                      Compartilhar pasta
                     </DropdownMenuItem>
                   ) : null}
                   {onRename ? (
@@ -108,7 +108,7 @@ export function MediaFolderGrid({
                       onSelect={() => onDelete(folder)}
                     >
                       <Trash2 className="size-4" aria-hidden="true" />
-                      Eliminar
+                      Excluir
                     </DropdownMenuItem>
                   ) : null}
                 </DropdownMenuContent>

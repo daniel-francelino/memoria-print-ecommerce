@@ -58,13 +58,13 @@ export function ReceivablePanel({
         {can(auth, "payments.register") && receivable.toCollectCents > 0 ? (
           <Button type="button" onClick={() => setPaying(true)}>
             <HandCoins aria-hidden="true" />
-            Registar pagamento
+            Registrar pagamento
           </Button>
         ) : null}
         {can(auth, "payments.refund") && receivable.toRefundCents > 0 ? (
           <Button type="button" variant="outline" onClick={() => setRefunding(true)}>
             <Undo2 aria-hidden="true" />
-            Registar reembolso
+            Registrar reembolso
           </Button>
         ) : null}
       </div>

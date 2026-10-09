@@ -11,7 +11,7 @@ export function FocusChip({ label, onClear }: { label: string; onClear: () => vo
     >
       <Filter className="size-4 text-azul" aria-hidden="true" />
       <span>
-        A mostrar só: <strong className="font-medium">{label}</strong>
+        Mostrando só: <strong className="font-medium">{label}</strong>
       </span>
       <Button type="button" variant="ghost" size="sm" className="ml-auto" onClick={onClear}>
         <X aria-hidden="true" />

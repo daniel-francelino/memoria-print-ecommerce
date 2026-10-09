@@ -171,7 +171,7 @@ export function ProductForm({
             },
           }),
         async () => {
-          toast.success("Produto guardado.");
+          toast.success("Produto salvo.");
           forgetThumbs();
           if (onSaved) {
             await onSaved();
@@ -337,7 +337,7 @@ export function ProductForm({
         <div className="flex justify-end">
           <Button type="submit" disabled={form.busy || (!!product && !dirty)}>
             {product ? <Save aria-hidden="true" /> : null}
-            {form.busy ? "A salvar…" : product ? "Salvar" : "Criar produto"}
+            {form.busy ? "Salvando…" : product ? "Salvar" : "Criar produto"}
           </Button>
         </div>
       )}

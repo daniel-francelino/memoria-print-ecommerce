@@ -26,8 +26,8 @@ function PendingPage() {
 
   return (
     <AuthShell
-      title="O seu pedido está a ser analisado"
-      description={`Obrigado pelo registo${auth.profile?.name ? `, ${auth.profile.name}` : ""}. A conta está a ser analisada pela equipa — assim que for aprovada, poderá entrar.`}
+      title="O seu pedido está sendo analisado"
+      description={`Obrigado pelo registro${auth.profile?.name ? `, ${auth.profile.name}` : ""}. A conta está sendo analisada pela equipe — assim que for aprovada, poderá entrar.`}
     >
       <div className="flex flex-col gap-3 sm:flex-row">
         <Button className="h-11 flex-1 md:h-10" onClick={() => router.invalidate()}>

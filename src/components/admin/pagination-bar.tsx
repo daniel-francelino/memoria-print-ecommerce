@@ -26,7 +26,7 @@ export function PaginationBar({
       className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground"
     >
       <p aria-live="polite">
-        {total === 0 ? "Sem registos" : `A mostrar ${from}–${to} de ${total}`}
+        {total === 0 ? "Sem registros" : `Mostrando ${from}–${to} de ${total}`}
       </p>
       <div className="flex items-center gap-2">
         <Button

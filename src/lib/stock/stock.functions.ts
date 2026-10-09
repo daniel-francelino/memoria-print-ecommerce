@@ -297,8 +297,8 @@ export const deleteStockItem = createServerFn({ method: "POST" })
       return {
         ok: false,
         message: error.message.includes("foreign key")
-          ? "Este item tem movimentos ou reservas: inative-o em vez de o eliminar."
-          : "Não foi possível eliminar o item.",
+          ? "Este item tem movimentos ou reservas: inative-o em vez de o excluir."
+          : "Não foi possível excluir o item.",
       };
     }
     if (!rows?.length) return { ok: false, message: "Item de estoque não encontrado." };

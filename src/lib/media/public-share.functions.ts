@@ -241,7 +241,7 @@ export const getShareZip = createServerFn({ method: "POST" })
 
     return {
       state: PublicShareState.Ok,
-      zipName: zipNameOf(String(raw["name"] ?? "partilha")),
+      zipName: zipNameOf(String(raw["name"] ?? "compartilhamento")),
       entries,
     };
   });

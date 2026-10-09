@@ -220,7 +220,7 @@ function RoleEditor({
     // On failure everything the user typed stays as it is.
     if (!res.ok) return setError(res.message);
 
-    toast.success(initial.id ? "Perfil guardado." : `Perfil «${parsed.data.name}» criado.`);
+    toast.success(initial.id ? "Perfil salvo." : `Perfil «${parsed.data.name}» criado.`);
     onSelect(
       { ...initial, id: res.id, name: parsed.data.name, description, actions: [...selected] },
       true,
@@ -373,7 +373,7 @@ function RoleEditor({
       <div className="flex flex-wrap items-center gap-2">
         {readOnly ? null : (
           <Button type="submit" disabled={busy || (!!initial.id && !dirty)}>
-            {busy ? "A guardar…" : initial.id ? "Guardar alterações" : "Criar perfil"}
+            {busy ? "Salvando…" : initial.id ? "Salvar alterações" : "Criar perfil"}
           </Button>
         )}
         {initial.id ? (
@@ -392,13 +392,13 @@ function RoleEditor({
           </Button>
         ) : null}
         {dirty ? (
-          <span className="text-xs text-muted-foreground">Alterações por guardar</span>
+          <span className="text-xs text-muted-foreground">Alterações por salvar</span>
         ) : null}
       </div>
       {initial.userCount > 0 && !readOnly ? (
         <p className="text-xs text-muted-foreground">
-          {initial.userCount === 1 ? "1 utilizador tem" : `${initial.userCount} utilizadores têm`}{" "}
-          este perfil; mude-lhes o perfil antes de o apagar.
+          {initial.userCount === 1 ? "1 usuário tem" : `${initial.userCount} usuários têm`} este
+          perfil; mude-lhes o perfil antes de o apagar.
         </p>
       ) : null}
 

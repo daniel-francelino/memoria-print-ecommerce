@@ -189,8 +189,8 @@ export function AttentionCards({ pendingUsers }: { pendingUsers: number }) {
           severity: NotificationSeverity.Warning,
           icon: Boxes,
           count: a.stockLow,
-          one: "item com stock baixo",
-          many: "itens com stock baixo",
+          one: "item com estoque baixo",
+          many: "itens com estoque baixo",
           ...(a.stockEmpty ? { hint: `${a.stockEmpty} sem disponibilidade` } : {}),
           link: (className, children) => (
             <Link to="/admin/stock" search={{ availability: "low" }} className={className}>

@@ -297,7 +297,7 @@ export function SupplierForm({
           tip={{
             label: "Sobre as notas",
             content:
-              "Horário, quem atende, como encomendar. Se o fornecedor for uma pessoa, guarde só o necessário.",
+              "Horário, quem atende, como encomendar. Se o fornecedor for uma pessoa, salve só o necessário.",
           }}
           value={notes}
           maxLength={1000}

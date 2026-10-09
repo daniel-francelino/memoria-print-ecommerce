@@ -31,7 +31,7 @@ const openLabels: Record<string, string> = {
   fair_setup: "Abrir feira",
   fair_deadline: "Abrir feira",
   fair_task: "Abrir feira",
-  installment: "Abrir o registo",
+  installment: "Abrir o registro",
   purchase_arrival: "Abrir compra",
 };
 
@@ -112,7 +112,7 @@ export function EventDialog({
             <div>
               <dt className="text-xs text-muted-foreground">Visibilidade</dt>
               <dd className="text-foreground">
-                {event.visibility === "personal" ? "Pessoal: só você vê" : "Equipa"}
+                {event.visibility === "personal" ? "Pessoal: só você vê" : "Equipe"}
               </dd>
             </div>
           ) : null}

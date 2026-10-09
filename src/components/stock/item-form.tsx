@@ -259,7 +259,7 @@ export function StockItemForm({
         <div className="flex justify-end">
           <Button type="submit" disabled={form.busy || (!!item && !dirty)}>
             <Save aria-hidden="true" />
-            {form.busy ? "A salvar…" : "Salvar"}
+            {form.busy ? "Salvando…" : "Salvar"}
           </Button>
         </div>
       )}

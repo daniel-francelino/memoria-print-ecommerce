@@ -111,7 +111,7 @@ export function OrderHeaderFields({
           label="Sinal acordado (€)"
           tip={{
             label: "Sobre o sinal acordado",
-            content: "Apenas registado: o recebimento chega com os Pagamentos.",
+            content: "Apenas registrado: o recebimento chega com os Pagamentos.",
           }}
           error={errors["depositCents"]}
           value={header.deposit}

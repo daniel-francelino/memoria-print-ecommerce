@@ -53,23 +53,23 @@ export function VariantStatusActions({ variant }: { variant: Variant }) {
             ),
         },
         {
-          label: "Eliminar variação",
+          label: "Excluir variação",
           icon: Trash2,
           show: canDelete,
           confirm: {
-            title: "Eliminar variação?",
+            title: "Excluir variação?",
             description: (
               <p>
-                A variação {variant.sku} será eliminada de forma definitiva. Se já tem histórico
-                (stock ou encomendas), não é possível eliminá-la: inative-a.
+                A variação {variant.sku} será excluída de forma definitiva. Se já tem histórico
+                (estoque ou encomendas), não é possível eliminá-la: inative-a.
               </p>
             ),
-            confirmLabel: "Eliminar variação",
+            confirmLabel: "Excluir variação",
             destructive: true,
           },
           run: () =>
             action.run(() => deleteVariant({ data: { id: variant.id } }), {
-              success: `Variação ${variant.sku} eliminada.`,
+              success: `Variação ${variant.sku} excluída.`,
               after: () => router.navigate({ to: "/admin/variants" }),
             }),
         },

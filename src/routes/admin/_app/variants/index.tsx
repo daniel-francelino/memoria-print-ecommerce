@@ -87,12 +87,12 @@ function VariantsPage() {
     deleteRecord: (id) => deleteVariant({ data: { id } }),
     list: { ...list, pageSize: VARIANT_PAGE_SIZE, total: table.pagination.total },
     messages: {
-      removed: (variant) => `Variação ${variant.sku} eliminada.`,
+      removed: (variant) => `Variação ${variant.sku} excluída.`,
       removedMany: (count) =>
-        count === 1 ? "1 variação eliminada." : `${count} variações eliminadas.`,
-      failed: "Não foi possível eliminar. Verifique a ligação e tente novamente.",
+        count === 1 ? "1 variação excluída." : `${count} variações excluídas.`,
+      failed: "Não foi possível excluir. Verifique sua conexão e tente novamente.",
       failedMany: (count) =>
-        `${count} variação(ões) não eliminada(s). Variações com movimentos de stock ou encomendas têm de ser desativadas na respetiva ficha.`,
+        `${count} variação(ões) não excluída(s). Variações com movimentos de estoque ou encomendas precisam ser desativadas na respectiva ficha.`,
     },
   });
 
@@ -220,19 +220,19 @@ function VariantsPage() {
       <DeleteRecordDialogs
         records={records}
         single={{
-          title: "Eliminar variação?",
-          confirmLabel: "Eliminar variação",
+          title: "Excluir variação?",
+          confirmLabel: "Excluir variação",
           description: (variant) =>
-            `A variação ${variant.sku} será eliminada. Variações com movimentos de stock ou encomendas não podem ser eliminadas; nesse caso, desative-as.`,
+            `A variação ${variant.sku} será excluída. Variações com movimentos de estoque ou encomendas não podem ser excluídas; nesse caso, desative-as.`,
         }}
         bulk={{
-          title: "Eliminar variações selecionadas?",
-          confirmLabel: "Eliminar selecionadas",
+          title: "Excluir variações selecionadas?",
+          confirmLabel: "Excluir selecionadas",
           description: (count) => (
             <p>
-              Serão processadas {count} variações. As que tiverem movimentos de stock ou encomendas
-              não serão eliminadas e continuarão selecionadas para que possa desativá-las na
-              respetiva ficha.
+              Serão processadas {count} variações. As que tiverem movimentos de estoque ou
+              encomendas não serão excluídas e continuarão selecionadas para que possa desativá-las
+              na respectiva ficha.
             </p>
           ),
         }}

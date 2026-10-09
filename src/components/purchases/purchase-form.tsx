@@ -337,7 +337,7 @@ export function PurchaseForm({
                 onClick={() => setPicking(true)}
               >
                 <PackagePlus aria-hidden="true" />
-                Item de stock
+                Item de estoque
               </Button>
               <Button
                 type="button"
@@ -382,7 +382,7 @@ export function PurchaseForm({
                   <div className="space-y-1">
                     <p className="text-xs text-muted-foreground">
                       Linha {index + 1}
-                      {line.stockItemId ? " · item de stock" : " · linha livre"}
+                      {line.stockItemId ? " · item de estoque" : " · linha livre"}
                     </p>
                     <TextField
                       id={`line-${line.key}`}
@@ -409,7 +409,7 @@ export function PurchaseForm({
                   />
                   <div className="flex items-end">
                     <IconButton
-                      label={`Retirar a linha ${index + 1}`}
+                      label={`Remover a linha ${index + 1}`}
                       icon={Trash2}
                       destructive
                       disabled={disabled}
@@ -430,11 +430,11 @@ export function PurchaseForm({
         </section>
 
         <fieldset className="grid gap-4 sm:grid-cols-2" disabled={disabled}>
-          <legend className="sr-only">Portes e notas</legend>
+          <legend className="sr-only">Frete e notas</legend>
           <MoneyField
             id="purchase-shipping"
             label="Frete (€)"
-            tip={{ label: "Sobre o frete", content: "Montante final, com IVA." }}
+            tip={{ label: "Sobre o frete", content: "Valor final, com IVA." }}
             error={form.errors["shippingCents"]}
             value={shipping}
             disabled={disabled}
@@ -457,7 +457,7 @@ export function PurchaseForm({
           Total {received ? "" : "previsto "}
           <strong>{formatMoney(total)}</strong>
           <InfoTip label="Sobre o total">
-            Os preços são montantes finais; o valor só conta nas contas quando a fatura é registrada
+            Os preços são valores finais; o valor só conta nas contas quando a fatura é registrada
             como despesa.
           </InfoTip>
         </p>

@@ -25,7 +25,7 @@ const plural = (count: number, one: string, many: string) =>
 /** Why a collection cannot be deleted (it still has products), or `null` when it can. */
 export const collectionDeleteBlock = (collection: Pick<Collection, "productCount">) =>
   collection.productCount
-    ? `Esta coleção tem ${plural(collection.productCount, "produto associado", "produtos associados")}. Arquive-a em vez de a eliminar.`
+    ? `Esta coleção tem ${plural(collection.productCount, "produto associado", "produtos associados")}. Arquive-a em vez de excluindo.`
     : null;
 
 /** Columns of the collections table; `thumbs` maps a collection id to its cover thumbnail. */

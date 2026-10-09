@@ -46,7 +46,7 @@ export function BlockSkeleton({
       className={cn("grid gap-3", !stack && "sm:grid-cols-2")}
       role="status"
       aria-busy="true"
-      aria-label="A carregar"
+      aria-label="Carregando"
     >
       {Array.from({ length: rows }, (_, index) => (
         <Skeleton key={index} className={`${height} w-full rounded-2xl`} />

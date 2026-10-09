@@ -73,7 +73,7 @@ export function useMediaDragMove({
     }
     const name = target ? (folders.find((folder) => folder.id === target)?.name ?? "") : "";
     const what =
-      moving.ids.length === 1 ? "Ficheiro movido" : `${moving.ids.length} ficheiros movidos`;
+      moving.ids.length === 1 ? "Arquivo movido" : `${moving.ids.length} arquivos movidos`;
     toast.success(`${what} para ${target ? `«${name}»` : "a raiz da biblioteca"}.`);
     await onMoved();
   }

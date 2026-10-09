@@ -347,6 +347,6 @@ export const registerSaleReturn = createServerFn({ method: "POST" })
       p_restock: data.restock,
       p_idem: data.idempotencyKey,
     });
-    if (error) return fail(error, "Não foi possível registar a devolução.");
+    if (error) return fail(error, "Não foi possível registrar a devolução.");
     return { ok: true };
   });

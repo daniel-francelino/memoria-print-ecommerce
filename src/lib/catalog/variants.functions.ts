@@ -276,7 +276,7 @@ export const deleteVariant = createServerFn({ method: "POST" })
       .eq("id", data.id)
       .select("id");
 
-    if (error) return fail(error, "Não foi possível eliminar a variação.");
+    if (error) return fail(error, "Não foi possível excluir a variação.");
     if (!rows?.length) return { ok: false, message: "Variação não encontrada." };
     return { ok: true };
   });

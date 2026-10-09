@@ -426,7 +426,7 @@ export const updateOrder = createServerFn({ method: "POST" })
       p_items: data.items ? itemsPayload(data.items) : null,
       p_reason: data.reason ?? null,
     });
-    if (error) return fail(error, "Não foi possível guardar a encomenda.");
+    if (error) return fail(error, "Não foi possível salvar a encomenda.");
     return { ok: true };
   });
 
@@ -515,7 +515,7 @@ export const fulfillOrder = createServerFn({ method: "POST" })
       p_items: data.items,
       p_idem: data.idempotencyKey,
     });
-    if (error) return fail(error, "Não foi possível registar a entrega.");
+    if (error) return fail(error, "Não foi possível registrar a entrega.");
     return { ok: true, id: id as string };
   });
 

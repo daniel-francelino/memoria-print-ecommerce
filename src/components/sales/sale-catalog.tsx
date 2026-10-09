@@ -75,7 +75,7 @@ function SaleCatalogItem({
 /** Placeholder cards with the same height as the real ones, so nothing jumps when they arrive. */
 function SaleCatalogSkeleton({ count }: { count: number }) {
   return (
-    <ul className={GRID} role="status" aria-busy="true" aria-label="A carregar artigos">
+    <ul className={GRID} role="status" aria-busy="true" aria-label="Carregando artigos">
       {Array.from({ length: count }, (_, index) => (
         <li
           key={index}
@@ -178,7 +178,7 @@ export function SaleCatalog({
           emptyDescription={
             catalog.filtered
               ? "Nenhum artigo com estes filtros."
-              : "Só artigos de stock podem ser vendidos diretamente."
+              : "Só artigos de estoque podem ser vendidos diretamente."
           }
           noResultsDescription="Tente outro nome ou SKU, ou altere os filtros."
         />

@@ -49,7 +49,7 @@ export function MediaPreviewDialog({
                     ]
                       .filter(Boolean)
                       .join(" · ")
-                  : "Sem ficheiro"}
+                  : "Sem arquivo"}
               </DialogDescription>
             </DialogHeader>
 

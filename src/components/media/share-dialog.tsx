@@ -153,7 +153,7 @@ function ShareForm({
     event.preventDefault();
     const when = expiresAt();
     if (when === undefined) {
-      form.setError("Indique uma data e hora válidas para o fim da ligação.");
+      form.setError("Indique uma data e hora válidas para o fim do link.");
       return;
     }
     const maxDownloads = maxOn ? Number(max) : null;
@@ -196,7 +196,7 @@ function ShareForm({
       },
       (data) => updateShare({ data }),
       async () => {
-        toast.success("Ligação guardada.");
+        toast.success("Link salvo.");
         await onChanged();
         onClose();
       },
@@ -209,9 +209,9 @@ function ShareForm({
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
-      toast.success("Ligação copiada.");
+      toast.success("Link copiado.");
     } catch {
-      toast.error("Não foi possível copiar. Selecione a ligação e copie-a à mão.");
+      toast.error("Não foi possível copiar. Selecione o link e copie manualmente.");
     }
   }
 
@@ -219,9 +219,9 @@ function ShareForm({
     return (
       <>
         <DialogHeader>
-          <DialogTitle>Ligação criada</DialogTitle>
+          <DialogTitle>Link criado</DialogTitle>
           <DialogDescription>
-            Quem tiver esta ligação vê o que partilhou, sem precisar de conta.
+            Quem tiver este link vê o que compartilhou, sem precisar de conta.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
@@ -229,7 +229,7 @@ function ShareForm({
             <Input
               readOnly
               value={url}
-              aria-label="Ligação de partilha"
+              aria-label="Link de compartilhamento"
               onFocus={(event) => event.currentTarget.select()}
             />
             <Button type="button" onClick={() => void copy()}>
@@ -240,9 +240,8 @@ function ShareForm({
           {created.hadPassword ? (
             <Alert>
               <AlertDescription>
-                A ligação tem palavra-passe. Envie-a <strong>por outro canal</strong> (por exemplo,
-                por mensagem), nunca no mesmo sítio que a ligação. Não fica guardada: só pode ser
-                substituída.
+                O link tem senha. Envie <strong>por outro canal</strong> (por exemplo, por
+                mensagem), nunca no mesmo lugar que o link. Não fica salva: só pode ser substituída.
               </AlertDescription>
             </Alert>
           ) : null}
@@ -265,7 +264,7 @@ function ShareForm({
   return (
     <form ref={form.formRef} onSubmit={onSubmit} noValidate className="space-y-4">
       <DialogHeader>
-        <DialogTitle>{editing ? "Editar ligação" : "Partilhar por ligação"}</DialogTitle>
+        <DialogTitle>{editing ? "Editar link" : "Compartilhar por link"}</DialogTitle>
         <DialogDescription>
           {kind ? `${shareKindLabels[kind]}: ` : ""}
           {editing
@@ -273,14 +272,14 @@ function ShareForm({
             : state.mode === "create"
               ? state.name
               : ""}
-          . Quem receber a ligação acede sem conta, só enquanto estiver válida.
+          . Quem receber o link acessa sem conta, só enquanto estiver válida.
         </DialogDescription>
       </DialogHeader>
 
       {unavailable ? (
         <Alert variant="destructive">
           <AlertDescription>
-            A partilha precisa do armazenamento Cloudflare R2 configurado (variável
+            O compartilhamento precisa do armazenamento Cloudflare R2 configurado (variável
             STORAGE_PROVIDER=r2). Veja docs/armazenamento-r2.md.
           </AlertDescription>
         </Alert>
@@ -306,7 +305,7 @@ function ShareForm({
           maxLength={500}
           value={message}
           disabled={form.busy}
-          placeholder="Ficheiros para impressão — Feira de Natal"
+          placeholder="Arquivos para impressão — Feira de Natal"
           onChange={(event) => setMessage(event.target.value)}
         />
         {form.errors["message"] ? (
@@ -336,7 +335,7 @@ function ShareForm({
         {preset === "custom" ? (
           <Input
             type="datetime-local"
-            aria-label="Fim da ligação"
+            aria-label="Fim do link"
             value={custom}
             min={toLocalInput(new Date())}
             disabled={form.busy}
@@ -345,7 +344,7 @@ function ShareForm({
         ) : null}
         {preset === "never" ? (
           <p className="text-xs text-muted-foreground">
-            A ligação só deixa de funcionar quando a revogar. Prefira uma data de fim.
+            O link só deixa de funcionar quando a revogar. Prefira uma data de fim.
           </p>
         ) : null}
         {form.errors["expiresAt"] ? (
@@ -363,13 +362,13 @@ function ShareForm({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="download">Ver e descarregar</SelectItem>
+            <SelectItem value="download">Ver e baixar</SelectItem>
             <SelectItem value="view">Só ver</SelectItem>
           </SelectContent>
         </Select>
         {!allowDownload ? (
           <p className="text-xs text-muted-foreground">
-            «Só ver» evita descargas por engano, mas não impede copiar o que se vê no ecrã.
+            «Só ver» evita downloads por engano, mas não impede copiar o que se vê na tela.
           </p>
         ) : null}
       </div>
@@ -391,8 +390,8 @@ function ShareForm({
           <span className="flex items-center gap-1.5">
             <Label htmlFor="share-latest">Acompanhar novas versões</Label>
             <InfoTip label="O que significa acompanhar novas versões">
-              Desligado, a ligação mostra sempre a versão que existe agora. Ligado, passa a mostrar
-              a versão mais recente do ficheiro.
+              Desligado, o link mostra sempre a versão que existe agora. Ligado, passa mostrando a
+              versão mais recente do arquivo.
             </InfoTip>
           </span>
           <Switch
@@ -407,7 +406,7 @@ function ShareForm({
       <div className="space-y-2">
         {editing ? (
           <>
-            <Label htmlFor="share-password-action">Palavra-passe</Label>
+            <Label htmlFor="share-password-action">Senha</Label>
             <Select
               value={passwordAction}
               onValueChange={(value) => setPasswordAction(value as "keep" | "set" | "clear")}
@@ -417,13 +416,13 @@ function ShareForm({
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="keep">
-                  {editing.hasPassword ? "Manter a palavra-passe atual" : "Sem palavra-passe"}
+                  {editing.hasPassword ? "Manter a senha atual" : "Sem senha"}
                 </SelectItem>
                 <SelectItem value="set">
-                  {editing.hasPassword ? "Definir uma nova" : "Proteger com palavra-passe"}
+                  {editing.hasPassword ? "Definir uma nova" : "Proteger com senha"}
                 </SelectItem>
                 {editing.hasPassword ? (
-                  <SelectItem value="clear">Remover a palavra-passe</SelectItem>
+                  <SelectItem value="clear">Remover a senha</SelectItem>
                 ) : null}
               </SelectContent>
             </Select>
@@ -437,14 +436,14 @@ function ShareForm({
             ) : null}
             {passwordAction !== "keep" ? (
               <p className="text-xs text-muted-foreground">
-                As sessões abertas com a palavra-passe anterior terminam.
+                As sessões abertas com a senha anterior terminam.
               </p>
             ) : null}
           </>
         ) : (
           <>
             <div className="flex items-center justify-between gap-3">
-              <Label htmlFor="share-password-on">Proteger com palavra-passe</Label>
+              <Label htmlFor="share-password-on">Proteger com senha</Label>
               <Switch
                 id="share-password-on"
                 checked={passwordOn}
@@ -481,7 +480,7 @@ function ShareForm({
             type="number"
             min={1}
             max={10000}
-            hint="Um ficheiro ou um .zip contam como uma descarga."
+            hint="Um arquivo ou um .zip contam como uma descarga."
             error={form.errors["maxDownloads"]}
             value={max}
             disabled={form.busy}
@@ -498,7 +497,7 @@ function ShareForm({
         </Button>
         <Button type="submit" disabled={form.busy || unavailable}>
           <Link2 aria-hidden="true" />
-          {form.busy ? "A guardar…" : editing ? "Guardar" : "Criar ligação"}
+          {form.busy ? "Salvando…" : editing ? "Salvar" : "Criar link"}
         </Button>
       </DialogFooter>
     </form>
@@ -521,7 +520,7 @@ function PasswordInput({
     <div className="space-y-1.5">
       <PasswordField
         id="share-password"
-        label="Palavra-passe"
+        label="Senha"
         autoComplete="new-password"
         hint="Pelo menos 8 caracteres. Não volta a ser mostrada."
         error={error}
@@ -537,7 +536,7 @@ function PasswordInput({
         onClick={() => onChange(generatePassword())}
       >
         <Wand2 aria-hidden="true" />
-        Gerar palavra-passe
+        Gerar senha
       </Button>
     </div>
   );

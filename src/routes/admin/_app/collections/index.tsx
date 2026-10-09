@@ -66,12 +66,12 @@ function CollectionsPage() {
     deleteRecord: (id) => deleteCollection({ data: { id } }),
     list: { ...list, pageSize: COLLECTION_PAGE_SIZE, total: table.pagination.total },
     messages: {
-      removed: (collection) => `Coleção «${collection.name}» eliminada.`,
+      removed: (collection) => `Coleção «${collection.name}» excluída.`,
       removedMany: (count) =>
-        count === 1 ? "1 coleção eliminada." : `${count} coleções eliminadas.`,
-      failed: "Não foi possível eliminar. Verifique a ligação e tente novamente.",
+        count === 1 ? "1 coleção excluída." : `${count} coleções excluídas.`,
+      failed: "Não foi possível excluir. Verifique sua conexão e tente novamente.",
       failedMany: (count) =>
-        `${count} coleção(ões) não eliminada(s). Coleções com produtos associados têm de ser arquivadas.`,
+        `${count} coleção(ões) não excluída(s). Coleções com produtos associados precisam ser arquivadas.`,
     },
   });
 
@@ -163,18 +163,18 @@ function CollectionsPage() {
       <DeleteRecordDialogs
         records={records}
         single={{
-          title: "Eliminar coleção?",
-          confirmLabel: "Eliminar coleção",
+          title: "Excluir coleção?",
+          confirmLabel: "Excluir coleção",
           description: (collection) =>
-            `A coleção «${collection.name}» será eliminada. Coleções com produtos associados não podem ser eliminadas; nesse caso, arquive a coleção.`,
+            `A coleção «${collection.name}» será excluída. Coleções com produtos associados não podem ser excluídas; nesse caso, arquive a coleção.`,
         }}
         bulk={{
-          title: "Eliminar coleções selecionadas?",
-          confirmLabel: "Eliminar selecionadas",
+          title: "Excluir coleções selecionadas?",
+          confirmLabel: "Excluir selecionadas",
           description: (count) => (
             <p>
               Serão processadas {count} coleções. As que tiverem produtos associados não serão
-              eliminadas e continuarão selecionadas para que possa arquivá-las na respetiva ficha.
+              excluídas e continuarão selecionadas para que possa arquivá-las na respectiva ficha.
             </p>
           ),
         }}

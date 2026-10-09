@@ -93,7 +93,7 @@ export const TaskStatus = {
 export type TaskStatus = ValueOf<typeof TaskStatus>;
 export const taskStatusLabels: Record<TaskStatus, string> = {
   [TaskStatus.Todo]: "Por fazer",
-  [TaskStatus.Doing]: "Em curso",
+  [TaskStatus.Doing]: "Em andamento",
   [TaskStatus.Done]: "Concluída",
 };
 

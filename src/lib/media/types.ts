@@ -17,7 +17,7 @@ export type UsageKind = ValueOf<typeof UsageKind>;
 export const mediaStatusLabels: Record<MediaStatus, string> = {
   [MediaStatus.Active]: "Ativo",
   [MediaStatus.Archived]: "Arquivado",
-  [MediaStatus.Deleting]: "A eliminar",
+  [MediaStatus.Deleting]: "Excluindo",
 };
 
 export const usageKindLabels: Record<UsageKind, string> = {

@@ -137,19 +137,19 @@ export function ProductsTab({ filters }: { filters: ReportFilters }) {
             disabled={exporting}
             onClick={() => void download()}
           >
-            {exporting ? "A exportar…" : "Exportar CSV"}
+            {exporting ? "Exportando…" : "Exportar CSV"}
           </Button>
         ) : null}
       </div>
 
       <p className="text-xs text-muted-foreground">
         Unidades e valor líquidos de devoluções, por identificador estável (a classificação de
-        categoria e coleção é a da data da venda). Portes e serviços não aparecem aqui: reconcilie
+        categoria e coleção é a da data da venda). Frete e serviços não aparecem aqui: reconcilie
         com o total em «Visão geral».
       </p>
 
       {isLoading ? (
-        <p className="text-sm text-muted-foreground">A calcular…</p>
+        <p className="text-sm text-muted-foreground">Calculando…</p>
       ) : !data?.ok ? (
         <Notice>{data?.message ?? "Não foi possível calcular o relatório."}</Notice>
       ) : rows.length === 0 ? (
@@ -205,7 +205,7 @@ export function ChannelsTab({ filters }: { filters: ReportFilters }) {
     placeholderData: keepPreviousData,
   });
 
-  if (isLoading) return <p className="text-sm text-muted-foreground">A calcular…</p>;
+  if (isLoading) return <p className="text-sm text-muted-foreground">Calculando…</p>;
   if (!data?.ok)
     return <Notice>{data?.message ?? "Não foi possível calcular o relatório."}</Notice>;
   if (data.rows.length === 0) return <Notice>Sem vendas neste período e filtros.</Notice>;
@@ -263,14 +263,14 @@ export function FairsTab({ filters }: { filters: ReportFilters }) {
     placeholderData: keepPreviousData,
   });
 
-  if (isLoading) return <p className="text-sm text-muted-foreground">A calcular…</p>;
+  if (isLoading) return <p className="text-sm text-muted-foreground">Calculando…</p>;
   if (!data?.ok)
     return <Notice>{data?.message ?? "Não foi possível calcular o relatório."}</Notice>;
 
   return (
     <div className="space-y-4" aria-busy={isFetching}>
       <Notice>
-        As feiras ainda não existem como registo próprio: agrupam-se pelo nome indicado nas vendas
+        As feiras ainda não existem como registro próprio: agrupam-se pelo nome indicado nas vendas
         do canal «Feira» e nas parcelas de despesa «Feira». Os filtros de artigo não se aplicam. Use
         um período que cubra toda a feira.
       </Notice>
@@ -327,7 +327,7 @@ export function CashTab({ filters }: { filters: ReportFilters }) {
     placeholderData: keepPreviousData,
   });
 
-  if (isLoading) return <p className="text-sm text-muted-foreground">A calcular…</p>;
+  if (isLoading) return <p className="text-sm text-muted-foreground">Calculando…</p>;
   if (!data?.ok) return <Notice>{data?.message ?? "Sem acesso a pagamentos."}</Notice>;
 
   const showSuppliers = data.points.some((point) => point.supplierNetCents !== null);

@@ -322,7 +322,7 @@ export function CustomerForm({
           <legend className="flex items-center gap-1.5 text-sm font-medium text-foreground">
             Endereço principal
             <InfoTip label="Sobre o endereço">
-              Só é obrigatório para pedidos com envio, e cada pedido guarda a sua própria cópia.
+              Só é obrigatório para pedidos com envio, e cada pedido salva a sua própria cópia.
             </InfoTip>
           </legend>
           <div className="grid gap-4 sm:grid-cols-[minmax(0,12rem)_1fr]">
@@ -437,7 +437,7 @@ export function CustomerForm({
             tip={{
               label: "Sobre as notas",
               content:
-                "Só o que ajuda no atendimento. Não guarde aqui dados que não sejam necessários.",
+                "Só o que ajuda no atendimento. Não salve aqui dados que não sejam necessários.",
             }}
             onValueChange={setNotes}
           />

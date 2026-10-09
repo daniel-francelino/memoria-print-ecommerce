@@ -83,11 +83,11 @@ function ExpensesPage() {
     deleteRecord: (id) => deleteExpenseDraft({ data: { id } }),
     list: { ...list, pageSize: EXPENSE_PAGE_SIZE, total: table.pagination.total },
     messages: {
-      removed: (expense) => `Rascunho «${expense.description}» eliminado.`,
+      removed: (expense) => `Rascunho «${expense.description}» excluído.`,
       removedMany: (count) =>
-        count === 1 ? "1 rascunho eliminado." : `${count} rascunhos eliminados.`,
-      failed: "Não foi possível eliminar. Verifique a ligação e tente novamente.",
-      failedMany: (count) => `${count} despesa(s) não eliminada(s).`,
+        count === 1 ? "1 rascunho excluído." : `${count} rascunhos excluídos.`,
+      failed: "Não foi possível excluir. Verifique sua conexão e tente novamente.",
+      failedMany: (count) => `${count} despesa(s) não excluída(s).`,
     },
   });
 
@@ -198,7 +198,7 @@ function ExpensesPage() {
             search={list.debouncedSearch}
             onClearSearch={() => list.setSearch("")}
             emptyTitle="Ainda não há despesas"
-            emptyDescription="Registe materiais, impressões, feiras e outras despesas."
+            emptyDescription="Registre materiais, impressões, feiras e outras despesas."
             noResultsDescription="Tente outra descrição, fornecedor ou referência, ou altere os filtros."
           />
         }
@@ -207,15 +207,15 @@ function ExpensesPage() {
       <DeleteRecordDialogs
         records={records}
         single={{
-          title: "Eliminar rascunho?",
-          confirmLabel: "Eliminar rascunho",
+          title: "Excluir rascunho?",
+          confirmLabel: "Excluir rascunho",
           description: (expense) =>
-            `O rascunho «${expense.description}» é eliminado definitivamente.`,
+            `O rascunho «${expense.description}» é excluído definitivamente.`,
         }}
         bulk={{
-          title: "Eliminar rascunhos selecionados?",
-          confirmLabel: "Eliminar selecionados",
-          description: (count) => <p>Serão eliminados {count} rascunhos de despesa.</p>,
+          title: "Excluir rascunhos selecionados?",
+          confirmLabel: "Excluir selecionados",
+          description: (count) => <p>Serão excluídos {count} rascunhos de despesa.</p>,
         }}
       />
     </div>

@@ -118,7 +118,7 @@ export function OrderLines({ order }: { order: OrderDetail }) {
                       {line.lineNo}. {line.productName} · {line.description}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {line.sku} · {line.supply === Supply.Stock ? "Em stock" : "Por encomenda"} ·{" "}
+                      {line.sku} · {line.supply === Supply.Stock ? "Em estoque" : "Por encomenda"} ·{" "}
                       {formatMoney(lineTotalCents(line))}
                     </p>
                   </div>
@@ -184,7 +184,7 @@ export function OrderLines({ order }: { order: OrderDetail }) {
                                   quantity: Number(qty[line.id] ?? toPrepare),
                                 },
                               }),
-                            "Preparação registada.",
+                            "Preparação registrada.",
                           )
                         }
                       >
@@ -237,7 +237,7 @@ export function FulfillmentPanel({ order }: { order: OrderDetail }) {
             idempotencyKey: attempt,
           },
         }),
-      "Entrega registada.",
+      "Entrega registrada.",
     );
     if (ok) {
       setAttempt(crypto.randomUUID());
@@ -303,16 +303,16 @@ export function FulfillmentPanel({ order }: { order: OrderDetail }) {
           </div>
           <Button type="button" disabled={busy} onClick={() => void submit()}>
             {busy
-              ? "A registar…"
+              ? "Registrando…"
               : method === DeliveryMethod.Pickup
-                ? "Registar entrega"
-                : "Registar envio"}
+                ? "Registrar entrega"
+                : "Registrar envio"}
           </Button>
         </div>
       ) : null}
 
       {order.fulfillments.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Ainda não há entregas registadas.</p>
+        <p className="text-sm text-muted-foreground">Ainda não há entregas registradas.</p>
       ) : (
         <ul className="space-y-2">
           {order.fulfillments.map((fulfillment) => (
@@ -331,7 +331,7 @@ export function FulfillmentPanel({ order }: { order: OrderDetail }) {
               </p>
               {fulfillment.receivedAt ? (
                 <p className="text-xs text-muted-foreground">
-                  Receção confirmada a {formatDate(fulfillment.receivedAt)}.
+                  Recepção confirmada em {formatDate(fulfillment.receivedAt)}.
                 </p>
               ) : canDeliver ? (
                 <Button
@@ -342,11 +342,11 @@ export function FulfillmentPanel({ order }: { order: OrderDetail }) {
                   onClick={() =>
                     void run(
                       () => confirmReceipt({ data: { fulfillmentId: fulfillment.id } }),
-                      "Receção confirmada.",
+                      "Recepção confirmada.",
                     )
                   }
                 >
-                  Confirmar receção
+                  Confirmar recepção
                 </Button>
               ) : (
                 <Badge variant="outline">Em transporte</Badge>
@@ -494,8 +494,8 @@ const logLabels: Record<string, string> = {
   cancelled: "Encomenda cancelada",
   blocked: "Bloqueada",
   unblocked: "Desbloqueada",
-  fulfilled: "Entrega registada",
-  received: "Receção confirmada",
+  fulfilled: "Entrega registrada",
+  received: "Recepção confirmada",
   completed: "Encomenda concluída",
 };
 

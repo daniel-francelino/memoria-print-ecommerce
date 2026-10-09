@@ -52,7 +52,7 @@ const shortcuts: Shortcut[] = [
   {
     key: "payment",
     action: "payments.register",
-    label: "Registar pagamento",
+    label: "Registrar pagamento",
     icon: Wallet,
     link: (children) => (
       <Link to="/admin/payments" className={CLASS}>
@@ -74,7 +74,7 @@ const shortcuts: Shortcut[] = [
   {
     key: "stock",
     action: "stock.adjust",
-    label: "Ajustar stock",
+    label: "Ajustar estoque",
     icon: Boxes,
     link: (children) => (
       <Link to="/admin/stock" className={CLASS}>
@@ -85,7 +85,7 @@ const shortcuts: Shortcut[] = [
   {
     key: "media",
     action: "media.upload",
-    label: "Carregar ficheiros",
+    label: "Enviar arquivos",
     icon: ImagePlus,
     link: (children) => (
       <Link to="/admin/media" className={CLASS}>

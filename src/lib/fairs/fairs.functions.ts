@@ -352,7 +352,7 @@ export const saveFair = createServerFn({ method: "POST" })
       p_notes: data.notes ?? null,
       p_final_notes: data.finalNotes ?? null,
     });
-    if (error) return fail(error, "Não foi possível guardar a feira.");
+    if (error) return fail(error, "Não foi possível salvar a feira.");
     return { ok: true, id: id as string };
   });
 
@@ -409,7 +409,7 @@ export const deleteFair = createServerFn({ method: "POST" })
     const caller = await requireActionServer("fairs.delete");
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("delete_fair", { p_fair: data.id });
-    if (error) return fail(error, "Não foi possível eliminar a feira.");
+    if (error) return fail(error, "Não foi possível excluir a feira.");
     return { ok: true };
   });
 
@@ -478,7 +478,7 @@ export const saveFairBudgetItem = createServerFn({ method: "POST" })
       p_description: data.description ?? null,
       p_amount: data.amountCents,
     });
-    if (error) return fail(error, "Não foi possível guardar o custo previsto.");
+    if (error) return fail(error, "Não foi possível salvar o custo previsto.");
     return { ok: true };
   });
 
@@ -502,7 +502,7 @@ export const saveFairPackingItem = createServerFn({ method: "POST" })
       p_stock_item: data.stockItemId,
       p_planned: data.planned,
     });
-    if (error) return fail(error, "Não foi possível guardar o artigo.");
+    if (error) return fail(error, "Não foi possível salvar o artigo.");
     return { ok: true };
   });
 
@@ -558,7 +558,7 @@ export const reserveFairStock = createServerFn({ method: "POST" })
       p_fair: data.fairId,
       p_idem: data.idempotencyKey,
     });
-    if (error) return fail(error, "Não foi possível reservar o stock.");
+    if (error) return fail(error, "Não foi possível reservar o estoque.");
     const raw = result as { ok: boolean; reserved?: number; conflicts?: Record<string, unknown>[] };
     if (raw.ok) return { ok: true, outcome: { reserved: num(raw.reserved) } };
     return {
@@ -598,7 +598,7 @@ export const reinforceFairStock = createServerFn({ method: "POST" })
       p_qty: data.quantity,
       p_idem: data.idempotencyKey,
     });
-    if (error) return fail(error, "Não foi possível registar o reforço.");
+    if (error) return fail(error, "Não foi possível registrar o reforço.");
     return { ok: true };
   });
 
@@ -613,7 +613,7 @@ export const returnFairStock = createServerFn({ method: "POST" })
       p_note: data.note ?? null,
       p_idem: data.idempotencyKey,
     });
-    if (error) return fail(error, "Não foi possível registar o regresso.");
+    if (error) return fail(error, "Não foi possível registrar o regresso.");
     return { ok: true };
   });
 

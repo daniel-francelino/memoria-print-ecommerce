@@ -90,8 +90,8 @@ export function FairCancelDialog({ fair, onClose, onDone }: DialogProps) {
         <DialogHeader>
           <DialogTitle>Cancelar {fair?.title}</DialogTitle>
           <DialogDescription>
-            As reservas de stock não usadas são libertadas. Vendas e despesas já registradas não se
-            alteram: uma taxa paga continua registrada e não se presume reembolso.
+            As reservas de estoque não usadas são libertadas. Vendas e despesas já registradas não
+            se alteram: uma taxa paga continua registrada e não se presume reembolso.
           </DialogDescription>
         </DialogHeader>
         <TextAreaField

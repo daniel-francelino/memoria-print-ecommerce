@@ -5,8 +5,8 @@ const email = z.string().trim().min(1, "Indique o seu email.").email("Email inv�
 
 const password = z
   .string()
-  .min(10, "A palavra-passe deve ter pelo menos 10 caracteres.")
-  .max(72, "A palavra-passe deve ter no máximo 72 caracteres.");
+  .min(10, "A senha deve ter pelo menos 10 caracteres.")
+  .max(72, "A senha deve ter no máximo 72 caracteres.");
 
 export const username = z
   .string()
@@ -14,12 +14,12 @@ export const username = z
   .toLowerCase()
   .regex(
     /^[a-z0-9._-]{3,30}$/,
-    "O nome de utilizador deve ter 3 a 30 caracteres: letras minúsculas, números, ponto, hífen ou sublinhado.",
+    "O nome de usuário deve ter 3 a 30 caracteres: letras minúsculas, números, ponto, hífen ou sublinhado.",
   );
 
 export const loginSchema = z.object({
-  identifier: z.string().trim().min(1, "Indique o email ou o nome de utilizador."),
-  password: z.string().min(1, "Indique a palavra-passe."),
+  identifier: z.string().trim().min(1, "Indique o email ou o nome de usuário."),
+  password: z.string().min(1, "Indique a senha."),
 });
 
 export const registerSchema = z
@@ -31,7 +31,7 @@ export const registerSchema = z
     confirmPassword: z.string(),
   })
   .refine((v) => v.password === v.confirmPassword, {
-    message: "As palavras-passe não coincidem.",
+    message: "As senhas não coincidem.",
     path: ["confirmPassword"],
   });
 
@@ -40,7 +40,7 @@ export const recoverSchema = z.object({ email });
 export const resetPasswordSchema = z
   .object({ password, confirmPassword: z.string() })
   .refine((v) => v.password === v.confirmPassword, {
-    message: "As palavras-passe não coincidem.",
+    message: "As senhas não coincidem.",
     path: ["confirmPassword"],
   });
 

@@ -74,7 +74,7 @@ export function NotificationPreferences() {
     setBusy(false);
 
     if (!res.ok) return setMessage({ error: true, text: res.message });
-    setMessage({ error: false, text: "Preferências guardadas." });
+    setMessage({ error: false, text: "Preferências salvas." });
     await queryClient.invalidateQueries({ queryKey: notificationsKey });
   }
 
@@ -135,7 +135,7 @@ export function NotificationPreferences() {
       ) : null}
       {data.preferences.length > 0 ? (
         <Button onClick={onSave} disabled={busy}>
-          {busy ? "A guardar…" : "Guardar avisos"}
+          {busy ? "Salvando…" : "Salvar avisos"}
         </Button>
       ) : null}
     </div>

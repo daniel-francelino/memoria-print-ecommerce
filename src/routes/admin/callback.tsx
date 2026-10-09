@@ -8,7 +8,7 @@ import { safeRedirect } from "@/lib/auth/redirect";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export const Route = createFileRoute("/admin/callback")({
-  head: adminHead("A validar"),
+  head: adminHead("Validando"),
   validateSearch: z.object({ next: z.string().optional().catch(undefined) }),
   component: CallbackPage,
 });
@@ -40,10 +40,10 @@ function CallbackPage() {
 
   return (
     <AuthShell
-      title={failed ? "Ligação inválida" : "A validar…"}
+      title={failed ? "Link inválido" : "Validando…"}
       description={
         failed
-          ? "A ligação expirou ou foi aberta noutro navegador. Abra-a no mesmo navegador onde fez o pedido, ou peça uma nova."
+          ? "O link expirou ou foi aberto em outro navegador. Abra no mesmo navegador onde fez o pedido, ou peça um novo."
           : undefined
       }
       footer={

@@ -40,7 +40,7 @@ export function SupplierStatusActions({ supplier }: { supplier: Supplier }) {
             description: (
               <p>
                 «{supplier.name}» deixa de aparecer em compras novas. As compras e despesas já
-                registadas mantêm-se.
+                registradas mantêm-se.
               </p>
             ),
             confirmLabel: "Inativar",
@@ -53,23 +53,23 @@ export function SupplierStatusActions({ supplier }: { supplier: Supplier }) {
             }),
         },
         {
-          label: "Eliminar fornecedor",
+          label: "Excluir fornecedor",
           icon: Trash2,
           show: allowed,
           confirm: {
-            title: "Eliminar fornecedor?",
+            title: "Excluir fornecedor?",
             description: (
               <p>
-                A ficha de «{supplier.name}» será eliminada de forma definitiva. Só é possível sem
+                A ficha de «{supplier.name}» será excluída de forma definitiva. Só é possível sem
                 compras nem despesas; caso contrário, inative-a.
               </p>
             ),
-            confirmLabel: "Eliminar fornecedor",
+            confirmLabel: "Excluir fornecedor",
             destructive: true,
           },
           run: () =>
             action.run(() => deleteSupplier({ data: { id: supplier.id } }), {
-              success: `Fornecedor «${supplier.name}» eliminado.`,
+              success: `Fornecedor «${supplier.name}» excluído.`,
               after: () => router.navigate({ to: "/admin/suppliers" }),
             }),
         },

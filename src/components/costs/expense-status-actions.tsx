@@ -83,7 +83,7 @@ export function ExpenseStatusActions({ expense }: { expense: ExpenseDetail }) {
       setError(result.message);
       return;
     }
-    toast.success(paying === "payment" ? "Pagamento registado." : "Devolução registada.");
+    toast.success(paying === "payment" ? "Pagamento registrado." : "Devolução registrada.");
     setPaying(null);
     setAttempt(crypto.randomUUID());
     await router.invalidate();
@@ -129,7 +129,7 @@ export function ExpenseStatusActions({ expense }: { expense: ExpenseDetail }) {
               title: "Confirmar despesa?",
               description: (
                 <p>
-                  Depois de confirmada já não se edita. Confirme que as parcelas guardadas estão
+                  Depois de confirmada não se mais edita. Confirme que as parcelas salvas estão
                   certas.
                 </p>
               ),
@@ -142,23 +142,23 @@ export function ExpenseStatusActions({ expense }: { expense: ExpenseDetail }) {
               }),
           },
           {
-            label: "Eliminar rascunho",
+            label: "Excluir rascunho",
             icon: Trash2,
             show: draft && can(auth, "expenses.delete"),
             confirm: {
-              title: "Eliminar rascunho?",
-              description: <p>O rascunho «{expense.description}» é eliminado definitivamente.</p>,
-              confirmLabel: "Eliminar",
+              title: "Excluir rascunho?",
+              description: <p>O rascunho «{expense.description}» é excluído definitivamente.</p>,
+              confirmLabel: "Excluir",
               destructive: true,
             },
             run: () =>
               action.run(() => deleteExpenseDraft({ data: { id: expense.id } }), {
-                success: "Rascunho eliminado.",
+                success: "Rascunho excluído.",
                 after: () => router.navigate({ to: "/admin/expenses" }),
               }),
           },
           {
-            label: "Registar pagamento",
+            label: "Registrar pagamento",
             icon: HandCoins,
             show: canPay && confirmed && toPay > 0,
             run: open(() => {
@@ -167,7 +167,7 @@ export function ExpenseStatusActions({ expense }: { expense: ExpenseDetail }) {
             }),
           },
           {
-            label: "Registar devolução do fornecedor",
+            label: "Registrar devolução do fornecedor",
             icon: Undo2,
             show: canPay && !draft && expense.paidCents > 0,
             run: open(() => {
@@ -188,7 +188,7 @@ export function ExpenseStatusActions({ expense }: { expense: ExpenseDetail }) {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {paying === "refund" ? "Registar devolução do fornecedor" : "Registar pagamento"}
+              {paying === "refund" ? "Registrar devolução do fornecedor" : "Registrar pagamento"}
             </DialogTitle>
             <DialogDescription>
               Não cria uma nova despesa: altera só a liquidação desta.
@@ -240,7 +240,7 @@ export function ExpenseStatusActions({ expense }: { expense: ExpenseDetail }) {
               Cancelar
             </Button>
             <Button type="button" disabled={busy} onClick={() => void submitPayment()}>
-              {busy ? "A registar…" : "Registar"}
+              {busy ? "Registrando…" : "Registrar"}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -251,8 +251,8 @@ export function ExpenseStatusActions({ expense }: { expense: ExpenseDetail }) {
           <DialogHeader>
             <DialogTitle>Anular despesa</DialogTitle>
             <DialogDescription>
-              O registo fica preservado e deixa de contar nos custos. Para corrigir, registe depois
-              uma nova despesa.
+              O registro fica preservado e deixa de contar nos custos. Para corrigir, registre
+              depois uma nova despesa.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-1.5">
@@ -281,7 +281,7 @@ export function ExpenseStatusActions({ expense }: { expense: ExpenseDetail }) {
               disabled={busy}
               onClick={() => void submitVoid()}
             >
-              {busy ? "A anular…" : "Anular despesa"}
+              {busy ? "Anulando…" : "Anular despesa"}
             </Button>
           </DialogFooter>
         </DialogContent>

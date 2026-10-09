@@ -191,7 +191,7 @@ export const saveCollection = createServerFn({ method: "POST" })
     const saved = await updateCollectionRow(caller, data);
     if (!saved.ok) return saved;
 
-    const note = "Os dados da coleção foram guardados, mas os produtos não: ";
+    const note = "Os dados da coleção foram salvos, mas os produtos não: ";
     for (const [mode, ids] of [
       ["add", data.addProductIds],
       ["remove", data.removeProductIds],
@@ -233,7 +233,7 @@ export const deleteCollection = createServerFn({ method: "POST" })
       .eq("id", data.id)
       .select("id");
 
-    if (error) return fail(error, "Não foi possível eliminar a coleção.");
+    if (error) return fail(error, "Não foi possível excluir a coleção.");
     if (!rows?.length) return { ok: false, message: "Coleção não encontrada." };
     return { ok: true };
   });

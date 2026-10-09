@@ -44,7 +44,8 @@ export function CustomerStatusActions({ customer }: { customer: Customer }) {
             description: (
               <p>
                 «{customer.name}» deixa de aparecer ao escolher um cliente. O histórico mantém-se e
-                as encomendas em curso continuam acessíveis. Não apaga nem anonimiza dados pessoais.
+                as encomendas em andamento continuam acessíveis. Não apaga nem anonimiza dados
+                pessoais.
               </p>
             ),
             confirmLabel: "Arquivar",
@@ -61,23 +62,23 @@ export function CustomerStatusActions({ customer }: { customer: Customer }) {
             ),
         },
         {
-          label: "Eliminar cliente",
+          label: "Excluir cliente",
           icon: Trash2,
           show: canDelete,
           confirm: {
-            title: "Eliminar cliente?",
+            title: "Excluir cliente?",
             description: (
               <p>
-                A ficha de «{customer.name}» será eliminada de forma definitiva. Só é possível se
-                não tiver encomendas ou outras referências; caso contrário, arquive-a.
+                A ficha de «{customer.name}» será excluída de forma definitiva. Só é possível se não
+                tiver encomendas ou outras referências; caso contrário, arquive-a.
               </p>
             ),
-            confirmLabel: "Eliminar cliente",
+            confirmLabel: "Excluir cliente",
             destructive: true,
           },
           run: () =>
             action.run(() => deleteCustomer({ data: { id: customer.id } }), {
-              success: `Cliente «${customer.name}» eliminado.`,
+              success: `Cliente «${customer.name}» excluído.`,
               after: () => router.navigate({ to: "/admin/customers" }),
             }),
         },

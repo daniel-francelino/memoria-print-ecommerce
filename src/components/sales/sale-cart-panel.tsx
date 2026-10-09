@@ -104,7 +104,7 @@ export function SaleCartPanel({ cart, checkout }: { cart: SaleCart; checkout: Sa
 
       {checkout.lastSale ? (
         <p className="rounded-lg bg-accent p-3 text-sm text-foreground" role="status">
-          Venda registada.{" "}
+          Venda registrada.{" "}
           <Link
             to="/admin/sales/$saleId"
             params={{ saleId: checkout.lastSale.id }}
@@ -128,7 +128,7 @@ export function SaleCartPanel({ cart, checkout }: { cart: SaleCart; checkout: Sa
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-muted-foreground">Toque num artigo para o acrescentar.</p>
+        <p className="text-sm text-muted-foreground">Toque em um artigo para adicioná-lo.</p>
       )}
 
       <CustomerPicker
@@ -181,7 +181,7 @@ export function SaleCartPanel({ cart, checkout }: { cart: SaleCart; checkout: Sa
         onClick={() => void checkout.confirm()}
       >
         <CheckCheck aria-hidden="true" />
-        {checkout.busy ? "A concluir…" : "Concluir venda"}
+        {checkout.busy ? "Concluindo…" : "Concluir venda"}
       </Button>
     </aside>
   );

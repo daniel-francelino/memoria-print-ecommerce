@@ -126,7 +126,7 @@ function SessionsPage() {
             <DialogTitle className="font-display text-xl">Reabrir caixa</DialogTitle>
             <DialogDescription>
               O fecho é apagado e volta a ser calculado quando a caixa for fechada de novo. A
-              reabertura fica registada com o motivo.
+              reabertura fica registrada com o motivo.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-1.5">
@@ -145,7 +145,7 @@ function SessionsPage() {
               Cancelar
             </Button>
             <Button type="button" disabled={busy} onClick={() => void reopen()}>
-              {busy ? "A reabrir…" : "Reabrir"}
+              {busy ? "Reabrindo…" : "Reabrir"}
             </Button>
           </DialogFooter>
         </DialogContent>

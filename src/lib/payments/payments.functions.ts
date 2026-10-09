@@ -240,7 +240,7 @@ export const registerPayments = createServerFn({ method: "POST" })
       })),
       p_idem: data.idempotencyKey,
     });
-    if (error) return fail(error, "Não foi possível registar o pagamento.");
+    if (error) return fail(error, "Não foi possível registrar o pagamento.");
     return { ok: true, batchId: batch as string };
   });
 
@@ -259,7 +259,7 @@ export const refundPayment = createServerFn({ method: "POST" })
       p_original: data.originalId ?? null,
       p_idem: data.idempotencyKey,
     });
-    if (error) return fail(error, "Não foi possível registar o reembolso.");
+    if (error) return fail(error, "Não foi possível registrar o reembolso.");
     return { ok: true };
   });
 

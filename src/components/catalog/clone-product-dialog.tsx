@@ -153,7 +153,7 @@ export function CloneProductDialog({
             Cancelar
           </Button>
           <Button type="button" disabled={busy} onClick={() => void submit()}>
-            {busy ? "A clonar…" : "Clonar produto"}
+            {busy ? "Clonando…" : "Clonar produto"}
           </Button>
         </DialogFooter>
       </DialogContent>

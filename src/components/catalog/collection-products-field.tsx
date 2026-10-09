@@ -89,7 +89,7 @@ export function CollectionProductsField({
                   type="button"
                   variant="ghost"
                   size="icon"
-                  aria-label={row.product ? `Retirar ${row.product.name}` : "Descartar linha"}
+                  aria-label={row.product ? `Remover ${row.product.name}` : "Descartar linha"}
                   disabled={disabled}
                   onClick={() => draft.removeRow(row.key)}
                 >

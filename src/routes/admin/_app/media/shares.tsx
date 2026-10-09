@@ -28,7 +28,7 @@ import {
 import { ALL } from "@/lib/enums";
 
 export const Route = createFileRoute("/admin/_app/media/shares")({
-  head: adminHead("Ligações partilhadas"),
+  head: adminHead("Links compartilhados"),
   beforeLoad: ({ context }) => requireAction(context, "media.share"),
   component: SharesPage,
 });
@@ -40,15 +40,12 @@ const SHARES_KEY = ["media-shares"] as const;
 const columns: DataTableColumn<ShareSummary>[] = [
   {
     id: "label",
-    label: "Ligação",
+    label: "Link",
     cell: (share) => (
       <div className="min-w-0">
         <p className="flex items-center gap-1.5 truncate font-medium text-foreground">
           {share.hasPassword ? (
-            <Lock
-              className="size-3.5 shrink-0 text-muted-foreground"
-              aria-label="Com palavra-passe"
-            />
+            <Lock className="size-3.5 shrink-0 text-muted-foreground" aria-label="Com senha" />
           ) : null}
           {share.label}
         </p>
@@ -124,21 +121,21 @@ function SharesPage() {
   async function copy(share: ShareSummary) {
     try {
       await navigator.clipboard.writeText(shareUrlOf(window.location.origin, share.token));
-      toast.success("Ligação copiada.");
+      toast.success("Link copiado.");
     } catch {
-      toast.error("Não foi possível copiar a ligação.");
+      toast.error("Não foi possível copiar o link.");
     }
   }
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Ligações partilhadas"
-        description="O que partilhou por ligação com clientes ou gráficas: quando termina, quantas vezes foi aberto e descarregado."
+        title="Links compartilhados"
+        description="O que compartilhou por link com clientes ou gráficas: quando termina, quantas vezes foi aberto e baixado."
         breadcrumbs={[
           { label: "Catálogo" },
-          { label: "Multimédia", to: "/admin/media" },
-          { label: "Ligações partilhadas" },
+          { label: "Mídia", to: "/admin/media" },
+          { label: "Links compartilhados" },
         ]}
       />
 
@@ -163,24 +160,24 @@ function SharesPage() {
           query.isLoading
             ? null
             : !query.data
-              ? "Verifique a ligação e tente de novo."
+              ? "Verifique sua conexão e tente de novo."
               : query.data.ok
                 ? null
                 : query.data.message
         }
         onRetry={() => void query.refetch()}
-        caption="Ligações de partilha"
+        caption="Links de compartilhamento"
         columns={columns}
         rowKey={(share) => share.id}
         rowLabel={(share) => share.label}
         actions={(share) => {
           const active = shareStateOf(share) === ShareState.Active;
-          const endedReason = active ? undefined : "Esta ligação já não está ativa.";
+          const endedReason = active ? undefined : "Este link não está mais ativa.";
           return [
-            { id: "copy", label: "Copiar ligação", icon: Copy, onSelect: (row) => void copy(row) },
+            { id: "copy", label: "Copiar link", icon: Copy, onSelect: (row) => void copy(row) },
             {
               id: "open",
-              label: "Abrir ligação",
+              label: "Abrir link",
               icon: ExternalLink,
               onSelect: (row) =>
                 window.open(shareUrlOf(window.location.origin, row.token), "_blank", "noopener"),
@@ -193,7 +190,7 @@ function SharesPage() {
               disabledReason:
                 share.status === ShareStatus.Active
                   ? undefined
-                  : "Só se edita uma ligação que não foi revogada.",
+                  : "Só se edita um link que não foi revogada.",
             },
             {
               id: "revoke",
@@ -208,11 +205,11 @@ function SharesPage() {
         empty={
           <EmptyState
             icon={Link2}
-            title={search ? "Nenhum resultado" : "Sem ligações aqui"}
+            title={search ? "Nenhum resultado" : "Sem links aqui"}
             description={
               search
                 ? "Tente outro termo ou outro separador."
-                : "Partilhe um ficheiro, uma pasta ou uma pasta virtual a partir da multimédia."
+                : "Compartilhe um arquivo, uma pasta ou uma pasta virtual a partir da Mídia."
             }
           />
         }
@@ -227,18 +224,18 @@ function SharesPage() {
         }}
         destructive
         busy={revocation.busy}
-        title="Revogar ligação?"
+        title="Revogar link?"
         description={
           <p>
-            A ligação «{revoking?.label}» deixa de funcionar de imediato. Quem já descarregou
-            ficheiros fica com as cópias.
+            O link «{revoking?.label}» deixa de funcionar de imediato. Quem já descarregou arquivos
+            fica com as cópias.
           </p>
         }
-        confirmLabel="Revogar ligação"
+        confirmLabel="Revogar link"
         onConfirm={() =>
           revoking
             ? revocation.run(() => revokeShare({ data: { id: revoking.id } }), {
-                success: "Ligação revogada.",
+                success: "Link revogado.",
                 after: refresh,
               })
             : false

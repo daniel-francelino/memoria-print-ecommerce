@@ -172,7 +172,7 @@ export function MediaPicker({
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>
-            {max === 1 ? "Escolha uma imagem." : `Escolha até ${max} imagens.`} Cancelar não guarda
+            {max === 1 ? "Escolha uma imagem." : `Escolha até ${max} imagens.`} Cancelar não salva
             nada.
           </DialogDescription>
         </DialogHeader>
@@ -190,7 +190,7 @@ export function MediaPicker({
             {canUpload ? (
               <TabsTrigger value="upload" className="gap-1.5">
                 <Upload className="size-3.5" aria-hidden="true" />
-                Carregar imagens
+                Enviar imagens
               </TabsTrigger>
             ) : null}
           </TabsList>
@@ -228,7 +228,7 @@ export function MediaPicker({
                     onClick={() => setTab("upload")}
                   >
                     <Upload aria-hidden="true" />
-                    Carregar imagem
+                    Enviar imagem
                   </Button>
                 ) : null}
                 {max > 1 && selectable.length > 0 ? (
@@ -278,13 +278,13 @@ export function MediaPicker({
                           ? "Tente outro termo."
                           : canUpload
                             ? "Esqueceu-se de adicionar a imagem? Carregue-a agora."
-                            : "Peça a quem gere a biblioteca para carregar imagens."
+                            : "Peça a quem gerencia a biblioteca para enviar imagens."
                       }
                       action={
                         canUpload && !searching ? (
                           <Button type="button" size="sm" onClick={() => setTab("upload")}>
                             <Upload aria-hidden="true" />
-                            Carregar imagem
+                            Enviar imagem
                           </Button>
                         ) : undefined
                       }

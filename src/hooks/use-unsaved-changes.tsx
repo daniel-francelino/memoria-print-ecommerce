@@ -87,9 +87,9 @@ export function UnsavedChangesProvider({ children }: { children: React.ReactNode
           }
           closePrompt(false);
         }}
-        title="Sair sem guardar?"
-        description="Tem alterações por guardar. Se sair agora, essas alterações serão perdidas."
-        confirmLabel="Sair sem guardar"
+        title="Sair sem salvar?"
+        description="Tem alterações por salvar. Se sair agora, essas alterações serão perdidas."
+        confirmLabel="Sair sem salvar"
         onConfirm={() => {
           closePrompt(true);
           return true;
@@ -102,7 +102,8 @@ export function UnsavedChangesProvider({ children }: { children: React.ReactNode
 /** Guards in-app navigation and exposes the same modal for in-page record changes. */
 export function useUnsavedChanges(dirty: boolean) {
   const context = useContext(GuardContext);
-  if (!context) throw new Error("useUnsavedChanges tem de estar dentro de UnsavedChangesProvider.");
+  if (!context)
+    throw new Error("useUnsavedChanges precisa estar dentro de UnsavedChangesProvider.");
 
   const id = useMemo(() => Symbol("unsaved-changes"), []);
   useEffect(() => {

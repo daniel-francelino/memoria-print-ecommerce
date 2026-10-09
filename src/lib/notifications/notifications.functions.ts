@@ -202,6 +202,6 @@ export const savePreferences = createServerFn({ method: "POST" })
       .from("notification_preferences")
       .upsert(rows, { onConflict: "user_id,kind" });
 
-    if (error) return { ok: false, message: "Não foi possível guardar as preferências." };
+    if (error) return { ok: false, message: "Não foi possível salvar as preferências." };
     return { ok: true };
   });

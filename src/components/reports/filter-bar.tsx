@@ -141,7 +141,7 @@ export function ReportFilterBar({
                     variant="ghost"
                     onClick={() => set({ productId: undefined, productName: undefined })}
                   >
-                    Retirar
+                    Remover
                   </Button>
                 </div>
               ) : (

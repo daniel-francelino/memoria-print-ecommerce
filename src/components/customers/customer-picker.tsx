@@ -253,7 +253,7 @@ export function CustomerPicker({
                 }
               >
                 {!data ? (
-                  <li role="status" aria-busy="true" aria-label="A carregar clientes">
+                  <li role="status" aria-busy="true" aria-label="Carregando clientes">
                     <ListSkeleton rows={3} height="h-14" />
                   </li>
                 ) : null}
@@ -264,8 +264,8 @@ export function CustomerPicker({
                       title="Nenhum cliente encontrado"
                       description={
                         debounced
-                          ? `Não encontrámos ninguém para «${debounced}». Tente o nome completo, o email ou o telefone.`
-                          : "Ainda não há clientes registados."
+                          ? `Não encontramos ninguém para «${debounced}». Tente o nome completo, o email ou o telefone.`
+                          : "Ainda não há clientes registrados."
                       }
                       action={
                         canCreate ? (
@@ -290,7 +290,7 @@ export function CustomerPicker({
                           <span className="block text-xs text-muted-foreground">
                             {[customer.email, formatPhone(customer.phone)]
                               .filter(Boolean)
-                              .join(" · ") || "Sem contactos"}
+                              .join(" · ") || "Sem contatos"}
                           </span>
                         </button>
                       </li>
@@ -314,7 +314,7 @@ export function CustomerPicker({
                 </Button>
                 <Button type="button" disabled={busy} onClick={() => void submitNew()}>
                   <UserCheck aria-hidden="true" />
-                  {busy ? "A criar…" : "Criar e usar"}
+                  {busy ? "Criando…" : "Criar e usar"}
                 </Button>
               </>
             ) : (

@@ -193,23 +193,23 @@ export function FairStatusActions({ fair }: { fair: FairDetail }) {
               ),
           },
           {
-            label: "Eliminar rascunho",
+            label: "Excluir rascunho",
             icon: Trash2,
             show: canDelete && fair.status === FairStatus.Evaluating,
             confirm: {
-              title: "Eliminar rascunho?",
+              title: "Excluir rascunho?",
               description: (
                 <p>
-                  A edição «{fair.name}» é eliminada definitivamente. Só é possível sem vendas,
+                  A edição «{fair.name}» é excluída definitivamente. Só é possível sem vendas,
                   encomendas, despesas nem movimentos.
                 </p>
               ),
-              confirmLabel: "Eliminar",
+              confirmLabel: "Excluir",
               destructive: true,
             },
             run: () =>
               action.run(() => deleteFair({ data: { id: fair.id } }), {
-                success: "Rascunho eliminado.",
+                success: "Rascunho excluído.",
                 after: () => router.navigate({ to: "/admin/fairs" }),
               }),
           },
@@ -227,8 +227,8 @@ export function FairStatusActions({ fair }: { fair: FairDetail }) {
             </DialogTitle>
             <DialogDescription>
               {cancelling === "cancelled"
-                ? "As reservas de stock não usadas são libertadas. Vendas e despesas já registadas não se alteram: uma taxa paga continua registada e não se presume reembolso."
-                : "O estado fica registado com o motivo."}
+                ? "As reservas de estoque não usadas são libertadas. Vendas e despesas já registradas não se alteram: uma taxa paga continua registrada e não se presume reembolso."
+                : "O estado fica registrado com o motivo."}
             </DialogDescription>
           </DialogHeader>
           <TextAreaField

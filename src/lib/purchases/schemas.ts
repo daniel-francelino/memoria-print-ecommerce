@@ -69,12 +69,12 @@ export const supplierItemFormSchema = z.object({
   url: optionalText(400),
   unitLabel: z.string().trim().min(1, "Indique a unidade de compra.").max(30),
   unitFactor: z
-    .number({ invalid_type_error: "Indique quantas unidades de stock tem." })
-    .positive("Tem de ser maior que zero."),
+    .number({ invalid_type_error: "Indique quantas unidades de estoque tem." })
+    .positive("Precisa ser maior que zero."),
   priceCents: optionalInt(0, 100_000_000, "Indique um preço válido."),
   minOrderQty: z.preprocess(
     (value) => (value === "" || value === null || Number.isNaN(value) ? undefined : value),
-    z.number().positive("Tem de ser maior que zero.").optional(),
+    z.number().positive("Precisa ser maior que zero.").optional(),
   ),
   leadTimeDays: optionalInt(0, 365, "Indique um prazo entre 0 e 365 dias."),
   preferred: z.boolean(),
@@ -116,7 +116,7 @@ const lineSchema = z.object({
   unitFactor: z.number().positive(),
   quantity: z
     .number({ invalid_type_error: "Indique a quantidade." })
-    .positive("A quantidade tem de ser maior que zero.")
+    .positive("A quantidade precisa ser maior que zero.")
     .max(1_000_000),
   unitPriceCents: z.number().int().min(0).max(100_000_000).nullable(),
 });
@@ -153,7 +153,7 @@ export const receivePurchaseSchema = z.object({
     .array(
       z.object({
         lineId: id,
-        quantity: z.number().positive("A quantidade tem de ser maior que zero."),
+        quantity: z.number().positive("A quantidade precisa ser maior que zero."),
         unitPriceCents: z.number().int().min(0).nullable(),
       }),
     )

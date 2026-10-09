@@ -42,8 +42,8 @@ export function PurchaseOrderDialog({ purchase, onClose, onDone }: DialogProps) 
       title="Marcar como pedida?"
       description={
         <p>
-          Fica registrado que {purchase?.number} foi pedida a {purchase?.supplierName}. Já não se
-          edita; depois só se registra o que chega.
+          Fica registrado que {purchase?.number} foi pedida a {purchase?.supplierName}. Não se edita
+          mais; depois só se registra o que chega.
         </p>
       }
       confirmLabel="Marcar como pedida"

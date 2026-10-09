@@ -152,7 +152,7 @@ export function ListContent<T>({
       <EmptyState
         icon={SearchX}
         title="Nenhum resultado"
-        description={`Não encontrámos nada para «${search}». Tente outro termo ou outro separador.`}
+        description={`Não encontramos nada para «${search}». Tente outro termo ou outro separador.`}
         action={
           <Button variant="outline" onClick={onClearSearch}>
             Limpar pesquisa
@@ -186,6 +186,6 @@ export const listFailure = (
   isLoading: boolean,
 ) => {
   if (isLoading) return null;
-  if (!data) return "Verifique a ligação e tente de novo.";
+  if (!data) return "Verifique sua conexão e tente de novo.";
   return data.ok ? null : data.message;
 };

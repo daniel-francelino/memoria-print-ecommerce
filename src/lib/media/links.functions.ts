@@ -181,7 +181,7 @@ export const saveCollectionCover = createServerFn({ method: "POST" })
       p_version: data.versionId,
       p_alt: data.alt,
     });
-    if (error) return fail(error, "Não foi possível guardar a capa.");
+    if (error) return fail(error, "Não foi possível salvar a capa.");
     return { ok: true };
   });
 
@@ -289,7 +289,7 @@ export const saveVariantImage = createServerFn({ method: "POST" })
       p_version: data.versionId,
       p_alt: data.alt,
     });
-    if (error) return fail(error, "Não foi possível guardar a imagem.");
+    if (error) return fail(error, "Não foi possível salvar a imagem.");
     return { ok: true };
   });
 

@@ -165,7 +165,8 @@ function MaterialsPanel({ order }: { order: OrderDetail }) {
       <div>
         <h2 className="font-display text-xl text-foreground">Materiais e custos</h2>
         <p className="text-sm text-muted-foreground">
-          Embalagens e materiais usados nesta encomenda saem do stock e ficam associados às linhas.
+          Embalagens e materiais usados nesta encomenda saem do estoque e ficam associados às
+          linhas.
         </p>
       </div>
       <div className="flex flex-wrap gap-2">

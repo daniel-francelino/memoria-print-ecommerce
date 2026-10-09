@@ -85,13 +85,13 @@ export function EntryDialog({
         <DialogHeader>
           <DialogTitle>{entryId ? "Editar compromisso" : "Novo compromisso"}</DialogTitle>
           <DialogDescription>
-            Reuniões, lembretes e tudo o que não vem de uma encomenda, feira ou compra. Não guarde
+            Reuniões, lembretes e tudo o que não vem de uma encomenda, feira ou compra. Não salve
             aqui dados sensíveis.
           </DialogDescription>
         </DialogHeader>
 
         {waiting ? (
-          <div className="space-y-3" role="status" aria-label="A carregar">
+          <div className="space-y-3" role="status" aria-label="Carregando">
             <Skeleton className="h-10 w-full" />
             <Skeleton className="h-24 w-full" />
           </div>
@@ -163,7 +163,7 @@ function EntryForm({
       },
       (data) => saveCalendarEntry({ data: { entry: data, ...(entry ? { id: entry.id } : {}) } }),
       async () => {
-        toast.success(entry ? "Compromisso guardado." : "Compromisso criado.");
+        toast.success(entry ? "Compromisso salvo." : "Compromisso criado.");
         onClose();
         await queryClient.invalidateQueries({ queryKey: ["calendar"] });
       },
@@ -245,7 +245,7 @@ function EntryForm({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="team">Equipa</SelectItem>
+                  <SelectItem value="team">Equipe</SelectItem>
                   <SelectItem value="personal">Só eu</SelectItem>
                 </SelectContent>
               </Select>
@@ -310,7 +310,7 @@ function EntryForm({
           Cancelar
         </Button>
         <Button type="submit" form="calendar-entry-form" disabled={form.busy}>
-          {form.busy ? "A salvar…" : "Salvar"}
+          {form.busy ? "Salvando…" : "Salvar"}
         </Button>
       </DialogFooter>
     </>

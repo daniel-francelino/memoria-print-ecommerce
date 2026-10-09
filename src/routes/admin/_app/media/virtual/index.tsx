@@ -72,10 +72,10 @@ function VirtualFoldersPage() {
     <div className="space-y-6">
       <PageHeader
         title="Pastas virtuais"
-        description="Listas de ficheiros de pastas diferentes, por exemplo o que há para imprimir. Os ficheiros não saem de onde estão."
+        description="Listas de arquivos de pastas diferentes, por exemplo o que há para imprimir. Os arquivos não saem de onde estão."
         breadcrumbs={[
           { label: "Catálogo" },
-          { label: "Multimédia", to: "/admin/media" },
+          { label: "Mídia", to: "/admin/media" },
           { label: "Pastas virtuais" },
         ]}
         actions={
@@ -94,7 +94,7 @@ function VirtualFoldersPage() {
         <ul
           className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
           role="status"
-          aria-label="A carregar"
+          aria-label="Carregando"
         >
           {Array.from({ length: 3 }, (_, index) => (
             <li key={index}>
@@ -106,7 +106,7 @@ function VirtualFoldersPage() {
         <EmptyState
           icon={Folders}
           title="Ainda não há pastas virtuais"
-          description="Crie uma para juntar ficheiros de várias pastas, imprimir de uma vez ou enviar a uma gráfica."
+          description="Crie uma para juntar arquivos de várias pastas, imprimir de uma vez ou enviar a uma gráfica."
           action={
             canUpdate ? (
               <Button onClick={() => setEditor({ mode: "create" })}>
@@ -133,7 +133,7 @@ function VirtualFoldersPage() {
                       {folder.name}
                     </span>
                     <span className="block text-sm text-muted-foreground">
-                      {folder.assetCount === 1 ? "1 ficheiro" : `${folder.assetCount} ficheiros`}
+                      {folder.assetCount === 1 ? "1 arquivo" : `${folder.assetCount} arquivos`}
                     </span>
                     {folder.note ? (
                       <span className="line-clamp-2 block text-sm text-muted-foreground">
@@ -169,7 +169,7 @@ function VirtualFoldersPage() {
                       onSelect={() => void download.run({ virtualFolderId: folder.id })}
                     >
                       <Download className="size-4" aria-hidden="true" />
-                      Descarregar tudo (.zip)
+                      Baixar tudo (.zip)
                     </DropdownMenuItem>
                     {canShare ? (
                       <DropdownMenuItem
@@ -183,7 +183,7 @@ function VirtualFoldersPage() {
                         }
                       >
                         <Link2 className="size-4" aria-hidden="true" />
-                        Partilhar
+                        Compartilhar
                       </DropdownMenuItem>
                     ) : null}
                     {canUpdate ? (
@@ -198,7 +198,7 @@ function VirtualFoldersPage() {
                         onSelect={() => setRemoving(folder)}
                       >
                         <Trash2 className="size-4" aria-hidden="true" />
-                        Eliminar
+                        Excluir
                       </DropdownMenuItem>
                     ) : null}
                   </DropdownMenuContent>
@@ -219,18 +219,18 @@ function VirtualFoldersPage() {
         }}
         destructive
         busy={removal.busy}
-        title="Eliminar pasta virtual?"
+        title="Excluir pasta virtual?"
         description={
           <p>
-            A pasta «{removing?.name}» desaparece, e as ligações que a partilhavam deixam de
-            funcionar. Os ficheiros não são apagados: continuam na biblioteca.
+            A pasta «{removing?.name}» desaparece, e os links que a partilhavam deixam de funcionar.
+            Os arquivos não são apagados: continuam na biblioteca.
           </p>
         }
-        confirmLabel="Eliminar pasta virtual"
+        confirmLabel="Excluir pasta virtual"
         onConfirm={() =>
           removing
             ? removal.run(() => deleteVirtualFolder({ data: { id: removing.id } }), {
-                success: `Pasta virtual «${removing.name}» eliminada.`,
+                success: `Pasta virtual «${removing.name}» excluída.`,
                 after: refresh,
               })
             : false

@@ -93,7 +93,7 @@ function ConfirmedExpense({ expense }: { expense: ExpenseDetail }) {
         {expense.voidReason ? (
           <p className="text-foreground">
             Anulada: {expense.voidReason}. A anulação não prova que o fornecedor devolveu o
-            dinheiro: registe a devolução no cabeçalho, se existir.
+            dinheiro: registre a devolução no cabeçalho, se existir.
           </p>
         ) : null}
       </section>

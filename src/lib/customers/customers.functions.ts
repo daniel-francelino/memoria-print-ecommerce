@@ -268,8 +268,8 @@ export const deleteCustomer = createServerFn({ method: "POST" })
       return {
         ok: false,
         message: error.message.includes("foreign key")
-          ? "Este cliente tem encomendas: arquive-o em vez de o eliminar."
-          : "Não foi possível eliminar o cliente.",
+          ? "Este cliente tem encomendas: arquive-o em vez de o excluir."
+          : "Não foi possível excluir o cliente.",
       };
     }
     if (!rows?.length) return { ok: false, message: "Cliente não encontrado." };

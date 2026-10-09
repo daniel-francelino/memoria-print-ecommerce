@@ -150,7 +150,7 @@ export const updateVirtualFolder = createServerFn({ method: "POST" })
       p_mode: data.mode,
       p_days: data.days ?? null,
     });
-    if (error) return fail(error, "Não foi possível guardar a pasta virtual.");
+    if (error) return fail(error, "Não foi possível salvar a pasta virtual.");
     return { ok: true };
   });
 
@@ -160,7 +160,7 @@ export const deleteVirtualFolder = createServerFn({ method: "POST" })
     const caller = await requireActionServer("media.update");
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("delete_virtual_folder", { p_id: data.id });
-    if (error) return fail(error, "Não foi possível eliminar a pasta virtual.");
+    if (error) return fail(error, "Não foi possível excluir a pasta virtual.");
     return { ok: true };
   });
 
@@ -173,7 +173,7 @@ export const addToVirtualFolder = createServerFn({ method: "POST" })
       p_id: data.id,
       p_assets: data.assetIds,
     });
-    if (error) return fail(error, "Não foi possível adicionar os ficheiros.");
+    if (error) return fail(error, "Não foi possível adicionar os arquivos.");
     return { ok: true, added: Number(added ?? 0) };
   });
 
@@ -186,14 +186,14 @@ export const removeFromVirtualFolder = createServerFn({ method: "POST" })
       p_id: data.id,
       p_assets: data.assetIds,
     });
-    if (error) return fail(error, "Não foi possível retirar os ficheiros.");
+    if (error) return fail(error, "Não foi possível remover os arquivos.");
     return { ok: true, removed: Number(removed ?? 0) };
   });
 
 // Share links -----------------------------------------------------------------------------------
 
 const UNAVAILABLE =
-  "A partilha por ligação precisa do armazenamento Cloudflare R2 configurado (STORAGE_PROVIDER=r2). Veja docs/armazenamento-r2.md.";
+  "O compartilhamento por link precisa do armazenamento Cloudflare R2 configurado (STORAGE_PROVIDER=r2). Veja docs/armazenamento-r2.md.";
 
 /** Whether links can be created and opened (they need storage that signs for the app itself). */
 export const getShareAvailability = createServerFn({ method: "GET" }).handler(
@@ -217,7 +217,7 @@ export const listShares = createServerFn({ method: "GET" }).handler(
       )
       .order("created_at", { ascending: false })
       .limit(200);
-    if (error) return fail(error, "Não foi possível carregar as ligações.");
+    if (error) return fail(error, "Não foi possível carregar os links.");
 
     const { data: stats } = await caller.supabase
       .from("media_share_stats")
@@ -293,7 +293,7 @@ export const createShare = createServerFn({ method: "POST" })
       p_include_subfolders: data.includeSubfolders,
       p_follow_latest: data.followLatest,
     });
-    if (error) return fail(error, "Não foi possível criar a ligação.");
+    if (error) return fail(error, "Não foi possível criar o link.");
     const result = created as { id: string; token: string };
     return { ok: true, id: result.id, token: result.token };
   });
@@ -313,7 +313,7 @@ export const updateShare = createServerFn({ method: "POST" })
       p_password_action: data.passwordAction,
       p_password: data.password ?? null,
     });
-    if (error) return fail(error, "Não foi possível guardar a ligação.");
+    if (error) return fail(error, "Não foi possível salvar o link.");
     return { ok: true };
   });
 
@@ -323,7 +323,7 @@ export const revokeShare = createServerFn({ method: "POST" })
     const caller = await requireActionServer("media.share");
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("revoke_media_share", { p_id: data.id });
-    if (error) return fail(error, "Não foi possível revogar a ligação.");
+    if (error) return fail(error, "Não foi possível revogar o link.");
     return { ok: true };
   });
 
@@ -333,7 +333,7 @@ export const listShareTargets = createServerFn({ method: "GET" }).handler(
     const caller = await requireActionServer("media.view");
     if (!caller) return denied;
     const { data: rows, error } = await caller.supabase.rpc("active_share_targets");
-    if (error) return fail(error, "Não foi possível carregar as partilhas ativas.");
+    if (error) return fail(error, "Não foi possível carregar os compartilhamentos ativos.");
     return {
       ok: true,
       targets: ((rows ?? []) as Record<string, unknown>[]).map((row) => ({

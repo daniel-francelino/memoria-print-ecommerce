@@ -52,13 +52,13 @@ export function MediaAssetMenu({
         {onDownload ? (
           <DropdownMenuItem onSelect={onDownload}>
             <Download className="size-4" aria-hidden="true" />
-            Descarregar
+            Baixar
           </DropdownMenuItem>
         ) : null}
         {onShare ? (
           <DropdownMenuItem onSelect={onShare}>
             <Link2 className="size-4" aria-hidden="true" />
-            Partilhar
+            Compartilhar
           </DropdownMenuItem>
         ) : null}
         {onAddToVirtual ? (
@@ -81,7 +81,7 @@ export function MediaAssetMenu({
               onSelect={onDelete}
             >
               <Trash2 className="size-4" aria-hidden="true" />
-              Eliminar
+              Excluir
             </DropdownMenuItem>
           </>
         ) : null}

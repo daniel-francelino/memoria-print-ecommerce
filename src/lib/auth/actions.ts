@@ -84,9 +84,9 @@ export const moduleLabels: Record<string, string> = {
   categories: "Categorias",
   collections: "Coleções",
   variants: "Variações",
-  media: "Multimédia",
+  media: "Mídia",
   costs: "Preços e custos",
-  stock: "Stock",
+  stock: "Estoque",
   customers: "Clientes",
   orders: "Encomendas",
   sales: "Vendas",
@@ -99,7 +99,7 @@ export const moduleLabels: Record<string, string> = {
   reports: "Relatórios",
   data: "Dados",
   notifications: "Notificações",
-  users: "Utilizadores",
+  users: "Usuários",
   admin: "Administração",
 };
 

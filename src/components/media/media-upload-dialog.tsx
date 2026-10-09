@@ -47,13 +47,13 @@ export function MediaUploadDialog({
     >
       <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Carregar ficheiros</DialogTitle>
+          <DialogTitle>Enviar arquivos</DialogTitle>
           <DialogDescription>
             {folder
-              ? `Os ficheiros novos ficam na pasta «${folder.name}».`
+              ? `Os arquivos novos ficam na pasta «${folder.name}».`
               : "Adicione imagens e PDF à biblioteca para os usar em produtos, coleções e variações."}
             {exposed
-              ? " Esta pasta tem uma ligação de partilha ativa: os ficheiros novos ficam acessíveis a quem a tiver."
+              ? " Esta pasta tem uma link de compartilhamento ativa: os arquivos novos ficam acessíveis a quem a tiver."
               : ""}
           </DialogDescription>
         </DialogHeader>

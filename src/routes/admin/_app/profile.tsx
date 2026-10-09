@@ -59,7 +59,7 @@ function ProfilePage() {
     setSavingName(false);
 
     if (!res.ok) return setNameError(res.message);
-    toast.success("Nome guardado.");
+    toast.success("Nome salvo.");
     resetAuthCache();
     await router.invalidate();
   }
@@ -83,10 +83,10 @@ function ProfilePage() {
     });
     setSavingPwd(false);
 
-    if (error) return setPwdError("Não foi possível alterar a palavra-passe.");
+    if (error) return setPwdError("Não foi possível alterar a senha.");
     setPassword("");
     setConfirmPassword("");
-    toast.success("Palavra-passe alterada.");
+    toast.success("Senha alterada.");
   }
 
   return (
@@ -116,7 +116,7 @@ function ProfilePage() {
         />
         <FormError message={nameError} />
         <Button type="submit" disabled={savingName || name.trim() === savedName}>
-          {savingName ? "A guardar…" : "Guardar nome"}
+          {savingName ? "Salvando…" : "Salvar nome"}
         </Button>
       </form>
 
@@ -126,10 +126,10 @@ function ProfilePage() {
         className="space-y-4 rounded-2xl border border-border bg-card p-5"
         noValidate
       >
-        <h2 className="font-medium text-foreground">Palavra-passe</h2>
+        <h2 className="font-medium text-foreground">Senha</h2>
         <PasswordField
           id="password"
-          label="Nova palavra-passe"
+          label="Nova senha"
           required
           hint="Mínimo de 10 caracteres."
           error={pwdErrors["password"]}
@@ -140,7 +140,7 @@ function ProfilePage() {
         />
         <PasswordField
           id="confirmPassword"
-          label="Repita a palavra-passe"
+          label="Repita a senha"
           required
           error={pwdErrors["confirmPassword"]}
           autoComplete="new-password"
@@ -150,7 +150,7 @@ function ProfilePage() {
         />
         <FormError message={pwdError} />
         <Button type="submit" disabled={savingPwd}>
-          {savingPwd ? "A guardar…" : "Alterar palavra-passe"}
+          {savingPwd ? "Salvando…" : "Alterar senha"}
         </Button>
       </form>
 

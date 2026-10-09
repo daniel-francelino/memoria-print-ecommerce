@@ -28,8 +28,8 @@ export function SaleCartLine({
     <li className="relative flex items-start gap-3 rounded-xl border border-border bg-background p-3">
       <button
         type="button"
-        aria-label={`Retirar ${title}`}
-        title="Retirar"
+        aria-label={`Remover ${title}`}
+        title="Remover"
         onClick={() => onQuantity(0)}
         className="absolute right-1.5 top-1.5 flex size-6 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >

@@ -115,7 +115,7 @@ export const packingSchema = z.object({
   stockItemId: id,
   planned: z
     .number({ invalid_type_error: "Indique a quantidade." })
-    .positive("A quantidade tem de ser superior a zero."),
+    .positive("A quantidade precisa ser superior a zero."),
 });
 export const packingIdSchema = z.object({ packId: id });
 
@@ -141,7 +141,7 @@ export const reinforceSchema = z.object({
   packId: id,
   quantity: z
     .number({ invalid_type_error: "Indique a quantidade." })
-    .positive("A quantidade tem de ser superior a zero."),
+    .positive("A quantidade precisa ser superior a zero."),
   idempotencyKey: z.string().min(8).max(80),
 });
 

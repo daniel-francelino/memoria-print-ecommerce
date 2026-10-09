@@ -12,7 +12,7 @@ export type PaymentTab = "to_collect" | "to_refund" | "movements";
 
 export const paymentTabs: { value: PaymentTab; label: string }[] = [
   { value: "to_collect", label: "A receber" },
-  { value: "to_refund", label: "A devolver" },
+  { value: "to_refund", label: "Devolvendo" },
   { value: "movements", label: "Recebimentos" },
 ];
 

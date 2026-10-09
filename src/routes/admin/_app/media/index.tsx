@@ -84,7 +84,7 @@ const idOf = (value: unknown) =>
   typeof value === "string" && /^[0-9a-f-]{36}$/i.test(value) ? value : undefined;
 
 export const Route = createFileRoute("/admin/_app/media/")({
-  head: adminHead("Multimédia"),
+  head: adminHead("Mídia"),
   beforeLoad: ({ context }) => requireAction(context, "media.view"),
   // The open folder lives in the URL: it can be shared and survives a refresh. So does the
   // virtual folder files are being collected into (`collect`).
@@ -214,7 +214,7 @@ function MediaPage() {
     onFiles: (files) => {
       if (files.length > MAX_FILES_PER_UPLOAD) {
         toast.info(
-          `Só se carregam ${MAX_FILES_PER_UPLOAD} ficheiros de cada vez: os restantes ficaram de fora.`,
+          `Só se carregam ${MAX_FILES_PER_UPLOAD} arquivos de cada vez: os restantes ficaram de fora.`,
         );
       }
       setDropped((previous) => ({ files, key: (previous?.key ?? 0) + 1 }));
@@ -244,9 +244,9 @@ function MediaPage() {
   return (
     <div className="flex min-h-[calc(100vh-9rem)] flex-col gap-6">
       <PageHeader
-        title="Multimédia"
-        description="As imagens e os PDF da marca, num só sítio: carregue uma vez e use em produtos, coleções e variações."
-        breadcrumbs={[{ label: "Catálogo" }, { label: "Multimédia" }]}
+        title="Mídia"
+        description="As imagens e os PDF da marca, num só lugar: envie uma vez e use em produtos, coleções e variações."
+        breadcrumbs={[{ label: "Catálogo" }, { label: "Mídia" }]}
         actions={
           <>
             {canUpdate ? (
@@ -258,7 +258,7 @@ function MediaPage() {
             {can(auth, "media.upload") ? (
               <Button onClick={() => setUploading(true)}>
                 <Upload aria-hidden="true" />
-                Carregar ficheiros
+                Enviar arquivos
               </Button>
             ) : null}
             <DropdownMenu>
@@ -281,8 +281,8 @@ function MediaPage() {
                     >
                       <Download className="size-4" aria-hidden="true" />
                       {download.progress && download.progress.total > 0
-                        ? `A descarregar ${download.progress.done}/${download.progress.total}`
-                        : "Descarregar"}
+                        ? `Baixando ${download.progress.done}/${download.progress.total}`
+                        : "Baixar"}
                     </DropdownMenuItem>
                     {canUpdate ? (
                       <DropdownMenuItem onSelect={() => setAddingToVirtual(selection.selected)}>
@@ -302,7 +302,7 @@ function MediaPage() {
                         onSelect={() => setDeleteIds(selection.selected)}
                       >
                         <Trash2 className="size-4" aria-hidden="true" />
-                        Eliminar
+                        Excluir
                       </DropdownMenuItem>
                     ) : null}
                   </>
@@ -380,7 +380,7 @@ function MediaPage() {
         onDragCancel={drag.onDragCancel}
       >
         <section
-          aria-label="Ficheiros"
+          aria-label="Arquivos"
           {...fileDrop.handlers}
           className="relative flex flex-1 flex-col gap-4 rounded-2xl border border-border bg-muted/40 p-4 sm:p-5"
         >
@@ -390,7 +390,7 @@ function MediaPage() {
               className="pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-primary bg-background/90 text-center"
             >
               <Upload className="size-10 text-primary" />
-              <p className="font-medium text-foreground">Largue os ficheiros para os carregar</p>
+              <p className="font-medium text-foreground">Solte os arquivos para enviá-los</p>
               <p className="text-sm text-muted-foreground">
                 {current ? `Ficam na pasta «${current.name}».` : "Ficam na raiz da biblioteca."}
               </p>
@@ -402,7 +402,7 @@ function MediaPage() {
                 <Checkbox
                   checked={allSelected}
                   onCheckedChange={(checked) => selection.toggleMany(pageIds, checked === true)}
-                  aria-label="Selecionar todos os ficheiros desta página"
+                  aria-label="Selecionar todos os arquivos desta página"
                 />
               ) : null}
               <FolderTrail
@@ -476,13 +476,13 @@ function MediaPage() {
                   <div className="w-full max-w-xl">
                     <EmptyState
                       icon={Images}
-                      title="Sem ficheiros nesta pasta"
-                      description="Esta pasta ainda não tem ficheiros próprios. Pode abrir uma subpasta ou carregar ficheiros aqui."
+                      title="Sem arquivos nesta pasta"
+                      description="Esta pasta ainda não tem arquivos próprios. Pode abrir uma subpasta ou enviar arquivos aqui."
                       action={
                         canUpload ? (
                           <Button onClick={() => setUploading(true)}>
                             <Upload aria-hidden="true" />
-                            Carregar ficheiros
+                            Enviar arquivos
                           </Button>
                         ) : undefined
                       }
@@ -504,8 +504,8 @@ function MediaPage() {
                       searching
                         ? "Tente outro termo ou outro separador."
                         : current
-                          ? "Carregue ficheiros aqui ou mova-os de outra pasta."
-                          : "Carregue as primeiras imagens para as poder usar nos produtos."
+                          ? "Envie arquivos aqui ou mova-os de outra pasta."
+                          : "Envie as primeiras imagens para as poder usar nos produtos."
                     }
                   />
                 </div>
@@ -647,11 +647,11 @@ function MediaPage() {
         onOpenChange={(open) => {
           if (!open) drag.cancelPending();
         }}
-        title="Mover para uma pasta partilhada?"
+        title="Mover para uma pasta compartilhada?"
         description={
           <p>
-            A pasta «{drag.pending?.name}» tem uma ligação de partilha ativa: os ficheiros movidos
-            para lá ficam acessíveis a quem a tiver.
+            A pasta «{drag.pending?.name}» tem uma link de compartilhamento ativa: os arquivos
+            movidos para lá ficam acessíveis a quem a tiver.
           </p>
         }
         confirmLabel="Mover"
@@ -670,18 +670,17 @@ function MediaPage() {
         busy={deletion.busy}
         title={
           (deleteIds?.length ?? 0) === 1
-            ? "Eliminar 1 ficheiro?"
-            : `Eliminar ${deleteIds?.length ?? 0} ficheiros?`
+            ? "Excluir 1 arquivo?"
+            : `Excluir ${deleteIds?.length ?? 0} arquivos?`
         }
         description={
           <p>
-            Os ficheiros e todas as suas versões são eliminados do armazenamento de forma
-            definitiva, e saem das pastas virtuais. Os que estão a ser usados em produtos, coleções
-            ou variações não são eliminados. As ligações de partilha que os incluíam deixam de os
-            mostrar.
+            Os arquivos e todas as suas versões são excluídos do armazenamento de forma definitiva,
+            e saem das pastas virtuais. Os que estão sendo usados em produtos, coleções ou variações
+            não são excluídos. Os links de compartilhamento que os incluíam deixam de os mostrar.
           </p>
         }
-        confirmLabel="Eliminar"
+        confirmLabel="Excluir"
         onConfirm={() =>
           deletion.run(
             async () => {
@@ -698,12 +697,12 @@ function MediaPage() {
                 : {
                     ok: false as const,
                     message:
-                      "Não foi possível eliminar: os ficheiros estão a ser usados ou ocorreu um erro.",
+                      "Não foi possível excluir: os arquivos estão sendo usados ou ocorreu um erro.",
                   };
             },
             {
               success: (result) =>
-                `${result.removed === 1 ? "1 ficheiro eliminado" : `${result.removed} ficheiros eliminados`}${result.blocked > 0 ? `; ${result.blocked} em uso ou com erro, mantidos` : ""}.`,
+                `${result.removed === 1 ? "1 arquivo excluído" : `${result.removed} arquivos excluídos`}${result.blocked > 0 ? `; ${result.blocked} em uso ou com erro, mantidos` : ""}.`,
               after: refreshAll,
             },
           )
@@ -716,7 +715,7 @@ function MediaPage() {
         destructive
         busy={cleanup.busy}
         title="Limpar uploads abandonados?"
-        description="Os ficheiros temporários que não foram associados a um registo serão removidos."
+        description="Os arquivos temporários que não foram associados a um registro serão removidos."
         confirmLabel="Limpar uploads"
         onConfirm={() =>
           cleanup.run(() => cleanupAbandonedUploads(), {
@@ -736,13 +735,13 @@ function MediaPage() {
         }}
         destructive
         busy={folderRemoval.busy}
-        title="Eliminar pasta?"
-        description={`A pasta «${removingFolder?.name ?? ""}» é eliminada. Só é possível se estiver vazia; os ficheiros nunca se apagam com a pasta.`}
-        confirmLabel="Eliminar pasta"
+        title="Excluir pasta?"
+        description={`A pasta «${removingFolder?.name ?? ""}» é excluída. Só é possível se estiver vazia; os arquivos nunca se apagam com a pasta.`}
+        confirmLabel="Excluir pasta"
         onConfirm={() =>
           removingFolder
             ? folderRemoval.run(() => deleteMediaFolder({ data: { id: removingFolder.id } }), {
-                success: `Pasta «${removingFolder.name}» eliminada.`,
+                success: `Pasta «${removingFolder.name}» excluída.`,
                 after: refreshAll,
               })
             : false

@@ -62,19 +62,19 @@ export function CollectionStatusActions({ collection }: { collection: Collection
           run: () => changeStatus(CollectionStatus.Archived, "Coleção arquivada."),
         },
         {
-          label: "Eliminar coleção",
+          label: "Excluir coleção",
           icon: Trash2,
           show: canDelete,
           blockedReason: collectionDeleteBlock(collection) ?? undefined,
           confirm: {
-            title: "Eliminar coleção?",
-            description: <p>A coleção «{collection.name}» será eliminada de forma definitiva.</p>,
-            confirmLabel: "Eliminar coleção",
+            title: "Excluir coleção?",
+            description: <p>A coleção «{collection.name}» será excluída de forma definitiva.</p>,
+            confirmLabel: "Excluir coleção",
             destructive: true,
           },
           run: () =>
             action.run(() => deleteCollection({ data: { id: collection.id } }), {
-              success: `Coleção «${collection.name}» eliminada.`,
+              success: `Coleção «${collection.name}» excluída.`,
               after: () => router.navigate({ to: "/admin/collections" }),
             }),
         },

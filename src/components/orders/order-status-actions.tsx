@@ -100,8 +100,8 @@ export function OrderStatusActions({ order }: { order: OrderDetail }) {
               title: `Confirmar ${order.number}?`,
               description: (
                 <p>
-                  Os artigos de stock ficam reservados e a produção por encomenda arranca. Se faltar
-                  alguma coisa, nada é reservado.
+                  Os artigos de estoque ficam reservados e a produção por encomenda arranca. Se
+                  faltar alguma coisa, nada é reservado.
                 </p>
               ),
               confirmLabel: "Confirmar",
@@ -149,7 +149,7 @@ export function OrderStatusActions({ order }: { order: OrderDetail }) {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Bloquear {order.number}</DialogTitle>
-            <DialogDescription>Indique o que está a impedir o avanço (opcional).</DialogDescription>
+            <DialogDescription>Indique o que está impedindo o avanço (opcional).</DialogDescription>
           </DialogHeader>
           <ReasonField id="block-reason" value={reason} onChange={setReason} error={null} />
           <DialogFooter>

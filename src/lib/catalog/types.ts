@@ -47,7 +47,7 @@ export const offerLabels: Record<Offer, string> = {
   [Offer.Custom]: "Personalizada",
 };
 export const supplyLabels: Record<Supply, string> = {
-  [Supply.Stock]: "Em stock",
+  [Supply.Stock]: "Em estoque",
   [Supply.MadeToOrder]: "Por encomenda",
 };
 

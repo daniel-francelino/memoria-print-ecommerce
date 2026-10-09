@@ -106,7 +106,7 @@ function SalesPage() {
     <div className="space-y-6">
       <PageHeader
         title="Vendas"
-        description="O que foi vendido, em que canal e por quanto. Registo interno, sem valor fiscal."
+        description="O que foi vendido, em que canal e por quanto. Registro interno, sem valor fiscal."
         breadcrumbs={[{ label: "Operação" }, { label: "Vendas" }]}
         actions={
           <ListHeaderActions

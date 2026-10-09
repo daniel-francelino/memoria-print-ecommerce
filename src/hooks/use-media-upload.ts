@@ -31,9 +31,9 @@ const validate = (file: File, allowed: string[]) => {
       : "Formato não aceite. Use JPEG, PNG ou WebP.";
   }
   if (file.size > maxBytesFor(file.type)) {
-    return `O ficheiro tem ${formatBytes(file.size)} e o limite é ${formatBytes(maxBytesFor(file.type))}.`;
+    return `O arquivo tem ${formatBytes(file.size)} e o limite é ${formatBytes(maxBytesFor(file.type))}.`;
   }
-  if (file.size === 0) return "O ficheiro está vazio.";
+  if (file.size === 0) return "O arquivo está vazio.";
   return null;
 };
 
@@ -91,7 +91,7 @@ export const useMediaUpload = (
         : await Promise.all([makeDerivative(item.file, 400), makeDerivative(item.file, 1600)]);
 
       const sent = await storage.upload(ticket.uploads.original, item.file, item.file.type);
-      if (!sent) throw new Error("Não foi possível enviar o ficheiro.");
+      if (!sent) throw new Error("Não foi possível enviar o arquivo.");
 
       // Copies are optional: without them the original is shown.
       if (thumb && ticket.uploads.thumb) {

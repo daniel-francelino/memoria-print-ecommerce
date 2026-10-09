@@ -63,7 +63,7 @@ export function MoveMediaDialog({
       toast.error(result.message);
       return;
     }
-    toast.success(result.moved === 1 ? "1 ficheiro movido." : `${result.moved} ficheiros movidos.`);
+    toast.success(result.moved === 1 ? "1 arquivo movido." : `${result.moved} arquivos movidos.`);
     onOpenChange(false);
     await onDone();
   }
@@ -72,9 +72,9 @@ export function MoveMediaDialog({
     <Dialog open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Mover {count === 1 ? "1 ficheiro" : `${count} ficheiros`}</DialogTitle>
+          <DialogTitle>Mover {count === 1 ? "1 arquivo" : `${count} arquivos`}</DialogTitle>
           <DialogDescription>
-            Abra a pasta de destino e confirme. Os ficheiros mantêm as utilizações em produtos,
+            Abra a pasta de destino e confirme. Os arquivos mantêm as utilizações em produtos,
             coleções e variações.
           </DialogDescription>
         </DialogHeader>
@@ -111,15 +111,15 @@ export function MoveMediaDialog({
 
           <p className="text-sm text-muted-foreground" aria-live="polite">
             {same
-              ? "Os ficheiros já estão aqui. Abra outra pasta."
+              ? "Os arquivos já estão aqui. Abra outra pasta."
               : `Destino: ${current ? `«${current.name}»` : "raiz da biblioteca"}`}
           </p>
           {exposure ? (
             <Alert>
               <AlertDescription className="space-y-2">
                 <p>
-                  Esta pasta tem uma ligação de partilha ativa: os ficheiros movidos para aqui ficam
-                  acessíveis a quem a tiver.
+                  Esta pasta tem uma link de compartilhamento ativa: os arquivos movidos para aqui
+                  ficam acessíveis a quem a tiver.
                 </p>
                 <label className="flex items-start gap-2 text-sm">
                   <Checkbox
@@ -148,7 +148,7 @@ export function MoveMediaDialog({
             disabled={busy || same || (exposure !== undefined && !acknowledged)}
             onClick={() => void confirm()}
           >
-            {busy ? "A mover…" : "Mover para aqui"}
+            {busy ? "Movendo…" : "Mover para aqui"}
           </Button>
         </DialogFooter>
       </DialogContent>

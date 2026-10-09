@@ -44,7 +44,7 @@ export function StorageMeter({
   const note = {
     ok: null,
     warning: "A aproximar-se do limite.",
-    alert: "Quase cheio: novos ficheiros podem ser recusados.",
+    alert: "Quase cheio: novos arquivos podem ser recusados.",
   }[state];
 
   return (
@@ -56,12 +56,12 @@ export function StorageMeter({
             Armazenamento
           </DialogTitle>
           <DialogDescription>
-            Espaço ocupado pelos ficheiros guardados na biblioteca multimédia.
+            Espaço ocupado pelos arquivos salvos na biblioteca de mídia.
           </DialogDescription>
         </DialogHeader>
 
         {query.isLoading ? (
-          <div className="space-y-4 py-2" role="status" aria-label="A carregar armazenamento">
+          <div className="space-y-4 py-2" role="status" aria-label="Carregando armazenamento">
             <Skeleton className="h-5 w-2/3" />
             <Skeleton className="h-3 w-full rounded-full" />
             <Skeleton className="h-4 w-1/3" />
@@ -91,14 +91,14 @@ export function StorageMeter({
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
               <span className="text-foreground">
-                {usage.files === 1 ? "1 ficheiro" : `${usage.files} ficheiros`}
+                {usage.files === 1 ? "1 arquivo" : `${usage.files} arquivos`}
               </span>
               {note ? <span className="text-argila">{note}</span> : null}
             </div>
             {usage.reservedBytes > 0 ? (
               <p className="text-xs text-muted-foreground">
-                Mais {formatBytes(usage.reservedBytes)} reservados por uploads em curso: contam para
-                novos uploads, mas ainda não estão no bucket.
+                Mais {formatBytes(usage.reservedBytes)} reservados por uploads em andamento: contam
+                para novos uploads, mas ainda não estão no bucket.
               </p>
             ) : null}
           </div>
@@ -133,7 +133,7 @@ export function StorageMeter({
                 onClick={() => audit.mutate()}
               >
                 <ScanSearch aria-hidden="true" />
-                {audit.isPending ? "A contar…" : "Verificar com o bucket"}
+                {audit.isPending ? "Contando…" : "Verificar com o bucket"}
               </Button>
             </div>
             {audit.data?.ok ? (
@@ -190,17 +190,17 @@ function AuditResult({ audit }: { audit: StorageAudit }) {
         <Row
           label="Objetos que a biblioteca não conhece"
           value={`${audit.orphans.objects} (${formatBytes(audit.orphans.bytes)})`}
-          hint="Restos de uploads falhados ou ficheiros copiados à mão: ocupam espaço e não aparecem"
+          hint="Restos de uploads falhados ou arquivos copiados à mão: ocupam espaço e não aparecem"
         />
         <Row
-          label="Ficheiros registados sem objeto no bucket"
+          label="Arquivos registrados sem objeto no bucket"
           value={`${audit.missing.files} (${formatBytes(audit.missing.bytes)})`}
-          hint="Contam para o limite mas não existem: costumam ser ficheiros por copiar do Supabase"
+          hint="Contam para o limite mas não existem: costumam ser arquivos por copiar do Supabase"
         />
         <Row label="Miniaturas ou cópias em falta" value={String(audit.missingCopies)} />
       </dl>
       <p className="text-xs text-muted-foreground">
-        O painel da Cloudflare demora a atualizar e arredonda, por isso pode diferir ligeiramente.
+        O painel da Cloudflare demora atualizando e arredonda, por isso pode diferir ligeiramente.
       </p>
     </div>
   );

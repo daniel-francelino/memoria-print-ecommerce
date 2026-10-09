@@ -78,7 +78,7 @@ export function CollectionForm({
             },
           }),
         async () => {
-          toast.success("Coleção guardada.");
+          toast.success("Coleção salva.");
           if (onSaved) {
             await onSaved();
             return;
@@ -163,7 +163,7 @@ export function CollectionForm({
         <div className="flex justify-end">
           <Button type="submit" disabled={form.busy || (!!collection && !dirty)}>
             <Save aria-hidden="true" />
-            {form.busy ? "A salvar…" : "Salvar"}
+            {form.busy ? "Salvando…" : "Salvar"}
           </Button>
         </div>
       )}

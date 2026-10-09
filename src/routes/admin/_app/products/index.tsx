@@ -96,12 +96,12 @@ function ProductsPage() {
     deleteRecord: (id) => deleteProduct({ data: { id } }),
     list: { ...list, pageSize: PRODUCT_PAGE_SIZE, total: table.pagination.total },
     messages: {
-      removed: (product) => `Produto «${product.name}» eliminado.`,
+      removed: (product) => `Produto «${product.name}» excluído.`,
       removedMany: (count) =>
-        count === 1 ? "1 produto eliminado." : `${count} produtos eliminados.`,
-      failed: "Não foi possível eliminar. Verifique a ligação e tente novamente.",
+        count === 1 ? "1 produto excluído." : `${count} produtos excluídos.`,
+      failed: "Não foi possível excluir. Verifique sua conexão e tente novamente.",
       failedMany: (count) =>
-        `${count} produto(s) não eliminado(s). Só os rascunhos podem ser eliminados; arquive os restantes na respetiva ficha.`,
+        `${count} produto(s) não excluído(s). Só os rascunhos podem ser excluídos; arquive os restantes na respectiva ficha.`,
     },
   });
 
@@ -218,18 +218,18 @@ function ProductsPage() {
       <DeleteRecordDialogs
         records={records}
         single={{
-          title: "Eliminar produto?",
-          confirmLabel: "Eliminar produto",
+          title: "Excluir produto?",
+          confirmLabel: "Excluir produto",
           description: (product) =>
-            `O produto «${product.name}» será eliminado. Só é possível eliminar produtos em rascunho; os restantes devem ser arquivados.`,
+            `O produto «${product.name}» será excluído. Só é possível excluir produtos em rascunho; os restantes devem ser arquivados.`,
         }}
         bulk={{
-          title: "Eliminar produtos selecionados?",
-          confirmLabel: "Eliminar selecionados",
+          title: "Excluir produtos selecionados?",
+          confirmLabel: "Excluir selecionados",
           description: (count) => (
             <p>
-              Serão processados {count} produtos. Só os rascunhos são eliminados; os restantes
-              continuam selecionados para que possa arquivá-los na respetiva ficha.
+              Serão processados {count} produtos. Só os rascunhos são excluídos; os restantes
+              continuam selecionados para que possa arquivá-los na respectiva ficha.
             </p>
           ),
         }}

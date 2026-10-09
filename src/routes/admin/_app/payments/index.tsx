@@ -114,7 +114,7 @@ function Accounts({
       ? [
           {
             id: "pay",
-            label: "Registar pagamento",
+            label: "Registrar pagamento",
             icon: HandCoins,
             onSelect: setPaying,
             disabled: item.toCollectCents <= 0,
@@ -122,7 +122,7 @@ function Accounts({
         ]
       : []),
     ...(view === "to_refund" && can(auth, "payments.refund")
-      ? [{ id: "refund", label: "Registar reembolso", icon: Undo2, onSelect: setRefunding }]
+      ? [{ id: "refund", label: "Registrar reembolso", icon: Undo2, onSelect: setRefunding }]
       : []),
     ...(item.orderId || item.saleId
       ? [
@@ -218,7 +218,7 @@ function Movements({ list }: { list: ListState }) {
           search={list.debouncedSearch}
           onClearSearch={() => list.setSearch("")}
           emptyTitle="Ainda não há movimentos"
-          emptyDescription="Os recebimentos e reembolsos registados aparecem aqui, pela data em que o dinheiro entrou ou saiu."
+          emptyDescription="Os recebimentos e reembolsos registrados aparecem aqui, pela data em que o dinheiro entrou ou saiu."
           noResultsDescription="Tente outro cliente, encomenda, venda ou referência."
         />
       }

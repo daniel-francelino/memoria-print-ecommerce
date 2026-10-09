@@ -53,7 +53,7 @@ export function ConfirmDialog({
               if (await onConfirm()) onOpenChange(false);
             }}
           >
-            {busy ? "A processar…" : confirmLabel}
+            {busy ? "Processando…" : confirmLabel}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

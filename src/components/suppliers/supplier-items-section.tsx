@@ -105,10 +105,10 @@ export function SupplierItemsSection({
                   ) : null}
                 </p>
                 <p className="text-sm text-muted-foreground">
-                  {item.stockItemName ? `${item.stockItemName} · ` : "Sem item de stock · "}
+                  {item.stockItemName ? `${item.stockItemName} · ` : "Sem item de estoque · "}
                   {item.priceCents === null ? "sem preço" : formatMoney(item.priceCents)} por{" "}
                   {item.unitLabel}
-                  {item.unitFactor !== 1 ? ` (${item.unitFactor} no stock)` : ""}
+                  {item.unitFactor !== 1 ? ` (${item.unitFactor} no estoque)` : ""}
                   {item.code ? ` · cód. ${item.code}` : ""}
                 </p>
                 {item.lastPriceCents !== null ? (
@@ -126,7 +126,7 @@ export function SupplierItemsSection({
                     onClick={() => setEditing(item)}
                   />
                   <IconButton
-                    label="Eliminar artigo"
+                    label="Excluir artigo"
                     icon={Trash2}
                     destructive
                     onClick={() => setRemoving(item)}
@@ -154,14 +154,14 @@ export function SupplierItemsSection({
         open={removing !== null}
         onOpenChange={(open) => !open && setRemoving(null)}
         destructive
-        title="Eliminar artigo?"
+        title="Excluir artigo?"
         description={
           <p>
             «{removing?.name}» deixa de estar associado a este fornecedor. As compras já feitas
             mantêm-se.
           </p>
         }
-        confirmLabel="Eliminar artigo"
+        confirmLabel="Excluir artigo"
         onConfirm={async () => {
           if (!removing) return false;
           const result = await deleteSupplierItem({ data: { id: removing.id } });
@@ -169,7 +169,7 @@ export function SupplierItemsSection({
             toast.error(result.message);
             return false;
           }
-          toast.success("Artigo eliminado.");
+          toast.success("Artigo excluído.");
           setRemoving(null);
           await router.invalidate();
           return true;
@@ -241,7 +241,7 @@ function ItemDialog({
           <DialogTitle>{item ? "Editar artigo" : "Novo artigo"}</DialogTitle>
           <DialogDescription>
             Como este fornecedor vende o item, e a que preço. A compra converte para a unidade do
-            stock.
+            estoque.
           </DialogDescription>
         </DialogHeader>
 
@@ -254,7 +254,7 @@ function ItemDialog({
         >
           <fieldset disabled={form.busy} className="space-y-4">
             <div className="space-y-1.5">
-              <Label>Item de stock</Label>
+              <Label>Item de estoque</Label>
               {picking ? (
                 <StockItemPicker
                   supplierId={supplierId}
@@ -293,7 +293,7 @@ function ItemDialog({
                       }}
                     >
                       <X aria-hidden="true" />
-                      Retirar
+                      Remover
                     </Button>
                   ) : null}
                 </div>
@@ -353,7 +353,7 @@ function ItemDialog({
                 label="Preço por unidade de compra (€)"
                 tip={{
                   label: "Sobre o preço",
-                  content: "Montante final, com IVA.",
+                  content: "Valor final, com IVA.",
                 }}
                 error={form.errors["priceCents"]}
                 value={price}

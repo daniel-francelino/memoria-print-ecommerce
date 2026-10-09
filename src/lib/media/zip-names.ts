@@ -8,7 +8,7 @@ const EXTENSIONS: Record<string, string> = {
 };
 
 /** One path segment that is safe on every system: no separators, no `..`, no control characters. */
-export const safeSegment = (raw: string, fallback = "ficheiro") => {
+export const safeSegment = (raw: string, fallback = "arquivo") => {
   const clean = raw
     .normalize("NFC")
     // eslint-disable-next-line no-control-regex

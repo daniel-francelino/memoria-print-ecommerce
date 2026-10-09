@@ -166,8 +166,8 @@ export function PaymentLinesEditor({
             {lines.length > 1 || allowEmpty ? (
               <button
                 type="button"
-                aria-label={`Retirar pagamento ${index + 1}`}
-                title="Retirar este meio de pagamento"
+                aria-label={`Remover pagamento ${index + 1}`}
+                title="Remover este meio de pagamento"
                 onClick={() => onChange(lines.filter((item) => item.key !== line.key))}
                 className="absolute right-1.5 top-1.5 flex size-6 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >

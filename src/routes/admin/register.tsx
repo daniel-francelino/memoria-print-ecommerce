@@ -51,7 +51,7 @@ function RegisterPage() {
     });
     if (available === false) {
       setBusy(false);
-      setFieldErrors({ username: "Este nome de utilizador já está em uso. Escolha outro." });
+      setFieldErrors({ username: "Este nome de usuário já está em uso. Escolha outro." });
       focusFirstInvalid(formRef.current);
       return;
     }
@@ -69,7 +69,7 @@ function RegisterPage() {
     if (authError) {
       setError(
         authError.code === "weak_password"
-          ? "Palavra-passe demasiado fraca. Escolha outra."
+          ? "Senha demasiado fraca. Escolha outra."
           : "Não foi possível criar a conta. Tente novamente dentro de instantes.",
       );
       return;
@@ -82,7 +82,7 @@ function RegisterPage() {
   return (
     <AuthShell
       title="Pedir acesso"
-      description="Crie a sua conta. Depois de confirmar o email, a equipa analisa o pedido e atribui-lhe o perfil adequado."
+      description="Crie a sua conta. Depois de confirmar o email, a equipe analisa o pedido e atribui o perfil adequado a você."
       footer={
         <>
           Já tem conta?{" "}
@@ -104,7 +104,7 @@ function RegisterPage() {
         />
         <Field
           id="username"
-          label="Nome de utilizador"
+          label="Nome de usuário"
           required
           hint="3 a 30 caracteres: letras minúsculas, números, ponto, hífen ou sublinhado."
           error={fieldErrors["username"]}
@@ -126,7 +126,7 @@ function RegisterPage() {
         />
         <PasswordField
           id="password"
-          label="Palavra-passe"
+          label="Senha"
           required
           hint="Mínimo de 10 caracteres."
           error={fieldErrors["password"]}
@@ -136,7 +136,7 @@ function RegisterPage() {
         />
         <PasswordField
           id="confirmPassword"
-          label="Repita a palavra-passe"
+          label="Repita a senha"
           required
           error={fieldErrors["confirmPassword"]}
           autoComplete="new-password"
@@ -145,7 +145,7 @@ function RegisterPage() {
         />
         <FormError message={error} />
         <Button type="submit" className="h-11 w-full md:h-10" disabled={busy}>
-          {busy ? "A criar conta…" : "Criar conta"}
+          {busy ? "Criando conta…" : "Criar conta"}
         </Button>
       </form>
     </AuthShell>

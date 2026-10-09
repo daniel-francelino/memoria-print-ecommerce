@@ -22,7 +22,7 @@ export const prepareDownloadSchema = z
     (value) =>
       [value.assetIds, value.folderId, value.virtualFolderId].filter((part) => part !== undefined)
         .length === 1,
-    { message: "Indique o que descarregar." },
+    { message: "Indique o que baixar." },
   );
 
 type Version = {
@@ -60,7 +60,7 @@ export const prepareDownload = createServerFn({ method: "POST" })
       const caller = await requireActionServer("media.view");
       if (!caller) return denied;
 
-      let label = "ficheiros";
+      let label = "arquivos";
       let assets: AssetRow[] = [];
       /** Folder path of each asset inside the archive (folders only). */
       const folderOf = new Map<string, string>();
@@ -140,18 +140,18 @@ export const prepareDownload = createServerFn({ method: "POST" })
         return newest ? [{ asset, version: newest }] : [];
       });
 
-      if (files.length === 0) return { ok: false, message: "Não há ficheiros para descarregar." };
+      if (files.length === 0) return { ok: false, message: "Não há arquivos para baixar." };
       if (files.length > MAX_ZIP_FILES) {
         return {
           ok: false,
-          message: `Há ficheiros a mais para um só descarregamento (máximo ${MAX_ZIP_FILES}). Descarregue por partes.`,
+          message: `Há arquivos a mais para um só download (máximo ${MAX_ZIP_FILES}). Baixe por partes.`,
         };
       }
       const totalBytes = files.reduce((sum, file) => sum + Number(file.version.size_bytes), 0);
       if (totalBytes > MAX_ZIP_BYTES) {
         return {
           ok: false,
-          message: `O total (${formatBytes(totalBytes)}) excede o limite de ${formatBytes(MAX_ZIP_BYTES)}. Descarregue por partes.`,
+          message: `O total (${formatBytes(totalBytes)}) excede o limite de ${formatBytes(MAX_ZIP_BYTES)}. Baixe por partes.`,
         };
       }
 
@@ -178,7 +178,7 @@ export const prepareDownload = createServerFn({ method: "POST" })
         });
       }
       if (entries.length === 0) {
-        return { ok: false, message: "Não foi possível obter os ficheiros do armazenamento." };
+        return { ok: false, message: "Não foi possível obter os arquivos do armazenamento." };
       }
 
       return { ok: true, zipName: zipNameOf(label), entries, totalBytes };

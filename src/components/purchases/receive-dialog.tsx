@@ -103,8 +103,8 @@ export function ReceiveDialog({
         <DialogHeader>
           <DialogTitle>Registrar o que chegou</DialogTitle>
           <DialogDescription>
-            Indique a quantidade recebida de cada linha. O que for item de stock com contagem entra
-            no stock; deixe a 0 o que ainda não chegou.
+            Indique a quantidade recebida de cada linha. O que for item de estoque com contagem
+            entra no estoque; deixe a 0 o que ainda não chegou.
           </DialogDescription>
         </DialogHeader>
 
@@ -129,9 +129,9 @@ export function ReceiveDialog({
                   <p className="text-xs text-muted-foreground">
                     Faltam {String(openOf(line)).replace(".", ",")} {line.unitLabel}
                     {line.tracked && line.unitFactor !== 1
-                      ? ` · cada um vale ${line.unitFactor} no stock`
+                      ? ` · cada um vale ${line.unitFactor} no estoque`
                       : ""}
-                    {line.stockItemId && !line.tracked ? " · sem contagem de stock" : ""}
+                    {line.stockItemId && !line.tracked ? " · sem contagem de estoque" : ""}
                   </p>
                 </div>
                 <NumberField
@@ -163,7 +163,7 @@ export function ReceiveDialog({
                 disabled={busy}
                 onCheckedChange={(checked) => setAllowOver(checked === true)}
               />
-              Chegou mais do que foi pedido: confirmo a receção a mais.
+              Chegou mais do que foi pedido: confirmo a recepção a mais.
             </label>
           ) : null}
 

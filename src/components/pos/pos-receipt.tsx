@@ -141,7 +141,7 @@ export function PosReceipt({
           {canShare ? (
             <Button type="button" variant="outline" onClick={() => void share()}>
               <Share2 aria-hidden="true" />
-              Partilhar
+              Compartilhar
             </Button>
           ) : null}
           <Button type="button" onClick={() => window.print()}>

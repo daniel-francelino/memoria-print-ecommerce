@@ -76,7 +76,7 @@ function VirtualFolderPage() {
         icon={Folders}
         title="Pasta virtual indisponível"
         description={
-          query.data?.ok === false ? query.data.message : "Verifique a ligação e tente de novo."
+          query.data?.ok === false ? query.data.message : "Verifique sua conexão e tente de novo."
         }
         action={
           <Button asChild>
@@ -99,7 +99,7 @@ function VirtualFolderPage() {
         description={folder.note ?? undefined}
         breadcrumbs={[
           { label: "Catálogo" },
-          { label: "Multimédia", to: "/admin/media" },
+          { label: "Mídia", to: "/admin/media" },
           { label: "Pastas virtuais", to: "/admin/media/virtual" },
           { label: folder.name },
         ]}
@@ -114,7 +114,7 @@ function VirtualFolderPage() {
             {selected.length > 0 && canUpdate ? (
               <Button size="sm" variant="outline" onClick={() => setConfirm("remove")}>
                 <Undo2 aria-hidden="true" />
-                Retirar da pasta
+                Remover da pasta
               </Button>
             ) : null}
             <Button
@@ -124,8 +124,8 @@ function VirtualFolderPage() {
             >
               <Download aria-hidden="true" />
               {download.progress && download.progress.total > 0
-                ? `A descarregar ${download.progress.done}/${download.progress.total}`
-                : "Descarregar tudo"}
+                ? `Baixando ${download.progress.done}/${download.progress.total}`
+                : "Baixar tudo"}
             </Button>
             {canShare ? (
               <Button
@@ -140,7 +140,7 @@ function VirtualFolderPage() {
                 }
               >
                 <Link2 aria-hidden="true" />
-                Partilhar
+                Compartilhar
               </Button>
             ) : null}
             {canUpdate ? (
@@ -152,7 +152,7 @@ function VirtualFolderPage() {
                 <Button asChild>
                   <Link to="/admin/media" search={{ collect: folder.id }}>
                     <Plus aria-hidden="true" />
-                    Recolher ficheiros
+                    Recolher arquivos
                   </Link>
                 </Button>
               </>
@@ -162,14 +162,14 @@ function VirtualFolderPage() {
       />
 
       <section
-        aria-label="Ficheiros da pasta virtual"
+        aria-label="Arquivos da pasta virtual"
         className="space-y-4 rounded-2xl border border-border bg-muted/40 p-4 sm:p-5"
       >
         {items.length === 0 ? (
           <EmptyState
             icon={Folders}
             title="A pasta está vazia"
-            description="Use «Recolher ficheiros» para escolher na biblioteca o que quer juntar aqui."
+            description="Use «Recolher arquivos» para escolher na biblioteca o que quer juntar aqui."
           />
         ) : (
           <>
@@ -183,7 +183,7 @@ function VirtualFolderPage() {
                       checked === true,
                     )
                   }
-                  aria-label="Selecionar todos os ficheiros da pasta"
+                  aria-label="Selecionar todos os arquivos da pasta"
                 />
                 Selecionar todos
               </label>
@@ -208,7 +208,7 @@ function VirtualFolderPage() {
         <div className="flex justify-end">
           <Button variant="ghost" className="text-destructive" onClick={() => setConfirm("delete")}>
             <Trash2 aria-hidden="true" />
-            Eliminar pasta virtual
+            Excluir pasta virtual
           </Button>
         </div>
       ) : null}
@@ -220,22 +220,22 @@ function VirtualFolderPage() {
         open={confirm === "remove"}
         onOpenChange={(open) => !open && setConfirm(null)}
         busy={action.busy}
-        title="Retirar da pasta virtual?"
+        title="Remover da pasta virtual?"
         description={
           <p>
-            Os ficheiros escolhidos deixam de estar listados nesta pasta. Não são apagados nem
+            Os arquivos escolhidos deixam de estar listados nesta pasta. Não são apagados nem
             movidos: continuam na biblioteca.
           </p>
         }
-        confirmLabel="Retirar"
+        confirmLabel="Remover"
         onConfirm={() =>
           action.run(
             () => removeFromVirtualFolder({ data: { id: folder.id, assetIds: selected } }),
             {
               success: (result) =>
                 result.removed === 1
-                  ? "1 ficheiro retirado."
-                  : `${result.removed} ficheiros retirados.`,
+                  ? "1 arquivo removido."
+                  : `${result.removed} arquivos removidos.`,
               after: async () => {
                 selection.clear();
                 await refresh();
@@ -250,17 +250,17 @@ function VirtualFolderPage() {
         onOpenChange={(open) => !open && setConfirm(null)}
         destructive
         busy={action.busy}
-        title="Eliminar pasta virtual?"
+        title="Excluir pasta virtual?"
         description={
           <p>
-            A pasta «{folder.name}» desaparece, e as ligações que a partilhavam deixam de funcionar.
-            Os ficheiros não são apagados.
+            A pasta «{folder.name}» desaparece, e os links que a partilhavam deixam de funcionar. Os
+            arquivos não são apagados.
           </p>
         }
-        confirmLabel="Eliminar pasta virtual"
+        confirmLabel="Excluir pasta virtual"
         onConfirm={() =>
           action.run(() => deleteVirtualFolder({ data: { id: folder.id } }), {
-            success: "Pasta virtual eliminada.",
+            success: "Pasta virtual excluída.",
             after: async () => {
               await refresh();
               await navigate({ to: "/admin/media/virtual" });

@@ -204,7 +204,7 @@ export const deleteCategory = createServerFn({ method: "POST" })
       .eq("id", data.id)
       .select("id");
 
-    if (error) return fail(error, "Não foi possível eliminar a categoria.");
+    if (error) return fail(error, "Não foi possível excluir a categoria.");
     if (!rows?.length) return { ok: false, message: "Categoria não encontrada." };
     return { ok: true };
   });
@@ -278,7 +278,7 @@ export const deleteAttribute = createServerFn({ method: "POST" })
       .delete()
       .eq("id", data.id)
       .select("id");
-    if (error) return fail(error, "Não foi possível eliminar o atributo.");
+    if (error) return fail(error, "Não foi possível excluir o atributo.");
     if (!rows?.length) return { ok: false, message: "Atributo não encontrado." };
     return { ok: true };
   });
@@ -355,7 +355,7 @@ export const deleteOption = createServerFn({ method: "POST" })
       .delete()
       .eq("id", data.id)
       .select("id");
-    if (error) return fail(error, "Não foi possível eliminar a opção.");
+    if (error) return fail(error, "Não foi possível excluir a opção.");
     if (!rows?.length) return { ok: false, message: "Opção não encontrada." };
     return { ok: true };
   });
@@ -375,7 +375,7 @@ export const moveItem = createServerFn({ method: "POST" })
       .select(`id, ${parentColumn}`)
       .eq("id", data.id)
       .maybeSingle();
-    if (!item) return { ok: false, message: "Registo não encontrado." };
+    if (!item) return { ok: false, message: "Registro não encontrado." };
 
     const { data: siblings, error } = await caller.supabase
       .from(table)

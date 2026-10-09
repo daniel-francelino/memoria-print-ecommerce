@@ -70,9 +70,9 @@ function UsersPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Utilizadores"
+        title="Usuários"
         description="Aprove pedidos de acesso e escolha o perfil de cada pessoa."
-        breadcrumbs={[{ label: "Administração" }, { label: "Utilizadores" }]}
+        breadcrumbs={[{ label: "Administração" }, { label: "Usuários" }]}
       />
       {roles.ok ? null : <FormError message={roles.message} />}
 
@@ -99,8 +99,8 @@ function UsersPage() {
             setSearch(event.target.value);
             setPage(1);
           }}
-          placeholder="Pesquisar por nome, utilizador ou email"
-          aria-label="Pesquisar utilizadores"
+          placeholder="Pesquisar por nome, usuário ou email"
+          aria-label="Pesquisar usuários"
           maxLength={80}
           className="lg:w-80"
         />
@@ -111,8 +111,8 @@ function UsersPage() {
       ) : !data || !data.ok ? (
         <EmptyState
           icon={UserX}
-          title="Não foi possível carregar os utilizadores"
-          description={data?.ok === false ? data.message : "Verifique a ligação e tente de novo."}
+          title="Não foi possível carregar os usuários"
+          description={data?.ok === false ? data.message : "Verifique sua conexão e tente de novo."}
           action={<Button onClick={() => void refetch()}>Tentar novamente</Button>}
         />
       ) : data.rows.length === 0 ? (
@@ -120,7 +120,7 @@ function UsersPage() {
           <EmptyState
             icon={SearchX}
             title="Nenhum resultado"
-            description={`Não encontrámos utilizadores para «${debouncedSearch}». Tente outro termo ou outro separador.`}
+            description={`Não encontramos usuários para «${debouncedSearch}». Tente outro termo ou outro separador.`}
             action={
               <Button variant="outline" onClick={() => setSearch("")}>
                 Limpar pesquisa
@@ -134,10 +134,10 @@ function UsersPage() {
               status === "pending"
                 ? "Não há pedidos por analisar"
                 : status === "approved"
-                  ? "Ainda não há utilizadores ativos"
+                  ? "Ainda não há usuários ativos"
                   : status === "other"
                     ? "Nenhuma conta recusada ou suspensa"
-                    : "Ainda não há utilizadores"
+                    : "Ainda não há usuários"
             }
           />
         )
@@ -271,7 +271,7 @@ function UserCard({ row, roles }: { row: ProfileRow; roles: RoleSummary[] }) {
               disabled={busy}
               onClick={() => void run(AccountStatus.Approved, `Acesso de ${who} aprovado.`)}
             >
-              {busy ? "A guardar…" : "Aprovar"}
+              {busy ? "Salvando…" : "Aprovar"}
             </Button>
             {row.status === AccountStatus.Pending ? (
               <Button variant="outline" disabled={busy} onClick={() => setConfirm("rejected")}>
@@ -294,7 +294,7 @@ function UserCard({ row, roles }: { row: ProfileRow; roles: RoleSummary[] }) {
                 )
               }
             >
-              {busy ? "A guardar…" : "Guardar perfil"}
+              {busy ? "Salvando…" : "Salvar perfil"}
             </Button>
             <Button variant="outline" disabled={busy} onClick={() => setConfirm("suspended")}>
               Suspender
@@ -307,7 +307,7 @@ function UserCard({ row, roles }: { row: ProfileRow; roles: RoleSummary[] }) {
             disabled={busy || !row.role}
             onClick={() => void run(AccountStatus.Approved, `Acesso de ${who} reativado.`)}
           >
-            {busy ? "A guardar…" : "Reativar"}
+            {busy ? "Salvando…" : "Reativar"}
           </Button>
         ) : null}
       </div>

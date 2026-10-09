@@ -134,7 +134,7 @@ function OrderCostsPage() {
                       {costComponentLabels[entry.component]}
                       {entry.note ? ` · ${entry.note}` : ""}
                       {entry.quantity !== null ? ` · ${entry.quantity}` : ""}
-                      {entry.fromStock ? " (consumo de stock)" : ""}
+                      {entry.fromStock ? " (consumo de estoque)" : ""}
                     </span>
                     <span className="flex items-center gap-2 text-muted-foreground">
                       {entry.amountCents === null
@@ -164,7 +164,7 @@ function OrderCostsPage() {
             {manage && !line.closed ? (
               <div className="flex flex-wrap gap-2">
                 <Button type="button" size="sm" variant="outline" onClick={() => setEntryFor(line)}>
-                  Registar custo
+                  Registrar custo
                 </Button>
                 <Button
                   type="button"
@@ -244,7 +244,7 @@ function EntryDialog({
       setError(result.message);
       return;
     }
-    toast.success("Custo registado.");
+    toast.success("Custo registrado.");
     setAmount("");
     setNote("");
     onClose();
@@ -255,7 +255,7 @@ function EntryDialog({
     <Dialog open={line !== null} onOpenChange={(next) => !busy && !next && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Registar custo</DialogTitle>
+          <DialogTitle>Registrar custo</DialogTitle>
           <DialogDescription>{line?.description}</DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
@@ -304,7 +304,7 @@ function EntryDialog({
             Cancelar
           </Button>
           <Button type="button" disabled={busy} onClick={() => void submit()}>
-            {busy ? "A registar…" : "Registar"}
+            {busy ? "Registrando…" : "Registrar"}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -371,7 +371,7 @@ function PendingDialog({
             Cancelar
           </Button>
           <Button type="button" disabled={busy} onClick={() => void submit()}>
-            {busy ? "A guardar…" : "Guardar"}
+            {busy ? "Salvando…" : "Salvar"}
           </Button>
         </DialogFooter>
       </DialogContent>

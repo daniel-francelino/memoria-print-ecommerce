@@ -170,7 +170,7 @@ function RemoveButton({
       size="icon"
       variant="ghost"
       aria-label={label}
-      title="Retirar"
+      title="Remover"
       disabled={disabled ?? false}
       onClick={onClick}
     >
@@ -275,7 +275,7 @@ export function FairTasks({
               </label>
               {canEdit ? (
                 <RemoveButton
-                  label={`Retirar a tarefa ${task.title}`}
+                  label={`Remover a tarefa ${task.title}`}
                   disabled={busy}
                   onClick={() => void run(() => deleteFairTask({ data: { taskId: task.id } }))}
                 />
@@ -373,10 +373,7 @@ export function FairBudget({ fair }: { fair: FairDetail }) {
       setError(parsed.error.issues[0]?.message ?? "Verifique os dados.");
       return;
     }
-    const ok = await run(
-      () => saveFairBudgetItem({ data: parsed.data }),
-      "Custo previsto guardado.",
-    );
+    const ok = await run(() => saveFairBudgetItem({ data: parsed.data }), "Custo previsto salvo.");
     if (ok) {
       setCategory("");
       setDescription("");
@@ -430,7 +427,7 @@ export function FairBudget({ fair }: { fair: FairDetail }) {
                 {item.amountCents === null ? "Por apurar" : formatMoney(item.amountCents)}
                 {canEdit ? (
                   <RemoveButton
-                    label={`Retirar o custo ${item.category}`}
+                    label={`Remover o custo ${item.category}`}
                     disabled={busy}
                     onClick={() => void run(() => deleteFairBudgetItem({ data: { id: item.id } }))}
                   />
@@ -585,11 +582,11 @@ export function FairStock({ fair }: { fair: FairDetail }) {
 
   return (
     <Section
-      title="Stock da feira"
+      title="Estoque da feira"
       icon={Boxes}
       action={canPlan ? <AddButton label="Acrescentar artigo" onClick={openAdd} /> : undefined}
       tip={{
-        label: "Sobre o stock da feira",
+        label: "Sobre o estoque da feira",
         content:
           "Levar artigos para a banca não reduz o estoque físico: a reserva só os tira da disponibilidade dos outros canais. O regresso libera a reserva sem criar entradas.",
       }}
@@ -707,7 +704,7 @@ export function FairStock({ fair }: { fair: FairDetail }) {
                     {canPlan && !item.isReserved ? (
                       <td className="px-3 py-2">
                         <RemoveButton
-                          label={`Retirar ${item.name} da lista`}
+                          label={`Remover ${item.name} da lista`}
                           disabled={busy}
                           onClick={() =>
                             void run(() => removeFairPackingItem({ data: { packId: item.id } }))
@@ -737,7 +734,7 @@ export function FairStock({ fair }: { fair: FairDetail }) {
           className="rounded-xl border border-border bg-accent p-3 text-sm text-foreground"
           role="alert"
         >
-          Nada foi reservado: não há stock para tudo.
+          Nada foi reservado: não há estoque para tudo.
           <ul className="mt-1 list-disc pl-5">
             {conflicts.map((item) => (
               <li key={item.name}>
@@ -793,7 +790,7 @@ export function FairStock({ fair }: { fair: FairDetail }) {
             }}
           >
             <Undo2 aria-hidden="true" />
-            Registar regresso e perdas
+            Registrar regresso e perdas
           </Button>
         ) : null}
       </div>
@@ -845,7 +842,7 @@ export function FairStock({ fair }: { fair: FairDetail }) {
               <div className="space-y-2">
                 <Input
                   type="search"
-                  aria-label="Pesquisar artigo de stock"
+                  aria-label="Pesquisar artigo de estoque"
                   placeholder="Pesquisar artigo, embalagem ou material"
                   value={search}
                   autoFocus
@@ -906,7 +903,7 @@ export function FairStock({ fair }: { fair: FairDetail }) {
             <DialogTitle>Quantidades levadas</DialogTitle>
             <DialogDescription>
               Menos do que o reservado liberta a diferença; mais reserva o adicional (se houver
-              stock). Só se confirma uma vez por artigo.
+              estoque). Só se confirma uma vez por artigo.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
@@ -974,9 +971,10 @@ export function FairStock({ fair }: { fair: FairDetail }) {
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Reforço de stock</DialogTitle>
+            <DialogTitle>Reforço de estoque</DialogTitle>
             <DialogDescription>
-              {reinforce?.name}: quantidade adicional levada para a banca (precisa de stock livre).
+              {reinforce?.name}: quantidade adicional levada para a banca (precisa de estoque
+              livre).
             </DialogDescription>
           </DialogHeader>
           <NumberField
@@ -1013,13 +1011,13 @@ export function FairStock({ fair }: { fair: FairDetail }) {
                   setError(result.message);
                   return;
                 }
-                toast.success("Reforço registado.");
+                toast.success("Reforço registrado.");
                 setReinforce(null);
                 await run(async () => ({ ok: true }));
               }}
             >
               <Plus aria-hidden="true" />
-              Registar reforço
+              Registrar reforço
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -1030,8 +1028,8 @@ export function FairStock({ fair }: { fair: FairDetail }) {
           <DialogHeader>
             <DialogTitle>Regresso e perdas</DialogTitle>
             <DialogDescription>
-              O regresso à loja liberta a reserva (sem nova entrada). Perdas e danos saem do stock e
-              consomem a reserva.
+              O regresso à loja liberta a reserva (sem nova entrada). Perdas e danos saem do estoque
+              e consomem a reserva.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
@@ -1115,13 +1113,13 @@ export function FairStock({ fair }: { fair: FairDetail }) {
                   setError(result.message);
                   return;
                 }
-                toast.success("Regresso registado.");
+                toast.success("Regresso registrado.");
                 setRet(null);
                 await run(async () => ({ ok: true }));
               }}
             >
               <Undo2 aria-hidden="true" />
-              Registar
+              Registrar
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -1268,7 +1266,7 @@ export function FairBalancePanel({ fair }: { fair: FairDetail }) {
         ? {
             tip: {
               label: "Sobre o balanço",
-              content: `Toda a edição, mesmo vendas registradas fora dos dias da banca. Calculado em ${formatDateTime(b.generatedAt)}; valores posteriores continuam a atualizar esta vista.`,
+              content: `Toda a edição, mesmo vendas registradas fora dos dias da banca. Calculado em ${formatDateTime(b.generatedAt)}; valores posteriores continuam atualizando esta vista.`,
             },
           }
         : {})}
@@ -1303,7 +1301,7 @@ export function FairBalancePanel({ fair }: { fair: FairDetail }) {
             {b.openOrders ? (
               <Fig
                 icon={Hourglass}
-                label="Encomendas em curso"
+                label="Encomendas em andamento"
                 value={String(b.openOrders.count)}
                 note={`${formatMoney(b.openOrders.agreedCents)} — ainda não são vendas`}
               />
@@ -1399,7 +1397,9 @@ export function FairBalancePanel({ fair }: { fair: FairDetail }) {
                     </Button>
                   ) : null}
                   {pendingStock ? (
-                    <span className="text-xs text-muted-foreground">Ainda há stock na banca.</span>
+                    <span className="text-xs text-muted-foreground">
+                      Ainda há estoque na banca.
+                    </span>
                   ) : null}
                 </>
               )}

@@ -9,7 +9,7 @@ export const ExpenseNature = {
 } as const;
 export type ExpenseNature = ValueOf<typeof ExpenseNature>;
 export const expenseNatureLabels: Record<ExpenseNature, string> = {
-  [ExpenseNature.StockPurchase]: "Aquisição de stock",
+  [ExpenseNature.StockPurchase]: "Aquisição de estoque",
   [ExpenseNature.DirectProduction]: "Produção direta",
   [ExpenseNature.General]: "Despesa geral",
   [ExpenseNature.Fair]: "Feira",

@@ -143,7 +143,7 @@ export function WeekAgenda() {
           </ul>
           {total > items.length ? (
             <p className="px-3 py-2 text-xs text-muted-foreground">
-              A mostrar {items.length} de {total}. Abra cada módulo para ver o resto.
+              Mostrando {items.length} de {total}. Abra cada módulo para ver o resto.
             </p>
           ) : null}
         </div>

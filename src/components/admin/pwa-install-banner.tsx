@@ -17,7 +17,7 @@ function isStandalone() {
   );
 }
 
-/** Regista o service worker (só em produção) e convida a instalar a app no ecrã principal. */
+/** Regista o service worker (só em produção) e convida a instalar a app na tela inicial. */
 export function PwaInstallBanner() {
   const [installEvent, setInstallEvent] = useState<InstallEvent | null>(null);
   const [iosHint, setIosHint] = useState(false);
@@ -80,11 +80,11 @@ export function PwaInstallBanner() {
         <p className="font-medium text-foreground">Instalar a Memoria Print</p>
         <p className="text-muted-foreground">
           {installEvent ? (
-            "Abre mais depressa e ocupa o ecrã todo."
+            "Abre mais rápido e ocupa a tela toda."
           ) : (
             <>
               Toque em <Share className="inline size-4 align-text-bottom" aria-hidden="true" />{" "}
-              «Partilhar» e depois em «Adicionar ao ecrã principal».
+              «Compartilhar» e depois em «Adicionar à Tela de Início».
             </>
           )}
         </p>

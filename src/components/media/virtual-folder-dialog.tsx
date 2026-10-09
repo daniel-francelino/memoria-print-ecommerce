@@ -80,7 +80,7 @@ function VirtualFolderForm({
         { id: editing.id, name, note: note || undefined, ...expiryFields(expiry) },
         (data) => updateVirtualFolder({ data }),
         async () => {
-          toast.success("Pasta virtual guardada.");
+          toast.success("Pasta virtual salva.");
           await onDone(editing.id);
           onClose();
         },
@@ -104,8 +104,8 @@ function VirtualFolderForm({
       <DialogHeader>
         <DialogTitle>{editing ? "Editar pasta virtual" : "Nova pasta virtual"}</DialogTitle>
         <DialogDescription>
-          Junta ficheiros de pastas diferentes numa só vista, por exemplo o que há para imprimir. Os
-          ficheiros não saem do sítio onde estão.
+          Junta arquivos de pastas diferentes numa só vista, por exemplo o que há para imprimir. Os
+          arquivos não saem do lugar onde estão.
         </DialogDescription>
       </DialogHeader>
 
@@ -129,7 +129,7 @@ function VirtualFolderForm({
           maxLength={300}
           value={note}
           disabled={form.busy}
-          placeholder="Ficheiros para a gráfica, entrega até sexta"
+          placeholder="Arquivos para a gráfica, entrega até sexta"
           onChange={(event) => setNote(event.target.value)}
         />
         {form.errors["note"] ? (
@@ -157,7 +157,7 @@ function VirtualFolderForm({
           </SelectContent>
         </Select>
         <p className="text-xs text-muted-foreground">
-          Ao fim do prazo só a lista desaparece; os ficheiros ficam sempre na biblioteca.
+          Ao fim do prazo só a lista desaparece; os arquivos ficam sempre na biblioteca.
         </p>
       </div>
 
@@ -168,7 +168,7 @@ function VirtualFolderForm({
           Cancelar
         </Button>
         <Button type="submit" disabled={form.busy}>
-          {form.busy ? "A guardar…" : editing ? "Guardar" : "Criar pasta"}
+          {form.busy ? "Salvando…" : editing ? "Salvar" : "Criar pasta"}
         </Button>
       </DialogFooter>
     </form>

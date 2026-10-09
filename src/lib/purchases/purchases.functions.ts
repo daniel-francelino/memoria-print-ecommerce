@@ -149,7 +149,9 @@ export const getPurchase = createServerFn({ method: "GET" })
       .eq("purchase_id", data.id)
       .order("line_no");
     const lines: PurchaseLine[] = (lineRows ?? []).map((line) => {
-      const stock = (Array.isArray(line.stock_items) ? line.stock_items[0] : line.stock_items) as {
+      const estoque = (
+        Array.isArray(line.stock_items) ? line.stock_items[0] : line.stock_items
+      ) as {
         name: string;
         track_quantity: boolean;
       } | null;
@@ -157,8 +159,8 @@ export const getPurchase = createServerFn({ method: "GET" })
         id: line.id as string,
         lineNo: num(line.line_no),
         stockItemId: (line.stock_item_id as string | null) ?? null,
-        stockItemName: stock?.name ?? null,
-        tracked: stock?.track_quantity ?? false,
+        stockItemName: estoque?.name ?? null,
+        tracked: estoque?.track_quantity ?? false,
         supplierItemId: (line.supplier_item_id as string | null) ?? null,
         description: line.description as string,
         unitLabel: line.unit_label as string,
@@ -251,15 +253,14 @@ export const savePurchase = createServerFn({ method: "POST" })
       p_lines: linesPayload(data.lines),
       p_version: data.version ?? null,
     });
-    if (error) return fail(error, "Não foi possível guardar a compra.");
+    if (error) return fail(error, "Não foi possível salvar a compra.");
 
     if (data.order) {
       const { error: orderError } = await caller.supabase.rpc("order_purchase", {
         p_id: id as string,
         p_expected: data.expectedOn,
       });
-      if (orderError)
-        return fail(orderError, "A compra foi guardada, mas não foi possível pedi-la.");
+      if (orderError) return fail(orderError, "A compra foi salva, mas não foi possível pedi-la.");
     }
     return { ok: true, id: id as string };
   });
@@ -314,8 +315,8 @@ export const deletePurchaseDraft = createServerFn({ method: "POST" })
       .eq("id", data.id)
       .eq("status", "draft")
       .select("id");
-    if (error) return fail(error, "Não foi possível eliminar o rascunho.");
-    if (!rows?.length) return { ok: false, message: "Só se eliminam rascunhos." };
+    if (error) return fail(error, "Não foi possível excluir o rascunho.");
+    if (!rows?.length) return { ok: false, message: "Só se excluem rascunhos." };
     return { ok: true };
   });
 
@@ -332,7 +333,7 @@ export const receivePurchase = createServerFn({ method: "POST" })
       p_idem: data.idempotencyKey,
       p_allow_over: data.allowOver ?? false,
     });
-    if (error) return fail(error, "Não foi possível registar a receção.");
+    if (error) return fail(error, "Não foi possível registrar a recepção.");
     return { ok: true, receiptId: receiptId as string };
   });
 
@@ -345,7 +346,7 @@ export const reversePurchaseReceipt = createServerFn({ method: "POST" })
       p_receipt: data.receiptId,
       p_reason: data.reason,
     });
-    if (error) return fail(error, "Não foi possível estornar a receção.");
+    if (error) return fail(error, "Não foi possível estornar a recepção.");
     return { ok: true };
   });
 
@@ -365,7 +366,7 @@ export const createReceivedPurchase = createServerFn({ method: "POST" })
       p_lines: linesPayload(data.lines),
       p_idem: data.idempotencyKey,
     });
-    if (error) return fail(error, "Não foi possível registar a compra.");
+    if (error) return fail(error, "Não foi possível registrar a compra.");
     return { ok: true, id: id as string };
   });
 

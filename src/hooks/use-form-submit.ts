@@ -40,7 +40,7 @@ export const useFormSubmit = () => {
     } catch {
       result = {
         ok: false,
-        message: "Não foi possível guardar. Verifique a ligação e tente novamente.",
+        message: "Não foi possível salvar. Verifique sua conexão e tente novamente.",
       } as Res;
     } finally {
       setBusy(false);

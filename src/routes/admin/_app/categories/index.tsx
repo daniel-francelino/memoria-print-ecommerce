@@ -64,12 +64,12 @@ function CategoriesPage() {
     deleteRecord: (id) => deleteCategory({ data: { id } }),
     list: { ...list, pageSize: CATEGORY_PAGE_SIZE, total: table.pagination.total },
     messages: {
-      removed: (category) => `Categoria «${category.name}» eliminada.`,
+      removed: (category) => `Categoria «${category.name}» excluída.`,
       removedMany: (count) =>
-        count === 1 ? "1 categoria eliminada." : `${count} categorias eliminadas.`,
-      failed: "Não foi possível eliminar. Verifique a ligação e tente novamente.",
+        count === 1 ? "1 categoria excluída." : `${count} categorias excluídas.`,
+      failed: "Não foi possível excluir. Verifique sua conexão e tente novamente.",
       failedMany: (count) =>
-        `${count} categoria(s) não eliminada(s). Categorias associadas a produtos têm de ser inativadas.`,
+        `${count} categoria(s) não excluída(s). Categorias associadas a produtos precisam ser inativadas.`,
     },
   });
 
@@ -161,7 +161,7 @@ function CategoriesPage() {
                 params={{ categoryId: editing.id }}
                 disabled={sheet.formState.busy}
               >
-                Gerir atributos e opções
+                Gerenciar atributos e opções
               </Link>
             </Button>
           ) : null
@@ -181,18 +181,18 @@ function CategoriesPage() {
       <DeleteRecordDialogs
         records={records}
         single={{
-          title: "Eliminar categoria?",
-          confirmLabel: "Eliminar categoria",
+          title: "Excluir categoria?",
+          confirmLabel: "Excluir categoria",
           description: (category) =>
-            `A categoria «${category.name}» e os seus atributos serão eliminados. Categorias utilizadas por produtos não podem ser eliminadas; nesse caso, inative a categoria na sua ficha.`,
+            `A categoria «${category.name}» e os seus atributos serão excluídos. Categorias usadas por produtos não podem ser excluídas; nesse caso, inative a categoria na sua ficha.`,
         }}
         bulk={{
-          title: "Eliminar categorias selecionadas?",
-          confirmLabel: "Eliminar selecionadas",
+          title: "Excluir categorias selecionadas?",
+          confirmLabel: "Excluir selecionadas",
           description: (count) => (
             <p>
               Serão processadas {count} categorias. As que estiverem associadas a produtos não serão
-              eliminadas e continuarão selecionadas para que possa inativá-las na respetiva ficha.
+              excluídas e continuarão selecionadas para que possa inativá-las na respectiva ficha.
             </p>
           ),
         }}

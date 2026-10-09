@@ -93,7 +93,7 @@ export function OrderEditor({
         { ...values, id: order.id, version: order.version },
         (data) => updateOrder({ data }),
         async () => {
-          toast.success("Rascunho guardado.");
+          toast.success("Rascunho salvo.");
           setDirty(false);
           await router.invalidate();
         },
@@ -158,7 +158,7 @@ export function OrderEditor({
       <div className="flex justify-end">
         <Button type="submit" disabled={disabled}>
           <Save aria-hidden="true" />
-          {disabled ? "A guardar…" : order ? "Guardar rascunho" : "Criar rascunho"}
+          {disabled ? "Salvando…" : order ? "Salvar rascunho" : "Criar rascunho"}
         </Button>
       </div>
     </form>

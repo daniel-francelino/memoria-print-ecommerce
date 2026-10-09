@@ -118,7 +118,7 @@ export const consumeSchema = z.object({
   stockItemId: id,
   quantity: z
     .number({ invalid_type_error: "Indique a quantidade." })
-    .positive("A quantidade tem de ser superior a zero."),
+    .positive("A quantidade precisa ser superior a zero."),
   idempotencyKey: z.string().min(8).max(80),
 });
 

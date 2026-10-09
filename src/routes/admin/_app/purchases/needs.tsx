@@ -228,7 +228,7 @@ function NeedRow({ need }: { need: Need }) {
             ? `Disponível ${formatQuantity(need.available, unit)} · mínimo ${formatQuantity(need.minQuantity, unit)}${
                 need.incoming > 0 ? ` · a chegar ${formatQuantity(need.incoming, unit)}` : ""
               }`
-            : "Sem contagem de stock"}
+            : "Sem contagem de estoque"}
         </p>
       </div>
       <div className="flex items-center gap-3 text-foreground">
@@ -242,7 +242,7 @@ function NeedRow({ need }: { need: Need }) {
         </span>
         {need.flaggedAt && canFlag ? (
           <IconButton
-            label={`Já não preciso de comprar ${need.name}`}
+            label={`Não preciso mais comprar ${need.name}`}
             icon={X}
             disabled={busy}
             onClick={() => void clearFlag()}

@@ -67,7 +67,7 @@ export function rowActionsFor<T>({
       ? [
           {
             id: "delete",
-            label: "Eliminar",
+            label: "Excluir",
             icon: Trash2,
             destructive: true,
             onSelect: onDelete,

@@ -82,7 +82,7 @@ export function ProductGalleryField({
       {images.length === 0 ? (
         <p className="rounded-lg border border-dashed border-border px-4 py-5 text-sm text-muted-foreground">
           Este produto ainda não tem imagens.
-          {canEdit && !canPick ? " O seu perfil não inclui a biblioteca multimédia." : ""}
+          {canEdit && !canPick ? " O seu perfil não inclui a biblioteca de mídia." : ""}
         </p>
       ) : (
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
@@ -188,7 +188,7 @@ function GalleryTile({
             ) : null}
             <IconButton
               variant="secondary"
-              label="Retirar imagem"
+              label="Remover imagem"
               icon={Trash2}
               destructive
               disabled={locked}
