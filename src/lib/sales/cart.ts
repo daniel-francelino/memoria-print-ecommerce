@@ -1,4 +1,4 @@
-import { centsToEurosInput, parseEurosToCents } from "@/lib/format";
+import { centsToEurosInput, maskMoney, maskQuantity, parseEurosToCents } from "@/lib/format";
 import type { ValueOf } from "@/lib/enums";
 
 import type { SaleCatalogVariant } from "./types";
@@ -21,6 +21,15 @@ export const newCartLine = (variant: SaleCatalogVariant): CartLine => ({
 export const linePriceCents = (line: CartLine) => {
   const price = parseEurosToCents(line.price);
   return typeof price === "number" ? price : line.priceCents;
+};
+
+/** Discount in euros: the same "bank app" mask as every money field; empty stays empty. */
+export const maskDiscountAmount = maskMoney;
+
+/** Discount in percent: digits with up to two decimals, never above 100. */
+export const maskDiscountPercent = (typed: string) => {
+  const masked = maskQuantity(typed, 2);
+  return Number(masked.replace(",", ".")) > 100 ? "100" : masked;
 };
 
 export function cartTotals(cart: CartLine[], kind: DiscountKind, discount: string) {

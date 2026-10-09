@@ -1,3 +1,5 @@
+import { Minus, Plus, Trash2 } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { CartLine } from "@/lib/sales/cart";
@@ -27,7 +29,7 @@ export function SaleCartLine({
           aria-label="Menos uma unidade"
           onClick={() => onQuantity(line.quantity - 1)}
         >
-          −
+          <Minus aria-hidden="true" />
         </Button>
         <span className="w-8 text-center text-base" aria-live="polite">
           {line.quantity}
@@ -39,17 +41,18 @@ export function SaleCartLine({
           aria-label="Mais uma unidade"
           onClick={() => onQuantity(line.quantity + 1)}
         >
-          +
+          <Plus aria-hidden="true" />
         </Button>
         <Input
           aria-label={`Preço de ${line.label}`}
           className="w-24"
-          inputMode="decimal"
+          inputMode="numeric"
           disabled={!canPrice}
           value={line.price}
           onChange={(event) => onPrice(event.target.value)}
         />
         <Button type="button" size="sm" variant="ghost" onClick={() => onQuantity(0)}>
+          <Trash2 aria-hidden="true" />
           Retirar
         </Button>
       </div>

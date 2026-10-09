@@ -63,11 +63,14 @@ export function PaymentLinesEditor({
   onChange,
   toCollectCents,
   idPrefix,
+  askTendered = true,
 }: {
   lines: DraftLine[];
   onChange: (lines: DraftLine[]) => void;
   toCollectCents: number;
   idPrefix: string;
+  /** Cash lines ask for the amount handed over, to show the change. */
+  askTendered?: boolean;
 }) {
   const update = (key: string, patch: Partial<DraftLine>) =>
     onChange(lines.map((line) => (line.key === key ? { ...line, ...patch } : line)));
@@ -118,23 +121,25 @@ export function PaymentLinesEditor({
             </div>
 
             {line.method === PaymentMethod.Cash ? (
-              <div className="space-y-1.5">
-                <Label htmlFor={`${idPrefix}-tendered-${line.key}`}>
-                  Valor entregue (€, opcional)
-                </Label>
-                <Input
-                  id={`${idPrefix}-tendered-${line.key}`}
-                  inputMode="decimal"
-                  value={line.tendered}
-                  onChange={(event) => update(line.key, { tendered: event.target.value })}
-                />
-                {change > 0 ? (
-                  <p className="text-sm text-foreground" aria-live="polite">
-                    Troco: <strong>{formatMoney(change)}</strong> (só{" "}
-                    {formatMoney(amount as number)} fica registado)
-                  </p>
-                ) : null}
-              </div>
+              askTendered ? (
+                <div className="space-y-1.5">
+                  <Label htmlFor={`${idPrefix}-tendered-${line.key}`}>
+                    Valor entregue (€, opcional)
+                  </Label>
+                  <Input
+                    id={`${idPrefix}-tendered-${line.key}`}
+                    inputMode="decimal"
+                    value={line.tendered}
+                    onChange={(event) => update(line.key, { tendered: event.target.value })}
+                  />
+                  {change > 0 ? (
+                    <p className="text-sm text-foreground" aria-live="polite">
+                      Troco: <strong>{formatMoney(change)}</strong> (só{" "}
+                      {formatMoney(amount as number)} fica registado)
+                    </p>
+                  ) : null}
+                </div>
+              ) : null
             ) : (
               <div className="space-y-2">
                 <div className="space-y-1.5">

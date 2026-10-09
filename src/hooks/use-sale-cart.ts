@@ -1,9 +1,12 @@
 import { useState } from "react";
 
+import { maskMoney } from "@/lib/format";
 import {
   DiscountKind,
   MAX_LINE_QUANTITY,
   cartTotals,
+  maskDiscountAmount,
+  maskDiscountPercent,
   newCartLine,
   type CartLine,
 } from "@/lib/sales/cart";
@@ -13,7 +16,7 @@ import type { SaleCatalogVariant } from "@/lib/sales/types";
 export function useSaleCart() {
   const [lines, setLines] = useState<CartLine[]>([]);
   const [discountKind, setDiscountKind] = useState<DiscountKind>(DiscountKind.Percent);
-  const [discount, setDiscount] = useState("");
+  const [discount, setDiscountText] = useState("");
 
   const totals = cartTotals(lines, discountKind, discount);
 
@@ -21,8 +24,17 @@ export function useSaleCart() {
     lines,
     discountKind,
     discount,
-    setDiscountKind,
-    setDiscount,
+    // A percentage and an amount are different things: changing the kind starts the field over.
+    setDiscountKind: (kind: DiscountKind) => {
+      setDiscountKind(kind);
+      setDiscountText("");
+    },
+    setDiscount: (typed: string) =>
+      setDiscountText((previous) =>
+        discountKind === DiscountKind.Amount
+          ? maskDiscountAmount(typed, previous)
+          : maskDiscountPercent(typed),
+      ),
     ...totals,
     inCart: Object.fromEntries(lines.map((line) => [line.id, line.quantity])),
     add: (variant: SaleCatalogVariant) =>
@@ -44,11 +56,15 @@ export function useSaleCart() {
               line.id === id ? { ...line, quantity: Math.min(quantity, MAX_LINE_QUANTITY) } : line,
             ),
       ),
-    setPrice: (id: string, price: string) =>
-      setLines((current) => current.map((line) => (line.id === id ? { ...line, price } : line))),
+    setPrice: (id: string, typed: string) =>
+      setLines((current) =>
+        current.map((line) =>
+          line.id === id ? { ...line, price: maskMoney(typed, line.price) } : line,
+        ),
+      ),
     clear: () => {
       setLines([]);
-      setDiscount("");
+      setDiscountText("");
     },
   };
 }

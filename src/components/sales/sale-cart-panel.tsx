@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { CheckCheck, HandCoins, X } from "lucide-react";
 
 import { FormError } from "@/components/admin/auth-shell";
 import { TextAreaField } from "@/components/admin/form-fields";
@@ -28,7 +29,8 @@ function Discount({ cart }: { cart: SaleCart }) {
         <Label htmlFor="sale-discount">Desconto</Label>
         <Input
           id="sale-discount"
-          inputMode="decimal"
+          inputMode={cart.discountKind === DiscountKind.Amount ? "numeric" : "decimal"}
+          placeholder={cart.discountKind === DiscountKind.Amount ? "0,00" : "0"}
           value={cart.discount}
           onChange={(event) => cart.setDiscount(event.target.value)}
         />
@@ -74,6 +76,7 @@ function Payments({ cart, checkout }: { cart: SaleCart; checkout: SaleCheckout }
   if (checkout.payments.length === 0) {
     return (
       <Button type="button" variant="outline" className="w-full" onClick={checkout.startPayment}>
+        <HandCoins aria-hidden="true" />
         Receber agora
       </Button>
     );
@@ -85,8 +88,10 @@ function Payments({ cart, checkout }: { cart: SaleCart; checkout: SaleCheckout }
         onChange={checkout.setPayments}
         toCollectCents={cart.total}
         idPrefix="pos"
+        askTendered={false}
       />
       <Button type="button" variant="ghost" size="sm" onClick={() => checkout.setPayments([])}>
+        <X aria-hidden="true" />
         Não receber agora
       </Button>
     </div>
@@ -181,6 +186,7 @@ export function SaleCartPanel({ cart, checkout }: { cart: SaleCart; checkout: Sa
         disabled={checkout.busy || !filled}
         onClick={() => void checkout.confirm()}
       >
+        <CheckCheck aria-hidden="true" />
         {checkout.busy ? "A concluir…" : "Concluir venda"}
       </Button>
     </aside>
