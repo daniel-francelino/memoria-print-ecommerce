@@ -38,24 +38,26 @@ function SaleCatalogItem({
   const none = variant.available <= 0;
   const title = `${variant.productName} · ${variant.label}`;
   return (
-    <li className="flex items-stretch gap-3 rounded-xl border border-border bg-background p-2">
+    <li className="relative flex items-stretch gap-3 rounded-xl border border-border bg-background p-2">
       <ZoomableThumb url={thumb} title={title} className="size-16 rounded-lg" />
       <button
         type="button"
         disabled={none}
         onClick={() => onAdd(variant)}
-        className="flex min-h-16 min-w-0 flex-1 items-center justify-between gap-2 rounded-lg px-1 text-left text-sm transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+        className="flex min-h-16 min-w-0 flex-1 items-stretch justify-between gap-2 rounded-lg px-1 text-left text-sm transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
       >
-        <span className="min-w-0">
+        <span className="min-w-0 self-center pr-8">
           <span className="block font-medium text-foreground">{title}</span>
-          <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+          <span className="mt-1 block text-xs text-muted-foreground">
             {variant.sku}
-            <SaleStockBadge available={variant.available} />
-            {inCart ? `no carrinho ${inCart}` : null}
+            {inCart ? ` · no carrinho ${inCart}` : null}
           </span>
         </span>
-        <span className="shrink-0 text-foreground">{formatMoney(variant.priceCents)}</span>
+        <span className="shrink-0 self-end text-foreground">{formatMoney(variant.priceCents)}</span>
       </button>
+      <span className="absolute right-2 top-2">
+        <SaleStockBadge available={variant.available} />
+      </span>
     </li>
   );
 }

@@ -16,6 +16,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Label } from "@/components/ui/label";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { can } from "@/lib/auth/actions";
@@ -157,10 +158,23 @@ export function CustomerPicker({
             <span className="text-muted-foreground">Nenhum cliente escolhido</span>
           )}
         </span>
-        <Button type="button" variant="outline" disabled={disabled} onClick={() => setOpen(true)}>
-          {value ? <Pencil aria-hidden="true" /> : <UserSearch aria-hidden="true" />}
-          {value ? "Alterar" : "Escolher cliente"}
-        </Button>
+        <TooltipProvider delayDuration={150}>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                size="icon"
+                variant="outline"
+                disabled={disabled}
+                aria-label={value ? "Alterar cliente" : "Escolher cliente"}
+                onClick={() => setOpen(true)}
+              >
+                {value ? <Pencil aria-hidden="true" /> : <UserSearch aria-hidden="true" />}
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>{value ? "Alterar cliente" : "Escolher cliente"}</TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
         {optional && value ? (
           <Button type="button" variant="ghost" disabled={disabled} onClick={() => onChange(null)}>
             <X aria-hidden="true" />
