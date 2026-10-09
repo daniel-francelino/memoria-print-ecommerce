@@ -1,11 +1,13 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
-import { Tent } from "lucide-react";
+import { Ban, CircleCheck, Tent } from "lucide-react";
+import { useState } from "react";
 
 import { DataTable } from "@/components/admin/data-table";
 import { DeleteRecordDialogs } from "@/components/admin/delete-record-dialogs";
 import { EditorSheet } from "@/components/admin/editor-sheet";
 import { FocusChip } from "@/components/admin/focus-chip";
+import { ListFilters } from "@/components/admin/list-filters";
 import { ListHeaderActions } from "@/components/admin/list-header-actions";
 import { ListToolbar } from "@/components/admin/list-content";
 import { PageHeader } from "@/components/admin/page-header";
@@ -18,6 +20,11 @@ import {
   type FairTab,
 } from "@/components/fairs/fair-columns";
 import { FairForm } from "@/components/fairs/fair-form";
+import {
+  FairCancelDialog,
+  FairConfirmDialog,
+  type FairRef,
+} from "@/components/fairs/fair-list-dialogs";
 import { useDeleteRecords } from "@/hooks/use-delete-records";
 import { useEditorSheet } from "@/hooks/use-editor-sheet";
 import { useListState } from "@/hooks/use-list-state";
@@ -27,7 +34,14 @@ import { adminHead } from "@/lib/auth/head";
 import { useAuth } from "@/lib/auth/use-auth";
 import { fairFocusLabels, fairFocusSchema, type FairFocus } from "@/lib/dashboard/focus";
 import { deleteFair, listFairs } from "@/lib/fairs/fairs.functions";
-import type { FairListItem } from "@/lib/fairs/types";
+import {
+  fairKindLabels,
+  fairTitle,
+  FairStatus,
+  type FairKind,
+  type FairListItem,
+} from "@/lib/fairs/types";
+import { sortRequest } from "@/lib/list-sort";
 import { listTableProps, rowActionsFor } from "@/lib/list-table";
 import { listAssignees } from "@/lib/orders/orders.functions";
 import { ALL } from "@/lib/enums";
@@ -45,12 +59,14 @@ export const Route = createFileRoute("/admin/_app/fairs/")({
 
 function FairsPage() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const auth = useAuth();
   const canDelete = can(auth, "fairs.delete");
 
   const navigate = useNavigate({ from: Route.fullPath });
   const { focus } = Route.useSearch();
   const list = useListState<FairTab>(focus === "balance" ? "held" : "active");
+  const [kind, setKind] = useState<FairKind | typeof ALL>(ALL);
   // A new fair opens its own page, where the rest of the preparation is done.
   const sheet = useEditorSheet<FairListItem>(["fairs"], {
     onCreated: (id) => router.navigate({ to: "/admin/fairs/$fairId", params: { fairId: id } }),
@@ -62,7 +78,7 @@ function FairsPage() {
   });
 
   const query = useQuery({
-    queryKey: ["fairs", list.status, focus, list.debouncedSearch, list.page],
+    queryKey: ["fairs", list.status, focus, kind, list.debouncedSearch, list.page, list.sort],
     queryFn: () =>
       listFairs({
         data: {
@@ -72,6 +88,8 @@ function FairsPage() {
           search: list.debouncedSearch || undefined,
           includeArchived: list.status === ALL,
           ...(focus ? { focus } : {}),
+          ...(kind !== ALL ? { kind } : {}),
+          ...sortRequest(list.sort),
         },
       }),
     placeholderData: keepPreviousData,
@@ -90,6 +108,47 @@ function FairsPage() {
         `${count} feira(s) não eliminada(s). Só se eliminam edições sem vendas, encomendas, despesas nem movimentos.`,
     },
   });
+
+  // Confirm (still being evaluated or applied for) and cancel (not finished yet), as on the page.
+  const [confirming, setConfirming] = useState<FairRef | null>(null);
+  const [cancelling, setCancelling] = useState<FairRef | null>(null);
+  const canUpdate = can(auth, "fairs.update");
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ["fairs"] });
+  const baseActions = rowActionsFor<FairListItem>({
+    onEdit: canUpdate
+      ? (fair) => void router.navigate({ to: "/admin/fairs/$fairId", params: { fairId: fair.id } })
+      : undefined,
+    onDelete: canDelete ? records.setRemoving : undefined,
+    deleteBlockedReason: fairDeleteBlock,
+  });
+  const actions = (fair: FairListItem) => {
+    const ref = { id: fair.id, title: fairTitle(fair) };
+    const open = fair.status === FairStatus.Evaluating || fair.status === FairStatus.Applied;
+    return [
+      ...(baseActions?.(fair) ?? []),
+      ...(canUpdate && open
+        ? [
+            {
+              id: "confirm",
+              label: "Confirmar",
+              icon: CircleCheck,
+              onSelect: () => setConfirming(ref),
+            },
+          ]
+        : []),
+      ...(canDelete && (open || fair.status === FairStatus.Confirmed)
+        ? [
+            {
+              id: "cancel",
+              label: "Cancelar",
+              icon: Ban,
+              destructive: true,
+              onSelect: () => setCancelling(ref),
+            },
+          ]
+        : []),
+    ];
+  };
 
   return (
     <div className="space-y-6">
@@ -124,6 +183,29 @@ function FairsPage() {
         search={list.search}
         onSearchChange={list.setSearch}
         placeholder="Pesquisar por nome, edição ou local"
+        extra={
+          <ListFilters
+            groups={[
+              {
+                id: "kind",
+                label: "Tipo",
+                value: kind,
+                defaultValue: ALL,
+                options: [
+                  { value: ALL, label: "Todos os tipos" },
+                  ...(Object.keys(fairKindLabels) as FairKind[]).map((item) => ({
+                    value: item,
+                    label: fairKindLabels[item],
+                  })),
+                ],
+                onChange: (value) => {
+                  setKind(value as FairKind | typeof ALL);
+                  list.setPage(1);
+                },
+              },
+            ]}
+          />
+        }
       />
 
       <DataTable
@@ -133,14 +215,7 @@ function FairsPage() {
         columns={fairColumns}
         rowKey={(fair) => fair.id}
         rowLabel={(fair) => fair.name}
-        actions={rowActionsFor<FairListItem>({
-          onEdit: can(auth, "fairs.update")
-            ? (fair) =>
-                void router.navigate({ to: "/admin/fairs/$fairId", params: { fairId: fair.id } })
-            : undefined,
-          onDelete: canDelete ? records.setRemoving : undefined,
-          deleteBlockedReason: fairDeleteBlock,
-        })}
+        actions={actions}
         selection={
           canDelete
             ? {
@@ -181,6 +256,9 @@ function FairsPage() {
           />
         ) : null}
       </EditorSheet>
+
+      <FairConfirmDialog fair={confirming} onClose={() => setConfirming(null)} onDone={refresh} />
+      <FairCancelDialog fair={cancelling} onClose={() => setCancelling(null)} onDone={refresh} />
 
       <DeleteRecordDialogs
         records={records}

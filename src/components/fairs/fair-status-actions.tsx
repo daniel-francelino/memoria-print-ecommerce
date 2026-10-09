@@ -2,6 +2,7 @@ import { useRouter } from "@tanstack/react-router";
 import {
   Archive,
   ArchiveRestore,
+  ArrowLeft,
   Ban,
   CalendarCheck,
   CircleCheck,
@@ -9,6 +10,7 @@ import {
   Copy,
   Send,
   Trash2,
+  X,
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -231,7 +233,12 @@ export function FairStatusActions({ fair }: { fair: FairDetail }) {
           </DialogHeader>
           <TextAreaField
             id="fair-reason"
-            label={`Motivo${cancelling === "rejected" ? " (opcional)" : ""}`}
+            label="Motivo"
+            tip={
+              cancelling === "rejected"
+                ? { label: "Sobre o motivo", content: "Opcional: o que a organização respondeu." }
+                : undefined
+            }
             rows={3}
             maxLength={300}
             value={reason}
@@ -246,6 +253,7 @@ export function FairStatusActions({ fair }: { fair: FairDetail }) {
               disabled={action.busy}
               onClick={() => setCancelling(null)}
             >
+              <ArrowLeft aria-hidden="true" />
               Voltar
             </Button>
             <Button
@@ -254,6 +262,7 @@ export function FairStatusActions({ fair }: { fair: FairDetail }) {
               disabled={action.busy}
               onClick={() => void confirmClosing()}
             >
+              <Ban aria-hidden="true" />
               Confirmar
             </Button>
           </DialogFooter>
@@ -302,10 +311,12 @@ export function FairStatusActions({ fair }: { fair: FairDetail }) {
               disabled={duplicateBusy}
               onClick={() => setDuplicating(false)}
             >
+              <X aria-hidden="true" />
               Cancelar
             </Button>
             <Button type="button" disabled={duplicateBusy} onClick={() => void submitDuplicate()}>
-              {duplicateBusy ? "A duplicar…" : "Duplicar"}
+              <Copy aria-hidden="true" />
+              {duplicateBusy ? "Duplicando…" : "Duplicar"}
             </Button>
           </DialogFooter>
         </DialogContent>

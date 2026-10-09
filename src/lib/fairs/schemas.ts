@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { fairFocusSchema } from "@/lib/dashboard/focus";
 import { FairKind, FairStatus } from "@/lib/fairs/types";
+import { sortParams } from "@/lib/list-sort";
 
 const id = z.string().uuid();
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use uma data válida.");
@@ -20,6 +21,8 @@ export const listFairsSchema = z.object({
   status: z.enum(["active", "held", "closed", "all"]),
   includeArchived: z.boolean().optional(),
   focus: fairFocusSchema.optional(),
+  kind: z.nativeEnum(FairKind).optional(),
+  ...sortParams,
 });
 
 export const fairIdSchema = z.object({ id });

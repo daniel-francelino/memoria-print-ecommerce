@@ -1,10 +1,22 @@
 import { createFileRoute } from "@tanstack/react-router";
+import {
+  Boxes,
+  ClipboardList,
+  ListChecks,
+  Scale,
+  ShoppingBag,
+  type LucideIcon,
+} from "lucide-react";
 import { useState } from "react";
 
 import { PageHeader } from "@/components/admin/page-header";
 import { RecordUnavailable } from "@/components/admin/record-unavailable";
 import { PageSkeleton } from "@/components/admin/skeletons";
-import { FairStatusBadge } from "@/components/fairs/fair-status-badge";
+import {
+  ArchivedBadge,
+  BalancePendingBadge,
+  FairStatusBadge,
+} from "@/components/fairs/fair-status-badge";
 import { FairForm } from "@/components/fairs/fair-form";
 import { FairStatusActions } from "@/components/fairs/fair-status-actions";
 import {
@@ -15,7 +27,6 @@ import {
   FairStock,
   FairTasks,
 } from "@/components/fairs/fair-panels";
-import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
@@ -41,9 +52,16 @@ type Tab = "summary" | "prep" | "stock" | "activity" | "balance";
 const tabLabels: Record<Tab, string> = {
   summary: "Resumo",
   prep: "Preparação",
-  stock: "Stock",
+  stock: "Estoque",
   activity: "Vendas e encomendas",
   balance: "Balanço",
+};
+const tabIcons: Record<Tab, LucideIcon> = {
+  summary: ClipboardList,
+  prep: ListChecks,
+  stock: Boxes,
+  activity: ShoppingBag,
+  balance: Scale,
 };
 
 function FairPage() {
@@ -84,9 +102,9 @@ function FairPage() {
         actions={
           <>
             {fair.status === FairStatus.Held && !fair.balanceClosedAt ? (
-              <Badge variant="secondary">Balanço pendente</Badge>
+              <BalancePendingBadge />
             ) : null}
-            {fair.archived ? <Badge variant="outline">Arquivada</Badge> : null}
+            {fair.archived ? <ArchivedBadge /> : null}
             <FairStatusBadge status={fair.status} />
             <FairStatusActions fair={fair} />
           </>
@@ -95,11 +113,15 @@ function FairPage() {
 
       <Tabs value={tab} onValueChange={(value) => setTab(value as Tab)}>
         <TabsList className="h-auto flex-wrap justify-start" aria-label="Áreas da feira">
-          {tabs.map((key) => (
-            <TabsTrigger key={key} value={key}>
-              {tabLabels[key]}
-            </TabsTrigger>
-          ))}
+          {tabs.map((key) => {
+            const Icon = tabIcons[key];
+            return (
+              <TabsTrigger key={key} value={key} className="gap-1.5">
+                <Icon className="size-3.5" aria-hidden="true" />
+                {tabLabels[key]}
+              </TabsTrigger>
+            );
+          })}
         </TabsList>
       </Tabs>
 

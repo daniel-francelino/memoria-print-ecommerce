@@ -60,7 +60,6 @@ export function OrderLineCard({
         <MoneyField
           id={`line-price-${line.key}`}
           label="Preço unitário (€)"
-          hint={canPrice ? "Pode ajustar o preço." : "Preço do catálogo."}
           disabled={!canPrice}
           value={line.price}
           onValueChange={(price) => onChange({ price })}
@@ -68,7 +67,6 @@ export function OrderLineCard({
         <MoneyField
           id={`line-discount-${line.key}`}
           label="Desconto (€)"
-          hint={canDiscount ? "Do total da linha." : "Sem permissão para descontos."}
           disabled={!canDiscount}
           value={line.discount}
           onValueChange={(discount) => onChange({ discount })}

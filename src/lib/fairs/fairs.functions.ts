@@ -2,7 +2,15 @@ import { createServerFn } from "@tanstack/react-start";
 
 import { focusIds } from "@/lib/dashboard/focus";
 import { requireActionServer } from "@/lib/auth/server-guards";
-import { cleanSearch, denied, fail, rangeOf, type Page, type Result } from "@/lib/server-utils";
+import {
+  applySort,
+  cleanSearch,
+  denied,
+  fail,
+  rangeOf,
+  type Page,
+  type Result,
+} from "@/lib/server-utils";
 
 import {
   budgetIdSchema,
@@ -74,10 +82,14 @@ export const listFairs = createServerFn({ method: "GET" })
     let query = caller.supabase
       .from("fairs")
       .select(LIST_SELECT, { count: "exact" })
-      .order("starts_on", { ascending: false, nullsFirst: true })
-      .order("created_at", { ascending: false })
       .range(from, to);
 
+    // The sort the person chose, then the usual order (newest edition first) for ties.
+    query = applySort(query, data, { name: "name", dates: "starts_on", status: "status" })
+      .order("starts_on", { ascending: false, nullsFirst: true })
+      .order("created_at", { ascending: false });
+
+    if (data.kind) query = query.eq("kind", data.kind);
     if (!data.includeArchived) query = query.eq("archived", false);
     if (data.status === "active")
       query = query.in("status", ["evaluating", "applied", "confirmed"]);

@@ -1,15 +1,20 @@
 import {
+  Archive,
   Ban,
   CalendarCheck,
   CircleCheck,
   CircleX,
   Hourglass,
+  Scale,
   Send,
+  Store,
+  Tag,
+  Tent,
   type LucideIcon,
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { fairStatusLabels, FairStatus } from "@/lib/fairs/types";
+import { fairKindLabels, fairStatusLabels, FairKind, FairStatus } from "@/lib/fairs/types";
 
 const statusStyles: Record<FairStatus, { icon: LucideIcon; className: string }> = {
   [FairStatus.Evaluating]: {
@@ -39,6 +44,43 @@ export function FairStatusBadge({ status }: { status: FairStatus }) {
     <Badge variant="outline" className={`gap-1.5 ${className}`}>
       <Icon className="size-3" aria-hidden="true" />
       {fairStatusLabels[status]}
+    </Badge>
+  );
+}
+
+const kindStyles: Record<FairKind, { icon: LucideIcon; className: string }> = {
+  [FairKind.Fair]: { icon: Tent, className: "border-argila/40 bg-argila/10 text-argila" },
+  [FairKind.Market]: { icon: Store, className: "border-azul/40 bg-azul/10 text-azul" },
+  [FairKind.Other]: { icon: Tag, className: "border-border bg-muted text-muted-foreground" },
+};
+
+/** What kind of event it is: a fair, a market or something else. */
+export function FairKindBadge({ kind }: { kind: FairKind }) {
+  const { icon: Icon, className } = kindStyles[kind];
+  return (
+    <Badge variant="outline" className={`gap-1.5 ${className}`}>
+      <Icon className="size-3" aria-hidden="true" />
+      {fairKindLabels[kind]}
+    </Badge>
+  );
+}
+
+/** The edition took place but its balance is not closed yet. */
+export function BalancePendingBadge() {
+  return (
+    <Badge variant="outline" className="gap-1.5 border-amarelo/50 bg-amarelo/10 text-foreground">
+      <Scale className="size-3" aria-hidden="true" />
+      Balanço pendente
+    </Badge>
+  );
+}
+
+/** The edition was archived: it stays on record but leaves the active lists. */
+export function ArchivedBadge() {
+  return (
+    <Badge variant="outline" className="gap-1.5 border-border bg-muted text-muted-foreground">
+      <Archive className="size-3" aria-hidden="true" />
+      Arquivada
     </Badge>
   );
 }

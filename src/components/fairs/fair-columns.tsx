@@ -1,11 +1,15 @@
 import { Link } from "@tanstack/react-router";
-import { Hourglass, type LucideIcon } from "lucide-react";
+import { CalendarDays, Hourglass, type LucideIcon } from "lucide-react";
 
 import type { DataTableColumn } from "@/components/admin/data-table";
 import { RecordCell } from "@/components/admin/record-cell";
-import { FairStatusBadge } from "@/components/fairs/fair-status-badge";
-import { Badge } from "@/components/ui/badge";
-import { fairKindLabels, fairTitle, type FairListItem, FairStatus } from "@/lib/fairs/types";
+import {
+  ArchivedBadge,
+  BalancePendingBadge,
+  FairKindBadge,
+  FairStatusBadge,
+} from "@/components/fairs/fair-status-badge";
+import { fairTitle, type FairListItem, FairStatus } from "@/lib/fairs/types";
 import { formatDate } from "@/lib/format";
 import { ALL } from "@/lib/enums";
 
@@ -34,14 +38,11 @@ const dates = (fair: Pick<FairListItem, "startsOn" | "endsOn">) =>
 export const fairColumns: DataTableColumn<FairListItem>[] = [
   {
     id: "name",
+    sortable: true,
     label: "Feira",
     cell: (fair) => (
       <RecordCell
-        subtitle={[
-          fairKindLabels[fair.kind],
-          fair.venueName,
-          fair.seriesName ? `série ${fair.seriesName}` : null,
-        ]
+        subtitle={[fair.venueName, fair.seriesName ? `série ${fair.seriesName}` : null]
           .filter(Boolean)
           .join(" · ")}
         truncateSubtitle
@@ -52,15 +53,26 @@ export const fairColumns: DataTableColumn<FairListItem>[] = [
       </RecordCell>
     ),
   },
-  { id: "dates", label: "Datas", cell: (fair) => dates(fair) },
+  { id: "kind", label: "Tipo", cell: (fair) => <FairKindBadge kind={fair.kind} /> },
+  {
+    id: "dates",
+    sortable: true,
+    label: "Datas",
+    cell: (fair) => (
+      <span className="flex items-center gap-1.5">
+        <CalendarDays className="size-3.5 shrink-0 text-argila" aria-hidden="true" />
+        {dates(fair)}
+      </span>
+    ),
+  },
   {
     id: "status",
     label: "Estado",
     cell: (fair) => (
       <div className="flex flex-wrap items-center gap-1.5">
         <FairStatusBadge status={fair.status} />
-        {fair.balancePending ? <Badge variant="secondary">Balanço pendente</Badge> : null}
-        {fair.archived ? <Badge variant="outline">Arquivada</Badge> : null}
+        {fair.balancePending ? <BalancePendingBadge /> : null}
+        {fair.archived ? <ArchivedBadge /> : null}
       </div>
     ),
   },

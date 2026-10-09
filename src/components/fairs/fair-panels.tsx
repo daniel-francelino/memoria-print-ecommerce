@@ -1,10 +1,35 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useRouter } from "@tanstack/react-router";
-import { useState } from "react";
+import {
+  Boxes,
+  CheckCheck,
+  CircleCheck,
+  History,
+  ListChecks,
+  PackageCheck,
+  Plus,
+  Scale,
+  ShoppingBag,
+  Truck,
+  TriangleAlert,
+  Undo2,
+  Wallet,
+  X,
+  type LucideIcon,
+} from "lucide-react";
+import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { FormError } from "@/components/admin/auth-shell";
+import { EmptyState } from "@/components/admin/empty-state";
 import { NumberField, SelectField, TextAreaField, TextField } from "@/components/admin/form-fields";
+import { InfoTip } from "@/components/admin/info-tip";
+import { ListSkeleton } from "@/components/admin/skeletons";
+import { BalancePendingBadge } from "@/components/fairs/fair-status-badge";
+import { ZoomableThumb } from "@/components/media/zoomable-thumb";
+import { OrderStatusBadge } from "@/components/orders/order-status-badge";
+import { SaleStatusBadge } from "@/components/sales/sale-status-badge";
+import type { SaleStatus } from "@/lib/sales/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -19,6 +44,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { DatePickerField } from "@/components/ui/date-picker-field";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { useVariantThumbs } from "@/hooks/use-thumbs";
 import { can } from "@/lib/auth/actions";
 import { useAuth } from "@/lib/auth/use-auth";
 import {
@@ -48,6 +74,7 @@ import {
   FairStatus,
 } from "@/lib/fairs/types";
 import { formatDate, formatDateTime, formatMoney, parseEurosToCents } from "@/lib/format";
+import { orderStatusLabels, type OrderStatus } from "@/lib/orders/types";
 import { CostState } from "@/lib/reports/types";
 
 type Outcome = { ok: true } | { ok: false; message: string };
@@ -77,21 +104,55 @@ const parseQty = (text: string) => Number(text.trim().replace(",", "."));
 
 const Section = ({
   title,
+  icon: Icon,
+  tip,
   children,
   action,
 }: {
   title: string;
-  children: React.ReactNode;
-  action?: React.ReactNode;
+  icon: LucideIcon;
+  /** An explanation that does not need a paragraph of its own. */
+  tip?: { label: string; content: ReactNode };
+  children: ReactNode;
+  action?: ReactNode;
 }) => (
   <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <h2 className="font-display text-xl text-foreground">{title}</h2>
+      <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+        <Icon className="size-5 text-argila" aria-hidden="true" />
+        {title}
+        {tip ? <InfoTip label={tip.label}>{tip.content}</InfoTip> : null}
+      </h2>
       {action}
     </div>
     {children}
   </section>
 );
+
+/** Takes a line out of a list: only an ×, named for screen readers. */
+function RemoveButton({
+  label,
+  disabled,
+  onClick,
+}: {
+  label: string;
+  disabled?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <Button
+      type="button"
+      size="icon"
+      variant="ghost"
+      aria-label={label}
+      title="Retirar"
+      disabled={disabled ?? false}
+      onClick={onClick}
+    >
+      <X aria-hidden="true" />
+    </Button>
+  );
+}
 
 export function FairTasks({
   fair,
@@ -134,12 +195,13 @@ export function FairTasks({
   }
 
   return (
-    <Section title="Tarefas e equipamento">
+    <Section title="Tarefas e equipamento" icon={ListChecks}>
       {fair.tasks.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          Sem tarefas. Use esta lista também para o equipamento de apoio (banca, expositor,
-          terminal).
-        </p>
+        <EmptyState
+          icon={ListChecks}
+          title="Nenhuma tarefa ainda"
+          description="Use a lista para o que falta fazer e também para o equipamento de apoio: banca, expositor, terminal."
+        />
       ) : (
         <ul className="space-y-1">
           {fair.tasks.map((task) => (
@@ -169,15 +231,11 @@ export function FairTasks({
                 </span>
               </label>
               {canEdit ? (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
+                <RemoveButton
+                  label={`Retirar a tarefa ${task.title}`}
                   disabled={busy}
                   onClick={() => void run(() => deleteFairTask({ data: { taskId: task.id } }))}
-                >
-                  Retirar
-                </Button>
+                />
               ) : null}
             </li>
           ))}
@@ -211,6 +269,7 @@ export function FairTasks({
             clearable
           />
           <Button type="button" disabled={busy} onClick={() => void add()}>
+            <Plus aria-hidden="true" />
             Adicionar
           </Button>
         </div>
@@ -258,13 +317,21 @@ export function FairBudget({ fair }: { fair: FairDetail }) {
   }
 
   return (
-    <Section title="Custos previstos">
-      <p className="text-xs text-muted-foreground">
-        Previsões sem efeito financeiro: uma taxa prevista só vira despesa quando for registada em
-        «Despesas».
-      </p>
+    <Section
+      title="Custos previstos"
+      icon={Wallet}
+      tip={{
+        label: "Sobre os custos previstos",
+        content:
+          "Previsões sem efeito financeiro: uma taxa prevista só vira despesa quando for registrada em «Despesas».",
+      }}
+    >
       {fair.budget.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Sem custos previstos.</p>
+        <EmptyState
+          icon={Wallet}
+          title="Nenhum custo previsto"
+          description="Acrescente a taxa de inscrição, o transporte ou o material para ver quanto a feira deve custar."
+        />
       ) : (
         <ul className="space-y-1 text-sm">
           {fair.budget.map((item) => (
@@ -276,15 +343,11 @@ export function FairBudget({ fair }: { fair: FairDetail }) {
               <span className="flex items-center gap-2 text-muted-foreground">
                 {item.amountCents === null ? "Por apurar" : formatMoney(item.amountCents)}
                 {canEdit ? (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
+                  <RemoveButton
+                    label={`Retirar o custo ${item.category}`}
                     disabled={busy}
                     onClick={() => void run(() => deleteFairBudgetItem({ data: { id: item.id } }))}
-                  >
-                    Retirar
-                  </Button>
+                  />
                 ) : null}
               </span>
             </li>
@@ -319,6 +382,7 @@ export function FairBudget({ fair }: { fair: FairDetail }) {
             onValueChange={setAmount}
           />
           <Button type="button" disabled={busy} onClick={() => void add()}>
+            <Plus aria-hidden="true" />
             Adicionar
           </Button>
           {error ? <p className="text-xs text-destructive sm:col-span-4">{error}</p> : null}
@@ -332,6 +396,9 @@ export function FairBudget({ fair }: { fair: FairDetail }) {
 export function FairStock({ fair }: { fair: FairDetail }) {
   const auth = useAuth();
   const { busy, run } = useRun();
+  const thumbs = useVariantThumbs(
+    fair.packing.flatMap((item) => (item.variantId ? [item.variantId] : [])),
+  );
   const canPlan = can(auth, "fairs.update") && !["cancelled", "rejected"].includes(fair.status);
   const canStock = can(auth, "stock.adjust");
   const [search, setSearch] = useState("");
@@ -396,16 +463,21 @@ export function FairStock({ fair }: { fair: FairDetail }) {
   }
 
   return (
-    <Section title="Stock da feira">
-      <p className="text-xs text-muted-foreground">
-        Levar artigos para a banca não reduz o stock físico: a reserva só os tira da disponibilidade
-        dos outros canais. O regresso liberta a reserva sem criar entradas.
-      </p>
-
+    <Section
+      title="Stock da feira"
+      icon={Boxes}
+      tip={{
+        label: "Sobre o stock da feira",
+        content:
+          "Levar artigos para a banca não reduz o estoque físico: a reserva só os tira da disponibilidade dos outros canais. O regresso libera a reserva sem criar entradas.",
+      }}
+    >
       {fair.packing.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          Ainda não há artigos na lista. A lista prevista não reserva stock.
-        </p>
+        <EmptyState
+          icon={Boxes}
+          title="Nenhum artigo na lista"
+          description="Acrescente o que pretende levar. A lista prevista não reserva estoque: a reserva é um passo à parte."
+        />
       ) : (
         <div className="overflow-x-auto rounded-xl border border-border">
           <table className="w-full text-left text-sm">
@@ -447,9 +519,24 @@ export function FairStock({ fair }: { fair: FairDetail }) {
                 return (
                   <tr key={item.id} className="border-t border-border">
                     <td className="px-3 py-2 text-foreground">
-                      {item.name}
-                      <span className="block text-xs text-muted-foreground">
-                        {item.isCarried ? "Levado" : item.isReserved ? "Reservado" : "Só previsto"}
+                      <span className="flex items-center gap-3">
+                        {item.variantId ? (
+                          <ZoomableThumb
+                            url={thumbs[item.variantId]}
+                            title={item.name}
+                            className="size-10 rounded-md"
+                          />
+                        ) : null}
+                        <span>
+                          {item.name}
+                          <span className="block text-xs text-muted-foreground">
+                            {item.isCarried
+                              ? "Levado"
+                              : item.isReserved
+                                ? "Reservado"
+                                : "Só previsto"}
+                          </span>
+                        </span>
                       </span>
                     </td>
                     <td className="px-3 py-2 text-right">{qty(item.planned)}</td>
@@ -470,24 +557,32 @@ export function FairStock({ fair }: { fair: FairDetail }) {
                       {!item.isCarried ? (
                         "—"
                       ) : diff === 0 ? (
-                        <Badge variant="outline">Certo</Badge>
+                        <Badge
+                          variant="outline"
+                          className="gap-1.5 border-cacto/40 bg-cacto/10 text-cacto"
+                        >
+                          <CircleCheck className="size-3" aria-hidden="true" />
+                          Certo
+                        </Badge>
                       ) : (
-                        <Badge variant="destructive">Diferença {qty(diff)}</Badge>
+                        <Badge
+                          variant="outline"
+                          className="gap-1.5 border-terracota/40 bg-terracota/10 text-terracota-escura"
+                        >
+                          <TriangleAlert className="size-3" aria-hidden="true" />
+                          Diferença {qty(diff)}
+                        </Badge>
                       )}
                     </td>
                     {canPlan && !item.isReserved ? (
                       <td className="px-3 py-2">
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="ghost"
+                        <RemoveButton
+                          label={`Retirar ${item.name} da lista`}
                           disabled={busy}
                           onClick={() =>
                             void run(() => removeFairPackingItem({ data: { packId: item.id } }))
                           }
-                        >
-                          Retirar
-                        </Button>
+                        />
                       </td>
                     ) : null}
                   </tr>
@@ -497,9 +592,15 @@ export function FairStock({ fair }: { fair: FairDetail }) {
           </table>
         </div>
       )}
-      <p className="text-xs text-muted-foreground">
-        Levado + reforços + devoluções de clientes = vendido + regresso + perdas + ainda na banca.
-      </p>
+      {fair.packing.length > 0 ? (
+        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          Como se confere a reconciliação
+          <InfoTip label="Como se confere a reconciliação">
+            Levado + reforços + devoluções de clientes = vendido + regresso + perdas + ainda na
+            banca.
+          </InfoTip>
+        </p>
+      ) : null}
 
       {conflicts ? (
         <div
@@ -523,6 +624,7 @@ export function FairStock({ fair }: { fair: FairDetail }) {
         notReserved &&
         fair.packing.length > 0 ? (
           <Button type="button" disabled={busy} onClick={() => void reserve()}>
+            <PackageCheck aria-hidden="true" />
             Reservar para a feira
           </Button>
         ) : null}
@@ -540,6 +642,7 @@ export function FairStock({ fair }: { fair: FairDetail }) {
               setError(null);
             }}
           >
+            <Truck aria-hidden="true" />
             Confirmar o que foi levado
           </Button>
         ) : null}
@@ -559,6 +662,7 @@ export function FairStock({ fair }: { fair: FairDetail }) {
               setError(null);
             }}
           >
+            <Undo2 aria-hidden="true" />
             Registar regresso e perdas
           </Button>
         ) : null}
@@ -583,6 +687,7 @@ export function FairStock({ fair }: { fair: FairDetail }) {
                   setError(null);
                 }}
               >
+                <Plus aria-hidden="true" />
                 Reforço: {item.name}
               </Button>
             ))}
@@ -596,6 +701,7 @@ export function FairStock({ fair }: { fair: FairDetail }) {
             <p className="text-sm text-foreground">
               {picked.name}{" "}
               <Button type="button" size="sm" variant="ghost" onClick={() => setPicked(null)}>
+                <X aria-hidden="true" />
                 Trocar
               </Button>
             </p>
@@ -634,6 +740,7 @@ export function FairStock({ fair }: { fair: FairDetail }) {
               onValueChange={setPlanned}
             />
             <Button type="button" disabled={busy} onClick={() => void addItem()}>
+              <Plus aria-hidden="true" />
               Acrescentar
             </Button>
           </div>
@@ -674,6 +781,7 @@ export function FairStock({ fair }: { fair: FairDetail }) {
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" disabled={busy} onClick={() => setCarry(null)}>
+              <X aria-hidden="true" />
               Cancelar
             </Button>
             <Button
@@ -701,6 +809,7 @@ export function FairStock({ fair }: { fair: FairDetail }) {
                 await run(async () => ({ ok: true }));
               }}
             >
+              <CheckCheck aria-hidden="true" />
               Confirmar
             </Button>
           </DialogFooter>
@@ -727,6 +836,7 @@ export function FairStock({ fair }: { fair: FairDetail }) {
           <FormError message={error} />
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setReinforce(null)}>
+              <X aria-hidden="true" />
               Cancelar
             </Button>
             <Button
@@ -756,6 +866,7 @@ export function FairStock({ fair }: { fair: FairDetail }) {
                 await run(async () => ({ ok: true }));
               }}
             >
+              <Plus aria-hidden="true" />
               Registar reforço
             </Button>
           </DialogFooter>
@@ -818,6 +929,7 @@ export function FairStock({ fair }: { fair: FairDetail }) {
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" disabled={busy} onClick={() => setRet(null)}>
+              <X aria-hidden="true" />
               Cancelar
             </Button>
             <Button
@@ -856,6 +968,7 @@ export function FairStock({ fair }: { fair: FairDetail }) {
                 await run(async () => ({ ok: true }));
               }}
             >
+              <Undo2 aria-hidden="true" />
               Registar
             </Button>
           </DialogFooter>
@@ -877,11 +990,13 @@ export function FairActivity({ fair }: { fair: FairDetail }) {
   return (
     <Section
       title="Vendas e encomendas"
+      icon={ShoppingBag}
       action={
         <div className="flex flex-wrap gap-2">
           {can(auth, "sales.create") && fair.status === FairStatus.Confirmed ? (
             <Button asChild size="sm">
               <Link to="/admin/sales/new" search={{ fair: fair.id }}>
+                <Plus aria-hidden="true" />
                 Nova venda
               </Link>
             </Button>
@@ -889,6 +1004,7 @@ export function FairActivity({ fair }: { fair: FairDetail }) {
           {can(auth, "orders.create") && ["confirmed", "held"].includes(fair.status) ? (
             <Button asChild size="sm" variant="outline">
               <Link to="/admin/orders/new" search={{ fair: fair.id }}>
+                <Plus aria-hidden="true" />
                 Nova encomenda
               </Link>
             </Button>
@@ -897,15 +1013,21 @@ export function FairActivity({ fair }: { fair: FairDetail }) {
       }
     >
       {!data ? (
-        <p className="text-sm text-muted-foreground">
-          {activity.data && !activity.data.ok ? activity.data.message : "A carregar…"}
-        </p>
+        activity.data && !activity.data.ok ? (
+          <p className="text-sm text-destructive">{activity.data.message}</p>
+        ) : (
+          <ListSkeleton rows={2} height="h-10" />
+        )
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1">
             <h3 className="text-sm font-medium text-foreground">Vendas ({data.sales.length})</h3>
             {data.sales.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Ainda sem vendas.</p>
+              <EmptyState
+                icon={ShoppingBag}
+                title="Ainda sem vendas"
+                description="As vendas feitas nesta edição aparecem aqui."
+              />
             ) : null}
             <ul className="space-y-1 text-sm">
               {data.sales.map((sale) => (
@@ -918,9 +1040,11 @@ export function FairActivity({ fair }: { fair: FairDetail }) {
                     <span>
                       {sale.number} · {formatDate(sale.saleDate)}
                       {sale.fromOrder ? " · de encomenda" : ""}
-                      {sale.status === "voided" ? " · anulada" : ""}
                     </span>
-                    <span className="text-muted-foreground">{formatMoney(sale.totalCents)}</span>
+                    <span className="flex items-center gap-2">
+                      <span className="text-muted-foreground">{formatMoney(sale.totalCents)}</span>
+                      <SaleStatusBadge status={sale.status as SaleStatus} />
+                    </span>
                   </Link>
                 </li>
               ))}
@@ -931,7 +1055,11 @@ export function FairActivity({ fair }: { fair: FairDetail }) {
               Encomendas captadas ({data.orders.length})
             </h3>
             {data.orders.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Ainda sem encomendas.</p>
+              <EmptyState
+                icon={ShoppingBag}
+                title="Ainda sem encomendas"
+                description="As encomendas captadas nesta edição aparecem aqui."
+              />
             ) : null}
             <ul className="space-y-1 text-sm">
               {data.orders.map((order) => (
@@ -944,7 +1072,11 @@ export function FairActivity({ fair }: { fair: FairDetail }) {
                     <span>
                       {order.number} · {order.customerName ?? "Sem cliente"}
                     </span>
-                    <span className="text-muted-foreground">{order.status}</span>
+                    {order.status in orderStatusLabels ? (
+                      <OrderStatusBadge status={order.status as OrderStatus} />
+                    ) : (
+                      <span className="text-muted-foreground">{order.status}</span>
+                    )}
                   </Link>
                 </li>
               ))}
@@ -965,7 +1097,7 @@ export function FairBalancePanel({ fair }: { fair: FairDetail }) {
     queryFn: () => getFairBalance({ data: { id: fair.id } }),
   });
 
-  if (isLoading) return <p className="text-sm text-muted-foreground">A calcular…</p>;
+  if (isLoading) return <ListSkeleton rows={3} height="h-16" />;
   if (!data?.ok)
     return (
       <p className="text-sm text-destructive">
@@ -977,17 +1109,26 @@ export function FairBalancePanel({ fair }: { fair: FairDetail }) {
   const pendingStock = fair.packing.some((item) => item.atFair > 0);
 
   return (
-    <Section title="Balanço">
+    <Section
+      title="Balanço"
+      icon={Scale}
+      {...(b.commercial
+        ? {
+            tip: {
+              label: "Sobre o balanço",
+              content: `Toda a edição, mesmo vendas registradas fora dos dias da banca. Calculado em ${formatDateTime(b.generatedAt)}; valores posteriores continuam a atualizar esta vista.`,
+            },
+          }
+        : {})}
+    >
       {!b.commercial ? (
-        <p className="text-sm text-muted-foreground">
-          Sem permissão para ver os valores comerciais desta feira.
-        </p>
+        <EmptyState
+          icon={Scale}
+          title="Sem acesso aos valores"
+          description="Sem permissão para ver os valores comerciais desta feira."
+        />
       ) : (
         <>
-          <p className="text-xs text-muted-foreground">
-            Toda a edição, mesmo vendas registadas fora dos dias da banca. Calculado em{" "}
-            {formatDateTime(b.generatedAt)}; valores posteriores continuam a atualizar esta vista.
-          </p>
           <dl className="grid gap-3 text-sm sm:grid-cols-3">
             <Fig
               label="Vendas líquidas"
@@ -1071,12 +1212,13 @@ export function FairBalancePanel({ fair }: { fair: FairDetail }) {
           {fair.status === FairStatus.Held ? (
             <div className="flex flex-wrap items-center gap-2">
               {fair.balanceClosedAt ? (
-                <Badge variant="outline">
+                <Badge variant="outline" className="gap-1.5 border-cacto/40 bg-cacto/10 text-cacto">
+                  <CircleCheck className="size-3" aria-hidden="true" />
                   Balanço concluído a {formatDate(fair.balanceClosedAt)}
                 </Badge>
               ) : (
                 <>
-                  <Badge variant="secondary">Balanço pendente</Badge>
+                  <BalancePendingBadge />
                   {can(auth, "fairs.update") ? (
                     <Button
                       type="button"
@@ -1089,6 +1231,7 @@ export function FairBalancePanel({ fair }: { fair: FairDetail }) {
                         )
                       }
                     >
+                      <CheckCheck aria-hidden="true" />
                       Concluir balanço
                     </Button>
                   ) : null}
@@ -1117,7 +1260,7 @@ function Fig({ label, value, note }: { label: string; value: string; note?: stri
 
 export function FairHistory({ fair }: { fair: FairDetail }) {
   return (
-    <Section title="Histórico">
+    <Section title="Histórico" icon={History}>
       {fair.status === FairStatus.Cancelled || fair.status === FairStatus.Rejected ? (
         <p className="text-sm text-foreground">
           {fairStatusLabels[fair.status]}

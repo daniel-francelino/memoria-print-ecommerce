@@ -1,10 +1,11 @@
 import { useRouter } from "@tanstack/react-router";
-import { Save } from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
+import { CalendarDays, MapPin, Save, Tent, Users, type LucideIcon } from "lucide-react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 
-import { Field, FormError } from "@/components/admin/auth-shell";
-import { SelectField, TextAreaField } from "@/components/admin/form-fields";
+import { FormError } from "@/components/admin/auth-shell";
+import { SelectField, TextAreaField, TextField } from "@/components/admin/form-fields";
+import { InfoTip } from "@/components/admin/info-tip";
 import { Button } from "@/components/ui/button";
 import { DatePickerField } from "@/components/ui/date-picker-field";
 import { useFormSubmit } from "@/hooks/use-form-submit";
@@ -14,6 +15,25 @@ import { saveFairSchema } from "@/lib/fairs/schemas";
 import { fairKindLabels, type FairDetail, type FairKind } from "@/lib/fairs/types";
 
 const NONE = "none";
+
+/** Title of a block of the form: an icon, the name and, when it helps, a tooltip. */
+function Legend({
+  icon: Icon,
+  tip,
+  children,
+}: {
+  icon: LucideIcon;
+  tip?: { label: string; content: ReactNode };
+  children: ReactNode;
+}) {
+  return (
+    <legend className="flex items-center gap-2 font-display text-xl text-foreground">
+      <Icon className="size-5 text-argila" aria-hidden="true" />
+      {children}
+      {tip ? <InfoTip label={tip.label}>{tip.content}</InfoTip> : null}
+    </legend>
+  );
+}
 
 /** Edition data. Creating and editing share the form; confirming a participation is a status change. */
 export function FairForm({
@@ -69,10 +89,6 @@ export function FairForm({
       setter(value);
       setDirty(true);
     };
-  const text = (value: string, set: (value: string) => void) => ({
-    value,
-    onChange: (event: { target: { value: string } }) => touch(set)(event.target.value),
-  });
 
   function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -104,7 +120,7 @@ export function FairForm({
       },
       (data) => saveFair({ data }),
       async (result) => {
-        toast.success(fair ? "Feira guardada." : "Feira criada.");
+        toast.success(fair ? "Feira salva." : "Feira criada.");
         setDirty(false);
         if (onSaved) {
           await onSaved(fair ? undefined : result.id);
@@ -128,27 +144,40 @@ export function FairForm({
       className={id ? "space-y-6" : "space-y-6 rounded-2xl border border-border bg-card p-5"}
     >
       <fieldset disabled={disabled} className="space-y-4">
-        <legend className="font-display text-xl text-foreground">Identificação</legend>
-        <Field
+        <Legend icon={Tent}>Identificação</Legend>
+        <TextField
           id="fair-name"
           label="Nome"
+          required
           maxLength={160}
           error={form.errors["name"]}
-          {...text(name, setName)}
+          value={name}
+          onValueChange={touch(setName)}
         />
         <div className="grid gap-4 sm:grid-cols-3">
-          <Field
+          <TextField
             id="fair-edition"
-            label="Edição (opcional)"
+            label="Edição"
             maxLength={80}
-            {...text(edition, setEdition)}
+            placeholder="Ex.: 2026"
+            tip={{
+              label: "Sobre a edição",
+              content:
+                "Opcional. O ano ou o número da edição, para distinguir de outras da mesma feira.",
+            }}
+            value={edition}
+            onValueChange={touch(setEdition)}
           />
-          <Field
+          <TextField
             id="fair-series"
-            label="Série (opcional)"
+            label="Série"
             maxLength={120}
-            hint="Edições com a mesma série comparam-se entre si."
-            {...text(series, setSeries)}
+            tip={{
+              label: "Sobre a série",
+              content: "Opcional. Edições com a mesma série comparam-se entre si no balanço.",
+            }}
+            value={series}
+            onValueChange={touch(setSeries)}
           />
           <SelectField
             id="fair-kind"
@@ -162,40 +191,75 @@ export function FairForm({
       </fieldset>
 
       <fieldset disabled={disabled} className="space-y-4">
-        <legend className="font-display text-xl text-foreground">Organização e local</legend>
+        <Legend icon={MapPin}>Organização e local</Legend>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field
+          <TextField
             id="fair-organizer"
             label="Organizador"
             maxLength={160}
-            {...text(organizer, setOrganizer)}
+            value={organizer}
+            onValueChange={touch(setOrganizer)}
           />
-          <Field
+          <TextField
             id="fair-contact"
-            label="Contacto"
+            label="Contato"
             maxLength={200}
-            {...text(contact, setContact)}
+            tip={{
+              label: "Sobre o contato",
+              content: "Quem fala com a organização: nome, email ou telefone.",
+            }}
+            value={contact}
+            onValueChange={touch(setContact)}
           />
         </div>
-        <Field
+        <TextField
           id="fair-signup"
-          label="Ligação de inscrição"
+          label="Link de inscrição"
+          type="text"
+          inputMode="text"
           maxLength={400}
-          {...text(signupUrl, setSignupUrl)}
+          placeholder="https://"
+          tip={{
+            label: "Sobre o link de inscrição",
+            content: "A página onde se faz a candidatura, para a ter à mão.",
+          }}
+          value={signupUrl}
+          onValueChange={(value) => touch(setSignupUrl)(value.replace(/\s/g, ""))}
         />
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field
+          <TextField
             id="fair-venue"
             label="Espaço"
             maxLength={160}
-            {...text(venueName, setVenueName)}
+            tip={{
+              label: "Sobre o espaço",
+              content: "O nome do local onde a feira acontece (pavilhão, praça, mercado).",
+            }}
+            value={venueName}
+            onValueChange={touch(setVenueName)}
           />
-          <Field id="fair-address" label="Morada" maxLength={300} {...text(address, setAddress)} />
+          <TextField
+            id="fair-address"
+            label="Endereço"
+            maxLength={300}
+            autoComplete="off"
+            value={address}
+            onValueChange={touch(setAddress)}
+          />
         </div>
       </fieldset>
 
       <fieldset disabled={disabled} className="space-y-4">
-        <legend className="font-display text-xl text-foreground">Datas</legend>
+        <Legend
+          icon={CalendarDays}
+          tip={{
+            label: "Sobre as datas",
+            content:
+              "Alterar as datas fica registrado no histórico. Para confirmar são precisos início, fim, local e responsável.",
+          }}
+        >
+          Datas
+        </Legend>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <DatePickerField
             id="fair-starts"
@@ -239,14 +303,10 @@ export function FairForm({
             disabled={disabled}
           />
         </div>
-        <p className="text-xs text-muted-foreground">
-          Alterar as datas fica registado no histórico. Para confirmar são precisos início, fim,
-          local e responsável.
-        </p>
       </fieldset>
 
       <fieldset disabled={disabled} className="space-y-4">
-        <legend className="font-display text-xl text-foreground">Equipa e condições</legend>
+        <Legend icon={Users}>Equipe e condições</Legend>
         <SelectField
           id="fair-responsible"
           label="Responsável"
@@ -259,13 +319,26 @@ export function FairForm({
           disabled={disabled}
         />
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field
+          <TextField
             id="fair-stand"
             label="Dimensão da banca"
             maxLength={120}
-            {...text(standSize, setStandSize)}
+            placeholder="Ex.: 3 x 2 m"
+            value={standSize}
+            onValueChange={touch(setStandSize)}
           />
-          <Field id="fair-power" label="Eletricidade" maxLength={120} {...text(power, setPower)} />
+          <TextField
+            id="fair-power"
+            label="Eletricidade"
+            maxLength={120}
+            tip={{
+              label: "Sobre a eletricidade",
+              content:
+                "Se a banca tem tomada, a potência disponível e se é preciso levar extensão.",
+            }}
+            value={power}
+            onValueChange={touch(setPower)}
+          />
         </div>
         <TextAreaField
           id="fair-access"
@@ -297,7 +370,11 @@ export function FairForm({
         {fair ? (
           <TextAreaField
             id="fair-final"
-            label="Notas finais (procura, artigos em falta, vale a pena voltar?)"
+            label="Notas finais"
+            tip={{
+              label: "Sobre as notas finais",
+              content: "O que ficou da edição: procura, artigos em falta e se vale a pena voltar.",
+            }}
             rows={3}
             maxLength={2000}
             value={finalNotes}
@@ -312,7 +389,7 @@ export function FairForm({
         <div className="flex justify-end">
           <Button type="submit" disabled={disabled || (!!fair && !dirty)}>
             <Save aria-hidden="true" />
-            {form.busy ? "A salvar…" : "Salvar"}
+            {form.busy ? "Salvando…" : "Salvar"}
           </Button>
         </div>
       )}
