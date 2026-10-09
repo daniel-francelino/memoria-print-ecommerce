@@ -1,10 +1,11 @@
-import { ShoppingBag } from "lucide-react";
+import { ChevronDown, ShoppingBag } from "lucide-react";
 
 import { SelectField } from "@/components/admin/form-fields";
 import { ListFilters } from "@/components/admin/list-filters";
 import { SearchableEmptyState } from "@/components/admin/searchable-empty-state";
 import { ZoomableThumb } from "@/components/media/zoomable-thumb";
 import { SaleStockBadge } from "@/components/sales/sale-stock-badge";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
@@ -198,6 +199,15 @@ export function SaleCatalog({
           </ul>
           {catalog.loadingMore ? <SaleCatalogSkeleton count={4} /> : null}
           <div ref={sentinel} aria-hidden="true" />
+          {/* The same as scrolling to the end, for who cannot scroll (keyboard, screen reader). */}
+          {catalog.hasMore && !catalog.loadingMore ? (
+            <div className="flex justify-center">
+              <Button type="button" variant="outline" size="sm" onClick={catalog.loadMore}>
+                <ChevronDown aria-hidden="true" />
+                Ver mais artigos
+              </Button>
+            </div>
+          ) : null}
         </>
       )}
     </div>
