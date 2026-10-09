@@ -2,6 +2,7 @@ import { useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { ZoomableThumb } from "@/components/media/zoomable-thumb";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,6 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useVariantThumbs } from "@/hooks/use-thumbs";
 import { can } from "@/lib/auth/actions";
 import { useAuth } from "@/lib/auth/use-auth";
 import { formatDate, formatDateTime, formatMoney } from "@/lib/format";
@@ -91,6 +93,7 @@ export function OrderLines({ order }: { order: OrderDetail }) {
     order.status !== OrderStatus.Completed &&
     order.status !== OrderStatus.Cancelled;
   const [qty, setQty] = useState<Record<string, string>>({});
+  const thumbs = useVariantThumbs(order.lines.map((line) => line.variantId));
 
   return (
     <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
@@ -104,14 +107,21 @@ export function OrderLines({ order }: { order: OrderDetail }) {
               className="space-y-2 rounded-xl border border-border bg-background p-3"
             >
               <div className="flex flex-wrap items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="text-sm font-medium text-foreground">
-                    {line.lineNo}. {line.productName} · {line.description}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {line.sku} · {line.supply === Supply.Stock ? "Em stock" : "Por encomenda"} ·{" "}
-                    {formatMoney(lineTotalCents(line))}
-                  </p>
+                <div className="flex min-w-0 items-start gap-3">
+                  <ZoomableThumb
+                    url={thumbs[line.variantId]}
+                    title={`${line.productName} · ${line.description}`}
+                    className="size-14 rounded-lg"
+                  />
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-foreground">
+                      {line.lineNo}. {line.productName} · {line.description}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {line.sku} · {line.supply === Supply.Stock ? "Em stock" : "Por encomenda"} ·{" "}
+                      {formatMoney(lineTotalCents(line))}
+                    </p>
+                  </div>
                 </div>
                 <Badge variant="outline">{stageLabels[line.stage]}</Badge>
               </div>

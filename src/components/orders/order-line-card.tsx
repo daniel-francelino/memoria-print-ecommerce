@@ -3,7 +3,9 @@ import { X } from "lucide-react";
 import { Field } from "@/components/admin/auth-shell";
 import { MoneyField, TextAreaField } from "@/components/admin/form-fields";
 import type { EditorLine } from "@/components/orders/order-editor-lines";
+import { ZoomableThumb } from "@/components/media/zoomable-thumb";
 import { Button } from "@/components/ui/button";
+import { useVariantThumbs } from "@/hooks/use-thumbs";
 import { Supply, Offer } from "@/lib/catalog/types";
 
 /** What the user may change on a line, and the form error for the lines as a whole. */
@@ -24,17 +26,21 @@ export function OrderLineCard({
   error?: string | undefined;
 }) {
   const { canPrice, canDiscount } = permissions;
+  const thumb = useVariantThumbs([line.variantId])[line.variantId];
   return (
     <li className="space-y-3 rounded-xl border border-border bg-background p-3">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="min-w-0">
-          <p className="text-sm font-medium text-foreground">{line.title}</p>
-          <p className="text-xs text-muted-foreground">
-            {line.sku} · {line.supply === Supply.Stock ? "Em stock" : "Por encomenda"}
-            {line.supply === Supply.Stock && line.available !== null
-              ? ` · disponível ${line.available}`
-              : ""}
-          </p>
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex min-w-0 items-start gap-3">
+          <ZoomableThumb url={thumb} title={line.title} className="size-14 rounded-lg" />
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-foreground">{line.title}</p>
+            <p className="text-xs text-muted-foreground">
+              {line.sku} · {line.supply === Supply.Stock ? "Em stock" : "Por encomenda"}
+              {line.supply === Supply.Stock && line.available !== null
+                ? ` · disponível ${line.available}`
+                : ""}
+            </p>
+          </div>
         </div>
         <Button
           type="button"
