@@ -1,3 +1,5 @@
+import { Plus, X } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -8,8 +10,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatMoney, parseEurosToCents } from "@/lib/format";
 import { paymentMethodLabels, PaymentMethod } from "@/lib/payments/types";
+
+/** The most payment lines one sale can be split into. */
+const MAX_LINES = 6;
 
 export type DraftLine = {
   key: string;
@@ -64,6 +70,7 @@ export function PaymentLinesEditor({
   toCollectCents,
   idPrefix,
   askTendered = true,
+  allowEmpty = false,
 }: {
   lines: DraftLine[];
   onChange: (lines: DraftLine[]) => void;
@@ -71,6 +78,8 @@ export function PaymentLinesEditor({
   idPrefix: string;
   /** Cash lines ask for the amount handed over, to show the change. */
   askTendered?: boolean;
+  /** The last line can be removed too (the caller then treats "no lines" as "not paying now"). */
+  allowEmpty?: boolean;
 }) {
   const update = (key: string, patch: Partial<DraftLine>) =>
     onChange(lines.map((line) => (line.key === key ? { ...line, ...patch } : line)));
@@ -78,6 +87,30 @@ export function PaymentLinesEditor({
 
   return (
     <div className="space-y-3">
+      {lines.length < MAX_LINES ? (
+        <div className="flex justify-end">
+          <TooltipProvider delayDuration={150}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  type="button"
+                  size="icon"
+                  variant="outline"
+                  aria-label="Dividir por outro meio"
+                  onClick={() => {
+                    const left = Math.max(toCollectCents - total, 0);
+                    onChange([...lines, newLine(left > 0 ? centsText(left) : "")]);
+                  }}
+                >
+                  <Plus aria-hidden="true" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Dividir por outro meio</TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        </div>
+      ) : null}
+
       {lines.map((line, index) => {
         const amount = parseEurosToCents(line.amount);
         const tendered = parseEurosToCents(line.tendered);
@@ -89,7 +122,7 @@ export function PaymentLinesEditor({
             ? tendered - amount
             : 0;
         return (
-          <div key={line.key} className="space-y-3 rounded-xl border border-border p-3">
+          <div key={line.key} className="relative space-y-3 rounded-xl border border-border p-3">
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor={`${idPrefix}-method-${line.key}`}>Meio</Label>
@@ -162,33 +195,20 @@ export function PaymentLinesEditor({
               </div>
             )}
 
-            {lines.length > 1 ? (
-              <Button
+            {lines.length > 1 || allowEmpty ? (
+              <button
                 type="button"
-                variant="ghost"
-                size="sm"
+                aria-label={`Retirar pagamento ${index + 1}`}
+                title="Retirar este meio de pagamento"
                 onClick={() => onChange(lines.filter((item) => item.key !== line.key))}
+                className="absolute right-1.5 top-1.5 flex size-6 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                Retirar pagamento {index + 1}
-              </Button>
+                <X className="size-4" aria-hidden="true" />
+              </button>
             ) : null}
           </div>
         );
       })}
-
-      {lines.length < 6 ? (
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => {
-            const left = Math.max(toCollectCents - total, 0);
-            onChange([...lines, newLine(left > 0 ? centsText(left) : "")]);
-          }}
-        >
-          Dividir por outro meio
-        </Button>
-      ) : null}
     </div>
   );
 }

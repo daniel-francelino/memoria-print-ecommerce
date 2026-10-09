@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { CheckCheck, HandCoins, X } from "lucide-react";
+import { CheckCheck, HandCoins } from "lucide-react";
 
 import { FormError } from "@/components/admin/auth-shell";
 import { TextAreaField } from "@/components/admin/form-fields";
@@ -81,20 +81,16 @@ function Payments({ cart, checkout }: { cart: SaleCart; checkout: SaleCheckout }
       </Button>
     );
   }
+  // Taking out every line means not receiving now: the "Receber agora" button comes back.
   return (
-    <div className="space-y-2">
-      <PaymentLinesEditor
-        lines={checkout.payments}
-        onChange={checkout.setPayments}
-        toCollectCents={cart.total}
-        idPrefix="pos"
-        askTendered={false}
-      />
-      <Button type="button" variant="ghost" size="sm" onClick={() => checkout.setPayments([])}>
-        <X aria-hidden="true" />
-        Não receber agora
-      </Button>
-    </div>
+    <PaymentLinesEditor
+      lines={checkout.payments}
+      onChange={checkout.setPayments}
+      toCollectCents={cart.total}
+      idPrefix="pos"
+      askTendered={false}
+      allowEmpty
+    />
   );
 }
 
