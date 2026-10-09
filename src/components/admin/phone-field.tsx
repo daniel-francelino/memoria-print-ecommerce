@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { CountryFlag } from "@/components/admin/country-flag";
 import { InfoTip } from "@/components/admin/info-tip";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -65,10 +66,10 @@ export function PhoneField({
             onChange({ phone: buildPhone(national, next), country: next });
           }}
         >
-          <SelectTrigger aria-label="País do telefone" className="h-11 w-[8.5rem] shrink-0 md:h-10">
+          <SelectTrigger aria-label="País do telefone" className="h-11 w-28 shrink-0 md:h-10">
             <SelectValue>
               <span className="flex items-center gap-1.5">
-                <span aria-hidden="true">{selected?.flag}</span>
+                <CountryFlag code={code} />
                 {selected?.dial}
               </span>
             </SelectValue>
@@ -77,7 +78,7 @@ export function PhoneField({
             {countries.map((item) => (
               <SelectItem key={item.code} value={item.code}>
                 <span className="flex items-center gap-2">
-                  <span aria-hidden="true">{item.flag}</span>
+                  <CountryFlag code={item.code} />
                   <span>{item.name}</span>
                   <span className="text-muted-foreground">{item.dial}</span>
                 </span>
@@ -91,7 +92,8 @@ export function PhoneField({
           type="tel"
           inputMode="tel"
           autoComplete="tel-national"
-          className={cn("h-11 md:h-10", error && "border-destructive")}
+          className={cn("h-11 min-w-0 flex-1 md:h-10", error && "border-destructive")}
+          placeholder="Número"
           value={national}
           disabled={disabled}
           aria-invalid={error ? true : undefined}

@@ -22,7 +22,6 @@ function NewCustomerPage() {
     <div className="mx-auto w-full max-w-3xl space-y-6">
       <PageHeader
         title="Novo cliente"
-        description="Só o nome é obrigatório. Se já existir alguém com o mesmo email ou telemóvel, mostramos antes de criar."
         breadcrumbs={[
           { label: "Operação" },
           { label: "Clientes", to: "/admin/customers" },

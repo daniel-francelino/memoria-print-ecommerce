@@ -184,7 +184,6 @@ function CustomersPage() {
         onClose={() => void sheet.close()}
         restoreFocus={sheet.restoreFocus}
         title="Novo cliente"
-        description="Só o nome é obrigatório. Se já existir alguém com o mesmo email ou telemóvel, mostramos antes de criar."
         formId="customer-editor-form"
         busy={sheet.formState.busy}
       >

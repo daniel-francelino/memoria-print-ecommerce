@@ -23,12 +23,7 @@ export type PhoneCountry = {
   name: string;
   /** Calling code with the plus sign: `+351`. */
   dial: string;
-  flag: string;
 };
-
-/** The flag emoji of a country: its two letters as regional indicator symbols. */
-const flagOf = (code: string) =>
-  String.fromCodePoint(...[...code].map((letter) => 0x1f1e6 + letter.charCodeAt(0) - 65));
 
 let countries: PhoneCountry[] | null = null;
 
@@ -40,7 +35,6 @@ export const phoneCountries = (): PhoneCountry[] => {
     code,
     name: names.of(code) ?? code,
     dial: `+${getCountryCallingCode(code)}`,
-    flag: flagOf(code),
   }));
   const first = FIRST_COUNTRIES.flatMap((code) => all.filter((item) => item.code === code));
   const rest = all

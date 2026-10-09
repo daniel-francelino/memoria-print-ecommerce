@@ -265,7 +265,7 @@ export function CustomerForm({
             autoComplete="off"
             onValueChange={setName}
           />
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4">
             <TextField
               id="customer-email"
               label="Email"
@@ -303,8 +303,7 @@ export function CustomerForm({
           <legend className="flex items-center gap-1.5 text-sm font-medium text-foreground">
             Endereço principal
             <InfoTip label="Sobre o endereço">
-              Opcional. Só é obrigatório para pedidos com envio, e cada pedido guarda a sua própria
-              cópia.
+              Só é obrigatório para pedidos com envio, e cada pedido guarda a sua própria cópia.
             </InfoTip>
           </legend>
           <div className="grid gap-4 sm:grid-cols-[minmax(0,12rem)_1fr]">
