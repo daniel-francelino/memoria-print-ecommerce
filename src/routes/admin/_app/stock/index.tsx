@@ -29,6 +29,7 @@ import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
 import { useAuth } from "@/lib/auth/use-auth";
 import { ALL, type All } from "@/lib/enums";
+import { sortRequest } from "@/lib/list-sort";
 import { listTableProps, rowActionsFor } from "@/lib/list-table";
 import { deleteStockItem, listStock, listStockCollections } from "@/lib/stock/stock.functions";
 import {
@@ -92,6 +93,7 @@ function StockPage() {
       collectionId,
       list.debouncedSearch,
       list.page,
+      list.sort,
     ],
     queryFn: () =>
       listStock({
@@ -103,6 +105,7 @@ function StockPage() {
           availability,
           collectionId,
           search: list.debouncedSearch || undefined,
+          ...sortRequest(list.sort),
         },
       }),
     placeholderData: keepPreviousData,

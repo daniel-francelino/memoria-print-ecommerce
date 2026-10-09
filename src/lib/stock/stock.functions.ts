@@ -2,7 +2,15 @@ import { createServerFn } from "@tanstack/react-start";
 
 import { requireActionServer } from "@/lib/auth/server-guards";
 import { ALL } from "@/lib/enums";
-import { cleanSearch, denied, fail, rangeOf, type Page, type Result } from "@/lib/server-utils";
+import {
+  applySort,
+  cleanSearch,
+  denied,
+  fail,
+  rangeOf,
+  type Page,
+  type Result,
+} from "@/lib/server-utils";
 
 import {
   createItemSchema,
@@ -52,9 +60,16 @@ export const listStock = createServerFn({ method: "GET" })
     let query = caller.supabase
       .from("stock_overview")
       .select("*", { count: "exact" })
-      .order("name")
-      .order("id")
       .range(from, to);
+
+    query = applySort(query, data, {
+      name: "name",
+      physical: "physical",
+      reserved: "reserved",
+      available: "available",
+    })
+      .order("name")
+      .order("id");
 
     if (data.kind !== ALL) query = query.eq("kind", data.kind);
     if (data.status !== ALL) query = query.eq("status", data.status);
@@ -89,7 +104,7 @@ export const listStockCollections = createServerFn({ method: "GET" }).handler(
   },
 );
 
-export const getStockItem =createServerFn({ method: "GET" })
+export const getStockItem = createServerFn({ method: "GET" })
   .validator(itemIdSchema)
   .handler(
     async ({

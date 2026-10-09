@@ -32,6 +32,7 @@ export const stockDeleteBlock = (item: Pick<StockItem, "kind">) =>
 export const stockColumns = (thumbs: Record<string, string>): DataTableColumn<StockItem>[] => [
   {
     id: "name",
+    sortable: true,
     label: "Item",
     cell: (item) => (
       <RecordCell
@@ -53,16 +54,19 @@ export const stockColumns = (thumbs: Record<string, string>): DataTableColumn<St
   },
   {
     id: "physical",
+    sortable: true,
     label: "Físico",
     cell: (item) => (item.tracked ? formatQuantity(item.physical, item.unit) : "—"),
   },
   {
     id: "reserved",
+    sortable: true,
     label: "Reservado",
     cell: (item) => (item.tracked ? formatQuantity(item.reserved, item.unit) : "—"),
   },
   {
     id: "available",
+    sortable: true,
     label: "Disponível",
     cell: (item) => (item.tracked ? formatQuantity(item.available, item.unit) : "—"),
   },
