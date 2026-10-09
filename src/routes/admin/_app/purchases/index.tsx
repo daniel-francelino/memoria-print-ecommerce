@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
-import { Ban, PackageCheck, PackageSearch, Send, ShoppingBasket } from "lucide-react";
+import { Ban, PackageCheck, Send, ShoppingBasket } from "lucide-react";
 
 import { DataTable } from "@/components/admin/data-table";
 import { FocusChip } from "@/components/admin/focus-chip";
@@ -21,7 +21,6 @@ import {
   PurchaseReceiveDialog,
   type PurchaseRef,
 } from "@/components/purchases/purchase-list-dialogs";
-import { Button } from "@/components/ui/button";
 import { useListState } from "@/hooks/use-list-state";
 import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
@@ -148,36 +147,15 @@ function PurchasesPage() {
         description="O que se pede aos fornecedores: o que está a caminho, o que chegou e o que ainda falta."
         breadcrumbs={[{ label: "Operação" }, { label: "Compras" }]}
         actions={
-          <>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => void router.navigate({ to: "/admin/purchases/needs" })}
-            >
-              <PackageSearch aria-hidden="true" />O que falta comprar
-            </Button>
-            {can(auth, "supply.manage") && can(auth, "supply.receive") ? (
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() =>
-                  void router.navigate({ to: "/admin/purchases/new", search: { received: true } })
-                }
-              >
-                <PackageCheck aria-hidden="true" />
-                Compra já feita
-              </Button>
-            ) : null}
-            <ListHeaderActions
-              createLabel="Nova compra"
-              canCreate={can(auth, "supply.manage")}
-              onCreate={() => void router.navigate({ to: "/admin/purchases/new" })}
-              canDelete={false}
-              selectedCount={0}
-              deleting={false}
-              onDeleteSelected={() => undefined}
-            />
-          </>
+          <ListHeaderActions
+            createLabel="Nova compra"
+            canCreate={can(auth, "supply.manage")}
+            onCreate={() => void router.navigate({ to: "/admin/purchases/new" })}
+            canDelete={false}
+            selectedCount={0}
+            deleting={false}
+            onDeleteSelected={() => undefined}
+          />
         }
       />
 
