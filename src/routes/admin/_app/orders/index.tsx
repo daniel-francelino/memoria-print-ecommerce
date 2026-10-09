@@ -119,7 +119,7 @@ function OrdersPage() {
         ? [
             {
               id: "confirm",
-              label: "Confirmar encomenda",
+              label: "Confirmar",
               icon: Check,
               onSelect: () => setConfirming(ref),
             },
@@ -129,7 +129,7 @@ function OrdersPage() {
         ? [
             {
               id: "cancel",
-              label: "Cancelar encomenda",
+              label: "Cancelar",
               icon: Ban,
               destructive: true,
               onSelect: () => setCancelling(ref),
