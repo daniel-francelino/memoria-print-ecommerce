@@ -1,8 +1,9 @@
 import { format } from "date-fns";
 import { pt } from "date-fns/locale/pt";
 import { CalendarDays, X } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
+import { InfoTip } from "@/components/admin/info-tip";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Label } from "@/components/ui/label";
@@ -16,6 +17,7 @@ export function DatePickerField({
   onChange,
   error,
   hint,
+  tip,
   disabled = false,
   clearable = false,
   required = false,
@@ -26,6 +28,8 @@ export function DatePickerField({
   onChange: (value: string) => void;
   error?: string | undefined;
   hint?: string | undefined;
+  /** An explanation in a tooltip beside the label, for what does not need a line of its own. */
+  tip?: { label: string; content: ReactNode } | undefined;
   disabled?: boolean;
   clearable?: boolean;
   required?: boolean;
@@ -35,14 +39,17 @@ export function DatePickerField({
 
   return (
     <div className="space-y-1.5">
-      <Label htmlFor={id}>
-        {label}
-        {required ? (
-          <span aria-hidden="true" className="ml-1 text-destructive">
-            *
-          </span>
-        ) : null}
-      </Label>
+      <div className="flex items-center gap-1.5">
+        <Label htmlFor={id}>
+          {label}
+          {required ? (
+            <span aria-hidden="true" className="ml-1 text-destructive">
+              *
+            </span>
+          ) : null}
+        </Label>
+        {tip ? <InfoTip label={tip.label}>{tip.content}</InfoTip> : null}
+      </div>
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button

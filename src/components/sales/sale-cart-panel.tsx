@@ -161,20 +161,18 @@ export function SaleCartPanel({ cart, checkout }: { cart: SaleCart; checkout: Sa
         <Payments cart={cart} checkout={checkout} />
       ) : null}
 
-      {filled && checkout.remaining > 0 ? (
-        <div className="space-y-1.5">
-          <DatePickerField
-            id="sale-due"
-            label={`Por receber ${formatMoney(checkout.remaining)} — vencimento`}
-            hint="Escolha quando espera receber o valor em falta."
-            value={checkout.dueDate}
-            onChange={checkout.setDueDate}
-            clearable
-          />
-          <p className="text-xs text-muted-foreground">
-            É preciso escolher o cliente para ficar valor por receber.
-          </p>
-        </div>
+      {filled && checkout.customer && checkout.remaining > 0 ? (
+        <DatePickerField
+          id="sale-due"
+          label={`Por receber ${formatMoney(checkout.remaining)} — vencimento`}
+          tip={{
+            label: "Sobre o vencimento",
+            content: "Escolha quando espera receber o valor em falta.",
+          }}
+          value={checkout.dueDate}
+          onChange={checkout.setDueDate}
+          clearable
+        />
       ) : null}
 
       <FormError message={checkout.error} />

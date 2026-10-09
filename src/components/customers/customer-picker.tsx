@@ -127,11 +127,9 @@ export function CustomerPicker({
   return (
     <div className="space-y-1.5">
       <Label>
-        Cliente{" "}
-        {optional ? (
-          <span className="text-muted-foreground">(opcional)</span>
-        ) : (
-          <span aria-hidden className="text-destructive">
+        Cliente
+        {optional ? null : (
+          <span aria-hidden className="ml-1 text-destructive">
             *
           </span>
         )}

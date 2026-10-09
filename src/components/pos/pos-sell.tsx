@@ -1168,7 +1168,10 @@ export function PosSell({ session }: { session: PosSession }) {
               <DatePickerField
                 id="pos-due"
                 label={`Por receber ${formatMoney(remaining)}: vencimento`}
-                hint="É preciso escolher o cliente para ficar valor por receber."
+                tip={{
+                  label: "Sobre o vencimento",
+                  content: "Escolha quando espera receber o valor em falta.",
+                }}
                 value={dueDate}
                 onChange={setDueDate}
                 clearable
