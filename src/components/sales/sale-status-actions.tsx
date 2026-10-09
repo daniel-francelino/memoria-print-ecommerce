@@ -1,5 +1,5 @@
 import { useRouter } from "@tanstack/react-router";
-import { Ban, Undo2 } from "lucide-react";
+import { ArrowLeft, Ban, Undo2, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -180,9 +180,11 @@ export function SaleStatusActions({ sale }: { sale: SaleDetail }) {
               disabled={busy}
               onClick={() => setReturning(false)}
             >
+              <X aria-hidden="true" />
               Cancelar
             </Button>
             <Button type="button" disabled={busy} onClick={() => void submitReturn()}>
+              <Undo2 aria-hidden="true" />
               {busy ? "A registar…" : "Registar devolução"}
             </Button>
           </DialogFooter>
@@ -216,6 +218,7 @@ export function SaleStatusActions({ sale }: { sale: SaleDetail }) {
               disabled={busy}
               onClick={() => setVoiding(false)}
             >
+              <ArrowLeft aria-hidden="true" />
               Voltar
             </Button>
             <Button
@@ -224,6 +227,7 @@ export function SaleStatusActions({ sale }: { sale: SaleDetail }) {
               disabled={busy}
               onClick={() => void submitVoid()}
             >
+              <Ban aria-hidden="true" />
               {busy ? "A anular…" : "Anular venda"}
             </Button>
           </DialogFooter>

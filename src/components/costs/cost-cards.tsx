@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
+import { RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -127,6 +128,7 @@ export function RefreshSaleCostsCard({ saleId }: { saleId: string }) {
         disabled={busy}
         onClick={() => void submit()}
       >
+        <RefreshCw aria-hidden="true" />
         {busy ? "A rever…" : "Rever custo"}
       </Button>
     </div>

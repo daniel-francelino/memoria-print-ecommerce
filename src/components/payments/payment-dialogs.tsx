@@ -1,3 +1,4 @@
+import { HandCoins, RotateCcw, Undo2, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -135,9 +136,11 @@ export function RegisterPaymentDialog({
             disabled={busy}
             onClick={() => onOpenChange(false)}
           >
+            <X aria-hidden="true" />
             Cancelar
           </Button>
           <Button type="button" disabled={busy} onClick={() => void submit()}>
+            <HandCoins aria-hidden="true" />
             {busy ? "A registar…" : "Registar"}
           </Button>
         </DialogFooter>
@@ -258,9 +261,11 @@ export function RefundDialog({
             disabled={busy}
             onClick={() => onOpenChange(false)}
           >
+            <X aria-hidden="true" />
             Cancelar
           </Button>
           <Button type="button" disabled={busy} onClick={() => void submit()}>
+            <Undo2 aria-hidden="true" />
             {busy ? "A registar…" : "Registar reembolso"}
           </Button>
         </DialogFooter>
@@ -333,9 +338,11 @@ export function ReverseDialog({
         <FormError message={error} />
         <DialogFooter>
           <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
+            <X aria-hidden="true" />
             Cancelar
           </Button>
           <Button type="button" variant="destructive" disabled={busy} onClick={() => void submit()}>
+            <RotateCcw aria-hidden="true" />
             {busy ? "A estornar…" : "Estornar"}
           </Button>
         </DialogFooter>

@@ -1,4 +1,5 @@
 import { useRouter } from "@tanstack/react-router";
+import { HandCoins, RotateCcw, Undo2, Wallet } from "lucide-react";
 import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -36,7 +37,10 @@ export function ReceivablePanel({
   return (
     <section className="space-y-4 rounded-2xl border border-border bg-card p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-display text-xl text-foreground">Pagamentos</h2>
+        <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+          <Wallet className="size-5 text-argila" aria-hidden="true" />
+          Pagamentos
+        </h2>
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="outline">{receivableStatusLabels[receivable.status]}</Badge>
           {receivable.overdue ? <Badge variant="destructive">Em atraso</Badge> : null}
@@ -53,11 +57,13 @@ export function ReceivablePanel({
       <div className="flex flex-wrap gap-2">
         {can(auth, "payments.register") && receivable.toCollectCents > 0 ? (
           <Button type="button" onClick={() => setPaying(true)}>
+            <HandCoins aria-hidden="true" />
             Registar pagamento
           </Button>
         ) : null}
         {can(auth, "payments.refund") && receivable.toRefundCents > 0 ? (
           <Button type="button" variant="outline" onClick={() => setRefunding(true)}>
+            <Undo2 aria-hidden="true" />
             Registar reembolso
           </Button>
         ) : null}
@@ -122,6 +128,7 @@ export function ReceivablePanel({
                       variant="ghost"
                       onClick={() => setReversing(item.id)}
                     >
+                      <RotateCcw aria-hidden="true" />
                       Estornar
                     </Button>
                   ) : null}

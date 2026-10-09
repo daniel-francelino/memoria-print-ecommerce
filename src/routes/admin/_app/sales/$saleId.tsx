@@ -1,4 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
+import { ShoppingBag, TrendingUp, Undo2 } from "lucide-react";
 
 import { PageHeader } from "@/components/admin/page-header";
 import { RecordUnavailable } from "@/components/admin/record-unavailable";
@@ -76,7 +77,10 @@ function SalePage() {
       ) : null}
 
       <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
-        <h2 className="font-display text-xl text-foreground">Linhas</h2>
+        <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+          <ShoppingBag className="size-5 text-argila" aria-hidden="true" />
+          Linhas
+        </h2>
         <SaleLines items={sale.items} />
 
         <dl className="space-y-1 text-sm">
@@ -119,7 +123,10 @@ function SalePage() {
 
       {sale.margin ? (
         <section className="rounded-2xl border border-border bg-card p-5 text-sm">
-          <h2 className="font-display text-xl text-foreground">Margem</h2>
+          <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+            <TrendingUp className="size-5 text-argila" aria-hidden="true" />
+            Margem
+          </h2>
           <p className="mt-2 text-foreground">
             Custo{" "}
             {sale.margin.costCents === null ? "por apurar" : formatMoney(sale.margin.costCents)} ·
@@ -140,7 +147,10 @@ function SalePage() {
 
       {sale.returns.length > 0 ? (
         <section className="space-y-2 rounded-2xl border border-border bg-card p-5">
-          <h2 className="font-display text-xl text-foreground">Devoluções</h2>
+          <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+            <Undo2 className="size-5 text-argila" aria-hidden="true" />
+            Devoluções
+          </h2>
           <ul className="space-y-1 text-sm">
             {sale.returns.map((item) => (
               <li key={item.id} className="flex flex-wrap justify-between gap-2">
