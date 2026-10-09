@@ -505,7 +505,7 @@ Não reescrever histórico git já publicado (Lovable). Não regenerar o logóti
 | **5 — Qualidade** | `site_redirects`, `sitemap.xml`/`robots.txt`, avisos de tom de voz, notificações de publicação, vídeo na Biblioteca | Mudar `slug` não parte ligações; sitemap só lista o publicado |
 | **6 — Extensões** | Rotas por idioma (`/pt`…) com `hreflang`; blocos genéricos e páginas novas; próximas feiras a partir do ERP; agendamento de publicações; formulário de pedido de personalizado → ERP | Cada item com o seu documento/decisão |
 
-Em todas as fases: `npm run lint` e `npm run build` limpos; texto de interface em português europeu; rotas, código e SQL em inglês; testes manuais com um role **sem** `site.publish` e outro **sem** `site.view`.
+Em todas as fases: `npm run lint` e `npm run build` limpos; texto de interface em português do Brasil; rotas, código e SQL em inglês; testes manuais com um role **sem** `site.publish` e outro **sem** `site.view`.
 
 ## 17. Fora de âmbito (por agora)
 

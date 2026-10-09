@@ -113,7 +113,7 @@ O breadcrumb da página aparece na barra superior fixa do backoffice, junto ao c
 
 As mensagens de resultado de ações passam pelo `Toaster` global (`src/components/ui/sonner.tsx`): `toast.success` usa ícone verde cacto, `toast.error` terracota, `toast.info` azul e `toast.warning` argila. A cor aparece no ícone e no contorno, mantendo os textos definidos por cada operação. As páginas não devem criar estilos ou ícones de notificação próprios.
 
-Campos de data usam `DatePickerField` (`src/components/ui/date-picker-field.tsx`) com o calendário em português europeu, apresentação `d de mês de aaaa` e valor de formulário `aaaa-mm-dd`. Campos opcionais podem expor a ação «Limpar data».
+Campos de data usam `DatePickerField` (`src/components/ui/date-picker-field.tsx`) com o calendário em português do Brasil, apresentação `d de mês de aaaa` e valor de formulário `aaaa-mm-dd`. Campos opcionais podem expor a ação «Limpar data».
 
 Nas listas de categorias e coleções, criar usa `Sheet`: `onSaved` fecha o painel e invalida a consulta; `onStateChange` permite bloquear fecho durante gravação e avisar sobre alterações por guardar. O formulário dentro de um painel não usa cartão, margem nem ações próprias. O rodapé fixo do `Sheet` contém «Cancelar» e «Salvar», ambos com ícone; «Salvar» submete o formulário através do respetivo `id`. A edição de categorias e coleções abre a respetiva ficha completa. A eliminação confirma o nome do registo e mantém as restrições do servidor.
 

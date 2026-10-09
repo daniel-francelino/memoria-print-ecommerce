@@ -156,7 +156,7 @@ Enquanto não existem dados, substituir os blocos de números por uma lista de a
 - **Frescura:** atualizar ao voltar ao separador (`refetchOnWindowFocus`) e a cada 60 s enquanto visível. Mostrar «Atualizado às 14:32» discreto. Contagens e listas partilham a mesma hora de referência da consulta.
 - **Nada de números que se contradigam:** o número de «Entregas em atraso» tem de coincidir com a lista a que leva; por isso os cartões usam **os mesmos filtros** que as listas de destino (acrescentar à lista o que falte, em vez de uma regra paralela).
 - **Dispensar e adiar:** não há. O Início reflete o estado real; adiar é do sino.
-- **Acessibilidade e marca:** `PageHeader` e componentes do layout atual; Playfair nos títulos de bloco, DM Sans no corpo, cores oficiais sem gradientes; texto acompanha sempre a cor; cartões como ligações com foco visível e nome acessível com a contagem («2 entregas em atraso»). Tom calmo, em português europeu.
+- **Acessibilidade e marca:** `PageHeader` e componentes do layout atual; Playfair nos títulos de bloco, DM Sans no corpo, cores oficiais sem gradientes; texto acompanha sempre a cor; cartões como ligações com foco visível e nome acessível com a contagem («2 entregas em atraso»). Tom calmo, em português do Brasil.
 - **Datas e moeda:** `Europe/Lisbon`, `formatDate`, `formatMoney` (cêntimos), como no resto do backoffice.
 
 ## 5. Implementação proposta

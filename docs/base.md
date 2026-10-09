@@ -1,6 +1,6 @@
 # Padrões de interface e comportamento
 
-Referência transversal. O projeto atual é de uma única marca; regras multiempresa só se aplicam se esse âmbito for introduzido explicitamente. Usar português europeu e o design system definido em AGENTS.md.
+Referência transversal. O projeto atual é de uma única marca; regras multiempresa só se aplicam se esse âmbito for introduzido explicitamente. Usar português do Brasil e o design system definido em AGENTS.md.
 
 **1. Listagens e paginação**
 

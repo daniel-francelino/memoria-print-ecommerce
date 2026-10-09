@@ -36,7 +36,7 @@ As especificações de Encomendas, Vendas, Pagamentos e Custos detalham e atuali
 Relatórios, Feiras e Calendário seguem a mesma regra: indicadores e eventos são derivados das fontes, sem novo lançamento de vendas, despesas ou datas. Os documentos específicos prevalecem sobre os resumos iniciais dos módulos 8, 10 e 11 do MVP. Exportação (módulo 9) mantém o âmbito geral anterior; estas especificações apenas definem como os respetivos dados devem ser disponibilizados quando a exportação existir.
 
 - Uma única marca nesta fase; expansão de produtos não implica um sistema multiempresa.
-- Interface em português europeu, moeda EUR, montantes guardados em cêntimos e datas apresentadas no fuso `Europe/Lisbon`.
+- Interface em português do Brasil, moeda EUR, montantes guardados em cêntimos e datas apresentadas no fuso `Europe/Lisbon`.
 - Categorias representam o objeto vendido; oferta autoral/personalizada representa a relação com a criação; modo de fornecimento distingue stock de produção por encomenda. São conceitos independentes.
 - Cada produto ativo tem pelo menos uma variação vendável, mesmo quando não tem opções. Cada variação tem um SKU único.
 - Categorias gere os tipos e os atributos; Coleções gere os agrupamentos; Produtos gere a ficha comercial; Variações gere o que se vende em concreto (SKU, preço, custo, fornecimento); Stock gere quantidades; Clientes gere a identidade e os contactos. Encomendas, Vendas e Pagamentos serão as fontes dos respetivos movimentos e históricos.

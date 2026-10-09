@@ -91,7 +91,7 @@ No momento de gerar, o sistema calcula os destinatários: **todas as contas apro
 
 Reutiliza as mesmas fontes: mostra o que está em atraso e o que vem aí, mesmo para quem desligou notificações.
 
-### Textos (propostas, português europeu)
+### Textos (propostas, português do Brasil)
 
 | Tipo | Título | Corpo |
 |---|---|---|
@@ -200,7 +200,7 @@ O cliente subscreve as alterações de `notifications` onde `user_id = auth.uid(
 | Server functions | `listNotifications`, `markRead`, `markAllRead`, `snooze`, `savePreferences` (validadas com zod; mensagens de erro em português) |
 | Preferências | Secção «Avisos» no perfil |
 
-Convenção do projeto: ficheiros, rotas, tabelas e código em inglês; só os textos visíveis em português europeu.
+Convenção do projeto: ficheiros, rotas, tabelas e código em inglês; só os textos visíveis em português do Brasil.
 
 ## 9. Plano de implementação
 

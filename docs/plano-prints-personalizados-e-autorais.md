@@ -110,6 +110,6 @@ Falta ainda decidir, quando a secção "Dois caminhos, uma memória" (secção 4
 
 ## 7. O que NÃO mudar
 
-- Cores oficiais (hex exatos), tipografia (Playfair Display / DM Sans / Caveat) e tom de voz em português europeu — já corretos e alinhados ao Brand Book.
+- Cores oficiais (hex exatos), tipografia (Playfair Display / DM Sans / Caveat) e tom de voz em português do Brasil — já corretos e alinhados ao Brand Book.
 - O logotipo (`src/assets/logo-memoria.png.asset.json`) — não regenerar.
 - A estrutura de copy "evoca → conecta → convida" para qualquer texto novo, incluindo os três passos da personalização.

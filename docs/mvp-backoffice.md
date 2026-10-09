@@ -72,7 +72,7 @@ Vêm da lista de ideias e entram logo a seguir ao MVP validado:
 - Loja online integrada / carrinho (o site continua a ser vitrine).
 - Faturação certificada e integração com a Autoridade Tributária (ver secção 10).
 - Integrações automáticas com Instagram, WhatsApp ou terminais de pagamento.
-- Multi-moeda e multi-idioma no backoffice (EUR e português europeu apenas).
+- Multi-moeda e multi-idioma no backoffice (EUR e português do Brasil apenas).
 - Aplicação nativa; PWA instalável é uma evolução prevista, sem comprovação de implementação nesta fase.
 
 ## 5. Requisitos por módulo
@@ -306,7 +306,7 @@ Notas de modelação:
 - **Dados e auth**: Supabase (Postgres, Auth, Storage, RLS).
 - **Formulários e validação**: react-hook-form + zod; dados com TanStack Query.
 - **Design**: usa o design system da marca em `src/styles.css` — cores oficiais exatas (Terracota, Azul, Verde Cacto, Amarelo, Argila, Areia), Playfair Display / DM Sans / Caveat, sem gradientes nem cinzentos puros. Backoffice é uma ferramenta de trabalho: prioriza clareza e legibilidade sobre decoração (Caveat só em detalhes pontuais).
-- **Copy** do backoffice em português europeu.
+- **Copy** do backoffice em português do Brasil.
 - **Lovable**: o repositório está ligado ao Lovable; manter a branch principal sempre funcional e não reescrever histórico já publicado.
 
 ## 12. Fases de construção

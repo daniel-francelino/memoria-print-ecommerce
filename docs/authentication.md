@@ -53,7 +53,7 @@ O modelo atual usa `profiles.role_id` e as tabelas `roles`, `actions` e `role_ac
 
 ## 5. Funcionalidades e ecrãs
 
-Todas sob `/admin`, em português europeu e com o design system da marca.
+Todas sob `/admin`, em português do Brasil e com o design system da marca.
 
 | Rota | Quem | Descrição |
 |---|---|---|
@@ -169,7 +169,7 @@ src/
     _app/profile.tsx
 ```
 
-> **Convenção do projeto:** ficheiros, rotas, identificadores, comentários e SQL em **inglês**; só os textos da interface ficam em português europeu.
+> **Convenção do projeto:** ficheiros, rotas, identificadores, comentários e SQL em **inglês**; só os textos da interface ficam em português do Brasil.
 
 ### Guards de rota
 
@@ -191,7 +191,7 @@ Aprovar, rejeitar, mudar role, suspender e reativar são **server functions** qu
 1. Validam a entrada com zod.
 2. Confirmam no servidor a ação necessária e deixam a base de dados validar a transição e o perfil atribuível (não confiar no cliente).
 3. Fazem a alteração (com o cliente do utilizador, deixando o RLS e os *triggers* validar, ou com service role apenas se necessário).
-4. Devolvem erros claros em português europeu.
+4. Devolvem erros claros em português do Brasil.
 
 ### Segurança
 
@@ -208,11 +208,11 @@ Aprovar, rejeitar, mudar role, suspender e reativar são **server functions** qu
 
 ### Emails de Auth
 
-Personalizar os modelos do Supabase (confirmação, recuperação) em português europeu e com o tom da marca, sem pressão comercial. Em produção, usar SMTP próprio (o serviço de email por defeito do Supabase tem limites baixos e não serve para produção).
+Personalizar os modelos do Supabase (confirmação, recuperação) em português do Brasil e com o tom da marca, sem pressão comercial. Em produção, usar SMTP próprio (o serviço de email por defeito do Supabase tem limites baixos e não serve para produção).
 
 ## 9. Textos dos ecrãs (propostas)
 
-Tom: calmo, direto, português europeu.
+Tom: calmo, direto, português do Brasil.
 
 | Ecrã | Texto |
 |---|---|

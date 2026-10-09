@@ -259,7 +259,7 @@ Substituição de uma venda (`replaces_sale_id`) e associação posterior de cli
 - **Layout próprio** sem barra lateral, sob o grupo `_app` (reutiliza autenticação, permissões e notificações). Pressupõe um **layout por grupo de rotas** no shell, como previsto no [CMS](cms-site.md#13-shell-multi-espaço-erp--cms--pdv).
 - O espaço PDV aparece no seletor de espaços para quem tem `pos.use`. Se a pessoa só tiver acesso ao PDV, entra diretamente nele.
 - Reutiliza `SalePos` por **extração** em componentes menores (grelha, carrinho, pagamento, confirmação) partilhados com `/admin/sales/new`, sem copiar lógica.
-- Rotas, código e SQL em inglês; texto de interface em português europeu.
+- Rotas, código e SQL em inglês; texto de interface em português do Brasil.
 
 ## 13. Modelo de dados proposto
 

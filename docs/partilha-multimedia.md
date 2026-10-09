@@ -83,7 +83,7 @@ Só entram ficheiros `editoriais` e com estado `ativo`. Arquivados ficam de fora
 - Ação **«Partilhar»** na ficha do ficheiro, no menu da pasta e na pasta virtual. Abre o diálogo com destino (resumo), validade, palavra-passe, limite, ver/descarregar e mensagem. Ao criar, mostra a ligação com «Copiar» e, se houver palavra-passe, uma nota para a enviar **por outro canal**.
 - Lista **`/admin/media/shares`** («Ligações partilhadas»): destino, estado (ativa, expira em…, expirada, revogada, protegida), último acesso, descargas, ações copiar / prolongar / revogar. Filtros e paginação no servidor, como as outras listas.
 - Selo «Partilhada» em ficheiros, pastas e pastas virtuais com ligação ativa, com tooltip a indicar quando termina.
-- Título da secção: «Partilha». Todo o texto em português europeu, tom da marca (sem «exclusivo»).
+- Título da secção: «Partilha». Todo o texto em português do Brasil, tom da marca (sem «exclusivo»).
 
 ### Página pública `/s/$token`
 

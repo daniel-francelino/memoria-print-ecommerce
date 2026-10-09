@@ -242,7 +242,7 @@ A **ficha do item de stock** passa a mostrar os seus fornecedores, o último pre
 
 ## 11. Modelo de dados proposto
 
-Nomes em inglês; interface em português europeu.
+Nomes em inglês; interface em português do Brasil.
 
 | Tabela | Conteúdo |
 |---|---|
