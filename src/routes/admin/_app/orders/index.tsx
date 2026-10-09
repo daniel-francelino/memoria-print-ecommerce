@@ -1,6 +1,6 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
-import { ClipboardList } from "lucide-react";
+import { Ban, Check, ClipboardList } from "lucide-react";
 import { useState } from "react";
 
 import { DataTable } from "@/components/admin/data-table";
@@ -16,6 +16,11 @@ import {
   type OrderTab,
 } from "@/components/orders/order-columns";
 import { FocusChip } from "@/components/admin/focus-chip";
+import {
+  OrderCancelDialog,
+  OrderConfirmDialog,
+  type OrderRef,
+} from "@/components/orders/order-list-dialogs";
 import { DateRangePicker } from "@/components/ui/date-range-picker";
 import { useListState } from "@/hooks/use-list-state";
 import { can } from "@/lib/auth/actions";
@@ -25,7 +30,7 @@ import { useAuth } from "@/lib/auth/use-auth";
 import { orderFocusLabels, orderFocusSchema, type OrderFocus } from "@/lib/dashboard/focus";
 import { listTableProps, rowActionsFor } from "@/lib/list-table";
 import { listAssignees, listOrders } from "@/lib/orders/orders.functions";
-import { channelLabels, priorityLabels, type OrderListItem } from "@/lib/orders/types";
+import { OrderStatus, channelLabels, priorityLabels, type OrderListItem } from "@/lib/orders/types";
 import { ALL } from "@/lib/enums";
 
 export const Route = createFileRoute("/admin/_app/orders/")({
@@ -42,6 +47,7 @@ export const Route = createFileRoute("/admin/_app/orders/")({
 
 function OrdersPage() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const auth = useAuth();
   const navigate = useNavigate({ from: Route.fullPath });
   const { focus } = Route.useSearch();
@@ -88,6 +94,50 @@ function OrdersPage() {
     placeholderData: keepPreviousData,
   });
   const table = listTableProps({ query, list, pageSize: ORDER_PAGE_SIZE });
+
+  // Confirm (drafts) and cancel (anything still open), for who may change the state of an order.
+  const [confirming, setConfirming] = useState<OrderRef | null>(null);
+  const [cancelling, setCancelling] = useState<OrderRef | null>(null);
+  const canConfirm = can(auth, "orders.change_status");
+  const canCancel = can(auth, "orders.cancel");
+  const refresh = async () => {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["orders"] }),
+      router.invalidate(),
+    ]);
+  };
+  const baseActions = rowActionsFor<OrderListItem>({
+    onEdit: (order) =>
+      void router.navigate({ to: "/admin/orders/$orderId", params: { orderId: order.id } }),
+  });
+  const actions = (order: OrderListItem) => {
+    const ref = { id: order.id, number: order.number };
+    const closed = order.status === OrderStatus.Completed || order.status === OrderStatus.Cancelled;
+    return [
+      ...(baseActions?.(order) ?? []),
+      ...(canConfirm && order.status === OrderStatus.Draft
+        ? [
+            {
+              id: "confirm",
+              label: "Confirmar encomenda",
+              icon: Check,
+              onSelect: () => setConfirming(ref),
+            },
+          ]
+        : []),
+      ...(canCancel && !closed
+        ? [
+            {
+              id: "cancel",
+              label: "Cancelar encomenda",
+              icon: Ban,
+              destructive: true,
+              onSelect: () => setCancelling(ref),
+            },
+          ]
+        : []),
+    ];
+  };
 
   return (
     <div className="space-y-6">
@@ -209,10 +259,7 @@ function OrdersPage() {
         columns={orderColumns}
         rowKey={(order) => order.id}
         rowLabel={(order) => order.number}
-        actions={rowActionsFor<OrderListItem>({
-          onEdit: (order) =>
-            void router.navigate({ to: "/admin/orders/$orderId", params: { orderId: order.id } }),
-        })}
+        actions={actions}
         empty={
           <SearchableEmptyState
             icon={ClipboardList}
@@ -224,6 +271,9 @@ function OrdersPage() {
           />
         }
       />
+
+      <OrderConfirmDialog order={confirming} onClose={() => setConfirming(null)} onDone={refresh} />
+      <OrderCancelDialog order={cancelling} onClose={() => setCancelling(null)} onDone={refresh} />
     </div>
   );
 }

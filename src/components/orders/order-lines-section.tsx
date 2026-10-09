@@ -1,5 +1,7 @@
+import { PackagePlus, Plus, ShoppingBag } from "lucide-react";
 import { useState } from "react";
 
+import { EmptyState } from "@/components/admin/empty-state";
 import {
   linesTotal,
   lineFromChoice,
@@ -8,6 +10,7 @@ import {
 import { OrderLineCard, type LinePermissions } from "@/components/orders/order-line-card";
 import { VariantPicker } from "@/components/orders/variant-picker";
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatMoney } from "@/lib/format";
 
 /** The articles of the order, the button to add more and the agreed total. */
@@ -28,12 +31,45 @@ export function OrderLinesSection({
 
   return (
     <fieldset disabled={disabled} className="space-y-3">
-      <legend className="font-display text-xl text-foreground">Linhas</legend>
+      <legend className="sr-only">Linhas</legend>
+      <div className="flex items-center justify-between gap-2">
+        <h2
+          className="flex items-center gap-2 font-display text-xl text-foreground"
+          aria-hidden="true"
+        >
+          <ShoppingBag className="size-5 text-argila" />
+          Linhas
+        </h2>
+        <TooltipProvider delayDuration={150}>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                size="icon"
+                variant="outline"
+                aria-label="Adicionar artigo"
+                onClick={() => setPicking(true)}
+              >
+                <Plus aria-hidden="true" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Adicionar artigo</TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+      </div>
 
       {lines.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">
-          Ainda não há linhas. Acrescente os artigos pedidos.
-        </p>
+        <EmptyState
+          icon={PackagePlus}
+          title="Nenhum artigo na encomenda"
+          description="Escolha o que o cliente pediu. Dá para pesquisar por nome ou SKU e filtrar por categoria, coleção e opções."
+          action={
+            <Button type="button" onClick={() => setPicking(true)}>
+              <Plus aria-hidden="true" />
+              Adicionar artigo
+            </Button>
+          }
+        />
       ) : (
         <ul className="space-y-3">
           {lines.map((line) => (
@@ -53,14 +89,13 @@ export function OrderLinesSection({
         </ul>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <Button type="button" variant="outline" onClick={() => setPicking(true)}>
-          Adicionar artigo
-        </Button>
-        <p className="text-sm text-foreground" aria-live="polite">
-          Total do acordo: <strong>{formatMoney(linesTotal(lines))}</strong>
-        </p>
-      </div>
+      {lines.length > 0 ? (
+        <div className="flex justify-end">
+          <p className="text-sm text-foreground" aria-live="polite">
+            Total do acordo: <strong>{formatMoney(linesTotal(lines))}</strong>
+          </p>
+        </div>
+      ) : null}
 
       <VariantPicker
         open={picking}

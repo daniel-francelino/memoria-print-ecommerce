@@ -1,4 +1,5 @@
 import { useRouter } from "@tanstack/react-router";
+import { Save } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -154,9 +155,12 @@ export function OrderEditor({
 
       <FormError message={form.error} />
 
-      <Button type="submit" disabled={disabled}>
-        {disabled ? "A guardar…" : order ? "Guardar rascunho" : "Criar rascunho"}
-      </Button>
+      <div className="flex justify-end">
+        <Button type="submit" disabled={disabled}>
+          <Save aria-hidden="true" />
+          {disabled ? "A guardar…" : order ? "Guardar rascunho" : "Criar rascunho"}
+        </Button>
+      </div>
     </form>
   );
 }

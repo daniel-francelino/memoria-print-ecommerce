@@ -1,3 +1,5 @@
+import { X } from "lucide-react";
+
 import { Field } from "@/components/admin/auth-shell";
 import { MoneyField, TextAreaField } from "@/components/admin/form-fields";
 import type { EditorLine } from "@/components/orders/order-editor-lines";
@@ -34,8 +36,15 @@ export function OrderLineCard({
               : ""}
           </p>
         </div>
-        <Button type="button" variant="ghost" size="sm" onClick={onRemove}>
-          Retirar
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-label={`Retirar ${line.title}`}
+          title="Retirar"
+          onClick={onRemove}
+        >
+          <X aria-hidden="true" />
         </Button>
       </div>
 
@@ -69,10 +78,15 @@ export function OrderLineCard({
       <div className="grid gap-3 sm:grid-cols-2">
         <TextAreaField
           id={`line-briefing-${line.key}`}
-          label={
+          label={line.offer === Offer.Custom ? "Briefing" : "Notas da linha"}
+          tip={
             line.offer === Offer.Custom
-              ? "Briefing (memória, referências, instruções)"
-              : "Notas da linha"
+              ? {
+                  label: "Sobre o briefing",
+                  content:
+                    "A memória do cliente, as referências e as instruções para criar a arte.",
+                }
+              : undefined
           }
           rows={2}
           maxLength={2000}
