@@ -17,7 +17,12 @@ import { useServerAction } from "@/hooks/use-server-action";
 import { cancelOrder, confirmOrder } from "@/lib/orders/orders.functions";
 
 /** The order a dialog works on: only its id and number are needed to open it. */
-export type OrderRef = { id: string; number: string };
+export type OrderRef = {
+  id: string;
+  number: string;
+  /** The version the person saw: with it, a change made meanwhile by someone else is refused. */
+  version?: number;
+};
 
 type DialogProps = {
   /** The order to act on; `null` keeps the dialog closed. */
@@ -75,7 +80,14 @@ export function OrderCancelDialog({ order, onClose, onDone }: DialogProps) {
       return;
     }
     const ok = await action.run(
-      () => cancelOrder({ data: { id: order.id, reason: reason.trim() } }),
+      () =>
+        cancelOrder({
+          data: {
+            id: order.id,
+            reason: reason.trim(),
+            ...(order.version !== undefined ? { version: order.version } : {}),
+          },
+        }),
       { success: "Encomenda cancelada.", after: onDone },
     );
     if (ok) close();

@@ -3,6 +3,7 @@ import { Ban, CalendarClock, Check, Lock, LockOpen } from "lucide-react";
 import { useState } from "react";
 
 import { RecordActions } from "@/components/admin/record-actions";
+import { OrderCancelDialog } from "@/components/orders/order-list-dialogs";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -18,12 +19,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useServerAction } from "@/hooks/use-server-action";
 import { can } from "@/lib/auth/actions";
 import { useAuth } from "@/lib/auth/use-auth";
-import {
-  cancelOrder,
-  confirmOrder,
-  setOrderBlocked,
-  updateOrder,
-} from "@/lib/orders/orders.functions";
+import { confirmOrder, setOrderBlocked, updateOrder } from "@/lib/orders/orders.functions";
 import type { OrderDetail } from "@/lib/orders/types";
 import { OrderStatus } from "@/lib/orders/types";
 
@@ -81,18 +77,6 @@ export function OrderStatusActions({ order }: { order: OrderDetail }) {
       { success: "Prazo atualizado.", after: refresh },
     );
     if (ok) setEditing(false);
-  }
-
-  async function submitCancel() {
-    if (!reason.trim()) {
-      setFieldError("Indique o motivo.");
-      return;
-    }
-    const ok = await action.run(
-      () => cancelOrder({ data: { id: order.id, reason, version: order.version } }),
-      { success: "Encomenda cancelada.", after: refresh },
-    );
-    if (ok) setCancelling(false);
   }
 
   async function submitBlock() {
@@ -155,35 +139,11 @@ export function OrderStatusActions({ order }: { order: OrderDetail }) {
         ]}
       />
 
-      <Dialog open={cancelling} onOpenChange={(next) => !action.busy && setCancelling(next)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Cancelar {order.number}</DialogTitle>
-            <DialogDescription>
-              As reservas de stock são libertadas. O que já foi entregue mantém-se registado.
-            </DialogDescription>
-          </DialogHeader>
-          <ReasonField id="cancel-reason" value={reason} onChange={setReason} error={fieldError} />
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={action.busy}
-              onClick={() => setCancelling(false)}
-            >
-              Voltar
-            </Button>
-            <Button
-              type="button"
-              variant="destructive"
-              disabled={action.busy}
-              onClick={() => void submitCancel()}
-            >
-              {action.busy ? "A cancelar…" : "Cancelar encomenda"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <OrderCancelDialog
+        order={cancelling ? { id: order.id, number: order.number, version: order.version } : null}
+        onClose={() => setCancelling(false)}
+        onDone={refresh}
+      />
 
       <Dialog open={blocking} onOpenChange={(next) => !action.busy && setBlocking(next)}>
         <DialogContent>
