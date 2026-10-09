@@ -21,6 +21,24 @@ export type SaleVariant = {
   available: number;
 };
 
+/** A variation chosen for an attribute (size, colour…), as the sales screen filters by it. */
+export type SaleVariantOption = {
+  attributeId: string;
+  attributeName: string;
+  optionId: string;
+  optionName: string;
+};
+
+/** A sellable variation with what the sales screen needs to filter and sort like a shop. */
+export type SaleCatalogVariant = SaleVariant & {
+  productId: string;
+  categoryId: string;
+  categoryName: string;
+  collectionId: string | null;
+  collectionName: string | null;
+  options: SaleVariantOption[];
+};
+
 export type SaleListItem = {
   id: string;
   number: string;

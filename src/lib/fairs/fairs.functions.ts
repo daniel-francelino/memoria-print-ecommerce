@@ -39,6 +39,8 @@ import type {
 } from "./types";
 import { FairStatus } from "./types";
 import { Group } from "@/lib/reports/types";
+import { toSaleCatalogVariant } from "@/lib/sales/mappers";
+import type { SaleCatalogVariant } from "@/lib/sales/types";
 
 const num = (value: unknown) => Number(value ?? 0);
 const one = <T>(value: T | T[] | null): T | null =>
@@ -609,41 +611,19 @@ export const returnFairStock = createServerFn({ method: "POST" })
 /** Items on the stand that can be sold (what the edition really has). */
 export const searchFairVariants = createServerFn({ method: "GET" })
   .validator(fairVariantsSchema)
-  .handler(
-    async ({
-      data,
-    }): Promise<
-      Result<{
-        variants: {
-          id: string;
-          sku: string;
-          productName: string;
-          label: string;
-          priceCents: number;
-          available: number;
-        }[];
-      }>
-    > => {
-      const caller = await requireActionServer("sales.create");
-      if (!caller) return denied;
-      const { data: rows, error } = await caller.supabase.rpc("search_fair_variants", {
-        p_fair: data.fairId,
-        p_search: data.search ?? "",
-      });
-      if (error) return fail(error, "Não foi possível pesquisar os artigos.");
-      return {
-        ok: true,
-        variants: ((rows ?? []) as Record<string, unknown>[]).map((row) => ({
-          id: row["id"] as string,
-          sku: row["sku"] as string,
-          productName: row["product_name"] as string,
-          label: row["label"] as string,
-          priceCents: num(row["price_cents"]),
-          available: num(row["available"]),
-        })),
-      };
-    },
-  );
+  .handler(async ({ data }): Promise<Result<{ variants: SaleCatalogVariant[] }>> => {
+    const caller = await requireActionServer("sales.create");
+    if (!caller) return denied;
+    const { data: rows, error } = await caller.supabase.rpc("search_fair_variants", {
+      p_fair: data.fairId,
+      p_search: data.search ?? "",
+    });
+    if (error) return fail(error, "Não foi possível pesquisar os artigos.");
+    return {
+      ok: true,
+      variants: ((rows ?? []) as Record<string, unknown>[]).map(toSaleCatalogVariant),
+    };
+  });
 
 export const setOrderFair = createServerFn({ method: "POST" })
   .validator(orderFairSchema)

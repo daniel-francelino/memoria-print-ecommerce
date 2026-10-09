@@ -13,6 +13,7 @@ import {
   toPayloadLines,
   type DraftLine,
 } from "@/components/payments/payment-lines";
+import { SaleCatalog } from "@/components/sales/sale-catalog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DatePickerField } from "@/components/ui/date-picker-field";
@@ -33,9 +34,9 @@ import { centsToEurosInput, formatMoney, parseEurosToCents } from "@/lib/format"
 import { createSaleSchema } from "@/lib/sales/schemas";
 import { searchFairVariants } from "@/lib/fairs/fairs.functions";
 import { createSale, searchSaleVariants } from "@/lib/sales/sales.functions";
-import type { ChannelOption, SaleVariant } from "@/lib/sales/types";
+import type { ChannelOption, SaleCatalogVariant } from "@/lib/sales/types";
 
-type CartLine = SaleVariant & { quantity: number; price: string };
+type CartLine = SaleCatalogVariant & { quantity: number; price: string };
 
 const CHANNEL_KEY = "memoria.sales.channel";
 const FAIR_KEY = "memoria.sales.fair";
@@ -122,7 +123,7 @@ export function SalePos({
   const paid = linesTotal(payments);
   const remaining = Math.max(total - paid, 0);
 
-  function add(variant: SaleVariant) {
+  function add(variant: SaleCatalogVariant) {
     setLastSale(null);
     setCart((current) => {
       const existing = current.find((line) => line.id === variant.id);
@@ -264,58 +265,15 @@ export function SalePos({
           </div>
         )}
 
-        <div className="space-y-3 rounded-2xl border border-border bg-card p-4">
-          <Input
-            type="search"
-            aria-label="Pesquisar artigo"
-            placeholder="Pesquisar artigo por nome ou SKU"
-            value={search}
-            maxLength={80}
-            onChange={(event) => setSearch(event.target.value)}
-          />
-          {found && !found.ok ? <p className="text-sm text-destructive">{found.message}</p> : null}
-          <ul
-            className={
-              isFetching ? "grid gap-2 opacity-70 sm:grid-cols-2" : "grid gap-2 sm:grid-cols-2"
-            }
-          >
-            {found?.ok && found.variants.length === 0 ? (
-              <li className="col-span-full py-4 text-center text-sm text-muted-foreground">
-                Nenhum artigo encontrado. Só artigos de stock podem ser vendidos diretamente.
-              </li>
-            ) : null}
-            {found?.ok
-              ? found.variants.map((variant) => {
-                  const inCart = cart.find((line) => line.id === variant.id)?.quantity ?? 0;
-                  const none = variant.available <= 0;
-                  return (
-                    <li key={variant.id}>
-                      <button
-                        type="button"
-                        disabled={none}
-                        onClick={() => add(variant)}
-                        className="flex h-full min-h-16 w-full items-center justify-between gap-2 rounded-xl border border-border bg-background px-3 py-2 text-left text-sm transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
-                      >
-                        <span className="min-w-0">
-                          <span className="block font-medium text-foreground">
-                            {variant.productName} · {variant.label}
-                          </span>
-                          <span className="block text-xs text-muted-foreground">
-                            {variant.sku} ·{" "}
-                            {none ? "Sem disponibilidade" : `disponível ${variant.available}`}
-                            {inCart ? ` · no carrinho ${inCart}` : ""}
-                          </span>
-                        </span>
-                        <span className="shrink-0 text-foreground">
-                          {formatMoney(variant.priceCents)}
-                        </span>
-                      </button>
-                    </li>
-                  );
-                })
-              : null}
-          </ul>
-        </div>
+        <SaleCatalog
+          variants={found?.ok ? found.variants : []}
+          loading={isFetching}
+          error={found && !found.ok ? found.message : null}
+          search={search}
+          onSearchChange={setSearch}
+          inCart={Object.fromEntries(cart.map((line) => [line.id, line.quantity]))}
+          onAdd={add}
+        />
       </section>
 
       <aside className="space-y-4 rounded-2xl border border-border bg-card p-4 lg:sticky lg:top-4 lg:self-start">

@@ -12,7 +12,14 @@ import {
   searchSaleVariantsSchema,
   voidSaleSchema,
 } from "./schemas";
-import type { ChannelOption, SaleDetail, SaleItem, SaleListItem, SaleVariant } from "./types";
+import { toSaleCatalogVariant } from "./mappers";
+import type {
+  ChannelOption,
+  SaleCatalogVariant,
+  SaleDetail,
+  SaleItem,
+  SaleListItem,
+} from "./types";
 import { ALL } from "@/lib/enums";
 import { SaleStatus } from "./types";
 
@@ -231,7 +238,7 @@ export const getSale = createServerFn({ method: "GET" })
 
 export const searchSaleVariants = createServerFn({ method: "GET" })
   .validator(searchSaleVariantsSchema)
-  .handler(async ({ data }): Promise<Result<{ variants: SaleVariant[] }>> => {
+  .handler(async ({ data }): Promise<Result<{ variants: SaleCatalogVariant[] }>> => {
     const caller = await requireActionServer("sales.create");
     if (!caller) return denied;
 
@@ -241,14 +248,7 @@ export const searchSaleVariants = createServerFn({ method: "GET" })
     if (error) return fail(error, "Não foi possível pesquisar os artigos.");
     return {
       ok: true,
-      variants: ((rows ?? []) as Record<string, unknown>[]).map((row) => ({
-        id: row["id"] as string,
-        sku: row["sku"] as string,
-        productName: row["product_name"] as string,
-        label: row["label"] as string,
-        priceCents: num(row["price_cents"]),
-        available: num(row["available"]),
-      })),
+      variants: ((rows ?? []) as Record<string, unknown>[]).map(toSaleCatalogVariant),
     };
   });
 
