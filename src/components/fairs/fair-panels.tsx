@@ -42,6 +42,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { DatePickerField } from "@/components/ui/date-picker-field";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useVariantThumbs } from "@/hooks/use-thumbs";
@@ -129,6 +130,22 @@ const Section = ({
   </section>
 );
 
+/** The "+" beside the title of a section: it opens the dialog that adds a line. */
+function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <TooltipProvider delayDuration={150}>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button type="button" size="icon" variant="outline" aria-label={label} onClick={onClick}>
+            <Plus aria-hidden="true" />
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent>{label}</TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  );
+}
+
 /** Takes a line out of a list: only an ×, named for screen readers. */
 function RemoveButton({
   label,
@@ -168,7 +185,16 @@ export function FairTasks({
   const [assignee, setAssignee] = useState("none");
   const [due, setDue] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
   const names = new Map(assignees.map((person) => [person.id, person.name]));
+
+  function openAdd() {
+    setTitle("");
+    setAssignee("none");
+    setDue("");
+    setError(null);
+    setAdding(true);
+  }
 
   async function add() {
     if (!title.trim()) {
@@ -188,19 +214,28 @@ export function FairTasks({
         }),
       "Tarefa adicionada.",
     );
-    if (ok) {
-      setTitle("");
-      setDue("");
-    }
+    if (ok) setAdding(false);
   }
 
   return (
-    <Section title="Tarefas e equipamento" icon={ListChecks}>
+    <Section
+      title="Tarefas e equipamento"
+      icon={ListChecks}
+      action={canEdit ? <AddButton label="Adicionar tarefa" onClick={openAdd} /> : undefined}
+    >
       {fair.tasks.length === 0 ? (
         <EmptyState
           icon={ListChecks}
           title="Nenhuma tarefa ainda"
           description="Use a lista para o que falta fazer e também para o equipamento de apoio: banca, expositor, terminal."
+          action={
+            canEdit ? (
+              <Button type="button" onClick={openAdd}>
+                <Plus aria-hidden="true" />
+                Adicionar tarefa
+              </Button>
+            ) : undefined
+          }
         />
       ) : (
         <ul className="space-y-1">
@@ -241,39 +276,63 @@ export function FairTasks({
           ))}
         </ul>
       )}
-      {canEdit ? (
-        <div className="grid gap-2 sm:grid-cols-[1fr_10rem_9rem_auto] sm:items-end">
-          <TextField
-            id="ftask-title"
-            label="Nova tarefa"
-            maxLength={160}
-            value={title}
-            onValueChange={setTitle}
-            error={error ?? undefined}
-          />
-          <SelectField
-            id="ftask-assignee"
-            label="Responsável"
-            value={assignee}
-            onValueChange={setAssignee}
-            options={[
-              { value: "none", label: "Sem responsável" },
-              ...assignees.map((person) => ({ value: person.id, label: person.name })),
-            ]}
-          />
-          <DatePickerField
-            id="ftask-due"
-            label="Prazo da tarefa"
-            value={due}
-            onChange={setDue}
-            clearable
-          />
-          <Button type="button" disabled={busy} onClick={() => void add()}>
-            <Plus aria-hidden="true" />
-            Adicionar
-          </Button>
-        </div>
-      ) : null}
+      <Dialog open={adding} onOpenChange={(next) => !busy && setAdding(next)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Nova tarefa</DialogTitle>
+            <DialogDescription>
+              O que falta fazer ou levar para a feira, com quem fica e até quando.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <TextField
+              id="ftask-title"
+              label="Tarefa"
+              maxLength={160}
+              value={title}
+              onValueChange={setTitle}
+              error={error ?? undefined}
+              disabled={busy}
+            />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <SelectField
+                id="ftask-assignee"
+                label="Responsável"
+                value={assignee}
+                onValueChange={setAssignee}
+                disabled={busy}
+                options={[
+                  { value: "none", label: "Sem responsável" },
+                  ...assignees.map((person) => ({ value: person.id, label: person.name })),
+                ]}
+              />
+              <DatePickerField
+                id="ftask-due"
+                label="Prazo"
+                value={due}
+                onChange={setDue}
+                clearable
+                disabled={busy}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={busy}
+              onClick={() => setAdding(false)}
+            >
+              <X aria-hidden="true" />
+              Cancelar
+            </Button>
+            <Button type="button" disabled={busy} onClick={() => void add()}>
+              <Plus aria-hidden="true" />
+              Adicionar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </Section>
   );
 }
@@ -287,6 +346,7 @@ export function FairBudget({ fair }: { fair: FairDetail }) {
   const [description, setDescription] = useState("");
   const [amount, setAmount] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
 
   if (fair.budget === null) return null;
   const known = fair.budget.reduce((sum, item) => sum + (item.amountCents ?? 0), 0);
@@ -313,13 +373,23 @@ export function FairBudget({ fair }: { fair: FairDetail }) {
       setCategory("");
       setDescription("");
       setAmount("");
+      setAdding(false);
     }
+  }
+
+  function openAdd() {
+    setCategory("");
+    setDescription("");
+    setAmount("");
+    setError(null);
+    setAdding(true);
   }
 
   return (
     <Section
       title="Custos previstos"
       icon={Wallet}
+      action={canEdit ? <AddButton label="Adicionar custo" onClick={openAdd} /> : undefined}
       tip={{
         label: "Sobre os custos previstos",
         content:
@@ -331,6 +401,14 @@ export function FairBudget({ fair }: { fair: FairDetail }) {
           icon={Wallet}
           title="Nenhum custo previsto"
           description="Acrescente a taxa de inscrição, o transporte ou o material para ver quanto a feira deve custar."
+          action={
+            canEdit ? (
+              <Button type="button" onClick={openAdd}>
+                <Plus aria-hidden="true" />
+                Adicionar custo
+              </Button>
+            ) : undefined
+          }
         />
       ) : (
         <ul className="space-y-1 text-sm">
@@ -358,36 +436,61 @@ export function FairBudget({ fair }: { fair: FairDetail }) {
         Total conhecido: <strong>{formatMoney(known)}</strong>
         {unknown > 0 ? ` (+ ${unknown} por apurar)` : ""}
       </p>
-      {canEdit ? (
-        <div className="grid gap-2 sm:grid-cols-[1fr_1fr_8rem_auto] sm:items-end">
-          <TextField
-            id="bud-cat"
-            label="Categoria"
-            maxLength={80}
-            value={category}
-            onValueChange={setCategory}
-          />
-          <TextField
-            id="bud-desc"
-            label="Descrição"
-            maxLength={200}
-            value={description}
-            onValueChange={setDescription}
-          />
-          <NumberField
-            id="bud-amount"
-            label="Valor (€)"
-            placeholder="Por apurar"
-            value={amount}
-            onValueChange={setAmount}
-          />
-          <Button type="button" disabled={busy} onClick={() => void add()}>
-            <Plus aria-hidden="true" />
-            Adicionar
-          </Button>
-          {error ? <p className="text-xs text-destructive sm:col-span-4">{error}</p> : null}
-        </div>
-      ) : null}
+      <Dialog open={adding} onOpenChange={(next) => !busy && setAdding(next)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Novo custo previsto</DialogTitle>
+            <DialogDescription>
+              Sem efeito financeiro: deixe o valor vazio se ainda não souber quanto vai custar.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <TextField
+                id="bud-cat"
+                label="Categoria"
+                maxLength={80}
+                placeholder="Ex.: Inscrição"
+                value={category}
+                onValueChange={setCategory}
+                disabled={busy}
+              />
+              <NumberField
+                id="bud-amount"
+                label="Valor (€)"
+                placeholder="Por apurar"
+                value={amount}
+                onValueChange={setAmount}
+                disabled={busy}
+              />
+            </div>
+            <TextField
+              id="bud-desc"
+              label="Descrição"
+              maxLength={200}
+              value={description}
+              onValueChange={setDescription}
+              disabled={busy}
+            />
+            {error ? <p className="text-xs text-destructive">{error}</p> : null}
+          </div>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={busy}
+              onClick={() => setAdding(false)}
+            >
+              <X aria-hidden="true" />
+              Cancelar
+            </Button>
+            <Button type="button" disabled={busy} onClick={() => void add()}>
+              <Plus aria-hidden="true" />
+              Adicionar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </Section>
   );
 }
@@ -415,6 +518,7 @@ export function FairStock({ fair }: { fair: FairDetail }) {
   const [ret, setRet] = useState<Record<string, { returned: string; lost: string }> | null>(null);
   const [note, setNote] = useState("");
   const [attempt, setAttempt] = useState(() => crypto.randomUUID());
+  const [adding, setAdding] = useState(false);
 
   const found = useQuery({
     queryKey: ["fair-stock-search", debounced],
@@ -442,7 +546,16 @@ export function FairStock({ fair }: { fair: FairDetail }) {
       setPicked(null);
       setPlanned("");
       setSearch("");
+      setAdding(false);
     }
+  }
+
+  function openAdd() {
+    setPicked(null);
+    setPlanned("");
+    setSearch("");
+    setError(null);
+    setAdding(true);
   }
 
   async function reserve() {
@@ -466,6 +579,7 @@ export function FairStock({ fair }: { fair: FairDetail }) {
     <Section
       title="Stock da feira"
       icon={Boxes}
+      action={canPlan ? <AddButton label="Acrescentar artigo" onClick={openAdd} /> : undefined}
       tip={{
         label: "Sobre o stock da feira",
         content:
@@ -477,6 +591,14 @@ export function FairStock({ fair }: { fair: FairDetail }) {
           icon={Boxes}
           title="Nenhum artigo na lista"
           description="Acrescente o que pretende levar. A lista prevista não reserva estoque: a reserva é um passo à parte."
+          action={
+            canPlan ? (
+              <Button type="button" onClick={openAdd}>
+                <Plus aria-hidden="true" />
+                Acrescentar artigo
+              </Button>
+            ) : undefined
+          }
         />
       ) : (
         <div className="overflow-x-auto rounded-xl border border-border">
@@ -694,59 +816,81 @@ export function FairStock({ fair }: { fair: FairDetail }) {
         </div>
       ) : null}
 
-      {canPlan ? (
-        <div className="space-y-2 rounded-xl border border-border bg-background p-3">
-          <p className="text-sm font-medium text-foreground">Acrescentar à lista prevista</p>
-          {picked ? (
-            <p className="text-sm text-foreground">
-              {picked.name}{" "}
-              <Button type="button" size="sm" variant="ghost" onClick={() => setPicked(null)}>
-                <X aria-hidden="true" />
-                Trocar
-              </Button>
-            </p>
-          ) : (
-            <>
-              <Input
-                type="search"
-                aria-label="Pesquisar artigo de stock"
-                placeholder="Pesquisar artigo, embalagem ou material"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-              />
-              {found.data?.ok && found.data.items.length > 0 ? (
-                <ul className="max-h-32 space-y-1 overflow-y-auto">
-                  {found.data.items.map((item) => (
-                    <li key={item.id}>
-                      <button
-                        type="button"
-                        className="w-full rounded-md border border-border px-2 py-1 text-left text-xs hover:bg-accent"
-                        onClick={() => setPicked({ id: item.id, name: item.name })}
-                      >
-                        {item.name}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-            </>
-          )}
-          <div className="flex flex-wrap items-end gap-2">
+      <Dialog open={adding} onOpenChange={(next) => !busy && setAdding(next)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Acrescentar à lista prevista</DialogTitle>
+            <DialogDescription>
+              Escolha o artigo, a embalagem ou o material e a quantidade que pretende levar.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            {picked ? (
+              <p className="flex items-center justify-between gap-2 rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground">
+                {picked.name}
+                <Button type="button" size="sm" variant="ghost" onClick={() => setPicked(null)}>
+                  <X aria-hidden="true" />
+                  Trocar
+                </Button>
+              </p>
+            ) : (
+              <div className="space-y-2">
+                <Input
+                  type="search"
+                  aria-label="Pesquisar artigo de stock"
+                  placeholder="Pesquisar artigo, embalagem ou material"
+                  value={search}
+                  autoFocus
+                  onChange={(event) => setSearch(event.target.value)}
+                />
+                {found.isFetching && search.length > 0 ? (
+                  <ListSkeleton rows={2} height="h-9" />
+                ) : found.data?.ok && found.data.items.length > 0 ? (
+                  <ul className="max-h-48 space-y-1 overflow-y-auto">
+                    {found.data.items.map((item) => (
+                      <li key={item.id}>
+                        <button
+                          type="button"
+                          className="w-full rounded-lg border border-border px-3 py-2 text-left text-sm transition-colors hover:bg-accent"
+                          onClick={() => setPicked({ id: item.id, name: item.name })}
+                        >
+                          {item.name}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : search.length > 0 && found.data?.ok ? (
+                  <p className="text-sm text-muted-foreground">Nenhum artigo encontrado.</p>
+                ) : null}
+              </div>
+            )}
             <NumberField
               id="pack-planned"
               label="Quantidade prevista"
               className="w-32"
               value={planned}
               onValueChange={setPlanned}
+              disabled={busy}
             />
+            {error ? <p className="text-xs text-destructive">{error}</p> : null}
+          </div>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={busy}
+              onClick={() => setAdding(false)}
+            >
+              <X aria-hidden="true" />
+              Cancelar
+            </Button>
             <Button type="button" disabled={busy} onClick={() => void addItem()}>
               <Plus aria-hidden="true" />
               Acrescentar
             </Button>
-          </div>
-          {error ? <p className="text-xs text-destructive">{error}</p> : null}
-        </div>
-      ) : null}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={carry !== null} onOpenChange={(next) => !busy && !next && setCarry(null)}>
         <DialogContent>
