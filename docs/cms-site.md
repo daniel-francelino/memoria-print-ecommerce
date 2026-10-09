@@ -551,7 +551,7 @@ Em todas as fases: `npm run lint` e `npm run build` limpos; texto de interface e
 
 ## Estado da implementação
 
-**Fases 0, 1 e 2 implementadas no backoffice, sem ligação ao site público** (9 de outubro de 2026). O site continua a ler exclusivamente o conteúdo estático do repositório; a integração (secção 10.2 e passo 7 da secção 15) é uma etapa própria.
+**Fases 0, 1, 2 e 3 implementadas no backoffice, sem ligação ao site público** (9 de outubro de 2026). O site continua a ler exclusivamente o conteúdo estático do repositório; a integração (secção 10.2 e passo 7 da secção 15) é uma etapa própria.
 
 | Peça | Onde | Estado |
 |---|---|---|
@@ -577,10 +577,27 @@ Em todas as fases: `npm run lint` e `npm run build` limpos; texto de interface e
 
 Fora desta entrega: filtro por categoria na lista de produtos, ordem dos produtos sem coleção (seguem a ordem alfabética), notificação de itens «a retirar» (fase 5) e `/catalog` a ler o instantâneo (etapa de integração).
 
+### Fase 3 — Páginas e blocos
+
+| Peça | Onde | Estado |
+|---|---|---|
+| Ação `site.edit` (exige `site.view`) | `supabase/migrations/20261009000900_site_pages.sql` | Feito |
+| `site_pages` (Início e Catálogo, com SEO por página; vazio = SEO geral) e `site_blocks` (um bloco por secção, tipo fixo por página, versão otimista) | mesma migração | Feito. Semeados com os textos atuais em pt/en/es (`home.ts`, `catalog.ts`, meta de `/catalog`), convertidos por `blocks.ts`; verificado que voltam exatamente aos textos de origem |
+| Definição dos blocos (campos, limites, validação, conversão para as props dos componentes) | `src/lib/site/blocks.ts` | Feito: 10 blocos da Início e 2 do Catálogo. As chaves dos campos são as props de `HomeTranslation`/`CatalogTranslation`, por isso o conteúdo de um bloco, lido num idioma, é exatamente o que o componente recebe. Listas com número fixo pelo design (4 passos, 3 valores, 6 e 9 textos alternativos) não deixam acrescentar nem remover |
+| Navegação, rodapé e textos gerais | grupos `navigation`, `footer`, `labels` de `site_settings`; ecrã `/admin/site/navigation` | Feito (só os textos; os destinos do menu são fixos) |
+| Editor de página | `/admin/site/pages`, `/admin/site/pages/$pageKey` | Feito: lista de blocos (ordem na Início, ocultar/mostrar, indicador de incompleto; o cabeçalho do Catálogo é fixo), formulário do bloco gerado pela definição, aviso de alterações por salvar |
+| Pré-visualização | `/admin/site/preview/$pageKey` (ecrã inteiro, sem a moldura do backoffice) e iframe no editor | Feito: renderiza com os **mesmos componentes** do site (que já recebiam os textos por parâmetro, sem alteração), em larguras de celular/tablet/computador e por idioma, seguindo o que está a ser escrito (mensagens `postMessage` da mesma origem). O Catálogo usa um espelho do markup de `src/routes/catalog.tsx`, porque a rota tem o markup inline; o espelho desaparece quando a rota ler o CMS |
+| Publicação | instantâneo formato 3 com `pages.home`/`pages.catalog` (SEO + blocos visíveis, por ordem) | Feito. Erros: textos em falta em pt ou num idioma ativo nos blocos visíveis, e nos grupos de navegação/rodapé/textos gerais. Avisos: tom de voz, SEO da página sem tradução |
+| Restaurar versão | `site_revert` | Atualizado: repõe SEO, textos e ordem das páginas; blocos que a versão não mostrava ficam ocultos (o texto mantém-se) |
+
+Fora desta entrega, por dependerem de alterar componentes do site ou de fases seguintes: destinos editáveis dos botões (CTA `route`/`external`, secção 8.3), origem e número de prints dos blocos de colagem, ícones/cores dos valores, imagens dos blocos (fase 4) e blocos genéricos/páginas novas (fase 6). Uma versão publicada antes desta migração não tem os grupos `navigation`/`footer`/`labels`: a leitura pública devolve `null` (o site usa o conteúdo estático) até à próxima publicação.
+
+Validação da fase 3: migrações aplicadas do zero num PostgreSQL local (agora cada uma numa transação); testados edição com conflito de versão, ocultar, reordenar, permissões (`site.edit` sem `site.settings`/`site.publish`), SEO inválido recusado, publicação com páginas e restauração. Verificações de publicação testadas com o conteúdo semeado (sem erros) e com textos em falta/tom de voz. Pré-visualização renderizada num Chromium real (Início em computador e celular, Catálogo), sem erros na consola, com texto editado e bloco oculto refletidos; a rota de teste usada foi removida.
+
 Validação efetuada: migrações aplicadas em sequência num PostgreSQL 16 local com *stubs* do Supabase; testados permissões (perfil sem `site.view` recusado, `anon` sem acesso às tabelas), conflito de versão, `draft_changed`, `nothing_to_publish`, restauração e `release_is_current`, imutabilidade das versões e leitura anónima. `tsc` e ESLint sem erros nos ficheiros novos; `vite build` concluído. Não foi feita verificação visual com sessão real no Supabase.
 
 Validação da fase 2 (mesmo PostgreSQL local): elegibilidade, imagem de outro produto recusada, preço sem `variants.view` recusado, conflito de versão, problemas da vitrine, instantâneo com vitrine, preço desatualizado, arquivamento no ERP («a retirar» e saída na publicação), restauração sem itens arquivados e ausência de acesso de `anon` às tabelas da vitrine.
 
-Antes de usar: aplicar `20261009000700_site_cms.sql` e `20261009000800_site_showcase.sql` no SQL Editor (depois das anteriores). O `admin` tem acesso a tudo; para outros perfis, acrescentar as ações «Site» em «Perfis».
+Antes de usar: aplicar `20261009000700_site_cms.sql`, `20261009000800_site_showcase.sql` e `20261009000900_site_pages.sql` no SQL Editor, por ordem (depois das anteriores). O `admin` tem acesso a tudo; para outros perfis, acrescentar as ações «Site» em «Perfis».
 
-Pendente nesta área: imagem Open Graph por omissão (depende da fase 4, derivados públicos), navegação e rodapé, notificação de publicação (fase 5) e as fases 3 a 6.
+Pendente nesta área: imagem Open Graph por omissão (depende da fase 4, derivados públicos), notificação de publicação (fase 5), as fases 4 a 6 e a integração do site público.

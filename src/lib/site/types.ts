@@ -2,6 +2,10 @@ import { LANGUAGE_LABELS, SUPPORTED_LANGUAGES, type Language } from "@/lib/langu
 
 export { SUPPORTED_LANGUAGES, type Language };
 
+/** Any JSON value (what a `jsonb` column holds), so server results stay serializable. */
+export type JsonValue =
+  string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
+
 /** A text written in each language of the site. `pt` is the reference language. */
 export type Translatable = Record<Language, string>;
 
@@ -35,6 +39,20 @@ export type AnnouncementSettings = {
   endsOn: string | null;
 };
 
+/** Labels of the header menu (the destinations are fixed: catalogue and anchors of the home page). */
+export type NavigationSettings = {
+  collections: Translatable;
+  custom: Translatable;
+  brand: Translatable;
+  story: Translatable;
+  headerCta: Translatable;
+};
+
+export type FooterSettings = { tagline: Translatable };
+
+/** Texts used across the site: the button of each print card and the «close» of the lightbox. */
+export type LabelsSettings = { printCta: Translatable; close: Translatable };
+
 /** The groups of global settings (one row each in `site_settings`). */
 export type SiteSettingsMap = {
   contacts: ContactsSettings;
@@ -43,6 +61,9 @@ export type SiteSettingsMap = {
   seo_defaults: SeoSettings;
   message_templates: MessageTemplates;
   announcement: AnnouncementSettings;
+  navigation: NavigationSettings;
+  footer: FooterSettings;
+  labels: LabelsSettings;
 };
 
 export type SettingKey = keyof SiteSettingsMap;
@@ -54,6 +75,9 @@ export const SETTING_KEYS = [
   "seo_defaults",
   "message_templates",
   "announcement",
+  "navigation",
+  "footer",
+  "labels",
 ] as const satisfies readonly SettingKey[];
 
 export const settingLabels: Record<SettingKey, string> = {
@@ -63,6 +87,9 @@ export const settingLabels: Record<SettingKey, string> = {
   seo_defaults: "SEO",
   message_templates: "Mensagens do WhatsApp",
   announcement: "Faixa de aviso",
+  navigation: "Menu do cabeçalho",
+  footer: "Rodapé",
+  labels: "Textos gerais",
 };
 
 /** A group as stored, with the version used to save it without overwriting someone else's edit. */
@@ -76,12 +103,15 @@ export type SettingRecord<K extends SettingKey = SettingKey> = {
 export type SiteSettingsRecords = { [K in SettingKey]: SettingRecord<K> };
 
 /** What can change between two releases: each settings group and the two lists of the showcase. */
-export type ChangeKey = SettingKey | "showcase_collections" | "showcase_products";
+export type ChangeKey =
+  SettingKey | "showcase_collections" | "showcase_products" | "pages_home" | "pages_catalog";
 
 export const changeLabels: Record<ChangeKey, string> = {
   ...settingLabels,
   showcase_collections: "Vitrine: coleções",
   showcase_products: "Vitrine: produtos",
+  pages_home: "Página: Início",
+  pages_catalog: "Página: Catálogo",
 };
 
 /** Something to fix (blocks publishing) or to look at (does not). */
@@ -89,8 +119,9 @@ export type SiteIssue = {
   level: "error" | "warning";
   group: ChangeKey;
   message: string;
-  /** The showcase item the issue is about, when it is about one. */
-  item?: { kind: ListingKind; id: string };
+  /** The showcase item or page block the issue is about, when it is about one. */
+  item?:
+    { kind: ListingKind; id: string } | { kind: "block"; page: "home" | "catalog"; type: string };
 };
 
 export type SiteOverview = {
@@ -123,11 +154,22 @@ export type SiteRelease = {
 /** An image as kept in a release: the version of the library file and its size in pixels. */
 export type PublishedImage = { versionId: string; width: number | null; height: number | null };
 
+/** SEO of a page; empty texts use the SEO defaults. */
+export type PageSeo = { title: Translatable; description: Translatable };
+
+/** A page as published: its SEO and its visible blocks, in order. */
+export type PublishedPage = {
+  seo: PageSeo;
+  blocks: { type: string; content: { [key: string]: JsonValue } }[];
+};
+
 /** What the public site reads: the latest release. */
 export type PublishedSite = {
   number: number;
   publishedAt: string;
   settings: SiteSettingsMap;
+  /** Null for releases made before the pages existed. */
+  pages: { home: PublishedPage; catalog: PublishedPage } | null;
   showcase: {
     collections: {
       id: string;
@@ -271,4 +313,26 @@ export const missingLabel = (field: string) => {
   const [name = "", lang] = field.split(".");
   const label = fieldLabels[name] ?? name;
   return lang ? `${label} (${LANGUAGE_LABELS[lang as Language] ?? lang})` : label;
+};
+
+// Pages and blocks (phase 3) ---------------------------------------------------------------------
+
+export type SitePageKey = "home" | "catalog";
+
+export type SitePage = {
+  key: SitePageKey;
+  seo: PageSeo;
+  version: number;
+  updatedAt: string;
+};
+
+export type SiteBlock = {
+  id: string;
+  page: SitePageKey;
+  type: string;
+  content: { [key: string]: JsonValue };
+  visible: boolean;
+  sortOrder: number;
+  version: number;
+  updatedAt: string;
 };

@@ -125,6 +125,18 @@ export const announcementSchema = z
     }
   });
 
+export const navigationSchema = z.object({
+  collections: translatable(30),
+  custom: translatable(30),
+  brand: translatable(30),
+  story: translatable(30),
+  headerCta: translatable(30),
+});
+
+export const footerSchema = z.object({ tagline: translatable(160) });
+
+export const labelsSchema = z.object({ printCta: translatable(40), close: translatable(20) });
+
 /** Shape of each group, used when saving and when reading back what is stored. */
 export const settingSchemas = {
   contacts: contactsSchema,
@@ -133,6 +145,9 @@ export const settingSchemas = {
   seo_defaults: seoSchema,
   message_templates: messageTemplatesSchema,
   announcement: announcementSchema,
+  navigation: navigationSchema,
+  footer: footerSchema,
+  labels: labelsSchema,
 } satisfies Record<SettingKey, z.ZodTypeAny>;
 
 const version = z.number().int().min(1);
@@ -144,6 +159,9 @@ export const saveSettingSchema = z.discriminatedUnion("key", [
   z.object({ key: z.literal("seo_defaults"), value: seoSchema, version }),
   z.object({ key: z.literal("message_templates"), value: messageTemplatesSchema, version }),
   z.object({ key: z.literal("announcement"), value: announcementSchema, version }),
+  z.object({ key: z.literal("navigation"), value: navigationSchema, version }),
+  z.object({ key: z.literal("footer"), value: footerSchema, version }),
+  z.object({ key: z.literal("labels"), value: labelsSchema, version }),
 ]);
 
 export type SaveSettingInput = z.infer<typeof saveSettingSchema>;
@@ -261,3 +279,47 @@ export const publishedShowcaseSchema = z.object({
     }),
   ),
 });
+
+// Pages and blocks -----------------------------------------------------------------------------------
+
+export const pageKeySchema = z.enum(["home", "catalog"]);
+
+export const pageSeoSchema = z.object({
+  title: translatable(70, { optional: true }),
+  description: translatable(160, { optional: true }),
+});
+
+export const savePageSeoSchema = z.object({
+  page: pageKeySchema,
+  seo: pageSeoSchema,
+  version: z.number().int().min(1),
+});
+
+/** The content is checked against the fields of the block's type on the server. */
+export const saveBlockSchema = z.object({
+  blockId: id,
+  content: z.record(z.unknown()),
+  version: z.number().int().min(1),
+});
+
+export const setBlockVisibleSchema = z.object({ blockId: id, visible: z.boolean() });
+
+export const reorderBlocksSchema = z.object({
+  page: pageKeySchema,
+  ids: z.array(id).min(1).max(50),
+});
+
+export const pageSchema = z.object({ page: pageKeySchema });
+
+export const publishedPagesSchema = z
+  .object({
+    home: z.object({
+      seo: z.object({ title: anyTranslatable, description: anyTranslatable }),
+      blocks: z.array(z.object({ type: z.string(), content: z.record(z.unknown()) })),
+    }),
+    catalog: z.object({
+      seo: z.object({ title: anyTranslatable, description: anyTranslatable }),
+      blocks: z.array(z.object({ type: z.string(), content: z.record(z.unknown()) })),
+    }),
+  })
+  .nullable();

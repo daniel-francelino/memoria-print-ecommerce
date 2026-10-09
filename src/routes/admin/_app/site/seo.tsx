@@ -7,25 +7,31 @@ import { PageSkeleton } from "@/components/admin/skeletons";
 import { PublishButton } from "@/components/cms/publish-dialog";
 import { SettingFormCard } from "@/components/cms/setting-form";
 import { TranslatableField } from "@/components/cms/translatable-field";
-import { translatableErrors, useSettingForm } from "@/hooks/use-setting-form";
+import { translatableErrors, useCmsForm, useSettingForm } from "@/hooks/use-setting-form";
 import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
 import { LANGUAGE_LABELS } from "@/lib/language";
+import { pageLabels, pagePaths } from "@/lib/site/blocks";
+import { listSitePages, saveSitePageSeo } from "@/lib/site/pages.functions";
+import { pageSeoSchema } from "@/lib/site/schemas";
 import { getSiteSettings } from "@/lib/site/site.functions";
-import type { Language, SettingRecord, SeoSettings } from "@/lib/site/types";
+import type { Language, SettingRecord, SeoSettings, SitePage } from "@/lib/site/types";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/admin/_app/site/seo")({
   head: adminHead("SEO do site"),
   beforeLoad: ({ context }) => requireAction(context, "site.view"),
-  loader: () => getSiteSettings(),
+  loader: async () => {
+    const [settings, pages] = await Promise.all([getSiteSettings(), listSitePages()]);
+    return { settings, pages };
+  },
   pendingComponent: () => <PageSkeleton rows={2} />,
   component: SiteSeoPage,
 });
 
 function SiteSeoPage() {
-  const result = Route.useLoaderData();
+  const { settings: result, pages } = Route.useLoaderData();
   const { auth } = Route.useRouteContext();
 
   return (
@@ -47,6 +53,19 @@ function SiteSeoPage() {
           canEdit={can(auth, "site.settings")}
         />
       )}
+      {result.ok && pages.ok
+        ? pages.pages
+            .sort((a, b) => (a.key === "home" ? -1 : b.key === "home" ? 1 : 0))
+            .map((page) => (
+              <PageSeoForm
+                key={`${page.key}-${page.version}`}
+                page={page}
+                defaults={result.settings.seo_defaults.value}
+                active={result.settings.languages.value.active}
+                canEdit={can(auth, "site.settings")}
+              />
+            ))
+        : null}
     </div>
   );
 }
@@ -158,5 +177,60 @@ function SearchPreview({
         Aproximação: cada buscador decide como mostra o resultado.
       </p>
     </aside>
+  );
+}
+
+/** SEO of one page; empty texts use the defaults above. */
+function PageSeoForm({
+  page,
+  defaults,
+  active,
+  canEdit,
+}: {
+  page: SitePage;
+  defaults: SeoSettings;
+  active: Language[];
+  canEdit: boolean;
+}) {
+  const form = useCmsForm({
+    initial: page.seo,
+    schema: pageSeoSchema,
+    save: (seo) => saveSitePageSeo({ data: { page: page.key, seo, version: page.version } }),
+  });
+  const disabled = !canEdit || form.busy;
+  const change = (field: keyof SeoSettings) => (lang: Language, text: string) =>
+    form.update({ [field]: { ...form.value[field], [lang]: text } });
+
+  return (
+    <SettingFormCard
+      form={form}
+      title={`Página «${pageLabels[page.key]}» (${pagePaths[page.key]})`}
+      description="Em branco: usa o título e a descrição gerais acima."
+      canEdit={canEdit}
+    >
+      <TranslatableField
+        id={`${page.key}-title`}
+        label="Título"
+        maxLength={70}
+        value={form.value.title}
+        placeholders={defaults.title}
+        onChange={change("title")}
+        activeLanguages={active}
+        errors={translatableErrors(form.errors, "title")}
+        disabled={disabled}
+      />
+      <TranslatableField
+        id={`${page.key}-description`}
+        label="Descrição"
+        rows={2}
+        maxLength={160}
+        value={form.value.description}
+        placeholders={defaults.description}
+        onChange={change("description")}
+        activeLanguages={active}
+        errors={translatableErrors(form.errors, "description")}
+        disabled={disabled}
+      />
+    </SettingFormCard>
   );
 }

@@ -7,6 +7,7 @@ import {
   ClipboardList,
   Clapperboard,
   Contact,
+  FileText,
   Folders,
   Globe,
   HandCoins,
@@ -21,6 +22,7 @@ import {
   Settings2,
   Package,
   PackageSearch,
+  PanelsTopLeft,
   Receipt,
   Shapes,
   ShieldCheck,
@@ -181,14 +183,21 @@ export const siteNavigation: NavSection[] = [
   {
     label: "Conteúdo",
     items: [
-      { title: "Configurações", icon: Settings2, to: "/admin/site/settings", action: "site.view" },
-      { title: "SEO", icon: Search, to: "/admin/site/seo", action: "site.view" },
+      { title: "Páginas", icon: FileText, to: "/admin/site/pages", action: "site.view" },
       {
         title: "Vitrine do catálogo",
         icon: LayoutGrid,
         to: "/admin/site/catalog",
         action: "site.catalog",
       },
+      {
+        title: "Navegação e rodapé",
+        icon: PanelsTopLeft,
+        to: "/admin/site/navigation",
+        action: "site.view",
+      },
+      { title: "SEO", icon: Search, to: "/admin/site/seo", action: "site.view" },
+      { title: "Configurações", icon: Settings2, to: "/admin/site/settings", action: "site.view" },
     ],
   },
   {

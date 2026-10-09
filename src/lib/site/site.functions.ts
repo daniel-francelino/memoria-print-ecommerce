@@ -3,12 +3,20 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireActionServer, type Caller } from "@/lib/auth/server-guards";
 import { denied, fail, rangeOf, type Page, type Result } from "@/lib/server-utils";
 
-import { checkSiteSettings } from "./checks";
-import { listReleasesSchema, publishSchema, revertSchema, saveSettingSchema } from "./schemas";
+import { checkPages, checkSiteSettings } from "./checks";
+import { loadPages } from "./pages.functions";
+import {
+  languagesSchema,
+  listReleasesSchema,
+  publishSchema,
+  revertSchema,
+  saveSettingSchema,
+} from "./schemas";
 import {
   SETTING_KEYS,
   missingLabel,
   type ChangeKey,
+  type Language,
   type ListingKind,
   type SettingKey,
   type SiteIssue,
@@ -24,6 +32,8 @@ const toChangeKeys = (changed: unknown): ChangeKey[] =>
   ((changed ?? []) as string[]).flatMap((item): ChangeKey[] => {
     if (item === "showcase.collections") return ["showcase_collections"];
     if (item === "showcase.products") return ["showcase_products"];
+    if (item === "pages.home") return ["pages_home"];
+    if (item === "pages.catalog") return ["pages_catalog"];
     const key = item.replace(/^settings\./, "");
     return (SETTING_KEYS as readonly string[]).includes(key) ? [key as SettingKey] : [];
   });
@@ -92,6 +102,12 @@ const loadSettings = async (caller: Caller) => {
   return { records };
 };
 
+/** Active languages of the working copy (Portuguese when the group cannot be read). */
+const activeLanguages = (records: SiteSettingsRecords): Language[] => {
+  const parsed = languagesSchema.safeParse(records.languages?.value);
+  return parsed.success ? parsed.data.active : ["pt"];
+};
+
 const settingsValues = (records: SiteSettingsRecords) =>
   Object.fromEntries(Object.values(records).map((record) => [record.key, record.value]));
 
@@ -101,14 +117,16 @@ export const getSiteOverview = createServerFn({ method: "GET" }).handler(
     const caller = await requireActionServer("site.view");
     if (!caller) return denied;
 
-    const [overview, settings, showcase] = await Promise.all([
+    const [overview, settings, showcase, pages] = await Promise.all([
       caller.supabase.rpc("site_overview"),
       loadSettings(caller),
       loadShowcaseIssues(caller),
+      loadPages(caller),
     ]);
     if (overview.error) return fail(overview.error, "Não foi possível carregar o estado do site.");
     if ("error" in settings) return fail(settings.error, "Não foi possível carregar o site.");
     if ("error" in showcase) return fail(showcase.error, "Não foi possível verificar a vitrine.");
+    if ("error" in pages) return fail(pages.error, "Não foi possível verificar as páginas.");
 
     const row = ((overview.data ?? []) as Record<string, unknown>[])[0];
     if (!row) return { ok: false, message: "Não foi possível carregar o estado do site." };
@@ -128,7 +146,11 @@ export const getSiteOverview = createServerFn({ method: "GET" }).handler(
         releasesCount: num(row["releases_count"]),
         draftHash: row["draft_hash"] as string,
         pendingChanges: toChangeKeys(row["pending_changes"]),
-        issues: [...checkSiteSettings(settingsValues(settings.records)), ...showcase.issues],
+        issues: [
+          ...checkSiteSettings(settingsValues(settings.records)),
+          ...checkPages(pages.pages, pages.blocks, activeLanguages(settings.records)),
+          ...showcase.issues,
+        ],
       },
     };
   },
@@ -177,14 +199,17 @@ export const publishSite = createServerFn({ method: "POST" })
     const caller = await requireActionServer("site.publish");
     if (!caller) return denied;
 
-    const [settings, showcase] = await Promise.all([
+    const [settings, showcase, pages] = await Promise.all([
       loadSettings(caller),
       loadShowcaseIssues(caller),
+      loadPages(caller),
     ]);
     if ("error" in settings) return fail(settings.error, "Não foi possível publicar.");
     if ("error" in showcase) return fail(showcase.error, "Não foi possível publicar.");
+    if ("error" in pages) return fail(pages.error, "Não foi possível publicar.");
     const errors = [
       ...checkSiteSettings(settingsValues(settings.records)),
+      ...checkPages(pages.pages, pages.blocks, activeLanguages(settings.records)),
       ...showcase.issues,
     ].filter((issue) => issue.level === "error");
     if (errors.length > 0) {

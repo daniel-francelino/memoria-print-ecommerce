@@ -70,6 +70,7 @@ export const ACTION_KEYS = [
   "data.export",
   "notifications.configure",
   "site.view",
+  "site.edit",
   "site.settings",
   "site.catalog",
   "site.publish",

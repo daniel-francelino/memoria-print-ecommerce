@@ -203,6 +203,10 @@ const messages: Record<string, string> = {
     "Essa imagem não pode ser usada aqui: escolha uma imagem do produto (ou da coleção) no ERP.",
   showcase_price_denied: "Sem permissão para mostrar ou esconder preços no site.",
   listing_kind_invalid: "Tipo de item da vitrine inválido.",
+  page_not_found: "Página não encontrada.",
+  block_not_found: "Bloco não encontrado.",
+  block_invalid: "O conteúdo do bloco não é válido.",
+  site_pages_seo_check: "O SEO da página não é válido.",
   // Database constraints (matched by name in the error message)
   suppliers_name_uniq: "Já existe um fornecedor com este nome.",
   supplier_items_name_uniq: "Este fornecedor já tem um artigo com este nome.",

@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { getSupabaseAnonClient } from "@/lib/supabase/anon";
 
-import { publishedShowcaseSchema, settingSchemas } from "./schemas";
+import { publishedPagesSchema, publishedShowcaseSchema, settingSchemas } from "./schemas";
 import type { PublishedSite } from "./types";
 
 const publishedSchema = z.object({
@@ -13,6 +13,8 @@ const publishedSchema = z.object({
     settings: z.object(settingSchemas),
     // Releases made before the showcase existed have none: an empty showcase.
     showcase: publishedShowcaseSchema.default({ collections: [], products: [] }),
+    // Releases made before the pages existed have none: the site keeps its static texts.
+    pages: publishedPagesSchema.default(null),
   }),
 });
 
@@ -40,6 +42,7 @@ export const getPublishedSite = createServerFn({ method: "GET" }).handler(
       publishedAt: parsed.data.publishedAt,
       settings: parsed.data.content.settings,
       showcase: parsed.data.content.showcase,
+      pages: parsed.data.content.pages as PublishedSite["pages"],
     };
   },
 );

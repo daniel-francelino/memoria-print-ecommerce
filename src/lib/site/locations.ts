@@ -5,8 +5,15 @@ export type SettingsTab = "contacts" | "languages" | "messages" | "announcement"
 /** Where each settings group is edited. */
 export const settingLocation = (
   group: SettingKey,
-): { to: "/admin/site/seo" } | { to: "/admin/site/settings"; search: { tab: SettingsTab } } => {
+):
+  | { to: "/admin/site/seo" }
+  | { to: "/admin/site/navigation" }
+  | { to: "/admin/site/settings"; search: { tab: SettingsTab } } => {
   switch (group) {
+    case "navigation":
+    case "footer":
+    case "labels":
+      return { to: "/admin/site/navigation" };
     case "seo_defaults":
       return { to: "/admin/site/seo" };
     case "contacts":
@@ -31,6 +38,13 @@ export const changeLocation = (key: ChangeKey) => {
   if (key === "showcase_products") {
     return { to: "/admin/site/catalog", search: { tab: "products" as CatalogTab } } as const;
   }
+  if (key === "pages_home" || key === "pages_catalog") {
+    return {
+      to: "/admin/site/pages/$pageKey",
+      params: { pageKey: key === "pages_home" ? "home" : "catalog" },
+      search: {},
+    } as const;
+  }
   return settingLocation(key);
 };
 
@@ -40,6 +54,13 @@ export const issueLocation = (issue: SiteIssue) => {
     return {
       to: "/admin/site/catalog/collections/$collectionId",
       params: { collectionId: issue.item.id },
+    } as const;
+  }
+  if (issue.item?.kind === "block") {
+    return {
+      to: "/admin/site/pages/$pageKey",
+      params: { pageKey: issue.item.page },
+      search: { block: issue.item.type },
     } as const;
   }
   if (issue.item?.kind === "product") {

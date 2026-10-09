@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CircleCheck, ExternalLink, Info, Rocket, Search, Settings2 } from "lucide-react";
+import { CircleCheck, ExternalLink, FileText, Info, Rocket, Search, Settings2 } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { EmptyState } from "@/components/admin/empty-state";
@@ -24,6 +24,7 @@ export const Route = createFileRoute("/admin/_app/site/")({
 });
 
 const SHORTCUTS = [
+  { to: "/admin/site/pages", label: "Páginas", icon: FileText },
   { to: "/admin/site/settings", label: "Configurações", icon: Settings2 },
   { to: "/admin/site/seo", label: "SEO", icon: Search },
   { to: "/admin/site/publications", label: "Publicações", icon: Rocket },
@@ -63,8 +64,8 @@ function SiteOverviewPage() {
       <p className="flex items-start gap-2 rounded-2xl border border-azul/30 bg-azul/5 px-4 py-3 text-sm text-foreground">
         <Info className="mt-0.5 size-4 shrink-0 text-azul" aria-hidden />
         <span>
-          O site público ainda mostra o conteúdo que está no código. A ligação às versões publicadas
-          aqui será feita na etapa de integração com o site.
+          O site público ainda mostra o conteúdo que está no código. A conexão com as versões
+          publicadas aqui será feita na etapa de integração com o site.
         </span>
       </p>
 
@@ -137,7 +138,7 @@ function SiteOverviewPage() {
           </Card>
 
           <Card title="Atalhos">
-            <ul className="grid gap-2 sm:grid-cols-3">
+            <ul className="grid gap-2 sm:grid-cols-2">
               {SHORTCUTS.map((item) => (
                 <li key={item.to}>
                   <Link

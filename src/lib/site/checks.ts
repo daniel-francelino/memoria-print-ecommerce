@@ -1,13 +1,17 @@
 import { LANGUAGE_LABELS } from "@/lib/language";
 
 import { settingSchemas } from "./schemas";
+import { blockDef, blockSchema, blockTexts, pageLabels } from "./blocks";
 import {
   OFF_TONE_WORDS,
   SETTING_KEYS,
   settingLabels,
+  type ChangeKey,
   type Language,
   type SettingKey,
+  type SiteBlock,
   type SiteIssue,
+  type SitePage,
   type SiteSettingsMap,
   type Translatable,
 } from "./types";
@@ -92,6 +96,22 @@ export function checkSiteSettings(settings: Partial<Record<SettingKey, unknown>>
     });
   }
 
+  const general: [SettingKey, Translatable[]][] = [
+    ["navigation", Object.values(valid.navigation)],
+    ["footer", [valid.footer.tagline]],
+    ["labels", Object.values(valid.labels)],
+  ];
+  for (const [group, values] of general) {
+    const absent = [...new Set(values.flatMap((value) => missing(value, others)))];
+    if (absent.length > 0) {
+      issues.push({
+        level: "error",
+        group,
+        message: `«${settingLabels[group]}»: faltam textos em ${languageList(absent)} (idioma ativo).`,
+      });
+    }
+  }
+
   const announcement = valid.announcement;
   if (announcement.enabled) {
     const announcementMissing = missing(announcement.text, others);
@@ -118,6 +138,7 @@ export function checkSiteSettings(settings: Partial<Record<SettingKey, unknown>>
     ["message_templates", templates.custom],
     ["message_templates", templates.perPrint],
     ["announcement", announcement.text],
+    ["footer", valid.footer.tagline],
   ];
   const toneByGroup = new Map<SettingKey, Set<string>>();
   for (const [group, text] of texts) {
@@ -133,5 +154,71 @@ export function checkSiteSettings(settings: Partial<Record<SettingKey, unknown>>
     });
   }
 
+  return issues;
+}
+
+/**
+ * Checks the pages before publishing. Visible blocks need every text in Portuguese and in the
+ * other active languages (errors); hidden blocks are not published and are not checked. The SEO of
+ * a page is optional; a translation missing where Portuguese was written is only a warning.
+ */
+export function checkPages(
+  pages: SitePage[],
+  blocks: SiteBlock[],
+  languages: Language[],
+): SiteIssue[] {
+  const issues: SiteIssue[] = [];
+  const others = languages.filter((lang) => lang !== "pt");
+
+  for (const block of [...blocks].sort((a, b) => a.sortOrder - b.sortOrder)) {
+    if (!block.visible) continue;
+    const def = blockDef(block.type);
+    const group: ChangeKey = block.page === "home" ? "pages_home" : "pages_catalog";
+    const item = { kind: "block" as const, page: block.page, type: block.type };
+    const where = `${pageLabels[block.page]} › ${def?.label ?? block.type}`;
+    if (!def || !blockSchema(block.type)?.safeParse(block.content).success) {
+      issues.push({
+        level: "error",
+        group,
+        item,
+        message: `«${where}» tem textos faltando em português ou dados inválidos. Abra, corrija e salve.`,
+      });
+      continue;
+    }
+    const texts = blockTexts(block.type, block.content);
+    const absent = [...new Set(texts.flatMap((text) => missing(text.value, others)))];
+    if (absent.length > 0) {
+      const count = texts.filter((text) => missing(text.value, others).length > 0).length;
+      issues.push({
+        level: "error",
+        group,
+        item,
+        message: `«${where}»: ${count} ${count === 1 ? "texto sem tradução" : "textos sem tradução"} em ${languageList(absent)} (idioma ativo).`,
+      });
+    }
+    const words = [
+      ...new Set(texts.flatMap((text) => offToneWords(Object.values(text.value).join(" ")))),
+    ];
+    if (words.length > 0) {
+      issues.push({
+        level: "warning",
+        group,
+        item,
+        message: `«${where}» usa ${words.map((word) => `«${word}»`).join(", ")}, fora do tom de voz da marca.`,
+      });
+    }
+  }
+
+  for (const page of pages) {
+    const seo = [page.seo.title, page.seo.description].filter((value) => value.pt.trim());
+    const absent = [...new Set(seo.flatMap((value) => missing(value, others)))];
+    if (absent.length > 0) {
+      issues.push({
+        level: "warning",
+        group: page.key === "home" ? "pages_home" : "pages_catalog",
+        message: `SEO da página «${pageLabels[page.key]}»: falta a tradução em ${languageList(absent)}. Será usado o português.`,
+      });
+    }
+  }
   return issues;
 }

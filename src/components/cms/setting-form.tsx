@@ -11,12 +11,15 @@ export function SettingFormCard({
   title,
   description,
   canEdit,
+  readOnlyText = "Somente leitura: seu perfil não permite editar as configurações do site.",
   children,
 }: {
   form: Pick<ReturnType<typeof useSettingForm>, "formRef" | "submit" | "error" | "busy" | "dirty">;
   title: string;
   description?: string;
   canEdit: boolean;
+  /** Shown instead of the save button when the person may not edit. */
+  readOnlyText?: string;
   children: ReactNode;
 }) {
   return (
@@ -43,9 +46,7 @@ export function SettingFormCard({
           </Button>
         </div>
       ) : (
-        <p className="text-xs text-muted-foreground">
-          Somente leitura: seu perfil não permite editar as configurações do site.
-        </p>
+        <p className="text-xs text-muted-foreground">{readOnlyText}</p>
       )}
     </form>
   );
