@@ -551,7 +551,7 @@ Em todas as fases: `npm run lint` e `npm run build` limpos; texto de interface e
 
 ## Estado da implementação
 
-**Fases 0 a 4 implementadas no backoffice, sem ligação ao site público** (9 de outubro de 2026). O site continua a ler exclusivamente o conteúdo estático do repositório; a integração (secção 10.2 e passo 7 da secção 15) é uma etapa própria.
+**Fases 0 a 5 implementadas no backoffice, sem ligação ao site público** (9 de outubro de 2026). O site continua a ler exclusivamente o conteúdo estático do repositório; a integração (secção 10.2 e passo 7 da secção 15) é uma etapa própria.
 
 | Peça | Onde | Estado |
 |---|---|---|
@@ -605,6 +605,18 @@ Fora desta entrega, por dependerem de alterar componentes do site ou de fases se
 
 Fora desta entrega: o vídeo das feiras continua estático (a biblioteca ainda não aceita vídeo), a colagem do hero continua a sortear os prints do código, e a pré-visualização ainda mostra as imagens do código (os componentes importam-nas diretamente; passam a recebê-las na integração).
 
+### Fase 5 — Qualidade
+
+| Peça | Onde | Estado |
+|---|---|---|
+| Redirecionamentos (`site_redirects`) | `supabase/migrations/20261009001100_site_quality.sql`, `/admin/site/redirects` | Feito, **manuais**: os *slugs* das coleções são fixos no ERP (o gatilho `catalog_slug` não os deixa mudar) e as páginas são fixas, por isso nada gera redirecionamentos automáticos. Servem para endereços de um site anterior ou de campanhas. Recusados: endereços do próprio site (`/`, `/catalog`, `/admin…`, `/s/…`, `/sitemap.xml`, `/robots.txt`), cadeias e ciclos, destinos que não sejam do site ou `https://`. Permanente (301) ou temporário (302). Entram na versão publicada e na restauração; editar exige `site.settings` |
+| `sitemap.xml` e `robots.txt` | `src/lib/site/sitemap.ts`; leitura pública `getPublishedSeoFiles` (`public.functions.ts`); `/admin/site/sitemap` | Feito: gerados a partir da versão publicada (só o publicado), com as imagens públicas de cada página. **Não há rotas públicas** `/sitemap.xml` e `/robots.txt`: servi-las faz parte da integração |
+| Notificações | tipos `site.published` e `site.leaving` (para quem tem `site.publish`) | Feito: «Site publicado/restaurado: versão nº N» (com quem e a nota); «X sai do site na próxima publicação» quando um item no site deixa de estar ativo no ERP, resolvida ao tirá-lo do site, ao reativá-lo ou ao publicar sem ele. Cada pessoa pode desligá-las nas preferências |
+| Avisos de tom de voz | `checks.ts`, campos traduzíveis | Já feito nas fases 1–3 |
+| Vídeo na Biblioteca | — | **Não feito nesta fase**: muda o módulo de mídia do ERP (upload, validação do conteúdo, limites do bucket, quota, cartaz), tem etapa própria em [Biblioteca multimédia](biblioteca-multimedia.md), e só é útil no site depois da integração. O bloco Feiras mantém o vídeo do código |
+
+Validação da fase 5: na base local, redirecionamentos válidos guardados e recusados (cadeia, ciclo, endereço reservado, formato, `http://`), publicação e restauração com redirecionamentos, notificação de publicação e de restauração para a administração, aviso «sai do site» criado ao arquivar no ERP e resolvido ao publicar. Gerador do sitemap testado com uma versão publicada real (escape de XML incluído). Migrações aplicadas do zero.
+
 Validação da fase 4: na base local, publicação recusada com imagem não pública, mapa de URLs no instantâneo, retirada recusada com a imagem em uso, retirada depois de deixar de ser usada, restauração recusada até a imagem voltar a ser pública, imutabilidade das versões mantida e eliminação da versão da biblioteca bloqueada. Definições dos blocos: os textos atuais continuam a converter-se exatamente e o conteúdo migrado valida sem erros. **Não foi testada a cópia real para o Supabase Storage nem para o R2** (sem acesso a esses serviços neste ambiente).
 
 Validação da fase 3: migrações aplicadas do zero num PostgreSQL local (agora cada uma numa transação); testados edição com conflito de versão, ocultar, reordenar, permissões (`site.edit` sem `site.settings`/`site.publish`), SEO inválido recusado, publicação com páginas e restauração. Verificações de publicação testadas com o conteúdo semeado (sem erros) e com textos em falta/tom de voz. Pré-visualização renderizada num Chromium real (Início em computador e celular, Catálogo), sem erros na consola, com texto editado e bloco oculto refletidos; a rota de teste usada foi removida.
@@ -613,6 +625,6 @@ Validação efetuada: migrações aplicadas em sequência num PostgreSQL 16 loca
 
 Validação da fase 2 (mesmo PostgreSQL local): elegibilidade, imagem de outro produto recusada, preço sem `variants.view` recusado, conflito de versão, problemas da vitrine, instantâneo com vitrine, preço desatualizado, arquivamento no ERP («a retirar» e saída na publicação), restauração sem itens arquivados e ausência de acesso de `anon` às tabelas da vitrine.
 
-Antes de usar: aplicar `20261009000700_site_cms.sql`, `20261009000800_site_showcase.sql` `20261009000900_site_pages.sql` e `20261009001000_site_media.sql` no SQL Editor, por ordem (depois das anteriores). Com R2, criar também o bucket público e o domínio (ver [Armazenamento R2](armazenamento-r2.md#espaço-público-do-site)). O `admin` tem acesso a tudo; para outros perfis, acrescentar as ações «Site» em «Perfis».
+Antes de usar: aplicar `20261009000700_site_cms.sql`, `20261009000800_site_showcase.sql` `20261009000900_site_pages.sql`, `20261009001000_site_media.sql` e `20261009001100_site_quality.sql` no SQL Editor, por ordem (depois das anteriores). Com R2, criar também o bucket público e o domínio (ver [Armazenamento R2](armazenamento-r2.md#espaço-público-do-site)). O `admin` tem acesso a tudo; para outros perfis, acrescentar as ações «Site» em «Perfis».
 
-Pendente nesta área: notificação de publicação (fase 5), as fases 5 e 6 e a integração do site público.
+Pendente nesta área: vídeo na Biblioteca, a fase 6 e a integração do site público (que passa a ler `getPublishedSite`, serve `getPublishedSeoFiles` e aplica os redirecionamentos).

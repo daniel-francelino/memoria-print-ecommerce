@@ -35,6 +35,7 @@ const toChangeKeys = (changed: unknown): ChangeKey[] =>
     if (item === "showcase.products") return ["showcase_products"];
     if (item === "pages.home") return ["pages_home"];
     if (item === "pages.catalog") return ["pages_catalog"];
+    if (item === "redirects") return ["redirects"];
     const key = item.replace(/^settings\./, "");
     return (SETTING_KEYS as readonly string[]).includes(key) ? [key as SettingKey] : [];
   });

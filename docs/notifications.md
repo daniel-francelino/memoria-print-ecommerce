@@ -280,3 +280,8 @@ A lógica SQL foi testada num Postgres local (PGlite, com o schema `auth` simula
 4. O plano Supabase contratado inclui **`pg_cron`**? Se não, usamos Edge Function com agendador.
 5. Querem **lembretes pessoais** (cada pessoa cria os seus) ou só lembretes sobre os dados do negócio?
 6. Há tipos de aviso em falta (por exemplo, encomenda parada em «Criação», cliente que não responde, vendas abaixo do esperado numa feira)?
+
+
+## Site (CMS)
+
+Tipos acrescentados por `20261009001100_site_quality.sql`, para quem tem `site.publish`: `site.published` (uma versão do site foi publicada ou restaurada) e `site.leaving` (um item na vitrine deixou de estar ativo no ERP e sai na próxima publicação; resolvido ao tirá-lo do site, reativá-lo ou publicar). Ver [Espaços e gestão do site](cms-site.md).

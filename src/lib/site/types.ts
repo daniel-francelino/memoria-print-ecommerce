@@ -114,6 +114,7 @@ export type ChangeKey =
   | "showcase_products"
   | "pages_home"
   | "pages_catalog"
+  | "redirects"
   /** Only for issues about images (never a pending change of its own). */
   | "media";
 
@@ -124,6 +125,7 @@ export const changeLabels: Record<ChangeKey, string> = {
   pages_home: "Página: Início",
   pages_catalog: "Página: Catálogo",
   media: "Imagens",
+  redirects: "Redirecionamentos",
 };
 
 /** Something to fix (blocks publishing) or to look at (does not). */
@@ -186,6 +188,8 @@ export type PublishedSite = {
   publishedAt: string;
   /** Every image the release uses, by library version (`versionId` in the content). */
   media: Record<string, PublishedMedia>;
+  /** Old addresses and where they go now. */
+  redirects: { from: string; to: string; status: 301 | 302 }[];
   settings: SiteSettingsMap;
   /** Null for releases made before the pages existed. */
   pages: { home: PublishedPage; catalog: PublishedPage } | null;
@@ -372,4 +376,16 @@ export type SiteMediaItem = {
   publishedByName: string | null;
   /** Signed thumbnail of the library, for images not public yet. */
   thumbUrl?: string | null;
+};
+
+// Redirects (phase 5) ----------------------------------------------------------------------------
+
+export type SiteRedirect = {
+  id: string;
+  from: string;
+  to: string;
+  status: 301 | 302;
+  note: string | null;
+  version: number;
+  updatedAt: string;
 };

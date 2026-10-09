@@ -332,3 +332,37 @@ export const siteImagePicturesSchema = z.object({ ids: z.array(id).max(100) });
 export const publishedMediaSchema = z.record(
   z.object({ small: z.string(), large: z.string(), width: z.number(), height: z.number() }),
 );
+
+// Redirects ------------------------------------------------------------------------------------------
+
+export const saveRedirectSchema = z.object({
+  id: id.nullable(),
+  from: z
+    .string()
+    .trim()
+    .min(1, "Indique o endereço antigo.")
+    .max(200, "Use no máximo 200 caracteres.")
+    .regex(
+      /^\/[A-Za-z0-9._~%!$&'()*+,;=:@/-]*$/,
+      "Comece com / e use só letras, números e - _ . /",
+    ),
+  to: z
+    .string()
+    .trim()
+    .min(1, "Indique o destino.")
+    .max(500, "Use no máximo 500 caracteres.")
+    .refine(
+      (value) =>
+        /^\/[A-Za-z0-9._~%!$&'()*+,;=:@/#?-]*$/.test(value) || /^https:\/\/\S+$/.test(value),
+      "Use um endereço do site (começando com /) ou completo (começando com https://).",
+    ),
+  status: z.union([z.literal(301), z.literal(302)]),
+  note: z.string().trim().max(200, "Use no máximo 200 caracteres.").optional(),
+  version: z.number().int().min(0),
+});
+
+export const redirectIdSchema = z.object({ id });
+
+export const publishedRedirectsSchema = z.array(
+  z.object({ from: z.string(), to: z.string(), status: z.union([z.literal(301), z.literal(302)]) }),
+);

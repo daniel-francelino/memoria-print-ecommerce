@@ -207,6 +207,13 @@ const messages: Record<string, string> = {
   block_not_found: "Bloco não encontrado.",
   block_invalid: "O conteúdo do bloco não é válido.",
   site_pages_seo_check: "O SEO da página não é válido.",
+  redirect_invalid: "Redirecionamento inválido: confirme os dois endereços.",
+  redirect_reserved:
+    "Este endereço pertence ao próprio site (página inicial, catálogo, backoffice…) e não pode ser redirecionado.",
+  redirect_chain:
+    "Isto criaria uma cadeia ou um ciclo de redirecionamentos: o destino não pode ser outro endereço redirecionado.",
+  redirect_not_found: "Redirecionamento não encontrado.",
+  site_redirects_from_path_key: "Já existe um redirecionamento para este endereço.",
   media_not_published:
     "Há imagens do site que ainda não estão no espaço público. Tente publicar de novo.",
   media_in_use_on_site:
