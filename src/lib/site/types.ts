@@ -22,7 +22,12 @@ export type LanguagesSettings = {
   fallback: Language;
 };
 
-export type SeoSettings = { title: Translatable; description: Translatable };
+export type SeoSettings = {
+  title: Translatable;
+  description: Translatable;
+  /** Picture shown when a page is shared (Open Graph); null = the one in the code. */
+  ogImage: { versionId: string } | null;
+};
 
 export type MessageTemplates = {
   generic: Translatable;
@@ -104,7 +109,13 @@ export type SiteSettingsRecords = { [K in SettingKey]: SettingRecord<K> };
 
 /** What can change between two releases: each settings group and the two lists of the showcase. */
 export type ChangeKey =
-  SettingKey | "showcase_collections" | "showcase_products" | "pages_home" | "pages_catalog";
+  | SettingKey
+  | "showcase_collections"
+  | "showcase_products"
+  | "pages_home"
+  | "pages_catalog"
+  /** Only for issues about images (never a pending change of its own). */
+  | "media";
 
 export const changeLabels: Record<ChangeKey, string> = {
   ...settingLabels,
@@ -112,6 +123,7 @@ export const changeLabels: Record<ChangeKey, string> = {
   showcase_products: "Vitrine: produtos",
   pages_home: "Página: Início",
   pages_catalog: "Página: Catálogo",
+  media: "Imagens",
 };
 
 /** Something to fix (blocks publishing) or to look at (does not). */
@@ -137,6 +149,8 @@ export type SiteOverview = {
   draftHash: string;
   /** Groups that differ from the latest release. */
   pendingChanges: ChangeKey[];
+  /** Images the next publication will copy to the public space. */
+  pendingMedia: number;
   issues: SiteIssue[];
 };
 
@@ -163,10 +177,15 @@ export type PublishedPage = {
   blocks: { type: string; content: { [key: string]: JsonValue } }[];
 };
 
+/** Public addresses of an image (400 px and 1600 px copies) and the size of the large one. */
+export type PublishedMedia = { small: string; large: string; width: number; height: number };
+
 /** What the public site reads: the latest release. */
 export type PublishedSite = {
   number: number;
   publishedAt: string;
+  /** Every image the release uses, by library version (`versionId` in the content). */
+  media: Record<string, PublishedMedia>;
   settings: SiteSettingsMap;
   /** Null for releases made before the pages existed. */
   pages: { home: PublishedPage; catalog: PublishedPage } | null;
@@ -335,4 +354,22 @@ export type SiteBlock = {
   sortOrder: number;
   version: number;
   updatedAt: string;
+};
+
+// Public media (phase 4) -------------------------------------------------------------------------
+
+export type SiteMediaItem = {
+  versionId: string;
+  title: string;
+  /** `pending`: used by the working copy, copied to the public space at the next publication. */
+  status: "active" | "revoked" | "pending";
+  smallUrl: string | null;
+  width: number | null;
+  height: number | null;
+  inDraft: boolean;
+  inLatest: boolean;
+  publishedAt: string | null;
+  publishedByName: string | null;
+  /** Signed thumbnail of the library, for images not public yet. */
+  thumbUrl?: string | null;
 };

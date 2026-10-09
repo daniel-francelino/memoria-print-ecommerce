@@ -38,6 +38,7 @@ export const changeLocation = (key: ChangeKey) => {
   if (key === "showcase_products") {
     return { to: "/admin/site/catalog", search: { tab: "products" as CatalogTab } } as const;
   }
+  if (key === "media") return { to: "/admin/site/media" } as const;
   if (key === "pages_home" || key === "pages_catalog") {
     return {
       to: "/admin/site/pages/$pageKey",

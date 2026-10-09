@@ -26,6 +26,7 @@ export const ACTION_KEYS = [
   "media.update",
   "media.delete",
   "media.share",
+  "media.publish",
   "costs.view",
   "costs.manage",
   "prices.update",

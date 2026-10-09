@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, notFound, useNavigate, useRouter } from "@tanstack/react-router";
 import { CircleAlert, ExternalLink, Eye, EyeOff, Lock } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -5,7 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { EmptyState } from "@/components/admin/empty-state";
 import { PageHeader } from "@/components/admin/page-header";
 import { PageSkeleton } from "@/components/admin/skeletons";
-import { BlockFields } from "@/components/cms/block-fields";
+import { BlockFields, type BlockPictures } from "@/components/cms/block-fields";
 import { PreviewFrame } from "@/components/cms/preview-frame";
 import { PublishButton } from "@/components/cms/publish-dialog";
 import { SettingFormCard } from "@/components/cms/setting-form";
@@ -18,6 +19,7 @@ import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
 import {
   blockDef,
+  blockImages,
   blockSchema,
   pageLabels,
   pagePaths,
@@ -34,6 +36,7 @@ import {
   saveSiteBlock,
   setSiteBlockVisible,
 } from "@/lib/site/pages.functions";
+import { getSiteImagePictures } from "@/lib/site/media.functions";
 import { getSiteSettings } from "@/lib/site/site.functions";
 import type { Language, SiteBlock, SitePageKey } from "@/lib/site/types";
 import { cn } from "@/lib/utils";
@@ -102,6 +105,35 @@ function PageEditor() {
     [blocks, live],
   );
 
+  // Thumbnails of the library images the page uses (and of those just picked).
+  const [picked, setPicked] = useState<Record<string, string | null>>({});
+  const imageIds = useMemo(
+    () =>
+      [
+        ...new Set(
+          previewBlocks.flatMap((block) => blockImages(block.type, block.content as BlockContent)),
+        ),
+      ].sort(),
+    [previewBlocks],
+  );
+  const missingIds = imageIds.filter((id) => !(id in picked));
+  const loaded = useQuery({
+    queryKey: ["site-image-pictures", missingIds.join(",")],
+    queryFn: () => getSiteImagePictures({ data: { ids: missingIds } }),
+    enabled: missingIds.length > 0,
+  });
+  const pictures: BlockPictures = {
+    urls: {
+      ...(loaded.data?.ok
+        ? Object.fromEntries(
+            Object.entries(loaded.data.pictures).map(([id, picture]) => [id, picture.thumbUrl]),
+          )
+        : {}),
+      ...picked,
+    },
+    remember: (versionId, url) => setPicked((current) => ({ ...current, [versionId]: url })),
+  };
+
   const crumbs = [
     { label: "Site", to: "/admin/site" as const },
     { label: "Páginas", to: "/admin/site/pages" as const },
@@ -164,6 +196,7 @@ function PageEditor() {
               def={blockDef(selected.type) as BlockDef}
               active={active}
               canEdit={canEdit}
+              pictures={pictures}
               onDraft={(content) => setLive({ id: selected.id, content })}
             />
           ) : (
@@ -321,12 +354,14 @@ function BlockForm({
   def,
   active,
   canEdit,
+  pictures,
   onDraft,
 }: {
   block: SiteBlock;
   def: BlockDef;
   active: Language[];
   canEdit: boolean;
+  pictures: BlockPictures;
   onDraft: (content: BlockContent) => void;
 }) {
   const form = useCmsForm({
@@ -365,8 +400,15 @@ function BlockForm({
         onChange={(next) => form.setValue(next)}
         errors={form.errors}
         activeLanguages={active}
+        pictures={pictures}
         disabled={!canEdit || form.busy}
       />
+      {def.fields.some((field) => field.kind === "image" || field.kind === "slots") ? (
+        <p className="text-xs text-muted-foreground">
+          As imagens escolhidas vão para o espaço público do site só ao publicar. A pré-visualização
+          ainda mostra as imagens do código.
+        </p>
+      ) : null}
     </SettingFormCard>
   );
 }

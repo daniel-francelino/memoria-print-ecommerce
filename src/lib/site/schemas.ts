@@ -93,6 +93,7 @@ export const languagesSchema = z
 export const seoSchema = z.object({
   title: translatable(70),
   description: translatable(160),
+  ogImage: z.object({ versionId: z.string().uuid() }).nullable().default(null),
 });
 
 export const messageTemplatesSchema = z.object({
@@ -323,3 +324,11 @@ export const publishedPagesSchema = z
     }),
   })
   .nullable();
+
+export const siteMediaVersionSchema = z.object({ versionId: id });
+
+export const siteImagePicturesSchema = z.object({ ids: z.array(id).max(100) });
+
+export const publishedMediaSchema = z.record(
+  z.object({ small: z.string(), large: z.string(), width: z.number(), height: z.number() }),
+);

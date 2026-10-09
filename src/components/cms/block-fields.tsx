@@ -2,10 +2,25 @@ import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { translatableErrors } from "@/hooks/use-setting-form";
-import type { BlockDef, FieldDef, ItemsField, ListField, TextField } from "@/lib/site/blocks";
+import type {
+  BlockDef,
+  FieldDef,
+  ImageRef,
+  ItemsField,
+  ListField,
+  SlotsField,
+  TextField,
+} from "@/lib/site/blocks";
 import { emptyTranslatable, type Language, type Translatable } from "@/lib/site/types";
 
+import { ImagePickField } from "./image-pick-field";
 import { TranslatableField } from "./translatable-field";
+
+/** Thumbnails of the library images in the content, and how to remember a new one. */
+export type BlockPictures = {
+  urls: Record<string, string | null>;
+  remember: (versionId: string, url: string | null) => void;
+};
 
 type Content = Record<string, unknown>;
 
@@ -31,6 +46,7 @@ export function BlockFields({
   onChange,
   errors,
   activeLanguages,
+  pictures,
   disabled,
 }: {
   def: BlockDef;
@@ -38,6 +54,7 @@ export function BlockFields({
   onChange: (next: Content) => void;
   errors: Record<string, string>;
   activeLanguages: Language[];
+  pictures: BlockPictures;
   disabled: boolean;
 }) {
   const set = (key: string, next: unknown) => onChange({ ...value, [key]: next });
@@ -52,6 +69,7 @@ export function BlockFields({
           onChange={(next) => set(field.key, next)}
           errors={errors}
           activeLanguages={activeLanguages}
+          pictures={pictures}
           disabled={disabled}
         />
       ))}
@@ -104,6 +122,7 @@ function Field({
   onChange,
   errors,
   activeLanguages,
+  pictures,
   disabled,
 }: {
   field: FieldDef;
@@ -111,10 +130,37 @@ function Field({
   onChange: (next: unknown) => void;
   errors: Record<string, string>;
   activeLanguages: Language[];
+  pictures: BlockPictures;
   disabled: boolean;
 }) {
   const common = { errors, activeLanguages, disabled };
   switch (field.kind) {
+    case "image": {
+      const image = (value as ImageRef | null | undefined) ?? null;
+      return (
+        <ImagePickField
+          label={field.label}
+          hint={field.hint}
+          value={image}
+          pictureUrl={image ? pictures.urls[image.versionId] : null}
+          onChange={(next, url) => {
+            if (next && url !== undefined) pictures.remember(next.versionId, url);
+            onChange(next);
+          }}
+          disabled={disabled}
+        />
+      );
+    }
+    case "slots":
+      return (
+        <SlotsEditor
+          field={field}
+          value={value}
+          onChange={onChange}
+          pictures={pictures}
+          {...common}
+        />
+      );
     case "text":
     case "long":
       return (
@@ -362,6 +408,65 @@ function ItemsEditor({
           Adicionar {field.itemLabel.toLowerCase()}
         </Button>
       ) : null}
+    </fieldset>
+  );
+}
+
+function SlotsEditor({
+  field,
+  value,
+  onChange,
+  errors,
+  activeLanguages,
+  pictures,
+  disabled,
+}: {
+  field: SlotsField;
+  value: unknown;
+  onChange: (next: unknown) => void;
+  errors: Record<string, string>;
+  activeLanguages: Language[];
+  pictures: BlockPictures;
+  disabled: boolean;
+}) {
+  type Slot = { image: ImageRef | null; alt: Translatable };
+  const slots = (Array.isArray(value) ? value : []) as Slot[];
+  const update = (index: number, patch: Partial<Slot>) =>
+    onChange(slots.map((slot, position) => (position === index ? { ...slot, ...patch } : slot)));
+
+  return (
+    <fieldset className="space-y-4 rounded-2xl border border-border p-4">
+      <legend className="px-1 text-sm font-semibold text-foreground">{field.label}</legend>
+      {field.hint ? <p className="text-xs text-muted-foreground">{field.hint}</p> : null}
+      {slots.map((slot, index) => {
+        const label = `${field.itemLabel} ${index + 1}`;
+        return (
+          <div key={index} className="space-y-3 rounded-xl bg-areia-clara p-3">
+            <ImagePickField
+              label={label}
+              value={slot.image}
+              pictureUrl={slot.image ? pictures.urls[slot.image.versionId] : null}
+              onChange={(image, url) => {
+                if (image && url !== undefined) pictures.remember(image.versionId, url);
+                update(index, { image });
+              }}
+              disabled={disabled}
+            />
+            <Text
+              field={{ kind: "long", max: field.altMax }}
+              id={`${field.key}-${index}-alt`}
+              path={`${field.key}.${index}.alt`}
+              label={`${label} — texto alternativo`}
+              value={slot.alt}
+              onChange={(alt) => update(index, { alt })}
+              errors={errors}
+              activeLanguages={activeLanguages}
+              disabled={disabled}
+            />
+          </div>
+        );
+      })}
+      {errors[field.key] ? <p className="text-xs text-destructive">{errors[field.key]}</p> : null}
     </fieldset>
   );
 }

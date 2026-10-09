@@ -31,7 +31,7 @@ export type VersionPicture = {
 };
 
 /** Temporary links (thumbnail and display size) for library versions, by version id. */
-const versionPictures = async (
+export const versionPictures = async (
   caller: Caller,
   ids: (string | null | undefined)[],
 ): Promise<Record<string, VersionPicture>> => {

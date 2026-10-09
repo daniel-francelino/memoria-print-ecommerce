@@ -1,9 +1,11 @@
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { EmptyState } from "@/components/admin/empty-state";
 import { PageHeader } from "@/components/admin/page-header";
 import { PageSkeleton } from "@/components/admin/skeletons";
+import { ImagePickField } from "@/components/cms/image-pick-field";
 import { PublishButton } from "@/components/cms/publish-dialog";
 import { SettingFormCard } from "@/components/cms/setting-form";
 import { TranslatableField } from "@/components/cms/translatable-field";
@@ -13,6 +15,7 @@ import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
 import { LANGUAGE_LABELS } from "@/lib/language";
 import { pageLabels, pagePaths } from "@/lib/site/blocks";
+import { getSiteImagePictures } from "@/lib/site/media.functions";
 import { listSitePages, saveSitePageSeo } from "@/lib/site/pages.functions";
 import { pageSeoSchema } from "@/lib/site/schemas";
 import { getSiteSettings } from "@/lib/site/site.functions";
@@ -83,8 +86,19 @@ function SeoForm({
 }) {
   const form = useSettingForm(record);
   const disabled = !canEdit || form.busy;
-  const change = (field: keyof SeoSettings) => (lang: Language, text: string) =>
+  const change = (field: "title" | "description") => (lang: Language, text: string) =>
     form.update({ [field]: { ...form.value[field], [lang]: text } });
+  const ogImage = form.value.ogImage ?? null;
+  const [pickedUrl, setPickedUrl] = useState<Record<string, string | null>>({});
+  const picture = useQuery({
+    queryKey: ["site-image-pictures", ogImage?.versionId ?? ""],
+    queryFn: () => getSiteImagePictures({ data: { ids: ogImage ? [ogImage.versionId] : [] } }),
+    enabled: Boolean(ogImage && !(ogImage.versionId in pickedUrl)),
+  });
+  const ogUrl = ogImage
+    ? (pickedUrl[ogImage.versionId] ??
+      (picture.data?.ok ? picture.data.pictures[ogImage.versionId]?.thumbUrl : null))
+    : null;
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
@@ -117,6 +131,19 @@ function SeoForm({
           onChange={change("description")}
           activeLanguages={active}
           errors={translatableErrors(form.errors, "description")}
+          disabled={disabled}
+        />
+        <ImagePickField
+          label="Imagem de compartilhamento"
+          hint="Mostrada quando uma página é compartilhada (redes, mensagens). Ideal: 1200 × 630 px."
+          value={ogImage}
+          pictureUrl={ogUrl}
+          emptyText="Imagem atual do site (fotografia da sala)"
+          onChange={(next, url) => {
+            if (next && url !== undefined)
+              setPickedUrl((current) => ({ ...current, [next.versionId]: url }));
+            form.update({ ogImage: next });
+          }}
           disabled={disabled}
         />
         <p className="text-xs text-muted-foreground">
@@ -198,7 +225,7 @@ function PageSeoForm({
     save: (seo) => saveSitePageSeo({ data: { page: page.key, seo, version: page.version } }),
   });
   const disabled = !canEdit || form.busy;
-  const change = (field: keyof SeoSettings) => (lang: Language, text: string) =>
+  const change = (field: "title" | "description") => (lang: Language, text: string) =>
     form.update({ [field]: { ...form.value[field], [lang]: text } });
 
   return (

@@ -69,6 +69,7 @@ import { Route as AdminAppSalesIndexRouteImport } from './routes/admin/_app/sale
 import { Route as AdminAppSalesSaleIdRouteImport } from './routes/admin/_app/sales/$saleId'
 import { Route as AdminAppSalesNewRouteImport } from './routes/admin/_app/sales/new'
 import { Route as AdminAppSiteIndexRouteImport } from './routes/admin/_app/site/index'
+import { Route as AdminAppSiteMediaRouteImport } from './routes/admin/_app/site/media'
 import { Route as AdminAppSiteNavigationRouteImport } from './routes/admin/_app/site/navigation'
 import { Route as AdminAppSitePublicationsRouteImport } from './routes/admin/_app/site/publications'
 import { Route as AdminAppSiteSeoRouteImport } from './routes/admin/_app/site/seo'
@@ -397,6 +398,11 @@ const AdminAppSiteIndexRoute = AdminAppSiteIndexRouteImport.update({
   path: '/site/',
   getParentRoute: () => AdminAppRoute,
 } as any)
+const AdminAppSiteMediaRoute = AdminAppSiteMediaRouteImport.update({
+  id: '/site/media',
+  path: '/site/media',
+  getParentRoute: () => AdminAppRoute,
+} as any)
 const AdminAppSiteNavigationRoute = AdminAppSiteNavigationRouteImport.update({
   id: '/site/navigation',
   path: '/site/navigation',
@@ -555,6 +561,7 @@ export interface FileRoutesByFullPath {
   '/admin/purchases/new': typeof AdminAppPurchasesNewRoute
   '/admin/sales/$saleId': typeof AdminAppSalesSaleIdRoute
   '/admin/sales/new': typeof AdminAppSalesNewRoute
+  '/admin/site/media': typeof AdminAppSiteMediaRoute
   '/admin/site/navigation': typeof AdminAppSiteNavigationRoute
   '/admin/site/publications': typeof AdminAppSitePublicationsRoute
   '/admin/site/seo': typeof AdminAppSiteSeoRoute
@@ -636,6 +643,7 @@ export interface FileRoutesByTo {
   '/admin/purchases/new': typeof AdminAppPurchasesNewRoute
   '/admin/sales/$saleId': typeof AdminAppSalesSaleIdRoute
   '/admin/sales/new': typeof AdminAppSalesNewRoute
+  '/admin/site/media': typeof AdminAppSiteMediaRoute
   '/admin/site/navigation': typeof AdminAppSiteNavigationRoute
   '/admin/site/publications': typeof AdminAppSitePublicationsRoute
   '/admin/site/seo': typeof AdminAppSiteSeoRoute
@@ -719,6 +727,7 @@ export interface FileRoutesById {
   '/admin/_app/purchases/new': typeof AdminAppPurchasesNewRoute
   '/admin/_app/sales/$saleId': typeof AdminAppSalesSaleIdRoute
   '/admin/_app/sales/new': typeof AdminAppSalesNewRoute
+  '/admin/_app/site/media': typeof AdminAppSiteMediaRoute
   '/admin/_app/site/navigation': typeof AdminAppSiteNavigationRoute
   '/admin/_app/site/publications': typeof AdminAppSitePublicationsRoute
   '/admin/_app/site/seo': typeof AdminAppSiteSeoRoute
@@ -803,6 +812,7 @@ export interface FileRouteTypes {
     | '/admin/purchases/new'
     | '/admin/sales/$saleId'
     | '/admin/sales/new'
+    | '/admin/site/media'
     | '/admin/site/navigation'
     | '/admin/site/publications'
     | '/admin/site/seo'
@@ -884,6 +894,7 @@ export interface FileRouteTypes {
     | '/admin/purchases/new'
     | '/admin/sales/$saleId'
     | '/admin/sales/new'
+    | '/admin/site/media'
     | '/admin/site/navigation'
     | '/admin/site/publications'
     | '/admin/site/seo'
@@ -966,6 +977,7 @@ export interface FileRouteTypes {
     | '/admin/_app/purchases/new'
     | '/admin/_app/sales/$saleId'
     | '/admin/_app/sales/new'
+    | '/admin/_app/site/media'
     | '/admin/_app/site/navigation'
     | '/admin/_app/site/publications'
     | '/admin/_app/site/seo'
@@ -1440,6 +1452,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAppSiteIndexRouteImport
       parentRoute: typeof AdminAppRoute
     }
+    '/admin/_app/site/media': {
+      id: '/admin/_app/site/media'
+      path: '/site/media'
+      fullPath: '/admin/site/media'
+      preLoaderRoute: typeof AdminAppSiteMediaRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
     '/admin/_app/site/navigation': {
       id: '/admin/_app/site/navigation'
       path: '/site/navigation'
@@ -1617,6 +1636,7 @@ interface AdminAppRouteChildren {
   AdminAppPurchasesNewRoute: typeof AdminAppPurchasesNewRoute
   AdminAppSalesSaleIdRoute: typeof AdminAppSalesSaleIdRoute
   AdminAppSalesNewRoute: typeof AdminAppSalesNewRoute
+  AdminAppSiteMediaRoute: typeof AdminAppSiteMediaRoute
   AdminAppSiteNavigationRoute: typeof AdminAppSiteNavigationRoute
   AdminAppSitePublicationsRoute: typeof AdminAppSitePublicationsRoute
   AdminAppSiteSeoRoute: typeof AdminAppSiteSeoRoute
@@ -1688,6 +1708,7 @@ const AdminAppRouteChildren: AdminAppRouteChildren = {
   AdminAppPurchasesNewRoute: AdminAppPurchasesNewRoute,
   AdminAppSalesSaleIdRoute: AdminAppSalesSaleIdRoute,
   AdminAppSalesNewRoute: AdminAppSalesNewRoute,
+  AdminAppSiteMediaRoute: AdminAppSiteMediaRoute,
   AdminAppSiteNavigationRoute: AdminAppSiteNavigationRoute,
   AdminAppSitePublicationsRoute: AdminAppSitePublicationsRoute,
   AdminAppSiteSeoRoute: AdminAppSiteSeoRoute,

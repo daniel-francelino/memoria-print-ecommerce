@@ -207,6 +207,12 @@ const messages: Record<string, string> = {
   block_not_found: "Bloco não encontrado.",
   block_invalid: "O conteúdo do bloco não é válido.",
   site_pages_seo_check: "O SEO da página não é válido.",
+  media_not_published:
+    "Há imagens do site que ainda não estão no espaço público. Tente publicar de novo.",
+  media_in_use_on_site:
+    "Esta imagem ainda é usada pelo site (no conteúdo em edição ou na versão publicada).",
+  site_media_publications_version_id_fkey:
+    "Esta imagem está publicada no site: retire-a primeiro em Site › Imagens do site.",
   // Database constraints (matched by name in the error message)
   suppliers_name_uniq: "Já existe um fornecedor com este nome.",
   supplier_items_name_uniq: "Este fornecedor já tem um artigo com este nome.",

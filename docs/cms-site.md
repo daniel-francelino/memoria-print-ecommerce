@@ -551,7 +551,7 @@ Em todas as fases: `npm run lint` e `npm run build` limpos; texto de interface e
 
 ## Estado da implementação
 
-**Fases 0, 1, 2 e 3 implementadas no backoffice, sem ligação ao site público** (9 de outubro de 2026). O site continua a ler exclusivamente o conteúdo estático do repositório; a integração (secção 10.2 e passo 7 da secção 15) é uma etapa própria.
+**Fases 0 a 4 implementadas no backoffice, sem ligação ao site público** (9 de outubro de 2026). O site continua a ler exclusivamente o conteúdo estático do repositório; a integração (secção 10.2 e passo 7 da secção 15) é uma etapa própria.
 
 | Peça | Onde | Estado |
 |---|---|---|
@@ -592,12 +592,27 @@ Fora desta entrega: filtro por categoria na lista de produtos, ordem dos produto
 
 Fora desta entrega, por dependerem de alterar componentes do site ou de fases seguintes: destinos editáveis dos botões (CTA `route`/`external`, secção 8.3), origem e número de prints dos blocos de colagem, ícones/cores dos valores, imagens dos blocos (fase 4) e blocos genéricos/páginas novas (fase 6). Uma versão publicada antes desta migração não tem os grupos `navigation`/`footer`/`labels`: a leitura pública devolve `null` (o site usa o conteúdo estático) até à próxima publicação.
 
+### Fase 4 — Multimédia pública
+
+| Peça | Onde | Estado |
+|---|---|---|
+| Ação `media.publish` (exige `media.view`) | `supabase/migrations/20261009001000_site_media.sql` | Feito |
+| Derivados públicos | `src/lib/site/media.functions.ts` (`ensureSiteMedia`), `src/lib/storage/public-storage.ts` | Feito. O alojamento (Cloudflare Workers) não processa imagens no servidor, por isso os derivados publicados são as **duas cópias para a web já criadas no browser no upload** (WebP, lado maior até 400 e 1600 px, redesenhadas em `canvas`, sem EXIF/localização). Ao publicar (e ao restaurar), o servidor copia-as para o espaço público com nome pelo *hash* SHA-256 do conteúdo (`site/<hash>-400.webp`, `-1600.webp`) e `Cache-Control` de um ano, `immutable`. **O original nunca é copiado.** Não há 480/960 px como sugeria a secção 9.1: ficam as larguras que a biblioteca já gera |
+| Espaço público | Supabase: bucket público `site-media` (criado pela migração, escrita só com `media.publish`); R2: bucket próprio `R2_PUBLIC_BUCKET` servido por `SITE_MEDIA_BASE_URL` | Feito. **Decisão 5 da secção 18** fica configurável: segue o `STORAGE_PROVIDER` |
+| Registo e regras | `site_media_publications`, `site_media_status`, `site_record_media`, `site_revoke_media` | Feito: `site_publish` e `site_revert` recusam (`media_not_published`) uma versão com imagens que não estejam públicas, e guardam no instantâneo o mapa `media` (`versionId` → URLs pequeno/grande e dimensões). Uma versão da biblioteca publicada não pode ser apagada; uma imagem só sai do espaço público quando nem o conteúdo em edição nem a versão publicada a usam, e volta a ser copiada (mesmo URL) se uma versão antiga for restaurada |
+| Imagens no conteúdo | `blocks.ts` (campos `slots` e `image`) e o SEO | Feito: galeria das feiras (9 posições), exemplos de personalizados (6), fotografias «então/agora» da história e imagem de compartilhamento por omissão (Open Graph). Cada posição sem imagem escolhida mantém a do código. A migração converte os textos alternativos existentes para as novas posições, sem perder texto; a leitura de versões antigas continua a funcionar |
+| Ecrãs | `/admin/site/media` (imagens do site: públicas, por publicar, sem uso; retirar), seletor da biblioteca nos blocos e no SEO, aviso na publicação | Feito |
+
+Fora desta entrega: o vídeo das feiras continua estático (a biblioteca ainda não aceita vídeo), a colagem do hero continua a sortear os prints do código, e a pré-visualização ainda mostra as imagens do código (os componentes importam-nas diretamente; passam a recebê-las na integração).
+
+Validação da fase 4: na base local, publicação recusada com imagem não pública, mapa de URLs no instantâneo, retirada recusada com a imagem em uso, retirada depois de deixar de ser usada, restauração recusada até a imagem voltar a ser pública, imutabilidade das versões mantida e eliminação da versão da biblioteca bloqueada. Definições dos blocos: os textos atuais continuam a converter-se exatamente e o conteúdo migrado valida sem erros. **Não foi testada a cópia real para o Supabase Storage nem para o R2** (sem acesso a esses serviços neste ambiente).
+
 Validação da fase 3: migrações aplicadas do zero num PostgreSQL local (agora cada uma numa transação); testados edição com conflito de versão, ocultar, reordenar, permissões (`site.edit` sem `site.settings`/`site.publish`), SEO inválido recusado, publicação com páginas e restauração. Verificações de publicação testadas com o conteúdo semeado (sem erros) e com textos em falta/tom de voz. Pré-visualização renderizada num Chromium real (Início em computador e celular, Catálogo), sem erros na consola, com texto editado e bloco oculto refletidos; a rota de teste usada foi removida.
 
 Validação efetuada: migrações aplicadas em sequência num PostgreSQL 16 local com *stubs* do Supabase; testados permissões (perfil sem `site.view` recusado, `anon` sem acesso às tabelas), conflito de versão, `draft_changed`, `nothing_to_publish`, restauração e `release_is_current`, imutabilidade das versões e leitura anónima. `tsc` e ESLint sem erros nos ficheiros novos; `vite build` concluído. Não foi feita verificação visual com sessão real no Supabase.
 
 Validação da fase 2 (mesmo PostgreSQL local): elegibilidade, imagem de outro produto recusada, preço sem `variants.view` recusado, conflito de versão, problemas da vitrine, instantâneo com vitrine, preço desatualizado, arquivamento no ERP («a retirar» e saída na publicação), restauração sem itens arquivados e ausência de acesso de `anon` às tabelas da vitrine.
 
-Antes de usar: aplicar `20261009000700_site_cms.sql`, `20261009000800_site_showcase.sql` e `20261009000900_site_pages.sql` no SQL Editor, por ordem (depois das anteriores). O `admin` tem acesso a tudo; para outros perfis, acrescentar as ações «Site» em «Perfis».
+Antes de usar: aplicar `20261009000700_site_cms.sql`, `20261009000800_site_showcase.sql` `20261009000900_site_pages.sql` e `20261009001000_site_media.sql` no SQL Editor, por ordem (depois das anteriores). Com R2, criar também o bucket público e o domínio (ver [Armazenamento R2](armazenamento-r2.md#espaço-público-do-site)). O `admin` tem acesso a tudo; para outros perfis, acrescentar as ações «Site» em «Perfis».
 
-Pendente nesta área: imagem Open Graph por omissão (depende da fase 4, derivados públicos), notificação de publicação (fase 5), as fases 4 a 6 e a integração do site público.
+Pendente nesta área: notificação de publicação (fase 5), as fases 5 e 6 e a integração do site público.

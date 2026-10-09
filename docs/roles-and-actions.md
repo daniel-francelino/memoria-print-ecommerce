@@ -60,6 +60,7 @@ Convenção: `modulo.verbo`, em inglês. `view` = ver; as restantes escrevem. Os
 | **Relatórios** | `reports.view` (faturação, mais vendidos), `reports.view_profit` (lucro e custos) |
 | **Dados** | `data.export` |
 | **Notificações** | `notifications.configure` (regras globais; ver [notifications.md](notifications.md)) |
+| **Mídia — publicação** | `media.publish` (copiar para o espaço público do site e retirar; ver [cms-site.md](cms-site.md)) |
 | **Site (CMS)** | `site.view`, `site.edit`, `site.settings`, `site.catalog`, `site.publish` (ver [cms-site.md](cms-site.md#11-permissões)) |
 | **Utilizadores** | `users.view`, `users.approve` (aprovar/rejeitar pedidos) |
 | **Exclusivas de admin** | `users.manage` (suspender, mudar role), `roles.manage` (criar/editar roles), `settings.manage` |

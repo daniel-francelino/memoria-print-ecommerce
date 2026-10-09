@@ -190,6 +190,7 @@ export const siteNavigation: NavSection[] = [
         to: "/admin/site/catalog",
         action: "site.catalog",
       },
+      { title: "Imagens do site", icon: Images, to: "/admin/site/media", action: "site.view" },
       {
         title: "Navegação e rodapé",
         icon: PanelsTopLeft,

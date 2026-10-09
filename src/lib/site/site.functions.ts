@@ -4,6 +4,7 @@ import { requireActionServer, type Caller } from "@/lib/auth/server-guards";
 import { denied, fail, rangeOf, type Page, type Result } from "@/lib/server-utils";
 
 import { checkPages, checkSiteSettings } from "./checks";
+import { ensureSiteMedia, loadMediaStatus, mediaIssues } from "./media.functions";
 import { loadPages } from "./pages.functions";
 import {
   languagesSchema,
@@ -117,16 +118,18 @@ export const getSiteOverview = createServerFn({ method: "GET" }).handler(
     const caller = await requireActionServer("site.view");
     if (!caller) return denied;
 
-    const [overview, settings, showcase, pages] = await Promise.all([
+    const [overview, settings, showcase, pages, media] = await Promise.all([
       caller.supabase.rpc("site_overview"),
       loadSettings(caller),
       loadShowcaseIssues(caller),
       loadPages(caller),
+      loadMediaStatus(caller, null),
     ]);
     if (overview.error) return fail(overview.error, "Não foi possível carregar o estado do site.");
     if ("error" in settings) return fail(settings.error, "Não foi possível carregar o site.");
     if ("error" in showcase) return fail(showcase.error, "Não foi possível verificar a vitrine.");
     if ("error" in pages) return fail(pages.error, "Não foi possível verificar as páginas.");
+    if ("error" in media) return fail(media.error, "Não foi possível verificar as imagens.");
 
     const row = ((overview.data ?? []) as Record<string, unknown>[])[0];
     if (!row) return { ok: false, message: "Não foi possível carregar o estado do site." };
@@ -150,7 +153,9 @@ export const getSiteOverview = createServerFn({ method: "GET" }).handler(
           ...checkSiteSettings(settingsValues(settings.records)),
           ...checkPages(pages.pages, pages.blocks, activeLanguages(settings.records)),
           ...showcase.issues,
+          ...(await mediaIssues(caller, media.rows)),
         ],
+        pendingMedia: media.rows.filter((item) => !item.published).length,
       },
     };
   },
@@ -199,22 +204,29 @@ export const publishSite = createServerFn({ method: "POST" })
     const caller = await requireActionServer("site.publish");
     if (!caller) return denied;
 
-    const [settings, showcase, pages] = await Promise.all([
+    const [settings, showcase, pages, media] = await Promise.all([
       loadSettings(caller),
       loadShowcaseIssues(caller),
       loadPages(caller),
+      loadMediaStatus(caller, null),
     ]);
     if ("error" in settings) return fail(settings.error, "Não foi possível publicar.");
     if ("error" in showcase) return fail(showcase.error, "Não foi possível publicar.");
     if ("error" in pages) return fail(pages.error, "Não foi possível publicar.");
+    if ("error" in media) return fail(media.error, "Não foi possível publicar.");
     const errors = [
       ...checkSiteSettings(settingsValues(settings.records)),
       ...checkPages(pages.pages, pages.blocks, activeLanguages(settings.records)),
       ...showcase.issues,
+      ...(await mediaIssues(caller, media.rows)),
     ].filter((issue) => issue.level === "error");
     if (errors.length > 0) {
       return { ok: false, message: "Há itens por corrigir antes de publicar." };
     }
+
+    // Images first: the database refuses a release whose images are not public.
+    const copied = await ensureSiteMedia(caller, null);
+    if (!copied.ok) return copied;
 
     const { data: number, error } = await caller.supabase.rpc("site_publish", {
       p_draft_hash: data.draftHash,
@@ -262,6 +274,10 @@ export const revertSiteRelease = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<Result<{ number: number }>> => {
     const caller = await requireActionServer("site.publish");
     if (!caller) return denied;
+
+    // The release may use images that were retired since: they are made public again first.
+    const copied = await ensureSiteMedia(caller, data.releaseId);
+    if (!copied.ok) return copied;
 
     const { data: number, error } = await caller.supabase.rpc("site_revert", {
       p_release: data.releaseId,

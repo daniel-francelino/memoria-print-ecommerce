@@ -45,7 +45,29 @@ export type ItemsField = {
   hint?: string;
 };
 
-export type FieldDef = TextField | GroupField | ListField | ItemsField;
+/**
+ * Images at fixed positions of a section (a gallery), each with its alternative text. A slot without
+ * a library image keeps the image that is in the code at that position. Read in one language it
+ * gives `altKey` (the texts, as the component expects them) and `key` (the images).
+ */
+export type SlotsField = {
+  key: string;
+  altKey: string;
+  label: string;
+  kind: "slots";
+  itemLabel: string;
+  count: number;
+  altMax: number;
+  hint?: string;
+};
+
+/** One image (null = the image in the code); its alternative text is another field. */
+export type ImageField = { key: string; label: string; kind: "image"; hint?: string };
+
+export type FieldDef = TextField | GroupField | ListField | ItemsField | SlotsField | ImageField;
+
+/** A library image used by the content (its public address is resolved when publishing). */
+export type ImageRef = { versionId: string };
 
 export type PageKey = "home" | "catalog";
 
@@ -185,15 +207,14 @@ export const BLOCKS = [
       text("cta", "Botão", 50),
       text("ctaNote", "Nota sob o botão", 80),
       {
-        key: "imagesAlt",
-        label: "Textos alternativos das imagens de exemplo",
-        kind: "list",
+        key: "images",
+        altKey: "imagesAlt",
+        label: "Imagens de exemplo",
+        kind: "slots",
         itemLabel: "Imagem",
-        itemKind: "long",
-        max: 300,
-        min: 6,
-        maxItems: 6,
-        hint: "Um por imagem, pela ordem em que aparecem.",
+        count: 6,
+        altMax: 300,
+        hint: "Seis imagens, pela ordem do carrossel. Sem imagem escolhida, fica a que está hoje no site.",
       },
     ],
   },
@@ -213,15 +234,14 @@ export const BLOCKS = [
       text("nextLabel", "Botão «seguinte» (acessibilidade)", 20),
       text("goToLabel", "Botão «ver imagem» (acessibilidade)", 30),
       {
-        key: "photosAlt",
-        label: "Textos alternativos das fotos",
-        kind: "list",
+        key: "photos",
+        altKey: "photosAlt",
+        label: "Fotos da galeria",
+        kind: "slots",
         itemLabel: "Foto",
-        itemKind: "long",
-        max: 300,
-        min: 9,
-        maxItems: 9,
-        hint: "Um por foto, pela ordem da galeria.",
+        count: 9,
+        altMax: 300,
+        hint: "Nove fotos, pela ordem da galeria (o vídeo continua o mesmo). Sem imagem escolhida, fica a que está hoje no site.",
       },
     ],
   },
@@ -264,6 +284,18 @@ export const BLOCKS = [
         max: 700,
         min: 1,
         maxItems: 6,
+      },
+      {
+        key: "imageThen",
+        label: "Fotografia «então»",
+        kind: "image",
+        hint: "Sem imagem escolhida, fica a que está hoje no site.",
+      },
+      {
+        key: "imageNow",
+        label: "Fotografia «agora»",
+        kind: "image",
+        hint: "Sem imagem escolhida, fica a que está hoje no site.",
       },
       long("imageAlt", "Texto alternativo das fotografias", 300),
       text("captionThen", "Legenda «então»", 40),
@@ -348,8 +380,16 @@ const translatable = (max: number) =>
 const countMessage = (min: number, max: number) =>
   min === max ? `Precisa ter exatamente ${min}.` : `Entre ${min} e ${max}.`;
 
+const imageRef = z.object({ versionId: z.string().uuid() }).nullable();
+
 const fieldSchema = (field: FieldDef): z.ZodTypeAny => {
   switch (field.kind) {
+    case "image":
+      return imageRef;
+    case "slots":
+      return z
+        .array(z.object({ image: imageRef, alt: translatable(field.altMax) }))
+        .length(field.count, `Precisa ter exatamente ${field.count}.`);
     case "text":
     case "long":
       return translatable(field.max);
@@ -392,6 +432,21 @@ export function localizeBlock(type: string, content: BlockContent, lang: Languag
   for (const field of def.fields) {
     const value = content[field.key];
     switch (field.kind) {
+      case "image":
+        out[field.key] = (value as ImageRef | null | undefined) ?? null;
+        break;
+      case "slots": {
+        // Releases made before the galleries had images kept only the texts, under `altKey`.
+        const slots = Array.isArray(value)
+          ? (value as { image?: ImageRef | null; alt?: unknown }[])
+          : ((content[field.altKey] as unknown[] | undefined) ?? []).map((alt) => ({
+              image: null,
+              alt,
+            }));
+        out[field.altKey] = slots.map((slot) => read(slot.alt, lang));
+        out[field.key] = slots.map((slot) => slot.image ?? null);
+        break;
+      }
       case "text":
       case "long":
         out[field.key] = read(value, lang);
@@ -450,6 +505,17 @@ export function blockFromProps(type: string, props: Record<Language, Record<stri
   const content: BlockContent = {};
   for (const field of def.fields) {
     switch (field.kind) {
+      case "image":
+        content[field.key] = null;
+        break;
+      case "slots": {
+        const count = ((at("pt", field.altKey) as unknown[]) ?? []).length;
+        content[field.key] = Array.from({ length: count }, (_, index) => ({
+          image: null,
+          alt: perLang(field.altKey, index),
+        }));
+        break;
+      }
       case "text":
       case "long":
         content[field.key] = perLang(field.key);
@@ -487,6 +553,16 @@ export function blockTexts(type: string, content: BlockContent) {
   for (const field of def.fields) {
     const value = content[field.key];
     switch (field.kind) {
+      case "image":
+        break;
+      case "slots":
+        (Array.isArray(value) ? value : []).forEach((slot: { alt?: unknown }, index) =>
+          texts.push({
+            label: `${field.itemLabel} ${index + 1} › texto alternativo`,
+            value: asT(slot.alt),
+          }),
+        );
+        break;
       case "text":
       case "long":
         texts.push({ label: field.label, value: asT(value) });
@@ -517,4 +593,21 @@ export function blockTexts(type: string, content: BlockContent) {
     }
   }
   return texts;
+}
+
+/** Library images a block uses. */
+export function blockImages(type: string, content: BlockContent): string[] {
+  const def = blockDef(type);
+  if (!def) return [];
+  const ids: string[] = [];
+  for (const field of def.fields) {
+    const value = content[field.key];
+    if (field.kind === "image" && value) ids.push((value as ImageRef).versionId);
+    if (field.kind === "slots" && Array.isArray(value)) {
+      for (const slot of value as { image?: ImageRef | null }[]) {
+        if (slot.image) ids.push(slot.image.versionId);
+      }
+    }
+  }
+  return ids;
 }

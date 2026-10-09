@@ -119,6 +119,14 @@ function PublishDialog({ onClose }: { onClose: () => void }) {
               )}
             </section>
 
+            {overview.pendingMedia > 0 ? (
+              <p className="rounded-xl bg-azul/5 px-3 py-2 text-sm text-foreground">
+                {overview.pendingMedia === 1
+                  ? "1 imagem nova vai ser copiada para o espaço público do site."
+                  : `${overview.pendingMedia} imagens novas vão ser copiadas para o espaço público do site.`}
+              </p>
+            ) : null}
+
             <section className="space-y-2">
               <h3 className="text-sm font-medium text-foreground">Verificação</h3>
               {overview.issues.length === 0 ? (
