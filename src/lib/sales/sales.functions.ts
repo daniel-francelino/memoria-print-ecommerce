@@ -211,6 +211,7 @@ export const getSale = createServerFn({ method: "GET" })
           return {
             id: item.id as string,
             lineNo: item.line_no as number,
+            variantId: (item.variant_id as string | null) ?? null,
             sku: item.sku as string,
             description: item.description as string,
             quantity: item.quantity as number,

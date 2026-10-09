@@ -130,9 +130,13 @@ export function SaleCatalog({
       </div>
 
       {catalog.error ? <p className="text-sm text-destructive">{catalog.error}</p> : null}
-      <p className="text-sm text-muted-foreground" role="status">
-        {loading ? "A carregar…" : catalog.total === 1 ? "1 artigo" : `${catalog.total} artigos`}
-      </p>
+      {loading ? (
+        <Skeleton className="h-5 w-24" aria-hidden="true" />
+      ) : (
+        <p className="h-5 text-sm text-muted-foreground" role="status">
+          {catalog.total === 1 ? "1 artigo" : `${catalog.total} artigos`}
+        </p>
+      )}
 
       {loading ? (
         <SaleCatalogSkeleton count={8} />

@@ -63,6 +63,8 @@ export type SaleListItem = {
 export type SaleItem = {
   id: string;
   lineNo: number;
+  /** The variation sold, for its picture; `null` when it no longer exists. */
+  variantId: string | null;
   sku: string;
   description: string;
   quantity: number;

@@ -5,6 +5,7 @@ import { RecordUnavailable } from "@/components/admin/record-unavailable";
 import { PageSkeleton } from "@/components/admin/skeletons";
 import { RefreshSaleCostsCard } from "@/components/costs/cost-cards";
 import { ReceivablePanel } from "@/components/payments/receivable-panel";
+import { SaleLines } from "@/components/sales/sale-lines";
 import { SaleStatusActions } from "@/components/sales/sale-status-actions";
 import { SaleStatusBadge } from "@/components/sales/sale-status-badge";
 import { Badge } from "@/components/ui/badge";
@@ -15,7 +16,6 @@ import { useAuth } from "@/lib/auth/use-auth";
 import { formatDate, formatMoney } from "@/lib/format";
 import { getReceivable } from "@/lib/payments/payments.functions";
 import { getSale, listChannels } from "@/lib/sales/sales.functions";
-import { costQualityLabels, lineNetCents } from "@/lib/sales/types";
 
 export const Route = createFileRoute("/admin/_app/sales/$saleId")({
   head: adminHead("Venda"),
@@ -77,34 +77,7 @@ function SalePage() {
 
       <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
         <h2 className="font-display text-xl text-foreground">Linhas</h2>
-        <ul className="space-y-2">
-          {sale.items.map((item) => (
-            <li
-              key={item.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-background p-3 text-sm"
-            >
-              <span className="min-w-0">
-                <span className="block text-foreground">
-                  {item.quantity}× {item.description}
-                </span>
-                <span className="block text-xs text-muted-foreground">
-                  {item.sku} · {formatMoney(item.unitPriceCents)} cada
-                  {item.discountCents ? ` · desconto ${formatMoney(item.discountCents)}` : ""}
-                  {item.returned ? ` · devolvidos ${item.returned}` : ""}
-                </span>
-              </span>
-              <span className="text-right">
-                <span className="block text-foreground">{formatMoney(lineNetCents(item))}</span>
-                {item.costQuality ? (
-                  <span className="block text-xs text-muted-foreground">
-                    Custo {item.costCents === null ? "por apurar" : formatMoney(item.costCents)} ·{" "}
-                    {costQualityLabels[item.costQuality]}
-                  </span>
-                ) : null}
-              </span>
-            </li>
-          ))}
-        </ul>
+        <SaleLines items={sale.items} />
 
         <dl className="space-y-1 text-sm">
           <Row label="Subtotal" value={formatMoney(sale.subtotalCents)} />
