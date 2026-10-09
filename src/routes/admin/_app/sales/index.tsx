@@ -1,6 +1,6 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { Receipt } from "lucide-react";
+import { Ban, Receipt, Undo2 } from "lucide-react";
 import { useState } from "react";
 
 import { DataTable } from "@/components/admin/data-table";
@@ -9,6 +9,7 @@ import { ListHeaderActions } from "@/components/admin/list-header-actions";
 import { ListToolbar } from "@/components/admin/list-content";
 import { PageHeader } from "@/components/admin/page-header";
 import { SearchableEmptyState } from "@/components/admin/searchable-empty-state";
+import { SaleReturnDialog, SaleVoidDialog, type SaleRef } from "@/components/sales/sale-dialogs";
 import {
   SALE_PAGE_SIZE,
   saleColumns,
@@ -37,6 +38,7 @@ const ALL = "all";
 
 function SalesPage() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const auth = useAuth();
   const channelsResult = Route.useLoaderData();
   const channels = channelsResult.ok ? channelsResult.channels : [];
@@ -64,6 +66,41 @@ function SalesPage() {
     placeholderData: keepPreviousData,
   });
   const table = listTableProps({ query, list, pageSize: SALE_PAGE_SIZE });
+
+  // Return and void: only for confirmed sales and for who may void. A sale whose whole value was
+  // already returned has nothing left to return.
+  const [returning, setReturning] = useState<SaleRef | null>(null);
+  const [voiding, setVoiding] = useState<SaleRef | null>(null);
+  const canVoid = can(auth, "sales.void");
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ["sales"] });
+  const baseActions = rowActionsFor<SaleListItem>({
+    onEdit: (sale) =>
+      void router.navigate({ to: "/admin/sales/$saleId", params: { saleId: sale.id } }),
+  });
+  const actions = (sale: SaleListItem) => [
+    ...(baseActions?.(sale) ?? []),
+    ...(canVoid && sale.status === SaleStatus.Confirmed
+      ? [
+          ...(sale.returnedCents < sale.totalCents
+            ? [
+                {
+                  id: "return",
+                  label: "Registrar devolução",
+                  icon: Undo2,
+                  onSelect: () => setReturning({ id: sale.id, number: sale.number }),
+                },
+              ]
+            : []),
+          {
+            id: "void",
+            label: "Anular venda",
+            icon: Ban,
+            destructive: true,
+            onSelect: () => setVoiding({ id: sale.id, number: sale.number }),
+          },
+        ]
+      : []),
+  ];
 
   return (
     <div className="space-y-6">
@@ -136,10 +173,7 @@ function SalesPage() {
         columns={saleColumns(channelName)}
         rowKey={(sale) => sale.id}
         rowLabel={(sale) => sale.number}
-        actions={rowActionsFor<SaleListItem>({
-          onEdit: (sale) =>
-            void router.navigate({ to: "/admin/sales/$saleId", params: { saleId: sale.id } }),
-        })}
+        actions={actions}
         empty={
           <SearchableEmptyState
             icon={Receipt}
@@ -151,6 +185,9 @@ function SalesPage() {
           />
         }
       />
+
+      <SaleReturnDialog sale={returning} onClose={() => setReturning(null)} onDone={refresh} />
+      <SaleVoidDialog sale={voiding} onClose={() => setVoiding(null)} onDone={refresh} />
     </div>
   );
 }
