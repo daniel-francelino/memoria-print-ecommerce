@@ -8,13 +8,16 @@ import {
   customerSalesSchema,
   listSalesSchema,
   returnSchema,
+  saleCatalogFacetsSchema,
   saleIdSchema,
   searchSaleVariantsSchema,
   voidSaleSchema,
 } from "./schemas";
+import { SaleSort } from "./catalog";
 import { toSaleCatalogVariant } from "./mappers";
 import type {
   ChannelOption,
+  SaleCatalogFacets,
   SaleCatalogVariant,
   SaleDetail,
   SaleItem,
@@ -238,18 +241,47 @@ export const getSale = createServerFn({ method: "GET" })
 
 export const searchSaleVariants = createServerFn({ method: "GET" })
   .validator(searchSaleVariantsSchema)
-  .handler(async ({ data }): Promise<Result<{ variants: SaleCatalogVariant[] }>> => {
+  .handler(async ({ data }): Promise<Result<Page<SaleCatalogVariant>>> => {
     const caller = await requireActionServer("sales.create");
     if (!caller) return denied;
 
+    const [offset] = rangeOf(data.page, data.pageSize);
     const { data: rows, error } = await caller.supabase.rpc("search_sale_variants", {
+      p_fair: data.fairId ?? null,
       p_search: data.search ?? "",
+      p_category: data.categoryId ?? null,
+      p_collection: data.collectionId ?? null,
+      p_in_stock: data.inStock ?? false,
+      p_options: data.options ?? {},
+      p_sort: data.sort ?? SaleSort.Name,
+      p_offset: offset,
+      p_limit: data.pageSize,
     });
     if (error) return fail(error, "Não foi possível pesquisar os artigos.");
+    const list = (rows ?? []) as Record<string, unknown>[];
     return {
       ok: true,
-      variants: ((rows ?? []) as Record<string, unknown>[]).map(toSaleCatalogVariant),
+      total: Number(list[0]?.["total"] ?? 0),
+      rows: list.map(toSaleCatalogVariant),
     };
+  });
+
+/** What the catalog filters can offer for the current search. */
+export const getSaleCatalogFacets = createServerFn({ method: "GET" })
+  .validator(saleCatalogFacetsSchema)
+  .handler(async ({ data }): Promise<Result<{ facets: SaleCatalogFacets }>> => {
+    const caller = await requireActionServer("sales.create");
+    if (!caller) return denied;
+
+    const { data: facets, error } = await caller.supabase.rpc("sale_catalog_facets", {
+      p_fair: data.fairId ?? null,
+      p_search: data.search ?? "",
+      p_category: data.categoryId ?? null,
+      p_collection: data.collectionId ?? null,
+      p_in_stock: data.inStock ?? false,
+    });
+    if (error) return fail(error, "Não foi possível carregar os filtros.");
+    return { ok: true, facets: facets as SaleCatalogFacets };
   });
 
 export const createSale = createServerFn({ method: "POST" })

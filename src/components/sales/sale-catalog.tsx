@@ -5,6 +5,9 @@ import { ListFilters } from "@/components/admin/list-filters";
 import { SearchableEmptyState } from "@/components/admin/searchable-empty-state";
 import { ZoomableThumb } from "@/components/media/zoomable-thumb";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { useInfiniteScroll } from "@/hooks/use-infinite-scroll";
 import { useSaleCatalog } from "@/hooks/use-sale-catalog";
 import { useVariantThumbs } from "@/hooks/use-thumbs";
 import { formatMoney } from "@/lib/format";
@@ -12,13 +15,12 @@ import { SaleSort, saleSortLabels } from "@/lib/sales/catalog";
 import type { SaleCatalogVariant } from "@/lib/sales/types";
 import { cn } from "@/lib/utils";
 
-/** The search returns at most this many variations (see `search_sale_variants`). */
-const SEARCH_LIMIT = 300;
-
 const sortOptions = (Object.keys(saleSortLabels) as SaleSort[]).map((value) => ({
   value,
   label: saleSortLabels[value],
 }));
+
+const GRID = "grid gap-2 sm:grid-cols-2";
 
 /** One article: its picture (opens large) and a button that adds it to the cart. */
 function SaleCatalogItem({
@@ -56,30 +58,53 @@ function SaleCatalogItem({
   );
 }
 
+/** Placeholder cards with the same height as the real ones, so nothing jumps when they arrive. */
+function SaleCatalogSkeleton({ count }: { count: number }) {
+  return (
+    <ul className={GRID} role="status" aria-busy="true" aria-label="A carregar artigos">
+      {Array.from({ length: count }, (_, index) => (
+        <li
+          key={index}
+          className="flex items-stretch gap-3 rounded-xl border border-border bg-background p-2"
+        >
+          <Skeleton className="size-16 shrink-0 rounded-lg" />
+          <div className="flex flex-1 flex-col justify-center gap-2">
+            <Skeleton className="h-4 w-3/4" />
+            <Skeleton className="h-3 w-1/2" />
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /**
  * The articles that can be sold: search, sort and the project's filters panel (category, collection,
- * availability and the options of what is on screen), over what the search returned.
+ * availability and options). The database pages, filters and sorts; more articles load as the end
+ * of the list comes into view.
  */
 export function SaleCatalog({
-  variants,
-  loading,
-  error,
+  fairId,
   search,
   onSearchChange,
   inCart,
   onAdd,
 }: {
-  variants: SaleCatalogVariant[];
-  loading: boolean;
-  error: string | null;
+  /** Selling at a fair edition: only what is on its stand. */
+  fairId: string | undefined;
   search: string;
   onSearchChange: (value: string) => void;
   /** Quantity of each variation already in the cart. */
   inCart: Record<string, number>;
   onAdd: (variant: SaleCatalogVariant) => void;
 }) {
-  const catalog = useSaleCatalog(variants);
-  const thumbs = useVariantThumbs(variants.map((variant) => variant.id));
+  const debouncedSearch = useDebouncedValue(search.trim(), 250);
+  const catalog = useSaleCatalog({ search: debouncedSearch, fairId });
+  const thumbs = useVariantThumbs(catalog.variants.map((variant) => variant.id));
+  const sentinel = useInfiniteScroll<HTMLDivElement>(
+    catalog.loadMore,
+    catalog.hasMore && !catalog.loadingMore && !catalog.loading,
+  );
 
   return (
     <div className="space-y-4 rounded-2xl border border-border bg-card p-4">
@@ -102,15 +127,18 @@ export function SaleCatalog({
         <ListFilters groups={catalog.groups} />
       </div>
 
-      {error ? <p className="text-sm text-destructive">{error}</p> : null}
+      {catalog.error ? <p className="text-sm text-destructive">{catalog.error}</p> : null}
       <p className="text-sm text-muted-foreground" role="status">
-        {catalog.visible.length === 1 ? "1 artigo" : `${catalog.visible.length} artigos`}
-        {variants.length >= SEARCH_LIMIT
-          ? `. Mostram-se os primeiros ${SEARCH_LIMIT}: use a pesquisa para chegar aos restantes.`
-          : ""}
+        {catalog.loading
+          ? "A carregar…"
+          : catalog.total === 1
+            ? "1 artigo"
+            : `${catalog.total} artigos`}
       </p>
 
-      {catalog.visible.length === 0 && !loading ? (
+      {catalog.loading && catalog.variants.length === 0 ? (
+        <SaleCatalogSkeleton count={8} />
+      ) : catalog.variants.length === 0 ? (
         <SearchableEmptyState
           icon={ShoppingBag}
           search={search}
@@ -124,17 +152,21 @@ export function SaleCatalog({
           noResultsDescription="Tente outro nome ou SKU, ou altere os filtros."
         />
       ) : (
-        <ul className={cn("grid gap-2 sm:grid-cols-2", loading && "opacity-70")}>
-          {catalog.visible.map((variant) => (
-            <SaleCatalogItem
-              key={variant.id}
-              variant={variant}
-              thumb={thumbs[variant.id]}
-              inCart={inCart[variant.id] ?? 0}
-              onAdd={onAdd}
-            />
-          ))}
-        </ul>
+        <>
+          <ul className={cn(GRID, catalog.loading && "opacity-70")}>
+            {catalog.variants.map((variant) => (
+              <SaleCatalogItem
+                key={variant.id}
+                variant={variant}
+                thumb={thumbs[variant.id]}
+                inCart={inCart[variant.id] ?? 0}
+                onAdd={onAdd}
+              />
+            ))}
+          </ul>
+          {catalog.loadingMore ? <SaleCatalogSkeleton count={4} /> : null}
+          <div ref={sentinel} aria-hidden="true" />
+        </>
       )}
     </div>
   );

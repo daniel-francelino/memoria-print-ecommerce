@@ -157,9 +157,5 @@ export const returnSchema = z.object({
   idempotencyKey: z.string().min(8).max(80),
 });
 
-export const fairVariantsSchema = z.object({
-  fairId: id,
-  search: z.string().trim().max(80).optional(),
-});
 export const stockSearchSchema = z.object({ search: z.string().trim().max(80).optional() });
 export const orderFairSchema = z.object({ orderId: id, fairId: id.nullable() });

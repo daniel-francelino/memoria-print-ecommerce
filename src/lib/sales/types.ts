@@ -39,6 +39,14 @@ export type SaleCatalogVariant = SaleVariant & {
   options: SaleVariantOption[];
 };
 
+/** What the catalog filters offer for the current search (see `sale_catalog_facets`). */
+export type SaleCatalogFacets = {
+  categories: { id: string; name: string }[];
+  collections: { id: string; name: string }[];
+  /** Options by attribute name (Tamanho, Cor…), from what is left after the other filters. */
+  options: { attribute: string; names: string[] }[];
+};
+
 export type SaleListItem = {
   id: string;
   number: string;

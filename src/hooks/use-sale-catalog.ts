@@ -1,3 +1,4 @@
+import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 
 import type { FilterGroup } from "@/components/admin/list-filters";
@@ -5,62 +6,108 @@ import { ALL } from "@/lib/enums";
 import {
   SaleAvailability,
   SaleSort,
-  categoriesOf,
-  collectionsOf,
+  chosenOptions,
+  filterRequest,
   noSaleFilters,
-  optionGroupsOf,
-  scopeVariants,
-  visibleVariants,
   type SaleCatalogFilters,
 } from "@/lib/sales/catalog";
-import type { SaleCatalogVariant } from "@/lib/sales/types";
+import { getSaleCatalogFacets, searchSaleVariants } from "@/lib/sales/sales.functions";
 
 const OPTION_PREFIX = "option:";
 
+/** Variations loaded per scroll step. */
+export const SALE_CATALOG_PAGE_SIZE = 24;
+
 /**
- * Filters and sort of the sales catalog, over the variations the search returned. `groups` are the
- * selects for the shared `ListFilters` panel: category, collection, availability and one per
- * attribute (size, colour…) found in what is left.
+ * The sales catalog: filters and sort sent to the database, one page at a time (infinite scroll),
+ * plus the filter options for the current search. `groups` are the selects for the shared
+ * `ListFilters` panel: category, collection, availability and one per attribute (size, colour…).
  */
-export function useSaleCatalog(variants: SaleCatalogVariant[]) {
+export function useSaleCatalog({
+  search,
+  fairId,
+}: {
+  search: string;
+  /** Selling at a fair edition: only what is on its stand. */
+  fairId: string | undefined;
+}) {
   const [filters, setFilters] = useState<SaleCatalogFilters>(noSaleFilters);
   const [sort, setSort] = useState<SaleSort>(SaleSort.Name);
 
-  const scoped = useMemo(() => scopeVariants(variants, filters), [variants, filters]);
-  const visible = useMemo(() => visibleVariants(scoped, filters, sort), [scoped, filters, sort]);
+  const scope = { fairId, search: search || undefined };
+  const scopeFilters = filterRequest({ ...filters, options: {} });
+
+  const facetsQuery = useQuery({
+    queryKey: ["sale-catalog-facets", scope, scopeFilters],
+    queryFn: () => getSaleCatalogFacets({ data: { ...scope, ...scopeFilters } }),
+    placeholderData: keepPreviousData,
+  });
+  const facets = facetsQuery.data?.ok ? facetsQuery.data.facets : undefined;
+
+  // A chosen option that the other filters no longer offer stops counting.
+  const options = useMemo(() => {
+    const offered = new Map((facets?.options ?? []).map((item) => [item.attribute, item.names]));
+    return Object.fromEntries(
+      Object.entries(chosenOptions(filters.options)).filter(([attribute, name]) =>
+        offered.get(attribute)?.includes(name),
+      ),
+    );
+  }, [facets, filters.options]);
+
+  const request = {
+    ...scope,
+    ...scopeFilters,
+    ...(Object.keys(options).length > 0 ? { options } : {}),
+    sort,
+    pageSize: SALE_CATALOG_PAGE_SIZE,
+  };
+  const query = useInfiniteQuery({
+    queryKey: ["sale-variants", request],
+    queryFn: ({ pageParam }) => searchSaleVariants({ data: { ...request, page: pageParam } }),
+    initialPageParam: 1,
+    getNextPageParam: (last, pages) => {
+      if (!last.ok) return undefined;
+      const loaded = pages.reduce((sum, page) => sum + (page.ok ? page.rows.length : 0), 0);
+      return loaded < last.total ? pages.length + 1 : undefined;
+    },
+    placeholderData: keepPreviousData,
+  });
+
+  const pages = query.data?.pages ?? [];
+  const failed = pages.find((page) => !page.ok);
+  const variants = pages.flatMap((page) => (page.ok ? page.rows : []));
+  const first = pages[0];
 
   const groups = useMemo((): FilterGroup[] => {
-    const categories = categoriesOf(variants);
-    const collections = collectionsOf(variants);
     const all = (label: string) => ({ value: ALL, label });
     const toOptions = (items: { id: string; name: string }[]) =>
       items.map((item) => ({ value: item.id, label: item.name }));
+    const set = (patch: Partial<SaleCatalogFilters>) =>
+      setFilters((current) => ({ ...current, ...patch }));
 
     return [
-      ...(categories.length > 1
+      ...((facets?.categories.length ?? 0) > 1
         ? [
             {
               id: "category",
               label: "Categoria",
               value: filters.categoryId,
               defaultValue: ALL,
-              options: [all("Todas as categorias"), ...toOptions(categories)],
+              options: [all("Todas as categorias"), ...toOptions(facets?.categories ?? [])],
               // Options belong to the categories that define them.
-              onChange: (value: string) =>
-                setFilters((current) => ({ ...current, categoryId: value, options: {} })),
+              onChange: (value: string) => set({ categoryId: value, options: {} }),
             },
           ]
         : []),
-      ...(collections.length > 0
+      ...((facets?.collections.length ?? 0) > 0
         ? [
             {
               id: "collection",
               label: "Coleção",
               value: filters.collectionId,
               defaultValue: ALL,
-              options: [all("Todas as coleções"), ...toOptions(collections)],
-              onChange: (value: string) =>
-                setFilters((current) => ({ ...current, collectionId: value })),
+              options: [all("Todas as coleções"), ...toOptions(facets?.collections ?? [])],
+              onChange: (value: string) => set({ collectionId: value }),
             },
           ]
         : []),
@@ -74,19 +121,18 @@ export function useSaleCatalog(variants: SaleCatalogVariant[]) {
           { value: SaleAvailability.InStock, label: "Só com disponibilidade" },
         ],
         onChange: (value: string) =>
-          setFilters((current) => ({
-            ...current,
-            availability: value as SaleCatalogFilters["availability"],
-          })),
+          set({ availability: value as SaleCatalogFilters["availability"] }),
       },
-      ...optionGroupsOf(scoped).map((group) => ({
+      ...(facets?.options ?? []).map((group) => ({
         id: `${OPTION_PREFIX}${group.attribute}`,
         label: group.attribute,
-        value: filters.options[group.attribute] ?? ALL,
+        value: options[group.attribute] ?? ALL,
         defaultValue: ALL,
         options: [
           all(`Todos (${group.attribute.toLowerCase()})`),
-          ...group.names.map((name) => ({ value: name, label: name })),
+          ...[...group.names]
+            .sort((a, b) => a.localeCompare(b, "pt", { numeric: true }))
+            .map((name) => ({ value: name, label: name })),
         ],
         onChange: (value: string) =>
           setFilters((current) => ({
@@ -95,13 +141,20 @@ export function useSaleCatalog(variants: SaleCatalogVariant[]) {
           })),
       })),
     ];
-  }, [variants, scoped, filters]);
+  }, [facets, filters, options]);
 
   return {
     sort,
     setSort,
     groups,
-    visible,
-    filtered: groups.some((g) => g.value !== g.defaultValue),
+    filtered: groups.some((group) => group.value !== group.defaultValue),
+    variants,
+    total: first?.ok ? first.total : 0,
+    error: failed && !failed.ok ? failed.message : null,
+    /** First load, or a new search/filter with nothing to show yet. */
+    loading: query.isPending || (query.isPlaceholderData && query.isFetching),
+    loadingMore: query.isFetchingNextPage,
+    hasMore: query.hasNextPage,
+    loadMore: () => void query.fetchNextPage(),
   };
 }

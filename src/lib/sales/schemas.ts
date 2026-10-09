@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { paymentLineSchema } from "@/lib/payments/schemas";
+import { SaleSort } from "@/lib/sales/catalog";
 import { SaleStatus } from "@/lib/sales/types";
 import { ALL } from "@/lib/enums";
 
@@ -18,7 +19,24 @@ export const listSalesSchema = z.object({
 });
 
 export const saleIdSchema = z.object({ id });
-export const searchSaleVariantsSchema = z.object({ search: z.string().trim().max(80).optional() });
+
+/** Filters shared by the catalog page and its filter options (`fairId`: only what is on that stand). */
+const catalogFilters = {
+  fairId: id.optional(),
+  search: z.string().trim().max(80).optional(),
+  categoryId: id.optional(),
+  collectionId: id.optional(),
+  inStock: z.boolean().optional(),
+};
+export const saleCatalogFacetsSchema = z.object(catalogFilters);
+export const searchSaleVariantsSchema = z.object({
+  ...catalogFilters,
+  /** Attribute name -> option name, for example `{ Tamanho: "A4" }`. */
+  options: z.record(z.string().max(40), z.string().max(40)).optional(),
+  sort: z.nativeEnum(SaleSort).optional(),
+  page: z.number().int().min(1),
+  pageSize: z.number().int().min(1).max(50),
+});
 export const customerSalesSchema = z.object({ customerId: id });
 
 export const saleLineSchema = z.object({
