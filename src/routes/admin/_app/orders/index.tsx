@@ -47,7 +47,7 @@ function OrdersPage() {
   const { focus } = Route.useSearch();
   const assigneesResult = Route.useLoaderData();
   const assignees = assigneesResult.ok ? assigneesResult.assignees : [];
-  const list = useListState<OrderTab>(focus === "stale" ? "draft" : "open");
+  const list = useListState<OrderTab>(focus === "stale" ? "draft" : ALL);
   const [channel, setChannel] = useState(ALL);
   const [responsibleId, setResponsibleId] = useState(ALL);
   const [blocked, setBlocked] = useState(ALL);
