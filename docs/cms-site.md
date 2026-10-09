@@ -551,4 +551,20 @@ Em todas as fases: `npm run lint` e `npm run build` limpos; texto de interface e
 
 ## Estado da implementação
 
-**Nada implementado.** Esta é a especificação para validação. Estado observado no código a 7 de outubro de 2026: o site público lê exclusivamente conteúdo estático do repositório; o backoffice tem um único menu (sem espaços); não existem ações `site.*`, tabelas `site_*`, derivados públicos nem função de leitura anónima. Validar a secção 18 antes de começar a fase 0.
+**Fases 0 e 1 implementadas no backoffice, sem ligação ao site público** (9 de outubro de 2026). O site continua a ler exclusivamente o conteúdo estático do repositório; a integração (secção 10.2 e passo 7 da secção 15) é uma etapa própria.
+
+| Peça | Onde | Estado |
+|---|---|---|
+| Ações `site.view`, `site.settings`, `site.publish` (módulo «Site») | `supabase/migrations/20261009000700_site_cms.sql`, `src/lib/auth/actions.ts` | Feito. `site.edit` e `site.catalog` entram com as fases 2 e 3 |
+| `site_settings` (contatos, redes, idiomas, SEO global, mensagens do WhatsApp, faixa de aviso), com versão otimista | mesma migração; esquemas em `src/lib/site/schemas.ts` | Feito. Semeado com o conteúdo atual do site (`contact.ts`, `i18n/common.ts`, meta da página inicial); traduções que não existem no código ficam vazias. `navigation` e `footer` ficam para a fase 3 |
+| `site_releases` (instantâneo imutável, numerado, com grupos alterados e nota), publicar e restaurar | `site_publish`, `site_revert` | Feito. Publicar exige o *hash* do conteúdo revisto (`draft_changed` se mudou entretanto) e recusa publicar sem alterações. Restaurar publica o instantâneo antigo como nova versão **e repõe a área de trabalho** nesse conteúdo |
+| Verificação antes de publicar (erros bloqueiam, avisos não) | `src/lib/site/checks.ts` (cliente e servidor) | Feito: dados inválidos, mensagens em falta num idioma ativo, aviso ligado sem texto, variáveis desconhecidas, `{{print}}` em falta, aviso fora de datas, palavras fora do tom de voz. SEO em falta em `en`/`es` é aviso (o idioma ainda não está no URL) |
+| Leitura pública | `site_published_content()` (concedida a `anon`), `src/lib/site/public.functions.ts` | Feito, ainda não usada pelo site. Nenhuma tabela `site_*` tem política para `anon` |
+| Espaço «Site» no seletor de espaços e menu próprio | `space-switcher.tsx`, `nav-config.ts` (`siteNavigation`, `inSiteSpace`) | Feito |
+| Ecrãs | `/admin/site` (visão geral), `/admin/site/settings` (separadores), `/admin/site/seo` (com pré-visualização do resultado de busca), `/admin/site/publications` (histórico paginado e restauração) | Feito. Leitura com `site.view`; edição com `site.settings`; publicar/restaurar com `site.publish` |
+
+Validação efetuada: migrações aplicadas em sequência num PostgreSQL 16 local com *stubs* do Supabase; testados permissões (perfil sem `site.view` recusado, `anon` sem acesso às tabelas), conflito de versão, `draft_changed`, `nothing_to_publish`, restauração e `release_is_current`, imutabilidade das versões e leitura anónima. `tsc` e ESLint sem erros nos ficheiros novos; `vite build` concluído. Não foi feita verificação visual com sessão real no Supabase.
+
+Antes de usar: aplicar `20261009000700_site_cms.sql` no SQL Editor (depois das anteriores). O `admin` tem acesso a tudo; para outros perfis, acrescentar as ações «Site» em «Perfis».
+
+Pendente nesta área: imagem Open Graph por omissão (depende da fase 4, derivados públicos), navegação e rodapé, notificação de publicação (fase 5) e as fases 2 a 6.

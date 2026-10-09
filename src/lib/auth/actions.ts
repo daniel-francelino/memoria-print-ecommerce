@@ -69,6 +69,9 @@ export const ACTION_KEYS = [
   "reports.view_profit",
   "data.export",
   "notifications.configure",
+  "site.view",
+  "site.settings",
+  "site.publish",
   "users.view",
   "users.approve",
   "users.manage",
@@ -99,6 +102,7 @@ export const moduleLabels: Record<string, string> = {
   reports: "Relatórios",
   data: "Dados",
   notifications: "Notificações",
+  site: "Site",
   users: "Usuários",
   admin: "Administração",
 };

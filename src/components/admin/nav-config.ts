@@ -8,12 +8,16 @@ import {
   Clapperboard,
   Contact,
   Folders,
+  Globe,
   HandCoins,
   Images,
   KeyRound,
   Layers,
   Link2,
   LayoutDashboard,
+  Rocket,
+  Search,
+  Settings2,
   Package,
   PackageSearch,
   Receipt,
@@ -162,14 +166,51 @@ export const navigation: NavSection[] = [
   },
 ];
 
+/** Paths of the Site space (CMS); see docs/cms-site.md. Everything else under /admin is the ERP. */
+export const inSiteSpace = (pathname: string) =>
+  pathname === "/admin/site" || pathname.startsWith("/admin/site/");
+
+/** Sidebar of the Site space. */
+export const siteNavigation: NavSection[] = [
+  {
+    items: [
+      { title: "Visão geral", icon: Globe, to: "/admin/site", exact: true, action: "site.view" },
+    ],
+  },
+  {
+    label: "Conteúdo",
+    items: [
+      { title: "Configurações", icon: Settings2, to: "/admin/site/settings", action: "site.view" },
+      { title: "SEO", icon: Search, to: "/admin/site/seo", action: "site.view" },
+    ],
+  },
+  {
+    label: "Publicação",
+    items: [
+      {
+        title: "Publicações",
+        icon: Rocket,
+        to: "/admin/site/publications",
+        action: "site.view",
+      },
+    ],
+  },
+];
+
 const isVisible = (item: NavItem, auth: Pick<AuthState, "actions">): boolean => {
   if (item.children) return item.children.some((child) => isVisible(child, auth));
   return !item.action || can(auth, item.action);
 };
 
-/** Navigation the user may see: hides items without the action, and groups left empty. */
-export const visibleNavigation = (auth: Pick<AuthState, "actions">): NavSection[] =>
-  navigation
+/**
+ * Navigation the user may see in the space of `pathname`: hides items without the action, and
+ * groups left empty.
+ */
+export const visibleNavigation = (
+  auth: Pick<AuthState, "actions">,
+  pathname: string,
+): NavSection[] =>
+  (inSiteSpace(pathname) ? siteNavigation : navigation)
     .map((section) => ({
       ...section,
       items: section.items

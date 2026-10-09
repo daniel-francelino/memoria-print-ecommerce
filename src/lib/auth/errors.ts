@@ -190,6 +190,13 @@ const messages: Record<string, string> = {
   nothing_to_invoice: "Não há valor a faturar nesta compra: indique os preços das linhas.",
   tracking_locked:
     "A contagem de um item não muda depois de ter movimentos ou reservas, nem nos produtos acabados.",
+  setting_not_found: "Este grupo de configurações não existe.",
+  setting_invalid: "As configurações enviadas não são válidas.",
+  draft_changed:
+    "O conteúdo foi alterado enquanto você revisava a publicação. Revise novamente antes de publicar.",
+  nothing_to_publish: "Não há alterações por publicar: o site já mostra esta versão.",
+  release_not_found: "Versão não encontrada.",
+  release_is_current: "Esta versão já é a que está publicada.",
   // Database constraints (matched by name in the error message)
   suppliers_name_uniq: "Já existe um fornecedor com este nome.",
   supplier_items_name_uniq: "Este fornecedor já tem um artigo com este nome.",

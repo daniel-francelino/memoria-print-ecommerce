@@ -1,0 +1,184 @@
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { History, Rocket, Undo2 } from "lucide-react";
+import { useState } from "react";
+
+import { ConfirmDialog } from "@/components/admin/confirm-dialog";
+import { EmptyState } from "@/components/admin/empty-state";
+import { TextAreaField } from "@/components/admin/form-fields";
+import { PageHeader } from "@/components/admin/page-header";
+import { PaginationBar } from "@/components/admin/pagination-bar";
+import { ListSkeleton } from "@/components/admin/skeletons";
+import { PublishButton } from "@/components/cms/publish-dialog";
+import { Button } from "@/components/ui/button";
+import { useServerAction } from "@/hooks/use-server-action";
+import { can } from "@/lib/auth/actions";
+import { requireAction } from "@/lib/auth/guards";
+import { adminHead } from "@/lib/auth/head";
+import { formatDateTime } from "@/lib/format";
+import { listSiteReleases, revertSiteRelease } from "@/lib/site/site.functions";
+import { settingLabels, type SiteRelease } from "@/lib/site/types";
+
+const PAGE_SIZE = 20;
+
+export const Route = createFileRoute("/admin/_app/site/publications")({
+  head: adminHead("Publicações do site"),
+  beforeLoad: ({ context }) => requireAction(context, "site.view"),
+  component: PublicationsPage,
+});
+
+function PublicationsPage() {
+  const { auth } = Route.useRouteContext();
+  const router = useRouter();
+  const canPublish = can(auth, "site.publish");
+  const [page, setPage] = useState(1);
+  const [reverting, setReverting] = useState<SiteRelease | null>(null);
+  const [note, setNote] = useState("");
+  const { busy, run } = useServerAction();
+
+  const { data, isLoading, isFetching, refetch } = useQuery({
+    queryKey: ["site-releases", page],
+    queryFn: () => listSiteReleases({ data: { page, pageSize: PAGE_SIZE } }),
+    placeholderData: keepPreviousData,
+  });
+
+  // The newest release is the one on the site.
+  const currentId = page === 1 && data?.ok ? data.rows[0]?.id : undefined;
+
+  async function revert() {
+    if (!reverting) return false;
+    return run(
+      () =>
+        revertSiteRelease({
+          data: { releaseId: reverting.id, note: note.trim() || undefined },
+        }),
+      {
+        success: (result) =>
+          `Versão nº ${reverting.number} restaurada como versão nº ${result.number}.`,
+        after: async () => {
+          setPage(1);
+          await Promise.all([refetch(), router.invalidate()]);
+        },
+      },
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="Publicações"
+        description="Histórico das versões publicadas do site. Restaurar uma versão a publica novamente, sem apagar o histórico."
+        breadcrumbs={[{ label: "Site", to: "/admin/site" }, { label: "Publicações" }]}
+        actions={<PublishButton />}
+      />
+
+      {isLoading ? (
+        <ListSkeleton rows={4} height="h-20" />
+      ) : !data?.ok ? (
+        <EmptyState
+          title="Não foi possível carregar as publicações"
+          description={data?.message ?? "Tente novamente."}
+          action={<Button onClick={() => void refetch()}>Tentar novamente</Button>}
+        />
+      ) : data.total === 0 ? (
+        <EmptyState
+          icon={Rocket}
+          title="Ainda não há publicações"
+          description="Quando o conteúdo estiver pronto, use «Publicar…» para criar a primeira versão."
+        />
+      ) : (
+        <>
+          <ul className="space-y-3" aria-busy={isFetching}>
+            {data.rows.map((release) => {
+              const current = release.id === currentId;
+              return (
+                <li
+                  key={release.id}
+                  className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-border bg-card p-4"
+                >
+                  <div className="min-w-0 flex-1 basis-64 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="font-medium text-foreground">Versão nº {release.number}</h2>
+                      {current ? (
+                        <span className="rounded-full bg-cacto px-2 py-0.5 text-xs text-primary-foreground">
+                          No ar
+                        </span>
+                      ) : null}
+                      {release.sourceNumber !== null ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-areia-escura px-2 py-0.5 text-xs text-foreground">
+                          <History className="size-3" aria-hidden />
+                          Restauração da nº {release.sourceNumber}
+                        </span>
+                      ) : null}
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                      {formatDateTime(release.publishedAt)}
+                      {release.publishedByName ? ` · ${release.publishedByName}` : ""}
+                    </p>
+                    {release.changed.length > 0 ? (
+                      <p className="text-sm text-foreground">
+                        Mudou: {release.changed.map((key) => settingLabels[key]).join(", ")}
+                      </p>
+                    ) : null}
+                    {release.note ? (
+                      <p className="text-sm text-muted-foreground">«{release.note}»</p>
+                    ) : null}
+                  </div>
+                  {canPublish && !current ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={busy}
+                      onClick={() => {
+                        setNote("");
+                        setReverting(release);
+                      }}
+                    >
+                      <Undo2 aria-hidden />
+                      Restaurar esta versão
+                    </Button>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+          <PaginationBar
+            page={page}
+            pageSize={PAGE_SIZE}
+            total={data.total}
+            onPageChange={setPage}
+            disabled={isFetching}
+          />
+        </>
+      )}
+
+      <ConfirmDialog
+        open={reverting !== null}
+        onOpenChange={(open) => !open && setReverting(null)}
+        title={`Restaurar a versão nº ${reverting?.number ?? ""}?`}
+        description={
+          <div className="space-y-4">
+            <p>
+              O conteúdo desta versão é publicado novamente, como uma nova versão, e as
+              configurações voltam a ele. As alterações salvas e ainda não publicadas serão
+              perdidas.
+            </p>
+            <TextAreaField
+              id="revert-note"
+              label="Nota (opcional)"
+              value={note}
+              onValueChange={setNote}
+              maxLength={300}
+              rows={2}
+              disabled={busy}
+            />
+          </div>
+        }
+        confirmLabel="Restaurar versão"
+        busy={busy}
+        onConfirm={revert}
+      />
+    </div>
+  );
+}

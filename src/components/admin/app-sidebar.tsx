@@ -33,7 +33,13 @@ import {
 import type { AuthState } from "@/lib/auth/types";
 import { useSignOut } from "@/lib/auth/use-sign-out";
 
-import { isActive, visibleNavigation, type NavBadge, type NavItem } from "./nav-config";
+import {
+  inSiteSpace,
+  isActive,
+  visibleNavigation,
+  type NavBadge,
+  type NavItem,
+} from "./nav-config";
 
 type Counters = Partial<Record<NavBadge, number>>;
 
@@ -213,14 +219,19 @@ function UserMenu({ auth }: { auth: AuthState }) {
 
 export function AppSidebar({ auth, counters }: { auth: AuthState; counters: Counters }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const sections = visibleNavigation(auth);
+  const sections = visibleNavigation(auth, pathname);
+  const home = inSiteSpace(pathname) ? "/admin/site" : "/admin";
 
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader>
         <Link
-          to="/admin"
-          aria-label="Memoria Print — início do backoffice"
+          to={home}
+          aria-label={
+            home === "/admin"
+              ? "Memoria Print — início do backoffice"
+              : "Memoria Print — início do site"
+          }
           className="flex items-center justify-center rounded-md p-1 outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
         >
           <img

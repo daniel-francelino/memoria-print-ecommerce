@@ -1,0 +1,52 @@
+import { Save } from "lucide-react";
+import type { ReactNode } from "react";
+
+import { FormError } from "@/components/admin/auth-shell";
+import { Button } from "@/components/ui/button";
+import type { useSettingForm } from "@/hooks/use-setting-form";
+
+/** Card of a settings group: title, description, fields and the save button. */
+export function SettingFormCard({
+  form,
+  title,
+  description,
+  canEdit,
+  children,
+}: {
+  form: Pick<ReturnType<typeof useSettingForm>, "formRef" | "submit" | "error" | "busy" | "dirty">;
+  title: string;
+  description?: string;
+  canEdit: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <form
+      ref={form.formRef}
+      onSubmit={form.submit}
+      noValidate
+      className="space-y-5 rounded-2xl border border-border bg-card p-5 sm:p-6"
+    >
+      <div>
+        <h2 className="font-display text-xl text-foreground">{title}</h2>
+        {description ? <p className="mt-1 text-sm text-muted-foreground">{description}</p> : null}
+      </div>
+      {children}
+      <FormError message={form.error} />
+      {canEdit ? (
+        <div className="flex flex-wrap items-center justify-end gap-3">
+          {form.dirty ? (
+            <span className="text-xs text-muted-foreground">Alterações não salvas</span>
+          ) : null}
+          <Button type="submit" disabled={form.busy || !form.dirty}>
+            <Save aria-hidden />
+            {form.busy ? "Salvando…" : "Salvar"}
+          </Button>
+        </div>
+      ) : (
+        <p className="text-xs text-muted-foreground">
+          Somente leitura: seu perfil não permite editar as configurações do site.
+        </p>
+      )}
+    </form>
+  );
+}
