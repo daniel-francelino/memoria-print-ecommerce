@@ -20,7 +20,7 @@ import { can } from "@/lib/auth/actions";
 import { useAuth } from "@/lib/auth/use-auth";
 import { formatDateTime } from "@/lib/format";
 import { getSiteOverview, publishSite } from "@/lib/site/site.functions";
-import { settingLabels } from "@/lib/site/types";
+import { changeLabels } from "@/lib/site/types";
 
 import { SiteIssues } from "./site-issues";
 
@@ -112,7 +112,7 @@ function PublishDialog({ onClose }: { onClose: () => void }) {
                   Desde a versão nº {overview.latest.number} (
                   {formatDateTime(overview.latest.publishedAt)}):{" "}
                   <span className="text-foreground">
-                    {overview.pendingChanges.map((key) => settingLabels[key]).join(", ")}
+                    {overview.pendingChanges.map((key) => changeLabels[key]).join(", ")}
                   </span>
                   .
                 </p>

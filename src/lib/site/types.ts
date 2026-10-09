@@ -1,4 +1,4 @@
-import { SUPPORTED_LANGUAGES, type Language } from "@/lib/language";
+import { LANGUAGE_LABELS, SUPPORTED_LANGUAGES, type Language } from "@/lib/language";
 
 export { SUPPORTED_LANGUAGES, type Language };
 
@@ -75,11 +75,22 @@ export type SettingRecord<K extends SettingKey = SettingKey> = {
 
 export type SiteSettingsRecords = { [K in SettingKey]: SettingRecord<K> };
 
+/** What can change between two releases: each settings group and the two lists of the showcase. */
+export type ChangeKey = SettingKey | "showcase_collections" | "showcase_products";
+
+export const changeLabels: Record<ChangeKey, string> = {
+  ...settingLabels,
+  showcase_collections: "Vitrine: coleções",
+  showcase_products: "Vitrine: produtos",
+};
+
 /** Something to fix (blocks publishing) or to look at (does not). */
 export type SiteIssue = {
   level: "error" | "warning";
-  group: SettingKey;
+  group: ChangeKey;
   message: string;
+  /** The showcase item the issue is about, when it is about one. */
+  item?: { kind: ListingKind; id: string };
 };
 
 export type SiteOverview = {
@@ -94,14 +105,14 @@ export type SiteOverview = {
   /** Hash of the working copy, sent back when publishing. */
   draftHash: string;
   /** Groups that differ from the latest release. */
-  pendingChanges: SettingKey[];
+  pendingChanges: ChangeKey[];
   issues: SiteIssue[];
 };
 
 export type SiteRelease = {
   id: string;
   number: number;
-  changed: SettingKey[];
+  changed: ChangeKey[];
   note: string | null;
   publishedAt: string;
   publishedByName: string | null;
@@ -109,11 +120,41 @@ export type SiteRelease = {
   sourceNumber: number | null;
 };
 
+/** An image as kept in a release: the version of the library file and its size in pixels. */
+export type PublishedImage = { versionId: string; width: number | null; height: number | null };
+
 /** What the public site reads: the latest release. */
 export type PublishedSite = {
   number: number;
   publishedAt: string;
   settings: SiteSettingsMap;
+  showcase: {
+    collections: {
+      id: string;
+      slug: string;
+      name: string;
+      launchDate: string | null;
+      featured: boolean;
+      sortOrder: number;
+      accent: Accent | null;
+      description: Translatable;
+      cover: PublishedImage | null;
+    }[];
+    products: {
+      id: string;
+      artCode: string;
+      offer: "authorial" | "custom";
+      /** Only when the collection is on the site too. */
+      collectionId: string | null;
+      featured: boolean;
+      sortOrder: number;
+      title: Translatable;
+      text: Translatable;
+      alt: Translatable;
+      image: PublishedImage | null;
+      price: { fromCents: number } | null;
+    }[];
+  };
 };
 
 /** Variables a message template may use. */
@@ -121,3 +162,113 @@ export const TEMPLATE_VARIABLES = ["print", "collection"] as const;
 
 /** Words that go against the brand's tone of voice (AGENTS.md). Warned about, never blocked. */
 export const OFF_TONE_WORDS = ["compre", "promoção", "promoções", "exclusivo", "exclusiva"];
+
+// Catalog showcase (phase 2) ---------------------------------------------------------------------
+
+export type ListingKind = "collection" | "product";
+
+/** Brand colours a collection can be highlighted with, chosen by name (never a free colour). */
+export const ACCENTS = ["terracota", "azul", "cacto", "amarelo", "argila"] as const;
+export type Accent = (typeof ACCENTS)[number];
+
+export const accentLabels: Record<Accent, string> = {
+  terracota: "Terracota",
+  azul: "Azul",
+  cacto: "Verde cacto",
+  amarelo: "Amarelo",
+  argila: "Argila",
+};
+
+/** A collection as the showcase sees it: ERP facts (read-only) plus what the site shows. */
+export type ShowcaseCollection = {
+  id: string;
+  name: string;
+  slug: string;
+  status: "draft" | "active" | "archived";
+  launchDate: string | null;
+  erpDescription: string | null;
+  /** Whether it has a showcase entry (it may still be off the site). */
+  listed: boolean;
+  published: boolean;
+  featured: boolean;
+  sortOrder: number;
+  accent: Accent | null;
+  /** 0 while there is no entry. */
+  version: number;
+  /** As written in the CMS (empty pt = the ERP description). */
+  descriptionRaw: Translatable;
+  /** What the site would show. */
+  description: Translatable;
+  coverCustom: boolean;
+  coverVersionId: string | null;
+  coverWidth: number | null;
+  coverHeight: number | null;
+  productsActive: number;
+  productsOnSite: number;
+  /** Missing fields (`description.en`, `cover`…): the item cannot be published like this. */
+  missing: string[];
+  /** Temporary link to the cover's thumbnail. */
+  coverUrl?: string | null;
+};
+
+export type ShowcaseProductRow = {
+  id: string;
+  name: string;
+  artCode: string;
+  status: "draft" | "active" | "archived";
+  offer: "authorial" | "custom";
+  categoryName: string;
+  collectionId: string | null;
+  collectionName: string | null;
+  collectionOnSite: boolean;
+  listed: boolean;
+  published: boolean;
+  featured: boolean;
+  sortOrder: number;
+  showPrice: boolean;
+  version: number;
+  title: Translatable;
+  imageVersionId: string | null;
+  missing: string[];
+  /** Lowest price of the active variations; null without permission to see prices. */
+  priceCents: number | null;
+  imageUrl?: string | null;
+};
+
+export type ShowcaseProduct = Omit<ShowcaseProductRow, "title" | "sortOrder" | "imageUrl"> & {
+  titleRaw: Translatable;
+  textRaw: Translatable;
+  altRaw: Translatable;
+  /** Alternative text of the chosen image in the ERP gallery (used for pt when empty). */
+  erpAlt: string | null;
+  imageCustom: boolean;
+  /** «From» price kept by the latest release, to tell when it is out of date. */
+  publishedPriceCents: number | null;
+};
+
+export const SHOWCASE_STATES = ["all", "on_site", "off_site", "incomplete", "leaving"] as const;
+export type ShowcaseState = (typeof SHOWCASE_STATES)[number];
+
+export const showcaseStateLabels: Record<ShowcaseState, string> = {
+  all: "Todos",
+  on_site: "No site",
+  off_site: "Fora do site",
+  incomplete: "Incompletos",
+  leaving: "Saem na próxima publicação",
+};
+
+const fieldLabels: Record<string, string> = {
+  title: "título",
+  text: "texto",
+  alt: "texto alternativo",
+  description: "descrição",
+  image: "imagem",
+  cover: "capa",
+};
+
+/** `title.en` → «título (English)». */
+export const missingLabel = (field: string) => {
+  const [name = "", lang] = field.split(".");
+  const label = fieldLabels[name] ?? name;
+  return lang ? `${label} (${LANGUAGE_LABELS[lang as Language] ?? lang})` : label;
+};

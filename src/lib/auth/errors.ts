@@ -197,6 +197,12 @@ const messages: Record<string, string> = {
   nothing_to_publish: "Não há alterações por publicar: o site já mostra esta versão.",
   release_not_found: "Versão não encontrada.",
   release_is_current: "Esta versão já é a que está publicada.",
+  collection_not_found: "Coleção não encontrada.",
+  listing_not_eligible: "Só coleções e produtos ativos no ERP podem entrar no site.",
+  listing_image_invalid:
+    "Essa imagem não pode ser usada aqui: escolha uma imagem do produto (ou da coleção) no ERP.",
+  showcase_price_denied: "Sem permissão para mostrar ou esconder preços no site.",
+  listing_kind_invalid: "Tipo de item da vitrine inválido.",
   // Database constraints (matched by name in the error message)
   suppliers_name_uniq: "Já existe um fornecedor com este nome.",
   supplier_items_name_uniq: "Este fornecedor já tem um artigo com este nome.",

@@ -3,13 +3,17 @@ import { z } from "zod";
 
 import { getSupabaseAnonClient } from "@/lib/supabase/anon";
 
-import { settingSchemas } from "./schemas";
+import { publishedShowcaseSchema, settingSchemas } from "./schemas";
 import type { PublishedSite } from "./types";
 
 const publishedSchema = z.object({
   number: z.number().int(),
   publishedAt: z.string(),
-  content: z.object({ settings: z.object(settingSchemas) }),
+  content: z.object({
+    settings: z.object(settingSchemas),
+    // Releases made before the showcase existed have none: an empty showcase.
+    showcase: publishedShowcaseSchema.default({ collections: [], products: [] }),
+  }),
 });
 
 /**
@@ -35,6 +39,7 @@ export const getPublishedSite = createServerFn({ method: "GET" }).handler(
       number: parsed.data.number,
       publishedAt: parsed.data.publishedAt,
       settings: parsed.data.content.settings,
+      showcase: parsed.data.content.showcase,
     };
   },
 );

@@ -1,6 +1,7 @@
 import { useRouter } from "@tanstack/react-router";
 import { useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
+import type { ZodType, ZodTypeDef } from "zod";
 
 import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { focusFirstInvalid } from "@/lib/forms";
@@ -14,24 +15,35 @@ import {
   type SiteSettingsMap,
 } from "@/lib/site/types";
 
+type Outcome = { ok: true } | { ok: false; message: string };
+
 /**
- * State of the form of one settings group: the values, field errors keyed by their full path
- * (`text.pt`), the unsaved-changes guard, and saving with the group's version so nobody
- * overwrites someone else's edit. Remount the form (key it by `record.version`) after saving.
+ * State of a CMS form whose value is one object: the values, field errors keyed by their full
+ * path (`text.pt`), the unsaved-changes guard, and saving (the server checks the version, so
+ * nobody overwrites someone else's edit). After saving, the route data is reloaded: remount the
+ * form (key it by the record's version) so it starts from what was stored.
  */
-export function useSettingForm<K extends SettingKey>(record: SettingRecord<K>) {
+export function useCmsForm<V extends object, Parsed>({
+  initial,
+  schema,
+  save,
+}: {
+  initial: V;
+  /** Validates the value; the parsed output is what `save` receives. */
+  schema: ZodType<Parsed, ZodTypeDef, unknown>;
+  save: (value: Parsed) => Promise<Outcome>;
+}) {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
-  const [value, setValue] = useState<SiteSettingsMap[K]>(record.value);
+  const [value, setValue] = useState<V>(initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const dirty = JSON.stringify(value) !== JSON.stringify(record.value);
+  const dirty = JSON.stringify(value) !== JSON.stringify(initial);
   useUnsavedChanges(dirty);
 
-  const update = (patch: Partial<SiteSettingsMap[K]>) =>
-    setValue((current) => ({ ...current, ...patch }));
+  const update = (patch: Partial<V>) => setValue((current) => ({ ...current, ...patch }));
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -39,7 +51,7 @@ export function useSettingForm<K extends SettingKey>(record: SettingRecord<K>) {
     setError(null);
     setErrors({});
 
-    const parsed = settingSchemas[record.key].safeParse(value);
+    const parsed = schema.safeParse(value);
     if (!parsed.success) {
       const next: Record<string, string> = {};
       for (const issue of parsed.error.issues) next[issue.path.join(".")] ??= issue.message;
@@ -50,9 +62,7 @@ export function useSettingForm<K extends SettingKey>(record: SettingRecord<K>) {
 
     setBusy(true);
     try {
-      const result = await saveSiteSetting({
-        data: { key: record.key, value: parsed.data, version: record.version } as SaveSettingInput,
-      });
+      const result = await save(parsed.data);
       if (!result.ok) {
         setError(result.message);
         return;
@@ -67,6 +77,18 @@ export function useSettingForm<K extends SettingKey>(record: SettingRecord<K>) {
   }
 
   return { formRef, value, update, setValue, errors, error, busy, dirty, submit };
+}
+
+/** Form of one settings group, saved with the group's version. */
+export function useSettingForm<K extends SettingKey>(record: SettingRecord<K>) {
+  return useCmsForm<SiteSettingsMap[K], unknown>({
+    initial: record.value,
+    schema: settingSchemas[record.key] as ZodType<unknown, ZodTypeDef, unknown>,
+    save: (value) =>
+      saveSiteSetting({
+        data: { key: record.key, value, version: record.version } as SaveSettingInput,
+      }),
+  });
 }
 
 /** Errors of a translatable field, from the flat error map of a form (`base.pt`, `base.en`…). */

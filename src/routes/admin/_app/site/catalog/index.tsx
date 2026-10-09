@@ -1,0 +1,400 @@
+import { keepPreviousData, useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { Layers, Package, Pencil, Search, SearchX } from "lucide-react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+
+import { EmptyState } from "@/components/admin/empty-state";
+import { SelectField } from "@/components/admin/form-fields";
+import { PageHeader } from "@/components/admin/page-header";
+import { PaginationBar } from "@/components/admin/pagination-bar";
+import { ListSkeleton } from "@/components/admin/skeletons";
+import { PublishButton } from "@/components/cms/publish-dialog";
+import {
+  AccentDot,
+  ListingStatus,
+  OrderButtons,
+  PublishedSwitch,
+  ShowcaseProductItem,
+} from "@/components/cms/showcase-parts";
+import { MediaThumb } from "@/components/media/media-thumb";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { requireAction } from "@/lib/auth/guards";
+import { adminHead } from "@/lib/auth/head";
+import type { CatalogTab } from "@/lib/site/locations";
+import { moveId } from "@/lib/site/order";
+import {
+  listShowcaseCollections,
+  listShowcaseProducts,
+  reorderListings,
+} from "@/lib/site/showcase.functions";
+import {
+  SHOWCASE_STATES,
+  accentLabels,
+  showcaseStateLabels,
+  type ShowcaseCollection,
+  type ShowcaseState,
+} from "@/lib/site/types";
+
+const PAGE_SIZE = 20;
+const ALL = "all";
+
+type Search = {
+  tab?: CatalogTab | undefined;
+  q?: string | undefined;
+  collection?: string | undefined;
+  offer?: "authorial" | "custom" | undefined;
+  state?: ShowcaseState | undefined;
+  page?: number | undefined;
+};
+
+export const Route = createFileRoute("/admin/_app/site/catalog/")({
+  head: adminHead("Vitrine do catálogo"),
+  validateSearch: (search: Record<string, unknown>): Search => {
+    const text = (value: unknown) =>
+      typeof value === "string" && value.trim() ? value.trim().slice(0, 80) : undefined;
+    const page = Number(search["page"]);
+    return {
+      tab: search["tab"] === "products" ? "products" : undefined,
+      q: text(search["q"]),
+      collection: text(search["collection"]),
+      offer:
+        search["offer"] === "authorial" || search["offer"] === "custom"
+          ? search["offer"]
+          : undefined,
+      state: SHOWCASE_STATES.find((item) => item !== "all" && item === search["state"]),
+      page: Number.isInteger(page) && page > 1 ? page : undefined,
+    };
+  },
+  beforeLoad: ({ context }) => requireAction(context, "site.catalog"),
+  component: ShowcasePage,
+});
+
+function ShowcasePage() {
+  const search = Route.useSearch();
+  const navigate = useNavigate({ from: Route.fullPath });
+  const tab = search.tab ?? "collections";
+
+  const collections = useQuery({
+    queryKey: ["site-showcase-collections"],
+    queryFn: () => listShowcaseCollections(),
+  });
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="Vitrine do catálogo"
+        description="O que aparece no site, vindo do que já está cadastrado no ERP. Nada entra no site antes de «Publicar»."
+        breadcrumbs={[{ label: "Site", to: "/admin/site" }, { label: "Vitrine do catálogo" }]}
+        actions={<PublishButton />}
+      />
+
+      <Tabs
+        value={tab}
+        onValueChange={(value) =>
+          void navigate({
+            search: value === "products" ? { tab: "products" } : {},
+            replace: true,
+          })
+        }
+      >
+        <TabsList>
+          <TabsTrigger value="collections">Coleções</TabsTrigger>
+          <TabsTrigger value="products">Produtos</TabsTrigger>
+        </TabsList>
+        <TabsContent value="collections" className="mt-4">
+          <CollectionsTab query={collections} />
+        </TabsContent>
+        <TabsContent value="products" className="mt-4">
+          <ProductsTab collections={collections.data?.ok ? collections.data.collections : []} />
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}
+
+function CollectionsTab({
+  query,
+}: {
+  query: UseQueryResult<Awaited<ReturnType<typeof listShowcaseCollections>>>;
+}) {
+  const { data, isLoading, refetch, isFetching } = query;
+  const [moving, setMoving] = useState(false);
+
+  if (isLoading) return <ListSkeleton rows={3} height="h-24" />;
+  if (!data?.ok) {
+    return (
+      <EmptyState
+        title="Não foi possível carregar as coleções"
+        description={data?.message ?? "Tente novamente."}
+        action={<Button onClick={() => void refetch()}>Tentar novamente</Button>}
+      />
+    );
+  }
+  if (data.collections.length === 0) {
+    return (
+      <EmptyState
+        icon={Layers}
+        title="Ainda não há coleções ativas"
+        description="Crie e ative uma coleção no ERP para poder mostrá-la no site."
+        action={
+          <Button asChild variant="outline">
+            <Link to="/admin/collections">Abrir coleções do ERP</Link>
+          </Button>
+        }
+      />
+    );
+  }
+
+  const onSite = data.collections.filter((item) => item.published);
+  const ids = onSite.map((item) => item.id);
+
+  async function move(id: string, direction: -1 | 1) {
+    setMoving(true);
+    try {
+      const result = await reorderListings({
+        data: { kind: "collection", ids: moveId(ids, id, direction) },
+      });
+      if (!result.ok) toast.error(result.message);
+      await refetch();
+    } catch {
+      toast.error("Não foi possível salvar a nova ordem. Tente novamente.");
+    } finally {
+      setMoving(false);
+    }
+  }
+
+  return (
+    <ul className="space-y-3" aria-busy={isFetching}>
+      {data.collections.map((item) => (
+        <CollectionItem
+          key={item.id}
+          item={item}
+          onChanged={() => void refetch()}
+          order={
+            item.published ? (
+              <OrderButtons
+                label={item.name}
+                first={ids[0] === item.id}
+                last={ids[ids.length - 1] === item.id}
+                disabled={moving || isFetching}
+                onMove={(direction) => void move(item.id, direction)}
+              />
+            ) : null
+          }
+        />
+      ))}
+    </ul>
+  );
+}
+
+function CollectionItem({
+  item,
+  onChanged,
+  order,
+}: {
+  item: ShowcaseCollection;
+  onChanged: () => void;
+  order: React.ReactNode;
+}) {
+  return (
+    <li className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card p-3">
+      <MediaThumb url={item.coverUrl} alt="" className="size-16 shrink-0 rounded-xl" />
+      <div className="min-w-0 flex-1 basis-56 space-y-1">
+        <p className="flex items-center gap-2 truncate font-medium text-foreground">
+          {item.accent ? <AccentDot accent={item.accent} /> : null}
+          {item.name}
+          {item.accent ? <span className="sr-only">(cor {accentLabels[item.accent]})</span> : null}
+        </p>
+        <p className="text-xs text-muted-foreground">
+          {item.productsOnSite} de {item.productsActive} produtos ativos no site
+        </p>
+        <ListingStatus
+          published={item.published}
+          active={item.status === "active"}
+          missing={item.missing}
+          featured={item.featured}
+        />
+      </div>
+      <div className="ml-auto flex items-center gap-2">
+        {order}
+        <PublishedSwitch
+          kind="collection"
+          id={item.id}
+          name={item.name}
+          published={item.published}
+          active={item.status === "active"}
+          onChanged={onChanged}
+        />
+        <Button asChild variant="outline" size="sm">
+          <Link
+            to="/admin/site/catalog/collections/$collectionId"
+            params={{ collectionId: item.id }}
+          >
+            <Pencil aria-hidden />
+            Editar
+          </Link>
+        </Button>
+      </div>
+    </li>
+  );
+}
+
+function ProductsTab({ collections }: { collections: ShowcaseCollection[] }) {
+  const search = Route.useSearch();
+  const navigate = useNavigate({ from: Route.fullPath });
+  const [text, setText] = useState(search.q ?? "");
+  const debounced = useDebouncedValue(text.trim(), 300);
+  const page = search.page ?? 1;
+  const state = search.state ?? "all";
+
+  // A new search (or filter) always starts on page 1.
+  const setFilters = (patch: Partial<Search>) =>
+    void navigate({
+      search: (current) => ({ ...current, ...patch, tab: "products", page: undefined }),
+      replace: true,
+    });
+
+  useEffect(() => {
+    if ((search.q ?? "") !== debounced) setFilters({ q: debounced || undefined });
+    // Only the debounced text drives the URL.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [debounced]);
+
+  const { data, isLoading, isFetching, refetch } = useQuery({
+    queryKey: ["site-showcase-products", search.q, search.collection, search.offer, state, page],
+    queryFn: () =>
+      listShowcaseProducts({
+        data: {
+          search: search.q,
+          collection: search.collection,
+          offer: search.offer,
+          state,
+          page,
+          pageSize: PAGE_SIZE,
+        },
+      }),
+    placeholderData: keepPreviousData,
+  });
+
+  const filtered = Boolean(search.q || search.collection || search.offer || state !== "all");
+
+  return (
+    <div className="space-y-4">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="space-y-1.5 sm:col-span-2 lg:col-span-1">
+          <label htmlFor="showcase-search" className="text-sm font-medium text-foreground">
+            Pesquisar
+          </label>
+          <div className="relative">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden
+            />
+            <Input
+              id="showcase-search"
+              type="search"
+              className="h-11 pl-9 md:h-10"
+              placeholder="Nome ou código"
+              value={text}
+              onChange={(event) => setText(event.target.value)}
+            />
+          </div>
+        </div>
+        <SelectField
+          id="showcase-collection"
+          label="Coleção"
+          value={search.collection ?? ALL}
+          onValueChange={(value) => setFilters({ collection: value === ALL ? undefined : value })}
+          options={[
+            { value: ALL, label: "Todas" },
+            { value: "none", label: "Sem coleção" },
+            ...collections.map((item) => ({ value: item.id, label: item.name })),
+          ]}
+        />
+        <SelectField
+          id="showcase-offer"
+          label="Oferta"
+          value={search.offer ?? ALL}
+          onValueChange={(value) =>
+            setFilters({ offer: value === ALL ? undefined : (value as Search["offer"]) })
+          }
+          options={[
+            { value: ALL, label: "Todas" },
+            { value: "authorial", label: "Autoral" },
+            { value: "custom", label: "Personalizado" },
+          ]}
+        />
+        <SelectField
+          id="showcase-state"
+          label="Situação"
+          value={state}
+          onValueChange={(value) =>
+            setFilters({ state: value === "all" ? undefined : (value as ShowcaseState) })
+          }
+          options={SHOWCASE_STATES.map((item) => ({
+            value: item,
+            label: showcaseStateLabels[item],
+          }))}
+        />
+      </div>
+
+      {isLoading ? (
+        <ListSkeleton rows={4} height="h-24" />
+      ) : !data?.ok ? (
+        <EmptyState
+          title="Não foi possível carregar os produtos"
+          description={data?.message ?? "Tente novamente."}
+          action={<Button onClick={() => void refetch()}>Tentar novamente</Button>}
+        />
+      ) : data.total === 0 ? (
+        filtered ? (
+          <EmptyState
+            icon={SearchX}
+            title="Nenhum produto encontrado"
+            description="Nenhum produto corresponde à pesquisa e aos filtros."
+            action={
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setText("");
+                  void navigate({ search: { tab: "products" }, replace: true });
+                }}
+              >
+                Limpar filtros
+              </Button>
+            }
+          />
+        ) : (
+          <EmptyState
+            icon={Package}
+            title="Ainda não há produtos ativos"
+            description="Ative produtos no ERP para poder mostrá-los no site."
+          />
+        )
+      ) : (
+        <>
+          <ul className="space-y-3" aria-busy={isFetching}>
+            {data.rows.map((row) => (
+              <ShowcaseProductItem key={row.id} row={row} onChanged={() => void refetch()} />
+            ))}
+          </ul>
+          <PaginationBar
+            page={page}
+            pageSize={PAGE_SIZE}
+            total={data.total}
+            disabled={isFetching}
+            onPageChange={(next) =>
+              void navigate({
+                search: (current) => ({ ...current, page: next > 1 ? next : undefined }),
+              })
+            }
+          />
+        </>
+      )}
+    </div>
+  );
+}

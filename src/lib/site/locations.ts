@@ -1,4 +1,4 @@
-import type { SettingKey } from "./types";
+import type { ChangeKey, SettingKey, SiteIssue } from "./types";
 
 export type SettingsTab = "contacts" | "languages" | "messages" | "announcement";
 
@@ -19,4 +19,34 @@ export const settingLocation = (
     case "announcement":
       return { to: "/admin/site/settings", search: { tab: "announcement" } };
   }
+};
+
+export type CatalogTab = "collections" | "products";
+
+/** Where each kind of change is edited. */
+export const changeLocation = (key: ChangeKey) => {
+  if (key === "showcase_collections") {
+    return { to: "/admin/site/catalog", search: { tab: "collections" as CatalogTab } } as const;
+  }
+  if (key === "showcase_products") {
+    return { to: "/admin/site/catalog", search: { tab: "products" as CatalogTab } } as const;
+  }
+  return settingLocation(key);
+};
+
+/** Where an issue is fixed: the showcase item it is about, or the group it belongs to. */
+export const issueLocation = (issue: SiteIssue) => {
+  if (issue.item?.kind === "collection") {
+    return {
+      to: "/admin/site/catalog/collections/$collectionId",
+      params: { collectionId: issue.item.id },
+    } as const;
+  }
+  if (issue.item?.kind === "product") {
+    return {
+      to: "/admin/site/catalog/products/$productId",
+      params: { productId: issue.item.id },
+    } as const;
+  }
+  return changeLocation(issue.group);
 };

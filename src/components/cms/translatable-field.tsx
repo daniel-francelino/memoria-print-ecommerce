@@ -23,6 +23,7 @@ export function TranslatableField({
   activeLanguages,
   errors,
   hint,
+  placeholders,
   disabled,
 }: {
   id: string;
@@ -38,6 +39,8 @@ export function TranslatableField({
   /** Errors keyed by language. */
   errors?: Partial<Record<Language, string>>;
   hint?: string;
+  /** Shown while a language is empty, e.g. the ERP value used for Portuguese. */
+  placeholders?: Partial<Translatable>;
   disabled?: boolean;
 }) {
   return (
@@ -72,6 +75,7 @@ export function TranslatableField({
           "aria-invalid": error ? true : undefined,
           "aria-required": lang === "pt" && required ? true : undefined,
           "aria-describedby": messageId,
+          placeholder: placeholders?.[lang],
           lang,
         } as const;
 
@@ -84,6 +88,10 @@ export function TranslatableField({
               {!active ? (
                 <span className="rounded-full bg-areia-escura px-2 py-0.5 text-[0.7rem] text-muted-foreground">
                   Inativo
+                </span>
+              ) : lang === "pt" && empty && placeholders?.pt ? (
+                <span className="rounded-full bg-azul/10 px-2 py-0.5 text-[0.7rem] text-azul">
+                  Herdado do ERP
                 </span>
               ) : lang !== "pt" && empty ? (
                 <span className="rounded-full bg-amarelo/15 px-2 py-0.5 text-[0.7rem] text-argila">

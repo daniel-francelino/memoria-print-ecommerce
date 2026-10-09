@@ -15,6 +15,7 @@ import {
   Layers,
   Link2,
   LayoutDashboard,
+  LayoutGrid,
   Rocket,
   Search,
   Settings2,
@@ -182,6 +183,12 @@ export const siteNavigation: NavSection[] = [
     items: [
       { title: "Configurações", icon: Settings2, to: "/admin/site/settings", action: "site.view" },
       { title: "SEO", icon: Search, to: "/admin/site/seo", action: "site.view" },
+      {
+        title: "Vitrine do catálogo",
+        icon: LayoutGrid,
+        to: "/admin/site/catalog",
+        action: "site.catalog",
+      },
     ],
   },
   {

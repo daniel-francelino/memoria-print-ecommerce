@@ -17,7 +17,7 @@ import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
 import { formatDateTime } from "@/lib/format";
 import { listSiteReleases, revertSiteRelease } from "@/lib/site/site.functions";
-import { settingLabels, type SiteRelease } from "@/lib/site/types";
+import { changeLabels, type SiteRelease } from "@/lib/site/types";
 
 const PAGE_SIZE = 20;
 
@@ -117,7 +117,7 @@ function PublicationsPage() {
                     </p>
                     {release.changed.length > 0 ? (
                       <p className="text-sm text-foreground">
-                        Mudou: {release.changed.map((key) => settingLabels[key]).join(", ")}
+                        Mudou: {release.changed.map((key) => changeLabels[key]).join(", ")}
                       </p>
                     ) : null}
                     {release.note ? (

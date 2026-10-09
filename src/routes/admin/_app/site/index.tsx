@@ -11,9 +11,9 @@ import { Button } from "@/components/ui/button";
 import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
 import { formatDateTime } from "@/lib/format";
-import { settingLocation } from "@/lib/site/locations";
+import { changeLocation } from "@/lib/site/locations";
 import { getSiteOverview } from "@/lib/site/site.functions";
-import { settingLabels } from "@/lib/site/types";
+import { changeLabels } from "@/lib/site/types";
 
 export const Route = createFileRoute("/admin/_app/site/")({
   head: adminHead("Site"),
@@ -114,10 +114,10 @@ function SiteOverviewPage() {
                 {result.overview.pendingChanges.map((key) => (
                   <li key={key}>
                     <Link
-                      {...settingLocation(key)}
+                      {...changeLocation(key)}
                       className="inline-flex min-h-9 items-center rounded-full border border-border px-3 text-sm text-foreground hover:bg-accent"
                     >
-                      {settingLabels[key]}
+                      {changeLabels[key]}
                     </Link>
                   </li>
                 ))}

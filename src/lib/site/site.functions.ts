@@ -7,7 +7,11 @@ import { checkSiteSettings } from "./checks";
 import { listReleasesSchema, publishSchema, revertSchema, saveSettingSchema } from "./schemas";
 import {
   SETTING_KEYS,
+  missingLabel,
+  type ChangeKey,
+  type ListingKind,
   type SettingKey,
+  type SiteIssue,
   type SiteOverview,
   type SiteRelease,
   type SiteSettingsRecords,
@@ -15,11 +19,59 @@ import {
 
 const num = (value: unknown) => Number(value ?? 0);
 
-/** `settings.contacts` → `contacts`, dropping anything this version does not know. */
-const toSettingKeys = (changed: unknown): SettingKey[] =>
-  ((changed ?? []) as string[])
-    .map((item) => item.replace(/^settings\./, ""))
-    .filter((key): key is SettingKey => (SETTING_KEYS as readonly string[]).includes(key));
+/** `settings.contacts` → `contacts`, `showcase.products` → `showcase_products`; unknown ones are dropped. */
+const toChangeKeys = (changed: unknown): ChangeKey[] =>
+  ((changed ?? []) as string[]).flatMap((item): ChangeKey[] => {
+    if (item === "showcase.collections") return ["showcase_collections"];
+    if (item === "showcase.products") return ["showcase_products"];
+    const key = item.replace(/^settings\./, "");
+    return (SETTING_KEYS as readonly string[]).includes(key) ? [key as SettingKey] : [];
+  });
+
+/** Issues of the showcase items that are on the site (missing fields, leaving, stale prices…). */
+const loadShowcaseIssues = async (caller: Caller) => {
+  const { data, error } = await caller.supabase.rpc("site_showcase_issues");
+  if (error) return { error };
+  return { issues: ((data ?? []) as Record<string, unknown>[]).map(toShowcaseIssue) };
+};
+
+const toShowcaseIssue = (row: Record<string, unknown>): SiteIssue => {
+  const kind = row["kind"] as ListingKind;
+  const name = row["name"] as string;
+  const group: ChangeKey = kind === "collection" ? "showcase_collections" : "showcase_products";
+  const item = { kind, id: row["id"] as string };
+  const noun = kind === "collection" ? "A coleção" : "O produto";
+  switch (row["code"]) {
+    case "missing":
+      return {
+        level: "error",
+        group,
+        item,
+        message: `${noun} «${name}» está incompleto na vitrine: falta ${((row["detail"] ?? []) as string[]).map(missingLabel).join(", ")}.`,
+      };
+    case "leaving":
+      return {
+        level: "warning",
+        group,
+        item,
+        message: `${noun} «${name}» não está mais ativo no ERP e sai do site na próxima publicação.`,
+      };
+    case "collection_off_site":
+      return {
+        level: "warning",
+        group,
+        item,
+        message: `O produto «${name}» está na vitrine mas a coleção dele não: aparece sem coleção.`,
+      };
+    default:
+      return {
+        level: "warning",
+        group,
+        item,
+        message: `O preço de «${name}» mudou no ERP: publique para atualizar o preço no site.`,
+      };
+  }
+};
 
 const loadSettings = async (caller: Caller) => {
   const { data, error } = await caller.supabase
@@ -49,12 +101,14 @@ export const getSiteOverview = createServerFn({ method: "GET" }).handler(
     const caller = await requireActionServer("site.view");
     if (!caller) return denied;
 
-    const [overview, settings] = await Promise.all([
+    const [overview, settings, showcase] = await Promise.all([
       caller.supabase.rpc("site_overview"),
       loadSettings(caller),
+      loadShowcaseIssues(caller),
     ]);
     if (overview.error) return fail(overview.error, "Não foi possível carregar o estado do site.");
     if ("error" in settings) return fail(settings.error, "Não foi possível carregar o site.");
+    if ("error" in showcase) return fail(showcase.error, "Não foi possível verificar a vitrine.");
 
     const row = ((overview.data ?? []) as Record<string, unknown>[])[0];
     if (!row) return { ok: false, message: "Não foi possível carregar o estado do site." };
@@ -73,8 +127,8 @@ export const getSiteOverview = createServerFn({ method: "GET" }).handler(
           : null,
         releasesCount: num(row["releases_count"]),
         draftHash: row["draft_hash"] as string,
-        pendingChanges: toSettingKeys(row["pending_changes"]),
-        issues: checkSiteSettings(settingsValues(settings.records)),
+        pendingChanges: toChangeKeys(row["pending_changes"]),
+        issues: [...checkSiteSettings(settingsValues(settings.records)), ...showcase.issues],
       },
     };
   },
@@ -123,11 +177,16 @@ export const publishSite = createServerFn({ method: "POST" })
     const caller = await requireActionServer("site.publish");
     if (!caller) return denied;
 
-    const settings = await loadSettings(caller);
+    const [settings, showcase] = await Promise.all([
+      loadSettings(caller),
+      loadShowcaseIssues(caller),
+    ]);
     if ("error" in settings) return fail(settings.error, "Não foi possível publicar.");
-    const errors = checkSiteSettings(settingsValues(settings.records)).filter(
-      (issue) => issue.level === "error",
-    );
+    if ("error" in showcase) return fail(showcase.error, "Não foi possível publicar.");
+    const errors = [
+      ...checkSiteSettings(settingsValues(settings.records)),
+      ...showcase.issues,
+    ].filter((issue) => issue.level === "error");
     if (errors.length > 0) {
       return { ok: false, message: "Há itens por corrigir antes de publicar." };
     }
@@ -160,7 +219,7 @@ export const listSiteReleases = createServerFn({ method: "GET" })
       rows: list.map((row) => ({
         id: row["id"] as string,
         number: num(row["number"]),
-        changed: toSettingKeys(row["changed"]),
+        changed: toChangeKeys(row["changed"]),
         note: (row["note"] as string | null) ?? null,
         publishedAt: row["published_at"] as string,
         publishedByName: (row["published_by_name"] as string | null) ?? null,

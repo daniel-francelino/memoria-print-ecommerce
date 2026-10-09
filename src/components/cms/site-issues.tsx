@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { CircleAlert, TriangleAlert } from "lucide-react";
 
-import { settingLocation } from "@/lib/site/locations";
+import { issueLocation } from "@/lib/site/locations";
 import type { SiteIssue } from "@/lib/site/types";
 
 /** Errors first (they block publishing), then warnings, each with a link to where it is fixed. */
@@ -34,7 +34,7 @@ export function SiteIssues({
               <span className="sr-only">{error ? "A corrigir: " : "Atenção: "}</span>
               {issue.message}{" "}
               <Link
-                {...settingLocation(issue.group)}
+                {...issueLocation(issue)}
                 onClick={onNavigate}
                 className="whitespace-nowrap text-azul underline-offset-4 hover:underline"
               >

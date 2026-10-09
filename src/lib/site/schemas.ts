@@ -1,6 +1,12 @@
 import { z } from "zod";
 
-import { SUPPORTED_LANGUAGES, TEMPLATE_VARIABLES, type SettingKey } from "./types";
+import {
+  ACCENTS,
+  SHOWCASE_STATES,
+  SUPPORTED_LANGUAGES,
+  TEMPLATE_VARIABLES,
+  type SettingKey,
+} from "./types";
 
 const language = z.enum(SUPPORTED_LANGUAGES);
 
@@ -155,4 +161,103 @@ export const revertSchema = z.object({
 export const listReleasesSchema = z.object({
   page: z.number().int().min(1).default(1),
   pageSize: z.number().int().min(1).max(50).default(20),
+});
+
+// Catalog showcase ---------------------------------------------------------------------------------
+
+const id = z.string().uuid();
+const listingVersion = z.number().int().min(0);
+const accent = z.enum(ACCENTS);
+
+export const listingKindSchema = z.enum(["collection", "product"]);
+
+export const saveCollectionListingSchema = z.object({
+  collectionId: id,
+  published: z.boolean(),
+  featured: z.boolean(),
+  accent: accent.nullable(),
+  /** Empty pt = the ERP description. */
+  description: translatable(600, { optional: true }),
+  /** Null = the ERP cover. */
+  coverVersionId: id.nullable(),
+  version: listingVersion,
+});
+
+export const saveProductListingSchema = z.object({
+  productId: id,
+  published: z.boolean(),
+  featured: z.boolean(),
+  /** Empty pt = the ERP name. */
+  title: translatable(80, { optional: true }),
+  text: translatable(300, { optional: true }),
+  /** Empty pt = the alternative text of the image in the ERP gallery. */
+  alt: translatable(200, { optional: true }),
+  /** Null = the main image of the product. */
+  imageVersionId: id.nullable(),
+  showPrice: z.boolean(),
+  version: listingVersion,
+});
+
+export type SaveCollectionListingInput = z.infer<typeof saveCollectionListingSchema>;
+export type SaveProductListingInput = z.infer<typeof saveProductListingSchema>;
+
+export const setListingPublishedSchema = z.object({
+  kind: listingKindSchema,
+  id,
+  published: z.boolean(),
+});
+
+export const reorderListingsSchema = z.object({
+  kind: listingKindSchema,
+  ids: z.array(id).min(1).max(500),
+});
+
+export const showcaseItemSchema = z.object({ id });
+
+export const listShowcaseProductsSchema = z.object({
+  search: z.string().trim().max(80).optional(),
+  /** A collection id, or "none" for products without a collection. */
+  collection: z.union([id, z.literal("none")]).optional(),
+  offer: z.enum(["authorial", "custom"]).optional(),
+  state: z.enum(SHOWCASE_STATES).default("all"),
+  page: z.number().int().min(1).default(1),
+  pageSize: z.number().int().min(1).max(100).default(20),
+});
+
+// What a release holds, checked when the public site reads it.
+const publishedImage = z
+  .object({ versionId: id, width: z.number().nullable(), height: z.number().nullable() })
+  .nullable();
+
+const anyTranslatable = z.object({ pt: z.string(), en: z.string(), es: z.string() });
+
+export const publishedShowcaseSchema = z.object({
+  collections: z.array(
+    z.object({
+      id,
+      slug: z.string(),
+      name: z.string(),
+      launchDate: z.string().nullable(),
+      featured: z.boolean(),
+      sortOrder: z.number(),
+      accent: accent.nullable(),
+      description: anyTranslatable,
+      cover: publishedImage,
+    }),
+  ),
+  products: z.array(
+    z.object({
+      id,
+      artCode: z.string(),
+      offer: z.enum(["authorial", "custom"]),
+      collectionId: id.nullable(),
+      featured: z.boolean(),
+      sortOrder: z.number(),
+      title: anyTranslatable,
+      text: anyTranslatable,
+      alt: anyTranslatable,
+      image: publishedImage,
+      price: z.object({ fromCents: z.number().int() }).nullable(),
+    }),
+  ),
 });

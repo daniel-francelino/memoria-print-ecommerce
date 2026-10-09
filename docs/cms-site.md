@@ -551,7 +551,7 @@ Em todas as fases: `npm run lint` e `npm run build` limpos; texto de interface e
 
 ## Estado da implementação
 
-**Fases 0 e 1 implementadas no backoffice, sem ligação ao site público** (9 de outubro de 2026). O site continua a ler exclusivamente o conteúdo estático do repositório; a integração (secção 10.2 e passo 7 da secção 15) é uma etapa própria.
+**Fases 0, 1 e 2 implementadas no backoffice, sem ligação ao site público** (9 de outubro de 2026). O site continua a ler exclusivamente o conteúdo estático do repositório; a integração (secção 10.2 e passo 7 da secção 15) é uma etapa própria.
 
 | Peça | Onde | Estado |
 |---|---|---|
@@ -563,8 +563,24 @@ Em todas as fases: `npm run lint` e `npm run build` limpos; texto de interface e
 | Espaço «Site» no seletor de espaços e menu próprio | `space-switcher.tsx`, `nav-config.ts` (`siteNavigation`, `inSiteSpace`) | Feito |
 | Ecrãs | `/admin/site` (visão geral), `/admin/site/settings` (separadores), `/admin/site/seo` (com pré-visualização do resultado de busca), `/admin/site/publications` (histórico paginado e restauração) | Feito. Leitura com `site.view`; edição com `site.settings`; publicar/restaurar com `site.publish` |
 
+### Fase 2 — Vitrine do catálogo
+
+| Peça | Onde | Estado |
+|---|---|---|
+| Ação `site.catalog` (exige `site.view`, `collections.view`, `products.view`) | `supabase/migrations/20261009000800_site_showcase.sql` | Feito |
+| `site_collection_listings` e `site_product_listings` (uma entrada por coleção/produto, `on delete cascade`, versão otimista) | mesma migração | Feito. Descrição, título e `alt` por idioma; em português, vazio = valor do ERP (nome, descrição, `alt` da imagem na galeria). Sem `cta` próprio: o cartão usa o modelo «Quero este print» |
+| Regras de elegibilidade (secção 7.4) | `site_save_*_listing`, `site_set_listing_published`, `site_*_resolved` | Feito: só itens ativos no ERP entram; arquivados saem na publicação seguinte («Sai na próxima publicação»); imagem do produto só da sua galeria, capa da coleção = capa do ERP ou imagem de um dos seus produtos; imagem que deixou a galeria torna o item incompleto; título/`alt` em falta num idioma ativo bloqueiam a publicação. **Decisão 4 (secção 18):** produto no site com a coleção fora do site é permitido, com aviso, e aparece sem coleção |
+| Preço opcional (secção 7.5) | `show_price` | Feito: escondido por padrão; alterar exige `variants.view`; o instantâneo guarda o «desde» (menor preço das variações ativas) do momento da publicação; aviso «preço desatualizado» quando o ERP muda |
+| Vitrine no instantâneo publicado (`showcase.collections`, `showcase.products`, formato 2) | `site_draft_snapshot` | Feito. As imagens ficam como `versionId` + dimensões: os URLs públicos chegam com a fase 4 |
+| Restaurar versão | `site_revert` | Atualizado: repõe também a vitrine (textos, ordem, imagem, preço) e deixa de fora o que entretanto deixou de estar ativo no ERP |
+| Ecrãs | `/admin/site/catalog` (separadores Coleções / Produtos, filtros e paginação no servidor), `/admin/site/catalog/collections/$collectionId`, `/admin/site/catalog/products/$productId` (com pré-visualização do cartão `PrintCard` por idioma) | Feito. Ordem por botões subir/descer (acessível por teclado) |
+
+Fora desta entrega: filtro por categoria na lista de produtos, ordem dos produtos sem coleção (seguem a ordem alfabética), notificação de itens «a retirar» (fase 5) e `/catalog` a ler o instantâneo (etapa de integração).
+
 Validação efetuada: migrações aplicadas em sequência num PostgreSQL 16 local com *stubs* do Supabase; testados permissões (perfil sem `site.view` recusado, `anon` sem acesso às tabelas), conflito de versão, `draft_changed`, `nothing_to_publish`, restauração e `release_is_current`, imutabilidade das versões e leitura anónima. `tsc` e ESLint sem erros nos ficheiros novos; `vite build` concluído. Não foi feita verificação visual com sessão real no Supabase.
 
-Antes de usar: aplicar `20261009000700_site_cms.sql` no SQL Editor (depois das anteriores). O `admin` tem acesso a tudo; para outros perfis, acrescentar as ações «Site» em «Perfis».
+Validação da fase 2 (mesmo PostgreSQL local): elegibilidade, imagem de outro produto recusada, preço sem `variants.view` recusado, conflito de versão, problemas da vitrine, instantâneo com vitrine, preço desatualizado, arquivamento no ERP («a retirar» e saída na publicação), restauração sem itens arquivados e ausência de acesso de `anon` às tabelas da vitrine.
 
-Pendente nesta área: imagem Open Graph por omissão (depende da fase 4, derivados públicos), navegação e rodapé, notificação de publicação (fase 5) e as fases 2 a 6.
+Antes de usar: aplicar `20261009000700_site_cms.sql` e `20261009000800_site_showcase.sql` no SQL Editor (depois das anteriores). O `admin` tem acesso a tudo; para outros perfis, acrescentar as ações «Site» em «Perfis».
+
+Pendente nesta área: imagem Open Graph por omissão (depende da fase 4, derivados públicos), navegação e rodapé, notificação de publicação (fase 5) e as fases 3 a 6.

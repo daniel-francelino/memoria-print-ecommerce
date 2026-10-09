@@ -82,6 +82,9 @@ import { Route as AdminAppVariantsVariantIdRouteImport } from './routes/admin/_a
 import { Route as AdminAppVariantsNewRouteImport } from './routes/admin/_app/variants/new'
 import { Route as AdminAppMediaVirtualIndexRouteImport } from './routes/admin/_app/media/virtual/index'
 import { Route as AdminAppMediaVirtualFolderIdRouteImport } from './routes/admin/_app/media/virtual/$folderId'
+import { Route as AdminAppSiteCatalogIndexRouteImport } from './routes/admin/_app/site/catalog/index'
+import { Route as AdminAppSiteCatalogCollectionsCollectionIdRouteImport } from './routes/admin/_app/site/catalog/collections/$collectionId'
+import { Route as AdminAppSiteCatalogProductsProductIdRouteImport } from './routes/admin/_app/site/catalog/products/$productId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -461,6 +464,24 @@ const AdminAppMediaVirtualFolderIdRoute =
     path: '/media/virtual/$folderId',
     getParentRoute: () => AdminAppRoute,
   } as any)
+const AdminAppSiteCatalogIndexRoute =
+  AdminAppSiteCatalogIndexRouteImport.update({
+    id: '/site/catalog/',
+    path: '/site/catalog/',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const AdminAppSiteCatalogCollectionsCollectionIdRoute =
+  AdminAppSiteCatalogCollectionsCollectionIdRouteImport.update({
+    id: '/site/catalog/collections/$collectionId',
+    path: '/site/catalog/collections/$collectionId',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const AdminAppSiteCatalogProductsProductIdRoute =
+  AdminAppSiteCatalogProductsProductIdRouteImport.update({
+    id: '/site/catalog/products/$productId',
+    path: '/site/catalog/products/$productId',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -536,6 +557,9 @@ export interface FileRoutesByFullPath {
   '/admin/variants/': typeof AdminAppVariantsIndexRoute
   '/admin/media/virtual/$folderId': typeof AdminAppMediaVirtualFolderIdRoute
   '/admin/media/virtual/': typeof AdminAppMediaVirtualIndexRoute
+  '/admin/site/catalog/': typeof AdminAppSiteCatalogIndexRoute
+  '/admin/site/catalog/collections/$collectionId': typeof AdminAppSiteCatalogCollectionsCollectionIdRoute
+  '/admin/site/catalog/products/$productId': typeof AdminAppSiteCatalogProductsProductIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -610,6 +634,9 @@ export interface FileRoutesByTo {
   '/admin/variants': typeof AdminAppVariantsIndexRoute
   '/admin/media/virtual/$folderId': typeof AdminAppMediaVirtualFolderIdRoute
   '/admin/media/virtual': typeof AdminAppMediaVirtualIndexRoute
+  '/admin/site/catalog': typeof AdminAppSiteCatalogIndexRoute
+  '/admin/site/catalog/collections/$collectionId': typeof AdminAppSiteCatalogCollectionsCollectionIdRoute
+  '/admin/site/catalog/products/$productId': typeof AdminAppSiteCatalogProductsProductIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -686,6 +713,9 @@ export interface FileRoutesById {
   '/admin/_app/variants/': typeof AdminAppVariantsIndexRoute
   '/admin/_app/media/virtual/$folderId': typeof AdminAppMediaVirtualFolderIdRoute
   '/admin/_app/media/virtual/': typeof AdminAppMediaVirtualIndexRoute
+  '/admin/_app/site/catalog/': typeof AdminAppSiteCatalogIndexRoute
+  '/admin/_app/site/catalog/collections/$collectionId': typeof AdminAppSiteCatalogCollectionsCollectionIdRoute
+  '/admin/_app/site/catalog/products/$productId': typeof AdminAppSiteCatalogProductsProductIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -763,6 +793,9 @@ export interface FileRouteTypes {
     | '/admin/variants/'
     | '/admin/media/virtual/$folderId'
     | '/admin/media/virtual/'
+    | '/admin/site/catalog/'
+    | '/admin/site/catalog/collections/$collectionId'
+    | '/admin/site/catalog/products/$productId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -837,6 +870,9 @@ export interface FileRouteTypes {
     | '/admin/variants'
     | '/admin/media/virtual/$folderId'
     | '/admin/media/virtual'
+    | '/admin/site/catalog'
+    | '/admin/site/catalog/collections/$collectionId'
+    | '/admin/site/catalog/products/$productId'
   id:
     | '__root__'
     | '/'
@@ -912,6 +948,9 @@ export interface FileRouteTypes {
     | '/admin/_app/variants/'
     | '/admin/_app/media/virtual/$folderId'
     | '/admin/_app/media/virtual/'
+    | '/admin/_app/site/catalog/'
+    | '/admin/_app/site/catalog/collections/$collectionId'
+    | '/admin/_app/site/catalog/products/$productId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1442,6 +1481,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAppMediaVirtualFolderIdRouteImport
       parentRoute: typeof AdminAppRoute
     }
+    '/admin/_app/site/catalog/': {
+      id: '/admin/_app/site/catalog/'
+      path: '/site/catalog'
+      fullPath: '/admin/site/catalog/'
+      preLoaderRoute: typeof AdminAppSiteCatalogIndexRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/site/catalog/collections/$collectionId': {
+      id: '/admin/_app/site/catalog/collections/$collectionId'
+      path: '/site/catalog/collections/$collectionId'
+      fullPath: '/admin/site/catalog/collections/$collectionId'
+      preLoaderRoute: typeof AdminAppSiteCatalogCollectionsCollectionIdRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/site/catalog/products/$productId': {
+      id: '/admin/_app/site/catalog/products/$productId'
+      path: '/site/catalog/products/$productId'
+      fullPath: '/admin/site/catalog/products/$productId'
+      preLoaderRoute: typeof AdminAppSiteCatalogProductsProductIdRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
   }
 }
 
@@ -1507,6 +1567,9 @@ interface AdminAppRouteChildren {
   AdminAppVariantsIndexRoute: typeof AdminAppVariantsIndexRoute
   AdminAppMediaVirtualFolderIdRoute: typeof AdminAppMediaVirtualFolderIdRoute
   AdminAppMediaVirtualIndexRoute: typeof AdminAppMediaVirtualIndexRoute
+  AdminAppSiteCatalogIndexRoute: typeof AdminAppSiteCatalogIndexRoute
+  AdminAppSiteCatalogCollectionsCollectionIdRoute: typeof AdminAppSiteCatalogCollectionsCollectionIdRoute
+  AdminAppSiteCatalogProductsProductIdRoute: typeof AdminAppSiteCatalogProductsProductIdRoute
 }
 
 const AdminAppRouteChildren: AdminAppRouteChildren = {
@@ -1571,6 +1634,11 @@ const AdminAppRouteChildren: AdminAppRouteChildren = {
   AdminAppVariantsIndexRoute: AdminAppVariantsIndexRoute,
   AdminAppMediaVirtualFolderIdRoute: AdminAppMediaVirtualFolderIdRoute,
   AdminAppMediaVirtualIndexRoute: AdminAppMediaVirtualIndexRoute,
+  AdminAppSiteCatalogIndexRoute: AdminAppSiteCatalogIndexRoute,
+  AdminAppSiteCatalogCollectionsCollectionIdRoute:
+    AdminAppSiteCatalogCollectionsCollectionIdRoute,
+  AdminAppSiteCatalogProductsProductIdRoute:
+    AdminAppSiteCatalogProductsProductIdRoute,
 }
 
 const AdminAppRouteWithChildren = AdminAppRoute._addFileChildren(

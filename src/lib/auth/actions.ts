@@ -71,6 +71,7 @@ export const ACTION_KEYS = [
   "notifications.configure",
   "site.view",
   "site.settings",
+  "site.catalog",
   "site.publish",
   "users.view",
   "users.approve",
