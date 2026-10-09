@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import { FormError } from "@/components/admin/auth-shell";
 import { SelectField, TextAreaField, TextField } from "@/components/admin/form-fields";
+import { InfoTip } from "@/components/admin/info-tip";
 import { Button } from "@/components/ui/button";
 import { useFormSubmit } from "@/hooks/use-form-submit";
 import { bypassUnsavedGuard, useUnsavedChanges } from "@/hooks/use-unsaved-changes";
@@ -290,11 +291,13 @@ export function CustomerForm({
         </fieldset>
 
         <fieldset className="space-y-4" disabled={disabled}>
-          <legend className="text-sm font-medium text-foreground">Endereço principal</legend>
-          <p className="-mt-2 text-xs text-muted-foreground">
-            Opcional. Só é obrigatório para pedidos com envio, e cada pedido guarda a sua própria
-            cópia.
-          </p>
+          <legend className="flex items-center gap-1.5 text-sm font-medium text-foreground">
+            Endereço principal
+            <InfoTip label="Sobre o endereço">
+              Opcional. Só é obrigatório para pedidos com envio, e cada pedido guarda a sua própria
+              cópia.
+            </InfoTip>
+          </legend>
           <div className="grid gap-4 sm:grid-cols-[minmax(0,12rem)_1fr]">
             <TextField
               id="customer-postal"

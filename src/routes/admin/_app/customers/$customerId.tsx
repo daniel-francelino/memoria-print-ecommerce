@@ -1,7 +1,9 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
+import { ClipboardList, Lock, Plus, ShoppingBag, type LucideIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
+import { EmptyState } from "@/components/admin/empty-state";
 import { PageHeader } from "@/components/admin/page-header";
 import { PaginationBar } from "@/components/admin/pagination-bar";
 import { RecordUnavailable } from "@/components/admin/record-unavailable";
@@ -10,6 +12,7 @@ import { CustomerStatusBadge } from "@/components/customers/customer-status-badg
 import { CustomerForm } from "@/components/customers/customer-form";
 import { CustomerStatusActions } from "@/components/customers/customer-status-actions";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
@@ -83,13 +86,24 @@ function CustomerPage() {
 const PAGE_SIZE = 5;
 
 /** A bordered block of the page, like the sections of the catalog records. */
-function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+function Section({
+  id,
+  title,
+  icon: Icon,
+  children,
+}: {
+  id: string;
+  title: string;
+  icon: LucideIcon;
+  children: ReactNode;
+}) {
   return (
     <section
       aria-labelledby={id}
       className="space-y-3 rounded-2xl border border-border bg-card p-5"
     >
-      <h2 id={id} className="font-display text-xl text-foreground">
+      <h2 id={id} className="flex items-center gap-2 font-display text-xl text-foreground">
+        <Icon className="size-5 text-argila" aria-hidden="true" />
         {title}
       </h2>
       {children}
@@ -123,11 +137,13 @@ function Orders({ customerId }: { customerId: string }) {
   });
 
   return (
-    <Section id="customer-orders" title="Encomendas">
+    <Section id="customer-orders" title="Encomendas" icon={ClipboardList}>
       {!allowed ? (
-        <p className="text-sm text-muted-foreground">
-          O seu perfil não inclui a consulta de encomendas.
-        </p>
+        <EmptyState
+          icon={Lock}
+          title="Sem acesso às encomendas"
+          description="O seu perfil não inclui a consulta de encomendas."
+        />
       ) : isLoading ? (
         <ListSkeleton rows={2} height="h-10" />
       ) : !data || !data.ok ? (
@@ -135,7 +151,21 @@ function Orders({ customerId }: { customerId: string }) {
           {data?.ok === false ? data.message : "Não foi possível carregar as encomendas."}
         </p>
       ) : data.rows.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Ainda não há encomendas.</p>
+        <EmptyState
+          icon={ClipboardList}
+          title="Nenhuma encomenda ainda"
+          description="Quando este cliente fizer uma encomenda, ela aparece aqui com o estado e o valor."
+          action={
+            can(auth, "orders.create") ? (
+              <Button asChild>
+                <Link to="/admin/orders/new">
+                  <Plus aria-hidden="true" />
+                  Nova encomenda
+                </Link>
+              </Button>
+            ) : undefined
+          }
+        />
       ) : (
         <>
           <ul className={isFetching ? "space-y-2 opacity-70" : "space-y-2"}>
@@ -189,17 +219,33 @@ function Purchases({ customerId }: { customerId: string }) {
   });
 
   return (
-    <Section id="customer-purchases" title="Compras">
+    <Section id="customer-purchases" title="Compras" icon={ShoppingBag}>
       {!allowed ? (
-        <p className="text-sm text-muted-foreground">
-          Sem permissão para ver as vendas deste cliente.
-        </p>
+        <EmptyState
+          icon={Lock}
+          title="Sem acesso às compras"
+          description="Sem permissão para ver as vendas deste cliente."
+        />
       ) : isLoading ? (
         <ListSkeleton rows={2} height="h-10" />
       ) : data && !data.ok ? (
         <p className="text-sm text-destructive">{data.message}</p>
       ) : data?.ok && data.sales.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Ainda não há compras registadas.</p>
+        <EmptyState
+          icon={ShoppingBag}
+          title="Nenhuma compra registrada"
+          description="As vendas confirmadas deste cliente aparecem aqui, já com as devoluções descontadas."
+          action={
+            can(auth, "sales.create") ? (
+              <Button asChild>
+                <Link to="/admin/sales/new">
+                  <Plus aria-hidden="true" />
+                  Nova venda
+                </Link>
+              </Button>
+            ) : undefined
+          }
+        />
       ) : data?.ok ? (
         <>
           <p className="text-sm text-foreground">
