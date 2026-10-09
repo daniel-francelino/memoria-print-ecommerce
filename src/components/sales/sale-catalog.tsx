@@ -4,6 +4,7 @@ import { SelectField } from "@/components/admin/form-fields";
 import { ListFilters } from "@/components/admin/list-filters";
 import { SearchableEmptyState } from "@/components/admin/searchable-empty-state";
 import { ZoomableThumb } from "@/components/media/zoomable-thumb";
+import { SaleStockBadge } from "@/components/sales/sale-stock-badge";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
@@ -47,9 +48,10 @@ function SaleCatalogItem({
       >
         <span className="min-w-0">
           <span className="block font-medium text-foreground">{title}</span>
-          <span className="block text-xs text-muted-foreground">
-            {variant.sku} · {none ? "Sem disponibilidade" : `disponível ${variant.available}`}
-            {inCart ? ` · no carrinho ${inCart}` : ""}
+          <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+            {variant.sku}
+            <SaleStockBadge available={variant.available} />
+            {inCart ? `no carrinho ${inCart}` : null}
           </span>
         </span>
         <span className="shrink-0 text-foreground">{formatMoney(variant.priceCents)}</span>
