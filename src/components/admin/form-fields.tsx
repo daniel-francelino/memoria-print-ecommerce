@@ -126,6 +126,54 @@ export function TextField({
   );
 }
 
+/** Decimal or whole-number quantity with the shared label, sizing and inline error treatment. */
+export function NumberField({
+  id,
+  label,
+  ariaLabel,
+  value,
+  onValueChange,
+  placeholder,
+  error,
+  disabled,
+  className,
+}: {
+  id: string;
+  label?: string;
+  ariaLabel?: string;
+  value: string;
+  onValueChange: (value: string) => void;
+  placeholder?: string;
+  error?: string | undefined;
+  disabled?: boolean;
+  className?: string;
+}) {
+  return (
+    <div className="space-y-1.5">
+      {label ? <FieldLabel htmlFor={id}>{label}</FieldLabel> : null}
+      <Input
+        id={id}
+        name={id}
+        type="text"
+        inputMode="decimal"
+        className={cn("h-11 md:h-10", className)}
+        value={value}
+        placeholder={placeholder}
+        disabled={disabled}
+        aria-label={label ? undefined : ariaLabel}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${id}-error` : undefined}
+        onChange={(event) => onValueChange(event.target.value)}
+      />
+      {error ? (
+        <p id={`${id}-error`} className="text-xs text-destructive">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 /** Multi-line text with a "n/max caracteres" counter. */
 export function TextAreaField({
   id,

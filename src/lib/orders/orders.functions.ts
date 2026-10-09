@@ -116,6 +116,10 @@ export const listOrders = createServerFn({ method: "GET" })
       query = query.eq("status", data.status);
     }
     if (data.responsibleId) query = query.eq("responsible_id", data.responsibleId);
+    if (data.channel) query = query.eq("channel", data.channel);
+    if (data.priority) query = query.eq("priority", data.priority);
+    if (data.dueFrom) query = query.gte("due_date", data.dueFrom);
+    if (data.dueTo) query = query.lte("due_date", data.dueTo);
     if (data.blockedOnly) query = query.not("blocked_reason", "is", null);
     if (data.focus) {
       const ids = await focusIds(caller.supabase, `orders_${data.focus}`);

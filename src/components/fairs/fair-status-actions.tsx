@@ -15,7 +15,9 @@ import { toast } from "sonner";
 
 import { FormError } from "@/components/admin/auth-shell";
 import { RecordActions } from "@/components/admin/record-actions";
+import { TextAreaField, TextField } from "@/components/admin/form-fields";
 import { Button } from "@/components/ui/button";
+import { DatePickerField } from "@/components/ui/date-picker-field";
 import {
   Dialog,
   DialogContent,
@@ -24,9 +26,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { useServerAction } from "@/hooks/use-server-action";
 import { can } from "@/lib/auth/actions";
 import { useAuth } from "@/lib/auth/use-auth";
@@ -52,6 +51,7 @@ export function FairStatusActions({ fair }: { fair: FairDetail }) {
   const [cancelling, setCancelling] = useState<"cancelled" | "rejected" | null>(null);
   const [reason, setReason] = useState("");
   const [duplicating, setDuplicating] = useState(false);
+  const [duplicateBusy, setDuplicateBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [edition, setEdition] = useState("");
   const [starts, setStarts] = useState("");
@@ -99,6 +99,7 @@ export function FairStatusActions({ fair }: { fair: FairDetail }) {
   }
 
   async function submitDuplicate() {
+    if (duplicateBusy) return;
     setError(null);
     const parsed = duplicateSchema.safeParse({
       id: fair.id,
@@ -110,14 +111,19 @@ export function FairStatusActions({ fair }: { fair: FairDetail }) {
       setError(parsed.error.issues[0]?.message ?? "Indique as novas datas.");
       return;
     }
-    const result = await duplicateFair({ data: parsed.data });
-    if (!result.ok) {
-      setError(result.message);
-      return;
+    setDuplicateBusy(true);
+    try {
+      const result = await duplicateFair({ data: parsed.data });
+      if (!result.ok) {
+        setError(result.message);
+        return;
+      }
+      toast.success("Edição criada como rascunho.");
+      setDuplicating(false);
+      await router.navigate({ to: "/admin/fairs/$fairId", params: { fairId: result.id } });
+    } finally {
+      setDuplicateBusy(false);
     }
-    toast.success("Edição criada como rascunho.");
-    setDuplicating(false);
-    await router.navigate({ to: "/admin/fairs/$fairId", params: { fairId: result.id } });
   }
 
   return (
@@ -223,18 +229,15 @@ export function FairStatusActions({ fair }: { fair: FairDetail }) {
                 : "O estado fica registado com o motivo."}
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-1.5">
-            <Label htmlFor="fair-reason">
-              Motivo{cancelling === "rejected" ? " (opcional)" : ""}
-            </Label>
-            <Textarea
-              id="fair-reason"
-              rows={3}
-              maxLength={300}
-              value={reason}
-              onChange={(event) => setReason(event.target.value)}
-            />
-          </div>
+          <TextAreaField
+            id="fair-reason"
+            label={`Motivo${cancelling === "rejected" ? " (opcional)" : ""}`}
+            rows={3}
+            maxLength={300}
+            value={reason}
+            onValueChange={setReason}
+            disabled={action.busy}
+          />
           <FormError message={error} />
           <DialogFooter>
             <Button
@@ -257,7 +260,7 @@ export function FairStatusActions({ fair }: { fair: FairDetail }) {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={duplicating} onOpenChange={setDuplicating}>
+      <Dialog open={duplicating} onOpenChange={(next) => !duplicateBusy && setDuplicating(next)}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Duplicar edição</DialogTitle>
@@ -267,40 +270,42 @@ export function FairStatusActions({ fair }: { fair: FairDetail }) {
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-3 sm:grid-cols-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="dup-edition">Edição</Label>
-              <Input
-                id="dup-edition"
-                value={edition}
-                onChange={(event) => setEdition(event.target.value)}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="dup-start">Início</Label>
-              <Input
-                id="dup-start"
-                type="date"
-                value={starts}
-                onChange={(event) => setStarts(event.target.value)}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="dup-end">Fim</Label>
-              <Input
-                id="dup-end"
-                type="date"
-                value={ends}
-                onChange={(event) => setEnds(event.target.value)}
-              />
-            </div>
+            <TextField
+              id="dup-edition"
+              label="Edição"
+              value={edition}
+              onValueChange={setEdition}
+              disabled={duplicateBusy}
+            />
+            <DatePickerField
+              id="dup-start"
+              label="Início"
+              value={starts}
+              onChange={setStarts}
+              required
+              disabled={duplicateBusy}
+            />
+            <DatePickerField
+              id="dup-end"
+              label="Fim"
+              value={ends}
+              onChange={setEnds}
+              required
+              disabled={duplicateBusy}
+            />
           </div>
           <FormError message={error} />
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setDuplicating(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={duplicateBusy}
+              onClick={() => setDuplicating(false)}
+            >
               Cancelar
             </Button>
-            <Button type="button" onClick={() => void submitDuplicate()}>
-              Duplicar
+            <Button type="button" disabled={duplicateBusy} onClick={() => void submitDuplicate()}>
+              {duplicateBusy ? "A duplicar…" : "Duplicar"}
             </Button>
           </DialogFooter>
         </DialogContent>

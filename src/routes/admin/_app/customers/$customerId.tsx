@@ -8,6 +8,8 @@ import { PageHeader } from "@/components/admin/page-header";
 import { PaginationBar } from "@/components/admin/pagination-bar";
 import { RecordUnavailable } from "@/components/admin/record-unavailable";
 import { ListSkeleton, PageSkeleton } from "@/components/admin/skeletons";
+import { OrderStatusBadge } from "@/components/orders/order-status-badge";
+import { SaleStatusBadge } from "@/components/sales/sale-status-badge";
 import { CustomerStatusBadge } from "@/components/customers/customer-status-badge";
 import { CustomerForm } from "@/components/customers/customer-form";
 import { CustomerStatusActions } from "@/components/customers/customer-status-actions";
@@ -25,7 +27,6 @@ import {
 import { formatDate, formatMoney } from "@/lib/format";
 import { orderStatusLabels, type OrderStatus } from "@/lib/orders/types";
 import { listCustomerSales } from "@/lib/sales/sales.functions";
-import { SaleStatus } from "@/lib/sales/types";
 
 export const Route = createFileRoute("/admin/_app/customers/$customerId")({
   head: adminHead("Cliente"),
@@ -186,9 +187,11 @@ function Orders({ customerId }: { customerId: string }) {
                   </span>
                   <span className="flex items-center gap-2">
                     <span className="text-foreground">{formatMoney(order.totalCents)}</span>
-                    <Badge variant="outline">
-                      {orderStatusLabels[order.status as OrderStatus] ?? order.status}
-                    </Badge>
+                    {order.status in orderStatusLabels ? (
+                      <OrderStatusBadge status={order.status as OrderStatus} />
+                    ) : (
+                      <Badge variant="outline">{order.status}</Badge>
+                    )}
                   </span>
                 </Link>
               </li>
@@ -258,10 +261,12 @@ function Purchases({ customerId }: { customerId: string }) {
                 <Link to="/admin/sales/$saleId" params={{ saleId: sale.id }} className={rowClass}>
                   <span className="text-foreground">
                     {sale.number} · {formatDate(sale.saleDate)}
-                    {sale.status === SaleStatus.Voided ? " · anulada" : ""}
                   </span>
-                  <span className="text-muted-foreground">
-                    {formatMoney(sale.totalCents - sale.returnedCents)}
+                  <span className="flex items-center gap-2">
+                    <span className="text-muted-foreground">
+                      {formatMoney(sale.totalCents - sale.returnedCents)}
+                    </span>
+                    <SaleStatusBadge status={sale.status} />
                   </span>
                 </Link>
               </li>

@@ -4,16 +4,9 @@ import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { Field, FormError } from "@/components/admin/auth-shell";
+import { SelectField, TextAreaField } from "@/components/admin/form-fields";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
+import { DatePickerField } from "@/components/ui/date-picker-field";
 import { useFormSubmit } from "@/hooks/use-form-submit";
 import { bypassUnsavedGuard, useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { saveFair } from "@/lib/fairs/fairs.functions";
@@ -157,21 +150,14 @@ export function FairForm({
             hint="Edições com a mesma série comparam-se entre si."
             {...text(series, setSeries)}
           />
-          <div className="space-y-1.5">
-            <Label htmlFor="fair-kind">Tipo</Label>
-            <Select value={kind} onValueChange={touch((value) => setKind(value as FairKind))}>
-              <SelectTrigger id="fair-kind">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {(Object.keys(fairKindLabels) as FairKind[]).map((key) => (
-                  <SelectItem key={key} value={key}>
-                    {fairKindLabels[key]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+          <SelectField
+            id="fair-kind"
+            label="Tipo"
+            value={kind}
+            onValueChange={(value) => touch(setKind)(value as FairKind)}
+            options={Object.entries(fairKindLabels).map(([value, label]) => ({ value, label }))}
+            disabled={disabled}
+          />
         </div>
       </fieldset>
 
@@ -211,26 +197,46 @@ export function FairForm({
       <fieldset disabled={disabled} className="space-y-4">
         <legend className="font-display text-xl text-foreground">Datas</legend>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <Field id="fair-starts" label="Início" type="date" {...text(startsOn, setStartsOn)} />
-          <Field
+          <DatePickerField
+            id="fair-starts"
+            label="Início"
+            value={startsOn}
+            onChange={(value) => touch(setStartsOn)(value)}
+            clearable
+            disabled={disabled}
+          />
+          <DatePickerField
             id="fair-ends"
             label="Fim"
-            type="date"
+            value={endsOn}
+            onChange={(value) => touch(setEndsOn)(value)}
+            clearable
+            disabled={disabled}
             error={form.errors["endsOn"]}
-            {...text(endsOn, setEndsOn)}
           />
-          <Field
+          <DatePickerField
             id="fair-application"
             label="Candidatura até"
-            type="date"
-            {...text(applicationDue, setApplicationDue)}
+            value={applicationDue}
+            onChange={(value) => touch(setApplicationDue)(value)}
+            clearable
+            disabled={disabled}
           />
-          <Field id="fair-setup" label="Montagem" type="date" {...text(setupOn, setSetupOn)} />
-          <Field
+          <DatePickerField
+            id="fair-setup"
+            label="Montagem"
+            value={setupOn}
+            onChange={(value) => touch(setSetupOn)(value)}
+            clearable
+            disabled={disabled}
+          />
+          <DatePickerField
             id="fair-teardown"
             label="Desmontagem"
-            type="date"
-            {...text(teardownOn, setTeardownOn)}
+            value={teardownOn}
+            onChange={(value) => touch(setTeardownOn)(value)}
+            clearable
+            disabled={disabled}
           />
         </div>
         <p className="text-xs text-muted-foreground">
@@ -241,22 +247,17 @@ export function FairForm({
 
       <fieldset disabled={disabled} className="space-y-4">
         <legend className="font-display text-xl text-foreground">Equipa e condições</legend>
-        <div className="space-y-1.5">
-          <Label htmlFor="fair-responsible">Responsável</Label>
-          <Select value={responsibleId} onValueChange={touch(setResponsibleId)}>
-            <SelectTrigger id="fair-responsible">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={NONE}>Por indicar</SelectItem>
-              {assignees.map((person) => (
-                <SelectItem key={person.id} value={person.id}>
-                  {person.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+        <SelectField
+          id="fair-responsible"
+          label="Responsável"
+          value={responsibleId}
+          onValueChange={touch(setResponsibleId)}
+          options={[
+            { value: NONE, label: "Por indicar" },
+            ...assignees.map((person) => ({ value: person.id, label: person.name })),
+          ]}
+          disabled={disabled}
+        />
         <div className="grid gap-4 sm:grid-cols-2">
           <Field
             id="fair-stand"
@@ -266,35 +267,43 @@ export function FairForm({
           />
           <Field id="fair-power" label="Eletricidade" maxLength={120} {...text(power, setPower)} />
         </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="fair-access">Acesso e logística</Label>
-          <Textarea
-            id="fair-access"
-            rows={2}
-            maxLength={1000}
-            {...text(accessNotes, setAccessNotes)}
-          />
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="fair-rules">Regras</Label>
-          <Textarea id="fair-rules" rows={2} maxLength={2000} {...text(rules, setRules)} />
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="fair-notes">Notas</Label>
-          <Textarea id="fair-notes" rows={2} maxLength={2000} {...text(notes, setNotes)} />
-        </div>
+        <TextAreaField
+          id="fair-access"
+          label="Acesso e logística"
+          rows={2}
+          maxLength={1000}
+          value={accessNotes}
+          onValueChange={(value) => touch(setAccessNotes)(value)}
+          disabled={disabled}
+        />
+        <TextAreaField
+          id="fair-rules"
+          label="Regras"
+          rows={2}
+          maxLength={2000}
+          value={rules}
+          onValueChange={(value) => touch(setRules)(value)}
+          disabled={disabled}
+        />
+        <TextAreaField
+          id="fair-notes"
+          label="Notas"
+          rows={2}
+          maxLength={2000}
+          value={notes}
+          onValueChange={(value) => touch(setNotes)(value)}
+          disabled={disabled}
+        />
         {fair ? (
-          <div className="space-y-1.5">
-            <Label htmlFor="fair-final">
-              Notas finais (procura, artigos em falta, vale a pena voltar?)
-            </Label>
-            <Textarea
-              id="fair-final"
-              rows={3}
-              maxLength={2000}
-              {...text(finalNotes, setFinalNotes)}
-            />
-          </div>
+          <TextAreaField
+            id="fair-final"
+            label="Notas finais (procura, artigos em falta, vale a pena voltar?)"
+            rows={3}
+            maxLength={2000}
+            value={finalNotes}
+            onValueChange={(value) => touch(setFinalNotes)(value)}
+            disabled={disabled}
+          />
         ) : null}
       </fieldset>
 

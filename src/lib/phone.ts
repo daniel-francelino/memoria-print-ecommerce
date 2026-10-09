@@ -6,6 +6,8 @@ import {
   type CountryCode,
 } from "libphonenumber-js/min";
 
+import { countryList, type Country } from "./countries";
+
 /**
  * Phone numbers of an international business: stored in the international format (`+351912345678`)
  * together with the country the person chose, shown and typed in the national format of that
@@ -15,32 +17,19 @@ import {
 /** Where most customers are; the country offered when nothing says otherwise. */
 export const DEFAULT_PHONE_COUNTRY: CountryCode = "PT";
 
-/** Countries listed first in the picker, before the rest in alphabetical order. */
-const FIRST_COUNTRIES: CountryCode[] = ["PT", "BR"];
-
-export type PhoneCountry = {
-  code: CountryCode;
-  name: string;
+export type PhoneCountry = Country & {
   /** Calling code with the plus sign: `+351`. */
   dial: string;
 };
 
 let countries: PhoneCountry[] | null = null;
 
-/** Every country with a calling code, Portugal and Brazil first. Built once. */
+/** Every country with its calling code, Portugal and Brazil first. Built once. */
 export const phoneCountries = (): PhoneCountry[] => {
-  if (countries) return countries;
-  const names = new Intl.DisplayNames(["pt-BR"], { type: "region" });
-  const all = getCountries().map((code) => ({
-    code,
-    name: names.of(code) ?? code,
-    dial: `+${getCountryCallingCode(code)}`,
+  countries ??= countryList().map((item) => ({
+    ...item,
+    dial: `+${getCountryCallingCode(item.code)}`,
   }));
-  const first = FIRST_COUNTRIES.flatMap((code) => all.filter((item) => item.code === code));
-  const rest = all
-    .filter((item) => !FIRST_COUNTRIES.includes(item.code))
-    .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
-  countries = [...first, ...rest];
   return countries;
 };
 

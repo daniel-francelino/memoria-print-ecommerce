@@ -18,6 +18,16 @@ export const listOrdersSchema = z.object({
   search: z.string().trim().max(80).optional(),
   status: z.enum(["open", "draft", "completed", "cancelled", "all"]),
   responsibleId: id.optional(),
+  channel: z.nativeEnum(Channel).optional(),
+  priority: z.nativeEnum(Priority).optional(),
+  dueFrom: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
+  dueTo: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
   blockedOnly: z.boolean().optional(),
   focus: orderFocusSchema.optional(),
 });

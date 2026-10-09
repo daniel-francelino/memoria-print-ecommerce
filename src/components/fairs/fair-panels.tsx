@@ -4,8 +4,10 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { FormError } from "@/components/admin/auth-shell";
+import { NumberField, SelectField, TextAreaField, TextField } from "@/components/admin/form-fields";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -15,15 +17,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
+import { DatePickerField } from "@/components/ui/date-picker-field";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { can } from "@/lib/auth/actions";
 import { useAuth } from "@/lib/auth/use-auth";
@@ -151,13 +145,12 @@ export function FairTasks({
           {fair.tasks.map((task) => (
             <li key={task.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
               <label className="flex items-center gap-2">
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={task.done}
                   disabled={!canEdit || busy}
-                  onChange={(event) =>
+                  onCheckedChange={(checked) =>
                     void run(() =>
-                      setFairTaskDone({ data: { taskId: task.id, done: event.target.checked } }),
+                      setFairTaskDone({ data: { taskId: task.id, done: checked === true } }),
                     )
                   }
                 />
@@ -192,38 +185,34 @@ export function FairTasks({
       )}
       {canEdit ? (
         <div className="grid gap-2 sm:grid-cols-[1fr_10rem_9rem_auto] sm:items-end">
-          <div className="space-y-1.5">
-            <Label htmlFor="ftask-title">Nova tarefa</Label>
-            <Input
-              id="ftask-title"
-              maxLength={160}
-              value={title}
-              onChange={(event) => setTitle(event.target.value)}
-            />
-          </div>
-          <Select value={assignee} onValueChange={setAssignee}>
-            <SelectTrigger aria-label="Responsável da tarefa">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="none">Sem responsável</SelectItem>
-              {assignees.map((person) => (
-                <SelectItem key={person.id} value={person.id}>
-                  {person.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Input
-            type="date"
-            aria-label="Prazo da tarefa"
+          <TextField
+            id="ftask-title"
+            label="Nova tarefa"
+            maxLength={160}
+            value={title}
+            onValueChange={setTitle}
+            error={error ?? undefined}
+          />
+          <SelectField
+            id="ftask-assignee"
+            label="Responsável"
+            value={assignee}
+            onValueChange={setAssignee}
+            options={[
+              { value: "none", label: "Sem responsável" },
+              ...assignees.map((person) => ({ value: person.id, label: person.name })),
+            ]}
+          />
+          <DatePickerField
+            id="ftask-due"
+            label="Prazo da tarefa"
             value={due}
-            onChange={(event) => setDue(event.target.value)}
+            onChange={setDue}
+            clearable
           />
           <Button type="button" disabled={busy} onClick={() => void add()}>
             Adicionar
           </Button>
-          {error ? <p className="text-xs text-destructive sm:col-span-4">{error}</p> : null}
         </div>
       ) : null}
     </Section>
@@ -251,7 +240,7 @@ export function FairBudget({ fair }: { fair: FairDetail }) {
       fairId: fair.id,
       category,
       description,
-      amountCents: cents === undefined ? Number.NaN : cents,
+      amountCents: cents === undefined ? null : cents,
     });
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message ?? "Verifique os dados.");
@@ -308,34 +297,27 @@ export function FairBudget({ fair }: { fair: FairDetail }) {
       </p>
       {canEdit ? (
         <div className="grid gap-2 sm:grid-cols-[1fr_1fr_8rem_auto] sm:items-end">
-          <div className="space-y-1.5">
-            <Label htmlFor="bud-cat">Categoria</Label>
-            <Input
-              id="bud-cat"
-              maxLength={80}
-              value={category}
-              onChange={(event) => setCategory(event.target.value)}
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="bud-desc">Descrição</Label>
-            <Input
-              id="bud-desc"
-              maxLength={200}
-              value={description}
-              onChange={(event) => setDescription(event.target.value)}
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="bud-amount">Valor (€)</Label>
-            <Input
-              id="bud-amount"
-              inputMode="decimal"
-              placeholder="Por apurar"
-              value={amount}
-              onChange={(event) => setAmount(event.target.value)}
-            />
-          </div>
+          <TextField
+            id="bud-cat"
+            label="Categoria"
+            maxLength={80}
+            value={category}
+            onValueChange={setCategory}
+          />
+          <TextField
+            id="bud-desc"
+            label="Descrição"
+            maxLength={200}
+            value={description}
+            onValueChange={setDescription}
+          />
+          <NumberField
+            id="bud-amount"
+            label="Valor (€)"
+            placeholder="Por apurar"
+            value={amount}
+            onValueChange={setAmount}
+          />
           <Button type="button" disabled={busy} onClick={() => void add()}>
             Adicionar
           </Button>
@@ -644,16 +626,13 @@ export function FairStock({ fair }: { fair: FairDetail }) {
             </>
           )}
           <div className="flex flex-wrap items-end gap-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="pack-planned">Quantidade prevista</Label>
-              <Input
-                id="pack-planned"
-                inputMode="decimal"
-                className="w-32"
-                value={planned}
-                onChange={(event) => setPlanned(event.target.value)}
-              />
-            </div>
+            <NumberField
+              id="pack-planned"
+              label="Quantidade prevista"
+              className="w-32"
+              value={planned}
+              onValueChange={setPlanned}
+            />
             <Button type="button" disabled={busy} onClick={() => void addItem()}>
               Acrescentar
             </Button>
@@ -680,13 +659,13 @@ export function FairStock({ fair }: { fair: FairDetail }) {
                 <span>
                   {item.name} (reservado {qty(item.atFair)})
                 </span>
-                <Input
-                  aria-label={`Quantidade levada de ${item.name}`}
+                <NumberField
+                  id={`carry-${item.id}`}
+                  ariaLabel={`Quantidade levada de ${item.name}`}
                   className="h-8 pointer-coarse:h-11 w-24"
-                  inputMode="decimal"
                   value={carry?.[item.id] ?? ""}
-                  onChange={(event) =>
-                    setCarry((current) => ({ ...(current ?? {}), [item.id]: event.target.value }))
+                  onValueChange={(value) =>
+                    setCarry((current) => ({ ...(current ?? {}), [item.id]: value }))
                   }
                 />
               </div>
@@ -739,15 +718,12 @@ export function FairStock({ fair }: { fair: FairDetail }) {
               {reinforce?.name}: quantidade adicional levada para a banca (precisa de stock livre).
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-1.5">
-            <Label htmlFor="reinforce-qty">Quantidade</Label>
-            <Input
-              id="reinforce-qty"
-              inputMode="decimal"
-              value={amount}
-              onChange={(event) => setAmount(event.target.value)}
-            />
-          </div>
+          <NumberField
+            id="reinforce-qty"
+            label="Quantidade"
+            value={amount}
+            onValueChange={setAmount}
+          />
           <FormError message={error} />
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setReinforce(null)}>
@@ -804,48 +780,40 @@ export function FairStock({ fair }: { fair: FairDetail }) {
                 <span>
                   {item.name} (na banca {qty(item.atFair)})
                 </span>
-                <Input
-                  aria-label={`Regresso de ${item.name}`}
+                <NumberField
+                  id={`return-${item.id}`}
+                  ariaLabel={`Regresso de ${item.name}`}
                   placeholder="Regresso"
-                  inputMode="decimal"
                   value={ret?.[item.id]?.returned ?? ""}
-                  onChange={(event) =>
+                  onValueChange={(value) =>
                     setRet((current) => ({
                       ...(current ?? {}),
-                      [item.id]: {
-                        returned: event.target.value,
-                        lost: current?.[item.id]?.lost ?? "",
-                      },
+                      [item.id]: { returned: value, lost: current?.[item.id]?.lost ?? "" },
                     }))
                   }
                 />
-                <Input
-                  aria-label={`Perdas de ${item.name}`}
+                <NumberField
+                  id={`loss-${item.id}`}
+                  ariaLabel={`Perdas de ${item.name}`}
                   placeholder="Perdas"
-                  inputMode="decimal"
                   value={ret?.[item.id]?.lost ?? ""}
-                  onChange={(event) =>
+                  onValueChange={(value) =>
                     setRet((current) => ({
                       ...(current ?? {}),
-                      [item.id]: {
-                        returned: current?.[item.id]?.returned ?? "",
-                        lost: event.target.value,
-                      },
+                      [item.id]: { returned: current?.[item.id]?.returned ?? "", lost: value },
                     }))
                   }
                 />
               </div>
             ))}
-            <div className="space-y-1.5">
-              <Label htmlFor="ret-note">Nota (danos, diferenças…)</Label>
-              <Textarea
-                id="ret-note"
-                rows={2}
-                maxLength={300}
-                value={note}
-                onChange={(event) => setNote(event.target.value)}
-              />
-            </div>
+            <TextAreaField
+              id="ret-note"
+              label="Nota (danos, diferenças…)"
+              rows={2}
+              maxLength={300}
+              value={note}
+              onValueChange={setNote}
+            />
             <FormError message={error} />
           </div>
           <DialogFooter>

@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { PageHeader } from "@/components/admin/page-header";
+import { PageSkeleton } from "@/components/admin/skeletons";
 import { FairForm } from "@/components/fairs/fair-form";
 import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
@@ -10,6 +11,7 @@ export const Route = createFileRoute("/admin/_app/fairs/new")({
   head: adminHead("Nova feira"),
   beforeLoad: ({ context }) => requireAction(context, "fairs.create"),
   loader: () => listAssignees(),
+  pendingComponent: () => <PageSkeleton />,
   component: NewFairPage,
 });
 

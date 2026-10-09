@@ -1,10 +1,12 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import { ClipboardList } from "lucide-react";
+import { useState } from "react";
 
 import { DataTable } from "@/components/admin/data-table";
 import { ListHeaderActions } from "@/components/admin/list-header-actions";
 import { ListToolbar } from "@/components/admin/list-content";
+import { ListFilters } from "@/components/admin/list-filters";
 import { PageHeader } from "@/components/admin/page-header";
 import { SearchableEmptyState } from "@/components/admin/searchable-empty-state";
 import {
@@ -14,6 +16,7 @@ import {
   type OrderTab,
 } from "@/components/orders/order-columns";
 import { FocusChip } from "@/components/admin/focus-chip";
+import { DateRangePicker } from "@/components/ui/date-range-picker";
 import { useListState } from "@/hooks/use-list-state";
 import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
@@ -21,12 +24,14 @@ import { adminHead } from "@/lib/auth/head";
 import { useAuth } from "@/lib/auth/use-auth";
 import { orderFocusLabels, orderFocusSchema, type OrderFocus } from "@/lib/dashboard/focus";
 import { listTableProps, rowActionsFor } from "@/lib/list-table";
-import { listOrders } from "@/lib/orders/orders.functions";
-import type { OrderListItem } from "@/lib/orders/types";
+import { listAssignees, listOrders } from "@/lib/orders/orders.functions";
+import { channelLabels, priorityLabels, type OrderListItem } from "@/lib/orders/types";
+import { ALL } from "@/lib/enums";
 
 export const Route = createFileRoute("/admin/_app/orders/")({
   head: adminHead("Encomendas"),
   beforeLoad: ({ context }) => requireAction(context, "orders.view"),
+  loader: () => listAssignees(),
   // Situation the dashboard narrowed the list to.
   validateSearch: (search: Record<string, unknown>): { focus?: OrderFocus | undefined } => {
     const parsed = orderFocusSchema.safeParse(search["focus"]);
@@ -40,10 +45,30 @@ function OrdersPage() {
   const auth = useAuth();
   const navigate = useNavigate({ from: Route.fullPath });
   const { focus } = Route.useSearch();
+  const assigneesResult = Route.useLoaderData();
+  const assignees = assigneesResult.ok ? assigneesResult.assignees : [];
   const list = useListState<OrderTab>(focus === "stale" ? "draft" : "open");
+  const [channel, setChannel] = useState(ALL);
+  const [responsibleId, setResponsibleId] = useState(ALL);
+  const [blocked, setBlocked] = useState(ALL);
+  const [priority, setPriority] = useState(ALL);
+  const [dueFrom, setDueFrom] = useState("");
+  const [dueTo, setDueTo] = useState("");
 
   const query = useQuery({
-    queryKey: ["orders", list.status, focus, list.debouncedSearch, list.page],
+    queryKey: [
+      "orders",
+      list.status,
+      focus,
+      channel,
+      responsibleId,
+      blocked,
+      priority,
+      dueFrom,
+      dueTo,
+      list.debouncedSearch,
+      list.page,
+    ],
     queryFn: () =>
       listOrders({
         data: {
@@ -51,6 +76,12 @@ function OrdersPage() {
           pageSize: ORDER_PAGE_SIZE,
           status: list.status,
           search: list.debouncedSearch || undefined,
+          ...(channel !== ALL ? { channel: channel as keyof typeof channelLabels } : {}),
+          ...(responsibleId !== ALL ? { responsibleId } : {}),
+          ...(blocked === "blocked" ? { blockedOnly: true } : {}),
+          ...(priority !== ALL ? { priority: priority as keyof typeof priorityLabels } : {}),
+          ...(dueFrom ? { dueFrom } : {}),
+          ...(dueTo ? { dueTo } : {}),
           ...(focus ? { focus } : {}),
         },
       }),
@@ -91,6 +122,85 @@ function OrdersPage() {
         search={list.search}
         onSearchChange={list.setSearch}
         placeholder="Pesquisar por número ou cliente"
+        extra={
+          <ListFilters
+            groups={[
+              {
+                id: "channel",
+                label: "Canal",
+                value: channel,
+                defaultValue: ALL,
+                options: [
+                  { value: ALL, label: "Todos os canais" },
+                  ...Object.entries(channelLabels).map(([value, label]) => ({ value, label })),
+                ],
+                onChange: (value) => {
+                  setChannel(value);
+                  list.setPage(1);
+                },
+              },
+              {
+                id: "responsible",
+                label: "Responsável",
+                value: responsibleId,
+                defaultValue: ALL,
+                options: [
+                  { value: ALL, label: "Todas as pessoas" },
+                  ...assignees.map((person) => ({ value: person.id, label: person.name })),
+                ],
+                onChange: (value) => {
+                  setResponsibleId(value);
+                  list.setPage(1);
+                },
+              },
+              {
+                id: "blocked",
+                label: "Situação",
+                value: blocked,
+                defaultValue: ALL,
+                options: [
+                  { value: ALL, label: "Todas" },
+                  { value: "blocked", label: "Bloqueadas" },
+                ],
+                onChange: (value) => {
+                  setBlocked(value);
+                  list.setPage(1);
+                },
+              },
+              {
+                id: "priority",
+                label: "Prioridade",
+                value: priority,
+                defaultValue: ALL,
+                options: [
+                  { value: ALL, label: "Todas as prioridades" },
+                  ...Object.entries(priorityLabels).map(([value, label]) => ({ value, label })),
+                ],
+                onChange: (value) => {
+                  setPriority(value);
+                  list.setPage(1);
+                },
+              },
+            ]}
+            extraActive={(dueFrom ? 1 : 0) + (dueTo ? 1 : 0)}
+            onClear={() => {
+              setDueFrom("");
+              setDueTo("");
+              list.setPage(1);
+            }}
+          >
+            <DateRangePicker
+              id="orders-due-range"
+              label="Prazo prometido"
+              value={{ from: dueFrom, to: dueTo }}
+              onChange={(range) => {
+                setDueFrom(range.from);
+                setDueTo(range.to);
+                list.setPage(1);
+              }}
+            />
+          </ListFilters>
+        }
       />
 
       <DataTable

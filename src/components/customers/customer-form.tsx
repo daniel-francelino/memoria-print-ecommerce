@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import { FormError } from "@/components/admin/auth-shell";
 import { SelectField, TextAreaField, TextField } from "@/components/admin/form-fields";
+import { CountryField } from "@/components/admin/country-field";
 import { InfoTip } from "@/components/admin/info-tip";
 import { PhoneField } from "@/components/admin/phone-field";
 import { Button } from "@/components/ui/button";
@@ -309,7 +310,7 @@ export function CustomerForm({
           <div className="grid gap-4 sm:grid-cols-[minmax(0,12rem)_1fr]">
             <TextField
               id="customer-postal"
-              label="CEP / Código postal"
+              label="Código postal"
               inputMode="numeric"
               autoComplete="postal-code"
               value={postalCode}
@@ -369,12 +370,10 @@ export function CustomerForm({
               maxLength={80}
               onValueChange={setCity}
             />
-            <TextField
+            <CountryField
               id="customer-country"
               label="País"
-              autoComplete="country-name"
               value={country}
-              maxLength={60}
               onValueChange={setCountry}
             />
           </div>
