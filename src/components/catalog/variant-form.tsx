@@ -24,6 +24,7 @@ import {
 } from "@/lib/catalog/types";
 import { getVariantAttributes, saveVariant } from "@/lib/catalog/variants.functions";
 import { centsToEurosInput, parseEurosToCents } from "@/lib/format";
+import { forgetThumbs } from "@/hooks/use-thumbs";
 import { saveVariantImage } from "@/lib/media/links.functions";
 import type { SingleImage } from "@/lib/media/types";
 
@@ -161,8 +162,10 @@ export function VariantForm({
               alt: imageDraft.versionId ? imageDraft.alt : "",
             },
           });
-          if (saved.ok) imageDraft.reset();
-          else toast.error(`A variação foi guardada, mas a imagem não: ${saved.message}`);
+          if (saved.ok) {
+            imageDraft.reset();
+            forgetThumbs();
+          } else toast.error(`A variação foi guardada, mas a imagem não: ${saved.message}`);
         }
         toast.success(variant ? "Variação guardada." : "Variação criada.");
         if (onSaved) {

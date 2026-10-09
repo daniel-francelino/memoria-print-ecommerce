@@ -27,11 +27,17 @@ export interface ServerStorage {
    * checks the stored object afterwards (`stat`).
    */
   createUploadTarget(path: string, contentType?: string): Promise<UploadTarget | null>;
-  /** Temporary download links by object key; keys that cannot be signed are left out. */
+  /**
+   * Temporary download links by object key; keys that cannot be signed are left out. With `stable`
+   * (pictures shown on screen) a provider that can returns the same address for every request in
+   * the same day, and tells the browser it may keep the picture, so moving between pages does not
+   * read the object again. Such a link outlives `seconds` by up to two days.
+   */
   signUrls(
     paths: (string | null | undefined)[],
     seconds: number,
     downloadName?: string,
+    stable?: boolean,
   ): Promise<Map<string, string>>;
   /** Size and type of an object, or `null` when it is not there. */
   stat(path: string): Promise<ObjectInfo | null>;

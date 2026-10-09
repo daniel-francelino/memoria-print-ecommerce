@@ -22,6 +22,7 @@ import {
   listCategoryAttributes,
   saveProduct,
 } from "@/lib/catalog/products.functions";
+import { forgetThumbs } from "@/hooks/use-thumbs";
 import { productFormSchema } from "@/lib/catalog/schemas";
 import { formClassName } from "@/lib/utils";
 import {
@@ -171,6 +172,7 @@ export function ProductForm({
           }),
         async () => {
           toast.success("Produto guardado.");
+          forgetThumbs();
           if (onSaved) {
             await onSaved();
             return;

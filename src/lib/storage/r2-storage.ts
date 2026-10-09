@@ -42,6 +42,9 @@ export const readR2Config = (): R2Config | null => {
 export const wantsR2 = () => readEnv("STORAGE_PROVIDER") === "r2";
 
 const PUT_SECONDS = 600;
+const DAY_SECONDS = 86_400;
+/** S3 pre-signed addresses last at most seven days. */
+const MAX_PRESIGN_SECONDS = 604_800;
 
 /** The five entities XML escapes in text. */
 const unescapeXml = (text: string) =>
@@ -79,6 +82,8 @@ export const r2ServerStorage = (config: R2Config): ServerStorage => {
     seconds: number,
     extra: Record<string, string> = {},
     headers: Record<string, string> = {},
+    /** Signs as of this moment (`YYYYMMDDTHHMMSSZ`) instead of now, for addresses that repeat. */
+    datetime?: string,
   ) => {
     const url = urlOf(path);
     url.searchParams.set("X-Amz-Expires", String(seconds));
@@ -86,7 +91,7 @@ export const r2ServerStorage = (config: R2Config): ServerStorage => {
     const signed = await client.sign(url.toString(), {
       method,
       headers,
-      aws: { signQuery: true },
+      aws: { signQuery: true, ...(datetime ? { datetime } : {}) },
     });
     return signed.url;
   };
@@ -104,16 +109,28 @@ export const r2ServerStorage = (config: R2Config): ServerStorage => {
       }
     },
 
-    async signUrls(paths, seconds, downloadName) {
+    async signUrls(paths, seconds, downloadName, stable = false) {
       const keys = [...new Set(paths.filter((key): key is string => !!key))];
       const urls = new Map<string, string>();
-      const extra = downloadName
+      const extra: Record<string, string> = downloadName
         ? { "response-content-disposition": dispositionOf(downloadName) }
         : {};
+      // A stable link is signed as of the start of the (UTC) day, so every request in a day gets
+      // the same address and the browser can reuse its copy. It stays valid for two more days, so a
+      // link handed out at the end of the day still works for the 24 hours the app keeps it
+      // (`REUSE_MS` in use-thumbs.ts). Objects are never rewritten under the same key, hence the
+      // long cache lifetime.
+      let datetime: string | undefined;
+      let lifetime = seconds;
+      if (stable) {
+        datetime = `${new Date().toISOString().slice(0, 10).replace(/-/g, "")}T000000Z`;
+        lifetime = Math.min(seconds + 2 * DAY_SECONDS, MAX_PRESIGN_SECONDS);
+        extra["response-cache-control"] = `private, max-age=${DAY_SECONDS}, immutable`;
+      }
       await Promise.all(
         keys.map(async (key) => {
           try {
-            urls.set(key, await presign("GET", key, seconds, extra));
+            urls.set(key, await presign("GET", key, lifetime, extra, {}, datetime));
           } catch (error) {
             console.error("[storage] r2 signing failed:", error);
           }

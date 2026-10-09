@@ -13,6 +13,7 @@ import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
 import { useAuth } from "@/lib/auth/use-auth";
 import { getCollection } from "@/lib/catalog/collections.functions";
+import { forgetThumbs } from "@/hooks/use-thumbs";
 import { getCollectionCover, saveCollectionCover } from "@/lib/media/links.functions";
 
 export const Route = createFileRoute("/admin/_app/collections/$collectionId")({
@@ -55,9 +56,13 @@ function CollectionPage() {
           canEdit={canUpdate}
           canPick={can(auth, "media.view")}
           variant="cover"
-          onSave={(versionId, alt) =>
-            saveCollectionCover({ data: { collectionId: collection.id, versionId, alt } })
-          }
+          onSave={async (versionId, alt) => {
+            const saved = await saveCollectionCover({
+              data: { collectionId: collection.id, versionId, alt },
+            });
+            if (saved.ok) forgetThumbs();
+            return saved;
+          }}
         />
       ) : null}
       <PageHeader
