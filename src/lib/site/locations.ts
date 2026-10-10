@@ -1,4 +1,4 @@
-import type { ChangeKey, SettingKey, SiteIssue } from "./types";
+import { isFixedPage, type ChangeKey, type SettingKey, type SiteIssue } from "./types";
 
 export type SettingsTab = "contacts" | "languages" | "messages" | "announcement";
 
@@ -40,6 +40,8 @@ export const changeLocation = (key: ChangeKey) => {
   }
   if (key === "media") return { to: "/admin/site/media" } as const;
   if (key === "redirects") return { to: "/admin/site/redirects" } as const;
+  if (key === "pages_custom") return { to: "/admin/site/pages" } as const;
+  if (key === "fairs") return { to: "/admin/site/fairs" } as const;
   if (key === "pages_home" || key === "pages_catalog") {
     return {
       to: "/admin/site/pages/$pageKey",
@@ -62,9 +64,17 @@ export const issueLocation = (issue: SiteIssue) => {
     return {
       to: "/admin/site/pages/$pageKey",
       params: { pageKey: issue.item.page },
-      search: { block: issue.item.type },
+      search: { block: isFixedPage(issue.item.page) ? issue.item.type : issue.item.id },
     } as const;
   }
+  if (issue.item?.kind === "page") {
+    return {
+      to: "/admin/site/pages/$pageKey",
+      params: { pageKey: issue.item.page },
+      search: {},
+    } as const;
+  }
+  if (issue.item?.kind === "fair") return { to: "/admin/site/fairs" } as const;
   if (issue.item?.kind === "product") {
     return {
       to: "/admin/site/catalog/products/$productId",

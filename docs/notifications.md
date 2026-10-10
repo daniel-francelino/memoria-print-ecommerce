@@ -285,3 +285,5 @@ A lógica SQL foi testada num Postgres local (PGlite, com o schema `auth` simula
 ## Site (CMS)
 
 Tipos acrescentados por `20261009001100_site_quality.sql`, para quem tem `site.publish`: `site.published` (uma versão do site foi publicada ou restaurada) e `site.leaving` (um item na vitrine deixou de estar ativo no ERP e sai na próxima publicação; resolvido ao tirá-lo do site, reativá-lo ou publicar). Ver [Espaços e gestão do site](cms-site.md).
+
+Tipo acrescentado por `20261010000300_site_extensions.sql`: `site.custom_request` (chegou um pedido de print personalizado pelo formulário do site), para quem tem `site.requests`; resolvido quando o pedido é tratado (muda de estado ou passa a cliente). Uma publicação agendada usa o tipo `site.published` com o título «Publicação agendada…».

@@ -1,6 +1,6 @@
 import type { CommonTranslation } from "@/lib/i18n/common";
 
-import type { Language, SiteSettingsMap } from "./types";
+import type { Language, PublishedFair, SiteSettingsMap, Translatable } from "./types";
 
 export type PreviewSettings = Pick<
   SiteSettingsMap,
@@ -32,6 +32,16 @@ export const commonFromSettings = (
 /** A block as the preview needs it. */
 export type PreviewBlock = { type: string; visible: boolean; content: Record<string, unknown> };
 
+/** What a new page needs besides its blocks: its title, its pictures and the upcoming fairs. */
+export type PreviewExtra = {
+  title: Translatable | null;
+  /** Library version → thumbnail address. */
+  pictures: Record<string, string | null>;
+  fairs: PublishedFair[];
+};
+
+export const noPreviewExtra: PreviewExtra = { title: null, pictures: {}, fairs: [] };
+
 /**
  * Messages between the page editor and the preview (an iframe of the same origin): the preview
  * says when it is ready; the editor sends the draft, including what is not saved yet.
@@ -45,6 +55,7 @@ export type PreviewMessage =
       type: "draft";
       blocks: PreviewBlock[];
       settings: PreviewSettings;
+      extra: PreviewExtra;
       language: Language;
     };
 

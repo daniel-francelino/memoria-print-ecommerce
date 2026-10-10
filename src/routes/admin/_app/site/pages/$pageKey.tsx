@@ -1,12 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, notFound, useNavigate, useRouter } from "@tanstack/react-router";
-import { CircleAlert, ExternalLink, Eye, EyeOff, Lock } from "lucide-react";
+import { CircleAlert, ExternalLink, Eye, EyeOff, Lock, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
+import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { EmptyState } from "@/components/admin/empty-state";
 import { PageHeader } from "@/components/admin/page-header";
 import { PageSkeleton } from "@/components/admin/skeletons";
 import { BlockFields, type BlockPictures } from "@/components/cms/block-fields";
+import { AddBlockMenu, PageSettingsCard } from "@/components/cms/custom-page-parts";
 import { PreviewFrame } from "@/components/cms/preview-frame";
 import { PublishButton } from "@/components/cms/publish-dialog";
 import { SettingFormCard } from "@/components/cms/setting-form";
@@ -28,9 +30,11 @@ import {
   type BlockDef,
 } from "@/lib/site/blocks";
 import { checkPages } from "@/lib/site/checks";
-import type { PreviewBlock, PreviewSettings } from "@/lib/site/common";
+import type { PreviewBlock, PreviewExtra, PreviewSettings } from "@/lib/site/common";
+import { listSiteFairs, publishedFairsFrom } from "@/lib/site/fairs.functions";
 import { moveId } from "@/lib/site/order";
 import {
+  deleteSiteBlock,
   getSitePage,
   reorderSiteBlocks,
   saveSiteBlock,
@@ -38,35 +42,44 @@ import {
 } from "@/lib/site/pages.functions";
 import { getSiteImagePictures } from "@/lib/site/media.functions";
 import { getSiteSettings } from "@/lib/site/site.functions";
-import type { Language, SiteBlock, SitePageKey } from "@/lib/site/types";
+import { isFixedPage, type Language, type SiteBlock, type SitePage } from "@/lib/site/types";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/admin/_app/site/pages/$pageKey")({
   head: adminHead("Editar página do site"),
+  // The block: its type on the fixed pages (one per type), its id on the new pages.
   validateSearch: (search: Record<string, unknown>): { block?: string | undefined } =>
-    typeof search["block"] === "string" && blockDef(search["block"])
+    typeof search["block"] === "string" && search["block"].length <= 64
       ? { block: search["block"] }
       : {},
   beforeLoad: ({ context, params }) => {
     requireAction(context, "site.view");
-    if (params.pageKey !== "home" && params.pageKey !== "catalog") {
+    if (!isFixedPage(params.pageKey) && !UUID.test(params.pageKey)) {
       throw notFound();
     }
   },
   loader: async ({ params }) => {
-    const page = params.pageKey as SitePageKey;
-    const [result, settings] = await Promise.all([
+    const page = params.pageKey;
+    const custom = !isFixedPage(page);
+    const [result, settings, fairs] = await Promise.all([
       getSitePage({ data: { page } }),
       getSiteSettings(),
+      custom ? listSiteFairs() : Promise.resolve(null),
     ]);
-    return { page, result, settings };
+    return { page, result, settings, fairs: fairs?.ok ? publishedFairsFrom(fairs.fairs) : [] };
   },
   pendingComponent: () => <PageSkeleton rows={4} />,
   component: PageEditor,
 });
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+/** Name of the page: «Início», «Catálogo», or the title of a new page. */
+const nameOf = (key: string, page: SitePage | null) =>
+  isFixedPage(key) ? pageLabels[key] : page?.title?.pt || (page?.slug ? `/${page.slug}` : "Página");
+
 function PageEditor() {
-  const { page, result, settings } = Route.useLoaderData();
+  const { page, result, settings, fairs } = Route.useLoaderData();
   const { auth } = Route.useRouteContext();
   const search = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
@@ -76,7 +89,11 @@ function PageEditor() {
     () => (result.ok ? [...result.blocks].sort((a, b) => a.sortOrder - b.sortOrder) : []),
     [result],
   );
-  const selected = blocks.find((block) => block.type === search.block) ?? blocks[0] ?? null;
+  const custom = !isFixedPage(page);
+  const selected =
+    blocks.find((block) => (custom ? block.id : block.type) === search.block) ?? blocks[0] ?? null;
+  const pageRecord = result.ok ? result.page : null;
+  const name = nameOf(page, pageRecord);
 
   // What the form of the selected block holds right now (saved or not), for the preview.
   const [live, setLive] = useState<{ id: string; content: BlockContent } | null>(null);
@@ -122,28 +139,35 @@ function PageEditor() {
     queryFn: () => getSiteImagePictures({ data: { ids: missingIds } }),
     enabled: missingIds.length > 0,
   });
+  const pictureUrls = {
+    ...(loaded.data?.ok
+      ? Object.fromEntries(
+          Object.entries(loaded.data.pictures).map(([id, picture]) => [id, picture.thumbUrl]),
+        )
+      : {}),
+    ...picked,
+  };
+  const previewExtra = useMemo<PreviewExtra>(
+    () => ({ title: pageRecord?.title ?? null, pictures: pictureUrls, fairs }),
+    // The addresses only change when new pictures arrive.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [pageRecord, JSON.stringify(pictureUrls), fairs],
+  );
   const pictures: BlockPictures = {
-    urls: {
-      ...(loaded.data?.ok
-        ? Object.fromEntries(
-            Object.entries(loaded.data.pictures).map(([id, picture]) => [id, picture.thumbUrl]),
-          )
-        : {}),
-      ...picked,
-    },
+    urls: pictureUrls,
     remember: (versionId, url) => setPicked((current) => ({ ...current, [versionId]: url })),
   };
 
   const crumbs = [
     { label: "Site", to: "/admin/site" as const },
     { label: "Páginas", to: "/admin/site/pages" as const },
-    { label: pageLabels[page] },
+    { label: name },
   ];
 
   if (!result.ok || !settings.ok || !previewSettings) {
     return (
       <div className="space-y-6">
-        <PageHeader title={pageLabels[page]} breadcrumbs={crumbs} />
+        <PageHeader title={name} breadcrumbs={crumbs} />
         <EmptyState
           title="Não foi possível abrir a página"
           description={!result.ok ? result.message : !settings.ok ? settings.message : ""}
@@ -156,39 +180,55 @@ function PageEditor() {
   const incomplete = new Set(
     issues
       .filter((issue) => issue.level === "error" && issue.item?.kind === "block")
-      .map((issue) => (issue.item?.kind === "block" ? issue.item.type : "")),
+      .map((issue) => (issue.item?.kind === "block" ? issue.item.id : "")),
   );
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title={pageLabels[page]}
-        description="Textos de cada bloco da página, por idioma. A ordem e os blocos ocultos valem a partir da próxima publicação."
+        title={name}
+        description={
+          custom
+            ? `Página nova${pageRecord?.slug ? ` em /${pageRecord.slug}` : ""}: os seus blocos, por idioma. ${pageRecord?.published ? "Marcada para o site: vai na próxima publicação." : "Fora do site até ser marcada e publicada."}`
+            : "Textos de cada bloco da página, por idioma. A ordem e os blocos ocultos valem a partir da próxima publicação."
+        }
         breadcrumbs={crumbs}
         actions={
           <>
-            <Button asChild variant="outline">
-              <a href={pagePaths[page]} target="_blank" rel="noopener noreferrer">
-                <ExternalLink aria-hidden />
-                Ver página publicada
-              </a>
-            </Button>
+            {isFixedPage(page) ? (
+              <Button asChild variant="outline">
+                <a href={pagePaths[page]} target="_blank" rel="noopener noreferrer">
+                  <ExternalLink aria-hidden />
+                  Ver página publicada
+                </a>
+              </Button>
+            ) : null}
             <PublishButton />
           </>
         }
       />
 
-      <div className="grid gap-6 lg:grid-cols-[16rem_minmax(0,1fr)] 2xl:grid-cols-[16rem_minmax(0,1fr)_minmax(0,26rem)]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[16rem_minmax(0,1fr)] 2xl:grid-cols-[16rem_minmax(0,1fr)_minmax(0,26rem)]">
         <BlockList
           page={page}
           blocks={blocks}
           selectedId={selected?.id ?? null}
           incomplete={incomplete}
           canEdit={canEdit}
-          onSelect={(type) => void navigate({ search: { block: type }, replace: true })}
+          onSelect={(block) =>
+            void navigate({ search: { block: custom ? block.id : block.type }, replace: true })
+          }
         />
 
         <div className="min-w-0 space-y-6">
+          {custom && pageRecord ? (
+            <PageSettingsCard
+              key={`page-${pageRecord.version}`}
+              page={pageRecord}
+              activeLanguages={active}
+              canEdit={canEdit}
+            />
+          ) : null}
           {selected ? (
             <BlockForm
               key={`${selected.id}-${selected.version}`}
@@ -200,13 +240,19 @@ function PageEditor() {
               onDraft={(content) => setLive({ id: selected.id, content })}
             />
           ) : (
-            <EmptyState title="Esta página não tem blocos" />
+            <EmptyState
+              title="Esta página ainda não tem blocos"
+              {...(custom
+                ? { description: "Use «Adicionar bloco» para começar: texto, imagens, perguntas…" }
+                : {})}
+            />
           )}
           <div className="2xl:hidden">
             <PreviewFrame
               page={page}
               blocks={previewBlocks}
               settings={previewSettings}
+              extra={previewExtra}
               activeLanguages={active}
             />
           </div>
@@ -218,6 +264,7 @@ function PageEditor() {
               page={page}
               blocks={previewBlocks}
               settings={previewSettings}
+              extra={previewExtra}
               activeLanguages={active}
             />
           </div>
@@ -235,20 +282,23 @@ function BlockList({
   canEdit,
   onSelect,
 }: {
-  page: SitePageKey;
+  page: string;
   blocks: SiteBlock[];
   selectedId: string | null;
   incomplete: Set<string>;
   canEdit: boolean;
-  onSelect: (type: string) => void;
+  onSelect: (block: SiteBlock) => void;
 }) {
   const router = useRouter();
+  const navigate = useNavigate();
   const { busy, run } = useServerAction();
+  const [removing, setRemoving] = useState<SiteBlock | null>(null);
   const ids = blocks.map((block) => block.id);
-  const reorderable = pageReorderable[page] && canEdit;
+  const custom = !isFixedPage(page);
+  const reorderable = (custom || (isFixedPage(page) && pageReorderable[page])) && canEdit;
 
   return (
-    <nav aria-label="Blocos da página" className="space-y-2">
+    <nav aria-label="Blocos da página" className="min-w-0 space-y-2">
       <h2 className="text-sm font-semibold text-foreground">Blocos</h2>
       <ol className="space-y-1.5">
         {blocks.map((block, index) => {
@@ -266,7 +316,7 @@ function BlockList({
               <button
                 type="button"
                 aria-current={current ? "true" : undefined}
-                onClick={() => onSelect(block.type)}
+                onClick={() => onSelect(block)}
                 className="flex min-h-10 min-w-0 flex-1 items-center gap-2 rounded-lg text-left text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span
@@ -278,7 +328,7 @@ function BlockList({
                   {label}
                 </span>
                 {!block.visible ? <span className="sr-only">(oculto)</span> : null}
-                {incomplete.has(block.type) ? (
+                {incomplete.has(block.id) ? (
                   <CircleAlert
                     className="size-4 shrink-0 text-destructive"
                     aria-label="Incompleto"
@@ -331,20 +381,58 @@ function BlockList({
                   {block.visible ? <Eye aria-hidden /> : <EyeOff aria-hidden />}
                 </Button>
               ) : null}
+              {canEdit && custom ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`Excluir ${label}`}
+                  title="Excluir"
+                  disabled={busy}
+                  onClick={() => setRemoving(block)}
+                >
+                  <Trash2 aria-hidden />
+                </Button>
+              ) : null}
             </li>
           );
         })}
       </ol>
+      {custom ? <AddBlockMenu page={page} disabled={!canEdit} /> : null}
       <p className="text-xs text-muted-foreground">
         Os blocos ocultos mantêm o texto, mas não vão para o site.
-        {pageReorderable[page] ? "" : " Os blocos desta página têm lugar fixo."}
+        {isFixedPage(page) && !pageReorderable[page]
+          ? " Os blocos desta página têm lugar fixo."
+          : ""}
       </p>
-      <Link
-        to="/admin/site/seo"
-        className="inline-block text-xs text-azul underline-offset-4 hover:underline"
-      >
-        SEO desta página
-      </Link>
+      {isFixedPage(page) ? (
+        <Link
+          to="/admin/site/seo"
+          className="inline-block text-xs text-azul underline-offset-4 hover:underline"
+        >
+          SEO desta página
+        </Link>
+      ) : null}
+      <ConfirmDialog
+        open={removing !== null}
+        onOpenChange={(open) => !open && setRemoving(null)}
+        title={`Excluir o bloco «${blockDef(removing?.type ?? "")?.label ?? ""}»?`}
+        description="O conteúdo do bloco é excluído. Se a página já está no site, o bloco sai na próxima publicação."
+        confirmLabel="Excluir"
+        destructive
+        busy={busy}
+        onConfirm={() =>
+          removing
+            ? run(() => deleteSiteBlock({ data: { blockId: removing.id } }), {
+                success: "Bloco excluído.",
+                after: async () => {
+                  await navigate({ to: ".", search: {}, replace: true });
+                  await router.invalidate();
+                },
+              })
+            : false
+        }
+      />
     </nav>
   );
 }
@@ -403,10 +491,20 @@ function BlockForm({
         pictures={pictures}
         disabled={!canEdit || form.busy}
       />
-      {def.fields.some((field) => field.kind === "image" || field.kind === "slots") ? (
+      {def.page !== "custom" &&
+      def.fields.some((field) => field.kind === "image" || field.kind === "slots") ? (
         <p className="text-xs text-muted-foreground">
           As imagens escolhidas vão para o espaço público do site só ao publicar. A pré-visualização
           ainda mostra as imagens do código.
+        </p>
+      ) : def.fields.some((field) => field.kind === "gallery" || field.kind === "image") ? (
+        <p className="text-xs text-muted-foreground">
+          As imagens escolhidas vão para o espaço público do site só ao publicar.
+        </p>
+      ) : null}
+      {def.type === "fairs" ? (
+        <p className="text-xs text-muted-foreground">
+          As feiras vêm da agenda: marque as edições em «Próximas feiras».
         </p>
       ) : null}
     </SettingFormCard>

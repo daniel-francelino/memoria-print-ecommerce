@@ -3,26 +3,35 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireActionServer, type Caller } from "@/lib/auth/server-guards";
 import { denied, fail, type Result } from "@/lib/server-utils";
 
-import { blockSchema } from "./blocks";
+import { blockSchema, emptyBlock } from "./blocks";
 import {
+  addBlockSchema,
+  createPageSchema,
+  deleteBlockSchema,
+  deletePageSchema,
   pageSchema,
   reorderBlocksSchema,
   saveBlockSchema,
+  savePageSchema,
   savePageSeoSchema,
   setBlockVisibleSchema,
 } from "./schemas";
-import type { SiteBlock, SitePage, SitePageKey } from "./types";
+import type { SiteBlock, SitePage } from "./types";
 
 const toPage = (row: Record<string, unknown>): SitePage => ({
-  key: row["key"] as SitePageKey,
+  key: row["key"] as string,
+  kind: row["kind"] === "custom" ? "custom" : "fixed",
   seo: row["seo"] as SitePage["seo"],
+  slug: (row["slug"] as string | null) ?? null,
+  title: (row["title"] as SitePage["title"]) ?? null,
+  published: row["kind"] === "custom" ? Boolean(row["published"]) : true,
   version: Number(row["version"]),
   updatedAt: row["updated_at"] as string,
 });
 
 const toBlock = (row: Record<string, unknown>): SiteBlock => ({
   id: row["id"] as string,
-  page: row["page_key"] as SitePageKey,
+  page: row["page_key"] as string,
   type: row["type"] as string,
   content: (row["content"] ?? {}) as SiteBlock["content"],
   visible: Boolean(row["visible"]),
@@ -34,7 +43,10 @@ const toBlock = (row: Record<string, unknown>): SiteBlock => ({
 /** Every page and block (the working copy). Used by the editor and the publication checks. */
 export const loadPages = async (caller: Caller) => {
   const [pages, blocks] = await Promise.all([
-    caller.supabase.from("site_pages").select("key, seo, version, updated_at"),
+    caller.supabase
+      .from("site_pages")
+      .select("key, kind, seo, slug, title, published, version, updated_at")
+      .order("created_at"),
     caller.supabase
       .from("site_blocks")
       .select("id, page_key, type, content, visible, sort_order, version, updated_at")
@@ -141,4 +153,72 @@ export const saveSitePageSeo = createServerFn({ method: "POST" })
     });
     if (error) return fail(error, "Não foi possível salvar o SEO da página.");
     return { ok: true, version: Number(version) };
+  });
+
+// New pages (phase 6) ------------------------------------------------------------------------------
+
+export const createSitePage = createServerFn({ method: "POST" })
+  .validator(createPageSchema)
+  .handler(async ({ data }): Promise<Result<{ key: string }>> => {
+    const caller = await requireActionServer("site.edit");
+    if (!caller) return denied;
+    const { data: key, error } = await caller.supabase.rpc("site_create_page", {
+      p_slug: data.slug,
+      p_title: data.title,
+    });
+    if (error) return fail(error, "Não foi possível criar a página.");
+    return { ok: true, key: key as string };
+  });
+
+/** Address, title, SEO and «no site» of a new page. */
+export const saveSitePage = createServerFn({ method: "POST" })
+  .validator(savePageSchema)
+  .handler(async ({ data }): Promise<Result<{ version: number }>> => {
+    const caller = await requireActionServer("site.edit");
+    if (!caller) return denied;
+    const { data: version, error } = await caller.supabase.rpc("site_save_page", {
+      p_page: data.page,
+      p_slug: data.slug,
+      p_title: data.title,
+      p_seo: data.seo,
+      p_published: data.published,
+      p_version: data.version,
+    });
+    if (error) return fail(error, "Não foi possível salvar a página.");
+    return { ok: true, version: Number(version) };
+  });
+
+export const deleteSitePage = createServerFn({ method: "POST" })
+  .validator(deletePageSchema)
+  .handler(async ({ data }): Promise<Result> => {
+    const caller = await requireActionServer("site.edit");
+    if (!caller) return denied;
+    const { error } = await caller.supabase.rpc("site_delete_page", { p_page: data.page });
+    if (error) return fail(error, "Não foi possível excluir a página.");
+    return { ok: true };
+  });
+
+/** Adds a generic block, empty, at the end of a new page. */
+export const addSiteBlock = createServerFn({ method: "POST" })
+  .validator(addBlockSchema)
+  .handler(async ({ data }): Promise<Result<{ id: string }>> => {
+    const caller = await requireActionServer("site.edit");
+    if (!caller) return denied;
+    const { data: id, error } = await caller.supabase.rpc("site_add_block", {
+      p_page: data.page,
+      p_type: data.type,
+      p_content: emptyBlock(data.type),
+    });
+    if (error) return fail(error, "Não foi possível adicionar o bloco.");
+    return { ok: true, id: id as string };
+  });
+
+export const deleteSiteBlock = createServerFn({ method: "POST" })
+  .validator(deleteBlockSchema)
+  .handler(async ({ data }): Promise<Result> => {
+    const caller = await requireActionServer("site.edit");
+    if (!caller) return denied;
+    const { error } = await caller.supabase.rpc("site_delete_block", { p_block: data.blockId });
+    if (error) return fail(error, "Não foi possível excluir o bloco.");
+    return { ok: true };
   });

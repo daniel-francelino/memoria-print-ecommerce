@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { History, Rocket, Undo2 } from "lucide-react";
+import { CalendarClock, History, Rocket, Undo2, X } from "lucide-react";
 import { useState } from "react";
 
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
@@ -16,7 +16,11 @@ import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
 import { formatDateTime } from "@/lib/format";
-import { listSiteReleases, revertSiteRelease } from "@/lib/site/site.functions";
+import {
+  cancelScheduledRelease,
+  listSiteReleases,
+  revertSiteRelease,
+} from "@/lib/site/site.functions";
 import { changeLabels, type SiteRelease } from "@/lib/site/types";
 
 const PAGE_SIZE = 20;
@@ -43,7 +47,22 @@ function PublicationsPage() {
   });
 
   // The newest release is the one on the site.
-  const currentId = page === 1 && data?.ok ? data.rows[0]?.id : undefined;
+  // The release the site shows now (not necessarily the newest: one may be scheduled).
+  const currentId = data?.ok ? data.rows.find((release) => release.isLive)?.id : undefined;
+  const scheduledId = data?.ok
+    ? data.rows.find(
+        (release) => !release.cancelledAt && new Date(release.liveFrom).getTime() > Date.now(),
+      )?.id
+    : undefined;
+
+  async function cancelSchedule(release: SiteRelease) {
+    await run(() => cancelScheduledRelease({ data: { releaseId: release.id } }), {
+      success: `Agendamento da versão nº ${release.number} cancelado. As alterações continuam por publicar.`,
+      after: async () => {
+        await Promise.all([refetch(), router.invalidate()]);
+      },
+    });
+  }
 
   async function revert() {
     if (!reverting) return false;
@@ -104,6 +123,17 @@ function PublicationsPage() {
                           No ar
                         </span>
                       ) : null}
+                      {release.id === scheduledId ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-amarelo px-2 py-0.5 text-xs text-tinta">
+                          <CalendarClock className="size-3" aria-hidden />
+                          Agendada para {formatDateTime(release.liveFrom)}
+                        </span>
+                      ) : null}
+                      {release.cancelledAt ? (
+                        <span className="rounded-full bg-areia-escura px-2 py-0.5 text-xs text-foreground">
+                          Agendamento cancelado
+                        </span>
+                      ) : null}
                       {release.sourceNumber !== null ? (
                         <span className="inline-flex items-center gap-1 rounded-full bg-areia-escura px-2 py-0.5 text-xs text-foreground">
                           <History className="size-3" aria-hidden />
@@ -124,7 +154,18 @@ function PublicationsPage() {
                       <p className="text-sm text-muted-foreground">«{release.note}»</p>
                     ) : null}
                   </div>
-                  {canPublish && !current ? (
+                  {canPublish && release.id === scheduledId ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={busy}
+                      onClick={() => void cancelSchedule(release)}
+                    >
+                      <X aria-hidden />
+                      Cancelar agendamento
+                    </Button>
+                  ) : canPublish && !current && !scheduledId ? (
                     <Button
                       type="button"
                       variant="outline"

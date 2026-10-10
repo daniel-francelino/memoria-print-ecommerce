@@ -75,6 +75,7 @@ export const ACTION_KEYS = [
   "site.settings",
   "site.catalog",
   "site.publish",
+  "site.requests",
   "users.view",
   "users.approve",
   "users.manage",

@@ -20,6 +20,7 @@ export function ImagePickField({
   pictureUrl,
   onChange,
   emptyText = "Imagem atual do site",
+  clearable = true,
   disabled,
 }: {
   label: string;
@@ -30,6 +31,8 @@ export function ImagePickField({
   /** The new value and, when just picked, its thumbnail. */
   onChange: (value: ImageRef | null, thumbUrl?: string | null) => void;
   emptyText?: string;
+  /** False when an image is required (generic blocks): it can be changed, not taken away. */
+  clearable?: boolean;
   disabled: boolean;
 }) {
   const auth = useAuth();
@@ -61,7 +64,7 @@ export function ImagePickField({
             <ImagePlus aria-hidden />
             {value ? "Trocar" : "Escolher da biblioteca"}
           </Button>
-          {value ? (
+          {value && clearable ? (
             <Button
               type="button"
               variant="ghost"

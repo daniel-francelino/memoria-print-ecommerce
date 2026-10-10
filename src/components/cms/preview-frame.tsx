@@ -5,10 +5,12 @@ import { LANGUAGE_LABELS } from "@/lib/language";
 import {
   PREVIEW_SOURCE,
   isPreviewMessage,
+  noPreviewExtra,
   type PreviewBlock,
+  type PreviewExtra,
   type PreviewSettings,
 } from "@/lib/site/common";
-import type { Language, SitePageKey } from "@/lib/site/types";
+import type { Language } from "@/lib/site/types";
 import { cn } from "@/lib/utils";
 
 const DEVICES = [
@@ -27,11 +29,14 @@ export function PreviewFrame({
   page,
   blocks,
   settings,
+  extra = noPreviewExtra,
   activeLanguages,
 }: {
-  page: SitePageKey;
+  /** home, catalog, or the key of a new page. */
+  page: string;
   blocks: PreviewBlock[];
   settings: PreviewSettings;
+  extra?: PreviewExtra;
   activeLanguages: Language[];
 }) {
   const frame = useRef<HTMLIFrameElement>(null);
@@ -66,10 +71,10 @@ export function PreviewFrame({
   useEffect(() => {
     if (!ready) return;
     frame.current?.contentWindow?.postMessage(
-      { source: PREVIEW_SOURCE, type: "draft", blocks, settings, language },
+      { source: PREVIEW_SOURCE, type: "draft", blocks, settings, extra, language },
       window.location.origin,
     );
-  }, [ready, blocks, settings, language]);
+  }, [ready, blocks, settings, extra, language]);
 
   const src = `/admin/site/preview/${page}`;
 
@@ -144,7 +149,9 @@ export function PreviewFrame({
         </div>
       </div>
       <p className="text-xs text-muted-foreground">
-        Mostra os textos ainda não salvos. Imagens, prints e links ainda vêm do código.
+        {page === "home" || page === "catalog"
+          ? "Mostra os textos ainda não salvos. Imagens, prints e links ainda vêm do código."
+          : "Mostra o que ainda não foi salvo, com as imagens escolhidas da biblioteca."}
       </p>
     </section>
   );

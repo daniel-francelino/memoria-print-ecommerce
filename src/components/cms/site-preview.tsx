@@ -23,8 +23,15 @@ import type { CatalogTranslation } from "@/lib/i18n/catalog";
 import type { CommonTranslation } from "@/lib/i18n/common";
 import type { HomeTranslation } from "@/lib/i18n/home";
 import { localizeBlock } from "@/lib/site/blocks";
-import { commonFromSettings, type PreviewBlock, type PreviewSettings } from "@/lib/site/common";
-import type { Language, SitePageKey } from "@/lib/site/types";
+import {
+  commonFromSettings,
+  type PreviewBlock,
+  type PreviewExtra,
+  type PreviewSettings,
+} from "@/lib/site/common";
+import type { Language } from "@/lib/site/types";
+
+import { GenericBlock, GenericPageTitle } from "./generic-blocks";
 
 /**
  * The page as the site would show it with these texts, rendered by the site's own components
@@ -35,12 +42,16 @@ export function SitePreview({
   page,
   blocks,
   settings,
+  extra,
   language,
   onLanguageChange,
 }: {
-  page: SitePageKey;
+  /** home, catalog, or the key of a new page. */
+  page: string;
   blocks: PreviewBlock[];
   settings: PreviewSettings;
+  /** For new pages: their title, the pictures of their images and the upcoming fairs. */
+  extra: PreviewExtra;
   language: Language;
   onLanguageChange: (language: Language) => void;
 }) {
@@ -48,7 +59,24 @@ export function SitePreview({
   return (
     <div className="min-h-screen bg-areia text-tinta">
       <SiteHeader t={tc} language={language} onLanguageChange={onLanguageChange} />
-      {page === "home" ? (
+      {page !== "home" && page !== "catalog" ? (
+        <>
+          <GenericPageTitle title={extra.title?.[language] || extra.title?.pt || ""} />
+          {blocks
+            .filter((block) => block.visible)
+            .map((block, index) => (
+              <GenericBlock
+                key={`${block.type}-${index}`}
+                type={block.type}
+                content={block.content}
+                language={language}
+                tc={tc}
+                pictureOf={(image) => (image ? (extra.pictures[image.versionId] ?? null) : null)}
+                fairs={extra.fairs}
+              />
+            ))}
+        </>
+      ) : page === "home" ? (
         blocks
           .filter((block) => block.visible)
           .map((block) => <HomeBlock key={block.type} block={block} tc={tc} language={language} />)

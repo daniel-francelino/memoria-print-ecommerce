@@ -20,6 +20,11 @@ export type LanguagesSettings = {
   active: Language[];
   /** Language shown when the visitor's browser language is not active. */
   fallback: Language;
+  /**
+   * The language is part of the address (/pt, /en…), with `hreflang` in the sitemap. Only takes
+   * effect once the public site serves those addresses (integration step).
+   */
+  inUrl: boolean;
 };
 
 export type SeoSettings = {
@@ -114,6 +119,8 @@ export type ChangeKey =
   | "showcase_products"
   | "pages_home"
   | "pages_catalog"
+  | "pages_custom"
+  | "fairs"
   | "redirects"
   /** Only for issues about images (never a pending change of its own). */
   | "media";
@@ -124,6 +131,8 @@ export const changeLabels: Record<ChangeKey, string> = {
   showcase_products: "Vitrine: produtos",
   pages_home: "Página: Início",
   pages_catalog: "Página: Catálogo",
+  pages_custom: "Páginas novas",
+  fairs: "Próximas feiras",
   media: "Imagens",
   redirects: "Redirecionamentos",
 };
@@ -135,7 +144,10 @@ export type SiteIssue = {
   message: string;
   /** The showcase item or page block the issue is about, when it is about one. */
   item?:
-    { kind: ListingKind; id: string } | { kind: "block"; page: "home" | "catalog"; type: string };
+    | { kind: ListingKind; id: string }
+    | { kind: "block"; page: string; type: string; id: string }
+    | { kind: "page"; page: string }
+    | { kind: "fair"; id: string };
 };
 
 export type SiteOverview = {
@@ -154,6 +166,15 @@ export type SiteOverview = {
   /** Images the next publication will copy to the public space. */
   pendingMedia: number;
   issues: SiteIssue[];
+  /** A release waiting for its time to go live (at most one). */
+  scheduled: ScheduledRelease | null;
+};
+
+export type ScheduledRelease = {
+  id: string;
+  number: number;
+  liveFrom: string;
+  note: string | null;
 };
 
 export type SiteRelease = {
@@ -165,6 +186,11 @@ export type SiteRelease = {
   publishedByName: string | null;
   /** Number of the release this one brought back, when it is a revert. */
   sourceNumber: number | null;
+  /** When it starts (or started) being public; later than `publishedAt` when scheduled. */
+  liveFrom: string;
+  cancelledAt: string | null;
+  /** The release the site shows now. */
+  isLive: boolean;
 };
 
 /** An image as kept in a release: the version of the library file and its size in pixels. */
@@ -193,6 +219,10 @@ export type PublishedSite = {
   settings: SiteSettingsMap;
   /** Null for releases made before the pages existed. */
   pages: { home: PublishedPage; catalog: PublishedPage } | null;
+  /** New pages made of generic blocks (phase 6), each at `/slug`. */
+  customPages: (PublishedPage & { key: string; slug: string; title: Translatable })[];
+  /** Upcoming fairs marked for the site, as they were when published (the site hides past ones). */
+  fairs: PublishedFair[];
   showcase: {
     collections: {
       id: string;
@@ -340,18 +370,26 @@ export const missingLabel = (field: string) => {
 
 // Pages and blocks (phase 3) ---------------------------------------------------------------------
 
+/** The fixed pages; a new page (phase 6) has a generated key and its own address. */
 export type SitePageKey = "home" | "catalog";
 
+export const isFixedPage = (key: string): key is SitePageKey => key === "home" || key === "catalog";
+
 export type SitePage = {
-  key: SitePageKey;
+  key: string;
+  kind: "fixed" | "custom";
   seo: PageSeo;
+  /** New pages only: address (/slug), name and whether they go to the site. */
+  slug: string | null;
+  title: Translatable | null;
+  published: boolean;
   version: number;
   updatedAt: string;
 };
 
 export type SiteBlock = {
   id: string;
-  page: SitePageKey;
+  page: string;
   type: string;
   content: { [key: string]: JsonValue };
   visible: boolean;
@@ -388,4 +426,62 @@ export type SiteRedirect = {
   note: string | null;
   version: number;
   updatedAt: string;
+};
+
+// Phase 6: upcoming fairs and custom print requests ------------------------------------------------
+
+export type PublishedFair = {
+  id: string;
+  name: string;
+  startsOn: string;
+  endsOn: string;
+  place: string;
+  note: Translatable;
+};
+
+/** An edition of the fair agenda as the Site space sees it (only public fields). */
+export type SiteFairListing = {
+  fairId: string;
+  name: string;
+  edition: string | null;
+  startsOn: string | null;
+  endsOn: string | null;
+  status: string;
+  venue: string | null;
+  published: boolean;
+  place: string | null;
+  note: Translatable;
+  /** 0 while it was never saved. */
+  version: number;
+  /** Confirmed and not ended: goes to the site when marked. */
+  eligible: boolean;
+};
+
+export const REQUEST_STATUSES = ["new", "contacted", "converted", "discarded"] as const;
+export type RequestStatus = (typeof REQUEST_STATUSES)[number];
+
+export const requestStatusLabels: Record<RequestStatus, string> = {
+  new: "Novo",
+  contacted: "Em conversa",
+  converted: "Cliente criado",
+  discarded: "Descartado",
+};
+
+export type SiteCustomRequest = {
+  id: string;
+  number: number;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  language: Language;
+  message: string;
+  printRef: string | null;
+  status: RequestStatus;
+  internalNote: string | null;
+  customerId: string | null;
+  customerName: string | null;
+  createdAt: string;
+  handledAt: string | null;
+  handledByName: string | null;
+  version: number;
 };

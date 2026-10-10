@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Eye } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -7,15 +8,19 @@ import { SitePreview } from "@/components/cms/site-preview";
 import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
 import { isSupportedLanguage } from "@/lib/language";
+import { blockImages } from "@/lib/site/blocks";
 import {
   PREVIEW_SOURCE,
   isPreviewMessage,
   type PreviewBlock,
+  type PreviewExtra,
   type PreviewSettings,
 } from "@/lib/site/common";
+import { listSiteFairs, publishedFairsFrom } from "@/lib/site/fairs.functions";
+import { getSiteImagePictures } from "@/lib/site/media.functions";
 import { getSitePage } from "@/lib/site/pages.functions";
 import { getSiteSettings } from "@/lib/site/site.functions";
-import type { Language, SitePageKey } from "@/lib/site/types";
+import { isFixedPage, type Language } from "@/lib/site/types";
 
 /**
  * Preview of a page with the working copy (docs/cms-site.md, section 10.4). Full screen, without the
@@ -30,29 +35,38 @@ export const Route = createFileRoute("/admin/_app/site/preview/$pageKey")({
   },
   beforeLoad: ({ context }) => requireAction(context, "site.view"),
   loader: async ({ params }) => {
-    const page: SitePageKey = params.pageKey === "catalog" ? "catalog" : "home";
-    const [result, settings] = await Promise.all([
+    const page = params.pageKey;
+    const custom = !isFixedPage(page);
+    const [result, settings, fairs] = await Promise.all([
       getSitePage({ data: { page } }),
       getSiteSettings(),
+      // Only the new pages show the agenda (a profile without access to it sees none).
+      custom ? listSiteFairs() : Promise.resolve(null),
     ]);
-    return { page, result, settings };
+    return { page, result, settings, fairs: fairs?.ok ? publishedFairsFrom(fairs.fairs) : [] };
   },
   component: PreviewPage,
 });
 
 function PreviewPage() {
-  const { page, result, settings } = Route.useLoaderData();
+  const { page, result, settings, fairs } = Route.useLoaderData();
   const search = Route.useSearch();
   const [language, setLanguage] = useState<Language>(search.lang ?? "pt");
-  const [draft, setDraft] = useState<{ blocks: PreviewBlock[]; settings: PreviewSettings } | null>(
-    null,
-  );
+  const [draft, setDraft] = useState<{
+    blocks: PreviewBlock[];
+    settings: PreviewSettings;
+    extra: PreviewExtra;
+  } | null>(null);
 
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== window.location.origin || !isPreviewMessage(event.data)) return;
       if (event.data.type === "draft") {
-        setDraft({ blocks: event.data.blocks, settings: event.data.settings });
+        setDraft({
+          blocks: event.data.blocks,
+          settings: event.data.settings,
+          extra: event.data.extra,
+        });
         setLanguage(event.data.language);
       }
     };
@@ -62,6 +76,17 @@ function PreviewPage() {
     }
     return () => window.removeEventListener("message", onMessage);
   }, []);
+
+  // Opened alone, a new page fetches the pictures of its images itself.
+  const savedBlocks = result.ok ? result.blocks : [];
+  const imageIds = isFixedPage(page)
+    ? []
+    : [...new Set(savedBlocks.flatMap((block) => blockImages(block.type, block.content)))].sort();
+  const pictures = useQuery({
+    queryKey: ["site-image-pictures", imageIds.join(",")],
+    queryFn: () => getSiteImagePictures({ data: { ids: imageIds } }),
+    enabled: imageIds.length > 0 && draft === null,
+  });
 
   if (!result.ok || !settings.ok) {
     return (
@@ -86,12 +111,23 @@ function PreviewPage() {
     message_templates: settings.settings.message_templates.value,
   };
 
+  const extra: PreviewExtra = draft?.extra ?? {
+    title: result.page.title,
+    pictures: pictures.data?.ok
+      ? Object.fromEntries(
+          Object.entries(pictures.data.pictures).map(([id, picture]) => [id, picture.thumbUrl]),
+        )
+      : {},
+    fairs,
+  };
+
   return (
     <>
       <SitePreview
         page={page}
         blocks={blocks}
         settings={values}
+        extra={extra}
         language={language}
         onLanguageChange={setLanguage}
       />

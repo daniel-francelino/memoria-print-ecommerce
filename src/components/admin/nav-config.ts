@@ -14,6 +14,7 @@ import {
   Globe,
   HandCoins,
   Images,
+  Inbox,
   KeyRound,
   Layers,
   Link2,
@@ -194,6 +195,12 @@ export const siteNavigation: NavSection[] = [
       },
       { title: "Imagens do site", icon: Images, to: "/admin/site/media", action: "site.view" },
       {
+        title: "Próximas feiras",
+        icon: CalendarDays,
+        to: "/admin/site/fairs",
+        action: "fairs.view",
+      },
+      {
         title: "Navegação e rodapé",
         icon: PanelsTopLeft,
         to: "/admin/site/navigation",
@@ -201,6 +208,17 @@ export const siteNavigation: NavSection[] = [
       },
       { title: "SEO", icon: Search, to: "/admin/site/seo", action: "site.view" },
       { title: "Configurações", icon: Settings2, to: "/admin/site/settings", action: "site.view" },
+    ],
+  },
+  {
+    label: "Contatos",
+    items: [
+      {
+        title: "Pedidos de personalizado",
+        icon: Inbox,
+        to: "/admin/site/requests",
+        action: "site.requests",
+      },
     ],
   },
   {

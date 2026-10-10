@@ -1,10 +1,12 @@
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 
+import { SelectField } from "@/components/admin/form-fields";
 import { Button } from "@/components/ui/button";
 import { translatableErrors } from "@/hooks/use-setting-form";
 import type {
   BlockDef,
   FieldDef,
+  GalleryField,
   ImageRef,
   ItemsField,
   ListField,
@@ -88,7 +90,7 @@ function Text({
   activeLanguages,
   disabled,
 }: {
-  field: Pick<TextField, "kind" | "max" | "hint">;
+  field: Pick<TextField, "kind" | "max" | "hint" | "optional">;
   id: string;
   path: string;
   label: string;
@@ -103,7 +105,7 @@ function Text({
     <TranslatableField
       id={id}
       label={label}
-      required
+      required={!field.optional}
       maxLength={field.max}
       {...(field.kind === "long" ? { rows: 3 } : {})}
       {...(field.hint ? { hint: field.hint } : {})}
@@ -138,19 +140,47 @@ function Field({
     case "image": {
       const image = (value as ImageRef | null | undefined) ?? null;
       return (
-        <ImagePickField
+        <div className="space-y-1">
+          <ImagePickField
+            label={field.label}
+            hint={field.hint}
+            {...(field.required ? { clearable: false, emptyText: "Nenhuma imagem escolhida" } : {})}
+            value={image}
+            pictureUrl={image ? pictures.urls[image.versionId] : null}
+            onChange={(next, url) => {
+              if (next && url !== undefined) pictures.remember(next.versionId, url);
+              onChange(next);
+            }}
+            disabled={disabled}
+          />
+          {errors[field.key] ? (
+            <p className="text-xs text-destructive">{errors[field.key]}</p>
+          ) : null}
+        </div>
+      );
+    }
+    case "choice":
+      return (
+        <SelectField
+          id={field.key}
           label={field.label}
-          hint={field.hint}
-          value={image}
-          pictureUrl={image ? pictures.urls[image.versionId] : null}
-          onChange={(next, url) => {
-            if (next && url !== undefined) pictures.remember(next.versionId, url);
-            onChange(next);
-          }}
+          value={typeof value === "string" ? value : (field.options[0]?.value ?? "")}
+          onValueChange={onChange}
+          options={[...field.options]}
+          error={errors[field.key]}
           disabled={disabled}
         />
       );
-    }
+    case "gallery":
+      return (
+        <GalleryEditor
+          field={field}
+          value={value}
+          onChange={onChange}
+          pictures={pictures}
+          {...common}
+        />
+      );
     case "slots":
       return (
         <SlotsEditor
@@ -467,6 +497,97 @@ function SlotsEditor({
         );
       })}
       {errors[field.key] ? <p className="text-xs text-destructive">{errors[field.key]}</p> : null}
+    </fieldset>
+  );
+}
+
+/** Images that can be added, removed and moved, each with its alternative text. */
+function GalleryEditor({
+  field,
+  value,
+  onChange,
+  errors,
+  activeLanguages,
+  pictures,
+  disabled,
+}: {
+  field: GalleryField;
+  value: unknown;
+  onChange: (next: unknown) => void;
+  errors: Record<string, string>;
+  activeLanguages: Language[];
+  pictures: BlockPictures;
+  disabled: boolean;
+}) {
+  type Entry = { image: ImageRef | null; alt: Translatable };
+  const list = (Array.isArray(value) ? value : []) as Entry[];
+  const update = (index: number, patch: Partial<Entry>) =>
+    onChange(list.map((entry, position) => (position === index ? { ...entry, ...patch } : entry)));
+
+  return (
+    <fieldset className="space-y-4 rounded-2xl border border-border p-4">
+      <legend className="px-1 text-sm font-semibold text-foreground">{field.label}</legend>
+      {field.hint ? <p className="text-xs text-muted-foreground">{field.hint}</p> : null}
+      {list.length === 0 ? (
+        <p className="text-sm text-muted-foreground">Nenhuma imagem ainda.</p>
+      ) : null}
+      {list.map((entry, index) => {
+        const label = `${field.itemLabel} ${index + 1}`;
+        return (
+          <div key={index} className="space-y-3 rounded-xl bg-areia-clara p-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-sm font-medium text-foreground">{label}</span>
+              <EntryActions
+                label={label}
+                index={index}
+                count={list.length}
+                fixed={false}
+                min={0}
+                onMove={(direction) => onChange(swap(list, index, direction))}
+                onRemove={() => onChange(list.filter((_, position) => position !== index))}
+                disabled={disabled}
+              />
+            </div>
+            <ImagePickField
+              label={`${label} — imagem`}
+              clearable={false}
+              emptyText="Nenhuma imagem escolhida"
+              value={entry.image}
+              pictureUrl={entry.image ? pictures.urls[entry.image.versionId] : null}
+              onChange={(image, url) => {
+                if (image && url !== undefined) pictures.remember(image.versionId, url);
+                update(index, { image });
+              }}
+              disabled={disabled}
+            />
+            {errors[`${field.key}.${index}.image`] ? (
+              <p className="text-xs text-destructive">{errors[`${field.key}.${index}.image`]}</p>
+            ) : null}
+            <Text
+              field={{ kind: "long", max: field.altMax }}
+              id={`${field.key}-${index}-alt`}
+              path={`${field.key}.${index}.alt`}
+              label={`${label} — texto alternativo`}
+              value={entry.alt}
+              onChange={(alt) => update(index, { alt })}
+              errors={errors}
+              activeLanguages={activeLanguages}
+              disabled={disabled}
+            />
+          </div>
+        );
+      })}
+      {errors[field.key] ? <p className="text-xs text-destructive">{errors[field.key]}</p> : null}
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        disabled={disabled || list.length >= field.maxItems}
+        onClick={() => onChange([...list, { image: null, alt: emptyTranslatable() }])}
+      >
+        <Plus aria-hidden />
+        Adicionar {field.itemLabel.toLowerCase()}
+      </Button>
     </fieldset>
   );
 }

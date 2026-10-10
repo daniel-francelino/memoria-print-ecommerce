@@ -90,6 +90,13 @@ function SiteOverviewPage() {
                 {result.overview.latest.note ? (
                   <p className="text-muted-foreground">«{result.overview.latest.note}»</p>
                 ) : null}
+                {result.overview.scheduled ? (
+                  <p className="rounded-xl bg-amarelo/15 px-3 py-2 text-foreground">
+                    A versão nº {result.overview.scheduled.number} está agendada: entra no ar em{" "}
+                    {formatDateTime(result.overview.scheduled.liveFrom)}. Até lá o site mostra a
+                    versão anterior.
+                  </p>
+                ) : null}
                 <Link
                   to="/admin/site/publications"
                   className="inline-block pt-1 text-azul underline-offset-4 hover:underline"

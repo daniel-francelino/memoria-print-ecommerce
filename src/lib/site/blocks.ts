@@ -17,6 +17,8 @@ export type TextField = {
   kind: "text" | "long";
   max: number;
   hint?: string;
+  /** May stay empty (also in Portuguese): the site then leaves it out. */
+  optional?: boolean;
 };
 
 export type GroupField = { key: string; label: string; kind: "group"; fields: TextField[] };
@@ -61,10 +63,48 @@ export type SlotsField = {
   hint?: string;
 };
 
-/** One image (null = the image in the code); its alternative text is another field. */
-export type ImageField = { key: string; label: string; kind: "image"; hint?: string };
+/**
+ * One image; its alternative text is another field. In the fixed pages null keeps the image in the
+ * code; in the generic blocks the image is `required`.
+ */
+export type ImageField = {
+  key: string;
+  label: string;
+  kind: "image";
+  hint?: string;
+  required?: boolean;
+};
 
-export type FieldDef = TextField | GroupField | ListField | ItemsField | SlotsField | ImageField;
+/** One of a few fixed options (not translated): where the image goes, what a button does. */
+export type ChoiceField = {
+  key: string;
+  label: string;
+  kind: "choice";
+  options: readonly { value: string; label: string }[];
+  hint?: string;
+};
+
+/** Library images with their alternative texts, as many as the person wants within the limits. */
+export type GalleryField = {
+  key: string;
+  label: string;
+  kind: "gallery";
+  itemLabel: string;
+  min: number;
+  maxItems: number;
+  altMax: number;
+  hint?: string;
+};
+
+export type FieldDef =
+  | TextField
+  | GroupField
+  | ListField
+  | ItemsField
+  | SlotsField
+  | ImageField
+  | ChoiceField
+  | GalleryField;
 
 /** A library image used by the content (its public address is resolved when publishing). */
 export type ImageRef = { versionId: string };
@@ -73,7 +113,8 @@ export type PageKey = "home" | "catalog";
 
 export type BlockDef = {
   type: string;
-  page: PageKey;
+  /** `custom`: a generic block, for the new pages (it may repeat on a page). */
+  page: PageKey | "custom";
   label: string;
   description: string;
   /** Anchor of the section on the site; it belongs to the type and is not editable. */
@@ -97,6 +138,7 @@ const long = (key: string, label: string, max: number, hint?: string): TextField
   max,
   ...(hint ? { hint } : {}),
 });
+const optional = (field: TextField): TextField => ({ ...field, optional: true });
 
 export const BLOCKS = [
   {
@@ -345,6 +387,123 @@ export const BLOCKS = [
     description: "Caixa no fim do catálogo, para quem não encontrou o que procurava.",
     fields: [text("heading", "Título", 80), long("text", "Texto", 300), text("cta", "Botão", 50)],
   },
+  // Generic blocks of the new pages (docs/cms-site.md, phase 6) ----------------------------------
+  {
+    type: "textSection",
+    page: "custom",
+    label: "Texto",
+    description: "Um título e parágrafos, com uma frase manuscrita opcional por cima.",
+    fields: [
+      optional(text("eyebrow", "Frase manuscrita (opcional)", 60)),
+      text("heading", "Título", 120),
+      {
+        key: "paragraphs",
+        label: "Parágrafos",
+        kind: "list",
+        itemLabel: "Parágrafo",
+        itemKind: "long",
+        max: 1200,
+        min: 1,
+        maxItems: 8,
+      },
+    ],
+  },
+  {
+    type: "imageText",
+    page: "custom",
+    label: "Imagem e texto",
+    description: "Uma imagem ao lado de um título e um texto.",
+    fields: [
+      { key: "image", label: "Imagem", kind: "image", required: true },
+      long("alt", "Texto alternativo da imagem", 300, "Descreva a imagem para quem não a vê."),
+      text("heading", "Título", 120),
+      long("text", "Texto", 1200),
+      {
+        key: "side",
+        label: "Posição da imagem",
+        kind: "choice",
+        options: [
+          { value: "left", label: "À esquerda do texto" },
+          { value: "right", label: "À direita do texto" },
+        ],
+        hint: "No celular a imagem fica sempre por cima.",
+      },
+    ],
+  },
+  {
+    type: "gallery",
+    page: "custom",
+    label: "Galeria",
+    description: "Várias imagens em grelha, com um título opcional.",
+    fields: [
+      optional(text("heading", "Título (opcional)", 120)),
+      {
+        key: "images",
+        label: "Imagens",
+        kind: "gallery",
+        itemLabel: "Imagem",
+        min: 1,
+        maxItems: 12,
+        altMax: 300,
+      },
+    ],
+  },
+  {
+    type: "invite",
+    page: "custom",
+    label: "Convite",
+    description: "Um convite com um botão: conversar no WhatsApp ou ir ao catálogo.",
+    fields: [
+      text("heading", "Título", 120),
+      optional(long("text", "Texto (opcional)", 400)),
+      text("button", "Botão", 40),
+      {
+        key: "action",
+        label: "O que o botão faz",
+        kind: "choice",
+        options: [
+          { value: "custom", label: "Abre o WhatsApp com a mensagem de print personalizado" },
+          { value: "generic", label: "Abre o WhatsApp com a mensagem geral" },
+          { value: "catalog", label: "Leva ao catálogo" },
+        ],
+        hint: "As mensagens do WhatsApp são as das configurações do site.",
+      },
+    ],
+  },
+  {
+    type: "faq",
+    page: "custom",
+    label: "Perguntas frequentes",
+    description: "Perguntas e respostas, que abrem ao tocar.",
+    fields: [
+      text("heading", "Título", 120),
+      {
+        key: "items",
+        label: "Perguntas",
+        kind: "items",
+        itemLabel: "Pergunta",
+        fields: [text("question", "Pergunta", 160), long("answer", "Resposta", 800)],
+        min: 1,
+        maxItems: 15,
+      },
+    ],
+  },
+  {
+    type: "fairs",
+    page: "custom",
+    label: "Próximas feiras",
+    description: "As edições da agenda marcadas como visíveis no site, com datas e local.",
+    fields: [
+      text("heading", "Título", 120),
+      optional(long("text", "Texto (opcional)", 400)),
+      long(
+        "empty",
+        "Mensagem quando não há feiras marcadas",
+        200,
+        "Aparece quando nenhuma edição confirmada está marcada para o site.",
+      ),
+    ],
+  },
 ] as const satisfies readonly BlockDef[];
 
 export type BlockType = (typeof BLOCKS)[number]["type"];
@@ -353,6 +512,11 @@ export const BLOCK_TYPES = BLOCKS.map((block) => block.type) as BlockType[];
 
 export const blockDef = (type: string): BlockDef | undefined =>
   (BLOCKS as readonly BlockDef[]).find((block) => block.type === type);
+
+/** The generic blocks a new page can use, in the order the picker offers them. */
+export const GENERIC_BLOCKS = (BLOCKS as readonly BlockDef[]).filter(
+  (block) => block.page === "custom",
+);
 
 export const pageLabels: Record<PageKey, string> = { home: "Início", catalog: "Catálogo" };
 export const pagePaths: Record<PageKey, string> = { home: "/", catalog: "/catalog" };
@@ -381,22 +545,42 @@ const countMessage = (min: number, max: number) =>
   min === max ? `Precisa ter exatamente ${min}.` : `Entre ${min} e ${max}.`;
 
 const imageRef = z.object({ versionId: z.string().uuid() }).nullable();
+const requiredImage = z.object(
+  { versionId: z.string().uuid() },
+  { invalid_type_error: "Escolha uma imagem." },
+);
+
+/** pt may stay empty too (an optional text the site leaves out). */
+const optionalTranslatable = (max: number) =>
+  z.object({
+    pt: z.string().trim().max(max, `Use no máximo ${max} caracteres.`),
+    en: z.string().trim().max(max, `Use no máximo ${max} caracteres.`),
+    es: z.string().trim().max(max, `Use no máximo ${max} caracteres.`),
+  });
+
+const textSchema = (field: Pick<TextField, "max" | "optional">) =>
+  field.optional ? optionalTranslatable(field.max) : translatable(field.max);
 
 const fieldSchema = (field: FieldDef): z.ZodTypeAny => {
   switch (field.kind) {
     case "image":
-      return imageRef;
+      return field.required ? requiredImage : imageRef;
+    case "choice":
+      return z.enum(field.options.map((option) => option.value) as [string, ...string[]]);
+    case "gallery":
+      return z
+        .array(z.object({ image: requiredImage, alt: translatable(field.altMax) }))
+        .min(field.min, countMessage(field.min, field.maxItems))
+        .max(field.maxItems, countMessage(field.min, field.maxItems));
     case "slots":
       return z
         .array(z.object({ image: imageRef, alt: translatable(field.altMax) }))
         .length(field.count, `Precisa ter exatamente ${field.count}.`);
     case "text":
     case "long":
-      return translatable(field.max);
+      return textSchema(field);
     case "group":
-      return z.object(
-        Object.fromEntries(field.fields.map((sub) => [sub.key, translatable(sub.max)])),
-      );
+      return z.object(Object.fromEntries(field.fields.map((sub) => [sub.key, textSchema(sub)])));
     case "list":
       return z
         .array(translatable(field.max))
@@ -404,9 +588,7 @@ const fieldSchema = (field: FieldDef): z.ZodTypeAny => {
         .max(field.maxItems, countMessage(field.min, field.maxItems));
     case "items":
       return z
-        .array(
-          z.object(Object.fromEntries(field.fields.map((sub) => [sub.key, translatable(sub.max)]))),
-        )
+        .array(z.object(Object.fromEntries(field.fields.map((sub) => [sub.key, textSchema(sub)]))))
         .min(field.min, countMessage(field.min, field.maxItems))
         .max(field.maxItems, countMessage(field.min, field.maxItems));
   }
@@ -434,6 +616,17 @@ export function localizeBlock(type: string, content: BlockContent, lang: Languag
     switch (field.kind) {
       case "image":
         out[field.key] = (value as ImageRef | null | undefined) ?? null;
+        break;
+      case "choice":
+        out[field.key] = typeof value === "string" ? value : (field.options[0]?.value ?? "");
+        break;
+      case "gallery":
+        out[field.key] = (Array.isArray(value) ? value : []).map(
+          (item: { image?: ImageRef | null; alt?: unknown }) => ({
+            image: item.image ?? null,
+            alt: read(item.alt, lang),
+          }),
+        );
         break;
       case "slots": {
         // Releases made before the galleries had images kept only the texts, under `altKey`.
@@ -508,6 +701,12 @@ export function blockFromProps(type: string, props: Record<Language, Record<stri
       case "image":
         content[field.key] = null;
         break;
+      case "choice":
+        content[field.key] = field.options[0]?.value ?? "";
+        break;
+      case "gallery":
+        content[field.key] = [];
+        break;
       case "slots": {
         const count = ((at("pt", field.altKey) as unknown[]) ?? []).length;
         content[field.key] = Array.from({ length: count }, (_, index) => ({
@@ -550,10 +749,25 @@ export function blockTexts(type: string, content: BlockContent) {
   if (!def) return [];
   const texts: { label: string; value: Translatable }[] = [];
   const asT = (value: unknown) => (value ?? { pt: "", en: "", es: "" }) as Translatable;
+  // An optional text left empty is not on the site: nothing to translate.
+  const push = (sub: Pick<TextField, "optional">, label: string, value: unknown) => {
+    const text = asT(value);
+    if (sub.optional && !text.pt.trim()) return;
+    texts.push({ label, value: text });
+  };
   for (const field of def.fields) {
     const value = content[field.key];
     switch (field.kind) {
       case "image":
+      case "choice":
+        break;
+      case "gallery":
+        (Array.isArray(value) ? value : []).forEach((item: { alt?: unknown }, index) =>
+          texts.push({
+            label: `${field.itemLabel} ${index + 1} › texto alternativo`,
+            value: asT(item.alt),
+          }),
+        );
         break;
       case "slots":
         (Array.isArray(value) ? value : []).forEach((slot: { alt?: unknown }, index) =>
@@ -565,14 +779,15 @@ export function blockTexts(type: string, content: BlockContent) {
         break;
       case "text":
       case "long":
-        texts.push({ label: field.label, value: asT(value) });
+        push(field, field.label, value);
         break;
       case "group":
         for (const sub of field.fields) {
-          texts.push({
-            label: `${field.label} › ${sub.label}`,
-            value: asT((value as Record<string, unknown> | undefined)?.[sub.key]),
-          });
+          push(
+            sub,
+            `${field.label} › ${sub.label}`,
+            (value as Record<string, unknown> | undefined)?.[sub.key],
+          );
         }
         break;
       case "list":
@@ -583,10 +798,7 @@ export function blockTexts(type: string, content: BlockContent) {
       case "items":
         (Array.isArray(value) ? value : []).forEach((item: Record<string, unknown>, index) => {
           for (const sub of field.fields) {
-            texts.push({
-              label: `${field.itemLabel} ${index + 1} › ${sub.label}`,
-              value: asT(item[sub.key]),
-            });
+            push(sub, `${field.itemLabel} ${index + 1} › ${sub.label}`, item[sub.key]);
           }
         });
         break;
@@ -603,11 +815,57 @@ export function blockImages(type: string, content: BlockContent): string[] {
   for (const field of def.fields) {
     const value = content[field.key];
     if (field.kind === "image" && value) ids.push((value as ImageRef).versionId);
-    if (field.kind === "slots" && Array.isArray(value)) {
+    if ((field.kind === "slots" || field.kind === "gallery") && Array.isArray(value)) {
       for (const slot of value as { image?: ImageRef | null }[]) {
         if (slot.image) ids.push(slot.image.versionId);
       }
     }
   }
   return ids;
+}
+
+/**
+ * Content of a generic block just added to a page: empty texts, the minimum number of entries of
+ * each list and the first option of each choice. It is incomplete until the person fills it in.
+ */
+export function emptyBlock(type: string): BlockContent {
+  const def = blockDef(type);
+  if (!def) return {};
+  const empty = () => ({ pt: "", en: "", es: "" });
+  const content: BlockContent = {};
+  for (const field of def.fields) {
+    switch (field.kind) {
+      case "image":
+        content[field.key] = null;
+        break;
+      case "choice":
+        content[field.key] = field.options[0]?.value ?? "";
+        break;
+      case "gallery":
+        content[field.key] = [];
+        break;
+      case "slots":
+        content[field.key] = Array.from({ length: field.count }, () => ({
+          image: null,
+          alt: empty(),
+        }));
+        break;
+      case "text":
+      case "long":
+        content[field.key] = empty();
+        break;
+      case "group":
+        content[field.key] = Object.fromEntries(field.fields.map((sub) => [sub.key, empty()]));
+        break;
+      case "list":
+        content[field.key] = Array.from({ length: field.min }, empty);
+        break;
+      case "items":
+        content[field.key] = Array.from({ length: field.min }, () =>
+          Object.fromEntries(field.fields.map((sub) => [sub.key, empty()])),
+        );
+        break;
+    }
+  }
+  return content;
 }

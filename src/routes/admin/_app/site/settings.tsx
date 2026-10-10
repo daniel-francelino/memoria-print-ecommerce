@@ -278,6 +278,25 @@ function LanguagesForm({
           disabled={disabled}
         />
       </div>
+
+      <div className="space-y-1.5">
+        <div className="flex min-h-11 items-center gap-3">
+          <Switch
+            id="lang-in-url"
+            checked={form.value.inUrl ?? false}
+            disabled={disabled}
+            onCheckedChange={(inUrl) => form.update({ inUrl })}
+          />
+          <Label htmlFor="lang-in-url" className="font-normal">
+            Idioma no endereço (/pt, /en, /es)
+          </Label>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          Cada idioma passa a ter o seu endereço, e o sitemap indica aos buscadores as versões de
+          cada página (hreflang). Só tem efeito depois da integração com o site, que tem de servir
+          esses endereços.
+        </p>
+      </div>
     </SettingFormCard>
   );
 }

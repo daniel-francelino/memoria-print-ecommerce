@@ -1,8 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
 
+import { fail, type Result } from "@/lib/server-utils";
 import { getSupabaseAnonClient } from "@/lib/supabase/anon";
 
 import { parsePublishedSite } from "./published";
+import { submitCustomRequestSchema } from "./schemas";
 import { buildRobots, buildSitemap } from "./sitemap";
 import type { PublishedSite } from "./types";
 
@@ -35,3 +37,28 @@ export const getPublishedSeoFiles = createServerFn({ method: "GET" }).handler(
     return site ? { sitemap: buildSitemap(site), robots: buildRobots(site) } : null;
   },
 );
+
+/**
+ * A custom print request from the form of the public site (docs/cms-site.md, phase 6), sent with
+ * the public key. The database validates it again, drops what robots send and limits how many
+ * arrive per contact and per hour. The form itself comes with the integration of the site.
+ */
+export const submitCustomRequest = createServerFn({ method: "POST" })
+  .validator(submitCustomRequestSchema)
+  .handler(async ({ data }): Promise<Result<{ number: number }>> => {
+    const { data: number, error } = await getSupabaseAnonClient().rpc(
+      "site_submit_custom_request",
+      {
+        p_name: data.name,
+        p_email: data.email,
+        p_phone: data.phone,
+        p_language: data.language,
+        p_message: data.message,
+        p_print: data.print,
+        p_consent: data.consent,
+        p_website: data.website,
+      },
+    );
+    if (error) return fail(error, "Não foi possível enviar o pedido. Tente de novo.");
+    return { ok: true, number: Number(number) };
+  });

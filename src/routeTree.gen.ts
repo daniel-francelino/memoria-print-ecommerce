@@ -69,10 +69,12 @@ import { Route as AdminAppSalesIndexRouteImport } from './routes/admin/_app/sale
 import { Route as AdminAppSalesSaleIdRouteImport } from './routes/admin/_app/sales/$saleId'
 import { Route as AdminAppSalesNewRouteImport } from './routes/admin/_app/sales/new'
 import { Route as AdminAppSiteIndexRouteImport } from './routes/admin/_app/site/index'
+import { Route as AdminAppSiteFairsRouteImport } from './routes/admin/_app/site/fairs'
 import { Route as AdminAppSiteMediaRouteImport } from './routes/admin/_app/site/media'
 import { Route as AdminAppSiteNavigationRouteImport } from './routes/admin/_app/site/navigation'
 import { Route as AdminAppSitePublicationsRouteImport } from './routes/admin/_app/site/publications'
 import { Route as AdminAppSiteRedirectsRouteImport } from './routes/admin/_app/site/redirects'
+import { Route as AdminAppSiteRequestsRouteImport } from './routes/admin/_app/site/requests'
 import { Route as AdminAppSiteSeoRouteImport } from './routes/admin/_app/site/seo'
 import { Route as AdminAppSiteSettingsRouteImport } from './routes/admin/_app/site/settings'
 import { Route as AdminAppSiteSitemapRouteImport } from './routes/admin/_app/site/sitemap'
@@ -400,6 +402,11 @@ const AdminAppSiteIndexRoute = AdminAppSiteIndexRouteImport.update({
   path: '/site/',
   getParentRoute: () => AdminAppRoute,
 } as any)
+const AdminAppSiteFairsRoute = AdminAppSiteFairsRouteImport.update({
+  id: '/site/fairs',
+  path: '/site/fairs',
+  getParentRoute: () => AdminAppRoute,
+} as any)
 const AdminAppSiteMediaRoute = AdminAppSiteMediaRouteImport.update({
   id: '/site/media',
   path: '/site/media',
@@ -419,6 +426,11 @@ const AdminAppSitePublicationsRoute =
 const AdminAppSiteRedirectsRoute = AdminAppSiteRedirectsRouteImport.update({
   id: '/site/redirects',
   path: '/site/redirects',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminAppSiteRequestsRoute = AdminAppSiteRequestsRouteImport.update({
+  id: '/site/requests',
+  path: '/site/requests',
   getParentRoute: () => AdminAppRoute,
 } as any)
 const AdminAppSiteSeoRoute = AdminAppSiteSeoRouteImport.update({
@@ -573,10 +585,12 @@ export interface FileRoutesByFullPath {
   '/admin/purchases/new': typeof AdminAppPurchasesNewRoute
   '/admin/sales/$saleId': typeof AdminAppSalesSaleIdRoute
   '/admin/sales/new': typeof AdminAppSalesNewRoute
+  '/admin/site/fairs': typeof AdminAppSiteFairsRoute
   '/admin/site/media': typeof AdminAppSiteMediaRoute
   '/admin/site/navigation': typeof AdminAppSiteNavigationRoute
   '/admin/site/publications': typeof AdminAppSitePublicationsRoute
   '/admin/site/redirects': typeof AdminAppSiteRedirectsRoute
+  '/admin/site/requests': typeof AdminAppSiteRequestsRoute
   '/admin/site/seo': typeof AdminAppSiteSeoRoute
   '/admin/site/settings': typeof AdminAppSiteSettingsRoute
   '/admin/site/sitemap': typeof AdminAppSiteSitemapRoute
@@ -657,10 +671,12 @@ export interface FileRoutesByTo {
   '/admin/purchases/new': typeof AdminAppPurchasesNewRoute
   '/admin/sales/$saleId': typeof AdminAppSalesSaleIdRoute
   '/admin/sales/new': typeof AdminAppSalesNewRoute
+  '/admin/site/fairs': typeof AdminAppSiteFairsRoute
   '/admin/site/media': typeof AdminAppSiteMediaRoute
   '/admin/site/navigation': typeof AdminAppSiteNavigationRoute
   '/admin/site/publications': typeof AdminAppSitePublicationsRoute
   '/admin/site/redirects': typeof AdminAppSiteRedirectsRoute
+  '/admin/site/requests': typeof AdminAppSiteRequestsRoute
   '/admin/site/seo': typeof AdminAppSiteSeoRoute
   '/admin/site/settings': typeof AdminAppSiteSettingsRoute
   '/admin/site/sitemap': typeof AdminAppSiteSitemapRoute
@@ -743,10 +759,12 @@ export interface FileRoutesById {
   '/admin/_app/purchases/new': typeof AdminAppPurchasesNewRoute
   '/admin/_app/sales/$saleId': typeof AdminAppSalesSaleIdRoute
   '/admin/_app/sales/new': typeof AdminAppSalesNewRoute
+  '/admin/_app/site/fairs': typeof AdminAppSiteFairsRoute
   '/admin/_app/site/media': typeof AdminAppSiteMediaRoute
   '/admin/_app/site/navigation': typeof AdminAppSiteNavigationRoute
   '/admin/_app/site/publications': typeof AdminAppSitePublicationsRoute
   '/admin/_app/site/redirects': typeof AdminAppSiteRedirectsRoute
+  '/admin/_app/site/requests': typeof AdminAppSiteRequestsRoute
   '/admin/_app/site/seo': typeof AdminAppSiteSeoRoute
   '/admin/_app/site/settings': typeof AdminAppSiteSettingsRoute
   '/admin/_app/site/sitemap': typeof AdminAppSiteSitemapRoute
@@ -830,10 +848,12 @@ export interface FileRouteTypes {
     | '/admin/purchases/new'
     | '/admin/sales/$saleId'
     | '/admin/sales/new'
+    | '/admin/site/fairs'
     | '/admin/site/media'
     | '/admin/site/navigation'
     | '/admin/site/publications'
     | '/admin/site/redirects'
+    | '/admin/site/requests'
     | '/admin/site/seo'
     | '/admin/site/settings'
     | '/admin/site/sitemap'
@@ -914,10 +934,12 @@ export interface FileRouteTypes {
     | '/admin/purchases/new'
     | '/admin/sales/$saleId'
     | '/admin/sales/new'
+    | '/admin/site/fairs'
     | '/admin/site/media'
     | '/admin/site/navigation'
     | '/admin/site/publications'
     | '/admin/site/redirects'
+    | '/admin/site/requests'
     | '/admin/site/seo'
     | '/admin/site/settings'
     | '/admin/site/sitemap'
@@ -999,10 +1021,12 @@ export interface FileRouteTypes {
     | '/admin/_app/purchases/new'
     | '/admin/_app/sales/$saleId'
     | '/admin/_app/sales/new'
+    | '/admin/_app/site/fairs'
     | '/admin/_app/site/media'
     | '/admin/_app/site/navigation'
     | '/admin/_app/site/publications'
     | '/admin/_app/site/redirects'
+    | '/admin/_app/site/requests'
     | '/admin/_app/site/seo'
     | '/admin/_app/site/settings'
     | '/admin/_app/site/sitemap'
@@ -1476,6 +1500,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAppSiteIndexRouteImport
       parentRoute: typeof AdminAppRoute
     }
+    '/admin/_app/site/fairs': {
+      id: '/admin/_app/site/fairs'
+      path: '/site/fairs'
+      fullPath: '/admin/site/fairs'
+      preLoaderRoute: typeof AdminAppSiteFairsRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
     '/admin/_app/site/media': {
       id: '/admin/_app/site/media'
       path: '/site/media'
@@ -1502,6 +1533,13 @@ declare module '@tanstack/react-router' {
       path: '/site/redirects'
       fullPath: '/admin/site/redirects'
       preLoaderRoute: typeof AdminAppSiteRedirectsRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/site/requests': {
+      id: '/admin/_app/site/requests'
+      path: '/site/requests'
+      fullPath: '/admin/site/requests'
+      preLoaderRoute: typeof AdminAppSiteRequestsRouteImport
       parentRoute: typeof AdminAppRoute
     }
     '/admin/_app/site/seo': {
@@ -1674,10 +1712,12 @@ interface AdminAppRouteChildren {
   AdminAppPurchasesNewRoute: typeof AdminAppPurchasesNewRoute
   AdminAppSalesSaleIdRoute: typeof AdminAppSalesSaleIdRoute
   AdminAppSalesNewRoute: typeof AdminAppSalesNewRoute
+  AdminAppSiteFairsRoute: typeof AdminAppSiteFairsRoute
   AdminAppSiteMediaRoute: typeof AdminAppSiteMediaRoute
   AdminAppSiteNavigationRoute: typeof AdminAppSiteNavigationRoute
   AdminAppSitePublicationsRoute: typeof AdminAppSitePublicationsRoute
   AdminAppSiteRedirectsRoute: typeof AdminAppSiteRedirectsRoute
+  AdminAppSiteRequestsRoute: typeof AdminAppSiteRequestsRoute
   AdminAppSiteSeoRoute: typeof AdminAppSiteSeoRoute
   AdminAppSiteSettingsRoute: typeof AdminAppSiteSettingsRoute
   AdminAppSiteSitemapRoute: typeof AdminAppSiteSitemapRoute
@@ -1748,10 +1788,12 @@ const AdminAppRouteChildren: AdminAppRouteChildren = {
   AdminAppPurchasesNewRoute: AdminAppPurchasesNewRoute,
   AdminAppSalesSaleIdRoute: AdminAppSalesSaleIdRoute,
   AdminAppSalesNewRoute: AdminAppSalesNewRoute,
+  AdminAppSiteFairsRoute: AdminAppSiteFairsRoute,
   AdminAppSiteMediaRoute: AdminAppSiteMediaRoute,
   AdminAppSiteNavigationRoute: AdminAppSiteNavigationRoute,
   AdminAppSitePublicationsRoute: AdminAppSitePublicationsRoute,
   AdminAppSiteRedirectsRoute: AdminAppSiteRedirectsRoute,
+  AdminAppSiteRequestsRoute: AdminAppSiteRequestsRoute,
   AdminAppSiteSeoRoute: AdminAppSiteSeoRoute,
   AdminAppSiteSettingsRoute: AdminAppSiteSettingsRoute,
   AdminAppSiteSitemapRoute: AdminAppSiteSitemapRoute,

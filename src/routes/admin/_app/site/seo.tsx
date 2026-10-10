@@ -19,7 +19,14 @@ import { getSiteImagePictures } from "@/lib/site/media.functions";
 import { listSitePages, saveSitePageSeo } from "@/lib/site/pages.functions";
 import { pageSeoSchema } from "@/lib/site/schemas";
 import { getSiteSettings } from "@/lib/site/site.functions";
-import type { Language, SettingRecord, SeoSettings, SitePage } from "@/lib/site/types";
+import {
+  isFixedPage,
+  type Language,
+  type SettingRecord,
+  type SeoSettings,
+  type SitePage,
+  type SitePageKey,
+} from "@/lib/site/types";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/admin/_app/site/seo")({
@@ -58,6 +65,8 @@ function SiteSeoPage() {
       )}
       {result.ok && pages.ok
         ? pages.pages
+            // New pages have their SEO in their own settings (Páginas).
+            .filter((page): page is SitePage & { key: SitePageKey } => isFixedPage(page.key))
             .sort((a, b) => (a.key === "home" ? -1 : b.key === "home" ? 1 : 0))
             .map((page) => (
               <PageSeoForm
@@ -214,7 +223,7 @@ function PageSeoForm({
   active,
   canEdit,
 }: {
-  page: SitePage;
+  page: SitePage & { key: SitePageKey };
   defaults: SeoSettings;
   active: Language[];
   canEdit: boolean;

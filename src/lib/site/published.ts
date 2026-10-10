@@ -1,6 +1,8 @@
 import { z } from "zod";
 
 import {
+  publishedCustomPagesSchema,
+  publishedFairsSchema,
   publishedMediaSchema,
   publishedPagesSchema,
   publishedRedirectsSchema,
@@ -22,6 +24,9 @@ const publishedSchema = z.object({
     media: publishedMediaSchema.default({}),
     // Releases made before phase 5 have no redirects.
     redirects: publishedRedirectsSchema.default([]),
+    // Releases made before phase 6 have no new pages and no fairs.
+    customPages: publishedCustomPagesSchema.default([]),
+    fairs: publishedFairsSchema.default([]),
   }),
 });
 
@@ -40,5 +45,7 @@ export function parsePublishedSite(data: unknown): PublishedSite | null {
     pages: parsed.data.content.pages as PublishedSite["pages"],
     media: parsed.data.content.media,
     redirects: parsed.data.content.redirects,
+    customPages: parsed.data.content.customPages as PublishedSite["customPages"],
+    fairs: parsed.data.content.fairs,
   };
 }

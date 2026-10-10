@@ -7,6 +7,7 @@ import { checkPages, checkSiteSettings } from "./checks";
 import { ensureSiteMedia, loadMediaStatus, mediaIssues } from "./media.functions";
 import { loadPages } from "./pages.functions";
 import {
+  cancelScheduleSchema,
   languagesSchema,
   listReleasesSchema,
   publishSchema,
@@ -35,6 +36,8 @@ const toChangeKeys = (changed: unknown): ChangeKey[] =>
     if (item === "showcase.products") return ["showcase_products"];
     if (item === "pages.home") return ["pages_home"];
     if (item === "pages.catalog") return ["pages_catalog"];
+    if (item === "pages.custom") return ["pages_custom"];
+    if (item === "fairs") return ["fairs"];
     if (item === "redirects") return ["redirects"];
     const key = item.replace(/^settings\./, "");
     return (SETTING_KEYS as readonly string[]).includes(key) ? [key as SettingKey] : [];
@@ -119,14 +122,16 @@ export const getSiteOverview = createServerFn({ method: "GET" }).handler(
     const caller = await requireActionServer("site.view");
     if (!caller) return denied;
 
-    const [overview, settings, showcase, pages, media] = await Promise.all([
+    const [overview, settings, showcase, pages, media, schedule] = await Promise.all([
       caller.supabase.rpc("site_overview"),
       loadSettings(caller),
       loadShowcaseIssues(caller),
       loadPages(caller),
       loadMediaStatus(caller, null),
+      caller.supabase.rpc("site_schedule"),
     ]);
     if (overview.error) return fail(overview.error, "Não foi possível carregar o estado do site.");
+    if (schedule.error) return fail(schedule.error, "Não foi possível carregar o estado do site.");
     if ("error" in settings) return fail(settings.error, "Não foi possível carregar o site.");
     if ("error" in showcase) return fail(showcase.error, "Não foi possível verificar a vitrine.");
     if ("error" in pages) return fail(pages.error, "Não foi possível verificar as páginas.");
@@ -134,6 +139,7 @@ export const getSiteOverview = createServerFn({ method: "GET" }).handler(
 
     const row = ((overview.data ?? []) as Record<string, unknown>[])[0];
     if (!row) return { ok: false, message: "Não foi possível carregar o estado do site." };
+    const scheduled = ((schedule.data ?? []) as Record<string, unknown>[])[0];
 
     return {
       ok: true,
@@ -157,6 +163,14 @@ export const getSiteOverview = createServerFn({ method: "GET" }).handler(
           ...(await mediaIssues(caller, media.rows)),
         ],
         pendingMedia: media.rows.filter((item) => !item.published).length,
+        scheduled: scheduled
+          ? {
+              id: scheduled["id"] as string,
+              number: num(scheduled["number"]),
+              liveFrom: scheduled["live_from"] as string,
+              note: (scheduled["note"] as string | null) ?? null,
+            }
+          : null,
       },
     };
   },
@@ -232,9 +246,23 @@ export const publishSite = createServerFn({ method: "POST" })
     const { data: number, error } = await caller.supabase.rpc("site_publish", {
       p_draft_hash: data.draftHash,
       p_note: data.note ?? null,
+      p_live_from: data.liveFrom ?? null,
     });
     if (error) return fail(error, "Não foi possível publicar.");
     return { ok: true, number: num(number) };
+  });
+
+/** Cancels the scheduled release before its time; the working copy keeps the changes. */
+export const cancelScheduledRelease = createServerFn({ method: "POST" })
+  .validator(cancelScheduleSchema)
+  .handler(async ({ data }): Promise<Result> => {
+    const caller = await requireActionServer("site.publish");
+    if (!caller) return denied;
+    const { error } = await caller.supabase.rpc("site_cancel_schedule", {
+      p_release: data.releaseId,
+    });
+    if (error) return fail(error, "Não foi possível cancelar o agendamento.");
+    return { ok: true };
   });
 
 export const listSiteReleases = createServerFn({ method: "GET" })
@@ -265,6 +293,9 @@ export const listSiteReleases = createServerFn({ method: "GET" })
           row["source_number"] === null || row["source_number"] === undefined
             ? null
             : num(row["source_number"]),
+        liveFrom: (row["live_from"] as string | null) ?? (row["published_at"] as string),
+        cancelledAt: (row["cancelled_at"] as string | null) ?? null,
+        isLive: Boolean(row["is_live"]),
       })),
     };
   });

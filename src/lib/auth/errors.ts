@@ -213,6 +213,19 @@ const messages: Record<string, string> = {
   redirect_chain:
     "Isto criaria uma cadeia ou um ciclo de redirecionamentos: o destino não pode ser outro endereço redirecionado.",
   redirect_not_found: "Redirecionamento não encontrado.",
+  page_invalid: "Os dados da página não são válidos: confirme o endereço e o título.",
+  page_slug_taken:
+    "Este endereço já é usado por outra página ou por um redirecionamento. Escolha outro.",
+  page_limit: "Foi atingido o limite de 30 páginas novas.",
+  block_limit: "Cada página pode ter no máximo 20 blocos.",
+  fair_listing_invalid: "Os dados da feira para o site não são válidos.",
+  schedule_pending:
+    "Há uma publicação agendada. Cancele-a ou espere que entre no ar antes de publicar de novo.",
+  schedule_invalid: "Escolha uma data entre daqui a 5 minutos e os próximos 90 dias.",
+  schedule_not_found: "Esta publicação já não está agendada (entrou no ar ou foi cancelada).",
+  request_not_found: "Pedido não encontrado.",
+  request_invalid: "O pedido não é válido: confirme os campos.",
+  too_many_requests: "Recebemos muitos pedidos agora. Tente de novo daqui a pouco.",
   site_redirects_from_path_key: "Já existe um redirecionamento para este endereço.",
   media_not_published:
     "Há imagens do site que ainda não estão no espaço público. Tente publicar de novo.",

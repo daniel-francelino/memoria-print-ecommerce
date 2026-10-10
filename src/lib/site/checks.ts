@@ -11,6 +11,7 @@ import {
   type SettingKey,
   type SiteBlock,
   type SiteIssue,
+  isFixedPage,
   type SitePage,
   type SiteSettingsMap,
   type Translatable,
@@ -162,6 +163,21 @@ export function checkSiteSettings(settings: Partial<Record<SettingKey, unknown>>
  * other active languages (errors); hidden blocks are not published and are not checked. The SEO of
  * a page is optional; a translation missing where Portuguese was written is only a warning.
  */
+/** Name of a page in messages: «Início», or the title of a new page. */
+const pageName = (pages: SitePage[], key: string) => {
+  if (isFixedPage(key)) return pageLabels[key];
+  const page = pages.find((item) => item.key === key);
+  return page?.title?.pt.trim() || (page?.slug ? `/${page.slug}` : "Página nova");
+};
+
+const pageGroup = (key: string): ChangeKey =>
+  key === "home" ? "pages_home" : key === "catalog" ? "pages_catalog" : "pages_custom";
+
+/**
+ * Checks the pages and their visible blocks. New pages that are not marked «no site» are left
+ * out (they do not go to the site); a block whose page is not in `pages` is always checked (the
+ * editor passes only the blocks of the page it shows).
+ */
 export function checkPages(
   pages: SitePage[],
   blocks: SiteBlock[],
@@ -169,19 +185,22 @@ export function checkPages(
 ): SiteIssue[] {
   const issues: SiteIssue[] = [];
   const others = languages.filter((lang) => lang !== "pt");
+  const offSite = new Set(
+    pages.filter((page) => page.kind === "custom" && !page.published).map((page) => page.key),
+  );
 
   for (const block of [...blocks].sort((a, b) => a.sortOrder - b.sortOrder)) {
-    if (!block.visible) continue;
+    if (!block.visible || offSite.has(block.page)) continue;
     const def = blockDef(block.type);
-    const group: ChangeKey = block.page === "home" ? "pages_home" : "pages_catalog";
-    const item = { kind: "block" as const, page: block.page, type: block.type };
-    const where = `${pageLabels[block.page]} › ${def?.label ?? block.type}`;
+    const group = pageGroup(block.page);
+    const item = { kind: "block" as const, page: block.page, type: block.type, id: block.id };
+    const where = `${pageName(pages, block.page)} › ${def?.label ?? block.type}`;
     if (!def || !blockSchema(block.type)?.safeParse(block.content).success) {
       issues.push({
         level: "error",
         group,
         item,
-        message: `«${where}» tem textos faltando em português ou dados inválidos. Abra, corrija e salve.`,
+        message: `«${where}» tem campos por preencher ou dados inválidos. Abra, corrija e salve.`,
       });
       continue;
     }
@@ -210,13 +229,37 @@ export function checkPages(
   }
 
   for (const page of pages) {
+    if (offSite.has(page.key)) continue;
+    const name = pageName(pages, page.key);
+    const group = pageGroup(page.key);
+    if (page.kind === "custom") {
+      const item = { kind: "page" as const, page: page.key };
+      const title = page.title ?? { pt: "", en: "", es: "" };
+      const absentTitle = missing(title, others);
+      if (!title.pt.trim() || absentTitle.length > 0) {
+        issues.push({
+          level: "error",
+          group,
+          item,
+          message: `O título da página «${name}» falta em ${languageList(title.pt.trim() ? absentTitle : ["pt", ...absentTitle])}.`,
+        });
+      }
+      if (!blocks.some((block) => block.page === page.key && block.visible)) {
+        issues.push({
+          level: "error",
+          group,
+          item,
+          message: `A página «${name}» está marcada para o site mas não tem blocos visíveis.`,
+        });
+      }
+    }
     const seo = [page.seo.title, page.seo.description].filter((value) => value.pt.trim());
     const absent = [...new Set(seo.flatMap((value) => missing(value, others)))];
     if (absent.length > 0) {
       issues.push({
         level: "warning",
-        group: page.key === "home" ? "pages_home" : "pages_catalog",
-        message: `SEO da página «${pageLabels[page.key]}»: falta a tradução em ${languageList(absent)}. Será usado o português.`,
+        group,
+        message: `SEO da página «${name}»: falta a tradução em ${languageList(absent)}. Será usado o português.`,
       });
     }
   }
