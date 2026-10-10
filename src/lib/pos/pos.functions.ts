@@ -1,21 +1,30 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import { requireActionServer } from "@/lib/auth/server-guards";
-import { denied, fail, type Result } from "@/lib/server-utils";
+import { denied, fail, rangeOf, type Page, type Result } from "@/lib/server-utils";
 
 import {
   cashMovementSchema,
   closeSessionSchema,
   openSessionSchema,
+  posCatalogMenuSchema,
   posOrderSchema,
   posSaleSchema,
+  posSessionHistorySchema,
   posSessionSalesSchema,
   reopenSessionSchema,
   saleKeySchema,
   searchPosVariantsSchema,
   sessionIdSchema,
 } from "./schemas";
-import type { PosFilter, PosMovement, PosSale, PosSession, PosTotals, PosVariant } from "./types";
+import type {
+  PosMenuCategory,
+  PosMovement,
+  PosSale,
+  PosSession,
+  PosTotals,
+  PosVariant,
+} from "./types";
 import { PosSessionStatus } from "@/lib/pos/types";
 
 const num = (value: unknown) => Number(value ?? 0);
@@ -58,6 +67,23 @@ export const listPosSessions = createServerFn({ method: "GET" }).handler(
     return { ok: true, sessions, mine };
   },
 );
+
+/** Every visible session (own, or all for people who manage sessions), a page at a time. */
+export const listPosSessionHistory = createServerFn({ method: "GET" })
+  .validator(posSessionHistorySchema)
+  .handler(async ({ data }): Promise<Result<Page<PosSession>>> => {
+    const caller = await requireActionServer("pos.use");
+    if (!caller) return denied;
+
+    const [from] = rangeOf(data.page, data.pageSize);
+    const { data: rows, error } = await caller.supabase.rpc("pos_sessions_page", {
+      p_limit: data.pageSize,
+      p_offset: from,
+    });
+    if (error) return fail(error, "Não foi possível carregar as sessões de caixa.");
+    const list = (rows ?? []) as Record<string, unknown>[];
+    return { ok: true, rows: list.map(toSession), total: num(list[0]?.["total"]) };
+  });
 
 export const getPosSessionTotals = createServerFn({ method: "GET" })
   .validator(sessionIdSchema)
@@ -197,53 +223,99 @@ export const createPosSale = createServerFn({ method: "POST" })
     return { ok: true, id: id as string };
   });
 
+/** One page of the sell grid (infinite scroll): what the session can sell, or every variation for an order. */
 export const searchPosVariants = createServerFn({ method: "GET" })
   .validator(searchPosVariantsSchema)
-  .handler(async ({ data }): Promise<Result<{ variants: PosVariant[] }>> => {
-    const caller = await requireActionServer(["pos.use", "sales.create"]);
+  .handler(async ({ data }): Promise<Result<Page<PosVariant>>> => {
+    const caller = await requireActionServer(
+      data.orders ? ["pos.use", "orders.create"] : ["pos.use", "sales.create"],
+    );
     if (!caller) return denied;
 
-    const { data: rows, error } = await caller.supabase.rpc("pos_search_variants", {
+    const [offset] = rangeOf(data.page, data.pageSize);
+    const { data: rows, error } = await caller.supabase.rpc("pos_catalog_page", {
       p_session: data.sessionId,
+      p_orders: data.orders ?? false,
       p_search: data.search ?? "",
       p_category: data.categoryId ?? null,
       p_collection: data.collectionId ?? null,
+      p_offset: offset,
+      p_limit: data.pageSize,
     });
     if (error) return fail(error, "Não foi possível pesquisar os artigos.");
+    const list = (rows ?? []) as Record<string, unknown>[];
     return {
       ok: true,
-      variants: ((rows ?? []) as Record<string, unknown>[]).map((row) => ({
+      total: num(list[0]?.["total"]),
+      rows: list.map((row) => ({
         id: row["id"] as string,
         sku: row["sku"] as string,
+        productId: row["product_id"] as string,
         productName: row["product_name"] as string,
         label: row["label"] as string,
         priceCents: num(row["price_cents"]),
+        // Made to order, or stock hidden from the viewer: nothing to count.
         available: num(row["available"]),
         categoryId: (row["category_id"] as string | null) ?? null,
         collectionId: (row["collection_id"] as string | null) ?? null,
         sold: num(row["sold"]),
         packId: (row["pack_id"] as string | null) ?? null,
+        // The cart tells order lines apart by these: a direct sale never carries them.
+        ...(data.orders
+          ? {
+              supply: row["supply"] as "stock" | "made_to_order",
+              offer: row["offer"] as "authorial" | "custom",
+            }
+          : {}),
       })),
     };
   });
 
-export const listPosFilters = createServerFn({ method: "GET" }).handler(
-  async (): Promise<Result<{ filters: PosFilter[] }>> => {
-    const caller = await requireActionServer("pos.use");
+/** Categories with something to offer and the collections inside each, for the menu of the sell screen. */
+export const listPosMenu = createServerFn({ method: "GET" })
+  .validator(posCatalogMenuSchema)
+  .handler(async ({ data }): Promise<Result<{ categories: PosMenuCategory[] }>> => {
+    const caller = await requireActionServer(
+      data.orders ? ["pos.use", "orders.create"] : ["pos.use", "sales.create"],
+    );
     if (!caller) return denied;
 
-    const { data, error } = await caller.supabase.rpc("pos_catalog_filters");
-    if (error) return fail(error, "Não foi possível carregar os filtros.");
-    return {
-      ok: true,
-      filters: ((data ?? []) as Record<string, unknown>[]).map((row) => ({
-        kind: row["kind"] as PosFilter["kind"],
-        id: row["id"] as string,
-        name: row["name"] as string,
-      })),
-    };
-  },
-);
+    const { data: rows, error } = await caller.supabase.rpc("pos_catalog_menu", {
+      p_session: data.sessionId,
+      p_orders: data.orders ?? false,
+    });
+    if (error) return fail(error, "Não foi possível carregar as categorias.");
+    const categories: PosMenuCategory[] = [];
+    for (const row of (rows ?? []) as Record<string, unknown>[]) {
+      const id = row["category_id"] as string;
+      let category = categories.find((item) => item.id === id);
+      if (!category) {
+        // Rows come by collection, the named ones first: the first sample is a good picture for the category.
+        category = {
+          id,
+          name: row["category_name"] as string,
+          items: 0,
+          sampleProductId: (row["sample_product"] as string | null) ?? null,
+          collections: [],
+        };
+        categories.push(category);
+      }
+      const items = num(row["items"]);
+      category.items += items;
+      const collectionId = row["collection_id"] as string | null;
+      if (collectionId) {
+        category.collections.push({
+          id: collectionId,
+          name: row["collection_name"] as string,
+          items,
+        });
+      }
+    }
+    for (const category of categories) {
+      category.collections.sort((a, b) => a.name.localeCompare(b.name, "pt", { numeric: true }));
+    }
+    return { ok: true, categories };
+  });
 
 /** Did this attempt go through? Used when an answer was lost or the tab was closed mid-sale. */
 export const findPosSaleByKey = createServerFn({ method: "GET" })

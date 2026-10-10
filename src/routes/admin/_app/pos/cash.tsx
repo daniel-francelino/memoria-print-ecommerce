@@ -5,6 +5,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { FormError } from "@/components/admin/auth-shell";
+import { MoneyField, TextField } from "@/components/admin/form-fields";
 import { PosHeader } from "@/components/pos/pos-header";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,7 +16,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { requireAction } from "@/lib/auth/guards";
@@ -75,8 +75,9 @@ function CashPage() {
   });
 
   const countedCents = parseEurosToCents(counted);
-  // Blind count: the expected cash stays hidden while closing, until the person has counted.
-  const showExpected = !closing || revealed || !session.blindCount;
+  // Blind count: the expected cash (and the cash taken, from which it could be worked out) stays hidden
+  // on this page; while closing it shows only after the person has counted and asked to see it.
+  const showExpected = !session.blindCount || (closing && revealed);
   const difference =
     totals && typeof countedCents === "number" ? countedCents - totals.expectedCashCents : null;
 
@@ -89,10 +90,17 @@ function CashPage() {
       return;
     }
     setBusy(true);
-    const result = await addPosCashMovement({
-      data: { sessionId: session.id, kind: movement, amountCents: cents, reason },
-    });
-    setBusy(false);
+    let result: Awaited<ReturnType<typeof addPosCashMovement>>;
+    try {
+      result = await addPosCashMovement({
+        data: { sessionId: session.id, kind: movement, amountCents: cents, reason },
+      });
+    } catch {
+      setError("Não foi possível falar com o servidor. Verifique sua conexão e tente de novo.");
+      return;
+    } finally {
+      setBusy(false);
+    }
     if (!result.ok) {
       setError(result.message);
       return;
@@ -112,16 +120,30 @@ function CashPage() {
       return;
     }
     setBusy(true);
-    const result = await closePosSession({
-      data: { sessionId: session.id, countedCents, ...(note.trim() ? { note: note.trim() } : {}) },
-    });
-    setBusy(false);
+    let result: Awaited<ReturnType<typeof closePosSession>>;
+    try {
+      result = await closePosSession({
+        data: {
+          sessionId: session.id,
+          countedCents,
+          ...(note.trim() ? { note: note.trim() } : {}),
+        },
+      });
+    } catch {
+      setBusy(false);
+      setError("Não foi possível falar com o servidor. A caixa continua aberta: tente de novo.");
+      return;
+    }
     if (!result.ok) {
+      setBusy(false);
       setError(result.message);
       return;
     }
-    const fresh = await listPosSessions();
-    setClosed(fresh.ok ? (fresh.sessions.find((item) => item.id === session.id) ?? null) : null);
+    const fresh = await listPosSessions().catch(() => null);
+    setBusy(false);
+    setClosed(
+      fresh?.ok ? (fresh.sessions.find((item) => item.id === session.id) ?? session) : session,
+    );
     setClosing(false);
     toast.success("Caixa fechada.");
     await router.invalidate();
@@ -132,7 +154,7 @@ function CashPage() {
     return (
       <div className="min-h-dvh">
         <PosHeader title="Caixa fechada" backTo="/admin/pos" backLabel="Voltar ao PDV" />
-        <main className="mx-auto max-w-xl space-y-4 p-4">
+        <div className="mx-auto max-w-xl space-y-4 p-4">
           <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
             <h2 className="font-display text-2xl text-foreground">
               {item ? sessionCode(item.number) : "Caixa"} fechada
@@ -161,7 +183,7 @@ function CashPage() {
               Concluir
             </Button>
           </section>
-        </main>
+        </div>
       </div>
     );
   }
@@ -175,7 +197,7 @@ function CashPage() {
         backLabel="Voltar à venda"
       />
 
-      <main className="mx-auto max-w-xl space-y-4 p-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+      <div className="mx-auto max-w-xl space-y-4 p-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
           <h2 className="font-display text-xl text-foreground">Resumo</h2>
           {data && !data.ok ? (
@@ -185,13 +207,22 @@ function CashPage() {
           ) : null}
           {totals ? (
             <dl className="space-y-2">
-              <Row label="Fundo de maneio" value={formatMoney(session.openingFloatCents)} />
-              <Row
-                label="Dinheiro recebido (líquido de trocos)"
-                value={formatMoney(totals.cashCents)}
-              />
+              <Row label="Troco inicial" value={formatMoney(session.openingFloatCents)} />
+              {session.blindCount ? null : (
+                <Row
+                  label="Dinheiro recebido (líquido de trocos)"
+                  value={formatMoney(totals.cashCents)}
+                />
+              )}
               <Row label="Suprimentos" value={formatMoney(totals.suppliesCents)} />
-              <Row label="Sangrias" value={`−${formatMoney(totals.withdrawalsCents)}`} />
+              <Row
+                label="Sangrias"
+                value={
+                  totals.withdrawalsCents > 0
+                    ? `−${formatMoney(totals.withdrawalsCents)}`
+                    : formatMoney(0)
+                }
+              />
               {showExpected ? (
                 <Row
                   label="Dinheiro esperado"
@@ -199,20 +230,27 @@ function CashPage() {
                   strong
                 />
               ) : (
-                <Row label="Dinheiro esperado" value="Escondido até contar" />
+                <Row label="Dinheiro esperado" value="Escondido até contar no fecho" />
               )}
               <div className="border-t border-border pt-2" />
               <Row
                 label="Vendas"
                 value={`${totals.salesCount} · ${formatMoney(totals.salesCents)}`}
               />
-              {Object.entries(totals.byMethod).map(([method, cents]) => (
-                <Row
-                  key={method}
-                  label={paymentMethodLabels[method as PaymentMethod] ?? method}
-                  value={formatMoney(cents)}
-                />
-              ))}
+              {Object.entries(totals.byMethod)
+                .filter(([method]) => !(session.blindCount && method === "cash"))
+                .map(([method, cents]) => (
+                  <Row
+                    key={method}
+                    label={paymentMethodLabels[method as PaymentMethod] ?? method}
+                    value={formatMoney(cents)}
+                  />
+                ))}
+              {session.blindCount ? (
+                <p className="text-xs text-muted-foreground">
+                  Contagem às cegas: o dinheiro esperado só aparece no fecho, depois de contar.
+                </p>
+              ) : null}
             </dl>
           ) : (
             <p className="text-muted-foreground">Calculando…</p>
@@ -220,7 +258,15 @@ function CashPage() {
         </section>
 
         <section className="grid gap-2 sm:grid-cols-2">
-          <Button type="button" variant="outline" size="lg" onClick={() => setMovement("supply")}>
+          <Button
+            type="button"
+            variant="outline"
+            size="lg"
+            onClick={() => {
+              setError(null);
+              setMovement("supply");
+            }}
+          >
             <ArrowDownToLine aria-hidden="true" />
             Suprimento
           </Button>
@@ -228,7 +274,10 @@ function CashPage() {
             type="button"
             variant="outline"
             size="lg"
-            onClick={() => setMovement("withdrawal")}
+            onClick={() => {
+              setError(null);
+              setMovement("withdrawal");
+            }}
           >
             <ArrowUpFromLine aria-hidden="true" />
             Sangria
@@ -287,7 +336,7 @@ function CashPage() {
             Fechar caixa
           </Button>
         </div>
-      </main>
+      </div>
 
       <Dialog open={movement !== null} onOpenChange={(open) => !busy && !open && setMovement(null)}>
         <DialogContent className="max-w-md">
@@ -301,24 +350,23 @@ function CashPage() {
                 : "Sai dinheiro da caixa, por exemplo levar dinheiro para casa."}
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-1.5">
-            <Label htmlFor="mv-amount">Valor (€)</Label>
-            <Input
-              id="mv-amount"
-              inputMode="decimal"
-              value={amount}
-              onChange={(event) => setAmount(event.target.value)}
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="mv-reason">Motivo</Label>
-            <Input
-              id="mv-reason"
-              maxLength={200}
-              value={reason}
-              onChange={(event) => setReason(event.target.value)}
-            />
-          </div>
+          <MoneyField
+            id="mv-amount"
+            label="Valor (€)"
+            required
+            value={amount}
+            onValueChange={setAmount}
+            disabled={busy}
+          />
+          <TextField
+            id="mv-reason"
+            label="Motivo"
+            required
+            value={reason}
+            onValueChange={setReason}
+            maxLength={200}
+            disabled={busy}
+          />
           <FormError message={error} />
           <DialogFooter>
             <Button
@@ -344,18 +392,17 @@ function CashPage() {
               Conte o dinheiro que tem na caixa. Depois de fechada, a caixa não se altera.
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-1.5">
-            <Label htmlFor="close-counted">Dinheiro contado (€)</Label>
-            <Input
-              id="close-counted"
-              inputMode="decimal"
-              value={counted}
-              onChange={(event) => {
-                setCounted(event.target.value);
-                setRevealed(false);
-              }}
-            />
-          </div>
+          <MoneyField
+            id="close-counted"
+            label="Dinheiro contado (€)"
+            required
+            value={counted}
+            onValueChange={(next) => {
+              setCounted(next);
+              setRevealed(false);
+            }}
+            disabled={busy}
+          />
           {difference !== null && showExpected ? (
             <p
               className={

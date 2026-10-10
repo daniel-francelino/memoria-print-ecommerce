@@ -61,10 +61,16 @@ export const posSaleSchema = z.object({
 
 export const searchPosVariantsSchema = z.object({
   sessionId: id,
+  /** "Sob encomenda": every active variation, made to order included, instead of what can be sold now. */
+  orders: z.boolean().optional(),
   search: z.string().trim().max(80).optional(),
   categoryId: id.optional(),
   collectionId: id.optional(),
+  page: z.number().int().min(1).max(500).default(1),
+  pageSize: z.number().int().min(1).max(60).default(24),
 });
+
+export const posCatalogMenuSchema = z.object({ sessionId: id, orders: z.boolean().optional() });
 
 export const saleKeySchema = z.object({ key: z.string().min(8).max(80) });
 
@@ -95,4 +101,9 @@ export const posOrderSchema = z.object({
   payments: z.array(paymentLineSchema).max(6),
   /** One key per attempt: repeating the request returns the same order. */
   idempotencyKey: z.string().min(8).max(80),
+});
+
+export const posSessionHistorySchema = z.object({
+  page: z.number().int().min(1).default(1),
+  pageSize: z.number().int().min(1).max(50).default(20),
 });
