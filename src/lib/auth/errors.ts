@@ -191,6 +191,49 @@ const messages: Record<string, string> = {
   nothing_to_invoice: "Não há valor a faturar nesta compra: indique os preços das linhas.",
   tracking_locked:
     "A contagem de um item não muda depois de ter movimentos ou reservas, nem nos produtos acabados.",
+  setting_not_found: "Este grupo de configurações não existe.",
+  setting_invalid: "As configurações enviadas não são válidas.",
+  draft_changed:
+    "O conteúdo foi alterado enquanto você revisava a publicação. Revise novamente antes de publicar.",
+  nothing_to_publish: "Não há alterações por publicar: o site já mostra esta versão.",
+  release_not_found: "Versão não encontrada.",
+  release_is_current: "Esta versão já é a que está publicada.",
+  collection_not_found: "Coleção não encontrada.",
+  listing_not_eligible: "Só coleções e produtos ativos no ERP podem entrar no site.",
+  listing_image_invalid:
+    "Essa imagem não pode ser usada aqui: escolha uma imagem do produto (ou da coleção) no ERP.",
+  showcase_price_denied: "Sem permissão para mostrar ou esconder preços no site.",
+  listing_kind_invalid: "Tipo de item da vitrine inválido.",
+  page_not_found: "Página não encontrada.",
+  block_not_found: "Bloco não encontrado.",
+  block_invalid: "O conteúdo do bloco não é válido.",
+  site_pages_seo_check: "O SEO da página não é válido.",
+  redirect_invalid: "Redirecionamento inválido: confirme os dois endereços.",
+  redirect_reserved:
+    "Este endereço pertence ao próprio site (página inicial, catálogo, backoffice…) e não pode ser redirecionado.",
+  redirect_chain:
+    "Isto criaria uma cadeia ou um ciclo de redirecionamentos: o destino não pode ser outro endereço redirecionado.",
+  redirect_not_found: "Redirecionamento não encontrado.",
+  page_invalid: "Os dados da página não são válidos: confirme o endereço e o título.",
+  page_slug_taken:
+    "Este endereço já é usado por outra página ou por um redirecionamento. Escolha outro.",
+  page_limit: "Foi atingido o limite de 30 páginas novas.",
+  block_limit: "Cada página pode ter no máximo 20 blocos.",
+  fair_listing_invalid: "Os dados da feira para o site não são válidos.",
+  schedule_pending:
+    "Há uma publicação agendada. Cancele-a ou espere que entre no ar antes de publicar de novo.",
+  schedule_invalid: "Escolha uma data entre daqui a 5 minutos e os próximos 90 dias.",
+  schedule_not_found: "Esta publicação já não está agendada (entrou no ar ou foi cancelada).",
+  request_not_found: "Pedido não encontrado.",
+  request_invalid: "O pedido não é válido: confirme os campos.",
+  too_many_requests: "Recebemos muitos pedidos agora. Tente de novo daqui a pouco.",
+  site_redirects_from_path_key: "Já existe um redirecionamento para este endereço.",
+  media_not_published:
+    "Há imagens do site que ainda não estão no espaço público. Tente publicar de novo.",
+  media_in_use_on_site:
+    "Esta imagem ainda é usada pelo site (no conteúdo em edição ou na versão publicada).",
+  site_media_publications_version_id_fkey:
+    "Esta imagem está publicada no site: retire-a primeiro em Site › Imagens do site.",
   // Database constraints (matched by name in the error message)
   suppliers_name_uniq: "Já existe um fornecedor com este nome.",
   supplier_items_name_uniq: "Este fornecedor já tem um artigo com este nome.",

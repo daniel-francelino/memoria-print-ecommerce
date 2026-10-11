@@ -7,15 +7,25 @@ import {
   ClipboardList,
   Clapperboard,
   Contact,
+  CornerDownRight,
+  FileCode2,
+  FileText,
   Folders,
+  Globe,
   HandCoins,
   Images,
+  Inbox,
   KeyRound,
   Layers,
   Link2,
   LayoutDashboard,
+  LayoutGrid,
+  Rocket,
+  Search,
+  Settings2,
   Package,
   PackageSearch,
+  PanelsTopLeft,
   Receipt,
   Shapes,
   ShieldCheck,
@@ -162,14 +172,94 @@ export const navigation: NavSection[] = [
   },
 ];
 
+/** Paths of the Site space (CMS); see docs/cms-site.md. Everything else under /admin is the ERP. */
+export const inSiteSpace = (pathname: string) =>
+  pathname === "/admin/site" || pathname.startsWith("/admin/site/");
+
+/** Sidebar of the Site space. */
+export const siteNavigation: NavSection[] = [
+  {
+    items: [
+      { title: "Visão geral", icon: Globe, to: "/admin/site", exact: true, action: "site.view" },
+    ],
+  },
+  {
+    label: "Conteúdo",
+    items: [
+      { title: "Páginas", icon: FileText, to: "/admin/site/pages", action: "site.view" },
+      {
+        title: "Vitrine do catálogo",
+        icon: LayoutGrid,
+        to: "/admin/site/catalog",
+        action: "site.catalog",
+      },
+      { title: "Imagens do site", icon: Images, to: "/admin/site/media", action: "site.view" },
+      {
+        title: "Próximas feiras",
+        icon: CalendarDays,
+        to: "/admin/site/fairs",
+        action: "fairs.view",
+      },
+      {
+        title: "Navegação e rodapé",
+        icon: PanelsTopLeft,
+        to: "/admin/site/navigation",
+        action: "site.view",
+      },
+      { title: "SEO", icon: Search, to: "/admin/site/seo", action: "site.view" },
+      { title: "Configurações", icon: Settings2, to: "/admin/site/settings", action: "site.view" },
+    ],
+  },
+  {
+    label: "Contatos",
+    items: [
+      {
+        title: "Pedidos de personalizado",
+        icon: Inbox,
+        to: "/admin/site/requests",
+        action: "site.requests",
+      },
+    ],
+  },
+  {
+    label: "Publicação",
+    items: [
+      {
+        title: "Publicações",
+        icon: Rocket,
+        to: "/admin/site/publications",
+        action: "site.view",
+      },
+      {
+        title: "Redirecionamentos",
+        icon: CornerDownRight,
+        to: "/admin/site/redirects",
+        action: "site.view",
+      },
+      {
+        title: "Sitemap e robots",
+        icon: FileCode2,
+        to: "/admin/site/sitemap",
+        action: "site.view",
+      },
+    ],
+  },
+];
+
 const isVisible = (item: NavItem, auth: Pick<AuthState, "actions">): boolean => {
   if (item.children) return item.children.some((child) => isVisible(child, auth));
   return !item.action || can(auth, item.action);
 };
 
-/** Navigation the user may see: hides items without the action, and groups left empty. */
-export const visibleNavigation = (auth: Pick<AuthState, "actions">): NavSection[] =>
-  navigation
+/**
+ * Navigation the user may see in the space of `pathname`: hides items without the action, and
+ * groups left empty.
+ */
+export const visibleNavigation = (
+  auth: Pick<AuthState, "actions">,
+  pathname: string,
+): NavSection[] =>
+  (inSiteSpace(pathname) ? siteNavigation : navigation)
     .map((section) => ({
       ...section,
       items: section.items

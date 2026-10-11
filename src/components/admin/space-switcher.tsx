@@ -9,6 +9,8 @@ import { useAuth } from "@/lib/auth/use-auth";
 import type { FileRoutesByTo } from "@/routeTree.gen";
 import { cn } from "@/lib/utils";
 
+import { inSiteSpace } from "./nav-config";
+
 type Space = {
   key: string;
   title: string;
@@ -34,7 +36,8 @@ const spaces: Space[] = [
     icon: LayoutDashboard,
     tone: "bg-terracota text-primary-foreground",
     to: "/admin",
-    match: (pathname) => pathname.startsWith("/admin") && !inPos(pathname),
+    match: (pathname) =>
+      pathname.startsWith("/admin") && !inPos(pathname) && !inSiteSpace(pathname),
   },
   {
     key: "pos",
@@ -50,8 +53,9 @@ const spaces: Space[] = [
     title: "Site",
     icon: Globe,
     tone: "bg-cacto text-primary-foreground",
-    soon: true,
-    match: () => false,
+    to: "/admin/site",
+    action: "site.view",
+    match: inSiteSpace,
   },
 ];
 

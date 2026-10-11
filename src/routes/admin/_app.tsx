@@ -57,8 +57,13 @@ function AdminLayout() {
   useSessionWatch();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
 
-  // The point of sale is a full-screen space: no sidebar or top bar, only its own header.
-  if (pathname === "/admin/pos" || pathname.startsWith("/admin/pos/")) {
+  // The point of sale is a full-screen space: no sidebar or top bar, only its own header. The site
+  // preview is full screen too: it shows the public site, not the backoffice.
+  if (
+    pathname === "/admin/pos" ||
+    pathname.startsWith("/admin/pos/") ||
+    pathname.startsWith("/admin/site/preview/")
+  ) {
     return (
       <>
         <main id="main-content" tabIndex={-1} className="outline-none">

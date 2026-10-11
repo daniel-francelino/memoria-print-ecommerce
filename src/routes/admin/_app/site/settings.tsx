@@ -1,0 +1,435 @@
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+
+import { EmptyState } from "@/components/admin/empty-state";
+import { SelectField, TextField } from "@/components/admin/form-fields";
+import { PageHeader } from "@/components/admin/page-header";
+import { PageSkeleton } from "@/components/admin/skeletons";
+import { PublishButton } from "@/components/cms/publish-dialog";
+import { SettingFormCard } from "@/components/cms/setting-form";
+import type { SettingsTab } from "@/lib/site/locations";
+import { TranslatableField } from "@/components/cms/translatable-field";
+import { translatableErrors, useSettingForm } from "@/hooks/use-setting-form";
+import { Checkbox } from "@/components/ui/checkbox";
+import { DatePickerField } from "@/components/ui/date-picker-field";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { can } from "@/lib/auth/actions";
+import { requireAction } from "@/lib/auth/guards";
+import { adminHead } from "@/lib/auth/head";
+import { maskEmail } from "@/lib/format";
+import { LANGUAGE_LABELS } from "@/lib/language";
+import { getSiteSettings } from "@/lib/site/site.functions";
+import {
+  SUPPORTED_LANGUAGES,
+  type Language,
+  type SettingRecord,
+  type Translatable,
+} from "@/lib/site/types";
+
+const TABS: { value: SettingsTab; label: string }[] = [
+  { value: "contacts", label: "Contatos e redes" },
+  { value: "languages", label: "Idiomas" },
+  { value: "messages", label: "Mensagens" },
+  { value: "announcement", label: "Aviso" },
+];
+
+export const Route = createFileRoute("/admin/_app/site/settings")({
+  head: adminHead("Configurações do site"),
+  validateSearch: (search: Record<string, unknown>): { tab?: SettingsTab | undefined } => {
+    const tab = TABS.find((item) => item.value === search["tab"])?.value;
+    return tab ? { tab } : {};
+  },
+  beforeLoad: ({ context }) => requireAction(context, "site.view"),
+  loader: () => getSiteSettings(),
+  pendingComponent: () => <PageSkeleton rows={3} />,
+  component: SiteSettingsPage,
+});
+
+function SiteSettingsPage() {
+  const result = Route.useLoaderData();
+  const { auth } = Route.useRouteContext();
+  const { tab = "contacts" } = Route.useSearch();
+  const navigate = useNavigate({ from: Route.fullPath });
+  const canEdit = can(auth, "site.settings");
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="Configurações"
+        description="Contatos, redes, idiomas, mensagens do WhatsApp e faixa de aviso do site."
+        breadcrumbs={[{ label: "Site", to: "/admin/site" }, { label: "Configurações" }]}
+        actions={<PublishButton />}
+      />
+
+      {!result.ok ? (
+        <EmptyState
+          title="Não foi possível carregar as configurações"
+          description={result.message}
+        />
+      ) : (
+        <Tabs
+          value={tab}
+          onValueChange={(value) =>
+            void navigate({ search: { tab: value as SettingsTab }, replace: true })
+          }
+        >
+          <TabsList className="h-auto flex-wrap justify-start">
+            {TABS.map((item) => (
+              <TabsTrigger key={item.value} value={item.value}>
+                {item.label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+
+          <TabsContent value="contacts" className="mt-4 space-y-6">
+            <ContactsForm
+              key={result.settings.contacts.version}
+              record={result.settings.contacts}
+              canEdit={canEdit}
+            />
+            <SocialForm
+              key={result.settings.social.version}
+              record={result.settings.social}
+              canEdit={canEdit}
+            />
+          </TabsContent>
+          <TabsContent value="languages" className="mt-4">
+            <LanguagesForm
+              key={result.settings.languages.version}
+              record={result.settings.languages}
+              canEdit={canEdit}
+            />
+          </TabsContent>
+          <TabsContent value="messages" className="mt-4">
+            <MessagesForm
+              key={result.settings.message_templates.version}
+              record={result.settings.message_templates}
+              active={result.settings.languages.value.active}
+              canEdit={canEdit}
+            />
+          </TabsContent>
+          <TabsContent value="announcement" className="mt-4">
+            <AnnouncementForm
+              key={result.settings.announcement.version}
+              record={result.settings.announcement}
+              active={result.settings.languages.value.active}
+              canEdit={canEdit}
+            />
+          </TabsContent>
+        </Tabs>
+      )}
+    </div>
+  );
+}
+
+function ContactsForm({
+  record,
+  canEdit,
+}: {
+  record: SettingRecord<"contacts">;
+  canEdit: boolean;
+}) {
+  const form = useSettingForm(record);
+  const disabled = !canEdit || form.busy;
+  return (
+    <SettingFormCard
+      form={form}
+      title="Contatos"
+      description="Usados nos botões de WhatsApp e email e nos endereços do site."
+      canEdit={canEdit}
+    >
+      <div className="grid gap-4 sm:grid-cols-2">
+        <TextField
+          id="whatsapp"
+          label="WhatsApp"
+          required
+          inputMode="numeric"
+          hint="Somente números, com o código do país (ex.: 351912345678)."
+          value={form.value.whatsapp}
+          onValueChange={(whatsapp) => form.update({ whatsapp: whatsapp.replace(/\D/g, "") })}
+          maxLength={15}
+          error={form.errors["whatsapp"]}
+          disabled={disabled}
+        />
+        <TextField
+          id="email"
+          label="Email"
+          required
+          type="email"
+          value={form.value.email}
+          onValueChange={(email) => form.update({ email: maskEmail(email) })}
+          maxLength={120}
+          error={form.errors["email"]}
+          disabled={disabled}
+        />
+        <div className="sm:col-span-2">
+          <TextField
+            id="siteUrl"
+            label="Endereço do site"
+            required
+            hint="Usado nos endereços canônicos e nos compartilhamentos (ex.: https://memoriaprint.pt)."
+            value={form.value.siteUrl}
+            onValueChange={(siteUrl) => form.update({ siteUrl: siteUrl.trim() })}
+            maxLength={200}
+            error={form.errors["siteUrl"]}
+            disabled={disabled}
+          />
+        </div>
+      </div>
+    </SettingFormCard>
+  );
+}
+
+const SOCIAL_FIELDS = [
+  { key: "instagram", label: "Instagram", placeholder: "https://www.instagram.com/…" },
+  { key: "pinterest", label: "Pinterest", placeholder: "https://www.pinterest.com/…" },
+  { key: "tiktok", label: "TikTok", placeholder: "https://www.tiktok.com/@…" },
+] as const;
+
+function SocialForm({ record, canEdit }: { record: SettingRecord<"social">; canEdit: boolean }) {
+  const form = useSettingForm(record);
+  const disabled = !canEdit || form.busy;
+  return (
+    <SettingFormCard
+      form={form}
+      title="Redes sociais"
+      description="Deixe em branco as redes que a marca não usa: não aparecem no site."
+      canEdit={canEdit}
+    >
+      <div className="grid gap-4">
+        {SOCIAL_FIELDS.map((field) => (
+          <TextField
+            key={field.key}
+            id={field.key}
+            label={field.label}
+            placeholder={field.placeholder}
+            value={form.value[field.key]}
+            onValueChange={(text) => form.update({ [field.key]: text.trim() })}
+            maxLength={200}
+            error={form.errors[field.key]}
+            disabled={disabled}
+          />
+        ))}
+      </div>
+    </SettingFormCard>
+  );
+}
+
+function LanguagesForm({
+  record,
+  canEdit,
+}: {
+  record: SettingRecord<"languages">;
+  canEdit: boolean;
+}) {
+  const form = useSettingForm(record);
+  const disabled = !canEdit || form.busy;
+  const { active, fallback } = form.value;
+
+  const toggle = (lang: Language, on: boolean) => {
+    const next = SUPPORTED_LANGUAGES.filter((item) => (item === lang ? on : active.includes(item)));
+    form.update({ active: next, fallback: next.includes(fallback) ? fallback : "pt" });
+  };
+
+  return (
+    <SettingFormCard
+      form={form}
+      title="Idiomas"
+      description="O português é a língua de referência e está sempre ativo. Desativar um idioma não apaga os textos já escritos."
+      canEdit={canEdit}
+    >
+      <fieldset className="space-y-3">
+        <legend className="text-sm font-medium text-foreground">Idiomas do site</legend>
+        {SUPPORTED_LANGUAGES.map((lang) => (
+          <div key={lang} className="flex min-h-11 items-center gap-3">
+            <Checkbox
+              id={`lang-${lang}`}
+              checked={active.includes(lang)}
+              disabled={disabled || lang === "pt"}
+              onCheckedChange={(checked) => toggle(lang, checked === true)}
+            />
+            <Label htmlFor={`lang-${lang}`} className="font-normal">
+              {LANGUAGE_LABELS[lang]}
+              {lang === "pt" ? (
+                <span className="ml-2 text-xs text-muted-foreground">(referência)</span>
+              ) : null}
+            </Label>
+          </div>
+        ))}
+        {form.errors["active"] ? (
+          <p className="text-xs text-destructive">{form.errors["active"]}</p>
+        ) : null}
+      </fieldset>
+
+      <div className="max-w-xs">
+        <SelectField
+          id="fallback"
+          label="Idioma alternativo"
+          tip={{
+            label: "O que é o idioma alternativo",
+            content:
+              "Idioma mostrado a quem visita com o navegador em um idioma que o site não oferece.",
+          }}
+          value={fallback}
+          onValueChange={(value) => form.update({ fallback: value as Language })}
+          options={active.map((lang) => ({ value: lang, label: LANGUAGE_LABELS[lang] }))}
+          error={form.errors["fallback"]}
+          disabled={disabled}
+        />
+      </div>
+
+      <div className="space-y-1.5">
+        <div className="flex min-h-11 items-center gap-3">
+          <Switch
+            id="lang-in-url"
+            checked={form.value.inUrl ?? false}
+            disabled={disabled}
+            onCheckedChange={(inUrl) => form.update({ inUrl })}
+          />
+          <Label htmlFor="lang-in-url" className="font-normal">
+            Idioma no endereço (/pt, /en, /es)
+          </Label>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          Cada idioma passa a ter o seu endereço, e o sitemap indica aos buscadores as versões de
+          cada página (hreflang). Só tem efeito depois da integração com o site, que tem de servir
+          esses endereços.
+        </p>
+      </div>
+    </SettingFormCard>
+  );
+}
+
+const MESSAGE_FIELDS = [
+  {
+    key: "generic",
+    label: "Mensagem geral",
+    hint: "Botões de contato do site.",
+  },
+  {
+    key: "custom",
+    label: "Print personalizado",
+    hint: "Convite para encomendar um print personalizado.",
+  },
+  {
+    key: "perPrint",
+    label: "Quero este print",
+    hint: "Cartão de cada print. Use {{print}} onde deve aparecer o nome do print.",
+  },
+] as const;
+
+function MessagesForm({
+  record,
+  active,
+  canEdit,
+}: {
+  record: SettingRecord<"message_templates">;
+  active: Language[];
+  canEdit: boolean;
+}) {
+  const form = useSettingForm(record);
+  const disabled = !canEdit || form.busy;
+  const change = (key: (typeof MESSAGE_FIELDS)[number]["key"]) => (lang: Language, text: string) =>
+    form.update({ [key]: { ...form.value[key], [lang]: text } });
+
+  return (
+    <SettingFormCard
+      form={form}
+      title="Mensagens do WhatsApp"
+      description="Texto que já vem escrito quando alguém abre o WhatsApp a partir do site. Variáveis possíveis: {{print}} e {{collection}}."
+      canEdit={canEdit}
+    >
+      <div className="space-y-8">
+        {MESSAGE_FIELDS.map((field) => (
+          <TranslatableField
+            key={field.key}
+            id={field.key}
+            label={field.label}
+            hint={field.hint}
+            required
+            rows={2}
+            maxLength={300}
+            value={form.value[field.key]}
+            onChange={change(field.key)}
+            activeLanguages={active}
+            errors={translatableErrors(form.errors, field.key)}
+            disabled={disabled}
+          />
+        ))}
+      </div>
+    </SettingFormCard>
+  );
+}
+
+function AnnouncementForm({
+  record,
+  active,
+  canEdit,
+}: {
+  record: SettingRecord<"announcement">;
+  active: Language[];
+  canEdit: boolean;
+}) {
+  const form = useSettingForm(record);
+  const disabled = !canEdit || form.busy;
+  const setText = (lang: Language, text: string) =>
+    form.update({ text: { ...form.value.text, [lang]: text } as Translatable });
+
+  return (
+    <SettingFormCard
+      form={form}
+      title="Faixa de aviso"
+      description="Uma frase curta no topo do site, por exemplo «Estaremos na feira X este sábado». Só aparece quando está ativada e dentro das datas."
+      canEdit={canEdit}
+    >
+      <div className="flex min-h-11 items-center gap-3">
+        <Switch
+          id="announcement-enabled"
+          checked={form.value.enabled}
+          disabled={disabled}
+          onCheckedChange={(enabled) => form.update({ enabled })}
+        />
+        <Label htmlFor="announcement-enabled" className="font-normal">
+          {form.value.enabled ? "Ativada" : "Desativada"}
+        </Label>
+      </div>
+
+      <TranslatableField
+        id="text"
+        label="Texto do aviso"
+        required={form.value.enabled}
+        rows={2}
+        maxLength={140}
+        value={form.value.text}
+        onChange={setText}
+        activeLanguages={active}
+        errors={translatableErrors(form.errors, "text")}
+        disabled={disabled}
+      />
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <DatePickerField
+          id="startsOn"
+          label="Mostrar a partir de"
+          hint="Em branco: a partir da publicação."
+          value={form.value.startsOn ?? ""}
+          onChange={(value) => form.update({ startsOn: value || null })}
+          error={form.errors["startsOn"]}
+          disabled={disabled}
+          clearable
+        />
+        <DatePickerField
+          id="endsOn"
+          label="Mostrar até"
+          hint="Em branco: sem data de fim."
+          value={form.value.endsOn ?? ""}
+          onChange={(value) => form.update({ endsOn: value || null })}
+          error={form.errors["endsOn"]}
+          disabled={disabled}
+          clearable
+        />
+      </div>
+    </SettingFormCard>
+  );
+}

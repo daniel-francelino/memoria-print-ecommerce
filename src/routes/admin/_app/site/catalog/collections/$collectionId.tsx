@@ -1,0 +1,366 @@
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
+import { ExternalLink } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+
+import { EmptyState } from "@/components/admin/empty-state";
+import { PageHeader } from "@/components/admin/page-header";
+import { PageSkeleton } from "@/components/admin/skeletons";
+import { ImageChoices } from "@/components/cms/image-choices";
+import { PublishButton } from "@/components/cms/publish-dialog";
+import { SettingFormCard } from "@/components/cms/setting-form";
+import {
+  AccentDot,
+  ListingStatus,
+  OrderButtons,
+  ShowcaseProductItem,
+} from "@/components/cms/showcase-parts";
+import { TranslatableField } from "@/components/cms/translatable-field";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { translatableErrors, useCmsForm } from "@/hooks/use-setting-form";
+import { requireAction } from "@/lib/auth/guards";
+import { adminHead } from "@/lib/auth/head";
+import { formatDate } from "@/lib/format";
+import { moveId } from "@/lib/site/order";
+import { saveCollectionListingSchema } from "@/lib/site/schemas";
+import { collectionMissing } from "@/lib/site/showcase-rules";
+import {
+  getShowcaseCollection,
+  reorderListings,
+  saveCollectionListing,
+  type CoverChoice,
+} from "@/lib/site/showcase.functions";
+import { getSiteSettings } from "@/lib/site/site.functions";
+import {
+  ACCENTS,
+  accentLabels,
+  missingLabel,
+  type Accent,
+  type Language,
+  type ShowcaseCollection,
+  type ShowcaseProductRow,
+} from "@/lib/site/types";
+
+export const Route = createFileRoute("/admin/_app/site/catalog/collections/$collectionId")({
+  head: adminHead("Coleção na vitrine"),
+  beforeLoad: ({ context }) => requireAction(context, "site.catalog"),
+  loader: async ({ params }) => {
+    const [result, settings] = await Promise.all([
+      getShowcaseCollection({ data: { id: params.collectionId } }),
+      getSiteSettings(),
+    ]);
+    return { result, settings };
+  },
+  pendingComponent: () => <PageSkeleton rows={3} />,
+  component: CollectionShowcasePage,
+});
+
+const statusLabels: Record<ShowcaseCollection["status"], string> = {
+  draft: "Rascunho",
+  active: "Ativa",
+  archived: "Arquivada",
+};
+
+const formSchema = saveCollectionListingSchema.omit({ collectionId: true, version: true });
+const NO_ACCENT = "none";
+
+function CollectionShowcasePage() {
+  const { result, settings } = Route.useLoaderData();
+  const active: Language[] = settings.ok ? settings.settings.languages.value.active : ["pt"];
+
+  if (!result.ok) {
+    return (
+      <div className="space-y-6">
+        <PageHeader
+          title="Coleção na vitrine"
+          breadcrumbs={[
+            { label: "Site", to: "/admin/site" },
+            { label: "Vitrine do catálogo", to: "/admin/site/catalog" },
+            { label: "Coleção" },
+          ]}
+        />
+        <EmptyState title="Não foi possível abrir a coleção" description={result.message} />
+      </div>
+    );
+  }
+
+  const { collection, products, covers } = result;
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title={collection.name}
+        description="Como a coleção aparece no site. Nome, endereço e estado vêm do ERP."
+        breadcrumbs={[
+          { label: "Site", to: "/admin/site" },
+          { label: "Vitrine do catálogo", to: "/admin/site/catalog" },
+          { label: collection.name },
+        ]}
+        actions={<PublishButton />}
+      />
+
+      <ErpSummary collection={collection} />
+
+      <CollectionForm
+        key={collection.version}
+        collection={collection}
+        covers={covers}
+        active={active}
+      />
+
+      <CollectionProducts products={products} />
+    </div>
+  );
+}
+
+function ErpSummary({ collection }: { collection: ShowcaseCollection }) {
+  return (
+    <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="font-display text-lg text-foreground">No ERP</h2>
+        <Button asChild variant="outline" size="sm">
+          <Link to="/admin/collections/$collectionId" params={{ collectionId: collection.id }}>
+            <ExternalLink aria-hidden />
+            Editar no ERP
+          </Link>
+        </Button>
+      </div>
+      <dl className="grid gap-3 text-sm sm:grid-cols-3">
+        <div>
+          <dt className="text-muted-foreground">Estado</dt>
+          <dd className="text-foreground">{statusLabels[collection.status]}</dd>
+        </div>
+        <div>
+          <dt className="text-muted-foreground">Endereço</dt>
+          <dd className="truncate text-foreground">{collection.slug}</dd>
+        </div>
+        <div>
+          <dt className="text-muted-foreground">Lançamento</dt>
+          <dd className="text-foreground">
+            {collection.launchDate ? formatDate(collection.launchDate) : "—"}
+          </dd>
+        </div>
+      </dl>
+      <ListingStatus
+        published={collection.published}
+        active={collection.status === "active"}
+        missing={collection.missing}
+        featured={collection.featured}
+      />
+      {collection.status !== "active" ? (
+        <p className="text-sm text-argila">
+          Esta coleção não está ativa no ERP: só pode sair do site, não entrar.
+        </p>
+      ) : null}
+    </section>
+  );
+}
+
+function CollectionForm({
+  collection,
+  covers,
+  active,
+}: {
+  collection: ShowcaseCollection;
+  covers: CoverChoice[];
+  active: Language[];
+}) {
+  const form = useCmsForm({
+    initial: {
+      published: collection.published,
+      featured: collection.featured,
+      accent: collection.accent,
+      description: collection.descriptionRaw,
+      coverVersionId: collection.coverCustom ? collection.coverVersionId : null,
+    },
+    schema: formSchema,
+    save: (value) =>
+      saveCollectionListing({
+        data: { ...value, collectionId: collection.id, version: collection.version },
+      }),
+  });
+  const disabled = form.busy;
+  const canTurnOn = collection.status === "active" || collection.published;
+  const erpCover = covers.find((choice) => choice.source === "Capa no ERP") ?? null;
+  const hasCover = form.value.coverVersionId
+    ? covers.some((choice) => choice.versionId === form.value.coverVersionId)
+    : Boolean(erpCover);
+  const missing = collectionMissing(
+    form.value.description,
+    { description: collection.erpDescription, hasCover },
+    active,
+  );
+
+  return (
+    <SettingFormCard
+      form={form}
+      title="No site"
+      description="Textos e aparência da coleção no site, por idioma."
+      canEdit
+    >
+      <div className="flex flex-wrap gap-x-8 gap-y-2">
+        <div className="flex min-h-11 items-center gap-3">
+          <Switch
+            id="published"
+            checked={form.value.published}
+            disabled={disabled || (!form.value.published && !canTurnOn)}
+            onCheckedChange={(published) => form.update({ published })}
+          />
+          <Label htmlFor="published" className="font-normal">
+            Mostrar no site
+          </Label>
+        </div>
+        <div className="flex min-h-11 items-center gap-3">
+          <Switch
+            id="featured"
+            checked={form.value.featured}
+            disabled={disabled}
+            onCheckedChange={(featured) => form.update({ featured })}
+          />
+          <Label htmlFor="featured" className="font-normal">
+            Destaque na página inicial
+          </Label>
+        </div>
+      </div>
+
+      <div className="max-w-xs space-y-1.5">
+        <Label htmlFor="accent">Cor de destaque</Label>
+        <Select
+          value={form.value.accent ?? NO_ACCENT}
+          disabled={disabled}
+          onValueChange={(value) =>
+            form.update({ accent: value === NO_ACCENT ? null : (value as Accent) })
+          }
+        >
+          <SelectTrigger id="accent">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={NO_ACCENT}>Sem cor de destaque</SelectItem>
+            {ACCENTS.map((accent) => (
+              <SelectItem key={accent} value={accent}>
+                <span className="flex items-center gap-2">
+                  <AccentDot accent={accent} />
+                  {accentLabels[accent]}
+                </span>
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <p className="text-xs text-muted-foreground">Só as cores da paleta da marca.</p>
+      </div>
+
+      <TranslatableField
+        id="description"
+        label="Descrição pública"
+        hint="Em branco em português: usa a descrição do ERP."
+        rows={3}
+        maxLength={600}
+        value={form.value.description}
+        placeholders={collection.erpDescription ? { pt: collection.erpDescription } : {}}
+        onChange={(lang, text) =>
+          form.update({ description: { ...form.value.description, [lang]: text } })
+        }
+        activeLanguages={active}
+        errors={translatableErrors(form.errors, "description")}
+        disabled={disabled}
+      />
+
+      <ImageChoices
+        label="Capa"
+        hint="A capa do ERP ou uma imagem de um dos produtos da coleção."
+        value={form.value.coverVersionId}
+        onChange={(coverVersionId) => form.update({ coverVersionId })}
+        defaultOption={{
+          label: "Capa do ERP",
+          picture: erpCover,
+          emptyText: "A coleção não tem capa no ERP",
+        }}
+        choices={covers.filter((choice) => choice !== erpCover)}
+        error={form.errors["coverVersionId"]}
+        disabled={disabled}
+      />
+
+      <p
+        className={
+          missing.length > 0
+            ? "rounded-xl bg-destructive/5 px-3 py-2 text-sm text-destructive"
+            : "rounded-xl bg-cacto/10 px-3 py-2 text-sm text-foreground"
+        }
+      >
+        {missing.length > 0
+          ? `Para poder ser publicada falta: ${missing.map(missingLabel).join(", ")}.`
+          : "Completa em todos os idiomas ativos."}
+      </p>
+    </SettingFormCard>
+  );
+}
+
+/** Products of the collection, in the order of the site (those on the site first). */
+function CollectionProducts({ products }: { products: ShowcaseProductRow[] }) {
+  const router = useRouter();
+  const [moving, setMoving] = useState(false);
+  const onSite = products
+    .filter((row) => row.published)
+    .sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name, "pt"));
+  const others = products.filter((row) => !row.published);
+  const ids = onSite.map((row) => row.id);
+  const refresh = () => router.invalidate();
+
+  async function move(id: string, direction: -1 | 1) {
+    setMoving(true);
+    try {
+      const result = await reorderListings({
+        data: { kind: "product", ids: moveId(ids, id, direction) },
+      });
+      if (!result.ok) toast.error(result.message);
+      await refresh();
+    } catch {
+      toast.error("Não foi possível salvar a nova ordem. Tente novamente.");
+    } finally {
+      setMoving(false);
+    }
+  }
+
+  return (
+    <section className="space-y-3">
+      <h2 className="font-display text-xl text-foreground">Produtos da coleção</h2>
+      {products.length === 0 ? (
+        <EmptyState
+          title="Sem produtos ativos"
+          description="Os produtos ativos desta coleção no ERP aparecem aqui."
+        />
+      ) : (
+        <ul className="space-y-3">
+          {[...onSite, ...others].map((row) => (
+            <ShowcaseProductItem
+              key={row.id}
+              row={row}
+              showCollection={false}
+              onChanged={refresh}
+              order={
+                row.published ? (
+                  <OrderButtons
+                    label={row.title.pt || row.name}
+                    first={ids[0] === row.id}
+                    last={ids[ids.length - 1] === row.id}
+                    disabled={moving}
+                    onMove={(direction) => void move(row.id, direction)}
+                  />
+                ) : null
+              }
+            />
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}

@@ -158,3 +158,15 @@ Variáveis (só no servidor): `STORAGE_PROVIDER=r2`, `R2_ENDPOINT` (ou `R2_ACCOU
 ### Ainda por fazer (fora do código)
 
 Criar o bucket privado e o token S3, configurar o CORS, copiar os ficheiros existentes com as mesmas chaves, ensaiar com `STORAGE_PROVIDER=r2` e só então trocar em produção.
+
+
+## Espaço público do site
+
+O CMS publica as cópias para a web das imagens que o site usa ([Espaços e gestão do site](cms-site.md), fase 4). Com o R2 isto exige um **segundo bucket, público**, separado do `media` (que continua privado):
+
+1. Criar o bucket (por exemplo `memoria-print-site`) na mesma conta.
+2. Dar ao token S3 já usado acesso «Object Read & Write» também a este bucket.
+3. Em Settings → Custom Domains, ligar um domínio (por exemplo `media.memoriaprint.pt`). Não usar o endereço `r2.dev` em produção.
+4. Configurar no servidor `R2_PUBLIC_BUCKET` e `SITE_MEDIA_BASE_URL` (`https://…`, sem barra no fim).
+
+Os ficheiros têm nome pelo conteúdo e `Cache-Control: public, max-age=31536000, immutable`. Não precisa de CORS (são lidos por `<img>`). Com o Supabase Storage, a migração `20261009001000_site_media.sql` cria o bucket público `site-media` e nada mais é preciso.
