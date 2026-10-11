@@ -31,6 +31,13 @@ export const customerFormSchema = z.object({
       .trim()
       .regex(/^[A-Z]{2}$/),
   ),
+  /** Instagram handle without the `@`. */
+  instagram: optional(
+    z
+      .string()
+      .trim()
+      .regex(/^[A-Za-z0-9._]{1,30}$/, "Instagram inválido. Use só letras, números, ponto e _."),
+  ),
   /** Birthday as `aaaa-mm-dd`; not in the future, not before 1900. */
   birthDate: optional(
     z

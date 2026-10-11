@@ -62,7 +62,7 @@ const messages: Record<string, string> = {
   due_date_required: "Indique o prazo prometido antes de confirmar.",
   responsible_required: "Indique o responsável antes de confirmar.",
   terms_required: "Indique as condições de pagamento antes de confirmar.",
-  contact_required: "Uma encomenda personalizada precisa de um email ou celular do cliente.",
+  contact_required: "Uma encomenda personalizada precisa de um email, celular ou Instagram do cliente.",
   address_required:
     "Para envio, o cliente precisa de endereço completa (rua, código postal, localidade e país).",
   order_price_required: "Todas as linhas precisam de um valor superior a zero.",
@@ -74,6 +74,7 @@ const messages: Record<string, string> = {
   reason_required: "Indique o motivo.",
   fulfillment_invalid: "Quantidades inválidas: só se entrega o que está preparado.",
   customers_email_check: "O email não é válido.",
+  customers_instagram_check: "O Instagram não é válido. Use só letras, números, ponto e _.",
   customers_phone_check: "O celular não é válido. Use apenas números, espaços, + ( ) . / -",
   option_invalid:
     "As opções escolhidas não são válidas: use uma opção ativa por atributo, da categoria do produto.",

@@ -27,6 +27,8 @@ export type Customer = {
   phone: string | null;
   /** ISO code of the phone's country (`PT`, `BR`); `null` for numbers saved without one. */
   phoneCountry: string | null;
+  /** Instagram handle without the `@`. */
+  instagram: string | null;
   /** Birthday as `aaaa-mm-dd`. */
   birthDate: string | null;
   address: Address;
@@ -40,7 +42,7 @@ export type Customer = {
 
 export type CustomerListItem = Pick<
   Customer,
-  "id" | "name" | "email" | "phone" | "status" | "sourceName" | "createdAt"
+  "id" | "name" | "email" | "phone" | "instagram" | "status" | "sourceName" | "createdAt"
 >;
 
 export type CustomerMatch = {

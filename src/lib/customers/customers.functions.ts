@@ -24,7 +24,7 @@ import { ALL } from "@/lib/enums";
 import { CustomerStatus } from "./types";
 
 const COLUMNS =
-  "id, name, email, phone, phone_country, birth_date, address_recipient, address_line1, address_line2, postal_code, city, country, source_id, source_ref, notes, status, created_at, customer_sources(name)";
+  "id, name, email, phone, phone_country, instagram, birth_date, address_recipient, address_line1, address_line2, postal_code, city, country, source_id, source_ref, notes, status, created_at, customer_sources(name)";
 
 const sourceName = (value: unknown) =>
   ((Array.isArray(value) ? value[0] : value) as { name: string } | null)?.name ?? null;
@@ -35,6 +35,7 @@ const toCustomer = (row: Record<string, unknown>): Customer => ({
   email: row["email"] as string | null,
   phone: row["phone"] as string | null,
   phoneCountry: row["phone_country"] as string | null,
+  instagram: row["instagram"] as string | null,
   birthDate: row["birth_date"] as string | null,
   address: {
     recipient: (row["address_recipient"] as string | null) ?? "",
@@ -61,7 +62,7 @@ export const listCustomers = createServerFn({ method: "GET" })
     const [from, to] = rangeOf(data.page, data.pageSize);
     let query = caller.supabase
       .from("customers")
-      .select("id, name, email, phone, status, created_at, customer_sources(name)", {
+      .select("id, name, email, phone, instagram, status, created_at, customer_sources(name)", {
         count: "exact",
       })
       .order("name")
@@ -75,7 +76,7 @@ export const listCustomers = createServerFn({ method: "GET" })
     const search = cleanSearch(data.search);
     if (search) {
       const digits = search.replace(/\D/g, "");
-      const parts = [`name.ilike.%${search}%`, `email.ilike.%${search}%`];
+      const parts = [`name.ilike.%${search}%`, `email.ilike.%${search}%`, `instagram.ilike.%${search}%`];
       if (digits.length >= 3) parts.push(`phone_norm.ilike.%${digits}%`);
       query = query.or(parts.join(","));
     }
@@ -91,6 +92,7 @@ export const listCustomers = createServerFn({ method: "GET" })
         name: row.name as string,
         email: row.email as string | null,
         phone: row.phone as string | null,
+        instagram: row.instagram as string | null,
         status: row.status as CustomerStatus,
         sourceName: sourceName(row.customer_sources),
         createdAt: row.created_at as string,
@@ -164,6 +166,7 @@ const toRow = (data: {
   email?: string | undefined;
   phone?: string | undefined;
   phoneCountry?: string | undefined;
+  instagram?: string | undefined;
   birthDate?: string | undefined;
   addressRecipient?: string | undefined;
   addressLine1?: string | undefined;
@@ -180,6 +183,7 @@ const toRow = (data: {
   phone: data.phone ?? null,
   // A country only goes with a number.
   phone_country: data.phone ? (data.phoneCountry ?? null) : null,
+  instagram: data.instagram ?? null,
   birth_date: data.birthDate ?? null,
   address_recipient: data.addressRecipient ?? null,
   address_line1: data.addressLine1 ?? null,

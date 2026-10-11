@@ -21,7 +21,7 @@ import {
 } from "@/lib/customers/customers.functions";
 import { customerFormSchema } from "@/lib/customers/schemas";
 import type { Customer, CustomerMatch, CustomerSource } from "@/lib/customers/types";
-import { maskEmail } from "@/lib/format";
+import { maskEmail, maskInstagram } from "@/lib/format";
 import { splitPhone } from "@/lib/phone";
 
 import { DuplicateDialog } from "./duplicate-dialog";
@@ -61,6 +61,7 @@ export function CustomerForm({
   // The number is kept in the international format; older numbers are read with their country.
   const [initialPhone] = useState(() => splitPhone(customer?.phone, customer?.phoneCountry));
   const [phone, setPhone] = useState(initialPhone.phone);
+  const [instagram, setInstagram] = useState(customer?.instagram ?? "");
   const [birthDate, setBirthDate] = useState(customer?.birthDate ?? "");
   const [phoneCountry, setPhoneCountry] = useState<string>(initialPhone.country);
   const [recipient, setRecipient] = useState(customer?.address.recipient ?? "");
@@ -88,6 +89,7 @@ export function CustomerForm({
     email,
     phone,
     phone ? phoneCountry : "",
+    instagram,
     birthDate,
     recipient,
     line1,
@@ -106,6 +108,7 @@ export function CustomerForm({
     customer?.email,
     initialPhone.phone,
     initialPhone.phone ? initialPhone.country : "",
+    customer?.instagram,
     customer?.birthDate,
     customer?.address.recipient,
     customer?.address.line1,
@@ -119,7 +122,7 @@ export function CustomerForm({
   ]
     .map((value) => (value ?? "").trim())
     .join("\u0000");
-  const dirty = customer ? current !== initial : name.trim() !== "" || email !== "" || phone !== "";
+  const dirty = customer ? current !== initial : name.trim() !== "" || email !== "" || phone !== "" || instagram !== "";
   useUnsavedChanges(dirty);
   useEffect(() => {
     onStateChange?.({ dirty, busy: form.busy });
@@ -130,6 +133,7 @@ export function CustomerForm({
     email,
     phone,
     phoneCountry: phone ? phoneCountry : "",
+    instagram,
     birthDate,
     addressRecipient: recipient,
     addressLine1: line1,
@@ -301,6 +305,20 @@ export function CustomerForm({
                 setPhone(next.phone);
                 setPhoneCountry(next.country);
               }}
+            />
+            <TextField
+              id="customer-instagram"
+              label="Instagram"
+              error={form.errors["instagram"]}
+              value={instagram}
+              placeholder="usuario"
+              autoComplete="off"
+              tip={{
+                label: "Sobre o Instagram",
+                content:
+                  "O usuário, sem o @. Serve de contato quando a encomenda chega pelo Instagram e o cliente não tem email ou celular.",
+              }}
+              onValueChange={(value) => setInstagram(maskInstagram(value))}
             />
             <DatePickerField
               id="customer-birth-date"

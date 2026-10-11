@@ -49,6 +49,14 @@ export const maskMoney = (typed: string, previous = "") => {
 /** Mask for email fields: no spaces and no capitals, which no address has. */
 export const maskEmail = (typed: string) => typed.replace(/\s/g, "").toLowerCase();
 
+/** Mask for an Instagram handle: no `@`, spaces or links, only what a handle can hold. */
+export const maskInstagram = (typed: string) =>
+  typed
+    .replace(/^.*instagram\.com\//i, "")
+    .replace(/^@+/, "")
+    .replace(/[^A-Za-z0-9._]/g, "")
+    .slice(0, 30);
+
 /**
  * Mask for quantity fields: only digits are accepted, and, when `decimals` is above zero, one comma
  * followed by at most that many digits ("12,5" or "12.5" -> "12,5"). Use it in the `onChange` of a
