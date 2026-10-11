@@ -418,7 +418,7 @@ Seguem [Layout e padrões](admin-layout-and-standards.md): `PageHeader`, `EmptyS
 ### 13.1 Comportamento
 
 - **Seletor de espaço** no topo da barra lateral (`app-sidebar.tsx`): mostra apenas os espaços a que a pessoa tem acesso; se só tiver um, não há seletor.
-- O espaço ativo deduz-se da **rota** (`/admin/site/*` → Site; `/admin/pos/*` → PDV; restantes → Gestão), para ligações diretas e recarregar funcionarem sem estado extra.
+- O espaço ativo deduz-se da **rota** (`/admin/site/*` → Site; `/admin/pos/*` → PDV; `/admin/crm/*` → CRM, ainda desativado e mostrado como «Em breve»; restantes → Gestão). Ver [CRM](crm.md), para ligações diretas e recarregar funcionarem sem estado extra.
 - Cada espaço tem o seu «Início» e menu; o utilizador regressa ao último espaço usado (preferência por pessoa, tolerando `localStorage` indisponível).
 - Cores/identidade: mesma marca em todos os espaços; distinguir o espaço por **ícone e rótulo**, não por tons novos.
 - Notificações e perfil são **globais**, comuns aos espaços.

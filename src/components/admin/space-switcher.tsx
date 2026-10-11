@@ -1,5 +1,12 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Globe, LayoutDashboard, LayoutGrid, ScanBarcode, type LucideIcon } from "lucide-react";
+import {
+  Globe,
+  Handshake,
+  LayoutDashboard,
+  LayoutGrid,
+  ScanBarcode,
+  type LucideIcon,
+} from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -28,7 +35,7 @@ type Space = {
 
 const inPos = (pathname: string) => pathname === "/admin/pos" || pathname.startsWith("/admin/pos/");
 
-/** The spaces of the backoffice (see docs/cms-site.md and docs/pdv.md). Add a space here and it shows up. */
+/** The spaces of the backoffice (see docs/cms-site.md, docs/pdv.md and docs/crm.md). Add a space here and it shows up. */
 const spaces: Space[] = [
   {
     key: "erp",
@@ -56,6 +63,14 @@ const spaces: Space[] = [
     to: "/admin/site",
     action: "site.view",
     match: inSiteSpace,
+  },
+  {
+    key: "crm",
+    title: "CRM",
+    icon: Handshake,
+    tone: "bg-argila text-primary-foreground",
+    soon: true,
+    match: (pathname) => pathname === "/admin/crm" || pathname.startsWith("/admin/crm/"),
   },
 ];
 
