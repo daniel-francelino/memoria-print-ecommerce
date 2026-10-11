@@ -1,6 +1,20 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, Banknote, Check, ClipboardList, Minus, PackagePlus, Pause, Play, Plus, ScanBarcode, ShoppingCart, Sun, Trash2, Wallet } from "lucide-react";
+import {
+  ArrowLeft,
+  Banknote,
+  Check,
+  ClipboardList,
+  Minus,
+  PackagePlus,
+  Pause,
+  Play,
+  Plus,
+  ScanBarcode,
+  ShoppingCart,
+  Trash2,
+  Wallet,
+} from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -95,7 +109,6 @@ const maxOf = (variant: GridVariant) =>
   variant.supply === undefined ? Math.max(Math.floor(variant.available), 0) : 999;
 
 /** Preferences belong to the device (not to the session): they stay between days. */
-const PREFS_KEY = "memoria.pos.prefs";
 
 const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
@@ -152,7 +165,6 @@ export function PosSell({ session }: { session: PosSession }) {
   const [hydrated, setHydrated] = useState(false);
   const [search, setSearch] = useState("");
   const [orderMode, setOrderMode] = useState(false);
-  const [keepAwake, setKeepAwake] = useState(true);
   const [scanOpen, setScanOpen] = useState(false);
   const [scanSupported, setScanSupported] = useState(false);
   const searchRef = useRef<HTMLInputElement | null>(null);
@@ -212,16 +224,11 @@ export function PosSell({ session }: { session: PosSession }) {
   }, [hydrated, held, heldKey]);
 
   useEffect(() => {
-    const prefs = read<{ keepAwake?: boolean }>(PREFS_KEY, {});
-    setKeepAwake(prefs.keepAwake ?? true);
     setScanSupported(canScanWithCamera());
   }, []);
-  useEffect(() => {
-    write(PREFS_KEY, { keepAwake });
-  }, [keepAwake]);
 
   // The screen stays on while selling: it must not lock in the middle of a sale.
-  const wake = useWakeLock(keepAwake);
+  useWakeLock(true);
 
   const debounced = useDebouncedValue(search.trim(), 250);
   const hasMadeToOrder = cart.some((line) => line.supply === "made_to_order");
@@ -687,25 +694,6 @@ export function PosSell({ session }: { session: PosSession }) {
         <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex">
           <Link to="/admin/pos/cash">Caixa</Link>
         </Button>
-        {wake.supported ? (
-          <Button
-            type="button"
-            variant={keepAwake ? "secondary" : "outline"}
-            size="icon"
-            aria-pressed={keepAwake}
-            aria-label={
-              keepAwake
-                ? wake.active
-                  ? "Tela sempre ligada: ativa. Toque para desativar"
-                  : "Tela sempre ligada: solicitada. Toque para desativar"
-                : "Manter a tela ligada"
-            }
-            title="Manter a tela ligada"
-            onClick={() => setKeepAwake((current) => !current)}
-          >
-            <Sun aria-hidden="true" />
-          </Button>
-        ) : null}
         {held.length > 0 ? (
           <Button type="button" variant="outline" size="sm" onClick={() => setHeldOpen(true)}>
             <Play aria-hidden="true" />
@@ -846,9 +834,9 @@ export function PosSell({ session }: { session: PosSession }) {
 
         <aside className="hidden h-fit rounded-2xl border border-border bg-card p-4 md:sticky md:top-20 md:block">
           <h2 className="mb-3 flex items-center gap-2 font-display text-xl text-foreground">
-<ShoppingCart className="size-5 text-muted-foreground" aria-hidden="true" />
-Carrinho
-</h2>
+            <ShoppingCart className="size-5 text-muted-foreground" aria-hidden="true" />
+            Carrinho
+          </h2>
           {cartPanel}
         </aside>
       </div>
