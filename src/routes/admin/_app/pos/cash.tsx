@@ -1,6 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, redirect, useNavigate, useRouter } from "@tanstack/react-router";
-import { ArrowDownToLine, ArrowLeft, ArrowUpFromLine, Banknote, ClipboardList, Lock, Save, ShoppingCart } from "lucide-react";
+import {
+  ArrowDownToLine,
+  ArrowLeft,
+  ArrowUpFromLine,
+  Banknote,
+  ClipboardList,
+  Lock,
+  Save,
+  ShoppingCart,
+} from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -17,6 +26,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
@@ -38,8 +48,52 @@ export const Route = createFileRoute("/admin/_app/pos/cash")({
     if (!sessions.ok || !sessions.mine) throw redirect({ to: "/admin/pos" });
     return { session: sessions.mine };
   },
+  pendingComponent: CashSkeleton,
   component: CashPage,
 });
+
+/** The shape of the page while the session loads: the summary rows and the four buttons. */
+function CashSkeleton() {
+  return (
+    <div className="min-h-dvh" role="status" aria-busy="true" aria-label="Carregando o caixa">
+      <div className="space-y-2 border-b border-border p-4">
+        <Skeleton className="h-6 w-32" />
+        <Skeleton className="h-4 w-56 max-w-full" />
+      </div>
+      <div className="mx-auto max-w-xl space-y-4 p-4">
+        <SummarySkeleton />
+        <div className="grid grid-cols-2 gap-3">
+          {Array.from({ length: 4 }, (_, index) => (
+            <Skeleton key={index} className="h-11 w-full rounded-md" />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** The rows of the summary while the totals are calculated. */
+function SummaryRowsSkeleton() {
+  return (
+    <div className="space-y-3" role="status" aria-busy="true" aria-label="Calculando o resumo">
+      {Array.from({ length: 5 }, (_, index) => (
+        <div key={index} className="flex items-center justify-between gap-4">
+          <Skeleton className="h-5 w-36" />
+          <Skeleton className="h-5 w-20" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function SummarySkeleton() {
+  return (
+    <div className="space-y-3 rounded-2xl border border-border bg-card p-5">
+      <Skeleton className="h-7 w-32" />
+      <SummaryRowsSkeleton />
+    </div>
+  );
+}
 
 function CashPage() {
   const { session } = Route.useLoaderData();
@@ -200,9 +254,9 @@ function CashPage() {
       <div className="mx-auto max-w-xl space-y-4 p-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
           <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
-<ClipboardList className="size-5 text-muted-foreground" aria-hidden="true" />
-Resumo
-</h2>
+            <ClipboardList className="size-5 text-muted-foreground" aria-hidden="true" />
+            Resumo
+          </h2>
           {data && !data.ok ? (
             <p role="alert" className="text-destructive">
               {data.message}
@@ -256,7 +310,7 @@ Resumo
               ) : null}
             </dl>
           ) : (
-            <p className="text-muted-foreground">Calculando…</p>
+            <SummaryRowsSkeleton />
           )}
         </section>
 
