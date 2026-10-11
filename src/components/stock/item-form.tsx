@@ -39,6 +39,7 @@ export function StockItemForm({
   onSaved,
   onStateChange,
   id,
+  bare = false,
 }: {
   item?: StockItem;
   readOnly?: boolean;
@@ -53,6 +54,8 @@ export function StockItemForm({
   onStateChange?: (state: { dirty: boolean; busy: boolean }) => void;
   /** Form id, so a button outside it (the panel footer) can submit it. */
   id?: string;
+  /** Without its own card, to sit inside a card that holds more than this form. */
+  bare?: boolean;
 }) {
   const router = useRouter();
   const form = useFormSubmit();
@@ -235,7 +238,9 @@ export function StockItemForm({
       ref={form.formRef}
       onSubmit={onSubmit}
       noValidate
-      className={id ? "space-y-4" : "space-y-4 rounded-2xl border border-border bg-card p-5"}
+      className={
+        id || bare ? "space-y-4" : "space-y-4 rounded-2xl border border-border bg-card p-5"
+      }
     >
       {image ? (
         <div className="grid gap-4 md:grid-cols-12">

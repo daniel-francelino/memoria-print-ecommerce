@@ -1,12 +1,13 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
-import { Coins, RefreshCw } from "lucide-react";
+import { Coins, RefreshCw, Save } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { FormError } from "@/components/admin/auth-shell";
+import { MoneyField } from "@/components/admin/form-fields";
+import { InfoTip } from "@/components/admin/info-tip";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { listMaterials, refreshSaleCosts, setStockItemCost } from "@/lib/costs/costs.functions";
@@ -14,7 +15,14 @@ import { refreshSaleSchema, stockCostSchema } from "@/lib/costs/schemas";
 import { centsToEurosInput, formatMoney, parseEurosToCents } from "@/lib/format";
 
 /** Reference unit cost of a material or packaging; each consumption keeps a copy of it. */
-export function StockCostCard({ itemId }: { itemId: string }) {
+export function StockCostCard({
+  itemId,
+  bare = false,
+}: {
+  itemId: string;
+  /** Without its own card, as a block inside the card of the item. */
+  bare?: boolean;
+}) {
   const queryClient = useQueryClient();
   const { data } = useQuery({ queryKey: ["materials"], queryFn: () => listMaterials() });
   const current = data?.ok
@@ -50,30 +58,45 @@ export function StockCostCard({ itemId }: { itemId: string }) {
     await queryClient.invalidateQueries({ queryKey: ["materials"] });
   }
 
+  const explanation = (
+    <>
+      Custo por unidade usado nos consumos. Alterá-lo não muda consumos anteriores.
+      {current === null
+        ? " Por definir: os consumos ficam com «custo por apurar»."
+        : ` Atual: ${formatMoney(current)}.`}
+    </>
+  );
+
   return (
-    <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
-      <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
-<Coins className="size-5 text-muted-foreground" aria-hidden="true" />
-Custo de referência
-</h2>
-      <p className="text-sm text-muted-foreground">
-        Custo por unidade usado nos consumos. Alterá-lo não muda consumos anteriores.
-        {current === null
-          ? " Por definir: os consumos ficam com «custo por apurar»."
-          : ` Atual: ${formatMoney(current)}.`}
-      </p>
+    <section
+      className={
+        bare
+          ? "space-y-3 border-t border-border pt-5"
+          : "space-y-3 rounded-2xl border border-border bg-card p-5"
+      }
+    >
+      <h2
+        className={
+          bare
+            ? "flex items-center gap-2 text-base font-medium text-foreground"
+            : "flex items-center gap-2 font-display text-xl text-foreground"
+        }
+      >
+        <Coins className="size-5 text-muted-foreground" aria-hidden="true" />
+        Custo de referência
+        <InfoTip label="Sobre o custo de referência">{explanation}</InfoTip>
+      </h2>
       <div className="flex flex-wrap items-end gap-2">
-        <div className="space-y-1.5">
-          <Label htmlFor="stock-cost">Custo por unidade (€)</Label>
-          <Input
+        <div className="w-40">
+          <MoneyField
             id="stock-cost"
-            inputMode="decimal"
-            className="w-40"
+            label="Custo por unidade (€)"
             value={value}
-            onChange={(event) => setValue(event.target.value)}
+            onValueChange={setValue}
           />
         </div>
         <Button type="button" disabled={busy} onClick={() => void save()}>
+          <Save aria-hidden="true" />
           {busy ? "Salvando…" : "Salvar"}
         </Button>
       </div>

@@ -23,6 +23,7 @@ import { PaginationBar } from "@/components/admin/pagination-bar";
 import { RecordUnavailable } from "@/components/admin/record-unavailable";
 import { ListSkeleton, PageSkeleton } from "@/components/admin/skeletons";
 import { Skeleton } from "@/components/ui/skeleton";
+import { InfoTip } from "@/components/admin/info-tip";
 import { StockCostCard } from "@/components/costs/cost-cards";
 import { MovementForm } from "@/components/stock/movement-form";
 import { StockItemForm } from "@/components/stock/item-form";
@@ -121,25 +122,17 @@ function StockItemPage() {
         actions={<ItemHeaderActions item={item} />}
       />
 
-      {item.tracked ? (
-        <Summary item={item} loading={refreshing} />
-      ) : (
-        <p className="rounded-2xl border border-border bg-card p-4 text-sm text-foreground">
-          Este item não tem contagem de quantidades: não há saldo nem aviso de estoque baixo.{" "}
-          {item.buyFlaggedAt
-            ? "Está marcado como «a comprar» e aparece na lista de compras até chegar."
-            : "Use «Preciso de comprar» no cabeçalho quando for preciso repor."}
-        </p>
-      )}
+      {item.tracked ? <Summary item={item} loading={refreshing} /> : null}
 
       {item.tracked && can(auth, "stock.adjust") && item.status === StockStatus.Active ? (
         <MovementForm item={item} onRefreshingChange={setRefreshing} />
       ) : null}
 
-      <ItemDataSection item={item} readOnly={!can(auth, "stock.manage_items")} />
-      {can(auth, "costs.manage") && item.kind !== StockKind.FinishedProduct ? (
-        <StockCostCard itemId={item.id} />
-      ) : null}
+      <ItemDataSection
+        item={item}
+        readOnly={!can(auth, "stock.manage_items")}
+        showCost={can(auth, "costs.manage") && item.kind !== StockKind.FinishedProduct}
+      />
 
       {item.tracked ? (
         <>
@@ -211,28 +204,52 @@ function Summary({ item, loading }: { item: StockItem; loading: boolean }) {
   );
 }
 
-/** Name, unit and minimum of the item. The unit is locked after the first movement. */
-function ItemDataSection({ item, readOnly }: { item: StockItem; readOnly: boolean }) {
+/**
+ * Name, unit and minimum of the item, with its reference cost, in one card. The unit is locked after
+ * the first movement. An item without counting explains, in a tooltip, how to ask for a restock.
+ */
+function ItemDataSection({
+  item,
+  readOnly,
+  showCost,
+}: {
+  item: StockItem;
+  readOnly: boolean;
+  showCost: boolean;
+}) {
   const hasMovements = useStockHasMovements(item.id);
   // Finished products show the image of their variation (it is edited there, never here).
   const thumbs = useVariantThumbs(item.variantId ? [item.variantId] : []);
   const thumb = item.variantId ? (thumbs[item.variantId] ?? null) : null;
   return (
-    <section aria-labelledby="stock-manage" className="space-y-4">
+    <section
+      aria-labelledby="stock-manage"
+      className="space-y-4 rounded-2xl border border-border bg-card p-5"
+    >
       <h2
         id="stock-manage"
         className="flex items-center gap-2 font-display text-xl text-foreground"
       >
         <Info className="size-5 text-muted-foreground" aria-hidden="true" />
         Dados do item
+        {item.tracked ? null : (
+          <InfoTip label="Sobre a contagem">
+            Este item não tem contagem de quantidades: não há saldo nem aviso de estoque baixo.{" "}
+            {item.buyFlaggedAt
+              ? "Está marcado como «a comprar» e aparece na lista de compras até chegar."
+              : "Use «Preciso de comprar» no cabeçalho quando for preciso repor."}
+          </InfoTip>
+        )}
       </h2>
       <StockItemForm
         key={item.id}
+        bare
         item={item}
         unitLocked={hasMovements}
         readOnly={readOnly}
         {...(item.variantId ? { image: { url: thumb } } : {})}
       />
+      {showCost ? <StockCostCard bare itemId={item.id} /> : null}
     </section>
   );
 }
