@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { ArrowLeft, PackageMinus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -97,7 +98,10 @@ export function ConsumeMaterialDialog({
     <Dialog open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Consumir material</DialogTitle>
+          <DialogTitle className="flex items-center gap-2">
+            <PackageMinus className="size-5 text-muted-foreground" aria-hidden="true" />
+            Consumir material
+          </DialogTitle>
           <DialogDescription>
             Sai do estoque e fica associado à linha da encomenda. Repetir o pedido não consome duas
             vezes.
@@ -159,9 +163,11 @@ export function ConsumeMaterialDialog({
             disabled={busy}
             onClick={() => onOpenChange(false)}
           >
-            Cancelar
+            <ArrowLeft aria-hidden="true" />
+            Voltar
           </Button>
           <Button type="button" disabled={busy} onClick={() => void submit()}>
+            <PackageMinus aria-hidden="true" />
             {busy ? "Registrando…" : "Registrar consumo"}
           </Button>
         </DialogFooter>

@@ -1,5 +1,6 @@
 import { useRouter } from "@tanstack/react-router";
 import {
+  ArrowLeft,
   CheckCircle2,
   History,
   ListOrdered,
@@ -524,7 +525,10 @@ export function TasksPanel({ order, assignees }: { order: OrderDetail; assignees
       <Dialog open={open} onOpenChange={(next) => !busy && setOpen(next)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Nova tarefa</DialogTitle>
+            <DialogTitle className="flex items-center gap-2">
+              <ListTodo className="size-5 text-muted-foreground" aria-hidden="true" />
+              Nova tarefa
+            </DialogTitle>
             <DialogDescription>
               Anote o que precisa acontecer nesta encomenda. Responsável e prazo são opcionais.
             </DialogDescription>
@@ -569,9 +573,11 @@ export function TasksPanel({ order, assignees }: { order: OrderDetail; assignees
           </form>
           <DialogFooter>
             <Button type="button" variant="outline" disabled={busy} onClick={() => setOpen(false)}>
-              Cancelar
+              <ArrowLeft aria-hidden="true" />
+              Voltar
             </Button>
             <Button type="submit" form="task-form" disabled={busy}>
+              <Plus aria-hidden="true" />
               {busy ? "Adicionando…" : "Adicionar tarefa"}
             </Button>
           </DialogFooter>
