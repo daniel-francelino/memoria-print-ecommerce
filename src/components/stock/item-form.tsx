@@ -1,10 +1,11 @@
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { Save } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { FormError } from "@/components/admin/auth-shell";
-import { SelectField, TextField } from "@/components/admin/form-fields";
+import { MoneyField, SelectField, TextField } from "@/components/admin/form-fields";
 import { InfoTip } from "@/components/admin/info-tip";
 import { ZoomableThumb } from "@/components/media/zoomable-thumb";
 import { Button } from "@/components/ui/button";
@@ -12,7 +13,9 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useFormSubmit } from "@/hooks/use-form-submit";
 import { bypassUnsavedGuard, useUnsavedChanges } from "@/hooks/use-unsaved-changes";
-import { maskQuantity } from "@/lib/format";
+import { listMaterials, setStockItemCost } from "@/lib/costs/costs.functions";
+import { stockCostSchema } from "@/lib/costs/schemas";
+import { centsToEurosInput, maskQuantity, parseEurosToCents } from "@/lib/format";
 import { createItemSchema, updateItemSchema } from "@/lib/stock/schemas";
 import { createStockItem, updateStockItem } from "@/lib/stock/stock.functions";
 import {
@@ -40,6 +43,7 @@ export function StockItemForm({
   onStateChange,
   id,
   bare = false,
+  withCost = false,
 }: {
   item?: StockItem;
   readOnly?: boolean;
@@ -56,6 +60,8 @@ export function StockItemForm({
   id?: string;
   /** Without its own card, to sit inside a card that holds more than this form. */
   bare?: boolean;
+  /** Also edits the reference unit cost of the item (saved together with the rest). */
+  withCost?: boolean;
 }) {
   const router = useRouter();
   const form = useFormSubmit();
@@ -67,11 +73,26 @@ export function StockItemForm({
   const [min, setMin] = useState(item ? String(item.minQuantity).replace(".", ",") : "0");
   const [track, setTrack] = useState(item?.tracked ?? true);
 
+  // Reference cost: read from the materials list; each consumption keeps its own copy of it.
+  const queryClient = useQueryClient();
+  const materials = useQuery({
+    queryKey: ["materials"],
+    queryFn: () => listMaterials(),
+    enabled: withCost && !!item,
+  });
+  const savedCost = materials.data?.ok
+    ? centsToEurosInput(materials.data.materials.find((m) => m.id === item?.id)?.costCents ?? null)
+    : "";
+  const [cost, setCost] = useState("");
+  useEffect(() => setCost(savedCost), [savedCost]);
+  const costDirty = withCost && cost !== savedCost;
+
   const dirty = item
     ? name.trim() !== item.name ||
       unit !== item.unit ||
       parseDecimal(min) !== item.minQuantity ||
-      track !== item.tracked
+      track !== item.tracked ||
+      costDirty
     : name.trim() !== "";
   useUnsavedChanges(dirty);
   useEffect(() => {
@@ -83,6 +104,13 @@ export function StockItemForm({
     const minQuantity = parseDecimal(min);
 
     if (item) {
+      const costCents = parseEurosToCents(cost);
+      if (costDirty && costCents === undefined) {
+        form.setError(
+          "Indique um valor válido no custo de referência ou deixe vazio para «por definir».",
+        );
+        return;
+      }
       void form.submit(
         updateItemSchema,
         {
@@ -92,8 +120,19 @@ export function StockItemForm({
           minQuantity: Number.isFinite(minQuantity) ? minQuantity : Number.NaN,
           trackQuantity: track,
         },
-        (data) => updateStockItem({ data }),
+        async (data) => {
+          const saved = await updateStockItem({ data });
+          if (!saved.ok || !costDirty) return saved;
+          const parsedCost = stockCostSchema.safeParse({
+            itemId: item.id,
+            costCents: costCents ?? null,
+          });
+          if (!parsedCost.success)
+            return { ok: false as const, message: "Custo de referência inválido." };
+          return setStockItemCost({ data: parsedCost.data });
+        },
         async () => {
+          if (costDirty) await queryClient.invalidateQueries({ queryKey: ["materials"] });
           toast.success("Item salvo.");
           if (onSaved) {
             await onSaved();
@@ -205,6 +244,21 @@ export function StockItemForm({
             value={min}
             disabled={disabled}
             onValueChange={(typed) => setMin(maskQuantity(typed, isWholeUnit(unit) ? 0 : 3))}
+          />
+        ) : null}
+
+        {withCost && item ? (
+          <MoneyField
+            id="stock-cost"
+            label="Custo de referência (€)"
+            tip={{
+              label: "Sobre o custo de referência",
+              content:
+                "Custo por unidade usado nos consumos. Alterá-lo não muda consumos anteriores. Vazio, os consumos ficam com «custo por apurar».",
+            }}
+            value={cost}
+            disabled={disabled}
+            onValueChange={setCost}
           />
         ) : null}
       </div>

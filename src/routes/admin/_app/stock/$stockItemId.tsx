@@ -24,7 +24,6 @@ import { RecordUnavailable } from "@/components/admin/record-unavailable";
 import { ListSkeleton, PageSkeleton } from "@/components/admin/skeletons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { InfoTip } from "@/components/admin/info-tip";
-import { StockCostCard } from "@/components/costs/cost-cards";
 import { MovementForm } from "@/components/stock/movement-form";
 import { StockItemForm } from "@/components/stock/item-form";
 import { StockItemActions } from "@/components/stock/stock-item-actions";
@@ -244,12 +243,12 @@ function ItemDataSection({
       <StockItemForm
         key={item.id}
         bare
+        withCost={showCost}
         item={item}
         unitLocked={hasMovements}
         readOnly={readOnly}
         {...(item.variantId ? { image: { url: thumb } } : {})}
       />
-      {showCost ? <StockCostCard bare itemId={item.id} /> : null}
     </section>
   );
 }
