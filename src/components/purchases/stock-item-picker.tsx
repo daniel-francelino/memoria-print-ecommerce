@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { PackageSearch, Search } from "lucide-react";
+import { PackageSearch } from "lucide-react";
 import { useState } from "react";
 
 import { EmptyState } from "@/components/admin/empty-state";
@@ -35,21 +35,15 @@ export function StockItemPicker({
 
   return (
     <div className="space-y-3">
-      <div className="relative">
-        <Search
-          className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-          aria-hidden="true"
-        />
-        <Input
-          type="search"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder="Pesquisar material ou embalagem"
-          aria-label="Pesquisar material ou embalagem"
-          className="pl-9"
-          maxLength={80}
-        />
-      </div>
+      <Input
+        type="search"
+        value={search}
+        autoFocus
+        onChange={(event) => setSearch(event.target.value)}
+        placeholder="Pesquisar material ou embalagem"
+        aria-label="Pesquisar material ou embalagem"
+        maxLength={80}
+      />
 
       {query.isLoading ? (
         <ListSkeleton rows={3} height="h-16" />

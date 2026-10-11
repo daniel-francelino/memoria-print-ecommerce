@@ -1,5 +1,5 @@
 import { useRouter } from "@tanstack/react-router";
-import { PackagePlus, PenLine, Save, Send, ShoppingBasket, Trash2 } from "lucide-react";
+import { ArrowLeft, PackagePlus, PenLine, Save, Send, ShoppingBasket, Trash2 } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -21,6 +21,7 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -377,37 +378,37 @@ export function PurchaseForm({
               {lines.map((line, index) => (
                 <li
                   key={line.key}
-                  className="grid gap-3 rounded-xl border border-border bg-background p-3 sm:grid-cols-[1fr_7rem_8rem_auto]"
+                  className="space-y-2 rounded-xl border border-border bg-background p-3"
                 >
-                  <div className="space-y-1">
-                    <p className="text-xs text-muted-foreground">
-                      Linha {index + 1}
-                      {line.stockItemId ? " · item de estoque" : " · linha livre"}
-                    </p>
-                    <TextField
-                      id={`line-${line.key}`}
-                      label="Descrição"
-                      value={line.description}
-                      maxLength={200}
+                  <p className="text-xs text-muted-foreground">
+                    Linha {index + 1}
+                    {line.stockItemId ? " · item de estoque" : " · linha livre"}
+                  </p>
+                  <div className="grid grid-cols-2 items-end gap-3 sm:grid-cols-[1fr_7rem_8rem_auto]">
+                    <div className="col-span-2 sm:col-span-1">
+                      <TextField
+                        id={`line-${line.key}`}
+                        label="Descrição"
+                        value={line.description}
+                        maxLength={200}
+                        disabled={disabled}
+                        onValueChange={(value) => patchLine(line.key, { description: value })}
+                      />
+                    </div>
+                    <NumberField
+                      id={`qty-${line.key}`}
+                      label="Quantidade"
+                      value={line.quantity}
                       disabled={disabled}
-                      onValueChange={(value) => patchLine(line.key, { description: value })}
+                      onValueChange={(value) => patchLine(line.key, { quantity: value })}
                     />
-                  </div>
-                  <NumberField
-                    id={`qty-${line.key}`}
-                    label={`Quantidade (${line.unitLabel})`}
-                    value={line.quantity}
-                    disabled={disabled}
-                    onValueChange={(value) => patchLine(line.key, { quantity: value })}
-                  />
-                  <MoneyField
-                    id={`price-${line.key}`}
-                    label="Preço unit. (€)"
-                    value={line.price}
-                    disabled={disabled}
-                    onValueChange={(value) => patchLine(line.key, { price: value })}
-                  />
-                  <div className="flex items-end">
+                    <MoneyField
+                      id={`price-${line.key}`}
+                      label="Preço"
+                      value={line.price}
+                      disabled={disabled}
+                      onValueChange={(value) => patchLine(line.key, { price: value })}
+                    />
                     <IconButton
                       label={`Remover a linha ${index + 1}`}
                       icon={Trash2}
@@ -490,13 +491,22 @@ export function PurchaseForm({
       <Dialog open={picking} onOpenChange={setPicking}>
         <DialogContent className="sm:max-w-xl">
           <DialogHeader>
-            <DialogTitle>Acrescentar item</DialogTitle>
+            <DialogTitle className="flex items-center gap-2">
+              <PackagePlus className="size-5 text-muted-foreground" aria-hidden="true" />
+              Acrescentar item
+            </DialogTitle>
             <DialogDescription>
               Escolha o item e, se o fornecedor já o vende, a oferta: o preço e a unidade vêm
               preenchidos.
             </DialogDescription>
           </DialogHeader>
           <StockItemPicker supplierId={supplierId || undefined} onPick={addFromItem} />
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setPicking(false)}>
+              <ArrowLeft aria-hidden="true" />
+              Voltar
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </>
