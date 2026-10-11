@@ -244,11 +244,6 @@ export function ProductsTab({ filters }: { filters: ReportFilters }) {
           <ChartFrame
             title={`${groupLabels[group]} mais vendidos, por ${order === "units" ? "unidades líquidas" : "receita líquida"}`}
             description={page === 1 ? "Os dez primeiros do período." : `Página ${page} da lista.`}
-            tableHead={[groupLabels[group], order === "units" ? "Unidades" : "Vendas líquidas"]}
-            tableRows={rows.map((row) => [
-              row.label,
-              order === "units" ? `${row.units}` : formatMoney(row.revenueCents),
-            ])}
           >
             <RankedBars
               rows={rows.map((row) => ({
@@ -341,10 +336,6 @@ export function ChannelsTab({ filters }: { filters: ReportFilters }) {
       <ChartFrame
         title="Vendas líquidas por canal"
         description="Onde o dinheiro das vendas nasce, do canal que mais vende para o que menos vende."
-        tableHead={["Canal", "Vendas líquidas", "Vendas"]}
-        tableRows={[...data.rows]
-          .sort((a, b) => b.netCents - a.netCents)
-          .map((row) => [row.name, formatMoney(row.netCents), `${row.sales}`])}
       >
         <RankedBars
           valueLabel="Vendas líquidas"
@@ -430,11 +421,6 @@ export function FairsTab({ filters }: { filters: ReportFilters }) {
             <ChartFrame
               title="Resultado por feira"
               description="Vendas líquidas menos despesas da feira. Barras em argila são feiras com prejuízo."
-              tableHead={["Feira", "Resultado"]}
-              tableRows={data.rows.map((row) => [
-                row.label,
-                row.resultCents === null ? "A apurar" : formatMoney(row.resultCents),
-              ])}
             >
               <RankedBars
                 valueLabel="Resultado"
@@ -501,13 +487,6 @@ export function CashTab({ filters }: { filters: ReportFilters }) {
           { label: "Reembolsado", color: SERIES.cost },
           { label: "Líquido", color: SERIES.ink },
         ]}
-        tableHead={["Período", "Recebido", "Reembolsado", "Líquido"]}
-        tableRows={data.points.map((point) => [
-          bucketLabel(point.bucket, bucket),
-          formatMoney(point.receiptsCents),
-          formatMoney(point.refundsCents),
-          formatMoney(point.netCents),
-        ])}
       >
         <FlowChart
           points={data.points.map((point) => ({
@@ -522,11 +501,6 @@ export function CashTab({ filters }: { filters: ReportFilters }) {
         <ChartFrame
           title="Pago a fornecedores"
           description="Saída de dinheiro por período, separada do resultado."
-          tableHead={["Período", "Pago a fornecedores"]}
-          tableRows={data.points.map((point) => [
-            bucketLabel(point.bucket, bucket),
-            formatMoney(point.supplierNetCents ?? 0),
-          ])}
         >
           <TrendChart
             valueLabel="Pago a fornecedores"

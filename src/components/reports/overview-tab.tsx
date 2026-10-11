@@ -174,20 +174,6 @@ export function OverviewTab({ filters }: { filters: ReportFilters }) {
                   ]
                 : undefined
             }
-            tableHead={
-              compare
-                ? ["Período", "Vendas líquidas", "Período anterior"]
-                : ["Período", "Vendas líquidas", "Vendas"]
-            }
-            tableRows={series.data.points.map((point, index) => [
-              bucketLabel(point.bucket, bucket),
-              formatMoney(point.netCents),
-              compare
-                ? seriesBefore.data?.ok && seriesBefore.data.points[index]
-                  ? formatMoney(seriesBefore.data.points[index].netCents)
-                  : "—"
-                : `${point.sales}`,
-            ])}
           >
             <TrendChart
               valueLabel="Vendas líquidas"
@@ -232,16 +218,6 @@ export function OverviewTab({ filters }: { filters: ReportFilters }) {
             <ChartFrame
               title="Para onde foi o dinheiro das vendas"
               description="Cada segmento é uma parte das vendas líquidas do período."
-              tableHead={["Parte", "Valor"]}
-              tableRows={[
-                ["Vendas líquidas", formatMoney(o.sales.netCents)],
-                ["Custo de produção", formatMoney(profit.costCents)],
-                ["Despesas operacionais", formatMoney(profit.operatingExpensesCents)],
-                [
-                  stateLabel[profit.costState],
-                  profit.resultCents === null ? "A apurar" : formatMoney(profit.resultCents),
-                ],
-              ]}
             >
               <CompositionBar
                 netCents={o.sales.netCents}

@@ -76,21 +76,17 @@ function Tip({
   );
 }
 
-/** A chart with a title, an optional legend and the table with the same numbers, for who prefers it. */
+/** A chart with a title, a line of explanation and, when there is more than one series, a legend. */
 export function ChartFrame({
   title,
   description,
   legend,
   children,
-  tableHead,
-  tableRows,
 }: {
   title: string;
   description?: string;
   legend?: { label: string; color: string; dashed?: boolean }[] | undefined;
   children: ReactNode;
-  tableHead: string[];
-  tableRows: string[][];
 }) {
   return (
     <figure className="space-y-3 rounded-2xl border border-border bg-card p-4">
@@ -117,48 +113,6 @@ export function ChartFrame({
         </ul>
       ) : null}
       {children}
-      <details className="text-sm">
-        <summary className="cursor-pointer text-xs text-muted-foreground">
-          Ver tabela equivalente
-        </summary>
-        <div className="mt-2 max-h-64 overflow-auto">
-          <table className="w-full text-left text-sm">
-            <thead>
-              <tr className="text-xs text-muted-foreground">
-                {tableHead.map((cell, index) => (
-                  <th
-                    key={cell}
-                    scope="col"
-                    className={
-                      index === 0 ? "py-1 pr-2 font-medium" : "py-1 text-right font-medium"
-                    }
-                  >
-                    {cell}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {tableRows.map((cells) => (
-                <tr key={cells[0]} className="border-t border-border">
-                  {cells.map((cell, index) => (
-                    <td
-                      key={index}
-                      className={
-                        index === 0
-                          ? "py-1 pr-2 text-foreground"
-                          : "py-1 text-right text-foreground"
-                      }
-                    >
-                      {cell}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </details>
     </figure>
   );
 }
@@ -196,7 +150,7 @@ export function TrendChart({
       config={{}}
       className="aspect-auto h-64 w-full"
       role="img"
-      aria-label={`${valueLabel} por período, ${points.length} períodos. A tabela abaixo tem os mesmos valores.`}
+      aria-label={`${valueLabel} por período, ${points.length} períodos.`}
     >
       <AreaChart data={points} margin={{ top: 16, right: 8, bottom: 0, left: 0 }}>
         <CartesianGrid vertical={false} stroke={GRID} />
@@ -290,7 +244,7 @@ export function RankedBars({
       className="aspect-auto w-full"
       style={{ height }}
       role="img"
-      aria-label={`${valueLabel}: ${rows.length} itens. A tabela abaixo tem os mesmos valores.`}
+      aria-label={`${valueLabel}: ${rows.length} itens.`}
     >
       <RechartsBarChart
         data={rows}
@@ -350,7 +304,7 @@ export function FlowChart({
       config={{}}
       className="aspect-auto h-64 w-full"
       role="img"
-      aria-label="Dinheiro recebido e reembolsado por período. A tabela abaixo tem os mesmos valores."
+      aria-label="Dinheiro recebido e reembolsado por período."
     >
       <ComposedChart
         data={data}
