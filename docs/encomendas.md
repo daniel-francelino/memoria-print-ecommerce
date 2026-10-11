@@ -1,6 +1,6 @@
 # Módulo 4 — Encomendas / Ordens de serviço
 
-> Especificação proposta, ainda não implementada. Convenções em [Módulos de gestão](modulos.md). Link de acompanhamento para o cliente, orçamento aceito pela página e imagens de referência: [Acompanhamento pelo cliente](encomendas-acompanhamento-cliente.md). Esta proposta substitui o fluxo simplificado de encomendas do [MVP](mvp-backoffice.md).
+> Especificação proposta, ainda não implementada. Convenções em [Módulos de gestão](modulos.md). Link de acompanhamento para o cliente, chat da encomenda, orçamento aceito pela página e imagens de referência: [Acompanhamento pelo cliente](encomendas-acompanhamento-cliente.md). Esta proposta substitui o fluxo simplificado de encomendas do [MVP](mvp-backoffice.md).
 
 ## Objetivo
 
