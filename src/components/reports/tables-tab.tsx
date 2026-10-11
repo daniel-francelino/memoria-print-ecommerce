@@ -2,7 +2,9 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { DataTable, type DataTableColumn } from "@/components/admin/data-table";
 import { PaginationBar } from "@/components/admin/pagination-bar";
+import { RecordCell } from "@/components/admin/record-cell";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
@@ -12,6 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useCollectionThumbs, useProductThumbs, useVariantThumbs } from "@/hooks/use-thumbs";
 import { can } from "@/lib/auth/actions";
 import { useAuth } from "@/lib/auth/use-auth";
 import { formatMoney } from "@/lib/format";
@@ -23,32 +26,59 @@ import {
   getFairs,
   getTopItems,
 } from "@/lib/reports/reports.functions";
-import { bucketFor, groupLabels, type Group, type ReportFilters } from "@/lib/reports/types";
+import {
+  bucketFor,
+  groupLabels,
+  type ChannelRow,
+  type FairRow,
+  type Group,
+  type ReportFilters,
+  type TopItem,
+} from "@/lib/reports/types";
 
 import { ChartFrame, FlowChart, RankedBars, SERIES, TrendChart, formatCount } from "./charts";
 import { ChartSkeleton, Notice, TabHint, TableSkeleton } from "./widgets";
 
 const PAGE_SIZE = 10;
 
-const Th = ({ children, right = false }: { children: React.ReactNode; right?: boolean }) => (
-  <th scope="col" className={right ? "px-3 py-2 text-right font-medium" : "px-3 py-2 font-medium"}>
-    {children}
-  </th>
-);
-const Td = ({ children, right = false }: { children: React.ReactNode; right?: boolean }) => (
-  <td className={right ? "px-3 py-2 text-right text-foreground" : "px-3 py-2 text-foreground"}>
-    {children}
-  </td>
-);
+const RIGHT = "text-right tabular-nums";
 
-const Table = ({ caption, children }: { caption: string; children: React.ReactNode }) => (
-  <div className="overflow-x-auto rounded-2xl border border-border bg-card">
-    <table className="w-full text-left text-sm">
-      <caption className="sr-only">{caption}</caption>
-      {children}
-    </table>
-  </div>
-);
+/** Margin of a row: «—» without a known cost, and a quiet «provisória» while some cost is missing. */
+function Margin({
+  netCents,
+  costCents,
+  missing,
+}: {
+  netCents: number;
+  costCents: number | null;
+  missing: boolean | null;
+}) {
+  if (costCents === null) return <span className="text-muted-foreground">—</span>;
+  return (
+    <span>
+      {formatMoney(netCents - costCents)}
+      {missing ? <span className="ml-1 text-xs text-muted-foreground">provisória</span> : null}
+    </span>
+  );
+}
+
+/** A share of the total: the percentage and a thin bar, so the weights can be compared down the column. */
+function Share({ part, total }: { part: number; total: number }) {
+  const value = total > 0 ? Math.max(part, 0) / total : 0;
+  return (
+    <div className="ml-auto flex w-32 items-center gap-2">
+      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+        <div
+          className="h-full rounded-full"
+          style={{ width: `${value * 100}%`, background: SERIES.sales }}
+        />
+      </div>
+      <span className="w-10 text-right text-xs text-muted-foreground">
+        {new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 }).format(value * 100)}%
+      </span>
+    </div>
+  );
+}
 
 /** Most sold items: one page at a time from the database, with the full list available as CSV. */
 export function ProductsTab({ filters }: { filters: ReportFilters }) {
@@ -88,6 +118,60 @@ export function ProductsTab({ filters }: { filters: ReportFilters }) {
 
   const rows = data?.ok ? data.rows : [];
   const withCost = rows.some((row) => row.costCents !== null);
+  // Each ranking row carries the id of what it groups; products, variations and collections have a picture.
+  const keys = rows.map((row) => row.key);
+  const thumbs = {
+    product: useProductThumbs(group === "product" ? keys : []),
+    variant: useVariantThumbs(group === "variant" ? keys : []),
+    collection: useCollectionThumbs(group === "collection" ? keys : []),
+  };
+  const hasThumb = group !== "category";
+  const columns: DataTableColumn<TopItem>[] = [
+    {
+      id: "rank",
+      label: "#",
+      className: "w-12 text-muted-foreground",
+      cell: (row) => (page - 1) * PAGE_SIZE + rows.indexOf(row) + 1,
+    },
+    {
+      id: "label",
+      label: groupLabels[group],
+      cell: (row) => (
+        <RecordCell
+          showThumb={hasThumb}
+          thumbUrl={
+            hasThumb ? thumbs[group as "product" | "variant" | "collection"][row.key] : undefined
+          }
+          thumbTitle={row.label}
+        >
+          <span className="font-medium text-foreground">{row.label}</span>
+        </RecordCell>
+      ),
+    },
+    { id: "units", label: "Unidades", className: RIGHT, cell: (row) => formatCount(row.units) },
+    {
+      id: "revenue",
+      label: "Vendas líquidas",
+      className: RIGHT,
+      cell: (row) => formatMoney(row.revenueCents),
+    },
+    ...(withCost
+      ? [
+          {
+            id: "margin",
+            label: "Margem",
+            className: RIGHT,
+            cell: (row: TopItem) => (
+              <Margin
+                netCents={row.revenueCents}
+                costCents={row.costCents}
+                missing={row.costMissing}
+              />
+            ),
+          },
+        ]
+      : []),
+  ];
 
   return (
     <div className="space-y-4" aria-busy={isFetching}>
@@ -175,34 +259,14 @@ export function ProductsTab({ filters }: { filters: ReportFilters }) {
               format={order === "units" ? formatCount : formatMoney}
             />
           </ChartFrame>
-          <Table caption={`Produtos mais vendidos por ${groupLabels[group]}`}>
-            <thead className="border-b border-border text-xs text-muted-foreground">
-              <tr>
-                <Th>#</Th>
-                <Th>{groupLabels[group]}</Th>
-                <Th right>Unidades</Th>
-                <Th right>Vendas líquidas</Th>
-                {withCost ? <Th right>Margem</Th> : null}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row, index) => (
-                <tr key={row.key} className="border-t border-border">
-                  <Td>{(page - 1) * PAGE_SIZE + index + 1}</Td>
-                  <Td>{row.label}</Td>
-                  <Td right>{row.units}</Td>
-                  <Td right>{formatMoney(row.revenueCents)}</Td>
-                  {withCost ? (
-                    <Td right>
-                      {row.costCents === null
-                        ? "—"
-                        : `${formatMoney(row.revenueCents - row.costCents)}${row.costMissing ? " (provisória)" : ""}`}
-                    </Td>
-                  ) : null}
-                </tr>
-              ))}
-            </tbody>
-          </Table>
+          <DataTable
+            rows={rows}
+            columns={columns}
+            rowKey={(row) => row.key}
+            rowLabel={(row) => row.label}
+            caption={`Produtos mais vendidos por ${groupLabels[group]}`}
+            refreshing={isFetching}
+          />
           <PaginationBar
             page={page}
             pageSize={PAGE_SIZE}
@@ -237,6 +301,41 @@ export function ChannelsTab({ filters }: { filters: ReportFilters }) {
   if (data.rows.length === 0) return <Notice>Sem vendas neste período e filtros.</Notice>;
 
   const withCost = data.rows.some((row) => row.costCents !== null);
+  const sorted = [...data.rows].sort((a, b) => b.netCents - a.netCents);
+  const totalNet = sorted.reduce((sum, row) => sum + Math.max(row.netCents, 0), 0);
+  const columns: DataTableColumn<ChannelRow>[] = [
+    {
+      id: "channel",
+      label: "Canal",
+      cell: (row) => <span className="font-medium text-foreground">{row.name}</span>,
+    },
+    { id: "sales", label: "Vendas", className: RIGHT, cell: (row) => formatCount(row.sales) },
+    { id: "units", label: "Unidades", className: RIGHT, cell: (row) => formatCount(row.units) },
+    {
+      id: "net",
+      label: "Vendas líquidas",
+      className: RIGHT,
+      cell: (row) => formatMoney(row.netCents),
+    },
+    {
+      id: "share",
+      label: "Participação",
+      className: "text-right",
+      cell: (row) => <Share part={row.netCents} total={totalNet} />,
+    },
+    ...(withCost
+      ? [
+          {
+            id: "margin",
+            label: "Margem",
+            className: RIGHT,
+            cell: (row: ChannelRow) => (
+              <Margin netCents={row.netCents} costCents={row.costCents} missing={row.costMissing} />
+            ),
+          },
+        ]
+      : []),
+  ];
   return (
     <div className="space-y-4">
       <ChartFrame
@@ -254,34 +353,13 @@ export function ChannelsTab({ filters }: { filters: ReportFilters }) {
             .map((row) => ({ label: row.name, value: row.netCents }))}
         />
       </ChartFrame>
-      <Table caption="Vendas por canal">
-        <thead className="border-b border-border text-xs text-muted-foreground">
-          <tr>
-            <Th>Canal</Th>
-            <Th right>Vendas</Th>
-            <Th right>Unidades</Th>
-            <Th right>Vendas líquidas</Th>
-            {withCost ? <Th right>Margem</Th> : null}
-          </tr>
-        </thead>
-        <tbody>
-          {data.rows.map((row) => (
-            <tr key={row.channel} className="border-t border-border">
-              <Td>{row.name}</Td>
-              <Td right>{row.sales}</Td>
-              <Td right>{row.units}</Td>
-              <Td right>{formatMoney(row.netCents)}</Td>
-              {withCost ? (
-                <Td right>
-                  {row.costCents === null
-                    ? "—"
-                    : `${formatMoney(row.netCents - row.costCents)}${row.costMissing ? " (provisória)" : ""}`}
-                </Td>
-              ) : null}
-            </tr>
-          ))}
-        </tbody>
-      </Table>
+      <DataTable
+        rows={sorted}
+        columns={columns}
+        rowKey={(row) => row.channel}
+        rowLabel={(row) => row.name}
+        caption="Vendas por canal"
+      />
     </div>
   );
 }
@@ -298,6 +376,44 @@ export function FairsTab({ filters }: { filters: ReportFilters }) {
   if (isLoading) return <TableSkeleton rows={4} />;
   if (!data?.ok)
     return <Notice>{data?.message ?? "Não foi possível calcular o relatório."}</Notice>;
+
+  const columns: DataTableColumn<FairRow>[] = [
+    {
+      id: "fair",
+      label: "Feira",
+      cell: (row) => <span className="font-medium text-foreground">{row.label}</span>,
+    },
+    { id: "sales", label: "Vendas", className: RIGHT, cell: (row) => formatCount(row.sales) },
+    {
+      id: "net",
+      label: "Vendas líquidas",
+      className: RIGHT,
+      cell: (row) => formatMoney(row.netCents),
+    },
+    {
+      id: "expenses",
+      label: "Despesas",
+      className: RIGHT,
+      cell: (row) => (row.expensesCents === null ? "—" : formatMoney(row.expensesCents)),
+    },
+    {
+      id: "result",
+      label: "Resultado",
+      className: RIGHT,
+      cell: (row) =>
+        row.resultCents === null ? (
+          <span className="text-muted-foreground">{row.costMissing ? "A apurar" : "—"}</span>
+        ) : (
+          <span
+            className={
+              row.resultCents < 0 ? "font-medium text-destructive" : "font-medium text-foreground"
+            }
+          >
+            {formatMoney(row.resultCents)}
+          </span>
+        ),
+    },
+  ];
 
   return (
     <div className="space-y-4" aria-busy={isFetching}>
@@ -331,34 +447,14 @@ export function FairsTab({ filters }: { filters: ReportFilters }) {
               />
             </ChartFrame>
           ) : null}
-          <Table caption="Resultado por feira">
-            <thead className="border-b border-border text-xs text-muted-foreground">
-              <tr>
-                <Th>Feira</Th>
-                <Th right>Vendas</Th>
-                <Th right>Vendas líquidas</Th>
-                <Th right>Despesas</Th>
-                <Th right>Resultado</Th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.rows.map((row) => (
-                <tr key={row.label} className="border-t border-border">
-                  <Td>{row.label}</Td>
-                  <Td right>{row.sales}</Td>
-                  <Td right>{formatMoney(row.netCents)}</Td>
-                  <Td right>{row.expensesCents === null ? "—" : formatMoney(row.expensesCents)}</Td>
-                  <Td right>
-                    {row.resultCents === null
-                      ? row.costMissing
-                        ? "A apurar"
-                        : "—"
-                      : formatMoney(row.resultCents)}
-                  </Td>
-                </tr>
-              ))}
-            </tbody>
-          </Table>
+          <DataTable
+            rows={data.rows}
+            columns={columns}
+            rowKey={(row) => row.label}
+            rowLabel={(row) => row.label}
+            caption="Resultado por feira"
+            refreshing={isFetching}
+          />
           <PaginationBar
             page={page}
             pageSize={PAGE_SIZE}
