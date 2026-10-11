@@ -1,5 +1,5 @@
 import { useRouter } from "@tanstack/react-router";
-import { Ban, CalendarClock, Check, Lock, LockOpen } from "lucide-react";
+import { ArrowLeft, Ban, CalendarClock, Check, Lock, LockOpen, Save } from "lucide-react";
 import { useState } from "react";
 
 import { RecordActions } from "@/components/admin/record-actions";
@@ -13,12 +13,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+import { DatePickerField } from "@/components/ui/date-picker-field";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useServerAction } from "@/hooks/use-server-action";
 import { can } from "@/lib/auth/actions";
 import { useAuth } from "@/lib/auth/use-auth";
+import { formatDate } from "@/lib/format";
 import { confirmOrder, setOrderBlocked, updateOrder } from "@/lib/orders/orders.functions";
 import type { OrderDetail } from "@/lib/orders/types";
 import { OrderStatus } from "@/lib/orders/types";
@@ -46,6 +47,7 @@ export function OrderStatusActions({ order }: { order: OrderDetail }) {
   const open = (setter: (value: boolean) => void) => () => {
     setReason("");
     setFieldError(null);
+    setDueDate(order.dueDate ?? "");
     setter(true);
     return Promise.resolve(true);
   };
@@ -148,7 +150,10 @@ export function OrderStatusActions({ order }: { order: OrderDetail }) {
       <Dialog open={blocking} onOpenChange={(next) => !action.busy && setBlocking(next)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Bloquear {order.number}</DialogTitle>
+            <DialogTitle className="flex items-center gap-2">
+              <Lock className="size-5 text-muted-foreground" aria-hidden="true" />
+              Bloquear {order.number}
+            </DialogTitle>
             <DialogDescription>Indique o que está impedindo o avanço (opcional).</DialogDescription>
           </DialogHeader>
           <ReasonField id="block-reason" value={reason} onChange={setReason} error={null} />
@@ -159,10 +164,12 @@ export function OrderStatusActions({ order }: { order: OrderDetail }) {
               disabled={action.busy}
               onClick={() => setBlocking(false)}
             >
+              <ArrowLeft aria-hidden="true" />
               Voltar
             </Button>
             <Button type="button" disabled={action.busy} onClick={() => void submitBlock()}>
-              Bloquear
+              <Lock aria-hidden="true" />
+              {action.busy ? "Bloqueando…" : "Bloquear"}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -171,18 +178,24 @@ export function OrderStatusActions({ order }: { order: OrderDetail }) {
       <Dialog open={editing} onOpenChange={(next) => !action.busy && setEditing(next)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Alterar prazo</DialogTitle>
+            <DialogTitle className="flex items-center gap-2">
+              <CalendarClock className="size-5 text-muted-foreground" aria-hidden="true" />
+              Alterar prazo
+            </DialogTitle>
             <DialogDescription>A alteração fica no histórico com o motivo.</DialogDescription>
           </DialogHeader>
-          <div className="space-y-1.5">
-            <Label htmlFor="due-edit">Novo prazo</Label>
-            <Input
-              id="due-edit"
-              type="date"
-              value={dueDate}
-              onChange={(event) => setDueDate(event.target.value)}
-            />
-          </div>
+          <DatePickerField
+            id="due-edit"
+            label="Novo prazo"
+            value={dueDate}
+            onChange={setDueDate}
+            clearable
+            hint={
+              order.dueDate
+                ? `Prazo atual: ${formatDate(order.dueDate)}`
+                : "A encomenda está sem prazo."
+            }
+          />
           <ReasonField id="due-reason" value={reason} onChange={setReason} error={fieldError} />
           <DialogFooter>
             <Button
@@ -191,10 +204,12 @@ export function OrderStatusActions({ order }: { order: OrderDetail }) {
               disabled={action.busy}
               onClick={() => setEditing(false)}
             >
+              <ArrowLeft aria-hidden="true" />
               Voltar
             </Button>
             <Button type="button" disabled={action.busy} onClick={() => void saveDueDate()}>
-              Salvar
+              <Save aria-hidden="true" />
+              {action.busy ? "Salvando…" : "Salvar"}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -221,6 +236,7 @@ function ReasonField({
         id={id}
         rows={3}
         maxLength={300}
+        placeholder="Ex.: o cliente pediu mais tempo para aprovar a arte"
         value={value}
         aria-invalid={error ? true : undefined}
         onChange={(event) => onChange(event.target.value)}
