@@ -7,6 +7,9 @@ export const StockKind = {
 } as const;
 export type StockKind = ValueOf<typeof StockKind>;
 
+/** Filter value that groups packaging and materials (everything but finished products). */
+export const MATERIALS = "materials" as const;
+
 export const StockUnit = {
   Unit: "unit",
   Sheet: "sheet",

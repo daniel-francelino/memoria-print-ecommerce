@@ -23,12 +23,13 @@ import {
   updateItemSchema,
 } from "./schemas";
 import {
+  MATERIALS,
+  StockKind,
   StockStatus,
   type Movement,
   type MovementKind,
   type Reservation,
   type StockItem,
-  type StockKind,
   type StockUnit,
   StockAvailability,
 } from "./types";
@@ -71,7 +72,11 @@ export const listStock = createServerFn({ method: "GET" })
       .order("name")
       .order("id");
 
-    if (data.kind !== ALL) query = query.eq("kind", data.kind);
+    if (data.kind === MATERIALS) {
+      query = query.in("kind", [StockKind.Material, StockKind.Packaging]);
+    } else if (data.kind !== ALL) {
+      query = query.eq("kind", data.kind);
+    }
     if (data.status !== ALL) query = query.eq("status", data.status);
     if (data.collectionId !== ALL) query = query.eq("collection_id", data.collectionId);
     if (data.availability === StockAvailability.Low) query = query.eq("is_low", true);

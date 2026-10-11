@@ -77,7 +77,7 @@ const shortcuts: Shortcut[] = [
     label: "Ajustar estoque",
     icon: Boxes,
     link: (children) => (
-      <Link to="/admin/stock" className={CLASS}>
+      <Link to="/admin/stock/materials" className={CLASS}>
         {children}
       </Link>
     ),

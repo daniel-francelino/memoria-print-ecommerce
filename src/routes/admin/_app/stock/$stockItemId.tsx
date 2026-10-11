@@ -96,7 +96,7 @@ function StockItemPage() {
       <RecordUnavailable
         title="Item indisponível"
         message={result.message}
-        backTo="/admin/stock"
+        backTo="/admin/stock/products"
         backLabel="Voltar ao estoque"
       />
     );
@@ -115,7 +115,10 @@ function StockItemPage() {
         }
         breadcrumbs={[
           { label: "Operação" },
-          { label: "Stock", to: "/admin/stock" },
+          { label: "Stock" },
+          item.kind === StockKind.FinishedProduct
+            ? { label: "Produtos", to: "/admin/stock/products" }
+            : { label: "Materiais", to: "/admin/stock/materials" },
           { label: item.name },
         ]}
         actions={<ItemHeaderActions item={item} />}

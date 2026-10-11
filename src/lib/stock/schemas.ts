@@ -3,6 +3,7 @@ import { z } from "zod";
 import { ALL } from "@/lib/enums";
 import { sortParams } from "@/lib/list-sort";
 import {
+  MATERIALS,
   MovementKind,
   StockAvailability,
   StockKind,
@@ -27,7 +28,7 @@ export const listStockSchema = z.object({
   page: z.number().int().min(1),
   pageSize: z.number().int().min(1).max(50),
   search: z.string().trim().max(80).optional(),
-  kind: z.nativeEnum(StockKind).or(z.literal(ALL)),
+  kind: z.nativeEnum(StockKind).or(z.literal(ALL)).or(z.literal(MATERIALS)),
   availability: z.nativeEnum(StockAvailability).or(z.literal(ALL)),
   status: z.nativeEnum(StockStatus).or(z.literal(ALL)),
   collectionId: id.or(z.literal(ALL)),

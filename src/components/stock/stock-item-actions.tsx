@@ -99,7 +99,7 @@ export function StockItemActions({
           run: () =>
             action.run(() => deleteStockItem({ data: { id: item.id } }), {
               success: `Item «${item.name}» excluído.`,
-              after: () => router.navigate({ to: "/admin/stock" }),
+              after: () => router.navigate({ to: "/admin/stock/materials" }),
             }),
         },
       ]}

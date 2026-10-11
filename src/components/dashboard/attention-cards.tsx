@@ -193,7 +193,11 @@ export function AttentionCards({ pendingUsers }: { pendingUsers: number }) {
           many: "itens com estoque baixo",
           ...(a.stockEmpty ? { hint: `${a.stockEmpty} sem disponibilidade` } : {}),
           link: (className, children) => (
-            <Link to="/admin/stock" search={{ availability: "low" }} className={className}>
+            <Link
+              to="/admin/stock/materials"
+              search={{ availability: "low" }}
+              className={className}
+            >
               {children}
             </Link>
           ),

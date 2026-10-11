@@ -80,7 +80,9 @@ import { Route as AdminAppSiteSettingsRouteImport } from './routes/admin/_app/si
 import { Route as AdminAppSiteSitemapRouteImport } from './routes/admin/_app/site/sitemap'
 import { Route as AdminAppStockIndexRouteImport } from './routes/admin/_app/stock/index'
 import { Route as AdminAppStockStockItemIdRouteImport } from './routes/admin/_app/stock/$stockItemId'
+import { Route as AdminAppStockMaterialsRouteImport } from './routes/admin/_app/stock/materials'
 import { Route as AdminAppStockNewRouteImport } from './routes/admin/_app/stock/new'
+import { Route as AdminAppStockProductsRouteImport } from './routes/admin/_app/stock/products'
 import { Route as AdminAppSuppliersIndexRouteImport } from './routes/admin/_app/suppliers/index'
 import { Route as AdminAppSuppliersSupplierIdRouteImport } from './routes/admin/_app/suppliers/$supplierId'
 import { Route as AdminAppVariantsIndexRouteImport } from './routes/admin/_app/variants/index'
@@ -459,9 +461,19 @@ const AdminAppStockStockItemIdRoute =
     path: '/stock/$stockItemId',
     getParentRoute: () => AdminAppRoute,
   } as any)
+const AdminAppStockMaterialsRoute = AdminAppStockMaterialsRouteImport.update({
+  id: '/stock/materials',
+  path: '/stock/materials',
+  getParentRoute: () => AdminAppRoute,
+} as any)
 const AdminAppStockNewRoute = AdminAppStockNewRouteImport.update({
   id: '/stock/new',
   path: '/stock/new',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminAppStockProductsRoute = AdminAppStockProductsRouteImport.update({
+  id: '/stock/products',
+  path: '/stock/products',
   getParentRoute: () => AdminAppRoute,
 } as any)
 const AdminAppSuppliersIndexRoute = AdminAppSuppliersIndexRouteImport.update({
@@ -595,7 +607,9 @@ export interface FileRoutesByFullPath {
   '/admin/site/settings': typeof AdminAppSiteSettingsRoute
   '/admin/site/sitemap': typeof AdminAppSiteSitemapRoute
   '/admin/stock/$stockItemId': typeof AdminAppStockStockItemIdRoute
+  '/admin/stock/materials': typeof AdminAppStockMaterialsRoute
   '/admin/stock/new': typeof AdminAppStockNewRoute
+  '/admin/stock/products': typeof AdminAppStockProductsRoute
   '/admin/suppliers/$supplierId': typeof AdminAppSuppliersSupplierIdRoute
   '/admin/variants/$variantId': typeof AdminAppVariantsVariantIdRoute
   '/admin/variants/new': typeof AdminAppVariantsNewRoute
@@ -681,7 +695,9 @@ export interface FileRoutesByTo {
   '/admin/site/settings': typeof AdminAppSiteSettingsRoute
   '/admin/site/sitemap': typeof AdminAppSiteSitemapRoute
   '/admin/stock/$stockItemId': typeof AdminAppStockStockItemIdRoute
+  '/admin/stock/materials': typeof AdminAppStockMaterialsRoute
   '/admin/stock/new': typeof AdminAppStockNewRoute
+  '/admin/stock/products': typeof AdminAppStockProductsRoute
   '/admin/suppliers/$supplierId': typeof AdminAppSuppliersSupplierIdRoute
   '/admin/variants/$variantId': typeof AdminAppVariantsVariantIdRoute
   '/admin/variants/new': typeof AdminAppVariantsNewRoute
@@ -769,7 +785,9 @@ export interface FileRoutesById {
   '/admin/_app/site/settings': typeof AdminAppSiteSettingsRoute
   '/admin/_app/site/sitemap': typeof AdminAppSiteSitemapRoute
   '/admin/_app/stock/$stockItemId': typeof AdminAppStockStockItemIdRoute
+  '/admin/_app/stock/materials': typeof AdminAppStockMaterialsRoute
   '/admin/_app/stock/new': typeof AdminAppStockNewRoute
+  '/admin/_app/stock/products': typeof AdminAppStockProductsRoute
   '/admin/_app/suppliers/$supplierId': typeof AdminAppSuppliersSupplierIdRoute
   '/admin/_app/variants/$variantId': typeof AdminAppVariantsVariantIdRoute
   '/admin/_app/variants/new': typeof AdminAppVariantsNewRoute
@@ -858,7 +876,9 @@ export interface FileRouteTypes {
     | '/admin/site/settings'
     | '/admin/site/sitemap'
     | '/admin/stock/$stockItemId'
+    | '/admin/stock/materials'
     | '/admin/stock/new'
+    | '/admin/stock/products'
     | '/admin/suppliers/$supplierId'
     | '/admin/variants/$variantId'
     | '/admin/variants/new'
@@ -944,7 +964,9 @@ export interface FileRouteTypes {
     | '/admin/site/settings'
     | '/admin/site/sitemap'
     | '/admin/stock/$stockItemId'
+    | '/admin/stock/materials'
     | '/admin/stock/new'
+    | '/admin/stock/products'
     | '/admin/suppliers/$supplierId'
     | '/admin/variants/$variantId'
     | '/admin/variants/new'
@@ -1031,7 +1053,9 @@ export interface FileRouteTypes {
     | '/admin/_app/site/settings'
     | '/admin/_app/site/sitemap'
     | '/admin/_app/stock/$stockItemId'
+    | '/admin/_app/stock/materials'
     | '/admin/_app/stock/new'
+    | '/admin/_app/stock/products'
     | '/admin/_app/suppliers/$supplierId'
     | '/admin/_app/variants/$variantId'
     | '/admin/_app/variants/new'
@@ -1577,11 +1601,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAppStockStockItemIdRouteImport
       parentRoute: typeof AdminAppRoute
     }
+    '/admin/_app/stock/materials': {
+      id: '/admin/_app/stock/materials'
+      path: '/stock/materials'
+      fullPath: '/admin/stock/materials'
+      preLoaderRoute: typeof AdminAppStockMaterialsRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
     '/admin/_app/stock/new': {
       id: '/admin/_app/stock/new'
       path: '/stock/new'
       fullPath: '/admin/stock/new'
       preLoaderRoute: typeof AdminAppStockNewRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/stock/products': {
+      id: '/admin/_app/stock/products'
+      path: '/stock/products'
+      fullPath: '/admin/stock/products'
+      preLoaderRoute: typeof AdminAppStockProductsRouteImport
       parentRoute: typeof AdminAppRoute
     }
     '/admin/_app/suppliers/': {
@@ -1722,7 +1760,9 @@ interface AdminAppRouteChildren {
   AdminAppSiteSettingsRoute: typeof AdminAppSiteSettingsRoute
   AdminAppSiteSitemapRoute: typeof AdminAppSiteSitemapRoute
   AdminAppStockStockItemIdRoute: typeof AdminAppStockStockItemIdRoute
+  AdminAppStockMaterialsRoute: typeof AdminAppStockMaterialsRoute
   AdminAppStockNewRoute: typeof AdminAppStockNewRoute
+  AdminAppStockProductsRoute: typeof AdminAppStockProductsRoute
   AdminAppSuppliersSupplierIdRoute: typeof AdminAppSuppliersSupplierIdRoute
   AdminAppVariantsVariantIdRoute: typeof AdminAppVariantsVariantIdRoute
   AdminAppVariantsNewRoute: typeof AdminAppVariantsNewRoute
@@ -1798,7 +1838,9 @@ const AdminAppRouteChildren: AdminAppRouteChildren = {
   AdminAppSiteSettingsRoute: AdminAppSiteSettingsRoute,
   AdminAppSiteSitemapRoute: AdminAppSiteSitemapRoute,
   AdminAppStockStockItemIdRoute: AdminAppStockStockItemIdRoute,
+  AdminAppStockMaterialsRoute: AdminAppStockMaterialsRoute,
   AdminAppStockNewRoute: AdminAppStockNewRoute,
+  AdminAppStockProductsRoute: AdminAppStockProductsRoute,
   AdminAppSuppliersSupplierIdRoute: AdminAppSuppliersSupplierIdRoute,
   AdminAppVariantsVariantIdRoute: AdminAppVariantsVariantIdRoute,
   AdminAppVariantsNewRoute: AdminAppVariantsNewRoute,

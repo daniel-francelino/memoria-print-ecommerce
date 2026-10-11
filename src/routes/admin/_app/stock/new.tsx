@@ -19,7 +19,8 @@ function NewStockItemPage() {
         description="Embalagens e materiais. O item nasce sem quantidade: a primeira entrada é um movimento."
         breadcrumbs={[
           { label: "Operação" },
-          { label: "Stock", to: "/admin/stock" },
+          { label: "Stock" },
+          { label: "Materiais", to: "/admin/stock/materials" },
           { label: "Novo item" },
         ]}
       />

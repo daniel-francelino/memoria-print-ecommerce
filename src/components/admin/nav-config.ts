@@ -4,6 +4,7 @@ import {
   CalendarDays,
   Boxes,
   Calculator,
+  Component,
   ClipboardList,
   Clapperboard,
   Contact,
@@ -24,6 +25,7 @@ import {
   Search,
   Settings2,
   Package,
+  PackageCheck,
   PackageSearch,
   PanelsTopLeft,
   Receipt,
@@ -57,6 +59,8 @@ export type NavItem = {
   exact?: boolean;
   /** Paths below `to` that belong to another entry and must not highlight this one. */
   exclude?: string[];
+  /** For a group: paths that also highlight it (screens that belong to it but not to a child). */
+  alsoActive?: string[];
   children?: NavItem[];
 };
 
@@ -118,7 +122,26 @@ export const navigation: NavSection[] = [
       { title: "Vendas", icon: Receipt, to: "/admin/sales", action: "sales.view" },
       { title: "Feiras", icon: Tent, to: "/admin/fairs", action: "fairs.view" },
       { title: "Clientes", icon: Contact, to: "/admin/customers", action: "customers.view" },
-      { title: "Stock", icon: Warehouse, to: "/admin/stock", action: "stock.view" },
+      {
+        title: "Stock",
+        icon: Warehouse,
+        // The detail of an item (/admin/stock/<id>) keeps the group highlighted.
+        alsoActive: ["/admin/stock"],
+        children: [
+          {
+            title: "Produtos",
+            icon: PackageCheck,
+            to: "/admin/stock/products",
+            action: "stock.view",
+          },
+          {
+            title: "Materiais",
+            icon: Component,
+            to: "/admin/stock/materials",
+            action: "stock.view",
+          },
+        ],
+      },
       {
         title: "Compras",
         icon: ShoppingCart,
@@ -274,7 +297,12 @@ export const visibleNavigation = (
 
 /** Whether the item (or one of its children) matches the current path. */
 export const isActive = (item: NavItem, pathname: string): boolean => {
-  if (item.children) return item.children.some((child) => isActive(child, pathname));
+  if (item.children) {
+    return (
+      item.children.some((child) => isActive(child, pathname)) ||
+      !!item.alsoActive?.some((path) => pathname === path || pathname.startsWith(`${path}/`))
+    );
+  }
   if (!item.to) return false;
   if (item.exclude?.some((path) => pathname === path || pathname.startsWith(`${path}/`))) {
     return false;
