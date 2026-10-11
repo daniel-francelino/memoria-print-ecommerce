@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ArrowLeft, FolderPlus } from "lucide-react";
 import { toast } from "sonner";
 
 import { Field, FormError } from "@/components/admin/auth-shell";
@@ -151,7 +152,8 @@ function Body({
   return (
     <>
       <DialogHeader>
-        <DialogTitle>
+        <DialogTitle className="flex items-center gap-2">
+          <FolderPlus className="size-5 text-muted-foreground" aria-hidden="true" />
           {count > 0
             ? `Adicionar ${count === 1 ? "1 arquivo" : `${count} arquivos`} a uma pasta virtual`
             : "Recolher arquivos"}
@@ -241,9 +243,10 @@ function Body({
 
       <DialogFooter>
         <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
-          Cancelar
+          <ArrowLeft aria-hidden="true" /> Voltar{" "}
         </Button>
         <Button type="button" disabled={blocked} onClick={() => void confirm()}>
+          <FolderPlus aria-hidden="true" />
           {busy ? "Salvando…" : count > 0 ? "Adicionar" : "Começar a recolher"}
         </Button>
       </DialogFooter>

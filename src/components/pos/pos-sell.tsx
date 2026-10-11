@@ -1,18 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import {
-  Check,
-  ClipboardList,
-  Minus,
-  Pause,
-  Play,
-  Plus,
-  ShoppingCart,
-  Trash2,
-  ScanBarcode,
-  Sun,
-  Wallet,
-} from "lucide-react";
+import { ArrowLeft, Banknote, Check, ClipboardList, Minus, PackagePlus, Pause, Play, Plus, ScanBarcode, ShoppingCart, Sun, Trash2, Wallet } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -857,7 +845,10 @@ export function PosSell({ session }: { session: PosSession }) {
         </section>
 
         <aside className="hidden h-fit rounded-2xl border border-border bg-card p-4 md:sticky md:top-20 md:block">
-          <h2 className="mb-3 font-display text-xl text-foreground">Carrinho</h2>
+          <h2 className="mb-3 flex items-center gap-2 font-display text-xl text-foreground">
+<ShoppingCart className="size-5 text-muted-foreground" aria-hidden="true" />
+Carrinho
+</h2>
           {cartPanel}
         </aside>
       </div>
@@ -940,7 +931,10 @@ export function PosSell({ session }: { session: PosSession }) {
       <Dialog open={payOpen} onOpenChange={(open) => !busy && setPayOpen(open)}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="font-display text-xl">Cobrar</DialogTitle>
+            <DialogTitle className="flex items-center gap-2 font-display text-xl">
+              <Banknote className="size-5 text-muted-foreground" aria-hidden="true" />
+              Cobrar
+            </DialogTitle>
             <DialogDescription>
               A venda só fica concluída quando o servidor confirmar.
             </DialogDescription>
@@ -1039,7 +1033,7 @@ export function PosSell({ session }: { session: PosSession }) {
               disabled={busy}
               onClick={() => setPayOpen(false)}
             >
-              Voltar
+              <ArrowLeft aria-hidden="true" /> Voltar{" "}
             </Button>
             <Button
               type="button"
@@ -1047,6 +1041,7 @@ export function PosSell({ session }: { session: PosSession }) {
               disabled={busy || !online}
               onClick={() => void confirm()}
             >
+              <Check aria-hidden="true" />
               {busy ? "Concluindo…" : !online ? "Sem conexão" : "Concluir venda"}
             </Button>
           </DialogFooter>
@@ -1059,7 +1054,10 @@ export function PosSell({ session }: { session: PosSession }) {
       >
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="font-display text-xl">Reforçar a banca</DialogTitle>
+            <DialogTitle className="flex items-center gap-2 font-display text-xl">
+              <PackagePlus className="size-5 text-muted-foreground" aria-hidden="true" />
+              Reforçar a banca
+            </DialogTitle>
             <DialogDescription>
               {reinforce
                 ? `${reinforce.productName} · ${reinforce.label}: acrescenta unidades à banca desta feira (sai do estoque livre).`
@@ -1083,9 +1081,10 @@ export function PosSell({ session }: { session: PosSession }) {
               disabled={reinforceBusy}
               onClick={() => setReinforce(null)}
             >
-              Cancelar
+              <ArrowLeft aria-hidden="true" /> Voltar{" "}
             </Button>
             <Button type="button" disabled={reinforceBusy} onClick={() => void saveReinforce()}>
+              <PackagePlus aria-hidden="true" />
               {reinforceBusy ? "Registrando…" : "Reforçar"}
             </Button>
           </DialogFooter>

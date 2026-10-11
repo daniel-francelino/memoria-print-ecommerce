@@ -15,17 +15,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import {
-  Check,
-  CircleCheck,
-  CircleOff,
-  GripVertical,
-  ListPlus,
-  Pencil,
-  Plus,
-  Trash2,
-  X,
-} from "lucide-react";
+import { Check, CircleCheck, CircleOff, GripVertical, ListPlus, Pencil, Plus, SlidersHorizontal, Trash2, X } from "lucide-react";
 import { useState, type KeyboardEvent, type ReactNode } from "react";
 
 import { ActiveStatusBadge } from "@/components/admin/active-status-badge";
@@ -80,9 +70,10 @@ export function CategoryAttributesField({
     <section aria-labelledby="attributes-title" className="space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 id="attributes-title" className="font-display text-xl text-foreground">
-            Atributos e opções
-          </h2>
+          <h2 id="attributes-title" className="flex items-center gap-2 font-display text-xl text-foreground">
+<SlidersHorizontal className="size-5 text-muted-foreground" aria-hidden="true" />
+Atributos e opções
+</h2>
           <p className="text-sm text-muted-foreground">
             Cada variação de um produto escolhe uma opção por atributo (por exemplo, tamanho A4).
           </p>

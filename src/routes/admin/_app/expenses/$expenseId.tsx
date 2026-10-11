@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { CalendarClock, HandCoins } from "lucide-react";
 
 import { PageHeader } from "@/components/admin/page-header";
 import { RecordUnavailable } from "@/components/admin/record-unavailable";
@@ -99,7 +100,10 @@ function ConfirmedExpense({ expense }: { expense: ExpenseDetail }) {
       </section>
 
       <section className="space-y-2 rounded-2xl border border-border bg-card p-5">
-        <h2 className="font-display text-xl text-foreground">Parcelas</h2>
+        <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+<CalendarClock className="size-5 text-muted-foreground" aria-hidden="true" />
+Parcelas
+</h2>
         <ul className="space-y-1 text-sm">
           {expense.allocations.map((item) => (
             <li key={item.id} className="flex flex-wrap justify-between gap-2">
@@ -116,7 +120,10 @@ function ConfirmedExpense({ expense }: { expense: ExpenseDetail }) {
       </section>
 
       <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
-        <h2 className="font-display text-xl text-foreground">Pagamentos ao fornecedor</h2>
+        <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+<HandCoins className="size-5 text-muted-foreground" aria-hidden="true" />
+Pagamentos ao fornecedor
+</h2>
         {expense.payments.length === 0 ? (
           <p className="text-sm text-muted-foreground">Ainda não há pagamentos.</p>
         ) : (

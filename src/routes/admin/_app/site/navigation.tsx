@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { Navigation } from "lucide-react";
 
 import { EmptyState } from "@/components/admin/empty-state";
 import { PageHeader } from "@/components/admin/page-header";
@@ -99,7 +100,13 @@ function TextsForm<K extends "navigation" | "footer" | "labels">({
   const form = useSettingForm(record);
   const value = form.value as Record<string, Translatable>;
   return (
-    <SettingFormCard form={form} title={title} description={description} canEdit={canEdit}>
+    <SettingFormCard
+      form={form}
+      icon={Navigation}
+      title={title}
+      description={description}
+      canEdit={canEdit}
+    >
       {fields.map((field) => (
         <TranslatableField
           key={field.key}

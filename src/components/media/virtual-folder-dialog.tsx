@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { ArrowLeft, Folders, Save } from "lucide-react";
 import { toast } from "sonner";
 
 import { Field, FormError } from "@/components/admin/auth-shell";
@@ -102,7 +103,10 @@ function VirtualFolderForm({
   return (
     <form ref={form.formRef} onSubmit={onSubmit} noValidate className="space-y-4">
       <DialogHeader>
-        <DialogTitle>{editing ? "Editar pasta virtual" : "Nova pasta virtual"}</DialogTitle>
+        <DialogTitle className="flex items-center gap-2">
+          <Folders className="size-5 text-muted-foreground" aria-hidden="true" />
+          {editing ? "Editar pasta virtual" : "Nova pasta virtual"}
+        </DialogTitle>
         <DialogDescription>
           Junta arquivos de pastas diferentes numa só vista, por exemplo o que há para imprimir. Os
           arquivos não saem do lugar onde estão.
@@ -165,9 +169,10 @@ function VirtualFolderForm({
 
       <DialogFooter>
         <Button type="button" variant="outline" disabled={form.busy} onClick={onClose}>
-          Cancelar
+          <ArrowLeft aria-hidden="true" /> Voltar{" "}
         </Button>
         <Button type="submit" disabled={form.busy}>
+          <Save aria-hidden="true" />
           {form.busy ? "Salvando…" : editing ? "Salvar" : "Criar pasta"}
         </Button>
       </DialogFooter>

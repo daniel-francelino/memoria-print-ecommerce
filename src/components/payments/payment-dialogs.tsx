@@ -108,7 +108,10 @@ export function RegisterPaymentDialog({
     <Dialog open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>
       <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Registrar pagamento</DialogTitle>
+          <DialogTitle className="flex items-center gap-2">
+            <HandCoins className="size-5 text-muted-foreground" aria-hidden="true" />
+            Registrar pagamento
+          </DialogTitle>
           <DialogDescription>
             {title} · falta receber {formatMoney(toCollectCents)}.
           </DialogDescription>
@@ -209,7 +212,10 @@ export function RefundDialog({
     <Dialog open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Registrar reembolso</DialogTitle>
+          <DialogTitle className="flex items-center gap-2">
+            <Undo2 className="size-5 text-muted-foreground" aria-hidden="true" />
+            Registrar reembolso
+          </DialogTitle>
           <DialogDescription>
             Por devolver ao cliente: {formatMoney(toRefundCents)}. Registre só o dinheiro que foi
             mesmo devolvido.
@@ -319,7 +325,10 @@ export function ReverseDialog({
     <Dialog open={paymentId !== null} onOpenChange={(next) => !busy && !next && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Estornar movimento</DialogTitle>
+          <DialogTitle className="flex items-center gap-2">
+            <RotateCcw className="size-5 text-muted-foreground" aria-hidden="true" />
+            Estornar movimento
+          </DialogTitle>
           <DialogDescription>
             Use quando o lançamento estava errado. O original fica preservado e é criada a
             compensação. Não significa que o dinheiro foi devolvido.

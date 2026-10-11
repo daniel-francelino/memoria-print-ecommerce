@@ -7,23 +7,25 @@ import {
   ClipboardList,
   HandCoins,
   History,
+  Hourglass,
   ListChecks,
+  ListTodo,
+  type LucideIcon,
   PackageCheck,
   PackageMinus,
+  PackagePlus,
   Plus,
   Receipt,
   Scale,
   ShoppingBag,
-  Truck,
-  Hourglass,
   Sigma,
   Tent,
   TrendingUp,
   TriangleAlert,
+  Truck,
   Undo2,
   Wallet,
   X,
-  type LucideIcon,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
@@ -287,7 +289,10 @@ export function FairTasks({
       <Dialog open={adding} onOpenChange={(next) => !busy && setAdding(next)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Nova tarefa</DialogTitle>
+            <DialogTitle className="flex items-center gap-2">
+              <ListTodo className="size-5 text-muted-foreground" aria-hidden="true" />
+              Nova tarefa
+            </DialogTitle>
             <DialogDescription>
               O que falta fazer ou levar para a feira, com quem fica e até quando.
             </DialogDescription>
@@ -444,7 +449,10 @@ export function FairBudget({ fair }: { fair: FairDetail }) {
       <Dialog open={adding} onOpenChange={(next) => !busy && setAdding(next)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Novo custo previsto</DialogTitle>
+            <DialogTitle className="flex items-center gap-2">
+              <Wallet className="size-5 text-muted-foreground" aria-hidden="true" />
+              Novo custo previsto
+            </DialogTitle>
             <DialogDescription>
               Sem efeito financeiro: deixe o valor vazio se ainda não souber quanto vai custar.
             </DialogDescription>
@@ -824,7 +832,10 @@ export function FairStock({ fair }: { fair: FairDetail }) {
       <Dialog open={adding} onOpenChange={(next) => !busy && setAdding(next)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Acrescentar à lista prevista</DialogTitle>
+            <DialogTitle className="flex items-center gap-2">
+              <PackagePlus className="size-5 text-muted-foreground" aria-hidden="true" />
+              Acrescentar à lista prevista
+            </DialogTitle>
             <DialogDescription>
               Escolha o artigo, a embalagem ou o material e a quantidade que pretende levar.
             </DialogDescription>
@@ -900,7 +911,10 @@ export function FairStock({ fair }: { fair: FairDetail }) {
       <Dialog open={carry !== null} onOpenChange={(next) => !busy && !next && setCarry(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Quantidades levadas</DialogTitle>
+            <DialogTitle className="flex items-center gap-2">
+              <PackageCheck className="size-5 text-muted-foreground" aria-hidden="true" />
+              Quantidades levadas
+            </DialogTitle>
             <DialogDescription>
               Menos do que o reservado liberta a diferença; mais reserva o adicional (se houver
               estoque). Só se confirma uma vez por artigo.
@@ -971,7 +985,10 @@ export function FairStock({ fair }: { fair: FairDetail }) {
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Reforço de estoque</DialogTitle>
+            <DialogTitle className="flex items-center gap-2">
+              <PackagePlus className="size-5 text-muted-foreground" aria-hidden="true" />
+              Reforço de estoque
+            </DialogTitle>
             <DialogDescription>
               {reinforce?.name}: quantidade adicional levada para a banca (precisa de estoque
               livre).
@@ -1026,7 +1043,10 @@ export function FairStock({ fair }: { fair: FairDetail }) {
       <Dialog open={ret !== null} onOpenChange={(next) => !busy && !next && setRet(null)}>
         <DialogContent className="max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Regresso e perdas</DialogTitle>
+            <DialogTitle className="flex items-center gap-2">
+              <Undo2 className="size-5 text-muted-foreground" aria-hidden="true" />
+              Regresso e perdas
+            </DialogTitle>
             <DialogDescription>
               O regresso à loja liberta a reserva (sem nova entrada). Perdas e danos saem do estoque
               e consomem a reserva.

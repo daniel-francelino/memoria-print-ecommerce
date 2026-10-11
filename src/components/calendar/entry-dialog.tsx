@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft, CalendarPlus, Save } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -83,7 +84,10 @@ export function EntryDialog({
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>{entryId ? "Editar compromisso" : "Novo compromisso"}</DialogTitle>
+          <DialogTitle className="flex items-center gap-2">
+            <CalendarPlus className="size-5 text-muted-foreground" aria-hidden="true" />
+            {entryId ? "Editar compromisso" : "Novo compromisso"}
+          </DialogTitle>
           <DialogDescription>
             Reuniões, lembretes e tudo o que não vem de uma encomenda, feira ou compra. Não salve
             aqui dados sensíveis.
@@ -307,9 +311,10 @@ function EntryForm({
 
       <DialogFooter>
         <Button type="button" variant="outline" disabled={form.busy} onClick={onClose}>
-          Cancelar
+          <ArrowLeft aria-hidden="true" /> Voltar{" "}
         </Button>
         <Button type="submit" form="calendar-entry-form" disabled={form.busy}>
+          <Save aria-hidden="true" />
           {form.busy ? "Salvando…" : "Salvar"}
         </Button>
       </DialogFooter>

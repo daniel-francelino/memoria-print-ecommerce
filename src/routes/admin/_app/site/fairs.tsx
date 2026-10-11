@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CalendarDays, Pencil } from "lucide-react";
+import { ArrowLeft, CalendarDays, Pencil, Save } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -204,7 +204,10 @@ function FairDialog({
     <Dialog open onOpenChange={(open) => !open && !busy && onClose()}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>{[fair.name, fair.edition].filter(Boolean).join(" · ")}</DialogTitle>
+          <DialogTitle className="flex items-center gap-2">
+            <CalendarDays className="size-5 text-muted-foreground" aria-hidden="true" />
+            {[fair.name, fair.edition].filter(Boolean).join(" · ")}
+          </DialogTitle>
           <DialogDescription>{datesOf(fair)}</DialogDescription>
         </DialogHeader>
         <form ref={formRef} className="space-y-5" noValidate onSubmit={(event) => void save(event)}>
@@ -248,9 +251,10 @@ function FairDialog({
           <FormError message={error} />
           <DialogFooter>
             <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
-              Cancelar
+              <ArrowLeft aria-hidden="true" /> Voltar{" "}
             </Button>
             <Button type="submit" disabled={busy}>
+              <Save aria-hidden="true" />
               {busy ? "Salvando…" : "Salvar"}
             </Button>
           </DialogFooter>

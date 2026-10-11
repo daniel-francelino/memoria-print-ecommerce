@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Languages, Megaphone, MessageCircle, Phone, Share2 } from "lucide-react";
 
 import { EmptyState } from "@/components/admin/empty-state";
 import { SelectField, TextField } from "@/components/admin/form-fields";
@@ -135,6 +136,7 @@ function ContactsForm({
   return (
     <SettingFormCard
       form={form}
+      icon={Phone}
       title="Contatos"
       description="Usados nos botões de WhatsApp e email e nos endereços do site."
       canEdit={canEdit}
@@ -193,6 +195,7 @@ function SocialForm({ record, canEdit }: { record: SettingRecord<"social">; canE
   return (
     <SettingFormCard
       form={form}
+      icon={Share2}
       title="Redes sociais"
       description="Deixe em branco as redes que a marca não usa: não aparecem no site."
       canEdit={canEdit}
@@ -235,6 +238,7 @@ function LanguagesForm({
   return (
     <SettingFormCard
       form={form}
+      icon={Languages}
       title="Idiomas"
       description="O português é a língua de referência e está sempre ativo. Desativar um idioma não apaga os textos já escritos."
       canEdit={canEdit}
@@ -336,6 +340,7 @@ function MessagesForm({
   return (
     <SettingFormCard
       form={form}
+      icon={MessageCircle}
       title="Mensagens do WhatsApp"
       description="Texto que já vem escrito quando alguém abre o WhatsApp a partir do site. Variáveis possíveis: {{print}} e {{collection}}."
       canEdit={canEdit}
@@ -379,6 +384,7 @@ function AnnouncementForm({
   return (
     <SettingFormCard
       form={form}
+      icon={Megaphone}
       title="Faixa de aviso"
       description="Uma frase curta no topo do site, por exemplo «Estaremos na feira X este sábado». Só aparece quando está ativada e dentro das datas."
       canEdit={canEdit}

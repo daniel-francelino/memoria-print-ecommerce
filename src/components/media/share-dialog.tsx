@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Check, Copy, ExternalLink, Link2, Wand2 } from "lucide-react";
+import { ArrowLeft, Check, Copy, ExternalLink, Link2, Wand2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -219,7 +219,10 @@ function ShareForm({
     return (
       <>
         <DialogHeader>
-          <DialogTitle>Link criado</DialogTitle>
+          <DialogTitle className="flex items-center gap-2">
+            <Link2 className="size-5 text-muted-foreground" aria-hidden="true" />
+            Link criado
+          </DialogTitle>
           <DialogDescription>
             Quem tiver este link vê o que compartilhou, sem precisar de conta.
           </DialogDescription>
@@ -254,6 +257,7 @@ function ShareForm({
             </a>
           </Button>
           <Button type="button" onClick={onClose}>
+            <Check aria-hidden="true" />
             Concluir
           </Button>
         </DialogFooter>
@@ -264,7 +268,10 @@ function ShareForm({
   return (
     <form ref={form.formRef} onSubmit={onSubmit} noValidate className="space-y-4">
       <DialogHeader>
-        <DialogTitle>{editing ? "Editar link" : "Compartilhar por link"}</DialogTitle>
+        <DialogTitle className="flex items-center gap-2">
+          <Link2 className="size-5 text-muted-foreground" aria-hidden="true" />
+          {editing ? "Editar link" : "Compartilhar por link"}
+        </DialogTitle>
         <DialogDescription>
           {kind ? `${shareKindLabels[kind]}: ` : ""}
           {editing
@@ -493,7 +500,7 @@ function ShareForm({
 
       <DialogFooter>
         <Button type="button" variant="outline" disabled={form.busy} onClick={onClose}>
-          Cancelar
+          <ArrowLeft aria-hidden="true" /> Voltar{" "}
         </Button>
         <Button type="submit" disabled={form.busy || unavailable}>
           <Link2 aria-hidden="true" />

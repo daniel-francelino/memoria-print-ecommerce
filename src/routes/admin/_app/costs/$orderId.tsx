@@ -1,5 +1,5 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { PackageMinus } from "lucide-react";
+import { ArrowLeft, Calculator, PackageMinus, ReceiptText, Save } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -255,7 +255,10 @@ function EntryDialog({
     <Dialog open={line !== null} onOpenChange={(next) => !busy && !next && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Registrar custo</DialogTitle>
+          <DialogTitle className="flex items-center gap-2">
+            <ReceiptText className="size-5 text-muted-foreground" aria-hidden="true" />
+            Registrar custo
+          </DialogTitle>
           <DialogDescription>{line?.description}</DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
@@ -301,9 +304,10 @@ function EntryDialog({
         </div>
         <DialogFooter>
           <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
-            Cancelar
+            <ArrowLeft aria-hidden="true" /> Voltar{" "}
           </Button>
           <Button type="button" disabled={busy} onClick={() => void submit()}>
+            <ReceiptText aria-hidden="true" />
             {busy ? "Registrando…" : "Registrar"}
           </Button>
         </DialogFooter>
@@ -353,7 +357,10 @@ function PendingDialog({
     <Dialog open={entry !== null} onOpenChange={(next) => !busy && !next && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Apurar custo</DialogTitle>
+          <DialogTitle className="flex items-center gap-2">
+            <Calculator className="size-5 text-muted-foreground" aria-hidden="true" />
+            Apurar custo
+          </DialogTitle>
           <DialogDescription>{entry?.label}</DialogDescription>
         </DialogHeader>
         <div className="space-y-1.5">
@@ -368,9 +375,10 @@ function PendingDialog({
         <FormError message={error} />
         <DialogFooter>
           <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
-            Cancelar
+            <ArrowLeft aria-hidden="true" /> Voltar{" "}
           </Button>
           <Button type="button" disabled={busy} onClick={() => void submit()}>
+            <Save aria-hidden="true" />
             {busy ? "Salvando…" : "Salvar"}
           </Button>
         </DialogFooter>

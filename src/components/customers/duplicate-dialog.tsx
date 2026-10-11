@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { ArrowLeft, UserPlus, Users } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -42,7 +43,10 @@ export function DuplicateDialog({
     <Dialog open={open} onOpenChange={(next) => !next && !busy && onCancel()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Já existe alguém com este contato</DialogTitle>
+          <DialogTitle className="flex items-center gap-2">
+            <Users className="size-5 text-muted-foreground" aria-hidden="true" />
+            Já existe alguém com este contato
+          </DialogTitle>
           <DialogDescription>
             Confirme se é a mesma pessoa. Não juntamos fichas automaticamente.
           </DialogDescription>
@@ -98,13 +102,14 @@ export function DuplicateDialog({
 
         <DialogFooter className="gap-2">
           <Button type="button" variant="outline" disabled={busy} onClick={onCancel}>
-            Cancelar
+            <ArrowLeft aria-hidden="true" /> Voltar{" "}
           </Button>
           <Button
             type="button"
             disabled={busy || !valid}
             onClick={() => onCreateAnyway(reason.trim())}
           >
+            <UserPlus aria-hidden="true" />
             {busy ? "Criando…" : "Criar mesmo assim"}
           </Button>
         </DialogFooter>

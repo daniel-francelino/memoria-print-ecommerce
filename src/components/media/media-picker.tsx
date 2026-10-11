@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, Images, Upload } from "lucide-react";
+import { ArrowLeft, Check, Images, Upload } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -170,7 +170,10 @@ export function MediaPicker({
     >
       <DialogContent className="flex max-h-[90vh] max-w-4xl flex-col gap-4 overflow-hidden">
         <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
+          <DialogTitle className="flex items-center gap-2">
+            <Images className="size-5 text-muted-foreground" aria-hidden="true" />
+            {title}
+          </DialogTitle>
           <DialogDescription>
             {max === 1 ? "Escolha uma imagem." : `Escolha até ${max} imagens.`} Cancelar não salva
             nada.
@@ -361,7 +364,7 @@ export function MediaPicker({
               disabled={uploading}
               onClick={() => onOpenChange(false)}
             >
-              Cancelar
+              <ArrowLeft aria-hidden="true" /> Voltar{" "}
             </Button>
             <Button
               type="button"

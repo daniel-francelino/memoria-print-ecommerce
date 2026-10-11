@@ -1,4 +1,4 @@
-import { X } from "lucide-react";
+import { PackagePlus, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { SaleCatalog } from "@/components/sales/sale-catalog";
@@ -41,7 +41,10 @@ export function VariantPicker({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex max-h-[90vh] max-w-3xl flex-col gap-4">
         <DialogHeader>
-          <DialogTitle>Adicionar artigo</DialogTitle>
+          <DialogTitle className="flex items-center gap-2">
+            <PackagePlus className="size-5 text-muted-foreground" aria-hidden="true" />
+            Adicionar artigo
+          </DialogTitle>
           <DialogDescription>
             Pesquise por produto ou SKU, ou filtre pelas opções.
           </DialogDescription>

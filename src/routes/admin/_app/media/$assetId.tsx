@@ -1,19 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
-import {
-  Archive,
-  ArchiveRestore,
-  CalendarClock,
-  Download,
-  ExternalLink,
-  FileType,
-  HardDrive,
-  Layers,
-  Link2,
-  Ruler,
-  Trash2,
-  type LucideIcon,
-} from "lucide-react";
+import { Archive, ArchiveRestore, CalendarClock, Download, ExternalLink, FileType, HardDrive, Layers, Link2, type LucideIcon, Ruler, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -336,9 +323,10 @@ function UsageLink({ usage }: { usage: MediaDetail["usages"][number] }) {
 function UsagePanel({ usages }: { usages: MediaDetail["usages"] }) {
   return (
     <section aria-labelledby="media-usage" className="space-y-3">
-      <h2 id="media-usage" className="font-display text-xl text-foreground">
-        Usado em
-      </h2>
+      <h2 id="media-usage" className="flex items-center gap-2 font-display text-xl text-foreground">
+<Link2 className="size-5 text-muted-foreground" aria-hidden="true" />
+Usado em
+</h2>
       {usages.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           Este arquivo não tem utilizações visíveis para o seu perfil.

@@ -1,4 +1,4 @@
-import { Save } from "lucide-react";
+import { type LucideIcon, Save, Settings2 } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { FormError } from "@/components/admin/auth-shell";
@@ -9,6 +9,7 @@ import type { useSettingForm } from "@/hooks/use-setting-form";
 export function SettingFormCard({
   form,
   title,
+  icon: Icon = Settings2,
   description,
   canEdit,
   readOnlyText = "Somente leitura: seu perfil não permite editar as configurações do site.",
@@ -16,6 +17,8 @@ export function SettingFormCard({
 }: {
   form: Pick<ReturnType<typeof useSettingForm>, "formRef" | "submit" | "error" | "busy" | "dirty">;
   title: string;
+  /** Icon before the title; the generic settings icon when omitted. */
+  icon?: LucideIcon;
   description?: string;
   canEdit: boolean;
   /** Shown instead of the save button when the person may not edit. */
@@ -30,7 +33,10 @@ export function SettingFormCard({
       className="space-y-5 rounded-2xl border border-border bg-card p-5 sm:p-6"
     >
       <div>
-        <h2 className="font-display text-xl text-foreground">{title}</h2>
+        <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+          <Icon className="size-5 text-muted-foreground" aria-hidden="true" />
+          {title}
+        </h2>
         {description ? <p className="mt-1 text-sm text-muted-foreground">{description}</p> : null}
       </div>
       {children}

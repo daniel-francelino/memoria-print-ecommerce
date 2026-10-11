@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Globe, Package } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -202,6 +202,7 @@ function CollectionForm({
   return (
     <SettingFormCard
       form={form}
+      icon={Globe}
       title="No site"
       description="Textos e aparência da coleção no site, por idioma."
       canEdit
@@ -332,7 +333,10 @@ function CollectionProducts({ products }: { products: ShowcaseProductRow[] }) {
 
   return (
     <section className="space-y-3">
-      <h2 className="font-display text-xl text-foreground">Produtos da coleção</h2>
+      <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+        <Package className="size-5 text-muted-foreground" aria-hidden="true" />
+        Produtos da coleção
+      </h2>
       {products.length === 0 ? (
         <EmptyState
           title="Sem produtos ativos"

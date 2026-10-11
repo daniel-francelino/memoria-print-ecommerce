@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Pencil, UserCheck, UserPlus, UserSearch, X } from "lucide-react";
+import { ArrowLeft, Pencil, UserCheck, UserPlus, UserSearch, Users, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -194,7 +194,10 @@ export function CustomerPicker({
       <Dialog open={open} onOpenChange={(next) => !busy && setOpen(next)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{creating ? "Novo cliente" : "Escolher cliente"}</DialogTitle>
+            <DialogTitle className="flex items-center gap-2">
+              <Users className="size-5 text-muted-foreground" aria-hidden="true" />
+              {creating ? "Novo cliente" : "Escolher cliente"}
+            </DialogTitle>
             <DialogDescription>
               {creating
                 ? "Só o nome é obrigatório. Pode completar a ficha mais tarde."

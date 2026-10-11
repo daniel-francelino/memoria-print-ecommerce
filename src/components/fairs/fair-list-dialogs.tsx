@@ -88,7 +88,10 @@ export function FairCancelDialog({ fair, onClose, onDone }: DialogProps) {
     <Dialog open={fair !== null} onOpenChange={(next) => !next && !action.busy && close()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Cancelar {fair?.title}</DialogTitle>
+          <DialogTitle className="flex items-center gap-2">
+            <Ban className="size-5 text-muted-foreground" aria-hidden="true" />
+            Cancelar {fair?.title}
+          </DialogTitle>
           <DialogDescription>
             As reservas de estoque não usadas são libertadas. Vendas e despesas já registradas não
             se alteram: uma taxa paga continua registrada e não se presume reembolso.

@@ -1,4 +1,5 @@
 import { MoneyField, SelectField, type SelectOption } from "@/components/admin/form-fields";
+import { ClipboardList } from "lucide-react";
 import { CustomerPicker, type PickedCustomer } from "@/components/customers/customer-picker";
 import { DatePickerField } from "@/components/ui/date-picker-field";
 import {
@@ -48,7 +49,10 @@ export function OrderHeaderFields({
 }) {
   return (
     <fieldset disabled={disabled} className="space-y-4">
-      <legend className="font-display text-xl text-foreground">Pedido</legend>
+      <legend className="flex items-center gap-2 font-display text-xl text-foreground">
+<ClipboardList className="size-5 text-muted-foreground" aria-hidden="true" />
+Pedido
+</legend>
       <CustomerPicker
         value={header.customer}
         onChange={(customer) => onChange({ customer })}

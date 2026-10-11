@@ -164,7 +164,10 @@ function MaterialsPanel({ order }: { order: OrderDetail }) {
   return (
     <section className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
       <div className="space-y-1">
-        <h2 className="font-display text-xl text-foreground">Materiais e custos</h2>
+        <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+<PackageMinus className="size-5 text-muted-foreground" aria-hidden="true" />
+Materiais e custos
+</h2>
         <p className="max-w-xl text-sm text-muted-foreground">
           Registre as embalagens e os materiais usados: eles saem do estoque e ficam ligados às
           linhas desta encomenda.

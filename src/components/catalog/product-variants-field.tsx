@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Check, CircleCheck, CircleOff, Plus, Trash2, Undo2, X } from "lucide-react";
+import { Check, CircleCheck, CircleOff, Layers, Plus, Trash2, Undo2, X } from "lucide-react";
 import { useState } from "react";
 
 import { ActiveStatusBadge } from "@/components/admin/active-status-badge";
@@ -67,9 +67,10 @@ export function ProductVariantsField({
     <section aria-labelledby="product-variants" className="space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 id="product-variants" className="font-display text-xl text-foreground">
-            Variações
-          </h2>
+          <h2 id="product-variants" className="flex items-center gap-2 font-display text-xl text-foreground">
+<Layers className="size-5 text-muted-foreground" aria-hidden="true" />
+Variações
+</h2>
           <p className="text-sm text-muted-foreground">
             O que se vende em concreto: cada combinação de opções, com SKU e preço.
           </p>

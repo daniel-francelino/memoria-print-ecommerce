@@ -101,7 +101,10 @@ export function ReceiveDialog({
     <Dialog open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Registrar o que chegou</DialogTitle>
+          <DialogTitle className="flex items-center gap-2">
+            <PackageCheck className="size-5 text-muted-foreground" aria-hidden="true" />
+            Registrar o que chegou
+          </DialogTitle>
           <DialogDescription>
             Indique a quantidade recebida de cada linha. O que for item de estoque com contagem
             entra no estoque; deixe a 0 o que ainda não chegou.

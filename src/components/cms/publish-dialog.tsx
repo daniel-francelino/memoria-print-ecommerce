@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
-import { CalendarClock, Rocket } from "lucide-react";
+import { ArrowLeft, CalendarClock, Rocket } from "lucide-react";
 import { useState } from "react";
 
 import { FormError } from "@/components/admin/auth-shell";
@@ -128,7 +128,10 @@ function PublishDialog({ onClose }: { onClose: () => void }) {
     <Dialog open onOpenChange={(next) => !next && !busy && onClose()}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Publicar o site</DialogTitle>
+          <DialogTitle className="flex items-center gap-2">
+            <Rocket className="size-5 text-muted-foreground" aria-hidden="true" />
+            Publicar o site
+          </DialogTitle>
           <DialogDescription>
             Cria uma nova versão com o conteúdo salvo. As versões anteriores ficam no histórico e
             podem ser restauradas.
@@ -268,7 +271,7 @@ function PublishDialog({ onClose }: { onClose: () => void }) {
 
         <DialogFooter>
           <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
-            Cancelar
+            <ArrowLeft aria-hidden="true" /> Voltar{" "}
           </Button>
           <Button type="button" disabled={blocked || busy} onClick={() => void publish()}>
             <Rocket aria-hidden />

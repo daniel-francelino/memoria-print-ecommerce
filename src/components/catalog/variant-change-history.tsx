@@ -1,4 +1,5 @@
 import { activeStatusLabels, supplyLabels, type VariantChange } from "@/lib/catalog/types";
+import { History } from "lucide-react";
 import { formatDateTime, formatMoney } from "@/lib/format";
 
 const fieldLabels: Record<string, string> = {
@@ -22,9 +23,10 @@ const display = (field: string, value: string | null) => {
 export function VariantChangeHistory({ changes }: { changes: VariantChange[] }) {
   return (
     <section aria-labelledby="variant-history" className="space-y-3">
-      <h2 id="variant-history" className="font-display text-xl text-foreground">
-        Histórico de alterações
-      </h2>
+      <h2 id="variant-history" className="flex items-center gap-2 font-display text-xl text-foreground">
+<History className="size-5 text-muted-foreground" aria-hidden="true" />
+Histórico de alterações
+</h2>
       {changes.length === 0 ? (
         <p className="text-sm text-muted-foreground">Ainda não houve alterações.</p>
       ) : (

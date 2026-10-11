@@ -14,7 +14,7 @@ import {
   useSortable,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { ImagePlus, Star, Trash2 } from "lucide-react";
+import { ImagePlus, Images, Star, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 import { IconButton } from "@/components/admin/icon-button";
@@ -57,9 +57,10 @@ export function ProductGalleryField({
     <section aria-labelledby="product-gallery" className="space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 id="product-gallery" className="font-display text-xl text-foreground">
-            Imagens
-          </h2>
+          <h2 id="product-gallery" className="flex items-center gap-2 font-display text-xl text-foreground">
+<Images className="size-5 text-muted-foreground" aria-hidden="true" />
+Imagens
+</h2>
           <p className="text-sm text-muted-foreground">
             Até {MAX_PRODUCT_IMAGES} imagens. Arraste para mudar a ordem; a principal representa o
             produto nas listas.

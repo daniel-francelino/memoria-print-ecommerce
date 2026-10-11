@@ -130,7 +130,10 @@ export function PosScanner({
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle className="font-display text-xl">Ler código</DialogTitle>
+          <DialogTitle className="flex items-center gap-2 font-display text-xl">
+            <ScanBarcode className="size-5 text-muted-foreground" aria-hidden="true" />
+            Ler código
+          </DialogTitle>
           <DialogDescription>
             Aponte a câmera ao código do artigo. Cada leitura acrescenta uma unidade ao carrinho.
           </DialogDescription>

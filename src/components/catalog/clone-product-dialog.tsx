@@ -1,4 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
+import { ArrowLeft, Copy } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -85,7 +86,10 @@ export function CloneProductDialog({
     <Dialog open={product !== null} onOpenChange={(open) => !busy && !open && onClose()}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Clonar produto</DialogTitle>
+          <DialogTitle className="flex items-center gap-2">
+            <Copy className="size-5 text-muted-foreground" aria-hidden="true" />
+            Clonar produto
+          </DialogTitle>
           <DialogDescription>
             Cria um rascunho novo a partir de «{product?.name}», com a mesma ficha e os mesmos
             atributos.
@@ -150,9 +154,10 @@ export function CloneProductDialog({
 
         <DialogFooter>
           <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
-            Cancelar
+            <ArrowLeft aria-hidden="true" /> Voltar{" "}
           </Button>
           <Button type="button" disabled={busy} onClick={() => void submit()}>
+            <Copy aria-hidden="true" />
             {busy ? "Clonando…" : "Clonar produto"}
           </Button>
         </DialogFooter>

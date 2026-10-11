@@ -97,7 +97,10 @@ export function OrderCancelDialog({ order, onClose, onDone }: DialogProps) {
     <Dialog open={order !== null} onOpenChange={(next) => !next && !action.busy && close()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Cancelar {order?.number}</DialogTitle>
+          <DialogTitle className="flex items-center gap-2">
+            <Ban className="size-5 text-muted-foreground" aria-hidden="true" />
+            Cancelar {order?.number}
+          </DialogTitle>
           <DialogDescription>
             As reservas de estoque são libertadas. O que já foi entregue mantém-se registrado.
           </DialogDescription>

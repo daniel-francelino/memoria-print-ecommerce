@@ -1,14 +1,6 @@
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute, useRouter, useRouterState } from "@tanstack/react-router";
-import {
-  ArrowDownToLine,
-  ArrowLeftRight,
-  Boxes,
-  Lock,
-  PackageCheck,
-  SearchX,
-  Undo2,
-} from "lucide-react";
+import { ArrowDownToLine, ArrowLeft, ArrowLeftRight, Boxes, History, Info, Lock, PackageCheck, SearchX, Undo2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -216,9 +208,10 @@ function ItemDataSection({ item, readOnly }: { item: StockItem; readOnly: boolea
   const thumb = item.variantId ? (thumbs[item.variantId] ?? null) : null;
   return (
     <section aria-labelledby="stock-manage" className="space-y-4">
-      <h2 id="stock-manage" className="font-display text-xl text-foreground">
-        Dados do item
-      </h2>
+      <h2 id="stock-manage" className="flex items-center gap-2 font-display text-xl text-foreground">
+<Info className="size-5 text-muted-foreground" aria-hidden="true" />
+Dados do item
+</h2>
       <StockItemForm
         key={item.id}
         item={item}
@@ -249,9 +242,10 @@ function Reservations({
 }) {
   return (
     <section aria-labelledby="stock-reservations" className="space-y-3">
-      <h2 id="stock-reservations" className="font-display text-xl text-foreground">
-        Reservas ativas
-      </h2>
+      <h2 id="stock-reservations" className="flex items-center gap-2 font-display text-xl text-foreground">
+<Lock className="size-5 text-muted-foreground" aria-hidden="true" />
+Reservas ativas
+</h2>
       {loading ? (
         <ListSkeleton rows={2} height="h-12" />
       ) : reservations.length === 0 ? (
@@ -328,9 +322,10 @@ function History({ item, loading }: { item: StockItem; loading: boolean }) {
 
   return (
     <section aria-labelledby="stock-history" className="space-y-3">
-      <h2 id="stock-history" className="font-display text-xl text-foreground">
-        Histórico de movimentos
-      </h2>
+      <h2 id="stock-history" className="flex items-center gap-2 font-display text-xl text-foreground">
+<History className="size-5 text-muted-foreground" aria-hidden="true" />
+Histórico de movimentos
+</h2>
 
       <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
         <ListFilters
@@ -501,7 +496,10 @@ function ReverseDialog({
     <Dialog open={movement !== null} onOpenChange={(open) => !open && !busy && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Estornar movimento?</DialogTitle>
+          <DialogTitle className="flex items-center gap-2">
+            <Undo2 className="size-5 text-muted-foreground" aria-hidden="true" />
+            Estornar movimento?
+          </DialogTitle>
           <DialogDescription>
             {movement
               ? `Cria um movimento que compensa ${movementKindLabels[movement.kind].toLowerCase()} de ${formatQuantity(movement.quantity, unit)} (${movement.reason}). O original não se altera.`
@@ -524,7 +522,7 @@ function ReverseDialog({
         ) : null}
         <DialogFooter className="gap-2">
           <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
-            Cancelar
+            <ArrowLeft aria-hidden="true" /> Voltar{" "}
           </Button>
           <Button
             type="button"

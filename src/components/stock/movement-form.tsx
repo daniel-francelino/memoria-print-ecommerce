@@ -122,7 +122,10 @@ export function MovementForm({
       className={embedded ? "space-y-4" : "space-y-4 rounded-2xl border border-border bg-card p-5"}
     >
       {embedded ? null : (
-        <h2 className="font-display text-xl text-foreground">Registrar movimento</h2>
+        <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+<ArrowLeftRight className="size-5 text-muted-foreground" aria-hidden="true" />
+Registrar movimento
+</h2>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2">

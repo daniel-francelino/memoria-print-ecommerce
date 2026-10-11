@@ -209,7 +209,10 @@ function ExpectedDialog({ purchase, onClose }: { purchase: PurchaseDetail; onClo
     <Dialog open onOpenChange={(open) => !busy && !open && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Nova data prevista</DialogTitle>
+          <DialogTitle className="flex items-center gap-2">
+            <CalendarClock className="size-5 text-muted-foreground" aria-hidden="true" />
+            Nova data prevista
+          </DialogTitle>
           <DialogDescription>
             A alteração fica registrada nas notas da compra e recomeça os avisos de chegada.
           </DialogDescription>

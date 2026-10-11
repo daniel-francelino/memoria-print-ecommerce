@@ -1,4 +1,5 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { Calculator, ListChecks, TrendingUp, Wallet } from "lucide-react";
 import { useState } from "react";
 
 import { formatDateTime, formatMoney } from "@/lib/format";
@@ -84,9 +85,10 @@ export function OverviewTab({ filters }: { filters: ReportFilters }) {
       ) : null}
 
       <section aria-labelledby="rep-sales" className="space-y-3">
-        <h2 id="rep-sales" className="font-display text-xl text-foreground">
-          Vendas
-        </h2>
+        <h2 id="rep-sales" className="flex items-center gap-2 font-display text-xl text-foreground">
+<TrendingUp className="size-5 text-muted-foreground" aria-hidden="true" />
+Vendas
+</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Kpi
             label="Vendas líquidas"
@@ -144,9 +146,10 @@ export function OverviewTab({ filters }: { filters: ReportFilters }) {
 
       {profit ? (
         <section aria-labelledby="rep-profit" className="space-y-3">
-          <h2 id="rep-profit" className="font-display text-xl text-foreground">
-            Custos e resultado
-          </h2>
+          <h2 id="rep-profit" className="flex items-center gap-2 font-display text-xl text-foreground">
+<Calculator className="size-5 text-muted-foreground" aria-hidden="true" />
+Custos e resultado
+</h2>
           {profit.costState !== CostState.Definitive ? (
             <Notice>
               {profit.costState === CostState.Pending
@@ -188,9 +191,10 @@ export function OverviewTab({ filters }: { filters: ReportFilters }) {
 
       {o.balances || o.cash ? (
         <section aria-labelledby="rep-money" className="space-y-3">
-          <h2 id="rep-money" className="font-display text-xl text-foreground">
-            Dinheiro
-          </h2>
+          <h2 id="rep-money" className="flex items-center gap-2 font-display text-xl text-foreground">
+<Wallet className="size-5 text-muted-foreground" aria-hidden="true" />
+Dinheiro
+</h2>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {o.cash ? (
               <Kpi
@@ -228,9 +232,10 @@ export function OverviewTab({ filters }: { filters: ReportFilters }) {
 
       {o.openOrders ? (
         <section aria-labelledby="rep-open" className="space-y-3">
-          <h2 id="rep-open" className="font-display text-xl text-foreground">
-            Trabalho em andamento
-          </h2>
+          <h2 id="rep-open" className="flex items-center gap-2 font-display text-xl text-foreground">
+<ListChecks className="size-5 text-muted-foreground" aria-hidden="true" />
+Trabalho em andamento
+</h2>
           <Kpi
             label="Encomendas em andamento"
             value={o.openOrders.count}

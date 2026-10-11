@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CircleAlert, CircleCheck, ExternalLink } from "lucide-react";
+import { CircleAlert, CircleCheck, ExternalLink, Globe } from "lucide-react";
 import { useState } from "react";
 
 import { EmptyState } from "@/components/admin/empty-state";
@@ -217,6 +217,7 @@ function ProductForm({
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
       <SettingFormCard
         form={form}
+        icon={Globe}
         title="No site"
         description="Textos por idioma, imagem e preço do produto no site."
         canEdit

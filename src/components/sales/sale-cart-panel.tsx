@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { CheckCheck, HandCoins } from "lucide-react";
+import { CheckCheck, HandCoins, ShoppingCart } from "lucide-react";
 
 import { FormError } from "@/components/admin/auth-shell";
 import { TextAreaField } from "@/components/admin/form-fields";
@@ -100,7 +100,10 @@ export function SaleCartPanel({ cart, checkout }: { cart: SaleCart; checkout: Sa
 
   return (
     <aside className="space-y-4 rounded-2xl border border-border bg-card p-4 lg:sticky lg:top-4 lg:self-start">
-      <h2 className="font-display text-xl text-foreground">Carrinho</h2>
+      <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+<ShoppingCart className="size-5 text-muted-foreground" aria-hidden="true" />
+Carrinho
+</h2>
 
       {checkout.lastSale ? (
         <p className="rounded-lg bg-accent p-3 text-sm text-foreground" role="status">

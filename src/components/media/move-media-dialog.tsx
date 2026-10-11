@@ -1,4 +1,4 @@
-import { ChevronRight, Folder } from "lucide-react";
+import { ArrowLeft, ChevronRight, Folder, FolderInput } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -72,7 +72,10 @@ export function MoveMediaDialog({
     <Dialog open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Mover {count === 1 ? "1 arquivo" : `${count} arquivos`}</DialogTitle>
+          <DialogTitle className="flex items-center gap-2">
+            <FolderInput className="size-5 text-muted-foreground" aria-hidden="true" />
+            Mover {count === 1 ? "1 arquivo" : `${count} arquivos`}
+          </DialogTitle>
           <DialogDescription>
             Abra a pasta de destino e confirme. Os arquivos mantêm as utilizações em produtos,
             coleções e variações.
@@ -141,13 +144,14 @@ export function MoveMediaDialog({
             disabled={busy}
             onClick={() => onOpenChange(false)}
           >
-            Cancelar
+            <ArrowLeft aria-hidden="true" /> Voltar{" "}
           </Button>
           <Button
             type="button"
             disabled={busy || same || (exposure !== undefined && !acknowledged)}
             onClick={() => void confirm()}
           >
+            <FolderInput aria-hidden="true" />
             {busy ? "Movendo…" : "Mover para aqui"}
           </Button>
         </DialogFooter>

@@ -1,6 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowRight, CornerDownRight, Pencil, Plus, Trash2 } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  CornerDownRight,
+  Pencil,
+  Plus,
+  Save,
+  Signpost,
+  Trash2,
+} from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -211,7 +220,8 @@ function RedirectDialog({
     <Dialog open onOpenChange={(open) => !open && !busy && onClose()}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>
+          <DialogTitle className="flex items-center gap-2">
+            <Signpost className="size-5 text-muted-foreground" aria-hidden="true" />
             {redirect ? "Editar redirecionamento" : "Novo redirecionamento"}
           </DialogTitle>
           <DialogDescription>
@@ -264,9 +274,10 @@ function RedirectDialog({
           <FormError message={error} />
           <DialogFooter>
             <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
-              Cancelar
+              <ArrowLeft aria-hidden="true" /> Voltar{" "}
             </Button>
             <Button type="submit" disabled={busy}>
+              <Save aria-hidden="true" />
               {busy ? "Salvando…" : "Salvar"}
             </Button>
           </DialogFooter>

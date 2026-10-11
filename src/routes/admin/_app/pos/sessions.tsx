@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { RotateCcw } from "lucide-react";
+import { ArrowLeft, LockOpen, RotateCcw } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -158,7 +158,10 @@ function SessionsPage() {
       <Dialog open={target !== null} onOpenChange={(open) => !busy && !open && setTarget(null)}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="font-display text-xl">Reabrir caixa</DialogTitle>
+            <DialogTitle className="flex items-center gap-2 font-display text-xl">
+              <LockOpen className="size-5 text-muted-foreground" aria-hidden="true" />
+              Reabrir caixa
+            </DialogTitle>
             <DialogDescription>
               O fecho é apagado e volta a ser calculado quando a caixa for fechada de novo. A
               reabertura fica registrada com o motivo.
@@ -177,9 +180,10 @@ function SessionsPage() {
           <FormError message={error} />
           <DialogFooter>
             <Button type="button" variant="outline" disabled={busy} onClick={() => setTarget(null)}>
-              Cancelar
+              <ArrowLeft aria-hidden="true" /> Voltar{" "}
             </Button>
             <Button type="button" disabled={busy} onClick={() => void reopen()}>
+              <LockOpen aria-hidden="true" />
               {busy ? "Reabrindo…" : "Reabrir"}
             </Button>
           </DialogFooter>

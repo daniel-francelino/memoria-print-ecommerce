@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, redirect, useNavigate, useRouter } from "@tanstack/react-router";
-import { ArrowDownToLine, ArrowUpFromLine, Lock, ShoppingCart } from "lucide-react";
+import { ArrowDownToLine, ArrowLeft, ArrowUpFromLine, Banknote, ClipboardList, Lock, Save, ShoppingCart } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -199,7 +199,10 @@ function CashPage() {
 
       <div className="mx-auto max-w-xl space-y-4 p-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
-          <h2 className="font-display text-xl text-foreground">Resumo</h2>
+          <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+<ClipboardList className="size-5 text-muted-foreground" aria-hidden="true" />
+Resumo
+</h2>
           {data && !data.ok ? (
             <p role="alert" className="text-destructive">
               {data.message}
@@ -341,7 +344,8 @@ function CashPage() {
       <Dialog open={movement !== null} onOpenChange={(open) => !busy && !open && setMovement(null)}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="font-display text-xl">
+            <DialogTitle className="flex items-center gap-2 font-display text-xl">
+              <Banknote className="size-5 text-muted-foreground" aria-hidden="true" />
               {movement === "supply" ? "Suprimento" : "Sangria"}
             </DialogTitle>
             <DialogDescription>
@@ -375,9 +379,10 @@ function CashPage() {
               disabled={busy}
               onClick={() => setMovement(null)}
             >
-              Cancelar
+              <ArrowLeft aria-hidden="true" /> Voltar{" "}
             </Button>
             <Button type="button" disabled={busy} onClick={() => void saveMovement()}>
+              <Save aria-hidden="true" />
               {busy ? "Salvando…" : "Registrar"}
             </Button>
           </DialogFooter>
@@ -387,7 +392,10 @@ function CashPage() {
       <Dialog open={closing} onOpenChange={(open) => !busy && setClosing(open)}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="font-display text-xl">Fechar caixa</DialogTitle>
+            <DialogTitle className="flex items-center gap-2 font-display text-xl">
+              <Lock className="size-5 text-muted-foreground" aria-hidden="true" />
+              Fechar caixa
+            </DialogTitle>
             <DialogDescription>
               Conte o dinheiro que tem na caixa. Depois de fechada, a caixa não se altera.
             </DialogDescription>
@@ -441,9 +449,10 @@ function CashPage() {
               disabled={busy}
               onClick={() => setClosing(false)}
             >
-              Cancelar
+              <ArrowLeft aria-hidden="true" /> Voltar{" "}
             </Button>
             <Button type="button" disabled={busy} onClick={() => void closeSession()}>
+              <Lock aria-hidden="true" />
               {busy ? "Fechando…" : "Fechar caixa"}
             </Button>
           </DialogFooter>

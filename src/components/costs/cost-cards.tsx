@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
-import { RefreshCw } from "lucide-react";
+import { Coins, RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -52,7 +52,10 @@ export function StockCostCard({ itemId }: { itemId: string }) {
 
   return (
     <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
-      <h2 className="font-display text-xl text-foreground">Custo de referência</h2>
+      <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+<Coins className="size-5 text-muted-foreground" aria-hidden="true" />
+Custo de referência
+</h2>
       <p className="text-sm text-muted-foreground">
         Custo por unidade usado nos consumos. Alterá-lo não muda consumos anteriores.
         {current === null

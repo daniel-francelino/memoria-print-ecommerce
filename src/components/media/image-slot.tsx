@@ -1,4 +1,5 @@
 import { useRouter } from "@tanstack/react-router";
+import { ImageIcon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -81,7 +82,11 @@ export function ImageSlot({
     >
       {variant === "default" ? (
         <div>
-          <h2 id={`slot-${title}`} className="font-display text-xl text-foreground">
+          <h2
+            id={`slot-${title}`}
+            className="flex items-center gap-2 font-display text-xl text-foreground"
+          >
+            <ImageIcon className="size-5 text-muted-foreground" aria-hidden="true" />
             {title}
           </h2>
           <p className="text-sm text-muted-foreground">{description}</p>

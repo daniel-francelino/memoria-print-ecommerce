@@ -1,5 +1,5 @@
 import { useNavigate, useRouter } from "@tanstack/react-router";
-import { FilePlus2, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, FilePlus, FilePlus2, FileText, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
@@ -107,7 +107,10 @@ export function CreatePageButton({ activeLanguages }: { activeLanguages: Languag
       >
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>Nova página</DialogTitle>
+            <DialogTitle className="flex items-center gap-2">
+              <FilePlus className="size-5 text-muted-foreground" aria-hidden="true" />
+              Nova página
+            </DialogTitle>
             <DialogDescription>
               Uma página feita de blocos (texto, imagens, perguntas, feiras…), com o seu próprio
               endereço. Só vai para o site quando for marcada e publicada.
@@ -159,9 +162,10 @@ export function CreatePageButton({ activeLanguages }: { activeLanguages: Languag
                 disabled={busy}
                 onClick={() => setOpen(false)}
               >
-                Cancelar
+                <ArrowLeft aria-hidden="true" /> Voltar{" "}
               </Button>
               <Button type="submit" disabled={busy}>
+                <FilePlus aria-hidden="true" />
                 {busy ? "Criando…" : "Criar página"}
               </Button>
             </DialogFooter>
@@ -207,6 +211,7 @@ export function PageSettingsCard({
     <>
       <SettingFormCard
         form={form}
+        icon={FileText}
         title="Página"
         description="Título, endereço e SEO. A página só vai para o site quando está marcada e você publica."
         canEdit={canEdit}

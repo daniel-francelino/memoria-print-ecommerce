@@ -1,4 +1,14 @@
 import type { LucideIcon } from "lucide-react";
+import {
+  AlertTriangle,
+  CalendarDays,
+  Hammer,
+  LayoutDashboard,
+  Trophy,
+  Wallet,
+  Zap,
+  type LucideIcon,
+} from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -17,10 +27,12 @@ export function DashboardBlock({
   action?: ReactNode;
   children: ReactNode;
 }) {
+  const BlockIcon = blockIcons[id] ?? LayoutDashboard;
   return (
     <section aria-labelledby={id} className="space-y-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id={id} className="font-display text-xl text-foreground">
+        <h2 id={id} className="flex items-center gap-2 font-display text-xl text-foreground">
+          <BlockIcon className="size-5 text-muted-foreground" aria-hidden="true" />
           {title}
         </h2>
         {action}
@@ -29,6 +41,15 @@ export function DashboardBlock({
     </section>
   );
 }
+
+const blockIcons: Record<string, LucideIcon> = {
+  "dash-attention": AlertTriangle,
+  "dash-money": Wallet,
+  "dash-pipeline": Hammer,
+  "dash-shortcuts": Zap,
+  "dash-top": Trophy,
+  "dash-week": CalendarDays,
+};
 
 /** Keeps the height of a block while its data arrives. */
 export function BlockSkeleton({

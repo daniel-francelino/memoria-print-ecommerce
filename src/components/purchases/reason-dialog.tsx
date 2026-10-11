@@ -56,7 +56,10 @@ export function ReasonDialog({
     <Dialog open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
+          <DialogTitle className="flex items-center gap-2">
+            <Ban className="size-5 text-muted-foreground" aria-hidden="true" />
+            {title}
+          </DialogTitle>
           <DialogDescription asChild>
             <div>{description}</div>
           </DialogDescription>

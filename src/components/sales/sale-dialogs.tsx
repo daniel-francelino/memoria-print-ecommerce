@@ -166,7 +166,10 @@ export function SaleReturnDialog({
     <Dialog open={sale !== null} onOpenChange={(next) => !next && !busy && onClose()}>
       <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Devolução em {sale?.number}</DialogTitle>
+          <DialogTitle className="flex items-center gap-2">
+            <Undo2 className="size-5 text-muted-foreground" aria-hidden="true" />
+            Devolução em {sale?.number}
+          </DialogTitle>
           <DialogDescription>
             A devolução reduz o valor devido. Só volta ao estoque o que for recebido fisicamente e
             puder ser vendido de novo.
@@ -262,7 +265,10 @@ export function SaleVoidDialog({ sale, onClose, onDone }: DialogProps) {
     <Dialog open={sale !== null} onOpenChange={(next) => !next && !busy && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Anular {sale?.number}</DialogTitle>
+          <DialogTitle className="flex items-center gap-2">
+            <Ban className="size-5 text-muted-foreground" aria-hidden="true" />
+            Anular {sale?.number}
+          </DialogTitle>
           <DialogDescription>
             O registro fica preservado. O dinheiro já recebido continua registrado e passa a «por
             devolver». O estoque não é reposto: se os artigos voltarem, registre uma devolução.

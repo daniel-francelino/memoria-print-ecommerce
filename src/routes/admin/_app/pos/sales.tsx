@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
-import { HandCoins, Receipt } from "lucide-react";
+import { ArrowLeft, HandCoins, Receipt, Undo2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -152,7 +152,10 @@ function SalesPage() {
       >
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="font-display text-xl">{current?.number ?? "Venda"}</DialogTitle>
+            <DialogTitle className="flex items-center gap-2 font-display text-xl">
+              <Receipt className="size-5 text-muted-foreground" aria-hidden="true" />
+              {current?.number ?? "Venda"}
+            </DialogTitle>
             <DialogDescription>
               {current
                 ? `${formatDateTime(current.createdAt)} · ${formatMoney(current.totalCents)}`
@@ -306,7 +309,10 @@ function RefundDialog({
     <Dialog open={open} onOpenChange={(next) => !busy && !next && onClose()}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle className="font-display text-xl">Reembolsar {sale?.number}</DialogTitle>
+          <DialogTitle className="flex items-center gap-2 font-display text-xl">
+            <Undo2 className="size-5 text-muted-foreground" aria-hidden="true" />
+            Reembolsar {sale?.number}
+          </DialogTitle>
           <DialogDescription>
             Em dinheiro, o valor sai da caixa e reduz o dinheiro esperado no fecho.
           </DialogDescription>
@@ -349,9 +355,10 @@ function RefundDialog({
         <FormError message={error} />
         <DialogFooter>
           <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
-            Cancelar
+            <ArrowLeft aria-hidden="true" /> Voltar{" "}
           </Button>
           <Button type="button" disabled={busy} onClick={() => void submit()}>
+            <Undo2 aria-hidden="true" />
             {busy ? "Registrando…" : "Reembolsar"}
           </Button>
         </DialogFooter>

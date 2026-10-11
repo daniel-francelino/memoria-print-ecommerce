@@ -1,5 +1,5 @@
 import { useRouter } from "@tanstack/react-router";
-import { Ban, Check, HandCoins, Trash2, Undo2 } from "lucide-react";
+import { ArrowLeft, Ban, Check, HandCoins, Trash2, Undo2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -187,7 +187,8 @@ export function ExpenseStatusActions({ expense }: { expense: ExpenseDetail }) {
       <Dialog open={paying !== null} onOpenChange={(next) => !busy && !next && setPaying(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>
+            <DialogTitle className="flex items-center gap-2">
+              <HandCoins className="size-5 text-muted-foreground" aria-hidden="true" />
               {paying === "refund" ? "Registrar devolução do fornecedor" : "Registrar pagamento"}
             </DialogTitle>
             <DialogDescription>
@@ -237,9 +238,10 @@ export function ExpenseStatusActions({ expense }: { expense: ExpenseDetail }) {
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" disabled={busy} onClick={() => setPaying(null)}>
-              Cancelar
+              <ArrowLeft aria-hidden="true" /> Voltar{" "}
             </Button>
             <Button type="button" disabled={busy} onClick={() => void submitPayment()}>
+              <HandCoins aria-hidden="true" />
               {busy ? "Registrando…" : "Registrar"}
             </Button>
           </DialogFooter>
@@ -249,7 +251,10 @@ export function ExpenseStatusActions({ expense }: { expense: ExpenseDetail }) {
       <Dialog open={voiding} onOpenChange={(next) => !busy && setVoiding(next)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Anular despesa</DialogTitle>
+            <DialogTitle className="flex items-center gap-2">
+              <Ban className="size-5 text-muted-foreground" aria-hidden="true" />
+              Anular despesa
+            </DialogTitle>
             <DialogDescription>
               O registro fica preservado e deixa de contar nos custos. Para corrigir, registre
               depois uma nova despesa.
@@ -273,7 +278,7 @@ export function ExpenseStatusActions({ expense }: { expense: ExpenseDetail }) {
               disabled={busy}
               onClick={() => setVoiding(false)}
             >
-              Voltar
+              <ArrowLeft aria-hidden="true" /> Voltar{" "}
             </Button>
             <Button
               type="button"
@@ -281,6 +286,7 @@ export function ExpenseStatusActions({ expense }: { expense: ExpenseDetail }) {
               disabled={busy}
               onClick={() => void submitVoid()}
             >
+              <Ban aria-hidden="true" />
               {busy ? "Anulando…" : "Anular despesa"}
             </Button>
           </DialogFooter>

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ArrowLeft, Folder, Save } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -70,7 +71,10 @@ export function FolderNameDialog({
     <Dialog open={state !== null} onOpenChange={(open) => !busy && !open && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{state?.mode === "rename" ? "Renomear pasta" : "Nova pasta"}</DialogTitle>
+          <DialogTitle className="flex items-center gap-2">
+            <Folder className="size-5 text-muted-foreground" aria-hidden="true" />
+            {state?.mode === "rename" ? "Renomear pasta" : "Nova pasta"}
+          </DialogTitle>
           <DialogDescription>
             {state?.mode === "create"
               ? parent
@@ -101,9 +105,10 @@ export function FolderNameDialog({
         </form>
         <DialogFooter>
           <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
-            Cancelar
+            <ArrowLeft aria-hidden="true" /> Voltar{" "}
           </Button>
           <Button type="button" disabled={busy} onClick={() => void submit()}>
+            <Save aria-hidden="true" />
             {busy ? "Salvando…" : "Salvar"}
           </Button>
         </DialogFooter>

@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { ArrowLeft, ClipboardCheck, ClipboardList } from "lucide-react";
 import { useState } from "react";
 
 import { FormError } from "@/components/admin/auth-shell";
@@ -201,7 +202,10 @@ export function PosOrderDialog({
     <Dialog open={open} onOpenChange={(next) => !busy && !next && onClose()}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle className="font-display text-xl">Criar encomenda</DialogTitle>
+          <DialogTitle className="flex items-center gap-2 font-display text-xl">
+            <ClipboardList className="size-5 text-muted-foreground" aria-hidden="true" />
+            Criar encomenda
+          </DialogTitle>
           <DialogDescription>
             A encomenda fica confirmada e o estoque dos artigos em armazém fica reservado. Nada sai
             do estoque agora.
@@ -343,9 +347,10 @@ export function PosOrderDialog({
 
         <DialogFooter>
           <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
-            Voltar
+            <ArrowLeft aria-hidden="true" /> Voltar{" "}
           </Button>
           <Button type="button" size="lg" disabled={busy} onClick={() => void submit()}>
+            <ClipboardCheck aria-hidden="true" />
             {busy ? "Criando…" : "Criar encomenda"}
           </Button>
         </DialogFooter>

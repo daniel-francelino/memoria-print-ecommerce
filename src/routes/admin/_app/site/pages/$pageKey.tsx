@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, notFound, useNavigate, useRouter } from "@tanstack/react-router";
-import { CircleAlert, ExternalLink, Eye, EyeOff, Lock, Trash2 } from "lucide-react";
+import { CircleAlert, ExternalLink, Eye, EyeOff, FileText, Lock, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
@@ -470,6 +470,7 @@ function BlockForm({
   return (
     <SettingFormCard
       form={form}
+      icon={FileText}
       title={def.label}
       description={
         def.anchor ? `${def.description} Âncora no site: #${def.anchor} (fixa).` : def.description

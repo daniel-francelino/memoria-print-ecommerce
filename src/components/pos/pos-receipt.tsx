@@ -1,4 +1,4 @@
-import { Printer, Share2 } from "lucide-react";
+import { Printer, Receipt, Share2 } from "lucide-react";
 
 import logoMemoria from "@/assets/logo-memoria-transparent.png";
 import { Button } from "@/components/ui/button";
@@ -72,7 +72,10 @@ export function PosReceipt({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-sm">
         <DialogHeader className="print:hidden">
-          <DialogTitle className="font-display text-xl">Recibo de gestão</DialogTitle>
+          <DialogTitle className="flex items-center gap-2 font-display text-xl">
+            <Receipt className="size-5 text-muted-foreground" aria-hidden="true" />
+            Recibo de gestão
+          </DialogTitle>
           <DialogDescription>Resumo interno da venda, sem valor fiscal.</DialogDescription>
         </DialogHeader>
 

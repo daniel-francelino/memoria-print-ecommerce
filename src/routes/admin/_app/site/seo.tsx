@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { FileSearch, Search } from "lucide-react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 
@@ -113,6 +114,7 @@ function SeoForm({
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
       <SettingFormCard
         form={form}
+        icon={Search}
         title="Título e descrição"
         description="Valores usados por todas as páginas do site enquanto elas não tiverem valores próprios."
         canEdit={canEdit}
@@ -240,6 +242,7 @@ function PageSeoForm({
   return (
     <SettingFormCard
       form={form}
+      icon={FileSearch}
       title={`Página «${pageLabels[page.key]}» (${pagePaths[page.key]})`}
       description="Em branco: usa o título e a descrição gerais acima."
       canEdit={canEdit}

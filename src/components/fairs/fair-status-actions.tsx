@@ -222,7 +222,8 @@ export function FairStatusActions({ fair }: { fair: FairDetail }) {
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>
+            <DialogTitle className="flex items-center gap-2">
+              <Ban className="size-5 text-muted-foreground" aria-hidden="true" />
               {cancelling === "rejected" ? "Candidatura recusada" : "Cancelar participação"}
             </DialogTitle>
             <DialogDescription>
@@ -272,7 +273,10 @@ export function FairStatusActions({ fair }: { fair: FairDetail }) {
       <Dialog open={duplicating} onOpenChange={(next) => !duplicateBusy && setDuplicating(next)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Duplicar edição</DialogTitle>
+            <DialogTitle className="flex items-center gap-2">
+              <Copy className="size-5 text-muted-foreground" aria-hidden="true" />
+              Duplicar edição
+            </DialogTitle>
             <DialogDescription>
               Copia condições, checklist, custos previstos e lista de artigos como rascunho. Não
               copia vendas, reservas, movimentos nem despesas.
