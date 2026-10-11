@@ -1,8 +1,24 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { Calculator, ListChecks, TrendingUp, Wallet } from "lucide-react";
+import {
+  Calculator,
+  ClipboardList,
+  Coins,
+  HandCoins,
+  ListChecks,
+  Package,
+  Percent,
+  Receipt,
+  ReceiptText,
+  ShoppingBag,
+  Store,
+  TrendingUp,
+  Undo2,
+  Wallet,
+} from "lucide-react";
 import { useState } from "react";
 
-import { formatDateTime, formatMoney } from "@/lib/format";
+import { InfoTip } from "@/components/admin/info-tip";
+import { formatDate, formatDateTime, formatMoney } from "@/lib/format";
 import { getOverview, getSeries } from "@/lib/reports/reports.functions";
 import { bucketLabel } from "@/lib/reports/dates";
 import {
@@ -13,7 +29,7 @@ import {
   Bucket,
 } from "@/lib/reports/types";
 
-import { BarChart, Delta, Kpi, Notice, percent } from "./widgets";
+import { BarChart, ChartSkeleton, Delta, Kpi, Notice, ReportSkeleton, percent } from "./widgets";
 
 const stateLabel: Record<CostState, string> = {
   [CostState.Definitive]: "Resultado de gestão",
@@ -42,7 +58,7 @@ export function OverviewTab({ filters }: { filters: ReportFilters }) {
     placeholderData: keepPreviousData,
   });
 
-  if (current.isLoading) return <p className="text-sm text-muted-foreground">Calculando…</p>;
+  if (current.isLoading) return <ReportSkeleton />;
   if (!current.data?.ok) {
     return <Notice>{current.data?.message ?? "Não foi possível calcular o relatório."}</Notice>;
   }
@@ -56,10 +72,12 @@ export function OverviewTab({ filters }: { filters: ReportFilters }) {
   return (
     <div className="space-y-6" aria-busy={current.isFetching}>
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-        <span>
-          Consulta feita em {formatDateTime(o.generatedAt)} · versão de cálculo {o.version}.
-          Devoluções e custos revistos depois atualizam o período da venda original, por isso
-          períodos anteriores podem mudar.
+        <span className="flex items-center gap-1.5">
+          Consulta feita em {formatDateTime(o.generatedAt)}
+          <InfoTip label="Sobre este cálculo">
+            Versão de cálculo {o.version}. Devoluções e custos revistos depois atualizam o período
+            da venda original, por isso períodos anteriores podem mudar.
+          </InfoTip>
         </span>
         <label className="flex items-center gap-2 text-sm text-foreground">
           <input
@@ -67,7 +85,7 @@ export function OverviewTab({ filters }: { filters: ReportFilters }) {
             checked={compare}
             onChange={(event) => setCompare(event.target.checked)}
           />
-          Comparar com {previous.from} a {previous.to}
+          Comparar com {formatDate(previous.from)} a {formatDate(previous.to)}
         </label>
       </div>
 
@@ -86,18 +104,20 @@ export function OverviewTab({ filters }: { filters: ReportFilters }) {
 
       <section aria-labelledby="rep-sales" className="space-y-3">
         <h2 id="rep-sales" className="flex items-center gap-2 font-display text-xl text-foreground">
-<TrendingUp className="size-5 text-muted-foreground" aria-hidden="true" />
-Vendas
-</h2>
+          <TrendingUp className="size-5 text-muted-foreground" aria-hidden="true" />
+          Vendas
+        </h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Kpi
             label="Vendas líquidas"
+            icon={TrendingUp}
             value={formatMoney(o.sales.netCents)}
             definition="Vendas confirmadas, após descontos e devoluções comerciais. Não inclui anuladas nem dinheiro recebido."
             delta={prev ? <Delta current={o.sales.netCents} previous={prevNet} /> : null}
           />
           <Kpi
             label="Número de vendas"
+            icon={Receipt}
             value={o.sales.count}
             definition="Vendas confirmadas; uma venda com várias linhas conta uma vez."
             delta={prev ? <Delta current={o.sales.count} previous={prev.sales.count} /> : null}
@@ -109,16 +129,19 @@ Vendas
                 : "Valor médio por venda"
             }
             value={o.sales.averageCents === null ? "—" : formatMoney(o.sales.averageCents)}
+            icon={ShoppingBag}
             definition="Vendas líquidas ÷ número de vendas."
           />
           <Kpi
             label="Unidades vendidas líquidas"
+            icon={Package}
             value={o.sales.units}
             definition="Unidades vendidas menos devolvidas. Frete e serviços não contam."
             delta={prev ? <Delta current={o.sales.units} previous={prev.sales.units} /> : null}
           />
           <Kpi
             label="Devoluções"
+            icon={Undo2}
             value={
               o.sales.returnsCount === null
                 ? formatMoney(o.sales.returnsCents)
@@ -141,15 +164,20 @@ Vendas
           />
         ) : series.data ? (
           <Notice>{series.data.message}</Notice>
-        ) : null}
+        ) : (
+          <ChartSkeleton />
+        )}
       </section>
 
       {profit ? (
         <section aria-labelledby="rep-profit" className="space-y-3">
-          <h2 id="rep-profit" className="flex items-center gap-2 font-display text-xl text-foreground">
-<Calculator className="size-5 text-muted-foreground" aria-hidden="true" />
-Custos e resultado
-</h2>
+          <h2
+            id="rep-profit"
+            className="flex items-center gap-2 font-display text-xl text-foreground"
+          >
+            <Calculator className="size-5 text-muted-foreground" aria-hidden="true" />
+            Custos e resultado
+          </h2>
           {profit.costState !== CostState.Definitive ? (
             <Notice>
               {profit.costState === CostState.Pending
@@ -160,12 +188,14 @@ Custos e resultado
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <Kpi
               label="Custo de produção vendido"
+              icon={Coins}
               value={formatMoney(profit.costCents)}
               definition="Custo atribuído às unidades vendidas; sobe de volta quando os artigos devolvidos regressam ao estoque."
               note={`${q.actual} apurado(s), ${q.partial} parcial(is), ${q.estimated} estimado(s), ${q.missing} por apurar`}
             />
             <Kpi
               label="Margem de produção"
+              icon={Percent}
               value={formatMoney(profit.marginCents)}
               note={percent(profit.marginPercent)}
               definition="Vendas líquidas − custo de produção vendido."
@@ -173,6 +203,7 @@ Custos e resultado
             {profit.operatingExpensesCents !== null ? (
               <Kpi
                 label="Despesas operacionais"
+                icon={ReceiptText}
                 value={formatMoney(profit.operatingExpensesCents)}
                 definition="Despesas gerais, de feira e de venda confirmadas no período (por data da despesa), sem repetir o que já está no custo de produção."
               />
@@ -180,6 +211,7 @@ Custos e resultado
             {profit.operatingExpensesCents !== null ? (
               <Kpi
                 label={stateLabel[profit.costState]}
+                icon={Calculator}
                 value={profit.resultCents === null ? "Por apurar" : formatMoney(profit.resultCents)}
                 note={profit.resultCents === null ? undefined : percent(profit.resultPercent)}
                 definition="Vendas líquidas − custo vendido − despesas operacionais. Valor de gestão, não fiscal."
@@ -191,14 +223,18 @@ Custos e resultado
 
       {o.balances || o.cash ? (
         <section aria-labelledby="rep-money" className="space-y-3">
-          <h2 id="rep-money" className="flex items-center gap-2 font-display text-xl text-foreground">
-<Wallet className="size-5 text-muted-foreground" aria-hidden="true" />
-Dinheiro
-</h2>
+          <h2
+            id="rep-money"
+            className="flex items-center gap-2 font-display text-xl text-foreground"
+          >
+            <Wallet className="size-5 text-muted-foreground" aria-hidden="true" />
+            Dinheiro
+          </h2>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {o.cash ? (
               <Kpi
                 label="Recebido líquido no período"
+                icon={Wallet}
                 value={formatMoney(o.cash.netCents)}
                 note={`Recebimentos ${formatMoney(o.cash.receiptsCents)} · reembolsos ${formatMoney(o.cash.refundsCents)}`}
                 definition="Dinheiro efetivamente recebido menos reembolsos, pela data do movimento. Não aumenta as vendas."
@@ -207,6 +243,7 @@ Dinheiro
             {o.supplierNetCents !== null ? (
               <Kpi
                 label="Pago a fornecedores"
+                icon={Store}
                 value={formatMoney(o.supplierNetCents)}
                 definition="Pagamentos menos devoluções de fornecedores no período. É uma saída de dinheiro, separada do resultado."
               />
@@ -215,12 +252,14 @@ Dinheiro
               <>
                 <Kpi
                   label="Por receber (saldo atual)"
+                  icon={HandCoins}
                   value={formatMoney(o.balances.toCollectCents)}
                   note={`${o.balances.overdueAccounts} conta(s) em atraso: ${formatMoney(o.balances.overdueCents)}`}
                   definition="Situação à hora da consulta; o período não limita este saldo."
                 />
                 <Kpi
                   label="Por devolver (saldo atual)"
+                  icon={Undo2}
                   value={formatMoney(o.balances.toRefundCents)}
                   definition="Dinheiro recebido acima do que é devido, a reembolsar."
                 />
@@ -232,12 +271,16 @@ Dinheiro
 
       {o.openOrders ? (
         <section aria-labelledby="rep-open" className="space-y-3">
-          <h2 id="rep-open" className="flex items-center gap-2 font-display text-xl text-foreground">
-<ListChecks className="size-5 text-muted-foreground" aria-hidden="true" />
-Trabalho em andamento
-</h2>
+          <h2
+            id="rep-open"
+            className="flex items-center gap-2 font-display text-xl text-foreground"
+          >
+            <ListChecks className="size-5 text-muted-foreground" aria-hidden="true" />
+            Trabalho em andamento
+          </h2>
           <Kpi
             label="Encomendas em andamento"
+            icon={ClipboardList}
             value={o.openOrders.count}
             note={formatMoney(o.openOrders.agreedCents)}
             definition="Encomendas confirmadas ainda por fechar. Só entram nas vendas quando a encomenda é encerrada."

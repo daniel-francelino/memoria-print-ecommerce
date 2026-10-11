@@ -25,7 +25,7 @@ import {
 } from "@/lib/reports/reports.functions";
 import { bucketFor, groupLabels, type Group, type ReportFilters } from "@/lib/reports/types";
 
-import { BarChart, Notice } from "./widgets";
+import { BarChart, ChartSkeleton, Notice, TabHint, TableSkeleton } from "./widgets";
 
 const PAGE_SIZE = 10;
 
@@ -142,14 +142,14 @@ export function ProductsTab({ filters }: { filters: ReportFilters }) {
         ) : null}
       </div>
 
-      <p className="text-xs text-muted-foreground">
+      <TabHint>
         Unidades e valor líquidos de devoluções, por identificador estável (a classificação de
         categoria e coleção é a da data da venda). Frete e serviços não aparecem aqui: reconcilie
         com o total em «Visão geral».
-      </p>
+      </TabHint>
 
       {isLoading ? (
-        <p className="text-sm text-muted-foreground">Calculando…</p>
+        <TableSkeleton rows={PAGE_SIZE} />
       ) : !data?.ok ? (
         <Notice>{data?.message ?? "Não foi possível calcular o relatório."}</Notice>
       ) : rows.length === 0 ? (
@@ -205,7 +205,14 @@ export function ChannelsTab({ filters }: { filters: ReportFilters }) {
     placeholderData: keepPreviousData,
   });
 
-  if (isLoading) return <p className="text-sm text-muted-foreground">Calculando…</p>;
+  if (isLoading) {
+    return (
+      <div className="space-y-4">
+        <ChartSkeleton />
+        <TableSkeleton rows={4} />
+      </div>
+    );
+  }
   if (!data?.ok)
     return <Notice>{data?.message ?? "Não foi possível calcular o relatório."}</Notice>;
   if (data.rows.length === 0) return <Notice>Sem vendas neste período e filtros.</Notice>;
@@ -263,17 +270,17 @@ export function FairsTab({ filters }: { filters: ReportFilters }) {
     placeholderData: keepPreviousData,
   });
 
-  if (isLoading) return <p className="text-sm text-muted-foreground">Calculando…</p>;
+  if (isLoading) return <TableSkeleton rows={4} />;
   if (!data?.ok)
     return <Notice>{data?.message ?? "Não foi possível calcular o relatório."}</Notice>;
 
   return (
     <div className="space-y-4" aria-busy={isFetching}>
-      <Notice>
+      <TabHint>
         As feiras ainda não existem como registro próprio: agrupam-se pelo nome indicado nas vendas
         do canal «Feira» e nas parcelas de despesa «Feira». Os filtros de artigo não se aplicam. Use
         um período que cubra toda a feira.
-      </Notice>
+      </TabHint>
       {data.rows.length === 0 ? (
         <Notice>Sem feiras neste período.</Notice>
       ) : (
@@ -327,16 +334,23 @@ export function CashTab({ filters }: { filters: ReportFilters }) {
     placeholderData: keepPreviousData,
   });
 
-  if (isLoading) return <p className="text-sm text-muted-foreground">Calculando…</p>;
+  if (isLoading) {
+    return (
+      <div className="space-y-4">
+        <ChartSkeleton />
+        <ChartSkeleton />
+      </div>
+    );
+  }
   if (!data?.ok) return <Notice>{data?.message ?? "Sem acesso a pagamentos."}</Notice>;
 
   const showSuppliers = data.points.some((point) => point.supplierNetCents !== null);
   return (
     <div className="space-y-4">
-      <Notice>
+      <TabHint>
         Fluxo de dinheiro pela data efetiva do movimento. É independente das vendas: um reembolso
         aparece na sua data, não na da venda. Os filtros de canal e artigo não se aplicam.
-      </Notice>
+      </TabHint>
       <BarChart
         title="Recebido líquido"
         valueLabel="Recebido líquido"
