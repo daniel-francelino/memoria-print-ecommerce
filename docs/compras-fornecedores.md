@@ -334,6 +334,7 @@ Respostas às questões que estavam em aberto, e o que ficou implementado por ca
 
 Implementado em `supabase/migrations/20261005002100_purchases.sql` e nas rotas `/admin/suppliers`, `/admin/purchases`, `/admin/purchases/new`, `/admin/purchases/needs` e `/admin/purchases/$purchaseId`. Menu: Operação → Compras (Compras, O que falta comprar, Fornecedores).
 
+- **Seletor de itens:** o diálogo «Acrescentar item» pesquisa materiais e embalagens com carregamento por rolagem (páginas de 20); clicar no cartão escolhe o item (com a oferta do fornecedor da compra, quando existe) e as ofertas listadas no cartão escolhem essa oferta. O rodapé tem «Voltar». Cada linha da compra mostra «Descrição», «Quantidade» e «Preço» na mesma linha, sob a legenda «Linha n · item de estoque».
 - **Feito:**
   - **Fornecedores:** ficha com contactos e condições, inativar e eliminar (só sem compras nem despesas), nome único sem distinguir maiúsculas, compras do fornecedor na ficha.
   - **Artigos de compra:** por fornecedor e item de stock (ou sem item, para serviços), com unidade de compra e fator de conversão, preço, último preço pago, encomenda mínima, prazo e preferido (um por item).

@@ -47,10 +47,10 @@ Uma contagem inferior ao reservado fica bloqueada até reconciliar as reservas a
 
 ## Ecrãs e fluxos
 
-Rotas propostas: `/admin/stock` e `/admin/stock/$stockItemId`.
+Rotas: `/admin/stock/products` (produtos acabados), `/admin/stock/materials` (materiais e embalagens) e `/admin/stock/$stockItemId` (ficha). `/admin/stock` redireciona para os produtos. No menu, «Stock» é um grupo com os filhos «Produtos» e «Materiais»; a ficha de um item mantém o grupo destacado.
 
-- **Lista:** nome/SKU, tipo, unidade, físico, reservado, disponível, mínimo e estado textual. Pesquisa por nome/SKU; filtros por tipo, categoria de produto, disponibilidade e estado.
-- **Ficha:** resumo, reservas ativas e histórico paginado, filtrável por data, motivo e origem.
+- **Listas separadas:** «Produtos» mostra só produtos acabados (sem «Novo item», porque nascem das variações; filtro por coleção); «Materiais» mostra embalagens e materiais (com «Novo material»; filtro por tipo: todos, material ou embalagem). Ambas têm nome/SKU, unidade, físico, reservado, disponível, mínimo e estado; pesquisa por nome/SKU; filtro de disponibilidade e de estado.
+- **Ficha:** resumo, um único cartão «Dados do item» (nome, unidade, mínimo, contagem e, para quem tem `costs.manage`, o **custo de referência** com máscara de dinheiro, gravado no mesmo «Salvar»), reservas ativas e histórico paginado, filtrável por data, motivo e origem. Num item sem contagem, a explicação («use “Preciso de comprar” no cabeçalho») fica num ícone de informação ao lado do título.
 - **Registar movimento:** entrada, saída ou contagem, com pré-visualização do saldo resultante e motivo obrigatório.
 - **Gerir item:** criar embalagens/materiais, configurar mínimos e inativar itens. Produtos acabados são ligados às variações sem duplicação.
 
@@ -126,7 +126,7 @@ Movimentos automáticos exigem a permissão da operação de origem e validaçã
 
 ## Estado da implementação
 
-Implementado em `supabase/migrations/20261005000700_stock.sql` e nas rotas `/admin/stock`.
+Implementado em `supabase/migrations/20261005000700_stock.sql` e nas rotas `/admin/stock/products`, `/admin/stock/materials` e `/admin/stock/$stockItemId`. A lista é um único componente (`src/components/stock/stock-list-page.tsx`) usado pelas duas rotas; o servidor aceita o filtro de tipo `materials` (embalagem e material).
 
 - **Feito:** itens (produto acabado criado automaticamente por cada variação fornecida por stock; embalagens e materiais criados à mão), movimentos imutáveis (entrada, saída, ajuste por contagem) com chave de idempotência, estorno auditado, reservas por linha de encomenda, saldos derivados (físico, reservado, disponível), bloqueio de saídas acima do disponível com trava de linha (duas saídas simultâneas da última unidade), recusa de frações em itens à unidade, alerta único por ciclo de stock baixo (resolvido ao repor), histórico filtrável e paginado.
 - **Por fazer:** reservas e regresso de **feiras**; baixa a partir de **vendas**; consumo automático de materiais por produção; histórico de custos por entrada.

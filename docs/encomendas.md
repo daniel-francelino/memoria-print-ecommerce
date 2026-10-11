@@ -22,7 +22,7 @@ Na interface, usar «Encomendas» no menu e «Ordem de serviço» na ficha. Não
 | Resumo | Progresso, bloqueios, próxima ação, situação de pagamento e custos conforme permissões |
 | Histórico | Alterações, transições, revisões, consumos, entregas e ligações aos registos de origem |
 
-Guardar em rascunho com dados incompletos. Para confirmar, exigir cliente, pelo menos uma linha válida, quantidades inteiras positivas, preços acordados, canal, responsável, prazo e condições de pagamento. Exigir contacto utilizável para personalizados e morada para envio. O SKU identifica a variação; fotografias e briefings identificam o trabalho particular e nunca passam automaticamente para o catálogo.
+Guardar em rascunho com dados incompletos. Para confirmar, exigir cliente, pelo menos uma linha válida, quantidades inteiras positivas, preços acordados, canal, responsável, prazo e condições de pagamento. Exigir contacto utilizável (email, telemóvel ou Instagram do cliente) para personalizados e morada para envio. O SKU identifica a variação; fotografias e briefings identificam o trabalho particular e nunca passam automaticamente para o catálogo.
 
 ## Estados separados
 
@@ -130,5 +130,6 @@ Cada comando usa chave de idempotência e versão esperada da OS. Confirmação,
 Implementado em `supabase/migrations/20261005000800_orders.sql` e nas rotas `/admin/orders`. Todas as escritas passam por funções SQL com verificação de permissões; as tabelas só têm políticas de leitura.
 
 - **Feito:** rascunho (cliente, canal, prazo, responsável, prioridade, entrega, sinal acordado, linhas com preço/desconto conforme permissões), confirmação com validações e reserva de stock tudo-ou-nada, etapas por linha (stock → preparação; sob encomenda personalizada → briefing → criação → aprovação → produção; autoral sob encomenda → produção), preparação parcial, entrega parcial idempotente (recolha entrega logo; envio aguarda confirmação de receção), bloqueio, alteração de prazo com motivo, cancelamento (liberta reservas; parcial conclui com o entregue; bloqueado com envio em transporte), tarefas, histórico, lembretes `order.due_soon` e `order.overdue`.
+- **Interface da ficha:** as ações de etapa de cada linha (iniciar criação, pedir aprovação, aprovar, pedir ajustes, produção concluída) são botões só com ícone, no topo do cartão da linha, junto ao estado, com o nome em tooltip; os cartões da ficha têm ícone no título; «Tarefas» abre um modal («Nova tarefa»: título, responsável e prazo com o seletor de datas do sistema); «Alterar prazo» e «Bloquear» seguem o padrão de diálogos de [Layout e padrões](admin-layout-and-standards.md); entregas e tarefas sem registos mostram um estado vazio com explicação; o cartão «Materiais e custos» tem «Consumir material» (principal) e «Ver custos».
 - **Integração:** confirmar a encomenda abre a conta a receber (com o sinal acordado) e guarda a estimativa de custo; concluí-la gera a venda; o painel «Pagamentos» e o consumo de materiais estão na ficha.
 - **Por fazer:** revisões de preço auditadas, versões de arte e anexos, calendário, antecedência de lembretes por utilizador (usa os valores do catálogo).

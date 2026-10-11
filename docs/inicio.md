@@ -22,7 +22,7 @@ A equipa é pequena e os perfis são configuráveis ([roles-and-actions.md](role
 |---|---|---|
 | Administração | Está tudo em dia? Quanto entrou? Há pedidos de acesso? | Atenção, Esta semana, Dinheiro e resultado |
 | Operação / produção | O que entregar, o que está bloqueado, o que falta de material | Atenção (encomendas, stock), Esta semana, Em curso |
-| Balcão / feira | O que levar, o que vender, stock na banca | Feira em curso, atalhos de venda |
+| Balcão / feira | O que levar, o que vender, stock na banca | Feira em curso, Em curso |
 | Finanças | O que cobrar, devolver e pagar | Atenção (pagamentos, despesas), Dinheiro |
 | Conteúdo / catálogo | Produtos por publicar, ficheiros por organizar | Catálogo, Multimédia |
 
@@ -50,7 +50,7 @@ Do mais urgente para o mais geral. Em ecrã largo, as secções 3.2 e 3.3 ficam 
 │ Vendas líquidas · Nº vendas · Valor médio · Recebido ·        │
 │ Por receber · Resultado de gestão        vs. período anterior │
 ├──────────────────────────────────────────────────────────────┤
-│ 3.5 ATALHOS     3.6 MAIS VENDIDOS DO MÊS     3.7 DADOS A COMPLETAR │
+│ 3.6 MAIS VENDIDOS DO MÊS (com miniatura)   3.7 DADOS A COMPLETAR │
 └──────────────────────────────────────────────────────────────┘
 ```
 
@@ -112,21 +112,9 @@ Regras de honestidade dos números, herdadas dos Relatórios:
 - Integração indisponível diz «Dados ainda não disponíveis», não zero.
 - Cada indicador tem a definição acessível e «Ver relatório» abre `/admin/reports` com o mesmo período na URL.
 
-### 3.5 Atalhos
+### 3.5 Atalhos — removidos
 
-Botões para o que se faz todos os dias, só com a ação de escrita correspondente:
-
-| Atalho | Ação | Rota |
-|---|---|---|
-| Nova venda | `sales.create` | `/admin/sales/new` |
-| Nova encomenda | `orders.create` | `/admin/orders/new` |
-| Registar pagamento | `payments.register` | `/admin/payments` |
-| Nova despesa | `expenses.create` | `/admin/expenses/new` |
-| Ajustar stock | `stock.adjust` | `/admin/stock` |
-| Carregar ficheiros | `media.upload` | `/admin/media` |
-| Novo produto | `products.create` | `/admin/products` |
-
-No máximo 6 visíveis; escolher os primeiros a que a pessoa tem acesso, pela ordem acima. Sem preferências por utilizador nesta fase.
+Os atalhos («Nova venda», «Nova encomenda», …) foram retirados do Início: as mesmas ações estão no menu e nos botões principais de cada lista. A numeração das secções seguintes foi mantida.
 
 ### 3.6 Mais vendidos do mês
 
@@ -215,7 +203,6 @@ Nenhuma ação nova é necessária: **tudo é derivado das ações de leitura ex
 | Esta semana | Pelo menos uma de `orders.view`, `fairs.view`, `payments.view` | Cada linha respeita a sua origem |
 | Em curso | `orders.view` / `fairs.view` | Sem montantes sem a ação financeira |
 | Dinheiro | `reports.view` (+ `payments.view`, + `reports.view_profit` com `costs.view`) | Resultado omitido pelo servidor, não escondido por CSS |
-| Atalhos | Ação de escrita | Esconder não basta; as rotas validam |
 | Mais vendidos | `reports.view` | |
 | Dados a completar | Ação que permite corrigir | |
 
@@ -232,7 +219,7 @@ Retirar uma ação a um perfil retira o bloco na consulta seguinte. Operação v
 
 ## 8. Plano por etapas
 
-1. **Atenção e atalhos:** `dashboard_attention()`, cartões, atalhos, primeiros passos e «Pedidos de acesso» migrado para o novo cartão. Ajustar filtros das listas (5.4). É a parte de maior valor e menor risco.
+1. **Atenção:** `dashboard_attention()`, cartões, primeiros passos e «Pedidos de acesso» migrado para o novo cartão. Ajustar filtros das listas (5.4). É a parte de maior valor e menor risco.
 2. **Dinheiro e mais vendidos:** reutilizar `report_overview` e `report_top_items`, com comparação e «Ver relatório».
 3. **Esta semana e Em curso:** `dashboard_week()` e funil de encomendas; trocar pela consulta do Calendário quando existir.
 4. **Dados a completar** e afinação dos limiares.
@@ -269,7 +256,8 @@ Implementado em `supabase/migrations/20261005001800_dashboard.sql` (funções `d
   - **Esta semana:** entregas, feiras, tarefas de preparação e vencimentos dos próximos 7 dias, com os atrasos primeiro, sem montantes (máximo de 15 linhas e o total).
   - **Em curso:** encomendas abertas por estado e a feira a decorrer ou a seguir, com «Vender na banca» quando a feira está a decorrer.
   - **Dinheiro e resultado do mês** e **Mais vendidos do mês:** usam `report_overview` e `report_top_items`, com a comparação do relatório. O resultado só aparece com `reports.view_profit` e `costs.view`, e «por apurar» quando faltam custos.
-  - **Atalhos** (no máximo 6, por permissão) e **Primeiros passos** (escondidos quando já existem vendas ou encomendas).
+  - **Primeiros passos** (escondidos quando já existem vendas ou encomendas). Os **atalhos** foram retirados.
+  - **Aspeto dos blocos:** cada bloco tem ícone no título; os indicadores do dinheiro têm ícone e o período aparece com as datas formatadas (`dd/mm/aaaa`); «Mais vendidos do mês» mostra a miniatura do produto; «Em andamento» tem um ícone por estado da encomenda. O cartão «stock baixo» e o antigo atalho de stock abrem `/admin/stock/materials`.
   - Cada bloco carrega à parte, com esqueleto, erro com «Tentar novamente», atualização ao voltar ao separador e de 60 em 60 segundos.
 - **Diferenças em relação ao desenho:** o cartão «Custos por apurar» ficou de fora (o bloco de dinheiro já mostra a qualidade do custo e o relatório detalha). Os filtros `focus` limitam-se às primeiras 500 ocorrências por situação. O funil de encomendas liga à lista de encomendas em curso, sem filtro por estado.
 - **Por fazer:** bloco «Dados a completar» (etapa 4), painel por Calendário quando existir, filtro das encomendas por estado a partir do funil.

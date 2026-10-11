@@ -68,6 +68,7 @@ Em `src/components/admin/` (genéricos, sem regras de negócio). Antes de criar 
 | `ListSkeleton` / `PageSkeleton`        | Esqueletos que mantêm a altura dos elementos (carregamento inicial; usar também como `pendingComponent`)                                                          |
 | `PaginationBar`                        | Paginação anterior/seguinte com «A mostrar 1–10 de 57»                                                                                                            |
 | `ConfirmDialog`                        | Confirmação de ações destrutivas, identificando o registo; fica aberto com o botão em _loading_ e só fecha se a ação tiver sucesso                                |
+| `IconButton`                           | Botão só com ícone, com o nome em tooltip e como nome acessível (ações de uma linha ou de um cartão)                                                              |
 | `Field` / `PasswordField`              | Campo com rótulo, `*` de obrigatório, dica de formato, erro junto ao campo (`aria-invalid`, `aria-describedby`); a palavra-passe tem o olho para mostrar/esconder |
 | `FormError`                            | Erro geral do formulário (`role="alert"`)                                                                                                                         |
 | `Can`                                  | Mostra conteúdo só a quem tem a ação                                                                                                                              |
@@ -82,6 +83,19 @@ Hooks e utilitários:
 | `zodFieldErrors` + `focusFirstInvalid`                              | Erros por campo a partir do zod e foco no primeiro campo inválido                                 |
 | `formatDate`, `formatDateTime`, `formatMoney` (`src/lib/format.ts`) | Datas em `pt-PT` e fuso `Europe/Lisbon`; dinheiro em **cêntimos** (inteiros), moeda EUR           |
 | `requireAction` / `requireActionServer` / `can`                     | Permissões na rota, no servidor e no ecrã                                                         |
+
+### Padrão de um diálogo
+
+1. `DialogTitle` com **ícone** à esquerda do texto (`size-5 text-muted-foreground`, decorativo), a representar a ação: cadeado para bloquear, ícone de proibido para cancelar ou anular, calendário para alterar datas.
+2. Descrição curta a dizer o que acontece e o que fica registado.
+3. Campos com rótulo; datas com `DatePickerField` e dinheiro com `MoneyField`, nunca o campo nativo.
+4. Rodapé (`DialogFooter`): primeiro o botão de contorno **«Voltar»** com ícone de seta (fecha sem gravar; em diálogos antigos era «Cancelar»), depois a ação principal **com ícone** e o texto a mudar enquanto corre («Salvando…», «Registrando…»). Ações destrutivas usam a variante `destructive`. Um diálogo que só informa tem apenas «Voltar» ou «Fechar».
+5. O diálogo não fecha enquanto grava (`!busy`).
+6. Referência: `src/components/orders/order-list-dialogs.tsx` e `order-status-actions.tsx`.
+
+### Padrão de um cartão de secção
+
+O título do cartão (`h2` em `font-display text-xl`) leva um **ícone** à esquerda, sempre com o mesmo tamanho e cor discreta (`flex items-center gap-2` e `size-5 text-muted-foreground`). Quando o texto de ajuda é só contexto, preferir um ícone de informação com tooltip (`InfoTip`) ao lado do título em vez de um parágrafo. Um cartão agrupa o que se grava junto: dados e custo do mesmo item ficam no mesmo cartão e no mesmo «Salvar». O mesmo vale para os cartões de configuração do site (`SettingFormCard` aceita `icon`) e para os blocos do Início (ícone escolhido pelo identificador do bloco). Estados vazios usam `EmptyState` com ícone, título e uma frase a explicar o que fazer.
 
 ### Padrão de uma listagem
 

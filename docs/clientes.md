@@ -15,6 +15,7 @@ Inclui registo, pesquisa, edição, arquivo e consulta do histórico. O cliente 
 | Nome | Obrigatório; permitir nomes repetidos |
 | Email | Opcional; validar quando preenchido |
 | Telemóvel | Opcional; guardar indicativo, sem assumir que todos os contactos são portugueses |
+| Instagram | Opcional; o utilizador sem o `@` (letras, números, ponto e `_`, até 30). Conta como contacto, ao lado do email e do telemóvel, porque há encomendas que chegam pelo Instagram |
 | Morada | Opcional; destinatário, linhas de endereço, código postal, localidade e país |
 | Origem | Feira, Instagram, site, recomendação ou outro; extensível |
 | Referência da origem | Opcional: feira ou descrição complementar |
@@ -30,7 +31,7 @@ Guardar uma morada principal nesta fase. Cada encomenda conserva a morada de ent
 
 Rotas propostas: `/admin/customers`, `/admin/customers/new` e `/admin/customers/$customerId`.
 
-- **Lista:** nome, contactos, origem, última compra quando disponível e estado. Pesquisa por nome, email e telefone; filtros por origem e estado. Ação principal: «Novo cliente».
+- **Lista:** nome, contactos, origem, última compra quando disponível e estado. Pesquisa por nome, email, telefone e Instagram; filtros por origem e estado. Ação principal: «Novo cliente».
 - **Ficha:** dados de contacto, notas e separadores de encomendas e compras, com paginação independente.
 - **Formulário:** apenas nome obrigatório; campos opcionais identificados, erros junto aos campos e aviso de alterações por guardar.
 - **Seleção rápida:** pesquisar cliente existente ao registar uma encomenda/venda; criar uma ficha sem perder os dados da operação em curso.
@@ -126,6 +127,7 @@ Eliminação e anonimização com histórico exigem um procedimento próprio, a 
 
 Implementado em `supabase/migrations/20261005000600_customers.sql` e nas rotas `/admin/customers`.
 
-- **Feito:** ficha (contactos, morada, origem, notas), listagem com pesquisa, filtros e paginação, deteção de duplicados por email ou telefone (nunca só por nome) com confirmação e motivo auditado, criação rápida a partir da encomenda, arquivar/reativar/eliminar (eliminar bloqueado com encomendas), histórico de encomendas na ficha.
+- **Feito:** ficha (contactos, Instagram, aniversário, morada, origem, notas), listagem com pesquisa, filtros e paginação, deteção de duplicados por email ou telefone (nunca só por nome) com confirmação e motivo auditado, criação rápida a partir da encomenda, arquivar/reativar/eliminar (eliminar bloqueado com encomendas), histórico de encomendas na ficha.
+- **Instagram:** campo próprio (migração `20261011000100_customer_instagram.sql`), mostrado na lista e pesquisável. Não entra na deteção de duplicados, que continua por email ou telefone. Satisfaz a regra de «contacto utilizável» das encomendas personalizadas.
 - **Por fazer:** gestão das origens (apenas as predefinidas: Feira, Instagram, Site, Recomendação, Outro), importação.
 - **Compras:** a ficha lista as vendas (confirmadas e anuladas) com o total líquido de devoluções, para quem tem `sales.view`. Os totais de pagamentos continuam por mostrar.
