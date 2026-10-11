@@ -10,7 +10,7 @@ Especificação funcional proposta para uma loja que começa com prints e pode a
 | Variações | SKU, opções, preços, custo estimado, fornecimento e prazo | [Variações](variacoes.md) |
 | Stock | Produtos acabados, embalagens, materiais, movimentos e alertas | [Stock](stock.md) |
 | Clientes | Fichas de clientes, contactos e histórico comercial | [Clientes](clientes.md) |
-| Encomendas / Ordens de serviço | Pedido, acordo, criação, aprovação, produção e entrega | [Encomendas](encomendas.md) |
+| Encomendas / Ordens de serviço | Pedido, acordo, criação, aprovação, produção e entrega | [Encomendas](encomendas.md), [Acompanhamento pelo cliente](encomendas-acompanhamento-cliente.md) |
 | Vendas | Registo por canal, venda rápida e conversão automática da OS | [Vendas](vendas.md) |
 | Pagamentos | Sinais, recebimentos, vencimentos e reembolsos | [Pagamentos](pagamentos.md) |
 | Custos | Produção, despesas gerais, despesas de feiras e apuramento | [Custos](custos.md) |
