@@ -29,7 +29,8 @@ import {
   Bucket,
 } from "@/lib/reports/types";
 
-import { BarChart, ChartSkeleton, Delta, Kpi, Notice, ReportSkeleton, percent } from "./widgets";
+import { ChartFrame, CompositionBar, SERIES, TrendChart } from "./charts";
+import { ChartSkeleton, Delta, Kpi, Notice, ReportSkeleton, percent } from "./widgets";
 
 const stateLabel: Record<CostState, string> = {
   [CostState.Definitive]: "Resultado de gestão",
@@ -56,6 +57,11 @@ export function OverviewTab({ filters }: { filters: ReportFilters }) {
     queryKey: ["report-series", filters, bucket],
     queryFn: () => getSeries({ data: { ...filters, bucket } }),
     placeholderData: keepPreviousData,
+  });
+  const seriesBefore = useQuery({
+    queryKey: ["report-series", { ...filters, ...previous }, bucket],
+    queryFn: () => getSeries({ data: { ...filters, ...previous, bucket } }),
+    enabled: compare,
   });
 
   if (current.isLoading) return <ReportSkeleton />;
@@ -153,15 +159,52 @@ export function OverviewTab({ filters }: { filters: ReportFilters }) {
         </div>
 
         {series.data?.ok ? (
-          <BarChart
+          <ChartFrame
             title={`Vendas líquidas por ${bucket === Bucket.Day ? "dia" : bucket === Bucket.Week ? "semana" : "mês"}`}
-            valueLabel="Vendas líquidas"
-            data={series.data.points.map((point) => ({
-              label: bucketLabel(point.bucket, bucket),
-              value: point.netCents,
-              extra: `${point.sales} venda(s)`,
-            }))}
-          />
+            description={
+              compare
+                ? `A linha tracejada é o período anterior (${formatDate(previous.from)} a ${formatDate(previous.to)}), na mesma posição.`
+                : "O melhor período está marcado com o valor. Ative «Comparar» para ver o período anterior."
+            }
+            legend={
+              compare
+                ? [
+                    { label: "Vendas líquidas", color: SERIES.sales },
+                    { label: "Período anterior", color: SERIES.previous, dashed: true },
+                  ]
+                : undefined
+            }
+            tableHead={
+              compare
+                ? ["Período", "Vendas líquidas", "Período anterior"]
+                : ["Período", "Vendas líquidas", "Vendas"]
+            }
+            tableRows={series.data.points.map((point, index) => [
+              bucketLabel(point.bucket, bucket),
+              formatMoney(point.netCents),
+              compare
+                ? seriesBefore.data?.ok && seriesBefore.data.points[index]
+                  ? formatMoney(seriesBefore.data.points[index].netCents)
+                  : "—"
+                : `${point.sales}`,
+            ])}
+          >
+            <TrendChart
+              valueLabel="Vendas líquidas"
+              points={series.data.points.map((point, index) => ({
+                label: bucketLabel(point.bucket, bucket),
+                value: point.netCents,
+                ...(compare
+                  ? {
+                      previous:
+                        seriesBefore.data?.ok && seriesBefore.data.points[index]
+                          ? seriesBefore.data.points[index].netCents
+                          : null,
+                    }
+                  : {}),
+              }))}
+            />
+          </ChartFrame>
         ) : series.data ? (
           <Notice>{series.data.message}</Notice>
         ) : (
@@ -184,6 +227,28 @@ export function OverviewTab({ filters }: { filters: ReportFilters }) {
                 ? `Há ${q.missing} linha(s) com custo por apurar: não se apresenta um resultado definitivo. Os valores abaixo são só os custos conhecidos.`
                 : `Há custos estimados (${q.estimated}) ou parciais (${q.partial}): o resultado é uma estimativa.`}
             </Notice>
+          ) : null}
+          {profit.operatingExpensesCents !== null && o.sales.netCents > 0 ? (
+            <ChartFrame
+              title="Para onde foi o dinheiro das vendas"
+              description="Cada segmento é uma parte das vendas líquidas do período."
+              tableHead={["Parte", "Valor"]}
+              tableRows={[
+                ["Vendas líquidas", formatMoney(o.sales.netCents)],
+                ["Custo de produção", formatMoney(profit.costCents)],
+                ["Despesas operacionais", formatMoney(profit.operatingExpensesCents)],
+                [
+                  stateLabel[profit.costState],
+                  profit.resultCents === null ? "Por apurar" : formatMoney(profit.resultCents),
+                ],
+              ]}
+            >
+              <CompositionBar
+                netCents={o.sales.netCents}
+                costCents={profit.costCents}
+                expensesCents={profit.operatingExpensesCents}
+              />
+            </ChartFrame>
           ) : null}
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <Kpi
