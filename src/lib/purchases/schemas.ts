@@ -90,6 +90,8 @@ export const supplierItemIdSchema = z.object({ id });
 export const searchPurchasableSchema = z.object({
   search: z.string().trim().max(80).optional(),
   supplierId: id.optional(),
+  page: z.number().int().min(1).default(1),
+  pageSize: z.number().int().min(1).max(50).default(20),
 });
 
 export const listPurchasesSchema = z.object({

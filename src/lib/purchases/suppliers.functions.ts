@@ -303,20 +303,22 @@ export const deleteSupplierItem = createServerFn({ method: "POST" })
 /** Items that can be put in a purchase, with what each supplier asks for them. */
 export const searchPurchasable = createServerFn({ method: "GET" })
   .validator(searchPurchasableSchema)
-  .handler(async ({ data }): Promise<Result<{ items: PurchasableItem[] }>> => {
+  .handler(async ({ data }): Promise<Result<{ items: PurchasableItem[]; total: number }>> => {
     const caller = await requireActionServer("supply.view");
     if (!caller) return denied;
 
+    const [from, to] = rangeOf(data.page, data.pageSize);
     let query = caller.supabase
       .from("stock_items")
-      .select("id, name, kind, unit, track_quantity")
+      .select("id, name, kind, unit, track_quantity", { count: "exact" })
       .in("kind", ["material", "packaging"])
       .eq("status", "active")
       .order("name")
-      .limit(20);
+      .order("id")
+      .range(from, to);
     const search = cleanSearch(data.search);
     if (search) query = query.ilike("name", `%${search}%`);
-    const { data: rows, error } = await query;
+    const { data: rows, count, error } = await query;
     if (error) return fail(error, "Não foi possível procurar os itens.");
 
     const ids = rows.map((row) => row.id as string);
@@ -341,5 +343,5 @@ export const searchPurchasable = createServerFn({ method: "GET" })
         .filter((offer) => offer.stockItemId === row.id)
         .sort((a, b) => Number(b.preferred) - Number(a.preferred)),
     }));
-    return { ok: true, items };
+    return { ok: true, items, total: count ?? 0 };
   });
