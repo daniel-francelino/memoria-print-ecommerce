@@ -1,9 +1,12 @@
 import { useRouter } from "@tanstack/react-router";
 import {
   CheckCircle2,
+  History,
+  ListOrdered,
   ListTodo,
   PackageCheck,
   Palette,
+  Plus,
   Send,
   Truck,
   Undo2,
@@ -12,11 +15,20 @@ import {
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { FormError } from "@/components/admin/auth-shell";
 import { EmptyState } from "@/components/admin/empty-state";
 import { IconButton } from "@/components/admin/icon-button";
 import { ZoomableThumb } from "@/components/media/zoomable-thumb";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { DatePickerField } from "@/components/ui/date-picker-field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -79,6 +91,16 @@ function useRun() {
   return { busy, run };
 }
 
+/** Title of a section card: the icon sits before the text and is decorative. */
+function PanelTitle({ icon: Icon, children }: { icon: LucideIcon; children: string }) {
+  return (
+    <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+      <Icon className="size-5 text-muted-foreground" aria-hidden="true" />
+      {children}
+    </h2>
+  );
+}
+
 const lineActions = (line: OrderLine) => {
   const actions: {
     action: Parameters<typeof advanceOrderItem>[0]["data"]["action"];
@@ -115,7 +137,7 @@ export function OrderLines({ order }: { order: OrderDetail }) {
 
   return (
     <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
-      <h2 className="font-display text-xl text-foreground">Linhas</h2>
+      <PanelTitle icon={ListOrdered}>Linhas</PanelTitle>
       <ul className="space-y-3">
         {order.lines.map((line) => {
           const toPrepare = activeQuantity(line) - line.prepared;
@@ -268,7 +290,7 @@ export function FulfillmentPanel({ order }: { order: OrderDetail }) {
 
   return (
     <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
-      <h2 className="font-display text-xl text-foreground">Entregas</h2>
+      <PanelTitle icon={Truck}>Entregas</PanelTitle>
 
       {canDeliver && deliverable.length > 0 ? (
         <div className="space-y-3 rounded-xl border border-border bg-background p-3">
@@ -404,6 +426,7 @@ export function TasksPanel({ order, assignees }: { order: OrderDetail; assignees
   const [assigneeId, setAssigneeId] = useState("none");
   const [due, setDue] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
 
   async function add() {
     if (!title.trim()) {
@@ -426,13 +449,31 @@ export function TasksPanel({ order, assignees }: { order: OrderDetail; assignees
     );
     if (ok) {
       setTitle("");
+      setAssigneeId("none");
       setDue("");
+      setOpen(false);
     }
+  }
+
+  function openDialog() {
+    setTitle("");
+    setAssigneeId("none");
+    setDue("");
+    setError(null);
+    setOpen(true);
   }
 
   return (
     <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
-      <h2 className="font-display text-xl text-foreground">Tarefas</h2>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <PanelTitle icon={ListTodo}>Tarefas</PanelTitle>
+        {canEdit ? (
+          <Button type="button" size="sm" onClick={openDialog}>
+            <Plus aria-hidden="true" />
+            Nova tarefa
+          </Button>
+        ) : null}
+      </div>
       {order.tasks.length === 0 ? (
         <EmptyState
           icon={ListTodo}
@@ -480,42 +521,62 @@ export function TasksPanel({ order, assignees }: { order: OrderDetail; assignees
         </ul>
       )}
 
-      {canEdit ? (
-        <div className="grid gap-3 sm:grid-cols-[1fr_12rem_11rem_auto] sm:items-end">
-          <div className="space-y-1.5">
-            <Label htmlFor="task-title">Nova tarefa</Label>
-            <Input
-              id="task-title"
-              maxLength={160}
-              value={title}
-              placeholder="Ex.: Enviar a arte para aprovação"
-              aria-invalid={error ? true : undefined}
-              onChange={(event) => setTitle(event.target.value)}
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="task-assignee">Responsável</Label>
-            <Select value={assigneeId} onValueChange={setAssigneeId}>
-              <SelectTrigger id="task-assignee">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="none">Sem responsável</SelectItem>
-                {assignees.map((person) => (
-                  <SelectItem key={person.id} value={person.id}>
-                    {person.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <DatePickerField id="task-due" label="Prazo" value={due} onChange={setDue} clearable />
-          <Button type="button" disabled={busy} onClick={() => void add()}>
-            Adicionar
-          </Button>
-          {error ? <p className="text-xs text-destructive sm:col-span-4">{error}</p> : null}
-        </div>
-      ) : null}
+      <Dialog open={open} onOpenChange={(next) => !busy && setOpen(next)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Nova tarefa</DialogTitle>
+            <DialogDescription>
+              Anote o que precisa acontecer nesta encomenda. Responsável e prazo são opcionais.
+            </DialogDescription>
+          </DialogHeader>
+          <form
+            id="task-form"
+            className="space-y-3"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void add();
+            }}
+          >
+            <div className="space-y-1.5">
+              <Label htmlFor="task-title">Tarefa</Label>
+              <Input
+                id="task-title"
+                maxLength={160}
+                value={title}
+                placeholder="Ex.: Enviar a arte para aprovação"
+                aria-invalid={error ? true : undefined}
+                onChange={(event) => setTitle(event.target.value)}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="task-assignee">Responsável</Label>
+              <Select value={assigneeId} onValueChange={setAssigneeId}>
+                <SelectTrigger id="task-assignee">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">Sem responsável</SelectItem>
+                  {assignees.map((person) => (
+                    <SelectItem key={person.id} value={person.id}>
+                      {person.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <DatePickerField id="task-due" label="Prazo" value={due} onChange={setDue} clearable />
+            <FormError message={error} />
+          </form>
+          <DialogFooter>
+            <Button type="button" variant="outline" disabled={busy} onClick={() => setOpen(false)}>
+              Cancelar
+            </Button>
+            <Button type="submit" form="task-form" disabled={busy}>
+              {busy ? "Adicionando…" : "Adicionar tarefa"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }
@@ -535,7 +596,7 @@ const logLabels: Record<string, string> = {
 export function HistoryPanel({ order }: { order: OrderDetail }) {
   return (
     <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
-      <h2 className="font-display text-xl text-foreground">Histórico</h2>
+      <PanelTitle icon={History}>Histórico</PanelTitle>
       <ul className="space-y-2 text-sm">
         {order.log.map((entry) => (
           <li key={entry.id} className="flex flex-wrap justify-between gap-2">
