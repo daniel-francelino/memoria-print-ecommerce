@@ -1,10 +1,23 @@
 import { useRouter } from "@tanstack/react-router";
+import {
+  CheckCircle2,
+  ListTodo,
+  PackageCheck,
+  Palette,
+  Send,
+  Truck,
+  Undo2,
+  type LucideIcon,
+} from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { EmptyState } from "@/components/admin/empty-state";
+import { IconButton } from "@/components/admin/icon-button";
 import { ZoomableThumb } from "@/components/media/zoomable-thumb";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { DatePickerField } from "@/components/ui/date-picker-field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -70,17 +83,22 @@ const lineActions = (line: OrderLine) => {
   const actions: {
     action: Parameters<typeof advanceOrderItem>[0]["data"]["action"];
     label: string;
+    icon: LucideIcon;
   }[] = [];
   if (line.stage === Stage.Briefing)
-    actions.push({ action: "start_creation", label: "Iniciar criação" });
+    actions.push({ action: "start_creation", label: "Iniciar criação", icon: Palette });
   if (line.stage === Stage.Creation)
-    actions.push({ action: "request_approval", label: "Pedir aprovação" });
+    actions.push({ action: "request_approval", label: "Pedir aprovação", icon: Send });
   if (line.stage === Stage.Approval) {
-    actions.push({ action: "approve", label: "Aprovar" });
-    actions.push({ action: "reject", label: "Pedir ajustes" });
+    actions.push({ action: "approve", label: "Aprovar", icon: CheckCircle2 });
+    actions.push({ action: "reject", label: "Pedir ajustes", icon: Undo2 });
   }
   if (line.stage === Stage.Production)
-    actions.push({ action: "complete_production", label: "Produção concluída" });
+    actions.push({
+      action: "complete_production",
+      label: "Produção concluída",
+      icon: PackageCheck,
+    });
   return actions;
 };
 
@@ -123,7 +141,25 @@ export function OrderLines({ order }: { order: OrderDetail }) {
                     </p>
                   </div>
                 </div>
-                <Badge variant="outline">{stageLabels[line.stage]}</Badge>
+                <div className="flex items-center gap-1">
+                  <Badge variant="outline">{stageLabels[line.stage]}</Badge>
+                  {canWork
+                    ? lineActions(line).map((item) => (
+                        <IconButton
+                          key={item.action}
+                          label={item.label}
+                          icon={item.icon}
+                          variant="outline"
+                          disabled={busy}
+                          onClick={() =>
+                            void run(() =>
+                              advanceOrderItem({ data: { itemId: line.id, action: item.action } }),
+                            )
+                          }
+                        />
+                      ))
+                    : null}
+                </div>
               </div>
               <p className="text-xs text-muted-foreground">
                 Pedido {line.quantity}
@@ -139,22 +175,6 @@ export function OrderLines({ order }: { order: OrderDetail }) {
 
               {canWork ? (
                 <div className="flex flex-wrap items-end gap-2">
-                  {lineActions(line).map((item) => (
-                    <Button
-                      key={item.action}
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      disabled={busy}
-                      onClick={() =>
-                        void run(() =>
-                          advanceOrderItem({ data: { itemId: line.id, action: item.action } }),
-                        )
-                      }
-                    >
-                      {item.label}
-                    </Button>
-                  ))}
                   {line.stage === Stage.Preparation && toPrepare > 0 ? (
                     <div className="flex items-end gap-2">
                       <div className="space-y-1">
@@ -312,7 +332,17 @@ export function FulfillmentPanel({ order }: { order: OrderDetail }) {
       ) : null}
 
       {order.fulfillments.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Ainda não há entregas registradas.</p>
+        <EmptyState
+          icon={Truck}
+          title="Nenhuma entrega registrada"
+          description={
+            order.status === OrderStatus.Draft
+              ? "Confirme a encomenda para começar a preparar e entregar os itens."
+              : order.status === OrderStatus.Cancelled
+                ? "Esta encomenda foi cancelada, então não há o que entregar."
+                : "Quando um item estiver preparado, ele aparece aqui para você registrar a retirada ou o envio."
+          }
+        />
       ) : (
         <ul className="space-y-2">
           {order.fulfillments.map((fulfillment) => (
@@ -404,7 +434,11 @@ export function TasksPanel({ order, assignees }: { order: OrderDetail; assignees
     <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
       <h2 className="font-display text-xl text-foreground">Tarefas</h2>
       {order.tasks.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Sem tarefas.</p>
+        <EmptyState
+          icon={ListTodo}
+          title="Nenhuma tarefa ainda"
+          description="Anote o que precisa acontecer nesta encomenda, como confirmar a arte ou separar o material, e escolha quem cuida e até quando."
+        />
       ) : (
         <ul className="space-y-2">
           {order.tasks.map((task) => (
@@ -447,36 +481,35 @@ export function TasksPanel({ order, assignees }: { order: OrderDetail; assignees
       )}
 
       {canEdit ? (
-        <div className="grid gap-2 sm:grid-cols-[1fr_10rem_9rem_auto] sm:items-end">
+        <div className="grid gap-3 sm:grid-cols-[1fr_12rem_11rem_auto] sm:items-end">
           <div className="space-y-1.5">
             <Label htmlFor="task-title">Nova tarefa</Label>
             <Input
               id="task-title"
               maxLength={160}
               value={title}
+              placeholder="Ex.: Enviar a arte para aprovação"
               aria-invalid={error ? true : undefined}
               onChange={(event) => setTitle(event.target.value)}
             />
           </div>
-          <Select value={assigneeId} onValueChange={setAssigneeId}>
-            <SelectTrigger aria-label="Responsável da tarefa">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="none">Sem responsável</SelectItem>
-              {assignees.map((person) => (
-                <SelectItem key={person.id} value={person.id}>
-                  {person.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Input
-            type="date"
-            aria-label="Prazo da tarefa"
-            value={due}
-            onChange={(event) => setDue(event.target.value)}
-          />
+          <div className="space-y-1.5">
+            <Label htmlFor="task-assignee">Responsável</Label>
+            <Select value={assigneeId} onValueChange={setAssigneeId}>
+              <SelectTrigger id="task-assignee">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">Sem responsável</SelectItem>
+                {assignees.map((person) => (
+                  <SelectItem key={person.id} value={person.id}>
+                    {person.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <DatePickerField id="task-due" label="Prazo" value={due} onChange={setDue} clearable />
           <Button type="button" disabled={busy} onClick={() => void add()}>
             Adicionar
           </Button>
