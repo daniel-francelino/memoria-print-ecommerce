@@ -317,7 +317,7 @@ export function FairsTab({ filters }: { filters: ReportFilters }) {
               tableHead={["Feira", "Resultado"]}
               tableRows={data.rows.map((row) => [
                 row.label,
-                row.resultCents === null ? "Por apurar" : formatMoney(row.resultCents),
+                row.resultCents === null ? "A apurar" : formatMoney(row.resultCents),
               ])}
             >
               <RankedBars
@@ -351,7 +351,7 @@ export function FairsTab({ filters }: { filters: ReportFilters }) {
                   <Td right>
                     {row.resultCents === null
                       ? row.costMissing
-                        ? "Por apurar"
+                        ? "A apurar"
                         : "—"
                       : formatMoney(row.resultCents)}
                   </Td>

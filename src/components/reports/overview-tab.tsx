@@ -35,7 +35,7 @@ import { ChartSkeleton, Delta, Kpi, Notice, ReportSkeleton, percent } from "./wi
 const stateLabel: Record<CostState, string> = {
   [CostState.Definitive]: "Resultado de gestão",
   [CostState.Estimated]: "Resultado estimado",
-  [CostState.Pending]: "Resultado por apurar",
+  [CostState.Pending]: "Resultado a apurar",
 };
 
 export function OverviewTab({ filters }: { filters: ReportFilters }) {
@@ -81,7 +81,7 @@ export function OverviewTab({ filters }: { filters: ReportFilters }) {
         <span className="flex items-center gap-1.5">
           Consulta feita em {formatDateTime(o.generatedAt)}
           <InfoTip label="Sobre este cálculo">
-            Versão de cálculo {o.version}. Devoluções e custos revistos depois atualizam o período
+            Versão de cálculo {o.version}. Devoluções e custos revisados depois atualizam o período
             da venda original, por isso períodos anteriores podem mudar.
           </InfoTip>
         </span>
@@ -224,7 +224,7 @@ export function OverviewTab({ filters }: { filters: ReportFilters }) {
           {profit.costState !== CostState.Definitive ? (
             <Notice>
               {profit.costState === CostState.Pending
-                ? `Há ${q.missing} linha(s) com custo por apurar: não se apresenta um resultado definitivo. Os valores abaixo são só os custos conhecidos.`
+                ? `Há ${q.missing} linha(s) com custo a apurar: o resultado ainda não é definitivo. Os valores abaixo são só os custos conhecidos.`
                 : `Há custos estimados (${q.estimated}) ou parciais (${q.partial}): o resultado é uma estimativa.`}
             </Notice>
           ) : null}
@@ -239,7 +239,7 @@ export function OverviewTab({ filters }: { filters: ReportFilters }) {
                 ["Despesas operacionais", formatMoney(profit.operatingExpensesCents)],
                 [
                   stateLabel[profit.costState],
-                  profit.resultCents === null ? "Por apurar" : formatMoney(profit.resultCents),
+                  profit.resultCents === null ? "A apurar" : formatMoney(profit.resultCents),
                 ],
               ]}
             >
@@ -255,8 +255,8 @@ export function OverviewTab({ filters }: { filters: ReportFilters }) {
               label="Custo de produção vendido"
               icon={Coins}
               value={formatMoney(profit.costCents)}
-              definition="Custo atribuído às unidades vendidas; sobe de volta quando os artigos devolvidos regressam ao estoque."
-              note={`${q.actual} apurado(s), ${q.partial} parcial(is), ${q.estimated} estimado(s), ${q.missing} por apurar`}
+              definition="Custo atribuído às unidades vendidas; volta a subir quando os artigos devolvidos voltam ao estoque."
+              note={`${q.actual} apurado(s), ${q.partial} parcial(is), ${q.estimated} estimado(s), ${q.missing} a apurar`}
             />
             <Kpi
               label="Margem de produção"
@@ -277,7 +277,7 @@ export function OverviewTab({ filters }: { filters: ReportFilters }) {
               <Kpi
                 label={stateLabel[profit.costState]}
                 icon={Calculator}
-                value={profit.resultCents === null ? "Por apurar" : formatMoney(profit.resultCents)}
+                value={profit.resultCents === null ? "A apurar" : formatMoney(profit.resultCents)}
                 note={profit.resultCents === null ? undefined : percent(profit.resultPercent)}
                 definition="Vendas líquidas − custo vendido − despesas operacionais. Valor de gestão, não fiscal."
               />
@@ -316,14 +316,14 @@ export function OverviewTab({ filters }: { filters: ReportFilters }) {
             {o.balances ? (
               <>
                 <Kpi
-                  label="Por receber (saldo atual)"
+                  label="A receber (saldo atual)"
                   icon={HandCoins}
                   value={formatMoney(o.balances.toCollectCents)}
                   note={`${o.balances.overdueAccounts} conta(s) em atraso: ${formatMoney(o.balances.overdueCents)}`}
                   definition="Situação à hora da consulta; o período não limita este saldo."
                 />
                 <Kpi
-                  label="Por devolver (saldo atual)"
+                  label="A devolver (saldo atual)"
                   icon={Undo2}
                   value={formatMoney(o.balances.toRefundCents)}
                   definition="Dinheiro recebido acima do que é devido, a reembolsar."

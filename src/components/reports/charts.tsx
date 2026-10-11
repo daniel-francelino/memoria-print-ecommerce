@@ -33,15 +33,13 @@ export const SERIES = {
   ink: "var(--tinta)",
 } as const;
 
-const compactMoney = new Intl.NumberFormat("pt-PT", {
-  style: "currency",
-  currency: "EUR",
+const compactNumber = new Intl.NumberFormat("pt-BR", {
   notation: "compact",
   maximumFractionDigits: 1,
 });
 /** Money in cents on an axis: «1,2 mil €». */
-const axisMoney = (cents: number) => compactMoney.format(cents / 100);
-export const formatCount = (value: number) => new Intl.NumberFormat("pt-PT").format(value);
+const axisMoney = (cents: number) => `${compactNumber.format(cents / 100)} €`;
+export const formatCount = (value: number) => new Intl.NumberFormat("pt-BR").format(value);
 
 type Row = Record<string, string | number | null | undefined>;
 
@@ -420,7 +418,7 @@ export function CompositionBar({
     ...(left > 0 ? [{ label: "Resultado", value: left, color: SERIES.result }] : []),
   ].filter((part) => part.value > 0);
   const share = (value: number) =>
-    `${new Intl.NumberFormat("pt-PT", { maximumFractionDigits: 0 }).format((value / total) * 100)} %`;
+    `${new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 }).format((value / total) * 100)}%`;
 
   return (
     <div className="space-y-3">

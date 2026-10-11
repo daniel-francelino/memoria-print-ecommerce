@@ -8,7 +8,7 @@ import { formatMoney } from "@/lib/format";
 export const percent = (value: number | null) =>
   value === null
     ? "—"
-    : `${new Intl.NumberFormat("pt-PT", { maximumFractionDigits: 1 }).format(value)} %`;
+    : `${new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 }).format(value)}%`;
 
 /**
  * One indicator: icon, label, value and note. The definition sits in an info tooltip beside the label
@@ -55,7 +55,7 @@ export function Delta({ current, previous }: { current: number; previous: number
   return (
     <span>
       {sign}
-      {new Intl.NumberFormat("pt-PT", { maximumFractionDigits: 1 }).format(change)} % face ao
+      {new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 }).format(change)}% em relação ao
       período anterior ({formatMoney(previous)})
     </span>
   );

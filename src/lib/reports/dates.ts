@@ -56,13 +56,13 @@ export const presets: Preset[] = [
 export const bucketLabel = (bucket: string, size: "day" | "week" | "month") => {
   const date = parse(bucket);
   if (size === Bucket.Month) {
-    return new Intl.DateTimeFormat("pt-PT", {
+    return new Intl.DateTimeFormat("pt-BR", {
       month: "short",
       year: "2-digit",
       timeZone: "UTC",
     }).format(date);
   }
-  return new Intl.DateTimeFormat("pt-PT", {
+  return new Intl.DateTimeFormat("pt-BR", {
     day: "2-digit",
     month: "2-digit",
     timeZone: "UTC",

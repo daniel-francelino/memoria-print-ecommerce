@@ -25,7 +25,7 @@ import { previousRange, CostState } from "@/lib/reports/types";
 const resultLabel: Record<CostState, string> = {
   [CostState.Definitive]: "Resultado de gestão",
   [CostState.Estimated]: "Resultado estimado",
-  [CostState.Pending]: "Resultado por apurar",
+  [CostState.Pending]: "Resultado a apurar",
 };
 
 /**
@@ -91,7 +91,7 @@ export function MoneySummary() {
       {profit && profit.costState !== CostState.Definitive ? (
         <Notice>
           {profit.costState === CostState.Pending
-            ? `Há ${q.missing} linha(s) com custo por apurar: o resultado ainda não é definitivo.`
+            ? `Há ${q.missing} linha(s) com custo a apurar: o resultado ainda não é definitivo.`
             : `Há custos estimados (${q.estimated}) ou parciais (${q.partial}): o resultado é uma estimativa.`}
         </Notice>
       ) : null}
@@ -126,7 +126,7 @@ export function MoneySummary() {
         ) : null}
         {o.balances ? (
           <Kpi
-            label="Por receber"
+            label="A receber"
             icon={HandCoins}
             value={formatMoney(o.balances.toCollectCents)}
             note={
@@ -141,7 +141,7 @@ export function MoneySummary() {
           <Kpi
             label={resultLabel[profit.costState]}
             icon={Calculator}
-            value={profit.resultCents === null ? "Por apurar" : formatMoney(profit.resultCents)}
+            value={profit.resultCents === null ? "A apurar" : formatMoney(profit.resultCents)}
             note={profit.resultCents === null ? undefined : percent(profit.resultPercent)}
             definition="Vendas líquidas − custo vendido − despesas operacionais. Valor de gestão, não fiscal."
           />
