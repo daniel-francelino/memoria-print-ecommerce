@@ -1,4 +1,5 @@
 import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
+import { PackageMinus, ReceiptText } from "lucide-react";
 import { useState } from "react";
 
 import { PageHeader } from "@/components/admin/page-header";
@@ -161,23 +162,25 @@ function MaterialsPanel({ order }: { order: OrderDetail }) {
   if (order.status === OrderStatus.Cancelled) return null;
 
   return (
-    <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-5">
-      <div>
+    <section className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="space-y-1">
         <h2 className="font-display text-xl text-foreground">Materiais e custos</h2>
-        <p className="text-sm text-muted-foreground">
-          Embalagens e materiais usados nesta encomenda saem do estoque e ficam associados às
-          linhas.
+        <p className="max-w-xl text-sm text-muted-foreground">
+          Registre as embalagens e os materiais usados: eles saem do estoque e ficam ligados às
+          linhas desta encomenda.
         </p>
       </div>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 sm:shrink-0">
         {can(auth, "stock.adjust") ? (
-          <Button type="button" variant="outline" onClick={() => setOpen(true)}>
+          <Button type="button" onClick={() => setOpen(true)}>
+            <PackageMinus aria-hidden="true" />
             Consumir material
           </Button>
         ) : null}
         {can(auth, "costs.view") ? (
           <Button asChild variant="outline">
             <Link to="/admin/costs/$orderId" params={{ orderId: order.id }}>
+              <ReceiptText aria-hidden="true" />
               Ver custos
             </Link>
           </Button>
