@@ -5,7 +5,6 @@ import {
   LayoutDashboard,
   Trophy,
   Wallet,
-  Zap,
   type LucideIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
@@ -45,7 +44,6 @@ const blockIcons: Record<string, LucideIcon> = {
   "dash-attention": AlertTriangle,
   "dash-money": Wallet,
   "dash-pipeline": Hammer,
-  "dash-shortcuts": Zap,
   "dash-top": Trophy,
   "dash-week": CalendarDays,
 };

@@ -9,6 +9,8 @@ import {
   DashboardBlock,
   LIVE,
 } from "@/components/dashboard/dashboard-block";
+import { ZoomableThumb } from "@/components/media/zoomable-thumb";
+import { useProductThumbs } from "@/hooks/use-thumbs";
 import { formatMoney } from "@/lib/format";
 import { todayLisbon } from "@/lib/reports/dates";
 import { getTopItems } from "@/lib/reports/reports.functions";
@@ -25,6 +27,10 @@ export function TopItems() {
       }),
     ...LIVE,
   });
+
+  const rows = query.data?.ok ? query.data.rows : [];
+  // Rows are grouped by product, so each key is the id of the product.
+  const thumbs = useProductThumbs(rows.map((item) => item.key));
 
   const title = "Mais vendidos do mês";
   if (query.isPending) {
@@ -46,7 +52,6 @@ export function TopItems() {
     );
   }
 
-  const rows = query.data.rows;
   return (
     <DashboardBlock
       id="dash-top"
@@ -70,6 +75,11 @@ export function TopItems() {
           {rows.map((item, index) => (
             <li key={item.key} className="flex items-center gap-3 px-4 py-2.5 text-sm">
               <span className="w-5 text-muted-foreground">{index + 1}.</span>
+              <ZoomableThumb
+                url={thumbs[item.key]}
+                title={item.label}
+                className="size-10 shrink-0 rounded-md"
+              />
               <span className="min-w-0 flex-1 truncate text-foreground">{item.label}</span>
               <span className="shrink-0 text-muted-foreground">{item.units} un.</span>
               <span className="w-24 shrink-0 text-right font-medium text-foreground">

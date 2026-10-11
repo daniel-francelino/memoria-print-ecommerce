@@ -1,6 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
+import {
+  ArrowRight,
+  Calculator,
+  HandCoins,
+  Receipt,
+  ShoppingBag,
+  TrendingUp,
+  Wallet,
+} from "lucide-react";
 
 import {
   BlockError,
@@ -9,7 +17,7 @@ import {
   LIVE,
 } from "@/components/dashboard/dashboard-block";
 import { Delta, Kpi, Notice, percent } from "@/components/reports/widgets";
-import { formatMoney } from "@/lib/format";
+import { formatDate, formatMoney } from "@/lib/format";
 import { todayLisbon } from "@/lib/reports/dates";
 import { getOverview } from "@/lib/reports/reports.functions";
 import { previousRange, CostState } from "@/lib/reports/types";
@@ -78,7 +86,7 @@ export function MoneySummary() {
   return (
     <DashboardBlock id="dash-money" title={title} action={reportLink}>
       <p className="text-xs text-muted-foreground">
-        De {from} a {to} (até hoje). Mesmas configurações dos relatórios.
+        De {formatDate(from)} a {formatDate(to)} (até hoje). Mesmas configurações dos relatórios.
       </p>
       {profit && profit.costState !== CostState.Definitive ? (
         <Notice>
@@ -90,24 +98,28 @@ export function MoneySummary() {
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <Kpi
           label="Vendas líquidas"
+          icon={TrendingUp}
           value={formatMoney(o.sales.netCents)}
           definition="Vendas confirmadas, após descontos e devoluções. Não é dinheiro recebido."
           delta={prev ? <Delta current={o.sales.netCents} previous={prev.sales.netCents} /> : null}
         />
         <Kpi
           label="Número de vendas"
+          icon={Receipt}
           value={o.sales.count}
           definition="Vendas confirmadas; uma venda com várias linhas conta uma vez."
           delta={prev ? <Delta current={o.sales.count} previous={prev.sales.count} /> : null}
         />
         <Kpi
           label="Valor médio por venda"
+          icon={ShoppingBag}
           value={o.sales.averageCents === null ? "—" : formatMoney(o.sales.averageCents)}
           definition="Vendas líquidas ÷ número de vendas."
         />
         {o.cash ? (
           <Kpi
             label="Recebido líquido"
+            icon={Wallet}
             value={formatMoney(o.cash.netCents)}
             definition="Dinheiro recebido menos reembolsos, pela data do movimento."
           />
@@ -115,6 +127,7 @@ export function MoneySummary() {
         {o.balances ? (
           <Kpi
             label="Por receber"
+            icon={HandCoins}
             value={formatMoney(o.balances.toCollectCents)}
             note={
               o.balances.overdueAccounts > 0
@@ -127,6 +140,7 @@ export function MoneySummary() {
         {profit && profit.operatingExpensesCents !== null ? (
           <Kpi
             label={resultLabel[profit.costState]}
+            icon={Calculator}
             value={profit.resultCents === null ? "Por apurar" : formatMoney(profit.resultCents)}
             note={profit.resultCents === null ? undefined : percent(profit.resultPercent)}
             definition="Vendas líquidas − custo vendido − despesas operacionais. Valor de gestão, não fiscal."

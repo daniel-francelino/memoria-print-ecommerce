@@ -4,7 +4,6 @@ import { PageHeader } from "@/components/admin/page-header";
 import { AttentionCards } from "@/components/dashboard/attention-cards";
 import { MoneySummary } from "@/components/dashboard/money-summary";
 import { PipelineCard } from "@/components/dashboard/pipeline-card";
-import { Shortcuts } from "@/components/dashboard/shortcuts";
 import { TopItems } from "@/components/dashboard/top-items";
 import { WeekAgenda } from "@/components/dashboard/week-agenda";
 import { can } from "@/lib/auth/actions";
@@ -60,8 +59,6 @@ function AdminHome() {
 
       {sees.money ? <MoneySummary /> : null}
       {sees.money ? <TopItems /> : null}
-
-      <Shortcuts />
     </div>
   );
 }

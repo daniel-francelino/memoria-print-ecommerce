@@ -1,3 +1,4 @@
+import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { formatMoney } from "@/lib/format";
@@ -14,16 +15,22 @@ export function Kpi({
   definition,
   note,
   delta,
+  icon: Icon,
 }: {
   label: string;
   value: ReactNode;
   definition: string;
   note?: ReactNode;
   delta?: ReactNode;
+  /** Icon before the label. */
+  icon?: LucideIcon;
 }) {
   return (
     <div className="space-y-1 rounded-2xl border border-border bg-card p-4">
-      <p className="text-xs font-medium text-muted-foreground">{label}</p>
+      <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+        {Icon ? <Icon className="size-4" aria-hidden="true" /> : null}
+        {label}
+      </p>
       <p className="text-2xl font-medium text-foreground">{value}</p>
       {delta ? <p className="text-xs text-foreground">{delta}</p> : null}
       {note ? <p className="text-xs text-foreground">{note}</p> : null}

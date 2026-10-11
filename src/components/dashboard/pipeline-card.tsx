@@ -1,6 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, ShoppingBag, Tent } from "lucide-react";
+import {
+  ArrowRight,
+  ClipboardCheck,
+  PackageCheck,
+  PlayCircle,
+  ShoppingBag,
+  Tent,
+  Truck,
+  type LucideIcon,
+} from "lucide-react";
 
 import {
   BlockEmpty,
@@ -22,6 +31,13 @@ const STATES: PipelineStatus[] = [
   PipelineStatus.Ready,
   PipelineStatus.Delivering,
 ];
+
+const stateIcons: Record<(typeof STATES)[number], LucideIcon> = {
+  [PipelineStatus.Confirmed]: ClipboardCheck,
+  [PipelineStatus.InProgress]: PlayCircle,
+  [PipelineStatus.Ready]: PackageCheck,
+  [PipelineStatus.Delivering]: Truck,
+};
 
 /** Open orders by state, and the fair that is on or next. */
 export function PipelineCard() {
@@ -74,12 +90,18 @@ export function PipelineCard() {
               </BlockEmpty>
             ) : (
               <dl className="grid grid-cols-2 gap-2 text-sm">
-                {STATES.map((state) => (
-                  <div key={state} className="flex items-baseline justify-between gap-2">
-                    <dt className="text-muted-foreground">{orderStatusLabels[state]}</dt>
-                    <dd className="font-medium text-foreground">{orders[state] ?? 0}</dd>
-                  </div>
-                ))}
+                {STATES.map((state) => {
+                  const Icon = stateIcons[state];
+                  return (
+                    <div key={state} className="flex items-center justify-between gap-2">
+                      <dt className="flex items-center gap-1.5 text-muted-foreground">
+                        <Icon className="size-4" aria-hidden="true" />
+                        {orderStatusLabels[state]}
+                      </dt>
+                      <dd className="font-medium text-foreground">{orders[state] ?? 0}</dd>
+                    </div>
+                  );
+                })}
               </dl>
             )}
             <Link
