@@ -150,7 +150,9 @@ Exemplo: fundo 20 €; vendas em numerário 85 € (tendo recebido 100 € e dad
 ### 7.2 Grelha de artigos
 
 - Mostra **variações vendáveis** (não produtos): cartão com imagem pequena, nome, tamanho/acabamento, preço e **stock disponível**.
-- Filtros por **coleção** e **categoria** (separadores horizontais), pesquisa por nome ou SKU, e uma linha de **mais vendidos nesta sessão/feira**.
+- Navegação em **menu**: primeiro as **categorias** (Prints, Postais, Ímanes…, como numa cafetaria «sanduíches» ou «cafés»); ao tocar numa, aparecem os artigos dela e as suas **coleções** para afinar (botões até 6, lista acima disso, para não alargar o ecrã do telemóvel). Com uma só categoria, a grelha abre logo nela.
+- **Pesquisa** sempre visível: procura cada palavra escrita no nome, SKU, variação, coleção e categoria, sem distinguir maiúsculas nem acentos («coracao a4»); dentro de uma categoria procura só nela. O que ainda se pode vender vem antes do esgotado, e os **mais vendidos nesta sessão/feira** primeiro.
+- A grelha carrega por páginas com **scroll infinito** (24 de cada vez, com «Ver mais artigos» para teclado e leitores de ecrã).
 - **Em feira:** só lista o que está reservado para a edição; mostra «restam N» e bloqueia o que chegou a zero. Para vender algo fora da banca, ação «Acrescentar à banca» (exige `stock.adjust`) que regista um reforço antes da venda.
 - **Fora de feira:** stock disponível livre (físico − reservas de outras OS/feiras).
 - Imagem: miniatura do derivado interno da [Biblioteca multimédia](biblioteca-multimedia.md); o PDV usa o **catálogo do ERP**, não a montra do site.
@@ -381,8 +383,8 @@ Atualizado a 7 de outubro de 2026. **Fases 0 a 5 implementadas no código; as mi
 | Ecrã de venda | Feito: grelha, carrinho em folha inferior (telemóvel) ou coluna (tablet/desktop), cobrança com notas rápidas e troco, vendas em espera locais, carrinho recuperado ao recarregar, estado de ligação, «Concluir» desativado sem ligação, mesma chave de idempotência ao repetir | `src/components/pos/pos-sell.tsx`, `/admin/pos/sell` |
 | Sessão de caixa | Feito: abrir (fundo, canal, feira, contagem às cegas), suprimentos e sangrias, resumo por meio, fecho com contagem e diferença (nota obrigatória acima de 2 €), snapshot no fecho | `supabase/migrations/20261007000100_pos.sql`, `/admin/pos/cash` |
 | Histórico e reabertura | Feito (`pos.manage_sessions`, motivo obrigatório, registo em `pos_session_events`) | `/admin/pos/sessions` |
-| Grelha de artigos (fase 2) | Feito: uma só pesquisa por sessão (`pos_search_variants`) que, em feira, só devolve o que está na banca e, fora dela, o stock livre; filtros por categoria e coleção; «Vendido N nesta caixa» e os mais vendidos da sessão primeiro; «Restam N» e «Esgotado» | `20261007000200_pos_selling.sql`, `pos-sell.tsx` |
-| Reforçar a banca | Feito para artigos **já levados** para a feira (`fair_reinforce`, exige `stock.adjust` e `fairs.view`) | `pos-sell.tsx` |
+| Grelha de artigos (fase 2) | Feito: menu por categoria → coleção (`pos_catalog_menu`), grelha paginada com scroll infinito (`pos_catalog_page`) que, em feira, só devolve o que está na banca e, fora dela, o stock livre; cartões com imagem (a da variação, ou a principal do produto para quem não tem `variants.view`); pesquisa por palavras sem acentos; «N vendidos» e os mais vendidos da sessão primeiro; «Restam N» e «Esgotado» (no fim da lista). Substitui `pos_search_variants` (limite de 60) e `pos_catalog_filters` | `20261010000200_pos_catalog_menu.sql`, `pos-catalog.tsx` |
+| Reforçar a banca | Feito para artigos **já levados** para a feira (`fair_reinforce`, exige `stock.adjust` e `fairs.view`): toca-se no cartão «Esgotado · reforçar» ou na ação «Reforçar banca» do aviso de unidades em falta (sem botão repetido em cada cartão) | `pos-sell.tsx`, `pos-catalog.tsx` |
 | Tentativa pendente | Feito: a venda fica marcada como pendente antes de ser enviada; ao recarregar, o PDV pergunta ao servidor pela chave (`pos_sale_by_key`) e conclui ou mantém o carrinho; o fecho da caixa fica bloqueado enquanto houver uma | `pos-sell.tsx`, `cash.tsx` |
 | Últimas vendas (fase 3) | Feito: lista das vendas da caixa com meios de pagamento, «Anulada» e «Por devolver X €»; detalhe da venda | `pos_session_sales` (`20261007000300_pos_sales.sql`), `/admin/pos/sales` |
 | Anular e devolver | Feito reutilizando `SaleStatusActions` (`void_sale`, `register_sale_return`, `sales.void`); os diálogos explicam os efeitos (dinheiro passa a «por devolver», stock só repõe com devolução e `stock.adjust`) | `pos/sales.tsx` |
@@ -394,7 +396,7 @@ Atualizado a 7 de outubro de 2026. **Fases 0 a 5 implementadas no código; as mi
 | Ler código pela câmara (fase 5) | Feito com a API `BarcodeDetector` do navegador (QR, Code 128/39, EAN, UPC, ITF), sem dependências: leitura contínua, cada código acrescenta 1 unidade, o mesmo código é ignorado 2 s, vibração ao ler. **Só funciona onde o navegador tem `BarcodeDetector` (Chrome/Edge); no Safari/iPhone o botão não aparece** e usa-se a pesquisa ou um leitor. Exige HTTPS e permissão da câmara | `pos-scanner.tsx` |
 | Leitor de código físico | Um leitor USB/Bluetooth escreve o código e carrega em Enter: na caixa de pesquisa, Enter acrescenta o artigo (SKU exato, ou resultado único) e fica pronto para o seguinte | `pos-sell.tsx` |
 | Ecrã sempre ligado | Feito com a Screen Wake Lock API: ligado por omissão enquanto se vende, interruptor no cabeçalho, pedido de novo ao voltar ao separador; sem a API o interruptor não aparece | `use-wake-lock.ts` |
-| Atalhos configuráveis | Feito: **fixar artigos** como atalhos (até 12, por dispositivo, guardados no navegador; ao tocar volta a procurar o artigo para ter stock e preço atuais) e teclas **/** (pesquisa), **F2** (cobrar) e **F4** (pôr em espera) | `pos-sell.tsx` |
+| Atalhos de teclado | Teclas **/** (pesquisa), **F2** (cobrar) e **F4** (pôr em espera). Os **artigos fixados** foram retirados na auditoria (o botão repetia-se em todos os cartões); o menu por categorias e os mais vendidos primeiro cobrem o acesso rápido | `pos-sell.tsx` |
 | PWA | Instalável (ver [Mobile, tablet e PWA](pwa-e-mobile.md)); o atalho da app instalada abre o PDV | `public/manifest.webmanifest` |
 | Seletor de espaços | Feito: botão em grelha (como o dos apps da Google) no cabeçalho do ERP e do PDV, com «Gestão», «Ponto de venda» (só com `pos.use`) e «Site» (planeado, ainda desativado «Em breve»); marca o espaço atual. Esconde-se se só houver um espaço disponível | `space-switcher.tsx` |
 | Venda ligada à sessão | `pos_create_sale` chama `create_sale` (mesma transação) e grava `sales.pos_session_id`; `create_sale` **não** foi alterado | migração |
@@ -407,3 +409,21 @@ Pontos a conhecer:
 - A contagem às cegas é por sessão (escolha ao abrir; por omissão ligada).
 
 Por fazer: leitura de códigos em navegadores sem `BarcodeDetector` (exigiria uma biblioteca de leitura, que não foi adicionada); teclas configuráveis (as três teclas são fixas); testar a câmara e o ecrã ligado em telemóveis reais de gama média; o desconto do carrinho é repartido pelas linhas da encomenda mas não há ainda edição de linhas por produto no diálogo; as encomendas não aparecem na lista «Últimas vendas» nem no contador de vendas da caixa; a lista de vendas mostra só as da caixa aberta e as 100 mais recentes; devolver artigos de uma feira não os volta a reservar para a edição (ver §10); `SalePos` (`/admin/sales/new`) **não** foi repartido em componentes partilhados com o PDV (a lógica do carrinho está duplicada); «Acrescentar à banca» de artigos **ainda não levados** para a feira (hoje só se reforça o que já foi confirmado como levado; o resto faz-se na ficha da feira); medição real dos 30 segundos por venda; fase 6; avisos de sessão aberta há mais de 24 h; cartão «Caixa aberta» no Início; fecho da sessão a alimentar o balanço da feira. Aplicar a migração no Supabase, testar com três roles (sem `pos.use`, sem `sales.apply_discount`, sem `costs.view`) e numa feira ou dia de balcão reais antes de dar a fase por fechada.
+
+## Auditoria (10 de outubro de 2026)
+
+Revisão do PDV contra os padrões do sistema, em telemóvel (360 px), tablet (820 px) e computador (1366 px). As migrações do PDV foram, pela primeira vez, aplicadas e testadas numa base PostgreSQL local (idempotência, stock, totais, anular/devolver, isolamento entre operadores, fecho com nota, reabertura, encomenda com sinal): sem erros no SQL. O fluxo completo no navegador (abrir caixa → vender → cobrar → caixa → vendas → recibo) passa nos três tamanhos, sem deslocamento horizontal.
+
+Corrigido:
+
+- **Grelha de venda redesenhada** (pedido da utilizadora): cartões com imagem, menu categoria → coleção, coleções em lista quando são muitas (deixam de alargar o ecrã do telemóvel), scroll infinito em vez de só 60 resultados, pesquisa por várias palavras sem acentos, artigos fixados retirados e «Reforçar banca» sem botão repetido. Migração `20261010000200_pos_catalog_menu.sql`.
+- Telemóvel: a linha de filtros alargava a página (316 px a mais); tablet usava o layout de telemóvel em vez de duas colunas (agora a partir de 768 px).
+- Notas rápidas propunham valores abaixo do total (ex.: 50 € para 65 €, recusado pelo servidor): agora só valores ≥ ao que falta, e «Valor entregue» menor que o valor é recusado antes de enviar.
+- O carrinho aceitava mais unidades que as disponíveis (o servidor recusava no fim): agora avisa logo ao acrescentar. O aviso «o servidor vai recusar» já não aparece em linhas de encomenda.
+- Falhas de rede deixavam botões presos em «a processar» (abrir caixa, movimentos, fecho, reembolso, reforço): `try/finally` em todo o PDV.
+- Contagem às cegas mostrava o numerário esperado no ecrã da caixa: fica escondido até contar.
+- Venda concluída com atalhos «Recibo» e «Nova venda»; folhas inferiores com deslocamento; `<main>` duplicado; texto em português do Brasil (câmera, «Troco inicial»); campos de dinheiro com `MoneyField`.
+- Histórico de sessões paginado (`pos_sessions_page`) com estados de carregamento, vazio e erro; aviso de sessão aberta há mais de 24 h nas notificações (`20261010000100_pos_audit.sql`).
+- Marcação inválida (`<div>` dentro de `<p>` e de botões) nas listas de sessões e vendas.
+
+Por validar fora deste ambiente: imagens reais nos cartões (o ambiente de teste não tinha ficheiros de media), as duas migrações novas no Supabase e uma feira ou dia de balcão reais.

@@ -34,7 +34,10 @@ export function ConnectionBadge() {
       )}
     >
       <Icon className="size-3.5" aria-hidden="true" />
-      {online ? "Conectado" : "Sem conexão"}
+      {/* On a phone, a connected state is just the icon (the title needs the room); offline always says so. */}
+      <span className={online ? "sr-only sm:not-sr-only" : undefined}>
+        {online ? "Conectado" : "Sem conexão"}
+      </span>
     </span>
   );
 }

@@ -60,7 +60,7 @@ export function PosScanner({
     if (!open) return;
     const Ctor = detectorCtor();
     if (!Ctor) {
-      setError("Este navegador não lê códigos com a câmara. Use a pesquisa ou um leitor.");
+      setError("Este navegador não lê códigos com a câmera. Use a pesquisa ou um leitor.");
       return;
     }
 
@@ -113,8 +113,8 @@ export function PosScanner({
         const denied = cause instanceof DOMException && cause.name === "NotAllowedError";
         setError(
           denied
-            ? "Sem permissão para usar a câmara. Permita o acesso nas configurações do navegador."
-            : "Não foi possível abrir a câmara.",
+            ? "Sem permissão para usar a câmera. Permita o acesso nas configurações do navegador."
+            : "Não foi possível abrir a câmera.",
         );
       }
     })();
@@ -132,7 +132,7 @@ export function PosScanner({
         <DialogHeader>
           <DialogTitle className="font-display text-xl">Ler código</DialogTitle>
           <DialogDescription>
-            Aponte a câmara ao código do artigo. Cada leitura acrescenta uma unidade ao carrinho.
+            Aponte a câmera ao código do artigo. Cada leitura acrescenta uma unidade ao carrinho.
           </DialogDescription>
         </DialogHeader>
 

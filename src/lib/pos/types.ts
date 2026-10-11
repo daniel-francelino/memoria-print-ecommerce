@@ -63,9 +63,22 @@ export type PosVariant = {
   sold: number;
   /** At a fair: the packing item that a reinforcement needs. */
   packId: string | null;
+  /** For the thumbnail when the variation has no picture of its own. */
+  productId: string;
+  /** Only on "Sob encomenda" lines, which may be made to order and cannot be sold directly. */
+  supply?: "stock" | "made_to_order";
+  offer?: "authorial" | "custom";
 };
 
-export type PosFilter = { kind: "category" | "collection"; id: string; name: string };
+/** The menu of the sell screen: categories first, then the collections inside the chosen one. */
+export type PosMenuCategory = {
+  id: string;
+  name: string;
+  items: number;
+  /** A product to illustrate the category (its picture). */
+  sampleProductId: string | null;
+  collections: { id: string; name: string; items: number }[];
+};
 
 export type PosSale = {
   id: string;

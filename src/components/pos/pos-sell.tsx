@@ -9,8 +9,6 @@ import {
   Plus,
   ShoppingCart,
   Trash2,
-  Pin,
-  PinOff,
   ScanBarcode,
   Sun,
   Wallet,
@@ -29,6 +27,7 @@ import {
   toPayloadLines,
   type DraftLine,
 } from "@/components/payments/payment-lines";
+import { PosCatalog } from "@/components/pos/pos-catalog";
 import { PosHeader, useOnline } from "@/components/pos/pos-header";
 import { PosOrderDialog } from "@/components/pos/pos-order-dialog";
 import { PosScanner, canScanWithCamera } from "@/components/pos/pos-scanner";
@@ -64,14 +63,8 @@ import { useWakeLock } from "@/hooks/use-wake-lock";
 import { can } from "@/lib/auth/actions";
 import { useAuth } from "@/lib/auth/use-auth";
 import { reinforceFairStock } from "@/lib/fairs/fairs.functions";
-import { searchOrderVariants } from "@/lib/orders/orders.functions";
 import { centsToEurosInput, formatMoney, parseEurosToCents } from "@/lib/format";
-import {
-  createPosSale,
-  findPosSaleByKey,
-  listPosFilters,
-  searchPosVariants,
-} from "@/lib/pos/pos.functions";
+import { createPosSale, findPosSaleByKey, searchPosVariants } from "@/lib/pos/pos.functions";
 import { posSaleSchema } from "@/lib/pos/schemas";
 import { sessionCode, type PosSession, type PosVariant } from "@/lib/pos/types";
 import type { SaleVariant } from "@/lib/sales/types";
@@ -85,7 +78,6 @@ type GridVariant = SaleVariant & {
   offer?: "authorial" | "custom";
 };
 type CartLine = GridVariant & { quantity: number; price: string };
-type Filter = { kind: "category" | "collection"; id: string } | null;
 type Draft = {
   cart: CartLine[];
   customer: PickedCustomer | null;
@@ -97,13 +89,25 @@ type Draft = {
   savedAt: number;
 };
 
-const NOTES = [5, 10, 20, 50];
+/**
+ * Amounts a customer is likely to hand over for what is due in cash: the next round values above
+ * it (5, 10, 20, 50 and 100 euros), never less than what is due. At most four.
+ */
+const cashSuggestions = (dueCents: number) => {
+  if (dueCents <= 0) return [];
+  const values = [500, 1000, 2000, 5000, 10000].map((step) => Math.ceil(dueCents / step) * step);
+  return [...new Set(values.filter((value) => value > dueCents))].sort((a, b) => a - b).slice(0, 4);
+};
 
-/** Preferences and pinned shortcuts belong to the device (not to the session): they stay between days. */
+/**
+ * Most that can go in the cart: for a direct sale what is available (the server would refuse more);
+ * for an order (lines from the order search, which carry `supply`) any amount.
+ */
+const maxOf = (variant: GridVariant) =>
+  variant.supply === undefined ? Math.max(Math.floor(variant.available), 0) : 999;
+
+/** Preferences belong to the device (not to the session): they stay between days. */
 const PREFS_KEY = "memoria.pos.prefs";
-const FAVORITES_KEY = "memoria.pos.favorites";
-type Favorite = { id: string; sku: string; name: string };
-const MAX_FAVORITES = 12;
 
 const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
@@ -159,10 +163,8 @@ export function PosSell({ session }: { session: PosSession }) {
   const [held, setHeld] = useState<Draft[]>([]);
   const [hydrated, setHydrated] = useState(false);
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState<Filter>(null);
   const [orderMode, setOrderMode] = useState(false);
   const [keepAwake, setKeepAwake] = useState(true);
-  const [favorites, setFavorites] = useState<Favorite[]>([]);
   const [scanOpen, setScanOpen] = useState(false);
   const [scanSupported, setScanSupported] = useState(false);
   const searchRef = useRef<HTMLInputElement | null>(null);
@@ -172,6 +174,8 @@ export function PosSell({ session }: { session: PosSession }) {
   const [reinforceQty, setReinforceQty] = useState("");
   const [reinforceBusy, setReinforceBusy] = useState(false);
   const [reinforceError, setReinforceError] = useState<string | null>(null);
+  // Same key while retrying the same reinforcement: a lost answer never adds the units twice.
+  const [reinforceKey, setReinforceKey] = useState(() => crypto.randomUUID());
   const [cartOpen, setCartOpen] = useState(false);
   const [heldOpen, setHeldOpen] = useState(false);
   const [payOpen, setPayOpen] = useState(false);
@@ -183,6 +187,9 @@ export function PosSell({ session }: { session: PosSession }) {
   const [done, setDone] = useState<{ id: string; total: number; change: number } | null>(null);
 
   const { cart, customer, discountKind, discount, attempt } = draft;
+  // The latest draft, for callbacks that must not be recreated on every change (scanner, shortcuts).
+  const draftRef = useRef(draft);
+  draftRef.current = draft;
   const patch = (next: Partial<Draft>) =>
     setDraft((current) => ({ ...current, ...next, savedAt: Date.now() }));
 
@@ -219,71 +226,23 @@ export function PosSell({ session }: { session: PosSession }) {
   useEffect(() => {
     const prefs = read<{ keepAwake?: boolean }>(PREFS_KEY, {});
     setKeepAwake(prefs.keepAwake ?? true);
-    setFavorites(read<Favorite[]>(FAVORITES_KEY, []));
     setScanSupported(canScanWithCamera());
   }, []);
   useEffect(() => {
     write(PREFS_KEY, { keepAwake });
   }, [keepAwake]);
-  useEffect(() => {
-    write(FAVORITES_KEY, favorites.length > 0 ? favorites : null);
-  }, [favorites]);
 
   // The screen stays on while selling: it must not lock in the middle of a sale.
   const wake = useWakeLock(keepAwake);
 
   const debounced = useDebouncedValue(search.trim(), 250);
-  const { data: found, isFetching } = useQuery({
-    queryKey: ["pos-variants", session.id, debounced, filter?.kind ?? null, filter?.id ?? null],
-    queryFn: () =>
-      searchPosVariants({
-        data: {
-          sessionId: session.id,
-          ...(debounced ? { search: debounced } : {}),
-          ...(filter?.kind === "category" ? { categoryId: filter.id } : {}),
-          ...(filter?.kind === "collection" ? { collectionId: filter.id } : {}),
-        },
-      }),
-    placeholderData: (previous) => previous,
-  });
-  // "Sob encomenda": every active variation, including made-to-order and custom ones.
-  const { data: orderFound, isFetching: orderFetching } = useQuery({
-    queryKey: ["pos-order-variants", debounced],
-    enabled: orderMode,
-    queryFn: async () => {
-      const result = await searchOrderVariants({ data: { search: debounced || undefined } });
-      if (!result.ok) return result;
-      return {
-        ok: true as const,
-        variants: result.variants.map((item): PosVariant & GridVariant => ({
-          id: item.id,
-          sku: item.sku,
-          productName: item.productName,
-          label: item.label,
-          priceCents: item.priceCents,
-          available: item.available ?? 0,
-          categoryId: null,
-          collectionId: null,
-          sold: 0,
-          packId: null,
-          supply: item.supply,
-          offer: item.offer,
-        })),
-      };
-    },
-    placeholderData: (previous) => previous,
-  });
-  const grid:
-    | { ok: true; variants: (PosVariant & GridVariant)[] }
-    | { ok: false; message: string }
-    | undefined = orderMode ? orderFound : found;
-  const gridFetching = orderMode ? orderFetching : isFetching;
   const hasMadeToOrder = cart.some((line) => line.supply === "made_to_order");
-  const { data: filters } = useQuery({
-    queryKey: ["pos-filters"],
-    queryFn: () => listPosFilters(),
-    staleTime: 5 * 60_000,
-  });
+
+  const openReinforce = useCallback((variant: PosVariant) => {
+    setReinforceError(null);
+    setReinforceQty("");
+    setReinforce(variant);
+  }, []);
 
   async function saveReinforce() {
     if (!reinforce?.packId || !session.fairId || reinforceBusy) return;
@@ -294,23 +253,32 @@ export function PosSell({ session }: { session: PosSession }) {
     }
     setReinforceError(null);
     setReinforceBusy(true);
-    const result = await reinforceFairStock({
-      data: {
-        fairId: session.fairId,
-        packId: reinforce.packId,
-        quantity,
-        idempotencyKey: crypto.randomUUID(),
-      },
-    });
-    setReinforceBusy(false);
+    let result: Awaited<ReturnType<typeof reinforceFairStock>>;
+    try {
+      result = await reinforceFairStock({
+        data: {
+          fairId: session.fairId,
+          packId: reinforce.packId,
+          quantity,
+          idempotencyKey: reinforceKey,
+        },
+      });
+    } catch {
+      setReinforceError("Não foi possível falar com o servidor. Tente de novo.");
+      return;
+    } finally {
+      setReinforceBusy(false);
+    }
     if (!result.ok) {
       setReinforceError(result.message);
       return;
     }
     toast.success("Reforço registrado na banca.");
+    setReinforceKey(crypto.randomUUID());
     setReinforce(null);
     setReinforceQty("");
     await queryClient.invalidateQueries({ queryKey: ["pos-variants"] });
+    await queryClient.invalidateQueries({ queryKey: ["pos-menu"] });
   }
 
   const subtotal = cart.reduce((sum, line) => {
@@ -335,56 +303,61 @@ export function PosSell({ session }: { session: PosSession }) {
 
   const cartById = useMemo(() => new Map(cart.map((line) => [line.id, line.quantity])), [cart]);
 
-  const add = useCallback((variant: GridVariant) => {
-    setDone(null);
-    setDraft((current) => {
-      const existing = current.cart.find((line) => line.id === variant.id);
-      return {
-        ...current,
-        savedAt: Date.now(),
-        cart: existing
-          ? current.cart.map((line) =>
-              line.id === variant.id
-                ? { ...line, quantity: Math.min(line.quantity + 1, 999) }
-                : line,
-            )
-          : [
-              ...current.cart,
-              { ...variant, quantity: 1, price: centsToEurosInput(variant.priceCents) },
-            ],
-      };
-    });
-  }, []);
+  const add = useCallback(
+    (variant: GridVariant & { packId?: string | null }) => {
+      setDone(null);
+      const existing = draftRef.current.cart.find((line) => line.id === variant.id);
+      const max = maxOf(variant);
+      if ((existing?.quantity ?? 0) >= max) {
+        const packId = variant.packId;
+        toast.warning(
+          max === 0
+            ? `${variant.productName}: esgotado.`
+            : `Só ${max === 1 ? "resta 1 unidade" : `restam ${max} unidades`} de ${variant.productName} · ${variant.label}.`,
+          // At a fair, more units may be in the van: bring them to the stand from here.
+          canReinforce && session.fairId && packId && variant.supply === undefined
+            ? {
+                action: {
+                  label: "Reforçar banca",
+                  onClick: () => openReinforce({ ...(variant as PosVariant), packId }),
+                },
+              }
+            : undefined,
+        );
+        return;
+      }
+      setDraft((current) => {
+        const inCart = current.cart.find((line) => line.id === variant.id);
+        return {
+          ...current,
+          savedAt: Date.now(),
+          cart: inCart
+            ? current.cart.map((line) =>
+                line.id === variant.id ? { ...line, quantity: line.quantity + 1 } : line,
+              )
+            : [
+                ...current.cart,
+                { ...variant, quantity: 1, price: centsToEurosInput(variant.priceCents) },
+              ],
+        };
+      });
+    },
+    [canReinforce, session.fairId, openReinforce],
+  );
 
-  /** Finds the piece for a code read by the camera, a hardware scanner or a pinned shortcut, and adds it. */
+  /** Finds the piece for a code read by the camera or a hardware scanner, and adds it. */
   const addByCode = useCallback(
     async (code: string): Promise<string> => {
       const wanted = code.trim().toLowerCase();
-      const result = orderMode
-        ? await searchOrderVariants({ data: { search: code.trim() } }).then((r) =>
-            r.ok
-              ? {
-                  ok: true as const,
-                  variants: r.variants.map((item): GridVariant => ({
-                    id: item.id,
-                    sku: item.sku,
-                    productName: item.productName,
-                    label: item.label,
-                    priceCents: item.priceCents,
-                    available: item.available ?? 0,
-                    supply: item.supply,
-                    offer: item.offer,
-                  })),
-                }
-              : r,
-          )
-        : await searchPosVariants({ data: { sessionId: session.id, search: code.trim() } });
+      const result = await searchPosVariants({
+        data: { sessionId: session.id, orders: orderMode, search: code.trim(), pageSize: 10 },
+      });
       if (!result.ok) return result.message;
-      const exact = result.variants.filter((item) => item.sku.toLowerCase() === wanted);
+      const exact = result.rows.filter((item) => item.sku.toLowerCase() === wanted);
       const chosen =
-        exact.length === 1 ? exact[0] : result.variants.length === 1 ? result.variants[0] : null;
+        exact.length === 1 ? exact[0] : result.rows.length === 1 ? result.rows[0] : null;
       if (!chosen) {
-        return result.variants.length === 0
+        return result.rows.length === 0
           ? `Código ${code.trim()} não encontrado${orderMode ? "" : " (ou sem estoque para venda)"}.`
           : `O código ${code.trim()} corresponde a vários artigos. Use a pesquisa.`;
       }
@@ -395,26 +368,22 @@ export function PosSell({ session }: { session: PosSession }) {
     [add, orderMode, session.id],
   );
 
-  function toggleFavorite(variant: GridVariant) {
-    setFavorites((current) =>
-      current.some((item) => item.id === variant.id)
-        ? current.filter((item) => item.id !== variant.id)
-        : [
-            ...current,
-            { id: variant.id, sku: variant.sku, name: `${variant.productName} · ${variant.label}` },
-          ].slice(-MAX_FAVORITES),
-    );
-  }
-
-  const setQuantity = (id: string, quantity: number) =>
+  const setQuantity = (id: string, quantity: number) => {
+    const line = cart.find((item) => item.id === id);
+    const max = line ? maxOf(line) : 999;
+    if (line && quantity > max) {
+      toast.warning(
+        `Só ${max === 1 ? "resta 1 unidade" : `restam ${max} unidades`} de ${line.productName} · ${line.label}.`,
+      );
+      return;
+    }
     patch({
       cart:
         quantity <= 0
-          ? cart.filter((line) => line.id !== id)
-          : cart.map((line) =>
-              line.id === id ? { ...line, quantity: Math.min(quantity, 999) } : line,
-            ),
+          ? cart.filter((item) => item.id !== id)
+          : cart.map((item) => (item.id === id ? { ...item, quantity } : item)),
     });
+  };
 
   function putOnHold() {
     if (cart.length === 0) return;
@@ -511,6 +480,12 @@ export function PosSell({ session }: { session: PosSession }) {
     }
     if (paid > total) {
       setError("O pagamento ultrapassa o total da venda.");
+      return;
+    }
+    if (typeof tendered === "number" && typeof cashAmount === "number" && tendered < cashAmount) {
+      setError(
+        `O dinheiro entregue (${formatMoney(tendered)}) é menor do que o valor a pagar em dinheiro (${formatMoney(cashAmount)}).`,
+      );
       return;
     }
     if (remaining > 0 && !customer) {
@@ -616,7 +591,7 @@ export function PosSell({ session }: { session: PosSession }) {
                   <Trash2 aria-hidden="true" />
                 </Button>
               </div>
-              {line.quantity > line.available ? (
+              {line.supply === undefined && line.quantity > line.available ? (
                 <p className="text-xs text-destructive">
                   Só há {line.available} disponíveis: o servidor vai recusar esta venda.
                 </p>
@@ -751,15 +726,17 @@ export function PosSell({ session }: { session: PosSession }) {
         ) : null}
       </PosHeader>
 
-      <div className="grid flex-1 gap-4 p-3 pb-28 sm:p-4 lg:grid-cols-[1fr_24rem] lg:pb-4">
-        <section className="space-y-3">
+      <div className="grid flex-1 grid-cols-1 gap-4 p-3 pb-28 sm:p-4 md:grid-cols-[minmax(0,1fr)_22rem] md:pb-4 xl:grid-cols-[minmax(0,1fr)_24rem]">
+        {/* min-w-0: the scrolling rows (filters, shortcuts) must not widen the page on a phone. */}
+        <section className="min-w-0 space-y-3">
           {done ? (
             <div
               role="status"
               className="flex flex-wrap items-center gap-3 rounded-2xl border border-cacto bg-card p-4"
             >
               <Check className="size-6 text-cacto" aria-hidden="true" />
-              <div className="min-w-0 flex-1">
+              {/* Wide enough to keep the text on one line; the buttons go below on a phone. */}
+              <div className="min-w-[12rem] flex-1">
                 <p className="font-medium text-foreground">
                   Venda concluída · {formatMoney(done.total)}
                 </p>
@@ -770,11 +747,24 @@ export function PosSell({ session }: { session: PosSession }) {
                 ) : null}
                 <p className="font-hand text-xl text-argila">Obrigada!</p>
               </div>
-              <Button asChild variant="outline" size="sm">
-                <Link to="/admin/sales/$saleId" params={{ saleId: done.id }} target="_blank">
-                  Ver venda
-                </Link>
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                <Button asChild variant="outline" size="sm" className="min-h-11">
+                  <Link to="/admin/pos/sales" search={{ sale: done.id, receipt: true }}>
+                    Recibo
+                  </Link>
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  className="min-h-11"
+                  onClick={() => {
+                    setDone(null);
+                    searchRef.current?.focus();
+                  }}
+                >
+                  Nova venda
+                </Button>
+              </div>
             </div>
           ) : null}
 
@@ -842,184 +832,38 @@ export function PosSell({ session }: { session: PosSession }) {
                 type="button"
                 variant="outline"
                 size="icon"
-                aria-label="Ler código com a câmara"
+                aria-label="Ler código com a câmera"
                 onClick={() => setScanOpen(true)}
               >
                 <ScanBarcode aria-hidden="true" />
               </Button>
             ) : null}
           </div>
-          {favorites.length > 0 ? (
-            <div
-              role="group"
-              aria-label="Atalhos"
-              className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1"
-            >
-              {favorites.map((favorite) => (
-                <Button
-                  key={favorite.id}
-                  type="button"
-                  size="sm"
-                  variant="secondary"
-                  className="shrink-0 rounded-full"
-                  onClick={() =>
-                    void addByCode(favorite.sku).then((message) => toast.info(message))
-                  }
-                >
-                  <Pin aria-hidden="true" />
-                  {favorite.name}
-                </Button>
-              ))}
-            </div>
-          ) : null}
-          {!orderMode && filters?.ok && filters.filters.length > 0 ? (
-            <div
-              role="group"
-              aria-label="Filtrar por categoria ou coleção"
-              className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1"
-            >
-              {[{ kind: null, id: "", name: "Todos" }, ...filters.filters].map((item) => {
-                const active = item.kind === null ? filter === null : filter?.id === item.id;
-                return (
-                  <Button
-                    key={`${item.kind}-${item.id}`}
-                    type="button"
-                    size="sm"
-                    variant={active ? "default" : "outline"}
-                    className="shrink-0 rounded-full"
-                    aria-pressed={active}
-                    onClick={() =>
-                      setFilter(item.kind === null ? null : { kind: item.kind, id: item.id })
-                    }
-                  >
-                    {item.name}
-                  </Button>
-                );
-              })}
-            </div>
-          ) : null}
-          {session.fairId && !orderMode ? (
-            <p className="text-xs text-muted-foreground">
-              Só se vende o que está na banca desta feira.
-            </p>
-          ) : null}
-          {grid && !grid.ok ? <p className="text-sm text-destructive">{grid.message}</p> : null}
-
-          <ul
-            className={cn(
-              "grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-4",
-              gridFetching && "opacity-70",
-            )}
-          >
-            {grid?.ok && grid.variants.length === 0 ? (
-              <li className="col-span-full py-6 text-center text-muted-foreground">
-                {orderMode
-                  ? "Nenhum artigo encontrado."
-                  : "Nenhum artigo encontrado. Só artigos de estoque podem ser vendidos diretamente."}
-              </li>
-            ) : null}
-            {grid?.ok
-              ? grid.variants.map((variant) => {
-                  const inCart = cartById.get(variant.id) ?? 0;
-                  const madeToOrder = variant.supply === "made_to_order";
-                  const none = !orderMode && variant.available <= 0;
-                  return (
-                    <li key={variant.id} className="flex flex-col gap-1">
-                      <button
-                        type="button"
-                        disabled={none}
-                        onClick={() => add(variant)}
-                        className={cn(
-                          "relative flex h-full min-h-28 w-full flex-col justify-between gap-2 rounded-xl border bg-card p-3 text-left transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50",
-                          inCart > 0 ? "border-primary" : "border-border",
-                        )}
-                      >
-                        <span className="block text-sm font-medium leading-snug text-foreground">
-                          {variant.sold > 0 ? (
-                            <span className="mb-1 block text-xs font-normal text-argila">
-                              Vendido {variant.sold} nesta caixa
-                            </span>
-                          ) : null}
-                          {variant.productName}
-                          <span className="block font-normal text-muted-foreground">
-                            {variant.label}
-                          </span>
-                        </span>
-                        <span className="flex items-end justify-between gap-2">
-                          <span className="text-base font-semibold text-foreground">
-                            {formatMoney(variant.priceCents)}
-                          </span>
-                          <span
-                            className={cn(
-                              "text-xs",
-                              !madeToOrder && (none || variant.available <= 2)
-                                ? "font-medium text-terracota"
-                                : "text-muted-foreground",
-                            )}
-                          >
-                            {madeToOrder
-                              ? variant.offer === "custom"
-                                ? "Personalizado"
-                                : "Por produzir"
-                              : none
-                                ? "Esgotado"
-                                : `Restam ${variant.available}`}
-                          </span>
-                        </span>
-                        {inCart > 0 ? (
-                          <span className="absolute -right-1.5 -top-1.5 flex size-7 items-center justify-center rounded-full bg-primary text-sm font-medium text-primary-foreground">
-                            {inCart}
-                          </span>
-                        ) : null}
-                      </button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        className="self-start"
-                        aria-pressed={favorites.some((item) => item.id === variant.id)}
-                        onClick={() => toggleFavorite(variant)}
-                      >
-                        {favorites.some((item) => item.id === variant.id) ? (
-                          <PinOff aria-hidden="true" />
-                        ) : (
-                          <Pin aria-hidden="true" />
-                        )}
-                        {favorites.some((item) => item.id === variant.id)
-                          ? "Remover atalho"
-                          : "Fixar atalho"}
-                      </Button>
-                      {session.fairId && variant.packId && canReinforce ? (
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          className="self-start"
-                          onClick={() => {
-                            setReinforceError(null);
-                            setReinforceQty("");
-                            setReinforce(variant);
-                          }}
-                        >
-                          <Plus aria-hidden="true" />
-                          Reforçar banca
-                        </Button>
-                      ) : null}
-                    </li>
-                  );
-                })
-              : null}
-          </ul>
+          <PosCatalog
+            // Each kind of articles keeps its own place in the menu.
+            key={orderMode ? "orders" : "sale"}
+            session={session}
+            orderMode={orderMode}
+            search={debounced}
+            typing={search.trim() !== debounced}
+            onClearSearch={() => {
+              setSearch("");
+              searchRef.current?.focus();
+            }}
+            cartById={cartById}
+            onAdd={add}
+            onReinforce={session.fairId && canReinforce ? openReinforce : undefined}
+          />
         </section>
 
-        <aside className="hidden h-fit rounded-2xl border border-border bg-card p-4 lg:sticky lg:top-20 lg:block">
+        <aside className="hidden h-fit rounded-2xl border border-border bg-card p-4 md:sticky md:top-20 md:block">
           <h2 className="mb-3 font-display text-xl text-foreground">Carrinho</h2>
           {cartPanel}
         </aside>
       </div>
 
-      {/* Phone and small tablet: the cart is a bottom bar that opens a sheet. */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
+      {/* Phone: the cart is a bottom bar that opens a sheet (tablet and computer show it beside the grid). */}
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden">
         <Button
           type="button"
           size="lg"
@@ -1036,7 +880,10 @@ export function PosSell({ session }: { session: PosSession }) {
       </div>
 
       <Sheet open={cartOpen} onOpenChange={setCartOpen}>
-        <SheetContent side="bottom" className="max-h-[92dvh] rounded-t-2xl lg:hidden">
+        <SheetContent
+          side="bottom"
+          className="max-h-[92dvh] overflow-y-auto rounded-t-2xl pb-[max(1.5rem,env(safe-area-inset-bottom))] md:hidden"
+        >
           <SheetHeader>
             <SheetTitle className="font-display text-xl">Carrinho</SheetTitle>
             <SheetDescription>Revise os artigos antes de cobrar.</SheetDescription>
@@ -1046,11 +893,14 @@ export function PosSell({ session }: { session: PosSession }) {
       </Sheet>
 
       <Sheet open={heldOpen} onOpenChange={setHeldOpen}>
-        <SheetContent side="bottom" className="max-h-[80dvh] rounded-t-2xl">
+        <SheetContent
+          side="bottom"
+          className="max-h-[80dvh] overflow-y-auto rounded-t-2xl pb-[max(1.5rem,env(safe-area-inset-bottom))]"
+        >
           <SheetHeader>
             <SheetTitle className="font-display text-xl">Vendas em espera</SheetTitle>
             <SheetDescription>
-              Ficam neste dispositivo e não reservam stock: a disponibilidade volta a ser validada
+              Ficam neste dispositivo e não reservam estoque: a disponibilidade volta a ser validada
               ao concluir.
             </SheetDescription>
           </SheetHeader>
@@ -1129,14 +979,15 @@ export function PosSell({ session }: { session: PosSession }) {
                       <Button type="button" variant="outline" onClick={() => setCashTendered(null)}>
                         Valor certo
                       </Button>
-                      {NOTES.map((note) => (
+                      {cashSuggestions(cashAmount ?? 0).map((cents) => (
                         <Button
-                          key={note}
+                          key={cents}
                           type="button"
                           variant="outline"
-                          onClick={() => setCashTendered(note * 100)}
+                          aria-pressed={tendered === cents}
+                          onClick={() => setCashTendered(cents)}
                         >
-                          {note} €
+                          {formatMoney(cents)}
                         </Button>
                       ))}
                     </div>

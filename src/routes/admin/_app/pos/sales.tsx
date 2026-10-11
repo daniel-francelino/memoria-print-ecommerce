@@ -5,10 +5,11 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { FormError } from "@/components/admin/auth-shell";
+import { MoneyField } from "@/components/admin/form-fields";
 import { PosHeader } from "@/components/pos/pos-header";
 import { PosReceipt } from "@/components/pos/pos-receipt";
 import { SaleStatusActions } from "@/components/sales/sale-status-actions";
-import { Badge } from "@/components/ui/badge";
+import { badgeVariants } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -18,7 +19,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -42,6 +42,13 @@ import { SaleStatus } from "@/lib/sales/types";
 
 export const Route = createFileRoute("/admin/_app/pos/sales")({
   head: adminHead("Últimas vendas"),
+  // `sale` opens a sale (and `receipt` its receipt) straight away, e.g. right after selling it.
+  validateSearch: (search: Record<string, unknown>): { sale?: string; receipt?: boolean } => ({
+    ...(typeof search["sale"] === "string" && /^[0-9a-f-]{36}$/.test(search["sale"])
+      ? { sale: search["sale"] }
+      : {}),
+    ...(search["receipt"] === true || search["receipt"] === "true" ? { receipt: true } : {}),
+  }),
   beforeLoad: ({ context }) => {
     requireAction(context, "pos.use");
     requireAction(context, "sales.view");
@@ -59,10 +66,11 @@ export const Route = createFileRoute("/admin/_app/pos/sales")({
 
 function SalesPage() {
   const { session, sales } = Route.useLoaderData();
+  const search = Route.useSearch();
   const auth = useAuth();
   const router = useRouter();
-  const [openId, setOpenId] = useState<string | null>(null);
-  const [receipt, setReceipt] = useState(false);
+  const [openId, setOpenId] = useState<string | null>(search.sale ?? null);
+  const [receipt, setReceipt] = useState(Boolean(search.sale && search.receipt));
   const [refunding, setRefunding] = useState(false);
 
   const rows = sales.ok ? sales.sales : [];
@@ -84,7 +92,7 @@ function SalesPage() {
         backTo="/admin/pos/sell"
         backLabel="Voltar à venda"
       />
-      <main className="mx-auto max-w-2xl space-y-3 p-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+      <div className="mx-auto max-w-2xl space-y-3 p-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         {!sales.ok ? (
           <p role="alert" className="text-destructive">
             {sales.message}
@@ -93,6 +101,12 @@ function SalesPage() {
           <p className="py-8 text-center text-muted-foreground">Ainda não há vendas nesta caixa.</p>
         ) : (
           <ul className="space-y-2">
+            {rows.length >= 100 ? (
+              <li className="text-sm text-muted-foreground">
+                Mostrando as 100 vendas mais recentes desta caixa. As outras estão em Vendas, no
+                ERP.
+              </li>
+            ) : null}
             {rows.map((row) => (
               <li key={row.id}>
                 <button
@@ -104,12 +118,13 @@ function SalesPage() {
                     <span className="block font-medium text-foreground">
                       {row.number}{" "}
                       {row.status === "voided" ? (
-                        <Badge variant="destructive">Anulada</Badge>
+                        // Spans: the badge component is a div, which cannot sit inside a button.
+                        <span className={badgeVariants({ variant: "destructive" })}>Anulada</span>
                       ) : null}
                       {row.toRefundCents > 0 ? (
-                        <Badge variant="outline">
+                        <span className={badgeVariants({ variant: "outline" })}>
                           Por devolver {formatMoney(row.toRefundCents)}
-                        </Badge>
+                        </span>
                       ) : null}
                     </span>
                     <span className="block text-sm text-muted-foreground">
@@ -129,7 +144,7 @@ function SalesPage() {
             ))}
           </ul>
         )}
-      </main>
+      </div>
 
       <Dialog
         open={openId !== null && !receipt && !refunding}
@@ -260,16 +275,24 @@ function RefundDialog({
       return;
     }
     setBusy(true);
-    const result = await refundPayment({
-      data: {
-        receivableId: sale.receivableId,
-        amountCents: cents,
-        method,
-        reason,
-        idempotencyKey: attempt,
-      },
-    });
-    setBusy(false);
+    let result: Awaited<ReturnType<typeof refundPayment>>;
+    try {
+      result = await refundPayment({
+        data: {
+          receivableId: sale.receivableId,
+          amountCents: cents,
+          method,
+          reason,
+          idempotencyKey: attempt,
+        },
+      });
+    } catch {
+      // The same key is kept: trying again never refunds twice.
+      setError("Não foi possível falar com o servidor. Tente de novo.");
+      return;
+    } finally {
+      setBusy(false);
+    }
     if (!result.ok) {
       setError(result.message);
       return;
@@ -289,15 +312,14 @@ function RefundDialog({
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-3 sm:grid-cols-2">
-          <div className="space-y-1.5">
-            <Label htmlFor="refund-amount">Valor (€)</Label>
-            <Input
-              id="refund-amount"
-              inputMode="decimal"
-              value={amount}
-              onChange={(event) => setAmount(event.target.value)}
-            />
-          </div>
+          <MoneyField
+            id="refund-amount"
+            label="Valor (€)"
+            required
+            value={amount}
+            onValueChange={setAmount}
+            disabled={busy}
+          />
           <div className="space-y-1.5">
             <Label htmlFor="refund-method">Meio</Label>
             <Select value={method} onValueChange={(value) => setMethod(value as PaymentMethod)}>

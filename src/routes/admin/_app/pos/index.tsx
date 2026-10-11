@@ -4,6 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { FormError } from "@/components/admin/auth-shell";
+import { MoneyField } from "@/components/admin/form-fields";
 import { PosHeader } from "@/components/pos/pos-header";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -74,7 +75,7 @@ function PosEntry() {
     setError(null);
     const floatCents = floatText.trim() === "" ? 0 : parseEurosToCents(floatText);
     if (floatCents === undefined || floatCents === null) {
-      setError("Indique o fundo de maneio em euros, por exemplo 20,00.");
+      setError("Indique o troco inicial em euros, por exemplo 20,00.");
       return;
     }
     if (channel === "fair" && !fairId) {
@@ -83,16 +84,23 @@ function PosEntry() {
     }
 
     setBusy(true);
-    const result = await openPosSession({
-      data: {
-        channel,
-        fairId: fairId || null,
-        floatCents,
-        ...(device.trim() ? { deviceLabel: device.trim() } : {}),
-        blindCount: blind,
-      },
-    });
-    setBusy(false);
+    let result: Awaited<ReturnType<typeof openPosSession>>;
+    try {
+      result = await openPosSession({
+        data: {
+          channel,
+          fairId: fairId || null,
+          floatCents,
+          ...(device.trim() ? { deviceLabel: device.trim() } : {}),
+          blindCount: blind,
+        },
+      });
+    } catch {
+      setError("Não foi possível falar com o servidor. Verifique sua conexão e tente de novo.");
+      return;
+    } finally {
+      setBusy(false);
+    }
     if (!result.ok) {
       setError(result.message);
       return;
@@ -122,7 +130,7 @@ function PosEntry() {
     <div className="min-h-dvh">
       <PosHeader title="Ponto de venda" backTo="/admin" backLabel="Sair do PDV" />
 
-      <main className="mx-auto w-full max-w-xl space-y-6 p-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+      <div className="mx-auto w-full max-w-xl space-y-6 p-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         {mine ? (
           <section className="space-y-4 rounded-2xl border border-border bg-card p-5">
             <div>
@@ -211,16 +219,14 @@ function PosEntry() {
               </div>
             ) : null}
 
-            <div className="space-y-1.5">
-              <Label htmlFor="pos-float">Fundo de maneio (€)</Label>
-              <Input
-                id="pos-float"
-                inputMode="decimal"
-                placeholder="0,00"
-                value={floatText}
-                onChange={(event) => setFloatText(event.target.value)}
-              />
-            </div>
+            <MoneyField
+              id="pos-float"
+              label="Troco inicial (€)"
+              hint="Dinheiro que já está na caixa para dar trocos. Pode ser 0."
+              value={floatText}
+              onValueChange={setFloatText}
+              disabled={busy}
+            />
 
             <div className="space-y-1.5">
               <Label htmlFor="pos-device">Dispositivo (opcional)</Label>
@@ -306,7 +312,7 @@ function PosEntry() {
             </ul>
           </section>
         ) : null}
-      </main>
+      </div>
     </div>
   );
 }

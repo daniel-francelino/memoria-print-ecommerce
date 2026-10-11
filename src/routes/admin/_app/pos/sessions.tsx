@@ -1,9 +1,13 @@
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { createFileRoute } from "@tanstack/react-router";
 import { RotateCcw } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
 import { FormError } from "@/components/admin/auth-shell";
+import { EmptyState } from "@/components/admin/empty-state";
+import { PaginationBar } from "@/components/admin/pagination-bar";
+import { ListSkeleton } from "@/components/admin/skeletons";
 import { PosHeader } from "@/components/pos/pos-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -20,19 +24,29 @@ import { Textarea } from "@/components/ui/textarea";
 import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
 import { formatDateTime, formatMoney } from "@/lib/format";
-import { listPosSessions, reopenPosSession } from "@/lib/pos/pos.functions";
+import { listPosSessionHistory, reopenPosSession } from "@/lib/pos/pos.functions";
 import { sessionCode, type PosSession, PosSessionStatus } from "@/lib/pos/types";
+
+const PAGE_SIZE = 20;
 
 export const Route = createFileRoute("/admin/_app/pos/sessions")({
   head: adminHead("Sessões de caixa"),
   beforeLoad: ({ context }) => requireAction(context, "pos.manage_sessions"),
-  loader: async () => ({ sessions: await listPosSessions() }),
   component: SessionsPage,
 });
 
 function SessionsPage() {
-  const { sessions } = Route.useLoaderData();
-  const router = useRouter();
+  const [page, setPage] = useState(1);
+  const {
+    data: sessions,
+    isLoading,
+    isFetching,
+    refetch,
+  } = useQuery({
+    queryKey: ["pos-session-history", page],
+    queryFn: () => listPosSessionHistory({ data: { page, pageSize: PAGE_SIZE } }),
+    placeholderData: keepPreviousData,
+  });
   const [target, setTarget] = useState<PosSession | null>(null);
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
@@ -42,8 +56,15 @@ function SessionsPage() {
     if (!target || busy) return;
     setError(null);
     setBusy(true);
-    const result = await reopenPosSession({ data: { sessionId: target.id, reason } });
-    setBusy(false);
+    let result: Awaited<ReturnType<typeof reopenPosSession>>;
+    try {
+      result = await reopenPosSession({ data: { sessionId: target.id, reason } });
+    } catch {
+      setError("Não foi possível falar com o servidor. Tente de novo.");
+      return;
+    } finally {
+      setBusy(false);
+    }
     if (!result.ok) {
       setError(result.message);
       return;
@@ -51,28 +72,33 @@ function SessionsPage() {
     toast.success("Caixa reaberta.");
     setTarget(null);
     setReason("");
-    await router.invalidate();
+    await refetch();
   }
 
   return (
     <div className="min-h-dvh">
       <PosHeader title="Sessões de caixa" backTo="/admin/pos" backLabel="Voltar ao PDV" />
-      <main className="mx-auto max-w-3xl space-y-3 p-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-        {!sessions.ok ? (
-          <p role="alert" className="text-destructive">
-            {sessions.message}
-          </p>
-        ) : sessions.sessions.length === 0 ? (
-          <p className="py-8 text-center text-muted-foreground">Ainda não há sessões de caixa.</p>
+      <div className="mx-auto max-w-3xl space-y-3 p-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+        {isLoading ? (
+          <ListSkeleton rows={4} height="h-24" />
+        ) : !sessions?.ok ? (
+          <EmptyState
+            title="Não foi possível carregar as sessões"
+            description={sessions?.message ?? "Tente novamente."}
+            action={<Button onClick={() => void refetch()}>Tentar novamente</Button>}
+          />
+        ) : sessions.total === 0 ? (
+          <EmptyState title="Ainda não há sessões de caixa" />
         ) : (
-          <ul className="space-y-2">
-            {sessions.sessions.map((item) => (
+          <ul className="space-y-2" aria-busy={isFetching}>
+            {sessions.rows.map((item) => (
               <li
                 key={item.id}
                 className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-4"
               >
                 <div className="min-w-0 flex-1">
-                  <p className="font-medium text-foreground">
+                  {/* A div: the badge renders a div, which cannot sit inside a paragraph. */}
+                  <div className="font-medium text-foreground">
                     {sessionCode(item.number)}
                     {item.fairName ? ` · ${item.fairName}` : ""}{" "}
                     <Badge
@@ -80,7 +106,7 @@ function SessionsPage() {
                     >
                       {item.status === PosSessionStatus.Open ? "Aberta" : "Fechada"}
                     </Badge>
-                  </p>
+                  </div>
                   <p className="text-sm text-muted-foreground">
                     {item.openerName ?? "Sem nome"} · {formatDateTime(item.openedAt)}
                     {item.closedAt ? ` → ${formatDateTime(item.closedAt)}` : ""}
@@ -118,7 +144,16 @@ function SessionsPage() {
             ))}
           </ul>
         )}
-      </main>
+        {sessions?.ok && sessions.total > 0 ? (
+          <PaginationBar
+            page={page}
+            pageSize={PAGE_SIZE}
+            total={sessions.total}
+            onPageChange={setPage}
+            disabled={isFetching}
+          />
+        ) : null}
+      </div>
 
       <Dialog open={target !== null} onOpenChange={(open) => !busy && !open && setTarget(null)}>
         <DialogContent className="max-w-md">
