@@ -111,7 +111,7 @@ export const useOrderAttachmentUpload = (
         });
       }
     },
-    [patch],
+    [patch, purpose],
   );
 
   /** Uploads every queued file to a line (or the whole order). Returns how many were attached. */
