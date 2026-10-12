@@ -228,16 +228,14 @@
   }
 }
 
-/* Recibo do PDV e documento da encomenda: imprime só o que importa, sem o resto do ecrã. */
+/* Recibo de gestão do PDV: imprime só o recibo, sem o resto do ecrã. */
 @media print {
   body * {
     visibility: hidden;
   }
 
   #pos-receipt,
-  #pos-receipt *,
-  #order-document,
-  #order-document * {
+  #pos-receipt * {
     visibility: visible;
   }
 
@@ -254,15 +252,6 @@
     left: 0;
     top: 0;
     width: 80mm;
-    color: var(--tinta);
-  }
-
-  /* Orçamento ou pedido exportado em PDF: página inteira, sem o resto do ecrã. */
-  #order-document {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
     color: var(--tinta);
   }
 }

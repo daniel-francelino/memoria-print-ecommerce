@@ -1,7 +1,7 @@
-import { ArrowLeft, FileDown } from "lucide-react";
-import { useState } from "react";
+import { ArrowLeft, ExternalLink, FileDown, Loader2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
-import logoMemoria from "@/assets/logo-memoria-transparent.png";
+import { IconButton } from "@/components/admin/icon-button";
 import { TextAreaField } from "@/components/admin/form-fields";
 import { Button } from "@/components/ui/button";
 import {
@@ -12,23 +12,16 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { formatDate, formatMoney } from "@/lib/format";
-import {
-  deliveryMethodLabels,
-  lineTotalCents,
-  OrderStatus,
-  paymentTermsLabels,
-  type OrderDetail,
-} from "@/lib/orders/types";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { buildOrderPdf, documentKindLabels, type OrderDocumentKind } from "@/lib/orders/order-pdf";
+import { OrderStatus, type OrderDetail } from "@/lib/orders/types";
 
-type Kind = "quote" | "order";
-
-const kindLabels: Record<Kind, string> = { quote: "Orçamento", order: "Pedido" };
+type Preview = { url: string; fileName: string };
 
 /**
- * The order as a document to send: a quote or the order itself, with the lines and the values. It
- * shows on screen as it will print, and "Exportar PDF" opens the browser's print window, where
- * "Salvar como PDF" gives the file. Costs and internal notes are never part of it.
+ * The order as a PDF to send: a quote or the order itself. The preview is the real file, made again
+ * whenever the type or the note changes, and the download is that same file. Costs and internal
+ * notes are never part of it.
  */
 export function OrderDocumentDialog({
   order,
@@ -39,30 +32,74 @@ export function OrderDocumentDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const [kind, setKind] = useState<Kind>(order.status === OrderStatus.Draft ? "quote" : "order");
+  const [kind, setKind] = useState<OrderDocumentKind>(
+    order.status === OrderStatus.Draft ? "quote" : "order",
+  );
   const [notes, setNotes] = useState("");
+  const [preview, setPreview] = useState<Preview | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const delayedNotes = useDebouncedValue(notes, 400);
+  const version = useRef(0);
 
-  const lines = order.lines.filter((line) => line.quantity > line.cancelled);
-  const total = order.status === OrderStatus.Draft ? order.agreedCents : order.currentCents;
-  const title = `${kindLabels[kind]} ${order.number}`;
+  // Makes the PDF when the dialog opens and again when what goes in it changes.
+  useEffect(() => {
+    if (!open) return;
+    const mine = ++version.current;
+    setBusy(true);
+    setError(null);
+    buildOrderPdf(order, { kind, notes: delayedNotes })
+      .then(({ blob, fileName }) => {
+        // An older request that finished late must not replace a newer preview.
+        if (mine !== version.current) return;
+        setPreview((previous) => {
+          if (previous) URL.revokeObjectURL(previous.url);
+          return { url: URL.createObjectURL(blob), fileName };
+        });
+      })
+      .catch(() => {
+        if (mine === version.current) setError("Não foi possível gerar o PDF. Tente de novo.");
+      })
+      .finally(() => {
+        if (mine === version.current) setBusy(false);
+      });
+  }, [open, order, kind, delayedNotes]);
+
+  // Closing frees the file.
+  useEffect(() => {
+    if (open) return;
+    setPreview((previous) => {
+      if (previous) URL.revokeObjectURL(previous.url);
+      return null;
+    });
+  }, [open]);
+
+  function download() {
+    if (!preview) return;
+    const link = document.createElement("a");
+    link.href = preview.url;
+    link.download = preview.fileName;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
-        <DialogHeader className="print:hidden">
+      <DialogContent className="max-h-[92vh] max-w-3xl overflow-y-auto">
+        <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <FileDown className="size-5 text-muted-foreground" aria-hidden="true" />
             Exportar em PDF
           </DialogTitle>
           <DialogDescription>
-            Confira o documento. Ao exportar, o navegador abre a janela de impressão: escolha
-            «Salvar como PDF» como destino.
+            Escolha o documento, confira a prévia e baixe o arquivo para enviar ao cliente.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-3 print:hidden">
+        <div className="space-y-3">
           <div role="group" aria-label="Tipo de documento" className="flex gap-1">
-            {(Object.keys(kindLabels) as Kind[]).map((key) => (
+            {(Object.keys(documentKindLabels) as OrderDocumentKind[]).map((key) => (
               <Button
                 key={key}
                 type="button"
@@ -71,7 +108,7 @@ export function OrderDocumentDialog({
                 aria-pressed={kind === key}
                 onClick={() => setKind(key)}
               >
-                {kindLabels[key]}
+                {documentKindLabels[key]}
               </Button>
             ))}
           </div>
@@ -90,99 +127,53 @@ export function OrderDocumentDialog({
           />
         </div>
 
-        <article
-          id="order-document"
-          aria-label={title}
-          className="space-y-5 rounded-xl border border-border bg-white p-6 text-sm text-foreground print:border-0 print:p-0"
-        >
-          <header className="flex items-start justify-between gap-4">
-            <img src={logoMemoria} alt="Memoria Print" className="h-12 w-auto" />
-            <div className="text-right">
-              <h2 className="font-display text-2xl">{title}</h2>
-              <p className="text-xs text-muted-foreground">Emitido em {formatDate(new Date())}</p>
+        <div className="relative">
+          {preview ? (
+            <iframe
+              title={`Prévia do ${documentKindLabels[kind].toLowerCase()} ${order.number}`}
+              src={`${preview.url}#toolbar=0&navpanes=0`}
+              className="h-[52vh] w-full rounded-xl border border-border bg-muted"
+            />
+          ) : (
+            <div className="flex h-[52vh] items-center justify-center rounded-xl border border-border bg-muted text-sm text-muted-foreground">
+              {error ?? "Gerando o PDF…"}
             </div>
-          </header>
-
-          <section className="grid gap-1 sm:grid-cols-2">
-            <p>
-              <span className="text-muted-foreground">Cliente: </span>
-              {order.customer?.name ?? "—"}
-            </p>
-            <p>
-              <span className="text-muted-foreground">Prazo: </span>
-              {order.dueDate ? formatDate(order.dueDate) : "a combinar"}
-            </p>
-            <p>
-              <span className="text-muted-foreground">Entrega: </span>
-              {deliveryMethodLabels[order.deliveryMethod]}
-            </p>
-            <p>
-              <span className="text-muted-foreground">Pagamento: </span>
-              {order.paymentTerms ? paymentTermsLabels[order.paymentTerms] : "a combinar"}
-            </p>
-          </section>
-
-          <table className="w-full border-collapse text-left">
-            <thead>
-              <tr className="border-b border-border text-xs text-muted-foreground">
-                <th className="py-2 pr-2 font-medium">Item</th>
-                <th className="px-2 py-2 text-right font-medium">Qtd.</th>
-                <th className="px-2 py-2 text-right font-medium">Unitário</th>
-                <th className="px-2 py-2 text-right font-medium">Desconto</th>
-                <th className="py-2 pl-2 text-right font-medium">Total</th>
-              </tr>
-            </thead>
-            <tbody>
-              {lines.map((line) => (
-                <tr key={line.id} className="border-b border-border align-top">
-                  <td className="py-2 pr-2">
-                    {line.productName}
-                    <span className="block text-xs text-muted-foreground">{line.description}</span>
-                  </td>
-                  <td className="px-2 py-2 text-right">{line.quantity - line.cancelled}</td>
-                  <td className="px-2 py-2 text-right">{formatMoney(line.unitPriceCents)}</td>
-                  <td className="px-2 py-2 text-right">
-                    {line.discountCents > 0 ? formatMoney(line.discountCents) : "—"}
-                  </td>
-                  <td className="py-2 pl-2 text-right">{formatMoney(lineTotalCents(line))}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-
-          <dl className="ml-auto w-full max-w-xs space-y-1">
-            <div className="flex justify-between gap-3 text-base font-medium">
-              <dt>Total</dt>
-              <dd>{formatMoney(total)}</dd>
-            </div>
-            {order.depositCents > 0 ? (
-              <div className="flex justify-between gap-3">
-                <dt className="text-muted-foreground">Sinal combinado</dt>
-                <dd>{formatMoney(order.depositCents)}</dd>
-              </div>
-            ) : null}
-          </dl>
-
-          {notes.trim() ? (
-            <p className="whitespace-pre-wrap break-words rounded-lg bg-muted p-3 print:bg-transparent print:p-0">
-              {notes.trim()}
-            </p>
+          )}
+          {busy && preview ? (
+            <span className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-card px-2 py-1 text-xs text-muted-foreground shadow">
+              <Loader2 className="size-3 animate-spin" aria-hidden="true" />
+              Atualizando
+            </span>
           ) : null}
+        </div>
+        {error && preview ? (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        ) : null}
+        <p className="text-xs text-muted-foreground">
+          Se a prévia não aparecer (alguns celulares não mostram PDF aqui), use «Baixar PDF».
+        </p>
 
-          <footer className="border-t border-border pt-3 text-xs text-muted-foreground">
-            Memoria Print · memoriaprint.pt
-          </footer>
-        </article>
-
-        <DialogFooter className="print:hidden sm:justify-between">
+        <DialogFooter className="sm:justify-between">
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
             <ArrowLeft aria-hidden="true" />
             Voltar
           </Button>
-          <Button type="button" onClick={() => window.print()}>
-            <FileDown aria-hidden="true" />
-            Exportar PDF
-          </Button>
+          <div className="flex items-center justify-end gap-2">
+            {preview ? (
+              <IconButton
+                label="Abrir em outra aba"
+                icon={ExternalLink}
+                variant="outline"
+                onClick={() => window.open(preview.url, "_blank", "noopener,noreferrer")}
+              />
+            ) : null}
+            <Button type="button" disabled={!preview || busy} onClick={download}>
+              <FileDown aria-hidden="true" />
+              Baixar PDF
+            </Button>
+          </div>
         </DialogFooter>
       </DialogContent>
     </Dialog>
