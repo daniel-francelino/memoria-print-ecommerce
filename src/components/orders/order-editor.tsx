@@ -1,6 +1,6 @@
 import { useRouter } from "@tanstack/react-router";
 import { Save } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { FormError } from "@/components/admin/auth-shell";
@@ -58,6 +58,9 @@ export function OrderEditor({
   const [notes, setNotes] = useState(order?.notes ?? "");
   const [lines, setLines] = useState<EditorLine[]>(() => order?.lines.map(lineFromOrder) ?? []);
   const [dirty, setDirty] = useState(false);
+  // Version returned by the last save: if the reload is late or stale, the next save does not
+  // go out with an outdated version and get refused as "changed by someone else".
+  const savedVersion = useRef(0);
   useUnsavedChanges(dirty);
 
   // Any edit makes the draft dirty (the form is small enough to not need field-by-field diffs).
@@ -90,9 +93,10 @@ export function OrderEditor({
     if (order) {
       void form.submit(
         updateOrderSchema,
-        { ...values, id: order.id, version: order.version },
+        { ...values, id: order.id, version: Math.max(order.version, savedVersion.current) },
         (data) => updateOrder({ data }),
-        async () => {
+        async (result) => {
+          savedVersion.current = result.version;
           toast.success("Rascunho salvo.");
           setDirty(false);
           await router.invalidate();

@@ -408,11 +408,11 @@ export const createOrder = createServerFn({ method: "POST" })
 
 export const updateOrder = createServerFn({ method: "POST" })
   .validator(updateOrderSchema)
-  .handler(async ({ data }): Promise<Result> => {
+  .handler(async ({ data }): Promise<Result<{ version: number }>> => {
     const caller = await requireActionServer("orders.update");
     if (!caller) return denied;
 
-    const { error } = await caller.supabase.rpc("update_order", {
+    const { data: version, error } = await caller.supabase.rpc("update_order", {
       p_order: data.id,
       p_version: data.version,
       p_customer: data.customerId,
@@ -428,7 +428,7 @@ export const updateOrder = createServerFn({ method: "POST" })
       p_reason: data.reason ?? null,
     });
     if (error) return fail(error, "Não foi possível salvar a encomenda.");
-    return { ok: true };
+    return { ok: true, version: version as number };
   });
 
 export const confirmOrder = createServerFn({ method: "POST" })
