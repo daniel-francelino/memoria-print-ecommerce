@@ -18,7 +18,8 @@
       "Bash(node gen-tree.tmp.mjs)",
       "Bash(python \"C:/Users/DANIEL~1.FRA/AppData/Local/Temp/claude/c--Users-daniel-francelino-Desktop-projects-study-memoria-print/f590f002-f5c8-4ac2-b715-8ea2b201fed8/scratchpad/p28.py\")",
       "Read(//c/Users/daniel.francelino/Desktop/projects_study/memoria-print/src/routes/**)",
-      "Bash(python \"C:/Users/DANIEL~1.FRA/AppData/Local/Temp/claude/c--Users-daniel-francelino-Desktop-projects-study-memoria-print/f590f002-f5c8-4ac2-b715-8ea2b201fed8/scratchpad/p30.py\")"
+      "Bash(python \"C:/Users/DANIEL~1.FRA/AppData/Local/Temp/claude/c--Users-daniel-francelino-Desktop-projects-study-memoria-print/f590f002-f5c8-4ac2-b715-8ea2b201fed8/scratchpad/p30.py\")",
+      "Read(//c/Users/daniel.francelino/Desktop/projects_study/memoria-print/src/routes/admin/_app/orders/**)"
     ],
     "additionalDirectories": [
       "C:\\Users\\daniel.francelino\\Desktop\\projects_study\\memoria-print\\src\\lib\\lib"

@@ -1,5 +1,13 @@
 import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
-import { FileDown, Link2, PackageMinus, ReceiptText } from "lucide-react";
+import {
+  ClipboardList,
+  FileDown,
+  Link2,
+  MessageCircle,
+  PackageMinus,
+  ReceiptText,
+  Settings2,
+} from "lucide-react";
 import { useState } from "react";
 
 import { IconButton } from "@/components/admin/icon-button";
@@ -23,7 +31,10 @@ import {
 } from "@/components/orders/order-panels";
 import { OrderStatusActions } from "@/components/orders/order-status-actions";
 import { OrderStatusBadge } from "@/components/orders/order-status-badge";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useOrderChatUnread } from "@/hooks/use-order-chat-unread";
 import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
@@ -58,6 +69,10 @@ function OrderPage() {
   const { order: result, assignees: assigneesResult, receivable } = Route.useLoaderData();
   const auth = useAuth();
   const [sharing, setSharing] = useState(false);
+  const unread = useOrderChatUnread(
+    result.ok ? result.order.id : "",
+    result.ok && can(auth, "orders.chat"),
+  );
   const [exporting, setExporting] = useState(false);
   const assignees = assigneesResult.ok ? assigneesResult.assignees : [];
 
@@ -138,42 +153,70 @@ function OrderPage() {
         </section>
       ) : null}
 
-      {isDraft ? (
-        can(auth, "orders.update") ? (
-          <OrderEditor order={order} assignees={assignees} defaultResponsibleId={null} />
-        ) : (
-          <p className="text-sm text-muted-foreground">Sem permissão para editar este rascunho.</p>
-        )
-      ) : (
-        <>
-          <OrderLines order={order} />
-          <OrderArtPanel order={order} />
-          <FulfillmentPanel order={order} />
-          <TasksPanel order={order} assignees={assignees} />
-          {account ? <ReceivablePanel receivable={account} title={order.number} /> : null}
-          <MaterialsPanel order={order} />
-        </>
-      )}
+      <Tabs defaultValue="order" className="space-y-4">
+        <TabsList className="w-full sm:w-auto">
+          <TabsTrigger value="order" className="flex-1 gap-2 sm:flex-none">
+            <ClipboardList className="size-4" aria-hidden="true" />
+            Encomenda
+          </TabsTrigger>
+          <TabsTrigger value="customer" className="flex-1 gap-2 sm:flex-none">
+            <MessageCircle className="size-4" aria-hidden="true" />
+            Cliente
+            {unread > 0 ? <Badge aria-label={`${unread} mensagens novas`}>{unread}</Badge> : null}
+          </TabsTrigger>
+          <TabsTrigger value="management" className="flex-1 gap-2 sm:flex-none">
+            <Settings2 className="size-4" aria-hidden="true" />
+            Gestão
+          </TabsTrigger>
+        </TabsList>
 
-      <OrderQuotePanel order={order} />
+        {/* What is being made: the lines, their art and the delivery. */}
+        <TabsContent value="order" className="mt-0 space-y-6">
+          {isDraft ? (
+            can(auth, "orders.update") ? (
+              <OrderEditor order={order} assignees={assignees} defaultResponsibleId={null} />
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                Sem permissão para editar este rascunho.
+              </p>
+            )
+          ) : (
+            <>
+              <OrderLines order={order} />
+              <OrderArtPanel order={order} />
+              <FulfillmentPanel order={order} />
+            </>
+          )}
+          {order.notes && !isDraft ? (
+            <p className="rounded-2xl border border-border bg-card p-5 text-sm text-foreground">
+              <span className="font-medium">Notas: </span>
+              {order.notes}
+            </p>
+          ) : null}
+          {order.cancelReason ? (
+            <p className="text-sm text-muted-foreground">
+              Motivo do cancelamento: {order.cancelReason}
+            </p>
+          ) : null}
+        </TabsContent>
 
-      <OrderChatPanel order={order} />
+        {/* Everything about the customer: the quote, the conversation and their references. */}
+        <TabsContent value="customer" className="mt-0 space-y-6">
+          <OrderQuotePanel order={order} />
+          <OrderChatPanel order={order} />
+          <OrderReferencesPanel order={order} />
+        </TabsContent>
 
-      <OrderReferencesPanel order={order} />
-
-      {order.notes && !isDraft ? (
-        <p className="rounded-2xl border border-border bg-card p-5 text-sm text-foreground">
-          <span className="font-medium">Notas: </span>
-          {order.notes}
-        </p>
-      ) : null}
-      {order.cancelReason ? (
-        <p className="text-sm text-muted-foreground">
-          Motivo do cancelamento: {order.cancelReason}
-        </p>
-      ) : null}
-
-      <HistoryPanel order={order} />
+        {/* The back office: tasks, money, materials and what happened to the order. */}
+        <TabsContent value="management" className="mt-0 space-y-6">
+          {!isDraft ? <TasksPanel order={order} assignees={assignees} /> : null}
+          {!isDraft && account ? (
+            <ReceivablePanel receivable={account} title={order.number} />
+          ) : null}
+          {!isDraft ? <MaterialsPanel order={order} /> : null}
+          <HistoryPanel order={order} />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
