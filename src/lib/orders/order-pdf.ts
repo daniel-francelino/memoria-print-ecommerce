@@ -1,7 +1,7 @@
 import logoUrl from "@/assets/logo-memoria-transparent.png";
 import { formatDate, formatMoney } from "@/lib/format";
+import { portalDeliveryLabels } from "@/lib/orders/portal-types";
 import {
-  deliveryMethodLabels,
   lineTotalCents,
   OrderStatus,
   paymentTermsLabels,
@@ -60,12 +60,12 @@ const loadLogo = async () => {
 
 /**
  * The quote or the order as a PDF ready to send: logo, who it is for, the lines with their values,
- * the totals and a free note. Costs and internal notes are never part of it. The PDF libraries load
+ * and the totals. Costs and internal notes are never part of it. The PDF libraries load
  * only when a file is made, so the rest of the page does not carry them.
  */
 export const buildOrderPdf = async (
   order: OrderDetail,
-  options: { kind: OrderDocumentKind; notes: string },
+  options: { kind: OrderDocumentKind },
 ): Promise<{ blob: Blob; fileName: string }> => {
   const [{ jsPDF }, { default: autoTable }, logo] = await Promise.all([
     import("jspdf"),
@@ -105,7 +105,7 @@ export const buildOrderPdf = async (
   const info: [string, string][] = [
     ["Cliente", order.customer?.name ?? "—"],
     ["Prazo", order.dueDate ? plain(formatDate(order.dueDate)) : "a combinar"],
-    ["Entrega", deliveryMethodLabels[order.deliveryMethod]],
+    ["Entrega", portalDeliveryLabels[order.deliveryMethod]],
     ["Pagamento", order.paymentTerms ? paymentTermsLabels[order.paymentTerms] : "a combinar"],
   ];
   info.forEach(([label, value], index) => {
@@ -208,38 +208,6 @@ export const buildOrderPdf = async (
     doc.setFont("helvetica", "bold").setTextColor(...TINTA);
     doc.text(money(order.depositCents), RIGHT - 4, y + 11, { align: "right" });
   }
-  y += boxHeight + 6;
-
-  // Free note -------------------------------------------------------------------------
-  const notes = options.notes.trim();
-  if (notes) {
-    doc
-      .setFont("helvetica", "normal")
-      .setFontSize(10)
-      .setTextColor(...TINTA);
-    const wrapped = doc.splitTextToSize(notes, RIGHT - MARGIN - 10) as string[];
-    const height = wrapped.length * 4.8 + 14;
-    if (y + height > PAGE_HEIGHT - 24) {
-      doc.addPage();
-      y = 24;
-    }
-    doc
-      .setFillColor(...AREIA_CLARA)
-      .setDrawColor(...BORDA)
-      .setLineWidth(0.2);
-    doc.roundedRect(MARGIN, y, RIGHT - MARGIN, height, 2, 2, "FD");
-    doc
-      .setFont("helvetica", "bold")
-      .setFontSize(8.5)
-      .setTextColor(...TINTA_SUAVE);
-    doc.text("OBSERVAÇÕES", MARGIN + 5, y + 7);
-    doc
-      .setFont("helvetica", "normal")
-      .setFontSize(10)
-      .setTextColor(...TINTA);
-    doc.text(wrapped, MARGIN + 5, y + 13);
-  }
-
   // Footer on every page ---------------------------------------------------------------
   const pages = doc.getNumberOfPages();
   for (let page = 1; page <= pages; page += 1) {

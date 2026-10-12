@@ -7,6 +7,7 @@ import logoMemoria from "@/assets/logo-memoria-transparent.png";
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
 import { PortalArtBlock } from "@/components/orders/portal-art";
 import { PortalChat } from "@/components/orders/portal-chat";
+import { PortalDelivery } from "@/components/orders/portal-delivery";
 import { PortalQuoteBlock } from "@/components/orders/portal-quote";
 import { stepIcon } from "@/components/orders/portal-step-icons";
 import { PortalTimeline } from "@/components/orders/portal-timeline";
@@ -23,7 +24,7 @@ import {
   portalStepText,
   type PortalOrder,
 } from "@/lib/orders/portal-types";
-import { DeliveryMethod, OrderStatus, deliveryMethodLabels } from "@/lib/orders/types";
+import { DeliveryMethod, OrderStatus } from "@/lib/orders/types";
 
 export const Route = createFileRoute("/o/$token")({
   // A private link: never indexed, never cached, and it does not tell the next site where it came from.
@@ -254,29 +255,12 @@ function OrderContent({ order, token }: { order: PortalOrder; token: string }) {
           ) : null}
 
           {!cancelled && !draft ? (
-            <section className="space-y-2" aria-label="Entrega">
+            <section className="space-y-3" aria-label="Entrega">
               <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
                 <Truck className="size-5 text-muted-foreground" aria-hidden="true" />
                 Entrega
               </h2>
-              {order.fulfillments.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
-                  {deliveryMethodLabels[order.deliveryMethod]}. Avisamos quando estiver pronto.
-                </p>
-              ) : (
-                <ul className="space-y-2">
-                  {order.fulfillments.map((item, index) => (
-                    <li
-                      key={index}
-                      className="rounded-xl border border-border bg-card p-3 text-sm text-foreground"
-                    >
-                      {deliveryMethodLabels[item.method]} · {formatDateTime(item.shippedAt)}
-                      {item.tracking ? ` · código de rastreio ${item.tracking}` : ""}
-                      {item.receivedAt ? ` · recebida em ${formatDate(item.receivedAt)}` : ""}
-                    </li>
-                  ))}
-                </ul>
-              )}
+              <PortalDelivery order={order} />
             </section>
           ) : null}
         </TabsContent>

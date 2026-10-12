@@ -24,7 +24,7 @@ import {
   type PortalQuote,
   type PortalQuoteAnswer,
 } from "@/lib/orders/quote-types";
-import { deliveryMethodLabels } from "@/lib/orders/types";
+import { portalDeliveryLabels } from "@/lib/orders/portal-types";
 
 /**
  * The quote on the tracking page. A decision still open (accept or ask for changes) is the
@@ -161,7 +161,7 @@ function QuoteSummary({ quote }: { quote: PortalQuote }) {
           <Row label="Sinal combinado" value={formatMoney(snapshot.depositCents)} />
         ) : null}
         <Row label="Prazo" value={snapshot.dueDate ? formatDate(snapshot.dueDate) : "a combinar"} />
-        <Row label="Entrega" value={deliveryMethodLabels[snapshot.deliveryMethod]} />
+        <Row label="Entrega" value={portalDeliveryLabels[snapshot.deliveryMethod]} />
         <Row label="Válido até" value={formatDate(quote.validUntil)} />
       </dl>
 

@@ -93,3 +93,9 @@ export type OrderPortalLink = {
 };
 
 export const portalUrlOf = (origin: string, token: string) => `${origin}/o/${token}`;
+
+/** The way the order reaches the customer, as the customer reads it. */
+export const portalDeliveryLabels: Record<DeliveryMethod, string> = {
+  pickup: "Retirada",
+  shipping: "Envio",
+};

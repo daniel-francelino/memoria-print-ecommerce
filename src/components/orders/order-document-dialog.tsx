@@ -2,7 +2,6 @@ import { ArrowLeft, ExternalLink, FileDown, Loader2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { IconButton } from "@/components/admin/icon-button";
-import { TextAreaField } from "@/components/admin/form-fields";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -12,7 +11,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { buildOrderPdf, documentKindLabels, type OrderDocumentKind } from "@/lib/orders/order-pdf";
 import { OrderStatus, type OrderDetail } from "@/lib/orders/types";
 
@@ -20,7 +18,7 @@ type Preview = { url: string; fileName: string };
 
 /**
  * The order as a PDF to send: a quote or the order itself. The preview is the real file, made again
- * whenever the type or the note changes, and the download is that same file. Costs and internal
+ * whenever the type changes, and the download is that same file. Costs and internal
  * notes are never part of it.
  */
 export function OrderDocumentDialog({
@@ -35,11 +33,9 @@ export function OrderDocumentDialog({
   const [kind, setKind] = useState<OrderDocumentKind>(
     order.status === OrderStatus.Draft ? "quote" : "order",
   );
-  const [notes, setNotes] = useState("");
   const [preview, setPreview] = useState<Preview | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const delayedNotes = useDebouncedValue(notes, 400);
   const version = useRef(0);
 
   // Makes the PDF when the dialog opens and again when what goes in it changes.
@@ -48,7 +44,7 @@ export function OrderDocumentDialog({
     const mine = ++version.current;
     setBusy(true);
     setError(null);
-    buildOrderPdf(order, { kind, notes: delayedNotes })
+    buildOrderPdf(order, { kind })
       .then(({ blob, fileName }) => {
         // An older request that finished late must not replace a newer preview.
         if (mine !== version.current) return;
@@ -63,7 +59,7 @@ export function OrderDocumentDialog({
       .finally(() => {
         if (mine === version.current) setBusy(false);
       });
-  }, [open, order, kind, delayedNotes]);
+  }, [open, order, kind]);
 
   // Closing frees the file.
   useEffect(() => {
@@ -112,19 +108,6 @@ export function OrderDocumentDialog({
               </Button>
             ))}
           </div>
-          <TextAreaField
-            id="document-notes"
-            label="Observações"
-            tip={{
-              label: "Sobre as observações",
-              content:
-                "Opcional. Aparece no fim do documento, por exemplo a chave Pix ou as condições do pedido.",
-            }}
-            value={notes}
-            maxLength={500}
-            rows={2}
-            onValueChange={setNotes}
-          />
         </div>
 
         <div className="relative">
