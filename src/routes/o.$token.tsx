@@ -6,6 +6,7 @@ import { useRef } from "react";
 import logoMemoria from "@/assets/logo-memoria-transparent.png";
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
 import { PortalChat } from "@/components/orders/portal-chat";
+import { PortalQuoteBlock } from "@/components/orders/portal-quote";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { whatsappUrl } from "@/lib/contact";
@@ -152,6 +153,8 @@ function OrderContent({ order, token }: { order: PortalOrder; token: string }) {
           {order.dueDate ? formatDate(order.dueDate) : "a combinar"}
         </p>
       </div>
+
+      {cancelled ? null : <PortalQuoteBlock token={token} number={order.number} />}
 
       {cancelled ? (
         <p className="rounded-xl border border-border bg-card p-4 text-sm text-foreground">
