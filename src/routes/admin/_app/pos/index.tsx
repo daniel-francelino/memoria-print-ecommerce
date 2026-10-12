@@ -4,7 +4,8 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { FormError } from "@/components/admin/auth-shell";
-import { MoneyField } from "@/components/admin/form-fields";
+import { MoneyField, SelectField, TextField } from "@/components/admin/form-fields";
+import { InfoTip } from "@/components/admin/info-tip";
 import { PosHeader } from "@/components/pos/pos-header";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -170,77 +171,63 @@ function PosEntry() {
           </section>
         ) : (
           <section className="space-y-4 rounded-2xl border border-border bg-card p-5">
-            <div>
-              <h2 className="font-display text-2xl text-foreground">Abrir caixa</h2>
-              <p className="text-sm text-muted-foreground">
+            <h2 className="flex items-center gap-2 font-display text-2xl text-foreground">
+              <Wallet className="size-6 text-muted-foreground" aria-hidden="true" />
+              Abrir caixa
+              <InfoTip label="Sobre abrir a caixa">
                 Escolha onde vai vender e quanto dinheiro tem na caixa para trocos.
-              </p>
-            </div>
+              </InfoTip>
+            </h2>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="pos-channel">Canal</Label>
-              <Select value={channel} onValueChange={setChannel}>
-                <SelectTrigger id="pos-channel">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {channels.ok
-                    ? channels.channels.map((item) => (
-                        <SelectItem key={item.key} value={item.key}>
-                          {item.name}
-                        </SelectItem>
-                      ))
-                    : null}
-                </SelectContent>
-              </Select>
-            </div>
+            <SelectField
+              id="pos-channel"
+              label="Canal"
+              value={channel}
+              onValueChange={setChannel}
+              options={
+                channels.ok
+                  ? channels.channels.map((item) => ({ value: item.key, label: item.name }))
+                  : []
+              }
+            />
 
             {fairs?.ok ? (
-              <div className="space-y-1.5">
-                <Label htmlFor="pos-fair">
-                  Feira{channel === "fair" ? " (obrigatória)" : " (opcional)"}
-                </Label>
-                <Select
-                  value={fairId || "none"}
-                  onValueChange={(value) => setFairId(value === "none" ? "" : value)}
-                >
-                  <SelectTrigger id="pos-fair">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="none">Sem feira</SelectItem>
-                    {fairs.fairs.map((fair) => (
-                      <SelectItem key={fair.id} value={fair.id}>
-                        {fairTitle(fair)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <p className="text-xs text-muted-foreground">
-                  Com feira, só se vende o que está na banca.
-                </p>
-              </div>
+              <SelectField
+                id="pos-fair"
+                label={`Feira${channel === "fair" ? " (obrigatória)" : " (opcional)"}`}
+                tip={{
+                  label: "Sobre a feira",
+                  content: "Com feira, só se vende o que está na banca.",
+                }}
+                value={fairId || "none"}
+                onValueChange={(value) => setFairId(value === "none" ? "" : value)}
+                options={[
+                  { value: "none", label: "Sem feira" },
+                  ...fairs.fairs.map((fair) => ({ value: fair.id, label: fairTitle(fair) })),
+                ]}
+              />
             ) : null}
 
             <MoneyField
               id="pos-float"
               label="Troco inicial (€)"
-              hint="Dinheiro que já está na caixa para dar trocos. Pode ser 0."
+              tip={{
+                label: "Sobre o troco inicial",
+                content: "Dinheiro que já está na caixa para dar trocos. Pode ser 0.",
+              }}
               value={floatText}
               onValueChange={setFloatText}
               disabled={busy}
             />
 
-            <div className="space-y-1.5">
-              <Label htmlFor="pos-device">Dispositivo (opcional)</Label>
-              <Input
-                id="pos-device"
-                maxLength={60}
-                placeholder="Por exemplo: celular da banca"
-                value={device}
-                onChange={(event) => setDevice(event.target.value)}
-              />
-            </div>
+            <TextField
+              id="pos-device"
+              label="Dispositivo (opcional)"
+              maxLength={60}
+              placeholder="Por exemplo: celular da banca"
+              value={device}
+              onValueChange={setDevice}
+            />
 
             <div className="flex items-start gap-3">
               <Checkbox
@@ -248,8 +235,14 @@ function PosEntry() {
                 checked={blind}
                 onCheckedChange={(checked) => setBlind(checked === true)}
               />
-              <Label htmlFor="pos-blind" className="font-normal leading-snug">
-                Contagem às cegas no fecho: só se vê a diferença depois de contar.
+              <Label
+                htmlFor="pos-blind"
+                className="flex items-center gap-1.5 font-normal leading-snug"
+              >
+                Contagem às cegas no fecho
+                <InfoTip label="Sobre a contagem às cegas">
+                  Só se vê a diferença depois de contar o dinheiro.
+                </InfoTip>
               </Label>
             </div>
 
