@@ -264,7 +264,7 @@ function RedirectDialog({
           />
           <TextField
             id="note"
-            label="Nota (opcional)"
+            label="Nota "
             value={note}
             onValueChange={setNote}
             maxLength={200}

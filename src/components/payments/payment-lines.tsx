@@ -148,7 +148,7 @@ export function PaymentLinesEditor({
               <div className="space-y-2">
                 <TextField
                   id={`${idPrefix}-ref-${line.key}`}
-                  label="Refer?ncia (opcional)"
+                  label="Refer?ncia "
                   maxLength={120}
                   value={line.reference}
                   onValueChange={(value) => update(line.key, { reference: value })}

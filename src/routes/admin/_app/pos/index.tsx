@@ -9,15 +9,7 @@ import { InfoTip } from "@/components/admin/info-tip";
 import { PosHeader } from "@/components/pos/pos-header";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
 import { PosPageSkeleton } from "@/components/pos/pos-skeleton";
@@ -194,7 +186,7 @@ function PosEntry() {
             {fairs?.ok ? (
               <SelectField
                 id="pos-fair"
-                label={`Feira${channel === "fair" ? " (obrigatória)" : " (opcional)"}`}
+                label={`Feira${channel === "fair" ? " (obrigatória)" : " "}`}
                 tip={{
                   label: "Sobre a feira",
                   content: "Com feira, só se vende o que está na banca.",
@@ -222,7 +214,7 @@ function PosEntry() {
 
             <TextField
               id="pos-device"
-              label="Dispositivo (opcional)"
+              label="Dispositivo "
               maxLength={60}
               placeholder="Por exemplo: celular da banca"
               value={device}

@@ -308,7 +308,7 @@ export function PosOrderDialog({
           ))}
 
         <div className="space-y-1.5">
-          <Label htmlFor="pos-order-notes">Notas (opcional)</Label>
+          <Label htmlFor="pos-order-notes">Notas </Label>
           <Textarea
             id="pos-order-notes"
             rows={2}

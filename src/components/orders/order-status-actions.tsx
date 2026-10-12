@@ -154,7 +154,7 @@ export function OrderStatusActions({ order }: { order: OrderDetail }) {
               <Lock className="size-5 text-muted-foreground" aria-hidden="true" />
               Bloquear {order.number}
             </DialogTitle>
-            <DialogDescription>Indique o que está impedindo o avanço (opcional).</DialogDescription>
+            <DialogDescription>Indique o que está impedindo o avanço .</DialogDescription>
           </DialogHeader>
           <ReasonField id="block-reason" value={reason} onChange={setReason} error={null} />
           <DialogFooter>

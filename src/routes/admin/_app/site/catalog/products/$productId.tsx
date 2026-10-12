@@ -261,7 +261,7 @@ function ProductForm({
         />
         <TranslatableField
           id="text"
-          label="Texto curto (opcional)"
+          label="Texto curto "
           hint="Uma ou duas frases sob o título. Depois de escrito, é preciso em todos os idiomas ativos."
           rows={2}
           maxLength={300}

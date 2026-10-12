@@ -322,7 +322,7 @@ function RequestDetail({
         />
         <TextAreaField
           id="request-note"
-          label="Nota interna (opcional)"
+          label="Nota interna "
           value={note}
           onValueChange={setNote}
           maxLength={1000}

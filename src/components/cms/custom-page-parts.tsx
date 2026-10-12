@@ -254,7 +254,7 @@ export function PageSettingsCard({
         />
         <TranslatableField
           id="page-seo-title"
-          label="Título para buscadores (opcional)"
+          label="Título para buscadores "
           maxLength={70}
           value={form.value.seo.title}
           onChange={seoChange("title")}
@@ -265,7 +265,7 @@ export function PageSettingsCard({
         />
         <TranslatableField
           id="page-seo-description"
-          label="Descrição para buscadores (opcional)"
+          label="Descrição para buscadores "
           rows={2}
           maxLength={160}
           value={form.value.seo.description}

@@ -260,7 +260,7 @@ function UserCard({ row, roles }: { row: ProfileRow; roles: RoleSummary[] }) {
               <Input
                 value={note}
                 onChange={(event) => setNote(event.target.value)}
-                placeholder="Nota (opcional)"
+                placeholder="Nota "
                 maxLength={300}
                 disabled={busy}
                 className="sm:w-56"

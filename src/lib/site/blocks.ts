@@ -394,7 +394,7 @@ export const BLOCKS = [
     label: "Texto",
     description: "Um título e parágrafos, com uma frase manuscrita opcional por cima.",
     fields: [
-      optional(text("eyebrow", "Frase manuscrita (opcional)", 60)),
+      optional(text("eyebrow", "Frase manuscrita ", 60)),
       text("heading", "Título", 120),
       {
         key: "paragraphs",
@@ -436,7 +436,7 @@ export const BLOCKS = [
     label: "Galeria",
     description: "Várias imagens em grelha, com um título opcional.",
     fields: [
-      optional(text("heading", "Título (opcional)", 120)),
+      optional(text("heading", "Título ", 120)),
       {
         key: "images",
         label: "Imagens",
@@ -455,7 +455,7 @@ export const BLOCKS = [
     description: "Um convite com um botão: conversar no WhatsApp ou ir ao catálogo.",
     fields: [
       text("heading", "Título", 120),
-      optional(long("text", "Texto (opcional)", 400)),
+      optional(long("text", "Texto ", 400)),
       text("button", "Botão", 40),
       {
         key: "action",
@@ -495,7 +495,7 @@ export const BLOCKS = [
     description: "As edições da agenda marcadas como visíveis no site, com datas e local.",
     fields: [
       text("heading", "Título", 120),
-      optional(long("text", "Texto (opcional)", 400)),
+      optional(long("text", "Texto ", 400)),
       long(
         "empty",
         "Mensagem quando não há feiras marcadas",

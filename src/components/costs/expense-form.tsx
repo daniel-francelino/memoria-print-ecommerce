@@ -244,7 +244,7 @@ export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
           />
           <DatePickerField
             id="expense-due"
-            label="Vencimento (opcional)"
+            label="Vencimento "
             clearable
             value={dueOn}
             onChange={touch(setDueOn)}
@@ -254,14 +254,14 @@ export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
         <div className="grid gap-4 sm:grid-cols-2">
           <Field
             id="expense-supplier"
-            label="Fornecedor (opcional)"
+            label="Fornecedor "
             maxLength={120}
             value={supplier}
             onChange={(event) => touch(setSupplier)(event.target.value)}
           />
           <Field
             id="expense-reference"
-            label="Referência do documento (opcional)"
+            label="Referência do documento "
             maxLength={120}
             value={reference}
             onChange={(event) => touch(setReference)(event.target.value)}
@@ -462,7 +462,7 @@ function AllocationRow({
           </Select>
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor={`alloc-label-${item.key}`}>Lote (opcional)</Label>
+          <Label htmlFor={`alloc-label-${item.key}`}>Lote </Label>
           <Input
             id={`alloc-label-${item.key}`}
             maxLength={120}
