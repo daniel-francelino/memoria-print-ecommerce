@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { Package, Truck, TriangleAlert, Wallet } from "lucide-react";
+import { ClipboardList, MessageCircle, Package, Truck, TriangleAlert, Wallet } from "lucide-react";
 import { useRef } from "react";
 
 import logoMemoria from "@/assets/logo-memoria-transparent.png";
@@ -12,6 +12,7 @@ import { stepIcon } from "@/components/orders/portal-step-icons";
 import { PortalTimeline } from "@/components/orders/portal-timeline";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { whatsappUrl } from "@/lib/contact";
 import { formatDate, formatDateTime, formatMoney } from "@/lib/format";
 import { openOrderPortal } from "@/lib/orders/portal.functions";
@@ -168,99 +169,122 @@ function OrderContent({ order, token }: { order: PortalOrder; token: string }) {
         <p className="rounded-xl border border-border bg-card p-4 text-sm text-foreground">
           Estamos preparando o seu pedido. Assim que estiver tudo certo, você acompanha por aqui.
         </p>
-      ) : (
-        <section aria-label="Andamento" className="rounded-2xl border border-border bg-card p-5">
-          <PortalTimeline phase={phase} pickup={pickup} />
-        </section>
-      )}
-
-      <section className="space-y-3" aria-label="O que você pediu">
-        <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
-          <Package className="size-5 text-muted-foreground" aria-hidden="true" />O que você pediu
-        </h2>
-        <ul className="space-y-2">
-          {order.lines.map((line) => (
-            <li
-              key={line.lineNo}
-              className="flex flex-wrap items-start justify-between gap-2 rounded-xl border border-border bg-card p-3"
-            >
-              <div className="flex min-w-0 items-start gap-3">
-                {!cancelled && !draft ? (
-                  <span
-                    aria-hidden="true"
-                    className={`mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full ${
-                      line.step === "delivered"
-                        ? "bg-cacto text-white"
-                        : "bg-muted text-muted-foreground"
-                    }`}
-                  >
-                    <StepIcon step={line.step} pickup={pickup} />
-                  </span>
-                ) : null}
-                <div className="min-w-0">
-                  <p className="text-sm font-medium text-foreground">
-                    {line.quantity}× {line.name} · {line.description}
-                  </p>
-                  {!cancelled && !draft ? (
-                    <p className="text-xs text-muted-foreground">
-                      {line.step === "delivering" && pickup
-                        ? "Pronto para retirar."
-                        : portalStepText[line.step]}
-                    </p>
-                  ) : null}
-                </div>
-              </div>
-              {line.totalCents !== null ? (
-                <p className="text-sm text-foreground">{formatMoney(line.totalCents)}</p>
-              ) : null}
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {order.money && !cancelled ? (
-        <section className="space-y-2 rounded-2xl border border-border bg-card p-5 text-sm">
-          <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
-            <Wallet className="size-5 text-muted-foreground" aria-hidden="true" />
-            Valores
-          </h2>
-          <Row label="Total" value={formatMoney(order.money.totalCents)} />
-          {order.money.depositCents > 0 ? (
-            <Row label="Sinal combinado" value={formatMoney(order.money.depositCents)} />
-          ) : null}
-          <Row label="Já pago" value={formatMoney(order.money.receivedCents)} />
-          <Row label="Falta pagar" value={formatMoney(order.money.toCollectCents)} strong />
-        </section>
       ) : null}
 
-      {!cancelled && !draft ? (
-        <section className="space-y-2" aria-label="Entrega">
-          <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
-            <Truck className="size-5 text-muted-foreground" aria-hidden="true" />
-            Entrega
-          </h2>
-          {order.fulfillments.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              {deliveryMethodLabels[order.deliveryMethod]}. Avisamos quando estiver pronto.
-            </p>
-          ) : (
+      <Tabs defaultValue="order" className="space-y-4">
+        <TabsList className="w-full sm:w-auto">
+          <TabsTrigger value="order" className="flex-1 gap-2 sm:flex-none">
+            <ClipboardList className="size-4" aria-hidden="true" />
+            Encomenda
+          </TabsTrigger>
+          <TabsTrigger value="chat" className="flex-1 gap-2 sm:flex-none">
+            <MessageCircle className="size-4" aria-hidden="true" />
+            Conversa
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="order" className="mt-0 space-y-6">
+          {cancelled || draft ? null : (
+            <section
+              aria-label="Andamento"
+              className="rounded-2xl border border-border bg-card p-5"
+            >
+              <PortalTimeline phase={phase} pickup={pickup} />
+            </section>
+          )}
+
+          <section className="space-y-3" aria-label="O que você pediu">
+            <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+              <Package className="size-5 text-muted-foreground" aria-hidden="true" />O que você
+              pediu
+            </h2>
             <ul className="space-y-2">
-              {order.fulfillments.map((item, index) => (
+              {order.lines.map((line) => (
                 <li
-                  key={index}
-                  className="rounded-xl border border-border bg-card p-3 text-sm text-foreground"
+                  key={line.lineNo}
+                  className="flex flex-wrap items-start justify-between gap-2 rounded-xl border border-border bg-card p-3"
                 >
-                  {deliveryMethodLabels[item.method]} · {formatDateTime(item.shippedAt)}
-                  {item.tracking ? ` · código de rastreio ${item.tracking}` : ""}
-                  {item.receivedAt ? ` · recebida em ${formatDate(item.receivedAt)}` : ""}
+                  <div className="flex min-w-0 items-start gap-3">
+                    {!cancelled && !draft ? (
+                      <span
+                        aria-hidden="true"
+                        className={`mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full ${
+                          line.step === "delivered"
+                            ? "bg-cacto text-white"
+                            : "bg-muted text-muted-foreground"
+                        }`}
+                      >
+                        <StepIcon step={line.step} pickup={pickup} />
+                      </span>
+                    ) : null}
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-foreground">
+                        {line.quantity}× {line.name} · {line.description}
+                      </p>
+                      {!cancelled && !draft ? (
+                        <p className="text-xs text-muted-foreground">
+                          {line.step === "delivering" && pickup
+                            ? "Pronto para retirar."
+                            : portalStepText[line.step]}
+                        </p>
+                      ) : null}
+                    </div>
+                  </div>
+                  {line.totalCents !== null ? (
+                    <p className="text-sm text-foreground">{formatMoney(line.totalCents)}</p>
+                  ) : null}
                 </li>
               ))}
             </ul>
-          )}
-        </section>
-      ) : null}
+          </section>
 
-      <PortalChat token={token} />
+          {order.money && !cancelled ? (
+            <section className="space-y-2 rounded-2xl border border-border bg-card p-5 text-sm">
+              <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+                <Wallet className="size-5 text-muted-foreground" aria-hidden="true" />
+                Valores
+              </h2>
+              <Row label="Total" value={formatMoney(order.money.totalCents)} />
+              {order.money.depositCents > 0 ? (
+                <Row label="Sinal combinado" value={formatMoney(order.money.depositCents)} />
+              ) : null}
+              <Row label="Já pago" value={formatMoney(order.money.receivedCents)} />
+              <Row label="Falta pagar" value={formatMoney(order.money.toCollectCents)} strong />
+            </section>
+          ) : null}
+
+          {!cancelled && !draft ? (
+            <section className="space-y-2" aria-label="Entrega">
+              <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+                <Truck className="size-5 text-muted-foreground" aria-hidden="true" />
+                Entrega
+              </h2>
+              {order.fulfillments.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  {deliveryMethodLabels[order.deliveryMethod]}. Avisamos quando estiver pronto.
+                </p>
+              ) : (
+                <ul className="space-y-2">
+                  {order.fulfillments.map((item, index) => (
+                    <li
+                      key={index}
+                      className="rounded-xl border border-border bg-card p-3 text-sm text-foreground"
+                    >
+                      {deliveryMethodLabels[item.method]} · {formatDateTime(item.shippedAt)}
+                      {item.tracking ? ` · código de rastreio ${item.tracking}` : ""}
+                      {item.receivedAt ? ` · recebida em ${formatDate(item.receivedAt)}` : ""}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          ) : null}
+        </TabsContent>
+
+        <TabsContent value="chat" forceMount className="mt-0 data-[state=inactive]:hidden">
+          <PortalChat token={token} />
+        </TabsContent>
+      </Tabs>
 
       <Button asChild variant="outline">
         <a href={whatsapp} target="_blank" rel="noopener noreferrer">
