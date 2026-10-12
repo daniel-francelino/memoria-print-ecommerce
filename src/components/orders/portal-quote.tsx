@@ -30,7 +30,16 @@ import { portalDeliveryLabels } from "@/lib/orders/portal-types";
  * The quote on the tracking page. A decision still open (accept or ask for changes) is the
  * highlight of the page; once answered it only informs.
  */
-export function PortalQuoteBlock({ token, number }: { token: string; number: string }) {
+export function PortalQuoteBlock({
+  token,
+  number,
+  defaultName,
+}: {
+  token: string;
+  number: string;
+  /** First name of the customer, to fill the name of the answer. */
+  defaultName: string;
+}) {
   const queryClient = useQueryClient();
   const key = ["order-quote", token];
   const [deciding, setDeciding] = useState<"accepted" | "adjustments" | null>(null);
@@ -122,6 +131,7 @@ export function PortalQuoteBlock({ token, number }: { token: string; number: str
         token={token}
         quote={quote}
         kind={deciding}
+        defaultName={defaultName}
         onClose={() => setDeciding(null)}
         onDone={async () => {
           await queryClient.invalidateQueries({ queryKey: key });
@@ -188,11 +198,13 @@ function DecisionDialog({
   token,
   quote,
   kind,
+  defaultName,
   onClose,
   onDone,
 }: {
   token: string;
   quote: PortalQuote;
+  defaultName: string;
   kind: "accepted" | "adjustments" | null;
   onClose: () => void;
   onDone: () => Promise<unknown>;
@@ -206,6 +218,7 @@ function DecisionDialog({
             token={token}
             quote={quote}
             kind={kind}
+            defaultName={defaultName}
             onClose={onClose}
             onDone={onDone}
           />
@@ -219,16 +232,18 @@ function DecisionForm({
   token,
   quote,
   kind,
+  defaultName,
   onClose,
   onDone,
 }: {
   token: string;
   quote: PortalQuote;
+  defaultName: string;
   kind: "accepted" | "adjustments";
   onClose: () => void;
   onDone: () => Promise<unknown>;
 }) {
-  const [name, setName] = useState(() => readCustomerName());
+  const [name, setName] = useState(() => readCustomerName() || defaultName);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState<{ name?: string; message?: string; form?: string }>({});

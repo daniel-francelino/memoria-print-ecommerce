@@ -37,7 +37,14 @@ type Decision = {
  * The art of the lines on the tracking page: the version to decide on is the highlight, with the
  * picture large; once decided it only informs, and earlier versions stay one click away.
  */
-export function PortalArtBlock({ token }: { token: string }) {
+export function PortalArtBlock({
+  token,
+  defaultName,
+}: {
+  token: string;
+  /** First name of the customer, to fill the name of the answer. */
+  defaultName: string;
+}) {
   const queryClient = useQueryClient();
   const key = ["order-art", token];
   const [deciding, setDeciding] = useState<Decision | null>(null);
@@ -80,6 +87,7 @@ export function PortalArtBlock({ token }: { token: string }) {
       <DecisionDialog
         token={token}
         decision={deciding}
+        defaultName={defaultName}
         onClose={() => setDeciding(null)}
         onDone={async () => {
           await queryClient.invalidateQueries({ queryKey: key });
@@ -222,11 +230,13 @@ function ArtLine({
 function DecisionDialog({
   token,
   decision,
+  defaultName,
   onClose,
   onDone,
 }: {
   token: string;
   decision: Decision | null;
+  defaultName: string;
   onClose: () => void;
   onDone: () => Promise<unknown>;
 }) {
@@ -238,6 +248,7 @@ function DecisionDialog({
             key={`${decision.version.id}-${decision.kind}`}
             token={token}
             decision={decision}
+            defaultName={defaultName}
             onClose={onClose}
             onDone={onDone}
           />
@@ -250,15 +261,17 @@ function DecisionDialog({
 function DecisionForm({
   token,
   decision,
+  defaultName,
   onClose,
   onDone,
 }: {
   token: string;
   decision: Decision;
+  defaultName: string;
   onClose: () => void;
   onDone: () => Promise<unknown>;
 }) {
-  const [name, setName] = useState(() => readCustomerName());
+  const [name, setName] = useState(() => readCustomerName() || defaultName);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState<{ name?: string; message?: string; form?: string }>({});

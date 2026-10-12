@@ -107,6 +107,8 @@ export type Product = {
   artCode: string;
   description: string | null;
   customizationNotes: string | null;
+  /** The orders of this product follow the art approval flow before production. */
+  requiresArtApproval: boolean;
   offer: Offer;
   status: ProductStatus;
   category: ProductLink | null;

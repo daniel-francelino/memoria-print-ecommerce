@@ -97,6 +97,7 @@ const toLine = (row: Record<string, unknown>): OrderLine => ({
   personalization: row["personalization"] as string | null,
   stage: row["stage"] as Stage,
   approvedAt: row["approved_at"] as string | null,
+  artApproval: row["art_approval"] === true,
 });
 
 export const listOrders = createServerFn({ method: "GET" })

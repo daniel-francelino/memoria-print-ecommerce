@@ -252,6 +252,20 @@ export async function assignProductRows(
 
 // Products and variations ---------------------------------------------------------------
 
+/** Whether the orders of the product go through the art approval (kept apart from the main RPC). */
+export async function setArtApproval(
+  caller: Caller,
+  productId: string,
+  value: boolean,
+): Promise<Result> {
+  const { error } = await caller.supabase
+    .from("products")
+    .update({ requires_art_approval: value })
+    .eq("id", productId);
+  if (error) return fail(error, "Não foi possível salvar a aprovação de arte.");
+  return { ok: true };
+}
+
 export async function updateProductRow(
   caller: Caller,
   data: z.infer<typeof updateProductSchema>,
@@ -267,6 +281,9 @@ export async function updateProductRow(
     p_attribute_ids: data.attributeIds ?? null,
   });
   if (error) return fail(error);
+  if (data.requiresArtApproval !== undefined) {
+    return setArtApproval(caller, data.id, data.requiresArtApproval);
+  }
   return { ok: true };
 }
 

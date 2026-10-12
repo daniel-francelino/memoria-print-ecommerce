@@ -15,6 +15,7 @@ import {
   deleteVariantRows,
   saveGalleryRows,
   saveVariantRow,
+  setArtApproval,
   setVariantRowsStatus,
   updateProductRow,
 } from "./catalog-writes";
@@ -59,10 +60,10 @@ const link = (value: unknown): ProductLink | null => {
 };
 
 const SELECT =
-  "id, name, art_code, description, customization_notes, offer, status, product_categories(id, name, status), collections(id, name, status), product_attribute_usage(attribute_id)";
+  "id, name, art_code, description, customization_notes, requires_art_approval, offer, status, product_categories(id, name, status), collections(id, name, status), product_attribute_usage(attribute_id)";
 
 const LIST_SELECT =
-  "id, name, art_code, description, customization_notes, offer, status, product_categories(id, name, status), collections(id, name, status), product_variants(count)";
+  "id, name, art_code, description, customization_notes, requires_art_approval, offer, status, product_categories(id, name, status), collections(id, name, status), product_variants(count)";
 
 const toProduct = (row: Record<string, unknown>): Product => ({
   id: row["id"] as string,
@@ -70,6 +71,7 @@ const toProduct = (row: Record<string, unknown>): Product => ({
   artCode: row["art_code"] as string,
   description: row["description"] as string | null,
   customizationNotes: row["customization_notes"] as string | null,
+  requiresArtApproval: row["requires_art_approval"] === true,
   offer: row["offer"] as Offer,
   status: row["status"] as ProductStatus,
   category: link(row["product_categories"]),
@@ -265,6 +267,10 @@ export const createProduct = createServerFn({ method: "POST" })
     });
 
     if (error) return fail(error);
+    if (data.requiresArtApproval) {
+      const flagged = await setArtApproval(caller, id as string, true);
+      if (!flagged.ok) return flagged;
+    }
     return { ok: true, id: id as string };
   });
 
@@ -375,5 +381,15 @@ export const cloneProduct = createServerFn({ method: "POST" })
       p_sku_suffix: data.skuSuffix,
     });
     if (error) return fail(error, "Não foi possível clonar o produto.");
+    // The copy keeps the source's choice about the art approval.
+    const { data: source } = await caller.supabase
+      .from("products")
+      .select("requires_art_approval")
+      .eq("id", data.id)
+      .maybeSingle();
+    if (source?.["requires_art_approval"] === true) {
+      const flagged = await setArtApproval(caller, id as string, true);
+      if (!flagged.ok) return flagged;
+    }
     return { ok: true, id: id as string };
   });

@@ -201,7 +201,6 @@ export const listPortalChat = createServerFn({ method: "POST" })
 
 const portalSendSchema = z.object({
   token,
-  name: z.string().trim().min(1, "Conte como podemos te chamar.").max(60),
   body,
 });
 
@@ -210,7 +209,7 @@ export const sendPortalChat = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<PortalChatSend | null> =>
     callPublic<PortalChatSend>("chat_customer_send", {
       p_token: data.token,
-      p_name: data.name,
+      p_name: null,
       p_body: data.body,
     }),
   );

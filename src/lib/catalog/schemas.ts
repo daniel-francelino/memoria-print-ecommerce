@@ -173,6 +173,8 @@ export const productFormSchema = z.object({
   offer: z.nativeEnum(Offer),
   description: optionalText(2000),
   customizationNotes: optionalText(1000),
+  /** The orders of this product follow the art approval flow (briefing, creation, approval). */
+  requiresArtApproval: z.boolean().optional(),
   /** Attributes that tell the variations apart (required ones are always added). */
   attributeIds: z.array(id).max(20),
 });

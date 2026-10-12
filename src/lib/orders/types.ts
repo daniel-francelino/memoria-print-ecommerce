@@ -119,6 +119,8 @@ export type OrderLine = {
   personalization: string | null;
   stage: Stage;
   approvedAt: string | null;
+  /** The product asked for the customer's approval of the art: the line goes through it. */
+  artApproval: boolean;
 };
 
 export type OrderTask = {

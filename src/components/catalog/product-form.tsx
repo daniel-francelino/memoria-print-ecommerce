@@ -13,6 +13,8 @@ import {
   type VariantsPermissions,
 } from "@/components/catalog/product-variants-field";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { useFormSubmit } from "@/hooks/use-form-submit";
 import { useProductGallery } from "@/hooks/use-product-gallery";
 import { useProductVariants } from "@/hooks/use-product-variants";
@@ -80,6 +82,7 @@ export function ProductForm({
   const [offer, setOffer] = useState<Offer>(product?.offer ?? "authorial");
   const [description, setDescription] = useState(product?.description ?? "");
   const [notes, setNotes] = useState(product?.customizationNotes ?? "");
+  const [artApproval, setArtApproval] = useState(product?.requiresArtApproval ?? false);
 
   // Attributes of the chosen category. Required ones are always used; the rest are optional.
   const { data: categoryAttributes } = useQuery({
@@ -129,6 +132,7 @@ export function ProductForm({
     offer !== (product?.offer ?? "authorial") ||
     description.trim() !== (product?.description ?? "") ||
     notes.trim() !== (product?.customizationNotes ?? "") ||
+    artApproval !== (product?.requiresArtApproval ?? false) ||
     (!attributesLocked && attributes.length > 0 && [...usedIds].sort().join() !== initialUsed);
   useUnsavedChanges(dirty);
   useEffect(() => {
@@ -144,6 +148,7 @@ export function ProductForm({
       offer,
       description,
       customizationNotes: notes,
+      requiresArtApproval: artApproval,
       attributeIds: usedIds,
     };
 
@@ -285,6 +290,23 @@ export function ProductForm({
         disabled={disabled}
         triggerClassName="sm:w-60"
       />
+
+      <div className="flex items-start gap-3">
+        <Switch
+          id="product-art-approval"
+          checked={artApproval}
+          disabled={disabled}
+          onCheckedChange={setArtApproval}
+          className="mt-0.5"
+        />
+        <div className="space-y-0.5">
+          <Label htmlFor="product-art-approval">Precisa de aprovação da arte</Label>
+          <p className="text-xs text-muted-foreground">
+            Ligado, a encomenda passa por briefing, criação e aprovação do cliente antes da
+            produção. Desligado, vai direto para a produção.
+          </p>
+        </div>
+      </div>
 
       <TextAreaField
         id="product-description"

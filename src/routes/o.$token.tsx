@@ -159,8 +159,12 @@ function OrderContent({ order, token }: { order: PortalOrder; token: string }) {
         </p>
       </div>
 
-      {cancelled ? null : <PortalQuoteBlock token={token} number={order.number} />}
-      {cancelled || draft ? null : <PortalArtBlock token={token} />}
+      {cancelled ? null : (
+        <PortalQuoteBlock token={token} number={order.number} defaultName={order.firstName ?? ""} />
+      )}
+      {cancelled || draft ? null : (
+        <PortalArtBlock token={token} defaultName={order.firstName ?? ""} />
+      )}
 
       {cancelled ? (
         <p className="rounded-xl border border-border bg-card p-4 text-sm text-foreground">

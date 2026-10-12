@@ -35,7 +35,6 @@ import { useAuth } from "@/lib/auth/use-auth";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { ArtState, artStateLabels, type StaffArtVersion } from "@/lib/orders/art-types";
 import { listOrderArt } from "@/lib/orders/art.functions";
-import { Offer } from "@/lib/catalog/types";
 import { advanceOrderItem } from "@/lib/orders/orders.functions";
 import {
   OrderStatus,
@@ -95,7 +94,7 @@ export function OrderArtPanel({ order }: { order: OrderDetail }) {
 
   if (order.status === OrderStatus.Draft) return null;
   const lines = order.lines.filter(
-    (line) => line.offer === Offer.Custom || versions.some((version) => version.itemId === line.id),
+    (line) => line.artApproval || versions.some((version) => version.itemId === line.id),
   );
   if (lines.length === 0) return null;
 

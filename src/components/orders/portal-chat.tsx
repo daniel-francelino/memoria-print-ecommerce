@@ -1,11 +1,9 @@
 import { MessageCircle, Send } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 
-import { Field } from "@/components/admin/auth-shell";
 import { ChatThread, type ThreadItem } from "@/components/orders/chat-thread";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { readCustomerName, saveCustomerName } from "@/lib/orders/chat-name";
 import {
   CHAT_MAX_LENGTH,
   ChatAuthor,
@@ -45,8 +43,6 @@ export function PortalChat({ token }: { token: string }) {
   const [hasMore, setHasMore] = useState(false);
   const [pending, setPending] = useState<Pending[]>([]);
   const [text, setText] = useState("");
-  const [name, setName] = useState("");
-  const [error, setError] = useState<string | null>(null);
   const [away, setAway] = useState(0);
 
   const lastNumber = useRef(0);
@@ -55,7 +51,6 @@ export function PortalChat({ token }: { token: string }) {
   const listRef = useRef<HTMLDivElement>(null);
   const baseTitle = useRef("");
 
-  useEffect(() => setName(readCustomerName()), []);
   useEffect(() => {
     baseTitle.current = document.title;
     return () => {
@@ -166,7 +161,7 @@ export function PortalChat({ token }: { token: string }) {
   }, [total]);
 
   const deliver = useCallback(
-    async (item: Pending, sender: string) => {
+    async (item: Pending) => {
       setPending((current) =>
         current.map((entry) =>
           entry.id === item.id ? { ...entry, status: "sending" as const } : entry,
@@ -174,7 +169,7 @@ export function PortalChat({ token }: { token: string }) {
       );
       let result;
       try {
-        result = await sendPortalChat({ data: { token, name: sender, body: item.body } });
+        result = await sendPortalChat({ data: { token, body: item.body } });
       } catch {
         result = null;
       }
@@ -200,19 +195,12 @@ export function PortalChat({ token }: { token: string }) {
 
   function send() {
     const body = text.trim();
-    const sender = name.trim();
     if (!body) return;
-    if (!sender) {
-      setError("Conte como podemos te chamar.");
-      return;
-    }
-    setError(null);
-    saveCustomerName(sender);
     // The text leaves the box at once; if sending fails it stays in the list to try again.
     const item: Pending = { id: pendingId.current++, body, status: "sending" };
     setPending((current) => [...current, item]);
     setText("");
-    void deliver(item, sender);
+    void deliver(item);
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
@@ -261,7 +249,7 @@ export function PortalChat({ token }: { token: string }) {
           <button
             type="button"
             className="underline hover:text-foreground"
-            onClick={() => void deliver(item, name.trim() || readCustomerName())}
+            onClick={() => void deliver(item)}
           >
             Tentar de novo
           </button>
@@ -310,17 +298,6 @@ export function PortalChat({ token }: { token: string }) {
           <p className="text-sm text-muted-foreground">{portalClosedText[closedReason]}</p>
         ) : loaded ? (
           <div className="space-y-2">
-            {!name.trim() || error ? (
-              <Field
-                id="chat-name"
-                label="Como podemos te chamar?"
-                maxLength={60}
-                autoComplete="given-name"
-                error={error ?? undefined}
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-              />
-            ) : null}
             <div className="flex items-end gap-2">
               <Textarea
                 aria-label="Escreva uma mensagem"
