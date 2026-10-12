@@ -57,6 +57,7 @@ import {
   activeQuantity,
   deliveryMethodLabels,
   lineTotalCents,
+  orderStatusLabels,
   stageLabels,
   taskStatusLabels,
   type Assignee,
@@ -646,7 +647,18 @@ const logLabels: Record<string, string> = {
   reference_link_removed: "Link de referência removido",
   received: "Recepção confirmada",
   completed: "Encomenda concluída",
+  line_start_creation: "Criação iniciada",
+  status_changed: "Status alterado",
 };
+
+function logActionLabel(entry: OrderDetail["log"][number]) {
+  if (entry.action === "status_changed" && entry.fromStatus && entry.toStatus) {
+    const from = orderStatusLabels[entry.fromStatus as OrderStatus] ?? entry.fromStatus;
+    const to = orderStatusLabels[entry.toStatus as OrderStatus] ?? entry.toStatus;
+    return `Status alterado: ${from} → ${to}`;
+  }
+  return logLabels[entry.action] ?? entry.action;
+}
 
 export function HistoryPanel({ order }: { order: OrderDetail }) {
   return (
@@ -656,7 +668,7 @@ export function HistoryPanel({ order }: { order: OrderDetail }) {
         {order.log.map((entry) => (
           <li key={entry.id} className="flex flex-wrap justify-between gap-2">
             <span className="text-foreground">
-              {logLabels[entry.action] ?? entry.action}
+              {logActionLabel(entry)}
               {entry.reason ? (
                 <span className="text-muted-foreground"> — {entry.reason}</span>
               ) : null}
