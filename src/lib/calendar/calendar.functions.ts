@@ -54,10 +54,21 @@ export const entryStatusSchema = z.object({
   status: z.enum([EventStatus.Planned, EventStatus.Done, EventStatus.Cancelled]),
 });
 
+/**
+ * An order shows up twice on the same day when its delivery and an installment fall together, both
+ * titled with the order number. The title says which one is which.
+ */
+const titleOf = (row: Record<string, unknown>) => {
+  const title = row["title"] as string;
+  if (row["kind"] === "order_due") return `Entrega · ${title}`;
+  if (row["kind"] === "installment") return `Pagamento · ${title}`;
+  return title;
+};
+
 const toEvent = (row: Record<string, unknown>): CalendarEvent => ({
   id: `${row["kind"]}:${row["ref"]}`,
   kind: row["kind"] as EventKind,
-  title: row["title"] as string,
+  title: titleOf(row),
   subtitle: (row["subtitle"] as string | null) ?? null,
   startsOn: row["starts_on"] as string,
   endsOn: (row["ends_on"] as string | null) ?? null,

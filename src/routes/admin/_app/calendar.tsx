@@ -82,6 +82,33 @@ const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
   (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
 
+const PREFS_KEY = "memoria.calendar.prefs";
+type Prefs = Pick<Search, "view" | "types" | "hideDone">;
+
+/** What the person chose last time; storage can be unavailable (private window), so it never throws. */
+const readPrefs = (): Prefs => {
+  try {
+    const raw = JSON.parse(window.localStorage.getItem(PREFS_KEY) ?? "{}") as Record<
+      string,
+      unknown
+    >;
+    return {
+      view: VIEWS.includes(raw["view"] as CalendarView) ? (raw["view"] as CalendarView) : undefined,
+      types: typeof raw["types"] === "string" ? raw["types"].slice(0, 120) : undefined,
+      hideDone: raw["hideDone"] === true ? true : undefined,
+    };
+  } catch {
+    return {};
+  }
+};
+const writePrefs = (prefs: Prefs) => {
+  try {
+    window.localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+  } catch {
+    /* storage unavailable */
+  }
+};
+
 function CalendarPage() {
   const auth = useAuth();
   const navigate = useNavigate({ from: Route.fullPath });
@@ -126,13 +153,29 @@ function CalendarPage() {
     enabled: view === CalendarView.Agenda,
   });
 
+  // Coming back to the calendar without a view in the address, the view and the filters of the last
+  // visit are restored (the day is not: it always opens on today). A shared link keeps its own.
   useEffect(() => {
-    if (!search.view && defaultView !== CalendarView.Month) {
-      void navigate({ search: (previous) => ({ ...previous, view: defaultView }), replace: true });
+    const saved = readPrefs();
+    const patch: Partial<Search> = {};
+    if (!search.view) {
+      const view = saved.view ?? (defaultView !== CalendarView.Month ? defaultView : undefined);
+      if (view) patch.view = view;
     }
-  }, [defaultView, navigate, search.view]);
+    if (search.types === undefined && saved.types !== undefined) patch.types = saved.types;
+    if (search.hideDone === undefined && saved.hideDone) patch.hideDone = true;
+    if (Object.keys(patch).length > 0) {
+      void navigate({ search: (previous) => ({ ...previous, ...patch }), replace: true });
+    }
+    // Only when the page opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function go(next: Partial<Search>) {
+    const merged = { ...search, ...next };
+    if ("view" in next || "types" in next || "hideDone" in next) {
+      writePrefs({ view: merged.view, types: merged.types, hideDone: merged.hideDone });
+    }
     void navigate({ search: (previous) => ({ ...previous, ...next }), replace: true });
   }
 
