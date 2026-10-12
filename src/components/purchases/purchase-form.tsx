@@ -434,7 +434,7 @@ export function PurchaseForm({
           <legend className="sr-only">Frete e notas</legend>
           <MoneyField
             id="purchase-shipping"
-            label="Frete (€)"
+            label="Frete "
             tip={{ label: "Sobre o frete", content: "Valor final, com IVA." }}
             error={form.errors["shippingCents"]}
             value={shipping}

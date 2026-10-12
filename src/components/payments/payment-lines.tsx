@@ -129,7 +129,7 @@ export function PaymentLinesEditor({
               />
               <MoneyField
                 id={`${idPrefix}-amount-${line.key}`}
-                label="Valor (€)"
+                label="Valor "
                 value={line.amount}
                 onValueChange={(value) => update(line.key, { amount: value })}
               />

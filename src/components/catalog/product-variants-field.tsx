@@ -382,7 +382,7 @@ function VariantDraftEditor({
       <div className="grid gap-3 sm:grid-cols-2">
         <Field
           id="draft-variant-price"
-          label="Preço de venda (€)"
+          label="Preço de venda "
           required
           inputMode="numeric"
           error={errors["priceCents"]}
@@ -393,7 +393,7 @@ function VariantDraftEditor({
         {permissions.canSeeCost ? (
           <Field
             id="draft-variant-cost"
-            label="Custo estimado (€)"
+            label="Custo estimado "
             inputMode="numeric"
             placeholder="0,00"
             error={errors["costCents"]}

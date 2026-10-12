@@ -369,7 +369,7 @@ function ItemDialog({
               />
               <MoneyField
                 id="si-price"
-                label="Preço por unidade de compra (€)"
+                label="Preço por unidade de compra "
                 tip={{
                   label: "Sobre o preço",
                   content: "Valor final, com IVA.",

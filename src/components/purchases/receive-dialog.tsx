@@ -148,7 +148,7 @@ export function ReceiveDialog({
                 />
                 <MoneyField
                   id={`rp-${line.id}`}
-                  label="Preço unit. (€)"
+                  label="Preço unit. "
                   value={prices[line.id] ?? ""}
                   disabled={busy}
                   onValueChange={(value) =>

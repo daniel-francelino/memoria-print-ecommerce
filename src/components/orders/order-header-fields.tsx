@@ -112,7 +112,7 @@ Pedido
         />
         <MoneyField
           id="order-deposit"
-          label="Sinal acordado (€)"
+          label="Sinal acordado "
           tip={{
             label: "Sobre o sinal acordado",
             content: "Apenas registrado: o recebimento chega com os Pagamentos.",

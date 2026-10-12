@@ -276,7 +276,7 @@ export function SupplierForm({
           />
           <MoneyField
             id="supplier-min"
-            label="Pedido mínimo (€)"
+            label="Pedido mínimo "
             error={form.errors["minOrderCents"]}
             value={minOrder}
             onValueChange={setMinOrder}
@@ -284,7 +284,7 @@ export function SupplierForm({
           />
           <MoneyField
             id="supplier-free"
-            label="Frete grátis a partir de (€)"
+            label="Frete grátis a partir de "
             error={form.errors["freeShippingCents"]}
             value={freeShipping}
             onValueChange={setFreeShipping}

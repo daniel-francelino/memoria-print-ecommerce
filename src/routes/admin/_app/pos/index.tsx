@@ -202,7 +202,7 @@ function PosEntry() {
 
             <MoneyField
               id="pos-float"
-              label="Troco inicial (€)"
+              label="Troco inicial "
               tip={{
                 label: "Sobre o troco inicial",
                 content: "Dinheiro que já está na caixa para dar trocos. Pode ser 0.",

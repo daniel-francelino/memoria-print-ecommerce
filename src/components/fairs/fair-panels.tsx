@@ -470,7 +470,7 @@ export function FairBudget({ fair }: { fair: FairDetail }) {
               />
               <NumberField
                 id="bud-amount"
-                label="Valor (€)"
+                label="Valor "
                 placeholder="Por apurar"
                 value={amount}
                 onValueChange={setAmount}

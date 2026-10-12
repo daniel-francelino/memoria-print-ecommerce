@@ -65,14 +65,14 @@ export function OrderLineCard({
         />
         <MoneyField
           id={`line-price-${line.key}`}
-          label="Preço unitário (€)"
+          label="Preço unitário "
           disabled={!canPrice}
           value={line.price}
           onValueChange={(price) => onChange({ price })}
         />
         <MoneyField
           id={`line-discount-${line.key}`}
-          label="Desconto (€)"
+          label="Desconto "
           disabled={!canDiscount}
           value={line.discount}
           onValueChange={(discount) => onChange({ discount })}

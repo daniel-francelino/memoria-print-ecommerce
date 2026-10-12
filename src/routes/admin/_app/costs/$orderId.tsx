@@ -282,7 +282,7 @@ function EntryDialog({
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="entry-amount">Valor (€)</Label>
+              <Label htmlFor="entry-amount">Valor </Label>
               <Input
                 id="entry-amount"
                 inputMode="decimal"
@@ -364,7 +364,7 @@ function PendingDialog({
           <DialogDescription>{entry?.label}</DialogDescription>
         </DialogHeader>
         <div className="space-y-1.5">
-          <Label htmlFor="pending-amount">Valor (€)</Label>
+          <Label htmlFor="pending-amount">Valor </Label>
           <Input
             id="pending-amount"
             inputMode="decimal"

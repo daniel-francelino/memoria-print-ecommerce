@@ -323,7 +323,7 @@ function RefundDialog({
         <div className="grid gap-3 sm:grid-cols-2">
           <MoneyField
             id="refund-amount"
-            label="Valor (€)"
+            label="Valor "
             required
             value={amount}
             onValueChange={setAmount}

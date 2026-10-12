@@ -198,7 +198,7 @@ export function ExpenseStatusActions({ expense }: { expense: ExpenseDetail }) {
           <div className="space-y-3">
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="exp-amount">Valor (€)</Label>
+                <Label htmlFor="exp-amount">Valor </Label>
                 <Input
                   id="exp-amount"
                   inputMode="decimal"

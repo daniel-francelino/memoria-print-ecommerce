@@ -312,7 +312,7 @@ export function VariantForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <MoneyField
           id="variant-price"
-          label="Preço de venda (€)"
+          label="Preço de venda "
           required
           tip={
             canEditPrice
@@ -330,7 +330,7 @@ export function VariantForm({
         {canSeeCost ? (
           <MoneyField
             id="variant-cost"
-            label="Custo estimado (€)"
+            label="Custo estimado "
             tip={{
               label: "Sobre o custo estimado",
               content: canEditCost ? "Opcional. Vazio significa «desconhecido»." : "Só leitura.",

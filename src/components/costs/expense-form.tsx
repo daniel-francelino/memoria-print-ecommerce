@@ -228,7 +228,7 @@ export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
         <div className="grid gap-4 sm:grid-cols-3">
           <MoneyField
             id="expense-amount"
-            label="Valor (€)"
+            label="Valor "
             required
             error={form.errors["amountCents"]}
             value={amount}
@@ -393,7 +393,7 @@ function AllocationRow({
     <div className="space-y-3 rounded-xl border border-border bg-background p-3">
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="space-y-1.5">
-          <Label htmlFor={`alloc-amount-${item.key}`}>Valor (€)</Label>
+          <Label htmlFor={`alloc-amount-${item.key}`}>Valor </Label>
           <Input
             id={`alloc-amount-${item.key}`}
             inputMode="decimal"

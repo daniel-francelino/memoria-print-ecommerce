@@ -250,7 +250,7 @@ export function StockItemForm({
         {withCost && item ? (
           <MoneyField
             id="stock-cost"
-            label="Custo de referência (€)"
+            label="Custo de referência "
             tip={{
               label: "Sobre o custo de referência",
               content:

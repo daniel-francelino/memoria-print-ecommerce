@@ -411,7 +411,7 @@ function CashPage() {
           </DialogHeader>
           <MoneyField
             id="mv-amount"
-            label="Valor (€)"
+            label="Valor "
             required
             value={amount}
             onValueChange={setAmount}
@@ -457,7 +457,7 @@ function CashPage() {
           </DialogHeader>
           <MoneyField
             id="close-counted"
-            label="Dinheiro contado (€)"
+            label="Dinheiro contado "
             required
             value={counted}
             onValueChange={(next) => {
