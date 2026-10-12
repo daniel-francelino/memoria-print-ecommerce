@@ -3,6 +3,7 @@ import { ArrowLeft, Copy, ExternalLink, Link2, RefreshCw, Trash2 } from "lucide-
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { IconButton } from "@/components/admin/icon-button";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -136,42 +137,6 @@ export function OrderPortalDialog({
               />
               <Label htmlFor="portal-prices">Mostrar valores ao cliente</Label>
             </div>
-
-            <div className="flex flex-wrap gap-2">
-              <Button asChild variant="outline" size="sm">
-                <a href={url} target="_blank" rel="noopener noreferrer">
-                  <ExternalLink aria-hidden="true" />
-                  Abrir como o cliente vê
-                </a>
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={busy}
-                onClick={() =>
-                  void run(
-                    () => createOrderPortalLink({ data: { orderId, showPrices: link.showPrices } }),
-                    "Novo link criado. O anterior deixou de funcionar.",
-                  )
-                }
-              >
-                <RefreshCw aria-hidden="true" />
-                Gerar novo link
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={busy}
-                onClick={() =>
-                  void run(() => revokeOrderPortalLink({ data: { orderId } }), "Link revogado.")
-                }
-              >
-                <Trash2 aria-hidden="true" />
-                Revogar
-              </Button>
-            </div>
           </div>
         ) : (
           <div className="space-y-4">
@@ -190,17 +155,52 @@ export function OrderPortalDialog({
           </div>
         )}
 
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={busy}
-            onClick={() => onOpenChange(false)}
-          >
-            <ArrowLeft aria-hidden="true" />
-            Voltar
-          </Button>
-          {!query.isLoading && !loadError && !link ? (
+        <DialogFooter className="sm:justify-between">
+          <div className="flex flex-col-reverse gap-2 sm:flex-row">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={busy}
+              onClick={() => onOpenChange(false)}
+            >
+              <ArrowLeft aria-hidden="true" />
+              Voltar
+            </Button>
+            {link ? (
+              <Button asChild variant="outline">
+                <a href={url} target="_blank" rel="noopener noreferrer">
+                  <ExternalLink aria-hidden="true" />
+                  Abrir como o cliente vê
+                </a>
+              </Button>
+            ) : null}
+          </div>
+          {link ? (
+            <div className="flex items-center justify-end gap-1">
+              <IconButton
+                label="Gerar novo link"
+                icon={RefreshCw}
+                variant="outline"
+                disabled={busy}
+                onClick={() =>
+                  void run(
+                    () => createOrderPortalLink({ data: { orderId, showPrices: link.showPrices } }),
+                    "Novo link criado. O anterior deixou de funcionar.",
+                  )
+                }
+              />
+              <IconButton
+                label="Revogar link"
+                icon={Trash2}
+                variant="outline"
+                destructive
+                disabled={busy}
+                onClick={() =>
+                  void run(() => revokeOrderPortalLink({ data: { orderId } }), "Link revogado.")
+                }
+              />
+            </div>
+          ) : !query.isLoading && !loadError ? (
             <Button
               type="button"
               disabled={busy}

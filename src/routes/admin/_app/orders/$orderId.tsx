@@ -1,7 +1,8 @@
 import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
-import { Link2, PackageMinus, ReceiptText } from "lucide-react";
+import { FileDown, Link2, PackageMinus, ReceiptText } from "lucide-react";
 import { useState } from "react";
 
+import { IconButton } from "@/components/admin/icon-button";
 import { PageHeader } from "@/components/admin/page-header";
 import { RecordUnavailable } from "@/components/admin/record-unavailable";
 import { PageSkeleton } from "@/components/admin/skeletons";
@@ -9,6 +10,7 @@ import { ConsumeMaterialDialog } from "@/components/costs/consume-dialog";
 import { OrderEditor } from "@/components/orders/order-editor";
 import { OrderArtPanel } from "@/components/orders/order-art-panel";
 import { OrderChatPanel } from "@/components/orders/order-chat-panel";
+import { OrderDocumentDialog } from "@/components/orders/order-document-dialog";
 import { OrderPortalDialog } from "@/components/orders/order-portal-dialog";
 import { OrderQuotePanel } from "@/components/orders/order-quote-panel";
 import { OrderReferencesPanel } from "@/components/orders/order-references-panel";
@@ -56,6 +58,7 @@ function OrderPage() {
   const { order: result, assignees: assigneesResult, receivable } = Route.useLoaderData();
   const auth = useAuth();
   const [sharing, setSharing] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const assignees = assigneesResult.ok ? assigneesResult.assignees : [];
 
   if (!result.ok) {
@@ -94,20 +97,30 @@ function OrderPage() {
         ]}
         actions={
           <>
-            {can(auth, "orders.share") ? (
-              <>
-                <Button type="button" variant="outline" size="sm" onClick={() => setSharing(true)}>
-                  <Link2 aria-hidden="true" />
-                  Compartilhar com o cliente
-                </Button>
-                <OrderPortalDialog orderId={order.id} open={sharing} onOpenChange={setSharing} />
-              </>
-            ) : null}
             <OrderStatusBadge status={order.status} />
             <OrderStatusActions order={order} />
+            <IconButton
+              label="Exportar em PDF"
+              icon={FileDown}
+              variant="outline"
+              onClick={() => setExporting(true)}
+            />
+            {can(auth, "orders.share") ? (
+              <IconButton
+                label="Compartilhar com o cliente"
+                icon={Link2}
+                variant="outline"
+                onClick={() => setSharing(true)}
+              />
+            ) : null}
           </>
         }
       />
+
+      {can(auth, "orders.share") ? (
+        <OrderPortalDialog orderId={order.id} open={sharing} onOpenChange={setSharing} />
+      ) : null}
+      <OrderDocumentDialog order={order} open={exporting} onOpenChange={setExporting} />
 
       {!isDraft ? (
         <section className="grid gap-3 rounded-2xl border border-border bg-card p-5 text-sm sm:grid-cols-4">

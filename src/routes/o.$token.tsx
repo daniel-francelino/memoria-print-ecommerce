@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { Check, TriangleAlert } from "lucide-react";
+import { Package, Truck, TriangleAlert, Wallet } from "lucide-react";
 import { useRef } from "react";
 
 import logoMemoria from "@/assets/logo-memoria-transparent.png";
@@ -8,6 +8,7 @@ import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
 import { PortalArtBlock } from "@/components/orders/portal-art";
 import { PortalChat } from "@/components/orders/portal-chat";
 import { PortalQuoteBlock } from "@/components/orders/portal-quote";
+import { PortalTimeline, stepIcon } from "@/components/orders/portal-timeline";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { whatsappUrl } from "@/lib/contact";
@@ -168,58 +169,45 @@ function OrderContent({ order, token }: { order: PortalOrder; token: string }) {
         </p>
       ) : (
         <section aria-label="Andamento" className="rounded-2xl border border-border bg-card p-5">
-          <ol className="grid gap-3 sm:grid-cols-5">
-            {portalPhases.map((item, index) => {
-              const done = index < phase || (index === phase && item.key === "delivered");
-              const current = index === phase && !done;
-              return (
-                <li
-                  key={item.key}
-                  aria-current={current ? "step" : undefined}
-                  className="flex items-center gap-3 sm:flex-col sm:items-start sm:gap-2"
-                >
-                  <span
-                    className={`flex size-7 shrink-0 items-center justify-center rounded-full border text-xs ${
-                      done
-                        ? "border-primary bg-primary text-primary-foreground"
-                        : current
-                          ? "border-primary text-primary"
-                          : "border-border text-muted-foreground"
-                    }`}
-                  >
-                    {done ? <Check className="size-4" aria-hidden="true" /> : index + 1}
-                  </span>
-                  <span
-                    className={`text-sm ${current || done ? "font-medium text-foreground" : "text-muted-foreground"}`}
-                  >
-                    {item.key === "delivering" && pickup ? "Pronto para retirar" : item.label}
-                  </span>
-                </li>
-              );
-            })}
-          </ol>
+          <PortalTimeline phase={phase} pickup={pickup} />
         </section>
       )}
 
       <section className="space-y-3" aria-label="O que você pediu">
-        <h2 className="font-display text-xl text-foreground">O que você pediu</h2>
+        <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+          <Package className="size-5 text-muted-foreground" aria-hidden="true" />O que você pediu
+        </h2>
         <ul className="space-y-2">
           {order.lines.map((line) => (
             <li
               key={line.lineNo}
               className="flex flex-wrap items-start justify-between gap-2 rounded-xl border border-border bg-card p-3"
             >
-              <div className="min-w-0">
-                <p className="text-sm font-medium text-foreground">
-                  {line.quantity}× {line.name} · {line.description}
-                </p>
+              <div className="flex min-w-0 items-start gap-3">
                 {!cancelled && !draft ? (
-                  <p className="text-xs text-muted-foreground">
-                    {line.step === "delivering" && pickup
-                      ? "Pronto para retirar."
-                      : portalStepText[line.step]}
-                  </p>
+                  <span
+                    aria-hidden="true"
+                    className={`mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full ${
+                      line.step === "delivered"
+                        ? "bg-cacto text-white"
+                        : "bg-muted text-muted-foreground"
+                    }`}
+                  >
+                    <StepIcon step={line.step} pickup={pickup} />
+                  </span>
                 ) : null}
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-foreground">
+                    {line.quantity}× {line.name} · {line.description}
+                  </p>
+                  {!cancelled && !draft ? (
+                    <p className="text-xs text-muted-foreground">
+                      {line.step === "delivering" && pickup
+                        ? "Pronto para retirar."
+                        : portalStepText[line.step]}
+                    </p>
+                  ) : null}
+                </div>
               </div>
               {line.totalCents !== null ? (
                 <p className="text-sm text-foreground">{formatMoney(line.totalCents)}</p>
@@ -231,7 +219,10 @@ function OrderContent({ order, token }: { order: PortalOrder; token: string }) {
 
       {order.money && !cancelled ? (
         <section className="space-y-2 rounded-2xl border border-border bg-card p-5 text-sm">
-          <h2 className="font-display text-xl text-foreground">Valores</h2>
+          <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+            <Wallet className="size-5 text-muted-foreground" aria-hidden="true" />
+            Valores
+          </h2>
           <Row label="Total" value={formatMoney(order.money.totalCents)} />
           {order.money.depositCents > 0 ? (
             <Row label="Sinal combinado" value={formatMoney(order.money.depositCents)} />
@@ -243,7 +234,10 @@ function OrderContent({ order, token }: { order: PortalOrder; token: string }) {
 
       {!cancelled && !draft ? (
         <section className="space-y-2" aria-label="Entrega">
-          <h2 className="font-display text-xl text-foreground">Entrega</h2>
+          <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+            <Truck className="size-5 text-muted-foreground" aria-hidden="true" />
+            Entrega
+          </h2>
           {order.fulfillments.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               {deliveryMethodLabels[order.deliveryMethod]}. Avisamos quando estiver pronto.
@@ -275,6 +269,18 @@ function OrderContent({ order, token }: { order: PortalOrder; token: string }) {
       </Button>
     </div>
   );
+}
+
+/** The icon of the step an item is in. */
+function StepIcon({
+  step,
+  pickup,
+}: {
+  step: PortalOrder["lines"][number]["step"];
+  pickup: boolean;
+}) {
+  const Icon = stepIcon(step, pickup);
+  return <Icon className="size-4" />;
 }
 
 function Row({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
