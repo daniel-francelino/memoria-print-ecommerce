@@ -17,6 +17,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { FormError } from "@/components/admin/auth-shell";
+import { NumberField, SelectField, TextField } from "@/components/admin/form-fields";
 import { EmptyState } from "@/components/admin/empty-state";
 import { IconButton } from "@/components/admin/icon-button";
 import { ZoomableThumb } from "@/components/media/zoomable-thumb";
@@ -257,6 +258,7 @@ export function FulfillmentPanel({ order }: { order: OrderDetail }) {
   const [tracking, setTracking] = useState("");
   const [quantities, setQuantities] = useState<Record<string, string>>({});
   const [attempt, setAttempt] = useState(() => crypto.randomUUID());
+  const thumbs = useVariantThumbs(order.lines.map((line) => line.variantId));
 
   const deliverable = order.lines
     .map((line) => ({ line, ready: line.prepared - line.shipped }))
@@ -294,54 +296,62 @@ export function FulfillmentPanel({ order }: { order: OrderDetail }) {
       <PanelTitle icon={Truck}>Entregas</PanelTitle>
 
       {canDeliver && deliverable.length > 0 ? (
-        <div className="space-y-3 rounded-xl border border-border bg-background p-3">
-          {deliverable.map(({ line, ready }) => (
-            <div
-              key={line.id}
-              className="flex flex-wrap items-center justify-between gap-2 text-sm"
-            >
-              <span>
-                {line.productName} · {line.description} (pronto: {ready})
-              </span>
-              <Input
-                aria-label={`Quantidade a entregar de ${line.description}`}
-                className="h-8 pointer-coarse:h-11 w-20"
-                inputMode="numeric"
-                value={quantities[line.id] ?? String(ready)}
-                onChange={(event) =>
-                  setQuantities((current) => ({ ...current, [line.id]: event.target.value }))
-                }
-              />
-            </div>
-          ))}
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="fulfil-method">Forma</Label>
-              <Select value={method} onValueChange={(value) => setMethod(value as typeof method)}>
-                <SelectTrigger id="fulfil-method">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {(Object.keys(deliveryMethodLabels) as (keyof typeof deliveryMethodLabels)[]).map(
-                    (key) => (
-                      <SelectItem key={key} value={key}>
-                        {deliveryMethodLabels[key]}
-                      </SelectItem>
-                    ),
-                  )}
-                </SelectContent>
-              </Select>
-            </div>
+        <div className="space-y-3">
+          <ul className="space-y-3">
+            {deliverable.map(({ line, ready }) => (
+              <li
+                key={line.id}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-background p-3"
+              >
+                <div className="flex min-w-0 items-start gap-3">
+                  <ZoomableThumb
+                    url={thumbs[line.variantId]}
+                    title={`${line.productName} · ${line.description}`}
+                    className="size-14 rounded-lg"
+                  />
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-foreground">
+                      {line.productName} · {line.description}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {line.sku} · pronto para entregar: {ready}
+                    </p>
+                  </div>
+                </div>
+                <div className="w-28">
+                  <NumberField
+                    id={`fulfil-qty-${line.id}`}
+                    label="Quantidade"
+                    value={quantities[line.id] ?? String(ready)}
+                    onValueChange={(value) =>
+                      setQuantities((current) => ({
+                        ...current,
+                        [line.id]: value.replace(/\D/g, ""),
+                      }))
+                    }
+                  />
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <SelectField
+              id="fulfil-method"
+              label="Forma"
+              value={method}
+              onValueChange={(value) => setMethod(value as typeof method)}
+              options={(
+                Object.keys(deliveryMethodLabels) as (keyof typeof deliveryMethodLabels)[]
+              ).map((key) => ({ value: key, label: deliveryMethodLabels[key] }))}
+            />
             {method === DeliveryMethod.Shipping ? (
-              <div className="space-y-1.5">
-                <Label htmlFor="fulfil-tracking">Código de seguimento</Label>
-                <Input
-                  id="fulfil-tracking"
-                  maxLength={120}
-                  value={tracking}
-                  onChange={(event) => setTracking(event.target.value)}
-                />
-              </div>
+              <TextField
+                id="fulfil-tracking"
+                label="Código de seguimento"
+                maxLength={120}
+                value={tracking}
+                onValueChange={setTracking}
+              />
             ) : null}
           </div>
           <Button type="button" disabled={busy} onClick={() => void submit()}>
