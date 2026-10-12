@@ -8,6 +8,7 @@ import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
 import { PortalArtBlock } from "@/components/orders/portal-art";
 import { PortalChat } from "@/components/orders/portal-chat";
 import { PortalDelivery } from "@/components/orders/portal-delivery";
+import { PortalReferencesBlock } from "@/components/orders/portal-references";
 import { PortalQuoteBlock } from "@/components/orders/portal-quote";
 import { stepIcon } from "@/components/orders/portal-step-icons";
 import { PortalTimeline } from "@/components/orders/portal-timeline";
@@ -242,6 +243,8 @@ function OrderContent({ order, token }: { order: PortalOrder; token: string }) {
               ))}
             </ul>
           </section>
+
+          {cancelled ? null : <PortalReferencesBlock token={token} />}
 
           {order.money && !cancelled ? (
             <section className="space-y-2 rounded-2xl border border-border bg-card p-5 text-sm">

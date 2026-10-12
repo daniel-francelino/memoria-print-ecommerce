@@ -242,6 +242,9 @@ export function OrderReferencesPanel({ order }: { order: OrderDetail }) {
                   <p className="truncate text-sm font-medium text-foreground">{link.title}</p>
                   <p className="truncate text-xs text-muted-foreground">{link.url}</p>
                   {link.note ? <p className="text-xs text-foreground">{link.note}</p> : null}
+                  {link.source === "customer" ? (
+                    <Badge variant="outline">Enviado pelo cliente</Badge>
+                  ) : null}
                 </div>
                 <Button asChild variant="ghost" size="icon">
                   <a

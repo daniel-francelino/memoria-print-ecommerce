@@ -461,7 +461,7 @@ export const listOrderReferenceLinks = createServerFn({ method: "GET" })
 
     const { data: rows, error } = await caller.supabase
       .from("order_reference_links")
-      .select("id, title, url, note, created_at")
+      .select("id, title, url, note, created_at, source")
       .eq("order_id", data.orderId)
       .order("created_at");
     if (error) return fail(error, "Não foi possível carregar os links.");
@@ -473,6 +473,7 @@ export const listOrderReferenceLinks = createServerFn({ method: "GET" })
         url: row["url"] as string,
         note: row["note"] as string | null,
         createdAt: row["created_at"] as string,
+        source: row["source"] as "team" | "customer",
       })),
     };
   });

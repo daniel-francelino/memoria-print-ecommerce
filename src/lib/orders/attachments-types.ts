@@ -37,4 +37,6 @@ export type OrderReferenceLink = {
   url: string;
   note: string | null;
   createdAt: string;
+  /** Who added it: the team, or the customer from the tracking page. */
+  source: "team" | "customer";
 };
