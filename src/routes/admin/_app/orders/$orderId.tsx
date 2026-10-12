@@ -1,4 +1,4 @@
-import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
+import { Link, createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import {
   ClipboardList,
   FileDown,
@@ -55,6 +55,12 @@ import {
 
 export const Route = createFileRoute("/admin/_app/orders/$orderId")({
   head: adminHead("Encomenda"),
+  // The tab open: the notifications of the customer send people straight to "cliente".
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { aba?: "cliente" | "gestao" | undefined } => ({
+    aba: search["aba"] === "cliente" || search["aba"] === "gestao" ? search["aba"] : undefined,
+  }),
   beforeLoad: ({ context }) => requireAction(context, "orders.view"),
   loader: async ({ params }) => ({
     order: await getOrder({ data: { id: params.orderId } }),
@@ -68,6 +74,8 @@ export const Route = createFileRoute("/admin/_app/orders/$orderId")({
 function OrderPage() {
   const { order: result, assignees: assigneesResult, receivable } = Route.useLoaderData();
   const auth = useAuth();
+  const { aba } = Route.useSearch();
+  const navigate = useNavigate({ from: Route.fullPath });
   const [sharing, setSharing] = useState(false);
   const unread = useOrderChatUnread(
     result.ok ? result.order.id : "",
@@ -153,18 +161,27 @@ function OrderPage() {
         </section>
       ) : null}
 
-      <Tabs defaultValue="order" className="space-y-4">
+      <Tabs
+        value={aba ?? "order"}
+        onValueChange={(next) =>
+          void navigate({
+            search: { aba: next === "cliente" || next === "gestao" ? next : undefined },
+            replace: true,
+          })
+        }
+        className="space-y-4"
+      >
         <TabsList className="w-full sm:w-auto">
           <TabsTrigger value="order" className="flex-1 gap-2 sm:flex-none">
             <ClipboardList className="size-4" aria-hidden="true" />
             Encomenda
           </TabsTrigger>
-          <TabsTrigger value="customer" className="flex-1 gap-2 sm:flex-none">
+          <TabsTrigger value="cliente" className="flex-1 gap-2 sm:flex-none">
             <MessageCircle className="size-4" aria-hidden="true" />
             Cliente
             {unread > 0 ? <Badge aria-label={`${unread} mensagens novas`}>{unread}</Badge> : null}
           </TabsTrigger>
-          <TabsTrigger value="management" className="flex-1 gap-2 sm:flex-none">
+          <TabsTrigger value="gestao" className="flex-1 gap-2 sm:flex-none">
             <Settings2 className="size-4" aria-hidden="true" />
             Gestão
           </TabsTrigger>
@@ -201,14 +218,14 @@ function OrderPage() {
         </TabsContent>
 
         {/* Everything about the customer: the quote, the conversation and their references. */}
-        <TabsContent value="customer" className="mt-0 space-y-6">
+        <TabsContent value="cliente" className="mt-0 space-y-6">
           <OrderQuotePanel order={order} />
           <OrderChatPanel order={order} />
           <OrderReferencesPanel order={order} />
         </TabsContent>
 
         {/* The back office: tasks, money, materials and what happened to the order. */}
-        <TabsContent value="management" className="mt-0 space-y-6">
+        <TabsContent value="gestao" className="mt-0 space-y-6">
           {!isDraft ? <TasksPanel order={order} assignees={assignees} /> : null}
           {!isDraft && account ? (
             <ReceivablePanel receivable={account} title={order.number} />

@@ -17,6 +17,13 @@ import { isUnread } from "./types";
 
 export const notificationsKey = ["notifications"] as const;
 
+/** What the customer does on the order page: the notification takes the team to the tab about them. */
+const customerKinds = new Set([
+  "order.customer_message",
+  "order.customer_response",
+  "order.customer_upload",
+]);
+
 /**
  * Unread count and latest notifications. Kept fresh by Supabase Realtime (changes to the
  * user's own rows, filtered by RLS), with a slow poll as a fallback for dropped sockets.
@@ -98,7 +105,9 @@ export const useNotificationActions = () => {
   const open = useCallback(
     async (item: NotificationItem) => {
       if (isUnread(item)) await read([item.id]);
-      if (item.link) router.history.push(item.link);
+      if (item.link) {
+        router.history.push(customerKinds.has(item.kind) ? `${item.link}?aba=cliente` : item.link);
+      }
     },
     [read, router],
   );

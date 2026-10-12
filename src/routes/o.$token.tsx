@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { ClipboardList, MessageCircle, Package, Truck, TriangleAlert, Wallet } from "lucide-react";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 
 import logoMemoria from "@/assets/logo-memoria-transparent.png";
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
@@ -13,6 +13,7 @@ import { PortalReferencesBlock } from "@/components/orders/portal-references";
 import { PortalQuoteBlock } from "@/components/orders/portal-quote";
 import { stepIcon } from "@/components/orders/portal-step-icons";
 import { PortalTimeline } from "@/components/orders/portal-timeline";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -149,6 +150,9 @@ function overallPhase(order: PortalOrder) {
 }
 
 function OrderContent({ order, token }: { order: PortalOrder; token: string }) {
+  const [tab, setTab] = useState("order");
+  // Answers of the team not read yet: the tab of the conversation shows how many.
+  const [unread, setUnread] = useState(0);
   const cancelled = order.status === OrderStatus.Cancelled;
   const draft = order.status === OrderStatus.Draft;
   const phase = overallPhase(order);
@@ -185,7 +189,7 @@ function OrderContent({ order, token }: { order: PortalOrder; token: string }) {
         </p>
       ) : null}
 
-      <Tabs defaultValue="order" className="space-y-4">
+      <Tabs value={tab} onValueChange={setTab} className="space-y-4">
         <TabsList className="w-full sm:w-auto">
           <TabsTrigger value="order" className="flex-1 gap-2 sm:flex-none">
             <ClipboardList className="size-4" aria-hidden="true" />
@@ -194,6 +198,7 @@ function OrderContent({ order, token }: { order: PortalOrder; token: string }) {
           <TabsTrigger value="chat" className="flex-1 gap-2 sm:flex-none">
             <MessageCircle className="size-4" aria-hidden="true" />
             Conversa
+            {unread > 0 ? <Badge aria-label={`${unread} mensagens novas`}>{unread}</Badge> : null}
           </TabsTrigger>
         </TabsList>
 
@@ -281,7 +286,7 @@ function OrderContent({ order, token }: { order: PortalOrder; token: string }) {
         </TabsContent>
 
         <TabsContent value="chat" forceMount className="mt-0 data-[state=inactive]:hidden">
-          <PortalChat token={token} />
+          <PortalChat token={token} active={tab === "chat"} onUnreadChange={setUnread} />
         </TabsContent>
       </Tabs>
 

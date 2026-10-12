@@ -27,6 +27,23 @@ type Pending = { id: number; body: string; status: "sending" | "failed"; error?:
 
 const isVisible = () => document.visibilityState === "visible";
 
+/** The last message the customer read, kept on their device so a reload does not make it all new again. */
+const readKey = (token: string) => `memoria-print:chat-read:${token.slice(0, 16)}`;
+const readStored = (token: string) => {
+  try {
+    return Number(window.localStorage.getItem(readKey(token)) ?? 0) || 0;
+  } catch {
+    return 0;
+  }
+};
+const storeRead = (token: string, number: number) => {
+  try {
+    window.localStorage.setItem(readKey(token), String(number));
+  } catch {
+    // Private mode: the answers simply show as new again next time.
+  }
+};
+
 /** Messages by number, oldest first, without repeats. */
 const merge = (current: PortalChatMessage[], incoming: PortalChatMessage[]) => {
   const byNumber = new Map(current.map((message) => [message.number, message]));
@@ -39,7 +56,17 @@ const merge = (current: PortalChatMessage[], incoming: PortalChatMessage[]) => {
  * while the page is open (slower in the background), keeps what the person typed when sending
  * fails, and shows "(1)" in the tab title for an answer that arrived while they were elsewhere.
  */
-export function PortalChat({ token }: { token: string }) {
+export function PortalChat({
+  token,
+  active,
+  onUnreadChange,
+}: {
+  token: string;
+  /** The conversation is the tab in view: only then are the answers taken as read. */
+  active: boolean;
+  /** Answers of the team not seen yet, for the tab to show. */
+  onUnreadChange?: (count: number) => void;
+}) {
   const [messages, setMessages] = useState<PortalChatMessage[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [failedLoad, setFailedLoad] = useState(false);
@@ -52,7 +79,9 @@ export function PortalChat({ token }: { token: string }) {
 
   const [serviceHours, setServiceHours] = useState("");
   const lastNumber = useRef(0);
-  const readUpTo = useRef(0);
+  const readUpTo = useRef(readStored(token));
+  const [readNumber, setReadNumber] = useState(() => readStored(token));
+  const activeRef = useRef(active);
   const pendingId = useRef(1);
   const listRef = useRef<HTMLDivElement>(null);
   const baseTitle = useRef("");
@@ -73,8 +102,10 @@ export function PortalChat({ token }: { token: string }) {
   /** Tells the team the customer has seen everything so far (only while the tab is in view). */
   const markRead = useCallback(
     (upTo: number) => {
-      if (upTo <= readUpTo.current || !isVisible()) return;
+      if (upTo <= readUpTo.current || !isVisible() || !activeRef.current) return;
       readUpTo.current = upTo;
+      setReadNumber(upTo);
+      storeRead(token, upTo);
       void markPortalChatRead({ data: { token, number: upTo } }).catch(() => undefined);
     },
     [token],
@@ -117,11 +148,21 @@ export function PortalChat({ token }: { token: string }) {
       if (mode !== "older" && newest > lastNumber.current) lastNumber.current = newest;
       setMessages((current) => merge(current, incoming));
 
-      if (mode === "poll" && fromTeam && !isVisible()) setAway((count) => count + 1);
+      if (mode === "poll" && fromTeam && (!isVisible() || !activeRef.current)) {
+        setAway((count) => count + 1);
+      }
       if (mode !== "older") markRead(lastNumber.current);
     },
     [token, markRead],
   );
+
+  // Answers of the team after the last one the customer read.
+  const unread = messages.filter(
+    (message) => message.author === ChatAuthor.Team && message.number > readNumber,
+  ).length;
+  useEffect(() => {
+    onUnreadChange?.(unread);
+  }, [unread, onUnreadChange]);
 
   const messagesRef = useRef<PortalChatMessage[]>([]);
   useEffect(() => {
@@ -144,6 +185,14 @@ export function PortalChat({ token }: { token: string }) {
     timer = setTimeout(tick, isVisible() ? FAST_MS : SLOW_MS);
     return () => clearTimeout(timer);
   }, [loaded, load]);
+
+  // Opening the conversation tab: what arrived meanwhile is read now.
+  useEffect(() => {
+    activeRef.current = active;
+    if (!active) return;
+    setAway(0);
+    markRead(lastNumber.current);
+  }, [active, markRead]);
 
   // Coming back to the tab: read what arrived and clear the "(1)".
   useEffect(() => {
@@ -191,6 +240,8 @@ export function PortalChat({ token }: { token: string }) {
         setMessages((current) => merge(current, [result.message]));
         lastNumber.current = Math.max(lastNumber.current, result.message.number);
         readUpTo.current = Math.max(readUpTo.current, result.message.number);
+        setReadNumber(readUpTo.current);
+        storeRead(token, readUpTo.current);
         return;
       }
       const reason = result

@@ -2,8 +2,11 @@ import {
   Archive,
   Bell,
   CalendarClock,
+  CheckCircle2,
   Clock,
   CreditCard,
+  ImagePlus,
+  MessageCircle,
   Package,
   Truck,
   UserPlus,
@@ -31,6 +34,13 @@ const icons: Record<string, ComponentType<{ className?: string }>> = {
   calendar: Clock,
 };
 
+/** What the customer does on the order page has its own icon, ahead of the one of the module. */
+const kindIcons: Record<string, ComponentType<{ className?: string }>> = {
+  "order.customer_message": MessageCircle,
+  "order.customer_response": CheckCircle2,
+  "order.customer_upload": ImagePlus,
+};
+
 const severityColor: Record<NotificationSeverity, string> = {
   [NotificationSeverity.Info]: "text-azul",
   [NotificationSeverity.Warning]: "text-amarelo",
@@ -49,7 +59,7 @@ export function NotificationRow({
   onSnooze: (id: string, until: "tomorrow" | "week") => void;
 }) {
   const unread = isUnread(item);
-  const Icon = icons[item.kind.split(".")[0] ?? ""] ?? Bell;
+  const Icon = kindIcons[item.kind] ?? icons[item.kind.split(".")[0] ?? ""] ?? Bell;
   const snoozed = item.snoozedUntil && new Date(item.snoozedUntil).getTime() > Date.now();
 
   return (
