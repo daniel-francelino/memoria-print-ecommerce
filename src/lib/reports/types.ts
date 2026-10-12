@@ -1,3 +1,4 @@
+import type { Offer } from "@/lib/catalog/types";
 import type { ValueOf } from "@/lib/enums";
 
 export const Bucket = {
@@ -18,7 +19,7 @@ export type ReportFilters = {
   from: string;
   to: string;
   channel?: string | undefined;
-  offer?: "authorial" | "custom" | undefined;
+  offer?: Offer | undefined;
   categoryId?: string | undefined;
   collectionId?: string | undefined;
   productId?: string | undefined;

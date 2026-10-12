@@ -1,3 +1,4 @@
+import type { Offer } from "@/lib/catalog/types";
 import { LANGUAGE_LABELS, SUPPORTED_LANGUAGES, type Language } from "@/lib/language";
 
 export { SUPPORTED_LANGUAGES, type Language };
@@ -238,7 +239,7 @@ export type PublishedSite = {
     products: {
       id: string;
       artCode: string;
-      offer: "authorial" | "custom";
+      offer: Offer;
       /** Only when the collection is on the site too. */
       collectionId: string | null;
       featured: boolean;
@@ -311,7 +312,7 @@ export type ShowcaseProductRow = {
   name: string;
   artCode: string;
   status: "draft" | "active" | "archived";
-  offer: "authorial" | "custom";
+  offer: Offer;
   categoryName: string;
   collectionId: string | null;
   collectionName: string | null;

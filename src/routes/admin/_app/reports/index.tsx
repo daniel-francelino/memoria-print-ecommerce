@@ -1,3 +1,4 @@
+import { Offer } from "@/lib/catalog/types";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 
 import { PageHeader } from "@/components/admin/page-header";
@@ -19,7 +20,7 @@ type Search = {
   from: string;
   to: string;
   channel?: string | undefined;
-  offer?: "authorial" | "custom" | undefined;
+  offer?: Offer | undefined;
   category?: string | undefined;
   collection?: string | undefined;
   product?: string | undefined;
@@ -36,8 +37,7 @@ export const Route = createFileRoute("/admin/_app/reports/")({
   // Filters live in the URL: a report can be shared and survives a refresh.
   validateSearch: (search: Record<string, unknown>): Search => {
     const month = presets[0]!.range(todayLisbon());
-    const offer =
-      search["offer"] === "authorial" || search["offer"] === "custom" ? search["offer"] : undefined;
+    const offer = Object.values(Offer).find((value) => value === search["offer"]);
     return {
       area: AREAS.includes(search["area"] as Area) ? (search["area"] as Area) : "overview",
       from: isDate(search["from"]) ? search["from"] : month.from,

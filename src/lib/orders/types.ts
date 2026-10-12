@@ -1,3 +1,4 @@
+import type { Offer } from "@/lib/catalog/types";
 import type { ValueOf } from "@/lib/enums";
 
 export const OrderStatus = {
@@ -104,7 +105,7 @@ export type OrderLine = {
   sku: string;
   productName: string;
   description: string;
-  offer: "authorial" | "custom";
+  offer: Offer;
   supply: "stock" | "made_to_order";
   leadTimeDays: number | null;
   unitPriceCents: number;
@@ -208,7 +209,7 @@ export type VariantChoice = {
   label: string;
   priceCents: number;
   supply: "stock" | "made_to_order";
-  offer: "authorial" | "custom";
+  offer: Offer;
   /** Stock available for lines supplied from stock; `null` when the user cannot see stock. */
   available: number | null;
 };

@@ -1,3 +1,4 @@
+import type { Offer } from "@/lib/catalog/types";
 import type { ValueOf } from "@/lib/enums";
 
 export const PosSessionStatus = {
@@ -67,7 +68,7 @@ export type PosVariant = {
   productId: string;
   /** Only on "Sob encomenda" lines, which may be made to order and cannot be sold directly. */
   supply?: "stock" | "made_to_order";
-  offer?: "authorial" | "custom";
+  offer?: Offer;
 };
 
 /** The menu of the sell screen: categories first, then the collections inside the chosen one. */

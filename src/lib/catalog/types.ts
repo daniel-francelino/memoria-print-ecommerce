@@ -20,6 +20,7 @@ export type ProductStatus = ValueOf<typeof ProductStatus>;
 export const Offer = {
   Authorial: "authorial",
   Custom: "custom",
+  Resale: "resale",
 } as const;
 export type Offer = ValueOf<typeof Offer>;
 export const Supply = {
@@ -45,6 +46,7 @@ export const productStatusLabels: Record<ProductStatus, string> = {
 export const offerLabels: Record<Offer, string> = {
   [Offer.Authorial]: "Autoral",
   [Offer.Custom]: "Personalizada",
+  [Offer.Resale]: "Revenda",
 };
 export const supplyLabels: Record<Supply, string> = {
   [Supply.Stock]: "Em estoque",

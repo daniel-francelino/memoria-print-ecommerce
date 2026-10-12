@@ -77,7 +77,7 @@ import { PaymentMethod } from "@/lib/payments/types";
 /** `supply` and `offer` only come from the order search: made-to-order lines cannot be sold directly. */
 type GridVariant = SaleVariant & {
   supply?: "stock" | "made_to_order";
-  offer?: "authorial" | "custom";
+  offer?: Offer;
 };
 type CartLine = GridVariant & { quantity: number; price: string };
 type Draft = {

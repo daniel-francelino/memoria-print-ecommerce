@@ -1,3 +1,4 @@
+import type { Offer } from "@/lib/catalog/types";
 import { centsToEurosInput, parseEurosToCents } from "@/lib/format";
 import type { OrderDetail, VariantChoice } from "@/lib/orders/types";
 
@@ -8,7 +9,7 @@ export type EditorLine = {
   sku: string;
   title: string;
   supply: "stock" | "made_to_order";
-  offer: "authorial" | "custom";
+  offer: Offer;
   available: number | null;
   referenceCents: number;
   quantity: string;

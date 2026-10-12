@@ -1,3 +1,4 @@
+import type { Offer } from "@/lib/catalog/types";
 import { createServerFn } from "@tanstack/react-start";
 
 import { focusIds } from "@/lib/dashboard/focus";
@@ -81,7 +82,7 @@ const toLine = (row: Record<string, unknown>): OrderLine => ({
   sku: row["sku"] as string,
   productName: row["product_name"] as string,
   description: row["description"] as string,
-  offer: row["offer"] as "authorial" | "custom",
+  offer: row["offer"] as Offer,
   supply: row["supply"] as "stock" | "made_to_order",
   leadTimeDays: row["lead_time_days"] as number | null,
   unitPriceCents: row["unit_price_cents"] as number,
@@ -333,7 +334,7 @@ export const searchOrderVariants = createServerFn({ method: "GET" })
         label: row["label"] as string,
         priceCents: row["price_cents"] as number,
         supply: row["supply"] as "stock" | "made_to_order",
-        offer: row["offer"] as "authorial" | "custom",
+        offer: row["offer"] as Offer,
         available: row["available"] === null ? null : Number(row["available"]),
       })),
     };

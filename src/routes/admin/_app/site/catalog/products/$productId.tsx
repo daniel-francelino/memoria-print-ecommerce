@@ -59,6 +59,7 @@ const statusLabels: Record<ShowcaseProduct["status"], string> = {
 const offerLabels: Record<ShowcaseProduct["offer"], string> = {
   authorial: "Autoral",
   custom: "Personalizado",
+  resale: "Revenda",
 };
 
 const formSchema = saveProductListingSchema.omit({ productId: true, version: true });

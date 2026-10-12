@@ -1,3 +1,4 @@
+import type { Offer } from "@/lib/catalog/types";
 import type { ValueOf } from "@/lib/enums";
 
 export const SaleStatus = {
@@ -35,7 +36,7 @@ export type SaleCatalogVariant = Omit<SaleVariant, "available"> & {
   available: number | null;
   /** Only in the order catalog: how the variation is supplied, and its offer. */
   supply?: "stock" | "made_to_order";
-  offer?: "authorial" | "custom";
+  offer?: Offer;
   productId: string;
   categoryId: string;
   categoryName: string;

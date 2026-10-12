@@ -47,7 +47,7 @@ export type OrderCartLine = {
   quantity: number;
   priceCents: number;
   price: string;
-  offer: "authorial" | "custom";
+  offer: Offer;
 };
 
 /** The cart-level discount spread over the lines, to the cent (the same rule as direct sales). */

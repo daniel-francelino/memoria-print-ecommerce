@@ -1,3 +1,4 @@
+import type { Offer } from "@/lib/catalog/types";
 import type { SaleCatalogVariant, SaleVariantOption } from "./types";
 
 /** A row of `search_sale_variants` / `search_fair_variants`. */
@@ -11,7 +12,7 @@ export const toSaleCatalogVariant = (row: Record<string, unknown>): SaleCatalogV
   available:
     row["available"] === null || row["available"] === undefined ? null : Number(row["available"]),
   ...(row["supply"] ? { supply: row["supply"] as "stock" | "made_to_order" } : {}),
-  ...(row["offer"] ? { offer: row["offer"] as "authorial" | "custom" } : {}),
+  ...(row["offer"] ? { offer: row["offer"] as Offer } : {}),
   categoryId: row["category_id"] as string,
   categoryName: row["category_name"] as string,
   collectionId: (row["collection_id"] as string | null) ?? null,

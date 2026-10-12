@@ -245,7 +245,7 @@ export const listShowcaseProductsSchema = z.object({
   search: z.string().trim().max(80).optional(),
   /** A collection id, or "none" for products without a collection. */
   collection: z.union([id, z.literal("none")]).optional(),
-  offer: z.enum(["authorial", "custom"]).optional(),
+  offer: z.enum(["authorial", "custom", "resale"]).optional(),
   state: z.enum(SHOWCASE_STATES).default("all"),
   page: z.number().int().min(1).default(1),
   pageSize: z.number().int().min(1).max(100).default(20),
@@ -276,7 +276,7 @@ export const publishedShowcaseSchema = z.object({
     z.object({
       id,
       artCode: z.string(),
-      offer: z.enum(["authorial", "custom"]),
+      offer: z.enum(["authorial", "custom", "resale"]),
       collectionId: id.nullable(),
       featured: z.boolean(),
       sortOrder: z.number(),

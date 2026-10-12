@@ -1,3 +1,4 @@
+import { Offer } from "@/lib/catalog/types";
 import { keepPreviousData, useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Layers, Package, Pencil, Search, SearchX } from "lucide-react";
@@ -46,7 +47,7 @@ type Search = {
   tab?: CatalogTab | undefined;
   q?: string | undefined;
   collection?: string | undefined;
-  offer?: "authorial" | "custom" | undefined;
+  offer?: Offer | undefined;
   state?: ShowcaseState | undefined;
   page?: number | undefined;
 };
@@ -61,10 +62,7 @@ export const Route = createFileRoute("/admin/_app/site/catalog/")({
       tab: search["tab"] === "products" ? "products" : undefined,
       q: text(search["q"]),
       collection: text(search["collection"]),
-      offer:
-        search["offer"] === "authorial" || search["offer"] === "custom"
-          ? search["offer"]
-          : undefined,
+      offer: Object.values(Offer).find((value) => value === search["offer"]),
       state: SHOWCASE_STATES.find((item) => item !== "all" && item === search["state"]),
       page: Number.isInteger(page) && page > 1 ? page : undefined,
     };
@@ -326,6 +324,7 @@ function ProductsTab({ collections }: { collections: ShowcaseCollection[] }) {
             { value: ALL, label: "Todas" },
             { value: "authorial", label: "Autoral" },
             { value: "custom", label: "Personalizado" },
+            { value: "resale", label: "Revenda" },
           ]}
         />
         <SelectField

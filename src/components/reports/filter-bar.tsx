@@ -1,3 +1,4 @@
+import type { Offer } from "@/lib/catalog/types";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
@@ -100,13 +101,12 @@ export function ReportFilterBar({
               id="rep-offer"
               label="Oferta"
               value={value.offer ?? ALL}
-              onValueChange={(next) =>
-                set({ offer: next === ALL ? undefined : (next as "authorial" | "custom") })
-              }
+              onValueChange={(next) => set({ offer: next === ALL ? undefined : (next as Offer) })}
               options={[
                 { value: ALL, label: "Autoral e personalizada" },
                 { value: "authorial", label: "Autoral" },
                 { value: "custom", label: "Personalizada" },
+                { value: "resale", label: "Revenda" },
               ]}
             />
             <SelectField

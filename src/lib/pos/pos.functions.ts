@@ -1,3 +1,4 @@
+import type { Offer } from "@/lib/catalog/types";
 import { createServerFn } from "@tanstack/react-start";
 
 import { requireActionServer } from "@/lib/auth/server-guards";
@@ -264,7 +265,7 @@ export const searchPosVariants = createServerFn({ method: "GET" })
         ...(data.orders
           ? {
               supply: row["supply"] as "stock" | "made_to_order",
-              offer: row["offer"] as "authorial" | "custom",
+              offer: row["offer"] as Offer,
             }
           : {}),
       })),
