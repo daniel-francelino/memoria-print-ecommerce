@@ -43,7 +43,10 @@ const validate = (file: File) => {
  * the server verifies the real content before the file is attached. Failed files can be retried on
  * their own; files that succeeded are never uploaded again.
  */
-export const useOrderAttachmentUpload = (orderId: string) => {
+export const useOrderAttachmentUpload = (
+  orderId: string,
+  purpose: "reference" | "art" = "reference",
+) => {
   const [items, setItems] = useState<OrderUploadItem[]>([]);
   const nextId = useRef(1);
   const running = useRef(false);
@@ -96,7 +99,7 @@ export const useOrderAttachmentUpload = (orderId: string) => {
         }
 
         const confirmed = await confirmOrderAttachment({
-          data: { sessionId: ticket.sessionId, ...(note ? { note } : {}) },
+          data: { sessionId: ticket.sessionId, purpose, ...(note ? { note } : {}) },
         });
         if (!confirmed.ok) throw new Error(confirmed.message);
         patch(item.id, { status: "done", error: null });
@@ -133,6 +136,7 @@ export const useOrderAttachmentUpload = (orderId: string) => {
           data: {
             orderId,
             itemId,
+            purpose,
             files: queued.map((item) => ({
               name: item.file.name,
               mime: item.file.type as MediaMime,
@@ -167,7 +171,7 @@ export const useOrderAttachmentUpload = (orderId: string) => {
       }
       return done;
     },
-    [orderId, patch, uploadOne],
+    [orderId, patch, purpose, uploadOne],
   );
 
   /** Puts the failed files back in the queue (never the ones that already succeeded). */

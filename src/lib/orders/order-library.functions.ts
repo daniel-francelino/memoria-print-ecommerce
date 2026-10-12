@@ -48,6 +48,7 @@ export const listOrderLibrary = createServerFn({ method: "GET" })
         { count: "exact" },
       )
       .eq("status", "active")
+      .eq("purpose", "reference")
       .order("created_at", { ascending: false })
       .order("id")
       .range(from, to);

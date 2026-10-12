@@ -7,6 +7,7 @@ import { RecordUnavailable } from "@/components/admin/record-unavailable";
 import { PageSkeleton } from "@/components/admin/skeletons";
 import { ConsumeMaterialDialog } from "@/components/costs/consume-dialog";
 import { OrderEditor } from "@/components/orders/order-editor";
+import { OrderArtPanel } from "@/components/orders/order-art-panel";
 import { OrderChatPanel } from "@/components/orders/order-chat-panel";
 import { OrderPortalDialog } from "@/components/orders/order-portal-dialog";
 import { OrderQuotePanel } from "@/components/orders/order-quote-panel";
@@ -133,6 +134,7 @@ function OrderPage() {
       ) : (
         <>
           <OrderLines order={order} />
+          <OrderArtPanel order={order} />
           <FulfillmentPanel order={order} />
           <TasksPanel order={order} assignees={assignees} />
           {account ? <ReceivablePanel receivable={account} title={order.number} /> : null}

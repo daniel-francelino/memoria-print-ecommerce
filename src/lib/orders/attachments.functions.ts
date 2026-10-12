@@ -56,6 +56,7 @@ export const listOrderAttachments = createServerFn({ method: "GET" })
       .select(COLUMNS)
       .eq("order_id", data.orderId)
       .eq("status", "active")
+      .eq("purpose", "reference")
       .order("created_at");
     if (error) return fail(error, "Não foi possível carregar as referências.");
 
@@ -137,7 +138,19 @@ export const createOrderAttachmentUploads = createServerFn({ method: "POST" })
     if (order["status"] === "completed" || order["status"] === "cancelled") {
       return { ok: false, message: "Esta encomenda já está concluída ou cancelada." };
     }
-    if (data.itemId && order["status"] === "draft") {
+    const art = data.purpose === "art";
+    if (art) {
+      if (!data.itemId || data.files.length !== 1) {
+        return { ok: false, message: "A arte é um arquivo por versão, de um item da encomenda." };
+      }
+      if (!["confirmed", "in_progress", "ready"].includes(String(order["status"]))) {
+        return {
+          ok: false,
+          message: "A arte só pode ser enviada em uma encomenda confirmada e em andamento.",
+        };
+      }
+    }
+    if (!art && data.itemId && order["status"] === "draft") {
       return {
         ok: false,
         message:
@@ -158,8 +171,9 @@ export const createOrderAttachmentUploads = createServerFn({ method: "POST" })
       .from("order_attachments")
       .select("id", { count: "exact", head: true })
       .eq("order_id", data.orderId)
-      .eq("status", "active");
-    if ((active ?? 0) + data.files.length > MAX_ORDER_ATTACHMENTS) {
+      .eq("status", "active")
+      .eq("purpose", "reference");
+    if (!art && (active ?? 0) + data.files.length > MAX_ORDER_ATTACHMENTS) {
       return {
         ok: false,
         message: `Uma encomenda guarda até ${MAX_ORDER_ATTACHMENTS} arquivos de referência.`,
@@ -202,6 +216,7 @@ export const createOrderAttachmentUploads = createServerFn({ method: "POST" })
         .insert({
           order_id: data.orderId,
           item_id: data.itemId,
+          purpose: art ? "art" : "reference",
           storage_key: keys.original,
           thumb_key: keys.thumb,
           display_key: keys.display,
@@ -335,16 +350,22 @@ export const confirmOrderAttachment = createServerFn({ method: "POST" })
         height = image.height;
       }
 
-      const { data: outcome, error } = await caller.supabase.rpc("finalize_order_attachment", {
+      const file = {
         p_session: data.sessionId,
-        p_title: data.title ?? null,
-        p_note: data.note ?? null,
         p_checksum: await sha256(buffer),
         p_size: blob.size,
         p_width: width,
         p_height: height,
         p_extra_bytes: extraBytes,
-      });
+      };
+      const { data: outcome, error } =
+        data.purpose === "art"
+          ? await caller.supabase.rpc("finalize_order_art", file)
+          : await caller.supabase.rpc("finalize_order_attachment", {
+              ...file,
+              p_title: data.title ?? null,
+              p_note: data.note ?? null,
+            });
       if (error) {
         // The file was valid but cannot be attached (full order, closed order): free the objects.
         await discard(caller, target, "");
@@ -354,16 +375,22 @@ export const confirmOrderAttachment = createServerFn({ method: "POST" })
     }
 
     // Already confirmed: return the same outcome.
-    const { data: outcome, error } = await caller.supabase.rpc("finalize_order_attachment", {
+    const again = {
       p_session: data.sessionId,
-      p_title: null,
-      p_note: null,
       p_checksum: "",
       p_size: 1,
       p_width: null,
       p_height: null,
       p_extra_bytes: 0,
-    });
+    };
+    const { data: outcome, error } =
+      data.purpose === "art"
+        ? await caller.supabase.rpc("finalize_order_art", again)
+        : await caller.supabase.rpc("finalize_order_attachment", {
+            ...again,
+            p_title: null,
+            p_note: null,
+          });
     if (error) return fail(error, "Não foi possível concluir o upload.");
     return { ok: true, ...(outcome as OrderAttachmentOutcome) };
   });
