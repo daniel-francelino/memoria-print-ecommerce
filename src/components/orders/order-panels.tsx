@@ -258,6 +258,7 @@ export function FulfillmentPanel({ order }: { order: OrderDetail }) {
   const [tracking, setTracking] = useState("");
   const [quantities, setQuantities] = useState<Record<string, string>>({});
   const [attempt, setAttempt] = useState(() => crypto.randomUUID());
+  const [open, setOpen] = useState(false);
   const thumbs = useVariantThumbs(order.lines.map((line) => line.variantId));
 
   const deliverable = order.lines
@@ -288,81 +289,21 @@ export function FulfillmentPanel({ order }: { order: OrderDetail }) {
       setAttempt(crypto.randomUUID());
       setQuantities({});
       setTracking("");
+      setOpen(false);
     }
   }
 
   return (
     <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
-      <PanelTitle icon={Truck}>Entregas</PanelTitle>
-
-      {canDeliver && deliverable.length > 0 ? (
-        <div className="space-y-3">
-          <ul className="space-y-3">
-            {deliverable.map(({ line, ready }) => (
-              <li
-                key={line.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-background p-3"
-              >
-                <div className="flex min-w-0 items-start gap-3">
-                  <ZoomableThumb
-                    url={thumbs[line.variantId]}
-                    title={`${line.productName} · ${line.description}`}
-                    className="size-14 rounded-lg"
-                  />
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium text-foreground">
-                      {line.productName} · {line.description}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {line.sku} · pronto para entregar: {ready}
-                    </p>
-                  </div>
-                </div>
-                <div className="w-28">
-                  <NumberField
-                    id={`fulfil-qty-${line.id}`}
-                    label="Quantidade"
-                    value={quantities[line.id] ?? String(ready)}
-                    onValueChange={(value) =>
-                      setQuantities((current) => ({
-                        ...current,
-                        [line.id]: value.replace(/\D/g, ""),
-                      }))
-                    }
-                  />
-                </div>
-              </li>
-            ))}
-          </ul>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <SelectField
-              id="fulfil-method"
-              label="Forma"
-              value={method}
-              onValueChange={(value) => setMethod(value as typeof method)}
-              options={(
-                Object.keys(deliveryMethodLabels) as (keyof typeof deliveryMethodLabels)[]
-              ).map((key) => ({ value: key, label: deliveryMethodLabels[key] }))}
-            />
-            {method === DeliveryMethod.Shipping ? (
-              <TextField
-                id="fulfil-tracking"
-                label="Código de seguimento"
-                maxLength={120}
-                value={tracking}
-                onValueChange={setTracking}
-              />
-            ) : null}
-          </div>
-          <Button type="button" disabled={busy} onClick={() => void submit()}>
-            {busy
-              ? "Registrando…"
-              : method === DeliveryMethod.Pickup
-                ? "Registrar entrega"
-                : "Registrar envio"}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <PanelTitle icon={Truck}>Entregas</PanelTitle>
+        {canDeliver && deliverable.length > 0 ? (
+          <Button type="button" size="sm" onClick={() => setOpen(true)}>
+            <Plus aria-hidden="true" />
+            Registrar entrega
           </Button>
-        </div>
-      ) : null}
+        ) : null}
+      </div>
 
       {order.fulfillments.length === 0 ? (
         <EmptyState
@@ -418,6 +359,100 @@ export function FulfillmentPanel({ order }: { order: OrderDetail }) {
           ))}
         </ul>
       )}
+
+      <Dialog open={open} onOpenChange={(next) => !busy && setOpen(next)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Truck className="size-5 text-muted-foreground" aria-hidden="true" />
+              Registrar entrega
+            </DialogTitle>
+            <DialogDescription>
+              Confirme a quantidade de cada item que sai agora e a forma de entrega.
+            </DialogDescription>
+          </DialogHeader>
+          <form
+            id="fulfil-form"
+            className="max-h-[60vh] space-y-4 overflow-y-auto"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void submit();
+            }}
+          >
+            <ul className="space-y-3">
+              {deliverable.map(({ line, ready }) => (
+                <li
+                  key={line.id}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-background p-3"
+                >
+                  <div className="flex min-w-0 items-start gap-3">
+                    <ZoomableThumb
+                      url={thumbs[line.variantId]}
+                      title={`${line.productName} · ${line.description}`}
+                      className="size-14 rounded-lg"
+                    />
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-foreground">
+                        {line.productName} · {line.description}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {line.sku} · pronto para entregar: {ready}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="w-28">
+                    <NumberField
+                      id={`fulfil-qty-${line.id}`}
+                      label="Quantidade"
+                      value={quantities[line.id] ?? String(ready)}
+                      onValueChange={(value) =>
+                        setQuantities((current) => ({
+                          ...current,
+                          [line.id]: value.replace(/\D/g, ""),
+                        }))
+                      }
+                    />
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <SelectField
+                id="fulfil-method"
+                label="Forma"
+                value={method}
+                onValueChange={(value) => setMethod(value as typeof method)}
+                options={(
+                  Object.keys(deliveryMethodLabels) as (keyof typeof deliveryMethodLabels)[]
+                ).map((key) => ({ value: key, label: deliveryMethodLabels[key] }))}
+              />
+              {method === DeliveryMethod.Shipping ? (
+                <TextField
+                  id="fulfil-tracking"
+                  label="Código de seguimento"
+                  maxLength={120}
+                  value={tracking}
+                  onValueChange={setTracking}
+                />
+              ) : null}
+            </div>
+          </form>
+          <DialogFooter>
+            <Button type="button" variant="outline" disabled={busy} onClick={() => setOpen(false)}>
+              <ArrowLeft aria-hidden="true" />
+              Voltar
+            </Button>
+            <Button type="submit" form="fulfil-form" disabled={busy}>
+              <Truck aria-hidden="true" />
+              {busy
+                ? "Registrando…"
+                : method === DeliveryMethod.Pickup
+                  ? "Registrar entrega"
+                  : "Registrar envio"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }
