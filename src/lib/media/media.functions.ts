@@ -126,7 +126,24 @@ export const auditStorage = createServerFn({ method: "POST" }).handler(
         .order("id")
         .range(from, to),
     );
-    if (!versions || !sessions)
+    // Reference files of orders live in the same bucket, under `orders/`.
+    const orderFiles = await allRows<Record<string, unknown>>((from, to) =>
+      caller.supabase
+        .from("order_attachments")
+        .select("id, storage_key, thumb_key, display_key, size_bytes, extra_bytes")
+        .order("id")
+        .range(from, to),
+    );
+    const orderSessions = await allRows<Record<string, unknown>>((from, to) =>
+      caller.supabase
+        .from("order_attachment_uploads")
+        .select("id, storage_key, thumb_key, display_key")
+        .eq("status", "pending")
+        .gt("expires_at", new Date().toISOString())
+        .order("id")
+        .range(from, to),
+    );
+    if (!versions || !sessions || !orderFiles || !orderSessions)
       return fail({ message: "audit" }, "Não foi possível ler a biblioteca.");
 
     const inBucket = new Map(listing.objects.map((object) => [object.key, object.size]));
@@ -150,9 +167,21 @@ export const auditStorage = createServerFn({ method: "POST" }).handler(
         if (copy && !inBucket.has(copy)) missingCopies += 1;
       }
     }
-    for (const row of sessions) {
+    for (const row of [...sessions, ...orderSessions]) {
       for (const key of [row["storage_key"], row["thumb_key"], row["display_key"]] as string[]) {
         known.add(key);
+      }
+    }
+    for (const row of orderFiles) {
+      for (const key of [row["storage_key"], row["thumb_key"], row["display_key"]] as (
+        string | null
+      )[]) {
+        if (key) known.add(key);
+      }
+      libraryBytes += Number(row["size_bytes"] ?? 0) + Number(row["extra_bytes"] ?? 0);
+      if (!inBucket.has(row["storage_key"] as string)) {
+        missingFiles += 1;
+        missingBytes += Number(row["size_bytes"] ?? 0);
       }
     }
 

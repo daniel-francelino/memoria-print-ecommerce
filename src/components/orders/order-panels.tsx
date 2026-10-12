@@ -640,6 +640,10 @@ const logLabels: Record<string, string> = {
   blocked: "Bloqueada",
   unblocked: "Desbloqueada",
   fulfilled: "Entrega registrada",
+  reference_added: "Referência adicionada",
+  reference_removed: "Referência removida",
+  reference_link_added: "Link de referência adicionado",
+  reference_link_removed: "Link de referência removido",
   received: "Recepção confirmada",
   completed: "Encomenda concluída",
 };

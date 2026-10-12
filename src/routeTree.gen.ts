@@ -20,6 +20,7 @@ import { Route as AdminPendingRouteImport } from './routes/admin/pending'
 import { Route as AdminRecoverPasswordRouteImport } from './routes/admin/recover-password'
 import { Route as AdminRegisterRouteImport } from './routes/admin/register'
 import { Route as AdminResetPasswordRouteImport } from './routes/admin/reset-password'
+import { Route as OTokenRouteImport } from './routes/o.$token'
 import { Route as STokenRouteImport } from './routes/s.$token'
 import { Route as AdminAppIndexRouteImport } from './routes/admin/_app/index'
 import { Route as AdminAppCalendarRouteImport } from './routes/admin/_app/calendar'
@@ -47,6 +48,7 @@ import { Route as AdminAppFairsFairIdRouteImport } from './routes/admin/_app/fai
 import { Route as AdminAppFairsNewRouteImport } from './routes/admin/_app/fairs/new'
 import { Route as AdminAppMediaIndexRouteImport } from './routes/admin/_app/media/index'
 import { Route as AdminAppMediaAssetIdRouteImport } from './routes/admin/_app/media/$assetId'
+import { Route as AdminAppMediaOrdersRouteImport } from './routes/admin/_app/media/orders'
 import { Route as AdminAppMediaSharesRouteImport } from './routes/admin/_app/media/shares'
 import { Route as AdminAppOrdersIndexRouteImport } from './routes/admin/_app/orders/index'
 import { Route as AdminAppOrdersOrderIdRouteImport } from './routes/admin/_app/orders/$orderId'
@@ -150,6 +152,11 @@ const AdminRegisterRoute = AdminRegisterRouteImport.update({
 const AdminResetPasswordRoute = AdminResetPasswordRouteImport.update({
   id: '/admin/reset-password',
   path: '/admin/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OTokenRoute = OTokenRouteImport.update({
+  id: '/o/$token',
+  path: '/o/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const STokenRoute = STokenRouteImport.update({
@@ -290,6 +297,11 @@ const AdminAppMediaIndexRoute = AdminAppMediaIndexRouteImport.update({
 const AdminAppMediaAssetIdRoute = AdminAppMediaAssetIdRouteImport.update({
   id: '/media/$assetId',
   path: '/media/$assetId',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminAppMediaOrdersRoute = AdminAppMediaOrdersRouteImport.update({
+  id: '/media/orders',
+  path: '/media/orders',
   getParentRoute: () => AdminAppRoute,
 } as any)
 const AdminAppMediaSharesRoute = AdminAppMediaSharesRouteImport.update({
@@ -563,6 +575,7 @@ export interface FileRoutesByFullPath {
   '/admin/recover-password': typeof AdminRecoverPasswordRoute
   '/admin/register': typeof AdminRegisterRoute
   '/admin/reset-password': typeof AdminResetPasswordRoute
+  '/o/$token': typeof OTokenRoute
   '/s/$token': typeof STokenRoute
   '/admin/calendar': typeof AdminAppCalendarRoute
   '/admin/forbidden': typeof AdminAppForbiddenRoute
@@ -583,6 +596,7 @@ export interface FileRoutesByFullPath {
   '/admin/fairs/$fairId': typeof AdminAppFairsFairIdRoute
   '/admin/fairs/new': typeof AdminAppFairsNewRoute
   '/admin/media/$assetId': typeof AdminAppMediaAssetIdRoute
+  '/admin/media/orders': typeof AdminAppMediaOrdersRoute
   '/admin/media/shares': typeof AdminAppMediaSharesRoute
   '/admin/orders/$orderId': typeof AdminAppOrdersOrderIdRoute
   '/admin/orders/new': typeof AdminAppOrdersNewRoute
@@ -651,6 +665,7 @@ export interface FileRoutesByTo {
   '/admin/recover-password': typeof AdminRecoverPasswordRoute
   '/admin/register': typeof AdminRegisterRoute
   '/admin/reset-password': typeof AdminResetPasswordRoute
+  '/o/$token': typeof OTokenRoute
   '/s/$token': typeof STokenRoute
   '/admin/calendar': typeof AdminAppCalendarRoute
   '/admin/forbidden': typeof AdminAppForbiddenRoute
@@ -671,6 +686,7 @@ export interface FileRoutesByTo {
   '/admin/fairs/$fairId': typeof AdminAppFairsFairIdRoute
   '/admin/fairs/new': typeof AdminAppFairsNewRoute
   '/admin/media/$assetId': typeof AdminAppMediaAssetIdRoute
+  '/admin/media/orders': typeof AdminAppMediaOrdersRoute
   '/admin/media/shares': typeof AdminAppMediaSharesRoute
   '/admin/orders/$orderId': typeof AdminAppOrdersOrderIdRoute
   '/admin/orders/new': typeof AdminAppOrdersNewRoute
@@ -741,6 +757,7 @@ export interface FileRoutesById {
   '/admin/recover-password': typeof AdminRecoverPasswordRoute
   '/admin/register': typeof AdminRegisterRoute
   '/admin/reset-password': typeof AdminResetPasswordRoute
+  '/o/$token': typeof OTokenRoute
   '/s/$token': typeof STokenRoute
   '/admin/_app/calendar': typeof AdminAppCalendarRoute
   '/admin/_app/forbidden': typeof AdminAppForbiddenRoute
@@ -761,6 +778,7 @@ export interface FileRoutesById {
   '/admin/_app/fairs/$fairId': typeof AdminAppFairsFairIdRoute
   '/admin/_app/fairs/new': typeof AdminAppFairsNewRoute
   '/admin/_app/media/$assetId': typeof AdminAppMediaAssetIdRoute
+  '/admin/_app/media/orders': typeof AdminAppMediaOrdersRoute
   '/admin/_app/media/shares': typeof AdminAppMediaSharesRoute
   '/admin/_app/orders/$orderId': typeof AdminAppOrdersOrderIdRoute
   '/admin/_app/orders/new': typeof AdminAppOrdersNewRoute
@@ -832,6 +850,7 @@ export interface FileRouteTypes {
     | '/admin/recover-password'
     | '/admin/register'
     | '/admin/reset-password'
+    | '/o/$token'
     | '/s/$token'
     | '/admin/calendar'
     | '/admin/forbidden'
@@ -852,6 +871,7 @@ export interface FileRouteTypes {
     | '/admin/fairs/$fairId'
     | '/admin/fairs/new'
     | '/admin/media/$assetId'
+    | '/admin/media/orders'
     | '/admin/media/shares'
     | '/admin/orders/$orderId'
     | '/admin/orders/new'
@@ -920,6 +940,7 @@ export interface FileRouteTypes {
     | '/admin/recover-password'
     | '/admin/register'
     | '/admin/reset-password'
+    | '/o/$token'
     | '/s/$token'
     | '/admin/calendar'
     | '/admin/forbidden'
@@ -940,6 +961,7 @@ export interface FileRouteTypes {
     | '/admin/fairs/$fairId'
     | '/admin/fairs/new'
     | '/admin/media/$assetId'
+    | '/admin/media/orders'
     | '/admin/media/shares'
     | '/admin/orders/$orderId'
     | '/admin/orders/new'
@@ -1009,6 +1031,7 @@ export interface FileRouteTypes {
     | '/admin/recover-password'
     | '/admin/register'
     | '/admin/reset-password'
+    | '/o/$token'
     | '/s/$token'
     | '/admin/_app/calendar'
     | '/admin/_app/forbidden'
@@ -1029,6 +1052,7 @@ export interface FileRouteTypes {
     | '/admin/_app/fairs/$fairId'
     | '/admin/_app/fairs/new'
     | '/admin/_app/media/$assetId'
+    | '/admin/_app/media/orders'
     | '/admin/_app/media/shares'
     | '/admin/_app/orders/$orderId'
     | '/admin/_app/orders/new'
@@ -1099,6 +1123,7 @@ export interface RootRouteChildren {
   AdminRecoverPasswordRoute: typeof AdminRecoverPasswordRoute
   AdminRegisterRoute: typeof AdminRegisterRoute
   AdminResetPasswordRoute: typeof AdminResetPasswordRoute
+  OTokenRoute: typeof OTokenRoute
   STokenRoute: typeof STokenRoute
 }
 
@@ -1179,6 +1204,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/reset-password'
       fullPath: '/admin/reset-password'
       preLoaderRoute: typeof AdminResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/o/$token': {
+      id: '/o/$token'
+      path: '/o/$token'
+      fullPath: '/o/$token'
+      preLoaderRoute: typeof OTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/s/$token': {
@@ -1368,6 +1400,13 @@ declare module '@tanstack/react-router' {
       path: '/media/$assetId'
       fullPath: '/admin/media/$assetId'
       preLoaderRoute: typeof AdminAppMediaAssetIdRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/media/orders': {
+      id: '/admin/_app/media/orders'
+      path: '/media/orders'
+      fullPath: '/admin/media/orders'
+      preLoaderRoute: typeof AdminAppMediaOrdersRouteImport
       parentRoute: typeof AdminAppRoute
     }
     '/admin/_app/media/shares': {
@@ -1736,6 +1775,7 @@ interface AdminAppRouteChildren {
   AdminAppFairsFairIdRoute: typeof AdminAppFairsFairIdRoute
   AdminAppFairsNewRoute: typeof AdminAppFairsNewRoute
   AdminAppMediaAssetIdRoute: typeof AdminAppMediaAssetIdRoute
+  AdminAppMediaOrdersRoute: typeof AdminAppMediaOrdersRoute
   AdminAppMediaSharesRoute: typeof AdminAppMediaSharesRoute
   AdminAppOrdersOrderIdRoute: typeof AdminAppOrdersOrderIdRoute
   AdminAppOrdersNewRoute: typeof AdminAppOrdersNewRoute
@@ -1814,6 +1854,7 @@ const AdminAppRouteChildren: AdminAppRouteChildren = {
   AdminAppFairsFairIdRoute: AdminAppFairsFairIdRoute,
   AdminAppFairsNewRoute: AdminAppFairsNewRoute,
   AdminAppMediaAssetIdRoute: AdminAppMediaAssetIdRoute,
+  AdminAppMediaOrdersRoute: AdminAppMediaOrdersRoute,
   AdminAppMediaSharesRoute: AdminAppMediaSharesRoute,
   AdminAppOrdersOrderIdRoute: AdminAppOrdersOrderIdRoute,
   AdminAppOrdersNewRoute: AdminAppOrdersNewRoute,
@@ -1890,6 +1931,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRecoverPasswordRoute: AdminRecoverPasswordRoute,
   AdminRegisterRoute: AdminRegisterRoute,
   AdminResetPasswordRoute: AdminResetPasswordRoute,
+  OTokenRoute: OTokenRoute,
   STokenRoute: STokenRoute,
 }
 export const routeTree = rootRouteImport

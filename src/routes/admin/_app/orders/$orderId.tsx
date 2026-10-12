@@ -1,5 +1,5 @@
 import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
-import { PackageMinus, ReceiptText } from "lucide-react";
+import { Link2, PackageMinus, ReceiptText } from "lucide-react";
 import { useState } from "react";
 
 import { PageHeader } from "@/components/admin/page-header";
@@ -7,6 +7,8 @@ import { RecordUnavailable } from "@/components/admin/record-unavailable";
 import { PageSkeleton } from "@/components/admin/skeletons";
 import { ConsumeMaterialDialog } from "@/components/costs/consume-dialog";
 import { OrderEditor } from "@/components/orders/order-editor";
+import { OrderPortalDialog } from "@/components/orders/order-portal-dialog";
+import { OrderReferencesPanel } from "@/components/orders/order-references-panel";
 import { ReceivablePanel } from "@/components/payments/receivable-panel";
 import {
   FulfillmentPanel,
@@ -50,6 +52,7 @@ export const Route = createFileRoute("/admin/_app/orders/$orderId")({
 function OrderPage() {
   const { order: result, assignees: assigneesResult, receivable } = Route.useLoaderData();
   const auth = useAuth();
+  const [sharing, setSharing] = useState(false);
   const assignees = assigneesResult.ok ? assigneesResult.assignees : [];
 
   if (!result.ok) {
@@ -88,6 +91,15 @@ function OrderPage() {
         ]}
         actions={
           <>
+            {can(auth, "orders.share") ? (
+              <>
+                <Button type="button" variant="outline" size="sm" onClick={() => setSharing(true)}>
+                  <Link2 aria-hidden="true" />
+                  Compartilhar com o cliente
+                </Button>
+                <OrderPortalDialog orderId={order.id} open={sharing} onOpenChange={setSharing} />
+              </>
+            ) : null}
             <OrderStatusBadge status={order.status} />
             <OrderStatusActions order={order} />
           </>
@@ -125,6 +137,8 @@ function OrderPage() {
           <MaterialsPanel order={order} />
         </>
       )}
+
+      <OrderReferencesPanel order={order} />
 
       {order.notes && !isDraft ? (
         <p className="rounded-2xl border border-border bg-card p-5 text-sm text-foreground">
@@ -165,9 +179,9 @@ function MaterialsPanel({ order }: { order: OrderDetail }) {
     <section className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
       <div className="space-y-1">
         <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
-<PackageMinus className="size-5 text-muted-foreground" aria-hidden="true" />
-Materiais e custos
-</h2>
+          <PackageMinus className="size-5 text-muted-foreground" aria-hidden="true" />
+          Materiais e custos
+        </h2>
         <p className="max-w-xl text-sm text-muted-foreground">
           Registre as embalagens e os materiais usados: eles saem do estoque e ficam ligados às
           linhas desta encomenda.

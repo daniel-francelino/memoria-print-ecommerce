@@ -3,6 +3,7 @@ import { createServerFn } from "@tanstack/react-start";
 
 import { focusIds } from "@/lib/dashboard/focus";
 import { requireActionServer } from "@/lib/auth/server-guards";
+import { purgeOrderFiles } from "@/lib/orders/attachments-purge";
 import { cleanSearch, denied, fail, rangeOf, type Page, type Result } from "@/lib/server-utils";
 
 import {
@@ -457,6 +458,8 @@ export const cancelOrder = createServerFn({ method: "POST" })
       p_version: data.version ?? null,
     });
     if (error) return fail(error, "Não foi possível cancelar a encomenda.");
+    // Reference files of a cancelled order are not kept: remove them from the bucket.
+    await purgeOrderFiles(caller, data.id);
     return { ok: true };
   });
 

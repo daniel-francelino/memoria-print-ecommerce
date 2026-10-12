@@ -49,7 +49,7 @@ Convenção: `modulo.verbo`, em inglês. `view` = ver; as restantes escrevem. Os
 | **Preços e custos** | `costs.view` (ver custo unitário e margem), `prices.update` |
 | **Stock** | `stock.view`, `stock.adjust` (entradas, saídas e ajustes), `stock.manage_items` |
 | **Clientes** | `customers.view`, `customers.create`, `customers.update`, `customers.delete` |
-| **Encomendas** | `orders.view`, `orders.create`, `orders.update`, `orders.change_status`, `orders.cancel` |
+| **Encomendas** | `orders.view`, `orders.create`, `orders.update`, `orders.change_status`, `orders.cancel`, `orders.share` |
 | **Vendas** | `sales.view`, `sales.create`, `sales.apply_discount`, `sales.void` |
 | **Ponto de venda** | `pos.use`, `pos.manage_sessions` |
 | **Pagamentos** | `payments.view`, `payments.register`, `payments.delete` |

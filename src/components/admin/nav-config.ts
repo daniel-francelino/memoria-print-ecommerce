@@ -96,13 +96,19 @@ export const navigation: NavSection[] = [
             icon: Images,
             to: "/admin/media",
             action: "media.view",
-            // The other two screens live under the same path but have their own entries.
-            exclude: ["/admin/media/virtual", "/admin/media/shares"],
+            // The other screens live under the same path but have their own entries.
+            exclude: ["/admin/media/virtual", "/admin/media/shares", "/admin/media/orders"],
           },
           {
             title: "Pastas virtuais",
             icon: Folders,
             to: "/admin/media/virtual",
+            action: "media.view",
+          },
+          {
+            title: "Encomendas",
+            icon: ClipboardList,
+            to: "/admin/media/orders",
             action: "media.view",
           },
           {
