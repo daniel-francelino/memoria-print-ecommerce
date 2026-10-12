@@ -55,15 +55,19 @@ function AdminLayout() {
   const { auth } = Route.useRouteContext();
   const { pending } = Route.useLoaderData();
   useSessionWatch();
-  const pathname = useRouterState({ select: (state) => state.location.pathname });
-
   // The point of sale is a full-screen space: no sidebar or top bar, only its own header. The site
-  // preview is full screen too: it shows the public site, not the backoffice.
-  if (
-    pathname === "/admin/pos" ||
-    pathname.startsWith("/admin/pos/") ||
-    pathname.startsWith("/admin/site/preview/")
-  ) {
+  // preview is full screen too: it shows the public site, not the backoffice. The shell follows the
+  // routes that are on screen, not the address: while the next screen loads the address already
+  // changed but the old page is still there, and switching the shell early flashed it broken.
+  const fullScreen = useRouterState({
+    select: (state) =>
+      state.matches.some(
+        (match) =>
+          match.routeId.startsWith("/admin/_app/pos") ||
+          match.routeId.startsWith("/admin/_app/site/preview/"),
+      ),
+  });
+  if (fullScreen) {
     return (
       <>
         <main id="main-content" tabIndex={-1} className="outline-none">

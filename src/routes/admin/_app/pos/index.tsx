@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/select";
 import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
+import { PosPageSkeleton } from "@/components/pos/pos-skeleton";
 import { adminHead } from "@/lib/auth/head";
 import { listFairOptions } from "@/lib/fairs/fairs.functions";
 import { fairTitle } from "@/lib/fairs/types";
@@ -38,6 +39,8 @@ export const Route = createFileRoute("/admin/_app/pos/")({
     ]);
     return { sessions, channels, fairs };
   },
+  pendingMs: 150,
+  pendingComponent: PosPageSkeleton,
   component: PosEntry,
 });
 

@@ -22,6 +22,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { requireAction } from "@/lib/auth/guards";
+import { PosPageSkeleton } from "@/components/pos/pos-skeleton";
 import { adminHead } from "@/lib/auth/head";
 import { formatDateTime, formatMoney } from "@/lib/format";
 import { listPosSessionHistory, reopenPosSession } from "@/lib/pos/pos.functions";
@@ -32,6 +33,8 @@ const PAGE_SIZE = 20;
 export const Route = createFileRoute("/admin/_app/pos/sessions")({
   head: adminHead("Sessões de caixa"),
   beforeLoad: ({ context }) => requireAction(context, "pos.manage_sessions"),
+  pendingMs: 150,
+  pendingComponent: PosPageSkeleton,
   component: SessionsPage,
 });
 

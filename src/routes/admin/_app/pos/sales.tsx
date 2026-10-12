@@ -30,6 +30,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
+import { PosPageSkeleton } from "@/components/pos/pos-skeleton";
 import { adminHead } from "@/lib/auth/head";
 import { useAuth } from "@/lib/auth/use-auth";
 import { centsToEurosInput, formatDateTime, formatMoney, parseEurosToCents } from "@/lib/format";
@@ -61,6 +62,8 @@ export const Route = createFileRoute("/admin/_app/pos/sales")({
       sales: await listPosSessionSales({ data: { sessionId: sessions.mine.id } }),
     };
   },
+  pendingMs: 150,
+  pendingComponent: PosPageSkeleton,
   component: SalesPage,
 });
 

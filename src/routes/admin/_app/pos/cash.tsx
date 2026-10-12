@@ -48,6 +48,7 @@ export const Route = createFileRoute("/admin/_app/pos/cash")({
     if (!sessions.ok || !sessions.mine) throw redirect({ to: "/admin/pos" });
     return { session: sessions.mine };
   },
+  pendingMs: 150,
   pendingComponent: CashSkeleton,
   component: CashPage,
 });
