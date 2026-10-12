@@ -1,25 +1,36 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  Ban,
+  Bell,
+  BellOff,
   Clock,
+  Info,
+  Lock,
+  LockOpen,
   Mail,
   MessageCircle,
   MessageSquareText,
   MoreHorizontal,
   Send,
+  StickyNote,
   Trash2,
+  UserCheck,
 } from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { toast } from "sonner";
 
 import { IconButton } from "@/components/admin/icon-button";
 import { ChatThread, type ThreadItem } from "@/components/orders/chat-thread";
-import { ServiceHoursDialog, TemplatesDialog } from "@/components/orders/order-chat-extras";
+import {
+  InternalNoteDialog,
+  ServiceHoursDialog,
+  TemplatesDialog,
+} from "@/components/orders/order-chat-extras";
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
-  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
@@ -28,6 +39,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { can } from "@/lib/auth/actions";
 import { useAuth } from "@/lib/auth/use-auth";
 import {
@@ -53,8 +65,6 @@ import { portalUrlOf } from "@/lib/orders/portal-types";
 import { formatDate } from "@/lib/format";
 import { OrderStatus, type OrderDetail } from "@/lib/orders/types";
 
-type Mode = "message" | "internal_note";
-
 /** The conversation of the order: what the customer writes on the tracking page and the answers. */
 export function OrderChatPanel({ order }: { order: OrderDetail }) {
   const auth = useAuth();
@@ -63,7 +73,7 @@ export function OrderChatPanel({ order }: { order: OrderDetail }) {
   const canChat = can(auth, "orders.chat");
   const cancelled = order.status === OrderStatus.Cancelled;
 
-  const [mode, setMode] = useState<Mode>("message");
+  const [noting, setNoting] = useState(false);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
@@ -159,7 +169,9 @@ export function OrderChatPanel({ order }: { order: OrderDetail }) {
     if (busy || !body) return;
     setBusy(true);
     try {
-      const result = await sendOrderChatMessage({ data: { orderId: order.id, kind: mode, body } });
+      const result = await sendOrderChatMessage({
+        data: { orderId: order.id, kind: "message", body },
+      });
       if (!result.ok) {
         toast.error(result.message);
         return;
@@ -210,7 +222,6 @@ export function OrderChatPanel({ order }: { order: OrderDetail }) {
   function insertTemplate(template: ChatTemplate) {
     const filled = fillTemplate(template.body, values);
     setText((current) => (current.trim() ? `${current.trimEnd()}\n\n${filled}` : filled));
-    setMode("message");
   }
 
   // A notice by hand: opens WhatsApp or the e-mail with the message and the link already written.
@@ -312,6 +323,23 @@ Senha: ${portalLink?.password ?? ""}`;
         <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
           <MessageCircle className="size-5 text-muted-foreground" aria-hidden="true" />
           Conversa
+          <TooltipProvider delayDuration={250}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  aria-label="Como funciona a conversa"
+                  className="rounded-full text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <Info className="size-4" aria-hidden="true" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent className="max-w-xs text-sm font-normal">
+                O cliente escreve pela página do pedido (botão «Compartilhar com o cliente»). Ele vê
+                as respostas como «Memoria Print». As notas internas ficam só para a equipe.
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
           {unread > 0 ? (
             <Badge>
               {unread} nova{unread === 1 ? "" : "s"}
@@ -331,24 +359,34 @@ Senha: ${portalLink?.password ?? ""}`;
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>Conversa</DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuCheckboxItem
-                checked={chat?.settings.muted ?? false}
-                onCheckedChange={(checked) => void setState({ muted: checked === true })}
+              <DropdownMenuItem onSelect={() => void setState({ muted: !chat?.settings.muted })}>
+                {chat?.settings.muted ? (
+                  <Bell aria-hidden="true" />
+                ) : (
+                  <BellOff aria-hidden="true" />
+                )}
+                {chat?.settings.muted ? "Reativar notificações" : "Silenciar notificações"}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onSelect={() => void setState({ blocked: !chat?.settings.blocked })}
               >
-                Silenciar notificações
-              </DropdownMenuCheckboxItem>
-              <DropdownMenuCheckboxItem
-                checked={chat?.settings.blocked ?? false}
-                onCheckedChange={(checked) => void setState({ blocked: checked === true })}
-              >
-                Bloquear o cliente de escrever
-              </DropdownMenuCheckboxItem>
-              <DropdownMenuCheckboxItem
-                checked={chat?.settings.closed ?? false}
-                onCheckedChange={(checked) => void setState({ closed: checked === true })}
-              >
-                Encerrar a conversa
-              </DropdownMenuCheckboxItem>
+                {chat?.settings.blocked ? (
+                  <UserCheck aria-hidden="true" />
+                ) : (
+                  <Ban aria-hidden="true" />
+                )}
+                {chat?.settings.blocked
+                  ? "Liberar o cliente para escrever"
+                  : "Bloquear o cliente de escrever"}
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => void setState({ closed: !chat?.settings.closed })}>
+                {chat?.settings.closed ? (
+                  <LockOpen aria-hidden="true" />
+                ) : (
+                  <Lock aria-hidden="true" />
+                )}
+                {chat?.settings.closed ? "Reabrir a conversa" : "Encerrar a conversa"}
+              </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onSelect={() => setManaging(true)}>
                 <MessageSquareText aria-hidden="true" />
@@ -381,11 +419,6 @@ Senha: ${portalLink?.password ?? ""}`;
         </div>
       </div>
 
-      <p className="text-xs text-muted-foreground">
-        O cliente escreve pela página do pedido (botão «Compartilhar com o cliente»). Ele vê as
-        respostas como «Memoria Print». As notas internas ficam só para a equipe.
-      </p>
-
       {query.isLoading ? (
         <Skeleton className="h-32 w-full" />
       ) : query.data && !query.data.ok ? (
@@ -413,34 +446,33 @@ Senha: ${portalLink?.password ?? ""}`;
           Esta encomenda foi cancelada: a conversa fica só para leitura.
         </p>
       ) : (
-        <div className="space-y-2">
-          <div role="group" aria-label="Tipo de mensagem" className="flex gap-1">
-            <Button
-              type="button"
-              size="sm"
-              variant={mode === "message" ? "default" : "outline"}
-              aria-pressed={mode === "message"}
-              onClick={() => setMode("message")}
-            >
-              Responder ao cliente
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant={mode === "internal_note" ? "default" : "outline"}
-              aria-pressed={mode === "internal_note"}
-              onClick={() => setMode("internal_note")}
-            >
-              Nota interna
-            </Button>
+        <div className="flex items-end gap-2">
+          <div className="flex shrink-0 flex-col gap-1 sm:flex-row">
+            <IconButton
+              label="Nota interna (só a equipe vê)"
+              icon={StickyNote}
+              variant="outline"
+              onClick={() => setNoting(true)}
+            />
             <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button type="button" size="sm" variant="ghost" className="ml-auto">
-                  <MessageSquareText aria-hidden="true" />
-                  Respostas prontas
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="max-h-72 w-72 overflow-y-auto">
+              <TooltipProvider delayDuration={250}>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <DropdownMenuTrigger asChild>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        aria-label="Respostas prontas"
+                      >
+                        <MessageSquareText aria-hidden="true" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                  </TooltipTrigger>
+                  <TooltipContent>Respostas prontas</TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+              <DropdownMenuContent align="start" className="max-h-72 w-72 overflow-y-auto">
                 {templates.length === 0 ? (
                   <DropdownMenuLabel>Nenhuma resposta pronta</DropdownMenuLabel>
                 ) : (
@@ -457,30 +489,29 @@ Senha: ${portalLink?.password ?? ""}`;
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
-          <div className="flex items-end gap-2">
-            <Textarea
-              aria-label={mode === "message" ? "Resposta ao cliente" : "Nota interna"}
-              placeholder={
-                mode === "message"
-                  ? "Escreva a resposta ao cliente"
-                  : "Anote algo só para a equipe (o cliente não vê)"
-              }
-              rows={2}
-              maxLength={CHAT_MAX_LENGTH}
-              value={text}
-              disabled={busy}
-              onChange={(event) => setText(event.target.value)}
-              onKeyDown={onKeyDown}
-              className={mode === "internal_note" ? "border-amarelo bg-amarelo/10" : undefined}
-            />
-            <Button type="button" disabled={busy || text.trim() === ""} onClick={() => void send()}>
-              <Send aria-hidden="true" />
-              {busy ? "Enviando…" : mode === "message" ? "Enviar" : "Anotar"}
-            </Button>
-          </div>
+          <Textarea
+            aria-label="Mensagem para o cliente"
+            placeholder="Escreva a mensagem para o cliente"
+            rows={2}
+            maxLength={CHAT_MAX_LENGTH}
+            value={text}
+            disabled={busy}
+            onChange={(event) => setText(event.target.value)}
+            onKeyDown={onKeyDown}
+          />
+          <Button type="button" disabled={busy || text.trim() === ""} onClick={() => void send()}>
+            <Send aria-hidden="true" />
+            {busy ? "Enviando…" : "Enviar"}
+          </Button>
         </div>
       )}
 
+      <InternalNoteDialog
+        open={noting}
+        orderId={order.id}
+        onClose={() => setNoting(false)}
+        onSaved={refresh}
+      />
       <TemplatesDialog
         open={managing}
         templates={templates}

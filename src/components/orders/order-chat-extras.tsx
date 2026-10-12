@@ -1,4 +1,12 @@
-import { ArrowLeft, Clock, MessageSquareText, Pencil, Plus, Trash2 } from "lucide-react";
+import {
+  ArrowLeft,
+  Clock,
+  MessageSquareText,
+  Pencil,
+  Plus,
+  StickyNote,
+  Trash2,
+} from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -16,6 +24,7 @@ import {
 import {
   deleteChatTemplate,
   saveChatTemplate,
+  sendOrderChatMessage,
   setChatServiceHours,
 } from "@/lib/orders/chat.functions";
 import { CHAT_MAX_LENGTH, type ChatTemplate } from "@/lib/orders/chat-types";
@@ -319,6 +328,112 @@ function HoursForm({
         </Button>
         <Button type="submit" form="hours-form" disabled={busy}>
           {busy ? "Salvando…" : "Salvar"}
+        </Button>
+      </DialogFooter>
+    </>
+  );
+}
+
+/**
+ * A note only the team sees. It has its own window, with its own confirmation, so a note can never be
+ * sent to the customer by distraction: what is typed in the box of the conversation always goes to them.
+ */
+export function InternalNoteDialog({
+  open,
+  orderId,
+  onClose,
+  onSaved,
+}: {
+  open: boolean;
+  orderId: string;
+  onClose: () => void;
+  onSaved: () => Promise<unknown>;
+}) {
+  return (
+    <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
+      <DialogContent>
+        {open ? <NoteForm orderId={orderId} onClose={onClose} onSaved={onSaved} /> : null}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function NoteForm({
+  orderId,
+  onClose,
+  onSaved,
+}: {
+  orderId: string;
+  onClose: () => void;
+  onSaved: () => Promise<unknown>;
+}) {
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function save() {
+    if (busy) return;
+    if (!text.trim()) {
+      setError("Escreva a nota.");
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const result = await sendOrderChatMessage({
+        data: { orderId, kind: "internal_note", body: text },
+      });
+      if (!result.ok) {
+        setError(result.message);
+        return;
+      }
+      toast.success("Nota salva. O cliente não vê.");
+      await onSaved();
+      onClose();
+    } catch {
+      setError("Não foi possível salvar. Tente de novo.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <DialogHeader>
+        <DialogTitle className="flex items-center gap-2">
+          <StickyNote className="size-5 text-muted-foreground" aria-hidden="true" />
+          Nota interna
+        </DialogTitle>
+        <DialogDescription>
+          Fica só para a equipe, no meio da conversa, em amarelo. O cliente nunca vê.
+        </DialogDescription>
+      </DialogHeader>
+      <form
+        id="note-form"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void save();
+        }}
+      >
+        <TextAreaField
+          id="internal-note"
+          label="Nota"
+          value={text}
+          maxLength={CHAT_MAX_LENGTH}
+          rows={5}
+          disabled={busy}
+          error={error ?? undefined}
+          onValueChange={setText}
+        />
+      </form>
+      <DialogFooter className="sm:justify-between">
+        <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
+          <ArrowLeft aria-hidden="true" />
+          Voltar
+        </Button>
+        <Button type="submit" form="note-form" disabled={busy}>
+          <StickyNote aria-hidden="true" />
+          {busy ? "Salvando…" : "Salvar nota"}
         </Button>
       </DialogFooter>
     </>
