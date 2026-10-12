@@ -43,6 +43,7 @@ export const ACTION_KEYS = [
   "orders.change_status",
   "orders.cancel",
   "orders.share",
+  "orders.chat",
   "sales.view",
   "sales.create",
   "sales.apply_discount",

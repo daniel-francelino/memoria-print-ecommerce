@@ -7,7 +7,9 @@ import { RecordUnavailable } from "@/components/admin/record-unavailable";
 import { PageSkeleton } from "@/components/admin/skeletons";
 import { ConsumeMaterialDialog } from "@/components/costs/consume-dialog";
 import { OrderEditor } from "@/components/orders/order-editor";
+import { OrderChatPanel } from "@/components/orders/order-chat-panel";
 import { OrderPortalDialog } from "@/components/orders/order-portal-dialog";
+import { OrderQuotePanel } from "@/components/orders/order-quote-panel";
 import { OrderReferencesPanel } from "@/components/orders/order-references-panel";
 import { ReceivablePanel } from "@/components/payments/receivable-panel";
 import {
@@ -137,6 +139,10 @@ function OrderPage() {
           <MaterialsPanel order={order} />
         </>
       )}
+
+      <OrderQuotePanel order={order} />
+
+      <OrderChatPanel order={order} />
 
       <OrderReferencesPanel order={order} />
 

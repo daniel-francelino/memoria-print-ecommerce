@@ -5,6 +5,7 @@ import { useRef } from "react";
 
 import logoMemoria from "@/assets/logo-memoria-transparent.png";
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
+import { PortalChat } from "@/components/orders/portal-chat";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { whatsappUrl } from "@/lib/contact";
@@ -76,7 +77,7 @@ function OrderPortalPage() {
             action={<Button onClick={() => void query.refetch()}>Tentar novamente</Button>}
           />
         ) : data.state === "ok" ? (
-          <OrderContent order={data.order} />
+          <OrderContent order={data.order} token={token} />
         ) : (
           <Notice
             title="Este link não está mais disponível"
@@ -132,7 +133,7 @@ function overallPhase(order: PortalOrder) {
   return portalPhases.findIndex((phase) => phase.key === key);
 }
 
-function OrderContent({ order }: { order: PortalOrder }) {
+function OrderContent({ order, token }: { order: PortalOrder; token: string }) {
   const cancelled = order.status === OrderStatus.Cancelled;
   const draft = order.status === OrderStatus.Draft;
   const phase = overallPhase(order);
@@ -258,6 +259,8 @@ function OrderContent({ order }: { order: PortalOrder }) {
           )}
         </section>
       ) : null}
+
+      <PortalChat token={token} />
 
       <Button asChild variant="outline">
         <a href={whatsapp} target="_blank" rel="noopener noreferrer">
