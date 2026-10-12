@@ -3,11 +3,14 @@ import { z } from "zod";
 
 import { requireActionServer } from "@/lib/auth/server-guards";
 import { denied, fail, type Result } from "@/lib/server-utils";
+import { splitPhone } from "@/lib/phone";
 import { getSupabaseAnonClient } from "@/lib/supabase/anon";
 
 import {
   CHAT_MAX_LENGTH,
   type ChatMessage,
+  type ChatTemplate,
+  type OrderContact,
   type OrderChat,
   type PortalChatList,
   type PortalChatSend,
@@ -223,3 +226,114 @@ export const markPortalChatRead = createServerFn({ method: "POST" })
     });
     return null;
   });
+
+// Ready answers, service hours and notices ----------------------------------------------------
+
+/** The ready answers and the service-hours text, for the team. Needs `orders.chat`. */
+export const listChatExtras = createServerFn({ method: "POST" }).handler(
+  async (): Promise<Result<{ templates: ChatTemplate[]; serviceHours: string }>> => {
+    const caller = await requireActionServer("orders.chat");
+    if (!caller) return denied;
+
+    const [templates, config] = await Promise.all([
+      caller.supabase
+        .from("order_chat_templates")
+        .select("id, title, body")
+        .order("sort_order")
+        .order("created_at"),
+      caller.supabase.from("order_chat_config").select("service_hours").maybeSingle(),
+    ]);
+    if (templates.error)
+      return fail(templates.error, "Não foi possível carregar as respostas prontas.");
+    return {
+      ok: true,
+      templates: (templates.data ?? []).map((row) => ({
+        id: row["id"] as string,
+        title: row["title"] as string,
+        body: row["body"] as string,
+      })),
+      serviceHours: (config.data?.["service_hours"] as string | undefined) ?? "",
+    };
+  },
+);
+
+const templateSchema = z.object({
+  id: id.optional(),
+  title: z.string().trim().min(1, "Dê um título.").max(60, "Use no máximo 60 caracteres."),
+  body: z.string().trim().min(1, "Escreva o texto.").max(CHAT_MAX_LENGTH),
+});
+
+export const saveChatTemplate = createServerFn({ method: "POST" })
+  .validator(templateSchema)
+  .handler(async ({ data }): Promise<Result> => {
+    const caller = await requireActionServer("orders.chat");
+    if (!caller) return denied;
+
+    const { error } = await caller.supabase.rpc("save_order_chat_template", {
+      p_id: data.id ?? null,
+      p_title: data.title,
+      p_body: data.body,
+    });
+    if (error) return fail(error, "Não foi possível salvar a resposta.");
+    return { ok: true };
+  });
+
+export const deleteChatTemplate = createServerFn({ method: "POST" })
+  .validator(z.object({ id }))
+  .handler(async ({ data }): Promise<Result> => {
+    const caller = await requireActionServer("orders.chat");
+    if (!caller) return denied;
+
+    const { error } = await caller.supabase.rpc("delete_order_chat_template", { p_id: data.id });
+    if (error) return fail(error, "Não foi possível apagar a resposta.");
+    return { ok: true };
+  });
+
+export const setChatServiceHours = createServerFn({ method: "POST" })
+  .validator(
+    z.object({
+      text: z
+        .string()
+        .trim()
+        .min(1, "Escreva o horário.")
+        .max(300, "Use no máximo 300 caracteres."),
+    }),
+  )
+  .handler(async ({ data }): Promise<Result> => {
+    const caller = await requireActionServer("orders.chat");
+    if (!caller) return denied;
+
+    const { error } = await caller.supabase.rpc("set_order_chat_hours", { p_text: data.text });
+    if (error) return fail(error, "Não foi possível salvar o horário.");
+    return { ok: true };
+  });
+
+/** How to reach the customer of the order (empty when the team cannot see customers). */
+export const getOrderContact = createServerFn({ method: "POST" })
+  .validator(z.object({ orderId: id }))
+  .handler(async ({ data }): Promise<Result<{ contact: OrderContact }>> => {
+    const caller = await requireActionServer("orders.chat");
+    if (!caller) return denied;
+
+    const { data: row } = await caller.supabase
+      .from("orders")
+      .select("customers(name, phone, phone_country, email)")
+      .eq("id", data.orderId)
+      .maybeSingle();
+    const raw = row?.["customers"] as unknown as
+      | { name: string; phone: string | null; phone_country: string | null; email: string | null }
+      | { name: string; phone: string | null; phone_country: string | null; email: string | null }[]
+      | null;
+    const customer = Array.isArray(raw) ? raw[0] : raw;
+    const phone = customer?.phone ? splitPhone(customer.phone, customer.phone_country).phone : null;
+    return {
+      ok: true,
+      contact: { name: customer?.name ?? null, phone, email: customer?.email ?? null },
+    };
+  });
+
+/** When the team answers, as the tracking page shows it. No session. */
+export const getPortalChatConfig = createServerFn({ method: "POST" }).handler(
+  async (): Promise<{ serviceHours: string } | null> =>
+    callPublic<{ serviceHours: string }>("chat_public_config", {}),
+);

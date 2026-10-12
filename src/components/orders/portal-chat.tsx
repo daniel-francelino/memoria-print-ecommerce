@@ -13,7 +13,12 @@ import {
   type PortalChatClosedReason,
   type PortalChatMessage,
 } from "@/lib/orders/chat-types";
-import { listPortalChat, markPortalChatRead, sendPortalChat } from "@/lib/orders/chat.functions";
+import {
+  getPortalChatConfig,
+  listPortalChat,
+  markPortalChatRead,
+  sendPortalChat,
+} from "@/lib/orders/chat.functions";
 
 const FAST_MS = 5_000;
 const SLOW_MS = 30_000;
@@ -45,12 +50,19 @@ export function PortalChat({ token }: { token: string }) {
   const [text, setText] = useState("");
   const [away, setAway] = useState(0);
 
+  const [serviceHours, setServiceHours] = useState("");
   const lastNumber = useRef(0);
   const readUpTo = useRef(0);
   const pendingId = useRef(1);
   const listRef = useRef<HTMLDivElement>(null);
   const baseTitle = useRef("");
 
+  // When the team answers: set by the team, shown under the message box.
+  useEffect(() => {
+    void getPortalChatConfig()
+      .then((config) => setServiceHours(config?.serviceHours ?? ""))
+      .catch(() => undefined);
+  }, []);
   useEffect(() => {
     baseTitle.current = document.title;
     return () => {
@@ -314,7 +326,7 @@ export function PortalChat({ token }: { token: string }) {
               </Button>
             </div>
             <p className="text-xs text-muted-foreground">
-              Respondemos assim que possível. Para algo urgente, use o WhatsApp.
+              {serviceHours || "Respondemos assim que possível. Para algo urgente, use o WhatsApp."}
             </p>
           </div>
         ) : null}

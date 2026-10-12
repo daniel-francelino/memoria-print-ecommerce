@@ -1,16 +1,27 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { MessageCircle, MoreHorizontal, Send, Trash2 } from "lucide-react";
+import {
+  Clock,
+  Mail,
+  MessageCircle,
+  MessageSquareText,
+  MoreHorizontal,
+  Send,
+  Trash2,
+} from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { toast } from "sonner";
 
 import { IconButton } from "@/components/admin/icon-button";
 import { ChatThread, type ThreadItem } from "@/components/orders/chat-thread";
+import { ServiceHoursDialog, TemplatesDialog } from "@/components/orders/order-chat-extras";
+import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
@@ -24,15 +35,22 @@ import {
   CHAT_MAX_LENGTH,
   ChatAuthor,
   ChatKind,
+  fillTemplate,
   type ChatMessage,
+  type ChatTemplate,
 } from "@/lib/orders/chat-types";
 import {
   deleteOrderChatMessage,
+  getOrderContact,
+  listChatExtras,
   listOrderChat,
   markOrderChatRead,
   sendOrderChatMessage,
   setOrderChatState,
 } from "@/lib/orders/chat.functions";
+import { getOrderPortalLink } from "@/lib/orders/portal.functions";
+import { portalUrlOf } from "@/lib/orders/portal-types";
+import { formatDate } from "@/lib/format";
 import { OrderStatus, type OrderDetail } from "@/lib/orders/types";
 
 type Mode = "message" | "internal_note";
@@ -61,6 +79,37 @@ export function OrderChatPanel({ order }: { order: OrderDetail }) {
     refetchOnWindowFocus: true,
   });
   const chat = query.data?.ok ? query.data.chat : null;
+
+  // Ready answers and the service-hours text, shared by the whole team.
+  const extrasKey = ["order-chat-extras"];
+  const extrasQuery = useQuery({
+    queryKey: extrasKey,
+    queryFn: () => listChatExtras(),
+    enabled: canChat,
+    staleTime: 60_000,
+  });
+  const templates = extrasQuery.data?.ok ? extrasQuery.data.templates : [];
+  const serviceHours = extrasQuery.data?.ok ? extrasQuery.data.serviceHours : "";
+  const refreshExtras = () => queryClient.invalidateQueries({ queryKey: extrasKey });
+  const [managing, setManaging] = useState(false);
+  const [editingHours, setEditingHours] = useState(false);
+
+  // To tell the customer by hand (WhatsApp or e-mail): who they are and the link of the order.
+  const contactQuery = useQuery({
+    queryKey: ["order-contact", order.id],
+    queryFn: () => getOrderContact({ data: { orderId: order.id } }),
+    enabled: canChat,
+    staleTime: 60_000,
+  });
+  const contact = contactQuery.data?.ok ? contactQuery.data.contact : null;
+  const canShare = can(auth, "orders.share");
+  const linkQuery = useQuery({
+    queryKey: ["order-portal-link", order.id],
+    queryFn: () => getOrderPortalLink({ data: { orderId: order.id } }),
+    enabled: canChat && canShare,
+    staleTime: 30_000,
+  });
+  const portalLink = linkQuery.data?.ok ? linkQuery.data.link : null;
   const refresh = () => queryClient.invalidateQueries({ queryKey: key });
 
   const unread = chat
@@ -148,6 +197,43 @@ export function OrderChatPanel({ order }: { order: OrderDetail }) {
       event.preventDefault();
       void send();
     }
+  }
+
+  const firstName = (order.customer?.name ?? "").trim().split(/\s+/)[0] ?? "";
+  const values = {
+    cliente: firstName || "tudo bem",
+    numero: order.number,
+    prazo: order.dueDate ? formatDate(order.dueDate) : "a combinar",
+  };
+
+  /** Puts a ready answer in the box, after what is already typed; the person reviews and sends. */
+  function useTemplate(template: ChatTemplate) {
+    const filled = fillTemplate(template.body, values);
+    setText((current) => (current.trim() ? `${current.trimEnd()}\n\n${filled}` : filled));
+    setMode("message");
+  }
+
+  // A notice by hand: opens WhatsApp or the e-mail with the message and the link already written.
+  const noticeUrl = portalLink ? portalUrlOf(window.location.origin, portalLink.token) : null;
+  const noticeText = `Oi, ${firstName || "tudo bem"}! Tem novidade no seu pedido ${order.number}. Acompanhe por aqui: ${noticeUrl ?? ""}`;
+  const noticeWhy = !noticeUrl
+    ? "Crie o link em «Compartilhar com o cliente» primeiro."
+    : undefined;
+
+  function notifyByWhatsapp() {
+    const digits = (contact?.phone ?? "").replace(/\D/g, "");
+    if (!digits || !noticeUrl) return;
+    window.open(
+      `https://wa.me/${digits}?text=${encodeURIComponent(noticeText)}`,
+      "_blank",
+      "noopener,noreferrer",
+    );
+  }
+
+  function notifyByEmail() {
+    if (!contact?.email || !noticeUrl) return;
+    const subject = `Novidade no seu pedido ${order.number}`;
+    window.location.href = `mailto:${contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(noticeText)}`;
   }
 
   const now = Date.now();
@@ -262,6 +348,33 @@ export function OrderChatPanel({ order }: { order: OrderDetail }) {
               >
                 Encerrar a conversa
               </DropdownMenuCheckboxItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={() => setManaging(true)}>
+                <MessageSquareText aria-hidden="true" />
+                Respostas prontas…
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => setEditingHours(true)}>
+                <Clock aria-hidden="true" />
+                Horário de atendimento…
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuLabel>Avisar o cliente</DropdownMenuLabel>
+              <DropdownMenuItem
+                disabled={!contact?.phone || !noticeUrl}
+                title={noticeWhy ?? (contact?.phone ? undefined : "O cliente não tem telefone.")}
+                onSelect={notifyByWhatsapp}
+              >
+                <WhatsAppIcon className="size-4" />
+                Por WhatsApp
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                disabled={!contact?.email || !noticeUrl}
+                title={noticeWhy ?? (contact?.email ? undefined : "O cliente não tem e-mail.")}
+                onSelect={notifyByEmail}
+              >
+                <Mail aria-hidden="true" />
+                Por e-mail
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -319,6 +432,29 @@ export function OrderChatPanel({ order }: { order: OrderDetail }) {
             >
               Nota interna
             </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button type="button" size="sm" variant="ghost" className="ml-auto">
+                  <MessageSquareText aria-hidden="true" />
+                  Respostas prontas
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="max-h-72 w-72 overflow-y-auto">
+                {templates.length === 0 ? (
+                  <DropdownMenuLabel>Nenhuma resposta pronta</DropdownMenuLabel>
+                ) : (
+                  templates.map((template) => (
+                    <DropdownMenuItem key={template.id} onSelect={() => useTemplate(template)}>
+                      {template.title}
+                    </DropdownMenuItem>
+                  ))
+                )}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={() => setManaging(true)}>
+                  Gerir respostas…
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
           <div className="flex items-end gap-2">
             <Textarea
@@ -343,6 +479,19 @@ export function OrderChatPanel({ order }: { order: OrderDetail }) {
           </div>
         </div>
       )}
+
+      <TemplatesDialog
+        open={managing}
+        templates={templates}
+        onClose={() => setManaging(false)}
+        onChanged={refreshExtras}
+      />
+      <ServiceHoursDialog
+        open={editingHours}
+        current={serviceHours}
+        onClose={() => setEditingHours(false)}
+        onSaved={refreshExtras}
+      />
     </section>
   );
 }

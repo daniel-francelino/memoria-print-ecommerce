@@ -98,3 +98,18 @@ export const portalClosedText: Record<PortalChatClosedReason, string> = {
   closed: "Esta conversa foi encerrada. Para outro assunto, fale com a gente por WhatsApp.",
   blocked: "Não é possível enviar mensagens por este link. Fale com a gente por WhatsApp.",
 };
+
+/** A ready answer the team reuses; `{cliente}`, `{numero}` and `{prazo}` are filled in per order. */
+export type ChatTemplate = { id: string; title: string; body: string };
+
+/** What the answer can say about the order it is for. */
+export type TemplateValues = { cliente: string; numero: string; prazo: string };
+
+export const TEMPLATE_FIELDS = ["cliente", "numero", "prazo"] as const;
+
+/** Fills the placeholders of a ready answer with the data of the order. */
+export const fillTemplate = (body: string, values: TemplateValues) =>
+  body.replace(/\{(cliente|numero|prazo)\}/g, (_, field: keyof TemplateValues) => values[field]);
+
+/** Where the customer can be reached, for the notice sent by hand. */
+export type OrderContact = { name: string | null; phone: string | null; email: string | null };
