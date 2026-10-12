@@ -85,7 +85,11 @@ export function TemplatesDialog({
                       <p className="text-sm font-medium text-foreground">{template.title}</p>
                       <p className="line-clamp-2 text-xs text-muted-foreground">{template.body}</p>
                     </div>
-                    <IconButton label="Editar" icon={Pencil} onClick={() => setEditing({ template })} />
+                    <IconButton
+                      label="Editar"
+                      icon={Pencil}
+                      onClick={() => setEditing({ template })}
+                    />
                     <IconButton
                       label="Apagar"
                       icon={Trash2}

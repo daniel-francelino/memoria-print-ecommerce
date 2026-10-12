@@ -1,5 +1,16 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Copy, ExternalLink, Link2, RefreshCw, Trash2 } from "lucide-react";
+import {
+  ArrowLeft,
+  Check,
+  Copy,
+  ExternalLink,
+  KeyRound,
+  Link2,
+  Pencil,
+  RefreshCw,
+  Trash2,
+  X,
+} from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -22,6 +33,7 @@ import {
   createOrderPortalLink,
   getOrderPortalLink,
   revokeOrderPortalLink,
+  setOrderPortalPassword,
   setOrderPortalPrices,
 } from "@/lib/orders/portal.functions";
 import { portalUrlOf } from "@/lib/orders/portal-types";
@@ -42,6 +54,8 @@ export function OrderPortalDialog({
   const key = ["order-portal-link", orderId];
   const [busy, setBusy] = useState(false);
   const [showPrices, setShowPrices] = useState(true);
+  // The password being typed, when the team chooses it instead of generating one.
+  const [passwordDraft, setPasswordDraft] = useState<string | null>(null);
 
   const query = useQuery({
     queryKey: key,
@@ -71,6 +85,45 @@ export function OrderPortalDialog({
     }
   }
 
+  /** The message to send the customer: the link and the password, written for WhatsApp or e-mail. */
+  async function copyMessage() {
+    if (!link) return;
+    try {
+      await navigator.clipboard.writeText(
+        `Acompanhe o seu pedido pelo link: ${url}
+Senha: ${link.password}`,
+      );
+      toast.success("Link e senha copiados.");
+    } catch {
+      toast.error("Não foi possível copiar. Selecione o texto e copie manualmente.");
+    }
+  }
+
+  async function copyPassword() {
+    if (!link) return;
+    try {
+      await navigator.clipboard.writeText(link.password);
+      toast.success("Senha copiada.");
+    } catch {
+      toast.error("Não foi possível copiar. Selecione a senha e copie manualmente.");
+    }
+  }
+
+  async function savePassword(next: string | undefined) {
+    await run(
+      async () => {
+        const result = await setOrderPortalPassword({
+          data: { orderId, ...(next ? { password: next } : {}) },
+        });
+        if (result.ok) setPasswordDraft(null);
+        return result;
+      },
+      next
+        ? "Senha alterada. Quem estava com a página aberta precisa digitar a nova."
+        : "Nova senha gerada. Quem estava com a página aberta precisa digitar a nova.",
+    );
+  }
+
   async function copy() {
     try {
       await navigator.clipboard.writeText(url);
@@ -89,8 +142,8 @@ export function OrderPortalDialog({
             Compartilhar com o cliente
           </DialogTitle>
           <DialogDescription>
-            Quem tem o link acompanha o andamento, os itens e a entrega, sem entrar no sistema.
-            Custos, notas internas e contatos nunca aparecem.
+            O cliente abre o pedido com o link e a senha, sem entrar no sistema, e acompanha o
+            andamento, conversa e decide por lá. Custos, notas internas e contatos nunca aparecem.
           </DialogDescription>
         </DialogHeader>
 
@@ -121,6 +174,85 @@ export function OrderPortalDialog({
                   ? `Última visita: ${formatDateTime(link.lastAccessedAt)}.`
                   : "O cliente ainda não abriu o link."}
               </p>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="portal-password" className="flex items-center gap-1.5">
+                <KeyRound className="size-4 text-muted-foreground" aria-hidden="true" />
+                Senha de acesso
+              </Label>
+              {passwordDraft === null ? (
+                <div className="flex items-center gap-2">
+                  <code
+                    id="portal-password"
+                    className="flex-1 rounded-md border border-border bg-muted px-3 py-2 text-lg tracking-[0.25em] text-foreground"
+                  >
+                    {link.password}
+                  </code>
+                  <IconButton
+                    label="Copiar senha"
+                    icon={Copy}
+                    variant="outline"
+                    onClick={() => void copyPassword()}
+                  />
+                  <IconButton
+                    label="Escolher outra senha"
+                    icon={Pencil}
+                    variant="outline"
+                    disabled={busy}
+                    onClick={() => setPasswordDraft("")}
+                  />
+                  <IconButton
+                    label="Gerar nova senha"
+                    icon={RefreshCw}
+                    variant="outline"
+                    disabled={busy}
+                    onClick={() => void savePassword(undefined)}
+                  />
+                </div>
+              ) : (
+                <form
+                  className="flex items-center gap-2"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    void savePassword(passwordDraft.trim() || undefined);
+                  }}
+                >
+                  <Input
+                    id="portal-password"
+                    autoFocus
+                    autoComplete="off"
+                    autoCapitalize="characters"
+                    maxLength={40}
+                    placeholder="De 6 a 32 letras ou números"
+                    value={passwordDraft}
+                    disabled={busy}
+                    onChange={(event) => setPasswordDraft(event.target.value)}
+                  />
+                  <IconButton
+                    label="Salvar senha"
+                    icon={Check}
+                    variant="outline"
+                    disabled={busy || passwordDraft.trim().length < 6}
+                    onClick={() => void savePassword(passwordDraft.trim())}
+                  />
+                  <IconButton
+                    label="Cancelar"
+                    icon={X}
+                    variant="outline"
+                    disabled={busy}
+                    onClick={() => setPasswordDraft(null)}
+                  />
+                </form>
+              )}
+              <p className="text-xs text-muted-foreground">
+                O cliente digita a senha uma vez para abrir o pedido. Mande junto com o link e mude
+                quando quiser: quem estava com a página aberta precisa digitar a nova.
+              </p>
+              <Button type="button" variant="outline" size="sm" onClick={() => void copyMessage()}>
+                <Copy aria-hidden="true" />
+                Copiar link e senha
+              </Button>
             </div>
 
             <div className="flex min-h-11 items-center gap-2">

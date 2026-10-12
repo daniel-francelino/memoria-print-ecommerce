@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { ClipboardList, MessageCircle, Package, Truck, TriangleAlert, Wallet } from "lucide-react";
 import { useRef } from "react";
@@ -7,6 +7,7 @@ import logoMemoria from "@/assets/logo-memoria-transparent.png";
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
 import { PortalArtBlock } from "@/components/orders/portal-art";
 import { PortalChat } from "@/components/orders/portal-chat";
+import { PortalPasswordGate } from "@/components/orders/portal-password-gate";
 import { PortalDelivery } from "@/components/orders/portal-delivery";
 import { PortalReferencesBlock } from "@/components/orders/portal-references";
 import { PortalQuoteBlock } from "@/components/orders/portal-quote";
@@ -46,15 +47,16 @@ export const Route = createFileRoute("/o/$token")({
 
 function OrderPortalPage() {
   const { token } = Route.useParams();
-  const firstLoad = useRef(true);
+  const visited = useRef(false);
+  const queryClient = useQueryClient();
 
   const query = useQuery({
     queryKey: ["order-portal", token],
-    queryFn: () => {
-      // Only the first opening counts as a visit; the refreshes do not.
-      const record = firstLoad.current;
-      firstLoad.current = false;
-      return openOrderPortal({ data: { token, record } });
+    queryFn: async () => {
+      // Only the first opening counts as a visit; the refreshes (and the password screen) do not.
+      const result = await openOrderPortal({ data: { token, record: !visited.current } });
+      if (result?.state === "ok") visited.current = true;
+      return result;
     },
     refetchInterval: 60_000,
     refetchOnWindowFocus: true,
@@ -85,6 +87,12 @@ function OrderPortalPage() {
           />
         ) : data.state === "ok" ? (
           <OrderContent order={data.order} token={token} />
+        ) : data.state === "password_required" || data.state === "locked" ? (
+          <PortalPasswordGate
+            token={token}
+            locked={data.state === "locked"}
+            onUnlocked={() => queryClient.invalidateQueries({ queryKey: ["order-portal", token] })}
+          />
         ) : (
           <Notice
             title="Este link não está mais disponível"

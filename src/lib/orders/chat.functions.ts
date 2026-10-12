@@ -5,6 +5,7 @@ import { requireActionServer } from "@/lib/auth/server-guards";
 import { denied, fail, type Result } from "@/lib/server-utils";
 import { splitPhone } from "@/lib/phone";
 import { getSupabaseAnonClient } from "@/lib/supabase/anon";
+import { getPortalClient } from "@/lib/orders/portal-session";
 
 import {
   CHAT_MAX_LENGTH,
@@ -177,7 +178,11 @@ export const setOrderChatState = createServerFn({ method: "POST" })
  * secret code themselves and return only what the customer may read.
  */
 const callPublic = async <T>(name: string, args: Record<string, unknown>) => {
-  const { data, error } = await getSupabaseAnonClient().rpc(name, args);
+  // The grant of this browser goes with the request, so the database knows the password was typed.
+  const linkToken = args["p_token"];
+  const client =
+    typeof linkToken === "string" ? getPortalClient(linkToken) : getSupabaseAnonClient();
+  const { data, error } = await client.rpc(name, args);
   if (error) {
     console.error(`[order-chat] ${name} failed:`, error.message);
     return null;

@@ -12,6 +12,7 @@ import {
 import { inspectPdf } from "@/lib/media/pdf-info";
 import type { UploadTicket } from "@/lib/media/types";
 import { getSupabaseAnonClient } from "@/lib/supabase/anon";
+import { getPortalClient } from "@/lib/orders/portal-session";
 import { mediaPublicStorage } from "@/lib/storage/server";
 import type { ServerStorage } from "@/lib/storage/types";
 
@@ -34,7 +35,11 @@ const token = z.string().min(16).max(128);
 const SIGNED_SECONDS = 300;
 
 const callPublic = async <T>(name: string, args: Record<string, unknown>) => {
-  const { data, error } = await getSupabaseAnonClient().rpc(name, args);
+  // The grant of this browser goes with the request, so the database knows the password was typed.
+  const linkToken = args["p_token"];
+  const client =
+    typeof linkToken === "string" ? getPortalClient(linkToken) : getSupabaseAnonClient();
+  const { data, error } = await client.rpc(name, args);
   if (error) {
     console.error(`[portal-references] ${name} failed:`, error.message);
     return null;

@@ -81,12 +81,20 @@ export type PortalOrder = {
   } | null;
 };
 
-export type PortalResult = { state: "ok"; order: PortalOrder } | { state: "unavailable" };
+export type PortalResult =
+  { state: "ok"; order: PortalOrder } | { state: "password_required" | "locked" | "unavailable" };
+
+/** The answer to the password the customer typed. */
+export type PortalUnlockResult = {
+  state: "ok" | "wrong" | "locked" | "unavailable";
+};
 
 /** The link of an order as the team sees it. */
 export type OrderPortalLink = {
   id: string;
   token: string;
+  /** The password the customer types to open the page; the team can read and change it. */
+  password: string;
   showPrices: boolean;
   createdAt: string;
   lastAccessedAt: string | null;

@@ -207,7 +207,7 @@ export function OrderChatPanel({ order }: { order: OrderDetail }) {
   };
 
   /** Puts a ready answer in the box, after what is already typed; the person reviews and sends. */
-  function useTemplate(template: ChatTemplate) {
+  function insertTemplate(template: ChatTemplate) {
     const filled = fillTemplate(template.body, values);
     setText((current) => (current.trim() ? `${current.trimEnd()}\n\n${filled}` : filled));
     setMode("message");
@@ -215,7 +215,8 @@ export function OrderChatPanel({ order }: { order: OrderDetail }) {
 
   // A notice by hand: opens WhatsApp or the e-mail with the message and the link already written.
   const noticeUrl = portalLink ? portalUrlOf(window.location.origin, portalLink.token) : null;
-  const noticeText = `Oi, ${firstName || "tudo bem"}! Tem novidade no seu pedido ${order.number}. Acompanhe por aqui: ${noticeUrl ?? ""}`;
+  const noticeText = `Oi, ${firstName || "tudo bem"}! Tem novidade no seu pedido ${order.number}. Acompanhe por aqui: ${noticeUrl ?? ""}
+Senha: ${portalLink?.password ?? ""}`;
   const noticeWhy = !noticeUrl
     ? "Crie o link em «Compartilhar com o cliente» primeiro."
     : undefined;
@@ -444,7 +445,7 @@ export function OrderChatPanel({ order }: { order: OrderDetail }) {
                   <DropdownMenuLabel>Nenhuma resposta pronta</DropdownMenuLabel>
                 ) : (
                   templates.map((template) => (
-                    <DropdownMenuItem key={template.id} onSelect={() => useTemplate(template)}>
+                    <DropdownMenuItem key={template.id} onSelect={() => insertTemplate(template)}>
                       {template.title}
                     </DropdownMenuItem>
                   ))

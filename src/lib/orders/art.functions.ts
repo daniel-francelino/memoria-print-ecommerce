@@ -5,7 +5,7 @@ import { requireActionServer } from "@/lib/auth/server-guards";
 import { isDocumentMime } from "@/lib/media/limits";
 import { signUrls } from "@/lib/media/signing";
 import { denied, fail, type Result } from "@/lib/server-utils";
-import { getSupabaseAnonClient } from "@/lib/supabase/anon";
+import { getPortalClient } from "@/lib/orders/portal-session";
 import { mediaPublicStorage } from "@/lib/storage/server";
 
 import type {
@@ -112,7 +112,7 @@ type RawPortalLine = Omit<PortalArtLine, "versions"> & { versions: RawPortalVers
 export const openPortalArt = createServerFn({ method: "POST" })
   .validator(z.object({ token }))
   .handler(async ({ data }): Promise<PortalArtResult | null> => {
-    const { data: raw, error } = await getSupabaseAnonClient().rpc("resolve_order_art", {
+    const { data: raw, error } = await getPortalClient(data.token).rpc("resolve_order_art", {
       p_token: data.token,
     });
     if (error) {
@@ -177,7 +177,7 @@ const decideSchema = z.object({
 export const decidePortalArt = createServerFn({ method: "POST" })
   .validator(decideSchema)
   .handler(async ({ data }): Promise<PortalArtAnswer | null> => {
-    const { data: answer, error } = await getSupabaseAnonClient().rpc("decide_order_art", {
+    const { data: answer, error } = await getPortalClient(data.token).rpc("decide_order_art", {
       p_token: data.token,
       p_item: data.itemId,
       p_version: data.versionId,

@@ -49,9 +49,14 @@ import {
   PORTAL_MAX_FILES_PER_SEND,
   portalReferenceFailure,
   type PortalReferenceAnswer,
+  type PortalReferences,
+  type PortalReferencesResult,
 } from "@/lib/orders/portal-references-types";
 
 const URL_PATTERN = /^https?:\/\/\S+$/i;
+
+const isReady = (value: PortalReferencesResult | null | undefined): value is PortalReferences =>
+  value?.state === "ok";
 
 /**
  * The references of the order on the tracking page: what the customer and the team attached, with a
@@ -72,8 +77,7 @@ export function PortalReferencesBlock({ token }: { token: string }) {
     refetchOnWindowFocus: true,
     retry: false,
   });
-  const result = query.data;
-  const data = result && result.state === "ok" ? result : null;
+  const data = isReady(query.data) ? query.data : null;
   if (!data) return null;
   if (!data.open && data.files.length === 0 && data.links.length === 0) return null;
 

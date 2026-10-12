@@ -193,6 +193,7 @@ const messages: Record<string, string> = {
   password_weak: "A senha precisa ter entre 8 e 128 caracteres.",
   share_not_found: "Link não encontrada.",
   portal_link_not_found: "Esta encomenda não tem um link ativo para o cliente.",
+  portal_password_invalid: "A senha precisa ter de 6 a 32 letras ou números.",
   share_not_active: "Este link já foi revogada ou deixou de ser válida.",
   supplier_inactive: "O fornecedor está inativo: reative-o ou escolha outro.",
   supplier_item_not_found: "Artigo do fornecedor não encontrado.",
