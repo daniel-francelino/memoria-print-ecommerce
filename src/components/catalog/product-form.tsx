@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { Field, FormError } from "@/components/admin/auth-shell";
 import { SelectField, TextAreaField, type SelectOption } from "@/components/admin/form-fields";
+import { InfoTip } from "@/components/admin/info-tip";
 import { ProductAttributesField } from "@/components/catalog/product-attributes-field";
 import { ProductGalleryField } from "@/components/catalog/product-gallery-field";
 import {
@@ -299,12 +300,14 @@ export function ProductForm({
           onCheckedChange={setArtApproval}
           className="mt-0.5"
         />
-        <div className="space-y-0.5">
-          <Label htmlFor="product-art-approval">Precisa de aprovação da arte</Label>
-          <p className="text-xs text-muted-foreground">
-            Ligado, a encomenda passa por briefing, criação e aprovação do cliente antes da
-            produção. Desligado, vai direto para a produção.
-          </p>
+        <div>
+          <div className="flex items-center gap-1.5">
+            <Label htmlFor="product-art-approval">Precisa de aprovação da arte</Label>
+            <InfoTip label="Sobre a aprovação da arte">
+              Ligado, a encomenda passa por briefing, criação e aprovação do cliente antes da
+              produção. Desligado, vai direto para a produção.
+            </InfoTip>
+          </div>
         </div>
       </div>
 
