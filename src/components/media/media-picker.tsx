@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Check, Images, Upload } from "lucide-react";
+import { ArrowLeft, Check, FolderOpen, Images, Upload } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -269,9 +269,15 @@ export function MediaPicker({
                 skeletons={PAGE_SIZE}
                 empty={
                   children.length > 0 && !searching ? (
-                    <p className="py-6 text-center text-sm text-muted-foreground">
-                      Sem imagens diretamente nesta pasta. Abra uma subpasta.
-                    </p>
+                    <EmptyState
+                      icon={FolderOpen}
+                      title={
+                        trail.length > 0
+                          ? "Esta pasta só tem subpastas"
+                          : "As imagens estão dentro das pastas"
+                      }
+                      description="Abra uma das pastas acima para escolher a imagem."
+                    />
                   ) : (
                     <EmptyState
                       icon={Images}

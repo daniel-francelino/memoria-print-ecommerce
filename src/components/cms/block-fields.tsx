@@ -1,7 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { ArrowDown, ArrowUp, GripVertical, Plus, Trash2 } from "lucide-react";
 
 import { SelectField } from "@/components/admin/form-fields";
+import { InfoTip } from "@/components/admin/info-tip";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -625,16 +627,58 @@ function ItemsEditor({
 }) {
   const list = (Array.isArray(value) ? value : []) as Content[];
   const fixed = field.min === field.maxItems;
+  const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
+  const move = (from: number, to: number) => {
+    if (from === to || from < 0 || to < 0 || from >= list.length || to >= list.length) return;
+    const next = [...list];
+    const [entry] = next.splice(from, 1);
+    next.splice(to, 0, entry!);
+    onChange(next);
+  };
   return (
-    <fieldset className="space-y-3 rounded-2xl border border-border px-4 pb-4 pt-1">
-      <legend className="px-1 text-sm font-semibold text-foreground">{field.label}</legend>
-      {field.hint ? <p className="text-xs text-muted-foreground">{field.hint}</p> : null}
+    <fieldset className="space-y-2 rounded-2xl border border-border px-3 pb-3 pt-1">
+      <legend className="px-1 text-sm font-semibold text-foreground">
+        <span className="inline-flex items-center gap-1.5">
+          {field.label}
+          {field.hint ? (
+            <InfoTip label={`Sobre ${field.label.toLowerCase()}`}>{field.hint}</InfoTip>
+          ) : null}
+        </span>
+      </legend>
       {list.map((item, index) => {
         const label = `${field.itemLabel} ${index + 1}`;
         return (
-          <div key={index} className="space-y-4 rounded-xl bg-areia-clara p-3">
+          <div
+            key={index}
+            onDragOver={(event) => {
+              event.preventDefault();
+              event.dataTransfer.dropEffect = "move";
+            }}
+            onDrop={(event) => {
+              event.preventDefault();
+              const from = Number(event.dataTransfer.getData("text/plain"));
+              move(Number.isInteger(from) ? from : draggedIndex ?? -1, index);
+              setDraggedIndex(null);
+            }}
+            onDragEnd={() => setDraggedIndex(null)}
+            className={`space-y-2 rounded-xl bg-areia-clara p-2 ${disabled ? "" : "cursor-grab active:cursor-grabbing"} ${draggedIndex === index ? "opacity-50" : ""}`}
+          >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-sm font-medium text-foreground">{label}</span>
+              <span className="flex items-center gap-1 text-sm font-medium text-foreground">
+                <span
+                  draggable={!disabled}
+                  onDragStart={(event) => {
+                    setDraggedIndex(index);
+                    event.dataTransfer.effectAllowed = "move";
+                    event.dataTransfer.setData("text/plain", String(index));
+                  }}
+                  className={disabled ? "" : "cursor-grab active:cursor-grabbing"}
+                  aria-label={`Arrastar ${label} para reordenar`}
+                >
+                  <GripVertical className="size-4 text-muted-foreground" aria-hidden="true" />
+                </span>
+                {label}
+              </span>
               <EntryActions
                 label={label}
                 index={index}

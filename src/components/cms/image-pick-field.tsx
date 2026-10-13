@@ -62,9 +62,7 @@ export function ImagePickField({
           {label}
           {hint ? <InfoTip label={`Sobre: ${label}`}>{hint}</InfoTip> : null}
         </p>
-        <p className="text-xs text-muted-foreground">
-          {value ? "Imagem da biblioteca" : emptyText}
-        </p>
+        {!value ? <p className="text-xs text-muted-foreground">{emptyText}</p> : null}
         <div className="flex flex-wrap gap-2">
           <Button
             type="button"
