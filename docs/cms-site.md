@@ -2,6 +2,8 @@
 
 > Especificação proposta, de 7 de outubro de 2026. Define como o backoffice passa a ter **três espaços** — **ERP** (gestão), **CMS** (site) e **PDV** (ponto de venda, futuro) — e especifica em detalhe o **CMS**: textos, imagens, coleções e produtos publicados, contactos e SEO do site público. Não descreve funcionalidades implementadas. Contexto e convenções em [Módulos de gestão](modulos.md); regras de interface em [Layout e padrões](admin-layout-and-standards.md).
 
+> **Evolução proposta (13 de outubro de 2026):** a arquitetura de páginas e blocos (secção 8), os ecrãs (12), o modelo de dados (6) e as fases (16) deste documento são revistos em [CMS dinâmico](cms-dynamic-architecture.md), que passa a prevalecer onde houver conflito.
+
 ## 1. Porquê e para quê
 
 Hoje o site público é **código**: textos em `src/lib/i18n/home.ts` (≈520 linhas, 3 idiomas), coleções e prints em `src/data/collections/*.ts`, imagens em `src/assets/`, contactos em `src/lib/contact.ts`, meta tags dentro de cada rota. Mudar uma frase, trocar uma foto de feira ou lançar uma coleção exige mexer no repositório e fazer deploy.
