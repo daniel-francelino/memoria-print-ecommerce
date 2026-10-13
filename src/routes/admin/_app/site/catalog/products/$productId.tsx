@@ -9,6 +9,7 @@ import { LoaderError } from "@/components/cms/loader-error";
 import { PageHeader } from "@/components/admin/page-header";
 import { FormSkeleton, PageSkeleton } from "@/components/admin/skeletons";
 import { ImageChoices } from "@/components/cms/image-choices";
+import { EditingLanguageSelect } from "@/components/cms/editing-language-select";
 import { PublishButton } from "@/components/cms/publish-dialog";
 import { SettingFormCard } from "@/components/cms/setting-form";
 import { ListingStatus } from "@/components/cms/showcase-parts";
@@ -98,7 +99,12 @@ function ProductShowcasePage() {
         title={product.titleRaw.pt || product.name}
         description="Como o produto aparece no site. Nome, preços e imagens vêm do ERP."
         breadcrumbs={[...crumbs, { label: product.name }]}
-        actions={<PublishButton />}
+        actions={
+          <>
+            <EditingLanguageSelect />
+            <PublishButton />
+          </>
+        }
       />
       <ErpSummary product={product} />
       {gallery.isLoading ? (

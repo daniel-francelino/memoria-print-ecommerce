@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/admin/empty-state";
 import { TextField } from "@/components/admin/form-fields";
 import { PageHeader } from "@/components/admin/page-header";
 import { ListSkeleton } from "@/components/admin/skeletons";
+import { EditingLanguageSelect } from "@/components/cms/editing-language-select";
 import { PublishButton } from "@/components/cms/publish-dialog";
 import { SiteStateBadge, useSiteState } from "@/components/cms/site-state-badge";
 import { TranslatableField } from "@/components/cms/translatable-field";
@@ -82,7 +83,12 @@ function FairsPage() {
         title="Próximas feiras"
         description="Escolha que edições da agenda aparecem no site. Aparecem nas páginas que tenham o bloco «Próximas feiras» e valem a partir da próxima publicação."
         breadcrumbs={[{ label: "Site", to: "/admin/site" }, { label: "Próximas feiras" }]}
-        actions={<PublishButton />}
+        actions={
+          <>
+            <EditingLanguageSelect />
+            <PublishButton />
+          </>
+        }
       />
 
       <p className="rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground">

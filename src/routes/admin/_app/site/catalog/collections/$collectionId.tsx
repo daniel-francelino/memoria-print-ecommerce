@@ -8,6 +8,7 @@ import { LoaderError } from "@/components/cms/loader-error";
 import { PageHeader } from "@/components/admin/page-header";
 import { PageSkeleton } from "@/components/admin/skeletons";
 import { ImageChoices } from "@/components/cms/image-choices";
+import { EditingLanguageSelect } from "@/components/cms/editing-language-select";
 import { PublishButton } from "@/components/cms/publish-dialog";
 import { SettingFormCard } from "@/components/cms/setting-form";
 import {
@@ -105,7 +106,12 @@ function CollectionShowcasePage() {
           { label: "Vitrine do catálogo", to: "/admin/site/catalog" },
           { label: collection.name },
         ]}
-        actions={<PublishButton />}
+        actions={
+          <>
+            <EditingLanguageSelect />
+            <PublishButton />
+          </>
+        }
       />
 
       <ErpSummary collection={collection} />

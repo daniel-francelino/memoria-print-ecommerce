@@ -4,6 +4,7 @@ import { Search } from "lucide-react";
 import { PageHeader } from "@/components/admin/page-header";
 import { PageSkeleton } from "@/components/admin/skeletons";
 import { LoaderError } from "@/components/cms/loader-error";
+import { EditingLanguageSelect } from "@/components/cms/editing-language-select";
 import { PublishButton } from "@/components/cms/publish-dialog";
 import { OgImageField, SearchPreview } from "@/components/cms/seo-parts";
 import { SettingFormCard } from "@/components/cms/setting-form";
@@ -33,7 +34,12 @@ function SiteSeoPage() {
         title="SEO"
         description="Os valores gerais de como o site aparece nos resultados de busca e quando é compartilhado. Cada página pode ter os seus, no separador SEO do editor da página."
         breadcrumbs={[{ label: "Site", to: "/admin/site" }, { label: "SEO" }]}
-        actions={<PublishButton />}
+        actions={
+          <>
+            <EditingLanguageSelect />
+            <PublishButton />
+          </>
+        }
       />
       {!result.ok ? (
         <LoaderError title="Não foi possível carregar o SEO" message={result.message} />

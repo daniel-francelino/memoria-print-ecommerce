@@ -10,6 +10,7 @@ import { BlockFields } from "@/components/cms/block-fields";
 import { componentIcon } from "@/components/cms/component-icons";
 import { LoaderError } from "@/components/cms/loader-error";
 import { PreviewFrame } from "@/components/cms/preview-frame";
+import { EditingLanguageSelect } from "@/components/cms/editing-language-select";
 import { PublishButton } from "@/components/cms/publish-dialog";
 import { SettingFormCard } from "@/components/cms/setting-form";
 import { useCmsForm } from "@/hooks/use-setting-form";
@@ -77,7 +78,12 @@ function LayoutEditor() {
           { label: "Cabeçalhos e rodapés", to: "/admin/site/layouts" },
           { label: layout.layout.name },
         ]}
-        actions={<PublishButton />}
+        actions={
+          <>
+            <EditingLanguageSelect />
+            <PublishButton />
+          </>
+        }
       />
       <LayoutForm
         key={layout.layout.version}

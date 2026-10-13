@@ -14,6 +14,7 @@ import { LoaderError } from "@/components/cms/loader-error";
 import { SelectField, TextField } from "@/components/admin/form-fields";
 import { PageHeader } from "@/components/admin/page-header";
 import { PageSkeleton } from "@/components/admin/skeletons";
+import { EditingLanguageSelect } from "@/components/cms/editing-language-select";
 import { PublishButton } from "@/components/cms/publish-dialog";
 import { SettingFormCard } from "@/components/cms/setting-form";
 import type { SettingsTab } from "@/lib/site/locations";
@@ -72,7 +73,12 @@ function SiteSettingsPage() {
         title="Configurações"
         description="Contatos, redes, idiomas, mensagens do WhatsApp e faixa de aviso do site."
         breadcrumbs={[{ label: "Site", to: "/admin/site" }, { label: "Configurações" }]}
-        actions={<PublishButton />}
+        actions={
+          <>
+            <EditingLanguageSelect />
+            <PublishButton />
+          </>
+        }
       />
 
       {!result.ok ? (

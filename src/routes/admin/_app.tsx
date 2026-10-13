@@ -8,7 +8,6 @@ import {
 import { FileQuestion, TriangleAlert } from "lucide-react";
 import { useRouterState } from "@tanstack/react-router";
 
-import { EditingLanguageSelect } from "@/components/cms/editing-language-select";
 import { AppSidebar } from "@/components/admin/app-sidebar";
 import { inSiteSpace } from "@/components/admin/nav-config";
 import { SpaceSwitcher } from "@/components/admin/space-switcher";
@@ -107,7 +106,6 @@ function AdminLayout() {
             <SidebarTrigger aria-label="Abrir ou fechar a barra lateral" />
             <Separator orientation="vertical" className="h-5" />
             <AppBreadcrumbs />
-            {inSite ? <EditingLanguageSelect /> : null}
             <SpaceSwitcher />
             <NotificationBell />
           </header>

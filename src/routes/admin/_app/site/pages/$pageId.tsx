@@ -45,6 +45,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { TextField } from "@/components/admin/form-fields";
+import { EditingLanguageSelect } from "@/components/cms/editing-language-select";
+import { IconButton } from "@/components/admin/icon-button";
 import { PageHeader } from "@/components/admin/page-header";
 import { PageSkeleton } from "@/components/admin/skeletons";
 import { BlockForm } from "@/components/cms/block-form";
@@ -273,32 +275,30 @@ function PageEditor() {
         breadcrumbs={crumbs}
         actions={
           <>
-            <Button
-              type="button"
-              variant="outline"
-              className="2xl:hidden"
-              onClick={() => setPreviewOpen(true)}
-            >
-              <MonitorSmartphone aria-hidden />
-              Pré-visualizar
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              className="hidden 2xl:inline-flex"
-              aria-pressed={previewOn}
-              onClick={() => setPreviewOn(!previewOn)}
-            >
-              {previewOn ? <EyeOff aria-hidden /> : <Eye aria-hidden />}
-              {previewOn ? "Ocultar pré-visualização" : "Pré-visualização"}
-            </Button>
+            <EditingLanguageSelect />
+            <span className="2xl:hidden">
+              <IconButton
+                label="Pré-visualizar"
+                icon={MonitorSmartphone}
+                variant="outline"
+                onClick={() => setPreviewOpen(true)}
+              />
+            </span>
+            <span className="hidden 2xl:inline-flex">
+              <IconButton
+                label={previewOn ? "Ocultar pré-visualização" : "Mostrar pré-visualização"}
+                icon={previewOn ? EyeOff : Eye}
+                variant="outline"
+                onClick={() => setPreviewOn(!previewOn)}
+              />
+            </span>
             {page.marked ? (
-              <Button asChild variant="outline">
-                <a href={page.paths.pt} target="_blank" rel="noopener noreferrer">
-                  <ExternalLink aria-hidden />
-                  Ver página publicada
-                </a>
-              </Button>
+              <IconButton
+                label="Ver página publicada"
+                icon={ExternalLink}
+                variant="outline"
+                onClick={() => window.open(page.paths.pt, "_blank", "noopener,noreferrer")}
+              />
             ) : null}
             <PublishButton />
           </>

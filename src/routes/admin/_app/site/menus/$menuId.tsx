@@ -22,6 +22,7 @@ import { PageSkeleton } from "@/components/admin/skeletons";
 import { LinkPicker, describeLink, useLinkTargets } from "@/components/cms/link-picker";
 import { LoaderError } from "@/components/cms/loader-error";
 import { PreviewFrame } from "@/components/cms/preview-frame";
+import { EditingLanguageSelect } from "@/components/cms/editing-language-select";
 import { PublishButton } from "@/components/cms/publish-dialog";
 import { SettingFormCard } from "@/components/cms/setting-form";
 import { TranslatableField } from "@/components/cms/translatable-field";
@@ -107,7 +108,12 @@ function MenuEditor() {
           { label: "Menus", to: "/admin/site/menus" },
           { label: menu.menu.name },
         ]}
-        actions={<PublishButton />}
+        actions={
+          <>
+            <EditingLanguageSelect />
+            <PublishButton />
+          </>
+        }
       />
       <MenuForm
         key={menu.menu.version}
