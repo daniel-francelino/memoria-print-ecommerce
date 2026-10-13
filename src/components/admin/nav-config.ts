@@ -18,6 +18,8 @@ import {
   Inbox,
   KeyRound,
   Layers,
+  Library,
+  ListTree,
   Link2,
   LayoutDashboard,
   LayoutGrid,
@@ -231,14 +233,26 @@ export const siteNavigation: NavSection[] = [
     ],
   },
   {
-    label: "Marca e presença",
+    label: "Estrutura",
     items: [
+      { title: "Menus", icon: ListTree, to: "/admin/site/menus", action: "site.view" },
       {
-        title: "Navegação e rodapé",
+        title: "Cabeçalhos e rodapés",
         icon: PanelsTopLeft,
-        to: "/admin/site/navigation",
+        to: "/admin/site/layouts",
         action: "site.view",
       },
+      {
+        title: "Biblioteca de blocos",
+        icon: Library,
+        to: "/admin/site/library",
+        action: "site.view",
+      },
+    ],
+  },
+  {
+    label: "Marca e presença",
+    items: [
       { title: "SEO", icon: Search, to: "/admin/site/seo", action: "site.view" },
       { title: "Configurações", icon: Settings2, to: "/admin/site/settings", action: "site.view" },
     ],

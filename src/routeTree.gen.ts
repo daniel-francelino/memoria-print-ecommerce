@@ -72,8 +72,8 @@ import { Route as AdminAppSalesSaleIdRouteImport } from './routes/admin/_app/sal
 import { Route as AdminAppSalesNewRouteImport } from './routes/admin/_app/sales/new'
 import { Route as AdminAppSiteIndexRouteImport } from './routes/admin/_app/site/index'
 import { Route as AdminAppSiteFairsRouteImport } from './routes/admin/_app/site/fairs'
+import { Route as AdminAppSiteLibraryRouteImport } from './routes/admin/_app/site/library'
 import { Route as AdminAppSiteMediaRouteImport } from './routes/admin/_app/site/media'
-import { Route as AdminAppSiteNavigationRouteImport } from './routes/admin/_app/site/navigation'
 import { Route as AdminAppSitePublicationsRouteImport } from './routes/admin/_app/site/publications'
 import { Route as AdminAppSiteRedirectsRouteImport } from './routes/admin/_app/site/redirects'
 import { Route as AdminAppSiteRequestsRouteImport } from './routes/admin/_app/site/requests'
@@ -93,9 +93,13 @@ import { Route as AdminAppVariantsNewRouteImport } from './routes/admin/_app/var
 import { Route as AdminAppMediaVirtualIndexRouteImport } from './routes/admin/_app/media/virtual/index'
 import { Route as AdminAppMediaVirtualFolderIdRouteImport } from './routes/admin/_app/media/virtual/$folderId'
 import { Route as AdminAppSiteCatalogIndexRouteImport } from './routes/admin/_app/site/catalog/index'
+import { Route as AdminAppSiteLayoutsIndexRouteImport } from './routes/admin/_app/site/layouts/index'
+import { Route as AdminAppSiteLayoutsLayoutIdRouteImport } from './routes/admin/_app/site/layouts/$layoutId'
+import { Route as AdminAppSiteMenusIndexRouteImport } from './routes/admin/_app/site/menus/index'
+import { Route as AdminAppSiteMenusMenuIdRouteImport } from './routes/admin/_app/site/menus/$menuId'
 import { Route as AdminAppSitePagesIndexRouteImport } from './routes/admin/_app/site/pages/index'
-import { Route as AdminAppSitePagesPageKeyRouteImport } from './routes/admin/_app/site/pages/$pageKey'
-import { Route as AdminAppSitePreviewPageKeyRouteImport } from './routes/admin/_app/site/preview/$pageKey'
+import { Route as AdminAppSitePagesPageIdRouteImport } from './routes/admin/_app/site/pages/$pageId'
+import { Route as AdminAppSitePreviewPageIdRouteImport } from './routes/admin/_app/site/preview/$pageId'
 import { Route as AdminAppSiteCatalogCollectionsCollectionIdRouteImport } from './routes/admin/_app/site/catalog/collections/$collectionId'
 import { Route as AdminAppSiteCatalogProductsProductIdRouteImport } from './routes/admin/_app/site/catalog/products/$productId'
 
@@ -421,14 +425,14 @@ const AdminAppSiteFairsRoute = AdminAppSiteFairsRouteImport.update({
   path: '/site/fairs',
   getParentRoute: () => AdminAppRoute,
 } as any)
+const AdminAppSiteLibraryRoute = AdminAppSiteLibraryRouteImport.update({
+  id: '/site/library',
+  path: '/site/library',
+  getParentRoute: () => AdminAppRoute,
+} as any)
 const AdminAppSiteMediaRoute = AdminAppSiteMediaRouteImport.update({
   id: '/site/media',
   path: '/site/media',
-  getParentRoute: () => AdminAppRoute,
-} as any)
-const AdminAppSiteNavigationRoute = AdminAppSiteNavigationRouteImport.update({
-  id: '/site/navigation',
-  path: '/site/navigation',
   getParentRoute: () => AdminAppRoute,
 } as any)
 const AdminAppSitePublicationsRoute =
@@ -533,21 +537,42 @@ const AdminAppSiteCatalogIndexRoute =
     path: '/site/catalog/',
     getParentRoute: () => AdminAppRoute,
   } as any)
+const AdminAppSiteLayoutsIndexRoute =
+  AdminAppSiteLayoutsIndexRouteImport.update({
+    id: '/site/layouts/',
+    path: '/site/layouts/',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const AdminAppSiteLayoutsLayoutIdRoute =
+  AdminAppSiteLayoutsLayoutIdRouteImport.update({
+    id: '/site/layouts/$layoutId',
+    path: '/site/layouts/$layoutId',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const AdminAppSiteMenusIndexRoute = AdminAppSiteMenusIndexRouteImport.update({
+  id: '/site/menus/',
+  path: '/site/menus/',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminAppSiteMenusMenuIdRoute = AdminAppSiteMenusMenuIdRouteImport.update({
+  id: '/site/menus/$menuId',
+  path: '/site/menus/$menuId',
+  getParentRoute: () => AdminAppRoute,
+} as any)
 const AdminAppSitePagesIndexRoute = AdminAppSitePagesIndexRouteImport.update({
   id: '/site/pages/',
   path: '/site/pages/',
   getParentRoute: () => AdminAppRoute,
 } as any)
-const AdminAppSitePagesPageKeyRoute =
-  AdminAppSitePagesPageKeyRouteImport.update({
-    id: '/site/pages/$pageKey',
-    path: '/site/pages/$pageKey',
-    getParentRoute: () => AdminAppRoute,
-  } as any)
-const AdminAppSitePreviewPageKeyRoute =
-  AdminAppSitePreviewPageKeyRouteImport.update({
-    id: '/site/preview/$pageKey',
-    path: '/site/preview/$pageKey',
+const AdminAppSitePagesPageIdRoute = AdminAppSitePagesPageIdRouteImport.update({
+  id: '/site/pages/$pageId',
+  path: '/site/pages/$pageId',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminAppSitePreviewPageIdRoute =
+  AdminAppSitePreviewPageIdRouteImport.update({
+    id: '/site/preview/$pageId',
+    path: '/site/preview/$pageId',
     getParentRoute: () => AdminAppRoute,
   } as any)
 const AdminAppSiteCatalogCollectionsCollectionIdRoute =
@@ -612,8 +637,8 @@ export interface FileRoutesByFullPath {
   '/admin/sales/$saleId': typeof AdminAppSalesSaleIdRoute
   '/admin/sales/new': typeof AdminAppSalesNewRoute
   '/admin/site/fairs': typeof AdminAppSiteFairsRoute
+  '/admin/site/library': typeof AdminAppSiteLibraryRoute
   '/admin/site/media': typeof AdminAppSiteMediaRoute
-  '/admin/site/navigation': typeof AdminAppSiteNavigationRoute
   '/admin/site/publications': typeof AdminAppSitePublicationsRoute
   '/admin/site/redirects': typeof AdminAppSiteRedirectsRoute
   '/admin/site/requests': typeof AdminAppSiteRequestsRoute
@@ -646,10 +671,14 @@ export interface FileRoutesByFullPath {
   '/admin/suppliers/': typeof AdminAppSuppliersIndexRoute
   '/admin/variants/': typeof AdminAppVariantsIndexRoute
   '/admin/media/virtual/$folderId': typeof AdminAppMediaVirtualFolderIdRoute
-  '/admin/site/pages/$pageKey': typeof AdminAppSitePagesPageKeyRoute
-  '/admin/site/preview/$pageKey': typeof AdminAppSitePreviewPageKeyRoute
+  '/admin/site/layouts/$layoutId': typeof AdminAppSiteLayoutsLayoutIdRoute
+  '/admin/site/menus/$menuId': typeof AdminAppSiteMenusMenuIdRoute
+  '/admin/site/pages/$pageId': typeof AdminAppSitePagesPageIdRoute
+  '/admin/site/preview/$pageId': typeof AdminAppSitePreviewPageIdRoute
   '/admin/media/virtual/': typeof AdminAppMediaVirtualIndexRoute
   '/admin/site/catalog/': typeof AdminAppSiteCatalogIndexRoute
+  '/admin/site/layouts/': typeof AdminAppSiteLayoutsIndexRoute
+  '/admin/site/menus/': typeof AdminAppSiteMenusIndexRoute
   '/admin/site/pages/': typeof AdminAppSitePagesIndexRoute
   '/admin/site/catalog/collections/$collectionId': typeof AdminAppSiteCatalogCollectionsCollectionIdRoute
   '/admin/site/catalog/products/$productId': typeof AdminAppSiteCatalogProductsProductIdRoute
@@ -702,8 +731,8 @@ export interface FileRoutesByTo {
   '/admin/sales/$saleId': typeof AdminAppSalesSaleIdRoute
   '/admin/sales/new': typeof AdminAppSalesNewRoute
   '/admin/site/fairs': typeof AdminAppSiteFairsRoute
+  '/admin/site/library': typeof AdminAppSiteLibraryRoute
   '/admin/site/media': typeof AdminAppSiteMediaRoute
-  '/admin/site/navigation': typeof AdminAppSiteNavigationRoute
   '/admin/site/publications': typeof AdminAppSitePublicationsRoute
   '/admin/site/redirects': typeof AdminAppSiteRedirectsRoute
   '/admin/site/requests': typeof AdminAppSiteRequestsRoute
@@ -736,10 +765,14 @@ export interface FileRoutesByTo {
   '/admin/suppliers': typeof AdminAppSuppliersIndexRoute
   '/admin/variants': typeof AdminAppVariantsIndexRoute
   '/admin/media/virtual/$folderId': typeof AdminAppMediaVirtualFolderIdRoute
-  '/admin/site/pages/$pageKey': typeof AdminAppSitePagesPageKeyRoute
-  '/admin/site/preview/$pageKey': typeof AdminAppSitePreviewPageKeyRoute
+  '/admin/site/layouts/$layoutId': typeof AdminAppSiteLayoutsLayoutIdRoute
+  '/admin/site/menus/$menuId': typeof AdminAppSiteMenusMenuIdRoute
+  '/admin/site/pages/$pageId': typeof AdminAppSitePagesPageIdRoute
+  '/admin/site/preview/$pageId': typeof AdminAppSitePreviewPageIdRoute
   '/admin/media/virtual': typeof AdminAppMediaVirtualIndexRoute
   '/admin/site/catalog': typeof AdminAppSiteCatalogIndexRoute
+  '/admin/site/layouts': typeof AdminAppSiteLayoutsIndexRoute
+  '/admin/site/menus': typeof AdminAppSiteMenusIndexRoute
   '/admin/site/pages': typeof AdminAppSitePagesIndexRoute
   '/admin/site/catalog/collections/$collectionId': typeof AdminAppSiteCatalogCollectionsCollectionIdRoute
   '/admin/site/catalog/products/$productId': typeof AdminAppSiteCatalogProductsProductIdRoute
@@ -794,8 +827,8 @@ export interface FileRoutesById {
   '/admin/_app/sales/$saleId': typeof AdminAppSalesSaleIdRoute
   '/admin/_app/sales/new': typeof AdminAppSalesNewRoute
   '/admin/_app/site/fairs': typeof AdminAppSiteFairsRoute
+  '/admin/_app/site/library': typeof AdminAppSiteLibraryRoute
   '/admin/_app/site/media': typeof AdminAppSiteMediaRoute
-  '/admin/_app/site/navigation': typeof AdminAppSiteNavigationRoute
   '/admin/_app/site/publications': typeof AdminAppSitePublicationsRoute
   '/admin/_app/site/redirects': typeof AdminAppSiteRedirectsRoute
   '/admin/_app/site/requests': typeof AdminAppSiteRequestsRoute
@@ -828,10 +861,14 @@ export interface FileRoutesById {
   '/admin/_app/suppliers/': typeof AdminAppSuppliersIndexRoute
   '/admin/_app/variants/': typeof AdminAppVariantsIndexRoute
   '/admin/_app/media/virtual/$folderId': typeof AdminAppMediaVirtualFolderIdRoute
-  '/admin/_app/site/pages/$pageKey': typeof AdminAppSitePagesPageKeyRoute
-  '/admin/_app/site/preview/$pageKey': typeof AdminAppSitePreviewPageKeyRoute
+  '/admin/_app/site/layouts/$layoutId': typeof AdminAppSiteLayoutsLayoutIdRoute
+  '/admin/_app/site/menus/$menuId': typeof AdminAppSiteMenusMenuIdRoute
+  '/admin/_app/site/pages/$pageId': typeof AdminAppSitePagesPageIdRoute
+  '/admin/_app/site/preview/$pageId': typeof AdminAppSitePreviewPageIdRoute
   '/admin/_app/media/virtual/': typeof AdminAppMediaVirtualIndexRoute
   '/admin/_app/site/catalog/': typeof AdminAppSiteCatalogIndexRoute
+  '/admin/_app/site/layouts/': typeof AdminAppSiteLayoutsIndexRoute
+  '/admin/_app/site/menus/': typeof AdminAppSiteMenusIndexRoute
   '/admin/_app/site/pages/': typeof AdminAppSitePagesIndexRoute
   '/admin/_app/site/catalog/collections/$collectionId': typeof AdminAppSiteCatalogCollectionsCollectionIdRoute
   '/admin/_app/site/catalog/products/$productId': typeof AdminAppSiteCatalogProductsProductIdRoute
@@ -887,8 +924,8 @@ export interface FileRouteTypes {
     | '/admin/sales/$saleId'
     | '/admin/sales/new'
     | '/admin/site/fairs'
+    | '/admin/site/library'
     | '/admin/site/media'
-    | '/admin/site/navigation'
     | '/admin/site/publications'
     | '/admin/site/redirects'
     | '/admin/site/requests'
@@ -921,10 +958,14 @@ export interface FileRouteTypes {
     | '/admin/suppliers/'
     | '/admin/variants/'
     | '/admin/media/virtual/$folderId'
-    | '/admin/site/pages/$pageKey'
-    | '/admin/site/preview/$pageKey'
+    | '/admin/site/layouts/$layoutId'
+    | '/admin/site/menus/$menuId'
+    | '/admin/site/pages/$pageId'
+    | '/admin/site/preview/$pageId'
     | '/admin/media/virtual/'
     | '/admin/site/catalog/'
+    | '/admin/site/layouts/'
+    | '/admin/site/menus/'
     | '/admin/site/pages/'
     | '/admin/site/catalog/collections/$collectionId'
     | '/admin/site/catalog/products/$productId'
@@ -977,8 +1018,8 @@ export interface FileRouteTypes {
     | '/admin/sales/$saleId'
     | '/admin/sales/new'
     | '/admin/site/fairs'
+    | '/admin/site/library'
     | '/admin/site/media'
-    | '/admin/site/navigation'
     | '/admin/site/publications'
     | '/admin/site/redirects'
     | '/admin/site/requests'
@@ -1011,10 +1052,14 @@ export interface FileRouteTypes {
     | '/admin/suppliers'
     | '/admin/variants'
     | '/admin/media/virtual/$folderId'
-    | '/admin/site/pages/$pageKey'
-    | '/admin/site/preview/$pageKey'
+    | '/admin/site/layouts/$layoutId'
+    | '/admin/site/menus/$menuId'
+    | '/admin/site/pages/$pageId'
+    | '/admin/site/preview/$pageId'
     | '/admin/media/virtual'
     | '/admin/site/catalog'
+    | '/admin/site/layouts'
+    | '/admin/site/menus'
     | '/admin/site/pages'
     | '/admin/site/catalog/collections/$collectionId'
     | '/admin/site/catalog/products/$productId'
@@ -1068,8 +1113,8 @@ export interface FileRouteTypes {
     | '/admin/_app/sales/$saleId'
     | '/admin/_app/sales/new'
     | '/admin/_app/site/fairs'
+    | '/admin/_app/site/library'
     | '/admin/_app/site/media'
-    | '/admin/_app/site/navigation'
     | '/admin/_app/site/publications'
     | '/admin/_app/site/redirects'
     | '/admin/_app/site/requests'
@@ -1102,10 +1147,14 @@ export interface FileRouteTypes {
     | '/admin/_app/suppliers/'
     | '/admin/_app/variants/'
     | '/admin/_app/media/virtual/$folderId'
-    | '/admin/_app/site/pages/$pageKey'
-    | '/admin/_app/site/preview/$pageKey'
+    | '/admin/_app/site/layouts/$layoutId'
+    | '/admin/_app/site/menus/$menuId'
+    | '/admin/_app/site/pages/$pageId'
+    | '/admin/_app/site/preview/$pageId'
     | '/admin/_app/media/virtual/'
     | '/admin/_app/site/catalog/'
+    | '/admin/_app/site/layouts/'
+    | '/admin/_app/site/menus/'
     | '/admin/_app/site/pages/'
     | '/admin/_app/site/catalog/collections/$collectionId'
     | '/admin/_app/site/catalog/products/$productId'
@@ -1570,18 +1619,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAppSiteFairsRouteImport
       parentRoute: typeof AdminAppRoute
     }
+    '/admin/_app/site/library': {
+      id: '/admin/_app/site/library'
+      path: '/site/library'
+      fullPath: '/admin/site/library'
+      preLoaderRoute: typeof AdminAppSiteLibraryRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
     '/admin/_app/site/media': {
       id: '/admin/_app/site/media'
       path: '/site/media'
       fullPath: '/admin/site/media'
       preLoaderRoute: typeof AdminAppSiteMediaRouteImport
-      parentRoute: typeof AdminAppRoute
-    }
-    '/admin/_app/site/navigation': {
-      id: '/admin/_app/site/navigation'
-      path: '/site/navigation'
-      fullPath: '/admin/site/navigation'
-      preLoaderRoute: typeof AdminAppSiteNavigationRouteImport
       parentRoute: typeof AdminAppRoute
     }
     '/admin/_app/site/publications': {
@@ -1717,6 +1766,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAppSiteCatalogIndexRouteImport
       parentRoute: typeof AdminAppRoute
     }
+    '/admin/_app/site/layouts/': {
+      id: '/admin/_app/site/layouts/'
+      path: '/site/layouts'
+      fullPath: '/admin/site/layouts/'
+      preLoaderRoute: typeof AdminAppSiteLayoutsIndexRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/site/layouts/$layoutId': {
+      id: '/admin/_app/site/layouts/$layoutId'
+      path: '/site/layouts/$layoutId'
+      fullPath: '/admin/site/layouts/$layoutId'
+      preLoaderRoute: typeof AdminAppSiteLayoutsLayoutIdRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/site/menus/': {
+      id: '/admin/_app/site/menus/'
+      path: '/site/menus'
+      fullPath: '/admin/site/menus/'
+      preLoaderRoute: typeof AdminAppSiteMenusIndexRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/site/menus/$menuId': {
+      id: '/admin/_app/site/menus/$menuId'
+      path: '/site/menus/$menuId'
+      fullPath: '/admin/site/menus/$menuId'
+      preLoaderRoute: typeof AdminAppSiteMenusMenuIdRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
     '/admin/_app/site/pages/': {
       id: '/admin/_app/site/pages/'
       path: '/site/pages'
@@ -1724,18 +1801,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAppSitePagesIndexRouteImport
       parentRoute: typeof AdminAppRoute
     }
-    '/admin/_app/site/pages/$pageKey': {
-      id: '/admin/_app/site/pages/$pageKey'
-      path: '/site/pages/$pageKey'
-      fullPath: '/admin/site/pages/$pageKey'
-      preLoaderRoute: typeof AdminAppSitePagesPageKeyRouteImport
+    '/admin/_app/site/pages/$pageId': {
+      id: '/admin/_app/site/pages/$pageId'
+      path: '/site/pages/$pageId'
+      fullPath: '/admin/site/pages/$pageId'
+      preLoaderRoute: typeof AdminAppSitePagesPageIdRouteImport
       parentRoute: typeof AdminAppRoute
     }
-    '/admin/_app/site/preview/$pageKey': {
-      id: '/admin/_app/site/preview/$pageKey'
-      path: '/site/preview/$pageKey'
-      fullPath: '/admin/site/preview/$pageKey'
-      preLoaderRoute: typeof AdminAppSitePreviewPageKeyRouteImport
+    '/admin/_app/site/preview/$pageId': {
+      id: '/admin/_app/site/preview/$pageId'
+      path: '/site/preview/$pageId'
+      fullPath: '/admin/site/preview/$pageId'
+      preLoaderRoute: typeof AdminAppSitePreviewPageIdRouteImport
       parentRoute: typeof AdminAppRoute
     }
     '/admin/_app/site/catalog/collections/$collectionId': {
@@ -1791,8 +1868,8 @@ interface AdminAppRouteChildren {
   AdminAppSalesSaleIdRoute: typeof AdminAppSalesSaleIdRoute
   AdminAppSalesNewRoute: typeof AdminAppSalesNewRoute
   AdminAppSiteFairsRoute: typeof AdminAppSiteFairsRoute
+  AdminAppSiteLibraryRoute: typeof AdminAppSiteLibraryRoute
   AdminAppSiteMediaRoute: typeof AdminAppSiteMediaRoute
-  AdminAppSiteNavigationRoute: typeof AdminAppSiteNavigationRoute
   AdminAppSitePublicationsRoute: typeof AdminAppSitePublicationsRoute
   AdminAppSiteRedirectsRoute: typeof AdminAppSiteRedirectsRoute
   AdminAppSiteRequestsRoute: typeof AdminAppSiteRequestsRoute
@@ -1825,10 +1902,14 @@ interface AdminAppRouteChildren {
   AdminAppSuppliersIndexRoute: typeof AdminAppSuppliersIndexRoute
   AdminAppVariantsIndexRoute: typeof AdminAppVariantsIndexRoute
   AdminAppMediaVirtualFolderIdRoute: typeof AdminAppMediaVirtualFolderIdRoute
-  AdminAppSitePagesPageKeyRoute: typeof AdminAppSitePagesPageKeyRoute
-  AdminAppSitePreviewPageKeyRoute: typeof AdminAppSitePreviewPageKeyRoute
+  AdminAppSiteLayoutsLayoutIdRoute: typeof AdminAppSiteLayoutsLayoutIdRoute
+  AdminAppSiteMenusMenuIdRoute: typeof AdminAppSiteMenusMenuIdRoute
+  AdminAppSitePagesPageIdRoute: typeof AdminAppSitePagesPageIdRoute
+  AdminAppSitePreviewPageIdRoute: typeof AdminAppSitePreviewPageIdRoute
   AdminAppMediaVirtualIndexRoute: typeof AdminAppMediaVirtualIndexRoute
   AdminAppSiteCatalogIndexRoute: typeof AdminAppSiteCatalogIndexRoute
+  AdminAppSiteLayoutsIndexRoute: typeof AdminAppSiteLayoutsIndexRoute
+  AdminAppSiteMenusIndexRoute: typeof AdminAppSiteMenusIndexRoute
   AdminAppSitePagesIndexRoute: typeof AdminAppSitePagesIndexRoute
   AdminAppSiteCatalogCollectionsCollectionIdRoute: typeof AdminAppSiteCatalogCollectionsCollectionIdRoute
   AdminAppSiteCatalogProductsProductIdRoute: typeof AdminAppSiteCatalogProductsProductIdRoute
@@ -1870,8 +1951,8 @@ const AdminAppRouteChildren: AdminAppRouteChildren = {
   AdminAppSalesSaleIdRoute: AdminAppSalesSaleIdRoute,
   AdminAppSalesNewRoute: AdminAppSalesNewRoute,
   AdminAppSiteFairsRoute: AdminAppSiteFairsRoute,
+  AdminAppSiteLibraryRoute: AdminAppSiteLibraryRoute,
   AdminAppSiteMediaRoute: AdminAppSiteMediaRoute,
-  AdminAppSiteNavigationRoute: AdminAppSiteNavigationRoute,
   AdminAppSitePublicationsRoute: AdminAppSitePublicationsRoute,
   AdminAppSiteRedirectsRoute: AdminAppSiteRedirectsRoute,
   AdminAppSiteRequestsRoute: AdminAppSiteRequestsRoute,
@@ -1904,10 +1985,14 @@ const AdminAppRouteChildren: AdminAppRouteChildren = {
   AdminAppSuppliersIndexRoute: AdminAppSuppliersIndexRoute,
   AdminAppVariantsIndexRoute: AdminAppVariantsIndexRoute,
   AdminAppMediaVirtualFolderIdRoute: AdminAppMediaVirtualFolderIdRoute,
-  AdminAppSitePagesPageKeyRoute: AdminAppSitePagesPageKeyRoute,
-  AdminAppSitePreviewPageKeyRoute: AdminAppSitePreviewPageKeyRoute,
+  AdminAppSiteLayoutsLayoutIdRoute: AdminAppSiteLayoutsLayoutIdRoute,
+  AdminAppSiteMenusMenuIdRoute: AdminAppSiteMenusMenuIdRoute,
+  AdminAppSitePagesPageIdRoute: AdminAppSitePagesPageIdRoute,
+  AdminAppSitePreviewPageIdRoute: AdminAppSitePreviewPageIdRoute,
   AdminAppMediaVirtualIndexRoute: AdminAppMediaVirtualIndexRoute,
   AdminAppSiteCatalogIndexRoute: AdminAppSiteCatalogIndexRoute,
+  AdminAppSiteLayoutsIndexRoute: AdminAppSiteLayoutsIndexRoute,
+  AdminAppSiteMenusIndexRoute: AdminAppSiteMenusIndexRoute,
   AdminAppSitePagesIndexRoute: AdminAppSitePagesIndexRoute,
   AdminAppSiteCatalogCollectionsCollectionIdRoute:
     AdminAppSiteCatalogCollectionsCollectionIdRoute,

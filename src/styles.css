@@ -264,3 +264,81 @@
     color: var(--tinta);
   }
 }
+
+/*
+ * Editor de texto formatado do CMS (Tiptap): o texto dentro do editor tem o aspeto que terá no site.
+ * Só toca no conteúdo do editor, nunca no resto do backoffice.
+ */
+.rich-editor-content h2 {
+  margin: 1.5rem 0 0.75rem;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--tinta);
+}
+
+.rich-editor-content h3 {
+  margin: 1.25rem 0 0.5rem;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--tinta);
+}
+
+.rich-editor-content p {
+  margin: 0.75rem 0;
+  line-height: 1.7;
+  color: var(--tinta-suave);
+}
+
+.rich-editor-content ul,
+.rich-editor-content ol {
+  margin: 0.75rem 0;
+  padding-left: 1.5rem;
+  color: var(--tinta-suave);
+}
+
+.rich-editor-content ul {
+  list-style: disc;
+}
+
+.rich-editor-content ol {
+  list-style: decimal;
+}
+
+.rich-editor-content blockquote {
+  margin: 1rem 0;
+  border-left: 4px solid var(--terracota);
+  padding-left: 1.25rem;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-style: italic;
+  color: var(--tinta);
+}
+
+.rich-editor-content hr {
+  margin: 1.5rem 0;
+  border: 0;
+  border-top: 1px solid var(--borda);
+}
+
+.rich-editor-content img {
+  display: block;
+  margin: 1rem auto;
+  max-height: 18rem;
+  border-radius: 0.75rem;
+}
+
+.rich-editor-content img.ProseMirror-selectednode {
+  outline: 2px solid var(--terracota);
+}
+
+.rich-editor-content p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  color: var(--tinta-suave);
+  opacity: 0.7;
+}

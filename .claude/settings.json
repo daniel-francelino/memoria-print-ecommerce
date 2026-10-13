@@ -19,7 +19,9 @@
       "Bash(python \"C:/Users/DANIEL~1.FRA/AppData/Local/Temp/claude/c--Users-daniel-francelino-Desktop-projects-study-memoria-print/f590f002-f5c8-4ac2-b715-8ea2b201fed8/scratchpad/p28.py\")",
       "Read(//c/Users/daniel.francelino/Desktop/projects_study/memoria-print/src/routes/**)",
       "Bash(python \"C:/Users/DANIEL~1.FRA/AppData/Local/Temp/claude/c--Users-daniel-francelino-Desktop-projects-study-memoria-print/f590f002-f5c8-4ac2-b715-8ea2b201fed8/scratchpad/p30.py\")",
-      "Read(//c/Users/daniel.francelino/Desktop/projects_study/memoria-print/src/routes/admin/_app/orders/**)"
+      "Read(//c/Users/daniel.francelino/Desktop/projects_study/memoria-print/src/routes/admin/_app/orders/**)",
+      "Bash(python3 \"C:/Users/DANIEL~1.FRA/AppData/Local/Temp/claude/c--Users-daniel-francelino-Desktop-projects-study-memoria-print/71198873-3ca0-44d1-87a0-91049546f184/scratchpad/published.py\")",
+      "Bash(python3 \"C:/Users/DANIEL~1.FRA/AppData/Local/Temp/claude/c--Users-daniel-francelino-Desktop-projects-study-memoria-print/71198873-3ca0-44d1-87a0-91049546f184/scratchpad/sitefn.py\")"
     ],
     "additionalDirectories": [
       "C:\\Users\\daniel.francelino\\Desktop\\projects_study\\memoria-print\\src\\lib\\lib"

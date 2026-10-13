@@ -3,6 +3,7 @@ import { DoodleDots, DoodleStar, DoodleWave } from "@/components/doodles";
 import { FadeIn } from "@/components/motion/fade-in";
 import { MotionLink } from "@/components/motion/motion-link";
 import type { HomeTranslation } from "@/lib/i18n/home";
+import { buttonLink, type ResolvedLinks } from "@/lib/site/link";
 
 const allPrints = Object.values(
   import.meta.glob<string>("@/assets/{collections,custom}/**/*.webp", {
@@ -72,7 +73,16 @@ function PrintCollage({ alt }: { alt: string }) {
   );
 }
 
-export function HeroSection({ t }: { t: HomeTranslation["hero"] }) {
+export function HeroSection({
+  t,
+  links,
+}: {
+  t: HomeTranslation["hero"];
+  /** Where the two buttons go; without it they go to the sections of the static home page. */
+  links?: ResolvedLinks;
+}) {
+  const primary = buttonLink(links, "ctaPrimary", { href: "#paths", newTab: false });
+  const secondary = buttonLink(links, "ctaSecondary", { href: "#story", newTab: false });
   return (
     <section className="relative overflow-hidden">
       <DoodleDots className="pointer-events-none absolute left-[6%] top-24 hidden w-14 text-terracota/60 lg:block" />
@@ -92,18 +102,24 @@ export function HeroSection({ t }: { t: HomeTranslation["hero"] }) {
           <p className="mt-7 max-w-md text-lg leading-relaxed text-tinta-suave">{t.subtitle}</p>
           <p className="mt-1 font-display text-xl italic text-tinta">{t.subtitle2}</p>
           <div className="mt-10 flex flex-wrap items-center gap-5">
-            <MotionLink
-              href="#paths"
-              className="rounded-full bg-terracota px-8 py-3.5 text-base font-semibold text-areia transition-colors hover:bg-terracota-escura"
-            >
-              {t.ctaPrimary}
-            </MotionLink>
-            <a
-              href="#story"
-              className="text-base font-medium text-tinta underline decoration-argila decoration-2 underline-offset-4 transition-colors hover:text-terracota"
-            >
-              {t.ctaSecondary}
-            </a>
+            {primary ? (
+              <MotionLink
+                href={primary.href}
+                {...(primary.newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                className="rounded-full bg-terracota px-8 py-3.5 text-base font-semibold text-areia transition-colors hover:bg-terracota-escura"
+              >
+                {t.ctaPrimary}
+              </MotionLink>
+            ) : null}
+            {secondary ? (
+              <a
+                href={secondary.href}
+                {...(secondary.newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                className="text-base font-medium text-tinta underline decoration-argila decoration-2 underline-offset-4 transition-colors hover:text-terracota"
+              >
+                {t.ctaSecondary}
+              </a>
+            ) : null}
           </div>
         </FadeIn>
         <FadeIn delay={0.15} className="relative">

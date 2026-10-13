@@ -1,9 +1,10 @@
 import { z } from "zod";
 
 import {
-  publishedCustomPagesSchema,
   publishedFairsSchema,
+  publishedLayoutsSchema,
   publishedMediaSchema,
+  publishedMenusSchema,
   publishedPagesSchema,
   publishedRedirectsSchema,
   publishedShowcaseSchema,
@@ -18,14 +19,14 @@ const publishedSchema = z.object({
     settings: z.object(settingSchemas),
     // Releases made before the showcase existed have none: an empty showcase.
     showcase: publishedShowcaseSchema.default({ collections: [], products: [] }),
-    // Releases made before the pages existed have none: the site keeps its static texts.
-    pages: publishedPagesSchema.default(null),
+    // Releases made before the dynamic pages (format < 6) fail here: the site keeps its static texts.
+    pages: publishedPagesSchema,
+    menus: publishedMenusSchema.default([]),
+    layouts: publishedLayoutsSchema.default([]),
     // Public addresses of the images (releases made before phase 4 have none).
     media: publishedMediaSchema.default({}),
     // Releases made before phase 5 have no redirects.
     redirects: publishedRedirectsSchema.default([]),
-    // Releases made before phase 6 have no new pages and no fairs.
-    customPages: publishedCustomPagesSchema.default([]),
     fairs: publishedFairsSchema.default([]),
   }),
 });
@@ -43,9 +44,10 @@ export function parsePublishedSite(data: unknown): PublishedSite | null {
     settings: parsed.data.content.settings,
     showcase: parsed.data.content.showcase,
     pages: parsed.data.content.pages as PublishedSite["pages"],
+    menus: parsed.data.content.menus as PublishedSite["menus"],
+    layouts: parsed.data.content.layouts as PublishedSite["layouts"],
     media: parsed.data.content.media,
     redirects: parsed.data.content.redirects,
-    customPages: parsed.data.content.customPages as PublishedSite["customPages"],
     fairs: parsed.data.content.fairs,
   };
 }

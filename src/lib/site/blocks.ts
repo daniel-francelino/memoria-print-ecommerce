@@ -1,15 +1,36 @@
 import { z } from "zod";
 
-import { SUPPORTED_LANGUAGES, type Language, type Translatable } from "./types";
+import { linkSchema, type Link } from "./link";
+import {
+  richIn,
+  richTranslatableSchema,
+  docImages,
+  docLinks,
+  docText,
+  emptyRich,
+  type RichDoc,
+  type RichTranslatable,
+} from "./richtext";
+import {
+  ACCENTS,
+  SUPPORTED_LANGUAGES,
+  type Accent,
+  type Language,
+  type Translatable,
+} from "./types";
 
 /**
- * Blocks of the pages (docs/cms-site.md, section 8.2). Each block type matches a section of the
- * site and describes its fields once: the editor, the validation (client, server, publication)
- * and the conversion to the props of the site component all come from these definitions.
+ * Registry of components (docs/cms-dynamic-architecture.md, section 6). A component is a type of
+ * piece that can be placed on a page (or, as a layout, be the header or the footer of one). Each
+ * one describes its fields once: the editor, the validation (client, server, publication) and the
+ * conversion to the props of the site component all come from these definitions.
  *
  * Field keys are the prop names of the components (`HomeTranslation`, `CatalogTranslation`), so a
- * block's content, read in one language, is exactly what the component receives.
+ * block's content, read in one language, is what the component receives. Links are not translated:
+ * they reach the component as they are and are turned into an address when the page is drawn.
  */
+
+// Fields -------------------------------------------------------------------------------------------------
 
 export type TextField = {
   key: string;
@@ -21,46 +42,53 @@ export type TextField = {
   optional?: boolean;
 };
 
-export type GroupField = { key: string; label: string; kind: "group"; fields: TextField[] };
-
-export type ListField = {
+/** A destination (see link.ts). Optional: without one the button simply is not shown. */
+export type LinkField = {
   key: string;
   label: string;
-  kind: "list";
-  /** Label of one entry («Referência»). */
-  itemLabel: string;
-  itemKind: "text" | "long";
+  kind: "link";
+  hint?: string;
+  optional?: boolean;
+};
+
+/** A switch (not translated). */
+export type ToggleField = {
+  key: string;
+  label: string;
+  kind: "toggle";
+  default: boolean;
+  hint?: string;
+};
+
+/** A whole number within limits (not translated). */
+export type NumberField = {
+  key: string;
+  label: string;
+  kind: "number";
+  min: number;
   max: number;
-  min: number;
-  maxItems: number;
+  default: number;
   hint?: string;
 };
 
-export type ItemsField = {
+/** A menu of the site, chosen by name (the content keeps its id). */
+export type MenuField = {
   key: string;
   label: string;
-  kind: "items";
-  itemLabel: string;
-  fields: TextField[];
-  min: number;
-  maxItems: number;
+  kind: "menuRef";
   hint?: string;
+  optional?: boolean;
 };
 
-/**
- * Images at fixed positions of a section (a gallery), each with its alternative text. A slot without
- * a library image keeps the image that is in the code at that position. Read in one language it
- * gives `altKey` (the texts, as the component expects them) and `key` (the images).
- */
-export type SlotsField = {
+/** Formatted text (headings, lists, links, images…), one document per language. */
+export type RichTextField = {
   key: string;
-  altKey: string;
   label: string;
-  kind: "slots";
-  itemLabel: string;
-  count: number;
-  altMax: number;
+  kind: "richText";
+  /** Characters of text, counting every language separately. */
+  max: number;
   hint?: string;
+  optional?: boolean;
 };
 
 /**
@@ -84,6 +112,52 @@ export type ChoiceField = {
   hint?: string;
 };
 
+/** The simple fields that can also sit inside a group or a repeatable item. */
+export type LeafField = TextField | LinkField | ImageField | ToggleField | ChoiceField | MenuField;
+
+export type GroupField = { key: string; label: string; kind: "group"; fields: LeafField[] };
+
+export type ListField = {
+  key: string;
+  label: string;
+  kind: "list";
+  /** Label of one entry («Referência»). */
+  itemLabel: string;
+  itemKind: "text" | "long";
+  max: number;
+  min: number;
+  maxItems: number;
+  hint?: string;
+};
+
+/** A repeatable item made of simple fields (cards, steps, questions). */
+export type ItemsField = {
+  key: string;
+  label: string;
+  kind: "items";
+  itemLabel: string;
+  fields: LeafField[];
+  min: number;
+  maxItems: number;
+  hint?: string;
+};
+
+/**
+ * Images at fixed positions of a section (a gallery), each with its alternative text. A slot without
+ * a library image keeps the image that is in the code at that position. Read in one language it
+ * gives `altKey` (the texts, as the component expects them) and `key` (the images).
+ */
+export type SlotsField = {
+  key: string;
+  altKey: string;
+  label: string;
+  kind: "slots";
+  itemLabel: string;
+  count: number;
+  altMax: number;
+  hint?: string;
+};
+
 /** Library images with their alternative texts, as many as the person wants within the limits. */
 export type GalleryField = {
   key: string;
@@ -97,31 +171,56 @@ export type GalleryField = {
 };
 
 export type FieldDef =
-  | TextField
+  | LeafField
   | GroupField
   | ListField
   | ItemsField
   | SlotsField
-  | ImageField
-  | ChoiceField
-  | GalleryField;
+  | GalleryField
+  | RichTextField
+  | NumberField;
 
 /** A library image used by the content (its public address is resolved when publishing). */
 export type ImageRef = { versionId: string };
 
-export type PageKey = "home" | "catalog";
+// Components ---------------------------------------------------------------------------------------------
+
+/** Where a component can go: in the body of a page, or as the header / footer of one. */
+export type ComponentRegion = "page" | "header" | "footer";
+
+export type ComponentCategory =
+  "abertura" | "texto" | "imagem" | "colecao" | "convite" | "outros" | "cabecalho" | "rodape";
+
+export const COMPONENT_CATEGORIES: Record<ComponentCategory, string> = {
+  abertura: "Abertura",
+  texto: "Texto",
+  imagem: "Imagem",
+  colecao: "Coleções e feiras",
+  convite: "Convites e botões",
+  outros: "Outros",
+  cabecalho: "Cabeçalhos",
+  rodape: "Rodapés",
+};
+
+/** What a block may choose about how it looks. Names only: the palette and the spacing are fixed. */
+export type AppearanceOptions = { background?: boolean; spacing?: boolean; accent?: boolean };
+
+export type SystemKey = "home" | "catalog";
 
 export type BlockDef = {
   type: string;
-  /** `custom`: a generic block, for the new pages (it may repeat on a page). */
-  page: PageKey | "custom";
+  region: ComponentRegion;
+  category: ComponentCategory;
   label: string;
   description: string;
-  /** Anchor of the section on the site; it belongs to the type and is not editable. */
-  anchor?: string;
-  /** Always shown, in its place (the page does not work without it). */
-  locked?: boolean;
+  /** Version of the shape of the content; a change needs a migration of what is stored. */
+  schemaVersion: number;
   fields: FieldDef[];
+  appearance?: AppearanceOptions;
+  /** At most one per page. */
+  singleton?: boolean;
+  /** The system pages listed here do not work without it, so it cannot be removed from them. */
+  requiredOn?: SystemKey[];
 };
 
 const text = (key: string, label: string, max: number, hint?: string): TextField => ({
@@ -139,13 +238,40 @@ const long = (key: string, label: string, max: number, hint?: string): TextField
   ...(hint ? { hint } : {}),
 });
 const optional = (field: TextField): TextField => ({ ...field, optional: true });
+const link = (key: string, label: string, hint?: string): LinkField => ({
+  key,
+  label,
+  kind: "link",
+  optional: true,
+  ...(hint ? { hint } : {}),
+});
+const requiredLink = (key: string, label: string, hint?: string): LinkField => ({
+  key,
+  label,
+  kind: "link",
+  ...(hint ? { hint } : {}),
+});
+const toggle = (key: string, label: string, def: boolean, hint?: string): ToggleField => ({
+  key,
+  label,
+  kind: "toggle",
+  default: def,
+  ...(hint ? { hint } : {}),
+});
 
-export const BLOCKS = [
+const BG_ALL: AppearanceOptions = { background: true, spacing: true };
+
+export const COMPONENTS = [
+  // From the home page ------------------------------------------------------------------------------
   {
     type: "hero",
-    page: "home",
+    region: "page",
+    category: "abertura",
+    schemaVersion: 1,
     label: "Abertura",
-    description: "Primeira seção: título, subtítulo, botões e colagem de prints.",
+    description: "Primeira secção: título, subtítulo, botões e colagem de prints.",
+    singleton: true,
+    appearance: { spacing: true },
     fields: [
       text("eyebrow", "Frase manuscrita de cima", 60),
       text("titleTop", "Título — linha 1", 40),
@@ -154,16 +280,21 @@ export const BLOCKS = [
       long("subtitle", "Subtítulo", 220),
       text("subtitle2", "Frase de fecho", 60),
       text("ctaPrimary", "Botão principal", 40),
+      link("ctaPrimaryLink", "Destino do botão principal"),
       text("ctaSecondary", "Botão secundário", 40),
+      link("ctaSecondaryLink", "Destino do botão secundário"),
       long("imageAlt", "Texto alternativo da colagem", 300),
       text("caption", "Legenda manuscrita", 40),
     ],
   },
   {
     type: "manifesto",
-    page: "home",
+    region: "page",
+    category: "texto",
+    schemaVersion: 1,
     label: "Manifesto",
     description: "Duas linhas de impacto e um parágrafo.",
+    appearance: BG_ALL,
     fields: [
       text("line1", "Linha 1", 80),
       text("line2", "Linha 2", 80),
@@ -172,10 +303,12 @@ export const BLOCKS = [
   },
   {
     type: "paths",
-    page: "home",
+    region: "page",
+    category: "convite",
+    schemaVersion: 1,
     label: "Caminhos",
     description: "Os dois caminhos: coleções autorais e print personalizado.",
-    anchor: "paths",
+    appearance: { spacing: true },
     fields: [
       text("eyebrow", "Frase manuscrita", 60),
       text("heading", "Título", 120),
@@ -190,6 +323,7 @@ export const BLOCKS = [
           text("cta", "Botão", 40),
         ],
       },
+      link("signatureLink", "Destino do botão do cartão «prints autorais»"),
       {
         key: "custom",
         label: "Cartão «prints personalizados»",
@@ -201,26 +335,35 @@ export const BLOCKS = [
           text("cta", "Botão", 40),
         ],
       },
+      link("customLink", "Destino do botão do cartão «prints personalizados»"),
     ],
   },
   {
     type: "collections",
-    page: "home",
+    region: "page",
+    category: "colecao",
+    schemaVersion: 1,
     label: "Coleções",
     description: "Apresentação das coleções, com prints sorteados do catálogo.",
+    appearance: { spacing: true },
     fields: [
       text("eyebrow", "Frase manuscrita", 60),
       text("heading", "Título", 120),
       long("text", "Texto", 300),
-      text("viewAll", "Link «ver tudo»", 40),
+      text("viewAll", "Texto do link «ver tudo»", 40),
+      link("viewAllLink", "Destino do link «ver tudo»"),
+      text("printCta", "Botão de cada print", 40, "A mensagem de WhatsApp vem das Configurações."),
+      text("closeLabel", "Fechar (imagem ampliada)", 20),
     ],
   },
   {
     type: "custom",
-    page: "home",
+    region: "page",
+    category: "convite",
+    schemaVersion: 1,
     label: "Personalizado",
     description: "Como nasce um print personalizado: referências, passos e exemplos.",
-    anchor: "custom",
+    appearance: { spacing: true },
     fields: [
       text("eyebrow", "Frase manuscrita", 60),
       text("heading", "Título", 120),
@@ -247,6 +390,7 @@ export const BLOCKS = [
         hint: "Sempre quatro passos (cada um tem o seu desenho no site).",
       },
       text("cta", "Botão", 50),
+      link("ctaLink", "Destino do botão"),
       text("ctaNote", "Nota sob o botão", 80),
       {
         key: "images",
@@ -262,9 +406,12 @@ export const BLOCKS = [
   },
   {
     type: "markets",
-    page: "home",
+    region: "page",
+    category: "imagem",
+    schemaVersion: 1,
     label: "Feiras",
     description: "A marca nos mercados: texto, convite e galeria de fotos e vídeo.",
+    appearance: { spacing: true },
     fields: [
       text("eyebrow", "Frase manuscrita", 60),
       text("heading", "Título", 120),
@@ -289,10 +436,12 @@ export const BLOCKS = [
   },
   {
     type: "values",
-    page: "home",
+    region: "page",
+    category: "texto",
+    schemaVersion: 1,
     label: "Valores",
     description: "A marca: três valores, cada um com o seu desenho.",
-    anchor: "values",
+    appearance: { spacing: true },
     fields: [
       text("eyebrow", "Frase manuscrita", 60),
       text("heading", "Título", 160),
@@ -310,10 +459,12 @@ export const BLOCKS = [
   },
   {
     type: "story",
-    page: "home",
+    region: "page",
+    category: "imagem",
+    schemaVersion: 1,
     label: "História",
     description: "A história da marca, com as fotografias de então e de agora.",
-    anchor: "story",
+    appearance: { spacing: true },
     fields: [
       text("eyebrow", "Frase manuscrita", 60),
       text("heading", "Título", 160),
@@ -346,30 +497,43 @@ export const BLOCKS = [
   },
   {
     type: "quote",
-    page: "home",
+    region: "page",
+    category: "texto",
+    schemaVersion: 1,
     label: "Citação",
     description: "Uma frase em destaque.",
+    appearance: BG_ALL,
     fields: [long("quote", "Citação", 200)],
   },
   {
     type: "finalCta",
-    page: "home",
+    region: "page",
+    category: "convite",
+    schemaVersion: 1,
     label: "Convite final",
     description: "Fecho da página com os dois botões.",
+    appearance: { spacing: true },
     fields: [
       text("heading1", "Título — linha 1", 60),
       text("heading2", "Título — linha 2", 60),
       long("text", "Texto", 300),
       text("ctaSignature", "Botão «coleções»", 40),
+      link("ctaSignatureLink", "Destino do botão «coleções»"),
       text("ctaCustom", "Botão «personalizado»", 50),
+      link("ctaCustomLink", "Destino do botão «personalizado»"),
     ],
   },
+  // From the catalogue page -------------------------------------------------------------------------
   {
     type: "catalogHeader",
-    page: "catalog",
-    label: "Cabeçalho e pesquisa",
-    description: "Topo do catálogo, caixa de pesquisa, filtros e mensagem sem resultados.",
-    locked: true,
+    region: "page",
+    category: "colecao",
+    schemaVersion: 1,
+    label: "Catálogo: cabeçalho, pesquisa e prints",
+    description:
+      "Topo do catálogo, caixa de pesquisa, filtros, a grelha de prints e a mensagem sem resultados.",
+    singleton: true,
+    requiredOn: ["catalog"],
     fields: [
       text("eyebrow", "Frase manuscrita", 60),
       text("heading", "Título", 80),
@@ -378,23 +542,36 @@ export const BLOCKS = [
       text("searchPlaceholder", "Exemplo na caixa de pesquisa", 60),
       text("filterAllLabel", "Filtro «todas»", 20),
       long("noResults", "Sem resultados", 300),
+      text("printCta", "Botão de cada print", 40, "A mensagem de WhatsApp vem das Configurações."),
+      text("closeLabel", "Fechar (imagem ampliada)", 20),
     ],
   },
   {
     type: "catalogCustom",
-    page: "catalog",
+    region: "page",
+    category: "convite",
+    schemaVersion: 1,
     label: "Convite ao personalizado",
     description: "Caixa no fim do catálogo, para quem não encontrou o que procurava.",
-    fields: [text("heading", "Título", 80), long("text", "Texto", 300), text("cta", "Botão", 50)],
+    appearance: { spacing: true },
+    fields: [
+      text("heading", "Título", 80),
+      long("text", "Texto", 300),
+      text("cta", "Botão", 50),
+      link("ctaLink", "Destino do botão"),
+    ],
   },
-  // Generic blocks of the new pages (docs/cms-site.md, phase 6) ----------------------------------
+  // Generic blocks ------------------------------------------------------------------------------------
   {
     type: "textSection",
-    page: "custom",
+    region: "page",
+    category: "texto",
+    schemaVersion: 1,
     label: "Texto",
     description: "Um título e parágrafos, com uma frase manuscrita opcional por cima.",
+    appearance: BG_ALL,
     fields: [
-      optional(text("eyebrow", "Frase manuscrita ", 60)),
+      optional(text("eyebrow", "Frase manuscrita (opcional)", 60)),
       text("heading", "Título", 120),
       {
         key: "paragraphs",
@@ -409,10 +586,36 @@ export const BLOCKS = [
     ],
   },
   {
+    type: "richText",
+    region: "page",
+    category: "texto",
+    schemaVersion: 1,
+    label: "Texto formatado",
+    description:
+      "Texto livre com títulos, listas, citações, links, destaques e imagens da biblioteca.",
+    appearance: BG_ALL,
+    fields: [
+      optional(text("eyebrow", "Frase manuscrita (opcional)", 60)),
+      {
+        key: "width",
+        label: "Largura do texto",
+        kind: "choice",
+        options: [
+          { value: "narrow", label: "Estreita (leitura)" },
+          { value: "wide", label: "Larga" },
+        ],
+      },
+      { key: "body", label: "Texto", kind: "richText", max: 20000 },
+    ],
+  },
+  {
     type: "imageText",
-    page: "custom",
+    region: "page",
+    category: "imagem",
+    schemaVersion: 1,
     label: "Imagem e texto",
     description: "Uma imagem ao lado de um título e um texto.",
+    appearance: BG_ALL,
     fields: [
       { key: "image", label: "Imagem", kind: "image", required: true },
       long("alt", "Texto alternativo da imagem", 300, "Descreva a imagem para quem não a vê."),
@@ -432,11 +635,14 @@ export const BLOCKS = [
   },
   {
     type: "gallery",
-    page: "custom",
+    region: "page",
+    category: "imagem",
+    schemaVersion: 1,
     label: "Galeria",
     description: "Várias imagens em grelha, com um título opcional.",
+    appearance: BG_ALL,
     fields: [
-      optional(text("heading", "Título ", 120)),
+      optional(text("heading", "Título (opcional)", 120)),
       {
         key: "images",
         label: "Imagens",
@@ -449,32 +655,82 @@ export const BLOCKS = [
     ],
   },
   {
-    type: "invite",
-    page: "custom",
-    label: "Convite",
-    description: "Um convite com um botão: conversar no WhatsApp ou ir ao catálogo.",
+    type: "cardsGrid",
+    region: "page",
+    category: "imagem",
+    schemaVersion: 1,
+    label: "Cartões",
+    description: "Uma grelha de cartões, cada um com imagem, título, texto e link.",
+    appearance: { background: true, spacing: true, accent: true },
     fields: [
-      text("heading", "Título", 120),
-      optional(long("text", "Texto ", 400)),
-      text("button", "Botão", 40),
+      optional(text("heading", "Título (opcional)", 120)),
       {
-        key: "action",
-        label: "O que o botão faz",
+        key: "columns",
+        label: "Colunas",
         kind: "choice",
         options: [
-          { value: "custom", label: "Abre o WhatsApp com a mensagem de print personalizado" },
-          { value: "generic", label: "Abre o WhatsApp com a mensagem geral" },
-          { value: "catalog", label: "Leva ao catálogo" },
+          { value: "2", label: "Duas" },
+          { value: "3", label: "Três" },
+          { value: "4", label: "Quatro" },
         ],
-        hint: "As mensagens do WhatsApp são as das configurações do site.",
+        hint: "No celular os cartões ficam sempre em uma ou duas colunas.",
+      },
+      {
+        key: "cards",
+        label: "Cartões",
+        kind: "items",
+        itemLabel: "Cartão",
+        min: 1,
+        maxItems: 12,
+        fields: [
+          { key: "image", label: "Imagem", kind: "image" },
+          optional(text("imageAlt", "Texto alternativo da imagem", 200)),
+          text("title", "Título", 80),
+          optional(long("text", "Texto", 300)),
+          link("link", "Destino do cartão"),
+        ],
       },
     ],
   },
   {
+    type: "invite",
+    region: "page",
+    category: "convite",
+    schemaVersion: 1,
+    label: "Convite",
+    description: "Um convite com um botão para onde quiser.",
+    appearance: { background: true, spacing: true, accent: true },
+    fields: [
+      text("heading", "Título", 120),
+      optional(long("text", "Texto (opcional)", 400)),
+      text("button", "Botão", 40),
+      requiredLink("link", "Destino do botão", "Uma página, uma secção, o WhatsApp, um email…"),
+    ],
+  },
+  {
+    type: "contactBlock",
+    region: "page",
+    category: "convite",
+    schemaVersion: 1,
+    label: "Contacto",
+    description: "Uma frase de convite e os canais de contacto da marca (vêm das Configurações).",
+    appearance: BG_ALL,
+    fields: [
+      text("heading", "Título", 120),
+      optional(long("text", "Texto (opcional)", 400)),
+      toggle("showWhatsapp", "Mostrar o WhatsApp", true),
+      toggle("showEmail", "Mostrar o email", true),
+      toggle("showInstagram", "Mostrar o Instagram", true),
+    ],
+  },
+  {
     type: "faq",
-    page: "custom",
+    region: "page",
+    category: "texto",
+    schemaVersion: 1,
     label: "Perguntas frequentes",
     description: "Perguntas e respostas, que abrem ao tocar.",
+    appearance: BG_ALL,
     fields: [
       text("heading", "Título", 120),
       {
@@ -490,12 +746,15 @@ export const BLOCKS = [
   },
   {
     type: "fairs",
-    page: "custom",
+    region: "page",
+    category: "colecao",
+    schemaVersion: 1,
     label: "Próximas feiras",
     description: "As edições da agenda marcadas como visíveis no site, com datas e local.",
+    appearance: BG_ALL,
     fields: [
       text("heading", "Título", 120),
-      optional(long("text", "Texto ", 400)),
+      optional(long("text", "Texto (opcional)", 400)),
       long(
         "empty",
         "Mensagem quando não há feiras marcadas",
@@ -504,30 +763,150 @@ export const BLOCKS = [
       ),
     ],
   },
+  {
+    type: "divider",
+    region: "page",
+    category: "outros",
+    schemaVersion: 1,
+    label: "Separador",
+    description: "Um desenho para separar secções.",
+    appearance: { spacing: true, accent: true },
+    fields: [
+      {
+        key: "style",
+        label: "Desenho",
+        kind: "choice",
+        options: [
+          { value: "wave", label: "Onda" },
+          { value: "dots", label: "Pontos" },
+          { value: "line", label: "Linha" },
+        ],
+      },
+    ],
+  },
+  // Layouts: headers and footers --------------------------------------------------------------------
+  {
+    type: "header.standard",
+    region: "header",
+    category: "cabecalho",
+    schemaVersion: 1,
+    label: "Cabeçalho com menu",
+    description: "Logótipo, menu, seletor de idioma e um botão de destaque.",
+    fields: [
+      { key: "menuId", label: "Menu", kind: "menuRef", optional: true },
+      optional(text("ctaLabel", "Texto do botão de destaque (opcional)", 30)),
+      link("ctaLink", "Destino do botão de destaque"),
+      toggle("languageSwitcher", "Mostrar o seletor de idioma", true),
+      toggle("sticky", "Fixar no topo ao rolar", true),
+    ],
+  },
+  {
+    type: "header.minimal",
+    region: "header",
+    category: "cabecalho",
+    schemaVersion: 1,
+    label: "Cabeçalho simples",
+    description: "Só o logótipo, e o seletor de idioma se quiser. Ótimo para páginas de destino.",
+    fields: [toggle("languageSwitcher", "Mostrar o seletor de idioma", true)],
+  },
+  {
+    type: "header.none",
+    region: "header",
+    category: "cabecalho",
+    schemaVersion: 1,
+    label: "Sem cabeçalho",
+    description: "A página não tem cabeçalho.",
+    fields: [],
+  },
+  {
+    type: "footer.columns",
+    region: "footer",
+    category: "rodape",
+    schemaVersion: 1,
+    label: "Rodapé em colunas",
+    description: "Logótipo, frase da marca, colunas de links e contactos.",
+    fields: [
+      optional(long("tagline", "Frase da marca (opcional)", 160)),
+      {
+        key: "columns",
+        label: "Colunas de links",
+        kind: "items",
+        itemLabel: "Coluna",
+        min: 0,
+        maxItems: 4,
+        fields: [
+          text("title", "Título da coluna", 40),
+          { key: "menuId", label: "Menu", kind: "menuRef" },
+        ],
+      },
+      toggle("showWhatsapp", "Mostrar o WhatsApp", true),
+      toggle("showEmail", "Mostrar o email", true),
+      toggle("showInstagram", "Mostrar o Instagram", true),
+      optional(text("copyright", "Linha de direitos (opcional)", 120)),
+    ],
+  },
+  {
+    type: "footer.minimal",
+    region: "footer",
+    category: "rodape",
+    schemaVersion: 1,
+    label: "Rodapé simples",
+    description: "Logótipo, frase da marca e contactos, numa só linha.",
+    fields: [
+      optional(long("tagline", "Frase da marca (opcional)", 160)),
+      toggle("showWhatsapp", "Mostrar o WhatsApp", true),
+      toggle("showEmail", "Mostrar o email", true),
+      toggle("showInstagram", "Mostrar o Instagram", true),
+    ],
+  },
 ] as const satisfies readonly BlockDef[];
 
-export type BlockType = (typeof BLOCKS)[number]["type"];
+export type ComponentType = (typeof COMPONENTS)[number]["type"];
 
-export const BLOCK_TYPES = BLOCKS.map((block) => block.type) as BlockType[];
+export const componentDef = (type: string): BlockDef | undefined =>
+  (COMPONENTS as readonly BlockDef[]).find((component) => component.type === type);
 
-export const blockDef = (type: string): BlockDef | undefined =>
-  (BLOCKS as readonly BlockDef[]).find((block) => block.type === type);
-
-/** The generic blocks a new page can use, in the order the picker offers them. */
-export const GENERIC_BLOCKS = (BLOCKS as readonly BlockDef[]).filter(
-  (block) => block.page === "custom",
+/** The components a page can hold, in the order the picker offers them. */
+export const PAGE_COMPONENTS = (COMPONENTS as readonly BlockDef[]).filter(
+  (component) => component.region === "page",
 );
 
-export const pageLabels: Record<PageKey, string> = { home: "Início", catalog: "Catálogo" };
-export const pagePaths: Record<PageKey, string> = { home: "/", catalog: "/catalog" };
-
-/** Whether the blocks of the page can change order (the catalogue has a fixed layout). */
-export const pageReorderable: Record<PageKey, boolean> = { home: true, catalog: false };
+export const layoutComponents = (region: "header" | "footer") =>
+  (COMPONENTS as readonly BlockDef[]).filter((component) => component.region === region);
 
 /** Content of a block: per field, a translatable text, a list of them, or groups of them. */
 export type BlockContent = Record<string, unknown>;
 
-// Validation -------------------------------------------------------------------------------------
+// Appearance ---------------------------------------------------------------------------------------------
+
+export const BACKGROUNDS = [
+  { value: "areia", label: "Areia" },
+  { value: "areia-clara", label: "Areia clara" },
+  { value: "areia-escura", label: "Areia escura" },
+] as const;
+
+export const SPACINGS = [
+  { value: "none", label: "Nenhum" },
+  { value: "sm", label: "Pequeno" },
+  { value: "md", label: "Médio" },
+  { value: "lg", label: "Grande" },
+] as const;
+
+export type Appearance = {
+  background?: (typeof BACKGROUNDS)[number]["value"] | undefined;
+  spacing?: (typeof SPACINGS)[number]["value"] | undefined;
+  accent?: Accent | undefined;
+};
+
+export const appearanceSchema = z
+  .object({
+    background: z.enum(BACKGROUNDS.map((item) => item.value) as [string, ...string[]]).optional(),
+    spacing: z.enum(SPACINGS.map((item) => item.value) as [string, ...string[]]).optional(),
+    accent: z.enum(ACCENTS).optional(),
+  })
+  .strict() as unknown as z.ZodType<Appearance>;
+
+// Validation ---------------------------------------------------------------------------------------------
 
 /** pt required (it is the reference language); en/es may be empty while being written. */
 const translatable = (max: number) =>
@@ -561,12 +940,37 @@ const optionalTranslatable = (max: number) =>
 const textSchema = (field: Pick<TextField, "max" | "optional">) =>
   field.optional ? optionalTranslatable(field.max) : translatable(field.max);
 
-const fieldSchema = (field: FieldDef): z.ZodTypeAny => {
+const leafSchema = (field: LeafField): z.ZodTypeAny => {
   switch (field.kind) {
+    case "text":
+    case "long":
+      // A text added to a block by an older version of the component may be missing.
+      return z.preprocess((value) => value ?? { pt: "", en: "", es: "" }, textSchema(field));
+    case "link":
+      return field.optional
+        ? z.custom<Link | null>(
+            (value) => value === null || value === undefined || linkSchema.safeParse(value).success,
+            "Escolha o destino do link.",
+          )
+        : z.custom<Link>(
+            (value) => linkSchema.safeParse(value).success,
+            "Escolha o destino do link.",
+          );
     case "image":
-      return field.required ? requiredImage : imageRef;
+      return field.required ? requiredImage : z.preprocess((value) => value ?? null, imageRef);
+    case "toggle":
+      return z.preprocess((value) => value ?? field.default, z.boolean());
     case "choice":
       return z.enum(field.options.map((option) => option.value) as [string, ...string[]]);
+    case "menuRef":
+      return field.optional
+        ? z.preprocess((value) => value || null, z.string().uuid().nullable())
+        : z.string().uuid("Escolha um menu.");
+  }
+};
+
+const fieldSchema = (field: FieldDef): z.ZodTypeAny => {
+  switch (field.kind) {
     case "gallery":
       return z
         .array(z.object({ image: requiredImage, alt: translatable(field.altMax) }))
@@ -576,11 +980,8 @@ const fieldSchema = (field: FieldDef): z.ZodTypeAny => {
       return z
         .array(z.object({ image: imageRef, alt: translatable(field.altMax) }))
         .length(field.count, `Precisa ter exatamente ${field.count}.`);
-    case "text":
-    case "long":
-      return textSchema(field);
     case "group":
-      return z.object(Object.fromEntries(field.fields.map((sub) => [sub.key, textSchema(sub)])));
+      return z.object(Object.fromEntries(field.fields.map((sub) => [sub.key, leafSchema(sub)])));
     case "list":
       return z
         .array(translatable(field.max))
@@ -588,15 +989,27 @@ const fieldSchema = (field: FieldDef): z.ZodTypeAny => {
         .max(field.maxItems, countMessage(field.min, field.maxItems));
     case "items":
       return z
-        .array(z.object(Object.fromEntries(field.fields.map((sub) => [sub.key, textSchema(sub)]))))
+        .array(z.object(Object.fromEntries(field.fields.map((sub) => [sub.key, leafSchema(sub)]))))
         .min(field.min, countMessage(field.min, field.maxItems))
         .max(field.maxItems, countMessage(field.min, field.maxItems));
+    case "richText":
+      return z.preprocess(
+        (value) => value ?? emptyRich(),
+        richTranslatableSchema(field.max, field.optional ?? false),
+      );
+    case "number":
+      return z.preprocess(
+        (value) => value ?? field.default,
+        z.number().int().min(field.min).max(field.max),
+      );
+    default:
+      return leafSchema(field);
   }
 };
 
 /** Schema of a block's content (unknown types have none). */
 export const blockSchema = (type: string) => {
-  const def = blockDef(type);
+  const def = componentDef(type);
   if (!def) return null;
   return z.object(Object.fromEntries(def.fields.map((field) => [field.key, fieldSchema(field)])));
 };
@@ -606,20 +1019,33 @@ export const blockSchema = (type: string) => {
 const read = (value: unknown, lang: Language) =>
   value && typeof value === "object" ? String((value as Record<string, unknown>)[lang] ?? "") : "";
 
+/** One simple field read in a language. */
+function localizeLeaf(field: LeafField, value: unknown, lang: Language): unknown {
+  switch (field.kind) {
+    case "text":
+    case "long":
+      return read(value, lang);
+    case "link":
+      return (value as Link | null | undefined) ?? null;
+    case "image":
+      return (value as ImageRef | null | undefined) ?? null;
+    case "toggle":
+      return typeof value === "boolean" ? value : field.default;
+    case "choice":
+      return typeof value === "string" ? value : (field.options[0]?.value ?? "");
+    case "menuRef":
+      return typeof value === "string" && value ? value : null;
+  }
+}
+
 /** The content of a block in one language: exactly the props its site section receives. */
 export function localizeBlock(type: string, content: BlockContent, lang: Language) {
-  const def = blockDef(type);
+  const def = componentDef(type);
   if (!def) return {};
   const out: Record<string, unknown> = {};
   for (const field of def.fields) {
     const value = content[field.key];
     switch (field.kind) {
-      case "image":
-        out[field.key] = (value as ImageRef | null | undefined) ?? null;
-        break;
-      case "choice":
-        out[field.key] = typeof value === "string" ? value : (field.options[0]?.value ?? "");
-        break;
       case "gallery":
         out[field.key] = (Array.isArray(value) ? value : []).map(
           (item: { image?: ImageRef | null; alt?: unknown }) => ({
@@ -640,15 +1066,11 @@ export function localizeBlock(type: string, content: BlockContent, lang: Languag
         out[field.key] = slots.map((slot) => slot.image ?? null);
         break;
       }
-      case "text":
-      case "long":
-        out[field.key] = read(value, lang);
-        break;
       case "group":
         out[field.key] = Object.fromEntries(
           field.fields.map((sub) => [
             sub.key,
-            read((value as Record<string, unknown> | undefined)?.[sub.key], lang),
+            localizeLeaf(sub, (value as Record<string, unknown> | undefined)?.[sub.key], lang),
           ]),
         );
         break;
@@ -661,107 +1083,124 @@ export function localizeBlock(type: string, content: BlockContent, lang: Languag
               // The steps are numbered by their position (01, 02…).
               ...(def.type === "custom" ? { number: String(index + 1).padStart(2, "0") } : {}),
               ...Object.fromEntries(
-                field.fields.map((sub) => [sub.key, read(item[sub.key], lang)]),
+                field.fields.map((sub) => [sub.key, localizeLeaf(sub, item?.[sub.key], lang)]),
               ),
             }))
           : [];
         break;
+      case "richText":
+        out[field.key] = richIn(value as RichTranslatable | undefined, lang);
+        break;
+      case "number":
+        out[field.key] = typeof value === "number" ? value : field.default;
+        break;
+      default:
+        out[field.key] = localizeLeaf(field, value, lang);
     }
   }
   return out;
 }
 
-const join = (values: Record<Language, unknown>): Translatable =>
-  Object.fromEntries(
-    SUPPORTED_LANGUAGES.map((lang) => [lang, String(values[lang] ?? "")]),
-  ) as Translatable;
+const emptyText = (): Translatable => ({ pt: "", en: "", es: "" });
+
+/** The empty value of a simple field. */
+export function emptyLeaf(field: LeafField): unknown {
+  switch (field.kind) {
+    case "text":
+    case "long":
+      return emptyText();
+    case "link":
+      return null;
+    case "image":
+      return null;
+    case "toggle":
+      return field.default;
+    case "choice":
+      return field.options[0]?.value ?? "";
+    case "menuRef":
+      return null;
+  }
+}
 
 /**
- * The opposite of `localizeBlock`: builds a block's content from the props of each language (used
- * to bring the texts that live in the code into the CMS).
+ * Content of a block just added: empty texts, the minimum number of entries of each list and the
+ * first option of each choice. It is incomplete until the person fills it in.
  */
-export function blockFromProps(type: string, props: Record<Language, Record<string, unknown>>) {
-  const def = blockDef(type);
+export function emptyBlock(type: string): BlockContent {
+  const def = componentDef(type);
   if (!def) return {};
-  const at = (lang: Language, ...path: (string | number)[]) =>
-    path.reduce<unknown>(
-      (value, key) => (value as Record<string | number, unknown> | undefined)?.[key],
-      props[lang],
-    );
-  const perLang = (...path: (string | number)[]) =>
-    join(
-      Object.fromEntries(SUPPORTED_LANGUAGES.map((lang) => [lang, at(lang, ...path)])) as Record<
-        Language,
-        unknown
-      >,
-    );
   const content: BlockContent = {};
   for (const field of def.fields) {
     switch (field.kind) {
-      case "image":
-        content[field.key] = null;
-        break;
-      case "choice":
-        content[field.key] = field.options[0]?.value ?? "";
-        break;
       case "gallery":
         content[field.key] = [];
         break;
-      case "slots": {
-        const count = ((at("pt", field.altKey) as unknown[]) ?? []).length;
-        content[field.key] = Array.from({ length: count }, (_, index) => ({
+      case "slots":
+        content[field.key] = Array.from({ length: field.count }, () => ({
           image: null,
-          alt: perLang(field.altKey, index),
+          alt: emptyText(),
         }));
-        break;
-      }
-      case "text":
-      case "long":
-        content[field.key] = perLang(field.key);
         break;
       case "group":
         content[field.key] = Object.fromEntries(
-          field.fields.map((sub) => [sub.key, perLang(field.key, sub.key)]),
+          field.fields.map((sub) => [sub.key, emptyLeaf(sub)]),
         );
         break;
-      case "list": {
-        const count = ((at("pt", field.key) as unknown[]) ?? []).length;
-        content[field.key] = Array.from({ length: count }, (_, index) => perLang(field.key, index));
+      case "list":
+        content[field.key] = Array.from({ length: field.min }, emptyText);
         break;
-      }
-      case "items": {
-        const count = ((at("pt", field.key) as unknown[]) ?? []).length;
-        content[field.key] = Array.from({ length: count }, (_, index) =>
-          Object.fromEntries(
-            field.fields.map((sub) => [sub.key, perLang(field.key, index, sub.key)]),
-          ),
+      case "items":
+        content[field.key] = Array.from({ length: field.min }, () =>
+          Object.fromEntries(field.fields.map((sub) => [sub.key, emptyLeaf(sub)])),
         );
         break;
-      }
+      case "richText":
+        content[field.key] = emptyRich();
+        break;
+      case "number":
+        content[field.key] = field.default;
+        break;
+      default:
+        content[field.key] = emptyLeaf(field);
     }
   }
   return content;
 }
 
+/**
+ * Content as stored, with whatever a newer version of the component added filled in with its empty
+ * value, so an older block opens (and draws) without gaps.
+ */
+export const normalizeContent = (type: string, content: BlockContent): BlockContent => ({
+  ...emptyBlock(type),
+  ...content,
+});
+
 /** Every translatable text of a block, with a readable label (for the publication checks). */
 export function blockTexts(type: string, content: BlockContent) {
-  const def = blockDef(type);
+  const def = componentDef(type);
   if (!def) return [];
   const texts: { label: string; value: Translatable }[] = [];
-  const asT = (value: unknown) => (value ?? { pt: "", en: "", es: "" }) as Translatable;
+  const asT = (value: unknown) => (value ?? emptyText()) as Translatable;
   // An optional text left empty is not on the site: nothing to translate.
   const push = (sub: Pick<TextField, "optional">, label: string, value: unknown) => {
     const text = asT(value);
     if (sub.optional && !text.pt.trim()) return;
     texts.push({ label, value: text });
   };
+  const leaf = (sub: LeafField, label: string, value: unknown) => {
+    if (sub.kind === "text" || sub.kind === "long") push(sub, label, value);
+    if (sub.kind === "link") {
+      const target = value as Link | null | undefined;
+      if (target?.kind === "whatsapp")
+        texts.push({ label: `${label} › mensagem`, value: asT(target.message) });
+    }
+  };
   for (const field of def.fields) {
     const value = content[field.key];
     switch (field.kind) {
-      case "image":
-      case "choice":
-        break;
       case "gallery":
+      case "slots":
         (Array.isArray(value) ? value : []).forEach((item: { alt?: unknown }, index) =>
           texts.push({
             label: `${field.itemLabel} ${index + 1} › texto alternativo`,
@@ -769,21 +1208,9 @@ export function blockTexts(type: string, content: BlockContent) {
           }),
         );
         break;
-      case "slots":
-        (Array.isArray(value) ? value : []).forEach((slot: { alt?: unknown }, index) =>
-          texts.push({
-            label: `${field.itemLabel} ${index + 1} › texto alternativo`,
-            value: asT(slot.alt),
-          }),
-        );
-        break;
-      case "text":
-      case "long":
-        push(field, field.label, value);
-        break;
       case "group":
         for (const sub of field.fields) {
-          push(
+          leaf(
             sub,
             `${field.label} › ${sub.label}`,
             (value as Record<string, unknown> | undefined)?.[sub.key],
@@ -798,74 +1225,119 @@ export function blockTexts(type: string, content: BlockContent) {
       case "items":
         (Array.isArray(value) ? value : []).forEach((item: Record<string, unknown>, index) => {
           for (const sub of field.fields) {
-            push(sub, `${field.itemLabel} ${index + 1} › ${sub.label}`, item[sub.key]);
+            leaf(sub, `${field.itemLabel} ${index + 1} › ${sub.label}`, item?.[sub.key]);
           }
         });
         break;
+      case "richText": {
+        const rich = value as RichTranslatable | undefined;
+        if (field.optional && !docText(rich?.pt).trim()) break;
+        texts.push({
+          label: field.label,
+          value: Object.fromEntries(
+            SUPPORTED_LANGUAGES.map((lang) => [lang, docText(rich?.[lang]).trim()]),
+          ) as Translatable,
+        });
+        break;
+      }
+      case "number":
+        break;
+      default:
+        leaf(field, field.label, value);
     }
   }
   return texts;
 }
 
-/** Library images a block uses. */
+/** Library images a block uses, wherever they are in its content. */
 export function blockImages(type: string, content: BlockContent): string[] {
-  const def = blockDef(type);
+  const def = componentDef(type);
   if (!def) return [];
   const ids: string[] = [];
+  const ref = (value: unknown) => {
+    const versionId = (value as ImageRef | null | undefined)?.versionId;
+    if (versionId) ids.push(versionId);
+  };
   for (const field of def.fields) {
     const value = content[field.key];
-    if (field.kind === "image" && value) ids.push((value as ImageRef).versionId);
+    if (field.kind === "image") ref(value);
     if ((field.kind === "slots" || field.kind === "gallery") && Array.isArray(value)) {
-      for (const slot of value as { image?: ImageRef | null }[]) {
-        if (slot.image) ids.push(slot.image.versionId);
+      for (const slot of value as { image?: ImageRef | null }[]) ref(slot.image);
+    }
+    if (field.kind === "group") {
+      for (const sub of field.fields) {
+        if (sub.kind === "image") ref((value as Record<string, unknown> | undefined)?.[sub.key]);
+      }
+    }
+    if (field.kind === "items" && Array.isArray(value)) {
+      for (const item of value as Record<string, unknown>[]) {
+        for (const sub of field.fields) if (sub.kind === "image") ref(item?.[sub.key]);
+      }
+    }
+    if (field.kind === "richText") {
+      for (const lang of SUPPORTED_LANGUAGES) {
+        ids.push(...docImages((value as RichTranslatable | undefined)?.[lang]));
       }
     }
   }
-  return ids;
+  return [...new Set(ids)];
 }
 
-/**
- * Content of a generic block just added to a page: empty texts, the minimum number of entries of
- * each list and the first option of each choice. It is incomplete until the person fills it in.
- */
-export function emptyBlock(type: string): BlockContent {
-  const def = blockDef(type);
-  if (!def) return {};
-  const empty = () => ({ pt: "", en: "", es: "" });
-  const content: BlockContent = {};
+/** Every link a block holds (buttons, cards, links inside text), for the publication checks. */
+export function blockLinks(type: string, content: BlockContent): { label: string; link: Link }[] {
+  const def = componentDef(type);
+  if (!def) return [];
+  const out: { label: string; link: Link }[] = [];
+  const add = (label: string, value: unknown) => {
+    if (value && typeof value === "object") out.push({ label, link: value as Link });
+  };
   for (const field of def.fields) {
-    switch (field.kind) {
-      case "image":
-        content[field.key] = null;
-        break;
-      case "choice":
-        content[field.key] = field.options[0]?.value ?? "";
-        break;
-      case "gallery":
-        content[field.key] = [];
-        break;
-      case "slots":
-        content[field.key] = Array.from({ length: field.count }, () => ({
-          image: null,
-          alt: empty(),
-        }));
-        break;
-      case "text":
-      case "long":
-        content[field.key] = empty();
-        break;
-      case "group":
-        content[field.key] = Object.fromEntries(field.fields.map((sub) => [sub.key, empty()]));
-        break;
-      case "list":
-        content[field.key] = Array.from({ length: field.min }, empty);
-        break;
-      case "items":
-        content[field.key] = Array.from({ length: field.min }, () =>
-          Object.fromEntries(field.fields.map((sub) => [sub.key, empty()])),
-        );
-        break;
+    const value = content[field.key];
+    if (field.kind === "link") add(field.label, value);
+    if (field.kind === "group") {
+      for (const sub of field.fields) {
+        if (sub.kind === "link")
+          add(
+            `${field.label} › ${sub.label}`,
+            (value as Record<string, unknown> | undefined)?.[sub.key],
+          );
+      }
+    }
+    if (field.kind === "items" && Array.isArray(value)) {
+      (value as Record<string, unknown>[]).forEach((item, index) => {
+        for (const sub of field.fields) {
+          if (sub.kind === "link")
+            add(`${field.itemLabel} ${index + 1} › ${sub.label}`, item?.[sub.key]);
+        }
+      });
+    }
+    if (field.kind === "richText") {
+      for (const lang of SUPPORTED_LANGUAGES) {
+        for (const found of docLinks(
+          (value as RichTranslatable | undefined)?.[lang] as RichDoc | undefined,
+        )) {
+          add(`${field.label} (${lang})`, found);
+        }
+      }
     }
   }
-  return content;
+  return out;
+}
+
+/** Ids of the menus a block (or layout) refers to. */
+export function blockMenus(type: string, content: BlockContent): string[] {
+  const def = componentDef(type);
+  if (!def) return [];
+  const ids: string[] = [];
+  const add = (value: unknown) => typeof value === "string" && value && ids.push(value);
+  for (const field of def.fields) {
+    const value = content[field.key];
+    if (field.kind === "menuRef") add(value);
+    if (field.kind === "items" && Array.isArray(value)) {
+      for (const item of value as Record<string, unknown>[]) {
+        for (const sub of field.fields) if (sub.kind === "menuRef") add(item?.[sub.key]);
+      }
+    }
+  }
+  return [...new Set(ids)];
 }

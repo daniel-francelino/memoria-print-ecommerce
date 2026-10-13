@@ -50,18 +50,8 @@ export type AnnouncementSettings = {
   endsOn: string | null;
 };
 
-/** Labels of the header menu (the destinations are fixed: catalogue and anchors of the home page). */
-export type NavigationSettings = {
-  collections: Translatable;
-  custom: Translatable;
-  brand: Translatable;
-  story: Translatable;
-  headerCta: Translatable;
-};
-
 export type FooterSettings = { tagline: Translatable };
 
-/** Texts used across the site: the button of each print card and the «close» of the lightbox. */
 export type LabelsSettings = { printCta: Translatable; close: Translatable };
 
 /** The groups of global settings (one row each in `site_settings`). */
@@ -72,9 +62,6 @@ export type SiteSettingsMap = {
   seo_defaults: SeoSettings;
   message_templates: MessageTemplates;
   announcement: AnnouncementSettings;
-  navigation: NavigationSettings;
-  footer: FooterSettings;
-  labels: LabelsSettings;
 };
 
 export type SettingKey = keyof SiteSettingsMap;
@@ -86,9 +73,6 @@ export const SETTING_KEYS = [
   "seo_defaults",
   "message_templates",
   "announcement",
-  "navigation",
-  "footer",
-  "labels",
 ] as const satisfies readonly SettingKey[];
 
 export const settingLabels: Record<SettingKey, string> = {
@@ -98,9 +82,6 @@ export const settingLabels: Record<SettingKey, string> = {
   seo_defaults: "SEO",
   message_templates: "Mensagens do WhatsApp",
   announcement: "Faixa de aviso",
-  navigation: "Menu do cabeçalho",
-  footer: "Rodapé",
-  labels: "Textos gerais",
 };
 
 /** A group as stored, with the version used to save it without overwriting someone else's edit. */
@@ -113,14 +94,14 @@ export type SettingRecord<K extends SettingKey = SettingKey> = {
 
 export type SiteSettingsRecords = { [K in SettingKey]: SettingRecord<K> };
 
-/** What can change between two releases: each settings group and the two lists of the showcase. */
+/** What can change between two releases: each settings group and the lists of the structure. */
 export type ChangeKey =
   | SettingKey
   | "showcase_collections"
   | "showcase_products"
-  | "pages_home"
-  | "pages_catalog"
-  | "pages_custom"
+  | "pages"
+  | "menus"
+  | "layouts"
   | "fairs"
   | "redirects"
   /** Only for issues about images (never a pending change of its own). */
@@ -130,9 +111,9 @@ export const changeLabels: Record<ChangeKey, string> = {
   ...settingLabels,
   showcase_collections: "Vitrine: coleções",
   showcase_products: "Vitrine: produtos",
-  pages_home: "Página: Início",
-  pages_catalog: "Página: Catálogo",
-  pages_custom: "Páginas novas",
+  pages: "Páginas",
+  menus: "Menus",
+  layouts: "Cabeçalhos e rodapés",
   fairs: "Próximas feiras",
   media: "Imagens",
   redirects: "Redirecionamentos",
@@ -143,11 +124,13 @@ export type SiteIssue = {
   level: "error" | "warning";
   group: ChangeKey;
   message: string;
-  /** The showcase item or page block the issue is about, when it is about one. */
+  /** The showcase item, page, block, menu or layout the issue is about, when it is about one. */
   item?:
     | { kind: ListingKind; id: string }
-    | { kind: "block"; page: string; type: string; id: string }
-    | { kind: "page"; page: string }
+    | { kind: "block"; pageId: string; blockId: string }
+    | { kind: "page"; pageId: string }
+    | { kind: "menu"; id: string }
+    | { kind: "layout"; id: string }
     | { kind: "fair"; id: string };
 };
 
@@ -198,12 +181,64 @@ export type SiteRelease = {
 export type PublishedImage = { versionId: string; width: number | null; height: number | null };
 
 /** SEO of a page; empty texts use the SEO defaults. */
-export type PageSeo = { title: Translatable; description: Translatable };
+export type PageSeo = {
+  title: Translatable;
+  description: Translatable;
+  /** Picture shown when the page is shared; null/absent = the one in the SEO defaults. */
+  ogImage?: { versionId: string } | null;
+  /** Keep the page out of search engines (and out of the sitemap). */
+  noindex?: boolean;
+};
 
-/** A page as published: its SEO and its visible blocks, in order. */
+/** SEO as stored may be empty (a new page): always a complete value. */
+export const pageSeo = (seo: Partial<PageSeo> | null | undefined): PageSeo => ({
+  title: seo?.title ?? emptyTranslatable(),
+  description: seo?.description ?? emptyTranslatable(),
+  ogImage: seo?.ogImage ?? null,
+  noindex: seo?.noindex ?? false,
+});
+
+/** A block as published. */
+export type PublishedBlock = {
+  id: string;
+  component: string;
+  schemaVersion: number;
+  shared: boolean;
+  name: string | null;
+  content: { [key: string]: JsonValue };
+  appearance: { [key: string]: JsonValue };
+  anchor: string | null;
+};
+
+/** A page as published: addresses, SEO, layouts and its visible blocks, in order. */
 export type PublishedPage = {
-  seo: PageSeo;
-  blocks: { type: string; content: { [key: string]: JsonValue } }[];
+  id: string;
+  systemKey: "home" | "catalog" | null;
+  parentId: string | null;
+  slug: Translatable;
+  /** The address per language, with the parents' slugs (the language prefix is added by the site). */
+  paths: Record<Language, string>;
+  title: Translatable;
+  seo: Partial<PageSeo>;
+  headerId: string | null;
+  footerId: string | null;
+  blocks: PublishedBlock[];
+};
+
+export type PublishedMenu = {
+  id: string;
+  name: string;
+  items: { id: string; parentId: string | null; label: Translatable; link: JsonValue }[];
+};
+
+export type PublishedLayout = {
+  id: string;
+  region: "header" | "footer";
+  component: string;
+  schemaVersion: number;
+  name: string;
+  content: { [key: string]: JsonValue };
+  isDefault: boolean;
 };
 
 /** Public addresses of an image (400 px and 1600 px copies) and the size of the large one. */
@@ -218,10 +253,10 @@ export type PublishedSite = {
   /** Old addresses and where they go now. */
   redirects: { from: string; to: string; status: 301 | 302 }[];
   settings: SiteSettingsMap;
-  /** Null for releases made before the pages existed. */
-  pages: { home: PublishedPage; catalog: PublishedPage } | null;
-  /** New pages made of generic blocks (phase 6), each at `/slug`. */
-  customPages: (PublishedPage & { key: string; slug: string; title: Translatable })[];
+  /** Menus, header/footer layouts and the pages (only those marked for the site). */
+  menus: PublishedMenu[];
+  layouts: PublishedLayout[];
+  pages: PublishedPage[];
   /** Upcoming fairs marked for the site, as they were when published (the site hides past ones). */
   fairs: PublishedFair[];
   showcase: {
@@ -371,32 +406,76 @@ export const missingLabel = (field: string) => {
 
 // Pages and blocks (phase 3) ---------------------------------------------------------------------
 
-/** The fixed pages; a new page (phase 6) has a generated key and its own address. */
-export type SitePageKey = "home" | "catalog";
+export type SystemKey = "home" | "catalog";
 
-export const isFixedPage = (key: string): key is SitePageKey => key === "home" || key === "catalog";
-
+/** A page of the working copy. */
 export type SitePage = {
-  key: string;
-  kind: "fixed" | "custom";
+  id: string;
+  /** The two pages the site needs (home and catalogue); null for the others. */
+  systemKey: SystemKey | null;
+  parentId: string | null;
+  slug: Translatable;
+  title: Translatable;
   seo: PageSeo;
-  /** New pages only: address (/slug), name and whether they go to the site. */
-  slug: string | null;
-  title: Translatable | null;
-  published: boolean;
+  headerId: string | null;
+  footerId: string | null;
+  /** Marked to go to the site at the next publication. */
+  marked: boolean;
+  sortOrder: number;
+  version: number;
+  updatedAt: string;
+  /** Addresses per language, with the parents' slugs. */
+  paths: Record<Language, string>;
+  blockCount: number;
+};
+
+/** A block of the working copy (shared ones are placed on several pages). */
+export type SiteBlock = {
+  id: string;
+  component: string;
+  schemaVersion: number;
+  name: string | null;
+  scope: "page" | "shared";
+  content: { [key: string]: JsonValue };
+  appearance: { [key: string]: JsonValue };
+  anchor: string | null;
   version: number;
   updatedAt: string;
 };
 
-export type SiteBlock = {
+/** A block as placed on a page. `usedIn` counts the pages that use it (shared blocks). */
+export type PlacedBlock = SiteBlock & { visible: boolean; sortOrder: number; usedIn: number };
+
+export type SiteMenuItem = {
   id: string;
-  page: string;
-  type: string;
-  content: { [key: string]: JsonValue };
+  parentId: string | null;
+  label: Translatable;
+  link: JsonValue;
   visible: boolean;
-  sortOrder: number;
+};
+
+export type SiteMenu = {
+  id: string;
+  name: string;
   version: number;
   updatedAt: string;
+  items: SiteMenuItem[];
+  /** Layouts and blocks that use the menu. */
+  usedBy: number;
+};
+
+export type SiteLayout = {
+  id: string;
+  region: "header" | "footer";
+  component: string;
+  schemaVersion: number;
+  name: string;
+  content: { [key: string]: JsonValue };
+  isDefault: boolean;
+  version: number;
+  updatedAt: string;
+  /** Pages that choose it (and, for the default, those that fall back to it are not counted). */
+  usedBy: number;
 };
 
 // Public media (phase 4) -------------------------------------------------------------------------

@@ -2,8 +2,18 @@ import { DoodleVase, DoodleWave } from "@/components/doodles";
 import { FadeIn } from "@/components/motion/fade-in";
 import { MotionLink } from "@/components/motion/motion-link";
 import type { HomeTranslation } from "@/lib/i18n/home";
+import { buttonLink, type ResolvedLinks } from "@/lib/site/link";
 
-export function PathsSection({ t }: { t: HomeTranslation["paths"] }) {
+export function PathsSection({
+  t,
+  links,
+}: {
+  t: HomeTranslation["paths"];
+  /** Where the two cards go; without it, to the catalogue and the custom section. */
+  links?: ResolvedLinks;
+}) {
+  const signature = buttonLink(links, "signature", { href: "/catalog", newTab: false });
+  const custom = buttonLink(links, "custom", { href: "#custom", newTab: false });
   return (
     <section id="paths" className="scroll-mt-24 bg-areia-clara px-6 py-24 lg:py-32">
       <div className="mx-auto max-w-6xl">
@@ -25,12 +35,15 @@ export function PathsSection({ t }: { t: HomeTranslation["paths"] }) {
                 {t.signature.heading}
               </h3>
               <p className="mt-3 leading-relaxed text-tinta-suave">{t.signature.text}</p>
-              <MotionLink
-                href="/catalog"
-                className="mt-6 inline-block rounded-full bg-terracota px-6 py-2.5 text-sm font-semibold text-areia transition-colors hover:bg-terracota-escura"
-              >
-                {t.signature.cta}
-              </MotionLink>
+              {signature ? (
+                <MotionLink
+                  href={signature.href}
+                  {...(signature.newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                  className="mt-6 inline-block rounded-full bg-terracota px-6 py-2.5 text-sm font-semibold text-areia transition-colors hover:bg-terracota-escura"
+                >
+                  {t.signature.cta}
+                </MotionLink>
+              ) : null}
             </div>
           </FadeIn>
           <FadeIn delay={0.1}>
@@ -41,12 +54,15 @@ export function PathsSection({ t }: { t: HomeTranslation["paths"] }) {
                 {t.custom.heading}
               </h3>
               <p className="mt-3 leading-relaxed text-tinta-suave">{t.custom.text}</p>
-              <MotionLink
-                href="#custom"
-                className="mt-6 inline-block rounded-full bg-terracota px-6 py-2.5 text-sm font-semibold text-areia transition-colors hover:bg-terracota-escura"
-              >
-                {t.custom.cta}
-              </MotionLink>
+              {custom ? (
+                <MotionLink
+                  href={custom.href}
+                  {...(custom.newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                  className="mt-6 inline-block rounded-full bg-terracota px-6 py-2.5 text-sm font-semibold text-areia transition-colors hover:bg-terracota-escura"
+                >
+                  {t.custom.cta}
+                </MotionLink>
+              ) : null}
             </div>
           </FadeIn>
         </div>

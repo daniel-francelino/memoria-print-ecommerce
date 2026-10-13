@@ -5,6 +5,7 @@ import { MotionLink } from "@/components/motion/motion-link";
 import { whatsappUrl } from "@/lib/contact";
 import type { CommonTranslation } from "@/lib/i18n/common";
 import type { HomeTranslation } from "@/lib/i18n/home";
+import { buttonLink, type ResolvedLinks } from "@/lib/site/link";
 import customPrintBlackCat from "@/assets/custom/13.webp";
 import customPrintParisCouple from "@/assets/custom/jessica.webp";
 import customPrintWhiteCat from "@/assets/custom/khaleensi.webp";
@@ -21,7 +22,17 @@ const referenceAccents = [
   "text-terracota",
 ];
 
-export function CustomSection({ t, tc }: { t: HomeTranslation["custom"]; tc: CommonTranslation }) {
+export function CustomSection({
+  t,
+  tc,
+  links,
+}: {
+  t: HomeTranslation["custom"];
+  tc: CommonTranslation;
+  /** Where the button goes; without it, to WhatsApp with the message for a custom print. */
+  links?: ResolvedLinks;
+}) {
+  const cta = buttonLink(links, "cta", { href: whatsappUrl(tc.whatsapp.custom), newTab: true });
   return (
     <section id="custom" className="scroll-mt-24 border-t border-borda/70 px-6 py-24 lg:py-32">
       <div className="mx-auto max-w-6xl">
@@ -74,14 +85,15 @@ export function CustomSection({ t, tc }: { t: HomeTranslation["custom"]; tc: Com
           })}
         </div>
         <div className="mt-14 text-center">
-          <MotionLink
-            href={whatsappUrl(tc.whatsapp.custom)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-block rounded-full bg-terracota px-8 py-3.5 text-base font-semibold text-areia transition-colors hover:bg-terracota-escura"
-          >
-            {t.cta}
-          </MotionLink>
+          {cta ? (
+            <MotionLink
+              href={cta.href}
+              {...(cta.newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+              className="inline-block rounded-full bg-terracota px-8 py-3.5 text-base font-semibold text-areia transition-colors hover:bg-terracota-escura"
+            >
+              {t.cta}
+            </MotionLink>
+          ) : null}
           <p className="mt-3 text-sm text-tinta-suave">{t.ctaNote}</p>
         </div>
       </div>

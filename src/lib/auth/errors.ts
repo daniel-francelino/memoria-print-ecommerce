@@ -81,7 +81,8 @@ const messages: Record<string, string> = {
   due_date_required: "Indique o prazo prometido antes de confirmar.",
   responsible_required: "Indique o responsável antes de confirmar.",
   terms_required: "Indique as condições de pagamento antes de confirmar.",
-  contact_required: "Uma encomenda personalizada precisa de um email, celular ou Instagram do cliente.",
+  contact_required:
+    "Uma encomenda personalizada precisa de um email, celular ou Instagram do cliente.",
   address_required:
     "Para envio, o cliente precisa de endereço completa (rua, código postal, localidade e país).",
   order_price_required: "Todas as linhas precisam de um valor superior a zero.",
@@ -238,8 +239,26 @@ const messages: Record<string, string> = {
   page_invalid: "Os dados da página não são válidos: confirme o endereço e o título.",
   page_slug_taken:
     "Este endereço já é usado por outra página ou por um redirecionamento. Escolha outro.",
-  page_limit: "Foi atingido o limite de 30 páginas novas.",
-  block_limit: "Cada página pode ter no máximo 20 blocos.",
+  page_limit: "Foi atingido o limite de 100 páginas.",
+  block_limit: "Cada página pode ter no máximo 60 blocos.",
+  page_system: "A página inicial e o catálogo não podem ser apagados nem mudar de endereço.",
+  page_has_children: "Esta página tem páginas dentro dela. Mova-as ou exclua-as primeiro.",
+  page_parent_invalid:
+    "Esta página não pode ficar dentro da página escolhida (máximo de três níveis, e nunca dentro de si mesma).",
+  block_in_use: "Este bloco partilhado ainda é usado por páginas. Retire-o delas primeiro.",
+  block_anchor_taken: "Já existe um bloco com esta âncora numa das páginas onde este bloco está.",
+  menu_not_found: "Menu não encontrado.",
+  menu_invalid: "O menu não é válido: confirme o nome e os links (no máximo dois níveis).",
+  menu_in_use:
+    "Este menu ainda é usado por um cabeçalho, rodapé ou bloco. Troque o menu neles primeiro.",
+  layout_not_found: "Layout não encontrado.",
+  layout_invalid: "O layout não é válido: confirme o nome e os campos.",
+  layout_in_use: "Este layout é usado por páginas. Escolha outro nelas primeiro.",
+  layout_default: "Este é o layout padrão do site. Defina outro como padrão antes de o excluir.",
+  release_format_old:
+    "Esta versão é de um formato anterior à reorganização do site e não pode ser restaurada.",
+  site_menu_items_label_check:
+    "Cada link do menu precisa de texto em português, inglês e espanhol (pode ficar vazio, mas não ultrapassar 60 caracteres).",
   fair_listing_invalid: "Os dados da feira para o site não são válidos.",
   schedule_pending:
     "Há uma publicação agendada. Cancele-a ou espere que entre no ar antes de publicar de novo.",

@@ -3,14 +3,8 @@ import { useEffect, useRef, useState } from "react";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { LANGUAGE_LABELS } from "@/lib/language";
-import {
-  PREVIEW_SOURCE,
-  isPreviewMessage,
-  noPreviewExtra,
-  type PreviewBlock,
-  type PreviewExtra,
-  type PreviewSettings,
-} from "@/lib/site/common";
+import { PREVIEW_SOURCE, isPreviewMessage } from "@/lib/site/common";
+import type { RenderModel } from "@/lib/site/render-model";
 import type { Language } from "@/lib/site/types";
 import { cn } from "@/lib/utils";
 
@@ -24,21 +18,24 @@ type DeviceKey = (typeof DEVICES)[number]["key"];
 
 /**
  * The page in an iframe at a real screen width (scaled down to fit), so the site's own breakpoints
- * apply. It receives the draft, including what is not saved yet, every time it changes.
+ * apply. It receives the model of the page, including what is not saved yet, every time it changes,
+ * and draws it with the same renderer as the public site.
  */
 export function PreviewFrame({
-  page,
-  blocks,
-  settings,
-  extra = noPreviewExtra,
+  pageId,
+  model,
   activeLanguages,
+  focusBlockId,
+  note,
 }: {
-  /** home, catalog, or the key of a new page. */
-  page: string;
-  blocks: PreviewBlock[];
-  settings: PreviewSettings;
-  extra?: PreviewExtra;
+  /** The page the full-screen preview opens. */
+  pageId: string;
+  /** What to draw; null while it is being loaded. */
+  model: RenderModel | null;
   activeLanguages: Language[];
+  /** The block being edited, brought into view. */
+  focusBlockId?: string | undefined;
+  note?: string | undefined;
 }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const box = useRef<HTMLDivElement>(null);
@@ -70,14 +67,14 @@ export function PreviewFrame({
   }, []);
 
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || !model) return;
     frame.current?.contentWindow?.postMessage(
-      { source: PREVIEW_SOURCE, type: "draft", blocks, settings, extra, language },
+      { source: PREVIEW_SOURCE, type: "model", model, language, focusBlockId },
       window.location.origin,
     );
-  }, [ready, blocks, settings, extra, language]);
+  }, [ready, model, language, focusBlockId]);
 
-  const src = `/admin/site/preview/${page}`;
+  const src = `/admin/site/preview/${pageId}`;
 
   return (
     <section className="space-y-3 rounded-2xl border border-border bg-card p-4">
@@ -150,7 +147,7 @@ export function PreviewFrame({
             }}
             className="absolute left-0 top-0 border-0"
           />
-          {!ready ? (
+          {!ready || !model ? (
             <div
               role="status"
               aria-label="Carregando a pré-visualização"
@@ -164,9 +161,8 @@ export function PreviewFrame({
         </div>
       </div>
       <p className="text-xs text-muted-foreground">
-        {page === "home" || page === "catalog"
-          ? "Mostra os textos ainda não salvos. Imagens, prints e links ainda vêm do código."
-          : "Mostra o que ainda não foi salvo, com as imagens escolhidas da biblioteca."}
+        {note ??
+          "Mostra o que está escrito, mesmo sem salvar. Os prints do catálogo e algumas imagens ainda vêm do código."}
       </p>
     </section>
   );

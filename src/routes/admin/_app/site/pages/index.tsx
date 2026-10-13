@@ -1,202 +1,150 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CircleAlert, CircleCheck, ExternalLink, FilePlus2, FileText, Pencil } from "lucide-react";
+import {
+  CircleAlert,
+  CircleCheck,
+  ExternalLink,
+  FilePlus2,
+  FileText,
+  Lock,
+  Pencil,
+} from "lucide-react";
 
 import { EmptyState } from "@/components/admin/empty-state";
-import { LoaderError } from "@/components/cms/loader-error";
 import { PageHeader } from "@/components/admin/page-header";
 import { PageSkeleton } from "@/components/admin/skeletons";
-import { CreatePageButton } from "@/components/cms/custom-page-parts";
+import { LoaderError } from "@/components/cms/loader-error";
+import { CreatePageButton } from "@/components/cms/page-parts";
 import { PublishButton } from "@/components/cms/publish-dialog";
 import { SiteStateBadge, useSiteState } from "@/components/cms/site-state-badge";
 import { Button } from "@/components/ui/button";
 import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
-import { pageLabels, pagePaths } from "@/lib/site/blocks";
-import { checkPages } from "@/lib/site/checks";
+import { pageTree } from "@/lib/site/paths";
 import { listSitePages } from "@/lib/site/pages.functions";
-import { getSiteSettings } from "@/lib/site/site.functions";
-import type { SiteBlock, SitePage, SitePageKey } from "@/lib/site/types";
+import { getSiteSettings, getStructureIssues } from "@/lib/site/site.functions";
+import type { SiteIssue, SitePage } from "@/lib/site/types";
 
 export const Route = createFileRoute("/admin/_app/site/pages/")({
   head: adminHead("Páginas do site"),
   beforeLoad: ({ context }) => requireAction(context, "site.view"),
   loader: async () => {
-    const [result, settings] = await Promise.all([listSitePages(), getSiteSettings()]);
-    return { result, settings };
+    const [result, settings, issues] = await Promise.all([
+      listSitePages(),
+      getSiteSettings(),
+      getStructureIssues(),
+    ]);
+    return { result, settings, issues };
   },
-  pendingComponent: () => <PageSkeleton rows={2} />,
+  pendingComponent: () => <PageSkeleton rows={4} />,
   component: PagesPage,
 });
 
-const PAGES: SitePageKey[] = ["home", "catalog"];
-
-const descriptions: Record<SitePageKey, string> = {
-  home: "A página inicial: abertura, caminhos, coleções, personalizado, feiras, valores, história e convite final.",
-  catalog:
-    "Textos do catálogo: cabeçalho, pesquisa e convite ao personalizado. As coleções vêm da vitrine.",
-};
-
 function PagesPage() {
-  const { result, settings } = Route.useLoaderData();
+  const { result, settings, issues } = Route.useLoaderData();
   const { auth } = Route.useRouteContext();
   const active = settings.ok ? settings.settings.languages.value.active : ["pt" as const];
-  const custom = result.ok ? result.pages.filter((page) => page.kind === "custom") : [];
+  const problems = issues.ok ? issues.issues : [];
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Páginas"
-        description="Os textos das páginas do site, bloco a bloco, e páginas novas feitas de blocos."
+        description="As páginas do site, em árvore: o endereço de cada uma, o cabeçalho e o rodapé que usa e os blocos de que é feita."
         breadcrumbs={[{ label: "Site", to: "/admin/site" }, { label: "Páginas" }]}
         actions={
           <>
-            {can(auth, "site.edit") ? <CreatePageButton activeLanguages={active} /> : null}
+            {result.ok && can(auth, "site.structure") ? (
+              <CreatePageButton pages={result.structure.pages} activeLanguages={active} />
+            ) : null}
             <PublishButton />
           </>
         }
       />
       {!result.ok ? (
         <LoaderError title="Não foi possível carregar as páginas" message={result.message} />
+      ) : result.structure.pages.length === 0 ? (
+        <EmptyState
+          icon={FilePlus2}
+          title="Ainda não há páginas"
+          description="Crie a primeira página e monte-a com blocos."
+        />
       ) : (
-        <>
-          <ul className="grid gap-4 md:grid-cols-2">
-            {PAGES.map((key) => {
-              const blocks = result.blocks.filter((block) => block.page === key);
-              const hidden = blocks.filter((block) => !block.visible).length;
-              const errors = checkPages([], blocks, active).filter(
-                (issue) => issue.level === "error",
-              ).length;
-              return (
-                <li
-                  key={key}
-                  className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5"
-                >
-                  <div className="flex items-center gap-2">
-                    <FileText className="size-5 text-muted-foreground" aria-hidden />
-                    <h2 className="font-display text-xl text-foreground">{pageLabels[key]}</h2>
-                    <span className="text-sm text-muted-foreground">{pagePaths[key]}</span>
-                  </div>
-                  <p className="text-sm text-muted-foreground">{descriptions[key]}</p>
-                  <p className="text-sm text-foreground">
-                    {blocks.length === 1 ? "1 bloco" : `${blocks.length} blocos`}
-                    {hidden > 0 ? ` · ${hidden} ${hidden === 1 ? "oculto" : "ocultos"}` : ""}
-                  </p>
-                  <p className="flex items-center gap-2 text-sm">
-                    {errors > 0 ? (
-                      <>
-                        <CircleAlert className="size-4 text-destructive" aria-hidden />
-                        <span className="text-destructive">
-                          {errors} {errors === 1 ? "bloco incompleto" : "blocos incompletos"}
-                        </span>
-                      </>
-                    ) : (
-                      <>
-                        <CircleCheck className="size-4 text-cacto" aria-hidden />
-                        <span className="text-foreground">Completa em todos os idiomas ativos</span>
-                      </>
-                    )}
-                  </p>
-                  <div className="mt-auto flex flex-wrap gap-2">
-                    <Button asChild>
-                      <Link to="/admin/site/pages/$pageKey" params={{ pageKey: key }} search={{}}>
-                        <Pencil aria-hidden />
-                        Editar
-                      </Link>
-                    </Button>
-                    <Button asChild variant="outline">
-                      <a href={pagePaths[key]} target="_blank" rel="noopener noreferrer">
-                        <ExternalLink aria-hidden />
-                        Ver publicada
-                      </a>
-                    </Button>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-
-          <section className="space-y-3">
-            <h2 className="flex items-center gap-2 font-display text-2xl text-foreground">
-              <FilePlus2 className="size-5 text-muted-foreground" aria-hidden="true" />
-              Páginas novas
-            </h2>
-            {custom.length === 0 ? (
-              <EmptyState
-                icon={FilePlus2}
-                title="Nenhuma página nova ainda"
-                description="Crie páginas como «Sobre nós», «Perguntas frequentes» ou «Onde nos encontrar», montadas com blocos de texto, imagens, perguntas e feiras."
-              />
-            ) : (
-              <ul className="grid gap-4 md:grid-cols-2">
-                {custom.map((page) => (
-                  <CustomPageCard
-                    key={page.key}
-                    page={page}
-                    blocks={result.blocks.filter((block) => block.page === page.key)}
-                    active={active}
-                  />
-                ))}
-              </ul>
-            )}
-          </section>
-        </>
+        <ul className="space-y-2">
+          {pageTree(result.structure.pages).map((page) => (
+            <PageRow key={page.id} page={page} depth={page.depth} issues={problems} />
+          ))}
+        </ul>
       )}
     </div>
   );
 }
 
-function CustomPageCard({
-  page,
-  blocks,
-  active,
-}: {
-  page: SitePage;
-  blocks: SiteBlock[];
-  active: ("pt" | "en" | "es")[];
-}) {
-  const errors = checkPages([page], blocks, active).filter((issue) => issue.level === "error");
-  const state = useSiteState("page", page.key, page.published);
+function PageRow({ page, depth, issues }: { page: SitePage; depth: number; issues: SiteIssue[] }) {
+  const state = useSiteState("page", page.id, page.marked);
+  const mine = issues.filter(
+    (issue) =>
+      (issue.item?.kind === "page" && issue.item.pageId === page.id) ||
+      (issue.item?.kind === "block" && issue.item.pageId === page.id),
+  );
+  const errors = mine.filter((issue) => issue.level === "error").length;
+  const warnings = mine.length - errors;
   return (
-    <li className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5">
-      <div className="flex flex-wrap items-center gap-2">
-        <FileText className="size-5 text-muted-foreground" aria-hidden />
-        <h3 className="font-display text-xl text-foreground">{page.title?.pt || page.slug}</h3>
-        <span className="text-sm text-muted-foreground">/{page.slug}</span>
-      </div>
-      <p>
-        <SiteStateBadge state={state} />
-      </p>
-      <p className="text-sm text-foreground">
-        {blocks.length === 1 ? "1 bloco" : `${blocks.length} blocos`}
-      </p>
-      {page.published ? (
-        <p className="flex items-center gap-2 text-sm">
-          {errors.length > 0 ? (
-            <>
-              <CircleAlert className="size-4 text-destructive" aria-hidden />
-              <span className="text-destructive">
-                {errors.length === 1
-                  ? "1 item por corrigir"
-                  : `${errors.length} itens por corrigir`}
-              </span>
-            </>
-          ) : (
-            <>
-              <CircleCheck className="size-4 text-cacto" aria-hidden />
-              <span className="text-foreground">Pronta para publicar</span>
-            </>
-          )}
+    <li
+      style={{ marginLeft: `${depth * 1.5}rem` }}
+      className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card p-4"
+    >
+      <FileText className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+      <div className="min-w-0 flex-1 basis-56 space-y-1">
+        <p className="flex flex-wrap items-center gap-2">
+          <span className="font-display text-lg text-foreground">
+            {page.title.pt || page.paths.pt}
+          </span>
+          <span className="text-sm text-muted-foreground">{page.paths.pt}</span>
+          {page.systemKey ? (
+            <span className="inline-flex items-center gap-1 rounded-full bg-areia-escura px-2 py-0.5 text-xs text-foreground">
+              <Lock className="size-3" aria-hidden />
+              Sistema
+            </span>
+          ) : null}
         </p>
-      ) : null}
-      <div className="mt-auto">
-        <Button asChild>
-          <Link to="/admin/site/pages/$pageKey" params={{ pageKey: page.key }} search={{}}>
-            <Pencil aria-hidden />
-            Editar
-          </Link>
-        </Button>
+        <p className="text-xs text-muted-foreground">
+          {page.blockCount === 1 ? "1 bloco" : `${page.blockCount} blocos`}
+        </p>
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <SiteStateBadge state={state} />
+          {errors > 0 ? (
+            <span className="inline-flex items-center gap-1 text-destructive">
+              <CircleAlert className="size-4" aria-hidden />
+              {errors === 1 ? "1 item por corrigir" : `${errors} itens por corrigir`}
+            </span>
+          ) : page.marked ? (
+            <span className="inline-flex items-center gap-1 text-foreground">
+              <CircleCheck className="size-4 text-cacto" aria-hidden />
+              Pronta para publicar
+            </span>
+          ) : null}
+          {warnings > 0 ? (
+            <span className="text-xs text-terracota-escura">
+              {warnings === 1 ? "1 aviso" : `${warnings} avisos`}
+            </span>
+          ) : null}
+        </div>
       </div>
+      <Button asChild>
+        <Link to="/admin/site/pages/$pageId" params={{ pageId: page.id }} search={{}}>
+          <Pencil aria-hidden />
+          Editar
+        </Link>
+      </Button>
+      {page.marked ? (
+        <Button asChild variant="outline">
+          <a href={page.paths.pt} target="_blank" rel="noopener noreferrer">
+            <ExternalLink aria-hidden />
+            Ver publicada
+          </a>
+        </Button>
+      ) : null}
     </li>
   );
 }

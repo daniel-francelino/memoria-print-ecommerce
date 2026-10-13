@@ -1,17 +1,29 @@
 import { LANGUAGE_LABELS } from "@/lib/language";
 
+import {
+  COMPONENTS,
+  blockLinks,
+  blockMenus,
+  blockSchema,
+  blockTexts,
+  componentDef,
+  normalizeContent,
+  type BlockDef,
+} from "./blocks";
+import { linkSchema, type Link } from "./link";
 import { settingSchemas } from "./schemas";
-import { blockDef, blockSchema, blockTexts, pageLabels } from "./blocks";
 import {
   OFF_TONE_WORDS,
   SETTING_KEYS,
+  pageSeo,
   settingLabels,
   type ChangeKey,
   type Language,
+  type PlacedBlock,
   type SettingKey,
-  type SiteBlock,
   type SiteIssue,
-  isFixedPage,
+  type SiteLayout,
+  type SiteMenu,
   type SitePage,
   type SiteSettingsMap,
   type Translatable,
@@ -36,7 +48,7 @@ const todayInLisbon = () =>
   new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Lisbon" }).format(new Date());
 
 /**
- * Checks the working copy before publishing. Errors block the publication (something would be
+ * Checks the settings before publishing. Errors block the publication (something would be
  * missing or broken on the site); warnings are shown but do not block.
  */
 export function checkSiteSettings(settings: Partial<Record<SettingKey, unknown>>): SiteIssue[] {
@@ -97,22 +109,6 @@ export function checkSiteSettings(settings: Partial<Record<SettingKey, unknown>>
     });
   }
 
-  const general: [SettingKey, Translatable[]][] = [
-    ["navigation", Object.values(valid.navigation)],
-    ["footer", [valid.footer.tagline]],
-    ["labels", Object.values(valid.labels)],
-  ];
-  for (const [group, values] of general) {
-    const absent = [...new Set(values.flatMap((value) => missing(value, others)))];
-    if (absent.length > 0) {
-      issues.push({
-        level: "error",
-        group,
-        message: `«${settingLabels[group]}»: faltam textos em ${languageList(absent)} (idioma ativo).`,
-      });
-    }
-  }
-
   const announcement = valid.announcement;
   if (announcement.enabled) {
     const announcementMissing = missing(announcement.text, others);
@@ -139,7 +135,6 @@ export function checkSiteSettings(settings: Partial<Record<SettingKey, unknown>>
     ["message_templates", templates.custom],
     ["message_templates", templates.perPrint],
     ["announcement", announcement.text],
-    ["footer", valid.footer.tagline],
   ];
   const toneByGroup = new Map<SettingKey, Set<string>>();
   for (const [group, text] of texts) {
@@ -158,110 +153,328 @@ export function checkSiteSettings(settings: Partial<Record<SettingKey, unknown>>
   return issues;
 }
 
-/**
- * Checks the pages before publishing. Visible blocks need every text in Portuguese and in the
- * other active languages (errors); hidden blocks are not published and are not checked. The SEO of
- * a page is optional; a translation missing where Portuguese was written is only a warning.
- */
-/** Name of a page in messages: «Início», or the title of a new page. */
-const pageName = (pages: SitePage[], key: string) => {
-  if (isFixedPage(key)) return pageLabels[key];
-  const page = pages.find((item) => item.key === key);
-  return page?.title?.pt.trim() || (page?.slug ? `/${page.slug}` : "Página nova");
+// Structure: pages, blocks, menus and layouts -------------------------------------------------------------
+
+export type StructureData = {
+  pages: SitePage[];
+  /** The blocks of each page (by page id), in order, hidden ones included. */
+  blocks: Record<string, PlacedBlock[]>;
+  menus: SiteMenu[];
+  layouts: SiteLayout[];
+  languages: Language[];
+  /** Ids of the collections that are on the site (the target of a «collection» link). */
+  collections: Set<string>;
 };
 
-const pageGroup = (key: string): ChangeKey =>
-  key === "home" ? "pages_home" : key === "catalog" ? "pages_catalog" : "pages_custom";
+/** Name of a page in messages. */
+export const pageName = (page: SitePage | undefined) =>
+  page?.title.pt.trim() || page?.paths.pt || "Página";
 
 /**
- * Checks the pages and their visible blocks. New pages that are not marked «no site» are left
- * out (they do not go to the site); a block whose page is not in `pages` is always checked (the
- * editor passes only the blocks of the page it shows).
+ * Why a link would lead nowhere (a page that was deleted or is not on the site, a section that no
+ * longer exists, a collection that is off the site), or null when it is fine.
  */
-export function checkPages(
-  pages: SitePage[],
-  blocks: SiteBlock[],
-  languages: Language[],
-): SiteIssue[] {
-  const issues: SiteIssue[] = [];
-  const others = languages.filter((lang) => lang !== "pt");
-  const offSite = new Set(
-    pages.filter((page) => page.kind === "custom" && !page.published).map((page) => page.key),
-  );
+export function linkProblem(link: unknown, data: StructureData): string | null {
+  const parsed = linkSchema.safeParse(link);
+  if (!parsed.success) return "o destino ainda não foi escolhido";
+  const target: Link = parsed.data;
+  const pageById = (id: string) => data.pages.find((page) => page.id === id);
+  switch (target.kind) {
+    case "page": {
+      const page = pageById(target.pageId);
+      if (!page) return "a página de destino já não existe";
+      if (!page.marked) return `a página «${pageName(page)}» não está marcada para o site`;
+      return null;
+    }
+    case "anchor": {
+      const page = pageById(target.pageId);
+      if (!page) return "a página de destino já não existe";
+      if (!page.marked) return `a página «${pageName(page)}» não está marcada para o site`;
+      const block = (data.blocks[page.id] ?? []).find((item) => item.id === target.blockId);
+      if (!block || !block.visible)
+        return `a secção de destino já não está na página «${pageName(page)}»`;
+      if (!block.anchor) return `a secção de destino não tem âncora na página «${pageName(page)}»`;
+      return null;
+    }
+    case "collection":
+      return data.collections.has(target.collectionId)
+        ? null
+        : "a coleção de destino não está no site";
+    default:
+      return null;
+  }
+}
 
-  for (const block of [...blocks].sort((a, b) => a.sortOrder - b.sortOrder)) {
-    if (!block.visible || offSite.has(block.page)) continue;
-    const def = blockDef(block.type);
-    const group = pageGroup(block.page);
-    const item = { kind: "block" as const, page: block.page, type: block.type, id: block.id };
-    const where = `${pageName(pages, block.page)} › ${def?.label ?? block.type}`;
-    if (!def || !blockSchema(block.type)?.safeParse(block.content).success) {
+const sortedBlocks = (blocks: PlacedBlock[]) =>
+  [...blocks].sort((a, b) => a.sortOrder - b.sortOrder);
+
+/**
+ * Checks the pages, their blocks, the menus and the layouts before publishing. Only pages marked
+ * for the site are checked; visible blocks need every text in Portuguese and in the other active
+ * languages (errors), every link must lead somewhere, and each system page needs the components
+ * it cannot work without.
+ */
+export function checkStructure(data: StructureData): SiteIssue[] {
+  const issues: SiteIssue[] = [];
+  const others = data.languages.filter((lang) => lang !== "pt");
+  const layoutById = (id: string | null) => data.layouts.find((layout) => layout.id === id);
+  const menuIds = new Set(data.menus.map((menu) => menu.id));
+  const defaultOf = (region: "header" | "footer") =>
+    data.layouts.find((layout) => layout.region === region && layout.isDefault);
+
+  for (const region of ["header", "footer"] as const) {
+    if (!defaultOf(region)) {
       issues.push({
         level: "error",
-        group,
+        group: "layouts",
+        message: `Não há ${region === "header" ? "um cabeçalho" : "um rodapé"} padrão: crie um e marque-o como padrão.`,
+      });
+    }
+  }
+
+  for (const page of data.pages.filter((item) => item.marked)) {
+    const name = pageName(page);
+    const pageItem = { kind: "page" as const, pageId: page.id };
+    const blocks = sortedBlocks(data.blocks[page.id] ?? []);
+    const visible = blocks.filter((block) => block.visible);
+
+    const absentTitle = missing(page.title, others);
+    if (!page.title.pt.trim() || absentTitle.length > 0) {
+      issues.push({
+        level: "error",
+        group: "pages",
+        item: pageItem,
+        message: `O título da página «${name}» falta em ${languageList(page.title.pt.trim() ? absentTitle : ["pt", ...absentTitle])}.`,
+      });
+    }
+    if (visible.length === 0) {
+      issues.push({
+        level: "error",
+        group: "pages",
+        item: pageItem,
+        message: `A página «${name}» está marcada para o site mas não tem blocos visíveis.`,
+      });
+    }
+
+    if (page.systemKey) {
+      for (const def of requiredComponents(page.systemKey)) {
+        if (!visible.some((block) => block.component === def.type)) {
+          issues.push({
+            level: "error",
+            group: "pages",
+            item: pageItem,
+            message: `A página «${name}» precisa do bloco «${def.label}» (visível).`,
+          });
+        }
+      }
+    }
+
+    for (const region of ["header", "footer"] as const) {
+      const chosen = layoutById(region === "header" ? page.headerId : page.footerId);
+      if (!chosen && !defaultOf(region)) {
+        issues.push({
+          level: "error",
+          group: "pages",
+          item: pageItem,
+          message: `A página «${name}» fica sem ${region === "header" ? "cabeçalho" : "rodapé"}: escolha um ou defina um padrão.`,
+        });
+      }
+    }
+
+    // One of each component that only allows one, and no repeated anchors.
+    const seen = new Map<string, number>();
+    const anchors = new Map<string, number>();
+    for (const block of visible) {
+      seen.set(block.component, (seen.get(block.component) ?? 0) + 1);
+      if (block.anchor) anchors.set(block.anchor, (anchors.get(block.anchor) ?? 0) + 1);
+    }
+    for (const [type, count] of seen) {
+      const def = componentDef(type);
+      if (def?.singleton && count > 1) {
+        issues.push({
+          level: "error",
+          group: "pages",
+          item: pageItem,
+          message: `A página «${name}» tem ${count} blocos «${def.label}», mas só pode ter um.`,
+        });
+      }
+    }
+    for (const [anchor, count] of anchors) {
+      if (count > 1) {
+        issues.push({
+          level: "error",
+          group: "pages",
+          item: pageItem,
+          message: `A página «${name}» repete a âncora «${anchor}» em ${count} blocos.`,
+        });
+      }
+    }
+
+    for (const block of visible) {
+      const def = componentDef(block.component);
+      const item = { kind: "block" as const, pageId: page.id, blockId: block.id };
+      const label = block.name || def?.label || block.component;
+      const where = `${name} › ${label}`;
+      const content = normalizeContent(block.component, block.content);
+      if (!def || !blockSchema(block.component)?.safeParse(content).success) {
+        issues.push({
+          level: "error",
+          group: "pages",
+          item,
+          message: `«${where}» tem campos por preencher ou dados inválidos. Abra, corrija e salve.`,
+        });
+        continue;
+      }
+      const texts = blockTexts(block.component, content);
+      const absent = [...new Set(texts.flatMap((text) => missing(text.value, others)))];
+      if (absent.length > 0) {
+        const count = texts.filter((text) => missing(text.value, others).length > 0).length;
+        issues.push({
+          level: "error",
+          group: "pages",
+          item,
+          message: `«${where}»: ${count} ${count === 1 ? "texto sem tradução" : "textos sem tradução"} em ${languageList(absent)} (idioma ativo).`,
+        });
+      }
+      const words = [
+        ...new Set(texts.flatMap((text) => offToneWords(Object.values(text.value).join(" ")))),
+      ];
+      if (words.length > 0) {
+        issues.push({
+          level: "warning",
+          group: "pages",
+          item,
+          message: `«${where}» usa ${words.map((word) => `«${word}»`).join(", ")}, fora do tom de voz da marca.`,
+        });
+      }
+      for (const found of blockLinks(block.component, content)) {
+        const problem = linkProblem(found.link, data);
+        if (problem) {
+          issues.push({
+            level: "error",
+            group: "pages",
+            item,
+            message: `«${where}» › ${found.label}: ${problem}.`,
+          });
+        }
+      }
+      for (const menu of blockMenus(block.component, content)) {
+        if (!menuIds.has(menu)) {
+          issues.push({
+            level: "error",
+            group: "pages",
+            item,
+            message: `«${where}» usa um menu que já não existe.`,
+          });
+        }
+      }
+    }
+
+    const seo = pageSeo(page.seo);
+    const seoTexts = [seo.title, seo.description].filter((value) => value.pt.trim());
+    const seoAbsent = [...new Set(seoTexts.flatMap((value) => missing(value, others)))];
+    if (seoAbsent.length > 0) {
+      issues.push({
+        level: "warning",
+        group: "pages",
+        item: pageItem,
+        message: `SEO da página «${name}»: falta a tradução em ${languageList(seoAbsent)}. Será usado o português.`,
+      });
+    }
+  }
+
+  for (const menu of data.menus) {
+    const item = { kind: "menu" as const, id: menu.id };
+    const shown = menu.items.filter((entry) => entry.visible);
+    if (
+      shown.length === 0 &&
+      data.layouts.some((layout) => blockMenus(layout.component, layout.content).includes(menu.id))
+    ) {
+      issues.push({
+        level: "warning",
+        group: "menus",
         item,
-        message: `«${where}» tem campos por preencher ou dados inválidos. Abra, corrija e salve.`,
+        message: `O menu «${menu.name}» está vazio, mas é usado por um cabeçalho ou rodapé.`,
+      });
+    }
+    for (const entry of shown) {
+      const label = entry.label.pt.trim() || "(sem texto)";
+      const absent = missing(entry.label, data.languages);
+      if (absent.length > 0) {
+        issues.push({
+          level: "error",
+          group: "menus",
+          item,
+          message: `Menu «${menu.name}» › «${label}»: falta o texto em ${languageList(absent)}.`,
+        });
+      }
+      const problem = linkProblem(entry.link, data);
+      if (problem) {
+        issues.push({
+          level: "error",
+          group: "menus",
+          item,
+          message: `Menu «${menu.name}» › «${label}»: ${problem}.`,
+        });
+      }
+    }
+  }
+
+  for (const layout of data.layouts) {
+    const item = { kind: "layout" as const, id: layout.id };
+    const def = componentDef(layout.component);
+    const content = normalizeContent(layout.component, layout.content);
+    if (!def || !blockSchema(layout.component)?.safeParse(content).success) {
+      issues.push({
+        level: "error",
+        group: "layouts",
+        item,
+        message: `«${layout.name}» tem campos por preencher ou dados inválidos. Abra, corrija e salve.`,
       });
       continue;
     }
-    const texts = blockTexts(block.type, block.content);
+    const texts = blockTexts(layout.component, content);
     const absent = [...new Set(texts.flatMap((text) => missing(text.value, others)))];
     if (absent.length > 0) {
-      const count = texts.filter((text) => missing(text.value, others).length > 0).length;
       issues.push({
         level: "error",
-        group,
+        group: "layouts",
         item,
-        message: `«${where}»: ${count} ${count === 1 ? "texto sem tradução" : "textos sem tradução"} em ${languageList(absent)} (idioma ativo).`,
+        message: `«${layout.name}»: faltam textos em ${languageList(absent)} (idioma ativo).`,
       });
     }
-    const words = [
-      ...new Set(texts.flatMap((text) => offToneWords(Object.values(text.value).join(" ")))),
-    ];
-    if (words.length > 0) {
-      issues.push({
-        level: "warning",
-        group,
-        item,
-        message: `«${where}» usa ${words.map((word) => `«${word}»`).join(", ")}, fora do tom de voz da marca.`,
-      });
+    for (const found of blockLinks(layout.component, content)) {
+      const problem = linkProblem(found.link, data);
+      if (problem) {
+        issues.push({
+          level: "error",
+          group: "layouts",
+          item,
+          message: `«${layout.name}» › ${found.label}: ${problem}.`,
+        });
+      }
+    }
+    for (const menu of blockMenus(layout.component, content)) {
+      if (!menuIds.has(menu)) {
+        issues.push({
+          level: "error",
+          group: "layouts",
+          item,
+          message: `«${layout.name}» usa um menu que já não existe.`,
+        });
+      }
     }
   }
 
-  for (const page of pages) {
-    if (offSite.has(page.key)) continue;
-    const name = pageName(pages, page.key);
-    const group = pageGroup(page.key);
-    if (page.kind === "custom") {
-      const item = { kind: "page" as const, page: page.key };
-      const title = page.title ?? { pt: "", en: "", es: "" };
-      const absentTitle = missing(title, others);
-      if (!title.pt.trim() || absentTitle.length > 0) {
-        issues.push({
-          level: "error",
-          group,
-          item,
-          message: `O título da página «${name}» falta em ${languageList(title.pt.trim() ? absentTitle : ["pt", ...absentTitle])}.`,
-        });
-      }
-      if (!blocks.some((block) => block.page === page.key && block.visible)) {
-        issues.push({
-          level: "error",
-          group,
-          item,
-          message: `A página «${name}» está marcada para o site mas não tem blocos visíveis.`,
-        });
-      }
-    }
-    const seo = [page.seo.title, page.seo.description].filter((value) => value.pt.trim());
-    const absent = [...new Set(seo.flatMap((value) => missing(value, others)))];
-    if (absent.length > 0) {
-      issues.push({
-        level: "warning",
-        group,
-        message: `SEO da página «${name}»: falta a tradução em ${languageList(absent)}. Será usado o português.`,
-      });
-    }
-  }
   return issues;
 }
+
+/** The components a system page cannot work without. */
+function requiredComponents(key: "home" | "catalog") {
+  return COMPONENT_LIST.filter((def) => def.requiredOn?.includes(key));
+}
+
+const COMPONENT_LIST = COMPONENTS as readonly BlockDef[];
+
+/** Which change group an issue belongs to (kept for callers that group issues). */
+export const issueGroup = (issue: SiteIssue): ChangeKey => issue.group;

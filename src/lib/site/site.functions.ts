@@ -3,9 +3,9 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireActionServer, type Caller } from "@/lib/auth/server-guards";
 import { denied, fail, rangeOf, type Page, type Result } from "@/lib/server-utils";
 
-import { checkPages, checkSiteSettings } from "./checks";
+import { checkSiteSettings, checkStructure } from "./checks";
 import { ensureSiteMedia, loadMediaStatus, mediaIssues } from "./media.functions";
-import { loadPages } from "./pages.functions";
+import { loadStructure, type Structure } from "./pages.functions";
 import {
   cancelScheduleSchema,
   languagesSchema,
@@ -36,9 +36,9 @@ const toChangeKeys = (changed: unknown): ChangeKey[] =>
   ((changed ?? []) as string[]).flatMap((item): ChangeKey[] => {
     if (item === "showcase.collections") return ["showcase_collections"];
     if (item === "showcase.products") return ["showcase_products"];
-    if (item === "pages.home") return ["pages_home"];
-    if (item === "pages.catalog") return ["pages_catalog"];
-    if (item === "pages.custom") return ["pages_custom"];
+    if (item === "pages") return ["pages"];
+    if (item === "menus") return ["menus"];
+    if (item === "layouts") return ["layouts"];
     if (item === "fairs") return ["fairs"];
     if (item === "redirects") return ["redirects"];
     const key = item.replace(/^settings\./, "");
@@ -90,7 +90,7 @@ const toShowcaseIssue = (row: Record<string, unknown>): SiteIssue => {
   }
 };
 
-const loadSettings = async (caller: Caller) => {
+export const loadSettings = async (caller: Caller) => {
   const { data, error } = await caller.supabase
     .from("site_settings")
     .select("key, value, version, updated_at");
@@ -109,6 +109,33 @@ const loadSettings = async (caller: Caller) => {
   return { records };
 };
 
+/** Ids of the collections that are on the site (marked and active in the ERP). */
+export const loadOnSiteCollections = async (caller: Caller) => {
+  const { data, error } = await caller.supabase.rpc("site_showcase_collections");
+  // A profile without access to the showcase simply has none to link to.
+  if (error) return new Set<string>();
+  return new Set(
+    ((data ?? []) as { item: { id: string; published: boolean; status: string } }[])
+      .filter((row) => row.item.published && row.item.status === "active")
+      .map((row) => row.item.id),
+  );
+};
+
+/** The checks of pages, menus and layouts, from the structure as loaded. */
+export const structureIssues = (
+  structure: Structure,
+  languages: Language[],
+  collections: Set<string>,
+) =>
+  checkStructure({
+    pages: structure.pages,
+    blocks: structure.blocks,
+    menus: structure.menus,
+    layouts: structure.layouts,
+    languages,
+    collections,
+  });
+
 /** Active languages of the working copy (Portuguese when the group cannot be read). */
 const activeLanguages = (records: SiteSettingsRecords): Language[] => {
   const parsed = languagesSchema.safeParse(records.languages?.value);
@@ -124,19 +151,21 @@ export const getSiteOverview = createServerFn({ method: "GET" }).handler(
     const caller = await requireActionServer("site.view");
     if (!caller) return denied;
 
-    const [overview, settings, showcase, pages, media, schedule] = await Promise.all([
+    const [overview, settings, showcase, structure, media, schedule, onSite] = await Promise.all([
       caller.supabase.rpc("site_overview"),
       loadSettings(caller),
       loadShowcaseIssues(caller),
-      loadPages(caller),
+      loadStructure(caller),
       loadMediaStatus(caller, null),
       caller.supabase.rpc("site_schedule"),
+      loadOnSiteCollections(caller),
     ]);
     if (overview.error) return fail(overview.error, "Não foi possível carregar o estado do site.");
     if (schedule.error) return fail(schedule.error, "Não foi possível carregar o estado do site.");
     if ("error" in settings) return fail(settings.error, "Não foi possível carregar o site.");
     if ("error" in showcase) return fail(showcase.error, "Não foi possível verificar a vitrine.");
-    if ("error" in pages) return fail(pages.error, "Não foi possível verificar as páginas.");
+    if ("error" in structure)
+      return fail(structure.error, "Não foi possível verificar as páginas.");
     if ("error" in media) return fail(media.error, "Não foi possível verificar as imagens.");
 
     const row = ((overview.data ?? []) as Record<string, unknown>[])[0];
@@ -160,7 +189,7 @@ export const getSiteOverview = createServerFn({ method: "GET" }).handler(
         pendingChanges: toChangeKeys(row["pending_changes"]),
         issues: [
           ...checkSiteSettings(settingsValues(settings.records)),
-          ...checkPages(pages.pages, pages.blocks, activeLanguages(settings.records)),
+          ...structureIssues(structure, activeLanguages(settings.records), onSite),
           ...showcase.issues,
           ...(await mediaIssues(caller, media.rows)),
         ],
@@ -221,19 +250,20 @@ export const publishSite = createServerFn({ method: "POST" })
     const caller = await requireActionServer("site.publish");
     if (!caller) return denied;
 
-    const [settings, showcase, pages, media] = await Promise.all([
+    const [settings, showcase, structure, media, onSite] = await Promise.all([
       loadSettings(caller),
       loadShowcaseIssues(caller),
-      loadPages(caller),
+      loadStructure(caller),
       loadMediaStatus(caller, null),
+      loadOnSiteCollections(caller),
     ]);
     if ("error" in settings) return fail(settings.error, "Não foi possível publicar.");
     if ("error" in showcase) return fail(showcase.error, "Não foi possível publicar.");
-    if ("error" in pages) return fail(pages.error, "Não foi possível publicar.");
+    if ("error" in structure) return fail(structure.error, "Não foi possível publicar.");
     if ("error" in media) return fail(media.error, "Não foi possível publicar.");
     const errors = [
       ...checkSiteSettings(settingsValues(settings.records)),
-      ...checkPages(pages.pages, pages.blocks, activeLanguages(settings.records)),
+      ...structureIssues(structure, activeLanguages(settings.records), onSite),
       ...showcase.issues,
       ...(await mediaIssues(caller, media.rows)),
     ].filter((issue) => issue.level === "error");
@@ -362,6 +392,25 @@ export const getPendingSiteChanges = createServerFn({ method: "GET" }).handler(
       ok: true,
       pending: toChangeKeys(row?.["pending_changes"]).length,
       neverPublished: !row?.["release_id"],
+    };
+  },
+);
+
+/** What is wrong with the pages, menus and layouts as saved (for the lists and the editors). */
+export const getStructureIssues = createServerFn({ method: "GET" }).handler(
+  async (): Promise<Result<{ issues: SiteIssue[] }>> => {
+    const caller = await requireActionServer("site.view");
+    if (!caller) return denied;
+    const [settings, structure, onSite] = await Promise.all([
+      loadSettings(caller),
+      loadStructure(caller),
+      loadOnSiteCollections(caller),
+    ]);
+    if ("error" in settings) return fail(settings.error, "Não foi possível verificar o site.");
+    if ("error" in structure) return fail(structure.error, "Não foi possível verificar o site.");
+    return {
+      ok: true,
+      issues: structureIssues(structure, activeLanguages(settings.records), onSite),
     };
   },
 );

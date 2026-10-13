@@ -1,19 +1,12 @@
-import { isFixedPage, type ChangeKey, type SettingKey, type SiteIssue } from "./types";
+import type { ChangeKey, SettingKey, SiteIssue } from "./types";
 
 export type SettingsTab = "contacts" | "languages" | "messages" | "announcement";
 
 /** Where each settings group is edited. */
 export const settingLocation = (
   group: SettingKey,
-):
-  | { to: "/admin/site/seo" }
-  | { to: "/admin/site/navigation" }
-  | { to: "/admin/site/settings"; search: { tab: SettingsTab } } => {
+): { to: "/admin/site/seo" } | { to: "/admin/site/settings"; search: { tab: SettingsTab } } => {
   switch (group) {
-    case "navigation":
-    case "footer":
-    case "labels":
-      return { to: "/admin/site/navigation" };
     case "seo_defaults":
       return { to: "/admin/site/seo" };
     case "contacts":
@@ -40,46 +33,48 @@ export const changeLocation = (key: ChangeKey) => {
   }
   if (key === "media") return { to: "/admin/site/media" } as const;
   if (key === "redirects") return { to: "/admin/site/redirects" } as const;
-  if (key === "pages_custom") return { to: "/admin/site/pages" } as const;
+  if (key === "pages") return { to: "/admin/site/pages" } as const;
+  if (key === "menus") return { to: "/admin/site/menus" } as const;
+  if (key === "layouts") return { to: "/admin/site/layouts" } as const;
   if (key === "fairs") return { to: "/admin/site/fairs" } as const;
-  if (key === "pages_home" || key === "pages_catalog") {
-    return {
-      to: "/admin/site/pages/$pageKey",
-      params: { pageKey: key === "pages_home" ? "home" : "catalog" },
-      search: {},
-    } as const;
-  }
   return settingLocation(key);
 };
 
-/** Where an issue is fixed: the showcase item it is about, or the group it belongs to. */
+/** Where an issue is fixed: the item it is about, or the group it belongs to. */
 export const issueLocation = (issue: SiteIssue) => {
-  if (issue.item?.kind === "collection") {
+  const item = issue.item;
+  if (item?.kind === "collection") {
     return {
       to: "/admin/site/catalog/collections/$collectionId",
-      params: { collectionId: issue.item.id },
+      params: { collectionId: item.id },
     } as const;
   }
-  if (issue.item?.kind === "block") {
+  if (item?.kind === "product") {
     return {
-      to: "/admin/site/pages/$pageKey",
-      params: { pageKey: issue.item.page },
-      search: { block: isFixedPage(issue.item.page) ? issue.item.type : issue.item.id },
+      to: "/admin/site/catalog/products/$productId",
+      params: { productId: item.id },
     } as const;
   }
-  if (issue.item?.kind === "page") {
+  if (item?.kind === "block") {
     return {
-      to: "/admin/site/pages/$pageKey",
-      params: { pageKey: issue.item.page },
+      to: "/admin/site/pages/$pageId",
+      params: { pageId: item.pageId },
+      search: { block: item.blockId },
+    } as const;
+  }
+  if (item?.kind === "page") {
+    return {
+      to: "/admin/site/pages/$pageId",
+      params: { pageId: item.pageId },
       search: {},
     } as const;
   }
-  if (issue.item?.kind === "fair") return { to: "/admin/site/fairs" } as const;
-  if (issue.item?.kind === "product") {
-    return {
-      to: "/admin/site/catalog/products/$productId",
-      params: { productId: issue.item.id },
-    } as const;
+  if (item?.kind === "menu") {
+    return { to: "/admin/site/menus/$menuId", params: { menuId: item.id } } as const;
   }
+  if (item?.kind === "layout") {
+    return { to: "/admin/site/layouts/$layoutId", params: { layoutId: item.id } } as const;
+  }
+  if (item?.kind === "fair") return { to: "/admin/site/fairs" } as const;
   return changeLocation(issue.group);
 };

@@ -6,6 +6,7 @@ import { whatsappUrl } from "@/lib/contact";
 import type { CommonTranslation } from "@/lib/i18n/common";
 import type { CollectionPrint } from "@/data/collections/types";
 import type { HomeTranslation } from "@/lib/i18n/home";
+import { buttonLink, type ResolvedLinks } from "@/lib/site/link";
 import type { Language } from "@/lib/language";
 
 const TEASER_COUNT = 8;
@@ -28,11 +29,15 @@ export function CollectionsSection({
   t,
   tc,
   language,
+  links,
 }: {
   t: HomeTranslation["collections"];
   tc: CommonTranslation;
   language: Language;
+  /** Where «ver tudo» goes; without it, to the catalogue. */
+  links?: ResolvedLinks;
 }) {
+  const viewAll = buttonLink(links, "viewAll", { href: "/catalog", newTab: false });
   // Starts with a fixed slice so server and first client render match, then
   // swaps to a random pick once mounted so every visit sees a different mix.
   const [teaserPrints, setTeaserPrints] = useState(() => allPrints.slice(0, TEASER_COUNT));
@@ -64,14 +69,17 @@ export function CollectionsSection({
             />
           ))}
         </div>
-        <div className="mt-14 text-center">
-          <a
-            href="/catalog"
-            className="text-sm font-semibold text-terracota underline decoration-amarelo decoration-2 underline-offset-4 transition-colors hover:text-terracota-escura"
-          >
-            {t.viewAll}
-          </a>
-        </div>
+        {viewAll ? (
+          <div className="mt-14 text-center">
+            <a
+              href={viewAll.href}
+              {...(viewAll.newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+              className="text-sm font-semibold text-terracota underline decoration-amarelo decoration-2 underline-offset-4 transition-colors hover:text-terracota-escura"
+            >
+              {t.viewAll}
+            </a>
+          </div>
+        ) : null}
       </div>
     </section>
   );

@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-import { GENERIC_BLOCKS } from "./blocks";
+import { PAGE_COMPONENTS, layoutComponents, appearanceSchema } from "./blocks";
+import { linkSchema } from "./link";
 import {
   ACCENTS,
   REQUEST_STATUSES,
@@ -130,18 +131,6 @@ export const announcementSchema = z
     }
   });
 
-export const navigationSchema = z.object({
-  collections: translatable(30),
-  custom: translatable(30),
-  brand: translatable(30),
-  story: translatable(30),
-  headerCta: translatable(30),
-});
-
-export const footerSchema = z.object({ tagline: translatable(160) });
-
-export const labelsSchema = z.object({ printCta: translatable(40), close: translatable(20) });
-
 /** Shape of each group, used when saving and when reading back what is stored. */
 export const settingSchemas = {
   contacts: contactsSchema,
@@ -150,9 +139,6 @@ export const settingSchemas = {
   seo_defaults: seoSchema,
   message_templates: messageTemplatesSchema,
   announcement: announcementSchema,
-  navigation: navigationSchema,
-  footer: footerSchema,
-  labels: labelsSchema,
 } satisfies Record<SettingKey, z.ZodTypeAny>;
 
 const version = z.number().int().min(1);
@@ -164,9 +150,6 @@ export const saveSettingSchema = z.discriminatedUnion("key", [
   z.object({ key: z.literal("seo_defaults"), value: seoSchema, version }),
   z.object({ key: z.literal("message_templates"), value: messageTemplatesSchema, version }),
   z.object({ key: z.literal("announcement"), value: announcementSchema, version }),
-  z.object({ key: z.literal("navigation"), value: navigationSchema, version }),
-  z.object({ key: z.literal("footer"), value: footerSchema, version }),
-  z.object({ key: z.literal("labels"), value: labelsSchema, version }),
 ]);
 
 export type SaveSettingInput = z.infer<typeof saveSettingSchema>;
@@ -295,85 +278,160 @@ export const publishedShowcaseSchema = z.object({
   ),
 });
 
-// Pages and blocks -----------------------------------------------------------------------------------
+// Pages, blocks, menus and layouts ---------------------------------------------------------------------
 
-export const pageKeySchema = z.enum(["home", "catalog"]);
+const RESERVED_SLUGS = ["admin", "s", "o", "api", "assets", "robots", "sitemap", "pt", "en", "es"];
 
-/** A fixed page (home, catalog) or the generated key of a new one. */
-export const pageRefSchema = z.union([pageKeySchema, z.string().uuid()]);
+const slugPart = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .max(60, "Use no máximo 60 caracteres.")
+  .regex(/^([a-z0-9]+(-[a-z0-9]+)*)?$/, "Use só letras minúsculas sem acento, números e hífens.")
+  .refine((slug) => !RESERVED_SLUGS.includes(slug), "Este endereço é reservado pelo site.");
+
+/**
+ * The address of a page in each language. Portuguese is required (except on the home page, which
+ * has none); an empty en/es uses the Portuguese one.
+ */
+export const slugMapSchema = z.object({
+  pt: slugPart,
+  en: slugPart,
+  es: slugPart,
+});
+
+const requiredSlugMapSchema = slugMapSchema.refine((value) => value.pt.length >= 2, {
+  path: ["pt"],
+  message: "Use pelo menos 2 caracteres.",
+});
+
+export const pageTitleSchema = translatable(80);
 
 export const pageSeoSchema = z.object({
   title: translatable(70, { optional: true }),
   description: translatable(160, { optional: true }),
+  ogImage: z.object({ versionId: z.string().uuid() }).nullable().default(null),
+  noindex: z.boolean().default(false),
 });
 
-export const savePageSeoSchema = z.object({
-  page: pageKeySchema,
+export const createPageSchema = z.object({
+  parentId: id.nullable(),
+  slug: requiredSlugMapSchema,
+  title: pageTitleSchema,
+});
+
+export const savePageSchema = z.object({
+  pageId: id,
+  /** A system page keeps its address: the server refuses a change. */
+  slug: slugMapSchema,
+  title: pageTitleSchema,
   seo: pageSeoSchema,
+  parentId: id.nullable(),
+  headerId: id.nullable(),
+  footerId: id.nullable(),
+  marked: z.boolean(),
   version: z.number().int().min(1),
 });
 
-/** The content is checked against the fields of the block's type on the server. */
+export const deletePageSchema = z.object({ pageId: id });
+
+export const duplicatePageSchema = z.object({
+  pageId: id,
+  slug: requiredSlugMapSchema,
+  title: pageTitleSchema,
+});
+
+export const pageIdSchema = z.object({ pageId: id });
+
+const pageComponent = z.enum(
+  PAGE_COMPONENTS.map((component) => component.type) as [string, ...string[]],
+);
+
+export const addBlockSchema = z.object({
+  pageId: id,
+  /** A new block of this component, or... */
+  component: pageComponent.optional(),
+  /** ...a shared block of the library. */
+  sharedId: id.optional(),
+  /** Where it goes (1 = first); absent = at the end. */
+  position: z.number().int().min(1).max(60).optional(),
+  /** Content to start from (e.g. when a template fills the page); absent = empty. */
+  content: z.record(z.unknown()).optional(),
+});
+
+const anchorSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .max(40, "Use no máximo 40 caracteres.")
+  .regex(/^([a-z0-9]+(-[a-z0-9]+)*)?$/, "Use só letras minúsculas sem acento, números e hífens.");
+
+/** The content is checked against the fields of the block's component on the server. */
 export const saveBlockSchema = z.object({
   blockId: id,
+  content: z.record(z.unknown()),
+  appearance: appearanceSchema,
+  anchor: anchorSchema.nullable(),
+  name: z.string().trim().max(80, "Use no máximo 80 caracteres.").nullable(),
+  version: z.number().int().min(1),
+});
+
+export const setBlockVisibleSchema = z.object({ pageId: id, blockId: id, visible: z.boolean() });
+
+export const reorderBlocksSchema = z.object({ pageId: id, ids: z.array(id).min(1).max(60) });
+
+export const removeBlockSchema = z.object({ pageId: id, blockId: id });
+export const duplicateBlockSchema = removeBlockSchema;
+export const unshareBlockSchema = removeBlockSchema;
+
+export const shareBlockSchema = z.object({
+  blockId: id,
+  name: z.string().trim().min(1, "Dê um nome ao bloco.").max(80, "Use no máximo 80 caracteres."),
+});
+
+export const deleteSharedBlockSchema = z.object({ blockId: id });
+
+export const menuItemSchema = z.object({
+  id,
+  parentId: id.nullable(),
+  label: translatable(60),
+  link: linkSchema,
+  visible: z.boolean(),
+});
+
+export const createMenuSchema = z.object({
+  name: z.string().trim().min(1, "Dê um nome ao menu.").max(80, "Use no máximo 80 caracteres."),
+});
+
+export const saveMenuSchema = z.object({
+  menuId: id,
+  name: z.string().trim().min(1, "Dê um nome ao menu.").max(80, "Use no máximo 80 caracteres."),
+  items: z.array(menuItemSchema).max(60, "Use no máximo 60 links."),
+  version: z.number().int().min(1),
+});
+
+export const deleteMenuSchema = z.object({ menuId: id });
+
+const layoutRegion = z.enum(["header", "footer"]);
+const layoutComponent = z.enum([
+  ...layoutComponents("header").map((component) => component.type),
+  ...layoutComponents("footer").map((component) => component.type),
+] as [string, ...string[]]);
+
+export const createLayoutSchema = z.object({
+  region: layoutRegion,
+  component: layoutComponent,
+  name: z.string().trim().min(1, "Dê um nome ao layout.").max(80, "Use no máximo 80 caracteres."),
+});
+
+export const saveLayoutSchema = z.object({
+  layoutId: id,
+  name: z.string().trim().min(1, "Dê um nome ao layout.").max(80, "Use no máximo 80 caracteres."),
   content: z.record(z.unknown()),
   version: z.number().int().min(1),
 });
 
-export const setBlockVisibleSchema = z.object({ blockId: id, visible: z.boolean() });
-
-export const reorderBlocksSchema = z.object({
-  page: pageRefSchema,
-  ids: z.array(id).min(1).max(50),
-});
-
-export const pageSchema = z.object({ page: pageRefSchema });
-
-// New pages (phase 6) --------------------------------------------------------------------------------
-
-const RESERVED_SLUGS = [
-  "catalog",
-  "admin",
-  "s",
-  "api",
-  "assets",
-  "robots",
-  "sitemap",
-  "pt",
-  "en",
-  "es",
-];
-
-export const slugSchema = z
-  .string()
-  .trim()
-  .toLowerCase()
-  .min(2, "Use pelo menos 2 caracteres.")
-  .max(60, "Use no máximo 60 caracteres.")
-  .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "Use só letras minúsculas sem acento, números e hífens.")
-  .refine((slug) => !RESERVED_SLUGS.includes(slug), "Este endereço é reservado pelo site.");
-
-export const pageTitleSchema = translatable(80);
-
-export const createPageSchema = z.object({ slug: slugSchema, title: pageTitleSchema });
-
-export const savePageSchema = z.object({
-  page: z.string().uuid(),
-  slug: slugSchema,
-  title: pageTitleSchema,
-  seo: pageSeoSchema,
-  published: z.boolean(),
-  version: z.number().int().min(1),
-});
-
-export const deletePageSchema = z.object({ page: z.string().uuid() });
-
-export const addBlockSchema = z.object({
-  page: z.string().uuid(),
-  type: z.enum(GENERIC_BLOCKS.map((block) => block.type) as [string, ...string[]]),
-});
-
-export const deleteBlockSchema = z.object({ blockId: id });
+export const layoutIdSchema = z.object({ layoutId: id });
 
 // Upcoming fairs and custom print requests (phase 6) -------------------------------------------------------
 
@@ -427,26 +485,59 @@ export const submitCustomRequestSchema = z
     message: "Deixe um email ou um telefone para a resposta.",
   });
 
-export const publishedPagesSchema = z
-  .object({
-    home: z.object({
-      seo: z.object({ title: anyTranslatable, description: anyTranslatable }),
-      blocks: z.array(z.object({ type: z.string(), content: z.record(z.unknown()) })),
-    }),
-    catalog: z.object({
-      seo: z.object({ title: anyTranslatable, description: anyTranslatable }),
-      blocks: z.array(z.object({ type: z.string(), content: z.record(z.unknown()) })),
-    }),
-  })
-  .nullable();
-
-const publishedPage = z.object({
-  seo: z.object({ title: anyTranslatable, description: anyTranslatable }),
-  blocks: z.array(z.object({ type: z.string(), content: z.record(z.unknown()) })),
+const publishedBlock = z.object({
+  id,
+  component: z.string(),
+  schemaVersion: z.number().int().default(1),
+  shared: z.boolean().default(false),
+  name: z.string().nullable().default(null),
+  content: z.record(z.unknown()),
+  appearance: z.record(z.unknown()).default({}),
+  anchor: z.string().nullable().default(null),
 });
 
-export const publishedCustomPagesSchema = z.array(
-  publishedPage.extend({ key: z.string(), slug: z.string(), title: anyTranslatable }),
+const pathsSchema = z.object({ pt: z.string(), en: z.string(), es: z.string() });
+
+export const publishedPagesSchema = z.array(
+  z.object({
+    id,
+    systemKey: z.enum(["home", "catalog"]).nullable().default(null),
+    parentId: id.nullable().default(null),
+    slug: anyTranslatable,
+    paths: pathsSchema,
+    title: anyTranslatable,
+    seo: z.record(z.unknown()).default({}),
+    headerId: id.nullable().default(null),
+    footerId: id.nullable().default(null),
+    blocks: z.array(publishedBlock),
+  }),
+);
+
+export const publishedMenusSchema = z.array(
+  z.object({
+    id,
+    name: z.string(),
+    items: z.array(
+      z.object({
+        id,
+        parentId: id.nullable().default(null),
+        label: anyTranslatable,
+        link: z.unknown(),
+      }),
+    ),
+  }),
+);
+
+export const publishedLayoutsSchema = z.array(
+  z.object({
+    id,
+    region: z.enum(["header", "footer"]),
+    component: z.string(),
+    schemaVersion: z.number().int().default(1),
+    name: z.string(),
+    content: z.record(z.unknown()),
+    isDefault: z.boolean().default(false),
+  }),
 );
 
 export const publishedFairsSchema = z.array(

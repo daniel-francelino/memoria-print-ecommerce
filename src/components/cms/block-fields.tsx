@@ -1,21 +1,34 @@
+import { useQuery } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 
 import { SelectField } from "@/components/admin/form-fields";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { translatableErrors } from "@/hooks/use-setting-form";
-import type {
-  BlockDef,
-  FieldDef,
-  GalleryField,
-  ImageRef,
-  ItemsField,
-  ListField,
-  SlotsField,
-  TextField,
+import {
+  emptyLeaf,
+  type BlockDef,
+  type FieldDef,
+  type GalleryField,
+  type ImageRef,
+  type ItemsField,
+  type LeafField,
+  type ListField,
+  type RichTextField,
+  type SlotsField,
+  type TextField,
 } from "@/lib/site/blocks";
+import type { Link } from "@/lib/site/link";
+import { listSiteMenus } from "@/lib/site/menus.functions";
+import { emptyRich, type RichDoc, type RichTranslatable } from "@/lib/site/richtext";
 import { emptyTranslatable, type Language, type Translatable } from "@/lib/site/types";
 
 import { ImagePickField } from "./image-pick-field";
+import { useLanguageScope } from "./language-scope";
+import { LinkPicker } from "./link-picker";
+import { RichTextEditor } from "./rich-text-editor";
 import { TranslatableField } from "./translatable-field";
 
 /** Thumbnails of the library images in the content, and how to remember a new one. */
@@ -124,6 +137,215 @@ function Text({
   );
 }
 
+/** A menu of the site, chosen by name. */
+export function MenuSelect({
+  id,
+  label,
+  value,
+  onChange,
+  optional,
+  error,
+  disabled,
+}: {
+  id: string;
+  label: string;
+  value: string | null;
+  onChange: (next: string | null) => void;
+  optional?: boolean | undefined;
+  error?: string | undefined;
+  disabled?: boolean | undefined;
+}) {
+  const menus = useQuery({
+    queryKey: ["site-menus"],
+    queryFn: () => listSiteMenus(),
+    staleTime: 30_000,
+  });
+  const list = menus.data?.ok ? menus.data.menus : [];
+  return (
+    <SelectField
+      id={id}
+      label={label}
+      value={value ?? "none"}
+      onValueChange={(next) => onChange(next === "none" ? null : next)}
+      options={[
+        ...(optional ? [{ value: "none", label: "Nenhum menu" }] : []),
+        ...list.map((menu) => ({ value: menu.id, label: menu.name })),
+      ]}
+      placeholder={menus.isLoading ? "Carregando…" : "Escolha o menu"}
+      error={error}
+      disabled={disabled || menus.isLoading}
+    />
+  );
+}
+
+/** One simple field (a text, a link, an image, a switch, a choice or a menu) inside a group or an item. */
+function LeafEditor({
+  field,
+  id,
+  path,
+  value,
+  onChange,
+  errors,
+  activeLanguages,
+  pictures,
+  disabled,
+}: {
+  field: LeafField;
+  id: string;
+  path: string;
+  value: unknown;
+  onChange: (next: unknown) => void;
+  errors: Record<string, string>;
+  activeLanguages: Language[];
+  pictures: BlockPictures;
+  disabled: boolean;
+}) {
+  switch (field.kind) {
+    case "text":
+    case "long":
+      return (
+        <Text
+          field={field}
+          id={id}
+          path={path}
+          label={field.label}
+          value={value}
+          onChange={onChange}
+          errors={errors}
+          activeLanguages={activeLanguages}
+          disabled={disabled}
+        />
+      );
+    case "link":
+      return (
+        <LinkPicker
+          id={id}
+          label={field.label}
+          hint={field.hint}
+          value={(value as Link | null | undefined) ?? null}
+          onChange={onChange}
+          optional={field.optional ?? false}
+          activeLanguages={activeLanguages}
+          error={errors[path]}
+          disabled={disabled}
+        />
+      );
+    case "image": {
+      const image = (value as ImageRef | null | undefined) ?? null;
+      return (
+        <div className="space-y-1">
+          <ImagePickField
+            label={field.label}
+            hint={field.hint}
+            {...(field.required ? { clearable: false, emptyText: "Nenhuma imagem escolhida" } : {})}
+            value={image}
+            pictureUrl={urlOf(pictures, image)}
+            onChange={(next, url) => {
+              if (next && url !== undefined) pictures.remember(next.versionId, url);
+              onChange(next);
+            }}
+            disabled={disabled}
+          />
+          {errors[path] ? <p className="text-xs text-destructive">{errors[path]}</p> : null}
+        </div>
+      );
+    }
+    case "toggle":
+      return (
+        <div className="flex min-h-11 items-center gap-3">
+          <Switch
+            id={id}
+            checked={typeof value === "boolean" ? value : field.default}
+            disabled={disabled}
+            onCheckedChange={onChange}
+          />
+          <Label htmlFor={id} className="font-normal">
+            {field.label}
+          </Label>
+        </div>
+      );
+    case "choice":
+      return (
+        <SelectField
+          id={id}
+          label={field.label}
+          value={typeof value === "string" ? value : (field.options[0]?.value ?? "")}
+          onValueChange={onChange}
+          options={[...field.options]}
+          error={errors[path]}
+          disabled={disabled}
+        />
+      );
+    case "menuRef":
+      return (
+        <MenuSelect
+          id={id}
+          label={field.label}
+          value={typeof value === "string" && value ? value : null}
+          onChange={onChange}
+          optional={field.optional}
+          error={errors[path]}
+          disabled={disabled}
+        />
+      );
+  }
+}
+
+/** Formatted text: one editor for the language being edited. */
+function RichField({
+  field,
+  value,
+  onChange,
+  errors,
+  activeLanguages,
+  pictures,
+  disabled,
+}: {
+  field: RichTextField;
+  value: unknown;
+  onChange: (next: unknown) => void;
+  errors: Record<string, string>;
+  activeLanguages: Language[];
+  pictures: BlockPictures;
+  disabled: boolean;
+}) {
+  const scope = useLanguageScope();
+  const language: Language = scope?.language ?? "pt";
+  const rich: RichTranslatable = {
+    ...emptyRich(),
+    ...((value as RichTranslatable | undefined) ?? {}),
+  };
+  const error =
+    errors[`${field.key}.${language}`] ?? errors[`${field.key}.pt`] ?? errors[field.key];
+  return (
+    <fieldset className="space-y-2">
+      <legend className="text-sm font-medium text-foreground">
+        {field.label}
+        {field.optional ? null : (
+          <span aria-hidden className="text-destructive">
+            {" *"}
+          </span>
+        )}
+      </legend>
+      {field.hint ? <p className="text-xs text-muted-foreground">{field.hint}</p> : null}
+      <RichTextEditor
+        key={language}
+        label={`${field.label} (${language})`}
+        value={rich[language]}
+        onChange={(doc: RichDoc) => onChange({ ...rich, [language]: doc })}
+        max={field.max}
+        language={language}
+        activeLanguages={activeLanguages}
+        pictureOf={(versionId) => pictures.urls[versionId] ?? null}
+        rememberPicture={pictures.remember}
+        invalid={Boolean(error)}
+        disabled={disabled}
+      />
+      {error ? <p className="text-xs text-destructive">{error}</p> : null}
+    </fieldset>
+  );
+}
+
 function Field({
   field,
   value,
@@ -143,39 +365,50 @@ function Field({
 }) {
   const common = { errors, activeLanguages, disabled };
   switch (field.kind) {
-    case "image": {
-      const image = (value as ImageRef | null | undefined) ?? null;
+    case "image":
+    case "link":
+    case "toggle":
+    case "choice":
+    case "menuRef":
       return (
-        <div className="space-y-1">
-          <ImagePickField
-            label={field.label}
-            hint={field.hint}
-            {...(field.required ? { clearable: false, emptyText: "Nenhuma imagem escolhida" } : {})}
-            value={image}
-            pictureUrl={urlOf(pictures, image)}
-            onChange={(next, url) => {
-              if (next && url !== undefined) pictures.remember(next.versionId, url);
-              onChange(next);
-            }}
+        <LeafEditor
+          field={field}
+          id={field.key}
+          path={field.key}
+          value={value}
+          onChange={onChange}
+          pictures={pictures}
+          {...common}
+        />
+      );
+    case "richText":
+      return (
+        <RichField
+          field={field}
+          value={value}
+          onChange={onChange}
+          pictures={pictures}
+          {...common}
+        />
+      );
+    case "number":
+      return (
+        <div className="max-w-40 space-y-1.5">
+          <Label htmlFor={field.key}>{field.label}</Label>
+          <Input
+            id={field.key}
+            type="number"
+            inputMode="numeric"
+            min={field.min}
+            max={field.max}
+            value={typeof value === "number" ? value : field.default}
             disabled={disabled}
+            onChange={(event) => onChange(Number(event.target.value))}
           />
           {errors[field.key] ? (
             <p className="text-xs text-destructive">{errors[field.key]}</p>
           ) : null}
         </div>
-      );
-    }
-    case "choice":
-      return (
-        <SelectField
-          id={field.key}
-          label={field.label}
-          value={typeof value === "string" ? value : (field.options[0]?.value ?? "")}
-          onValueChange={onChange}
-          options={[...field.options]}
-          error={errors[field.key]}
-          disabled={disabled}
-        />
       );
     case "gallery":
       return (
@@ -216,14 +449,14 @@ function Field({
         <fieldset className="space-y-6 rounded-2xl border border-border p-4">
           <legend className="px-1 text-sm font-semibold text-foreground">{field.label}</legend>
           {field.fields.map((sub) => (
-            <Text
+            <LeafEditor
               key={sub.key}
               field={sub}
               id={`${field.key}-${sub.key}`}
               path={`${field.key}.${sub.key}`}
-              label={sub.label}
               value={group[sub.key]}
               onChange={(next) => onChange({ ...group, [sub.key]: next })}
+              pictures={pictures}
               {...common}
             />
           ))}
@@ -233,7 +466,15 @@ function Field({
     case "list":
       return <ListEditor field={field} value={value} onChange={onChange} {...common} />;
     case "items":
-      return <ItemsEditor field={field} value={value} onChange={onChange} {...common} />;
+      return (
+        <ItemsEditor
+          field={field}
+          value={value}
+          onChange={onChange}
+          pictures={pictures}
+          {...common}
+        />
+      );
   }
 }
 
@@ -371,6 +612,7 @@ function ItemsEditor({
   onChange,
   errors,
   activeLanguages,
+  pictures,
   disabled,
 }: {
   field: ItemsField;
@@ -378,6 +620,7 @@ function ItemsEditor({
   onChange: (next: unknown) => void;
   errors: Record<string, string>;
   activeLanguages: Language[];
+  pictures: BlockPictures;
   disabled: boolean;
 }) {
   const list = (Array.isArray(value) ? value : []) as Content[];
@@ -404,12 +647,11 @@ function ItemsEditor({
               />
             </div>
             {field.fields.map((sub) => (
-              <Text
+              <LeafEditor
                 key={sub.key}
                 field={sub}
                 id={`${field.key}-${index}-${sub.key}`}
                 path={`${field.key}.${index}.${sub.key}`}
-                label={sub.label}
                 value={item[sub.key]}
                 onChange={(next) =>
                   onChange(
@@ -418,6 +660,7 @@ function ItemsEditor({
                     ),
                   )
                 }
+                pictures={pictures}
                 errors={errors}
                 activeLanguages={activeLanguages}
                 disabled={disabled}
@@ -436,7 +679,7 @@ function ItemsEditor({
           onClick={() =>
             onChange([
               ...list,
-              Object.fromEntries(field.fields.map((sub) => [sub.key, emptyTranslatable()])),
+              Object.fromEntries(field.fields.map((sub) => [sub.key, emptyLeaf(sub)])),
             ])
           }
         >

@@ -61,7 +61,7 @@ Convenção: `modulo.verbo`, em inglês. `view` = ver; as restantes escrevem. Os
 | **Dados** | `data.export` |
 | **Notificações** | `notifications.configure` (regras globais; ver [notifications.md](notifications.md)) |
 | **Mídia — publicação** | `media.publish` (copiar para o espaço público do site e retirar; ver [cms-site.md](cms-site.md)) |
-| **Site (CMS)** | `site.view`, `site.edit`, `site.settings`, `site.catalog`, `site.publish`, `site.requests` (pedidos de personalizado vindos do site; ver [cms-site.md](cms-site.md#11-permissões)) |
+| **Site (CMS)** | `site.view`, `site.edit`, `site.settings`, `site.catalog`, `site.publish`, `site.requests`, `site.structure`, `site.menus`, `site.layouts` (pedidos de personalizado vindos do site; ver [cms-site.md](cms-site.md#11-permissões)) |
 | **Utilizadores** | `users.view`, `users.approve` (aprovar/rejeitar pedidos) |
 | **Exclusivas de admin** | `users.manage` (suspender, mudar role), `roles.manage` (criar/editar roles), `settings.manage` |
 

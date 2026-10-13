@@ -8,6 +8,9 @@ import {
   FileText,
   Inbox,
   Info,
+  Library,
+  ListTree,
+  PanelsTopLeft,
   LayoutGrid,
   ListChecks,
   Navigation,
@@ -47,6 +50,14 @@ export const Route = createFileRoute("/admin/_app/site/")({
 
 const SHORTCUTS = [
   { to: "/admin/site/pages", label: "Páginas", icon: FileText, action: "site.view" },
+  { to: "/admin/site/menus", label: "Menus", icon: ListTree, action: "site.view" },
+  {
+    to: "/admin/site/layouts",
+    label: "Cabeçalhos e rodapés",
+    icon: PanelsTopLeft,
+    action: "site.view",
+  },
+  { to: "/admin/site/library", label: "Biblioteca de blocos", icon: Library, action: "site.view" },
   {
     to: "/admin/site/catalog",
     label: "Vitrine do catálogo",
