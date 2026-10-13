@@ -22,7 +22,14 @@ const photos = [market1, market9, market8, market3, market6, market10, market2, 
 const slideCount = photos.length + 1;
 const PHOTO_DURATION_MS = 4500;
 
-export function MarketsSection({ t }: { t: HomeTranslation["markets"] }) {
+export function MarketsSection({
+  t,
+  pictures,
+}: {
+  t: HomeTranslation["markets"];
+  /** Photos chosen in the CMS, by position; the one in the code stays for any that is missing. */
+  pictures?: (string | null)[];
+}) {
   const reduceMotion = useReducedMotion();
   const [index, setIndex] = useState(0);
   const [inView, setInView] = useState(false);
@@ -138,25 +145,28 @@ export function MarketsSection({ t }: { t: HomeTranslation["markets"] }) {
                   className="h-full w-auto object-cover"
                 />
               </div>
-              {photos.map((src, i) => (
-                <div
-                  key={src}
-                  role="group"
-                  aria-roledescription="slide"
-                  aria-label={`${i + 2} / ${slideCount}`}
-                  aria-hidden={index !== i + 1}
-                  className={`absolute inset-0 transition-opacity duration-700 motion-reduce:transition-none ${index === i + 1 ? "opacity-100" : "pointer-events-none opacity-0"}`}
-                >
-                  <img
-                    src={src}
-                    alt={t.photosAlt[i] ?? ""}
-                    width={720}
-                    height={720}
-                    loading="lazy"
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-              ))}
+              {photos.map((fallback, i) => {
+                const src = pictures?.[i] ?? fallback;
+                return (
+                  <div
+                    key={`${i}-${src}`}
+                    role="group"
+                    aria-roledescription="slide"
+                    aria-label={`${i + 2} / ${slideCount}`}
+                    aria-hidden={index !== i + 1}
+                    className={`absolute inset-0 transition-opacity duration-700 motion-reduce:transition-none ${index === i + 1 ? "opacity-100" : "pointer-events-none opacity-0"}`}
+                  >
+                    <img
+                      src={src}
+                      alt={t.photosAlt[i] ?? ""}
+                      width={720}
+                      height={720}
+                      loading="lazy"
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                );
+              })}
             </div>
           </div>
 

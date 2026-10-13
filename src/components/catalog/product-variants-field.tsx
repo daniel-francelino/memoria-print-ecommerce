@@ -295,7 +295,7 @@ function VariantDraftEditor({
           {data.message}
         </p>
       ) : attributes.length > 0 ? (
-        <fieldset className="space-y-2 rounded-lg border border-border p-3">
+        <fieldset className="space-y-2 rounded-lg border border-border px-3 pb-3 pt-1">
           <legend className="px-1 text-sm font-medium text-foreground">Opções</legend>
           <div className="grid gap-3 sm:grid-cols-2">
             {attributes.map((attribute) => (

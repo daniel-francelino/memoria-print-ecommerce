@@ -27,7 +27,7 @@ export function ProductAttributesField({
 }) {
   return (
     <fieldset
-      className="space-y-3 rounded-lg border border-border p-3"
+      className="space-y-2 rounded-lg border border-border px-3 pb-3 pt-1"
       disabled={disabled || locked}
     >
       <legend className="px-1 text-sm font-medium text-foreground">

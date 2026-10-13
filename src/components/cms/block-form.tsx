@@ -52,7 +52,7 @@ function BlockOptions({
     onChange({ appearance: next as Appearance });
   };
   return (
-    <fieldset className="space-y-4 rounded-2xl border border-border p-4">
+    <fieldset className="space-y-3 rounded-2xl border border-border px-4 pb-4 pt-1">
       <legend className="px-1 text-sm font-semibold text-foreground">Aparência e âncora</legend>
       <div className="grid gap-4 sm:grid-cols-2">
         {shared ? (

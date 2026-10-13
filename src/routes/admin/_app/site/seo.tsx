@@ -117,7 +117,7 @@ function SeoForm({
         </p>
       </SettingFormCard>
 
-      <SearchPreview seo={form.value} active={active} siteUrl={siteUrl} />
+      <SearchPreview seo={form.value} siteUrl={siteUrl} />
     </div>
   );
 }

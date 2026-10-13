@@ -1,6 +1,7 @@
 import { ExternalLink, Eye, Monitor, Smartphone, Tablet } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { IconButton } from "@/components/admin/icon-button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useEditingLanguage } from "@/components/cms/language-scope";
 import { PREVIEW_SOURCE, isPreviewMessage } from "@/lib/site/common";
@@ -85,15 +86,12 @@ export function PreviewFrame({
           <Eye className="size-5 text-muted-foreground" aria-hidden="true" />
           Pré-visualização
         </h2>
-        <a
-          href={src}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 text-xs text-azul underline-offset-4 hover:underline"
-        >
-          <ExternalLink className="size-3.5" aria-hidden />
-          Abrir em tela cheia
-        </a>
+        <IconButton
+          label="Abrir em tela cheia"
+          icon={ExternalLink}
+          variant="outline"
+          onClick={() => window.open(src, "_blank", "noopener,noreferrer")}
+        />
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <div role="group" aria-label="Largura da tela" className="flex gap-1">

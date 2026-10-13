@@ -1,6 +1,7 @@
 import type { LinkContext } from "./link";
 import type { Link } from "./link";
 import type {
+  Accent,
   JsonValue,
   Language,
   MessageTemplates,
@@ -54,6 +55,28 @@ export type RenderLayout = {
   content: JsonObject;
 };
 
+/** A print of the showcase as the catalogue and the collections draw it. */
+export type RenderPrint = {
+  id: string;
+  title: Translatable;
+  text: Translatable;
+  alt: Translatable;
+  image: { versionId: string; width: number | null; height: number | null };
+};
+
+export type RenderCollection = {
+  id: string;
+  slug: string;
+  name: string;
+  accent: Accent | null;
+  description: Translatable;
+  cover: { versionId: string } | null;
+  prints: RenderPrint[];
+};
+
+/** The collections on the site, in order, each with the prints on the site (the ERP is the source). */
+export type RenderShowcase = { collections: RenderCollection[] };
+
 export type RenderSite = {
   links: LinkContext;
   menus: Record<string, RenderMenuItem[]>;
@@ -69,7 +92,44 @@ export type RenderSite = {
   fairs: PublishedFair[];
   /** Collections of the showcase, by id (name and slug), for links and cards. */
   collections: Record<string, { name: string; slug: string }>;
+  /** What the catalogue and the collections show; empty keeps the prints that are in the code. */
+  showcase: RenderShowcase;
 };
+
+/**
+ * The showcase of a snapshot (a release, or the working copy) as the renderer needs it: prints
+ * grouped under their collection, in the order the snapshot gives, without the ones that have no
+ * image and the ones whose collection is not on the site.
+ */
+export function renderShowcaseFrom(showcase: PublishedSite["showcase"]): RenderShowcase {
+  return {
+    collections: showcase.collections.map((collection) => ({
+      id: collection.id,
+      slug: collection.slug,
+      name: collection.name,
+      accent: collection.accent,
+      description: collection.description,
+      cover: collection.cover ? { versionId: collection.cover.versionId } : null,
+      prints: showcase.products.flatMap((product) =>
+        product.collectionId === collection.id && product.image
+          ? [
+              {
+                id: product.id,
+                title: product.title,
+                text: product.text,
+                alt: product.alt,
+                image: {
+                  versionId: product.image.versionId,
+                  width: product.image.width,
+                  height: product.image.height,
+                },
+              },
+            ]
+          : [],
+      ),
+    })),
+  };
+}
 
 export type RenderModel = { site: RenderSite; page: RenderPage };
 
@@ -204,6 +264,7 @@ export function renderModelFromPublished(
       ),
       fairs: published.fairs,
       collections,
+      showcase: renderShowcaseFrom(published.showcase),
     },
   };
 }

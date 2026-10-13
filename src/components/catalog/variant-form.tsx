@@ -234,7 +234,7 @@ export function VariantForm({
           </div>
         </div>
       ) : productId && attrs?.ok && attributes.length > 0 ? (
-        <fieldset className="space-y-3 rounded-lg border border-border p-3" disabled={disabled}>
+        <fieldset className="space-y-2 rounded-lg border border-border px-3 pb-3 pt-1" disabled={disabled}>
           <legend className="px-1 text-sm font-medium text-foreground">
             <span className="flex items-center gap-1.5">
               Opções

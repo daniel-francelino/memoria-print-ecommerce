@@ -7,8 +7,13 @@ import { blockImages, normalizeContent } from "./blocks";
 import { publishedFairsFrom } from "./fairs.functions";
 import type { Link } from "./link";
 import { loadStructure } from "./pages.functions";
-import { buildLinkContext, type JsonObject, type RenderModel } from "./render-model";
-import { pageIdSchema } from "./schemas";
+import {
+  buildLinkContext,
+  renderShowcaseFrom,
+  type JsonObject,
+  type RenderModel,
+} from "./render-model";
+import { pageIdSchema, publishedShowcaseSchema } from "./schemas";
 import { loadSettings } from "./site.functions";
 import { versionPictures } from "./showcase.functions";
 import {
@@ -49,12 +54,20 @@ export const getRenderModel = createServerFn({ method: "GET" })
     const caller = await requireActionServer("site.view");
     if (!caller) return denied;
 
-    const [structure, settings, collections, fairs] = await Promise.all([
+    const [structure, settings, collections, fairs, showcaseRaw] = await Promise.all([
       loadStructure(caller),
       loadSettings(caller),
       loadCollectionNames(caller),
       caller.supabase.rpc("site_fairs_list"),
+      caller.supabase.rpc("site_showcase_preview"),
     ]);
+    // What the next publication would show in the catalogue; empty if it cannot be read.
+    const parsedShowcase = showcaseRaw.error
+      ? null
+      : publishedShowcaseSchema.safeParse(showcaseRaw.data);
+    const showcase = renderShowcaseFrom(
+      parsedShowcase?.success ? (parsedShowcase.data as never) : { collections: [], products: [] },
+    );
     if ("error" in structure)
       return fail(structure.error, "Não foi possível abrir a pré-visualização.");
     if ("error" in settings)
@@ -80,6 +93,11 @@ export const getRenderModel = createServerFn({ method: "GET" })
           blockImages(layout.component, normalizeContent(layout.component, layout.content)),
         ),
       ...(page.seo.ogImage ? [page.seo.ogImage.versionId] : []),
+      // The prints of the showcase appear in the catalogue and in the collections.
+      ...showcase.collections.flatMap((collection) => [
+        ...(collection.cover ? [collection.cover.versionId] : []),
+        ...collection.prints.map((print) => print.image.versionId),
+      ]),
     ];
     const pictures = await versionPictures(caller, imageIds);
 
@@ -178,6 +196,7 @@ export const getRenderModel = createServerFn({ method: "GET" })
           ),
           fairs: publishedFairs,
           collections,
+          showcase,
         },
       },
     };

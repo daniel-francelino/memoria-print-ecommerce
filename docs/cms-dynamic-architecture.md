@@ -554,3 +554,11 @@ As fases 0 a 6 foram implementadas no código (a 6 em 13 de outubro de 2026, a p
 - `SITE_INTEGRATION_PENDING` passou a `false`: os avisos «ainda mostra o conteúdo do código» desaparecem do backoffice e «registada» passa a «publicada».
 
 Pendentes da fase 6: sem idioma na URL, o idioma continua a ser o do navegador/escolha guardada e o servidor entrega o texto inicial no idioma por omissão; a página inicial `/` não redireciona automaticamente para o idioma do navegador quando o idioma está na URL; a página 404 do site ainda é a genérica em inglês do `__root.tsx`. **Nada disto foi testado no navegador nem contra a base de dados.**
+
+**Imagens do CMS no site (14 de outubro de 2026)**
+
+- **Escolha nas secções:** *Personalizado* (6 imagens), *Feiras* (9 fotos) e *História* (2 fotografias) já tinham os campos, mas as secções ignoravam-nos; agora desenham a imagem escolhida e mantêm a do código só para a posição que ficou vazia. O vídeo e o cartaz das feiras continuam a vir do código.
+- **Abertura:** novo campo «Prints da colagem» (0 a 5 imagens da biblioteca) e a opção «Sortear a posição a cada visita». Sem imagens escolhidas, a colagem sorteia entre os prints da montra e, se esta estiver vazia, entre os do código.
+- **Catálogo e Coleções:** passam a desenhar a **montra do ERP** (coleções e produtos marcados para o site, com título, texto, texto alternativo e imagem), tanto na versão publicada como na pré-visualização. Enquanto a montra não tiver nada no site, mantêm-se os prints do código. `RenderSite.showcase` (`renderShowcaseFrom`) alimenta ambos; `showcaseCollections` adapta ao formato que os componentes já usavam.
+- **Base de dados:** migração `20261014000200_site_showcase_preview.sql` (função `site_showcase_preview`, a montra do rascunho para a pré-visualização; exige `site.view`). Sem ela a pré-visualização do catálogo mostra os prints do código; a versão publicada não depende dela.
+- As imagens da montra entram sozinhas na publicação (o instantâneo apanha qualquer `versionId`).

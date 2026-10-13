@@ -25,10 +25,13 @@ const referenceAccents = [
 export function CustomSection({
   t,
   tc,
+  images,
   links,
 }: {
   t: HomeTranslation["custom"];
   tc: CommonTranslation;
+  /** Pictures chosen in the CMS, by position; the one in the code stays for any that is missing. */
+  images?: (string | null)[];
   /** Where the button goes; without it, to WhatsApp with the message for a custom print. */
   links?: ResolvedLinks;
 }) {
@@ -60,13 +63,13 @@ export function CustomSection({
             <AutoCarousel
               className="aspect-4/5 w-full"
               images={[
-                { src: customPrintBlackCat, alt: t.imagesAlt[0] ?? "" },
-                { src: customPrintParisCouple, alt: t.imagesAlt[1] ?? "" },
-                { src: customPrintWhiteCat, alt: t.imagesAlt[2] ?? "" },
-                { src: customPrintFlowerPortrait, alt: t.imagesAlt[3] ?? "" },
-                { src: customPrintTuxedoCat, alt: t.imagesAlt[4] ?? "" },
-                { src: customPrintCouplePopArt, alt: t.imagesAlt[5] ?? "" },
-              ]}
+                customPrintBlackCat,
+                customPrintParisCouple,
+                customPrintWhiteCat,
+                customPrintFlowerPortrait,
+                customPrintTuxedoCat,
+                customPrintCouplePopArt,
+              ].map((fallback, i) => ({ src: images?.[i] ?? fallback, alt: t.imagesAlt[i] ?? "" }))}
             />
           </FadeIn>
         </div>

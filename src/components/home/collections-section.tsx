@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { FadeIn } from "@/components/motion/fade-in";
 import { PrintCard } from "@/components/print-card";
 import { collections } from "@/data/collections";
@@ -8,6 +8,7 @@ import type { CollectionPrint } from "@/data/collections/types";
 import type { HomeTranslation } from "@/lib/i18n/home";
 import { buttonLink, type ResolvedLinks } from "@/lib/site/link";
 import type { Language } from "@/lib/language";
+import type { Collection } from "@/data/collections/types";
 
 const TEASER_COUNT = 8;
 const allPrints = collections.flatMap((collection) => collection.prints);
@@ -30,21 +31,31 @@ export function CollectionsSection({
   tc,
   language,
   links,
+  source,
+  printHref,
 }: {
   t: HomeTranslation["collections"];
   tc: CommonTranslation;
   language: Language;
   /** Where «ver tudo» goes; without it, to the catalogue. */
   links?: ResolvedLinks;
+  /** The collections to draw prints from (the showcase); the ones in the code when omitted. */
+  source?: Collection[];
+  /** Where a print's button goes; WhatsApp with the print's message when omitted. */
+  printHref?: (print: CollectionPrint) => string;
 }) {
+  const prints = useMemo(
+    () => (source ? source.flatMap((collection) => collection.prints) : allPrints),
+    [source],
+  );
   const viewAll = buttonLink(links, "viewAll", { href: "/catalog", newTab: false });
   // Starts with a fixed slice so server and first client render match, then
   // swaps to a random pick once mounted so every visit sees a different mix.
-  const [teaserPrints, setTeaserPrints] = useState(() => allPrints.slice(0, TEASER_COUNT));
+  const [teaserPrints, setTeaserPrints] = useState(() => prints.slice(0, TEASER_COUNT));
 
   useEffect(() => {
-    setTeaserPrints(shuffled(allPrints).slice(0, TEASER_COUNT));
-  }, []);
+    setTeaserPrints(shuffled(prints).slice(0, TEASER_COUNT));
+  }, [prints]);
 
   return (
     <section id="collections" className="scroll-mt-24 px-6 py-24 lg:py-32">
@@ -65,7 +76,11 @@ export function CollectionsSection({
               rotateClass={i % 2 === 0 ? "sm:-rotate-1" : "sm:rotate-1"}
               delay={i * 0.1}
               ctaLabel={tc.printCta}
-              ctaHref={whatsappUrl(tc.whatsapp.perPrint(print.title[language]))}
+              ctaHref={
+                printHref
+                  ? printHref(print)
+                  : whatsappUrl(tc.whatsapp.perPrint(print.title[language]))
+              }
             />
           ))}
         </div>

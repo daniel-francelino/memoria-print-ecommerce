@@ -1,29 +1,26 @@
 import { useQuery } from "@tanstack/react-query";
-import { Eye } from "lucide-react";
-import { useState } from "react";
+import { Eye, Info } from "lucide-react";
 
 import { ImagePickField } from "@/components/cms/image-pick-field";
-import { LANGUAGE_LABELS } from "@/lib/language";
 import { getSiteImagePictures } from "@/lib/site/media.functions";
 import type { Language, Translatable } from "@/lib/site/types";
 import { cn } from "@/lib/utils";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 /** How the result might look in a search engine, per language (falls back to Portuguese). */
 export function SearchPreview({
   seo,
-  active,
   siteUrl,
   path = "",
   sticky = true,
 }: {
   seo: { title: Translatable; description: Translatable };
-  active: Language[];
   siteUrl: string;
   /** Address of the page, shown after the site (the home has none). */
   path?: string;
   sticky?: boolean;
 }) {
-  const [lang, setLang] = useState<Language>("pt");
+  const lang: Language = "pt";
   const title = seo.title[lang] || seo.title.pt;
   const description = seo.description[lang] || seo.description.pt;
   const host = siteUrl.replace(/^https?:\/\//, "").replace(/\/$/, "");
@@ -35,27 +32,21 @@ export function SearchPreview({
         sticky ? "lg:sticky lg:top-20" : "",
       )}
     >
-      <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
-        <Eye className="size-5 text-muted-foreground" aria-hidden="true" />
-        Pré-visualização
-      </h2>
-      <div role="group" aria-label="Idioma da pré-visualização" className="flex flex-wrap gap-1">
-        {active.map((item) => (
-          <button
-            key={item}
-            type="button"
-            aria-pressed={item === lang}
-            onClick={() => setLang(item)}
-            className={cn(
-              "min-h-9 rounded-full border px-3 text-xs",
-              item === lang
-                ? "border-primary bg-primary text-primary-foreground"
-                : "border-border text-foreground hover:bg-accent",
-            )}
-          >
-            {LANGUAGE_LABELS[item]}
-          </button>
-        ))}
+      <div className="flex items-center justify-between">
+        <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+          <Eye className="size-5 text-muted-foreground" aria-hidden="true" />
+          Pré-visualização
+        </h2>
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button type="button" aria-label="Sobre a pré-visualização" className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground">
+                <Info className="size-4" aria-hidden="true" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent>Aproximação: cada buscador decide como mostra o resultado.</TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
       </div>
       <div className="space-y-1 rounded-xl border border-border bg-background p-4">
         <p className="truncate text-xs text-muted-foreground">
@@ -67,9 +58,6 @@ export function SearchPreview({
           {description || "Sem descrição."}
         </p>
       </div>
-      <p className="text-xs text-muted-foreground">
-        Aproximação: cada buscador decide como mostra o resultado.
-      </p>
     </aside>
   );
 }

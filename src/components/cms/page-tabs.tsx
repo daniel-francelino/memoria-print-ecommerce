@@ -5,6 +5,7 @@ import type { z } from "zod";
 
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { SelectField, TextField } from "@/components/admin/form-fields";
+import { InfoTip } from "@/components/admin/info-tip";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -176,7 +177,6 @@ export function SeoTab({
         <OgImageField
           value={seo.ogImage ?? null}
           onChange={(ogImage) => form.update({ seo: { ...seo, ogImage } })}
-          emptyText="A imagem geral do site"
           disabled={disabled}
         />
         <div className="space-y-1">
@@ -199,7 +199,6 @@ export function SeoTab({
       </SettingFormCard>
       <SearchPreview
         seo={merged}
-        active={active}
         siteUrl={siteUrl}
         path={page.paths.pt === "/" ? "" : page.paths.pt}
       />
@@ -261,13 +260,17 @@ export function SettingsTab({
           disabled={disabled}
         />
 
-        <fieldset className="space-y-3 rounded-2xl border border-border p-4">
-          <legend className="px-1 text-sm font-semibold text-foreground">Endereço</legend>
-          <p className="-mt-1 text-xs text-muted-foreground">
-            {system
-              ? "A página inicial e o catálogo não mudam de endereço."
-              : "Letras minúsculas, números e hífens. Em branco em inglês ou espanhol, usa o português."}
-          </p>
+        <fieldset className="space-y-2 rounded-2xl border border-border px-4 pb-4 pt-1">
+          <legend className="px-1 text-sm font-semibold text-foreground">
+            <span className="inline-flex items-center gap-1.5">
+              Slug
+              <InfoTip label="Sobre o slug">
+                {system
+                  ? "A página inicial e o catálogo não mudam de endereço."
+                  : "Use letras minúsculas, números e hífens. Em branco em inglês ou espanhol, usa o português."}
+              </InfoTip>
+            </span>
+          </legend>
           <div className="grid gap-3 sm:grid-cols-3">
             {(["pt", "en", "es"] as const)
               .filter((lang) => active.includes(lang))
@@ -303,7 +306,7 @@ export function SettingsTab({
             disabled={!structural || system}
           />
           <p className="text-xs text-muted-foreground">
-            Endereço atual: <code className="rounded bg-areia-escura px-1">{page.paths.pt}</code>
+            Slug atual: <code className="rounded bg-areia-escura px-1">{page.paths.pt}</code>
           </p>
         </fieldset>
 

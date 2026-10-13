@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import { CatalogFilters } from "@/components/catalog/catalog-filters";
 import { VirtualizedPrintGrid } from "@/components/catalog/virtualized-print-grid";
@@ -15,11 +15,12 @@ import { StorySection } from "@/components/home/story-section";
 import { ValuesSection } from "@/components/home/values-section";
 import { FadeIn } from "@/components/motion/fade-in";
 import { MotionLink } from "@/components/motion/motion-link";
-import { collections } from "@/data/collections";
+import { collections as staticCollections } from "@/data/collections";
 import type { CatalogTranslation } from "@/lib/i18n/catalog";
 import type { HomeTranslation } from "@/lib/i18n/home";
 import { localizeBlock, type BlockContent } from "@/lib/site/blocks";
 import { buttonLink } from "@/lib/site/link";
+import { showcaseCollections } from "@/lib/site/showcase-render";
 import type { RenderBlock } from "@/lib/site/render-model";
 import type { Accent } from "@/lib/site/types";
 import { cn } from "@/lib/utils";
@@ -61,6 +62,9 @@ const SPACING: Record<string, string> = {
 function CatalogBlock({ t }: { t: T }) {
   const { language, site } = useRender();
   const tc = useCommonTexts(t);
+  // The ERP's showcase when it has something on the site; the prints in the code until then.
+  const fromShowcase = useMemo(() => showcaseCollections(site), [site]);
+  const collections = fromShowcase ?? staticCollections;
   const [query, setQuery] = useState("");
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
   const texts = t as unknown as CatalogTranslation;
@@ -163,9 +167,18 @@ function CatalogInvite({ t, links }: { t: T; links: ReturnType<typeof useResolve
   );
 }
 
+const imagesOf = (
+  value: unknown,
+  pictureOf: (image: { versionId: string } | null) => string | null,
+) =>
+  Array.isArray(value)
+    ? value.map((image) => pictureOf((image as { versionId: string } | null) ?? null))
+    : [];
+
 /** The component of a block, drawn from its content in the language being shown. */
 function Component({ block }: { block: RenderBlock }) {
-  const { language } = useRender();
+  const { language, site, pictureOf } = useRender();
+  const showcase = useMemo(() => showcaseCollections(site), [site]);
   const content = block.content as BlockContent;
   const t = localizeBlock(block.component, content, language) as T;
   const links = useResolvedLinks(content);
@@ -174,7 +187,19 @@ function Component({ block }: { block: RenderBlock }) {
 
   switch (block.component) {
     case "hero":
-      return <HeroSection t={t as unknown as HomeTranslation["hero"]} links={links} />;
+      return (
+        <HeroSection
+          t={t as unknown as HomeTranslation["hero"]}
+          links={links}
+          collage={{
+            chosen: (Array.isArray(t["collage"]) ? (t["collage"] as { image: never }[]) : [])
+              .map((item) => pictureOf(item.image))
+              .filter((src): src is string => Boolean(src)),
+            shuffleChosen: t["collageShuffle"] === true,
+            pool: showcase?.flatMap((collection) => collection.prints.map((print) => print.image)),
+          }}
+        />
+      );
     case "manifesto":
       return <ManifestoSection t={t as unknown as HomeTranslation["manifesto"]} />;
     case "paths":
@@ -186,16 +211,40 @@ function Component({ block }: { block: RenderBlock }) {
           tc={tc}
           language={language}
           links={links}
+          {...(showcase ? { source: showcase } : {})}
+          printHref={(print) =>
+            `https://wa.me/${site.contacts.whatsapp}?text=${encodeURIComponent(tc.whatsapp.perPrint(print.title[language]))}`
+          }
         />
       );
     case "custom":
-      return <CustomSection t={t as unknown as HomeTranslation["custom"]} tc={tc} links={links} />;
+      return (
+        <CustomSection
+          t={t as unknown as HomeTranslation["custom"]}
+          tc={tc}
+          links={links}
+          images={imagesOf(t["images"], pictureOf)}
+        />
+      );
     case "markets":
-      return <MarketsSection t={t as unknown as HomeTranslation["markets"]} />;
+      return (
+        <MarketsSection
+          t={t as unknown as HomeTranslation["markets"]}
+          pictures={imagesOf(t["photos"], pictureOf)}
+        />
+      );
     case "values":
       return <ValuesSection t={t as unknown as HomeTranslation["values"]} />;
     case "story":
-      return <StorySection t={t as unknown as HomeTranslation["story"]} />;
+      return (
+        <StorySection
+          t={t as unknown as HomeTranslation["story"]}
+          images={{
+            then: pictureOf(t["imageThen"] as { versionId: string } | null),
+            now: pictureOf(t["imageNow"] as { versionId: string } | null),
+          }}
+        />
+      );
     case "quote":
       return <QuoteSection quote={String(t["quote"] ?? "")} />;
     case "finalCta":

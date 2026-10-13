@@ -315,7 +315,7 @@ function RoleEditor({
         <>
           <div className="space-y-4">
             {groups.map(([module, actions]) => (
-              <fieldset key={module} className="rounded-md border border-border p-3">
+              <fieldset key={module} className="rounded-md border border-border px-3 pb-3 pt-1">
                 <legend className="px-1 text-sm font-medium text-foreground">
                   {moduleLabels[module] ?? module}
                 </legend>

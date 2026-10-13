@@ -4,7 +4,14 @@ import type { HomeTranslation } from "@/lib/i18n/home";
 import then from "@/assets/our_history/our_history_1.webp";
 import now from "@/assets/our_history/our_history_2.webp";
 
-export function StorySection({ t }: { t: HomeTranslation["story"] }) {
+export function StorySection({
+  t,
+  images,
+}: {
+  t: HomeTranslation["story"];
+  /** Pictures chosen in the CMS; the one in the code stays for any that is missing. */
+  images?: { then?: string | null; now?: string | null };
+}) {
   return (
     <section id="story" className="scroll-mt-24 px-6 py-24 lg:py-32">
       <div className="mx-auto grid max-w-6xl items-center gap-14 lg:grid-cols-2">
@@ -17,7 +24,7 @@ export function StorySection({ t }: { t: HomeTranslation["story"] }) {
           >
             <figure className="absolute left-0 top-0 z-10 w-[60%] -rotate-3">
               <img
-                src={then}
+                src={images?.then ?? then}
                 alt=""
                 width={608}
                 height={608}
@@ -30,7 +37,7 @@ export function StorySection({ t }: { t: HomeTranslation["story"] }) {
             </figure>
             <figure className="absolute bottom-4 right-0 z-20 w-[54%] rotate-3">
               <img
-                src={now}
+                src={images?.now ?? now}
                 alt=""
                 width={720}
                 height={900}

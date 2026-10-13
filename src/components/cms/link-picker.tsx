@@ -100,7 +100,7 @@ export function LinkPicker({
     ) : null;
 
   return (
-    <fieldset className="space-y-3 rounded-2xl border border-border p-4">
+    <fieldset className="space-y-2 rounded-2xl border border-border px-4 pb-4 pt-1">
       <legend className="flex items-center gap-1.5 px-1 text-sm font-semibold text-foreground">
         <Link2 className="size-4 text-muted-foreground" aria-hidden />
         {label}

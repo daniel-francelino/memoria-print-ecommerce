@@ -446,7 +446,7 @@ function Field({
     case "group": {
       const group = (value ?? {}) as Content;
       return (
-        <fieldset className="space-y-6 rounded-2xl border border-border p-4">
+        <fieldset className="space-y-4 rounded-2xl border border-border px-4 pb-4 pt-1">
           <legend className="px-1 text-sm font-semibold text-foreground">{field.label}</legend>
           {field.fields.map((sub) => (
             <LeafEditor
@@ -553,7 +553,7 @@ function ListEditor({
   const list = (Array.isArray(value) ? value : []) as Translatable[];
   const fixed = field.min === field.maxItems;
   return (
-    <fieldset className="space-y-4 rounded-2xl border border-border p-4">
+    <fieldset className="space-y-3 rounded-2xl border border-border px-4 pb-4 pt-1">
       <legend className="px-1 text-sm font-semibold text-foreground">{field.label}</legend>
       {field.hint ? <p className="text-xs text-muted-foreground">{field.hint}</p> : null}
       {list.map((item, index) => {
@@ -626,7 +626,7 @@ function ItemsEditor({
   const list = (Array.isArray(value) ? value : []) as Content[];
   const fixed = field.min === field.maxItems;
   return (
-    <fieldset className="space-y-4 rounded-2xl border border-border p-4">
+    <fieldset className="space-y-3 rounded-2xl border border-border px-4 pb-4 pt-1">
       <legend className="px-1 text-sm font-semibold text-foreground">{field.label}</legend>
       {field.hint ? <p className="text-xs text-muted-foreground">{field.hint}</p> : null}
       {list.map((item, index) => {
@@ -714,7 +714,7 @@ function SlotsEditor({
     onChange(slots.map((slot, position) => (position === index ? { ...slot, ...patch } : slot)));
 
   return (
-    <fieldset className="space-y-4 rounded-2xl border border-border p-4">
+    <fieldset className="space-y-3 rounded-2xl border border-border px-4 pb-4 pt-1">
       <legend className="px-1 text-sm font-semibold text-foreground">{field.label}</legend>
       {field.hint ? <p className="text-xs text-muted-foreground">{field.hint}</p> : null}
       {slots.map((slot, index) => {
@@ -774,7 +774,7 @@ function GalleryEditor({
     onChange(list.map((entry, position) => (position === index ? { ...entry, ...patch } : entry)));
 
   return (
-    <fieldset className="space-y-4 rounded-2xl border border-border p-4">
+    <fieldset className="space-y-3 rounded-2xl border border-border px-4 pb-4 pt-1">
       <legend className="px-1 text-sm font-semibold text-foreground">{field.label}</legend>
       {field.hint ? <p className="text-xs text-muted-foreground">{field.hint}</p> : null}
       {list.length === 0 ? (
