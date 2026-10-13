@@ -1,4 +1,3 @@
-import { Check } from "lucide-react";
 import {
   createContext,
   useCallback,
@@ -13,7 +12,6 @@ import {
 
 import { LANGUAGE_LABELS } from "@/lib/language";
 import { SUPPORTED_LANGUAGES, type Language } from "@/lib/site/types";
-import { cn } from "@/lib/utils";
 
 // The language being edited is shared by every form on screen (and kept while moving between
 // blocks), so translating into English stays in English until the person picks another language.
@@ -124,49 +122,21 @@ export function LanguageScope({
   return (
     <ScopeContext.Provider value={value}>
       <div ref={container} className="space-y-5">
-        {languages.length > 1 ? (
-          <div className="sticky top-14 z-5 -mx-1 space-y-1 bg-card/95 px-1 py-2 backdrop-blur pointer-coarse:top-16">
-            <div role="group" aria-label="Idioma em edição" className="flex flex-wrap gap-1.5">
-              {languages.map((lang) => {
-                const active = lang === language;
-                return (
-                  <button
-                    key={lang}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setChosen(lang)}
-                    className={cn(
-                      "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                      active
-                        ? "border-primary bg-primary text-primary-foreground"
-                        : "border-border text-foreground hover:bg-accent",
-                    )}
-                  >
-                    {LANGUAGE_LABELS[lang]}
-                    {missing[lang] === 0 ? (
-                      <>
-                        <Check className="size-3.5" aria-hidden />
-                        <span className="sr-only">(completo)</span>
-                      </>
-                    ) : (
-                      <span className="text-xs">
-                        {missing[lang] === 1 ? "falta 1" : `faltam ${missing[lang]}`}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-            {missing[language] > 0 ? (
-              <button
-                type="button"
-                onClick={() => jumpToFirstEmpty(language)}
-                className="text-xs text-azul underline-offset-4 hover:underline"
-              >
-                Ir ao primeiro campo vazio
-              </button>
-            ) : null}
-          </div>
+        {languages.length > 1 && missing[language] > 0 ? (
+          <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+            <span>
+              {missing[language] === 1
+                ? `Falta 1 campo em ${LANGUAGE_LABELS[language]}.`
+                : `Faltam ${missing[language]} campos em ${LANGUAGE_LABELS[language]}.`}
+            </span>
+            <button
+              type="button"
+              onClick={() => jumpToFirstEmpty(language)}
+              className="text-azul underline-offset-4 hover:underline"
+            >
+              Ir ao primeiro campo vazio
+            </button>
+          </p>
         ) : null}
         {children}
       </div>
