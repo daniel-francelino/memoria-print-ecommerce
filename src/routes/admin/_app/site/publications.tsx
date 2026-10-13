@@ -255,7 +255,7 @@ function PublicationsPage() {
             ) : null}
             <TextAreaField
               id="revert-note"
-              label="Nota (opcional)"
+              label="Nota"
               value={note}
               onValueChange={setNote}
               maxLength={300}

@@ -112,7 +112,7 @@ function BlockOptions({
         ) : null}
         <TextField
           id="block-anchor"
-          label="Âncora (opcional)"
+          label="Âncora"
           hint="O nome deste bloco no endereço da página (#nome). Serve para os links que levam a esta secção."
           value={value.anchor}
           onValueChange={(anchor) =>

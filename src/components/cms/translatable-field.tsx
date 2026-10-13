@@ -67,7 +67,7 @@ export function TranslatableField({
   useEffect(() => () => report?.(id, null), [report, id]);
 
   return (
-    <fieldset className="space-y-3">
+    <fieldset className={cn(scope ? "space-y-1.5" : "space-y-3")}>
       <legend className="text-sm font-medium text-foreground">
         {label}
         {required ? (

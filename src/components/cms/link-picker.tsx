@@ -220,7 +220,7 @@ export function LinkPicker({
       {value?.kind === "email" ? (
         <TranslatableField
           id={`${id}-subject`}
-          label="Assunto (opcional)"
+          label="Assunto"
           maxLength={120}
           value={value.subject ?? emptyTranslatable()}
           onChange={(lang, text) =>

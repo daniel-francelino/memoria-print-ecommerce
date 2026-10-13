@@ -232,7 +232,7 @@ function FairDialog({
           />
           <TranslatableField
             id="fair-note"
-            label="Nota (opcional)"
+            label="Nota"
             maxLength={160}
             value={note}
             onChange={(lang, text) => setNote((current) => ({ ...current, [lang]: text }))}

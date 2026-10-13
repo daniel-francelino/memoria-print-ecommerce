@@ -275,7 +275,7 @@ export const COMPONENTS = [
     fields: [
       text("eyebrow", "Frase manuscrita de cima", 60),
       text("titleTop", "Título — linha 1", 40),
-      text("titleBottomPre", "Título — linha 2 (antes do destaque)", 40),
+      text("titleBottomPre", "Título — linha 2", 40),
       text("titleHighlight", "Palavra destacada", 30, "Aparece sublinhada no fim da linha 2."),
       long("subtitle", "Subtítulo", 220),
       text("subtitle2", "Frase de fecho", 60),
@@ -353,7 +353,7 @@ export const COMPONENTS = [
       text("viewAll", "Texto do link «ver tudo»", 40),
       link("viewAllLink", "Destino do link «ver tudo»"),
       text("printCta", "Botão de cada print", 40, "A mensagem de WhatsApp vem das Configurações."),
-      text("closeLabel", "Fechar (imagem ampliada)", 20),
+      text("closeLabel", "Fechar imagem ampliada", 20),
     ],
   },
   {
@@ -418,10 +418,10 @@ export const COMPONENTS = [
       long("text", "Texto", 400),
       long("invitation", "Convite", 300),
       text("caption", "Legenda manuscrita", 60),
-      text("videoLabel", "Descrição do vídeo (acessibilidade)", 120),
-      text("prevLabel", "Botão «anterior» (acessibilidade)", 20),
-      text("nextLabel", "Botão «seguinte» (acessibilidade)", 20),
-      text("goToLabel", "Botão «ver imagem» (acessibilidade)", 30),
+      text("videoLabel", "Descrição do vídeo para acessibilidade", 120),
+      text("prevLabel", "Botão «anterior» para acessibilidade", 20),
+      text("nextLabel", "Botão «seguinte» para acessibilidade", 20),
+      text("goToLabel", "Botão «ver imagem» para acessibilidade", 30),
       {
         key: "photos",
         altKey: "photosAlt",
@@ -543,7 +543,7 @@ export const COMPONENTS = [
       text("filterAllLabel", "Filtro «todas»", 20),
       long("noResults", "Sem resultados", 300),
       text("printCta", "Botão de cada print", 40, "A mensagem de WhatsApp vem das Configurações."),
-      text("closeLabel", "Fechar (imagem ampliada)", 20),
+      text("closeLabel", "Fechar imagem ampliada", 20),
     ],
   },
   {
@@ -571,7 +571,7 @@ export const COMPONENTS = [
     description: "Um título e parágrafos, com uma frase manuscrita opcional por cima.",
     appearance: BG_ALL,
     fields: [
-      optional(text("eyebrow", "Frase manuscrita (opcional)", 60)),
+      optional(text("eyebrow", "Frase manuscrita", 60)),
       text("heading", "Título", 120),
       {
         key: "paragraphs",
@@ -595,13 +595,13 @@ export const COMPONENTS = [
       "Texto livre com títulos, listas, citações, links, destaques e imagens da biblioteca.",
     appearance: BG_ALL,
     fields: [
-      optional(text("eyebrow", "Frase manuscrita (opcional)", 60)),
+      optional(text("eyebrow", "Frase manuscrita", 60)),
       {
         key: "width",
         label: "Largura do texto",
         kind: "choice",
         options: [
-          { value: "narrow", label: "Estreita (leitura)" },
+          { value: "narrow", label: "Estreita, para leitura" },
           { value: "wide", label: "Larga" },
         ],
       },
@@ -642,7 +642,7 @@ export const COMPONENTS = [
     description: "Várias imagens em grelha, com um título opcional.",
     appearance: BG_ALL,
     fields: [
-      optional(text("heading", "Título (opcional)", 120)),
+      optional(text("heading", "Título", 120)),
       {
         key: "images",
         label: "Imagens",
@@ -663,7 +663,7 @@ export const COMPONENTS = [
     description: "Uma grelha de cartões, cada um com imagem, título, texto e link.",
     appearance: { background: true, spacing: true, accent: true },
     fields: [
-      optional(text("heading", "Título (opcional)", 120)),
+      optional(text("heading", "Título", 120)),
       {
         key: "columns",
         label: "Colunas",
@@ -702,7 +702,7 @@ export const COMPONENTS = [
     appearance: { background: true, spacing: true, accent: true },
     fields: [
       text("heading", "Título", 120),
-      optional(long("text", "Texto (opcional)", 400)),
+      optional(long("text", "Texto", 400)),
       text("button", "Botão", 40),
       requiredLink("link", "Destino do botão", "Uma página, uma secção, o WhatsApp, um email…"),
     ],
@@ -717,7 +717,7 @@ export const COMPONENTS = [
     appearance: BG_ALL,
     fields: [
       text("heading", "Título", 120),
-      optional(long("text", "Texto (opcional)", 400)),
+      optional(long("text", "Texto", 400)),
       toggle("showWhatsapp", "Mostrar o WhatsApp", true),
       toggle("showEmail", "Mostrar o email", true),
       toggle("showInstagram", "Mostrar o Instagram", true),
@@ -754,7 +754,7 @@ export const COMPONENTS = [
     appearance: BG_ALL,
     fields: [
       text("heading", "Título", 120),
-      optional(long("text", "Texto (opcional)", 400)),
+      optional(long("text", "Texto", 400)),
       long(
         "empty",
         "Mensagem quando não há feiras marcadas",
@@ -794,7 +794,7 @@ export const COMPONENTS = [
     description: "Logótipo, menu, seletor de idioma e um botão de destaque.",
     fields: [
       { key: "menuId", label: "Menu", kind: "menuRef", optional: true },
-      optional(text("ctaLabel", "Texto do botão de destaque (opcional)", 30)),
+      optional(text("ctaLabel", "Texto do botão de destaque", 30)),
       link("ctaLink", "Destino do botão de destaque"),
       toggle("languageSwitcher", "Mostrar o seletor de idioma", true),
       toggle("sticky", "Fixar no topo ao rolar", true),
@@ -826,7 +826,7 @@ export const COMPONENTS = [
     label: "Rodapé em colunas",
     description: "Logótipo, frase da marca, colunas de links e contactos.",
     fields: [
-      optional(long("tagline", "Frase da marca (opcional)", 160)),
+      optional(long("tagline", "Frase da marca", 160)),
       {
         key: "columns",
         label: "Colunas de links",
@@ -842,7 +842,7 @@ export const COMPONENTS = [
       toggle("showWhatsapp", "Mostrar o WhatsApp", true),
       toggle("showEmail", "Mostrar o email", true),
       toggle("showInstagram", "Mostrar o Instagram", true),
-      optional(text("copyright", "Linha de direitos (opcional)", 120)),
+      optional(text("copyright", "Linha de direitos", 120)),
     ],
   },
   {
@@ -853,7 +853,7 @@ export const COMPONENTS = [
     label: "Rodapé simples",
     description: "Logótipo, frase da marca e contactos, numa só linha.",
     fields: [
-      optional(long("tagline", "Frase da marca (opcional)", 160)),
+      optional(long("tagline", "Frase da marca", 160)),
       toggle("showWhatsapp", "Mostrar o WhatsApp", true),
       toggle("showEmail", "Mostrar o email", true),
       toggle("showInstagram", "Mostrar o Instagram", true),

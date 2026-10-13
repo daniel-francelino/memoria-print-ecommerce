@@ -390,7 +390,7 @@ function PublishDialog({ onClose }: { onClose: () => void }) {
 
             <TextAreaField
               id="release-note"
-              label="Nota da versão (opcional)"
+              label="Nota da versão"
               value={note}
               onValueChange={setNote}
               maxLength={300}
