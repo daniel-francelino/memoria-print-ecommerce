@@ -241,7 +241,7 @@ const messages: Record<string, string> = {
     "Este endereço já é usado por outra página ou por um redirecionamento. Escolha outro.",
   page_limit: "Foi atingido o limite de 100 páginas.",
   block_limit: "Cada página pode ter no máximo 60 blocos.",
-  page_system: "A página inicial e o catálogo não podem ser apagados nem mudar de endereço.",
+  page_system: "A página inicial e o catálogo não podem ser apagados.",
   page_has_children: "Esta página tem páginas dentro dela. Mova-as ou exclua-as primeiro.",
   page_parent_invalid:
     "Esta página não pode ficar dentro da página escolhida (máximo de três níveis, e nunca dentro de si mesma).",

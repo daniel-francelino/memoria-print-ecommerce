@@ -265,8 +265,8 @@ export function SettingsTab({
             <span className="inline-flex items-center gap-1.5">
               Slug
               <InfoTip label="Sobre o slug">
-                {system
-                  ? "A página inicial e o catálogo não mudam de endereço."
+                {page.systemKey === "home"
+                  ? "Em branco, a página inicial fica na raiz do site (/). Se lhe der um slug, a raiz passa a levar para ele."
                   : "Use letras minúsculas, números e hífens. Em branco em inglês ou espanhol, usa o português."}
               </InfoTip>
             </span>
@@ -287,7 +287,7 @@ export function SettingsTab({
                   maxLength={60}
                   placeholder={lang === "pt" ? "" : form.value.slug.pt}
                   error={form.errors[`slug.${lang}`]}
-                  disabled={!structural || system}
+                  disabled={!structural}
                 />
               ))}
           </div>
@@ -303,7 +303,7 @@ export function SettingsTab({
                 label: `${"— ".repeat(item.depth)}${item.title.pt || item.paths.pt}`,
               })),
             ]}
-            disabled={!structural || system}
+            disabled={!structural || page.systemKey === "home"}
           />
           <p className="text-xs text-muted-foreground">
             Slug atual: <code className="rounded bg-areia-escura px-1">{page.paths.pt}</code>

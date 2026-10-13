@@ -176,6 +176,19 @@ export function resolvePublicPath(site: PublishedSite, requested: string): Publi
   const moved = site.redirects.find((item) => item.from === path || item.from === rest);
   if (moved) return { status: "redirect", to: moved.to, code: moved.status };
 
+  // The home page was moved off «/»: the root leads to wherever it is now.
+  if (rest === "/") {
+    const home = site.pages.find((page) => page.systemKey === "home");
+    if (home) {
+      const lang = language ?? languages.fallback;
+      return {
+        status: "redirect",
+        to: publicHref(pathIn(home, lang), lang, languages),
+        code: 302,
+      };
+    }
+  }
+
   // The catalogue used to be /catalog: if its page has another address now, follow it.
   if (rest === "/catalog") {
     const catalog = site.pages.find((page) => page.systemKey === "catalog");
