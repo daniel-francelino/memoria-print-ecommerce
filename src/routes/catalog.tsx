@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { PublicPageView } from "@/components/site-render/public-page";
+import { loadPublicPage, publicHeadOf } from "@/lib/site/public-load";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { CatalogFilters } from "@/components/catalog/catalog-filters";
@@ -15,33 +17,44 @@ import { useLanguage } from "@/lib/language";
 
 const OG_IMAGE_URL = new URL(fortalezaByTheSea.cover, SITE_URL).href;
 
+/** What the site shows while no release is published: the content that is in the code. */
+const staticHead = () => ({
+  meta: [
+    { title: "Memoria Print: Catálogo de coleções" },
+    {
+      name: "description",
+      content:
+        "Todas as coleções autorais da Memoria Print, organizadas por lugar. Escolhe o teu print, ou pede uma versão personalizada.",
+    },
+    { property: "og:title", content: "Memoria Print: Catálogo de coleções" },
+    {
+      property: "og:description",
+      content:
+        "Todas as coleções autorais da Memoria Print, organizadas por lugar. Escolhe o teu print, ou pede uma versão personalizada.",
+    },
+    { property: "og:type", content: "website" },
+    { property: "og:url", content: `${SITE_URL}/catalog` },
+    { property: "og:image", content: OG_IMAGE_URL },
+    { name: "twitter:card", content: "summary_large_image" },
+    { name: "twitter:image", content: OG_IMAGE_URL },
+  ],
+  links: [{ rel: "canonical", href: `${SITE_URL}/catalog` }],
+});
+
 export const Route = createFileRoute("/catalog")({
-  head: () => ({
-    meta: [
-      { title: "Memoria Print: Catálogo de coleções" },
-      {
-        name: "description",
-        content:
-          "Todas as coleções autorais da Memoria Print, organizadas por lugar. Escolhe o teu print, ou pede uma versão personalizada.",
-      },
-      { property: "og:title", content: "Memoria Print: Catálogo de coleções" },
-      {
-        property: "og:description",
-        content:
-          "Todas as coleções autorais da Memoria Print, organizadas por lugar. Escolhe o teu print, ou pede uma versão personalizada.",
-      },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: `${SITE_URL}/catalog` },
-      { property: "og:image", content: OG_IMAGE_URL },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: OG_IMAGE_URL },
-    ],
-    links: [{ rel: "canonical", href: `${SITE_URL}/catalog` }],
-  }),
+  loader: () => loadPublicPage("/catalog"),
+  head: ({ loaderData }) =>
+    loaderData?.status === "page" ? publicHeadOf(loaderData.head) : staticHead(),
   component: Catalog,
 });
 
 function Catalog() {
+  const data = Route.useLoaderData();
+  if (data.status === "page") return <PublicPageView page={data} />;
+  return <StaticCatalog />;
+}
+
+function StaticCatalog() {
   const { language, setLanguage } = useLanguage();
   const tc = commonTranslations[language];
   const t = catalogTranslations[language];

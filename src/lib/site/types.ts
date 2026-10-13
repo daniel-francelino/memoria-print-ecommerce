@@ -22,8 +22,8 @@ export type LanguagesSettings = {
   /** Language shown when the visitor's browser language is not active. */
   fallback: Language;
   /**
-   * The language is part of the address (/pt, /en…), with `hreflang` in the sitemap. Only takes
-   * effect once the public site serves those addresses (integration step).
+   * The language is part of the address (/en, /es…; the default language has none), with
+   * `hreflang` in the page and in the sitemap.
    */
   inUrl: boolean;
 };

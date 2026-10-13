@@ -1,10 +1,10 @@
 /**
  * Whether the public site still reads its content from the code instead of the published versions
- * of the CMS. The integration is done only when the CMS is finished (docs/site-ux-audit.md, 9).
- * Flip this to `false` when the site is wired to the releases: every notice and every
- * «registada» / «publicada» wording that depends on it follows.
+ * of the CMS. It is wired now (docs/cms-dynamic-architecture.md, 16): `false`. While no release
+ * exists the site keeps the content of the code (`status: "static"` in `getPublicPage`). Every
+ * notice and every «registada» / «publicada» wording that depends on this follows the flag.
  */
-export const SITE_INTEGRATION_PENDING = true;
+export const SITE_INTEGRATION_PENDING = false;
 
 /** The one sentence that explains the pending integration, reused wherever it matters. */
 export const INTEGRATION_PENDING_NOTE =

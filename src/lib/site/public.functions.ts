@@ -1,8 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
 
 import { fail, type Result } from "@/lib/server-utils";
 import { getSupabaseAnonClient } from "@/lib/supabase/anon";
 
+import { resolvePublicPath, type PublicPageResult } from "./public-page";
 import { parsePublishedSite } from "./published";
 import { submitCustomRequestSchema } from "./schemas";
 import { buildRobots, buildSitemap } from "./sitemap";
@@ -28,12 +30,45 @@ const readPublished = async (): Promise<PublishedSite | null> => {
 export const getPublishedSite = createServerFn({ method: "GET" }).handler(readPublished);
 
 /**
+ * The release is read once every few seconds and shared by every request that arrives meanwhile:
+ * a page costs no query of its own. A new publication shows up within `CACHE_MS`.
+ */
+const CACHE_MS = 10_000;
+let cached: { at: number; site: PublishedSite | null } | null = null;
+let pending: Promise<PublishedSite | null> | null = null;
+
+const readCached = async (): Promise<PublishedSite | null> => {
+  if (cached && Date.now() - cached.at < CACHE_MS) return cached.site;
+  pending ??= readPublished()
+    .then((site) => {
+      cached = { at: Date.now(), site };
+      return site;
+    })
+    .finally(() => {
+      pending = null;
+    });
+  return pending;
+};
+
+/**
+ * The page the public site shows for an address, from the latest release: the page ready to draw,
+ * or where the address now leads, or «not found». `static` when there is no release to read, so the
+ * site keeps the content of the code and is never left empty.
+ */
+export const getPublicPage = createServerFn({ method: "GET" })
+  .validator(z.object({ pathname: z.string().max(500) }))
+  .handler(async ({ data }): Promise<PublicPageResult> => {
+    const site = await readCached();
+    return site ? resolvePublicPath(site, data.pathname) : { status: "static" };
+  });
+
+/**
  * sitemap.xml and robots.txt of the published release, for the routes that will serve them when
  * the site is connected to the CMS. Null when nothing was published (the site keeps its own).
  */
 export const getPublishedSeoFiles = createServerFn({ method: "GET" }).handler(
   async (): Promise<{ sitemap: string; robots: string } | null> => {
-    const site = await readPublished();
+    const site = await readCached();
     return site ? { sitemap: buildSitemap(site), robots: buildRobots(site) } : null;
   },
 );

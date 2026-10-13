@@ -63,7 +63,7 @@ const linkProps = (entry: { newTab: boolean }) =>
   entry.newTab ? { target: "_blank", rel: "noopener noreferrer" } : {};
 
 function HeaderStandard({ content }: { content: BlockContent }) {
-  const { language, setLanguage, resolve } = useRender();
+  const { site, language, setLanguage, resolve } = useRender();
   const [open, setOpen] = useState(false);
   const menu = useMenu(content["menuId"]);
   const cta = resolve(content["ctaLink"] as never);
@@ -122,7 +122,11 @@ function HeaderStandard({ content }: { content: BlockContent }) {
             )}
           </nav>
           {content["languageSwitcher"] !== false ? (
-            <LanguageSwitcher language={language} onChange={setLanguage} />
+            <LanguageSwitcher
+              language={language}
+              onChange={setLanguage}
+              languages={site.languages.active}
+            />
           ) : null}
           {cta && ctaLabel ? (
             <MotionLink
@@ -200,13 +204,17 @@ function HeaderStandard({ content }: { content: BlockContent }) {
 }
 
 function HeaderMinimal({ content }: { content: BlockContent }) {
-  const { language, setLanguage } = useRender();
+  const { site, language, setLanguage } = useRender();
   return (
     <header className="border-b border-borda/70 bg-areia">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-6 py-3 sm:py-4">
         <Logo />
         {content["languageSwitcher"] !== false ? (
-          <LanguageSwitcher language={language} onChange={setLanguage} />
+          <LanguageSwitcher
+            language={language}
+            onChange={setLanguage}
+            languages={site.languages.active}
+          />
         ) : null}
       </div>
     </header>

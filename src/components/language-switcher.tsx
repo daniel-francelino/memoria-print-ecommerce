@@ -7,9 +7,12 @@ import { LANGUAGE_LABELS, SUPPORTED_LANGUAGES, type Language } from "@/lib/langu
 export function LanguageSwitcher({
   language,
   onChange,
+  languages = SUPPORTED_LANGUAGES,
 }: {
   language: Language;
   onChange: (language: Language) => void;
+  /** The languages offered; all of them by default. */
+  languages?: readonly Language[];
 }) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -52,7 +55,7 @@ export function LanguageSwitcher({
             style={{ transformOrigin: "top right" }}
             className="paper-grain absolute right-0 z-10 mt-2 w-40 overflow-hidden rounded-2xl border border-borda bg-areia-clara py-1 shadow-[4px_6px_0_0] shadow-argila/25"
           >
-            {SUPPORTED_LANGUAGES.map((code) => (
+            {languages.map((code) => (
               <li key={code}>
                 <button
                   type="button"

@@ -10,7 +10,10 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SplatRouteImport } from './routes/$'
 import { Route as CatalogRouteImport } from './routes/catalog'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AdminAppRouteImport } from './routes/admin/_app'
 import { Route as AdminAccessDeniedRouteImport } from './routes/admin/access-denied'
 import { Route as AdminCallbackRouteImport } from './routes/admin/callback'
@@ -108,9 +111,24 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SplatRoute = SplatRouteImport.update({
+  id: '/$',
+  path: '/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CatalogRoute = CatalogRouteImport.update({
   id: '/catalog',
   path: '/catalog',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminAppRoute = AdminAppRouteImport.update({
@@ -590,7 +608,10 @@ const AdminAppSiteCatalogProductsProductIdRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
   '/catalog': typeof CatalogRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin': typeof AdminAppRouteWithChildren
   '/admin/access-denied': typeof AdminAccessDeniedRoute
   '/admin/callback': typeof AdminCallbackRoute
@@ -685,7 +706,10 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
   '/catalog': typeof CatalogRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/access-denied': typeof AdminAccessDeniedRoute
   '/admin/callback': typeof AdminCallbackRoute
   '/admin/confirm-email': typeof AdminConfirmEmailRoute
@@ -780,7 +804,10 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
   '/catalog': typeof CatalogRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/_app': typeof AdminAppRouteWithChildren
   '/admin/access-denied': typeof AdminAccessDeniedRoute
   '/admin/callback': typeof AdminCallbackRoute
@@ -877,7 +904,10 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/$'
     | '/catalog'
+    | '/robots.txt'
+    | '/sitemap.xml'
     | '/admin'
     | '/admin/access-denied'
     | '/admin/callback'
@@ -972,7 +1002,10 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/$'
     | '/catalog'
+    | '/robots.txt'
+    | '/sitemap.xml'
     | '/admin/access-denied'
     | '/admin/callback'
     | '/admin/confirm-email'
@@ -1066,7 +1099,10 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/$'
     | '/catalog'
+    | '/robots.txt'
+    | '/sitemap.xml'
     | '/admin/_app'
     | '/admin/access-denied'
     | '/admin/callback'
@@ -1162,7 +1198,10 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  SplatRoute: typeof SplatRoute
   CatalogRoute: typeof CatalogRoute
+  RobotsDottxtRoute: typeof RobotsDottxtRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   AdminAppRoute: typeof AdminAppRouteWithChildren
   AdminAccessDeniedRoute: typeof AdminAccessDeniedRoute
   AdminCallbackRoute: typeof AdminCallbackRoute
@@ -1185,11 +1224,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/$': {
+      id: '/$'
+      path: '/$'
+      fullPath: '/$'
+      preLoaderRoute: typeof SplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/catalog': {
       id: '/catalog'
       path: '/catalog'
       fullPath: '/catalog'
       preLoaderRoute: typeof CatalogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/_app': {
@@ -2006,7 +2066,10 @@ const AdminAppRouteWithChildren = AdminAppRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  SplatRoute: SplatRoute,
   CatalogRoute: CatalogRoute,
+  RobotsDottxtRoute: RobotsDottxtRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   AdminAppRoute: AdminAppRouteWithChildren,
   AdminAccessDeniedRoute: AdminAccessDeniedRoute,
   AdminCallbackRoute: AdminCallbackRoute,
