@@ -38,8 +38,6 @@ export function SettingFormCard({
   readOnlyText?: string;
   children: ReactNode;
 }) {
-  const errorCount = Object.keys(form.errors).length;
-
   function onKeyDown(event: KeyboardEvent<HTMLFormElement>) {
     if (!canEdit || !(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "s") return;
     event.preventDefault();
@@ -73,17 +71,6 @@ export function SettingFormCard({
       <FormError message={form.error} />
       {canEdit ? (
         <div className="sticky bottom-0 z-5 -mx-5 -mb-5 flex flex-wrap items-center justify-end gap-3 rounded-b-2xl border-t border-border bg-card/95 px-5 py-3 backdrop-blur sm:-mx-6 sm:-mb-6 sm:px-6">
-          <p role="status" className="mr-auto text-xs text-muted-foreground">
-            {errorCount > 0 ? (
-              <span className="text-destructive">
-                {errorCount === 1 ? "1 campo por corrigir" : `${errorCount} campos por corrigir`}
-              </span>
-            ) : form.dirty ? (
-              "Alterações não salvas"
-            ) : (
-              "Tudo salvo"
-            )}
-          </p>
           {form.dirty ? (
             <Button type="button" variant="ghost" disabled={form.busy} onClick={form.discard}>
               <RotateCcw aria-hidden />

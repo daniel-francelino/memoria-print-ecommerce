@@ -85,7 +85,6 @@ function SeoForm({
         <TranslatableField
           id="title"
           label="Título"
-          hint="Até 70 caracteres; os buscadores cortam o que passar."
           required
           maxLength={70}
           value={form.value.title}
@@ -97,7 +96,6 @@ function SeoForm({
         <TranslatableField
           id="description"
           label="Descrição"
-          hint="Até 160 caracteres: uma frase que convide a entrar."
           required
           rows={3}
           maxLength={160}

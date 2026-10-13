@@ -153,7 +153,6 @@ export function SeoTab({
         <TranslatableField
           id="seo-title"
           label="Título"
-          hint="Até 70 caracteres."
           maxLength={70}
           value={seo.title}
           placeholders={defaults.title}
@@ -165,7 +164,6 @@ export function SeoTab({
         <TranslatableField
           id="seo-description"
           label="Descrição"
-          hint="Até 160 caracteres."
           rows={3}
           maxLength={160}
           value={seo.description}

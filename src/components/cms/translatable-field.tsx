@@ -94,6 +94,8 @@ export function TranslatableField({
         const active = activeLanguages.includes(lang);
         const error = errors?.[lang];
         const empty = !text.trim();
+        // What the person sees counts: an empty field showing an inherited text counts that text.
+        const shownLength = (text || placeholders?.[lang] || "").length;
         const tone = offToneWords(text);
         const common = {
           id: inputId,
@@ -128,10 +130,6 @@ export function TranslatableField({
                 <span className="rounded-full bg-areia-escura px-2 py-0.5 text-xs text-muted-foreground">
                   Inativo
                 </span>
-              ) : lang === "pt" && empty && placeholders?.pt ? (
-                <span className="rounded-full bg-azul/10 px-2 py-0.5 text-xs text-azul">
-                  Herdado do ERP
-                </span>
               ) : lang !== "pt" && empty ? (
                 <span className="rounded-full bg-amarelo/15 px-2 py-0.5 text-xs text-terracota-escura">
                   Faltando
@@ -158,13 +156,13 @@ export function TranslatableField({
                 <p
                   className={cn(
                     "text-xs",
-                    text.length >= maxLength * 0.9
+                    shownLength >= maxLength * 0.9
                       ? "font-medium text-terracota-escura"
                       : "text-muted-foreground",
                   )}
                 >
-                  {text.length}/{maxLength} caracteres
-                  {text.length >= maxLength ? " · limite atingido" : ""}
+                  {shownLength}/{maxLength} caracteres
+                  {shownLength >= maxLength ? " · limite atingido" : ""}
                 </p>
               )}
               {tone.length > 0 ? (

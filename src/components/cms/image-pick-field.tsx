@@ -1,6 +1,7 @@
 import { ImagePlus, RotateCcw } from "lucide-react";
 import { useState } from "react";
 
+import { InfoTip } from "@/components/admin/info-tip";
 import { MediaPicker } from "@/components/media/media-picker";
 import { MediaThumb } from "@/components/media/media-thumb";
 import { Button } from "@/components/ui/button";
@@ -57,10 +58,12 @@ export function ImagePickField({
         />
       )}
       <div className="min-w-0 flex-1 space-y-1.5">
-        <p className="text-sm font-medium text-foreground">{label}</p>
+        <p className="flex items-center gap-1.5 text-sm font-medium text-foreground">
+          {label}
+          {hint ? <InfoTip label={`Sobre: ${label}`}>{hint}</InfoTip> : null}
+        </p>
         <p className="text-xs text-muted-foreground">
           {value ? "Imagem da biblioteca" : emptyText}
-          {hint ? ` · ${hint}` : ""}
         </p>
         <div className="flex flex-wrap gap-2">
           <Button
