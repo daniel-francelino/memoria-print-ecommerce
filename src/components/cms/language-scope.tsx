@@ -173,3 +173,16 @@ export function LanguageScope({
     </ScopeContext.Provider>
   );
 }
+
+/**
+ * The language being edited, shared by the whole Site space: the select in the top bar, the
+ * language tabs of every form and the preview all follow it.
+ */
+export function useEditingLanguage(): [Language, (language: Language) => void] {
+  const language = useSyncExternalStore(
+    subscribe,
+    () => chosen,
+    () => "pt" as Language,
+  );
+  return [language, setChosen];
+}

@@ -8,19 +8,40 @@ import {
   ExternalLink,
   Eye,
   EyeOff,
+  GripVertical,
   Layers,
   Library,
   LayoutTemplate,
   Link2Off,
   MonitorSmartphone,
   MoreHorizontal,
+  PanelLeftClose,
+  PanelLeftOpen,
   Plus,
   Settings2,
   FileSearch,
   Trash2,
   X,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import {
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+  type Modifier,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  arrayMove,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { TextField } from "@/components/admin/form-fields";
@@ -112,6 +133,48 @@ export const Route = createFileRoute("/admin/_app/site/pages/$pageId")({
   component: PageEditor,
 });
 
+const verticalOnly: Modifier = ({ transform }) => ({ ...transform, x: 0 });
+
+const PREVIEW_KEY = "memoria-print-site-preview";
+
+/** A yes/no kept in this browser (the preview on or off), safe when storage is unavailable. */
+function useStoredFlag(key: string, initial: boolean): [boolean, (value: boolean) => void] {
+  const [value, setValue] = useState(initial);
+  useEffect(() => {
+    try {
+      const stored = window.localStorage.getItem(key);
+      if (stored !== null) setValue(stored === "1");
+    } catch {
+      // storage unavailable: the choice lasts for this visit only
+    }
+  }, [key]);
+  const update = useCallback(
+    (next: boolean) => {
+      setValue(next);
+      try {
+        window.localStorage.setItem(key, next ? "1" : "0");
+      } catch {
+        // storage unavailable
+      }
+    },
+    [key],
+  );
+  return [value, update];
+}
+
+/** Whether the screen is wide enough for the block list to float over the content (lg). */
+function useIsLarge() {
+  const [large, setLarge] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia("(min-width: 1024px)");
+    const sync = () => setLarge(query.matches);
+    sync();
+    query.addEventListener("change", sync);
+    return () => query.removeEventListener("change", sync);
+  }, []);
+  return large;
+}
+
 type Draft = { content: BlockContent; appearance: Appearance; anchor: string | null };
 
 function PageEditor() {
@@ -124,6 +187,8 @@ function PageEditor() {
   const tab: Tab = search.tab ?? "content";
 
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewOn, setPreviewOn] = useStoredFlag(PREVIEW_KEY, false);
+  const [listOpen, setListOpen] = useState(false);
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
   const [picked, setPicked] = useState<Record<string, string | null>>({});
 
@@ -217,6 +282,16 @@ function PageEditor() {
               <MonitorSmartphone aria-hidden />
               Pré-visualizar
             </Button>
+            <Button
+              type="button"
+              variant="outline"
+              className="hidden 2xl:inline-flex"
+              aria-pressed={previewOn}
+              onClick={() => setPreviewOn(!previewOn)}
+            >
+              {previewOn ? <EyeOff aria-hidden /> : <Eye aria-hidden />}
+              {previewOn ? "Ocultar pré-visualização" : "Pré-visualização"}
+            </Button>
             {page.marked ? (
               <Button asChild variant="outline">
                 <a href={page.paths.pt} target="_blank" rel="noopener noreferrer">
@@ -251,7 +326,7 @@ function PageEditor() {
         </TabsList>
 
         <TabsContent value="content" className="mt-4">
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[17rem_minmax(0,1fr)] 2xl:grid-cols-[17rem_minmax(0,1fr)_minmax(0,26rem)]">
+          <div className="relative space-y-6 lg:space-y-0 lg:pl-[3.75rem]">
             <BlockList
               pageId={page.id}
               pageTitle={page.title.pt}
@@ -261,44 +336,55 @@ function PageEditor() {
               incomplete={incomplete}
               canEdit={canEdit}
               canStructure={canStructure}
+              open={listOpen}
+              onOpenChange={setListOpen}
               onSelect={(block) => setSearch({ block: block.id })}
               onSelectNew={(id) => setSearch({ block: id })}
             />
 
-            <div className="min-w-0 space-y-6">
-              {selected ? (
-                <BlockForm
-                  key={`${selected.id}-${selected.version}`}
-                  block={selected}
-                  active={active}
-                  canEdit={canEdit}
-                  pictures={pictures}
-                  onDraft={(draft) =>
-                    setDrafts((current) => ({ ...current, [selected.id]: draft }))
-                  }
-                />
-              ) : (
-                <EmptyState
-                  icon={Layers}
-                  title="Esta página ainda não tem blocos"
-                  description={
-                    canStructure
-                      ? "Use «Adicionar bloco» para começar: texto, imagens, perguntas, cartões…"
-                      : "Quem tem acesso à estrutura do site pode acrescentar blocos."
-                  }
-                />
+            <div
+              className={cn(
+                "grid grid-cols-1 gap-6",
+                previewOn && "2xl:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]",
               )}
-            </div>
-
-            <div className="hidden 2xl:block">
-              <div className="sticky top-20">
-                <PreviewFrame
-                  pageId={page.id}
-                  model={previewModel}
-                  activeLanguages={active}
-                  focusBlockId={selected?.id}
-                />
+            >
+              <div className="min-w-0 space-y-6">
+                {selected ? (
+                  <BlockForm
+                    key={`${selected.id}-${selected.version}`}
+                    block={selected}
+                    active={active}
+                    canEdit={canEdit}
+                    pictures={pictures}
+                    onDraft={(draft) =>
+                      setDrafts((current) => ({ ...current, [selected.id]: draft }))
+                    }
+                  />
+                ) : (
+                  <EmptyState
+                    icon={Layers}
+                    title="Esta página ainda não tem blocos"
+                    description={
+                      canStructure
+                        ? "Use «Adicionar bloco» para começar: texto, imagens, perguntas, cartões…"
+                        : "Quem tem acesso à estrutura do site pode acrescentar blocos."
+                    }
+                  />
+                )}
               </div>
+
+              {previewOn ? (
+                <div className="hidden 2xl:block">
+                  <div className="sticky top-20">
+                    <PreviewFrame
+                      pageId={page.id}
+                      model={previewModel}
+                      activeLanguages={active}
+                      focusBlockId={selected?.id}
+                    />
+                  </div>
+                </div>
+              ) : null}
             </div>
           </div>
         </TabsContent>
@@ -400,13 +486,33 @@ function BlockRow({
   const def = componentDef(block.component);
   const Icon = componentIcon(block.component);
   const label = block.name || def?.label || block.component;
+  const sortable = useSortable({ id: block.id, disabled: !canStructure || busy });
   return (
     <li
+      ref={sortable.setNodeRef}
+      style={{
+        transform: CSS.Transform.toString(sortable.transform),
+        transition: sortable.transition,
+      }}
       className={cn(
-        "flex items-center gap-1 rounded-xl border p-1 pl-2",
+        "flex items-center gap-1 rounded-xl border p-1 pl-1",
         current ? "border-primary bg-accent" : "border-border bg-card",
+        sortable.isDragging && "relative z-10 shadow-lg",
       )}
     >
+      {canStructure ? (
+        <button
+          type="button"
+          ref={sortable.setActivatorNodeRef}
+          aria-label={`Arrastar para mudar a posição: ${label}`}
+          title="Arrastar para mudar a posição"
+          className="flex size-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-muted-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing"
+          {...sortable.attributes}
+          {...sortable.listeners}
+        >
+          <GripVertical className="size-4" aria-hidden />
+        </button>
+      ) : null}
       <button
         type="button"
         aria-current={current ? "true" : undefined}
@@ -495,6 +601,43 @@ function BlockRow({
   );
 }
 
+/** A block as an icon in the thin strip: select it; hidden ones are dimmed, incomplete ones marked. */
+function CompactBlock({
+  block,
+  current,
+  incomplete,
+  onSelect,
+}: {
+  block: PlacedBlock;
+  current: boolean;
+  incomplete: boolean;
+  onSelect: () => void;
+}) {
+  const Icon = componentIcon(block.component);
+  const label = block.name || componentDef(block.component)?.label || block.component;
+  return (
+    <li>
+      <button
+        type="button"
+        aria-current={current ? "true" : undefined}
+        aria-label={`${label}${block.visible ? "" : " (oculto)"}${incomplete ? " (incompleto)" : ""}`}
+        title={label}
+        onClick={onSelect}
+        className={cn(
+          "relative flex size-10 items-center justify-center rounded-xl border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          current ? "border-primary bg-accent" : "border-transparent hover:bg-accent",
+          !block.visible && "opacity-50",
+        )}
+      >
+        <Icon className="size-5 text-muted-foreground" aria-hidden />
+        {incomplete ? (
+          <span className="absolute right-1 top-1 size-2 rounded-full bg-destructive" aria-hidden />
+        ) : null}
+      </button>
+    </li>
+  );
+}
+
 /** The blocks of the page: pick one to edit, hide, reorder, duplicate, share, remove, or add. */
 function BlockList({
   pageId,
@@ -505,6 +648,8 @@ function BlockList({
   incomplete,
   canEdit,
   canStructure,
+  open,
+  onOpenChange,
   onSelect,
   onSelectNew,
 }: {
@@ -516,17 +661,77 @@ function BlockList({
   incomplete: Set<string>;
   canEdit: boolean;
   canStructure: boolean;
+  /** Wide screens: the list floats over the content; closed it is a thin strip of icons. */
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
   onSelect: (block: PlacedBlock) => void;
   onSelectNew: (id: string) => void;
 }) {
   const router = useRouter();
+  const large = useIsLarge();
+  const compact = large && !open;
+  const floating = large && open;
+  const nav = useRef<HTMLElement>(null);
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+  // The order shown while a drag is being saved.
+  const [order, setOrder] = useState<string[] | null>(null);
   const { busy, run } = useServerAction();
   const [adding, setAdding] = useState(false);
   const [removing, setRemoving] = useState<PlacedBlock | null>(null);
   const [sharing, setSharing] = useState<PlacedBlock | null>(null);
   const [shareName, setShareName] = useState("");
-  const ids = blocks.map((block) => block.id);
+  const shown = order
+    ? order.flatMap((id) => blocks.find((block) => block.id === id) ?? [])
+    : blocks;
+  const ids = shown.map((block) => block.id);
   const refresh = () => router.invalidate();
+
+  // Floating over the content: a click outside or Escape puts it away.
+  useEffect(() => {
+    if (!floating) return;
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as HTMLElement;
+      if (nav.current?.contains(target)) return;
+      if (target.closest('[role="dialog"], [role="menu"], [data-radix-popper-content-wrapper]')) {
+        return;
+      }
+      onOpenChange(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !document.querySelector('[role="dialog"], [role="menu"]')) {
+        onOpenChange(false);
+      }
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [floating, onOpenChange]);
+
+  const choose = (block: PlacedBlock) => {
+    onSelect(block);
+    if (large) onOpenChange(false);
+  };
+
+  function onDragEnd({ active, over }: DragEndEvent) {
+    if (!over || active.id === over.id) return;
+    const next = arrayMove(ids, ids.indexOf(String(active.id)), ids.indexOf(String(over.id)));
+    setOrder(next);
+    void run(() => reorderSiteBlocks({ data: { pageId, ids: next } }), {
+      success: "Ordem salva.",
+      after: async () => {
+        await refresh();
+        setOrder(null);
+      },
+    }).then((saved) => {
+      if (!saved) setOrder(null);
+    });
+  }
 
   const move = (block: PlacedBlock, direction: -1 | 1) =>
     void run(() => reorderSiteBlocks({ data: { pageId, ids: moveId(ids, block.id, direction) } }), {
@@ -535,96 +740,174 @@ function BlockList({
     });
 
   return (
-    <nav aria-label="Blocos da página" className="min-w-0 space-y-2">
-      <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
-        <Layers className="size-4 text-muted-foreground" aria-hidden="true" />
-        Blocos
-      </h2>
-      <ol className="space-y-1.5">
-        {blocks.map((block, index) => (
-          <BlockRow
-            key={block.id}
-            block={block}
-            index={index}
-            count={blocks.length}
-            current={block.id === selectedId}
-            incomplete={incomplete.has(block.id)}
-            canEdit={canEdit}
-            canStructure={canStructure}
-            busy={busy}
-            onSelect={() => onSelect(block)}
-            onMove={(direction) => move(block, direction)}
-            onVisible={() =>
-              void run(
-                () =>
-                  setSiteBlockVisible({
-                    data: { pageId, blockId: block.id, visible: !block.visible },
-                  }),
-                {
-                  success: block.visible
-                    ? "O bloco fica oculto ao publicar."
-                    : "O bloco volta a aparecer ao publicar.",
-                  after: refresh,
-                },
-              )
-            }
-            onDuplicate={() => {
-              let created = "";
-              void run(
-                async () => {
-                  const result = await duplicateSiteBlock({ data: { pageId, blockId: block.id } });
-                  if (result.ok) created = result.id;
-                  return result;
-                },
-                {
-                  success: "Bloco duplicado.",
-                  after: async () => {
-                    await refresh();
-                    onSelectNew(created);
-                  },
-                },
-              );
-            }}
-            onShare={() => {
-              setShareName(componentDef(block.component)?.label ?? "");
-              setSharing(block);
-            }}
-            onUnshare={() => {
-              let created = "";
-              void run(
-                async () => {
-                  const result = await unshareSiteBlock({ data: { pageId, blockId: block.id } });
-                  if (result.ok) created = result.id;
-                  return result;
-                },
-                {
-                  success: "Bloco desvinculado: esta página tem agora uma cópia só sua.",
-                  after: async () => {
-                    await refresh();
-                    onSelectNew(created);
-                  },
-                },
-              );
-            }}
-            onRemove={() => setRemoving(block)}
-          />
-        ))}
-      </ol>
-      {canStructure ? (
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="w-full"
-          onClick={() => setAdding(true)}
-        >
-          <Plus aria-hidden />
-          Adicionar bloco
-        </Button>
-      ) : null}
-      <p className="text-xs text-muted-foreground">
-        Os blocos ocultos mantêm o texto, mas não vão para o site.
-      </p>
+    <nav
+      ref={nav}
+      aria-label="Blocos da página"
+      className={cn(
+        "min-w-0",
+        large && "absolute inset-y-0 left-0 z-20",
+        large && (open ? "w-72" : "w-[3.25rem]"),
+      )}
+    >
+      <div
+        className={cn(
+          "space-y-2",
+          large && "sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto",
+          floating && "rounded-2xl border border-border bg-card p-3 shadow-xl",
+          compact && "rounded-2xl border border-border bg-card p-1.5",
+        )}
+      >
+        <div className={cn("flex items-center justify-between gap-2", compact && "justify-center")}>
+          {!compact ? (
+            <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+              <Layers className="size-4 text-muted-foreground" aria-hidden="true" />
+              Blocos
+            </h2>
+          ) : null}
+          {large ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-expanded={open}
+              aria-label={open ? "Recolher a lista de blocos" : "Expandir a lista de blocos"}
+              title={open ? "Recolher" : "Expandir a lista de blocos"}
+              onClick={() => onOpenChange(!open)}
+            >
+              {open ? <PanelLeftClose aria-hidden /> : <PanelLeftOpen aria-hidden />}
+            </Button>
+          ) : null}
+        </div>
+        {compact ? (
+          <ol className="flex flex-col items-center gap-1">
+            {shown.map((block) => (
+              <CompactBlock
+                key={block.id}
+                block={block}
+                current={block.id === selectedId}
+                incomplete={incomplete.has(block.id)}
+                onSelect={() => choose(block)}
+              />
+            ))}
+          </ol>
+        ) : (
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            modifiers={[verticalOnly]}
+            onDragEnd={onDragEnd}
+          >
+            <SortableContext items={ids} strategy={verticalListSortingStrategy}>
+              <ol className="space-y-1.5">
+                {shown.map((block, index) => (
+                  <BlockRow
+                    key={block.id}
+                    block={block}
+                    index={index}
+                    count={shown.length}
+                    current={block.id === selectedId}
+                    incomplete={incomplete.has(block.id)}
+                    canEdit={canEdit}
+                    canStructure={canStructure}
+                    busy={busy}
+                    onSelect={() => choose(block)}
+                    onMove={(direction) => move(block, direction)}
+                    onVisible={() =>
+                      void run(
+                        () =>
+                          setSiteBlockVisible({
+                            data: { pageId, blockId: block.id, visible: !block.visible },
+                          }),
+                        {
+                          success: block.visible
+                            ? "O bloco fica oculto ao publicar."
+                            : "O bloco volta a aparecer ao publicar.",
+                          after: refresh,
+                        },
+                      )
+                    }
+                    onDuplicate={() => {
+                      let created = "";
+                      void run(
+                        async () => {
+                          const result = await duplicateSiteBlock({
+                            data: { pageId, blockId: block.id },
+                          });
+                          if (result.ok) created = result.id;
+                          return result;
+                        },
+                        {
+                          success: "Bloco duplicado.",
+                          after: async () => {
+                            await refresh();
+                            onSelectNew(created);
+                          },
+                        },
+                      );
+                    }}
+                    onShare={() => {
+                      setShareName(componentDef(block.component)?.label ?? "");
+                      setSharing(block);
+                    }}
+                    onUnshare={() => {
+                      let created = "";
+                      void run(
+                        async () => {
+                          const result = await unshareSiteBlock({
+                            data: { pageId, blockId: block.id },
+                          });
+                          if (result.ok) created = result.id;
+                          return result;
+                        },
+                        {
+                          success: "Bloco desvinculado: esta página tem agora uma cópia só sua.",
+                          after: async () => {
+                            await refresh();
+                            onSelectNew(created);
+                          },
+                        },
+                      );
+                    }}
+                    onRemove={() => setRemoving(block)}
+                  />
+                ))}
+              </ol>
+            </SortableContext>
+          </DndContext>
+        )}
+        {canStructure ? (
+          compact ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              className="mx-auto flex"
+              aria-label="Adicionar bloco"
+              title="Adicionar bloco"
+              onClick={() => setAdding(true)}
+            >
+              <Plus aria-hidden />
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="w-full"
+              onClick={() => setAdding(true)}
+            >
+              <Plus aria-hidden />
+              Adicionar bloco
+            </Button>
+          )
+        ) : null}
+        {!compact ? (
+          <p className="text-xs text-muted-foreground">
+            Os blocos ocultos mantêm o texto, mas não vão para o site.
+            {canStructure ? " Arraste pela alça para mudar a posição." : ""}
+          </p>
+        ) : null}
+      </div>
 
       <BlockPicker
         open={adding}

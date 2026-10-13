@@ -2,7 +2,7 @@ import { ExternalLink, Eye, Monitor, Smartphone, Tablet } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { Skeleton } from "@/components/ui/skeleton";
-import { LANGUAGE_LABELS } from "@/lib/language";
+import { useEditingLanguage } from "@/components/cms/language-scope";
 import { PREVIEW_SOURCE, isPreviewMessage } from "@/lib/site/common";
 import type { RenderModel } from "@/lib/site/render-model";
 import type { Language } from "@/lib/site/types";
@@ -41,7 +41,9 @@ export function PreviewFrame({
   const box = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const [device, setDevice] = useState<DeviceKey>("mobile");
-  const [language, setLanguage] = useState<Language>("pt");
+  // The preview follows the language chosen in the top bar.
+  const [chosen] = useEditingLanguage();
+  const language = activeLanguages.includes(chosen) ? chosen : (activeLanguages[0] ?? "pt");
   const [available, setAvailable] = useState(0);
   const width = DEVICES.find((item) => item.key === device)?.width ?? 390;
   const scale = available > 0 ? Math.min(1, available / width) : 1;
@@ -111,24 +113,6 @@ export function PreviewFrame({
               )}
             >
               <item.icon className="size-4" aria-hidden />
-            </button>
-          ))}
-        </div>
-        <div role="group" aria-label="Idioma da pré-visualização" className="flex flex-wrap gap-1">
-          {activeLanguages.map((item) => (
-            <button
-              key={item}
-              type="button"
-              aria-pressed={item === language}
-              onClick={() => setLanguage(item)}
-              className={cn(
-                "min-h-9 rounded-full border px-3 text-xs",
-                item === language
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border text-foreground hover:bg-accent",
-              )}
-            >
-              {LANGUAGE_LABELS[item]}
             </button>
           ))}
         </div>
