@@ -45,7 +45,7 @@ import { can, type ActionKey } from "@/lib/auth/actions";
 import type { AuthState } from "@/lib/auth/types";
 
 /** Counters the layout can show next to an item. */
-export type NavBadge = "pendingUsers";
+export type NavBadge = "pendingUsers" | "newRequests";
 
 export type NavItem = {
   title: string;
@@ -222,13 +222,17 @@ export const siteNavigation: NavSection[] = [
         to: "/admin/site/catalog",
         action: "site.catalog",
       },
-      { title: "Imagens do site", icon: Images, to: "/admin/site/media", action: "site.view" },
       {
         title: "Próximas feiras",
         icon: CalendarDays,
         to: "/admin/site/fairs",
         action: "fairs.view",
       },
+    ],
+  },
+  {
+    label: "Marca e presença",
+    items: [
       {
         title: "Navegação e rodapé",
         icon: PanelsTopLeft,
@@ -247,12 +251,14 @@ export const siteNavigation: NavSection[] = [
         icon: Inbox,
         to: "/admin/site/requests",
         action: "site.requests",
+        badge: "newRequests",
       },
     ],
   },
   {
     label: "Publicação",
     items: [
+      { title: "Imagens do site", icon: Images, to: "/admin/site/media", action: "site.view" },
       {
         title: "Publicações",
         icon: Rocket,

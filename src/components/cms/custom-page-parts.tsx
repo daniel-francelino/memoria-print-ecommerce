@@ -1,5 +1,5 @@
 import { useNavigate, useRouter } from "@tanstack/react-router";
-import { ArrowLeft, FilePlus, FilePlus2, FileText, Plus, Trash2 } from "lucide-react";
+import { FilePlus, FilePlus2, FileText, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
@@ -93,7 +93,7 @@ export function CreatePageButton({ activeLanguages }: { activeLanguages: Languag
 
   return (
     <>
-      <Button type="button" onClick={() => setOpen(true)}>
+      <Button type="button" variant="outline" onClick={() => setOpen(true)}>
         <FilePlus2 aria-hidden />
         Nova página
       </Button>
@@ -162,7 +162,7 @@ export function CreatePageButton({ activeLanguages }: { activeLanguages: Languag
                 disabled={busy}
                 onClick={() => setOpen(false)}
               >
-                <ArrowLeft aria-hidden="true" /> Voltar{" "}
+                Cancelar
               </Button>
               <Button type="submit" disabled={busy}>
                 <FilePlus aria-hidden="true" />
@@ -215,6 +215,7 @@ export function PageSettingsCard({
         title="Página"
         description="Título, endereço e SEO. A página só vai para o site quando está marcada e você publica."
         canEdit={canEdit}
+        languages={activeLanguages}
         readOnlyText="Somente leitura: seu perfil não permite editar as páginas do site."
       >
         <div className="flex min-h-11 items-center gap-3">
@@ -254,7 +255,7 @@ export function PageSettingsCard({
         />
         <TranslatableField
           id="page-seo-title"
-          label="Título para buscadores "
+          label="Título para buscadores (opcional)"
           maxLength={70}
           value={form.value.seo.title}
           onChange={seoChange("title")}
@@ -265,7 +266,7 @@ export function PageSettingsCard({
         />
         <TranslatableField
           id="page-seo-description"
-          label="Descrição para buscadores "
+          label="Descrição para buscadores (opcional)"
           rows={2}
           maxLength={160}
           value={form.value.seo.description}

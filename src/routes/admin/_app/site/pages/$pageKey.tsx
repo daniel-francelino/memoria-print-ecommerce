@@ -1,10 +1,23 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, notFound, useNavigate, useRouter } from "@tanstack/react-router";
-import { CircleAlert, ExternalLink, Eye, EyeOff, FileText, Lock, Trash2 } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  CircleAlert,
+  ExternalLink,
+  Eye,
+  EyeOff,
+  FileText,
+  Lock,
+  MonitorSmartphone,
+  MoreHorizontal,
+  Trash2,
+} from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { EmptyState } from "@/components/admin/empty-state";
+import { LoaderError } from "@/components/cms/loader-error";
 import { PageHeader } from "@/components/admin/page-header";
 import { PageSkeleton } from "@/components/admin/skeletons";
 import { BlockFields, type BlockPictures } from "@/components/cms/block-fields";
@@ -12,8 +25,21 @@ import { AddBlockMenu, PageSettingsCard } from "@/components/cms/custom-page-par
 import { PreviewFrame } from "@/components/cms/preview-frame";
 import { PublishButton } from "@/components/cms/publish-dialog";
 import { SettingFormCard } from "@/components/cms/setting-form";
-import { OrderButtons } from "@/components/cms/showcase-parts";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { useCmsForm } from "@/hooks/use-setting-form";
 import { useServerAction } from "@/hooks/use-server-action";
 import { can } from "@/lib/auth/actions";
@@ -95,6 +121,9 @@ function PageEditor() {
   const pageRecord = result.ok ? result.page : null;
   const name = nameOf(page, pageRecord);
 
+  // Below the widest screens the preview opens beside the form, on demand.
+  const [previewOpen, setPreviewOpen] = useState(false);
+
   // What the form of the selected block holds right now (saved or not), for the preview.
   const [live, setLive] = useState<{ id: string; content: BlockContent } | null>(null);
 
@@ -168,9 +197,9 @@ function PageEditor() {
     return (
       <div className="space-y-6">
         <PageHeader title={name} breadcrumbs={crumbs} />
-        <EmptyState
+        <LoaderError
           title="Não foi possível abrir a página"
-          description={!result.ok ? result.message : !settings.ok ? settings.message : ""}
+          message={!result.ok ? result.message : !settings.ok ? settings.message : ""}
         />
       </div>
     );
@@ -195,6 +224,15 @@ function PageEditor() {
         breadcrumbs={crumbs}
         actions={
           <>
+            <Button
+              type="button"
+              variant="outline"
+              className="2xl:hidden"
+              onClick={() => setPreviewOpen(true)}
+            >
+              <MonitorSmartphone aria-hidden />
+              Pré-visualizar
+            </Button>
             {isFixedPage(page) ? (
               <Button asChild variant="outline">
                 <a href={pagePaths[page]} target="_blank" rel="noopener noreferrer">
@@ -247,15 +285,6 @@ function PageEditor() {
                 : {})}
             />
           )}
-          <div className="2xl:hidden">
-            <PreviewFrame
-              page={page}
-              blocks={previewBlocks}
-              settings={previewSettings}
-              extra={previewExtra}
-              activeLanguages={active}
-            />
-          </div>
         </div>
 
         <div className="hidden 2xl:block">
@@ -270,6 +299,26 @@ function PageEditor() {
           </div>
         </div>
       </div>
+
+      <Sheet open={previewOpen} onOpenChange={setPreviewOpen}>
+        <SheetContent className="w-full overflow-y-auto sm:max-w-xl 2xl:hidden">
+          <SheetHeader>
+            <SheetTitle className="font-display text-xl">Pré-visualização</SheetTitle>
+            <SheetDescription>
+              Acompanha o que está escrito, mesmo sem salvar. Feche para continuar a editar.
+            </SheetDescription>
+          </SheetHeader>
+          <div className="mt-4">
+            <PreviewFrame
+              page={page}
+              blocks={previewBlocks}
+              settings={previewSettings}
+              extra={previewExtra}
+              activeLanguages={active}
+            />
+          </div>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }
@@ -296,6 +345,13 @@ function BlockList({
   const ids = blocks.map((block) => block.id);
   const custom = !isFixedPage(page);
   const reorderable = (custom || (isFixedPage(page) && pageReorderable[page])) && canEdit;
+
+  function moveBlock(block: SiteBlock, _index: number, direction: -1 | 1) {
+    void run(() => reorderSiteBlocks({ data: { page, ids: moveId(ids, block.id, direction) } }), {
+      success: "Ordem salva.",
+      after: () => router.invalidate(),
+    });
+  }
 
   return (
     <nav aria-label="Blocos da página" className="min-w-0 space-y-2">
@@ -338,23 +394,6 @@ function BlockList({
                   <Lock className="size-3.5 shrink-0 text-muted-foreground" aria-label="Fixo" />
                 ) : null}
               </button>
-              {reorderable ? (
-                <OrderButtons
-                  label={label}
-                  first={index === 0}
-                  last={index === blocks.length - 1}
-                  disabled={busy}
-                  onMove={(direction) =>
-                    void run(
-                      () =>
-                        reorderSiteBlocks({
-                          data: { page, ids: moveId(ids, block.id, direction) },
-                        }),
-                      { success: "Ordem salva.", after: () => router.invalidate() },
-                    )
-                  }
-                />
-              ) : null}
               {canEdit && !def?.locked ? (
                 <Button
                   type="button"
@@ -381,18 +420,50 @@ function BlockList({
                   {block.visible ? <Eye aria-hidden /> : <EyeOff aria-hidden />}
                 </Button>
               ) : null}
-              {canEdit && custom ? (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label={`Excluir ${label}`}
-                  title="Excluir"
-                  disabled={busy}
-                  onClick={() => setRemoving(block)}
-                >
-                  <Trash2 aria-hidden />
-                </Button>
+              {reorderable || (canEdit && custom) ? (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`Mais ações: ${label}`}
+                      disabled={busy}
+                    >
+                      <MoreHorizontal aria-hidden />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    {reorderable ? (
+                      <>
+                        <DropdownMenuItem
+                          disabled={index === 0}
+                          onSelect={() => moveBlock(block, index, -1)}
+                        >
+                          <ArrowUp aria-hidden />
+                          Subir
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          disabled={index === blocks.length - 1}
+                          onSelect={() => moveBlock(block, index, 1)}
+                        >
+                          <ArrowDown aria-hidden />
+                          Descer
+                        </DropdownMenuItem>
+                      </>
+                    ) : null}
+                    {reorderable && canEdit && custom ? <DropdownMenuSeparator /> : null}
+                    {canEdit && custom ? (
+                      <DropdownMenuItem
+                        className="text-destructive focus:text-destructive"
+                        onSelect={() => setRemoving(block)}
+                      >
+                        <Trash2 aria-hidden />
+                        Excluir
+                      </DropdownMenuItem>
+                    ) : null}
+                  </DropdownMenuContent>
+                </DropdownMenu>
               ) : null}
             </li>
           );
@@ -408,6 +479,7 @@ function BlockList({
       {isFixedPage(page) ? (
         <Link
           to="/admin/site/seo"
+          hash={`seo-${page}`}
           className="inline-block text-xs text-azul underline-offset-4 hover:underline"
         >
           SEO desta página
@@ -476,6 +548,7 @@ function BlockForm({
         def.anchor ? `${def.description} Âncora no site: #${def.anchor} (fixa).` : def.description
       }
       canEdit={canEdit}
+      languages={active}
       readOnlyText="Somente leitura: seu perfil não permite editar as páginas do site."
     >
       {!block.visible ? (
@@ -492,15 +565,11 @@ function BlockForm({
         pictures={pictures}
         disabled={!canEdit || form.busy}
       />
-      {def.page !== "custom" &&
-      def.fields.some((field) => field.kind === "image" || field.kind === "slots") ? (
+      {def.fields.some(
+        (field) => field.kind === "image" || field.kind === "slots" || field.kind === "gallery",
+      ) ? (
         <p className="text-xs text-muted-foreground">
-          As imagens escolhidas vão para o espaço público do site só ao publicar. A pré-visualização
-          ainda mostra as imagens do código.
-        </p>
-      ) : def.fields.some((field) => field.kind === "gallery" || field.kind === "image") ? (
-        <p className="text-xs text-muted-foreground">
-          As imagens escolhidas vão para o espaço público do site só ao publicar.
+          As imagens escolhidas só ficam disponíveis no site ao publicar.
         </p>
       ) : null}
       {def.type === "fairs" ? (

@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, CalendarDays, Pencil, Save } from "lucide-react";
+import { CalendarDays, Pencil, Save } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -10,6 +10,7 @@ import { TextField } from "@/components/admin/form-fields";
 import { PageHeader } from "@/components/admin/page-header";
 import { ListSkeleton } from "@/components/admin/skeletons";
 import { PublishButton } from "@/components/cms/publish-dialog";
+import { SiteStateBadge, useSiteState } from "@/components/cms/site-state-badge";
 import { TranslatableField } from "@/components/cms/translatable-field";
 import { Button } from "@/components/ui/button";
 import {
@@ -79,7 +80,7 @@ function FairsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Próximas feiras"
-        description="Escolha que edições da agenda aparecem no site, no bloco «Próximas feiras» das páginas novas. Valem a partir da próxima publicação."
+        description="Escolha que edições da agenda aparecem no site. Aparecem nas páginas que tenham o bloco «Próximas feiras» e valem a partir da próxima publicação."
         breadcrumbs={[{ label: "Site", to: "/admin/site" }, { label: "Próximas feiras" }]}
         actions={<PublishButton />}
       />
@@ -127,17 +128,9 @@ function FairsPage() {
                   {fair.note.pt ? (
                     <p className="text-sm text-muted-foreground">{fair.note.pt}</p>
                   ) : null}
-                  {reason ? <p className="text-xs text-argila">{reason}</p> : null}
+                  {reason ? <p className="text-xs text-terracota-escura">{reason}</p> : null}
                 </div>
-                {fair.published ? (
-                  <span className="rounded-full bg-cacto px-2.5 py-0.5 text-xs font-medium text-areia">
-                    No site
-                  </span>
-                ) : (
-                  <span className="rounded-full bg-areia-escura px-2.5 py-0.5 text-xs font-medium text-foreground">
-                    Fora do site
-                  </span>
-                )}
+                <FairState fair={fair} />
                 {canEdit ? (
                   <Button
                     type="button"
@@ -219,7 +212,7 @@ function FairDialog({
               onCheckedChange={setPublished}
             />
             <Label htmlFor="fair-published" className="font-normal">
-              {published ? "Mostrar no site" : "Não mostrar no site"}
+              {published ? "Marcado para o site" : "Não marcado para o site"}
             </Label>
           </div>
           <TextField
@@ -239,7 +232,7 @@ function FairDialog({
           />
           <TranslatableField
             id="fair-note"
-            label="Nota "
+            label="Nota (opcional)"
             maxLength={160}
             value={note}
             onChange={(lang, text) => setNote((current) => ({ ...current, [lang]: text }))}
@@ -251,7 +244,7 @@ function FairDialog({
           <FormError message={error} />
           <DialogFooter>
             <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
-              <ArrowLeft aria-hidden="true" /> Voltar{" "}
+              Cancelar
             </Button>
             <Button type="submit" disabled={busy}>
               <Save aria-hidden="true" />
@@ -262,4 +255,10 @@ function FairDialog({
       </DialogContent>
     </Dialog>
   );
+}
+
+/** Where a fair stands on the site; an edition that is not eligible (yet, or any more) is not on it. */
+function FairState({ fair }: { fair: SiteFairListing }) {
+  const state = useSiteState("fair", fair.fairId, fair.published, fair.eligible);
+  return <SiteStateBadge state={state} />;
 }

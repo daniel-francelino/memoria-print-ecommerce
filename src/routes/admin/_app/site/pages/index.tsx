@@ -2,10 +2,12 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { CircleAlert, CircleCheck, ExternalLink, FilePlus2, FileText, Pencil } from "lucide-react";
 
 import { EmptyState } from "@/components/admin/empty-state";
+import { LoaderError } from "@/components/cms/loader-error";
 import { PageHeader } from "@/components/admin/page-header";
 import { PageSkeleton } from "@/components/admin/skeletons";
 import { CreatePageButton } from "@/components/cms/custom-page-parts";
 import { PublishButton } from "@/components/cms/publish-dialog";
+import { SiteStateBadge, useSiteState } from "@/components/cms/site-state-badge";
 import { Button } from "@/components/ui/button";
 import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
@@ -55,7 +57,7 @@ function PagesPage() {
         }
       />
       {!result.ok ? (
-        <EmptyState title="Não foi possível carregar as páginas" description={result.message} />
+        <LoaderError title="Não foi possível carregar as páginas" message={result.message} />
       ) : (
         <>
           <ul className="grid gap-4 md:grid-cols-2">
@@ -77,7 +79,8 @@ function PagesPage() {
                   </div>
                   <p className="text-sm text-muted-foreground">{descriptions[key]}</p>
                   <p className="text-sm text-foreground">
-                    {blocks.length} blocos{hidden > 0 ? ` · ${hidden} ocultos` : ""}
+                    {blocks.length === 1 ? "1 bloco" : `${blocks.length} blocos`}
+                    {hidden > 0 ? ` · ${hidden} ${hidden === 1 ? "oculto" : "ocultos"}` : ""}
                   </p>
                   <p className="flex items-center gap-2 text-sm">
                     {errors > 0 ? (
@@ -150,6 +153,7 @@ function CustomPageCard({
   active: ("pt" | "en" | "es")[];
 }) {
   const errors = checkPages([page], blocks, active).filter((issue) => issue.level === "error");
+  const state = useSiteState("page", page.key, page.published);
   return (
     <li className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5">
       <div className="flex flex-wrap items-center gap-2">
@@ -157,16 +161,8 @@ function CustomPageCard({
         <h3 className="font-display text-xl text-foreground">{page.title?.pt || page.slug}</h3>
         <span className="text-sm text-muted-foreground">/{page.slug}</span>
       </div>
-      <p className="text-sm">
-        {page.published ? (
-          <span className="rounded-full bg-cacto px-2 py-0.5 text-xs font-medium text-areia">
-            No site
-          </span>
-        ) : (
-          <span className="rounded-full bg-areia-escura px-2 py-0.5 text-xs font-medium text-foreground">
-            Fora do site
-          </span>
-        )}
+      <p>
+        <SiteStateBadge state={state} />
       </p>
       <p className="text-sm text-foreground">
         {blocks.length === 1 ? "1 bloco" : `${blocks.length} blocos`}

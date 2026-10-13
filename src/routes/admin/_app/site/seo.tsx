@@ -4,6 +4,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { EmptyState } from "@/components/admin/empty-state";
+import { LoaderError } from "@/components/cms/loader-error";
 import { PageHeader } from "@/components/admin/page-header";
 import { PageSkeleton } from "@/components/admin/skeletons";
 import { ImagePickField } from "@/components/cms/image-pick-field";
@@ -54,7 +55,7 @@ function SiteSeoPage() {
         actions={<PublishButton />}
       />
       {!result.ok ? (
-        <EmptyState title="Não foi possível carregar o SEO" description={result.message} />
+        <LoaderError title="Não foi possível carregar o SEO" message={result.message} />
       ) : (
         <SeoForm
           key={result.settings.seo_defaults.version}
@@ -74,6 +75,7 @@ function SiteSeoPage() {
                 key={`${page.key}-${page.version}`}
                 page={page}
                 defaults={result.settings.seo_defaults.value}
+                siteUrl={result.settings.contacts.value.siteUrl}
                 active={result.settings.languages.value.active}
                 canEdit={can(auth, "site.settings")}
               />
@@ -118,6 +120,7 @@ function SeoForm({
         title="Título e descrição"
         description="Valores usados por todas as páginas do site enquanto elas não tiverem valores próprios."
         canEdit={canEdit}
+        languages={active}
       >
         <TranslatableField
           id="title"
@@ -173,10 +176,15 @@ function SearchPreview({
   seo,
   active,
   siteUrl,
+  path = "",
+  sticky = true,
 }: {
-  seo: SeoSettings;
+  seo: Pick<SeoSettings, "title" | "description">;
   active: Language[];
   siteUrl: string;
+  /** Address of the page, shown after the site (the home has none). */
+  path?: string;
+  sticky?: boolean;
 }) {
   const [lang, setLang] = useState<Language>("pt");
   const title = seo.title[lang] || seo.title.pt;
@@ -184,7 +192,12 @@ function SearchPreview({
   const host = siteUrl.replace(/^https?:\/\//, "").replace(/\/$/, "");
 
   return (
-    <aside className="h-fit space-y-3 rounded-2xl border border-border bg-card p-5 lg:sticky lg:top-20">
+    <aside
+      className={cn(
+        "h-fit space-y-3 rounded-2xl border border-border bg-card p-5",
+        sticky ? "lg:sticky lg:top-20" : "",
+      )}
+    >
       <h2 className="font-display text-lg text-foreground">Pré-visualização</h2>
       <div role="group" aria-label="Idioma da pré-visualização" className="flex flex-wrap gap-1">
         {active.map((item) => (
@@ -205,7 +218,10 @@ function SearchPreview({
         ))}
       </div>
       <div className="space-y-1 rounded-xl border border-border bg-background p-4">
-        <p className="truncate text-xs text-muted-foreground">{host || "memoriaprint.pt"}</p>
+        <p className="truncate text-xs text-muted-foreground">
+          {host || "memoriaprint.pt"}
+          {path}
+        </p>
         <p className="line-clamp-2 text-lg leading-snug text-azul">{title || "Sem título"}</p>
         <p className="line-clamp-3 text-sm text-muted-foreground">
           {description || "Sem descrição."}
@@ -223,11 +239,13 @@ function PageSeoForm({
   page,
   defaults,
   active,
+  siteUrl,
   canEdit,
 }: {
   page: SitePage & { key: SitePageKey };
   defaults: SeoSettings;
   active: Language[];
+  siteUrl: string;
   canEdit: boolean;
 }) {
   const form = useCmsForm({
@@ -239,37 +257,64 @@ function PageSeoForm({
   const change = (field: "title" | "description") => (lang: Language, text: string) =>
     form.update({ [field]: { ...form.value[field], [lang]: text } });
 
+  // Empty texts use the general ones, so the preview shows what the search engine would.
+  const merged = {
+    title: {
+      pt: form.value.title.pt || defaults.title.pt,
+      en: form.value.title.en || defaults.title.en,
+      es: form.value.title.es || defaults.title.es,
+    },
+    description: {
+      pt: form.value.description.pt || defaults.description.pt,
+      en: form.value.description.en || defaults.description.en,
+      es: form.value.description.es || defaults.description.es,
+    },
+  };
+
   return (
-    <SettingFormCard
-      form={form}
-      icon={FileSearch}
-      title={`Página «${pageLabels[page.key]}» (${pagePaths[page.key]})`}
-      description="Em branco: usa o título e a descrição gerais acima."
-      canEdit={canEdit}
+    <div
+      id={`seo-${page.key}`}
+      className="grid scroll-mt-20 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]"
     >
-      <TranslatableField
-        id={`${page.key}-title`}
-        label="Título"
-        maxLength={70}
-        value={form.value.title}
-        placeholders={defaults.title}
-        onChange={change("title")}
-        activeLanguages={active}
-        errors={translatableErrors(form.errors, "title")}
-        disabled={disabled}
+      <SettingFormCard
+        form={form}
+        icon={FileSearch}
+        title={`Página «${pageLabels[page.key]}» (${pagePaths[page.key]})`}
+        description="Em branco: usa o título e a descrição gerais acima."
+        canEdit={canEdit}
+        languages={active}
+      >
+        <TranslatableField
+          id={`${page.key}-title`}
+          label="Título"
+          maxLength={70}
+          value={form.value.title}
+          placeholders={defaults.title}
+          onChange={change("title")}
+          activeLanguages={active}
+          errors={translatableErrors(form.errors, "title")}
+          disabled={disabled}
+        />
+        <TranslatableField
+          id={`${page.key}-description`}
+          label="Descrição"
+          rows={2}
+          maxLength={160}
+          value={form.value.description}
+          placeholders={defaults.description}
+          onChange={change("description")}
+          activeLanguages={active}
+          errors={translatableErrors(form.errors, "description")}
+          disabled={disabled}
+        />
+      </SettingFormCard>
+      <SearchPreview
+        seo={merged}
+        active={active}
+        siteUrl={siteUrl}
+        path={page.key === "home" ? "" : pagePaths[page.key]}
+        sticky={false}
       />
-      <TranslatableField
-        id={`${page.key}-description`}
-        label="Descrição"
-        rows={2}
-        maxLength={160}
-        value={form.value.description}
-        placeholders={defaults.description}
-        onChange={change("description")}
-        activeLanguages={active}
-        errors={translatableErrors(form.errors, "description")}
-        disabled={disabled}
-      />
-    </SettingFormCard>
+    </div>
   );
 }

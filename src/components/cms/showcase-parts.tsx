@@ -1,8 +1,11 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowDown, ArrowUp, Pencil, Star } from "lucide-react";
 
+import { SiteStateBadge, useSiteState } from "@/components/cms/site-state-badge";
+import { WhyDisabled } from "@/components/admin/why-disabled";
 import { MediaThumb } from "@/components/media/media-thumb";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useServerAction } from "@/hooks/use-server-action";
@@ -35,41 +38,38 @@ export function AccentDot({ accent, className }: { accent: Accent; className?: s
 }
 
 /**
- * Where an item stands on the site, always in words (not only colour): on/off the site, leaving
- * at the next publication (no longer active in the ERP), incomplete (with what is missing).
+ * Where an item stands on the site, always in words (not only colour), with the state words
+ * every screen shares: off the site, entering at the next publication, on the air, or leaving at
+ * the next one. Incomplete items say what is missing.
  */
 export function ListingStatus({
+  kind,
+  id,
   published,
   active,
   missing,
   featured,
 }: {
+  kind: ListingKind;
+  id: string;
+  /** Marked for the site. */
   published: boolean;
   /** Active in the ERP. */
   active: boolean;
   missing: string[];
   featured: boolean;
 }) {
+  const state = useSiteState(kind, id, published, active);
   return (
     <div className="flex flex-wrap items-center gap-1.5 text-xs">
-      {!published ? (
-        <span className="rounded-full bg-areia-escura px-2 py-0.5 text-muted-foreground">
-          Fora do site
-        </span>
-      ) : !active ? (
-        <span className="rounded-full bg-argila/15 px-2 py-0.5 text-argila">
-          Sai na próxima publicação
-        </span>
-      ) : (
-        <span className="rounded-full bg-cacto px-2 py-0.5 text-primary-foreground">No site</span>
-      )}
+      <SiteStateBadge state={state} />
       {published && active && missing.length > 0 ? (
         <span className="rounded-full border border-destructive/40 px-2 py-0.5 text-destructive">
           Incompleto: falta {missing.map(missingLabel).join(", ")}
         </span>
       ) : null}
       {featured ? (
-        <span className="inline-flex items-center gap-1 rounded-full bg-amarelo/15 px-2 py-0.5 text-argila">
+        <span className="inline-flex items-center gap-1 rounded-full bg-amarelo/15 px-2 py-0.5 text-tinta">
           <Star className="size-3" aria-hidden />
           Destaque
         </span>
@@ -103,28 +103,24 @@ export function PublishedSwitch({
 
   return (
     <div className="flex min-h-11 items-center gap-2">
-      <Switch
-        id={switchId}
-        checked={published}
-        disabled={busy || blocked}
-        aria-describedby={blocked ? `${switchId}-why` : undefined}
-        onCheckedChange={(next) =>
-          void run(() => setListingPublished({ data: { kind, id, published: next } }), {
-            success: next
-              ? `«${name}» entra no site na próxima publicação.`
-              : `«${name}» sai do site na próxima publicação.`,
-            after: onChanged,
-          })
-        }
-      />
+      <WhyDisabled reason={blocked ? "Só itens ativos no ERP podem entrar no site." : null}>
+        <Switch
+          id={switchId}
+          checked={published}
+          disabled={busy || blocked}
+          onCheckedChange={(next) =>
+            void run(() => setListingPublished({ data: { kind, id, published: next } }), {
+              success: next
+                ? `«${name}» entra no site na próxima publicação.`
+                : `«${name}» sai do site na próxima publicação.`,
+              after: onChanged,
+            })
+          }
+        />
+      </WhyDisabled>
       <Label htmlFor={switchId} className="text-xs font-normal text-muted-foreground">
-        No site
+        Marcar para o site
       </Label>
-      {blocked ? (
-        <span id={`${switchId}-why`} className="sr-only">
-          Só itens ativos no ERP podem entrar no site.
-        </span>
-      ) : null}
     </div>
   );
 }
@@ -175,15 +171,25 @@ export function ShowcaseProductItem({
   onChanged,
   showCollection = true,
   order,
+  select,
 }: {
   row: ShowcaseProductRow;
   onChanged: () => void | Promise<void>;
   showCollection?: boolean;
   order?: React.ReactNode;
+  /** Makes the row selectable (for actions on several products). */
+  select?: { checked: boolean; onChange: (checked: boolean) => void };
 }) {
   const title = row.title.pt || row.name;
   return (
     <li className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card p-3">
+      {select ? (
+        <Checkbox
+          checked={select.checked}
+          onCheckedChange={(checked) => select.onChange(checked === true)}
+          aria-label={`Selecionar ${title}`}
+        />
+      ) : null}
       <MediaThumb url={row.imageUrl} alt="" className="size-16 shrink-0 rounded-xl" />
       <div className="min-w-0 flex-1 basis-56 space-y-1">
         <p className="truncate font-medium text-foreground">
@@ -200,6 +206,8 @@ export function ShowcaseProductItem({
             : ""}
         </p>
         <ListingStatus
+          kind="product"
+          id={row.id}
           published={row.published}
           active={row.status === "active"}
           missing={row.missing}

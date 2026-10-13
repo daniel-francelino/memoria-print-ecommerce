@@ -10,6 +10,7 @@ import {
   saveCollectionListingSchema,
   saveProductListingSchema,
   setListingPublishedSchema,
+  setListingsPublishedSchema,
   showcaseItemSchema,
 } from "./schemas";
 import type { ShowcaseCollection, ShowcaseProduct, ShowcaseProductRow } from "./types";
@@ -252,6 +253,31 @@ export const setListingPublished = createServerFn({ method: "POST" })
     });
     if (error) return fail(error, "Não foi possível alterar a vitrine.");
     return { ok: true };
+  });
+
+/**
+ * Marks or unmarks several items at once. Each one goes through the same rule as a single switch
+ * (only active items can be marked); the ones that cannot are skipped and counted.
+ */
+export const setListingsPublished = createServerFn({ method: "POST" })
+  .validator(setListingsPublishedSchema)
+  .handler(async ({ data }): Promise<Result<{ changed: number; skipped: number }>> => {
+    const caller = await requireActionServer("site.catalog");
+    if (!caller) return denied;
+
+    let changed = 0;
+    let skipped = 0;
+    for (const itemId of data.ids) {
+      const { error } = await caller.supabase.rpc("site_set_listing_published", {
+        p_kind: data.kind,
+        p_id: itemId,
+        p_published: data.published,
+      });
+      if (!error) changed += 1;
+      else if (error.message.includes("listing_not_eligible")) skipped += 1;
+      else return fail(error, "Não foi possível alterar a vitrine.");
+    }
+    return { ok: true, changed, skipped };
   });
 
 export const saveCollectionListing = createServerFn({ method: "POST" })

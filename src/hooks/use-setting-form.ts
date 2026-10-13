@@ -45,6 +45,13 @@ export function useCmsForm<V extends object, Parsed>({
 
   const update = (patch: Partial<V>) => setValue((current) => ({ ...current, ...patch }));
 
+  /** Throws away what was typed and goes back to what is saved. */
+  function discard() {
+    setValue(initial);
+    setErrors({});
+    setError(null);
+  }
+
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (busy) return;
@@ -76,7 +83,7 @@ export function useCmsForm<V extends object, Parsed>({
     }
   }
 
-  return { formRef, value, update, setValue, errors, error, busy, dirty, submit };
+  return { formRef, value, update, setValue, errors, error, busy, dirty, submit, discard };
 }
 
 /** Form of one settings group, saved with the group's version. */

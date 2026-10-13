@@ -48,7 +48,9 @@ function ItemBadge({ badge, counters }: { badge: NavBadge | undefined; counters:
   if (count === 0) return null;
   return (
     <SidebarMenuBadge className="bg-primary text-primary-foreground">
-      <span className="sr-only">{count} por analisar: </span>
+      <span className="sr-only">
+        {count} {badge === "newRequests" ? "novos: " : "por analisar: "}
+      </span>
       {count}
     </SidebarMenuBadge>
   );

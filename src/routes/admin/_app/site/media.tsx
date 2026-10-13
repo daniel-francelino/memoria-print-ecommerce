@@ -1,16 +1,19 @@
 import { useQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
-import { ExternalLink, ImageOff, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { ExternalLink, ImageOff, Search, SearchX, Trash2 } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { EmptyState } from "@/components/admin/empty-state";
 import { PageHeader } from "@/components/admin/page-header";
+import { PaginationBar } from "@/components/admin/pagination-bar";
 import { ListSkeleton } from "@/components/admin/skeletons";
 import { PublishButton } from "@/components/cms/publish-dialog";
 import { MediaThumb } from "@/components/media/media-thumb";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useServerAction } from "@/hooks/use-server-action";
 import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
@@ -19,8 +22,36 @@ import { formatDateTime } from "@/lib/format";
 import { listSiteMedia, revokeSiteMedia } from "@/lib/site/media.functions";
 import type { SiteMediaItem } from "@/lib/site/types";
 
+const PAGE_SIZE = 20;
+const FILTERS = ["all", "live", "next", "unused"] as const;
+type Filter = (typeof FILTERS)[number];
+const filterLabels: Record<Filter, string> = {
+  all: "Todas",
+  live: "No ar",
+  next: "Entram na próxima publicação",
+  unused: "Sem uso",
+};
+
+type Search = {
+  q?: string | undefined;
+  state?: Exclude<Filter, "all"> | undefined;
+  page?: number | undefined;
+};
+
 export const Route = createFileRoute("/admin/_app/site/media")({
   head: adminHead("Imagens do site"),
+  validateSearch: (search: Record<string, unknown>): Search => {
+    const page = Number(search["page"]);
+    const state = FILTERS.find((item) => item !== "all" && item === search["state"]);
+    return {
+      q:
+        typeof search["q"] === "string" && search["q"].trim()
+          ? search["q"].trim().slice(0, 80)
+          : undefined,
+      state: state === "all" ? undefined : state,
+      page: Number.isInteger(page) && page > 1 ? page : undefined,
+    };
+  },
   beforeLoad: ({ context }) => requireAction(context, "site.view"),
   component: SiteMediaPage,
 });
@@ -28,20 +59,46 @@ export const Route = createFileRoute("/admin/_app/site/media")({
 /** Where an image stands, in words. */
 function statusOf(item: SiteMediaItem) {
   if (item.status === "pending")
-    return { label: "Fica pública na próxima publicação", tone: "bg-amarelo/15 text-argila" };
+    return { label: "Entra na próxima publicação", tone: "border border-azul text-azul" };
   if (item.status === "revoked")
     return { label: "Retirada do espaço público", tone: "bg-areia-escura text-muted-foreground" };
-  if (item.inLatest) return { label: "No site", tone: "bg-cacto text-primary-foreground" };
+  if (item.inLatest) return { label: "No ar", tone: "bg-cacto text-primary-foreground" };
   if (item.inDraft)
-    return { label: "Pública · na próxima publicação", tone: "bg-azul/10 text-azul" };
-  return { label: "Pública · sem uso", tone: "bg-argila/15 text-argila" };
+    return { label: "Entra na próxima publicação", tone: "border border-azul text-azul" };
+  return { label: "Pública · sem uso", tone: "bg-argila/15 text-terracota-escura" };
+}
+
+/** The filter an image belongs to (see statusOf for the words). */
+function filterOf(item: SiteMediaItem): Exclude<Filter, "all"> | null {
+  if (item.status === "revoked") return null;
+  if (item.status === "pending" || (!item.inLatest && item.inDraft)) return "next";
+  if (item.inLatest) return "live";
+  return "unused";
 }
 
 function SiteMediaPage() {
   const { auth } = Route.useRouteContext();
   const canRetire = can(auth, "media.publish");
   const { busy, run } = useServerAction();
+  const search = Route.useSearch();
+  const navigate = useNavigate({ from: Route.fullPath });
+  const [text, setText] = useState(search.q ?? "");
+  const debounced = useDebouncedValue(text.trim(), 300);
+  const filter: Filter = search.state ?? "all";
+  const page = search.page ?? 1;
   const [retiring, setRetiring] = useState<SiteMediaItem | null>(null);
+
+  // A new search always starts on page 1.
+  useEffect(() => {
+    if ((search.q ?? "") !== debounced) {
+      void navigate({
+        search: (current) => ({ ...current, q: debounced || undefined, page: undefined }),
+        replace: true,
+      });
+    }
+    // Only the debounced text drives the address.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [debounced]);
   const { data, isLoading, isFetching, refetch } = useQuery({
     queryKey: ["site-media"],
     queryFn: () => listSiteMedia(),
@@ -50,6 +107,18 @@ function SiteMediaPage() {
   const unused = data?.ok
     ? data.items.filter((item) => item.status === "active" && !item.inDraft && !item.inLatest)
     : [];
+
+  // The list comes whole (the images the site uses are few); it is filtered and paged here.
+  const filtered = useMemo(() => {
+    if (!data?.ok) return [];
+    const needle = (search.q ?? "").toLowerCase();
+    return data.items.filter(
+      (item) =>
+        (filter === "all" || filterOf(item) === filter) &&
+        (!needle || item.title.toLowerCase().includes(needle)),
+    );
+  }, [data, filter, search.q]);
+  const visible = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   async function retire(item: SiteMediaItem) {
     return run(() => revokeSiteMedia({ data: { versionId: item.versionId } }), {
@@ -70,13 +139,15 @@ function SiteMediaPage() {
         actions={<PublishButton />}
       />
 
-      <div className="rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground">
-        As imagens escolhidas no site (vitrine, blocos, imagem de compartilhamento) só se tornam
-        públicas ao publicar: o servidor copia as duas versões para a web (até 400 e 1600 px, sem
-        dados de localização) para um espaço público separado, com um nome que muda sempre que a
-        imagem muda. Uma imagem que não é mais usada pode ser retirada; quem já a baixou continua
-        com ela.
-      </div>
+      <details className="rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground">
+        <summary className="cursor-pointer font-medium text-foreground">Como funciona</summary>
+        <p className="mt-2">
+          As imagens escolhidas no site (vitrine, blocos, imagem de compartilhamento) só ficam
+          visíveis para o público ao publicar. Cada uma ganha uma cópia leve para a web, sem dados
+          de localização. O original fica sempre privado na biblioteca. Uma imagem que já não é
+          usada pode ser retirada; quem a baixou antes continua com ela.
+        </p>
+      </details>
 
       {isLoading ? (
         <ListSkeleton rows={4} height="h-20" />
@@ -94,6 +165,46 @@ function SiteMediaPage() {
         />
       ) : (
         <>
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="relative w-full sm:max-w-xs">
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                aria-hidden
+              />
+              <Input
+                type="search"
+                aria-label="Pesquisar imagens"
+                placeholder="Nome da imagem"
+                className="h-11 pl-9 md:h-10"
+                value={text}
+                onChange={(event) => setText(event.target.value)}
+              />
+            </div>
+            <div role="group" aria-label="Filtrar por estado" className="flex flex-wrap gap-2">
+              {FILTERS.map((item) => (
+                <Button
+                  key={item}
+                  type="button"
+                  size="sm"
+                  variant={filter === item ? "default" : "outline"}
+                  className="min-h-10 rounded-full"
+                  aria-pressed={filter === item}
+                  onClick={() =>
+                    void navigate({
+                      search: (current) => ({
+                        ...current,
+                        state: item === "all" ? undefined : item,
+                        page: undefined,
+                      }),
+                      replace: true,
+                    })
+                  }
+                >
+                  {filterLabels[item]}
+                </Button>
+              ))}
+            </div>
+          </div>
           {unused.length > 0 && canRetire ? (
             <p className="text-sm text-muted-foreground">
               {unused.length === 1
@@ -102,7 +213,7 @@ function SiteMediaPage() {
             </p>
           ) : null}
           <ul className="space-y-3" aria-busy={isFetching}>
-            {data.items.map((item) => {
+            {visible.map((item) => {
               const status = statusOf(item);
               const retirable = item.status === "active" && !item.inDraft && !item.inLatest;
               return (
@@ -155,6 +266,35 @@ function SiteMediaPage() {
               );
             })}
           </ul>
+          {filtered.length === 0 ? (
+            <EmptyState
+              icon={SearchX}
+              title="Nenhuma imagem encontrada"
+              description="Nenhuma imagem corresponde à pesquisa e ao filtro."
+              action={
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setText("");
+                    void navigate({ search: {}, replace: true });
+                  }}
+                >
+                  Limpar filtros
+                </Button>
+              }
+            />
+          ) : (
+            <PaginationBar
+              page={page}
+              pageSize={PAGE_SIZE}
+              total={filtered.length}
+              onPageChange={(next) =>
+                void navigate({
+                  search: (current) => ({ ...current, page: next > 1 ? next : undefined }),
+                })
+              }
+            />
+          )}
         </>
       )}
 

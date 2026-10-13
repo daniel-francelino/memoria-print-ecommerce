@@ -9,6 +9,7 @@ import { FileQuestion, TriangleAlert } from "lucide-react";
 import { useRouterState } from "@tanstack/react-router";
 
 import { AppSidebar } from "@/components/admin/app-sidebar";
+import { inSiteSpace } from "@/components/admin/nav-config";
 import { SpaceSwitcher } from "@/components/admin/space-switcher";
 import { PwaInstallBanner } from "@/components/admin/pwa-install-banner";
 import { EmptyState } from "@/components/admin/empty-state";
@@ -24,6 +25,7 @@ import { adminHead } from "@/lib/auth/head";
 import { blockedDestination } from "@/lib/auth/redirect";
 import { getAuthState } from "@/lib/auth/session.functions";
 import { getPendingCount } from "@/lib/auth/users.functions";
+import { countCustomRequests } from "@/lib/site/requests.functions";
 import { useSessionWatch } from "@/lib/auth/use-session-watch";
 
 /** Protected layout: only approved accounts with a role get in. */
@@ -43,9 +45,17 @@ export const Route = createFileRoute("/admin/_app")({
   },
   // The count of access requests only changes when someone decides one, which refreshes it.
   staleTime: 30_000,
-  loader: async ({ context }) => ({
-    pending: can(context.auth, "users.approve") ? await getPendingCount() : 0,
-  }),
+  loader: async ({ context }) => {
+    const [pending, requests] = await Promise.all([
+      can(context.auth, "users.approve") ? getPendingCount() : 0,
+      // Custom requests waiting for an answer, to show on the Site menu.
+      can(context.auth, "site.requests") ? countCustomRequests().catch(() => null) : null,
+    ]);
+    return {
+      pending,
+      newRequests: requests?.ok ? (requests.counts.new ?? 0) : 0,
+    };
+  },
   notFoundComponent: AdminNotFound,
   errorComponent: AdminError,
   component: AdminLayout,
@@ -53,12 +63,13 @@ export const Route = createFileRoute("/admin/_app")({
 
 function AdminLayout() {
   const { auth } = Route.useRouteContext();
-  const { pending } = Route.useLoaderData();
+  const { pending, newRequests } = Route.useLoaderData();
   useSessionWatch();
   // The point of sale is a full-screen space: no sidebar or top bar, only its own header. The site
   // preview is full screen too: it shows the public site, not the backoffice. The shell follows the
   // routes that are on screen, not the address: while the next screen loads the address already
   // changed but the old page is still there, and switching the shell early flashed it broken.
+  const inSite = useRouterState({ select: (state) => inSiteSpace(state.location.pathname) });
   const fullScreen = useRouterState({
     select: (state) =>
       state.matches.some(
@@ -88,7 +99,7 @@ function AdminLayout() {
           Saltar para o conteúdo
         </a>
 
-        <AppSidebar auth={auth} counters={{ pendingUsers: pending }} />
+        <AppSidebar auth={auth} counters={{ pendingUsers: pending, newRequests }} />
 
         <SidebarInset>
           <header className="sticky top-0 z-10 flex h-[calc(3.5rem+env(safe-area-inset-top))] items-center gap-2 border-b border-border bg-background/95 px-4 pt-[env(safe-area-inset-top)] backdrop-blur pointer-coarse:h-[calc(4rem+env(safe-area-inset-top))]">
@@ -102,6 +113,7 @@ function AdminLayout() {
           <main
             id="main-content"
             tabIndex={-1}
+            data-space={inSite ? "site" : undefined}
             className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] outline-none sm:px-6 sm:py-8"
           >
             <Outlet />

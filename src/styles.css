@@ -125,6 +125,15 @@
   --sidebar-ring: var(--terracota);
 }
 
+/*
+ * Espaço «Site» do backoffice: texto auxiliar um tom mais escuro que o tinta-suave, para chegar a
+ * 4,5:1 sobre areia e cartão (tinta-suave não é uma das seis cores oficiais; o site público
+ * continua a usá-lo diretamente).
+ */
+[data-space="site"] {
+  --muted-foreground: #7a5c42;
+}
+
 @layer base {
   * {
     border-color: var(--color-border);

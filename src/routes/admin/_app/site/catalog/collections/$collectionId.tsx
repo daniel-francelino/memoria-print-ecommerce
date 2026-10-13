@@ -4,6 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { EmptyState } from "@/components/admin/empty-state";
+import { LoaderError } from "@/components/cms/loader-error";
 import { PageHeader } from "@/components/admin/page-header";
 import { PageSkeleton } from "@/components/admin/skeletons";
 import { ImageChoices } from "@/components/cms/image-choices";
@@ -88,7 +89,7 @@ function CollectionShowcasePage() {
             { label: "Coleção" },
           ]}
         />
-        <EmptyState title="Não foi possível abrir a coleção" description={result.message} />
+        <LoaderError title="Não foi possível abrir a coleção" message={result.message} />
       </div>
     );
   }
@@ -150,13 +151,15 @@ function ErpSummary({ collection }: { collection: ShowcaseCollection }) {
         </div>
       </dl>
       <ListingStatus
+        kind="collection"
+        id={collection.id}
         published={collection.published}
         active={collection.status === "active"}
         missing={collection.missing}
         featured={collection.featured}
       />
       {collection.status !== "active" ? (
-        <p className="text-sm text-argila">
+        <p className="text-sm text-terracota-escura">
           Esta coleção não está ativa no ERP: só pode sair do site, não entrar.
         </p>
       ) : null}
@@ -206,6 +209,7 @@ function CollectionForm({
       title="No site"
       description="Textos e aparência da coleção no site, por idioma."
       canEdit
+      languages={active}
     >
       <div className="flex flex-wrap gap-x-8 gap-y-2">
         <div className="flex min-h-11 items-center gap-3">
@@ -216,7 +220,7 @@ function CollectionForm({
             onCheckedChange={(published) => form.update({ published })}
           />
           <Label htmlFor="published" className="font-normal">
-            Mostrar no site
+            Marcar para o site
           </Label>
         </div>
         <div className="flex min-h-11 items-center gap-3">

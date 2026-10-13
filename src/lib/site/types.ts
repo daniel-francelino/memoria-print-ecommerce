@@ -486,3 +486,22 @@ export type SiteCustomRequest = {
   handledByName: string | null;
   version: number;
 };
+
+// States on the site ------------------------------------------------------------------------------
+
+/**
+ * Where an item stands, the same words everywhere (docs/site-ux-audit.md, 5):
+ * `off` not marked · `marked` enters at the next publication · `live` in the release the site
+ * shows · `leaving` live, but it leaves at the next publication.
+ */
+export type SiteState = "off" | "marked" | "live" | "leaving";
+
+/** The items in the release the site shows now, by kind (ids; pages by key). */
+export type LiveIds = {
+  collection: string[];
+  product: string[];
+  fair: string[];
+  page: string[];
+};
+
+export const emptyLiveIds = (): LiveIds => ({ collection: [], product: [], fair: [], page: [] });

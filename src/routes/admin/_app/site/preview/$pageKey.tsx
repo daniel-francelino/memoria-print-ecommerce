@@ -4,6 +4,7 @@ import { Eye } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { EmptyState } from "@/components/admin/empty-state";
+import { LoaderError } from "@/components/cms/loader-error";
 import { SitePreview } from "@/components/cms/site-preview";
 import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
@@ -91,9 +92,9 @@ function PreviewPage() {
   if (!result.ok || !settings.ok) {
     return (
       <div className="p-6">
-        <EmptyState
+        <LoaderError
           title="Não foi possível carregar a pré-visualização"
-          description={!result.ok ? result.message : !settings.ok ? settings.message : ""}
+          message={!result.ok ? result.message : !settings.ok ? settings.message : ""}
         />
       </div>
     );

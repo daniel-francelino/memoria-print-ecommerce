@@ -234,6 +234,12 @@ export const setListingPublishedSchema = z.object({
   published: z.boolean(),
 });
 
+export const setListingsPublishedSchema = z.object({
+  kind: listingKindSchema,
+  ids: z.array(id).min(1).max(100),
+  published: z.boolean(),
+});
+
 export const reorderListingsSchema = z.object({
   kind: listingKindSchema,
   ids: z.array(id).min(1).max(500),
@@ -381,6 +387,7 @@ export const saveFairListingSchema = z.object({
 
 export const listRequestsSchema = z.object({
   status: z.enum(REQUEST_STATUSES).optional(),
+  search: z.string().trim().max(80).optional(),
   page: z.number().int().min(1).default(1),
   pageSize: z.number().int().min(1).max(50).default(20),
 });

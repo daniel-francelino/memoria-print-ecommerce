@@ -3,12 +3,14 @@ import { Copy, FileCode2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { EmptyState } from "@/components/admin/empty-state";
+import { LoaderError } from "@/components/cms/loader-error";
 import { PageHeader } from "@/components/admin/page-header";
 import { PageSkeleton } from "@/components/admin/skeletons";
 import { PublishButton } from "@/components/cms/publish-dialog";
 import { Button } from "@/components/ui/button";
 import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
+import { SITE_INTEGRATION_PENDING } from "@/lib/site/integration";
 import { getSeoFilesPreview } from "@/lib/site/redirects.functions";
 
 export const Route = createFileRoute("/admin/_app/site/sitemap")({
@@ -56,13 +58,15 @@ function SitemapPage() {
         breadcrumbs={[{ label: "Site", to: "/admin/site" }, { label: "Sitemap e robots" }]}
         actions={<PublishButton />}
       />
-      <p className="rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground">
-        Estes arquivos passam a ser servidos em /sitemap.xml e /robots.txt quando o site for ligado
-        ao CMS. Até lá, ficam aqui para conferir. O idioma ainda não faz parte do endereço, por isso
-        cada página tem uma só entrada.
-      </p>
+      {SITE_INTEGRATION_PENDING ? (
+        <p className="rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground">
+          Estes arquivos passam a ser servidos em /sitemap.xml e /robots.txt quando o site for
+          ligado ao CMS. Até lá, ficam aqui para conferir. O idioma ainda não faz parte do endereço,
+          por isso cada página tem uma só entrada.
+        </p>
+      ) : null}
       {!result.ok ? (
-        <EmptyState title="Não foi possível gerar os arquivos" description={result.message} />
+        <LoaderError title="Não foi possível gerar os arquivos" message={result.message} />
       ) : !result.files ? (
         <EmptyState
           icon={FileCode2}

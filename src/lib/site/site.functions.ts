@@ -18,8 +18,10 @@ import {
   SETTING_KEYS,
   missingLabel,
   type ChangeKey,
+  emptyLiveIds,
   type Language,
   type ListingKind,
+  type LiveIds,
   type SettingKey,
   type SiteIssue,
   type SiteOverview,
@@ -267,38 +269,45 @@ export const cancelScheduledRelease = createServerFn({ method: "POST" })
 
 export const listSiteReleases = createServerFn({ method: "GET" })
   .validator(listReleasesSchema)
-  .handler(async ({ data }): Promise<Result<Page<SiteRelease>>> => {
-    const caller = await requireActionServer("site.view");
-    if (!caller) return denied;
+  .handler(
+    async ({ data }): Promise<Result<Page<SiteRelease> & { scheduledId: string | null }>> => {
+      const caller = await requireActionServer("site.view");
+      if (!caller) return denied;
 
-    const [from] = rangeOf(data.page, data.pageSize);
-    const { data: rows, error } = await caller.supabase.rpc("site_releases_list", {
-      p_limit: data.pageSize,
-      p_offset: from,
-    });
-    if (error) return fail(error, "Não foi possível carregar as publicações.");
+      const [from] = rangeOf(data.page, data.pageSize);
+      // The scheduled release is asked apart: it may sit on another page than the one shown.
+      const [listed, schedule] = await Promise.all([
+        caller.supabase.rpc("site_releases_list", { p_limit: data.pageSize, p_offset: from }),
+        caller.supabase.rpc("site_schedule"),
+      ]);
+      const { data: rows, error } = listed;
+      if (error) return fail(error, "Não foi possível carregar as publicações.");
+      if (schedule.error) return fail(schedule.error, "Não foi possível carregar as publicações.");
+      const scheduledRow = ((schedule.data ?? []) as Record<string, unknown>[])[0];
 
-    const list = (rows ?? []) as Record<string, unknown>[];
-    return {
-      ok: true,
-      total: num(list[0]?.["total"]),
-      rows: list.map((row) => ({
-        id: row["id"] as string,
-        number: num(row["number"]),
-        changed: toChangeKeys(row["changed"]),
-        note: (row["note"] as string | null) ?? null,
-        publishedAt: row["published_at"] as string,
-        publishedByName: (row["published_by_name"] as string | null) ?? null,
-        sourceNumber:
-          row["source_number"] === null || row["source_number"] === undefined
-            ? null
-            : num(row["source_number"]),
-        liveFrom: (row["live_from"] as string | null) ?? (row["published_at"] as string),
-        cancelledAt: (row["cancelled_at"] as string | null) ?? null,
-        isLive: Boolean(row["is_live"]),
-      })),
-    };
-  });
+      const list = (rows ?? []) as Record<string, unknown>[];
+      return {
+        ok: true,
+        total: num(list[0]?.["total"]),
+        rows: list.map((row) => ({
+          id: row["id"] as string,
+          number: num(row["number"]),
+          changed: toChangeKeys(row["changed"]),
+          note: (row["note"] as string | null) ?? null,
+          publishedAt: row["published_at"] as string,
+          publishedByName: (row["published_by_name"] as string | null) ?? null,
+          sourceNumber:
+            row["source_number"] === null || row["source_number"] === undefined
+              ? null
+              : num(row["source_number"]),
+          liveFrom: (row["live_from"] as string | null) ?? (row["published_at"] as string),
+          cancelledAt: (row["cancelled_at"] as string | null) ?? null,
+          isLive: Boolean(row["is_live"]),
+        })),
+        scheduledId: scheduledRow ? (scheduledRow["id"] as string) : null,
+      };
+    },
+  );
 
 /** Publishes an earlier release again (as a new one) and brings the working copy back to it. */
 export const revertSiteRelease = createServerFn({ method: "POST" })
@@ -318,3 +327,41 @@ export const revertSiteRelease = createServerFn({ method: "POST" })
     if (error) return fail(error, "Não foi possível reverter.");
     return { ok: true, number: num(number) };
   });
+
+/**
+ * The items in the release the site shows now, to tell «No ar» from «marked for the next
+ * publication». Without the database function (not migrated yet) the answer is `null` and the
+ * screens fall back to «marked».
+ */
+export const getLiveIds = createServerFn({ method: "GET" }).handler(
+  async (): Promise<Result<{ live: LiveIds | null }>> => {
+    const caller = await requireActionServer("site.view");
+    if (!caller) return denied;
+
+    const { data, error } = await caller.supabase.rpc("site_live_ids");
+    if (error) return { ok: true, live: null };
+
+    const live = emptyLiveIds();
+    for (const row of (data ?? []) as { kind: keyof LiveIds; id: string | null }[]) {
+      if (row.id && row.kind in live) live[row.kind].push(row.id);
+    }
+    return { ok: true, live };
+  },
+);
+
+/** How many groups of content differ from the latest release, cheap enough for every page header. */
+export const getPendingSiteChanges = createServerFn({ method: "GET" }).handler(
+  async (): Promise<Result<{ pending: number; neverPublished: boolean }>> => {
+    const caller = await requireActionServer("site.view");
+    if (!caller) return denied;
+
+    const { data, error } = await caller.supabase.rpc("site_overview");
+    if (error) return fail(error, "Não foi possível carregar o estado do site.");
+    const row = ((data ?? []) as Record<string, unknown>[])[0];
+    return {
+      ok: true,
+      pending: toChangeKeys(row?.["pending_changes"]).length,
+      neverPublished: !row?.["release_id"],
+    };
+  },
+);

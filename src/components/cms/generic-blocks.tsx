@@ -46,7 +46,7 @@ function Picture({ url, alt, className }: { url: string | null; alt: string; cla
 function Heading({ eyebrow, heading }: { eyebrow?: string; heading: string }) {
   return (
     <>
-      {eyebrow ? <p className="font-hand text-2xl text-argila">{eyebrow}</p> : null}
+      {eyebrow ? <p className="font-hand text-2xl text-terracota-escura">{eyebrow}</p> : null}
       {heading ? (
         <h2 className="font-display text-3xl leading-tight font-semibold text-tinta sm:text-4xl">
           {heading}
@@ -199,7 +199,9 @@ function Fairs({
           <ul className="grid gap-4 sm:grid-cols-2">
             {fairs.map((fair) => (
               <li key={fair.id} className="rounded-2xl border border-borda bg-areia-clara p-5">
-                <p className="font-hand text-xl text-argila">{fairDates(fair, language)}</p>
+                <p className="font-hand text-xl text-terracota-escura">
+                  {fairDates(fair, language)}
+                </p>
                 <p className="mt-1 font-display text-xl font-semibold text-tinta">{fair.name}</p>
                 {fair.place ? <p className="mt-1 text-sm text-tinta-suave">{fair.place}</p> : null}
                 {fair.note[language] ? (

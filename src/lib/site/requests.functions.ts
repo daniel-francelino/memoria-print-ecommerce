@@ -34,6 +34,7 @@ export const listCustomRequests = createServerFn({ method: "GET" })
     const [offset] = rangeOf(data.page, data.pageSize);
     const { data: rows, error } = await caller.supabase.rpc("site_custom_requests_page", {
       p_status: data.status ?? null,
+      p_search: data.search ?? null,
       p_limit: data.pageSize,
       p_offset: offset,
     });
@@ -41,6 +42,21 @@ export const listCustomRequests = createServerFn({ method: "GET" })
     const list = (rows ?? []) as Record<string, unknown>[];
     return { ok: true, total: Number(list[0]?.["total"] ?? 0), rows: list.map(toRequest) };
   });
+
+/** How many requests there are in each status, for the filters. */
+export const countCustomRequests = createServerFn({ method: "GET" }).handler(
+  async (): Promise<Result<{ counts: Partial<Record<RequestStatus, number>> }>> => {
+    const caller = await requireActionServer("site.requests");
+    if (!caller) return denied;
+    const { data, error } = await caller.supabase.rpc("site_custom_requests_counts");
+    if (error) return fail(error, "Não foi possível contar os pedidos.");
+    const counts: Partial<Record<RequestStatus, number>> = {};
+    for (const row of (data ?? []) as { status: RequestStatus; total: number }[]) {
+      counts[row.status] = Number(row.total);
+    }
+    return { ok: true, counts };
+  },
+);
 
 export const updateCustomRequest = createServerFn({ method: "POST" })
   .validator(updateRequestSchema)

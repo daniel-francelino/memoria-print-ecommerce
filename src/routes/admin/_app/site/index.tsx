@@ -1,19 +1,35 @@
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CircleCheck, ExternalLink, FileText, Info, Rocket, Search, Settings2 } from "lucide-react";
+import {
+  CircleAlert,
+  CircleCheck,
+  ExternalLink,
+  FileText,
+  Inbox,
+  Info,
+  LayoutGrid,
+  Rocket,
+  Search,
+  Settings2,
+} from "lucide-react";
 import type { ReactNode } from "react";
 
 import { EmptyState } from "@/components/admin/empty-state";
+import { LoaderError } from "@/components/cms/loader-error";
 import { PageHeader } from "@/components/admin/page-header";
 import { PageSkeleton } from "@/components/admin/skeletons";
 import { PublishButton } from "@/components/cms/publish-dialog";
 import { SiteIssues } from "@/components/cms/site-issues";
 import { Button } from "@/components/ui/button";
+import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
 import { formatDateTime } from "@/lib/format";
+import { INTEGRATION_PENDING_NOTE, SITE_INTEGRATION_PENDING } from "@/lib/site/integration";
 import { changeLocation } from "@/lib/site/locations";
+import { listCustomRequests } from "@/lib/site/requests.functions";
 import { getSiteOverview } from "@/lib/site/site.functions";
-import { changeLabels } from "@/lib/site/types";
+import { changeLabels, type SiteOverview } from "@/lib/site/types";
 
 export const Route = createFileRoute("/admin/_app/site/")({
   head: adminHead("Site"),
@@ -24,15 +40,30 @@ export const Route = createFileRoute("/admin/_app/site/")({
 });
 
 const SHORTCUTS = [
-  { to: "/admin/site/pages", label: "Páginas", icon: FileText },
-  { to: "/admin/site/settings", label: "Configurações", icon: Settings2 },
-  { to: "/admin/site/seo", label: "SEO", icon: Search },
-  { to: "/admin/site/publications", label: "Publicações", icon: Rocket },
+  { to: "/admin/site/pages", label: "Páginas", icon: FileText, action: "site.view" },
+  {
+    to: "/admin/site/catalog",
+    label: "Vitrine do catálogo",
+    icon: LayoutGrid,
+    action: "site.catalog",
+  },
+  {
+    to: "/admin/site/requests",
+    label: "Pedidos de personalizado",
+    icon: Inbox,
+    action: "site.requests",
+  },
+  { to: "/admin/site/seo", label: "SEO", icon: Search, action: "site.view" },
+  { to: "/admin/site/settings", label: "Configurações", icon: Settings2, action: "site.view" },
+  { to: "/admin/site/publications", label: "Publicações", icon: Rocket, action: "site.view" },
 ] as const;
 
-function Card({ title, children }: { title: string; children: ReactNode }) {
+function Card({ title, id, children }: { title: string; id?: string; children: ReactNode }) {
   return (
-    <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
+    <section
+      id={id}
+      className="scroll-mt-20 space-y-3 rounded-2xl border border-border bg-card p-5"
+    >
       <h2 className="font-display text-lg text-foreground">{title}</h2>
       {children}
     </section>
@@ -41,6 +72,7 @@ function Card({ title, children }: { title: string; children: ReactNode }) {
 
 function SiteOverviewPage() {
   const result = Route.useLoaderData();
+  const { auth } = Route.useRouteContext();
 
   return (
     <div className="space-y-6">
@@ -61,19 +93,15 @@ function SiteOverviewPage() {
         }
       />
 
-      <p className="flex items-start gap-2 rounded-2xl border border-azul/30 bg-azul/5 px-4 py-3 text-sm text-foreground">
-        <Info className="mt-0.5 size-4 shrink-0 text-azul" aria-hidden />
-        <span>
-          O site público ainda mostra o conteúdo que está no código. A conexão com as versões
-          publicadas aqui será feita na etapa de integração com o site.
-        </span>
-      </p>
+      {SITE_INTEGRATION_PENDING ? (
+        <p className="flex items-start gap-2 rounded-2xl border border-azul/30 bg-azul/5 px-4 py-3 text-sm text-foreground">
+          <Info className="mt-0.5 size-4 shrink-0 text-azul" aria-hidden />
+          <span>{INTEGRATION_PENDING_NOTE}</span>
+        </p>
+      ) : null}
 
       {!result.ok ? (
-        <EmptyState
-          title="Não foi possível carregar o estado do site"
-          description={result.message}
-        />
+        <LoaderError title="Não foi possível carregar o estado do site" message={result.message} />
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           <Card title="Versão publicada">
@@ -105,9 +133,16 @@ function SiteOverviewPage() {
                 </Link>
               </div>
             ) : (
-              <p className="text-sm text-muted-foreground">
-                Ainda não há nenhuma versão publicada.
-              </p>
+              <div className="space-y-2">
+                <p className="text-sm text-muted-foreground">
+                  Ainda não há nenhuma versão publicada.
+                </p>
+                <PublishButton
+                  label="Rever e fazer a primeira publicação"
+                  variant="outline"
+                  showCount={false}
+                />
+              </div>
             )}
           </Card>
 
@@ -133,7 +168,7 @@ function SiteOverviewPage() {
             )}
           </Card>
 
-          <Card title="Verificação">
+          <Card title="Verificação" id="verificacao">
             {result.overview.issues.length === 0 ? (
               <p className="flex items-center gap-2 text-sm text-foreground">
                 <CircleCheck className="size-4 text-cacto" aria-hidden />
@@ -144,9 +179,13 @@ function SiteOverviewPage() {
             )}
           </Card>
 
-          <Card title="Atalhos">
+          <Card title="O que fazer agora">
+            <NextSteps overview={result.overview} />
+          </Card>
+
+          <Card title="Ir para">
             <ul className="grid gap-2 sm:grid-cols-2">
-              {SHORTCUTS.map((item) => (
+              {SHORTCUTS.filter((item) => can(auth, item.action)).map((item) => (
                 <li key={item.to}>
                   <Link
                     to={item.to}
@@ -163,4 +202,72 @@ function SiteOverviewPage() {
       )}
     </div>
   );
+}
+
+/**
+ * The next things worth doing, most urgent first: what blocks publishing, requests waiting for an
+ * answer, changes waiting to be published. When there is nothing, it says so.
+ */
+function NextSteps({ overview }: { overview: SiteOverview }) {
+  const { auth } = Route.useRouteContext();
+  const canRequests = can(auth, "site.requests");
+  const requests = useQuery({
+    queryKey: ["site-requests-new-count"],
+    queryFn: () => listCustomRequests({ data: { status: "new", page: 1, pageSize: 1 } }),
+    enabled: canRequests,
+  });
+  const newRequests = requests.data?.ok ? requests.data.total : 0;
+  const errors = overview.issues.filter((issue) => issue.level === "error").length;
+  const pending = overview.pendingChanges.length;
+  const steps: ReactNode[] = [];
+
+  if (errors > 0) {
+    steps.push(
+      <li key="errors" className="flex items-start gap-2 text-sm text-foreground">
+        <CircleAlert className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden />
+        <span>
+          {errors === 1 ? "1 item impede" : `${errors} itens impedem`} a publicação.{" "}
+          <a href="#verificacao" className="text-azul underline-offset-4 hover:underline">
+            Ver a verificação
+          </a>
+        </span>
+      </li>,
+    );
+  }
+  if (newRequests > 0) {
+    steps.push(
+      <li key="requests" className="flex items-start gap-2 text-sm text-foreground">
+        <Inbox className="mt-0.5 size-4 shrink-0 text-terracota-escura" aria-hidden />
+        <span>
+          {newRequests === 1 ? "1 pedido novo" : `${newRequests} pedidos novos`} à espera de
+          resposta.{" "}
+          <Link
+            to="/admin/site/requests"
+            search={{ status: "new" }}
+            className="text-azul underline-offset-4 hover:underline"
+          >
+            Abrir pedidos
+          </Link>
+        </span>
+      </li>,
+    );
+  }
+  if (pending > 0 && errors === 0) {
+    steps.push(
+      <li key="publish" className="space-y-2 text-sm text-foreground">
+        <p>{pending === 1 ? "1 área" : `${pending} áreas`} com alterações salvas por publicar.</p>
+        <PublishButton label="Rever e publicar" variant="outline" showCount={false} />
+      </li>,
+    );
+  }
+
+  if (steps.length === 0) {
+    return (
+      <p className="flex items-center gap-2 text-sm text-foreground">
+        <CircleCheck className="size-4 text-cacto" aria-hidden />
+        Nada pendente: o conteúdo salvo está publicado e não há pedidos à espera.
+      </p>
+    );
+  }
+  return <ul className="space-y-3">{steps}</ul>;
 }

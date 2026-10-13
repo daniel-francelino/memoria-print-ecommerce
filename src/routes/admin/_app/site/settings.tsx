@@ -1,15 +1,18 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Languages, Megaphone, MessageCircle, Phone, Share2 } from "lucide-react";
+import { ExternalLink, Languages, Megaphone, MessageCircle, Phone, Share2 } from "lucide-react";
 
 import { EmptyState } from "@/components/admin/empty-state";
+import { LoaderError } from "@/components/cms/loader-error";
 import { SelectField, TextField } from "@/components/admin/form-fields";
 import { PageHeader } from "@/components/admin/page-header";
 import { PageSkeleton } from "@/components/admin/skeletons";
 import { PublishButton } from "@/components/cms/publish-dialog";
 import { SettingFormCard } from "@/components/cms/setting-form";
 import type { SettingsTab } from "@/lib/site/locations";
+import { useLanguageScope } from "@/components/cms/language-scope";
 import { TranslatableField } from "@/components/cms/translatable-field";
 import { translatableErrors, useSettingForm } from "@/hooks/use-setting-form";
+import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { DatePickerField } from "@/components/ui/date-picker-field";
 import { Label } from "@/components/ui/label";
@@ -18,8 +21,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
-import { maskEmail } from "@/lib/format";
+import { formatDate, maskEmail } from "@/lib/format";
 import { LANGUAGE_LABELS } from "@/lib/language";
+import { SITE_INTEGRATION_PENDING } from "@/lib/site/integration";
 import { getSiteSettings } from "@/lib/site/site.functions";
 import {
   SUPPORTED_LANGUAGES,
@@ -64,10 +68,7 @@ function SiteSettingsPage() {
       />
 
       {!result.ok ? (
-        <EmptyState
-          title="Não foi possível carregar as configurações"
-          description={result.message}
-        />
+        <LoaderError title="Não foi possível carregar as configurações" message={result.message} />
       ) : (
         <Tabs
           value={tab}
@@ -165,6 +166,19 @@ function ContactsForm({
           error={form.errors["email"]}
           disabled={disabled}
         />
+        {form.value.whatsapp.length >= 8 ? (
+          <p className="text-sm sm:col-span-2">
+            <a
+              href={`https://wa.me/${form.value.whatsapp}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-9 items-center gap-1.5 text-azul underline-offset-4 hover:underline"
+            >
+              <ExternalLink className="size-4" aria-hidden />
+              Testar este número no WhatsApp
+            </a>
+          </p>
+        ) : null}
         <div className="sm:col-span-2">
           <TextField
             id="siteUrl"
@@ -288,12 +302,17 @@ function LanguagesForm({
           <Switch
             id="lang-in-url"
             checked={form.value.inUrl ?? false}
-            disabled={disabled}
+            disabled={disabled || SITE_INTEGRATION_PENDING}
             onCheckedChange={(inUrl) => form.update({ inUrl })}
           />
           <Label htmlFor="lang-in-url" className="font-normal">
             Idioma no endereço (/pt, /en, /es)
           </Label>
+          {SITE_INTEGRATION_PENDING ? (
+            <span className="rounded-full border border-azul px-2 py-0.5 text-xs text-azul">
+              Integração pendente
+            </span>
+          ) : null}
         </div>
         <p className="text-xs text-muted-foreground">
           Cada idioma passa a ter o seu endereço, e o sitemap indica aos buscadores as versões de
@@ -302,6 +321,52 @@ function LanguagesForm({
         </p>
       </div>
     </SettingFormCard>
+  );
+}
+
+/** Buttons that put a variable at the end of the message in the language being edited. */
+function VariableChips({
+  variables,
+  onInsert,
+  disabled,
+}: {
+  variables: string[];
+  onInsert: (language: Language, variable: string) => void;
+  disabled: boolean;
+}) {
+  const scope = useLanguageScope();
+  if (!scope) return null;
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="text-xs text-muted-foreground">Inserir:</span>
+      {variables.map((variable) => (
+        <Button
+          key={variable}
+          type="button"
+          size="sm"
+          variant="outline"
+          className="min-h-9"
+          disabled={disabled}
+          onClick={() => onInsert(scope.language, `{{${variable}}}`)}
+        >
+          {`{{${variable}}}`}
+        </Button>
+      ))}
+    </div>
+  );
+}
+
+/** The message as the person on WhatsApp would receive it, with an example print. */
+function MessagePreview({ template }: { template: Translatable }) {
+  const scope = useLanguageScope();
+  const lang = scope?.language ?? "pt";
+  const text = (template[lang] || template.pt)
+    .replaceAll("{{print}}", "Praia do Futuro")
+    .replaceAll("{{collection}}", "Fortaleza by the Sea");
+  return (
+    <p className="rounded-xl bg-areia-clara px-3 py-2 text-xs text-muted-foreground">
+      <span className="font-medium text-foreground">Exemplo no WhatsApp:</span> {text || "—"}
+    </p>
   );
 }
 
@@ -318,8 +383,8 @@ const MESSAGE_FIELDS = [
   },
   {
     key: "perPrint",
-    label: "Quero este print",
-    hint: "Cartão de cada print. Use {{print}} onde deve aparecer o nome do print.",
+    label: "Mensagem do botão de cada print",
+    hint: "Aberta pelo botão de cada print. Use {{print}} onde deve aparecer o nome do print.",
   },
 ] as const;
 
@@ -344,23 +409,35 @@ function MessagesForm({
       title="Mensagens do WhatsApp"
       description="Texto que já vem escrito quando alguém abre o WhatsApp a partir do site. Variáveis possíveis: {{print}} e {{collection}}."
       canEdit={canEdit}
+      languages={active}
     >
       <div className="space-y-8">
         {MESSAGE_FIELDS.map((field) => (
-          <TranslatableField
-            key={field.key}
-            id={field.key}
-            label={field.label}
-            hint={field.hint}
-            required
-            rows={2}
-            maxLength={300}
-            value={form.value[field.key]}
-            onChange={change(field.key)}
-            activeLanguages={active}
-            errors={translatableErrors(form.errors, field.key)}
-            disabled={disabled}
-          />
+          <div key={field.key} className="space-y-2">
+            <TranslatableField
+              id={field.key}
+              label={field.label}
+              hint={field.hint}
+              required
+              rows={2}
+              maxLength={300}
+              value={form.value[field.key]}
+              onChange={change(field.key)}
+              activeLanguages={active}
+              errors={translatableErrors(form.errors, field.key)}
+              disabled={disabled}
+            />
+            {field.key === "perPrint" ? (
+              <VariableChips
+                variables={["print", "collection"]}
+                disabled={disabled}
+                onInsert={(lang, variable) =>
+                  change(field.key)(lang, `${form.value[field.key][lang]} ${variable}`.trimStart())
+                }
+              />
+            ) : null}
+            <MessagePreview template={form.value[field.key]} />
+          </div>
         ))}
       </div>
     </SettingFormCard>
@@ -388,6 +465,7 @@ function AnnouncementForm({
       title="Faixa de aviso"
       description="Uma frase curta no topo do site, por exemplo «Estaremos na feira X este sábado». Só aparece quando está ativada e dentro das datas."
       canEdit={canEdit}
+      languages={active}
     >
       <div className="flex min-h-11 items-center gap-3">
         <Switch
@@ -400,6 +478,8 @@ function AnnouncementForm({
           {form.value.enabled ? "Ativada" : "Desativada"}
         </Label>
       </div>
+
+      <AnnouncementStatus value={form.value} />
 
       <TranslatableField
         id="text"
@@ -438,4 +518,27 @@ function AnnouncementForm({
       </div>
     </SettingFormCard>
   );
+}
+
+const todayLocal = () => {
+  const now = new Date();
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+};
+
+/** When the strip would show, in words, and how it looks in the language being edited. */
+function AnnouncementStatus({
+  value,
+}: {
+  value: { enabled: boolean; text: Translatable; startsOn: string | null; endsOn: string | null };
+}) {
+  const today = todayLocal();
+  const status = !value.enabled
+    ? "Desativada: não aparece no site."
+    : value.startsOn && today < value.startsOn
+      ? `Agendada: aparece a partir de ${formatDate(`${value.startsOn}T12:00:00`)}.`
+      : value.endsOn && today > value.endsOn
+        ? `Expirada em ${formatDate(`${value.endsOn}T12:00:00`)}: já não aparece.`
+        : "Dentro das datas: aparece no site depois de publicada.";
+  return <p className="rounded-xl bg-areia-clara px-3 py-2 text-sm text-foreground">{status}</p>;
 }

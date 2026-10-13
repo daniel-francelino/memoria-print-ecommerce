@@ -4,6 +4,8 @@ import { CircleAlert, CircleCheck, ExternalLink, Globe } from "lucide-react";
 import { useState } from "react";
 
 import { EmptyState } from "@/components/admin/empty-state";
+import { WhyDisabled } from "@/components/admin/why-disabled";
+import { LoaderError } from "@/components/cms/loader-error";
 import { PageHeader } from "@/components/admin/page-header";
 import { FormSkeleton, PageSkeleton } from "@/components/admin/skeletons";
 import { ImageChoices } from "@/components/cms/image-choices";
@@ -81,9 +83,9 @@ function ProductShowcasePage() {
     return (
       <div className="space-y-6">
         <PageHeader title="Produto na vitrine" breadcrumbs={[...crumbs, { label: "Produto" }]} />
-        <EmptyState
+        <LoaderError
           title="Não foi possível abrir o produto"
-          description={!result.ok ? result.message : !settings.ok ? settings.message : ""}
+          message={!result.ok ? result.message : !settings.ok ? settings.message : ""}
         />
       </div>
     );
@@ -144,7 +146,9 @@ function ErpSummary({ product }: { product: ShowcaseProduct }) {
           <dd className="text-foreground">
             {product.collectionName ?? "Sem coleção"}
             {product.collectionName && !product.collectionOnSite ? (
-              <span className="block text-xs text-argila">A coleção não está no site</span>
+              <span className="block text-xs text-terracota-escura">
+                A coleção não está no site
+              </span>
             ) : null}
           </dd>
         </div>
@@ -156,13 +160,15 @@ function ErpSummary({ product }: { product: ShowcaseProduct }) {
         </div>
       </dl>
       <ListingStatus
+        kind="product"
+        id={product.id}
         published={product.published}
         active={product.status === "active"}
         missing={product.missing}
         featured={product.featured}
       />
       {product.status !== "active" ? (
-        <p className="text-sm text-argila">
+        <p className="text-sm text-terracota-escura">
           Este produto não está ativo no ERP: só pode sair do site, não entrar.
         </p>
       ) : null}
@@ -222,17 +228,26 @@ function ProductForm({
         title="No site"
         description="Textos por idioma, imagem e preço do produto no site."
         canEdit
+        languages={active}
       >
         <div className="flex flex-wrap gap-x-8 gap-y-2">
           <div className="flex min-h-11 items-center gap-3">
-            <Switch
-              id="published"
-              checked={form.value.published}
-              disabled={disabled || (!form.value.published && !canTurnOn)}
-              onCheckedChange={(published) => form.update({ published })}
-            />
+            <WhyDisabled
+              reason={
+                !form.value.published && !canTurnOn
+                  ? "Só produtos ativos no ERP podem entrar no site."
+                  : null
+              }
+            >
+              <Switch
+                id="published"
+                checked={form.value.published}
+                disabled={disabled || (!form.value.published && !canTurnOn)}
+                onCheckedChange={(published) => form.update({ published })}
+              />
+            </WhyDisabled>
             <Label htmlFor="published" className="font-normal">
-              Mostrar no site
+              Marcar para o site
             </Label>
           </div>
           <div className="flex min-h-11 items-center gap-3">
@@ -262,7 +277,7 @@ function ProductForm({
         />
         <TranslatableField
           id="text"
-          label="Texto curto "
+          label="Texto curto (opcional)"
           hint="Uma ou duas frases sob o título. Depois de escrito, é preciso em todos os idiomas ativos."
           rows={2}
           maxLength={300}

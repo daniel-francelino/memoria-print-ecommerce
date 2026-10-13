@@ -1,12 +1,13 @@
-import { useQuery } from "@tanstack/react-query";
-import { useRouter } from "@tanstack/react-router";
-import { ArrowLeft, CalendarClock, Rocket } from "lucide-react";
-import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link, useRouter } from "@tanstack/react-router";
+import { CalendarClock, Rocket, TriangleAlert } from "lucide-react";
+import { useEffect, useState } from "react";
 
 import { FormError } from "@/components/admin/auth-shell";
 import { TextAreaField } from "@/components/admin/form-fields";
 import { FormSkeleton } from "@/components/admin/skeletons";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -19,25 +20,81 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useServerAction } from "@/hooks/use-server-action";
+import { useHasUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { can } from "@/lib/auth/actions";
 import { useAuth } from "@/lib/auth/use-auth";
 import { formatDateTime } from "@/lib/format";
-import { cancelScheduledRelease, getSiteOverview, publishSite } from "@/lib/site/site.functions";
+import { changeLocation } from "@/lib/site/locations";
+import {
+  INTEGRATION_PENDING_NOTE,
+  SITE_INTEGRATION_PENDING,
+  releasedText,
+} from "@/lib/site/integration";
+import {
+  cancelScheduledRelease,
+  getPendingSiteChanges,
+  getSiteOverview,
+  publishSite,
+} from "@/lib/site/site.functions";
 import { changeLabels } from "@/lib/site/types";
 
 import { SiteIssues } from "./site-issues";
+import { LIVE_IDS_KEY } from "./site-state-badge";
 
-/** «Publicar…» button: only for people who may publish; opens the review before publishing. */
-export function PublishButton() {
+/** Query key of the pending-changes count shown on the button. */
+export const PENDING_KEY = ["site-pending-count"] as const;
+
+/**
+ * «Publicar…» button: only for people who may publish; opens the review before publishing. Shows
+ * how many groups of content are waiting to be published, refreshed whenever a page's data reloads
+ * (saving a form reloads it), so nobody has to open the dialog just to know.
+ */
+export function PublishButton({
+  label = "Publicar…",
+  variant = "default",
+  showCount = true,
+}: {
+  label?: string;
+  variant?: "default" | "outline";
+  showCount?: boolean;
+} = {}) {
   const auth = useAuth();
+  const router = useRouter();
+  const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
-  if (!can(auth, "site.publish")) return null;
+  const allowed = can(auth, "site.publish");
+  const { data } = useQuery({
+    queryKey: PENDING_KEY,
+    queryFn: () => getPendingSiteChanges(),
+    enabled: allowed,
+    staleTime: 15_000,
+  });
+
+  useEffect(() => {
+    if (!allowed) return;
+    return router.subscribe("onResolved", () => {
+      void queryClient.invalidateQueries({ queryKey: PENDING_KEY });
+    });
+  }, [allowed, router, queryClient]);
+
+  if (!allowed) return null;
+  const pending = data?.ok ? data.pending : 0;
 
   return (
     <>
-      <Button type="button" onClick={() => setOpen(true)}>
+      <Button type="button" variant={variant} onClick={() => setOpen(true)}>
         <Rocket aria-hidden />
-        Publicar…
+        {label}
+        {showCount && pending > 0 ? (
+          <span
+            className="ml-1 rounded-full bg-primary-foreground/20 px-2 text-xs"
+            aria-label={
+              pending === 1 ? "1 alteração por publicar" : `${pending} alterações por publicar`
+            }
+          >
+            {pending}
+          </span>
+        ) : null}
       </Button>
       {open ? <PublishDialog onClose={() => setOpen(false)} /> : null}
     </>
@@ -50,6 +107,25 @@ const localInput = (date: Date) => {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 };
 
+/** The same moment as seen from Lisbon, where the brand's public is (the team may be elsewhere). */
+const inLisbon = (value: string) => {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toLocaleString("pt-PT", {
+    timeZone: "Europe/Lisbon",
+    dateStyle: "short",
+    timeStyle: "short",
+  });
+};
+
+const browserZone = () => {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone;
+  } catch {
+    return "";
+  }
+};
+
 /**
  * Never publishes blindly: loads the working copy's state when opened, lists what blocks
  * (errors) and what to look at (warnings), the changes since the last release and an optional
@@ -57,12 +133,15 @@ const localInput = (date: Date) => {
  */
 function PublishDialog({ onClose }: { onClose: () => void }) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [note, setNote] = useState("");
   const [when, setWhen] = useState<"now" | "later">("now");
   const [liveFrom, setLiveFrom] = useState(() =>
     localInput(new Date(Date.now() + 24 * 60 * 60_000)),
   );
   const [whenError, setWhenError] = useState<string | null>(null);
+  const [publishAnyway, setPublishAnyway] = useState(false);
+  const unsaved = useHasUnsavedChanges();
   const { busy, run } = useServerAction();
   const { data, isLoading, refetch, isFetching } = useQuery({
     queryKey: ["site-publish-review"],
@@ -77,7 +156,13 @@ function PublishDialog({ onClose }: { onClose: () => void }) {
     ? overview.latest !== null && overview.pendingChanges.length === 0
     : false;
   const scheduled = overview?.scheduled ?? null;
-  const blocked = !overview || errors.length > 0 || nothing || isFetching || scheduled !== null;
+  const blocked =
+    !overview ||
+    errors.length > 0 ||
+    nothing ||
+    isFetching ||
+    scheduled !== null ||
+    (unsaved && !publishAnyway);
 
   async function publish() {
     if (!overview) return;
@@ -105,8 +190,11 @@ function PublishDialog({ onClose }: { onClose: () => void }) {
         success: (result) =>
           start
             ? `Versão nº ${result.number} agendada para ${formatDateTime(start)}.`
-            : `Versão nº ${result.number} publicada.`,
-        after: () => router.invalidate(),
+            : releasedText(result.number),
+        after: async () => {
+          await queryClient.invalidateQueries({ queryKey: LIVE_IDS_KEY });
+          await router.invalidate();
+        },
       },
     );
     if (done) onClose();
@@ -134,7 +222,7 @@ function PublishDialog({ onClose }: { onClose: () => void }) {
           </DialogTitle>
           <DialogDescription>
             Cria uma nova versão com o conteúdo salvo. As versões anteriores ficam no histórico e
-            podem ser restauradas.
+            podem ser restauradas.{SITE_INTEGRATION_PENDING ? ` ${INTEGRATION_PENDING_NOTE}` : ""}
           </DialogDescription>
         </DialogHeader>
 
@@ -144,10 +232,36 @@ function PublishDialog({ onClose }: { onClose: () => void }) {
           <FormError message={data?.message ?? "Não foi possível verificar o conteúdo."} />
         ) : overview ? (
           <div className="space-y-5">
+            {unsaved ? (
+              <div
+                role="alert"
+                className="space-y-2 rounded-xl border border-terracota-escura/50 bg-card px-3 py-3 text-sm"
+              >
+                <p className="flex items-center gap-2 font-medium text-terracota-escura">
+                  <TriangleAlert className="size-4 shrink-0" aria-hidden />
+                  Há alterações por salvar nesta tela
+                </p>
+                <p className="text-muted-foreground">
+                  A publicação usa só o que já foi salvo: o que está escrito e não salvo fica de
+                  fora. Feche este diálogo, salve e volte a publicar.
+                </p>
+                <div className="flex min-h-9 items-center gap-2">
+                  <Checkbox
+                    id="publish-anyway"
+                    checked={publishAnyway}
+                    onCheckedChange={(checked) => setPublishAnyway(checked === true)}
+                    disabled={busy}
+                  />
+                  <Label htmlFor="publish-anyway" className="font-normal">
+                    Publicar mesmo assim, sem essas alterações
+                  </Label>
+                </div>
+              </div>
+            ) : null}
             {scheduled ? (
               <div className="space-y-2 rounded-xl border border-amarelo bg-card px-3 py-3 text-sm">
                 <p className="flex items-center gap-2 font-medium text-foreground">
-                  <CalendarClock className="size-4 text-argila" aria-hidden />
+                  <CalendarClock className="size-4 text-terracota-escura" aria-hidden />
                   Versão nº {scheduled.number} agendada para {formatDateTime(scheduled.liveFrom)}
                 </p>
                 <p className="text-muted-foreground">
@@ -176,14 +290,25 @@ function PublishDialog({ onClose }: { onClose: () => void }) {
                   Nada por publicar: o conteúdo é igual ao da versão nº {overview.latest.number}.
                 </p>
               ) : (
-                <p className="text-sm text-muted-foreground">
-                  Desde a versão nº {overview.latest.number} (
-                  {formatDateTime(overview.latest.publishedAt)}):{" "}
-                  <span className="text-foreground">
-                    {overview.pendingChanges.map((key) => changeLabels[key]).join(", ")}
-                  </span>
-                  .
-                </p>
+                <>
+                  <p className="text-sm text-muted-foreground">
+                    Desde a versão nº {overview.latest.number} (
+                    {formatDateTime(overview.latest.publishedAt)}):
+                  </p>
+                  <ul className="flex flex-wrap gap-2">
+                    {overview.pendingChanges.map((key) => (
+                      <li key={key}>
+                        <Link
+                          {...changeLocation(key)}
+                          onClick={onClose}
+                          className="inline-flex min-h-9 items-center rounded-full border border-border px-3 text-sm text-foreground hover:bg-accent"
+                        >
+                          {changeLabels[key]}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </>
               )}
             </section>
 
@@ -234,7 +359,9 @@ function PublishDialog({ onClose }: { onClose: () => void }) {
               </RadioGroup>
               {when === "later" ? (
                 <div className="space-y-1.5">
-                  <Label htmlFor="publish-at">Entra no ar em</Label>
+                  <Label htmlFor="publish-at">
+                    Entra no ar em{browserZone() ? ` (horário de ${browserZone()})` : ""}
+                  </Label>
                   <Input
                     id="publish-at"
                     type="datetime-local"
@@ -245,6 +372,9 @@ function PublishDialog({ onClose }: { onClose: () => void }) {
                     disabled={busy}
                     className="w-full sm:w-64"
                   />
+                  {inLisbon(liveFrom) ? (
+                    <p className="text-xs text-muted-foreground">Em Lisboa: {inLisbon(liveFrom)}</p>
+                  ) : null}
                   {whenError ? (
                     <p className="text-xs text-destructive">{whenError}</p>
                   ) : (
@@ -259,7 +389,7 @@ function PublishDialog({ onClose }: { onClose: () => void }) {
 
             <TextAreaField
               id="release-note"
-              label="Nota da versão "
+              label="Nota da versão (opcional)"
               value={note}
               onValueChange={setNote}
               maxLength={300}
@@ -271,7 +401,7 @@ function PublishDialog({ onClose }: { onClose: () => void }) {
 
         <DialogFooter>
           <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
-            <ArrowLeft aria-hidden="true" /> Voltar{" "}
+            Cancelar
           </Button>
           <Button type="button" disabled={blocked || busy} onClick={() => void publish()}>
             <Rocket aria-hidden />

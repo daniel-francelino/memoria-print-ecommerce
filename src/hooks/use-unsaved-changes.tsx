@@ -12,6 +12,8 @@ import {
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 
 type GuardContextValue = {
+  /** Whether any form on screen holds changes that were not saved. */
+  hasUnsaved: boolean;
   setDirty: (id: symbol, dirty: boolean) => void;
   confirmDiscard: () => Promise<boolean>;
 };
@@ -38,7 +40,8 @@ export function UnsavedChangesProvider({ children }: { children: React.ReactNode
       return dirtyIds.size > 0;
     },
     withResolver: true,
-    enableBeforeUnload: false,
+    // Closing or reloading the tab also loses the work: let the browser ask.
+    enableBeforeUnload: () => dirtyIds.size > 0,
   });
 
   const setDirty = useCallback((id: symbol, dirty: boolean) => {
@@ -59,7 +62,11 @@ export function UnsavedChangesProvider({ children }: { children: React.ReactNode
     [],
   );
 
-  const contextValue = useMemo(() => ({ setDirty, confirmDiscard }), [setDirty, confirmDiscard]);
+  const hasUnsaved = dirtyIds.size > 0;
+  const contextValue = useMemo(
+    () => ({ hasUnsaved, setDirty, confirmDiscard }),
+    [hasUnsaved, setDirty, confirmDiscard],
+  );
   const routerBlocked = blocked.status === "blocked";
 
   function closePrompt(confirmed: boolean) {
@@ -112,4 +119,9 @@ export function useUnsavedChanges(dirty: boolean) {
   }, [context, dirty, id]);
 
   return dirty ? context.confirmDiscard : async () => true;
+}
+
+/** Whether any form on screen has unsaved changes (e.g. to warn before publishing). */
+export function useHasUnsavedChanges(): boolean {
+  return useContext(GuardContext)?.hasUnsaved ?? false;
 }

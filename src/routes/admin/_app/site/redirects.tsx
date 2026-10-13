@@ -1,16 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
-  ArrowLeft,
   ArrowRight,
   CornerDownRight,
   Pencil,
   Plus,
   Save,
+  Search,
+  SearchX,
   Signpost,
   Trash2,
 } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { FormError } from "@/components/admin/auth-shell";
@@ -18,9 +19,11 @@ import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { EmptyState } from "@/components/admin/empty-state";
 import { SelectField, TextField } from "@/components/admin/form-fields";
 import { PageHeader } from "@/components/admin/page-header";
+import { PaginationBar } from "@/components/admin/pagination-bar";
 import { ListSkeleton } from "@/components/admin/skeletons";
 import { PublishButton } from "@/components/cms/publish-dialog";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Dialog,
   DialogContent,
@@ -29,6 +32,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useFormSubmit } from "@/hooks/use-form-submit";
 import { useServerAction } from "@/hooks/use-server-action";
 import { can } from "@/lib/auth/actions";
@@ -42,8 +46,22 @@ import {
 import { saveRedirectSchema } from "@/lib/site/schemas";
 import type { SiteRedirect } from "@/lib/site/types";
 
+const PAGE_SIZE = 20;
+
 export const Route = createFileRoute("/admin/_app/site/redirects")({
   head: adminHead("Redirecionamentos"),
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { q?: string | undefined; page?: number | undefined } => {
+    const page = Number(search["page"]);
+    return {
+      q:
+        typeof search["q"] === "string" && search["q"].trim()
+          ? search["q"].trim().slice(0, 80)
+          : undefined,
+      page: Number.isInteger(page) && page > 1 ? page : undefined,
+    };
+  },
   beforeLoad: ({ context }) => requireAction(context, "site.view"),
   component: RedirectsPage,
 });
@@ -56,10 +74,41 @@ function RedirectsPage() {
   const [editing, setEditing] = useState<SiteRedirect | "new" | null>(null);
   const [removing, setRemoving] = useState<SiteRedirect | null>(null);
   const { busy, run } = useServerAction();
+  const search = Route.useSearch();
+  const navigate = useNavigate({ from: Route.fullPath });
+  const page = search.page ?? 1;
+  const [text, setText] = useState(search.q ?? "");
+  const debounced = useDebouncedValue(text.trim(), 300);
   const { data, isLoading, isFetching, refetch } = useQuery({
     queryKey: ["site-redirects"],
     queryFn: () => listSiteRedirects(),
   });
+
+  // A new search always starts on page 1.
+  useEffect(() => {
+    if ((search.q ?? "") !== debounced) {
+      void navigate({
+        search: (current) => ({ ...current, q: debounced || undefined, page: undefined }),
+        replace: true,
+      });
+    }
+    // Only the debounced text drives the address.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [debounced]);
+
+  // The list comes whole; it is searched and paged here.
+  const filtered = useMemo(() => {
+    if (!data?.ok) return [];
+    const needle = (search.q ?? "").toLowerCase();
+    return data.redirects.filter(
+      (item) =>
+        !needle ||
+        item.from.toLowerCase().includes(needle) ||
+        item.to.toLowerCase().includes(needle) ||
+        (item.note ?? "").toLowerCase().includes(needle),
+    );
+  }, [data, search.q]);
+  const visible = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   return (
     <div className="space-y-6">
@@ -101,50 +150,97 @@ function RedirectsPage() {
           description="Quando um endereço antigo tiver de levar a outro lado, crie aqui o redirecionamento."
         />
       ) : (
-        <ul className="space-y-2" aria-busy={isFetching}>
-          {data.redirects.map((redirect) => (
-            <li
-              key={redirect.id}
-              className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card p-3"
-            >
-              <div className="min-w-0 flex-1 basis-64 space-y-1">
-                <p className="flex flex-wrap items-center gap-2 text-sm text-foreground">
-                  <code className="rounded bg-areia-escura px-1.5 py-0.5">{redirect.from}</code>
-                  <ArrowRight className="size-4 text-muted-foreground" aria-label="vai para" />
-                  <code className="break-all rounded bg-areia-escura px-1.5 py-0.5">
-                    {redirect.to}
-                  </code>
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {statusLabels[redirect.status]}
-                  {redirect.note ? ` · ${redirect.note}` : ""}
-                </p>
-              </div>
-              {canEdit ? (
-                <div className="ml-auto flex gap-1">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    aria-label={`Editar ${redirect.from}`}
-                    onClick={() => setEditing(redirect)}
-                  >
-                    <Pencil aria-hidden />
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    aria-label={`Excluir ${redirect.from}`}
-                    onClick={() => setRemoving(redirect)}
-                  >
-                    <Trash2 aria-hidden />
-                  </Button>
-                </div>
-              ) : null}
-            </li>
-          ))}
-        </ul>
+        <>
+          <div className="relative max-w-sm">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden
+            />
+            <Input
+              type="search"
+              aria-label="Pesquisar redirecionamentos"
+              placeholder="Endereço antigo, destino ou nota"
+              className="h-11 pl-9 md:h-10"
+              value={text}
+              onChange={(event) => setText(event.target.value)}
+            />
+          </div>
+          {filtered.length === 0 ? (
+            <EmptyState
+              icon={SearchX}
+              title="Nenhum redirecionamento encontrado"
+              description="Nenhum redirecionamento corresponde à pesquisa."
+              action={
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setText("");
+                    void navigate({ search: {}, replace: true });
+                  }}
+                >
+                  Limpar pesquisa
+                </Button>
+              }
+            />
+          ) : (
+            <ul className="space-y-2" aria-busy={isFetching}>
+              {visible.map((redirect) => (
+                <li
+                  key={redirect.id}
+                  className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card p-3"
+                >
+                  <div className="min-w-0 flex-1 basis-64 space-y-1">
+                    <p className="flex flex-wrap items-center gap-2 text-sm text-foreground">
+                      <code className="rounded bg-areia-escura px-1.5 py-0.5">{redirect.from}</code>
+                      <ArrowRight className="size-4 text-muted-foreground" aria-label="vai para" />
+                      <code className="break-all rounded bg-areia-escura px-1.5 py-0.5">
+                        {redirect.to}
+                      </code>
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {statusLabels[redirect.status]}
+                      {redirect.note ? ` · ${redirect.note}` : ""}
+                    </p>
+                  </div>
+                  {canEdit ? (
+                    <div className="ml-auto flex gap-1">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Editar ${redirect.from}`}
+                        onClick={() => setEditing(redirect)}
+                      >
+                        <Pencil aria-hidden />
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Excluir ${redirect.from}`}
+                        onClick={() => setRemoving(redirect)}
+                      >
+                        <Trash2 aria-hidden />
+                      </Button>
+                    </div>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          )}
+          {filtered.length > 0 ? (
+            <PaginationBar
+              page={page}
+              pageSize={PAGE_SIZE}
+              total={filtered.length}
+              onPageChange={(next) =>
+                void navigate({
+                  search: (current) => ({ ...current, page: next > 1 ? next : undefined }),
+                })
+              }
+            />
+          ) : null}
+        </>
       )}
 
       {editing ? (
@@ -274,7 +370,7 @@ function RedirectDialog({
           <FormError message={error} />
           <DialogFooter>
             <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
-              <ArrowLeft aria-hidden="true" /> Voltar{" "}
+              Cancelar
             </Button>
             <Button type="submit" disabled={busy}>
               <Save aria-hidden="true" />

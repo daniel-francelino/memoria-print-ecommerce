@@ -26,7 +26,7 @@ export function SiteIssues({
               className={
                 error
                   ? "mt-0.5 size-4 shrink-0 text-destructive"
-                  : "mt-0.5 size-4 shrink-0 text-argila"
+                  : "mt-0.5 size-4 shrink-0 text-terracota-escura"
               }
               aria-hidden
             />

@@ -1,5 +1,5 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
+import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import { CalendarClock, History, Rocket, Undo2, X } from "lucide-react";
 import { useState } from "react";
 
@@ -8,6 +8,7 @@ import { EmptyState } from "@/components/admin/empty-state";
 import { TextAreaField } from "@/components/admin/form-fields";
 import { PageHeader } from "@/components/admin/page-header";
 import { PaginationBar } from "@/components/admin/pagination-bar";
+import { WhyDisabled } from "@/components/admin/why-disabled";
 import { ListSkeleton } from "@/components/admin/skeletons";
 import { PublishButton } from "@/components/cms/publish-dialog";
 import { Button } from "@/components/ui/button";
@@ -18,6 +19,7 @@ import { adminHead } from "@/lib/auth/head";
 import { formatDateTime } from "@/lib/format";
 import {
   cancelScheduledRelease,
+  getSiteOverview,
   listSiteReleases,
   revertSiteRelease,
 } from "@/lib/site/site.functions";
@@ -27,6 +29,10 @@ const PAGE_SIZE = 20;
 
 export const Route = createFileRoute("/admin/_app/site/publications")({
   head: adminHead("Publicações do site"),
+  validateSearch: (search: Record<string, unknown>): { page?: number | undefined } => {
+    const page = Number(search["page"]);
+    return Number.isInteger(page) && page > 1 ? { page } : {};
+  },
   beforeLoad: ({ context }) => requireAction(context, "site.view"),
   component: PublicationsPage,
 });
@@ -34,8 +40,13 @@ export const Route = createFileRoute("/admin/_app/site/publications")({
 function PublicationsPage() {
   const { auth } = Route.useRouteContext();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const canPublish = can(auth, "site.publish");
-  const [page, setPage] = useState(1);
+  const search = Route.useSearch();
+  const navigate = useNavigate({ from: Route.fullPath });
+  const page = search.page ?? 1;
+  const setPage = (next: number) =>
+    void navigate({ search: { page: next > 1 ? next : undefined } });
   const [reverting, setReverting] = useState<SiteRelease | null>(null);
   const [note, setNote] = useState("");
   const { busy, run } = useServerAction();
@@ -46,20 +57,30 @@ function PublicationsPage() {
     placeholderData: keepPreviousData,
   });
 
-  // The newest release is the one on the site.
-  // The release the site shows now (not necessarily the newest: one may be scheduled).
+  // What would be lost by restoring: asked only while the confirmation is open.
+  const lost = useQuery({
+    queryKey: ["site-restore-review"],
+    queryFn: () => getSiteOverview(),
+    enabled: reverting !== null,
+    staleTime: 0,
+    gcTime: 0,
+  });
+  const lostChanges = lost.data?.ok ? lost.data.overview.pendingChanges : null;
+
+  // The release the site shows now (not necessarily the newest: one may be scheduled). The
+  // scheduled one comes from the server, since it may be on another page than this one.
   const currentId = data?.ok ? data.rows.find((release) => release.isLive)?.id : undefined;
-  const scheduledId = data?.ok
-    ? data.rows.find(
-        (release) => !release.cancelledAt && new Date(release.liveFrom).getTime() > Date.now(),
-      )?.id
-    : undefined;
+  const scheduledId = data?.ok ? (data.scheduledId ?? undefined) : undefined;
 
   async function cancelSchedule(release: SiteRelease) {
     await run(() => cancelScheduledRelease({ data: { releaseId: release.id } }), {
       success: `Agendamento da versão nº ${release.number} cancelado. As alterações continuam por publicar.`,
       after: async () => {
-        await Promise.all([refetch(), router.invalidate()]);
+        await Promise.all([
+          refetch(),
+          router.invalidate(),
+          queryClient.invalidateQueries({ queryKey: ["site-live-ids"] }),
+        ]);
       },
     });
   }
@@ -76,7 +97,11 @@ function PublicationsPage() {
           `Versão nº ${reverting.number} restaurada como versão nº ${result.number}.`,
         after: async () => {
           setPage(1);
-          await Promise.all([refetch(), router.invalidate()]);
+          await Promise.all([
+            refetch(),
+            router.invalidate(),
+            queryClient.invalidateQueries({ queryKey: ["site-live-ids"] }),
+          ]);
         },
       },
     );
@@ -165,20 +190,26 @@ function PublicationsPage() {
                       <X aria-hidden />
                       Cancelar agendamento
                     </Button>
-                  ) : canPublish && !current && !scheduledId ? (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      disabled={busy}
-                      onClick={() => {
-                        setNote("");
-                        setReverting(release);
-                      }}
+                  ) : canPublish && !current ? (
+                    <WhyDisabled
+                      reason={
+                        scheduledId ? "Cancele a versão agendada para poder restaurar." : null
+                      }
                     >
-                      <Undo2 aria-hidden />
-                      Restaurar esta versão
-                    </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={busy || Boolean(scheduledId)}
+                        onClick={() => {
+                          setNote("");
+                          setReverting(release);
+                        }}
+                      >
+                        <Undo2 aria-hidden />
+                        Restaurar esta versão
+                      </Button>
+                    </WhyDisabled>
                   ) : null}
                 </li>
               );
@@ -205,9 +236,21 @@ function PublicationsPage() {
               configurações voltam a ele. As alterações salvas e ainda não publicadas serão
               perdidas.
             </p>
+            {lost.isLoading ? (
+              <p className="text-sm text-muted-foreground">Verificando o que seria perdido…</p>
+            ) : lostChanges && lostChanges.length > 0 ? (
+              <p className="rounded-xl bg-areia-escura px-3 py-2 text-sm text-foreground">
+                Seriam perdidas as alterações em:{" "}
+                {lostChanges.map((key) => changeLabels[key]).join(", ")}.
+              </p>
+            ) : lostChanges ? (
+              <p className="text-sm text-muted-foreground">
+                Não há alterações salvas por publicar: nada se perde.
+              </p>
+            ) : null}
             <TextAreaField
               id="revert-note"
-              label="Nota "
+              label="Nota (opcional)"
               value={note}
               onValueChange={setNote}
               maxLength={300}

@@ -21,7 +21,7 @@ function Size({ picture }: { picture: Picture | null }) {
   if (!picture?.width || !picture.height) return null;
   const small = picture.width < MIN_WIDTH;
   return (
-    <span className={cn("text-[0.7rem]", small ? "text-argila" : "text-muted-foreground")}>
+    <span className={cn("text-xs", small ? "text-terracota-escura" : "text-muted-foreground")}>
       {picture.width} × {picture.height} px
       {small ? (
         <span className="flex items-center gap-1">
@@ -101,9 +101,7 @@ export function ImageChoices({
                 {option.label}
               </span>
               {option.versionId === null && !option.picture ? (
-                <span className="text-[0.7rem] text-muted-foreground">
-                  {defaultOption.emptyText}
-                </span>
+                <span className="text-xs text-muted-foreground">{defaultOption.emptyText}</span>
               ) : (
                 <Size picture={option.picture} />
               )}

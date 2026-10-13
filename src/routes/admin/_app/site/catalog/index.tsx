@@ -20,9 +20,12 @@ import {
 } from "@/components/cms/showcase-parts";
 import { MediaThumb } from "@/components/media/media-thumb";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { useIdSelection } from "@/hooks/use-id-selection";
+import { useServerAction } from "@/hooks/use-server-action";
 import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
 import type { CatalogTab } from "@/lib/site/locations";
@@ -31,6 +34,7 @@ import {
   listShowcaseCollections,
   listShowcaseProducts,
   reorderListings,
+  setListingsPublished,
 } from "@/lib/site/showcase.functions";
 import {
   SHOWCASE_STATES,
@@ -211,6 +215,8 @@ function CollectionItem({
           {item.productsOnSite} de {item.productsActive} produtos ativos no site
         </p>
         <ListingStatus
+          kind="collection"
+          id={item.id}
           published={item.published}
           active={item.status === "active"}
           missing={item.missing}
@@ -279,6 +285,31 @@ function ProductsTab({ collections }: { collections: ShowcaseCollection[] }) {
   });
 
   const filtered = Boolean(search.q || search.collection || search.offer || state !== "all");
+  const selection = useIdSelection();
+  const { busy: marking, run } = useServerAction();
+  const rowIds = data?.ok ? data.rows.map((row) => row.id) : [];
+  // A selection belongs to the list it was made on: a new search, filter or page starts over.
+  useEffect(() => {
+    selection.clear();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search.q, search.collection, search.offer, state, page]);
+  const allSelected = rowIds.length > 0 && rowIds.every((id) => selection.has(id));
+
+  async function markSelected(published: boolean) {
+    const ids = selection.selected;
+    await run(() => setListingsPublished({ data: { kind: "product", ids, published } }), {
+      success: (result) =>
+        `${result.changed} ${result.changed === 1 ? "produto" : "produtos"} ${
+          published ? "entram no site" : "saem do site"
+        } na próxima publicação.${
+          result.skipped > 0 ? ` ${result.skipped} não ativos no ERP foram ignorados.` : ""
+        }`,
+      after: async () => {
+        selection.clear();
+        await refetch();
+      },
+    });
+  }
 
   return (
     <div className="space-y-4">
@@ -376,9 +407,61 @@ function ProductsTab({ collections }: { collections: ShowcaseCollection[] }) {
         )
       ) : (
         <>
+          <div className="flex min-h-11 flex-wrap items-center gap-3">
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="select-all-products"
+                checked={allSelected}
+                onCheckedChange={(checked) => selection.toggleMany(rowIds, checked === true)}
+              />
+              <label htmlFor="select-all-products" className="text-sm text-foreground">
+                {selection.selected.length > 0
+                  ? `${selection.selected.length} ${selection.selected.length === 1 ? "selecionado" : "selecionados"}`
+                  : "Selecionar os desta página"}
+              </label>
+            </div>
+            {selection.selected.length > 0 ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={marking}
+                  onClick={() => void markSelected(true)}
+                >
+                  Marcar para o site
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={marking}
+                  onClick={() => void markSelected(false)}
+                >
+                  Tirar do site
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  disabled={marking}
+                  onClick={selection.clear}
+                >
+                  Limpar seleção
+                </Button>
+              </div>
+            ) : null}
+          </div>
           <ul className="space-y-3" aria-busy={isFetching}>
             {data.rows.map((row) => (
-              <ShowcaseProductItem key={row.id} row={row} onChanged={() => void refetch()} />
+              <ShowcaseProductItem
+                key={row.id}
+                row={row}
+                onChanged={() => void refetch()}
+                select={{
+                  checked: selection.has(row.id),
+                  onChange: (checked) => selection.toggle(row.id, checked),
+                }}
+              />
             ))}
           </ul>
           <PaginationBar
