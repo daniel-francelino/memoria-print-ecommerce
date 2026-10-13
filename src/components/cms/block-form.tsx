@@ -113,7 +113,11 @@ function BlockOptions({
         <TextField
           id="block-anchor"
           label="Âncora"
-          hint="O nome deste bloco no endereço da página (#nome). Serve para os links que levam a esta secção."
+          tip={{
+            label: "Sobre a âncora",
+            content:
+              "O nome deste bloco no endereço da página (#nome). Serve para os links que levam a esta secção.",
+          }}
           value={value.anchor}
           onValueChange={(anchor) =>
             onChange({ anchor: anchor.toLowerCase().replace(/[^a-z0-9-]/g, "") })

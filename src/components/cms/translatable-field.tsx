@@ -1,6 +1,7 @@
 import { TriangleAlert } from "lucide-react";
 import { useEffect } from "react";
 
+import { InfoTip } from "@/components/admin/info-tip";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -78,8 +79,13 @@ export function TranslatableField({
             </span>
           </>
         ) : null}
+        {hint ? (
+          <>
+            {" "}
+            <InfoTip label={`Sobre: ${label}`}>{hint}</InfoTip>
+          </>
+        ) : null}
       </legend>
-      {hint ? <p className="-mt-1 text-xs text-muted-foreground">{hint}</p> : null}
 
       {shown.map((lang) => {
         const inputId = `${id}-${lang}`;
