@@ -333,3 +333,45 @@ export const reorderListings = createServerFn({ method: "POST" })
     if (error) return fail(error, "Não foi possível salvar a nova ordem.");
     return { ok: true };
   });
+
+/** A product of the showcase that can be picked for a section (on the site, with its picture). */
+export type ProductChoice = {
+  id: string;
+  title: string;
+  artCode: string;
+  collectionName: string | null;
+  imageUrl: string | null;
+};
+
+/**
+ * The products that are on the site, for the field that picks the featured ones. Anyone who can
+ * see the Site can load the list; it is small by nature (the showcase), so it comes in one go.
+ */
+export const listProductChoices = createServerFn({ method: "GET" }).handler(
+  async (): Promise<Result<{ products: ProductChoice[] }>> => {
+    const caller = await requireActionServer("site.view");
+    if (!caller) return denied;
+    const { data, error } = await caller.supabase.rpc("site_showcase_products", {
+      p_search: null,
+      p_collection: null,
+      p_no_collection: false,
+      p_category: null,
+      p_offer: null,
+      p_state: "on_site",
+      p_limit: 200,
+      p_offset: 0,
+    });
+    if (error) return fail(error, "Não foi possível carregar os produtos.");
+    const { rows } = await toProductRows(caller, data);
+    return {
+      ok: true,
+      products: rows.map((row) => ({
+        id: row.id,
+        title: row.title.pt || row.name,
+        artCode: row.artCode,
+        collectionName: row.collectionName,
+        imageUrl: row.imageUrl ?? null,
+      })),
+    };
+  },
+);

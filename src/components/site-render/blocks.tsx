@@ -212,6 +212,7 @@ function Component({ block }: { block: RenderBlock }) {
           language={language}
           links={links}
           {...(showcase ? { source: showcase } : {})}
+          featured={Array.isArray(t["featured"]) ? (t["featured"] as string[]) : []}
           printHref={(print) =>
             `https://wa.me/${site.contacts.whatsapp}?text=${encodeURIComponent(tc.whatsapp.perPrint(print.title[language]))}`
           }

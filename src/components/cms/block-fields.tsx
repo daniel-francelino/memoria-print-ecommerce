@@ -30,6 +30,7 @@ import { emptyTranslatable, type Language, type Translatable } from "@/lib/site/
 import { ImagePickField } from "./image-pick-field";
 import { useLanguageScope } from "./language-scope";
 import { LinkPicker } from "./link-picker";
+import { ProductsEditor } from "./products-field";
 import { RichTextEditor } from "./rich-text-editor";
 import { TranslatableField } from "./translatable-field";
 
@@ -465,6 +466,16 @@ function Field({
         </fieldset>
       );
     }
+    case "products":
+      return (
+        <ProductsEditor
+          field={field}
+          value={value}
+          onChange={onChange}
+          error={errors[field.key]}
+          disabled={disabled}
+        />
+      );
     case "list":
       return <ListEditor field={field} value={value} onChange={onChange} {...common} />;
     case "items":
@@ -657,7 +668,7 @@ function ItemsEditor({
             onDrop={(event) => {
               event.preventDefault();
               const from = Number(event.dataTransfer.getData("text/plain"));
-              move(Number.isInteger(from) ? from : draggedIndex ?? -1, index);
+              move(Number.isInteger(from) ? from : (draggedIndex ?? -1), index);
               setDraggedIndex(null);
             }}
             onDragEnd={() => setDraggedIndex(null)}

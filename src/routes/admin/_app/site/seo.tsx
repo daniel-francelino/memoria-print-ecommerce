@@ -108,7 +108,6 @@ function SeoForm({
         <OgImageField
           value={form.value.ogImage ?? null}
           onChange={(ogImage) => form.update({ ogImage })}
-          emptyText="Imagem atual do site (fotografia da sala)"
           disabled={disabled}
         />
         <p className="text-xs text-muted-foreground">

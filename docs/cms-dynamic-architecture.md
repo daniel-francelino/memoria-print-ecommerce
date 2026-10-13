@@ -564,3 +564,5 @@ Pendentes da fase 6: sem idioma na URL, o idioma continua a ser o do navegador/e
 - As imagens da montra entram sozinhas na publicação (o instantâneo apanha qualquer `versionId`).
 
 **Endereço das páginas de sistema (14 de outubro de 2026):** a Início e o Catálogo passam a poder mudar de slug (por idioma); o Catálogo também de página-mãe. Continuam a não poder ser apagadas, e a Início não tem página-mãe. O site público segue-as: `/` e `/catalog` redirecionam para onde elas estão. Migração `20261014000300_site_system_pages_address.sql` (substitui `site_save_page`).
+
+**Produtos em destaque (14 de outubro de 2026):** novo tipo de campo `products` (ids de produtos da montra, em ordem, com máximo). O bloco *Coleções* ganhou «Produtos em destaque» (até 8): mostra-os pela ordem escolhida; sem nenhum, sorteia entre os prints da montra. Um produto escolhido que saiu da montra fica assinalado no editor e é ignorado ao desenhar. O seletor (`products-field.tsx`) lista os produtos que estão no site (`listProductChoices`, exige `site.view`).

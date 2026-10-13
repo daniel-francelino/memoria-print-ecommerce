@@ -21,7 +21,7 @@ export function ImagePickField({
   value,
   pictureUrl,
   onChange,
-  emptyText = "Imagem atual do site",
+  emptyText = "",
   clearable = true,
   disabled,
 }: {

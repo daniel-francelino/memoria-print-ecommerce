@@ -170,8 +170,21 @@ export type GalleryField = {
   hint?: string;
 };
 
+/**
+ * Products of the showcase picked by hand, in the order the section shows them (their ids). A
+ * product that is no longer on the site is simply left out when the section is drawn.
+ */
+export type ProductsField = {
+  key: string;
+  label: string;
+  kind: "products";
+  max: number;
+  hint?: string;
+};
+
 export type FieldDef =
   | LeafField
+  | ProductsField
   | GroupField
   | ListField
   | ItemsField
@@ -360,12 +373,19 @@ export const COMPONENTS = [
     category: "colecao",
     schemaVersion: 1,
     label: "Coleções",
-    description: "Apresentação das coleções, com prints sorteados do catálogo.",
+    description: "Apresentação das coleções, com prints em destaque ou sorteados do catálogo.",
     appearance: { spacing: true },
     fields: [
       text("eyebrow", "Frase manuscrita", 60),
       text("heading", "Título", 120),
       long("text", "Texto", 300),
+      {
+        key: "featured",
+        label: "Produtos em destaque",
+        kind: "products",
+        max: 8,
+        hint: "Até oito produtos da montra, pela ordem em que aparecem. Sem nenhum, a secção mostra prints sorteados do catálogo.",
+      },
       text("viewAll", "Texto do link «ver tudo»", 40),
       link("viewAllLink", "Destino do link «ver tudo»"),
       text("printCta", "Botão de cada print", 40, "A mensagem de WhatsApp vem das Configurações."),
@@ -1008,6 +1028,14 @@ const fieldSchema = (field: FieldDef): z.ZodTypeAny => {
         .array(z.object(Object.fromEntries(field.fields.map((sub) => [sub.key, leafSchema(sub)]))))
         .min(field.min, countMessage(field.min, field.maxItems))
         .max(field.maxItems, countMessage(field.min, field.maxItems));
+    case "products":
+      return z.preprocess(
+        (value) => value ?? [],
+        z
+          .array(z.string().uuid())
+          .max(field.max, `Escolha no máximo ${field.max} produtos.`)
+          .refine((ids) => new Set(ids).size === ids.length, "Há um produto repetido."),
+      );
     case "richText":
       return z.preprocess(
         (value) => value ?? emptyRich(),
@@ -1110,6 +1138,11 @@ export function localizeBlock(type: string, content: BlockContent, lang: Languag
       case "number":
         out[field.key] = typeof value === "number" ? value : field.default;
         break;
+      case "products":
+        out[field.key] = Array.isArray(value)
+          ? value.filter((id): id is string => typeof id === "string")
+          : [];
+        break;
       default:
         out[field.key] = localizeLeaf(field, value, lang);
     }
@@ -1175,6 +1208,9 @@ export function emptyBlock(type: string): BlockContent {
         break;
       case "number":
         content[field.key] = field.default;
+        break;
+      case "products":
+        content[field.key] = [];
         break;
       default:
         content[field.key] = emptyLeaf(field);
@@ -1257,6 +1293,7 @@ export function blockTexts(type: string, content: BlockContent) {
         break;
       }
       case "number":
+      case "products":
         break;
       default:
         leaf(field, field.label, value);

@@ -32,6 +32,7 @@ export function CollectionsSection({
   language,
   links,
   source,
+  featured,
   printHref,
 }: {
   t: HomeTranslation["collections"];
@@ -41,6 +42,8 @@ export function CollectionsSection({
   links?: ResolvedLinks;
   /** The collections to draw prints from (the showcase); the ones in the code when omitted. */
   source?: Collection[];
+  /** Products picked in the CMS (ids), shown in this order; without any, prints drawn at random. */
+  featured?: string[];
   /** Where a print's button goes; WhatsApp with the print's message when omitted. */
   printHref?: (print: CollectionPrint) => string;
 }) {
@@ -48,14 +51,23 @@ export function CollectionsSection({
     () => (source ? source.flatMap((collection) => collection.prints) : allPrints),
     [source],
   );
+  const chosen = useMemo(
+    () =>
+      source && featured && featured.length > 0
+        ? featured.flatMap((id) => prints.find((print) => print.id === id) ?? [])
+        : [],
+    [source, featured, prints],
+  );
   const viewAll = buttonLink(links, "viewAll", { href: "/catalog", newTab: false });
   // Starts with a fixed slice so server and first client render match, then
   // swaps to a random pick once mounted so every visit sees a different mix.
-  const [teaserPrints, setTeaserPrints] = useState(() => prints.slice(0, TEASER_COUNT));
+  const [teaserPrints, setTeaserPrints] = useState(() =>
+    chosen.length > 0 ? chosen : prints.slice(0, TEASER_COUNT),
+  );
 
   useEffect(() => {
-    setTeaserPrints(shuffled(prints).slice(0, TEASER_COUNT));
-  }, [prints]);
+    setTeaserPrints(chosen.length > 0 ? chosen : shuffled(prints).slice(0, TEASER_COUNT));
+  }, [prints, chosen]);
 
   return (
     <section id="collections" className="scroll-mt-24 px-6 py-24 lg:py-32">
