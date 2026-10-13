@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Clock, LogOut } from "lucide-react";
 
+import { Skeleton } from "@/components/ui/skeleton";
 import { getLiveIds } from "@/lib/site/site.functions";
 import type { LiveIds, SiteState } from "@/lib/site/types";
 import { cn } from "@/lib/utils";
@@ -8,10 +9,13 @@ import { cn } from "@/lib/utils";
 /** Query key of the items on the site now; invalidate it after publishing or restoring. */
 export const LIVE_IDS_KEY = ["site-live-ids"] as const;
 
-/** The items in the release the site shows (`null` while loading or when it cannot be known). */
-export function useLiveIds(): LiveIds | null {
-  const { data } = useQuery({ queryKey: LIVE_IDS_KEY, queryFn: () => getLiveIds() });
-  return data?.ok ? data.live : null;
+/**
+ * The items in the release the site shows. `live` is null when it cannot be known (the database
+ * function is missing); `loading` is true until the first answer.
+ */
+export function useLiveIds(): { live: LiveIds | null; loading: boolean } {
+  const { data, isLoading } = useQuery({ queryKey: LIVE_IDS_KEY, queryFn: () => getLiveIds() });
+  return { live: data?.ok ? data.live : null, loading: isLoading };
 }
 
 /**
@@ -34,14 +38,15 @@ export function siteStateOf({
   return marked && active ? "marked" : "off";
 }
 
-/** State of one item of a kind, looking up whether it is live. */
+/** State of one item of a kind, looking up whether it is live; null while that is being found out. */
 export function useSiteState(
   kind: keyof LiveIds,
   id: string,
   marked: boolean,
   active = true,
-): SiteState {
-  const live = useLiveIds();
+): SiteState | null {
+  const { live, loading } = useLiveIds();
+  if (loading) return null;
   return siteStateOf({ marked, live: live ? live[kind].includes(id) : null, active });
 }
 
@@ -60,7 +65,23 @@ const styles: Record<SiteState, string> = {
 };
 
 /** The same pill, in the same words and colours, wherever an item's place on the site is shown. */
-export function SiteStateBadge({ state, className }: { state: SiteState; className?: string }) {
+export function SiteStateBadge({
+  state,
+  className,
+}: {
+  /** Null while the state is still being found out: a placeholder keeps the row's height. */
+  state: SiteState | null;
+  className?: string;
+}) {
+  if (state === null) {
+    return (
+      <Skeleton
+        role="status"
+        aria-label="Carregando o estado"
+        className={cn("h-5 w-36 rounded-full", className)}
+      />
+    );
+  }
   return (
     <span
       className={cn(

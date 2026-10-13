@@ -4,6 +4,7 @@ import { useState } from "react";
 import { MediaPicker } from "@/components/media/media-picker";
 import { MediaThumb } from "@/components/media/media-thumb";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { can } from "@/lib/auth/actions";
 import { useAuth } from "@/lib/auth/use-auth";
 import type { ImageRef } from "@/lib/site/blocks";
@@ -26,7 +27,7 @@ export function ImagePickField({
   label: string;
   hint?: string | undefined;
   value: ImageRef | null;
-  /** Thumbnail of the chosen image, when known. */
+  /** Thumbnail of the chosen image; undefined while it is still being fetched, null if there is none. */
   pictureUrl: string | null | undefined;
   /** The new value and, when just picked, its thumbnail. */
   onChange: (value: ImageRef | null, thumbUrl?: string | null) => void;
@@ -41,12 +42,20 @@ export function ImagePickField({
 
   return (
     <div className="flex items-start gap-3">
-      <MediaThumb
-        url={value ? pictureUrl : null}
-        alt=""
-        fit="contain"
-        className="size-20 shrink-0 rounded-xl border border-border"
-      />
+      {value && pictureUrl === undefined ? (
+        <Skeleton
+          role="status"
+          aria-label="Carregando a imagem"
+          className="size-20 shrink-0 rounded-xl"
+        />
+      ) : (
+        <MediaThumb
+          url={value ? pictureUrl : null}
+          alt=""
+          fit="contain"
+          className="size-20 shrink-0 rounded-xl border border-border"
+        />
+      )}
       <div className="min-w-0 flex-1 space-y-1.5">
         <p className="text-sm font-medium text-foreground">{label}</p>
         <p className="text-xs text-muted-foreground">

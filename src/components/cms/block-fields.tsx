@@ -21,10 +21,16 @@ import { TranslatableField } from "./translatable-field";
 /** Thumbnails of the library images in the content, and how to remember a new one. */
 export type BlockPictures = {
   urls: Record<string, string | null>;
+  /** Still fetching thumbnails: an address not in `urls` yet is on its way. */
+  loading?: boolean;
   remember: (versionId: string, url: string | null) => void;
 };
 
 type Content = Record<string, unknown>;
+
+/** Thumbnail address of an image: undefined while it is being fetched, null when there is none. */
+const urlOf = (pictures: BlockPictures, image: ImageRef | null | undefined) =>
+  image ? (pictures.urls[image.versionId] ?? (pictures.loading ? undefined : null)) : null;
 
 const asTranslatable = (value: unknown): Translatable =>
   (value as Translatable | undefined) ?? emptyTranslatable();
@@ -146,7 +152,7 @@ function Field({
             hint={field.hint}
             {...(field.required ? { clearable: false, emptyText: "Nenhuma imagem escolhida" } : {})}
             value={image}
-            pictureUrl={image ? pictures.urls[image.versionId] : null}
+            pictureUrl={urlOf(pictures, image)}
             onChange={(next, url) => {
               if (next && url !== undefined) pictures.remember(next.versionId, url);
               onChange(next);
@@ -475,7 +481,7 @@ function SlotsEditor({
             <ImagePickField
               label={label}
               value={slot.image}
-              pictureUrl={slot.image ? pictures.urls[slot.image.versionId] : null}
+              pictureUrl={urlOf(pictures, slot.image)}
               onChange={(image, url) => {
                 if (image && url !== undefined) pictures.remember(image.versionId, url);
                 update(index, { image });
@@ -553,7 +559,7 @@ function GalleryEditor({
               clearable={false}
               emptyText="Nenhuma imagem escolhida"
               value={entry.image}
-              pictureUrl={entry.image ? pictures.urls[entry.image.versionId] : null}
+              pictureUrl={urlOf(pictures, entry.image)}
               onChange={(image, url) => {
                 if (image && url !== undefined) pictures.remember(image.versionId, url);
                 update(index, { image });

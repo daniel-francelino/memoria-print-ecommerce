@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Eye } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { EmptyState } from "@/components/admin/empty-state";
+import { PageSkeleton } from "@/components/admin/skeletons";
 import { LoaderError } from "@/components/cms/loader-error";
 import { SitePreview } from "@/components/cms/site-preview";
 import { requireAction } from "@/lib/auth/guards";
@@ -46,6 +46,11 @@ export const Route = createFileRoute("/admin/_app/site/preview/$pageKey")({
     ]);
     return { page, result, settings, fairs: fairs?.ok ? publishedFairsFrom(fairs.fairs) : [] };
   },
+  pendingComponent: () => (
+    <div className="p-6">
+      <PageSkeleton rows={4} />
+    </div>
+  ),
   component: PreviewPage,
 });
 

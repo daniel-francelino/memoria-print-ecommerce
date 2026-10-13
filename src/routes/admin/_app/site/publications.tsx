@@ -12,6 +12,7 @@ import { WhyDisabled } from "@/components/admin/why-disabled";
 import { ListSkeleton } from "@/components/admin/skeletons";
 import { PublishButton } from "@/components/cms/publish-dialog";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useServerAction } from "@/hooks/use-server-action";
 import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
@@ -237,7 +238,11 @@ function PublicationsPage() {
               perdidas.
             </p>
             {lost.isLoading ? (
-              <p className="text-sm text-muted-foreground">Verificando o que seria perdido…</p>
+              <Skeleton
+                role="status"
+                aria-label="Verificando o que seria perdido"
+                className="h-9 w-full rounded-xl"
+              />
             ) : lostChanges && lostChanges.length > 0 ? (
               <p className="rounded-xl bg-areia-escura px-3 py-2 text-sm text-foreground">
                 Seriam perdidas as alterações em:{" "}

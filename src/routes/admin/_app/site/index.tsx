@@ -26,6 +26,7 @@ import { PageSkeleton } from "@/components/admin/skeletons";
 import { PublishButton } from "@/components/cms/publish-dialog";
 import { SiteIssues } from "@/components/cms/site-issues";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
@@ -277,6 +278,10 @@ function NextSteps({ overview }: { overview: SiteOverview }) {
         <PublishButton label="Rever e publicar" variant="outline" showCount={false} />
       </li>,
     );
+  }
+
+  if (canRequests && requests.isLoading) {
+    steps.push(<Skeleton key="requests-loading" className="h-5 w-56" />);
   }
 
   if (steps.length === 0) {

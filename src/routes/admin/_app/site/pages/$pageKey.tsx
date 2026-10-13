@@ -185,6 +185,7 @@ function PageEditor() {
   );
   const pictures: BlockPictures = {
     urls: pictureUrls,
+    loading: loaded.isFetching,
     remember: (versionId, url) => setPicked((current) => ({ ...current, [versionId]: url })),
   };
 

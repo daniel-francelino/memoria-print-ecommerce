@@ -109,7 +109,11 @@ function SeoForm({
   });
   const ogUrl = ogImage
     ? (pickedUrl[ogImage.versionId] ??
-      (picture.data?.ok ? picture.data.pictures[ogImage.versionId]?.thumbUrl : null))
+      (picture.isLoading
+        ? undefined
+        : picture.data?.ok
+          ? picture.data.pictures[ogImage.versionId]?.thumbUrl
+          : null))
     : null;
 
   return (

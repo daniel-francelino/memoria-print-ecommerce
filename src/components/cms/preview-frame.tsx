@@ -1,6 +1,7 @@
 import { ExternalLink, Eye, Monitor, Smartphone, Tablet } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { Skeleton } from "@/components/ui/skeleton";
 import { LANGUAGE_LABELS } from "@/lib/language";
 import {
   PREVIEW_SOURCE,
@@ -149,6 +150,17 @@ export function PreviewFrame({
             }}
             className="absolute left-0 top-0 border-0"
           />
+          {!ready ? (
+            <div
+              role="status"
+              aria-label="Carregando a pré-visualização"
+              className="absolute inset-0 space-y-3 bg-areia p-4"
+            >
+              <Skeleton className="h-10 w-full rounded-xl" />
+              <Skeleton className="h-40 w-full rounded-xl" />
+              <Skeleton className="h-24 w-full rounded-xl" />
+            </div>
+          ) : null}
         </div>
       </div>
       <p className="text-xs text-muted-foreground">
