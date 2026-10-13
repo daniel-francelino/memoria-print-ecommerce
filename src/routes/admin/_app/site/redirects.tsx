@@ -10,6 +10,7 @@ import {
   SearchX,
   Signpost,
   Trash2,
+  X,
 } from "lucide-react";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { toast } from "sonner";
@@ -370,6 +371,7 @@ function RedirectDialog({
           <FormError message={error} />
           <DialogFooter>
             <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
+              <X aria-hidden="true" />
               Cancelar
             </Button>
             <Button type="submit" disabled={busy}>

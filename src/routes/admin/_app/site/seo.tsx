@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { FileSearch, Search } from "lucide-react";
+import { Eye, FileSearch, Search } from "lucide-react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 
@@ -198,7 +198,10 @@ function SearchPreview({
         sticky ? "lg:sticky lg:top-20" : "",
       )}
     >
-      <h2 className="font-display text-lg text-foreground">Pré-visualização</h2>
+      <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+        <Eye className="size-5 text-muted-foreground" aria-hidden="true" />
+        Pré-visualização
+      </h2>
       <div role="group" aria-label="Idioma da pré-visualização" className="flex flex-wrap gap-1">
         {active.map((item) => (
           <button

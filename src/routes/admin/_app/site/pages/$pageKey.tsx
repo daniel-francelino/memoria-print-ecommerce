@@ -8,6 +8,7 @@ import {
   Eye,
   EyeOff,
   FileText,
+  LayoutList,
   Lock,
   MonitorSmartphone,
   MoreHorizontal,
@@ -279,6 +280,7 @@ function PageEditor() {
             />
           ) : (
             <EmptyState
+              icon={LayoutList}
               title="Esta página ainda não tem blocos"
               {...(custom
                 ? { description: "Use «Adicionar bloco» para começar: texto, imagens, perguntas…" }
@@ -355,7 +357,10 @@ function BlockList({
 
   return (
     <nav aria-label="Blocos da página" className="min-w-0 space-y-2">
-      <h2 className="text-sm font-semibold text-foreground">Blocos</h2>
+      <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+        <LayoutList className="size-4 text-muted-foreground" aria-hidden="true" />
+        Blocos
+      </h2>
       <ol className="space-y-1.5">
         {blocks.map((block, index) => {
           const def = blockDef(block.type);

@@ -1,5 +1,13 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ExternalLink, Languages, Megaphone, MessageCircle, Phone, Share2 } from "lucide-react";
+import {
+  type LucideIcon,
+  ExternalLink,
+  Languages,
+  Megaphone,
+  MessageCircle,
+  Phone,
+  Share2,
+} from "lucide-react";
 
 import { EmptyState } from "@/components/admin/empty-state";
 import { LoaderError } from "@/components/cms/loader-error";
@@ -32,11 +40,11 @@ import {
   type Translatable,
 } from "@/lib/site/types";
 
-const TABS: { value: SettingsTab; label: string }[] = [
-  { value: "contacts", label: "Contatos e redes" },
-  { value: "languages", label: "Idiomas" },
-  { value: "messages", label: "Mensagens" },
-  { value: "announcement", label: "Aviso" },
+const TABS: { value: SettingsTab; label: string; icon: LucideIcon }[] = [
+  { value: "contacts", label: "Contatos e redes", icon: Phone },
+  { value: "languages", label: "Idiomas", icon: Languages },
+  { value: "messages", label: "Mensagens", icon: MessageCircle },
+  { value: "announcement", label: "Aviso", icon: Megaphone },
 ];
 
 export const Route = createFileRoute("/admin/_app/site/settings")({
@@ -78,7 +86,8 @@ function SiteSettingsPage() {
         >
           <TabsList className="h-auto flex-wrap justify-start">
             {TABS.map((item) => (
-              <TabsTrigger key={item.value} value={item.value}>
+              <TabsTrigger key={item.value} value={item.value} className="gap-2">
+                <item.icon className="size-4" aria-hidden="true" />
                 {item.label}
               </TabsTrigger>
             ))}

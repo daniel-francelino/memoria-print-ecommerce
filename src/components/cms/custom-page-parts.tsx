@@ -1,5 +1,5 @@
 import { useNavigate, useRouter } from "@tanstack/react-router";
-import { FilePlus, FilePlus2, FileText, Plus, Trash2 } from "lucide-react";
+import { FilePlus, FilePlus2, FileText, Plus, Trash2, X } from "lucide-react";
 import { useState } from "react";
 
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
@@ -162,6 +162,7 @@ export function CreatePageButton({ activeLanguages }: { activeLanguages: Languag
                 disabled={busy}
                 onClick={() => setOpen(false)}
               >
+                <X aria-hidden="true" />
                 Cancelar
               </Button>
               <Button type="submit" disabled={busy}>

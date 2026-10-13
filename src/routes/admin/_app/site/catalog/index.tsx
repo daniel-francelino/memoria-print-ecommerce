@@ -1,7 +1,7 @@
 import { Offer } from "@/lib/catalog/types";
 import { keepPreviousData, useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Layers, Package, Pencil, Search, SearchX } from "lucide-react";
+import { EyeOff, Globe, Layers, Package, Pencil, Search, SearchX, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -104,8 +104,14 @@ function ShowcasePage() {
         }
       >
         <TabsList>
-          <TabsTrigger value="collections">Coleções</TabsTrigger>
-          <TabsTrigger value="products">Produtos</TabsTrigger>
+          <TabsTrigger value="collections" className="gap-2">
+            <Layers className="size-4" aria-hidden="true" />
+            Coleções
+          </TabsTrigger>
+          <TabsTrigger value="products" className="gap-2">
+            <Package className="size-4" aria-hidden="true" />
+            Produtos
+          </TabsTrigger>
         </TabsList>
         <TabsContent value="collections" className="mt-4">
           <CollectionsTab query={collections} />
@@ -428,6 +434,7 @@ function ProductsTab({ collections }: { collections: ShowcaseCollection[] }) {
                   disabled={marking}
                   onClick={() => void markSelected(true)}
                 >
+                  <Globe aria-hidden="true" />
                   Marcar para o site
                 </Button>
                 <Button
@@ -437,6 +444,7 @@ function ProductsTab({ collections }: { collections: ShowcaseCollection[] }) {
                   disabled={marking}
                   onClick={() => void markSelected(false)}
                 >
+                  <EyeOff aria-hidden="true" />
                   Tirar do site
                 </Button>
                 <Button
@@ -446,6 +454,7 @@ function ProductsTab({ collections }: { collections: ShowcaseCollection[] }) {
                   disabled={marking}
                   onClick={selection.clear}
                 >
+                  <X aria-hidden="true" />
                   Limpar seleção
                 </Button>
               </div>

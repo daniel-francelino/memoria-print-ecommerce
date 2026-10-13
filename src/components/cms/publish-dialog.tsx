@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useRouter } from "@tanstack/react-router";
-import { CalendarClock, Rocket, TriangleAlert } from "lucide-react";
+import { CalendarClock, Rocket, TriangleAlert, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { FormError } from "@/components/admin/auth-shell";
@@ -275,6 +275,7 @@ function PublishDialog({ onClose }: { onClose: () => void }) {
                   disabled={busy}
                   onClick={() => void cancelSchedule()}
                 >
+                  <X aria-hidden="true" />
                   Cancelar agendamento
                 </Button>
               </div>
@@ -401,6 +402,7 @@ function PublishDialog({ onClose }: { onClose: () => void }) {
 
         <DialogFooter>
           <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
+            <X aria-hidden="true" />
             Cancelar
           </Button>
           <Button type="button" disabled={blocked || busy} onClick={() => void publish()}>

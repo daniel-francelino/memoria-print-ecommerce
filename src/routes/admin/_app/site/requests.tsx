@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Inbox, Mail, MessageCircle, Search, SearchX, UserPlus } from "lucide-react";
+import { Inbox, Mail, MessageCircle, Save, Search, SearchX, UserPlus } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -477,6 +477,7 @@ function RequestDetail({
         <FormError message={error} />
         <div className="flex justify-end">
           <Button type="submit" disabled={busy}>
+            <Save aria-hidden="true" />
             {busy ? "Salvando…" : "Salvar"}
           </Button>
         </div>

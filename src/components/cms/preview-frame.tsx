@@ -1,4 +1,4 @@
-import { ExternalLink, Monitor, Smartphone, Tablet } from "lucide-react";
+import { ExternalLink, Eye, Monitor, Smartphone, Tablet } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { LANGUAGE_LABELS } from "@/lib/language";
@@ -81,7 +81,10 @@ export function PreviewFrame({
   return (
     <section className="space-y-3 rounded-2xl border border-border bg-card p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-display text-lg text-foreground">Pré-visualização</h2>
+        <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+          <Eye className="size-5 text-muted-foreground" aria-hidden="true" />
+          Pré-visualização
+        </h2>
         <a
           href={src}
           target="_blank"

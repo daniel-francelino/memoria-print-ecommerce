@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CircleAlert, CircleCheck, ExternalLink, Globe } from "lucide-react";
+import { CircleAlert, CircleCheck, Database, ExternalLink, Eye, Globe } from "lucide-react";
 import { useState } from "react";
 
 import { EmptyState } from "@/components/admin/empty-state";
@@ -124,7 +124,10 @@ function ErpSummary({ product }: { product: ShowcaseProduct }) {
   return (
     <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-display text-lg text-foreground">No ERP</h2>
+        <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+          <Database className="size-5 text-muted-foreground" aria-hidden="true" />
+          No ERP
+        </h2>
         <Link
           to="/admin/products/$productId"
           params={{ productId: product.id }}
@@ -442,7 +445,10 @@ function CardPreview({
 
   return (
     <aside className="h-fit space-y-3 rounded-2xl border border-border bg-card p-5 lg:sticky lg:top-20">
-      <h2 className="font-display text-lg text-foreground">Pré-visualização</h2>
+      <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+        <Eye className="size-5 text-muted-foreground" aria-hidden="true" />
+        Pré-visualização
+      </h2>
       <div role="group" aria-label="Idioma da pré-visualização" className="flex flex-wrap gap-1">
         {active.map((item) => (
           <button

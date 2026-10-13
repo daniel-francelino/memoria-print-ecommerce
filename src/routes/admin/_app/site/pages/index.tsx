@@ -117,7 +117,10 @@ function PagesPage() {
           </ul>
 
           <section className="space-y-3">
-            <h2 className="font-display text-2xl text-foreground">Páginas novas</h2>
+            <h2 className="flex items-center gap-2 font-display text-2xl text-foreground">
+              <FilePlus2 className="size-5 text-muted-foreground" aria-hidden="true" />
+              Páginas novas
+            </h2>
             {custom.length === 0 ? (
               <EmptyState
                 icon={FilePlus2}

@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
-import { ExternalLink, Globe, Package } from "lucide-react";
+import { Database, ExternalLink, Globe, Package } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -126,7 +126,10 @@ function ErpSummary({ collection }: { collection: ShowcaseCollection }) {
   return (
     <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-display text-lg text-foreground">No ERP</h2>
+        <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+          <Database className="size-5 text-muted-foreground" aria-hidden="true" />
+          No ERP
+        </h2>
         <Button asChild variant="outline" size="sm">
           <Link to="/admin/collections/$collectionId" params={{ collectionId: collection.id }}>
             <ExternalLink aria-hidden />

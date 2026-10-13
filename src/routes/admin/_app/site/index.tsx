@@ -3,14 +3,19 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   CircleAlert,
   CircleCheck,
+  Compass,
   ExternalLink,
   FileText,
   Inbox,
   Info,
   LayoutGrid,
+  ListChecks,
+  Navigation,
+  PenLine,
   Rocket,
   Search,
   Settings2,
+  type LucideIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -58,13 +63,26 @@ const SHORTCUTS = [
   { to: "/admin/site/publications", label: "Publicações", icon: Rocket, action: "site.view" },
 ] as const;
 
-function Card({ title, id, children }: { title: string; id?: string; children: ReactNode }) {
+function Card({
+  title,
+  icon: Icon,
+  id,
+  children,
+}: {
+  title: string;
+  icon: LucideIcon;
+  id?: string;
+  children: ReactNode;
+}) {
   return (
     <section
       id={id}
       className="scroll-mt-20 space-y-3 rounded-2xl border border-border bg-card p-5"
     >
-      <h2 className="font-display text-lg text-foreground">{title}</h2>
+      <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+        <Icon className="size-5 text-muted-foreground" aria-hidden="true" />
+        {title}
+      </h2>
       {children}
     </section>
   );
@@ -104,7 +122,7 @@ function SiteOverviewPage() {
         <LoaderError title="Não foi possível carregar o estado do site" message={result.message} />
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
-          <Card title="Versão publicada">
+          <Card title="Versão publicada" icon={Rocket}>
             {result.overview.latest ? (
               <div className="space-y-1 text-sm">
                 <p className="text-foreground">
@@ -146,7 +164,7 @@ function SiteOverviewPage() {
             )}
           </Card>
 
-          <Card title="Alterações não publicadas">
+          <Card title="Alterações não publicadas" icon={PenLine}>
             {result.overview.pendingChanges.length === 0 ? (
               <p className="flex items-center gap-2 text-sm text-foreground">
                 <CircleCheck className="size-4 text-cacto" aria-hidden />
@@ -168,7 +186,7 @@ function SiteOverviewPage() {
             )}
           </Card>
 
-          <Card title="Verificação" id="verificacao">
+          <Card title="Verificação" icon={ListChecks} id="verificacao">
             {result.overview.issues.length === 0 ? (
               <p className="flex items-center gap-2 text-sm text-foreground">
                 <CircleCheck className="size-4 text-cacto" aria-hidden />
@@ -179,11 +197,11 @@ function SiteOverviewPage() {
             )}
           </Card>
 
-          <Card title="O que fazer agora">
+          <Card title="O que fazer agora" icon={Compass}>
             <NextSteps overview={result.overview} />
           </Card>
 
-          <Card title="Ir para">
+          <Card title="Ir para" icon={Navigation}>
             <ul className="grid gap-2 sm:grid-cols-2">
               {SHORTCUTS.filter((item) => can(auth, item.action)).map((item) => (
                 <li key={item.to}>

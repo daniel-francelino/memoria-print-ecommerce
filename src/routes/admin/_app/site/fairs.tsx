@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CalendarDays, Pencil, Save } from "lucide-react";
+import { CalendarDays, Pencil, Save, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -244,6 +244,7 @@ function FairDialog({
           <FormError message={error} />
           <DialogFooter>
             <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
+              <X aria-hidden="true" />
               Cancelar
             </Button>
             <Button type="submit" disabled={busy}>
