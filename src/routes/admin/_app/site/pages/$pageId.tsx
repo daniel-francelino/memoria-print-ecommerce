@@ -47,6 +47,7 @@ import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { TextField } from "@/components/admin/form-fields";
 import { EditingLanguageSelect } from "@/components/cms/editing-language-select";
 import { IconButton } from "@/components/admin/icon-button";
+import { InfoTip } from "@/components/admin/info-tip";
 import { PageHeader } from "@/components/admin/page-header";
 import { PageSkeleton } from "@/components/admin/skeletons";
 import { BlockForm } from "@/components/cms/block-form";
@@ -762,6 +763,10 @@ function BlockList({
             <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
               <Layers className="size-4 text-muted-foreground" aria-hidden="true" />
               Blocos
+              <InfoTip label="Sobre os blocos">
+                Os blocos ocultos mantêm o texto, mas não vão para o site.
+                {canStructure ? " Arraste pela alça para mudar a posição." : ""}
+              </InfoTip>
             </h2>
           ) : null}
           {large ? (
@@ -900,12 +905,6 @@ function BlockList({
               Adicionar bloco
             </Button>
           )
-        ) : null}
-        {!compact ? (
-          <p className="text-xs text-muted-foreground">
-            Os blocos ocultos mantêm o texto, mas não vão para o site.
-            {canStructure ? " Arraste pela alça para mudar a posição." : ""}
-          </p>
         ) : null}
       </div>
 

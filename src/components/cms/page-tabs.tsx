@@ -190,11 +190,11 @@ export function SeoTab({
             <Label htmlFor="seo-noindex" className="font-normal">
               Esconder esta página dos buscadores
             </Label>
+            <InfoTip label="Sobre esconder dos buscadores">
+              A página continua acessível a quem tem o link, mas não entra no sitemap nem nos
+              resultados de busca.
+            </InfoTip>
           </div>
-          <p className="text-xs text-muted-foreground">
-            A página continua acessível a quem tem o link, mas não entra no sitemap nem nos
-            resultados de busca.
-          </p>
         </div>
       </SettingFormCard>
       <SearchPreview
@@ -321,11 +321,11 @@ export function SettingsTab({
             <Label htmlFor="page-marked" className="font-normal">
               {form.value.marked ? "Entra no site na próxima publicação" : "Fora do site"}
             </Label>
+            <InfoTip label="Sobre entrar no site">
+              Nada vai para o site antes de «Publicar». Uma página fora do site continua guardada
+              aqui.
+            </InfoTip>
           </div>
-          <p className="text-xs text-muted-foreground">
-            Nada vai para o site antes de «Publicar». Uma página fora do site continua guardada
-            aqui.
-          </p>
         </div>
       </SettingFormCard>
 
@@ -376,12 +376,12 @@ function PageActions({ page, active }: { page: SitePage; active: Language[] }) {
       <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
         <FileText className="size-5 text-muted-foreground" aria-hidden="true" />
         Duplicar ou excluir
+        <InfoTip label="Sobre duplicar e excluir">
+          Duplicar copia os blocos próprios (os partilhados continuam partilhados). Excluir apaga a
+          página e os seus blocos próprios; links que apontem para ela passam a ser avisados ao
+          publicar.
+        </InfoTip>
       </h2>
-      <p className="text-sm text-muted-foreground">
-        Duplicar copia os blocos próprios (os partilhados continuam partilhados). Excluir apaga a
-        página e os seus blocos próprios; links que apontem para ela passam a ser avisados ao
-        publicar.
-      </p>
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant="outline" onClick={() => setOpen(true)}>
           <Copy aria-hidden />

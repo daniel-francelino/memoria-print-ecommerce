@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Eye, Info } from "lucide-react";
+import { useState } from "react";
 
 import { ImagePickField } from "@/components/cms/image-pick-field";
 import { getSiteImagePictures } from "@/lib/site/media.functions";
@@ -40,11 +41,17 @@ export function SearchPreview({
         <TooltipProvider>
           <Tooltip>
             <TooltipTrigger asChild>
-              <button type="button" aria-label="Sobre a pré-visualização" className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground">
+              <button
+                type="button"
+                aria-label="Sobre a pré-visualização"
+                className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground"
+              >
                 <Info className="size-4" aria-hidden="true" />
               </button>
             </TooltipTrigger>
-            <TooltipContent>Aproximação: cada buscador decide como mostra o resultado.</TooltipContent>
+            <TooltipContent>
+              Aproximação: cada buscador decide como mostra o resultado.
+            </TooltipContent>
           </Tooltip>
         </TooltipProvider>
       </div>
@@ -71,7 +78,7 @@ export function OgImageField({
 }: {
   value: { versionId: string } | null;
   onChange: (value: { versionId: string } | null) => void;
-  emptyText: string;
+  emptyText?: string;
   disabled: boolean;
 }) {
   const [pickedUrl, setPickedUrl] = useState<Record<string, string | null>>({});
@@ -94,7 +101,7 @@ export function OgImageField({
       hint="Mostrada quando a página é compartilhada (redes, mensagens). Ideal: 1200 × 630 px."
       value={value}
       pictureUrl={url}
-      emptyText={emptyText}
+      emptyText={emptyText ?? "Nenhuma imagem escolhida"}
       onChange={(next, thumb) => {
         if (next && thumb !== undefined) {
           setPickedUrl((current) => ({ ...current, [next.versionId]: thumb }));

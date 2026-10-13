@@ -61,7 +61,10 @@ function BlockOptions({
               id="block-name"
               label="Nome na biblioteca"
               required
-              hint="Só a equipa vê este nome; serve para encontrar o bloco ao reutilizá-lo."
+              tip={{
+                label: "Sobre o nome na biblioteca",
+                content: "Só a equipa vê este nome; serve para encontrar o bloco ao reutilizá-lo.",
+              }}
               value={value.name}
               onValueChange={(name) => onChange({ name })}
               maxLength={80}
@@ -252,13 +255,6 @@ export function BlockForm({
         shared={shared}
         disabled={!canEdit || form.busy}
       />
-      {def.fields.some(
-        (field) => field.kind === "image" || field.kind === "slots" || field.kind === "gallery",
-      ) ? (
-        <p className="text-xs text-muted-foreground">
-          As imagens escolhidas só ficam disponíveis no site ao publicar.
-        </p>
-      ) : null}
     </SettingFormCard>
   );
 }

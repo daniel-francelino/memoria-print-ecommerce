@@ -3,6 +3,7 @@ import { FilePlus, FilePlus2 } from "lucide-react";
 import { useState } from "react";
 
 import { SelectField, TextField } from "@/components/admin/form-fields";
+import { InfoTip } from "@/components/admin/info-tip";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -175,11 +176,13 @@ export function CreatePageButton({
               disabled={busy}
             />
             <fieldset className="space-y-3">
-              <legend className="text-sm font-medium text-foreground">Endereço</legend>
-              <p className="-mt-1 text-xs text-muted-foreground">
-                Letras minúsculas, números e hífens. Em branco em inglês ou espanhol, usa o
-                português.
-              </p>
+              <legend className="flex items-center gap-1.5 text-sm font-medium text-foreground">
+                Endereço
+                <InfoTip label="Sobre o endereço">
+                  Letras minúsculas, números e hífens. Em branco em inglês ou espanhol, usa o
+                  português.
+                </InfoTip>
+              </legend>
               {(["pt", "en", "es"] as const)
                 .filter((lang) => activeLanguages.includes(lang))
                 .map((lang) => (

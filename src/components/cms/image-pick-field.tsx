@@ -60,7 +60,9 @@ export function ImagePickField({
       <div className="min-w-0 flex-1 space-y-1.5">
         <p className="flex items-center gap-1.5 text-sm font-medium text-foreground">
           {label}
-          {hint ? <InfoTip label={`Sobre: ${label}`}>{hint}</InfoTip> : null}
+          <InfoTip label={`Sobre: ${label}`}>
+            {hint ? `${hint} ` : ""}A imagem escolhida só fica disponível no site ao publicar.
+          </InfoTip>
         </p>
         {!value ? <p className="text-xs text-muted-foreground">{emptyText}</p> : null}
         <div className="flex flex-wrap gap-2">
