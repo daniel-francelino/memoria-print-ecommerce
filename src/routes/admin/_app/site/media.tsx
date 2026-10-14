@@ -1,24 +1,35 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ExternalLink, ImageOff, Search, SearchX, Trash2 } from "lucide-react";
+import {
+  CircleCheck,
+  CircleOff,
+  Clock,
+  ExternalLink,
+  ImageOff,
+  List,
+  Trash2,
+  type LucideIcon,
+} from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
-import { EmptyState } from "@/components/admin/empty-state";
+import { DataTable, type DataTableColumn } from "@/components/admin/data-table";
+import { ListToolbar } from "@/components/admin/list-content";
 import { PageHeader } from "@/components/admin/page-header";
-import { PaginationBar } from "@/components/admin/pagination-bar";
-import { ListSkeleton } from "@/components/admin/skeletons";
+import { RecordCell } from "@/components/admin/record-cell";
+import { SearchableEmptyState } from "@/components/admin/searchable-empty-state";
 import { PublishButton } from "@/components/cms/publish-dialog";
-import { MediaThumb } from "@/components/media/media-thumb";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useServerAction } from "@/hooks/use-server-action";
 import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
 import { formatDateTime } from "@/lib/format";
+import { listTableProps } from "@/lib/list-table";
+import { cn } from "@/lib/utils";
 import { listSiteMedia, revokeSiteMedia } from "@/lib/site/media.functions";
 import type { SiteMediaItem } from "@/lib/site/types";
 
@@ -56,17 +67,77 @@ export const Route = createFileRoute("/admin/_app/site/media")({
   component: SiteMediaPage,
 });
 
+const STATE_BADGES = {
+  live: { icon: CircleCheck, label: "No ar", tone: "border-cacto/40 bg-cacto/10 text-cacto" },
+  next: {
+    icon: Clock,
+    label: "Entra na próxima publicação",
+    tone: "border-azul/40 bg-azul/10 text-azul",
+  },
+  revoked: {
+    icon: CircleOff,
+    label: "Retirada do espaço público",
+    tone: "border-border bg-muted text-muted-foreground",
+  },
+  unused: {
+    icon: ImageOff,
+    label: "Pública · sem uso",
+    tone: "border-argila/40 bg-argila/10 text-terracota-escura",
+  },
+} as const;
+
 /** Where an image stands, in words. */
 function statusOf(item: SiteMediaItem) {
-  if (item.status === "pending")
-    return { label: "Entra na próxima publicação", tone: "border border-azul text-azul" };
-  if (item.status === "revoked")
-    return { label: "Retirada do espaço público", tone: "bg-areia-escura text-muted-foreground" };
-  if (item.inLatest) return { label: "No ar", tone: "bg-cacto text-primary-foreground" };
-  if (item.inDraft)
-    return { label: "Entra na próxima publicação", tone: "border border-azul text-azul" };
-  return { label: "Pública · sem uso", tone: "bg-argila/15 text-terracota-escura" };
+  if (item.status === "pending") return STATE_BADGES.next;
+  if (item.status === "revoked") return STATE_BADGES.revoked;
+  if (item.inLatest) return STATE_BADGES.live;
+  if (item.inDraft) return STATE_BADGES.next;
+  return STATE_BADGES.unused;
 }
+
+function StatusBadge({ item }: { item: SiteMediaItem }) {
+  const { icon: Icon, label, tone } = statusOf(item);
+  return (
+    <Badge variant="outline" className={cn("gap-1.5", tone)}>
+      <Icon className="size-3" aria-hidden="true" />
+      {label}
+    </Badge>
+  );
+}
+
+const mediaColumns: DataTableColumn<SiteMediaItem>[] = [
+  {
+    id: "image",
+    label: "Imagem",
+    cell: (item) => (
+      <RecordCell
+        showThumb
+        thumbUrl={(item.status === "active" ? item.smallUrl : item.thumbUrl) ?? undefined}
+        thumbTitle={item.title}
+        subtitle={item.width && item.height ? `${item.width} × ${item.height} px` : undefined}
+        truncateSubtitle
+      >
+        <span className="font-medium text-foreground">{item.title}</span>
+      </RecordCell>
+    ),
+  },
+  { id: "status", label: "Estado", cell: (item) => <StatusBadge item={item} /> },
+  {
+    id: "publishedAt",
+    label: "Publicada em",
+    cell: (item) =>
+      item.publishedAt
+        ? `${formatDateTime(item.publishedAt)}${item.publishedByName ? ` · ${item.publishedByName}` : ""}`
+        : "—",
+  },
+];
+
+const FILTER_ICONS: Record<Filter, LucideIcon> = {
+  all: List,
+  live: CircleCheck,
+  next: Clock,
+  unused: ImageOff,
+};
 
 /** The filter an image belongs to (see statusOf for the words). */
 function filterOf(item: SiteMediaItem): Exclude<Filter, "all"> | null {
@@ -130,173 +201,116 @@ function SiteMediaPage() {
     });
   }
 
+  const tabs = FILTERS.map((item) => ({
+    value: item,
+    label: filterLabels[item],
+    icon: FILTER_ICONS[item],
+  }));
+  const table = listTableProps({
+    query: {
+      data: data?.ok ? { ok: true as const, rows: visible, total: filtered.length } : data,
+      isLoading,
+      isFetching,
+      // The list is one query, filtered and paged here: a retry reloads that query.
+      refetch: refetch as never,
+    },
+    list: {
+      page,
+      setPage: (next) =>
+        void navigate({
+          search: (current) => ({ ...current, page: next > 1 ? next : undefined }),
+        }),
+    },
+    pageSize: PAGE_SIZE,
+    busy: busy,
+  });
+
   return (
     <div className="space-y-6">
       <PageHeader
         title="Imagens do site"
-        description="Cópias para a web das imagens que o site usa. O original fica sempre na biblioteca, privado."
+        description="Cópias para a web das imagens que o site usa. O original fica sempre na biblioteca, privado. As imagens só ficam visíveis ao público depois de publicar; uma imagem que já não é usada pode ser retirada."
         breadcrumbs={[{ label: "Site", to: "/admin/site" }, { label: "Imagens do site" }]}
         actions={<PublishButton />}
       />
 
-      <details className="rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground">
-        <summary className="cursor-pointer font-medium text-foreground">Como funciona</summary>
-        <p className="mt-2">
-          As imagens escolhidas no site (vitrine, blocos, imagem de compartilhamento) só ficam
-          visíveis para o público ao publicar. Cada uma ganha uma cópia leve para a web, sem dados
-          de localização. O original fica sempre privado na biblioteca. Uma imagem que já não é
-          usada pode ser retirada; quem a baixou antes continua com ela.
-        </p>
-      </details>
+      <ListToolbar<Filter>
+        tabs={tabs}
+        status={filter}
+        onStatusChange={(item) =>
+          void navigate({
+            search: (current) => ({
+              ...current,
+              state: item === "all" ? undefined : item,
+              page: undefined,
+            }),
+            replace: true,
+          })
+        }
+        search={text}
+        onSearchChange={setText}
+        placeholder="Pesquisar pelo nome da imagem"
+      />
 
-      {isLoading ? (
-        <ListSkeleton rows={4} height="h-20" />
-      ) : !data?.ok ? (
-        <EmptyState
-          title="Não foi possível carregar as imagens"
-          description={data?.message ?? "Tente novamente."}
-          action={<Button onClick={() => void refetch()}>Tentar novamente</Button>}
-        />
-      ) : data.items.length === 0 ? (
-        <EmptyState
-          icon={ImageOff}
-          title="O site ainda não usa imagens da biblioteca"
-          description="Escolha imagens na vitrine, nos blocos das páginas ou no SEO."
-        />
-      ) : (
-        <>
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="relative w-full sm:max-w-xs">
-              <Search
-                className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-                aria-hidden
-              />
-              <Input
-                type="search"
-                aria-label="Pesquisar imagens"
-                placeholder="Nome da imagem"
-                className="h-11 pl-9 md:h-10"
-                value={text}
-                onChange={(event) => setText(event.target.value)}
-              />
-            </div>
-            <div role="group" aria-label="Filtrar por estado" className="flex flex-wrap gap-2">
-              {FILTERS.map((item) => (
-                <Button
-                  key={item}
-                  type="button"
-                  size="sm"
-                  variant={filter === item ? "default" : "outline"}
-                  className="min-h-10 rounded-full"
-                  aria-pressed={filter === item}
-                  onClick={() =>
-                    void navigate({
-                      search: (current) => ({
-                        ...current,
-                        state: item === "all" ? undefined : item,
-                        page: undefined,
-                      }),
-                      replace: true,
-                    })
-                  }
-                >
-                  {filterLabels[item]}
-                </Button>
-              ))}
-            </div>
-          </div>
-          {unused.length > 0 && canRetire ? (
-            <p className="text-sm text-muted-foreground">
-              {unused.length === 1
-                ? "1 imagem pública já não é usada pelo site."
-                : `${unused.length} imagens públicas já não são usadas pelo site.`}
-            </p>
-          ) : null}
-          <ul className="space-y-3" aria-busy={isFetching}>
-            {visible.map((item) => {
-              const status = statusOf(item);
-              const retirable = item.status === "active" && !item.inDraft && !item.inLatest;
-              return (
-                <li
-                  key={item.versionId}
-                  className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card p-3"
-                >
-                  <MediaThumb
-                    url={item.status === "active" ? item.smallUrl : item.thumbUrl}
-                    alt=""
-                    className="size-16 shrink-0 rounded-xl"
-                  />
-                  <div className="min-w-0 flex-1 basis-56 space-y-1">
-                    <p className="truncate font-medium text-foreground">{item.title}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {item.width && item.height ? `${item.width} × ${item.height} px` : ""}
-                      {item.publishedAt
-                        ? ` · publicada em ${formatDateTime(item.publishedAt)}${item.publishedByName ? ` por ${item.publishedByName}` : ""}`
-                        : ""}
-                    </p>
-                    <span
-                      className={`inline-block rounded-full px-2 py-0.5 text-xs ${status.tone}`}
-                    >
-                      {status.label}
-                    </span>
-                  </div>
-                  <div className="ml-auto flex items-center gap-2">
-                    {item.status === "active" && item.smallUrl ? (
-                      <Button asChild variant="ghost" size="sm">
-                        <a href={item.smallUrl} target="_blank" rel="noopener noreferrer">
-                          <ExternalLink aria-hidden />
-                          Endereço público
-                        </a>
-                      </Button>
-                    ) : null}
-                    {canRetire && retirable ? (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        disabled={busy}
-                        onClick={() => setRetiring(item)}
-                      >
-                        <Trash2 aria-hidden />
-                        Retirar
-                      </Button>
-                    ) : null}
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-          {filtered.length === 0 ? (
-            <EmptyState
-              icon={SearchX}
-              title="Nenhuma imagem encontrada"
-              description="Nenhuma imagem corresponde à pesquisa e ao filtro."
-              action={
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    setText("");
-                    void navigate({ search: {}, replace: true });
-                  }}
-                >
-                  Limpar filtros
-                </Button>
-              }
-            />
-          ) : (
-            <PaginationBar
-              page={page}
-              pageSize={PAGE_SIZE}
-              total={filtered.length}
-              onPageChange={(next) =>
-                void navigate({
-                  search: (current) => ({ ...current, page: next > 1 ? next : undefined }),
-                })
-              }
-            />
-          )}
-        </>
-      )}
+      {unused.length > 0 && canRetire ? (
+        <p className="text-sm text-muted-foreground">
+          {unused.length === 1
+            ? "1 imagem pública já não é usada pelo site."
+            : `${unused.length} imagens públicas já não são usadas pelo site.`}
+        </p>
+      ) : null}
+
+      <DataTable
+        {...table}
+        caption="Imagens do site"
+        columns={mediaColumns}
+        rowKey={(item) => item.versionId}
+        rowLabel={(item) => item.title}
+        actions={(item) => [
+          ...(item.status === "active" && item.smallUrl
+            ? [
+                {
+                  id: "open",
+                  label: "Abrir endereço público",
+                  icon: ExternalLink,
+                  onSelect: () => {
+                    window.open(item.smallUrl ?? "", "_blank", "noopener,noreferrer");
+                  },
+                },
+              ]
+            : []),
+          ...(canRetire
+            ? [
+                {
+                  id: "retire",
+                  label: "Retirar do espaço público",
+                  icon: Trash2,
+                  destructive: true,
+                  onSelect: setRetiring,
+                  disabledReason:
+                    item.status === "active" && !item.inDraft && !item.inLatest
+                      ? undefined
+                      : item.status === "revoked"
+                        ? "Esta imagem já foi retirada."
+                        : "A imagem está em uso pelo site.",
+                },
+              ]
+            : []),
+        ]}
+        empty={
+          <SearchableEmptyState
+            icon={ImageOff}
+            search={search.q ?? (filter !== "all" ? filterLabels[filter] : "")}
+            onClearSearch={() => {
+              setText("");
+              void navigate({ search: {}, replace: true });
+            }}
+            emptyTitle="O site ainda não usa imagens da biblioteca"
+            emptyDescription="Escolha imagens na vitrine, nos blocos das páginas ou no SEO."
+            noResultsDescription="Nenhuma imagem corresponde à pesquisa e ao filtro."
+          />
+        }
+      />
 
       <ConfirmDialog
         open={retiring !== null}
