@@ -19,6 +19,7 @@ import { FormError } from "@/components/admin/auth-shell";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { EmptyState } from "@/components/admin/empty-state";
 import { SelectField, TextField } from "@/components/admin/form-fields";
+import { InfoTip } from "@/components/admin/info-tip";
 import { PageHeader } from "@/components/admin/page-header";
 import { PaginationBar } from "@/components/admin/pagination-bar";
 import { ListSkeleton } from "@/components/admin/skeletons";
@@ -119,6 +120,12 @@ function RedirectsPage() {
         breadcrumbs={[{ label: "Site", to: "/admin/site" }, { label: "Redirecionamentos" }]}
         actions={
           <>
+            <InfoTip label="Sobre os redirecionamentos">
+              Os endereços das coleções não mudam (vêm do ERP e são fixos) e as páginas também não:
+              use isto para endereços de um site anterior ou de campanhas. Não é possível
+              redirecionar as páginas do próprio site nem criar cadeias (um destino que também seja
+              redirecionado).
+            </InfoTip>
             {canEdit ? (
               <Button type="button" variant="outline" onClick={() => setEditing("new")}>
                 <Plus aria-hidden />
@@ -129,12 +136,6 @@ function RedirectsPage() {
           </>
         }
       />
-
-      <p className="rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground">
-        Os endereços das coleções não mudam (vêm do ERP e são fixos) e as páginas também não: use
-        isto para endereços de um site anterior ou de campanhas. Não é possível redirecionar as
-        páginas do próprio site nem criar cadeias (um destino que também seja redirecionado).
-      </p>
 
       {isLoading ? (
         <ListSkeleton rows={3} height="h-16" />
