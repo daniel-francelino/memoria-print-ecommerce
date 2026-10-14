@@ -457,7 +457,7 @@ function ProductsTab({ collections }: { collections: ShowcaseCollection[] }) {
                   onClick={() => void markSelected(true)}
                 >
                   <Globe aria-hidden="true" />
-                  Marcar para o site
+                  Publicar
                 </Button>
                 <Button
                   type="button"
@@ -467,7 +467,7 @@ function ProductsTab({ collections }: { collections: ShowcaseCollection[] }) {
                   onClick={() => void markSelected(false)}
                 >
                   <EyeOff aria-hidden="true" />
-                  Tirar do site
+                  Despublicar
                 </Button>
                 <Button
                   type="button"

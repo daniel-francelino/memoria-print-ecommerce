@@ -229,7 +229,7 @@ function CollectionForm({
             onCheckedChange={(published) => form.update({ published })}
           />
           <Label htmlFor="published" className="font-normal">
-            Marcar para o site
+            {form.value.published ? "Despublicar" : "Publicar"}
           </Label>
         </div>
         <div className="flex min-h-11 items-center gap-3">

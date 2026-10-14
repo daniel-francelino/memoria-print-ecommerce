@@ -218,7 +218,7 @@ function FairDialog({
               onCheckedChange={setPublished}
             />
             <Label htmlFor="fair-published" className="font-normal">
-              {published ? "Marcado para o site" : "Não marcado para o site"}
+              {published ? "Despublicar" : "Publicar"}
             </Label>
           </div>
           <TextField

@@ -122,7 +122,7 @@ export function PublishedSwitch({
         />
       </WhyDisabled>
       <Label htmlFor={switchId} className="text-xs font-normal text-muted-foreground">
-        Marcar para o site
+        {published ? "Despublicar" : "Publicar"}
       </Label>
     </div>
   );
