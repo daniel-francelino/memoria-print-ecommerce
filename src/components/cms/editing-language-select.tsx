@@ -10,12 +10,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { LANGUAGE_LABELS } from "@/lib/language";
+import { LANGUAGE_FLAGS, LANGUAGE_LABELS } from "@/lib/language";
 import { getSiteSettings } from "@/lib/site/site.functions";
 import type { Language } from "@/lib/site/types";
-
-/** Flag shown for each language (the flag of the country whose spelling the site uses). */
-const FLAGS: Record<Language, string> = { pt: "BR", en: "GB", es: "ES" };
 
 /**
  * «Which language am I editing?», always visible in the top bar of the Site space: every form and
@@ -48,7 +45,7 @@ export function EditingLanguageSelect() {
         {active.map((code) => (
           <SelectItem key={code} value={code}>
             <span className="flex items-center gap-2">
-              <CountryFlag code={FLAGS[code]} />
+              <CountryFlag code={LANGUAGE_FLAGS[code]} />
               {LANGUAGE_LABELS[code]}
             </span>
           </SelectItem>

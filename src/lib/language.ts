@@ -9,6 +9,9 @@ export const LANGUAGE_LABELS: Record<Language, string> = {
   es: "Español",
 };
 
+/** Flag shown for each language (the flag of the country whose spelling the site uses). */
+export const LANGUAGE_FLAGS: Record<Language, string> = { pt: "BR", en: "GB", es: "ES" };
+
 const LANGUAGE_STORAGE_KEY = "memoria-print-language";
 
 export function isSupportedLanguage(value: string): value is Language {

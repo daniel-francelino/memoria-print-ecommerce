@@ -13,6 +13,8 @@ import {
 import { EmptyState } from "@/components/admin/empty-state";
 import { LoaderError } from "@/components/cms/loader-error";
 import { SelectField, TextField } from "@/components/admin/form-fields";
+import { CountryFlag } from "@/components/admin/country-flag";
+import { InfoTip } from "@/components/admin/info-tip";
 import { PhoneField } from "@/components/admin/phone-field";
 import { PageHeader } from "@/components/admin/page-header";
 import { PageSkeleton } from "@/components/admin/skeletons";
@@ -33,7 +35,7 @@ import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
 import { formatDate, maskEmail } from "@/lib/format";
-import { LANGUAGE_LABELS } from "@/lib/language";
+import { LANGUAGE_FLAGS, LANGUAGE_LABELS } from "@/lib/language";
 import { splitPhone } from "@/lib/phone";
 import { SITE_INTEGRATION_PENDING } from "@/lib/site/integration";
 import { getSiteSettings } from "@/lib/site/site.functions";
@@ -285,11 +287,17 @@ function LanguagesForm({
       form={form}
       icon={Languages}
       title="Idiomas"
-      description="O português é a língua de referência e está sempre ativo. Desativar um idioma não apaga os textos já escritos."
+      description="Os idiomas em que o site pode ser lido e o que mostrar a quem usa outro."
       canEdit={canEdit}
     >
       <fieldset className="space-y-3">
-        <legend className="text-sm font-medium text-foreground">Idiomas do site</legend>
+        <legend className="flex items-center gap-1.5 text-sm font-medium text-foreground">
+          Idiomas do site
+          <InfoTip label="Sobre os idiomas do site">
+            O português é a língua de referência e está sempre ativo. Desativar um idioma não apaga
+            os textos já escritos.
+          </InfoTip>
+        </legend>
         {SUPPORTED_LANGUAGES.map((lang) => (
           <div key={lang} className="flex min-h-11 items-center gap-3">
             <Checkbox
@@ -298,7 +306,8 @@ function LanguagesForm({
               disabled={disabled || lang === "pt"}
               onCheckedChange={(checked) => toggle(lang, checked === true)}
             />
-            <Label htmlFor={`lang-${lang}`} className="font-normal">
+            <Label htmlFor={`lang-${lang}`} className="flex items-center gap-2 font-normal">
+              <CountryFlag code={LANGUAGE_FLAGS[lang]} />
               {LANGUAGE_LABELS[lang]}
               {lang === "pt" ? (
                 <span className="ml-2 text-xs text-muted-foreground">(referência)</span>
@@ -322,7 +331,11 @@ function LanguagesForm({
           }}
           value={fallback}
           onValueChange={(value) => form.update({ fallback: value as Language })}
-          options={active.map((lang) => ({ value: lang, label: LANGUAGE_LABELS[lang] }))}
+          options={active.map((lang) => ({
+            value: lang,
+            label: LANGUAGE_LABELS[lang],
+            icon: <CountryFlag code={LANGUAGE_FLAGS[lang]} />,
+          }))}
           error={form.errors["fallback"]}
           disabled={disabled}
         />
@@ -339,17 +352,17 @@ function LanguagesForm({
           <Label htmlFor="lang-in-url" className="font-normal">
             Idioma no endereço (/pt, /en, /es)
           </Label>
+          <InfoTip label="Sobre o idioma no endereço">
+            Cada idioma passa a ter o seu endereço, e o sitemap indica aos buscadores as versões de
+            cada página (hreflang). Só tem efeito depois da integração com o site, que tem de servir
+            esses endereços.
+          </InfoTip>
           {SITE_INTEGRATION_PENDING ? (
             <span className="rounded-full border border-azul px-2 py-0.5 text-xs text-azul">
               Integração pendente
             </span>
           ) : null}
         </div>
-        <p className="text-xs text-muted-foreground">
-          Cada idioma passa a ter o seu endereço, e o sitemap indica aos buscadores as versões de
-          cada página (hreflang). Só tem efeito depois da integração com o site, que tem de servir
-          esses endereços.
-        </p>
       </div>
     </SettingFormCard>
   );
