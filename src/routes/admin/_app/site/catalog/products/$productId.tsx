@@ -154,12 +154,12 @@ function ErpSummary({ product }: { product: ShowcaseProduct }) {
         <div>
           <dt className="text-muted-foreground">Coleção</dt>
           <dd className="text-foreground">
-            {product.collectionName ?? "Sem coleção"}
-            {product.collectionName && !product.collectionOnSite ? (
-              <span className="block text-xs text-terracota-escura">
-                A coleção não está no site
-              </span>
-            ) : null}
+            <span className="inline-flex items-center gap-1.5">
+              {product.collectionName ?? "Sem coleção"}
+              {product.collectionName && !product.collectionOnSite ? (
+                <WarningTip label="A coleção não está no site." />
+              ) : null}
+            </span>
           </dd>
         </div>
         <div>
@@ -176,12 +176,12 @@ function ErpSummary({ product }: { product: ShowcaseProduct }) {
         active={product.status === "active"}
         missing={product.missing}
         featured={product.featured}
+        notice={
+          product.status !== "active"
+            ? "Este produto não está ativo no ERP: só pode sair do site, não entrar."
+            : undefined
+        }
       />
-      {product.status !== "active" ? (
-        <p className="text-sm text-terracota-escura">
-          Este produto não está ativo no ERP: só pode sair do site, não entrar.
-        </p>
-      ) : null}
     </section>
   );
 }

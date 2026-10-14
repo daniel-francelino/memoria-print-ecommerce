@@ -53,6 +53,7 @@ export function ListingStatus({
   active,
   missing,
   featured,
+  notice,
 }: {
   kind: ListingKind;
   id: string;
@@ -62,6 +63,8 @@ export function ListingStatus({
   active: boolean;
   missing: string[];
   featured: boolean;
+  /** A reason the item cannot be changed as usual (for example it is off in the ERP). */
+  notice?: string | undefined;
 }) {
   const state = useSiteState(kind, id, published, active);
   return (
@@ -73,6 +76,7 @@ export function ListingStatus({
           label={`Incompleto: falta ${missing.map(missingLabel).join(", ")}`}
         />
       ) : null}
+      {notice ? <WarningTip label={notice} /> : null}
       {featured ? (
         <span className="inline-flex items-center gap-1 rounded-full bg-amarelo/15 px-2 py-0.5 text-tinta">
           <Star className="size-3" aria-hidden />

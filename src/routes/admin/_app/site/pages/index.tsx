@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 
 import { EmptyState } from "@/components/admin/empty-state";
+import { WarningTip } from "@/components/admin/warning-tip";
 import { PageHeader } from "@/components/admin/page-header";
 import { PageSkeleton } from "@/components/admin/skeletons";
 import { LoaderError } from "@/components/cms/loader-error";
@@ -114,10 +115,10 @@ function PageRow({ page, depth, issues }: { page: SitePage; depth: number; issue
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <SiteStateBadge state={state} />
           {errors > 0 ? (
-            <span className="inline-flex items-center gap-1 text-destructive">
-              <CircleAlert className="size-4" aria-hidden />
-              {errors === 1 ? "1 item por corrigir" : `${errors} itens por corrigir`}
-            </span>
+            <WarningTip
+              tone="error"
+              label={errors === 1 ? "1 item por corrigir" : `${errors} itens por corrigir`}
+            />
           ) : page.marked ? (
             <span className="inline-flex items-center gap-1 text-foreground">
               <CircleCheck className="size-4 text-cacto" aria-hidden />
@@ -125,9 +126,7 @@ function PageRow({ page, depth, issues }: { page: SitePage; depth: number; issue
             </span>
           ) : null}
           {warnings > 0 ? (
-            <span className="text-xs text-terracota-escura">
-              {warnings === 1 ? "1 aviso" : `${warnings} avisos`}
-            </span>
+            <WarningTip label={warnings === 1 ? "1 aviso" : `${warnings} avisos`} />
           ) : null}
         </div>
       </div>

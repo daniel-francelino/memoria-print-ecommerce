@@ -167,12 +167,12 @@ function ErpSummary({ collection }: { collection: ShowcaseCollection }) {
         active={collection.status === "active"}
         missing={collection.missing}
         featured={collection.featured}
+        notice={
+          collection.status !== "active"
+            ? "Esta coleção não está ativa no ERP: só pode sair do site, não entrar."
+            : undefined
+        }
       />
-      {collection.status !== "active" ? (
-        <p className="text-sm text-terracota-escura">
-          Esta coleção não está ativa no ERP: só pode sair do site, não entrar.
-        </p>
-      ) : null}
     </section>
   );
 }

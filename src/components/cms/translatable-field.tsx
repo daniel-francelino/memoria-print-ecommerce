@@ -131,9 +131,7 @@ export function TranslatableField({
                   Inativo
                 </span>
               ) : lang !== "pt" && empty ? (
-                <span className="rounded-full bg-amarelo/15 px-2 py-0.5 text-xs text-terracota-escura">
-                  Faltando
-                </span>
+                <WarningTip label={`Faltando em ${LANGUAGE_LABELS[lang]}.`} />
               ) : null}
             </div>
             {rows ? (

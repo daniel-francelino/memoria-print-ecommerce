@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { FormError } from "@/components/admin/auth-shell";
 import { EmptyState } from "@/components/admin/empty-state";
 import { TextField } from "@/components/admin/form-fields";
+import { WarningTip } from "@/components/admin/warning-tip";
 import { PageHeader } from "@/components/admin/page-header";
 import { ListSkeleton } from "@/components/admin/skeletons";
 import { EditingLanguageSelect } from "@/components/cms/editing-language-select";
@@ -124,8 +125,9 @@ function FairsPage() {
                 className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card p-4"
               >
                 <div className="min-w-0 flex-1 space-y-1">
-                  <p className="font-medium text-foreground">
+                  <p className="flex items-center gap-1.5 font-medium text-foreground">
                     {[fair.name, fair.edition].filter(Boolean).join(" · ")}
+                    {reason ? <WarningTip label={reason} /> : null}
                   </p>
                   <p className="text-sm text-muted-foreground">
                     {datesOf(fair)} · {fair.place || fair.venue || "Sem local"} ·{" "}
@@ -134,7 +136,6 @@ function FairsPage() {
                   {fair.note.pt ? (
                     <p className="text-sm text-muted-foreground">{fair.note.pt}</p>
                   ) : null}
-                  {reason ? <p className="text-xs text-terracota-escura">{reason}</p> : null}
                 </div>
                 <FairState fair={fair} />
                 {canEdit ? (
