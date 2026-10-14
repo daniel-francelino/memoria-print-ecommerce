@@ -19,8 +19,8 @@ const baseOf = (site: PublishedSite) => site.settings.contacts.siteUrl.replace(/
  * Every page that is not marked «noindex», with the public images of its blocks (a page with the
  * catalogue also lists the covers and prints of the showcase), dated by the publication. With the
  * language in the address (languages › inUrl) each page has one entry per active language, each
- * pointing to the others (hreflang) and to the address without language as `x-default`; otherwise
- * a single entry per page.
+ * pointing to the others (hreflang) and to the default language as `x-default`; otherwise a single
+ * entry per page. Every language has its prefix, the default one included.
  */
 export function buildSitemap(site: PublishedSite): string {
   const base = baseOf(site);
@@ -42,7 +42,7 @@ export function buildSitemap(site: PublishedSite): string {
 
   const pathIn = (page: PublishedPage, lang: Language) => page.paths[lang] || page.paths.pt;
   const at = (lang: Language | null, path: string) =>
-    `${base}${lang && lang !== defaultLanguage ? `/${lang}${path === "/" ? "" : path}` : path}`;
+    `${base}${lang ? `/${lang}${path === "/" ? "" : path}` : path}`;
 
   const entry = (page: PublishedPage, lang: Language | null) => {
     const unique = [...new Set(imagesOf(page).filter((url): url is string => Boolean(url)))].slice(
@@ -59,7 +59,7 @@ export function buildSitemap(site: PublishedSite): string {
               (other) =>
                 `    <xhtml:link rel="alternate" hreflang="${other}" href="${escapeXml(at(other, pathIn(page, other)))}"/>`,
             ),
-            `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(at(null, pathIn(page, "pt")))}"/>`,
+            `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(at(defaultLanguage, pathIn(page, defaultLanguage)))}"/>`,
           ]
         : []),
       ...unique.map(

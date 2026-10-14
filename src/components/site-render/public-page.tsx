@@ -1,7 +1,7 @@
 import { useRouter } from "@tanstack/react-router";
 import { useCallback, useEffect, type MouseEvent } from "react";
 
-import { useLanguage } from "@/lib/language";
+import { rememberLanguage, useLanguage } from "@/lib/language";
 import type { PublicPageData } from "@/lib/site/public-page";
 
 import { RenderPageView } from "./render-page";
@@ -22,6 +22,11 @@ export function PublicPageView({ page }: { page: PublicPageData }) {
   useEffect(() => {
     document.documentElement.lang = language;
   }, [language]);
+
+  // With the language in the address, the one visited is the visitor choice from now on.
+  useEffect(() => {
+    if (page.language) rememberLanguage(page.language);
+  }, [page.language]);
 
   const onLanguageChange = useCallback(
     (next: typeof language) => {

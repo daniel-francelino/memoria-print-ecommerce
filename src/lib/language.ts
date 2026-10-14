@@ -14,6 +14,28 @@ export const LANGUAGE_FLAGS: Record<Language, string> = { pt: "BR", en: "GB", es
 
 const LANGUAGE_STORAGE_KEY = "memoria-print-language";
 
+/** The visitor language also lives in a cookie, so the server can lead an address without language to it. */
+export const LANGUAGE_COOKIE = "memoria-print-language";
+
+/** The first supported language of an `Accept-Language` header, or null. */
+export function languageFromHeader(header: string | null | undefined): Language | null {
+  for (const part of (header ?? "").split(",")) {
+    const code = part.trim().slice(0, 2).toLowerCase();
+    if (isSupportedLanguage(code)) return code;
+  }
+  return null;
+}
+
+/** Remembers the visitor language in the browser (storage and cookie). */
+export function rememberLanguage(next: Language) {
+  try {
+    window.localStorage.setItem(LANGUAGE_STORAGE_KEY, next);
+  } catch {
+    /* localStorage unavailable: the cookie below still carries the choice. */
+  }
+  document.cookie = `${LANGUAGE_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
+}
+
 export function isSupportedLanguage(value: string): value is Language {
   return (SUPPORTED_LANGUAGES as readonly string[]).includes(value);
 }
@@ -57,11 +79,7 @@ export function useLanguage() {
   function setLanguage(next: Language) {
     setLanguageState(next);
     document.documentElement.lang = next;
-    try {
-      window.localStorage.setItem(LANGUAGE_STORAGE_KEY, next);
-    } catch {
-      /* localStorage unavailable — the preference won't persist, but the language change still works for this visit. */
-    }
+    rememberLanguage(next);
   }
 
   return { language, setLanguage } as const;

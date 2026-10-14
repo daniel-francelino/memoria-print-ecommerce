@@ -122,7 +122,7 @@ export type LinkContext = {
 export type ResolvedLink = { href: string; newTab: boolean };
 
 const withLanguage = (path: string, lang: Language, ctx: LinkContext) => {
-  if (!ctx.languageInUrl || lang === ctx.defaultLanguage) return path;
+  if (!ctx.languageInUrl) return path;
   return path === "/" ? `/${lang}` : `/${lang}${path}`;
 };
 

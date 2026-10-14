@@ -353,9 +353,10 @@ function LanguagesForm({
             Idioma no endereço (/pt, /en, /es)
           </Label>
           <InfoTip label="Sobre o idioma no endereço">
-            Cada idioma passa a ter o seu endereço, e o sitemap indica aos buscadores as versões de
-            cada página (hreflang). Só tem efeito depois da integração com o site, que tem de servir
-            esses endereços.
+            Cada idioma passa a ter o seu endereço (/pt, /en, /es), inclusive o idioma alternativo.
+            Quem entra sem idioma no endereço é levado ao idioma que já escolheu ou ao do navegador
+            e, se não houver, ao alternativo. O sitemap indica aos buscadores as versões de cada
+            página (hreflang).
           </InfoTip>
           {SITE_INTEGRATION_PENDING ? (
             <span className="rounded-full border border-azul px-2 py-0.5 text-xs text-azul">
@@ -542,7 +543,6 @@ function AnnouncementForm({
         <DatePickerField
           id="startsOn"
           label="Mostrar a partir de"
-          hint="Em branco: a partir da publicação."
           value={form.value.startsOn ?? ""}
           onChange={(value) => form.update({ startsOn: value || null })}
           error={form.errors["startsOn"]}
@@ -552,7 +552,6 @@ function AnnouncementForm({
         <DatePickerField
           id="endsOn"
           label="Mostrar até"
-          hint="Em branco: sem data de fim."
           value={form.value.endsOn ?? ""}
           onChange={(value) => form.update({ endsOn: value || null })}
           error={form.errors["endsOn"]}

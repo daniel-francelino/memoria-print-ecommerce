@@ -62,13 +62,12 @@ export function cleanPath(raw: string): string {
 const pathIn = (page: Pick<PublishedPage, "paths">, lang: Language) =>
   page.paths[lang] || page.paths.pt;
 
-/** The address of a page in a language, with the language prefix when the site asks for it. */
-export function publicHref(
-  path: string,
-  lang: Language,
-  languages: { inUrl: boolean; fallback: Language },
-): string {
-  if (!languages.inUrl || lang === languages.fallback) return path;
+/**
+ * The address of a page in a language: with the language in the address every language has its own
+ * prefix (`/pt`, `/en/sobre`), the default one included; without it, the plain path.
+ */
+export function publicHref(path: string, lang: Language, languages: { inUrl: boolean }): string {
+  if (!languages.inUrl) return path;
   return path === "/" ? `/${lang}` : `/${lang}${path}`;
 }
 
@@ -114,11 +113,19 @@ export function buildHead(
   };
 }
 
-/** Resolves a requested address against a release. */
-export function resolvePublicPath(site: PublishedSite, requested: string): PublicPageResult {
+/**
+ * Resolves a requested address against a release. `preferred` is the language the visitor asked
+ * for (cookie or browser): with the language in the address, an address without one leads to it.
+ */
+export function resolvePublicPath(
+  site: PublishedSite,
+  requested: string,
+  preferred: Language | null = null,
+): PublicPageResult {
   const languages = site.settings.languages;
   const active = languages.active.length > 0 ? languages.active : [languages.fallback];
   const path = cleanPath(requested);
+  const visitorLanguage = preferred && active.includes(preferred) ? preferred : languages.fallback;
 
   let language: Language | null = null;
   let rest = path;
@@ -128,10 +135,19 @@ export function resolvePublicPath(site: PublishedSite, requested: string): Publi
     if (prefix && active.includes(prefix)) {
       language = prefix;
       rest = tail.length > 0 ? `/${tail.join("/")}` : "/";
-      // The default language has no prefix: one address per page, so search engines see no copy.
-      if (prefix === languages.fallback) return { status: "redirect", to: rest, code: 301 };
     } else {
-      language = languages.fallback;
+      // No language in the address: one address per language, so lead to the visitor one. It is a
+      // temporary redirect, because where it leads depends on who asks.
+      const page = site.pages.find((item) =>
+        SUPPORTED_LANGUAGES.some((code) => pathIn(item, code) === path),
+      );
+      if (page) {
+        return {
+          status: "redirect",
+          to: publicHref(pathIn(page, visitorLanguage), visitorLanguage, languages),
+          code: 302,
+        };
+      }
     }
   }
 
@@ -180,7 +196,7 @@ export function resolvePublicPath(site: PublishedSite, requested: string): Publi
   if (rest === "/") {
     const home = site.pages.find((page) => page.systemKey === "home");
     if (home) {
-      const lang = language ?? languages.fallback;
+      const lang = language ?? visitorLanguage;
       return {
         status: "redirect",
         to: publicHref(pathIn(home, lang), lang, languages),
@@ -193,7 +209,7 @@ export function resolvePublicPath(site: PublishedSite, requested: string): Publi
   if (rest === "/catalog") {
     const catalog = site.pages.find((page) => page.systemKey === "catalog");
     if (catalog) {
-      const lang = language ?? languages.fallback;
+      const lang = language ?? visitorLanguage;
       return {
         status: "redirect",
         to: publicHref(pathIn(catalog, lang), lang, languages),

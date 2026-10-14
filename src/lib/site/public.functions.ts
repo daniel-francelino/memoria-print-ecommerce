@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getCookie, getRequestHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 
+import { LANGUAGE_COOKIE, isSupportedLanguage, languageFromHeader } from "@/lib/language";
 import { fail, type Result } from "@/lib/server-utils";
 import { getSupabaseAnonClient } from "@/lib/supabase/anon";
 
@@ -8,7 +10,7 @@ import { resolvePublicPath, type PublicPageResult } from "./public-page";
 import { parsePublishedSite } from "./published";
 import { submitCustomRequestSchema } from "./schemas";
 import { buildRobots, buildSitemap } from "./sitemap";
-import type { PublishedSite } from "./types";
+import type { Language, PublishedSite } from "./types";
 
 const readPublished = async (): Promise<PublishedSite | null> => {
   const { data, error } = await getSupabaseAnonClient().rpc("site_published_content");
@@ -50,6 +52,13 @@ const readCached = async (): Promise<PublishedSite | null> => {
   return pending;
 };
 
+/** The language the visitor asks for: the one chosen before (cookie), else the browser one. */
+const visitorLanguage = (): Language | null => {
+  const chosen = getCookie(LANGUAGE_COOKIE);
+  if (chosen && isSupportedLanguage(chosen)) return chosen;
+  return languageFromHeader(getRequestHeader("accept-language"));
+};
+
 /**
  * The page the public site shows for an address, from the latest release: the page ready to draw,
  * or where the address now leads, or «not found». `static` when there is no release to read, so the
@@ -59,7 +68,7 @@ export const getPublicPage = createServerFn({ method: "GET" })
   .validator(z.object({ pathname: z.string().max(500) }))
   .handler(async ({ data }): Promise<PublicPageResult> => {
     const site = await readCached();
-    return site ? resolvePublicPath(site, data.pathname) : { status: "static" };
+    return site ? resolvePublicPath(site, data.pathname, visitorLanguage()) : { status: "static" };
   });
 
 /**
