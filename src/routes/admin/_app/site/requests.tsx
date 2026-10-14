@@ -1,17 +1,30 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Inbox, Mail, MessageCircle, Save, Search, SearchX, UserPlus } from "lucide-react";
+import {
+  CircleCheck,
+  CircleOff,
+  Eye,
+  Inbox,
+  List,
+  Mail,
+  MessageCircle,
+  Save,
+  UserPlus,
+  type LucideIcon,
+} from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { FormError } from "@/components/admin/auth-shell";
-import { EmptyState } from "@/components/admin/empty-state";
+import { CountryFlag } from "@/components/admin/country-flag";
+import { DataTable, type DataTableColumn } from "@/components/admin/data-table";
 import { SelectField, TextAreaField } from "@/components/admin/form-fields";
 import { PageHeader } from "@/components/admin/page-header";
-import { PaginationBar } from "@/components/admin/pagination-bar";
-import { ListSkeleton } from "@/components/admin/skeletons";
+import { ListToolbar } from "@/components/admin/list-content";
+import { RecordCell } from "@/components/admin/record-cell";
+import { SearchableEmptyState } from "@/components/admin/searchable-empty-state";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   Sheet,
   SheetContent,
@@ -28,7 +41,9 @@ import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
 import { formatDateTime } from "@/lib/format";
 import { SITE_INTEGRATION_PENDING } from "@/lib/site/integration";
-import { LANGUAGE_LABELS } from "@/lib/language";
+import { LANGUAGE_FLAGS, LANGUAGE_LABELS } from "@/lib/language";
+import { listTableProps } from "@/lib/list-table";
+import { formatPhone } from "@/lib/phone";
 import {
   convertCustomRequest,
   countCustomRequests,
@@ -72,20 +87,64 @@ export const Route = createFileRoute("/admin/_app/site/requests")({
 
 const PAGE_SIZE = 20;
 
-const statusStyle: Record<RequestStatus, string> = {
-  new: "bg-terracota text-areia",
-  contacted: "bg-amarelo text-tinta",
-  converted: "bg-cacto text-areia",
-  discarded: "bg-areia-escura text-foreground",
+const statusStyle: Record<RequestStatus, { icon: LucideIcon; className: string }> = {
+  new: { icon: Inbox, className: "border-terracota/40 bg-terracota/10 text-terracota-escura" },
+  contacted: { icon: MessageCircle, className: "border-amarelo/50 bg-amarelo/15 text-tinta" },
+  converted: { icon: CircleCheck, className: "border-cacto/40 bg-cacto/10 text-cacto" },
+  discarded: { icon: CircleOff, className: "border-border bg-muted text-muted-foreground" },
 };
 
 function StatusBadge({ status }: { status: RequestStatus }) {
+  const { icon: Icon, className } = statusStyle[status];
   return (
-    <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-medium", statusStyle[status])}>
+    <Badge variant="outline" className={cn("gap-1.5", className)}>
+      <Icon className="size-3" aria-hidden="true" />
       {requestStatusLabels[status]}
-    </span>
+    </Badge>
   );
 }
+
+type RequestTab = RequestStatus | "all";
+
+const requestColumns = (
+  open: (request: SiteCustomRequest) => void,
+): DataTableColumn<SiteCustomRequest>[] => [
+  {
+    id: "request",
+    label: "Pedido",
+    cell: (item) => (
+      <RecordCell subtitle={item.message} truncateSubtitle>
+        <a
+          href={`?request=${item.id}`}
+          onClick={(event) => {
+            event.preventDefault();
+            open(item);
+          }}
+        >
+          Nº {item.number} · {item.name}
+        </a>
+      </RecordCell>
+    ),
+  },
+  {
+    id: "contact",
+    label: "Contato",
+    cell: (item) =>
+      [item.email, item.phone ? formatPhone(item.phone) : null].filter(Boolean).join(" · ") || "—",
+  },
+  {
+    id: "language",
+    label: "Idioma",
+    cell: (item) => (
+      <span className="flex items-center gap-2">
+        <CountryFlag code={LANGUAGE_FLAGS[item.language]} />
+        {LANGUAGE_LABELS[item.language]}
+      </span>
+    ),
+  },
+  { id: "createdAt", label: "Recebido em", cell: (item) => formatDateTime(item.createdAt) },
+  { id: "status", label: "Estado", cell: (item) => <StatusBadge status={item.status} /> },
+];
 
 /**
  * wa.me wants only digits, with the country code. A number written with «+» or «00» keeps its own
@@ -167,6 +226,31 @@ function RequestsPage() {
     await Promise.all([refetch(), counts.refetch()]);
   };
 
+  const tabValues: RequestTab[] = ["all", ...REQUEST_STATUSES];
+  const tabs = tabValues.map((value) => {
+    const status = value === "all" ? undefined : value;
+    const count = countOf(status);
+    const label = status ? requestStatusLabels[status] : "Todos";
+    return {
+      value,
+      label: count === null ? label : `${label} (${count})`,
+      icon: status ? statusStyle[status].icon : List,
+    };
+  });
+  const table = listTableProps({
+    query: { data, isLoading, isFetching, refetch },
+    list: {
+      page,
+      setPage: (next) =>
+        void navigate({
+          search: (current) => ({ ...current, page: next > 1 ? next : undefined }),
+        }),
+    },
+    pageSize: PAGE_SIZE,
+  });
+  const openRequest = (item: SiteCustomRequest) =>
+    void navigate({ search: { ...search, request: item.id }, replace: true });
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -182,115 +266,38 @@ function RequestsPage() {
         </p>
       ) : null}
 
-      <div className="relative max-w-sm">
-        <Search
-          className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-          aria-hidden
-        />
-        <Input
-          type="search"
-          aria-label="Pesquisar pedidos"
-          placeholder="Nome, email, telefone ou mensagem"
-          className="h-11 pl-9 md:h-10"
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-        />
-      </div>
+      <ListToolbar<RequestTab>
+        tabs={tabs}
+        status={search.status ?? "all"}
+        onStatusChange={(value) => setStatus(value === "all" ? undefined : value)}
+        search={text}
+        onSearchChange={setText}
+        placeholder="Pesquisar por nome, email, telefone ou mensagem"
+      />
 
-      <div role="group" aria-label="Filtrar por estado" className="flex flex-wrap gap-2">
-        {[undefined, ...REQUEST_STATUSES].map((status) => {
-          const active = search.status === status;
-          return (
-            <Button
-              key={status ?? "all"}
-              type="button"
-              size="sm"
-              variant={active ? "default" : "outline"}
-              className="min-h-10 rounded-full"
-              aria-pressed={active}
-              onClick={() => setStatus(status)}
-            >
-              {status ? requestStatusLabels[status] : "Todos"}
-              {countOf(status) !== null ? (
-                <span className="ml-1.5 text-xs opacity-80">{countOf(status)}</span>
-              ) : null}
-            </Button>
-          );
-        })}
-      </div>
-
-      {isLoading ? (
-        <ListSkeleton rows={4} height="h-24" />
-      ) : !data?.ok ? (
-        <EmptyState
-          title="Não foi possível carregar os pedidos"
-          description={data?.message ?? "Tente de novo."}
-          action={<Button onClick={() => void refetch()}>Tentar de novo</Button>}
-        />
-      ) : data.total === 0 ? (
-        search.q ? (
-          <EmptyState
-            icon={SearchX}
-            title="Nenhum pedido encontrado"
-            description="Nenhum pedido corresponde à pesquisa."
-            action={
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setText("");
-                  void navigate({ search: { status: search.status }, replace: true });
-                }}
-              >
-                Limpar pesquisa
-              </Button>
-            }
-          />
-        ) : (
-          <EmptyState
+      <DataTable
+        {...table}
+        caption="Pedidos de personalizado"
+        columns={requestColumns(openRequest)}
+        rowKey={(item) => item.id}
+        rowLabel={(item) => `pedido nº ${item.number}`}
+        actions={() => [{ id: "open", label: "Abrir pedido", icon: Eye, onSelect: openRequest }]}
+        empty={
+          <SearchableEmptyState
             icon={Inbox}
-            title={search.status ? "Nenhum pedido neste estado" : "Ainda não chegou nenhum pedido"}
-            description="Os pedidos enviados pelo formulário do site aparecem aqui e avisam a equipe."
-          />
-        )
-      ) : (
-        <>
-          <ul className="space-y-3" aria-busy={isFetching}>
-            {rows.map((item) => (
-              <li key={item.id}>
-                <button
-                  type="button"
-                  onClick={() =>
-                    void navigate({ search: { ...search, request: item.id }, replace: true })
-                  }
-                  className="flex w-full flex-col gap-2 rounded-2xl border border-border bg-card p-4 text-left transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <span className="flex flex-wrap items-center gap-2">
-                    <span className="font-medium text-foreground">
-                      Nº {item.number} · {item.name}
-                    </span>
-                    <StatusBadge status={item.status} />
-                    <span className="text-xs text-muted-foreground">
-                      {formatDateTime(item.createdAt)}
-                    </span>
-                  </span>
-                  <span className="line-clamp-2 text-sm text-muted-foreground">{item.message}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-          <PaginationBar
-            page={page}
-            pageSize={PAGE_SIZE}
-            total={data.total}
-            onPageChange={(next) =>
-              void navigate({
-                search: (current) => ({ ...current, page: next > 1 ? next : undefined }),
-              })
+            search={search.q ?? ""}
+            onClearSearch={() => {
+              setText("");
+              void navigate({ search: { status: search.status }, replace: true });
+            }}
+            emptyTitle={
+              search.status ? "Nenhum pedido neste estado" : "Ainda não chegou nenhum pedido"
             }
-            disabled={isFetching}
+            emptyDescription="Os pedidos enviados pelo formulário do site aparecem aqui e avisam a equipe."
+            noResultsDescription="Tente outro nome, email, telefone ou termo da mensagem."
           />
-        </>
-      )}
+        }
+      />
 
       <Sheet
         open={open !== null}

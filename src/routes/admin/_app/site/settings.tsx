@@ -2,6 +2,10 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import {
   type LucideIcon,
+  CalendarClock,
+  CalendarX,
+  CircleCheck,
+  CircleOff,
   ExternalLink,
   Languages,
   Megaphone,
@@ -22,9 +26,10 @@ import { EditingLanguageSelect } from "@/components/cms/editing-language-select"
 import { PublishButton } from "@/components/cms/publish-dialog";
 import { SettingFormCard } from "@/components/cms/setting-form";
 import type { SettingsTab } from "@/lib/site/locations";
-import { useLanguageScope } from "@/components/cms/language-scope";
+import { useEditingLanguage, useLanguageScope } from "@/components/cms/language-scope";
 import { TranslatableField } from "@/components/cms/translatable-field";
 import { translatableErrors, useSettingForm } from "@/hooks/use-setting-form";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { DatePickerField } from "@/components/ui/date-picker-field";
@@ -35,6 +40,7 @@ import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
 import { formatDate, maskEmail } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { LANGUAGE_FLAGS, LANGUAGE_LABELS } from "@/lib/language";
 import { splitPhone } from "@/lib/phone";
 import { SITE_INTEGRATION_PENDING } from "@/lib/site/integration";
@@ -569,19 +575,82 @@ const todayLocal = () => {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 };
 
-/** When the strip would show, in words, and how it looks in the language being edited. */
-function AnnouncementStatus({
-  value,
-}: {
-  value: { enabled: boolean; text: Translatable; startsOn: string | null; endsOn: string | null };
-}) {
+type AnnouncementValue = {
+  enabled: boolean;
+  text: Translatable;
+  startsOn: string | null;
+  endsOn: string | null;
+};
+
+type AnnouncementState = "off" | "scheduled" | "expired" | "live";
+
+const ANNOUNCEMENT_STATES: Record<
+  AnnouncementState,
+  { icon: LucideIcon; label: string; badge: string }
+> = {
+  live: { icon: CircleCheck, label: "No ar", badge: "border-cacto/40 bg-cacto/10 text-cacto" },
+  scheduled: {
+    icon: CalendarClock,
+    label: "Agendada",
+    badge: "border-azul/40 bg-azul/10 text-azul",
+  },
+  expired: {
+    icon: CalendarX,
+    label: "Expirada",
+    badge: "border-terracota/40 bg-terracota/10 text-terracota-escura",
+  },
+  off: {
+    icon: CircleOff,
+    label: "Desativada",
+    badge: "border-border bg-muted text-muted-foreground",
+  },
+};
+
+/**
+ * Where the strip stands (off, scheduled, live, expired) in words and colour, and a sample of it
+ * with the text of the language being edited, faded while it would not show.
+ */
+function AnnouncementStatus({ value }: { value: AnnouncementValue }) {
+  const [language] = useEditingLanguage();
   const today = todayLocal();
-  const status = !value.enabled
-    ? "Desativada: não aparece no site."
+  const date = (day: string) => formatDate(`${day}T12:00:00`);
+
+  const state: AnnouncementState = !value.enabled
+    ? "off"
     : value.startsOn && today < value.startsOn
-      ? `Agendada: aparece a partir de ${formatDate(`${value.startsOn}T12:00:00`)}.`
+      ? "scheduled"
       : value.endsOn && today > value.endsOn
-        ? `Expirada em ${formatDate(`${value.endsOn}T12:00:00`)}: já não aparece.`
-        : "Dentro das datas: aparece no site depois de publicada.";
-  return <p className="rounded-xl bg-areia-clara px-3 py-2 text-sm text-foreground">{status}</p>;
+        ? "expired"
+        : "live";
+  const detail = {
+    off: "Não aparece no site enquanto estiver desativada.",
+    scheduled: `Aparece a partir de ${value.startsOn ? date(value.startsOn) : ""}, depois de publicada.`,
+    expired: `Terminou em ${value.endsOn ? date(value.endsOn) : ""}: já não aparece.`,
+    live: value.endsOn
+      ? `Aparece no site depois de publicada, até ${date(value.endsOn)}.`
+      : "Aparece no site depois de publicada, sem data para terminar.",
+  }[state];
+  const { icon: Icon, label, badge } = ANNOUNCEMENT_STATES[state];
+  const text = value.text[language]?.trim() || value.text.pt?.trim();
+
+  return (
+    <div className="space-y-3 rounded-xl border border-border bg-areia-clara p-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <Badge variant="outline" className={cn("gap-1.5", badge)}>
+          <Icon className="size-3" aria-hidden="true" />
+          {label}
+        </Badge>
+        <p className="text-sm text-muted-foreground">{detail}</p>
+      </div>
+      <div
+        aria-label="Exemplo da faixa no topo do site"
+        className={cn(
+          "rounded-lg bg-terracota px-4 py-2 text-center text-sm text-primary-foreground transition-opacity",
+          state !== "live" && "opacity-40",
+        )}
+      >
+        {text || <span className="opacity-80">O texto do aviso aparece aqui.</span>}
+      </div>
+    </div>
+  );
 }
