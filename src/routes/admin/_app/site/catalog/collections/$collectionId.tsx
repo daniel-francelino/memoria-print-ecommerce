@@ -10,6 +10,7 @@ import { PageSkeleton } from "@/components/admin/skeletons";
 import { ImageChoices } from "@/components/cms/image-choices";
 import { EditingLanguageSelect } from "@/components/cms/editing-language-select";
 import { PublishButton } from "@/components/cms/publish-dialog";
+import { SortableList, useOptimisticOrder, useSortableOrder } from "@/components/cms/sortable-list";
 import { SettingFormCard } from "@/components/cms/setting-form";
 import {
   AccentDot,
@@ -32,7 +33,6 @@ import { translatableErrors, useCmsForm } from "@/hooks/use-setting-form";
 import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
 import { formatDate } from "@/lib/format";
-import { moveId } from "@/lib/site/order";
 import { saveCollectionListingSchema } from "@/lib/site/schemas";
 import { collectionMissing } from "@/lib/site/showcase-rules";
 import {
@@ -326,20 +326,25 @@ function CollectionProducts({ products }: { products: ShowcaseProductRow[] }) {
     .filter((row) => row.published)
     .sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name, "pt"));
   const others = products.filter((row) => !row.published);
-  const ids = onSite.map((row) => row.id);
+  const optimistic = useOptimisticOrder(onSite);
+  const order = useSortableOrder({
+    list: optimistic.shown,
+    idOf: (row) => row.id,
+    onChange: (next) => void persist(next.map((row) => row.id)),
+  });
   const refresh = () => router.invalidate();
 
-  async function move(id: string, direction: -1 | 1) {
+  async function persist(ids: string[]) {
+    optimistic.hold(ids);
     setMoving(true);
     try {
-      const result = await reorderListings({
-        data: { kind: "product", ids: moveId(ids, id, direction) },
-      });
+      const result = await reorderListings({ data: { kind: "product", ids } });
       if (!result.ok) toast.error(result.message);
       await refresh();
     } catch {
       toast.error("Não foi possível salvar a nova ordem. Tente novamente.");
     } finally {
+      optimistic.settle();
       setMoving(false);
     }
   }
@@ -356,27 +361,31 @@ function CollectionProducts({ products }: { products: ShowcaseProductRow[] }) {
           description="Os produtos ativos desta coleção no ERP aparecem aqui."
         />
       ) : (
-        <ul className="space-y-3">
-          {[...onSite, ...others].map((row) => (
-            <ShowcaseProductItem
-              key={row.id}
-              row={row}
-              showCollection={false}
-              onChanged={refresh}
-              order={
-                row.published ? (
-                  <OrderButtons
-                    label={row.title.pt || row.name}
-                    first={ids[0] === row.id}
-                    last={ids[ids.length - 1] === row.id}
-                    disabled={moving}
-                    onMove={(direction) => void move(row.id, direction)}
-                  />
-                ) : null
-              }
-            />
-          ))}
-        </ul>
+        <SortableList order={order} as="ul" className="space-y-3">
+          {[...optimistic.shown, ...others].map((row) => {
+            const index = order.ids.indexOf(row.id);
+            return (
+              <ShowcaseProductItem
+                key={row.id}
+                row={row}
+                showCollection={false}
+                onChanged={refresh}
+                sort={row.published ? { count: order.ids.length, disabled: moving } : undefined}
+                order={
+                  row.published ? (
+                    <OrderButtons
+                      label={row.title.pt || row.name}
+                      first={index === 0}
+                      last={index === order.ids.length - 1}
+                      disabled={moving}
+                      onMove={(direction) => order.step(index, direction)}
+                    />
+                  ) : null
+                }
+              />
+            );
+          })}
+        </SortableList>
       )}
     </section>
   );

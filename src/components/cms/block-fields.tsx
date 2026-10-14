@@ -1,6 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
-import { ArrowDown, ArrowUp, GripVertical, Plus, Trash2 } from "lucide-react";
+import { Plus } from "lucide-react";
 
 import { SelectField } from "@/components/admin/form-fields";
 import { InfoTip } from "@/components/admin/info-tip";
@@ -32,6 +31,7 @@ import { useLanguageScope } from "./language-scope";
 import { LinkPicker } from "./link-picker";
 import { ProductsEditor } from "./products-field";
 import { RichTextEditor } from "./rich-text-editor";
+import { RowActions, SortableList, SortableRow, useSortableOrder } from "./sortable-list";
 import { TranslatableField } from "./translatable-field";
 
 /** Thumbnails of the library images in the content, and how to remember a new one. */
@@ -50,14 +50,6 @@ const urlOf = (pictures: BlockPictures, image: ImageRef | null | undefined) =>
 
 const asTranslatable = (value: unknown): Translatable =>
   (value as Translatable | undefined) ?? emptyTranslatable();
-
-const swap = <T,>(list: T[], index: number, direction: -1 | 1) => {
-  const next = [...list];
-  const target = index + direction;
-  if (target < 0 || target >= next.length) return next;
-  [next[index], next[target]] = [next[target] as T, next[index] as T];
-  return next;
-};
 
 /**
  * The form fields of a block, from its definition (src/lib/site/blocks.ts): one translatable field
@@ -491,63 +483,6 @@ function Field({
   }
 }
 
-function EntryActions({
-  label,
-  index,
-  count,
-  fixed,
-  min,
-  onMove,
-  onRemove,
-  disabled,
-}: {
-  label: string;
-  index: number;
-  count: number;
-  fixed: boolean;
-  min: number;
-  onMove: (direction: -1 | 1) => void;
-  onRemove: () => void;
-  disabled: boolean;
-}) {
-  return (
-    <div className="flex items-center gap-1">
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        aria-label={`Subir ${label}`}
-        disabled={disabled || index === 0}
-        onClick={() => onMove(-1)}
-      >
-        <ArrowUp aria-hidden />
-      </Button>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        aria-label={`Descer ${label}`}
-        disabled={disabled || index === count - 1}
-        onClick={() => onMove(1)}
-      >
-        <ArrowDown aria-hidden />
-      </Button>
-      {!fixed ? (
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          aria-label={`Remover ${label}`}
-          disabled={disabled || count <= min}
-          onClick={onRemove}
-        >
-          <Trash2 aria-hidden />
-        </Button>
-      ) : null}
-    </div>
-  );
-}
-
 function ListEditor({
   field,
   value,
@@ -565,43 +500,66 @@ function ListEditor({
 }) {
   const list = (Array.isArray(value) ? value : []) as Translatable[];
   const fixed = field.min === field.maxItems;
+  const order = useSortableOrder({ list, onChange });
   return (
-    <fieldset className="space-y-3 rounded-2xl border border-border px-4 pb-4 pt-1">
-      <legend className="px-1 text-sm font-semibold text-foreground">{field.label}</legend>
-      {field.hint ? <p className="text-xs text-muted-foreground">{field.hint}</p> : null}
-      {list.map((item, index) => {
-        const label = `${field.itemLabel} ${index + 1}`;
-        return (
-          <div key={index} className="space-y-2">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-muted-foreground">{label}</span>
-              <EntryActions
-                label={label}
-                index={index}
-                count={list.length}
-                fixed={fixed}
-                min={field.min}
-                onMove={(direction) => onChange(swap(list, index, direction))}
-                onRemove={() => onChange(list.filter((_, position) => position !== index))}
-                disabled={disabled}
-              />
-            </div>
-            <Text
-              field={{ kind: field.itemKind, max: field.max }}
-              id={`${field.key}-${index}`}
-              path={`${field.key}.${index}`}
+    <fieldset className="space-y-2 rounded-2xl border border-border px-3 pb-3 pt-1">
+      <legend className="px-1 text-sm font-semibold text-foreground">
+        <span className="inline-flex items-center gap-1.5">
+          {field.label}
+          {field.hint ? (
+            <InfoTip label={`Sobre ${field.label.toLowerCase()}`}>{field.hint}</InfoTip>
+          ) : null}
+        </span>
+      </legend>
+      <SortableList order={order}>
+        {list.map((item, index) => {
+          const label = `${field.itemLabel} ${index + 1}`;
+          const id = order.ids[index]!;
+          return (
+            <SortableRow
+              key={id}
+              id={id}
               label={label}
-              value={item}
-              onChange={(next) =>
-                onChange(list.map((entry, position) => (position === index ? next : entry)))
-              }
-              errors={errors}
-              activeLanguages={activeLanguages}
               disabled={disabled}
-            />
-          </div>
-        );
-      })}
+              sortable={list.length > 1}
+              className="space-y-2 rounded-xl bg-areia-clara p-2"
+            >
+              {(handle) => (
+                <>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="flex items-center gap-1 text-sm font-medium text-foreground">
+                      {handle}
+                      {label}
+                    </span>
+                    <RowActions
+                      label={label}
+                      index={index}
+                      count={list.length}
+                      onStep={(direction) => order.step(index, direction)}
+                      onRemove={fixed ? undefined : () => order.remove(index)}
+                      removeDisabled={list.length <= field.min}
+                      disabled={disabled}
+                    />
+                  </div>
+                  <Text
+                    field={{ kind: field.itemKind, max: field.max }}
+                    id={`${field.key}-${id}`}
+                    path={`${field.key}.${index}`}
+                    label={label}
+                    value={item}
+                    onChange={(next) =>
+                      onChange(list.map((entry, position) => (position === index ? next : entry)))
+                    }
+                    errors={errors}
+                    activeLanguages={activeLanguages}
+                    disabled={disabled}
+                  />
+                </>
+              )}
+            </SortableRow>
+          );
+        })}
+      </SortableList>
       {errors[field.key] ? <p className="text-xs text-destructive">{errors[field.key]}</p> : null}
       {!fixed ? (
         <Button
@@ -638,14 +596,8 @@ function ItemsEditor({
 }) {
   const list = (Array.isArray(value) ? value : []) as Content[];
   const fixed = field.min === field.maxItems;
-  const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
-  const move = (from: number, to: number) => {
-    if (from === to || from < 0 || to < 0 || from >= list.length || to >= list.length) return;
-    const next = [...list];
-    const [entry] = next.splice(from, 1);
-    next.splice(to, 0, entry!);
-    onChange(next);
-  };
+  const order = useSortableOrder({ list, onChange });
+
   return (
     <fieldset className="space-y-2 rounded-2xl border border-border px-3 pb-3 pt-1">
       <legend className="px-1 text-sm font-semibold text-foreground">
@@ -656,74 +608,62 @@ function ItemsEditor({
           ) : null}
         </span>
       </legend>
-      {list.map((item, index) => {
-        const label = `${field.itemLabel} ${index + 1}`;
-        return (
-          <div
-            key={index}
-            onDragOver={(event) => {
-              event.preventDefault();
-              event.dataTransfer.dropEffect = "move";
-            }}
-            onDrop={(event) => {
-              event.preventDefault();
-              const from = Number(event.dataTransfer.getData("text/plain"));
-              move(Number.isInteger(from) ? from : (draggedIndex ?? -1), index);
-              setDraggedIndex(null);
-            }}
-            onDragEnd={() => setDraggedIndex(null)}
-            className={`space-y-2 rounded-xl bg-areia-clara p-2 ${disabled ? "" : "cursor-grab active:cursor-grabbing"} ${draggedIndex === index ? "opacity-50" : ""}`}
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span className="flex items-center gap-1 text-sm font-medium text-foreground">
-                <span
-                  draggable={!disabled}
-                  onDragStart={(event) => {
-                    setDraggedIndex(index);
-                    event.dataTransfer.effectAllowed = "move";
-                    event.dataTransfer.setData("text/plain", String(index));
-                  }}
-                  className={disabled ? "" : "cursor-grab active:cursor-grabbing"}
-                  aria-label={`Arrastar ${label} para reordenar`}
-                >
-                  <GripVertical className="size-4 text-muted-foreground" aria-hidden="true" />
-                </span>
-                {label}
-              </span>
-              <EntryActions
-                label={label}
-                index={index}
-                count={list.length}
-                fixed={fixed}
-                min={field.min}
-                onMove={(direction) => onChange(swap(list, index, direction))}
-                onRemove={() => onChange(list.filter((_, position) => position !== index))}
-                disabled={disabled}
-              />
-            </div>
-            {field.fields.map((sub) => (
-              <LeafEditor
-                key={sub.key}
-                field={sub}
-                id={`${field.key}-${index}-${sub.key}`}
-                path={`${field.key}.${index}.${sub.key}`}
-                value={item[sub.key]}
-                onChange={(next) =>
-                  onChange(
-                    list.map((entry, position) =>
-                      position === index ? { ...entry, [sub.key]: next } : entry,
-                    ),
-                  )
-                }
-                pictures={pictures}
-                errors={errors}
-                activeLanguages={activeLanguages}
-                disabled={disabled}
-              />
-            ))}
-          </div>
-        );
-      })}
+      <SortableList order={order}>
+        {list.map((item, index) => {
+          const label = `${field.itemLabel} ${index + 1}`;
+          const id = order.ids[index]!;
+          return (
+            <SortableRow
+              key={id}
+              id={id}
+              label={label}
+              disabled={disabled}
+              sortable={list.length > 1}
+              className="space-y-2 rounded-xl bg-areia-clara p-2"
+            >
+              {(handle) => (
+                <>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="flex items-center gap-1 text-sm font-medium text-foreground">
+                      {handle}
+                      {label}
+                    </span>
+                    <RowActions
+                      label={label}
+                      index={index}
+                      count={list.length}
+                      onStep={(direction) => order.step(index, direction)}
+                      onRemove={fixed ? undefined : () => order.remove(index)}
+                      removeDisabled={list.length <= field.min}
+                      disabled={disabled}
+                    />
+                  </div>
+                  {field.fields.map((sub) => (
+                    <LeafEditor
+                      key={sub.key}
+                      field={sub}
+                      id={`${field.key}-${id}-${sub.key}`}
+                      path={`${field.key}.${index}.${sub.key}`}
+                      value={item[sub.key]}
+                      onChange={(next) =>
+                        onChange(
+                          list.map((entry, position) =>
+                            position === index ? { ...entry, [sub.key]: next } : entry,
+                          ),
+                        )
+                      }
+                      pictures={pictures}
+                      errors={errors}
+                      activeLanguages={activeLanguages}
+                      disabled={disabled}
+                    />
+                  ))}
+                </>
+              )}
+            </SortableRow>
+          );
+        })}
+      </SortableList>
       {errors[field.key] ? <p className="text-xs text-destructive">{errors[field.key]}</p> : null}
       {!fixed ? (
         <Button
@@ -825,62 +765,86 @@ function GalleryEditor({
 }) {
   type Entry = { image: ImageRef | null; alt: Translatable };
   const list = (Array.isArray(value) ? value : []) as Entry[];
+  const order = useSortableOrder({ list, onChange });
   const update = (index: number, patch: Partial<Entry>) =>
     onChange(list.map((entry, position) => (position === index ? { ...entry, ...patch } : entry)));
 
   return (
-    <fieldset className="space-y-3 rounded-2xl border border-border px-4 pb-4 pt-1">
-      <legend className="px-1 text-sm font-semibold text-foreground">{field.label}</legend>
-      {field.hint ? <p className="text-xs text-muted-foreground">{field.hint}</p> : null}
+    <fieldset className="space-y-2 rounded-2xl border border-border px-3 pb-3 pt-1">
+      <legend className="px-1 text-sm font-semibold text-foreground">
+        <span className="inline-flex items-center gap-1.5">
+          {field.label}
+          {field.hint ? (
+            <InfoTip label={`Sobre ${field.label.toLowerCase()}`}>{field.hint}</InfoTip>
+          ) : null}
+        </span>
+      </legend>
       {list.length === 0 ? (
         <p className="text-sm text-muted-foreground">Nenhuma imagem ainda.</p>
       ) : null}
-      {list.map((entry, index) => {
-        const label = `${field.itemLabel} ${index + 1}`;
-        return (
-          <div key={index} className="space-y-3 rounded-xl bg-areia-clara p-3">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-sm font-medium text-foreground">{label}</span>
-              <EntryActions
-                label={label}
-                index={index}
-                count={list.length}
-                fixed={false}
-                min={0}
-                onMove={(direction) => onChange(swap(list, index, direction))}
-                onRemove={() => onChange(list.filter((_, position) => position !== index))}
-                disabled={disabled}
-              />
-            </div>
-            <ImagePickField
-              label={`${label} — imagem`}
-              clearable={false}
-              emptyText="Nenhuma imagem escolhida"
-              value={entry.image}
-              pictureUrl={urlOf(pictures, entry.image)}
-              onChange={(image, url) => {
-                if (image && url !== undefined) pictures.remember(image.versionId, url);
-                update(index, { image });
-              }}
+      <SortableList order={order}>
+        {list.map((entry, index) => {
+          const label = `${field.itemLabel} ${index + 1}`;
+          const id = order.ids[index]!;
+          return (
+            <SortableRow
+              key={id}
+              id={id}
+              label={label}
               disabled={disabled}
-            />
-            {errors[`${field.key}.${index}.image`] ? (
-              <p className="text-xs text-destructive">{errors[`${field.key}.${index}.image`]}</p>
-            ) : null}
-            <Text
-              field={{ kind: "long", max: field.altMax }}
-              id={`${field.key}-${index}-alt`}
-              path={`${field.key}.${index}.alt`}
-              label={`${label} — texto alternativo`}
-              value={entry.alt}
-              onChange={(alt) => update(index, { alt })}
-              errors={errors}
-              activeLanguages={activeLanguages}
-              disabled={disabled}
-            />
-          </div>
-        );
-      })}
+              sortable={list.length > 1}
+              className="space-y-3 rounded-xl bg-areia-clara p-2"
+            >
+              {(handle) => (
+                <>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="flex items-center gap-1 text-sm font-medium text-foreground">
+                      {handle}
+                      {label}
+                    </span>
+                    <RowActions
+                      label={label}
+                      index={index}
+                      count={list.length}
+                      onStep={(direction) => order.step(index, direction)}
+                      onRemove={() => order.remove(index)}
+                      disabled={disabled}
+                    />
+                  </div>
+                  <ImagePickField
+                    label={`${label} — imagem`}
+                    clearable={false}
+                    emptyText="Nenhuma imagem escolhida"
+                    value={entry.image}
+                    pictureUrl={urlOf(pictures, entry.image)}
+                    onChange={(image, url) => {
+                      if (image && url !== undefined) pictures.remember(image.versionId, url);
+                      update(index, { image });
+                    }}
+                    disabled={disabled}
+                  />
+                  {errors[`${field.key}.${index}.image`] ? (
+                    <p className="text-xs text-destructive">
+                      {errors[`${field.key}.${index}.image`]}
+                    </p>
+                  ) : null}
+                  <Text
+                    field={{ kind: "long", max: field.altMax }}
+                    id={`${field.key}-${id}-alt`}
+                    path={`${field.key}.${index}.alt`}
+                    label={`${label} — texto alternativo`}
+                    value={entry.alt}
+                    onChange={(alt) => update(index, { alt })}
+                    errors={errors}
+                    activeLanguages={activeLanguages}
+                    disabled={disabled}
+                  />
+                </>
+              )}
+            </SortableRow>
+          );
+        })}
+      </SortableList>
       {errors[field.key] ? <p className="text-xs text-destructive">{errors[field.key]}</p> : null}
       <Button
         type="button"

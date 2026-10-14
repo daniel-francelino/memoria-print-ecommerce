@@ -1,7 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowDown, ArrowUp, Pencil, Star } from "lucide-react";
+import type { ReactNode } from "react";
 
 import { SiteStateBadge, useSiteState } from "@/components/cms/site-state-badge";
+import { IconButton } from "@/components/admin/icon-button";
+import { SortableRow } from "@/components/cms/sortable-list";
 import { WhyDisabled } from "@/components/admin/why-disabled";
 import { MediaThumb } from "@/components/media/media-thumb";
 import { Button } from "@/components/ui/button";
@@ -140,28 +143,53 @@ export function OrderButtons({
   disabled?: boolean;
 }) {
   return (
-    <div className="flex gap-1">
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        aria-label={`Subir ${label}`}
+    <div className="flex">
+      <IconButton
+        label={`Subir ${label}`}
+        icon={ArrowUp}
         disabled={disabled || first}
         onClick={() => onMove(-1)}
-      >
-        <ArrowUp aria-hidden />
-      </Button>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        aria-label={`Descer ${label}`}
+      />
+      <IconButton
+        label={`Descer ${label}`}
+        icon={ArrowDown}
         disabled={disabled || last}
         onClick={() => onMove(1)}
-      >
-        <ArrowDown aria-hidden />
-      </Button>
+      />
     </div>
+  );
+}
+
+const listingRowClass =
+  "flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card p-3";
+
+/** How a row takes part in drag-and-drop: how many rows share the order, and whether it is locked. */
+export type ListingSort = { count: number; disabled: boolean };
+
+/** Row of a showcase list; with `sort` it can be dragged by its handle, shown first in the row. */
+export function ListingRow({
+  id,
+  label,
+  sort,
+  children,
+}: {
+  id: string;
+  label: string;
+  sort?: ListingSort | undefined;
+  children: (handle: ReactNode) => ReactNode;
+}) {
+  if (!sort) return <li className={listingRowClass}>{children(null)}</li>;
+  return (
+    <SortableRow
+      as="li"
+      id={id}
+      label={label}
+      disabled={sort.disabled}
+      sortable={sort.count > 1}
+      className={listingRowClass}
+    >
+      {children}
+    </SortableRow>
   );
 }
 
@@ -172,6 +200,7 @@ export function ShowcaseProductItem({
   showCollection = true,
   order,
   select,
+  sort,
 }: {
   row: ShowcaseProductRow;
   onChanged: () => void | Promise<void>;
@@ -179,58 +208,65 @@ export function ShowcaseProductItem({
   order?: React.ReactNode;
   /** Makes the row selectable (for actions on several products). */
   select?: { checked: boolean; onChange: (checked: boolean) => void };
+  /** Makes the row draggable (the products on the site, in the order of the site). */
+  sort?: ListingSort | undefined;
 }) {
   const title = row.title.pt || row.name;
   return (
-    <li className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card p-3">
-      {select ? (
-        <Checkbox
-          checked={select.checked}
-          onCheckedChange={(checked) => select.onChange(checked === true)}
-          aria-label={`Selecionar ${title}`}
-        />
-      ) : null}
-      <MediaThumb url={row.imageUrl} alt="" className="size-16 shrink-0 rounded-xl" />
-      <div className="min-w-0 flex-1 basis-56 space-y-1">
-        <p className="truncate font-medium text-foreground">
-          {title}
-          {title !== row.name ? (
-            <span className="font-normal text-muted-foreground"> · {row.name}</span>
+    <ListingRow id={row.id} label={title} sort={sort}>
+      {(handle) => (
+        <>
+          {handle}
+          {select ? (
+            <Checkbox
+              checked={select.checked}
+              onCheckedChange={(checked) => select.onChange(checked === true)}
+              aria-label={`Selecionar ${title}`}
+            />
           ) : null}
-        </p>
-        <p className="truncate text-xs text-muted-foreground">
-          {row.artCode}
-          {showCollection ? ` · ${row.collectionName ?? "Sem coleção"}` : ""}
-          {row.showPrice && row.priceCents !== null
-            ? ` · desde ${formatMoney(row.priceCents)} no site`
-            : ""}
-        </p>
-        <ListingStatus
-          kind="product"
-          id={row.id}
-          published={row.published}
-          active={row.status === "active"}
-          missing={row.missing}
-          featured={row.featured}
-        />
-      </div>
-      <div className="ml-auto flex items-center gap-2">
-        {order}
-        <PublishedSwitch
-          kind="product"
-          id={row.id}
-          name={title}
-          published={row.published}
-          active={row.status === "active"}
-          onChanged={onChanged}
-        />
-        <Button asChild variant="outline" size="sm">
-          <Link to="/admin/site/catalog/products/$productId" params={{ productId: row.id }}>
-            <Pencil aria-hidden />
-            Editar
-          </Link>
-        </Button>
-      </div>
-    </li>
+          <MediaThumb url={row.imageUrl} alt="" className="size-16 shrink-0 rounded-xl" />
+          <div className="min-w-0 flex-1 basis-56 space-y-1">
+            <p className="truncate font-medium text-foreground">
+              {title}
+              {title !== row.name ? (
+                <span className="font-normal text-muted-foreground"> · {row.name}</span>
+              ) : null}
+            </p>
+            <p className="truncate text-xs text-muted-foreground">
+              {row.artCode}
+              {showCollection ? ` · ${row.collectionName ?? "Sem coleção"}` : ""}
+              {row.showPrice && row.priceCents !== null
+                ? ` · desde ${formatMoney(row.priceCents)} no site`
+                : ""}
+            </p>
+            <ListingStatus
+              kind="product"
+              id={row.id}
+              published={row.published}
+              active={row.status === "active"}
+              missing={row.missing}
+              featured={row.featured}
+            />
+          </div>
+          <div className="ml-auto flex items-center gap-2">
+            {order}
+            <PublishedSwitch
+              kind="product"
+              id={row.id}
+              name={title}
+              published={row.published}
+              active={row.status === "active"}
+              onChanged={onChanged}
+            />
+            <Button asChild variant="outline" size="sm">
+              <Link to="/admin/site/catalog/products/$productId" params={{ productId: row.id }}>
+                <Pencil aria-hidden />
+                Editar
+              </Link>
+            </Button>
+          </div>
+        </>
+      )}
+    </ListingRow>
   );
 }

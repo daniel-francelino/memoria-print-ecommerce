@@ -11,9 +11,12 @@ import { PageHeader } from "@/components/admin/page-header";
 import { PaginationBar } from "@/components/admin/pagination-bar";
 import { ListSkeleton } from "@/components/admin/skeletons";
 import { PublishButton } from "@/components/cms/publish-dialog";
+import { SortableList, useOptimisticOrder, useSortableOrder } from "@/components/cms/sortable-list";
 import {
   AccentDot,
   ListingStatus,
+  ListingRow,
+  type ListingSort,
   OrderButtons,
   PublishedSwitch,
   ShowcaseProductItem,
@@ -29,7 +32,6 @@ import { useServerAction } from "@/hooks/use-server-action";
 import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
 import type { CatalogTab } from "@/lib/site/locations";
-import { moveId } from "@/lib/site/order";
 import {
   listShowcaseCollections,
   listShowcaseProducts,
@@ -131,6 +133,15 @@ function CollectionsTab({
 }) {
   const { data, isLoading, refetch, isFetching } = query;
   const [moving, setMoving] = useState(false);
+  const collections = data?.ok ? data.collections : [];
+  const onSite = collections.filter((item) => item.published);
+  const others = collections.filter((item) => !item.published);
+  const optimistic = useOptimisticOrder(onSite);
+  const order = useSortableOrder({
+    list: optimistic.shown,
+    idOf: (item) => item.id,
+    onChange: (next) => void persist(next.map((item) => item.id)),
+  });
 
   if (isLoading) return <ListSkeleton rows={3} height="h-24" />;
   if (!data?.ok) {
@@ -157,45 +168,47 @@ function CollectionsTab({
     );
   }
 
-  const onSite = data.collections.filter((item) => item.published);
-  const ids = onSite.map((item) => item.id);
-
-  async function move(id: string, direction: -1 | 1) {
+  async function persist(ids: string[]) {
+    optimistic.hold(ids);
     setMoving(true);
     try {
-      const result = await reorderListings({
-        data: { kind: "collection", ids: moveId(ids, id, direction) },
-      });
+      const result = await reorderListings({ data: { kind: "collection", ids } });
       if (!result.ok) toast.error(result.message);
       await refetch();
     } catch {
       toast.error("Não foi possível salvar a nova ordem. Tente novamente.");
     } finally {
+      optimistic.settle();
       setMoving(false);
     }
   }
 
+  const locked = moving || isFetching;
   return (
-    <ul className="space-y-3" aria-busy={isFetching}>
-      {data.collections.map((item) => (
-        <CollectionItem
-          key={item.id}
-          item={item}
-          onChanged={() => void refetch()}
-          order={
-            item.published ? (
-              <OrderButtons
-                label={item.name}
-                first={ids[0] === item.id}
-                last={ids[ids.length - 1] === item.id}
-                disabled={moving || isFetching}
-                onMove={(direction) => void move(item.id, direction)}
-              />
-            ) : null
-          }
-        />
-      ))}
-    </ul>
+    <SortableList order={order} as="ul" className="space-y-3">
+      {[...optimistic.shown, ...others].map((item) => {
+        const index = order.ids.indexOf(item.id);
+        return (
+          <CollectionItem
+            key={item.id}
+            item={item}
+            onChanged={() => void refetch()}
+            sort={item.published ? { count: order.ids.length, disabled: locked } : undefined}
+            order={
+              item.published ? (
+                <OrderButtons
+                  label={item.name}
+                  first={index === 0}
+                  last={index === order.ids.length - 1}
+                  disabled={locked}
+                  onMove={(direction) => order.step(index, direction)}
+                />
+              ) : null
+            }
+          />
+        );
+      })}
+    </SortableList>
   );
 }
 
@@ -203,53 +216,62 @@ function CollectionItem({
   item,
   onChanged,
   order,
+  sort,
 }: {
   item: ShowcaseCollection;
   onChanged: () => void;
   order: React.ReactNode;
+  sort?: ListingSort | undefined;
 }) {
   return (
-    <li className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card p-3">
-      <MediaThumb url={item.coverUrl} alt="" className="size-16 shrink-0 rounded-xl" />
-      <div className="min-w-0 flex-1 basis-56 space-y-1">
-        <p className="flex items-center gap-2 truncate font-medium text-foreground">
-          {item.accent ? <AccentDot accent={item.accent} /> : null}
-          {item.name}
-          {item.accent ? <span className="sr-only">(cor {accentLabels[item.accent]})</span> : null}
-        </p>
-        <p className="text-xs text-muted-foreground">
-          {item.productsOnSite} de {item.productsActive} produtos ativos no site
-        </p>
-        <ListingStatus
-          kind="collection"
-          id={item.id}
-          published={item.published}
-          active={item.status === "active"}
-          missing={item.missing}
-          featured={item.featured}
-        />
-      </div>
-      <div className="ml-auto flex items-center gap-2">
-        {order}
-        <PublishedSwitch
-          kind="collection"
-          id={item.id}
-          name={item.name}
-          published={item.published}
-          active={item.status === "active"}
-          onChanged={onChanged}
-        />
-        <Button asChild variant="outline" size="sm">
-          <Link
-            to="/admin/site/catalog/collections/$collectionId"
-            params={{ collectionId: item.id }}
-          >
-            <Pencil aria-hidden />
-            Editar
-          </Link>
-        </Button>
-      </div>
-    </li>
+    <ListingRow id={item.id} label={item.name} sort={sort}>
+      {(handle) => (
+        <>
+          {handle}
+          <MediaThumb url={item.coverUrl} alt="" className="size-16 shrink-0 rounded-xl" />
+          <div className="min-w-0 flex-1 basis-56 space-y-1">
+            <p className="flex items-center gap-2 truncate font-medium text-foreground">
+              {item.accent ? <AccentDot accent={item.accent} /> : null}
+              {item.name}
+              {item.accent ? (
+                <span className="sr-only">(cor {accentLabels[item.accent]})</span>
+              ) : null}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {item.productsOnSite} de {item.productsActive} produtos ativos no site
+            </p>
+            <ListingStatus
+              kind="collection"
+              id={item.id}
+              published={item.published}
+              active={item.status === "active"}
+              missing={item.missing}
+              featured={item.featured}
+            />
+          </div>
+          <div className="ml-auto flex items-center gap-2">
+            {order}
+            <PublishedSwitch
+              kind="collection"
+              id={item.id}
+              name={item.name}
+              published={item.published}
+              active={item.status === "active"}
+              onChanged={onChanged}
+            />
+            <Button asChild variant="outline" size="sm">
+              <Link
+                to="/admin/site/catalog/collections/$collectionId"
+                params={{ collectionId: item.id }}
+              >
+                <Pencil aria-hidden />
+                Editar
+              </Link>
+            </Button>
+          </div>
+        </>
+      )}
+    </ListingRow>
   );
 }
 

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { ArrowDown, ArrowUp, Package, Plus, Trash2, TriangleAlert, X } from "lucide-react";
+import { Package, Plus, TriangleAlert, X } from "lucide-react";
 import { useState } from "react";
 
 import { InfoTip } from "@/components/admin/info-tip";
@@ -17,6 +17,8 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { ProductsField } from "@/lib/site/blocks";
 import { listProductChoices, type ProductChoice } from "@/lib/site/showcase.functions";
+
+import { RowActions, SortableList, SortableRow, useSortableOrder } from "./sortable-list";
 
 /**
  * Picks products of the showcase for a section, in the order it shows them. Only products that are
@@ -48,13 +50,8 @@ export function ProductsEditor({
   const byId = new Map(all.map((product) => [product.id, product]));
   const loading = choices.isLoading;
 
-  const move = (index: number, direction: -1 | 1) => {
-    const next = [...ids];
-    const target = index + direction;
-    if (target < 0 || target >= next.length) return;
-    [next[index], next[target]] = [next[target] as string, next[index] as string];
-    onChange(next);
-  };
+  const order = useSortableOrder({ list: ids, onChange, idOf: (id) => id });
+  const full = ids.length >= field.max;
 
   const query = search.trim().toLowerCase();
   const available = all.filter(
@@ -73,97 +70,53 @@ export function ProductsEditor({
         {field.hint ? <InfoTip label={`Sobre: ${field.label}`}>{field.hint}</InfoTip> : null}
       </legend>
 
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm text-muted-foreground">
+          {ids.length} de {field.max} produtos. Arraste para mudar a ordem.
+        </p>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={disabled || full}
+          onClick={() => {
+            setSearch("");
+            setAdding(true);
+          }}
+        >
+          <Plus aria-hidden />
+          {full ? `Limite de ${field.max} atingido` : "Adicionar produto"}
+        </Button>
+      </div>
+
       {ids.length === 0 ? (
-        <p className="flex items-center gap-2 rounded-xl bg-areia-clara px-3 py-3 text-sm text-muted-foreground">
+        <p className="flex items-center gap-2 rounded-lg border border-dashed border-border px-4 py-5 text-sm text-muted-foreground">
           <Package className="size-4 shrink-0" aria-hidden />
-          Nenhum escolhido: a secção mostra prints sorteados do catálogo.
+          Nenhum produto escolhido: a seção mostra prints sorteados do catálogo.
         </p>
       ) : (
-        <ol className="space-y-1.5">
+        <SortableList order={order} as="ol">
           {ids.map((id, index) => {
             const product = byId.get(id);
-            const missing = !loading && !product;
-            const name = product?.title ?? "produto";
             return (
-              <li
+              <ProductRow
                 key={id}
-                className="flex items-center gap-2 rounded-xl border border-border bg-card p-1.5"
-              >
-                {loading ? (
-                  <Skeleton className="size-10 rounded-lg" />
-                ) : (
-                  <MediaThumb
-                    url={product?.imageUrl}
-                    alt=""
-                    className="size-10 shrink-0 rounded-lg"
-                  />
-                )}
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm text-foreground">
-                    {product?.title ?? (loading ? "Carregando…" : "Produto fora do site")}
-                  </p>
-                  <p className="flex items-center gap-1 truncate text-xs text-muted-foreground">
-                    {missing ? (
-                      <>
-                        <TriangleAlert className="size-3.5 text-terracota-escura" aria-hidden />
-                        Não aparece: já não está na montra do site.
-                      </>
-                    ) : (
-                      [product?.artCode, product?.collectionName].filter(Boolean).join(" · ")
-                    )}
-                  </p>
-                </div>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label={`Subir ${name}`}
-                  disabled={disabled || index === 0}
-                  onClick={() => move(index, -1)}
-                >
-                  <ArrowUp aria-hidden />
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label={`Descer ${name}`}
-                  disabled={disabled || index === ids.length - 1}
-                  onClick={() => move(index, 1)}
-                >
-                  <ArrowDown aria-hidden />
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="text-destructive"
-                  aria-label={`Tirar ${name}`}
-                  disabled={disabled}
-                  onClick={() => onChange(ids.filter((item) => item !== id))}
-                >
-                  <Trash2 aria-hidden />
-                </Button>
-              </li>
+                id={id}
+                index={index}
+                count={ids.length}
+                product={product}
+                name={product?.title ?? "produto"}
+                loading={loading}
+                missing={!loading && !product}
+                disabled={disabled}
+                onStep={(direction) => order.step(index, direction)}
+                onRemove={() => order.remove(index)}
+              />
             );
           })}
-        </ol>
+        </SortableList>
       )}
       {error ? <p className="text-xs text-destructive">{error}</p> : null}
-
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        disabled={disabled || ids.length >= field.max}
-        onClick={() => {
-          setSearch("");
-          setAdding(true);
-        }}
-      >
-        <Plus aria-hidden />
-        {ids.length >= field.max ? `Limite de ${field.max} atingido` : "Adicionar produto"}
-      </Button>
 
       <Dialog open={adding} onOpenChange={setAdding}>
         <DialogContent className="sm:max-w-lg">
@@ -173,7 +126,7 @@ export function ProductsEditor({
               Escolher produto
             </DialogTitle>
             <DialogDescription>
-              Os produtos que estão na montra do site. Para um produto aparecer aqui, marque-o em
+              Os produtos que estão na vitrine do site. Para um produto aparecer aqui, marque-o em
               Catálogo.
             </DialogDescription>
           </DialogHeader>
@@ -191,7 +144,7 @@ export function ProductsEditor({
             ) : available.length === 0 ? (
               <li className="rounded-xl bg-areia-clara px-3 py-6 text-center text-sm text-muted-foreground">
                 {all.length === 0
-                  ? "Ainda não há produtos na montra do site."
+                  ? "Ainda não há produtos na vitrine do site."
                   : "Nenhum produto encontrado."}
               </li>
             ) : (
@@ -232,5 +185,77 @@ export function ProductsEditor({
         </DialogContent>
       </Dialog>
     </fieldset>
+  );
+}
+
+function ProductRow({
+  id,
+  index,
+  count,
+  product,
+  name,
+  loading,
+  missing,
+  disabled,
+  onStep,
+  onRemove,
+}: {
+  id: string;
+  index: number;
+  count: number;
+  product: ProductChoice | undefined;
+  name: string;
+  loading: boolean;
+  missing: boolean;
+  disabled: boolean;
+  onStep: (direction: -1 | 1) => void;
+  onRemove: () => void;
+}) {
+  return (
+    <SortableRow
+      as="li"
+      id={id}
+      label={name}
+      disabled={disabled}
+      sortable={count > 1}
+      className={`flex items-center gap-2 rounded-xl border bg-card p-1.5 ${missing ? "border-terracota-escura/50" : "border-border"}`}
+    >
+      {(handle) => (
+        <>
+          {handle}
+          <span className="w-4 shrink-0 text-center text-xs font-medium text-muted-foreground">
+            {index + 1}
+          </span>
+          {loading ? (
+            <Skeleton className="size-12 rounded-lg" />
+          ) : (
+            <MediaThumb url={product?.imageUrl} alt="" className="size-12 shrink-0 rounded-lg" />
+          )}
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-medium text-foreground">
+              {product?.title ?? (loading ? "Carregando…" : "Produto fora do site")}
+            </p>
+            <p className="flex items-center gap-1 truncate text-xs text-muted-foreground">
+              {missing ? (
+                <>
+                  <TriangleAlert className="size-3.5 shrink-0 text-terracota-escura" aria-hidden />
+                  Não aparece: já não está na vitrine do site.
+                </>
+              ) : (
+                [product?.artCode, product?.collectionName].filter(Boolean).join(" · ")
+              )}
+            </p>
+          </div>
+          <RowActions
+            label={name}
+            index={index}
+            count={count}
+            onStep={onStep}
+            onRemove={onRemove}
+            disabled={disabled}
+          />
+        </>
+      )}
+    </SortableRow>
   );
 }
