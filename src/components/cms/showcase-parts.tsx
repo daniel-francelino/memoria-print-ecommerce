@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUp, Pencil, Star } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { SiteStateBadge, useSiteState } from "@/components/cms/site-state-badge";
+import { WarningTip } from "@/components/admin/warning-tip";
 import { IconButton } from "@/components/admin/icon-button";
 import { SortableRow } from "@/components/cms/sortable-list";
 import { WhyDisabled } from "@/components/admin/why-disabled";
@@ -67,9 +68,10 @@ export function ListingStatus({
     <div className="flex flex-wrap items-center gap-1.5 text-xs">
       <SiteStateBadge state={state} />
       {published && active && missing.length > 0 ? (
-        <span className="rounded-full border border-destructive/40 px-2 py-0.5 text-destructive">
-          Incompleto: falta {missing.map(missingLabel).join(", ")}
-        </span>
+        <WarningTip
+          tone="error"
+          label={`Incompleto: falta ${missing.map(missingLabel).join(", ")}`}
+        />
       ) : null}
       {featured ? (
         <span className="inline-flex items-center gap-1 rounded-full bg-amarelo/15 px-2 py-0.5 text-tinta">

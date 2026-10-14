@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { WarningTip } from "@/components/admin/warning-tip";
 import { LANGUAGE_LABELS } from "@/lib/language";
 import { SUPPORTED_LANGUAGES, type Language } from "@/lib/site/types";
 
@@ -124,11 +125,13 @@ export function LanguageScope({
       <div ref={container} className="space-y-5">
         {languages.length > 1 && missing[language] > 0 ? (
           <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
-            <span>
-              {missing[language] === 1
-                ? `Falta 1 campo em ${LANGUAGE_LABELS[language]}.`
-                : `Faltam ${missing[language]} campos em ${LANGUAGE_LABELS[language]}.`}
-            </span>
+            <WarningTip
+              label={
+                missing[language] === 1
+                  ? `Falta 1 campo em ${LANGUAGE_LABELS[language]}.`
+                  : `Faltam ${missing[language]} campos em ${LANGUAGE_LABELS[language]}.`
+              }
+            />
             <button
               type="button"
               onClick={() => jumpToFirstEmpty(language)}

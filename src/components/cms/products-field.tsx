@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
-import { Package, Plus, TriangleAlert, X } from "lucide-react";
+import { Package, Plus, X } from "lucide-react";
 import { useState } from "react";
 
+import { WarningTip } from "@/components/admin/warning-tip";
 import { InfoTip } from "@/components/admin/info-tip";
 import { MediaThumb } from "@/components/media/media-thumb";
 import { Button } from "@/components/ui/button";
@@ -232,18 +233,14 @@ function ProductRow({
             <MediaThumb url={product?.imageUrl} alt="" className="size-12 shrink-0 rounded-lg" />
           )}
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-foreground">
-              {product?.title ?? (loading ? "Carregando…" : "Produto fora do site")}
+            <p className="flex items-center gap-1.5 text-sm font-medium text-foreground">
+              <span className="truncate">
+                {product?.title ?? (loading ? "Carregando…" : "Produto fora do site")}
+              </span>
+              {missing ? <WarningTip label="Não aparece: já não está na vitrine do site." /> : null}
             </p>
-            <p className="flex items-center gap-1 truncate text-xs text-muted-foreground">
-              {missing ? (
-                <>
-                  <TriangleAlert className="size-3.5 shrink-0 text-terracota-escura" aria-hidden />
-                  Não aparece: já não está na vitrine do site.
-                </>
-              ) : (
-                [product?.artCode, product?.collectionName].filter(Boolean).join(" · ")
-              )}
+            <p className="truncate text-xs text-muted-foreground">
+              {[product?.artCode, product?.collectionName].filter(Boolean).join(" · ")}
             </p>
           </div>
           <RowActions

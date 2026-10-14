@@ -1,4 +1,4 @@
-import { TriangleAlert } from "lucide-react";
+import { WarningTip } from "@/components/admin/warning-tip";
 import { useEffect } from "react";
 
 import { InfoTip } from "@/components/admin/info-tip";
@@ -166,10 +166,9 @@ export function TranslatableField({
                 </p>
               )}
               {tone.length > 0 ? (
-                <p className="flex items-center gap-1 text-xs text-terracota-escura">
-                  <TriangleAlert className="size-3.5 shrink-0" aria-hidden />
-                  {tone.map((word) => `«${word}»`).join(", ")} foge ao tom de voz da marca.
-                </p>
+                <WarningTip
+                  label={`${tone.map((word) => `«${word}»`).join(", ")} foge ao tom de voz da marca.`}
+                />
               ) : null}
             </div>
           </div>

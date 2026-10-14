@@ -1,6 +1,7 @@
-import { Check, TriangleAlert } from "lucide-react";
+import { Check } from "lucide-react";
 
 import { MediaThumb } from "@/components/media/media-thumb";
+import { WarningTip } from "@/components/admin/warning-tip";
 import { cn } from "@/lib/utils";
 
 export type ImageChoice = {
@@ -24,10 +25,10 @@ function Size({ picture }: { picture: Picture | null }) {
     <span className={cn("text-xs", small ? "text-terracota-escura" : "text-muted-foreground")}>
       {picture.width} × {picture.height} px
       {small ? (
-        <span className="flex items-center gap-1">
-          <TriangleAlert className="size-3" aria-hidden />
-          Pequena para o site
-        </span>
+        <WarningTip
+          label="Pequena para o site"
+          className="ml-1"
+        >{`Pequena para o site: abaixo de ${MIN_WIDTH} px de largura a imagem fica sem nitidez em telas grandes.`}</WarningTip>
       ) : null}
     </span>
   );
