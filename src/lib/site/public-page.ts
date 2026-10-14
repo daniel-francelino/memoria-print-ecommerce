@@ -190,7 +190,23 @@ export function resolvePublicPath(
   }
 
   const moved = site.redirects.find((item) => item.from === path || item.from === rest);
-  if (moved) return { status: "redirect", to: moved.to, code: moved.status };
+  if (moved) {
+    // With the language in the address, go straight to the page in the visitor language instead
+    // of through the redirect that adds it.
+    const target = languages.inUrl
+      ? site.pages.find((item) =>
+          SUPPORTED_LANGUAGES.some((code) => pathIn(item, code) === moved.to),
+        )
+      : undefined;
+    const to = target
+      ? publicHref(
+          pathIn(target, language ?? visitorLanguage),
+          language ?? visitorLanguage,
+          languages,
+        )
+      : moved.to;
+    return { status: "redirect", to, code: moved.status };
+  }
 
   // The home page was moved off «/»: the root leads to wherever it is now.
   if (rest === "/") {
