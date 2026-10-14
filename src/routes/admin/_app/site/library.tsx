@@ -154,9 +154,6 @@ function LibraryPage() {
                         </p>
                         <p className="text-sm text-muted-foreground">{def.description}</p>
                         <p className="text-xs text-muted-foreground">
-                          Campos: {def.fields.map((field) => field.label).join(" · ") || "nenhum"}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
                           {def.region === "page"
                             ? def.singleton
                               ? "Um por página."
