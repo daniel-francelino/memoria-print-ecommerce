@@ -1,9 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import { createFileRoute, notFound, useRouter } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { z } from "zod";
 
 import { TextField } from "@/components/admin/form-fields";
+import { WhyDisabled } from "@/components/admin/why-disabled";
 import { PageHeader } from "@/components/admin/page-header";
 import { PageSkeleton } from "@/components/admin/skeletons";
 import { BlockFields } from "@/components/cms/block-fields";
@@ -13,12 +14,15 @@ import { PreviewFrame } from "@/components/cms/preview-frame";
 import { EditingLanguageSelect } from "@/components/cms/editing-language-select";
 import { PublishButton } from "@/components/cms/publish-dialog";
 import { SettingFormCard } from "@/components/cms/setting-form";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { useServerAction } from "@/hooks/use-server-action";
 import { useCmsForm } from "@/hooks/use-setting-form";
 import { can } from "@/lib/auth/actions";
 import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
 import { blockSchema, componentDef, normalizeContent, type BlockContent } from "@/lib/site/blocks";
-import { getSiteLayout, saveSiteLayout } from "@/lib/site/layouts.functions";
+import { getSiteLayout, saveSiteLayout, setDefaultSiteLayout } from "@/lib/site/layouts.functions";
 import { listSitePages } from "@/lib/site/pages.functions";
 import type { JsonObject, RenderModel } from "@/lib/site/render-model";
 import { getRenderModel } from "@/lib/site/render.functions";
@@ -175,7 +179,7 @@ function LayoutForm({
   );
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
+    <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
       <SettingFormCard
         form={form}
         icon={Icon}
@@ -191,13 +195,13 @@ function LayoutForm({
           id="layout-name"
           label="Nome do layout"
           required
-          hint="Só a equipa vê este nome."
           value={form.value.name}
           onValueChange={(name) => form.update({ name })}
           maxLength={80}
           error={form.errors["name"]}
           disabled={!canEdit || form.busy}
         />
+        <DefaultLayoutSwitch layout={layout} canEdit={canEdit && !form.busy} />
         <BlockFields
           def={def}
           value={form.value.content}
@@ -219,6 +223,48 @@ function LayoutForm({
           />
         </div>
       ) : null}
+    </div>
+  );
+}
+
+/**
+ * «Padrão do site» switch: the header or footer that pages without their own choice use. There is
+ * always one per region, so it is turned on here and moves away when another one is chosen.
+ */
+function DefaultLayoutSwitch({ layout, canEdit }: { layout: SiteLayout; canEdit: boolean }) {
+  const router = useRouter();
+  const { busy, run } = useServerAction();
+  const one = layout.region === "header" ? "cabeçalho" : "rodapé";
+  const switchId = "layout-default";
+
+  return (
+    <div className="space-y-1">
+      <div className="flex min-h-11 items-center gap-2">
+        <WhyDisabled
+          reason={
+            layout.isDefault ? `Para trocar o ${one} padrão, marque outro como padrão.` : null
+          }
+        >
+          <Switch
+            id={switchId}
+            checked={layout.isDefault}
+            disabled={!canEdit || busy || layout.isDefault}
+            onCheckedChange={(next) => {
+              if (!next) return;
+              void run(() => setDefaultSiteLayout({ data: { layoutId: layout.id } }), {
+                success: `«${layout.name}» passa a ser o ${one} padrão.`,
+                after: () => router.invalidate(),
+              });
+            }}
+          />
+        </WhyDisabled>
+        <Label htmlFor={switchId} className="text-sm font-medium text-foreground">
+          Usar como {one} padrão do site
+        </Label>
+      </div>
+      <p className="text-xs text-muted-foreground">
+        As páginas que não escolhem um {one} usam este. Vale a partir da próxima publicação.
+      </p>
     </div>
   );
 }

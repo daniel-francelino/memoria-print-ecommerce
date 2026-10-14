@@ -424,7 +424,6 @@ function MenuForm({
           id="menu-name"
           label="Nome do menu"
           required
-          hint="Só a equipa vê este nome."
           value={form.value.name}
           onValueChange={(name) => form.update({ name })}
           maxLength={80}
