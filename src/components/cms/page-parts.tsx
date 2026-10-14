@@ -40,6 +40,11 @@ const TEMPLATES = [
   { value: "text", label: "Página de texto", blocks: ["richText"] },
   { value: "contact", label: "Contacto", blocks: ["richText", "contactBlock"] },
   { value: "faq", label: "Perguntas frequentes", blocks: ["faq", "contactBlock"] },
+  {
+    value: "custom-request",
+    label: "Pedido personalizado",
+    blocks: ["richText", "customRequestForm"],
+  },
 ] as const;
 
 /** Creates a page (title, address per language, place in the tree, starting point) and opens it. */

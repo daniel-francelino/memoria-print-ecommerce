@@ -758,6 +758,30 @@ export const COMPONENTS = [
     ],
   },
   {
+    type: "customRequestForm",
+    region: "page",
+    category: "convite",
+    schemaVersion: 1,
+    label: "Formulário de pedido personalizado",
+    description:
+      "Quem visita conta a memória e deixa o contato; o pedido chega a Site › Pedidos de personalizado.",
+    appearance: BG_ALL,
+    singleton: true,
+    fields: [
+      text("heading", "Título", 120),
+      optional(long("text", "Texto", 400)),
+      optional(text("button", "Texto do botão de enviar", 40, "Em branco: «Enviar pedido».")),
+      optional(
+        long(
+          "success",
+          "Mensagem depois de enviar",
+          300,
+          "Em branco: uma mensagem de agradecimento padrão.",
+        ),
+      ),
+    ],
+  },
+  {
     type: "faq",
     region: "page",
     category: "texto",

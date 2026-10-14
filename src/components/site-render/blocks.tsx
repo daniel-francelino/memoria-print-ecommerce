@@ -29,6 +29,7 @@ import { useCommonTexts, useRender, useResolvedLinks } from "./context";
 import {
   CardsGrid,
   ContactBlock,
+  CustomRequestForm,
   Divider,
   Faq,
   Fairs,
@@ -270,6 +271,8 @@ function Component({ block }: { block: RenderBlock }) {
       return <Invite t={t} accent={accent} />;
     case "contactBlock":
       return <ContactBlock t={t} />;
+    case "customRequestForm":
+      return <CustomRequestForm t={t} />;
     case "faq":
       return <Faq t={t} />;
     case "fairs":
