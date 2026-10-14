@@ -11,6 +11,7 @@ import { ImageChoices } from "@/components/cms/image-choices";
 import { EditingLanguageSelect } from "@/components/cms/editing-language-select";
 import { PublishButton } from "@/components/cms/publish-dialog";
 import { SortableList, useOptimisticOrder, useSortableOrder } from "@/components/cms/sortable-list";
+import { WarningTip } from "@/components/admin/warning-tip";
 import { SettingFormCard } from "@/components/cms/setting-form";
 import {
   AccentDot,
@@ -231,6 +232,12 @@ function CollectionForm({
           <Label htmlFor="published" className="font-normal">
             {form.value.published ? "Despublicar" : "Publicar"}
           </Label>
+          {missing.length > 0 ? (
+            <WarningTip
+              tone="error"
+              label={`Para poder ser publicada falta: ${missing.map(missingLabel).join(", ")}.`}
+            />
+          ) : null}
         </div>
         <div className="flex min-h-11 items-center gap-3">
           <Switch
@@ -302,18 +309,6 @@ function CollectionForm({
         error={form.errors["coverVersionId"]}
         disabled={disabled}
       />
-
-      <p
-        className={
-          missing.length > 0
-            ? "rounded-xl bg-destructive/5 px-3 py-2 text-sm text-destructive"
-            : "rounded-xl bg-cacto/10 px-3 py-2 text-sm text-foreground"
-        }
-      >
-        {missing.length > 0
-          ? `Para poder ser publicada falta: ${missing.map(missingLabel).join(", ")}.`
-          : "Completa em todos os idiomas ativos."}
-      </p>
     </SettingFormCard>
   );
 }

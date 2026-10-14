@@ -11,6 +11,7 @@ import { FormSkeleton, PageSkeleton } from "@/components/admin/skeletons";
 import { ImageChoices } from "@/components/cms/image-choices";
 import { EditingLanguageSelect } from "@/components/cms/editing-language-select";
 import { PublishButton } from "@/components/cms/publish-dialog";
+import { WarningTip } from "@/components/admin/warning-tip";
 import { SettingFormCard } from "@/components/cms/setting-form";
 import { ListingStatus } from "@/components/cms/showcase-parts";
 import { TranslatableField } from "@/components/cms/translatable-field";
@@ -258,6 +259,12 @@ function ProductForm({
             <Label htmlFor="published" className="font-normal">
               {form.value.published ? "Despublicar" : "Publicar"}
             </Label>
+            {missing.length > 0 ? (
+              <WarningTip
+                tone="error"
+                label={`Para poder ser publicado falta: ${missing.map(missingLabel).join(", ")}.`}
+              />
+            ) : null}
           </div>
           <div className="flex min-h-11 items-center gap-3">
             <Switch
@@ -344,27 +351,6 @@ function ProductForm({
           product={product}
           disabled={disabled}
         />
-
-        <div
-          className={cn(
-            "flex items-start gap-2 rounded-xl px-3 py-2 text-sm",
-            missing.length > 0
-              ? "bg-destructive/5 text-destructive"
-              : "bg-cacto/10 text-foreground",
-          )}
-        >
-          {missing.length > 0 ? (
-            <>
-              <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
-              <span>Para poder ser publicado falta: {missing.map(missingLabel).join(", ")}.</span>
-            </>
-          ) : (
-            <>
-              <CircleCheck className="mt-0.5 size-4 shrink-0 text-cacto" aria-hidden />
-              <span>Completo em todos os idiomas ativos.</span>
-            </>
-          )}
-        </div>
       </SettingFormCard>
 
       <CardPreview
