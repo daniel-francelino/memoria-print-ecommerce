@@ -121,7 +121,11 @@ export function SeoTab({
   page: SitePage;
   active: Language[];
   siteUrl: string;
-  defaults: { title: Record<Language, string>; description: Record<Language, string> };
+  defaults: {
+    title: Record<Language, string>;
+    description: Record<Language, string>;
+    ogImage?: { versionId: string } | null | undefined;
+  };
   canEdit: boolean;
 }) {
   const form = usePageMeta(page);
@@ -200,6 +204,7 @@ export function SeoTab({
       <SearchPreview
         seo={merged}
         siteUrl={siteUrl}
+        image={seo.ogImage ?? defaults.ogImage ?? null}
         path={page.paths.pt === "/" ? "" : page.paths.pt}
       />
     </div>

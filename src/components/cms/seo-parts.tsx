@@ -3,6 +3,8 @@ import { Eye, Info } from "lucide-react";
 import { useState } from "react";
 
 import { ImagePickField } from "@/components/cms/image-pick-field";
+import { MediaThumb } from "@/components/media/media-thumb";
+import { Skeleton } from "@/components/ui/skeleton";
 import { getSiteImagePictures } from "@/lib/site/media.functions";
 import type { Language, Translatable } from "@/lib/site/types";
 import { cn } from "@/lib/utils";
@@ -14,13 +16,22 @@ export function SearchPreview({
   siteUrl,
   path = "",
   sticky = true,
+  image = null,
 }: {
   seo: { title: Translatable; description: Translatable };
   siteUrl: string;
   /** Address of the page, shown after the site (the home has none). */
   path?: string;
   sticky?: boolean;
+  /** The share picture: shown as the card a social network or messenger would build. */
+  image?: { versionId: string } | null | undefined;
 }) {
+  const picture = useQuery({
+    queryKey: ["site-image-pictures", image?.versionId ?? ""],
+    queryFn: () => getSiteImagePictures({ data: { ids: image ? [image.versionId] : [] } }),
+    enabled: Boolean(image),
+  });
+  const imageUrl = image && picture.data?.ok ? picture.data.pictures[image.versionId] : null;
   const lang: Language = "pt";
   const title = seo.title[lang] || seo.title.pt;
   const description = seo.description[lang] || seo.description.pt;
@@ -65,6 +76,31 @@ export function SearchPreview({
           {description || "Sem descrição."}
         </p>
       </div>
+      <div className="overflow-hidden rounded-xl border border-border bg-background">
+        {image && picture.isLoading ? (
+          <Skeleton className="aspect-[1.91/1] w-full rounded-none" />
+        ) : (
+          <MediaThumb
+            url={imageUrl?.displayUrl ?? imageUrl?.thumbUrl ?? null}
+            alt=""
+            fit="cover"
+            className="aspect-[1.91/1] w-full rounded-none"
+          />
+        )}
+        <div className="space-y-0.5 border-t border-border p-3">
+          <p className="truncate text-xs uppercase text-muted-foreground">
+            {host || "memoriaprint.pt"}
+          </p>
+          <p className="line-clamp-1 text-sm font-medium text-foreground">
+            {title || "Sem título"}
+          </p>
+        </div>
+      </div>
+      {!image ? (
+        <p className="text-xs text-muted-foreground">
+          Sem imagem de compartilhamento: redes e mensagens mostram o link sem imagem.
+        </p>
+      ) : null}
     </aside>
   );
 }
