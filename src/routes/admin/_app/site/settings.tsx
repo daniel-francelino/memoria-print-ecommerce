@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 import {
   type LucideIcon,
   ExternalLink,
@@ -12,6 +13,7 @@ import {
 import { EmptyState } from "@/components/admin/empty-state";
 import { LoaderError } from "@/components/cms/loader-error";
 import { SelectField, TextField } from "@/components/admin/form-fields";
+import { PhoneField } from "@/components/admin/phone-field";
 import { PageHeader } from "@/components/admin/page-header";
 import { PageSkeleton } from "@/components/admin/skeletons";
 import { EditingLanguageSelect } from "@/components/cms/editing-language-select";
@@ -32,6 +34,7 @@ import { requireAction } from "@/lib/auth/guards";
 import { adminHead } from "@/lib/auth/head";
 import { formatDate, maskEmail } from "@/lib/format";
 import { LANGUAGE_LABELS } from "@/lib/language";
+import { splitPhone } from "@/lib/phone";
 import { SITE_INTEGRATION_PENDING } from "@/lib/site/integration";
 import { getSiteSettings } from "@/lib/site/site.functions";
 import {
@@ -149,6 +152,9 @@ function ContactsForm({
 }) {
   const form = useSettingForm(record);
   const disabled = !canEdit || form.busy;
+  const [country, setCountry] = useState<string>(
+    () => splitPhone(`+${record.value.whatsapp}`).country,
+  );
   return (
     <SettingFormCard
       form={form}
@@ -158,15 +164,21 @@ function ContactsForm({
       canEdit={canEdit}
     >
       <div className="grid gap-4 sm:grid-cols-2">
-        <TextField
+        <PhoneField
           id="whatsapp"
           label="WhatsApp"
           required
-          inputMode="numeric"
-          hint="Somente números, com o código do país (ex.: 351912345678)."
-          value={form.value.whatsapp}
-          onValueChange={(whatsapp) => form.update({ whatsapp: whatsapp.replace(/\D/g, "") })}
-          maxLength={15}
+          tip={{
+            label: "Sobre o WhatsApp",
+            content:
+              "Escolha o país e digite o número. Os botões de WhatsApp do site abrem a conversa com ele.",
+          }}
+          value={`+${form.value.whatsapp}`}
+          country={country}
+          onChange={({ phone, country: next }) => {
+            setCountry(next);
+            form.update({ whatsapp: phone.replace(/\D/g, "") });
+          }}
           error={form.errors["whatsapp"]}
           disabled={disabled}
         />
@@ -199,7 +211,11 @@ function ContactsForm({
             id="siteUrl"
             label="Endereço do site"
             required
-            hint="Usado nos endereços canônicos e nos compartilhamentos (ex.: https://memoriaprint.pt)."
+            tip={{
+              label: "Sobre o endereço do site",
+              content:
+                "Usado nos endereços canônicos e nos compartilhamentos (ex.: https://memoriaprint.pt).",
+            }}
             value={form.value.siteUrl}
             onValueChange={(siteUrl) => form.update({ siteUrl: siteUrl.trim() })}
             maxLength={200}

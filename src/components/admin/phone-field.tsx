@@ -26,6 +26,7 @@ export function PhoneField({
   onChange,
   error,
   tip,
+  required,
   disabled,
 }: {
   id: string;
@@ -35,6 +36,7 @@ export function PhoneField({
   onChange: (next: { phone: string; country: string }) => void;
   error?: string | undefined;
   tip?: { label: string; content: ReactNode } | undefined;
+  required?: boolean;
   disabled?: boolean;
 }) {
   const countries = phoneCountries();
@@ -51,7 +53,17 @@ export function PhoneField({
   return (
     <div className="space-y-1.5">
       <div className="flex items-center gap-1.5">
-        <Label htmlFor={id}>{label}</Label>
+        <Label htmlFor={id}>
+          {label}
+          {required ? (
+            <>
+              {" "}
+              <span aria-hidden className="text-destructive">
+                *
+              </span>
+            </>
+          ) : null}
+        </Label>
         {tip ? <InfoTip label={tip.label}>{tip.content}</InfoTip> : null}
       </div>
       <div className="flex gap-2">
