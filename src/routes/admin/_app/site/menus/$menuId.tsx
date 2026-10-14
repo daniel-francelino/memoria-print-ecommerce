@@ -410,7 +410,7 @@ function MenuForm({
   };
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
+    <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
       <SettingFormCard
         form={form}
         icon={ListTree}

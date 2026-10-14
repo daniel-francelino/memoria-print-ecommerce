@@ -1,4 +1,4 @@
-import { ImagePlus, RotateCcw } from "lucide-react";
+import { ImagePlus } from "lucide-react";
 import { useState } from "react";
 
 import { InfoTip } from "@/components/admin/info-tip";
@@ -12,7 +12,7 @@ import type { ImageRef } from "@/lib/site/blocks";
 
 /**
  * One image of the content, chosen from the library (the shared picker, which also uploads), or
- * left empty to keep the image the code has today. Choosing never publishes: the web copies go to
+ * left empty. Choosing never publishes: the web copies go to
  * the public space only when the site is published.
  */
 export function ImagePickField({
@@ -22,7 +22,6 @@ export function ImagePickField({
   pictureUrl,
   onChange,
   emptyText = "",
-  clearable = true,
   disabled,
 }: {
   label: string;
@@ -33,8 +32,6 @@ export function ImagePickField({
   /** The new value and, when just picked, its thumbnail. */
   onChange: (value: ImageRef | null, thumbUrl?: string | null) => void;
   emptyText?: string;
-  /** False when an image is required (generic blocks): it can be changed, not taken away. */
-  clearable?: boolean;
   disabled: boolean;
 }) {
   const auth = useAuth();
@@ -76,18 +73,6 @@ export function ImagePickField({
             <ImagePlus aria-hidden />
             {value ? "Trocar" : "Escolher da biblioteca"}
           </Button>
-          {value && clearable ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              disabled={disabled}
-              onClick={() => onChange(null)}
-            >
-              <RotateCcw aria-hidden />
-              Voltar à imagem atual
-            </Button>
-          ) : null}
         </div>
         {!canPick ? (
           <p className="text-xs text-muted-foreground">
