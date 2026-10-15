@@ -3,15 +3,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { FormError } from "@/components/shared/admin/auth-shell";
-import { Button } from "@/components/shared/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/shared/ui/dialog";
+
 import { Input } from "@/components/shared/ui/input";
 import { Label } from "@/components/shared/ui/label";
 import {

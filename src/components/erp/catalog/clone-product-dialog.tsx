@@ -1,19 +1,12 @@
 import { useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Copy } from "lucide-react";
+import { Copy } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
 import { FormError } from "@/components/shared/admin/auth-shell";
-import { Button } from "@/components/shared/ui/button";
+
 import { Checkbox } from "@/components/shared/ui/checkbox";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/shared/ui/dialog";
+
 import { Input } from "@/components/shared/ui/input";
 import { Label } from "@/components/shared/ui/label";
 import { can } from "@/lib/shared/auth/actions";

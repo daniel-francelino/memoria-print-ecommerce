@@ -5,14 +5,7 @@ import { useState } from "react";
 import { SelectField, TextField } from "@/components/shared/admin/form-fields";
 import { InfoTip } from "@/components/shared/admin/info-tip";
 import { Button } from "@/components/shared/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/shared/ui/dialog";
+
 import { useServerAction } from "@/hooks/shared/use-server-action";
 import { addSiteBlock, createSitePage } from "@/lib/cms/pages/pages.functions";
 import { pageTree } from "@/lib/shared/content/paths";
@@ -125,76 +118,94 @@ export function CreatePageButton({
         <FilePlus2 aria-hidden />
         Nova página
       </Button>
-      <FormDialog open={open} onOpenChange={(next) => { if (!next) setOpen(false); }} icon={FilePlus} title="Nova página" description="Uma página feita de blocos, com o seu endereço em cada idioma. Só vai para o site quando for marcada e publicada." size="max-h-[90dvh] overflow-y-auto sm:max-w-lg" busy={busy} submitLabel="Criar página" submitIcon={FilePlus} cancelIcon={X} cancelLabel="Cancelar" form={{ onSubmit: (event) => {
-              event.preventDefault();
-              void create();
-            }, noValidate: true }} bodyClassName="space-y-5">
-<TranslatableField
-              id="new-page-title"
-              label="Título"
-              required
-              maxLength={80}
-              value={title}
-              onChange={(lang, text) => {
-                setTitle((current) => ({ ...current, [lang]: text }));
-                if (lang === "pt" && !slugTouched)
-                  setSlug((current) => ({ ...current, pt: slugFrom(text) }));
-              }}
-              activeLanguages={activeLanguages}
-              errors={translatableErrors(errors, "title")}
-              disabled={busy}
-            />
-            <SelectField
-              id="new-page-parent"
-              label="Dentro de"
-              value={parent ?? "root"}
-              onValueChange={(value) => setParent(value === "root" ? null : value)}
-              options={[
-                { value: "root", label: "Nenhuma (primeiro nível)" },
-                ...parents.map((page) => ({
-                  value: page.id,
-                  label: `${"— ".repeat(page.depth)}${page.title.pt || page.paths.pt}`,
-                })),
-              ]}
-              disabled={busy}
-            />
-            <fieldset className="space-y-3">
-              <legend className="flex items-center gap-1.5 text-sm font-medium text-foreground">
-                Endereço
-                <InfoTip label="Sobre o endereço">
-                  Letras minúsculas, números e hífens. Em branco em inglês ou espanhol, usa o
-                  português.
-                </InfoTip>
-              </legend>
-              {(["pt", "en", "es"] as const)
-                .filter((lang) => activeLanguages.includes(lang))
-                .map((lang) => (
-                  <TextField
-                    key={lang}
-                    id={`new-page-slug-${lang}`}
-                    label={LANGUAGE_LABELS[lang]}
-                    required={lang === "pt"}
-                    value={slug[lang]}
-                    onValueChange={(value) => {
-                      if (lang === "pt") setSlugTouched(true);
-                      setSlug((current) => ({ ...current, [lang]: value }));
-                    }}
-                    maxLength={60}
-                    placeholder={lang === "pt" ? "sobre-nos" : slug.pt}
-                    error={errors[`slug.${lang}`]}
-                    disabled={busy}
-                  />
-                ))}
-            </fieldset>
-            <SelectField
-              id="new-page-template"
-              label="Ponto de partida"
-              value={template}
-              onValueChange={setTemplate}
-              options={TEMPLATES.map((item) => ({ value: item.value, label: item.label }))}
-              disabled={busy}
-            />
-</FormDialog>
+      <FormDialog
+        open={open}
+        onOpenChange={(next) => {
+          if (!next) setOpen(false);
+        }}
+        icon={FilePlus}
+        title="Nova página"
+        description="Uma página feita de blocos, com o seu endereço em cada idioma. Só vai para o site quando for marcada e publicada."
+        size="max-h-[90dvh] overflow-y-auto sm:max-w-lg"
+        busy={busy}
+        submitLabel="Criar página"
+        submitIcon={FilePlus}
+        cancelIcon={X}
+        cancelLabel="Cancelar"
+        form={{
+          onSubmit: (event) => {
+            event.preventDefault();
+            void create();
+          },
+          noValidate: true,
+        }}
+        bodyClassName="space-y-5"
+      >
+        <TranslatableField
+          id="new-page-title"
+          label="Título"
+          required
+          maxLength={80}
+          value={title}
+          onChange={(lang, text) => {
+            setTitle((current) => ({ ...current, [lang]: text }));
+            if (lang === "pt" && !slugTouched)
+              setSlug((current) => ({ ...current, pt: slugFrom(text) }));
+          }}
+          activeLanguages={activeLanguages}
+          errors={translatableErrors(errors, "title")}
+          disabled={busy}
+        />
+        <SelectField
+          id="new-page-parent"
+          label="Dentro de"
+          value={parent ?? "root"}
+          onValueChange={(value) => setParent(value === "root" ? null : value)}
+          options={[
+            { value: "root", label: "Nenhuma (primeiro nível)" },
+            ...parents.map((page) => ({
+              value: page.id,
+              label: `${"— ".repeat(page.depth)}${page.title.pt || page.paths.pt}`,
+            })),
+          ]}
+          disabled={busy}
+        />
+        <fieldset className="space-y-3">
+          <legend className="flex items-center gap-1.5 text-sm font-medium text-foreground">
+            Endereço
+            <InfoTip label="Sobre o endereço">
+              Letras minúsculas, números e hífens. Em branco em inglês ou espanhol, usa o português.
+            </InfoTip>
+          </legend>
+          {(["pt", "en", "es"] as const)
+            .filter((lang) => activeLanguages.includes(lang))
+            .map((lang) => (
+              <TextField
+                key={lang}
+                id={`new-page-slug-${lang}`}
+                label={LANGUAGE_LABELS[lang]}
+                required={lang === "pt"}
+                value={slug[lang]}
+                onValueChange={(value) => {
+                  if (lang === "pt") setSlugTouched(true);
+                  setSlug((current) => ({ ...current, [lang]: value }));
+                }}
+                maxLength={60}
+                placeholder={lang === "pt" ? "sobre-nos" : slug.pt}
+                error={errors[`slug.${lang}`]}
+                disabled={busy}
+              />
+            ))}
+        </fieldset>
+        <SelectField
+          id="new-page-template"
+          label="Ponto de partida"
+          value={template}
+          onValueChange={setTemplate}
+          options={TEMPLATES.map((item) => ({ value: item.value, label: item.label }))}
+          disabled={busy}
+        />
+      </FormDialog>
     </>
   );
 }

@@ -1,19 +1,11 @@
 import { useRouter } from "@tanstack/react-router";
-import { ArrowLeft, Ban, Check, HandCoins, Trash2, Undo2 } from "lucide-react";
+import { Ban, Check, HandCoins, Trash2, Undo2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
 import { FormError } from "@/components/shared/admin/auth-shell";
 import { RecordActions } from "@/components/shared/admin/record-actions";
-import { Button } from "@/components/shared/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/shared/ui/dialog";
+
 import { Input } from "@/components/shared/ui/input";
 import { Label } from "@/components/shared/ui/label";
 import {

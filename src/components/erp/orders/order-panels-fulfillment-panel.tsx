@@ -1,17 +1,22 @@
-import { ArrowLeft, Plus, Truck } from "lucide-react";
+import { Plus, Truck } from "lucide-react";
 import { useState } from "react";
 import { NumberField, SelectField, TextField } from "@/components/shared/admin/form-fields";
 import { EmptyState } from "@/components/shared/admin/empty-state";
 import { ZoomableThumb } from "@/components/shared/media/zoomable-thumb";
 import { Badge } from "@/components/shared/ui/badge";
 import { Button } from "@/components/shared/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/shared/ui/dialog";
+
 import { useVariantThumbs } from "@/hooks/erp/catalog/use-thumbs";
 import { can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { formatDate, formatDateTime } from "@/lib/shared/format";
 import { confirmReceipt, fulfillOrder } from "@/lib/erp/orders/orders.functions";
-import { deliveryMethodLabels, type OrderDetail, DeliveryMethod, OrderStatus } from "@/lib/erp/orders/types";
+import {
+  deliveryMethodLabels,
+  type OrderDetail,
+  DeliveryMethod,
+  OrderStatus,
+} from "@/lib/erp/orders/types";
 import { SectionCard } from "@/components/shared/admin/section-card";
 import { PanelTitle, useRun } from "./order-panels-shared";
 import { FormDialog } from "@/components/shared/admin/form-dialog";
@@ -130,72 +135,89 @@ export function FulfillmentPanel({ order }: { order: OrderDetail }) {
         </ul>
       )}
 
-      <FormDialog open={open} onOpenChange={(next) => { if (!next) setOpen(false); }} icon={Truck} title="Registrar entrega" description="Confirme a quantidade de cada item que sai agora e a forma de entrega." busy={busy} submitLabel={busy
-                ? "Registrando…"
-                : method === DeliveryMethod.Pickup
-                  ? "Registrar entrega"
-                  : "Registrar envio"} submitIcon={Truck} form={{ onSubmit: (event) => {
-              event.preventDefault();
-              void submit();
-            } }} bodyClassName="max-h-[60vh] space-y-4 overflow-y-auto">
-<ul className="space-y-3">
-              {deliverable.map(({ line, ready }) => (
-                <li
-                  key={line.id}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-background p-3"
-                >
-                  <div className="flex min-w-0 items-start gap-3">
-                    <ZoomableThumb
-                      url={thumbs[line.variantId]}
-                      title={`${line.productName} · ${line.description}`}
-                      className="size-14 rounded-lg"
-                    />
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium text-foreground">
-                        {line.productName} · {line.description}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        {line.sku} · pronto para entregar: {ready}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="w-28">
-                    <NumberField
-                      id={`fulfil-qty-${line.id}`}
-                      label="Quantidade"
-                      value={quantities[line.id] ?? String(ready)}
-                      onValueChange={(value) =>
-                        setQuantities((current) => ({
-                          ...current,
-                          [line.id]: value.replace(/\D/g, ""),
-                        }))
-                      }
-                    />
-                  </div>
-                </li>
-              ))}
-            </ul>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <SelectField
-                id="fulfil-method"
-                label="Forma"
-                value={method}
-                onValueChange={(value) => setMethod(value as typeof method)}
-                options={(
-                  Object.keys(deliveryMethodLabels) as (keyof typeof deliveryMethodLabels)[]
-                ).map((key) => ({ value: key, label: deliveryMethodLabels[key] }))}
-              />
-              {method === DeliveryMethod.Shipping ? (
-                <TextField
-                  id="fulfil-tracking"
-                  label="Código de seguimento"
-                  maxLength={120}
-                  value={tracking}
-                  onValueChange={setTracking}
+      <FormDialog
+        open={open}
+        onOpenChange={(next) => {
+          if (!next) setOpen(false);
+        }}
+        icon={Truck}
+        title="Registrar entrega"
+        description="Confirme a quantidade de cada item que sai agora e a forma de entrega."
+        busy={busy}
+        submitLabel={
+          busy
+            ? "Registrando…"
+            : method === DeliveryMethod.Pickup
+              ? "Registrar entrega"
+              : "Registrar envio"
+        }
+        submitIcon={Truck}
+        form={{
+          onSubmit: (event) => {
+            event.preventDefault();
+            void submit();
+          },
+        }}
+        bodyClassName="max-h-[60vh] space-y-4 overflow-y-auto"
+      >
+        <ul className="space-y-3">
+          {deliverable.map(({ line, ready }) => (
+            <li
+              key={line.id}
+              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-background p-3"
+            >
+              <div className="flex min-w-0 items-start gap-3">
+                <ZoomableThumb
+                  url={thumbs[line.variantId]}
+                  title={`${line.productName} · ${line.description}`}
+                  className="size-14 rounded-lg"
                 />
-              ) : null}
-            </div>
-</FormDialog>
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-foreground">
+                    {line.productName} · {line.description}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {line.sku} · pronto para entregar: {ready}
+                  </p>
+                </div>
+              </div>
+              <div className="w-28">
+                <NumberField
+                  id={`fulfil-qty-${line.id}`}
+                  label="Quantidade"
+                  value={quantities[line.id] ?? String(ready)}
+                  onValueChange={(value) =>
+                    setQuantities((current) => ({
+                      ...current,
+                      [line.id]: value.replace(/\D/g, ""),
+                    }))
+                  }
+                />
+              </div>
+            </li>
+          ))}
+        </ul>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <SelectField
+            id="fulfil-method"
+            label="Forma"
+            value={method}
+            onValueChange={(value) => setMethod(value as typeof method)}
+            options={(
+              Object.keys(deliveryMethodLabels) as (keyof typeof deliveryMethodLabels)[]
+            ).map((key) => ({ value: key, label: deliveryMethodLabels[key] }))}
+          />
+          {method === DeliveryMethod.Shipping ? (
+            <TextField
+              id="fulfil-tracking"
+              label="Código de seguimento"
+              maxLength={120}
+              value={tracking}
+              onValueChange={setTracking}
+            />
+          ) : null}
+        </div>
+      </FormDialog>
     </SectionCard>
   );
 }

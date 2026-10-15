@@ -1,16 +1,7 @@
 import { useState } from "react";
-import { ArrowLeft, Folder, Save } from "lucide-react";
+import { Folder, Save } from "lucide-react";
 import { toast } from "sonner";
 
-import { Button } from "@/components/shared/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/shared/ui/dialog";
 import { Input } from "@/components/shared/ui/input";
 import { Label } from "@/components/shared/ui/label";
 import { createMediaFolder, renameMediaFolder } from "@/lib/shared/media/media.functions";

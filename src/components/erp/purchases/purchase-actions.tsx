@@ -1,30 +1,14 @@
 import { useRouter } from "@tanstack/react-router";
-import {
-  ArrowLeft,
-  Ban,
-  CalendarClock,
-  PackageCheck,
-  Receipt,
-  Save,
-  Send,
-  Trash2,
-} from "lucide-react";
+import { Ban, CalendarClock, PackageCheck, Receipt, Save, Send, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
 import { RecordActions } from "@/components/shared/admin/record-actions";
 import { ReasonDialog } from "@/components/shared/admin/reason-dialog";
 import { ReceiveDialog } from "@/components/erp/purchases/receive-dialog";
-import { Button } from "@/components/shared/ui/button";
+
 import { DatePickerField } from "@/components/shared/ui/date-picker-field";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/shared/ui/dialog";
+
 import { useServerAction } from "@/hooks/shared/use-server-action";
 import { can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
@@ -207,18 +191,30 @@ function ExpectedDialog({ purchase, onClose }: { purchase: PurchaseDetail; onClo
   }
 
   return (
-    <FormDialog open onOpenChange={(next) => { if (!next) onClose(); }} icon={CalendarClock} title="Nova data prevista" description="A alteração fica registrada nas notas da compra e recomeça os avisos de chegada." busy={busy} submitLabel="Salvar data" submitIcon={Save} onSubmit={() => void save()}>
-<DatePickerField
-          id="expected-date"
-          label="Chegada prevista"
-          clearable
-          value={date}
-          onChange={setDate}
-          tip={{
-            label: "Sobre a data prevista",
-            content: "Deixe vazio para «Data por confirmar».",
-          }}
-        />
-</FormDialog>
+    <FormDialog
+      open
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      icon={CalendarClock}
+      title="Nova data prevista"
+      description="A alteração fica registrada nas notas da compra e recomeça os avisos de chegada."
+      busy={busy}
+      submitLabel="Salvar data"
+      submitIcon={Save}
+      onSubmit={() => void save()}
+    >
+      <DatePickerField
+        id="expected-date"
+        label="Chegada prevista"
+        clearable
+        value={date}
+        onChange={setDate}
+        tip={{
+          label: "Sobre a data prevista",
+          content: "Deixe vazio para «Data por confirmar».",
+        }}
+      />
+    </FormDialog>
   );
 }

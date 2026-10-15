@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, ClipboardCheck, ClipboardList } from "lucide-react";
+import { ClipboardCheck, ClipboardList } from "lucide-react";
 import { useState } from "react";
 
 import { FormError } from "@/components/shared/admin/auth-shell";
@@ -15,14 +15,7 @@ import {
 } from "@/components/erp/payments/payment-lines";
 import { Button } from "@/components/shared/ui/button";
 import { DatePickerField } from "@/components/shared/ui/date-picker-field";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/shared/ui/dialog";
+
 import { Label } from "@/components/shared/ui/label";
 import {
   Select,

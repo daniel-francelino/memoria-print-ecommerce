@@ -10,14 +10,7 @@ import { PageSkeleton } from "@/components/shared/admin/skeletons";
 import { LoaderError } from "@/components/cms/common/loader-error";
 import { PublishButton } from "@/components/cms/publishing/publish-dialog";
 import { Button } from "@/components/shared/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/shared/ui/dialog";
+
 import { useServerAction } from "@/hooks/shared/use-server-action";
 import { can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
@@ -136,20 +129,39 @@ function MenusPage() {
         </ul>
       )}
 
-      <FormDialog open={creating} onOpenChange={(next) => { if (!next) setCreating(false); }} icon={ListTree} title="Novo menu" description="O nome só serve para a equipa o encontrar («Menu principal», «Institucional»…)." size="sm:max-w-md" busy={busy} submitLabel="Criar menu" submitIcon={Plus} submitDisabled={busy || !name.trim()} cancelIcon={X} cancelLabel="Cancelar" form={{ onSubmit: (event) => {
-              event.preventDefault();
-              void create();
-            }, noValidate: true }}>
-<TextField
-              id="new-menu-name"
-              label="Nome do menu"
-              required
-              value={name}
-              onValueChange={setName}
-              maxLength={80}
-              disabled={busy}
-            />
-</FormDialog>
+      <FormDialog
+        open={creating}
+        onOpenChange={(next) => {
+          if (!next) setCreating(false);
+        }}
+        icon={ListTree}
+        title="Novo menu"
+        description="O nome só serve para a equipa o encontrar («Menu principal», «Institucional»…)."
+        size="sm:max-w-md"
+        busy={busy}
+        submitLabel="Criar menu"
+        submitIcon={Plus}
+        submitDisabled={busy || !name.trim()}
+        cancelIcon={X}
+        cancelLabel="Cancelar"
+        form={{
+          onSubmit: (event) => {
+            event.preventDefault();
+            void create();
+          },
+          noValidate: true,
+        }}
+      >
+        <TextField
+          id="new-menu-name"
+          label="Nome do menu"
+          required
+          value={name}
+          onValueChange={setName}
+          maxLength={80}
+          disabled={busy}
+        />
+      </FormDialog>
 
       <ConfirmDialog
         open={removing !== null}

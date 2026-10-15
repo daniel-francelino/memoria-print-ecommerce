@@ -2,7 +2,6 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, redirect, useNavigate, useRouter } from "@tanstack/react-router";
 import {
   ArrowDownToLine,
-  ArrowLeft,
   ArrowUpFromLine,
   Banknote,
   ClipboardList,
@@ -17,14 +16,7 @@ import { FormError } from "@/components/shared/admin/auth-shell";
 import { MoneyField, TextField } from "@/components/shared/admin/form-fields";
 import { PosHeader } from "@/components/pdv/sell/pos-header";
 import { Button } from "@/components/shared/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/shared/ui/dialog";
+
 import { Label } from "@/components/shared/ui/label";
 import { Skeleton } from "@/components/shared/ui/skeleton";
 import { Textarea } from "@/components/shared/ui/textarea";

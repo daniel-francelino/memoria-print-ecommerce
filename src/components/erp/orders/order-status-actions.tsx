@@ -1,18 +1,10 @@
 import { useRouter } from "@tanstack/react-router";
-import { ArrowLeft, Ban, CalendarClock, Check, Lock, LockOpen, Save } from "lucide-react";
+import { Ban, CalendarClock, Check, Lock, LockOpen, Save } from "lucide-react";
 import { useState } from "react";
 
 import { RecordActions } from "@/components/shared/admin/record-actions";
 import { OrderCancelDialog } from "@/components/erp/orders/order-list-dialogs";
-import { Button } from "@/components/shared/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/shared/ui/dialog";
+
 import { DatePickerField } from "@/components/shared/ui/date-picker-field";
 import { Label } from "@/components/shared/ui/label";
 import { Textarea } from "@/components/shared/ui/textarea";

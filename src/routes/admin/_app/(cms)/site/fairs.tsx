@@ -15,14 +15,7 @@ import { PublishButton } from "@/components/cms/publishing/publish-dialog";
 import { SiteStateBadge, useSiteState } from "@/components/cms/publishing/site-state-badge";
 import { TranslatableField } from "@/components/cms/editor/translatable-field";
 import { Button } from "@/components/shared/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/shared/ui/dialog";
+
 import { Label } from "@/components/shared/ui/label";
 import { Switch } from "@/components/shared/ui/switch";
 import { useFormSubmit } from "@/hooks/shared/use-form-submit";
@@ -205,46 +198,62 @@ function FairDialog({
   }
 
   return (
-    <FormDialog open onOpenChange={(next) => { if (!next) onClose(); }} icon={CalendarDays} title={[fair.name, fair.edition].filter(Boolean).join(" · ")} description={<>{datesOf(fair)}</>} size="max-w-lg" busy={busy} submitLabel="Salvar" submitIcon={Save} cancelIcon={X} cancelLabel="Cancelar" form={{ onSubmit: (event) => void save(event), ref: formRef, noValidate: true }} bodyClassName="space-y-5">
-<div className="flex min-h-11 items-center gap-3">
-            <Switch
-              id="fair-published"
-              checked={published}
-              disabled={busy}
-              onCheckedChange={setPublished}
-            />
-            <Label htmlFor="fair-published" className="font-normal">
-              {published ? "Despublicar" : "Publicar"}
-            </Label>
-          </div>
-          <TextField
-            id="fair-place"
-            label="Local no site"
-            value={place}
-            onValueChange={setPlace}
-            maxLength={120}
-            placeholder={fair.venue ?? "Porto · Mercado do Bolhão"}
-            hint={
-              fair.venue
-                ? `Em branco: «${fair.venue}» (o local da agenda).`
-                : "Cidade e lugar, como as pessoas o conhecem."
-            }
-            error={errors["place"]}
-            disabled={busy}
-          />
-          <TranslatableField
-            id="fair-note"
-            label="Nota"
-            maxLength={160}
-            value={note}
-            onChange={(lang, text) => setNote((current) => ({ ...current, [lang]: text }))}
-            activeLanguages={active}
-            errors={errors["note"] ? { pt: errors["note"] } : {}}
-            hint="Por exemplo: «Banca 12, junto à entrada principal»."
-            disabled={busy}
-          />
-          <FormError message={error} />
-</FormDialog>
+    <FormDialog
+      open
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      icon={CalendarDays}
+      title={[fair.name, fair.edition].filter(Boolean).join(" · ")}
+      description={<>{datesOf(fair)}</>}
+      size="max-w-lg"
+      busy={busy}
+      submitLabel="Salvar"
+      submitIcon={Save}
+      cancelIcon={X}
+      cancelLabel="Cancelar"
+      form={{ onSubmit: (event) => void save(event), ref: formRef, noValidate: true }}
+      bodyClassName="space-y-5"
+    >
+      <div className="flex min-h-11 items-center gap-3">
+        <Switch
+          id="fair-published"
+          checked={published}
+          disabled={busy}
+          onCheckedChange={setPublished}
+        />
+        <Label htmlFor="fair-published" className="font-normal">
+          {published ? "Despublicar" : "Publicar"}
+        </Label>
+      </div>
+      <TextField
+        id="fair-place"
+        label="Local no site"
+        value={place}
+        onValueChange={setPlace}
+        maxLength={120}
+        placeholder={fair.venue ?? "Porto · Mercado do Bolhão"}
+        hint={
+          fair.venue
+            ? `Em branco: «${fair.venue}» (o local da agenda).`
+            : "Cidade e lugar, como as pessoas o conhecem."
+        }
+        error={errors["place"]}
+        disabled={busy}
+      />
+      <TranslatableField
+        id="fair-note"
+        label="Nota"
+        maxLength={160}
+        value={note}
+        onChange={(lang, text) => setNote((current) => ({ ...current, [lang]: text }))}
+        activeLanguages={active}
+        errors={errors["note"] ? { pt: errors["note"] } : {}}
+        hint="Por exemplo: «Banca 12, junto à entrada principal»."
+        disabled={busy}
+      />
+      <FormError message={error} />
+    </FormDialog>
   );
 }
 

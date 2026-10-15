@@ -26,14 +26,7 @@ import { ListSkeleton } from "@/components/shared/admin/skeletons";
 import { PublishButton } from "@/components/cms/publishing/publish-dialog";
 import { Button } from "@/components/shared/ui/button";
 import { Input } from "@/components/shared/ui/input";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/shared/ui/dialog";
+
 import { useDebouncedValue } from "@/hooks/shared/use-debounced-value";
 import { useFormSubmit } from "@/hooks/shared/use-form-submit";
 import { useServerAction } from "@/hooks/shared/use-server-action";
@@ -319,50 +312,65 @@ function RedirectDialog({
   }
 
   return (
-    <FormDialog open onOpenChange={(next) => { if (!next) onClose(); }} icon={Signpost} title={redirect ? "Editar redirecionamento" : "Novo redirecionamento"} description="Quem abrir o endereço antigo é levado para o destino." size="sm:max-w-lg" busy={busy} submitLabel="Salvar" submitIcon={Save} cancelIcon={X} cancelLabel="Cancelar" form={{ onSubmit: onSubmit, ref: formRef, noValidate: true }}>
-<TextField
-            id="from"
-            label="Endereço antigo"
-            required
-            hint="Só o caminho, por exemplo /loja/prints."
-            value={from}
-            onValueChange={setFrom}
-            maxLength={200}
-            error={errors["from"]}
-            disabled={busy}
-          />
-          <TextField
-            id="to"
-            label="Destino"
-            required
-            hint="Um endereço do site (/catalog, /#custom) ou completo (https://…)."
-            value={to}
-            onValueChange={setTo}
-            maxLength={500}
-            error={errors["to"]}
-            disabled={busy}
-          />
-          <SelectField
-            id="status"
-            label="Tipo"
-            value={status}
-            onValueChange={(value) => setStatus(value as "301" | "302")}
-            options={[
-              { value: "301", label: "Permanente (301): o endereço antigo não volta" },
-              { value: "302", label: "Temporário (302): por exemplo, uma campanha" },
-            ]}
-            disabled={busy}
-          />
-          <TextField
-            id="note"
-            label="Nota "
-            value={note}
-            onValueChange={setNote}
-            maxLength={200}
-            error={errors["note"]}
-            disabled={busy}
-          />
-          <FormError message={error} />
-</FormDialog>
+    <FormDialog
+      open
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      icon={Signpost}
+      title={redirect ? "Editar redirecionamento" : "Novo redirecionamento"}
+      description="Quem abrir o endereço antigo é levado para o destino."
+      size="sm:max-w-lg"
+      busy={busy}
+      submitLabel="Salvar"
+      submitIcon={Save}
+      cancelIcon={X}
+      cancelLabel="Cancelar"
+      form={{ onSubmit: onSubmit, ref: formRef, noValidate: true }}
+    >
+      <TextField
+        id="from"
+        label="Endereço antigo"
+        required
+        hint="Só o caminho, por exemplo /loja/prints."
+        value={from}
+        onValueChange={setFrom}
+        maxLength={200}
+        error={errors["from"]}
+        disabled={busy}
+      />
+      <TextField
+        id="to"
+        label="Destino"
+        required
+        hint="Um endereço do site (/catalog, /#custom) ou completo (https://…)."
+        value={to}
+        onValueChange={setTo}
+        maxLength={500}
+        error={errors["to"]}
+        disabled={busy}
+      />
+      <SelectField
+        id="status"
+        label="Tipo"
+        value={status}
+        onValueChange={(value) => setStatus(value as "301" | "302")}
+        options={[
+          { value: "301", label: "Permanente (301): o endereço antigo não volta" },
+          { value: "302", label: "Temporário (302): por exemplo, uma campanha" },
+        ]}
+        disabled={busy}
+      />
+      <TextField
+        id="note"
+        label="Nota "
+        value={note}
+        onValueChange={setNote}
+        maxLength={200}
+        error={errors["note"]}
+        disabled={busy}
+      />
+      <FormError message={error} />
+    </FormDialog>
   );
 }

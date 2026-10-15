@@ -7,14 +7,7 @@ import { ConfirmDialog } from "@/components/shared/admin/confirm-dialog";
 import { SelectField, TextField } from "@/components/shared/admin/form-fields";
 import { InfoTip } from "@/components/shared/admin/info-tip";
 import { Button } from "@/components/shared/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/shared/ui/dialog";
+
 import { Label } from "@/components/shared/ui/label";
 import { Switch } from "@/components/shared/ui/switch";
 import { translatableErrors, useCmsForm } from "@/hooks/cms/settings/use-setting-form";

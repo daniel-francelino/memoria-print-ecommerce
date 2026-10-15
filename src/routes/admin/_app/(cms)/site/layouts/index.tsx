@@ -11,14 +11,7 @@ import { componentIcon } from "@/components/cms/editor/component-icons";
 import { LoaderError } from "@/components/cms/common/loader-error";
 import { PublishButton } from "@/components/cms/publishing/publish-dialog";
 import { Button } from "@/components/shared/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/shared/ui/dialog";
+
 import { useServerAction } from "@/hooks/shared/use-server-action";
 import { can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
@@ -205,31 +198,50 @@ function LayoutsPage() {
         })
       )}
 
-      <FormDialog open={creating !== null} onOpenChange={(next) => { if (!next) setCreating(null); }} icon={Plus} title={<>Novo {creating === "header" ? "cabeçalho" : "rodapé"}</>} description="Escolha o modelo e dê-lhe um nome. Os campos preenchem-se a seguir." size="sm:max-w-md" busy={busy} submitLabel="Criar" submitIcon={Plus} submitDisabled={busy || !name.trim()} cancelIcon={X} cancelLabel="Cancelar" form={{ onSubmit: (event) => {
-              event.preventDefault();
-              void create();
-            }, noValidate: true }}>
-<SelectField
-              id="new-layout-component"
-              label="Modelo"
-              value={component || (options[0]?.type ?? "")}
-              onValueChange={setComponent}
-              options={options.map((item) => ({
-                value: item.type,
-                label: `${item.label}: ${item.description}`,
-              }))}
-              disabled={busy}
-            />
-            <TextField
-              id="new-layout-name"
-              label="Nome"
-              required
-              value={name}
-              onValueChange={setName}
-              maxLength={80}
-              disabled={busy}
-            />
-</FormDialog>
+      <FormDialog
+        open={creating !== null}
+        onOpenChange={(next) => {
+          if (!next) setCreating(null);
+        }}
+        icon={Plus}
+        title={<>Novo {creating === "header" ? "cabeçalho" : "rodapé"}</>}
+        description="Escolha o modelo e dê-lhe um nome. Os campos preenchem-se a seguir."
+        size="sm:max-w-md"
+        busy={busy}
+        submitLabel="Criar"
+        submitIcon={Plus}
+        submitDisabled={busy || !name.trim()}
+        cancelIcon={X}
+        cancelLabel="Cancelar"
+        form={{
+          onSubmit: (event) => {
+            event.preventDefault();
+            void create();
+          },
+          noValidate: true,
+        }}
+      >
+        <SelectField
+          id="new-layout-component"
+          label="Modelo"
+          value={component || (options[0]?.type ?? "")}
+          onValueChange={setComponent}
+          options={options.map((item) => ({
+            value: item.type,
+            label: `${item.label}: ${item.description}`,
+          }))}
+          disabled={busy}
+        />
+        <TextField
+          id="new-layout-name"
+          label="Nome"
+          required
+          value={name}
+          onValueChange={setName}
+          maxLength={80}
+          disabled={busy}
+        />
+      </FormDialog>
 
       <ConfirmDialog
         open={removing !== null}

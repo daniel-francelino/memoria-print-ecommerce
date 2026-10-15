@@ -1,16 +1,9 @@
-import { ArrowLeft, ListTodo, Plus } from "lucide-react";
+import { ListTodo, Plus } from "lucide-react";
 import { useState } from "react";
 import { FormError } from "@/components/shared/admin/auth-shell";
 import { EmptyState } from "@/components/shared/admin/empty-state";
 import { Button } from "@/components/shared/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/shared/ui/dialog";
+
 import { DatePickerField } from "@/components/shared/ui/date-picker-field";
 import { Input } from "@/components/shared/ui/input";
 import { Label } from "@/components/shared/ui/label";
@@ -146,40 +139,55 @@ export function TasksPanel({ order, assignees }: { order: OrderDetail; assignees
         </ul>
       )}
 
-      <FormDialog open={open} onOpenChange={(next) => { if (!next) setOpen(false); }} icon={ListTodo} title="Nova tarefa" description="Anote o que precisa acontecer nesta encomenda. Responsável e prazo são opcionais." busy={busy} submitLabel="Adicionar tarefa" submitIcon={Plus} form={{ onSubmit: (event) => {
-              event.preventDefault();
-              void add();
-            } }} bodyClassName="space-y-3">
-<div className="space-y-1.5">
-              <Label htmlFor="task-title">Tarefa</Label>
-              <Input
-                id="task-title"
-                maxLength={160}
-                value={title}
-                placeholder="Ex.: Enviar a arte para aprovação"
-                aria-invalid={error ? true : undefined}
-                onChange={(event) => setTitle(event.target.value)}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="task-assignee">Responsável</Label>
-              <Select value={assigneeId} onValueChange={setAssigneeId}>
-                <SelectTrigger id="task-assignee">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="none">Sem responsável</SelectItem>
-                  {assignees.map((person) => (
-                    <SelectItem key={person.id} value={person.id}>
-                      {person.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <DatePickerField id="task-due" label="Prazo" value={due} onChange={setDue} clearable />
-            <FormError message={error} />
-</FormDialog>
+      <FormDialog
+        open={open}
+        onOpenChange={(next) => {
+          if (!next) setOpen(false);
+        }}
+        icon={ListTodo}
+        title="Nova tarefa"
+        description="Anote o que precisa acontecer nesta encomenda. Responsável e prazo são opcionais."
+        busy={busy}
+        submitLabel="Adicionar tarefa"
+        submitIcon={Plus}
+        form={{
+          onSubmit: (event) => {
+            event.preventDefault();
+            void add();
+          },
+        }}
+        bodyClassName="space-y-3"
+      >
+        <div className="space-y-1.5">
+          <Label htmlFor="task-title">Tarefa</Label>
+          <Input
+            id="task-title"
+            maxLength={160}
+            value={title}
+            placeholder="Ex.: Enviar a arte para aprovação"
+            aria-invalid={error ? true : undefined}
+            onChange={(event) => setTitle(event.target.value)}
+          />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="task-assignee">Responsável</Label>
+          <Select value={assigneeId} onValueChange={setAssigneeId}>
+            <SelectTrigger id="task-assignee">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">Sem responsável</SelectItem>
+              {assignees.map((person) => (
+                <SelectItem key={person.id} value={person.id}>
+                  {person.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <DatePickerField id="task-due" label="Prazo" value={due} onChange={setDue} clearable />
+        <FormError message={error} />
+      </FormDialog>
     </SectionCard>
   );
 }

@@ -1,18 +1,11 @@
-import { ArrowLeft, ChevronRight, Folder, FolderInput } from "lucide-react";
+import { ChevronRight, Folder, FolderInput } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { Alert, AlertDescription } from "@/components/shared/ui/alert";
 import { Button } from "@/components/shared/ui/button";
 import { Checkbox } from "@/components/shared/ui/checkbox";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/shared/ui/dialog";
+
 import { useMediaFolders } from "@/hooks/shared/media/use-media-folders";
 import { useShareTargets } from "@/hooks/shared/media/use-share-targets";
 import { moveMedia } from "@/lib/shared/media/media.functions";
