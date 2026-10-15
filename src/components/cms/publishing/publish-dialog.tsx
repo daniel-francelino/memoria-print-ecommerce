@@ -210,180 +210,195 @@ function PublishDialog({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <FormDialog open onOpenChange={(next) => { if (!next) onClose(); }} icon={Rocket} title="Publicar o site" description="Cria uma nova versão com o conteúdo salvo. As versões anteriores ficam no histórico e podem ser restauradas." size="max-h-[90dvh] overflow-y-auto sm:max-w-lg" submitLabel={busy ? "Publicando…" : when === "later" ? "Agendar" : "Publicar"} submitIcon={Rocket} submitDisabled={blocked || busy} cancelIcon={X} cancelLabel="Cancelar" onSubmit={() => void publish()}>
-{isLoading ? (
-          <FormSkeleton fields={3} />
-        ) : !data?.ok ? (
-          <FormError message={data?.message ?? "Não foi possível verificar o conteúdo."} />
-        ) : overview ? (
-          <div className="space-y-5">
-            {unsaved ? (
-              <div
-                role="alert"
-                className="space-y-2 rounded-xl border border-terracota-escura/50 bg-card px-3 py-3 text-sm"
-              >
-                <p className="flex items-center gap-2 font-medium text-terracota-escura">
-                  <TriangleAlert className="size-4 shrink-0" aria-hidden />
-                  Há alterações por salvar nesta tela
-                </p>
-                <p className="text-muted-foreground">
-                  A publicação usa só o que já foi salvo: o que está escrito e não salvo fica de
-                  fora. Feche este diálogo, salve e volte a publicar.
-                </p>
-                <div className="flex min-h-9 items-center gap-2">
-                  <Checkbox
-                    id="publish-anyway"
-                    checked={publishAnyway}
-                    onCheckedChange={(checked) => setPublishAnyway(checked === true)}
-                    disabled={busy}
-                  />
-                  <Label htmlFor="publish-anyway" className="font-normal">
-                    Publicar mesmo assim, sem essas alterações
-                  </Label>
-                </div>
-              </div>
-            ) : null}
-            {scheduled ? (
-              <div className="space-y-2 rounded-xl border border-amarelo bg-card px-3 py-3 text-sm">
-                <p className="flex items-center gap-2 font-medium text-foreground">
-                  <CalendarClock className="size-4 text-terracota-escura" aria-hidden />
-                  Versão nº {scheduled.number} agendada para {formatDateTime(scheduled.liveFrom)}
-                </p>
-                <p className="text-muted-foreground">
-                  Enquanto houver uma publicação agendada não é possível publicar outra. Cancele-a
-                  para publicar agora (as alterações dela continuam salvas).
-                </p>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={busy}
-                  onClick={() => void cancelSchedule()}
-                >
-                  <X aria-hidden="true" />
-                  Cancelar agendamento
-                </Button>
-              </div>
-            ) : null}
-            <section className="space-y-2">
-              <h3 className="text-sm font-medium text-foreground">O que muda</h3>
-              {overview.latest === null ? (
-                <p className="text-sm text-muted-foreground">
-                  Primeira publicação: todo o conteúdo do site.
-                </p>
-              ) : nothing ? (
-                <p className="text-sm text-muted-foreground">
-                  Nada por publicar: o conteúdo é igual ao da versão nº {overview.latest.number}.
-                </p>
-              ) : (
-                <>
-                  <p className="text-sm text-muted-foreground">
-                    Desde a versão nº {overview.latest.number} (
-                    {formatDateTime(overview.latest.publishedAt)}):
-                  </p>
-                  <ul className="flex flex-wrap gap-2">
-                    {overview.pendingChanges.map((key) => (
-                      <li key={key}>
-                        <Link
-                          {...changeLocation(key)}
-                          onClick={onClose}
-                          className="inline-flex min-h-9 items-center rounded-full border border-border px-3 text-sm text-foreground hover:bg-accent"
-                        >
-                          {changeLabels[key]}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              )}
-            </section>
-
-            {overview.pendingMedia > 0 ? (
-              <p className="rounded-xl bg-azul/5 px-3 py-2 text-sm text-foreground">
-                {overview.pendingMedia === 1
-                  ? "1 imagem nova vai ser copiada para o espaço público do site."
-                  : `${overview.pendingMedia} imagens novas vão ser copiadas para o espaço público do site.`}
+    <FormDialog
+      open
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      icon={Rocket}
+      title="Publicar o site"
+      description="Cria uma nova versão com o conteúdo salvo. As versões anteriores ficam no histórico e podem ser restauradas."
+      size="max-h-[90dvh] overflow-y-auto sm:max-w-lg"
+      submitLabel={busy ? "Publicando…" : when === "later" ? "Agendar" : "Publicar"}
+      submitIcon={Rocket}
+      submitDisabled={blocked || busy}
+      cancelIcon={X}
+      cancelLabel="Cancelar"
+      onSubmit={() => void publish()}
+    >
+      {isLoading ? (
+        <FormSkeleton fields={3} />
+      ) : !data?.ok ? (
+        <FormError message={data?.message ?? "Não foi possível verificar o conteúdo."} />
+      ) : overview ? (
+        <div className="space-y-5">
+          {unsaved ? (
+            <div
+              role="alert"
+              className="space-y-2 rounded-xl border border-terracota-escura/50 bg-card px-3 py-3 text-sm"
+            >
+              <p className="flex items-center gap-2 font-medium text-terracota-escura">
+                <TriangleAlert className="size-4 shrink-0" aria-hidden />
+                Há alterações por salvar nesta tela
               </p>
-            ) : null}
-
-            <section className="space-y-2">
-              <h3 className="text-sm font-medium text-foreground">Verificação</h3>
-              {overview.issues.length === 0 ? (
-                <p className="text-sm text-cacto">Tudo pronto para publicar.</p>
-              ) : (
-                <>
-                  {errors.length > 0 ? (
-                    <p className="text-sm text-muted-foreground">
-                      Corrija os itens sinalizados antes de publicar. Os avisos não impedem.
-                    </p>
-                  ) : null}
-                  <SiteIssues issues={overview.issues} onNavigate={onClose} />
-                </>
-              )}
-            </section>
-
-            <fieldset className="space-y-3">
-              <legend className="text-sm font-medium text-foreground">Quando</legend>
-              <RadioGroup
-                value={when}
-                onValueChange={(value) => setWhen(value as "now" | "later")}
-                className="gap-2"
-                disabled={busy || scheduled !== null}
+              <p className="text-muted-foreground">
+                A publicação usa só o que já foi salvo: o que está escrito e não salvo fica de fora.
+                Feche este diálogo, salve e volte a publicar.
+              </p>
+              <div className="flex min-h-9 items-center gap-2">
+                <Checkbox
+                  id="publish-anyway"
+                  checked={publishAnyway}
+                  onCheckedChange={(checked) => setPublishAnyway(checked === true)}
+                  disabled={busy}
+                />
+                <Label htmlFor="publish-anyway" className="font-normal">
+                  Publicar mesmo assim, sem essas alterações
+                </Label>
+              </div>
+            </div>
+          ) : null}
+          {scheduled ? (
+            <div className="space-y-2 rounded-xl border border-amarelo bg-card px-3 py-3 text-sm">
+              <p className="flex items-center gap-2 font-medium text-foreground">
+                <CalendarClock className="size-4 text-terracota-escura" aria-hidden />
+                Versão nº {scheduled.number} agendada para {formatDateTime(scheduled.liveFrom)}
+              </p>
+              <p className="text-muted-foreground">
+                Enquanto houver uma publicação agendada não é possível publicar outra. Cancele-a
+                para publicar agora (as alterações dela continuam salvas).
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={busy}
+                onClick={() => void cancelSchedule()}
               >
-                <div className="flex min-h-9 items-center gap-2">
-                  <RadioGroupItem value="now" id="publish-now" />
-                  <Label htmlFor="publish-now" className="font-normal">
-                    Agora
-                  </Label>
-                </div>
-                <div className="flex min-h-9 items-center gap-2">
-                  <RadioGroupItem value="later" id="publish-later" />
-                  <Label htmlFor="publish-later" className="font-normal">
-                    Agendar para uma data e hora
-                  </Label>
-                </div>
-              </RadioGroup>
-              {when === "later" ? (
-                <div className="space-y-1.5">
-                  <Label htmlFor="publish-at">
-                    Entra no ar em{browserZone() ? ` (horário de ${browserZone()})` : ""}
-                  </Label>
-                  <Input
-                    id="publish-at"
-                    type="datetime-local"
-                    value={liveFrom}
-                    min={localInput(new Date(Date.now() + 5 * 60_000))}
-                    onChange={(event) => setLiveFrom(event.target.value)}
-                    aria-invalid={whenError ? true : undefined}
-                    disabled={busy}
-                    className="w-full sm:w-64"
-                  />
-                  {inLisbon(liveFrom) ? (
-                    <p className="text-xs text-muted-foreground">Em Lisboa: {inLisbon(liveFrom)}</p>
-                  ) : null}
-                  {whenError ? (
-                    <p className="text-xs text-destructive">{whenError}</p>
-                  ) : (
-                    <p className="text-xs text-muted-foreground">
-                      O site continua com a versão atual até lá. O conteúdo fica congelado agora: o
-                      que editar depois vai na publicação seguinte.
-                    </p>
-                  )}
-                </div>
-              ) : null}
-            </fieldset>
+                <X aria-hidden="true" />
+                Cancelar agendamento
+              </Button>
+            </div>
+          ) : null}
+          <section className="space-y-2">
+            <h3 className="text-sm font-medium text-foreground">O que muda</h3>
+            {overview.latest === null ? (
+              <p className="text-sm text-muted-foreground">
+                Primeira publicação: todo o conteúdo do site.
+              </p>
+            ) : nothing ? (
+              <p className="text-sm text-muted-foreground">
+                Nada por publicar: o conteúdo é igual ao da versão nº {overview.latest.number}.
+              </p>
+            ) : (
+              <>
+                <p className="text-sm text-muted-foreground">
+                  Desde a versão nº {overview.latest.number} (
+                  {formatDateTime(overview.latest.publishedAt)}):
+                </p>
+                <ul className="flex flex-wrap gap-2">
+                  {overview.pendingChanges.map((key) => (
+                    <li key={key}>
+                      <Link
+                        {...changeLocation(key)}
+                        onClick={onClose}
+                        className="inline-flex min-h-9 items-center rounded-full border border-border px-3 text-sm text-foreground hover:bg-accent"
+                      >
+                        {changeLabels[key]}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </section>
 
-            <TextAreaField
-              id="release-note"
-              label="Nota da versão"
-              value={note}
-              onValueChange={setNote}
-              maxLength={300}
-              rows={2}
-              disabled={busy}
-            />
-          </div>
-        ) : null}
-</FormDialog>
+          {overview.pendingMedia > 0 ? (
+            <p className="rounded-xl bg-azul/5 px-3 py-2 text-sm text-foreground">
+              {overview.pendingMedia === 1
+                ? "1 imagem nova vai ser copiada para o espaço público do site."
+                : `${overview.pendingMedia} imagens novas vão ser copiadas para o espaço público do site.`}
+            </p>
+          ) : null}
+
+          <section className="space-y-2">
+            <h3 className="text-sm font-medium text-foreground">Verificação</h3>
+            {overview.issues.length === 0 ? (
+              <p className="text-sm text-cacto">Tudo pronto para publicar.</p>
+            ) : (
+              <>
+                {errors.length > 0 ? (
+                  <p className="text-sm text-muted-foreground">
+                    Corrija os itens sinalizados antes de publicar. Os avisos não impedem.
+                  </p>
+                ) : null}
+                <SiteIssues issues={overview.issues} onNavigate={onClose} />
+              </>
+            )}
+          </section>
+
+          <fieldset className="space-y-3">
+            <legend className="text-sm font-medium text-foreground">Quando</legend>
+            <RadioGroup
+              value={when}
+              onValueChange={(value) => setWhen(value as "now" | "later")}
+              className="gap-2"
+              disabled={busy || scheduled !== null}
+            >
+              <div className="flex min-h-9 items-center gap-2">
+                <RadioGroupItem value="now" id="publish-now" />
+                <Label htmlFor="publish-now" className="font-normal">
+                  Agora
+                </Label>
+              </div>
+              <div className="flex min-h-9 items-center gap-2">
+                <RadioGroupItem value="later" id="publish-later" />
+                <Label htmlFor="publish-later" className="font-normal">
+                  Agendar para uma data e hora
+                </Label>
+              </div>
+            </RadioGroup>
+            {when === "later" ? (
+              <div className="space-y-1.5">
+                <Label htmlFor="publish-at">
+                  Entra no ar em{browserZone() ? ` (horário de ${browserZone()})` : ""}
+                </Label>
+                <Input
+                  id="publish-at"
+                  type="datetime-local"
+                  value={liveFrom}
+                  min={localInput(new Date(Date.now() + 5 * 60_000))}
+                  onChange={(event) => setLiveFrom(event.target.value)}
+                  aria-invalid={whenError ? true : undefined}
+                  disabled={busy}
+                  className="w-full sm:w-64"
+                />
+                {inLisbon(liveFrom) ? (
+                  <p className="text-xs text-muted-foreground">Em Lisboa: {inLisbon(liveFrom)}</p>
+                ) : null}
+                {whenError ? (
+                  <p className="text-xs text-destructive">{whenError}</p>
+                ) : (
+                  <p className="text-xs text-muted-foreground">
+                    O site continua com a versão atual até lá. O conteúdo fica congelado agora: o
+                    que editar depois vai na publicação seguinte.
+                  </p>
+                )}
+              </div>
+            ) : null}
+          </fieldset>
+
+          <TextAreaField
+            id="release-note"
+            label="Nota da versão"
+            value={note}
+            onValueChange={setNote}
+            maxLength={300}
+            rows={2}
+            disabled={busy}
+          />
+        </div>
+      ) : null}
+    </FormDialog>
   );
 }
