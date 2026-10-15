@@ -35,6 +35,7 @@ import { saveFairListingSchema } from "@/lib/shared/content/schemas";
 import { getSiteSettings } from "@/lib/cms/settings/site.functions";
 import type { Language, SiteFairListing } from "@/lib/shared/content/types";
 import { SectionCard } from "@/components/shared/admin/section-card";
+import { FormDialog } from "@/components/shared/admin/form-dialog";
 
 export const Route = createFileRoute("/admin/_app/(cms)/site/fairs")({
   head: adminHead("Próximas feiras no site"),
@@ -204,17 +205,8 @@ function FairDialog({
   }
 
   return (
-    <Dialog open onOpenChange={(open) => !open && !busy && onClose()}>
-      <DialogContent className="max-w-lg">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <CalendarDays className="size-5 text-muted-foreground" aria-hidden="true" />
-            {[fair.name, fair.edition].filter(Boolean).join(" · ")}
-          </DialogTitle>
-          <DialogDescription>{datesOf(fair)}</DialogDescription>
-        </DialogHeader>
-        <form ref={formRef} className="space-y-5" noValidate onSubmit={(event) => void save(event)}>
-          <div className="flex min-h-11 items-center gap-3">
+    <FormDialog open onOpenChange={(next) => { if (!next) onClose(); }} icon={CalendarDays} title={[fair.name, fair.edition].filter(Boolean).join(" · ")} description={<>{datesOf(fair)}</>} size="max-w-lg" busy={busy} submitLabel="Salvar" submitIcon={Save} cancelIcon={X} cancelLabel="Cancelar" form={{ onSubmit: (event) => void save(event), ref: formRef, noValidate: true }} bodyClassName="space-y-5">
+<div className="flex min-h-11 items-center gap-3">
             <Switch
               id="fair-published"
               checked={published}
@@ -252,19 +244,7 @@ function FairDialog({
             disabled={busy}
           />
           <FormError message={error} />
-          <DialogFooter>
-            <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
-              <X aria-hidden="true" />
-              Cancelar
-            </Button>
-            <Button type="submit" loading={busy}>
-              <Save aria-hidden="true" />
-              Salvar
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+</FormDialog>
   );
 }
 

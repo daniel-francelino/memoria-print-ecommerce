@@ -36,6 +36,7 @@ import { changeLabels } from "@/lib/shared/content/types";
 
 import { SiteIssues } from "./site-issues";
 import { LIVE_IDS_KEY } from "./site-state-badge";
+import { FormDialog } from "@/components/shared/admin/form-dialog";
 
 /** Query key of the pending-changes count shown on the button. */
 export const PENDING_KEY = ["site-pending-count"] as const;
@@ -209,20 +210,8 @@ function PublishDialog({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <Dialog open onOpenChange={(next) => !next && !busy && onClose()}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Rocket className="size-5 text-muted-foreground" aria-hidden="true" />
-            Publicar o site
-          </DialogTitle>
-          <DialogDescription>
-            Cria uma nova versão com o conteúdo salvo. As versões anteriores ficam no histórico e
-            podem ser restauradas.
-          </DialogDescription>
-        </DialogHeader>
-
-        {isLoading ? (
+    <FormDialog open onOpenChange={(next) => { if (!next) onClose(); }} icon={Rocket} title="Publicar o site" description="Cria uma nova versão com o conteúdo salvo. As versões anteriores ficam no histórico e podem ser restauradas." size="max-h-[90dvh] overflow-y-auto sm:max-w-lg" submitLabel={busy ? "Publicando…" : when === "later" ? "Agendar" : "Publicar"} submitIcon={Rocket} submitDisabled={blocked || busy} cancelIcon={X} cancelLabel="Cancelar" onSubmit={() => void publish()}>
+{isLoading ? (
           <FormSkeleton fields={3} />
         ) : !data?.ok ? (
           <FormError message={data?.message ?? "Não foi possível verificar o conteúdo."} />
@@ -395,18 +384,6 @@ function PublishDialog({ onClose }: { onClose: () => void }) {
             />
           </div>
         ) : null}
-
-        <DialogFooter>
-          <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
-            <X aria-hidden="true" />
-            Cancelar
-          </Button>
-          <Button type="button" disabled={blocked || busy} onClick={() => void publish()}>
-            <Rocket aria-hidden />
-            {busy ? "Publicando…" : when === "later" ? "Agendar" : "Publicar"}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+</FormDialog>
   );
 }

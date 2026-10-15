@@ -48,6 +48,7 @@ import {
 import { saveRedirectSchema } from "@/lib/shared/content/schemas";
 import type { SiteRedirect } from "@/lib/shared/content/types";
 import { SectionCard } from "@/components/shared/admin/section-card";
+import { FormDialog } from "@/components/shared/admin/form-dialog";
 
 const PAGE_SIZE = 20;
 
@@ -318,19 +319,8 @@ function RedirectDialog({
   }
 
   return (
-    <Dialog open onOpenChange={(open) => !open && !busy && onClose()}>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Signpost className="size-5 text-muted-foreground" aria-hidden="true" />
-            {redirect ? "Editar redirecionamento" : "Novo redirecionamento"}
-          </DialogTitle>
-          <DialogDescription>
-            Quem abrir o endereço antigo é levado para o destino.
-          </DialogDescription>
-        </DialogHeader>
-        <form ref={formRef} onSubmit={onSubmit} noValidate className="space-y-4">
-          <TextField
+    <FormDialog open onOpenChange={(next) => { if (!next) onClose(); }} icon={Signpost} title={redirect ? "Editar redirecionamento" : "Novo redirecionamento"} description="Quem abrir o endereço antigo é levado para o destino." size="sm:max-w-lg" busy={busy} submitLabel="Salvar" submitIcon={Save} cancelIcon={X} cancelLabel="Cancelar" form={{ onSubmit: onSubmit, ref: formRef, noValidate: true }}>
+<TextField
             id="from"
             label="Endereço antigo"
             required
@@ -373,18 +363,6 @@ function RedirectDialog({
             disabled={busy}
           />
           <FormError message={error} />
-          <DialogFooter>
-            <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
-              <X aria-hidden="true" />
-              Cancelar
-            </Button>
-            <Button type="submit" loading={busy}>
-              <Save aria-hidden="true" />
-              Salvar
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+</FormDialog>
   );
 }

@@ -32,6 +32,7 @@ import {
 } from "@/lib/cms/layouts/layouts.functions";
 import type { SiteLayout } from "@/lib/shared/content/types";
 import { SectionCard } from "@/components/shared/admin/section-card";
+import { FormDialog } from "@/components/shared/admin/form-dialog";
 
 export const Route = createFileRoute("/admin/_app/(cms)/site/layouts/")({
   head: adminHead("Cabeçalhos e rodapés do site"),
@@ -204,26 +205,11 @@ function LayoutsPage() {
         })
       )}
 
-      <Dialog open={creating !== null} onOpenChange={(open) => !busy && !open && setCreating(null)}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Plus className="size-5 text-muted-foreground" aria-hidden="true" />
-              Novo {creating === "header" ? "cabeçalho" : "rodapé"}
-            </DialogTitle>
-            <DialogDescription>
-              Escolha o modelo e dê-lhe um nome. Os campos preenchem-se a seguir.
-            </DialogDescription>
-          </DialogHeader>
-          <form
-            className="space-y-4"
-            noValidate
-            onSubmit={(event) => {
+      <FormDialog open={creating !== null} onOpenChange={(next) => { if (!next) setCreating(null); }} icon={Plus} title={<>Novo {creating === "header" ? "cabeçalho" : "rodapé"}</>} description="Escolha o modelo e dê-lhe um nome. Os campos preenchem-se a seguir." size="sm:max-w-md" busy={busy} submitLabel="Criar" submitIcon={Plus} submitDisabled={busy || !name.trim()} cancelIcon={X} cancelLabel="Cancelar" form={{ onSubmit: (event) => {
               event.preventDefault();
               void create();
-            }}
-          >
-            <SelectField
+            }, noValidate: true }}>
+<SelectField
               id="new-layout-component"
               label="Modelo"
               value={component || (options[0]?.type ?? "")}
@@ -243,24 +229,7 @@ function LayoutsPage() {
               maxLength={80}
               disabled={busy}
             />
-            <DialogFooter>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={busy}
-                onClick={() => setCreating(null)}
-              >
-                <X aria-hidden="true" />
-                Cancelar
-              </Button>
-              <Button type="submit" disabled={busy || !name.trim()} loading={busy}>
-                <Plus aria-hidden="true" />
-                Criar
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
+</FormDialog>
 
       <ConfirmDialog
         open={removing !== null}

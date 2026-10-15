@@ -37,6 +37,7 @@ import {
 } from "@/lib/erp/purchases/purchases.functions";
 import type { PurchaseDetail } from "@/lib/erp/purchases/types";
 import { PurchaseState } from "@/lib/erp/purchases/types";
+import { FormDialog } from "@/components/shared/admin/form-dialog";
 
 /**
  * Header buttons of a purchase: order a draft, record what arrived, change the expected date,
@@ -206,18 +207,8 @@ function ExpectedDialog({ purchase, onClose }: { purchase: PurchaseDetail; onClo
   }
 
   return (
-    <Dialog open onOpenChange={(open) => !busy && !open && onClose()}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <CalendarClock className="size-5 text-muted-foreground" aria-hidden="true" />
-            Nova data prevista
-          </DialogTitle>
-          <DialogDescription>
-            A alteração fica registrada nas notas da compra e recomeça os avisos de chegada.
-          </DialogDescription>
-        </DialogHeader>
-        <DatePickerField
+    <FormDialog open onOpenChange={(next) => { if (!next) onClose(); }} icon={CalendarClock} title="Nova data prevista" description="A alteração fica registrada nas notas da compra e recomeça os avisos de chegada." busy={busy} submitLabel="Salvar data" submitIcon={Save} onSubmit={() => void save()}>
+<DatePickerField
           id="expected-date"
           label="Chegada prevista"
           clearable
@@ -228,17 +219,6 @@ function ExpectedDialog({ purchase, onClose }: { purchase: PurchaseDetail; onClo
             content: "Deixe vazio para «Data por confirmar».",
           }}
         />
-        <DialogFooter>
-          <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
-            <ArrowLeft aria-hidden="true" />
-            Voltar
-          </Button>
-          <Button type="button" loading={busy} onClick={() => void save()}>
-            <Save aria-hidden="true" />
-            Salvar data
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+</FormDialog>
   );
 }

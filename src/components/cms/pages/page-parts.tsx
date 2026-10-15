@@ -23,6 +23,7 @@ import { X } from "lucide-react";
 
 import { TranslatableField } from "@/components/cms/editor/translatable-field";
 import { translatableErrors } from "@/hooks/cms/settings/use-setting-form";
+import { FormDialog } from "@/components/shared/admin/form-dialog";
 
 /** Suggests an address from a title: «Sobre nós» → «sobre-nos». */
 export const slugFrom = (title: string) =>
@@ -124,34 +125,11 @@ export function CreatePageButton({
         <FilePlus2 aria-hidden />
         Nova página
       </Button>
-      <Dialog
-        open={open}
-        onOpenChange={(next) => {
-          if (busy) return;
-          setOpen(next);
-          if (!next) reset();
-        }}
-      >
-        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <FilePlus className="size-5 text-muted-foreground" aria-hidden="true" />
-              Nova página
-            </DialogTitle>
-            <DialogDescription>
-              Uma página feita de blocos, com o seu endereço em cada idioma. Só vai para o site
-              quando for marcada e publicada.
-            </DialogDescription>
-          </DialogHeader>
-          <form
-            className="space-y-5"
-            noValidate
-            onSubmit={(event) => {
+      <FormDialog open={open} onOpenChange={(next) => { if (!next) setOpen(false); }} icon={FilePlus} title="Nova página" description="Uma página feita de blocos, com o seu endereço em cada idioma. Só vai para o site quando for marcada e publicada." size="max-h-[90dvh] overflow-y-auto sm:max-w-lg" busy={busy} submitLabel="Criar página" submitIcon={FilePlus} cancelIcon={X} cancelLabel="Cancelar" form={{ onSubmit: (event) => {
               event.preventDefault();
               void create();
-            }}
-          >
-            <TranslatableField
+            }, noValidate: true }} bodyClassName="space-y-5">
+<TranslatableField
               id="new-page-title"
               label="Título"
               required
@@ -216,24 +194,7 @@ export function CreatePageButton({
               options={TEMPLATES.map((item) => ({ value: item.value, label: item.label }))}
               disabled={busy}
             />
-            <DialogFooter>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={busy}
-                onClick={() => setOpen(false)}
-              >
-                <X aria-hidden="true" />
-                Cancelar
-              </Button>
-              <Button type="submit" loading={busy}>
-                <FilePlus aria-hidden="true" />
-                Criar página
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
+</FormDialog>
     </>
   );
 }

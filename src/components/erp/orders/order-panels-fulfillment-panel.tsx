@@ -14,6 +14,7 @@ import { confirmReceipt, fulfillOrder } from "@/lib/erp/orders/orders.functions"
 import { deliveryMethodLabels, type OrderDetail, DeliveryMethod, OrderStatus } from "@/lib/erp/orders/types";
 import { SectionCard } from "@/components/shared/admin/section-card";
 import { PanelTitle, useRun } from "./order-panels-shared";
+import { FormDialog } from "@/components/shared/admin/form-dialog";
 
 /** Deliveries: new fulfillment (pickup delivers at once, shipping waits for the receipt) and history. */
 export function FulfillmentPanel({ order }: { order: OrderDetail }) {
@@ -129,26 +130,15 @@ export function FulfillmentPanel({ order }: { order: OrderDetail }) {
         </ul>
       )}
 
-      <Dialog open={open} onOpenChange={(next) => !busy && setOpen(next)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Truck className="size-5 text-muted-foreground" aria-hidden="true" />
-              Registrar entrega
-            </DialogTitle>
-            <DialogDescription>
-              Confirme a quantidade de cada item que sai agora e a forma de entrega.
-            </DialogDescription>
-          </DialogHeader>
-          <form
-            id="fulfil-form"
-            className="max-h-[60vh] space-y-4 overflow-y-auto"
-            onSubmit={(event) => {
+      <FormDialog open={open} onOpenChange={(next) => { if (!next) setOpen(false); }} icon={Truck} title="Registrar entrega" description="Confirme a quantidade de cada item que sai agora e a forma de entrega." busy={busy} submitLabel={busy
+                ? "Registrando…"
+                : method === DeliveryMethod.Pickup
+                  ? "Registrar entrega"
+                  : "Registrar envio"} submitIcon={Truck} form={{ onSubmit: (event) => {
               event.preventDefault();
               void submit();
-            }}
-          >
-            <ul className="space-y-3">
+            } }} bodyClassName="max-h-[60vh] space-y-4 overflow-y-auto">
+<ul className="space-y-3">
               {deliverable.map(({ line, ready }) => (
                 <li
                   key={line.id}
@@ -205,23 +195,7 @@ export function FulfillmentPanel({ order }: { order: OrderDetail }) {
                 />
               ) : null}
             </div>
-          </form>
-          <DialogFooter>
-            <Button type="button" variant="outline" disabled={busy} onClick={() => setOpen(false)}>
-              <ArrowLeft aria-hidden="true" />
-              Voltar
-            </Button>
-            <Button type="submit" form="fulfil-form" disabled={busy}>
-              <Truck aria-hidden="true" />
-              {busy
-                ? "Registrando…"
-                : method === DeliveryMethod.Pickup
-                  ? "Registrar entrega"
-                  : "Registrar envio"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+</FormDialog>
     </SectionCard>
   );
 }

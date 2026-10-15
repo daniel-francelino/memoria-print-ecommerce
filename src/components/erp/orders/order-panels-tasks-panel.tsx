@@ -34,6 +34,7 @@ import {
 } from "@/lib/erp/orders/types";
 import { SectionCard } from "@/components/shared/admin/section-card";
 import { PanelTitle, useRun } from "./order-panels-shared";
+import { FormDialog } from "@/components/shared/admin/form-dialog";
 
 const nextTaskStatus: Record<TaskStatus, TaskStatus> = {
   [TaskStatus.Todo]: TaskStatus.Doing,
@@ -145,26 +146,11 @@ export function TasksPanel({ order, assignees }: { order: OrderDetail; assignees
         </ul>
       )}
 
-      <Dialog open={open} onOpenChange={(next) => !busy && setOpen(next)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <ListTodo className="size-5 text-muted-foreground" aria-hidden="true" />
-              Nova tarefa
-            </DialogTitle>
-            <DialogDescription>
-              Anote o que precisa acontecer nesta encomenda. Responsável e prazo são opcionais.
-            </DialogDescription>
-          </DialogHeader>
-          <form
-            id="task-form"
-            className="space-y-3"
-            onSubmit={(event) => {
+      <FormDialog open={open} onOpenChange={(next) => { if (!next) setOpen(false); }} icon={ListTodo} title="Nova tarefa" description="Anote o que precisa acontecer nesta encomenda. Responsável e prazo são opcionais." busy={busy} submitLabel="Adicionar tarefa" submitIcon={Plus} form={{ onSubmit: (event) => {
               event.preventDefault();
               void add();
-            }}
-          >
-            <div className="space-y-1.5">
+            } }} bodyClassName="space-y-3">
+<div className="space-y-1.5">
               <Label htmlFor="task-title">Tarefa</Label>
               <Input
                 id="task-title"
@@ -193,19 +179,7 @@ export function TasksPanel({ order, assignees }: { order: OrderDetail; assignees
             </div>
             <DatePickerField id="task-due" label="Prazo" value={due} onChange={setDue} clearable />
             <FormError message={error} />
-          </form>
-          <DialogFooter>
-            <Button type="button" variant="outline" disabled={busy} onClick={() => setOpen(false)}>
-              <ArrowLeft aria-hidden="true" />
-              Voltar
-            </Button>
-            <Button type="submit" form="task-form" loading={busy}>
-              <Plus aria-hidden="true" />
-              Adicionar tarefa
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+</FormDialog>
     </SectionCard>
   );
 }

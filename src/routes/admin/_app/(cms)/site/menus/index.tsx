@@ -25,6 +25,7 @@ import { adminHead } from "@/lib/shared/auth/head";
 import { createSiteMenu, deleteSiteMenu, listSiteMenus } from "@/lib/cms/menus/menus.functions";
 import type { SiteMenu } from "@/lib/shared/content/types";
 import { SectionCard } from "@/components/shared/admin/section-card";
+import { FormDialog } from "@/components/shared/admin/form-dialog";
 
 export const Route = createFileRoute("/admin/_app/(cms)/site/menus/")({
   head: adminHead("Menus do site"),
@@ -135,26 +136,11 @@ function MenusPage() {
         </ul>
       )}
 
-      <Dialog open={creating} onOpenChange={(open) => !busy && setCreating(open)}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <ListTree className="size-5 text-muted-foreground" aria-hidden="true" />
-              Novo menu
-            </DialogTitle>
-            <DialogDescription>
-              O nome só serve para a equipa o encontrar («Menu principal», «Institucional»…).
-            </DialogDescription>
-          </DialogHeader>
-          <form
-            className="space-y-4"
-            noValidate
-            onSubmit={(event) => {
+      <FormDialog open={creating} onOpenChange={(next) => { if (!next) setCreating(false); }} icon={ListTree} title="Novo menu" description="O nome só serve para a equipa o encontrar («Menu principal», «Institucional»…)." size="sm:max-w-md" busy={busy} submitLabel="Criar menu" submitIcon={Plus} submitDisabled={busy || !name.trim()} cancelIcon={X} cancelLabel="Cancelar" form={{ onSubmit: (event) => {
               event.preventDefault();
               void create();
-            }}
-          >
-            <TextField
+            }, noValidate: true }}>
+<TextField
               id="new-menu-name"
               label="Nome do menu"
               required
@@ -163,24 +149,7 @@ function MenusPage() {
               maxLength={80}
               disabled={busy}
             />
-            <DialogFooter>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={busy}
-                onClick={() => setCreating(false)}
-              >
-                <X aria-hidden="true" />
-                Cancelar
-              </Button>
-              <Button type="submit" disabled={busy || !name.trim()} loading={busy}>
-                <Plus aria-hidden="true" />
-                Criar menu
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
+</FormDialog>
 
       <ConfirmDialog
         open={removing !== null}
