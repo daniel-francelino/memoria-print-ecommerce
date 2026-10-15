@@ -10,7 +10,6 @@ import {
   HardDrive,
   Layers,
   Link2,
-  type LucideIcon,
   Ruler,
   Trash2,
 } from "lucide-react";

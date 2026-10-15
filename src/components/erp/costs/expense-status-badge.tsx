@@ -7,7 +7,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import { Badge } from "@/components/shared/ui/badge";
 import {
   expenseStatusLabels,
   settlementLabels,

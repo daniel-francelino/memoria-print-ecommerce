@@ -22,7 +22,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/shared/ui/dropdown-menu";
-import { can } from "@/lib/shared/auth/actions";
 import { componentDef } from "@/lib/shared/content/blocks";
 import type { PlacedBlock } from "@/lib/shared/content/types";
 import { cn } from "@/lib/shared/utils";

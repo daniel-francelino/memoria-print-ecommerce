@@ -1,6 +1,5 @@
 import { Globe, Handshake, Instagram, Store, Tag, type LucideIcon } from "lucide-react";
 
-import { Badge } from "@/components/shared/ui/badge";
 import { StatusBadge, type StatusTone } from "@/components/shared/admin/status-badge";
 
 type Style = { icon: LucideIcon; tone: StatusTone };

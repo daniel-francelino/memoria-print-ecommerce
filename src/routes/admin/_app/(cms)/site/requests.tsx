@@ -23,7 +23,6 @@ import { PageHeader } from "@/components/shared/admin/page-header";
 import { ListToolbar } from "@/components/shared/admin/list-content";
 import { RecordCell } from "@/components/shared/admin/record-cell";
 import { SearchableEmptyState } from "@/components/shared/admin/searchable-empty-state";
-import { Badge } from "@/components/shared/ui/badge";
 import { Button } from "@/components/shared/ui/button";
 import {
   Sheet,
@@ -56,7 +55,6 @@ import {
   type RequestStatus,
   type SiteCustomRequest,
 } from "@/lib/shared/content/types";
-import { cn } from "@/lib/shared/utils";
 import { StatusBadge as ToneBadge, type StatusTone } from "@/components/shared/admin/status-badge";
 
 type Search = {

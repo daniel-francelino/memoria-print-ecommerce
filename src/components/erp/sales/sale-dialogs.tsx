@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Ban, Undo2, X } from "lucide-react";
+import { Undo2, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 

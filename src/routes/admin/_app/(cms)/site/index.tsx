@@ -21,7 +21,6 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { EmptyState } from "@/components/shared/admin/empty-state";
 import { LoaderError } from "@/components/cms/common/loader-error";
 import { PageHeader } from "@/components/shared/admin/page-header";
 import { PageSkeleton } from "@/components/shared/admin/skeletons";

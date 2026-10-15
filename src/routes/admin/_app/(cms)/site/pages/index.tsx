@@ -1,13 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-  CircleAlert,
-  CircleCheck,
-  ExternalLink,
-  FilePlus2,
-  FileText,
-  Lock,
-  Pencil,
-} from "lucide-react";
+import { CircleCheck, ExternalLink, FilePlus2, FileText, Lock, Pencil } from "lucide-react";
 
 import { EmptyState } from "@/components/shared/admin/empty-state";
 import { WarningTip } from "@/components/shared/admin/warning-tip";

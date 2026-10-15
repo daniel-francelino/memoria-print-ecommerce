@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 
 import { cn } from "@/lib/shared/utils";
-import { PortalStep, portalPhases, type PortalPhaseKey } from "@/lib/erp/orders/portal-types";
+import { portalPhases, type PortalPhaseKey } from "@/lib/erp/orders/portal-types";
 
 /** Icon of each phase of the progress line, so the steps can be told apart at a glance. */
 const phaseIcons = (pickup: boolean): Record<PortalPhaseKey, LucideIcon> => ({

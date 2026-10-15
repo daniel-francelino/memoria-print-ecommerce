@@ -184,7 +184,7 @@ export default tseslint.config(
       "no-var": "error",
       "prefer-const": "error",
       "object-shorthand": ["error", "always"],
-      "no-duplicate-imports": "error",
+      "no-duplicate-imports": ["error", { allowSeparateTypeImports: true }],
       "no-else-return": ["error", { allowElseIf: false }],
       "no-nested-ternary": "off",
       "no-throw-literal": "error",

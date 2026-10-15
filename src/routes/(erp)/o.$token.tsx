@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { ClipboardList, MessageCircle, Package, Truck, TriangleAlert, Wallet } from "lucide-react";
+import { ClipboardList, MessageCircle, Package, Truck, Wallet } from "lucide-react";
 import { useRef, useState } from "react";
 
 import logoMemoria from "@/assets/shared/logo-memoria-transparent.png";
@@ -18,7 +18,7 @@ import { Button } from "@/components/shared/ui/button";
 import { Skeleton } from "@/components/shared/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/shared/ui/tabs";
 import { whatsappUrl } from "@/lib/shared/contact";
-import { formatDate, formatDateTime, formatMoney } from "@/lib/shared/format";
+import { formatDate, formatMoney } from "@/lib/shared/format";
 import { openOrderPortal } from "@/lib/erp/orders/portal.functions";
 import {
   phaseOfStep,

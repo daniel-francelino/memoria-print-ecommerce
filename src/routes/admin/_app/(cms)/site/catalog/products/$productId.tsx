@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CircleAlert, CircleCheck, Database, ExternalLink, Eye, Globe } from "lucide-react";
+import { Database, ExternalLink, Eye, Globe } from "lucide-react";
 import { useState } from "react";
 
 import { EmptyState } from "@/components/shared/admin/empty-state";

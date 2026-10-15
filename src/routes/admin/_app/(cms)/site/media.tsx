@@ -21,7 +21,6 @@ import { RecordCell } from "@/components/shared/admin/record-cell";
 import { SearchableEmptyState } from "@/components/shared/admin/searchable-empty-state";
 import { PublishButton } from "@/components/cms/publishing/publish-dialog";
 import { StatusBadge } from "@/components/shared/admin/status-badge";
-import { Button } from "@/components/shared/ui/button";
 import { useDebouncedValue } from "@/hooks/shared/use-debounced-value";
 import { useServerAction } from "@/hooks/shared/use-server-action";
 import { can } from "@/lib/shared/auth/actions";
@@ -29,7 +28,6 @@ import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { formatDateTime } from "@/lib/shared/format";
 import { listTableProps } from "@/lib/shared/list-table";
-import { cn } from "@/lib/shared/utils";
 import { listSiteMedia, revokeSiteMedia } from "@/lib/cms/media/media.functions";
 import type { SiteMediaItem } from "@/lib/shared/content/types";
 

@@ -21,25 +21,6 @@ import { supplierFormSchema } from "@/lib/erp/purchases/schemas";
 import { saveSupplier } from "@/lib/erp/purchases/suppliers.functions";
 import { supplierKindLabels, type Supplier, type SupplierKind } from "@/lib/erp/purchases/types";
 
-/** Title of a block of the form: an icon, the name and, when it helps, a tooltip. */
-function Legend({
-  icon: Icon,
-  tip,
-  children,
-}: {
-  icon: LucideIcon;
-  tip?: { label: string; content: ReactNode };
-  children: ReactNode;
-}) {
-  return (
-    <legend className="flex items-center gap-2 text-sm font-medium text-foreground">
-      <Icon className="size-4 text-argila" aria-hidden="true" />
-      {children}
-      {tip ? <InfoTip label={tip.label}>{tip.content}</InfoTip> : null}
-    </legend>
-  );
-}
-
 const numberOrUndefined = (text: string) => (text.trim() === "" ? undefined : Number(text.trim()));
 
 /** Supplier record: contacts and the usual conditions. Only the name is required. */

@@ -2,7 +2,6 @@ import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-quer
 import { Link, createFileRoute, useRouter, useRouterState } from "@tanstack/react-router";
 import {
   ArrowDownToLine,
-  ArrowLeft,
   ArrowLeftRight,
   Boxes,
   History as HistoryIcon,
@@ -16,7 +15,6 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { EmptyState } from "@/components/shared/admin/empty-state";
-import { TextAreaField } from "@/components/shared/admin/form-fields";
 import { ListFilters } from "@/components/shared/admin/list-filters";
 import { PageHeader } from "@/components/shared/admin/page-header";
 import { PaginationBar } from "@/components/shared/admin/pagination-bar";
@@ -31,23 +29,6 @@ import { StockAvailabilityBadge } from "@/components/erp/stock/stock-availabilit
 import { Button } from "@/components/shared/ui/button";
 import { DateRangePicker } from "@/components/shared/ui/date-range-picker";
 import { Input } from "@/components/shared/ui/input";
-import { Label } from "@/components/shared/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/shared/ui/select";
-import { Textarea } from "@/components/shared/ui/textarea";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/shared/ui/dialog";
 import { useDebouncedValue } from "@/hooks/shared/use-debounced-value";
 import { useStockHasMovements } from "@/hooks/erp/stock/use-stock-has-movements";
 import { useVariantThumbs } from "@/hooks/erp/catalog/use-thumbs";

@@ -9,7 +9,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/shared/ui/tooltip";
-import { formatMoney, parseEurosToCents } from "@/lib/shared/format";
+import { parseEurosToCents } from "@/lib/shared/format";
 import { paymentMethodLabels, PaymentMethod } from "@/lib/erp/payments/types";
 
 /** The most payment lines one sale can be split into. */
@@ -112,13 +112,6 @@ export function PaymentLinesEditor({
       {lines.map((line, index) => {
         const amount = parseEurosToCents(line.amount);
         const tendered = parseEurosToCents(line.tendered);
-        const change =
-          line.method === PaymentMethod.Cash &&
-          typeof amount === "number" &&
-          typeof tendered === "number" &&
-          tendered > amount
-            ? tendered - amount
-            : 0;
         return (
           <div key={line.key} className="relative space-y-3 rounded-xl border border-border p-3">
             <div className="grid gap-3 sm:grid-cols-2">

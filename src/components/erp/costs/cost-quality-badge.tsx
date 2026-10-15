@@ -1,6 +1,5 @@
 import { CircleCheck, CircleDashed, CircleDot, type LucideIcon } from "lucide-react";
 
-import { Badge } from "@/components/shared/ui/badge";
 import { costQualityLabels } from "@/lib/erp/sales/types";
 import { StatusBadge, type StatusTone } from "@/components/shared/admin/status-badge";
 

@@ -8,7 +8,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import { Badge } from "@/components/shared/ui/badge";
 import { StockStatus, availabilityLabel, type StockItem } from "@/lib/erp/stock/types";
 import { StatusBadge, type StatusTone } from "@/components/shared/admin/status-badge";
 

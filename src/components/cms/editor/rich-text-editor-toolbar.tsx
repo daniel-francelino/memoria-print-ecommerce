@@ -1,4 +1,3 @@
-import Link from "@tiptap/extension-link";
 import { useEditorState, type Editor } from "@tiptap/react";
 import {
   AlignCenter,
@@ -32,7 +31,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/shared/ui/dropdown-menu";
-import { can } from "@/lib/shared/auth/actions";
 import { RICH_ACCENTS, RICH_TEXT_COLORS, type RichAccent } from "@/lib/shared/content/richtext";
 import { cn } from "@/lib/shared/utils";
 

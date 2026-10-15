@@ -9,7 +9,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import { Badge } from "@/components/shared/ui/badge";
 import { orderStatusLabels, OrderStatus } from "@/lib/erp/orders/types";
 import { StatusBadge, type StatusTone } from "@/components/shared/admin/status-badge";
 

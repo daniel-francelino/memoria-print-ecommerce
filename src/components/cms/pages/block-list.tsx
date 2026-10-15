@@ -31,7 +31,6 @@ import {
   DialogTitle,
 } from "@/components/shared/ui/dialog";
 import { useServerAction } from "@/hooks/shared/use-server-action";
-import { can } from "@/lib/shared/auth/actions";
 import { componentDef } from "@/lib/shared/content/blocks";
 import { moveId } from "@/lib/cms/common/order";
 import {

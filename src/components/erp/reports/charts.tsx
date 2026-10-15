@@ -38,8 +38,6 @@ export const SERIES = {
 const axisMoney = (cents: number) => `${formatCompact(cents / 100)} €`;
 export const formatCount = (value: number) => formatNumber(value, 0);
 
-type Row = Record<string, string | number | null | undefined>;
-
 /** The tooltip of every chart: the value leads, the series name follows, a short line keys the colour. */
 function Tip({
   active,

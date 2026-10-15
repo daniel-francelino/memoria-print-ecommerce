@@ -1,6 +1,5 @@
 import { Ban, CircleCheck, Clock, Gauge, Trash2, type LucideIcon } from "lucide-react";
 
-import { Badge } from "@/components/shared/ui/badge";
 import { shareStateLabels, ShareState } from "@/lib/shared/media/sharing-types";
 import { StatusBadge, type StatusTone } from "@/components/shared/admin/status-badge";
 

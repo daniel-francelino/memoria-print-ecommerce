@@ -7,7 +7,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import { Badge } from "@/components/shared/ui/badge";
 import { StatusBadge, type StatusTone } from "@/components/shared/admin/status-badge";
 
 /** Up to this many units the stock is low; up to `ENOUGH` it is fine; above it, plenty. */

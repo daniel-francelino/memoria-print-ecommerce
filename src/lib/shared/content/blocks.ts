@@ -8,7 +8,6 @@ import {
   docLinks,
   docText,
   emptyRich,
-  type RichDoc,
   type RichTranslatable,
 } from "./richtext";
 import {

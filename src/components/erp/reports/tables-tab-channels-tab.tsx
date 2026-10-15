@@ -1,6 +1,5 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { DataTable, type DataTableColumn } from "@/components/shared/admin/data-table";
-import { can } from "@/lib/shared/auth/actions";
 import { formatMoney, formatNumber } from "@/lib/shared/format";
 import { getChannels } from "@/lib/erp/reports/reports.functions";
 import type { ChannelRow, ReportFilters } from "@/lib/erp/reports/types";

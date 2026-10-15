@@ -7,7 +7,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import { Badge } from "@/components/shared/ui/badge";
 import { receivableStatusLabels, ReceivableStatus } from "@/lib/erp/payments/types";
 import { StatusBadge, type StatusTone } from "@/components/shared/admin/status-badge";
 

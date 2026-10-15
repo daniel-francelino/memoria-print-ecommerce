@@ -8,7 +8,7 @@ import { Label } from "@/components/shared/ui/label";
 import { Skeleton } from "@/components/shared/ui/skeleton";
 import { LINK_KINDS, emptyLink, type Link, type LinkKind } from "@/lib/shared/content/link";
 import { getLinkTargets, type LinkTargets } from "@/lib/cms/publishing/render.functions";
-import { emptyTranslatable, type Language, type Translatable } from "@/lib/shared/content/types";
+import { emptyTranslatable, type Language } from "@/lib/shared/content/types";
 
 import { TranslatableField } from "@/components/cms/editor/translatable-field";
 

@@ -1,13 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import {
-  ChevronRight,
-  Download,
-  ExternalLink,
-  Folder,
-  LockKeyhole,
-  TriangleAlert,
-} from "lucide-react";
+import { ChevronRight, Download, ExternalLink, Folder, LockKeyhole } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
 
 import { PasswordField } from "@/components/shared/admin/auth-shell";

@@ -1,6 +1,5 @@
 import { Globe, Package, PenLine, Printer, Shirt, Tag, type LucideIcon } from "lucide-react";
 
-import { Badge } from "@/components/shared/ui/badge";
 import { supplierKindLabels, SupplierKind } from "@/lib/erp/purchases/types";
 import { StatusBadge, type StatusTone } from "@/components/shared/admin/status-badge";
 
