@@ -45,6 +45,7 @@ import { listPosSessionSales, listPosSessions } from "@/lib/pdv/sell/pos.functio
 import { sessionCode, type PosSale } from "@/lib/pdv/sell/types";
 import { getSale } from "@/lib/erp/sales/sales.functions";
 import { SaleStatus } from "@/lib/erp/sales/types";
+import { FormDialog } from "@/components/shared/admin/form-dialog";
 
 export const Route = createFileRoute("/admin/_app/(pdv)/pos/sales")({
   head: adminHead("Últimas vendas"),
@@ -314,63 +315,56 @@ function RefundDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={(next) => !busy && !next && onClose()}>
-      <DialogContent className="max-w-md">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 heading-card">
-            <Undo2 className="size-5 text-muted-foreground" aria-hidden="true" />
-            Reembolsar {sale?.number}
-          </DialogTitle>
-          <DialogDescription>
-            Em dinheiro, o valor sai da caixa e reduz o dinheiro esperado no fecho.
-          </DialogDescription>
-        </DialogHeader>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <MoneyField
-            id="refund-amount"
-            label="Valor "
-            required
-            value={amount}
-            onValueChange={setAmount}
-            disabled={busy}
-          />
-          <div className="space-y-1.5">
-            <Label htmlFor="refund-method">Meio</Label>
-            <Select value={method} onValueChange={(value) => setMethod(value as PaymentMethod)}>
-              <SelectTrigger id="refund-method">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {(Object.keys(paymentMethodLabels) as PaymentMethod[]).map((key) => (
-                  <SelectItem key={key} value={key}>
-                    {paymentMethodLabels[key]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
+    <FormDialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      icon={Undo2}
+      title={<>Reembolsar {sale?.number}</>}
+      description="Em dinheiro, o valor sai da caixa e reduz o dinheiro esperado no fecho."
+      size="max-w-md"
+      busy={busy}
+      submitLabel="Reembolsar"
+      submitIcon={Undo2}
+      onSubmit={() => void submit()}
+    >
+      <div className="grid gap-3 sm:grid-cols-2">
+        <MoneyField
+          id="refund-amount"
+          label="Valor "
+          required
+          value={amount}
+          onValueChange={setAmount}
+          disabled={busy}
+        />
         <div className="space-y-1.5">
-          <Label htmlFor="refund-reason">Motivo</Label>
-          <Textarea
-            id="refund-reason"
-            rows={2}
-            maxLength={300}
-            value={reason}
-            onChange={(event) => setReason(event.target.value)}
-          />
+          <Label htmlFor="refund-method">Meio</Label>
+          <Select value={method} onValueChange={(value) => setMethod(value as PaymentMethod)}>
+            <SelectTrigger id="refund-method">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {(Object.keys(paymentMethodLabels) as PaymentMethod[]).map((key) => (
+                <SelectItem key={key} value={key}>
+                  {paymentMethodLabels[key]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
-        <FormError message={error} />
-        <DialogFooter>
-          <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
-            <ArrowLeft aria-hidden="true" /> Voltar{" "}
-          </Button>
-          <Button type="button" loading={busy} onClick={() => void submit()}>
-            <Undo2 aria-hidden="true" />
-            Reembolsar
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+      </div>
+      <div className="space-y-1.5">
+        <Label htmlFor="refund-reason">Motivo</Label>
+        <Textarea
+          id="refund-reason"
+          rows={2}
+          maxLength={300}
+          value={reason}
+          onChange={(event) => setReason(event.target.value)}
+        />
+      </div>
+      <FormError message={error} />
+    </FormDialog>
   );
 }

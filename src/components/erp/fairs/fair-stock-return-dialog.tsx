@@ -17,6 +17,7 @@ import { returnFairStock } from "@/lib/erp/fairs/fairs.functions";
 import type { PackingItem } from "@/lib/erp/fairs/types";
 
 import { parseQty, qty } from "./fair-stock-shared";
+import { FormDialog } from "@/components/shared/admin/form-dialog";
 
 type Entry = { returned: string; lost: string };
 
@@ -91,69 +92,55 @@ export function FairStockReturnDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={(next) => !busy && !saving && onOpenChange(next)}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Undo2 className="size-5 text-muted-foreground" aria-hidden="true" />
-            Regresso e perdas
-          </DialogTitle>
-          <DialogDescription>
-            O regresso à loja liberta a reserva (sem nova entrada). Perdas e danos saem do estoque e
-            consomem a reserva.
-          </DialogDescription>
-        </DialogHeader>
-        <div className="space-y-2">
-          {items.map((item) => (
-            <div
-              key={item.id}
-              className="grid grid-cols-[1fr_5rem_5rem] items-center gap-2 text-sm"
-            >
-              <span>
-                {item.name} (na banca {qty(item.atFair)})
-              </span>
-              <NumberField
-                id={`return-${item.id}`}
-                ariaLabel={`Regresso de ${item.name}`}
-                placeholder="Regresso"
-                value={entries[item.id]?.returned ?? ""}
-                onValueChange={(value) => setEntry(item.id, { returned: value })}
-              />
-              <NumberField
-                id={`loss-${item.id}`}
-                ariaLabel={`Perdas de ${item.name}`}
-                placeholder="Perdas"
-                value={entries[item.id]?.lost ?? ""}
-                onValueChange={(value) => setEntry(item.id, { lost: value })}
-              />
-            </div>
-          ))}
-          <TextAreaField
-            id="ret-note"
-            label="Nota (danos, diferenças…)"
-            rows={2}
-            maxLength={300}
-            value={note}
-            onValueChange={setNote}
-          />
-          <FormError message={error} />
-        </div>
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={busy || saving}
-            onClick={() => onOpenChange(false)}
-          >
-            <X aria-hidden="true" />
-            Cancelar
-          </Button>
-          <Button type="button" disabled={busy} loading={saving} onClick={() => void register()}>
-            <Undo2 aria-hidden="true" />
-            Registrar
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <FormDialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onOpenChange(false);
+      }}
+      icon={Undo2}
+      title="Regresso e perdas"
+      description="O regresso à loja liberta a reserva (sem nova entrada). Perdas e danos saem do estoque e consomem a reserva."
+      size="max-h-[90vh] overflow-y-auto"
+      busy={saving}
+      submitLabel="Registrar"
+      submitIcon={Undo2}
+      submitDisabled={busy}
+      cancelIcon={X}
+      cancelLabel="Cancelar"
+      onSubmit={() => void register()}
+    >
+      <div className="space-y-2">
+        {items.map((item) => (
+          <div key={item.id} className="grid grid-cols-[1fr_5rem_5rem] items-center gap-2 text-sm">
+            <span>
+              {item.name} (na banca {qty(item.atFair)})
+            </span>
+            <NumberField
+              id={`return-${item.id}`}
+              ariaLabel={`Regresso de ${item.name}`}
+              placeholder="Regresso"
+              value={entries[item.id]?.returned ?? ""}
+              onValueChange={(value) => setEntry(item.id, { returned: value })}
+            />
+            <NumberField
+              id={`loss-${item.id}`}
+              ariaLabel={`Perdas de ${item.name}`}
+              placeholder="Perdas"
+              value={entries[item.id]?.lost ?? ""}
+              onValueChange={(value) => setEntry(item.id, { lost: value })}
+            />
+          </div>
+        ))}
+        <TextAreaField
+          id="ret-note"
+          label="Nota (danos, diferenças…)"
+          rows={2}
+          maxLength={300}
+          value={note}
+          onValueChange={setNote}
+        />
+        <FormError message={error} />
+      </div>
+    </FormDialog>
   );
 }

@@ -3,7 +3,14 @@ import { useState } from "react";
 import { EmptyState } from "@/components/shared/admin/empty-state";
 import { NumberField, TextField } from "@/components/shared/admin/form-fields";
 import { Button } from "@/components/shared/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/shared/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/shared/ui/dialog";
 import { can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { deleteFairBudgetItem, saveFairBudgetItem } from "@/lib/erp/fairs/fairs.functions";
@@ -11,6 +18,7 @@ import { budgetSchema } from "@/lib/erp/fairs/schemas";
 import { type FairDetail } from "@/lib/erp/fairs/types";
 import { formatMoney, parseEurosToCents } from "@/lib/shared/format";
 import { AddButton, RemoveButton, Section, useRun } from "./fair-panels-shared";
+import { FormDialog } from "@/components/shared/admin/form-dialog";
 
 /** Planned costs: no financial effect. Empty amount means unknown, which is different from zero. */
 export function FairBudget({ fair }: { fair: FairDetail }) {
@@ -108,64 +116,52 @@ export function FairBudget({ fair }: { fair: FairDetail }) {
         Total conhecido: <strong>{formatMoney(known)}</strong>
         {unknown > 0 ? ` (+ ${unknown} por apurar)` : ""}
       </p>
-      <Dialog open={adding} onOpenChange={(next) => !busy && setAdding(next)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Wallet className="size-5 text-muted-foreground" aria-hidden="true" />
-              Novo custo previsto
-            </DialogTitle>
-            <DialogDescription>
-              Sem efeito financeiro: deixe o valor vazio se ainda não souber quanto vai custar.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <TextField
-                id="bud-cat"
-                label="Categoria"
-                maxLength={80}
-                placeholder="Ex.: Inscrição"
-                value={category}
-                onValueChange={setCategory}
-                disabled={busy}
-              />
-              <NumberField
-                id="bud-amount"
-                label="Valor "
-                placeholder="Por apurar"
-                value={amount}
-                onValueChange={setAmount}
-                disabled={busy}
-              />
-            </div>
+      <FormDialog
+        open={adding}
+        onOpenChange={(next) => {
+          if (!next) setAdding(false);
+        }}
+        icon={Wallet}
+        title="Novo custo previsto"
+        description="Sem efeito financeiro: deixe o valor vazio se ainda não souber quanto vai custar."
+        busy={busy}
+        submitLabel="Adicionar"
+        submitIcon={Plus}
+        cancelIcon={X}
+        cancelLabel="Cancelar"
+        onSubmit={() => void add()}
+      >
+        <div className="space-y-4">
+          <div className="grid gap-4 sm:grid-cols-2">
             <TextField
-              id="bud-desc"
-              label="Descrição"
-              maxLength={200}
-              value={description}
-              onValueChange={setDescription}
+              id="bud-cat"
+              label="Categoria"
+              maxLength={80}
+              placeholder="Ex.: Inscrição"
+              value={category}
+              onValueChange={setCategory}
               disabled={busy}
             />
-            {error ? <p className="text-xs text-destructive">{error}</p> : null}
-          </div>
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
+            <NumberField
+              id="bud-amount"
+              label="Valor "
+              placeholder="Por apurar"
+              value={amount}
+              onValueChange={setAmount}
               disabled={busy}
-              onClick={() => setAdding(false)}
-            >
-              <X aria-hidden="true" />
-              Cancelar
-            </Button>
-            <Button type="button" disabled={busy} onClick={() => void add()}>
-              <Plus aria-hidden="true" />
-              Adicionar
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+            />
+          </div>
+          <TextField
+            id="bud-desc"
+            label="Descrição"
+            maxLength={200}
+            value={description}
+            onValueChange={setDescription}
+            disabled={busy}
+          />
+          {error ? <p className="text-xs text-destructive">{error}</p> : null}
+        </div>
+      </FormDialog>
     </Section>
   );
 }

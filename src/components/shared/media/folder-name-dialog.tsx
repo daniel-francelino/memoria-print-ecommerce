@@ -15,6 +15,7 @@ import { Input } from "@/components/shared/ui/input";
 import { Label } from "@/components/shared/ui/label";
 import { createMediaFolder, renameMediaFolder } from "@/lib/shared/media/media.functions";
 import type { MediaFolder } from "@/lib/shared/media/types";
+import { FormDialog } from "@/components/shared/admin/form-dialog";
 
 export type FolderDialogState = { mode: "create" | "rename"; folder?: MediaFolder } | null;
 
@@ -68,51 +69,47 @@ export function FolderNameDialog({
   }
 
   return (
-    <Dialog open={state !== null} onOpenChange={(open) => !busy && !open && onClose()}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Folder className="size-5 text-muted-foreground" aria-hidden="true" />
-            {state?.mode === "rename" ? "Renomear pasta" : "Nova pasta"}
-          </DialogTitle>
-          <DialogDescription>
-            {state?.mode === "create"
-              ? parent
-                ? `Fica dentro de «${parent.name}».${exposed ? " Esta pasta tem uma link de compartilhamento ativa, por isso a nova pasta também ficará acessível a quem a tiver." : ""}`
-                : "Fica na raiz da biblioteca."
-              : "Os arquivos e as utilizações não mudam."}
-          </DialogDescription>
-        </DialogHeader>
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            void submit();
-          }}
-          className="space-y-1.5"
-        >
-          <Label htmlFor="folder-name">Nome</Label>
-          <Input
-            id="folder-name"
-            autoFocus
-            maxLength={60}
-            value={name}
-            aria-invalid={error ? true : undefined}
-            onChange={(event) => setName(event.target.value)}
-          />
-          <p className={error ? "text-xs text-destructive" : "text-xs text-muted-foreground"}>
-            {error ?? `${name.length}/60 caracteres`}
-          </p>
-        </form>
-        <DialogFooter>
-          <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
-            <ArrowLeft aria-hidden="true" /> Voltar{" "}
-          </Button>
-          <Button type="button" loading={busy} onClick={() => void submit()}>
-            <Save aria-hidden="true" />
-            Salvar
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <FormDialog
+      open={state !== null}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      icon={Folder}
+      title={state?.mode === "rename" ? "Renomear pasta" : "Nova pasta"}
+      description={
+        <>
+          {state?.mode === "create"
+            ? parent
+              ? `Fica dentro de «${parent.name}».${exposed ? " Esta pasta tem uma link de compartilhamento ativa, por isso a nova pasta também ficará acessível a quem a tiver." : ""}`
+              : "Fica na raiz da biblioteca."
+            : "Os arquivos e as utilizações não mudam."}
+        </>
+      }
+      busy={busy}
+      submitLabel="Salvar"
+      submitIcon={Save}
+      onSubmit={() => void submit()}
+    >
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          void submit();
+        }}
+        className="space-y-1.5"
+      >
+        <Label htmlFor="folder-name">Nome</Label>
+        <Input
+          id="folder-name"
+          autoFocus
+          maxLength={60}
+          value={name}
+          aria-invalid={error ? true : undefined}
+          onChange={(event) => setName(event.target.value)}
+        />
+        <p className={error ? "text-xs text-destructive" : "text-xs text-muted-foreground"}>
+          {error ?? `${name.length}/60 caracteres`}
+        </p>
+      </form>
+    </FormDialog>
   );
 }

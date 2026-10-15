@@ -35,6 +35,7 @@ import { OgImageField, SearchPreview } from "@/components/cms/seo/seo-parts";
 import { SettingFormCard } from "@/components/cms/settings/setting-form";
 import { TranslatableField } from "@/components/cms/editor/translatable-field";
 import { SectionCard } from "@/components/shared/admin/section-card";
+import { FormDialog } from "@/components/shared/admin/form-dialog";
 
 const metaSchema = savePageSchema.omit({ pageId: true, version: true });
 type Meta = z.infer<typeof metaSchema>;
@@ -409,52 +410,48 @@ function PageActions({ page, active }: { page: SitePage; active: Language[] }) {
         </Button>
       </div>
 
-      <Dialog open={open} onOpenChange={(next) => !busy && setOpen(next)}>
-        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Copy className="size-5 text-muted-foreground" aria-hidden="true" />
-              Duplicar «{page.title.pt}»
-            </DialogTitle>
-            <DialogDescription>Dê à cópia um título e um endereço próprios.</DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4">
-            <TranslatableField
-              id="copy-title"
-              label="Título"
-              required
-              maxLength={80}
-              value={title}
-              onChange={(lang, text) => {
-                setTitle((current) => ({ ...current, [lang]: text }));
-                if (lang === "pt") setSlug((current) => ({ ...current, pt: slugFrom(text) }));
-              }}
-              activeLanguages={active}
-              disabled={busy}
-            />
-            <TextField
-              id="copy-slug"
-              label="Endereço em português"
-              required
-              value={slug.pt}
-              onValueChange={(value) => setSlug((current) => ({ ...current, pt: value }))}
-              maxLength={60}
-              disabled={busy}
-            />
-            {error ? <p className="text-sm text-destructive">{error}</p> : null}
-          </div>
-          <DialogFooter>
-            <Button type="button" variant="outline" disabled={busy} onClick={() => setOpen(false)}>
-              <X aria-hidden="true" />
-              Cancelar
-            </Button>
-            <Button type="button" loading={busy} onClick={() => void duplicate()}>
-              <Copy aria-hidden="true" />
-              Duplicar
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <FormDialog
+        open={open}
+        onOpenChange={(next) => {
+          if (!next) setOpen(false);
+        }}
+        icon={Copy}
+        title={<>Duplicar «{page.title.pt}»</>}
+        description="Dê à cópia um título e um endereço próprios."
+        size="max-h-[90dvh] overflow-y-auto sm:max-w-lg"
+        busy={busy}
+        submitLabel="Duplicar"
+        submitIcon={Copy}
+        cancelIcon={X}
+        cancelLabel="Cancelar"
+        onSubmit={() => void duplicate()}
+      >
+        <div className="space-y-4">
+          <TranslatableField
+            id="copy-title"
+            label="Título"
+            required
+            maxLength={80}
+            value={title}
+            onChange={(lang, text) => {
+              setTitle((current) => ({ ...current, [lang]: text }));
+              if (lang === "pt") setSlug((current) => ({ ...current, pt: slugFrom(text) }));
+            }}
+            activeLanguages={active}
+            disabled={busy}
+          />
+          <TextField
+            id="copy-slug"
+            label="Endereço em português"
+            required
+            value={slug.pt}
+            onValueChange={(value) => setSlug((current) => ({ ...current, pt: value }))}
+            maxLength={60}
+            disabled={busy}
+          />
+          {error ? <p className="text-sm text-destructive">{error}</p> : null}
+        </div>
+      </FormDialog>
 
       <ConfirmDialog
         open={confirm}

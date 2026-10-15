@@ -40,6 +40,7 @@ import { createPosOrder } from "@/lib/pdv/sell/pos.functions";
 import { posOrderSchema } from "@/lib/pdv/sell/schemas";
 import type { PosSession } from "@/lib/pdv/sell/types";
 import { Offer } from "@/lib/erp/catalog/types";
+import { FormDialog } from "@/components/shared/admin/form-dialog";
 
 export type OrderCartLine = {
   id: string;
@@ -199,162 +200,153 @@ export function PosOrderDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={(next) => !busy && !next && onClose()}>
-      <DialogContent className="max-w-lg">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 heading-card">
-            <ClipboardList className="size-5 text-muted-foreground" aria-hidden="true" />
-            Criar encomenda
-          </DialogTitle>
-          <DialogDescription>
-            A encomenda fica confirmada e o estoque dos artigos em armazém fica reservado. Nada sai
-            do estoque agora.
-          </DialogDescription>
-        </DialogHeader>
-
-        <ul className="space-y-1 rounded-xl border border-border p-3 text-sm">
-          {lines.map((line) => (
-            <li key={line.id} className="flex justify-between gap-3">
-              <span>
-                {line.quantity}× {line.label}
-              </span>
-              <span className="shrink-0">{line.offer === Offer.Custom ? "Personalizado" : ""}</span>
-            </li>
-          ))}
-          <li className="flex justify-between border-t border-border pt-1 font-medium">
-            <span>Total</span>
-            <span>{formatMoney(total)}</span>
+    <FormDialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      icon={ClipboardList}
+      title="Criar encomenda"
+      description="A encomenda fica confirmada e o estoque dos artigos em armazém fica reservado. Nada sai do estoque agora."
+      size="max-w-lg"
+      busy={busy}
+      submitLabel="Criar encomenda"
+      submitIcon={ClipboardCheck}
+      submitSize="lg"
+      onSubmit={() => void submit()}
+    >
+      <ul className="space-y-1 rounded-xl border border-border p-3 text-sm">
+        {lines.map((line) => (
+          <li key={line.id} className="flex justify-between gap-3">
+            <span>
+              {line.quantity}× {line.label}
+            </span>
+            <span className="shrink-0">{line.offer === Offer.Custom ? "Personalizado" : ""}</span>
           </li>
-        </ul>
+        ))}
+        <li className="flex justify-between border-t border-border pt-1 font-medium">
+          <span>Total</span>
+          <span>{formatMoney(total)}</span>
+        </li>
+      </ul>
 
-        <CustomerPicker value={customer} onChange={setCustomer} disabled={busy} />
+      <CustomerPicker value={customer} onChange={setCustomer} disabled={busy} />
 
-        <DatePickerField
-          id="pos-order-due"
-          label="Prazo prometido"
-          value={dueDate}
-          onChange={setDueDate}
-          disabled={busy}
-          required
-        />
+      <DatePickerField
+        id="pos-order-due"
+        label="Prazo prometido"
+        value={dueDate}
+        onChange={setDueDate}
+        disabled={busy}
+        required
+      />
 
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div className="space-y-1.5">
-            <Label htmlFor="pos-order-responsible">Responsável</Label>
-            <Select value={responsibleId} onValueChange={setResponsibleId}>
-              <SelectTrigger id="pos-order-responsible">
-                <SelectValue placeholder="Escolher" />
-              </SelectTrigger>
-              <SelectContent>
-                {assignees?.ok
-                  ? assignees.assignees.map((person) => (
-                      <SelectItem key={person.id} value={person.id}>
-                        {person.name}
-                      </SelectItem>
-                    ))
-                  : null}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="pos-order-delivery">Entrega</Label>
-            <Select
-              value={delivery}
-              onValueChange={(value) => setDelivery(value as "pickup" | "shipping")}
-            >
-              <SelectTrigger id="pos-order-delivery">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="pickup">Levantamento</SelectItem>
-                <SelectItem value="shipping">Envio</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-
+      <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <Label htmlFor="pos-order-terms">Pagamento do resto</Label>
-          <Select
-            value={terms}
-            onValueChange={(value) => setTerms(value as "on_delivery" | "deferred")}
-          >
-            <SelectTrigger id="pos-order-terms">
-              <SelectValue />
+          <Label htmlFor="pos-order-responsible">Responsável</Label>
+          <Select value={responsibleId} onValueChange={setResponsibleId}>
+            <SelectTrigger id="pos-order-responsible">
+              <SelectValue placeholder="Escolher" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="on_delivery">Na entrega</SelectItem>
-              <SelectItem value="deferred">Diferido</SelectItem>
+              {assignees?.ok
+                ? assignees.assignees.map((person) => (
+                    <SelectItem key={person.id} value={person.id}>
+                      {person.name}
+                    </SelectItem>
+                  ))
+                : null}
             </SelectContent>
           </Select>
         </div>
-
-        {lines
-          .filter((line) => line.offer === Offer.Custom)
-          .map((line) => (
-            <div key={line.id} className="space-y-1.5">
-              <Label htmlFor={`pos-briefing-${line.id}`}>Briefing: {line.label}</Label>
-              <Textarea
-                id={`pos-briefing-${line.id}`}
-                rows={2}
-                maxLength={2000}
-                placeholder="O que o cliente pediu"
-                value={briefings[line.id] ?? ""}
-                onChange={(event) =>
-                  setBriefings((current) => ({ ...current, [line.id]: event.target.value }))
-                }
-              />
-            </div>
-          ))}
-
         <div className="space-y-1.5">
-          <Label htmlFor="pos-order-notes">Notas </Label>
-          <Textarea
-            id="pos-order-notes"
-            rows={2}
-            maxLength={2000}
-            value={notes}
-            onChange={(event) => setNotes(event.target.value)}
-          />
+          <Label htmlFor="pos-order-delivery">Entrega</Label>
+          <Select
+            value={delivery}
+            onValueChange={(value) => setDelivery(value as "pickup" | "shipping")}
+          >
+            <SelectTrigger id="pos-order-delivery">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="pickup">Levantamento</SelectItem>
+              <SelectItem value="shipping">Envio</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
+      </div>
 
-        {canPay ? (
-          deposit.length === 0 ? (
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setDeposit([newLine(centsText(Math.round(total / 2)))])}
-            >
-              Receber sinal agora
+      <div className="space-y-1.5">
+        <Label htmlFor="pos-order-terms">Pagamento do resto</Label>
+        <Select
+          value={terms}
+          onValueChange={(value) => setTerms(value as "on_delivery" | "deferred")}
+        >
+          <SelectTrigger id="pos-order-terms">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="on_delivery">Na entrega</SelectItem>
+            <SelectItem value="deferred">Diferido</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      {lines
+        .filter((line) => line.offer === Offer.Custom)
+        .map((line) => (
+          <div key={line.id} className="space-y-1.5">
+            <Label htmlFor={`pos-briefing-${line.id}`}>Briefing: {line.label}</Label>
+            <Textarea
+              id={`pos-briefing-${line.id}`}
+              rows={2}
+              maxLength={2000}
+              placeholder="O que o cliente pediu"
+              value={briefings[line.id] ?? ""}
+              onChange={(event) =>
+                setBriefings((current) => ({ ...current, [line.id]: event.target.value }))
+              }
+            />
+          </div>
+        ))}
+
+      <div className="space-y-1.5">
+        <Label htmlFor="pos-order-notes">Notas </Label>
+        <Textarea
+          id="pos-order-notes"
+          rows={2}
+          maxLength={2000}
+          value={notes}
+          onChange={(event) => setNotes(event.target.value)}
+        />
+      </div>
+
+      {canPay ? (
+        deposit.length === 0 ? (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setDeposit([newLine(centsText(Math.round(total / 2)))])}
+          >
+            Receber sinal agora
+          </Button>
+        ) : (
+          <div className="space-y-2">
+            <p className="text-sm font-medium text-foreground">Sinal recebido agora</p>
+            <PaymentLinesEditor
+              lines={deposit}
+              onChange={setDeposit}
+              toCollectCents={total}
+              idPrefix="pos-deposit"
+            />
+            <Button type="button" variant="ghost" size="sm" onClick={() => setDeposit([])}>
+              Sem sinal
             </Button>
-          ) : (
-            <div className="space-y-2">
-              <p className="text-sm font-medium text-foreground">Sinal recebido agora</p>
-              <PaymentLinesEditor
-                lines={deposit}
-                onChange={setDeposit}
-                toCollectCents={total}
-                idPrefix="pos-deposit"
-              />
-              <Button type="button" variant="ghost" size="sm" onClick={() => setDeposit([])}>
-                Sem sinal
-              </Button>
-            </div>
-          )
-        ) : null}
+          </div>
+        )
+      ) : null}
 
-        <FormError message={error} />
-
-        <DialogFooter>
-          <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
-            <ArrowLeft aria-hidden="true" /> Voltar{" "}
-          </Button>
-          <Button type="button" size="lg" loading={busy} onClick={() => void submit()}>
-            <ClipboardCheck aria-hidden="true" />
-            Criar encomenda
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+      <FormError message={error} />
+    </FormDialog>
   );
 }

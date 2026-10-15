@@ -17,6 +17,7 @@ import { carryFairStock } from "@/lib/erp/fairs/fairs.functions";
 import type { PackingItem } from "@/lib/erp/fairs/types";
 
 import { parseQty, qty } from "./fair-stock-shared";
+import { FormDialog } from "@/components/shared/admin/form-dialog";
 
 /** Confirms how much of each reserved item was really taken to the stand. */
 export function FairStockCarryDialog({
@@ -77,54 +78,39 @@ export function FairStockCarryDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={(next) => !busy && !saving && onOpenChange(next)}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <PackageCheck className="size-5 text-muted-foreground" aria-hidden="true" />
-            Quantidades levadas
-          </DialogTitle>
-          <DialogDescription>
-            Menos do que o reservado liberta a diferença; mais reserva o adicional (se houver
-            estoque). Só se confirma uma vez por artigo.
-          </DialogDescription>
-        </DialogHeader>
-        <div className="space-y-2">
-          {items.map((item) => (
-            <div
-              key={item.id}
-              className="flex flex-wrap items-center justify-between gap-2 text-sm"
-            >
-              <span>
-                {item.name} (reservado {qty(item.atFair)})
-              </span>
-              <NumberField
-                id={`carry-${item.id}`}
-                ariaLabel={`Quantidade levada de ${item.name}`}
-                className="h-8 pointer-coarse:h-11 w-24"
-                value={carry[item.id] ?? ""}
-                onValueChange={(value) => setCarry((current) => ({ ...current, [item.id]: value }))}
-              />
-            </div>
-          ))}
-          <FormError message={error} />
-        </div>
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={busy || saving}
-            onClick={() => onOpenChange(false)}
-          >
-            <X aria-hidden="true" />
-            Cancelar
-          </Button>
-          <Button type="button" disabled={busy} loading={saving} onClick={() => void confirm()}>
-            <CheckCheck aria-hidden="true" />
-            Confirmar
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <FormDialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onOpenChange(false);
+      }}
+      icon={PackageCheck}
+      title="Quantidades levadas"
+      description="Menos do que o reservado liberta a diferença; mais reserva o adicional (se houver estoque). Só se confirma uma vez por artigo."
+      busy={saving}
+      submitLabel="Confirmar"
+      submitIcon={CheckCheck}
+      submitDisabled={busy}
+      cancelIcon={X}
+      cancelLabel="Cancelar"
+      onSubmit={() => void confirm()}
+    >
+      <div className="space-y-2">
+        {items.map((item) => (
+          <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
+            <span>
+              {item.name} (reservado {qty(item.atFair)})
+            </span>
+            <NumberField
+              id={`carry-${item.id}`}
+              ariaLabel={`Quantidade levada de ${item.name}`}
+              className="h-8 pointer-coarse:h-11 w-24"
+              value={carry[item.id] ?? ""}
+              onValueChange={(value) => setCarry((current) => ({ ...current, [item.id]: value }))}
+            />
+          </div>
+        ))}
+        <FormError message={error} />
+      </div>
+    </FormDialog>
   );
 }

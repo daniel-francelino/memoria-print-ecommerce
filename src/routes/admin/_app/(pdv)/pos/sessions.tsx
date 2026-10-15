@@ -27,6 +27,7 @@ import { adminHead } from "@/lib/shared/auth/head";
 import { formatDateTime, formatMoney } from "@/lib/shared/format";
 import { listPosSessionHistory, reopenPosSession } from "@/lib/pdv/sell/pos.functions";
 import { sessionCode, type PosSession, PosSessionStatus } from "@/lib/pdv/sell/types";
+import { FormDialog } from "@/components/shared/admin/form-dialog";
 
 const PAGE_SIZE = 20;
 
@@ -158,40 +159,32 @@ function SessionsPage() {
         ) : null}
       </div>
 
-      <Dialog open={target !== null} onOpenChange={(open) => !busy && !open && setTarget(null)}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 heading-card">
-              <LockOpen className="size-5 text-muted-foreground" aria-hidden="true" />
-              Reabrir caixa
-            </DialogTitle>
-            <DialogDescription>
-              O fecho é apagado e volta a ser calculado quando a caixa for fechada de novo. A
-              reabertura fica registrada com o motivo.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-1.5">
-            <Label htmlFor="reopen-reason">Motivo</Label>
-            <Textarea
-              id="reopen-reason"
-              rows={3}
-              maxLength={300}
-              value={reason}
-              onChange={(event) => setReason(event.target.value)}
-            />
-          </div>
-          <FormError message={error} />
-          <DialogFooter>
-            <Button type="button" variant="outline" disabled={busy} onClick={() => setTarget(null)}>
-              <ArrowLeft aria-hidden="true" /> Voltar{" "}
-            </Button>
-            <Button type="button" loading={busy} onClick={() => void reopen()}>
-              <LockOpen aria-hidden="true" />
-              Reabrir
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <FormDialog
+        open={target !== null}
+        onOpenChange={(next) => {
+          if (!next) setTarget(null);
+        }}
+        icon={LockOpen}
+        title="Reabrir caixa"
+        description="O fecho é apagado e volta a ser calculado quando a caixa for fechada de novo. A reabertura fica registrada com o motivo."
+        size="max-w-md"
+        busy={busy}
+        submitLabel="Reabrir"
+        submitIcon={LockOpen}
+        onSubmit={() => void reopen()}
+      >
+        <div className="space-y-1.5">
+          <Label htmlFor="reopen-reason">Motivo</Label>
+          <Textarea
+            id="reopen-reason"
+            rows={3}
+            maxLength={300}
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
+          />
+        </div>
+        <FormError message={error} />
+      </FormDialog>
     </div>
   );
 }

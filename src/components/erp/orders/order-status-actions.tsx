@@ -23,6 +23,7 @@ import { formatDate } from "@/lib/shared/format";
 import { confirmOrder, setOrderBlocked, updateOrder } from "@/lib/erp/orders/orders.functions";
 import type { OrderDetail } from "@/lib/erp/orders/types";
 import { OrderStatus } from "@/lib/erp/orders/types";
+import { FormDialog } from "@/components/shared/admin/form-dialog";
 
 /**
  * Header buttons of an order: confirm it, change the due date, block or unblock it and cancel it,
@@ -147,73 +148,49 @@ export function OrderStatusActions({ order }: { order: OrderDetail }) {
         onDone={refresh}
       />
 
-      <Dialog open={blocking} onOpenChange={(next) => !action.busy && setBlocking(next)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Lock className="size-5 text-muted-foreground" aria-hidden="true" />
-              Bloquear {order.number}
-            </DialogTitle>
-            <DialogDescription>Indique o que está impedindo o avanço .</DialogDescription>
-          </DialogHeader>
-          <ReasonField id="block-reason" value={reason} onChange={setReason} error={null} />
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={action.busy}
-              onClick={() => setBlocking(false)}
-            >
-              <ArrowLeft aria-hidden="true" />
-              Voltar
-            </Button>
-            <Button type="button" loading={action.busy} onClick={() => void submitBlock()}>
-              <Lock aria-hidden="true" />
-              Bloquear
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <FormDialog
+        open={blocking}
+        onOpenChange={(next) => {
+          if (!next) setBlocking(false);
+        }}
+        icon={Lock}
+        title={<>Bloquear {order.number}</>}
+        description="Indique o que está impedindo o avanço ."
+        busy={action.busy}
+        submitLabel="Bloquear"
+        submitIcon={Lock}
+        onSubmit={() => void submitBlock()}
+      >
+        <ReasonField id="block-reason" value={reason} onChange={setReason} error={null} />
+      </FormDialog>
 
-      <Dialog open={editing} onOpenChange={(next) => !action.busy && setEditing(next)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <CalendarClock className="size-5 text-muted-foreground" aria-hidden="true" />
-              Alterar prazo
-            </DialogTitle>
-            <DialogDescription>A alteração fica no histórico com o motivo.</DialogDescription>
-          </DialogHeader>
-          <DatePickerField
-            id="due-edit"
-            label="Novo prazo"
-            value={dueDate}
-            onChange={setDueDate}
-            clearable
-            hint={
-              order.dueDate
-                ? `Prazo atual: ${formatDate(order.dueDate)}`
-                : "A encomenda está sem prazo."
-            }
-          />
-          <ReasonField id="due-reason" value={reason} onChange={setReason} error={fieldError} />
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={action.busy}
-              onClick={() => setEditing(false)}
-            >
-              <ArrowLeft aria-hidden="true" />
-              Voltar
-            </Button>
-            <Button type="button" loading={action.busy} onClick={() => void saveDueDate()}>
-              <Save aria-hidden="true" />
-              Salvar
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <FormDialog
+        open={editing}
+        onOpenChange={(next) => {
+          if (!next) setEditing(false);
+        }}
+        icon={CalendarClock}
+        title="Alterar prazo"
+        description="A alteração fica no histórico com o motivo."
+        busy={action.busy}
+        submitLabel="Salvar"
+        submitIcon={Save}
+        onSubmit={() => void saveDueDate()}
+      >
+        <DatePickerField
+          id="due-edit"
+          label="Novo prazo"
+          value={dueDate}
+          onChange={setDueDate}
+          clearable
+          hint={
+            order.dueDate
+              ? `Prazo atual: ${formatDate(order.dueDate)}`
+              : "A encomenda está sem prazo."
+          }
+        />
+        <ReasonField id="due-reason" value={reason} onChange={setReason} error={fieldError} />
+      </FormDialog>
     </>
   );
 }

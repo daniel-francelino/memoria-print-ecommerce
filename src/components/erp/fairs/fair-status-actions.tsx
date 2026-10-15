@@ -41,6 +41,7 @@ import {
 import { duplicateSchema } from "@/lib/erp/fairs/schemas";
 import type { FairDetail } from "@/lib/erp/fairs/types";
 import { FairStatus } from "@/lib/erp/fairs/types";
+import { FormDialog } from "@/components/shared/admin/form-dialog";
 
 /**
  * Header buttons of a fair: move it along (applied, confirmed, held), refuse or cancel it (with a
@@ -216,115 +217,85 @@ export function FairStatusActions({ fair }: { fair: FairDetail }) {
         ]}
       />
 
-      <Dialog
+      <FormDialog
         open={cancelling !== null}
-        onOpenChange={(next) => !action.busy && !next && setCancelling(null)}
+        onOpenChange={(next) => {
+          if (!next) setCancelling(null);
+        }}
+        icon={Ban}
+        title={cancelling === "rejected" ? "Candidatura recusada" : "Cancelar participação"}
+        description={
+          <>
+            {cancelling === "cancelled"
+              ? "As reservas de estoque não usadas são libertadas. Vendas e despesas já registradas não se alteram: uma taxa paga continua registrada e não se presume reembolso."
+              : "O estado fica registrado com o motivo."}
+          </>
+        }
+        busy={action.busy}
+        submitLabel="Confirmar"
+        submitIcon={Ban}
+        destructive
+        onSubmit={() => void confirmClosing()}
       >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Ban className="size-5 text-muted-foreground" aria-hidden="true" />
-              {cancelling === "rejected" ? "Candidatura recusada" : "Cancelar participação"}
-            </DialogTitle>
-            <DialogDescription>
-              {cancelling === "cancelled"
-                ? "As reservas de estoque não usadas são libertadas. Vendas e despesas já registradas não se alteram: uma taxa paga continua registrada e não se presume reembolso."
-                : "O estado fica registrado com o motivo."}
-            </DialogDescription>
-          </DialogHeader>
-          <TextAreaField
-            id="fair-reason"
-            label="Motivo"
-            tip={
-              cancelling === "rejected"
-                ? { label: "Sobre o motivo", content: "Opcional: o que a organização respondeu." }
-                : undefined
-            }
-            rows={3}
-            maxLength={300}
-            value={reason}
-            onValueChange={setReason}
-            disabled={action.busy}
-          />
-          <FormError message={error} />
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={action.busy}
-              onClick={() => setCancelling(null)}
-            >
-              <ArrowLeft aria-hidden="true" />
-              Voltar
-            </Button>
-            <Button
-              type="button"
-              variant="destructive"
-              disabled={action.busy}
-              onClick={() => void confirmClosing()}
-            >
-              <Ban aria-hidden="true" />
-              Confirmar
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        <TextAreaField
+          id="fair-reason"
+          label="Motivo"
+          tip={
+            cancelling === "rejected"
+              ? { label: "Sobre o motivo", content: "Opcional: o que a organização respondeu." }
+              : undefined
+          }
+          rows={3}
+          maxLength={300}
+          value={reason}
+          onValueChange={setReason}
+          disabled={action.busy}
+        />
+        <FormError message={error} />
+      </FormDialog>
 
-      <Dialog open={duplicating} onOpenChange={(next) => !duplicateBusy && setDuplicating(next)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Copy className="size-5 text-muted-foreground" aria-hidden="true" />
-              Duplicar edição
-            </DialogTitle>
-            <DialogDescription>
-              Copia condições, checklist, custos previstos e lista de artigos como rascunho. Não
-              copia vendas, reservas, movimentos nem despesas.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <TextField
-              id="dup-edition"
-              label="Edição"
-              value={edition}
-              onValueChange={setEdition}
-              disabled={duplicateBusy}
-            />
-            <DatePickerField
-              id="dup-start"
-              label="Início"
-              value={starts}
-              onChange={setStarts}
-              required
-              disabled={duplicateBusy}
-            />
-            <DatePickerField
-              id="dup-end"
-              label="Fim"
-              value={ends}
-              onChange={setEnds}
-              required
-              disabled={duplicateBusy}
-            />
-          </div>
-          <FormError message={error} />
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={duplicateBusy}
-              onClick={() => setDuplicating(false)}
-            >
-              <X aria-hidden="true" />
-              Cancelar
-            </Button>
-            <Button type="button" loading={duplicateBusy} onClick={() => void submitDuplicate()}>
-              <Copy aria-hidden="true" />
-              Duplicar
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <FormDialog
+        open={duplicating}
+        onOpenChange={(next) => {
+          if (!next) setDuplicating(false);
+        }}
+        icon={Copy}
+        title="Duplicar edição"
+        description="Copia condições, checklist, custos previstos e lista de artigos como rascunho. Não copia vendas, reservas, movimentos nem despesas."
+        busy={duplicateBusy}
+        submitLabel="Duplicar"
+        submitIcon={Copy}
+        cancelIcon={X}
+        cancelLabel="Cancelar"
+        onSubmit={() => void submitDuplicate()}
+      >
+        <div className="grid gap-3 sm:grid-cols-3">
+          <TextField
+            id="dup-edition"
+            label="Edição"
+            value={edition}
+            onValueChange={setEdition}
+            disabled={duplicateBusy}
+          />
+          <DatePickerField
+            id="dup-start"
+            label="Início"
+            value={starts}
+            onChange={setStarts}
+            required
+            disabled={duplicateBusy}
+          />
+          <DatePickerField
+            id="dup-end"
+            label="Fim"
+            value={ends}
+            onChange={setEnds}
+            required
+            disabled={duplicateBusy}
+          />
+        </div>
+        <FormError message={error} />
+      </FormDialog>
     </>
   );
 }

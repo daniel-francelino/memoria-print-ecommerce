@@ -17,6 +17,7 @@ import { reinforceFairStock } from "@/lib/erp/fairs/fairs.functions";
 import type { PackingItem } from "@/lib/erp/fairs/types";
 
 import { parseQty } from "./fair-stock-shared";
+import { FormDialog } from "@/components/shared/admin/form-dialog";
 
 /** Takes more of an item already carried to the stand. */
 export function FairStockReinforceDialog({
@@ -68,35 +69,26 @@ export function FairStockReinforceDialog({
   }
 
   return (
-    <Dialog open={item !== null} onOpenChange={(next) => !busy && !saving && !next && onClose()}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <PackagePlus className="size-5 text-muted-foreground" aria-hidden="true" />
-            Reforço de estoque
-          </DialogTitle>
-          <DialogDescription>
-            {item?.name}: quantidade adicional levada para a banca (precisa de estoque livre).
-          </DialogDescription>
-        </DialogHeader>
-        <NumberField
-          id="reinforce-qty"
-          label="Quantidade"
-          value={amount}
-          onValueChange={setAmount}
-        />
-        <FormError message={error} />
-        <DialogFooter>
-          <Button type="button" variant="outline" onClick={onClose}>
-            <X aria-hidden="true" />
-            Cancelar
-          </Button>
-          <Button type="button" disabled={busy} loading={saving} onClick={() => void register()}>
-            <Plus aria-hidden="true" />
-            Registrar reforço
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <FormDialog
+      open={item !== null}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      icon={PackagePlus}
+      title="Reforço de estoque"
+      description={
+        <>{item?.name}: quantidade adicional levada para a banca (precisa de estoque livre).</>
+      }
+      busy={saving}
+      submitLabel="Registrar reforço"
+      submitIcon={Plus}
+      submitDisabled={busy}
+      cancelIcon={X}
+      cancelLabel="Cancelar"
+      onSubmit={() => void register()}
+    >
+      <NumberField id="reinforce-qty" label="Quantidade" value={amount} onValueChange={setAmount} />
+      <FormError message={error} />
+    </FormDialog>
   );
 }

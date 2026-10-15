@@ -4,7 +4,14 @@ import { EmptyState } from "@/components/shared/admin/empty-state";
 import { SelectField, TextField } from "@/components/shared/admin/form-fields";
 import { Button } from "@/components/shared/ui/button";
 import { Checkbox } from "@/components/shared/ui/checkbox";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/shared/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/shared/ui/dialog";
 import { DatePickerField } from "@/components/shared/ui/date-picker-field";
 import { can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
@@ -12,6 +19,7 @@ import { addFairTask, deleteFairTask, setFairTaskDone } from "@/lib/erp/fairs/fa
 import { type FairDetail } from "@/lib/erp/fairs/types";
 import { formatDate } from "@/lib/shared/format";
 import { AddButton, RemoveButton, Section, useRun } from "./fair-panels-shared";
+import { FormDialog } from "@/components/shared/admin/form-dialog";
 
 export function FairTasks({
   fair,
@@ -118,66 +126,54 @@ export function FairTasks({
           ))}
         </ul>
       )}
-      <Dialog open={adding} onOpenChange={(next) => !busy && setAdding(next)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <ListTodo className="size-5 text-muted-foreground" aria-hidden="true" />
-              Nova tarefa
-            </DialogTitle>
-            <DialogDescription>
-              O que falta fazer ou levar para a feira, com quem fica e até quando.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4">
-            <TextField
-              id="ftask-title"
-              label="Tarefa"
-              maxLength={160}
-              value={title}
-              onValueChange={setTitle}
-              error={error ?? undefined}
+      <FormDialog
+        open={adding}
+        onOpenChange={(next) => {
+          if (!next) setAdding(false);
+        }}
+        icon={ListTodo}
+        title="Nova tarefa"
+        description="O que falta fazer ou levar para a feira, com quem fica e até quando."
+        busy={busy}
+        submitLabel="Adicionar"
+        submitIcon={Plus}
+        cancelIcon={X}
+        cancelLabel="Cancelar"
+        onSubmit={() => void add()}
+      >
+        <div className="space-y-4">
+          <TextField
+            id="ftask-title"
+            label="Tarefa"
+            maxLength={160}
+            value={title}
+            onValueChange={setTitle}
+            error={error ?? undefined}
+            disabled={busy}
+          />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <SelectField
+              id="ftask-assignee"
+              label="Responsável"
+              value={assignee}
+              onValueChange={setAssignee}
+              disabled={busy}
+              options={[
+                { value: "none", label: "Sem responsável" },
+                ...assignees.map((person) => ({ value: person.id, label: person.name })),
+              ]}
+            />
+            <DatePickerField
+              id="ftask-due"
+              label="Prazo"
+              value={due}
+              onChange={setDue}
+              clearable
               disabled={busy}
             />
-            <div className="grid gap-4 sm:grid-cols-2">
-              <SelectField
-                id="ftask-assignee"
-                label="Responsável"
-                value={assignee}
-                onValueChange={setAssignee}
-                disabled={busy}
-                options={[
-                  { value: "none", label: "Sem responsável" },
-                  ...assignees.map((person) => ({ value: person.id, label: person.name })),
-                ]}
-              />
-              <DatePickerField
-                id="ftask-due"
-                label="Prazo"
-                value={due}
-                onChange={setDue}
-                clearable
-                disabled={busy}
-              />
-            </div>
           </div>
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={busy}
-              onClick={() => setAdding(false)}
-            >
-              <X aria-hidden="true" />
-              Cancelar
-            </Button>
-            <Button type="button" disabled={busy} onClick={() => void add()}>
-              <Plus aria-hidden="true" />
-              Adicionar
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        </div>
+      </FormDialog>
     </Section>
   );
 }

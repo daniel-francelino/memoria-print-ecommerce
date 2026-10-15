@@ -30,6 +30,7 @@ import type { PosSession } from "@/lib/pdv/sell/types";
 import { formatMoney, parseEurosToCents } from "@/lib/shared/format";
 
 import { cashSuggestions, type CartTotals, type Draft, type SaleDone } from "./pos-sell-draft";
+import { FormDialog } from "@/components/shared/admin/form-dialog";
 
 /** Charges the cart: the payment lines, the due date of what is left, and the sale itself. */
 export function PosPayDialog({
@@ -177,125 +178,106 @@ export function PosPayDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>
-      <DialogContent className="max-w-md">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 heading-card">
-            <Banknote className="size-5 text-muted-foreground" aria-hidden="true" />
-            Cobrar
-          </DialogTitle>
-          <DialogDescription>
-            A venda só fica concluída quando o servidor confirmar.
-          </DialogDescription>
-        </DialogHeader>
+    <FormDialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onOpenChange(false);
+      }}
+      icon={Banknote}
+      title="Cobrar"
+      description="A venda só fica concluída quando o servidor confirmar."
+      size="max-w-md"
+      busy={busy}
+      submitLabel={!online ? "Sem conexão" : "Concluir venda"}
+      submitSize="lg"
+      submitDisabled={!online}
+      onSubmit={() => void confirm()}
+    >
+      <p className="text-center font-display text-4xl text-foreground" aria-live="polite">
+        {formatMoney(total)}
+      </p>
 
-        <p className="text-center font-display text-4xl text-foreground" aria-live="polite">
-          {formatMoney(total)}
-        </p>
-
-        {total === 0 ? (
-          <div className="space-y-1.5">
-            <Label htmlFor="pos-zero">Justificação (venda a zero)</Label>
-            <Textarea
-              id="pos-zero"
-              rows={2}
-              maxLength={300}
-              value={zeroReason}
-              onChange={(event) => setZeroReason(event.target.value)}
-            />
-          </div>
-        ) : can.pay ? (
-          payments.length === 0 ? (
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setPayments([newLine(centsText(total))])}
-            >
-              Receber agora
-            </Button>
-          ) : (
-            <div className="space-y-3">
-              {cashLine ? (
-                <div className="space-y-2">
-                  <p className="text-sm text-muted-foreground">Dinheiro recebido</p>
-                  <div className="flex flex-wrap gap-2">
-                    <Button type="button" variant="outline" onClick={() => setCashTendered(null)}>
-                      Valor certo
-                    </Button>
-                    {cashSuggestions(cashAmount ?? 0).map((cents) => (
-                      <Button
-                        key={cents}
-                        type="button"
-                        variant="outline"
-                        aria-pressed={tendered === cents}
-                        onClick={() => setCashTendered(cents)}
-                      >
-                        {formatMoney(cents)}
-                      </Button>
-                    ))}
-                  </div>
-                  {change > 0 ? (
-                    <p
-                      className="rounded-xl bg-areia-escura p-3 text-center text-lg"
-                      aria-live="polite"
-                    >
-                      Troco a dar: <strong>{formatMoney(change)}</strong>
-                    </p>
-                  ) : null}
-                </div>
-              ) : null}
-              <PaymentLinesEditor
-                lines={payments}
-                onChange={setPayments}
-                toCollectCents={total}
-                idPrefix="pos"
-              />
-              <Button type="button" variant="ghost" size="sm" onClick={() => setPayments([])}>
-                Não receber agora
-              </Button>
-            </div>
-          )
-        ) : null}
-
-        {total > 0 && remaining > 0 ? (
-          <div className="space-y-1.5">
-            <DatePickerField
-              id="pos-due"
-              label={`Por receber ${formatMoney(remaining)}: vencimento`}
-              tip={{
-                label: "Sobre o vencimento",
-                content: "Escolha quando espera receber o valor em falta.",
-              }}
-              value={dueDate}
-              onChange={setDueDate}
-              clearable
-            />
-          </div>
-        ) : null}
-
-        <FormError message={error} />
-
-        <DialogFooter>
+      {total === 0 ? (
+        <div className="space-y-1.5">
+          <Label htmlFor="pos-zero">Justificação (venda a zero)</Label>
+          <Textarea
+            id="pos-zero"
+            rows={2}
+            maxLength={300}
+            value={zeroReason}
+            onChange={(event) => setZeroReason(event.target.value)}
+          />
+        </div>
+      ) : can.pay ? (
+        payments.length === 0 ? (
           <Button
             type="button"
             variant="outline"
-            disabled={busy}
-            onClick={() => onOpenChange(false)}
+            onClick={() => setPayments([newLine(centsText(total))])}
           >
-            <ArrowLeft aria-hidden="true" /> Voltar
+            Receber agora
           </Button>
-          <Button
-            type="button"
-            size="lg"
-            disabled={!online}
-            loading={busy}
-            onClick={() => void confirm()}
-          >
-            <Check aria-hidden="true" />
-            {!online ? "Sem conexão" : "Concluir venda"}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        ) : (
+          <div className="space-y-3">
+            {cashLine ? (
+              <div className="space-y-2">
+                <p className="text-sm text-muted-foreground">Dinheiro recebido</p>
+                <div className="flex flex-wrap gap-2">
+                  <Button type="button" variant="outline" onClick={() => setCashTendered(null)}>
+                    Valor certo
+                  </Button>
+                  {cashSuggestions(cashAmount ?? 0).map((cents) => (
+                    <Button
+                      key={cents}
+                      type="button"
+                      variant="outline"
+                      aria-pressed={tendered === cents}
+                      onClick={() => setCashTendered(cents)}
+                    >
+                      {formatMoney(cents)}
+                    </Button>
+                  ))}
+                </div>
+                {change > 0 ? (
+                  <p
+                    className="rounded-xl bg-areia-escura p-3 text-center text-lg"
+                    aria-live="polite"
+                  >
+                    Troco a dar: <strong>{formatMoney(change)}</strong>
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+            <PaymentLinesEditor
+              lines={payments}
+              onChange={setPayments}
+              toCollectCents={total}
+              idPrefix="pos"
+            />
+            <Button type="button" variant="ghost" size="sm" onClick={() => setPayments([])}>
+              Não receber agora
+            </Button>
+          </div>
+        )
+      ) : null}
+
+      {total > 0 && remaining > 0 ? (
+        <div className="space-y-1.5">
+          <DatePickerField
+            id="pos-due"
+            label={`Por receber ${formatMoney(remaining)}: vencimento`}
+            tip={{
+              label: "Sobre o vencimento",
+              content: "Escolha quando espera receber o valor em falta.",
+            }}
+            value={dueDate}
+            onChange={setDueDate}
+            clearable
+          />
+        </div>
+      ) : null}
+
+      <FormError message={error} />
+    </FormDialog>
   );
 }

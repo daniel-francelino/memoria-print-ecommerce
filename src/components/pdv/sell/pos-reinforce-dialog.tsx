@@ -17,6 +17,7 @@ import { Input } from "@/components/shared/ui/input";
 import { Label } from "@/components/shared/ui/label";
 import { reinforceFairStock } from "@/lib/erp/fairs/fairs.functions";
 import type { PosVariant } from "@/lib/pdv/sell/types";
+import { FormDialog } from "@/components/shared/admin/form-dialog";
 
 /** Adds units of a piece to the stand of the fair from the point of sale (they leave the free stock). */
 export function PosReinforceDialog({
@@ -76,39 +77,36 @@ export function PosReinforceDialog({
   }
 
   return (
-    <Dialog open={variant !== null} onOpenChange={(open) => !busy && !open && onClose()}>
-      <DialogContent className="max-w-md">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 heading-card">
-            <PackagePlus className="size-5 text-muted-foreground" aria-hidden="true" />
-            Reforçar a banca
-          </DialogTitle>
-          <DialogDescription>
-            {variant
-              ? `${variant.productName} · ${variant.label}: acrescenta unidades à banca desta feira (sai do estoque livre).`
-              : ""}
-          </DialogDescription>
-        </DialogHeader>
-        <div className="space-y-1.5">
-          <Label htmlFor="pos-reinforce-qty">Unidades a acrescentar</Label>
-          <Input
-            id="pos-reinforce-qty"
-            inputMode="numeric"
-            value={quantity}
-            onChange={(event) => setQuantity(event.target.value)}
-          />
-        </div>
-        <FormError message={error} />
-        <DialogFooter>
-          <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
-            <ArrowLeft aria-hidden="true" /> Voltar
-          </Button>
-          <Button type="button" loading={busy} onClick={() => void save()}>
-            <PackagePlus aria-hidden="true" />
-            Reforçar
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <FormDialog
+      open={variant !== null}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      icon={PackagePlus}
+      title="Reforçar a banca"
+      description={
+        <>
+          {variant
+            ? `${variant.productName} · ${variant.label}: acrescenta unidades à banca desta feira (sai do estoque livre).`
+            : ""}
+        </>
+      }
+      size="max-w-md"
+      busy={busy}
+      submitLabel="Reforçar"
+      submitIcon={PackagePlus}
+      onSubmit={() => void save()}
+    >
+      <div className="space-y-1.5">
+        <Label htmlFor="pos-reinforce-qty">Unidades a acrescentar</Label>
+        <Input
+          id="pos-reinforce-qty"
+          inputMode="numeric"
+          value={quantity}
+          onChange={(event) => setQuantity(event.target.value)}
+        />
+      </div>
+      <FormError message={error} />
+    </FormDialog>
   );
 }

@@ -42,6 +42,7 @@ import { costEntrySchema, entryAmountSchema } from "@/lib/erp/costs/schemas";
 import { costComponentLabels, type CostComponent, type OrderLineCost } from "@/lib/erp/costs/types";
 import { formatMoney, parseEurosToCents } from "@/lib/shared/format";
 import { SectionCard } from "@/components/shared/admin/section-card";
+import { FormDialog } from "@/components/shared/admin/form-dialog";
 
 export const Route = createFileRoute("/admin/_app/(erp)/costs/$orderId")({
   head: adminHead("Custos da encomenda"),
@@ -253,67 +254,58 @@ function EntryDialog({
   }
 
   return (
-    <Dialog open={line !== null} onOpenChange={(next) => !busy && !next && onClose()}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <ReceiptText className="size-5 text-muted-foreground" aria-hidden="true" />
-            Registrar custo
-          </DialogTitle>
-          <DialogDescription>{line?.description}</DialogDescription>
-        </DialogHeader>
-        <div className="space-y-3">
-          <div className="space-y-1.5">
-            <Label htmlFor="entry-component">Componente</Label>
-            <Select
-              value={component}
-              onValueChange={(value) => setComponent(value as CostComponent)}
-            >
-              <SelectTrigger id="entry-component">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {(Object.keys(costComponentLabels) as CostComponent[]).map((key) => (
-                  <SelectItem key={key} value={key}>
-                    {costComponentLabels[key]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="entry-amount">Valor </Label>
-              <Input
-                id="entry-amount"
-                inputMode="decimal"
-                value={amount}
-                onChange={(event) => setAmount(event.target.value)}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="entry-note">Nota</Label>
-              <Input
-                id="entry-note"
-                maxLength={200}
-                value={note}
-                onChange={(event) => setNote(event.target.value)}
-              />
-            </div>
-          </div>
-          <FormError message={error} />
+    <FormDialog
+      open={line !== null}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      icon={ReceiptText}
+      title="Registrar custo"
+      description={<>{line?.description}</>}
+      busy={busy}
+      submitLabel="Registrar"
+      submitIcon={ReceiptText}
+      onSubmit={() => void submit()}
+    >
+      <div className="space-y-3">
+        <div className="space-y-1.5">
+          <Label htmlFor="entry-component">Componente</Label>
+          <Select value={component} onValueChange={(value) => setComponent(value as CostComponent)}>
+            <SelectTrigger id="entry-component">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {(Object.keys(costComponentLabels) as CostComponent[]).map((key) => (
+                <SelectItem key={key} value={key}>
+                  {costComponentLabels[key]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
-        <DialogFooter>
-          <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
-            <ArrowLeft aria-hidden="true" /> Voltar{" "}
-          </Button>
-          <Button type="button" loading={busy} onClick={() => void submit()}>
-            <ReceiptText aria-hidden="true" />
-            Registrar
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <Label htmlFor="entry-amount">Valor </Label>
+            <Input
+              id="entry-amount"
+              inputMode="decimal"
+              value={amount}
+              onChange={(event) => setAmount(event.target.value)}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="entry-note">Nota</Label>
+            <Input
+              id="entry-note"
+              maxLength={200}
+              value={note}
+              onChange={(event) => setNote(event.target.value)}
+            />
+          </div>
+        </div>
+        <FormError message={error} />
+      </div>
+    </FormDialog>
   );
 }
 
@@ -355,35 +347,29 @@ function PendingDialog({
   }
 
   return (
-    <Dialog open={entry !== null} onOpenChange={(next) => !busy && !next && onClose()}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Calculator className="size-5 text-muted-foreground" aria-hidden="true" />
-            Apurar custo
-          </DialogTitle>
-          <DialogDescription>{entry?.label}</DialogDescription>
-        </DialogHeader>
-        <div className="space-y-1.5">
-          <Label htmlFor="pending-amount">Valor </Label>
-          <Input
-            id="pending-amount"
-            inputMode="decimal"
-            value={amount}
-            onChange={(event) => setAmount(event.target.value)}
-          />
-        </div>
-        <FormError message={error} />
-        <DialogFooter>
-          <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
-            <ArrowLeft aria-hidden="true" /> Voltar{" "}
-          </Button>
-          <Button type="button" loading={busy} onClick={() => void submit()}>
-            <Save aria-hidden="true" />
-            Salvar
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <FormDialog
+      open={entry !== null}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      icon={Calculator}
+      title="Apurar custo"
+      description={<>{entry?.label}</>}
+      busy={busy}
+      submitLabel="Salvar"
+      submitIcon={Save}
+      onSubmit={() => void submit()}
+    >
+      <div className="space-y-1.5">
+        <Label htmlFor="pending-amount">Valor </Label>
+        <Input
+          id="pending-amount"
+          inputMode="decimal"
+          value={amount}
+          onChange={(event) => setAmount(event.target.value)}
+        />
+      </div>
+      <FormError message={error} />
+    </FormDialog>
   );
 }

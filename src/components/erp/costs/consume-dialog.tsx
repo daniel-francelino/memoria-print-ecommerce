@@ -25,6 +25,7 @@ import {
 import { consumeMaterial, listMaterials } from "@/lib/erp/costs/costs.functions";
 import { consumeSchema } from "@/lib/erp/costs/schemas";
 import { formatMoney } from "@/lib/shared/format";
+import { FormDialog } from "@/components/shared/admin/form-dialog";
 
 /**
  * Takes a material or packaging from stock for an order line. The cost (when the person may see it)
@@ -95,83 +96,68 @@ export function ConsumeMaterialDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <PackageMinus className="size-5 text-muted-foreground" aria-hidden="true" />
-            Consumir material
-          </DialogTitle>
-          <DialogDescription>
-            Sai do estoque e fica associado à linha da encomenda. Repetir o pedido não consome duas
-            vezes.
-          </DialogDescription>
-        </DialogHeader>
-        <div className="space-y-3">
-          <div className="space-y-1.5">
-            <Label htmlFor="consume-line">Linha</Label>
-            <Select value={itemId} onValueChange={setItemId}>
-              <SelectTrigger id="consume-line">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {lines.map((line) => (
-                  <SelectItem key={line.id} value={line.id}>
-                    {line.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="consume-material">Material ou embalagem</Label>
-            <Select value={stockItemId} onValueChange={setStockItemId}>
-              <SelectTrigger id="consume-material">
-                <SelectValue placeholder="Escolher" />
-              </SelectTrigger>
-              <SelectContent>
-                {list.map((item) => (
-                  <SelectItem key={item.id} value={item.id}>
-                    {item.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="consume-qty">Quantidade</Label>
-            <Input
-              id="consume-qty"
-              inputMode="decimal"
-              value={quantity}
-              onChange={(event) => setQuantity(event.target.value)}
-            />
-            {showCost && chosen ? (
-              <p className="text-xs text-muted-foreground">
-                {chosen.costCents === null
-                  ? "Custo de referência por definir: o custo fica por apurar."
-                  : `Custo de referência ${formatMoney(chosen.costCents)} por unidade.`}
-              </p>
-            ) : null}
-          </div>
-          <FormError message={error} />
+    <FormDialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onOpenChange(false);
+      }}
+      icon={PackageMinus}
+      title="Consumir material"
+      description="Sai do estoque e fica associado à linha da encomenda. Repetir o pedido não consome duas vezes."
+      busy={busy}
+      submitLabel="Registrar consumo"
+      submitIcon={PackageMinus}
+      onSubmit={() => void submit()}
+    >
+      <div className="space-y-3">
+        <div className="space-y-1.5">
+          <Label htmlFor="consume-line">Linha</Label>
+          <Select value={itemId} onValueChange={setItemId}>
+            <SelectTrigger id="consume-line">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {lines.map((line) => (
+                <SelectItem key={line.id} value={line.id}>
+                  {line.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={busy}
-            onClick={() => onOpenChange(false)}
-          >
-            <ArrowLeft aria-hidden="true" />
-            Voltar
-          </Button>
-          <Button type="button" loading={busy} onClick={() => void submit()}>
-            <PackageMinus aria-hidden="true" />
-            Registrar consumo
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        <div className="space-y-1.5">
+          <Label htmlFor="consume-material">Material ou embalagem</Label>
+          <Select value={stockItemId} onValueChange={setStockItemId}>
+            <SelectTrigger id="consume-material">
+              <SelectValue placeholder="Escolher" />
+            </SelectTrigger>
+            <SelectContent>
+              {list.map((item) => (
+                <SelectItem key={item.id} value={item.id}>
+                  {item.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="consume-qty">Quantidade</Label>
+          <Input
+            id="consume-qty"
+            inputMode="decimal"
+            value={quantity}
+            onChange={(event) => setQuantity(event.target.value)}
+          />
+          {showCost && chosen ? (
+            <p className="text-xs text-muted-foreground">
+              {chosen.costCents === null
+                ? "Custo de referência por definir: o custo fica por apurar."
+                : `Custo de referência ${formatMoney(chosen.costCents)} por unidade.`}
+            </p>
+          ) : null}
+        </div>
+        <FormError message={error} />
+      </div>
+    </FormDialog>
   );
 }

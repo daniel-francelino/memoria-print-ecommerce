@@ -21,6 +21,7 @@ import { receivePurchase } from "@/lib/erp/purchases/purchases.functions";
 import { receivePurchaseSchema } from "@/lib/erp/purchases/schemas";
 import type { PurchaseDetail } from "@/lib/erp/purchases/types";
 import { todayLisbon } from "@/lib/erp/reports/dates";
+import { FormDialog } from "@/components/shared/admin/form-dialog";
 
 const decimal = (text: string) => Number(text.trim().replace(",", "."));
 const openOf = (line: PurchaseDetail["lines"][number]) =>
@@ -98,106 +99,92 @@ export function ReceiveDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <PackageCheck className="size-5 text-muted-foreground" aria-hidden="true" />
-            Registrar o que chegou
-          </DialogTitle>
-          <DialogDescription>
-            Indique a quantidade recebida de cada linha. O que for item de estoque com contagem
-            entra no estoque; deixe a 0 o que ainda não chegou.
-          </DialogDescription>
-        </DialogHeader>
+    <FormDialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onOpenChange(false);
+      }}
+      icon={PackageCheck}
+      title="Registrar o que chegou"
+      description="Indique a quantidade recebida de cada linha. O que for item de estoque com contagem entra no estoque; deixe a 0 o que ainda não chegou."
+      size="max-h-[90vh] overflow-y-auto sm:max-w-2xl"
+      busy={busy}
+      submitLabel="Confirmar recebimento"
+      submitIcon={PackageCheck}
+      cancelIcon={X}
+      cancelLabel="Cancelar"
+      onSubmit={() => void submit()}
+    >
+      <div className="space-y-4">
+        <DatePickerField
+          id="receipt-date"
+          label="Data do recebimento"
+          required
+          value={receivedOn}
+          onChange={setReceivedOn}
+          disabled={busy}
+        />
 
-        <div className="space-y-4">
-          <DatePickerField
-            id="receipt-date"
-            label="Data do recebimento"
-            required
-            value={receivedOn}
-            onChange={setReceivedOn}
-            disabled={busy}
-          />
-
-          <ul className="space-y-3">
-            {pending.map((line) => (
-              <li
-                key={line.id}
-                className="grid gap-3 rounded-xl border border-border bg-background p-3 sm:grid-cols-[1fr_8rem_8rem]"
-              >
-                <div className="text-sm">
-                  <p className="font-medium text-foreground">{line.description}</p>
-                  <p className="text-xs text-muted-foreground">
-                    Faltam {String(openOf(line)).replace(".", ",")} {line.unitLabel}
-                    {line.tracked && line.unitFactor !== 1
-                      ? ` · cada um vale ${line.unitFactor} no estoque`
-                      : ""}
-                    {line.stockItemId && !line.tracked ? " · sem contagem de estoque" : ""}
-                  </p>
-                </div>
-                <NumberField
-                  id={`rq-${line.id}`}
-                  label={`Chegou (${line.unitLabel})`}
-                  value={quantities[line.id] ?? ""}
-                  disabled={busy}
-                  onValueChange={(value) =>
-                    setQuantities((current) => ({ ...current, [line.id]: value }))
-                  }
-                />
-                <MoneyField
-                  id={`rp-${line.id}`}
-                  label="Preço unit. "
-                  value={prices[line.id] ?? ""}
-                  disabled={busy}
-                  onValueChange={(value) =>
-                    setPrices((current) => ({ ...current, [line.id]: value }))
-                  }
-                />
-              </li>
-            ))}
-          </ul>
-
-          {over ? (
-            <label className="flex items-start gap-2 rounded-xl border border-amarelo/50 bg-amarelo/10 p-3 text-sm text-foreground">
-              <Checkbox
-                checked={allowOver}
+        <ul className="space-y-3">
+          {pending.map((line) => (
+            <li
+              key={line.id}
+              className="grid gap-3 rounded-xl border border-border bg-background p-3 sm:grid-cols-[1fr_8rem_8rem]"
+            >
+              <div className="text-sm">
+                <p className="font-medium text-foreground">{line.description}</p>
+                <p className="text-xs text-muted-foreground">
+                  Faltam {String(openOf(line)).replace(".", ",")} {line.unitLabel}
+                  {line.tracked && line.unitFactor !== 1
+                    ? ` · cada um vale ${line.unitFactor} no estoque`
+                    : ""}
+                  {line.stockItemId && !line.tracked ? " · sem contagem de estoque" : ""}
+                </p>
+              </div>
+              <NumberField
+                id={`rq-${line.id}`}
+                label={`Chegou (${line.unitLabel})`}
+                value={quantities[line.id] ?? ""}
                 disabled={busy}
-                onCheckedChange={(checked) => setAllowOver(checked === true)}
+                onValueChange={(value) =>
+                  setQuantities((current) => ({ ...current, [line.id]: value }))
+                }
               />
-              Chegou mais do que foi pedido: confirmo a recepção a mais.
-            </label>
-          ) : null}
+              <MoneyField
+                id={`rp-${line.id}`}
+                label="Preço unit. "
+                value={prices[line.id] ?? ""}
+                disabled={busy}
+                onValueChange={(value) =>
+                  setPrices((current) => ({ ...current, [line.id]: value }))
+                }
+              />
+            </li>
+          ))}
+        </ul>
 
-          <TextAreaField
-            id="receipt-note"
-            label="Nota"
-            value={note}
-            maxLength={300}
-            rows={2}
-            disabled={busy}
-            onValueChange={setNote}
-          />
-          <FormError message={error} />
-        </div>
+        {over ? (
+          <label className="flex items-start gap-2 rounded-xl border border-amarelo/50 bg-amarelo/10 p-3 text-sm text-foreground">
+            <Checkbox
+              checked={allowOver}
+              disabled={busy}
+              onCheckedChange={(checked) => setAllowOver(checked === true)}
+            />
+            Chegou mais do que foi pedido: confirmo a recepção a mais.
+          </label>
+        ) : null}
 
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={busy}
-            onClick={() => onOpenChange(false)}
-          >
-            <X aria-hidden="true" />
-            Cancelar
-          </Button>
-          <Button type="button" loading={busy} onClick={() => void submit()}>
-            <PackageCheck aria-hidden="true" />
-            Confirmar recebimento
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        <TextAreaField
+          id="receipt-note"
+          label="Nota"
+          value={note}
+          maxLength={300}
+          rows={2}
+          disabled={busy}
+          onValueChange={setNote}
+        />
+        <FormError message={error} />
+      </div>
+    </FormDialog>
   );
 }

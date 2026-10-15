@@ -41,6 +41,7 @@ import {
   type DraftLine,
 } from "./payment-lines";
 import { ReasonDialog } from "@/components/shared/admin/reason-dialog";
+import { FormDialog } from "@/components/shared/admin/form-dialog";
 
 /**
  * Records one or more receipts for an account. Splitting between methods creates one movement per
@@ -110,50 +111,41 @@ export function RegisterPaymentDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <HandCoins className="size-5 text-muted-foreground" aria-hidden="true" />
-            Registrar pagamento
-          </DialogTitle>
-          <DialogDescription>
-            {title} · falta receber {formatMoney(toCollectCents)}.
-          </DialogDescription>
-        </DialogHeader>
+    <FormDialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onOpenChange(false);
+      }}
+      icon={HandCoins}
+      title="Registrar pagamento"
+      description={
+        <>
+          {title} · falta receber {formatMoney(toCollectCents)}.
+        </>
+      }
+      size="max-h-[90vh] overflow-y-auto"
+      busy={busy}
+      submitLabel="Registrar"
+      submitIcon={HandCoins}
+      cancelIcon={X}
+      cancelLabel="Cancelar"
+      onSubmit={() => void submit()}
+    >
+      <div className="space-y-4">
+        <PaymentLinesEditor
+          lines={lines}
+          onChange={setLines}
+          toCollectCents={toCollectCents}
+          idPrefix="pay"
+        />
 
-        <div className="space-y-4">
-          <PaymentLinesEditor
-            lines={lines}
-            onChange={setLines}
-            toCollectCents={toCollectCents}
-            idPrefix="pay"
-          />
-
-          <p className="text-sm text-foreground" aria-live="polite">
-            Total a registrar: <strong>{formatMoney(total)}</strong> · ficará por receber{" "}
-            <strong>{formatMoney(Math.max(toCollectCents - total, 0))}</strong>
-          </p>
-          <FormError message={error} />
-        </div>
-
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={busy}
-            onClick={() => onOpenChange(false)}
-          >
-            <X aria-hidden="true" />
-            Cancelar
-          </Button>
-          <Button type="button" loading={busy} onClick={() => void submit()}>
-            <HandCoins aria-hidden="true" />
-            Registrar
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        <p className="text-sm text-foreground" aria-live="polite">
+          Total a registrar: <strong>{formatMoney(total)}</strong> · ficará por receber{" "}
+          <strong>{formatMoney(Math.max(toCollectCents - total, 0))}</strong>
+        </p>
+        <FormError message={error} />
+      </div>
+    </FormDialog>
   );
 }
 
@@ -214,74 +206,66 @@ export function RefundDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Undo2 className="size-5 text-muted-foreground" aria-hidden="true" />
-            Registrar reembolso
-          </DialogTitle>
-          <DialogDescription>
-            Por devolver ao cliente: {formatMoney(toRefundCents)}. Registre só o dinheiro que foi
-            mesmo devolvido.
-          </DialogDescription>
-        </DialogHeader>
-        <div className="space-y-3">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="refund-amount">Valor </Label>
-              <Input
-                id="refund-amount"
-                inputMode="decimal"
-                value={amount}
-                onChange={(event) => setAmount(event.target.value)}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="refund-method">Meio</Label>
-              <Select value={method} onValueChange={(value) => setMethod(value as PaymentMethod)}>
-                <SelectTrigger id="refund-method">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {(Object.keys(paymentMethodLabels) as PaymentMethod[]).map((key) => (
-                    <SelectItem key={key} value={key}>
-                      {paymentMethodLabels[key]}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
+    <FormDialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onOpenChange(false);
+      }}
+      icon={Undo2}
+      title="Registrar reembolso"
+      description={
+        <>
+          Por devolver ao cliente: {formatMoney(toRefundCents)}. Registre só o dinheiro que foi
+          mesmo devolvido.
+        </>
+      }
+      busy={busy}
+      submitLabel="Registrar reembolso"
+      submitIcon={Undo2}
+      cancelIcon={X}
+      cancelLabel="Cancelar"
+      onSubmit={() => void submit()}
+    >
+      <div className="space-y-3">
+        <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <Label htmlFor="refund-reason">Motivo</Label>
-            <Textarea
-              id="refund-reason"
-              rows={2}
-              maxLength={300}
-              value={reason}
-              onChange={(event) => setReason(event.target.value)}
+            <Label htmlFor="refund-amount">Valor </Label>
+            <Input
+              id="refund-amount"
+              inputMode="decimal"
+              value={amount}
+              onChange={(event) => setAmount(event.target.value)}
             />
           </div>
-          <FormError message={error} />
+          <div className="space-y-1.5">
+            <Label htmlFor="refund-method">Meio</Label>
+            <Select value={method} onValueChange={(value) => setMethod(value as PaymentMethod)}>
+              <SelectTrigger id="refund-method">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {(Object.keys(paymentMethodLabels) as PaymentMethod[]).map((key) => (
+                  <SelectItem key={key} value={key}>
+                    {paymentMethodLabels[key]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         </div>
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={busy}
-            onClick={() => onOpenChange(false)}
-          >
-            <X aria-hidden="true" />
-            Cancelar
-          </Button>
-          <Button type="button" loading={busy} onClick={() => void submit()}>
-            <Undo2 aria-hidden="true" />
-            Registrar reembolso
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        <div className="space-y-1.5">
+          <Label htmlFor="refund-reason">Motivo</Label>
+          <Textarea
+            id="refund-reason"
+            rows={2}
+            maxLength={300}
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
+          />
+        </div>
+        <FormError message={error} />
+      </div>
+    </FormDialog>
   );
 }
 

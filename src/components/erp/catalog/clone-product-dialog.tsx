@@ -20,6 +20,7 @@ import { can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { cloneProduct } from "@/lib/erp/catalog/products.functions";
 import { cloneProductSchema } from "@/lib/erp/catalog/schemas";
+import { FormDialog } from "@/components/shared/admin/form-dialog";
 
 /**
  * Makes a draft copy of a product. The ficha and the attributes are always copied; the gallery and the
@@ -83,85 +84,80 @@ export function CloneProductDialog({
   }
 
   return (
-    <Dialog open={product !== null} onOpenChange={(open) => !busy && !open && onClose()}>
-      <DialogContent className="max-w-md">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Copy className="size-5 text-muted-foreground" aria-hidden="true" />
-            Clonar produto
-          </DialogTitle>
-          <DialogDescription>
-            Cria um rascunho novo a partir de «{product?.name}», com a mesma ficha e os mesmos
-            atributos.
-          </DialogDescription>
-        </DialogHeader>
+    <FormDialog
+      open={product !== null}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      icon={Copy}
+      title="Clonar produto"
+      description={
+        <>
+          Cria um rascunho novo a partir de «{product?.name}», com a mesma ficha e os mesmos
+          atributos.
+        </>
+      }
+      size="max-w-md"
+      busy={busy}
+      submitLabel="Clonar produto"
+      submitIcon={Copy}
+      onSubmit={() => void submit()}
+    >
+      <div className="space-y-1.5">
+        <Label htmlFor="clone-name">Nome do novo produto</Label>
+        <Input
+          id="clone-name"
+          maxLength={120}
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+        />
+      </div>
 
-        <div className="space-y-1.5">
-          <Label htmlFor="clone-name">Nome do novo produto</Label>
-          <Input
-            id="clone-name"
-            maxLength={120}
-            value={name}
-            onChange={(event) => setName(event.target.value)}
+      {canGallery ? (
+        <div className="flex items-start gap-3">
+          <Checkbox
+            id="clone-gallery"
+            checked={copyGallery}
+            onCheckedChange={(checked) => setCopyGallery(checked === true)}
           />
+          <Label htmlFor="clone-gallery" className="font-normal leading-snug">
+            Copiar as imagens (as mesmas imagens ficam ligadas aos dois produtos)
+          </Label>
         </div>
+      ) : null}
 
-        {canGallery ? (
+      {canVariants ? (
+        <div className="space-y-3">
           <div className="flex items-start gap-3">
             <Checkbox
-              id="clone-gallery"
-              checked={copyGallery}
-              onCheckedChange={(checked) => setCopyGallery(checked === true)}
+              id="clone-variants"
+              checked={copyVariants}
+              onCheckedChange={(checked) => setCopyVariants(checked === true)}
             />
-            <Label htmlFor="clone-gallery" className="font-normal leading-snug">
-              Copiar as imagens (as mesmas imagens ficam ligadas aos dois produtos)
+            <Label htmlFor="clone-variants" className="font-normal leading-snug">
+              Copiar as variações (opções, preço e fornecimento; sem custos). Os SKUs MP-… levam o
+              código da nova arte
             </Label>
           </div>
-        ) : null}
-
-        {canVariants ? (
-          <div className="space-y-3">
-            <div className="flex items-start gap-3">
-              <Checkbox
-                id="clone-variants"
-                checked={copyVariants}
-                onCheckedChange={(checked) => setCopyVariants(checked === true)}
+          {copyVariants ? (
+            <div className="space-y-1.5 pl-8">
+              <Label htmlFor="clone-suffix">Sufixo para SKUs fora do padrão MP-…</Label>
+              <Input
+                id="clone-suffix"
+                maxLength={20}
+                value={suffix}
+                onChange={(event) => setSuffix(event.target.value)}
               />
-              <Label htmlFor="clone-variants" className="font-normal leading-snug">
-                Copiar as variações (opções, preço e fornecimento; sem custos). Os SKUs MP-… levam o
-                código da nova arte
-              </Label>
+              <p className="text-xs text-muted-foreground">
+                Um SKU no padrão MP-ARTE-… é refeito com o código da nova arte. Só os outros levam
+                este sufixo (PRINT-A4 passa a PRINT-A4{suffix || "-2"}), porque o SKU é único.
+              </p>
             </div>
-            {copyVariants ? (
-              <div className="space-y-1.5 pl-8">
-                <Label htmlFor="clone-suffix">Sufixo para SKUs fora do padrão MP-…</Label>
-                <Input
-                  id="clone-suffix"
-                  maxLength={20}
-                  value={suffix}
-                  onChange={(event) => setSuffix(event.target.value)}
-                />
-                <p className="text-xs text-muted-foreground">
-                  Um SKU no padrão MP-ARTE-… é refeito com o código da nova arte. Só os outros levam
-                  este sufixo (PRINT-A4 passa a PRINT-A4{suffix || "-2"}), porque o SKU é único.
-                </p>
-              </div>
-            ) : null}
-          </div>
-        ) : null}
+          ) : null}
+        </div>
+      ) : null}
 
-        <FormError message={error} />
-
-        <DialogFooter>
-          <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
-            <ArrowLeft aria-hidden="true" /> Voltar{" "}
-          </Button>
-          <Button type="button" loading={busy} onClick={() => void submit()}>
-            <Copy aria-hidden="true" />
-            Clonar produto
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+      <FormError message={error} />
+    </FormDialog>
   );
 }

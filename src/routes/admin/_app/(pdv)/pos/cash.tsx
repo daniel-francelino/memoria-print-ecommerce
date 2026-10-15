@@ -43,6 +43,7 @@ import { z } from "zod";
 import { readStored } from "@/lib/shared/stored";
 import { SectionCard } from "@/components/shared/admin/section-card";
 import { DetailRow } from "@/components/shared/admin/detail-row";
+import { FormDialog } from "@/components/shared/admin/form-dialog";
 
 export const Route = createFileRoute("/admin/_app/(pdv)/pos/cash")({
   head: adminHead("Caixa"),
@@ -396,123 +397,101 @@ function CashPage() {
         </div>
       </div>
 
-      <Dialog open={movement !== null} onOpenChange={(open) => !busy && !open && setMovement(null)}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 heading-card">
-              <Banknote className="size-5 text-muted-foreground" aria-hidden="true" />
-              {movement === "supply" ? "Suprimento" : "Sangria"}
-            </DialogTitle>
-            <DialogDescription>
-              {movement === "supply"
-                ? "Entra dinheiro na caixa, por exemplo mais troco."
-                : "Sai dinheiro da caixa, por exemplo levar dinheiro para casa."}
-            </DialogDescription>
-          </DialogHeader>
-          <MoneyField
-            id="mv-amount"
-            label="Valor "
-            required
-            value={amount}
-            onValueChange={setAmount}
-            disabled={busy}
-          />
-          <TextField
-            id="mv-reason"
-            label="Motivo"
-            required
-            value={reason}
-            onValueChange={setReason}
-            maxLength={200}
-            disabled={busy}
-          />
-          <FormError message={error} />
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={busy}
-              onClick={() => setMovement(null)}
-            >
-              <ArrowLeft aria-hidden="true" /> Voltar{" "}
-            </Button>
-            <Button type="button" loading={busy} onClick={() => void saveMovement()}>
-              <Save aria-hidden="true" />
-              Registrar
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <FormDialog
+        open={movement !== null}
+        onOpenChange={(next) => {
+          if (!next) setMovement(null);
+        }}
+        icon={Banknote}
+        title={movement === "supply" ? "Suprimento" : "Sangria"}
+        description={
+          <>
+            {movement === "supply"
+              ? "Entra dinheiro na caixa, por exemplo mais troco."
+              : "Sai dinheiro da caixa, por exemplo levar dinheiro para casa."}
+          </>
+        }
+        size="max-w-md"
+        busy={busy}
+        submitLabel="Registrar"
+        submitIcon={Save}
+        onSubmit={() => void saveMovement()}
+      >
+        <MoneyField
+          id="mv-amount"
+          label="Valor "
+          required
+          value={amount}
+          onValueChange={setAmount}
+          disabled={busy}
+        />
+        <TextField
+          id="mv-reason"
+          label="Motivo"
+          required
+          value={reason}
+          onValueChange={setReason}
+          maxLength={200}
+          disabled={busy}
+        />
+        <FormError message={error} />
+      </FormDialog>
 
-      <Dialog open={closing} onOpenChange={(open) => !busy && setClosing(open)}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 heading-card">
-              <Lock className="size-5 text-muted-foreground" aria-hidden="true" />
-              Fechar caixa
-            </DialogTitle>
-            <DialogDescription>
-              Conte o dinheiro que tem na caixa. Depois de fechada, a caixa não se altera.
-            </DialogDescription>
-          </DialogHeader>
-          <MoneyField
-            id="close-counted"
-            label="Dinheiro contado "
-            required
-            value={counted}
-            onValueChange={(next) => {
-              setCounted(next);
-              setRevealed(false);
-            }}
-            disabled={busy}
-          />
-          {difference !== null && showExpected ? (
-            <p
-              className={
-                difference === 0
-                  ? "rounded-xl bg-areia-escura p-3 text-center"
-                  : "rounded-xl bg-areia-escura p-3 text-center text-terracota-escura"
-              }
-              aria-live="polite"
-            >
-              Diferença: <strong>{formatMoney(difference)}</strong>
-            </p>
-          ) : typeof countedCents === "number" ? (
-            <Button type="button" variant="outline" onClick={() => setRevealed(true)}>
-              Ver a diferença
-            </Button>
-          ) : null}
-          {difference !== null &&
-          Math.abs(difference) > CASH_NOTE_THRESHOLD_CENTS &&
-          showExpected ? (
-            <div className="space-y-1.5">
-              <Label htmlFor="close-note">Nota (obrigatória acima de 2 €)</Label>
-              <Textarea
-                id="close-note"
-                rows={2}
-                maxLength={300}
-                value={note}
-                onChange={(event) => setNote(event.target.value)}
-              />
-            </div>
-          ) : null}
-          <FormError message={error} />
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={busy}
-              onClick={() => setClosing(false)}
-            >
-              <ArrowLeft aria-hidden="true" /> Voltar{" "}
-            </Button>
-            <Button type="button" loading={busy} onClick={() => void closeSession()}>
-              <Lock aria-hidden="true" />
-              Fechar caixa
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <FormDialog
+        open={closing}
+        onOpenChange={(next) => {
+          if (!next) setClosing(false);
+        }}
+        icon={Lock}
+        title="Fechar caixa"
+        description="Conte o dinheiro que tem na caixa. Depois de fechada, a caixa não se altera."
+        size="max-w-md"
+        busy={busy}
+        submitLabel="Fechar caixa"
+        submitIcon={Lock}
+        onSubmit={() => void closeSession()}
+      >
+        <MoneyField
+          id="close-counted"
+          label="Dinheiro contado "
+          required
+          value={counted}
+          onValueChange={(next) => {
+            setCounted(next);
+            setRevealed(false);
+          }}
+          disabled={busy}
+        />
+        {difference !== null && showExpected ? (
+          <p
+            className={
+              difference === 0
+                ? "rounded-xl bg-areia-escura p-3 text-center"
+                : "rounded-xl bg-areia-escura p-3 text-center text-terracota-escura"
+            }
+            aria-live="polite"
+          >
+            Diferença: <strong>{formatMoney(difference)}</strong>
+          </p>
+        ) : typeof countedCents === "number" ? (
+          <Button type="button" variant="outline" onClick={() => setRevealed(true)}>
+            Ver a diferença
+          </Button>
+        ) : null}
+        {difference !== null && Math.abs(difference) > CASH_NOTE_THRESHOLD_CENTS && showExpected ? (
+          <div className="space-y-1.5">
+            <Label htmlFor="close-note">Nota (obrigatória acima de 2 €)</Label>
+            <Textarea
+              id="close-note"
+              rows={2}
+              maxLength={300}
+              value={note}
+              onChange={(event) => setNote(event.target.value)}
+            />
+          </div>
+        ) : null}
+        <FormError message={error} />
+      </FormDialog>
     </div>
   );
 }

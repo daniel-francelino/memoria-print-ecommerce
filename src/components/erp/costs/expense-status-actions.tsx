@@ -38,6 +38,7 @@ import type { ExpenseDetail } from "@/lib/erp/costs/types";
 import { parseEurosToCents } from "@/lib/shared/format";
 import { paymentMethodLabels, type PaymentMethod } from "@/lib/erp/payments/types";
 import { ExpenseStatus } from "@/lib/erp/costs/types";
+import { FormDialog } from "@/components/shared/admin/form-dialog";
 
 /**
  * Header buttons of an expense: confirm or delete a draft; once confirmed, register a payment or a
@@ -184,114 +185,88 @@ export function ExpenseStatusActions({ expense }: { expense: ExpenseDetail }) {
         ]}
       />
 
-      <Dialog open={paying !== null} onOpenChange={(next) => !busy && !next && setPaying(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <HandCoins className="size-5 text-muted-foreground" aria-hidden="true" />
-              {paying === "refund" ? "Registrar devolução do fornecedor" : "Registrar pagamento"}
-            </DialogTitle>
-            <DialogDescription>
-              Não cria uma nova despesa: altera só a liquidação desta.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-3">
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label htmlFor="exp-amount">Valor </Label>
-                <Input
-                  id="exp-amount"
-                  inputMode="decimal"
-                  value={amount}
-                  onChange={(event) => setAmount(event.target.value)}
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="exp-method">Meio</Label>
-                <Select value={method} onValueChange={(value) => setMethod(value as PaymentMethod)}>
-                  <SelectTrigger id="exp-method">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {(Object.keys(paymentMethodLabels) as PaymentMethod[]).map((key) => (
-                      <SelectItem key={key} value={key}>
-                        {paymentMethodLabels[key]}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+      <FormDialog
+        open={paying !== null}
+        onOpenChange={(next) => {
+          if (!next) setPaying(null);
+        }}
+        icon={HandCoins}
+        title={paying === "refund" ? "Registrar devolução do fornecedor" : "Registrar pagamento"}
+        description="Não cria uma nova despesa: altera só a liquidação desta."
+        busy={busy}
+        submitLabel="Registrar"
+        submitIcon={HandCoins}
+        onSubmit={() => void submitPayment()}
+      >
+        <div className="space-y-3">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="exp-amount">Valor </Label>
+              <Input
+                id="exp-amount"
+                inputMode="decimal"
+                value={amount}
+                onChange={(event) => setAmount(event.target.value)}
+              />
             </div>
-            {paying === "refund" ? (
-              <div className="space-y-1.5">
-                <Label htmlFor="exp-reason">Motivo</Label>
-                <Textarea
-                  id="exp-reason"
-                  rows={2}
-                  maxLength={300}
-                  value={reason}
-                  onChange={(event) => setReason(event.target.value)}
-                />
-              </div>
-            ) : null}
-            <FormError message={error} />
+            <div className="space-y-1.5">
+              <Label htmlFor="exp-method">Meio</Label>
+              <Select value={method} onValueChange={(value) => setMethod(value as PaymentMethod)}>
+                <SelectTrigger id="exp-method">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {(Object.keys(paymentMethodLabels) as PaymentMethod[]).map((key) => (
+                    <SelectItem key={key} value={key}>
+                      {paymentMethodLabels[key]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
-          <DialogFooter>
-            <Button type="button" variant="outline" disabled={busy} onClick={() => setPaying(null)}>
-              <ArrowLeft aria-hidden="true" /> Voltar{" "}
-            </Button>
-            <Button type="button" loading={busy} onClick={() => void submitPayment()}>
-              <HandCoins aria-hidden="true" />
-              Registrar
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={voiding} onOpenChange={(next) => !busy && setVoiding(next)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Ban className="size-5 text-muted-foreground" aria-hidden="true" />
-              Anular despesa
-            </DialogTitle>
-            <DialogDescription>
-              O registro fica preservado e deixa de contar nos custos. Para corrigir, registre
-              depois uma nova despesa.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-1.5">
-            <Label htmlFor="exp-void-reason">Motivo</Label>
-            <Textarea
-              id="exp-void-reason"
-              rows={3}
-              maxLength={300}
-              value={reason}
-              onChange={(event) => setReason(event.target.value)}
-            />
-          </div>
+          {paying === "refund" ? (
+            <div className="space-y-1.5">
+              <Label htmlFor="exp-reason">Motivo</Label>
+              <Textarea
+                id="exp-reason"
+                rows={2}
+                maxLength={300}
+                value={reason}
+                onChange={(event) => setReason(event.target.value)}
+              />
+            </div>
+          ) : null}
           <FormError message={error} />
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={busy}
-              onClick={() => setVoiding(false)}
-            >
-              <ArrowLeft aria-hidden="true" /> Voltar{" "}
-            </Button>
-            <Button
-              type="button"
-              variant="destructive"
-              loading={busy}
-              onClick={() => void submitVoid()}
-            >
-              <Ban aria-hidden="true" />
-              Anular despesa
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        </div>
+      </FormDialog>
+
+      <FormDialog
+        open={voiding}
+        onOpenChange={(next) => {
+          if (!next) setVoiding(false);
+        }}
+        icon={Ban}
+        title="Anular despesa"
+        description="O registro fica preservado e deixa de contar nos custos. Para corrigir, registre depois uma nova despesa."
+        busy={busy}
+        submitLabel="Anular despesa"
+        submitIcon={Ban}
+        destructive
+        onSubmit={() => void submitVoid()}
+      >
+        <div className="space-y-1.5">
+          <Label htmlFor="exp-void-reason">Motivo</Label>
+          <Textarea
+            id="exp-void-reason"
+            rows={3}
+            maxLength={300}
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
+          />
+        </div>
+        <FormError message={error} />
+      </FormDialog>
     </>
   );
 }
