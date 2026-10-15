@@ -6,3 +6,12 @@ pnpm-lock.yaml
 package-lock.json
 bun.lock
 routeTree.gen.ts
+
+docs
+*.md
+supabase
+public
+.lovable
+.claude
+.tanstack
+.wrangler

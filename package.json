@@ -115,6 +115,6 @@
     "vite": "8.1.5"
   },
   "lint-staged": {
-    "*.{ts,tsx,js,jsx,mjs,cjs,json,css,md}": "prettier --write --ignore-unknown"
+    "*.{ts,tsx,js,jsx,mjs,cjs,json,css}": "prettier --write --ignore-unknown"
   }
 }
