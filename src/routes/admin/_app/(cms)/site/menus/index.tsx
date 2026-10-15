@@ -94,9 +94,11 @@ function MenusPage() {
       ) : (
         <ul className="space-y-3">
           {result.menus.map((menu) => (
-            <SectionCard padding="sm" as="li" className="flex flex-wrap items-center gap-3"
+            <SectionCard
+              padding="sm"
+              as="li"
+              className="flex flex-wrap items-center gap-3"
               key={menu.id}
-             
             >
               <ListTree className="size-5 shrink-0 text-muted-foreground" aria-hidden />
               <div className="min-w-0 flex-1 basis-56">
@@ -171,7 +173,7 @@ function MenusPage() {
                 <X aria-hidden="true" />
                 Cancelar
               </Button>
-              <Button type="submit" disabled={busy || !name.trim()} loading={busy} loadingLabel="Criando…">
+              <Button type="submit" disabled={busy || !name.trim()} loading={busy}>
                 <Plus aria-hidden="true" />
                 Criar menu
               </Button>

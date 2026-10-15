@@ -131,7 +131,7 @@ export function StorageMeter({
                 variant="outline"
                 size="sm"
                 loading={audit.isPending}
-                onClick={() => audit.mutate()} loadingLabel="Contando…"
+                onClick={() => audit.mutate()}
               >
                 <ScanSearch aria-hidden="true" />
                 Verificar com o bucket
@@ -150,7 +150,6 @@ export function StorageMeter({
     </Dialog>
   );
 }
-
 
 function AuditResult({ audit }: { audit: StorageAudit }) {
   const gap = audit.libraryBytes - audit.bucketBytes;

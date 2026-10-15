@@ -121,9 +121,11 @@ function FairsPage() {
           {fairs.data.fairs.map((fair) => {
             const reason = fair.published ? offSiteReason(fair) : null;
             return (
-              <SectionCard padding="sm" as="li" className="flex flex-wrap items-center gap-3"
+              <SectionCard
+                padding="sm"
+                as="li"
+                className="flex flex-wrap items-center gap-3"
                 key={fair.fairId}
-               
               >
                 <div className="min-w-0 flex-1 space-y-1">
                   <p className="flex items-center gap-1.5 font-medium text-foreground">
@@ -255,7 +257,7 @@ function FairDialog({
               <X aria-hidden="true" />
               Cancelar
             </Button>
-            <Button type="submit" loading={busy} loadingLabel="Salvando…">
+            <Button type="submit" loading={busy}>
               <Save aria-hidden="true" />
               Salvar
             </Button>

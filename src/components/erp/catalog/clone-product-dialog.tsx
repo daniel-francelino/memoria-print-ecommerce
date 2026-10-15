@@ -156,7 +156,7 @@ export function CloneProductDialog({
           <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
             <ArrowLeft aria-hidden="true" /> Voltar{" "}
           </Button>
-          <Button type="button" loading={busy} onClick={() => void submit()} loadingLabel="Clonando…">
+          <Button type="button" loading={busy} onClick={() => void submit()}>
             <Copy aria-hidden="true" />
             Clonar produto
           </Button>

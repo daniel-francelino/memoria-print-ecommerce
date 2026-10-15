@@ -342,7 +342,7 @@ Senha: ${link.password}`,
                   () => createOrderPortalLink({ data: { orderId, showPrices } }),
                   "Link criado.",
                 )
-              } loadingLabel="Criando…"
+              }
             >
               <Link2 aria-hidden="true" />
               Criar link

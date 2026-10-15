@@ -313,7 +313,7 @@ function EntryForm({
         <Button type="button" variant="outline" disabled={form.busy} onClick={onClose}>
           <ArrowLeft aria-hidden="true" /> Voltar{" "}
         </Button>
-        <Button type="submit" form="calendar-entry-form" loading={form.busy} loadingLabel="Salvando…">
+        <Button type="submit" form="calendar-entry-form" loading={form.busy}>
           <Save aria-hidden="true" />
           Salvar
         </Button>

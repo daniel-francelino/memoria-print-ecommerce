@@ -172,7 +172,7 @@ export function ImageSlot({
                 </Button>
               ) : null}
               {dirty ? (
-                <Button type="button" loading={busy} onClick={() => void save()} loadingLabel="Salvando…">
+                <Button type="button" loading={busy} onClick={() => void save()}>
                   Salvar
                 </Button>
               ) : null}

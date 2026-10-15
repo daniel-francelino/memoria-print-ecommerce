@@ -6,8 +6,18 @@ import { PaginationBar } from "@/components/shared/admin/pagination-bar";
 import { RecordCell } from "@/components/shared/admin/record-cell";
 import { Button } from "@/components/shared/ui/button";
 import { Label } from "@/components/shared/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/shared/ui/select";
-import { useCollectionThumbs, useProductThumbs, useVariantThumbs } from "@/hooks/erp/catalog/use-thumbs";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/shared/ui/select";
+import {
+  useCollectionThumbs,
+  useProductThumbs,
+  useVariantThumbs,
+} from "@/hooks/erp/catalog/use-thumbs";
 import { can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { formatMoney } from "@/lib/shared/format";
@@ -155,7 +165,7 @@ export function ProductsTab({ filters }: { filters: ReportFilters }) {
             type="button"
             variant="outline"
             loading={exporting}
-            onClick={() => void download()} loadingLabel="Exportando…"
+            onClick={() => void download()}
           >
             Exportar CSV
           </Button>

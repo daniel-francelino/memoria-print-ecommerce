@@ -3,9 +3,17 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Field } from "@/components/shared/admin/auth-shell";
 import { Button } from "@/components/shared/ui/button";
-import { DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/shared/ui/dialog";
+import {
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/shared/ui/dialog";
 import { addPortalReferenceLink } from "@/lib/erp/orders/portal-references.functions";
-import { portalReferenceFailure, type PortalReferenceAnswer } from "@/lib/erp/orders/portal-references-types";
+import {
+  portalReferenceFailure,
+  type PortalReferenceAnswer,
+} from "@/lib/erp/orders/portal-references-types";
 
 const URL_PATTERN = /^https?:\/\/\S+$/i;
 
@@ -107,7 +115,7 @@ export function LinkForm({
           <ArrowLeft aria-hidden="true" />
           Voltar
         </Button>
-        <Button type="submit" form="portal-link-form" loading={busy} loadingLabel="Enviando…">
+        <Button type="submit" form="portal-link-form" loading={busy}>
           <Plus aria-hidden="true" />
           Adicionar link
         </Button>

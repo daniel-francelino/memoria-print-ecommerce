@@ -233,7 +233,7 @@ function ExpectedDialog({ purchase, onClose }: { purchase: PurchaseDetail; onClo
             <ArrowLeft aria-hidden="true" />
             Voltar
           </Button>
-          <Button type="button" loading={busy} onClick={() => void save()} loadingLabel="Salvando…">
+          <Button type="button" loading={busy} onClick={() => void save()}>
             <Save aria-hidden="true" />
             Salvar data
           </Button>

@@ -142,7 +142,6 @@ function SharePage() {
   );
 }
 
-
 function PasswordGate({ token, onUnlocked }: { token: string; onUnlocked: () => Promise<void> }) {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -178,9 +177,11 @@ function PasswordGate({ token, onUnlocked }: { token: string; onUnlocked: () => 
   }
 
   return (
-    <SectionCard padding="lg" as="form" className="mx-auto max-w-sm space-y-4"
+    <SectionCard
+      padding="lg"
+      as="form"
+      className="mx-auto max-w-sm space-y-4"
       onSubmit={(event) => void submit(event)}
-     
     >
       <div className="flex items-center gap-2">
         <LockKeyhole className="size-5 text-primary" aria-hidden="true" />
@@ -199,7 +200,7 @@ function PasswordGate({ token, onUnlocked }: { token: string; onUnlocked: () => 
         disabled={busy}
         onChange={(event) => setPassword(event.target.value)}
       />
-      <Button type="submit" className="w-full" disabled={busy || password === ""} loading={busy} loadingLabel="Verificando…">
+      <Button type="submit" className="w-full" disabled={busy || password === ""} loading={busy}>
         Abrir
       </Button>
     </SectionCard>

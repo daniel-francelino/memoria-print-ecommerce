@@ -17,7 +17,10 @@ import {
 } from "@/components/shared/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/shared/ui/tabs";
 import { dayGroup } from "@/lib/shared/notifications/format";
-import { listNotifications, listPreferences } from "@/lib/shared/notifications/notifications.functions";
+import {
+  listNotifications,
+  listPreferences,
+} from "@/lib/shared/notifications/notifications.functions";
 import { NotificationFilter } from "@/lib/shared/notifications/types";
 import {
   notificationsKey,
@@ -163,7 +166,7 @@ function NotificationsPage() {
               <Button
                 variant="outline"
                 loading={isFetching}
-                onClick={() => setLimit((current) => current + PAGE_SIZE)} loadingLabel="Carregando…"
+                onClick={() => setLimit((current) => current + PAGE_SIZE)}
               >
                 Carregar mais
               </Button>

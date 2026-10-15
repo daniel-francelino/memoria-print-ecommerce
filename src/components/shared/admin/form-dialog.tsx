@@ -26,7 +26,6 @@ export function FormDialog({
   children,
   busy = false,
   submitLabel,
-  loadingLabel,
   submitIcon: SubmitIcon = Check,
   destructive = false,
   submitDisabled = false,
@@ -41,7 +40,6 @@ export function FormDialog({
   children?: ReactNode;
   busy?: boolean;
   submitLabel: string;
-  loadingLabel?: string;
   submitIcon?: LucideIcon;
   destructive?: boolean;
   submitDisabled?: boolean;
@@ -85,7 +83,6 @@ export function FormDialog({
               variant={destructive ? "destructive" : "default"}
               disabled={submitDisabled}
               loading={busy}
-              {...(loadingLabel ? { loadingLabel } : {})}
             >
               <SubmitIcon aria-hidden="true" />
               {submitLabel}

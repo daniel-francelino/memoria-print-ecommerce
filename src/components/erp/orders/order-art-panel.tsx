@@ -126,7 +126,6 @@ export function OrderArtPanel({ order }: { order: OrderDetail }) {
 
   return (
     <SectionCard title="Arte" icon={Palette} className="space-y-4" aria-label="Arte">
-
       {query.isLoading ? <Skeleton className="h-20 w-full" /> : null}
       {query.data && !query.data.ok ? (
         <p role="alert" className="text-sm text-destructive">
@@ -416,7 +415,9 @@ function ArtUploadForm({
         <Button
           type="button"
           disabled={busy || item?.status !== "queued"}
-          onClick={() => void send()} loading={busy} loadingLabel="Enviando…">
+          onClick={() => void send()}
+          loading={busy}
+        >
           <Upload aria-hidden="true" />
           Enviar versão
         </Button>

@@ -17,7 +17,12 @@ import {
   DialogTitle,
 } from "@/components/shared/ui/dialog";
 import { Input } from "@/components/shared/ui/input";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/shared/ui/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/shared/ui/tooltip";
 import { Label } from "@/components/shared/ui/label";
 import { useDebouncedValue } from "@/hooks/shared/use-debounced-value";
 import { can } from "@/lib/shared/auth/actions";
@@ -315,7 +320,7 @@ export function CustomerPicker({
                   <ArrowLeft aria-hidden="true" />
                   Voltar
                 </Button>
-                <Button type="button" loading={busy} onClick={() => void submitNew()} loadingLabel="Criando…">
+                <Button type="button" loading={busy} onClick={() => void submitNew()}>
                   <UserCheck aria-hidden="true" />
                   Criar e usar
                 </Button>

@@ -226,7 +226,7 @@ export function CreatePageButton({
                 <X aria-hidden="true" />
                 Cancelar
               </Button>
-              <Button type="submit" loading={busy} loadingLabel="Criando…">
+              <Button type="submit" loading={busy}>
                 <FilePlus aria-hidden="true" />
                 Criar página
               </Button>

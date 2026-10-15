@@ -36,18 +36,15 @@ export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {
   asChild?: boolean;
   /**
-   * The action is running: the button is disabled (no double submit) and shows a spinner. With
-   * `loadingLabel` the text changes too («Salvando…»); the icon of the button is left out meanwhile.
+   * The action is running: the button is disabled (no double submit) and a spinner turns in the
+   * middle of it. The content stays in place (hidden), so the button keeps its width and does not
+   * jump.
    */
   loading?: boolean;
-  loadingLabel?: React.ReactNode;
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  (
-    { className, variant, size, asChild = false, loading = false, loadingLabel, children, ...props },
-    ref,
-  ) => {
+  ({ className, variant, size, asChild = false, loading = false, children, ...props }, ref) => {
     const Comp = asChild ? Slot : "button";
     if (asChild) {
       return (
@@ -58,7 +55,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     }
     return (
       <Comp
-        className={cn(buttonVariants({ variant, size, className }))}
+        className={cn(buttonVariants({ variant, size, className }), loading && "relative")}
         ref={ref}
         {...props}
         disabled={props.disabled || loading}
@@ -66,8 +63,8 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       >
         {loading ? (
           <>
-            <Loader2 className="animate-spin" aria-hidden="true" />
-            {loadingLabel ?? children}
+            <span className="contents invisible">{children}</span>
+            <Loader2 className="absolute animate-spin" aria-hidden="true" />
           </>
         ) : (
           children

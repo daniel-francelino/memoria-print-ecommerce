@@ -1,6 +1,19 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
-import { Archive, ArchiveRestore, CalendarClock, Download, ExternalLink, FileType, HardDrive, Layers, Link2, type LucideIcon, Ruler, Trash2 } from "lucide-react";
+import {
+  Archive,
+  ArchiveRestore,
+  CalendarClock,
+  Download,
+  ExternalLink,
+  FileType,
+  HardDrive,
+  Layers,
+  Link2,
+  type LucideIcon,
+  Ruler,
+  Trash2,
+} from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -15,7 +28,12 @@ import { ShareDialog, type ShareDialogState } from "@/components/shared/media/sh
 import { SharedBadge } from "@/components/shared/media/shared-badge";
 import { Badge } from "@/components/shared/ui/badge";
 import { Button } from "@/components/shared/ui/button";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/shared/ui/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/shared/ui/tooltip";
 import { useFormSubmit } from "@/hooks/shared/use-form-submit";
 import { SHARE_TARGETS_KEY, useShareTargets } from "@/hooks/shared/media/use-share-targets";
 import { useUnsavedChanges } from "@/hooks/shared/use-unsaved-changes";
@@ -24,7 +42,12 @@ import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { formatBytes } from "@/lib/shared/media/limits";
-import { deleteMedia, getMedia, setMediaStatus, updateMedia } from "@/lib/shared/media/media.functions";
+import {
+  deleteMedia,
+  getMedia,
+  setMediaStatus,
+  updateMedia,
+} from "@/lib/shared/media/media.functions";
 import { updateMediaSchema } from "@/lib/shared/media/schemas";
 import {
   isDocumentVersion,
@@ -199,7 +222,6 @@ function DocumentPreview({ url, title }: { url: string | null; title: string }) 
   );
 }
 
-
 function MetadataForm({ item }: { item: MediaDetail["item"] }) {
   const auth = useAuth();
   const router = useRouter();
@@ -232,11 +254,13 @@ function MetadataForm({ item }: { item: MediaDetail["item"] }) {
   }
 
   return (
-    <SectionCard padding="sm" as="form" className="space-y-3"
+    <SectionCard
+      padding="sm"
+      as="form"
+      className="space-y-3"
       ref={form.formRef}
       onSubmit={onSubmit}
       noValidate
-     
     >
       <Field
         id="media-title"
@@ -259,7 +283,7 @@ function MetadataForm({ item }: { item: MediaDetail["item"] }) {
       />
       <FormError message={form.error} />
       {canUpdate ? (
-        <Button type="submit" disabled={form.busy || !dirty} loading={form.busy} loadingLabel="Salvando…">
+        <Button type="submit" disabled={form.busy || !dirty} loading={form.busy}>
           Salvar
         </Button>
       ) : null}
@@ -315,9 +339,9 @@ function UsagePanel({ usages }: { usages: MediaDetail["usages"] }) {
   return (
     <section aria-labelledby="media-usage" className="space-y-3">
       <h2 id="media-usage" className="flex items-center gap-2 heading-card text-foreground">
-<Link2 className="size-5 text-muted-foreground" aria-hidden="true" />
-Usado em
-</h2>
+        <Link2 className="size-5 text-muted-foreground" aria-hidden="true" />
+        Usado em
+      </h2>
       {usages.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           Este arquivo não tem utilizações visíveis para o seu perfil.

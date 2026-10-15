@@ -39,7 +39,12 @@ import {
 } from "@/components/shared/ui/dropdown-menu";
 import { Skeleton } from "@/components/shared/ui/skeleton";
 import { Textarea } from "@/components/shared/ui/textarea";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/shared/ui/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/shared/ui/tooltip";
 import { can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import {
@@ -315,9 +320,10 @@ Senha: ${portalLink?.password ?? ""}`;
   });
 
   return (
-    <SectionCard className="space-y-3"
+    <SectionCard
+      className="space-y-3"
       ref={sectionRef}
-     
+
       aria-label="Conversa"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -500,7 +506,12 @@ Senha: ${portalLink?.password ?? ""}`;
             onChange={(event) => setText(event.target.value)}
             onKeyDown={onKeyDown}
           />
-          <Button type="button" disabled={busy || text.trim() === ""} onClick={() => void send()} loading={busy} loadingLabel="Enviando…">
+          <Button
+            type="button"
+            disabled={busy || text.trim() === ""}
+            onClick={() => void send()}
+            loading={busy}
+          >
             <Send aria-hidden="true" />
             Enviar
           </Button>

@@ -98,10 +98,12 @@ function ProfilePage() {
         breadcrumbs={[{ label: "Conta" }, { label: "O meu perfil" }]}
       />
 
-      <SectionCard as="form" className="space-y-4"
+      <SectionCard
+        as="form"
+        className="space-y-4"
         ref={nameForm}
         onSubmit={saveName}
-       
+
         noValidate
       >
         <h2 className="font-medium text-foreground">Nome</h2>
@@ -116,15 +118,21 @@ function ProfilePage() {
           onChange={(event) => setName(event.target.value)}
         />
         <FormError message={nameError} />
-        <Button type="submit" disabled={savingName || name.trim() === savedName} loading={savingName} loadingLabel="Salvando…">
+        <Button
+          type="submit"
+          disabled={savingName || name.trim() === savedName}
+          loading={savingName}
+        >
           Salvar nome
         </Button>
       </SectionCard>
 
-      <SectionCard as="form" className="space-y-4"
+      <SectionCard
+        as="form"
+        className="space-y-4"
         ref={passwordForm}
         onSubmit={savePassword}
-       
+
         noValidate
       >
         <h2 className="font-medium text-foreground">Senha</h2>
@@ -150,7 +158,7 @@ function ProfilePage() {
           onChange={(event) => setConfirmPassword(event.target.value)}
         />
         <FormError message={pwdError} />
-        <Button type="submit" loading={savingPwd} loadingLabel="Salvando…">
+        <Button type="submit" loading={savingPwd}>
           Alterar senha
         </Button>
       </SectionCard>

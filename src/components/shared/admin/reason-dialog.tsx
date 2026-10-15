@@ -16,7 +16,6 @@ export function ReasonDialog({
   title,
   description,
   confirmLabel,
-  loadingLabel = "Processando…",
   icon: Icon = Ban,
   minLength = 3,
   onSubmit,
@@ -26,7 +25,6 @@ export function ReasonDialog({
   title: ReactNode;
   description: ReactNode;
   confirmLabel: string;
-  loadingLabel?: string;
   icon?: LucideIcon;
   /** Characters the reason needs (after trimming). */
   minLength?: number;
@@ -66,7 +64,6 @@ export function ReasonDialog({
       busy={busy}
       destructive
       submitLabel={confirmLabel}
-      loadingLabel={loadingLabel}
       submitIcon={Icon}
       onSubmit={submit}
     >

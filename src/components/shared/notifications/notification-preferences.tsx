@@ -7,7 +7,10 @@ import { Input } from "@/components/shared/ui/input";
 import { Label } from "@/components/shared/ui/label";
 import { Switch } from "@/components/shared/ui/switch";
 import { parseLeadDays } from "@/lib/shared/notifications/format";
-import { listPreferences, savePreferences } from "@/lib/shared/notifications/notifications.functions";
+import {
+  listPreferences,
+  savePreferences,
+} from "@/lib/shared/notifications/notifications.functions";
 import { notificationsKey } from "@/lib/shared/notifications/use-notifications";
 import { SectionCard } from "@/components/shared/admin/section-card";
 
@@ -135,7 +138,7 @@ export function NotificationPreferences() {
         )
       ) : null}
       {data.preferences.length > 0 ? (
-        <Button onClick={onSave} loading={busy} loadingLabel="Salvando…">
+        <Button onClick={onSave} loading={busy}>
           Salvar avisos
         </Button>
       ) : null}

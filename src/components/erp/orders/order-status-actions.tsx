@@ -167,7 +167,7 @@ export function OrderStatusActions({ order }: { order: OrderDetail }) {
               <ArrowLeft aria-hidden="true" />
               Voltar
             </Button>
-            <Button type="button" loading={action.busy} onClick={() => void submitBlock()} loadingLabel="Bloqueando…">
+            <Button type="button" loading={action.busy} onClick={() => void submitBlock()}>
               <Lock aria-hidden="true" />
               Bloquear
             </Button>
@@ -207,7 +207,7 @@ export function OrderStatusActions({ order }: { order: OrderDetail }) {
               <ArrowLeft aria-hidden="true" />
               Voltar
             </Button>
-            <Button type="button" loading={action.busy} onClick={() => void saveDueDate()} loadingLabel="Salvando…">
+            <Button type="button" loading={action.busy} onClick={() => void saveDueDate()}>
               <Save aria-hidden="true" />
               Salvar
             </Button>

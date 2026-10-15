@@ -67,8 +67,7 @@ export function OrderQuotePanel({ order }: { order: OrderDetail }) {
   if (!draft && !query.isLoading && quotes.length === 0) return null;
 
   return (
-    <SectionCard className="space-y-3"
-      aria-label="Orçamento">
+    <SectionCard className="space-y-3" aria-label="Orçamento">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 heading-card text-foreground">
           <FileText className="size-5 text-muted-foreground" aria-hidden="true" />
@@ -281,7 +280,7 @@ function SendForm({
           <ArrowLeft aria-hidden="true" />
           Voltar
         </Button>
-        <Button type="submit" form="quote-form" loading={busy} loadingLabel="Enviando…">
+        <Button type="submit" form="quote-form" loading={busy}>
           <Send aria-hidden="true" />
           Enviar orçamento
         </Button>

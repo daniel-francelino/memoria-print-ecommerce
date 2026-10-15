@@ -144,7 +144,7 @@ function RegisterPage() {
           onChange={(e) => setConfirmPassword(e.target.value)}
         />
         <FormError message={error} />
-        <Button type="submit" className="h-11 w-full md:h-10" loading={busy} loadingLabel="Criando conta…">
+        <Button type="submit" className="h-11 w-full md:h-10" loading={busy}>
           Criar conta
         </Button>
       </form>

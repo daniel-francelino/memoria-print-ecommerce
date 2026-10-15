@@ -45,5 +45,5 @@ export function BlockFields({
   );
 }
 
-export { BlockPictures } from "./block-fields-shared";
+export type { BlockPictures } from "./block-fields-shared";
 export { MenuSelect } from "./block-fields-menu-select";

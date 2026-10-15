@@ -73,7 +73,7 @@ export function OrderCancelDialog({ order, onClose, onDone }: DialogProps) {
       title={`Cancelar ${order?.number ?? ""}`}
       description="As reservas de estoque são libertadas. O que já foi entregue mantém-se registrado."
       confirmLabel="Cancelar encomenda"
-      loadingLabel="Cancelando…"
+
       minLength={1}
       onSubmit={async (reason) => {
         if (!order) return false;

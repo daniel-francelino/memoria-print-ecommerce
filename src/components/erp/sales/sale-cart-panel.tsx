@@ -100,8 +100,13 @@ export function SaleCartPanel({ cart, checkout }: { cart: SaleCart; checkout: Sa
   const filled = cart.lines.length > 0;
 
   return (
-    <SectionCard title="Carrinho" icon={ShoppingCart} padding="sm" as="aside" className="space-y-4 lg:sticky lg:top-4 lg:self-start">
-
+    <SectionCard
+      title="Carrinho"
+      icon={ShoppingCart}
+      padding="sm"
+      as="aside"
+      className="space-y-4 lg:sticky lg:top-4 lg:self-start"
+    >
       {checkout.lastSale ? (
         <p className="rounded-lg bg-accent p-3 text-sm text-foreground" role="status">
           Venda registrada.{" "}
@@ -178,7 +183,9 @@ export function SaleCartPanel({ cart, checkout }: { cart: SaleCart; checkout: Sa
         className="w-full"
         size="lg"
         disabled={checkout.busy || !filled}
-        onClick={() => void checkout.confirm()} loading={checkout.busy} loadingLabel="Concluindo…">
+        onClick={() => void checkout.confirm()}
+        loading={checkout.busy}
+      >
         <CheckCheck aria-hidden="true" />
         Concluir venda
       </Button>

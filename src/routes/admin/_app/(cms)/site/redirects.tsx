@@ -188,9 +188,11 @@ function RedirectsPage() {
           ) : (
             <ul className="space-y-2" aria-busy={isFetching}>
               {visible.map((redirect) => (
-                <SectionCard padding="xs" as="li" className="flex flex-wrap items-center gap-3"
+                <SectionCard
+                  padding="xs"
+                  as="li"
+                  className="flex flex-wrap items-center gap-3"
                   key={redirect.id}
-                 
                 >
                   <div className="min-w-0 flex-1 basis-64 space-y-1">
                     <p className="flex flex-wrap items-center gap-2 text-sm text-foreground">
@@ -376,7 +378,7 @@ function RedirectDialog({
               <X aria-hidden="true" />
               Cancelar
             </Button>
-            <Button type="submit" loading={busy} loadingLabel="Salvando…">
+            <Button type="submit" loading={busy}>
               <Save aria-hidden="true" />
               Salvar
             </Button>

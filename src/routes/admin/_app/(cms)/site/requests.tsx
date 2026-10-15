@@ -433,7 +433,7 @@ function RequestDetail({
                   success: "Pedido ligado ao cliente.",
                   after: onChanged,
                 })
-              } loadingLabel="Criando…"
+              }
             >
               <UserPlus aria-hidden />
               Criar ou ligar cliente
@@ -475,7 +475,7 @@ function RequestDetail({
         ) : null}
         <FormError message={error} />
         <div className="flex justify-end">
-          <Button type="submit" loading={busy} loadingLabel="Salvando…">
+          <Button type="submit" loading={busy}>
             <Save aria-hidden="true" />
             Salvar
           </Button>

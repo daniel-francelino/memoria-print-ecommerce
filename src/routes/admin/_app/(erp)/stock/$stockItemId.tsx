@@ -189,10 +189,7 @@ function Summary({ item, loading }: { item: StockItem; loading: boolean }) {
   return (
     <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
       {cells.map((cell) => (
-        <SectionCard padding="sm" as="div" className="flex items-center gap-3"
-          key={cell.label}
-         
-        >
+        <SectionCard padding="sm" as="div" className="flex items-center gap-3" key={cell.label}>
           <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted text-argila">
             <cell.icon className="size-5" aria-hidden="true" />
           </span>
@@ -226,14 +223,8 @@ function ItemDataSection({
   const thumbs = useVariantThumbs(item.variantId ? [item.variantId] : []);
   const thumb = item.variantId ? (thumbs[item.variantId] ?? null) : null;
   return (
-    <SectionCard className="space-y-4"
-      aria-labelledby="stock-manage"
-     
-    >
-      <h2
-        id="stock-manage"
-        className="flex items-center gap-2 heading-card text-foreground"
-      >
+    <SectionCard className="space-y-4" aria-labelledby="stock-manage">
+      <h2 id="stock-manage" className="flex items-center gap-2 heading-card text-foreground">
         <Info className="size-5 text-muted-foreground" aria-hidden="true" />
         Dados do item
         {item.tracked ? null : (
@@ -277,10 +268,7 @@ function Reservations({
 }) {
   return (
     <section aria-labelledby="stock-reservations" className="space-y-3">
-      <h2
-        id="stock-reservations"
-        className="flex items-center gap-2 heading-card text-foreground"
-      >
+      <h2 id="stock-reservations" className="flex items-center gap-2 heading-card text-foreground">
         <Lock className="size-5 text-muted-foreground" aria-hidden="true" />
         Reservas ativas
       </h2>
@@ -360,10 +348,7 @@ function History({ item, loading }: { item: StockItem; loading: boolean }) {
 
   return (
     <section aria-labelledby="stock-history" className="space-y-3">
-      <h2
-        id="stock-history"
-        className="flex items-center gap-2 heading-card text-foreground"
-      >
+      <h2 id="stock-history" className="flex items-center gap-2 heading-card text-foreground">
         <HistoryIcon className="size-5 text-muted-foreground" aria-hidden="true" />
         Histórico de movimentos
       </h2>
@@ -526,7 +511,7 @@ function ReverseDialog({
           : ""
       }
       confirmLabel="Estornar"
-      loadingLabel="Estornando…"
+
       minLength={1}
       onSubmit={async (reason) => {
         if (!movement) return false;

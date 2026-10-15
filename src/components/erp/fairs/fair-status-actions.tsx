@@ -318,7 +318,7 @@ export function FairStatusActions({ fair }: { fair: FairDetail }) {
               <X aria-hidden="true" />
               Cancelar
             </Button>
-            <Button type="button" loading={duplicateBusy} onClick={() => void submitDuplicate()} loadingLabel="Duplicando…">
+            <Button type="button" loading={duplicateBusy} onClick={() => void submitDuplicate()}>
               <Copy aria-hidden="true" />
               Duplicar
             </Button>

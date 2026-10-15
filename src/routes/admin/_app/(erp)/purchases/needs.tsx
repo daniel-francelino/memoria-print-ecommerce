@@ -143,10 +143,7 @@ function Group({ group }: { group: { id: string | null; name: string; rows: Need
   }
 
   return (
-    <SectionCard className="space-y-3"
-      aria-label={group.name}
-     
-    >
+    <SectionCard className="space-y-3" aria-label={group.name}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 heading-card text-foreground">
           <Store className="size-5 text-argila" aria-hidden="true" />
@@ -163,7 +160,7 @@ function Group({ group }: { group: { id: string | null; name: string; rows: Need
           )}
         </h2>
         {canCreate ? (
-          <Button type="button" size="sm" loading={busy} onClick={() => void createPurchase()} loadingLabel="Criando…">
+          <Button type="button" size="sm" loading={busy} onClick={() => void createPurchase()}>
             <ShoppingBasket aria-hidden="true" />
             Criar compra
           </Button>

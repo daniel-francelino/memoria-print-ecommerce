@@ -836,7 +836,13 @@ export function PosSell({ session }: { session: PosSession }) {
           />
         </section>
 
-        <SectionCard title="Carrinho" icon={ShoppingCart} padding="sm" as="aside" className="hidden h-fit md:sticky md:top-20 md:block">
+        <SectionCard
+          title="Carrinho"
+          icon={ShoppingCart}
+          padding="sm"
+          as="aside"
+          className="hidden h-fit md:sticky md:top-20 md:block"
+        >
           {cartPanel}
         </SectionCard>
       </div>
@@ -1071,7 +1077,7 @@ export function PosSell({ session }: { session: PosSession }) {
             >
               <ArrowLeft aria-hidden="true" /> Voltar{" "}
             </Button>
-            <Button type="button" loading={reinforceBusy} onClick={() => void saveReinforce()} loadingLabel="Registrando…">
+            <Button type="button" loading={reinforceBusy} onClick={() => void saveReinforce()}>
               <PackagePlus aria-hidden="true" />
               Reforçar
             </Button>

@@ -246,7 +246,7 @@ function PosEntry() {
               size="lg"
               className="w-full"
               loading={busy}
-              onClick={() => void open()} loadingLabel="Abrindo…"
+              onClick={() => void open()}
             >
               <Play aria-hidden="true" />
               Abrir caixa e vender

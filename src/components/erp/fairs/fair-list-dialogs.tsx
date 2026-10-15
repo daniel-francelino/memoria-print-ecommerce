@@ -68,7 +68,7 @@ export function FairCancelDialog({ fair, onClose, onDone }: DialogProps) {
       title={`Cancelar ${fair?.title ?? ""}`}
       description="As reservas de estoque não usadas são libertadas. Vendas e despesas já registradas não se alteram: uma taxa paga continua registrada e não se presume reembolso."
       confirmLabel="Cancelar participação"
-      loadingLabel="Cancelando…"
+
       minLength={1}
       onSubmit={async (reason) => {
         if (!fair) return false;

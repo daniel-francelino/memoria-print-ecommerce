@@ -3,7 +3,12 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { TextField } from "@/components/shared/admin/form-fields";
 import { Button } from "@/components/shared/ui/button";
-import { DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/shared/ui/dialog";
+import {
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/shared/ui/dialog";
 import { updateOrderAttachment } from "@/lib/erp/orders/attachments.functions";
 import { type OrderAttachment } from "@/lib/erp/orders/attachments-types";
 
@@ -88,7 +93,7 @@ export function EditForm({
           <ArrowLeft aria-hidden="true" />
           Voltar
         </Button>
-        <Button type="submit" form="reference-edit-form" loading={busy} loadingLabel="Salvando…">
+        <Button type="submit" form="reference-edit-form" loading={busy}>
           Salvar
         </Button>
       </DialogFooter>

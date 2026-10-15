@@ -23,7 +23,12 @@ import { LANGUAGE_LABELS } from "@/lib/shared/language";
 import { deleteSitePage, duplicateSitePage, saveSitePage } from "@/lib/cms/pages/pages.functions";
 import { pageTree } from "@/lib/shared/content/paths";
 import { savePageSchema } from "@/lib/shared/content/schemas";
-import { emptyTranslatable, type Language, type SiteLayout, type SitePage } from "@/lib/shared/content/types";
+import {
+  emptyTranslatable,
+  type Language,
+  type SiteLayout,
+  type SitePage,
+} from "@/lib/shared/content/types";
 
 import { slugFrom } from "./page-parts";
 import { OgImageField, SearchPreview } from "@/components/cms/seo/seo-parts";
@@ -443,7 +448,7 @@ function PageActions({ page, active }: { page: SitePage; active: Language[] }) {
               <X aria-hidden="true" />
               Cancelar
             </Button>
-            <Button type="button" loading={busy} onClick={() => void duplicate()} loadingLabel="Duplicando…">
+            <Button type="button" loading={busy} onClick={() => void duplicate()}>
               <Copy aria-hidden="true" />
               Duplicar
             </Button>

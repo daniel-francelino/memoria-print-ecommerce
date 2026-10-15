@@ -144,7 +144,7 @@ function LinkForm({
           <ArrowLeft aria-hidden="true" />
           Voltar
         </Button>
-        <Button type="submit" form="reference-link-form" loading={busy} loadingLabel="Adicionando…">
+        <Button type="submit" form="reference-link-form" loading={busy}>
           <Plus aria-hidden="true" />
           Adicionar link
         </Button>

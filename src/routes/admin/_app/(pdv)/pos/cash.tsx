@@ -436,7 +436,7 @@ function CashPage() {
             >
               <ArrowLeft aria-hidden="true" /> Voltar{" "}
             </Button>
-            <Button type="button" loading={busy} onClick={() => void saveMovement()} loadingLabel="Salvando…">
+            <Button type="button" loading={busy} onClick={() => void saveMovement()}>
               <Save aria-hidden="true" />
               Registrar
             </Button>
@@ -506,7 +506,7 @@ function CashPage() {
             >
               <ArrowLeft aria-hidden="true" /> Voltar{" "}
             </Button>
-            <Button type="button" loading={busy} onClick={() => void closeSession()} loadingLabel="Fechando…">
+            <Button type="button" loading={busy} onClick={() => void closeSession()}>
               <Lock aria-hidden="true" />
               Fechar caixa
             </Button>
@@ -516,4 +516,3 @@ function CashPage() {
     </div>
   );
 }
-

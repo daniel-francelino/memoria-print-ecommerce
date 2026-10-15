@@ -221,7 +221,7 @@ function TemplateForm({
           <ArrowLeft aria-hidden="true" />
           Voltar
         </Button>
-        <Button type="submit" form="template-form" loading={busy} loadingLabel="Salvando…">
+        <Button type="submit" form="template-form" loading={busy}>
           Salvar
         </Button>
       </DialogFooter>
@@ -326,7 +326,7 @@ function HoursForm({
           <ArrowLeft aria-hidden="true" />
           Voltar
         </Button>
-        <Button type="submit" form="hours-form" loading={busy} loadingLabel="Salvando…">
+        <Button type="submit" form="hours-form" loading={busy}>
           Salvar
         </Button>
       </DialogFooter>
@@ -431,7 +431,7 @@ function NoteForm({
           <ArrowLeft aria-hidden="true" />
           Voltar
         </Button>
-        <Button type="submit" form="note-form" loading={busy} loadingLabel="Salvando…">
+        <Button type="submit" form="note-form" loading={busy}>
           <StickyNote aria-hidden="true" />
           Salvar nota
         </Button>

@@ -166,7 +166,7 @@ export function ConsumeMaterialDialog({
             <ArrowLeft aria-hidden="true" />
             Voltar
           </Button>
-          <Button type="button" loading={busy} onClick={() => void submit()} loadingLabel="Registrando…">
+          <Button type="button" loading={busy} onClick={() => void submit()}>
             <PackageMinus aria-hidden="true" />
             Registrar consumo
           </Button>

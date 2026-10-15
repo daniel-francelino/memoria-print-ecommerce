@@ -329,7 +329,7 @@ export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
       <FormError message={form.error} />
 
       <div className="flex flex-wrap justify-end gap-2">
-        <Button type="submit" variant="outline" loading={disabled} loadingLabel="Salvando…">
+        <Button type="submit" variant="outline" loading={disabled}>
           <Save aria-hidden="true" />
           Salvar rascunho
         </Button>

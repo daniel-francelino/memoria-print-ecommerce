@@ -107,7 +107,7 @@ export function FolderNameDialog({
           <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
             <ArrowLeft aria-hidden="true" /> Voltar{" "}
           </Button>
-          <Button type="button" loading={busy} onClick={() => void submit()} loadingLabel="Salvando…">
+          <Button type="button" loading={busy} onClick={() => void submit()}>
             <Save aria-hidden="true" />
             Salvar
           </Button>

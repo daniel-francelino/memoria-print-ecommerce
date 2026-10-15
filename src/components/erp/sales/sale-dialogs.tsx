@@ -134,7 +134,7 @@ function ReturnForm({
           <X aria-hidden="true" />
           Cancelar
         </Button>
-        <Button type="button" loading={busy} onClick={() => void submit()} loadingLabel="Registrando…">
+        <Button type="button" loading={busy} onClick={() => void submit()}>
           <Undo2 aria-hidden="true" />
           Registrar devolução
         </Button>
@@ -206,7 +206,7 @@ export function SaleVoidDialog({ sale, onClose, onDone }: DialogProps) {
       title={`Anular ${sale?.number ?? ""}`}
       description="O registro fica preservado. O dinheiro já recebido continua registrado e passa a «por devolver». O estoque não é reposto: se os artigos voltarem, registre uma devolução."
       confirmLabel="Anular venda"
-      loadingLabel="Anulando…"
+
       minLength={1}
       onSubmit={async (reason) => {
         if (!sale) return false;

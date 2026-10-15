@@ -54,12 +54,13 @@ export function SettingFormCard({
   );
 
   return (
-    <SectionCard as="form" className="space-y-5 sm:p-6"
+    <SectionCard
+      as="form"
+      className="space-y-5 sm:p-6"
       ref={form.formRef}
       onSubmit={form.submit}
       onKeyDown={onKeyDown}
       noValidate
-     
     >
       <div>
         <h2 className="flex items-center gap-2 heading-card text-foreground">
@@ -78,7 +79,7 @@ export function SettingFormCard({
               Descartar
             </Button>
           ) : null}
-          <Button type="submit" disabled={form.busy || !form.dirty} loading={form.busy} loadingLabel="Salvando…">
+          <Button type="submit" disabled={form.busy || !form.dirty} loading={form.busy}>
             <Save aria-hidden />
             Salvar
           </Button>

@@ -3,7 +3,12 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { TextField } from "@/components/shared/admin/form-fields";
 import { Button } from "@/components/shared/ui/button";
-import { DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/shared/ui/dialog";
+import {
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/shared/ui/dialog";
 import { removeOrderAttachment } from "@/lib/erp/orders/attachments.functions";
 import { type OrderAttachment } from "@/lib/erp/orders/attachments-types";
 
@@ -89,7 +94,7 @@ export function RemoveForm({
           <ArrowLeft aria-hidden="true" />
           Voltar
         </Button>
-        <Button type="submit" form="reference-remove-form" variant="destructive" loading={busy} loadingLabel="Removendo…">
+        <Button type="submit" form="reference-remove-form" variant="destructive" loading={busy}>
           <Trash2 aria-hidden="true" />
           Remover
         </Button>

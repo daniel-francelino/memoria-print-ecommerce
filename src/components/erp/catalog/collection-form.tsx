@@ -165,7 +165,11 @@ export function CollectionForm({
 
       {readOnly || id ? null : (
         <div className="flex justify-end">
-          <Button type="submit" disabled={form.busy || (!!collection && !dirty)} loading={form.busy} loadingLabel="Salvando…">
+          <Button
+            type="submit"
+            disabled={form.busy || (!!collection && !dirty)}
+            loading={form.busy}
+          >
             <Save aria-hidden="true" />
             Salvar
           </Button>

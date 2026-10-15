@@ -25,7 +25,12 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/shared/ui/tabs";
 import { useDebouncedValue } from "@/hooks/shared/use-debounced-value";
 import { can, canAny } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
-import { statusLabels, type ProfileRow, type RoleSummary, AccountStatus } from "@/lib/shared/auth/types";
+import {
+  statusLabels,
+  type ProfileRow,
+  type RoleSummary,
+  AccountStatus,
+} from "@/lib/shared/auth/types";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { listAssignableRoles, listProfiles, setAccess } from "@/lib/shared/auth/users.functions";
 import { formatDate } from "@/lib/shared/format";
@@ -270,7 +275,7 @@ function UserCard({ row, roles }: { row: ProfileRow; roles: RoleSummary[] }) {
             ) : null}
             <Button
               loading={busy}
-              onClick={() => void run(AccountStatus.Approved, `Acesso de ${who} aprovado.`)} loadingLabel="Salvando…"
+              onClick={() => void run(AccountStatus.Approved, `Acesso de ${who} aprovado.`)}
             >
               Aprovar
             </Button>
@@ -293,7 +298,9 @@ function UserCard({ row, roles }: { row: ProfileRow; roles: RoleSummary[] }) {
                   AccountStatus.Approved,
                   `Perfil de ${who} alterado para ${roleName ?? "o novo perfil"}.`,
                 )
-              } loading={busy} loadingLabel="Salvando…">
+              }
+              loading={busy}
+            >
               Salvar perfil
             </Button>
             <Button variant="outline" disabled={busy} onClick={() => setConfirm("suspended")}>
@@ -305,7 +312,9 @@ function UserCard({ row, roles }: { row: ProfileRow; roles: RoleSummary[] }) {
         {canManage && row.status === AccountStatus.Suspended ? (
           <Button
             disabled={busy || !row.role}
-            onClick={() => void run(AccountStatus.Approved, `Acesso de ${who} reativado.`)} loading={busy} loadingLabel="Salvando…">
+            onClick={() => void run(AccountStatus.Approved, `Acesso de ${who} reativado.`)}
+            loading={busy}
+          >
             Reativar
           </Button>
         ) : null}

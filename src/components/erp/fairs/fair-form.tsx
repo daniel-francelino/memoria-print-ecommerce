@@ -387,7 +387,7 @@ export function FairForm({
       <FormError message={form.error} />
       {readOnly || id ? null : (
         <div className="flex justify-end">
-          <Button type="submit" disabled={disabled || (!!fair && !dirty)} loading={form.busy} loadingLabel="Salvando…">
+          <Button type="submit" disabled={disabled || (!!fair && !dirty)} loading={form.busy}>
             <Save aria-hidden="true" />
             Salvar
           </Button>

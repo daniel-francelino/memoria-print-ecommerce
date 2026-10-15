@@ -3,16 +3,35 @@ import { useState } from "react";
 import { FormError } from "@/components/shared/admin/auth-shell";
 import { EmptyState } from "@/components/shared/admin/empty-state";
 import { Button } from "@/components/shared/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/shared/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/shared/ui/dialog";
 import { DatePickerField } from "@/components/shared/ui/date-picker-field";
 import { Input } from "@/components/shared/ui/input";
 import { Label } from "@/components/shared/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/shared/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/shared/ui/select";
 import { can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { formatDate } from "@/lib/shared/format";
 import { addOrderTask, setOrderTaskStatus } from "@/lib/erp/orders/orders.functions";
-import { taskStatusLabels, type Assignee, type OrderDetail, TaskStatus, OrderStatus } from "@/lib/erp/orders/types";
+import {
+  taskStatusLabels,
+  type Assignee,
+  type OrderDetail,
+  TaskStatus,
+  OrderStatus,
+} from "@/lib/erp/orders/types";
 import { SectionCard } from "@/components/shared/admin/section-card";
 import { PanelTitle, useRun } from "./order-panels-shared";
 
@@ -180,7 +199,7 @@ export function TasksPanel({ order, assignees }: { order: OrderDetail; assignees
               <ArrowLeft aria-hidden="true" />
               Voltar
             </Button>
-            <Button type="submit" form="task-form" loading={busy} loadingLabel="Adicionando…">
+            <Button type="submit" form="task-form" loading={busy}>
               <Plus aria-hidden="true" />
               Adicionar tarefa
             </Button>

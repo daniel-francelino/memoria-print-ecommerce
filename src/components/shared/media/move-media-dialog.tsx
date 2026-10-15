@@ -149,7 +149,9 @@ export function MoveMediaDialog({
           <Button
             type="button"
             disabled={busy || same || (exposure !== undefined && !acknowledged)}
-            onClick={() => void confirm()} loading={busy} loadingLabel="Movendo…">
+            onClick={() => void confirm()}
+            loading={busy}
+          >
             <FolderInput aria-hidden="true" />
             Mover para aqui
           </Button>

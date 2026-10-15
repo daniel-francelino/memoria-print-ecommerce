@@ -65,7 +65,7 @@ export function EditorSheet({
               <X aria-hidden="true" />
               Cancelar
             </Button>
-            <Button type="submit" form={formId} disabled={busy || saveDisabled} loading={busy} loadingLabel="Salvando…">
+            <Button type="submit" form={formId} disabled={busy || saveDisabled} loading={busy}>
               <Save aria-hidden="true" />
               Salvar
             </Button>

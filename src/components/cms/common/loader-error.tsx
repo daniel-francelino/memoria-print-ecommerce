@@ -27,7 +27,7 @@ export function LoaderError({ title, message }: { title: string; message?: strin
       title={title}
       {...(message ? { description: message } : {})}
       action={
-        <Button type="button" variant="outline" loading={busy} onClick={() => void retry()} loadingLabel="Tentando…">
+        <Button type="button" variant="outline" loading={busy} onClick={() => void retry()}>
           <RotateCw aria-hidden />
           Tentar novamente
         </Button>

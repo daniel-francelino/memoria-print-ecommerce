@@ -240,7 +240,7 @@ export function ExpenseStatusActions({ expense }: { expense: ExpenseDetail }) {
             <Button type="button" variant="outline" disabled={busy} onClick={() => setPaying(null)}>
               <ArrowLeft aria-hidden="true" /> Voltar{" "}
             </Button>
-            <Button type="button" loading={busy} onClick={() => void submitPayment()} loadingLabel="Registrando…">
+            <Button type="button" loading={busy} onClick={() => void submitPayment()}>
               <HandCoins aria-hidden="true" />
               Registrar
             </Button>
@@ -284,7 +284,7 @@ export function ExpenseStatusActions({ expense }: { expense: ExpenseDetail }) {
               type="button"
               variant="destructive"
               loading={busy}
-              onClick={() => void submitVoid()} loadingLabel="Anulando…"
+              onClick={() => void submitVoid()}
             >
               <Ban aria-hidden="true" />
               Anular despesa

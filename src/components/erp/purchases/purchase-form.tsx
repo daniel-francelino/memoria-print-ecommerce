@@ -237,7 +237,9 @@ export function PurchaseForm({
 
   return (
     <>
-      <SectionCard as="form" className="space-y-6"
+      <SectionCard
+        as="form"
+        className="space-y-6"
         ref={form.formRef}
         onSubmit={
           received
@@ -248,7 +250,6 @@ export function PurchaseForm({
               }
         }
         noValidate
-       
       >
         <fieldset className="space-y-4" disabled={disabled}>
           <legend className="sr-only">Compra</legend>
@@ -468,13 +469,13 @@ export function PurchaseForm({
 
         <div className="flex flex-wrap justify-end gap-2">
           {received ? (
-            <Button type="submit" disabled={disabled} loading={form.busy} loadingLabel="Registrando…">
+            <Button type="submit" disabled={disabled} loading={form.busy}>
               <Save aria-hidden="true" />
               Registrar compra recebida
             </Button>
           ) : (
             <>
-              <Button type="submit" variant="outline" disabled={disabled} loading={form.busy} loadingLabel="Salvando…">
+              <Button type="submit" variant="outline" disabled={disabled} loading={form.busy}>
                 <Save aria-hidden="true" />
                 Salvar rascunho
               </Button>

@@ -33,7 +33,12 @@ import { requireAction } from "@/lib/shared/auth/guards";
 import { PosPageSkeleton } from "@/components/pdv/sell/pos-skeleton";
 import { adminHead } from "@/lib/shared/auth/head";
 import { useAuth } from "@/lib/shared/auth/use-auth";
-import { centsToEurosInput, formatDateTime, formatMoney, parseEurosToCents } from "@/lib/shared/format";
+import {
+  centsToEurosInput,
+  formatDateTime,
+  formatMoney,
+  parseEurosToCents,
+} from "@/lib/shared/format";
 import { refundPayment } from "@/lib/erp/payments/payments.functions";
 import { paymentMethodLabels, type PaymentMethod } from "@/lib/erp/payments/types";
 import { listPosSessionSales, listPosSessions } from "@/lib/pdv/sell/pos.functions";
@@ -360,7 +365,7 @@ function RefundDialog({
           <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
             <ArrowLeft aria-hidden="true" /> Voltar{" "}
           </Button>
-          <Button type="button" loading={busy} onClick={() => void submit()} loadingLabel="Registrando…">
+          <Button type="button" loading={busy} onClick={() => void submit()}>
             <Undo2 aria-hidden="true" />
             Reembolsar
           </Button>

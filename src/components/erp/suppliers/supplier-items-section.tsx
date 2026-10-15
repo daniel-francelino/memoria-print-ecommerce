@@ -46,15 +46,9 @@ export function SupplierItemsSection({
   const [removing, setRemoving] = useState<SupplierItem | null>(null);
 
   return (
-    <SectionCard className="space-y-3"
-      aria-labelledby="supplier-items"
-     
-    >
+    <SectionCard className="space-y-3" aria-labelledby="supplier-items">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2
-          id="supplier-items"
-          className="flex items-center gap-2 heading-card text-foreground"
-        >
+        <h2 id="supplier-items" className="flex items-center gap-2 heading-card text-foreground">
           <Boxes className="size-5 text-argila" aria-hidden="true" />O que vende
         </h2>
         {canManage ? (
@@ -418,7 +412,7 @@ function ItemDialog({
             <X aria-hidden="true" />
             Cancelar
           </Button>
-          <Button type="submit" form="supplier-item-form" loading={form.busy} loadingLabel="Salvando…">
+          <Button type="submit" form="supplier-item-form" loading={form.busy}>
             <Save aria-hidden="true" />
             Salvar
           </Button>

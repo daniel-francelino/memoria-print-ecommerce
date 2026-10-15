@@ -23,7 +23,11 @@ import {
 } from "@/components/shared/ui/select";
 import { Textarea } from "@/components/shared/ui/textarea";
 import { formatMoney, parseEurosToCents } from "@/lib/shared/format";
-import { refundPayment, registerPayments, reversePayment } from "@/lib/erp/payments/payments.functions";
+import {
+  refundPayment,
+  registerPayments,
+  reversePayment,
+} from "@/lib/erp/payments/payments.functions";
 import { refundSchema, registerPaymentsSchema, reverseSchema } from "@/lib/erp/payments/schemas";
 import { paymentMethodLabels, type PaymentMethod } from "@/lib/erp/payments/types";
 
@@ -143,7 +147,7 @@ export function RegisterPaymentDialog({
             <X aria-hidden="true" />
             Cancelar
           </Button>
-          <Button type="button" loading={busy} onClick={() => void submit()} loadingLabel="Registrando…">
+          <Button type="button" loading={busy} onClick={() => void submit()}>
             <HandCoins aria-hidden="true" />
             Registrar
           </Button>
@@ -271,7 +275,7 @@ export function RefundDialog({
             <X aria-hidden="true" />
             Cancelar
           </Button>
-          <Button type="button" loading={busy} onClick={() => void submit()} loadingLabel="Registrando…">
+          <Button type="button" loading={busy} onClick={() => void submit()}>
             <Undo2 aria-hidden="true" />
             Registrar reembolso
           </Button>
@@ -299,7 +303,7 @@ export function ReverseDialog({
       title="Estornar movimento"
       description="Use quando o lançamento estava errado. O original fica preservado e é criada a compensação. Não significa que o dinheiro foi devolvido."
       confirmLabel="Estornar"
-      loadingLabel="Estornando…"
+
       minLength={1}
       onSubmit={async (reason) => {
         if (!paymentId) return false;

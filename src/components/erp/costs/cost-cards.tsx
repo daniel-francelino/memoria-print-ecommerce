@@ -57,7 +57,7 @@ export function RefreshSaleCostsCard({ saleId }: { saleId: string }) {
         variant="outline"
         size="sm"
         loading={busy}
-        onClick={() => void submit()} loadingLabel="Revisando…"
+        onClick={() => void submit()}
       >
         <RefreshCw aria-hidden="true" />
         Revisar custo

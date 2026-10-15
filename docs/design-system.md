@@ -157,7 +157,7 @@ Todos os componentes interativos cobrem os seis estados de [base.md](base.md) §
 | **Hover** | Variação de opacidade (`/90`, `/80`) ou superfície `accent`; no site, `terracota-escura` | `hover:bg-primary/90`, `hover:bg-accent` |
 | **Foco** | Anel `ring` (terracota) visível por teclado: `focus-visible:ring-1 focus-visible:ring-ring` (campos e botões) ou `outline outline-2 outline-ring` (botões só com ícone) | `Button`, `Input`, `WarningTip` |
 | **Desabilitado** | `disabled:opacity-50` + `disabled:pointer-events-none`; o **motivo** vai num tooltip com `WhyDisabled` | `Button`, `WhyDisabled` |
-| **Carregando** | Botão com texto a mudar («Salvando…») e ícone `Loader2 animate-spin`; listas com `Skeleton`; contentores com `aria-busy` | `ListSkeleton`, `DataTable` |
+| **Carregando** | `Button loading`: desativado, com um spinner a girar no meio e o conteúdo oculto (a largura não muda); listas com `Skeleton`; contentores com `aria-busy` | `ListSkeleton`, `DataTable` |
 | **Erro** | Campo: `aria-invalid` + mensagem `text-destructive` por baixo; formulário: `FormError` (`role="alert"`); página: `EmptyState` com «Tentar novamente» | `Field`, `FormError` |
 
 Regras:
@@ -198,8 +198,9 @@ Genéricos, sem regra de negócio. Lista completa e props em cada ficheiro.
 | **Estrutura** | `PageHeader`, `AppSidebar` + `nav-config.ts`, `AuthShell`, `SpaceSwitcher` | Cabeçalho, menu e troca de espaço |
 | **Listas** | `ListToolbar`, `ListContent`, `ListFilters`, `ListHeaderActions`, `DataTable`, `PaginationBar`, `FocusChip`, `SearchableEmptyState` | Pesquisa, filtros, tabela, paginação |
 | **Formulários** | `TextField`, `TextAreaField`, `NumberField`, `MoneyField`, `SelectField`, `PhoneField`, `CountryField`, `Field`, `FormError`, `EditorSheet` | Campos com rótulo, dica, erro e contador |
+| **Cartões e detalhe** | `SectionCard`, `DetailRow`, `NoticeCard`, `StatusBadge` | Cartão de secção (título, ícone, ações), linha rótulo/valor, aviso de página inteira, selo de estado |
 | **Feedback** | `EmptyState`, `RecordUnavailable`, `ResultGate`, `ListSkeleton`, `FormSkeleton`, `PageSkeleton`, `InfoTip`, `WarningTip`, `WhyDisabled` | Estados vazio, erro, carregamento e explicação |
-| **Ações** | `IconButton`, `RecordActions`, `ConfirmDialog`, `DeleteRecordDialogs`, `Can` | Ações de linha, confirmação, permissões |
+| **Ações** | `IconButton`, `RecordActions`, `ConfirmDialog`, `ReasonDialog`, `FormDialog`, `DeleteRecordDialogs`, `Can` | Ações de linha, confirmação, permissões |
 | **Dados** | `RecordCell`, `SlugBadge`, `CountryFlag` | Células e identificadores |
 
 ### 6.1 Cabeçalho de página

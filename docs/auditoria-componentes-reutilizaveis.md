@@ -1,6 +1,6 @@
 # Auditoria: componentes reutilizáveis
 
-> Auditoria de 15 de outubro de 2026 ao ponto 9 de [base.md](base.md) («Componentes reutilizáveis»), sobre os 504 componentes de função em `src/components` e `src/routes` (cerca de 4 750 linhas de primitivos, 2 940 de componentes genéricos do backoffice e 36 000 de componentes por espaço). Descreve o estado, as repetições e o plano; **não altera código**. As contagens vêm de pesquisas e de scripts sobre o código; valem na ordem de grandeza.
+> Auditoria de 15 de outubro de 2026 ao ponto 9 de [base.md](base.md) («Componentes reutilizáveis»), sobre os 504 componentes de função em `src/components` e `src/routes` (cerca de 4 750 linhas de primitivos, 2 940 de componentes genéricos do backoffice e 36 000 de componentes por espaço). Descreve o estado, as repetições e o plano; a implementação está na [§7](#7-estado-da-implementação). As contagens vêm de pesquisas e de scripts sobre o código; valem na ordem de grandeza.
 
 ## 1. Resumo
 
@@ -123,7 +123,7 @@ Cada fase é independente e deixa o projeto a compilar.
 
 | Fase | Trabalho | Resultado verificável |
 |---|---|---|
-| **1 · Peças** | R1 `SectionCard`, R2 `Button loading`/`SubmitButton`, R4 `DetailList`/`DetailRow` e `NoticeCard` | 0 declarações `rounded-2xl border … bg-card p-*` à mão; 0 textos «Salvando…» à mão; 0 `function Row(` locais |
+| **1 · Peças** | R1 `SectionCard`, R2 `Button loading`, R4 `DetailList`/`DetailRow` e `NoticeCard` | 0 declarações `rounded-2xl border … bg-card p-*` à mão; 0 textos «Salvando…» à mão; 0 `function Row(` locais |
 | **2 · Diálogos** | R3: `ReasonDialog` para `shared/admin`, `FormDialog`, migrar cancelar/anular/estornar | Um só diálogo de motivo; `DialogFooter` escrito à mão desce de 58 para menos de 20 |
 | **3 · Dados × vista** | R5: ganchos para feiras, pagamentos, PDV e páginas do CMS; dividir `fair-panels`, `$pageId`, `block-fields`, `media/index` | Nenhum ficheiro acima de 600 linhas; componentes de vista sem import de `*.functions` |
 | **4 · Formatação** | R7: `format.ts` completo, locale único | 0 `Intl.*` fora de `format.ts` |
@@ -156,3 +156,29 @@ Aspeto visual e acessibilidade dos componentes (ver [design-system.md](design-sy
 - [design-system.md](design-system.md): tokens, `StatusBadge`, `SiteButton`, regras de lint.
 - [project-structure.md](project-structure.md): regra dos espaços e o que vai para `shared`.
 - [auditoria-tipagem-contratos.md](auditoria-tipagem-contratos.md): contratos e tipagem.
+
+## 7. Estado da implementação
+
+Implementado a 15 de outubro de 2026. Validação: `tsc --noEmit`, `eslint` (0 erros; 49 avisos, 8 a mais que antes) e `vite build` (que apanhou um erro que o `tsc` deixou passar: um `export` de tipo sem `type` numa reexportação; corrigido). **Nada foi testado no navegador**: a migração de 86 cartões, 85 botões e 6 diálogos foi mecânica, por scripts, e convém percorrer os ecrãs principais antes de publicar.
+
+| Fase | Estado | O que foi feito |
+|---|---|---|
+| **1 · Peças** | ✅ Feito | **`SectionCard`** (`shared/admin/section-card.tsx`): `title`, `icon`, `tip`, `actions`, `padding` (`lg/md/sm/xs/none`) e `as` (section, div, form, aside, figure, p, li, dl, article); 86 usos, dos quais 8 já com título e ícone. **`Button`** ganhou `loading` (desativa, `aria-busy`, e um spinner gira no meio do botão enquanto o conteúdo fica oculto, por isso a largura não muda; sem texto «Salvando…» para escrever); 86 botões migrados, e os textos «Salvando…» à mão desceram de 38 para 7. **`DetailRow`** (`inline` e `stacked`, `emphasis`, `hint`, `icon`) substitui `Row` ×6 e `Info` ×2; **`NoticeCard`** substitui `Notice` ×2 (portais). Restam em `week-agenda` um `Row` que é uma ligação (outro componente) |
+| **2 · Diálogos** | 🟡 Parcial | **`ReasonDialog`** passou para `shared/admin` (contrato: `onSubmit` devolve `null` = feito, `false` = falhou e já avisou, texto = erro no diálogo) e **`FormDialog`** (título com ícone, descrição, campos, «Voltar» e ação com progresso) é a base dele. Migrados para `ReasonDialog`: cancelar encomenda, cancelar feira, anular venda, estornar pagamento, estornar movimento de estoque (e os 3 usos de compras). **Não** foram migrados os restantes diálogos (54 funções `*Dialog` e 64 ficheiros com `DialogFooter` à mão): cada um tem campos próprios e merece migração caso a caso para `FormDialog` |
+| **3 · Dados × vista** | 🟡 Parcial | Divididos por componente (um ficheiro cada, com o original a reexportar): `fair-panels` (1 494 → 6 ficheiros), `block-fields` (895), `category-attributes-field` (596), `order-panels` (684), `order-references-panel` (732), `portal-references` (544), `tables-tab` (519), `generic` do site (662), `rich-text-editor` (698) e `expense-form` (525). Extraídos das rotas para `components/cms`: `$pageId` (1 032 → 357 linhas), `settings` (650 → 117) e `$menuId` (556 → 86). **Sem ciclos de importação** entre os novos ficheiros (verificado). **Não** feito: `pos-sell` (1 109), `media/index` (775) e `fair-stock` (666) são uma única função longa, que pede decomposição de JSX e de estado (não mecânica); nem os ganchos por módulo para feiras, pagamentos, PDV e páginas do CMS |
+| **4 · Formatação** | ✅ Quase | `formatNumber` e `formatCompact` em `format.ts`; todos os `Intl` de números e datas passaram a usar `LOCALE` (acabou o `pt-BR` dos relatórios), mas ainda há 24 `Intl.*`/`toLocale*` fora de `format.ts` (calendário, painel, site, ISO `en-CA`); só os números foram centralizados |
+| **5 · Props e higiene** | 🟡 Parcial | `BlockRow` (15 props → 8, com `can` e `actions`) e `BlockList` (12 → 10, com `can` e `panel`). **Não** feitos: R8 (botões crus), R9 (`PublicShell`) e os restantes componentes de formulário com 10+ props |
+| **Regras** | ✅ Feito | ESLint: proíbe escrever `rounded-2xl border border-border bg-card` em `className` (usar `SectionCard`), com lista de 18 ficheiros que ainda o têm (tabelas, painéis flutuantes, formulários que só são cartão quando não embutidos); `max-lines` de 600 (aviso), com 4 exceções (`pos-sell`, `media/index`, `fair-stock`, `sidebar`); as listas só podem encolher |
+
+| Medida | Antes | Agora | Meta |
+|---|---|---|---|
+| Cartões de secção escritos à mão | ~60 | **18 ficheiros** (casos especiais, na lista) | 0 |
+| Textos «Salvando…» à mão | 38 | **7** | 0 |
+| `useState` de ocupado à mão | 60 | 57 | 0 |
+| Cópias de `Row`/`Info`/`Notice` | 12 | **1** (uma ligação, legítima) | 0 |
+| Funções `*Dialog` | 53 | 54 | < 25 |
+| Diálogos de motivo reescritos | 6+ | **0 novos** (6 migrados) | 0 |
+| Ficheiros de componente > 500 linhas | 12 | **10** (4 acima de 600) | 0 (limite 600) |
+| Componentes internos com ≥ 10 props | 9 | 8 | 0 |
+
+**Resta, por ordem de valor:** (1) migrar os diálogos com formulário próprio para `FormDialog` (reduz as 64 repetições de `DialogFooter`); (2) decompor `pos-sell`, `media/index` e `fair-stock`; (3) trocar os 57 `useState` de ocupado por `useServerAction`/`useFormSubmit`; (4) ganchos por módulo (feiras, pagamentos, PDV, páginas do CMS) para tirar `*.functions` dos componentes; (5) `PublicShell` dos portais e os botões crus (R8, R9).
