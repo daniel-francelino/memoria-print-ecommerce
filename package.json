@@ -9,7 +9,7 @@
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
-    "db:types": "supabase gen types typescript --local > src/lib/shared/supabase/database.types.ts",
+    "db:types": "node scripts/db-types.mjs",
     "format": "prettier --write ."
   },
   "overrides": {

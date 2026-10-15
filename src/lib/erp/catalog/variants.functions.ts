@@ -58,7 +58,7 @@ const toVariant = (row: Record<string, unknown>, seeCosts: boolean): Variant => 
     id: row["id"] as string,
     productId: row["product_id"] as string,
     productName: product?.name ?? "",
-    productStatus: (product?.status ?? ProductStatus.Draft) as ProductStatus,
+    productStatus: product?.status ?? ProductStatus.Draft,
     sku: row["sku"] as string,
     label: labelOf(options),
     optionIds: options.map((option) => option.option_id),
@@ -97,6 +97,8 @@ export const listVariants = createServerFn({ method: "GET" })
     const seeCosts = await hasAction(caller, "costs.view");
     return {
       ok: true,
+      page: data.page,
+      pageSize: data.pageSize,
       total: count ?? 0,
       canSeeCosts: seeCosts,
       rows: rows.map((row) => toVariant(row, seeCosts)),
@@ -118,7 +120,7 @@ export const listProductsForVariants = createServerFn({ method: "GET" }).handler
     if (error) return fail(error);
     return {
       ok: true,
-      products: data.map((row) => ({ id: row.id as string, name: row.name as string })),
+      products: data.map((row) => ({ id: row.id, name: row.name })),
     };
   },
 );
@@ -194,9 +196,9 @@ export const getVariantAttributes = createServerFn({ method: "GET" })
       return {
         ok: true,
         product: {
-          id: product.id as string,
-          name: product.name as string,
-          artCode: product.art_code as string,
+          id: product.id,
+          name: product.name,
+          artCode: product.art_code,
           status: product.status as ProductStatus,
         },
         attributes,
@@ -235,11 +237,11 @@ export const getVariant = createServerFn({ method: "GET" })
         canSeeCosts: seeCosts,
         variant: toVariant(row, seeCosts),
         changes: (changes ?? []).map((change) => ({
-          id: change.id as number,
-          field: change.field as string,
-          oldValue: change.old_value as string | null,
-          newValue: change.new_value as string | null,
-          changedAt: change.changed_at as string,
+          id: change.id,
+          field: change.field,
+          oldValue: change.old_value,
+          newValue: change.new_value,
+          changedAt: change.changed_at,
         })),
       };
     },

@@ -108,7 +108,7 @@ export const listSuppliers = createServerFn({ method: "GET" })
     if (error) return fail(error, "Não foi possível carregar os fornecedores.");
 
     // Purchases still to arrive, per supplier of this page.
-    const ids = rows.map((row) => row.id as string);
+    const ids = rows.map((row) => row.id);
     const open = new Map<string, number>();
     if (ids.length > 0) {
       const { data: purchases } = await caller.supabase
@@ -124,16 +124,18 @@ export const listSuppliers = createServerFn({ method: "GET" })
 
     return {
       ok: true,
+      page: data.page,
+      pageSize: data.pageSize,
       total: count ?? 0,
       rows: rows.map((row) => ({
-        id: row.id as string,
-        name: row.name as string,
+        id: row.id,
+        name: row.name,
         kind: row.kind as SupplierKind,
-        email: (row.email as string | null) ?? null,
-        phone: (row.phone as string | null) ?? null,
+        email: row.email ?? null,
+        phone: row.phone ?? null,
         leadTimeDays: nullable(row.lead_time_days),
         status: row.status as SupplierStatus,
-        openPurchases: open.get(row.id as string) ?? 0,
+        openPurchases: open.get(row.id) ?? 0,
       })),
     };
   });
@@ -153,8 +155,8 @@ export const listSupplierOptions = createServerFn({ method: "GET" }).handler(
     return {
       ok: true,
       suppliers: data.map((row) => ({
-        id: row.id as string,
-        name: row.name as string,
+        id: row.id,
+        name: row.name,
         leadTimeDays: nullable(row.lead_time_days),
       })),
     };
@@ -226,7 +228,7 @@ export const saveSupplier = createServerFn({ method: "POST" })
       .select("id")
       .single();
     if (error) return fail(error, "Não foi possível salvar o fornecedor.");
-    return { ok: true, id: row.id as string };
+    return { ok: true, id: row.id };
   });
 
 export const setSupplierStatus = createServerFn({ method: "POST" })
@@ -289,7 +291,7 @@ export const saveSupplierItem = createServerFn({ method: "POST" })
       p_status: data.status,
     });
     if (error) return fail(error, "Não foi possível salvar o artigo.");
-    return { ok: true, id: id as string };
+    return { ok: true, id: id };
   });
 
 export const deleteSupplierItem = createServerFn({ method: "POST" })
@@ -323,7 +325,7 @@ export const searchPurchasable = createServerFn({ method: "GET" })
     const { data: rows, count, error } = await query;
     if (error) return fail(error, "Não foi possível procurar os itens.");
 
-    const ids = rows.map((row) => row.id as string);
+    const ids = rows.map((row) => row.id);
     let offers: SupplierItem[] = [];
     if (ids.length > 0) {
       const { data: found } = await caller.supabase
@@ -336,10 +338,10 @@ export const searchPurchasable = createServerFn({ method: "GET" })
     }
 
     const items = rows.map((row) => ({
-      id: row.id as string,
-      name: row.name as string,
+      id: row.id,
+      name: row.name,
       kind: row.kind as "material" | "packaging",
-      unit: row.unit as string,
+      unit: row.unit,
       tracked: Boolean(row.track_quantity),
       suppliers: offers
         .filter((offer) => offer.stockItemId === row.id)

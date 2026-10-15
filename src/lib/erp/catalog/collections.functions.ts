@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import {
+  invalid,
   notFound,
   applySort,
   cleanSearch,
@@ -75,6 +76,8 @@ export const listCollections = createServerFn({ method: "GET" })
     const seeProducts = await canSee(caller, "products.view");
     return {
       ok: true,
+      page: data.page,
+      pageSize: data.pageSize,
       total: count ?? 0,
       rows: rows.map((row) => toCollection(row, seeProducts ? countOf(row.products) : null)),
     };
@@ -94,7 +97,7 @@ export const listActiveCollections = createServerFn({ method: "GET" }).handler(
     if (error) return fail(error);
     return {
       ok: true,
-      collections: data.map((row) => ({ id: row.id as string, name: row.name as string })),
+      collections: data.map((row) => ({ id: row.id, name: row.name })),
     };
   },
 );
@@ -135,12 +138,10 @@ export const getCollection = createServerFn({ method: "GET" })
           .limit(100);
         count = total ?? 0;
         products = (items ?? []).map((item) => ({
-          id: item.id as string,
-          name: item.name as string,
-          status: item.status as string,
-          category:
-            ((item.product_categories as unknown as { name: string } | null)?.name as
-              string | undefined) ?? null,
+          id: item.id,
+          name: item.name,
+          status: item.status,
+          category: (item.product_categories as unknown as { name: string } | null)?.name ?? null,
         }));
       }
 
@@ -166,7 +167,7 @@ export const createCollection = createServerFn({ method: "POST" })
       .single();
 
     if (error) return fail(error);
-    return { ok: true, id: row.id as string };
+    return { ok: true, id: row.id };
   });
 
 export const updateCollection = createServerFn({ method: "POST" })
@@ -199,7 +200,7 @@ export const saveCollection = createServerFn({ method: "POST" })
     ] as const) {
       if (ids.length === 0) continue;
       const result = await assignProductRows(caller, data.id, mode, ids);
-      if (!result.ok) return { ok: false, message: note + result.message };
+      if (!result.ok) return invalid(note + result.message);
     }
     return { ok: true };
   });
@@ -267,10 +268,9 @@ export const searchProductsToAssign = createServerFn({ method: "GET" })
       return {
         ok: true,
         products: rows.map((row) => ({
-          id: row.id as string,
-          name: row.name as string,
-          collection: ((row.collections as unknown as { name: string } | null)?.name ?? null) as
-            string | null,
+          id: row.id,
+          name: row.name,
+          collection: row.collections?.name ?? null,
         })),
       };
     },

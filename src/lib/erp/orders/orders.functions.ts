@@ -12,6 +12,7 @@ import {
   rangeOf,
   type Page,
   type Result,
+  parseOutput,
 } from "@/lib/shared/server-utils";
 
 import {
@@ -50,7 +51,11 @@ import type {
 import { ALL } from "@/lib/shared/enums";
 import { SaleSort } from "@/lib/erp/sales/catalog";
 import { toSaleCatalogVariant } from "@/lib/erp/sales/mappers";
-import { saleCatalogFacetsSchema, searchSaleVariantsSchema } from "@/lib/erp/sales/schemas";
+import {
+  saleCatalogFacetsResultSchema,
+  saleCatalogFacetsSchema,
+  searchSaleVariantsSchema,
+} from "@/lib/erp/sales/schemas";
 import type { SaleCatalogFacets, SaleCatalogVariant } from "@/lib/erp/sales/types";
 
 type Caller = NonNullable<Awaited<ReturnType<typeof requireActionServer>>>;
@@ -139,7 +144,8 @@ export const listOrders = createServerFn({ method: "GET" })
     if (data.focus) {
       const ids = await focusIds(caller.supabase, `orders_${data.focus}`);
       if (!ids) return fail({ message: "focus" }, "Não foi possível carregar as encomendas.");
-      if (ids.length === 0) return { ok: true, total: 0, rows: [] };
+      if (ids.length === 0)
+        return { ok: true, page: data.page, pageSize: data.pageSize, total: 0, rows: [] };
       query = query.in("id", ids);
     }
 
@@ -151,7 +157,7 @@ export const listOrders = createServerFn({ method: "GET" })
         .select("id")
         .ilike("name", `%${search}%`)
         .limit(50);
-      const ids = (customers ?? []).map((row) => row.id as string);
+      const ids = (customers ?? []).map((row) => row.id);
       query = query.or(
         ids.length > 0
           ? `number.ilike.%${search}%,customer_id.in.(${ids.join(",")})`
@@ -168,6 +174,8 @@ export const listOrders = createServerFn({ method: "GET" })
 
     return {
       ok: true,
+      page: data.page,
+      pageSize: data.pageSize,
       total: count ?? 0,
       rows: rows.map((row) => {
         const lines = (row.order_items ?? []) as Record<string, number>[];
@@ -175,15 +183,15 @@ export const listOrders = createServerFn({ method: "GET" })
           name: string;
         } | null;
         return {
-          id: row.id as string,
-          number: row.number as string,
+          id: row.id,
+          number: row.number,
           status: row.status as OrderStatus,
           customerName: customer?.name ?? null,
-          dueDate: row.due_date as string | null,
+          dueDate: row.due_date,
           priority: row.priority as Priority,
           channel: row.channel as Channel,
           responsibleName: assignees.get(row.responsible_id as string) ?? null,
-          blockedReason: row.blocked_reason as string | null,
+          blockedReason: row.blocked_reason,
           totalCents: lines.reduce(
             (sum, line) =>
               sum +
@@ -255,41 +263,41 @@ export const getOrder = createServerFn({ method: "GET" })
     return {
       ok: true,
       order: {
-        id: row.id as string,
-        number: row.number as string,
+        id: row.id,
+        number: row.number,
         status: row.status as OrderStatus,
-        version: row.version as number,
+        version: row.version,
         customer,
         channel: row.channel as Channel,
-        responsibleId: row.responsible_id as string | null,
+        responsibleId: row.responsible_id,
         responsibleName: names.get(row.responsible_id as string) ?? null,
         priority: row.priority as Priority,
-        dueDate: row.due_date as string | null,
-        depositCents: row.deposit_cents as number,
+        dueDate: row.due_date,
+        depositCents: row.deposit_cents,
         paymentTerms: row.payment_terms as PaymentTerms | null,
         deliveryMethod: row.delivery_method as DeliveryMethod,
         deliveryAddress: row.delivery_address as OrderDetail["deliveryAddress"],
-        notes: row.notes as string | null,
-        blockedReason: row.blocked_reason as string | null,
-        cancelReason: row.cancel_reason as string | null,
-        confirmedAt: row.confirmed_at as string | null,
-        completedAt: row.completed_at as string | null,
-        createdAt: row.created_at as string,
+        notes: row.notes,
+        blockedReason: row.blocked_reason,
+        cancelReason: row.cancel_reason,
+        confirmedAt: row.confirmed_at,
+        completedAt: row.completed_at,
+        createdAt: row.created_at,
         lines: orderLines,
         tasks: (tasks.data ?? []).map((task): OrderTask => ({
-          id: task.id as string,
-          lineId: task.order_item_id as string | null,
-          title: task.title as string,
+          id: task.id,
+          lineId: task.order_item_id,
+          title: task.title,
           assigneeName: names.get(task.assignee_id as string) ?? null,
-          dueDate: task.due_date as string | null,
+          dueDate: task.due_date,
           status: task.status as TaskStatus,
         })),
         fulfillments: (fulfillments.data ?? []).map((fulfillment): Fulfillment => ({
-          id: fulfillment.id as string,
+          id: fulfillment.id,
           method: fulfillment.method as DeliveryMethod,
-          tracking: fulfillment.tracking as string | null,
-          shippedAt: fulfillment.shipped_at as string,
-          receivedAt: fulfillment.received_at as string | null,
+          tracking: fulfillment.tracking,
+          shippedAt: fulfillment.shipped_at,
+          receivedAt: fulfillment.received_at,
           items: (
             (fulfillment.order_fulfillment_items ?? []) as {
               quantity: number;
@@ -302,12 +310,12 @@ export const getOrder = createServerFn({ method: "GET" })
           })),
         })),
         log: (log.data ?? []).map((entry): LogEntry => ({
-          id: entry.id as number,
-          action: entry.action as string,
-          fromStatus: entry.from_status as string | null,
-          toStatus: entry.to_status as string | null,
-          reason: entry.reason as string | null,
-          createdAt: entry.created_at as string,
+          id: entry.id,
+          action: entry.action,
+          fromStatus: entry.from_status,
+          toStatus: entry.to_status,
+          reason: entry.reason,
+          createdAt: entry.created_at,
         })),
         agreedCents: Number(totals.data?.agreed_cents ?? 0),
         currentCents: Number(totals.data?.current_cents ?? 0),
@@ -337,12 +345,12 @@ export const searchOrderVariants = createServerFn({ method: "GET" })
 
     return {
       ok: true,
-      variants: ((rows ?? []) as Record<string, unknown>[]).map((row) => ({
-        id: row["id"] as string,
-        sku: row["sku"] as string,
-        productName: row["product_name"] as string,
-        label: row["label"] as string,
-        priceCents: row["price_cents"] as number,
+      variants: (rows ?? []).map((row) => ({
+        id: row["id"],
+        sku: row["sku"],
+        productName: row["product_name"],
+        label: row["label"],
+        priceCents: row["price_cents"],
         supply: row["supply"] as "stock" | "made_to_order",
         offer: row["offer"] as Offer,
         available: row["available"] === null ? null : Number(row["available"]),
@@ -369,9 +377,11 @@ export const searchOrderCatalog = createServerFn({ method: "GET" })
       p_limit: data.pageSize,
     });
     if (error) return fail(error, "Não foi possível pesquisar os artigos.");
-    const list = (rows ?? []) as Record<string, unknown>[];
+    const list = rows ?? [];
     return {
       ok: true,
+      page: data.page,
+      pageSize: data.pageSize,
       total: Number(list[0]?.["total"] ?? 0),
       rows: list.map(toSaleCatalogVariant),
     };
@@ -391,7 +401,13 @@ export const getOrderCatalogFacets = createServerFn({ method: "GET" })
       p_in_stock: data.inStock ?? false,
     });
     if (error) return fail(error, "Não foi possível carregar os filtros.");
-    return { ok: true, facets: facets as SaleCatalogFacets };
+    const parsed = parseOutput(
+      saleCatalogFacetsResultSchema,
+      facets,
+      "Não foi possível carregar os filtros.",
+    );
+    if (!parsed.ok) return parsed;
+    return { ok: true, facets: parsed.value };
   });
 
 export const createOrder = createServerFn({ method: "POST" })
@@ -413,7 +429,7 @@ export const createOrder = createServerFn({ method: "POST" })
       p_items: itemsPayload(data.items),
     });
     if (error) return fail(error, "Não foi possível criar a encomenda.");
-    return { ok: true, id: id as string };
+    return { ok: true, id: id };
   });
 
 export const updateOrder = createServerFn({ method: "POST" })
@@ -438,7 +454,7 @@ export const updateOrder = createServerFn({ method: "POST" })
       p_reason: data.reason ?? null,
     });
     if (error) return fail(error, "Não foi possível salvar a encomenda.");
-    return { ok: true, version: version as number };
+    return { ok: true, version: version };
   });
 
 export const confirmOrder = createServerFn({ method: "POST" })
@@ -529,7 +545,7 @@ export const fulfillOrder = createServerFn({ method: "POST" })
       p_idem: data.idempotencyKey,
     });
     if (error) return fail(error, "Não foi possível registrar a entrega.");
-    return { ok: true, id: id as string };
+    return { ok: true, id: id };
   });
 
 export const confirmReceipt = createServerFn({ method: "POST" })

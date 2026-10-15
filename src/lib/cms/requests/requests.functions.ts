@@ -57,8 +57,14 @@ export const listCustomRequests = createServerFn({ method: "GET" })
       p_offset: offset,
     });
     if (error) return fail(error, "Não foi possível carregar os pedidos.");
-    const list = (rows ?? []) as Record<string, unknown>[];
-    return { ok: true, total: Number(list[0]?.["total"] ?? 0), rows: list.map(toRequest) };
+    const list = rows ?? [];
+    return {
+      ok: true,
+      page: data.page,
+      pageSize: data.pageSize,
+      total: Number(list[0]?.["total"] ?? 0),
+      rows: list.map(toRequest),
+    };
   });
 
 /** How many requests there are in each status, for the filters. */
@@ -105,5 +111,5 @@ export const convertCustomRequest = createServerFn({ method: "POST" })
       p_id: data.id,
     });
     if (error) return fail(error, "Não foi possível criar o cliente.");
-    return { ok: true, customerId: customerId as string };
+    return { ok: true, customerId: customerId };
   });

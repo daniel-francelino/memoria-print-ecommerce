@@ -9,6 +9,7 @@ import {
   rangeOf,
   type Page,
   type Result,
+  parseOutput,
 } from "@/lib/shared/server-utils";
 
 import {
@@ -16,6 +17,7 @@ import {
   customerSalesSchema,
   listSalesSchema,
   returnSchema,
+  saleCatalogFacetsResultSchema,
   saleCatalogFacetsSchema,
   saleIdSchema,
   searchSaleVariantsSchema,
@@ -70,7 +72,7 @@ export const listChannels = createServerFn({ method: "GET" }).handler(
     if (error) return fail(error, "Não foi possível carregar os canais.");
     return {
       ok: true,
-      channels: data.map((row) => ({ key: row.key as string, name: row.name as string })),
+      channels: data.map((row) => ({ key: row.key, name: row.name })),
     };
   },
 );
@@ -101,7 +103,7 @@ export const listSales = createServerFn({ method: "GET" })
         .select("id")
         .ilike("name", `%${search}%`)
         .limit(50);
-      const ids = (customers ?? []).map((row) => row.id as string);
+      const ids = (customers ?? []).map((row) => row.id);
       query = query.or(
         ids.length > 0
           ? `number.ilike.%${search}%,customer_id.in.(${ids.join(",")})`
@@ -113,8 +115,10 @@ export const listSales = createServerFn({ method: "GET" })
     if (error) return fail(error, "Não foi possível carregar as vendas.");
     return {
       ok: true,
+      page: data.page,
+      pageSize: data.pageSize,
       total: count ?? 0,
-      rows: (rows as unknown as Record<string, unknown>[]).map(toListItem),
+      rows: rows.map(toListItem),
     };
   });
 
@@ -133,7 +137,7 @@ export const listCustomerSales = createServerFn({ method: "GET" })
       .limit(50);
     if (error) return fail(error, "Não foi possível carregar as compras.");
 
-    const sales = (rows as unknown as Record<string, unknown>[]).map(toListItem);
+    const sales = rows.map(toListItem);
     const netCents = sales
       .filter((sale) => sale.status === SaleStatus.Confirmed)
       .reduce((sum, sale) => sum + sale.totalCents - sale.returnedCents, 0);
@@ -177,12 +181,10 @@ export const getSale = createServerFn({ method: "GET" })
 
     const returned = new Map<string, number>();
     for (const item of returnItems.data ?? []) {
-      const key = item.sale_item_id as string;
+      const key = item.sale_item_id;
       returned.set(key, (returned.get(key) ?? 0) + num(item.quantity));
     }
-    const costByItem = new Map(
-      (costs.data ?? []).map((item) => [item.sale_item_id as string, item]),
-    );
+    const costByItem = new Map((costs.data ?? []).map((item) => [item.sale_item_id, item]));
 
     const customer = one(
       row.customers as { id: string; name: string } | { id: string; name: string }[] | null,
@@ -198,44 +200,44 @@ export const getSale = createServerFn({ method: "GET" })
     return {
       ok: true,
       sale: {
-        id: row.id as string,
-        number: row.number as string,
-        saleDate: row.sale_date as string,
+        id: row.id,
+        number: row.number,
+        saleDate: row.sale_date,
         status: row.status as SaleStatus,
         customer,
-        channel: row.channel as string,
-        channelRef: row.channel_ref as string | null,
+        channel: row.channel,
+        channelRef: row.channel_ref,
         order,
         subtotalCents: num(row.subtotal_cents),
         discountCents: num(row.discount_cents),
         shippingCents: num(row.shipping_cents),
         totalCents: num(row.total_cents),
         returnedCents,
-        zeroReason: row.zero_reason as string | null,
-        voidReason: row.void_reason as string | null,
-        createdAt: row.created_at as string,
+        zeroReason: row.zero_reason,
+        voidReason: row.void_reason,
+        createdAt: row.created_at,
         items: (items.data ?? []).map((item): SaleItem => {
-          const cost = costByItem.get(item.id as string);
+          const cost = costByItem.get(item.id);
           return {
-            id: item.id as string,
-            lineNo: item.line_no as number,
-            variantId: (item.variant_id as string | null) ?? null,
-            sku: item.sku as string,
-            description: item.description as string,
-            quantity: item.quantity as number,
-            returned: returned.get(item.id as string) ?? 0,
-            unitPriceCents: item.unit_price_cents as number,
-            discountCents: item.discount_cents as number,
+            id: item.id,
+            lineNo: item.line_no,
+            variantId: item.variant_id ?? null,
+            sku: item.sku,
+            description: item.description,
+            quantity: item.quantity,
+            returned: returned.get(item.id) ?? 0,
+            unitPriceCents: item.unit_price_cents,
+            discountCents: item.discount_cents,
             costCents: cost ? (cost.cost_cents === null ? null : num(cost.cost_cents)) : null,
             costQuality: (cost?.quality as SaleItem["costQuality"]) ?? null,
           };
         }),
         returns: (returns.data ?? []).map((item) => ({
-          id: item.id as string,
-          reason: item.reason as string,
+          id: item.id,
+          reason: item.reason,
           restocked: Boolean(item.restocked),
           creditCents: num(item.credit_cents),
-          createdAt: item.created_at as string,
+          createdAt: item.created_at,
         })),
         margin: margin.data
           ? {
@@ -267,9 +269,11 @@ export const searchSaleVariants = createServerFn({ method: "GET" })
       p_limit: data.pageSize,
     });
     if (error) return fail(error, "Não foi possível pesquisar os artigos.");
-    const list = (rows ?? []) as Record<string, unknown>[];
+    const list = rows ?? [];
     return {
       ok: true,
+      page: data.page,
+      pageSize: data.pageSize,
       total: Number(list[0]?.["total"] ?? 0),
       rows: list.map(toSaleCatalogVariant),
     };
@@ -290,7 +294,13 @@ export const getSaleCatalogFacets = createServerFn({ method: "GET" })
       p_in_stock: data.inStock ?? false,
     });
     if (error) return fail(error, "Não foi possível carregar os filtros.");
-    return { ok: true, facets: facets as SaleCatalogFacets };
+    const parsed = parseOutput(
+      saleCatalogFacetsResultSchema,
+      facets,
+      "Não foi possível carregar os filtros.",
+    );
+    if (!parsed.ok) return parsed;
+    return { ok: true, facets: parsed.value };
   });
 
 export const createSale = createServerFn({ method: "POST" })
@@ -325,7 +335,7 @@ export const createSale = createServerFn({ method: "POST" })
       p_fair: data.fairId ?? null,
     });
     if (error) return fail(error, "Não foi possível concluir a venda.");
-    return { ok: true, id: id as string };
+    return { ok: true, id: id };
   });
 
 export const voidSale = createServerFn({ method: "POST" })

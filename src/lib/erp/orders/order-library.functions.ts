@@ -69,7 +69,7 @@ export const listOrderLibrary = createServerFn({ method: "GET" })
         .select("id")
         .ilike("number", `%${search}%`)
         .limit(200);
-      const ids = (orders ?? []).map((row) => row["id"] as string);
+      const ids = (orders ?? []).map((row) => row["id"]);
       query = query.or(
         [
           `title.ilike.%${search}%`,
@@ -86,16 +86,14 @@ export const listOrderLibrary = createServerFn({ method: "GET" })
       caller,
       list
         .filter((row) => !isDocumentMime(String(row["mime"])))
-        .flatMap((row) => [
-          row["thumb_key"] as string | null,
-          row["display_key"] as string | null,
-          row["storage_key"] as string,
-        ]),
+        .flatMap((row) => [row["thumb_key"], row["display_key"], row["storage_key"]]),
     );
     const own = (key: unknown) => (typeof key === "string" ? (links.get(key) ?? null) : null);
 
     return {
       ok: true,
+      page: data.page,
+      pageSize: data.pageSize,
       rows: list.map((row) => {
         const document = isDocumentMime(String(row["mime"]));
         const raw = row["orders"] as unknown as OrderRef | OrderRef[] | null;
@@ -103,13 +101,13 @@ export const listOrderLibrary = createServerFn({ method: "GET" })
         const customer = Array.isArray(order?.customers) ? order.customers[0] : order?.customers;
         const display = document ? null : (own(row["display_key"]) ?? own(row["storage_key"]));
         return {
-          id: row["id"] as string,
-          title: row["title"] as string,
-          mime: row["mime"] as string,
+          id: row["id"],
+          title: row["title"],
+          mime: row["mime"],
           sizeBytes: Number(row["size_bytes"]),
-          createdAt: row["created_at"] as string,
+          createdAt: row["created_at"],
           source: row["source"] as OrderLibraryItem["source"],
-          orderId: row["order_id"] as string,
+          orderId: row["order_id"],
           orderNumber: order?.number ?? "",
           customerName: customer?.name ?? null,
           thumbUrl: document ? null : (own(row["thumb_key"]) ?? display),

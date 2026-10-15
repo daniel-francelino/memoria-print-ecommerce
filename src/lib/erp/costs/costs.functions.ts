@@ -82,7 +82,7 @@ export const listExpenseCategories = createServerFn({ method: "GET" }).handler(
     if (error) return fail(error, "Não foi possível carregar as categorias.");
     return {
       ok: true,
-      categories: data.map((row) => ({ id: row.id as string, name: row.name as string })),
+      categories: data.map((row) => ({ id: row.id, name: row.name })),
     };
   },
 );
@@ -110,7 +110,8 @@ export const listExpenses = createServerFn({ method: "GET" })
     if (data.focus) {
       const ids = await focusIds(caller.supabase, FocusKind.ExpensesStale);
       if (!ids) return fail({ message: "focus" }, "Não foi possível carregar as despesas.");
-      if (ids.length === 0) return { ok: true, total: 0, rows: [] };
+      if (ids.length === 0)
+        return { ok: true, page: data.page, pageSize: data.pageSize, total: 0, rows: [] };
       query = query.in("id", ids);
     }
 
@@ -125,8 +126,10 @@ export const listExpenses = createServerFn({ method: "GET" })
     if (error) return fail(error, "Não foi possível carregar as despesas.");
     return {
       ok: true,
+      page: data.page,
+      pageSize: data.pageSize,
       total: count ?? 0,
-      rows: ((rows ?? []) as Record<string, unknown>[]).map(toExpense),
+      rows: (rows ?? []).map(toExpense),
     };
   });
 
@@ -162,31 +165,29 @@ export const getExpense = createServerFn({ method: "GET" })
     return {
       ok: true,
       expense: {
-        ...toExpense(row as Record<string, unknown>),
-        allocations: ((allocations.data ?? []) as Record<string, unknown>[]).map(
-          (item): ExpenseAllocation => {
-            const order = item["orders"] as { number: string } | { number: string }[] | null;
-            return {
-              id: item["id"] as string,
-              amountCents: num(item["amount_cents"]),
-              nature: item["nature"] as ExpenseNature,
-              component: item["component"] as CostComponent | null,
-              orderId: item["order_id"] as string | null,
-              orderNumber: (Array.isArray(order) ? order[0]?.number : order?.number) ?? null,
-              orderItemId: item["order_item_id"] as string | null,
-              saleId: item["sale_id"] as string | null,
-              fairId: item["fair_id"] as string | null,
-              targetLabel: item["target_label"] as string | null,
-            };
-          },
-        ),
+        ...toExpense(row),
+        allocations: (allocations.data ?? []).map((item): ExpenseAllocation => {
+          const order = item["orders"] as { number: string } | { number: string }[] | null;
+          return {
+            id: item["id"],
+            amountCents: num(item["amount_cents"]),
+            nature: item["nature"] as ExpenseNature,
+            component: item["component"] as CostComponent | null,
+            orderId: item["order_id"],
+            orderNumber: (Array.isArray(order) ? order[0]?.number : order?.number) ?? null,
+            orderItemId: item["order_item_id"],
+            saleId: item["sale_id"],
+            fairId: item["fair_id"],
+            targetLabel: item["target_label"],
+          };
+        }),
         payments: (payments.data ?? []).map((item): ExpensePayment => ({
-          id: item.id as string,
+          id: item.id,
           kind: item.kind as ExpensePayment["kind"],
           amountCents: num(item.amount_cents),
           method: item.method as ExpensePayment["method"],
-          paidOn: item.paid_on as string,
-          reason: item.reason as string | null,
+          paidOn: item.paid_on,
+          reason: item.reason,
         })),
       },
     };
@@ -212,11 +213,11 @@ export const findExpenseDuplicates = createServerFn({ method: "GET" })
       if (error) return fail(error);
       return {
         ok: true,
-        matches: ((rows ?? []) as Record<string, unknown>[]).map((row) => ({
-          id: row["id"] as string,
-          description: row["description"] as string,
+        matches: (rows ?? []).map((row) => ({
+          id: row["id"],
+          description: row["description"],
           amountCents: num(row["amount_cents"]),
-          occurredOn: row["occurred_on"] as string,
+          occurredOn: row["occurred_on"],
         })),
       };
     },
@@ -251,11 +252,11 @@ export const searchOrdersForCosts = createServerFn({ method: "GET" })
       if (error) return fail(error);
       return {
         ok: true,
-        orders: ((rows ?? []) as unknown as Record<string, unknown>[]).map((row) => {
+        orders: (rows ?? []).map((row) => {
           const customer = row["customers"] as { name: string } | { name: string }[] | null;
           return {
-            id: row["id"] as string,
-            number: row["number"] as string,
+            id: row["id"],
+            number: row["number"],
             customerName: (Array.isArray(customer) ? customer[0]?.name : customer?.name) ?? null,
           };
         }),
@@ -292,7 +293,7 @@ export const saveExpense = createServerFn({ method: "POST" })
       p_confirm: data.confirm,
     });
     if (error) return fail(error, "Não foi possível salvar a despesa.");
-    return { ok: true, id: id as string };
+    return { ok: true, id: id };
   });
 
 export const confirmExpense = createServerFn({ method: "POST" })
@@ -367,12 +368,14 @@ export const listOrderCosts = createServerFn({ method: "GET" })
     if (error) return fail(error, "Não foi possível carregar os custos.");
     return {
       ok: true,
+      page: data.page,
+      pageSize: data.pageSize,
       total: count ?? 0,
-      rows: ((rows ?? []) as Record<string, unknown>[]).map((row) => ({
+      rows: (rows ?? []).map((row) => ({
         orderId: row["order_id"] as string,
         number: row["number"] as string,
         status: row["status"] as string,
-        customerName: row["customer_name"] as string | null,
+        customerName: row["customer_name"],
         estimatedCents: numOrNull(row["estimated_cents"]),
         estimateIncomplete: Boolean(row["estimate_incomplete"]),
         actualCents: num(row["actual_cents"]),
@@ -419,40 +422,37 @@ export const getOrderCosts = createServerFn({ method: "GET" })
       if (failure) return fail(failure, "Não foi possível carregar os custos.");
 
       const costByItem = new Map(
-        ((costs.data ?? []) as Record<string, unknown>[]).map((row) => [
-          row["order_item_id"] as string,
-          row,
-        ]),
+        (costs.data ?? []).map((row) => [row["order_item_id"] as string, row]),
       );
 
       return {
         ok: true,
         order: {
-          id: order.id as string,
-          number: order.number as string,
-          status: order.status as string,
+          id: order.id,
+          number: order.number,
+          status: order.status,
         },
         lines: (items.data ?? []).map((item): OrderLineCost => {
-          const cost = costByItem.get(item.id as string);
+          const cost = costByItem.get(item.id);
           return {
-            itemId: item.id as string,
-            lineNo: item.line_no as number,
-            description: `${item.product_name as string} · ${item.description as string}`,
-            quantity: item.quantity as number,
+            itemId: item.id,
+            lineNo: item.line_no,
+            description: `${item.product_name} · ${item.description}`,
+            quantity: item.quantity,
             estimatedCents: numOrNull(cost?.["estimated_cents"]),
             actualCents: num(cost?.["actual_cents"]),
             effectiveCents: numOrNull(cost?.["effective_cents"]),
             pendingEntries: num(cost?.["pending_entries"]),
             closed: Boolean(cost?.["closed"]),
             quality: (cost?.["quality"] as CostQuality) ?? CostQuality.Missing,
-            entries: ((entries.data ?? []) as Record<string, unknown>[])
+            entries: (entries.data ?? [])
               .filter((entry) => entry["order_item_id"] === item.id)
               .map((entry) => ({
-                id: entry["id"] as string,
+                id: entry["id"],
                 component: entry["component"] as CostComponent,
                 amountCents: numOrNull(entry["amount_cents"]),
                 quantity: numOrNull(entry["quantity"]),
-                note: entry["note"] as string | null,
+                note: entry["note"],
                 fromStock: entry["movement_id"] !== null,
               })),
           };
@@ -481,8 +481,10 @@ export const listSaleMargins = createServerFn({ method: "GET" })
     if (error) return fail(error, "Não foi possível carregar as margens.");
     return {
       ok: true,
+      page: data.page,
+      pageSize: data.pageSize,
       total: count ?? 0,
-      rows: ((rows ?? []) as Record<string, unknown>[]).map((row) => ({
+      rows: (rows ?? []).map((row) => ({
         saleId: row["sale_id"] as string,
         number: row["number"] as string,
         saleDate: row["sale_date"] as string,
@@ -511,16 +513,14 @@ export const listMaterials = createServerFn({ method: "GET" }).handler(
       caller.supabase.from("stock_item_costs").select("item_id, cost_cents"),
     ]);
     if (items.error) return fail(items.error, "Não foi possível carregar os materiais.");
-    const costById = new Map(
-      (costs.data ?? []).map((row) => [row.item_id as string, num(row.cost_cents)]),
-    );
+    const costById = new Map((costs.data ?? []).map((row) => [row.item_id, num(row.cost_cents)]));
     return {
       ok: true,
       materials: (items.data ?? []).map((row) => ({
-        id: row.id as string,
-        name: row.name as string,
-        unit: row.unit as string,
-        costCents: costById.get(row.id as string) ?? null,
+        id: row.id,
+        name: row.name,
+        unit: row.unit,
+        costCents: costById.get(row.id) ?? null,
       })),
     };
   },

@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import { requireActionServer, type Caller } from "@/lib/shared/auth/server-guards";
-import { denied, fail, rangeOf, type Page, type Result } from "@/lib/shared/server-utils";
+import { invalid, denied, fail, rangeOf, type Page, type Result } from "@/lib/shared/server-utils";
 
 import { checkSiteSettings, checkStructure } from "@/lib/cms/publishing/checks";
 import { ensureSiteMedia, loadMediaStatus, mediaIssues } from "@/lib/cms/media/media.functions";
@@ -49,7 +49,7 @@ const toChangeKeys = (changed: unknown): ChangeKey[] =>
 const loadShowcaseIssues = async (caller: Caller) => {
   const { data, error } = await caller.supabase.rpc("site_showcase_issues");
   if (error) return { error };
-  return { issues: ((data ?? []) as Record<string, unknown>[]).map(toShowcaseIssue) };
+  return { issues: (data ?? []).map(toShowcaseIssue) };
 };
 
 const toShowcaseIssue = (row: Record<string, unknown>): SiteIssue => {
@@ -97,12 +97,12 @@ export const loadSettings = async (caller: Caller) => {
   if (error) return { error };
   const records = Object.fromEntries(
     (data ?? []).map((row) => [
-      row.key as string,
+      row.key,
       {
         key: row.key as SettingKey,
         value: row.value,
         version: num(row.version),
-        updatedAt: row.updated_at as string,
+        updatedAt: row.updated_at,
       },
     ]),
   ) as SiteSettingsRecords;
@@ -168,24 +168,24 @@ export const getSiteOverview = createServerFn({ method: "GET" }).handler(
       return fail(structure.error, "Não foi possível verificar as páginas.");
     if ("error" in media) return fail(media.error, "Não foi possível verificar as imagens.");
 
-    const row = ((overview.data ?? []) as Record<string, unknown>[])[0];
-    if (!row) return { ok: false, message: "Não foi possível carregar o estado do site." };
-    const scheduled = ((schedule.data ?? []) as Record<string, unknown>[])[0];
+    const row = (overview.data ?? [])[0];
+    if (!row) return invalid("Não foi possível carregar o estado do site.");
+    const scheduled = (schedule.data ?? [])[0];
 
     return {
       ok: true,
       overview: {
         latest: row["release_id"]
           ? {
-              id: row["release_id"] as string,
+              id: row["release_id"],
               number: num(row["release_number"]),
-              publishedAt: row["published_at"] as string,
-              publishedByName: (row["published_by_name"] as string | null) ?? null,
-              note: (row["note"] as string | null) ?? null,
+              publishedAt: row["published_at"],
+              publishedByName: row["published_by_name"] ?? null,
+              note: row["note"] ?? null,
             }
           : null,
         releasesCount: num(row["releases_count"]),
-        draftHash: row["draft_hash"] as string,
+        draftHash: row["draft_hash"],
         pendingChanges: toChangeKeys(row["pending_changes"]),
         issues: [
           ...checkSiteSettings(settingsValues(settings.records)),
@@ -196,10 +196,10 @@ export const getSiteOverview = createServerFn({ method: "GET" }).handler(
         pendingMedia: media.rows.filter((item) => !item.published).length,
         scheduled: scheduled
           ? {
-              id: scheduled["id"] as string,
+              id: scheduled["id"],
               number: num(scheduled["number"]),
-              liveFrom: scheduled["live_from"] as string,
-              note: (scheduled["note"] as string | null) ?? null,
+              liveFrom: scheduled["live_from"],
+              note: scheduled["note"] ?? null,
             }
           : null,
       },
@@ -216,10 +216,7 @@ export const getSiteSettings = createServerFn({ method: "GET" }).handler(
     const result = await loadSettings(caller);
     if ("error" in result) return fail(result.error, "Não foi possível carregar as configurações.");
     if (SETTING_KEYS.some((key) => !result.records[key])) {
-      return {
-        ok: false,
-        message: "As configurações do site não estão completas na base de dados.",
-      };
+      return invalid("As configurações do site não estão completas na base de dados.");
     }
     return { ok: true, settings: result.records };
   },
@@ -268,7 +265,7 @@ export const publishSite = createServerFn({ method: "POST" })
       ...(await mediaIssues(caller, media.rows)),
     ].filter((issue) => issue.level === "error");
     if (errors.length > 0) {
-      return { ok: false, message: "Há itens por corrigir antes de publicar." };
+      return invalid("Há itens por corrigir antes de publicar.");
     }
 
     // Images first: the database refuses a release whose images are not public.
@@ -313,28 +310,30 @@ export const listSiteReleases = createServerFn({ method: "GET" })
       const { data: rows, error } = listed;
       if (error) return fail(error, "Não foi possível carregar as publicações.");
       if (schedule.error) return fail(schedule.error, "Não foi possível carregar as publicações.");
-      const scheduledRow = ((schedule.data ?? []) as Record<string, unknown>[])[0];
+      const scheduledRow = (schedule.data ?? [])[0];
 
-      const list = (rows ?? []) as Record<string, unknown>[];
+      const list = rows ?? [];
       return {
         ok: true,
+        page: data.page,
+        pageSize: data.pageSize,
         total: num(list[0]?.["total"]),
         rows: list.map((row) => ({
-          id: row["id"] as string,
+          id: row["id"],
           number: num(row["number"]),
           changed: toChangeKeys(row["changed"]),
           note: (row["note"] as string | null) ?? null,
-          publishedAt: row["published_at"] as string,
+          publishedAt: row["published_at"],
           publishedByName: (row["published_by_name"] as string | null) ?? null,
           sourceNumber:
             row["source_number"] === null || row["source_number"] === undefined
               ? null
               : num(row["source_number"]),
-          liveFrom: (row["live_from"] as string | null) ?? (row["published_at"] as string),
+          liveFrom: (row["live_from"] as string | null) ?? row["published_at"],
           cancelledAt: (row["cancelled_at"] as string | null) ?? null,
           isLive: Boolean(row["is_live"]),
         })),
-        scheduledId: scheduledRow ? (scheduledRow["id"] as string) : null,
+        scheduledId: scheduledRow ? scheduledRow["id"] : null,
       };
     },
   );
@@ -387,7 +386,7 @@ export const getPendingSiteChanges = createServerFn({ method: "GET" }).handler(
 
     const { data, error } = await caller.supabase.rpc("site_overview");
     if (error) return fail(error, "Não foi possível carregar o estado do site.");
-    const row = ((data ?? []) as Record<string, unknown>[])[0];
+    const row = (data ?? [])[0];
     return {
       ok: true,
       pending: toChangeKeys(row?.["pending_changes"]).length,

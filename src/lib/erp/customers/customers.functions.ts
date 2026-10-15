@@ -98,16 +98,18 @@ export const listCustomers = createServerFn({ method: "GET" })
 
     return {
       ok: true,
+      page: data.page,
+      pageSize: data.pageSize,
       total: count ?? 0,
       rows: rows.map((row) => ({
-        id: row.id as string,
-        name: row.name as string,
-        email: row.email as string | null,
-        phone: row.phone as string | null,
-        instagram: row.instagram as string | null,
+        id: row.id,
+        name: row.name,
+        email: row.email,
+        phone: row.phone,
+        instagram: row.instagram,
         status: row.status as CustomerStatus,
         sourceName: sourceName(row.customer_sources),
-        createdAt: row.created_at as string,
+        createdAt: row.created_at,
       })),
     };
   });
@@ -125,7 +127,7 @@ export const listCustomerSources = createServerFn({ method: "GET" }).handler(
     if (error) return fail(error);
     return {
       ok: true,
-      sources: data.map((row) => ({ id: row.id as string, name: row.name as string })),
+      sources: data.map((row) => ({ id: row.id, name: row.name })),
     };
   },
 );
@@ -162,11 +164,11 @@ export const findCustomerMatches = createServerFn({ method: "POST" })
 
     return {
       ok: true,
-      matches: ((rows ?? []) as Record<string, unknown>[]).map((row) => ({
-        id: row["id"] as string,
-        name: row["name"] as string,
-        email: row["email"] as string | null,
-        phone: row["phone"] as string | null,
+      matches: (rows ?? []).map((row) => ({
+        id: row["id"],
+        name: row["name"],
+        email: row["email"],
+        phone: row["phone"],
         status: row["status"] as CustomerStatus,
         matchedBy: row["matched_by"] as "email" | "phone",
       })),
@@ -222,7 +224,7 @@ export const createCustomer = createServerFn({ method: "POST" })
       .single();
     if (error) return fail(error);
 
-    const id = row.id as string;
+    const id = row.id;
     if (duplicateReason) {
       await caller.supabase.rpc("note_customer_duplicate", {
         p_customer: id,
@@ -324,10 +326,10 @@ export const searchCustomers = createServerFn({ method: "GET" })
       return {
         ok: true,
         customers: rows.map((row) => ({
-          id: row.id as string,
-          name: row.name as string,
-          email: row.email as string | null,
-          phone: row.phone as string | null,
+          id: row.id,
+          name: row.name,
+          email: row.email,
+          phone: row.phone,
         })),
       };
     },
@@ -357,7 +359,7 @@ export const getCustomerOrders = createServerFn({ method: "GET" })
       .range(from, to);
     if (error) return fail(error);
 
-    const ids = rows.map((row) => row.id as string);
+    const ids = rows.map((row) => row.id);
     const totals = new Map<string, number>();
     if (ids.length > 0) {
       const { data: sums } = await caller.supabase
@@ -369,13 +371,15 @@ export const getCustomerOrders = createServerFn({ method: "GET" })
 
     return {
       ok: true,
+      page: data.page,
+      pageSize: data.pageSize,
       total: count ?? 0,
       rows: rows.map((row) => ({
-        id: row.id as string,
-        number: row.number as string,
-        status: row.status as string,
-        dueDate: row.due_date as string | null,
-        totalCents: totals.get(row.id as string) ?? 0,
+        id: row.id,
+        number: row.number,
+        status: row.status,
+        dueDate: row.due_date,
+        totalCents: totals.get(row.id) ?? 0,
       })),
     };
   });

@@ -1,13 +1,14 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
-import { denied, fail, type Page, type Result } from "@/lib/shared/server-utils";
+import { denied, fail, parseOutput, type Page, type Result } from "@/lib/shared/server-utils";
 
 import {
   cashflowSchema,
   channelsSchema,
   exportItemsSchema,
   fairsSchema,
+  filterOptionsSchema,
   productSearchSchema,
   reportFiltersSchema,
   seriesSchema,
@@ -53,7 +54,9 @@ export const getReportOptions = createServerFn({ method: "GET" }).handler(
     if (!caller) return denied;
     const { data, error } = await caller.supabase.rpc("report_filter_options");
     if (error) return fail(error, REPORT_ERROR);
-    return { ok: true, options: data as FilterOptions };
+    const parsed = parseOutput(filterOptionsSchema, data, "Não foi possível carregar os filtros.");
+    if (!parsed.ok) return parsed;
+    return { ok: true, options: parsed.value };
   },
 );
 
@@ -66,7 +69,7 @@ export const searchReportProducts = createServerFn({ method: "GET" })
       p_search: data.search ?? "",
     });
     if (error) return fail(error, REPORT_ERROR);
-    return { ok: true, products: (rows ?? []) as { id: string; name: string }[] };
+    return { ok: true, products: rows ?? [] };
   });
 
 export const getOverview = createServerFn({ method: "GET" })
@@ -91,7 +94,7 @@ export const getSeries = createServerFn({ method: "GET" })
     if (error) return fail(error, REPORT_ERROR);
     return {
       ok: true,
-      points: ((rows ?? []) as Record<string, unknown>[]).map((row) => ({
+      points: (rows ?? []).map((row) => ({
         bucket: String(row["bucket"]).slice(0, 10),
         sales: num(row["sales"]),
         netCents: num(row["net_cents"]),
@@ -126,7 +129,7 @@ const topItemsPage = async (
     p_offset: offset,
   });
   if (error) return { error };
-  const list = (rows ?? []) as Record<string, unknown>[];
+  const list = rows ?? [];
   return { items: list.map(toTopItem), total: num(list[0]?.["total_rows"]) };
 };
 
@@ -144,7 +147,13 @@ export const getTopItems = createServerFn({ method: "GET" })
       (data.page - 1) * data.pageSize,
     );
     if ("error" in result && result.error) return fail(result.error, REPORT_ERROR);
-    return { ok: true, rows: result.items ?? [], total: result.total ?? 0 };
+    return {
+      ok: true,
+      page: data.page,
+      pageSize: data.pageSize,
+      rows: result.items ?? [],
+      total: result.total ?? 0,
+    };
   });
 
 export const getChannels = createServerFn({ method: "GET" })
@@ -163,9 +172,9 @@ export const getChannels = createServerFn({ method: "GET" })
     if (error) return fail(error, REPORT_ERROR);
     return {
       ok: true,
-      rows: ((rows ?? []) as Record<string, unknown>[]).map((row) => ({
-        channel: row["channel"] as string,
-        name: row["name"] as string,
+      rows: (rows ?? []).map((row) => ({
+        channel: row["channel"],
+        name: row["name"],
         sales: num(row["sales"]),
         netCents: num(row["net_cents"]),
         units: num(row["units"]),
@@ -187,12 +196,14 @@ export const getFairs = createServerFn({ method: "GET" })
       p_offset: (data.page - 1) * data.pageSize,
     });
     if (error) return fail(error, REPORT_ERROR);
-    const list = (rows ?? []) as Record<string, unknown>[];
+    const list = rows ?? [];
     return {
       ok: true,
+      page: data.page,
+      pageSize: data.pageSize,
       total: num(list[0]?.["total_rows"]),
       rows: list.map((row) => ({
-        label: row["label"] as string,
+        label: row["label"],
         sales: num(row["sales"]),
         netCents: num(row["net_cents"]),
         costCents: numOrNull(row["cost_cents"]),
@@ -216,7 +227,7 @@ export const getCashflow = createServerFn({ method: "GET" })
     if (error) return fail(error, REPORT_ERROR);
     return {
       ok: true,
-      points: ((rows ?? []) as Record<string, unknown>[]).map((row) => ({
+      points: (rows ?? []).map((row) => ({
         bucket: String(row["bucket"]).slice(0, 10),
         receiptsCents: num(row["receipts_cents"]),
         refundsCents: num(row["refunds_cents"]),

@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 
 import { requireActionServer, type Caller } from "@/lib/shared/auth/server-guards";
 import {
+  invalid,
   notFound,
   cleanSearch,
   denied,
@@ -111,10 +112,10 @@ export const auditStorage = createServerFn({ method: "POST" }).handler(
 
     const storage = mediaServerStorage(caller);
     if (!storage.list) {
-      return { ok: false, message: "Este armazenamento não permite listar os arquivos." };
+      return invalid("Este armazenamento não permite listar os arquivos.");
     }
     const listing = await storage.list("");
-    if (!listing) return { ok: false, message: "Não foi possível listar o bucket." };
+    if (!listing) return invalid("Não foi possível listar o bucket.");
 
     const versions = await allRows<Record<string, unknown>>((from, to) =>
       caller.supabase
@@ -274,7 +275,13 @@ export const listMedia = createServerFn({ method: "GET" })
         (row) => keysOf((row.media_versions ?? []) as RawVersion[]).filter(Boolean) as string[],
       ),
     );
-    return { ok: true, total: count ?? 0, rows: rows.map((row) => toItem(row, urls)) };
+    return {
+      ok: true,
+      page: data.page,
+      pageSize: data.pageSize,
+      total: count ?? 0,
+      rows: rows.map((row) => toItem(row, urls)),
+    };
   });
 
 export const getMedia = createServerFn({ method: "GET" })
@@ -293,7 +300,7 @@ export const getMedia = createServerFn({ method: "GET" })
     if (!row || row.status === "deleting") return notFound("Arquivo não encontrado.");
 
     const rawVersions = (row.media_versions ?? []) as RawVersion[];
-    const urls = await signUrls(caller, keysOf(rawVersions).filter(Boolean) as string[]);
+    const urls = await signUrls(caller, keysOf(rawVersions).filter(Boolean));
 
     const { data: usages } = await caller.supabase
       .from("media_usages")
@@ -374,12 +381,9 @@ export const deleteMedia = createServerFn({ method: "POST" })
       return fail(error, "Não foi possível excluir o arquivo.");
     }
 
-    const removed = await mediaServerStorage(caller).remove((keys as string[]) ?? []);
+    const removed = await mediaServerStorage(caller).remove(keys ?? []);
     if (!removed.ok) {
-      return {
-        ok: false,
-        message: "Não foi possível remover os arquivos do armazenamento. Tente de novo.",
-      };
+      return invalid("Não foi possível remover os arquivos do armazenamento. Tente de novo.");
     }
 
     const { error: finishError } = await caller.supabase.rpc("finish_delete_media_asset", {
@@ -407,7 +411,7 @@ export const createUploadSessions = createServerFn({ method: "POST" })
       .select("id", { count: "exact", head: true })
       .gte("created_at", since);
     if ((today ?? 0) + data.files.length > MAX_SESSIONS_PER_DAY) {
-      return { ok: false, message: "Atingiu o limite de uploads por dia. Tente amanhã." };
+      return invalid("Atingiu o limite de uploads por dia. Tente amanhã.");
     }
 
     const { data: used } = await caller.supabase.rpc("media_storage_used");
@@ -416,10 +420,9 @@ export const createUploadSessions = createServerFn({ method: "POST" })
     const incoming = data.files.reduce((sum, file) => sum + file.size, 0);
     if (taken + incoming > QUOTA_BYTES) {
       const free = Math.max(QUOTA_BYTES - taken, 0);
-      return {
-        ok: false,
-        message: `Sem espaço suficiente: restam ${formatBytes(free)} dos ${formatBytes(QUOTA_BYTES)} e estes arquivos ocupam ${formatBytes(incoming)}. Os arquivos existentes mantêm-se.`,
-      };
+      return invalid(
+        `Sem espaço suficiente: restam ${formatBytes(free)} dos ${formatBytes(QUOTA_BYTES)} e estes arquivos ocupam ${formatBytes(incoming)}. Os arquivos existentes mantêm-se.`,
+      );
     }
 
     const storage = mediaServerStorage(caller);
@@ -453,10 +456,10 @@ export const createUploadSessions = createServerFn({ method: "POST" })
           keys[kind],
           kind === "original" ? file.mime : undefined,
         );
-        if (!target) return { ok: false, message: "Não foi possível preparar o upload." };
+        if (!target) return invalid("Não foi possível preparar o upload.");
         signed[kind] = target;
       }
-      tickets.push({ sessionId: session.id as string, uploads: signed });
+      tickets.push({ sessionId: session.id, uploads: signed });
     }
     return { ok: true, tickets };
   });
@@ -481,7 +484,7 @@ const discard = async (
     session.display_key,
   ]);
   await caller.supabase.rpc("reject_upload_session", { p_session: session.id });
-  return { ok: false, message } as const;
+  return invalid(message);
 };
 
 /**
@@ -503,15 +506,15 @@ export const confirmUpload = createServerFn({ method: "POST" })
     if (!session) return notFound("Sessão de upload não encontrada.");
 
     const target = {
-      id: session.id as string,
-      storage_key: session.storage_key as string,
-      thumb_key: session.thumb_key as string,
-      display_key: session.display_key as string,
+      id: session.id,
+      storage_key: session.storage_key,
+      thumb_key: session.thumb_key,
+      display_key: session.display_key,
     };
 
     if (session.status !== "confirmed") {
       if (session.status !== "pending") {
-        return { ok: false, message: "Este upload não é mais válido. Envie o arquivo de novo." };
+        return invalid("Este upload não é mais válido. Envie o arquivo de novo.");
       }
 
       const storage = mediaServerStorage(caller);
@@ -519,7 +522,7 @@ export const confirmUpload = createServerFn({ method: "POST" })
       // pulled into memory.
       const info = await storage.stat(target.storage_key);
       if (!info) {
-        return { ok: false, message: "O arquivo não chegou ao armazenamento. Tente de novo." };
+        return invalid("O arquivo não chegou ao armazenamento. Tente de novo.");
       }
       if (
         info.size > maxBytesFor(String(session.mime)) ||
@@ -546,7 +549,7 @@ export const confirmUpload = createServerFn({ method: "POST" })
 
       const blob = await storage.download(target.storage_key);
       if (!blob) {
-        return { ok: false, message: "O arquivo não chegou ao armazenamento. Tente de novo." };
+        return invalid("O arquivo não chegou ao armazenamento. Tente de novo.");
       }
 
       const buffer = await blob.arrayBuffer();
@@ -614,10 +617,10 @@ export const cancelUpload = createServerFn({ method: "POST" })
     await discard(
       caller,
       {
-        id: session.id as string,
-        storage_key: session.storage_key as string,
-        thumb_key: session.thumb_key as string,
-        display_key: session.display_key as string,
+        id: session.id,
+        storage_key: session.storage_key,
+        thumb_key: session.thumb_key,
+        display_key: session.display_key,
       },
       "",
     );
@@ -635,7 +638,7 @@ export const cleanupAbandonedUploads = createServerFn({ method: "POST" }).handle
     });
     if (error) return fail(error);
 
-    const list = (keys as string[]) ?? [];
+    const list = keys ?? [];
     if (list.length > 0) {
       await mediaServerStorage(caller).remove(list);
     }
@@ -664,10 +667,10 @@ export const listMediaFolders = createServerFn({ method: "GET" }).handler(
     return {
       ok: true,
       folders: (folders.data ?? []).map((row) => ({
-        id: row.id as string,
-        parentId: row.parent_id as string | null,
-        name: row.name as string,
-        assetCount: countOf.get(row.id as string) ?? 0,
+        id: row.id,
+        parentId: row.parent_id,
+        name: row.name,
+        assetCount: countOf.get(row.id) ?? 0,
       })),
     };
   },
@@ -683,7 +686,7 @@ export const createMediaFolder = createServerFn({ method: "POST" })
       p_name: data.name,
     });
     if (error) return fail(error, "Não foi possível criar a pasta.");
-    return { ok: true, id: id as string };
+    return { ok: true, id: id };
   });
 
 export const renameMediaFolder = createServerFn({ method: "POST" })

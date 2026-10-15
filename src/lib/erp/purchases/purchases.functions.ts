@@ -3,6 +3,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { focusIds } from "@/lib/erp/dashboard/focus";
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import {
+  invalid,
   notFound,
   applySort,
   cleanSearch,
@@ -108,7 +109,8 @@ export const listPurchases = createServerFn({ method: "GET" })
     if (data.focus) {
       const ids = await focusIds(caller.supabase, `purchases_${data.focus}`);
       if (!ids) return fail({ message: "focus" }, "Não foi possível carregar as compras.");
-      if (ids.length === 0) return { ok: true, total: 0, rows: [] };
+      if (ids.length === 0)
+        return { ok: true, page: data.page, pageSize: data.pageSize, total: 0, rows: [] };
       query = query.in("id", ids);
     }
 
@@ -123,8 +125,10 @@ export const listPurchases = createServerFn({ method: "GET" })
     if (error) return fail(error, "Não foi possível carregar as compras.");
     return {
       ok: true,
+      page: data.page,
+      pageSize: data.pageSize,
       total: count ?? 0,
-      rows: ((rows ?? []) as Record<string, unknown>[]).map(toListItem),
+      rows: (rows ?? []).map(toListItem),
     };
   });
 
@@ -157,14 +161,14 @@ export const getPurchase = createServerFn({ method: "GET" })
         track_quantity: boolean;
       } | null;
       return {
-        id: line.id as string,
+        id: line.id,
         lineNo: num(line.line_no),
-        stockItemId: (line.stock_item_id as string | null) ?? null,
+        stockItemId: line.stock_item_id ?? null,
         stockItemName: estoque?.name ?? null,
         tracked: estoque?.track_quantity ?? false,
-        supplierItemId: (line.supplier_item_id as string | null) ?? null,
-        description: line.description as string,
-        unitLabel: line.unit_label as string,
+        supplierItemId: line.supplier_item_id ?? null,
+        description: line.description,
+        unitLabel: line.unit_label,
         unitFactor: num(line.unit_factor),
         quantity: num(line.quantity),
         unitPriceCents: nullable(line.unit_price_cents),
@@ -179,7 +183,7 @@ export const getPurchase = createServerFn({ method: "GET" })
       .eq("purchase_id", data.id)
       .order("received_on", { ascending: false })
       .order("created_at", { ascending: false });
-    const receiptIds = (receiptRows ?? []).map((receipt) => receipt.id as string);
+    const receiptIds = (receiptRows ?? []).map((receipt) => receipt.id);
     const byReceipt = new Map<string, PurchaseReceipt["lines"]>();
     if (receiptIds.length > 0) {
       const { data: receiptLines } = await caller.supabase
@@ -187,23 +191,23 @@ export const getPurchase = createServerFn({ method: "GET" })
         .select("receipt_id, line_id, quantity, unit_price_cents")
         .in("receipt_id", receiptIds);
       for (const item of receiptLines ?? []) {
-        const list = byReceipt.get(item.receipt_id as string) ?? [];
+        const list = byReceipt.get(item.receipt_id) ?? [];
         list.push({
-          lineId: item.line_id as string,
+          lineId: item.line_id,
           description: lines.find((line) => line.id === item.line_id)?.description ?? "",
           quantity: num(item.quantity),
           unitPriceCents: nullable(item.unit_price_cents),
         });
-        byReceipt.set(item.receipt_id as string, list);
+        byReceipt.set(item.receipt_id, list);
       }
     }
     const receipts: PurchaseReceipt[] = (receiptRows ?? []).map((receipt) => ({
-      id: receipt.id as string,
-      receivedOn: receipt.received_on as string,
-      note: (receipt.note as string | null) ?? null,
+      id: receipt.id,
+      receivedOn: receipt.received_on,
+      note: receipt.note ?? null,
       reversed: receipt.reversed_at !== null,
-      reverseReason: (receipt.reverse_reason as string | null) ?? null,
-      lines: byReceipt.get(receipt.id as string) ?? [],
+      reverseReason: receipt.reverse_reason ?? null,
+      lines: byReceipt.get(receipt.id) ?? [],
     }));
 
     // Invoices are expenses: only people who can see expenses get them.
@@ -213,8 +217,8 @@ export const getPurchase = createServerFn({ method: "GET" })
       .eq("purchase_id", data.id)
       .order("created_at");
     const invoices: PurchaseInvoice[] = (expenseRows ?? []).map((expense) => ({
-      id: expense.id as string,
-      description: expense.description as string,
+      id: expense.id,
+      description: expense.description,
       status: expense.status as PurchaseInvoice["status"],
       amountCents: num(expense.amount_cents),
     }));
@@ -258,12 +262,12 @@ export const savePurchase = createServerFn({ method: "POST" })
 
     if (data.order) {
       const { error: orderError } = await caller.supabase.rpc("order_purchase", {
-        p_id: id as string,
+        p_id: id,
         p_expected: data.expectedOn,
       });
       if (orderError) return fail(orderError, "A compra foi salva, mas não foi possível pedi-la.");
     }
-    return { ok: true, id: id as string };
+    return { ok: true, id: id };
   });
 
 export const orderPurchase = createServerFn({ method: "POST" })
@@ -317,7 +321,7 @@ export const deletePurchaseDraft = createServerFn({ method: "POST" })
       .eq("status", "draft")
       .select("id");
     if (error) return fail(error, "Não foi possível excluir o rascunho.");
-    if (!rows?.length) return { ok: false, message: "Só se excluem rascunhos." };
+    if (!rows?.length) return invalid("Só se excluem rascunhos.");
     return { ok: true };
   });
 
@@ -335,7 +339,7 @@ export const receivePurchase = createServerFn({ method: "POST" })
       p_allow_over: data.allowOver ?? false,
     });
     if (error) return fail(error, "Não foi possível registrar a recepção.");
-    return { ok: true, receiptId: receiptId as string };
+    return { ok: true, receiptId: receiptId };
   });
 
 export const reversePurchaseReceipt = createServerFn({ method: "POST" })
@@ -368,7 +372,7 @@ export const createReceivedPurchase = createServerFn({ method: "POST" })
       p_idem: data.idempotencyKey,
     });
     if (error) return fail(error, "Não foi possível registrar a compra.");
-    return { ok: true, id: id as string };
+    return { ok: true, id: id };
   });
 
 /** Starts the invoice of the purchase as a draft expense and returns it, to be completed there. */
@@ -381,7 +385,7 @@ export const purchaseToExpense = createServerFn({ method: "POST" })
       p_purchase: data.id,
     });
     if (error) return fail(error, "Não foi possível preparar a fatura.");
-    return { ok: true, expenseId: expenseId as string };
+    return { ok: true, expenseId: expenseId };
   });
 
 export const listNeeds = createServerFn({ method: "GET" }).handler(
@@ -392,11 +396,11 @@ export const listNeeds = createServerFn({ method: "GET" }).handler(
     if (error) return fail(error, "Não foi possível calcular o que falta comprar.");
     return {
       ok: true,
-      needs: ((data ?? []) as Record<string, unknown>[]).map((row) => ({
-        itemId: row["item_id"] as string,
-        name: row["name"] as string,
+      needs: (data ?? []).map((row) => ({
+        itemId: row["item_id"],
+        name: row["name"],
         kind: row["kind"] as Need["kind"],
-        unit: row["unit"] as string,
+        unit: row["unit"],
         minQuantity: num(row["min_quantity"]),
         tracked: Boolean(row["tracked"]),
         available: nullable(row["available"]),
@@ -407,7 +411,7 @@ export const listNeeds = createServerFn({ method: "GET" }).handler(
         supplierName: (row["supplier_name"] as string | null) ?? null,
         supplierItemId: (row["supplier_item_id"] as string | null) ?? null,
         supplierItemName: (row["supplier_item_name"] as string | null) ?? null,
-        unitLabel: (row["unit_label"] as string) ?? "unidade",
+        unitLabel: row["unit_label"] ?? "unidade",
         unitFactor: num(row["unit_factor"]) || 1,
         priceCents: nullable(row["price_cents"]),
         suggested: num(row["suggested"]) || 1,

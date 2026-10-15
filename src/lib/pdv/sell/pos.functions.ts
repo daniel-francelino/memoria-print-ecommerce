@@ -60,7 +60,7 @@ export const listPosSessions = createServerFn({ method: "GET" }).handler(
 
     const { data, error } = await caller.supabase.rpc("pos_sessions_list", { p_limit: 40 });
     if (error) return fail(error, "Não foi possível carregar as caixas.");
-    const sessions = ((data ?? []) as Record<string, unknown>[]).map(toSession);
+    const sessions = (data ?? []).map(toSession);
     const mine =
       sessions.find(
         (item) => item.status === PosSessionStatus.Open && item.openedBy === caller.userId,
@@ -82,8 +82,14 @@ export const listPosSessionHistory = createServerFn({ method: "GET" })
       p_offset: from,
     });
     if (error) return fail(error, "Não foi possível carregar as sessões de caixa.");
-    const list = (rows ?? []) as Record<string, unknown>[];
-    return { ok: true, rows: list.map(toSession), total: num(list[0]?.["total"]) };
+    const list = rows ?? [];
+    return {
+      ok: true,
+      page: data.page,
+      pageSize: data.pageSize,
+      rows: list.map(toSession),
+      total: num(list[0]?.["total"]),
+    };
   });
 
 export const getPosSessionTotals = createServerFn({ method: "GET" })
@@ -103,7 +109,7 @@ export const getPosSessionTotals = createServerFn({ method: "GET" })
     if (totals.error) return fail(totals.error, "Não foi possível calcular a caixa.");
     if (movements.error) return fail(movements.error, "Não foi possível carregar os movimentos.");
 
-    const row = ((totals.data ?? []) as Record<string, unknown>[])[0];
+    const row = (totals.data ?? [])[0];
     if (!row) return notFound("Caixa não encontrada.");
     return {
       ok: true,
@@ -121,11 +127,11 @@ export const getPosSessionTotals = createServerFn({ method: "GET" })
         ),
       },
       movements: (movements.data ?? []).map((item) => ({
-        id: item.id as string,
+        id: item.id,
         kind: item.kind as PosMovement["kind"],
         amountCents: num(item.amount_cents),
-        reason: item.reason as string,
-        createdAt: item.created_at as string,
+        reason: item.reason,
+        createdAt: item.created_at,
       })),
     };
   });
@@ -144,7 +150,7 @@ export const openPosSession = createServerFn({ method: "POST" })
       p_blind: data.blindCount,
     });
     if (error) return fail(error, "Não foi possível abrir a caixa.");
-    return { ok: true, id: id as string };
+    return { ok: true, id: id };
   });
 
 export const addPosCashMovement = createServerFn({ method: "POST" })
@@ -221,7 +227,7 @@ export const createPosSale = createServerFn({ method: "POST" })
       p_idem: data.idempotencyKey,
     });
     if (error) return fail(error, "Não foi possível concluir a venda.");
-    return { ok: true, id: id as string };
+    return { ok: true, id: id };
   });
 
 /** One page of the sell grid (infinite scroll): what the session can sell, or every variation for an order. */
@@ -244,16 +250,18 @@ export const searchPosVariants = createServerFn({ method: "GET" })
       p_limit: data.pageSize,
     });
     if (error) return fail(error, "Não foi possível pesquisar os artigos.");
-    const list = (rows ?? []) as Record<string, unknown>[];
+    const list = rows ?? [];
     return {
       ok: true,
+      page: data.page,
+      pageSize: data.pageSize,
       total: num(list[0]?.["total"]),
       rows: list.map((row) => ({
-        id: row["id"] as string,
-        sku: row["sku"] as string,
-        productId: row["product_id"] as string,
-        productName: row["product_name"] as string,
-        label: row["label"] as string,
+        id: row["id"],
+        sku: row["sku"],
+        productId: row["product_id"],
+        productName: row["product_name"],
+        label: row["label"],
         priceCents: num(row["price_cents"]),
         // Made to order, or stock hidden from the viewer: nothing to count.
         available: num(row["available"]),
@@ -287,16 +295,16 @@ export const listPosMenu = createServerFn({ method: "GET" })
     });
     if (error) return fail(error, "Não foi possível carregar as categorias.");
     const categories: PosMenuCategory[] = [];
-    for (const row of (rows ?? []) as Record<string, unknown>[]) {
-      const id = row["category_id"] as string;
+    for (const row of rows ?? []) {
+      const id = row["category_id"];
       let category = categories.find((item) => item.id === id);
       if (!category) {
         // Rows come by collection, the named ones first: the first sample is a good picture for the category.
         category = {
           id,
-          name: row["category_name"] as string,
+          name: row["category_name"],
           items: 0,
-          sampleProductId: (row["sample_product"] as string | null) ?? null,
+          sampleProductId: row["sample_product"] ?? null,
           collections: [],
         };
         categories.push(category);
@@ -307,7 +315,7 @@ export const listPosMenu = createServerFn({ method: "GET" })
       if (collectionId) {
         category.collections.push({
           id: collectionId,
-          name: row["collection_name"] as string,
+          name: row["collection_name"],
           items,
         });
       }
@@ -332,13 +340,13 @@ export const findPosSaleByKey = createServerFn({ method: "GET" })
         p_key: data.key,
       });
       if (error) return fail(error, "Não foi possível verificar a venda.");
-      const row = ((rows ?? []) as Record<string, unknown>[])[0];
+      const row = (rows ?? [])[0];
       return {
         ok: true,
         sale: row
           ? {
-              id: row["id"] as string,
-              number: row["number"] as string,
+              id: row["id"],
+              number: row["number"],
               totalCents: num(row["total_cents"]),
             }
           : null,
@@ -359,10 +367,10 @@ export const listPosSessionSales = createServerFn({ method: "GET" })
     if (error) return fail(error, "Não foi possível carregar as vendas da caixa.");
     return {
       ok: true,
-      sales: ((rows ?? []) as Record<string, unknown>[]).map((row) => ({
-        id: row["id"] as string,
-        number: row["number"] as string,
-        createdAt: row["created_at"] as string,
+      sales: (rows ?? []).map((row) => ({
+        id: row["id"],
+        number: row["number"],
+        createdAt: row["created_at"],
         status: row["status"] as PosSale["status"],
         customerName: (row["customer_name"] as string | null) ?? null,
         totalCents: num(row["total_cents"]),
@@ -415,5 +423,5 @@ export const createPosOrder = createServerFn({ method: "POST" })
       p_idem: data.idempotencyKey,
     });
     if (error) return fail(error, "Não foi possível criar a encomenda.");
-    return { ok: true, id: id as string };
+    return { ok: true, id: id };
   });

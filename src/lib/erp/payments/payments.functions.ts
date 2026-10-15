@@ -1,7 +1,14 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
-import { cleanSearch, denied, fail, rangeOf, type Page, type Result } from "@/lib/shared/server-utils";
+import {
+  cleanSearch,
+  denied,
+  fail,
+  rangeOf,
+  type Page,
+  type Result,
+} from "@/lib/shared/server-utils";
 
 import {
   listPaymentsSchema,
@@ -82,8 +89,10 @@ export const listReceivables = createServerFn({ method: "GET" })
     if (error) return fail(error, "Não foi possível carregar as contas a receber.");
     return {
       ok: true,
+      page: data.page,
+      pageSize: data.pageSize,
       total: count ?? 0,
-      rows: ((rows ?? []) as Record<string, unknown>[]).map(toReceivable),
+      rows: (rows ?? []).map(toReceivable),
     };
   });
 
@@ -126,37 +135,34 @@ export const listPayments = createServerFn({ method: "GET" })
     const { data: rows, count, error } = await query;
     if (error) return fail(error, "Não foi possível carregar os movimentos.");
 
-    const list = (rows ?? []) as Record<string, unknown>[];
-    const receivableIds = [...new Set(list.map((row) => row["receivable_id"] as string))];
-    const paymentIds = list.map((row) => row["id"] as string);
+    const list = rows ?? [];
+    const receivableIds = [...new Set(list.map((row) => row["receivable_id"]))];
+    const paymentIds = list.map((row) => row["id"]);
     const [overview, reversals] = await Promise.all([
       receivableIds.length
         ? caller.supabase
             .from("receivable_overview")
             .select("receivable_id, customer_name, order_number, sale_number")
             .in("receivable_id", receivableIds)
-        : Promise.resolve({ data: [] as Record<string, unknown>[] }),
+        : Promise.resolve({ data: [] }),
       paymentIds.length
         ? caller.supabase
             .from("payments")
             .select("original_id")
             .eq("kind", "reversal")
             .in("original_id", paymentIds)
-        : Promise.resolve({ data: [] as Record<string, unknown>[] }),
+        : Promise.resolve({ data: [] }),
     ]);
     const reversed = new Set((reversals.data ?? []).map((row) => row["original_id"] as string));
-    const info = new Map(
-      ((overview.data ?? []) as Record<string, unknown>[]).map((row) => [
-        row["receivable_id"] as string,
-        row,
-      ]),
-    );
+    const info = new Map((overview.data ?? []).map((row) => [row["receivable_id"] as string, row]));
 
     return {
       ok: true,
+      page: data.page,
+      pageSize: data.pageSize,
       total: count ?? 0,
       rows: list.map((row) => {
-        const meta = info.get(row["receivable_id"] as string);
+        const meta = info.get(row["receivable_id"]);
         return {
           ...toMovement(row, reversed),
           who: (meta?.["customer_name"] as string | null) ?? "Sem cliente",
@@ -182,7 +188,7 @@ export const getReceivable = createServerFn({ method: "GET" })
     const { data: row, error } = await query.maybeSingle();
     if (error) return fail(error, "Não foi possível carregar os pagamentos.");
     if (!row) return { ok: true, receivable: null };
-    const receivable = toReceivable(row as Record<string, unknown>);
+    const receivable = toReceivable(row);
 
     const [installments, movements] = await Promise.all([
       caller.supabase
@@ -199,7 +205,7 @@ export const getReceivable = createServerFn({ method: "GET" })
     const failure = installments.error ?? movements.error;
     if (failure) return fail(failure, "Não foi possível carregar os pagamentos.");
 
-    const movementRows = (movements.data ?? []) as Record<string, unknown>[];
+    const movementRows = movements.data ?? [];
     const reversedIds = new Set(
       movementRows
         .filter((item) => item["kind"] === "reversal")
@@ -241,7 +247,7 @@ export const registerPayments = createServerFn({ method: "POST" })
       p_idem: data.idempotencyKey,
     });
     if (error) return fail(error, "Não foi possível registrar o pagamento.");
-    return { ok: true, batchId: batch as string };
+    return { ok: true, batchId: batch };
   });
 
 export const refundPayment = createServerFn({ method: "POST" })

@@ -99,7 +99,8 @@ export const listFairs = createServerFn({ method: "GET" })
     if (data.focus) {
       const ids = await focusIds(caller.supabase, `fairs_${data.focus}`);
       if (!ids) return fail({ message: "focus" }, "Não foi possível carregar as feiras.");
-      if (ids.length === 0) return { ok: true, total: 0, rows: [] };
+      if (ids.length === 0)
+        return { ok: true, page: data.page, pageSize: data.pageSize, total: 0, rows: [] };
       query = query.in("id", ids);
     }
 
@@ -113,8 +114,10 @@ export const listFairs = createServerFn({ method: "GET" })
     if (error) return fail(error, "Não foi possível carregar as feiras.");
     return {
       ok: true,
+      page: data.page,
+      pageSize: data.pageSize,
       total: count ?? 0,
-      rows: (rows as unknown as Record<string, unknown>[]).map(toListItem),
+      rows: rows.map(toListItem),
     };
   });
 
@@ -140,9 +143,9 @@ export const listFairOptions = createServerFn({ method: "GET" })
     return {
       ok: true,
       fairs: (rows ?? []).map((row) => ({
-        id: row.id as string,
-        name: row.name as string,
-        edition: row.edition as string | null,
+        id: row.id,
+        name: row.name,
+        edition: row.edition,
         status: row.status as FairStatus,
       })),
     };
@@ -212,27 +215,27 @@ export const getFair = createServerFn({ method: "GET" })
         balanceClosedAt: r["balance_closed_at"] as string | null,
         archived: Boolean(r["archived"]),
         version: r["version"] as number,
-        tasks: ((tasks.data ?? []) as Record<string, unknown>[]).map((item): FairTask => ({
-          id: item["id"] as string,
-          title: item["title"] as string,
-          assigneeId: item["assignee_id"] as string | null,
-          dueDate: item["due_date"] as string | null,
+        tasks: (tasks.data ?? []).map((item): FairTask => ({
+          id: item["id"],
+          title: item["title"],
+          assigneeId: item["assignee_id"],
+          dueDate: item["due_date"],
           done: item["done_at"] !== null,
         })),
         budget: budget.error
           ? null
-          : ((budget.data ?? []) as Record<string, unknown>[]).map((item): BudgetItem => ({
-              id: item["id"] as string,
-              category: item["category"] as string,
-              description: item["description"] as string | null,
+          : (budget.data ?? []).map((item): BudgetItem => ({
+              id: item["id"],
+              category: item["category"],
+              description: item["description"],
               amountCents: item["amount_cents"] === null ? null : num(item["amount_cents"]),
             })),
-        packing: ((packing.data ?? []) as Record<string, unknown>[]).map((item): PackingItem => ({
+        packing: (packing.data ?? []).map((item): PackingItem => ({
           id: item["id"] as string,
           stockItemId: item["stock_item_id"] as string,
           name: item["name"] as string,
           unit: item["unit"] as string,
-          variantId: item["variant_id"] as string | null,
+          variantId: item["variant_id"],
           planned: num(item["planned_quantity"]),
           atFair: num(item["at_fair"]),
           carried: num(item["carried"]),
@@ -244,11 +247,11 @@ export const getFair = createServerFn({ method: "GET" })
           isCarried: Boolean(item["is_carried"]),
           isReserved: Boolean(item["is_reserved"]),
         })),
-        events: ((events.data ?? []) as Record<string, unknown>[]).map((item): FairEventRow => ({
-          id: item["id"] as number,
-          action: item["action"] as string,
-          detail: item["detail"] as string | null,
-          createdAt: item["created_at"] as string,
+        events: (events.data ?? []).map((item): FairEventRow => ({
+          id: item["id"],
+          action: item["action"],
+          detail: item["detail"],
+          createdAt: item["created_at"],
         })),
       },
     };
@@ -304,17 +307,17 @@ export const getFairActivity = createServerFn({ method: "GET" })
       return {
         ok: true,
         sales: (sales.data ?? []).map((row) => ({
-          id: row.id as string,
-          number: row.number as string,
-          saleDate: row.sale_date as string,
+          id: row.id,
+          number: row.number,
+          saleDate: row.sale_date,
           totalCents: num(row.total_cents),
-          status: row.status as string,
+          status: row.status,
           fromOrder: row.order_id !== null,
         })),
-        orders: ((orders.data ?? []) as unknown as Record<string, unknown>[]).map((row) => ({
-          id: row["id"] as string,
-          number: row["number"] as string,
-          status: row["status"] as string,
+        orders: (orders.data ?? []).map((row) => ({
+          id: row["id"],
+          number: row["number"],
+          status: row["status"],
           customerName:
             one(row["customers"] as { name: string } | { name: string }[] | null)?.name ?? null,
         })),
@@ -354,7 +357,7 @@ export const saveFair = createServerFn({ method: "POST" })
       p_final_notes: data.finalNotes ?? null,
     });
     if (error) return fail(error, "Não foi possível salvar a feira.");
-    return { ok: true, id: id as string };
+    return { ok: true, id: id };
   });
 
 export const setFairStatus = createServerFn({ method: "POST" })
@@ -426,7 +429,7 @@ export const duplicateFair = createServerFn({ method: "POST" })
       p_ends: data.endsOn,
     });
     if (error) return fail(error, "Não foi possível duplicar a edição.");
-    return { ok: true, id: id as string };
+    return { ok: true, id: id };
   });
 
 export const addFairTask = createServerFn({ method: "POST" })
@@ -539,9 +542,9 @@ export const searchStockForFair = createServerFn({ method: "GET" })
       return {
         ok: true,
         items: (rows ?? []).map((row) => ({
-          id: row.id as string,
-          name: row.name as string,
-          unit: row.unit as string,
+          id: row.id,
+          name: row.name,
+          unit: row.unit,
         })),
       };
     },

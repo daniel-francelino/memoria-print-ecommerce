@@ -8,12 +8,11 @@ export type { ErrorCode };
 /**
  * A failed call: `message` is the text for the person (Portuguese); `code` is what the code decides
  * on (never compare the text); `fields` carries the problems by field when the input was invalid.
- * `code` is optional while the older failures are moved to `fail` / `notFound` / `invalid`.
  */
 export type Failure = {
   ok: false;
   message: string;
-  code?: ErrorCode;
+  code: ErrorCode;
   fields?: Record<string, string>;
 };
 
@@ -34,7 +33,16 @@ export const invalid = (message: string, fields?: Record<string, string>) =>
   ({ ok: false, code: "invalid", message, ...(fields ? { fields } : {}) }) as const;
 
 /** A page of records. `total` counts every record matching the filters (not just this page). */
-export type Page<T> = { rows: T[]; total: number };
+export type Page<T> = { rows: T[]; total: number; page: number; pageSize: number };
+
+/** A page of records with the paging it answers to (the caller sends it back so the UI never guesses). */
+export type PageWithCounts<T, C> = Page<T> & { counts: C };
+
+export const pageOf = <T>(
+  rows: T[],
+  total: number,
+  paging: { page: number; pageSize: number },
+): Page<T> => ({ rows, total, page: paging.page, pageSize: paging.pageSize });
 
 export const fail = (error: { message: string }, fallback?: string) =>
   ({

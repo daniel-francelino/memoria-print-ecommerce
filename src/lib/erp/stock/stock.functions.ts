@@ -89,7 +89,13 @@ export const listStock = createServerFn({ method: "GET" })
 
     const { data: rows, count, error } = await query;
     if (error) return fail(error, "Não foi possível carregar o estoque.");
-    return { ok: true, total: count ?? 0, rows: rows.map(toItem) };
+    return {
+      ok: true,
+      page: data.page,
+      pageSize: data.pageSize,
+      total: count ?? 0,
+      rows: rows.map(toItem),
+    };
   });
 
 /** Every collection, for the stock list filter. */
@@ -105,7 +111,7 @@ export const listStockCollections = createServerFn({ method: "GET" }).handler(
     if (error) return fail(error, "Não foi possível carregar as coleções.");
     return {
       ok: true,
-      collections: rows.map((row) => ({ id: row.id as string, name: row.name as string })),
+      collections: rows.map((row) => ({ id: row.id, name: row.name })),
     };
   },
 );
@@ -134,13 +140,13 @@ export const getStockItem = createServerFn({ method: "GET" })
         const { data: v } = await caller.supabase
           .from("product_variants")
           .select("sku, products(name)")
-          .eq("id", row.variant_id as string)
+          .eq("id", row.variant_id)
           .maybeSingle();
         if (v) {
           const product = (Array.isArray(v.products) ? v.products[0] : v.products) as {
             name: string;
           } | null;
-          variant = { sku: v.sku as string, productName: product?.name ?? "" };
+          variant = { sku: v.sku, productName: product?.name ?? "" };
         }
       }
       return { ok: true, item: toItem(row), variant };
@@ -175,7 +181,7 @@ export const listMovements = createServerFn({ method: "GET" })
     if (error) return fail(error, "Não foi possível carregar o histórico.");
 
     // Which of these movements were already reversed (by any movement, on any page).
-    const ids = rows.map((row) => row.id as string);
+    const ids = rows.map((row) => row.id);
     const reversed = new Set<string>();
     if (ids.length > 0) {
       const { data: reversals } = await caller.supabase
@@ -187,17 +193,19 @@ export const listMovements = createServerFn({ method: "GET" })
 
     return {
       ok: true,
+      page: data.page,
+      pageSize: data.pageSize,
       total: count ?? 0,
       rows: rows.map((row) => ({
-        id: row.id as string,
+        id: row.id,
         kind: row.kind as MovementKind,
         quantity: Number(row.quantity),
         countedQuantity: row.counted_quantity === null ? null : Number(row.counted_quantity),
-        reason: row.reason as string,
-        originType: row.origin_type as string | null,
-        occurredAt: row.occurred_at as string,
-        createdAt: row.created_at as string,
-        isReversed: reversed.has(row.id as string),
+        reason: row.reason,
+        originType: row.origin_type,
+        occurredAt: row.occurred_at,
+        createdAt: row.created_at,
+        isReversed: reversed.has(row.id),
       })),
     };
   });
@@ -219,12 +227,12 @@ export const listReservations = createServerFn({ method: "GET" })
     return {
       ok: true,
       reservations: rows.map((row) => ({
-        id: row.id as string,
-        originType: row.origin_type as string,
-        originId: row.origin_id as string,
+        id: row.id,
+        originType: row.origin_type,
+        originId: row.origin_id,
         quantityInitial: Number(row.quantity_initial),
         quantityRemaining: Number(row.quantity_remaining),
-        createdAt: row.created_at as string,
+        createdAt: row.created_at,
       })),
     };
   });
@@ -247,7 +255,7 @@ export const createStockItem = createServerFn({ method: "POST" })
       .select("id")
       .single();
     if (error) return fail(error);
-    return { ok: true, id: row.id as string };
+    return { ok: true, id: row.id };
   });
 
 export const updateStockItem = createServerFn({ method: "POST" })
@@ -330,7 +338,7 @@ export const registerMovement = createServerFn({ method: "POST" })
       p_idem: data.idempotencyKey,
     });
     if (error) return fail(error, "Não foi possível registrar o movimento.");
-    return { ok: true, id: id as string };
+    return { ok: true, id: id };
   });
 
 export const reverseMovement = createServerFn({ method: "POST" })

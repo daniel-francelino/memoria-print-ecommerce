@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import {
+  invalid,
   notFound,
   applySort,
   cleanSearch,
@@ -26,6 +27,7 @@ import {
 } from "./schemas";
 import type { ActiveStatus, Attribute, Category, CategoryDetail } from "./types";
 import { ALL } from "@/lib/shared/enums";
+import { withoutTableTypes } from "@/lib/shared/supabase/types";
 
 const countOf = (value: unknown) => {
   const first = Array.isArray(value) ? (value[0] as { count?: number } | undefined) : undefined;
@@ -61,12 +63,14 @@ export const listCategories = createServerFn({ method: "GET" })
 
     return {
       ok: true,
+      page: data.page,
+      pageSize: data.pageSize,
       total: count ?? 0,
       rows: rows.map((row) => ({
-        id: row.id as string,
-        name: row.name as string,
-        slug: row.slug as string,
-        description: row.description as string | null,
+        id: row.id,
+        name: row.name,
+        slug: row.slug,
+        description: row.description,
         status: row.status as ActiveStatus,
         attributeCount: countOf(row.product_attributes),
         productCount: canSeeProducts ? countOf(row.products) : null,
@@ -120,10 +124,10 @@ export const getCategory = createServerFn({ method: "GET" })
     return {
       ok: true,
       category: {
-        id: row.id as string,
-        name: row.name as string,
-        slug: row.slug as string,
-        description: row.description as string | null,
+        id: row.id,
+        name: row.name,
+        slug: row.slug,
+        description: row.description,
         status: row.status as ActiveStatus,
         productCount: canSeeProducts ? countOf(row.products) : null,
         attributes,
@@ -149,13 +153,13 @@ export const createCategory = createServerFn({ method: "POST" })
       .insert({
         name: data.name,
         description: data.description ?? null,
-        sort_order: ((last?.sort_order as number | undefined) ?? 0) + 1,
+        sort_order: (last?.sort_order ?? 0) + 1,
       })
       .select("id")
       .single();
 
     if (error) return fail(error);
-    return { ok: true, id: row.id as string };
+    return { ok: true, id: row.id };
   });
 
 /**
@@ -243,13 +247,13 @@ export const saveAttribute = createServerFn({ method: "POST" })
         category_id: data.categoryId,
         name: data.name,
         required: data.required,
-        sort_order: ((last?.sort_order as number | undefined) ?? 0) + 1,
+        sort_order: (last?.sort_order ?? 0) + 1,
       })
       .select("id")
       .single();
 
     if (error) return fail(error);
-    return { ok: true, id: row.id as string };
+    return { ok: true, id: row.id };
   });
 
 export const setAttributeStatus = createServerFn({ method: "POST" })
@@ -320,13 +324,13 @@ export const saveOption = createServerFn({ method: "POST" })
       .insert({
         ...values,
         attribute_id: data.attributeId,
-        sort_order: ((last?.sort_order as number | undefined) ?? 0) + 1,
+        sort_order: (last?.sort_order ?? 0) + 1,
       })
       .select("id")
       .single();
 
     if (error) return fail(error);
-    return { ok: true, id: row.id as string };
+    return { ok: true, id: row.id };
   });
 
 export const setOptionStatus = createServerFn({ method: "POST" })
@@ -371,14 +375,14 @@ export const moveItem = createServerFn({ method: "POST" })
     const table = data.kind === "attribute" ? "product_attributes" : "product_attribute_options";
     const parentColumn = data.kind === "attribute" ? "category_id" : "attribute_id";
 
-    const { data: item } = await caller.supabase
+    const { data: item } = await withoutTableTypes(caller.supabase)
       .from(table)
       .select(`id, ${parentColumn}`)
       .eq("id", data.id)
       .maybeSingle();
     if (!item) return notFound("Registro não encontrado.");
 
-    const { data: siblings, error } = await caller.supabase
+    const { data: siblings, error } = await withoutTableTypes(caller.supabase)
       .from(table)
       .select("id")
       .eq(parentColumn, (item as unknown as Record<string, string>)[parentColumn] as string)
@@ -393,7 +397,7 @@ export const moveItem = createServerFn({ method: "POST" })
 
     [ids[index], ids[target]] = [ids[target] as string, ids[index] as string];
     for (const [position, id] of ids.entries()) {
-      const { error: updateError } = await caller.supabase
+      const { error: updateError } = await withoutTableTypes(caller.supabase)
         .from(table)
         .update({ sort_order: position + 1 })
         .eq("id", id);
@@ -411,7 +415,7 @@ export const reorderItems = createServerFn({ method: "POST" })
 
     const table = data.kind === "attribute" ? "product_attributes" : "product_attribute_options";
     const parentColumn = data.kind === "attribute" ? "category_id" : "attribute_id";
-    const { data: siblings, error } = await caller.supabase
+    const { data: siblings, error } = await withoutTableTypes(caller.supabase)
       .from(table)
       .select("id")
       .eq(parentColumn, data.parentId);
@@ -422,11 +426,11 @@ export const reorderItems = createServerFn({ method: "POST" })
       siblingIds.size !== data.orderedIds.length ||
       data.orderedIds.some((id) => !siblingIds.has(id))
     ) {
-      return { ok: false, message: "A lista foi alterada. Atualize a página e tente novamente." };
+      return invalid("A lista foi alterada. Atualize a página e tente novamente.");
     }
 
     for (const [position, id] of data.orderedIds.entries()) {
-      const { error: updateError } = await caller.supabase
+      const { error: updateError } = await withoutTableTypes(caller.supabase)
         .from(table)
         .update({ sort_order: position + 1 })
         .eq("id", id)

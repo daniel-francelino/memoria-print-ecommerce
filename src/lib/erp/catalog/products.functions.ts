@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import {
+  invalid,
   notFound,
   applySort,
   cleanSearch,
@@ -114,7 +115,7 @@ export const listProducts = createServerFn({ method: "GET" })
           .select("product_id")
           .ilike("sku", `%${search}%`)
           .limit(200);
-        skuMatches = [...new Set((variants ?? []).map((row) => row.product_id as string))];
+        skuMatches = [...new Set((variants ?? []).map((row) => row.product_id))];
       }
       query = query.or(
         skuMatches.length > 0
@@ -135,11 +136,11 @@ export const listProducts = createServerFn({ method: "GET" })
         .eq("status", "active")
         .in(
           "product_id",
-          rows.map((row) => row.id as string),
+          rows.map((row) => row.id),
         );
       for (const price of prices ?? []) {
-        const id = price.product_id as string;
-        const cents = price.price_cents as number;
+        const id = price.product_id;
+        const cents = price.price_cents;
         const current = ranges.get(id);
         ranges.set(
           id,
@@ -152,11 +153,13 @@ export const listProducts = createServerFn({ method: "GET" })
 
     return {
       ok: true,
+      page: data.page,
+      pageSize: data.pageSize,
       total: count ?? 0,
       rows: rows.map((row) => ({
         ...toProduct(row),
         variantCount: seeVariants ? countOf(row.product_variants) : null,
-        priceRange: ranges.get(row.id as string) ?? null,
+        priceRange: ranges.get(row.id) ?? null,
       })),
     };
   });
@@ -219,9 +222,9 @@ export const listCategoryAttributes = createServerFn({ method: "GET" })
     return {
       ok: true,
       attributes: rows.map((row) => ({
-        id: row.id as string,
-        name: row.name as string,
-        required: row.required as boolean,
+        id: row.id,
+        name: row.name,
+        required: row.required,
         optionCount: countOf(row.product_attribute_options),
       })),
     };
@@ -269,10 +272,10 @@ export const createProduct = createServerFn({ method: "POST" })
 
     if (error) return fail(error);
     if (data.requiresArtApproval) {
-      const flagged = await setArtApproval(caller, id as string, true);
+      const flagged = await setArtApproval(caller, id, true);
       if (!flagged.ok) return flagged;
     }
-    return { ok: true, id: id as string };
+    return { ok: true, id: id };
   });
 
 export const updateProduct = createServerFn({ method: "POST" })
@@ -305,7 +308,7 @@ export const saveProduct = createServerFn({ method: "POST" })
     if (!saved.ok) return saved;
 
     const note = "O produto foi salvo, mas nem tudo o resto: ";
-    const stop = (message: string) => ({ ok: false, message: note + message }) as const;
+    const stop = (message: string) => invalid(note + message);
 
     if (gallery) {
       const result = await saveGalleryRows(caller, data.id, gallery);
@@ -389,8 +392,8 @@ export const cloneProduct = createServerFn({ method: "POST" })
       .eq("id", data.id)
       .maybeSingle();
     if (source?.["requires_art_approval"] === true) {
-      const flagged = await setArtApproval(caller, id as string, true);
+      const flagged = await setArtApproval(caller, id, true);
       if (!flagged.ok) return flagged;
     }
-    return { ok: true, id: id as string };
+    return { ok: true, id: id };
   });

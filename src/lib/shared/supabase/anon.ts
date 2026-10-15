@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 
+import type { Database } from "./database.types";
 import { supabasePublishableKey, supabaseUrl } from "./env";
 
 /**
@@ -7,6 +8,6 @@ import { supabasePublishableKey, supabaseUrl } from "./env";
  * cookies, so a signed-in visitor opening a link is treated like anyone else.
  */
 export const getSupabaseAnonClient = () =>
-  createClient(supabaseUrl, supabasePublishableKey, {
+  createClient<Database>(supabaseUrl, supabasePublishableKey, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   });
