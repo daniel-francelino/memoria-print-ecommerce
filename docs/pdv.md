@@ -40,7 +40,7 @@ Permitir vender **em poucos toques, com uma mão, ao sol, em pé numa banca**, e
 
 | Existe | Onde | O que aproveitar |
 |---|---|---|
-| Ecrã de venda direta | `/admin/sales/new` → `SalePos` ([pos.tsx](../src/components/sales/pos.tsx), ≈510 linhas) | Carrinho, desconto, cliente, pagamentos divididos, troco, venda a prazo, chave de idempotência, recuperação do último canal/feira |
+| Ecrã de venda direta | `/admin/sales/new` → `SalePos` ([pos.tsx](../src/components/erp/sales/pos.tsx), ≈510 linhas) | Carrinho, desconto, cliente, pagamentos divididos, troco, venda a prazo, chave de idempotência, recuperação do último canal/feira |
 | Criação transacional | `create_sale(...)` (migração `…001000_sales.sql`) | Um único passo: venda, linhas, saída de stock, conta a receber, pagamentos |
 | Pesquisa de artigos | `search_sale_variants(text)` | Pesquisa por nome/SKU |
 | Modo feira | `/admin/sales/new?fair=…` | Vende só o que está na banca, consome a reserva da edição, liga a venda à feira |
@@ -377,10 +377,10 @@ Atualizado a 7 de outubro de 2026. **Fases 0 a 5 implementadas no código; as mi
 
 | Parte | Estado | Onde |
 |---|---|---|
-| Ação `pos.use` e `pos.manage_sessions` | Feito (catálogo, rótulo «Ponto de venda», `operator` recebe `pos.use`) | `src/lib/auth/actions.ts`, migração |
+| Ação `pos.use` e `pos.manage_sessions` | Feito (catálogo, rótulo «Ponto de venda», `operator` recebe `pos.use`) | `src/lib/shared/auth/actions.ts`, migração |
 | Espaço em ecrã inteiro | Feito, **com desvio**: as rotas vivem em `/admin/_app/pos/*` e o layout `_app` esconde a barra lateral e o cabeçalho abaixo de `/admin/pos` (não há ainda layout por grupo de rotas nem seletor de espaços; entrada pelo seletor de espaços; o item foi retirado do menu «Operação» a pedido) | `src/routes/admin/_app.tsx`, `nav-config.ts` |
 | Entrada: abrir ou retomar a caixa | Feito | `/admin/pos` |
-| Ecrã de venda | Feito: grelha, carrinho em folha inferior (telemóvel) ou coluna (tablet/desktop), cobrança com notas rápidas e troco, vendas em espera locais, carrinho recuperado ao recarregar, estado de ligação, «Concluir» desativado sem ligação, mesma chave de idempotência ao repetir | `src/components/pos/pos-sell.tsx`, `/admin/pos/sell` |
+| Ecrã de venda | Feito: grelha, carrinho em folha inferior (telemóvel) ou coluna (tablet/desktop), cobrança com notas rápidas e troco, vendas em espera locais, carrinho recuperado ao recarregar, estado de ligação, «Concluir» desativado sem ligação, mesma chave de idempotência ao repetir | `src/components/pdv/sell/pos-sell.tsx`, `/admin/pos/sell` |
 | Sessão de caixa | Feito: abrir (fundo, canal, feira, contagem às cegas), suprimentos e sangrias, resumo por meio, fecho com contagem e diferença (nota obrigatória acima de 2 €), snapshot no fecho | `supabase/migrations/20261007000100_pos.sql`, `/admin/pos/cash` |
 | Histórico e reabertura | Feito (`pos.manage_sessions`, motivo obrigatório, registo em `pos_session_events`) | `/admin/pos/sessions` |
 | Grelha de artigos (fase 2) | Feito: menu por categoria → coleção (`pos_catalog_menu`), grelha paginada com scroll infinito (`pos_catalog_page`) que, em feira, só devolve o que está na banca e, fora dela, o stock livre; cartões com imagem (a da variação, ou a principal do produto para quem não tem `variants.view`); pesquisa por palavras sem acentos; «N vendidos» e os mais vendidos da sessão primeiro; «Restam N» e «Esgotado» (no fim da lista). Substitui `pos_search_variants` (limite de 60) e `pos_catalog_filters` | `20261010000200_pos_catalog_menu.sql`, `pos-catalog.tsx` |

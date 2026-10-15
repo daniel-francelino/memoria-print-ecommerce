@@ -154,7 +154,7 @@ O espaço só aparece no seletor para quem tem `crm.view`. Quem só atende (por 
 
 ## Estado no sistema e dependências
 
-- **Seletor de espaços:** a opção «CRM» já aparece desativada, com «Em breve», no seletor de espaços (`src/components/admin/space-switcher.tsx`). O espaço se deduz da rota, como os demais: `/admin/crm/*` → CRM. Habilitar é tirar o `soon`, definir `to` e `action` e acrescentar o menu em `nav-config.ts`.
+- **Seletor de espaços:** a opção «CRM» já aparece desativada, com «Em breve», no seletor de espaços (`src/components/shared/admin/space-switcher.tsx`). O espaço se deduz da rota, como os demais: `/admin/crm/*` → CRM. Habilitar é tirar o `soon`, definir `to` e `action` e acrescentar o menu em `nav-config.ts`.
 - **Já pronto no sistema:** Clientes com Instagram e aniversário, origens, detecção de duplicados, encomendas por canal, vendas, pedidos de personalização do site, calendário e notificações.
 - **Depende de:** o chat e o acompanhamento da encomenda (para «sem resposta» e para a conversa dentro da linha do tempo); orçamentos com versões e aceite (para «orçamentos em aberto»); o âmbito privado da biblioteca, se um dia houver anexos em interações.
 - **Fora do escopo:** disparo de campanhas, automações de mensagem, integração com WhatsApp Business ou API do Instagram, pontuação de clientes por inteligência artificial, programa de fidelidade, cobrança.

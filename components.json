@@ -12,11 +12,11 @@
   "iconLibrary": "lucide",
   "rtl": false,
   "aliases": {
-    "components": "@/components",
-    "utils": "@/lib/utils",
-    "ui": "@/components/ui",
-    "lib": "@/lib",
-    "hooks": "@/hooks"
+    "components": "@/components/shared",
+    "utils": "@/lib/shared/utils",
+    "ui": "@/components/shared/ui",
+    "lib": "@/lib/shared",
+    "hooks": "@/hooks/shared"
   },
   "registries": {}
 }

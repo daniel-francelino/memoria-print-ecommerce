@@ -32,7 +32,7 @@
 
 ## 2. Como acrescentar um módulo ao menu
 
-Editar **um único ficheiro**: `src/components/admin/nav-config.ts`.
+Editar **um único ficheiro**: `src/components/shared/admin/nav-config.ts`.
 
 ```ts
 {
@@ -59,7 +59,7 @@ Editar **um único ficheiro**: `src/components/admin/nav-config.ts`.
 
 ## 3. Componentes reutilizáveis
 
-Em `src/components/admin/` (genéricos, sem regras de negócio). Antes de criar outro, usar ou adaptar estes.
+Em `src/components/shared/admin/` (genéricos, sem regras de negócio). Antes de criar outro, usar ou adaptar estes.
 
 | Componente                             | Para quê                                                                                                                                                          |
 | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -81,7 +81,7 @@ Hooks e utilitários:
 | `useDebouncedValue`                                                 | Debounce de pesquisas (300 ms)                                                                    |
 | `useUnsavedChanges(dirty)`                                          | Aviso antes de sair com alterações por guardar (navegação, fechar o separador, trocar de registo) |
 | `zodFieldErrors` + `focusFirstInvalid`                              | Erros por campo a partir do zod e foco no primeiro campo inválido                                 |
-| `formatDate`, `formatDateTime`, `formatMoney` (`src/lib/format.ts`) | Datas em `pt-PT` e fuso `Europe/Lisbon`; dinheiro em **cêntimos** (inteiros), moeda EUR           |
+| `formatDate`, `formatDateTime`, `formatMoney` (`src/lib/shared/format.ts`) | Datas em `pt-PT` e fuso `Europe/Lisbon`; dinheiro em **cêntimos** (inteiros), moeda EUR           |
 | `requireAction` / `requireActionServer` / `can`                     | Permissões na rota, no servidor e no ecrã                                                         |
 
 ### Padrão de um diálogo
@@ -91,7 +91,7 @@ Hooks e utilitários:
 3. Campos com rótulo; datas com `DatePickerField` e dinheiro com `MoneyField`, nunca o campo nativo.
 4. Rodapé (`DialogFooter`): primeiro o botão de contorno **«Voltar»** com ícone de seta (fecha sem gravar; em diálogos antigos era «Cancelar»), depois a ação principal **com ícone** e o texto a mudar enquanto corre («Salvando…», «Registrando…»). Ações destrutivas usam a variante `destructive`. Um diálogo que só informa tem apenas «Voltar» ou «Fechar».
 5. O diálogo não fecha enquanto grava (`!busy`).
-6. Referência: `src/components/orders/order-list-dialogs.tsx` e `order-status-actions.tsx`.
+6. Referência: `src/components/erp/orders/order-list-dialogs.tsx` e `order-status-actions.tsx`.
 
 ### Padrão de um cartão de secção
 
@@ -104,7 +104,7 @@ O título do cartão (`h2` em `font-display text-xl`) leva um **ícone** à esqu
 3. Dados por `useQuery` com a pesquisa/filtros/página na chave (a resposta antiga nunca substitui a nova) e `keepPreviousData` para não piscar.
 4. Estados: **esqueleto** (1.º carregamento) → **erro** com tentar novamente → **vazio** → **sem resultados** (com «Limpar pesquisa») → lista.
 5. `PaginationBar` no fim; pesquisa, filtros e total vêm **do servidor**, sobre todos os registos.
-6. Referência: `src/routes/admin/_app/users.tsx` e `src/lib/auth/users.functions.ts` (`listProfiles`).
+6. Referência: `src/routes/admin/_app/users.tsx` e `src/lib/shared/auth/users.functions.ts` (`listProfiles`).
 
 ### Padrão de um formulário
 
@@ -119,15 +119,15 @@ O título do cartão (`h2` em `font-display text-xl`) leva um **ícone** à esqu
 
 ### Tabela reutilizável e edição contextual
 
-`src/components/admin/data-table.tsx` fornece `DataTable<T>` e `DataTableRowActions<T>`, usados nas listas de categorias e coleções. As colunas têm `id`, `label`, função `cell(row)` e `className` opcional. A tabela recebe `rows`, `rowKey`, `rowLabel`, `caption`, estados de carregamento/atualização/erro, conteúdo vazio e paginação controlada (`page`, `pageSize`, `total`, `onPageChange`). A seleção opcional expõe `selectedIds` e `onChange`; a caixa no cabeçalho seleciona apenas as linhas visíveis na página. Pesquisa, filtros, ordenação de dados e pedidos ao servidor continuam a pertencer ao módulo; a tabela não reordena apenas a página carregada.
+`src/components/shared/admin/data-table.tsx` fornece `DataTable<T>` e `DataTableRowActions<T>`, usados nas listas de categorias e coleções. As colunas têm `id`, `label`, função `cell(row)` e `className` opcional. A tabela recebe `rows`, `rowKey`, `rowLabel`, `caption`, estados de carregamento/atualização/erro, conteúdo vazio e paginação controlada (`page`, `pageSize`, `total`, `onPageChange`). A seleção opcional expõe `selectedIds` e `onChange`; a caixa no cabeçalho seleciona apenas as linhas visíveis na página. Pesquisa, filtros, ordenação de dados e pedidos ao servidor continuam a pertencer ao módulo; a tabela não reordena apenas a página carregada.
 
 A função `actions(row)` devolve só as ações autorizadas, com `id`, `label`, `icon`, `onSelect`, `disabled` e `destructive` opcionais. Até duas ações são botões de ícone com nome acessível; mais de duas são agrupadas num botão «…» com menu. A confirmação e a operação de negócio são responsabilidade do módulo. Omitir `actions` oculta a coluna.
 
 O breadcrumb da página aparece na barra superior fixa do backoffice, junto ao controlo da navegação lateral. O título, a descrição e as ações ficam no conteúdo, sem ocupar uma linha adicional com a localização; caminhos longos são truncados na barra superior.
 
-As mensagens de resultado de ações passam pelo `Toaster` global (`src/components/ui/sonner.tsx`): `toast.success` usa ícone verde cacto, `toast.error` terracota, `toast.info` azul e `toast.warning` argila. A cor aparece no ícone e no contorno, mantendo os textos definidos por cada operação. As páginas não devem criar estilos ou ícones de notificação próprios.
+As mensagens de resultado de ações passam pelo `Toaster` global (`src/components/shared/ui/sonner.tsx`): `toast.success` usa ícone verde cacto, `toast.error` terracota, `toast.info` azul e `toast.warning` argila. A cor aparece no ícone e no contorno, mantendo os textos definidos por cada operação. As páginas não devem criar estilos ou ícones de notificação próprios.
 
-Campos de data usam `DatePickerField` (`src/components/ui/date-picker-field.tsx`) com o calendário em português do Brasil, apresentação `d de mês de aaaa` e valor de formulário `aaaa-mm-dd`. Campos opcionais podem expor a ação «Limpar data».
+Campos de data usam `DatePickerField` (`src/components/shared/ui/date-picker-field.tsx`) com o calendário em português do Brasil, apresentação `d de mês de aaaa` e valor de formulário `aaaa-mm-dd`. Campos opcionais podem expor a ação «Limpar data».
 
 Nas listas de categorias e coleções, criar usa `Sheet`: `onSaved` fecha o painel e invalida a consulta; `onStateChange` permite bloquear fecho durante gravação e avisar sobre alterações por guardar. O formulário dentro de um painel não usa cartão, margem nem ações próprias. O rodapé fixo do `Sheet` contém «Cancelar» e «Salvar», ambos com ícone; «Salvar» submete o formulário através do respetivo `id`. A edição de categorias e coleções abre a respetiva ficha completa. A eliminação confirma o nome do registo e mantém as restrições do servidor.
 
@@ -180,7 +180,7 @@ Estado desta versão. ✅ cumprido · 🟡 parcial · ⬜ ainda não aplicável 
 
 ### 8. Dados e confiabilidade
 
-- ✅ Padrões de data (`pt-PT`, `Europe/Lisbon`) e moeda (cêntimos, EUR) centralizados em `src/lib/format.ts`.
+- ✅ Padrões de data (`pt-PT`, `Europe/Lisbon`) e moeda (cêntimos, EUR) centralizados em `src/lib/shared/format.ts`.
 - ✅ Auditoria de decisões de acesso e de perfis (`profile_audit`, `role_audit`); dados sensíveis fora dos logs.
 - ⬜ Duplicidade em pedidos e pagamentos: aplicar chaves de idempotência quando existirem.
 - ⬜ Backup e exportação: previstos no [MVP](mvp-backoffice.md#9-backup-e-exportação).

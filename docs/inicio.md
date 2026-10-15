@@ -170,11 +170,11 @@ Migração: `supabase/migrations/<data>_dashboard.sql`, só com funções e `gra
 
 ### 5.2 Servidor
 
-`src/lib/dashboard/` com `dashboard.functions.ts` (`getAttention`, `getWeek`; o dinheiro usa `getOverview` e `getTopItems` de `reports.functions.ts`), `types.ts` e `schemas.ts`. Todas com `requireActionServer`, mensagens de erro em português e `Result<…>` como o resto. `getAttention` exige apenas sessão aprovada; a omissão por ação é feita **na base de dados**, não no cliente.
+`src/lib/erp/dashboard/` com `dashboard.functions.ts` (`getAttention`, `getWeek`; o dinheiro usa `getOverview` e `getTopItems` de `reports.functions.ts`), `types.ts` e `schemas.ts`. Todas com `requireActionServer`, mensagens de erro em português e `Result<…>` como o resto. `getAttention` exige apenas sessão aprovada; a omissão por ação é feita **na base de dados**, não no cliente.
 
 ### 5.3 Interface
 
-- `src/routes/admin/_app/index.tsx` passa a compor blocos; cada bloco é um componente em `src/components/dashboard/` (`attention-cards.tsx`, `week-agenda.tsx`, `pipeline-card.tsx`, `money-summary.tsx`, `shortcuts.tsx`, `top-items.tsx`, `data-quality.tsx`, `getting-started.tsx`).
+- `src/routes/admin/_app/index.tsx` passa a compor blocos; cada bloco é um componente em `src/components/erp/dashboard/` (`attention-cards.tsx`, `week-agenda.tsx`, `pipeline-card.tsx`, `money-summary.tsx`, `shortcuts.tsx`, `top-items.tsx`, `data-quality.tsx`, `getting-started.tsx`).
 - Reutilizar `PageHeader`, `EmptyState`, skeletons e os badges existentes (estado de encomenda, de pagamento, de feira, de stock) em vez de estilos novos.
 - Cartões de atenção partilham um componente `AttentionCard` (ícone, contagem, texto, gravidade, destino tipado contra `FileRoutesByTo`).
 - A ligação de cada cartão envia o filtro por *search params*; ajustar as listas que ainda não os aceitam (ver 5.4).
@@ -248,7 +248,7 @@ Retirar uma ação a um perfil retira o bloco na consulta seguinte. Operação v
 
 ## 11. Estado da implementação
 
-Implementado em `supabase/migrations/20261005001800_dashboard.sql` (funções `dashboard_focus_ids`, `dashboard_attention`, `dashboard_week`, `dashboard_pipeline` e `dashboard_start`; só leitura, sem tabelas), em `src/lib/dashboard/` e em `src/components/dashboard/`. A página é `src/routes/admin/_app/index.tsx`.
+Implementado em `supabase/migrations/20261005001800_dashboard.sql` (funções `dashboard_focus_ids`, `dashboard_attention`, `dashboard_week`, `dashboard_pipeline` e `dashboard_start`; só leitura, sem tabelas), em `src/lib/erp/dashboard/` e em `src/components/erp/dashboard/`. A página é `src/routes/admin/_app/index.tsx`.
 
 - **Feito:**
   - **Precisa de atenção:** entregas em atraso, encomendas bloqueadas, arte por aprovar, rascunhos de encomenda parados (14 dias), contas com prestação vencida, reembolsos por devolver, stock baixo (com o número de itens sem disponibilidade), feiras sem balanço, feiras próximas com preparação por fechar, rascunhos de despesa parados (7 dias) e pedidos de acesso. Cada cartão só existe com a ação de leitura da origem; sem nada a mostrar aparece «Tudo em dia».

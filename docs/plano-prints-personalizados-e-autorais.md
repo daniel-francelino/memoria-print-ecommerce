@@ -1,6 +1,6 @@
 # Prints Personalizados & Autorais — Análise e Plano para a Landing Page
 
-> **Referência histórica.** O diagnóstico abaixo descreve uma versão anterior, não uma lista de trabalho atual. Em 5 de outubro de 2026, `src/routes/index.tsx` já compõe secções de percursos, personalizados, coleções e feiras através de `src/components/home/`. Consultar o código antes de reutilizar propostas. Regras de marca em AGENTS.md e no Brand Book; gestão atual em [Módulos](modulos.md).
+> **Referência histórica.** O diagnóstico abaixo descreve uma versão anterior, não uma lista de trabalho atual. Em 5 de outubro de 2026, `src/routes/index.tsx` já compõe secções de percursos, personalizados, coleções e feiras através de `src/components/site/home/`. Consultar o código antes de reutilizar propostas. Regras de marca em AGENTS.md e no Brand Book; gestão atual em [Módulos](modulos.md).
 
 > Documento de trabalho. Objetivo: servir de base para implementar (1) o reposicionamento de produto em torno de **prints autorais** e **prints personalizados**, e (2) o ajuste visual da landing page para um registo mais **artesanal** e menos **"premium"/DTC**.
 >
@@ -111,5 +111,5 @@ Falta ainda decidir, quando a secção "Dois caminhos, uma memória" (secção 4
 ## 7. O que NÃO mudar
 
 - Cores oficiais (hex exatos), tipografia (Playfair Display / DM Sans / Caveat) e tom de voz em português do Brasil — já corretos e alinhados ao Brand Book.
-- O logotipo (`src/assets/logo-memoria.png.asset.json`) — não regenerar.
+- O logotipo (`src/assets/shared/logo-memoria.png.asset.json`) — não regenerar.
 - A estrutura de copy "evoca → conecta → convida" para qualquer texto novo, incluindo os três passos da personalização.

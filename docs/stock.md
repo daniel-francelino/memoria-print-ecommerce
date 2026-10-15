@@ -126,7 +126,7 @@ Movimentos automáticos exigem a permissão da operação de origem e validaçã
 
 ## Estado da implementação
 
-Implementado em `supabase/migrations/20261005000700_stock.sql` e nas rotas `/admin/stock/products`, `/admin/stock/materials` e `/admin/stock/$stockItemId`. A lista é um único componente (`src/components/stock/stock-list-page.tsx`) usado pelas duas rotas; o servidor aceita o filtro de tipo `materials` (embalagem e material).
+Implementado em `supabase/migrations/20261005000700_stock.sql` e nas rotas `/admin/stock/products`, `/admin/stock/materials` e `/admin/stock/$stockItemId`. A lista é um único componente (`src/components/erp/stock/stock-list-page.tsx`) usado pelas duas rotas; o servidor aceita o filtro de tipo `materials` (embalagem e material).
 
 - **Feito:** itens (produto acabado criado automaticamente por cada variação fornecida por stock; embalagens e materiais criados à mão), movimentos imutáveis (entrada, saída, ajuste por contagem) com chave de idempotência, estorno auditado, reservas por linha de encomenda, saldos derivados (físico, reservado, disponível), bloqueio de saídas acima do disponível com trava de linha (duas saídas simultâneas da última unidade), recusa de frações em itens à unidade, alerta único por ciclo de stock baixo (resolvido ao repor), histórico filtrável e paginado.
 - **Por fazer:** reservas e regresso de **feiras**; baixa a partir de **vendas**; consumo automático de materiais por produção; histórico de custos por entrada.

@@ -234,7 +234,7 @@ A autenticação usa hoje o enum `app_role` e `has_role('admin')`. Como a migra�
 |---|---|
 | Migração SQL | Substituir o enum por `roles`, `actions`, `role_actions`, `role_audit`; `profiles.role_id`; funções `is_admin`, `has_action`, `my_actions`; semear `admin` e `operator` |
 | `profiles_guard` | Verificar `is_admin()` em vez de `has_role('admin')`; regra do último admin sobre o role `admin` |
-| `src/lib/auth/types.ts` | Remover `AppRole`; `role` passa a `{ key, name }`; acrescentar `actions` |
+| `src/lib/shared/auth/types.ts` | Remover `AppRole`; `role` passa a `{ key, name }`; acrescentar `actions` |
 | `session.functions.ts` | Devolver o role e as ações |
 | `users.functions.ts` / `schemas.ts` | `role_id` em vez de enum; validar a regra de ações exclusivas |
 | Ecrã «Utilizadores» | Seletor alimentado pela tabela `roles` |

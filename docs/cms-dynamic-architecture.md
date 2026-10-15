@@ -9,9 +9,9 @@ Hoje o CMS edita **textos de um site que já está desenhado em código**. A pes
 | Limite atual | Onde está | Efeito |
 |---|---|---|
 | Só existem duas páginas fixas e as «novas» são de segunda classe | `site_pages.key in ('home','catalog')`; `site_blocks` com `unique (page_key, type)` e `check` por página ([site_pages.sql](../supabase/migrations/20261009000900_site_pages.sql)) | Não se monta a «Início» com outros componentes; um tipo de bloco não repete |
-| Cada tipo de bloco pertence a **uma** página | `BlockDef.page: "home" \| "catalog" \| "custom"` em [blocks.ts](../src/lib/site/blocks.ts) | O «Hero» da Início não pode ser usado noutra página |
+| Cada tipo de bloco pertence a **uma** página | `BlockDef.page: "home" \| "catalog" \| "custom"` em [blocks.ts](../src/lib/shared/content/blocks.ts) | O «Hero» da Início não pode ser usado noutra página |
 | A navegação são **cinco textos fixos** | `navigation: {collections, custom, brand, story, headerCta}` e `footer.tagline` em `site_settings` | Não se acrescenta, remove nem reordena um link; os destinos estão no código (`#custom`, `#values`…) |
-| Cabeçalho e rodapé são **iguais em todas as páginas** | [site-header.tsx](../src/components/site-header.tsx), [site-footer.tsx](../src/components/site-footer.tsx) | Uma landing sem menu, ou um rodapé curto, exige código |
+| Cabeçalho e rodapé são **iguais em todas as páginas** | [site-header.tsx](../src/components/site/layout/site-header.tsx), [site-footer.tsx](../src/components/site/layout/site-footer.tsx) | Uma landing sem menu, ou um rodapé curto, exige código |
 | Imagens e prints **vêm do código** | `import.meta.glob` no hero, `slots` que «mantêm a imagem do código» | A pré-visualização avisa «imagens ainda vêm do código» |
 | Dois renderizadores | `HomeBlock` em [site-preview.tsx](../src/components/cms/site-preview.tsx) e as rotas reais | O que se pré-visualiza pode divergir do que se publica |
 | Âncoras e destinos **fixos** por tipo | `BlockDef.anchor` | Não se liga um botão a «a secção X da página Y» |
@@ -497,9 +497,9 @@ Cada fase deixa o CMS utilizável e o site atual intacto.
 
 | Hoje | Passa a |
 |---|---|
-| [blocks.ts](../src/lib/site/blocks.ts) (`BLOCKS`, `BlockDef.page`) | `src/lib/site/registry/` com um ficheiro por componente + `registry.ts` |
-| [site-preview.tsx](../src/components/cms/site-preview.tsx) (`HomeBlock`, `CatalogPreview`) | `renderPage` partilhado em `src/components/site-render/` |
-| [site-header.tsx](../src/components/site-header.tsx), [site-footer.tsx](../src/components/site-footer.tsx) | Componentes `header.*` e `footer.*` do registo |
+| [blocks.ts](../src/lib/shared/content/blocks.ts) (`BLOCKS`, `BlockDef.page`) | `src/lib/site/registry/` com um ficheiro por componente + `registry.ts` |
+| [site-preview.tsx](../src/components/cms/site-preview.tsx) (`HomeBlock`, `CatalogPreview`) | `renderPage` partilhado em `src/components/site/render/` |
+| [site-header.tsx](../src/components/site/layout/site-header.tsx), [site-footer.tsx](../src/components/site/layout/site-footer.tsx) | Componentes `header.*` e `footer.*` do registo |
 | [navigation.tsx](../src/routes/admin/_app/site/navigation.tsx) | `menus/` e `layouts/` |
 | [pages/index.tsx](../src/routes/admin/_app/site/pages/index.tsx), [`$pageKey.tsx`](../src/routes/admin/_app/site/pages/$pageKey.tsx) | Lista de páginas + editor com separadores, pickers de bloco e layout |
 | `site_settings.navigation / footer / labels` | `site_menus`, `site_layouts`, campos de componente |
@@ -525,9 +525,9 @@ As fases 0 a 6 foram implementadas no código (a 6 em 13 de outubro de 2026, a p
 
 **O que existe**
 
-- **Registo de componentes** (`src/lib/site/blocks.ts`): 27 componentes (10 da Início, 2 do catálogo, 10 genéricos, 5 de layout), com novos campos (`link`, `richText`, `toggle`, `number`, `menuRef`), aparência por nomes e `schemaVersion`.
-- **Renderizador único** (`src/components/site-render/`): `RenderPageView` desenha cabeçalho, blocos e rodapé; a pré-visualização já o usa e o site público usará o mesmo.
-- **Links** (`src/lib/site/link.ts`): página, secção, coleção, endereço, WhatsApp e email, por id, com verificação de links quebrados ao publicar.
+- **Registo de componentes** (`src/lib/shared/content/blocks.ts`): 27 componentes (10 da Início, 2 do catálogo, 10 genéricos, 5 de layout), com novos campos (`link`, `richText`, `toggle`, `number`, `menuRef`), aparência por nomes e `schemaVersion`.
+- **Renderizador único** (`src/components/site/render/`): `RenderPageView` desenha cabeçalho, blocos e rodapé; a pré-visualização já o usa e o site público usará o mesmo.
+- **Links** (`src/lib/shared/content/link.ts`): página, secção, coleção, endereço, WhatsApp e email, por id, com verificação de links quebrados ao publicar.
 - **Módulos novos**: Menus (árvore de dois níveis), Cabeçalhos e rodapés, Biblioteca de blocos, e páginas livres em árvore com separadores Conteúdo · Cabeçalho e rodapé · SEO · Definições.
 - **Blocos partilhados**: partilhar, desvincular, «usado em», excluir se não está em uso.
 - **Texto formatado**: títulos, negrito/itálico/sublinhado/riscado, marca-texto e cor do texto **só da paleta**, nota manuscrita, listas, citação, linha, alinhamento, links (os mesmos destinos), imagens da biblioteca, limpar formatação, contador.
@@ -547,7 +547,7 @@ As fases 0 a 6 foram implementadas no código (a 6 em 13 de outubro de 2026, a p
 
 **Fase 6 · Integração com o site público (implementada)**
 
-- **Resolvedor** (`src/lib/site/public-page.ts`, puro): endereço → página da versão publicada, ou redirecionamento, ou «não encontrado». Trata o prefixo de idioma (`/en/…`; o idioma por omissão não tem prefixo e `/pt/…` redireciona para o endereço sem prefixo), o endereço de outro idioma sob o prefixo errado (301 para o certo), os redirecionamentos da versão e o antigo `/catalog` quando a página do catálogo mudou de endereço. Monta também o `<head>` (título, descrição, imagem, canonical, `hreflang`, `noindex`).
+- **Resolvedor** (`src/lib/shared/content/public-page.ts`, puro): endereço → página da versão publicada, ou redirecionamento, ou «não encontrado». Trata o prefixo de idioma (`/en/…`; o idioma por omissão não tem prefixo e `/pt/…` redireciona para o endereço sem prefixo), o endereço de outro idioma sob o prefixo errado (301 para o certo), os redirecionamentos da versão e o antigo `/catalog` quando a página do catálogo mudou de endereço. Monta também o `<head>` (título, descrição, imagem, canonical, `hreflang`, `noindex`).
 - **Servidor** (`getPublicPage` em `public.functions.ts`): lê `site_published_content` com a chave pública e guarda a versão **10 segundos** em memória, partilhada pelos pedidos que chegam entretanto; uma publicação nova aparece em até 10 s. Sem versão publicada devolve `static`.
 - **Rotas**: `/` e `/catalog` continuam a existir para manter o conteúdo do código enquanto nada estiver publicado; com versão, desenham a página do CMS. `src/routes/$.tsx` serve todas as outras páginas (e `/en/…`); sem versão ou sem página, 404. `sitemap.xml` e `robots.txt` passaram a rotas que servem os ficheiros da versão (os estáticos de `public/` foram removidos para não os esconderem).
 - **Desenho**: o mesmo `RenderPageView` da pré-visualização. Os links internos navegam sem recarregar o documento; o seletor de idioma só mostra os idiomas ativos e, com idioma na URL, leva ao endereço equivalente.

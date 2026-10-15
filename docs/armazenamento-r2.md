@@ -8,7 +8,7 @@ O plano gratuito do Supabase tem pouco espaço de armazenamento (a ordem de 1 GB
 
 ## O que a camada atual já resolve
 
-Todo o código passa pela interface em `src/lib/storage/types.ts`; só `supabase-storage.ts` conhece o Supabase, e `index.ts` é o único sítio que escolhe o fornecedor. As **chaves de ficheiro são opacas e geradas pelo servidor** (`editorial/<uuid>`, `-thumb`, `-display`) e ficam guardadas em `media_versions`. Consequências:
+Todo o código passa pela interface em `src/lib/shared/storage/types.ts`; só `supabase-storage.ts` conhece o Supabase, e `index.ts` é o único sítio que escolhe o fornecedor. As **chaves de ficheiro são opacas e geradas pelo servidor** (`editorial/<uuid>`, `-thumb`, `-display`) e ficam guardadas em `media_versions`. Consequências:
 
 - A base de dados **não muda** na mudança de fornecedor: as mesmas chaves valem no R2.
 - Ficheiros existentes migram **copiando objetos com a mesma chave**, sem reescrever linhas.
@@ -38,7 +38,7 @@ Endereço S3: `https://<R2_ACCOUNT_ID>.r2.cloudflarestorage.com/<bucket>/<chave>
 
 ### 3. Como o servidor fala com o R2
 
-**Recomendado: API S3 por HTTP com `aws4fetch`** (assina pedidos com SigV4; pequena, corre em Workers e em Node). Uma implementação `src/lib/storage/r2-storage.ts` cumpre `ServerStorage` e `BrowserStorage`.
+**Recomendado: API S3 por HTTP com `aws4fetch`** (assina pedidos com SigV4; pequena, corre em Workers e em Node). Uma implementação `src/lib/shared/storage/r2-storage.ts` cumpre `ServerStorage` e `BrowserStorage`.
 
 Alternativa: *binding* do Worker (`env.MEDIA`). É mais direta no servidor, mas não existe no desenvolvimento local do Vite, depende de poder editar a configuração do Worker no alojamento (o projeto está ligado ao Lovable) e continuaria a precisar da API S3 para os URLs assinados do browser. Descartada para já.
 
@@ -141,11 +141,11 @@ Nada foi executado: nem a implementação, nem credenciais, nem o CORS, nem a c�
 
 | Feito | Onde |
 |---|---|
-| Fornecedor R2 por API S3 com `aws4fetch`: URLs pré-assinados de envio (`PUT`) e de leitura (`GET`, com nome de descarga), `HEAD`, leitura de um intervalo, descarga e remoção | `src/lib/storage/r2-storage.ts` |
-| Escolha do fornecedor no servidor (`STORAGE_PROVIDER=r2` ou, por omissão, Supabase); `mediaPublicStorage()` para quem não tem sessão (só com R2) | `src/lib/storage/server.ts` |
-| No browser, um envio com endereço pré-assinado vai direto ao R2; os restantes continuam no Supabase | `src/lib/storage/index.ts` |
-| Interface com `stat` e `readRange`; o Supabase usa `info()` | `src/lib/storage/types.ts`, `supabase-storage.ts` |
-| `confirmUpload` mede antes de ler, recusa tamanhos diferentes do declarado, tipo guardado diferente do declarado e cópias reduzidas acima de 2 MiB ou que não sejam imagens | `src/lib/media/media.functions.ts` |
+| Fornecedor R2 por API S3 com `aws4fetch`: URLs pré-assinados de envio (`PUT`) e de leitura (`GET`, com nome de descarga), `HEAD`, leitura de um intervalo, descarga e remoção | `src/lib/shared/storage/r2-storage.ts` |
+| Escolha do fornecedor no servidor (`STORAGE_PROVIDER=r2` ou, por omissão, Supabase); `mediaPublicStorage()` para quem não tem sessão (só com R2) | `src/lib/shared/storage/server.ts` |
+| No browser, um envio com endereço pré-assinado vai direto ao R2; os restantes continuam no Supabase | `src/lib/shared/storage/index.ts` |
+| Interface com `stat` e `readRange`; o Supabase usa `info()` | `src/lib/shared/storage/types.ts`, `supabase-storage.ts` |
+| `confirmUpload` mede antes de ler, recusa tamanhos diferentes do declarado, tipo guardado diferente do declarado e cópias reduzidas acima de 2 MiB ou que não sejam imagens | `src/lib/shared/media/media.functions.ts` |
 
 Variáveis (só no servidor): `STORAGE_PROVIDER=r2`, `R2_ENDPOINT` (ou `R2_ACCOUNT_ID`), `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`; ver `.env.example`. `R2_ENDPOINT` serve para buckets numa jurisdição (por exemplo `https://<conta>.eu.r2.cloudflarestorage.com`).
 

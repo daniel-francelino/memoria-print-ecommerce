@@ -10,7 +10,7 @@ Inclui criação e geração de combinações, SKU, preços e custo estimado, fo
 
 ## Padrão do SKU
 
-Implementado a 7 de outubro de 2026 (migração `20261007000600_art_code.sql`, não aplicada nem testada contra uma base de dados; lógica em `src/lib/catalog/sku.ts`).
+Implementado a 7 de outubro de 2026 (migração `20261007000600_art_code.sql`, não aplicada nem testada contra uma base de dados; lógica em `src/lib/erp/catalog/sku.ts`).
 
 ```
 MP-{ARTE}-{TAMANHO}-{PAPEL}-{GRAMATURA}      ex.: MP-NOT001-A4-OFFSET-170

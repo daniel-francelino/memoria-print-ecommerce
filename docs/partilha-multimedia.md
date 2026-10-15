@@ -27,12 +27,12 @@ Hoje a biblioteca é só interna: quem não tem conta não vê nada. Os três ca
 | Pastas reais até 3 níveis (`media_folders`, `media_assets.folder_id`) | Destino «pasta» da partilha; estrutura do `.zip` |
 | PDF até 50 MiB e `original_name` por versão | O caso de uso principal (PDF para impressão) e o nome certo no ficheiro descarregado |
 | `ServerStorage.signUrls(paths, seconds, downloadName)` | Já produz ligações temporárias com nome de descarga |
-| Armazenamento atrás de uma interface (`src/lib/storage/`) | A ligação de partilha é do **nosso** endereço, não do fornecedor: mudar de Supabase para outro não parte links já enviados |
+| Armazenamento atrás de uma interface (`src/lib/shared/storage/`) | A ligação de partilha é do **nosso** endereço, não do fornecedor: mudar de Supabase para outro não parte links já enviados |
 | Utilizações e RLS por permissão | Modelo a seguir para `media.share` |
 
 ## O que muda de fundamental: acesso sem sessão
 
-Todo o código atual corre com a sessão da pessoa autenticada e a chave pública do Supabase (`src/lib/supabase/server.ts`); as políticas do bucket só deixam ler a utilizadores autenticados. Quem recebe uma ligação não tem sessão, por isso **é preciso um caminho de acesso novo**:
+Todo o código atual corre com a sessão da pessoa autenticada e a chave pública do Supabase (`src/lib/shared/supabase/server.ts`); as políticas do bucket só deixam ler a utilizadores autenticados. Quem recebe uma ligação não tem sessão, por isso **é preciso um caminho de acesso novo**:
 
 - **Com o armazenamento no Cloudflare R2 (recomendado, ver [Armazenamento — migração para Cloudflare R2](armazenamento-r2.md)):** o servidor assina os ficheiros com as credenciais do R2, que não dependem de quem pede. **Não é preciso a chave de serviço do Supabase.** O acesso público à base de dados faz-se por funções SQL `security definer` concedidas a `anon`, que recebem o código da ligação (e a *grant*, se houver palavra-passe), validam tudo dentro da função e devolvem **apenas** as chaves e metadados autorizados; o servidor assina essas chaves no R2. Menos privilégio do que uma chave de serviço, que acede a tudo.
 - **Se o armazenamento ficar no Supabase:** o Storage não consegue validar código, palavra-passe nem validade, por isso seria necessário guardar a chave de serviço (`SUPABASE_SERVICE_ROLE_KEY`) como segredo apenas do servidor, num único módulo (`src/lib/share/*.server.ts`), com uma implementação `mediaServiceStorage()` da interface `ServerStorage`. Alternativa pior e descartada: políticas de armazenamento para `anon`; ficaria aberto ou sem controlo.
@@ -151,7 +151,7 @@ Migração futura, por exemplo `…_media_sharing.sql`. Chaves reais, sem `entit
 
 ## Permissões propostas
 
-Acrescentam-se ao catálogo (`src/lib/auth/actions.ts` e tabela `actions`):
+Acrescentam-se ao catálogo (`src/lib/shared/auth/actions.ts` e tabela `actions`):
 
 | Ação | Aplicação |
 |---|---|
@@ -201,12 +201,12 @@ Etapas 1 a 3 feitas; da etapa 4 só falta o que está indicado em «Ainda não»
 
 | Feito | Onde |
 |---|---|
-| **Descarga em lote** de uma seleção (até 100 ficheiros e 500 MB), de uma pasta com subpastas (estrutura preservada) e de uma pasta virtual; um ficheiro sai tal como está, vários saem num `.zip` montado no browser (sem compressão), com nomes seguros e sem duplicados | `src/lib/media/download.functions.ts`, `zip-download.ts`, `zip-names.ts`, `src/hooks/use-batch-download.ts`; botão «Descarregar» na seleção e «Descarregar pasta (.zip)» no menu de cada pasta |
-| **Pastas virtuais**: criar, editar, eliminar, adicionar e retirar ficheiros, duração (sempre, 7, 30 ou 90 dias; só a lista desaparece), «Adicionar a pasta virtual…» na seleção, **modo de recolha** com botão «+» nos ficheiros e barra fixa, página de lista e de detalhe | `/admin/media/virtual`, `/admin/media/virtual/$folderId`, `src/components/media/{virtual-folder-dialog,add-to-virtual-folder-dialog,collect-bar}.tsx` |
-| **Ligações de partilha** para ficheiro, pasta (com ou sem subpastas) e pasta virtual: validade (1 h a «sem data de fim»), palavra-passe (bcrypt na base de dados, 5 erros bloqueiam 15 min), limite de descargas, «só ver», mensagem, revogar, editar e prolongar; lista «Ligações partilhadas» com estado, descargas, visitas e último acesso | `/admin/media/shares`, `src/components/media/share-dialog.tsx`, `src/lib/media/sharing.functions.ts` |
-| **Página pública** `/s/<código>`: pede palavra-passe quando é preciso, lista ficheiros e subpastas, pré-visualiza, descarrega um ficheiro ou tudo em `.zip`; não indexável, sem *cache*, sem *referrer* | `src/routes/s.$token.tsx`, `src/lib/media/public-share.functions.ts` |
-| **Exposição por movimento**: selo «Partilhada» em ficheiros, pastas e pastas virtuais; mover (diálogo ou arrastar), carregar, criar subpasta ou adicionar a uma pasta partilhada pede confirmação ou avisa | `src/hooks/use-share-targets.ts`, `use-media-drag-move.ts`, `move-media-dialog.tsx` |
-| Permissão nova `media.share` (exige `media.view`); sem políticas para `anon` nas tabelas; só 4 funções públicas concedidas a `anon` | migração, `src/lib/auth/actions.ts` |
+| **Descarga em lote** de uma seleção (até 100 ficheiros e 500 MB), de uma pasta com subpastas (estrutura preservada) e de uma pasta virtual; um ficheiro sai tal como está, vários saem num `.zip` montado no browser (sem compressão), com nomes seguros e sem duplicados | `src/lib/shared/media/download.functions.ts`, `zip-download.ts`, `zip-names.ts`, `src/hooks/shared/media/use-batch-download.ts`; botão «Descarregar» na seleção e «Descarregar pasta (.zip)» no menu de cada pasta |
+| **Pastas virtuais**: criar, editar, eliminar, adicionar e retirar ficheiros, duração (sempre, 7, 30 ou 90 dias; só a lista desaparece), «Adicionar a pasta virtual…» na seleção, **modo de recolha** com botão «+» nos ficheiros e barra fixa, página de lista e de detalhe | `/admin/media/virtual`, `/admin/media/virtual/$folderId`, `src/components/shared/media/{virtual-folder-dialog,add-to-virtual-folder-dialog,collect-bar}.tsx` |
+| **Ligações de partilha** para ficheiro, pasta (com ou sem subpastas) e pasta virtual: validade (1 h a «sem data de fim»), palavra-passe (bcrypt na base de dados, 5 erros bloqueiam 15 min), limite de descargas, «só ver», mensagem, revogar, editar e prolongar; lista «Ligações partilhadas» com estado, descargas, visitas e último acesso | `/admin/media/shares`, `src/components/shared/media/share-dialog.tsx`, `src/lib/shared/media/sharing.functions.ts` |
+| **Página pública** `/s/<código>`: pede palavra-passe quando é preciso, lista ficheiros e subpastas, pré-visualiza, descarrega um ficheiro ou tudo em `.zip`; não indexável, sem *cache*, sem *referrer* | `src/routes/s.$token.tsx`, `src/lib/shared/media/public-share.functions.ts` |
+| **Exposição por movimento**: selo «Partilhada» em ficheiros, pastas e pastas virtuais; mover (diálogo ou arrastar), carregar, criar subpasta ou adicionar a uma pasta partilhada pede confirmação ou avisa | `src/hooks/shared/media/use-share-targets.ts`, `use-media-drag-move.ts`, `move-media-dialog.tsx` |
+| Permissão nova `media.share` (exige `media.view`); sem políticas para `anon` nas tabelas; só 4 funções públicas concedidas a `anon` | migração, `src/lib/shared/auth/actions.ts` |
 
 ### Diferenças em relação à especificação
 

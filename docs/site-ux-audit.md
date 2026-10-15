@@ -47,23 +47,23 @@ Formato: **ID · gravidade · onde** → problema → recomendação.
 ### 4.1 Transversais
 
 **F-01 · Alta · vários** — **O estado «No site» é ambíguo.**
-Em [showcase-parts.tsx:55-65](../src/components/cms/showcase-parts.tsx#L55-L65) o selo «No site» mostra-se quando `published && active`, ou seja, quando o item está *marcado*. O interruptor diz «entra no site na próxima publicação», e só depois de «Publicar…» é que está no ar. O mesmo selo repete-se em [pages/index.tsx:162](../src/routes/admin/_app/site/pages/index.tsx#L162) e [fairs.tsx:132-140](../src/routes/admin/_app/site/fairs.tsx#L132-L140). Já a tela de imagens distingue bem («No site» só quando `inLatest`, «Pública · na próxima publicação» quando só está no rascunho, [media.tsx:29-38](../src/routes/admin/_app/site/media.tsx#L29-L38)), o que prova a incoerência entre telas.
+Em [showcase-parts.tsx:55-65](../src/components/cms/showcase/showcase-parts.tsx#L55-L65) o selo «No site» mostra-se quando `published && active`, ou seja, quando o item está *marcado*. O interruptor diz «entra no site na próxima publicação», e só depois de «Publicar…» é que está no ar. O mesmo selo repete-se em [pages/index.tsx:162](../src/routes/admin/_app/site/pages/index.tsx#L162) e [fairs.tsx:132-140](../src/routes/admin/_app/site/fairs.tsx#L132-L140). Já a tela de imagens distingue bem («No site» só quando `inLatest`, «Pública · na próxima publicação» quando só está no rascunho, [media.tsx:29-38](../src/routes/admin/_app/site/media.tsx#L29-L38)), o que prova a incoerência entre telas.
 → Adotar o modelo único da §5 em todas as listas e selos, com um componente partilhado `SiteStateBadge`.
 
 **F-02 · Alta · editor de blocos, SEO, navegação, mensagens** — **Idiomas empilhados.**
-`TranslatableField` desenha sempre as três línguas, uma sob a outra, incluindo as **inativas**, que continuam editáveis com o selo «Inativo» ([translatable-field.tsx:61-100](../src/components/cms/translatable-field.tsx#L61-L100)). Um bloco com 6 textos tem 18 campos; «Navegação e rodapé» tem 15 só no cartão do menu. A pessoa percorre muito para comparar ou completar uma língua.
+`TranslatableField` desenha sempre as três línguas, uma sob a outra, incluindo as **inativas**, que continuam editáveis com o selo «Inativo» ([translatable-field.tsx:61-100](../src/components/cms/editor/translatable-field.tsx#L61-L100)). Um bloco com 6 textos tem 18 campos; «Navegação e rodapé» tem 15 só no cartão do menu. A pessoa percorre muito para comparar ou completar uma língua.
 → Seletor de idioma **ao nível do formulário** (separadores pt · en · es com indicador «completo / faltam N»), a mostrar um idioma de cada vez, com o português como referência fixa lado a lado quando se edita en/es (ver §6). Idiomas inativos não aparecem.
 
 **F-03 · Alta · editor de blocos** — **Salvar só no fim de um formulário longo.**
-O botão está no rodapé do cartão ([setting-form.tsx:44-53](../src/components/cms/setting-form.tsx#L44-L53)). Com F-02, é preciso descer metros de página para salvar e o indicador «Alterações não salvas» fica fora de vista.
+O botão está no rodapé do cartão ([setting-form.tsx:44-53](../src/components/cms/settings/setting-form.tsx#L44-L53)). Com F-02, é preciso descer metros de página para salvar e o indicador «Alterações não salvas» fica fora de vista.
 → Barra de ações **fixa** (sticky) no fundo do cartão: «Alterações não salvas · Descartar · Salvar». Atalho Ctrl/Cmd+S.
 
 **F-04 · Alta · publicar com edição por salvar** — **A publicação ignora o que está só no ecrã.**
-O diálogo de publicar lê a cópia salva ([publish-dialog.tsx:67-72](../src/components/cms/publish-dialog.tsx#L67-L72)) e não sabe que há um formulário sujo na página. A pessoa escreve, clica «Publicar…», vê «Tudo pronto para publicar» e publica a versão antiga.
+O diálogo de publicar lê a cópia salva ([publish-dialog.tsx:67-72](../src/components/cms/publishing/publish-dialog.tsx#L67-L72)) e não sabe que há um formulário sujo na página. A pessoa escreve, clica «Publicar…», vê «Tudo pronto para publicar» e publica a versão antiga.
 → Se houver formulários sujos, o diálogo avisa («Tem alterações não salvas em *Hero*. Salve antes de publicar») e oferece «Salvar e continuar». Implementação: expor o estado sujo pelo `UnsavedChangesProvider` (já tem `dirtyIds`).
 
 **F-05 · Média · todo o backoffice** — **Fechar o separador perde o trabalho.**
-`enableBeforeUnload: false` em [use-unsaved-changes.tsx](../src/hooks/use-unsaved-changes.tsx). A proteção cobre navegação interna, não fechar o separador nem recarregar.
+`enableBeforeUnload: false` em [use-unsaved-changes.tsx](../src/hooks/shared/use-unsaved-changes.tsx). A proteção cobre navegação interna, não fechar o separador nem recarregar.
 → Ativar `beforeunload` enquanto houver formulário sujo.
 
 **F-06 · Média · pedidos de personalizado** — **O painel lateral descarta a nota sem avisar.**
@@ -71,7 +71,7 @@ O diálogo de publicar lê a cópia salva ([publish-dialog.tsx:67-72](../src/com
 → Ligar o formulário a `useUnsavedChanges`, ou guardar o rascunho da nota ao fechar.
 
 **F-07 · Alta · publicar / mensagens de estado** — **O sucesso ainda não é verdadeiro.**
-O site público ainda renderiza o código ([site/index.tsx:64-70](../src/routes/admin/_app/site/index.tsx#L64-L70) e avisos em [pedidos](../src/routes/admin/_app/site/requests.tsx#L105-L108), [sitemap](../src/routes/admin/_app/site/sitemap.tsx#L59-L63), [idiomas](../src/routes/admin/_app/site/settings.tsx#L298-L302) e [pré-visualização](../src/components/cms/preview-frame.tsx#L151-L155)), mas o toast diz «Versão nº X publicada». [Base §4](base.md): «Não indicar sucesso antes de confirmar a conclusão».
+O site público ainda renderiza o código ([site/index.tsx:64-70](../src/routes/admin/_app/site/index.tsx#L64-L70) e avisos em [pedidos](../src/routes/admin/_app/site/requests.tsx#L105-L108), [sitemap](../src/routes/admin/_app/site/sitemap.tsx#L59-L63), [idiomas](../src/routes/admin/_app/site/settings.tsx#L298-L302) e [pré-visualização](../src/components/cms/publishing/preview-frame.tsx#L151-L155)), mas o toast diz «Versão nº X publicada». [Base §4](base.md): «Não indicar sucesso antes de confirmar a conclusão».
 → Até a integração existir: no diálogo e no toast, «Versão nº X **registada**. O site público só passa a usá-la quando a integração for ligada.» Centralizar o aviso de integração **num único banner** na visão geral (hoje a mesma ideia repete-se em cinco telas) e, no resto, um selo discreto «Integração pendente» ao lado do que depende dela (interruptor de idioma na URL, formulário de pedidos, sitemap).
 
 **F-08 · Média · carregamento por `loader`** — **Erro sem «Tentar novamente».**
@@ -119,7 +119,7 @@ Em «Páginas» «Nova página» e «Publicar…» são ambos botões cheios ([p
 - **P-05 · Média.** O link «SEO desta página» vai para `/site/seo` genérico ([$pageKey.tsx:408-415](../src/routes/admin/_app/site/pages/$pageKey.tsx#L408-L415)), não para o cartão da página em causa. → Âncora ou `search`.
 - **P-06 · Baixa.** A nota «A pré-visualização ainda mostra as imagens do código» ([$pageKey.tsx:495-500](../src/routes/admin/_app/site/pages/$pageKey.tsx#L495-L500)) mostra-se em cada bloco com imagem. → Uma vez, no `PreviewFrame`.
 
-**Diálogo de publicar** ([publish-dialog.tsx](../src/components/cms/publish-dialog.tsx))
+**Diálogo de publicar** ([publish-dialog.tsx](../src/components/cms/publishing/publish-dialog.tsx))
 
 - **D-01 · Média.** «O que muda» só lista áreas, não conteúdo. → Lista expansível por área com os blocos/itens alterados.
 - **D-02 · Média.** O agendamento usa `datetime-local` sem indicar o fuso. A equipa e o público podem estar em fusos diferentes (Brasil/Portugal). → Mostrar o fuso («horário de Lisboa») e a hora resultante no outro.
@@ -136,7 +136,7 @@ Em «Páginas» «Nova página» e «Publicar…» são ambos botões cheios ([p
 **Vitrine do catálogo** ([catalog/index.tsx](../src/routes/admin/_app/site/catalog/index.tsx), [produto](../src/routes/admin/_app/site/catalog/products/$productId.tsx))
 
 - **C-01 · Média.** Sem ações em lote (marcar vários produtos «No site», destaque). Com 31 prints atuais e crescimento previsto, ativar uma coleção inteira obriga a 31 cliques.
-- **C-02 · Média.** O interruptor desativado dá a razão **só a leitores de ecrã** ([showcase-parts.tsx:123-127](../src/components/cms/showcase-parts.tsx#L123-L127)). Quem vê não percebe porque não pode ligar. → Texto visível ou tooltip («Ative o produto no ERP primeiro»).
+- **C-02 · Média.** O interruptor desativado dá a razão **só a leitores de ecrã** ([showcase-parts.tsx:123-127](../src/components/cms/showcase/showcase-parts.tsx#L123-L127)). Quem vê não percebe porque não pode ligar. → Texto visível ou tooltip («Ative o produto no ERP primeiro»).
 - **C-03 · Baixa.** No editor do produto, o interruptor «Mostrar no site» está desativado sem razão junto dele; a razão está no cartão «No ERP», acima ([$productId.tsx:164-168](../src/routes/admin/_app/site/catalog/products/$productId.tsx#L164-L168)).
 - **C-04 · Baixa.** A pré-visualização do cartão não permite experimentar o zoom que o catálogo público tem.
 
@@ -295,7 +295,7 @@ As quatro fases foram aplicadas. Validação feita: `tsc --noEmit`, `eslint` (se
 
 **Feito**
 
-- **Fase 1:** F-04 (aviso de alterações por salvar ao publicar), F-05 (`beforeunload`), F-06 (guarda no painel de pedidos), F-07 (texto «registada» e constante única em `src/lib/site/integration.ts`), F-08 (`LoaderError` com «Tentar novamente»), H-01 (agendada vem do servidor), H-02, H-03.
+- **Fase 1:** F-04 (aviso de alterações por salvar ao publicar), F-05 (`beforeunload`), F-06 (guarda no painel de pedidos), F-07 (texto «registada» e constante única em `src/lib/cms/common/integration.ts`), F-08 (`LoaderError` com «Tentar novamente»), H-01 (agendada vem do servidor), H-02, H-03.
 - **Fase 2:** F-01 (`SiteStateBadge`, quatro estados, em vitrine, páginas, feiras e imagens), F-11 (contador no «Publicar…», «Nova página» em *outline*), F-12 (avisos em `terracota-escura`; auxiliares do espaço Site em `#7A5C42`, só dentro do Site), V-01/V-02, C-02/C-03, F-14, D-02 (fuso + hora de Lisboa).
 - **Fase 3:** F-02/F-03 (separadores de idioma, barra de salvar fixa, Descartar, Ctrl/Cmd+S, salto ao primeiro campo vazio), P-01 (pré-visualização em painel), P-02 (menu «⋯» por bloco), P-04, P-05, P-06, N-01 (pré-visualização na navegação), N-02 (rótulos e mensagem do botão do print ligados).
 - **Fase 4:** F-09/F-10 (imagens e redirecionamentos com pesquisa e paginação; página na URL em pedidos e publicações), C-01 (ações em lote na vitrine), M-01/M-02, R-01 (contador no menu e na visão geral), R-02, R-03 (contactar marca «Em conversa»), R-04, S-01, S-03, ST-02, ST-03, ST-04, ST-05, A-01 (menu reorganizado), F-13, D-01 (áreas por publicar são links), FA-01.

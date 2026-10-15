@@ -61,8 +61,8 @@ Como as correções estão nos componentes base, **as páginas herdam-nas**. Sob
 | `public/sw.js` | Service worker (cache de estáticos e página offline) |
 | `public/offline.html` | Ecrã «Sem ligação» com «Tentar novamente», sem dependências |
 | `public/icons/*` | Ícones 72–512, _maskable_ 192/512 e `apple-touch-icon` (180) |
-| `scripts/generate-pwa-icons.cjs` | Gera os ícones a partir de `src/assets/logo-memoria-transparent.png` (recorte da ilustração sobre Areia). **Não altera nem regenera o logótipo** |
-| `src/components/admin/pwa-install-banner.tsx` | Regista o SW (só em produção) e mostra o convite de instalação; montado em `routes/admin/_app.tsx` |
+| `scripts/generate-pwa-icons.cjs` | Gera os ícones a partir de `src/assets/shared/logo-memoria-transparent.png` (recorte da ilustração sobre Areia). **Não altera nem regenera o logótipo** |
+| `src/components/shared/admin/pwa-install-banner.tsx` | Regista o SW (só em produção) e mostra o convite de instalação; montado em `routes/admin/_app.tsx` |
 | `src/routes/__root.tsx` | `<link rel="manifest">`, `apple-touch-icon`, `theme-color`, metas Apple, `viewport-fit=cover` |
 
 Regenerar ícones: `node scripts/generate-pwa-icons.cjs` (usa `sharp`, já instalado).

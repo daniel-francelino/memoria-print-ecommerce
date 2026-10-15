@@ -190,7 +190,7 @@ Etapas 1 e 2 (infraestrutura privada, uploads de imagem, biblioteca editorial, g
 | Eliminação em 3 passos (bloqueia novas utilizações, remove os objetos, apaga os registos); recusada se houver utilizações | Publicação de derivados no site (etapa 5) e URLs revogáveis |
 | **Seletor partilhado** (biblioteca + carregar, sem sair da página; cancelar não associa nada) | Pastas virtuais e alterações em lote |
 | **Produto:** galeria até 10 imagens, uma principal, ordem por botões, texto alternativo, guardada numa transação; miniatura da principal nas listas | Vídeos do produto |
-| **Coleção:** capa; **variação:** imagem própria, com a principal do produto como alternativa; miniaturas nas listas | Quota por pessoa em bytes e limites configuráveis centralmente (hoje são constantes em `src/lib/media/limits.ts`) |
+| **Coleção:** capa; **variação:** imagem própria, com a principal do produto como alternativa; miniaturas nas listas | Quota por pessoa em bytes e limites configuráveis centralmente (hoje são constantes em `src/lib/shared/media/limits.ts`) |
 | Permissões `media.view/upload/update/delete`; escrever numa origem exige também a permissão dessa origem (por exemplo `products.update`) | Ação `media.publish` |
 
 Notas:
@@ -202,7 +202,7 @@ Notas:
 
 > O código já suporta o Cloudflare R2 (variável `STORAGE_PROVIDER=r2`), por causa do limite do plano gratuito do Supabase; falta configurar e migrar os ficheiros. Ver [Armazenamento — migração para Cloudflare R2](armazenamento-r2.md). A partilha por ligação, as pastas virtuais e a descarga em lote estão em [Partilha e descarga de multimédia](partilha-multimedia.md). A interface abaixo e as chaves de ficheiro mantêm-se.
 
-- **Camada de armazenamento** (`src/lib/storage/`): tudo o que lê, escreve ou remove ficheiros passa por `ServerStorage` / `BrowserStorage` (`types.ts`). Só `supabase-storage.ts` conhece o Supabase Storage, e `index.ts` é o único sítio que escolhe o fornecedor (`mediaServerStorage`, `mediaBrowserStorage`). Para mudar de fornecedor, implementa-se essa interface e troca-se o retorno nesse ficheiro; as funcionalidades não mudam. As políticas do bucket (SQL) continuam nas migrações e têm de ser reproduzidas no novo fornecedor.
+- **Camada de armazenamento** (`src/lib/shared/storage/`): tudo o que lê, escreve ou remove ficheiros passa por `ServerStorage` / `BrowserStorage` (`types.ts`). Só `supabase-storage.ts` conhece o Supabase Storage, e `index.ts` é o único sítio que escolhe o fornecedor (`mediaServerStorage`, `mediaBrowserStorage`). Para mudar de fornecedor, implementa-se essa interface e troca-se o retorno nesse ficheiro; as funcionalidades não mudam. As políticas do bucket (SQL) continuam nas migrações e têm de ser reproduzidas no novo fornecedor.
 - **PDF:** aceites na biblioteca (`application/pdf`, até 50 MiB). Migração `20261005001600_media_documents.sql`: aceita o tipo, torna largura e altura opcionais só para documentos, não guarda chaves de miniatura e impede, por *trigger*, que um documento seja imagem de produto, capa ou variação. O seletor de imagens mostra só imagens.
 
 ### Ordenação, armazenamento e repetidos (`20261005001900_media_library_upgrades.sql`)
