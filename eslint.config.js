@@ -204,15 +204,10 @@ export default tseslint.config(
     rules: { "no-restricted-syntax": ["error", asUnknownAs] },
   },
   // Components stay readable (docs/auditoria-componentes-reutilizaveis.md, R5): a warning past 600
-  // lines. The files below are over it for now (one long screen each); the list can only shrink.
+  // lines. The file below is over it for now (a vendored sidebar); the list can only shrink.
   {
     files: ["src/components/**/*.tsx", "src/routes/**/*.tsx"],
-    ignores: [
-      "src/components/erp/fairs/fair-stock.tsx",
-      "src/components/pdv/sell/pos-sell.tsx",
-      "src/components/shared/ui/sidebar.tsx",
-      "src/routes/admin/_app/(shared)/media/index.tsx",
-    ],
+    ignores: ["src/components/shared/ui/sidebar.tsx"],
     rules: { "max-lines": ["warn", { max: 600, skipBlankLines: true, skipComments: true }] },
   },
   // Boundaries between the spaces. The point of sale builds on the ERP (one way only).

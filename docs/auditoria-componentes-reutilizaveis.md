@@ -182,3 +182,19 @@ Implementado a 15 de outubro de 2026. Validação: `tsc --noEmit`, `eslint` (0 e
 | Componentes internos com ≥ 10 props | 9 | 8 | 0 |
 
 **Resta, por ordem de valor:** (1) migrar os diálogos com formulário próprio para `FormDialog` (reduz as 64 repetições de `DialogFooter`); (2) decompor `pos-sell`, `media/index` e `fair-stock`; (3) trocar os 57 `useState` de ocupado por `useServerAction`/`useFormSubmit`; (4) ganchos por módulo (feiras, pagamentos, PDV, páginas do CMS) para tirar `*.functions` dos componentes; (5) `PublicShell` dos portais e os botões crus (R8, R9).
+
+### 7.1 Telas longas decompostas (15 de outubro de 2026)
+
+`pos-sell`, `media/index` e `fair-stock` eram uma única função longa cada. Foram decompostos à mão, por responsabilidade, mantendo o comportamento; `tsc`, `eslint` (0 erros), `vite build` e a verificação de ciclos passam. **Nada foi testado no navegador**: o PDV, a biblioteca de mídia e o estoque da feira devem ser percorridos antes de publicar.
+
+| Tela | Antes | Depois | Como ficou |
+|---|---|---|---|
+| `erp/fairs/fair-stock.tsx` | 666 | **207** | `FairStockTable` (tabela e linha), `FairStockAddDialog`, `FairStockCarryDialog`, `FairStockReinforceDialog`, `FairStockReturnDialog` (cada diálogo com o seu estado e a sua reposição ao abrir) e `fair-stock-shared.ts` (`qty`, `parseQty`, `RunAction`). A tela fica com permissões, a lista de ações e os conflitos da reserva |
+| `routes/…/media/index.tsx` | 737 | **559** | `useMediaLibrary` e `useCollectedFolder` (`hooks/shared/media`: lista, filtros, paginação, seleção, atualização), `MediaLibraryActions` (botões e menu «mais»), `MediaLibraryFilters`, `DeleteMediaDialog` / `CleanupUploadsDialog` / `RemoveMediaFolderDialog` (cada um com o seu `useServerAction`), `MediaEmpty`, `DropOverlay` e `SortSelect` |
+| `pdv/sell/pos-sell.tsx` | 1 109 | **421** | `pos-sell-draft.ts` (tipos do rascunho, `totalsOf`, `maxOf`, `cashSuggestions`), `usePosDraft` (`hooks/pdv/sell`: rascunho, vendas em espera, gravação no navegador e verificação de uma venda que ficou a meio), `PosCartPanel`, `PosPayDialog` (linhas de pagamento, validações e a própria venda), `PosReinforceDialog`, `PosHeldSheet`, `PosSaleDone` / `PosOrderDone` |
+
+Efeitos que mudam para quem usa: o botão «Concluir venda» e os dos diálogos de estoque passam a mostrar o spinner enquanto gravam (`loading`); os diálogos de estoque da feira ganharam bloqueio de duplo envio. `max-lines` deixou de ter exceções para estas três telas (resta a `sidebar` do `shadcn`). `writeStored` foi acrescentado a `lib/shared/stored.ts`.
+
+| Ficheiros de componente > 500 linhas | Antes | Agora |
+|---|---|---|
+| Total | 10 (4 acima de 600) | **8** (1 acima de 600: a barra lateral importada) |

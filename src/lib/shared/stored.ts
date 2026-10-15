@@ -21,3 +21,14 @@ export function readStored<T>(
     return fallback;
   }
 }
+
+/** Saves a value in the browser storage (as JSON); `null` removes it. Never throws. */
+export function writeStored(key: string, value: unknown, storage: "local" | "session" = "local") {
+  try {
+    const area = storage === "local" ? window.localStorage : window.sessionStorage;
+    if (value === null) area.removeItem(key);
+    else area.setItem(key, JSON.stringify(value));
+  } catch {
+    /* storage unavailable */
+  }
+}
