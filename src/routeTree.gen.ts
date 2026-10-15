@@ -26,6 +26,7 @@ import { Route as AdminsharedRegisterRouteImport } from './routes/admin/(shared)
 import { Route as AdminsharedResetPasswordRouteImport } from './routes/admin/(shared)/reset-password'
 import { Route as AdminApperpIndexRouteImport } from './routes/admin/_app/(erp)/index'
 import { Route as AdminApperpCalendarRouteImport } from './routes/admin/_app/(erp)/calendar'
+import { Route as AdminAppsharedDesignRouteImport } from './routes/admin/_app/(shared)/design'
 import { Route as AdminAppsharedForbiddenRouteImport } from './routes/admin/_app/(shared)/forbidden'
 import { Route as AdminAppsharedNotificationsRouteImport } from './routes/admin/_app/(shared)/notifications'
 import { Route as AdminAppsharedProfileRouteImport } from './routes/admin/_app/(shared)/profile'
@@ -190,6 +191,11 @@ const AdminApperpIndexRoute = AdminApperpIndexRouteImport.update({
 const AdminApperpCalendarRoute = AdminApperpCalendarRouteImport.update({
   id: '/(erp)/calendar',
   path: '/calendar',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminAppsharedDesignRoute = AdminAppsharedDesignRouteImport.update({
+  id: '/(shared)/design',
+  path: '/design',
   getParentRoute: () => AdminAppRoute,
 } as any)
 const AdminAppsharedForbiddenRoute = AdminAppsharedForbiddenRouteImport.update({
@@ -643,6 +649,7 @@ export interface FileRoutesByFullPath {
   '/admin/register': typeof AdminsharedRegisterRoute
   '/admin/reset-password': typeof AdminsharedResetPasswordRoute
   '/admin/calendar': typeof AdminApperpCalendarRoute
+  '/admin/design': typeof AdminAppsharedDesignRoute
   '/admin/forbidden': typeof AdminAppsharedForbiddenRoute
   '/admin/notifications': typeof AdminAppsharedNotificationsRoute
   '/admin/profile': typeof AdminAppsharedProfileRoute
@@ -739,6 +746,7 @@ export interface FileRoutesByTo {
   '/admin/register': typeof AdminsharedRegisterRoute
   '/admin/reset-password': typeof AdminsharedResetPasswordRoute
   '/admin/calendar': typeof AdminApperpCalendarRoute
+  '/admin/design': typeof AdminAppsharedDesignRoute
   '/admin/forbidden': typeof AdminAppsharedForbiddenRoute
   '/admin/notifications': typeof AdminAppsharedNotificationsRoute
   '/admin/profile': typeof AdminAppsharedProfileRoute
@@ -837,6 +845,7 @@ export interface FileRoutesById {
   '/admin/(shared)/register': typeof AdminsharedRegisterRoute
   '/admin/(shared)/reset-password': typeof AdminsharedResetPasswordRoute
   '/admin/_app/(erp)/calendar': typeof AdminApperpCalendarRoute
+  '/admin/_app/(shared)/design': typeof AdminAppsharedDesignRoute
   '/admin/_app/(shared)/forbidden': typeof AdminAppsharedForbiddenRoute
   '/admin/_app/(shared)/notifications': typeof AdminAppsharedNotificationsRoute
   '/admin/_app/(shared)/profile': typeof AdminAppsharedProfileRoute
@@ -936,6 +945,7 @@ export interface FileRouteTypes {
     | '/admin/register'
     | '/admin/reset-password'
     | '/admin/calendar'
+    | '/admin/design'
     | '/admin/forbidden'
     | '/admin/notifications'
     | '/admin/profile'
@@ -1032,6 +1042,7 @@ export interface FileRouteTypes {
     | '/admin/register'
     | '/admin/reset-password'
     | '/admin/calendar'
+    | '/admin/design'
     | '/admin/forbidden'
     | '/admin/notifications'
     | '/admin/profile'
@@ -1129,6 +1140,7 @@ export interface FileRouteTypes {
     | '/admin/(shared)/register'
     | '/admin/(shared)/reset-password'
     | '/admin/_app/(erp)/calendar'
+    | '/admin/_app/(shared)/design'
     | '/admin/_app/(shared)/forbidden'
     | '/admin/_app/(shared)/notifications'
     | '/admin/_app/(shared)/profile'
@@ -1347,6 +1359,13 @@ declare module '@tanstack/react-router' {
       path: '/calendar'
       fullPath: '/admin/calendar'
       preLoaderRoute: typeof AdminApperpCalendarRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(shared)/design': {
+      id: '/admin/_app/(shared)/design'
+      path: '/design'
+      fullPath: '/admin/design'
+      preLoaderRoute: typeof AdminAppsharedDesignRouteImport
       parentRoute: typeof AdminAppRoute
     }
     '/admin/_app/(shared)/forbidden': {
@@ -1900,6 +1919,7 @@ declare module '@tanstack/react-router' {
 
 interface AdminAppRouteChildren {
   AdminApperpCalendarRoute: typeof AdminApperpCalendarRoute
+  AdminAppsharedDesignRoute: typeof AdminAppsharedDesignRoute
   AdminAppsharedForbiddenRoute: typeof AdminAppsharedForbiddenRoute
   AdminAppsharedNotificationsRoute: typeof AdminAppsharedNotificationsRoute
   AdminAppsharedProfileRoute: typeof AdminAppsharedProfileRoute
@@ -1983,6 +2003,7 @@ interface AdminAppRouteChildren {
 
 const AdminAppRouteChildren: AdminAppRouteChildren = {
   AdminApperpCalendarRoute: AdminApperpCalendarRoute,
+  AdminAppsharedDesignRoute: AdminAppsharedDesignRoute,
   AdminAppsharedForbiddenRoute: AdminAppsharedForbiddenRoute,
   AdminAppsharedNotificationsRoute: AdminAppsharedNotificationsRoute,
   AdminAppsharedProfileRoute: AdminAppsharedProfileRoute,
