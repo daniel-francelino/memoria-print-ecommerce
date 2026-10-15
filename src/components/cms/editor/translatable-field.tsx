@@ -8,7 +8,7 @@ import { cn } from "@/lib/shared/utils";
 import { LANGUAGE_LABELS } from "@/lib/shared/language";
 import { offToneWords } from "@/lib/cms/publishing/checks";
 import { SUPPORTED_LANGUAGES, type Language, type Translatable } from "@/lib/shared/content/types";
-import { useLanguageScope } from "./language-scope";
+import { useLanguageScope } from "@/hooks/cms/editor/use-language-scope";
 
 export function TranslatableField({
   id,

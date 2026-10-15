@@ -1,15 +1,7 @@
 import { Banknote } from "lucide-react";
 import { useEffect, useState } from "react";
 import { FormError } from "@/components/shared/admin/auth-shell";
-import {
-  PaymentLinesEditor,
-  centsText,
-  linesTotal,
-  needsVerification,
-  newLine,
-  toPayloadLines,
-  type DraftLine,
-} from "@/components/erp/payments/payment-lines";
+import { PaymentLinesEditor } from "@/components/erp/payments/payment-lines";
 import { Button } from "@/components/shared/ui/button";
 import { DatePickerField } from "@/components/shared/ui/date-picker-field";
 import { Label } from "@/components/shared/ui/label";
@@ -21,6 +13,14 @@ import type { PosSession } from "@/lib/pdv/sell/types";
 import { formatMoney, parseEurosToCents } from "@/lib/shared/format";
 import { cashSuggestions, type CartTotals, type Draft, type SaleDone } from "./pos-sell-draft";
 import { FormDialog } from "@/components/shared/admin/form-dialog";
+import {
+  centsText,
+  linesTotal,
+  needsVerification,
+  newLine,
+  toPayloadLines,
+} from "@/lib/erp/payments/payment-lines";
+import type { DraftLine } from "@/lib/erp/payments/payment-lines";
 
 export function PosPayDialog({
   open,

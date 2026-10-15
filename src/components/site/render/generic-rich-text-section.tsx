@@ -1,9 +1,10 @@
 import { FadeIn } from "@/components/site/motion/fade-in";
 import type { RichDoc } from "@/lib/shared/content/richtext";
 import { cn } from "@/lib/shared/utils";
-import { useRender } from "./context";
 import { RichTextView } from "./rich-text";
-import { type Localized, str } from "./generic-shared";
+import type { Localized } from "./generic-shared";
+import { str } from "@/lib/site/render/values";
+import { useRender } from "@/hooks/site/render/use-render";
 
 export function RichTextSection({ t }: { t: Localized }) {
   const { resolve, pictureOf } = useRender();

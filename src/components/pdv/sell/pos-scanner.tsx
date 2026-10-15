@@ -9,24 +9,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/shared/ui/dialog";
-
-type Detector = { detect: (source: HTMLVideoElement) => Promise<{ rawValue: string }[]> };
-type DetectorCtor = {
-  new (options?: { formats: string[] }): Detector;
-  getSupportedFormats?: () => Promise<string[]>;
-};
+import { detectorCtor } from "@/lib/pdv/sell/scanner";
 
 const FORMATS = ["qr_code", "code_128", "code_39", "ean_13", "ean_8", "upc_a", "upc_e", "itf"];
-
-const detectorCtor = () =>
-  typeof window === "undefined"
-    ? undefined
-    : (window as unknown as { BarcodeDetector?: DetectorCtor }).BarcodeDetector;
-
-export const canScanWithCamera = () =>
-  detectorCtor() !== undefined &&
-  typeof navigator !== "undefined" &&
-  typeof navigator.mediaDevices?.getUserMedia === "function";
 
 const SAME_CODE_PAUSE_MS = 2000;
 

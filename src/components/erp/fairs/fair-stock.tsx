@@ -9,13 +9,14 @@ import { removeFairPackingItem, reserveFairStock } from "@/lib/erp/fairs/fairs.f
 import { type FairDetail, type PackingItem, FairStatus } from "@/lib/erp/fairs/types";
 import { can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
-import { AddButton, Section, useRun } from "./fair-panels-shared";
+import { AddButton, Section } from "./fair-panels-shared";
 import { FairStockAddDialog } from "./fair-stock-add-dialog";
 import { FairStockCarryDialog } from "./fair-stock-carry-dialog";
 import { FairStockReinforceDialog } from "./fair-stock-reinforce-dialog";
 import { FairStockReturnDialog } from "./fair-stock-return-dialog";
 import { qty } from "./fair-stock-shared";
 import { FairStockTable } from "./fair-stock-table";
+import { useRun } from "@/hooks/shared/use-run";
 
 type Conflict = { name: string; planned: number; available: number };
 

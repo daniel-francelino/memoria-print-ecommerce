@@ -1,17 +1,6 @@
-import { KeyboardSensor, PointerSensor, useSensor, useSensors, type Modifier } from "@dnd-kit/core";
-import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { Check, GripVertical, X } from "lucide-react";
-import type { KeyboardEvent, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Button } from "@/components/shared/ui/button";
-
-export const verticalOnly: Modifier = ({ transform }) => ({ ...transform, x: 0 });
-
-export function useSortableSensors() {
-  return useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
-  );
-}
 
 export function EditorBox({ children }: { children: ReactNode }) {
   return <div className="rounded-lg border border-border bg-background p-3">{children}</div>;
@@ -39,13 +28,6 @@ export function DragHandle({
     </button>
   );
 }
-
-export const applyOnEnter = (apply: () => void) => (event: KeyboardEvent<HTMLDivElement>) => {
-  if (event.key === "Enter" && event.target instanceof HTMLInputElement) {
-    event.preventDefault();
-    apply();
-  }
-};
 
 export function EditorActions({
   submitLabel,

@@ -1,48 +1,8 @@
-import { useQuery } from "@tanstack/react-query";
 import { Clock, LogOut } from "lucide-react";
 import { Skeleton } from "@/components/shared/ui/skeleton";
-import { getLiveIds } from "@/lib/cms/settings/site.functions";
-import type { LiveIds, SiteState } from "@/lib/shared/content/types";
+import type { SiteState } from "@/lib/shared/content/types";
 import { cn } from "@/lib/shared/utils";
-
-export const LIVE_IDS_KEY = ["site-live-ids"] as const;
-
-export function useLiveIds(): { live: LiveIds | null; loading: boolean } {
-  const { data, isLoading } = useQuery({ queryKey: LIVE_IDS_KEY, queryFn: () => getLiveIds() });
-  return { live: data?.ok ? data.live : null, loading: isLoading };
-}
-
-export function siteStateOf({
-  marked,
-  live,
-  active = true,
-}: {
-  marked: boolean;
-  live: boolean | null;
-  active?: boolean;
-}): SiteState {
-  if (live === null) return marked ? (active ? "marked" : "leaving") : "off";
-  if (live) return marked && active ? "live" : "leaving";
-  return marked && active ? "marked" : "off";
-}
-
-export function useSiteState(
-  kind: keyof LiveIds,
-  id: string,
-  marked: boolean,
-  active = true,
-): SiteState | null {
-  const { live, loading } = useLiveIds();
-  if (loading) return null;
-  return siteStateOf({ marked, live: live ? live[kind].includes(id) : null, active });
-}
-
-export const siteStateLabels: Record<SiteState, string> = {
-  off: "Fora do site",
-  marked: "Entra na próxima publicação",
-  live: "No ar",
-  leaving: "Sai na próxima publicação",
-};
+import { siteStateLabels } from "@/lib/cms/publishing/site-state";
 
 const styles: Record<SiteState, string> = {
   off: "bg-areia-escura text-foreground",

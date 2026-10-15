@@ -1,5 +1,5 @@
-import { useLanguageScope } from "@/components/cms/editor/language-scope";
 import type { Translatable } from "@/lib/shared/content/types";
+import { useLanguageScope } from "@/hooks/cms/editor/use-language-scope";
 
 export function MessagePreview({ template }: { template: Translatable }) {
   const scope = useLanguageScope();

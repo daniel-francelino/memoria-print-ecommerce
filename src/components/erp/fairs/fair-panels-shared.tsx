@@ -1,7 +1,5 @@
-import { useRouter } from "@tanstack/react-router";
 import { type LucideIcon, Plus, X } from "lucide-react";
-import { useState, type ReactNode } from "react";
-import { toast } from "sonner";
+import type { ReactNode } from "react";
 import { InfoTip } from "@/components/shared/admin/info-tip";
 import { Button } from "@/components/shared/ui/button";
 import {
@@ -10,29 +8,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/shared/ui/tooltip";
-import type { Failure } from "@/lib/shared/server-utils";
 import { SectionCard } from "@/components/shared/admin/section-card";
-
-export type Outcome = { ok: true } | Failure;
-
-export function useRun() {
-  const router = useRouter();
-  const [busy, setBusy] = useState(false);
-  async function run(action: () => Promise<Outcome>, success?: string) {
-    if (busy) return false;
-    setBusy(true);
-    const result = await action();
-    setBusy(false);
-    if (!result.ok) {
-      toast.error(result.message);
-      return false;
-    }
-    if (success) toast.success(success);
-    await router.invalidate();
-    return true;
-  }
-  return { busy, run };
-}
 
 export const Section = ({
   title,

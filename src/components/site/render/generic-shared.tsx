@@ -2,8 +2,6 @@ import { cn } from "@/lib/shared/utils";
 
 export type Localized = Record<string, unknown>;
 
-export const str = (value: unknown) => (typeof value === "string" ? value : "");
-
 export function Picture({
   url,
   alt,

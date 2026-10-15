@@ -15,11 +15,12 @@ import {
   DashboardBlock,
   LIVE,
 } from "@/components/erp/dashboard/dashboard-block";
-import { Delta, Kpi, Notice, percent } from "@/components/erp/reports/widgets";
+import { Delta, Kpi, Notice } from "@/components/erp/reports/widgets";
 import { formatDate, formatMoney } from "@/lib/shared/format";
 import { todayLisbon } from "@/lib/erp/reports/dates";
 import { getOverview } from "@/lib/erp/reports/reports.functions";
 import { previousRange, CostState } from "@/lib/erp/reports/types";
+import { percent } from "@/lib/erp/reports/format";
 
 const resultLabel: Record<CostState, string> = {
   [CostState.Definitive]: "Resultado de gestão",

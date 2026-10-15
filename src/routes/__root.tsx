@@ -11,10 +11,10 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 import { PageTransition } from "@/components/site/motion/page-transition";
-import { UnsavedChangesProvider } from "@/hooks/shared/use-unsaved-changes";
 import appCss from "@/styles.css?url";
 import { reportLovableError } from "@/lib/shared/lovable-error-reporting";
 import { logError } from "@/lib/shared/logger";
+import { UnsavedChangesProvider } from "@/components/shared/admin/unsaved-changes-provider";
 
 function NotFoundComponent() {
   return (

@@ -1,5 +1,5 @@
 import { formatNumber } from "@/lib/shared/format";
-import type { useRun } from "./fair-panels-shared";
+import type { useRun } from "@/hooks/shared/use-run";
 
 export const qty = (value: number) => formatNumber(value);
 

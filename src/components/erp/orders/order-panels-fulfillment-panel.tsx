@@ -17,8 +17,9 @@ import {
   OrderStatus,
 } from "@/lib/erp/orders/types";
 import { SectionCard } from "@/components/shared/admin/section-card";
-import { PanelTitle, useRun } from "./order-panels-shared";
+import { PanelTitle } from "./order-panels-shared";
 import { FormDialog } from "@/components/shared/admin/form-dialog";
+import { useRun } from "@/hooks/shared/use-run";
 
 export function FulfillmentPanel({ order }: { order: OrderDetail }) {
   const auth = useAuth();

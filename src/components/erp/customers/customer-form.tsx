@@ -10,7 +10,7 @@ import { PhoneField } from "@/components/shared/admin/phone-field";
 import { Button } from "@/components/shared/ui/button";
 import { DatePickerField } from "@/components/shared/ui/date-picker-field";
 import { useFormSubmit } from "@/hooks/shared/use-form-submit";
-import { bypassUnsavedGuard, useUnsavedChanges } from "@/hooks/shared/use-unsaved-changes";
+import { useUnsavedChanges } from "@/hooks/shared/use-unsaved-changes";
 import { lookupPostalCode } from "@/lib/shared/address/address.functions";
 import { maskPostalCode, postalKindOf } from "@/lib/shared/address/postal-code";
 import {
@@ -23,6 +23,7 @@ import type { Customer, CustomerMatch, CustomerSource } from "@/lib/erp/customer
 import { maskEmail, maskInstagram } from "@/lib/shared/format";
 import { splitPhone } from "@/lib/shared/phone";
 import { DuplicateDialog } from "./duplicate-dialog";
+import { bypassUnsavedGuard } from "@/lib/shared/unsaved-guard";
 
 const NO_SOURCE = "none";
 

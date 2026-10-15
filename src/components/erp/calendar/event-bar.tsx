@@ -2,16 +2,7 @@ import { CircleAlert } from "lucide-react";
 import { eventKinds } from "@/components/erp/calendar/event-kinds";
 import { Badge } from "@/components/shared/ui/badge";
 import { eventStatusLabels, type CalendarEvent, EventStatus } from "@/lib/erp/calendar/types";
-
-export const eventLabel = (event: CalendarEvent) =>
-  [
-    eventKinds[event.kind].label,
-    event.title,
-    event.startTime ? `às ${event.startTime}` : null,
-    event.overdue ? "em atraso" : eventStatusLabels[event.status].toLowerCase(),
-  ]
-    .filter(Boolean)
-    .join(", ");
+import { eventLabel } from "@/lib/erp/calendar/event-label";
 
 const finishedOf = (event: CalendarEvent) =>
   event.status === EventStatus.Done || event.status === EventStatus.Cancelled;

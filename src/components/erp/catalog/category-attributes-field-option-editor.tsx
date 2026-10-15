@@ -4,7 +4,8 @@ import { ColorField } from "@/components/shared/ui/color-field";
 import type { DraftOption, OptionValues } from "@/hooks/erp/catalog/use-category-attributes";
 import { zodFieldErrors } from "@/lib/shared/forms";
 import { optionFormSchema } from "@/lib/erp/catalog/schemas";
-import { EditorActions, applyOnEnter } from "./category-attributes-field-shared";
+import { EditorActions } from "./category-attributes-field-shared";
+import { applyOnEnter } from "@/lib/erp/catalog/sortable";
 
 export function OptionEditor({
   idKey,

@@ -3,9 +3,10 @@ import { DataTable, type DataTableColumn } from "@/components/shared/admin/data-
 import { formatMoney, formatNumber } from "@/lib/shared/format";
 import { getChannels } from "@/lib/erp/reports/reports.functions";
 import type { ChannelRow, ReportFilters } from "@/lib/erp/reports/types";
-import { ChartFrame, RankedBars, SERIES, formatCount } from "./charts";
+import { ChartFrame, RankedBars, SERIES } from "./charts";
 import { ChartSkeleton, Notice, TableSkeleton } from "./widgets";
 import { Margin, RIGHT } from "./tables-tab-shared";
+import { formatCount } from "@/lib/erp/reports/format";
 
 function Share({ part, total }: { part: number; total: number }) {
   const value = total > 0 ? Math.max(part, 0) / total : 0;

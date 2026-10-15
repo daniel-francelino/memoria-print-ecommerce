@@ -2,9 +2,9 @@ import { FieldGroup } from "@/components/shared/admin/field-group";
 import type { RichTextField } from "@/lib/shared/content/blocks";
 import { emptyRich, type RichDoc, type RichTranslatable } from "@/lib/shared/content/richtext";
 import type { Language } from "@/lib/shared/content/types";
-import { useLanguageScope } from "./language-scope";
 import { RichTextEditor } from "./rich-text-editor";
-import type { BlockPictures } from "./block-fields-shared";
+import type { BlockPictures } from "@/lib/cms/editor/block-fields";
+import { useLanguageScope } from "@/hooks/cms/editor/use-language-scope";
 
 export function RichField({
   field,

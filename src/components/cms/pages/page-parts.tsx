@@ -13,15 +13,7 @@ import { LANGUAGE_LABELS } from "@/lib/shared/language";
 import { TranslatableField } from "@/components/cms/editor/translatable-field";
 import { translatableErrors } from "@/hooks/cms/settings/use-setting-form";
 import { FormDialog } from "@/components/shared/admin/form-dialog";
-
-export const slugFrom = (title: string) =>
-  title
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 60);
+import { slugFrom } from "@/lib/shared/content/slug";
 
 const TEMPLATES = [
   { value: "blank", label: "Em branco", blocks: [] as string[] },

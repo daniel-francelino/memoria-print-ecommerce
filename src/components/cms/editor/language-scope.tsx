@@ -1,7 +1,5 @@
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useRef,
@@ -12,29 +10,8 @@ import {
 import { WarningTip } from "@/components/shared/admin/warning-tip";
 import { LANGUAGE_LABELS } from "@/lib/shared/language";
 import { SUPPORTED_LANGUAGES, type Language } from "@/lib/shared/content/types";
-
-let chosen: Language = "pt";
-const listeners = new Set<() => void>();
-const subscribe = (listener: () => void) => {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-};
-const setChosen = (language: Language) => {
-  chosen = language;
-  listeners.forEach((listener) => listener());
-};
-
-type Emptiness = Record<Language, boolean>;
-
-type Scope = {
-  language: Language;
-  languages: Language[];
-  report: (id: string, empty: Emptiness | null) => void;
-};
-
-const ScopeContext = createContext<Scope | null>(null);
-
-export const useLanguageScope = () => useContext(ScopeContext);
+import { chosen, subscribe, setChosen, ScopeContext } from "@/hooks/cms/editor/use-language-scope";
+import type { Emptiness, Scope } from "@/hooks/cms/editor/use-language-scope";
 
 export function LanguageScope({
   languages,
@@ -130,13 +107,4 @@ export function LanguageScope({
       </div>
     </ScopeContext.Provider>
   );
-}
-
-export function useEditingLanguage(): [Language, (language: Language) => void] {
-  const language = useSyncExternalStore(
-    subscribe,
-    () => chosen,
-    () => "pt" as Language,
-  );
-  return [language, setChosen];
 }

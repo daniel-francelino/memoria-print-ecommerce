@@ -2,8 +2,11 @@ import { FieldGroup } from "@/components/shared/admin/field-group";
 import type { ImageRef, SlotsField } from "@/lib/shared/content/blocks";
 import type { Language, Translatable } from "@/lib/shared/content/types";
 import { ImagePickField } from "@/components/cms/media/image-pick-field";
-import { RowActions, SortableList, SortableRow, useSortableOrder } from "./sortable-list";
-import { type BlockPictures, Text, urlOf } from "./block-fields-shared";
+import { RowActions, SortableList, SortableRow } from "./sortable-list";
+import { Text } from "./block-fields-shared";
+import { urlOf } from "@/lib/cms/editor/block-fields";
+import type { BlockPictures } from "@/lib/cms/editor/block-fields";
+import { useSortableOrder } from "@/hooks/cms/editor/use-sortable-order";
 
 export function SlotsEditor({
   field,

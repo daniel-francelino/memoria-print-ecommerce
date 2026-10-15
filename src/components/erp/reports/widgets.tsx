@@ -5,9 +5,6 @@ import { Skeleton } from "@/components/shared/ui/skeleton";
 import { formatMoney, formatNumber } from "@/lib/shared/format";
 import { SectionCard } from "@/components/shared/admin/section-card";
 
-export const percent = (value: number | null) =>
-  value === null ? "—" : `${formatNumber(value, 1)}%`;
-
 export function Kpi({
   label,
   value,

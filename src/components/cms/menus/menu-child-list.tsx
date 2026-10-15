@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
-import { SortableList, SortableRow, useSortableOrder } from "@/components/cms/editor/sortable-list";
+import { SortableList, SortableRow } from "@/components/cms/editor/sortable-list";
 import type { SiteMenuItem } from "@/lib/shared/content/types";
 import type { Item } from "@/components/cms/menus/menu-form-shared";
+import { useSortableOrder } from "@/hooks/cms/editor/use-sortable-order";
 
 export function ChildList({
   kids,

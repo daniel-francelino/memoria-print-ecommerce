@@ -26,7 +26,7 @@ import {
   DialogTitle,
 } from "@/components/shared/ui/dialog";
 import { useFormSubmit } from "@/hooks/shared/use-form-submit";
-import { bypassUnsavedGuard, useUnsavedChanges } from "@/hooks/shared/use-unsaved-changes";
+import { useUnsavedChanges } from "@/hooks/shared/use-unsaved-changes";
 import { can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { centsToEurosInput, formatMoney, parseEurosToCents } from "@/lib/shared/format";
@@ -44,6 +44,7 @@ import {
 } from "@/lib/erp/purchases/types";
 import { todayLisbon } from "@/lib/erp/reports/dates";
 import { SectionCard } from "@/components/shared/admin/section-card";
+import { bypassUnsavedGuard } from "@/lib/shared/unsaved-guard";
 
 const NO_VIA = "none";
 const decimal = (text: string) => Number(text.trim().replace(",", "."));

@@ -3,9 +3,11 @@ import { FieldGroup } from "@/components/shared/admin/field-group";
 import { Button } from "@/components/shared/ui/button";
 import { emptyLeaf, type ItemsField } from "@/lib/shared/content/blocks";
 import type { Language } from "@/lib/shared/content/types";
-import { RowActions, SortableList, SortableRow, useSortableOrder } from "./sortable-list";
-import type { BlockPictures, Content } from "./block-fields-shared";
+import { RowActions, SortableList, SortableRow } from "./sortable-list";
+import type { Content } from "./block-fields-shared";
 import { LeafEditor } from "./block-fields-leaf-editor";
+import type { BlockPictures } from "@/lib/cms/editor/block-fields";
+import { useSortableOrder } from "@/hooks/cms/editor/use-sortable-order";
 
 export function ItemsEditor({
   field,

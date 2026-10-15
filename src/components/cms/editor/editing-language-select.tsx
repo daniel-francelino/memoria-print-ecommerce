@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Languages } from "lucide-react";
 import { CountryFlag } from "@/components/shared/admin/country-flag";
-import { useEditingLanguage } from "@/components/cms/editor/language-scope";
 import {
   Select,
   SelectContent,
@@ -12,6 +11,7 @@ import {
 import { LANGUAGE_FLAGS, LANGUAGE_LABELS } from "@/lib/shared/language";
 import { getSiteSettings } from "@/lib/cms/settings/site.functions";
 import type { Language } from "@/lib/shared/content/types";
+import { useEditingLanguage } from "@/hooks/cms/editor/use-language-scope";
 
 export function EditingLanguageSelect() {
   const [language, setLanguage] = useEditingLanguage();

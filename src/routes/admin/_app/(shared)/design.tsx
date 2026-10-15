@@ -9,11 +9,11 @@ import { ListSkeleton } from "@/components/shared/admin/skeletons";
 import { StatusBadge, type StatusTone } from "@/components/shared/admin/status-badge";
 import { TextField } from "@/components/shared/admin/form-fields";
 import { WarningTip } from "@/components/shared/admin/warning-tip";
-import { siteButtonClass } from "@/components/site/layout/site-button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/shared/ui/alert";
 import { Badge } from "@/components/shared/ui/badge";
 import { Button } from "@/components/shared/ui/button";
 import { Card } from "@/components/shared/ui/card";
+import { siteButtonClass } from "@/lib/site/button-class";
 
 export const Route = createFileRoute("/admin/_app/(shared)/design")({
   beforeLoad: () => {

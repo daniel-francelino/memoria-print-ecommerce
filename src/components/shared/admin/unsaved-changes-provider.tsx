@@ -1,27 +1,8 @@
 import { useBlocker } from "@tanstack/react-router";
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { ConfirmDialog } from "@/components/shared/admin/confirm-dialog";
-
-type GuardContextValue = {
-  hasUnsaved: boolean;
-  setDirty: (id: symbol, dirty: boolean) => void;
-  confirmDiscard: () => Promise<boolean>;
-};
-
-const GuardContext = createContext<GuardContextValue | null>(null);
-let bypassNext = false;
-
-export const bypassUnsavedGuard = () => {
-  bypassNext = true;
-};
+import { consumeBypass } from "@/lib/shared/unsaved-guard";
+import { GuardContext } from "@/hooks/shared/use-unsaved-changes";
 
 export function UnsavedChangesProvider({ children }: { children: React.ReactNode }) {
   const [dirtyIds, setDirtyIds] = useState<Set<symbol>>(() => new Set());
@@ -29,10 +10,7 @@ export function UnsavedChangesProvider({ children }: { children: React.ReactNode
   const handledPrompt = useRef(false);
   const blocked = useBlocker({
     shouldBlockFn: () => {
-      if (bypassNext) {
-        bypassNext = false;
-        return false;
-      }
+      if (consumeBypass()) return false;
       return dirtyIds.size > 0;
     },
     withResolver: true,
@@ -66,10 +44,8 @@ export function UnsavedChangesProvider({ children }: { children: React.ReactNode
 
   function closePrompt(confirmed: boolean) {
     if (confirmed) handledPrompt.current = true;
-    if (routerBlocked) {
-      if (confirmed) blocked.proceed();
-      else blocked.reset();
-    }
+    if (routerBlocked && confirmed) blocked.proceed();
+    if (routerBlocked && !confirmed) blocked.reset();
     if (manualConfirm) {
       manualConfirm(confirmed);
       setManualConfirm(null);
@@ -99,22 +75,4 @@ export function UnsavedChangesProvider({ children }: { children: React.ReactNode
       />
     </GuardContext.Provider>
   );
-}
-
-export function useUnsavedChanges(dirty: boolean) {
-  const context = useContext(GuardContext);
-  if (!context)
-    throw new Error("useUnsavedChanges precisa estar dentro de UnsavedChangesProvider.");
-
-  const id = useMemo(() => Symbol("unsaved-changes"), []);
-  useEffect(() => {
-    context.setDirty(id, dirty);
-    return () => context.setDirty(id, false);
-  }, [context, dirty, id]);
-
-  return dirty ? context.confirmDiscard : async () => true;
-}
-
-export function useHasUnsavedChanges(): boolean {
-  return useContext(GuardContext)?.hasUnsaved ?? false;
 }

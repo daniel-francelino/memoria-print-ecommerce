@@ -7,9 +7,11 @@ import {
   MAX_ATTRIBUTES,
   type CategoryAttributesDraft,
 } from "@/hooks/erp/catalog/use-category-attributes";
-import { EditorBox, useSortableSensors, verticalOnly } from "./category-attributes-field-shared";
+import { EditorBox } from "./category-attributes-field-shared";
 import { AttributeCard } from "./category-attributes-field-attribute-card";
 import { AttributeEditor } from "./category-attributes-field-attribute-editor";
+import { verticalOnly } from "@/lib/erp/catalog/sortable";
+import { useSortableSensors } from "@/hooks/erp/catalog/use-sortable-sensors";
 
 export function CategoryAttributesField({
   draft,

@@ -1,7 +1,8 @@
 import { FadeIn } from "@/components/site/motion/fade-in";
 import type { Language, PublishedFair } from "@/lib/shared/content/types";
-import { useRender } from "./context";
-import { Heading, type Localized, str } from "./generic-shared";
+import { Heading, type Localized } from "./generic-shared";
+import { str } from "@/lib/site/render/values";
+import { useRender } from "@/hooks/site/render/use-render";
 
 const fairDates = (fair: PublishedFair, language: Language) => {
   const locale = language === "pt" ? "pt-PT" : language === "es" ? "es-ES" : "en-GB";

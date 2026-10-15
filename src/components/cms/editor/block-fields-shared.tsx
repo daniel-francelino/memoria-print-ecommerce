@@ -1,21 +1,10 @@
 import { translatableErrors } from "@/hooks/cms/settings/use-setting-form";
-import type { ImageRef, TextField } from "@/lib/shared/content/blocks";
-import { emptyTranslatable, type Language, type Translatable } from "@/lib/shared/content/types";
+import type { TextField } from "@/lib/shared/content/blocks";
+import type { Language, Translatable } from "@/lib/shared/content/types";
 import { TranslatableField } from "./translatable-field";
-
-export type BlockPictures = {
-  urls: Record<string, string | null>;
-  loading?: boolean;
-  remember: (versionId: string, url: string | null) => void;
-};
+import { asTranslatable } from "@/lib/cms/editor/block-fields";
 
 export type Content = Record<string, unknown>;
-
-export const urlOf = (pictures: BlockPictures, image: ImageRef | null | undefined) =>
-  image ? (pictures.urls[image.versionId] ?? (pictures.loading ? undefined : null)) : null;
-
-export const asTranslatable = (value: unknown): Translatable =>
-  (value as Translatable | undefined) ?? emptyTranslatable();
 
 export function Text({
   field,

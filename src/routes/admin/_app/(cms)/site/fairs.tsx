@@ -11,7 +11,7 @@ import { PageHeader } from "@/components/shared/admin/page-header";
 import { ListSkeleton } from "@/components/shared/admin/skeletons";
 import { EditingLanguageSelect } from "@/components/cms/editor/editing-language-select";
 import { PublishButton } from "@/components/cms/publishing/publish-dialog";
-import { SiteStateBadge, useSiteState } from "@/components/cms/publishing/site-state-badge";
+import { SiteStateBadge } from "@/components/cms/publishing/site-state-badge";
 import { TranslatableField } from "@/components/cms/editor/translatable-field";
 import { Button } from "@/components/shared/ui/button";
 import { Label } from "@/components/shared/ui/label";
@@ -27,6 +27,7 @@ import { getSiteSettings } from "@/lib/cms/settings/site.functions";
 import type { Language, SiteFairListing } from "@/lib/shared/content/types";
 import { SectionCard } from "@/components/shared/admin/section-card";
 import { FormDialog } from "@/components/shared/admin/form-dialog";
+import { useSiteState } from "@/hooks/cms/publishing/use-site-state";
 
 export const Route = createFileRoute("/admin/_app/(cms)/site/fairs")({
   head: adminHead("Próximas feiras no site"),

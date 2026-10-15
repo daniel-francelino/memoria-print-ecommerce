@@ -5,9 +5,10 @@ import { submitCustomRequest } from "@/lib/site/public/public.functions";
 import { submitCustomRequestSchema } from "@/lib/shared/content/schemas";
 import type { Language } from "@/lib/shared/content/types";
 import { cn } from "@/lib/shared/utils";
-import { useRender } from "./context";
-import { siteButtonClass } from "@/components/site/layout/site-button";
-import { Heading, type Localized, str } from "./generic-shared";
+import { Heading, type Localized } from "./generic-shared";
+import { siteButtonClass } from "@/lib/site/button-class";
+import { str } from "@/lib/site/render/values";
+import { useRender } from "@/hooks/site/render/use-render";
 
 const FORM_TEXTS: Record<
   Language,

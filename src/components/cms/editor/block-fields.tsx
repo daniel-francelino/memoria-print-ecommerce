@@ -1,7 +1,8 @@
 import type { BlockDef } from "@/lib/shared/content/blocks";
 import type { Language } from "@/lib/shared/content/types";
-import type { BlockPictures, Content } from "./block-fields-shared";
+import type { Content } from "./block-fields-shared";
 import { Field } from "./block-fields-field";
+import type { BlockPictures } from "@/lib/cms/editor/block-fields";
 
 export function BlockFields({
   def,
@@ -40,5 +41,5 @@ export function BlockFields({
   );
 }
 
-export type { BlockPictures } from "./block-fields-shared";
+export type { BlockPictures } from "@/lib/cms/editor/block-fields";
 export { MenuSelect } from "./block-fields-menu-select";

@@ -17,12 +17,8 @@ import { Input } from "@/components/shared/ui/input";
 import { Skeleton } from "@/components/shared/ui/skeleton";
 import type { ProductsField } from "@/lib/shared/content/blocks";
 import { listProductChoices, type ProductChoice } from "@/lib/cms/showcase/showcase.functions";
-import {
-  RowActions,
-  SortableList,
-  SortableRow,
-  useSortableOrder,
-} from "@/components/cms/editor/sortable-list";
+import { RowActions, SortableList, SortableRow } from "@/components/cms/editor/sortable-list";
+import { useSortableOrder } from "@/hooks/cms/editor/use-sortable-order";
 
 export function ProductsEditor({
   field,

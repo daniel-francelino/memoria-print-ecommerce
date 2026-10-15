@@ -53,22 +53,25 @@ export const useMediaUpload = (
     setItems((current) => current.map((item) => (item.id === id ? { ...item, ...change } : item)));
   }, []);
 
-  const add = useCallback((files: File[]) => {
-    setItems((current) => {
-      const accepted = files.slice(0, Math.max(0, MAX_FILES_PER_UPLOAD - current.length));
-      const added = accepted.map((file): UploadItem => {
-        const error = validate(file, allowed);
-        return {
-          id: nextId.current++,
-          file,
-          status: error ? "failed" : "queued",
-          error,
-          outcome: null,
-        };
+  const add = useCallback(
+    (files: File[]) => {
+      setItems((current) => {
+        const accepted = files.slice(0, Math.max(0, MAX_FILES_PER_UPLOAD - current.length));
+        const added = accepted.map((file): UploadItem => {
+          const error = validate(file, allowed);
+          return {
+            id: nextId.current++,
+            file,
+            status: error ? "failed" : "queued",
+            error,
+            outcome: null,
+          };
+        });
+        return [...current, ...added];
       });
-      return [...current, ...added];
-    });
-  }, []);
+    },
+    [allowed],
+  );
 
   const remove = useCallback((id: number) => {
     setItems((current) => current.filter((item) => item.id !== id));
@@ -76,46 +79,49 @@ export const useMediaUpload = (
 
   const clear = useCallback(() => setItems([]), []);
 
-  async function uploadOne(item: UploadItem, ticket: UploadTicket) {
-    const storage = mediaBrowserStorage();
+  const uploadOne = useCallback(
+    async (item: UploadItem, ticket: UploadTicket) => {
+      const storage = mediaBrowserStorage();
 
-    try {
-      const isDocument = isDocumentMime(item.file.type);
-      const [thumb, display] = isDocument
-        ? [null, null]
-        : await Promise.all([makeDerivative(item.file, 400), makeDerivative(item.file, 1600)]);
+      try {
+        const isDocument = isDocumentMime(item.file.type);
+        const [thumb, display] = isDocument
+          ? [null, null]
+          : await Promise.all([makeDerivative(item.file, 400), makeDerivative(item.file, 1600)]);
 
-      const sent = await storage.upload(ticket.uploads.original, item.file, item.file.type);
-      if (!sent) throw new Error("Não foi possível enviar o arquivo.");
+        const sent = await storage.upload(ticket.uploads.original, item.file, item.file.type);
+        if (!sent) throw new Error("Não foi possível enviar o arquivo.");
 
-      if (thumb && ticket.uploads.thumb) {
-        await storage.upload(ticket.uploads.thumb, thumb, thumb.type || "image/webp");
+        if (thumb && ticket.uploads.thumb) {
+          await storage.upload(ticket.uploads.thumb, thumb, thumb.type || "image/webp");
+        }
+        if (display && ticket.uploads.display) {
+          await storage.upload(ticket.uploads.display, display, display.type || "image/webp");
+        }
+
+        const confirmed = await confirmUpload({ data: { sessionId: ticket.sessionId } });
+        if (!confirmed.ok) throw new Error(confirmed.message);
+
+        patch(item.id, {
+          status: "done",
+          error: null,
+          outcome: {
+            assetId: confirmed.assetId,
+            versionId: confirmed.versionId,
+            reused: confirmed.reused,
+            title: confirmed.title,
+          },
+        });
+      } catch (error) {
+        void cancelUpload({ data: { sessionId: ticket.sessionId } });
+        patch(item.id, {
+          status: "failed",
+          error: error instanceof Error ? error.message : "O upload falhou.",
+        });
       }
-      if (display && ticket.uploads.display) {
-        await storage.upload(ticket.uploads.display, display, display.type || "image/webp");
-      }
-
-      const confirmed = await confirmUpload({ data: { sessionId: ticket.sessionId } });
-      if (!confirmed.ok) throw new Error(confirmed.message);
-
-      patch(item.id, {
-        status: "done",
-        error: null,
-        outcome: {
-          assetId: confirmed.assetId,
-          versionId: confirmed.versionId,
-          reused: confirmed.reused,
-          title: confirmed.title,
-        },
-      });
-    } catch (error) {
-      void cancelUpload({ data: { sessionId: ticket.sessionId } });
-      patch(item.id, {
-        status: "failed",
-        error: error instanceof Error ? error.message : "O upload falhou.",
-      });
-    }
-  }
+    },
+    [patch],
+  );
 
   const start = useCallback(async () => {
     if (running.current) return [];
@@ -167,7 +173,7 @@ export const useMediaUpload = (
         return current;
       }),
     );
-  }, [patch]);
+  }, [patch, uploadOne]);
 
   const retryFailed = useCallback(() => {
     setItems((current) =>
@@ -177,7 +183,7 @@ export const useMediaUpload = (
           : item,
       ),
     );
-  }, []);
+  }, [allowed]);
 
   return { items, add, remove, clear, start, retryFailed };
 };

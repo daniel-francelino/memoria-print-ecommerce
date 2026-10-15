@@ -8,10 +8,11 @@ import { SelectField, TextAreaField, TextField } from "@/components/shared/admin
 import { Button } from "@/components/shared/ui/button";
 import { DatePickerField } from "@/components/shared/ui/date-picker-field";
 import { useFormSubmit } from "@/hooks/shared/use-form-submit";
-import { bypassUnsavedGuard, useUnsavedChanges } from "@/hooks/shared/use-unsaved-changes";
+import { useUnsavedChanges } from "@/hooks/shared/use-unsaved-changes";
 import { saveFair } from "@/lib/erp/fairs/fairs.functions";
 import { saveFairSchema } from "@/lib/erp/fairs/schemas";
 import { fairKindLabels, type FairDetail, type FairKind } from "@/lib/erp/fairs/types";
+import { bypassUnsavedGuard } from "@/lib/shared/unsaved-guard";
 
 const NONE = "none";
 

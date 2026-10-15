@@ -21,7 +21,6 @@ import { showcaseCollections } from "@/lib/shared/content/showcase-render";
 import type { RenderBlock } from "@/lib/shared/content/render-model";
 import type { Accent } from "@/lib/shared/content/types";
 import { cn } from "@/lib/shared/utils";
-import { useCommonTexts, useRender, useResolvedLinks } from "./context";
 import {
   CardsGrid,
   ContactBlock,
@@ -35,7 +34,8 @@ import {
   RichTextSection,
   TextSection,
 } from "./generic";
-import { siteButtonClass } from "@/components/site/layout/site-button";
+import { siteButtonClass } from "@/lib/site/button-class";
+import { useCommonTexts, useRender, useResolvedLinks } from "@/hooks/site/render/use-render";
 
 type T = Record<string, unknown>;
 

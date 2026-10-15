@@ -11,7 +11,6 @@ import type { ReactNode } from "react";
 import { Button } from "@/components/shared/ui/button";
 import { Skeleton } from "@/components/shared/ui/skeleton";
 import { cn } from "@/lib/shared/utils";
-import { LOCALE } from "@/lib/shared/format";
 import { SectionCard } from "@/components/shared/admin/section-card";
 
 export function DashboardBlock({
@@ -123,15 +122,3 @@ export function BlockError({
 }
 
 export const LIVE = { refetchInterval: 60_000, refetchOnWindowFocus: true } as const;
-
-export const plural = (count: number, one: string, many: string) =>
-  `${count} ${count === 1 ? one : many}`;
-
-export const clockTime = (iso: string) =>
-  iso
-    ? new Intl.DateTimeFormat(LOCALE, {
-        hour: "2-digit",
-        minute: "2-digit",
-        timeZone: "Europe/Lisbon",
-      }).format(new Date(iso))
-    : "";

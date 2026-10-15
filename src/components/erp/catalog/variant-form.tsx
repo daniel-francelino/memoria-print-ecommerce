@@ -11,7 +11,7 @@ import { SingleImageField } from "@/components/shared/media/single-image-field";
 import { Skeleton } from "@/components/shared/ui/skeleton";
 import { useFormSubmit } from "@/hooks/shared/use-form-submit";
 import { useSingleImage } from "@/hooks/shared/media/use-single-image";
-import { bypassUnsavedGuard, useUnsavedChanges } from "@/hooks/shared/use-unsaved-changes";
+import { useUnsavedChanges } from "@/hooks/shared/use-unsaved-changes";
 import {
   SKU_MAX_LENGTH,
   SKU_MESSAGE,
@@ -31,6 +31,7 @@ import { centsToEurosInput, parseEurosToCents } from "@/lib/shared/format";
 import { forgetThumbs } from "@/hooks/erp/catalog/use-thumbs";
 import { saveVariantImage } from "@/lib/erp/catalog/media-links.functions";
 import type { SingleImage } from "@/lib/shared/media/types";
+import { bypassUnsavedGuard } from "@/lib/shared/unsaved-guard";
 
 const NONE = "none";
 

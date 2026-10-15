@@ -4,7 +4,7 @@ import { FadeIn } from "@/components/site/motion/fade-in";
 import { MotionLink } from "@/components/site/motion/motion-link";
 import type { HomeTranslation } from "@/lib/shared/content/section-texts";
 import { buttonLink, type ResolvedLinks } from "@/lib/shared/content/link";
-import { siteButtonClass } from "@/components/site/layout/site-button";
+import { siteButtonClass } from "@/lib/site/button-class";
 
 const slots5 = [
   "left-[5%] top-[7%] z-10 w-[51%]",

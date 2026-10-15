@@ -1,5 +1,6 @@
 import { FadeIn } from "@/components/site/motion/fade-in";
-import { Heading, type Localized, str } from "./generic-shared";
+import { Heading, type Localized } from "./generic-shared";
+import { str } from "@/lib/site/render/values";
 
 export function TextSection({ t }: { t: Localized }) {
   const paragraphs = (t["paragraphs"] as string[] | undefined) ?? [];

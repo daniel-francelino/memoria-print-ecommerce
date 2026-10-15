@@ -1,9 +1,9 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import { Copy, Pencil, Trash2 } from "lucide-react";
 import type { DataTableAction } from "@/components/shared/admin/data-table";
-import { listFailure } from "@/components/shared/admin/list-content";
 import type { ListSort } from "@/lib/shared/list-sort";
 import type { Failure } from "@/lib/shared/server-utils";
+import { listFailure } from "@/lib/shared/list-failure";
 
 type PageResult<T> = { ok: true; rows: T[]; total: number } | Failure;
 

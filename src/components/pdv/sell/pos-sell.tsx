@@ -5,13 +5,13 @@ import { toast } from "sonner";
 import { SectionCard } from "@/components/shared/admin/section-card";
 import { PosCartPanel } from "@/components/pdv/sell/pos-cart-panel";
 import { PosCatalog } from "@/components/pdv/sell/pos-catalog";
-import { PosHeader, useOnline } from "@/components/pdv/sell/pos-header";
+import { PosHeader } from "@/components/pdv/sell/pos-header";
 import { PosHeldSheet } from "@/components/pdv/sell/pos-held-sheet";
 import { PosOrderDialog } from "@/components/pdv/sell/pos-order-dialog";
 import { PosPayDialog } from "@/components/pdv/sell/pos-pay-dialog";
 import { PosReinforceDialog } from "@/components/pdv/sell/pos-reinforce-dialog";
 import { PosOrderDone, PosSaleDone } from "@/components/pdv/sell/pos-sale-notices";
-import { PosScanner, canScanWithCamera } from "@/components/pdv/sell/pos-scanner";
+import { PosScanner } from "@/components/pdv/sell/pos-scanner";
 import { isTyping, maxOf, totalsOf, type GridVariant } from "@/components/pdv/sell/pos-sell-draft";
 import { Button } from "@/components/shared/ui/button";
 import { Input } from "@/components/shared/ui/input";
@@ -31,6 +31,8 @@ import { sessionCode, type PosSession, type PosVariant } from "@/lib/pdv/sell/ty
 import { can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { centsToEurosInput, formatMoney } from "@/lib/shared/format";
+import { canScanWithCamera } from "@/lib/pdv/sell/scanner";
+import { useOnline } from "@/hooks/pdv/sell/use-online";
 
 export function PosSell({ session }: { session: PosSession }) {
   const auth = useAuth();

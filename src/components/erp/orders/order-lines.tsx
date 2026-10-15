@@ -30,7 +30,8 @@ import {
 } from "@/lib/erp/orders/types";
 import { Supply } from "@/lib/erp/catalog/types";
 import { SectionCard } from "@/components/shared/admin/section-card";
-import { PanelTitle, useRun } from "./order-panels-shared";
+import { PanelTitle } from "./order-panels-shared";
+import { useRun } from "@/hooks/shared/use-run";
 
 const lineActions = (line: OrderLine) => {
   const actions: {

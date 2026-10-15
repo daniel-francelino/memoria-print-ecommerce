@@ -4,8 +4,11 @@ import { Button } from "@/components/shared/ui/button";
 import type { GalleryField, ImageRef } from "@/lib/shared/content/blocks";
 import { emptyTranslatable, type Language, type Translatable } from "@/lib/shared/content/types";
 import { ImagePickField } from "@/components/cms/media/image-pick-field";
-import { RowActions, SortableList, SortableRow, useSortableOrder } from "./sortable-list";
-import { type BlockPictures, Text, urlOf } from "./block-fields-shared";
+import { RowActions, SortableList, SortableRow } from "./sortable-list";
+import { Text } from "./block-fields-shared";
+import { urlOf } from "@/lib/cms/editor/block-fields";
+import type { BlockPictures } from "@/lib/cms/editor/block-fields";
+import { useSortableOrder } from "@/hooks/cms/editor/use-sortable-order";
 
 export function GalleryEditor({
   field,

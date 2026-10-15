@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowDown, ArrowUp, Pencil, Star } from "lucide-react";
 import type { ReactNode } from "react";
-import { SiteStateBadge, useSiteState } from "@/components/cms/publishing/site-state-badge";
+import { SiteStateBadge } from "@/components/cms/publishing/site-state-badge";
 import { WarningTip } from "@/components/shared/admin/warning-tip";
 import { IconButton } from "@/components/shared/admin/icon-button";
 import { SortableRow } from "@/components/cms/editor/sortable-list";
@@ -21,6 +21,7 @@ import {
   type ShowcaseProductRow,
 } from "@/lib/shared/content/types";
 import { cn } from "@/lib/shared/utils";
+import { useSiteState } from "@/hooks/cms/publishing/use-site-state";
 
 const accentClass: Record<Accent, string> = {
   terracota: "bg-terracota",

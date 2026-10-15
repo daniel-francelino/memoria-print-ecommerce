@@ -12,11 +12,12 @@ import {
   type CollectionProductItem,
 } from "@/hooks/erp/catalog/use-collection-products";
 import { useFormSubmit } from "@/hooks/shared/use-form-submit";
-import { bypassUnsavedGuard, useUnsavedChanges } from "@/hooks/shared/use-unsaved-changes";
+import { useUnsavedChanges } from "@/hooks/shared/use-unsaved-changes";
 import { createCollection, saveCollection } from "@/lib/erp/catalog/collections.functions";
 import { collectionFormSchema } from "@/lib/erp/catalog/schemas";
 import type { CollectionStatus } from "@/lib/erp/catalog/types";
 import { formClassName } from "@/lib/shared/utils";
+import { bypassUnsavedGuard } from "@/lib/shared/unsaved-guard";
 
 export function CollectionForm({
   collection,

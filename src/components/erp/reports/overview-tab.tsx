@@ -28,7 +28,8 @@ import {
   Bucket,
 } from "@/lib/erp/reports/types";
 import { ChartFrame, CompositionBar, SERIES, TrendChart } from "./charts";
-import { ChartSkeleton, Delta, Kpi, Notice, ReportSkeleton, percent } from "./widgets";
+import { ChartSkeleton, Delta, Kpi, Notice, ReportSkeleton } from "./widgets";
+import { percent } from "@/lib/erp/reports/format";
 
 const stateLabel: Record<CostState, string> = {
   [CostState.Definitive]: "Resultado de gestão",

@@ -9,8 +9,9 @@ import { deleteFairBudgetItem, saveFairBudgetItem } from "@/lib/erp/fairs/fairs.
 import { budgetSchema } from "@/lib/erp/fairs/schemas";
 import type { FairDetail } from "@/lib/erp/fairs/types";
 import { formatMoney, parseEurosToCents } from "@/lib/shared/format";
-import { AddButton, RemoveButton, Section, useRun } from "./fair-panels-shared";
+import { AddButton, RemoveButton, Section } from "./fair-panels-shared";
 import { FormDialog } from "@/components/shared/admin/form-dialog";
+import { useRun } from "@/hooks/shared/use-run";
 
 export function FairBudget({ fair }: { fair: FairDetail }) {
   const auth = useAuth();

@@ -85,7 +85,6 @@ const asUnknownAs = {
 const legacyAsUnknownAs = [
   "src/components/erp/catalog/category-attributes-field-attribute-card.tsx",
   "src/components/erp/catalog/category-attributes-field-option-row.tsx",
-  "src/components/pdv/sell/pos-scanner.tsx",
   "src/components/site/render/blocks.tsx",
   "src/lib/cms/publishing/render.functions.ts",
   "src/lib/erp/catalog/catalog-writes.ts",
@@ -160,7 +159,6 @@ const legacyNestedIf = [
   "src/components/shared/media/media-upload-dialog.tsx",
   "src/components/site/render/public-page.tsx",
   "src/hooks/shared/use-form-submit.ts",
-  "src/hooks/shared/use-unsaved-changes.tsx",
   "src/lib/cms/publishing/checks.ts",
   "src/lib/erp/catalog/catalog-writes.ts",
   "src/lib/erp/catalog/categories.functions.ts",
@@ -210,6 +208,7 @@ export default tseslint.config(
     },
     rules: {
       ...reactHooks.configs.recommended.rules,
+      "react-hooks/exhaustive-deps": "error",
       "no-restricted-imports": [
         "error",
         {
@@ -223,7 +222,7 @@ export default tseslint.config(
           patterns: [noSiteContentInCode],
         },
       ],
-      "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
+      "react-refresh/only-export-components": ["error", { allowConstantExport: true }],
       // Correctness and clarity (the TypeScript compiler cannot see these).
       "@typescript-eslint/no-unused-vars": [
         "error",
@@ -299,6 +298,10 @@ export default tseslint.config(
     files: ["src/components/**/*.tsx", "src/routes/**/*.tsx"],
     ignores: ["src/components/shared/ui/sidebar.tsx"],
     rules: { "max-lines": ["warn", { max: 600, skipBlankLines: true, skipComments: true }] },
+  },
+  {
+    files: ["src/components/shared/ui/**/*.tsx"],
+    rules: { "react-refresh/only-export-components": "off" },
   },
   {
     files: ["src/**/*.{ts,tsx}"],

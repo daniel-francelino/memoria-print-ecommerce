@@ -5,7 +5,8 @@ import { Label } from "@/components/shared/ui/label";
 import type { AttributeValues, DraftAttribute } from "@/hooks/erp/catalog/use-category-attributes";
 import { zodFieldErrors } from "@/lib/shared/forms";
 import { attributeFormSchema } from "@/lib/erp/catalog/schemas";
-import { EditorActions, applyOnEnter } from "./category-attributes-field-shared";
+import { EditorActions } from "./category-attributes-field-shared";
+import { applyOnEnter } from "@/lib/erp/catalog/sortable";
 
 export function AttributeEditor({
   initial,

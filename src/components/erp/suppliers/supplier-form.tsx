@@ -13,11 +13,12 @@ import {
 } from "@/components/shared/admin/form-fields";
 import { Button } from "@/components/shared/ui/button";
 import { useFormSubmit } from "@/hooks/shared/use-form-submit";
-import { bypassUnsavedGuard, useUnsavedChanges } from "@/hooks/shared/use-unsaved-changes";
+import { useUnsavedChanges } from "@/hooks/shared/use-unsaved-changes";
 import { centsToEurosInput, maskEmail, parseEurosToCents } from "@/lib/shared/format";
 import { supplierFormSchema } from "@/lib/erp/purchases/schemas";
 import { saveSupplier } from "@/lib/erp/purchases/suppliers.functions";
 import { supplierKindLabels, type Supplier, type SupplierKind } from "@/lib/erp/purchases/types";
+import { bypassUnsavedGuard } from "@/lib/shared/unsaved-guard";
 
 const numberOrUndefined = (text: string) => (text.trim() === "" ? undefined : Number(text.trim()));
 

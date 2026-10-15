@@ -5,9 +5,10 @@ import { PaginationBar } from "@/components/shared/admin/pagination-bar";
 import { formatMoney } from "@/lib/shared/format";
 import { getFairs } from "@/lib/erp/reports/reports.functions";
 import type { FairRow, ReportFilters } from "@/lib/erp/reports/types";
-import { ChartFrame, RankedBars, SERIES, formatCount } from "./charts";
+import { ChartFrame, RankedBars, SERIES } from "./charts";
 import { Notice, TabHint, TableSkeleton } from "./widgets";
 import { PAGE_SIZE, RIGHT } from "./tables-tab-shared";
+import { formatCount } from "@/lib/erp/reports/format";
 
 export function FairsTab({ filters }: { filters: ReportFilters }) {
   const [page, setPage] = useState(1);

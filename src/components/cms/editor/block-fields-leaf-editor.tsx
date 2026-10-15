@@ -6,8 +6,10 @@ import type { Link } from "@/lib/shared/content/link";
 import type { Language } from "@/lib/shared/content/types";
 import { ImagePickField } from "@/components/cms/media/image-pick-field";
 import { LinkPicker } from "@/components/cms/menus/link-picker";
-import { type BlockPictures, Text, urlOf } from "./block-fields-shared";
+import { Text } from "./block-fields-shared";
 import { MenuSelect } from "./block-fields-menu-select";
+import { urlOf } from "@/lib/cms/editor/block-fields";
+import type { BlockPictures } from "@/lib/cms/editor/block-fields";
 
 export function LeafEditor({
   field,

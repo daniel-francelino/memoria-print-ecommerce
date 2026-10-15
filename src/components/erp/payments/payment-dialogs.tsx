@@ -20,17 +20,17 @@ import {
 } from "@/lib/erp/payments/payments.functions";
 import { refundSchema, registerPaymentsSchema, reverseSchema } from "@/lib/erp/payments/schemas";
 import { paymentMethodLabels, type PaymentMethod } from "@/lib/erp/payments/types";
+import { PaymentLinesEditor } from "./payment-lines";
+import { ReasonDialog } from "@/components/shared/admin/reason-dialog";
+import { FormDialog } from "@/components/shared/admin/form-dialog";
 import {
-  PaymentLinesEditor,
   centsText,
   linesTotal,
   needsVerification,
   newLine,
   toPayloadLines,
-  type DraftLine,
-} from "./payment-lines";
-import { ReasonDialog } from "@/components/shared/admin/reason-dialog";
-import { FormDialog } from "@/components/shared/admin/form-dialog";
+} from "@/lib/erp/payments/payment-lines";
+import type { DraftLine } from "@/lib/erp/payments/payment-lines";
 
 export function RegisterPaymentDialog({
   open,

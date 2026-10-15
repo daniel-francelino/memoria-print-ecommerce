@@ -1,24 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, Wifi, WifiOff } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { SpaceSwitcher } from "@/components/shared/admin/space-switcher";
 import { Button } from "@/components/shared/ui/button";
 import { cn } from "@/lib/shared/utils";
-
-export function useOnline() {
-  const [online, setOnline] = useState(true);
-  useEffect(() => {
-    const update = () => setOnline(navigator.onLine);
-    update();
-    window.addEventListener("online", update);
-    window.addEventListener("offline", update);
-    return () => {
-      window.removeEventListener("online", update);
-      window.removeEventListener("offline", update);
-    };
-  }, []);
-  return online;
-}
+import { useOnline } from "@/hooks/pdv/sell/use-online";
 
 export function ConnectionBadge() {
   const online = useOnline();

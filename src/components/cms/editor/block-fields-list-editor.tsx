@@ -3,8 +3,9 @@ import { FieldGroup } from "@/components/shared/admin/field-group";
 import { Button } from "@/components/shared/ui/button";
 import type { ListField } from "@/lib/shared/content/blocks";
 import { emptyTranslatable, type Language, type Translatable } from "@/lib/shared/content/types";
-import { RowActions, SortableList, SortableRow, useSortableOrder } from "./sortable-list";
+import { RowActions, SortableList, SortableRow } from "./sortable-list";
 import { Text } from "./block-fields-shared";
+import { useSortableOrder } from "@/hooks/cms/editor/use-sortable-order";
 
 export function ListEditor({
   field,

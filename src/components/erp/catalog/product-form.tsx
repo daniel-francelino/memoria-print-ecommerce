@@ -22,7 +22,7 @@ import { Switch } from "@/components/shared/ui/switch";
 import { useFormSubmit } from "@/hooks/shared/use-form-submit";
 import { useProductGallery } from "@/hooks/erp/catalog/use-product-gallery";
 import { useProductVariants } from "@/hooks/erp/catalog/use-product-variants";
-import { bypassUnsavedGuard, useUnsavedChanges } from "@/hooks/shared/use-unsaved-changes";
+import { useUnsavedChanges } from "@/hooks/shared/use-unsaved-changes";
 import {
   createProduct,
   listCategoryAttributes,
@@ -39,6 +39,7 @@ import {
   type Variant,
 } from "@/lib/erp/catalog/types";
 import type { GalleryImage } from "@/lib/shared/media/types";
+import { bypassUnsavedGuard } from "@/lib/shared/unsaved-guard";
 
 const NO_COLLECTION = "none";
 

@@ -8,11 +8,12 @@ import { CategoryAttributesField } from "@/components/erp/catalog/category-attri
 import { Button } from "@/components/shared/ui/button";
 import { useCategoryAttributes } from "@/hooks/erp/catalog/use-category-attributes";
 import { useFormSubmit } from "@/hooks/shared/use-form-submit";
-import { bypassUnsavedGuard, useUnsavedChanges } from "@/hooks/shared/use-unsaved-changes";
+import { useUnsavedChanges } from "@/hooks/shared/use-unsaved-changes";
 import { createCategory, saveCategory } from "@/lib/erp/catalog/categories.functions";
 import { categoryFormSchema } from "@/lib/erp/catalog/schemas";
 import { formClassName } from "@/lib/shared/utils";
 import type { Attribute } from "@/lib/erp/catalog/types";
+import { bypassUnsavedGuard } from "@/lib/shared/unsaved-guard";
 
 export function CategoryForm({
   category,

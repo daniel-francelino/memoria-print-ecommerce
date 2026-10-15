@@ -85,14 +85,13 @@ export function PageHeader({
   breadcrumbs?: Crumb[] | undefined;
   actions?: ReactNode;
 }) {
-  const trail = breadcrumbs ?? [{ label: title }];
-  const items: Crumb[] =
-    trail.length > 0 && trail[0]?.to !== "/admin"
+  const setItems = useContext(SetBreadcrumbsContext);
+  const stableItems = useMemo((): Crumb[] => {
+    const trail = breadcrumbs ?? [{ label: title }];
+    return trail.length > 0 && trail[0]?.to !== "/admin"
       ? [{ label: "Início", to: "/admin" }, ...trail]
       : trail;
-
-  const setItems = useContext(SetBreadcrumbsContext);
-  const stableItems = useMemo(() => items, [title, breadcrumbs]);
+  }, [title, breadcrumbs]);
   useEffect(() => {
     setItems?.(stableItems);
     return () => setItems?.([]);

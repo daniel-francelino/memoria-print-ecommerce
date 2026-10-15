@@ -24,11 +24,10 @@ import {
   BlockSkeleton,
   DashboardBlock,
   LIVE,
-  clockTime,
-  plural,
 } from "@/components/erp/dashboard/dashboard-block";
 import { getAttention } from "@/lib/erp/dashboard/dashboard.functions";
 import { NotificationSeverity } from "@/lib/shared/notifications/types";
+import { clockTime, plural } from "@/lib/shared/format";
 
 type Severity = "urgent" | "warning" | "info";
 

@@ -1,13 +1,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import type { PickedCustomer } from "@/components/erp/customers/customer-picker";
-import {
-  linesTotal,
-  needsVerification,
-  newLine,
-  toPayloadLines,
-  type DraftLine,
-} from "@/components/erp/payments/payment-lines";
 import { useUnsavedChanges } from "@/hooks/shared/use-unsaved-changes";
 import { can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
@@ -17,6 +10,13 @@ import { createSaleSchema } from "@/lib/erp/sales/schemas";
 import { createSale } from "@/lib/erp/sales/sales.functions";
 import type { SaleCart } from "./use-sale-cart";
 import type { SaleChannel } from "./use-sale-channel";
+import {
+  linesTotal,
+  needsVerification,
+  newLine,
+  toPayloadLines,
+} from "@/lib/erp/payments/payment-lines";
+import type { DraftLine } from "@/lib/erp/payments/payment-lines";
 
 export function useSaleCheckout({
   cart,

@@ -3,8 +3,9 @@ import { FadeIn } from "@/components/site/motion/fade-in";
 import type { Link } from "@/lib/shared/content/link";
 import type { Accent } from "@/lib/shared/content/types";
 import { cn } from "@/lib/shared/utils";
-import { useRender } from "./context";
-import { type Localized, str } from "./generic-shared";
+import type { Localized } from "./generic-shared";
+import { str } from "@/lib/site/render/values";
+import { useRender } from "@/hooks/site/render/use-render";
 
 const PANEL: Record<Accent, { panel: string; button: string; doodle: string }> = {
   terracota: {

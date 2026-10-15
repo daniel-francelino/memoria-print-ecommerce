@@ -7,7 +7,7 @@ import { PageSkeleton } from "@/components/shared/admin/skeletons";
 import { LoaderError } from "@/components/cms/common/loader-error";
 import { CreatePageButton } from "@/components/cms/pages/page-parts";
 import { PublishButton } from "@/components/cms/publishing/publish-dialog";
-import { SiteStateBadge, useSiteState } from "@/components/cms/publishing/site-state-badge";
+import { SiteStateBadge } from "@/components/cms/publishing/site-state-badge";
 import { Button } from "@/components/shared/ui/button";
 import { can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
@@ -17,6 +17,7 @@ import { listSitePages } from "@/lib/cms/pages/pages.functions";
 import { getSiteSettings, getStructureIssues } from "@/lib/cms/settings/site.functions";
 import type { SiteIssue, SitePage } from "@/lib/shared/content/types";
 import { SectionCard } from "@/components/shared/admin/section-card";
+import { useSiteState } from "@/hooks/cms/publishing/use-site-state";
 
 export const Route = createFileRoute("/admin/_app/(cms)/site/pages/")({
   head: adminHead("Páginas do site"),

@@ -21,12 +21,12 @@ import {
   type SiteLayout,
   type SitePage,
 } from "@/lib/shared/content/types";
-import { slugFrom } from "./page-parts";
 import { OgImageField, SearchPreview } from "@/components/cms/seo/seo-parts";
 import { SettingFormCard } from "@/components/cms/settings/setting-form";
 import { TranslatableField } from "@/components/cms/editor/translatable-field";
 import { SectionCard } from "@/components/shared/admin/section-card";
 import { FormDialog } from "@/components/shared/admin/form-dialog";
+import { slugFrom } from "@/lib/shared/content/slug";
 
 const metaSchema = savePageSchema.omit({ pageId: true, version: true });
 type Meta = z.infer<typeof metaSchema>;

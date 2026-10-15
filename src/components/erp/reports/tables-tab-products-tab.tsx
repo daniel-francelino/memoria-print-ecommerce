@@ -23,9 +23,10 @@ import { useAuth } from "@/lib/shared/auth/use-auth";
 import { formatMoney } from "@/lib/shared/format";
 import { exportTopItems, getTopItems } from "@/lib/erp/reports/reports.functions";
 import { groupLabels, type Group, type ReportFilters, type TopItem } from "@/lib/erp/reports/types";
-import { ChartFrame, RankedBars, formatCount } from "./charts";
+import { ChartFrame, RankedBars } from "./charts";
 import { Notice, TabHint, TableSkeleton } from "./widgets";
 import { Margin, PAGE_SIZE, RIGHT } from "./tables-tab-shared";
+import { formatCount } from "@/lib/erp/reports/format";
 
 export function ProductsTab({ filters }: { filters: ReportFilters }) {
   const auth = useAuth();

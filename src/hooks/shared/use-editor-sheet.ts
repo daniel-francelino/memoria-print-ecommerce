@@ -1,6 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
-import { bypassUnsavedGuard, useUnsavedChanges } from "@/hooks/shared/use-unsaved-changes";
+import { useUnsavedChanges } from "@/hooks/shared/use-unsaved-changes";
+import { bypassUnsavedGuard } from "@/lib/shared/unsaved-guard";
 
 export function useEditorSheet<T>(
   listQueryKey: readonly unknown[],

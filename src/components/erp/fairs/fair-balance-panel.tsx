@@ -25,7 +25,8 @@ import { closeFairBalance, getFairBalance } from "@/lib/erp/fairs/fairs.function
 import { type FairDetail, FairStatus } from "@/lib/erp/fairs/types";
 import { formatDate, formatDateTime, formatMoney } from "@/lib/shared/format";
 import { CostState } from "@/lib/erp/reports/types";
-import { Section, useRun } from "./fair-panels-shared";
+import { Section } from "./fair-panels-shared";
+import { useRun } from "@/hooks/shared/use-run";
 
 function Fig({
   icon: Icon,

@@ -26,8 +26,8 @@ import {
 } from "@/lib/cms/settings/site.functions";
 import { changeLabels } from "@/lib/shared/content/types";
 import { SiteIssues } from "./site-issues";
-import { LIVE_IDS_KEY } from "./site-state-badge";
 import { FormDialog } from "@/components/shared/admin/form-dialog";
+import { LIVE_IDS_KEY } from "@/hooks/cms/publishing/use-site-state";
 
 export const PENDING_KEY = ["site-pending-count"] as const;
 

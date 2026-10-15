@@ -29,7 +29,6 @@ export const SERIES = {
 } as const;
 
 const axisMoney = (cents: number) => `${formatCompact(cents / 100)} €`;
-export const formatCount = (value: number) => formatNumber(value, 0);
 
 function Tip({
   active,

@@ -1,6 +1,6 @@
-import { useLanguageScope } from "@/components/cms/editor/language-scope";
 import { Button } from "@/components/shared/ui/button";
 import type { Language } from "@/lib/shared/content/types";
+import { useLanguageScope } from "@/hooks/cms/editor/use-language-scope";
 
 export function VariableChips({
   variables,

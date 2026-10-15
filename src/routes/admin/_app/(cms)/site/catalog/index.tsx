@@ -10,11 +10,7 @@ import { PageHeader } from "@/components/shared/admin/page-header";
 import { PaginationBar } from "@/components/shared/admin/pagination-bar";
 import { ListSkeleton } from "@/components/shared/admin/skeletons";
 import { PublishButton } from "@/components/cms/publishing/publish-dialog";
-import {
-  SortableList,
-  useOptimisticOrder,
-  useSortableOrder,
-} from "@/components/cms/editor/sortable-list";
+import { SortableList } from "@/components/cms/editor/sortable-list";
 import {
   AccentDot,
   ListingStatus,
@@ -48,6 +44,7 @@ import {
   type ShowcaseCollection,
   type ShowcaseState,
 } from "@/lib/shared/content/types";
+import { useOptimisticOrder, useSortableOrder } from "@/hooks/cms/editor/use-sortable-order";
 
 const PAGE_SIZE = 20;
 const ALL = "all";

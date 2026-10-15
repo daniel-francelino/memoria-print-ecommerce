@@ -10,7 +10,6 @@ import {
 } from "@dnd-kit/core";
 import {
   SortableContext,
-  arrayMove,
   sortableKeyboardCoordinates,
   useSortable,
   verticalListSortingStrategy,
@@ -18,70 +17,12 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { ArrowDown, ArrowUp, GripVertical, Trash2 } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, type ReactNode } from "react";
 import { IconButton } from "@/components/shared/admin/icon-button";
 import { cn } from "@/lib/shared/utils";
+import type { SortableOrder } from "@/hooks/cms/editor/use-sortable-order";
 
 const lockToVerticalAxis: Modifier = ({ transform }) => ({ ...transform, x: 0 });
-
-export function useOptimisticOrder<T extends { id: string }>(items: T[]) {
-  const [pending, setPending] = useState<string[] | null>(null);
-  const shown = pending
-    ? [...items].sort((a, b) => pending.indexOf(a.id) - pending.indexOf(b.id))
-    : items;
-  return { shown, hold: setPending, settle: () => setPending(null) };
-}
-
-export type SortableOrder = {
-  ids: string[];
-  move: (from: number, to: number, animate?: boolean) => void;
-  remove: (index: number) => void;
-  slide: boolean;
-  step: (index: number, direction: -1 | 1) => void;
-};
-
-export function useSortableOrder<T>({
-  list,
-  onChange,
-  idOf,
-}: {
-  list: T[];
-  onChange: (next: T[]) => void;
-  idOf?: (item: T) => string;
-}): SortableOrder {
-  const generated = useRef<string[]>([]);
-  if (!idOf && generated.current.length !== list.length) {
-    generated.current = list.map((_, index) => generated.current[index] ?? crypto.randomUUID());
-  }
-  const ids = idOf ? list.map(idOf) : generated.current;
-
-  const [slide, setSlide] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
-
-  const move = (from: number, to: number, animate = false) => {
-    if (from === to || from < 0 || to < 0 || from >= list.length || to >= list.length) return;
-    if (!idOf) generated.current = arrayMove(generated.current, from, to);
-    if (animate) {
-      setSlide(true);
-      clearTimeout(timer.current);
-      timer.current = setTimeout(() => setSlide(false), 400);
-    }
-    onChange(arrayMove(list, from, to));
-  };
-  const remove = (index: number) => {
-    if (!idOf) generated.current = generated.current.filter((_, position) => position !== index);
-    onChange(list.filter((_, position) => position !== index));
-  };
-
-  return {
-    ids,
-    move,
-    remove,
-    slide,
-    step: (index, direction) => move(index, index + direction, true),
-  };
-}
 
 const Motion = createContext<{ slide: boolean; animate: boolean }>({ slide: false, animate: true });
 

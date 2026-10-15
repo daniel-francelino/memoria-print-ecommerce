@@ -17,7 +17,7 @@ import {
 } from "@/components/shared/ui/select";
 import { useDebouncedValue } from "@/hooks/shared/use-debounced-value";
 import { useFormSubmit } from "@/hooks/shared/use-form-submit";
-import { bypassUnsavedGuard, useUnsavedChanges } from "@/hooks/shared/use-unsaved-changes";
+import { useUnsavedChanges } from "@/hooks/shared/use-unsaved-changes";
 import { centsToEurosInput, formatMoney, parseEurosToCents } from "@/lib/shared/format";
 import {
   findExpenseDuplicates,
@@ -30,6 +30,7 @@ import { expenseNatureLabels, type ExpenseDetail, type ExpenseNature } from "@/l
 import { type AllocationDraft, NONE } from "./expense-form-shared";
 import { AllocationRow } from "./expense-form-allocation-row";
 import { SectionCard } from "@/components/shared/admin/section-card";
+import { bypassUnsavedGuard } from "@/lib/shared/unsaved-guard";
 
 const blankAllocation = (nature: ExpenseNature, amount = ""): AllocationDraft => ({
   key: crypto.randomUUID(),

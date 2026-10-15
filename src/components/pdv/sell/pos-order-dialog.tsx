@@ -3,15 +3,7 @@ import { ClipboardCheck, ClipboardList } from "lucide-react";
 import { useState } from "react";
 import { FormError } from "@/components/shared/admin/auth-shell";
 import { CustomerPicker, type PickedCustomer } from "@/components/erp/customers/customer-picker";
-import {
-  PaymentLinesEditor,
-  centsText,
-  linesTotal,
-  needsVerification,
-  newLine,
-  toPayloadLines,
-  type DraftLine,
-} from "@/components/erp/payments/payment-lines";
+import { PaymentLinesEditor } from "@/components/erp/payments/payment-lines";
 import { Button } from "@/components/shared/ui/button";
 import { DatePickerField } from "@/components/shared/ui/date-picker-field";
 import { Label } from "@/components/shared/ui/label";
@@ -32,6 +24,14 @@ import { posOrderSchema } from "@/lib/pdv/sell/schemas";
 import type { PosSession } from "@/lib/pdv/sell/types";
 import { Offer } from "@/lib/erp/catalog/types";
 import { FormDialog } from "@/components/shared/admin/form-dialog";
+import {
+  centsText,
+  linesTotal,
+  needsVerification,
+  newLine,
+  toPayloadLines,
+} from "@/lib/erp/payments/payment-lines";
+import type { DraftLine } from "@/lib/erp/payments/payment-lines";
 
 export type OrderCartLine = {
   id: string;

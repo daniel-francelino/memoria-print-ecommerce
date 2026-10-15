@@ -9,11 +9,7 @@ import { PageSkeleton } from "@/components/shared/admin/skeletons";
 import { ImageChoices } from "@/components/cms/showcase/image-choices";
 import { EditingLanguageSelect } from "@/components/cms/editor/editing-language-select";
 import { PublishButton } from "@/components/cms/publishing/publish-dialog";
-import {
-  SortableList,
-  useOptimisticOrder,
-  useSortableOrder,
-} from "@/components/cms/editor/sortable-list";
+import { SortableList } from "@/components/cms/editor/sortable-list";
 import { WarningTip } from "@/components/shared/admin/warning-tip";
 import { SettingFormCard } from "@/components/cms/settings/setting-form";
 import {
@@ -56,6 +52,7 @@ import {
   type ShowcaseProductRow,
 } from "@/lib/shared/content/types";
 import { SectionCard } from "@/components/shared/admin/section-card";
+import { useOptimisticOrder, useSortableOrder } from "@/hooks/cms/editor/use-sortable-order";
 
 export const Route = createFileRoute("/admin/_app/(cms)/site/catalog/collections/$collectionId")({
   head: adminHead("Coleção na vitrine"),

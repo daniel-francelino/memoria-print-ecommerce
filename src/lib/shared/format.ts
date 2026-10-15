@@ -65,3 +65,15 @@ export const maskQuantity = (typed: string, decimals: number) => {
   if (rest.length === 0) return wholeDigits;
   return `${wholeDigits},${rest.join("").slice(0, decimals)}`;
 };
+
+export const plural = (count: number, one: string, many: string) =>
+  `${count} ${count === 1 ? one : many}`;
+
+export const clockTime = (iso: string) =>
+  iso
+    ? new Intl.DateTimeFormat(LOCALE, {
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZone: "Europe/Lisbon",
+      }).format(new Date(iso))
+    : "";

@@ -17,7 +17,7 @@ import {
 import { OrderLinesSection } from "@/components/erp/orders/order-lines-section";
 import { Button } from "@/components/shared/ui/button";
 import { useFormSubmit } from "@/hooks/shared/use-form-submit";
-import { bypassUnsavedGuard, useUnsavedChanges } from "@/hooks/shared/use-unsaved-changes";
+import { useUnsavedChanges } from "@/hooks/shared/use-unsaved-changes";
 import { can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { centsToEurosInput, parseEurosToCents } from "@/lib/shared/format";
@@ -27,6 +27,7 @@ import { createOrderSchema, updateOrderSchema } from "@/lib/erp/orders/schemas";
 import type { Assignee, OrderDetail } from "@/lib/erp/orders/types";
 import { Channel, Priority, DeliveryMethod } from "@/lib/erp/orders/types";
 import { SectionCard } from "@/components/shared/admin/section-card";
+import { bypassUnsavedGuard } from "@/lib/shared/unsaved-guard";
 
 export function OrderEditor({
   order,

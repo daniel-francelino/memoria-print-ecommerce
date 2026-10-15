@@ -11,7 +11,7 @@ import { Button } from "@/components/shared/ui/button";
 import { Label } from "@/components/shared/ui/label";
 import { Switch } from "@/components/shared/ui/switch";
 import { useFormSubmit } from "@/hooks/shared/use-form-submit";
-import { bypassUnsavedGuard, useUnsavedChanges } from "@/hooks/shared/use-unsaved-changes";
+import { useUnsavedChanges } from "@/hooks/shared/use-unsaved-changes";
 import { listMaterials, setStockItemCost } from "@/lib/erp/costs/costs.functions";
 import { stockCostSchema } from "@/lib/erp/costs/schemas";
 import { centsToEurosInput, maskQuantity, parseEurosToCents } from "@/lib/shared/format";
@@ -26,6 +26,7 @@ import {
   type StockItem,
 } from "@/lib/erp/stock/types";
 import { invalid } from "@/lib/shared/server-utils";
+import { bypassUnsavedGuard } from "@/lib/shared/unsaved-guard";
 
 const parseDecimal = (text: string) => {
   const cleaned = text.trim().replace(",", ".");

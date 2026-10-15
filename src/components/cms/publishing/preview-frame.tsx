@@ -2,12 +2,12 @@ import { ExternalLink, Eye, Monitor, Smartphone, Tablet } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { IconButton } from "@/components/shared/admin/icon-button";
 import { Skeleton } from "@/components/shared/ui/skeleton";
-import { useEditingLanguage } from "@/components/cms/editor/language-scope";
 import { PREVIEW_SOURCE, isPreviewMessage } from "@/lib/cms/common/common";
 import type { RenderModel } from "@/lib/shared/content/render-model";
 import type { Language } from "@/lib/shared/content/types";
 import { cn } from "@/lib/shared/utils";
 import { SectionCard } from "@/components/shared/admin/section-card";
+import { useEditingLanguage } from "@/hooks/cms/editor/use-language-scope";
 
 const DEVICES = [
   { key: "mobile", label: "Celular", width: 390, icon: Smartphone },

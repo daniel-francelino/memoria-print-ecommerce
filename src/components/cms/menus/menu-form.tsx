@@ -14,8 +14,8 @@ import {
 } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 import { TextField } from "@/components/shared/admin/form-fields";
-import { LinkPicker, describeLink, useLinkTargets } from "@/components/cms/menus/link-picker";
-import { SortableList, SortableRow, useSortableOrder } from "@/components/cms/editor/sortable-list";
+import { LinkPicker } from "@/components/cms/menus/link-picker";
+import { SortableList, SortableRow } from "@/components/cms/editor/sortable-list";
 import { PreviewFrame } from "@/components/cms/publishing/preview-frame";
 import { SettingFormCard } from "@/components/cms/settings/setting-form";
 import { TranslatableField } from "@/components/cms/editor/translatable-field";
@@ -29,6 +29,9 @@ import { emptyTranslatable, type SiteMenu } from "@/lib/shared/content/types";
 import { cn } from "@/lib/shared/utils";
 import { type Item, type Value, formSchema } from "@/components/cms/menus/menu-form-shared";
 import { ChildList } from "@/components/cms/menus/menu-child-list";
+import { describeLink } from "@/lib/cms/menus/link-targets";
+import { useLinkTargets } from "@/hooks/cms/menus/use-link-targets";
+import { useSortableOrder } from "@/hooks/cms/editor/use-sortable-order";
 
 const rootsOf = (items: Item[]) => items.filter((item) => !item.parentId);
 

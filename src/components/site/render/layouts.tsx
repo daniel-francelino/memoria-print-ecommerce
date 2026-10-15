@@ -8,8 +8,8 @@ import type { BlockContent } from "@/lib/shared/content/blocks";
 import type { RenderLayout, RenderMenuItem } from "@/lib/shared/content/render-model";
 import type { Language, Translatable } from "@/lib/shared/content/types";
 import { cn } from "@/lib/shared/utils";
-import { useRender } from "./context";
-import { siteButtonClass } from "@/components/site/layout/site-button";
+import { siteButtonClass } from "@/lib/site/button-class";
+import { useRender } from "@/hooks/site/render/use-render";
 
 const text = (value: unknown, language: Language) => {
   const t = value as Translatable | undefined;
