@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { ActiveStatusBadge } from "@/components/erp/catalog/active-status-badge";
 import { Field } from "@/components/shared/admin/auth-shell";
+import { TextField } from "@/components/shared/admin/form-fields";
 import { IconButton } from "@/components/shared/admin/icon-button";
 import { Badge } from "@/components/shared/ui/badge";
 import { Button } from "@/components/shared/ui/button";
@@ -344,15 +345,25 @@ function VariantDraftEditor({
 
       <div className="flex items-end gap-2">
         <div className="flex-1">
-          <Field
+          <TextField
             id="draft-variant-sku"
             label="SKU"
             required
-            hint="letras, números, ponto, hífen ou sublinhado."
+            tip={{
+              label: "Sobre o SKU",
+              content: (
+                <>
+                  Letras, números, ponto, hífen ou sublinhado. Único em toda a loja.
+                  <br />
+                  Sugestão: MP-arte-tamanho-papel-gramatura (ex.: A4, OFFSET, 170).
+                </>
+              ),
+            }}
+            counter
             error={errors["sku"]}
             value={sku}
             maxLength={40}
-            onChange={(event) => setSku(event.target.value)}
+            onValueChange={setSku}
           />
         </div>
         <Button
