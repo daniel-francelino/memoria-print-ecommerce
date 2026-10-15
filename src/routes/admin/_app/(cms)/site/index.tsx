@@ -7,7 +7,6 @@ import {
   ExternalLink,
   FileText,
   Inbox,
-  Info,
   Library,
   ListTree,
   PanelsTopLeft,
@@ -34,7 +33,6 @@ import { can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { formatDateTime } from "@/lib/shared/format";
-import { INTEGRATION_PENDING_NOTE, SITE_INTEGRATION_PENDING } from "@/lib/cms/common/integration";
 import { changeLocation } from "@/lib/cms/common/locations";
 import { listCustomRequests } from "@/lib/cms/requests/requests.functions";
 import { getSiteOverview } from "@/lib/cms/settings/site.functions";
@@ -122,13 +120,6 @@ function SiteOverviewPage() {
           </>
         }
       />
-
-      {SITE_INTEGRATION_PENDING ? (
-        <p className="flex items-start gap-2 rounded-2xl border border-azul/30 bg-azul/5 px-4 py-3 text-sm text-foreground">
-          <Info className="mt-0.5 size-4 shrink-0 text-azul" aria-hidden />
-          <span>{INTEGRATION_PENDING_NOTE}</span>
-        </p>
-      ) : null}
 
       {!result.ok ? (
         <LoaderError title="Não foi possível carregar o estado do site" message={result.message} />

@@ -1,6 +1,6 @@
 import { Search } from "lucide-react";
 import type { Collection } from "@/lib/shared/content/collections-types";
-import type { CatalogTranslation } from "@/lib/site/i18n/catalog";
+import type { CatalogTranslation } from "@/lib/shared/content/section-texts";
 
 function chipClass(active: boolean): string {
   return `rounded-full border px-4 py-2 text-sm font-medium transition-colors ${

@@ -43,7 +43,6 @@ import { formatDate, maskEmail } from "@/lib/shared/format";
 import { cn } from "@/lib/shared/utils";
 import { LANGUAGE_FLAGS, LANGUAGE_LABELS } from "@/lib/shared/language";
 import { splitPhone } from "@/lib/shared/phone";
-import { SITE_INTEGRATION_PENDING } from "@/lib/cms/common/integration";
 import { getSiteSettings } from "@/lib/cms/settings/site.functions";
 import {
   SUPPORTED_LANGUAGES,
@@ -352,7 +351,7 @@ function LanguagesForm({
           <Switch
             id="lang-in-url"
             checked={form.value.inUrl ?? false}
-            disabled={disabled || SITE_INTEGRATION_PENDING}
+            disabled={disabled}
             onCheckedChange={(inUrl) => form.update({ inUrl })}
           />
           <Label htmlFor="lang-in-url" className="font-normal">
@@ -364,11 +363,6 @@ function LanguagesForm({
             e, se não houver, ao alternativo. O sitemap indica aos buscadores as versões de cada
             página (hreflang).
           </InfoTip>
-          {SITE_INTEGRATION_PENDING ? (
-            <span className="rounded-full border border-azul px-2 py-0.5 text-xs text-azul">
-              Integração pendente
-            </span>
-          ) : null}
         </div>
       </div>
     </SettingFormCard>

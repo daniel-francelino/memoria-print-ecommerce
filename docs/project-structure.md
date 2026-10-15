@@ -98,9 +98,8 @@ Os arquivos de `components/cms` (hoje 23, soltos) e de `lib/site` (a parte do ed
 | `motion` | animações e carrossel | `components/motion/*` |
 | `print` | cartão de print e rabiscos | `print-card`, `doodles` |
 | `public` (em `lib`) | leitura da versão publicada e envio de pedidos | `public.functions`, `public-load` |
-| `i18n` (em `lib`) | textos do site por idioma (para o conteúdo que ainda vem do código) | `lib/i18n/*` |
 
-Dados e imagens do site: `src/data/site/` e `src/assets/site/`.
+O site não guarda conteúdo no código: textos, imagens e prints vêm do CMS (ver [Site sem fallback estático](site-sem-fallback-estatico.md)).
 
 ### 4.5 `shared`
 

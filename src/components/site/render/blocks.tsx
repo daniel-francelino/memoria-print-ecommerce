@@ -15,9 +15,8 @@ import { StorySection } from "@/components/site/home/story-section";
 import { ValuesSection } from "@/components/site/home/values-section";
 import { FadeIn } from "@/components/site/motion/fade-in";
 import { MotionLink } from "@/components/site/motion/motion-link";
-import { collections as staticCollections } from "@/data/site/collections";
-import type { CatalogTranslation } from "@/lib/site/i18n/catalog";
-import type { HomeTranslation } from "@/lib/site/i18n/home";
+import type { CatalogTranslation } from "@/lib/shared/content/section-texts";
+import type { HomeTranslation } from "@/lib/shared/content/section-texts";
 import { localizeBlock, type BlockContent } from "@/lib/shared/content/blocks";
 import { buttonLink } from "@/lib/shared/content/link";
 import { showcaseCollections } from "@/lib/shared/content/showcase-render";
@@ -57,15 +56,14 @@ const SPACING: Record<string, string> = {
 };
 
 /**
- * The catalogue: header, search and filters, and the prints of each collection. The prints come
- * from the code for now (they move to the showcase when the site is integrated).
+ * The catalogue: header, search and filters, and the prints of each collection, all from the
+ * showcase of the site. Without a showcase there are no prints.
  */
 function CatalogBlock({ t }: { t: T }) {
   const { language, site } = useRender();
   const tc = useCommonTexts(t);
-  // The ERP's showcase when it has something on the site; the prints in the code until then.
   const fromShowcase = useMemo(() => showcaseCollections(site), [site]);
-  const collections = fromShowcase ?? staticCollections;
+  const collections = useMemo(() => fromShowcase ?? [], [fromShowcase]);
   const [query, setQuery] = useState("");
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
   const texts = t as unknown as CatalogTranslation;
@@ -143,7 +141,7 @@ function CatalogBlock({ t }: { t: T }) {
 
 /** The invitation at the end of the catalogue. */
 function CatalogInvite({ t, links }: { t: T; links: ReturnType<typeof useResolvedLinks> }) {
-  const cta = buttonLink(links, "cta", { href: "", newTab: true });
+  const cta = buttonLink(links, "cta");
   return (
     <section className="px-6 pb-24">
       <FadeIn className="paper-grain relative mx-auto max-w-4xl overflow-hidden rounded-[2.5rem] border border-borda bg-areia-clara px-8 py-16 text-center">
@@ -212,7 +210,7 @@ function Component({ block }: { block: RenderBlock }) {
           tc={tc}
           language={language}
           links={links}
-          {...(showcase ? { source: showcase } : {})}
+          source={showcase ?? []}
           featured={Array.isArray(t["featured"]) ? (t["featured"] as string[]) : []}
           printHref={(print) =>
             `https://wa.me/${site.contacts.whatsapp}?text=${encodeURIComponent(tc.whatsapp.perPrint(print.title[language]))}`
@@ -223,7 +221,6 @@ function Component({ block }: { block: RenderBlock }) {
       return (
         <CustomSection
           t={t as unknown as HomeTranslation["custom"]}
-          tc={tc}
           links={links}
           images={imagesOf(t["images"], pictureOf)}
         />
@@ -250,9 +247,7 @@ function Component({ block }: { block: RenderBlock }) {
     case "quote":
       return <QuoteSection quote={String(t["quote"] ?? "")} />;
     case "finalCta":
-      return (
-        <FinalCtaSection t={t as unknown as HomeTranslation["finalCta"]} tc={tc} links={links} />
-      );
+      return <FinalCtaSection t={t as unknown as HomeTranslation["finalCta"]} links={links} />;
     case "catalogHeader":
       return <CatalogBlock t={t} />;
     case "catalogCustom":

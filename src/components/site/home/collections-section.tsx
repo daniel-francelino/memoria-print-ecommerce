@@ -1,17 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { FadeIn } from "@/components/site/motion/fade-in";
 import { PrintCard } from "@/components/site/print/print-card";
-import { collections } from "@/data/site/collections";
-import { whatsappUrl } from "@/lib/shared/contact";
-import type { CommonTranslation } from "@/lib/site/i18n/common";
+import type { CommonTranslation } from "@/lib/shared/content/section-texts";
 import type { CollectionPrint } from "@/lib/shared/content/collections-types";
-import type { HomeTranslation } from "@/lib/site/i18n/home";
+import type { HomeTranslation } from "@/lib/shared/content/section-texts";
 import { buttonLink, type ResolvedLinks } from "@/lib/shared/content/link";
 import type { Language } from "@/lib/shared/language";
 import type { Collection } from "@/lib/shared/content/collections-types";
 
 const TEASER_COUNT = 8;
-const allPrints = collections.flatMap((collection) => collection.prints);
 
 function shuffled(prints: CollectionPrint[]): CollectionPrint[] {
   const result = prints.slice();
@@ -38,27 +35,24 @@ export function CollectionsSection({
   t: HomeTranslation["collections"];
   tc: CommonTranslation;
   language: Language;
-  /** Where «ver tudo» goes; without it, to the catalogue. */
-  links?: ResolvedLinks;
-  /** The collections to draw prints from (the showcase); the ones in the code when omitted. */
-  source?: Collection[];
+  /** Where «ver tudo» goes. */
+  links: ResolvedLinks;
+  /** The collections to draw prints from: the showcase of the site. */
+  source: Collection[];
   /** Products picked in the CMS (ids), shown in this order; without any, prints drawn at random. */
   featured?: string[];
-  /** Where a print's button goes; WhatsApp with the print's message when omitted. */
-  printHref?: (print: CollectionPrint) => string;
+  /** Where a print's button goes. */
+  printHref: (print: CollectionPrint) => string;
 }) {
-  const prints = useMemo(
-    () => (source ? source.flatMap((collection) => collection.prints) : allPrints),
-    [source],
-  );
+  const prints = useMemo(() => source.flatMap((collection) => collection.prints), [source]);
   const chosen = useMemo(
     () =>
-      source && featured && featured.length > 0
+      featured && featured.length > 0
         ? featured.flatMap((id) => prints.find((print) => print.id === id) ?? [])
         : [],
-    [source, featured, prints],
+    [featured, prints],
   );
-  const viewAll = buttonLink(links, "viewAll", { href: "/catalog", newTab: false });
+  const viewAll = buttonLink(links, "viewAll");
   // Starts with a fixed slice so server and first client render match, then
   // swaps to a random pick once mounted so every visit sees a different mix.
   const [teaserPrints, setTeaserPrints] = useState(() =>
@@ -69,6 +63,7 @@ export function CollectionsSection({
     setTeaserPrints(chosen.length > 0 ? chosen : shuffled(prints).slice(0, TEASER_COUNT));
   }, [prints, chosen]);
 
+  if (teaserPrints.length === 0) return null;
   return (
     <section id="collections" className="scroll-mt-24 px-6 py-24 lg:py-32">
       <div className="mx-auto max-w-6xl">
@@ -88,11 +83,7 @@ export function CollectionsSection({
               rotateClass={i % 2 === 0 ? "sm:-rotate-1" : "sm:rotate-1"}
               delay={i * 0.1}
               ctaLabel={tc.printCta}
-              ctaHref={
-                printHref
-                  ? printHref(print)
-                  : whatsappUrl(tc.whatsapp.perPrint(print.title[language]))
-              }
+              ctaHref={printHref(print)}
             />
           ))}
         </div>

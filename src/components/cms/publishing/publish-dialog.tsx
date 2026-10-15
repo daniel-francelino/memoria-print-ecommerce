@@ -25,11 +25,7 @@ import { can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { formatDateTime } from "@/lib/shared/format";
 import { changeLocation } from "@/lib/cms/common/locations";
-import {
-  INTEGRATION_PENDING_NOTE,
-  SITE_INTEGRATION_PENDING,
-  releasedText,
-} from "@/lib/cms/common/integration";
+import { releasedText } from "@/lib/cms/common/integration";
 import {
   cancelScheduledRelease,
   getPendingSiteChanges,
@@ -222,7 +218,7 @@ function PublishDialog({ onClose }: { onClose: () => void }) {
           </DialogTitle>
           <DialogDescription>
             Cria uma nova versão com o conteúdo salvo. As versões anteriores ficam no histórico e
-            podem ser restauradas.{SITE_INTEGRATION_PENDING ? ` ${INTEGRATION_PENDING_NOTE}` : ""}
+            podem ser restauradas.
           </DialogDescription>
         </DialogHeader>
 

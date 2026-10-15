@@ -3,23 +3,8 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useReducedMotion } from "motion/react";
 import { DoodleStar, DoodleWave } from "@/components/site/print/doodles";
 import { FadeIn } from "@/components/site/motion/fade-in";
-import type { HomeTranslation } from "@/lib/site/i18n/home";
-import market1 from "@/assets/site/markets/market_1_1.webp";
-import market2 from "@/assets/site/markets/market_1_2.webp";
-import market3 from "@/assets/site/markets/market_1_3.webp";
-import market4 from "@/assets/site/markets/market_1_4.webp";
-import market6 from "@/assets/site/markets/market_1_6.webp";
-import market7 from "@/assets/site/markets/market_1_7.webp";
-import market8 from "@/assets/site/markets/market_1_8.webp";
-import market9 from "@/assets/site/markets/market_1_9.webp";
-import market10 from "@/assets/site/markets/market_1_10.webp";
-import marketVideo from "@/assets/site/markets/market_1_5.mp4";
-import marketPoster from "@/assets/site/markets/market_1_5_poster.webp";
+import type { HomeTranslation } from "@/lib/shared/content/section-texts";
 
-// Ordem das fotos = ordem dos textos alternativos em `photosAlt`.
-const photos = [market1, market9, market8, market3, market6, market10, market2, market4, market7];
-// O slide 0 é o vídeo; as fotos seguem-no.
-const slideCount = photos.length + 1;
 const PHOTO_DURATION_MS = 4500;
 
 export function MarketsSection({
@@ -27,20 +12,30 @@ export function MarketsSection({
   pictures,
 }: {
   t: HomeTranslation["markets"];
-  /** Photos chosen in the CMS, by position; the one in the code stays for any that is missing. */
-  pictures?: (string | null)[];
+  /** Photos chosen in the CMS, by position; a position without one is left out. */
+  pictures: (string | null)[];
 }) {
+  const photos = t.photosAlt.flatMap((alt, i) => {
+    const src = pictures[i];
+    return src ? [{ src, alt }] : [];
+  });
+  const slideCount = photos.length;
   const reduceMotion = useReducedMotion();
   const [index, setIndex] = useState(0);
   const [inView, setInView] = useState(false);
   const [hovered, setHovered] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
 
-  const next = useCallback(() => setIndex((i) => (i + 1) % slideCount), []);
-  const prev = useCallback(() => setIndex((i) => (i - 1 + slideCount) % slideCount), []);
+  const next = useCallback(
+    () => setIndex((i) => (slideCount > 0 ? (i + 1) % slideCount : 0)),
+    [slideCount],
+  );
+  const prev = useCallback(
+    () => setIndex((i) => (slideCount > 0 ? (i - 1 + slideCount) % slideCount : 0)),
+    [slideCount],
+  );
 
-  // Só avança (e só toca o vídeo) enquanto a secção está visível.
+  // Só avança enquanto a secção está visível.
   useEffect(() => {
     const el = stageRef.current;
     if (!el) return;
@@ -54,28 +49,12 @@ export function MarketsSection({
     return () => observer.disconnect();
   }, []);
 
-  // O vídeo recomeça sempre do início quando volta a ser o slide ativo.
+  // As fotos avançam sozinhas.
   useEffect(() => {
-    if (index === 0 && videoRef.current) videoRef.current.currentTime = 0;
-  }, [index]);
-
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-    if (index === 0 && inView && !reduceMotion) {
-      // Se o browser bloquear a reprodução, salta para as fotos em vez de ficar parado.
-      video.play().catch(next);
-    } else {
-      video.pause();
-    }
-  }, [index, inView, reduceMotion, next]);
-
-  // As fotos avançam sozinhas; o vídeo avança quando termina (onEnded).
-  useEffect(() => {
-    if (index === 0 || !inView || hovered || reduceMotion) return;
+    if (slideCount < 2 || !inView || hovered || reduceMotion) return;
     const timer = window.setTimeout(next, PHOTO_DURATION_MS);
     return () => window.clearTimeout(timer);
-  }, [index, inView, hovered, reduceMotion, next]);
+  }, [index, slideCount, inView, hovered, reduceMotion, next]);
 
   return (
     <section
@@ -83,7 +62,9 @@ export function MarketsSection({
       aria-labelledby="markets-heading"
       className="scroll-mt-24 px-6 py-20 lg:py-28"
     >
-      <div className="mx-auto grid max-w-6xl items-center gap-14 border-t border-argila/25 pt-12 lg:grid-cols-[1fr_1.05fr] lg:gap-20">
+      <div
+        className={`mx-auto grid max-w-6xl items-center gap-14 border-t border-argila/25 pt-12 lg:gap-20 ${slideCount > 0 ? "lg:grid-cols-[1fr_1.05fr]" : ""}`}
+      >
         <FadeIn>
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-terracota">
             {t.eyebrow}
@@ -104,107 +85,86 @@ export function MarketsSection({
           </div>
         </FadeIn>
 
-        <FadeIn delay={0.15} className="relative mx-auto w-full max-w-xl">
-          <DoodleStar
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-3 -top-5 z-10 w-9 rotate-12 text-amarelo sm:-right-4 sm:w-12"
-          />
-          <div
-            ref={stageRef}
-            role="group"
-            aria-roledescription="carousel"
-            aria-label={t.eyebrow}
-            onMouseEnter={() => setHovered(true)}
-            onMouseLeave={() => setHovered(false)}
-            className="relative"
-          >
-            <div
+        {slideCount > 0 ? (
+          <FadeIn delay={0.15} className="relative mx-auto w-full max-w-xl">
+            <DoodleStar
               aria-hidden="true"
-              className="absolute inset-0 translate-x-2 translate-y-2 rounded-[2rem] rounded-tr-[5rem] bg-amarelo lg:translate-x-3 lg:translate-y-3"
+              className="pointer-events-none absolute -right-3 -top-5 z-10 w-9 rotate-12 text-amarelo sm:-right-4 sm:w-12"
             />
-            <div className="relative aspect-square overflow-hidden rounded-[2rem] rounded-tr-[5rem] bg-areia shadow-[0_18px_35px_-20px] shadow-argila/40">
+            <div
+              ref={stageRef}
+              role="group"
+              aria-roledescription="carousel"
+              aria-label={t.eyebrow}
+              onMouseEnter={() => setHovered(true)}
+              onMouseLeave={() => setHovered(false)}
+              className="relative"
+            >
               <div
-                role="group"
-                aria-roledescription="slide"
-                aria-label={`1 / ${slideCount}`}
-                aria-hidden={index !== 0}
-                className={`absolute inset-0 flex justify-center bg-amarelo transition-opacity duration-700 motion-reduce:transition-none ${index === 0 ? "opacity-100" : "pointer-events-none opacity-0"}`}
-              >
-                {/* Sem som: o ficheiro não tem faixa de áudio e corre em mute. */}
-                <video
-                  ref={videoRef}
-                  src={marketVideo}
-                  poster={marketPoster}
-                  aria-label={t.videoLabel}
-                  muted
-                  playsInline
-                  controls={Boolean(reduceMotion)}
-                  preload="metadata"
-                  onEnded={next}
-                  onError={() => index === 0 && next()}
-                  className="h-full w-auto object-cover"
-                />
+                aria-hidden="true"
+                className="absolute inset-0 translate-x-2 translate-y-2 rounded-[2rem] rounded-tr-[5rem] bg-amarelo lg:translate-x-3 lg:translate-y-3"
+              />
+              <div className="relative aspect-square overflow-hidden rounded-[2rem] rounded-tr-[5rem] bg-areia shadow-[0_18px_35px_-20px] shadow-argila/40">
+                {photos.map(({ src, alt }, i) => {
+                  return (
+                    <div
+                      key={`${i}-${src}`}
+                      role="group"
+                      aria-roledescription="slide"
+                      aria-label={`${i + 1} / ${slideCount}`}
+                      aria-hidden={index !== i}
+                      className={`absolute inset-0 transition-opacity duration-700 motion-reduce:transition-none ${index === i ? "opacity-100" : "pointer-events-none opacity-0"}`}
+                    >
+                      <img
+                        src={src}
+                        alt={alt}
+                        width={720}
+                        height={720}
+                        loading="lazy"
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                  );
+                })}
               </div>
-              {photos.map((fallback, i) => {
-                const src = pictures?.[i] ?? fallback;
-                return (
-                  <div
-                    key={`${i}-${src}`}
-                    role="group"
-                    aria-roledescription="slide"
-                    aria-label={`${i + 2} / ${slideCount}`}
-                    aria-hidden={index !== i + 1}
-                    className={`absolute inset-0 transition-opacity duration-700 motion-reduce:transition-none ${index === i + 1 ? "opacity-100" : "pointer-events-none opacity-0"}`}
-                  >
-                    <img
-                      src={src}
-                      alt={t.photosAlt[i] ?? ""}
-                      width={720}
-                      height={720}
-                      loading="lazy"
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
-                );
-              })}
             </div>
-          </div>
 
-          <div className="mt-8 flex items-center justify-between gap-4">
-            <button
-              type="button"
-              onClick={prev}
-              aria-label={t.prevLabel}
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-argila/40 text-tinta transition-colors hover:border-terracota hover:text-terracota"
-            >
-              <ChevronLeft aria-hidden="true" className="h-5 w-5" />
-            </button>
-            <div className="flex flex-wrap items-center justify-center">
-              {Array.from({ length: slideCount }, (_, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  onClick={() => setIndex(i)}
-                  aria-label={`${t.goToLabel} ${i + 1}`}
-                  aria-current={index === i}
-                  className="group flex h-6 w-5 items-center justify-center"
-                >
-                  <span
-                    className={`block h-2 rounded-full transition-all ${index === i ? "w-6 bg-terracota" : "w-2 bg-argila/40 group-hover:bg-argila"}`}
-                  />
-                </button>
-              ))}
+            <div className="mt-8 flex items-center justify-between gap-4">
+              <button
+                type="button"
+                onClick={prev}
+                aria-label={t.prevLabel}
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-argila/40 text-tinta transition-colors hover:border-terracota hover:text-terracota"
+              >
+                <ChevronLeft aria-hidden="true" className="h-5 w-5" />
+              </button>
+              <div className="flex flex-wrap items-center justify-center">
+                {Array.from({ length: slideCount }, (_, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => setIndex(i)}
+                    aria-label={`${t.goToLabel} ${i + 1}`}
+                    aria-current={index === i}
+                    className="group flex h-6 w-5 items-center justify-center"
+                  >
+                    <span
+                      className={`block h-2 rounded-full transition-all ${index === i ? "w-6 bg-terracota" : "w-2 bg-argila/40 group-hover:bg-argila"}`}
+                    />
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={next}
+                aria-label={t.nextLabel}
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-argila/40 text-tinta transition-colors hover:border-terracota hover:text-terracota"
+              >
+                <ChevronRight aria-hidden="true" className="h-5 w-5" />
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={next}
-              aria-label={t.nextLabel}
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-argila/40 text-tinta transition-colors hover:border-terracota hover:text-terracota"
-            >
-              <ChevronRight aria-hidden="true" className="h-5 w-5" />
-            </button>
-          </div>
-        </FadeIn>
+          </FadeIn>
+        ) : null}
       </div>
     </section>
   );

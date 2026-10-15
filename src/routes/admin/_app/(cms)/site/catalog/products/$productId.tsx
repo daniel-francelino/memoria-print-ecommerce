@@ -23,7 +23,6 @@ import { can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { formatMoney } from "@/lib/shared/format";
-import { commonTranslations } from "@/lib/site/i18n/common";
 import { LANGUAGE_LABELS } from "@/lib/shared/language";
 import { getProductGallery } from "@/lib/erp/catalog/media-links.functions";
 import type { GalleryImage } from "@/lib/shared/media/types";
@@ -64,6 +63,13 @@ const offerLabels: Record<ShowcaseProduct["offer"], string> = {
   authorial: "Autoral",
   custom: "Personalizado",
   resale: "Revenda",
+};
+
+/** The label of the button in the preview of the product; the site takes it from the block. */
+const PREVIEW_CTA: Record<"pt" | "en" | "es", string> = {
+  pt: "Quero este print",
+  en: "I want this print",
+  es: "Quiero este print",
 };
 
 const formSchema = saveProductListingSchema.omit({ productId: true, version: true });
@@ -472,7 +478,7 @@ function CardPreview({
             }}
             language={lang}
             ctaHref={ctaHref}
-            ctaLabel={commonTranslations[lang].printCta}
+            ctaLabel={PREVIEW_CTA[lang]}
           />
         ) : (
           <p className="py-10 text-center text-sm text-muted-foreground">

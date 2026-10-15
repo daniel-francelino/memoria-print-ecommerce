@@ -11,7 +11,6 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as siteIndexRouteImport } from './routes/(site)/index'
 import { Route as siteSplatRouteImport } from './routes/(site)/$'
-import { Route as siteCatalogRouteImport } from './routes/(site)/catalog'
 import { Route as siteRobotsDottxtRouteImport } from './routes/(site)/robots[.]txt'
 import { Route as siteSitemapDotxmlRouteImport } from './routes/(site)/sitemap[.]xml'
 import { Route as AdminAppRouteImport } from './routes/admin/_app'
@@ -114,11 +113,6 @@ const siteIndexRoute = siteIndexRouteImport.update({
 const siteSplatRoute = siteSplatRouteImport.update({
   id: '/(site)/$',
   path: '/$',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const siteCatalogRoute = siteCatalogRouteImport.update({
-  id: '/(site)/catalog',
-  path: '/catalog',
   getParentRoute: () => rootRouteImport,
 } as any)
 const siteRobotsDottxtRoute = siteRobotsDottxtRouteImport.update({
@@ -634,7 +628,6 @@ const AdminAppcmsSiteCatalogProductsProductIdRoute =
 
 export interface FileRoutesByFullPath {
   '/$': typeof siteSplatRoute
-  '/catalog': typeof siteCatalogRoute
   '/robots.txt': typeof siteRobotsDottxtRoute
   '/sitemap.xml': typeof siteSitemapDotxmlRoute
   '/admin': typeof AdminAppRouteWithChildren
@@ -732,7 +725,6 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/$': typeof siteSplatRoute
-  '/catalog': typeof siteCatalogRoute
   '/robots.txt': typeof siteRobotsDottxtRoute
   '/sitemap.xml': typeof siteSitemapDotxmlRoute
   '/': typeof siteIndexRoute
@@ -830,7 +822,6 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/(site)/$': typeof siteSplatRoute
-  '/(site)/catalog': typeof siteCatalogRoute
   '/(site)/robots.txt': typeof siteRobotsDottxtRoute
   '/(site)/sitemap.xml': typeof siteSitemapDotxmlRoute
   '/admin/_app': typeof AdminAppRouteWithChildren
@@ -930,7 +921,6 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/$'
-    | '/catalog'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/admin'
@@ -1028,7 +1018,6 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/$'
-    | '/catalog'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/'
@@ -1125,7 +1114,6 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/(site)/$'
-    | '/(site)/catalog'
     | '/(site)/robots.txt'
     | '/(site)/sitemap.xml'
     | '/admin/_app'
@@ -1224,7 +1212,6 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   siteSplatRoute: typeof siteSplatRoute
-  siteCatalogRoute: typeof siteCatalogRoute
   siteRobotsDottxtRoute: typeof siteRobotsDottxtRoute
   siteSitemapDotxmlRoute: typeof siteSitemapDotxmlRoute
   AdminAppRoute: typeof AdminAppRouteWithChildren
@@ -1255,13 +1242,6 @@ declare module '@tanstack/react-router' {
       path: '/$'
       fullPath: '/$'
       preLoaderRoute: typeof siteSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/(site)/catalog': {
-      id: '/(site)/catalog'
-      path: '/catalog'
-      fullPath: '/catalog'
-      preLoaderRoute: typeof siteCatalogRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/(site)/robots.txt': {
@@ -2094,7 +2074,6 @@ const AdminAppRouteWithChildren = AdminAppRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   siteSplatRoute: siteSplatRoute,
-  siteCatalogRoute: siteCatalogRoute,
   siteRobotsDottxtRoute: siteRobotsDottxtRoute,
   siteSitemapDotxmlRoute: siteSitemapDotxmlRoute,
   AdminAppRoute: AdminAppRouteWithChildren,

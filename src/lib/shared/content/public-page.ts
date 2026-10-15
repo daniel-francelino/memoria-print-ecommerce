@@ -42,8 +42,11 @@ export type PublicPageResult =
   | PublicPageData
   | { status: "redirect"; to: string; code: 301 | 302 }
   | { status: "notFound" }
-  /** No release to read: the site keeps the content of the code. */
-  | { status: "static" };
+  /**
+   * No release to serve: `none` when nothing was ever published, `error` when the release could not
+   * be read and there is none in memory. The site has no content of its own to fall back on.
+   */
+  | { status: "unavailable"; reason: "none" | "error" };
 
 /** An address without query, hash, repeated or trailing slashes: «/», «/sobre-nos/equipa». */
 export function cleanPath(raw: string): string {

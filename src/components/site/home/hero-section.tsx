@@ -2,16 +2,8 @@ import { useEffect, useState } from "react";
 import { DoodleDots, DoodleStar, DoodleWave } from "@/components/site/print/doodles";
 import { FadeIn } from "@/components/site/motion/fade-in";
 import { MotionLink } from "@/components/site/motion/motion-link";
-import type { HomeTranslation } from "@/lib/site/i18n/home";
+import type { HomeTranslation } from "@/lib/shared/content/section-texts";
 import { buttonLink, type ResolvedLinks } from "@/lib/shared/content/link";
-
-const allPrints = Object.values(
-  import.meta.glob<string>("@/assets/site/{collections,custom}/**/*.webp", {
-    eager: true,
-    import: "default",
-    query: "?url",
-  }),
-);
 
 // Posições (em %) para cada print; a altura segue a proporção original da imagem.
 const slots5 = [
@@ -43,7 +35,7 @@ export type CollageSource = {
   chosen: string[];
   /** Draw the chosen prints in a different order on every visit. */
   shuffleChosen: boolean;
-  /** Where the prints come from when none was chosen (the showcase); the code's when omitted. */
+  /** Where the prints come from when none was chosen: the showcase. Empty draws no collage. */
   pool: string[] | undefined;
 };
 
@@ -59,7 +51,8 @@ function buildCollage({ chosen, shuffleChosen, pool }: CollageSource): Piece[] {
     }));
   }
   const slots = Math.random() < 0.3 ? slots3 : slots5;
-  const picks = shuffle(pool && pool.length > 0 ? pool : allPrints).slice(0, slots.length);
+  if (!pool || pool.length === 0) return [];
+  const picks = shuffle(pool).slice(0, slots.length);
   return picks.map((src, i) => ({
     src,
     className: slots[i] ?? "",
@@ -100,13 +93,13 @@ export function HeroSection({
   collage,
 }: {
   t: HomeTranslation["hero"];
-  /** The collage as the CMS configures it; without it, prints of the code drawn at random. */
-  collage?: CollageSource;
-  /** Where the two buttons go; without it they go to the sections of the static home page. */
-  links?: ResolvedLinks;
+  /** The collage as the CMS configures it. */
+  collage: CollageSource;
+  /** Where the two buttons go; without a link a button is not drawn. */
+  links: ResolvedLinks;
 }) {
-  const primary = buttonLink(links, "ctaPrimary", { href: "#paths", newTab: false });
-  const secondary = buttonLink(links, "ctaSecondary", { href: "#story", newTab: false });
+  const primary = buttonLink(links, "ctaPrimary");
+  const secondary = buttonLink(links, "ctaSecondary");
   return (
     <section className="relative overflow-hidden">
       <DoodleDots className="pointer-events-none absolute left-[6%] top-24 hidden w-14 text-terracota/60 lg:block" />
@@ -148,10 +141,7 @@ export function HeroSection({
         </FadeIn>
         <FadeIn delay={0.15} className="relative">
           <DoodleWave className="absolute -left-8 -top-6 w-20 rotate-[-8deg] text-azul" />
-          <PrintCollage
-            alt={t.imageAlt}
-            source={collage ?? { chosen: [], shuffleChosen: false, pool: undefined }}
-          />
+          <PrintCollage alt={t.imageAlt} source={collage} />
           <p className="font-hand absolute -bottom-7 right-6 z-10 rotate-[-2deg] text-2xl text-terracota">
             {t.caption}
           </p>

@@ -1,6 +1,6 @@
 import { DoodleWave } from "@/components/site/print/doodles";
 import { FadeIn } from "@/components/site/motion/fade-in";
-import type { HomeTranslation } from "@/lib/site/i18n/home";
+import type { HomeTranslation } from "@/lib/shared/content/section-texts";
 
 export function ManifestoSection({ t }: { t: HomeTranslation["manifesto"] }) {
   return (

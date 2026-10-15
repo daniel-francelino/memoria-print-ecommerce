@@ -200,12 +200,6 @@ export const allLanguages = SUPPORTED_LANGUAGES;
 /** Links already resolved to an address, by the name the component gives them (see `resolveLink`). */
 export type ResolvedLinks = Record<string, ResolvedLink | null | undefined>;
 
-/**
- * The address for a button of a section: the resolved link when the section was given links
- * (a missing one hides the button), or the section's own default when it was not (the static site).
- */
-export const buttonLink = (
-  links: ResolvedLinks | undefined,
-  key: string,
-  fallback: ResolvedLink,
-): ResolvedLink | null => (links ? (links[key] ?? null) : fallback);
+/** The address for a button of a section: the resolved link of the block; a missing one hides the button. */
+export const buttonLink = (links: ResolvedLinks, key: string): ResolvedLink | null =>
+  links[key] ?? null;

@@ -13,6 +13,13 @@ const serverOnly = {
 
 const KINDS = ["components", "lib", "hooks"];
 
+/** The site has no content of its own: it comes from the CMS (docs/site-sem-fallback-estatico.md). */
+const noSiteContentInCode = {
+  group: ["@/assets/site/**", "@/data/site/**", "@/lib/site/i18n/**"],
+  message:
+    "The public site takes its content from the CMS: images, texts and prints do not live in the code.",
+};
+
 /**
  * The spaces of the project (docs/project-structure.md): inside `components`, `lib` and `hooks`
  * each space has its own folder, and may only import from `shared` and from the spaces it builds
@@ -26,6 +33,7 @@ const boundary = (space, forbidden) => ({
       {
         paths: [serverOnly],
         patterns: [
+          noSiteContentInCode,
           {
             group: forbidden.flatMap((other) => KINDS.map((kind) => `@/${kind}/${other}/**`)),
             message: `\`${space}\` cannot import from ${forbidden.join(" or ")}: move what is shared into \`shared\`.`,
@@ -61,6 +69,7 @@ export default tseslint.config(
                 "TanStack Start does not use the Next.js `server-only` package. Rename the module to `*.server.ts` or mark it with `@tanstack/react-start/server-only`.",
             },
           ],
+          patterns: [noSiteContentInCode],
         },
       ],
       "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],

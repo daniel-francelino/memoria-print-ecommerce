@@ -1,6 +1,6 @@
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 
-import type { CommonTranslation } from "@/lib/site/i18n/common";
+import type { CommonTranslation } from "@/lib/shared/content/section-texts";
 import {
   fillMessage,
   resolveLink,
@@ -73,7 +73,7 @@ const pick = (text: Record<Language, string> | undefined, language: Language) =>
   text?.[language]?.trim() || text?.pt?.trim() || "";
 
 /**
- * The shared texts the home and catalogue sections take as `tc`, from the messages of the site
+ * The shared texts the sections that draw print cards take as `tc`, from the messages of the site
  * (WhatsApp) and the texts a block carries for its print cards.
  */
 export function useCommonTexts(card?: {
@@ -83,9 +83,6 @@ export function useCommonTexts(card?: {
   const { site, language } = useRender();
   return useMemo<CommonTranslation>(
     () => ({
-      nav: { collections: "", custom: "", brand: "", story: "" },
-      headerCta: "",
-      footerTagline: "",
       printCta: typeof card?.printCta === "string" ? card.printCta : "",
       close: typeof card?.closeLabel === "string" ? card.closeLabel : "",
       whatsapp: {

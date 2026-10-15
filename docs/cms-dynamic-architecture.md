@@ -410,7 +410,7 @@ Só depois de o CMS estar fechado.
 1. **Rotas dinâmicas:** uma rota de catch-all por slug (`/$`) e a raiz leem `getPublishedSite()`, encontram a página e chamam `renderPage`. `/catalog` deixa de ser rota própria, passa a ser a página de sistema.
 2. **`renderPage(page, ctx)`:** resolve `header`, percorre `blocks` (ignorando ocultos e componentes desconhecidos, com registo de aviso), renderiza `footer`. Meta tags e `canonical` vêm da página + `seo_defaults`.
 3. **Idioma:** com `inUrl`, `/en/sobre-nos`; os `href` resolvidos já trazem o prefixo.
-4. **Fallback estático:** enquanto houver páginas por migrar, o site mantém o conteúdo atual; sem versão publicada, nada muda.
+4. **Sem fallback estático:** o código não guarda conteúdo do site; sem versão publicada o site responde 503 («em preparação»). Ver [Site sem fallback estático](site-sem-fallback-estatico.md).
 5. **Sitemap/robots/redirects:** gerados do instantâneo (páginas marcadas, `noindex` excluído).
 6. **Cache:** a versão publicada é imutável, por isso a resposta pode ser cacheada por número de versão.
 

@@ -1,6 +1,6 @@
 import { DoodleLeaf, DoodleSun, DoodleWave } from "@/components/site/print/doodles";
 import { FadeIn } from "@/components/site/motion/fade-in";
-import type { HomeTranslation } from "@/lib/site/i18n/home";
+import type { HomeTranslation } from "@/lib/shared/content/section-texts";
 
 const valueIcons = [
   {

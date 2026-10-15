@@ -1,7 +1,7 @@
 import { DoodleVase, DoodleWave } from "@/components/site/print/doodles";
 import { FadeIn } from "@/components/site/motion/fade-in";
 import { MotionLink } from "@/components/site/motion/motion-link";
-import type { HomeTranslation } from "@/lib/site/i18n/home";
+import type { HomeTranslation } from "@/lib/shared/content/section-texts";
 import { buttonLink, type ResolvedLinks } from "@/lib/shared/content/link";
 
 export function PathsSection({
@@ -9,11 +9,11 @@ export function PathsSection({
   links,
 }: {
   t: HomeTranslation["paths"];
-  /** Where the two cards go; without it, to the catalogue and the custom section. */
-  links?: ResolvedLinks;
+  /** Where the two cards go. */
+  links: ResolvedLinks;
 }) {
-  const signature = buttonLink(links, "signature", { href: "/catalog", newTab: false });
-  const custom = buttonLink(links, "custom", { href: "#custom", newTab: false });
+  const signature = buttonLink(links, "signature");
+  const custom = buttonLink(links, "custom");
   return (
     <section id="paths" className="scroll-mt-24 bg-areia-clara px-6 py-24 lg:py-32">
       <div className="mx-auto max-w-6xl">

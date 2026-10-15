@@ -10,7 +10,6 @@ import { PublishButton } from "@/components/cms/publishing/publish-dialog";
 import { Button } from "@/components/shared/ui/button";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
-import { SITE_INTEGRATION_PENDING } from "@/lib/cms/common/integration";
 import { getSeoFilesPreview } from "@/lib/cms/redirects/redirects.functions";
 
 export const Route = createFileRoute("/admin/_app/(cms)/site/sitemap")({
@@ -61,13 +60,6 @@ function SitemapPage() {
         breadcrumbs={[{ label: "Site", to: "/admin/site" }, { label: "Sitemap e robots" }]}
         actions={<PublishButton />}
       />
-      {SITE_INTEGRATION_PENDING ? (
-        <p className="rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground">
-          Estes arquivos passam a ser servidos em /sitemap.xml e /robots.txt quando o site for
-          ligado ao CMS. Até lá, ficam aqui para conferir. O idioma ainda não faz parte do endereço,
-          por isso cada página tem uma só entrada.
-        </p>
-      ) : null}
       {!result.ok ? (
         <LoaderError title="Não foi possível gerar os arquivos" message={result.message} />
       ) : !result.files ? (

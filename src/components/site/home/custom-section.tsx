@@ -2,16 +2,8 @@ import { DoodleLeaf, DoodleStar, DoodleSun, DoodleVase } from "@/components/site
 import { AutoCarousel } from "@/components/site/motion/auto-carousel";
 import { FadeIn } from "@/components/site/motion/fade-in";
 import { MotionLink } from "@/components/site/motion/motion-link";
-import { whatsappUrl } from "@/lib/shared/contact";
-import type { CommonTranslation } from "@/lib/site/i18n/common";
-import type { HomeTranslation } from "@/lib/site/i18n/home";
+import type { HomeTranslation } from "@/lib/shared/content/section-texts";
 import { buttonLink, type ResolvedLinks } from "@/lib/shared/content/link";
-import customPrintBlackCat from "@/assets/site/custom/13.webp";
-import customPrintParisCouple from "@/assets/site/custom/jessica.webp";
-import customPrintWhiteCat from "@/assets/site/custom/khaleensi.webp";
-import customPrintFlowerPortrait from "@/assets/site/custom/marquise.webp";
-import customPrintTuxedoCat from "@/assets/site/custom/ny.webp";
-import customPrintCouplePopArt from "@/assets/site/custom/r_and_d.webp";
 
 const stepIcons = [DoodleSun, DoodleVase, DoodleStar, DoodleLeaf];
 const referenceAccents = [
@@ -24,18 +16,20 @@ const referenceAccents = [
 
 export function CustomSection({
   t,
-  tc,
   images,
   links,
 }: {
   t: HomeTranslation["custom"];
-  tc: CommonTranslation;
-  /** Pictures chosen in the CMS, by position; the one in the code stays for any that is missing. */
-  images?: (string | null)[];
-  /** Where the button goes; without it, to WhatsApp with the message for a custom print. */
-  links?: ResolvedLinks;
+  /** Pictures chosen in the CMS, by position; a position without one is left out. */
+  images: (string | null)[];
+  /** Where the button goes. */
+  links: ResolvedLinks;
 }) {
-  const cta = buttonLink(links, "cta", { href: whatsappUrl(tc.whatsapp.custom), newTab: true });
+  const cta = buttonLink(links, "cta");
+  const slides = t.imagesAlt.flatMap((alt, i) => {
+    const src = images[i];
+    return src ? [{ src, alt }] : [];
+  });
   return (
     <section id="custom" className="scroll-mt-24 border-t border-borda/70 px-6 py-24 lg:py-32">
       <div className="mx-auto max-w-6xl">
@@ -60,17 +54,9 @@ export function CustomSection({
           </FadeIn>
           <FadeIn delay={0.15} className="relative mx-auto w-full max-w-md">
             <DoodleStar className="pointer-events-none absolute -right-1 -top-6 z-10 w-9 text-amarelo" />
-            <AutoCarousel
-              className="aspect-4/5 w-full"
-              images={[
-                customPrintBlackCat,
-                customPrintParisCouple,
-                customPrintWhiteCat,
-                customPrintFlowerPortrait,
-                customPrintTuxedoCat,
-                customPrintCouplePopArt,
-              ].map((fallback, i) => ({ src: images?.[i] ?? fallback, alt: t.imagesAlt[i] ?? "" }))}
-            />
+            {slides.length > 0 ? (
+              <AutoCarousel className="aspect-4/5 w-full" images={slides} />
+            ) : null}
           </FadeIn>
         </div>
         <div className="mt-20 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">

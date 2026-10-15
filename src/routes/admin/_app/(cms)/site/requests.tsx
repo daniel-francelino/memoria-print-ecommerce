@@ -40,7 +40,6 @@ import { can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { formatDateTime } from "@/lib/shared/format";
-import { SITE_INTEGRATION_PENDING } from "@/lib/cms/common/integration";
 import { LANGUAGE_FLAGS, LANGUAGE_LABELS } from "@/lib/shared/language";
 import { listTableProps } from "@/lib/shared/list-table";
 import { formatPhone } from "@/lib/shared/phone";
@@ -258,13 +257,6 @@ function RequestsPage() {
         description="O que as pessoas pedem pelo formulário do site: responder, acompanhar e passar a cliente do ERP."
         breadcrumbs={[{ label: "Site", to: "/admin/site" }, { label: "Pedidos de personalizado" }]}
       />
-
-      {SITE_INTEGRATION_PENDING ? (
-        <p className="rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground">
-          O formulário ainda não está no site: entra na etapa de integração. A recepção já está
-          pronta, com proteção contra envios automáticos e limite de pedidos por contato.
-        </p>
-      ) : null}
 
       <ListToolbar<RequestTab>
         tabs={tabs}

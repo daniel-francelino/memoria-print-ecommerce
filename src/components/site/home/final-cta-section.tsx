@@ -1,26 +1,19 @@
 import { DoodleDots, DoodleSun } from "@/components/site/print/doodles";
 import { FadeIn } from "@/components/site/motion/fade-in";
 import { MotionLink } from "@/components/site/motion/motion-link";
-import { whatsappUrl } from "@/lib/shared/contact";
-import type { CommonTranslation } from "@/lib/site/i18n/common";
-import type { HomeTranslation } from "@/lib/site/i18n/home";
+import type { HomeTranslation } from "@/lib/shared/content/section-texts";
 import { buttonLink, type ResolvedLinks } from "@/lib/shared/content/link";
 
 export function FinalCtaSection({
   t,
-  tc,
   links,
 }: {
   t: HomeTranslation["finalCta"];
-  tc: CommonTranslation;
-  /** Where the two buttons go; without it, to the catalogue and to WhatsApp. */
-  links?: ResolvedLinks;
+  /** Where the two buttons go. */
+  links: ResolvedLinks;
 }) {
-  const signature = buttonLink(links, "ctaSignature", { href: "/catalog", newTab: false });
-  const custom = buttonLink(links, "ctaCustom", {
-    href: whatsappUrl(tc.whatsapp.custom),
-    newTab: true,
-  });
+  const signature = buttonLink(links, "ctaSignature");
+  const custom = buttonLink(links, "ctaCustom");
   return (
     <section className="px-6 pb-24">
       <FadeIn className="relative mx-auto max-w-5xl overflow-hidden rounded-[2.5rem] bg-terracota px-8 py-20 text-center text-areia">
