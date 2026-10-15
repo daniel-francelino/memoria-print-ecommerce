@@ -6,6 +6,7 @@ import { WhatsAppIcon } from "@/components/shared/icons/whatsapp-icon";
 import { Button } from "@/components/shared/ui/button";
 import { whatsappUrl } from "@/lib/shared/contact";
 import { unlockOrderPortal } from "@/lib/erp/orders/portal.functions";
+import { SectionCard } from "@/components/shared/admin/section-card";
 
 /**
  * The password of the order, asked once per browser: the link alone does not open it, because the page
@@ -55,9 +56,9 @@ export function PortalPasswordGate({
   }
 
   return (
-    <form
+    <SectionCard padding="lg" as="form" className="mx-auto max-w-sm space-y-4"
       onSubmit={(event) => void submit(event)}
-      className="mx-auto max-w-sm space-y-4 rounded-2xl border border-border bg-card p-6"
+     
     >
       <div className="flex items-center gap-2">
         <LockKeyhole className="size-5 text-primary" aria-hidden="true" />
@@ -92,6 +93,6 @@ export function PortalPasswordGate({
           Não tenho a senha
         </a>
       </Button>
-    </form>
+    </SectionCard>
   );
 }

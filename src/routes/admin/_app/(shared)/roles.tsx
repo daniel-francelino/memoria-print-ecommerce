@@ -23,6 +23,7 @@ import { saveRoleSchema } from "@/lib/shared/auth/schemas";
 import type { ActionInfo, RoleDetail } from "@/lib/shared/auth/types";
 import { focusFirstInvalid, zodFieldErrors } from "@/lib/shared/forms";
 import { cn } from "@/lib/shared/utils";
+import { SectionCard } from "@/components/shared/admin/section-card";
 
 export const Route = createFileRoute("/admin/_app/(shared)/roles")({
   beforeLoad: ({ context }) => requireAction(context, "roles.manage"),
@@ -261,14 +262,14 @@ function RoleEditor({
   }
 
   return (
-    <form
+    <SectionCard as="form" className="space-y-5"
       ref={formRef}
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
         void onSave();
       }}
-      className="space-y-5 rounded-2xl border border-border bg-card p-5"
+     
     >
       {readOnly ? (
         <div className="rounded-md border border-border bg-background p-3 text-sm">
@@ -417,6 +418,6 @@ function RoleEditor({
         confirmLabel="Apagar perfil"
         onConfirm={onDelete}
       />
-    </form>
+    </SectionCard>
   );
 }

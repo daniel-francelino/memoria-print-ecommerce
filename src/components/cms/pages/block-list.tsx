@@ -16,8 +16,8 @@ import { moveId } from "@/lib/cms/common/order";
 import { addSiteBlock, duplicateSiteBlock, type Structure, removeSiteBlock, reorderSiteBlocks, setSiteBlockVisible, shareSiteBlock, unshareSiteBlock } from "@/lib/cms/pages/pages.functions";
 import type { PlacedBlock } from "@/lib/shared/content/types";
 import { cn } from "@/lib/shared/utils";
-import { BlockRow } from "@/components/cms/pages/pageId-block-row";
-import { CompactBlock } from "@/components/cms/pages/pageId-compact-block";
+import { BlockRow } from "@/components/cms/pages/block-row";
+import { CompactBlock } from "@/components/cms/pages/compact-block";
 
 const verticalOnly: Modifier = ({ transform }) => ({ ...transform, x: 0 });
 

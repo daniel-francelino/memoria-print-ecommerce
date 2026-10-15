@@ -47,6 +47,7 @@ import {
 } from "@/lib/cms/redirects/redirects.functions";
 import { saveRedirectSchema } from "@/lib/shared/content/schemas";
 import type { SiteRedirect } from "@/lib/shared/content/types";
+import { SectionCard } from "@/components/shared/admin/section-card";
 
 const PAGE_SIZE = 20;
 
@@ -187,9 +188,9 @@ function RedirectsPage() {
           ) : (
             <ul className="space-y-2" aria-busy={isFetching}>
               {visible.map((redirect) => (
-                <li
+                <SectionCard padding="xs" as="li" className="flex flex-wrap items-center gap-3"
                   key={redirect.id}
-                  className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card p-3"
+                 
                 >
                   <div className="min-w-0 flex-1 basis-64 space-y-1">
                     <p className="flex flex-wrap items-center gap-2 text-sm text-foreground">
@@ -226,7 +227,7 @@ function RedirectsPage() {
                       </Button>
                     </div>
                   ) : null}
-                </li>
+                </SectionCard>
               ))}
             </ul>
           )}

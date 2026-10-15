@@ -23,6 +23,7 @@ import { createOrder, updateOrder } from "@/lib/erp/orders/orders.functions";
 import { createOrderSchema, updateOrderSchema } from "@/lib/erp/orders/schemas";
 import type { Assignee, OrderDetail } from "@/lib/erp/orders/types";
 import { Channel, Priority, DeliveryMethod } from "@/lib/erp/orders/types";
+import { SectionCard } from "@/components/shared/admin/section-card";
 
 /** Draft of an order: header, customer and lines. Creates when there is no `order`. */
 export function OrderEditor({
@@ -124,11 +125,11 @@ export function OrderEditor({
   const disabled = form.busy;
 
   return (
-    <form
+    <SectionCard as="form" className="space-y-6"
       ref={form.formRef}
       onSubmit={onSubmit}
       noValidate
-      className="space-y-6 rounded-2xl border border-border bg-card p-5"
+     
     >
       <OrderHeaderFields
         header={header}
@@ -165,6 +166,6 @@ export function OrderEditor({
           {disabled ? "Salvando…" : order ? "Salvar rascunho" : "Criar rascunho"}
         </Button>
       </div>
-    </form>
+    </SectionCard>
   );
 }

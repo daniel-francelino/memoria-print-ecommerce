@@ -24,6 +24,7 @@ import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { createSiteMenu, deleteSiteMenu, listSiteMenus } from "@/lib/cms/menus/menus.functions";
 import type { SiteMenu } from "@/lib/shared/content/types";
+import { SectionCard } from "@/components/shared/admin/section-card";
 
 export const Route = createFileRoute("/admin/_app/(cms)/site/menus/")({
   head: adminHead("Menus do site"),
@@ -93,9 +94,9 @@ function MenusPage() {
       ) : (
         <ul className="space-y-3">
           {result.menus.map((menu) => (
-            <li
+            <SectionCard padding="sm" as="li" className="flex flex-wrap items-center gap-3"
               key={menu.id}
-              className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card p-4"
+             
             >
               <ListTree className="size-5 shrink-0 text-muted-foreground" aria-hidden />
               <div className="min-w-0 flex-1 basis-56">
@@ -127,7 +128,7 @@ function MenusPage() {
                   Excluir
                 </Button>
               ) : null}
-            </li>
+            </SectionCard>
           ))}
         </ul>
       )}

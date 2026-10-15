@@ -100,6 +100,38 @@ const legacyAsUnknownAs = [
 ];
 const legacyTsx = legacyAsUnknownAs.filter((file) => file.endsWith(".tsx"));
 const legacyTs = legacyAsUnknownAs.filter((file) => file.endsWith(".ts"));
+
+/**
+ * Components (docs/auditoria-componentes-reutilizaveis.md, R1): the card of a section is
+ * `SectionCard`, not the classes written out. The files below still have some (tables, floating
+ * panels, forms that are a card only when not embedded); the list can only shrink.
+ */
+const rawCard = ["Literal", "TemplateElement"].map((node) => ({
+  selector: String.raw`${node}[${node === "Literal" ? "value" : "value.raw"}=/rounded-2xl border border-border bg-card/]`,
+  message: "Use <SectionCard> (components/shared/admin) instead of writing the card classes.",
+}));
+const legacyRawCard = [
+  "src/components/cms/pages/block-list.tsx",
+  "src/components/cms/seo/seo-parts.tsx",
+  "src/components/cms/showcase/showcase-parts.tsx",
+  "src/components/erp/calendar/month-grid.tsx",
+  "src/components/erp/calendar/time-grid.tsx",
+  "src/components/erp/catalog/variant-form.tsx",
+  "src/components/erp/customers/customer-form.tsx",
+  "src/components/erp/dashboard/dashboard-block.tsx",
+  "src/components/erp/dashboard/top-items.tsx",
+  "src/components/erp/dashboard/week-agenda.tsx",
+  "src/components/erp/fairs/fair-form.tsx",
+  "src/components/erp/sales/sale-catalog.tsx",
+  "src/components/erp/stock/item-form.tsx",
+  "src/components/erp/stock/movement-form.tsx",
+  "src/components/erp/suppliers/supplier-form.tsx",
+  "src/components/shared/admin/data-table.tsx",
+  "src/components/shared/admin/section-card.tsx",
+  "src/components/shared/media/image-slot.tsx",
+];
+const inBoth = (a, b) => a.filter((file) => b.includes(file));
+const onlyIn = (a, b) => a.filter((file) => !b.includes(file));
 const colourExempt = [
   "src/components/shared/ui/color-field.tsx",
   "src/components/shared/ui/chart.tsx",
@@ -139,14 +171,23 @@ export default tseslint.config(
       "@typescript-eslint/consistent-type-imports": ["error", { fixStyle: "inline-type-imports" }],
     },
   },
-  // Colours (design system) and `as unknown as` (types), see the constants above.
+  // Colours (design system), `as unknown as` (types) and section cards (components), see the
+  // constants above. A file listed as legacy for one rule still gets the others.
   {
     files: ["src/**/*.tsx"],
-    ignores: [...colourExempt, ...legacyTsx],
+    ignores: [...colourExempt, ...legacyTsx, ...legacyRawCard],
+    rules: { "no-restricted-syntax": ["error", ...colourSelectors, asUnknownAs, ...rawCard] },
+  },
+  {
+    files: onlyIn(legacyTsx, legacyRawCard),
+    rules: { "no-restricted-syntax": ["error", ...colourSelectors, ...rawCard] },
+  },
+  {
+    files: onlyIn(legacyRawCard, legacyTsx),
     rules: { "no-restricted-syntax": ["error", ...colourSelectors, asUnknownAs] },
   },
   {
-    files: legacyTsx,
+    files: inBoth(legacyTsx, legacyRawCard),
     rules: { "no-restricted-syntax": ["error", ...colourSelectors] },
   },
   {
@@ -157,6 +198,18 @@ export default tseslint.config(
     files: ["src/**/*.ts"],
     ignores: [...legacyTs, "src/routeTree.gen.ts"],
     rules: { "no-restricted-syntax": ["error", asUnknownAs] },
+  },
+  // Components stay readable (docs/auditoria-componentes-reutilizaveis.md, R5): a warning past 600
+  // lines. The files below are over it for now (one long screen each); the list can only shrink.
+  {
+    files: ["src/components/**/*.tsx", "src/routes/**/*.tsx"],
+    ignores: [
+      "src/components/erp/fairs/fair-stock.tsx",
+      "src/components/pdv/sell/pos-sell.tsx",
+      "src/components/shared/ui/sidebar.tsx",
+      "src/routes/admin/_app/(shared)/media/index.tsx",
+    ],
+    rules: { "max-lines": ["warn", { max: 600, skipBlankLines: true, skipComments: true }] },
   },
   // Boundaries between the spaces. The point of sale builds on the ERP (one way only).
   boundary("erp", ["pdv", "cms", "site"]),

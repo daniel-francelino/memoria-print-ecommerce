@@ -29,6 +29,7 @@ import { statusLabels, type ProfileRow, type RoleSummary, AccountStatus } from "
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { listAssignableRoles, listProfiles, setAccess } from "@/lib/shared/auth/users.functions";
 import { formatDate } from "@/lib/shared/format";
+import { SectionCard } from "@/components/shared/admin/section-card";
 
 export const Route = createFileRoute("/admin/_app/(shared)/users")({
   beforeLoad: ({ context }) => requireAction(context, "users.view"),
@@ -228,7 +229,7 @@ function UserCard({ row, roles }: { row: ProfileRow; roles: RoleSummary[] }) {
   );
 
   return (
-    <li className="rounded-2xl border border-border bg-card p-4">
+    <SectionCard padding="sm" as="li">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="truncate font-medium text-foreground">
@@ -335,6 +336,6 @@ function UserCard({ row, roles }: { row: ProfileRow; roles: RoleSummary[] }) {
           )
         }
       />
-    </li>
+    </SectionCard>
   );
 }

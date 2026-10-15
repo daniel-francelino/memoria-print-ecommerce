@@ -27,6 +27,7 @@ import {
 import { formatDate, formatMoney } from "@/lib/shared/format";
 import { orderStatusLabels, type OrderStatus } from "@/lib/erp/orders/types";
 import { listCustomerSales } from "@/lib/erp/sales/sales.functions";
+import { SectionCard } from "@/components/shared/admin/section-card";
 
 export const Route = createFileRoute("/admin/_app/(erp)/customers/$customerId")({
   head: adminHead("Cliente"),
@@ -99,16 +100,16 @@ function Section({
   children: ReactNode;
 }) {
   return (
-    <section
+    <SectionCard className="space-y-3"
       aria-labelledby={id}
-      className="space-y-3 rounded-2xl border border-border bg-card p-5"
+     
     >
       <h2 id={id} className="flex items-center gap-2 heading-card text-foreground">
         <Icon className="size-5 text-argila" aria-hidden="true" />
         {title}
       </h2>
       {children}
-    </section>
+    </SectionCard>
   );
 }
 

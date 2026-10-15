@@ -41,6 +41,7 @@ import {
 import { costEntrySchema, entryAmountSchema } from "@/lib/erp/costs/schemas";
 import { costComponentLabels, type CostComponent, type OrderLineCost } from "@/lib/erp/costs/types";
 import { formatMoney, parseEurosToCents } from "@/lib/shared/format";
+import { SectionCard } from "@/components/shared/admin/section-card";
 
 export const Route = createFileRoute("/admin/_app/(erp)/costs/$orderId")({
   head: adminHead("Custos da encomenda"),
@@ -106,7 +107,7 @@ function OrderCostsPage() {
 
       <ul className="space-y-3">
         {lines.map((line) => (
-          <li key={line.itemId} className="space-y-3 rounded-2xl border border-border bg-card p-5">
+          <SectionCard as="li" className="space-y-3" key={line.itemId}>
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="min-w-0">
                 <p className="font-medium text-foreground">
@@ -176,7 +177,7 @@ function OrderCostsPage() {
                 </Button>
               </div>
             ) : null}
-          </li>
+          </SectionCard>
         ))}
       </ul>
 

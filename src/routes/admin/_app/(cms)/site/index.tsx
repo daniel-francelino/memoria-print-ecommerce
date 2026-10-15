@@ -37,6 +37,7 @@ import { changeLocation } from "@/lib/cms/common/locations";
 import { listCustomRequests } from "@/lib/cms/requests/requests.functions";
 import { getSiteOverview } from "@/lib/cms/settings/site.functions";
 import { changeLabels, type SiteOverview } from "@/lib/shared/content/types";
+import { SectionCard } from "@/components/shared/admin/section-card";
 
 export const Route = createFileRoute("/admin/_app/(cms)/site/")({
   head: adminHead("Site"),
@@ -85,16 +86,16 @@ function Card({
   children: ReactNode;
 }) {
   return (
-    <section
+    <SectionCard className="scroll-mt-20 space-y-3"
       id={id}
-      className="scroll-mt-20 space-y-3 rounded-2xl border border-border bg-card p-5"
+     
     >
       <h2 className="flex items-center gap-2 heading-card text-foreground">
         <Icon className="size-5 text-muted-foreground" aria-hidden="true" />
         {title}
       </h2>
       {children}
-    </section>
+    </SectionCard>
   );
 }
 

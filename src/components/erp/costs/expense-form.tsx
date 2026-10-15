@@ -19,6 +19,7 @@ import { todayLisbon } from "@/lib/erp/reports/dates";
 import { expenseNatureLabels, type ExpenseDetail, ExpenseNature } from "@/lib/erp/costs/types";
 import { AllocationDraft, NONE } from "./expense-form-shared";
 import { AllocationRow } from "./expense-form-allocation-row";
+import { SectionCard } from "@/components/shared/admin/section-card";
 
 const blankAllocation = (nature: ExpenseNature, amount = ""): AllocationDraft => ({
   key: crypto.randomUUID(),
@@ -141,11 +142,11 @@ export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
   const disabled = form.busy;
 
   return (
-    <form
+    <SectionCard as="form" className="space-y-5"
       ref={form.formRef}
       onSubmit={onSubmit}
       noValidate
-      className="space-y-5 rounded-2xl border border-border bg-card p-5"
+     
     >
       <fieldset disabled={disabled} className="space-y-4">
         <Field
@@ -332,7 +333,7 @@ export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
           Salvar e confirmar
         </Button>
       </div>
-    </form>
+    </SectionCard>
   );
 }
 

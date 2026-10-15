@@ -38,6 +38,7 @@ import { formatDateTime } from "@/lib/shared/format";
 import { ShareKind } from "@/lib/shared/media/sharing-types";
 import { ActiveStatus } from "@/lib/erp/catalog/types";
 import { DetailRow } from "@/components/shared/admin/detail-row";
+import { SectionCard } from "@/components/shared/admin/section-card";
 
 export const Route = createFileRoute("/admin/_app/(shared)/media/$assetId")({
   head: adminHead("Arquivo"),
@@ -138,7 +139,7 @@ function MediaDetailPage() {
           <MetadataForm item={item} />
 
           {version ? (
-            <dl className="space-y-1 rounded-2xl border border-border bg-card p-4 text-sm">
+            <SectionCard padding="sm" as="dl" className="space-y-1 text-sm">
               <DetailRow icon={FileType} label="Tipo" value={version.mime} />
               {version.width && version.height ? (
                 <DetailRow
@@ -154,7 +155,7 @@ function MediaDetailPage() {
                 value={formatDateTime(version.createdAt)}
               />
               <DetailRow icon={Layers} label="Versões" value={String(versions.length)} />
-            </dl>
+            </SectionCard>
           ) : null}
         </div>
       </div>
@@ -231,11 +232,11 @@ function MetadataForm({ item }: { item: MediaDetail["item"] }) {
   }
 
   return (
-    <form
+    <SectionCard padding="sm" as="form" className="space-y-3"
       ref={form.formRef}
       onSubmit={onSubmit}
       noValidate
-      className="space-y-3 rounded-2xl border border-border bg-card p-4"
+     
     >
       <Field
         id="media-title"
@@ -262,7 +263,7 @@ function MetadataForm({ item }: { item: MediaDetail["item"] }) {
           Salvar
         </Button>
       ) : null}
-    </form>
+    </SectionCard>
   );
 }
 

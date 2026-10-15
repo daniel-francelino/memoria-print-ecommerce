@@ -21,6 +21,7 @@ import { listPurchases } from "@/lib/erp/purchases/purchases.functions";
 import { getSupplier } from "@/lib/erp/purchases/suppliers.functions";
 import { supplierStatusLabels } from "@/lib/erp/purchases/types";
 import { ALL } from "@/lib/shared/enums";
+import { SectionCard } from "@/components/shared/admin/section-card";
 
 export const Route = createFileRoute("/admin/_app/(erp)/suppliers/$supplierId")({
   head: adminHead("Fornecedor"),
@@ -93,9 +94,9 @@ function Purchases({ supplierId }: { supplierId: string }) {
   });
 
   return (
-    <section
+    <SectionCard className="space-y-3"
       aria-labelledby="supplier-purchases"
-      className="space-y-3 rounded-2xl border border-border bg-card p-5"
+     
     >
       <h2
         id="supplier-purchases"
@@ -150,6 +151,6 @@ function Purchases({ supplierId }: { supplierId: string }) {
           ))}
         </ul>
       )}
-    </section>
+    </SectionCard>
   );
 }

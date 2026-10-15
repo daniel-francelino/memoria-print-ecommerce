@@ -24,7 +24,7 @@ import { getRenderModel } from "@/lib/cms/publishing/render.functions";
 import { getSiteSettings, getStructureIssues } from "@/lib/cms/settings/site.functions";
 import type { Language } from "@/lib/shared/content/types";
 import { cn } from "@/lib/shared/utils";
-import { BlockList } from "@/components/cms/pages/pageId-block-list";
+import { BlockList } from "@/components/cms/pages/block-list";
 
 const TABS = ["content", "layout", "seo", "settings"] as const;
 

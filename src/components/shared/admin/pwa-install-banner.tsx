@@ -2,6 +2,7 @@ import { Download, Share, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/shared/ui/button";
+import { SectionCard } from "@/components/shared/admin/section-card";
 
 type InstallEvent = Event & {
   prompt: () => Promise<void>;
@@ -71,10 +72,10 @@ export function PwaInstallBanner() {
   if (!installEvent && !iosHint) return null;
 
   return (
-    <div
+    <SectionCard padding="xs" as="div" className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-md items-center gap-3 shadow-lg"
       role="region"
       aria-label="Instalar a aplicação"
-      className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-md items-center gap-3 rounded-2xl border border-border bg-card p-3 shadow-lg"
+     
     >
       <div className="min-w-0 flex-1 text-sm">
         <p className="font-medium text-foreground">Instalar a Memoria Print</p>
@@ -98,6 +99,6 @@ export function PwaInstallBanner() {
       <Button type="button" variant="ghost" size="icon" aria-label="Dispensar" onClick={dismiss}>
         <X aria-hidden="true" />
       </Button>
-    </div>
+    </SectionCard>
   );
 }

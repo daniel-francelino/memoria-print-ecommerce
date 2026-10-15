@@ -74,6 +74,7 @@ import {
   type StockItem,
 } from "@/lib/erp/stock/types";
 import { ReasonDialog } from "@/components/shared/admin/reason-dialog";
+import { SectionCard } from "@/components/shared/admin/section-card";
 
 export const Route = createFileRoute("/admin/_app/(erp)/stock/$stockItemId")({
   head: adminHead("Item de estoque"),
@@ -188,9 +189,9 @@ function Summary({ item, loading }: { item: StockItem; loading: boolean }) {
   return (
     <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
       {cells.map((cell) => (
-        <div
+        <SectionCard padding="sm" as="div" className="flex items-center gap-3"
           key={cell.label}
-          className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4"
+         
         >
           <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted text-argila">
             <cell.icon className="size-5" aria-hidden="true" />
@@ -201,7 +202,7 @@ function Summary({ item, loading }: { item: StockItem; loading: boolean }) {
               {formatQuantity(cell.value, item.unit)}
             </dd>
           </div>
-        </div>
+        </SectionCard>
       ))}
     </dl>
   );
@@ -225,9 +226,9 @@ function ItemDataSection({
   const thumbs = useVariantThumbs(item.variantId ? [item.variantId] : []);
   const thumb = item.variantId ? (thumbs[item.variantId] ?? null) : null;
   return (
-    <section
+    <SectionCard className="space-y-4"
       aria-labelledby="stock-manage"
-      className="space-y-4 rounded-2xl border border-border bg-card p-5"
+     
     >
       <h2
         id="stock-manage"
@@ -253,7 +254,7 @@ function ItemDataSection({
         readOnly={readOnly}
         {...(item.variantId ? { image: { url: thumb } } : {})}
       />
-    </section>
+    </SectionCard>
   );
 }
 

@@ -25,6 +25,7 @@ import {
   revertSiteRelease,
 } from "@/lib/cms/settings/site.functions";
 import { changeLabels, type SiteRelease } from "@/lib/shared/content/types";
+import { SectionCard } from "@/components/shared/admin/section-card";
 
 const PAGE_SIZE = 20;
 
@@ -137,9 +138,9 @@ function PublicationsPage() {
             {data.rows.map((release) => {
               const current = release.id === currentId;
               return (
-                <li
+                <SectionCard padding="sm" as="li" className="flex flex-wrap items-start justify-between gap-3"
                   key={release.id}
-                  className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-border bg-card p-4"
+                 
                 >
                   <div className="min-w-0 flex-1 basis-64 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
@@ -212,7 +213,7 @@ function PublicationsPage() {
                       </Button>
                     </WhyDisabled>
                   ) : null}
-                </li>
+                </SectionCard>
               );
             })}
           </ul>

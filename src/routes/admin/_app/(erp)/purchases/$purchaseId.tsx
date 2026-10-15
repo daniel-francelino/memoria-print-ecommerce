@@ -224,9 +224,9 @@ function Receipts({ purchase }: { purchase: PurchaseDetail }) {
   const [reversing, setReversing] = useState<PurchaseReceipt | null>(null);
 
   return (
-    <section
+    <SectionCard className="space-y-3"
       aria-labelledby="purchase-receipts"
-      className="space-y-3 rounded-2xl border border-border bg-card p-5"
+     
     >
       <h2
         id="purchase-receipts"
@@ -310,7 +310,7 @@ function Receipts({ purchase }: { purchase: PurchaseDetail }) {
           return null;
         }}
       />
-    </section>
+    </SectionCard>
   );
 }
 
@@ -326,9 +326,9 @@ function Invoices({ purchase }: { purchase: PurchaseDetail }) {
     },
   };
   return (
-    <section
+    <SectionCard className="space-y-3"
       aria-labelledby="purchase-invoices"
-      className="space-y-3 rounded-2xl border border-border bg-card p-5"
+     
     >
       <h2
         id="purchase-invoices"
@@ -356,6 +356,6 @@ function Invoices({ purchase }: { purchase: PurchaseDetail }) {
           </li>
         ))}
       </ul>
-    </section>
+    </SectionCard>
   );
 }

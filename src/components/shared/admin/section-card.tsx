@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import type { HTMLAttributes, ReactNode } from "react";
+import type { FormEvent, HTMLAttributes, ReactNode, Ref } from "react";
 
 import { InfoTip } from "@/components/shared/admin/info-tip";
 import { cn } from "@/lib/shared/utils";
@@ -27,6 +27,8 @@ export function SectionCard({
   actions,
   padding = "md",
   as: Tag = "section",
+  ref,
+  onSubmit,
   className,
   children,
   ...rest
@@ -39,14 +41,18 @@ export function SectionCard({
   actions?: ReactNode;
   padding?: Padding;
   /** The element it renders: a plain box, a form, a side panel… */
-  as?: "section" | "div" | "form" | "aside" | "figure" | "p";
+  as?: "section" | "div" | "form" | "aside" | "figure" | "p" | "li" | "dl" | "article";
   children?: ReactNode;
   /** Only for `as="form"`. */
   noValidate?: boolean;
+  onSubmit?: (event: FormEvent<HTMLFormElement>) => unknown;
+  ref?: Ref<HTMLElement> | Ref<HTMLFormElement>;
 } & Omit<HTMLAttributes<HTMLElement>, "title">) {
   const Element = Tag as "section";
   return (
     <Element
+      ref={ref as never}
+      onSubmit={onSubmit as never}
       className={cn(
         "rounded-2xl border border-border bg-card",
         paddings[padding],

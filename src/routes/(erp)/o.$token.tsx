@@ -190,12 +190,12 @@ function OrderContent({ order, token }: { order: PortalOrder; token: string }) {
 
         <TabsContent value="order" className="mt-0 space-y-6">
           {cancelled || draft ? null : (
-            <section
+            <SectionCard
               aria-label="Andamento"
-              className="rounded-2xl border border-border bg-card p-5"
+             
             >
               <PortalTimeline phase={phase} pickup={pickup} />
-            </section>
+            </SectionCard>
           )}
 
           <section className="space-y-3" aria-label="O que você pediu">

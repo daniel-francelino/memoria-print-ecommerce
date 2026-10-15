@@ -64,6 +64,7 @@ import { getOrderPortalLink } from "@/lib/erp/orders/portal.functions";
 import { portalUrlOf } from "@/lib/erp/orders/portal-types";
 import { formatDate } from "@/lib/shared/format";
 import { OrderStatus, type OrderDetail } from "@/lib/erp/orders/types";
+import { SectionCard } from "@/components/shared/admin/section-card";
 
 /** The conversation of the order: what the customer writes on the tracking page and the answers. */
 export function OrderChatPanel({ order }: { order: OrderDetail }) {
@@ -314,9 +315,9 @@ Senha: ${portalLink?.password ?? ""}`;
   });
 
   return (
-    <section
+    <SectionCard className="space-y-3"
       ref={sectionRef}
-      className="space-y-3 rounded-2xl border border-border bg-card p-5"
+     
       aria-label="Conversa"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -524,6 +525,6 @@ Senha: ${portalLink?.password ?? ""}`;
         onClose={() => setEditingHours(false)}
         onSaved={refreshExtras}
       />
-    </section>
+    </SectionCard>
   );
 }

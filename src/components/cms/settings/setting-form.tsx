@@ -7,6 +7,7 @@ import type { useSettingForm } from "@/hooks/cms/settings/use-setting-form";
 import type { Language } from "@/lib/shared/content/types";
 
 import { LanguageScope } from "@/components/cms/editor/language-scope";
+import { SectionCard } from "@/components/shared/admin/section-card";
 
 /**
  * Card of a settings group: title, description, fields and the save bar. The bar sticks to the
@@ -53,12 +54,12 @@ export function SettingFormCard({
   );
 
   return (
-    <form
+    <SectionCard as="form" className="space-y-5 sm:p-6"
       ref={form.formRef}
       onSubmit={form.submit}
       onKeyDown={onKeyDown}
       noValidate
-      className="space-y-5 rounded-2xl border border-border bg-card p-5 sm:p-6"
+     
     >
       <div>
         <h2 className="flex items-center gap-2 heading-card text-foreground">
@@ -85,6 +86,6 @@ export function SettingFormCard({
       ) : (
         <p className="text-xs text-muted-foreground">{readOnlyText}</p>
       )}
-    </form>
+    </SectionCard>
   );
 }

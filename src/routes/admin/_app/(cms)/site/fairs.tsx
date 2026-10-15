@@ -121,9 +121,9 @@ function FairsPage() {
           {fairs.data.fairs.map((fair) => {
             const reason = fair.published ? offSiteReason(fair) : null;
             return (
-              <li
+              <SectionCard padding="sm" as="li" className="flex flex-wrap items-center gap-3"
                 key={fair.fairId}
-                className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card p-4"
+               
               >
                 <div className="min-w-0 flex-1 space-y-1">
                   <p className="flex items-center gap-1.5 font-medium text-foreground">
@@ -150,7 +150,7 @@ function FairsPage() {
                     Editar
                   </Button>
                 ) : null}
-              </li>
+              </SectionCard>
             );
           })}
         </ul>

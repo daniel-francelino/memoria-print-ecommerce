@@ -13,6 +13,7 @@ import { updateOwnName } from "@/lib/shared/auth/profile.functions";
 import { profileNameSchema, resetPasswordSchema } from "@/lib/shared/auth/schemas";
 import { focusFirstInvalid, zodFieldErrors } from "@/lib/shared/forms";
 import { getSupabaseBrowserClient } from "@/lib/shared/supabase/client";
+import { SectionCard } from "@/components/shared/admin/section-card";
 
 export const Route = createFileRoute("/admin/_app/(shared)/profile")({
   head: adminHead("O meu perfil"),
@@ -97,10 +98,10 @@ function ProfilePage() {
         breadcrumbs={[{ label: "Conta" }, { label: "O meu perfil" }]}
       />
 
-      <form
+      <SectionCard as="form" className="space-y-4"
         ref={nameForm}
         onSubmit={saveName}
-        className="space-y-4 rounded-2xl border border-border bg-card p-5"
+       
         noValidate
       >
         <h2 className="font-medium text-foreground">Nome</h2>
@@ -118,12 +119,12 @@ function ProfilePage() {
         <Button type="submit" disabled={savingName || name.trim() === savedName} loading={savingName} loadingLabel="Salvando…">
           Salvar nome
         </Button>
-      </form>
+      </SectionCard>
 
-      <form
+      <SectionCard as="form" className="space-y-4"
         ref={passwordForm}
         onSubmit={savePassword}
-        className="space-y-4 rounded-2xl border border-border bg-card p-5"
+       
         noValidate
       >
         <h2 className="font-medium text-foreground">Senha</h2>
@@ -152,7 +153,7 @@ function ProfilePage() {
         <Button type="submit" loading={savingPwd} loadingLabel="Salvando…">
           Alterar senha
         </Button>
-      </form>
+      </SectionCard>
 
       <NotificationPreferences />
     </div>

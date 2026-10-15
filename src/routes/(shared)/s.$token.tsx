@@ -31,6 +31,7 @@ import {
 } from "@/lib/shared/media/sharing-types";
 import { downloadEntries } from "@/lib/shared/media/zip-download";
 import { NoticeCard } from "@/components/shared/admin/notice-card";
+import { SectionCard } from "@/components/shared/admin/section-card";
 
 const idOf = (value: unknown) =>
   typeof value === "string" && /^[0-9a-f-]{36}$/i.test(value) ? value : undefined;
@@ -177,9 +178,9 @@ function PasswordGate({ token, onUnlocked }: { token: string; onUnlocked: () => 
   }
 
   return (
-    <form
+    <SectionCard padding="lg" as="form" className="mx-auto max-w-sm space-y-4"
       onSubmit={(event) => void submit(event)}
-      className="mx-auto max-w-sm space-y-4 rounded-2xl border border-border bg-card p-6"
+     
     >
       <div className="flex items-center gap-2">
         <LockKeyhole className="size-5 text-primary" aria-hidden="true" />
@@ -201,7 +202,7 @@ function PasswordGate({ token, onUnlocked }: { token: string; onUnlocked: () => 
       <Button type="submit" className="w-full" disabled={busy || password === ""} loading={busy} loadingLabel="Verificando…">
         Abrir
       </Button>
-    </form>
+    </SectionCard>
   );
 }
 

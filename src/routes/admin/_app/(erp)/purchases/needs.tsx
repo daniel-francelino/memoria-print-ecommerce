@@ -19,6 +19,7 @@ import { formatMoney } from "@/lib/shared/format";
 import { listNeeds, savePurchase, setBuyFlag } from "@/lib/erp/purchases/purchases.functions";
 import type { Need } from "@/lib/erp/purchases/types";
 import { formatQuantity, type StockUnit } from "@/lib/erp/stock/types";
+import { SectionCard } from "@/components/shared/admin/section-card";
 
 export const Route = createFileRoute("/admin/_app/(erp)/purchases/needs")({
   head: adminHead("O que falta comprar"),
@@ -142,9 +143,9 @@ function Group({ group }: { group: { id: string | null; name: string; rows: Need
   }
 
   return (
-    <section
+    <SectionCard className="space-y-3"
       aria-label={group.name}
-      className="space-y-3 rounded-2xl border border-border bg-card p-5"
+     
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 heading-card text-foreground">
@@ -178,7 +179,7 @@ function Group({ group }: { group: { id: string | null; name: string; rows: Need
           <NeedRow key={need.itemId} need={need} />
         ))}
       </ul>
-    </section>
+    </SectionCard>
   );
 }
 

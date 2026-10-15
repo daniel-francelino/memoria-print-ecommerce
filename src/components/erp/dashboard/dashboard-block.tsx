@@ -13,6 +13,7 @@ import { Button } from "@/components/shared/ui/button";
 import { Skeleton } from "@/components/shared/ui/skeleton";
 import { cn } from "@/lib/shared/utils";
 import { LOCALE } from "@/lib/shared/format";
+import { SectionCard } from "@/components/shared/admin/section-card";
 
 /** A section of the dashboard: heading, optional side action and its content. */
 export function DashboardBlock({
@@ -114,15 +115,15 @@ export function BlockError({
   retrying?: boolean;
 }) {
   return (
-    <div
+    <SectionCard padding="sm" as="div" className="flex flex-wrap items-center justify-between gap-3 text-sm"
       role="alert"
-      className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 text-sm"
+     
     >
       <span className="text-foreground">{message}</span>
       <Button type="button" variant="outline" size="sm" disabled={retrying} onClick={onRetry}>
         Tentar novamente
       </Button>
-    </div>
+    </SectionCard>
   );
 }
 

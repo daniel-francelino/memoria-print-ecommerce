@@ -11,6 +11,7 @@ import { useDebouncedValue } from "@/hooks/shared/use-debounced-value";
 import { getReportOptions, searchReportProducts } from "@/lib/erp/reports/reports.functions";
 import { presets, todayLisbon } from "@/lib/erp/reports/dates";
 import type { ReportFilters } from "@/lib/erp/reports/types";
+import { SectionCard } from "@/components/shared/admin/section-card";
 
 const ALL = "all";
 
@@ -48,9 +49,9 @@ export function ReportFilterBar({
   const set = (patch: Partial<FilterState>) => onChange({ ...value, ...patch });
 
   return (
-    <section
+    <SectionCard padding="sm" className="space-y-3"
       aria-label="Filtros"
-      className="space-y-3 rounded-2xl border border-border bg-card p-4"
+     
     >
       <div className="flex flex-wrap gap-2">
         {presets.map((preset) => (
@@ -178,6 +179,6 @@ export function ReportFilterBar({
           </>
         ) : null}
       </div>
-    </section>
+    </SectionCard>
   );
 }

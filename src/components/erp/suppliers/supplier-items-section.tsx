@@ -29,6 +29,7 @@ import { supplierItemFormSchema } from "@/lib/erp/purchases/schemas";
 import { deleteSupplierItem, saveSupplierItem } from "@/lib/erp/purchases/suppliers.functions";
 import type { Supplier, SupplierItem } from "@/lib/erp/purchases/types";
 import { SupplierStatus } from "@/lib/erp/purchases/types";
+import { SectionCard } from "@/components/shared/admin/section-card";
 
 /** What this supplier sells: the items, their code, the unit they are bought in and the price. */
 export function SupplierItemsSection({
@@ -45,9 +46,9 @@ export function SupplierItemsSection({
   const [removing, setRemoving] = useState<SupplierItem | null>(null);
 
   return (
-    <section
+    <SectionCard className="space-y-3"
       aria-labelledby="supplier-items"
-      className="space-y-3 rounded-2xl border border-border bg-card p-5"
+     
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2
@@ -167,7 +168,7 @@ export function SupplierItemsSection({
           return true;
         }}
       />
-    </section>
+    </SectionCard>
   );
 }
 

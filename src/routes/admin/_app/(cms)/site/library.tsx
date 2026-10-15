@@ -24,6 +24,7 @@ import {
 } from "@/lib/shared/content/blocks";
 import { deleteSharedBlock, listSitePages } from "@/lib/cms/pages/pages.functions";
 import type { SiteBlock } from "@/lib/shared/content/types";
+import { SectionCard } from "@/components/shared/admin/section-card";
 
 export const Route = createFileRoute("/admin/_app/(cms)/site/library")({
   head: adminHead("Biblioteca de blocos"),
@@ -81,9 +82,9 @@ function LibraryPage() {
                   (result.structure.blocks[page.id] ?? []).some((item) => item.id === block.id),
                 );
                 return (
-                  <li
+                  <SectionCard padding="sm" as="li" className="flex flex-wrap items-center gap-3"
                     key={block.id}
-                    className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card p-4"
+                   
                   >
                     <Icon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
                     <div className="min-w-0 flex-1 basis-56 space-y-1">
@@ -124,7 +125,7 @@ function LibraryPage() {
                         Excluir
                       </Button>
                     ) : null}
-                  </li>
+                  </SectionCard>
                 );
               })}
             </ul>
@@ -144,9 +145,9 @@ function LibraryPage() {
                   {items.map((def) => {
                     const Icon = componentIcon(def.type);
                     return (
-                      <li
+                      <SectionCard padding="sm" as="li" className="space-y-2"
                         key={def.type}
-                        className="space-y-2 rounded-2xl border border-border bg-card p-4"
+                       
                       >
                         <p className="flex items-center gap-2 font-medium text-foreground">
                           <Icon className="size-5 text-muted-foreground" aria-hidden />
@@ -162,7 +163,7 @@ function LibraryPage() {
                               ? "Cabeçalho."
                               : "Rodapé."}
                         </p>
-                      </li>
+                      </SectionCard>
                     );
                   })}
                 </ul>

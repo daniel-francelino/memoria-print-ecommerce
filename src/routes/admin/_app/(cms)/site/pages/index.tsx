@@ -25,6 +25,7 @@ import { pageTree } from "@/lib/shared/content/paths";
 import { listSitePages } from "@/lib/cms/pages/pages.functions";
 import { getSiteSettings, getStructureIssues } from "@/lib/cms/settings/site.functions";
 import type { SiteIssue, SitePage } from "@/lib/shared/content/types";
+import { SectionCard } from "@/components/shared/admin/section-card";
 
 export const Route = createFileRoute("/admin/_app/(cms)/site/pages/")({
   head: adminHead("Páginas do site"),
@@ -91,9 +92,9 @@ function PageRow({ page, depth, issues }: { page: SitePage; depth: number; issue
   const errors = mine.filter((issue) => issue.level === "error").length;
   const warnings = mine.length - errors;
   return (
-    <li
+    <SectionCard padding="sm" as="li" className="flex flex-wrap items-center gap-3"
       style={{ marginLeft: `${depth * 1.5}rem` }}
-      className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card p-4"
+     
     >
       <FileText className="size-5 shrink-0 text-muted-foreground" aria-hidden />
       <div className="min-w-0 flex-1 basis-56 space-y-1">
@@ -144,6 +145,6 @@ function PageRow({ page, depth, issues }: { page: SitePage; depth: number; issue
           </a>
         </Button>
       ) : null}
-    </li>
+    </SectionCard>
   );
 }

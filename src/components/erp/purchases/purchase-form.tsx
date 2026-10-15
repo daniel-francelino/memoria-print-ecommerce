@@ -43,6 +43,7 @@ import {
   PurchaseState,
 } from "@/lib/erp/purchases/types";
 import { todayLisbon } from "@/lib/erp/reports/dates";
+import { SectionCard } from "@/components/shared/admin/section-card";
 
 const NO_VIA = "none";
 const decimal = (text: string) => Number(text.trim().replace(",", "."));
@@ -236,7 +237,7 @@ export function PurchaseForm({
 
   return (
     <>
-      <form
+      <SectionCard as="form" className="space-y-6"
         ref={form.formRef}
         onSubmit={
           received
@@ -247,7 +248,7 @@ export function PurchaseForm({
               }
         }
         noValidate
-        className="space-y-6 rounded-2xl border border-border bg-card p-5"
+       
       >
         <fieldset className="space-y-4" disabled={disabled}>
           <legend className="sr-only">Compra</legend>
@@ -486,7 +487,7 @@ export function PurchaseForm({
             </>
           )}
         </div>
-      </form>
+      </SectionCard>
 
       <Dialog open={picking} onOpenChange={setPicking}>
         <DialogContent className="sm:max-w-xl">

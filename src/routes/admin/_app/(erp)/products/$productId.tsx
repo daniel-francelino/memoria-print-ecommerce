@@ -17,6 +17,7 @@ import { listVariants } from "@/lib/erp/catalog/variants.functions";
 import { getProductGallery } from "@/lib/erp/catalog/media-links.functions";
 import { ALL } from "@/lib/shared/enums";
 import { ProductStatus } from "@/lib/erp/catalog/types";
+import { SectionCard } from "@/components/shared/admin/section-card";
 
 export const Route = createFileRoute("/admin/_app/(erp)/products/$productId")({
   head: adminHead("Produto"),
@@ -93,9 +94,9 @@ function ProductPage() {
       ) : null}
 
       {warnings.length > 0 ? (
-        <div
+        <SectionCard padding="sm" as="div" className="space-y-1 text-sm"
           role="status"
-          className="space-y-1 rounded-2xl border border-border bg-card p-4 text-sm"
+         
         >
           <p className="font-medium text-foreground">Atenção</p>
           {warnings.map((warning) => (
@@ -103,7 +104,7 @@ function ProductPage() {
               {warning}
             </p>
           ))}
-        </div>
+        </SectionCard>
       ) : null}
 
       <ProductForm

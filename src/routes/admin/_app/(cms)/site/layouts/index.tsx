@@ -31,6 +31,7 @@ import {
   setDefaultSiteLayout,
 } from "@/lib/cms/layouts/layouts.functions";
 import type { SiteLayout } from "@/lib/shared/content/types";
+import { SectionCard } from "@/components/shared/admin/section-card";
 
 export const Route = createFileRoute("/admin/_app/(cms)/site/layouts/")({
   head: adminHead("Cabeçalhos e rodapés do site"),
@@ -128,9 +129,9 @@ function LayoutsPage() {
                   {list.map((layout) => {
                     const LayoutIcon = componentIcon(layout.component);
                     return (
-                      <li
+                      <SectionCard padding="sm" as="li" className="flex flex-wrap items-center gap-3"
                         key={layout.id}
-                        className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card p-4"
+                       
                       >
                         <LayoutIcon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
                         <div className="min-w-0 flex-1 basis-56 space-y-1">
@@ -191,7 +192,7 @@ function LayoutsPage() {
                             </Button>
                           </>
                         ) : null}
-                      </li>
+                      </SectionCard>
                     );
                   })}
                 </ul>
