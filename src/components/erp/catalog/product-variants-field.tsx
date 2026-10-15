@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { ActiveStatusBadge } from "@/components/erp/catalog/active-status-badge";
 import { Field } from "@/components/shared/admin/auth-shell";
+import { FieldGroup } from "@/components/shared/admin/field-group";
 import { TextField } from "@/components/shared/admin/form-fields";
 import { IconButton } from "@/components/shared/admin/icon-button";
 import { Badge } from "@/components/shared/ui/badge";
@@ -18,7 +19,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/shared/ui/select";
-import type { NewVariantDraft, ProductVariantsDraft } from "@/hooks/erp/catalog/use-product-variants";
+import type {
+  NewVariantDraft,
+  ProductVariantsDraft,
+} from "@/hooks/erp/catalog/use-product-variants";
 import { suggestSku } from "@/lib/erp/catalog/sku";
 import { saveVariantSchema } from "@/lib/erp/catalog/schemas";
 import {
@@ -68,10 +72,13 @@ export function ProductVariantsField({
     <section aria-labelledby="product-variants" className="space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 id="product-variants" className="flex items-center gap-2 heading-card text-foreground">
-<Layers className="size-5 text-muted-foreground" aria-hidden="true" />
-Variações
-</h2>
+          <h2
+            id="product-variants"
+            className="flex items-center gap-2 heading-card text-foreground"
+          >
+            <Layers className="size-5 text-muted-foreground" aria-hidden="true" />
+            Variações
+          </h2>
           <p className="text-sm text-muted-foreground">
             O que se vende em concreto: cada combinação de opções, com SKU e preço.
           </p>
@@ -296,8 +303,7 @@ function VariantDraftEditor({
           {data.message}
         </p>
       ) : attributes.length > 0 ? (
-        <fieldset className="space-y-2 rounded-lg border border-border px-3 pb-3 pt-1">
-          <legend className="px-1 text-sm font-medium text-foreground">Opções</legend>
+        <FieldGroup legend="Opções" variant="boxed" gap="sm">
           <div className="grid gap-3 sm:grid-cols-2">
             {attributes.map((attribute) => (
               <div key={attribute.id} className="space-y-1.5">
@@ -340,7 +346,7 @@ function VariantDraftEditor({
           {errors["options"] ? (
             <p className="text-xs text-destructive">{errors["options"]}</p>
           ) : null}
-        </fieldset>
+        </FieldGroup>
       ) : null}
 
       <div className="flex items-end gap-2">

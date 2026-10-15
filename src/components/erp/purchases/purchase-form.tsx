@@ -4,6 +4,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { FormError } from "@/components/shared/admin/auth-shell";
+import { FieldGroup } from "@/components/shared/admin/field-group";
 import { EmptyState } from "@/components/shared/admin/empty-state";
 import {
   MoneyField,
@@ -251,8 +252,7 @@ export function PurchaseForm({
         }
         noValidate
       >
-        <fieldset className="space-y-4" disabled={disabled}>
-          <legend className="sr-only">Compra</legend>
+        <FieldGroup legend="Compra" hideLegend disabled={disabled}>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <SelectField
@@ -321,7 +321,7 @@ export function PurchaseForm({
               onValueChange={setReference}
             />
           </div>
-        </fieldset>
+        </FieldGroup>
 
         <section aria-labelledby="purchase-lines" className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -432,8 +432,12 @@ export function PurchaseForm({
           ) : null}
         </section>
 
-        <fieldset className="grid gap-4 sm:grid-cols-2" disabled={disabled}>
-          <legend className="sr-only">Frete e notas</legend>
+        <FieldGroup
+          legend="Frete e notas"
+          hideLegend
+          disabled={disabled}
+          bodyClassName="grid gap-4 sm:grid-cols-2"
+        >
           <MoneyField
             id="purchase-shipping"
             label="Frete "
@@ -454,7 +458,7 @@ export function PurchaseForm({
               onValueChange={setNotes}
             />
           </div>
-        </fieldset>
+        </FieldGroup>
 
         <p className="flex items-center gap-1.5 text-sm text-foreground">
           Total {received ? "" : "previsto "}

@@ -1,13 +1,21 @@
+import { FieldGroup } from "@/components/shared/admin/field-group";
+
 import { WarningTip } from "@/components/shared/admin/warning-tip";
+
 import { useEffect } from "react";
 
-import { InfoTip } from "@/components/shared/admin/info-tip";
 import { Input } from "@/components/shared/ui/input";
+
 import { Label } from "@/components/shared/ui/label";
+
 import { Textarea } from "@/components/shared/ui/textarea";
+
 import { cn } from "@/lib/shared/utils";
+
 import { LANGUAGE_LABELS } from "@/lib/shared/language";
+
 import { offToneWords } from "@/lib/cms/publishing/checks";
+
 import { SUPPORTED_LANGUAGES, type Language, type Translatable } from "@/lib/shared/content/types";
 
 import { useLanguageScope } from "./language-scope";
@@ -68,25 +76,20 @@ export function TranslatableField({
   useEffect(() => () => report?.(id, null), [report, id]);
 
   return (
-    <fieldset className={cn(scope ? "space-y-1.5" : "space-y-3")}>
-      <legend className="text-sm font-medium text-foreground">
-        {label}
-        {required ? (
-          <>
-            {" "}
+    <FieldGroup
+      gap={scope ? "sm" : "md"}
+      legend={
+        <>
+          {label}
+          {required ? (
             <span aria-hidden className="text-destructive">
               *
             </span>
-          </>
-        ) : null}
-        {hint ? (
-          <>
-            {" "}
-            <InfoTip label={`Sobre: ${label}`}>{hint}</InfoTip>
-          </>
-        ) : null}
-      </legend>
-
+          ) : null}
+        </>
+      }
+      tip={hint ? { label: `Sobre: ${label}`, content: hint } : undefined}
+    >
       {shown.map((lang) => {
         const inputId = `${id}-${lang}`;
         const messageId = `${inputId}-message`;
@@ -172,6 +175,6 @@ export function TranslatableField({
           </div>
         );
       })}
-    </fieldset>
+    </FieldGroup>
   );
 }

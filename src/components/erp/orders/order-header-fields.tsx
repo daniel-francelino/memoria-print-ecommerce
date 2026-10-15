@@ -1,3 +1,4 @@
+import { FieldGroup } from "@/components/shared/admin/field-group";
 import { MoneyField, SelectField, type SelectOption } from "@/components/shared/admin/form-fields";
 import { ClipboardList } from "lucide-react";
 import { CustomerPicker, type PickedCustomer } from "@/components/erp/customers/customer-picker";
@@ -48,11 +49,7 @@ export function OrderHeaderFields({
   disabled: boolean;
 }) {
   return (
-    <fieldset disabled={disabled} className="space-y-4">
-      <legend className="flex items-center gap-2 heading-card text-foreground">
-<ClipboardList className="size-5 text-muted-foreground" aria-hidden="true" />
-Pedido
-</legend>
+    <FieldGroup legend="Pedido" icon={ClipboardList} variant="section" disabled={disabled}>
       <CustomerPicker
         value={header.customer}
         onChange={(customer) => onChange({ customer })}
@@ -122,6 +119,6 @@ Pedido
           onValueChange={(deposit) => onChange({ deposit })}
         />
       </div>
-    </fieldset>
+    </FieldGroup>
   );
 }

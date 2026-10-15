@@ -1,40 +1,32 @@
+import { FieldGroup } from "@/components/shared/admin/field-group";
+
 import { useRouter } from "@tanstack/react-router";
-import { CalendarDays, MapPin, Save, Tent, Users, type LucideIcon } from "lucide-react";
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+
+import { CalendarDays, MapPin, Save, Tent, Users } from "lucide-react";
+import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { FormError } from "@/components/shared/admin/auth-shell";
+
 import { SelectField, TextAreaField, TextField } from "@/components/shared/admin/form-fields";
-import { InfoTip } from "@/components/shared/admin/info-tip";
+
 import { Button } from "@/components/shared/ui/button";
+
 import { DatePickerField } from "@/components/shared/ui/date-picker-field";
+
 import { useFormSubmit } from "@/hooks/shared/use-form-submit";
+
 import { bypassUnsavedGuard, useUnsavedChanges } from "@/hooks/shared/use-unsaved-changes";
+
 import { saveFair } from "@/lib/erp/fairs/fairs.functions";
+
 import { saveFairSchema } from "@/lib/erp/fairs/schemas";
+
 import { fairKindLabels, type FairDetail, type FairKind } from "@/lib/erp/fairs/types";
 
 const NONE = "none";
 
 /** Title of a block of the form: an icon, the name and, when it helps, a tooltip. */
-function Legend({
-  icon: Icon,
-  tip,
-  children,
-}: {
-  icon: LucideIcon;
-  tip?: { label: string; content: ReactNode };
-  children: ReactNode;
-}) {
-  return (
-    <legend className="flex items-center gap-2 heading-card text-foreground">
-      <Icon className="size-5 text-argila" aria-hidden="true" />
-      {children}
-      {tip ? <InfoTip label={tip.label}>{tip.content}</InfoTip> : null}
-    </legend>
-  );
-}
-
 /** Edition data. Creating and editing share the form; confirming a participation is a status change. */
 export function FairForm({
   fair,
@@ -143,8 +135,7 @@ export function FairForm({
       noValidate
       className={id ? "space-y-6" : "space-y-6 rounded-2xl border border-border bg-card p-5"}
     >
-      <fieldset disabled={disabled} className="space-y-4">
-        <Legend icon={Tent}>Identificação</Legend>
+      <FieldGroup legend="Identificação" icon={Tent} variant="section" disabled={disabled}>
         <TextField
           id="fair-name"
           label="Nome"
@@ -188,10 +179,9 @@ export function FairForm({
             disabled={disabled}
           />
         </div>
-      </fieldset>
+      </FieldGroup>
 
-      <fieldset disabled={disabled} className="space-y-4">
-        <Legend icon={MapPin}>Organização e local</Legend>
+      <FieldGroup legend="Organização e local" icon={MapPin} variant="section" disabled={disabled}>
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField
             id="fair-organizer"
@@ -247,19 +237,19 @@ export function FairForm({
             onValueChange={touch(setAddress)}
           />
         </div>
-      </fieldset>
+      </FieldGroup>
 
-      <fieldset disabled={disabled} className="space-y-4">
-        <Legend
-          icon={CalendarDays}
-          tip={{
-            label: "Sobre as datas",
-            content:
-              "Alterar as datas fica registrado no histórico. Para confirmar são precisos início, fim, local e responsável.",
-          }}
-        >
-          Datas
-        </Legend>
+      <FieldGroup
+        legend="Datas"
+        icon={CalendarDays}
+        variant="section"
+        tip={{
+          label: "Sobre as datas",
+          content:
+            "Alterar as datas fica registrado no histórico. Para confirmar são precisos início, fim, local e responsável.",
+        }}
+        disabled={disabled}
+      >
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <DatePickerField
             id="fair-starts"
@@ -303,10 +293,9 @@ export function FairForm({
             disabled={disabled}
           />
         </div>
-      </fieldset>
+      </FieldGroup>
 
-      <fieldset disabled={disabled} className="space-y-4">
-        <Legend icon={Users}>Equipe e condições</Legend>
+      <FieldGroup legend="Equipe e condições" icon={Users} variant="section" disabled={disabled}>
         <SelectField
           id="fair-responsible"
           label="Responsável"
@@ -382,7 +371,7 @@ export function FairForm({
             disabled={disabled}
           />
         ) : null}
-      </fieldset>
+      </FieldGroup>
 
       <FormError message={form.error} />
       {readOnly || id ? null : (

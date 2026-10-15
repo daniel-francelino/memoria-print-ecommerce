@@ -1,3 +1,4 @@
+import { FieldGroup } from "@/components/shared/admin/field-group";
 import { pt } from "date-fns/locale/pt";
 import { Plus } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -31,8 +32,7 @@ export function CalendarFilters({
   onHideDone: (hide: boolean) => void;
 }) {
   return (
-    <fieldset className="space-y-2">
-      <legend className="mb-1 text-sm font-medium text-foreground">Mostrar</legend>
+    <FieldGroup legend="Mostrar" gap="sm">
       {filterGroups.map((group) => (
         <label
           key={group.value}
@@ -51,7 +51,7 @@ export function CalendarFilters({
         <Checkbox checked={hideDone} onCheckedChange={(checked) => onHideDone(checked === true)} />
         Esconder concluídos
       </label>
-    </fieldset>
+    </FieldGroup>
   );
 }
 

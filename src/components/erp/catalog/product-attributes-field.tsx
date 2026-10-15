@@ -1,5 +1,7 @@
-import { InfoTip } from "@/components/shared/admin/info-tip";
+import { FieldGroup } from "@/components/shared/admin/field-group";
+
 import { Checkbox } from "@/components/shared/ui/checkbox";
+
 import { Label } from "@/components/shared/ui/label";
 
 export type AttributeChoice = {
@@ -26,21 +28,20 @@ export function ProductAttributesField({
   disabled: boolean;
 }) {
   return (
-    <fieldset
-      className="space-y-2 rounded-lg border border-border px-3 pb-3 pt-1"
+    <FieldGroup
+      legend="Atributos das variações {locked ? ( ) : null}"
+      tip={{
+        label: "Porque não podem mudar",
+        content: (
+          <>
+            Não podem mais mudar porque o produto tem variações. Crie outro produto, se for preciso.
+          </>
+        ),
+      }}
+      variant="boxed"
+      gap="sm"
       disabled={disabled || locked}
     >
-      <legend className="px-1 text-sm font-medium text-foreground">
-        <span className="inline-flex items-center gap-1.5">
-          Atributos das variações
-          {locked ? (
-            <InfoTip label="Porque não podem mudar">
-              Não podem mais mudar porque o produto tem variações. Crie outro produto, se for
-              preciso.
-            </InfoTip>
-          ) : null}
-        </span>
-      </legend>
       {attributes.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           {loading ? "Carregando…" : "Esta categoria não tem atributos ativos."}
@@ -77,6 +78,6 @@ export function ProductAttributesField({
       <p className="text-xs text-muted-foreground">
         {locked ? "" : "Cada variação escolhe uma opção por cada atributo marcado."}
       </p>
-    </fieldset>
+    </FieldGroup>
   );
 }

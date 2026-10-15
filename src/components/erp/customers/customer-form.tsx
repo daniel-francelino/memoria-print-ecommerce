@@ -1,27 +1,45 @@
 import { useRouter } from "@tanstack/react-router";
+
 import { Save } from "lucide-react";
+
 import { useEffect, useRef, useState, type FormEvent } from "react";
+
 import { toast } from "sonner";
 
 import { FormError } from "@/components/shared/admin/auth-shell";
+
+import { FieldGroup } from "@/components/shared/admin/field-group";
+
 import { SelectField, TextAreaField, TextField } from "@/components/shared/admin/form-fields";
+
 import { CountryField } from "@/components/shared/admin/country-field";
-import { InfoTip } from "@/components/shared/admin/info-tip";
+
 import { PhoneField } from "@/components/shared/admin/phone-field";
+
 import { Button } from "@/components/shared/ui/button";
+
 import { DatePickerField } from "@/components/shared/ui/date-picker-field";
+
 import { useFormSubmit } from "@/hooks/shared/use-form-submit";
+
 import { bypassUnsavedGuard, useUnsavedChanges } from "@/hooks/shared/use-unsaved-changes";
+
 import { lookupPostalCode } from "@/lib/shared/address/address.functions";
+
 import { maskPostalCode, postalKindOf } from "@/lib/shared/address/postal-code";
+
 import {
   createCustomer,
   findCustomerMatches,
   updateCustomer,
 } from "@/lib/erp/customers/customers.functions";
+
 import { customerFormSchema } from "@/lib/erp/customers/schemas";
+
 import type { Customer, CustomerMatch, CustomerSource } from "@/lib/erp/customers/types";
+
 import { maskEmail, maskInstagram } from "@/lib/shared/format";
+
 import { splitPhone } from "@/lib/shared/phone";
 
 import { DuplicateDialog } from "./duplicate-dialog";
@@ -265,8 +283,7 @@ export function CustomerForm({
         noValidate
         className={id ? "space-y-6" : "space-y-6 rounded-2xl border border-border bg-card p-5"}
       >
-        <fieldset className="space-y-4" disabled={disabled}>
-          <legend className="sr-only">Contato</legend>
+        <FieldGroup legend="Contato" hideLegend disabled={disabled}>
           <TextField
             id="customer-name"
             label="Nome"
@@ -336,15 +353,18 @@ export function CustomerForm({
               }}
             />
           </div>
-        </fieldset>
+        </FieldGroup>
 
-        <fieldset className="space-y-4" disabled={disabled}>
-          <legend className="flex items-center gap-1.5 text-sm font-medium text-foreground">
-            Endereço principal
-            <InfoTip label="Sobre o endereço">
-              Só é obrigatório para pedidos com envio, e cada pedido salva a sua própria cópia.
-            </InfoTip>
-          </legend>
+        <FieldGroup
+          legend="Endereço principal"
+          tip={{
+            label: "Sobre o endereço",
+            content: (
+              <>Só é obrigatório para pedidos com envio, e cada pedido salva a sua própria cópia.</>
+            ),
+          }}
+          disabled={disabled}
+        >
           <div className="grid gap-4 sm:grid-cols-[minmax(0,12rem)_1fr]">
             <TextField
               id="customer-postal"
@@ -415,10 +435,9 @@ export function CustomerForm({
               onValueChange={setCountry}
             />
           </div>
-        </fieldset>
+        </FieldGroup>
 
-        <fieldset className="space-y-4" disabled={disabled}>
-          <legend className="sr-only">Origem e notas</legend>
+        <FieldGroup legend="Origem e notas" hideLegend disabled={disabled}>
           <div className="grid gap-4 sm:grid-cols-2">
             <SelectField
               id="customer-source"
@@ -461,7 +480,7 @@ export function CustomerForm({
             }}
             onValueChange={setNotes}
           />
-        </fieldset>
+        </FieldGroup>
 
         <FormError message={form.error} />
 

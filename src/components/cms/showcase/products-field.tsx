@@ -1,11 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
+
 import { Package, Plus, X } from "lucide-react";
+
 import { useState } from "react";
 
 import { WarningTip } from "@/components/shared/admin/warning-tip";
-import { InfoTip } from "@/components/shared/admin/info-tip";
+
+import { FieldGroup } from "@/components/shared/admin/field-group";
+
 import { MediaThumb } from "@/components/shared/media/media-thumb";
+
 import { Button } from "@/components/shared/ui/button";
+
 import {
   Dialog,
   DialogContent,
@@ -14,12 +20,21 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/shared/ui/dialog";
+
 import { Input } from "@/components/shared/ui/input";
+
 import { Skeleton } from "@/components/shared/ui/skeleton";
+
 import type { ProductsField } from "@/lib/shared/content/blocks";
+
 import { listProductChoices, type ProductChoice } from "@/lib/cms/showcase/showcase.functions";
 
-import { RowActions, SortableList, SortableRow, useSortableOrder } from "@/components/cms/editor/sortable-list";
+import {
+  RowActions,
+  SortableList,
+  SortableRow,
+  useSortableOrder,
+} from "@/components/cms/editor/sortable-list";
 
 /**
  * Picks products of the showcase for a section, in the order it shows them. Only products that are
@@ -65,12 +80,11 @@ export function ProductsEditor({
   );
 
   return (
-    <fieldset className="space-y-3 rounded-2xl border border-border p-4">
-      <legend className="flex items-center gap-1.5 px-1 text-sm font-semibold text-foreground">
-        {field.label}
-        {field.hint ? <InfoTip label={`Sobre: ${field.label}`}>{field.hint}</InfoTip> : null}
-      </legend>
-
+    <FieldGroup
+      legend={field.label}
+      tip={field.hint ? { label: `Sobre: ${field.label}`, content: field.hint } : undefined}
+      variant="boxed"
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted-foreground">
           {ids.length} de {field.max} produtos. Arraste para mudar a ordem.
@@ -185,7 +199,7 @@ export function ProductsEditor({
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </fieldset>
+    </FieldGroup>
   );
 }
 

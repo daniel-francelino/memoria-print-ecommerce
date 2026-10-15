@@ -1,8 +1,13 @@
-import { InfoTip } from "@/components/shared/admin/info-tip";
+import { FieldGroup } from "@/components/shared/admin/field-group";
+
 import { type ImageRef, type SlotsField } from "@/lib/shared/content/blocks";
+
 import { type Language, type Translatable } from "@/lib/shared/content/types";
+
 import { ImagePickField } from "@/components/cms/media/image-pick-field";
+
 import { RowActions, SortableList, SortableRow, useSortableOrder } from "./sortable-list";
+
 import { type BlockPictures, Text, urlOf } from "./block-fields-shared";
 
 export function SlotsEditor({
@@ -29,15 +34,16 @@ export function SlotsEditor({
     onChange(slots.map((slot, position) => (position === index ? { ...slot, ...patch } : slot)));
 
   return (
-    <fieldset className="space-y-2 rounded-2xl border border-border px-3 pb-3 pt-1">
-      <legend className="px-1 text-sm font-semibold text-foreground">
-        <span className="inline-flex items-center gap-1.5">
-          {field.label}
-          {field.hint ? (
-            <InfoTip label={`Sobre ${field.label.toLowerCase()}`}>{field.hint}</InfoTip>
-          ) : null}
-        </span>
-      </legend>
+    <FieldGroup
+      legend={field.label}
+      tip={
+        field.hint
+          ? { label: `Sobre ${field.label.toLowerCase()}`, content: field.hint }
+          : undefined
+      }
+      variant="boxed"
+      gap="sm"
+    >
       <SortableList order={order}>
         {slots.map((slot, index) => {
           const label = `${field.itemLabel} ${index + 1}`;
@@ -95,6 +101,6 @@ export function SlotsEditor({
         })}
       </SortableList>
       {errors[field.key] ? <p className="text-xs text-destructive">{errors[field.key]}</p> : null}
-    </fieldset>
+    </FieldGroup>
   );
 }

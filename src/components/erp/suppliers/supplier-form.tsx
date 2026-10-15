@@ -1,3 +1,4 @@
+import { FieldGroup } from "@/components/shared/admin/field-group";
 import { useRouter } from "@tanstack/react-router";
 import { Contact, Handshake, Save, Store, type LucideIcon } from "lucide-react";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
@@ -167,8 +168,7 @@ export function SupplierForm({
       noValidate
       className={id ? "space-y-6" : "space-y-6 rounded-2xl border border-border bg-card p-5"}
     >
-      <fieldset className="space-y-4" disabled={disabled}>
-        <Legend icon={Store}>Fornecedor</Legend>
+      <FieldGroup legend="Fornecedor" icon={Store} disabled={disabled}>
         <div className="grid gap-4 sm:grid-cols-[1fr_12rem]">
           <TextField
             id="supplier-name"
@@ -188,10 +188,9 @@ export function SupplierForm({
             disabled={disabled}
           />
         </div>
-      </fieldset>
+      </FieldGroup>
 
-      <fieldset className="space-y-4" disabled={disabled}>
-        <Legend icon={Contact}>Contatos</Legend>
+      <FieldGroup legend="Contatos" icon={Contact} disabled={disabled}>
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField
             id="supplier-contact"
@@ -250,10 +249,9 @@ export function SupplierForm({
           maxLength={20}
           onValueChange={setTaxId}
         />
-      </fieldset>
+      </FieldGroup>
 
-      <fieldset className="space-y-4" disabled={disabled}>
-        <Legend icon={Handshake}>Condições habituais</Legend>
+      <FieldGroup legend="Condições habituais" icon={Handshake} disabled={disabled}>
         <div className="grid gap-4 sm:grid-cols-2">
           <NumberField
             id="supplier-lead"
@@ -305,7 +303,7 @@ export function SupplierForm({
           onValueChange={setNotes}
           disabled={disabled}
         />
-      </fieldset>
+      </FieldGroup>
 
       <FormError message={form.error} />
 

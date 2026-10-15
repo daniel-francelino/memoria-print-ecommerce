@@ -1,5 +1,6 @@
 import { Languages } from "lucide-react";
 import { SelectField } from "@/components/shared/admin/form-fields";
+import { FieldGroup } from "@/components/shared/admin/field-group";
 import { CountryFlag } from "@/components/shared/admin/country-flag";
 import { InfoTip } from "@/components/shared/admin/info-tip";
 import { SettingFormCard } from "@/components/cms/settings/setting-form";
@@ -34,14 +35,18 @@ export function LanguagesForm({
       description="Os idiomas em que o site pode ser lido e o que mostrar a quem usa outro."
       canEdit={canEdit}
     >
-      <fieldset className="space-y-3">
-        <legend className="flex items-center gap-1.5 text-sm font-medium text-foreground">
-          Idiomas do site
-          <InfoTip label="Sobre os idiomas do site">
-            O português é a língua de referência e está sempre ativo. Desativar um idioma não apaga
-            os textos já escritos.
-          </InfoTip>
-        </legend>
+      <FieldGroup
+        legend="Idiomas do site"
+        tip={{
+          label: "Sobre os idiomas do site",
+          content: (
+            <>
+              O português é a língua de referência e está sempre ativo. Desativar um idioma não
+              apaga os textos já escritos.
+            </>
+          ),
+        }}
+      >
         {SUPPORTED_LANGUAGES.map((lang) => (
           <div key={lang} className="flex min-h-11 items-center gap-3">
             <Checkbox
@@ -62,7 +67,7 @@ export function LanguagesForm({
         {form.errors["active"] ? (
           <p className="text-xs text-destructive">{form.errors["active"]}</p>
         ) : null}
-      </fieldset>
+      </FieldGroup>
 
       <div className="max-w-xs">
         <SelectField

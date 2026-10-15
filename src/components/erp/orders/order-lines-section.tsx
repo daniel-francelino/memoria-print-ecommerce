@@ -2,6 +2,7 @@ import { PackagePlus, Plus, ShoppingBag } from "lucide-react";
 import { useState } from "react";
 
 import { EmptyState } from "@/components/shared/admin/empty-state";
+import { FieldGroup } from "@/components/shared/admin/field-group";
 import {
   linesTotal,
   lineFromChoice,
@@ -10,7 +11,12 @@ import {
 import { OrderLineCard, type LinePermissions } from "@/components/erp/orders/order-line-card";
 import { VariantPicker } from "@/components/erp/orders/variant-picker";
 import { Button } from "@/components/shared/ui/button";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/shared/ui/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/shared/ui/tooltip";
 import { formatMoney } from "@/lib/shared/format";
 
 /** The articles of the order, the button to add more and the agreed total. */
@@ -30,13 +36,9 @@ export function OrderLinesSection({
   const [picking, setPicking] = useState(false);
 
   return (
-    <fieldset disabled={disabled} className="space-y-3">
-      <legend className="sr-only">Linhas</legend>
+    <FieldGroup legend="Linhas" hideLegend disabled={disabled}>
       <div className="flex items-center justify-between gap-2">
-        <h2
-          className="flex items-center gap-2 heading-card text-foreground"
-          aria-hidden="true"
-        >
+        <h2 className="flex items-center gap-2 heading-card text-foreground" aria-hidden="true">
           <ShoppingBag className="size-5 text-argila" />
           Linhas
         </h2>
@@ -106,6 +108,6 @@ export function OrderLinesSection({
           return sum;
         }, {})}
       />
-    </fieldset>
+    </FieldGroup>
   );
 }

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { Field, FormError } from "@/components/shared/admin/auth-shell";
+import { FieldGroup } from "@/components/shared/admin/field-group";
 import { ConfirmDialog } from "@/components/shared/admin/confirm-dialog";
 import { EmptyState } from "@/components/shared/admin/empty-state";
 import { PageHeader } from "@/components/shared/admin/page-header";
@@ -262,14 +263,15 @@ function RoleEditor({
   }
 
   return (
-    <SectionCard as="form" className="space-y-5"
+    <SectionCard
+      as="form"
+      className="space-y-5"
       ref={formRef}
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
         void onSave();
       }}
-     
     >
       {readOnly ? (
         <div className="rounded-md border border-border bg-background p-3 text-sm">
@@ -316,10 +318,7 @@ function RoleEditor({
         <>
           <div className="space-y-4">
             {groups.map(([module, actions]) => (
-              <fieldset key={module} className="rounded-md border border-border px-3 pb-3 pt-1">
-                <legend className="px-1 text-sm font-medium text-foreground">
-                  {moduleLabels[module] ?? module}
-                </legend>
+              <FieldGroup legend={moduleLabels[module] ?? module} variant="boxed" key={module}>
                 <div className="mb-2 flex gap-3 text-xs">
                   <button
                     type="button"
@@ -357,7 +356,7 @@ function RoleEditor({
                     </li>
                   ))}
                 </ul>
-              </fieldset>
+              </FieldGroup>
             ))}
           </div>
 

@@ -1,10 +1,17 @@
 import { Plus } from "lucide-react";
-import { InfoTip } from "@/components/shared/admin/info-tip";
+
+import { FieldGroup } from "@/components/shared/admin/field-group";
+
 import { Button } from "@/components/shared/ui/button";
+
 import { type GalleryField, type ImageRef } from "@/lib/shared/content/blocks";
+
 import { emptyTranslatable, type Language, type Translatable } from "@/lib/shared/content/types";
+
 import { ImagePickField } from "@/components/cms/media/image-pick-field";
+
 import { RowActions, SortableList, SortableRow, useSortableOrder } from "./sortable-list";
+
 import { type BlockPictures, Text, urlOf } from "./block-fields-shared";
 
 /** Images that can be added, removed and moved, each with its alternative text. */
@@ -32,15 +39,16 @@ export function GalleryEditor({
     onChange(list.map((entry, position) => (position === index ? { ...entry, ...patch } : entry)));
 
   return (
-    <fieldset className="space-y-2 rounded-2xl border border-border px-3 pb-3 pt-1">
-      <legend className="px-1 text-sm font-semibold text-foreground">
-        <span className="inline-flex items-center gap-1.5">
-          {field.label}
-          {field.hint ? (
-            <InfoTip label={`Sobre ${field.label.toLowerCase()}`}>{field.hint}</InfoTip>
-          ) : null}
-        </span>
-      </legend>
+    <FieldGroup
+      legend={field.label}
+      tip={
+        field.hint
+          ? { label: `Sobre ${field.label.toLowerCase()}`, content: field.hint }
+          : undefined
+      }
+      variant="boxed"
+      gap="sm"
+    >
       {list.length === 0 ? (
         <p className="text-sm text-muted-foreground">Nenhuma imagem ainda.</p>
       ) : null}
@@ -117,6 +125,6 @@ export function GalleryEditor({
         <Plus aria-hidden />
         Adicionar {field.itemLabel.toLowerCase()}
       </Button>
-    </fieldset>
+    </FieldGroup>
   );
 }

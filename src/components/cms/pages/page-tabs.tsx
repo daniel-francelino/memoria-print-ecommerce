@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { z } from "zod";
 
 import { ConfirmDialog } from "@/components/shared/admin/confirm-dialog";
+import { FieldGroup } from "@/components/shared/admin/field-group";
 import { SelectField, TextField } from "@/components/shared/admin/form-fields";
 import { InfoTip } from "@/components/shared/admin/info-tip";
 import { Button } from "@/components/shared/ui/button";
@@ -265,17 +266,21 @@ export function SettingsTab({
           disabled={disabled}
         />
 
-        <fieldset className="space-y-2 rounded-2xl border border-border px-4 pb-4 pt-1">
-          <legend className="px-1 text-sm font-semibold text-foreground">
-            <span className="inline-flex items-center gap-1.5">
-              Slug
-              <InfoTip label="Sobre o slug">
+        <FieldGroup
+          legend="Slug"
+          tip={{
+            label: "Sobre o slug",
+            content: (
+              <>
                 {page.systemKey === "home"
                   ? "Em branco, a página inicial fica na raiz do site (/). Se lhe der um slug, a raiz passa a levar para ele."
                   : "Use letras minúsculas, números e hífens. Em branco em inglês ou espanhol, usa o português."}
-              </InfoTip>
-            </span>
-          </legend>
+              </>
+            ),
+          }}
+          variant="boxed"
+          gap="sm"
+        >
           <div className="grid gap-3 sm:grid-cols-3">
             {(["pt", "en", "es"] as const)
               .filter((lang) => active.includes(lang))
@@ -313,7 +318,7 @@ export function SettingsTab({
           <p className="text-xs text-muted-foreground">
             Slug atual: <code className="rounded bg-areia-escura px-1">{page.paths.pt}</code>
           </p>
-        </fieldset>
+        </FieldGroup>
 
         <div className="space-y-1">
           <div className="flex min-h-11 items-center gap-3">

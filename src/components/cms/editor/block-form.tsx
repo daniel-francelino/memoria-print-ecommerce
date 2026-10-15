@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { z } from "zod";
 
 import { SelectField, TextField } from "@/components/shared/admin/form-fields";
+import { FieldGroup } from "@/components/shared/admin/field-group";
 import { useCmsForm } from "@/hooks/cms/settings/use-setting-form";
 import {
   BACKGROUNDS,
@@ -53,8 +54,7 @@ function BlockOptions({
     onChange({ appearance: next });
   };
   return (
-    <fieldset className="space-y-3 rounded-2xl border border-border px-4 pb-4 pt-1">
-      <legend className="px-1 text-sm font-semibold text-foreground">Aparência e âncora</legend>
+    <FieldGroup legend="Aparência e âncora" variant="boxed">
       <div className="grid gap-4 sm:grid-cols-2">
         {shared ? (
           <div className="sm:col-span-2">
@@ -131,7 +131,7 @@ function BlockOptions({
           disabled={disabled}
         />
       </div>
-    </fieldset>
+    </FieldGroup>
   );
 }
 

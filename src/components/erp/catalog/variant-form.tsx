@@ -1,20 +1,40 @@
+import { FieldGroup } from "@/components/shared/admin/field-group";
+
 import { useQuery } from "@tanstack/react-query";
+
 import { useRouter } from "@tanstack/react-router";
+
 import { Save } from "lucide-react";
+
 import { useEffect, useMemo, useState, type FormEvent } from "react";
+
 import { toast } from "sonner";
 
 import { Field, FormError } from "@/components/shared/admin/auth-shell";
+
 import { MoneyField, SelectField, TextField } from "@/components/shared/admin/form-fields";
-import { InfoTip } from "@/components/shared/admin/info-tip";
+
 import { Button } from "@/components/shared/ui/button";
+
 import { SingleImageField } from "@/components/shared/media/single-image-field";
+
 import { Skeleton } from "@/components/shared/ui/skeleton";
+
 import { useFormSubmit } from "@/hooks/shared/use-form-submit";
+
 import { useSingleImage } from "@/hooks/shared/media/use-single-image";
+
 import { bypassUnsavedGuard, useUnsavedChanges } from "@/hooks/shared/use-unsaved-changes";
-import { SKU_MAX_LENGTH, SKU_MESSAGE, SKU_PATTERN, saveVariantSchema } from "@/lib/erp/catalog/schemas";
+
+import {
+  SKU_MAX_LENGTH,
+  SKU_MESSAGE,
+  SKU_PATTERN,
+  saveVariantSchema,
+} from "@/lib/erp/catalog/schemas";
+
 import { suggestSku } from "@/lib/erp/catalog/sku";
+
 import {
   supplyLabels,
   type ProductRef,
@@ -22,10 +42,15 @@ import {
   type Variant,
   ActiveStatus,
 } from "@/lib/erp/catalog/types";
+
 import { getVariantAttributes, saveVariant } from "@/lib/erp/catalog/variants.functions";
+
 import { centsToEurosInput, parseEurosToCents } from "@/lib/shared/format";
+
 import { forgetThumbs } from "@/hooks/erp/catalog/use-thumbs";
+
 import { saveVariantImage } from "@/lib/erp/catalog/media-links.functions";
+
 import type { SingleImage } from "@/lib/shared/media/types";
 
 const NONE = "none";
@@ -234,15 +259,17 @@ export function VariantForm({
           </div>
         </div>
       ) : productId && attrs?.ok && attributes.length > 0 ? (
-        <fieldset className="space-y-2 rounded-lg border border-border px-3 pb-3 pt-1" disabled={disabled}>
-          <legend className="px-1 text-sm font-medium text-foreground">
-            <span className="flex items-center gap-1.5">
-              Opções
-              <InfoTip label="Sobre as opções">
-                Uma opção por atributo. Sem opções, a variação é a variação «Padrão» do produto.
-              </InfoTip>
-            </span>
-          </legend>
+        <FieldGroup
+          legend="Opções"
+          tip={{
+            label: "Sobre as opções",
+            content:
+              "Uma opção por atributo. Sem opções, a variação é a variação «Padrão» do produto.",
+          }}
+          variant="boxed"
+          gap="sm"
+          disabled={disabled}
+        >
           <div className="grid gap-3 sm:grid-cols-2">
             {attributes.map((attribute) => (
               <SelectField
@@ -275,7 +302,7 @@ export function VariantForm({
               />
             ))}
           </div>
-        </fieldset>
+        </FieldGroup>
       ) : null}
 
       <div className="flex items-end gap-2">

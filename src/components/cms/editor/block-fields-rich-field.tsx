@@ -1,3 +1,4 @@
+import { FieldGroup } from "@/components/shared/admin/field-group";
 import { type RichTextField } from "@/lib/shared/content/blocks";
 import { emptyRich, type RichDoc, type RichTranslatable } from "@/lib/shared/content/richtext";
 import { type Language } from "@/lib/shared/content/types";
@@ -32,15 +33,19 @@ export function RichField({
   const error =
     errors[`${field.key}.${language}`] ?? errors[`${field.key}.pt`] ?? errors[field.key];
   return (
-    <fieldset className="space-y-2">
-      <legend className="text-sm font-medium text-foreground">
-        {field.label}
-        {field.optional ? null : (
-          <span aria-hidden className="text-destructive">
-            {" *"}
-          </span>
-        )}
-      </legend>
+    <FieldGroup
+      gap="sm"
+      legend={
+        <>
+          {field.label}
+          {field.optional ? null : (
+            <span aria-hidden className="text-destructive">
+              {" *"}
+            </span>
+          )}
+        </>
+      }
+    >
       {field.hint ? <p className="text-xs text-muted-foreground">{field.hint}</p> : null}
       <RichTextEditor
         key={language}
@@ -56,6 +61,6 @@ export function RichField({
         disabled={disabled}
       />
       {error ? <p className="text-xs text-destructive">{error}</p> : null}
-    </fieldset>
+    </FieldGroup>
   );
 }

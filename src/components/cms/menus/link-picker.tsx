@@ -1,3 +1,4 @@
+import { FieldGroup } from "@/components/shared/admin/field-group";
 import { useQuery } from "@tanstack/react-query";
 import { Link2 } from "lucide-react";
 
@@ -100,11 +101,7 @@ export function LinkPicker({
     ) : null;
 
   return (
-    <fieldset className="space-y-2 rounded-2xl border border-border px-4 pb-4 pt-1">
-      <legend className="flex items-center gap-1.5 px-1 text-sm font-semibold text-foreground">
-        <Link2 className="size-4 text-muted-foreground" aria-hidden />
-        {label}
-      </legend>
+    <FieldGroup legend={label} icon={Link2} variant="boxed" gap="sm">
       {hint ? <p className="-mt-1 text-xs text-muted-foreground">{hint}</p> : null}
 
       <SelectField
@@ -235,6 +232,6 @@ export function LinkPicker({
       ) : null}
 
       {opensInNewTab}
-    </fieldset>
+    </FieldGroup>
   );
 }

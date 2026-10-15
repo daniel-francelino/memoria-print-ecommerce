@@ -2,6 +2,7 @@ import { Check } from "lucide-react";
 
 import { MediaThumb } from "@/components/shared/media/media-thumb";
 import { WarningTip } from "@/components/shared/admin/warning-tip";
+import { FieldGroup } from "@/components/shared/admin/field-group";
 import { cn } from "@/lib/shared/utils";
 
 export type ImageChoice = {
@@ -68,8 +69,7 @@ export function ImageChoices({
   ];
 
   return (
-    <fieldset className="space-y-2">
-      <legend className="text-sm font-medium text-foreground">{label}</legend>
+    <FieldGroup legend={label} gap="sm">
       {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
       <div
         role="radiogroup"
@@ -116,6 +116,6 @@ export function ImageChoices({
         })}
       </div>
       {error ? <p className="text-xs text-destructive">{error}</p> : null}
-    </fieldset>
+    </FieldGroup>
   );
 }

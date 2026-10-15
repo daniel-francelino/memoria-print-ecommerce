@@ -1,3 +1,4 @@
+import { FieldGroup } from "@/components/shared/admin/field-group";
 import { Input } from "@/components/shared/ui/input";
 import { Label } from "@/components/shared/ui/label";
 import { type FieldDef } from "@/lib/shared/content/blocks";
@@ -111,8 +112,7 @@ export function Field({
     case "group": {
       const group = (value ?? {}) as Content;
       return (
-        <fieldset className="space-y-4 rounded-2xl border border-border px-4 pb-4 pt-1">
-          <legend className="px-1 text-sm font-semibold text-foreground">{field.label}</legend>
+        <FieldGroup legend={field.label} variant="boxed">
           {field.fields.map((sub) => (
             <LeafEditor
               key={sub.key}
@@ -125,7 +125,7 @@ export function Field({
               {...common}
             />
           ))}
-        </fieldset>
+        </FieldGroup>
       );
     }
     case "products":

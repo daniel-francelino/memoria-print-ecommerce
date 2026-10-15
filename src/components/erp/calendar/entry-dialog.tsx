@@ -4,6 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { Field, FormError } from "@/components/shared/admin/auth-shell";
+import { FieldGroup } from "@/components/shared/admin/field-group";
 import { Button } from "@/components/shared/ui/button";
 import { Checkbox } from "@/components/shared/ui/checkbox";
 import { DatePickerField } from "@/components/shared/ui/date-picker-field";
@@ -183,8 +184,7 @@ function EntryForm({
         noValidate
         className="space-y-4"
       >
-        <fieldset className="space-y-4" disabled={form.busy}>
-          <legend className="sr-only">Compromisso</legend>
+        <FieldGroup legend="Compromisso" hideLegend disabled={form.busy}>
           <Field
             id="entry-title"
             label="Título"
@@ -305,7 +305,7 @@ function EntryForm({
               onChange={(event) => setDescription(event.target.value)}
             />
           </div>
-        </fieldset>
+        </FieldGroup>
         <FormError message={form.error} />
       </form>
 

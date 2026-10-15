@@ -145,6 +145,18 @@ Cada fase é independente e deixa o projeto a compilar.
 | `Intl.*` fora de `format.ts` | 12 | 0 |
 | Componentes com ≥ 10 props (não genéricos) | 9 | 0 |
 
+### 7.2 Diálogos migrados para o `FormDialog` (15 de outubro de 2026)
+
+Os diálogos com campos próprios (cabeçalho, corpo, `DialogFooter` com «Cancelar» e ação principal) passaram a usar `FormDialog`: cabeçalho, rodapé, spinner (`Button loading`) e bloqueio durante a gravação vêm do componente. `tsc`, `eslint` (0 erros), `vite build` passam. **Nada foi testado no navegador.**
+
+| Métrica | Antes | Agora |
+|---|---|---|
+| Ficheiros que usam `FormDialog` | 0 (só `ReasonDialog`) | **34** |
+| Ficheiros com `DialogFooter` à mão | 64 | **37** |
+| Funções `*Dialog` | 54 | 64 (contam também as novas, como as dos diálogos extraídos) |
+
+Ficam à mão, de propósito: diálogos só de fecho (recibos, pré-visualização, leitor, partilha), seletores e diálogos cujo rodapé não é «Cancelar + confirmar». Os que têm o formulário num componente interno (`<form id>` com o botão `form="…"` no rodapé, como em `order-quote-panel`) continuam por migrar, um a um, usando o modo `form` do `FormDialog`.
+
 ## 5. Fora de âmbito
 
 Aspeto visual e acessibilidade dos componentes (ver [design-system.md](design-system.md)); tipagem das props e contratos (ver [auditoria-tipagem-contratos.md](auditoria-tipagem-contratos.md)); desempenho de renderização; testes de componentes (não existem no repositório).

@@ -1,21 +1,33 @@
 import { useNavigate } from "@tanstack/react-router";
+
 import { FilePlus, FilePlus2 } from "lucide-react";
+
 import { useState } from "react";
 
 import { SelectField, TextField } from "@/components/shared/admin/form-fields";
-import { InfoTip } from "@/components/shared/admin/info-tip";
+
+import { FieldGroup } from "@/components/shared/admin/field-group";
+
 import { Button } from "@/components/shared/ui/button";
 
 import { useServerAction } from "@/hooks/shared/use-server-action";
+
 import { addSiteBlock, createSitePage } from "@/lib/cms/pages/pages.functions";
+
 import { pageTree } from "@/lib/shared/content/paths";
+
 import { createPageSchema } from "@/lib/shared/content/schemas";
+
 import { emptyTranslatable, type Language, type SitePage } from "@/lib/shared/content/types";
+
 import { LANGUAGE_LABELS } from "@/lib/shared/language";
+
 import { X } from "lucide-react";
 
 import { TranslatableField } from "@/components/cms/editor/translatable-field";
+
 import { translatableErrors } from "@/hooks/cms/settings/use-setting-form";
+
 import { FormDialog } from "@/components/shared/admin/form-dialog";
 
 /** Suggests an address from a title: «Sobre nós» → «sobre-nos». */
@@ -170,13 +182,18 @@ export function CreatePageButton({
           ]}
           disabled={busy}
         />
-        <fieldset className="space-y-3">
-          <legend className="flex items-center gap-1.5 text-sm font-medium text-foreground">
-            Endereço
-            <InfoTip label="Sobre o endereço">
-              Letras minúsculas, números e hífens. Em branco em inglês ou espanhol, usa o português.
-            </InfoTip>
-          </legend>
+        <FieldGroup
+          legend="Endereço"
+          tip={{
+            label: "Sobre o endereço",
+            content: (
+              <>
+                Letras minúsculas, números e hífens. Em branco em inglês ou espanhol, usa o
+                português.
+              </>
+            ),
+          }}
+        >
           {(["pt", "en", "es"] as const)
             .filter((lang) => activeLanguages.includes(lang))
             .map((lang) => (
@@ -196,7 +213,7 @@ export function CreatePageButton({
                 disabled={busy}
               />
             ))}
-        </fieldset>
+        </FieldGroup>
         <SelectField
           id="new-page-template"
           label="Ponto de partida"

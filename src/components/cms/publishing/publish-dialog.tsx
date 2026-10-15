@@ -4,6 +4,7 @@ import { CalendarClock, Rocket, TriangleAlert, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { FormError } from "@/components/shared/admin/auth-shell";
+import { FieldGroup } from "@/components/shared/admin/field-group";
 import { TextAreaField } from "@/components/shared/admin/form-fields";
 import { FormSkeleton } from "@/components/shared/admin/skeletons";
 import { Button } from "@/components/shared/ui/button";
@@ -330,8 +331,7 @@ function PublishDialog({ onClose }: { onClose: () => void }) {
             )}
           </section>
 
-          <fieldset className="space-y-3">
-            <legend className="text-sm font-medium text-foreground">Quando</legend>
+          <FieldGroup legend="Quando">
             <RadioGroup
               value={when}
               onValueChange={(value) => setWhen(value as "now" | "later")}
@@ -379,7 +379,7 @@ function PublishDialog({ onClose }: { onClose: () => void }) {
                 )}
               </div>
             ) : null}
-          </fieldset>
+          </FieldGroup>
 
           <TextAreaField
             id="release-note"
