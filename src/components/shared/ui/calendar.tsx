@@ -6,6 +6,7 @@ import { type DayButton, DayPicker, getDefaultClassNames } from "react-day-picke
 
 import { cn } from "@/lib/shared/utils";
 import { Button, buttonVariants } from "@/components/shared/ui/button";
+import { LOCALE } from "@/lib/shared/format";
 
 function Calendar({
   className,
@@ -32,7 +33,7 @@ function Calendar({
       )}
       captionLayout={captionLayout}
       formatters={{
-        formatMonthDropdown: (date) => date.toLocaleString("pt-PT", { month: "short" }),
+        formatMonthDropdown: (date) => date.toLocaleString(LOCALE, { month: "short" }),
         ...formatters,
       }}
       classNames={{

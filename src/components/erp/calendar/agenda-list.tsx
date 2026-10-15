@@ -1,6 +1,7 @@
 import { EventRow } from "@/components/erp/calendar/event-bar";
 import { eachDay, formatMonthYear, weekdayIndex, weekdayNames } from "@/lib/erp/calendar/dates";
 import { coversDay, type CalendarEvent } from "@/lib/erp/calendar/types";
+import { SectionCard } from "@/components/shared/admin/section-card";
 
 type Open = (event: CalendarEvent) => void;
 
@@ -36,7 +37,7 @@ export function AgendaList({
   let month = "";
 
   return (
-    <div className="space-y-4 rounded-2xl border border-border bg-card p-3 sm:p-4">
+    <SectionCard padding="xs" as="div" className="space-y-4 sm:p-4">
       {late.length > 0 ? (
         <section aria-labelledby="agenda-late" className="space-y-1">
           <h3 id="agenda-late" className="px-3 font-display text-lg text-terracota-escura">
@@ -95,6 +96,6 @@ export function AgendaList({
           );
         })
       )}
-    </div>
+    </SectionCard>
   );
 }

@@ -52,6 +52,7 @@ import {
   type OrderDetail,
   OrderStatus,
 } from "@/lib/erp/orders/types";
+import { SectionCard } from "@/components/shared/admin/section-card";
 
 export const Route = createFileRoute("/admin/_app/(erp)/orders/$orderId")({
   head: adminHead("Encomenda"),
@@ -146,7 +147,7 @@ function OrderPage() {
       <OrderDocumentDialog order={order} open={exporting} onOpenChange={setExporting} />
 
       {!isDraft ? (
-        <section className="grid gap-3 rounded-2xl border border-border bg-card p-5 text-sm sm:grid-cols-4">
+        <SectionCard className="grid gap-3 text-sm sm:grid-cols-4">
           <Indicator label="Trabalho" value={`${prepared}/${active} preparados`} />
           <Indicator label="Entrega" value={deliveryState(order.lines)} />
           <Indicator label="Pagamento" value={paymentIndicator} />
@@ -158,7 +159,7 @@ function OrderPage() {
             label="Entrega / prioridade"
             value={`${deliveryMethodLabels[order.deliveryMethod]} · ${priorityLabels[order.priority]}`}
           />
-        </section>
+        </SectionCard>
       ) : null}
 
       <Tabs
@@ -205,10 +206,10 @@ function OrderPage() {
             </>
           )}
           {order.notes && !isDraft ? (
-            <p className="rounded-2xl border border-border bg-card p-5 text-sm text-foreground">
+            <SectionCard as="p" className="text-sm text-foreground">
               <span className="font-medium">Notas: </span>
               {order.notes}
-            </p>
+            </SectionCard>
           ) : null}
           {order.cancelReason ? (
             <p className="text-sm text-muted-foreground">
@@ -257,7 +258,7 @@ function MaterialsPanel({ order }: { order: OrderDetail }) {
   if (order.status === OrderStatus.Cancelled) return null;
 
   return (
-    <section className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
+    <SectionCard className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="space-y-1">
         <h2 className="flex items-center gap-2 heading-card text-foreground">
           <PackageMinus className="size-5 text-muted-foreground" aria-hidden="true" />
@@ -294,6 +295,6 @@ function MaterialsPanel({ order }: { order: OrderDetail }) {
         showCost={can(auth, "costs.view")}
         onDone={() => router.invalidate()}
       />
-    </section>
+    </SectionCard>
   );
 }

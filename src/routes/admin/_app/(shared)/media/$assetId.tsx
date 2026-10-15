@@ -37,6 +37,7 @@ import {
 import { formatDateTime } from "@/lib/shared/format";
 import { ShareKind } from "@/lib/shared/media/sharing-types";
 import { ActiveStatus } from "@/lib/erp/catalog/types";
+import { DetailRow } from "@/components/shared/admin/detail-row";
 
 export const Route = createFileRoute("/admin/_app/(shared)/media/$assetId")({
   head: adminHead("Arquivo"),
@@ -138,21 +139,21 @@ function MediaDetailPage() {
 
           {version ? (
             <dl className="space-y-1 rounded-2xl border border-border bg-card p-4 text-sm">
-              <Row icon={FileType} label="Tipo" value={version.mime} />
+              <DetailRow icon={FileType} label="Tipo" value={version.mime} />
               {version.width && version.height ? (
-                <Row
+                <DetailRow
                   icon={Ruler}
                   label="Dimensões"
                   value={`${version.width} × ${version.height} px`}
                 />
               ) : null}
-              <Row icon={HardDrive} label="Tamanho" value={formatBytes(version.sizeBytes)} />
-              <Row
+              <DetailRow icon={HardDrive} label="Tamanho" value={formatBytes(version.sizeBytes)} />
+              <DetailRow
                 icon={CalendarClock}
                 label="Enviado em"
                 value={formatDateTime(version.createdAt)}
               />
-              <Row icon={Layers} label="Versões" value={String(versions.length)} />
+              <DetailRow icon={Layers} label="Versões" value={String(versions.length)} />
             </dl>
           ) : null}
         </div>
@@ -197,17 +198,6 @@ function DocumentPreview({ url, title }: { url: string | null; title: string }) 
   );
 }
 
-function Row({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: string }) {
-  return (
-    <div className="flex items-center justify-between gap-3">
-      <dt className="flex items-center gap-2 text-muted-foreground">
-        <Icon className="size-4 shrink-0" aria-hidden="true" />
-        {label}
-      </dt>
-      <dd className="text-right text-foreground">{value}</dd>
-    </div>
-  );
-}
 
 function MetadataForm({ item }: { item: MediaDetail["item"] }) {
   const auth = useAuth();
@@ -268,8 +258,8 @@ function MetadataForm({ item }: { item: MediaDetail["item"] }) {
       />
       <FormError message={form.error} />
       {canUpdate ? (
-        <Button type="submit" disabled={form.busy || !dirty}>
-          {form.busy ? "Salvando…" : "Salvar"}
+        <Button type="submit" disabled={form.busy || !dirty} loading={form.busy} loadingLabel="Salvando…">
+          Salvar
         </Button>
       ) : null}
     </form>

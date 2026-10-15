@@ -23,6 +23,7 @@ import { useAuth } from "@/lib/shared/auth/use-auth";
 import { getWeek } from "@/lib/erp/dashboard/dashboard.functions";
 import { weekKindLabels, type WeekItem, WeekKind } from "@/lib/erp/dashboard/types";
 import { todayLisbon } from "@/lib/erp/reports/dates";
+import { LOCALE } from "@/lib/shared/format";
 
 const DAY = 86_400_000;
 const addDays = (date: string, days: number) =>
@@ -36,7 +37,7 @@ const kindIcon: Record<WeekKind, LucideIcon> = {
   [WeekKind.PurchaseArrival]: PackageCheck,
 };
 
-const weekday = new Intl.DateTimeFormat("pt-PT", {
+const weekday = new Intl.DateTimeFormat(LOCALE, {
   weekday: "long",
   day: "numeric",
   month: "short",

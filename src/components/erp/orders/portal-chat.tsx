@@ -19,6 +19,7 @@ import {
   markPortalChatRead,
   sendPortalChat,
 } from "@/lib/erp/orders/chat.functions";
+import { SectionCard } from "@/components/shared/admin/section-card";
 
 const FAST_MS = 5_000;
 const SLOW_MS = 30_000;
@@ -327,7 +328,7 @@ export function PortalChat({
         Conversa
       </h2>
 
-      <div className="space-y-3 rounded-2xl border border-border bg-card p-4">
+      <SectionCard padding="sm" as="div" className="space-y-3">
         {!loaded ? (
           <p className="py-6 text-center text-sm text-muted-foreground">
             {failedLoad ? (
@@ -381,7 +382,7 @@ export function PortalChat({
             </p>
           </div>
         ) : null}
-      </div>
+      </SectionCard>
     </section>
   );
 }

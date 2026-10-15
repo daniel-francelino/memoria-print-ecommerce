@@ -5,6 +5,7 @@ import { eventKinds } from "@/components/erp/calendar/event-kinds";
 import { formatLongDay, startOfWeek, weekdayIndex, weekdayNames } from "@/lib/erp/calendar/dates";
 import { MINUTES_IN_DAY, layoutTimed, timeOf, weekSegments } from "@/lib/erp/calendar/layout";
 import { coversDay, type CalendarEvent, EventStatus } from "@/lib/erp/calendar/types";
+import { LOCALE } from "@/lib/shared/format";
 
 /** Height of one hour, in pixels. */
 const HOUR = 52;
@@ -13,7 +14,7 @@ const GUTTER = "3.25rem";
 type Open = (event: CalendarEvent) => void;
 
 const nowMinutes = () => {
-  const parts = new Intl.DateTimeFormat("pt-PT", {
+  const parts = new Intl.DateTimeFormat(LOCALE, {
     hour: "2-digit",
     minute: "2-digit",
     hourCycle: "h23",

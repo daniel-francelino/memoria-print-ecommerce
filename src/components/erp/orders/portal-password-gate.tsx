@@ -79,8 +79,8 @@ export function PortalPasswordGate({
         disabled={busy}
         onChange={(event) => setPassword(event.target.value)}
       />
-      <Button type="submit" className="w-full" disabled={busy || password.trim() === ""}>
-        {busy ? "Verificando…" : "Abrir meu pedido"}
+      <Button type="submit" className="w-full" disabled={busy || password.trim() === ""} loading={busy} loadingLabel="Verificando…">
+        Abrir meu pedido
       </Button>
       <Button asChild variant="ghost" className="w-full">
         <a

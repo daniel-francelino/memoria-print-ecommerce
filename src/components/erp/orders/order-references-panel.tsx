@@ -1,66 +1,80 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  ArrowLeft,
-  CheckCircle2,
-  CircleAlert,
-  ExternalLink,
-  ImagePlus,
-  Link2,
-  Loader2,
-  Pencil,
-  Plus,
-  Trash2,
-  Upload,
-  X,
-} from "lucide-react";
-import { useRef, useState } from "react";
+import { ExternalLink, ImagePlus, Link2, Pencil, Plus, Trash2 } from "lucide-react";
+import { useState } from "react";
 import { toast } from "sonner";
-
 import { EmptyState } from "@/components/shared/admin/empty-state";
-import { SelectField, TextField } from "@/components/shared/admin/form-fields";
 import { IconButton } from "@/components/shared/admin/icon-button";
 import { MediaThumb } from "@/components/shared/media/media-thumb";
 import { ZoomableThumb } from "@/components/shared/media/zoomable-thumb";
 import { Badge } from "@/components/shared/ui/badge";
 import { Button } from "@/components/shared/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/shared/ui/dialog";
+import { Dialog, DialogContent } from "@/components/shared/ui/dialog";
 import { Skeleton } from "@/components/shared/ui/skeleton";
-import { useFileDrop } from "@/hooks/shared/media/use-file-drop";
-import { useOrderAttachmentUpload } from "@/hooks/erp/orders/use-order-attachment-upload";
 import { can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
-import {
-  MAX_DOCUMENT_BYTES,
-  MAX_FILES_PER_UPLOAD,
-  MAX_FILE_BYTES,
-  MEDIA_MIME_TYPES,
-  formatBytes,
-  isDocumentMime,
-} from "@/lib/shared/media/limits";
-import {
-  getOrderAttachmentLink,
-  listOrderAttachments,
-  listOrderReferenceLinks,
-  removeOrderAttachment,
-  removeOrderReferenceLink,
-  updateOrderAttachment,
-} from "@/lib/erp/orders/attachments.functions";
-import {
-  MAX_ORDER_ATTACHMENTS,
-  MAX_ORDER_LINKS,
-  type OrderAttachment,
-} from "@/lib/erp/orders/attachments-types";
+import { formatBytes, isDocumentMime } from "@/lib/shared/media/limits";
+import { getOrderAttachmentLink, listOrderAttachments, listOrderReferenceLinks, removeOrderReferenceLink } from "@/lib/erp/orders/attachments.functions";
+import { MAX_ORDER_ATTACHMENTS, MAX_ORDER_LINKS, type OrderAttachment } from "@/lib/erp/orders/attachments-types";
 import { OrderReferenceLinkDialog } from "@/components/erp/orders/order-reference-link-dialog";
 import { OrderStatus, type OrderDetail } from "@/lib/erp/orders/types";
+import { SectionCard } from "@/components/shared/admin/section-card";
+import { EditForm } from "./order-references-panel-edit-form";
+import { RemoveForm } from "./order-references-panel-remove-form";
+import { UploadDialog } from "./order-references-panel-upload-dialog";
 
-const WHOLE_ORDER = "order";
+function EditDialog({
+  attachment,
+  onClose,
+  onSaved,
+}: {
+  attachment: OrderAttachment | null;
+  onClose: () => void;
+  onSaved: () => Promise<unknown>;
+}) {
+  // Remounted per attachment so the fields start with its own values.
+  return (
+    <Dialog open={attachment !== null} onOpenChange={(next) => !next && onClose()}>
+      <DialogContent>
+        {attachment ? (
+          <EditForm
+            key={attachment.id}
+            attachment={attachment}
+            onClose={onClose}
+            onSaved={onSaved}
+          />
+        ) : null}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function RemoveDialog({
+  attachment,
+  needsReason,
+  onClose,
+  onRemoved,
+}: {
+  attachment: OrderAttachment | null;
+  needsReason: boolean;
+  onClose: () => void;
+  onRemoved: () => Promise<unknown>;
+}) {
+  return (
+    <Dialog open={attachment !== null} onOpenChange={(next) => !next && onClose()}>
+      <DialogContent>
+        {attachment ? (
+          <RemoveForm
+            key={attachment.id}
+            attachment={attachment}
+            needsReason={needsReason}
+            onClose={onClose}
+            onRemoved={onRemoved}
+          />
+        ) : null}
+      </DialogContent>
+    </Dialog>
+  );
+}
 
 /** Reference images and files of the order, kept private to it (see docs/encomendas-acompanhamento-cliente.md). */
 export function OrderReferencesPanel({ order }: { order: OrderDetail }) {
@@ -126,7 +140,7 @@ export function OrderReferencesPanel({ order }: { order: OrderDetail }) {
   }
 
   return (
-    <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
+    <SectionCard className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 heading-card text-foreground">
           <ImagePlus className="size-5 text-muted-foreground" aria-hidden="true" />
@@ -290,442 +304,7 @@ export function OrderReferencesPanel({ order }: { order: OrderDetail }) {
         onClose={() => setRemoving(null)}
         onRemoved={refresh}
       />
-    </section>
+    </SectionCard>
   );
 }
 
-function UploadDialog({
-  order,
-  open,
-  remaining,
-  onClose,
-  onUploaded,
-}: {
-  order: OrderDetail;
-  open: boolean;
-  remaining: number;
-  onClose: () => void;
-  onUploaded: () => Promise<unknown>;
-}) {
-  const upload = useOrderAttachmentUpload(order.id);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const [itemId, setItemId] = useState(WHOLE_ORDER);
-  const [note, setNote] = useState("");
-  const [busy, setBusy] = useState(false);
-
-  const drop = useFileDrop({ onFiles: upload.add, disabled: busy });
-  const queued = upload.items.filter((item) => item.status === "queued").length;
-  const failed = upload.items.filter((item) => item.status === "failed").length;
-
-  function close() {
-    if (busy) return;
-    upload.clear();
-    setItemId(WHOLE_ORDER);
-    setNote("");
-    onClose();
-  }
-
-  async function send() {
-    if (busy || queued === 0) return;
-    setBusy(true);
-    try {
-      const done = await upload.start(itemId === WHOLE_ORDER ? null : itemId, note.trim());
-      if (done > 0) {
-        await onUploaded();
-        toast.success(done === 1 ? "Referência adicionada." : `${done} referências adicionadas.`);
-      }
-      // Files that went through leave the list; failed ones stay to be retried.
-      if (failed === 0 && done > 0) {
-        upload.clear();
-        setNote("");
-        onClose();
-      }
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <Dialog open={open} onOpenChange={(next) => !next && close()}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <ImagePlus className="size-5 text-muted-foreground" aria-hidden="true" />
-            Adicionar referências
-          </DialogTitle>
-          <DialogDescription>
-            Imagens JPEG, PNG ou WebP até {formatBytes(MAX_FILE_BYTES)} e PDF até{" "}
-            {formatBytes(MAX_DOCUMENT_BYTES)}. Cabem mais {remaining} nesta encomenda; para mais,
-            use um link.
-          </DialogDescription>
-        </DialogHeader>
-
-        <div className="space-y-4">
-          {order.status === OrderStatus.Draft ? null : (
-            <SelectField
-              id="reference-item"
-              label="Para qual item?"
-              value={itemId}
-              onValueChange={setItemId}
-              disabled={busy}
-              options={[
-                { value: WHOLE_ORDER, label: "Encomenda toda" },
-                ...order.lines.map((line) => ({
-                  value: line.id,
-                  label: `${line.lineNo}. ${line.productName} · ${line.description}`,
-                })),
-              ]}
-            />
-          )}
-
-          <div
-            {...drop.handlers}
-            className={`flex flex-col items-center gap-2 rounded-xl border border-dashed px-4 py-6 text-center ${
-              drop.active ? "border-primary bg-accent" : "border-border"
-            }`}
-          >
-            <Upload className="size-6 text-muted-foreground" aria-hidden="true" />
-            <p className="text-sm text-foreground">Arraste os arquivos para cá</p>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={busy || upload.items.length >= MAX_FILES_PER_UPLOAD}
-              onClick={() => inputRef.current?.click()}
-            >
-              Escolher arquivos
-            </Button>
-            <input
-              ref={inputRef}
-              type="file"
-              multiple
-              hidden
-              accept={MEDIA_MIME_TYPES.join(",")}
-              onChange={(event) => {
-                upload.add(Array.from(event.target.files ?? []));
-                event.target.value = "";
-              }}
-            />
-          </div>
-
-          {upload.items.length > 0 ? (
-            <ul className="space-y-2">
-              {upload.items.map((item) => (
-                <li
-                  key={item.id}
-                  className="flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-sm"
-                >
-                  {item.status === "uploading" ? (
-                    <Loader2 className="size-4 shrink-0 animate-spin text-muted-foreground" />
-                  ) : item.status === "done" ? (
-                    <CheckCircle2 className="size-4 shrink-0 text-primary" aria-hidden="true" />
-                  ) : item.status === "failed" ? (
-                    <CircleAlert className="size-4 shrink-0 text-destructive" aria-hidden="true" />
-                  ) : (
-                    <Upload className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                  )}
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-foreground">{item.file.name}</span>
-                    <span
-                      className={`block text-xs ${item.status === "failed" ? "text-destructive" : "text-muted-foreground"}`}
-                    >
-                      {item.status === "failed"
-                        ? item.error
-                        : item.status === "done"
-                          ? "Enviado"
-                          : item.status === "uploading"
-                            ? "Enviando…"
-                            : formatBytes(item.file.size)}
-                    </span>
-                  </span>
-                  {item.status !== "uploading" && item.status !== "done" ? (
-                    <IconButton
-                      label={`Tirar ${item.file.name} da lista`}
-                      icon={X}
-                      onClick={() => upload.remove(item.id)}
-                    />
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-          ) : null}
-
-          {queued > remaining ? (
-            <p role="alert" className="text-sm text-destructive">
-              Só cabem mais {remaining} arquivo{remaining === 1 ? "" : "s"}. Tire alguns da lista ou
-              adicione um link que reúna todos.
-            </p>
-          ) : null}
-
-          <TextField
-            id="reference-note"
-            label="Observação"
-            tip={{
-              label: "Sobre a observação",
-              content:
-                "Opcional. Vale para todos os arquivos deste envio, por exemplo: «quero esta paleta de cores». Dá para editar depois, arquivo a arquivo.",
-            }}
-            maxLength={300}
-            value={note}
-            disabled={busy}
-            onValueChange={setNote}
-          />
-        </div>
-
-        <DialogFooter>
-          <Button type="button" variant="outline" disabled={busy} onClick={close}>
-            <ArrowLeft aria-hidden="true" />
-            Voltar
-          </Button>
-          {failed > 0 && queued === 0 ? (
-            <Button type="button" variant="outline" disabled={busy} onClick={upload.retryFailed}>
-              Tentar de novo
-            </Button>
-          ) : null}
-          <Button
-            type="button"
-            disabled={busy || queued === 0 || queued > remaining}
-            onClick={() => void send()}
-          >
-            <Upload aria-hidden="true" />
-            {busy ? "Enviando…" : queued > 1 ? `Enviar ${queued} arquivos` : "Enviar"}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-function EditDialog({
-  attachment,
-  onClose,
-  onSaved,
-}: {
-  attachment: OrderAttachment | null;
-  onClose: () => void;
-  onSaved: () => Promise<unknown>;
-}) {
-  // Remounted per attachment so the fields start with its own values.
-  return (
-    <Dialog open={attachment !== null} onOpenChange={(next) => !next && onClose()}>
-      <DialogContent>
-        {attachment ? (
-          <EditForm
-            key={attachment.id}
-            attachment={attachment}
-            onClose={onClose}
-            onSaved={onSaved}
-          />
-        ) : null}
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-function EditForm({
-  attachment,
-  onClose,
-  onSaved,
-}: {
-  attachment: OrderAttachment;
-  onClose: () => void;
-  onSaved: () => Promise<unknown>;
-}) {
-  const [title, setTitle] = useState(attachment.title);
-  const [note, setNote] = useState(attachment.note ?? "");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function save() {
-    if (busy) return;
-    if (!title.trim()) {
-      setError("Indique um título.");
-      return;
-    }
-    setBusy(true);
-    setError(null);
-    try {
-      const result = await updateOrderAttachment({
-        data: { id: attachment.id, title, ...(note.trim() ? { note } : {}) },
-      });
-      if (!result.ok) {
-        setError(result.message);
-        return;
-      }
-      toast.success("Referência salva.");
-      await onSaved();
-      onClose();
-    } catch {
-      setError("Não foi possível salvar. Tente de novo.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <>
-      <DialogHeader>
-        <DialogTitle className="flex items-center gap-2">
-          <Pencil className="size-5 text-muted-foreground" aria-hidden="true" />
-          Editar referência
-        </DialogTitle>
-        <DialogDescription>O arquivo não muda: só o título e a observação.</DialogDescription>
-      </DialogHeader>
-      <form
-        id="reference-edit-form"
-        className="space-y-3"
-        onSubmit={(event) => {
-          event.preventDefault();
-          void save();
-        }}
-      >
-        <TextField
-          id="reference-title"
-          label="Título"
-          required
-          maxLength={120}
-          value={title}
-          disabled={busy}
-          error={error ?? undefined}
-          onValueChange={setTitle}
-        />
-        <TextField
-          id="reference-edit-note"
-          label="Observação"
-          maxLength={300}
-          value={note}
-          disabled={busy}
-          onValueChange={setNote}
-        />
-      </form>
-      <DialogFooter>
-        <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
-          <ArrowLeft aria-hidden="true" />
-          Voltar
-        </Button>
-        <Button type="submit" form="reference-edit-form" disabled={busy}>
-          {busy ? "Salvando…" : "Salvar"}
-        </Button>
-      </DialogFooter>
-    </>
-  );
-}
-
-function RemoveDialog({
-  attachment,
-  needsReason,
-  onClose,
-  onRemoved,
-}: {
-  attachment: OrderAttachment | null;
-  needsReason: boolean;
-  onClose: () => void;
-  onRemoved: () => Promise<unknown>;
-}) {
-  return (
-    <Dialog open={attachment !== null} onOpenChange={(next) => !next && onClose()}>
-      <DialogContent>
-        {attachment ? (
-          <RemoveForm
-            key={attachment.id}
-            attachment={attachment}
-            needsReason={needsReason}
-            onClose={onClose}
-            onRemoved={onRemoved}
-          />
-        ) : null}
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-function RemoveForm({
-  attachment,
-  needsReason,
-  onClose,
-  onRemoved,
-}: {
-  attachment: OrderAttachment;
-  needsReason: boolean;
-  onClose: () => void;
-  onRemoved: () => Promise<unknown>;
-}) {
-  const [reason, setReason] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function remove() {
-    if (busy) return;
-    if (needsReason && !reason.trim()) {
-      setError("Indique o motivo.");
-      return;
-    }
-    setBusy(true);
-    setError(null);
-    try {
-      const result = await removeOrderAttachment({
-        data: { id: attachment.id, ...(reason.trim() ? { reason } : {}) },
-      });
-      if (!result.ok) {
-        setError(result.message);
-        return;
-      }
-      toast.success("Referência removida.");
-      await onRemoved();
-      onClose();
-    } catch {
-      setError("Não foi possível remover. Tente de novo.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <>
-      <DialogHeader>
-        <DialogTitle className="flex items-center gap-2">
-          <Trash2 className="size-5 text-muted-foreground" aria-hidden="true" />
-          Remover referência
-        </DialogTitle>
-        <DialogDescription>
-          «{attachment.title}» deixa de aparecer na encomenda.
-          {needsReason ? " Como a encomenda já foi confirmada, o motivo fica no histórico." : ""}
-        </DialogDescription>
-      </DialogHeader>
-      <form
-        id="reference-remove-form"
-        onSubmit={(event) => {
-          event.preventDefault();
-          void remove();
-        }}
-      >
-        {needsReason ? (
-          <TextField
-            id="reference-reason"
-            label="Motivo"
-            required
-            maxLength={300}
-            value={reason}
-            disabled={busy}
-            error={error ?? undefined}
-            onValueChange={setReason}
-          />
-        ) : error ? (
-          <p role="alert" className="text-sm text-destructive">
-            {error}
-          </p>
-        ) : null}
-      </form>
-      <DialogFooter>
-        <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
-          <ArrowLeft aria-hidden="true" />
-          Voltar
-        </Button>
-        <Button type="submit" form="reference-remove-form" variant="destructive" disabled={busy}>
-          <Trash2 aria-hidden="true" />
-          {busy ? "Removendo…" : "Remover"}
-        </Button>
-      </DialogFooter>
-    </>
-  );
-}

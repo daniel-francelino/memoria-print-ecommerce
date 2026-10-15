@@ -250,9 +250,9 @@ function LayoutsPage() {
                 <X aria-hidden="true" />
                 Cancelar
               </Button>
-              <Button type="submit" disabled={busy || !name.trim()}>
+              <Button type="submit" disabled={busy || !name.trim()} loading={busy} loadingLabel="Criando…">
                 <Plus aria-hidden="true" />
-                {busy ? "Criando…" : "Criar"}
+                Criar
               </Button>
             </DialogFooter>
           </form>

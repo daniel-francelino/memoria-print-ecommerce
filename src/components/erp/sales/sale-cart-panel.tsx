@@ -21,6 +21,7 @@ import type { SaleCart } from "@/hooks/erp/sales/use-sale-cart";
 import type { SaleCheckout } from "@/hooks/erp/sales/use-sale-checkout";
 import { formatMoney } from "@/lib/shared/format";
 import { DiscountKind } from "@/lib/erp/sales/cart";
+import { SectionCard } from "@/components/shared/admin/section-card";
 
 function Discount({ cart }: { cart: SaleCart }) {
   return (
@@ -99,11 +100,7 @@ export function SaleCartPanel({ cart, checkout }: { cart: SaleCart; checkout: Sa
   const filled = cart.lines.length > 0;
 
   return (
-    <aside className="space-y-4 rounded-2xl border border-border bg-card p-4 lg:sticky lg:top-4 lg:self-start">
-      <h2 className="flex items-center gap-2 heading-card text-foreground">
-<ShoppingCart className="size-5 text-muted-foreground" aria-hidden="true" />
-Carrinho
-</h2>
+    <SectionCard title="Carrinho" icon={ShoppingCart} padding="sm" as="aside" className="space-y-4 lg:sticky lg:top-4 lg:self-start">
 
       {checkout.lastSale ? (
         <p className="rounded-lg bg-accent p-3 text-sm text-foreground" role="status">
@@ -181,11 +178,10 @@ Carrinho
         className="w-full"
         size="lg"
         disabled={checkout.busy || !filled}
-        onClick={() => void checkout.confirm()}
-      >
+        onClick={() => void checkout.confirm()} loading={checkout.busy} loadingLabel="Concluindo…">
         <CheckCheck aria-hidden="true" />
-        {checkout.busy ? "Concluindo…" : "Concluir venda"}
+        Concluir venda
       </Button>
-    </aside>
+    </SectionCard>
   );
 }

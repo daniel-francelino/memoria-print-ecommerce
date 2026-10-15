@@ -76,8 +76,8 @@ function ResetPasswordPage() {
           onChange={(e) => setConfirmPassword(e.target.value)}
         />
         <FormError message={error} />
-        <Button type="submit" className="h-11 w-full md:h-10" disabled={busy}>
-          {busy ? "Salvando…" : "Salvar"}
+        <Button type="submit" className="h-11 w-full md:h-10" loading={busy} loadingLabel="Salvando…">
+          Salvar
         </Button>
       </form>
     </AuthShell>

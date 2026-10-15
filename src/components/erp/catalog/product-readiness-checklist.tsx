@@ -1,5 +1,6 @@
 import type { Variant } from "@/lib/erp/catalog/types";
 import { ActiveStatus } from "@/lib/erp/catalog/types";
+import { SectionCard } from "@/components/shared/admin/section-card";
 
 /** What is still missing before the product can be activated. */
 export function ProductReadinessChecklist({ variants }: { variants: Variant[] }) {
@@ -18,7 +19,7 @@ export function ProductReadinessChecklist({ variants }: { variants: Variant[] })
   ];
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-4">
+    <SectionCard padding="sm" as="div">
       <p className="text-sm font-medium text-foreground">Para ativar o produto</p>
       <ul className="mt-2 space-y-1 text-sm">
         {items.map((item) => (
@@ -31,6 +32,6 @@ export function ProductReadinessChecklist({ variants }: { variants: Variant[] })
           </li>
         ))}
       </ul>
-    </div>
+    </SectionCard>
   );
 }

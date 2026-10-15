@@ -13,7 +13,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { RecordActions } from "@/components/shared/admin/record-actions";
-import { ReasonDialog } from "@/components/erp/purchases/reason-dialog";
+import { ReasonDialog } from "@/components/shared/admin/reason-dialog";
 import { ReceiveDialog } from "@/components/erp/purchases/receive-dialog";
 import { Button } from "@/components/shared/ui/button";
 import { DatePickerField } from "@/components/shared/ui/date-picker-field";
@@ -233,9 +233,9 @@ function ExpectedDialog({ purchase, onClose }: { purchase: PurchaseDetail; onClo
             <ArrowLeft aria-hidden="true" />
             Voltar
           </Button>
-          <Button type="button" disabled={busy} onClick={() => void save()}>
+          <Button type="button" loading={busy} onClick={() => void save()} loadingLabel="Salvando…">
             <Save aria-hidden="true" />
-            {busy ? "Salvando…" : "Salvar data"}
+            Salvar data
           </Button>
         </DialogFooter>
       </DialogContent>

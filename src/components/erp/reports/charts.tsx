@@ -16,7 +16,8 @@ import {
 } from "recharts";
 
 import { ChartContainer } from "@/components/shared/ui/chart";
-import { formatMoney } from "@/lib/shared/format";
+import { formatMoney, formatCompact, formatNumber } from "@/lib/shared/format";
+import { SectionCard } from "@/components/shared/admin/section-card";
 
 /**
  * Colors come from the brand tokens (never new hues). Series that share a chart are always in this order:
@@ -33,13 +34,9 @@ export const SERIES = {
   ink: "var(--tinta)",
 } as const;
 
-const compactNumber = new Intl.NumberFormat("pt-BR", {
-  notation: "compact",
-  maximumFractionDigits: 1,
-});
 /** Money in cents on an axis: «1,2 mil €». */
-const axisMoney = (cents: number) => `${compactNumber.format(cents / 100)} €`;
-export const formatCount = (value: number) => new Intl.NumberFormat("pt-BR").format(value);
+const axisMoney = (cents: number) => `${formatCompact(cents / 100)} €`;
+export const formatCount = (value: number) => formatNumber(value, 0);
 
 type Row = Record<string, string | number | null | undefined>;
 
@@ -89,7 +86,7 @@ export function ChartFrame({
   children: ReactNode;
 }) {
   return (
-    <figure className="space-y-3 rounded-2xl border border-border bg-card p-4">
+    <SectionCard padding="sm" as="figure" className="space-y-3">
       <figcaption className="space-y-0.5">
         <p className="text-sm font-medium text-foreground">{title}</p>
         {description ? <p className="text-xs text-muted-foreground">{description}</p> : null}
@@ -113,7 +110,7 @@ export function ChartFrame({
         </ul>
       ) : null}
       {children}
-    </figure>
+    </SectionCard>
   );
 }
 
@@ -372,7 +369,7 @@ export function CompositionBar({
     ...(left > 0 ? [{ label: "Resultado", value: left, color: SERIES.result }] : []),
   ].filter((part) => part.value > 0);
   const share = (value: number) =>
-    `${new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 }).format((value / total) * 100)}%`;
+    `${formatNumber((value / total) * 100, 0)}%`;
 
   return (
     <div className="space-y-3">

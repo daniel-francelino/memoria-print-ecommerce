@@ -29,6 +29,7 @@ import { slugFrom } from "./page-parts";
 import { OgImageField, SearchPreview } from "@/components/cms/seo/seo-parts";
 import { SettingFormCard } from "@/components/cms/settings/setting-form";
 import { TranslatableField } from "@/components/cms/editor/translatable-field";
+import { SectionCard } from "@/components/shared/admin/section-card";
 
 const metaSchema = savePageSchema.omit({ pageId: true, version: true });
 type Meta = z.infer<typeof metaSchema>;
@@ -377,7 +378,7 @@ function PageActions({ page, active }: { page: SitePage; active: Language[] }) {
   }
 
   return (
-    <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
+    <SectionCard className="space-y-3">
       <h2 className="flex items-center gap-2 heading-card text-foreground">
         <FileText className="size-5 text-muted-foreground" aria-hidden="true" />
         Duplicar ou excluir
@@ -442,9 +443,9 @@ function PageActions({ page, active }: { page: SitePage; active: Language[] }) {
               <X aria-hidden="true" />
               Cancelar
             </Button>
-            <Button type="button" disabled={busy} onClick={() => void duplicate()}>
+            <Button type="button" loading={busy} onClick={() => void duplicate()} loadingLabel="Duplicando…">
               <Copy aria-hidden="true" />
-              {busy ? "Duplicando…" : "Duplicar"}
+              Duplicar
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -468,6 +469,6 @@ function PageActions({ page, active }: { page: SitePage; active: Language[] }) {
           })
         }
       />
-    </section>
+    </SectionCard>
   );
 }

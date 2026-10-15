@@ -115,8 +115,8 @@ function ProfilePage() {
           onChange={(event) => setName(event.target.value)}
         />
         <FormError message={nameError} />
-        <Button type="submit" disabled={savingName || name.trim() === savedName}>
-          {savingName ? "Salvando…" : "Salvar nome"}
+        <Button type="submit" disabled={savingName || name.trim() === savedName} loading={savingName} loadingLabel="Salvando…">
+          Salvar nome
         </Button>
       </form>
 
@@ -149,8 +149,8 @@ function ProfilePage() {
           onChange={(event) => setConfirmPassword(event.target.value)}
         />
         <FormError message={pwdError} />
-        <Button type="submit" disabled={savingPwd}>
-          {savingPwd ? "Salvando…" : "Alterar senha"}
+        <Button type="submit" loading={savingPwd} loadingLabel="Salvando…">
+          Alterar senha
         </Button>
       </form>
 

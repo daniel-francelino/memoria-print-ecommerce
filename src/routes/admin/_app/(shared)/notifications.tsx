@@ -162,10 +162,10 @@ function NotificationsPage() {
             <div className="text-center">
               <Button
                 variant="outline"
-                disabled={isFetching}
-                onClick={() => setLimit((current) => current + PAGE_SIZE)}
+                loading={isFetching}
+                onClick={() => setLimit((current) => current + PAGE_SIZE)} loadingLabel="Carregando…"
               >
-                {isFetching ? "Carregando…" : "Carregar mais"}
+                Carregar mais
               </Button>
             </div>
           ) : null}

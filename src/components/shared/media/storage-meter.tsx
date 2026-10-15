@@ -15,6 +15,7 @@ import { useAuth } from "@/lib/shared/auth/use-auth";
 import { QUOTA_ALERT_RATIO, QUOTA_WARN_RATIO, formatBytes } from "@/lib/shared/media/limits";
 import { auditStorage, getStorageUsage } from "@/lib/shared/media/media.functions";
 import type { StorageAudit } from "@/lib/shared/media/types";
+import { DetailRow } from "@/components/shared/admin/detail-row";
 
 /** Query key to refresh after an upload or a deletion. */
 export const STORAGE_USAGE_KEY = ["media-storage"] as const;
@@ -129,11 +130,11 @@ export function StorageMeter({
                 type="button"
                 variant="outline"
                 size="sm"
-                disabled={audit.isPending}
-                onClick={() => audit.mutate()}
+                loading={audit.isPending}
+                onClick={() => audit.mutate()} loadingLabel="Contando…"
               >
                 <ScanSearch aria-hidden="true" />
-                {audit.isPending ? "Contando…" : "Verificar com o bucket"}
+                Verificar com o bucket
               </Button>
             </div>
             {audit.data?.ok ? (
@@ -150,17 +151,6 @@ export function StorageMeter({
   );
 }
 
-function Row({ label, value, hint }: { label: string; value: string; hint?: string }) {
-  return (
-    <div className="flex flex-wrap items-baseline justify-between gap-x-4 py-2">
-      <dt className="text-foreground">
-        {label}
-        {hint ? <span className="block text-xs text-muted-foreground">{hint}</span> : null}
-      </dt>
-      <dd className="font-medium text-foreground">{value}</dd>
-    </div>
-  );
-}
 
 function AuditResult({ audit }: { audit: StorageAudit }) {
   const gap = audit.libraryBytes - audit.bucketBytes;
@@ -172,32 +162,32 @@ function AuditResult({ audit }: { audit: StorageAudit }) {
         </p>
       ) : null}
       <dl className="divide-y divide-border">
-        <Row
+        <DetailRow
           label="O bucket tem"
           value={formatBytes(audit.bucketBytes)}
           hint={`${audit.bucketObjects} objetos, contados um a um`}
         />
-        <Row
+        <DetailRow
           label="A biblioteca regista"
           value={formatBytes(audit.libraryBytes)}
           hint="O valor da barra acima"
         />
-        <Row
+        <DetailRow
           label="Diferença"
           value={`${gap >= 0 ? "+" : "−"}${formatBytes(Math.abs(gap))}`}
           hint={gap > 0 ? "A biblioteca regista mais do que o bucket tem" : "O bucket tem mais"}
         />
-        <Row
+        <DetailRow
           label="Objetos que a biblioteca não conhece"
           value={`${audit.orphans.objects} (${formatBytes(audit.orphans.bytes)})`}
           hint="Restos de uploads falhados ou arquivos copiados à mão: ocupam espaço e não aparecem"
         />
-        <Row
+        <DetailRow
           label="Arquivos registrados sem objeto no bucket"
           value={`${audit.missing.files} (${formatBytes(audit.missing.bytes)})`}
           hint="Contam para o limite mas não existem: costumam ser arquivos por copiar do Supabase"
         />
-        <Row label="Miniaturas ou cópias em falta" value={String(audit.missingCopies)} />
+        <DetailRow label="Miniaturas ou cópias em falta" value={String(audit.missingCopies)} />
       </dl>
       <p className="text-xs text-muted-foreground">
         O painel da Cloudflare demora atualizando e arredonda, por isso pode diferir ligeiramente.

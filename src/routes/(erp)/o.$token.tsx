@@ -28,6 +28,9 @@ import {
   type PortalOrder,
 } from "@/lib/erp/orders/portal-types";
 import { DeliveryMethod, OrderStatus } from "@/lib/erp/orders/types";
+import { SectionCard } from "@/components/shared/admin/section-card";
+import { NoticeCard } from "@/components/shared/admin/notice-card";
+import { DetailRow } from "@/components/shared/admin/detail-row";
 
 export const Route = createFileRoute("/(erp)/o/$token")({
   // A private link: never indexed, never cached, and it does not tell the next site where it came from.
@@ -81,7 +84,7 @@ function OrderPortalPage() {
             <Skeleton className="h-20 w-full" />
           </div>
         ) : !data ? (
-          <Notice
+          <NoticeCard
             title="Não foi possível abrir a encomenda"
             text="Verifique sua conexão à internet e tente de novo."
             action={<Button onClick={() => void query.refetch()}>Tentar novamente</Button>}
@@ -95,7 +98,7 @@ function OrderPortalPage() {
             onUnlocked={() => queryClient.invalidateQueries({ queryKey: ["order-portal", token] })}
           />
         ) : (
-          <Notice
+          <NoticeCard
             title="Este link não está mais disponível"
             text="Se precisar de ajuda com a sua encomenda, fale com a gente."
             action={
@@ -121,24 +124,6 @@ function OrderPortalPage() {
   );
 }
 
-function Notice({
-  title,
-  text,
-  action,
-}: {
-  title: string;
-  text: string;
-  action?: React.ReactNode;
-}) {
-  return (
-    <div className="mx-auto flex max-w-md flex-col items-center gap-2 rounded-2xl border border-dashed border-border bg-card px-6 py-10 text-center">
-      <TriangleAlert className="size-8 text-muted-foreground" aria-hidden="true" />
-      <h1 className="heading-section text-foreground">{title}</h1>
-      <p className="text-sm text-muted-foreground">{text}</p>
-      {action ? <div className="mt-2">{action}</div> : null}
-    </div>
-  );
-}
 
 /** The overall progress is the one of the item furthest behind, so nothing is promised too early. */
 function overallPhase(order: PortalOrder) {
@@ -261,18 +246,20 @@ function OrderContent({ order, token }: { order: PortalOrder; token: string }) {
           {cancelled ? null : <PortalReferencesBlock token={token} />}
 
           {order.money && !cancelled ? (
-            <section className="space-y-2 rounded-2xl border border-border bg-card p-5 text-sm">
-              <h2 className="flex items-center gap-2 heading-card text-foreground">
-                <Wallet className="size-5 text-muted-foreground" aria-hidden="true" />
-                Valores
-              </h2>
-              <Row label="Total" value={formatMoney(order.money.totalCents)} />
-              {order.money.depositCents > 0 ? (
-                <Row label="Sinal combinado" value={formatMoney(order.money.depositCents)} />
-              ) : null}
-              <Row label="Já pago" value={formatMoney(order.money.receivedCents)} />
-              <Row label="Falta pagar" value={formatMoney(order.money.toCollectCents)} strong />
-            </section>
+            <SectionCard title="Valores" icon={Wallet} className="space-y-2 text-sm">
+              <dl className="space-y-1">
+                <DetailRow label="Total" value={formatMoney(order.money.totalCents)} />
+                {order.money.depositCents > 0 ? (
+                  <DetailRow label="Sinal combinado" value={formatMoney(order.money.depositCents)} />
+                ) : null}
+                <DetailRow label="Já pago" value={formatMoney(order.money.receivedCents)} />
+                <DetailRow
+                  label="Falta pagar"
+                  value={formatMoney(order.money.toCollectCents)}
+                  emphasis="strong"
+                />
+              </dl>
+            </SectionCard>
           ) : null}
 
           {!cancelled && !draft ? (
@@ -313,11 +300,3 @@ function StepIcon({
   return <Icon className="size-4" />;
 }
 
-function Row({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
-  return (
-    <div className="flex items-center justify-between gap-3">
-      <span className="text-muted-foreground">{label}</span>
-      <span className={strong ? "font-medium text-foreground" : "text-foreground"}>{value}</span>
-    </div>
-  );
-}

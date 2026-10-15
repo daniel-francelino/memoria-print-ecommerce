@@ -11,6 +11,7 @@ import { Button } from "@/components/shared/ui/button";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { getSeoFilesPreview } from "@/lib/cms/redirects/redirects.functions";
+import { SectionCard } from "@/components/shared/admin/section-card";
 
 export const Route = createFileRoute("/admin/_app/(cms)/site/sitemap")({
   head: adminHead("Sitemap e robots"),
@@ -22,7 +23,7 @@ export const Route = createFileRoute("/admin/_app/(cms)/site/sitemap")({
 
 function FileCard({ name, content }: { name: string; content: string }) {
   return (
-    <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
+    <SectionCard className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 heading-card text-foreground">
           <FileCode2 className="size-5 text-muted-foreground" aria-hidden="true" />
@@ -46,7 +47,7 @@ function FileCard({ name, content }: { name: string; content: string }) {
       <pre className="max-h-96 overflow-auto rounded-xl bg-areia-clara p-4 text-xs leading-relaxed text-foreground">
         {content}
       </pre>
-    </section>
+    </SectionCard>
   );
 }
 

@@ -306,9 +306,9 @@ function EntryDialog({
           <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
             <ArrowLeft aria-hidden="true" /> Voltar{" "}
           </Button>
-          <Button type="button" disabled={busy} onClick={() => void submit()}>
+          <Button type="button" loading={busy} onClick={() => void submit()} loadingLabel="Registrando…">
             <ReceiptText aria-hidden="true" />
-            {busy ? "Registrando…" : "Registrar"}
+            Registrar
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -377,9 +377,9 @@ function PendingDialog({
           <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
             <ArrowLeft aria-hidden="true" /> Voltar{" "}
           </Button>
-          <Button type="button" disabled={busy} onClick={() => void submit()}>
+          <Button type="button" loading={busy} onClick={() => void submit()} loadingLabel="Salvando…">
             <Save aria-hidden="true" />
-            {busy ? "Salvando…" : "Salvar"}
+            Salvar
           </Button>
         </DialogFooter>
       </DialogContent>

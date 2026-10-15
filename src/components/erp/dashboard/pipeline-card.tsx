@@ -24,6 +24,7 @@ import { getPipeline } from "@/lib/erp/dashboard/dashboard.functions";
 import { PipelineStatus } from "@/lib/erp/dashboard/types";
 import { formatDate } from "@/lib/shared/format";
 import { orderStatusLabels } from "@/lib/erp/orders/types";
+import { SectionCard } from "@/components/shared/admin/section-card";
 
 const STATES: PipelineStatus[] = [
   PipelineStatus.Confirmed,
@@ -76,7 +77,7 @@ export function PipelineCard() {
     <DashboardBlock id="dash-pipeline" title="Em andamento">
       <div className="space-y-3">
         {orders ? (
-          <div className="space-y-3 rounded-2xl border border-border bg-card p-4">
+          <SectionCard padding="sm" as="div" className="space-y-3">
             <div className="flex items-center justify-between gap-2">
               <p className="flex items-center gap-2 text-sm font-medium text-foreground">
                 <ShoppingBag className="size-4 text-muted-foreground" aria-hidden="true" />
@@ -110,11 +111,11 @@ export function PipelineCard() {
             >
               Ver encomendas <ArrowRight className="size-3.5" aria-hidden="true" />
             </Link>
-          </div>
+          </SectionCard>
         ) : null}
 
         {fair !== undefined ? (
-          <div className="space-y-2 rounded-2xl border border-border bg-card p-4">
+          <SectionCard padding="sm" as="div" className="space-y-2">
             <p className="flex items-center gap-2 text-sm font-medium text-foreground">
               <Tent className="size-4 text-muted-foreground" aria-hidden="true" />
               {fair?.ongoing ? "Feira a decorrer" : "Próxima feira"}
@@ -156,7 +157,7 @@ export function PipelineCard() {
                 Não há feiras confirmadas por vir.
               </BlockEmpty>
             )}
-          </div>
+          </SectionCard>
         ) : null}
       </div>
     </DashboardBlock>

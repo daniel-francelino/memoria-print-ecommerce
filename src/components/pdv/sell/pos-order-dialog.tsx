@@ -349,9 +349,9 @@ export function PosOrderDialog({
           <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
             <ArrowLeft aria-hidden="true" /> Voltar{" "}
           </Button>
-          <Button type="button" size="lg" disabled={busy} onClick={() => void submit()}>
+          <Button type="button" size="lg" loading={busy} onClick={() => void submit()} loadingLabel="Criando…">
             <ClipboardCheck aria-hidden="true" />
-            {busy ? "Criando…" : "Criar encomenda"}
+            Criar encomenda
           </Button>
         </DialogFooter>
       </DialogContent>

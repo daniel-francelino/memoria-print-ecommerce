@@ -20,6 +20,7 @@ import { ACCENTS, accentLabels, type Language, type PlacedBlock } from "@/lib/sh
 import { BlockFields, type BlockPictures } from "./block-fields";
 import { componentIcon } from "./component-icons";
 import { SettingFormCard } from "@/components/cms/settings/setting-form";
+import { SectionCard } from "@/components/shared/admin/section-card";
 
 type Value = {
   content: BlockContent;
@@ -199,10 +200,10 @@ export function BlockForm({
 
   if (!def) {
     return (
-      <p className="rounded-2xl border border-border bg-card p-5 text-sm text-muted-foreground">
+      <SectionCard as="p" className="text-sm text-muted-foreground">
         Este bloco usa um componente que já não existe ({block.component}). Pode retirá-lo da
         página.
-      </p>
+      </SectionCard>
     );
   }
 

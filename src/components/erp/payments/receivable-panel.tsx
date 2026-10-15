@@ -17,6 +17,7 @@ import {
 } from "@/lib/erp/payments/types";
 
 import { RefundDialog, RegisterPaymentDialog, ReverseDialog } from "./payment-dialogs";
+import { SectionCard } from "@/components/shared/admin/section-card";
 
 /** Amounts, plan and movements of an order or sale; everything is derived by the server. */
 export function ReceivablePanel({
@@ -35,7 +36,7 @@ export function ReceivablePanel({
   const refresh = () => router.invalidate();
 
   return (
-    <section className="space-y-4 rounded-2xl border border-border bg-card p-5">
+    <SectionCard className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 heading-card text-foreground">
           <Wallet className="size-5 text-argila" aria-hidden="true" />
@@ -156,7 +157,7 @@ export function ReceivablePanel({
         onDone={refresh}
       />
       <ReverseDialog paymentId={reversing} onClose={() => setReversing(null)} onDone={refresh} />
-    </section>
+    </SectionCard>
   );
 }
 

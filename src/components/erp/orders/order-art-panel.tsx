@@ -50,6 +50,7 @@ import {
   formatBytes,
   isDocumentMime,
 } from "@/lib/shared/media/limits";
+import { SectionCard } from "@/components/shared/admin/section-card";
 
 const ART_STAGES: Stage[] = [Stage.Creation, Stage.Approval, Stage.Production];
 
@@ -124,11 +125,7 @@ export function OrderArtPanel({ order }: { order: OrderDetail }) {
   }
 
   return (
-    <section className="space-y-4 rounded-2xl border border-border bg-card p-5" aria-label="Arte">
-      <h2 className="flex items-center gap-2 heading-card text-foreground">
-        <Palette className="size-5 text-muted-foreground" aria-hidden="true" />
-        Arte
-      </h2>
+    <SectionCard title="Arte" icon={Palette} className="space-y-4" aria-label="Arte">
 
       {query.isLoading ? <Skeleton className="h-20 w-full" /> : null}
       {query.data && !query.data.ok ? (
@@ -252,7 +249,7 @@ export function OrderArtPanel({ order }: { order: OrderDetail }) {
         onUploaded={refresh}
       />
       <OrderPortalDialog orderId={order.id} open={sharing} onOpenChange={setSharing} />
-    </section>
+    </SectionCard>
   );
 }
 
@@ -419,10 +416,9 @@ function ArtUploadForm({
         <Button
           type="button"
           disabled={busy || item?.status !== "queued"}
-          onClick={() => void send()}
-        >
+          onClick={() => void send()} loading={busy} loadingLabel="Enviando…">
           <Upload aria-hidden="true" />
-          {busy ? "Enviando…" : "Enviar versão"}
+          Enviar versão
         </Button>
       </DialogFooter>
     </>

@@ -22,7 +22,7 @@ import { PageSkeleton } from "@/components/shared/admin/skeletons";
 import { PurchaseActions } from "@/components/erp/purchases/purchase-actions";
 import { PurchaseForm } from "@/components/erp/purchases/purchase-form";
 import { PurchaseStatusBadge } from "@/components/erp/purchases/purchase-status-badge";
-import { ReasonDialog } from "@/components/erp/purchases/reason-dialog";
+import { ReasonDialog } from "@/components/shared/admin/reason-dialog";
 import { StatusBadge, type StatusTone } from "@/components/shared/admin/status-badge";
 import { Badge } from "@/components/shared/ui/badge";
 import { can } from "@/lib/shared/auth/actions";
@@ -38,6 +38,8 @@ import {
   type PurchaseReceipt,
   PurchaseState,
 } from "@/lib/erp/purchases/types";
+import { SectionCard } from "@/components/shared/admin/section-card";
+import { DetailRow } from "@/components/shared/admin/detail-row";
 
 export const Route = createFileRoute("/admin/_app/(erp)/purchases/$purchaseId")({
   head: adminHead("Compra"),
@@ -106,32 +108,24 @@ function PurchasePage() {
   );
 }
 
-function Info({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="text-foreground">{value}</dd>
-    </div>
-  );
-}
 
 function Summary({ purchase }: { purchase: PurchaseDetail }) {
   return (
-    <section className="space-y-3 rounded-2xl border border-border bg-card p-5 text-sm">
+    <SectionCard className="space-y-3 text-sm">
       <dl className="grid gap-3 sm:grid-cols-3">
-        <Info label="Fornecedor" value={purchase.supplierName} />
-        <Info label="Pedida em" value={purchase.orderedOn ? formatDate(purchase.orderedOn) : "—"} />
-        <Info
+        <DetailRow layout="stacked" label="Fornecedor" value={purchase.supplierName} />
+        <DetailRow layout="stacked" label="Pedida em" value={purchase.orderedOn ? formatDate(purchase.orderedOn) : "—"} />
+        <DetailRow layout="stacked"
           label="Chegada prevista"
           value={purchase.expectedOn ? formatDate(purchase.expectedOn) : "Data por confirmar"}
         />
-        <Info
+        <DetailRow layout="stacked"
           label="Como se pediu"
           value={purchase.placedVia ? placedViaLabels[purchase.placedVia] : "—"}
         />
-        <Info label="Referência" value={purchase.supplierRef ?? "—"} />
-        <Info label="Frete" value={formatMoney(purchase.shippingCents)} />
-        <Info label="Total previsto" value={formatMoney(purchase.totalCents)} />
+        <DetailRow layout="stacked" label="Referência" value={purchase.supplierRef ?? "—"} />
+        <DetailRow layout="stacked" label="Frete" value={formatMoney(purchase.shippingCents)} />
+        <DetailRow layout="stacked" label="Total previsto" value={formatMoney(purchase.totalCents)} />
       </dl>
       {purchase.cancelReason ? (
         <p className="text-foreground">Cancelada: {purchase.cancelReason}</p>
@@ -139,7 +133,7 @@ function Summary({ purchase }: { purchase: PurchaseDetail }) {
       {purchase.notes ? (
         <p className="whitespace-pre-line text-muted-foreground">{purchase.notes}</p>
       ) : null}
-    </section>
+    </SectionCard>
   );
 }
 

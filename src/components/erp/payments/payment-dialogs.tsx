@@ -36,6 +36,7 @@ import {
   toPayloadLines,
   type DraftLine,
 } from "./payment-lines";
+import { ReasonDialog } from "@/components/shared/admin/reason-dialog";
 
 /**
  * Records one or more receipts for an account. Splitting between methods creates one movement per
@@ -142,9 +143,9 @@ export function RegisterPaymentDialog({
             <X aria-hidden="true" />
             Cancelar
           </Button>
-          <Button type="button" disabled={busy} onClick={() => void submit()}>
+          <Button type="button" loading={busy} onClick={() => void submit()} loadingLabel="Registrando…">
             <HandCoins aria-hidden="true" />
-            {busy ? "Registrando…" : "Registrar"}
+            Registrar
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -270,9 +271,9 @@ export function RefundDialog({
             <X aria-hidden="true" />
             Cancelar
           </Button>
-          <Button type="button" disabled={busy} onClick={() => void submit()}>
+          <Button type="button" loading={busy} onClick={() => void submit()} loadingLabel="Registrando…">
             <Undo2 aria-hidden="true" />
-            {busy ? "Registrando…" : "Registrar reembolso"}
+            Registrar reembolso
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -290,72 +291,26 @@ export function ReverseDialog({
   onClose: () => void;
   onDone: () => void | Promise<void>;
 }) {
-  const [reason, setReason] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (paymentId) {
-      setReason("");
-      setError(null);
-    }
-  }, [paymentId]);
-
-  async function submit() {
-    if (busy || !paymentId) return;
-    setError(null);
-    const parsed = reverseSchema.safeParse({ paymentId, reason });
-    if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? "Indique o motivo.");
-      return;
-    }
-    setBusy(true);
-    const result = await reversePayment({ data: parsed.data });
-    setBusy(false);
-    if (!result.ok) {
-      setError(result.message);
-      return;
-    }
-    toast.success("Movimento estornado.");
-    onClose();
-    await onDone();
-  }
-
   return (
-    <Dialog open={paymentId !== null} onOpenChange={(next) => !busy && !next && onClose()}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <RotateCcw className="size-5 text-muted-foreground" aria-hidden="true" />
-            Estornar movimento
-          </DialogTitle>
-          <DialogDescription>
-            Use quando o lançamento estava errado. O original fica preservado e é criada a
-            compensação. Não significa que o dinheiro foi devolvido.
-          </DialogDescription>
-        </DialogHeader>
-        <div className="space-y-1.5">
-          <Label htmlFor="reverse-reason">Motivo</Label>
-          <Textarea
-            id="reverse-reason"
-            rows={3}
-            maxLength={300}
-            value={reason}
-            onChange={(event) => setReason(event.target.value)}
-          />
-        </div>
-        <FormError message={error} />
-        <DialogFooter>
-          <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
-            <X aria-hidden="true" />
-            Cancelar
-          </Button>
-          <Button type="button" variant="destructive" disabled={busy} onClick={() => void submit()}>
-            <RotateCcw aria-hidden="true" />
-            {busy ? "Estornando…" : "Estornar"}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <ReasonDialog
+      open={paymentId !== null}
+      onOpenChange={(open) => !open && onClose()}
+      icon={RotateCcw}
+      title="Estornar movimento"
+      description="Use quando o lançamento estava errado. O original fica preservado e é criada a compensação. Não significa que o dinheiro foi devolvido."
+      confirmLabel="Estornar"
+      loadingLabel="Estornando…"
+      minLength={1}
+      onSubmit={async (reason) => {
+        if (!paymentId) return false;
+        const parsed = reverseSchema.safeParse({ paymentId, reason });
+        if (!parsed.success) return parsed.error.issues[0]?.message ?? "Indique o motivo.";
+        const result = await reversePayment({ data: parsed.data });
+        if (!result.ok) return result.message;
+        toast.success("Movimento estornado.");
+        await onDone();
+        return null;
+      }}
+    />
   );
 }

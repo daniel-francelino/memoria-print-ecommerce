@@ -99,8 +99,8 @@ function LoginPage() {
           onChange={(e) => setPassword(e.target.value)}
         />
         <FormError message={error} />
-        <Button type="submit" className="h-11 w-full md:h-10" disabled={busy}>
-          {busy ? "Entrando…" : "Entrar"}
+        <Button type="submit" className="h-11 w-full md:h-10" loading={busy} loadingLabel="Entrando…">
+          Entrar
         </Button>
         <p className="text-center text-sm">
           <Link

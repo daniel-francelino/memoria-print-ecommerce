@@ -315,9 +315,9 @@ export function CustomerPicker({
                   <ArrowLeft aria-hidden="true" />
                   Voltar
                 </Button>
-                <Button type="button" disabled={busy} onClick={() => void submitNew()}>
+                <Button type="button" loading={busy} onClick={() => void submitNew()} loadingLabel="Criando…">
                   <UserCheck aria-hidden="true" />
-                  {busy ? "Criando…" : "Criar e usar"}
+                  Criar e usar
                 </Button>
               </>
             ) : (

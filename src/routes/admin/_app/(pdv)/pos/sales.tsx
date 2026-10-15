@@ -360,9 +360,9 @@ function RefundDialog({
           <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
             <ArrowLeft aria-hidden="true" /> Voltar{" "}
           </Button>
-          <Button type="button" disabled={busy} onClick={() => void submit()}>
+          <Button type="button" loading={busy} onClick={() => void submit()} loadingLabel="Registrando…">
             <Undo2 aria-hidden="true" />
-            {busy ? "Registrando…" : "Reembolsar"}
+            Reembolsar
           </Button>
         </DialogFooter>
       </DialogContent>

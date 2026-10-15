@@ -192,9 +192,9 @@ export function ReceiveDialog({
             <X aria-hidden="true" />
             Cancelar
           </Button>
-          <Button type="button" disabled={busy} onClick={() => void submit()}>
+          <Button type="button" loading={busy} onClick={() => void submit()} loadingLabel="Registrando…">
             <PackageCheck aria-hidden="true" />
-            {busy ? "Registrando…" : "Confirmar recebimento"}
+            Confirmar recebimento
           </Button>
         </DialogFooter>
       </DialogContent>

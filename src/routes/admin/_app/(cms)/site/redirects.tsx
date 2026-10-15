@@ -375,9 +375,9 @@ function RedirectDialog({
               <X aria-hidden="true" />
               Cancelar
             </Button>
-            <Button type="submit" disabled={busy}>
+            <Button type="submit" loading={busy} loadingLabel="Salvando…">
               <Save aria-hidden="true" />
-              {busy ? "Salvando…" : "Salvar"}
+              Salvar
             </Button>
           </DialogFooter>
         </form>

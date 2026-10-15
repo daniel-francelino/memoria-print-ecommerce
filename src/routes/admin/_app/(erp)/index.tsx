@@ -8,6 +8,7 @@ import { TopItems } from "@/components/erp/dashboard/top-items";
 import { WeekAgenda } from "@/components/erp/dashboard/week-agenda";
 import { can } from "@/lib/shared/auth/actions";
 import { adminHead } from "@/lib/shared/auth/head";
+import { LOCALE } from "@/lib/shared/format";
 
 const layoutRoute = getRouteApi("/admin/_app");
 
@@ -17,7 +18,7 @@ export const Route = createFileRoute("/admin/_app/(erp)/")({
 });
 
 const today = () =>
-  new Intl.DateTimeFormat("pt-PT", {
+  new Intl.DateTimeFormat(LOCALE, {
     weekday: "long",
     day: "numeric",
     month: "long",

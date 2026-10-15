@@ -499,9 +499,9 @@ Senha: ${portalLink?.password ?? ""}`;
             onChange={(event) => setText(event.target.value)}
             onKeyDown={onKeyDown}
           />
-          <Button type="button" disabled={busy || text.trim() === ""} onClick={() => void send()}>
+          <Button type="button" disabled={busy || text.trim() === ""} onClick={() => void send()} loading={busy} loadingLabel="Enviando…">
             <Send aria-hidden="true" />
-            {busy ? "Enviando…" : "Enviar"}
+            Enviar
           </Button>
         </div>
       )}

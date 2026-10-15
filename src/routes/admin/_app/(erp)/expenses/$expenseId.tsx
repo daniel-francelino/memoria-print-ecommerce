@@ -21,6 +21,8 @@ import {
 } from "@/lib/erp/costs/types";
 import { formatDate, formatMoney } from "@/lib/shared/format";
 import { paymentMethodLabels } from "@/lib/erp/payments/types";
+import { SectionCard } from "@/components/shared/admin/section-card";
+import { DetailRow } from "@/components/shared/admin/detail-row";
 
 export const Route = createFileRoute("/admin/_app/(erp)/expenses/$expenseId")({
   head: adminHead("Despesa"),
@@ -82,14 +84,14 @@ function ExpensePage() {
 function ConfirmedExpense({ expense }: { expense: ExpenseDetail }) {
   return (
     <>
-      <section className="space-y-3 rounded-2xl border border-border bg-card p-5 text-sm">
+      <SectionCard className="space-y-3 text-sm">
         <dl className="grid gap-3 sm:grid-cols-3">
-          <Info label="Valor" value={formatMoney(expense.amountCents)} />
-          <Info label="Pago ao fornecedor" value={formatMoney(expense.paidCents)} />
-          <Info label="Liquidação" value={settlementLabels[expense.settlement]} />
-          <Info label="Categoria" value={expense.categoryName ?? "—"} />
-          <Info label="Fornecedor" value={expense.supplier ?? "—"} />
-          <Info label="Referência" value={expense.reference ?? "—"} />
+          <DetailRow layout="stacked" label="Valor" value={formatMoney(expense.amountCents)} />
+          <DetailRow layout="stacked" label="Pago ao fornecedor" value={formatMoney(expense.paidCents)} />
+          <DetailRow layout="stacked" label="Liquidação" value={settlementLabels[expense.settlement]} />
+          <DetailRow layout="stacked" label="Categoria" value={expense.categoryName ?? "—"} />
+          <DetailRow layout="stacked" label="Fornecedor" value={expense.supplier ?? "—"} />
+          <DetailRow layout="stacked" label="Referência" value={expense.reference ?? "—"} />
         </dl>
         {expense.voidReason ? (
           <p className="text-foreground">
@@ -97,13 +99,9 @@ function ConfirmedExpense({ expense }: { expense: ExpenseDetail }) {
             dinheiro: registre a devolução no cabeçalho, se existir.
           </p>
         ) : null}
-      </section>
+      </SectionCard>
 
-      <section className="space-y-2 rounded-2xl border border-border bg-card p-5">
-        <h2 className="flex items-center gap-2 heading-card text-foreground">
-<CalendarClock className="size-5 text-muted-foreground" aria-hidden="true" />
-Parcelas
-</h2>
+      <SectionCard title="Parcelas" icon={CalendarClock} className="space-y-2">
         <ul className="space-y-1 text-sm">
           {expense.allocations.map((item) => (
             <li key={item.id} className="flex flex-wrap justify-between gap-2">
@@ -117,13 +115,9 @@ Parcelas
             </li>
           ))}
         </ul>
-      </section>
+      </SectionCard>
 
-      <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
-        <h2 className="flex items-center gap-2 heading-card text-foreground">
-<HandCoins className="size-5 text-muted-foreground" aria-hidden="true" />
-Pagamentos ao fornecedor
-</h2>
+      <SectionCard title="Pagamentos ao fornecedor" icon={HandCoins} className="space-y-3">
         {expense.payments.length === 0 ? (
           <p className="text-sm text-muted-foreground">Ainda não há pagamentos.</p>
         ) : (
@@ -143,16 +137,8 @@ Pagamentos ao fornecedor
             ))}
           </ul>
         )}
-      </section>
+      </SectionCard>
     </>
   );
 }
 
-function Info({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="text-foreground">{value}</dd>
-    </div>
-  );
-}

@@ -8,6 +8,7 @@ import { PREVIEW_SOURCE, isPreviewMessage } from "@/lib/cms/common/common";
 import type { RenderModel } from "@/lib/shared/content/render-model";
 import type { Language } from "@/lib/shared/content/types";
 import { cn } from "@/lib/shared/utils";
+import { SectionCard } from "@/components/shared/admin/section-card";
 
 const DEVICES = [
   { key: "mobile", label: "Celular", width: 390, icon: Smartphone },
@@ -80,7 +81,7 @@ export function PreviewFrame({
   const src = `/admin/site/preview/${pageId}`;
 
   return (
-    <section className="space-y-3 rounded-2xl border border-border bg-card p-4">
+    <SectionCard padding="sm" className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 heading-card text-foreground">
           <Eye className="size-5 text-muted-foreground" aria-hidden="true" />
@@ -146,6 +147,6 @@ export function PreviewFrame({
         {note ??
           "Mostra o que está escrito, mesmo sem salvar. As imagens e os prints vêm da Biblioteca e da vitrine."}
       </p>
-    </section>
+    </SectionCard>
   );
 }

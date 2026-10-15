@@ -1,4 +1,5 @@
 import type { ValueOf } from "@/lib/shared/enums";
+import { formatNumber } from "@/lib/shared/format";
 
 export const StockKind = {
   FinishedProduct: "finished_product",
@@ -71,9 +72,8 @@ export const stockStatusLabels: Record<StockStatus, string> = {
 /** Whole units and sheets; meters and milliliters take up to three decimals. */
 export const isWholeUnit = (unit: StockUnit) => unit === StockUnit.Unit || unit === StockUnit.Sheet;
 
-const numberFormat = new Intl.NumberFormat("pt-PT", { maximumFractionDigits: 3 });
 export const formatQuantity = (value: number, unit: StockUnit) =>
-  `${numberFormat.format(value)} ${unitSuffix[unit]}`;
+  `${formatNumber(value)} ${unitSuffix[unit]}`;
 
 export type StockItem = {
   id: string;

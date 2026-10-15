@@ -162,9 +162,9 @@ function Group({ group }: { group: { id: string | null; name: string; rows: Need
           )}
         </h2>
         {canCreate ? (
-          <Button type="button" size="sm" disabled={busy} onClick={() => void createPurchase()}>
+          <Button type="button" size="sm" loading={busy} onClick={() => void createPurchase()} loadingLabel="Criando…">
             <ShoppingBasket aria-hidden="true" />
-            {busy ? "Criando…" : "Criar compra"}
+            Criar compra
           </Button>
         ) : group.id === null ? (
           <InfoTip label="Itens sem fornecedor">

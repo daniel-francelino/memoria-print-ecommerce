@@ -56,11 +56,11 @@ export function RefreshSaleCostsCard({ saleId }: { saleId: string }) {
         type="button"
         variant="outline"
         size="sm"
-        disabled={busy}
-        onClick={() => void submit()}
+        loading={busy}
+        onClick={() => void submit()} loadingLabel="Revisando…"
       >
         <RefreshCw aria-hidden="true" />
-        {busy ? "Revisando…" : "Revisar custo"}
+        Revisar custo
       </Button>
     </div>
   );

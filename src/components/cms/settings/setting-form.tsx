@@ -77,9 +77,9 @@ export function SettingFormCard({
               Descartar
             </Button>
           ) : null}
-          <Button type="submit" disabled={form.busy || !form.dirty}>
+          <Button type="submit" disabled={form.busy || !form.dirty} loading={form.busy} loadingLabel="Salvando…">
             <Save aria-hidden />
-            {form.busy ? "Salvando…" : "Salvar"}
+            Salvar
           </Button>
         </div>
       ) : (

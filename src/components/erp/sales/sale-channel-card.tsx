@@ -1,6 +1,7 @@
 import { SelectField, TextField } from "@/components/shared/admin/form-fields";
 import type { SaleChannel } from "@/hooks/erp/sales/use-sale-channel";
 import type { ChannelOption } from "@/lib/erp/sales/types";
+import { SectionCard } from "@/components/shared/admin/section-card";
 
 /**
  * Where the sale happens. Inside a fair edition only what is on the stand can be sold and the sale
@@ -17,18 +18,16 @@ export function SaleChannelCard({
 }) {
   if (fairContext) {
     return (
-      <p
-        className="rounded-2xl border border-border bg-card p-4 text-sm text-foreground"
-        role="status"
-      >
+      <SectionCard padding="sm" as="p" className="text-sm text-foreground"
+        role="status">
         Venda na feira <strong>{fairContext.name}</strong>. Só se vende o que está na banca; para
         mais estoque registre um reforço na ficha da feira.
-      </p>
+      </SectionCard>
     );
   }
 
   return (
-    <div className="grid gap-3 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2">
+    <SectionCard padding="sm" as="div" className="grid gap-3 sm:grid-cols-2">
       <SelectField
         id="sale-channel"
         label="Canal"
@@ -46,6 +45,6 @@ export function SaleChannelCard({
           placeholder={channel.needsFair ? "Nome da feira" : "Opcional"}
         />
       ) : null}
-    </div>
+    </SectionCard>
   );
 }

@@ -28,6 +28,7 @@ import {
   type OrderQuote,
 } from "@/lib/erp/orders/quote-types";
 import { OrderStatus, type OrderDetail } from "@/lib/erp/orders/types";
+import { SectionCard } from "@/components/shared/admin/section-card";
 
 /** What the customer answered, in one line for the team. */
 const responseText = (quote: OrderQuote) => {
@@ -66,10 +67,8 @@ export function OrderQuotePanel({ order }: { order: OrderDetail }) {
   if (!draft && !query.isLoading && quotes.length === 0) return null;
 
   return (
-    <section
-      className="space-y-3 rounded-2xl border border-border bg-card p-5"
-      aria-label="Orçamento"
-    >
+    <SectionCard className="space-y-3"
+      aria-label="Orçamento">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 heading-card text-foreground">
           <FileText className="size-5 text-muted-foreground" aria-hidden="true" />
@@ -156,7 +155,7 @@ export function OrderQuotePanel({ order }: { order: OrderDetail }) {
         }}
       />
       <OrderPortalDialog orderId={order.id} open={sharing} onOpenChange={setSharing} />
-    </section>
+    </SectionCard>
   );
 }
 
@@ -282,9 +281,9 @@ function SendForm({
           <ArrowLeft aria-hidden="true" />
           Voltar
         </Button>
-        <Button type="submit" form="quote-form" disabled={busy}>
+        <Button type="submit" form="quote-form" loading={busy} loadingLabel="Enviando…">
           <Send aria-hidden="true" />
-          {busy ? "Enviando…" : "Enviar orçamento"}
+          Enviar orçamento
         </Button>
       </DialogFooter>
     </>

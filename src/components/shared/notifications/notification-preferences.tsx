@@ -9,6 +9,7 @@ import { Switch } from "@/components/shared/ui/switch";
 import { parseLeadDays } from "@/lib/shared/notifications/format";
 import { listPreferences, savePreferences } from "@/lib/shared/notifications/notifications.functions";
 import { notificationsKey } from "@/lib/shared/notifications/use-notifications";
+import { SectionCard } from "@/components/shared/admin/section-card";
 
 type Draft = { enabled: boolean; leadDays: string };
 
@@ -79,7 +80,7 @@ export function NotificationPreferences() {
   }
 
   return (
-    <div className="space-y-4 rounded-2xl border border-border bg-card p-5">
+    <SectionCard as="div" className="space-y-4">
       <div>
         <h2 className="font-medium text-foreground">Avisos</h2>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -134,10 +135,10 @@ export function NotificationPreferences() {
         )
       ) : null}
       {data.preferences.length > 0 ? (
-        <Button onClick={onSave} disabled={busy}>
-          {busy ? "Salvando…" : "Salvar avisos"}
+        <Button onClick={onSave} loading={busy} loadingLabel="Salvando…">
+          Salvar avisos
         </Button>
       ) : null}
-    </div>
+    </SectionCard>
   );
 }

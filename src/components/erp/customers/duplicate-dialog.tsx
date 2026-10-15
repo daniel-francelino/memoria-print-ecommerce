@@ -107,10 +107,9 @@ export function DuplicateDialog({
           <Button
             type="button"
             disabled={busy || !valid}
-            onClick={() => onCreateAnyway(reason.trim())}
-          >
+            onClick={() => onCreateAnyway(reason.trim())} loading={busy} loadingLabel="Criando…">
             <UserPlus aria-hidden="true" />
-            {busy ? "Criando…" : "Criar mesmo assim"}
+            Criar mesmo assim
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,4 +1,5 @@
 import type { ValueOf } from "@/lib/shared/enums";
+import { LOCALE } from "@/lib/shared/format";
 
 /**
  * Date arithmetic on plain `YYYY-MM-DD` strings (the calendar works with local dates, never with
@@ -74,23 +75,23 @@ export const shift = (view: CalendarView, anchor: string, direction: 1 | -1) => 
   }
 };
 
-const longDay = new Intl.DateTimeFormat("pt-PT", {
+const longDay = new Intl.DateTimeFormat(LOCALE, {
   weekday: "long",
   day: "numeric",
   month: "long",
   timeZone: "UTC",
 });
-const monthYear = new Intl.DateTimeFormat("pt-PT", {
+const monthYear = new Intl.DateTimeFormat(LOCALE, {
   month: "long",
   year: "numeric",
   timeZone: "UTC",
 });
-const shortDay = new Intl.DateTimeFormat("pt-PT", {
+const shortDay = new Intl.DateTimeFormat(LOCALE, {
   weekday: "short",
   day: "numeric",
   timeZone: "UTC",
 });
-const dayMonth = new Intl.DateTimeFormat("pt-PT", {
+const dayMonth = new Intl.DateTimeFormat(LOCALE, {
   day: "numeric",
   month: "short",
   timeZone: "UTC",

@@ -23,6 +23,7 @@ import { useAuth } from "@/lib/shared/auth/use-auth";
 import { returnSchema, voidSaleSchema } from "@/lib/erp/sales/schemas";
 import { getSale, registerSaleReturn, voidSale } from "@/lib/erp/sales/sales.functions";
 import type { SaleItem } from "@/lib/erp/sales/types";
+import { ReasonDialog } from "@/components/shared/admin/reason-dialog";
 
 /** The sale a dialog works on: only its id and number are needed to open it. */
 export type SaleRef = { id: string; number: string };
@@ -133,9 +134,9 @@ function ReturnForm({
           <X aria-hidden="true" />
           Cancelar
         </Button>
-        <Button type="button" disabled={busy} onClick={() => void submit()}>
+        <Button type="button" loading={busy} onClick={() => void submit()} loadingLabel="Registrando…">
           <Undo2 aria-hidden="true" />
-          {busy ? "Registrando…" : "Registrar devolução"}
+          Registrar devolução
         </Button>
       </DialogFooter>
     </>
@@ -196,95 +197,27 @@ export function SaleReturnDialog({
 }
 
 /** Void form of an open dialog (mounted only while it is open). */
-function VoidForm({
-  sale,
-  busy,
-  setBusy,
-  onClose,
-  onDone,
-}: Omit<DialogProps, "sale"> & {
-  sale: SaleRef;
-  busy: boolean;
-  setBusy: (busy: boolean) => void;
-}) {
-  const [reason, setReason] = useState("");
-  const [error, setError] = useState<string | null>(null);
-
-  async function submit() {
-    if (busy) return;
-    setError(null);
-    const parsed = voidSaleSchema.safeParse({ id: sale.id, reason });
-    if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? "Informe o motivo.");
-      return;
-    }
-    setBusy(true);
-    const result = await voidSale({ data: parsed.data });
-    setBusy(false);
-    if (!result.ok) {
-      setError(result.message);
-      return;
-    }
-    toast.success("Venda anulada.");
-    onClose();
-    await onDone();
-  }
-
-  return (
-    <>
-      <div className="space-y-1.5">
-        <Label htmlFor="void-reason">Motivo</Label>
-        <Textarea
-          id="void-reason"
-          rows={3}
-          maxLength={300}
-          value={reason}
-          onChange={(event) => setReason(event.target.value)}
-        />
-      </div>
-      <FormError message={error} />
-      <DialogFooter>
-        <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
-          <ArrowLeft aria-hidden="true" />
-          Voltar
-        </Button>
-        <Button type="button" variant="destructive" disabled={busy} onClick={() => void submit()}>
-          <Ban aria-hidden="true" />
-          {busy ? "Anulando…" : "Anular venda"}
-        </Button>
-      </DialogFooter>
-    </>
-  );
-}
-
 /** Voiding a sale, with the reason it asks for. */
 export function SaleVoidDialog({ sale, onClose, onDone }: DialogProps) {
-  const [busy, setBusy] = useState(false);
-
   return (
-    <Dialog open={sale !== null} onOpenChange={(next) => !next && !busy && onClose()}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Ban className="size-5 text-muted-foreground" aria-hidden="true" />
-            Anular {sale?.number}
-          </DialogTitle>
-          <DialogDescription>
-            O registro fica preservado. O dinheiro já recebido continua registrado e passa a «por
-            devolver». O estoque não é reposto: se os artigos voltarem, registre uma devolução.
-          </DialogDescription>
-        </DialogHeader>
-        {sale ? (
-          <VoidForm
-            key={sale.id}
-            sale={sale}
-            busy={busy}
-            setBusy={setBusy}
-            onClose={onClose}
-            onDone={onDone}
-          />
-        ) : null}
-      </DialogContent>
-    </Dialog>
+    <ReasonDialog
+      open={sale !== null}
+      onOpenChange={(open) => !open && onClose()}
+      title={`Anular ${sale?.number ?? ""}`}
+      description="O registro fica preservado. O dinheiro já recebido continua registrado e passa a «por devolver». O estoque não é reposto: se os artigos voltarem, registre uma devolução."
+      confirmLabel="Anular venda"
+      loadingLabel="Anulando…"
+      minLength={1}
+      onSubmit={async (reason) => {
+        if (!sale) return false;
+        const parsed = voidSaleSchema.safeParse({ id: sale.id, reason });
+        if (!parsed.success) return parsed.error.issues[0]?.message ?? "Informe o motivo.";
+        const result = await voidSale({ data: parsed.data });
+        if (!result.ok) return result.message;
+        toast.success("Venda anulada.");
+        await onDone();
+        return null;
+      }}
+    />
   );
 }

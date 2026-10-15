@@ -30,6 +30,7 @@ import {
   type PublicShareView,
 } from "@/lib/shared/media/sharing-types";
 import { downloadEntries } from "@/lib/shared/media/zip-download";
+import { NoticeCard } from "@/components/shared/admin/notice-card";
 
 const idOf = (value: unknown) =>
   typeof value === "string" && /^[0-9a-f-]{36}$/i.test(value) ? value : undefined;
@@ -115,7 +116,7 @@ function SharePage() {
             <Skeleton className="h-20 w-full" />
           </div>
         ) : !data ? (
-          <Notice
+          <NoticeCard
             title="Não foi possível abrir o link"
             text="Verifique sua conexão à internet e tente de novo."
             action={<Button onClick={() => void query.refetch()}>Tentar novamente</Button>}
@@ -125,7 +126,7 @@ function SharePage() {
         ) : data.state === PublicShareState.PasswordRequired ? (
           <PasswordGate token={token} onUnlocked={refresh} />
         ) : data.state === PublicShareState.DownloadDisabled ? null : (
-          <Notice
+          <NoticeCard
             {...publicStateMessages[
               data.state === PublicShareState.PasswordWrong ? "not_found" : data.state
             ]}
@@ -140,24 +141,6 @@ function SharePage() {
   );
 }
 
-function Notice({
-  title,
-  text,
-  action,
-}: {
-  title: string;
-  text: string;
-  action?: React.ReactNode;
-}) {
-  return (
-    <div className="mx-auto flex max-w-md flex-col items-center gap-2 rounded-2xl border border-dashed border-border bg-card px-6 py-10 text-center">
-      <TriangleAlert className="size-8 text-muted-foreground" aria-hidden="true" />
-      <h1 className="heading-section text-foreground">{title}</h1>
-      <p className="text-sm text-muted-foreground">{text}</p>
-      {action ? <div className="mt-2">{action}</div> : null}
-    </div>
-  );
-}
 
 function PasswordGate({ token, onUnlocked }: { token: string; onUnlocked: () => Promise<void> }) {
   const [password, setPassword] = useState("");
@@ -215,8 +198,8 @@ function PasswordGate({ token, onUnlocked }: { token: string; onUnlocked: () => 
         disabled={busy}
         onChange={(event) => setPassword(event.target.value)}
       />
-      <Button type="submit" className="w-full" disabled={busy || password === ""}>
-        {busy ? "Verificando…" : "Abrir"}
+      <Button type="submit" className="w-full" disabled={busy || password === ""} loading={busy} loadingLabel="Verificando…">
+        Abrir
       </Button>
     </form>
   );

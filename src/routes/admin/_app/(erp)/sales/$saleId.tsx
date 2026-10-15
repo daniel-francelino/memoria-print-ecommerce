@@ -17,6 +17,8 @@ import { useAuth } from "@/lib/shared/auth/use-auth";
 import { formatDate, formatMoney } from "@/lib/shared/format";
 import { getReceivable } from "@/lib/erp/payments/payments.functions";
 import { getSale, listChannels } from "@/lib/erp/sales/sales.functions";
+import { SectionCard } from "@/components/shared/admin/section-card";
+import { DetailRow } from "@/components/shared/admin/detail-row";
 
 export const Route = createFileRoute("/admin/_app/(erp)/sales/$saleId")({
   head: adminHead("Venda"),
@@ -70,13 +72,13 @@ function SalePage() {
       />
 
       {sale.voidReason ? (
-        <p className="rounded-2xl border border-border bg-card p-4 text-sm text-foreground">
+        <SectionCard padding="sm" as="p" className="text-sm text-foreground">
           Anulada: {sale.voidReason}. O que já foi recebido continua registrado; o estoque não é
           reposto automaticamente.
-        </p>
+        </SectionCard>
       ) : null}
 
-      <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
+      <SectionCard className="space-y-3">
         <h2 className="flex items-center gap-2 heading-card text-foreground">
           <ShoppingBag className="size-5 text-argila" aria-hidden="true" />
           Linhas
@@ -84,21 +86,21 @@ function SalePage() {
         <SaleLines items={sale.items} />
 
         <dl className="space-y-1 text-sm">
-          <Row label="Subtotal" value={formatMoney(sale.subtotalCents)} />
+          <DetailRow label="Subtotal" value={formatMoney(sale.subtotalCents)} />
           {sale.discountCents > 0 ? (
-            <Row label="Desconto" value={`−${formatMoney(sale.discountCents)}`} />
+            <DetailRow label="Desconto" value={`−${formatMoney(sale.discountCents)}`} />
           ) : null}
           {sale.shippingCents > 0 ? (
-            <Row label="Frete" value={formatMoney(sale.shippingCents)} />
+            <DetailRow label="Frete" value={formatMoney(sale.shippingCents)} />
           ) : null}
-          <Row label="Total" value={formatMoney(sale.totalCents)} strong />
+          <DetailRow label="Total" value={formatMoney(sale.totalCents)} emphasis="strong" />
           {sale.returnedCents > 0 ? (
             <>
-              <Row label="Devolvido" value={`−${formatMoney(sale.returnedCents)}`} />
-              <Row
+              <DetailRow label="Devolvido" value={`−${formatMoney(sale.returnedCents)}`} />
+              <DetailRow
                 label="Total líquido"
                 value={formatMoney(sale.totalCents - sale.returnedCents)}
-                strong
+                emphasis="strong"
               />
             </>
           ) : null}
@@ -119,10 +121,10 @@ function SalePage() {
             .
           </p>
         ) : null}
-      </section>
+      </SectionCard>
 
       {sale.margin ? (
-        <section className="rounded-2xl border border-border bg-card p-5 text-sm">
+        <SectionCard className="text-sm">
           <h2 className="flex items-center gap-2 heading-card text-foreground">
             <TrendingUp className="size-5 text-argila" aria-hidden="true" />
             Margem
@@ -140,13 +142,13 @@ function SalePage() {
           {sale.order && can(auth, "costs.manage") ? (
             <RefreshSaleCostsCard saleId={sale.id} />
           ) : null}
-        </section>
+        </SectionCard>
       ) : null}
 
       {account ? <ReceivablePanel receivable={account} title={sale.number} /> : null}
 
       {sale.returns.length > 0 ? (
-        <section className="space-y-2 rounded-2xl border border-border bg-card p-5">
+        <SectionCard className="space-y-2">
           <h2 className="flex items-center gap-2 heading-card text-foreground">
             <Undo2 className="size-5 text-argila" aria-hidden="true" />
             Devoluções
@@ -162,23 +164,9 @@ function SalePage() {
               </li>
             ))}
           </ul>
-        </section>
+        </SectionCard>
       ) : null}
     </div>
   );
 }
 
-function Row({ label, value, strong = false }: { label: string; value: string; strong?: boolean }) {
-  return (
-    <div
-      className={
-        strong
-          ? "flex justify-between text-base font-medium text-foreground"
-          : "flex justify-between"
-      }
-    >
-      <dt className={strong ? "" : "text-muted-foreground"}>{label}</dt>
-      <dd>{value}</dd>
-    </div>
-  );
-}

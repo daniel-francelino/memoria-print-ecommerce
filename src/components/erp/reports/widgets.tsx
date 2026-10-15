@@ -3,12 +3,13 @@ import type { ReactNode } from "react";
 
 import { InfoTip } from "@/components/shared/admin/info-tip";
 import { Skeleton } from "@/components/shared/ui/skeleton";
-import { formatMoney } from "@/lib/shared/format";
+import { formatMoney, formatNumber } from "@/lib/shared/format";
+import { SectionCard } from "@/components/shared/admin/section-card";
 
 export const percent = (value: number | null) =>
   value === null
     ? "—"
-    : `${new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 }).format(value)}%`;
+    : `${formatNumber(value, 1)}%`;
 
 /**
  * One indicator: icon, label, value and note. The definition sits in an info tooltip beside the label
@@ -31,7 +32,7 @@ export function Kpi({
   icon?: LucideIcon;
 }) {
   return (
-    <div className="space-y-1 rounded-2xl border border-border bg-card p-4">
+    <SectionCard padding="sm" as="div" className="space-y-1">
       <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
         {Icon ? <Icon className="size-4 shrink-0" aria-hidden="true" /> : null}
         {label}
@@ -42,7 +43,7 @@ export function Kpi({
       <p className="text-2xl font-medium text-foreground">{value}</p>
       {delta ? <p className="text-xs text-foreground">{delta}</p> : null}
       {note ? <p className="text-xs text-foreground">{note}</p> : null}
-    </div>
+    </SectionCard>
   );
 }
 
@@ -55,7 +56,7 @@ export function Delta({ current, previous }: { current: number; previous: number
   return (
     <span>
       {sign}
-      {new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 }).format(change)}% em relação ao
+      {formatNumber(change, 1)}% em relação ao
       período anterior ({formatMoney(previous)})
     </span>
   );
@@ -95,17 +96,15 @@ export function ChartSkeleton() {
 /** Placeholder with the shape of a report table. */
 export function TableSkeleton({ rows = 5 }: { rows?: number }) {
   return (
-    <div
-      className="space-y-2 rounded-2xl border border-border bg-card p-3"
+    <SectionCard padding="xs" as="div" className="space-y-2"
       role="status"
       aria-busy="true"
-      aria-label="Carregando"
-    >
+      aria-label="Carregando">
       <Skeleton className="h-5 w-full" />
       {Array.from({ length: rows }, (_, index) => (
         <Skeleton key={index} className="h-9 w-full" />
       ))}
-    </div>
+    </SectionCard>
   );
 }
 

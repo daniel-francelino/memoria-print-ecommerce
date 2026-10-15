@@ -313,9 +313,9 @@ function EntryForm({
         <Button type="button" variant="outline" disabled={form.busy} onClick={onClose}>
           <ArrowLeft aria-hidden="true" /> Voltar{" "}
         </Button>
-        <Button type="submit" form="calendar-entry-form" disabled={form.busy}>
+        <Button type="submit" form="calendar-entry-form" loading={form.busy} loadingLabel="Salvando…">
           <Save aria-hidden="true" />
-          {form.busy ? "Salvando…" : "Salvar"}
+          Salvar
         </Button>
       </DialogFooter>
     </>

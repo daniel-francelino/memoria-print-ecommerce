@@ -34,6 +34,7 @@ import { listSiteFairs, saveSiteFairListing } from "@/lib/cms/fairs/fairs.functi
 import { saveFairListingSchema } from "@/lib/shared/content/schemas";
 import { getSiteSettings } from "@/lib/cms/settings/site.functions";
 import type { Language, SiteFairListing } from "@/lib/shared/content/types";
+import { SectionCard } from "@/components/shared/admin/section-card";
 
 export const Route = createFileRoute("/admin/_app/(cms)/site/fairs")({
   head: adminHead("Próximas feiras no site"),
@@ -92,7 +93,7 @@ function FairsPage() {
         }
       />
 
-      <p className="rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground">
+      <SectionCard padding="sm" as="p" className="text-sm text-muted-foreground">
         Vão para o site só o nome, as datas, o local e a nota que escrever aqui. Nunca custos,
         candidaturas, notas internas ou resultados. Edições que ainda não estão confirmadas podem
         ser marcadas desde já: entram no site quando forem confirmadas na{" "}
@@ -100,7 +101,7 @@ function FairsPage() {
           agenda de feiras
         </Link>{" "}
         e você publicar.
-      </p>
+      </SectionCard>
 
       {fairs.isLoading ? (
         <ListSkeleton rows={4} />
@@ -254,9 +255,9 @@ function FairDialog({
               <X aria-hidden="true" />
               Cancelar
             </Button>
-            <Button type="submit" disabled={busy}>
+            <Button type="submit" loading={busy} loadingLabel="Salvando…">
               <Save aria-hidden="true" />
-              {busy ? "Salvando…" : "Salvar"}
+              Salvar
             </Button>
           </DialogFooter>
         </form>

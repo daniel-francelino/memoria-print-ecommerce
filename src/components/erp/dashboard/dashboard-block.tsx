@@ -12,6 +12,7 @@ import type { ReactNode } from "react";
 import { Button } from "@/components/shared/ui/button";
 import { Skeleton } from "@/components/shared/ui/skeleton";
 import { cn } from "@/lib/shared/utils";
+import { LOCALE } from "@/lib/shared/format";
 
 /** A section of the dashboard: heading, optional side action and its content. */
 export function DashboardBlock({
@@ -134,7 +135,7 @@ export const plural = (count: number, one: string, many: string) =>
 /** Time of a query as "14:32" (Lisbon), for "Atualizado às". */
 export const clockTime = (iso: string) =>
   iso
-    ? new Intl.DateTimeFormat("pt-PT", {
+    ? new Intl.DateTimeFormat(LOCALE, {
         hour: "2-digit",
         minute: "2-digit",
         timeZone: "Europe/Lisbon",

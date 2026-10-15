@@ -427,16 +427,16 @@ function RequestDetail({
               type="button"
               variant="outline"
               size="sm"
-              disabled={converting}
+              loading={converting}
               onClick={() =>
                 void run(() => convertCustomRequest({ data: { id: request.id } }), {
                   success: "Pedido ligado ao cliente.",
                   after: onChanged,
                 })
-              }
+              } loadingLabel="Criando…"
             >
               <UserPlus aria-hidden />
-              {converting ? "Criando…" : "Criar ou ligar cliente"}
+              Criar ou ligar cliente
             </Button>
           </div>
         ) : (
@@ -475,9 +475,9 @@ function RequestDetail({
         ) : null}
         <FormError message={error} />
         <div className="flex justify-end">
-          <Button type="submit" disabled={busy}>
+          <Button type="submit" loading={busy} loadingLabel="Salvando…">
             <Save aria-hidden="true" />
-            {busy ? "Salvando…" : "Salvar"}
+            Salvar
           </Button>
         </div>
       </form>

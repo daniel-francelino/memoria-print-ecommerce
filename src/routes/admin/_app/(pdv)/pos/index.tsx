@@ -20,6 +20,7 @@ import { formatDateTime, formatMoney, parseEurosToCents } from "@/lib/shared/for
 import { listPosSessions, openPosSession } from "@/lib/pdv/sell/pos.functions";
 import { sessionCode, PosSessionStatus } from "@/lib/pdv/sell/types";
 import { listChannels } from "@/lib/erp/sales/sales.functions";
+import { SectionCard } from "@/components/shared/admin/section-card";
 
 export const Route = createFileRoute("/admin/_app/(pdv)/pos/")({
   head: adminHead("Ponto de venda"),
@@ -128,7 +129,7 @@ function PosEntry() {
 
       <div className="mx-auto w-full max-w-xl space-y-6 p-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         {mine ? (
-          <section className="space-y-4 rounded-2xl border border-border bg-card p-5">
+          <SectionCard className="space-y-4">
             <div>
               <p className="text-sm text-muted-foreground">Caixa aberta</p>
               <h2 className="heading-section text-foreground">
@@ -160,9 +161,9 @@ function PosEntry() {
                 </Link>
               </Button>
             </div>
-          </section>
+          </SectionCard>
         ) : (
-          <section className="space-y-4 rounded-2xl border border-border bg-card p-5">
+          <SectionCard className="space-y-4">
             <h2 className="flex items-center gap-2 heading-section text-foreground">
               <Wallet className="size-6 text-muted-foreground" aria-hidden="true" />
               Abrir caixa
@@ -244,13 +245,13 @@ function PosEntry() {
               type="button"
               size="lg"
               className="w-full"
-              disabled={busy}
-              onClick={() => void open()}
+              loading={busy}
+              onClick={() => void open()} loadingLabel="Abrindo…"
             >
               <Play aria-hidden="true" />
-              {busy ? "Abrindo…" : "Abrir caixa e vender"}
+              Abrir caixa e vender
             </Button>
-          </section>
+          </SectionCard>
         )}
 
         {can(auth, "pos.manage_sessions") ? (

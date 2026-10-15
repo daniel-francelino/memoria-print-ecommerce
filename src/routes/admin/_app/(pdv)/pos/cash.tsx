@@ -41,6 +41,8 @@ import { CASH_NOTE_THRESHOLD_CENTS, sessionCode, type PosSession } from "@/lib/p
 import { paymentMethodLabels, type PaymentMethod } from "@/lib/erp/payments/types";
 import { z } from "zod";
 import { readStored } from "@/lib/shared/stored";
+import { SectionCard } from "@/components/shared/admin/section-card";
+import { DetailRow } from "@/components/shared/admin/detail-row";
 
 export const Route = createFileRoute("/admin/_app/(pdv)/pos/cash")({
   head: adminHead("Caixa"),
@@ -91,10 +93,10 @@ function SummaryRowsSkeleton() {
 
 function SummarySkeleton() {
   return (
-    <div className="space-y-3 rounded-2xl border border-border bg-card p-5">
+    <SectionCard as="div" className="space-y-3">
       <Skeleton className="h-7 w-32" />
       <SummaryRowsSkeleton />
-    </div>
+    </SectionCard>
   );
 }
 
@@ -213,21 +215,20 @@ function CashPage() {
       <div className="min-h-dvh">
         <PosHeader title="Caixa fechada" backTo="/admin/pos" backLabel="Voltar ao PDV" />
         <div className="mx-auto max-w-xl space-y-4 p-4">
-          <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
+          <SectionCard className="space-y-3">
             <h2 className="heading-section text-foreground">
               {item ? sessionCode(item.number) : "Caixa"} fechada
             </h2>
             {item ? (
               <dl className="space-y-2">
-                <Row label="Esperado" value={formatMoney(item.expectedCashCents ?? 0)} />
-                <Row label="Contado" value={formatMoney(item.countedCashCents ?? 0)} />
-                <Row
+                <DetailRow label="Esperado" value={formatMoney(item.expectedCashCents ?? 0)} />
+                <DetailRow label="Contado" value={formatMoney(item.countedCashCents ?? 0)} />
+                <DetailRow
                   label="Diferença"
                   value={formatMoney(item.differenceCents ?? 0)}
-                  strong
-                  warn={(item.differenceCents ?? 0) !== 0}
+                  emphasis={(item.differenceCents ?? 0) !== 0 ? "warn" : "strong"}
                 />
-                <Row
+                <DetailRow
                   label="Vendas"
                   value={`${item.salesCount} · ${formatMoney(item.salesCents)}`}
                 />
@@ -240,7 +241,7 @@ function CashPage() {
             >
               Concluir
             </Button>
-          </section>
+          </SectionCard>
         </div>
       </div>
     );
@@ -256,11 +257,7 @@ function CashPage() {
       />
 
       <div className="mx-auto max-w-xl space-y-4 p-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-        <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
-          <h2 className="flex items-center gap-2 heading-card text-foreground">
-            <ClipboardList className="size-5 text-muted-foreground" aria-hidden="true" />
-            Resumo
-          </h2>
+        <SectionCard title="Resumo" icon={ClipboardList} className="space-y-3">
           {data && !data.ok ? (
             <p role="alert" className="text-destructive">
               {data.message}
@@ -268,15 +265,15 @@ function CashPage() {
           ) : null}
           {totals ? (
             <dl className="space-y-2">
-              <Row label="Troco inicial" value={formatMoney(session.openingFloatCents)} />
+              <DetailRow label="Troco inicial" value={formatMoney(session.openingFloatCents)} />
               {session.blindCount ? null : (
-                <Row
+                <DetailRow
                   label="Dinheiro recebido (líquido de trocos)"
                   value={formatMoney(totals.cashCents)}
                 />
               )}
-              <Row label="Suprimentos" value={formatMoney(totals.suppliesCents)} />
-              <Row
+              <DetailRow label="Suprimentos" value={formatMoney(totals.suppliesCents)} />
+              <DetailRow
                 label="Sangrias"
                 value={
                   totals.withdrawalsCents > 0
@@ -285,23 +282,23 @@ function CashPage() {
                 }
               />
               {showExpected ? (
-                <Row
+                <DetailRow
                   label="Dinheiro esperado"
                   value={formatMoney(totals.expectedCashCents)}
-                  strong
+                  emphasis="strong"
                 />
               ) : (
-                <Row label="Dinheiro esperado" value="Escondido até contar no fecho" />
+                <DetailRow label="Dinheiro esperado" value="Escondido até contar no fecho" />
               )}
               <div className="border-t border-border pt-2" />
-              <Row
+              <DetailRow
                 label="Vendas"
                 value={`${totals.salesCount} · ${formatMoney(totals.salesCents)}`}
               />
               {Object.entries(totals.byMethod)
                 .filter(([method]) => !(session.blindCount && method === "cash"))
                 .map(([method, cents]) => (
-                  <Row
+                  <DetailRow
                     key={method}
                     label={paymentMethodLabels[method as PaymentMethod] ?? method}
                     value={formatMoney(cents)}
@@ -316,7 +313,7 @@ function CashPage() {
           ) : (
             <SummaryRowsSkeleton />
           )}
-        </section>
+        </SectionCard>
 
         <section className="grid gap-2 sm:grid-cols-2">
           <Button
@@ -439,9 +436,9 @@ function CashPage() {
             >
               <ArrowLeft aria-hidden="true" /> Voltar{" "}
             </Button>
-            <Button type="button" disabled={busy} onClick={() => void saveMovement()}>
+            <Button type="button" loading={busy} onClick={() => void saveMovement()} loadingLabel="Salvando…">
               <Save aria-hidden="true" />
-              {busy ? "Salvando…" : "Registrar"}
+              Registrar
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -509,9 +506,9 @@ function CashPage() {
             >
               <ArrowLeft aria-hidden="true" /> Voltar{" "}
             </Button>
-            <Button type="button" disabled={busy} onClick={() => void closeSession()}>
+            <Button type="button" loading={busy} onClick={() => void closeSession()} loadingLabel="Fechando…">
               <Lock aria-hidden="true" />
-              {busy ? "Fechando…" : "Fechar caixa"}
+              Fechar caixa
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -520,25 +517,3 @@ function CashPage() {
   );
 }
 
-function Row({
-  label,
-  value,
-  strong,
-  warn,
-}: {
-  label: string;
-  value: string;
-  strong?: boolean;
-  warn?: boolean;
-}) {
-  return (
-    <div className="flex items-baseline justify-between gap-3">
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd
-        className={`${strong ? "text-lg font-semibold" : ""} ${warn ? "text-terracota-escura" : "text-foreground"}`}
-      >
-        {value}
-      </dd>
-    </div>
-  );
-}

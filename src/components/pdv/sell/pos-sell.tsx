@@ -75,6 +75,7 @@ import { Offer } from "@/lib/erp/catalog/types";
 import { PaymentMethod } from "@/lib/erp/payments/types";
 import { z } from "zod";
 import { readStored } from "@/lib/shared/stored";
+import { SectionCard } from "@/components/shared/admin/section-card";
 
 /** `supply` and `offer` only come from the order search: made-to-order lines cannot be sold directly. */
 type GridVariant = SaleVariant & {
@@ -835,13 +836,9 @@ export function PosSell({ session }: { session: PosSession }) {
           />
         </section>
 
-        <aside className="hidden h-fit rounded-2xl border border-border bg-card p-4 md:sticky md:top-20 md:block">
-          <h2 className="mb-3 flex items-center gap-2 heading-card text-foreground">
-            <ShoppingCart className="size-5 text-muted-foreground" aria-hidden="true" />
-            Carrinho
-          </h2>
+        <SectionCard title="Carrinho" icon={ShoppingCart} padding="sm" as="aside" className="hidden h-fit md:sticky md:top-20 md:block">
           {cartPanel}
-        </aside>
+        </SectionCard>
       </div>
 
       {/* Phone: the cart is a bottom bar that opens a sheet (tablet and computer show it beside the grid). */}
@@ -1074,9 +1071,9 @@ export function PosSell({ session }: { session: PosSession }) {
             >
               <ArrowLeft aria-hidden="true" /> Voltar{" "}
             </Button>
-            <Button type="button" disabled={reinforceBusy} onClick={() => void saveReinforce()}>
+            <Button type="button" loading={reinforceBusy} onClick={() => void saveReinforce()} loadingLabel="Registrando…">
               <PackagePlus aria-hidden="true" />
-              {reinforceBusy ? "Registrando…" : "Reforçar"}
+              Reforçar
             </Button>
           </DialogFooter>
         </DialogContent>

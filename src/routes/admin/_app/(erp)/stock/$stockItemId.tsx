@@ -73,6 +73,7 @@ import {
   type Movement,
   type StockItem,
 } from "@/lib/erp/stock/types";
+import { ReasonDialog } from "@/components/shared/admin/reason-dialog";
 
 export const Route = createFileRoute("/admin/_app/(erp)/stock/$stockItemId")({
   head: adminHead("Item de estoque"),
@@ -512,67 +513,28 @@ function ReverseDialog({
   onClose: () => void;
   onDone: () => Promise<void>;
 }) {
-  const [reason, setReason] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function submit() {
-    if (!movement) return;
-    setError(null);
-    setBusy(true);
-    const res = await reverseMovement({ data: { movementId: movement.id, reason } });
-    setBusy(false);
-    if (!res.ok) {
-      setError(res.message);
-      return;
-    }
-    toast.success("Movimento estornado.");
-    setReason("");
-    await onDone();
-  }
-
   return (
-    <Dialog open={movement !== null} onOpenChange={(open) => !open && !busy && onClose()}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Undo2 className="size-5 text-muted-foreground" aria-hidden="true" />
-            Estornar movimento?
-          </DialogTitle>
-          <DialogDescription>
-            {movement
-              ? `Cria um movimento que compensa ${movementKindLabels[movement.kind].toLowerCase()} de ${formatQuantity(movement.quantity, unit)} (${movement.reason}). O original não se altera.`
-              : ""}
-          </DialogDescription>
-        </DialogHeader>
-        <TextAreaField
-          id="reverse-reason"
-          label="Motivo"
-          value={reason}
-          rows={2}
-          maxLength={300}
-          disabled={busy}
-          onValueChange={setReason}
-        />
-        {error ? (
-          <p role="alert" className="text-sm text-destructive">
-            {error}
-          </p>
-        ) : null}
-        <DialogFooter className="gap-2">
-          <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
-            <ArrowLeft aria-hidden="true" /> Voltar{" "}
-          </Button>
-          <Button
-            type="button"
-            disabled={busy || reason.trim() === ""}
-            onClick={() => void submit()}
-          >
-            <Undo2 aria-hidden="true" />
-            {busy ? "Estornando…" : "Estornar"}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <ReasonDialog
+      open={movement !== null}
+      onOpenChange={(open) => !open && onClose()}
+      icon={Undo2}
+      title="Estornar movimento?"
+      description={
+        movement
+          ? `Cria um movimento que compensa ${movementKindLabels[movement.kind].toLowerCase()} de ${formatQuantity(movement.quantity, unit)} (${movement.reason}). O original não se altera.`
+          : ""
+      }
+      confirmLabel="Estornar"
+      loadingLabel="Estornando…"
+      minLength={1}
+      onSubmit={async (reason) => {
+        if (!movement) return false;
+        const res = await reverseMovement({ data: { movementId: movement.id, reason } });
+        if (!res.ok) return res.message;
+        toast.success("Movimento estornado.");
+        await onDone();
+        return null;
+      }}
+    />
   );
 }

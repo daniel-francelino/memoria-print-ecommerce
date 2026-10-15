@@ -311,9 +311,9 @@ export function SupplierForm({
 
       {readOnly || id ? null : (
         <div className="flex justify-end">
-          <Button type="submit" disabled={form.busy || (!!supplier && !dirty)}>
+          <Button type="submit" disabled={form.busy || (!!supplier && !dirty)} loading={form.busy} loadingLabel="Salvando…">
             <Save aria-hidden="true" />
-            {form.busy ? "Salvando…" : "Salvar"}
+            Salvar
           </Button>
         </div>
       )}

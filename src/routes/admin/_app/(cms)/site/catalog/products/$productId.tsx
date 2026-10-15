@@ -38,6 +38,7 @@ import {
   type Translatable,
 } from "@/lib/shared/content/types";
 import { cn } from "@/lib/shared/utils";
+import { SectionCard } from "@/components/shared/admin/section-card";
 
 export const Route = createFileRoute("/admin/_app/(cms)/site/catalog/products/$productId")({
   head: adminHead("Produto na vitrine"),
@@ -135,7 +136,7 @@ function ProductShowcasePage() {
 
 function ErpSummary({ product }: { product: ShowcaseProduct }) {
   return (
-    <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
+    <SectionCard className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 heading-card text-foreground">
           <Database className="size-5 text-muted-foreground" aria-hidden="true" />
@@ -188,7 +189,7 @@ function ErpSummary({ product }: { product: ShowcaseProduct }) {
             : undefined
         }
       />
-    </section>
+    </SectionCard>
   );
 }
 
@@ -442,11 +443,7 @@ function CardPreview({
   const ctaHref = `https://wa.me/${settings.contacts.value.whatsapp}?text=${encodeURIComponent(message)}`;
 
   return (
-    <aside className="h-fit space-y-3 rounded-2xl border border-border bg-card p-5 lg:sticky lg:top-20">
-      <h2 className="flex items-center gap-2 heading-card text-foreground">
-        <Eye className="size-5 text-muted-foreground" aria-hidden="true" />
-        Pré-visualização
-      </h2>
+    <SectionCard title="Pré-visualização" icon={Eye} as="aside" className="h-fit space-y-3 lg:sticky lg:top-20">
       <div role="group" aria-label="Idioma da pré-visualização" className="flex flex-wrap gap-1">
         {active.map((item) => (
           <button
@@ -490,6 +487,6 @@ function CardPreview({
         Mostra o conteúdo ainda não salvo. O botão usa a mensagem «Quero este print» das
         configurações.
       </p>
-    </aside>
+    </SectionCard>
   );
 }

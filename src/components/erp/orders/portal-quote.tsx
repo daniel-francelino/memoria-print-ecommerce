@@ -25,6 +25,7 @@ import {
   type PortalQuoteAnswer,
 } from "@/lib/erp/orders/quote-types";
 import { portalDeliveryLabels } from "@/lib/erp/orders/portal-types";
+import { DetailRow } from "@/components/shared/admin/detail-row";
 
 /**
  * The quote on the tracking page. A decision still open (accept or ask for changes) is the
@@ -166,13 +167,13 @@ function QuoteSummary({ quote }: { quote: PortalQuote }) {
       </ul>
 
       <dl className="space-y-1">
-        <Row label="Total" value={formatMoney(snapshot.totalCents)} strong />
+        <DetailRow label="Total" value={formatMoney(snapshot.totalCents)} emphasis="strong" />
         {snapshot.depositCents > 0 ? (
-          <Row label="Sinal combinado" value={formatMoney(snapshot.depositCents)} />
+          <DetailRow label="Sinal combinado" value={formatMoney(snapshot.depositCents)} />
         ) : null}
-        <Row label="Prazo" value={snapshot.dueDate ? formatDate(snapshot.dueDate) : "a combinar"} />
-        <Row label="Entrega" value={portalDeliveryLabels[snapshot.deliveryMethod]} />
-        <Row label="Válido até" value={formatDate(quote.validUntil)} />
+        <DetailRow label="Prazo" value={snapshot.dueDate ? formatDate(snapshot.dueDate) : "a combinar"} />
+        <DetailRow label="Entrega" value={portalDeliveryLabels[snapshot.deliveryMethod]} />
+        <DetailRow label="Válido até" value={formatDate(quote.validUntil)} />
       </dl>
 
       {quote.paymentNotes ? (
@@ -185,14 +186,6 @@ function QuoteSummary({ quote }: { quote: PortalQuote }) {
   );
 }
 
-function Row({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
-  return (
-    <div className="flex items-center justify-between gap-3">
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className={strong ? "font-medium text-foreground" : "text-foreground"}>{value}</dd>
-    </div>
-  );
-}
 
 function DecisionDialog({
   token,

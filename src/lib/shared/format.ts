@@ -10,9 +10,27 @@ const dateTimeFormat = new Intl.DateTimeFormat(LOCALE, {
   timeStyle: "short",
 });
 const moneyFormat = new Intl.NumberFormat(LOCALE, { style: "currency", currency: CURRENCY });
+const numberFormats = new Map<number, Intl.NumberFormat>();
+const compactFormat = new Intl.NumberFormat(LOCALE, {
+  notation: "compact",
+  maximumFractionDigits: 1,
+});
 
 export const formatDate = (value: string | Date) => dateFormat.format(new Date(value));
 export const formatDateTime = (value: string | Date) => dateTimeFormat.format(new Date(value));
+
+/** A number with up to `maxDecimals` decimals, in the locale of the app. */
+export const formatNumber = (value: number, maxDecimals = 3) => {
+  let format = numberFormats.get(maxDecimals);
+  if (!format) {
+    format = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: maxDecimals });
+    numberFormats.set(maxDecimals, format);
+  }
+  return format.format(value);
+};
+
+/** «1,2 mil»: large numbers on a chart axis. */
+export const formatCompact = (value: number) => compactFormat.format(value);
 
 /** Money is stored in cents (integers) to avoid rounding errors; this shows it in euros. */
 export const formatMoney = (cents: number) => moneyFormat.format(cents / 100);

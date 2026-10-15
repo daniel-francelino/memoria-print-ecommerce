@@ -336,16 +336,16 @@ Senha: ${link.password}`,
           ) : !query.isLoading && !loadError ? (
             <Button
               type="button"
-              disabled={busy}
+              loading={busy}
               onClick={() =>
                 void run(
                   () => createOrderPortalLink({ data: { orderId, showPrices } }),
                   "Link criado.",
                 )
-              }
+              } loadingLabel="Criando…"
             >
               <Link2 aria-hidden="true" />
-              {busy ? "Criando…" : "Criar link"}
+              Criar link
             </Button>
           ) : null}
         </DialogFooter>

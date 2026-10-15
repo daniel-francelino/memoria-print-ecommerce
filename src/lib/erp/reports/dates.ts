@@ -1,4 +1,5 @@
 import { Bucket } from "@/lib/erp/reports/types";
+import { LOCALE } from "@/lib/shared/format";
 
 const TIME_ZONE = "Europe/Lisbon";
 
@@ -59,13 +60,13 @@ export const presets: Preset[] = [
 export const bucketLabel = (bucket: string, size: "day" | "week" | "month") => {
   const date = parse(bucket);
   if (size === Bucket.Month) {
-    return new Intl.DateTimeFormat("pt-BR", {
+    return new Intl.DateTimeFormat(LOCALE, {
       month: "short",
       year: "2-digit",
       timeZone: "UTC",
     }).format(date);
   }
-  return new Intl.DateTimeFormat("pt-BR", {
+  return new Intl.DateTimeFormat(LOCALE, {
     day: "2-digit",
     month: "2-digit",
     timeZone: "UTC",

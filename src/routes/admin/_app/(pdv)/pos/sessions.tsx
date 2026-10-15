@@ -185,9 +185,9 @@ function SessionsPage() {
             <Button type="button" variant="outline" disabled={busy} onClick={() => setTarget(null)}>
               <ArrowLeft aria-hidden="true" /> Voltar{" "}
             </Button>
-            <Button type="button" disabled={busy} onClick={() => void reopen()}>
+            <Button type="button" loading={busy} onClick={() => void reopen()} loadingLabel="Reabrindo…">
               <LockOpen aria-hidden="true" />
-              {busy ? "Reabrindo…" : "Reabrir"}
+              Reabrir
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -23,7 +23,7 @@ import { useServerAction } from "@/hooks/shared/use-server-action";
 import { useHasUnsavedChanges } from "@/hooks/shared/use-unsaved-changes";
 import { can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
-import { formatDateTime } from "@/lib/shared/format";
+import { formatDateTime, LOCALE } from "@/lib/shared/format";
 import { changeLocation } from "@/lib/cms/common/locations";
 import { releasedText } from "@/lib/cms/common/integration";
 import {
@@ -107,7 +107,7 @@ const localInput = (date: Date) => {
 const inLisbon = (value: string) => {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return null;
-  return date.toLocaleString("pt-PT", {
+  return date.toLocaleString(LOCALE, {
     timeZone: "Europe/Lisbon",
     dateStyle: "short",
     timeStyle: "short",

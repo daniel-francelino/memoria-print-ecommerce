@@ -3,7 +3,7 @@ import { toast } from "sonner";
 
 import { ConfirmDialog } from "@/components/shared/admin/confirm-dialog";
 import { ListSkeleton } from "@/components/shared/admin/skeletons";
-import { ReasonDialog } from "@/components/erp/purchases/reason-dialog";
+import { ReasonDialog } from "@/components/shared/admin/reason-dialog";
 import { ReceiveDialog } from "@/components/erp/purchases/receive-dialog";
 import {
   Dialog,

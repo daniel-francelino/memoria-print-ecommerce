@@ -417,9 +417,9 @@ function ItemDialog({
             <X aria-hidden="true" />
             Cancelar
           </Button>
-          <Button type="submit" form="supplier-item-form" disabled={form.busy}>
+          <Button type="submit" form="supplier-item-form" loading={form.busy} loadingLabel="Salvando…">
             <Save aria-hidden="true" />
-            {form.busy ? "Salvando…" : "Salvar"}
+            Salvar
           </Button>
         </DialogFooter>
       </DialogContent>

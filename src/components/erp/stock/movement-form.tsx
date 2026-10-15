@@ -190,9 +190,9 @@ export function MovementForm({
 
       <FormError message={form.error} />
       <div className="flex justify-end">
-        <Button type="submit" disabled={form.busy || problem !== null}>
+        <Button type="submit" disabled={form.busy || problem !== null} loading={form.busy} loadingLabel="Registrando…">
           <ArrowLeftRight aria-hidden="true" />
-          {form.busy ? "Registrando…" : "Registrar"}
+          Registrar
         </Button>
       </div>
     </form>

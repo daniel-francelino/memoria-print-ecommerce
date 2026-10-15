@@ -467,15 +467,15 @@ export function PurchaseForm({
 
         <div className="flex flex-wrap justify-end gap-2">
           {received ? (
-            <Button type="submit" disabled={disabled}>
+            <Button type="submit" disabled={disabled} loading={form.busy} loadingLabel="Registrando…">
               <Save aria-hidden="true" />
-              {form.busy ? "Registrando…" : "Registrar compra recebida"}
+              Registrar compra recebida
             </Button>
           ) : (
             <>
-              <Button type="submit" variant="outline" disabled={disabled}>
+              <Button type="submit" variant="outline" disabled={disabled} loading={form.busy} loadingLabel="Salvando…">
                 <Save aria-hidden="true" />
-                {form.busy ? "Salvando…" : "Salvar rascunho"}
+                Salvar rascunho
               </Button>
               {canOrder ? (
                 <Button type="button" disabled={disabled} onClick={() => save(true)}>

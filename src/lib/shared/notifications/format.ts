@@ -1,4 +1,6 @@
-const rtf = new Intl.RelativeTimeFormat("pt-PT", { numeric: "auto" });
+import { LOCALE } from "@/lib/shared/format";
+
+const rtf = new Intl.RelativeTimeFormat(LOCALE, { numeric: "auto" });
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
@@ -12,7 +14,7 @@ export const formatWhen = (iso: string, now = Date.now()) => {
   if (abs < HOUR) return rtf.format(Math.round(diff / MINUTE), "minute");
   if (abs < DAY) return rtf.format(Math.round(diff / HOUR), "hour");
   if (abs < 7 * DAY) return rtf.format(Math.round(diff / DAY), "day");
-  return new Date(iso).toLocaleDateString("pt-PT", { day: "numeric", month: "short" });
+  return new Date(iso).toLocaleDateString(LOCALE, { day: "numeric", month: "short" });
 };
 
 /** Group heading for a list sorted by date. */

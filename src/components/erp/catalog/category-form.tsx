@@ -131,9 +131,9 @@ export function CategoryForm({
       <FormError message={form.error} />
       {!id && !readOnly ? (
         <div className="flex justify-end">
-          <Button type="submit" disabled={form.busy || (!!category && !dirty)}>
+          <Button type="submit" disabled={form.busy || (!!category && !dirty)} loading={form.busy} loadingLabel="Salvando…">
             <Save aria-hidden="true" />
-            {form.busy ? "Salvando…" : "Salvar"}
+            Salvar
           </Button>
         </div>
       ) : null}

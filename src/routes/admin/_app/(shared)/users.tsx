@@ -268,10 +268,10 @@ function UserCard({ row, roles }: { row: ProfileRow; roles: RoleSummary[] }) {
               />
             ) : null}
             <Button
-              disabled={busy}
-              onClick={() => void run(AccountStatus.Approved, `Acesso de ${who} aprovado.`)}
+              loading={busy}
+              onClick={() => void run(AccountStatus.Approved, `Acesso de ${who} aprovado.`)} loadingLabel="Salvando…"
             >
-              {busy ? "Salvando…" : "Aprovar"}
+              Aprovar
             </Button>
             {row.status === AccountStatus.Pending ? (
               <Button variant="outline" disabled={busy} onClick={() => setConfirm("rejected")}>
@@ -292,9 +292,8 @@ function UserCard({ row, roles }: { row: ProfileRow; roles: RoleSummary[] }) {
                   AccountStatus.Approved,
                   `Perfil de ${who} alterado para ${roleName ?? "o novo perfil"}.`,
                 )
-              }
-            >
-              {busy ? "Salvando…" : "Salvar perfil"}
+              } loading={busy} loadingLabel="Salvando…">
+              Salvar perfil
             </Button>
             <Button variant="outline" disabled={busy} onClick={() => setConfirm("suspended")}>
               Suspender
@@ -305,9 +304,8 @@ function UserCard({ row, roles }: { row: ProfileRow; roles: RoleSummary[] }) {
         {canManage && row.status === AccountStatus.Suspended ? (
           <Button
             disabled={busy || !row.role}
-            onClick={() => void run(AccountStatus.Approved, `Acesso de ${who} reativado.`)}
-          >
-            {busy ? "Salvando…" : "Reativar"}
+            onClick={() => void run(AccountStatus.Approved, `Acesso de ${who} reativado.`)} loading={busy} loadingLabel="Salvando…">
+            Reativar
           </Button>
         ) : null}
       </div>
