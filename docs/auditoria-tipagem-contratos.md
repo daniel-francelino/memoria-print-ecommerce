@@ -1,0 +1,166 @@
+# Auditoria: tipagem e contratos
+
+> Auditoria de 15 de outubro de 2026 ao ponto 11 de [base.md](base.md) («Tipagem e contratos»), sobre os 600 ficheiros `.ts`/`.tsx` de `src/` (componentes, rotas, hooks e a camada de dados que os componentes consomem). **Não altera código**: descreve o estado, os riscos e o plano. As contagens vêm de pesquisas e de um script sobre o código (ignorando comentários e cadeias de texto); são exatas na ordem de grandeza, não ao último número.
+
+## 1. Resumo
+
+O projeto está **acima da média na base** (compilador estrito, zero `any`, toda a entrada de função de servidor validada) e **fraco no meio**: os dados que vêm da base de dados não têm tipos gerados nem validação em tempo de execução, e isso obriga a mais de 350 asserções de tipo (`as`) na camada de dados e a cerca de 130 nos componentes.
+
+| Requisito do ponto 11 | Estado | Nota |
+|---|---|---|
+| Tipagem consistente para dados, propriedades e respostas | 🟡 Parcial | Propriedades e `Result` bem tipados; **dados da base** sem tipos gerados (F1) |
+| Evitar `any`, justificar quando necessário | ✅ Cumprido | 0 `any` explícitos, 0 `@ts-ignore`/`@ts-expect-error` (só `routeTree.gen.ts`, gerado). Mas há `any` **implícito** vindo do Supabase (F1) |
+| Contratos claros para pedidos, respostas e erros | 🟡 Parcial | Pedidos: ótimos. Respostas: `Result<T>` consistente. **Erros: só uma mensagem**, sem código (F4) |
+| Validar dados externos em tempo de execução | 🟡 Parcial | Entradas: 100 %. Saídas da base e `jsonb`: quase nada (F2); `localStorage` sem validar (F8) |
+| Padronizar metadados de paginação | 🟡 Parcial | `Page<T>` existe e é usado 29 vezes; entrada duplicada ~45 vezes e 4 formas de saída diferentes (F6) |
+
+## 2. O que está bem (manter)
+
+| Ponto | Evidência |
+|---|---|
+| **Compilador estrito** | `tsconfig.json`: `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noPropertyAccessFromIndexSignature`, `noImplicitReturns`, `noFallthroughCasesInSwitch` |
+| **Zero `any` e zero supressões** | Nenhum `: any`, `as any`, `<any>`, `@ts-ignore`, `@ts-expect-error`; ESLint com `typescript-eslint/recommended` (que proíbe `any` explícito) |
+| **Entradas validadas** | 363 funções de servidor; as 312 com parâmetros têm `.validator(schemaZod)`. As 51 sem validador são *getters* sem argumentos (verificado: nenhum `handler` lê `data` sem validar) |
+| **Esquema partilhado cliente/servidor** | 15 ficheiros `schemas.ts` por módulo; os formulários usam o mesmo zod (`zodFieldErrors`, `focusFirstInvalid`) |
+| **Resposta tipada e discriminada** | `Result<T> = ({ ok: true } & T) | { ok: false; message }` em `server-utils.ts`; os componentes estreitam por `ok` |
+| **Estados como constantes** | 0 `enum` do TypeScript; 89 objetos `as const` com a união derivada (`ProductStatus`, `OrderStatus`…) |
+| **Componentes sem anti-padrões** | 0 `React.FC`, props declaradas inline ou por `type`; `DataTableColumn<T>`, `DataTableAction<T>`, `ListContent<T>` genéricos |
+| **Boa prática isolada** | `published.ts` valida a versão publicada com zod antes de a usar |
+
+## 3. Constatações
+
+Ordem por impacto. Severidade: **Alta** (risco de erro em produção sem aviso), **Média** (dívida que cresce), **Baixa** (higiene).
+
+### F1 · Alta · A base de dados não tem tipos gerados
+
+**Evidência.** Nenhum ficheiro de tipos do Supabase no repositório (`Database`, `supabase gen types`). Os três clientes (`server.ts`, `anon.ts`, `client.ts` em `src/lib/shared/supabase/`) são criados **sem** o genérico `Database`. Há **298** chamadas `.from(...)` e **237** `.rpc(...)`: o `data` de todas é tipado de forma implícita e frouxa, e o código recupera os tipos à mão:
+
+- `src/lib`: cerca de 350 asserções (`as Tipo`, `as Record<string, unknown>[]`), concentradas em `costs.functions.ts` (22), `orders.functions.ts` (22), `fairs.functions.ts` (19), `media-links.functions.ts` (17), `sales.functions.ts` (14), `pos.functions.ts` (13).
+- `as unknown as`: 40 no total, 21 só em `lib/erp`.
+
+**Risco.** Renomear uma coluna ou mudar o retorno de uma função SQL **não dá erro de compilação**: o código continua a compilar e falha no ecrã. É o maior risco de contrato do projeto, porque a base de dados muda com frequência (62 migrações, todas de outubro).
+
+**Recomendação.**
+1. Gerar os tipos (`supabase gen types typescript`) para `src/lib/shared/supabase/database.types.ts` e passar `Database` a `createServerClient`, `createClient` e ao cliente do browser.
+2. Script `npm run db:types` e verificação no CI (falha se o ficheiro gerado estiver desatualizado).
+3. Remover as asserções que deixarem de ser necessárias (esperado: a maioria dos `.from()`); as de `.rpc()` com `jsonb` ficam para F2.
+
+### F2 · Alta · Saídas da base de dados e `jsonb` sem validação em tempo de execução
+
+**Evidência.** 237 chamadas `rpc` contra 58 `.parse()`/`.safeParse()` em todo o código (e a maioria destes valida **entradas** de formulário). As funções SQL que devolvem `jsonb` (instantâneo da publicação, vitrine, calendário, painel, relatórios) chegam como `unknown` e são convertidas com `as`:
+
+- `showcase.functions.ts`: `(data ?? []) as { item: ShowcaseProductRow; total: number }[]`.
+- `dashboard.functions.ts`: `raw as { items: Record<string, unknown>[]; total: number }`.
+- `requests.functions.ts`: `(data ?? []) as { status: RequestStatus; total: number }[]`.
+
+**Risco.** Um `jsonb` com forma diferente (migração parcial, versão antiga) produz `undefined` em tempo de execução; os tipos dizem que existe. Esta pesquisa ainda não contou o webhook de pagamentos e o da Gelato que vêm a seguir ([ecommerce-gelato-pagamentos.md](ecommerce-gelato-pagamentos.md)), que são entradas **externas** de verdade.
+
+**Recomendação.**
+1. Para cada `rpc` que devolve `jsonb`, um esquema zod de saída junto ao `schemas.ts` do módulo e um helper `parseOutput(schema, data, fallbackMessage)` em `server-utils.ts` que devolve `fail(...)` em vez de lançar.
+2. Prioridade: `site_published_content` (já feito), `site_draft_snapshot`, painel (`getAttention`, `getPipeline`), relatórios, calendário e tudo o que alimenta o site público.
+3. Regra para novos módulos: **entrada de fora = zod**, incluindo webhooks (assinatura primeiro, depois esquema).
+
+### F3 · Média-Alta · Conteúdo dos blocos do CMS é `Record<string, unknown>` até ao último momento
+
+**Evidência.** Os esquemas de conteúdo em `schemas.ts` são `z.record(z.unknown())` (7 vezes: blocos, aparência, SEO, camadas). O registo (`blocks.ts`, 24 asserções) valida campo a campo em tempo de execução, mas o **tipo** do conteúdo de cada componente não existe: `blocks.tsx` do site tem **10** `as unknown as HomeTranslation["hero"]`-style e 28 asserções no total, o ficheiro com mais casts dos componentes.
+
+**Risco.** Um campo renomeado no registo não parte a compilação do componente que o lê. Os tipos `HomeTranslation`/`CatalogTranslation` (agora em `section-texts.ts`) são mantidos à mão, em paralelo ao registo.
+
+**Recomendação.** Fazer do registo a fonte dos tipos: `ComponentContent<"hero">` inferido do esquema do componente (`z.infer`), uma união discriminada `RenderBlock = { component: "hero"; content: HeroContent } | …`, e `parseBlockContent(component, content)` à entrada do renderizador (um só `safeParse`, componente desconhecido → omite o bloco, como já acontece). Elimina os 10 `as unknown as` e os tipos escritos à mão.
+
+### F4 · Média · O erro tem só mensagem, sem código
+
+**Evidência.** `Result` falha com `{ ok: false; message: string }`. O cliente não consegue decidir por tipo de erro (conflito de versão, sem permissão, em uso, validação), então a lógica vive em **texto**: 5 sítios fazem `error.message.includes("foreign key")`, `"media_in_use"`, `"listing_not_eligible"` no servidor; `dbErrorMessage` traduz mensagens do Postgres para português (frágil: depende do texto). `denied` é uma mensagem fixa.
+
+**Recomendação.**
+```ts
+type ErrorCode = "denied" | "not_found" | "conflict" | "in_use" | "invalid" | "unavailable" | "unknown";
+type Failure = { ok: false; code: ErrorCode; message: string; fields?: Record<string, string> };
+```
+`fail()` mapeia o código da base de dados (SQLSTATE e as exceções próprias, como `media_in_use`) para `code`; `fields` leva os erros por campo do zod do lado do servidor, para o formulário os mostrar sem `includes`. `message` continua a ser o texto para a pessoa, em português. Migração compatível: `code` entra como campo novo; os componentes passam a ramificar por `code` onde hoje comparam texto.
+
+### F5 · Média · `Result` está definido 4 vezes
+
+`server-utils.ts` (a definição certa) e cópias idênticas em `auth/roles.functions.ts`, `auth/users.functions.ts` e `notifications/notifications.functions.ts`. Hoje são iguais; um `code` novo (F4) divergiria. **Recomendação:** importar de `server-utils.ts` e apagar as cópias.
+
+### F6 · Média · Metadados de paginação só parcialmente padronizados
+
+**Entrada.** `page` e `pageSize` são redeclarados em cerca de **45** esquemas (`z.number().int().min(1)…`), com limites máximos diferentes: 50 (20 vezes), 100, 48, 60 e 20, sem razão documentada.
+
+**Saída.** `Page<T> = { rows: T[]; total: number }` é usado em 29 funções, mas há quatro formas paralelas:
+
+| Tipo | Forma | Onde |
+|---|---|---|
+| `Page<T>` | `{ rows, total }` | maioria dos módulos |
+| `ProfilesPage` | `{ rows, total, counts }` | utilizadores |
+| `NotificationPage` | `{ items, total }` | notificações |
+| `Week` / calendário | `{ items, total, generatedAt }` / `total` solto | painel e calendário |
+
+A saída **não devolve `page` nem `pageSize`**, por isso o cliente tem de guardar o que pediu para saber onde está.
+
+**Recomendação.** (1) `paginationInput = z.object({ page, pageSize })` com `PAGE_SIZE_MAX` único (e variante com `default`) em `server-utils.ts`; (2) `Page<T> = { rows: T[]; total: number; page: number; pageSize: number }` e `PageWithCounts<T, C> = Page<T> & { counts: C }`; (3) converter `items` → `rows` nas três exceções (ou documentá-las como «lista não paginada»); (4) `PaginationBar` e `DataTable` já recebem `total`: passam a ler `page`/`pageSize` do mesmo objeto.
+
+### F7 · Baixa-Média · Componentes: asserções, `Record<string, unknown>` e props demasiado largas
+
+**Medido nos componentes** (`src/components`, `src/routes`):
+
+| Medida | Valor | Observação |
+|---|---|---|
+| Asserções `as Tipo` | ~130 em `components`, ~55 em `routes` | Top: `site/render/blocks.tsx` 28 (F3), `$pageId.tsx` 11, `chart.tsx` 11 (biblioteca), `settings.tsx` 9, `cms/editor/block-fields.tsx` 9, `calendar.tsx` 8 |
+| `Record<string, unknown>` | 12 em 6 componentes | `category-attributes-field` (4), `rich-text-editor` (3, estrutura do Tiptap), blocos do CMS |
+| Asserção não nula (`x!`) | 6 | 4 em `block-fields.tsx` (`order.ids[index]!`), 1 em `o.$token.tsx`, 1 em `reports/index.tsx`: contornam `noUncheckedIndexedAccess` |
+| Props `string` onde devia haver união | 2 | `SpaceSwitcher.tone: string`, `collection-form` `status?: string` |
+| `any` | 0 | ✓ |
+
+**Recomendação.** Eliminar os `x!` com uma função que lança ou devolve (`at(index)` com verificação); trocar as duas props por uniões (`Tone`, `CollectionStatus`); o resto desaparece com F1 e F3.
+
+### F8 · Baixa · Leituras de `localStorage` e `JSON.parse` sem validação
+
+10 leituras de `localStorage`/`sessionStorage` e 5 `JSON.parse(...) as T` (PDV, calendário, caixa, editor de texto, `server.ts`). Dados antigos ou corrompidos no navegador entram como se fossem do tipo certo. **Recomendação:** `readStored(key, schema, fallback)` em `src/lib/shared/` que valida com zod e devolve o *fallback* em caso de erro, usado por todos.
+
+### F9 · Baixa · Regras de lint que fecham a porta
+
+ESLint tem `@typescript-eslint/no-unused-vars: off` e não tem regras que impeçam as asserções perigosas. **Recomendação (por esta ordem):**
+1. `@typescript-eslint/no-non-null-assertion` (erro; 6 ocorrências a corrigir antes).
+2. `@typescript-eslint/consistent-type-imports` (higiene, ajuda o *bundle*).
+3. Proibir `as unknown as` fora de uma lista curta de ficheiros (regra `no-restricted-syntax`, como as regras de cor do [design system](design-system.md)), com um contador que só pode descer.
+4. Avaliar *type-aware linting* para `no-unnecessary-type-assertion`: apanha as asserções que F1 vai tornar supérfluas.
+
+### F10 · Informativa · Um comentário obsoleto
+
+`published.ts` ainda diz que uma versão antiga «falha aqui: o site mantém os seus textos estáticos», mas o fallback estático foi removido ([site-sem-fallback-estatico.md](site-sem-fallback-estatico.md)). Corrigido no mesmo dia.
+
+## 4. Plano
+
+Cada fase é independente e deixa o projeto a compilar.
+
+| Fase | Trabalho | Resultado verificável |
+|---|---|---|
+| **1 · Tipos da base** | F1: gerar `database.types.ts`, injetar `Database` nos três clientes, script e verificação no CI | `tsc` falha ao renomear uma coluna; o número de `as` em `lib` desce > 50 % |
+| **2 · Contrato comum** | F4, F5, F6: `Result` com `code`, `paginationInput`, `Page<T>` com `page`/`pageSize`; remover as 3 cópias de `Result` | Um só `Result` e um só `Page`; componentes ramificam por `code` em vez de texto |
+| **3 · Saídas validadas** | F2: `parseOutput` e esquemas de saída para os `rpc` `jsonb`; webhooks futuros nascem assim | 0 `rpc` `jsonb` convertido só com `as` |
+| **4 · Blocos tipados** | F3: tipos inferidos do registo, união discriminada, `parseBlockContent` | 0 `as unknown as` em `blocks.tsx`; tipos de `section-texts.ts` derivados |
+| **5 · Higiene** | F7, F8, F9: `x!`, props, `readStored`, regras ESLint | ESLint bloqueia `!` e `as unknown as` novos |
+
+**Medidas a acompanhar** (rever no fim de cada fase): asserções `as` em `lib`, `as unknown as`, `x!`, `rpc` sem esquema de saída, formas de paginação distintas, ficheiros `Result` locais.
+
+| Medida | Hoje | Meta |
+|---|---|---|
+| Asserções `as` em `lib` (excl. `as const`) | ~350 | < 100 |
+| `as unknown as` | 40 | < 10 (só bibliotecas) |
+| Asserções não nulas `x!` | 6 | 0 |
+| `rpc` `jsonb` com esquema de saída | poucos | todos |
+| Definições de `Result` | 4 | 1 |
+| Formas de página | 4 | 1 (+ `counts`) |
+| `pageSize` máximo | 5 valores | 1 (com exceções documentadas) |
+
+## 5. Fora de âmbito
+
+Auditoria às **funções SQL** e às políticas RLS (a validação na base de dados é referida só como complemento); desempenho do tipo-checking; testes automáticos (não existem no repositório e são tema do ponto 15 de [base.md](base.md)).
+
+## 6. Documentos relacionados
+
+- [base.md](base.md): princípios gerais, ponto 11.
+- [admin-layout-and-standards.md](admin-layout-and-standards.md): conformidade com `base.md` e padrões de listagem e formulário.
+- [design-system.md](design-system.md): regras de ESLint que seguem o mesmo mecanismo.
+- [ecommerce-gelato-pagamentos.md](ecommerce-gelato-pagamentos.md): webhooks e entradas externas que dependem das fases 2 e 3.

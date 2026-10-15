@@ -2,6 +2,8 @@
 
 > Referência única para quem desenha ou programa interface neste projeto: **o que existe hoje**, como se usa, e o que está fora do padrão. Cumpre o ponto 13 de [base.md](base.md) («Design system») e completa [admin-layout-and-standards.md](admin-layout-and-standards.md), que descreve o layout e os padrões do backoffice. As regras de marca (cores, tipografia, tom) vêm do [Brand Book](brand_book/brand_book.html) e de [AGENTS.md](../AGENTS.md); **este documento não as altera**.
 
+> **Estado.** A dívida da §12 foi tratada em 15 de outubro de 2026 (ver §15). As §3–§11 já descrevem o sistema **depois** das correções; a §12 é o diagnóstico que as motivou.
+
 > **Como foi feito.** Descreve o código em 15 de outubro de 2026 (`src/styles.css`, `src/components/shared/ui`, `src/components/shared/admin`, `src/components/site`). As contagens (§12) e os contrastes (§3.4) foram medidos nesse dia; os contrastes seguem a fórmula WCAG 2.1. Onde o código diverge do padrão, está dito na §12 em vez de escondido.
 
 ## 1. Princípios
@@ -51,7 +53,7 @@ Valores exatos, em hex. **Nunca alterar um tom.**
 | `--areia-clara` | `#FBF7F0` | Cartões, painéis, popovers, barra lateral |
 | `--areia-escura` | `#EDE3D3` | Fundos secundários, `muted`, `accent`, carris |
 | `--tinta` | `#46301F` | Texto principal (castanho muito escuro; **não é preto**) |
-| `--tinta-suave` | `#8A6C52` | Texto auxiliar no **site público** |
+| `--tinta-suave` | `#7A5C42` | Texto auxiliar (site e backoffice); 5,35:1 sobre `areia` |
 | `--terracota-escura` | `#B83623` | Hover da ação principal; texto de estado «negativo» |
 | `--borda` | `#E4D8C6` | Bordas, divisórias, campos |
 
@@ -63,13 +65,13 @@ As classes dos componentes usam estes nomes, que apontam para a paleta:
 |---|---|---|
 | `background` / `foreground` | `areia` / `tinta` | Página e texto |
 | `card`, `popover` (+ `-foreground`) | `areia-clara` / `tinta` | Cartões e camadas flutuantes |
-| `primary` (+ `-foreground`) | `terracota` / `areia` | Ação principal |
+| `primary` (+ `-foreground`) | `terracota-escura` / `areia` | Ação principal (5,12:1; a terracota da marca com texto `areia` só dá 3,87:1) |
 | `secondary`, `muted`, `accent` | `areia-escura` | Superfícies de apoio, hover de itens |
-| `muted-foreground` | `tinta-suave` (no `/admin/site`: `#7A5C42`) | Texto auxiliar |
-| `destructive` (+ `-foreground`) | `terracota` / `areia` | Ações e erros destrutivos |
+| `muted-foreground` | `tinta-suave` | Texto auxiliar |
+| `destructive` (+ `-foreground`) | `terracota-escura` / `areia` | Ações e erros destrutivos |
 | `border`, `input` | `borda` | Contornos e campos |
 | `ring` | `terracota` | Anel de foco |
-| `sidebar-*` | Mapeados para a paleta | Barra lateral do backoffice |
+| `sidebar-*` | Mapeados para a paleta (`sidebar-primary` = `terracota-escura`) | Barra lateral do backoffice |
 
 > **Regra de uso:** no backoffice, preferir tokens **semânticos** (`text-muted-foreground`, `bg-card`, `border-border`). Nomes da marca (`text-terracota`, `bg-areia-clara`) são para o site público e para estados coloridos (§6.4).
 
@@ -91,7 +93,7 @@ Fórmula WCAG 2.1. Texto normal exige **4,5:1**; texto grande (≥ 24 px, ou ≥
 | `amarelo` sobre `areia` | **1,90** | **Nunca como texto.** Ícones, ornamentos e realces; sobre `tinta` dá 5,69 |
 
 Regras que daqui saem:
-- Texto pequeno colorido → `tinta`, `terracota-escura` ou (em cartão) `azul`/`cacto`. **Nunca** `amarelo`; **evitar** `argila` e `terracota` para texto < 18 px.
+- Texto pequeno colorido → `tinta` ou `terracota-escura`. **Nunca** `amarelo`; **evitar** `argila`, `terracota`, `azul` e `cacto` para texto < 18 px (usá-los em ícones, bordas e fundos).
 - Cor sozinha nunca comunica estado (§1.4).
 
 ### 3.5 Tipografia
@@ -143,7 +145,7 @@ Em dispositivos de toque (`pointer: coarse`) a base sobe para 106,25 % e **tudo 
 
 ### 3.8 Modo escuro
 
-**Não existe.** A variante `dark` está declarada em `styles.css`, e `alert.tsx` e `chart.tsx` têm classes `dark:`, mas nenhum token escuro foi definido nem há alternador de tema. Tratar como **não suportado**; ver §12.
+**Não existe e não é suportado** (a marca é «areia»). A variante `dark` e as classes `dark:` foram removidas; só o mapa `THEMES` de `chart.tsx` (biblioteca) as menciona.
 
 ## 4. Estados dos componentes
 
@@ -214,17 +216,18 @@ Ver o «Padrão de um diálogo» em [admin-layout-and-standards.md](admin-layout
 
 ### 6.4 Selos de estado (cores semânticas)
 
-O código usa **sempre o mesmo padrão** `border-{cor}/40 bg-{cor}/10 text-{cor}` num `Badge variant="outline"`, com um ícone `size-3`:
+Um único componente, `StatusBadge` (`shared/admin/status-badge.tsx`), com `tone`. O rótulo vai em `text-foreground` (≥ 9:1 sobre o tom) e o sentido vai no **ícone**, na borda e no fundo a 10 %:
 
-| Significado | Cor | Texto | Exemplo |
+| `tone` | Significado | Cor | Exemplo |
 |---|---|---|---|
-| Ativo, concluído, confirmado, sucesso | `cacto` | `text-cacto` | Produto ativo |
-| Negativo, arquivado, bloqueado, erro | `terracota` | `text-terracota-escura` (**não** `terracota`) | Produto arquivado |
-| Rascunho, pendente, em preparação | `argila` | `text-argila` | Produto em rascunho |
-| Informação, em curso | `azul` | `text-azul` | Foco por filtro (`FocusChip`) |
-| Alerta, atenção | `amarelo` | `border-amarelo/50 bg-amarelo/10` + ícone, texto em `tinta` | `WarningTip` |
+| `success` | Ativo, concluído, confirmado | `cacto` | Produto ativo |
+| `negative` | Negativo, arquivado, bloqueado, erro | `terracota` (ícone `terracota-escura`) | Produto arquivado |
+| `draft` | Rascunho, pendente, em preparação | `argila` | Produto em rascunho |
+| `info` | Informação, em curso | `azul` | Confirmada, em entrega |
+| `warning` | Alerta, atenção | `amarelo` | Em execução, pendente |
+| `neutral` | Sem destaque | `border` / `muted` | Inativo, sem valor |
 
-> Hoje cada selo repete o mapa de tons no seu ficheiro (`ProductStatusBadge`, `ActiveStatusBadge`, `CollectionStatusBadge`). Proposta de normalização na §12.
+> Cada módulo escolhe o `tone` do seu estado (`ProductStatusBadge`, `OrderStatusBadge`…); nunca escreve classes de cor.
 
 ### 6.5 Estados de lista e página
 
@@ -256,7 +259,7 @@ Seção = `<section>` com `px-6 py-24 lg:py-32` e contentor `mx-auto max-w-6xl`;
 | Aspeto | Backoffice (`/admin`) | Site público |
 |---|---|---|
 | Objetivo | Operar com rapidez e clareza | Evocar, conectar, convidar |
-| Botão principal | `Button` (`rounded-md`, h-9, `shadow`) | Pílula `rounded-full bg-terracota px-8 py-3.5 text-base font-semibold text-areia hover:bg-terracota-escura` (**repetida em classes**, não é componente) |
+| Botão principal | `Button` (`rounded-md`, h-9, `shadow`) | `siteButtonClass(size)` / `SiteButton` em `components/site/layout/site-button.tsx`: pílula `bg-terracota-escura text-areia-clara`, hover `tinta` |
 | Cartões | `rounded-xl`, borda, sombra leve | `rounded-[2.5rem]`/`3xl`, `paper-grain`, sombras quentes |
 | Cor de texto auxiliar | `muted-foreground` | `tinta-suave` |
 | Títulos | `font-display` 20–30 px | `font-display` 36–96 px, `tracking-tight` |
@@ -329,3 +332,27 @@ Medido em 15 de outubro de 2026. Ordem sugerida por impacto.
 - [admin-layout-and-standards.md](admin-layout-and-standards.md): layout do backoffice, padrões de listagem, formulário e diálogo.
 - [project-structure.md](project-structure.md): regra dos espaços (`erp`, `pdv`, `cms`, `site`, `shared`).
 - [pwa-e-mobile.md](pwa-e-mobile.md): comportamento em toque e instalação.
+
+
+## 15. Estado da implementação
+
+Implementado a 15 de outubro de 2026. Validação: `tsc --noEmit`, `eslint` (0 erros) e `vite build`. **Não** foi feita revisão visual no navegador: abrir `/admin/design` em desenvolvimento e percorrer os ecrãs antes de publicar, porque a ação principal passou a `terracota-escura` e o texto dos selos a `foreground`.
+
+| # | Constatação | O que foi feito |
+|---|---|---|
+| 1 | Botão principal 3,87:1 | `--primary`, `--destructive` e `--sidebar-primary` apontam para `terracota-escura` (5,12:1). A terracota `#D9412E` não mudou: continua em `--terracota`, no anel de foco e nos elementos grandes. Hover do `Button` e do `Badge` ajustado |
+| 2 | `tinta-suave` 4,23:1 | `--tinta-suave` passou a `#7A5C42` (5,35:1) para todo o sistema; o override de `[data-space="site"]` foi removido |
+| 3 | Texto pequeno em `argila`/`terracota` | `text-terracota` → `text-terracota-escura` fora do site; textos em `argila` trocados por `foreground`/`muted-foreground` (os ícones mantêm a cor) |
+| 4 | Tons duplicados | `StatusBadge`; migrados os selos de pedidos, pagamentos, stock, fornecedores, feiras, compras, vendas, custos, clientes, mídia, produtos e pedidos do site. `event-kinds` do calendário mantém as suas classes (têm `solid` e `dot`) |
+| 5 | Botão do site | `siteButtonClass` / `SiteButton`; 9 usos migrados |
+| 6 | Modo escuro | Removidos `@custom-variant dark` e `dark:` de `alert.tsx` |
+| 7 | Hex fora do CSS | `error-page.ts` com as cores da marca e texto em português; `__root.tsx` mantém o `theme-color` (um `<meta>` não aceita variáveis) com o aviso do ESLint desligado só nessa linha; `color-field` e `chart` isentos |
+| 8 | Valores arbitrários | `text-[0.7rem]` → `text-2xs` (novo token), `text-[0.8rem]` → `text-xs`. Os `rounded-[2px]` e `shadow-[…]` restantes são de bandeiras, amostras e da barra lateral |
+| 9 | Títulos sem tokens | Utilitários `heading-page`, `heading-section`, `heading-card`; 75 títulos e cabeçalhos de diálogo migrados |
+| 10 | Skeleton | `bg-muted` |
+| 11 | Preto/branco puros | Véus `bg-black/80` → `bg-tinta/60`; `text-white` → `text-areia-clara` |
+| 12 | Catálogo visual | `/admin/design` (só em desenvolvimento): tokens, contraste calculado ao vivo, tipografia, variantes e estados |
+| — | ESLint | Regra que proíbe hex, `white`/`black` e a paleta padrão do Tailwind em `.tsx` |
+| — | Cópia | Textos da página 404 e de erro do `__root.tsx` em português do Brasil |
+
+**Pendente:** o componente `SiteButton` ainda não é usado (só `siteButtonClass`); `CollectionStatusBadge` mantém o `Badge` simples de rascunho/arquivada; os textos de erro do `__root.tsx` ainda não têm a voz da marca; não há teste visual automático.

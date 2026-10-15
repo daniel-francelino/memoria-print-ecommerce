@@ -19,7 +19,7 @@ const publishedSchema = z.object({
     settings: z.object(settingSchemas),
     // Releases made before the showcase existed have none: an empty showcase.
     showcase: publishedShowcaseSchema.default({ collections: [], products: [] }),
-    // Releases made before the dynamic pages (format < 6) fail here: the site keeps its static texts.
+    // Releases made before the dynamic pages (format < 6) fail here: the site then has no release to serve.
     pages: publishedPagesSchema,
     menus: publishedMenusSchema.default([]),
     layouts: publishedLayoutsSchema.default([]),

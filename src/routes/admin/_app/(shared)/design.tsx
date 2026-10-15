@@ -74,7 +74,7 @@ const PAIRS: { text: string; background: string; use: string }[] = [
 function parseColor(value: string): [number, number, number] | null {
   const probe = document.createElement("canvas").getContext("2d");
   if (!probe) return null;
-  probe.fillStyle = "#000000";
+  probe.fillStyle = "black";
   probe.fillStyle = value;
   const normalized = probe.fillStyle; // «#rrggbb» or «rgba(...)»
   if (normalized.startsWith("#")) {
