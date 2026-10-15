@@ -3,7 +3,10 @@ import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable"
 import { ListPlus, Plus, SlidersHorizontal } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/shared/ui/button";
-import { MAX_ATTRIBUTES, type CategoryAttributesDraft } from "@/hooks/erp/catalog/use-category-attributes";
+import {
+  MAX_ATTRIBUTES,
+  type CategoryAttributesDraft,
+} from "@/hooks/erp/catalog/use-category-attributes";
 import { EditorBox, useSortableSensors, verticalOnly } from "./category-attributes-field-shared";
 import { AttributeCard } from "./category-attributes-field-attribute-card";
 import { AttributeEditor } from "./category-attributes-field-attribute-editor";
@@ -31,10 +34,13 @@ export function CategoryAttributesField({
     <section aria-labelledby="attributes-title" className="space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 id="attributes-title" className="flex items-center gap-2 heading-card text-foreground">
-<SlidersHorizontal className="size-5 text-muted-foreground" aria-hidden="true" />
-Atributos e opções
-</h2>
+          <h2
+            id="attributes-title"
+            className="flex items-center gap-2 heading-card text-foreground"
+          >
+            <SlidersHorizontal className="size-5 text-muted-foreground" aria-hidden="true" />
+            Atributos e opções
+          </h2>
           <p className="text-sm text-muted-foreground">
             Cada variação de um produto escolhe uma opção por atributo (por exemplo, tamanho A4).
           </p>
@@ -108,4 +114,3 @@ Atributos e opções
     </section>
   );
 }
-

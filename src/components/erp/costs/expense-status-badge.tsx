@@ -35,7 +35,9 @@ const statusStyles: Record<ExpenseStatus, { icon: LucideIcon; tone: StatusTone }
 export function ExpenseStatusBadge({ status }: { status: ExpenseStatus }) {
   const { icon: Icon, tone } = statusStyles[status];
   return (
-    <StatusBadge tone={tone} icon={Icon}>{expenseStatusLabels[status]}</StatusBadge>
+    <StatusBadge tone={tone} icon={Icon}>
+      {expenseStatusLabels[status]}
+    </StatusBadge>
   );
 }
 
@@ -55,6 +57,8 @@ const settlementStyles: Record<Settlement, { icon: LucideIcon; tone: StatusTone 
 export function SettlementBadge({ settlement }: { settlement: Settlement }) {
   const { icon: Icon, tone } = settlementStyles[settlement];
   return (
-    <StatusBadge tone={tone} icon={Icon}>{settlementLabels[settlement]}</StatusBadge>
+    <StatusBadge tone={tone} icon={Icon}>
+      {settlementLabels[settlement]}
+    </StatusBadge>
   );
 }

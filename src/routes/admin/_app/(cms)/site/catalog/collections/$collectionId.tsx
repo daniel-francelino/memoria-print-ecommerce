@@ -10,7 +10,11 @@ import { PageSkeleton } from "@/components/shared/admin/skeletons";
 import { ImageChoices } from "@/components/cms/showcase/image-choices";
 import { EditingLanguageSelect } from "@/components/cms/editor/editing-language-select";
 import { PublishButton } from "@/components/cms/publishing/publish-dialog";
-import { SortableList, useOptimisticOrder, useSortableOrder } from "@/components/cms/editor/sortable-list";
+import {
+  SortableList,
+  useOptimisticOrder,
+  useSortableOrder,
+} from "@/components/cms/editor/sortable-list";
 import { WarningTip } from "@/components/shared/admin/warning-tip";
 import { SettingFormCard } from "@/components/cms/settings/setting-form";
 import {

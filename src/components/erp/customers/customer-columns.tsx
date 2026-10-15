@@ -31,8 +31,9 @@ export const customerColumns: DataTableColumn<CustomerListItem>[] = [
             customer.email,
             formatPhone(customer.phone),
             customer.instagram ? `@${customer.instagram}` : null,
-          ].filter(Boolean).join(" · ") ||
-          "Sem contatos"
+          ]
+            .filter(Boolean)
+            .join(" · ") || "Sem contatos"
         }
         truncateSubtitle
       >

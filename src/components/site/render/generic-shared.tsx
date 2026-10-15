@@ -4,7 +4,15 @@ export type Localized = Record<string, unknown>;
 
 export const str = (value: unknown) => (typeof value === "string" ? value : "");
 
-export function Picture({ url, alt, className }: { url: string | null; alt: string; className: string }) {
+export function Picture({
+  url,
+  alt,
+  className,
+}: {
+  url: string | null;
+  alt: string;
+  className: string;
+}) {
   return url ? (
     <img src={url} alt={alt} loading="lazy" className={cn("object-cover", className)} />
   ) : (

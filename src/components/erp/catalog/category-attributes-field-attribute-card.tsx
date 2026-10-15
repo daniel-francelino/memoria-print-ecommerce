@@ -6,9 +6,17 @@ import { useState } from "react";
 import { ActiveStatusBadge } from "@/components/erp/catalog/active-status-badge";
 import { IconButton } from "@/components/shared/admin/icon-button";
 import { Badge } from "@/components/shared/ui/badge";
-import { type CategoryAttributesDraft, type DraftAttribute } from "@/hooks/erp/catalog/use-category-attributes";
+import {
+  type CategoryAttributesDraft,
+  type DraftAttribute,
+} from "@/hooks/erp/catalog/use-category-attributes";
 import { activeStatusLabels, ActiveStatus } from "@/lib/erp/catalog/types";
-import { DragHandle, EditorBox, useSortableSensors, verticalOnly } from "./category-attributes-field-shared";
+import {
+  DragHandle,
+  EditorBox,
+  useSortableSensors,
+  verticalOnly,
+} from "./category-attributes-field-shared";
 import { AttributeEditor } from "./category-attributes-field-attribute-editor";
 import { OptionEditor } from "./category-attributes-field-option-editor";
 import { OptionRow } from "./category-attributes-field-option-row";

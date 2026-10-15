@@ -124,7 +124,6 @@ function OrderPortalPage() {
   );
 }
 
-
 /** The overall progress is the one of the item furthest behind, so nothing is promised too early. */
 function overallPhase(order: PortalOrder) {
   if (order.lines.length === 0) return 0;
@@ -190,10 +189,7 @@ function OrderContent({ order, token }: { order: PortalOrder; token: string }) {
 
         <TabsContent value="order" className="mt-0 space-y-6">
           {cancelled || draft ? null : (
-            <SectionCard
-              aria-label="Andamento"
-             
-            >
+            <SectionCard aria-label="Andamento">
               <PortalTimeline phase={phase} pickup={pickup} />
             </SectionCard>
           )}
@@ -250,7 +246,10 @@ function OrderContent({ order, token }: { order: PortalOrder; token: string }) {
               <dl className="space-y-1">
                 <DetailRow label="Total" value={formatMoney(order.money.totalCents)} />
                 {order.money.depositCents > 0 ? (
-                  <DetailRow label="Sinal combinado" value={formatMoney(order.money.depositCents)} />
+                  <DetailRow
+                    label="Sinal combinado"
+                    value={formatMoney(order.money.depositCents)}
+                  />
                 ) : null}
                 <DetailRow label="Já pago" value={formatMoney(order.money.receivedCents)} />
                 <DetailRow
@@ -299,4 +298,3 @@ function StepIcon({
   const Icon = stepIcon(step, pickup);
   return <Icon className="size-4" />;
 }
-

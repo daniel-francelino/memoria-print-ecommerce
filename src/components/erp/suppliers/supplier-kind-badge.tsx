@@ -26,6 +26,8 @@ const styles: Record<SupplierKind, { icon: LucideIcon; tone: StatusTone }> = {
 export function SupplierKindBadge({ kind }: { kind: SupplierKind }) {
   const { icon: Icon, tone } = styles[kind];
   return (
-    <StatusBadge tone={tone} icon={Icon}>{supplierKindLabels[kind]}</StatusBadge>
+    <StatusBadge tone={tone} icon={Icon}>
+      {supplierKindLabels[kind]}
+    </StatusBadge>
   );
 }

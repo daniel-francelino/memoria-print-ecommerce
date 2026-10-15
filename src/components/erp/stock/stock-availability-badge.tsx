@@ -41,6 +41,8 @@ export function StockAvailabilityBadge({
 }) {
   const { icon: Icon, tone } = availabilityStyle(item);
   return (
-    <StatusBadge tone={tone} icon={Icon}>{availabilityLabel(item)}</StatusBadge>
+    <StatusBadge tone={tone} icon={Icon}>
+      {availabilityLabel(item)}
+    </StatusBadge>
   );
 }

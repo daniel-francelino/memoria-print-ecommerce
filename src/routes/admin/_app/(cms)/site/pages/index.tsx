@@ -92,9 +92,11 @@ function PageRow({ page, depth, issues }: { page: SitePage; depth: number; issue
   const errors = mine.filter((issue) => issue.level === "error").length;
   const warnings = mine.length - errors;
   return (
-    <SectionCard padding="sm" as="li" className="flex flex-wrap items-center gap-3"
+    <SectionCard
+      padding="sm"
+      as="li"
+      className="flex flex-wrap items-center gap-3"
       style={{ marginLeft: `${depth * 1.5}rem` }}
-     
     >
       <FileText className="size-5 shrink-0 text-muted-foreground" aria-hidden />
       <div className="min-w-0 flex-1 basis-56 space-y-1">

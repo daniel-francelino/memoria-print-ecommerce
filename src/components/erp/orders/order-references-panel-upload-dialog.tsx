@@ -4,10 +4,23 @@ import { toast } from "sonner";
 import { SelectField, TextField } from "@/components/shared/admin/form-fields";
 import { IconButton } from "@/components/shared/admin/icon-button";
 import { Button } from "@/components/shared/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/shared/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/shared/ui/dialog";
 import { useFileDrop } from "@/hooks/shared/media/use-file-drop";
 import { useOrderAttachmentUpload } from "@/hooks/erp/orders/use-order-attachment-upload";
-import { MAX_DOCUMENT_BYTES, MAX_FILES_PER_UPLOAD, MAX_FILE_BYTES, MEDIA_MIME_TYPES, formatBytes } from "@/lib/shared/media/limits";
+import {
+  MAX_DOCUMENT_BYTES,
+  MAX_FILES_PER_UPLOAD,
+  MAX_FILE_BYTES,
+  MEDIA_MIME_TYPES,
+  formatBytes,
+} from "@/lib/shared/media/limits";
 import { OrderStatus, type OrderDetail } from "@/lib/erp/orders/types";
 
 const WHOLE_ORDER = "order";

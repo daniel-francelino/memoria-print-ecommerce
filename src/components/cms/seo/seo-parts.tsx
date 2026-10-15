@@ -8,7 +8,12 @@ import { Skeleton } from "@/components/shared/ui/skeleton";
 import { getSiteImagePictures } from "@/lib/cms/media/media.functions";
 import type { Language, Translatable } from "@/lib/shared/content/types";
 import { cn } from "@/lib/shared/utils";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/shared/ui/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/shared/ui/tooltip";
 
 /** How the result might look in a search engine, per language (falls back to Portuguese). */
 export function SearchPreview({

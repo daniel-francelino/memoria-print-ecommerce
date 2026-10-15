@@ -27,7 +27,11 @@ import {
 import { Switch } from "@/components/shared/ui/switch";
 import { Textarea } from "@/components/shared/ui/textarea";
 import { useFormSubmit } from "@/hooks/shared/use-form-submit";
-import { createShare, getShareAvailability, updateShare } from "@/lib/shared/media/sharing.functions";
+import {
+  createShare,
+  getShareAvailability,
+  updateShare,
+} from "@/lib/shared/media/sharing.functions";
 import { createShareSchema, updateShareSchema } from "@/lib/shared/media/sharing-schemas";
 import {
   shareKindLabels,

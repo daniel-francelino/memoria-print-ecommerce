@@ -94,14 +94,8 @@ function Purchases({ supplierId }: { supplierId: string }) {
   });
 
   return (
-    <SectionCard className="space-y-3"
-      aria-labelledby="supplier-purchases"
-     
-    >
-      <h2
-        id="supplier-purchases"
-        className="flex items-center gap-2 heading-card text-foreground"
-      >
+    <SectionCard className="space-y-3" aria-labelledby="supplier-purchases">
+      <h2 id="supplier-purchases" className="flex items-center gap-2 heading-card text-foreground">
         <ShoppingBasket className="size-5 text-argila" aria-hidden="true" />
         Compras
       </h2>

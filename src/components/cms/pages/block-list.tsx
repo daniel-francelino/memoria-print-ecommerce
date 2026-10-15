@@ -1,19 +1,49 @@
 import { useRouter } from "@tanstack/react-router";
 import { Layers, Library, PanelLeftClose, PanelLeftOpen, Plus, X } from "lucide-react";
-import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent, type Modifier } from "@dnd-kit/core";
-import { SortableContext, arrayMove, sortableKeyboardCoordinates, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import {
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+  type Modifier,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  arrayMove,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
 import { useEffect, useRef, useState } from "react";
 import { ConfirmDialog } from "@/components/shared/admin/confirm-dialog";
 import { TextField } from "@/components/shared/admin/form-fields";
 import { InfoTip } from "@/components/shared/admin/info-tip";
 import { BlockPicker } from "@/components/cms/editor/block-picker";
 import { Button } from "@/components/shared/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/shared/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/shared/ui/dialog";
 import { useServerAction } from "@/hooks/shared/use-server-action";
 import { can } from "@/lib/shared/auth/actions";
 import { componentDef } from "@/lib/shared/content/blocks";
 import { moveId } from "@/lib/cms/common/order";
-import { addSiteBlock, duplicateSiteBlock, type Structure, removeSiteBlock, reorderSiteBlocks, setSiteBlockVisible, shareSiteBlock, unshareSiteBlock } from "@/lib/cms/pages/pages.functions";
+import {
+  addSiteBlock,
+  duplicateSiteBlock,
+  type Structure,
+  removeSiteBlock,
+  reorderSiteBlocks,
+  setSiteBlockVisible,
+  shareSiteBlock,
+  unshareSiteBlock,
+} from "@/lib/cms/pages/pages.functions";
 import type { PlacedBlock } from "@/lib/shared/content/types";
 import { cn } from "@/lib/shared/utils";
 import { BlockRow } from "@/components/cms/pages/block-row";
@@ -209,63 +239,63 @@ export function BlockList({
                     busy={busy}
                     actions={{
                       select: () => choose(block),
-                    move: (direction) => move(block, direction),
-                    toggleVisible: () =>
-                      void run(
-                        () =>
-                          setSiteBlockVisible({
-                            data: { pageId, blockId: block.id, visible: !block.visible },
-                          }),
-                        {
-                          success: block.visible
-                            ? "O bloco fica oculto ao publicar."
-                            : "O bloco volta a aparecer ao publicar.",
-                          after: refresh,
-                        },
-                      ),
-                    duplicate: () => {
-                      let created = "";
-                      void run(
-                        async () => {
-                          const result = await duplicateSiteBlock({
-                            data: { pageId, blockId: block.id },
-                          });
-                          if (result.ok) created = result.id;
-                          return result;
-                        },
-                        {
-                          success: "Bloco duplicado.",
-                          after: async () => {
-                            await refresh();
-                            onSelectNew(created);
+                      move: (direction) => move(block, direction),
+                      toggleVisible: () =>
+                        void run(
+                          () =>
+                            setSiteBlockVisible({
+                              data: { pageId, blockId: block.id, visible: !block.visible },
+                            }),
+                          {
+                            success: block.visible
+                              ? "O bloco fica oculto ao publicar."
+                              : "O bloco volta a aparecer ao publicar.",
+                            after: refresh,
                           },
-                        },
-                      );
-                    },
-                    share: () => {
-                      setShareName(componentDef(block.component)?.label ?? "");
-                      setSharing(block);
-                    },
-                    unshare: () => {
-                      let created = "";
-                      void run(
-                        async () => {
-                          const result = await unshareSiteBlock({
-                            data: { pageId, blockId: block.id },
-                          });
-                          if (result.ok) created = result.id;
-                          return result;
-                        },
-                        {
-                          success: "Bloco desvinculado: esta página tem agora uma cópia só sua.",
-                          after: async () => {
-                            await refresh();
-                            onSelectNew(created);
+                        ),
+                      duplicate: () => {
+                        let created = "";
+                        void run(
+                          async () => {
+                            const result = await duplicateSiteBlock({
+                              data: { pageId, blockId: block.id },
+                            });
+                            if (result.ok) created = result.id;
+                            return result;
                           },
-                        },
-                      );
-                    },
-                    remove: () => setRemoving(block),
+                          {
+                            success: "Bloco duplicado.",
+                            after: async () => {
+                              await refresh();
+                              onSelectNew(created);
+                            },
+                          },
+                        );
+                      },
+                      share: () => {
+                        setShareName(componentDef(block.component)?.label ?? "");
+                        setSharing(block);
+                      },
+                      unshare: () => {
+                        let created = "";
+                        void run(
+                          async () => {
+                            const result = await unshareSiteBlock({
+                              data: { pageId, blockId: block.id },
+                            });
+                            if (result.ok) created = result.id;
+                            return result;
+                          },
+                          {
+                            success: "Bloco desvinculado: esta página tem agora uma cópia só sua.",
+                            after: async () => {
+                              await refresh();
+                              onSelectNew(created);
+                            },
+                          },
+                        );
+                      },
+                      remove: () => setRemoving(block),
                     }}
                   />
                 ))}

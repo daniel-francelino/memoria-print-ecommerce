@@ -51,7 +51,11 @@ export function StatusBadge({
 }) {
   const style = tones[tone];
   return (
-    <Badge variant="outline" title={title} className={cn("gap-1.5", style.box, style.text, className)}>
+    <Badge
+      variant="outline"
+      title={title}
+      className={cn("gap-1.5", style.box, style.text, className)}
+    >
       <Icon className={cn("size-3", style.icon, iconClassName)} aria-hidden="true" />
       {children}
     </Badge>

@@ -13,8 +13,17 @@ import { Skeleton } from "@/components/shared/ui/skeleton";
 import { can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { formatBytes, isDocumentMime } from "@/lib/shared/media/limits";
-import { getOrderAttachmentLink, listOrderAttachments, listOrderReferenceLinks, removeOrderReferenceLink } from "@/lib/erp/orders/attachments.functions";
-import { MAX_ORDER_ATTACHMENTS, MAX_ORDER_LINKS, type OrderAttachment } from "@/lib/erp/orders/attachments-types";
+import {
+  getOrderAttachmentLink,
+  listOrderAttachments,
+  listOrderReferenceLinks,
+  removeOrderReferenceLink,
+} from "@/lib/erp/orders/attachments.functions";
+import {
+  MAX_ORDER_ATTACHMENTS,
+  MAX_ORDER_LINKS,
+  type OrderAttachment,
+} from "@/lib/erp/orders/attachments-types";
 import { OrderReferenceLinkDialog } from "@/components/erp/orders/order-reference-link-dialog";
 import { OrderStatus, type OrderDetail } from "@/lib/erp/orders/types";
 import { SectionCard } from "@/components/shared/admin/section-card";
@@ -307,4 +316,3 @@ export function OrderReferencesPanel({ order }: { order: OrderDetail }) {
     </SectionCard>
   );
 }
-

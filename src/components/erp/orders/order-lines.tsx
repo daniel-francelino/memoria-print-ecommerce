@@ -1,4 +1,12 @@
-import { CheckCircle2, ListOrdered, PackageCheck, Palette, Send, Undo2, type LucideIcon } from "lucide-react";
+import {
+  CheckCircle2,
+  ListOrdered,
+  PackageCheck,
+  Palette,
+  Send,
+  Undo2,
+  type LucideIcon,
+} from "lucide-react";
 import { useState } from "react";
 import { IconButton } from "@/components/shared/admin/icon-button";
 import { ZoomableThumb } from "@/components/shared/media/zoomable-thumb";
@@ -11,7 +19,15 @@ import { can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { formatMoney } from "@/lib/shared/format";
 import { advanceOrderItem, prepareOrderItem } from "@/lib/erp/orders/orders.functions";
-import { activeQuantity, lineTotalCents, stageLabels, type OrderDetail, type OrderLine, OrderStatus, Stage } from "@/lib/erp/orders/types";
+import {
+  activeQuantity,
+  lineTotalCents,
+  stageLabels,
+  type OrderDetail,
+  type OrderLine,
+  OrderStatus,
+  Stage,
+} from "@/lib/erp/orders/types";
 import { Supply } from "@/lib/erp/catalog/types";
 import { SectionCard } from "@/components/shared/admin/section-card";
 import { PanelTitle, useRun } from "./order-panels-shared";

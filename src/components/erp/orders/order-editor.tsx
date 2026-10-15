@@ -10,7 +10,11 @@ import {
   linesToItems,
   type EditorLine,
 } from "@/components/erp/orders/order-editor-lines";
-import { NONE, OrderHeaderFields, type OrderHeader } from "@/components/erp/orders/order-header-fields";
+import {
+  NONE,
+  OrderHeaderFields,
+  type OrderHeader,
+} from "@/components/erp/orders/order-header-fields";
 import { OrderLinesSection } from "@/components/erp/orders/order-lines-section";
 import { Button } from "@/components/shared/ui/button";
 import { useFormSubmit } from "@/hooks/shared/use-form-submit";
@@ -125,12 +129,7 @@ export function OrderEditor({
   const disabled = form.busy;
 
   return (
-    <SectionCard as="form" className="space-y-6"
-      ref={form.formRef}
-      onSubmit={onSubmit}
-      noValidate
-     
-    >
+    <SectionCard as="form" className="space-y-6" ref={form.formRef} onSubmit={onSubmit} noValidate>
       <OrderHeaderFields
         header={header}
         onChange={touch((patch) => setHeader((current) => ({ ...current, ...patch })))}

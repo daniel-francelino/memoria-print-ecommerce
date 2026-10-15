@@ -13,7 +13,11 @@ import {
   DialogTitle,
 } from "@/components/shared/ui/dialog";
 import { useServerAction } from "@/hooks/shared/use-server-action";
-import { cancelPurchase, getPurchase, orderPurchase } from "@/lib/erp/purchases/purchases.functions";
+import {
+  cancelPurchase,
+  getPurchase,
+  orderPurchase,
+} from "@/lib/erp/purchases/purchases.functions";
 
 /** The purchase a dialog works on: what the list already knows is enough to open it. */
 export type PurchaseRef = {

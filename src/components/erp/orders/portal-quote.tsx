@@ -171,7 +171,10 @@ function QuoteSummary({ quote }: { quote: PortalQuote }) {
         {snapshot.depositCents > 0 ? (
           <DetailRow label="Sinal combinado" value={formatMoney(snapshot.depositCents)} />
         ) : null}
-        <DetailRow label="Prazo" value={snapshot.dueDate ? formatDate(snapshot.dueDate) : "a combinar"} />
+        <DetailRow
+          label="Prazo"
+          value={snapshot.dueDate ? formatDate(snapshot.dueDate) : "a combinar"}
+        />
         <DetailRow label="Entrega" value={portalDeliveryLabels[snapshot.deliveryMethod]} />
         <DetailRow label="Válido até" value={formatDate(quote.validUntil)} />
       </dl>
@@ -185,7 +188,6 @@ function QuoteSummary({ quote }: { quote: PortalQuote }) {
     </div>
   );
 }
-
 
 function DecisionDialog({
   token,

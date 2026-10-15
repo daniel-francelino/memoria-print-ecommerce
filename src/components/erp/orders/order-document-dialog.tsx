@@ -11,7 +11,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/shared/ui/dialog";
-import { buildOrderPdf, documentKindLabels, type OrderDocumentKind } from "@/lib/erp/orders/order-pdf";
+import {
+  buildOrderPdf,
+  documentKindLabels,
+  type OrderDocumentKind,
+} from "@/lib/erp/orders/order-pdf";
 import { OrderStatus, type OrderDetail } from "@/lib/erp/orders/types";
 
 type Preview = { url: string; fileName: string };

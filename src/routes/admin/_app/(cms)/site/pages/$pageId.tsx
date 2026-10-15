@@ -1,6 +1,15 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
-import { ExternalLink, Eye, EyeOff, Layers, LayoutTemplate, MonitorSmartphone, Settings2, FileSearch } from "lucide-react";
+import {
+  ExternalLink,
+  Eye,
+  EyeOff,
+  Layers,
+  LayoutTemplate,
+  MonitorSmartphone,
+  Settings2,
+  FileSearch,
+} from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { EditingLanguageSelect } from "@/components/cms/editor/editing-language-select";
 import { IconButton } from "@/components/shared/admin/icon-button";
@@ -12,7 +21,13 @@ import { LoaderError } from "@/components/cms/common/loader-error";
 import { LayoutTab, SeoTab, SettingsTab } from "@/components/cms/pages/page-tabs";
 import { PreviewFrame } from "@/components/cms/publishing/preview-frame";
 import { PublishButton } from "@/components/cms/publishing/publish-dialog";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/shared/ui/sheet";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/shared/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/shared/ui/tabs";
 import { can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";

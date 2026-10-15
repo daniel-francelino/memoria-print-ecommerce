@@ -82,9 +82,11 @@ function LibraryPage() {
                   (result.structure.blocks[page.id] ?? []).some((item) => item.id === block.id),
                 );
                 return (
-                  <SectionCard padding="sm" as="li" className="flex flex-wrap items-center gap-3"
+                  <SectionCard
+                    padding="sm"
+                    as="li"
+                    className="flex flex-wrap items-center gap-3"
                     key={block.id}
-                   
                   >
                     <Icon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
                     <div className="min-w-0 flex-1 basis-56 space-y-1">
@@ -145,10 +147,7 @@ function LibraryPage() {
                   {items.map((def) => {
                     const Icon = componentIcon(def.type);
                     return (
-                      <SectionCard padding="sm" as="li" className="space-y-2"
-                        key={def.type}
-                       
-                      >
+                      <SectionCard padding="sm" as="li" className="space-y-2" key={def.type}>
                         <p className="flex items-center gap-2 font-medium text-foreground">
                           <Icon className="size-5 text-muted-foreground" aria-hidden />
                           {def.label}

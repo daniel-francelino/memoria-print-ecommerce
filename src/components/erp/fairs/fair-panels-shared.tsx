@@ -4,7 +4,12 @@ import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { InfoTip } from "@/components/shared/admin/info-tip";
 import { Button } from "@/components/shared/ui/button";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/shared/ui/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/shared/ui/tooltip";
 import type { Failure } from "@/lib/shared/server-utils";
 import { SectionCard } from "@/components/shared/admin/section-card";
 

@@ -368,8 +368,7 @@ export function CompositionBar({
     { label: "Despesas operacionais", value: expensesCents, color: SERIES.expenses },
     ...(left > 0 ? [{ label: "Resultado", value: left, color: SERIES.result }] : []),
   ].filter((part) => part.value > 0);
-  const share = (value: number) =>
-    `${formatNumber((value / total) * 100, 0)}%`;
+  const share = (value: number) => `${formatNumber((value / total) * 100, 0)}%`;
 
   return (
     <div className="space-y-3">

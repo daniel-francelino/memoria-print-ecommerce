@@ -3,7 +3,12 @@ import { Plus, X } from "lucide-react";
 import { Button } from "@/components/shared/ui/button";
 import { MoneyField, SelectField, TextField } from "@/components/shared/admin/form-fields";
 import { Checkbox } from "@/components/shared/ui/checkbox";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/shared/ui/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/shared/ui/tooltip";
 import { formatMoney, parseEurosToCents } from "@/lib/shared/format";
 import { paymentMethodLabels, PaymentMethod } from "@/lib/erp/payments/types";
 

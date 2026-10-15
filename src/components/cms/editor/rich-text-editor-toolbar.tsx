@@ -1,8 +1,37 @@
 import Link from "@tiptap/extension-link";
 import { useEditorState, type Editor } from "@tiptap/react";
-import { AlignCenter, AlignLeft, AlignRight, Bold, Eraser, Heading2, Heading3, Highlighter, ImagePlus, Italic, Link2, Link2Off, List, ListOrdered, Minus, Palette, Pilcrow, Quote, Redo2, Strikethrough, Underline as UnderlineIcon, Undo2, Signature } from "lucide-react";
+import {
+  AlignCenter,
+  AlignLeft,
+  AlignRight,
+  Bold,
+  Eraser,
+  Heading2,
+  Heading3,
+  Highlighter,
+  ImagePlus,
+  Italic,
+  Link2,
+  Link2Off,
+  List,
+  ListOrdered,
+  Minus,
+  Palette,
+  Pilcrow,
+  Quote,
+  Redo2,
+  Strikethrough,
+  Underline as UnderlineIcon,
+  Undo2,
+  Signature,
+} from "lucide-react";
 import { Button } from "@/components/shared/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/shared/ui/dropdown-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/shared/ui/dropdown-menu";
 import { can } from "@/lib/shared/auth/actions";
 import { RICH_ACCENTS, RICH_TEXT_COLORS, type RichAccent } from "@/lib/shared/content/richtext";
 import { cn } from "@/lib/shared/utils";

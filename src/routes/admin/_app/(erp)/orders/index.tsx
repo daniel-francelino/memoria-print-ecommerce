@@ -30,7 +30,12 @@ import { useAuth } from "@/lib/shared/auth/use-auth";
 import { orderFocusLabels, orderFocusSchema, type OrderFocus } from "@/lib/erp/dashboard/focus";
 import { listTableProps, rowActionsFor } from "@/lib/shared/list-table";
 import { listAssignees, listOrders } from "@/lib/erp/orders/orders.functions";
-import { OrderStatus, channelLabels, priorityLabels, type OrderListItem } from "@/lib/erp/orders/types";
+import {
+  OrderStatus,
+  channelLabels,
+  priorityLabels,
+  type OrderListItem,
+} from "@/lib/erp/orders/types";
 import { ALL } from "@/lib/shared/enums";
 
 export const Route = createFileRoute("/admin/_app/(erp)/orders/")({

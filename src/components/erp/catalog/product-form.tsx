@@ -5,7 +5,11 @@ import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { Field, FormError } from "@/components/shared/admin/auth-shell";
-import { SelectField, TextAreaField, type SelectOption } from "@/components/shared/admin/form-fields";
+import {
+  SelectField,
+  TextAreaField,
+  type SelectOption,
+} from "@/components/shared/admin/form-fields";
 import { InfoTip } from "@/components/shared/admin/info-tip";
 import { ProductAttributesField } from "@/components/erp/catalog/product-attributes-field";
 import { ProductGalleryField } from "@/components/erp/catalog/product-gallery-field";

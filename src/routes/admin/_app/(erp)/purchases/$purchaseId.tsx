@@ -108,24 +108,33 @@ function PurchasePage() {
   );
 }
 
-
 function Summary({ purchase }: { purchase: PurchaseDetail }) {
   return (
     <SectionCard className="space-y-3 text-sm">
       <dl className="grid gap-3 sm:grid-cols-3">
         <DetailRow layout="stacked" label="Fornecedor" value={purchase.supplierName} />
-        <DetailRow layout="stacked" label="Pedida em" value={purchase.orderedOn ? formatDate(purchase.orderedOn) : "—"} />
-        <DetailRow layout="stacked"
+        <DetailRow
+          layout="stacked"
+          label="Pedida em"
+          value={purchase.orderedOn ? formatDate(purchase.orderedOn) : "—"}
+        />
+        <DetailRow
+          layout="stacked"
           label="Chegada prevista"
           value={purchase.expectedOn ? formatDate(purchase.expectedOn) : "Data por confirmar"}
         />
-        <DetailRow layout="stacked"
+        <DetailRow
+          layout="stacked"
           label="Como se pediu"
           value={purchase.placedVia ? placedViaLabels[purchase.placedVia] : "—"}
         />
         <DetailRow layout="stacked" label="Referência" value={purchase.supplierRef ?? "—"} />
         <DetailRow layout="stacked" label="Frete" value={formatMoney(purchase.shippingCents)} />
-        <DetailRow layout="stacked" label="Total previsto" value={formatMoney(purchase.totalCents)} />
+        <DetailRow
+          layout="stacked"
+          label="Total previsto"
+          value={formatMoney(purchase.totalCents)}
+        />
       </dl>
       {purchase.cancelReason ? (
         <p className="text-foreground">Cancelada: {purchase.cancelReason}</p>
@@ -140,10 +149,7 @@ function Summary({ purchase }: { purchase: PurchaseDetail }) {
 function Lines({ purchase }: { purchase: PurchaseDetail }) {
   return (
     <section aria-labelledby="purchase-lines" className="space-y-3">
-      <h2
-        id="purchase-lines"
-        className="flex items-center gap-2 heading-card text-foreground"
-      >
+      <h2 id="purchase-lines" className="flex items-center gap-2 heading-card text-foreground">
         <ShoppingBasket className="size-5 text-argila" aria-hidden="true" />
         Linhas
       </h2>
@@ -224,14 +230,8 @@ function Receipts({ purchase }: { purchase: PurchaseDetail }) {
   const [reversing, setReversing] = useState<PurchaseReceipt | null>(null);
 
   return (
-    <SectionCard className="space-y-3"
-      aria-labelledby="purchase-receipts"
-     
-    >
-      <h2
-        id="purchase-receipts"
-        className="flex items-center gap-2 heading-card text-foreground"
-      >
+    <SectionCard className="space-y-3" aria-labelledby="purchase-receipts">
+      <h2 id="purchase-receipts" className="flex items-center gap-2 heading-card text-foreground">
         <PackageCheck className="size-5 text-argila" aria-hidden="true" />
         Recebimentos
       </h2>
@@ -326,14 +326,8 @@ function Invoices({ purchase }: { purchase: PurchaseDetail }) {
     },
   };
   return (
-    <SectionCard className="space-y-3"
-      aria-labelledby="purchase-invoices"
-     
-    >
-      <h2
-        id="purchase-invoices"
-        className="flex items-center gap-2 heading-card text-foreground"
-      >
+    <SectionCard className="space-y-3" aria-labelledby="purchase-invoices">
+      <h2 id="purchase-invoices" className="flex items-center gap-2 heading-card text-foreground">
         <Receipt className="size-5 text-argila" aria-hidden="true" />
         Faturas registradas
       </h2>

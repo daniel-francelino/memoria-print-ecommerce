@@ -39,6 +39,8 @@ const styleOf = (name: string): Style => {
 export function CustomerSourceBadge({ name }: { name: string }) {
   const { icon: Icon, tone } = styleOf(name);
   return (
-    <StatusBadge tone={tone} icon={Icon}>{name}</StatusBadge>
+    <StatusBadge tone={tone} icon={Icon}>
+      {name}
+    </StatusBadge>
   );
 }

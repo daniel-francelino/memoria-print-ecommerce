@@ -24,10 +24,12 @@ export function CollectBar({
   onDone: () => void;
 }) {
   return (
-    <SectionCard padding="xs" as="div" className="sticky bottom-4 z-20 mx-auto flex w-full max-w-3xl flex-wrap items-center justify-between gap-3 shadow-lg"
+    <SectionCard
+      padding="xs"
+      as="div"
+      className="sticky bottom-4 z-20 mx-auto flex w-full max-w-3xl flex-wrap items-center justify-between gap-3 shadow-lg"
       role="region"
       aria-label="Recolha para pasta virtual"
-     
     >
       <div className="min-w-0">
         <p className="flex items-center gap-2 text-sm font-medium text-foreground">

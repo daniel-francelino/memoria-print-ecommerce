@@ -27,7 +27,14 @@ import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { getCalendarEvents } from "@/lib/erp/calendar/calendar.functions";
-import { addDays, eachDay, periodTitle, rangeOf, shift, CalendarView } from "@/lib/erp/calendar/dates";
+import {
+  addDays,
+  eachDay,
+  periodTitle,
+  rangeOf,
+  shift,
+  CalendarView,
+} from "@/lib/erp/calendar/dates";
 import type { CalendarEvent } from "@/lib/erp/calendar/types";
 import { todayLisbon } from "@/lib/erp/reports/dates";
 import { EventStatus } from "@/lib/erp/calendar/types";

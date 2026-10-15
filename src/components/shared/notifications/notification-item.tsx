@@ -21,7 +21,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/shared/ui/dropdown-menu";
 import { formatWhen } from "@/lib/shared/notifications/format";
-import { isUnread, type NotificationItem, NotificationSeverity } from "@/lib/shared/notifications/types";
+import {
+  isUnread,
+  type NotificationItem,
+  NotificationSeverity,
+} from "@/lib/shared/notifications/types";
 import { cn } from "@/lib/shared/utils";
 import { LOCALE } from "@/lib/shared/format";
 

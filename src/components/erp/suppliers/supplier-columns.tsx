@@ -7,7 +7,11 @@ import { RecordCell } from "@/components/shared/admin/record-cell";
 import { SupplierKindBadge } from "@/components/erp/suppliers/supplier-kind-badge";
 import { Badge } from "@/components/shared/ui/badge";
 import { formatPhone } from "@/lib/shared/phone";
-import { supplierStatusLabels, type SupplierListItem, SupplierStatus } from "@/lib/erp/purchases/types";
+import {
+  supplierStatusLabels,
+  type SupplierListItem,
+  SupplierStatus,
+} from "@/lib/erp/purchases/types";
 import { ALL } from "@/lib/shared/enums";
 
 export const SUPPLIER_PAGE_SIZE = 10;

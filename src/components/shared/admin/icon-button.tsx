@@ -2,7 +2,12 @@ import type { ComponentProps } from "react";
 import type { LucideIcon } from "lucide-react";
 
 import { Button } from "@/components/shared/ui/button";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/shared/ui/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/shared/ui/tooltip";
 import { cn } from "@/lib/shared/utils";
 
 /** Icon-only button whose label shows in a tooltip and is read out as its accessible name. */

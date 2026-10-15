@@ -42,7 +42,9 @@ const statusStyles: Record<FairStatus, { icon: LucideIcon; tone: StatusTone }> =
 export function FairStatusBadge({ status }: { status: FairStatus }) {
   const { icon: Icon, tone } = statusStyles[status];
   return (
-    <StatusBadge tone={tone} icon={Icon}>{fairStatusLabels[status]}</StatusBadge>
+    <StatusBadge tone={tone} icon={Icon}>
+      {fairStatusLabels[status]}
+    </StatusBadge>
   );
 }
 
@@ -56,7 +58,9 @@ const kindStyles: Record<FairKind, { icon: LucideIcon; tone: StatusTone }> = {
 export function FairKindBadge({ kind }: { kind: FairKind }) {
   const { icon: Icon, tone } = kindStyles[kind];
   return (
-    <StatusBadge tone={tone} icon={Icon}>{fairKindLabels[kind]}</StatusBadge>
+    <StatusBadge tone={tone} icon={Icon}>
+      {fairKindLabels[kind]}
+    </StatusBadge>
   );
 }
 

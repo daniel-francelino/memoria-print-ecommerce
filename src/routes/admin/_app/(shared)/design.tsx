@@ -113,15 +113,7 @@ function resolved(name: string): [number, number, number] | null {
   return parseColor(value);
 }
 
-function Section({
-  title,
-  children,
-  note,
-}: {
-  title: string;
-  children: ReactNode;
-  note?: string;
-}) {
+function Section({ title, children, note }: { title: string; children: ReactNode; note?: string }) {
   return (
     <section className="space-y-3">
       <div className="flex items-center gap-2">
@@ -256,7 +248,9 @@ function DesignPage() {
           <p className="heading-section text-foreground">heading-section · Playfair Display</p>
           <p className="heading-card text-foreground">heading-card · Playfair Display</p>
           <p className="text-sm text-foreground">Texto corrente (DM Sans, text-sm).</p>
-          <p className="text-xs text-muted-foreground">Texto auxiliar (text-xs, muted-foreground).</p>
+          <p className="text-xs text-muted-foreground">
+            Texto auxiliar (text-xs, muted-foreground).
+          </p>
           <p className="text-2xs text-muted-foreground">Texto mínimo (text-2xs).</p>
           <p className="font-hand text-2xl text-terracota-escura">Nota manuscrita (Caveat)</p>
         </Card>
@@ -301,7 +295,9 @@ function DesignPage() {
           </Button>
         </div>
         <div className="rounded-2xl bg-areia p-6">
-          <p className="mb-3 text-xs text-muted-foreground">Botão do site público (siteButtonClass)</p>
+          <p className="mb-3 text-xs text-muted-foreground">
+            Botão do site público (siteButtonClass)
+          </p>
           <div className="flex flex-wrap items-center gap-3">
             <span className={siteButtonClass("sm", "inline-block")}>Pequeno</span>
             <span className={siteButtonClass("md", "inline-block")}>Médio</span>
@@ -310,7 +306,10 @@ function DesignPage() {
         </div>
       </Section>
 
-      <Section title="Selos de estado" note="Rótulo em texto principal; o sentido vai no ícone, na borda e no tom.">
+      <Section
+        title="Selos de estado"
+        note="Rótulo em texto principal; o sentido vai no ícone, na borda e no tom."
+      >
         <div className="flex flex-wrap items-center gap-2">
           {TONES.map((tone) => (
             <StatusBadge key={tone} tone={tone} icon={Inbox}>

@@ -7,9 +7,7 @@ import { formatMoney, formatNumber } from "@/lib/shared/format";
 import { SectionCard } from "@/components/shared/admin/section-card";
 
 export const percent = (value: number | null) =>
-  value === null
-    ? "—"
-    : `${formatNumber(value, 1)}%`;
+  value === null ? "—" : `${formatNumber(value, 1)}%`;
 
 /**
  * One indicator: icon, label, value and note. The definition sits in an info tooltip beside the label
@@ -56,8 +54,7 @@ export function Delta({ current, previous }: { current: number; previous: number
   return (
     <span>
       {sign}
-      {formatNumber(change, 1)}% em relação ao
-      período anterior ({formatMoney(previous)})
+      {formatNumber(change, 1)}% em relação ao período anterior ({formatMoney(previous)})
     </span>
   );
 }
@@ -96,10 +93,14 @@ export function ChartSkeleton() {
 /** Placeholder with the shape of a report table. */
 export function TableSkeleton({ rows = 5 }: { rows?: number }) {
   return (
-    <SectionCard padding="xs" as="div" className="space-y-2"
+    <SectionCard
+      padding="xs"
+      as="div"
+      className="space-y-2"
       role="status"
       aria-busy="true"
-      aria-label="Carregando">
+      aria-label="Carregando"
+    >
       <Skeleton className="h-5 w-full" />
       {Array.from({ length: rows }, (_, index) => (
         <Skeleton key={index} className="h-9 w-full" />

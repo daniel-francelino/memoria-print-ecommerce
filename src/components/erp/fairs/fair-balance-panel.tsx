@@ -1,5 +1,19 @@
 import { useQuery } from "@tanstack/react-query";
-import { CheckCheck, CircleCheck, ClipboardList, HandCoins, Hourglass, type LucideIcon, PackageMinus, Receipt, Scale, ShoppingBag, Sigma, Tent, TrendingUp } from "lucide-react";
+import {
+  CheckCheck,
+  CircleCheck,
+  ClipboardList,
+  HandCoins,
+  Hourglass,
+  type LucideIcon,
+  PackageMinus,
+  Receipt,
+  Scale,
+  ShoppingBag,
+  Sigma,
+  Tent,
+  TrendingUp,
+} from "lucide-react";
 import { EmptyState } from "@/components/shared/admin/empty-state";
 import { ListSkeleton } from "@/components/shared/admin/skeletons";
 import { BalancePendingBadge } from "@/components/erp/fairs/fair-status-badge";

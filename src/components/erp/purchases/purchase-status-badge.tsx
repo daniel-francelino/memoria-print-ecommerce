@@ -43,7 +43,9 @@ export function PurchaseStatusBadge({
   const { icon: Icon, tone } = styles[state];
   return (
     <span className="inline-flex flex-wrap items-center gap-1.5">
-      <StatusBadge tone={tone} icon={Icon}>{purchaseStateLabels[state]}</StatusBadge>
+      <StatusBadge tone={tone} icon={Icon}>
+        {purchaseStateLabels[state]}
+      </StatusBadge>
       {overdue ? (
         <Badge
           variant="outline"

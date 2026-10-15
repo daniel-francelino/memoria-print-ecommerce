@@ -1,9 +1,27 @@
-import { ArrowDown, ArrowUp, CircleAlert, Copy, Eye, EyeOff, GripVertical, Library, Link2Off, MoreHorizontal, Trash2 } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  CircleAlert,
+  Copy,
+  Eye,
+  EyeOff,
+  GripVertical,
+  Library,
+  Link2Off,
+  MoreHorizontal,
+  Trash2,
+} from "lucide-react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { componentIcon } from "@/components/cms/editor/component-icons";
 import { Button } from "@/components/shared/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/shared/ui/dropdown-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/shared/ui/dropdown-menu";
 import { can } from "@/lib/shared/auth/actions";
 import { componentDef } from "@/lib/shared/content/blocks";
 import type { PlacedBlock } from "@/lib/shared/content/types";

@@ -443,7 +443,12 @@ function CardPreview({
   const ctaHref = `https://wa.me/${settings.contacts.value.whatsapp}?text=${encodeURIComponent(message)}`;
 
   return (
-    <SectionCard title="Pré-visualização" icon={Eye} as="aside" className="h-fit space-y-3 lg:sticky lg:top-20">
+    <SectionCard
+      title="Pré-visualização"
+      icon={Eye}
+      as="aside"
+      className="h-fit space-y-3 lg:sticky lg:top-20"
+    >
       <div role="group" aria-label="Idioma da pré-visualização" className="flex flex-wrap gap-1">
         {active.map((item) => (
           <button

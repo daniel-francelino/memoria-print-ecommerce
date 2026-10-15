@@ -17,6 +17,8 @@ const styles: Record<Quality, { icon: LucideIcon; tone: StatusTone }> = {
 export function CostQualityBadge({ quality }: { quality: Quality }) {
   const { icon: Icon, tone } = styles[quality];
   return (
-    <StatusBadge tone={tone} icon={Icon}>{costQualityLabels[quality]}</StatusBadge>
+    <StatusBadge tone={tone} icon={Icon}>
+      {costQualityLabels[quality]}
+    </StatusBadge>
   );
 }

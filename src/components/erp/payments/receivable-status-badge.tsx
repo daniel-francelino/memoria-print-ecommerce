@@ -38,6 +38,8 @@ const styles: Record<ReceivableStatus, { icon: LucideIcon; tone: StatusTone }> =
 export function ReceivableStatusBadge({ status }: { status: ReceivableStatus }) {
   const { icon: Icon, tone } = styles[status];
   return (
-    <StatusBadge tone={tone} icon={Icon}>{receivableStatusLabels[status]}</StatusBadge>
+    <StatusBadge tone={tone} icon={Icon}>
+      {receivableStatusLabels[status]}
+    </StatusBadge>
   );
 }

@@ -3,10 +3,22 @@ import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { IconButton } from "@/components/shared/admin/icon-button";
 import { Button } from "@/components/shared/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/shared/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/shared/ui/dialog";
 import { useFileDrop } from "@/hooks/shared/media/use-file-drop";
 import { usePortalReferenceUpload } from "@/hooks/erp/orders/use-portal-reference-upload";
-import { MAX_DOCUMENT_BYTES, MAX_FILE_BYTES, MEDIA_MIME_TYPES, formatBytes } from "@/lib/shared/media/limits";
+import {
+  MAX_DOCUMENT_BYTES,
+  MAX_FILE_BYTES,
+  MEDIA_MIME_TYPES,
+  formatBytes,
+} from "@/lib/shared/media/limits";
 import { PORTAL_MAX_FILES_PER_SEND } from "@/lib/erp/orders/portal-references-types";
 
 export function UploadDialog({

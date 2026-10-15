@@ -115,9 +115,11 @@ export function BlockError({
   retrying?: boolean;
 }) {
   return (
-    <SectionCard padding="sm" as="div" className="flex flex-wrap items-center justify-between gap-3 text-sm"
+    <SectionCard
+      padding="sm"
+      as="div"
+      className="flex flex-wrap items-center justify-between gap-3 text-sm"
       role="alert"
-     
     >
       <span className="text-foreground">{message}</span>
       <Button type="button" variant="outline" size="sm" disabled={retrying} onClick={onRetry}>

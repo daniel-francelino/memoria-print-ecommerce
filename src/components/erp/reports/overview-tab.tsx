@@ -200,10 +200,7 @@ export function OverviewTab({ filters }: { filters: ReportFilters }) {
 
       {profit ? (
         <section aria-labelledby="rep-profit" className="space-y-3">
-          <h2
-            id="rep-profit"
-            className="flex items-center gap-2 heading-card text-foreground"
-          >
+          <h2 id="rep-profit" className="flex items-center gap-2 heading-card text-foreground">
             <Calculator className="size-5 text-muted-foreground" aria-hidden="true" />
             Custos e resultado
           </h2>
@@ -264,10 +261,7 @@ export function OverviewTab({ filters }: { filters: ReportFilters }) {
 
       {o.balances || o.cash ? (
         <section aria-labelledby="rep-money" className="space-y-3">
-          <h2
-            id="rep-money"
-            className="flex items-center gap-2 heading-card text-foreground"
-          >
+          <h2 id="rep-money" className="flex items-center gap-2 heading-card text-foreground">
             <Wallet className="size-5 text-muted-foreground" aria-hidden="true" />
             Dinheiro
           </h2>
@@ -312,10 +306,7 @@ export function OverviewTab({ filters }: { filters: ReportFilters }) {
 
       {o.openOrders ? (
         <section aria-labelledby="rep-open" className="space-y-3">
-          <h2
-            id="rep-open"
-            className="flex items-center gap-2 heading-card text-foreground"
-          >
+          <h2 id="rep-open" className="flex items-center gap-2 heading-card text-foreground">
             <ListChecks className="size-5 text-muted-foreground" aria-hidden="true" />
             Trabalho em andamento
           </h2>

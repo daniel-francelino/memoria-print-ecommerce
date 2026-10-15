@@ -87,8 +87,16 @@ function ConfirmedExpense({ expense }: { expense: ExpenseDetail }) {
       <SectionCard className="space-y-3 text-sm">
         <dl className="grid gap-3 sm:grid-cols-3">
           <DetailRow layout="stacked" label="Valor" value={formatMoney(expense.amountCents)} />
-          <DetailRow layout="stacked" label="Pago ao fornecedor" value={formatMoney(expense.paidCents)} />
-          <DetailRow layout="stacked" label="Liquidação" value={settlementLabels[expense.settlement]} />
+          <DetailRow
+            layout="stacked"
+            label="Pago ao fornecedor"
+            value={formatMoney(expense.paidCents)}
+          />
+          <DetailRow
+            layout="stacked"
+            label="Liquidação"
+            value={settlementLabels[expense.settlement]}
+          />
           <DetailRow layout="stacked" label="Categoria" value={expense.categoryName ?? "—"} />
           <DetailRow layout="stacked" label="Fornecedor" value={expense.supplier ?? "—"} />
           <DetailRow layout="stacked" label="Referência" value={expense.reference ?? "—"} />
@@ -141,4 +149,3 @@ function ConfirmedExpense({ expense }: { expense: ExpenseDetail }) {
     </>
   );
 }
-

@@ -23,7 +23,10 @@ import {
 import { Textarea } from "@/components/shared/ui/textarea";
 import { useFormSubmit } from "@/hooks/shared/use-form-submit";
 import { createVirtualFolder, updateVirtualFolder } from "@/lib/shared/media/sharing.functions";
-import { createVirtualFolderSchema, updateVirtualFolderSchema } from "@/lib/shared/media/sharing-schemas";
+import {
+  createVirtualFolderSchema,
+  updateVirtualFolderSchema,
+} from "@/lib/shared/media/sharing-schemas";
 import { EXPIRY_CHOICES, expiryFields, type VirtualFolder } from "@/lib/shared/media/sharing-types";
 
 export type VirtualFolderDialogState =

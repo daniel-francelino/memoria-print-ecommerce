@@ -10,7 +10,13 @@ const SOCIAL_FIELDS = [
   { key: "tiktok", label: "TikTok", placeholder: "https://www.tiktok.com/@…" },
 ] as const;
 
-export function SocialForm({ record, canEdit }: { record: SettingRecord<"social">; canEdit: boolean }) {
+export function SocialForm({
+  record,
+  canEdit,
+}: {
+  record: SettingRecord<"social">;
+  canEdit: boolean;
+}) {
   const form = useSettingForm(record);
   const disabled = !canEdit || form.busy;
   return (

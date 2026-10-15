@@ -138,9 +138,11 @@ function PublicationsPage() {
             {data.rows.map((release) => {
               const current = release.id === currentId;
               return (
-                <SectionCard padding="sm" as="li" className="flex flex-wrap items-start justify-between gap-3"
+                <SectionCard
+                  padding="sm"
+                  as="li"
+                  className="flex flex-wrap items-start justify-between gap-3"
                   key={release.id}
-                 
                 >
                   <div className="min-w-0 flex-1 basis-64 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">

@@ -11,7 +11,11 @@ import { PageHeader } from "@/components/shared/admin/page-header";
 import { PaginationBar } from "@/components/shared/admin/pagination-bar";
 import { ListSkeleton } from "@/components/shared/admin/skeletons";
 import { PublishButton } from "@/components/cms/publishing/publish-dialog";
-import { SortableList, useOptimisticOrder, useSortableOrder } from "@/components/cms/editor/sortable-list";
+import {
+  SortableList,
+  useOptimisticOrder,
+  useSortableOrder,
+} from "@/components/cms/editor/sortable-list";
 import {
   AccentDot,
   ListingStatus,

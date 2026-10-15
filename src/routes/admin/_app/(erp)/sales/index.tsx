@@ -9,7 +9,11 @@ import { ListHeaderActions } from "@/components/shared/admin/list-header-actions
 import { ListToolbar } from "@/components/shared/admin/list-content";
 import { PageHeader } from "@/components/shared/admin/page-header";
 import { SearchableEmptyState } from "@/components/shared/admin/searchable-empty-state";
-import { SaleReturnDialog, SaleVoidDialog, type SaleRef } from "@/components/erp/sales/sale-dialogs";
+import {
+  SaleReturnDialog,
+  SaleVoidDialog,
+  type SaleRef,
+} from "@/components/erp/sales/sale-dialogs";
 import {
   SALE_PAGE_SIZE,
   saleColumns,

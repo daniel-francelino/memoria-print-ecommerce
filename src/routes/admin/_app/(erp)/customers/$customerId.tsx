@@ -100,10 +100,7 @@ function Section({
   children: ReactNode;
 }) {
   return (
-    <SectionCard className="space-y-3"
-      aria-labelledby={id}
-     
-    >
+    <SectionCard className="space-y-3" aria-labelledby={id}>
       <h2 id={id} className="flex items-center gap-2 heading-card text-foreground">
         <Icon className="size-5 text-argila" aria-hidden="true" />
         {title}

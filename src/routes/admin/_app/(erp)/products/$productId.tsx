@@ -94,10 +94,7 @@ function ProductPage() {
       ) : null}
 
       {warnings.length > 0 ? (
-        <SectionCard padding="sm" as="div" className="space-y-1 text-sm"
-          role="status"
-         
-        >
+        <SectionCard padding="sm" as="div" className="space-y-1 text-sm" role="status">
           <p className="font-medium text-foreground">Atenção</p>
           {warnings.map((warning) => (
             <p key={warning} className="text-muted-foreground">

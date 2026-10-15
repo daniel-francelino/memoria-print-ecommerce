@@ -25,6 +25,8 @@ const styles: Record<ShareState, { icon: LucideIcon; tone: StatusTone }> = {
 export function ShareStatusBadge({ state }: { state: ShareState }) {
   const { icon: Icon, tone } = styles[state];
   return (
-    <StatusBadge tone={tone} icon={Icon}>{shareStateLabels[state]}</StatusBadge>
+    <StatusBadge tone={tone} icon={Icon}>
+      {shareStateLabels[state]}
+    </StatusBadge>
   );
 }

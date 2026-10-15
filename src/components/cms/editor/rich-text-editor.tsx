@@ -8,7 +8,14 @@ import StarterKit from "@tiptap/starter-kit";
 import { Link2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/shared/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/shared/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/shared/ui/dialog";
 import { Input } from "@/components/shared/ui/input";
 import { MediaPicker } from "@/components/shared/media/media-picker";
 import { can } from "@/lib/shared/auth/actions";
@@ -338,4 +345,3 @@ export function RichTextEditor({
     </div>
   );
 }
-

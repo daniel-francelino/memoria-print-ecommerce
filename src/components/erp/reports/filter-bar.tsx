@@ -49,10 +49,7 @@ export function ReportFilterBar({
   const set = (patch: Partial<FilterState>) => onChange({ ...value, ...patch });
 
   return (
-    <SectionCard padding="sm" className="space-y-3"
-      aria-label="Filtros"
-     
-    >
+    <SectionCard padding="sm" className="space-y-3" aria-label="Filtros">
       <div className="flex flex-wrap gap-2">
         {presets.map((preset) => (
           <Button

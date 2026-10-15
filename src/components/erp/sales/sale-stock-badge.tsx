@@ -20,10 +20,8 @@ const levelOf = (available: number): { icon: LucideIcon; tone: StatusTone } => {
       icon: PackageX,
       tone: "negative",
     };
-  if (available <= LOW)
-    return { icon: TriangleAlert, tone: "warning" };
-  if (available <= ENOUGH)
-    return { icon: Package, tone: "info" };
+  if (available <= LOW) return { icon: TriangleAlert, tone: "warning" };
+  if (available <= ENOUGH) return { icon: Package, tone: "info" };
   return { icon: CircleCheck, tone: "success" };
 };
 

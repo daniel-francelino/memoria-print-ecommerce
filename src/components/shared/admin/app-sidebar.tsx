@@ -4,7 +4,11 @@ import { motion, useReducedMotion } from "motion/react";
 import type { CSSProperties } from "react";
 
 import logoMemoria from "@/assets/shared/logo-memoria-transparent.png";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/shared/ui/collapsible";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/shared/ui/collapsible";
 import {
   DropdownMenu,
   DropdownMenuContent,

@@ -33,7 +33,11 @@ import {
   type Settlement,
   ExpenseStatus,
 } from "@/lib/erp/costs/types";
-import { expenseFocusLabels, expenseFocusSchema, type ExpenseFocus } from "@/lib/erp/dashboard/focus";
+import {
+  expenseFocusLabels,
+  expenseFocusSchema,
+  type ExpenseFocus,
+} from "@/lib/erp/dashboard/focus";
 import { listTableProps, rowActionsFor } from "@/lib/shared/list-table";
 
 export const Route = createFileRoute("/admin/_app/(erp)/expenses/")({

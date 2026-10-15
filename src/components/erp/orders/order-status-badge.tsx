@@ -39,6 +39,8 @@ const styles: Record<OrderStatus, { icon: LucideIcon; tone: StatusTone }> = {
 export function OrderStatusBadge({ status }: { status: OrderStatus }) {
   const { icon: Icon, tone } = styles[status];
   return (
-    <StatusBadge tone={tone} icon={Icon}>{orderStatusLabels[status]}</StatusBadge>
+    <StatusBadge tone={tone} icon={Icon}>
+      {orderStatusLabels[status]}
+    </StatusBadge>
   );
 }

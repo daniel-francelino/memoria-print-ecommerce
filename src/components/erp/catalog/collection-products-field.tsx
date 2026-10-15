@@ -43,10 +43,13 @@ export function CollectionProductsField({
     <section aria-labelledby="collection-products" className="space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 id="collection-products" className="flex items-center gap-2 heading-card text-foreground">
-<Package className="size-5 text-muted-foreground" aria-hidden="true" />
-Produtos da coleção
-</h2>
+          <h2
+            id="collection-products"
+            className="flex items-center gap-2 heading-card text-foreground"
+          >
+            <Package className="size-5 text-muted-foreground" aria-hidden="true" />
+            Produtos da coleção
+          </h2>
           <p className="text-sm text-muted-foreground">
             Cada produto pertence a, no máximo, uma coleção.
           </p>

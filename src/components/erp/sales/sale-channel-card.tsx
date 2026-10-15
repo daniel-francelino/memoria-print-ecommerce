@@ -18,8 +18,7 @@ export function SaleChannelCard({
 }) {
   if (fairContext) {
     return (
-      <SectionCard padding="sm" as="p" className="text-sm text-foreground"
-        role="status">
+      <SectionCard padding="sm" as="p" className="text-sm text-foreground" role="status">
         Venda na feira <strong>{fairContext.name}</strong>. Só se vende o que está na banca; para
         mais estoque registre um reforço na ficha da feira.
       </SectionCard>

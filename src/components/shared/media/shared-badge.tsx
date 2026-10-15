@@ -1,7 +1,12 @@
 import { Link2 } from "lucide-react";
 
 import { Badge } from "@/components/shared/ui/badge";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/shared/ui/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/shared/ui/tooltip";
 import { formatDateTime } from "@/lib/shared/format";
 import { cn } from "@/lib/shared/utils";
 
