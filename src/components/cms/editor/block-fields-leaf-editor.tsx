@@ -6,7 +6,7 @@ import type { Link } from "@/lib/shared/content/link";
 import { type Language } from "@/lib/shared/content/types";
 import { ImagePickField } from "@/components/cms/media/image-pick-field";
 import { LinkPicker } from "@/components/cms/menus/link-picker";
-import { BlockPictures, Text, urlOf } from "./block-fields-shared";
+import { type BlockPictures, Text, urlOf } from "./block-fields-shared";
 import { MenuSelect } from "./block-fields-menu-select";
 
 /** One simple field (a text, a link, an image, a switch, a choice or a menu) inside a group or an item. */

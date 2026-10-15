@@ -3,7 +3,7 @@ import type { Link } from "@/lib/shared/content/link";
 import type { Accent } from "@/lib/shared/content/types";
 import { cn } from "@/lib/shared/utils";
 import { useRender } from "./context";
-import { Heading, Localized, Picture, str } from "./generic-shared";
+import { Heading, type Localized, Picture, str } from "./generic-shared";
 
 const EDGE: Record<Accent, string> = {
   terracota: "border-terracota",

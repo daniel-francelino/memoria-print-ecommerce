@@ -78,7 +78,8 @@ const asUnknownAs = {
     "Do not cast through `unknown`: type the source or validate the value with zod (parseOutput).",
 };
 const legacyAsUnknownAs = [
-  "src/components/erp/catalog/category-attributes-field.tsx",
+  "src/components/erp/catalog/category-attributes-field-attribute-card.tsx",
+  "src/components/erp/catalog/category-attributes-field-option-row.tsx",
   "src/components/pdv/sell/pos-scanner.tsx",
   "src/components/site/render/blocks.tsx",
   "src/lib/cms/publishing/render.functions.ts",
@@ -178,18 +179,21 @@ export default tseslint.config(
     ignores: [...colourExempt, ...legacyTsx, ...legacyRawCard],
     rules: { "no-restricted-syntax": ["error", ...colourSelectors, asUnknownAs, ...rawCard] },
   },
-  {
-    files: onlyIn(legacyTsx, legacyRawCard),
-    rules: { "no-restricted-syntax": ["error", ...colourSelectors, ...rawCard] },
-  },
-  {
-    files: onlyIn(legacyRawCard, legacyTsx),
-    rules: { "no-restricted-syntax": ["error", ...colourSelectors, asUnknownAs] },
-  },
-  {
-    files: inBoth(legacyTsx, legacyRawCard),
-    rules: { "no-restricted-syntax": ["error", ...colourSelectors] },
-  },
+  // (files can be empty when no legacy file is left for a rule: ESLint refuses an empty list)
+  ...[
+    {
+      files: onlyIn(legacyTsx, legacyRawCard),
+      rules: { "no-restricted-syntax": ["error", ...colourSelectors, ...rawCard] },
+    },
+    {
+      files: onlyIn(legacyRawCard, legacyTsx),
+      rules: { "no-restricted-syntax": ["error", ...colourSelectors, asUnknownAs] },
+    },
+    {
+      files: inBoth(legacyTsx, legacyRawCard),
+      rules: { "no-restricted-syntax": ["error", ...colourSelectors] },
+    },
+  ].filter((block) => block.files.length > 0),
   {
     files: colourExempt,
     rules: { "no-restricted-syntax": ["error", asUnknownAs] },

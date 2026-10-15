@@ -1,5 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
-import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, CornerDownRight, Eye, EyeOff, ListTree, Plus, Trash2, Undo2 } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  ChevronDown,
+  ChevronRight,
+  CornerDownRight,
+  Eye,
+  EyeOff,
+  ListTree,
+  Plus,
+  Trash2,
+  Undo2,
+} from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 import { TextField } from "@/components/shared/admin/form-fields";
 import { LinkPicker, describeLink, useLinkTargets } from "@/components/cms/menus/link-picker";
@@ -15,7 +27,7 @@ import type { RenderModel } from "@/lib/shared/content/render-model";
 import { getRenderModel } from "@/lib/cms/publishing/render.functions";
 import { emptyTranslatable, type SiteMenu } from "@/lib/shared/content/types";
 import { cn } from "@/lib/shared/utils";
-import { Item, Value, formSchema } from "@/components/cms/menus/menu-form-shared";
+import { type Item, type Value, formSchema } from "@/components/cms/menus/menu-form-shared";
 import { ChildList } from "@/components/cms/menus/menu-child-list";
 
 // A menu is stored flat (children right after their parent); these work on it as a tree.

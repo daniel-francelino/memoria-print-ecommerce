@@ -3,7 +3,7 @@ import { Label } from "@/components/shared/ui/label";
 import { type FieldDef } from "@/lib/shared/content/blocks";
 import { type Language } from "@/lib/shared/content/types";
 import { ProductsEditor } from "@/components/cms/showcase/products-field";
-import { BlockPictures, Content, Text } from "./block-fields-shared";
+import { type BlockPictures, type Content, Text } from "./block-fields-shared";
 import { GalleryEditor } from "./block-fields-gallery-editor";
 import { ItemsEditor } from "./block-fields-items-editor";
 import { LeafEditor } from "./block-fields-leaf-editor";

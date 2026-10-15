@@ -1,7 +1,7 @@
 import { DoodleDots, DoodleWave } from "@/components/site/print/doodles";
 import type { Accent } from "@/lib/shared/content/types";
 import { cn } from "@/lib/shared/utils";
-import { Localized, str } from "./generic-shared";
+import { type Localized, str } from "./generic-shared";
 
 const DOODLE: Record<Accent, string> = {
   terracota: "text-terracota",

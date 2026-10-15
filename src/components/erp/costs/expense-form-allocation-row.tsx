@@ -3,13 +3,24 @@ import { useState } from "react";
 import { Button } from "@/components/shared/ui/button";
 import { Input } from "@/components/shared/ui/input";
 import { Label } from "@/components/shared/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/shared/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/shared/ui/select";
 import { useDebouncedValue } from "@/hooks/shared/use-debounced-value";
 import { searchOrdersForCosts } from "@/lib/erp/costs/costs.functions";
 import { listFairOptions } from "@/lib/erp/fairs/fairs.functions";
 import { fairTitle } from "@/lib/erp/fairs/types";
-import { costComponentLabels, expenseNatureLabels, type CostComponent, ExpenseNature } from "@/lib/erp/costs/types";
-import { AllocationDraft, NONE } from "./expense-form-shared";
+import {
+  costComponentLabels,
+  expenseNatureLabels,
+  type CostComponent,
+  ExpenseNature,
+} from "@/lib/erp/costs/types";
+import { type AllocationDraft, NONE } from "./expense-form-shared";
 
 export function AllocationRow({
   item,

@@ -1,5 +1,5 @@
 import { FadeIn } from "@/components/site/motion/fade-in";
-import { Heading, Localized, str } from "./generic-shared";
+import { Heading, type Localized, str } from "./generic-shared";
 
 export function Faq({ t }: { t: Localized }) {
   const items = (t["items"] as { question: string; answer: string }[] | undefined) ?? [];

@@ -4,7 +4,7 @@ import type { Link } from "@/lib/shared/content/link";
 import type { Accent } from "@/lib/shared/content/types";
 import { cn } from "@/lib/shared/utils";
 import { useRender } from "./context";
-import { Localized, str } from "./generic-shared";
+import { type Localized, str } from "./generic-shared";
 
 /** What a colour of the palette is used for on a filled panel: the panel, its text and its button. */
 const PANEL: Record<Accent, { panel: string; button: string; doodle: string }> = {

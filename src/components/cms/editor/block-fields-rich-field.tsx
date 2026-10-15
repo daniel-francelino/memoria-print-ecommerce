@@ -3,7 +3,7 @@ import { emptyRich, type RichDoc, type RichTranslatable } from "@/lib/shared/con
 import { type Language } from "@/lib/shared/content/types";
 import { useLanguageScope } from "./language-scope";
 import { RichTextEditor } from "./rich-text-editor";
-import { BlockPictures } from "./block-fields-shared";
+import { type BlockPictures } from "./block-fields-shared";
 
 /** Formatted text: one editor for the language being edited. */
 export function RichField({

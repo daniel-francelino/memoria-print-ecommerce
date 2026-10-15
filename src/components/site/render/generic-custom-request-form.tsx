@@ -7,7 +7,7 @@ import type { Language } from "@/lib/shared/content/types";
 import { cn } from "@/lib/shared/utils";
 import { useRender } from "./context";
 import { siteButtonClass } from "@/components/site/layout/site-button";
-import { Heading, Localized, str } from "./generic-shared";
+import { Heading, type Localized, str } from "./generic-shared";
 
 const FORM_TEXTS: Record<
   Language,

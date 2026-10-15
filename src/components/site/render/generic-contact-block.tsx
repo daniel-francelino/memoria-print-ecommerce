@@ -2,7 +2,7 @@ import { Instagram, Mail } from "lucide-react";
 import { WhatsAppIcon } from "@/components/shared/icons/whatsapp-icon";
 import { FadeIn } from "@/components/site/motion/fade-in";
 import { useRender } from "./context";
-import { Heading, Localized, str } from "./generic-shared";
+import { Heading, type Localized, str } from "./generic-shared";
 
 export function ContactBlock({ t }: { t: Localized }) {
   const { site } = useRender();

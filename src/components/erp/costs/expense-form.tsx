@@ -8,16 +8,26 @@ import { MoneyField } from "@/components/shared/admin/form-fields";
 import { DatePickerField } from "@/components/shared/ui/date-picker-field";
 import { Button } from "@/components/shared/ui/button";
 import { Label } from "@/components/shared/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/shared/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/shared/ui/select";
 import { useDebouncedValue } from "@/hooks/shared/use-debounced-value";
 import { useFormSubmit } from "@/hooks/shared/use-form-submit";
 import { bypassUnsavedGuard, useUnsavedChanges } from "@/hooks/shared/use-unsaved-changes";
 import { centsToEurosInput, formatMoney, parseEurosToCents } from "@/lib/shared/format";
-import { findExpenseDuplicates, listExpenseCategories, saveExpense } from "@/lib/erp/costs/costs.functions";
+import {
+  findExpenseDuplicates,
+  listExpenseCategories,
+  saveExpense,
+} from "@/lib/erp/costs/costs.functions";
 import { saveExpenseSchema } from "@/lib/erp/costs/schemas";
 import { todayLisbon } from "@/lib/erp/reports/dates";
-import { expenseNatureLabels, type ExpenseDetail, ExpenseNature } from "@/lib/erp/costs/types";
-import { AllocationDraft, NONE } from "./expense-form-shared";
+import { expenseNatureLabels, type ExpenseDetail, type ExpenseNature } from "@/lib/erp/costs/types";
+import { type AllocationDraft, NONE } from "./expense-form-shared";
 import { AllocationRow } from "./expense-form-allocation-row";
 import { SectionCard } from "@/components/shared/admin/section-card";
 
@@ -142,12 +152,7 @@ export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
   const disabled = form.busy;
 
   return (
-    <SectionCard as="form" className="space-y-5"
-      ref={form.formRef}
-      onSubmit={onSubmit}
-      noValidate
-     
-    >
+    <SectionCard as="form" className="space-y-5" ref={form.formRef} onSubmit={onSubmit} noValidate>
       <fieldset disabled={disabled} className="space-y-4">
         <Field
           id="expense-description"
@@ -336,4 +341,3 @@ export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
     </SectionCard>
   );
 }
-

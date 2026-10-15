@@ -1,7 +1,7 @@
 import { FadeIn } from "@/components/site/motion/fade-in";
 import type { Language, PublishedFair } from "@/lib/shared/content/types";
 import { useRender } from "./context";
-import { Heading, Localized, str } from "./generic-shared";
+import { Heading, type Localized, str } from "./generic-shared";
 
 /** Days of an edition, in the visitor's language: «12–14 de dezembro de 2026». */
 const fairDates = (fair: PublishedFair, language: Language) => {

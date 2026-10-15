@@ -1,6 +1,6 @@
 import { History } from "lucide-react";
 import { formatDateTime } from "@/lib/shared/format";
-import { orderStatusLabels, type OrderDetail, OrderStatus } from "@/lib/erp/orders/types";
+import { orderStatusLabels, type OrderDetail, type OrderStatus } from "@/lib/erp/orders/types";
 import { SectionCard } from "@/components/shared/admin/section-card";
 import { PanelTitle } from "./order-panels-shared";
 

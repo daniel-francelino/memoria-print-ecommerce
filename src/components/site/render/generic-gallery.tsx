@@ -1,6 +1,6 @@
 import { FadeIn } from "@/components/site/motion/fade-in";
 import { useRender } from "./context";
-import { Heading, Localized, Picture, str } from "./generic-shared";
+import { Heading, type Localized, Picture, str } from "./generic-shared";
 
 export function Gallery({ t }: { t: Localized }) {
   const { pictureOf } = useRender();

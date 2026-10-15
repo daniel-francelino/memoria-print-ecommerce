@@ -3,7 +3,7 @@ import { type ImageRef, type SlotsField } from "@/lib/shared/content/blocks";
 import { type Language, type Translatable } from "@/lib/shared/content/types";
 import { ImagePickField } from "@/components/cms/media/image-pick-field";
 import { RowActions, SortableList, SortableRow, useSortableOrder } from "./sortable-list";
-import { BlockPictures, Text, urlOf } from "./block-fields-shared";
+import { type BlockPictures, Text, urlOf } from "./block-fields-shared";
 
 export function SlotsEditor({
   field,
