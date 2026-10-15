@@ -40,7 +40,7 @@ Hoje o CMS edita **textos de um site que já está desenhado em código**. A pes
 3. **Marca como barreira, não como opção** ([AGENTS.md](../AGENTS.md)). Os componentes aceitam *escolhas por nome* (fundo `areia` / `areia-clara`, espaçamento `s/m/l`, destaque `terracota` / `azul` / `cacto` / `amarelo` / `argila`), nunca cores livres, gradientes ou tipos de letra. Os textos continuam a avisar quando fogem ao tom de voz.
 4. **Referências, não cópias.** Páginas, menus, layouts, coleções e blocos partilhados são referenciados por **id**; o texto do link e o endereço são resolvidos **ao publicar**. Renomear a página «Sobre» não parte nenhum link.
 5. **Nada sai sem «Publicar».** Mantém-se o modelo de cópia de trabalho + versões imutáveis, agora com menus, layouts e blocos partilhados no instantâneo. Os estados são os quatro de [Auditoria §5](site-ux-audit.md): *Fora*, *Entra na próxima publicação*, *No ar*, *Sai na próxima publicação*.
-6. **Falha segura.** Sem versão publicada, ou com um componente desconhecido, o site mostra o conteúdo estático/omite o bloco; nunca fica vazio nem quebra a página.
+6. **Falha segura.** Com um componente desconhecido o site omite o bloco e não quebra a página; sem versão publicada responde 503 («em preparação») e, se a leitura falhar, serve a última versão boa. Não há conteúdo estático ([Site sem fallback estático](site-sem-fallback-estatico.md)).
 7. **Evolução compatível.** Cada componente tem `schemaVersion`; mudar os campos exige uma função de migração do conteúdo. Versões publicadas antigas continuam legíveis (o instantâneo guarda o seu próprio formato).
 8. **Poucos conceitos, bem nomeados.** Não há editor visual livre, nem HTML solto, nem CSS por bloco. O CMS é **estruturado**.
 
@@ -471,7 +471,7 @@ Cada fase deixa o CMS utilizável e o site atual intacto.
 
 **Fase 6 · Integração com o site público** *(depois de o CMS estar fechado)*
 - Rotas dinâmicas, SEO, sitemap, redirects, idiomas na URL, cache por versão.
-- ✅ O site público é gerado só da versão publicada; sem versão, o conteúdo estático continua; Lighthouse/CLS não pioram.
+- ✅ O site público é gerado só da versão publicada; sem versão, responde 503; Lighthouse/CLS não pioram.
 
 ## 13. Fora de âmbito (por agora)
 
@@ -546,6 +546,8 @@ As fases 0 a 6 foram implementadas no código (a 6 em 13 de outubro de 2026, a p
 - Dependências: `package.json` foi atualizado com o Tiptap, mas o `bun.lock` não; correr `bun install`.
 
 **Fase 6 · Integração com o site público (implementada)**
+
+> **Atualização de 15 de outubro de 2026:** o fallback para o conteúdo do código foi removido (sem versão publicada o site responde 503; `/catalog` já não tem rota própria; as imagens e os dados do código foram apagados). Onde as linhas abaixo e as «Pendentes» falam em conteúdo ou imagens «do código», vale [Site sem fallback estático](site-sem-fallback-estatico.md).
 
 - **Resolvedor** (`src/lib/shared/content/public-page.ts`, puro): endereço → página da versão publicada, ou redirecionamento, ou «não encontrado». Trata o prefixo de idioma (`/en/…`; o idioma por omissão não tem prefixo e `/pt/…` redireciona para o endereço sem prefixo), o endereço de outro idioma sob o prefixo errado (301 para o certo), os redirecionamentos da versão e o antigo `/catalog` quando a página do catálogo mudou de endereço. Monta também o `<head>` (título, descrição, imagem, canonical, `hreflang`, `noindex`).
 - **Servidor** (`getPublicPage` em `public.functions.ts`): lê `site_published_content` com a chave pública e guarda a versão **10 segundos** em memória, partilhada pelos pedidos que chegam entretanto; uma publicação nova aparece em até 10 s. Sem versão publicada devolve `static`.

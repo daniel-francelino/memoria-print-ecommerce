@@ -31,7 +31,7 @@ export type LanguagesSettings = {
 export type SeoSettings = {
   title: Translatable;
   description: Translatable;
-  /** Picture shown when a page is shared (Open Graph); null = the one in the code. */
+  /** Picture shown when a page is shared (Open Graph); null = none. */
   ogImage: { versionId: string } | null;
 };
 

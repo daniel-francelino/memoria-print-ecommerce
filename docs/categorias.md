@@ -86,7 +86,7 @@ Rotas propostas: `/admin/categories`, `/admin/categories/new` e `/admin/categori
 - Produtos só aceitam categorias **ativas** ao serem criados; um produto existente mantém a sua categoria mesmo que esta seja inativada.
 - Inativar ou renomear uma opção **não recalcula** a assinatura canónica das variações já existentes ([Variações](variacoes.md)).
 - Em [Stock](stock.md), a categoria de produto serve de filtro; este módulo não guarda quantidades.
-- O catálogo público atual usa dados estáticos; configurar categorias aqui não altera o site.
+- O catálogo público lê a vitrine publicada; configurar categorias aqui só altera o site se a vitrine for publicada.
 
 ## Modelo de dados proposto
 

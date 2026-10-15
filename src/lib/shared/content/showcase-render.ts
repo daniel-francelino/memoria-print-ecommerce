@@ -14,8 +14,8 @@ const filled = (text: Translatable): Record<Language, string> => ({
 /**
  * The showcase of the site as the catalogue and the collections draw it (the shape of the
  * collections that used to live in the code). A print whose image has no address yet is left out,
- * and so is a collection left without prints. Null when the showcase is empty, so the caller keeps
- * the prints of the code until the ERP has something on the site.
+ * and so is a collection left without prints. Null when the showcase is empty: the
+ * callers then draw no prints until the ERP has something on the site.
  */
 export function showcaseCollections(site: RenderSite): Collection[] | null {
   const out = site.showcase.collections.flatMap((collection) => {

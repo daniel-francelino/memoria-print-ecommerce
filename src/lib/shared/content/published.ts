@@ -33,7 +33,7 @@ const publishedSchema = z.object({
 
 /**
  * Checks and reads a release as stored (`{number, publishedAt, content}`). Null when it does not
- * have the expected shape: callers then keep the static content.
+ * have the expected shape: callers then treat it as «nothing to serve».
  */
 export function parsePublishedSite(data: unknown): PublishedSite | null {
   const parsed = publishedSchema.safeParse(data);

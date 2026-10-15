@@ -28,7 +28,7 @@ Especificação funcional proposta para uma loja que começa com prints e pode a
 
 O [MVP do backoffice](mvp-backoffice.md) continua a definir o âmbito geral. Para estes módulos, esta proposta amplia o modelo inicial: produto deixa de significar apenas print; tamanho e acabamento passam a ser atributos configuráveis, definidos em Categorias; as variações, com SKU e preço, têm módulo próprio; stock de produto acabado deixa de estar limitado a prints. A gestão de novas categorias entra no módulo Categorias, sem depender do futuro catálogo especializado de itens.
 
-O catálogo público atual usa dados estáticos em `src/data/collections/`. Existe uma migração local de catálogo em preparação (`20261005000300_catalog.sql`) e implementação em curso; isso não comprova aplicação no Supabase nem conclusão dos módulos. Confirmar a sincronização das ações, migrações e rotas em cada entrega. Estado observado e limites de validação em [Documentação](README.md); inconsistências e lacunas em [Revisão da documentação](revisao-documentacao.md).
+O catálogo público lê a vitrine publicada no CMS (já não há dados estáticos no código). Existe uma migração local de catálogo em preparação (`20261005000300_catalog.sql`) e implementação em curso; isso não comprova aplicação no Supabase nem conclusão dos módulos. Confirmar a sincronização das ações, migrações e rotas em cada entrega. Estado observado e limites de validação em [Documentação](README.md); inconsistências e lacunas em [Revisão da documentação](revisao-documentacao.md).
 
 ## Convenções partilhadas
 

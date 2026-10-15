@@ -25,7 +25,7 @@ Começar por [Módulos de gestão](modulos.md), que liga todas as especificaçõ
 - Existe uma migração local de catálogo, `20261005000300_catalog.sql`, com categorias, coleções, produtos e variações. A sua existência não prova aplicação, cobertura integral da especificação ou conclusão da interface.
 - O catálogo está a ser desenvolvido em paralelo com esta revisão: já se observam `categories.*`, `collections.*` e `variants.*` em `src/lib/shared/auth/actions.ts`, funções em `src/lib/erp/catalog/` e novas rotas em criação. Não foi validada a conclusão dessa integração nem a correspondência de todas as regras SQL com a especificação.
 - Os restantes módulos comerciais e a Biblioteca multimédia são especificações; não considerar disponíveis operações só porque as permissões base já existem.
-- O catálogo público usa dados estáticos. Não há sincronização documentada como concluída entre backoffice e site.
+- O catálogo público lê a vitrine publicada no CMS ([Site sem fallback estático](site-sem-fallback-estatico.md)); o site não guarda prints no código.
 
 Este estado é uma fotografia local, não uma auditoria do ambiente remoto. Afirmações anteriores de testes executados são relatos históricos; nesta revisão foram verificadas referências e coerência documental, sem executar testes funcionais da aplicação.
 

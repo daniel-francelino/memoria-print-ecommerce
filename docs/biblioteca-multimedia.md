@@ -31,7 +31,7 @@ Nenhum upload fica público por omissão. Não permitir mudar um anexo privado p
 
 Originais e derivados privados usam armazenamento protegido e acesso temporário autorizado. Miniaturas, pesquisa, contagens, nomes de ficheiros e lista «Utilizado em» obedecem às mesmas regras; não revelar comprovativos de pagamentos a quem tem apenas `orders.view`.
 
-O catálogo público atual é estático. Associar imagens no backoffice não altera o site. Quando existir publicação integrada, criar apenas derivados editoriais próprios para o destino público; nunca expor o original privado. Retirar uma publicação deve invalidar a distribuição controlada, mas não pode garantir eliminação de cópias já descarregadas.
+O catálogo público lê a vitrine publicada. Associar imagens no backoffice só altera o site depois de publicar. Ao publicar, criar apenas derivados editoriais próprios para o destino público; nunca expor o original privado. Retirar uma publicação deve invalidar a distribuição controlada, mas não pode garantir eliminação de cópias já descarregadas.
 
 ## Integrações nas páginas
 

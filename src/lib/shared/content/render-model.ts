@@ -92,7 +92,7 @@ export type RenderSite = {
   fairs: PublishedFair[];
   /** Collections of the showcase, by id (name and slug), for links and cards. */
   collections: Record<string, { name: string; slug: string }>;
-  /** What the catalogue and the collections show; empty keeps the prints that are in the code. */
+  /** What the catalogue and the collections show; empty shows no prints. */
   showcase: RenderShowcase;
 };
 

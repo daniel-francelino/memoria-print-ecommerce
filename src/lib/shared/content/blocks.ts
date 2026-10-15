@@ -144,7 +144,7 @@ export type ItemsField = {
 
 /**
  * Images at fixed positions of a section (a gallery), each with its alternative text. A slot without
- * a library image keeps the image that is in the code at that position. Read in one language it
+ * a library image is left out of the section. Read in one language it
  * gives `altKey` (the texts, as the component expects them) and `key` (the images).
  */
 export type SlotsField = {

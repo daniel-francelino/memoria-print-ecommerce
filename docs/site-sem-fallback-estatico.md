@@ -246,15 +246,14 @@ Implementado a 15 de outubro de 2026 (etapas 1, 2, 3 e 4 do código). Validaçã
 - `sitemap.xml` sem versão: 404; `robots.txt` sem versão: `Disallow: /`.
 - `/catalog` deixou de ter rota própria (decisão 3): serve-o o `$.tsx`, pela página de sistema do CMS. `index.tsx` ficou fino, igual ao `$.tsx`.
 - Seções sem reservas: `catalogHeader`, `collections`, `hero`, `custom`, `markets` e `story` só desenham o que o CMS e a montra dão; sem imagem a posição é omitida, sem prints a seção `collections` não aparece. `buttonLink` já não tem destino por omissão (sem link, sem botão).
-- Removidos: `StaticHome`, `StaticCatalog`, `site-header.tsx`, `site-footer.tsx`, `src/data/site/`, `src/lib/site/i18n/`, `SITE_INTEGRATION_PENDING` e os avisos dos cinco ecrãs. Os tipos dos textos das seções passaram para [section-texts.ts](../src/lib/shared/content/section-texts.ts).
+- Removidos: `src/assets/site/` inteiro (52 ficheiros, ≈ 7,6 MB, imagens e vídeo), `StaticHome`, `StaticCatalog`, `site-header.tsx`, `site-footer.tsx`, `src/data/site/`, `src/lib/site/i18n/`, `SITE_INTEGRATION_PENDING` e os avisos dos cinco ecrãs. Os tipos dos textos das seções passaram para [section-texts.ts](../src/lib/shared/content/section-texts.ts).
 - ESLint proíbe importar de `@/assets/site/**`, `@/data/site/**` e `@/lib/site/i18n/**` (em todos os espaços).
 
 **Não feito (de propósito)**
 
-- **`src/assets/site/` (≈ 7,6 MB) continua no disco**, já sem nenhum import e fora do bundle. Só deve ser apagado depois de conferir que as imagens estão na Biblioteca e escolhidas nos blocos (etapa 0). Até lá, o site **não mostra** essas imagens.
 - **Vídeo das feiras:** retirado do componente (contingência (c) da etapa 0), porque a Biblioteca não aceita vídeo. O campo `videoLabel` do bloco `markets` ficou no registo, sem efeito.
 - **Verificações novas ao publicar** (§6) e **testes automáticos** (§5, etapa 4): por fazer.
 - **Script de migração das imagens** para a Biblioteca: por fazer.
 - `SITE_URL` em [contact.ts](../src/lib/shared/contact.ts) continua em uso por `public-page.ts`.
 
-**Antes de pôr em produção:** garantir que há uma publicação feita e que as imagens do hero, personalizados, feiras e história, e a montra, estão no CMS; caso contrário o site sairá sem elas (ou, sem publicação, em 503).
+**Antes de pôr em produção:** os ficheiros ficam no histórico git, mas o site já não os mostra; garantir que há uma publicação feita e que as imagens do hero, personalizados, feiras e história, e a montra, estão no CMS; caso contrário o site sairá sem elas (ou, sem publicação, em 503).

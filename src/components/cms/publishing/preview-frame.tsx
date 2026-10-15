@@ -144,7 +144,7 @@ export function PreviewFrame({
       </div>
       <p className="text-xs text-muted-foreground">
         {note ??
-          "Mostra o que está escrito, mesmo sem salvar. Os prints do catálogo e algumas imagens ainda vêm do código."}
+          "Mostra o que está escrito, mesmo sem salvar. As imagens e os prints vêm da Biblioteca e da vitrine."}
       </p>
     </section>
   );
