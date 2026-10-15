@@ -1,9 +1,9 @@
 import { SelectField } from "@/components/shared/admin/form-fields";
 import { Label } from "@/components/shared/ui/label";
 import { Switch } from "@/components/shared/ui/switch";
-import { type ImageRef, type LeafField } from "@/lib/shared/content/blocks";
+import type { ImageRef, LeafField } from "@/lib/shared/content/blocks";
 import type { Link } from "@/lib/shared/content/link";
-import { type Language } from "@/lib/shared/content/types";
+import type { Language } from "@/lib/shared/content/types";
 import { ImagePickField } from "@/components/cms/media/image-pick-field";
 import { LinkPicker } from "@/components/cms/menus/link-picker";
 import { type BlockPictures, Text, urlOf } from "./block-fields-shared";

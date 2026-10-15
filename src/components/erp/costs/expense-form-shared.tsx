@@ -1,4 +1,4 @@
-import { type CostComponent, type ExpenseNature } from "@/lib/erp/costs/types";
+import type { CostComponent, ExpenseNature } from "@/lib/erp/costs/types";
 
 export const NONE = "none";
 

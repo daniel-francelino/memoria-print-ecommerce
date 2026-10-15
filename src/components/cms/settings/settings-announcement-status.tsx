@@ -3,8 +3,8 @@ import { useEditingLanguage } from "@/components/cms/editor/language-scope";
 import { Badge } from "@/components/shared/ui/badge";
 import { formatDate } from "@/lib/shared/format";
 import { cn } from "@/lib/shared/utils";
-import { type Translatable } from "@/lib/shared/content/types";
-import { type AnnouncementState } from "@/components/cms/settings/settings-shared";
+import type { Translatable } from "@/lib/shared/content/types";
+import type { AnnouncementState } from "@/components/cms/settings/settings-shared";
 
 const todayLocal = () => {
   const now = new Date();

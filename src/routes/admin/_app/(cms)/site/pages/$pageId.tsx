@@ -32,7 +32,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/shared/ui
 import { can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
-import { type Appearance, type BlockContent } from "@/lib/shared/content/blocks";
+import type { Appearance, BlockContent } from "@/lib/shared/content/blocks";
 import type { JsonObject, RenderModel } from "@/lib/shared/content/render-model";
 import { getSitePage } from "@/lib/cms/pages/pages.functions";
 import { getRenderModel } from "@/lib/cms/publishing/render.functions";

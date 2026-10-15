@@ -429,7 +429,7 @@ export const createOrder = createServerFn({ method: "POST" })
       p_items: itemsPayload(data.items),
     });
     if (error) return fail(error, "Não foi possível criar a encomenda.");
-    return { ok: true, id: id };
+    return { ok: true, id };
   });
 
 export const updateOrder = createServerFn({ method: "POST" })
@@ -454,7 +454,7 @@ export const updateOrder = createServerFn({ method: "POST" })
       p_reason: data.reason ?? null,
     });
     if (error) return fail(error, "Não foi possível salvar a encomenda.");
-    return { ok: true, version: version };
+    return { ok: true, version };
   });
 
 export const confirmOrder = createServerFn({ method: "POST" })
@@ -545,7 +545,7 @@ export const fulfillOrder = createServerFn({ method: "POST" })
       p_idem: data.idempotencyKey,
     });
     if (error) return fail(error, "Não foi possível registrar a entrega.");
-    return { ok: true, id: id };
+    return { ok: true, id };
   });
 
 export const confirmReceipt = createServerFn({ method: "POST" })

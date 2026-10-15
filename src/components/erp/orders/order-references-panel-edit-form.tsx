@@ -10,7 +10,7 @@ import {
   DialogTitle,
 } from "@/components/shared/ui/dialog";
 import { updateOrderAttachment } from "@/lib/erp/orders/attachments.functions";
-import { type OrderAttachment } from "@/lib/erp/orders/attachments-types";
+import type { OrderAttachment } from "@/lib/erp/orders/attachments-types";
 
 export function EditForm({
   attachment,

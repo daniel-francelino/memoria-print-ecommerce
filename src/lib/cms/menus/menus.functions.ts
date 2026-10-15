@@ -40,7 +40,7 @@ export const createSiteMenu = createServerFn({ method: "POST" })
       p_name: data.name,
     });
     if (error) return fail(error, "Não foi possível criar o menu.");
-    return { ok: true, id: id };
+    return { ok: true, id };
   });
 
 /** Saves the name and replaces all the items of a menu (the editor sends the whole tree). */

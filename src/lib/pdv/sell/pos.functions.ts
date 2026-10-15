@@ -150,7 +150,7 @@ export const openPosSession = createServerFn({ method: "POST" })
       p_blind: data.blindCount,
     });
     if (error) return fail(error, "Não foi possível abrir a caixa.");
-    return { ok: true, id: id };
+    return { ok: true, id };
   });
 
 export const addPosCashMovement = createServerFn({ method: "POST" })
@@ -227,7 +227,7 @@ export const createPosSale = createServerFn({ method: "POST" })
       p_idem: data.idempotencyKey,
     });
     if (error) return fail(error, "Não foi possível concluir a venda.");
-    return { ok: true, id: id };
+    return { ok: true, id };
   });
 
 /** One page of the sell grid (infinite scroll): what the session can sell, or every variation for an order. */
@@ -423,5 +423,5 @@ export const createPosOrder = createServerFn({ method: "POST" })
       p_idem: data.idempotencyKey,
     });
     if (error) return fail(error, "Não foi possível criar a encomenda.");
-    return { ok: true, id: id };
+    return { ok: true, id };
   });

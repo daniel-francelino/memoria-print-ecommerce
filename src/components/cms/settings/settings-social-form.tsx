@@ -2,7 +2,7 @@ import { Share2 } from "lucide-react";
 import { TextField } from "@/components/shared/admin/form-fields";
 import { SettingFormCard } from "@/components/cms/settings/setting-form";
 import { useSettingForm } from "@/hooks/cms/settings/use-setting-form";
-import { type SettingRecord } from "@/lib/shared/content/types";
+import type { SettingRecord } from "@/lib/shared/content/types";
 
 const SOCIAL_FIELDS = [
   { key: "instagram", label: "Instagram", placeholder: "https://www.instagram.com/…" },

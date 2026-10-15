@@ -1,8 +1,8 @@
 import { FieldGroup } from "@/components/shared/admin/field-group";
 
-import { type ImageRef, type SlotsField } from "@/lib/shared/content/blocks";
+import type { ImageRef, SlotsField } from "@/lib/shared/content/blocks";
 
-import { type Language, type Translatable } from "@/lib/shared/content/types";
+import type { Language, Translatable } from "@/lib/shared/content/types";
 
 import { ImagePickField } from "@/components/cms/media/image-pick-field";
 

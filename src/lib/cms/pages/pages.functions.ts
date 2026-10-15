@@ -216,7 +216,7 @@ export const createSitePage = createServerFn({ method: "POST" })
       p_title: data.title,
     });
     if (error) return fail(error, "Não foi possível criar a página.");
-    return { ok: true, id: id };
+    return { ok: true, id };
   });
 
 export const saveSitePage = createServerFn({ method: "POST" })
@@ -262,7 +262,7 @@ export const duplicateSitePage = createServerFn({ method: "POST" })
       p_title: data.title,
     });
     if (error) return fail(error, "Não foi possível duplicar a página.");
-    return { ok: true, id: id };
+    return { ok: true, id };
   });
 
 // Commands: blocks ------------------------------------------------------------------------------------------
@@ -290,7 +290,7 @@ export const addSiteBlock = createServerFn({ method: "POST" })
       p_position: data.position ?? null,
     });
     if (error) return fail(error, "Não foi possível acrescentar o bloco.");
-    return { ok: true, id: id };
+    return { ok: true, id };
   });
 
 /** Saves a block after checking its content against the fields of its component. */
@@ -382,7 +382,7 @@ export const duplicateSiteBlock = createServerFn({ method: "POST" })
       p_block: data.blockId,
     });
     if (error) return fail(error, "Não foi possível duplicar o bloco.");
-    return { ok: true, id: id };
+    return { ok: true, id };
   });
 
 export const shareSiteBlock = createServerFn({ method: "POST" })
@@ -408,7 +408,7 @@ export const unshareSiteBlock = createServerFn({ method: "POST" })
       p_block: data.blockId,
     });
     if (error) return fail(error, "Não foi possível desvincular o bloco.");
-    return { ok: true, id: id };
+    return { ok: true, id };
   });
 
 export const deleteSharedBlock = createServerFn({ method: "POST" })

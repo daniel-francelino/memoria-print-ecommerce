@@ -1,5 +1,5 @@
 import { translatableErrors } from "@/hooks/cms/settings/use-setting-form";
-import { type ImageRef, type TextField } from "@/lib/shared/content/blocks";
+import type { ImageRef, TextField } from "@/lib/shared/content/blocks";
 import { emptyTranslatable, type Language, type Translatable } from "@/lib/shared/content/types";
 import { TranslatableField } from "./translatable-field";
 

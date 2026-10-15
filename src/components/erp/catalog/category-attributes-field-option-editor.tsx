@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Field } from "@/components/shared/admin/auth-shell";
 import { ColorField } from "@/components/shared/ui/color-field";
-import { type DraftOption, type OptionValues } from "@/hooks/erp/catalog/use-category-attributes";
+import type { DraftOption, OptionValues } from "@/hooks/erp/catalog/use-category-attributes";
 import { zodFieldErrors } from "@/lib/shared/forms";
 import { optionFormSchema } from "@/lib/erp/catalog/schemas";
 import { EditorActions, applyOnEnter } from "./category-attributes-field-shared";

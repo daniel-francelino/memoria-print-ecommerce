@@ -1,7 +1,7 @@
-import { type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { SortableList, SortableRow, useSortableOrder } from "@/components/cms/editor/sortable-list";
-import { type SiteMenuItem } from "@/lib/shared/content/types";
-import { type Item } from "@/components/cms/menus/menu-form-shared";
+import type { SiteMenuItem } from "@/lib/shared/content/types";
+import type { Item } from "@/components/cms/menus/menu-form-shared";
 
 /** The sub-links of a link: dragged and moved among themselves. */
 export function ChildList({

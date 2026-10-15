@@ -1,6 +1,6 @@
-import { type BlockDef } from "@/lib/shared/content/blocks";
-import { type Language } from "@/lib/shared/content/types";
-import { type BlockPictures, type Content } from "./block-fields-shared";
+import type { BlockDef } from "@/lib/shared/content/blocks";
+import type { Language } from "@/lib/shared/content/types";
+import type { BlockPictures, Content } from "./block-fields-shared";
 import { Field } from "./block-fields-field";
 
 /**

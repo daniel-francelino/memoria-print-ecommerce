@@ -135,7 +135,7 @@ export const createVirtualFolder = createServerFn({ method: "POST" })
       p_days: data.days ?? null,
     });
     if (error) return fail(error, "Não foi possível criar a pasta virtual.");
-    return { ok: true, id: id };
+    return { ok: true, id };
   });
 
 export const updateVirtualFolder = createServerFn({ method: "POST" })

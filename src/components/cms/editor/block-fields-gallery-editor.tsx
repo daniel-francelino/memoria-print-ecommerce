@@ -4,7 +4,7 @@ import { FieldGroup } from "@/components/shared/admin/field-group";
 
 import { Button } from "@/components/shared/ui/button";
 
-import { type GalleryField, type ImageRef } from "@/lib/shared/content/blocks";
+import type { GalleryField, ImageRef } from "@/lib/shared/content/blocks";
 
 import { emptyTranslatable, type Language, type Translatable } from "@/lib/shared/content/types";
 

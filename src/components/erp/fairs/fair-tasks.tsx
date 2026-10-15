@@ -9,7 +9,7 @@ import { DatePickerField } from "@/components/shared/ui/date-picker-field";
 import { can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { addFairTask, deleteFairTask, setFairTaskDone } from "@/lib/erp/fairs/fairs.functions";
-import { type FairDetail } from "@/lib/erp/fairs/types";
+import type { FairDetail } from "@/lib/erp/fairs/types";
 import { formatDate } from "@/lib/shared/format";
 import { AddButton, RemoveButton, Section, useRun } from "./fair-panels-shared";
 import { FormDialog } from "@/components/shared/admin/form-dialog";

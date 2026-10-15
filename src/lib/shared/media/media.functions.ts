@@ -686,7 +686,7 @@ export const createMediaFolder = createServerFn({ method: "POST" })
       p_name: data.name,
     });
     if (error) return fail(error, "Não foi possível criar a pasta.");
-    return { ok: true, id: id };
+    return { ok: true, id };
   });
 
 export const renameMediaFolder = createServerFn({ method: "POST" })

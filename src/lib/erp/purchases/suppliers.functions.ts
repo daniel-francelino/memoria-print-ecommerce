@@ -291,7 +291,7 @@ export const saveSupplierItem = createServerFn({ method: "POST" })
       p_status: data.status,
     });
     if (error) return fail(error, "Não foi possível salvar o artigo.");
-    return { ok: true, id: id };
+    return { ok: true, id };
   });
 
 export const deleteSupplierItem = createServerFn({ method: "POST" })

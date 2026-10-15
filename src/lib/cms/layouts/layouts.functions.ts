@@ -47,7 +47,7 @@ export const createSiteLayout = createServerFn({ method: "POST" })
       p_content: emptyBlock(data.component) as Json,
     });
     if (error) return fail(error, "Não foi possível criar o layout.");
-    return { ok: true, id: id };
+    return { ok: true, id };
   });
 
 /** Saves a layout after checking its content against the fields of its component. */

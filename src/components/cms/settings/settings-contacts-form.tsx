@@ -6,7 +6,7 @@ import { SettingFormCard } from "@/components/cms/settings/setting-form";
 import { useSettingForm } from "@/hooks/cms/settings/use-setting-form";
 import { maskEmail } from "@/lib/shared/format";
 import { splitPhone } from "@/lib/shared/phone";
-import { type SettingRecord } from "@/lib/shared/content/types";
+import type { SettingRecord } from "@/lib/shared/content/types";
 
 export function ContactsForm({
   record,

@@ -1,10 +1,10 @@
 import { FieldGroup } from "@/components/shared/admin/field-group";
-import { type RichTextField } from "@/lib/shared/content/blocks";
+import type { RichTextField } from "@/lib/shared/content/blocks";
 import { emptyRich, type RichDoc, type RichTranslatable } from "@/lib/shared/content/richtext";
-import { type Language } from "@/lib/shared/content/types";
+import type { Language } from "@/lib/shared/content/types";
 import { useLanguageScope } from "./language-scope";
 import { RichTextEditor } from "./rich-text-editor";
-import { type BlockPictures } from "./block-fields-shared";
+import type { BlockPictures } from "./block-fields-shared";
 
 /** Formatted text: one editor for the language being edited. */
 export function RichField({

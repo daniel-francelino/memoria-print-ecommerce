@@ -335,7 +335,7 @@ export const createSale = createServerFn({ method: "POST" })
       p_fair: data.fairId ?? null,
     });
     if (error) return fail(error, "Não foi possível concluir a venda.");
-    return { ok: true, id: id };
+    return { ok: true, id };
   });
 
 export const voidSale = createServerFn({ method: "POST" })

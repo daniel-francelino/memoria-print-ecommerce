@@ -357,7 +357,7 @@ export const saveFair = createServerFn({ method: "POST" })
       p_final_notes: data.finalNotes ?? null,
     });
     if (error) return fail(error, "Não foi possível salvar a feira.");
-    return { ok: true, id: id };
+    return { ok: true, id };
   });
 
 export const setFairStatus = createServerFn({ method: "POST" })
@@ -429,7 +429,7 @@ export const duplicateFair = createServerFn({ method: "POST" })
       p_ends: data.endsOn,
     });
     if (error) return fail(error, "Não foi possível duplicar a edição.");
-    return { ok: true, id: id };
+    return { ok: true, id };
   });
 
 export const addFairTask = createServerFn({ method: "POST" })

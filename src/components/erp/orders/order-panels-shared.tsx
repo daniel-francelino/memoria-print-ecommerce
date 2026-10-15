@@ -1,5 +1,5 @@
 import { useRouter } from "@tanstack/react-router";
-import { type LucideIcon } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import type { Failure } from "@/lib/shared/server-utils";

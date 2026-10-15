@@ -75,7 +75,7 @@ export const saveRole = createServerFn({ method: "POST" })
     });
 
     if (error) return invalid(dbErrorMessage(error.message));
-    return { ok: true, id: id };
+    return { ok: true, id };
   });
 
 export const deleteRole = createServerFn({ method: "POST" })

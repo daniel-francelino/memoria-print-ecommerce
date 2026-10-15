@@ -221,7 +221,7 @@ function SiteMediaPage() {
         }),
     },
     pageSize: PAGE_SIZE,
-    busy: busy,
+    busy,
   });
 
   return (

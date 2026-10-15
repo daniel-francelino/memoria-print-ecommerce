@@ -139,7 +139,7 @@ const colourExempt = [
 ];
 
 export default tseslint.config(
-  { ignores: ["dist", ".output", ".vinxi"] },
+  { ignores: ["dist", ".output", ".vinxi", ".tanstack", ".wrangler", "src/routeTree.gen.ts"] },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ["**/*.{ts,tsx}"],
@@ -167,7 +167,36 @@ export default tseslint.config(
         },
       ],
       "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
-      "@typescript-eslint/no-unused-vars": "off",
+      // Correctness and clarity (the TypeScript compiler cannot see these).
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        {
+          argsIgnorePattern: "^_",
+          varsIgnorePattern: "^_",
+          caughtErrorsIgnorePattern: "^_",
+          ignoreRestSiblings: true,
+        },
+      ],
+      "@typescript-eslint/no-import-type-side-effects": "error",
+      "@typescript-eslint/no-useless-empty-export": "error",
+      eqeqeq: ["error", "always", { null: "ignore" }],
+      "no-console": ["warn", { allow: ["warn", "error"] }],
+      "no-var": "error",
+      "prefer-const": "error",
+      "object-shorthand": ["error", "always"],
+      "no-duplicate-imports": "error",
+      "no-else-return": ["error", { allowElseIf: false }],
+      "no-nested-ternary": "off",
+      "no-throw-literal": "error",
+      "no-self-compare": "error",
+      "no-template-curly-in-string": "warn",
+      "no-useless-concat": "error",
+      "no-useless-return": "error",
+      "prefer-object-spread": "error",
+      "array-callback-return": "error",
+      "default-case-last": "error",
+      "dot-notation": "off",
+      "@typescript-eslint/no-shadow": "off",
       "@typescript-eslint/no-non-null-assertion": "error",
       "@typescript-eslint/consistent-type-imports": ["error", { fixStyle: "inline-type-imports" }],
     },

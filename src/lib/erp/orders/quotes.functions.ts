@@ -43,7 +43,7 @@ export const sendOrderQuote = createServerFn({ method: "POST" })
       p_payment_notes: data.paymentNotes ?? null,
     });
     if (error) return fail(error, "Não foi possível enviar o orçamento.");
-    return { ok: true, version: version };
+    return { ok: true, version };
   });
 
 /** Versions of the quote, newest first, with what the customer answered. Needs `orders.share`. */

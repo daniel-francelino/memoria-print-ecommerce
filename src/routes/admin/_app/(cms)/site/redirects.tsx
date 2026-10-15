@@ -326,7 +326,7 @@ function RedirectDialog({
       submitIcon={Save}
       cancelIcon={X}
       cancelLabel="Cancelar"
-      form={{ onSubmit: onSubmit, ref: formRef, noValidate: true }}
+      form={{ onSubmit, ref: formRef, noValidate: true }}
     >
       <TextField
         id="from"

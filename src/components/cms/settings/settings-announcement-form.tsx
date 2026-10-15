@@ -5,7 +5,7 @@ import { translatableErrors, useSettingForm } from "@/hooks/cms/settings/use-set
 import { DatePickerField } from "@/components/shared/ui/date-picker-field";
 import { Label } from "@/components/shared/ui/label";
 import { Switch } from "@/components/shared/ui/switch";
-import { type Language, type SettingRecord } from "@/lib/shared/content/types";
+import type { Language, SettingRecord } from "@/lib/shared/content/types";
 import { AnnouncementStatus } from "@/components/cms/settings/settings-announcement-status";
 
 export function AnnouncementForm({

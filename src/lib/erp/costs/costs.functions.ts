@@ -293,7 +293,7 @@ export const saveExpense = createServerFn({ method: "POST" })
       p_confirm: data.confirm,
     });
     if (error) return fail(error, "Não foi possível salvar a despesa.");
-    return { ok: true, id: id };
+    return { ok: true, id };
   });
 
 export const confirmExpense = createServerFn({ method: "POST" })

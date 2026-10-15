@@ -1,6 +1,6 @@
 import { useLanguageScope } from "@/components/cms/editor/language-scope";
 import { Button } from "@/components/shared/ui/button";
-import { type Language } from "@/lib/shared/content/types";
+import type { Language } from "@/lib/shared/content/types";
 
 /** Buttons that put a variable at the end of the message in the language being edited. */
 export function VariableChips({

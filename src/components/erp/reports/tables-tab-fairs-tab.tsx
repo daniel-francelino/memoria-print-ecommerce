@@ -4,7 +4,7 @@ import { DataTable, type DataTableColumn } from "@/components/shared/admin/data-
 import { PaginationBar } from "@/components/shared/admin/pagination-bar";
 import { formatMoney } from "@/lib/shared/format";
 import { getFairs } from "@/lib/erp/reports/reports.functions";
-import { type FairRow, type ReportFilters } from "@/lib/erp/reports/types";
+import type { FairRow, ReportFilters } from "@/lib/erp/reports/types";
 import { ChartFrame, RankedBars, SERIES, formatCount } from "./charts";
 import { Notice, TabHint, TableSkeleton } from "./widgets";
 import { PAGE_SIZE, RIGHT } from "./tables-tab-shared";

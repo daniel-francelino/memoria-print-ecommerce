@@ -2,7 +2,7 @@ import { MessageCircle } from "lucide-react";
 import { SettingFormCard } from "@/components/cms/settings/setting-form";
 import { TranslatableField } from "@/components/cms/editor/translatable-field";
 import { translatableErrors, useSettingForm } from "@/hooks/cms/settings/use-setting-form";
-import { type Language, type SettingRecord } from "@/lib/shared/content/types";
+import type { Language, SettingRecord } from "@/lib/shared/content/types";
 import { MessagePreview } from "@/components/cms/settings/settings-message-preview";
 import { VariableChips } from "@/components/cms/settings/settings-variable-chips";
 

@@ -3,7 +3,7 @@ import { DataTable, type DataTableColumn } from "@/components/shared/admin/data-
 import { can } from "@/lib/shared/auth/actions";
 import { formatMoney, formatNumber } from "@/lib/shared/format";
 import { getChannels } from "@/lib/erp/reports/reports.functions";
-import { type ChannelRow, type ReportFilters } from "@/lib/erp/reports/types";
+import type { ChannelRow, ReportFilters } from "@/lib/erp/reports/types";
 import { ChartFrame, RankedBars, SERIES, formatCount } from "./charts";
 import { ChartSkeleton, Notice, TableSkeleton } from "./widgets";
 import { Margin, RIGHT } from "./tables-tab-shared";

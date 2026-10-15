@@ -325,7 +325,7 @@ export async function saveVariantRow(
     p_expected_version: data.version ?? null,
   });
   if (error) return fail(error);
-  return { ok: true, id: id };
+  return { ok: true, id };
 }
 
 export async function deleteVariantRows(caller: Caller, ids: string[]): Promise<Result> {

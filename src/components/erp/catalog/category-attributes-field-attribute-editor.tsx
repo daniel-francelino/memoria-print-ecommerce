@@ -2,10 +2,7 @@ import { useState } from "react";
 import { Field } from "@/components/shared/admin/auth-shell";
 import { Checkbox } from "@/components/shared/ui/checkbox";
 import { Label } from "@/components/shared/ui/label";
-import {
-  type AttributeValues,
-  type DraftAttribute,
-} from "@/hooks/erp/catalog/use-category-attributes";
+import type { AttributeValues, DraftAttribute } from "@/hooks/erp/catalog/use-category-attributes";
 import { zodFieldErrors } from "@/lib/shared/forms";
 import { attributeFormSchema } from "@/lib/erp/catalog/schemas";
 import { EditorActions, applyOnEnter } from "./category-attributes-field-shared";

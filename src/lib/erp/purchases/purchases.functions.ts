@@ -267,7 +267,7 @@ export const savePurchase = createServerFn({ method: "POST" })
       });
       if (orderError) return fail(orderError, "A compra foi salva, mas não foi possível pedi-la.");
     }
-    return { ok: true, id: id };
+    return { ok: true, id };
   });
 
 export const orderPurchase = createServerFn({ method: "POST" })
@@ -339,7 +339,7 @@ export const receivePurchase = createServerFn({ method: "POST" })
       p_allow_over: data.allowOver ?? false,
     });
     if (error) return fail(error, "Não foi possível registrar a recepção.");
-    return { ok: true, receiptId: receiptId };
+    return { ok: true, receiptId };
   });
 
 export const reversePurchaseReceipt = createServerFn({ method: "POST" })
@@ -372,7 +372,7 @@ export const createReceivedPurchase = createServerFn({ method: "POST" })
       p_idem: data.idempotencyKey,
     });
     if (error) return fail(error, "Não foi possível registrar a compra.");
-    return { ok: true, id: id };
+    return { ok: true, id };
   });
 
 /** Starts the invoice of the purchase as a draft expense and returns it, to be completed there. */
@@ -385,7 +385,7 @@ export const purchaseToExpense = createServerFn({ method: "POST" })
       p_purchase: data.id,
     });
     if (error) return fail(error, "Não foi possível preparar a fatura.");
-    return { ok: true, expenseId: expenseId };
+    return { ok: true, expenseId };
   });
 
 export const listNeeds = createServerFn({ method: "GET" }).handler(

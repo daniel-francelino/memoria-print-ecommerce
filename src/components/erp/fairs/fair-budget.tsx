@@ -8,7 +8,7 @@ import { can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { deleteFairBudgetItem, saveFairBudgetItem } from "@/lib/erp/fairs/fairs.functions";
 import { budgetSchema } from "@/lib/erp/fairs/schemas";
-import { type FairDetail } from "@/lib/erp/fairs/types";
+import type { FairDetail } from "@/lib/erp/fairs/types";
 import { formatMoney, parseEurosToCents } from "@/lib/shared/format";
 import { AddButton, RemoveButton, Section, useRun } from "./fair-panels-shared";
 import { FormDialog } from "@/components/shared/admin/form-dialog";

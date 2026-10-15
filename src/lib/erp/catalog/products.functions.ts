@@ -275,7 +275,7 @@ export const createProduct = createServerFn({ method: "POST" })
       const flagged = await setArtApproval(caller, id, true);
       if (!flagged.ok) return flagged;
     }
-    return { ok: true, id: id };
+    return { ok: true, id };
   });
 
 export const updateProduct = createServerFn({ method: "POST" })
@@ -395,5 +395,5 @@ export const cloneProduct = createServerFn({ method: "POST" })
       const flagged = await setArtApproval(caller, id, true);
       if (!flagged.ok) return flagged;
     }
-    return { ok: true, id: id };
+    return { ok: true, id };
   });

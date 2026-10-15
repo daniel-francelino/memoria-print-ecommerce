@@ -1,8 +1,8 @@
 import { FieldGroup } from "@/components/shared/admin/field-group";
 import { Input } from "@/components/shared/ui/input";
 import { Label } from "@/components/shared/ui/label";
-import { type FieldDef } from "@/lib/shared/content/blocks";
-import { type Language } from "@/lib/shared/content/types";
+import type { FieldDef } from "@/lib/shared/content/blocks";
+import type { Language } from "@/lib/shared/content/types";
 import { ProductsEditor } from "@/components/cms/showcase/products-field";
 import { type BlockPictures, type Content, Text } from "./block-fields-shared";
 import { GalleryEditor } from "./block-fields-gallery-editor";

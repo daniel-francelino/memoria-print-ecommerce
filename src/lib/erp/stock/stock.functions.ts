@@ -338,7 +338,7 @@ export const registerMovement = createServerFn({ method: "POST" })
       p_idem: data.idempotencyKey,
     });
     if (error) return fail(error, "Não foi possível registrar o movimento.");
-    return { ok: true, id: id };
+    return { ok: true, id };
   });
 
 export const reverseMovement = createServerFn({ method: "POST" })

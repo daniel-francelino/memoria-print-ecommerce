@@ -92,7 +92,7 @@ export const setOrderPortalPassword = createServerFn({ method: "POST" })
       p_password: data.password ?? null,
     });
     if (error) return fail(error, "Não foi possível mudar a senha.");
-    return { ok: true, password: password };
+    return { ok: true, password };
   });
 
 const tokenSchema = z.string().min(16).max(128);

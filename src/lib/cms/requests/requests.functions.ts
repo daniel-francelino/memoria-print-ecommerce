@@ -111,5 +111,5 @@ export const convertCustomRequest = createServerFn({ method: "POST" })
       p_id: data.id,
     });
     if (error) return fail(error, "Não foi possível criar o cliente.");
-    return { ok: true, customerId: customerId };
+    return { ok: true, customerId };
   });

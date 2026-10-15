@@ -47,7 +47,7 @@ export const saveSiteRedirect = createServerFn({ method: "POST" })
       p_version: data.version,
     });
     if (error) return fail(error, "Não foi possível salvar o redirecionamento.");
-    return { ok: true, id: id };
+    return { ok: true, id };
   });
 
 export const deleteSiteRedirect = createServerFn({ method: "POST" })
