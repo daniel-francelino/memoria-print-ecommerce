@@ -1,5 +1,6 @@
 import type { Offer } from "@/lib/erp/catalog/types";
 import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
 import { focusIds } from "@/lib/erp/dashboard/focus";
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import { purgeOrderFiles } from "@/lib/erp/orders/attachments-purge";
@@ -15,7 +16,9 @@ import {
 } from "@/lib/shared/server-utils";
 import {
   addTaskSchema,
+  addOrderItemSchema,
   advanceItemSchema,
+  refreshOrderItemSchema,
   blockOrderSchema,
   cancelOrderSchema,
   confirmOrderSchema,
@@ -479,6 +482,49 @@ export const cancelOrder = createServerFn({ method: "POST" })
     if (error) return fail(error, "Não foi possível cancelar a encomenda.");
     await purgeOrderFiles(caller, data.id);
     return { ok: true };
+  });
+
+export const addOrderItem = createServerFn({ method: "POST" })
+  .validator(addOrderItemSchema)
+  .handler(async ({ data }): Promise<Result<{ version: number }>> => {
+    const caller = await requireActionServer("orders.update");
+    if (!caller) return denied;
+
+    const { data: version, error } = await caller.supabase.rpc("add_order_item", {
+      p_order: data.orderId,
+      p_version: data.version,
+      p_item: itemsPayload([data])[0],
+      p_reason: data.reason ?? null,
+    });
+    if (error) return fail(error, "Não foi possível adicionar o artigo.");
+    return { ok: true, version };
+  });
+
+const refreshedLineSchema = z.object({
+  version: z.number(),
+  priceBefore: z.number(),
+  priceAfter: z.number(),
+});
+
+export const refreshOrderItem = createServerFn({ method: "POST" })
+  .validator(refreshOrderItemSchema)
+  .handler(async ({ data }): Promise<Result<{ priceBefore: number; priceAfter: number }>> => {
+    const caller = await requireActionServer("prices.update");
+    if (!caller) return denied;
+
+    const { data: refreshed, error } = await caller.supabase.rpc("refresh_order_item", {
+      p_item: data.itemId,
+      p_version: data.version,
+      p_reason: data.reason ?? null,
+    });
+    if (error) return fail(error, "Não foi possível atualizar a linha.");
+    const parsed = parseOutput(
+      refreshedLineSchema,
+      refreshed,
+      "Não foi possível atualizar a linha.",
+    );
+    if (!parsed.ok) return parsed;
+    return { ok: true, ...parsed.value };
   });
 
 export const advanceOrderItem = createServerFn({ method: "POST" })

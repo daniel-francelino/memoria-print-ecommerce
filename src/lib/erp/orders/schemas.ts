@@ -100,6 +100,18 @@ export const cancelOrderSchema = z.object({
   version: z.number().int().min(1).optional(),
 });
 
+export const addOrderItemSchema = orderLineSchema.extend({
+  orderId: id,
+  version: z.number().int().min(1),
+  reason: optionalText(200),
+});
+
+export const refreshOrderItemSchema = z.object({
+  itemId: id,
+  version: z.number().int().min(1),
+  reason: optionalText(200),
+});
+
 export const advanceItemSchema = z.object({
   itemId: id,
   action: z.enum([

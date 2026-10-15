@@ -3,11 +3,16 @@ import {
   ListOrdered,
   PackageCheck,
   Palette,
+  RefreshCw,
   Send,
   Undo2,
   type LucideIcon,
 } from "lucide-react";
+import { useRouter } from "@tanstack/react-router";
 import { useState } from "react";
+import { toast } from "sonner";
+import { ConfirmDialog } from "@/components/shared/admin/confirm-dialog";
+import { OrderAddItemButton } from "@/components/erp/orders/order-add-item-dialog";
 import { IconButton } from "@/components/shared/admin/icon-button";
 import { ZoomableThumb } from "@/components/shared/media/zoomable-thumb";
 import { Badge } from "@/components/shared/ui/badge";
@@ -18,7 +23,11 @@ import { useVariantThumbs } from "@/hooks/erp/catalog/use-thumbs";
 import { can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { formatMoney } from "@/lib/shared/format";
-import { advanceOrderItem, prepareOrderItem } from "@/lib/erp/orders/orders.functions";
+import {
+  advanceOrderItem,
+  prepareOrderItem,
+  refreshOrderItem,
+} from "@/lib/erp/orders/orders.functions";
 import {
   activeQuantity,
   lineTotalCents,
@@ -63,12 +72,41 @@ export function OrderLines({ order }: { order: OrderDetail }) {
     can(auth, "orders.change_status") &&
     order.status !== OrderStatus.Completed &&
     order.status !== OrderStatus.Cancelled;
+  const canEditLines =
+    can(auth, "orders.update") &&
+    order.status !== OrderStatus.Draft &&
+    order.status !== OrderStatus.Completed &&
+    order.status !== OrderStatus.Cancelled;
+  const canRefresh = canEditLines && can(auth, "prices.update");
+  const router = useRouter();
+  const [refreshing, setRefreshing] = useState<OrderLine | null>(null);
+  const [refreshBusy, setRefreshBusy] = useState(false);
   const [qty, setQty] = useState<Record<string, string>>({});
+
+  async function refreshLine(line: OrderLine) {
+    setRefreshBusy(true);
+    const result = await refreshOrderItem({ data: { itemId: line.id, version: order.version } });
+    setRefreshBusy(false);
+    if (!result.ok) {
+      toast.error(result.message);
+      return false;
+    }
+    toast.success(
+      result.priceBefore === result.priceAfter
+        ? "O preço da linha já era o atual. Descrição e custo foram atualizados."
+        : `Linha atualizada: preço de ${formatMoney(result.priceBefore)} para ${formatMoney(result.priceAfter)}.`,
+    );
+    await router.invalidate();
+    return true;
+  }
   const thumbs = useVariantThumbs(order.lines.map((line) => line.variantId));
 
   return (
     <SectionCard className="space-y-3">
-      <PanelTitle icon={ListOrdered}>Linhas</PanelTitle>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <PanelTitle icon={ListOrdered}>Linhas</PanelTitle>
+        {canEditLines ? <OrderAddItemButton order={order} /> : null}
+      </div>
       <ul className="space-y-3">
         {order.lines.map((line) => {
           const toPrepare = activeQuantity(line) - line.prepared;
@@ -96,6 +134,15 @@ export function OrderLines({ order }: { order: OrderDetail }) {
                 </div>
                 <div className="flex items-center gap-1">
                   <Badge variant="outline">{stageLabels[line.stage]}</Badge>
+                  {canRefresh ? (
+                    <IconButton
+                      label="Atualizar com os valores atuais do produto"
+                      icon={RefreshCw}
+                      variant="outline"
+                      disabled={busy || refreshBusy}
+                      onClick={() => setRefreshing(line)}
+                    />
+                  ) : null}
                   {canWork
                     ? lineActions(line).map((item) => (
                         <IconButton
@@ -171,6 +218,26 @@ export function OrderLines({ order }: { order: OrderDetail }) {
           );
         })}
       </ul>
+      <ConfirmDialog
+        open={refreshing !== null}
+        onOpenChange={(open) => {
+          if (!open) setRefreshing(null);
+        }}
+        title="Atualizar com os valores atuais?"
+        description={
+          refreshing ? (
+            <p>
+              A linha {refreshing.lineNo} ({refreshing.productName}) volta a usar o preço, a
+              descrição e o custo atuais do produto. O total da encomenda e o valor a receber são
+              ajustados, e a alteração fica no histórico. O desconto da linha fica, até ao limite do
+              novo total.
+            </p>
+          ) : null
+        }
+        confirmLabel="Atualizar linha"
+        busy={refreshBusy}
+        onConfirm={() => (refreshing ? refreshLine(refreshing) : false)}
+      />
     </SectionCard>
   );
 }

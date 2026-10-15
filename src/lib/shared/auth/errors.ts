@@ -73,6 +73,10 @@ const messages: Record<string, string> = {
   stock_items_name_uniq: "Já existe um item com este nome.",
   order_not_found: "Encomenda não encontrada.",
   order_closed: "Esta encomenda já está concluída ou cancelada.",
+  order_not_confirmed:
+    "Enquanto a encomenda é um rascunho, as linhas se editam no próprio formulário.",
+  supply_changed:
+    "O produto mudou de estoque para sob encomenda (ou o contrário) desde que a linha foi criada. Remova a linha e adicione o produto de novo.",
   order_locked: "Depois de confirmada, as linhas e o acordo não se mais alteram diretamente.",
   status_invalid: "Esta ação não é possível no estado atual da encomenda.",
   customer_required: "Escolha o cliente antes de confirmar.",
