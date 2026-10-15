@@ -245,6 +245,7 @@ function ItemDialog({
           noValidate
           className="space-y-4"
         >
+          {/* eslint-disable-next-line no-restricted-syntax -- a fieldset without a legend: it only disables its fields */}
           <fieldset disabled={form.busy} className="space-y-4">
             <div className="space-y-1.5">
               <Label className="flex items-center gap-1.5">

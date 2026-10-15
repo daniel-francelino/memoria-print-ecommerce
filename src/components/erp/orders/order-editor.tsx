@@ -146,6 +146,7 @@ export function OrderEditor({
         disabled={disabled}
       />
 
+      {/* eslint-disable-next-line no-restricted-syntax -- a fieldset without a legend: it only disables its fields */}
       <fieldset disabled={disabled}>
         <TextAreaField
           id="order-notes"

@@ -153,6 +153,7 @@ export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
 
   return (
     <SectionCard as="form" className="space-y-5" ref={form.formRef} onSubmit={onSubmit} noValidate>
+      {/* eslint-disable-next-line no-restricted-syntax -- a fieldset without a legend: it only disables its fields */}
       <fieldset disabled={disabled} className="space-y-4">
         <Field
           id="expense-description"
@@ -253,6 +254,7 @@ export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
         ) : null}
       </fieldset>
 
+      {/* eslint-disable-next-line no-restricted-syntax -- a fieldset without a legend: it only disables its fields */}
       <fieldset disabled={disabled} className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <legend className="font-display text-lg text-foreground">Destino</legend>

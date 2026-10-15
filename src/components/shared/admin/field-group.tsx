@@ -60,6 +60,7 @@ export function FieldGroup({
   children?: ReactNode;
 }) {
   return (
+    // eslint-disable-next-line no-restricted-syntax -- this is the FieldGroup itself
     <fieldset disabled={disabled} className={cn("min-w-0", fieldsets[variant], className)}>
       <legend
         className={cn(

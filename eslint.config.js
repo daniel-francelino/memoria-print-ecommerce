@@ -131,6 +131,11 @@ const legacyRawCard = [
   "src/components/shared/admin/section-card.tsx",
   "src/components/shared/media/image-slot.tsx",
 ];
+/** Components (docs/design-system.md, 6.3): a group of fields is a `FieldGroup`, not a raw fieldset. */
+const rawFieldset = {
+  selector: 'JSXOpeningElement[name.name="fieldset"]',
+  message: "Use FieldGroup (components/shared/admin/field-group) instead of a raw <fieldset>.",
+};
 const inBoth = (a, b) => a.filter((file) => b.includes(file));
 const onlyIn = (a, b) => a.filter((file) => !b.includes(file));
 const colourExempt = [
@@ -206,21 +211,23 @@ export default tseslint.config(
   {
     files: ["src/**/*.tsx"],
     ignores: [...colourExempt, ...legacyTsx, ...legacyRawCard],
-    rules: { "no-restricted-syntax": ["error", ...colourSelectors, asUnknownAs, ...rawCard] },
+    rules: {
+      "no-restricted-syntax": ["error", ...colourSelectors, rawFieldset, asUnknownAs, ...rawCard],
+    },
   },
   // (files can be empty when no legacy file is left for a rule: ESLint refuses an empty list)
   ...[
     {
       files: onlyIn(legacyTsx, legacyRawCard),
-      rules: { "no-restricted-syntax": ["error", ...colourSelectors, ...rawCard] },
+      rules: { "no-restricted-syntax": ["error", ...colourSelectors, rawFieldset, ...rawCard] },
     },
     {
       files: onlyIn(legacyRawCard, legacyTsx),
-      rules: { "no-restricted-syntax": ["error", ...colourSelectors, asUnknownAs] },
+      rules: { "no-restricted-syntax": ["error", ...colourSelectors, rawFieldset, asUnknownAs] },
     },
     {
       files: inBoth(legacyTsx, legacyRawCard),
-      rules: { "no-restricted-syntax": ["error", ...colourSelectors] },
+      rules: { "no-restricted-syntax": ["error", ...colourSelectors, rawFieldset] },
     },
   ].filter((block) => block.files.length > 0),
   {

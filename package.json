@@ -10,7 +10,10 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "db:types": "node scripts/db-types.mjs",
+    "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "prepare": "husky",
     "format:check": "prettier --check .",
     "prepare": "husky"
   },
@@ -107,6 +110,8 @@
     "globals": "^15.15.0",
     "husky": "^9.1.7",
     "lint-staged": "^16.4.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.4.0",
     "nitro": "3.0.260603-beta",
     "prettier": "^3.7.3",
     "sharp": "0.35.4",
@@ -116,5 +121,12 @@
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx,mjs,cjs,json,css}": "prettier --write --ignore-unknown"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,mjs,cjs}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,css}": "prettier --write"
   }
 }
