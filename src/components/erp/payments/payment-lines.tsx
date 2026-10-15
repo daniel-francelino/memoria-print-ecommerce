@@ -110,8 +110,6 @@ export function PaymentLinesEditor({
       ) : null}
 
       {lines.map((line, index) => {
-        const amount = parseEurosToCents(line.amount);
-        const tendered = parseEurosToCents(line.tendered);
         return (
           <div key={line.key} className="relative space-y-3 rounded-xl border border-border p-3">
             <div className="grid gap-3 sm:grid-cols-2">

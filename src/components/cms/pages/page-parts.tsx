@@ -1,6 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 
-import { FilePlus, FilePlus2 } from "lucide-react";
+import { FilePlus, FilePlus2, X } from "lucide-react";
 
 import { useState } from "react";
 
@@ -21,8 +21,6 @@ import { createPageSchema } from "@/lib/shared/content/schemas";
 import { emptyTranslatable, type Language, type SitePage } from "@/lib/shared/content/types";
 
 import { LANGUAGE_LABELS } from "@/lib/shared/language";
-
-import { X } from "lucide-react";
 
 import { TranslatableField } from "@/components/cms/editor/translatable-field";
 

@@ -1,5 +1,4 @@
-import type { LinkContext } from "./link";
-import type { Link } from "./link";
+import type { LinkContext, Link } from "./link";
 import type {
   Accent,
   JsonValue,

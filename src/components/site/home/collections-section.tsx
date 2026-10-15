@@ -1,12 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { FadeIn } from "@/components/site/motion/fade-in";
 import { PrintCard } from "@/components/site/print/print-card";
-import type { CommonTranslation } from "@/lib/shared/content/section-texts";
-import type { CollectionPrint } from "@/lib/shared/content/collections-types";
-import type { HomeTranslation } from "@/lib/shared/content/section-texts";
+import type { CommonTranslation, HomeTranslation } from "@/lib/shared/content/section-texts";
+import type { CollectionPrint, Collection } from "@/lib/shared/content/collections-types";
 import { buttonLink, type ResolvedLinks } from "@/lib/shared/content/link";
 import type { Language } from "@/lib/shared/language";
-import type { Collection } from "@/lib/shared/content/collections-types";
 
 const TEASER_COUNT = 8;
 

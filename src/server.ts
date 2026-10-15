@@ -1,5 +1,3 @@
-import "./lib/shared/error-capture";
-
 import { consumeLastCapturedError } from "./lib/shared/error-capture";
 import { renderErrorPage } from "./lib/shared/error-page";
 

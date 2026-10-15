@@ -1,7 +1,7 @@
 import { FieldGroup } from "@/components/shared/admin/field-group";
 import { useRouter } from "@tanstack/react-router";
-import { Contact, Handshake, Save, Store, type LucideIcon } from "lucide-react";
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { Contact, Handshake, Save, Store } from "lucide-react";
+import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { FormError } from "@/components/shared/admin/auth-shell";
@@ -12,7 +12,6 @@ import {
   TextAreaField,
   TextField,
 } from "@/components/shared/admin/form-fields";
-import { InfoTip } from "@/components/shared/admin/info-tip";
 import { Button } from "@/components/shared/ui/button";
 import { useFormSubmit } from "@/hooks/shared/use-form-submit";
 import { bypassUnsavedGuard, useUnsavedChanges } from "@/hooks/shared/use-unsaved-changes";
