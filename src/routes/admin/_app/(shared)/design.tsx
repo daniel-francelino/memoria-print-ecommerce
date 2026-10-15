@@ -2,7 +2,6 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { Inbox, Palette, Pencil, Trash2 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
-
 import { EmptyState } from "@/components/shared/admin/empty-state";
 import { InfoTip } from "@/components/shared/admin/info-tip";
 import { PageHeader } from "@/components/shared/admin/page-header";
@@ -16,11 +15,6 @@ import { Badge } from "@/components/shared/ui/badge";
 import { Button } from "@/components/shared/ui/button";
 import { Card } from "@/components/shared/ui/card";
 
-/**
- * Visual catalogue of the design system (docs/design-system.md): tokens, contrast, type, variants
- * and states, drawn from the real components. Development only: in production the page does not
- * exist.
- */
 export const Route = createFileRoute("/admin/_app/(shared)/design")({
   beforeLoad: () => {
     if (!import.meta.env.DEV) throw notFound();
@@ -53,7 +47,6 @@ const SEMANTIC = [
 
 const TONES: StatusTone[] = ["success", "negative", "draft", "info", "warning", "neutral"];
 
-/** Pairs worth checking: text colour, background colour and what they stand for. */
 const PAIRS: { text: string; background: string; use: string }[] = [
   { text: "tinta", background: "areia", use: "Texto principal" },
   { text: "muted-foreground", background: "areia", use: "Texto auxiliar (backoffice)" },
@@ -70,13 +63,12 @@ const PAIRS: { text: string; background: string; use: string }[] = [
   { text: "amarelo", background: "areia", use: "Amarelo como texto (nunca)" },
 ];
 
-/** WCAG 2.1 relative luminance of an `rgb(...)`/`#rrggbb` colour read from the computed style. */
 function parseColor(value: string): [number, number, number] | null {
   const probe = document.createElement("canvas").getContext("2d");
   if (!probe) return null;
   probe.fillStyle = "black";
   probe.fillStyle = value;
-  const normalized = probe.fillStyle; // «#rrggbb» or «rgba(...)»
+  const normalized = probe.fillStyle;
   if (normalized.startsWith("#")) {
     const n = Number.parseInt(normalized.slice(1), 16);
     return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
@@ -103,7 +95,6 @@ function token(name: string): string {
   return root.getPropertyValue(`--${name}`).trim();
 }
 
-/** Resolves a token that may point to another one (`--primary: var(--terracota-escura)`). */
 function resolved(name: string): [number, number, number] | null {
   const probe = document.createElement("span");
   probe.style.color = `var(--${name})`;

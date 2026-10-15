@@ -11,12 +11,10 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-
 import { FormError } from "@/components/shared/admin/auth-shell";
 import { MoneyField, TextField } from "@/components/shared/admin/form-fields";
 import { PosHeader } from "@/components/pdv/sell/pos-header";
 import { Button } from "@/components/shared/ui/button";
-
 import { Label } from "@/components/shared/ui/label";
 import { Skeleton } from "@/components/shared/ui/skeleton";
 import { Textarea } from "@/components/shared/ui/textarea";
@@ -50,7 +48,6 @@ export const Route = createFileRoute("/admin/_app/(pdv)/pos/cash")({
   component: CashPage,
 });
 
-/** The shape of the page while the session loads: the summary rows and the four buttons. */
 function CashSkeleton() {
   return (
     <div className="min-h-dvh" role="status" aria-busy="true" aria-label="Carregando o caixa">
@@ -70,7 +67,6 @@ function CashSkeleton() {
   );
 }
 
-/** The rows of the summary while the totals are calculated. */
 function SummaryRowsSkeleton() {
   return (
     <div className="space-y-3" role="status" aria-busy="true" aria-label="Calculando o resumo">
@@ -116,7 +112,6 @@ function CashPage() {
   const [error, setError] = useState<string | null>(null);
   const [closed, setClosed] = useState<PosSession | null>(null);
 
-  // A sale sent without an answer (see the sell screen) blocks closing until it is verified.
   const [pendingSale] = useState(() => {
     return (
       readStored(
@@ -128,8 +123,6 @@ function CashPage() {
   });
 
   const countedCents = parseEurosToCents(counted);
-  // Blind count: the expected cash (and the cash taken, from which it could be worked out) stays hidden
-  // on this page; while closing it shows only after the person has counted and asked to see it.
   const showExpected = !session.blindCount || (closing && revealed);
   const difference =
     totals && typeof countedCents === "number" ? countedCents - totals.expectedCashCents : null;

@@ -1,5 +1,4 @@
 import { Link } from "@tanstack/react-router";
-
 import type { DataTableColumn } from "@/components/shared/admin/data-table";
 import { RecordCell } from "@/components/shared/admin/record-cell";
 import { ExpenseStatusBadge, SettlementBadge } from "@/components/erp/costs/expense-status-badge";
@@ -18,7 +17,6 @@ export const expenseTabs: { value: ExpenseTab; label: string }[] = [
   { value: ALL, label: "Todas" },
 ];
 
-/** Why an expense cannot be deleted, or `null` when it can: only drafts go, the rest is voided. */
 export const expenseDeleteBlock = (expense: Pick<Expense, "status">) =>
   expense.status === ExpenseStatus.Draft
     ? null

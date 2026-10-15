@@ -3,11 +3,6 @@ import type { Language } from "@/lib/shared/content/types";
 import type { BlockPictures, Content } from "./block-fields-shared";
 import { Field } from "./block-fields-field";
 
-/**
- * The form fields of a block, from its definition (src/lib/site/blocks.ts): one translatable field
- * per text, grouped fields, and lists whose entries can be added, removed and moved (unless their
- * number is fixed by the design of the section).
- */
 export function BlockFields({
   def,
   value,

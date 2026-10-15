@@ -37,9 +37,7 @@ export type Overview = {
   generatedAt: string;
   from: string;
   to: string;
-  /** Article filters are on: totals cover the eligible lines only. */
   filtered: boolean;
-  /** Any filter beyond the period (including the channel). */
   scoped: boolean;
   sales: {
     count: number;
@@ -50,7 +48,6 @@ export type Overview = {
     returnsCents: number;
   };
   quality: { lines: number; missing: number; estimated: number; partial: number; actual: number };
-  /** Only for people with reports.view_profit and costs.view. */
   profit?: {
     costCents: number;
     costState: CostState;
@@ -60,7 +57,6 @@ export type Overview = {
     resultCents: number | null;
     resultPercent: number | null;
   };
-  /** Needs payments.view; absent when filters make it meaningless. */
   cash: {
     netCents: number;
     receiptsCents: number;
@@ -142,7 +138,6 @@ const DAY = 86_400_000;
 export const daysBetween = (from: string, to: string) =>
   Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY);
 
-/** Bucket size that keeps a chart readable and the response small. */
 export const bucketFor = (from: string, to: string): Bucket => {
   const days = daysBetween(from, to) + 1;
   if (days <= MAX_DAYS_DAILY) return Bucket.Day;
@@ -152,7 +147,6 @@ export const bucketFor = (from: string, to: string): Bucket => {
 
 const iso = (time: number) => new Date(time).toISOString().slice(0, 10);
 
-/** Same filters, previous period: the previous calendar month for a whole month, else the same number of days right before. */
 export const previousRange = (from: string, to: string) => {
   const start = new Date(`${from}T00:00:00Z`);
   const end = new Date(`${to}T00:00:00Z`);

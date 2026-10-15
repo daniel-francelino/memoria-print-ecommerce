@@ -8,11 +8,9 @@ import {
   Truck,
   type LucideIcon,
 } from "lucide-react";
-
 import { cn } from "@/lib/shared/utils";
 import { portalPhases, type PortalPhaseKey } from "@/lib/erp/orders/portal-types";
 
-/** Icon of each phase of the progress line, so the steps can be told apart at a glance. */
 const phaseIcons = (pickup: boolean): Record<PortalPhaseKey, LucideIcon> => ({
   received: ClipboardCheck,
   creating: Palette,
@@ -21,10 +19,6 @@ const phaseIcons = (pickup: boolean): Record<PortalPhaseKey, LucideIcon> => ({
   delivered: PackageCheck,
 });
 
-/**
- * Where the order is, in five steps with an icon each: finished ones filled and ticked, the current
- * one highlighted, the next ones faded. Horizontal on wide screens, vertical on the phone.
- */
 export function PortalTimeline({ phase, pickup }: { phase: number; pickup: boolean }) {
   const icons = phaseIcons(pickup);
 
@@ -46,7 +40,6 @@ export function PortalTimeline({ phase, pickup }: { phase: number; pickup: boole
               !last && "pb-5 sm:pb-0",
             )}
           >
-            {/* The line to the next step: down on the phone, across on wide screens. */}
             {last ? null : (
               <span
                 aria-hidden="true"

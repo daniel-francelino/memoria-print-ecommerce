@@ -9,7 +9,6 @@ import {
   Wallet,
   type LucideIcon,
 } from "lucide-react";
-
 import {
   BlockEmpty,
   BlockError,
@@ -54,7 +53,6 @@ const dayLabel = (date: string, today: string) =>
 function Row({ item, today }: { item: WeekItem; today: string }) {
   const Icon = kindIcon[item.kind];
   return (
-    // The path comes from the database and always points at an existing admin page.
     <Link
       to={item.link as "/admin"}
       className="flex items-center gap-3 rounded-xl px-3 py-2 transition-colors hover:bg-accent"
@@ -83,7 +81,6 @@ function Row({ item, today }: { item: WeekItem; today: string }) {
   );
 }
 
-/** What is late and what falls in the next seven days, from the sources the person may read. */
 export function WeekAgenda() {
   const auth = useAuth();
   const today = todayLisbon();

@@ -1,6 +1,5 @@
 import { ScanBarcode } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-
 import { Button } from "@/components/shared/ui/button";
 import {
   Dialog,
@@ -11,7 +10,6 @@ import {
   DialogTitle,
 } from "@/components/shared/ui/dialog";
 
-/** The browser barcode API is not in the TypeScript DOM types yet. */
 type Detector = { detect: (source: HTMLVideoElement) => Promise<{ rawValue: string }[]> };
 type DetectorCtor = {
   new (options?: { formats: string[] }): Detector;
@@ -25,7 +23,6 @@ const detectorCtor = () =>
     ? undefined
     : (window as unknown as { BarcodeDetector?: DetectorCtor }).BarcodeDetector;
 
-/** True when this browser can read codes from the camera (Chrome and Edge on Android and desktop). */
 export const canScanWithCamera = () =>
   detectorCtor() !== undefined &&
   typeof navigator !== "undefined" &&
@@ -33,11 +30,6 @@ export const canScanWithCamera = () =>
 
 const SAME_CODE_PAUSE_MS = 2000;
 
-/**
- * Reads the SKU (barcode or QR) of articles with the camera and keeps reading until closed, so several pieces can
- * be added in a row. `onCode` answers with a short message saying what happened (added, not found…). The same code
- * is ignored for two seconds, so holding the camera still does not add the piece again and again.
- */
 export function PosScanner({
   open,
   onClose,

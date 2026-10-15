@@ -1,5 +1,4 @@
 import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
-
 import { AuthShell } from "@/components/shared/admin/auth-shell";
 import { Button } from "@/components/shared/ui/button";
 import { adminHead } from "@/lib/shared/auth/head";

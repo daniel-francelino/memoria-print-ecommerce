@@ -2,7 +2,6 @@ import { useRouter } from "@tanstack/react-router";
 import { Boxes, CircleOff, Pencil, PackageSearch, Plus, Save, Star, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-
 import { FormError } from "@/components/shared/admin/auth-shell";
 import { ConfirmDialog } from "@/components/shared/admin/confirm-dialog";
 import { EmptyState } from "@/components/shared/admin/empty-state";
@@ -31,7 +30,6 @@ import type { Supplier, SupplierItem } from "@/lib/erp/purchases/types";
 import { SupplierStatus } from "@/lib/erp/purchases/types";
 import { SectionCard } from "@/components/shared/admin/section-card";
 
-/** What this supplier sells: the items, their code, the unit they are bought in and the price. */
 export function SupplierItemsSection({
   supplier,
   items,

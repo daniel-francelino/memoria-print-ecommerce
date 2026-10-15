@@ -1,12 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import { denied, fail, type Result } from "@/lib/shared/server-utils";
 import { splitPhone } from "@/lib/shared/phone";
 import { getSupabaseAnonClient } from "@/lib/shared/supabase/anon";
 import { getPortalClient } from "@/lib/erp/orders/portal-session";
-
 import {
   CHAT_MAX_LENGTH,
   type ChatMessage,
@@ -17,19 +15,14 @@ import {
   type PortalChatSend,
 } from "./chat-types";
 import type { RpcName } from "@/lib/shared/supabase/types";
+import { logError } from "@/lib/shared/logger";
 
 const id = z.string().uuid();
 const body = z.string().trim().min(1, "Escreva uma mensagem.").max(CHAT_MAX_LENGTH);
 const token = z.string().min(16).max(128);
 
-// The team -------------------------------------------------------------------
-
 const listSchema = z.object({ orderId: id, after: z.number().int().min(0).optional() });
 
-/**
- * The conversation of an order. Without `after` the latest messages come; with it, only the newer
- * ones (the page asks every few seconds). Needs `orders.chat`.
- */
 export const listOrderChat = createServerFn({ method: "POST" })
   .validator(listSchema)
   .handler(async ({ data }): Promise<Result<{ chat: OrderChat }>> => {
@@ -106,7 +99,6 @@ const sendSchema = z.object({
   body,
 });
 
-/** Answers the customer, or leaves a note only the team sees. Needs `orders.chat`. */
 export const sendOrderChatMessage = createServerFn({ method: "POST" })
   .validator(sendSchema)
   .handler(async ({ data }): Promise<Result> => {
@@ -122,7 +114,6 @@ export const sendOrderChatMessage = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-/** The author can delete their own message for 5 minutes. */
 export const deleteOrderChatMessage = createServerFn({ method: "POST" })
   .validator(z.object({ id }))
   .handler(async ({ data }): Promise<Result> => {
@@ -155,7 +146,6 @@ const stateSchema = z.object({
   closed: z.boolean().optional(),
 });
 
-/** Mutes, blocks or closes the conversation; what is left out stays as it was. */
 export const setOrderChatState = createServerFn({ method: "POST" })
   .validator(stateSchema)
   .handler(async ({ data }): Promise<Result> => {
@@ -172,20 +162,13 @@ export const setOrderChatState = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-// The customer -----------------------------------------------------------------
-
-/**
- * What the customer can do in the conversation. No session: the database functions validate the
- * secret code themselves and return only what the customer may read.
- */
 const callPublic = async <T>(name: RpcName, args: Record<string, unknown>) => {
-  // The grant of this browser goes with the request, so the database knows the password was typed.
   const linkToken = args["p_token"];
   const client =
     typeof linkToken === "string" ? getPortalClient(linkToken) : getSupabaseAnonClient();
   const { data, error } = await client.rpc(name, args as never);
   if (error) {
-    console.error(`[order-chat] ${name} failed:`, error.message);
+    logError(`[order-chat] ${name} failed:`, error.message);
     return null;
   }
   return data as T;
@@ -233,9 +216,6 @@ export const markPortalChatRead = createServerFn({ method: "POST" })
     return null;
   });
 
-// Ready answers, service hours and notices ----------------------------------------------------
-
-/** The ready answers and the service-hours text, for the team. Needs `orders.chat`. */
 export const listChatExtras = createServerFn({ method: "POST" }).handler(
   async (): Promise<Result<{ templates: ChatTemplate[]; serviceHours: string }>> => {
     const caller = await requireActionServer("orders.chat");
@@ -314,7 +294,6 @@ export const setChatServiceHours = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-/** How to reach the customer of the order (empty when the team cannot see customers). */
 export const getOrderContact = createServerFn({ method: "POST" })
   .validator(z.object({ orderId: id }))
   .handler(async ({ data }): Promise<Result<{ contact: OrderContact }>> => {
@@ -338,7 +317,6 @@ export const getOrderContact = createServerFn({ method: "POST" })
     };
   });
 
-/** When the team answers, as the tracking page shows it. No session. */
 export const getPortalChatConfig = createServerFn({ method: "POST" }).handler(
   async (): Promise<{ serviceHours: string } | null> =>
     callPublic<{ serviceHours: string }>("chat_public_config", {}),

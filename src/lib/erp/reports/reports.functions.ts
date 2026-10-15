@@ -1,8 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
-
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import { denied, fail, parseOutput, type Page, type Result } from "@/lib/shared/server-utils";
-
 import {
   cashflowSchema,
   channelsSchema,
@@ -25,12 +23,6 @@ import type {
   SeriesPoint,
   TopItem,
 } from "./types";
-
-/**
- * Every report is computed in the database and returns a few rows (a summary, one row per bucket or
- * channel, or one page of a ranking), so the 1000-row limit of the API is never reached. Permissions
- * are checked here and again inside the functions.
- */
 
 const num = (value: unknown) => Number(value ?? 0);
 const numOrNull = (value: unknown) =>
@@ -238,14 +230,10 @@ export const getCashflow = createServerFn({ method: "GET" })
     };
   });
 
-// CSV export ---------------------------------------------------------------------------------------------
-
-/** Lets spreadsheets open the file as UTF-8. */
 const BOM = String.fromCharCode(0xfeff);
 const PAGE = 200;
 const MAX_PAGES = 50;
 
-/** Cells that a spreadsheet could read as a formula are neutralised. */
 const cell = (value: string | number | null) => {
   if (value === null) return "";
   let text = String(value);
@@ -254,10 +242,6 @@ const cell = (value: string | number | null) => {
 };
 const euros = (cents: number | null) => (cents === null ? null : (cents / 100).toFixed(2));
 
-/**
- * The ranking, page by page from the database, as CSV. Same query and permissions as the screen; costs only
- * when the caller may see them. Stops at 10 000 rows and says so in the file and in the result.
- */
 export const exportTopItems = createServerFn({ method: "POST" })
   .validator(exportItemsSchema)
   .handler(async ({ data }): Promise<Result<{ csv: string; rows: number; truncated: boolean }>> => {

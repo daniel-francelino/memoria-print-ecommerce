@@ -1,6 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
-
 import { AuthShell, Field, FormError } from "@/components/shared/admin/auth-shell";
 import { Button } from "@/components/shared/ui/button";
 import { adminHead } from "@/lib/shared/auth/head";
@@ -30,7 +29,6 @@ function RecoverPage() {
       redirectTo: `${window.location.origin}/admin/callback?next=/admin/reset-password`,
     });
     setBusy(false);
-    // Same message whether or not the email exists.
     setSent(true);
   }
 

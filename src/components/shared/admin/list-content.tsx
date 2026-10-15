@@ -20,16 +20,13 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
-
 import { Button } from "@/components/shared/ui/button";
 import { Input } from "@/components/shared/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/shared/ui/tabs";
 import type { Failure } from "@/lib/shared/server-utils";
-
 import { EmptyState } from "./empty-state";
 import { ListSkeleton } from "./skeletons";
 
-/** Icon of each status tab, picked by the tab's value so every list stays consistent. */
 const tabIcons: Record<string, LucideIcon> = {
   all: List,
   active: CircleCheck,
@@ -51,7 +48,6 @@ const tabIcons: Record<string, LucideIcon> = {
   margins: TrendingUp,
 };
 
-/** Status tabs plus the search box that sit above every list. */
 export function ListToolbar<S extends string>({
   tabs,
   status,
@@ -100,11 +96,6 @@ export function ListToolbar<S extends string>({
   );
 }
 
-/**
- * The states every list has in common: skeleton while loading, error with retry, empty,
- * "no results" for a search, and finally the rows. `isStale` dims the rows while the next
- * page loads, so the layout does not jump.
- */
 export function ListContent<T>({
   isLoading,
   isStale = false,
@@ -122,7 +113,6 @@ export function ListContent<T>({
 }: {
   isLoading: boolean;
   isStale?: boolean;
-  /** Message to show when loading failed; `null` when the request succeeded. */
   failure: string | null;
   onRetry: () => void;
   rows: T[];
@@ -181,7 +171,6 @@ export function ListContent<T>({
   );
 }
 
-/** Failure message for `ListContent` from a server function result (`null` when all is well). */
 export const listFailure = (data: { ok: true } | Failure | undefined, isLoading: boolean) => {
   if (isLoading) return null;
   if (!data) return "Verifique sua conexão e tente de novo.";

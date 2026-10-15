@@ -2,7 +2,6 @@ import { FieldGroup } from "@/components/shared/admin/field-group";
 import { pt } from "date-fns/locale/pt";
 import { Plus } from "lucide-react";
 import { useEffect, useState } from "react";
-
 import { filterGroups, type FilterGroup } from "@/components/erp/calendar/event-kinds";
 import { Button } from "@/components/shared/ui/button";
 import { Calendar } from "@/components/shared/ui/calendar";
@@ -19,7 +18,6 @@ const toValue = (date: Date) =>
     String(date.getDate()).padStart(2, "0"),
   ].join("-");
 
-/** The "calendars" of Google Calendar: what to show, each with its colour. */
 export function CalendarFilters({
   active,
   hideDone,
@@ -55,10 +53,6 @@ export function CalendarFilters({
   );
 }
 
-/**
- * The side column: the "Create" button, a small month to jump to any day, and the filters. On
- * narrow screens it is left out and the same filters sit in a menu.
- */
 export function CalendarSidebar({
   anchor,
   onSelect,
@@ -71,7 +65,6 @@ export function CalendarSidebar({
   filters: React.ComponentProps<typeof CalendarFilters>;
 }) {
   const [month, setMonth] = useState<Date>(() => toDate(anchor));
-  // The small month follows the big one when it moves to another month.
   useEffect(() => setMonth(toDate(anchor)), [anchor]);
 
   return (

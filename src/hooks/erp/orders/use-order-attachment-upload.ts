@@ -1,5 +1,4 @@
 import { useCallback, useRef, useState } from "react";
-
 import {
   MAX_FILES_PER_UPLOAD,
   MEDIA_MIME_TYPES,
@@ -37,12 +36,6 @@ const validate = (file: File) => {
   return null;
 };
 
-/**
- * Uploads reference files of an order straight to the bucket: the server opens a session and signs
- * the paths, the browser uploads the original (plus a thumbnail and a display copy for images), and
- * the server verifies the real content before the file is attached. Failed files can be retried on
- * their own; files that succeeded are never uploaded again.
- */
 export const useOrderAttachmentUpload = (
   orderId: string,
   purpose: "reference" | "art" = "reference",
@@ -55,7 +48,6 @@ export const useOrderAttachmentUpload = (
     setItems((current) => current.map((item) => (item.id === id ? { ...item, ...change } : item)));
   }, []);
 
-  /** Adds files to the list (invalid ones are listed as failed, with the reason). */
   const add = useCallback((files: File[]) => {
     setItems((current) => {
       const accepted = files.slice(0, Math.max(0, MAX_FILES_PER_UPLOAD - current.length));
@@ -90,7 +82,6 @@ export const useOrderAttachmentUpload = (
         const sent = await storage.upload(ticket.uploads.original, item.file, item.file.type);
         if (!sent) throw new Error("Não foi possível enviar o arquivo.");
 
-        // Copies are optional: without them the original is shown.
         if (thumb && ticket.uploads.thumb) {
           await storage.upload(ticket.uploads.thumb, thumb, thumb.type || "image/webp");
         }
@@ -114,7 +105,6 @@ export const useOrderAttachmentUpload = (
     [patch, purpose],
   );
 
-  /** Uploads every queued file to a line (or the whole order). Returns how many were attached. */
   const start = useCallback(
     async (itemId: string | null, note: string) => {
       if (running.current) return 0;
@@ -174,7 +164,6 @@ export const useOrderAttachmentUpload = (
     [orderId, patch, purpose, uploadOne],
   );
 
-  /** Puts the failed files back in the queue (never the ones that already succeeded). */
   const retryFailed = useCallback(() => {
     setItems((current) =>
       current.map((item) =>

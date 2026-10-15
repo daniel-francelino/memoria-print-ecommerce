@@ -2,7 +2,6 @@ import { useRouter } from "@tanstack/react-router";
 import { useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import type { ZodType, ZodTypeDef } from "zod";
-
 import { useUnsavedChanges } from "@/hooks/shared/use-unsaved-changes";
 import { focusFirstInvalid } from "@/lib/shared/forms";
 import { settingSchemas, type SaveSettingInput } from "@/lib/shared/content/schemas";
@@ -18,19 +17,12 @@ import type { Failure } from "@/lib/shared/server-utils";
 
 type Outcome = { ok: true } | Failure;
 
-/**
- * State of a CMS form whose value is one object: the values, field errors keyed by their full
- * path (`text.pt`), the unsaved-changes guard, and saving (the server checks the version, so
- * nobody overwrites someone else's edit). After saving, the route data is reloaded: remount the
- * form (key it by the record's version) so it starts from what was stored.
- */
 export function useCmsForm<V extends object, Parsed>({
   initial,
   schema,
   save,
 }: {
   initial: V;
-  /** Validates the value; the parsed output is what `save` receives. */
   schema: ZodType<Parsed, ZodTypeDef, unknown>;
   save: (value: Parsed) => Promise<Outcome>;
 }) {
@@ -46,7 +38,6 @@ export function useCmsForm<V extends object, Parsed>({
 
   const update = (patch: Partial<V>) => setValue((current) => ({ ...current, ...patch }));
 
-  /** Throws away what was typed and goes back to what is saved. */
   function discard() {
     setValue(initial);
     setErrors({});
@@ -87,7 +78,6 @@ export function useCmsForm<V extends object, Parsed>({
   return { formRef, value, update, setValue, errors, error, busy, dirty, submit, discard };
 }
 
-/** Form of one settings group, saved with the group's version. */
 export function useSettingForm<K extends SettingKey>(record: SettingRecord<K>) {
   return useCmsForm<SiteSettingsMap[K], unknown>({
     initial: record.value,
@@ -99,7 +89,6 @@ export function useSettingForm<K extends SettingKey>(record: SettingRecord<K>) {
   });
 }
 
-/** Errors of a translatable field, from the flat error map of a form (`base.pt`, `base.en`…). */
 export const translatableErrors = (errors: Record<string, string>, base: string) =>
   Object.fromEntries(
     SUPPORTED_LANGUAGES.flatMap((lang) => {

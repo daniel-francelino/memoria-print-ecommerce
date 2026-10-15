@@ -1,7 +1,6 @@
 import { FieldGroup } from "@/components/shared/admin/field-group";
 import { useQuery } from "@tanstack/react-query";
 import { Link2 } from "lucide-react";
-
 import { SelectField, TextField } from "@/components/shared/admin/form-fields";
 import { Checkbox } from "@/components/shared/ui/checkbox";
 import { Label } from "@/components/shared/ui/label";
@@ -9,12 +8,10 @@ import { Skeleton } from "@/components/shared/ui/skeleton";
 import { LINK_KINDS, emptyLink, type Link, type LinkKind } from "@/lib/shared/content/link";
 import { getLinkTargets, type LinkTargets } from "@/lib/cms/publishing/render.functions";
 import { emptyTranslatable, type Language } from "@/lib/shared/content/types";
-
 import { TranslatableField } from "@/components/cms/editor/translatable-field";
 
 const NONE = "none";
 
-/** What a link can point to, cached for the screen (pages, their sections, collections). */
 export function useLinkTargets() {
   return useQuery({
     queryKey: ["site-link-targets"],
@@ -23,7 +20,6 @@ export function useLinkTargets() {
   });
 }
 
-/** A short description of where a link goes, for lists. */
 export function describeLink(link: Link | null | undefined, targets: LinkTargets | null): string {
   if (!link) return "Sem link";
   const page = (id: string) => targets?.pages.find((item) => item.id === id);
@@ -46,11 +42,6 @@ export function describeLink(link: Link | null | undefined, targets: LinkTargets
   }
 }
 
-/**
- * Picks where something leads: a page, a section of a page, a collection, an address, WhatsApp or
- * email. Used by menus, buttons, cards and the footer, so a destination is chosen the same way
- * everywhere (the link keeps ids, never addresses).
- */
 export function LinkPicker({
   id,
   label,
@@ -67,7 +58,6 @@ export function LinkPicker({
   hint?: string | undefined;
   value: Link | null;
   onChange: (value: Link | null) => void;
-  /** The link may be left out (a button without one is not shown). */
   optional?: boolean;
   activeLanguages: Language[];
   error?: string | undefined;

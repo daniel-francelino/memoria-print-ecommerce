@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
 import { CheckCheck, HandCoins, ShoppingCart } from "lucide-react";
-
 import { FormError } from "@/components/shared/admin/auth-shell";
 import { TextAreaField } from "@/components/shared/admin/form-fields";
 import { CustomerPicker } from "@/components/erp/customers/customer-picker";
@@ -82,7 +81,6 @@ function Payments({ cart, checkout }: { cart: SaleCart; checkout: SaleCheckout }
       </Button>
     );
   }
-  // Taking out every line means not receiving now: the "Receber agora" button comes back.
   return (
     <PaymentLinesEditor
       lines={checkout.payments}
@@ -95,7 +93,6 @@ function Payments({ cart, checkout }: { cart: SaleCart; checkout: SaleCheckout }
   );
 }
 
-/** The cart, the customer, the discount, the payments and the button that confirms the sale. */
 export function SaleCartPanel({ cart, checkout }: { cart: SaleCart; checkout: SaleCheckout }) {
   const filled = cart.lines.length > 0;
 

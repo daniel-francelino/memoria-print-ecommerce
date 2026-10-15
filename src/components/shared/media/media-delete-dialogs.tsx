@@ -8,16 +8,13 @@ import {
 import type { MediaFolder } from "@/lib/shared/media/types";
 import { invalid } from "@/lib/shared/server-utils";
 
-/** Deletes files for good (those in use are kept) and says how many went and how many stayed. */
 export function DeleteMediaDialog({
   ids,
   onClose,
   onDeleted,
 }: {
-  /** The files to delete; `null` keeps the dialog closed. */
   ids: string[] | null;
   onClose: () => void;
-  /** Runs after some were deleted: refresh and drop them from the selection. */
   onDeleted: (removed: string[]) => void | Promise<void>;
 }) {
   const deletion = useServerAction();
@@ -41,7 +38,6 @@ export function DeleteMediaDialog({
       }
       confirmLabel="Excluir"
       onConfirm={() => {
-        // The ids that went, for the selection: `after` receives no result.
         let removed: string[] = [];
         return deletion.run(
           async () => {
@@ -69,7 +65,6 @@ export function DeleteMediaDialog({
   );
 }
 
-/** Removes the temporary files of uploads nobody finished. */
 export function CleanupUploadsDialog({
   open,
   onOpenChange,
@@ -103,7 +98,6 @@ export function CleanupUploadsDialog({
   );
 }
 
-/** Deletes an empty folder (the files are never deleted with it). */
 export function RemoveMediaFolderDialog({
   folder,
   onClose,

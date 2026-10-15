@@ -1,12 +1,10 @@
 import { Eye, EyeOff } from "lucide-react";
 import { useState, type ComponentProps, type ReactNode } from "react";
-
 import logoMemoria from "@/assets/shared/logo-memoria-transparent.png";
 import { Input } from "@/components/shared/ui/input";
 import { Label } from "@/components/shared/ui/label";
 import { SectionCard } from "@/components/shared/admin/section-card";
 
-/** Centered frame for the authentication screens. */
 export function AuthShell({
   title,
   description,
@@ -34,13 +32,10 @@ export function AuthShell({
 type FieldExtras = {
   id: string;
   label: string;
-  /** Message of the validation error, shown next to the field. */
   error?: string | undefined;
-  /** Expected format or limits, shown under the field. */
   hint?: string | undefined;
 };
 
-/** Label, hint and error shared by the text and password fields. */
 function FieldFrame({
   id,
   label,
@@ -94,7 +89,6 @@ export function Field({ id, label, error, hint, ...props }: FieldExtras & Compon
   );
 }
 
-/** Password input with a button to show/hide what was typed. */
 export function PasswordField({
   id,
   label,

@@ -1,5 +1,4 @@
 import { Trash2 } from "lucide-react";
-
 import { Button } from "@/components/shared/ui/button";
 import {
   Sheet,
@@ -8,10 +7,8 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/shared/ui/sheet";
-
 import type { Draft } from "./pos-sell-draft";
 
-/** The sales put on hold on this device, to take back or discard. */
 export function PosHeldSheet({
   open,
   onOpenChange,

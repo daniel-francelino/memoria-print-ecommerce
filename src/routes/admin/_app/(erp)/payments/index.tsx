@@ -2,7 +2,6 @@ import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-quer
 import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import { ExternalLink, HandCoins, Undo2, Wallet } from "lucide-react";
 import { useState } from "react";
-
 import { DataTable, type DataTableAction } from "@/components/shared/admin/data-table";
 import { FocusChip } from "@/components/shared/admin/focus-chip";
 import { ListToolbar } from "@/components/shared/admin/list-content";
@@ -28,7 +27,6 @@ import type { Receivable } from "@/lib/erp/payments/types";
 export const Route = createFileRoute("/admin/_app/(erp)/payments/")({
   head: adminHead("Pagamentos"),
   beforeLoad: ({ context }) => requireAction(context, "payments.view"),
-  // Accounts with an installment past due, as the dashboard counts them.
   validateSearch: (
     search: Record<string, unknown>,
   ): { overdue?: true | undefined; tab?: "to_refund" | undefined } => ({

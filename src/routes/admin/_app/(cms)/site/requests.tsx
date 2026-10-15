@@ -14,7 +14,6 @@ import {
 } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
-
 import { FormError } from "@/components/shared/admin/auth-shell";
 import { CountryFlag } from "@/components/shared/admin/country-flag";
 import { DataTable, type DataTableColumn } from "@/components/shared/admin/data-table";
@@ -143,10 +142,6 @@ const requestColumns = (
   { id: "status", label: "Estado", cell: (item) => <StatusBadge status={item.status} /> },
 ];
 
-/**
- * wa.me wants only digits, with the country code. A number written with «+» or «00» keeps its own
- * code; a bare nine-digit number is taken as Portuguese (the brand's market).
- */
 const whatsappDigits = (phone: string) => {
   const trimmed = phone.trim();
   const digits = trimmed.replace(/\D/g, "");
@@ -199,7 +194,6 @@ function RequestsPage() {
         : Object.values(counts.data.counts).reduce((sum, value) => sum + (value ?? 0), 0)
       : null;
 
-  // A new search always starts on page 1.
   useEffect(() => {
     if ((search.q ?? "") !== debounced) {
       void navigate({
@@ -207,7 +201,6 @@ function RequestsPage() {
         replace: true,
       });
     }
-    // Only the debounced text drives the address.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debounced]);
   const rows = data?.ok ? data.rows : [];
@@ -323,7 +316,6 @@ function RequestDetail({
   const { busy: converting, run } = useServerAction();
   const canConvert = can(auth, "customers.create") && !request.customerId;
 
-  // Reaching out to someone who is still «new» moves the request on, so nobody has to remember.
   async function markContacted() {
     if (request.status !== "new") return;
     const result = await updateCustomRequest({
@@ -339,7 +331,6 @@ function RequestDetail({
       await onChanged();
     }
   }
-  // Closing the panel with an edited status or note asks first, like every other form.
   useUnsavedChanges(status !== request.status || note !== (request.internalNote ?? ""));
 
   async function save(event: FormEvent) {

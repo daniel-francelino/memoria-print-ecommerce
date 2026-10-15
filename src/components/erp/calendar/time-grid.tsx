@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
-
 import { EventBar } from "@/components/erp/calendar/event-bar";
 import { eventKinds } from "@/components/erp/calendar/event-kinds";
 import { formatLongDay, startOfWeek, weekdayIndex, weekdayNames } from "@/lib/erp/calendar/dates";
@@ -7,7 +6,6 @@ import { MINUTES_IN_DAY, layoutTimed, timeOf, weekSegments } from "@/lib/erp/cal
 import { coversDay, type CalendarEvent, EventStatus } from "@/lib/erp/calendar/types";
 import { LOCALE } from "@/lib/shared/format";
 
-/** Height of one hour, in pixels. */
 const HOUR = 52;
 const GUTTER = "3.25rem";
 
@@ -24,11 +22,6 @@ const nowMinutes = () => {
   return get("hour") * 60 + get("minute");
 };
 
-/**
- * A week or a day by the hour, like Google Calendar: the all-day events on top, then the hours
- * with each timed event as a block (side by side when they overlap), and a line for the time now.
- * Clicking a free slot creates an appointment at that time.
- */
 export function TimeGrid({
   days,
   today,
@@ -37,7 +30,6 @@ export function TimeGrid({
   onOpenDay,
   onCreate,
 }: {
-  /** The days shown: seven for a week, one for a day. */
   days: string[];
   today: string;
   events: CalendarEvent[];
@@ -54,17 +46,14 @@ export function TimeGrid({
     return () => window.clearInterval(id);
   }, []);
 
-  // Start the view around the working day (or the time now, when today is in sight).
   useEffect(() => {
     const target = days.includes(today) ? Math.max(now / 60 - 2, 0) : 7;
     if (scroller.current) scroller.current.scrollTop = target * HOUR;
-    // Only when the days shown change, not every minute.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [first, days.length]);
 
   const columns = `${GUTTER} repeat(${days.length}, minmax(0, 1fr))`;
 
-  // The bars of the all-day strip, placed like in the month view.
   const bars = useMemo(() => {
     const segments = weekSegments(events, startOfWeek(first)).filter((segment) => segment.bar);
     if (days.length === 7) return segments;
@@ -84,7 +73,6 @@ export function TimeGrid({
 
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-card">
-      {/* The days. */}
       <div className="grid border-b border-border" style={{ gridTemplateColumns: columns }}>
         <div />
         {days.map((day) => (
@@ -108,7 +96,6 @@ export function TimeGrid({
         ))}
       </div>
 
-      {/* What lasts all day. */}
       {lanes > 0 ? (
         <div
           className="grid border-b border-border py-1"
@@ -143,7 +130,6 @@ export function TimeGrid({
         </div>
       ) : null}
 
-      {/* The hours. */}
       <div
         ref={scroller}
         className="max-h-[calc(100vh-20rem)] min-h-[26rem] overflow-y-auto"

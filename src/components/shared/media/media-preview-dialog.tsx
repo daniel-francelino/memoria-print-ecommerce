@@ -1,5 +1,4 @@
 import { Eye, ExternalLink } from "lucide-react";
-
 import { Button } from "@/components/shared/ui/button";
 import {
   Dialog,
@@ -11,13 +10,8 @@ import {
 } from "@/components/shared/ui/dialog";
 import { formatBytes } from "@/lib/shared/media/limits";
 import { isDocumentVersion, type MediaItem } from "@/lib/shared/media/types";
-
 import { MediaThumb } from "./media-thumb";
 
-/**
- * A file shown large, to see it properly without leaving the library: an image fitted to the
- * window, a PDF in place. «Ver detalhes» opens the file's own page.
- */
 export function MediaPreviewDialog({
   item,
   onClose,

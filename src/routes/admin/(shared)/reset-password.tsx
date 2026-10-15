@@ -1,6 +1,5 @@
 import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
 import { useRef, useState, type FormEvent } from "react";
-
 import { AuthShell, FormError, PasswordField } from "@/components/shared/admin/auth-shell";
 import { Button } from "@/components/shared/ui/button";
 import { adminHead } from "@/lib/shared/auth/head";

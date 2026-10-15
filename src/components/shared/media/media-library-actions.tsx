@@ -9,7 +9,6 @@ import {
   Trash2,
   Upload,
 } from "lucide-react";
-
 import { Button } from "@/components/shared/ui/button";
 import {
   DropdownMenu,
@@ -20,10 +19,8 @@ import {
 } from "@/components/shared/ui/dropdown-menu";
 import type { useBatchDownload } from "@/hooks/shared/media/use-batch-download";
 
-/** What the person may do with the library. */
 export type MediaLibraryCan = { upload: boolean; update: boolean; delete: boolean };
 
-/** What each action does; the screen decides (opens a dialog, starts a download…). */
 export type MediaLibraryHandlers = {
   newFolder: () => void;
   upload: () => void;
@@ -34,7 +31,6 @@ export type MediaLibraryHandlers = {
   cleanup: () => void;
 };
 
-/** The buttons at the top of the media library: new folder, upload and the «more» menu. */
 export function MediaLibraryActions({
   can,
   selected,
@@ -42,7 +38,6 @@ export function MediaLibraryActions({
   on,
 }: {
   can: MediaLibraryCan;
-  /** Ids of the selected files: the menu offers what applies to them. */
   selected: string[];
   download: ReturnType<typeof useBatchDownload>;
   on: MediaLibraryHandlers;

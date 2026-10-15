@@ -1,9 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import { notFound, denied, fail, parseOutput, type Result } from "@/lib/shared/server-utils";
-
 import type { CalendarEntry, CalendarEvent, CalendarPeriod, EventKind } from "./types";
 import { EventStatus } from "./types";
 
@@ -54,10 +52,6 @@ export const entryStatusSchema = z.object({
   status: z.enum([EventStatus.Planned, EventStatus.Done, EventStatus.Cancelled]),
 });
 
-/**
- * An order shows up twice on the same day when its delivery and an installment fall together, both
- * titled with the order number. The title says which one is which.
- */
 const titleOf = (row: Record<string, unknown>) => {
   const title = row["title"] as string;
   if (row["kind"] === "order_due") return `Entrega · ${title}`;
@@ -81,7 +75,6 @@ const toEvent = (row: Record<string, unknown>): CalendarEvent => ({
   visibility: (row["visibility"] as CalendarEvent["visibility"]) ?? null,
 });
 
-/** Everything the person may see between two dates (needs `calendar.view`; each source needs its own action). */
 export const getCalendarEvents = createServerFn({ method: "GET" })
   .validator(rangeSchema)
   .handler(async ({ data }): Promise<Result<{ period: CalendarPeriod }>> => {
@@ -115,7 +108,6 @@ export const getCalendarEvents = createServerFn({ method: "GET" })
     };
   });
 
-/** One free appointment, to edit it. */
 export const getCalendarEntry = createServerFn({ method: "GET" })
   .validator(z.object({ id }))
   .handler(async ({ data }): Promise<Result<{ entry: CalendarEntry }>> => {

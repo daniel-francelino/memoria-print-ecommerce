@@ -2,10 +2,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { useCallback, useEffect } from "react";
-
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { getSupabaseBrowserClient } from "@/lib/shared/supabase/client";
-
 import {
   getNotificationSummary,
   markAllRead,
@@ -17,17 +15,12 @@ import { isUnread } from "./types";
 
 export const notificationsKey = ["notifications"] as const;
 
-/** What the customer does on the order page: the notification takes the team to the tab about them. */
 const customerKinds = new Set([
   "order.customer_message",
   "order.customer_response",
   "order.customer_upload",
 ]);
 
-/**
- * Unread count and latest notifications. Kept fresh by Supabase Realtime (changes to the
- * user's own rows, filtered by RLS), with a slow poll as a fallback for dropped sockets.
- */
 export const useNotificationSummary = () => {
   const userId = useAuth().user?.id;
   const queryClient = useQueryClient();
@@ -70,7 +63,6 @@ export const useNotificationSummary = () => {
   return query;
 };
 
-/** Actions on notifications; each one refreshes every notification query. */
 export const useNotificationActions = () => {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -101,7 +93,6 @@ export const useNotificationActions = () => {
     [refresh],
   );
 
-  /** Marks it as read and goes to the linked record. */
   const open = useCallback(
     async (item: NotificationItem) => {
       if (isUnread(item)) await read([item.id]);

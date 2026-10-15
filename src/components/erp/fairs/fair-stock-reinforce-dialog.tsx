@@ -1,17 +1,13 @@
 import { PackagePlus, Plus, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-
 import { FormError } from "@/components/shared/admin/auth-shell";
 import { NumberField } from "@/components/shared/admin/form-fields";
-
 import { reinforceFairStock } from "@/lib/erp/fairs/fairs.functions";
 import type { PackingItem } from "@/lib/erp/fairs/types";
-
 import { parseQty } from "./fair-stock-shared";
 import { FormDialog } from "@/components/shared/admin/form-dialog";
 
-/** Takes more of an item already carried to the stand. */
 export function FairStockReinforceDialog({
   fairId,
   item,
@@ -20,7 +16,6 @@ export function FairStockReinforceDialog({
   onDone,
 }: {
   fairId: string;
-  /** The item to reinforce; `null` keeps the dialog closed. */
   item: PackingItem | null;
   onClose: () => void;
   busy: boolean;

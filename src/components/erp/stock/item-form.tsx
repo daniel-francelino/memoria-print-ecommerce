@@ -3,7 +3,6 @@ import { useRouter } from "@tanstack/react-router";
 import { Save } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
-
 import { FormError } from "@/components/shared/admin/auth-shell";
 import { MoneyField, SelectField, TextField } from "@/components/shared/admin/form-fields";
 import { InfoTip } from "@/components/shared/admin/info-tip";
@@ -33,7 +32,6 @@ const parseDecimal = (text: string) => {
   return cleaned === "" ? 0 : Number(cleaned);
 };
 
-/** Creates packaging/materials; edits name, unit and minimum of any item. */
 export function StockItemForm({
   item,
   readOnly = false,
@@ -48,20 +46,13 @@ export function StockItemForm({
 }: {
   item?: StockItem;
   readOnly?: boolean;
-  /** The unit cannot change after the first movement. */
   unitLocked?: boolean;
-  /** The counting cannot change once there are movements or reservations. */
   trackLocked?: boolean;
-  /** Image of the variation behind a finished product: shown, never editable here. */
   image?: { url: string | null };
-  /** Runs after saving (in a side panel), with the id of a new item. */
   onSaved?: (createdId?: string) => void | Promise<void>;
   onStateChange?: (state: { dirty: boolean; busy: boolean }) => void;
-  /** Form id, so a button outside it (the panel footer) can submit it. */
   id?: string;
-  /** Without its own card, to sit inside a card that holds more than this form. */
   bare?: boolean;
-  /** Also edits the reference unit cost of the item (saved together with the rest). */
   withCost?: boolean;
 }) {
   const router = useRouter();
@@ -74,7 +65,6 @@ export function StockItemForm({
   const [min, setMin] = useState(item ? String(item.minQuantity).replace(".", ",") : "0");
   const [track, setTrack] = useState(item?.tracked ?? true);
 
-  // Reference cost: read from the materials list; each consumption keeps its own copy of it.
   const queryClient = useQueryClient();
   const materials = useQuery({
     queryKey: ["materials"],

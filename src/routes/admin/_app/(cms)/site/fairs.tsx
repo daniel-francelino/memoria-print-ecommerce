@@ -3,7 +3,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { CalendarDays, Pencil, Save, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
-
 import { FormError } from "@/components/shared/admin/auth-shell";
 import { EmptyState } from "@/components/shared/admin/empty-state";
 import { TextField } from "@/components/shared/admin/form-fields";
@@ -15,7 +14,6 @@ import { PublishButton } from "@/components/cms/publishing/publish-dialog";
 import { SiteStateBadge, useSiteState } from "@/components/cms/publishing/site-state-badge";
 import { TranslatableField } from "@/components/cms/editor/translatable-field";
 import { Button } from "@/components/shared/ui/button";
-
 import { Label } from "@/components/shared/ui/label";
 import { Switch } from "@/components/shared/ui/switch";
 import { useFormSubmit } from "@/hooks/shared/use-form-submit";
@@ -55,7 +53,6 @@ const datesOf = (fair: SiteFairListing) =>
       ? formatDate(`${fair.startsOn}T12:00:00`)
       : `${formatDate(`${fair.startsOn}T12:00:00`)} – ${formatDate(`${fair.endsOn}T12:00:00`)}`;
 
-/** Why a marked edition does not go to the site (yet), or null when it does. */
 const offSiteReason = (fair: SiteFairListing) => {
   if (fair.eligible) return null;
   if (!fair.startsOn) return "Sem data de início na agenda.";
@@ -257,7 +254,6 @@ function FairDialog({
   );
 }
 
-/** Where a fair stands on the site; an edition that is not eligible (yet, or any more) is not on it. */
 function FairState({ fair }: { fair: SiteFairListing }) {
   const state = useSiteState("fair", fair.fairId, fair.published, fair.eligible);
   return <SiteStateBadge state={state} />;

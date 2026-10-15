@@ -2,11 +2,8 @@ import { useNavigate } from "@tanstack/react-router";
 import { Copy } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-
 import { FormError } from "@/components/shared/admin/auth-shell";
-
 import { Checkbox } from "@/components/shared/ui/checkbox";
-
 import { Input } from "@/components/shared/ui/input";
 import { Label } from "@/components/shared/ui/label";
 import { can } from "@/lib/shared/auth/actions";
@@ -15,16 +12,10 @@ import { cloneProduct } from "@/lib/erp/catalog/products.functions";
 import { cloneProductSchema } from "@/lib/erp/catalog/schemas";
 import { FormDialog } from "@/components/shared/admin/form-dialog";
 
-/**
- * Makes a draft copy of a product. The ficha and the attributes are always copied; the gallery and the
- * variations are optional. Copied variations get a suffix on the SKU (a SKU is unique) and no cost: an unknown
- * cost stays unknown. The copy opens right away so it can be adjusted.
- */
 export function CloneProductDialog({
   product,
   onClose,
 }: {
-  /** The product to copy; `null` keeps the dialog closed. */
   product: { id: string; name: string } | null;
   onClose: () => void;
 }) {
@@ -40,7 +31,6 @@ export function CloneProductDialog({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Each time the dialog opens for a product, start from its name with «(cópia)».
   const [seen, setSeen] = useState<string | null>(null);
   if (product && seen !== product.id) {
     setSeen(product.id);

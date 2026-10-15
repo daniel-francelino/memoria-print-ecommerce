@@ -1,10 +1,8 @@
 import { useRouter } from "@tanstack/react-router";
 import { Ban, CalendarClock, Check, Lock, LockOpen, Save } from "lucide-react";
 import { useState } from "react";
-
 import { RecordActions } from "@/components/shared/admin/record-actions";
 import { OrderCancelDialog } from "@/components/erp/orders/order-list-dialogs";
-
 import { DatePickerField } from "@/components/shared/ui/date-picker-field";
 import { Label } from "@/components/shared/ui/label";
 import { Textarea } from "@/components/shared/ui/textarea";
@@ -17,10 +15,6 @@ import type { OrderDetail } from "@/lib/erp/orders/types";
 import { OrderStatus } from "@/lib/erp/orders/types";
 import { FormDialog } from "@/components/shared/admin/form-dialog";
 
-/**
- * Header buttons of an order: confirm it, change the due date, block or unblock it and cancel it,
- * with the reasons the server requires.
- */
 export function OrderStatusActions({ order }: { order: OrderDetail }) {
   const auth = useAuth();
   const router = useRouter();

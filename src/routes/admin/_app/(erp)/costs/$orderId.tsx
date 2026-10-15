@@ -2,7 +2,6 @@ import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { Calculator, PackageMinus, ReceiptText, Save } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-
 import { FormError } from "@/components/shared/admin/auth-shell";
 import { IconButton } from "@/components/shared/admin/icon-button";
 import { PageHeader } from "@/components/shared/admin/page-header";
@@ -11,7 +10,6 @@ import { PageSkeleton } from "@/components/shared/admin/skeletons";
 import { ConsumeMaterialDialog } from "@/components/erp/costs/consume-dialog";
 import { CostQualityBadge } from "@/components/erp/costs/cost-quality-badge";
 import { Button } from "@/components/shared/ui/button";
-
 import { Input } from "@/components/shared/ui/input";
 import { Label } from "@/components/shared/ui/label";
 import {

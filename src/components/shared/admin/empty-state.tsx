@@ -1,7 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
-/** Message for lists without records, searches without results and failures. */
 export function EmptyState({
   icon: Icon,
   title,

@@ -40,6 +40,7 @@ import { getSiteSettings, getStructureIssues } from "@/lib/cms/settings/site.fun
 import type { Language } from "@/lib/shared/content/types";
 import { cn } from "@/lib/shared/utils";
 import { BlockList } from "@/components/cms/pages/block-list";
+import { attempt } from "@/lib/shared/attempt";
 
 const TABS = ["content", "layout", "seo", "settings"] as const;
 
@@ -75,25 +76,20 @@ export const Route = createFileRoute("/admin/_app/(cms)/site/pages/$pageId")({
 
 const PREVIEW_KEY = "memoria-print-site-preview";
 
-/** A yes/no kept in this browser (the preview on or off), safe when storage is unavailable. */
 function useStoredFlag(key: string, initial: boolean): [boolean, (value: boolean) => void] {
   const [value, setValue] = useState(initial);
   useEffect(() => {
-    try {
+    attempt(() => {
       const stored = window.localStorage.getItem(key);
       if (stored !== null) setValue(stored === "1");
-    } catch {
-      // storage unavailable: the choice lasts for this visit only
-    }
+    });
   }, [key]);
   const update = useCallback(
     (next: boolean) => {
       setValue(next);
-      try {
+      attempt(() => {
         window.localStorage.setItem(key, next ? "1" : "0");
-      } catch {
-        // storage unavailable
-      }
+      });
     },
     [key],
   );
@@ -122,7 +118,6 @@ function PageEditor() {
   const selected = blocks.find((block) => block.id === search.block) ?? blocks[0] ?? null;
   const active: Language[] = settings.ok ? settings.settings.languages.value.active : ["pt"];
 
-  // The page as the preview draws it; it is fetched again whenever something is saved.
   const signature = `${page?.version ?? 0}:${blocks.map((block) => `${block.id}.${block.version}.${block.visible}.${block.sortOrder}`).join(",")}`;
   const model = useQuery({
     queryKey: ["site-render-model", page?.id ?? "", signature],

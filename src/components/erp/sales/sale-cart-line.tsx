@@ -1,15 +1,10 @@
 import { Minus, Plus, X } from "lucide-react";
-
 import { ZoomableThumb } from "@/components/shared/media/zoomable-thumb";
 import { Button } from "@/components/shared/ui/button";
 import { Input } from "@/components/shared/ui/input";
 import { useVariantThumbs } from "@/hooks/erp/catalog/use-thumbs";
 import type { CartLine } from "@/lib/erp/sales/cart";
 
-/**
- * A line of the cart: the picture on the left (opens large), then the name, a quantity stepper, the
- * price (editable by who may). A small × in the top right corner takes the line out.
- */
 export function SaleCartLine({
   line,
   canPrice,

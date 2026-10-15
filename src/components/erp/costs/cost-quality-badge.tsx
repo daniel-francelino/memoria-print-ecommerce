@@ -1,5 +1,4 @@
 import { CircleCheck, CircleDashed, CircleDot, type LucideIcon } from "lucide-react";
-
 import { costQualityLabels } from "@/lib/erp/sales/types";
 import { StatusBadge, type StatusTone } from "@/components/shared/admin/status-badge";
 
@@ -12,7 +11,6 @@ const styles: Record<Quality, { icon: LucideIcon; tone: StatusTone }> = {
   missing: { icon: CircleDashed, tone: "neutral" },
 };
 
-/** How reliable a cost is: worked out (actual), estimated, partly known or still missing. */
 export function CostQualityBadge({ quality }: { quality: Quality }) {
   const { icon: Icon, tone } = styles[quality];
   return (

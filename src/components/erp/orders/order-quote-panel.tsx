@@ -2,7 +2,6 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, FileText, Send, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-
 import { EmptyState } from "@/components/shared/admin/empty-state";
 import { NumberField, TextAreaField } from "@/components/shared/admin/form-fields";
 import { OrderPortalDialog } from "@/components/erp/orders/order-portal-dialog";
@@ -30,7 +29,6 @@ import {
 import { OrderStatus, type OrderDetail } from "@/lib/erp/orders/types";
 import { SectionCard } from "@/components/shared/admin/section-card";
 
-/** What the customer answered, in one line for the team. */
 const responseText = (quote: OrderQuote) => {
   const response = quote.response;
   if (!response) return null;
@@ -39,7 +37,6 @@ const responseText = (quote: OrderQuote) => {
     : `${response.name} pediu ajustes em ${formatDateTime(response.at)}.`;
 };
 
-/** The quote of the order: the versions sent to the customer and what they answered. */
 export function OrderQuotePanel({ order }: { order: OrderDetail }) {
   const auth = useAuth();
   const queryClient = useQueryClient();
@@ -63,7 +60,6 @@ export function OrderQuotePanel({ order }: { order: OrderDetail }) {
   const current = quotes.find((quote) => quote.status !== QuoteStatus.Superseded);
   const stale = !!result?.changedSinceSent && draft;
 
-  // Nothing to show for an order that never had a quote and can no longer get one.
   if (!draft && !query.isLoading && quotes.length === 0) return null;
 
   return (

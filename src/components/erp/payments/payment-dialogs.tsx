@@ -1,9 +1,7 @@
 import { HandCoins, RotateCcw, Undo2, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-
 import { FormError } from "@/components/shared/admin/auth-shell";
-
 import { Input } from "@/components/shared/ui/input";
 import { Label } from "@/components/shared/ui/label";
 import {
@@ -22,7 +20,6 @@ import {
 } from "@/lib/erp/payments/payments.functions";
 import { refundSchema, registerPaymentsSchema, reverseSchema } from "@/lib/erp/payments/schemas";
 import { paymentMethodLabels, type PaymentMethod } from "@/lib/erp/payments/types";
-
 import {
   PaymentLinesEditor,
   centsText,
@@ -35,11 +32,6 @@ import {
 import { ReasonDialog } from "@/components/shared/admin/reason-dialog";
 import { FormDialog } from "@/components/shared/admin/form-dialog";
 
-/**
- * Records one or more receipts for an account. Splitting between methods creates one movement per
- * line in a single transaction. Cash can carry the amount handed over, to show the change; only
- * the amount kept is recorded as received.
- */
 export function RegisterPaymentDialog({
   open,
   onOpenChange,
@@ -141,7 +133,6 @@ export function RegisterPaymentDialog({
   );
 }
 
-/** Money given back to the customer. Records only what was really returned. */
 export function RefundDialog({
   open,
   onOpenChange,
@@ -261,7 +252,6 @@ export function RefundDialog({
   );
 }
 
-/** "The entry was wrong": keeps the original and adds the compensation, with the reason. */
 export function ReverseDialog({
   paymentId,
   onClose,

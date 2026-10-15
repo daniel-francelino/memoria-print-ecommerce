@@ -9,7 +9,6 @@ import {
   TrendingUp,
   Wallet,
 } from "lucide-react";
-
 import {
   BlockError,
   BlockSkeleton,
@@ -28,10 +27,6 @@ const resultLabel: Record<CostState, string> = {
   [CostState.Pending]: "Resultado a apurar",
 };
 
-/**
- * The month so far, with the same figures and rules as the reports (it asks the same database function), and
- * the same comparison with the previous period of equal length.
- */
 export function MoneySummary() {
   const to = todayLisbon();
   const from = `${to.slice(0, 8)}01`;

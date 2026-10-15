@@ -1,5 +1,4 @@
 import { z } from "zod";
-
 import { PAGE_COMPONENTS, layoutComponents, appearanceSchema } from "./blocks";
 import { linkSchema } from "./link";
 import {
@@ -14,10 +13,6 @@ import { pageField, pageSizeField } from "@/lib/shared/pagination";
 
 const language = z.enum(SUPPORTED_LANGUAGES);
 
-/**
- * A text in each language. `pt` is required unless `optional`; `en` and `es` may stay empty while
- * being written (the publish check says which active languages are missing).
- */
 const translatable = (max: number, options: { optional?: boolean } = {}) =>
   z.object({
     pt: options.optional
@@ -47,7 +42,6 @@ const date = z
 
 const VARIABLE = /\{\{\s*([^}]*?)\s*\}\}/g;
 
-/** Unknown `{{variables}}` would reach the visitor as they are: they block saving. */
 const knownVariables = (text: string) =>
   [...text.matchAll(VARIABLE)].every((match) =>
     (TEMPLATE_VARIABLES as readonly string[]).includes(match[1] ?? ""),
@@ -88,7 +82,6 @@ export const languagesSchema = z
       .refine((active) => active.includes("pt"), "O português está sempre ativo.")
       .refine((active) => new Set(active).size === active.length, "Idioma repetido."),
     fallback: language,
-    // Releases and working copies from before phase 6 do not have it.
     inUrl: z.boolean().default(false),
   })
   .refine((value) => value.active.includes(value.fallback), {
@@ -132,7 +125,6 @@ export const announcementSchema = z
     }
   });
 
-/** Shape of each group, used when saving and when reading back what is stored. */
 export const settingSchemas = {
   contacts: contactsSchema,
   social: socialSchema,
@@ -158,7 +150,6 @@ export type SaveSettingInput = z.infer<typeof saveSettingSchema>;
 export const publishSchema = z.object({
   draftHash: z.string().regex(/^[0-9a-f]{32}$/),
   note: z.string().trim().max(300, "Use no máximo 300 caracteres.").optional(),
-  /** Start later (ISO date and time); absent = now. Between 5 minutes and 90 days ahead. */
   liveFrom: z.string().datetime({ offset: true }).optional(),
 });
 
@@ -174,8 +165,6 @@ export const listReleasesSchema = z.object({
   pageSize: pageSizeField().default(20),
 });
 
-// Catalog showcase ---------------------------------------------------------------------------------
-
 const id = z.string().uuid();
 const listingVersion = z.number().int().min(0);
 const accent = z.enum(ACCENTS);
@@ -187,9 +176,7 @@ export const saveCollectionListingSchema = z.object({
   published: z.boolean(),
   featured: z.boolean(),
   accent: accent.nullable(),
-  /** Empty pt = the ERP description. */
   description: translatable(600, { optional: true }),
-  /** Null = the ERP cover. */
   coverVersionId: id.nullable(),
   version: listingVersion,
 });
@@ -198,12 +185,9 @@ export const saveProductListingSchema = z.object({
   productId: id,
   published: z.boolean(),
   featured: z.boolean(),
-  /** Empty pt = the ERP name. */
   title: translatable(80, { optional: true }),
   text: translatable(300, { optional: true }),
-  /** Empty pt = the alternative text of the image in the ERP gallery. */
   alt: translatable(200, { optional: true }),
-  /** Null = the main image of the product. */
   imageVersionId: id.nullable(),
   showPrice: z.boolean(),
   version: listingVersion,
@@ -233,7 +217,6 @@ export const showcaseItemSchema = z.object({ id });
 
 export const listShowcaseProductsSchema = z.object({
   search: z.string().trim().max(80).optional(),
-  /** A collection id, or "none" for products without a collection. */
   collection: z.union([id, z.literal("none")]).optional(),
   offer: z.enum(["authorial", "custom", "resale"]).optional(),
   state: z.enum(SHOWCASE_STATES).default("all"),
@@ -241,7 +224,6 @@ export const listShowcaseProductsSchema = z.object({
   pageSize: pageSizeField(100).default(20),
 });
 
-// What a release holds, checked when the public site reads it.
 const publishedImage = z
   .object({ versionId: id, width: z.number().nullable(), height: z.number().nullable() })
   .nullable();
@@ -279,8 +261,6 @@ export const publishedShowcaseSchema = z.object({
   ),
 });
 
-// Pages, blocks, menus and layouts ---------------------------------------------------------------------
-
 const RESERVED_SLUGS = ["admin", "s", "o", "api", "assets", "robots", "sitemap", "pt", "en", "es"];
 
 const slugPart = z
@@ -291,10 +271,6 @@ const slugPart = z
   .regex(/^([a-z0-9]+(-[a-z0-9]+)*)?$/, "Use só letras minúsculas sem acento, números e hífens.")
   .refine((slug) => !RESERVED_SLUGS.includes(slug), "Este endereço é reservado pelo site.");
 
-/**
- * The address of a page in each language. Portuguese is required (except on the home page, which
- * has none); an empty en/es uses the Portuguese one.
- */
 export const slugMapSchema = z.object({
   pt: slugPart,
   en: slugPart,
@@ -323,7 +299,6 @@ export const createPageSchema = z.object({
 
 export const savePageSchema = z.object({
   pageId: id,
-  /** A system page keeps its address: the server refuses a change. */
   slug: slugMapSchema,
   title: pageTitleSchema,
   seo: pageSeoSchema,
@@ -350,13 +325,9 @@ const pageComponent = z.enum(
 
 export const addBlockSchema = z.object({
   pageId: id,
-  /** A new block of this component, or... */
   component: pageComponent.optional(),
-  /** ...a shared block of the library. */
   sharedId: id.optional(),
-  /** Where it goes (1 = first); absent = at the end. */
   position: z.number().int().min(1).max(60).optional(),
-  /** Content to start from (e.g. when a template fills the page); absent = empty. */
   content: z.record(z.unknown()).optional(),
 });
 
@@ -367,7 +338,6 @@ const anchorSchema = z
   .max(40, "Use no máximo 40 caracteres.")
   .regex(/^([a-z0-9]+(-[a-z0-9]+)*)?$/, "Use só letras minúsculas sem acento, números e hífens.");
 
-/** The content is checked against the fields of the block's component on the server. */
 export const saveBlockSchema = z.object({
   blockId: id,
   content: z.record(z.unknown()),
@@ -434,8 +404,6 @@ export const saveLayoutSchema = z.object({
 
 export const layoutIdSchema = z.object({ layoutId: id });
 
-// Upcoming fairs and custom print requests (phase 6) -------------------------------------------------------
-
 export const saveFairListingSchema = z.object({
   fairId: id,
   published: z.boolean(),
@@ -460,7 +428,6 @@ export const updateRequestSchema = z.object({
 
 export const requestIdSchema = z.object({ id });
 
-/** What the form of the public site will send (docs/cms-site.md, phase 6). */
 export const submitCustomRequestSchema = z
   .object({
     name: z.string().trim().min(2, "Escreva o seu nome.").max(120),
@@ -478,7 +445,6 @@ export const submitCustomRequestSchema = z
     consent: z.literal(true, {
       errorMap: () => ({ message: "Precisamos da sua autorização para responder." }),
     }),
-    /** Never shown to people: robots fill it. */
     website: z.string().max(200).default(""),
   })
   .refine((value) => value.email || value.phone, {
@@ -559,8 +525,6 @@ export const siteImagePicturesSchema = z.object({ ids: z.array(id).max(100) });
 export const publishedMediaSchema = z.record(
   z.object({ small: z.string(), large: z.string(), width: z.number(), height: z.number() }),
 );
-
-// Redirects ------------------------------------------------------------------------------------------
 
 export const saveRedirectSchema = z.object({
   id: id.nullable(),

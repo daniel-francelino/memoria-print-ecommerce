@@ -2,7 +2,6 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { ArrowLeftRight, Boxes } from "lucide-react";
 import { useState } from "react";
-
 import { DataTable } from "@/components/shared/admin/data-table";
 import { DeleteRecordDialogs } from "@/components/shared/admin/delete-record-dialogs";
 import { EditorSheet } from "@/components/shared/admin/editor-sheet";
@@ -39,21 +38,15 @@ import {
   type StockItem,
 } from "@/lib/erp/stock/types";
 
-/** The two stock screens: finished products (from variations) and materials/packaging (made here). */
 export type StockScope = "products" | "materials";
 
 type Availability = All | StockAvailability;
 
-/**
- * Stock list of one scope. Products have no «new item» (they come from variations that are supplied
- * from stock) and filter by collection; materials and packaging are created here and filter by type.
- */
 export function StockListPage({
   scope,
   availability: initialAvailability,
 }: {
   scope: StockScope;
-  /** Availability the dashboard narrowed the list to. */
   availability?: typeof StockAvailability.Low | typeof StockAvailability.Empty | undefined;
 }) {
   const products = scope === "products";
@@ -63,7 +56,6 @@ export function StockListPage({
   const canAdjust = can(auth, "stock.adjust");
 
   const list = useListState<StockTab>(StockStatus.Active);
-  // A new item opens its own page, where the first entry is registered.
   const sheet = useEditorSheet<StockItem>(["stock"], {
     onCreated: (id) =>
       router.navigate({ to: "/admin/stock/$stockItemId", params: { stockItemId: id } }),
@@ -108,7 +100,6 @@ export function StockListPage({
     placeholderData: keepPreviousData,
   });
   const table = listTableProps({ query, list, pageSize: STOCK_PAGE_SIZE });
-  // Finished products show the image of their variation; packaging and materials have none.
   const thumbs = useVariantThumbs(
     table.rows.flatMap((row) => (row.variantId ? [row.variantId] : [])),
   );
@@ -126,7 +117,6 @@ export function StockListPage({
     },
   });
 
-  // Quick adjustment: counted items that are active, for who may register movements.
   const [adjusting, setAdjusting] = useState<StockItem | null>(null);
   const baseActions = rowActionsFor<StockItem>({
     onEdit: (item) =>

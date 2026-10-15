@@ -1,5 +1,4 @@
 import { Link } from "@tanstack/react-router";
-
 import { ALL, type All } from "@/lib/shared/enums";
 import type { DataTableColumn } from "@/components/shared/admin/data-table";
 import { RecordCell } from "@/components/shared/admin/record-cell";
@@ -22,13 +21,11 @@ export const stockTabs: { value: StockTab; label: string }[] = [
   { value: ALL, label: "Todos" },
 ];
 
-/** Why an item cannot be deleted, or `null` when it can (the server also checks its history). */
 export const stockDeleteBlock = (item: Pick<StockItem, "kind">) =>
   item.kind === StockKind.FinishedProduct
     ? "Os produtos acabados nascem das variações e não se excluem aqui. Inative o item."
     : null;
 
-/** Columns of the stock table; `thumbs` maps a variation id to its thumbnail (finished products). */
 export const stockColumns = (thumbs: Record<string, string>): DataTableColumn<StockItem>[] => [
   {
     id: "name",

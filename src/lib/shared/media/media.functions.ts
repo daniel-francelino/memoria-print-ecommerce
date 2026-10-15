@@ -1,5 +1,4 @@
 import { createServerFn } from "@tanstack/react-start";
-
 import { requireActionServer, type Caller } from "@/lib/shared/auth/server-guards";
 import {
   invalid,
@@ -12,7 +11,6 @@ import {
   type Result,
 } from "@/lib/shared/server-utils";
 import { mediaServerStorage } from "@/lib/shared/storage/server";
-
 import { inspectImage } from "./image-info";
 import {
   MAX_DERIVATIVE_BYTES,
@@ -53,7 +51,6 @@ import type {
 } from "./types";
 import { ALL } from "@/lib/shared/enums";
 
-/** Column and direction of each way of ordering the library. */
 const SORTS = {
   recent: ["created_at", false],
   oldest: ["created_at", true],
@@ -63,7 +60,6 @@ const SORTS = {
   size_asc: ["size_bytes", true],
 } as const;
 
-/** How much of the storage limit is taken. Needs `media.view`. */
 export const getStorageUsage = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ usage: StorageUsage }>> => {
     const caller = await requireActionServer("media.view");
@@ -87,7 +83,6 @@ export const getStorageUsage = createServerFn({ method: "GET" }).handler(
   },
 );
 
-/** Rows of a query, a thousand at a time (the API never returns more than that in one go). */
 const allRows = async <T>(
   page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>,
 ): Promise<T[] | null> => {
@@ -101,10 +96,6 @@ const allRows = async <T>(
   return rows;
 };
 
-/**
- * Compares the bucket with the library, object by object: what the bucket really holds, what the library says
- * it holds, objects nothing points to and library files whose object is gone. Read-only; needs `media.delete`.
- */
 export const auditStorage = createServerFn({ method: "POST" }).handler(
   async (): Promise<Result<{ audit: StorageAudit }>> => {
     const caller = await requireActionServer("media.delete");
@@ -135,7 +126,6 @@ export const auditStorage = createServerFn({ method: "POST" }).handler(
         .order("id")
         .range(from, to),
     );
-    // Reference files of orders live in the same bucket, under `orders/`.
     const orderFiles = await allRows<Record<string, unknown>>((from, to) =>
       caller.supabase
         .from("order_attachments")
@@ -220,7 +210,6 @@ export const auditStorage = createServerFn({ method: "POST" }).handler(
   },
 );
 
-/** The library: one page of files with a thumbnail each. Needs `media.view`. */
 export const listMedia = createServerFn({ method: "GET" })
   .validator(listMediaSchema)
   .handler(async ({ data }): Promise<Result<Page<MediaItem>>> => {
@@ -228,7 +217,6 @@ export const listMedia = createServerFn({ method: "GET" })
     if (!caller) return denied;
 
     const [from, to] = rangeOf(data.page, data.pageSize);
-    // Filtering by kind needs an inner join, so only the matching files are counted and listed.
     const versions = data.kind ? "media_versions!inner" : "media_versions";
     let query = caller.supabase
       .from("media_assets")
@@ -250,7 +238,6 @@ export const listMedia = createServerFn({ method: "GET" })
     }
 
     const search = cleanSearch(data.search);
-    // Searching looks in the whole library; browsing shows one folder at a time.
     if (!search && data.folderId !== undefined) {
       query =
         data.folderId === null ? query.is("folder_id", null) : query.eq("folder_id", data.folderId);
@@ -345,7 +332,6 @@ export const updateMedia = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-/** Archiving removes a file from new selections; existing usages keep working. */
 export const setMediaStatus = createServerFn({ method: "POST" })
   .validator(setMediaStatusSchema)
   .handler(async ({ data }): Promise<Result> => {
@@ -363,11 +349,6 @@ export const setMediaStatus = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-/**
- * Deletes a file for good, in three steps because storage and database are not one
- * transaction: block new usages, remove the objects, then remove the rows. If the storage
- * step fails the asset stays blocked and the deletion can simply be tried again.
- */
 export const deleteMedia = createServerFn({ method: "POST" })
   .validator(mediaIdSchema)
   .handler(async ({ data }): Promise<Result> => {
@@ -393,12 +374,6 @@ export const deleteMedia = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-// Uploads -----------------------------------------------------------------------------
-
-/**
- * Step 1: the server checks the rules, reserves the quota and opens one session per file with
- * opaque storage paths; the browser then uploads straight to the private bucket.
- */
 export const createUploadSessions = createServerFn({ method: "POST" })
   .validator(createUploadsSchema)
   .handler(async ({ data }): Promise<Result<{ tickets: UploadTicket[] }>> => {
@@ -429,7 +404,6 @@ export const createUploadSessions = createServerFn({ method: "POST" })
     const tickets: UploadTicket[] = [];
     for (const file of data.files) {
       const base = `editorial/${crypto.randomUUID()}`;
-      // Documents have no smaller copies; their two spare keys are never uploaded.
       const keys = { original: base, thumb: `${base}-thumb`, display: `${base}-display` };
       const wanted = (
         isDocumentMime(file.mime) ? ["original"] : Object.keys(keys)
@@ -451,7 +425,6 @@ export const createUploadSessions = createServerFn({ method: "POST" })
 
       const signed = {} as UploadTicket["uploads"];
       for (const kind of wanted) {
-        // The original is only accepted with the type declared for it; the copies are not typed.
         const target = await storage.createUploadTarget(
           keys[kind],
           kind === "original" ? file.mime : undefined,
@@ -464,7 +437,6 @@ export const createUploadSessions = createServerFn({ method: "POST" })
     return { ok: true, tickets };
   });
 
-/** `image/webp; charset=x` → `image/webp`. */
 const baseType = (contentType: string) => (contentType.split(";")[0] ?? "").trim().toLowerCase();
 
 const sha256 = async (buffer: ArrayBuffer) => {
@@ -472,7 +444,6 @@ const sha256 = async (buffer: ArrayBuffer) => {
   return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 };
 
-/** Drops a session's objects (best effort) and marks the session rejected. */
 const discard = async (
   caller: Caller,
   session: { id: string; storage_key: string; thumb_key: string; display_key: string },
@@ -487,11 +458,6 @@ const discard = async (
   return invalid(message);
 };
 
-/**
- * Step 3: the server downloads what was uploaded and checks the real content (not the
- * declared type), the size and the pixel limit; only then is the file added to the library.
- * Repeating it is safe: the same session always gives the same result.
- */
 export const confirmUpload = createServerFn({ method: "POST" })
   .validator(confirmUploadSchema)
   .handler(async ({ data }): Promise<Result<UploadOutcome>> => {
@@ -518,8 +484,6 @@ export const confirmUpload = createServerFn({ method: "POST" })
       }
 
       const storage = mediaServerStorage(caller);
-      // Measure before reading: the bucket may not limit sizes, and a huge object must never be
-      // pulled into memory.
       const info = await storage.stat(target.storage_key);
       if (!info) {
         return invalid("O arquivo não chegou ao armazenamento. Tente de novo.");
@@ -530,8 +494,6 @@ export const confirmUpload = createServerFn({ method: "POST" })
       ) {
         return discard(caller, target, "O tamanho do arquivo não corresponde ao esperado.");
       }
-      // The type the object is served with must be the declared one (the bucket does not enforce
-      // it), so a file cannot be stored as one type and later served as another.
       if (info.contentType !== null && baseType(info.contentType) !== String(session.mime)) {
         return discard(caller, target, "O tipo do arquivo não corresponde ao esperado.");
       }
@@ -555,7 +517,6 @@ export const confirmUpload = createServerFn({ method: "POST" })
       const buffer = await blob.arrayBuffer();
       const bytes = new Uint8Array(buffer);
 
-      // What the file really is decides, not what the browser declared.
       let width: number | null = null;
       let height: number | null = null;
       if (isDocumentMime(String(session.mime))) {
@@ -583,11 +544,9 @@ export const confirmUpload = createServerFn({ method: "POST" })
       });
       if (error) return fail(error, "Não foi possível concluir o upload.");
 
-      // Every upload is a new file (a name already taken is numbered by the database).
       return { ok: true, ...(outcome as UploadOutcome) };
     }
 
-    // Already confirmed: return the same outcome.
     const { data: outcome, error } = await caller.supabase.rpc("finalize_media_upload", {
       p_session: data.sessionId,
       p_title: null,
@@ -600,7 +559,6 @@ export const confirmUpload = createServerFn({ method: "POST" })
     return { ok: true, ...(outcome as UploadOutcome) };
   });
 
-/** Cancels an upload that was not confirmed: removes its objects and closes the session. */
 export const cancelUpload = createServerFn({ method: "POST" })
   .validator(sessionSchema)
   .handler(async ({ data }): Promise<Result> => {
@@ -627,7 +585,6 @@ export const cancelUpload = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-/** Removes the temporary objects of abandoned uploads (expired sessions only). */
 export const cleanupAbandonedUploads = createServerFn({ method: "POST" }).handler(
   async (): Promise<Result<{ removed: number }>> => {
     const caller = await requireActionServer("media.delete");
@@ -646,9 +603,6 @@ export const cleanupAbandonedUploads = createServerFn({ method: "POST" }).handle
   },
 );
 
-// Folders -------------------------------------------------------------------------------------------------
-
-/** Every folder with the number of files directly inside (a few rows: folders are few). */
 export const listMediaFolders = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ folders: MediaFolder[] }>> => {
     const caller = await requireActionServer("media.view");

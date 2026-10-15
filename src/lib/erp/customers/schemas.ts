@@ -17,7 +17,6 @@ const text = (max: number) => z.string().trim().max(max, `Use no máximo ${max} 
 export const customerFormSchema = z.object({
   name: z.string().trim().min(1, "Indique o nome.").max(120, "Use no máximo 120 caracteres."),
   email: optional(z.string().trim().email("Email inválido.").max(254)),
-  /** International format (`+351912345678`); the country selector builds it. */
   phone: optional(
     z
       .string()
@@ -25,21 +24,18 @@ export const customerFormSchema = z.object({
       .regex(/^\+?[0-9 ()./-]{6,25}$/, "Celular inválido. Confira o número e o país.")
       .refine(isPlausiblePhone, "Esse número não existe no país escolhido. Confira os dígitos."),
   ),
-  /** ISO code of the phone's country (`PT`, `BR`). */
   phoneCountry: optional(
     z
       .string()
       .trim()
       .regex(/^[A-Z]{2}$/),
   ),
-  /** Instagram handle without the `@`. */
   instagram: optional(
     z
       .string()
       .trim()
       .regex(/^[A-Za-z0-9._]{1,30}$/, "Instagram inválido. Use só letras, números, ponto e _."),
   ),
-  /** Birthday as `aaaa-mm-dd`; not in the future, not before 1900. */
   birthDate: optional(
     z
       .string()
@@ -62,7 +58,6 @@ export const customerFormSchema = z.object({
 });
 
 export const createCustomerSchema = customerFormSchema.extend({
-  /** Why a customer is created next to someone with the same email or phone. */
   duplicateReason: optional(text(300)),
 });
 

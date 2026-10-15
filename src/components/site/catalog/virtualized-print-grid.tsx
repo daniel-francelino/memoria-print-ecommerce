@@ -13,17 +13,6 @@ function chunk<T>(items: T[], size: number): T[][] {
   return rows;
 }
 
-/**
- * Window-virtualized replacement for a plain `.map()` grid: only the rows
- * near the viewport are actually mounted, which keeps a large catalog light
- * to render. Rows are grouped to match the CSS grid's own column count
- * (useResponsiveColumns) and measured dynamically (measureElement) since
- * each print has its own aspect ratio and description length.
- *
- * Trade-off accepted deliberately: virtualized rows outside the viewport
- * don't exist in the initial server-rendered HTML, so a crawler that
- * doesn't run JS sees fewer prints per collection than before.
- */
 export function VirtualizedPrintGrid({
   prints,
   language,

@@ -1,6 +1,5 @@
 import type { DeliveryMethod } from "@/lib/erp/orders/types";
 
-/** The draft as it was when the quote was sent. */
 export type QuoteSnapshot = {
   lines: {
     lineNo: number;
@@ -35,7 +34,6 @@ export const quoteStatusLabels: Record<QuoteStatus, string> = {
   [QuoteStatus.Expired]: "Vencido",
 };
 
-/** Days a quote stays open for an answer unless the team chooses otherwise. */
 export const QUOTE_DEFAULT_DAYS = 7;
 
 export type QuoteResponse = {
@@ -45,7 +43,6 @@ export type QuoteResponse = {
   at: string;
 };
 
-/** A version of the quote as the team sees it. */
 export type OrderQuote = {
   id: string;
   version: number;
@@ -57,7 +54,6 @@ export type OrderQuote = {
   response: QuoteResponse | null;
 };
 
-/** The quote the customer sees: the current version, with `open` false once the order moved on. */
 export type PortalQuote = {
   id: string;
   version: number;
@@ -84,7 +80,6 @@ export type PortalQuoteAnswer = {
     | "name_required";
 };
 
-/** What to tell the customer when the answer was not taken. */
 export const portalQuoteFailure: Record<Exclude<PortalQuoteAnswer["state"], "ok">, string> = {
   unavailable: "Não foi possível registrar a resposta. Fale com a gente por WhatsApp.",
   quote_expired: "Este orçamento venceu. Fale com a gente para receber um novo.",

@@ -1,6 +1,5 @@
 import { ImagePlus } from "lucide-react";
 import { useState } from "react";
-
 import { InfoTip } from "@/components/shared/admin/info-tip";
 import { MediaPicker } from "@/components/shared/media/media-picker";
 import { MediaThumb } from "@/components/shared/media/media-thumb";
@@ -10,11 +9,6 @@ import { can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import type { ImageRef } from "@/lib/shared/content/blocks";
 
-/**
- * One image of the content, chosen from the library (the shared picker, which also uploads), or
- * left empty. Choosing never publishes: the web copies go to
- * the public space only when the site is published.
- */
 export function ImagePickField({
   label,
   hint,
@@ -27,9 +21,7 @@ export function ImagePickField({
   label: string;
   hint?: string | undefined;
   value: ImageRef | null;
-  /** Thumbnail of the chosen image; undefined while it is still being fetched, null if there is none. */
   pictureUrl: string | null | undefined;
-  /** The new value and, when just picked, its thumbnail. */
   onChange: (value: ImageRef | null, thumbUrl?: string | null) => void;
   emptyText?: string;
   disabled: boolean;

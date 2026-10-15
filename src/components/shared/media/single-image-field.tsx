@@ -1,6 +1,5 @@
 import { ImagePlus, Trash2 } from "lucide-react";
 import { useState } from "react";
-
 import { Field } from "@/components/shared/admin/auth-shell";
 import { InfoTip } from "@/components/shared/admin/info-tip";
 import { MediaPicker } from "@/components/shared/media/media-picker";
@@ -9,10 +8,6 @@ import { Button } from "@/components/shared/ui/button";
 import type { SingleImageDraft } from "@/hooks/shared/media/use-single-image";
 import type { SingleImage } from "@/lib/shared/media/types";
 
-/**
- * One image inside a form: choose from the library, replace, remove, alternative text. Edits stay
- * in the draft until the form is saved. `fallback` is shown, labelled, while there is no image.
- */
 export function SingleImageField({
   draft,
   title,
@@ -25,10 +20,8 @@ export function SingleImageField({
   draft: SingleImageDraft;
   title: string;
   tip?: string | undefined;
-  /** Image used instead while there is none (e.g. the product's main image). */
   fallback?: SingleImage | null | undefined;
   canEdit: boolean;
-  /** The user may open the library (`media.view`). */
   canPick: boolean;
   disabled?: boolean | undefined;
 }) {

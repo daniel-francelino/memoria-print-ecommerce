@@ -1,5 +1,4 @@
 import { Ban, CircleCheck, Clock, Gauge, Trash2, type LucideIcon } from "lucide-react";
-
 import { shareStateLabels, ShareState } from "@/lib/shared/media/sharing-types";
 import { StatusBadge, type StatusTone } from "@/components/shared/admin/status-badge";
 
@@ -20,7 +19,6 @@ const styles: Record<ShareState, { icon: LucideIcon; tone: StatusTone }> = {
   },
 };
 
-/** The state of a share link: active, expired, out of downloads, revoked or without content. */
 export function ShareStatusBadge({ state }: { state: ShareState }) {
   const { icon: Icon, tone } = styles[state];
   return (

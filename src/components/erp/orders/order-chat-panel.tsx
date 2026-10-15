@@ -18,7 +18,6 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { toast } from "sonner";
-
 import { IconButton } from "@/components/shared/admin/icon-button";
 import { ChatThread, type ThreadItem } from "@/components/erp/orders/chat-thread";
 import {
@@ -71,7 +70,6 @@ import { formatDate } from "@/lib/shared/format";
 import { OrderStatus, type OrderDetail } from "@/lib/erp/orders/types";
 import { SectionCard } from "@/components/shared/admin/section-card";
 
-/** The conversation of the order: what the customer writes on the tracking page and the answers. */
 export function OrderChatPanel({ order }: { order: OrderDetail }) {
   const auth = useAuth();
   const queryClient = useQueryClient();
@@ -90,13 +88,11 @@ export function OrderChatPanel({ order }: { order: OrderDetail }) {
     queryKey: key,
     queryFn: () => listOrderChat({ data: { orderId: order.id } }),
     enabled: canChat,
-    // A new message shows up within seconds; nothing to ask for while the tab is in the background.
     refetchInterval: () => (document.visibilityState === "visible" ? 5000 : false),
     refetchOnWindowFocus: true,
   });
   const chat = query.data?.ok ? query.data.chat : null;
 
-  // Ready answers and the service-hours text, shared by the whole team.
   const extrasKey = ["order-chat-extras"];
   const extrasQuery = useQuery({
     queryKey: extrasKey,
@@ -110,7 +106,6 @@ export function OrderChatPanel({ order }: { order: OrderDetail }) {
   const [managing, setManaging] = useState(false);
   const [editingHours, setEditingHours] = useState(false);
 
-  // To tell the customer by hand (WhatsApp or e-mail): who they are and the link of the order.
   const contactQuery = useQuery({
     queryKey: ["order-contact", order.id],
     queryFn: () => getOrderContact({ data: { orderId: order.id } }),
@@ -137,7 +132,6 @@ export function OrderChatPanel({ order }: { order: OrderDetail }) {
       ).length
     : 0;
 
-  // Reading the panel marks the messages as read.
   useEffect(() => {
     const element = sectionRef.current;
     if (!element || !chat || unread === 0) return;
@@ -158,7 +152,6 @@ export function OrderChatPanel({ order }: { order: OrderDetail }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chat?.teamRead, unread, order.id]);
 
-  // The latest message stays in view.
   const count = chat?.messages.length ?? 0;
   useEffect(() => {
     if (count > lastCount.current) {
@@ -210,7 +203,6 @@ export function OrderChatPanel({ order }: { order: OrderDetail }) {
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-    // Enter sends; Shift+Enter breaks the line.
     if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
       event.preventDefault();
       void send();
@@ -224,13 +216,11 @@ export function OrderChatPanel({ order }: { order: OrderDetail }) {
     prazo: order.dueDate ? formatDate(order.dueDate) : "a combinar",
   };
 
-  /** Puts a ready answer in the box, after what is already typed; the person reviews and sends. */
   function insertTemplate(template: ChatTemplate) {
     const filled = fillTemplate(template.body, values);
     setText((current) => (current.trim() ? `${current.trimEnd()}\n\n${filled}` : filled));
   }
 
-  // A notice by hand: opens WhatsApp or the e-mail with the message and the link already written.
   const noticeUrl = portalLink ? portalUrlOf(window.location.origin, portalLink.token) : null;
   const noticeText = `Oi, ${firstName || "tudo bem"}! Tem novidade no seu pedido ${order.number}. Acompanhe por aqui: ${noticeUrl ?? ""}
 Senha: ${portalLink?.password ?? ""}`;

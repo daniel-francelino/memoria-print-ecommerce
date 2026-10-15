@@ -5,7 +5,6 @@ export type CollectionProductItem = {
   name: string;
   status?: string;
   category?: string | null;
-  /** Name of the other collection the product belongs to today, when it would be moved. */
   from?: string | null;
 };
 
@@ -17,15 +16,9 @@ const nextKey = () => `row-${++rowCounter}`;
 const toRows = (items: CollectionProductItem[]): CollectionProductRow[] =>
   items.map((product) => ({ key: nextKey(), product }));
 
-/**
- * Local draft of the products of a collection. Nothing is persisted here: the form reads
- * `toAdd`/`toRemove` on save. A new row stays empty until a product is picked, and only one
- * empty row can exist at a time.
- */
 export function useCollectionProducts(initial: CollectionProductItem[]) {
   const [rows, setRows] = useState<CollectionProductRow[]>(() => toRows(initial));
 
-  // Re-sync with the server list after a save (or any reload that changes the membership).
   const signature = initial.map((item) => item.id).join(",");
   useEffect(() => {
     setRows(toRows(initial));

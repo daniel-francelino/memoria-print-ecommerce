@@ -3,23 +3,18 @@ import { useServerAction } from "@/hooks/shared/use-server-action";
 import { cancelOrder, confirmOrder } from "@/lib/erp/orders/orders.functions";
 import { ReasonDialog } from "@/components/shared/admin/reason-dialog";
 
-/** The order a dialog works on: only its id and number are needed to open it. */
 export type OrderRef = {
   id: string;
   number: string;
-  /** The version the person saw: with it, a change made meanwhile by someone else is refused. */
   version?: number;
 };
 
 type DialogProps = {
-  /** The order to act on; `null` keeps the dialog closed. */
   order: OrderRef | null;
   onClose: () => void;
-  /** Runs after the server accepted the change (refresh the list or the page). */
   onDone: () => void | Promise<void>;
 };
 
-/** Asks before confirming an order: stock gets reserved and made-to-order production starts. */
 export function OrderConfirmDialog({ order, onClose, onDone }: DialogProps) {
   const action = useServerAction();
 
@@ -48,7 +43,6 @@ export function OrderConfirmDialog({ order, onClose, onDone }: DialogProps) {
   );
 }
 
-/** Cancelling an order asks for the reason, which stays in its history. */
 export function OrderCancelDialog({ order, onClose, onDone }: DialogProps) {
   const action = useServerAction();
 

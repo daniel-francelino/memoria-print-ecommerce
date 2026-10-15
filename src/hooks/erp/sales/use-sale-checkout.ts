@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { toast } from "sonner";
-
 import type { PickedCustomer } from "@/components/erp/customers/customer-picker";
 import {
   linesTotal,
@@ -16,15 +15,9 @@ import { parseEurosToCents } from "@/lib/shared/format";
 import { DiscountKind } from "@/lib/erp/sales/cart";
 import { createSaleSchema } from "@/lib/erp/sales/schemas";
 import { createSale } from "@/lib/erp/sales/sales.functions";
-
 import type { SaleCart } from "./use-sale-cart";
 import type { SaleChannel } from "./use-sale-channel";
 
-/**
- * Everything between a filled cart and a confirmed sale: customer, payments, the amount left to
- * collect and the request itself. Nothing is announced as done before the server answers, and the
- * cart is kept when the server refuses (for example the last unit is gone).
- */
 export function useSaleCheckout({
   cart,
   channel,
@@ -33,7 +26,6 @@ export function useSaleCheckout({
 }: {
   cart: SaleCart;
   channel: SaleChannel;
-  /** Selling at a fair edition: the sale is attached to it. */
   fairContext: { id: string; name: string } | undefined;
   onSold: () => void;
 }) {

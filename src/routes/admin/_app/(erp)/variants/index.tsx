@@ -2,7 +2,6 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { Boxes } from "lucide-react";
 import { useState } from "react";
-
 import { DataTable } from "@/components/shared/admin/data-table";
 import { DeleteRecordDialogs } from "@/components/shared/admin/delete-record-dialogs";
 import { EditorSheet } from "@/components/shared/admin/editor-sheet";
@@ -52,13 +51,11 @@ function VariantsPage() {
 
   const list = useListState<VariantTab>("active");
   const [supply, setSupply] = useState<SupplyFilter>("all");
-  // A new variation opens its own page, where stock, images and the rest are managed.
   const sheet = useEditorSheet<Variant>(["variants"], {
     onCreated: (variantId) =>
       router.navigate({ to: "/admin/variants/$variantId", params: { variantId } }),
   });
 
-  // The products to choose from are only needed once the panel is opened.
   const { data: productOptions } = useQuery({
     queryKey: ["variant-product-options"],
     queryFn: () => listProductsForVariants(),

@@ -16,7 +16,6 @@ export const paymentTabs: { value: PaymentTab; label: string }[] = [
   { value: "movements", label: "Recebimentos" },
 ];
 
-/** Columns of the accounts tables; `view` says whether the amount is to collect or to refund. */
 export const receivableColumns = (
   view: "to_collect" | "to_refund",
 ): DataTableColumn<Receivable>[] => [

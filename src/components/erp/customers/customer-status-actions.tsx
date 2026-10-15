@@ -1,6 +1,5 @@
 import { useRouter } from "@tanstack/react-router";
 import { Archive, ArchiveRestore, Trash2 } from "lucide-react";
-
 import { RecordActions } from "@/components/shared/admin/record-actions";
 import { useServerAction } from "@/hooks/shared/use-server-action";
 import { can } from "@/lib/shared/auth/actions";
@@ -9,7 +8,6 @@ import { deleteCustomer, setCustomerStatus } from "@/lib/erp/customers/customers
 import type { Customer } from "@/lib/erp/customers/types";
 import { CustomerStatus } from "@/lib/erp/customers/types";
 
-/** Header buttons of a customer: archive or reactivate the record, and delete it. */
 export function CustomerStatusActions({ customer }: { customer: Customer }) {
   const auth = useAuth();
   const router = useRouter();

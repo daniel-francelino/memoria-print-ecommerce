@@ -1,5 +1,4 @@
 import { createServerFn } from "@tanstack/react-start";
-
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import {
   notFound,
@@ -11,7 +10,6 @@ import {
   type Page,
   type Result,
 } from "@/lib/shared/server-utils";
-
 import {
   listSuppliersSchema,
   saveSupplierItemSchema,
@@ -107,7 +105,6 @@ export const listSuppliers = createServerFn({ method: "GET" })
     const { data: rows, count, error } = await query;
     if (error) return fail(error, "Não foi possível carregar os fornecedores.");
 
-    // Purchases still to arrive, per supplier of this page.
     const ids = rows.map((row) => row.id);
     const open = new Map<string, number>();
     if (ids.length > 0) {
@@ -140,7 +137,6 @@ export const listSuppliers = createServerFn({ method: "GET" })
     };
   });
 
-/** Active suppliers, to choose one in a form. */
 export const listSupplierOptions = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ suppliers: SupplierOption[] }>> => {
     const caller = await requireActionServer("supply.view");
@@ -246,7 +242,6 @@ export const setSupplierStatus = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-/** Only suppliers without purchases or expenses can be deleted; the others are made inactive. */
 export const deleteSupplier = createServerFn({ method: "POST" })
   .validator(supplierIdSchema)
   .handler(async ({ data }): Promise<Result> => {
@@ -304,7 +299,6 @@ export const deleteSupplierItem = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-/** Items that can be put in a purchase, with what each supplier asks for them. */
 export const searchPurchasable = createServerFn({ method: "GET" })
   .validator(searchPurchasableSchema)
   .handler(async ({ data }): Promise<Result<{ items: PurchasableItem[]; total: number }>> => {

@@ -1,7 +1,6 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { ChevronDown, ChevronLeft, LayoutGrid, SearchX } from "lucide-react";
 import { useState } from "react";
-
 import { MediaThumb } from "@/components/shared/media/media-thumb";
 import { Button } from "@/components/shared/ui/button";
 import {
@@ -21,18 +20,14 @@ import { listPosMenu, searchPosVariants } from "@/lib/pdv/sell/pos.functions";
 import type { PosMenuCategory, PosSession, PosVariant } from "@/lib/pdv/sell/types";
 import { cn } from "@/lib/shared/utils";
 
-/** Variations loaded per scroll step. */
 const PAGE_SIZE = 24;
-/** Up to this many collections show as buttons; more become a list to choose from. */
 const MAX_CHIPS = 6;
 const ALL = "all";
 const GRID = "grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
-/** One brand colour per category tile, in turn. */
 const TILE_COLORS = ["bg-terracota", "bg-azul", "bg-cacto", "bg-amarelo", "bg-argila"];
 
 const plural = (count: number) => (count === 1 ? "1 artigo" : `${count} artigos`);
 
-/** The category tiles that open the sell screen: tap one to see what is inside. */
 function CategoryTiles({
   categories,
   thumbs,
@@ -96,7 +91,6 @@ function CategoryTiles({
   );
 }
 
-/** Placeholder cards with the same shape as the real ones, so nothing jumps when they arrive. */
 function GridSkeleton({ count }: { count: number }) {
   return (
     <ul className={GRID} role="status" aria-busy="true" aria-label="Carregando artigos">
@@ -113,7 +107,6 @@ function GridSkeleton({ count }: { count: number }) {
   );
 }
 
-/** One article: its picture, name, price and what is left. Tapping it adds one unit to the cart. */
 function VariantCard({
   variant,
   thumb,
@@ -127,7 +120,6 @@ function VariantCard({
   inCart: number;
   orderMode: boolean;
   onAdd: (variant: PosVariant) => void;
-  /** Sold out on the stand: tapping brings more units instead. */
   onReinforce?: ((variant: PosVariant) => void) | undefined;
 }) {
   const madeToOrder = variant.supply === "made_to_order";
@@ -189,11 +181,6 @@ function VariantCard({
   );
 }
 
-/**
- * What can go in the cart, as a menu: the categories first (Prints, Postais…), then what is inside
- * the chosen one, narrowed by collection. A search looks inside what is chosen, or everywhere from
- * the start. The grid loads more articles as its end comes into view.
- */
 export function PosCatalog({
   session,
   orderMode,
@@ -205,16 +192,12 @@ export function PosCatalog({
   onReinforce,
 }: {
   session: PosSession;
-  /** "Sob encomenda": every active variation, made to order included. */
   orderMode: boolean;
-  /** The search, already debounced. */
   search: string;
-  /** The typed text has not reached `search` yet: what is on screen is already out of date. */
   typing: boolean;
   onClearSearch: () => void;
   cartById: Map<string, number>;
   onAdd: (variant: PosVariant) => void;
-  /** At a fair, with permission: bring more units of a sold-out article to the stand. */
   onReinforce?: ((variant: PosVariant) => void) | undefined;
 }) {
   const auth = useAuth();
@@ -228,7 +211,6 @@ export function PosCatalog({
     staleTime: 60_000,
   });
   const categories = menuQuery.data?.ok ? menuQuery.data.categories : [];
-  // A single category needs no menu: go straight to what it has.
   const only = categories.length === 1 ? categories[0] : undefined;
   const category = categories.find((item) => item.id === categoryId) ?? only ?? null;
   const collection = category?.collections.find((item) => item.id === collectionId) ?? null;
@@ -262,7 +244,6 @@ export function PosCatalog({
     menuQuery.isPending ||
     (!showTiles && (query.isPending || (query.isPlaceholderData && query.isFetching) || typing));
 
-  // Pictures: the variation's own, when the viewer can see them, else the product's main one.
   const ownPictures = can(auth, "variants.view");
   const variantThumbs = useVariantThumbs(ownPictures ? variants.map((item) => item.id) : []);
   const productThumbs = useProductThumbs([
@@ -416,7 +397,6 @@ export function PosCatalog({
               </ul>
               {query.isFetchingNextPage ? <GridSkeleton count={4} /> : null}
               <div ref={sentinel} aria-hidden="true" />
-              {/* The same as scrolling to the end, for who cannot scroll (keyboard, screen reader). */}
               {query.hasNextPage && !query.isFetchingNextPage ? (
                 <div className="flex justify-center">
                   <Button

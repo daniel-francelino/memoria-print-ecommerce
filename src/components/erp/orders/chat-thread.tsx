@@ -1,20 +1,14 @@
 import { Fragment, type ReactNode } from "react";
-
 import { LOCALE, TIME_ZONE } from "@/lib/shared/format";
 import { cn } from "@/lib/shared/utils";
 
-/** A message ready to draw: who it is from relative to the reader, and what to show under it. */
 export type ThreadItem = {
   key: string;
-  /** `mine` on the right, `other` on the left, `note` (internal) and `system` in the middle. */
   side: "mine" | "other" | "note" | "system";
   text: string;
-  /** Who wrote it, shown above the bubble when it is not the reader. */
   name?: string | null;
   at: string;
-  /** Small line under the bubble: "Enviando…", "Vista pela equipe", an error. */
   status?: ReactNode;
-  /** Something to do with this message (delete, try again), shown next to the time. */
   action?: ReactNode;
   struck?: boolean;
 };
@@ -33,7 +27,6 @@ const timeFormat = new Intl.DateTimeFormat(LOCALE, {
 
 const dayKey = (iso: string) => dayKeyFormat.format(new Date(iso));
 
-/** "Hoje", "Ontem" or "12 de outubro". */
 const dayLabel = (iso: string, now = new Date()) => {
   const key = dayKey(iso);
   if (key === dayKey(now.toISOString())) return "Hoje";
@@ -43,10 +36,6 @@ const dayLabel = (iso: string, now = new Date()) => {
 
 const timeLabel = (iso: string) => timeFormat.format(new Date(iso));
 
-/**
- * The messages of a conversation, oldest first, with a label between days. Text is drawn as plain
- * text (never HTML or Markdown), keeping the line breaks.
- */
 export function ChatThread({ items, empty }: { items: ThreadItem[]; empty?: ReactNode }) {
   if (items.length === 0) return <>{empty}</>;
 

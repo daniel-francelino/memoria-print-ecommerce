@@ -1,6 +1,5 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { HardDrive, ScanSearch } from "lucide-react";
-
 import { Button } from "@/components/shared/ui/button";
 import {
   Dialog,
@@ -17,10 +16,8 @@ import { auditStorage, getStorageUsage } from "@/lib/shared/media/media.function
 import type { StorageAudit } from "@/lib/shared/media/types";
 import { DetailRow } from "@/components/shared/admin/detail-row";
 
-/** Query key to refresh after an upload or a deletion. */
 export const STORAGE_USAGE_KEY = ["media-storage"] as const;
 
-/** Shows storage usage in a dialog so it stays available without taking space in the library. */
 export function StorageMeter({
   open,
   onOpenChange,

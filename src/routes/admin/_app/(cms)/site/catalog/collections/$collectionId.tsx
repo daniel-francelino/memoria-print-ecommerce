@@ -2,7 +2,6 @@ import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { Database, ExternalLink, Globe, Package } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-
 import { EmptyState } from "@/components/shared/admin/empty-state";
 import { LoaderError } from "@/components/cms/common/loader-error";
 import { PageHeader } from "@/components/shared/admin/page-header";
@@ -318,7 +317,6 @@ function CollectionForm({
   );
 }
 
-/** Products of the collection, in the order of the site (those on the site first). */
 function CollectionProducts({ products }: { products: ShowcaseProductRow[] }) {
   const router = useRouter();
   const [moving, setMoving] = useState(false);

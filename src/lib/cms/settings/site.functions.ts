@@ -1,8 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
-
 import { requireActionServer, type Caller } from "@/lib/shared/auth/server-guards";
 import { invalid, denied, fail, rangeOf, type Page, type Result } from "@/lib/shared/server-utils";
-
 import { checkSiteSettings, checkStructure } from "@/lib/cms/publishing/checks";
 import { ensureSiteMedia, loadMediaStatus, mediaIssues } from "@/lib/cms/media/media.functions";
 import { loadStructure, type Structure } from "@/lib/cms/pages/pages.functions";
@@ -31,7 +29,6 @@ import {
 
 const num = (value: unknown) => Number(value ?? 0);
 
-/** `settings.contacts` → `contacts`, `showcase.products` → `showcase_products`; unknown ones are dropped. */
 const toChangeKeys = (changed: unknown): ChangeKey[] =>
   ((changed ?? []) as string[]).flatMap((item): ChangeKey[] => {
     if (item === "showcase.collections") return ["showcase_collections"];
@@ -45,7 +42,6 @@ const toChangeKeys = (changed: unknown): ChangeKey[] =>
     return (SETTING_KEYS as readonly string[]).includes(key) ? [key as SettingKey] : [];
   });
 
-/** Issues of the showcase items that are on the site (missing fields, leaving, stale prices…). */
 const loadShowcaseIssues = async (caller: Caller) => {
   const { data, error } = await caller.supabase.rpc("site_showcase_issues");
   if (error) return { error };
@@ -109,10 +105,8 @@ export const loadSettings = async (caller: Caller) => {
   return { records };
 };
 
-/** Ids of the collections that are on the site (marked and active in the ERP). */
 export const loadOnSiteCollections = async (caller: Caller) => {
   const { data, error } = await caller.supabase.rpc("site_showcase_collections");
-  // A profile without access to the showcase simply has none to link to.
   if (error) return new Set<string>();
   return new Set(
     ((data ?? []) as { item: { id: string; published: boolean; status: string } }[])
@@ -121,7 +115,6 @@ export const loadOnSiteCollections = async (caller: Caller) => {
   );
 };
 
-/** The checks of pages, menus and layouts, from the structure as loaded. */
 export const structureIssues = (
   structure: Structure,
   languages: Language[],
@@ -136,7 +129,6 @@ export const structureIssues = (
     collections,
   });
 
-/** Active languages of the working copy (Portuguese when the group cannot be read). */
 const activeLanguages = (records: SiteSettingsRecords): Language[] => {
   const parsed = languagesSchema.safeParse(records.languages?.value);
   return parsed.success ? parsed.data.active : ["pt"];
@@ -145,7 +137,6 @@ const activeLanguages = (records: SiteSettingsRecords): Language[] => {
 const settingsValues = (records: SiteSettingsRecords) =>
   Object.fromEntries(Object.values(records).map((record) => [record.key, record.value]));
 
-/** State of the Site space: latest release, what changed since, and what to fix before publishing. */
 export const getSiteOverview = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ overview: SiteOverview }>> => {
     const caller = await requireActionServer("site.view");
@@ -207,7 +198,6 @@ export const getSiteOverview = createServerFn({ method: "GET" }).handler(
   },
 );
 
-/** The working copy of every settings group, with the versions needed to save them. */
 export const getSiteSettings = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ settings: SiteSettingsRecords }>> => {
     const caller = await requireActionServer("site.view");
@@ -237,10 +227,6 @@ export const saveSiteSetting = createServerFn({ method: "POST" })
     return { ok: true, version: num(version) };
   });
 
-/**
- * Publishes the working copy. Checks again on the server (errors block) and only goes ahead if
- * the working copy is still the one the person reviewed.
- */
 export const publishSite = createServerFn({ method: "POST" })
   .validator(publishSchema)
   .handler(async ({ data }): Promise<Result<{ number: number }>> => {
@@ -268,7 +254,6 @@ export const publishSite = createServerFn({ method: "POST" })
       return invalid("Há itens por corrigir antes de publicar.");
     }
 
-    // Images first: the database refuses a release whose images are not public.
     const copied = await ensureSiteMedia(caller, null);
     if (!copied.ok) return copied;
 
@@ -281,7 +266,6 @@ export const publishSite = createServerFn({ method: "POST" })
     return { ok: true, number: num(number) };
   });
 
-/** Cancels the scheduled release before its time; the working copy keeps the changes. */
 export const cancelScheduledRelease = createServerFn({ method: "POST" })
   .validator(cancelScheduleSchema)
   .handler(async ({ data }): Promise<Result> => {
@@ -302,7 +286,6 @@ export const listSiteReleases = createServerFn({ method: "GET" })
       if (!caller) return denied;
 
       const [from] = rangeOf(data.page, data.pageSize);
-      // The scheduled release is asked apart: it may sit on another page than the one shown.
       const [listed, schedule] = await Promise.all([
         caller.supabase.rpc("site_releases_list", { p_limit: data.pageSize, p_offset: from }),
         caller.supabase.rpc("site_schedule"),
@@ -338,14 +321,12 @@ export const listSiteReleases = createServerFn({ method: "GET" })
     },
   );
 
-/** Publishes an earlier release again (as a new one) and brings the working copy back to it. */
 export const revertSiteRelease = createServerFn({ method: "POST" })
   .validator(revertSchema)
   .handler(async ({ data }): Promise<Result<{ number: number }>> => {
     const caller = await requireActionServer("site.publish");
     if (!caller) return denied;
 
-    // The release may use images that were retired since: they are made public again first.
     const copied = await ensureSiteMedia(caller, data.releaseId);
     if (!copied.ok) return copied;
 
@@ -357,11 +338,6 @@ export const revertSiteRelease = createServerFn({ method: "POST" })
     return { ok: true, number: num(number) };
   });
 
-/**
- * The items in the release the site shows now, to tell «No ar» from «marked for the next
- * publication». Without the database function (not migrated yet) the answer is `null` and the
- * screens fall back to «marked».
- */
 export const getLiveIds = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ live: LiveIds | null }>> => {
     const caller = await requireActionServer("site.view");
@@ -378,7 +354,6 @@ export const getLiveIds = createServerFn({ method: "GET" }).handler(
   },
 );
 
-/** How many groups of content differ from the latest release, cheap enough for every page header. */
 export const getPendingSiteChanges = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ pending: number; neverPublished: boolean }>> => {
     const caller = await requireActionServer("site.view");
@@ -395,7 +370,6 @@ export const getPendingSiteChanges = createServerFn({ method: "GET" }).handler(
   },
 );
 
-/** What is wrong with the pages, menus and layouts as saved (for the lists and the editors). */
 export const getStructureIssues = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ issues: SiteIssue[] }>> => {
     const caller = await requireActionServer("site.view");

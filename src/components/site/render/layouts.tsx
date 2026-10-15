@@ -1,6 +1,5 @@
 import { ChevronDown, Instagram, Mail, Menu, X } from "lucide-react";
 import { useState } from "react";
-
 import logoMemoria from "@/assets/shared/logo-memoria-transparent.png";
 import { WhatsAppIcon } from "@/components/shared/icons/whatsapp-icon";
 import { LanguageSwitcher } from "@/components/site/layout/language-switcher";
@@ -9,7 +8,6 @@ import type { BlockContent } from "@/lib/shared/content/blocks";
 import type { RenderLayout, RenderMenuItem } from "@/lib/shared/content/render-model";
 import type { Language, Translatable } from "@/lib/shared/content/types";
 import { cn } from "@/lib/shared/utils";
-
 import { useRender } from "./context";
 import { siteButtonClass } from "@/components/site/layout/site-button";
 
@@ -20,7 +18,6 @@ const text = (value: unknown, language: Language) => {
 
 type Entry = { id: string; label: string; href: string; newTab: boolean; children: Entry[] };
 
-/** The menu as a tree of entries with an address; a link that leads nowhere is left out. */
 function useMenu(menuId: unknown): Entry[] {
   const { site, language, resolve } = useRender();
   const items: RenderMenuItem[] = typeof menuId === "string" ? (site.menus[menuId] ?? []) : [];
@@ -222,7 +219,6 @@ function HeaderMinimal({ content }: { content: BlockContent }) {
   );
 }
 
-/** WhatsApp, email and Instagram of the brand, as the settings have them. */
 function Contacts({ content }: { content: BlockContent }) {
   const { site } = useRender();
   const { whatsapp, email } = site.contacts;
@@ -325,7 +321,6 @@ function FooterMinimal({ content }: { content: BlockContent }) {
   );
 }
 
-/** A header or a footer, drawn by its component; an unknown one draws nothing. */
 export function LayoutView({ layout }: { layout: RenderLayout }) {
   const content = layout.content as BlockContent;
   switch (layout.component) {

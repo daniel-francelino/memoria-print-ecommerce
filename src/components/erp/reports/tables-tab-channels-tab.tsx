@@ -7,7 +7,6 @@ import { ChartFrame, RankedBars, SERIES, formatCount } from "./charts";
 import { ChartSkeleton, Notice, TableSkeleton } from "./widgets";
 import { Margin, RIGHT } from "./tables-tab-shared";
 
-/** A share of the total: the percentage and a thin bar, so the weights can be compared down the column. */
 function Share({ part, total }: { part: number; total: number }) {
   const value = total > 0 ? Math.max(part, 0) / total : 0;
   return (

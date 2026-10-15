@@ -1,13 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { Check, Folders, Link2 } from "lucide-react";
-
 import { Button } from "@/components/shared/ui/button";
 import { SectionCard } from "@/components/shared/admin/section-card";
 
-/**
- * Stays at the bottom of the library while files are being collected into a virtual folder: shows
- * which one, how many files it has, and finishes (or shares) from there.
- */
 export function CollectBar({
   folder,
   count,
@@ -17,9 +12,7 @@ export function CollectBar({
 }: {
   folder: { id: string; name: string };
   count: number;
-  /** The virtual folder has an active share link: what is added becomes visible through it. */
   exposed: boolean;
-  /** Without it (no permission to share) the button is left out. */
   onShare?: (() => void) | undefined;
   onDone: () => void;
 }) {

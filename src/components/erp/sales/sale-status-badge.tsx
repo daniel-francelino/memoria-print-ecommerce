@@ -1,9 +1,7 @@
 import { Ban, CircleCheck } from "lucide-react";
-
 import { Badge } from "@/components/shared/ui/badge";
 import { saleStatusLabels, SaleStatus } from "@/lib/erp/sales/types";
 
-/** Confirmed sales get the green badge; voided ones the red one. */
 export function SaleStatusBadge({ status }: { status: SaleStatus }) {
   const Icon = status === SaleStatus.Confirmed ? CircleCheck : Ban;
   return (

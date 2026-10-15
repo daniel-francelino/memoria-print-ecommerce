@@ -1,12 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, Wifi, WifiOff } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
-
 import { SpaceSwitcher } from "@/components/shared/admin/space-switcher";
 import { Button } from "@/components/shared/ui/button";
 import { cn } from "@/lib/shared/utils";
 
-/** True while the browser reports a connection. Only a hint: the server answer is what confirms a sale. */
 export function useOnline() {
   const [online, setOnline] = useState(true);
   useEffect(() => {
@@ -34,7 +32,6 @@ export function ConnectionBadge() {
       )}
     >
       <Icon className="size-3.5" aria-hidden="true" />
-      {/* On a phone, a connected state is just the icon (the title needs the room); offline always says so. */}
       <span className={online ? "sr-only sm:not-sr-only" : undefined}>
         {online ? "Conectado" : "Sem conexão"}
       </span>
@@ -42,7 +39,6 @@ export function ConnectionBadge() {
   );
 }
 
-/** Full-screen PDV top bar: where we are, who sells, the connection and a conscious way out. */
 export function PosHeader({
   title,
   subtitle,

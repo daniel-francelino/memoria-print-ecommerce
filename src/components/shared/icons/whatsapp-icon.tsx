@@ -1,7 +1,3 @@
-/**
- * The WhatsApp logo, drawn as one filled shape so it keeps its look at any size. It takes the colour
- * of the text around it.
- */
 export function WhatsAppIcon({ className = "" }: { className?: string }) {
   return (
     <svg

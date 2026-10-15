@@ -8,15 +8,10 @@ import {
 } from "@dnd-kit/core";
 import { useState } from "react";
 import { toast } from "sonner";
-
 import { parseAssetDrag, parseFolderDrop } from "@/lib/shared/media/dnd-ids";
 import { moveMedia } from "@/lib/shared/media/media.functions";
 import type { MediaFolder, MediaItem } from "@/lib/shared/media/types";
 
-/**
- * Drag images onto a folder (or a breadcrumb) to move them. Dragging a selected image takes the
- * whole selection along. Pass the result to `DndContext` and `MediaDragOverlay`.
- */
 export function useMediaDragMove({
   items,
   selected,
@@ -29,9 +24,7 @@ export function useMediaDragMove({
   selected: string[];
   folders: MediaFolder[];
   currentFolderId: string | null;
-  /** Whether a folder is visible through an active share link (moving there needs confirming). */
   isExposed?: ((folderId: string) => boolean) | undefined;
-  /** Runs after the move, to clear the selection and refresh the library. */
   onMoved: () => void | Promise<void>;
 }) {
   const sensors = useSensors(
@@ -84,7 +77,6 @@ export function useMediaDragMove({
     onDragStart,
     onDragEnd: (event: DragEndEvent) => void onDragEnd(event),
     onDragCancel: () => setDragging(null),
-    /** A drop on a shared folder, waiting for the person to confirm. */
     pending,
     confirmPending: async () => {
       const next = pending;

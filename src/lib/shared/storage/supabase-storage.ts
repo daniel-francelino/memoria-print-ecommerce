@@ -1,16 +1,13 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-
 import { getSupabaseBrowserClient } from "@/lib/shared/supabase/client";
-
 import type { BrowserStorage, ServerStorage, UploadTarget } from "./types";
-
-/** The only file that knows Supabase Storage: the rest of the app uses `./types`. */
+import { logError } from "@/lib/shared/logger";
 
 export const supabaseServerStorage = (client: SupabaseClient, bucket: string): ServerStorage => ({
   async createUploadTarget(path) {
     const { data, error } = await client.storage.from(bucket).createSignedUploadUrl(path);
     if (error || !data) {
-      console.error("[storage] signed upload failed:", error?.message);
+      logError("[storage] signed upload failed:", error?.message);
       return null;
     }
     return { path: data.path, token: data.token };
@@ -25,7 +22,7 @@ export const supabaseServerStorage = (client: SupabaseClient, bucket: string): S
       .from(bucket)
       .createSignedUrls(keys, seconds, downloadName ? { download: downloadName } : undefined);
     if (error) {
-      console.error("[storage] signing failed:", error.message);
+      logError("[storage] signing failed:", error.message);
       return urls;
     }
     for (const item of data) {
@@ -56,7 +53,7 @@ export const supabaseServerStorage = (client: SupabaseClient, bucket: string): S
     if (keys.length === 0) return { ok: true };
     const { error } = await client.storage.from(bucket).remove(keys);
     if (error) {
-      console.error("[storage] removal failed:", error.message);
+      logError("[storage] removal failed:", error.message);
       return { ok: false, message: "Não foi possível remover os arquivos do armazenamento." };
     }
     return { ok: true };

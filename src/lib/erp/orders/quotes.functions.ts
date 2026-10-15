@@ -1,11 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import { denied, fail, type Result } from "@/lib/shared/server-utils";
 import { getSupabaseAnonClient } from "@/lib/shared/supabase/anon";
 import { getPortalClient } from "@/lib/erp/orders/portal-session";
-
 import type {
   OrderQuote,
   PortalQuoteAnswer,
@@ -15,11 +13,10 @@ import type {
   QuoteStatus,
 } from "./quote-types";
 import type { RpcName } from "@/lib/shared/supabase/types";
+import { logError } from "@/lib/shared/logger";
 
 const id = z.string().uuid();
 const token = z.string().min(16).max(128);
-
-// The team -------------------------------------------------------------------
 
 const sendSchema = z.object({
   orderId: id,
@@ -27,10 +24,6 @@ const sendSchema = z.object({
   paymentNotes: z.string().trim().max(500, "Use no máximo 500 caracteres.").optional(),
 });
 
-/**
- * Freezes the draft as the next version of the quote and shows it to the customer on the tracking
- * page (the link is created when the order has none). Needs `orders.share`.
- */
 export const sendOrderQuote = createServerFn({ method: "POST" })
   .validator(sendSchema)
   .handler(async ({ data }): Promise<Result<{ version: number }>> => {
@@ -46,7 +39,6 @@ export const sendOrderQuote = createServerFn({ method: "POST" })
     return { ok: true, version };
   });
 
-/** Versions of the quote, newest first, with what the customer answered. Needs `orders.share`. */
 export const listOrderQuotes = createServerFn({ method: "POST" })
   .validator(z.object({ orderId: id }))
   .handler(
@@ -95,7 +87,6 @@ export const listOrderQuotes = createServerFn({ method: "POST" })
         };
       });
 
-      // The draft was saved after the current version went out: the customer still sees the old one.
       const current = list.find((quote) => quote.status !== "superseded");
       const updatedAt = order.data?.["updated_at"];
       const changedSinceSent =
@@ -107,22 +98,18 @@ export const listOrderQuotes = createServerFn({ method: "POST" })
     },
   );
 
-// The customer -----------------------------------------------------------------
-
 const callPublic = async <T>(name: RpcName, args: Record<string, unknown>) => {
-  // The grant of this browser goes with the request, so the database knows the password was typed.
   const linkToken = args["p_token"];
   const client =
     typeof linkToken === "string" ? getPortalClient(linkToken) : getSupabaseAnonClient();
   const { data, error } = await client.rpc(name, args as never);
   if (error) {
-    console.error(`[order-quote] ${name} failed:`, error.message);
+    logError(`[order-quote] ${name} failed:`, error.message);
     return null;
   }
   return data as T;
 };
 
-/** The current quote of the order, for the tracking page. No session: the code is the proof. */
 export const openPortalQuote = createServerFn({ method: "POST" })
   .validator(z.object({ token }))
   .handler(async ({ data }): Promise<PortalQuoteResult | null> =>

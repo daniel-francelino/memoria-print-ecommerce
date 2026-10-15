@@ -2,7 +2,6 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { Package } from "lucide-react";
 import { useState } from "react";
-
 import { DataTable } from "@/components/shared/admin/data-table";
 import { DeleteRecordDialogs } from "@/components/shared/admin/delete-record-dialogs";
 import { EditorSheet } from "@/components/shared/admin/editor-sheet";
@@ -53,7 +52,6 @@ function ProductsPage() {
 
   const list = useListState<ProductTab>("active");
   const filters = useProductFilters(list);
-  // A new product starts as a draft: go straight to its page to add the variations.
   const sheet = useEditorSheet<ProductListItem>(["products"], {
     onCreated: (productId) =>
       router.navigate({ to: "/admin/products/$productId", params: { productId } }),
@@ -64,7 +62,6 @@ function ProductsPage() {
     queryFn: () => listProductFilters(),
   });
 
-  // Options of the creation form are only needed once the panel is opened.
   const { data: formOptions } = useQuery({
     queryKey: ["product-form-options"],
     queryFn: () => listProductFormOptions(),

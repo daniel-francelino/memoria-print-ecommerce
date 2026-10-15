@@ -2,7 +2,6 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ClipboardList, Lock, Plus, ShoppingBag, type LucideIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
-
 import { EmptyState } from "@/components/shared/admin/empty-state";
 import { PageHeader } from "@/components/shared/admin/page-header";
 import { PaginationBar } from "@/components/shared/admin/pagination-bar";
@@ -87,7 +86,6 @@ function CustomerPage() {
 
 const PAGE_SIZE = 5;
 
-/** A bordered block of the page, like the sections of the catalog records. */
 function Section({
   id,
   title,
@@ -113,7 +111,6 @@ function Section({
 const rowClass =
   "flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-background px-4 py-2 text-sm transition-colors hover:bg-accent";
 
-/** Orders come from the orders module; purchases from Sales (confirmed, net of returns). */
 function History({ customerId }: { customerId: string }) {
   return (
     <>

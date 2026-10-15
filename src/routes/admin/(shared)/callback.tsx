@@ -1,7 +1,6 @@
 import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { z } from "zod";
-
 import { AuthShell } from "@/components/shared/admin/auth-shell";
 import { adminHead } from "@/lib/shared/auth/head";
 import { safeRedirect } from "@/lib/shared/auth/redirect";
@@ -13,10 +12,6 @@ export const Route = createFileRoute("/admin/(shared)/callback")({
   component: CallbackPage,
 });
 
-/**
- * Landing page for the links sent by email (confirmation and recovery). The Supabase
- * client swaps the code in the URL for a session; here we only wait for it.
- */
 function CallbackPage() {
   const router = useRouter();
   const { next } = Route.useSearch();

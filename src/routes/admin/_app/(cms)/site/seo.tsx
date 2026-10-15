@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Search } from "lucide-react";
-
 import { PageHeader } from "@/components/shared/admin/page-header";
 import { PageSkeleton } from "@/components/shared/admin/skeletons";
 import { LoaderError } from "@/components/cms/common/loader-error";

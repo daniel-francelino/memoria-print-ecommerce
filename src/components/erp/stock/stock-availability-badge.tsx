@@ -7,7 +7,6 @@ import {
   TriangleAlert,
   type LucideIcon,
 } from "lucide-react";
-
 import { StockStatus, availabilityLabel, type StockItem } from "@/lib/erp/stock/types";
 import { StatusBadge, type StatusTone } from "@/components/shared/admin/status-badge";
 
@@ -32,7 +31,6 @@ const availabilityStyle = (
   return style;
 };
 
-/** Availability as text and colour: available, low, empty or inactive. */
 export function StockAvailabilityBadge({
   item,
 }: {

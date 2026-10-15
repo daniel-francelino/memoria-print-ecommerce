@@ -1,6 +1,5 @@
 import { Banknote } from "lucide-react";
 import { useEffect, useState } from "react";
-
 import { FormError } from "@/components/shared/admin/auth-shell";
 import {
   PaymentLinesEditor,
@@ -13,7 +12,6 @@ import {
 } from "@/components/erp/payments/payment-lines";
 import { Button } from "@/components/shared/ui/button";
 import { DatePickerField } from "@/components/shared/ui/date-picker-field";
-
 import { Label } from "@/components/shared/ui/label";
 import { Textarea } from "@/components/shared/ui/textarea";
 import { PaymentMethod } from "@/lib/erp/payments/types";
@@ -21,11 +19,9 @@ import { createPosSale } from "@/lib/pdv/sell/pos.functions";
 import { posSaleSchema } from "@/lib/pdv/sell/schemas";
 import type { PosSession } from "@/lib/pdv/sell/types";
 import { formatMoney, parseEurosToCents } from "@/lib/shared/format";
-
 import { cashSuggestions, type CartTotals, type Draft, type SaleDone } from "./pos-sell-draft";
 import { FormDialog } from "@/components/shared/admin/form-dialog";
 
-/** Charges the cart: the payment lines, the due date of what is left, and the sale itself. */
 export function PosPayDialog({
   open,
   onOpenChange,
@@ -44,9 +40,7 @@ export function PosPayDialog({
   totals: CartTotals;
   can: { price: boolean; discount: boolean; pay: boolean };
   online: boolean;
-  /** Marks the sale as being sent (saved before sending, so a closed tab can be verified later). */
   markPending: (pending: boolean) => void;
-  /** The server confirmed the sale: the screen starts a new one. */
   onSold: (done: SaleDone) => void;
 }) {
   const { total, discountCents, percentValue } = totals;
@@ -57,13 +51,11 @@ export function PosPayDialog({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Opening the dialog starts a fresh charge for the total of the cart.
   useEffect(() => {
     if (open) {
       setError(null);
       setPayments(can.pay ? [newLine(centsText(total))] : []);
     }
-    // The lines start when the dialog opens, not each time the cart changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
@@ -151,13 +143,11 @@ export function PosPayDialog({
       result = await createPosSale({ data: parsed.data });
     } catch {
       setBusy(false);
-      // The same key is kept: repeating returns the sale if it did go through.
       setError("Venda não concluída: não foi possível falar com o servidor. Tente de novo.");
       return;
     }
     setBusy(false);
     if (!result.ok) {
-      // A definite answer: the sale did not happen, the same cart can be tried again.
       markPending(false);
       setError(result.message);
       return;

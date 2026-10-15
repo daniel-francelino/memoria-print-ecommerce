@@ -14,16 +14,10 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-
 import { ChartContainer } from "@/components/shared/ui/chart";
 import { formatMoney, formatCompact, formatNumber } from "@/lib/shared/format";
 import { SectionCard } from "@/components/shared/admin/section-card";
 
-/**
- * Colors come from the brand tokens (never new hues). Series that share a chart are always in this order:
- * the first is the headline, the others stay clearly apart (blue/terracotta/clay have a large distance even
- * for colour-blind readers). Text and axes wear the ink tokens, never the series colour.
- */
 export const SERIES = {
   sales: "var(--terracota)",
   money: "var(--azul)",
@@ -34,11 +28,9 @@ export const SERIES = {
   ink: "var(--tinta)",
 } as const;
 
-/** Money in cents on an axis: «1,2 mil €». */
 const axisMoney = (cents: number) => `${formatCompact(cents / 100)} €`;
 export const formatCount = (value: number) => formatNumber(value, 0);
 
-/** The tooltip of every chart: the value leads, the series name follows, a short line keys the colour. */
 function Tip({
   active,
   payload,
@@ -71,7 +63,6 @@ function Tip({
   );
 }
 
-/** A chart with a title, a line of explanation and, when there is more than one series, a legend. */
 export function ChartFrame({
   title,
   description,
@@ -115,10 +106,6 @@ export function ChartFrame({
 const GRID = "var(--border)";
 const AXIS = { fontSize: 11, fill: "var(--tinta-suave)" };
 
-/**
- * Trend over time: an area for the headline series, an optional dashed line for the previous period, the
- * best period marked with its value. Hover shows every series at that position.
- */
 export function TrendChart({
   points,
   valueLabel,
@@ -213,10 +200,6 @@ export function TrendChart({
   );
 }
 
-/**
- * Ranking: horizontal bars, longest first, each with its value written at the end. The magnitude is the
- * message, so every bar shares one colour; `negativeColor` marks losses when values can be below zero.
- */
 export function RankedBars({
   rows,
   valueLabel,
@@ -283,10 +266,6 @@ export function RankedBars({
   );
 }
 
-/**
- * Cash in and out per period: received (up) and refunded (down) as columns, the net as a line. A zero
- * baseline makes the direction of the money readable at a glance.
- */
 export function FlowChart({
   points,
 }: {
@@ -345,10 +324,6 @@ export function FlowChart({
   );
 }
 
-/**
- * Where each euro of sales went: cost of production, operating expenses and what is left. One bar, three
- * segments separated by a gap, each labelled directly. A result below zero is said in words.
- */
 export function CompositionBar({
   netCents,
   costCents,

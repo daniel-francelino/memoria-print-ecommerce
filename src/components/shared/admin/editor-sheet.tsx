@@ -1,6 +1,5 @@
 import { Save, X } from "lucide-react";
 import type { ReactNode } from "react";
-
 import { Button } from "@/components/shared/ui/button";
 import {
   Sheet,
@@ -11,10 +10,6 @@ import {
   SheetTitle,
 } from "@/components/shared/ui/sheet";
 
-/**
- * Side panel with a form inside and the standard Cancel / Save footer. The form is rendered
- * as `children` and must have `formId`, so the footer button can submit it.
- */
 export function EditorSheet({
   open,
   onClose,
@@ -31,12 +26,10 @@ export function EditorSheet({
   onClose: () => void;
   restoreFocus: (event: Event) => void;
   title: string;
-  /** A line under the title; leave it out when the form explains itself. */
   description?: string;
   formId: string;
   busy: boolean;
   saveDisabled?: boolean;
-  /** Extra content on the left of the footer (for example a link to the full record). */
   footerStart?: ReactNode;
   children: ReactNode;
 }) {

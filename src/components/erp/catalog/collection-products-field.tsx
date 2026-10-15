@@ -2,7 +2,6 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ChevronsUpDown, Package, Plus, X } from "lucide-react";
 import { useState } from "react";
-
 import { ProductStatusBadge } from "@/components/erp/catalog/product-status-badge";
 import { Button } from "@/components/shared/ui/button";
 import {
@@ -24,7 +23,6 @@ import type {
 import { searchProductsToAssign } from "@/lib/erp/catalog/collections.functions";
 import type { ProductStatus } from "@/lib/erp/catalog/types";
 
-/** Product rows of a collection; edits only touch the local draft until the form is saved. */
 export function CollectionProductsField({
   draft,
   canAssign,

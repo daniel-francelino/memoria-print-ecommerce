@@ -1,13 +1,8 @@
 import { FieldGroup } from "@/components/shared/admin/field-group";
-
 import type { ImageRef, SlotsField } from "@/lib/shared/content/blocks";
-
 import type { Language, Translatable } from "@/lib/shared/content/types";
-
 import { ImagePickField } from "@/components/cms/media/image-pick-field";
-
 import { RowActions, SortableList, SortableRow, useSortableOrder } from "./sortable-list";
-
 import { type BlockPictures, Text, urlOf } from "./block-fields-shared";
 
 export function SlotsEditor({

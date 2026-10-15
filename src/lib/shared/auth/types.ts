@@ -15,7 +15,6 @@ export const statusLabels: Record<AccountStatus, string> = {
   [AccountStatus.Suspended]: "Suspensa",
 };
 
-/** Role as shown next to a user. `isSystem` marks the protected `admin` role. */
 export type UserRole = {
   id: string;
   key: string;
@@ -39,7 +38,6 @@ export type AuthProfile = {
 export type AuthState = {
   user: { id: string; email: string } | null;
   profile: AuthProfile | null;
-  /** Effective actions of the caller (every action for the `admin` role). */
   actions: string[];
 };
 
@@ -57,7 +55,6 @@ export type ActionInfo = {
 };
 
 export type RoleDetail = RoleSummary & {
-  /** Empty for system roles, which hold every action implicitly. */
   actions: string[];
   userCount: number;
 };

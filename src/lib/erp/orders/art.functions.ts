@@ -1,13 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import { isDocumentMime } from "@/lib/shared/media/limits";
 import { signUrls } from "@/lib/shared/media/signing";
 import { denied, fail, type Result } from "@/lib/shared/server-utils";
 import { getPortalClient } from "@/lib/erp/orders/portal-session";
 import { mediaPublicStorage } from "@/lib/shared/storage/server";
-
 import type {
   ArtState,
   PortalArtAnswer,
@@ -16,11 +14,10 @@ import type {
   PortalArtVersion,
   StaffArtVersion,
 } from "./art-types";
+import { logError } from "@/lib/shared/logger";
 
 const id = z.string().uuid();
 const token = z.string().min(16).max(128);
-
-// The team -------------------------------------------------------------------
 
 type RawAttachment = {
   mime: string;
@@ -30,7 +27,6 @@ type RawAttachment = {
   display_key: string | null;
 };
 
-/** Versions of the art of every line of an order, newest first within each line. Needs `orders.view`. */
 export const listOrderArt = createServerFn({ method: "POST" })
   .validator(z.object({ orderId: id }))
   .handler(async ({ data }): Promise<Result<{ versions: StaffArtVersion[] }>> => {
@@ -89,8 +85,6 @@ export const listOrderArt = createServerFn({ method: "POST" })
     };
   });
 
-// The customer -----------------------------------------------------------------
-
 const PORTAL_SECONDS = 300;
 
 type RawPortalVersion = Omit<
@@ -105,10 +99,6 @@ type RawPortalVersion = Omit<
 };
 type RawPortalLine = Omit<PortalArtLine, "versions"> & { versions: RawPortalVersion[] };
 
-/**
- * The art the customer can see on the tracking page. No session: the database function validates the
- * secret code and returns the files' keys; only then does the server sign the links (5 minutes).
- */
 export const openPortalArt = createServerFn({ method: "POST" })
   .validator(z.object({ token }))
   .handler(async ({ data }): Promise<PortalArtResult | null> => {
@@ -116,7 +106,7 @@ export const openPortalArt = createServerFn({ method: "POST" })
       p_token: data.token,
     });
     if (error) {
-      console.error("[order-art] resolve failed:", error.message);
+      logError("[order-art] resolve failed:", error.message);
       return null;
     }
     const result = raw as { state: "unavailable" } | { state: "ok"; lines: RawPortalLine[] };
@@ -186,7 +176,7 @@ export const decidePortalArt = createServerFn({ method: "POST" })
       p_message: data.message ?? null,
     });
     if (error) {
-      console.error("[order-art] decide failed:", error.message);
+      logError("[order-art] decide failed:", error.message);
       return null;
     }
     return answer as PortalArtAnswer;

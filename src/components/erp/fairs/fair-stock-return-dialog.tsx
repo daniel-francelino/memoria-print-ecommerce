@@ -1,19 +1,15 @@
 import { Undo2, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-
 import { FormError } from "@/components/shared/admin/auth-shell";
 import { NumberField, TextAreaField } from "@/components/shared/admin/form-fields";
-
 import { returnFairStock } from "@/lib/erp/fairs/fairs.functions";
 import type { PackingItem } from "@/lib/erp/fairs/types";
-
 import { parseQty, qty } from "./fair-stock-shared";
 import { FormDialog } from "@/components/shared/admin/form-dialog";
 
 type Entry = { returned: string; lost: string };
 
-/** Registers what comes back from the stand and what was lost or damaged. */
 export function FairStockReturnDialog({
   fairId,
   items,
@@ -23,7 +19,6 @@ export function FairStockReturnDialog({
   onDone,
 }: {
   fairId: string;
-  /** The items still at the stand. */
   items: PackingItem[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -43,7 +38,6 @@ export function FairStockReturnDialog({
       setError(null);
       setAttempt(crypto.randomUUID());
     }
-    // The values start when the dialog opens, not each time the list is refreshed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 

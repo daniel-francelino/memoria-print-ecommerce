@@ -1,6 +1,5 @@
 import { Zip, ZipPassThrough } from "fflate";
 
-/** One file of a download: its path inside the `.zip` and a short-lived link to read it. */
 export type DownloadEntry = { path: string; url: string; size: number };
 
 export type DownloadProgress = { done: number; total: number };
@@ -16,11 +15,6 @@ const save = (blob: Blob, filename: string) => {
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
 };
 
-/**
- * Downloads the files and saves them: a single file as it is, several as one `.zip`. The archive
- * is built in the browser from the links (no compression: images and PDF are already compressed).
- * Files that cannot be fetched are skipped and returned in `failed`.
- */
 export async function downloadEntries(
   entries: DownloadEntry[],
   zipName: string,

@@ -1,30 +1,15 @@
 import { FieldGroup } from "@/components/shared/admin/field-group";
-
 import { WarningTip } from "@/components/shared/admin/warning-tip";
-
 import { useEffect } from "react";
-
 import { Input } from "@/components/shared/ui/input";
-
 import { Label } from "@/components/shared/ui/label";
-
 import { Textarea } from "@/components/shared/ui/textarea";
-
 import { cn } from "@/lib/shared/utils";
-
 import { LANGUAGE_LABELS } from "@/lib/shared/language";
-
 import { offToneWords } from "@/lib/cms/publishing/checks";
-
 import { SUPPORTED_LANGUAGES, type Language, type Translatable } from "@/lib/shared/content/types";
-
 import { useLanguageScope } from "./language-scope";
 
-/**
- * A text written in each language of the site, one line per language. Portuguese is the
- * reference; the other languages show «Faltando» while empty and active, and «Inativo» when the
- * site does not offer them. Words off the brand's tone of voice are warned about, never blocked.
- */
 export function TranslatableField({
   id,
   label,
@@ -44,20 +29,14 @@ export function TranslatableField({
   value: Translatable;
   onChange: (language: Language, text: string) => void;
   maxLength: number;
-  /** Lines of the text area; a single-line input when omitted. */
   rows?: number;
-  /** Portuguese is required. */
   required?: boolean;
   activeLanguages: Language[];
-  /** Errors keyed by language. */
   errors?: Partial<Record<Language, string>>;
   hint?: string;
-  /** Shown while a language is empty, e.g. the ERP value used for Portuguese. */
   placeholders?: Partial<Translatable>;
   disabled?: boolean;
 }) {
-  // Inside a form with language tabs only the chosen language is shown (Portuguese above it as a
-  // reference); on its own (a dialog) every language is.
   const scope = useLanguageScope();
   const { report } = scope ?? {};
   const shown = scope ? [scope.language] : SUPPORTED_LANGUAGES;
@@ -65,14 +44,11 @@ export function TranslatableField({
   const inheritsPt = Boolean(placeholders?.pt);
   useEffect(() => {
     if (!report) return;
-    // Only a required field counts as «missing»; Portuguese may inherit from the ERP.
     const emptyFor = (lang: Language) =>
       required && !value[lang].trim() && !(lang === "pt" && inheritsPt);
     report(id, { pt: emptyFor("pt"), en: emptyFor("en"), es: emptyFor("es") });
-    // Only the three texts matter, not the object that holds them.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [report, id, required, value.pt, value.en, value.es, inheritsPt]);
-  // Leaving the screen takes the field out of the count (once, not on every change).
   useEffect(() => () => report?.(id, null), [report, id]);
 
   return (
@@ -97,7 +73,6 @@ export function TranslatableField({
         const active = activeLanguages.includes(lang);
         const error = errors?.[lang];
         const empty = !text.trim();
-        // What the person sees counts: an empty field showing an inherited text counts that text.
         const shownLength = (text || placeholders?.[lang] || "").length;
         const tone = offToneWords(text);
         const common = {

@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-
 import { PageHeader } from "@/components/shared/admin/page-header";
 import { ExpenseForm } from "@/components/erp/costs/expense-form";
 import { requireAction } from "@/lib/shared/auth/guards";

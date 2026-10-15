@@ -3,7 +3,6 @@ import { useVariantThumbs } from "@/hooks/erp/catalog/use-thumbs";
 import { formatMoney } from "@/lib/shared/format";
 import { costQualityLabels, lineNetCents, type SaleItem } from "@/lib/erp/sales/types";
 
-/** The lines of a sale, each with the picture of the variation sold (opens large). */
 export function SaleLines({ items }: { items: SaleItem[] }) {
   const thumbs = useVariantThumbs(
     items.flatMap((item) => (item.variantId ? [item.variantId] : [])),

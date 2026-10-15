@@ -1,6 +1,5 @@
 import { ExternalLink, Eye, Monitor, Smartphone, Tablet } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-
 import { IconButton } from "@/components/shared/admin/icon-button";
 import { Skeleton } from "@/components/shared/ui/skeleton";
 import { useEditingLanguage } from "@/components/cms/editor/language-scope";
@@ -18,11 +17,6 @@ const DEVICES = [
 
 type DeviceKey = (typeof DEVICES)[number]["key"];
 
-/**
- * The page in an iframe at a real screen width (scaled down to fit), so the site's own breakpoints
- * apply. It receives the model of the page, including what is not saved yet, every time it changes,
- * and draws it with the same renderer as the public site.
- */
 export function PreviewFrame({
   pageId,
   model,
@@ -30,12 +24,9 @@ export function PreviewFrame({
   focusBlockId,
   note,
 }: {
-  /** The page the full-screen preview opens. */
   pageId: string;
-  /** What to draw; null while it is being loaded. */
   model: RenderModel | null;
   activeLanguages: Language[];
-  /** The block being edited, brought into view. */
   focusBlockId?: string | undefined;
   note?: string | undefined;
 }) {
@@ -43,7 +34,6 @@ export function PreviewFrame({
   const box = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const [device, setDevice] = useState<DeviceKey>("mobile");
-  // The preview follows the language chosen in the top bar.
   const [chosen] = useEditingLanguage();
   const language = activeLanguages.includes(chosen) ? chosen : (activeLanguages[0] ?? "pt");
   const [available, setAvailable] = useState(0);

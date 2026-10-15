@@ -1,14 +1,9 @@
 import { SUPPORTED_LANGUAGES, type Language, type Translatable } from "./types";
 
-/** The slug of a page in a language; an empty one uses the Portuguese slug. */
 export const slugIn = (slug: Translatable, lang: Language) => slug[lang]?.trim() || slug.pt.trim();
 
 type Node = { id: string; parentId: string | null; slug: Translatable };
 
-/**
- * The address of every page in every language, from its slug and its parents' (the same rule as
- * `site_page_path` in the database): «/», «/catalog», «/sobre-nos/equipa».
- */
 export function computePaths(pages: Node[]): Record<string, Record<Language, string>> {
   const byId = new Map(pages.map((page) => [page.id, page]));
   const out: Record<string, Record<Language, string>> = {};
@@ -31,7 +26,6 @@ export function computePaths(pages: Node[]): Record<string, Record<Language, str
   return out;
 }
 
-/** Pages in tree order (parents before children, siblings by `sortOrder`), with their depth. */
 export function pageTree<T extends Node & { sortOrder: number }>(
   pages: T[],
 ): (T & { depth: number })[] {

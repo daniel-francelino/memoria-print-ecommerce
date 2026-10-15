@@ -1,7 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, CheckCircle2, ExternalLink, MessageSquareMore, Palette } from "lucide-react";
 import { useState } from "react";
-
 import { Field } from "@/components/shared/admin/auth-shell";
 import { MediaThumb } from "@/components/shared/media/media-thumb";
 import { ZoomableThumb } from "@/components/shared/media/zoomable-thumb";
@@ -33,18 +32,7 @@ type Decision = {
   kind: "approved" | "adjustments";
 };
 
-/**
- * The art of the lines on the tracking page: the version to decide on is the highlight, with the
- * picture large; once decided it only informs, and earlier versions stay one click away.
- */
-export function PortalArtBlock({
-  token,
-  defaultName,
-}: {
-  token: string;
-  /** First name of the customer, to fill the name of the answer. */
-  defaultName: string;
-}) {
+export function PortalArtBlock({ token, defaultName }: { token: string; defaultName: string }) {
   const queryClient = useQueryClient();
   const key = ["order-art", token];
   const [deciding, setDeciding] = useState<Decision | null>(null);
@@ -52,7 +40,6 @@ export function PortalArtBlock({
   const query = useQuery({
     queryKey: key,
     queryFn: () => openPortalArt({ data: { token } }),
-    // The links to the pictures last 5 minutes: ask again before they run out.
     refetchInterval: 4 * 60_000,
     refetchOnWindowFocus: true,
     retry: false,
@@ -314,7 +301,6 @@ function DecisionForm({
         ? portalArtFailure[answer.state]
         : "Não foi possível enviar. Verifique sua conexão e tente de novo.",
     });
-    // The page may be behind: refresh it so it shows what really happened.
     if (answer && answer.state !== "invalid" && answer.state !== "name_required") await onDone();
   }
 

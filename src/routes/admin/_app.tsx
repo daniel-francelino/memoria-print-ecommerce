@@ -7,7 +7,6 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { FileQuestion, TriangleAlert } from "lucide-react";
-
 import { AppSidebar } from "@/components/shared/admin/app-sidebar";
 import { inSiteSpace } from "@/components/shared/admin/nav-config";
 import { SpaceSwitcher } from "@/components/shared/admin/space-switcher";
@@ -27,8 +26,8 @@ import { getAuthState } from "@/lib/shared/auth/session.functions";
 import { getPendingCount } from "@/lib/shared/auth/users.functions";
 import { countCustomRequests } from "@/lib/cms/requests/requests.functions";
 import { useSessionWatch } from "@/lib/shared/auth/use-session-watch";
+import { logError } from "@/lib/shared/logger";
 
-/** Protected layout: only approved accounts with a role get in. */
 export const Route = createFileRoute("/admin/_app")({
   head: adminHead("Backoffice"),
   beforeLoad: async ({ location, cause }) => {
@@ -43,12 +42,10 @@ export const Route = createFileRoute("/admin/_app")({
     rememberAuth(location.pathname, auth);
     return { auth };
   },
-  // The count of access requests only changes when someone decides one, which refreshes it.
   staleTime: 30_000,
   loader: async ({ context }) => {
     const [pending, requests] = await Promise.all([
       can(context.auth, "users.approve") ? getPendingCount() : 0,
-      // Custom requests waiting for an answer, to show on the Site menu.
       can(context.auth, "site.requests") ? countCustomRequests().catch(() => null) : null,
     ]);
     return {
@@ -65,10 +62,6 @@ function AdminLayout() {
   const { auth } = Route.useRouteContext();
   const { pending, newRequests } = Route.useLoaderData();
   useSessionWatch();
-  // The point of sale is a full-screen space: no sidebar or top bar, only its own header. The site
-  // preview is full screen too: it shows the public site, not the backoffice. The shell follows the
-  // routes that are on screen, not the address: while the next screen loads the address already
-  // changed but the old page is still there, and switching the shell early flashed it broken.
   const inSite = useRouterState({ select: (state) => inSiteSpace(state.location.pathname) });
   const fullScreen = useRouterState({
     select: (state) =>
@@ -143,7 +136,7 @@ function AdminNotFound() {
 }
 
 function AdminError({ error, reset }: ErrorComponentProps) {
-  console.error(error);
+  logError(error);
   return (
     <section
       role="alert"

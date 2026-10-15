@@ -41,7 +41,6 @@ const blankAllocation = (nature: ExpenseNature, amount = ""): AllocationDraft =>
   label: "",
 });
 
-/** Creates or edits an expense draft; the parts of a split always have to add up to the document. */
 export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
   const router = useRouter();
   const form = useFormSubmit();

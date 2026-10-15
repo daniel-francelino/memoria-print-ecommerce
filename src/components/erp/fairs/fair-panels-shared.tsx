@@ -43,7 +43,6 @@ export const Section = ({
 }: {
   title: string;
   icon: LucideIcon;
-  /** An explanation that does not need a paragraph of its own. */
   tip?: { label: string; content: ReactNode };
   children: ReactNode;
   action?: ReactNode;
@@ -61,7 +60,6 @@ export const Section = ({
   </SectionCard>
 );
 
-/** The "+" beside the title of a section: it opens the dialog that adds a line. */
 export function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
     <TooltipProvider delayDuration={150}>
@@ -77,7 +75,6 @@ export function AddButton({ label, onClick }: { label: string; onClick: () => vo
   );
 }
 
-/** Takes a line out of a list: only an ×, named for screen readers. */
 export function RemoveButton({
   label,
   disabled,

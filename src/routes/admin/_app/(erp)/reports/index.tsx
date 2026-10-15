@@ -1,6 +1,5 @@
 import { Offer } from "@/lib/erp/catalog/types";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-
 import { PageHeader } from "@/components/shared/admin/page-header";
 import { ReportFilterBar, type FilterState } from "@/components/erp/reports/filter-bar";
 import { OverviewTab } from "@/components/erp/reports/overview-tab";
@@ -34,7 +33,6 @@ const text = (value: unknown) => (typeof value === "string" && value !== "" ? va
 export const Route = createFileRoute("/admin/_app/(erp)/reports/")({
   head: adminHead("Relatórios"),
   beforeLoad: ({ context }) => requireAction(context, "reports.view"),
-  // Filters live in the URL: a report can be shared and survives a refresh.
   validateSearch: (search: Record<string, unknown>): Search => {
     const month = thisMonth(todayLisbon());
     const offer = Object.values(Offer).find((value) => value === search["offer"]);

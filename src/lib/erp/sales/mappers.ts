@@ -1,7 +1,6 @@
 import type { Offer } from "@/lib/erp/catalog/types";
 import type { SaleCatalogVariant, SaleVariantOption } from "./types";
 
-/** A row of `search_sale_variants` / `search_fair_variants`. */
 export const toSaleCatalogVariant = (row: Record<string, unknown>): SaleCatalogVariant => ({
   id: row["id"] as string,
   sku: row["sku"] as string,

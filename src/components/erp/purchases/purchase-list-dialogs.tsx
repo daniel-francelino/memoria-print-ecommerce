@@ -1,6 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-
 import { ConfirmDialog } from "@/components/shared/admin/confirm-dialog";
 import { ListSkeleton } from "@/components/shared/admin/skeletons";
 import { ReasonDialog } from "@/components/shared/admin/reason-dialog";
@@ -19,7 +18,6 @@ import {
   orderPurchase,
 } from "@/lib/erp/purchases/purchases.functions";
 
-/** The purchase a dialog works on: what the list already knows is enough to open it. */
 export type PurchaseRef = {
   id: string;
   number: string;
@@ -28,14 +26,11 @@ export type PurchaseRef = {
 };
 
 type DialogProps = {
-  /** The purchase to act on; `null` keeps the dialog closed. */
   purchase: PurchaseRef | null;
   onClose: () => void;
-  /** Runs after the server accepted the change (refresh the list). */
   onDone: () => void | Promise<void>;
 };
 
-/** Asks before marking a draft as ordered: from then on it is not edited, only received. */
 export function PurchaseOrderDialog({ purchase, onClose, onDone }: DialogProps) {
   const action = useServerAction();
 
@@ -64,7 +59,6 @@ export function PurchaseOrderDialog({ purchase, onClose, onDone }: DialogProps) 
   );
 }
 
-/** Cancelling a purchase asks for the reason; what already arrived stays in the stock. */
 export function PurchaseCancelDialog({ purchase, onClose, onDone }: DialogProps) {
   return (
     <ReasonDialog
@@ -90,13 +84,11 @@ export function PurchaseCancelDialog({ purchase, onClose, onDone }: DialogProps)
   );
 }
 
-/** Records what arrived. The lines of the purchase are read when the dialog opens. */
 export function PurchaseReceiveDialog({ purchase, onClose, onDone }: DialogProps) {
   const detail = useQuery({
     queryKey: ["purchase-lines", purchase?.id],
     queryFn: () => getPurchase({ data: { id: purchase?.id ?? "" } }),
     enabled: purchase !== null,
-    // The quantities still to arrive change with every receipt: always read them again.
     gcTime: 0,
   });
 

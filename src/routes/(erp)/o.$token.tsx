@@ -2,7 +2,6 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { ClipboardList, MessageCircle, Package, Truck, Wallet } from "lucide-react";
 import { useRef, useState } from "react";
-
 import logoMemoria from "@/assets/shared/logo-memoria-transparent.png";
 import { WhatsAppIcon } from "@/components/shared/icons/whatsapp-icon";
 import { PortalArtBlock } from "@/components/erp/orders/portal-art";
@@ -33,7 +32,6 @@ import { NoticeCard } from "@/components/shared/admin/notice-card";
 import { DetailRow } from "@/components/shared/admin/detail-row";
 
 export const Route = createFileRoute("/(erp)/o/$token")({
-  // A private link: never indexed, never cached, and it does not tell the next site where it came from.
   head: () => ({
     meta: [
       { title: "Sua encomenda · Memoria Print" },
@@ -57,7 +55,6 @@ function OrderPortalPage() {
   const query = useQuery({
     queryKey: ["order-portal", token],
     queryFn: async () => {
-      // Only the first opening counts as a visit; the refreshes (and the password screen) do not.
       const result = await openOrderPortal({ data: { token, record: !visited.current } });
       if (result?.state === "ok") visited.current = true;
       return result;
@@ -124,7 +121,6 @@ function OrderPortalPage() {
   );
 }
 
-/** The overall progress is the one of the item furthest behind, so nothing is promised too early. */
 function overallPhase(order: PortalOrder) {
   if (order.lines.length === 0) return 0;
   const slowest = Math.min(...order.lines.map((line) => portalStepOrder.indexOf(line.step)));
@@ -136,7 +132,6 @@ function overallPhase(order: PortalOrder) {
 
 function OrderContent({ order, token }: { order: PortalOrder; token: string }) {
   const [tab, setTab] = useState("order");
-  // Answers of the team not read yet: the tab of the conversation shows how many.
   const [unread, setUnread] = useState(0);
   const cancelled = order.status === OrderStatus.Cancelled;
   const draft = order.status === OrderStatus.Draft;
@@ -287,7 +282,6 @@ function OrderContent({ order, token }: { order: PortalOrder; token: string }) {
   );
 }
 
-/** The icon of the step an item is in. */
 function StepIcon({
   step,
   pickup,

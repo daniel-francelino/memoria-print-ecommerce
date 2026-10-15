@@ -1,5 +1,4 @@
 import { createServerFn } from "@tanstack/react-start";
-
 import { focusIds, FocusKind } from "@/lib/erp/dashboard/focus";
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import {
@@ -11,7 +10,6 @@ import {
   type Page,
   type Result,
 } from "@/lib/shared/server-utils";
-
 import {
   closeCostSchema,
   consumeSchema,
@@ -67,8 +65,6 @@ const toExpense = (row: Record<string, unknown>): Expense => ({
   paidCents: num(row["paid_cents"]),
   settlement: row["settlement"] as Settlement,
 });
-
-// Expenses -----------------------------------------------------------------------------------------
 
 export const listExpenseCategories = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ categories: { id: string; name: string }[] }>> => {
@@ -223,7 +219,6 @@ export const findExpenseDuplicates = createServerFn({ method: "GET" })
     },
   );
 
-/** Orders an expense can be attached to (needs orders.view; empty otherwise). */
 export const searchOrdersForCosts = createServerFn({ method: "GET" })
   .validator(searchOrdersSchema)
   .handler(
@@ -346,8 +341,6 @@ export const payExpense = createServerFn({ method: "POST" })
     if (error) return fail(error, "Não foi possível registrar o pagamento.");
     return { ok: true };
   });
-
-// Production costs ---------------------------------------------------------------------------------------
 
 export const listOrderCosts = createServerFn({ method: "GET" })
   .validator(listOrderCostsSchema)
@@ -497,7 +490,6 @@ export const listSaleMargins = createServerFn({ method: "GET" })
     };
   });
 
-/** Materials and packaging available to consume (cost shown only to those who can see costs). */
 export const listMaterials = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ materials: MaterialOption[] }>> => {
     const caller = await requireActionServer(["stock.adjust", "costs.manage"]);

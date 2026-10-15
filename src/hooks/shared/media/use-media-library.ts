@@ -1,6 +1,5 @@
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-
 import { STORAGE_USAGE_KEY } from "@/components/shared/media/storage-meter";
 import { useIdSelection } from "@/hooks/shared/use-id-selection";
 import { useListState } from "@/hooks/shared/use-list-state";
@@ -18,11 +17,6 @@ export type MediaTab = "active" | "archived" | "all";
 export type MediaKindFilter = MediaKind | "all";
 export type MediaUsageFilter = "all" | "unused";
 
-/**
- * What the media library screen shows and how it is filtered: the list, its filters, the paging,
- * the selection, and the refresh of everything that depends on the files (docs/auditoria-
- * componentes-reutilizaveis.md, R5). The screen only lays it out.
- */
 export function useMediaLibrary(folderId: string | undefined) {
   const queryClient = useQueryClient();
   const list = useListState<MediaTab>(MediaStatus.Active);
@@ -93,7 +87,6 @@ export function useMediaLibrary(folderId: string | undefined) {
   };
 }
 
-/** The virtual folder files are being collected into (`?collect=`), and the files it already has. */
 export function useCollectedFolder(collectId: string | undefined) {
   const { folders } = useVirtualFolders();
   const collecting = collectId ? folders.find((folder) => folder.id === collectId) : undefined;

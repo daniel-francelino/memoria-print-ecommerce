@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { ArrowLeft, FolderPlus } from "lucide-react";
 import { toast } from "sonner";
-
 import { Field, FormError } from "@/components/shared/admin/auth-shell";
 import { Alert, AlertDescription } from "@/components/shared/ui/alert";
 import { Button } from "@/components/shared/ui/button";
@@ -29,11 +28,6 @@ import { EXPIRY_CHOICES, ShareKind } from "@/lib/shared/media/sharing-types";
 
 const NEW = "__new__";
 
-/**
- * Puts the chosen files in a virtual folder (an existing one, or a new one made here). Without
- * files it only picks the folder, to start collecting into it. Warns when the folder has an
- * active share link, because the files would become visible to whoever has it.
- */
 export function AddToVirtualFolderDialog({
   open,
   onOpenChange,
@@ -42,7 +36,6 @@ export function AddToVirtualFolderDialog({
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** The files to add; empty to only pick the folder. */
   assetIds: string[];
   onDone: (result: {
     id: string;

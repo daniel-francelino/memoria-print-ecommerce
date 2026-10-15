@@ -2,12 +2,10 @@ import { resetAuthCache } from "./auth-cache";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { useCallback } from "react";
-
 import { getSupabaseBrowserClient } from "@/lib/shared/supabase/client";
 
 let intentional = false;
 
-/** True while the user is signing out on purpose (so the session watcher stays quiet). */
 export const isIntentionalSignOut = () => intentional;
 
 export const useSignOut = () => {

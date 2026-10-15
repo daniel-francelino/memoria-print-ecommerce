@@ -2,7 +2,6 @@ import { useRouter } from "@tanstack/react-router";
 import { Save } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
-
 import { FormError } from "@/components/shared/admin/auth-shell";
 import { TextAreaField } from "@/components/shared/admin/form-fields";
 import {
@@ -29,7 +28,6 @@ import type { Assignee, OrderDetail } from "@/lib/erp/orders/types";
 import { Channel, Priority, DeliveryMethod } from "@/lib/erp/orders/types";
 import { SectionCard } from "@/components/shared/admin/section-card";
 
-/** Draft of an order: header, customer and lines. Creates when there is no `order`. */
 export function OrderEditor({
   order,
   assignees,
@@ -39,7 +37,6 @@ export function OrderEditor({
   order?: OrderDetail;
   assignees: Assignee[];
   defaultResponsibleId: string | null;
-  /** Order captured at a fair: the edition is attached right after the draft is created. */
   fairId?: string | undefined;
 }) {
   const router = useRouter();
@@ -63,12 +60,9 @@ export function OrderEditor({
   const [notes, setNotes] = useState(order?.notes ?? "");
   const [lines, setLines] = useState<EditorLine[]>(() => order?.lines.map(lineFromOrder) ?? []);
   const [dirty, setDirty] = useState(false);
-  // Version returned by the last save: if the reload is late or stale, the next save does not
-  // go out with an outdated version and get refused as "changed by someone else".
   const savedVersion = useRef(0);
   useUnsavedChanges(dirty);
 
-  // Any edit makes the draft dirty (the form is small enough to not need field-by-field diffs).
   const touch =
     <T,>(setter: (value: T) => void) =>
     (value: T) => {

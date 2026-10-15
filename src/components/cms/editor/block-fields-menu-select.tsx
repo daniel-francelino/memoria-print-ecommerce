@@ -2,7 +2,6 @@ import { useQuery } from "@tanstack/react-query";
 import { SelectField } from "@/components/shared/admin/form-fields";
 import { listSiteMenus } from "@/lib/cms/menus/menus.functions";
 
-/** A menu of the site, chosen by name. */
 export function MenuSelect({
   id,
   label,

@@ -1,15 +1,7 @@
 import type { ComponentProps } from "react";
-
 import { MotionLink } from "@/components/site/motion/motion-link";
 import { cn } from "@/lib/shared/utils";
 
-/**
- * The call-to-action pill of the public site (docs/design-system.md, 9). One definition for every
- * primary button of the site, so its look, its contrast and its states change in a single place.
- *
- * The fill is terracota-escura with areia-clara text (5,3:1): the brand terracota with areia text is
- * only 3,87:1. On hover it deepens to tinta.
- */
 export type SiteButtonSize = "sm" | "md" | "lg";
 
 const sizes: Record<SiteButtonSize, string> = {
@@ -25,7 +17,6 @@ export const siteButtonClass = (size: SiteButtonSize = "lg", className?: string)
     className,
   );
 
-/** A link styled as the site's primary button, with the tactile hover/tap of `MotionLink`. */
 export function SiteButton({
   size = "lg",
   className,

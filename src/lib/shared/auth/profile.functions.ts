@@ -1,10 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
-
 import { denied, invalid } from "@/lib/shared/server-utils";
 import { profileNameSchema } from "./schemas";
 import { requireApprovedServer } from "./server-guards";
 
-/** Updates the caller's own display name (validated here, enforced again by the database). */
 export const updateOwnName = createServerFn({ method: "POST" })
   .validator(profileNameSchema)
   .handler(async ({ data }): Promise<{ ok: true } | { ok: false; message: string }> => {

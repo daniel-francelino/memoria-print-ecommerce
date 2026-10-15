@@ -2,7 +2,6 @@ import type { ChangeKey, SettingKey, SiteIssue } from "@/lib/shared/content/type
 
 export type SettingsTab = "contacts" | "languages" | "messages" | "announcement";
 
-/** Where each settings group is edited. */
 export const settingLocation = (
   group: SettingKey,
 ): { to: "/admin/site/seo" } | { to: "/admin/site/settings"; search: { tab: SettingsTab } } => {
@@ -23,7 +22,6 @@ export const settingLocation = (
 
 export type CatalogTab = "collections" | "products";
 
-/** Where each kind of change is edited. */
 export const changeLocation = (key: ChangeKey) => {
   if (key === "showcase_collections") {
     return { to: "/admin/site/catalog", search: { tab: "collections" as CatalogTab } } as const;
@@ -40,7 +38,6 @@ export const changeLocation = (key: ChangeKey) => {
   return settingLocation(key);
 };
 
-/** Where an issue is fixed: the item it is about, or the group it belongs to. */
 export const issueLocation = (issue: SiteIssue) => {
   const item = issue.item;
   if (item?.kind === "collection") {

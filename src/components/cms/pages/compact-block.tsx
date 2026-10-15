@@ -3,7 +3,6 @@ import { componentDef } from "@/lib/shared/content/blocks";
 import type { PlacedBlock } from "@/lib/shared/content/types";
 import { cn } from "@/lib/shared/utils";
 
-/** A block as an icon in the thin strip: select it; hidden ones are dimmed, incomplete ones marked. */
 export function CompactBlock({
   block,
   current,

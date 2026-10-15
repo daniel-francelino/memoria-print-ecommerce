@@ -5,11 +5,6 @@ import type { Failure } from "@/lib/shared/server-utils";
 
 type Outcome = { ok: true } | Failure;
 
-/**
- * Deleting rows of a paginated list, one by one (with a confirmation) or in bulk from the
- * selection. Keeps the selection in sync, steps back a page when the last row of it goes and
- * refreshes the list queries.
- */
 export function useDeleteRecords<T extends { id: string }>({
   queryKey,
   deleteRecord,
@@ -35,7 +30,6 @@ export function useDeleteRecords<T extends { id: string }>({
 
   const refresh = () => queryClient.invalidateQueries({ queryKey });
 
-  /** After `count` rows were removed, make sure the current page still exists. */
   function clampPage(count: number) {
     const lastPage = Math.max(1, Math.ceil((list.total - count) / list.pageSize));
     if (list.page > lastPage) list.setPage(lastPage);
@@ -82,7 +76,6 @@ export function useDeleteRecords<T extends { id: string }>({
         }
       }
 
-      // Rows that could not be deleted stay selected, so the user can deal with them.
       setSelectedIds(failedIds);
       if (removedCount > 0) toast.success(messages.removedMany(removedCount));
       if (failedIds.length > 0) toast.error(messages.failedMany(failedIds.length));

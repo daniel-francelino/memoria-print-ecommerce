@@ -2,10 +2,8 @@ import { useRouter } from "@tanstack/react-router";
 import { Ban, Check, HandCoins, Trash2, Undo2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-
 import { FormError } from "@/components/shared/admin/auth-shell";
 import { RecordActions } from "@/components/shared/admin/record-actions";
-
 import { Input } from "@/components/shared/ui/input";
 import { Label } from "@/components/shared/ui/label";
 import {
@@ -32,10 +30,6 @@ import { paymentMethodLabels, type PaymentMethod } from "@/lib/erp/payments/type
 import { ExpenseStatus } from "@/lib/erp/costs/types";
 import { FormDialog } from "@/components/shared/admin/form-dialog";
 
-/**
- * Header buttons of an expense: confirm or delete a draft; once confirmed, register a payment or a
- * refund from the supplier, or void it (the last two ask for details).
- */
 export function ExpenseStatusActions({ expense }: { expense: ExpenseDetail }) {
   const auth = useAuth();
   const router = useRouter();

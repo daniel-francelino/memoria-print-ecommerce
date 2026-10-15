@@ -1,9 +1,7 @@
 import type { LucideIcon } from "lucide-react";
-
 import { EmptyState } from "@/components/shared/admin/empty-state";
 import { Button } from "@/components/shared/ui/button";
 
-/** Empty list: "no results" (with a way to clear the search) or the "nothing here yet" text. */
 export function SearchableEmptyState({
   icon,
   search,

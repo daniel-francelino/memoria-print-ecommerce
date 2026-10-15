@@ -1,32 +1,19 @@
 import { addDays, daysBetween } from "@/lib/erp/calendar/dates";
 import { lastDay, type CalendarEvent } from "@/lib/erp/calendar/types";
 
-/**
- * Where events go on the screen. Pure functions (no React), so the rules can be checked on
- * their own: a week of bars that cross days, and the blocks of a day by the hour.
- */
-
-/** An event that fills the day (or several): no time, or it lasts more than one day. */
 export const isBar = (event: CalendarEvent) =>
   !event.startTime || (event.endsOn !== null && event.endsOn !== event.startsOn);
 
 export type WeekSegment = {
   event: CalendarEvent;
-  /** 0 = Monday … 6 = Sunday: the first day of the segment inside the week. */
   col: number;
   span: number;
-  /** The event started before this week / goes on after it. */
   fromLeft: boolean;
   toRight: boolean;
-  /** A bar, or a timed event of a single day (shown as a dot with its time). */
   bar: boolean;
   lane: number;
 };
 
-/**
- * The pieces of the events that fall in a week, each on a lane so that none overlaps another.
- * Bars come first (longest first), then the timed events of each day.
- */
 export const weekSegments = (events: CalendarEvent[], weekStart: string): WeekSegment[] => {
   const weekEnd = addDays(weekStart, 6);
   const segments: Omit<WeekSegment, "lane">[] = [];
@@ -78,19 +65,15 @@ export const minutesOf = (time: string) => {
 
 export type TimedBlock = {
   event: CalendarEvent;
-  /** Minutes from midnight. */
   start: number;
   end: number;
-  /** Side-by-side position among the events that overlap it. */
   lane: number;
   lanes: number;
 };
 
-/** An event without an end lasts an hour; nothing goes past midnight. */
 const DEFAULT_LENGTH = 60;
 const MIN_LENGTH = 25;
 
-/** The timed events of one day, placed side by side when they overlap. */
 export const layoutTimed = (events: CalendarEvent[]): TimedBlock[] => {
   const blocks = events
     .filter((event) => event.startTime && !isBar(event))
@@ -127,6 +110,5 @@ export const layoutTimed = (events: CalendarEvent[]): TimedBlock[] => {
   return blocks;
 };
 
-/** "09:30" for a number of minutes. */
 export const timeOf = (minutes: number) =>
   `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;

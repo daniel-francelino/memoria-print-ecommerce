@@ -1,33 +1,20 @@
 import { FieldGroup } from "@/components/shared/admin/field-group";
-
 import { useRouter } from "@tanstack/react-router";
-
 import { CalendarDays, MapPin, Save, Tent, Users } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
-
 import { FormError } from "@/components/shared/admin/auth-shell";
-
 import { SelectField, TextAreaField, TextField } from "@/components/shared/admin/form-fields";
-
 import { Button } from "@/components/shared/ui/button";
-
 import { DatePickerField } from "@/components/shared/ui/date-picker-field";
-
 import { useFormSubmit } from "@/hooks/shared/use-form-submit";
-
 import { bypassUnsavedGuard, useUnsavedChanges } from "@/hooks/shared/use-unsaved-changes";
-
 import { saveFair } from "@/lib/erp/fairs/fairs.functions";
-
 import { saveFairSchema } from "@/lib/erp/fairs/schemas";
-
 import { fairKindLabels, type FairDetail, type FairKind } from "@/lib/erp/fairs/types";
 
 const NONE = "none";
 
-/** Title of a block of the form: an icon, the name and, when it helps, a tooltip. */
-/** Edition data. Creating and editing share the form; confirming a participation is a status change. */
 export function FairForm({
   fair,
   assignees,
@@ -39,10 +26,8 @@ export function FairForm({
   fair?: FairDetail;
   assignees: { id: string; name: string }[];
   readOnly?: boolean;
-  /** Runs after saving (in a side panel), with the id of a new fair. */
   onSaved?: (createdId?: string) => void | Promise<void>;
   onStateChange?: (state: { dirty: boolean; busy: boolean }) => void;
-  /** Form id, so a button outside it (the panel footer) can submit it. */
   id?: string;
 }) {
   const router = useRouter();

@@ -1,7 +1,6 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { Calculator } from "lucide-react";
-
 import { DataTable } from "@/components/shared/admin/data-table";
 import { ListToolbar } from "@/components/shared/admin/list-content";
 import { PageHeader } from "@/components/shared/admin/page-header";

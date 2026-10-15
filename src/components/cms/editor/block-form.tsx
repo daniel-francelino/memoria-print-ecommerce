@@ -1,7 +1,6 @@
 import { Library } from "lucide-react";
 import { useEffect } from "react";
 import { z } from "zod";
-
 import { SelectField, TextField } from "@/components/shared/admin/form-fields";
 import { FieldGroup } from "@/components/shared/admin/field-group";
 import { useCmsForm } from "@/hooks/cms/settings/use-setting-form";
@@ -17,7 +16,6 @@ import {
 } from "@/lib/shared/content/blocks";
 import { saveSiteBlock } from "@/lib/cms/pages/pages.functions";
 import { ACCENTS, accentLabels, type Language, type PlacedBlock } from "@/lib/shared/content/types";
-
 import { BlockFields, type BlockPictures } from "./block-fields";
 import { componentIcon } from "./component-icons";
 import { SettingFormCard } from "@/components/cms/settings/setting-form";
@@ -32,7 +30,6 @@ type Value = {
 
 const DEFAULT = "default";
 
-/** How the block looks (names of the palette only) and where it can be linked to. */
 function BlockOptions({
   value,
   onChange,
@@ -135,10 +132,6 @@ function BlockOptions({
   );
 }
 
-/**
- * The form of one block of a page: the fields of its component, how it looks and its anchor.
- * Editing a shared block changes it wherever it is placed, and says so.
- */
 export function BlockForm({
   block,
   active,
@@ -194,7 +187,6 @@ export function BlockForm({
       appearance: form.value.appearance,
       anchor: form.value.anchor || null,
     });
-    // Only the value matters; onDraft changes on every render of the parent.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [form.value]);
 
@@ -208,7 +200,6 @@ export function BlockForm({
   }
 
   const Icon = componentIcon(block.component);
-  // Field errors of the content, without the `content.` prefix the fields do not know.
   const contentErrors = Object.fromEntries(
     Object.entries(form.errors)
       .filter(([path]) => path.startsWith("content."))

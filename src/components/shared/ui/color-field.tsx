@@ -2,7 +2,6 @@ import { Input } from "@/components/shared/ui/input";
 import { Label } from "@/components/shared/ui/label";
 import { cn } from "@/lib/shared/utils";
 
-/** The brand colours, offered as one-click suggestions. */
 const BRAND_COLORS = [
   { name: "Terracota", hex: "#D9412E" },
   { name: "Azul", hex: "#3E6FB6" },
@@ -14,10 +13,6 @@ const BRAND_COLORS = [
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
-/**
- * Colour input: a native colour picker, the hex code (typed or pasted) and the brand colours
- * as shortcuts. The value is `""` or `#RRGGBB`.
- */
 export function ColorField({
   id,
   label,

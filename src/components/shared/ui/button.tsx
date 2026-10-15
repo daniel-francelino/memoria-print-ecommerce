@@ -2,7 +2,6 @@ import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { Loader2 } from "lucide-react";
 import { cva, type VariantProps } from "class-variance-authority";
-
 import { cn } from "@/lib/shared/utils";
 
 const buttonVariants = cva(
@@ -35,11 +34,6 @@ const buttonVariants = cva(
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {
   asChild?: boolean;
-  /**
-   * The action is running: the button is disabled (no double submit) and a spinner turns in the
-   * middle of it. The content stays in place (hidden), so the button keeps its width and does not
-   * jump.
-   */
   loading?: boolean;
 }
 

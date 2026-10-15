@@ -10,7 +10,6 @@ import {
   Truck,
   type LucideIcon,
 } from "lucide-react";
-
 import {
   BlockEmpty,
   BlockError,
@@ -40,7 +39,6 @@ const stateIcons: Record<(typeof STATES)[number], LucideIcon> = {
   [PipelineStatus.Delivering]: Truck,
 };
 
-/** Open orders by state, and the fair that is on or next. */
 export function PipelineCard() {
   const auth = useAuth();
   const query = useQuery({

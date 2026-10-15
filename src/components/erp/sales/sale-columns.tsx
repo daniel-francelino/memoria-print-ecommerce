@@ -1,5 +1,4 @@
 import { Link } from "@tanstack/react-router";
-
 import type { DataTableColumn } from "@/components/shared/admin/data-table";
 import { RecordCell } from "@/components/shared/admin/record-cell";
 import { SaleStatusBadge } from "@/components/erp/sales/sale-status-badge";
@@ -19,7 +18,6 @@ export const saleTabs: { value: SaleTab; label: string }[] = [
   { value: ALL, label: "Todas" },
 ];
 
-/** Columns of the sales table; `channelName` turns a channel key into its name. */
 export const saleColumns = (
   channelName: (key: string) => string,
 ): DataTableColumn<SaleListItem>[] => [

@@ -5,14 +5,7 @@ import type { HomeTranslation } from "@/lib/shared/content/section-texts";
 import { buttonLink, type ResolvedLinks } from "@/lib/shared/content/link";
 import { siteButtonClass } from "@/components/site/layout/site-button";
 
-export function PathsSection({
-  t,
-  links,
-}: {
-  t: HomeTranslation["paths"];
-  /** Where the two cards go. */
-  links: ResolvedLinks;
-}) {
+export function PathsSection({ t, links }: { t: HomeTranslation["paths"]; links: ResolvedLinks }) {
   const signature = buttonLink(links, "signature");
   const custom = buttonLink(links, "custom");
   return (
@@ -25,9 +18,6 @@ export function PathsSection({
           </h2>
         </FadeIn>
         <div className="mt-14 grid gap-8 md:grid-cols-2">
-          {/* Static tilt classes stay on this plain div — FadeIn's own
-              motion.div wraps it from the outside, so the two never fight
-              over the element's transform. */}
           <FadeIn>
             <div className="paper-grain relative rounded-[2rem] rounded-bl-[3rem] border border-borda bg-areia p-8 shadow-[6px_8px_0_0] shadow-argila/25 sm:-rotate-1">
               <DoodleVase className="w-11 text-argila" />

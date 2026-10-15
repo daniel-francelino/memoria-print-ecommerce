@@ -38,9 +38,6 @@ export function ValuesSection({ t }: { t: HomeTranslation["values"] }) {
             const item = t.items[i];
             if (!item) return null;
             return (
-              // Static tilt stays on this plain div — FadeIn's own motion.div
-              // wraps it from the outside, so the two never fight over the
-              // element's transform (see PathsSection for the same pattern).
               <div key={item.title} className={i % 2 === 0 ? "sm:-rotate-1" : "sm:rotate-1"}>
                 <FadeIn delay={i * 0.1}>
                   <div

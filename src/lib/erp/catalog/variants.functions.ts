@@ -1,5 +1,4 @@
 import { createServerFn } from "@tanstack/react-start";
-
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import {
   notFound,
@@ -10,7 +9,6 @@ import {
   type Page,
   type Result,
 } from "@/lib/shared/server-utils";
-
 import { saveVariantRow } from "./catalog-writes";
 import { idSchema, listVariantsSchema, saveVariantSchema, setVariantStatusSchema } from "./schemas";
 import type { ProductRef, Supply, Variant, VariantAttribute, VariantChange } from "./types";
@@ -31,7 +29,6 @@ type RawVariantOption = {
 const SELECT =
   "id, product_id, sku, price_cents, supply, lead_time_days, status, version, products(id, name, status), product_variant_options(option_id, product_attributes(name, sort_order), product_attribute_options(name)), product_variant_costs(cost_cents)";
 
-/** Option names in attribute order, e.g. "A4 / Mate"; "Padrão" when there are no options. */
 const labelOf = (options: RawVariantOption[]) =>
   options.length === 0
     ? "Padrão"
@@ -63,7 +60,6 @@ const toVariant = (row: Record<string, unknown>, seeCosts: boolean): Variant => 
     label: labelOf(options),
     optionIds: options.map((option) => option.option_id),
     priceCents: row["price_cents"] as number,
-    // Costs are hidden by RLS; `undefined` tells the UI the user may not see them at all.
     ...(seeCosts ? { costCents: cost?.cost_cents ?? null } : {}),
     supply: row["supply"] as Supply,
     leadTimeDays: row["lead_time_days"] as number | null,
@@ -105,7 +101,6 @@ export const listVariants = createServerFn({ method: "GET" })
     };
   });
 
-/** Products offered when creating a variation (anything that is not archived). */
 export const listProductsForVariants = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ products: ProductRef[] }>> => {
     const caller = await requireActionServer("variants.view");
@@ -125,7 +120,6 @@ export const listProductsForVariants = createServerFn({ method: "GET" }).handler
   },
 );
 
-/** Attributes and options of a product's category, for the variation form. */
 export const getVariantAttributes = createServerFn({ method: "GET" })
   .validator(idSchema)
   .handler(
@@ -165,7 +159,6 @@ export const getVariantAttributes = createServerFn({ method: "GET" })
           sort_order: number;
         }[];
       };
-      // Only the attributes this product uses (chosen on its ficha).
       const used = (product.product_attribute_usage ?? []) as unknown as {
         product_attributes: RawAttr | null;
       }[];
@@ -247,7 +240,6 @@ export const getVariant = createServerFn({ method: "GET" })
     },
   );
 
-/** Creates or updates a variation, its options and (when allowed) its cost, in one transaction. */
 export const saveVariant = createServerFn({ method: "POST" })
   .validator(saveVariantSchema)
   .handler(async ({ data }): Promise<Result<{ id: string }>> => {
@@ -256,7 +248,6 @@ export const saveVariant = createServerFn({ method: "POST" })
     return saveVariantRow(caller, data);
   });
 
-/** Inactivating and reactivating needs `variants.delete` (enforced again by the database). */
 export const setVariantStatus = createServerFn({ method: "POST" })
   .validator(setVariantStatusSchema)
   .handler(async ({ data }): Promise<Result> => {

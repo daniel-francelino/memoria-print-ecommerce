@@ -1,14 +1,8 @@
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
-
 import { Badge } from "@/components/shared/ui/badge";
 import { cn } from "@/lib/shared/utils";
 
-/**
- * What a status means, not what colour it is (docs/design-system.md, 6.4). The label is always in
- * the text colour (readable on every tone) and the meaning is carried by the icon, the border and
- * the tint, so a status is never told by colour alone.
- */
 export type StatusTone = "success" | "negative" | "draft" | "info" | "warning" | "neutral";
 
 const tones: Record<StatusTone, { box: string; icon: string; text: string }> = {
@@ -32,7 +26,6 @@ const tones: Record<StatusTone, { box: string; icon: string; text: string }> = {
   },
 };
 
-/** A compact status label: an icon sized to the text, then the label, tinted by its tone. */
 export function StatusBadge({
   tone,
   icon: Icon,
@@ -45,7 +38,6 @@ export function StatusBadge({
   icon: LucideIcon;
   children: ReactNode;
   className?: string;
-  /** Overrides the icon size (the compact badges use `size-3.5`). */
   iconClassName?: string;
   title?: string;
 }) {

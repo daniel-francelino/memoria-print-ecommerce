@@ -1,12 +1,7 @@
 import { FileText, ImageOff } from "lucide-react";
 import { useState } from "react";
-
 import { cn } from "@/lib/shared/utils";
 
-/**
- * An image from a signed URL, with a placeholder when there is none or it fails to load
- * (signed links expire; reloading the page fetches new ones).
- */
 export function MediaThumb({
   url,
   alt,
@@ -15,11 +10,9 @@ export function MediaThumb({
   document = false,
 }: {
   url: string | null | undefined;
-  /** Alternative text. Leave empty for decorative thumbnails next to a visible title. */
   alt: string;
   className?: string;
   fit?: "cover" | "contain";
-  /** A document (PDF): there is no picture to show, so it gets a file placeholder. */
   document?: boolean;
 }) {
   const [failed, setFailed] = useState(false);

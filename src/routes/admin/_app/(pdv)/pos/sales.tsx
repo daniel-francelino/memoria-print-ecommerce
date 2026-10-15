@@ -3,7 +3,6 @@ import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
 import { HandCoins, Receipt, Undo2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-
 import { FormError } from "@/components/shared/admin/auth-shell";
 import { MoneyField } from "@/components/shared/admin/form-fields";
 import { PosHeader } from "@/components/pdv/sell/pos-header";
@@ -48,7 +47,6 @@ import { FormDialog } from "@/components/shared/admin/form-dialog";
 
 export const Route = createFileRoute("/admin/_app/(pdv)/pos/sales")({
   head: adminHead("Últimas vendas"),
-  // `sale` opens a sale (and `receipt` its receipt) straight away, e.g. right after selling it.
   validateSearch: (search: Record<string, unknown>): { sale?: string; receipt?: boolean } => ({
     ...(typeof search["sale"] === "string" && /^[0-9a-f-]{36}$/.test(search["sale"])
       ? { sale: search["sale"] }
@@ -84,7 +82,6 @@ function SalesPage() {
   const rows = sales.ok ? sales.sales : [];
   const current = rows.find((row) => row.id === openId) ?? null;
 
-  // The detail is fetched again whenever the figures of the row change (after a void, return or refund).
   const detail = useQuery({
     queryKey: ["pos-sale", openId, current?.status, current?.returnedCents, current?.receivedCents],
     queryFn: () => getSale({ data: { id: openId as string } }),
@@ -126,7 +123,6 @@ function SalesPage() {
                     <span className="block font-medium text-foreground">
                       {row.number}{" "}
                       {row.status === "voided" ? (
-                        // Spans: the badge component is a div, which cannot sit inside a button.
                         <span className={badgeVariants({ variant: "destructive" })}>Anulada</span>
                       ) : null}
                       {row.toRefundCents > 0 ? (
@@ -263,7 +259,6 @@ function RefundDialog({
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(() => crypto.randomUUID());
 
-  // Suggest the whole amount to give back each time the dialog opens for a sale.
   const [seen, setSeen] = useState<string | null>(null);
   if (open && sale && seen !== sale.id) {
     setSeen(sale.id);
@@ -298,7 +293,6 @@ function RefundDialog({
         },
       });
     } catch {
-      // The same key is kept: trying again never refunds twice.
       setError("Não foi possível falar com o servidor. Tente de novo.");
       return;
     } finally {

@@ -52,7 +52,6 @@ function Fig({
   );
 }
 
-/** Whole-edition balance (not limited to the days of the stand), always labelled as provisional when it is. */
 export function FairBalancePanel({ fair }: { fair: FairDetail }) {
   const auth = useAuth();
   const { busy, run } = useRun();

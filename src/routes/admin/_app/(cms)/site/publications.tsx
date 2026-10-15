@@ -2,7 +2,6 @@ import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-quer
 import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import { CalendarClock, History, Rocket, Undo2, X } from "lucide-react";
 import { useState } from "react";
-
 import { ConfirmDialog } from "@/components/shared/admin/confirm-dialog";
 import { EmptyState } from "@/components/shared/admin/empty-state";
 import { TextAreaField } from "@/components/shared/admin/form-fields";
@@ -59,7 +58,6 @@ function PublicationsPage() {
     placeholderData: keepPreviousData,
   });
 
-  // What would be lost by restoring: asked only while the confirmation is open.
   const lost = useQuery({
     queryKey: ["site-restore-review"],
     queryFn: () => getSiteOverview(),
@@ -69,8 +67,6 @@ function PublicationsPage() {
   });
   const lostChanges = lost.data?.ok ? lost.data.overview.pendingChanges : null;
 
-  // The release the site shows now (not necessarily the newest: one may be scheduled). The
-  // scheduled one comes from the server, since it may be on another page than this one.
   const currentId = data?.ok ? data.rows.find((release) => release.isLive)?.id : undefined;
   const scheduledId = data?.ok ? (data.scheduledId ?? undefined) : undefined;
 

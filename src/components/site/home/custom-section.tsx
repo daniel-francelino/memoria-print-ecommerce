@@ -21,9 +21,7 @@ export function CustomSection({
   links,
 }: {
   t: HomeTranslation["custom"];
-  /** Pictures chosen in the CMS, by position; a position without one is left out. */
   images: (string | null)[];
-  /** Where the button goes. */
   links: ResolvedLinks;
 }) {
   const cta = buttonLink(links, "cta");

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-
 import {
   draftSchema,
   emptyDraft,
@@ -11,11 +10,6 @@ import {
 import { findPosSaleByKey } from "@/lib/pdv/sell/pos.functions";
 import { readStored, writeStored } from "@/lib/shared/stored";
 
-/**
- * The sale being built on the point of sale and the ones put on hold: kept in the browser storage
- * (they survive a reload and never reserve stock), and checked against the server when a sale was
- * being sent as the page closed. The screen only asks for what it needs.
- */
 export function usePosDraft(sessionId: string) {
   const draftKey = `memoria.pos.${sessionId}.draft`;
   const heldKey = `memoria.pos.${sessionId}.held`;
@@ -23,7 +17,6 @@ export function usePosDraft(sessionId: string) {
   const [held, setHeld] = useState<Draft[]>([]);
   const [hydrated, setHydrated] = useState(false);
   const [done, setDone] = useState<SaleDone | null>(null);
-  // The latest draft, for callbacks that must not be recreated on every change (scanner, shortcuts).
   const draftRef = useRef(draft);
   draftRef.current = draft;
 
@@ -36,7 +29,6 @@ export function usePosDraft(sessionId: string) {
     setDraft(saved);
     setHydrated(true);
 
-    // A sale was being sent when the page closed: ask the server by its key before anything else.
     if (!saved.pending) return;
     void findPosSaleByKey({ data: { key: saved.attempt } })
       .then((result) => {
@@ -61,7 +53,6 @@ export function usePosDraft(sessionId: string) {
     if (hydrated) writeStored(heldKey, held.length > 0 ? held : null);
   }, [hydrated, held, heldKey]);
 
-  /** Puts the current cart on hold and starts an empty one. */
   function putOnHold() {
     if (draft.cart.length === 0) return;
     setHeld((current) => [...current, draft]);
@@ -69,7 +60,6 @@ export function usePosDraft(sessionId: string) {
     toast.info("Venda posta em espera. Não reserva estoque.");
   }
 
-  /** Takes a held sale back; the cart being worked on goes to the hold list, so nothing is lost. */
   function resume(index: number) {
     const chosen = held[index];
     if (!chosen) return;
@@ -78,10 +68,6 @@ export function usePosDraft(sessionId: string) {
     setDraft(chosen);
   }
 
-  /**
-   * Marks the sale as being sent. Saved before sending: if the tab closes now, the next load
-   * verifies this attempt by its key.
-   */
   function markPending(pending: boolean) {
     if (pending) writeStored(draftKey, { ...draft, pending: true, savedAt: Date.now() });
     setDraft((current) => ({ ...current, pending }));

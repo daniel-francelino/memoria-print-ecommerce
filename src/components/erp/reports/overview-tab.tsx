@@ -16,7 +16,6 @@ import {
   Wallet,
 } from "lucide-react";
 import { useState } from "react";
-
 import { InfoTip } from "@/components/shared/admin/info-tip";
 import { formatDate, formatDateTime, formatMoney } from "@/lib/shared/format";
 import { getOverview, getSeries } from "@/lib/erp/reports/reports.functions";
@@ -28,7 +27,6 @@ import {
   type ReportFilters,
   Bucket,
 } from "@/lib/erp/reports/types";
-
 import { ChartFrame, CompositionBar, SERIES, TrendChart } from "./charts";
 import { ChartSkeleton, Delta, Kpi, Notice, ReportSkeleton, percent } from "./widgets";
 

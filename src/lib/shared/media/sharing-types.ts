@@ -1,15 +1,11 @@
 import type { ValueOf } from "@/lib/shared/enums";
 
-/** Types of virtual folders and share links (see docs/partilha-multimedia.md). */
-
 export type VirtualFolder = {
   id: string;
   name: string;
   note: string | null;
-  /** When it disappears; `null` keeps it forever. */
   expiresAt: string | null;
   createdAt: string;
-  /** Active files in it. */
   assetCount: number;
 };
 
@@ -26,10 +22,8 @@ export const ShareStatus = {
 } as const;
 export type ShareStatus = ValueOf<typeof ShareStatus>;
 
-/** A share link as the backoffice lists it. */
 export type ShareSummary = {
   id: string;
-  /** The secret code in the address; only people with `media.share` ever see it. */
   token: string;
   label: string;
   message: string | null;
@@ -47,7 +41,6 @@ export type ShareSummary = {
   lastAccessedAt: string | null;
 };
 
-/** What a link can be used for right now, from its status, expiry and download limit. */
 export const ShareState = {
   Active: "active",
   Expired: "expired",
@@ -80,7 +73,6 @@ export const shareKindLabels: Record<ShareKind, string> = {
   [ShareKind.VirtualFolder]: "Pasta virtual",
 };
 
-/** Something with an active link right now (for the "Compartilhada" badges). */
 export type ShareTarget = {
   kind: ShareKind;
   id: string;
@@ -88,12 +80,8 @@ export type ShareTarget = {
   expiresAt: string | null;
 };
 
-/** The address people open. */
 export const shareUrlOf = (origin: string, token: string) => `${origin}/s/${token}`;
 
-// Public side -----------------------------------------------------------------------------------
-
-/** Why a link cannot be used (or `ok`). Mirrors what the database answers. */
 export const PublicShareState = {
   Ok: "ok",
   NotFound: "not_found",
@@ -146,14 +134,12 @@ export const publicStateMessages: Record<
 export type PublicShareFile = {
   assetId: string;
   title: string;
-  /** What the file is called when downloaded. */
   fileName: string;
   mime: string;
   sizeBytes: number;
   width: number | null;
   height: number | null;
   createdAt: string;
-  /** Short-lived link to a small picture, when there is one. */
   thumbUrl: string | null;
 };
 
@@ -166,14 +152,11 @@ export type PublicShareView = {
   hasPassword: boolean;
   maxDownloads: number | null;
   downloadCount: number;
-  /** Shared folder down to the open one (shared folders only). */
   trail: { id: string; name: string }[];
   folders: { id: string; name: string }[];
   files: PublicShareFile[];
   truncated: boolean;
 };
-
-// Virtual folder duration ----------------------------------------------------------------------
 
 export const EXPIRY_CHOICES = [
   { value: "never", label: "Manter sempre" },
@@ -182,7 +165,6 @@ export const EXPIRY_CHOICES = [
   { value: "90", label: "Apagar a pasta ao fim de 90 dias" },
 ] as const;
 
-/** The two fields of the choice, ready for the server (`days` only when it expires). */
 export const expiryFields = (choice: string) =>
   choice === "never" || choice === "keep"
     ? { mode: choice }

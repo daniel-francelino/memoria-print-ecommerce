@@ -1,7 +1,5 @@
 import { FieldGroup } from "@/components/shared/admin/field-group";
-
 import { Checkbox } from "@/components/shared/ui/checkbox";
-
 import { Label } from "@/components/shared/ui/label";
 
 export type AttributeChoice = {
@@ -11,7 +9,6 @@ export type AttributeChoice = {
   optionCount: number;
 };
 
-/** Attributes of a category that the product's variations pick an option from. */
 export function ProductAttributesField({
   attributes,
   loading,

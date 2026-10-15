@@ -1,9 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import { invalid, notFound, denied, fail, type Result } from "@/lib/shared/server-utils";
-
 import { MAX_ZIP_BYTES, MAX_ZIP_FILES, formatBytes } from "./limits";
 import { signUrls } from "./signing";
 import type { DownloadEntry } from "./zip-download";
@@ -11,7 +9,6 @@ import { downloadNameOf, safeSegment, uniquePath, zipNameOf } from "./zip-names"
 
 const id = z.string().uuid();
 
-/** What to download: some files, a folder with everything inside, or a virtual folder. */
 export const prepareDownloadSchema = z
   .object({
     assetIds: z.array(id).min(1).max(MAX_ZIP_FILES).optional(),
@@ -46,11 +43,6 @@ const COLUMNS =
 
 const LINK_SECONDS = 900;
 
-/**
- * Lists what a download contains, each file with a short-lived link, ready for the browser to
- * assemble. The browser builds the `.zip`, so the amount is capped (see `zip-download.ts`).
- * Needs `media.view`, the same permission that already allows downloading one original.
- */
 export const prepareDownload = createServerFn({ method: "POST" })
   .validator(prepareDownloadSchema)
   .handler(
@@ -62,7 +54,6 @@ export const prepareDownload = createServerFn({ method: "POST" })
 
       let label = "arquivos";
       let assets: AssetRow[] = [];
-      /** Folder path of each asset inside the archive (folders only). */
       const folderOf = new Map<string, string>();
 
       if (data.assetIds) {
@@ -85,7 +76,6 @@ export const prepareDownload = createServerFn({ method: "POST" })
         if (!root) return notFound("Pasta não encontrada.");
         label = root.name;
 
-        // The folder and everything below it, each with its path relative to the folder.
         const paths = new Map<string, string>([[root.id, ""]]);
         for (let pass = 0; pass < 4; pass += 1) {
           for (const folder of list) {

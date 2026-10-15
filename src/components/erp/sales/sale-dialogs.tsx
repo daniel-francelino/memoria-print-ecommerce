@@ -2,7 +2,6 @@ import { useQuery } from "@tanstack/react-query";
 import { Undo2, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-
 import { FormError } from "@/components/shared/admin/auth-shell";
 import { ListSkeleton } from "@/components/shared/admin/skeletons";
 import { Button } from "@/components/shared/ui/button";
@@ -25,18 +24,14 @@ import { getSale, registerSaleReturn, voidSale } from "@/lib/erp/sales/sales.fun
 import type { SaleItem } from "@/lib/erp/sales/types";
 import { ReasonDialog } from "@/components/shared/admin/reason-dialog";
 
-/** The sale a dialog works on: only its id and number are needed to open it. */
 export type SaleRef = { id: string; number: string };
 
 type DialogProps = {
-  /** The sale to act on; `null` keeps the dialog closed. */
   sale: SaleRef | null;
   onClose: () => void;
-  /** Runs after the server accepted the change (refresh the page or the list). */
   onDone: () => void | Promise<void>;
 };
 
-/** Return form of an open dialog; mounted only while the dialog is open, so it always starts empty. */
 function ReturnForm({
   sale,
   items,
@@ -143,10 +138,6 @@ function ReturnForm({
   );
 }
 
-/**
- * Return of some of the articles of a sale. The lines come from `items` (the sale page already has
- * them) or, when only the id is known (a list row), from the server once the dialog opens.
- */
 export function SaleReturnDialog({
   sale,
   items,
@@ -158,7 +149,6 @@ export function SaleReturnDialog({
     queryKey: ["sale-lines", sale?.id],
     queryFn: () => getSale({ data: { id: sale?.id ?? "" } }),
     enabled: sale !== null && !items,
-    // The quantities already returned change with every return: always read them again.
     gcTime: 0,
   });
   const lines = items ?? (detail.data?.ok ? detail.data.sale.items : undefined);
@@ -196,8 +186,6 @@ export function SaleReturnDialog({
   );
 }
 
-/** Void form of an open dialog (mounted only while it is open). */
-/** Voiding a sale, with the reason it asks for. */
 export function SaleVoidDialog({ sale, onClose, onDone }: DialogProps) {
   return (
     <ReasonDialog

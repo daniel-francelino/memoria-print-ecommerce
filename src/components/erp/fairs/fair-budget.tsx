@@ -3,7 +3,6 @@ import { useState } from "react";
 import { EmptyState } from "@/components/shared/admin/empty-state";
 import { NumberField, TextField } from "@/components/shared/admin/form-fields";
 import { Button } from "@/components/shared/ui/button";
-
 import { can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { deleteFairBudgetItem, saveFairBudgetItem } from "@/lib/erp/fairs/fairs.functions";
@@ -13,7 +12,6 @@ import { formatMoney, parseEurosToCents } from "@/lib/shared/format";
 import { AddButton, RemoveButton, Section, useRun } from "./fair-panels-shared";
 import { FormDialog } from "@/components/shared/admin/form-dialog";
 
-/** Planned costs: no financial effect. Empty amount means unknown, which is different from zero. */
 export function FairBudget({ fair }: { fair: FairDetail }) {
   const auth = useAuth();
   const { busy, run } = useRun();

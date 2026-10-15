@@ -1,14 +1,7 @@
 import type { ReactNode } from "react";
-
 import type { Link, ResolvedLink } from "@/lib/shared/content/link";
 import type { RichAccent, RichDoc, RichMark, RichNode } from "@/lib/shared/content/richtext";
 import { cn } from "@/lib/shared/utils";
-
-/**
- * Draws a rich-text document with the brand's own styles. It never builds HTML from strings: every
- * node becomes an element, so what the editor stored (already checked against an allow-list) cannot
- * inject anything. Colours are palette names, mapped here to fixed classes.
- */
 
 const MARKER: Record<RichAccent, string> = {
   terracota: "bg-terracota/20",
@@ -18,7 +11,6 @@ const MARKER: Record<RichAccent, string> = {
   argila: "bg-argila/25",
 };
 
-// Terracotta text on sand is below 4.5:1, so the darker tone of the same colour is used.
 const ACCENT_TEXT: Record<string, string> = {
   terracota: "text-terracota-escura",
   azul: "text-azul",
@@ -86,7 +78,6 @@ function applyMark(
     }
     case "link": {
       const resolved = ctx.resolve(mark.attrs?.data);
-      // A link that leads nowhere is just the text.
       if (!resolved) return <span key={key}>{children}</span>;
       return (
         <a

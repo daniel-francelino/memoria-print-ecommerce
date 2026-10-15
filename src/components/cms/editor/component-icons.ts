@@ -25,10 +25,8 @@ import {
   Type,
   Puzzle,
 } from "lucide-react";
-
 import { COMPONENT_CATEGORIES, type ComponentCategory } from "@/lib/shared/content/blocks";
 
-/** The icon of each component, for pickers, lists and the library. */
 const ICONS: Record<string, LucideIcon> = {
   hero: Sparkles,
   manifesto: Quote,

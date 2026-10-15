@@ -1,5 +1,4 @@
 import { Globe, Package, PenLine, Printer, Shirt, Tag, type LucideIcon } from "lucide-react";
-
 import { supplierKindLabels, SupplierKind } from "@/lib/erp/purchases/types";
 import { StatusBadge, type StatusTone } from "@/components/shared/admin/status-badge";
 
@@ -21,7 +20,6 @@ const styles: Record<SupplierKind, { icon: LucideIcon; tone: StatusTone }> = {
   [SupplierKind.Other]: { icon: Tag, tone: "neutral" },
 };
 
-/** What a supplier is: a printer, a stationery shop, an online shop… with an icon and a colour. */
 export function SupplierKindBadge({ kind }: { kind: SupplierKind }) {
   const { icon: Icon, tone } = styles[kind];
   return (

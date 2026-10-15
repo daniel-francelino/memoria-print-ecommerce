@@ -1,7 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowDown, ArrowUp, Pencil, Star } from "lucide-react";
 import type { ReactNode } from "react";
-
 import { SiteStateBadge, useSiteState } from "@/components/cms/publishing/site-state-badge";
 import { WarningTip } from "@/components/shared/admin/warning-tip";
 import { IconButton } from "@/components/shared/admin/icon-button";
@@ -31,7 +30,6 @@ const accentClass: Record<Accent, string> = {
   argila: "bg-argila",
 };
 
-/** A dot in one of the brand colours. */
 export function AccentDot({ accent, className }: { accent: Accent; className?: string }) {
   return (
     <span
@@ -41,11 +39,6 @@ export function AccentDot({ accent, className }: { accent: Accent; className?: s
   );
 }
 
-/**
- * Where an item stands on the site, always in words (not only colour), with the state words
- * every screen shares: off the site, entering at the next publication, on the air, or leaving at
- * the next one. Incomplete items say what is missing.
- */
 export function ListingStatus({
   kind,
   id,
@@ -57,13 +50,10 @@ export function ListingStatus({
 }: {
   kind: ListingKind;
   id: string;
-  /** Marked for the site. */
   published: boolean;
-  /** Active in the ERP. */
   active: boolean;
   missing: string[];
   featured: boolean;
-  /** A reason the item cannot be changed as usual (for example it is off in the ERP). */
   notice?: string | undefined;
 }) {
   const state = useSiteState(kind, id, published, active);
@@ -87,10 +77,6 @@ export function ListingStatus({
   );
 }
 
-/**
- * «No site» switch of a list row. Turning it on needs the item to be active in the ERP; turning
- * it off is always possible. Nothing reaches the site before «Publicar».
- */
 export function PublishedSwitch({
   kind,
   id,
@@ -134,7 +120,6 @@ export function PublishedSwitch({
   );
 }
 
-/** Move up/down in the order of the site (buttons, so it also works with the keyboard). */
 export function OrderButtons({
   label,
   onMove,
@@ -169,10 +154,8 @@ export function OrderButtons({
 const listingRowClass =
   "flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card p-3";
 
-/** How a row takes part in drag-and-drop: how many rows share the order, and whether it is locked. */
 export type ListingSort = { count: number; disabled: boolean };
 
-/** Row of a showcase list; with `sort` it can be dragged by its handle, shown first in the row. */
 export function ListingRow({
   id,
   label,
@@ -199,7 +182,6 @@ export function ListingRow({
   );
 }
 
-/** A product in a showcase list: picture, names, status, «No site» switch and edit link. */
 export function ShowcaseProductItem({
   row,
   onChanged,
@@ -212,9 +194,7 @@ export function ShowcaseProductItem({
   onChanged: () => void | Promise<void>;
   showCollection?: boolean;
   order?: React.ReactNode;
-  /** Makes the row selectable (for actions on several products). */
   select?: { checked: boolean; onChange: (checked: boolean) => void };
-  /** Makes the row draggable (the products on the site, in the order of the site). */
   sort?: ListingSort | undefined;
 }) {
   const title = row.title.pt || row.name;

@@ -1,23 +1,18 @@
 import { createServerFn } from "@tanstack/react-start";
-
 import { dbErrorMessage } from "./errors";
 import { toUserRole } from "./mappers";
 import { listProfilesSchema, setAccessSchema } from "./schemas";
 import { denied, invalid, notFound, cleanSearch, type Result } from "@/lib/shared/server-utils";
-
 import { requireActionServer } from "./server-guards";
 import type { ProfileRow, RoleSummary } from "./types";
 import { AccountStatus } from "./types";
 
 export type ProfilesPage = {
   rows: ProfileRow[];
-  /** Total matching the search and status filter (for the pagination). */
   total: number;
-  /** Totals per status tab, ignoring the search box. */
   counts: { pending: number; approved: number; other: number };
 };
 
-/** Server-side pagination, search and status filter over every profile. */
 export const listProfiles = createServerFn({ method: "GET" })
   .validator(listProfilesSchema)
   .handler(async ({ data }): Promise<Result<ProfilesPage>> => {
@@ -98,7 +93,6 @@ export const getPendingCount = createServerFn({ method: "GET" }).handler(
   },
 );
 
-/** Roles the caller may hand out: every role for admins, only non-system roles for the rest. */
 export const listAssignableRoles = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ roles: RoleSummary[] }>> => {
     const caller = await requireActionServer(["users.approve", "users.manage"]);
@@ -126,7 +120,6 @@ export const listAssignableRoles = createServerFn({ method: "GET" }).handler(
   },
 );
 
-/** Approve (with role), reject or suspend; also changes the role of someone already approved. */
 export const setAccess = createServerFn({ method: "POST" })
   .validator(setAccessSchema)
   .handler(async ({ data }): Promise<Result> => {

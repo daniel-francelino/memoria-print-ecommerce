@@ -1,7 +1,6 @@
 import { useRouter } from "@tanstack/react-router";
 import { Archive, ArchiveRestore, Check, Copy, PencilLine, Trash2 } from "lucide-react";
 import { useState } from "react";
-
 import { RecordActions } from "@/components/shared/admin/record-actions";
 import { CloneProductDialog } from "@/components/erp/catalog/clone-product-dialog";
 import { productDeleteBlock } from "@/components/erp/catalog/product-columns";
@@ -12,13 +11,11 @@ import { deleteProduct, setProductStatus } from "@/lib/erp/catalog/products.func
 import type { Product } from "@/lib/erp/catalog/types";
 import { ProductStatus } from "@/lib/erp/catalog/types";
 
-/** Header buttons of a product: activate, back to draft, reopen, archive and delete. */
 export function ProductStatusActions({
   product,
   variantCount,
 }: {
   product: Product;
-  /** `null` when the user cannot see variations. */
   variantCount: number | null;
 }) {
   const auth = useAuth();

@@ -3,7 +3,6 @@ import { useRouter } from "@tanstack/react-router";
 import { Contact, Handshake, Save, Store } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
-
 import { FormError } from "@/components/shared/admin/auth-shell";
 import {
   MoneyField,
@@ -22,7 +21,6 @@ import { supplierKindLabels, type Supplier, type SupplierKind } from "@/lib/erp/
 
 const numberOrUndefined = (text: string) => (text.trim() === "" ? undefined : Number(text.trim()));
 
-/** Supplier record: contacts and the usual conditions. Only the name is required. */
 export function SupplierForm({
   supplier,
   readOnly = false,
@@ -32,7 +30,6 @@ export function SupplierForm({
 }: {
   supplier?: Supplier;
   readOnly?: boolean;
-  /** Runs after saving (in a side panel); without it a new supplier opens its own page. */
   onSaved?: (createdId?: string) => void | Promise<void>;
   onStateChange?: (state: { dirty: boolean; busy: boolean }) => void;
   id?: string;

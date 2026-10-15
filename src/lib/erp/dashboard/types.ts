@@ -1,6 +1,5 @@
 import type { ValueOf } from "@/lib/shared/enums";
 
-/** Counters of what needs attention. A missing key means the person cannot see that module. */
 export type Attention = {
   ordersOverdue?: number;
   ordersBlocked?: number;
@@ -48,9 +47,7 @@ export const PipelineStatus = {
 export type PipelineStatus = ValueOf<typeof PipelineStatus>;
 
 export type Pipeline = {
-  /** Open orders by state; absent without orders.view. */
   orders?: Partial<Record<PipelineStatus, number>>;
-  /** Fair on or next; `null` when there is none, absent without fairs.view. */
   fair?: {
     id: string;
     name: string;

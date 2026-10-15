@@ -1,11 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
-
 import { getSupabaseServerClient } from "@/lib/shared/supabase/server";
-
 import { toUserRole } from "./mappers";
 import type { AuthState } from "./types";
 
-/** Reads the session from cookies, validates it with Supabase and returns the profile, role and actions. */
 export const getAuthState = createServerFn({ method: "GET" }).handler(
   async (): Promise<AuthState> => {
     const supabase = getSupabaseServerClient();

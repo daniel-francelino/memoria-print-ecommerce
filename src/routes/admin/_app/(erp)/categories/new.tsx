@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-
 import { PageHeader } from "@/components/shared/admin/page-header";
 import { CategoryForm } from "@/components/erp/catalog/category-form";
 import { requireAction } from "@/lib/shared/auth/guards";

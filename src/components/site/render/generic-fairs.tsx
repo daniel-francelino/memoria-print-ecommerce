@@ -3,7 +3,6 @@ import type { Language, PublishedFair } from "@/lib/shared/content/types";
 import { useRender } from "./context";
 import { Heading, type Localized, str } from "./generic-shared";
 
-/** Days of an edition, in the visitor's language: «12–14 de dezembro de 2026». */
 const fairDates = (fair: PublishedFair, language: Language) => {
   const locale = language === "pt" ? "pt-PT" : language === "es" ? "es-ES" : "en-GB";
   const start = new Date(`${fair.startsOn}T12:00:00`);

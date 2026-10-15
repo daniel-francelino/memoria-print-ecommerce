@@ -1,6 +1,5 @@
 import { PackagePlus, Plus, ShoppingBag } from "lucide-react";
 import { useState } from "react";
-
 import { EmptyState } from "@/components/shared/admin/empty-state";
 import { FieldGroup } from "@/components/shared/admin/field-group";
 import {
@@ -19,7 +18,6 @@ import {
 } from "@/components/shared/ui/tooltip";
 import { formatMoney } from "@/lib/shared/format";
 
-/** The articles of the order, the button to add more and the agreed total. */
 export function OrderLinesSection({
   lines,
   onChange,

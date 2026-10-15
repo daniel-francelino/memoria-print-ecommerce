@@ -1,8 +1,6 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
-
 import { Button } from "@/components/shared/ui/button";
 
-/** Previous/next pagination with the range being shown. Pages start at 1. */
 export function PaginationBar({
   page,
   pageSize,

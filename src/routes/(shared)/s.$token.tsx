@@ -2,7 +2,6 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ChevronRight, Download, ExternalLink, Folder, LockKeyhole } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
-
 import { PasswordField } from "@/components/shared/admin/auth-shell";
 import { MediaThumb } from "@/components/shared/media/media-thumb";
 import { Button } from "@/components/shared/ui/button";
@@ -30,7 +29,6 @@ const idOf = (value: unknown) =>
   typeof value === "string" && /^[0-9a-f-]{36}$/i.test(value) ? value : undefined;
 
 export const Route = createFileRoute("/(shared)/s/$token")({
-  // A private link: never indexed, never cached, and it does not tell the next site where it came from.
   head: () => ({
     meta: [
       { title: "Arquivos compartilhados · Memoria Print" },
@@ -49,7 +47,6 @@ export const Route = createFileRoute("/(shared)/s/$token")({
   component: SharePage,
 });
 
-/** Messages for the answers of a download or preview that did not work. */
 const failureText = (state: PublicShareState | "empty" | "too_large") => {
   switch (state) {
     case "download_disabled":
@@ -80,12 +77,10 @@ function SharePage() {
   const query = useQuery({
     queryKey: ["share", token, folder ?? null],
     queryFn: () => {
-      // Only the first opening counts as a visit; the refreshes that renew the links do not.
       const record = firstLoad.current;
       firstLoad.current = false;
       return openShare({ data: { token, ...(folder ? { folder } : {}), record } });
     },
-    // The links to the pictures last 5 minutes: renew them before they run out.
     refetchInterval: 4 * 60 * 1000,
     refetchOnWindowFocus: false,
     retry: false,
@@ -221,7 +216,6 @@ function ShareContent({
     if (busy) return;
     setMessage(null);
     setBusy(`${mode}-${file.assetId}`);
-    // A tab opened by the click itself is not taken for a pop-up, even if the link comes later.
     const tab = mode === "view" ? window.open("", "_blank") : null;
     if (tab) tab.opener = null;
     try {

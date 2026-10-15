@@ -3,7 +3,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { LockOpen, RotateCcw } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-
 import { FormError } from "@/components/shared/admin/auth-shell";
 import { EmptyState } from "@/components/shared/admin/empty-state";
 import { PaginationBar } from "@/components/shared/admin/pagination-bar";
@@ -11,7 +10,6 @@ import { ListSkeleton } from "@/components/shared/admin/skeletons";
 import { PosHeader } from "@/components/pdv/sell/pos-header";
 import { Badge } from "@/components/shared/ui/badge";
 import { Button } from "@/components/shared/ui/button";
-
 import { Label } from "@/components/shared/ui/label";
 import { Textarea } from "@/components/shared/ui/textarea";
 import { requireAction } from "@/lib/shared/auth/guards";
@@ -94,7 +92,6 @@ function SessionsPage() {
                 className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-4"
               >
                 <div className="min-w-0 flex-1">
-                  {/* A div: the badge renders a div, which cannot sit inside a paragraph. */}
                   <div className="font-medium text-foreground">
                     {sessionCode(item.number)}
                     {item.fairName ? ` · ${item.fairName}` : ""}{" "}

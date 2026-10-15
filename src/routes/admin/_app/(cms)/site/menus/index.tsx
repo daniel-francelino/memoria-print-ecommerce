@@ -1,7 +1,6 @@
 import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { ListTree, Pencil, Plus, Trash2, X } from "lucide-react";
 import { useState } from "react";
-
 import { ConfirmDialog } from "@/components/shared/admin/confirm-dialog";
 import { EmptyState } from "@/components/shared/admin/empty-state";
 import { TextField } from "@/components/shared/admin/form-fields";
@@ -10,7 +9,6 @@ import { PageSkeleton } from "@/components/shared/admin/skeletons";
 import { LoaderError } from "@/components/cms/common/loader-error";
 import { PublishButton } from "@/components/cms/publishing/publish-dialog";
 import { Button } from "@/components/shared/ui/button";
-
 import { useServerAction } from "@/hooks/shared/use-server-action";
 import { can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";

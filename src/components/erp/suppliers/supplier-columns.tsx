@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
 import { Clock, Truck } from "lucide-react";
-
 import { ActiveStatusBadge } from "@/components/erp/catalog/active-status-badge";
 import type { DataTableColumn } from "@/components/shared/admin/data-table";
 import { RecordCell } from "@/components/shared/admin/record-cell";

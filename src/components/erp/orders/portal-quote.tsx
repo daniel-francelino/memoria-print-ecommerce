@@ -1,7 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, CheckCircle2, FileText, MessageSquareMore } from "lucide-react";
 import { useState } from "react";
-
 import { Field } from "@/components/shared/admin/auth-shell";
 import { WhatsAppIcon } from "@/components/shared/icons/whatsapp-icon";
 import { Button } from "@/components/shared/ui/button";
@@ -27,10 +26,6 @@ import {
 import { portalDeliveryLabels } from "@/lib/erp/orders/portal-types";
 import { DetailRow } from "@/components/shared/admin/detail-row";
 
-/**
- * The quote on the tracking page. A decision still open (accept or ask for changes) is the
- * highlight of the page; once answered it only informs.
- */
 export function PortalQuoteBlock({
   token,
   number,
@@ -38,7 +33,6 @@ export function PortalQuoteBlock({
 }: {
   token: string;
   number: string;
-  /** First name of the customer, to fill the name of the answer. */
   defaultName: string;
 }) {
   const queryClient = useQueryClient();
@@ -280,7 +274,6 @@ function DecisionForm({
         ? portalQuoteFailure[answer.state]
         : "Não foi possível enviar. Verifique sua conexão e tente de novo.",
     });
-    // The page may be behind: refresh it so it shows what really happened.
     if (answer && answer.state !== "invalid" && answer.state !== "name_required") await onDone();
   }
 

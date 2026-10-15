@@ -1,15 +1,9 @@
 import { layoutFor, type RenderModel } from "@/lib/shared/content/render-model";
 import type { Language } from "@/lib/shared/content/types";
-
 import { BlockView } from "./blocks";
 import { RenderProvider } from "./context";
 import { LayoutView } from "./layouts";
 
-/**
- * A page as the site shows it: its header, its visible blocks and its footer, from the model. The
- * preview in the backoffice and the public site both draw pages through this component
- * (docs/cms-dynamic-architecture.md, section 4), so they cannot drift apart.
- */
 export function RenderPageView({
   model,
   language,

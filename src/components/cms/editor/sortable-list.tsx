@@ -19,17 +19,11 @@ import { CSS } from "@dnd-kit/utilities";
 import { ArrowDown, ArrowUp, GripVertical, Trash2 } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-
 import { IconButton } from "@/components/shared/admin/icon-button";
 import { cn } from "@/lib/shared/utils";
 
-/** Keeps a dragged row on the list's vertical axis. */
 const lockToVerticalAxis: Modifier = ({ transform }) => ({ ...transform, x: 0 });
 
-/**
- * Keeps the order the person just chose on screen while it is being saved, so the list does not
- * snap back until the saved order arrives. Call `settle` once the data was reloaded.
- */
 export function useOptimisticOrder<T extends { id: string }>(items: T[]) {
   const [pending, setPending] = useState<string[] | null>(null);
   const shown = pending
@@ -40,18 +34,12 @@ export function useOptimisticOrder<T extends { id: string }>(items: T[]) {
 
 export type SortableOrder = {
   ids: string[];
-  /** Moves an entry; `animate` slides the neighbours (drag animates by itself). */
   move: (from: number, to: number, animate?: boolean) => void;
   remove: (index: number) => void;
   slide: boolean;
-  /** Moves of one position, for the up/down buttons. */
   step: (index: number, direction: -1 | 1) => void;
 };
 
-/**
- * The order of a list whose entries can be dragged or moved with buttons. Entries without an id of
- * their own get one per position, carried along on every move so their state follows them.
- */
 export function useSortableOrder<T>({
   list,
   onChange,
@@ -97,7 +85,6 @@ export function useSortableOrder<T>({
 
 const Motion = createContext<{ slide: boolean; animate: boolean }>({ slide: false, animate: true });
 
-/** Drag-and-drop container of sortable rows (`SortableRow`), with animated enter, exit and moves. */
 export function SortableList({
   order,
   as: Tag = "div",
@@ -137,7 +124,6 @@ export function SortableList({
   );
 }
 
-/** One row of a `SortableList`; `children` receives the drag handle to place in the row. */
 export function SortableRow({
   id,
   label,
@@ -148,10 +134,8 @@ export function SortableRow({
   children,
 }: {
   id: string;
-  /** Names the row for the drag handle ("Arrastar {label} para reordenar"). */
   label: string;
   disabled?: boolean;
-  /** False when there is nothing to reorder against (a single row). */
   sortable?: boolean;
   as?: "div" | "li";
   className?: string;
@@ -207,7 +191,6 @@ export function SortableRow({
   );
 }
 
-/** Up, down and (optionally) remove buttons of a row. */
 export function RowActions({
   label,
   index,
@@ -221,7 +204,6 @@ export function RowActions({
   index: number;
   count: number;
   onStep: (direction: -1 | 1) => void;
-  /** Omit when the number of rows is fixed. */
   onRemove?: (() => void) | undefined;
   disabled?: boolean;
   removeDisabled?: boolean;

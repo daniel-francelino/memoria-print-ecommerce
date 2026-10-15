@@ -1,7 +1,6 @@
 import { ArrowLeft, Link2, Plus } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-
 import { TextField } from "@/components/shared/admin/form-fields";
 import { Button } from "@/components/shared/ui/button";
 import {
@@ -15,7 +14,6 @@ import {
 import { addOrderReferenceLink } from "@/lib/erp/orders/attachments.functions";
 import { MAX_ORDER_ATTACHMENTS } from "@/lib/erp/orders/attachments-types";
 
-/** Adds a link (a drive folder, a transfer) that holds the references that do not fit as files. */
 export function OrderReferenceLinkDialog({
   orderId,
   open,

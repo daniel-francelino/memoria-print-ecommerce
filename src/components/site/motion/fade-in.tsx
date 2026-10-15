@@ -6,7 +6,6 @@ const variants: Variants = {
   visible: { opacity: 1, y: 0 },
 };
 
-/** Fades and lifts children into place the first time they scroll into view. */
 export function FadeIn({
   children,
   delay = 0,

@@ -9,7 +9,6 @@ import {
   useState,
   type ReactNode,
 } from "react";
-
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -75,7 +74,6 @@ export function AppBreadcrumbs() {
   );
 }
 
-/** Standard page head: breadcrumbs, title, description and the page's primary action. */
 export function PageHeader({
   title,
   description,
@@ -85,7 +83,6 @@ export function PageHeader({
   title: string;
   description?: string | undefined;
   breadcrumbs?: Crumb[] | undefined;
-  /** Primary action(s), always at the top right (below the title on small screens). */
   actions?: ReactNode;
 }) {
   const trail = breadcrumbs ?? [{ label: title }];

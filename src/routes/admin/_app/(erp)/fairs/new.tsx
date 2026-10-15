@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-
 import { PageHeader } from "@/components/shared/admin/page-header";
 import { PageSkeleton } from "@/components/shared/admin/skeletons";
 import { FairForm } from "@/components/erp/fairs/fair-form";

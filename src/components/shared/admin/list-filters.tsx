@@ -1,6 +1,5 @@
 import { ListFilter } from "lucide-react";
 import { useState, type ReactNode } from "react";
-
 import { Badge } from "@/components/shared/ui/badge";
 import { Button } from "@/components/shared/ui/button";
 import { Label } from "@/components/shared/ui/label";
@@ -17,16 +16,11 @@ export type FilterGroup = {
   id: string;
   label: string;
   value: string;
-  /** The value that means "no filter" (usually "all"). */
   defaultValue: string;
   options: { value: string; label: string }[];
   onChange: (value: string) => void;
 };
 
-/**
- * A "Filtros" button that opens a panel with one labelled select per filter. Choices are only
- * applied with "Aplicar"; "Limpar" resets every filter at once.
- */
 export function ListFilters({
   groups,
   children,
@@ -34,11 +28,8 @@ export function ListFilters({
   onClear,
 }: {
   groups: FilterGroup[];
-  /** Filters that are not a list of options (for example a date range); applied as they change. */
   children?: ReactNode;
-  /** How many of the filters in `children` are on. */
   extraActive?: number;
-  /** Clears the filters in `children`. */
   onClear?: () => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -48,7 +39,6 @@ export function ListFilters({
   const valueOf = (group: FilterGroup) => draft[group.id] ?? group.value;
 
   function onOpenChange(next: boolean) {
-    // Every time the panel opens it starts from what is applied.
     if (next) setDraft(Object.fromEntries(groups.map((group) => [group.id, group.value])));
     setOpen(next);
   }

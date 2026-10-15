@@ -6,7 +6,6 @@ import {
   PencilLine,
   type LucideIcon,
 } from "lucide-react";
-
 import {
   expenseStatusLabels,
   settlementLabels,
@@ -30,7 +29,6 @@ const statusStyles: Record<ExpenseStatus, { icon: LucideIcon; tone: StatusTone }
   },
 };
 
-/** The state of an expense: draft, confirmed or voided. */
 export function ExpenseStatusBadge({ status }: { status: ExpenseStatus }) {
   const { icon: Icon, tone } = statusStyles[status];
   return (
@@ -52,7 +50,6 @@ const settlementStyles: Record<Settlement, { icon: LucideIcon; tone: StatusTone 
   [Settlement.Paid]: { icon: CircleCheck, tone: "success" },
 };
 
-/** Whether the supplier was paid: not yet, in part or in full. */
 export function SettlementBadge({ settlement }: { settlement: Settlement }) {
   const { icon: Icon, tone } = settlementStyles[settlement];
   return (

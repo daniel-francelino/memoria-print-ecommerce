@@ -1,14 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
-
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import { invalid, denied, fail, type Result } from "@/lib/shared/server-utils";
-
 import { parsePublishedSite } from "@/lib/shared/content/published";
 import { redirectIdSchema, saveRedirectSchema } from "@/lib/shared/content/schemas";
 import { buildRobots, buildSitemap } from "@/lib/shared/content/sitemap";
 import type { SiteRedirect } from "@/lib/shared/content/types";
 
-/** Every redirect of the working copy (few by nature: no pagination). */
 export const listSiteRedirects = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ redirects: SiteRedirect[] }>> => {
     const caller = await requireActionServer("site.view");
@@ -60,7 +57,6 @@ export const deleteSiteRedirect = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-/** sitemap.xml and robots.txt as the latest release would serve them (for the backoffice). */
 export const getSeoFilesPreview = createServerFn({ method: "GET" }).handler(
   async (): Promise<
     Result<{ files: { sitemap: string; robots: string; number: number } | null }>

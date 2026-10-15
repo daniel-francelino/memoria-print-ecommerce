@@ -1,5 +1,3 @@
-/** Names for the entries of a downloaded `.zip` (see docs/partilha-multimedia.md). */
-
 const EXTENSIONS: Record<string, string> = {
   "image/jpeg": "jpg",
   "image/png": "png",
@@ -7,7 +5,6 @@ const EXTENSIONS: Record<string, string> = {
   "application/pdf": "pdf",
 };
 
-/** One path segment that is safe on every system: no separators, no `..`, no control characters. */
 export const safeSegment = (raw: string, fallback = "arquivo") => {
   const clean = raw
     .normalize("NFC")
@@ -19,7 +16,6 @@ export const safeSegment = (raw: string, fallback = "arquivo") => {
   return (clean || fallback).slice(0, 200);
 };
 
-/** The name a file is downloaded with: the original name, or its title plus the right extension. */
 export const downloadNameOf = (file: {
   originalName: string | null;
   title: string;
@@ -30,10 +26,6 @@ export const downloadNameOf = (file: {
   return safeSegment(base);
 };
 
-/**
- * Keeps entry paths unique: a repeated path gets ` (2)`, ` (3)`… before the extension. Call it once
- * per entry, in order, on the same `used` set.
- */
 export const uniquePath = (used: Set<string>, path: string) => {
   let candidate = path;
   if (used.has(candidate.toLowerCase())) {
@@ -51,6 +43,5 @@ export const uniquePath = (used: Set<string>, path: string) => {
   return candidate;
 };
 
-/** `<label>-AAAA-MM-DD.zip` */
 export const zipNameOf = (label: string, now = new Date()) =>
   `${safeSegment(label, "multimedia")}-${now.toISOString().slice(0, 10)}.zip`;

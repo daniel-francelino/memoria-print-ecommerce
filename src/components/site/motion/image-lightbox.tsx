@@ -4,12 +4,6 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { X } from "lucide-react";
 import { preventImageContextMenu, protectedImageStyle } from "@/lib/shared/protected-image";
 
-/**
- * Rendered through a portal to document.body so the fixed overlay always
- * covers the viewport, even though PrintCard's hover animation puts an
- * inline transform on an ancestor (which would otherwise turn `fixed` into
- * a scoped positioning context).
- */
 export function ImageLightbox({
   src,
   alt,

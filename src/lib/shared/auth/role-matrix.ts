@@ -2,7 +2,6 @@ import type { ActionInfo } from "./types";
 
 const byKey = (catalog: ActionInfo[]) => new Map(catalog.map((action) => [action.key, action]));
 
-/** Adds the actions (and, transitively, everything they require) to the selection. */
 export const grant = (selected: Set<string>, keys: string[], catalog: ActionInfo[]) => {
   const index = byKey(catalog);
   const next = new Set(selected);
@@ -16,7 +15,6 @@ export const grant = (selected: Set<string>, keys: string[], catalog: ActionInfo
   return next;
 };
 
-/** Removes the actions and, transitively, every selected action that depends on them. */
 export const revoke = (selected: Set<string>, keys: string[], catalog: ActionInfo[]) => {
   const next = new Set(selected);
   const queue = [...keys];

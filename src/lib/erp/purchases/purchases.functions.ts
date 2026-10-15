@@ -1,5 +1,4 @@
 import { createServerFn } from "@tanstack/react-start";
-
 import { focusIds } from "@/lib/erp/dashboard/focus";
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import {
@@ -13,7 +12,6 @@ import {
   type Page,
   type Result,
 } from "@/lib/shared/server-utils";
-
 import {
   buyFlagSchema,
   cancelPurchaseSchema,
@@ -88,7 +86,6 @@ export const listPurchases = createServerFn({ method: "GET" })
       .select("*", { count: "exact" })
       .range(from, to);
 
-    // The sort the person chose, then the usual order (soonest arrival first) for ties.
     query = applySort(query, data, {
       number: "number",
       ordered: "ordered_on",
@@ -210,7 +207,6 @@ export const getPurchase = createServerFn({ method: "GET" })
       lines: byReceipt.get(receipt.id) ?? [],
     }));
 
-    // Invoices are expenses: only people who can see expenses get them.
     const { data: expenseRows } = await caller.supabase
       .from("expenses")
       .select("id, description, status, amount_cents")
@@ -355,7 +351,6 @@ export const reversePurchaseReceipt = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-/** A purchase made and received at once (bought in the shop), for the history by supplier. */
 export const createReceivedPurchase = createServerFn({ method: "POST" })
   .validator(createReceivedSchema)
   .handler(async ({ data }): Promise<Result<{ id: string }>> => {
@@ -375,7 +370,6 @@ export const createReceivedPurchase = createServerFn({ method: "POST" })
     return { ok: true, id };
   });
 
-/** Starts the invoice of the purchase as a draft expense and returns it, to be completed there. */
 export const purchaseToExpense = createServerFn({ method: "POST" })
   .validator(purchaseIdSchema)
   .handler(async ({ data }): Promise<Result<{ expenseId: string }>> => {
@@ -420,7 +414,6 @@ export const listNeeds = createServerFn({ method: "GET" }).handler(
   },
 );
 
-/** "I need to buy this" on an item nobody counts (or to force a purchase of a counted one). */
 export const setBuyFlag = createServerFn({ method: "POST" })
   .validator(buyFlagSchema)
   .handler(async ({ data }): Promise<Result> => {

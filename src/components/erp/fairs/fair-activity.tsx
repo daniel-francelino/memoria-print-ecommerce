@@ -15,7 +15,6 @@ import { formatDate, formatMoney } from "@/lib/shared/format";
 import { orderStatusLabels, type OrderStatus } from "@/lib/erp/orders/types";
 import { Section } from "./fair-panels-shared";
 
-/** Sales and orders of the edition, and the shortcuts that open them with the edition filled in. */
 export function FairActivity({ fair }: { fair: FairDetail }) {
   const auth = useAuth();
   const activity = useQuery({

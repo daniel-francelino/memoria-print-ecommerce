@@ -1,5 +1,4 @@
 import { X } from "lucide-react";
-
 import { Field } from "@/components/shared/admin/auth-shell";
 import { MoneyField, TextAreaField } from "@/components/shared/admin/form-fields";
 import type { EditorLine } from "@/components/erp/orders/order-editor-lines";
@@ -8,10 +7,8 @@ import { Button } from "@/components/shared/ui/button";
 import { useVariantThumbs } from "@/hooks/erp/catalog/use-thumbs";
 import { Supply, Offer } from "@/lib/erp/catalog/types";
 
-/** What the user may change on a line, and the form error for the lines as a whole. */
 export type LinePermissions = { canPrice: boolean; canDiscount: boolean };
 
-/** One article of the order: what it is, quantity, price, discount and the briefing. */
 export function OrderLineCard({
   line,
   onChange,

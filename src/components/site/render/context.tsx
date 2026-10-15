@@ -1,5 +1,4 @@
 import { createContext, useContext, useMemo, type ReactNode } from "react";
-
 import type { CommonTranslation } from "@/lib/shared/content/section-texts";
 import {
   fillMessage,
@@ -15,15 +14,12 @@ type Render = {
   site: RenderSite;
   language: Language;
   setLanguage: (language: Language) => void;
-  /** The address a link leads to in the language being shown (null if it leads nowhere). */
   resolve: (link: Link | null | undefined) => ResolvedLink | null;
-  /** The address of a library image. */
   pictureOf: (image: { versionId: string } | null | undefined) => string | null;
 };
 
 const RenderContext = createContext<Render | null>(null);
 
-/** What the drawing components need: the site's data, the language and the helpers on top of them. */
 export function RenderProvider({
   site,
   language,
@@ -54,10 +50,6 @@ export function useRender(): Render {
   return value;
 }
 
-/**
- * The links of a block's fields, resolved and named for the section components: `ctaPrimaryLink`
- * becomes `ctaPrimary` (the name the component gives its button).
- */
 export function useResolvedLinks(content: Record<string, unknown>): ResolvedLinks {
   const { resolve } = useRender();
   const out: ResolvedLinks = {};
@@ -72,10 +64,6 @@ export function useResolvedLinks(content: Record<string, unknown>): ResolvedLink
 const pick = (text: Record<Language, string> | undefined, language: Language) =>
   text?.[language]?.trim() || text?.pt?.trim() || "";
 
-/**
- * The shared texts the sections that draw print cards take as `tc`, from the messages of the site
- * (WhatsApp) and the texts a block carries for its print cards.
- */
 export function useCommonTexts(card?: {
   printCta?: unknown;
   closeLabel?: unknown;

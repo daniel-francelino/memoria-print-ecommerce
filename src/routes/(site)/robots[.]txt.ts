@@ -1,8 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-
 import { getPublishedSeoFiles } from "@/lib/site/public/public.functions";
 
-/** The robots.txt of the published release; without one, the site is closed to crawlers. */
 export const Route = createFileRoute("/(site)/robots.txt")({
   server: {
     handlers: {

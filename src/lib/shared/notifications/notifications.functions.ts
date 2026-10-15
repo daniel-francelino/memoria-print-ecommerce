@@ -1,8 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
-
 import { requireApprovedServer } from "@/lib/shared/auth/server-guards";
 import { denied, invalid, type Result } from "@/lib/shared/server-utils";
-
 import {
   listNotificationsSchema,
   markReadSchema,
@@ -35,10 +33,8 @@ const toItem = (row: Record<string, unknown>): NotificationItem => ({
   createdAt: row["created_at"] as string,
 });
 
-/** PostgREST filter: not snoozed, or the snooze has already ended. */
 const notSnoozed = (nowIso: string) => `snoozed_until.is.null,snoozed_until.lte.${nowIso}`;
 
-/** Unread count plus the latest notifications for the bell panel. */
 export const getNotificationSummary = createServerFn({ method: "GET" }).handler(
   async (): Promise<NotificationSummary> => {
     const caller = await requireApprovedServer();
@@ -125,7 +121,6 @@ export const markAllRead = createServerFn({ method: "POST" }).handler(async (): 
   return { ok: true };
 });
 
-/** Hides the notification until tomorrow or next week; it then shows up as unread again. */
 export const snoozeNotification = createServerFn({ method: "POST" })
   .validator(snoozeSchema)
   .handler(async ({ data }): Promise<Result> => {
@@ -142,7 +137,6 @@ export const snoozeNotification = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-/** Kinds the caller can receive (available and allowed by their role) with their settings. */
 export const listPreferences = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ preferences: NotificationPreference[] }>> => {
     const caller = await requireApprovedServer();

@@ -1,8 +1,6 @@
 import { Plus, Trash2 } from "lucide-react";
-
 import { Button } from "@/components/shared/ui/button";
 
-/** Header buttons of a list: bulk delete (when rows are selected) and create. */
 export function ListHeaderActions({
   createLabel,
   canCreate,

@@ -58,7 +58,6 @@ export function UploadDialog({
         await onUploaded();
         toast.success("Recebemos! A equipe vai olhar com carinho.");
       }
-      // Files that went through leave the list; failed ones stay to be tried again.
       if (done > 0 && failed === 0) {
         upload.clear();
         onClose();

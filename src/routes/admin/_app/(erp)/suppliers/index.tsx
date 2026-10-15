@@ -2,7 +2,6 @@ import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-quer
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { Check, CircleOff, Store } from "lucide-react";
 import { useState } from "react";
-
 import { DataTable } from "@/components/shared/admin/data-table";
 import { ConfirmDialog } from "@/components/shared/admin/confirm-dialog";
 import { EditorSheet } from "@/components/shared/admin/editor-sheet";
@@ -52,7 +51,6 @@ function SuppliersPage() {
   const list = useListState<SupplierTab>("active");
   const [kind, setKind] = useState<SupplierKind | typeof ALL>(ALL);
   const [deactivating, setDeactivating] = useState<SupplierListItem | null>(null);
-  // A new supplier opens its own page, where its items are added.
   const sheet = useEditorSheet<SupplierListItem>(["suppliers"], {
     onCreated: (id) =>
       router.navigate({ to: "/admin/suppliers/$supplierId", params: { supplierId: id } }),
@@ -83,7 +81,6 @@ function SuppliersPage() {
         params: { supplierId: supplier.id },
       }),
   });
-  // Make inactive (it leaves the new purchases) or active again, without opening the record.
   const actions = (supplier: SupplierListItem) => [
     ...(baseActions?.(supplier) ?? []),
     ...(canManage

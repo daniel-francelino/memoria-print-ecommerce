@@ -1,5 +1,4 @@
 import { useCallback, useMemo, useRef, useState } from "react";
-
 import {
   MAX_FILES_PER_UPLOAD,
   formatBytes,
@@ -41,12 +40,6 @@ const validate = (file: File, allowed: string[]) => {
   return null;
 };
 
-/**
- * Uploads images and PDFs straight to the private bucket in four steps: the server opens a session and
- * signs the paths, the browser uploads the original plus a thumbnail and a display copy, and the
- * server verifies the real content before the file joins the library. Failed files can be
- * retried on their own; files that succeeded are never uploaded again.
- */
 export const useMediaUpload = (
   kinds: readonly MediaKind[] = [MediaKind.Image, MediaKind.Document],
 ) => {
@@ -60,7 +53,6 @@ export const useMediaUpload = (
     setItems((current) => current.map((item) => (item.id === id ? { ...item, ...change } : item)));
   }, []);
 
-  /** Adds files to the list (invalid ones are listed as failed, with the reason). */
   const add = useCallback((files: File[]) => {
     setItems((current) => {
       const accepted = files.slice(0, Math.max(0, MAX_FILES_PER_UPLOAD - current.length));
@@ -88,7 +80,6 @@ export const useMediaUpload = (
     const storage = mediaBrowserStorage();
 
     try {
-      // Documents are stored as they are; images also get a thumbnail and a display copy.
       const isDocument = isDocumentMime(item.file.type);
       const [thumb, display] = isDocument
         ? [null, null]
@@ -97,7 +88,6 @@ export const useMediaUpload = (
       const sent = await storage.upload(ticket.uploads.original, item.file, item.file.type);
       if (!sent) throw new Error("Não foi possível enviar o arquivo.");
 
-      // Copies are optional: without them the original is shown.
       if (thumb && ticket.uploads.thumb) {
         await storage.upload(ticket.uploads.thumb, thumb, thumb.type || "image/webp");
       }
@@ -127,7 +117,6 @@ export const useMediaUpload = (
     }
   }
 
-  /** Uploads every queued file. Returns the outcomes of the files that succeeded. */
   const start = useCallback(async () => {
     if (running.current) return [];
     running.current = true;
@@ -180,7 +169,6 @@ export const useMediaUpload = (
     );
   }, [patch]);
 
-  /** Puts the failed files back in the queue (never the ones that already succeeded). */
   const retryFailed = useCallback(() => {
     setItems((current) =>
       current.map((item) =>

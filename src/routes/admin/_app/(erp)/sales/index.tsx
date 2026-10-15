@@ -2,7 +2,6 @@ import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-quer
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { Ban, Receipt, Undo2 } from "lucide-react";
 import { useState } from "react";
-
 import { DataTable } from "@/components/shared/admin/data-table";
 import { ListFilters } from "@/components/shared/admin/list-filters";
 import { ListHeaderActions } from "@/components/shared/admin/list-header-actions";
@@ -71,8 +70,6 @@ function SalesPage() {
   });
   const table = listTableProps({ query, list, pageSize: SALE_PAGE_SIZE });
 
-  // Return and void: only for confirmed sales and for who may void. A sale whose whole value was
-  // already returned has nothing left to return.
   const [returning, setReturning] = useState<SaleRef | null>(null);
   const [voiding, setVoiding] = useState<SaleRef | null>(null);
   const canVoid = can(auth, "sales.void");

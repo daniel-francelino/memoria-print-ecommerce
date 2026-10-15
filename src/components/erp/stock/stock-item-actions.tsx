@@ -1,6 +1,5 @@
 import { useRouter } from "@tanstack/react-router";
 import { Check, CircleOff, ShoppingCart, Trash2 } from "lucide-react";
-
 import { RecordActions } from "@/components/shared/admin/record-actions";
 import { stockDeleteBlock } from "@/components/erp/stock/stock-columns";
 import { useServerAction } from "@/hooks/shared/use-server-action";
@@ -10,7 +9,6 @@ import { setBuyFlag } from "@/lib/erp/purchases/purchases.functions";
 import { deleteStockItem, setStockItemStatus } from "@/lib/erp/stock/stock.functions";
 import { StockKind, StockStatus, type StockItem } from "@/lib/erp/stock/types";
 
-/** Header buttons of a stock item: inactivate or reactivate it, and delete it. */
 export function StockItemActions({
   item,
   hasMovements,

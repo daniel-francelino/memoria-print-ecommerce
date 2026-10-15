@@ -1,15 +1,9 @@
 import { Ban, type LucideIcon } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
-
 import { FormError } from "@/components/shared/admin/auth-shell";
 import { FormDialog } from "@/components/shared/admin/form-dialog";
 import { TextAreaField } from "@/components/shared/admin/form-fields";
 
-/**
- * Asks for a reason before something that cannot be undone silently (cancel, void, reverse…).
- * `onSubmit` receives the reason and answers `null` when it worked (the dialog closes), `false`
- * when it failed and already said so (a toast), or a message to show in the dialog.
- */
 export function ReasonDialog({
   open,
   onOpenChange,
@@ -26,7 +20,6 @@ export function ReasonDialog({
   description: ReactNode;
   confirmLabel: string;
   icon?: LucideIcon;
-  /** Characters the reason needs (after trimming). */
   minLength?: number;
   onSubmit: (reason: string) => Promise<string | null | false>;
 }) {

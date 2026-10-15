@@ -1,9 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getCookie, setCookie } from "@tanstack/react-start/server";
-
 import { getSupabaseAnonClient } from "@/lib/shared/supabase/anon";
 import { mediaPublicStorage } from "@/lib/shared/storage/server";
-
 import {
   openShareSchema,
   shareFileSchema,
@@ -15,15 +13,8 @@ import { PublicShareState } from "./sharing-types";
 import type { DownloadEntry } from "./zip-download";
 import { downloadNameOf, safeSegment, uniquePath, zipNameOf } from "./zip-names";
 import type { RpcName } from "@/lib/shared/supabase/types";
+import { logError } from "@/lib/shared/logger";
 
-/**
- * Everything people without an account can do with a share link. None of it uses a session: the
- * database functions validate the secret code (and the password session) themselves, and return
- * only what the link allows; only then does the server sign anything. See
- * docs/partilha-multimedia.md.
- */
-
-/** Short links to pictures on the page; the page refreshes them before they run out. */
 const PREVIEW_SECONDS = 300;
 const DOWNLOAD_SECONDS = 60;
 const ZIP_SECONDS = 900;
@@ -34,7 +25,7 @@ const grantOf = (token: string) => getCookie(cookieName(token)) ?? null;
 const callDatabase = async <T>(name: RpcName, args: Record<string, unknown>) => {
   const { data, error } = await getSupabaseAnonClient().rpc(name, args as never);
   if (error) {
-    console.error(`[share] ${name} failed:`, error.message);
+    logError(`[share] ${name} failed:`, error.message);
     return null;
   }
   return data as T;
@@ -59,7 +50,6 @@ type RawFile = {
 export type OpenShareResult =
   { state: "ok"; view: PublicShareView } | { state: Exclude<PublicShareState, "ok"> };
 
-/** Opens a link (or one of the subfolders of a shared folder). */
 export const openShare = createServerFn({ method: "GET" })
   .validator(openShareSchema)
   .handler(async ({ data }): Promise<OpenShareResult> => {
@@ -87,7 +77,6 @@ export const openShare = createServerFn({ method: "GET" })
     };
     const rawFiles = raw["files"] as RawFile[];
 
-    // A small picture for each file; PDF have none and show an icon.
     const pictureOf = (file: RawFile) =>
       file.thumbKey ?? file.displayKey ?? (file.mime.startsWith("image/") ? file.storageKey : null);
     const urls = await storage.signUrls(rawFiles.map(pictureOf), PREVIEW_SECONDS);
@@ -120,7 +109,6 @@ export const openShare = createServerFn({ method: "GET" })
     };
   });
 
-/** Checks the password of a link and, if right, opens a session (a cookie) for 30 minutes. */
 export const unlockShare = createServerFn({ method: "POST" })
   .validator(unlockShareSchema)
   .handler(async ({ data }): Promise<{ state: PublicShareState }> => {
@@ -147,7 +135,6 @@ export const unlockShare = createServerFn({ method: "POST" })
 export type ShareFileResult =
   { state: "ok"; url: string; fileName: string } | { state: Exclude<PublicShareState, "ok"> };
 
-/** A short link to preview or download one file of a link (a download counts toward the limit). */
 export const getShareFileLink = createServerFn({ method: "POST" })
   .validator(shareFileSchema)
   .handler(async ({ data }): Promise<ShareFileResult> => {
@@ -195,7 +182,6 @@ export type ShareZipResult =
   | { state: "ok"; zipName: string; entries: DownloadEntry[] }
   | { state: Exclude<PublicShareState, "ok"> | "empty" | "too_large" };
 
-/** What goes into the `.zip` of a link, each file with a short link; counts as one download. */
 export const getShareZip = createServerFn({ method: "POST" })
   .validator(shareZipSchema)
   .handler(async ({ data }): Promise<ShareZipResult> => {

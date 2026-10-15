@@ -1,5 +1,4 @@
 import type { ReactNode, Ref } from "react";
-
 import { InfoTip } from "@/components/shared/admin/info-tip";
 import { maskMoney } from "@/lib/shared/format";
 import { Input } from "@/components/shared/ui/input";
@@ -14,7 +13,6 @@ import {
 import { Textarea } from "@/components/shared/ui/textarea";
 import { cn } from "@/lib/shared/utils";
 
-/** Label with an optional required mark and an optional help tip beside it. */
 function FieldLabel({
   htmlFor,
   required,
@@ -44,7 +42,6 @@ function FieldLabel({
   );
 }
 
-/** Line under a field: the error when there is one, otherwise the hint. */
 function FieldMessage({
   error,
   hint,
@@ -59,7 +56,6 @@ function FieldMessage({
   );
 }
 
-/** Single-line text with label, help tip, error line and an optional "n/max caracteres" counter. */
 export function TextField({
   id,
   label,
@@ -88,11 +84,9 @@ export function TextField({
   inputMode?: "numeric" | "decimal" | "text" | "email" | "tel";
   placeholder?: string;
   type?: "text" | "email" | "tel";
-  /** A line under the field, shown while there is no error and no counter. */
   hint?: string | undefined;
   inputRef?: Ref<HTMLInputElement>;
   autoComplete?: string;
-  /** Show "n/max caracteres" under the field (needs `maxLength`). */
   counter?: boolean;
   error?: string | undefined;
   disabled?: boolean;
@@ -126,7 +120,6 @@ export function TextField({
   );
 }
 
-/** Decimal or whole-number quantity with the shared label, sizing and inline error treatment. */
 export function NumberField({
   id,
   label,
@@ -185,7 +178,6 @@ export function NumberField({
   );
 }
 
-/** Multi-line text with a "n/max caracteres" counter. */
 export function TextAreaField({
   id,
   label,
@@ -226,7 +218,6 @@ export function TextAreaField({
   );
 }
 
-/** Euro amount with the "bank app" mask; `value` is the "12,50" string `parseEurosToCents` reads. */
 export function MoneyField({
   id,
   label,
@@ -272,7 +263,6 @@ export function MoneyField({
 
 export type SelectOption = { value: string; label: string; icon?: ReactNode };
 
-/** Dropdown with label, optional required mark, help tip and error line. */
 export function SelectField({
   id,
   label,

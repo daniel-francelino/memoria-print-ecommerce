@@ -1,12 +1,11 @@
 import { useEffect, useState } from "react";
-
 import type { ChannelOption } from "@/lib/erp/sales/types";
+import { attempt } from "@/lib/shared/attempt";
 
 const CHANNEL_KEY = "memoria.sales.channel";
 const FAIR_KEY = "memoria.sales.fair";
 const FAIR_CHANNEL = "fair";
 
-/** The channel and fair stay for the session (they are only a convenience; never required to exist). */
 const remembered = (key: string) => {
   try {
     return window.sessionStorage.getItem(key) ?? "";
@@ -15,17 +14,11 @@ const remembered = (key: string) => {
   }
 };
 const remember = (key: string, value: string) => {
-  try {
+  attempt(() => {
     window.sessionStorage.setItem(key, value);
-  } catch {
-    /* storage unavailable: nothing to do */
-  }
+  });
 };
 
-/**
- * Channel (and the fair name or channel reference) of the sale. Inside a fair edition the channel
- * is fixed and nothing is remembered.
- */
 export function useSaleChannel(channels: ChannelOption[], inFair: boolean) {
   const [channel, setChannel] = useState(() => {
     if (inFair) return FAIR_CHANNEL;

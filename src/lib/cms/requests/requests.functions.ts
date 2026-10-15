@@ -1,8 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
-
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import { z } from "zod";
-
 import {
   denied,
   fail,
@@ -11,7 +9,6 @@ import {
   type Page,
   type Result,
 } from "@/lib/shared/server-utils";
-
 import {
   listRequestsSchema,
   requestIdSchema,
@@ -43,7 +40,6 @@ const toRequest = (row: Record<string, unknown>): SiteCustomRequest => ({
   version: Number(row["version"]),
 });
 
-/** Custom print requests sent by the site, the new ones first. */
 export const listCustomRequests = createServerFn({ method: "GET" })
   .validator(listRequestsSchema)
   .handler(async ({ data }): Promise<Result<Page<SiteCustomRequest>>> => {
@@ -67,7 +63,6 @@ export const listCustomRequests = createServerFn({ method: "GET" })
     };
   });
 
-/** How many requests there are in each status, for the filters. */
 export const countCustomRequests = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ counts: Partial<Record<RequestStatus, number>> }>> => {
     const caller = await requireActionServer("site.requests");
@@ -101,7 +96,6 @@ export const updateCustomRequest = createServerFn({ method: "POST" })
     return { ok: true, version: Number(version) };
   });
 
-/** Links the request to a customer of the ERP (the one with the same contact, or a new one). */
 export const convertCustomRequest = createServerFn({ method: "POST" })
   .validator(requestIdSchema)
   .handler(async ({ data }): Promise<Result<{ customerId: string }>> => {

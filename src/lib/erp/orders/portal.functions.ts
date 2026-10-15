@@ -1,15 +1,14 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import { denied, fail, type Result } from "@/lib/shared/server-utils";
 import { getPortalClient, rememberPortalGrant } from "./portal-session";
 import type { OrderPortalLink, PortalResult, PortalUnlockResult } from "./portal-types";
+import { logError } from "@/lib/shared/logger";
 
 const orderRef = z.object({ orderId: z.string().uuid() });
 const createSchema = orderRef.extend({ showPrices: z.boolean() });
 
-/** The active link of an order, or `null`. Only people with `orders.share` can read it. */
 export const getOrderPortalLink = createServerFn({ method: "POST" })
   .validator(orderRef)
   .handler(async ({ data }): Promise<Result<{ link: OrderPortalLink | null }>> => {
@@ -38,7 +37,6 @@ export const getOrderPortalLink = createServerFn({ method: "POST" })
     };
   });
 
-/** Creates the link; an existing one is replaced and its code stops working. */
 export const createOrderPortalLink = createServerFn({ method: "POST" })
   .validator(createSchema)
   .handler(async ({ data }): Promise<Result> => {
@@ -80,7 +78,6 @@ export const setOrderPortalPrices = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-/** Changes the password of the active link (a new one is generated when none is given). */
 export const setOrderPortalPassword = createServerFn({ method: "POST" })
   .validator(orderRef.extend({ password: z.string().trim().max(40).optional() }))
   .handler(async ({ data }): Promise<Result<{ password: string }>> => {
@@ -97,11 +94,6 @@ export const setOrderPortalPassword = createServerFn({ method: "POST" })
 
 const tokenSchema = z.string().min(16).max(128);
 
-/**
- * What the customer sees on the page. No session: the database function validates the secret code
- * and the password grant of this browser, and returns only what the customer may read. Without the
- * grant the page is told to ask for the password.
- */
 export const openOrderPortal = createServerFn({ method: "POST" })
   .validator(z.object({ token: tokenSchema, record: z.boolean().optional() }))
   .handler(async ({ data }): Promise<PortalResult | null> => {
@@ -110,7 +102,7 @@ export const openOrderPortal = createServerFn({ method: "POST" })
       p_token: data.token,
     });
     if (gateError) {
-      console.error("[order-portal] gate failed:", gateError.message);
+      logError("[order-portal] gate failed:", gateError.message);
       return null;
     }
     const state = (gate as { state: string }).state;
@@ -124,13 +116,12 @@ export const openOrderPortal = createServerFn({ method: "POST" })
       p_record: data.record ?? false,
     });
     if (error) {
-      console.error("[order-portal] resolve failed:", error.message);
+      logError("[order-portal] resolve failed:", error.message);
       return null;
     }
     return raw as PortalResult;
   });
 
-/** Checks the password the customer typed; a correct one is remembered in this browser. */
 export const unlockOrderPortal = createServerFn({ method: "POST" })
   .validator(z.object({ token: tokenSchema, password: z.string().trim().min(1).max(40) }))
   .handler(async ({ data }): Promise<PortalUnlockResult | null> => {
@@ -139,7 +130,7 @@ export const unlockOrderPortal = createServerFn({ method: "POST" })
       p_password: data.password,
     });
     if (error) {
-      console.error("[order-portal] unlock failed:", error.message);
+      logError("[order-portal] unlock failed:", error.message);
       return null;
     }
     const result = raw as { state: PortalUnlockResult["state"]; grant?: string; seconds?: number };

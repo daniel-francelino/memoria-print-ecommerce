@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, ChartNoAxesColumn } from "lucide-react";
-
 import {
   BlockEmpty,
   BlockError,
@@ -15,7 +14,6 @@ import { formatMoney } from "@/lib/shared/format";
 import { todayLisbon } from "@/lib/erp/reports/dates";
 import { getTopItems } from "@/lib/erp/reports/reports.functions";
 
-/** The five products that sold the most this month, by net revenue (same query as the reports). */
 export function TopItems() {
   const to = todayLisbon();
   const from = `${to.slice(0, 8)}01`;
@@ -29,7 +27,6 @@ export function TopItems() {
   });
 
   const rows = query.data?.ok ? query.data.rows : [];
-  // Rows are grouped by product, so each key is the id of the product.
   const thumbs = useProductThumbs(rows.map((item) => item.key));
 
   const title = "Mais vendidos do mês";

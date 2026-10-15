@@ -9,7 +9,6 @@ export function FinalCtaSection({
   links,
 }: {
   t: HomeTranslation["finalCta"];
-  /** Where the two buttons go. */
   links: ResolvedLinks;
 }) {
   const signature = buttonLink(links, "ctaSignature");

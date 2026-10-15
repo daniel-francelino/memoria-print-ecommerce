@@ -2,7 +2,6 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { ChevronRight, ChevronsUpDown, LogOut, UserCog } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import type { CSSProperties } from "react";
-
 import logoMemoria from "@/assets/shared/logo-memoria-transparent.png";
 import {
   Collapsible,
@@ -36,7 +35,6 @@ import {
 } from "@/components/shared/ui/sidebar";
 import type { AuthState } from "@/lib/shared/auth/types";
 import { useSignOut } from "@/lib/shared/auth/use-sign-out";
-
 import {
   inSiteSpace,
   isActive,
@@ -109,7 +107,6 @@ function NavParent({
           <SidebarMenuButton
             tooltip={item.title}
             isActive={active}
-            // In icon mode the children are not visible: open the sidebar first.
             onClick={() => state === "collapsed" && setOpen(true)}
           >
             <item.icon />

@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-
 import { StockListPage } from "@/components/erp/stock/stock-list-page";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
@@ -8,7 +7,6 @@ import { StockAvailability } from "@/lib/erp/stock/types";
 export const Route = createFileRoute("/admin/_app/(erp)/stock/materials")({
   head: adminHead("Stock de materiais"),
   beforeLoad: ({ context }) => requireAction(context, "stock.view"),
-  // Availability the dashboard narrowed the list to.
   validateSearch: (
     search: Record<string, unknown>,
   ): {

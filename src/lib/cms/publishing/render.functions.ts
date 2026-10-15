@@ -1,8 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
-
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import { notFound, denied, fail, type Result } from "@/lib/shared/server-utils";
-
 import { blockImages, normalizeContent } from "@/lib/shared/content/blocks";
 import { publishedFairsFrom } from "@/lib/cms/fairs/fairs.functions";
 import type { Link } from "@/lib/shared/content/link";
@@ -29,7 +27,6 @@ const settingsOf = (records: SiteSettingsRecords) =>
     Object.values(records).map((record) => [record.key, record.value]),
   ) as SiteSettingsMap;
 
-/** Collections of the showcase by id (name and slug); empty without access to the showcase. */
 const loadCollectionNames = async (
   caller: NonNullable<Awaited<ReturnType<typeof requireActionServer>>>,
 ) => {
@@ -43,11 +40,6 @@ const loadCollectionNames = async (
   );
 };
 
-/**
- * A page of the working copy ready to draw: the page, the layouts and menus it uses, where links
- * lead and the pictures. The editor starts from this and swaps in what is being typed, so the
- * preview follows the form without asking the server again.
- */
 export const getRenderModel = createServerFn({ method: "GET" })
   .validator(pageIdSchema)
   .handler(async ({ data }): Promise<Result<{ model: RenderModel }>> => {
@@ -61,7 +53,6 @@ export const getRenderModel = createServerFn({ method: "GET" })
       caller.supabase.rpc("site_fairs_list"),
       caller.supabase.rpc("site_showcase_preview"),
     ]);
-    // What the next publication would show in the catalogue; empty if it cannot be read.
     const parsedShowcase = showcaseRaw.error
       ? null
       : publishedShowcaseSchema.safeParse(showcaseRaw.data);
@@ -93,7 +84,6 @@ export const getRenderModel = createServerFn({ method: "GET" })
           blockImages(layout.component, normalizeContent(layout.component, layout.content)),
         ),
       ...(page.seo.ogImage ? [page.seo.ogImage.versionId] : []),
-      // The prints of the showcase appear in the catalogue and in the collections.
       ...showcase.collections.flatMap((collection) => [
         ...(collection.cover ? [collection.cover.versionId] : []),
         ...collection.prints.map((print) => print.image.versionId),
@@ -202,7 +192,6 @@ export const getRenderModel = createServerFn({ method: "GET" })
     };
   });
 
-/** Everything a link can point to: pages (with the anchors of their blocks) and collections. */
 export type LinkTargets = {
   pages: {
     id: string;

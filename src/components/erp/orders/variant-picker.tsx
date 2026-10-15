@@ -1,6 +1,5 @@
 import { PackagePlus, X } from "lucide-react";
 import { useEffect, useState } from "react";
-
 import { SaleCatalog } from "@/components/erp/sales/sale-catalog";
 import { Button } from "@/components/shared/ui/button";
 import {
@@ -15,10 +14,6 @@ import { orderCatalogSource } from "@/lib/erp/sales/catalog-sources";
 import type { VariantChoice } from "@/lib/erp/orders/types";
 import { Supply } from "@/lib/erp/catalog/types";
 
-/**
- * Searches every active variation and adds one to the order. It is the catalog of the sales screen
- * (picture, filters, sort, infinite scroll), over what an order can hold: stocked or made to order.
- */
 export function VariantPicker({
   open,
   onOpenChange,
@@ -28,7 +23,6 @@ export function VariantPicker({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onPick: (choice: VariantChoice) => void;
-  /** Quantity of each variation already on the order. */
   inOrder?: Record<string, number>;
 }) {
   const [search, setSearch] = useState("");

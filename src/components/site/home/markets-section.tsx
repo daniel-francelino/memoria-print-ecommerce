@@ -12,7 +12,6 @@ export function MarketsSection({
   pictures,
 }: {
   t: HomeTranslation["markets"];
-  /** Photos chosen in the CMS, by position; a position without one is left out. */
   pictures: (string | null)[];
 }) {
   const photos = t.photosAlt.flatMap((alt, i) => {
@@ -35,7 +34,6 @@ export function MarketsSection({
     [slideCount],
   );
 
-  // Só avança enquanto a secção está visível.
   useEffect(() => {
     const el = stageRef.current;
     if (!el) return;
@@ -49,7 +47,6 @@ export function MarketsSection({
     return () => observer.disconnect();
   }, []);
 
-  // As fotos avançam sozinhas.
   useEffect(() => {
     if (slideCount < 2 || !inView || hovered || reduceMotion) return;
     const timer = window.setTimeout(next, PHOTO_DURATION_MS);

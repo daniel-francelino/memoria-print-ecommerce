@@ -1,15 +1,10 @@
 import { CheckCircle2, Copy, PackageCheck, Store, Truck, Hourglass } from "lucide-react";
 import { toast } from "sonner";
-
 import { Button } from "@/components/shared/ui/button";
 import { formatDate, formatDateTime } from "@/lib/shared/format";
 import { portalDeliveryLabels, type PortalOrder } from "@/lib/erp/orders/portal-types";
 import { DeliveryMethod } from "@/lib/erp/orders/types";
 
-/**
- * How the order reaches the customer, as cards: what is still to come while it is being prepared,
- * and each pickup or shipment with its date, the tracking code (with a copy button) and the receipt.
- */
 export function PortalDelivery({ order }: { order: PortalOrder }) {
   const pickup = order.deliveryMethod === DeliveryMethod.Pickup;
   const MethodIcon = pickup ? Store : Truck;

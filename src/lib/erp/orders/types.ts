@@ -119,7 +119,6 @@ export type OrderLine = {
   personalization: string | null;
   stage: Stage;
   approvedAt: string | null;
-  /** The product asked for the customer's approval of the art: the line goes through it. */
   artApproval: boolean;
 };
 
@@ -212,13 +211,11 @@ export type VariantChoice = {
   priceCents: number;
   supply: "stock" | "made_to_order";
   offer: Offer;
-  /** Stock available for lines supplied from stock; `null` when the user cannot see stock. */
   available: number | null;
 };
 
 export type Assignee = { id: string; name: string };
 
-/** Quantities still to be handled on a line (what was not cancelled). */
 export const activeQuantity = (line: Pick<OrderLine, "quantity" | "cancelled">) =>
   line.quantity - line.cancelled;
 
@@ -226,7 +223,6 @@ export const lineTotalCents = (
   line: Pick<OrderLine, "quantity" | "unitPriceCents" | "discountCents">,
 ) => line.quantity * line.unitPriceCents - line.discountCents;
 
-/** Delivery indicator, separate from the work and from payment. */
 export const deliveryState = (lines: OrderLine[]) => {
   const active = lines.reduce((sum, line) => sum + activeQuantity(line), 0);
   const shipped = lines.reduce((sum, line) => sum + line.shipped, 0);

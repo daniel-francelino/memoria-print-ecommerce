@@ -1,9 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
-
 import { requireActionServer, type Caller } from "@/lib/shared/auth/server-guards";
 import { signUrls } from "@/lib/shared/media/signing";
 import { invalid, denied, fail, rangeOf, type Page, type Result } from "@/lib/shared/server-utils";
-
 import {
   listShowcaseProductsSchema,
   reorderListingsSchema,
@@ -35,7 +33,6 @@ export type VersionPicture = {
   height: number | null;
 };
 
-/** Temporary links (thumbnail and display size) for library versions, by version id. */
 export const versionPictures = async (
   caller: Caller,
   ids: (string | null | undefined)[],
@@ -77,10 +74,6 @@ const loadCollections = async (caller: Caller) => {
   };
 };
 
-/**
- * Collections of the showcase: every ERP-active collection, plus those still on the site after
- * leaving the ERP. Few by nature, so they come in one go (on the site first, in their order).
- */
 export const listShowcaseCollections = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ collections: ShowcaseCollection[] }>> => {
     const caller = await requireActionServer("site.catalog");
@@ -145,14 +138,9 @@ export const listShowcaseProducts = createServerFn({ method: "GET" })
 
 export type CoverChoice = VersionPicture & {
   versionId: string;
-  /** Where the image comes from: the ERP cover or a product of the collection. */
   source: string;
 };
 
-/**
- * One collection of the showcase, its products (to order them) and the images that can be its
- * cover: the ERP cover and the images of its products.
- */
 export const getShowcaseCollection = createServerFn({ method: "GET" })
   .validator(showcaseItemSchema)
   .handler(
@@ -264,10 +252,6 @@ export const setListingPublished = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-/**
- * Marks or unmarks several items at once. Each one goes through the same rule as a single switch
- * (only active items can be marked); the ones that cannot are skipped and counted.
- */
 export const setListingsPublished = createServerFn({ method: "POST" })
   .validator(setListingsPublishedSchema)
   .handler(async ({ data }): Promise<Result<{ changed: number; skipped: number }>> => {
@@ -343,7 +327,6 @@ export const reorderListings = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-/** A product of the showcase that can be picked for a section (on the site, with its picture). */
 export type ProductChoice = {
   id: string;
   title: string;
@@ -352,10 +335,6 @@ export type ProductChoice = {
   imageUrl: string | null;
 };
 
-/**
- * The products that are on the site, for the field that picks the featured ones. Anyone who can
- * see the Site can load the list; it is small by nature (the showcase), so it comes in one go.
- */
 export const listProductChoices = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ products: ProductChoice[] }>> => {
     const caller = await requireActionServer("site.view");

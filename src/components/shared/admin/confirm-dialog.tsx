@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -11,11 +10,6 @@ import {
 } from "@/components/shared/ui/alert-dialog";
 import { Button } from "@/components/shared/ui/button";
 
-/**
- * Confirmation for destructive or sensitive actions. It names the affected record, stays
- * open (with the button loading) while the action runs, and closes only when `onConfirm`
- * resolves to true; on failure it stays open so the user can retry or cancel.
- */
 export function ConfirmDialog({
   open,
   onOpenChange,

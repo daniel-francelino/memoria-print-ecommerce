@@ -5,7 +5,6 @@ const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
-/** "há 5 minutos", "ontem", or the date when older than a week. */
 export const formatWhen = (iso: string, now = Date.now()) => {
   const diff = new Date(iso).getTime() - now;
   const abs = Math.abs(diff);
@@ -17,7 +16,6 @@ export const formatWhen = (iso: string, now = Date.now()) => {
   return new Date(iso).toLocaleDateString(LOCALE, { day: "numeric", month: "short" });
 };
 
-/** Group heading for a list sorted by date. */
 export const dayGroup = (iso: string, now = new Date()) => {
   const start = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
   const days = Math.round((start(now).getTime() - start(new Date(iso)).getTime()) / DAY);
@@ -27,7 +25,6 @@ export const dayGroup = (iso: string, now = new Date()) => {
   return "Mais antigas";
 };
 
-/** "3, 0" -> [3, 0]; empty -> null; invalid -> undefined. */
 export const parseLeadDays = (text: string) => {
   const parts = text
     .split(/[,\s;]+/)

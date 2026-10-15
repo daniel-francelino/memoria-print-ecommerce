@@ -6,7 +6,6 @@ import { useLanguageScope } from "./language-scope";
 import { RichTextEditor } from "./rich-text-editor";
 import type { BlockPictures } from "./block-fields-shared";
 
-/** Formatted text: one editor for the language being edited. */
 export function RichField({
   field,
   value,

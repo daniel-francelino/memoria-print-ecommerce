@@ -1,34 +1,19 @@
 import { useNavigate } from "@tanstack/react-router";
-
 import { FilePlus, FilePlus2, X } from "lucide-react";
-
 import { useState } from "react";
-
 import { SelectField, TextField } from "@/components/shared/admin/form-fields";
-
 import { FieldGroup } from "@/components/shared/admin/field-group";
-
 import { Button } from "@/components/shared/ui/button";
-
 import { useServerAction } from "@/hooks/shared/use-server-action";
-
 import { addSiteBlock, createSitePage } from "@/lib/cms/pages/pages.functions";
-
 import { pageTree } from "@/lib/shared/content/paths";
-
 import { createPageSchema } from "@/lib/shared/content/schemas";
-
 import { emptyTranslatable, type Language, type SitePage } from "@/lib/shared/content/types";
-
 import { LANGUAGE_LABELS } from "@/lib/shared/language";
-
 import { TranslatableField } from "@/components/cms/editor/translatable-field";
-
 import { translatableErrors } from "@/hooks/cms/settings/use-setting-form";
-
 import { FormDialog } from "@/components/shared/admin/form-dialog";
 
-/** Suggests an address from a title: «Sobre nós» → «sobre-nos». */
 export const slugFrom = (title: string) =>
   title
     .normalize("NFD")
@@ -38,7 +23,6 @@ export const slugFrom = (title: string) =>
     .replace(/^-+|-+$/g, "")
     .slice(0, 60);
 
-/** Starting points: they only put blocks on the page; after that every page works the same way. */
 const TEMPLATES = [
   { value: "blank", label: "Em branco", blocks: [] as string[] },
   { value: "text", label: "Página de texto", blocks: ["richText"] },
@@ -51,7 +35,6 @@ const TEMPLATES = [
   },
 ] as const;
 
-/** Creates a page (title, address per language, place in the tree, starting point) and opens it. */
 export function CreatePageButton({
   pages,
   activeLanguages,
@@ -59,7 +42,6 @@ export function CreatePageButton({
 }: {
   pages: SitePage[];
   activeLanguages: Language[];
-  /** Pre-selected parent (a «new page inside this one» shortcut). */
   parentId?: string | null;
 }) {
   const navigate = useNavigate();
@@ -81,7 +63,6 @@ export function CreatePageButton({
     setErrors({});
   };
 
-  // A page can sit up to three levels deep: only pages of the first two can be a parent.
   const parents = pageTree(pages).filter((page) => page.depth < 2);
 
   async function create() {
@@ -99,7 +80,6 @@ export function CreatePageButton({
         const result = await createSitePage({ data: parsed.data });
         if (!result.ok) return result;
         created = result.id;
-        // The starting point: its blocks, empty, in order.
         const blocks = TEMPLATES.find((item) => item.value === template)?.blocks ?? [];
         for (const component of blocks) {
           const added = await addSiteBlock({ data: { pageId: created, component } });

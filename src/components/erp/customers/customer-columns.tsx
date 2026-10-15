@@ -1,5 +1,4 @@
 import { Link } from "@tanstack/react-router";
-
 import type { DataTableColumn } from "@/components/shared/admin/data-table";
 import { RecordCell } from "@/components/shared/admin/record-cell";
 import { CustomerSourceBadge } from "@/components/erp/customers/customer-source-badge";

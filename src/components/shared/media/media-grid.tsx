@@ -1,6 +1,5 @@
 import { Images } from "lucide-react";
 import type { ReactNode } from "react";
-
 import { EmptyState } from "@/components/shared/admin/empty-state";
 import { Button } from "@/components/shared/ui/button";
 import { Skeleton } from "@/components/shared/ui/skeleton";
@@ -9,10 +8,6 @@ import { cn } from "@/lib/shared/utils";
 
 type ListResult = { ok: true; rows: MediaItem[] } | { ok: false; message: string };
 
-/**
- * The grid of files of a library page: skeleton while loading, the server's message when it
- * failed (with a retry), an empty state, and otherwise one `renderItem` per file.
- */
 export function MediaGrid({
   data,
   isLoading,
@@ -26,10 +21,8 @@ export function MediaGrid({
   data: ListResult | undefined;
   isLoading: boolean;
   isFetching: boolean;
-  /** Tailwind grid-cols classes, so each screen picks how dense the grid is. */
   columns: string;
   skeletons: number;
-  /** What to show when the folder / search has no files. */
   empty: ReactNode;
   onRetry?: () => void;
   renderItem: (item: MediaItem) => ReactNode;

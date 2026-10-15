@@ -6,7 +6,6 @@ import {
   Undo2,
   type LucideIcon,
 } from "lucide-react";
-
 import { receivableStatusLabels, ReceivableStatus } from "@/lib/erp/payments/types";
 import { StatusBadge, type StatusTone } from "@/components/shared/admin/status-badge";
 
@@ -33,7 +32,6 @@ const styles: Record<ReceivableStatus, { icon: LucideIcon; tone: StatusTone }> =
   },
 };
 
-/** Where an account stands: pending, partly paid, paid or waiting for a refund. */
 export function ReceivableStatusBadge({ status }: { status: ReceivableStatus }) {
   const { icon: Icon, tone } = styles[status];
   return (

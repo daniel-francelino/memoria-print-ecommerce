@@ -1,21 +1,14 @@
 import { useMemo } from "react";
-
 import { EventBar, EventDot, EventRow } from "@/components/erp/calendar/event-bar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/shared/ui/popover";
 import { eachDay, formatDayMonth, formatLongDay, weekdayNames } from "@/lib/erp/calendar/dates";
 import { weekSegments } from "@/lib/erp/calendar/layout";
 import { coversDay, type CalendarEvent } from "@/lib/erp/calendar/types";
 
-/** Lanes of events shown in a week before "+ N more"; each lane is one line high. */
 const MAX_LANES = 3;
 
 type Open = (event: CalendarEvent) => void;
 
-/**
- * A month as weeks of days, like Google Calendar: events without a time are bars that cross the
- * days they last, timed ones are a dot with the time, and what does not fit becomes "+ N more".
- * Clicking an empty day creates an appointment there.
- */
 export function MonthGrid({
   from,
   to,
@@ -33,7 +26,6 @@ export function MonthGrid({
   events: CalendarEvent[];
   onOpen: Open;
   onOpenDay: (day: string) => void;
-  /** Absent when the person cannot create appointments. */
   onCreate?: ((day: string) => void) | undefined;
 }) {
   const days = eachDay(from, to);
@@ -94,7 +86,6 @@ function WeekRow({
   const segments = useMemo(() => weekSegments(events, start), [events, start]);
   const shown = segments.filter((segment) => segment.lane < MAX_LANES);
 
-  // How many events of each day do not fit, to open them all from "+ N more".
   const hidden = week.map(
     (day) =>
       segments.filter((segment) => segment.lane >= MAX_LANES && coversDay(segment.event, day))
@@ -107,7 +98,6 @@ function WeekRow({
       className="relative grid grid-cols-7 border-b border-border last:border-b-0"
       style={{ gridTemplateRows: `1.8rem repeat(${MAX_LANES}, 1.4rem) 1.4rem` }}
     >
-      {/* The cells: where a click creates something. */}
       <div className="absolute inset-0 grid grid-cols-7" aria-hidden={onCreate ? true : undefined}>
         {week.map((day) => {
           const outside = day.slice(0, 7) !== anchor.slice(0, 7);
@@ -195,7 +185,6 @@ function WeekRow({
   );
 }
 
-/** "+ N more": a small list of the day's events. */
 function MoreEvents({
   day,
   count,

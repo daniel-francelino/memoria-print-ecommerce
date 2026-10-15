@@ -2,7 +2,6 @@ import { format } from "date-fns";
 import { pt } from "date-fns/locale/pt";
 import { CalendarDays, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
-
 import { InfoTip } from "@/components/shared/admin/info-tip";
 import { Button } from "@/components/shared/ui/button";
 import { Calendar } from "@/components/shared/ui/calendar";
@@ -29,9 +28,7 @@ export function DatePickerField({
   onChange: (value: string) => void;
   error?: string | undefined;
   hint?: string | undefined;
-  /** An explanation in a tooltip beside the label, for what does not need a line of its own. */
   tip?: { label: string; content: ReactNode } | undefined;
-  /** Years to choose from in a dropdown, for dates far from today (a birthday). */
   yearRange?: { from: number; to: number } | undefined;
   disabled?: boolean;
   clearable?: boolean;

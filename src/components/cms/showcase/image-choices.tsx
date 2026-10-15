@@ -1,5 +1,4 @@
 import { Check } from "lucide-react";
-
 import { MediaThumb } from "@/components/shared/media/media-thumb";
 import { WarningTip } from "@/components/shared/admin/warning-tip";
 import { FieldGroup } from "@/components/shared/admin/field-group";
@@ -7,7 +6,6 @@ import { cn } from "@/lib/shared/utils";
 
 export type ImageChoice = {
   versionId: string;
-  /** Where it comes from (a product name, «Principal»…). */
   source: string;
   thumbUrl: string | null;
   width: number | null;
@@ -16,7 +14,6 @@ export type ImageChoice = {
 
 type Picture = Pick<ImageChoice, "thumbUrl" | "width" | "height">;
 
-/** Below this width an image looks soft on large screens. */
 const MIN_WIDTH = 1000;
 
 function Size({ picture }: { picture: Picture | null }) {
@@ -35,10 +32,6 @@ function Size({ picture }: { picture: Picture | null }) {
   );
 }
 
-/**
- * Choice of one image among those allowed (radio buttons with thumbnails). The first option is
- * the default (`null`): the image the ERP already gives (main image, ERP cover).
- */
 export function ImageChoices({
   label,
   hint,

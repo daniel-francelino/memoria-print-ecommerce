@@ -30,7 +30,6 @@ import { cn } from "@/lib/shared/utils";
 import { type Item, type Value, formSchema } from "@/components/cms/menus/menu-form-shared";
 import { ChildList } from "@/components/cms/menus/menu-child-list";
 
-// A menu is stored flat (children right after their parent); these work on it as a tree.
 const rootsOf = (items: Item[]) => items.filter((item) => !item.parentId);
 
 const childrenOf = (items: Item[], id: string) => items.filter((item) => item.parentId === id);
@@ -81,7 +80,6 @@ export function MenuForm({
   const patch = (id: string, change: Partial<Item>) =>
     set(items.map((item) => (item.id === id ? { ...item, ...change } : item)));
 
-  // The preview: the home page with this menu replaced by what is on the screen.
   const model = useQuery({
     queryKey: ["site-render-model", homeId ?? "", menu.version],
     queryFn: () => getRenderModel({ data: { pageId: homeId ?? "" } }),
@@ -130,7 +128,6 @@ export function MenuForm({
     setOpenId(id);
   }
 
-  /** An item becomes a sub-link of the one above it (only when it has no sub-links of its own). */
   function indent(id: string) {
     const roots = tree;
     const at = roots.findIndex((root) => root.item.id === id);

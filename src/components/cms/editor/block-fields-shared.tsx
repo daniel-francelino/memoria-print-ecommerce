@@ -3,17 +3,14 @@ import type { ImageRef, TextField } from "@/lib/shared/content/blocks";
 import { emptyTranslatable, type Language, type Translatable } from "@/lib/shared/content/types";
 import { TranslatableField } from "./translatable-field";
 
-/** Thumbnails of the library images in the content, and how to remember a new one. */
 export type BlockPictures = {
   urls: Record<string, string | null>;
-  /** Still fetching thumbnails: an address not in `urls` yet is on its way. */
   loading?: boolean;
   remember: (versionId: string, url: string | null) => void;
 };
 
 export type Content = Record<string, unknown>;
 
-/** Thumbnail address of an image: undefined while it is being fetched, null when there is none. */
 export const urlOf = (pictures: BlockPictures, image: ImageRef | null | undefined) =>
   image ? (pictures.urls[image.versionId] ?? (pictures.loading ? undefined : null)) : null;
 

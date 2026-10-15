@@ -55,7 +55,6 @@ const lineActions = (line: OrderLine) => {
   return actions;
 };
 
-/** Lines of a confirmed order: stage, quantities and the next step of each one. */
 export function OrderLines({ order }: { order: OrderDetail }) {
   const auth = useAuth();
   const { busy, run } = useRun();

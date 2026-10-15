@@ -65,7 +65,6 @@ export function UploadDialog({
         await onUploaded();
         toast.success(done === 1 ? "Referência adicionada." : `${done} referências adicionadas.`);
       }
-      // Files that went through leave the list; failed ones stay to be retried.
       if (failed === 0 && done > 0) {
         upload.clear();
         setNote("");

@@ -2,7 +2,6 @@ import { useRouter } from "@tanstack/react-router";
 import { ImageIcon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-
 import { FormError } from "@/components/shared/admin/auth-shell";
 import { InfoTip } from "@/components/shared/admin/info-tip";
 import { Button } from "@/components/shared/ui/button";
@@ -10,17 +9,12 @@ import { Input } from "@/components/shared/ui/input";
 import { Label } from "@/components/shared/ui/label";
 import { useUnsavedChanges } from "@/hooks/shared/use-unsaved-changes";
 import type { MediaItem, SingleImage } from "@/lib/shared/media/types";
-
 import { MediaPicker } from "./media-picker";
 import { MediaThumb } from "./media-thumb";
 import type { Failure } from "@/lib/shared/server-utils";
 
 type Outcome = { ok: true } | Failure;
 
-/**
- * A place that holds one image (collection cover, variation image): choose from the library,
- * set the alternative text, save or remove. `fallback` is shown, labelled, while there is none.
- */
 export function ImageSlot({
   title,
   description,
@@ -34,10 +28,8 @@ export function ImageSlot({
   title: string;
   description: string;
   image: SingleImage | null;
-  /** Image used instead while this place has none (e.g. the product's main image). */
   fallback?: SingleImage | null;
   canEdit: boolean;
-  /** The user may open the library (`media.view`). */
   canPick: boolean;
   onSave: (versionId: string | null, alt: string) => Promise<Outcome>;
   variant?: "default" | "cover";

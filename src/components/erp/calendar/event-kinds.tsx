@@ -10,20 +10,15 @@ import {
   Wrench,
   type LucideIcon,
 } from "lucide-react";
-
 import { EventKind } from "@/lib/erp/calendar/types";
 
-/** Colour, icon and name of each kind of event. The name always travels with the colour. */
 export const eventKinds: Record<
   EventKind,
   {
     label: string;
     icon: LucideIcon;
-    /** Soft colours: lists and the "to be confirmed" look. */
     className: string;
-    /** Filled colours, like Google Calendar bars and blocks. */
     solid: string;
-    /** Just the colour, for dots and the filter squares. */
     dot: string;
     group: FilterGroup;
   }

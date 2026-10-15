@@ -1,5 +1,4 @@
 import { z } from "zod";
-
 import { paymentLineSchema } from "@/lib/erp/payments/schemas";
 import { DeliveryMethod, PaymentTerms } from "@/lib/erp/orders/types";
 import { pageField, pageSizeField } from "@/lib/shared/pagination";
@@ -56,13 +55,11 @@ export const posSaleSchema = z.object({
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/)
     .nullable(),
-  /** One key per cart: repeating a confirmation after a network failure returns the same sale. */
   idempotencyKey: z.string().min(8).max(80),
 });
 
 export const searchPosVariantsSchema = z.object({
   sessionId: id,
-  /** "Sob encomenda": every active variation, made to order included, instead of what can be sold now. */
   orders: z.boolean().optional(),
   search: z.string().trim().max(80).optional(),
   categoryId: id.optional(),
@@ -98,9 +95,7 @@ export const posOrderSchema = z.object({
     )
     .min(1, "Acrescente pelo menos um artigo.")
     .max(50),
-  /** The deposit received now; empty when nothing is paid yet. */
   payments: z.array(paymentLineSchema).max(6),
-  /** One key per attempt: repeating the request returns the same order. */
   idempotencyKey: z.string().min(8).max(80),
 });
 

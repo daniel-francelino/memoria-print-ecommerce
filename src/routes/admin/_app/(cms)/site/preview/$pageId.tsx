@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Eye } from "lucide-react";
 import { useEffect, useState } from "react";
-
 import { PageSkeleton } from "@/components/shared/admin/skeletons";
 import { LoaderError } from "@/components/cms/common/loader-error";
 import { RenderPageView } from "@/components/site/render/render-page";
@@ -13,11 +12,6 @@ import type { RenderModel } from "@/lib/shared/content/render-model";
 import { getRenderModel } from "@/lib/cms/publishing/render.functions";
 import type { Language } from "@/lib/shared/content/types";
 
-/**
- * Preview of a page with the working copy (docs/cms-dynamic-architecture.md, section 4). Full
- * screen, without the backoffice around it (see the admin layout), never indexed. Opened alone it
- * shows what is saved; inside the page editor it also follows what is being typed.
- */
 export const Route = createFileRoute("/admin/_app/(cms)/site/preview/$pageId")({
   head: adminHead("Pré-visualização do site"),
   validateSearch: (search: Record<string, unknown>): { lang?: Language | undefined } => {

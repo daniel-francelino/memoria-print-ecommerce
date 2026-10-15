@@ -2,7 +2,6 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Check, Copy, ExternalLink, Link2, Wand2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
-
 import { Field, FormError, PasswordField } from "@/components/shared/admin/auth-shell";
 import { InfoTip } from "@/components/shared/admin/info-tip";
 import { Alert, AlertDescription } from "@/components/shared/ui/alert";
@@ -40,7 +39,6 @@ import {
   type ShareSummary,
 } from "@/lib/shared/media/sharing-types";
 
-/** What the dialog is for: a new link to something, or changing a link that exists. */
 export type ShareDialogState =
   | { mode: "create"; kind: ShareKind; id: string; name: string }
   | { mode: "edit"; share: ShareSummary }
@@ -58,21 +56,15 @@ const PRESETS: { value: Exclude<Preset, "keep">; label: string; ms?: number }[] 
   { value: "never", label: "Sem data de fim" },
 ];
 
-/** A readable password without look-alike characters (no 0/O, 1/l/I). */
 const generatePassword = () => {
   const alphabet = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   const bytes = crypto.getRandomValues(new Uint8Array(14));
   return Array.from(bytes, (byte) => alphabet[byte % alphabet.length]).join("");
 };
 
-/** `datetime-local` value (local time) for a date. */
 const toLocalInput = (date: Date) =>
   new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 
-/**
- * Creates a share link (shows the address to copy) or changes an existing one. The password is
- * never shown again once the link is created: it can only be replaced.
- */
 export function ShareDialog({
   state,
   onClose,
@@ -80,7 +72,6 @@ export function ShareDialog({
 }: {
   state: ShareDialogState;
   onClose: () => void;
-  /** Runs after a link was created or changed, to refresh what shows it. */
   onChanged: () => void | Promise<void>;
 }) {
   return (
@@ -515,7 +506,6 @@ function ShareForm({
   );
 }
 
-/** Password field with a button that fills in a generated one. */
 function PasswordInput({
   value,
   onChange,

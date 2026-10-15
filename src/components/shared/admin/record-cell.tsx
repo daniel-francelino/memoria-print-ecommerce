@@ -1,11 +1,6 @@
 import type { ReactNode } from "react";
-
 import { ZoomableThumb } from "@/components/shared/media/zoomable-thumb";
 
-/**
- * First column of a list: an optional thumbnail, the record's link (any `<Link>` passed as
- * children is styled as the row title) and a line of secondary text below it.
- */
 export function RecordCell({
   children,
   subtitle,
@@ -16,10 +11,8 @@ export function RecordCell({
 }: {
   children: ReactNode;
   subtitle?: ReactNode;
-  /** Reserve the thumbnail slot (with a placeholder when the record has no image). */
   showThumb?: boolean;
   thumbUrl?: string | undefined;
-  /** Name shown when the thumbnail is enlarged. */
   thumbTitle?: string;
   truncateSubtitle?: boolean;
 }) {

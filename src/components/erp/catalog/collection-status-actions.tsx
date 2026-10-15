@@ -1,6 +1,5 @@
 import { useRouter } from "@tanstack/react-router";
 import { Archive, ArchiveRestore, Check, Trash2 } from "lucide-react";
-
 import { RecordActions } from "@/components/shared/admin/record-actions";
 import { collectionDeleteBlock } from "@/components/erp/catalog/collection-columns";
 import { useServerAction } from "@/hooks/shared/use-server-action";
@@ -10,7 +9,6 @@ import { deleteCollection, setCollectionStatus } from "@/lib/erp/catalog/collect
 import type { Collection } from "@/lib/erp/catalog/types";
 import { CollectionStatus } from "@/lib/erp/catalog/types";
 
-/** Header buttons of a collection: activate, reactivate, archive and delete. */
 export function CollectionStatusActions({ collection }: { collection: Collection }) {
   const auth = useAuth();
   const router = useRouter();

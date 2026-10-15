@@ -31,11 +31,11 @@ const jpeg = (b: Uint8Array): ImageInfo | null => {
     if (b[offset] !== 0xff) return null;
     const marker = b[offset + 1] ?? 0;
     if (marker === 0xff) {
-      offset += 1; // padding
+      offset += 1;
       continue;
     }
     if (marker === 0xd8 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) {
-      offset += 2; // markers without a length
+      offset += 2;
       continue;
     }
     const length = u16be(b, offset + 2);
@@ -54,7 +54,6 @@ const webp = (b: Uint8Array): ImageInfo | null => {
 
   const chunk = ascii(b, 12, 4);
   if (chunk === "VP8 ") {
-    // Lossy: frame start code 9d 01 2a, then 14-bit width and height.
     if (b[23] !== 0x9d || b[24] !== 0x01 || b[25] !== 0x2a) return null;
     return { mime: "image/webp", width: u16le(b, 26) & 0x3fff, height: u16le(b, 28) & 0x3fff };
   }
@@ -69,10 +68,6 @@ const webp = (b: Uint8Array): ImageInfo | null => {
   return null;
 };
 
-/**
- * Identifies an image from its real bytes (not the declared type or extension) and reads its
- * dimensions. Returns null for anything that is not a JPEG, PNG or WebP image.
- */
 export const inspectImage = (bytes: Uint8Array): ImageInfo | null => {
   const info = png(bytes) ?? jpeg(bytes) ?? webp(bytes);
   if (!info || info.width <= 0 || info.height <= 0) return null;

@@ -12,13 +12,6 @@ import type {
   Translatable,
 } from "./types";
 
-/**
- * What the renderer needs to draw a page, whether the data is the working copy (the preview in
- * the backoffice) or a published release (the public site): the same shape, so the same code draws
- * both (docs/cms-dynamic-architecture.md, section 4).
- */
-
-/** A JSON object: what a block's content and appearance are, and what can cross the wire. */
 export type JsonObject = { [key: string]: JsonValue };
 
 export type RenderBlock = {
@@ -54,7 +47,6 @@ export type RenderLayout = {
   content: JsonObject;
 };
 
-/** A print of the showcase as the catalogue and the collections draw it. */
 export type RenderPrint = {
   id: string;
   title: Translatable;
@@ -73,33 +65,23 @@ export type RenderCollection = {
   prints: RenderPrint[];
 };
 
-/** The collections on the site, in order, each with the prints on the site (the ERP is the source). */
 export type RenderShowcase = { collections: RenderCollection[] };
 
 export type RenderSite = {
   links: LinkContext;
   menus: Record<string, RenderMenuItem[]>;
   layouts: Record<string, RenderLayout>;
-  /** The layout used by a page that chooses none. */
   defaults: { header: string | null; footer: string | null };
   contacts: SiteSettingsMap["contacts"];
   social: SiteSettingsMap["social"];
   languages: SiteSettingsMap["languages"];
   messages: MessageTemplates;
-  /** Address of the image of each library version (signed in the backoffice, public on the site). */
   pictures: Record<string, string | null>;
   fairs: PublishedFair[];
-  /** Collections of the showcase, by id (name and slug), for links and cards. */
   collections: Record<string, { name: string; slug: string }>;
-  /** What the catalogue and the collections show; empty shows no prints. */
   showcase: RenderShowcase;
 };
 
-/**
- * The showcase of a snapshot (a release, or the working copy) as the renderer needs it: prints
- * grouped under their collection, in the order the snapshot gives, without the ones that have no
- * image and the ones whose collection is not on the site.
- */
 export function renderShowcaseFrom(showcase: PublishedSite["showcase"]): RenderShowcase {
   return {
     collections: showcase.collections.map((collection) => ({
@@ -132,7 +114,6 @@ export function renderShowcaseFrom(showcase: PublishedSite["showcase"]): RenderS
 
 export type RenderModel = { site: RenderSite; page: RenderPage };
 
-/** The layout a page uses for a region: the one it chose, or the site's default. */
 export const layoutFor = (
   site: RenderSite,
   page: Pick<RenderPage, "headerId" | "footerId">,
@@ -143,7 +124,6 @@ export const layoutFor = (
   return id ? (site.layouts[id] ?? null) : null;
 };
 
-/** The link context from the pages of a model (every page, so the editor sees where links go). */
 export function buildLinkContext(input: {
   pages: {
     id: string;
@@ -169,10 +149,6 @@ export function buildLinkContext(input: {
   };
 }
 
-/**
- * A page of a published release, ready to draw; null when the address is not one of its pages.
- * `path` is the address without the language prefix (`/`, `/sobre-nos`).
- */
 export function renderModelFromPublished(
   published: PublishedSite,
   match: { path: string } | { pageId: string },

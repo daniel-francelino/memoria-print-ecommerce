@@ -20,7 +20,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
-
 import { LoaderError } from "@/components/cms/common/loader-error";
 import { PageHeader } from "@/components/shared/admin/page-header";
 import { PageSkeleton } from "@/components/shared/admin/skeletons";
@@ -222,10 +221,6 @@ function SiteOverviewPage() {
   );
 }
 
-/**
- * The next things worth doing, most urgent first: what blocks publishing, requests waiting for an
- * answer, changes waiting to be published. When there is nothing, it says so.
- */
 function NextSteps({ overview }: { overview: SiteOverview }) {
   const { auth } = Route.useRouteContext();
   const canRequests = can(auth, "site.requests");

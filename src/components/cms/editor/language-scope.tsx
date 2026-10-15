@@ -9,13 +9,10 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-
 import { WarningTip } from "@/components/shared/admin/warning-tip";
 import { LANGUAGE_LABELS } from "@/lib/shared/language";
 import { SUPPORTED_LANGUAGES, type Language } from "@/lib/shared/content/types";
 
-// The language being edited is shared by every form on screen (and kept while moving between
-// blocks), so translating into English stays in English until the person picks another language.
 let chosen: Language = "pt";
 const listeners = new Set<() => void>();
 const subscribe = (listener: () => void) => {
@@ -30,31 +27,21 @@ const setChosen = (language: Language) => {
 type Emptiness = Record<Language, boolean>;
 
 type Scope = {
-  /** The language the form shows. */
   language: Language;
   languages: Language[];
-  /** A translatable field tells which of its languages are empty (null: it left the screen). */
   report: (id: string, empty: Emptiness | null) => void;
 };
 
 const ScopeContext = createContext<Scope | null>(null);
 
-/** The language scope of the form this field is in; null for a field outside one (it shows all). */
 export const useLanguageScope = () => useContext(ScopeContext);
 
-/**
- * Makes the translatable fields inside show one language at a time, chosen on the tabs at the top
- * of the form (Portuguese is the reference and stays at hand when translating). Counts what is
- * still empty per language, and jumps to the language of a field that failed validation.
- */
 export function LanguageScope({
   languages,
   errors,
   children,
 }: {
-  /** The languages the site offers. */
   languages: Language[];
-  /** Field errors keyed by path (`title.en`), to jump to the language that has one. */
   errors?: Record<string, string> | undefined;
   children: ReactNode;
 }) {
@@ -93,7 +80,6 @@ export function LanguageScope({
     [languages, reports],
   );
 
-  // A failed save in a language that is not on screen: go there and focus the field.
   useEffect(() => {
     if (!errors) return;
     const withError = languages.filter((lang) =>
@@ -104,7 +90,6 @@ export function LanguageScope({
     requestAnimationFrame(() =>
       container.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(),
     );
-    // Only a new set of errors moves the person.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [errors]);
 
@@ -147,10 +132,6 @@ export function LanguageScope({
   );
 }
 
-/**
- * The language being edited, shared by the whole Site space: the select in the top bar, the
- * language tabs of every form and the preview all follow it.
- */
 export function useEditingLanguage(): [Language, (language: Language) => void] {
   const language = useSyncExternalStore(
     subscribe,

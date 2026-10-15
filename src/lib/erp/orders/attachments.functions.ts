@@ -1,5 +1,4 @@
 import { createServerFn } from "@tanstack/react-start";
-
 import { requireActionServer, type Caller } from "@/lib/shared/auth/server-guards";
 import { inspectImage } from "@/lib/shared/media/image-info";
 import {
@@ -16,7 +15,6 @@ import { signUrls } from "@/lib/shared/media/signing";
 import type { UploadTicket } from "@/lib/shared/media/types";
 import { invalid, notFound, denied, fail, type Result } from "@/lib/shared/server-utils";
 import { mediaServerStorage } from "@/lib/shared/storage/server";
-
 import {
   addOrderReferenceLinkSchema,
   confirmOrderUploadSchema,
@@ -35,16 +33,9 @@ import {
   type OrderReferenceLink,
 } from "./attachments-types";
 
-/**
- * Reference files of an order. They share the library's bucket and upload path (R2 or Supabase
- * Storage, whichever is configured) but live under `orders/` and in their own tables: they never
- * reach the editorial library, a share or another order. See docs/encomendas-acompanhamento-cliente.md.
- */
-
 const COLUMNS =
   "id, item_id, title, note, source, mime, size_bytes, width, height, original_name, created_at, storage_key, thumb_key, display_key";
 
-/** The files of an order with a thumbnail and a display link each. Needs `orders.view`. */
 export const listOrderAttachments = createServerFn({ method: "GET" })
   .validator(orderRefSchema)
   .handler(async ({ data }): Promise<Result<{ attachments: OrderAttachment[] }>> => {
@@ -92,7 +83,6 @@ export const listOrderAttachments = createServerFn({ method: "GET" })
     };
   });
 
-/** A short-lived link to the original file, to open or download it. Needs `orders.view`. */
 export const getOrderAttachmentLink = createServerFn({ method: "POST" })
   .validator(orderAttachmentLinkSchema)
   .handler(async ({ data }): Promise<Result<{ url: string }>> => {
@@ -115,10 +105,6 @@ export const getOrderAttachmentLink = createServerFn({ method: "POST" })
     return { ok: true, url };
   });
 
-/**
- * Step 1: the server checks the rules, reserves the quota and opens one session per file with
- * opaque storage paths; the browser then uploads straight to the bucket.
- */
 export const createOrderAttachmentUploads = createServerFn({ method: "POST" })
   .validator(createOrderUploadsSchema)
   .handler(async ({ data }): Promise<Result<{ tickets: UploadTicket[] }>> => {
@@ -193,7 +179,6 @@ export const createOrderAttachmentUploads = createServerFn({ method: "POST" })
     for (const file of data.files) {
       const base = `orders/${data.orderId}/${crypto.randomUUID()}`;
       const keys = { original: base, thumb: `${base}-thumb`, display: `${base}-display` };
-      // Documents have no smaller copies; their two spare keys are never uploaded.
       const wanted = (
         isDocumentMime(file.mime) ? ["original"] : Object.keys(keys)
       ) as (keyof typeof keys)[];
@@ -217,7 +202,6 @@ export const createOrderAttachmentUploads = createServerFn({ method: "POST" })
 
       const signed = {} as UploadTicket["uploads"];
       for (const kind of wanted) {
-        // The original is only accepted with the type declared for it; the copies are not typed.
         const target = await storage.createUploadTarget(
           keys[kind],
           kind === "original" ? file.mime : undefined,
@@ -230,7 +214,6 @@ export const createOrderAttachmentUploads = createServerFn({ method: "POST" })
     return { ok: true, tickets };
   });
 
-/** `image/webp; charset=x` → `image/webp`. */
 const baseType = (contentType: string) => (contentType.split(";")[0] ?? "").trim().toLowerCase();
 
 const sha256 = async (buffer: ArrayBuffer) => {
@@ -240,7 +223,6 @@ const sha256 = async (buffer: ArrayBuffer) => {
 
 type SessionKeys = { id: string; storage_key: string; thumb_key: string; display_key: string };
 
-/** Drops a session's objects (best effort) and marks the session rejected. */
 const discard = async (caller: Caller, session: SessionKeys, message: string) => {
   await mediaServerStorage(caller).remove([
     session.storage_key,
@@ -251,10 +233,6 @@ const discard = async (caller: Caller, session: SessionKeys, message: string) =>
   return invalid(message);
 };
 
-/**
- * Step 3: the server downloads what was uploaded and checks the real content (not the declared
- * type), the size and the pixel limit; only then is the file attached. Repeating it is safe.
- */
 export const confirmOrderAttachment = createServerFn({ method: "POST" })
   .validator(confirmOrderUploadSchema)
   .handler(async ({ data }): Promise<Result<OrderAttachmentOutcome>> => {
@@ -282,8 +260,6 @@ export const confirmOrderAttachment = createServerFn({ method: "POST" })
       }
 
       const storage = mediaServerStorage(caller);
-      // Measure before reading: the bucket may not limit sizes, and a huge object must never be
-      // pulled into memory.
       const info = await storage.stat(target.storage_key);
       if (!info) {
         return invalid("O arquivo não chegou ao armazenamento. Tente de novo.");
@@ -320,7 +296,6 @@ export const confirmOrderAttachment = createServerFn({ method: "POST" })
       const buffer = await blob.arrayBuffer();
       const bytes = new Uint8Array(buffer);
 
-      // What the file really is decides, not what the browser declared.
       let width: number | null = null;
       let height: number | null = null;
       if (isDocumentMime(mime)) {
@@ -354,14 +329,12 @@ export const confirmOrderAttachment = createServerFn({ method: "POST" })
               p_note: data.note ?? null,
             });
       if (error) {
-        // The file was valid but cannot be attached (full order, closed order): free the objects.
         await discard(caller, target, "");
         return fail(error, "Não foi possível concluir o upload.");
       }
       return { ok: true, ...(outcome as OrderAttachmentOutcome) };
     }
 
-    // Already confirmed: return the same outcome.
     const again = {
       p_session: data.sessionId,
       p_checksum: "",
@@ -382,7 +355,6 @@ export const confirmOrderAttachment = createServerFn({ method: "POST" })
     return { ok: true, ...(outcome as OrderAttachmentOutcome) };
   });
 
-/** Cancels an upload that was not confirmed: removes its objects and closes the session. */
 export const cancelOrderAttachmentUpload = createServerFn({ method: "POST" })
   .validator(orderUploadSessionSchema)
   .handler(async ({ data }): Promise<Result> => {
@@ -424,7 +396,6 @@ export const updateOrderAttachment = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-/** The file stays in storage; once the order is confirmed a reason is required. */
 export const removeOrderAttachment = createServerFn({ method: "POST" })
   .validator(removeOrderAttachmentSchema)
   .handler(async ({ data }): Promise<Result> => {
@@ -439,7 +410,6 @@ export const removeOrderAttachment = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-/** Links to references kept elsewhere. Needs `orders.view`. */
 export const listOrderReferenceLinks = createServerFn({ method: "GET" })
   .validator(orderRefSchema)
   .handler(async ({ data }): Promise<Result<{ links: OrderReferenceLink[] }>> => {

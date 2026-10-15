@@ -1,5 +1,4 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-
 import { PosSell } from "@/components/pdv/sell/pos-sell";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { PosPageSkeleton } from "@/components/pdv/sell/pos-skeleton";
@@ -14,7 +13,6 @@ export const Route = createFileRoute("/admin/_app/(pdv)/pos/sell")({
   },
   loader: async () => {
     const sessions = await listPosSessions();
-    // Selling needs an open cash session: without one, go and open it.
     if (!sessions.ok || !sessions.mine) throw redirect({ to: "/admin/pos" });
     return { session: sessions.mine };
   },

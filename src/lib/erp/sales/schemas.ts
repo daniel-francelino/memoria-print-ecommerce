@@ -1,5 +1,4 @@
 import { z } from "zod";
-
 import { paymentLineSchema } from "@/lib/erp/payments/schemas";
 import { SaleSort } from "@/lib/erp/sales/catalog";
 import { SaleStatus } from "@/lib/erp/sales/types";
@@ -21,7 +20,6 @@ export const listSalesSchema = z.object({
 
 export const saleIdSchema = z.object({ id });
 
-/** Filters shared by the catalog page and its filter options (`fairId`: only what is on that stand). */
 const catalogFilters = {
   fairId: id.optional(),
   search: z.string().trim().max(80).optional(),
@@ -32,7 +30,6 @@ const catalogFilters = {
 export const saleCatalogFacetsSchema = z.object(catalogFilters);
 export const searchSaleVariantsSchema = z.object({
   ...catalogFilters,
-  /** Attribute name -> option name, for example `{ Tamanho: "A4" }`. */
   options: z.record(z.string().max(40), z.string().max(40)).optional(),
   sort: z.nativeEnum(SaleSort).optional(),
   page: pageField,
@@ -63,7 +60,6 @@ export const createSaleSchema = z
     zeroReason: z.string().trim().max(300).optional(),
     payments: z.array(paymentLineSchema).max(6),
     dueDate: date.nullable(),
-    /** One key per cart: repeating a confirmation after a network failure returns the same sale. */
     idempotencyKey: z.string().min(8).max(80),
   })
   .refine((value) => !(value.discountCents && value.discountPercent), {
@@ -86,7 +82,6 @@ export const returnSchema = z.object({
   idempotencyKey: z.string().min(8).max(80),
 });
 
-/** What the database answers for the catalogue filters (checked before it is used). */
 export const saleCatalogFacetsResultSchema = z.object({
   categories: z.array(z.object({ id: z.string(), name: z.string() })).default([]),
   collections: z.array(z.object({ id: z.string(), name: z.string() })).default([]),

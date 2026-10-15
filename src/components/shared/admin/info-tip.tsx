@@ -1,6 +1,5 @@
 import { Info } from "lucide-react";
 import type { ReactNode } from "react";
-
 import {
   Tooltip,
   TooltipContent,
@@ -8,7 +7,6 @@ import {
   TooltipTrigger,
 } from "@/components/shared/ui/tooltip";
 
-/** Small info icon beside a label; the explanation shows in a tooltip (hover, focus or tap). */
 export function InfoTip({ label, children }: { label: string; children: ReactNode }) {
   return (
     <TooltipProvider delayDuration={150}>

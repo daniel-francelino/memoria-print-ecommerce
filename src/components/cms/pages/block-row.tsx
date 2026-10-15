@@ -26,7 +26,6 @@ import { componentDef } from "@/lib/shared/content/blocks";
 import type { PlacedBlock } from "@/lib/shared/content/types";
 import { cn } from "@/lib/shared/utils";
 
-/** What a block row can do; the list decides how each one is done. */
 type BlockActions = {
   select: () => void;
   move: (direction: -1 | 1) => void;

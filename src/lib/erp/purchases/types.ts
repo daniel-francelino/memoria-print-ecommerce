@@ -54,7 +54,6 @@ export type SupplierListItem = Pick<
 
 export type SupplierOption = { id: string; name: string; leadTimeDays: number | null };
 
-/** What a supplier sells, as a stock item when there is one. */
 export type SupplierItem = {
   id: string;
   supplierId: string;
@@ -65,7 +64,6 @@ export type SupplierItem = {
   code: string | null;
   url: string | null;
   unitLabel: string;
-  /** Stock units in one purchase unit. */
   unitFactor: number;
   priceCents: number | null;
   lastPriceCents: number | null;
@@ -76,7 +74,6 @@ export type SupplierItem = {
   status: SupplierStatus;
 };
 
-/** A material or packaging item that can be bought, with every supplier that sells it. */
 export type PurchasableItem = {
   id: string;
   name: string;
@@ -176,7 +173,6 @@ export type PurchaseDetail = PurchaseListItem & {
   invoices: PurchaseInvoice[];
 };
 
-/** What still has to be bought, from the stock and from the "I need to buy this" flags. */
 export type Need = {
   itemId: string;
   name: string;
@@ -195,11 +191,9 @@ export type Need = {
   unitLabel: string;
   unitFactor: number;
   priceCents: number | null;
-  /** Purchase units to ask for. */
   suggested: number;
 };
 
-/** The line of the purchase form. */
 export type LineDraft = {
   key: string;
   stockItemId: string | null;

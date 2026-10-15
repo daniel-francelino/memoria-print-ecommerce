@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Eye, Info } from "lucide-react";
 import { useState } from "react";
-
 import { ImagePickField } from "@/components/cms/media/image-pick-field";
 import { MediaThumb } from "@/components/shared/media/media-thumb";
 import { Skeleton } from "@/components/shared/ui/skeleton";
@@ -15,7 +14,6 @@ import {
   TooltipTrigger,
 } from "@/components/shared/ui/tooltip";
 
-/** How the result might look in a search engine, per language (falls back to Portuguese). */
 export function SearchPreview({
   seo,
   siteUrl,
@@ -25,10 +23,8 @@ export function SearchPreview({
 }: {
   seo: { title: Translatable; description: Translatable };
   siteUrl: string;
-  /** Address of the page, shown after the site (the home has none). */
   path?: string;
   sticky?: boolean;
-  /** The share picture: shown as the card a social network or messenger would build. */
   image?: { versionId: string } | null | undefined;
 }) {
   const picture = useQuery({
@@ -110,7 +106,6 @@ export function SearchPreview({
   );
 }
 
-/** The share picture (Open Graph) of the site or of a page, with its thumbnail. */
 export function OgImageField({
   value,
   onChange,

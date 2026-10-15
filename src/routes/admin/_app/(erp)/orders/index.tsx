@@ -2,7 +2,6 @@ import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-quer
 import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import { Ban, Check, ClipboardList } from "lucide-react";
 import { useState } from "react";
-
 import { DataTable } from "@/components/shared/admin/data-table";
 import { ListHeaderActions } from "@/components/shared/admin/list-header-actions";
 import { ListToolbar } from "@/components/shared/admin/list-content";
@@ -42,7 +41,6 @@ export const Route = createFileRoute("/admin/_app/(erp)/orders/")({
   head: adminHead("Encomendas"),
   beforeLoad: ({ context }) => requireAction(context, "orders.view"),
   loader: () => listAssignees(),
-  // Situation the dashboard narrowed the list to.
   validateSearch: (search: Record<string, unknown>): { focus?: OrderFocus | undefined } => {
     const parsed = orderFocusSchema.safeParse(search["focus"]);
     return parsed.success ? { focus: parsed.data } : {};
@@ -100,7 +98,6 @@ function OrdersPage() {
   });
   const table = listTableProps({ query, list, pageSize: ORDER_PAGE_SIZE });
 
-  // Confirm (drafts) and cancel (anything still open), for who may change the state of an order.
   const [confirming, setConfirming] = useState<OrderRef | null>(null);
   const [cancelling, setCancelling] = useState<OrderRef | null>(null);
   const canConfirm = can(auth, "orders.change_status");

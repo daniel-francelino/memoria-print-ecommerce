@@ -1,12 +1,7 @@
 import type { Caller } from "@/lib/shared/auth/server-guards";
 import { mediaServerStorage } from "@/lib/shared/storage/server";
+import { logError } from "@/lib/shared/logger";
 
-/**
- * Removes the reference files of a cancelled order from the bucket and then drops their rows, so
- * nothing is left behind. The rows go only after the objects: if the storage fails, they stay (with
- * their keys) and the next attempt picks them up. Never throws: the cancellation already happened.
- * Returns whether everything was cleaned.
- */
 export const purgeOrderFiles = async (caller: Caller, orderId: string): Promise<boolean> => {
   try {
     const { data: order } = await caller.supabase
@@ -14,7 +9,6 @@ export const purgeOrderFiles = async (caller: Caller, orderId: string): Promise<
       .select("status")
       .eq("id", orderId)
       .maybeSingle();
-    // A cancellation with deliveries already made ends as "completed": its files stay.
     if (order?.["status"] !== "cancelled") return true;
 
     const [files, sessions] = await Promise.all([
@@ -42,7 +36,7 @@ export const purgeOrderFiles = async (caller: Caller, orderId: string): Promise<
     const { error } = await caller.supabase.rpc("purge_order_files", { p_order: orderId });
     return !error;
   } catch (error) {
-    console.error("[order-files] purge failed:", error);
+    logError("[order-files] purge failed:", error);
     return false;
   }
 };

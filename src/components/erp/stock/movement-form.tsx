@@ -3,7 +3,6 @@ import { useRouter } from "@tanstack/react-router";
 import { ArrowLeftRight } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
-
 import { FormError } from "@/components/shared/admin/auth-shell";
 import { SelectField, TextField } from "@/components/shared/admin/form-fields";
 import { Button } from "@/components/shared/ui/button";
@@ -30,7 +29,6 @@ const parse = (text: string) => {
   return cleaned === "" ? Number.NaN : Number(cleaned);
 };
 
-/** Register an entry, an exit or a count, with the resulting balance shown before saving. */
 export function MovementForm({
   item,
   onRefreshingChange,
@@ -38,11 +36,8 @@ export function MovementForm({
   onSaved,
 }: {
   item: StockItem;
-  /** Inside a dialog: no card and no heading (the dialog has its own). */
   embedded?: boolean;
-  /** Runs after the movement is saved and the lists reloaded (the dialog closes here). */
   onSaved?: () => void;
-  /** True while the movement is saved and the page data reloads: the cards show skeletons meanwhile. */
   onRefreshingChange?: (refreshing: boolean) => void;
 }) {
   const router = useRouter();
@@ -52,7 +47,6 @@ export function MovementForm({
   const [kind, setKind] = useState<RegisterableMovementKind>(MovementKind.Entry);
   const [quantity, setQuantity] = useState("");
   const [reason, setReason] = useState("");
-  // One key per attempt: a retry after a network error never creates a second movement.
   const attempt = useRef(crypto.randomUUID());
 
   const refreshing = form.busy || reloading;

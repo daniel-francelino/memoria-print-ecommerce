@@ -1,6 +1,5 @@
 import type { ComponentProps } from "react";
 import type { LucideIcon } from "lucide-react";
-
 import { Button } from "@/components/shared/ui/button";
 import {
   Tooltip,
@@ -10,7 +9,6 @@ import {
 } from "@/components/shared/ui/tooltip";
 import { cn } from "@/lib/shared/utils";
 
-/** Icon-only button whose label shows in a tooltip and is read out as its accessible name. */
 export function IconButton({
   label,
   icon: Icon,
@@ -25,9 +23,7 @@ export function IconButton({
   icon: LucideIcon;
   onClick: () => void;
   disabled?: boolean | undefined;
-  /** Why the action is not available: the button shows disabled and the tooltip says why. */
   disabledReason?: string | undefined;
-  /** Tints the icon with the destructive colour (delete, remove). */
   destructive?: boolean;
   variant?: ComponentProps<typeof Button>["variant"];
   delayDuration?: number;
@@ -51,7 +47,6 @@ export function IconButton({
       <Tooltip>
         <TooltipTrigger asChild>
           {disabledReason ? (
-            // A disabled button gets no hover or focus, so the span carries the tooltip.
             <span tabIndex={0} className="inline-flex rounded-md">
               {button}
             </span>

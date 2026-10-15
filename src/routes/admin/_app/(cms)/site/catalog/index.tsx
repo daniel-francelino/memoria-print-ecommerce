@@ -4,7 +4,6 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { EyeOff, Globe, Layers, Package, Pencil, Search, SearchX, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-
 import { EmptyState } from "@/components/shared/admin/empty-state";
 import { SelectField } from "@/components/shared/admin/form-fields";
 import { PageHeader } from "@/components/shared/admin/page-header";
@@ -287,7 +286,6 @@ function ProductsTab({ collections }: { collections: ShowcaseCollection[] }) {
   const page = search.page ?? 1;
   const state = search.state ?? "all";
 
-  // A new search (or filter) always starts on page 1.
   const setFilters = (patch: Partial<Search>) =>
     void navigate({
       search: (current) => ({ ...current, ...patch, tab: "products", page: undefined }),
@@ -296,7 +294,6 @@ function ProductsTab({ collections }: { collections: ShowcaseCollection[] }) {
 
   useEffect(() => {
     if ((search.q ?? "") !== debounced) setFilters({ q: debounced || undefined });
-    // Only the debounced text drives the URL.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debounced]);
 
@@ -320,7 +317,6 @@ function ProductsTab({ collections }: { collections: ShowcaseCollection[] }) {
   const selection = useIdSelection();
   const { busy: marking, run } = useServerAction();
   const rowIds = data?.ok ? data.rows.map((row) => row.id) : [];
-  // A selection belongs to the list it was made on: a new search, filter or page starts over.
   useEffect(() => {
     selection.clear();
     // eslint-disable-next-line react-hooks/exhaustive-deps

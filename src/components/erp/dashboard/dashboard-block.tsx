@@ -8,14 +8,12 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
-
 import { Button } from "@/components/shared/ui/button";
 import { Skeleton } from "@/components/shared/ui/skeleton";
 import { cn } from "@/lib/shared/utils";
 import { LOCALE } from "@/lib/shared/format";
 import { SectionCard } from "@/components/shared/admin/section-card";
 
-/** A section of the dashboard: heading, optional side action and its content. */
 export function DashboardBlock({
   id,
   title,
@@ -50,7 +48,6 @@ const blockIcons: Record<string, LucideIcon> = {
   "dash-week": CalendarDays,
 };
 
-/** Keeps the height of a block while its data arrives. */
 export function BlockSkeleton({
   rows = 2,
   height = "h-20",
@@ -58,7 +55,6 @@ export function BlockSkeleton({
 }: {
   rows?: number;
   height?: string;
-  /** One column (lists and blocks that live in a half-width column) instead of a grid of cards. */
   stack?: boolean;
 }) {
   return (
@@ -75,7 +71,6 @@ export function BlockSkeleton({
   );
 }
 
-/** Nothing to show yet: a centred icon with a short text, in a box tall enough not to look broken. */
 export function BlockEmpty({
   icon: Icon,
   children,
@@ -85,7 +80,6 @@ export function BlockEmpty({
   icon: LucideIcon;
   children: ReactNode;
   className?: string;
-  /** Own border and background; turn off when the empty message sits inside another card. */
   framed?: boolean;
 }) {
   return (
@@ -104,7 +98,6 @@ export function BlockEmpty({
   );
 }
 
-/** A block that failed, with a way to try again; the rest of the page keeps working. */
 export function BlockError({
   message,
   onRetry,
@@ -129,13 +122,11 @@ export function BlockError({
   );
 }
 
-/** Every dashboard query refreshes when the tab is focused again and once a minute. */
 export const LIVE = { refetchInterval: 60_000, refetchOnWindowFocus: true } as const;
 
 export const plural = (count: number, one: string, many: string) =>
   `${count} ${count === 1 ? one : many}`;
 
-/** Time of a query as "14:32" (Lisbon), for "Atualizado às". */
 export const clockTime = (iso: string) =>
   iso
     ? new Intl.DateTimeFormat(LOCALE, {

@@ -27,16 +27,12 @@ export function PrintCard({
   ctaLabel: string;
   rotateClass?: string;
   delay?: number;
-  /** Lets people click the artwork to see it larger (used on /catalog). */
   enableLightbox?: boolean;
-  /** Required when enableLightbox is true. */
   closeLabel?: string;
 }) {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const alt = print.alt[language];
 
-  // Just the print itself, at its own natural aspect ratio (print.format) —
-  // no frame treatment.
   const art = (
     <motion.div
       variants={liftVariants}
@@ -61,9 +57,6 @@ export function PrintCard({
     </motion.div>
   );
 
-  // The static tilt (rotateClass) lives on this plain wrapper — never on a
-  // motion-animated element, since Motion's inline transform would silently
-  // override a Tailwind `rotate-*` class on the same node.
   return (
     <div className={rotateClass}>
       <FadeIn delay={delay}>

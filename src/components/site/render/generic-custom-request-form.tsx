@@ -77,11 +77,6 @@ const FORM_TEXTS: Record<
 const fieldClass =
   "w-full rounded-xl border border-borda bg-areia-clara px-4 py-3 text-base text-tinta placeholder:text-tinta-suave/70 focus-visible:border-terracota focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracota/30 disabled:opacity-60";
 
-/**
- * The custom print request form: what the visitor writes goes to Site › Pedidos de personalizado.
- * Checked here with the same rules the server applies; the hidden «website» field is for robots.
- * Inside the backoffice (the page preview) it draws the form but does not send.
- */
 export function CustomRequestForm({ t }: { t: Localized }) {
   const { language } = useRender();
   const texts = FORM_TEXTS[language];
@@ -207,7 +202,6 @@ export function CustomRequestForm({ t }: { t: Localized }) {
                 <p className="text-xs text-tinta-suave">{texts.messageHint}</p>
               )}
             </div>
-            {/* Robots fill every field; people never see this one. */}
             <input
               type="text"
               name="website"

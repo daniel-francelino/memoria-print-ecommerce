@@ -1,6 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-
 import { FormError } from "@/components/shared/admin/auth-shell";
 import { Button } from "@/components/shared/ui/button";
 import { Input } from "@/components/shared/ui/input";
@@ -16,7 +15,6 @@ import { SectionCard } from "@/components/shared/admin/section-card";
 
 type Draft = { enabled: boolean; leadDays: string };
 
-/** «Avisos» section of the profile: turn kinds on/off and adjust lead times. */
 export function NotificationPreferences() {
   const queryClient = useQueryClient();
   const { data } = useQuery({

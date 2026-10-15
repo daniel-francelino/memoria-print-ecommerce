@@ -1,5 +1,4 @@
 import { Link } from "@tanstack/react-router";
-
 import type { DataTableColumn } from "@/components/shared/admin/data-table";
 import { RecordCell } from "@/components/shared/admin/record-cell";
 import { CollectionStatusBadge } from "@/components/erp/catalog/collection-status-badge";
@@ -22,13 +21,11 @@ export const collectionTabs: { value: CollectionTab; label: string }[] = [
 const plural = (count: number, one: string, many: string) =>
   count === 1 ? `1 ${one}` : `${count} ${many}`;
 
-/** Why a collection cannot be deleted (it still has products), or `null` when it can. */
 export const collectionDeleteBlock = (collection: Pick<Collection, "productCount">) =>
   collection.productCount
     ? `Esta coleção tem ${plural(collection.productCount, "produto associado", "produtos associados")}. Arquive-a em vez de excluindo.`
     : null;
 
-/** Columns of the collections table; `thumbs` maps a collection id to its cover thumbnail. */
 export const collectionColumns = (
   thumbs: Record<string, string>,
 ): DataTableColumn<Collection>[] => [

@@ -1,10 +1,6 @@
 import type { z } from "zod";
+import { attempt } from "@/lib/shared/attempt";
 
-/**
- * Browser storage is only a convenience (private windows, blocked storage, old or hand-edited
- * values): what is read is checked against a schema and the `fallback` is used when there is
- * nothing, it is not valid, or storage is unavailable. Never throws.
- */
 export function readStored<T>(
   key: string,
   schema: z.ZodType<T>,
@@ -22,13 +18,10 @@ export function readStored<T>(
   }
 }
 
-/** Saves a value in the browser storage (as JSON); `null` removes it. Never throws. */
 export function writeStored(key: string, value: unknown, storage: "local" | "session" = "local") {
-  try {
+  attempt(() => {
     const area = storage === "local" ? window.localStorage : window.sessionStorage;
     if (value === null) area.removeItem(key);
     else area.setItem(key, JSON.stringify(value));
-  } catch {
-    /* storage unavailable */
-  }
+  });
 }

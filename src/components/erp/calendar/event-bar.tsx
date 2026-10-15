@@ -1,10 +1,8 @@
 import { CircleAlert } from "lucide-react";
-
 import { eventKinds } from "@/components/erp/calendar/event-kinds";
 import { Badge } from "@/components/shared/ui/badge";
 import { eventStatusLabels, type CalendarEvent, EventStatus } from "@/lib/erp/calendar/types";
 
-/** The accessible description of an event: what, when, and its state. */
 export const eventLabel = (event: CalendarEvent) =>
   [
     eventKinds[event.kind].label,
@@ -18,7 +16,6 @@ export const eventLabel = (event: CalendarEvent) =>
 const finishedOf = (event: CalendarEvent) =>
   event.status === EventStatus.Done || event.status === EventStatus.Cancelled;
 
-/** Filled in the colour of its kind; "to be confirmed" ones are outlined and dashed instead. */
 const barLook = (event: CalendarEvent) => {
   const kind = eventKinds[event.kind];
   return event.status === EventStatus.Tentative
@@ -26,10 +23,6 @@ const barLook = (event: CalendarEvent) => {
     : kind.solid;
 };
 
-/**
- * A bar across one or more days (an event without a time, or one that lasts days), like the
- * all-day events of Google Calendar. The sides stay square where it goes on to another week.
- */
 export function EventBar({
   event,
   onOpen,
@@ -63,7 +56,6 @@ export function EventBar({
   );
 }
 
-/** A timed event of a month cell: the colour as a dot, then the time and the title. */
 export function EventDot({
   event,
   onOpen,
@@ -98,7 +90,6 @@ export function EventDot({
   );
 }
 
-/** An event as a full-width row (lists and the "more" popover): kind, time, title, details, state. */
 export function EventRow({
   event,
   onOpen,

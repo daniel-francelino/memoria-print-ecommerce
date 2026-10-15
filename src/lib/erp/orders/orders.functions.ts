@@ -1,6 +1,5 @@
 import type { Offer } from "@/lib/erp/catalog/types";
 import { createServerFn } from "@tanstack/react-start";
-
 import { focusIds } from "@/lib/erp/dashboard/focus";
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import { purgeOrderFiles } from "@/lib/erp/orders/attachments-purge";
@@ -14,7 +13,6 @@ import {
   type Result,
   parseOutput,
 } from "@/lib/shared/server-utils";
-
 import {
   addTaskSchema,
   advanceItemSchema,
@@ -151,7 +149,6 @@ export const listOrders = createServerFn({ method: "GET" })
 
     const search = cleanSearch(data.search);
     if (search) {
-      // By number, or by the name of the customer.
       const { data: customers } = await caller.supabase
         .from("customers")
         .select("id")
@@ -331,7 +328,6 @@ export const listAssignees = createServerFn({ method: "GET" }).handler(
   },
 );
 
-/** Active variations to put on an order, with the reference price and the stock available. */
 export const searchOrderVariants = createServerFn({ method: "GET" })
   .validator(searchVariantsSchema)
   .handler(async ({ data }): Promise<Result<{ variants: VariantChoice[] }>> => {
@@ -358,7 +354,6 @@ export const searchOrderVariants = createServerFn({ method: "GET" })
     };
   });
 
-/** One page of the order catalog (every active variation), filtered and sorted by the database. */
 export const searchOrderCatalog = createServerFn({ method: "GET" })
   .validator(searchSaleVariantsSchema)
   .handler(async ({ data }): Promise<Result<Page<SaleCatalogVariant>>> => {
@@ -387,7 +382,6 @@ export const searchOrderCatalog = createServerFn({ method: "GET" })
     };
   });
 
-/** What the filters of the order catalog can offer for the current search. */
 export const getOrderCatalogFacets = createServerFn({ method: "GET" })
   .validator(saleCatalogFacetsSchema)
   .handler(async ({ data }): Promise<Result<{ facets: SaleCatalogFacets }>> => {
@@ -483,7 +477,6 @@ export const cancelOrder = createServerFn({ method: "POST" })
       p_version: data.version ?? null,
     });
     if (error) return fail(error, "Não foi possível cancelar a encomenda.");
-    // Reference files of a cancelled order are not kept: remove them from the bucket.
     await purgeOrderFiles(caller, data.id);
     return { ok: true };
   });

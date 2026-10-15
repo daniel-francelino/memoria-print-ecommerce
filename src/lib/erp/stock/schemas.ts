@@ -1,5 +1,4 @@
 import { z } from "zod";
-
 import { ALL } from "@/lib/shared/enums";
 import { sortParams } from "@/lib/shared/list-sort";
 import {
@@ -45,7 +44,6 @@ export const createItemSchema = z
     kind: z.enum([StockKind.Packaging, StockKind.Material]),
     unit,
     minQuantity: quantity("a quantidade mínima"),
-    /** Whether quantities are counted (the stock balance and the low-stock alert). */
     trackQuantity: z.boolean(),
   })
   .refine((v) => !isWholeUnit(v.unit) || Number.isInteger(v.minQuantity), {
@@ -75,7 +73,6 @@ export const movementSchema = z.object({
   quantity: quantity("a quantidade"),
   reason: z.string().trim().min(1, "Indique o motivo.").max(300, "Use no máximo 300 caracteres."),
   occurredAt: z.string().trim().optional(),
-  /** One key per attempt: repeating the request never creates a second movement. */
   idempotencyKey: z.string().min(8).max(80),
 });
 

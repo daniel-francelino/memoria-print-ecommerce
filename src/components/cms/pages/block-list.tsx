@@ -50,7 +50,6 @@ import { CompactBlock } from "@/components/cms/pages/compact-block";
 
 const verticalOnly: Modifier = ({ transform }) => ({ ...transform, x: 0 });
 
-/** Whether the screen is wide enough for the block list to float over the content (lg). */
 function useIsLarge() {
   const [large, setLarge] = useState(false);
   useEffect(() => {
@@ -63,7 +62,6 @@ function useIsLarge() {
   return large;
 }
 
-/** The blocks of the page: pick one to edit, hide, reorder, duplicate, share, remove, or add. */
 export function BlockList({
   pageId,
   pageTitle,
@@ -83,7 +81,6 @@ export function BlockList({
   selectedId: string | null;
   incomplete: Set<string>;
   can: { edit: boolean; structure: boolean };
-  /** Wide screens: the list floats over the content; closed it is a thin strip of icons. */
   panel: { open: boolean; onOpenChange: (open: boolean) => void };
   onSelect: (block: PlacedBlock) => void;
   onSelectNew: (id: string) => void;
@@ -99,7 +96,6 @@ export function BlockList({
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
-  // The order shown while a drag is being saved.
   const [order, setOrder] = useState<string[] | null>(null);
   const { busy, run } = useServerAction();
   const [adding, setAdding] = useState(false);
@@ -112,7 +108,6 @@ export function BlockList({
   const ids = shown.map((block) => block.id);
   const refresh = () => router.invalidate();
 
-  // Floating over the content: a click outside or Escape puts it away.
   useEffect(() => {
     if (!floating) return;
     const onPointerDown = (event: PointerEvent) => {

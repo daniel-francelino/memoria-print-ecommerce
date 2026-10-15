@@ -2,7 +2,6 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, notFound, useRouter } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { z } from "zod";
-
 import { TextField } from "@/components/shared/admin/form-fields";
 import { WhyDisabled } from "@/components/shared/admin/why-disabled";
 import { PageHeader } from "@/components/shared/admin/page-header";
@@ -141,7 +140,6 @@ function LayoutForm({
       }),
   });
 
-  // The preview: the home page wearing this layout, with what is on the screen.
   const model = useQuery({
     queryKey: ["site-render-model", homeId ?? "", layout.version],
     queryFn: () => getRenderModel({ data: { pageId: homeId ?? "" } }),
@@ -236,10 +234,6 @@ function LayoutForm({
   );
 }
 
-/**
- * «Padrão do site» switch: the header or footer that pages without their own choice use. There is
- * always one per region, so it is turned on here and moves away when another one is chosen.
- */
 function DefaultLayoutSwitch({ layout, canEdit }: { layout: SiteLayout; canEdit: boolean }) {
   const router = useRouter();
   const { busy, run } = useServerAction();

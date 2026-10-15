@@ -1,6 +1,5 @@
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
-
 import { InfoTip } from "@/components/shared/admin/info-tip";
 import { Skeleton } from "@/components/shared/ui/skeleton";
 import { formatMoney, formatNumber } from "@/lib/shared/format";
@@ -9,10 +8,6 @@ import { SectionCard } from "@/components/shared/admin/section-card";
 export const percent = (value: number | null) =>
   value === null ? "—" : `${formatNumber(value, 1)}%`;
 
-/**
- * One indicator: icon, label, value and note. The definition sits in an info tooltip beside the label
- * (hover, focus or tap), so the card stays short without hiding what the number means.
- */
 export function Kpi({
   label,
   value,
@@ -26,7 +21,6 @@ export function Kpi({
   definition: string;
   note?: ReactNode;
   delta?: ReactNode;
-  /** Icon before the label. */
   icon?: LucideIcon;
 }) {
   return (
@@ -45,7 +39,6 @@ export function Kpi({
   );
 }
 
-/** Change against the previous period; no percentage when there is nothing to compare with. */
 export function Delta({ current, previous }: { current: number; previous: number | null }) {
   if (previous === null) return null;
   if (previous === 0) return <span>Sem base de comparação</span>;
@@ -59,7 +52,6 @@ export function Delta({ current, previous }: { current: number; previous: number
   );
 }
 
-/** A line that offers the long explanation of a report in a tooltip instead of a paragraph. */
 export function TabHint({ children }: { children: ReactNode }) {
   return (
     <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -69,7 +61,6 @@ export function TabHint({ children }: { children: ReactNode }) {
   );
 }
 
-/** Placeholder with the shape of a row of indicators. */
 export function KpiGridSkeleton({ count = 4 }: { count?: number }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -80,7 +71,6 @@ export function KpiGridSkeleton({ count = 4 }: { count?: number }) {
   );
 }
 
-/** Placeholder with the shape of a bar chart. */
 export function ChartSkeleton() {
   return (
     <div className="space-y-3" role="status" aria-busy="true" aria-label="Carregando o gráfico">
@@ -90,7 +80,6 @@ export function ChartSkeleton() {
   );
 }
 
-/** Placeholder with the shape of a report table. */
 export function TableSkeleton({ rows = 5 }: { rows?: number }) {
   return (
     <SectionCard
@@ -109,7 +98,6 @@ export function TableSkeleton({ rows = 5 }: { rows?: number }) {
   );
 }
 
-/** Placeholder for a whole report: sections with a title, indicators and a chart. */
 export function ReportSkeleton() {
   return (
     <div className="space-y-8" role="status" aria-busy="true" aria-label="Calculando o relatório">

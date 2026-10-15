@@ -1,21 +1,8 @@
 import { AwsClient } from "aws4fetch";
-
 import type { Caller } from "@/lib/shared/auth/server-guards";
-
 import { readR2Config, wantsR2 } from "./r2-storage";
 import type { StorageResult } from "./types";
 
-/**
- * The public space of the site (docs/cms-site.md, section 9.1): where the web copies of published
- * images live, readable by anyone, apart from the private `media` bucket. Only the server writes
- * here, and only copies the CMS decided to publish. Files are named by their content, so they never
- * change and can be cached for a year.
- *
- *   - Supabase Storage: the public bucket `site-media` (created by the migration), written with the
- *     caller's session (the bucket's policies require `media.publish`).
- *   - Cloudflare R2: a bucket of its own (`R2_PUBLIC_BUCKET`, same account and token as the private
- *     one) served from a custom domain (`SITE_MEDIA_BASE_URL`, e.g. https://media.memoriaprint.pt).
- */
 export interface PublicStorage {
   put(key: string, body: Blob, contentType: string): Promise<StorageResult>;
   remove(keys: string[]): Promise<StorageResult>;
@@ -108,6 +95,5 @@ const supabasePublicStorage = (caller: Caller): PublicStorage => {
   };
 };
 
-/** The public space for the configured provider, or a message saying what is missing. */
 export const sitePublicStorage = (caller: Caller): PublicStorage | string =>
   wantsR2() ? r2PublicStorage() : supabasePublicStorage(caller);

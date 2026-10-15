@@ -1,5 +1,4 @@
 import { Download, Eye, FolderInput, Folders, Link2, MoreHorizontal, Trash2 } from "lucide-react";
-
 import { Button } from "@/components/shared/ui/button";
 import {
   DropdownMenu,
@@ -9,10 +8,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/shared/ui/dropdown-menu";
 
-/**
- * The actions of one file, in the corner of its card. Pass only the handlers the user may use:
- * an action without a handler is left out.
- */
 export function MediaAssetMenu({
   title,
   onDetails,

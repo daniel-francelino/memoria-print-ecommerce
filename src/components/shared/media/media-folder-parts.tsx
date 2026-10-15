@@ -1,14 +1,11 @@
 import { ChevronRight, Folder } from "lucide-react";
 import type { ReactNode } from "react";
-
 import { Skeleton } from "@/components/shared/ui/skeleton";
 import type { MediaFolder } from "@/lib/shared/media/types";
 import { cn } from "@/lib/shared/utils";
-
 import { FolderDropZone } from "./media-dnd";
 import { SharedBadge } from "./shared-badge";
 
-/** A folder of the library as a card: icon, name and how many images it holds. */
 export function FolderTile({
   folder,
   onOpen,
@@ -16,7 +13,6 @@ export function FolderTile({
 }: {
   folder: MediaFolder;
   onOpen: () => void;
-  /** The folder is visible through an active share link. */
   shared?: { expiresAt: string | null } | undefined;
 }) {
   return (
@@ -40,10 +36,6 @@ export function FolderTile({
 const crumb =
   "rounded px-1 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
-/**
- * Breadcrumb of the open folder, root first. While searching it says the search is global.
- * With `droppable`, each crumb accepts images dragged onto it (needs a `DndContext` above).
- */
 export function FolderTrail({
   trail,
   searching,
@@ -54,7 +46,6 @@ export function FolderTrail({
   trail: MediaFolder[];
   searching: boolean;
   isLoading?: boolean;
-  /** `undefined` opens the root of the library. */
   onOpen: (folderId: string | undefined) => void;
   droppable?: boolean;
 }) {

@@ -1,22 +1,15 @@
 import { ChevronRight, Folder, FolderInput } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-
 import { Alert, AlertDescription } from "@/components/shared/ui/alert";
 import { Button } from "@/components/shared/ui/button";
 import { Checkbox } from "@/components/shared/ui/checkbox";
-
 import { useMediaFolders } from "@/hooks/shared/media/use-media-folders";
 import { useShareTargets } from "@/hooks/shared/media/use-share-targets";
 import { moveMedia } from "@/lib/shared/media/media.functions";
-
 import { FolderTrail } from "./media-folder-parts";
 import { FormDialog } from "@/components/shared/admin/form-dialog";
 
-/**
- * Chooses where the selected files go. Navigate into folders (they can be nested) and confirm
- * to move the files into the folder you are looking at.
- */
 export function MoveMediaDialog({
   open,
   onOpenChange,
@@ -27,7 +20,6 @@ export function MoveMediaDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   assetIds: string[];
-  /** The folder the files are in now (moving there would do nothing). */
   currentId: string | null;
   onDone: () => void | Promise<void>;
 }) {
@@ -38,11 +30,9 @@ export function MoveMediaDialog({
   const { folderExposure } = useShareTargets(open);
   const exposure = folderExposure(folders, target);
 
-  // Start at the root of the library every time the dialog opens.
   useEffect(() => {
     if (open) setTarget(null);
   }, [open]);
-  // Opening another folder asks again: each one may or may not be shared.
   useEffect(() => setAcknowledged(false), [target]);
 
   const same = target === currentId;

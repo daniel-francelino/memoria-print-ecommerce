@@ -1,5 +1,4 @@
 import { createServerFn } from "@tanstack/react-start";
-
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import { ALL } from "@/lib/shared/enums";
 import {
@@ -12,7 +11,6 @@ import {
   type Page,
   type Result,
 } from "@/lib/shared/server-utils";
-
 import {
   createItemSchema,
   itemIdSchema,
@@ -98,7 +96,6 @@ export const listStock = createServerFn({ method: "GET" })
     };
   });
 
-/** Every collection, for the stock list filter. */
 export const listStockCollections = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ collections: { id: string; name: string }[] }>> => {
     const caller = await requireActionServer("stock.view");
@@ -180,7 +177,6 @@ export const listMovements = createServerFn({ method: "GET" })
     const { data: rows, count, error } = await query;
     if (error) return fail(error, "Não foi possível carregar o histórico.");
 
-    // Which of these movements were already reversed (by any movement, on any page).
     const ids = rows.map((row) => row.id);
     const reversed = new Set<string>();
     if (ids.length > 0) {
@@ -295,7 +291,6 @@ export const setStockItemStatus = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-/** Only items that never had movements or reservations can be deleted. */
 export const deleteStockItem = createServerFn({ method: "POST" })
   .validator(itemIdSchema)
   .handler(async ({ data }): Promise<Result> => {
@@ -320,7 +315,6 @@ export const deleteStockItem = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-/** Entry, exit or count. The database locks the item, so two exits cannot take the last unit. */
 export const registerMovement = createServerFn({ method: "POST" })
   .validator(movementSchema)
   .handler(async ({ data }): Promise<Result<{ id: string }>> => {

@@ -13,7 +13,6 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-
 import { EmptyState } from "@/components/shared/admin/empty-state";
 import { ListFilters } from "@/components/shared/admin/list-filters";
 import { PageHeader } from "@/components/shared/admin/page-header";
@@ -71,7 +70,6 @@ export const Route = createFileRoute("/admin/_app/(erp)/stock/$stockItemId")({
 function StockItemPage() {
   const { item: result, reservations } = Route.useLoaderData();
   const auth = useAuth();
-  // True while a movement is being saved and the numbers reload.
   const [refreshing, setRefreshing] = useState(false);
 
   if (!result.ok) {
@@ -143,7 +141,6 @@ function ItemHeaderActions({ item }: { item: StockItem }) {
   );
 }
 
-/** The four balances. While a movement is saved they show skeletons with the same height, so nothing jumps. */
 function Summary({ item, loading }: { item: StockItem; loading: boolean }) {
   const cells = [
     { label: "Físico", value: item.physical, icon: Boxes },
@@ -151,7 +148,6 @@ function Summary({ item, loading }: { item: StockItem; loading: boolean }) {
     { label: "Disponível", value: item.available, icon: PackageCheck },
     { label: "Mínimo", value: item.minQuantity, icon: ArrowDownToLine },
   ];
-  // Any other change that reloads the item (editing the minimum, inactivating it) also shows the skeletons.
   const reloading = useRouterState({ select: (state) => state.isLoading });
   if (loading || reloading) {
     return (
@@ -186,10 +182,6 @@ function Summary({ item, loading }: { item: StockItem; loading: boolean }) {
   );
 }
 
-/**
- * Name, unit and minimum of the item, with its reference cost, in one card. The unit is locked after
- * the first movement. An item without counting explains, in a tooltip, how to ask for a restock.
- */
 function ItemDataSection({
   item,
   readOnly,
@@ -200,7 +192,6 @@ function ItemDataSection({
   showCost: boolean;
 }) {
   const hasMovements = useStockHasMovements(item.id);
-  // Finished products show the image of their variation (it is edited there, never here).
   const thumbs = useVariantThumbs(item.variantId ? [item.variantId] : []);
   const thumb = item.variantId ? (thumbs[item.variantId] ?? null) : null;
   return (

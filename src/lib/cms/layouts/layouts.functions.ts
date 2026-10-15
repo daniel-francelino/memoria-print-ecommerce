@@ -1,8 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
-
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import { invalid, notFound, denied, fail, type Result } from "@/lib/shared/server-utils";
-
 import { blockSchema, componentDef, emptyBlock } from "@/lib/shared/content/blocks";
 import { loadStructure } from "@/lib/cms/pages/pages.functions";
 import { createLayoutSchema, layoutIdSchema, saveLayoutSchema } from "@/lib/shared/content/schemas";
@@ -50,7 +48,6 @@ export const createSiteLayout = createServerFn({ method: "POST" })
     return { ok: true, id };
   });
 
-/** Saves a layout after checking its content against the fields of its component. */
 export const saveSiteLayout = createServerFn({ method: "POST" })
   .validator(saveLayoutSchema)
   .handler(async ({ data }): Promise<Result<{ version: number }>> => {

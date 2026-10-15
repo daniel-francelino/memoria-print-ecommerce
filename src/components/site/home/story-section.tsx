@@ -7,7 +7,6 @@ export function StorySection({
   images,
 }: {
   t: HomeTranslation["story"];
-  /** Pictures chosen in the CMS; a missing one is left out. */
   images: { then: string | null; now: string | null };
 }) {
   return (

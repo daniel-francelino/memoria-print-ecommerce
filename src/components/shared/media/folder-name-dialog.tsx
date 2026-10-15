@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Folder, Save } from "lucide-react";
 import { toast } from "sonner";
-
 import { Input } from "@/components/shared/ui/input";
 import { Label } from "@/components/shared/ui/label";
 import { createMediaFolder, renameMediaFolder } from "@/lib/shared/media/media.functions";
@@ -10,7 +9,6 @@ import { FormDialog } from "@/components/shared/admin/form-dialog";
 
 export type FolderDialogState = { mode: "create" | "rename"; folder?: MediaFolder } | null;
 
-/** Creates a folder inside `parent` (the open one), or renames an existing folder. */
 export function FolderNameDialog({
   state,
   parent,
@@ -20,7 +18,6 @@ export function FolderNameDialog({
 }: {
   state: FolderDialogState;
   parent: MediaFolder | undefined;
-  /** The parent is visible through a share link that includes subfolders. */
   exposed?: boolean;
   onClose: () => void;
   onDone: () => void | Promise<void>;
@@ -30,7 +27,6 @@ export function FolderNameDialog({
   const [error, setError] = useState<string | null>(null);
   const [seenState, setSeenState] = useState<FolderDialogState>(null);
 
-  // Start from the folder's own name whenever the dialog opens.
   if (state !== seenState) {
     setSeenState(state);
     setName(state?.mode === "rename" ? (state.folder?.name ?? "") : "");

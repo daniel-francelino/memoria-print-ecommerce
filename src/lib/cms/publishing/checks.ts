@@ -1,5 +1,4 @@
 import { LANGUAGE_LABELS } from "@/lib/shared/language";
-
 import {
   COMPONENTS,
   blockLinks,
@@ -31,7 +30,6 @@ import {
 
 const lower = (text: string) => text.toLocaleLowerCase("pt-PT");
 
-/** Off-tone words found in a text (whole words, case-insensitive). */
 export const offToneWords = (text: string) => {
   const words = new Set(lower(text).split(/[^\p{L}]+/u));
   return OFF_TONE_WORDS.filter((word) => words.has(word));
@@ -43,14 +41,9 @@ const missing = (value: Translatable, languages: Language[]) =>
 const languageList = (languages: Language[]) =>
   languages.map((lang) => LANGUAGE_LABELS[lang]).join(", ");
 
-/** Today as `aaaa-mm-dd` in Lisbon, to compare with the announcement dates. */
 const todayInLisbon = () =>
   new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Lisbon" }).format(new Date());
 
-/**
- * Checks the settings before publishing. Errors block the publication (something would be
- * missing or broken on the site); warnings are shown but do not block.
- */
 export function checkSiteSettings(settings: Partial<Record<SettingKey, unknown>>): SiteIssue[] {
   const issues: SiteIssue[] = [];
 
@@ -153,27 +146,18 @@ export function checkSiteSettings(settings: Partial<Record<SettingKey, unknown>>
   return issues;
 }
 
-// Structure: pages, blocks, menus and layouts -------------------------------------------------------------
-
 export type StructureData = {
   pages: SitePage[];
-  /** The blocks of each page (by page id), in order, hidden ones included. */
   blocks: Record<string, PlacedBlock[]>;
   menus: SiteMenu[];
   layouts: SiteLayout[];
   languages: Language[];
-  /** Ids of the collections that are on the site (the target of a «collection» link). */
   collections: Set<string>;
 };
 
-/** Name of a page in messages. */
 export const pageName = (page: SitePage | undefined) =>
   page?.title.pt.trim() || page?.paths.pt || "Página";
 
-/**
- * Why a link would lead nowhere (a page that was deleted or is not on the site, a section that no
- * longer exists, a collection that is off the site), or null when it is fine.
- */
 export function linkProblem(link: unknown, data: StructureData): string | null {
   const parsed = linkSchema.safeParse(link);
   if (!parsed.success) return "o destino ainda não foi escolhido";
@@ -208,12 +192,6 @@ export function linkProblem(link: unknown, data: StructureData): string | null {
 const sortedBlocks = (blocks: PlacedBlock[]) =>
   [...blocks].sort((a, b) => a.sortOrder - b.sortOrder);
 
-/**
- * Checks the pages, their blocks, the menus and the layouts before publishing. Only pages marked
- * for the site are checked; visible blocks need every text in Portuguese and in the other active
- * languages (errors), every link must lead somewhere, and each system page needs the components
- * it cannot work without.
- */
 export function checkStructure(data: StructureData): SiteIssue[] {
   const issues: SiteIssue[] = [];
   const others = data.languages.filter((lang) => lang !== "pt");
@@ -281,7 +259,6 @@ export function checkStructure(data: StructureData): SiteIssue[] {
       }
     }
 
-    // One of each component that only allows one, and no repeated anchors.
     const seen = new Map<string, number>();
     const anchors = new Map<string, number>();
     for (const block of visible) {
@@ -469,12 +446,10 @@ export function checkStructure(data: StructureData): SiteIssue[] {
   return issues;
 }
 
-/** The components a system page cannot work without. */
 function requiredComponents(key: "home" | "catalog") {
   return COMPONENT_LIST.filter((def) => def.requiredOn?.includes(key));
 }
 
 const COMPONENT_LIST = COMPONENTS as readonly BlockDef[];
 
-/** Which change group an issue belongs to (kept for callers that group issues). */
 export const issueGroup = (issue: SiteIssue): ChangeKey => issue.group;

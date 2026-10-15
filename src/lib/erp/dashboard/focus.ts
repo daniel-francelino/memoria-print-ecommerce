@@ -1,10 +1,6 @@
 import { z } from "zod";
-
 import type { ValueOf } from "@/lib/shared/enums";
-/**
- * Situations the dashboard counts and the lists can be narrowed to. The database defines each one once
- * (`dashboard_focus_ids`), so a card's number is always the total of the list it opens.
- */
+
 export const orderFocusSchema = z.enum(["overdue", "blocked", "approval", "stale"]);
 export type OrderFocus = z.infer<typeof orderFocusSchema>;
 
@@ -37,7 +33,6 @@ export const expenseFocusLabels: Record<ExpenseFocus, string> = {
   stale: "Rascunhos parados há mais de 7 dias",
 };
 
-/** Kind understood by `dashboard_focus_ids`. */
 export const FocusKind = {
   OrdersOverdue: "orders_overdue",
   OrdersBlocked: "orders_blocked",
@@ -57,7 +52,6 @@ type Rpc = {
   ) => PromiseLike<{ data: unknown; error: { message: string } | null }>;
 };
 
-/** Ids of the records in a situation; `null` when the database refused the question. */
 export const focusIds = async (supabase: Rpc, kind: FocusKind): Promise<string[] | null> => {
   const { data, error } = await supabase.rpc("dashboard_focus_ids", { p_kind: kind });
   if (error) return null;

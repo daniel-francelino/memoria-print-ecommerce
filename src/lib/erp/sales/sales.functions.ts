@@ -1,5 +1,4 @@
 import { createServerFn } from "@tanstack/react-start";
-
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import {
   notFound,
@@ -11,7 +10,6 @@ import {
   type Result,
   parseOutput,
 } from "@/lib/shared/server-utils";
-
 import {
   createSaleSchema,
   customerSalesSchema,
@@ -122,7 +120,6 @@ export const listSales = createServerFn({ method: "GET" })
     };
   });
 
-/** Purchases of a customer (confirmed sales, with what was returned). */
 export const listCustomerSales = createServerFn({ method: "GET" })
   .validator(customerSalesSchema)
   .handler(async ({ data }): Promise<Result<{ sales: SaleListItem[]; netCents: number }>> => {
@@ -279,7 +276,6 @@ export const searchSaleVariants = createServerFn({ method: "GET" })
     };
   });
 
-/** What the catalog filters can offer for the current search. */
 export const getSaleCatalogFacets = createServerFn({ method: "GET" })
   .validator(saleCatalogFacetsSchema)
   .handler(async ({ data }): Promise<Result<{ facets: SaleCatalogFacets }>> => {

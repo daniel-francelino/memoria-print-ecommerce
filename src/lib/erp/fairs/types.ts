@@ -56,7 +56,6 @@ export type BudgetItem = {
   id: string;
   category: string;
   description: string | null;
-  /** `null` means "still unknown", which is not the same as zero. */
   amountCents: number | null;
 };
 
@@ -109,7 +108,6 @@ export type FairDetail = {
   archived: boolean;
   version: number;
   tasks: FairTask[];
-  /** Only for people with costs.view. */
   budget: BudgetItem[] | null;
   packing: PackingItem[];
   events: FairEventRow[];
@@ -163,6 +161,5 @@ export const eventLabels: Record<string, string> = {
   duplicated: "Criada por duplicação",
 };
 
-/** Difference that must be zero: carried + customer returns = sold + returned + lost + still at the fair. */
 export const packingDifference = (item: PackingItem) =>
   item.carried + item.customerReturns - (item.sold + item.returned + item.lost + item.atFair);

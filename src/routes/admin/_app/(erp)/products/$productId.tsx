@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-
 import { PageHeader } from "@/components/shared/admin/page-header";
 import { ProductStatusBadge } from "@/components/erp/catalog/product-status-badge";
 import { RecordUnavailable } from "@/components/shared/admin/record-unavailable";
@@ -59,9 +58,7 @@ function ProductPage() {
 
   const { product, variantCount } = result;
   const canUpdate = can(auth, "products.update");
-  // Without variants.view we cannot tell whether there are variations: stay on the safe side.
   const hasVariants = variantCount === null || variantCount > 0;
-  // The category and the attributes depend on the variations: only drafts without them can move.
   const categoryLocked = product.status !== ProductStatus.Draft || hasVariants;
   const warnings = [
     product.category && product.category.status !== "active"

@@ -3,10 +3,6 @@ import type { SaleChannel } from "@/hooks/erp/sales/use-sale-channel";
 import type { ChannelOption } from "@/lib/erp/sales/types";
 import { SectionCard } from "@/components/shared/admin/section-card";
 
-/**
- * Where the sale happens. Inside a fair edition only what is on the stand can be sold and the sale
- * is attached to it; otherwise the channel is chosen (with the fair name when it is a fair).
- */
 export function SaleChannelCard({
   channels,
   channel,

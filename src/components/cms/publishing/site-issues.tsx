@@ -1,10 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { CircleAlert, TriangleAlert } from "lucide-react";
-
 import { issueLocation } from "@/lib/cms/common/locations";
 import type { SiteIssue } from "@/lib/shared/content/types";
 
-/** Errors first (they block publishing), then warnings, each with a link to where it is fixed. */
 export function SiteIssues({
   issues,
   onNavigate,

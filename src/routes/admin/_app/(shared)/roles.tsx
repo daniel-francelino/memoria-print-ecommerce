@@ -3,7 +3,6 @@ import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { KeyRound } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-
 import { Field, FormError } from "@/components/shared/admin/auth-shell";
 import { FieldGroup } from "@/components/shared/admin/field-group";
 import { ConfirmDialog } from "@/components/shared/admin/confirm-dialog";
@@ -34,7 +33,6 @@ export const Route = createFileRoute("/admin/_app/(shared)/roles")({
 });
 
 type Draft = {
-  /** `null` while creating a new role. */
   id: string | null;
   name: string;
   description: string;
@@ -73,7 +71,6 @@ function RolesPage() {
   const [dirty, setDirty] = useState(false);
   const confirmDiscard = useUnsavedChanges(dirty);
 
-  /** Switches the record being edited, asking first if there are unsaved changes. */
   const select = async (next: Draft | null, force = false) => {
     if (!force && !(await confirmDiscard())) return;
     setDirty(false);
@@ -219,7 +216,6 @@ function RoleEditor({
     const res = await saveRole({ data: parsed.data });
     setBusy(false);
 
-    // On failure everything the user typed stays as it is.
     if (!res.ok) return setError(res.message);
 
     toast.success(initial.id ? "Perfil salvo." : `Perfil «${parsed.data.name}» criado.`);

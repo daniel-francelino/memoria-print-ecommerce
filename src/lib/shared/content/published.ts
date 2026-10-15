@@ -1,5 +1,4 @@
 import { z } from "zod";
-
 import {
   publishedFairsSchema,
   publishedLayoutsSchema,
@@ -17,24 +16,16 @@ const publishedSchema = z.object({
   publishedAt: z.string(),
   content: z.object({
     settings: z.object(settingSchemas),
-    // Releases made before the showcase existed have none: an empty showcase.
     showcase: publishedShowcaseSchema.default({ collections: [], products: [] }),
-    // Releases made before the dynamic pages (format < 6) fail here: the site then has no release to serve.
     pages: publishedPagesSchema,
     menus: publishedMenusSchema.default([]),
     layouts: publishedLayoutsSchema.default([]),
-    // Public addresses of the images (releases made before phase 4 have none).
     media: publishedMediaSchema.default({}),
-    // Releases made before phase 5 have no redirects.
     redirects: publishedRedirectsSchema.default([]),
     fairs: publishedFairsSchema.default([]),
   }),
 });
 
-/**
- * Checks and reads a release as stored (`{number, publishedAt, content}`). Null when it does not
- * have the expected shape: callers then treat it as «nothing to serve».
- */
 export function parsePublishedSite(data: unknown): PublishedSite | null {
   const parsed = publishedSchema.safeParse(data);
   if (!parsed.success) return null;

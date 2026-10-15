@@ -1,5 +1,4 @@
 import { z } from "zod";
-
 import { sortParams } from "@/lib/shared/list-sort";
 import { saveGallerySchema } from "@/lib/shared/media/schemas";
 import { ActiveStatus, Offer, Supply } from "@/lib/erp/catalog/types";
@@ -24,8 +23,6 @@ const pageParams = {
   search: z.string().trim().max(80).optional(),
   ...sortParams,
 };
-
-// Categories ----------------------------------------------------------------
 
 export const SKU_MAX_LENGTH = 40;
 export const SKU_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{2,39}$/;
@@ -78,7 +75,6 @@ export const saveOptionSchema = optionFormSchema.extend({
   attributeId: id,
 });
 
-/** Whole attribute tree of a category, in display order; `id: null` marks new rows. */
 export const structureAttributesSchema = z
   .array(
     attributeFormSchema.extend({
@@ -96,7 +92,6 @@ export const structureAttributesSchema = z
   )
   .max(6);
 
-/** Category fields plus, when they changed, its attribute tree: one request saves both. */
 export const saveCategorySchema = updateCategorySchema.extend({
   attributes: structureAttributesSchema.optional(),
 });
@@ -117,8 +112,6 @@ export const reorderSchema = z.object({
     .max(100)
     .refine((ids) => new Set(ids).size === ids.length),
 });
-
-// Collections -----------------------------------------------------------------
 
 export const listCollectionsSchema = z.object({
   ...pageParams,
@@ -143,7 +136,6 @@ export const setCollectionStatusSchema = z.object({
   status: z.enum(["draft", "active", "archived"]),
 });
 
-/** Collection fields plus the products to put in / take out, saved in one request. */
 export const saveCollectionSchema = updateCollectionSchema.extend({
   addProductIds: z.array(id).max(100),
   removeProductIds: z.array(id).max(100),
@@ -156,8 +148,6 @@ export const assignProductsSchema = z.object({
 });
 
 export const searchProductsSchema = z.object({ search: z.string().trim().max(80).optional() });
-
-// Products ------------------------------------------------------------------
 
 export const listProductsSchema = z.object({
   ...pageParams,
@@ -174,13 +164,10 @@ export const productFormSchema = z.object({
   offer: z.nativeEnum(Offer),
   description: optionalText(2000),
   customizationNotes: optionalText(1000),
-  /** The orders of this product follow the art approval flow (briefing, creation, approval). */
   requiresArtApproval: z.boolean().optional(),
-  /** Attributes that tell the variations apart (required ones are always added). */
   attributeIds: z.array(id).max(20),
 });
 
-/** `attributeIds` is left out when the set is locked (the product already has variations). */
 export const updateProductSchema = productFormSchema
   .omit({ attributeIds: true })
   .extend({ id, attributeIds: z.array(id).max(20).optional() });
@@ -191,8 +178,6 @@ export const setProductStatusSchema = z.object({
   id,
   status: z.enum(["draft", "active", "archived"]),
 });
-
-// Variations ----------------------------------------------------------------
 
 export const listVariantsSchema = z.object({
   ...pageParams,
@@ -218,7 +203,6 @@ export const saveVariantSchema = z
       .min(1, "Indique pelo menos 1 dia útil.")
       .nullable(),
     status: z.nativeEnum(ActiveStatus),
-    /** Only sent by someone allowed to change costs; `undefined` leaves the cost as it is. */
     costCents: z
       .number({ invalid_type_error: "Indique um custo válido, por exemplo 4,50." })
       .int()
@@ -238,10 +222,6 @@ export const saveVariantSchema = z
     },
   );
 
-/**
- * A product with everything edited on its page, saved in one request: the images (only when
- * they changed) and the variations to remove, to inactivate / reactivate and to create.
- */
 export const saveProductSchema = updateProductSchema.extend({
   gallery: saveGallerySchema.shape.items.optional(),
   variants: z
@@ -260,7 +240,6 @@ export const cloneProductSchema = z.object({
   name: nameOf("o nome do produto", 2, 120),
   copyGallery: z.boolean(),
   copyVariants: z.boolean(),
-  /** Added to the end of every copied SKU (a SKU is unique). */
   skuSuffix: z
     .string()
     .trim()

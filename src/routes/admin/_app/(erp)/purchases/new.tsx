@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-
 import { PageHeader } from "@/components/shared/admin/page-header";
 import { PageSkeleton } from "@/components/shared/admin/skeletons";
 import { PurchaseForm } from "@/components/erp/purchases/purchase-form";
@@ -12,7 +11,6 @@ import { PurchaseState } from "@/lib/erp/purchases/types";
 export const Route = createFileRoute("/admin/_app/(erp)/purchases/new")({
   head: adminHead("Nova compra"),
   beforeLoad: ({ context }) => requireAction(context, "supply.manage"),
-  // `received` records a purchase already made and received (bought in the shop).
   validateSearch: (
     search: Record<string, unknown>,
   ): { received?: true | undefined; supplier?: string | undefined } => ({
@@ -31,7 +29,6 @@ function NewPurchasePage() {
   const { suppliers } = Route.useLoaderData();
   const { received, supplier } = Route.useSearch();
   const { auth } = Route.useRouteContext();
-  // Recording a received purchase also puts the material in the stock.
   const canReceive = can(auth, "supply.receive");
   const mode = received && canReceive ? "received" : "draft";
 

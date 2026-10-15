@@ -1,7 +1,6 @@
 import { useRouter } from "@tanstack/react-router";
 import { Ban, Undo2 } from "lucide-react";
 import { useState } from "react";
-
 import { RecordActions } from "@/components/shared/admin/record-actions";
 import { SaleReturnDialog, SaleVoidDialog } from "@/components/erp/sales/sale-dialogs";
 import { can } from "@/lib/shared/auth/actions";
@@ -9,7 +8,6 @@ import { useAuth } from "@/lib/shared/auth/use-auth";
 import type { SaleDetail } from "@/lib/erp/sales/types";
 import { SaleStatus } from "@/lib/erp/sales/types";
 
-/** Header buttons of a confirmed sale: register a return, and void it (both ask for a reason). */
 export function SaleStatusActions({ sale }: { sale: SaleDetail }) {
   const auth = useAuth();
   const router = useRouter();

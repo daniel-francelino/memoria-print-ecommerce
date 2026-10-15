@@ -2,23 +2,19 @@ import { useQueryClient } from "@tanstack/react-query";
 import { PackagePlus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-
 import { FormError } from "@/components/shared/admin/auth-shell";
-
 import { Input } from "@/components/shared/ui/input";
 import { Label } from "@/components/shared/ui/label";
 import { reinforceFairStock } from "@/lib/erp/fairs/fairs.functions";
 import type { PosVariant } from "@/lib/pdv/sell/types";
 import { FormDialog } from "@/components/shared/admin/form-dialog";
 
-/** Adds units of a piece to the stand of the fair from the point of sale (they leave the free stock). */
 export function PosReinforceDialog({
   fairId,
   variant,
   onClose,
 }: {
   fairId: string | null;
-  /** The piece to reinforce; `null` keeps the dialog closed. */
   variant: PosVariant | null;
   onClose: () => void;
 }) {
@@ -26,7 +22,6 @@ export function PosReinforceDialog({
   const [quantity, setQuantity] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // Same key while retrying the same reinforcement: a lost answer never adds the units twice.
   const [key, setKey] = useState(() => crypto.randomUUID());
 
   useEffect(() => {

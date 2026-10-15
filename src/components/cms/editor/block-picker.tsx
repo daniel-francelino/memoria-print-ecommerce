@@ -1,6 +1,5 @@
 import { Library, Plus, Search } from "lucide-react";
 import { useMemo, useState } from "react";
-
 import { Button } from "@/components/shared/ui/button";
 import {
   Dialog,
@@ -18,15 +17,10 @@ import {
   type ComponentCategory,
 } from "@/lib/shared/content/blocks";
 import type { SiteBlock } from "@/lib/shared/content/types";
-
 import { componentIcon } from "./component-icons";
 
 const norm = (text: string) => text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
-/**
- * Choose what to place on a page: a component (a new block, listed by category with what it is
- * for) or a shared block of the library (edited once, shown wherever it is placed).
- */
 export function BlockPicker({
   open,
   onOpenChange,
@@ -40,9 +34,7 @@ export function BlockPicker({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   shared: (SiteBlock & { usedIn: number })[];
-  /** Shared blocks already on this page (a page holds each once). */
   placedIds: Set<string>;
-  /** Whether the page already has a component that only allows one. */
   hasComponent: (type: string) => boolean;
   onPickComponent: (type: string) => void;
   onPickShared: (blockId: string) => void;

@@ -1,7 +1,6 @@
 import { useLanguageScope } from "@/components/cms/editor/language-scope";
 import type { Translatable } from "@/lib/shared/content/types";
 
-/** The message as the person on WhatsApp would receive it, with an example print. */
 export function MessagePreview({ template }: { template: Translatable }) {
   const scope = useLanguageScope();
   const lang = scope?.language ?? "pt";

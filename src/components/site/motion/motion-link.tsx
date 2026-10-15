@@ -1,7 +1,6 @@
 import { motion } from "motion/react";
 import type { ComponentProps } from "react";
 
-/** Anchor with tactile hover/tap feedback, used for the site's main call-to-action buttons. */
 export function MotionLink(props: ComponentProps<typeof motion.a>) {
   return (
     <motion.a

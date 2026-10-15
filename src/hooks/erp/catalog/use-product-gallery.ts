@@ -1,12 +1,10 @@
 import { arrayMove } from "@dnd-kit/sortable";
 import { useEffect, useState } from "react";
-
 import type { GalleryImage, MediaItem } from "@/lib/shared/media/types";
 
 const keyOf = (images: GalleryImage[]) =>
   images.map((i) => [i.versionId, i.role, i.alt, i.caption].join("\u0001")).join("\u0002");
 
-/** Keeps exactly one primary image (the first one if the primary was removed). */
 const withPrimary = (images: GalleryImage[]) => {
   if (images.length === 0) return images;
   const primary = images.find((image) => image.role === "primary") ?? images[0];
@@ -16,10 +14,6 @@ const withPrimary = (images: GalleryImage[]) => {
   }));
 };
 
-/**
- * Local draft of the images of a product. Nothing is persisted here: the product form sends
- * `payload` on save, and `dirty` tells whether there is anything to send.
- */
 export function useProductGallery(initial: GalleryImage[]) {
   const [images, setImages] = useState(initial);
 
@@ -38,7 +32,6 @@ export function useProductGallery(initial: GalleryImage[]) {
       alt: image.alt,
       caption: image.caption,
     })),
-    /** Moves the image `activeId` to where `overId` is (ids are version ids). */
     reorder: (activeId: string, overId: string) =>
       setImages((current) => {
         const from = current.findIndex((image) => image.versionId === activeId);

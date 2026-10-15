@@ -1,4 +1,3 @@
-/** Turns the rows of the library into what the app shows (shared by the media server functions). */
 import type { MediaItem, MediaStatus, MediaVersionInfo } from "./types";
 
 export type RawVersion = {
@@ -27,7 +26,6 @@ export const toVersion = (raw: RawVersion, urls: Map<string, string>): MediaVers
   height: raw.height,
   originalName: raw.original_name,
   createdAt: raw.created_at,
-  // Derivatives are optional: fall back to the original when one is missing.
   thumbUrl:
     urls.get(raw.thumb_key ?? "") ??
     urls.get(raw.display_key ?? "") ??

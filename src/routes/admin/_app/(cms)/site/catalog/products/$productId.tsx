@@ -2,7 +2,6 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Database, ExternalLink, Eye, Globe } from "lucide-react";
 import { useState } from "react";
-
 import { EmptyState } from "@/components/shared/admin/empty-state";
 import { WhyDisabled } from "@/components/shared/admin/why-disabled";
 import { LoaderError } from "@/components/cms/common/loader-error";
@@ -66,7 +65,6 @@ const offerLabels: Record<ShowcaseProduct["offer"], string> = {
   resale: "Revenda",
 };
 
-/** The label of the button in the preview of the product; the site takes it from the block. */
 const PREVIEW_CTA: Record<"pt" | "en" | "es", string> = {
   pt: "Quero este print",
   en: "I want this print",
@@ -416,7 +414,6 @@ function PriceField({
   );
 }
 
-/** The card as the site shows it (same component as /catalog), per language. */
 function CardPreview({
   title,
   text,

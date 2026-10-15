@@ -1,4 +1,3 @@
-/** "2026-10-08" -> local Date; `undefined` when the text is not a real calendar date. */
 export function parseDateValue(value: string): Date | undefined {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   if (!match) return undefined;
@@ -10,7 +9,6 @@ export function parseDateValue(value: string): Date | undefined {
     : undefined;
 }
 
-/** Local Date -> "2026-10-08", the value date fields and filters send to the server. */
 export function toDateValue(date: Date): string {
   return [
     date.getFullYear(),

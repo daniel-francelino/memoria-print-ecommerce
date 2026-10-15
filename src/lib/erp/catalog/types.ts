@@ -1,7 +1,6 @@
 import { Offer, offerLabels } from "@/lib/shared/enums";
 import type { ValueOf } from "@/lib/shared/enums";
 
-// Offer lives in lib/enums so the shared site content can use it without importing the catalog.
 export { Offer, offerLabels };
 
 export const ActiveStatus = {
@@ -53,7 +52,6 @@ export type Category = {
   description: string | null;
   status: ActiveStatus;
   attributeCount: number;
-  /** `null` when the user cannot see products. */
   productCount: number | null;
 };
 
@@ -84,40 +82,32 @@ export type Collection = {
   description: string | null;
   launchDate: string | null;
   status: CollectionStatus;
-  /** `null` when the user cannot see products. */
   productCount: number | null;
 };
 
 export type ProductRef = { id: string; name: string };
 
-/** Category or collection of a product, with its status (it may have been inactivated). */
 export type ProductLink = ProductRef & { status: string };
 
 export type Product = {
   id: string;
   name: string;
-  /** Generated with the product, never changes: the ARTE part of the SKUs. */
   artCode: string;
   description: string | null;
   customizationNotes: string | null;
-  /** The orders of this product follow the art approval flow before production. */
   requiresArtApproval: boolean;
   offer: Offer;
   status: ProductStatus;
   category: ProductLink | null;
   collection: ProductLink | null;
-  /** Attributes the product uses to tell its variations apart. */
   attributeIds: string[];
 };
 
 export type ProductListItem = Product & {
-  /** `null` when the user cannot see variations. */
   variantCount: number | null;
-  /** Price range of the active variations; `null` when hidden or when there are none. */
   priceRange: { min: number; max: number } | null;
 };
 
-/** Attribute of a category offered when choosing what a product uses. */
 export type CategoryAttribute = {
   id: string;
   name: string;
@@ -131,11 +121,9 @@ export type Variant = {
   productName: string;
   productStatus: ProductStatus;
   sku: string;
-  /** Names of the chosen options, in attribute order (e.g. "A4 / Mate"). */
   label: string;
   optionIds: string[];
   priceCents: number;
-  /** `undefined` when the user cannot see costs; `null` when the cost is unknown. */
   costCents?: number | null;
   supply: Supply;
   leadTimeDays: number | null;

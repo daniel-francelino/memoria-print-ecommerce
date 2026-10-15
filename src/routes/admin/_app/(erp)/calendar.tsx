@@ -2,7 +2,6 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, Plus, SlidersHorizontal } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-
 import { EmptyState } from "@/components/shared/admin/empty-state";
 import { PageHeader } from "@/components/shared/admin/page-header";
 import { ListSkeleton } from "@/components/shared/admin/skeletons";
@@ -38,6 +37,7 @@ import {
 import type { CalendarEvent } from "@/lib/erp/calendar/types";
 import { todayLisbon } from "@/lib/erp/reports/dates";
 import { EventStatus } from "@/lib/erp/calendar/types";
+import { attempt } from "@/lib/shared/attempt";
 
 const VIEWS: CalendarView[] = [
   CalendarView.Month,
@@ -72,7 +72,6 @@ const isDate = (value: unknown): value is string =>
 export const Route = createFileRoute("/admin/_app/(erp)/calendar")({
   head: adminHead("Calendário"),
   beforeLoad: ({ context }) => requireAction(context, "calendar.view"),
-  // The view, the day and the filters live in the URL: a calendar can be shared and survives a refresh.
   validateSearch: (search: Record<string, unknown>): Search => ({
     view: VIEWS.includes(search["view"] as CalendarView)
       ? (search["view"] as CalendarView)
@@ -84,7 +83,6 @@ export const Route = createFileRoute("/admin/_app/(erp)/calendar")({
   component: CalendarPage,
 });
 
-/** Typing in a field must never trigger a shortcut. */
 const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
   (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
@@ -92,7 +90,6 @@ const isTyping = (target: EventTarget | null) =>
 const PREFS_KEY = "memoria.calendar.prefs";
 type Prefs = Pick<Search, "view" | "types" | "hideDone">;
 
-/** What the person chose last time; storage can be unavailable (private window), so it never throws. */
 const readPrefs = (): Prefs => {
   try {
     const raw = JSON.parse(window.localStorage.getItem(PREFS_KEY) ?? "{}") as Record<
@@ -109,11 +106,9 @@ const readPrefs = (): Prefs => {
   }
 };
 const writePrefs = (prefs: Prefs) => {
-  try {
+  attempt(() => {
     window.localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
-  } catch {
-    /* storage unavailable */
-  }
+  });
 };
 
 function CalendarPage() {
@@ -123,7 +118,6 @@ function CalendarPage() {
   const today = todayLisbon();
 
   const anchor = search.date ?? today;
-  // On a phone the schedule is the natural view; elsewhere the month, as in Google Calendar.
   const [defaultView] = useState<CalendarView>(() =>
     typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches
       ? CalendarView.Agenda
@@ -152,7 +146,6 @@ function CalendarPage() {
     refetchOnWindowFocus: true,
   });
 
-  // The schedule also shows what is late, even if it fell before the period.
   const lateQuery = useQuery({
     queryKey: ["calendar", "late", today],
     queryFn: () =>
@@ -160,8 +153,6 @@ function CalendarPage() {
     enabled: view === CalendarView.Agenda,
   });
 
-  // Coming back to the calendar without a view in the address, the view and the filters of the last
-  // visit are restored (the day is not: it always opens on today). A shared link keeps its own.
   useEffect(() => {
     const saved = readPrefs();
     const patch: Partial<Search> = {};
@@ -174,7 +165,6 @@ function CalendarPage() {
     if (Object.keys(patch).length > 0) {
       void navigate({ search: (previous) => ({ ...previous, ...patch }), replace: true });
     }
-    // Only when the page opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -186,7 +176,6 @@ function CalendarPage() {
     void navigate({ search: (previous) => ({ ...previous, ...next }), replace: true });
   }
 
-  // The same keys as Google Calendar: t today, m/w/d/a the views, j/k or n/p next and previous, c create.
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       if (event.ctrlKey || event.metaKey || event.altKey || isTyping(event.target)) return;
@@ -202,7 +191,6 @@ function CalendarPage() {
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-    // `go` only depends on `navigate`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view, anchor, canManage, opened, editing]);
 

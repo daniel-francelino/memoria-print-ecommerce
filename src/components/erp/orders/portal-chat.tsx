@@ -1,6 +1,5 @@
 import { MessageCircle, Send } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
-
 import { ChatThread, type ThreadItem } from "@/components/erp/orders/chat-thread";
 import { Button } from "@/components/shared/ui/button";
 import { Textarea } from "@/components/shared/ui/textarea";
@@ -20,6 +19,7 @@ import {
   sendPortalChat,
 } from "@/lib/erp/orders/chat.functions";
 import { SectionCard } from "@/components/shared/admin/section-card";
+import { attempt } from "@/lib/shared/attempt";
 
 const FAST_MS = 5_000;
 const SLOW_MS = 30_000;
@@ -28,7 +28,6 @@ type Pending = { id: number; body: string; status: "sending" | "failed"; error?:
 
 const isVisible = () => document.visibilityState === "visible";
 
-/** The last message the customer read, kept on their device so a reload does not make it all new again. */
 const readKey = (token: string) => `memoria-print:chat-read:${token.slice(0, 16)}`;
 const readStored = (token: string) => {
   try {
@@ -38,34 +37,24 @@ const readStored = (token: string) => {
   }
 };
 const storeRead = (token: string, number: number) => {
-  try {
+  attempt(() => {
     window.localStorage.setItem(readKey(token), String(number));
-  } catch {
-    // Private mode: the answers simply show as new again next time.
-  }
+  });
 };
 
-/** Messages by number, oldest first, without repeats. */
 const merge = (current: PortalChatMessage[], incoming: PortalChatMessage[]) => {
   const byNumber = new Map(current.map((message) => [message.number, message]));
   for (const message of incoming) byNumber.set(message.number, message);
   return [...byNumber.values()].sort((a, b) => a.number - b.number);
 };
 
-/**
- * The conversation of the order on the tracking page. It asks for what is new every few seconds
- * while the page is open (slower in the background), keeps what the person typed when sending
- * fails, and shows "(1)" in the tab title for an answer that arrived while they were elsewhere.
- */
 export function PortalChat({
   token,
   active,
   onUnreadChange,
 }: {
   token: string;
-  /** The conversation is the tab in view: only then are the answers taken as read. */
   active: boolean;
-  /** Answers of the team not seen yet, for the tab to show. */
   onUnreadChange?: (count: number) => void;
 }) {
   const [messages, setMessages] = useState<PortalChatMessage[]>([]);
@@ -87,7 +76,6 @@ export function PortalChat({
   const listRef = useRef<HTMLDivElement>(null);
   const baseTitle = useRef("");
 
-  // When the team answers: set by the team, shown under the message box.
   useEffect(() => {
     void getPortalChatConfig()
       .then((config) => setServiceHours(config?.serviceHours ?? ""))
@@ -100,7 +88,6 @@ export function PortalChat({
     };
   }, []);
 
-  /** Tells the team the customer has seen everything so far (only while the tab is in view). */
   const markRead = useCallback(
     (upTo: number) => {
       if (upTo <= readUpTo.current || !isVisible() || !activeRef.current) return;
@@ -157,7 +144,6 @@ export function PortalChat({
     [token, markRead],
   );
 
-  // Answers of the team after the last one the customer read.
   const unread = messages.filter(
     (message) => message.author === ChatAuthor.Team && message.number > readNumber,
   ).length;
@@ -174,7 +160,6 @@ export function PortalChat({
     void load("first");
   }, [load]);
 
-  // New messages: every few seconds while in view, slowly in the background.
   useEffect(() => {
     if (!loaded) return;
     let timer: ReturnType<typeof setTimeout>;
@@ -187,7 +172,6 @@ export function PortalChat({
     return () => clearTimeout(timer);
   }, [loaded, load]);
 
-  // Opening the conversation tab: what arrived meanwhile is read now.
   useEffect(() => {
     activeRef.current = active;
     if (!active) return;
@@ -195,7 +179,6 @@ export function PortalChat({
     markRead(lastNumber.current);
   }, [active, markRead]);
 
-  // Coming back to the tab: read what arrived and clear the "(1)".
   useEffect(() => {
     const onVisible = () => {
       if (!isVisible()) return;
@@ -211,7 +194,6 @@ export function PortalChat({
     document.title = away > 0 ? `(${away}) ${baseTitle.current}` : baseTitle.current;
   }, [away]);
 
-  // The latest message stays in view.
   const total = messages.length + pending.length;
   const lastTotal = useRef(0);
   useEffect(() => {
@@ -260,7 +242,6 @@ export function PortalChat({
   function send() {
     const body = text.trim();
     if (!body) return;
-    // The text leaves the box at once; if sending fails it stays in the list to try again.
     const item: Pending = { id: pendingId.current++, body, status: "sending" };
     setPending((current) => [...current, item]);
     setText("");
@@ -268,7 +249,6 @@ export function PortalChat({
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-    // Enter sends; Shift+Enter breaks the line.
     if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
       event.preventDefault();
       send();

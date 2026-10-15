@@ -1,6 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import { isDocumentMime } from "@/lib/shared/media/limits";
 import { signUrls } from "@/lib/shared/media/signing";
@@ -14,7 +13,6 @@ import {
 } from "@/lib/shared/server-utils";
 import { pageField, pageSizeField } from "@/lib/shared/pagination";
 
-/** A reference file of some order, as the media library lists it (read only). */
 export type OrderLibraryItem = {
   id: string;
   title: string;
@@ -37,11 +35,6 @@ const listSchema = z.object({
 
 type OrderRef = { number: string; customers: { name: string } | { name: string }[] | null };
 
-/**
- * The reference files of every order, newest first, for the "Encomendas" section of the media
- * library. They are private to their order: here they can only be seen and opened, never used on a
- * product, shared or moved. Needs `orders.view`.
- */
 export const listOrderLibrary = createServerFn({ method: "GET" })
   .validator(listSchema)
   .handler(async ({ data }): Promise<Result<Page<OrderLibraryItem>>> => {
@@ -63,7 +56,6 @@ export const listOrderLibrary = createServerFn({ method: "GET" })
 
     const search = cleanSearch(data.search);
     if (search) {
-      // The title, or the number of the order the file belongs to.
       const { data: orders } = await caller.supabase
         .from("orders")
         .select("id")

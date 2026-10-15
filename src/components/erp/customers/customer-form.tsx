@@ -1,59 +1,33 @@
 import { useRouter } from "@tanstack/react-router";
-
 import { Save } from "lucide-react";
-
 import { useEffect, useRef, useState, type FormEvent } from "react";
-
 import { toast } from "sonner";
-
 import { FormError } from "@/components/shared/admin/auth-shell";
-
 import { FieldGroup } from "@/components/shared/admin/field-group";
-
 import { SelectField, TextAreaField, TextField } from "@/components/shared/admin/form-fields";
-
 import { CountryField } from "@/components/shared/admin/country-field";
-
 import { PhoneField } from "@/components/shared/admin/phone-field";
-
 import { Button } from "@/components/shared/ui/button";
-
 import { DatePickerField } from "@/components/shared/ui/date-picker-field";
-
 import { useFormSubmit } from "@/hooks/shared/use-form-submit";
-
 import { bypassUnsavedGuard, useUnsavedChanges } from "@/hooks/shared/use-unsaved-changes";
-
 import { lookupPostalCode } from "@/lib/shared/address/address.functions";
-
 import { maskPostalCode, postalKindOf } from "@/lib/shared/address/postal-code";
-
 import {
   createCustomer,
   findCustomerMatches,
   updateCustomer,
 } from "@/lib/erp/customers/customers.functions";
-
 import { customerFormSchema } from "@/lib/erp/customers/schemas";
-
 import type { Customer, CustomerMatch, CustomerSource } from "@/lib/erp/customers/types";
-
 import { maskEmail, maskInstagram } from "@/lib/shared/format";
-
 import { splitPhone } from "@/lib/shared/phone";
-
 import { DuplicateDialog } from "./duplicate-dialog";
 
 const NO_SOURCE = "none";
 
-/** The address the last postal-code lookup filled in, to refill only what the person did not change. */
 type Filled = { line1: string; city: string; country: string };
 
-/**
- * Customer record. Only the name is required. When creating, a shared email or phone shows
- * the possible duplicates first (nothing is merged automatically). A complete postal code (CEP or
- * Portuguese código postal) fills in the street, city and country.
- */
 export function CustomerForm({
   customer,
   sources,
@@ -65,10 +39,8 @@ export function CustomerForm({
   customer?: Customer;
   sources: CustomerSource[];
   readOnly?: boolean;
-  /** Runs after saving (in a side panel); without it a new customer opens its own page. */
   onSaved?: () => void | Promise<void>;
   onStateChange?: (state: { dirty: boolean; busy: boolean }) => void;
-  /** Form id, so a button outside it (the panel footer) can submit it. */
   id?: string;
 }) {
   const router = useRouter();
@@ -76,7 +48,6 @@ export function CustomerForm({
 
   const [name, setName] = useState(customer?.name ?? "");
   const [email, setEmail] = useState(customer?.email ?? "");
-  // The number is kept in the international format; older numbers are read with their country.
   const [initialPhone] = useState(() => splitPhone(customer?.phone, customer?.phoneCountry));
   const [phone, setPhone] = useState(initialPhone.phone);
   const [instagram, setInstagram] = useState(customer?.instagram ?? "");
@@ -99,7 +70,6 @@ export function CustomerForm({
   const [lookupError, setLookupError] = useState<string | null>(null);
   const line1Input = useRef<HTMLInputElement>(null);
   const filled = useRef<Filled | null>(null);
-  /** Only the answer to the latest lookup counts. */
   const lookupId = useRef(0);
 
   const current = [
@@ -166,7 +136,6 @@ export function CustomerForm({
     notes,
   });
 
-  /** Fills the street, city and country from a complete postal code, never over what was typed by hand. */
   async function fillFromPostalCode(code: string) {
     const ticket = ++lookupId.current;
     setLookupError(null);
@@ -186,7 +155,6 @@ export function CustomerForm({
       city: result.address.city,
       country: result.address.country,
     };
-    // A field is refilled when it is empty or still holds what the previous lookup put there.
     const refill = (value: string, before: string | undefined) =>
       value.trim() === "" || value === before;
     if (street && refill(line1, previous?.line1)) setLine1(next.line1);
@@ -194,7 +162,6 @@ export function CustomerForm({
     if (refill(country, previous?.country)) setCountry(next.country);
     filled.current = next;
 
-    // The number comes next: leave the cursor at the end of the street.
     if (street) {
       requestAnimationFrame(() => {
         const input = line1Input.current;
@@ -255,7 +222,6 @@ export function CustomerForm({
       return;
     }
 
-    // Look for a customer with the same contact before creating another one.
     const parsed = customerFormSchema.safeParse(values());
     if (parsed.success && (parsed.data.email || parsed.data.phone)) {
       const found = await findCustomerMatches({

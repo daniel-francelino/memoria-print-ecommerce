@@ -1,6 +1,5 @@
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
-
 import { InfoTip } from "@/components/shared/admin/info-tip";
 import { cn } from "@/lib/shared/utils";
 
@@ -25,13 +24,6 @@ const legends: Record<Variant, string> = {
   boxed: "px-1 text-sm font-semibold text-foreground",
 };
 
-/**
- * A group of related fields with a title (docs/design-system.md, 6.3): one `<fieldset>`, one
- * legend, one spacing between the fields. The legend takes an `icon` and a `tip`; `hideLegend`
- * keeps it for assistive technology only. `variant`: `plain` (small title, no box), `section`
- * (card-size title with its icon, for the long forms) or `boxed` (a bordered box). `disabled`
- * disables every field inside, natively.
- */
 export function FieldGroup({
   legend,
   icon: Icon,
@@ -46,16 +38,12 @@ export function FieldGroup({
 }: {
   legend: ReactNode;
   icon?: LucideIcon;
-  /** Short context for the legend, as an info icon with a tooltip. */
   tip?: { label: string; content: ReactNode } | undefined;
   hideLegend?: boolean;
   variant?: Variant;
-  /** Space between the fields: `md` (default) or the tighter `sm`. */
   gap?: Gap;
   disabled?: boolean;
-  /** On the `<fieldset>`: margins and the like. */
   className?: string;
-  /** On the box that holds the fields: use it for a grid instead of the stacked spacing. */
   bodyClassName?: string;
   children?: ReactNode;
 }) {

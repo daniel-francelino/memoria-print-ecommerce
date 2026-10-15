@@ -1,5 +1,4 @@
 import { useState } from "react";
-
 import { maskMoney } from "@/lib/shared/format";
 import {
   DiscountKind,
@@ -12,7 +11,6 @@ import {
 } from "@/lib/erp/sales/cart";
 import type { SaleCatalogVariant } from "@/lib/erp/sales/types";
 
-/** The cart of a sale: its lines, the discount and the totals that follow from both. */
 export function useSaleCart() {
   const [lines, setLines] = useState<CartLine[]>([]);
   const [discountKind, setDiscountKind] = useState<DiscountKind>(DiscountKind.Percent);
@@ -24,7 +22,6 @@ export function useSaleCart() {
     lines,
     discountKind,
     discount,
-    // A percentage and an amount are different things: changing the kind starts the field over.
     setDiscountKind: (kind: DiscountKind) => {
       setDiscountKind(kind);
       setDiscountText("");
@@ -47,7 +44,6 @@ export function useSaleCart() {
             )
           : [...current, newCartLine(variant)],
       ),
-    /** A quantity of zero or less takes the line out. */
     setQuantity: (id: string, quantity: number) =>
       setLines((current) =>
         quantity <= 0

@@ -1,7 +1,6 @@
 import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
 import { PackageSearch } from "lucide-react";
 import { useState } from "react";
-
 import { EmptyState } from "@/components/shared/admin/empty-state";
 import { ListSkeleton } from "@/components/shared/admin/skeletons";
 import { Input } from "@/components/shared/ui/input";
@@ -12,19 +11,12 @@ import { searchPurchasable } from "@/lib/erp/purchases/suppliers.functions";
 import type { PurchasableItem, SupplierItem } from "@/lib/erp/purchases/types";
 import { stockKindLabels } from "@/lib/erp/stock/types";
 
-/** Items loaded per scroll step. */
 const PAGE_SIZE = 20;
 
-/**
- * Search of material and packaging items, with what each supplier asks for them, loaded as the
- * list scrolls. Clicking an item hands it to `onPick`, with the offer of the given supplier when
- * it has one; the offers listed on the card pick that offer instead.
- */
 export function StockItemPicker({
   supplierId,
   onPick,
 }: {
-  /** Show first the offers of this supplier, and pick its offer when the card is clicked. */
   supplierId?: string | undefined;
   onPick: (item: PurchasableItem, offer: SupplierItem | null) => void;
 }) {
@@ -97,7 +89,6 @@ export function StockItemPicker({
                   key={item.id}
                   className="relative rounded-xl border border-border bg-card p-3 text-sm transition-colors focus-within:ring-2 focus-within:ring-ring hover:bg-accent/50"
                 >
-                  {/* The whole card is the click target; the offers below stay clickable above it. */}
                   <button
                     type="button"
                     aria-label={`Escolher ${item.name}`}

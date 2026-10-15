@@ -1,12 +1,6 @@
 import { z } from "zod";
-
 import { SUPPORTED_LANGUAGES, type Language, type Translatable } from "./types";
 
-/**
- * A destination, the same everywhere it is needed (menus, buttons, cards, the footer, links inside
- * text). It refers to things by id, so renaming a page or changing its address never breaks a link;
- * the address is worked out when the page is shown (`resolveLink`).
- */
 export type Link =
   | { kind: "page"; pageId: string; newTab?: boolean | undefined }
   | { kind: "anchor"; pageId: string; blockId: string; newTab?: boolean | undefined }
@@ -40,7 +34,6 @@ const text = (max: number) =>
     es: z.string().trim().max(max, `Use no máximo ${max} caracteres.`),
   });
 
-/** https://… or a path of the site (/…, /sobre#equipa); never `javascript:` and the like. */
 const urlSchema = z
   .string()
   .trim()
@@ -76,12 +69,10 @@ export const linkSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("email"), subject: text(120).optional() }),
 ]);
 
-/** A button that is optional: the link may be left out (no link at all). */
 export const optionalLinkSchema = linkSchema.nullable();
 
 export const isLink = (value: unknown): value is Link => linkSchema.safeParse(value).success;
 
-/** A new link of this kind, with nothing chosen yet (it fails validation until it is filled in). */
 export function emptyLink(kind: LinkKind): Link {
   switch (kind) {
     case "page":
@@ -99,23 +90,14 @@ export function emptyLink(kind: LinkKind): Link {
   }
 }
 
-// Resolving -----------------------------------------------------------------------------------------------
-
-/** What the site knows when a link is turned into an address. */
 export type LinkContext = {
-  /** Pages by id: their address per language, and the anchor of each of their blocks. */
   pages: Record<string, { paths: Record<Language, string>; anchors: Record<string, string> }>;
-  /** Collections by id (their slug is the anchor in the catalogue page). */
   collections: Record<string, { slug: string }>;
-  /** The page that shows the catalogue (to anchor a collection to). */
   catalogPageId: string | null;
-  /** The home page (where the logo leads). */
   homePageId: string | null;
   whatsapp: string;
   email: string;
-  /** The language goes in the address (`/en/…`). */
   languageInUrl: boolean;
-  /** The language of the visitor when the language goes in the address. */
   defaultLanguage: Language;
 };
 
@@ -129,10 +111,6 @@ const withLanguage = (path: string, lang: Language, ctx: LinkContext) => {
 const pick = (text: Translatable | undefined, lang: Language) =>
   text?.[lang]?.trim() || text?.pt?.trim() || "";
 
-/**
- * The address a link leads to, in one language; null when it points to something that is not there
- * (a page that was deleted…), so the caller can hide the button instead of showing a dead one.
- */
 export function resolveLink(
   link: Link | null | undefined,
   ctx: LinkContext,
@@ -185,21 +163,17 @@ export function resolveLink(
   }
 }
 
-/** `{{print}}` and `{{collection}}` in a WhatsApp message, filled in for a print or collection. */
 export const fillMessage = (message: string, values: { print?: string; collection?: string }) =>
   message
     .replaceAll("{{print}}", values.print ?? "")
     .replaceAll("{{collection}}", values.collection ?? "");
 
-/** Whether every language the site offers has the text (for the publish checks). */
 export const missingLanguages = (text: Translatable | undefined, active: Language[]) =>
   active.filter((lang) => !text?.[lang]?.trim());
 
 export const allLanguages = SUPPORTED_LANGUAGES;
 
-/** Links already resolved to an address, by the name the component gives them (see `resolveLink`). */
 export type ResolvedLinks = Record<string, ResolvedLink | null | undefined>;
 
-/** The address for a button of a section: the resolved link of the block; a missing one hides the button. */
 export const buttonLink = (links: ResolvedLinks, key: string): ResolvedLink | null =>
   links[key] ?? null;

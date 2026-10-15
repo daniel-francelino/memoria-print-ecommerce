@@ -6,10 +6,8 @@ import {
   TriangleAlert,
   type LucideIcon,
 } from "lucide-react";
-
 import { StatusBadge, type StatusTone } from "@/components/shared/admin/status-badge";
 
-/** Up to this many units the stock is low; up to `ENOUGH` it is fine; above it, plenty. */
 const LOW = 3;
 const ENOUGH = 10;
 
@@ -24,17 +22,11 @@ const levelOf = (available: number): { icon: LucideIcon; tone: StatusTone } => {
   return { icon: CircleCheck, tone: "success" };
 };
 
-/**
- * Stock of an article as an icon and the number: the icon and colour change with how much is left,
- * and with none left only the red icon shows. The text for screen readers says the same in words.
- */
 export function SaleStockBadge({
   available,
   madeToOrder = false,
 }: {
-  /** Units left; `null` when the stock is not counted. */
   available: number | null;
-  /** Made to order: no stock to count, so the badge only says so. */
   madeToOrder?: boolean;
 }) {
   if (available === null) {

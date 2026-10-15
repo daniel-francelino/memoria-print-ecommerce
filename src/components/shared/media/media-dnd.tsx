@@ -1,13 +1,10 @@
 import { DragOverlay, useDraggable, useDroppable } from "@dnd-kit/core";
 import type { ReactNode } from "react";
-
 import { folderDropId, assetDragId } from "@/lib/shared/media/dnd-ids";
 import { isDocumentVersion, type MediaItem } from "@/lib/shared/media/types";
 import { cn } from "@/lib/shared/utils";
-
 import { MediaThumb } from "./media-thumb";
 
-/** Makes an image card draggable (pointer and touch; keyboard users have «Mover para…»). */
 export function DraggableAsset({
   assetId,
   disabled,
@@ -28,7 +25,6 @@ export function DraggableAsset({
   );
 }
 
-/** A folder (or breadcrumb) that images can be dropped on; highlights while one hovers it. */
 export function FolderDropZone({
   folderId,
   className,
@@ -53,7 +49,6 @@ export function FolderDropZone({
   );
 }
 
-/** What follows the pointer while dragging: the file, with a counter when several go along. */
 export function MediaDragOverlay({
   dragging,
 }: {

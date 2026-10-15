@@ -1,6 +1,5 @@
 import { ArrowDown, ArrowUp, ArrowUpDown, MoreHorizontal, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
-
 import { Button } from "@/components/shared/ui/button";
 import {
   DropdownMenu,
@@ -29,7 +28,6 @@ export type DataTableColumn<T> = {
   label: string;
   cell: (row: T) => ReactNode;
   className?: string;
-  /** The header becomes a button that sorts by this column (the table also needs `sort`). */
   sortable?: boolean;
 };
 
@@ -40,11 +38,9 @@ export type DataTableAction<T> = {
   onSelect: (row: T) => void;
   destructive?: boolean;
   disabled?: boolean;
-  /** Shown disabled, saying why (for example "in use"), instead of hiding the action. */
   disabledReason?: string | undefined;
 };
 
-/** Permissions are resolved by the caller before actions reach this component. */
 export function DataTableRowActions<T>({
   row,
   label,
@@ -118,7 +114,6 @@ export function DataTableRowActions<T>({
   );
 }
 
-/** Column header that sorts when clicked; the icon shows the current direction. */
 function SortHeaderButton({
   label,
   dir,
@@ -148,7 +143,6 @@ function SortHeaderButton({
   );
 }
 
-/** Controlled, server-friendly table: the caller owns fetching, filters and permissions. */
 export function DataTable<T>({
   rows,
   columns,
@@ -181,11 +175,9 @@ export function DataTable<T>({
         selectedIds: string[];
         onChange: (ids: string[]) => void;
         disabled?: boolean;
-        /** Rows that cannot be selected (for example not deletable), with the reason. */
         rowDisabledReason?: (row: T) => string | null | undefined;
       }
     | undefined;
-  /** Current sort and the handler for a click on a sortable header (the key is the column id). */
   sort?: { current: ListSort; onToggle: (key: string) => void } | undefined;
   pagination?: {
     page: number;

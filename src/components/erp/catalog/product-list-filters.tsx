@@ -2,7 +2,6 @@ import { ListFilters } from "@/components/shared/admin/list-filters";
 import { ALL_FILTER, type ProductFilters } from "@/hooks/erp/catalog/use-product-filters";
 import { offerLabels, type Offer, type ProductRef } from "@/lib/erp/catalog/types";
 
-/** Category, collection and offer filters of the products list. */
 export function ProductListFilters({
   filters,
   categories,

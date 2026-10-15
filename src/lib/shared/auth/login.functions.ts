@@ -1,17 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
-
 import { getSupabaseServerClient } from "@/lib/shared/supabase/server";
-
 import { loginSchema } from "./schemas";
+import { logError } from "@/lib/shared/logger";
 
 export type SignInResult =
   | { ok: true }
   | { ok: false; reason: "invalid" | "email_not_confirmed" | "rate_limited" | "unavailable" };
 
-/**
- * Signs in with email or username. The username is resolved to its email on the server,
- * so the email is never sent to the browser; the session is stored in the cookies.
- */
 export const signIn = createServerFn({ method: "POST" })
   .validator(loginSchema)
   .handler(async ({ data }): Promise<SignInResult> => {
@@ -24,7 +19,7 @@ export const signIn = createServerFn({ method: "POST" })
           p_username: email,
         });
         if (error) {
-          console.error("[signIn] username lookup failed:", error.message);
+          logError("[signIn] username lookup failed:", error.message);
           return { ok: false, reason: "unavailable" };
         }
         if (typeof resolved !== "string" || !resolved) return { ok: false, reason: "invalid" };
@@ -40,10 +35,10 @@ export const signIn = createServerFn({ method: "POST" })
       if (error.status === 429) return { ok: false, reason: "rate_limited" };
       if (error.code === "invalid_credentials") return { ok: false, reason: "invalid" };
 
-      console.error("[signIn] unexpected auth error:", error.code, error.status, error.message);
+      logError("[signIn] unexpected auth error:", error.code, error.status, error.message);
       return { ok: false, reason: "unavailable" };
     } catch (error) {
-      console.error("[signIn] failed:", error);
+      logError("[signIn] failed:", error);
       return { ok: false, reason: "unavailable" };
     }
   });

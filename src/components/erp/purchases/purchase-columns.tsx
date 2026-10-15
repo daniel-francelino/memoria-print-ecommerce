@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
 import { CalendarClock, CalendarDays } from "lucide-react";
-
 import type { DataTableColumn } from "@/components/shared/admin/data-table";
 import { RecordCell } from "@/components/shared/admin/record-cell";
 import { PurchaseStatusBadge } from "@/components/erp/purchases/purchase-status-badge";

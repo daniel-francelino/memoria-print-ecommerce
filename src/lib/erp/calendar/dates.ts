@@ -1,10 +1,6 @@
 import type { ValueOf } from "@/lib/shared/enums";
 import { LOCALE } from "@/lib/shared/format";
 
-/**
- * Date arithmetic on plain `YYYY-MM-DD` strings (the calendar works with local dates, never with
- * instants, so a clock change cannot move an event to another day).
- */
 const DAY = 86_400_000;
 
 const parse = (value: string) => new Date(`${value}T00:00:00Z`);
@@ -22,7 +18,6 @@ export const addMonths = (value: string, months: number) => {
   return iso(moved);
 };
 
-/** Monday = 0 … Sunday = 6. */
 export const weekdayIndex = (value: string) => (parse(value).getUTCDay() + 6) % 7;
 
 export const startOfWeek = (value: string) => addDays(value, -weekdayIndex(value));
@@ -34,7 +29,6 @@ export const endOfMonth = (value: string) => addDays(addMonths(startOfMonth(valu
 export const daysBetween = (from: string, to: string) =>
   Math.round((parse(to).getTime() - parse(from).getTime()) / DAY);
 
-/** The days from `from` to `to`, both included. */
 export const eachDay = (from: string, to: string) =>
   Array.from({ length: daysBetween(from, to) + 1 }, (_, index) => addDays(from, index));
 
@@ -47,7 +41,6 @@ export const CalendarView = {
 export type CalendarView = ValueOf<typeof CalendarView>;
 export const AGENDA_DAYS = 30;
 
-/** The dates the grid of a view shows (the month view includes the days of the neighbour months). */
 export const rangeOf = (view: CalendarView, anchor: string) => {
   switch (view) {
     case "month":
@@ -61,7 +54,6 @@ export const rangeOf = (view: CalendarView, anchor: string) => {
   }
 };
 
-/** Previous or next period of a view. */
 export const shift = (view: CalendarView, anchor: string, direction: 1 | -1) => {
   switch (view) {
     case "month":
@@ -104,7 +96,6 @@ export const formatDayMonth = (value: string) => dayMonth.format(parse(value));
 
 export const weekdayNames = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"] as const;
 
-/** The title of the period shown, per view. */
 export const periodTitle = (view: CalendarView, anchor: string) => {
   const { from, to } = rangeOf(view, anchor);
   switch (view) {
@@ -122,5 +113,4 @@ export const periodTitle = (view: CalendarView, anchor: string) => {
   }
 };
 
-/** "09:30:00" → "09:30". */
 export const shortTime = (value: string | null) => (value ? value.slice(0, 5) : null);

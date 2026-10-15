@@ -1,22 +1,10 @@
 import { z } from "zod";
-
 import { linkSchema, type Link } from "./link";
 import { SUPPORTED_LANGUAGES, type Language } from "./types";
 
-/**
- * Rich text, stored as the document of the editor (Tiptap/ProseMirror JSON), one per language.
- * It is checked against an allow-list of nodes, marks and attributes, so what reaches the site is
- * never HTML: the site draws it itself, with the brand's styles (see `RichTextView`).
- *
- * Brand rules: no free colours or font sizes. Text colours and highlights are chosen by the name of
- * a colour of the palette; the handwritten note («Caveat») is a mark of its own.
- */
-
-/** Palette names a mark may use. */
 export const RICH_ACCENTS = ["terracota", "azul", "cacto", "amarelo", "argila"] as const;
 export type RichAccent = (typeof RICH_ACCENTS)[number];
 
-/** Colours that read well as text on the sand background (yellow is for the highlighter only). */
 export const RICH_TEXT_COLORS = [
   "terracota",
   "azul",
@@ -49,7 +37,6 @@ export type RichNode = {
 
 export type RichDoc = { type: "doc"; content: RichNode[] };
 
-/** One document per language. */
 export type RichTranslatable = Record<Language, RichDoc>;
 
 export const emptyDoc = (): RichDoc => ({ type: "doc", content: [{ type: "paragraph" }] });
@@ -59,9 +46,6 @@ export const emptyRich = (): RichTranslatable => ({
   es: emptyDoc(),
 });
 
-// Reading ------------------------------------------------------------------------------------------------
-
-/** The plain text of a document (to count characters, to tell an empty one, to search). */
 export function docText(node: RichNode | RichDoc | null | undefined): string {
   if (!node) return "";
   if ("text" in node && typeof node.text === "string") return node.text;
@@ -76,7 +60,6 @@ export const isDocEmpty = (doc: RichDoc | null | undefined) => {
   return docText(doc).trim() === "" && !hasImage;
 };
 
-/** Every library image a document uses. */
 export function docImages(doc: RichDoc | RichNode | null | undefined): string[] {
   if (!doc) return [];
   const out: string[] = [];
@@ -91,7 +74,6 @@ export function docImages(doc: RichDoc | RichNode | null | undefined): string[] 
   return out;
 }
 
-/** Every link inside a document (for the publish checks). */
 export function docLinks(doc: RichDoc | null | undefined): Link[] {
   const out: Link[] = [];
   const visit = (node: RichNode | RichDoc) => {
@@ -103,8 +85,6 @@ export function docLinks(doc: RichDoc | null | undefined): Link[] {
   if (doc) visit(doc);
   return out;
 }
-
-// Validation ---------------------------------------------------------------------------------------------
 
 const alignSchema = z.enum(["left", "center", "right"]).nullish();
 const accentSchema = z.enum(RICH_ACCENTS);
@@ -169,7 +149,6 @@ const nodeSchema: z.ZodType<RichNode> = z.lazy(() =>
   ]),
 ) as z.ZodType<RichNode>;
 
-/** A document of at most `max` characters of text. */
 export const richDocSchema = (max: number) =>
   z
     .object({ type: z.literal("doc"), content: z.array(nodeSchema).min(1).max(300) })
@@ -178,7 +157,6 @@ export const richDocSchema = (max: number) =>
       `Use no máximo ${max} caracteres.`,
     ) as z.ZodType<RichDoc>;
 
-/** pt must have text unless the field is optional; en/es may be empty while being written. */
 export const richTranslatableSchema = (max: number, optional = false) => {
   const doc = richDocSchema(max);
   return z.object({ pt: doc, en: doc, es: doc }).superRefine((value, ctx) => {
@@ -192,7 +170,6 @@ export const richTranslatableSchema = (max: number, optional = false) => {
   }) as unknown as z.ZodType<RichTranslatable>;
 };
 
-/** The document of a language (the Portuguese one when that language is still empty). */
 export const richIn = (value: RichTranslatable | undefined, lang: Language): RichDoc => {
   const own = value?.[lang];
   if (own && !isDocEmpty(own)) return own;

@@ -11,7 +11,6 @@ import { EditorBox, useSortableSensors, verticalOnly } from "./category-attribut
 import { AttributeCard } from "./category-attributes-field-attribute-card";
 import { AttributeEditor } from "./category-attributes-field-attribute-editor";
 
-/** Attributes and options of a category; every edit stays in the local draft until saved. */
 export function CategoryAttributesField({
   draft,
   canEdit,

@@ -1,6 +1,5 @@
 import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-
 import type { FilterGroup } from "@/components/shared/admin/list-filters";
 import { ALL } from "@/lib/shared/enums";
 import {
@@ -15,23 +14,15 @@ import { saleCatalogSource, type CatalogSource } from "@/lib/erp/sales/catalog-s
 
 const OPTION_PREFIX = "option:";
 
-/** Variations loaded per scroll step. */
 export const SALE_CATALOG_PAGE_SIZE = 24;
 
-/**
- * The sales catalog: filters and sort sent to the database, one page at a time (infinite scroll),
- * plus the filter options for the current search. `groups` are the selects for the shared
- * `ListFilters` panel: category, collection, availability and one per attribute (size, colour…).
- */
 export function useSaleCatalog({
   search,
   fairId,
   source = saleCatalogSource,
 }: {
   search: string;
-  /** Selling at a fair edition: only what is on its stand. */
   fairId?: string | undefined;
-  /** Where the articles come from; the sales ones by default. */
   source?: CatalogSource;
 }) {
   const [filters, setFilters] = useState<SaleCatalogFilters>(noSaleFilters);
@@ -47,7 +38,6 @@ export function useSaleCatalog({
   });
   const facets = facetsQuery.data?.ok ? facetsQuery.data.facets : undefined;
 
-  // A chosen option that the other filters no longer offer stops counting.
   const options = useMemo(() => {
     const offered = new Map((facets?.options ?? []).map((item) => [item.attribute, item.names]));
     return Object.fromEntries(
@@ -97,7 +87,6 @@ export function useSaleCatalog({
               value: filters.categoryId,
               defaultValue: ALL,
               options: [all("Todas as categorias"), ...toOptions(facets?.categories ?? [])],
-              // Options belong to the categories that define them.
               onChange: (value: string) => set({ categoryId: value, options: {} }),
             },
           ]
@@ -154,7 +143,6 @@ export function useSaleCatalog({
     variants,
     total: first?.ok ? first.total : 0,
     error: failed && !failed.ok ? failed.message : null,
-    /** First load, or a new search/filter with nothing to show yet. */
     loading: query.isPending || (query.isPlaceholderData && query.isFetching),
     loadingMore: query.isFetchingNextPage,
     hasMore: query.hasNextPage,

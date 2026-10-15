@@ -48,11 +48,6 @@ function LinkDialog({
   );
 }
 
-/**
- * The references of the order on the tracking page: what the customer and the team attached, with a
- * way to send more images or PDFs (up to 5 in all) or a link that holds the rest. The customer can
- * only take back what they sent, and only while the work has not started.
- */
 export function PortalReferencesBlock({ token }: { token: string }) {
   const queryClient = useQueryClient();
   const key = ["order-references", token];
@@ -62,7 +57,6 @@ export function PortalReferencesBlock({ token }: { token: string }) {
   const query = useQuery({
     queryKey: key,
     queryFn: () => listPortalReferences({ data: { token } }),
-    // The links to the pictures last 5 minutes: ask again before they run out.
     refetchInterval: 4 * 60_000,
     refetchOnWindowFocus: true,
     retry: false,

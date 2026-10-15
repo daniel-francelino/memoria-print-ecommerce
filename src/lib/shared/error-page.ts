@@ -1,9 +1,3 @@
-/**
- * Fallback page for an error nobody caught. It is standalone HTML (no stylesheet to load, so no
- * CSS variables): the colours are the brand ones from `src/styles.css`, written out once here.
- * Areia #F5EFE7 · areia-clara #FBF7F0 · tinta #46301F · tinta-suave #7A5C42 · terracota-escura
- * #B83623 · borda #E4D8C6.
- */
 export function renderErrorPage(): string {
   return `<!doctype html>
 <html lang="pt-BR">

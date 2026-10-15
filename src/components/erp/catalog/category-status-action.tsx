@@ -1,6 +1,5 @@
 import { useRouter } from "@tanstack/react-router";
 import { CircleCheck, CircleOff } from "lucide-react";
-
 import { RecordActions } from "@/components/shared/admin/record-actions";
 import { useServerAction } from "@/hooks/shared/use-server-action";
 import { can } from "@/lib/shared/auth/actions";
@@ -9,7 +8,6 @@ import { setCategoryStatus } from "@/lib/erp/catalog/categories.functions";
 import type { CategoryDetail } from "@/lib/erp/catalog/types";
 import { ActiveStatus } from "@/lib/erp/catalog/types";
 
-/** Header button to inactivate / reactivate a category, with its confirmation. */
 export function CategoryStatusAction({ category }: { category: CategoryDetail }) {
   const auth = useAuth();
   const router = useRouter();

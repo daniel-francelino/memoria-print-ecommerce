@@ -1,6 +1,5 @@
 import { useCallback, useRef, useState } from "react";
 import { toast } from "sonner";
-
 import { MAX_ZIP_FILES } from "@/lib/shared/media/limits";
 import { prepareDownload } from "@/lib/shared/media/download.functions";
 import { downloadEntries, type DownloadProgress } from "@/lib/shared/media/zip-download";
@@ -8,10 +7,6 @@ import { downloadEntries, type DownloadProgress } from "@/lib/shared/media/zip-d
 export type DownloadSource =
   { assetIds: string[] } | { folderId: string } | { virtualFolderId: string };
 
-/**
- * Downloads files, a folder or a virtual folder: one file as it is, several as a `.zip`. Shows
- * progress and reports files that could not be fetched.
- */
 export function useBatchDownload() {
   const [progress, setProgress] = useState<DownloadProgress | null>(null);
   const running = useRef(false);

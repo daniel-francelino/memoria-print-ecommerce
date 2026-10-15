@@ -1,4 +1,3 @@
-// The database raises error codes; the UI text is Portuguese.
 const messages: Record<string, string> = {
   cannot_change_own_access: "Não pode alterar o seu próprio estado ou perfil.",
   last_admin_required: "Precisa existir pelo menos um administrador ativo.",
@@ -102,7 +101,6 @@ const messages: Record<string, string> = {
   price_required: "O preço precisa ser superior a zero numa variação ativa de um produto ativo.",
   price_requires_permission: "Sem permissão para definir ou alterar preços.",
   cost_requires_permission: "Sem permissão para definir ou alterar custos.",
-  // Payments, sales and costs
   receivable_not_found: "Conta a receber não encontrada.",
   payment_invalid: "Pagamento inválido: confirme o valor, o meio e a data.",
   payment_exceeds_balance: "O valor ultrapassa o que falta receber ou pagar.",
@@ -274,7 +272,6 @@ const messages: Record<string, string> = {
     "Esta imagem ainda é usada pelo site (no conteúdo em edição ou na versão publicada).",
   site_media_publications_version_id_fkey:
     "Esta imagem está publicada no site: retire-a primeiro em Site › Imagens do site.",
-  // Database constraints (matched by name in the error message)
   suppliers_name_uniq: "Já existe um fornecedor com este nome.",
   supplier_items_name_uniq: "Este fornecedor já tem um artigo com este nome.",
   supplier_items_preferred_uniq: "Já existe um fornecedor preferido para este item.",
@@ -297,10 +294,6 @@ export const dbErrorMessage = (raw: string, fallback = "Não foi possível salva
   return code ? (messages[code] ?? fallback) : fallback;
 };
 
-/**
- * What kind of failure a database error is, for the code to decide on (`Failure.code`) instead of
- * comparing texts: permission, missing record, conflict, record in use, invalid data or unknown.
- */
 export type ErrorCode =
   "denied" | "not_found" | "conflict" | "in_use" | "invalid" | "unavailable" | "unknown";
 

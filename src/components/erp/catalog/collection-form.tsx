@@ -2,7 +2,6 @@ import { useRouter } from "@tanstack/react-router";
 import { Save } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
-
 import { Field, FormError } from "@/components/shared/admin/auth-shell";
 import { TextAreaField } from "@/components/shared/admin/form-fields";
 import { Button } from "@/components/shared/ui/button";
@@ -19,7 +18,6 @@ import { collectionFormSchema } from "@/lib/erp/catalog/schemas";
 import type { CollectionStatus } from "@/lib/erp/catalog/types";
 import { formClassName } from "@/lib/shared/utils";
 
-/** Name, description and launch date of a collection; creates when there is no `collection`. */
 export function CollectionForm({
   collection,
   readOnly = false,
@@ -37,7 +35,6 @@ export function CollectionForm({
     status?: CollectionStatus;
   };
   readOnly?: boolean;
-  /** Products of the collection; when given, they are edited together with the form. */
   products?: { items: CollectionProductItem[]; visible: boolean };
   canAssignProducts?: boolean;
   onSaved?: () => void | Promise<void>;

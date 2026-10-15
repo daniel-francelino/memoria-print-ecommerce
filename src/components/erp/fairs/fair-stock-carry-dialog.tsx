@@ -1,17 +1,13 @@
 import { CheckCheck, PackageCheck, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-
 import { FormError } from "@/components/shared/admin/auth-shell";
 import { NumberField } from "@/components/shared/admin/form-fields";
-
 import { carryFairStock } from "@/lib/erp/fairs/fairs.functions";
 import type { PackingItem } from "@/lib/erp/fairs/types";
-
 import { parseQty, qty } from "./fair-stock-shared";
 import { FormDialog } from "@/components/shared/admin/form-dialog";
 
-/** Confirms how much of each reserved item was really taken to the stand. */
 export function FairStockCarryDialog({
   fairId,
   items,
@@ -21,7 +17,6 @@ export function FairStockCarryDialog({
   onDone,
 }: {
   fairId: string;
-  /** The reserved items not confirmed yet. */
   items: PackingItem[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -41,7 +36,6 @@ export function FairStockCarryDialog({
       setAttempt(crypto.randomUUID());
       setError(null);
     }
-    // The values start when the dialog opens, not each time the list is refreshed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 

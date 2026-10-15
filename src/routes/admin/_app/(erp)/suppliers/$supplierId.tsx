@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { Plus, ShoppingBasket } from "lucide-react";
-
 import { ActiveStatusBadge } from "@/components/erp/catalog/active-status-badge";
 import { EmptyState } from "@/components/shared/admin/empty-state";
 import { PageHeader } from "@/components/shared/admin/page-header";
@@ -82,7 +81,6 @@ function SupplierPage() {
 const rowClass =
   "flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-background px-4 py-2 text-sm transition-colors hover:bg-accent";
 
-/** The latest purchases from this supplier: the history by supplier. */
 function Purchases({ supplierId }: { supplierId: string }) {
   const auth = useAuth();
   const { data, isLoading } = useQuery({

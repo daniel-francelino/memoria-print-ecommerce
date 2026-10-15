@@ -9,7 +9,6 @@ import {
   Settings2,
 } from "lucide-react";
 import { useState } from "react";
-
 import { IconButton } from "@/components/shared/admin/icon-button";
 import { PageHeader } from "@/components/shared/admin/page-header";
 import { RecordUnavailable } from "@/components/shared/admin/record-unavailable";
@@ -56,7 +55,6 @@ import { SectionCard } from "@/components/shared/admin/section-card";
 
 export const Route = createFileRoute("/admin/_app/(erp)/orders/$orderId")({
   head: adminHead("Encomenda"),
-  // The tab open: the notifications of the customer send people straight to "cliente".
   validateSearch: (
     search: Record<string, unknown>,
   ): { aba?: "cliente" | "gestao" | undefined } => ({
@@ -188,7 +186,6 @@ function OrderPage() {
           </TabsTrigger>
         </TabsList>
 
-        {/* What is being made: the lines, their art and the delivery. */}
         <TabsContent value="order" className="mt-0 space-y-6">
           {isDraft ? (
             can(auth, "orders.update") ? (
@@ -218,14 +215,12 @@ function OrderPage() {
           ) : null}
         </TabsContent>
 
-        {/* Everything about the customer: the quote, the conversation and their references. */}
         <TabsContent value="cliente" className="mt-0 space-y-6">
           <OrderQuotePanel order={order} />
           <OrderChatPanel order={order} />
           <OrderReferencesPanel order={order} />
         </TabsContent>
 
-        {/* The back office: tasks, money, materials and what happened to the order. */}
         <TabsContent value="gestao" className="mt-0 space-y-6">
           {!isDraft ? <TasksPanel order={order} assignees={assignees} /> : null}
           {!isDraft && account ? (
@@ -248,7 +243,6 @@ function Indicator({ label, value }: { label: string; value: string }) {
   );
 }
 
-/** Consume packaging or materials for a line (needs stock.adjust); costs are a link for those who may see them. */
 function MaterialsPanel({ order }: { order: OrderDetail }) {
   const auth = useAuth();
   const router = useRouter();

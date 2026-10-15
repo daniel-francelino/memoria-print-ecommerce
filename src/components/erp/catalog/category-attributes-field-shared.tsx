@@ -40,7 +40,6 @@ export function DragHandle({
   );
 }
 
-/** Applies on Enter without submitting the category form that contains the editor. */
 export const applyOnEnter = (apply: () => void) => (event: KeyboardEvent<HTMLDivElement>) => {
   if (event.key === "Enter" && event.target instanceof HTMLInputElement) {
     event.preventDefault();

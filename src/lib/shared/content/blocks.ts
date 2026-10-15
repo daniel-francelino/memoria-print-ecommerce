@@ -1,5 +1,4 @@
 import { z } from "zod";
-
 import { linkSchema, type Link } from "./link";
 import {
   richIn,
@@ -18,30 +17,15 @@ import {
   type Translatable,
 } from "./types";
 
-/**
- * Registry of components (docs/cms-dynamic-architecture.md, section 6). A component is a type of
- * piece that can be placed on a page (or, as a layout, be the header or the footer of one). Each
- * one describes its fields once: the editor, the validation (client, server, publication) and the
- * conversion to the props of the site component all come from these definitions.
- *
- * Field keys are the prop names of the components (`HomeTranslation`, `CatalogTranslation`), so a
- * block's content, read in one language, is what the component receives. Links are not translated:
- * they reach the component as they are and are turned into an address when the page is drawn.
- */
-
-// Fields -------------------------------------------------------------------------------------------------
-
 export type TextField = {
   key: string;
   label: string;
   kind: "text" | "long";
   max: number;
   hint?: string;
-  /** May stay empty (also in Portuguese): the site then leaves it out. */
   optional?: boolean;
 };
 
-/** A destination (see link.ts). Optional: without one the button simply is not shown. */
 export type LinkField = {
   key: string;
   label: string;
@@ -50,7 +34,6 @@ export type LinkField = {
   optional?: boolean;
 };
 
-/** A switch (not translated). */
 export type ToggleField = {
   key: string;
   label: string;
@@ -59,7 +42,6 @@ export type ToggleField = {
   hint?: string;
 };
 
-/** A whole number within limits (not translated). */
 export type NumberField = {
   key: string;
   label: string;
@@ -70,7 +52,6 @@ export type NumberField = {
   hint?: string;
 };
 
-/** A menu of the site, chosen by name (the content keeps its id). */
 export type MenuField = {
   key: string;
   label: string;
@@ -79,21 +60,15 @@ export type MenuField = {
   optional?: boolean;
 };
 
-/** Formatted text (headings, lists, links, images…), one document per language. */
 export type RichTextField = {
   key: string;
   label: string;
   kind: "richText";
-  /** Characters of text, counting every language separately. */
   max: number;
   hint?: string;
   optional?: boolean;
 };
 
-/**
- * One image; its alternative text is another field. In the fixed pages null keeps the image in the
- * code; in the generic blocks the image is `required`.
- */
 export type ImageField = {
   key: string;
   label: string;
@@ -102,7 +77,6 @@ export type ImageField = {
   required?: boolean;
 };
 
-/** One of a few fixed options (not translated): where the image goes, what a button does. */
 export type ChoiceField = {
   key: string;
   label: string;
@@ -111,7 +85,6 @@ export type ChoiceField = {
   hint?: string;
 };
 
-/** The simple fields that can also sit inside a group or a repeatable item. */
 export type LeafField = TextField | LinkField | ImageField | ToggleField | ChoiceField | MenuField;
 
 export type GroupField = { key: string; label: string; kind: "group"; fields: LeafField[] };
@@ -120,7 +93,6 @@ export type ListField = {
   key: string;
   label: string;
   kind: "list";
-  /** Label of one entry («Referência»). */
   itemLabel: string;
   itemKind: "text" | "long";
   max: number;
@@ -129,7 +101,6 @@ export type ListField = {
   hint?: string;
 };
 
-/** A repeatable item made of simple fields (cards, steps, questions). */
 export type ItemsField = {
   key: string;
   label: string;
@@ -141,11 +112,6 @@ export type ItemsField = {
   hint?: string;
 };
 
-/**
- * Images at fixed positions of a section (a gallery), each with its alternative text. A slot without
- * a library image is left out of the section. Read in one language it
- * gives `altKey` (the texts, as the component expects them) and `key` (the images).
- */
 export type SlotsField = {
   key: string;
   altKey: string;
@@ -157,7 +123,6 @@ export type SlotsField = {
   hint?: string;
 };
 
-/** Library images with their alternative texts, as many as the person wants within the limits. */
 export type GalleryField = {
   key: string;
   label: string;
@@ -169,10 +134,6 @@ export type GalleryField = {
   hint?: string;
 };
 
-/**
- * Products of the showcase picked by hand, in the order the section shows them (their ids). A
- * product that is no longer on the site is simply left out when the section is drawn.
- */
 export type ProductsField = {
   key: string;
   label: string;
@@ -192,12 +153,8 @@ export type FieldDef =
   | RichTextField
   | NumberField;
 
-/** A library image used by the content (its public address is resolved when publishing). */
 export type ImageRef = { versionId: string };
 
-// Components ---------------------------------------------------------------------------------------------
-
-/** Where a component can go: in the body of a page, or as the header / footer of one. */
 export type ComponentRegion = "page" | "header" | "footer";
 
 export type ComponentCategory =
@@ -214,7 +171,6 @@ export const COMPONENT_CATEGORIES: Record<ComponentCategory, string> = {
   rodape: "Rodapés",
 };
 
-/** What a block may choose about how it looks. Names only: the palette and the spacing are fixed. */
 export type AppearanceOptions = { background?: boolean; spacing?: boolean; accent?: boolean };
 
 export type SystemKey = "home" | "catalog";
@@ -225,13 +181,10 @@ export type BlockDef = {
   category: ComponentCategory;
   label: string;
   description: string;
-  /** Version of the shape of the content; a change needs a migration of what is stored. */
   schemaVersion: number;
   fields: FieldDef[];
   appearance?: AppearanceOptions;
-  /** At most one per page. */
   singleton?: boolean;
-  /** The system pages listed here do not work without it, so it cannot be removed from them. */
   requiredOn?: SystemKey[];
 };
 
@@ -274,7 +227,6 @@ const toggle = (key: string, label: string, def: boolean, hint?: string): Toggle
 const BG_ALL: AppearanceOptions = { background: true, spacing: true };
 
 export const COMPONENTS = [
-  // From the home page ------------------------------------------------------------------------------
   {
     type: "hero",
     region: "page",
@@ -556,7 +508,6 @@ export const COMPONENTS = [
       link("ctaCustomLink", "Destino do botão «personalizado»"),
     ],
   },
-  // From the catalogue page -------------------------------------------------------------------------
   {
     type: "catalogHeader",
     region: "page",
@@ -594,7 +545,6 @@ export const COMPONENTS = [
       link("ctaLink", "Destino do botão"),
     ],
   },
-  // Generic blocks ------------------------------------------------------------------------------------
   {
     type: "textSection",
     region: "page",
@@ -841,7 +791,6 @@ export const COMPONENTS = [
       },
     ],
   },
-  // Layouts: headers and footers --------------------------------------------------------------------
   {
     type: "header.standard",
     region: "header",
@@ -923,7 +872,6 @@ export type ComponentType = (typeof COMPONENTS)[number]["type"];
 export const componentDef = (type: string): BlockDef | undefined =>
   (COMPONENTS as readonly BlockDef[]).find((component) => component.type === type);
 
-/** The components a page can hold, in the order the picker offers them. */
 export const PAGE_COMPONENTS = (COMPONENTS as readonly BlockDef[]).filter(
   (component) => component.region === "page",
 );
@@ -931,10 +879,7 @@ export const PAGE_COMPONENTS = (COMPONENTS as readonly BlockDef[]).filter(
 export const layoutComponents = (region: "header" | "footer") =>
   (COMPONENTS as readonly BlockDef[]).filter((component) => component.region === region);
 
-/** Content of a block: per field, a translatable text, a list of them, or groups of them. */
 export type BlockContent = Record<string, unknown>;
-
-// Appearance ---------------------------------------------------------------------------------------------
 
 export const BACKGROUNDS = [
   { value: "areia", label: "Areia" },
@@ -963,9 +908,6 @@ export const appearanceSchema = z
   })
   .strict() as unknown as z.ZodType<Appearance>;
 
-// Validation ---------------------------------------------------------------------------------------------
-
-/** pt required (it is the reference language); en/es may be empty while being written. */
 const translatable = (max: number) =>
   z.object({
     pt: z
@@ -986,7 +928,6 @@ const requiredImage = z.object(
   { invalid_type_error: "Escolha uma imagem." },
 );
 
-/** pt may stay empty too (an optional text the site leaves out). */
 const optionalTranslatable = (max: number) =>
   z.object({
     pt: z.string().trim().max(max, `Use no máximo ${max} caracteres.`),
@@ -1001,7 +942,6 @@ const leafSchema = (field: LeafField): z.ZodTypeAny => {
   switch (field.kind) {
     case "text":
     case "long":
-      // A text added to a block by an older version of the component may be missing.
       return z.preprocess((value) => value ?? { pt: "", en: "", es: "" }, textSchema(field));
     case "link":
       return field.optional
@@ -1072,19 +1012,15 @@ const fieldSchema = (field: FieldDef): z.ZodTypeAny => {
   }
 };
 
-/** Schema of a block's content (unknown types have none). */
 export const blockSchema = (type: string) => {
   const def = componentDef(type);
   if (!def) return null;
   return z.object(Object.fromEntries(def.fields.map((field) => [field.key, fieldSchema(field)])));
 };
 
-// Reading and writing per language ---------------------------------------------------------------
-
 const read = (value: unknown, lang: Language) =>
   value && typeof value === "object" ? String((value as Record<string, unknown>)[lang] ?? "") : "";
 
-/** One simple field read in a language. */
 function localizeLeaf(field: LeafField, value: unknown, lang: Language): unknown {
   switch (field.kind) {
     case "text":
@@ -1103,7 +1039,6 @@ function localizeLeaf(field: LeafField, value: unknown, lang: Language): unknown
   }
 }
 
-/** The content of a block in one language: exactly the props its site section receives. */
 export function localizeBlock(type: string, content: BlockContent, lang: Language) {
   const def = componentDef(type);
   if (!def) return {};
@@ -1120,7 +1055,6 @@ export function localizeBlock(type: string, content: BlockContent, lang: Languag
         );
         break;
       case "slots": {
-        // Releases made before the galleries had images kept only the texts, under `altKey`.
         const slots = Array.isArray(value)
           ? (value as { image?: ImageRef | null; alt?: unknown }[])
           : ((content[field.altKey] as unknown[] | undefined) ?? []).map((alt) => ({
@@ -1145,7 +1079,6 @@ export function localizeBlock(type: string, content: BlockContent, lang: Languag
       case "items":
         out[field.key] = Array.isArray(value)
           ? value.map((item: Record<string, unknown>, index) => ({
-              // The steps are numbered by their position (01, 02…).
               ...(def.type === "custom" ? { number: String(index + 1).padStart(2, "0") } : {}),
               ...Object.fromEntries(
                 field.fields.map((sub) => [sub.key, localizeLeaf(sub, item?.[sub.key], lang)]),
@@ -1173,7 +1106,6 @@ export function localizeBlock(type: string, content: BlockContent, lang: Languag
 
 const emptyText = (): Translatable => ({ pt: "", en: "", es: "" });
 
-/** The empty value of a simple field. */
 export function emptyLeaf(field: LeafField): unknown {
   switch (field.kind) {
     case "text":
@@ -1192,10 +1124,6 @@ export function emptyLeaf(field: LeafField): unknown {
   }
 }
 
-/**
- * Content of a block just added: empty texts, the minimum number of entries of each list and the
- * first option of each choice. It is incomplete until the person fills it in.
- */
 export function emptyBlock(type: string): BlockContent {
   const def = componentDef(type);
   if (!def) return {};
@@ -1240,22 +1168,16 @@ export function emptyBlock(type: string): BlockContent {
   return content;
 }
 
-/**
- * Content as stored, with whatever a newer version of the component added filled in with its empty
- * value, so an older block opens (and draws) without gaps.
- */
 export const normalizeContent = (type: string, content: BlockContent): BlockContent => ({
   ...emptyBlock(type),
   ...content,
 });
 
-/** Every translatable text of a block, with a readable label (for the publication checks). */
 export function blockTexts(type: string, content: BlockContent) {
   const def = componentDef(type);
   if (!def) return [];
   const texts: { label: string; value: Translatable }[] = [];
   const asT = (value: unknown) => (value ?? emptyText()) as Translatable;
-  // An optional text left empty is not on the site: nothing to translate.
   const push = (sub: Pick<TextField, "optional">, label: string, value: unknown) => {
     const text = asT(value);
     if (sub.optional && !text.pt.trim()) return;
@@ -1323,7 +1245,6 @@ export function blockTexts(type: string, content: BlockContent) {
   return texts;
 }
 
-/** Library images a block uses, wherever they are in its content. */
 export function blockImages(type: string, content: BlockContent): string[] {
   const def = componentDef(type);
   if (!def) return [];
@@ -1357,7 +1278,6 @@ export function blockImages(type: string, content: BlockContent): string[] {
   return [...new Set(ids)];
 }
 
-/** Every link a block holds (buttons, cards, links inside text), for the publication checks. */
 export function blockLinks(type: string, content: BlockContent): { label: string; link: Link }[] {
   const def = componentDef(type);
   if (!def) return [];
@@ -1396,7 +1316,6 @@ export function blockLinks(type: string, content: BlockContent): { label: string
   return out;
 }
 
-/** Ids of the menus a block (or layout) refers to. */
 export function blockMenus(type: string, content: BlockContent): string[] {
   const def = componentDef(type);
   if (!def) return [];

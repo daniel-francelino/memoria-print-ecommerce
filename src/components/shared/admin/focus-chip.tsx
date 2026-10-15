@@ -1,8 +1,6 @@
 import { Filter, X } from "lucide-react";
-
 import { Button } from "@/components/shared/ui/button";
 
-/** The situation a list was narrowed to from the dashboard, with a way to go back to the whole list. */
 export function FocusChip({ label, onClear }: { label: string; onClear: () => void }) {
   return (
     <div

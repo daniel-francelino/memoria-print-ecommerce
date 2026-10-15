@@ -3,7 +3,6 @@ import { pt } from "date-fns/locale/pt";
 import { CalendarRange, X } from "lucide-react";
 import { useState } from "react";
 import type { DateRange } from "react-day-picker";
-
 import { Button } from "@/components/shared/ui/button";
 import { Calendar } from "@/components/shared/ui/calendar";
 import { Label } from "@/components/shared/ui/label";
@@ -14,7 +13,6 @@ export type DateRangeValue = { from: string; to: string };
 
 const show = (date: Date) => format(date, "d MMM yyyy", { locale: pt });
 
-/** "1 out 2026 – 8 out 2026", "A partir de 1 out 2026", "Até 8 out 2026" or the placeholder. */
 function describe(from: Date | undefined, to: Date | undefined) {
   if (from && to) return `${show(from)} – ${show(to)}`;
   if (from) return `A partir de ${show(from)}`;
@@ -22,10 +20,6 @@ function describe(from: Date | undefined, to: Date | undefined) {
   return "Escolher período";
 }
 
-/**
- * Period in one field: a single calendar where the first click sets the start and the second the end.
- * Values are "YYYY-MM-DD" strings, empty when open-ended, like `DatePickerField`.
- */
 export function DateRangePicker({
   id,
   label,
@@ -83,7 +77,6 @@ export function DateRangePicker({
                 to: range?.to ? toDateValue(range.to) : "",
               };
               onChange(next);
-              // Both ends chosen: the period is complete.
               if (range?.from && range.to && range.from.getTime() !== range.to.getTime()) {
                 setOpen(false);
               }

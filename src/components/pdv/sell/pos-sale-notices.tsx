@@ -1,12 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { Check } from "lucide-react";
-
 import { Button } from "@/components/shared/ui/button";
 import { formatMoney } from "@/lib/shared/format";
-
 import type { SaleDone } from "./pos-sell-draft";
 
-/** The sale that just went through: total, change to give, receipt and «new sale». */
 export function PosSaleDone({ done, onNewSale }: { done: SaleDone; onNewSale: () => void }) {
   return (
     <div
@@ -14,7 +11,6 @@ export function PosSaleDone({ done, onNewSale }: { done: SaleDone; onNewSale: ()
       className="flex flex-wrap items-center gap-3 rounded-2xl border border-cacto bg-card p-4"
     >
       <Check className="size-6 text-cacto" aria-hidden="true" />
-      {/* Wide enough to keep the text on one line; the buttons go below on a phone. */}
       <div className="min-w-[12rem] flex-1">
         <p className="font-medium text-foreground">Venda concluída · {formatMoney(done.total)}</p>
         {done.change > 0 ? (
@@ -38,7 +34,6 @@ export function PosSaleDone({ done, onNewSale }: { done: SaleDone; onNewSale: ()
   );
 }
 
-/** The order created from the cart. */
 export function PosOrderDone({ orderId }: { orderId: string }) {
   return (
     <div

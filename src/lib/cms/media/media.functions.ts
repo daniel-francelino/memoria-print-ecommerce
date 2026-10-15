@@ -1,15 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
-
 import { requireActionServer, type Caller } from "@/lib/shared/auth/server-guards";
 import { mediaServerStorage } from "@/lib/shared/storage/server";
 import { sitePublicStorage } from "@/lib/shared/storage/public-storage";
 import { denied, fail, invalid, type Failure, type Result } from "@/lib/shared/server-utils";
-
 import { siteImagePicturesSchema, siteMediaVersionSchema } from "@/lib/shared/content/schemas";
 import { versionPictures, type VersionPicture } from "@/lib/cms/showcase/showcase.functions";
 import type { SiteIssue, SiteMediaItem } from "@/lib/shared/content/types";
 
-/** Longest side of the large web copy made at upload (src/hooks/use-media-upload.ts). */
 const LARGE_SIDE = 1600;
 
 type MediaStatusRow = {
@@ -23,7 +20,6 @@ type MediaStatusRow = {
   published: boolean;
 };
 
-/** The images a snapshot needs (the working copy, or a release) and whether they are public. */
 export const loadMediaStatus = async (caller: Caller, releaseId: string | null) => {
   const { data, error } = await caller.supabase.rpc("site_media_status", {
     p_release: releaseId,
@@ -37,7 +33,6 @@ const canPublishMedia = async (caller: Caller) => {
   return data === true;
 };
 
-/** What blocks or announces the publication of images (for the checks before publishing). */
 export const mediaIssues = async (caller: Caller, rows: MediaStatusRow[]): Promise<SiteIssue[]> => {
   const issues: SiteIssue[] = [];
   for (const row of rows) {
@@ -80,11 +75,6 @@ const scaled = (width: number, height: number, side: number) => {
   };
 };
 
-/**
- * Makes public every image the snapshot needs and is not public yet: copies its two web copies
- * (never the original) to the public space, named by the hash of their content, and records them.
- * Runs before publishing and before restoring a release.
- */
 export const ensureSiteMedia = async (
   caller: Caller,
   releaseId: string | null,
@@ -143,7 +133,6 @@ export const ensureSiteMedia = async (
   return { ok: true, published: pending.length };
 };
 
-/** Every image of the site: public ones and those the next publication will make public. */
 export const listSiteMedia = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ items: SiteMediaItem[] }>> => {
     const caller = await requireActionServer("site.view");
@@ -178,7 +167,6 @@ export const listSiteMedia = createServerFn({ method: "GET" }).handler(
   },
 );
 
-/** Takes the copies of an image off the public space (only when the site no longer uses it). */
 export const revokeSiteMedia = createServerFn({ method: "POST" })
   .validator(siteMediaVersionSchema)
   .handler(async ({ data }): Promise<Result<{ warning: string | null }>> => {
@@ -195,7 +183,6 @@ export const revokeSiteMedia = createServerFn({ method: "POST" })
     return { ok: true, warning: removed.ok ? null : removed.message };
   });
 
-/** Thumbnails of library versions used by the content, for the editors. */
 export const getSiteImagePictures = createServerFn({ method: "GET" })
   .validator(siteImagePicturesSchema)
   .handler(async ({ data }): Promise<Result<{ pictures: Record<string, VersionPicture> }>> => {

@@ -1,6 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-
 import { inspectImage } from "@/lib/shared/media/image-info";
 import {
   MAX_DERIVATIVE_BYTES,
@@ -15,7 +14,6 @@ import { getSupabaseAnonClient } from "@/lib/shared/supabase/anon";
 import { getPortalClient } from "@/lib/erp/orders/portal-session";
 import { mediaPublicStorage } from "@/lib/shared/storage/server";
 import type { ServerStorage } from "@/lib/shared/storage/types";
-
 import {
   PORTAL_MAX_FILES_PER_SEND,
   type PortalReferenceAnswer,
@@ -25,31 +23,23 @@ import {
 } from "./portal-references-types";
 import type { RpcName } from "@/lib/shared/supabase/types";
 import { invalid } from "@/lib/shared/server-utils";
-
-/**
- * What the customer can do with the references of the order from the tracking page. No session: the
- * database functions validate the secret code themselves, and the server signs links and checks the
- * uploaded files with the app's own credentials (so it needs the R2 storage).
- */
+import { logError } from "@/lib/shared/logger";
 
 const id = z.string().uuid();
 const token = z.string().min(16).max(128);
 const SIGNED_SECONDS = 300;
 
 const callPublic = async <T>(name: RpcName, args: Record<string, unknown>) => {
-  // The grant of this browser goes with the request, so the database knows the password was typed.
   const linkToken = args["p_token"];
   const client =
     typeof linkToken === "string" ? getPortalClient(linkToken) : getSupabaseAnonClient();
   const { data, error } = await client.rpc(name, args as never);
   if (error) {
-    console.error(`[portal-references] ${name} failed:`, error.message);
+    logError(`[portal-references] ${name} failed:`, error.message);
     return null;
   }
   return data as T;
 };
-
-// Reading ------------------------------------------------------------------------
 
 type RawFile = Omit<PortalReferenceFile, "thumbUrl" | "displayUrl" | "fileUrl"> & {
   thumbKey: string | null;
@@ -67,7 +57,6 @@ type RawReferences =
       links: PortalReferenceLink[];
     };
 
-/** The references of the order, with links to the pictures good for 5 minutes. */
 export const listPortalReferences = createServerFn({ method: "POST" })
   .validator(z.object({ token }))
   .handler(async ({ data }): Promise<PortalReferencesResult | null> => {
@@ -113,8 +102,6 @@ export const listPortalReferences = createServerFn({ method: "POST" })
     };
   });
 
-// Sending ------------------------------------------------------------------------
-
 type Context = { state: "unavailable" | "closed" | "ok"; orderId?: string; remaining?: number };
 
 const createSchema = z.object({
@@ -139,10 +126,6 @@ const createSchema = z.object({
 export type PortalUploadResult =
   { ok: true; tickets: UploadTicket[] } | { ok: false; message: string };
 
-/**
- * Step 1: checks that the order takes references and how many files fit, opens one session per file
- * with keys inside the folder of the order, and signs the upload addresses.
- */
 export const createPortalUploads = createServerFn({ method: "POST" })
   .validator(createSchema)
   .handler(async ({ data }): Promise<PortalUploadResult> => {
@@ -195,7 +178,6 @@ export const createPortalUploads = createServerFn({ method: "POST" })
 
       const signed = {} as UploadTicket["uploads"];
       for (const kind of wanted) {
-        // The original is only accepted with the type declared for it; the copies are not typed.
         const target = await storage.createUploadTarget(
           keys[kind],
           kind === "original" ? file.mime : undefined,
@@ -208,7 +190,6 @@ export const createPortalUploads = createServerFn({ method: "POST" })
     return { ok: true, tickets };
   });
 
-/** `image/webp; charset=x` → `image/webp`. */
 const baseType = (contentType: string) => (contentType.split(";")[0] ?? "").trim().toLowerCase();
 
 const sha256 = async (buffer: ArrayBuffer) => {
@@ -226,7 +207,6 @@ type SessionInfo = {
   size?: number;
 };
 
-/** Drops the objects of a session (best effort) and marks it rejected. */
 const discard = async (
   storage: ServerStorage,
   tokenValue: string,
@@ -243,10 +223,6 @@ const confirmSchema = z.object({ token, sessionId: id });
 
 export type PortalConfirmResult = { state: PortalReferenceAnswer["state"]; message?: string };
 
-/**
- * Step 3: the server reads what was uploaded and checks its real content (not the declared type), the
- * size and the pixel limit. Only then is the file attached and shown. Repeating it is safe.
- */
 export const confirmPortalUpload = createServerFn({ method: "POST" })
   .validator(confirmSchema)
   .handler(async ({ data }): Promise<PortalConfirmResult> => {
@@ -287,8 +263,6 @@ export const confirmPortalUpload = createServerFn({ method: "POST" })
       return { state: again?.state ?? "unavailable" };
     }
 
-    // Measure before reading: the bucket may not limit sizes, and a huge object must never be pulled
-    // into memory.
     const info = await storage.stat(key);
     if (!info) return { state: "invalid", message: "O arquivo não chegou. Tente de novo." };
     if (info.size > maxBytesFor(mime) || info.size !== Number(session.size)) {
@@ -342,7 +316,6 @@ export const confirmPortalUpload = createServerFn({ method: "POST" })
     const buffer = await blob.arrayBuffer();
     const bytes = new Uint8Array(buffer);
 
-    // What the file really is decides, not what the browser declared.
     let width: number | null = null;
     let height: number | null = null;
     if (isDocumentMime(mime)) {
@@ -376,7 +349,6 @@ export const confirmPortalUpload = createServerFn({ method: "POST" })
     const outcome = await finalize(await sha256(buffer), blob.size, width, height, extraBytes);
     if (!outcome) return { state: "unavailable" };
     if (outcome.state !== "ok") {
-      // The file was valid but cannot be attached (the order is full or the work started): free it.
       await discard(storage, data.token, data.sessionId, session, "");
     }
     return { state: outcome.state };
@@ -394,8 +366,6 @@ export const cancelPortalUpload = createServerFn({ method: "POST" })
     await discard(storage, data.token, data.sessionId, session, "");
     return null;
   });
-
-// Taking back and links -------------------------------------------------------------
 
 const answer = async (name: RpcName, args: Record<string, unknown>) =>
   (await callPublic<PortalReferenceAnswer>(name, args)) ?? { state: "unavailable" as const };

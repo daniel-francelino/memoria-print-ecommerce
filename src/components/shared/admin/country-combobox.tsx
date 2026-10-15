@@ -1,6 +1,5 @@
 import { Check, ChevronDown } from "lucide-react";
 import { useState, type ReactNode } from "react";
-
 import { CountryFlag } from "@/components/shared/admin/country-flag";
 import { Button } from "@/components/shared/ui/button";
 import {
@@ -17,14 +16,9 @@ import { cn } from "@/lib/shared/utils";
 export type CountryOption = {
   code: string;
   name: string;
-  /** Shown after the name and also searched (the calling code, for phones). */
   detail?: string;
 };
 
-/**
- * A country picker you can search by typing: flag and name in a list, filtered as you type. The
- * trigger shows `triggerLabel` (what the caller wants to see of the choice) beside its flag.
- */
 export function CountryCombobox({
   id,
   options,
@@ -40,13 +34,10 @@ export function CountryCombobox({
 }: {
   id?: string;
   options: CountryOption[];
-  /** ISO code of the chosen country, or `""` for none (or for something not in the list). */
   value: string;
   onChange: (code: string) => void;
-  /** What the trigger shows for the choice; the name by default. */
   triggerLabel?: ReactNode;
   placeholder?: string;
-  /** With this, the list starts with an item that clears the choice. */
   clearLabel?: string;
   disabled?: boolean;
   invalid?: boolean;
@@ -57,8 +48,6 @@ export function CountryCombobox({
   const selected = options.find((item) => item.code === value);
 
   return (
-    // `modal`: inside a side panel (a dialog) the page scroll is locked, and the list of a
-    // popover that is not modal would not scroll with the wheel or the finger.
     <Popover modal open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button

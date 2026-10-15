@@ -19,7 +19,6 @@ const display = (field: string, value: string | null) => {
   return value;
 };
 
-/** What changed on a variation, newest first as the server sends it. */
 export function VariantChangeHistory({ changes }: { changes: VariantChange[] }) {
   return (
     <section aria-labelledby="variant-history" className="space-y-3">

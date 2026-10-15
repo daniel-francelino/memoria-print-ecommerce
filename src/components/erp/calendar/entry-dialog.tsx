@@ -2,7 +2,6 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, CalendarPlus, Save } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-
 import { Field, FormError } from "@/components/shared/admin/auth-shell";
 import { FieldGroup } from "@/components/shared/admin/field-group";
 import { Button } from "@/components/shared/ui/button";
@@ -37,7 +36,6 @@ import type { CalendarEntry } from "@/lib/erp/calendar/types";
 
 const NONE = "none";
 
-/** "09:30" → "10:30" (stays on the same day). */
 const plusOneHour = (time: string) => {
   const [hours, minutes] = time.split(":").map(Number);
   return `${String(Math.min((hours ?? 0) + 1, 23)).padStart(2, "0")}:${String(minutes ?? 0).padStart(2, "0")}`;
@@ -50,20 +48,14 @@ const REMINDERS = [
   { value: "7", label: "1 semana antes" },
 ];
 
-/**
- * Creates or edits a free appointment. Everything else on the calendar is changed where it
- * comes from, so this is the only form the calendar has.
- */
 export function EntryDialog({
   entryId,
   initialDate,
   initialTime,
   onClose,
 }: {
-  /** Absent when creating. */
   entryId?: string | undefined;
   initialDate: string;
-  /** A slot clicked on the hours grid: the appointment starts at that time instead of lasting all day. */
   initialTime?: string | undefined;
   onClose: () => void;
 }) {

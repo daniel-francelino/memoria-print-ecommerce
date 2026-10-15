@@ -1,5 +1,4 @@
 import { Plus, X } from "lucide-react";
-
 import { Button } from "@/components/shared/ui/button";
 import { MoneyField, SelectField, TextField } from "@/components/shared/admin/form-fields";
 import { Checkbox } from "@/components/shared/ui/checkbox";
@@ -12,7 +11,6 @@ import {
 import { parseEurosToCents } from "@/lib/shared/format";
 import { paymentMethodLabels, PaymentMethod } from "@/lib/erp/payments/types";
 
-/** The most payment lines one sale can be split into. */
 const MAX_LINES = 6;
 
 export type DraftLine = {
@@ -41,7 +39,6 @@ export const linesTotal = (lines: DraftLine[]) =>
     return sum + (typeof cents === "number" ? cents : 0);
   }, 0);
 
-/** Lines as the server functions expect them (invalid amounts become NaN so zod rejects them). */
 export const toPayloadLines = (lines: DraftLine[]) =>
   lines.map((line) => {
     const amount = parseEurosToCents(line.amount);
@@ -57,11 +54,9 @@ export const toPayloadLines = (lines: DraftLine[]) =>
     };
   });
 
-/** Non-cash receipts must be confirmed by whoever checked that the money arrived. */
 export const needsVerification = (lines: DraftLine[]) =>
   lines.some((line) => line.method !== PaymentMethod.Cash && !line.verified);
 
-/** Rows for splitting one payment between methods; cash can show the change. */
 export function PaymentLinesEditor({
   lines,
   onChange,
@@ -74,9 +69,7 @@ export function PaymentLinesEditor({
   onChange: (lines: DraftLine[]) => void;
   toCollectCents: number;
   idPrefix: string;
-  /** Cash lines ask for the amount handed over, to show the change. */
   askTendered?: boolean;
-  /** The last line can be removed too (the caller then treats "no lines" as "not paying now"). */
   allowEmpty?: boolean;
 }) {
   const update = (key: string, patch: Partial<DraftLine>) =>

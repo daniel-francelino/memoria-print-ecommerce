@@ -1,5 +1,4 @@
 import { Link2 } from "lucide-react";
-
 import { Badge } from "@/components/shared/ui/badge";
 import {
   Tooltip,
@@ -10,7 +9,6 @@ import {
 import { formatDateTime } from "@/lib/shared/format";
 import { cn } from "@/lib/shared/utils";
 
-/** «Compartilhada»: something has an active share link; the tooltip says when it ends. */
 export function SharedBadge({
   expiresAt,
   className,

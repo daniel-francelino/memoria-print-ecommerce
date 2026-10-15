@@ -29,7 +29,6 @@ export const eventStatusLabels: Record<EventStatus, string> = {
 };
 
 export type CalendarEvent = {
-  /** Stable: kind and source record. */
   id: string;
   kind: EventKind;
   title: string;
@@ -40,7 +39,6 @@ export type CalendarEvent = {
   endTime: string | null;
   status: EventStatus;
   overdue: boolean;
-  /** Where the record lives; free appointments have none. */
   link: string | null;
   owner: string | null;
   visibility: "personal" | "team" | null;
@@ -66,10 +64,8 @@ export type CalendarPeriod = {
   generatedAt: string;
 };
 
-/** The last day of an event (a one-day event ends the day it starts). */
 export const lastDay = (event: Pick<CalendarEvent, "startsOn" | "endsOn">) =>
   event.endsOn ?? event.startsOn;
 
-/** The event covers the day. */
 export const coversDay = (event: Pick<CalendarEvent, "startsOn" | "endsOn">, day: string) =>
   event.startsOn <= day && lastDay(event) >= day;

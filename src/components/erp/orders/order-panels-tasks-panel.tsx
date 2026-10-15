@@ -3,7 +3,6 @@ import { useState } from "react";
 import { FormError } from "@/components/shared/admin/auth-shell";
 import { EmptyState } from "@/components/shared/admin/empty-state";
 import { Button } from "@/components/shared/ui/button";
-
 import { DatePickerField } from "@/components/shared/ui/date-picker-field";
 import { Input } from "@/components/shared/ui/input";
 import { Label } from "@/components/shared/ui/label";
@@ -35,7 +34,6 @@ const nextTaskStatus: Record<TaskStatus, TaskStatus> = {
   [TaskStatus.Done]: TaskStatus.Todo,
 };
 
-/** Internal tasks of the order (briefing, art, packaging, …). */
 export function TasksPanel({ order, assignees }: { order: OrderDetail; assignees: Assignee[] }) {
   const auth = useAuth();
   const { busy, run } = useRun();

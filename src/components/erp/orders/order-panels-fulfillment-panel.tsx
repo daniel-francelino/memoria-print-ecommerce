@@ -5,7 +5,6 @@ import { EmptyState } from "@/components/shared/admin/empty-state";
 import { ZoomableThumb } from "@/components/shared/media/zoomable-thumb";
 import { Badge } from "@/components/shared/ui/badge";
 import { Button } from "@/components/shared/ui/button";
-
 import { useVariantThumbs } from "@/hooks/erp/catalog/use-thumbs";
 import { can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
@@ -21,7 +20,6 @@ import { SectionCard } from "@/components/shared/admin/section-card";
 import { PanelTitle, useRun } from "./order-panels-shared";
 import { FormDialog } from "@/components/shared/admin/form-dialog";
 
-/** Deliveries: new fulfillment (pickup delivers at once, shipping waits for the receipt) and history. */
 export function FulfillmentPanel({ order }: { order: OrderDetail }) {
   const auth = useAuth();
   const { busy, run } = useRun();

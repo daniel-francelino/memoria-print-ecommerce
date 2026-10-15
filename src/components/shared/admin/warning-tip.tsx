@@ -1,6 +1,5 @@
 import { CircleAlert, TriangleAlert } from "lucide-react";
 import type { ReactNode } from "react";
-
 import {
   Tooltip,
   TooltipContent,
@@ -9,10 +8,6 @@ import {
 } from "@/components/shared/ui/tooltip";
 import { cn } from "@/lib/shared/utils";
 
-/**
- * A warning as an icon: yellow for something to look at, red for something that blocks or is
- * wrong. The sentence shows in a tooltip (hover, focus or tap) and is the button's accessible name.
- */
 export function WarningTip({
   label,
   tone = "warning",

@@ -1,8 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-
 import { getPublishedSeoFiles } from "@/lib/site/public/public.functions";
 
-/** The sitemap of the published release; without one there is nothing to list, so 404. */
 export const Route = createFileRoute("/(site)/sitemap.xml")({
   server: {
     handlers: {

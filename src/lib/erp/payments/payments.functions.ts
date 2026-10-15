@@ -1,5 +1,4 @@
 import { createServerFn } from "@tanstack/react-start";
-
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import {
   cleanSearch,
@@ -9,7 +8,6 @@ import {
   type Page,
   type Result,
 } from "@/lib/shared/server-utils";
-
 import {
   listPaymentsSchema,
   listReceivablesSchema,
@@ -98,7 +96,6 @@ export const listReceivables = createServerFn({ method: "GET" })
 
 export type PaymentRow = PaymentMovement & { who: string; origin: string };
 
-/** Money movements (receipts, refunds, reversals) with the account they belong to. */
 export const listPayments = createServerFn({ method: "GET" })
   .validator(listPaymentsSchema)
   .handler(async ({ data }): Promise<Result<Page<PaymentRow>>> => {
@@ -172,7 +169,6 @@ export const listPayments = createServerFn({ method: "GET" })
     };
   });
 
-/** The account of an order or sale with its plan and movements; `null` when none exists yet. */
 export const getReceivable = createServerFn({ method: "GET" })
   .validator(receivableRefSchema)
   .handler(async ({ data }): Promise<Result<{ receivable: ReceivableDetail | null }>> => {

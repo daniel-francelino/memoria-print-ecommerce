@@ -2,9 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { PackageMinus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-
 import { FormError } from "@/components/shared/admin/auth-shell";
-
 import { Input } from "@/components/shared/ui/input";
 import { Label } from "@/components/shared/ui/label";
 import {
@@ -19,10 +17,6 @@ import { consumeSchema } from "@/lib/erp/costs/schemas";
 import { formatMoney } from "@/lib/shared/format";
 import { FormDialog } from "@/components/shared/admin/form-dialog";
 
-/**
- * Takes a material or packaging from stock for an order line. The cost (when the person may see it)
- * is recorded once with the movement; whoever only has stock access just records the quantity.
- */
 export function ConsumeMaterialDialog({
   open,
   onOpenChange,

@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-
 import { ActiveStatusBadge } from "@/components/erp/catalog/active-status-badge";
 import { PageHeader } from "@/components/shared/admin/page-header";
 import { RecordUnavailable } from "@/components/shared/admin/record-unavailable";

@@ -1,7 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Bell } from "lucide-react";
 import { useState } from "react";
-
 import { Button } from "@/components/shared/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/shared/ui/popover";
 import { dayGroup } from "@/lib/shared/notifications/format";
@@ -9,10 +8,8 @@ import {
   useNotificationActions,
   useNotificationSummary,
 } from "@/lib/shared/notifications/use-notifications";
-
 import { NotificationRow } from "./notification-item";
 
-/** Bell with the unread counter and a panel with the latest notifications. */
 export function NotificationBell() {
   const [open, setOpen] = useState(false);
   const { data } = useNotificationSummary();

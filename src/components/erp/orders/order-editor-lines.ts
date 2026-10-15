@@ -2,7 +2,6 @@ import type { Offer } from "@/lib/erp/catalog/types";
 import { centsToEurosInput, parseEurosToCents } from "@/lib/shared/format";
 import type { OrderDetail, VariantChoice } from "@/lib/erp/orders/types";
 
-/** A line while it is being edited: amounts are the masked euro strings, not cents. */
 export type EditorLine = {
   key: string;
   variantId: string;
@@ -51,7 +50,6 @@ export const lineFromOrder = (line: OrderDetail["lines"][number]): EditorLine =>
   personalization: line.personalization ?? "",
 });
 
-/** Sum of the lines that parse; invalid ones are skipped (the server reports them on save). */
 export const linesTotal = (lines: EditorLine[]) =>
   lines.reduce((sum, line) => {
     const quantity = Number(line.quantity);
@@ -61,7 +59,6 @@ export const linesTotal = (lines: EditorLine[]) =>
     return sum + quantity * price - (typeof discount === "number" ? discount : 0);
   }, 0);
 
-/** Lines as the server expects them; price and discount are only sent when the user may set them. */
 export const linesToItems = (lines: EditorLine[], can: { price: boolean; discount: boolean }) =>
   lines.map((line) => {
     const price = parseEurosToCents(line.price);

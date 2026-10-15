@@ -2,7 +2,6 @@ import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-quer
 import { ArrowLeft, Check, FolderOpen, Images, Upload } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-
 import { EmptyState } from "@/components/shared/admin/empty-state";
 import { PaginationBar } from "@/components/shared/admin/pagination-bar";
 import { Button } from "@/components/shared/ui/button";
@@ -23,7 +22,6 @@ import { can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { listMedia, moveMedia } from "@/lib/shared/media/media.functions";
 import type { MediaItem } from "@/lib/shared/media/types";
-
 import { MediaAssetCard } from "./media-asset-card";
 import { MediaFolderGrid } from "./media-folder-grid";
 import { FolderTrail } from "./media-folder-parts";
@@ -35,12 +33,6 @@ import { ALL } from "@/lib/shared/enums";
 
 const PAGE_SIZE = 12;
 
-/**
- * Shared chooser of library images, laid out like the library page (folders, file cards with a
- * checkbox, page selection, pagination). Uploading is a second tab. Only images can be chosen
- * here (documents are not used as pictures). Cancelling associates nothing; the caller decides
- * what to do with the confirmed files.
- */
 export function MediaPicker({
   open,
   onOpenChange,
@@ -51,9 +43,7 @@ export function MediaPicker({
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** How many images may be chosen (1 = single choice). */
   max: number;
-  /** Versions that cannot be chosen again (already in the place being edited). */
   excludeVersionIds?: string[];
   title?: string;
   onConfirm: (items: MediaItem[]) => void;
@@ -70,12 +60,10 @@ export function MediaPicker({
   const [folderId, setFolderId] = useState<string | null>(null);
   const debounced = useDebouncedValue(search.trim(), 300);
   const searching = debounced !== "";
-  // Folders are hidden the moment something is typed, not only when the (delayed) search starts.
   const typing = search.trim() !== "";
   const [selected, setSelected] = useState<MediaItem[]>([]);
   const [justUploaded, setJustUploaded] = useState<string[]>([]);
 
-  // Start clean every time the picker opens.
   useEffect(() => {
     if (open) {
       setSelected([]);
@@ -114,7 +102,6 @@ export function MediaPicker({
   const isSelected = (item: MediaItem) => selected.some((existing) => existing.id === item.id);
   const pageSelected = selectable.length > 0 && selectable.every(isSelected);
 
-  // Files that were just uploaded start out selected (once the refreshed library has them).
   useEffect(() => {
     if (justUploaded.length === 0 || items.length === 0) return;
     const fresh = items.filter(
@@ -163,7 +150,6 @@ export function MediaPicker({
     <Dialog
       open={open}
       onOpenChange={(next) => {
-        // Closing mid-upload would lose the files that are still being sent.
         if (!next && uploading) return;
         onOpenChange(next);
       }}
@@ -256,8 +242,6 @@ export function MediaPicker({
 
               <MediaGrid
                 data={data}
-                // A new search, folder or page keeps the old images on screen while it loads; show the
-                // skeleton instead (also while the person is still typing), so it is clear that it is loading.
                 isLoading={
                   isLoading ||
                   foldersLoading ||
@@ -336,7 +320,6 @@ export function MediaPicker({
                 kinds={[MediaKind.Image]}
                 onBusyChange={setUploading}
                 onUploaded={async (outcomes) => {
-                  // New files go to the folder that was open; a duplicate keeps its place.
                   if (folderId && canMove) {
                     const fresh = outcomes
                       .filter((outcome) => !outcome.reused)

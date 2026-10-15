@@ -2,13 +2,10 @@ import { useRouter } from "@tanstack/react-router";
 import { PackageCheck, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-
 import { FormError } from "@/components/shared/admin/auth-shell";
 import { MoneyField, NumberField, TextAreaField } from "@/components/shared/admin/form-fields";
-
 import { Checkbox } from "@/components/shared/ui/checkbox";
 import { DatePickerField } from "@/components/shared/ui/date-picker-field";
-
 import { centsToEurosInput, parseEurosToCents } from "@/lib/shared/format";
 import { receivePurchase } from "@/lib/erp/purchases/purchases.functions";
 import { receivePurchaseSchema } from "@/lib/erp/purchases/schemas";
@@ -20,10 +17,6 @@ const decimal = (text: string) => Number(text.trim().replace(",", "."));
 const openOf = (line: PurchaseDetail["lines"][number]) =>
   Math.max(line.quantity - line.cancelled - line.received, 0);
 
-/**
- * What arrived: one quantity per line still to arrive (the whole remainder by default), the real
- * price when it differs, and the date. A counted item goes into the stock, once.
- */
 export function ReceiveDialog({
   purchase,
   open,

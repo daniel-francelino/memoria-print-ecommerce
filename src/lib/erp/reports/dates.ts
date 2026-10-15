@@ -3,7 +3,6 @@ import { LOCALE } from "@/lib/shared/format";
 
 const TIME_ZONE = "Europe/Lisbon";
 
-/** Today's date in Lisbon as YYYY-MM-DD (en-CA formats dates that way). */
 export const todayLisbon = () =>
   new Intl.DateTimeFormat("en-CA", {
     timeZone: TIME_ZONE,
@@ -23,7 +22,6 @@ export type Preset = {
   range: (today: string) => { from: string; to: string };
 };
 
-/** This month up to today: the period a report opens on. */
 export const thisMonth = (today: string) => ({ from: `${today.slice(0, 8)}01`, to: today });
 
 export const presets: Preset[] = [

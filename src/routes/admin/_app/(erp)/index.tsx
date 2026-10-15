@@ -1,5 +1,4 @@
 import { createFileRoute, getRouteApi } from "@tanstack/react-router";
-
 import { PageHeader } from "@/components/shared/admin/page-header";
 import { AttentionCards } from "@/components/erp/dashboard/attention-cards";
 import { MoneySummary } from "@/components/erp/dashboard/money-summary";
@@ -25,10 +24,6 @@ const today = () =>
     timeZone: "Europe/Lisbon",
   }).format(new Date());
 
-/**
- * The dashboard: what needs attention, what is coming, and how the month is going. Each block is built from
- * the person's own permissions and loads on its own, so one failing does not take the page down.
- */
 function AdminHome() {
   const { auth } = Route.useRouteContext();
   const { pending } = layoutRoute.useLoaderData();

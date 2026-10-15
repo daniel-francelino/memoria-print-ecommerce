@@ -2,7 +2,6 @@ import { useRouter } from "@tanstack/react-router";
 import { Save } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
-
 import { Field, FormError } from "@/components/shared/admin/auth-shell";
 import { TextAreaField } from "@/components/shared/admin/form-fields";
 import { CategoryAttributesField } from "@/components/erp/catalog/category-attributes-field";
@@ -15,7 +14,6 @@ import { categoryFormSchema } from "@/lib/erp/catalog/schemas";
 import { formClassName } from "@/lib/shared/utils";
 import type { Attribute } from "@/lib/erp/catalog/types";
 
-/** Name and description of a category; creates when there is no `category`, edits otherwise. */
 export function CategoryForm({
   category,
   readOnly = false,
@@ -26,11 +24,9 @@ export function CategoryForm({
 }: {
   category?: { id: string; name: string; description: string | null };
   readOnly?: boolean;
-  /** Attributes of the category; when given, they are edited together with the form. */
   attributes?: Attribute[];
   onSaved?: () => void | Promise<void>;
   onStateChange?: (state: { dirty: boolean; busy: boolean }) => void;
-  /** Lets a panel footer submit this form without duplicating the primary action. */
   id?: string;
 }) {
   const router = useRouter();
@@ -62,7 +58,6 @@ export function CategoryForm({
             data: {
               ...data,
               id: category.id,
-              // The attribute tree only travels when it changed.
               ...(attributes && attributesDraft.dirty
                 ? { attributes: attributesDraft.payload }
                 : {}),

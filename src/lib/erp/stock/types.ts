@@ -8,7 +8,6 @@ export const StockKind = {
 } as const;
 export type StockKind = ValueOf<typeof StockKind>;
 
-/** Filter value that groups packaging and materials (everything but finished products). */
 export const MATERIALS = "materials" as const;
 
 export const StockUnit = {
@@ -30,10 +29,8 @@ export const MovementKind = {
 } as const;
 export type MovementKind = ValueOf<typeof MovementKind>;
 
-/** Movements a person registers by hand (a reversal is created by "Estornar"). */
 export type RegisterableMovementKind = Exclude<MovementKind, typeof MovementKind.Reversal>;
 
-/** How much of an item is left, as the availability filter sees it. */
 export const StockAvailability = { Low: "low", Empty: "empty", Ok: "ok" } as const;
 export type StockAvailability = ValueOf<typeof StockAvailability>;
 
@@ -69,7 +66,6 @@ export const stockStatusLabels: Record<StockStatus, string> = {
   [StockStatus.Inactive]: "Inativo",
 };
 
-/** Whole units and sheets; meters and milliliters take up to three decimals. */
 export const isWholeUnit = (unit: StockUnit) => unit === StockUnit.Unit || unit === StockUnit.Sheet;
 
 export const formatQuantity = (value: number, unit: StockUnit) =>
@@ -88,13 +84,10 @@ export type StockItem = {
   available: number;
   isLow: boolean;
   isEmpty: boolean;
-  /** Quantities are counted; `false` for what is only bought (business cards, tape…). */
   tracked: boolean;
-  /** Someone said "I need to buy this". */
   buyFlaggedAt: string | null;
 };
 
-/** Availability as text (never only a colour). */
 export const availabilityLabel = (
   item: Pick<StockItem, "isEmpty" | "isLow" | "status" | "tracked" | "buyFlaggedAt">,
 ) =>
@@ -113,7 +106,6 @@ export const availabilityLabel = (
 export type Movement = {
   id: string;
   kind: MovementKind;
-  /** Signed: positive adds to the stock, negative takes from it. */
   quantity: number;
   countedQuantity: number | null;
   reason: string;

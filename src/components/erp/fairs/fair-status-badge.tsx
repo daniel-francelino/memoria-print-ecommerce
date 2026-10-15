@@ -12,7 +12,6 @@ import {
   Tent,
   type LucideIcon,
 } from "lucide-react";
-
 import { Badge } from "@/components/shared/ui/badge";
 import { fairKindLabels, fairStatusLabels, FairKind, FairStatus } from "@/lib/erp/fairs/types";
 import { StatusBadge, type StatusTone } from "@/components/shared/admin/status-badge";
@@ -38,7 +37,6 @@ const statusStyles: Record<FairStatus, { icon: LucideIcon; tone: StatusTone }> =
   },
 };
 
-/** The state of a fair, with an icon and a colour that follow where it is in its life. */
 export function FairStatusBadge({ status }: { status: FairStatus }) {
   const { icon: Icon, tone } = statusStyles[status];
   return (
@@ -54,7 +52,6 @@ const kindStyles: Record<FairKind, { icon: LucideIcon; tone: StatusTone }> = {
   [FairKind.Other]: { icon: Tag, tone: "neutral" },
 };
 
-/** What kind of event it is: a fair, a market or something else. */
 export function FairKindBadge({ kind }: { kind: FairKind }) {
   const { icon: Icon, tone } = kindStyles[kind];
   return (
@@ -64,7 +61,6 @@ export function FairKindBadge({ kind }: { kind: FairKind }) {
   );
 }
 
-/** The edition took place but its balance is not closed yet. */
 export function BalancePendingBadge() {
   return (
     <Badge variant="outline" className="gap-1.5 border-amarelo/50 bg-amarelo/10 text-foreground">
@@ -74,7 +70,6 @@ export function BalancePendingBadge() {
   );
 }
 
-/** The edition was archived: it stays on record but leaves the active lists. */
 export function ArchivedBadge() {
   return (
     <Badge variant="outline" className="gap-1.5 border-border bg-muted text-muted-foreground">

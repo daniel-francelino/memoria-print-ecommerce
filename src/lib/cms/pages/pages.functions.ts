@@ -1,8 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
-
 import { requireActionServer, type Caller } from "@/lib/shared/auth/server-guards";
 import { invalid, notFound, denied, fail, type Result } from "@/lib/shared/server-utils";
-
 import { blockSchema, componentDef, normalizeContent } from "@/lib/shared/content/blocks";
 import { computePaths } from "@/lib/shared/content/paths";
 import {
@@ -34,8 +32,6 @@ import {
 } from "@/lib/shared/content/types";
 import type { Json } from "@/lib/shared/supabase/types";
 
-// Reading the working copy --------------------------------------------------------------------------------
-
 const toBlock = (row: Record<string, unknown>): SiteBlock => ({
   id: row["id"] as string,
   component: row["component"] as string,
@@ -49,12 +45,9 @@ const toBlock = (row: Record<string, unknown>): SiteBlock => ({
   updatedAt: row["updated_at"] as string,
 });
 
-/** Everything the structure screens need: pages, their blocks, menus and layouts. */
 export type Structure = {
   pages: SitePage[];
-  /** The blocks placed on each page (by page id), in order, hidden ones included. */
   blocks: Record<string, PlacedBlock[]>;
-  /** Every block of the library (shared), with the number of pages that use it. */
   shared: (SiteBlock & { usedIn: number })[];
   menus: SiteMenu[];
   layouts: SiteLayout[];
@@ -162,7 +155,6 @@ export const loadStructure = async (caller: Caller) => {
     })),
   };
 
-  // Menus are used by layouts and blocks that refer to them by id.
   const references = [
     ...structure.layouts.map((layout) => JSON.stringify(layout.content)),
     ...[...blockById.values()].map((block) => JSON.stringify(block.content)),
@@ -203,8 +195,6 @@ export const getSitePage = createServerFn({ method: "GET" })
     },
   );
 
-// Commands: pages -------------------------------------------------------------------------------------------
-
 export const createSitePage = createServerFn({ method: "POST" })
   .validator(createPageSchema)
   .handler(async ({ data }): Promise<Result<{ id: string }>> => {
@@ -222,8 +212,6 @@ export const createSitePage = createServerFn({ method: "POST" })
 export const saveSitePage = createServerFn({ method: "POST" })
   .validator(savePageSchema)
   .handler(async ({ data }): Promise<Result<{ version: number }>> => {
-    // Title and SEO need `site.edit`; address, parent, layouts and «on the site» need
-    // `site.structure` (the database checks which one a given change needs).
     const caller = await requireActionServer("site.edit");
     if (!caller) return denied;
     const { data: version, error } = await caller.supabase.rpc("site_save_page", {
@@ -265,9 +253,6 @@ export const duplicateSitePage = createServerFn({ method: "POST" })
     return { ok: true, id };
   });
 
-// Commands: blocks ------------------------------------------------------------------------------------------
-
-/** Places a new block (of a component) or a shared one on a page. */
 export const addSiteBlock = createServerFn({ method: "POST" })
   .validator(addBlockSchema)
   .handler(async ({ data }): Promise<Result<{ id: string }>> => {
@@ -293,7 +278,6 @@ export const addSiteBlock = createServerFn({ method: "POST" })
     return { ok: true, id };
   });
 
-/** Saves a block after checking its content against the fields of its component. */
 export const saveSiteBlock = createServerFn({ method: "POST" })
   .validator(saveBlockSchema)
   .handler(async ({ data }): Promise<Result<{ version: number }>> => {

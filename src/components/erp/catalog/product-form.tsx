@@ -3,7 +3,6 @@ import { useRouter } from "@tanstack/react-router";
 import { Save } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
-
 import { Field, FormError } from "@/components/shared/admin/auth-shell";
 import {
   SelectField,
@@ -46,7 +45,6 @@ const NO_COLLECTION = "none";
 const toOptions = (items: ProductRef[]): SelectOption[] =>
   items.map((item) => ({ value: item.id, label: item.name }));
 
-/** Ficha of a product; creates when there is no `product`. */
 export function ProductForm({
   product,
   categories,
@@ -64,18 +62,12 @@ export function ProductForm({
   categories: ProductRef[];
   collections: ProductRef[];
   readOnly?: boolean;
-  /** The category cannot change (product no longer a draft, or it already has variations). */
   categoryLocked?: boolean;
-  /** The attributes cannot change (the product already has variations). */
   attributesLocked?: boolean;
-  /** Images of the product; when given they are edited together with the form. */
   gallery?: { initial: GalleryImage[]; canEdit: boolean; canPick: boolean } | undefined;
-  /** Variations of the product; when given they are edited together with the form. */
   variants?: { rows: Variant[]; permissions: VariantsPermissions; addAllowed: boolean } | undefined;
-  /** When given (side panel), the form stays where it is after creating and the parent decides what to do. */
   onSaved?: (createdId?: string) => void | Promise<void>;
   onStateChange?: (state: { dirty: boolean; busy: boolean }) => void;
-  /** Form id, so a button outside the form (the panel footer) can submit it. */
   id?: string;
 }) {
   const router = useRouter();
@@ -89,7 +81,6 @@ export function ProductForm({
   const [notes, setNotes] = useState(product?.customizationNotes ?? "");
   const [artApproval, setArtApproval] = useState(product?.requiresArtApproval ?? false);
 
-  // Attributes of the chosen category. Required ones are always used; the rest are optional.
   const { data: categoryAttributes } = useQuery({
     queryKey: ["category-attributes", categoryId],
     queryFn: () => listCategoryAttributes({ data: { categoryId } }),
@@ -102,12 +93,10 @@ export function ProductForm({
   ].filter((id) => attributes.some((item) => item.id === id));
   const initialUsed = [...(product?.attributeIds ?? [])].sort().join();
 
-  // A new category brings its own attributes: start again from the required ones.
   useEffect(() => {
     if (categoryId !== (product?.category?.id ?? "")) setChosen([]);
   }, [categoryId, product?.category?.id]);
 
-  // Keep the current category/collection selectable even if they were inactivated meanwhile.
   const categoryOptions =
     product?.category && !categories.some((item) => item.id === product.category?.id)
       ? [product.category, ...categories]
@@ -166,9 +155,7 @@ export function ProductForm({
             data: {
               ...data,
               id: product.id,
-              // Locked once the product has variations: leave the set as it is.
               ...(attributesLocked ? {} : { attributeIds }),
-              // Images and variations travel in the same request, and only when they changed.
               ...(gallery?.canEdit && galleryDraft.dirty ? { gallery: galleryDraft.payload } : {}),
               ...(variants && variantsDraft.dirty
                 ? {

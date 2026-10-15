@@ -1,8 +1,3 @@
-/**
- * The texts each section component takes as `t`. They are not content: the content comes from the
- * block of the CMS (`localizeBlock`), and field keys of the registry (`blocks.ts`) are these names.
- */
-
 export interface HomeTranslation {
   hero: {
     eyebrow: string;
@@ -77,7 +72,6 @@ export interface CatalogTranslation {
   custom: { heading: string; text: string; cta: string };
 }
 
-/** Texts shared by the sections that draw print cards and WhatsApp buttons, from the block and the site messages. */
 export interface CommonTranslation {
   printCta: string;
   close: string;

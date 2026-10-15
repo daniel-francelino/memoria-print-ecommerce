@@ -85,7 +85,6 @@ export type PaymentMovement = {
   reference: string | null;
   reason: string | null;
   originalId: string | null;
-  /** The movement was undone by a later reversal. */
   reversed: boolean;
   recordedAt: string;
 };

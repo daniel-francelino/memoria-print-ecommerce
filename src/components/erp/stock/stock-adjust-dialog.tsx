@@ -8,7 +8,6 @@ import {
 } from "@/components/shared/ui/dialog";
 import { formatQuantity, type StockItem } from "@/lib/erp/stock/types";
 
-/** Quick stock adjustment from the list: the movement form in a dialog, for one item. */
 export function StockAdjustDialog({
   item,
   onClose,

@@ -33,13 +33,9 @@ export function CollectionsSection({
   t: HomeTranslation["collections"];
   tc: CommonTranslation;
   language: Language;
-  /** Where «ver tudo» goes. */
   links: ResolvedLinks;
-  /** The collections to draw prints from: the showcase of the site. */
   source: Collection[];
-  /** Products picked in the CMS (ids), shown in this order; without any, prints drawn at random. */
   featured?: string[];
-  /** Where a print's button goes. */
   printHref: (print: CollectionPrint) => string;
 }) {
   const prints = useMemo(() => source.flatMap((collection) => collection.prints), [source]);
@@ -51,8 +47,6 @@ export function CollectionsSection({
     [featured, prints],
   );
   const viewAll = buttonLink(links, "viewAll");
-  // Starts with a fixed slice so server and first client render match, then
-  // swaps to a random pick once mounted so every visit sees a different mix.
   const [teaserPrints, setTeaserPrints] = useState(() =>
     chosen.length > 0 ? chosen : prints.slice(0, TEASER_COUNT),
   );

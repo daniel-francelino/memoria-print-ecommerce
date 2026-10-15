@@ -11,13 +11,10 @@ const folderName = z
 const note = z.string().trim().max(300, "Use no máximo 300 caracteres.");
 const days = z.number().int().min(1).max(365);
 
-// Virtual folders ---------------------------------------------------------------------------------
-
 export const createVirtualFolderSchema = z
   .object({
     name: folderName,
     note: note.optional(),
-    /** `never` keeps the folder; `days` removes it (the list only) after that many days. */
     mode: z.enum(["never", "days"]),
     days: days.optional(),
   })
@@ -45,8 +42,6 @@ export const virtualItemsSchema = z.object({
   assetIds: z.array(id).min(1).max(200),
 });
 
-// Share links -----------------------------------------------------------------------------------
-
 const label = z
   .string()
   .trim()
@@ -68,14 +63,11 @@ export const createShareSchema = z.object({
   targetId: id,
   label,
   message: message.optional(),
-  /** ISO date, or `null` for a link that never expires. */
   expiresAt: z.string().datetime().nullable(),
   password: password.nullable(),
   maxDownloads: maxDownloads.nullable(),
   allowDownload: z.boolean(),
-  /** Folders only: also share what is inside subfolders. */
   includeSubfolders: z.boolean(),
-  /** Files only: follow newer versions instead of keeping the one shared now. */
   followLatest: z.boolean(),
 });
 
@@ -97,15 +89,11 @@ export const updateShareSchema = z
 
 export const shareIdSchema = z.object({ id });
 
-// Public side -----------------------------------------------------------------------------------
-
-/** The secret code of a link: 64 hexadecimal characters. */
 export const shareTokenSchema = z.string().regex(/^[0-9a-f]{64}$/);
 
 export const openShareSchema = z.object({
   token: shareTokenSchema,
   folder: id.optional(),
-  /** Count this opening as a visit (the first load of a page, not a refresh). */
   record: z.boolean().optional(),
 });
 export const unlockShareSchema = z.object({

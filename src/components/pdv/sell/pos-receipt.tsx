@@ -1,5 +1,4 @@
 import { Printer, Receipt, Share2 } from "lucide-react";
-
 import logoMemoria from "@/assets/shared/logo-memoria-transparent.png";
 import { Button } from "@/components/shared/ui/button";
 import {
@@ -17,7 +16,6 @@ import { lineNetCents, type SaleDetail, SaleStatus } from "@/lib/erp/sales/types
 
 export const RECEIPT_NOTICE = "Documento interno sem valor fiscal.";
 
-/** The receipt as plain text, for the share sheet of the device (WhatsApp, email…). */
 function receiptText(sale: SaleDetail, pos: PosSale) {
   const lines = sale.items.map(
     (item) => `${item.quantity}× ${item.description}: ${formatMoney(lineNetCents(item))}`,
@@ -42,10 +40,6 @@ function receiptText(sale: SaleDetail, pos: PosSale) {
   ].join("\n");
 }
 
-/**
- * Management receipt of a sale: shown on screen, shared as text or printed by the browser. It has no fiscal
- * value and carries no personal data of the customer.
- */
 export function PosReceipt({
   sale,
   pos,
@@ -61,11 +55,9 @@ export function PosReceipt({
 
   async function share() {
     if (!sale || !pos) return;
-    try {
-      await navigator.share({ title: `Recibo ${sale.number}`, text: receiptText(sale, pos) });
-    } catch {
-      /* the person closed the share sheet */
-    }
+    await navigator
+      .share({ title: `Recibo ${sale.number}`, text: receiptText(sale, pos) })
+      .catch(() => undefined);
   }
 
   return (

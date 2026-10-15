@@ -1,32 +1,21 @@
 import { AwsClient } from "aws4fetch";
-
 import type { BrowserStorage, ServerStorage, UploadTarget } from "./types";
-
-/**
- * Cloudflare R2 through its S3 API. Requests are signed with SigV4 (`aws4fetch`), so this works the
- * same in development, on Workers and on Node. The bucket stays private: the browser only ever
- * receives pre-signed, short-lived addresses.
- */
+import { logError } from "@/lib/shared/logger";
 
 export type R2Config = {
-  /** The S3 address of the account, without the bucket. */
   endpoint: string;
   accessKeyId: string;
   secretAccessKey: string;
   bucket: string;
 };
 
-/** Reads a server secret. These are never `VITE_*` variables, which would reach the browser. */
 const readEnv = (name: string): string | undefined => {
   const value = typeof process !== "undefined" ? process.env[name] : undefined;
   return value && value.trim() !== "" ? value.trim() : undefined;
 };
 
-/** The R2 settings, or `null` when any is missing. */
 export const readR2Config = (): R2Config | null => {
   const accountId = readEnv("R2_ACCOUNT_ID");
-  // `R2_ENDPOINT` wins (needed for buckets in a jurisdiction such as the EU); otherwise it is
-  // built from the account id.
   const endpoint =
     readEnv("R2_ENDPOINT")?.replace(/\/+$/, "") ??
     (accountId ? `https://${accountId}.r2.cloudflarestorage.com` : undefined);
@@ -38,15 +27,12 @@ export const readR2Config = (): R2Config | null => {
     : null;
 };
 
-/** Whether the app was told to keep files in R2. */
 export const wantsR2 = () => readEnv("STORAGE_PROVIDER") === "r2";
 
 const PUT_SECONDS = 600;
 const DAY_SECONDS = 86_400;
-/** S3 pre-signed addresses last at most seven days. */
 const MAX_PRESIGN_SECONDS = 604_800;
 
-/** The five entities XML escapes in text. */
 const unescapeXml = (text: string) =>
   text
     .replace(/&lt;/g, "<")
@@ -55,10 +41,8 @@ const unescapeXml = (text: string) =>
     .replace(/&apos;/g, "'")
     .replace(/&amp;/g, "&");
 
-/** `a/b c` → `a/b%20c`: every segment encoded, slashes kept. */
 const encodeKey = (key: string) => key.split("/").map(encodeURIComponent).join("/");
 
-/** A download name that is safe in a header, with the UTF-8 form for accented names. */
 const dispositionOf = (name: string) => {
   const clean = name.replace(/[\r\n"\\/]/g, "_").slice(0, 200);
   const ascii = clean.replace(/[^\x20-\x7e]/g, "_");
@@ -75,14 +59,12 @@ export const r2ServerStorage = (config: R2Config): ServerStorage => {
   const base = `${config.endpoint}/${config.bucket}`;
   const urlOf = (path: string) => new URL(`${base}/${encodeKey(path)}`);
 
-  /** A pre-signed address (the signature travels in the query string). */
   const presign = async (
     method: "GET" | "PUT",
     path: string,
     seconds: number,
     extra: Record<string, string> = {},
     headers: Record<string, string> = {},
-    /** Signs as of this moment (`YYYYMMDDTHHMMSSZ`) instead of now, for addresses that repeat. */
     datetime?: string,
   ) => {
     const url = urlOf(path);
@@ -97,14 +79,12 @@ export const r2ServerStorage = (config: R2Config): ServerStorage => {
   };
 
   return {
-    // A pre-signed `PUT` does not bind the type or the size (R2 has no bucket rules for them), so
-    // the server checks both after the upload (see `confirmUpload`).
     async createUploadTarget(path) {
       try {
         const url = await presign("PUT", path, PUT_SECONDS);
         return { path, token: url, url };
       } catch (error) {
-        console.error("[storage] r2 upload target failed:", error);
+        logError("[storage] r2 upload target failed:", error);
         return null;
       }
     },
@@ -115,11 +95,6 @@ export const r2ServerStorage = (config: R2Config): ServerStorage => {
       const extra: Record<string, string> = downloadName
         ? { "response-content-disposition": dispositionOf(downloadName) }
         : {};
-      // A stable link is signed as of the start of the (UTC) day, so every request in a day gets
-      // the same address and the browser can reuse its copy. It stays valid for two more days, so a
-      // link handed out at the end of the day still works for the 24 hours the app keeps it
-      // (`REUSE_MS` in use-thumbs.ts). Objects are never rewritten under the same key, hence the
-      // long cache lifetime.
       let datetime: string | undefined;
       let lifetime = seconds;
       if (stable) {
@@ -132,7 +107,7 @@ export const r2ServerStorage = (config: R2Config): ServerStorage => {
           try {
             urls.set(key, await presign("GET", key, lifetime, extra, {}, datetime));
           } catch (error) {
-            console.error("[storage] r2 signing failed:", error);
+            logError("[storage] r2 signing failed:", error);
           }
         }),
       );
@@ -163,7 +138,6 @@ export const r2ServerStorage = (config: R2Config): ServerStorage => {
     async list(prefix) {
       const objects: { key: string; size: number }[] = [];
       let token: string | null = null;
-      // 1000 keys per page; stops at 100 pages (100 000 objects) instead of looping for ever.
       for (let page = 0; page < 100; page += 1) {
         const url = new URL(base);
         url.searchParams.set("list-type", "2");
@@ -197,7 +171,7 @@ export const r2ServerStorage = (config: R2Config): ServerStorage => {
         }),
       );
       if (results.some((ok) => !ok)) {
-        console.error("[storage] r2 removal failed");
+        logError("[storage] r2 removal failed");
         return { ok: false, message: "Não foi possível remover os arquivos do armazenamento." };
       }
       return { ok: true };
@@ -205,7 +179,6 @@ export const r2ServerStorage = (config: R2Config): ServerStorage => {
   };
 };
 
-/** Uploads with a plain `PUT` to the pre-signed address the server issued. */
 export const r2BrowserStorage = (): BrowserStorage => ({
   async upload(target: UploadTarget, body, contentType) {
     if (!target.url) return false;

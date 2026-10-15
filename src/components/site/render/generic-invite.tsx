@@ -6,7 +6,6 @@ import { cn } from "@/lib/shared/utils";
 import { useRender } from "./context";
 import { type Localized, str } from "./generic-shared";
 
-/** What a colour of the palette is used for on a filled panel: the panel, its text and its button. */
 const PANEL: Record<Accent, { panel: string; button: string; doodle: string }> = {
   terracota: {
     panel: "bg-terracota text-areia",

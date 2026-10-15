@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-
 import { ConfirmDialog } from "@/components/shared/admin/confirm-dialog";
 import { DataTable, type DataTableColumn } from "@/components/shared/admin/data-table";
 import { ListToolbar } from "@/components/shared/admin/list-content";
@@ -84,7 +83,6 @@ const STATE_BADGES = {
   },
 } as const;
 
-/** Where an image stands, in words. */
 function statusOf(item: SiteMediaItem) {
   if (item.status === "pending") return STATE_BADGES.next;
   if (item.status === "revoked") return STATE_BADGES.revoked;
@@ -136,7 +134,6 @@ const FILTER_ICONS: Record<Filter, LucideIcon> = {
   unused: ImageOff,
 };
 
-/** The filter an image belongs to (see statusOf for the words). */
 function filterOf(item: SiteMediaItem): Exclude<Filter, "all"> | null {
   if (item.status === "revoked") return null;
   if (item.status === "pending" || (!item.inLatest && item.inDraft)) return "next";
@@ -156,7 +153,6 @@ function SiteMediaPage() {
   const page = search.page ?? 1;
   const [retiring, setRetiring] = useState<SiteMediaItem | null>(null);
 
-  // A new search always starts on page 1.
   useEffect(() => {
     if ((search.q ?? "") !== debounced) {
       void navigate({
@@ -164,7 +160,6 @@ function SiteMediaPage() {
         replace: true,
       });
     }
-    // Only the debounced text drives the address.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debounced]);
   const { data, isLoading, isFetching, refetch } = useQuery({
@@ -176,7 +171,6 @@ function SiteMediaPage() {
     ? data.items.filter((item) => item.status === "active" && !item.inDraft && !item.inLatest)
     : [];
 
-  // The list comes whole (the images the site uses are few); it is filtered and paged here.
   const filtered = useMemo(() => {
     if (!data?.ok) return [];
     const needle = (search.q ?? "").toLowerCase();
@@ -208,7 +202,6 @@ function SiteMediaPage() {
       data: data?.ok ? { ok: true as const, rows: visible, total: filtered.length } : data,
       isLoading,
       isFetching,
-      // The list is one query, filtered and paged here: a retry reloads that query.
       refetch: refetch as never,
     },
     list: {

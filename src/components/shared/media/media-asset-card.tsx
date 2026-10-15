@@ -1,7 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Check, Plus } from "lucide-react";
 import type { ReactNode } from "react";
-
 import { Badge } from "@/components/shared/ui/badge";
 import { Button } from "@/components/shared/ui/button";
 import { Checkbox } from "@/components/shared/ui/checkbox";
@@ -13,14 +12,9 @@ import {
   MediaStatus,
 } from "@/lib/shared/media/types";
 import { cn } from "@/lib/shared/utils";
-
 import { MediaThumb } from "./media-thumb";
 import { SharedBadge } from "./shared-badge";
 
-/**
- * A file of the library as a card with a checkbox. In the library it opens the file; in a
- * chooser (`link={false}`) the whole card toggles the checkbox.
- */
 export function MediaAssetCard({
   item,
   selected,
@@ -37,21 +31,13 @@ export function MediaAssetCard({
   item: MediaItem;
   selected: boolean;
   onSelectedChange: (checked: boolean) => void;
-  /** Without it the card shows no checkbox (the user cannot select files). */
   selectable?: boolean;
-  /** Cannot be selected (already used, or the maximum was reached). */
   disabled?: boolean;
-  /** Replaces the file size under the title (for example «Já adicionada»). */
   note?: string;
-  /** Opens the file's page on click; otherwise the card toggles its checkbox. */
   link?: boolean;
-  /** The file has an active share link (`expiresAt`: when it ends, or `null`). */
   shared?: { expiresAt: string | null } | undefined;
-  /** Collecting into a virtual folder: a button adds this file to it. */
   collect?: { added: boolean; onAdd: () => void; busy: boolean } | undefined;
-  /** Clicking the picture runs this (for example a preview) instead of opening the page. */
   onOpen?: (() => void) | undefined;
-  /** Actions of the file, shown in the top right corner. */
   menu?: ReactNode;
 }) {
   const inputId = `asset-${item.id}`;
@@ -137,8 +123,6 @@ export function MediaAssetCard({
         </Button>
       ) : null}
       {menu ? (
-        // Only on hover or keyboard focus (and while its menu is open); always there on touch
-        // screens, which have no hover.
         <div className="absolute right-2 top-2 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100 has-[[data-state=open]]:opacity-100 [@media(hover:none)]:opacity-100">
           {menu}
         </div>

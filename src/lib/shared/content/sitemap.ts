@@ -1,7 +1,6 @@
 import { blockImages } from "./blocks";
 import type { Language, PublishedPage, PublishedSite } from "./types";
 
-/** Google reads at most 1000 images per address. */
 const MAX_IMAGES = 1000;
 
 const escapeXml = (text: string) =>
@@ -14,14 +13,6 @@ const escapeXml = (text: string) =>
 
 const baseOf = (site: PublishedSite) => site.settings.contacts.siteUrl.replace(/\/+$/, "");
 
-/**
- * sitemap.xml of a release (docs/cms-dynamic-architecture.md, section 9): only what it publishes.
- * Every page that is not marked «noindex», with the public images of its blocks (a page with the
- * catalogue also lists the covers and prints of the showcase), dated by the publication. With the
- * language in the address (languages › inUrl) each page has one entry per active language, each
- * pointing to the others (hreflang) and to the default language as `x-default`; otherwise a single
- * entry per page. Every language has its prefix, the default one included.
- */
 export function buildSitemap(site: PublishedSite): string {
   const base = baseOf(site);
   const lastmod = site.publishedAt.slice(0, 10);
@@ -82,7 +73,6 @@ export function buildSitemap(site: PublishedSite): string {
   ].join("\n");
 }
 
-/** robots.txt: public pages open (except the ones marked «noindex»), backoffice and private links closed. */
 export function buildRobots(site: PublishedSite): string {
   return [
     "User-agent: *",

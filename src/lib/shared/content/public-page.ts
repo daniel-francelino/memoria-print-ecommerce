@@ -1,5 +1,4 @@
 import { SITE_URL } from "@/lib/shared/contact";
-
 import { renderModelFromPublished, type RenderModel } from "./render-model";
 import {
   SUPPORTED_LANGUAGES,
@@ -8,32 +7,22 @@ import {
   type PublishedSite,
   type Translatable,
 } from "./types";
+import { attempt } from "@/lib/shared/attempt";
 
-/**
- * How the public site turns a requested address into a page of the published release
- * (docs/cms-dynamic-architecture.md, section 9). Pure: the same input always gives the same answer,
- * so the server function, the sitemap and the checks all agree on where each page lives.
- */
-
-/** What goes in the `<head>` of a page, ready for the router. */
 export type PublicHead = {
   title: string;
   description: string;
   image: string | null;
   canonical: string;
   noindex: boolean;
-  /** `hreflang` → absolute address; present only when the language is part of the address. */
   alternates: { hreflang: string; href: string }[];
 };
 
 export type PublicPageData = {
   status: "page";
   model: RenderModel;
-  /** The language the address asks for; null when it is the visitor's choice (language not in the address). */
   language: Language | null;
-  /** The same page in each active language (addresses of the site), when the language is in the address. */
   alternates: Partial<Record<Language, string>> | null;
-  /** Languages the language switcher offers. */
   active: Language[];
   head: PublicHead;
 };
@@ -42,20 +31,13 @@ export type PublicPageResult =
   | PublicPageData
   | { status: "redirect"; to: string; code: 301 | 302 }
   | { status: "notFound" }
-  /**
-   * No release to serve: `none` when nothing was ever published, `error` when the release could not
-   * be read and there is none in memory. The site has no content of its own to fall back on.
-   */
   | { status: "unavailable"; reason: "none" | "error" };
 
-/** An address without query, hash, repeated or trailing slashes: «/», «/sobre-nos/equipa». */
 export function cleanPath(raw: string): string {
   let path = raw.split(/[?#]/)[0] ?? "";
-  try {
+  attempt(() => {
     path = decodeURI(path);
-  } catch {
-    // keep the address as it came
-  }
+  });
   path = path.replace(/\/{2,}/g, "/");
   if (!path.startsWith("/")) path = `/${path}`;
   if (path.length > 1) path = path.replace(/\/+$/, "") || "/";
@@ -65,10 +47,6 @@ export function cleanPath(raw: string): string {
 const pathIn = (page: Pick<PublishedPage, "paths">, lang: Language) =>
   page.paths[lang] || page.paths.pt;
 
-/**
- * The address of a page in a language: with the language in the address every language has its own
- * prefix (`/pt`, `/en/sobre`), the default one included; without it, the plain path.
- */
 export function publicHref(path: string, lang: Language, languages: { inUrl: boolean }): string {
   if (!languages.inUrl) return path;
   return path === "/" ? `/${lang}` : `/${lang}${path}`;
@@ -116,10 +94,6 @@ export function buildHead(
   };
 }
 
-/**
- * Resolves a requested address against a release. `preferred` is the language the visitor asked
- * for (cookie or browser): with the language in the address, an address without one leads to it.
- */
 export function resolvePublicPath(
   site: PublishedSite,
   requested: string,
@@ -139,8 +113,6 @@ export function resolvePublicPath(
       language = prefix;
       rest = tail.length > 0 ? `/${tail.join("/")}` : "/";
     } else {
-      // No language in the address: one address per language, so lead to the visitor one. It is a
-      // temporary redirect, because where it leads depends on who asks.
       const page = site.pages.find((item) =>
         SUPPORTED_LANGUAGES.some((code) => pathIn(item, code) === path),
       );
@@ -178,7 +150,6 @@ export function resolvePublicPath(
     };
   }
 
-  // The slug of another language under this language's prefix: send to the right address.
   if (language) {
     const other = site.pages.find((page) =>
       SUPPORTED_LANGUAGES.some((code) => pathIn(page, code) === rest),
@@ -194,8 +165,6 @@ export function resolvePublicPath(
 
   const moved = site.redirects.find((item) => item.from === path || item.from === rest);
   if (moved) {
-    // With the language in the address, go straight to the page in the visitor language instead
-    // of through the redirect that adds it.
     const target = languages.inUrl
       ? site.pages.find((item) =>
           SUPPORTED_LANGUAGES.some((code) => pathIn(item, code) === moved.to),
@@ -211,7 +180,6 @@ export function resolvePublicPath(
     return { status: "redirect", to, code: moved.status };
   }
 
-  // The home page was moved off «/»: the root leads to wherever it is now.
   if (rest === "/") {
     const home = site.pages.find((page) => page.systemKey === "home");
     if (home) {
@@ -224,7 +192,6 @@ export function resolvePublicPath(
     }
   }
 
-  // The catalogue used to be /catalog: if its page has another address now, follow it.
   if (rest === "/catalog") {
     const catalog = site.pages.find((page) => page.systemKey === "catalog");
     if (catalog) {

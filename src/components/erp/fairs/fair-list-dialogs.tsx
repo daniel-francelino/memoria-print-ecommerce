@@ -4,18 +4,14 @@ import { setFairStatus } from "@/lib/erp/fairs/fairs.functions";
 import { FairStatus } from "@/lib/erp/fairs/types";
 import { ReasonDialog } from "@/components/shared/admin/reason-dialog";
 
-/** The fair a dialog works on: only its id and its title are needed to open it. */
 export type FairRef = { id: string; title: string };
 
 type DialogProps = {
-  /** The fair to act on; `null` keeps the dialog closed. */
   fair: FairRef | null;
   onClose: () => void;
-  /** Runs after the server accepted the change (refresh the list). */
   onDone: () => void | Promise<void>;
 };
 
-/** Asks before confirming the participation: it opens the stock planning and the sales mode. */
 export function FairConfirmDialog({ fair, onClose, onDone }: DialogProps) {
   const action = useServerAction();
 
@@ -44,7 +40,6 @@ export function FairConfirmDialog({ fair, onClose, onDone }: DialogProps) {
   );
 }
 
-/** Cancelling a participation asks for the reason, which stays in the history of the edition. */
 export function FairCancelDialog({ fair, onClose, onDone }: DialogProps) {
   const action = useServerAction();
 

@@ -1,5 +1,4 @@
 import { createServerFn } from "@tanstack/react-start";
-
 import { dbErrorMessage } from "./errors";
 import { invalid, notFound, type Result } from "@/lib/shared/server-utils";
 import { deleteRoleSchema, saveRoleSchema } from "./schemas";
@@ -60,7 +59,6 @@ export const listRoles = createServerFn({ method: "GET" }).handler(
   },
 );
 
-/** Creates (no id) or updates a role together with its actions, in one transaction. */
 export const saveRole = createServerFn({ method: "POST" })
   .validator(saveRoleSchema)
   .handler(async ({ data }): Promise<Result<{ id: string }>> => {

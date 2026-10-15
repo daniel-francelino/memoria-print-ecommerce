@@ -1,40 +1,24 @@
 import { FieldGroup } from "@/components/shared/admin/field-group";
-
 import { useQuery } from "@tanstack/react-query";
-
 import { useRouter } from "@tanstack/react-router";
-
 import { Save } from "lucide-react";
-
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-
 import { toast } from "sonner";
-
 import { Field, FormError } from "@/components/shared/admin/auth-shell";
-
 import { MoneyField, SelectField, TextField } from "@/components/shared/admin/form-fields";
-
 import { Button } from "@/components/shared/ui/button";
-
 import { SingleImageField } from "@/components/shared/media/single-image-field";
-
 import { Skeleton } from "@/components/shared/ui/skeleton";
-
 import { useFormSubmit } from "@/hooks/shared/use-form-submit";
-
 import { useSingleImage } from "@/hooks/shared/media/use-single-image";
-
 import { bypassUnsavedGuard, useUnsavedChanges } from "@/hooks/shared/use-unsaved-changes";
-
 import {
   SKU_MAX_LENGTH,
   SKU_MESSAGE,
   SKU_PATTERN,
   saveVariantSchema,
 } from "@/lib/erp/catalog/schemas";
-
 import { suggestSku } from "@/lib/erp/catalog/sku";
-
 import {
   supplyLabels,
   type ProductRef,
@@ -42,23 +26,14 @@ import {
   type Variant,
   ActiveStatus,
 } from "@/lib/erp/catalog/types";
-
 import { getVariantAttributes, saveVariant } from "@/lib/erp/catalog/variants.functions";
-
 import { centsToEurosInput, parseEurosToCents } from "@/lib/shared/format";
-
 import { forgetThumbs } from "@/hooks/erp/catalog/use-thumbs";
-
 import { saveVariantImage } from "@/lib/erp/catalog/media-links.functions";
-
 import type { SingleImage } from "@/lib/shared/media/types";
 
 const NONE = "none";
 
-/**
- * Create/edit form of a variation. `products` is only needed when there is no variation yet
- * (the product can then be chosen); the product of an existing variation never changes.
- */
 export function VariantForm({
   variant,
   productId: initialProductId,
@@ -79,19 +54,15 @@ export function VariantForm({
   canEditPrice: boolean;
   canSeeCost: boolean;
   canEditCost: boolean;
-  /** The variation's own image (edited and saved with the form); absent in the side panel. */
   image?: { initial: SingleImage | null; fallback: SingleImage | null; canPick: boolean };
-  /** When given (side panel), the parent decides what happens after creating or saving. */
   onSaved?: (createdId?: string) => void | Promise<void>;
   onStateChange?: (state: { dirty: boolean; busy: boolean }) => void;
-  /** Form id, so a button outside the form (the panel footer) can submit it. */
   id?: string;
 }) {
   const router = useRouter();
   const form = useFormSubmit();
 
   const [productId, setProductId] = useState(variant?.productId ?? initialProductId ?? "");
-  // Options the user changed (attribute -> option, null = cleared) on top of the variation's own.
   const [edits, setEdits] = useState<Record<string, string | null>>({});
   const [sku, setSku] = useState(variant?.sku ?? "");
   const [price, setPrice] = useState(centsToEurosInput(variant?.priceCents ?? 0));
@@ -110,7 +81,6 @@ export function VariantForm({
   const productName = attrs?.ok ? attrs.product.name : (variant?.productName ?? "");
   const artCode = attrs?.ok ? attrs.product.artCode : "";
 
-  // The variation's current options (attribute -> option), then the user's edits on top.
   const chosen = useMemo(() => {
     const result: Record<string, string> = {};
     if (variant && attrs?.ok) {
@@ -169,7 +139,6 @@ export function VariantForm({
       supply,
       leadTimeDays: leadDays === null ? null : Number.isFinite(leadDays) ? leadDays : Number.NaN,
       status: variant?.status ?? "active",
-      // Only sent when the user may change costs; otherwise the cost stays untouched.
       ...(canEditCost ? { costCents: costCents === undefined ? Number.NaN : costCents } : {}),
       version: variant?.version ?? null,
     };
@@ -211,7 +180,6 @@ export function VariantForm({
   }
 
   const disabled = !canEdit || form.busy;
-  // Live check once something is typed; an empty SKU is reported on save.
   const skuInvalid = sku.trim() !== "" && !SKU_PATTERN.test(sku.trim());
 
   return (

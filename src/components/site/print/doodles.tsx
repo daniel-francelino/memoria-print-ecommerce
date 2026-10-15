@@ -1,5 +1,3 @@
-/* ---------- Doodles: the brand's visual vocabulary ---------- */
-
 export function DoodleWave({ className = "" }: { className?: string }) {
   return (
     <svg viewBox="0 0 120 24" fill="none" className={className} aria-hidden="true">

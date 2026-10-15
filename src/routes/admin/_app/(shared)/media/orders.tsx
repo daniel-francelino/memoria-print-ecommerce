@@ -3,7 +3,6 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { ClipboardList, ExternalLink, ImagePlus, Search } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-
 import { EmptyState } from "@/components/shared/admin/empty-state";
 import { PageHeader } from "@/components/shared/admin/page-header";
 import { MediaThumb } from "@/components/shared/media/media-thumb";
@@ -28,7 +27,6 @@ export const Route = createFileRoute("/admin/_app/(shared)/media/orders")({
 
 const PAGE_SIZE = 24;
 
-/** The reference files of the orders, next to the library but apart from it: read only. */
 function OrderReferencesPage() {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -47,7 +45,6 @@ function OrderReferencesPage() {
   const pages = Math.max(1, Math.ceil((result?.total ?? 0) / PAGE_SIZE));
 
   async function open(item: OrderLibraryItem) {
-    // A tab opened by the click itself is not taken for a pop-up, even if the link comes later.
     const tab = window.open("", "_blank");
     if (tab) tab.opener = null;
     const link = await getOrderAttachmentLink({ data: { id: item.id } });

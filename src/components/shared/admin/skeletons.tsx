@@ -1,6 +1,5 @@
 import { Skeleton } from "@/components/shared/ui/skeleton";
 
-/** Placeholder rows that keep the height of a loaded list, so the layout does not jump. */
 export function ListSkeleton({ rows = 5, height = "h-24" }: { rows?: number; height?: string }) {
   return (
     <div className="space-y-3" role="status" aria-label="Carregando">
@@ -11,7 +10,6 @@ export function ListSkeleton({ rows = 5, height = "h-24" }: { rows?: number; hei
   );
 }
 
-/** Placeholder for a form while the data it needs (options to choose from) is loading. */
 export function FormSkeleton({ fields = 4 }: { fields?: number }) {
   return (
     <div className="space-y-5" role="status" aria-label="Carregando">
@@ -25,7 +23,6 @@ export function FormSkeleton({ fields = 4 }: { fields?: number }) {
   );
 }
 
-/** Placeholder for a whole page: header plus a list. Used as `pendingComponent`. */
 export function PageSkeleton({ rows = 4 }: { rows?: number }) {
   return (
     <div className="space-y-6" role="status" aria-label="Carregando">

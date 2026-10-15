@@ -1,5 +1,4 @@
 import { useCallback, useRef, useState } from "react";
-
 import {
   MEDIA_MIME_TYPES,
   formatBytes,
@@ -40,12 +39,6 @@ const validate = (file: File) => {
   return null;
 };
 
-/**
- * Sends reference files from the tracking page straight to the bucket: the server opens a session and
- * signs the addresses, the browser uploads the original (plus a thumbnail and a display copy for
- * images), and the server checks the real content before the file shows up. Files that failed can be
- * tried again on their own; the ones that went through are never sent twice.
- */
 export const usePortalReferenceUpload = (token: string) => {
   const [items, setItems] = useState<PortalUploadItem[]>([]);
   const nextId = useRef(1);
@@ -55,7 +48,6 @@ export const usePortalReferenceUpload = (token: string) => {
     setItems((current) => current.map((item) => (item.id === id ? { ...item, ...change } : item)));
   }, []);
 
-  /** Adds files to the list (invalid ones are listed as failed, with the reason). */
   const add = useCallback((files: File[]) => {
     setItems((current) => {
       const accepted = files.slice(0, Math.max(0, PORTAL_MAX_FILES_PER_SEND - current.length));
@@ -87,7 +79,6 @@ export const usePortalReferenceUpload = (token: string) => {
         const sent = await storage.upload(ticket.uploads.original, item.file, item.file.type);
         if (!sent) throw new Error("Não foi possível enviar o arquivo.");
 
-        // Copies are optional: without them the original is shown.
         if (thumb && ticket.uploads.thumb) {
           await storage.upload(ticket.uploads.thumb, thumb, thumb.type || "image/webp");
         }
@@ -113,7 +104,6 @@ export const usePortalReferenceUpload = (token: string) => {
     [token, patch],
   );
 
-  /** Sends every queued file. Returns how many were attached. */
   const start = useCallback(async () => {
     if (running.current) return 0;
     running.current = true;
@@ -165,7 +155,6 @@ export const usePortalReferenceUpload = (token: string) => {
     }
   }, [token, patch, uploadOne]);
 
-  /** Puts the failed files back in the queue (never the ones that already went through). */
   const retryFailed = useCallback(() => {
     setItems((current) =>
       current.map((item) =>

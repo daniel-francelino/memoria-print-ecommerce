@@ -6,7 +6,6 @@ import type { HomeTranslation } from "@/lib/shared/content/section-texts";
 import { buttonLink, type ResolvedLinks } from "@/lib/shared/content/link";
 import { siteButtonClass } from "@/components/site/layout/site-button";
 
-// Posições (em %) para cada print; a altura segue a proporção original da imagem.
 const slots5 = [
   "left-[5%] top-[7%] z-10 w-[51%]",
   "right-[5%] top-[3%] z-20 w-[46%]",
@@ -32,17 +31,13 @@ function shuffle<T>(items: T[]): T[] {
 }
 
 export type CollageSource = {
-  /** Prints chosen in the CMS, in order; without any, the pool is drawn from. */
   chosen: string[];
-  /** Draw the chosen prints in a different order on every visit. */
   shuffleChosen: boolean;
-  /** Where the prints come from when none was chosen: the showcase. Empty draws no collage. */
   pool: string[] | undefined;
 };
 
 function buildCollage({ chosen, shuffleChosen, pool }: CollageSource): Piece[] {
   if (chosen.length > 0) {
-    // The layout follows how many were chosen: up to three, or four and five.
     const slots = chosen.length <= 3 ? slots3 : slots5;
     const picks = (shuffleChosen ? shuffle(chosen) : chosen).slice(0, slots.length);
     return picks.map((src, i) => ({
@@ -62,7 +57,6 @@ function buildCollage({ chosen, shuffleChosen, pool }: CollageSource): Piece[] {
 }
 
 function PrintCollage({ alt, source }: { alt: string; source: CollageSource }) {
-  // Sorteado só no cliente para não haver diferença entre SSR e hidratação.
   const [pieces, setPieces] = useState<Piece[]>([]);
   const signature = `${source.chosen.join("|")}#${source.shuffleChosen}#${source.pool?.length ?? -1}`;
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -94,9 +88,7 @@ export function HeroSection({
   collage,
 }: {
   t: HomeTranslation["hero"];
-  /** The collage as the CMS configures it. */
   collage: CollageSource;
-  /** Where the two buttons go; without a link a button is not drawn. */
   links: ResolvedLinks;
 }) {
   const primary = buttonLink(links, "ctaPrimary");

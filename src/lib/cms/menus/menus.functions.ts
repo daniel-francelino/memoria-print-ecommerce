@@ -1,12 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
-
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import { invalid, notFound, denied, fail, type Result } from "@/lib/shared/server-utils";
-
 import { loadStructure } from "@/lib/cms/pages/pages.functions";
 import { createMenuSchema, deleteMenuSchema, saveMenuSchema } from "@/lib/shared/content/schemas";
 import type { SiteMenu } from "@/lib/shared/content/types";
-
 import { z } from "zod";
 
 export const listSiteMenus = createServerFn({ method: "GET" }).handler(
@@ -43,14 +40,12 @@ export const createSiteMenu = createServerFn({ method: "POST" })
     return { ok: true, id };
   });
 
-/** Saves the name and replaces all the items of a menu (the editor sends the whole tree). */
 export const saveSiteMenu = createServerFn({ method: "POST" })
   .validator(saveMenuSchema)
   .handler(async ({ data }): Promise<Result<{ version: number }>> => {
     const caller = await requireActionServer("site.menus");
     if (!caller) return denied;
 
-    // A link nested more than two levels deep, or under an item that is not in the list, is refused.
     const ids = new Set(data.items.map((item) => item.id));
     if (ids.size !== data.items.length) {
       return invalid("Há links repetidos no menu.");

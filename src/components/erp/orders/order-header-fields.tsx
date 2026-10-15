@@ -15,7 +15,6 @@ import {
   type Priority,
 } from "@/lib/erp/orders/types";
 
-/** Select value standing for "not set" (a Select cannot hold an empty value). */
 export const NONE = "none";
 
 export type OrderHeader = {
@@ -34,7 +33,6 @@ const toOptions = (labels: Record<string, string>): SelectOption[] =>
 
 const notSet: SelectOption = { value: NONE, label: "Por indicar" };
 
-/** Customer and commercial terms of an order. */
 export function OrderHeaderFields({
   header,
   onChange,

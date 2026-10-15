@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Copy, FileCode2 } from "lucide-react";
 import { toast } from "sonner";
-
 import { EmptyState } from "@/components/shared/admin/empty-state";
 import { LoaderError } from "@/components/cms/common/loader-error";
 import { PageHeader } from "@/components/shared/admin/page-header";

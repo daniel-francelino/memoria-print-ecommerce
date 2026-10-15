@@ -1,6 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
 import { Languages } from "lucide-react";
-
 import { CountryFlag } from "@/components/shared/admin/country-flag";
 import { useEditingLanguage } from "@/components/cms/editor/language-scope";
 import {
@@ -14,10 +13,6 @@ import { LANGUAGE_FLAGS, LANGUAGE_LABELS } from "@/lib/shared/language";
 import { getSiteSettings } from "@/lib/cms/settings/site.functions";
 import type { Language } from "@/lib/shared/content/types";
 
-/**
- * «Which language am I editing?», always visible in the top bar of the Site space: every form and
- * the preview show this language, so it is never a guess. Hidden while the site has only one.
- */
 export function EditingLanguageSelect() {
   const [language, setLanguage] = useEditingLanguage();
   const settings = useQuery({

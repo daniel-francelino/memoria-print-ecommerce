@@ -1,6 +1,5 @@
 import { CheckCircle2, CircleAlert, Loader2, Upload, X } from "lucide-react";
 import { useEffect, useRef } from "react";
-
 import { Button } from "@/components/shared/ui/button";
 import { useFileDrop } from "@/hooks/shared/media/use-file-drop";
 import { useMediaUpload, type UploadItem } from "@/hooks/shared/media/use-media-upload";
@@ -14,14 +13,12 @@ import {
 } from "@/lib/shared/media/limits";
 import type { UploadOutcome } from "@/lib/shared/media/types";
 
-/** Name of a file without its extension, for comparing with the title it was saved with. */
 const baseName = (name: string) =>
   name
     .replace(/\.[A-Za-z0-9]{2,5}$/, "")
     .trim()
     .toLowerCase();
 
-/** What to say about a file that was uploaded: renamed when its name was already in the library. */
 const doneText = (item: UploadItem) => {
   const title = item.outcome?.title;
   if (title && title.toLowerCase() !== baseName(item.file.name).slice(0, 120)) {
@@ -30,10 +27,6 @@ const doneText = (item: UploadItem) => {
   return "Enviado";
 };
 
-/**
- * File chooser + upload list with the state of each file. Calls `onUploaded` with the files
- * that made it to the library.
- */
 export function UploadPanel({
   onUploaded,
   onBusyChange,
@@ -42,9 +35,7 @@ export function UploadPanel({
 }: {
   onUploaded: (outcomes: UploadOutcome[]) => void | Promise<void>;
   onBusyChange?: (busy: boolean) => void;
-  /** What can be uploaded: images, documents (PDF) or both. */
   kinds?: readonly MediaKind[];
-  /** Files already chosen (for example dropped on the library): added and uploaded at once. */
   initialFiles?: File[] | undefined;
 }) {
   const upload = useMediaUpload(kinds);
@@ -71,7 +62,6 @@ export function UploadPanel({
     if (started.current || !initialFiles || initialFiles.length === 0) return;
     started.current = true;
     upload.add(initialFiles);
-    // Let the list settle, then upload what is valid.
     window.setTimeout(() => void run(), 0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

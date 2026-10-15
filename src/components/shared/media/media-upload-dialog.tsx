@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { toast } from "sonner";
-
 import {
   Dialog,
   DialogContent,
@@ -10,10 +9,8 @@ import {
 } from "@/components/shared/ui/dialog";
 import { moveMedia } from "@/lib/shared/media/media.functions";
 import type { MediaFolder } from "@/lib/shared/media/types";
-
 import { UploadPanel } from "./upload-panel";
 
-/** Upload dialog of the library: new files go to the open folder; it cannot close mid-upload. */
 export function MediaUploadDialog({
   open,
   onOpenChange,
@@ -25,13 +22,9 @@ export function MediaUploadDialog({
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** The open folder, where new files are put. */
   folder: MediaFolder | undefined;
-  /** The user may move files (needed to put them in the open folder). */
   canMove: boolean;
-  /** The open folder has an active share link: new files become visible through it. */
   exposed?: boolean;
-  /** Files dropped on the library: they are uploaded as soon as the dialog opens. */
   initialFiles?: File[] | undefined;
   onUploaded: () => void | Promise<void>;
 }) {
@@ -61,7 +54,6 @@ export function MediaUploadDialog({
           initialFiles={initialFiles}
           onBusyChange={setBusy}
           onUploaded={async (outcomes) => {
-            // New files go to the open folder; a duplicate keeps the place it already had.
             if (folder && canMove) {
               const fresh = outcomes
                 .filter((outcome) => !outcome.reused)

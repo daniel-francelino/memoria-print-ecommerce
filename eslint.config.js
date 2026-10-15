@@ -5,6 +5,11 @@ import reactHooks from "eslint-plugin-react-hooks";
 import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 
+import importsTogether from "./eslint-local/imports-together.js";
+import noEmptyJsx from "./eslint-local/no-empty-jsx.js";
+import noNestedIf from "./eslint-local/no-nested-if.js";
+import noComments from "./eslint-local/no-comments.js";
+
 const serverOnly = {
   name: "server-only",
   message:
@@ -136,6 +141,53 @@ const rawFieldset = {
   selector: 'JSXOpeningElement[name.name="fieldset"]',
   message: "Use FieldGroup (components/shared/admin/field-group) instead of a raw <fieldset>.",
 };
+/**
+ * Nested ifs (the rule `local/no-nested-if`): the files below still have some; the list can only shrink.
+ */
+const legacyNestedIf = [
+  "src/components/cms/editor/language-scope.tsx",
+  "src/components/cms/publishing/publish-dialog.tsx",
+  "src/components/erp/catalog/variant-form.tsx",
+  "src/components/erp/customers/customer-form.tsx",
+  "src/components/erp/customers/customer-picker.tsx",
+  "src/components/erp/orders/order-chat-panel.tsx",
+  "src/components/erp/orders/order-editor.tsx",
+  "src/components/erp/orders/portal-chat.tsx",
+  "src/components/erp/sales/sale-stock-badge.tsx",
+  "src/components/erp/stock/item-form.tsx",
+  "src/components/shared/media/add-to-virtual-folder-dialog.tsx",
+  "src/components/shared/media/media-picker.tsx",
+  "src/components/shared/media/media-upload-dialog.tsx",
+  "src/components/site/render/public-page.tsx",
+  "src/hooks/shared/use-form-submit.ts",
+  "src/hooks/shared/use-unsaved-changes.tsx",
+  "src/lib/cms/publishing/checks.ts",
+  "src/lib/erp/catalog/catalog-writes.ts",
+  "src/lib/erp/catalog/categories.functions.ts",
+  "src/lib/erp/catalog/products.functions.ts",
+  "src/lib/erp/costs/costs.functions.ts",
+  "src/lib/erp/customers/customers.functions.ts",
+  "src/lib/erp/fairs/fairs.functions.ts",
+  "src/lib/erp/orders/attachments-purge.ts",
+  "src/lib/erp/orders/attachments.functions.ts",
+  "src/lib/erp/orders/orders.functions.ts",
+  "src/lib/erp/orders/portal-references.functions.ts",
+  "src/lib/erp/purchases/purchases.functions.ts",
+  "src/lib/erp/purchases/suppliers.functions.ts",
+  "src/lib/erp/stock/stock.functions.ts",
+  "src/lib/shared/auth/login.functions.ts",
+  "src/lib/shared/content/blocks.ts",
+  "src/lib/shared/content/public-page.ts",
+  "src/lib/shared/content/richtext.ts",
+  "src/lib/shared/media/download.functions.ts",
+  "src/lib/shared/media/image-info.ts",
+  "src/lib/shared/media/media.functions.ts",
+  "src/lib/shared/media/sharing.functions.ts",
+  "src/lib/shared/media/zip-download.ts",
+  "src/lib/shared/storage/server.ts",
+  "src/routes/admin/_app/(cms)/site/preview/$pageId.tsx",
+  "src/routes/admin/_app/(erp)/calendar.tsx",
+];
 const inBoth = (a, b) => a.filter((file) => b.includes(file));
 const onlyIn = (a, b) => a.filter((file) => !b.includes(file));
 const colourExempt = [
@@ -185,7 +237,9 @@ export default tseslint.config(
       "@typescript-eslint/no-import-type-side-effects": "error",
       "@typescript-eslint/no-useless-empty-export": "error",
       eqeqeq: ["error", "always", { null: "ignore" }],
-      "no-console": ["warn", { allow: ["warn", "error"] }],
+      "no-console": "error",
+      "no-empty": "error",
+      "@typescript-eslint/no-empty-function": "error",
       "no-var": "error",
       "prefer-const": "error",
       "object-shorthand": ["error", "always"],
@@ -245,6 +299,27 @@ export default tseslint.config(
     files: ["src/components/**/*.tsx", "src/routes/**/*.tsx"],
     ignores: ["src/components/shared/ui/sidebar.tsx"],
     rules: { "max-lines": ["warn", { max: 600, skipBlankLines: true, skipComments: true }] },
+  },
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    plugins: {
+      local: {
+        rules: {
+          "no-comments": noComments,
+          "imports-together": importsTogether,
+          "no-nested-if": noNestedIf,
+        },
+      },
+    },
+    rules: {
+      "local/no-comments": "error",
+      "local/imports-together": "error",
+      "local/no-nested-if": "error",
+    },
+  },
+  {
+    files: legacyNestedIf,
+    rules: { "local/no-nested-if": "off" },
   },
   // Boundaries between the spaces. The point of sale builds on the ERP (one way only).
   boundary("erp", ["pdv", "cms", "site"]),

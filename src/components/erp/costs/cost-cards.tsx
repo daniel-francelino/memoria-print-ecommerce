@@ -2,7 +2,6 @@ import { useRouter } from "@tanstack/react-router";
 import { RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-
 import { FormError } from "@/components/shared/admin/auth-shell";
 import { Button } from "@/components/shared/ui/button";
 import { Label } from "@/components/shared/ui/label";
@@ -10,7 +9,6 @@ import { Textarea } from "@/components/shared/ui/textarea";
 import { refreshSaleCosts } from "@/lib/erp/costs/costs.functions";
 import { refreshSaleSchema } from "@/lib/erp/costs/schemas";
 
-/** Re-reads the cost accrued on the order into the sale; every change is kept as a revision. */
 export function RefreshSaleCostsCard({ saleId }: { saleId: string }) {
   const router = useRouter();
   const [reason, setReason] = useState("");

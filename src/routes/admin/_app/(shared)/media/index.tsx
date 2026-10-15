@@ -3,7 +3,6 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ArrowUpDown, Images, Upload } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-
 import { ConfirmDialog } from "@/components/shared/admin/confirm-dialog";
 import { EmptyState } from "@/components/shared/admin/empty-state";
 import { PageHeader } from "@/components/shared/admin/page-header";
@@ -69,8 +68,6 @@ const idOf = (value: unknown) =>
 export const Route = createFileRoute("/admin/_app/(shared)/media/")({
   head: adminHead("Mídia"),
   beforeLoad: ({ context }) => requireAction(context, "media.view"),
-  // The open folder lives in the URL: it can be shared and survives a refresh. So does the
-  // virtual folder files are being collected into (`collect`).
   validateSearch: (
     search: Record<string, unknown>,
   ): { folder?: string | undefined; collect?: string | undefined } => ({
@@ -97,7 +94,6 @@ function MediaPage() {
   const { refreshAll, refreshVirtual } = library;
 
   const [uploading, setUploading] = useState(false);
-  // Files dropped on the library; the key restarts the upload dialog for each drop.
   const [dropped, setDropped] = useState<{ files: File[]; key: number } | null>(null);
   const [movingIds, setMovingIds] = useState<string[] | null>(null);
   const [previewing, setPreviewing] = useState<MediaItem | null>(null);
@@ -117,7 +113,6 @@ function MediaPage() {
     isLoading: foldersLoading,
   } = useMediaFolders(folderId);
   const { find, folderExposure } = useShareTargets();
-  // Collecting: a virtual folder is open for adding files with the + button.
   const { collecting, collectedIds } = useCollectedFolder(collectId);
   const exposure = folderExposure(folders, current?.id);
 
@@ -457,7 +452,6 @@ function MediaPage() {
   );
 }
 
-/** What shows over the library while files are dragged onto it. */
 function DropOverlay({ folderName }: { folderName: string | undefined }) {
   return (
     <div
@@ -473,7 +467,6 @@ function DropOverlay({ folderName }: { folderName: string | undefined }) {
   );
 }
 
-/** The sort order of the files. */
 function SortSelect({
   value,
   onChange,
@@ -501,7 +494,6 @@ function SortSelect({
   );
 }
 
-/** The empty state of the grid: no results, an empty folder or an empty library. */
 function MediaEmpty({
   searching,
   inFolder,
@@ -511,7 +503,6 @@ function MediaEmpty({
   searching: boolean;
   inFolder: boolean;
   hasSubfolders: boolean;
-  /** Present when the person may upload. */
   onUpload?: () => void;
 }) {
   if (hasSubfolders && !searching) {

@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-
 import { CountryCombobox } from "@/components/shared/admin/country-combobox";
 import { InfoTip } from "@/components/shared/admin/info-tip";
 import { Input } from "@/components/shared/ui/input";
@@ -13,11 +12,6 @@ import {
 } from "@/lib/shared/phone";
 import { cn } from "@/lib/shared/utils";
 
-/**
- * Phone with a country selector: the country brings the calling code and decides how the number is
- * written while it is typed. `value` is the international number (`+351912345678`) and `country`
- * the country chosen; changing the country keeps the digits typed and swaps the code.
- */
 export function PhoneField({
   id,
   label,
@@ -76,7 +70,6 @@ export function PhoneField({
           className="w-28 shrink-0"
           onChange={(next) => {
             if (!isPhoneCountry(next)) return;
-            // The digits typed stay; only the calling code in front of them changes.
             onChange({ phone: buildPhone(national, next), country: next });
           }}
         />

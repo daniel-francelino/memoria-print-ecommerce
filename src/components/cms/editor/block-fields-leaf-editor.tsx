@@ -9,7 +9,6 @@ import { LinkPicker } from "@/components/cms/menus/link-picker";
 import { type BlockPictures, Text, urlOf } from "./block-fields-shared";
 import { MenuSelect } from "./block-fields-menu-select";
 
-/** One simple field (a text, a link, an image, a switch, a choice or a menu) inside a group or an item. */
 export function LeafEditor({
   field,
   id,

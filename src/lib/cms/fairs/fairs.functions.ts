@@ -1,8 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
-
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import { denied, fail, type Result } from "@/lib/shared/server-utils";
-
 import { saveFairListingSchema } from "@/lib/shared/content/schemas";
 import type { PublishedFair, SiteFairListing, Translatable } from "@/lib/shared/content/types";
 
@@ -21,10 +19,6 @@ const toListing = (row: Record<string, unknown>): SiteFairListing => ({
   eligible: Boolean(row["eligible"]),
 });
 
-/**
- * The upcoming fairs as the next publication would put them on the site: marked, confirmed and
- * not ended (the same rule as `site_draft_snapshot`). Used by the preview of the new pages.
- */
 export const publishedFairsFrom = (listings: SiteFairListing[]): PublishedFair[] =>
   listings
     .filter((item) => item.published && item.eligible && item.startsOn)
@@ -37,7 +31,6 @@ export const publishedFairsFrom = (listings: SiteFairListing[]): PublishedFair[]
       note: item.note,
     }));
 
-/** Editions of the fair agenda that have not ended, and those already marked for the site. */
 export const listSiteFairs = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ fairs: SiteFairListing[] }>> => {
     const caller = await requireActionServer("site.view");

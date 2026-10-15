@@ -1,5 +1,4 @@
 import { useState } from "react";
-
 import { MediaThumb } from "@/components/shared/media/media-thumb";
 import {
   Dialog,
@@ -10,10 +9,6 @@ import {
 } from "@/components/shared/ui/dialog";
 import { cn } from "@/lib/shared/utils";
 
-/**
- * A thumbnail that opens the same image large in a dialog. Without a url it is the plain
- * placeholder, so there is nothing to click.
- */
 export function ZoomableThumb({
   url,
   title,
@@ -21,10 +16,8 @@ export function ZoomableThumb({
   buttonClassName,
 }: {
   url: string | null | undefined;
-  /** Name of what the picture shows: the dialog title and the button label. */
   title: string;
   className: string;
-  /** Extra classes for the clickable wrapper (e.g. `w-full` to fill its column). */
   buttonClassName?: string | undefined;
 }) {
   const [open, setOpen] = useState(false);

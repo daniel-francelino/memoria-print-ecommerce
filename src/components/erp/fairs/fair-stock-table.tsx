@@ -1,9 +1,7 @@
 import { CircleCheck, TriangleAlert } from "lucide-react";
-
 import { StatusBadge } from "@/components/shared/admin/status-badge";
 import { ZoomableThumb } from "@/components/shared/media/zoomable-thumb";
 import { packingDifference, type PackingItem } from "@/lib/erp/fairs/types";
-
 import { RemoveButton } from "./fair-panels-shared";
 import { qty } from "./fair-stock-shared";
 
@@ -22,7 +20,6 @@ const headings: { label: string; align: "left" | "right" }[] = [
 const stateOf = (item: PackingItem) =>
   item.isCarried ? "Levado" : item.isReserved ? "Reservado" : "Só previsto";
 
-/** The packing list of a fair with its reconciliation, one line per item. */
 export function FairStockTable({
   packing,
   thumbs,
@@ -31,9 +28,7 @@ export function FairStockTable({
   onRemove,
 }: {
   packing: PackingItem[];
-  /** Thumbnail address by variant id. */
   thumbs: Record<string, string | undefined>;
-  /** Items that are only planned can leave the list. */
   canRemove: boolean;
   busy: boolean;
   onRemove: (item: PackingItem) => void;

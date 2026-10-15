@@ -12,7 +12,6 @@ import {
   UserPlus,
 } from "lucide-react";
 import type { ComponentType } from "react";
-
 import { Button } from "@/components/shared/ui/button";
 import {
   DropdownMenu,
@@ -39,7 +38,6 @@ const icons: Record<string, ComponentType<{ className?: string }>> = {
   calendar: Clock,
 };
 
-/** What the customer does on the order page has its own icon, ahead of the one of the module. */
 const kindIcons: Record<string, ComponentType<{ className?: string }>> = {
   "order.customer_message": MessageCircle,
   "order.customer_response": CheckCircle2,

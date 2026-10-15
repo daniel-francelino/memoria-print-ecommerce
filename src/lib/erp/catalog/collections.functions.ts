@@ -1,5 +1,4 @@
 import { createServerFn } from "@tanstack/react-start";
-
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import {
   invalid,
@@ -12,7 +11,6 @@ import {
   type Page,
   type Result,
 } from "@/lib/shared/server-utils";
-
 import { assignProductRows, updateCollectionRow } from "./catalog-writes";
 import {
   assignProductsSchema,
@@ -83,7 +81,6 @@ export const listCollections = createServerFn({ method: "GET" })
     };
   });
 
-/** Collections that can be picked for a product (active ones). */
 export const listActiveCollections = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ collections: ProductRef[] }>> => {
     const caller = await requireActionServer(["collections.view", "products.view"]);
@@ -124,7 +121,6 @@ export const getCollection = createServerFn({ method: "GET" })
       if (error) return fail(error, "Não foi possível carregar a coleção.");
       if (!row) return notFound("Coleção não encontrada.");
 
-      // Product names are only shown to people who can see products.
       const seeProducts = await canSee(caller, "products.view");
       let products: { id: string; name: string; status: string; category: string | null }[] = [];
       let count: number | null = null;
@@ -178,10 +174,6 @@ export const updateCollection = createServerFn({ method: "POST" })
     return updateCollectionRow(caller, data);
   });
 
-/**
- * Saves a collection and its product list in one request: the fields, then every product to
- * add with a single update and every product to remove with another.
- */
 export const saveCollection = createServerFn({ method: "POST" })
   .validator(saveCollectionSchema)
   .handler(async ({ data }): Promise<Result> => {
@@ -205,7 +197,6 @@ export const saveCollection = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-/** Activating needs `collections.update`; archiving or restoring needs `collections.delete`. */
 export const setCollectionStatus = createServerFn({ method: "POST" })
   .validator(setCollectionStatusSchema)
   .handler(async ({ data }): Promise<Result> => {
@@ -240,7 +231,6 @@ export const deleteCollection = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-/** Products that could be added to a collection: any product, with its current collection. */
 export const searchProductsToAssign = createServerFn({ method: "GET" })
   .validator(searchProductsSchema)
   .handler(
@@ -276,7 +266,6 @@ export const searchProductsToAssign = createServerFn({ method: "GET" })
     },
   );
 
-/** Adds products to, or removes them from, a collection (needs products.update as well). */
 export const assignProducts = createServerFn({ method: "POST" })
   .validator(assignProductsSchema)
   .handler(async ({ data }): Promise<Result> => {

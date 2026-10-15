@@ -1,20 +1,13 @@
 import { Link } from "@tanstack/react-router";
 import { UserPlus, Users } from "lucide-react";
 import { useState } from "react";
-
 import { Button } from "@/components/shared/ui/button";
-
 import { Label } from "@/components/shared/ui/label";
 import { Textarea } from "@/components/shared/ui/textarea";
 import { customerStatusLabels, type CustomerMatch } from "@/lib/erp/customers/types";
 import { PlacedVia } from "@/lib/erp/purchases/types";
 import { FormDialog } from "@/components/shared/admin/form-dialog";
 
-/**
- * Shown when a new customer shares the email or the phone of existing ones. Nothing is merged:
- * the person either uses an existing record or creates another one, saying why (relatives may
- * share a contact).
- */
 export function DuplicateDialog({
   matches,
   open,

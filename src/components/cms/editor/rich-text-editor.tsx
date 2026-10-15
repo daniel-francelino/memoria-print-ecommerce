@@ -97,7 +97,6 @@ const HandwrittenNote = Mark.create({
   },
 });
 
-/** A destination kept on the link mark as data (the editor shows it as a link; the site resolves it). */
 const parseJson = (value: string | null) => {
   if (!value) return null;
   try {
@@ -126,7 +125,6 @@ const SiteLink = Link.extend({
   isAllowedUri: () => true,
 });
 
-/** A library image placed in the text; its address comes from the editor's picture map. */
 const makeImage = (pictureOf: (versionId: string) => string | null) =>
   Node.create({
     name: "image",
@@ -156,11 +154,6 @@ const makeImage = (pictureOf: (versionId: string) => string | null) =>
     },
   });
 
-/**
- * The text editor of one language: headings, bold/italic/underline/strike, lists, quotes,
- * alignment, a highlighter and text colours from the palette, the handwritten note, links (the same
- * destinations as every button), images from the library and a rule. It stores the document, never HTML.
- */
 export function RichTextEditor({
   value,
   onChange,
@@ -182,7 +175,6 @@ export function RichTextEditor({
   placeholder?: string;
   disabled?: boolean;
   invalid?: boolean;
-  /** Address of a library image (for the images placed in the text). */
   pictureOf: (versionId: string) => string | null;
   rememberPicture: (versionId: string, url: string | null) => void;
   label: string;
@@ -192,7 +184,6 @@ export function RichTextEditor({
   const [linkValue, setLinkValue] = useState<SiteLinkValue | null>(null);
   const [imageOpen, setImageOpen] = useState(false);
 
-  // The extensions are made once: the image node reads addresses through `pictureOf` at draw time.
   const extensions = useMemo(
     () => [
       StarterKit.configure({
@@ -210,7 +201,6 @@ export function RichTextEditor({
       CharacterCount.configure({ limit: max }),
       Placeholder.configure({ placeholder: placeholder ?? "Escreva o texto…" }),
     ],
-    // `pictureOf` is read lazily by the node; the editor must not be rebuilt when it changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [max, placeholder],
   );

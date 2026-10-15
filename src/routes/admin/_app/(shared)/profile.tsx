@@ -2,7 +2,6 @@ import { resetAuthCache } from "@/lib/shared/auth/auth-cache";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
-
 import { Field, FormError, PasswordField } from "@/components/shared/admin/auth-shell";
 import { PageHeader } from "@/components/shared/admin/page-header";
 import { NotificationPreferences } from "@/components/shared/notifications/notification-preferences";

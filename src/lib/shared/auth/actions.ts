@@ -1,9 +1,5 @@
 import type { AuthState } from "./types";
 
-/**
- * Action catalog. Keep in sync with the `actions` seeded by the migrations: each key
- * is something the code (or the RLS policies) checks.
- */
 export const ACTION_KEYS = [
   "products.view",
   "products.create",
@@ -90,7 +86,6 @@ export const ACTION_KEYS = [
 
 export type ActionKey = (typeof ACTION_KEYS)[number];
 
-/** Labels (UI text) for the `module` column of the catalog. */
 export const moduleLabels: Record<string, string> = {
   products: "Produtos",
   categories: "Categorias",

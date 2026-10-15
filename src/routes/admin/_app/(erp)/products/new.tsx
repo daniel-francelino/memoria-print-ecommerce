@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-
 import { PageHeader } from "@/components/shared/admin/page-header";
 import { ResultGate } from "@/components/shared/admin/result-gate";
 import { PageSkeleton } from "@/components/shared/admin/skeletons";

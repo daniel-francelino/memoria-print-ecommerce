@@ -40,7 +40,6 @@ function EditDialog({
   onClose: () => void;
   onSaved: () => Promise<unknown>;
 }) {
-  // Remounted per attachment so the fields start with its own values.
   return (
     <Dialog open={attachment !== null} onOpenChange={(next) => !next && onClose()}>
       <DialogContent>
@@ -85,7 +84,6 @@ function RemoveDialog({
   );
 }
 
-/** Reference images and files of the order, kept private to it (see docs/encomendas-acompanhamento-cliente.md). */
 export function OrderReferencesPanel({ order }: { order: OrderDetail }) {
   const auth = useAuth();
   const queryClient = useQueryClient();
@@ -102,7 +100,6 @@ export function OrderReferencesPanel({ order }: { order: OrderDetail }) {
   const query = useQuery({
     queryKey: key,
     queryFn: () => listOrderAttachments({ data: { orderId: order.id } }),
-    // The signed links last a while; ask again when the person comes back to the tab.
     refetchOnWindowFocus: true,
   });
   const attachments = query.data?.ok ? query.data.attachments : [];
@@ -135,7 +132,6 @@ export function OrderReferencesPanel({ order }: { order: OrderDetail }) {
   }
 
   async function open(attachment: OrderAttachment) {
-    // A tab opened by the click itself is not taken for a pop-up, even if the link comes later.
     const tab = window.open("", "_blank");
     if (tab) tab.opener = null;
     const result = await getOrderAttachmentLink({ data: { id: attachment.id } });

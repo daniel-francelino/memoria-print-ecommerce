@@ -2,7 +2,6 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useRouter } from "@tanstack/react-router";
 import { CalendarClock, Rocket, TriangleAlert, X } from "lucide-react";
 import { useEffect, useState } from "react";
-
 import { FormError } from "@/components/shared/admin/auth-shell";
 import { FieldGroup } from "@/components/shared/admin/field-group";
 import { TextAreaField } from "@/components/shared/admin/form-fields";
@@ -12,7 +11,6 @@ import { Checkbox } from "@/components/shared/ui/checkbox";
 import { Input } from "@/components/shared/ui/input";
 import { Label } from "@/components/shared/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/shared/ui/radio-group";
-
 import { useServerAction } from "@/hooks/shared/use-server-action";
 import { useHasUnsavedChanges } from "@/hooks/shared/use-unsaved-changes";
 import { can } from "@/lib/shared/auth/actions";
@@ -27,19 +25,12 @@ import {
   publishSite,
 } from "@/lib/cms/settings/site.functions";
 import { changeLabels } from "@/lib/shared/content/types";
-
 import { SiteIssues } from "./site-issues";
 import { LIVE_IDS_KEY } from "./site-state-badge";
 import { FormDialog } from "@/components/shared/admin/form-dialog";
 
-/** Query key of the pending-changes count shown on the button. */
 export const PENDING_KEY = ["site-pending-count"] as const;
 
-/**
- * «Publicar…» button: only for people who may publish; opens the review before publishing. Shows
- * how many groups of content are waiting to be published, refreshed whenever a page's data reloads
- * (saving a form reloads it), so nobody has to open the dialog just to know.
- */
 export function PublishButton({
   label = "Publicar…",
   variant = "default",
@@ -92,13 +83,11 @@ export function PublishButton({
   );
 }
 
-/** `aaaa-mm-ddThh:mm` in the browser's time, for a `datetime-local` field. */
 const localInput = (date: Date) => {
   const pad = (value: number) => String(value).padStart(2, "0");
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 };
 
-/** The same moment as seen from Lisbon, where the brand's public is (the team may be elsewhere). */
 const inLisbon = (value: string) => {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return null;
@@ -117,11 +106,6 @@ const browserZone = () => {
   }
 };
 
-/**
- * Never publishes blindly: loads the working copy's state when opened, lists what blocks
- * (errors) and what to look at (warnings), the changes since the last release and an optional
- * note. Publishing sends back the hash of what was reviewed.
- */
 function PublishDialog({ onClose }: { onClose: () => void }) {
   const router = useRouter();
   const queryClient = useQueryClient();

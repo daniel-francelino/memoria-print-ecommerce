@@ -1,15 +1,9 @@
 import { useRouter } from "@tanstack/react-router";
 import { useCallback, useEffect, type MouseEvent } from "react";
-
 import { rememberLanguage, useLanguage } from "@/lib/shared/language";
 import type { PublicPageData } from "@/lib/shared/content/public-page";
-
 import { RenderPageView } from "./render-page";
 
-/**
- * A page of the release as a visitor sees it. The language comes from the address when the site
- * puts it there, otherwise from the visitor's choice (stored in the browser).
- */
 export function PublicPageView({ page }: { page: PublicPageData }) {
   const router = useRouter();
   const stored = useLanguage();
@@ -23,7 +17,6 @@ export function PublicPageView({ page }: { page: PublicPageData }) {
     document.documentElement.lang = language;
   }, [language]);
 
-  // With the language in the address, the one visited is the visitor choice from now on.
   useEffect(() => {
     if (page.language) rememberLanguage(page.language);
   }, [page.language]);
@@ -40,8 +33,6 @@ export function PublicPageView({ page }: { page: PublicPageData }) {
     [page.alternates, router, stored],
   );
 
-  // Links of the site are plain addresses (so they work without scripts); with scripts they
-  // navigate inside the app instead of reloading the document.
   const onClick = (event: MouseEvent<HTMLDivElement>) => {
     if (event.defaultPrevented || event.button !== 0) return;
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

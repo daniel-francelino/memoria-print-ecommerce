@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-
 import {
   Tooltip,
   TooltipContent,
@@ -7,10 +6,6 @@ import {
   TooltipTrigger,
 } from "@/components/shared/ui/tooltip";
 
-/**
- * Wraps a control that is disabled for a known reason and shows that reason in a tooltip
- * (hover or keyboard focus; a disabled control cannot take either itself).
- */
 export function WhyDisabled({
   reason,
   children,
@@ -18,7 +13,6 @@ export function WhyDisabled({
 }: {
   reason: string | null | undefined;
   children: ReactNode;
-  /** Inside a dropdown menu: full-width, out of the tab order (the menu handles focus), tooltip beside it. */
   inMenu?: boolean;
 }) {
   if (!reason) return <>{children}</>;

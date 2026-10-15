@@ -1,5 +1,4 @@
 import { ClipboardList, Minus, Pause, Plus, Trash2, Wallet } from "lucide-react";
-
 import { CustomerPicker } from "@/components/erp/customers/customer-picker";
 import { Button } from "@/components/shared/ui/button";
 import { Input } from "@/components/shared/ui/input";
@@ -12,10 +11,8 @@ import {
   SelectValue,
 } from "@/components/shared/ui/select";
 import { formatMoney } from "@/lib/shared/format";
-
 import type { CartTotals, Draft } from "./pos-sell-draft";
 
-/** What the cart panel asks the screen to do. */
 export type PosCartActions = {
   patch: (next: Partial<Draft>) => void;
   setQuantity: (id: string, quantity: number) => void;
@@ -24,7 +21,6 @@ export type PosCartActions = {
   createOrder: () => void;
 };
 
-/** The cart: its lines, the customer, the discount, the total and the buttons to charge or hold. */
 export function PosCartPanel({
   draft,
   totals,
@@ -35,7 +31,6 @@ export function PosCartPanel({
   draft: Draft;
   totals: CartTotals;
   can: { price: boolean; discount: boolean; order: boolean };
-  /** Some line is made to order: it cannot be sold directly. */
   hasMadeToOrder: boolean;
   actions: PosCartActions;
 }) {

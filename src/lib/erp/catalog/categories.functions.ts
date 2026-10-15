@@ -1,5 +1,4 @@
 import { createServerFn } from "@tanstack/react-start";
-
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import {
   invalid,
@@ -12,7 +11,6 @@ import {
   type Page,
   type Result,
 } from "@/lib/shared/server-utils";
-
 import { applyCategoryStructure, updateCategoryRow } from "./catalog-writes";
 import {
   categoryFormSchema,
@@ -162,11 +160,6 @@ export const createCategory = createServerFn({ method: "POST" })
     return { ok: true, id: row.id };
   });
 
-/**
- * Saves a category: its fields and, when sent, its whole attribute tree. One request does it
- * all; the tree is applied with a delete and an insert per table and only the changed rows
- * are updated.
- */
 export const saveCategory = createServerFn({ method: "POST" })
   .validator(saveCategorySchema)
   .handler(async ({ data }): Promise<Result> => {
@@ -178,7 +171,6 @@ export const saveCategory = createServerFn({ method: "POST" })
     return applyCategoryStructure(caller, data.id, data.attributes);
   });
 
-/** Inactivating and reactivating needs `categories.delete` (enforced again by the database). */
 export const setCategoryStatus = createServerFn({ method: "POST" })
   .validator(setStatusSchema)
   .handler(async ({ data }): Promise<Result> => {
@@ -196,7 +188,6 @@ export const setCategoryStatus = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-/** Only categories that were never used can be deleted; the database refuses the rest. */
 export const deleteCategory = createServerFn({ method: "POST" })
   .validator(idSchema)
   .handler(async ({ data }): Promise<Result> => {
@@ -213,8 +204,6 @@ export const deleteCategory = createServerFn({ method: "POST" })
     if (!rows?.length) return notFound("Categoria não encontrada.");
     return { ok: true };
   });
-
-// Attributes and options ------------------------------------------------------
 
 export const saveAttribute = createServerFn({ method: "POST" })
   .validator(saveAttributeSchema)
@@ -365,7 +354,6 @@ export const deleteOption = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-/** Moves an attribute or option one place up/down among its siblings. */
 export const moveItem = createServerFn({ method: "POST" })
   .validator(moveSchema)
   .handler(async ({ data }): Promise<Result> => {
@@ -406,7 +394,6 @@ export const moveItem = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-/** Persists a drag-and-drop order after confirming all submitted rows share the same parent. */
 export const reorderItems = createServerFn({ method: "POST" })
   .validator(reorderSchema)
   .handler(async ({ data }): Promise<Result> => {

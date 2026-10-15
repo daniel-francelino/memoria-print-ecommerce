@@ -1,7 +1,6 @@
 import type { Offer } from "@/lib/erp/catalog/types";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-
 import { Button } from "@/components/shared/ui/button";
 import { Input } from "@/components/shared/ui/input";
 import { Label } from "@/components/shared/ui/label";
@@ -17,7 +16,6 @@ const ALL = "all";
 
 export type FilterState = ReportFilters & { productName?: string | undefined };
 
-/** Filters of the reports. They live in the URL; the parent owns the state and the navigation. */
 export function ReportFilterBar({
   value,
   onChange,

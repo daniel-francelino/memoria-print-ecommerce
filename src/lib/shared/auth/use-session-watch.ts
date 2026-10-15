@@ -2,15 +2,9 @@ import type { AuthChangeEvent } from "@supabase/supabase-js";
 import { useRouter } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { toast } from "sonner";
-
 import { getSupabaseBrowserClient } from "@/lib/shared/supabase/client";
-
 import { isIntentionalSignOut } from "./use-sign-out";
 
-/**
- * When the session ends without the user asking for it (expired, revoked, signed out in
- * another tab), sends them to the login with the current page as the return target.
- */
 export const useSessionWatch = () => {
   const router = useRouter();
 

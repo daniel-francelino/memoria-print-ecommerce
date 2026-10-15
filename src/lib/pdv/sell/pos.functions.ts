@@ -1,9 +1,7 @@
 import type { Offer } from "@/lib/erp/catalog/types";
 import { createServerFn } from "@tanstack/react-start";
-
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import { notFound, denied, fail, rangeOf, type Page, type Result } from "@/lib/shared/server-utils";
-
 import {
   cashMovementSchema,
   closeSessionSchema,
@@ -52,7 +50,6 @@ const toSession = (row: Record<string, unknown>): PosSession => ({
   blindCount: Boolean(row["blind_count"]),
 });
 
-/** Recent sessions: the caller's own, or every one for people who manage sessions. */
 export const listPosSessions = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ sessions: PosSession[]; mine: PosSession | null }>> => {
     const caller = await requireActionServer("pos.use");
@@ -69,7 +66,6 @@ export const listPosSessions = createServerFn({ method: "GET" }).handler(
   },
 );
 
-/** Every visible session (own, or all for people who manage sessions), a page at a time. */
 export const listPosSessionHistory = createServerFn({ method: "GET" })
   .validator(posSessionHistorySchema)
   .handler(async ({ data }): Promise<Result<Page<PosSession>>> => {
@@ -230,7 +226,6 @@ export const createPosSale = createServerFn({ method: "POST" })
     return { ok: true, id };
   });
 
-/** One page of the sell grid (infinite scroll): what the session can sell, or every variation for an order. */
 export const searchPosVariants = createServerFn({ method: "GET" })
   .validator(searchPosVariantsSchema)
   .handler(async ({ data }): Promise<Result<Page<PosVariant>>> => {
@@ -263,13 +258,11 @@ export const searchPosVariants = createServerFn({ method: "GET" })
         productName: row["product_name"],
         label: row["label"],
         priceCents: num(row["price_cents"]),
-        // Made to order, or stock hidden from the viewer: nothing to count.
         available: num(row["available"]),
         categoryId: (row["category_id"] as string | null) ?? null,
         collectionId: (row["collection_id"] as string | null) ?? null,
         sold: num(row["sold"]),
         packId: (row["pack_id"] as string | null) ?? null,
-        // The cart tells order lines apart by these: a direct sale never carries them.
         ...(data.orders
           ? {
               supply: row["supply"] as "stock" | "made_to_order",
@@ -280,7 +273,6 @@ export const searchPosVariants = createServerFn({ method: "GET" })
     };
   });
 
-/** Categories with something to offer and the collections inside each, for the menu of the sell screen. */
 export const listPosMenu = createServerFn({ method: "GET" })
   .validator(posCatalogMenuSchema)
   .handler(async ({ data }): Promise<Result<{ categories: PosMenuCategory[] }>> => {
@@ -299,7 +291,6 @@ export const listPosMenu = createServerFn({ method: "GET" })
       const id = row["category_id"];
       let category = categories.find((item) => item.id === id);
       if (!category) {
-        // Rows come by collection, the named ones first: the first sample is a good picture for the category.
         category = {
           id,
           name: row["category_name"],
@@ -326,7 +317,6 @@ export const listPosMenu = createServerFn({ method: "GET" })
     return { ok: true, categories };
   });
 
-/** Did this attempt go through? Used when an answer was lost or the tab was closed mid-sale. */
 export const findPosSaleByKey = createServerFn({ method: "GET" })
   .validator(saleKeySchema)
   .handler(
@@ -354,7 +344,6 @@ export const findPosSaleByKey = createServerFn({ method: "GET" })
     },
   );
 
-/** The sales made in a session, newest first, with what each one still owes or must give back. */
 export const listPosSessionSales = createServerFn({ method: "GET" })
   .validator(posSessionSalesSchema)
   .handler(async ({ data }): Promise<Result<{ sales: PosSale[] }>> => {
@@ -389,7 +378,6 @@ export const listPosSessionSales = createServerFn({ method: "GET" })
     };
   });
 
-/** Order from the cart: draft, confirmation and deposit in a single database transaction. */
 export const createPosOrder = createServerFn({ method: "POST" })
   .validator(posOrderSchema)
   .handler(async ({ data }): Promise<Result<{ id: string }>> => {

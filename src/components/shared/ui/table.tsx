@@ -1,5 +1,4 @@
 import * as React from "react";
-
 import { cn } from "@/lib/shared/utils";
 
 const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableElement>>(

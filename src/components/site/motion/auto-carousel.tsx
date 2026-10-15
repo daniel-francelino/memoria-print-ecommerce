@@ -9,11 +9,6 @@ export interface CarouselImage {
   alt: string;
 }
 
-/**
- * Slowly cross-fades through `images`, one at a time, looping forever.
- * Content still advances under prefers-reduced-motion (dots + image swap
- * stay useful), just instantly instead of via a fade.
- */
 export function AutoCarousel({
   images,
   className = "",

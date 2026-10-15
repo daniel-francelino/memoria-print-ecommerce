@@ -1,9 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
-
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import { invalid, denied, fail, type Result } from "@/lib/shared/server-utils";
 import { mediaPublicStorage } from "@/lib/shared/storage/server";
-
 import { VERSION_COLUMNS, latest, toItem, type RawVersion } from "./mappers";
 import {
   createShareSchema,
@@ -25,8 +23,6 @@ import { signUrls } from "./signing";
 import type { MediaItem } from "./types";
 import { MediaStatus } from "@/lib/shared/media/types";
 
-// Virtual folders -------------------------------------------------------------------------------
-
 const toVirtualFolder = (
   row: Record<string, unknown>,
   counts: Map<string, number>,
@@ -39,7 +35,6 @@ const toVirtualFolder = (
   assetCount: counts.get(row["id"] as string) ?? 0,
 });
 
-/** Every virtual folder that has not expired. Needs `media.view`. */
 export const listVirtualFolders = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ folders: VirtualFolder[] }>> => {
     const caller = await requireActionServer("media.view");
@@ -69,7 +64,6 @@ export const listVirtualFolders = createServerFn({ method: "GET" }).handler(
   },
 );
 
-/** A virtual folder and the files in it. */
 export const getVirtualFolder = createServerFn({ method: "GET" })
   .validator(virtualFolderIdSchema)
   .handler(async ({ data }): Promise<Result<{ folder: VirtualFolder; items: MediaItem[] }>> => {
@@ -190,12 +184,9 @@ export const removeFromVirtualFolder = createServerFn({ method: "POST" })
     return { ok: true, removed: Number(removed ?? 0) };
   });
 
-// Share links -----------------------------------------------------------------------------------
-
 const UNAVAILABLE =
   "O compartilhamento por link precisa do armazenamento Cloudflare R2 configurado (STORAGE_PROVIDER=r2). Veja docs/armazenamento-r2.md.";
 
-/** Whether links can be created and opened (they need storage that signs for the app itself). */
 export const getShareAvailability = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ available: boolean }>> => {
     const caller = await requireActionServer("media.view");
@@ -204,7 +195,6 @@ export const getShareAvailability = createServerFn({ method: "GET" }).handler(
   },
 );
 
-/** The share links, newest first, with what they point to and how they were used. */
 export const listShares = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ shares: ShareSummary[] }>> => {
     const caller = await requireActionServer("media.share");
@@ -327,7 +317,6 @@ export const revokeShare = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-/** What has an active link now (for badges and the warning before moving files into it). */
 export const listShareTargets = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ targets: ShareTarget[] }>> => {
     const caller = await requireActionServer("media.view");

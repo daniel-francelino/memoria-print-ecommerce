@@ -2,7 +2,6 @@ import type { Variant } from "@/lib/erp/catalog/types";
 import { ActiveStatus } from "@/lib/erp/catalog/types";
 import { SectionCard } from "@/components/shared/admin/section-card";
 
-/** What is still missing before the product can be activated. */
 export function ProductReadinessChecklist({ variants }: { variants: Variant[] }) {
   const active = variants.filter((variant) => variant.status === ActiveStatus.Active);
   const withoutPrice = active.filter((variant) => variant.priceCents <= 0);

@@ -2,7 +2,6 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Check, CircleCheck, CircleOff, Layers, Plus, Trash2, Undo2, X } from "lucide-react";
 import { useState } from "react";
-
 import { ActiveStatusBadge } from "@/components/erp/catalog/active-status-badge";
 import { Field } from "@/components/shared/admin/auth-shell";
 import { FieldGroup } from "@/components/shared/admin/field-group";
@@ -40,14 +39,12 @@ const NONE = "none";
 
 export type VariantsPermissions = {
   canCreate: boolean;
-  /** Inactivate, reactivate and remove. */
   canManage: boolean;
   canEditPrice: boolean;
   canSeeCost: boolean;
   canEditCost: boolean;
 };
 
-/** Variations of a product: additions, status changes and removals stay in the draft until saved. */
 export function ProductVariantsField({
   productId,
   variants,
@@ -60,7 +57,6 @@ export function ProductVariantsField({
   variants: Variant[];
   draft: ProductVariantsDraft;
   permissions: VariantsPermissions;
-  /** False when the product is archived. */
   addAllowed: boolean;
   disabled?: boolean | undefined;
 }) {

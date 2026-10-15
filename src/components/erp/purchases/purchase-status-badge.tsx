@@ -7,7 +7,6 @@ import {
   Truck,
   type LucideIcon,
 } from "lucide-react";
-
 import { Badge } from "@/components/shared/ui/badge";
 import { purchaseStateLabels, PurchaseState } from "@/lib/erp/purchases/types";
 import { StatusBadge, type StatusTone } from "@/components/shared/admin/status-badge";
@@ -32,7 +31,6 @@ const styles: Record<PurchaseState, { icon: LucideIcon; tone: StatusTone }> = {
   },
 };
 
-/** The state of a purchase, plus a late marker when the arrival date has passed. */
 export function PurchaseStatusBadge({
   state,
   overdue = false,

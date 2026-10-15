@@ -3,7 +3,6 @@ import { ChevronDown, Globe } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { LANGUAGE_LABELS, SUPPORTED_LANGUAGES, type Language } from "@/lib/shared/language";
 
-/** Custom language select (not the browser's native <select>). */
 export function LanguageSwitcher({
   language,
   onChange,
@@ -11,7 +10,6 @@ export function LanguageSwitcher({
 }: {
   language: Language;
   onChange: (language: Language) => void;
-  /** The languages offered; all of them by default. */
   languages?: readonly Language[];
 }) {
   const [open, setOpen] = useState(false);

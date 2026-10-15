@@ -2,7 +2,6 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Pencil, UserCheck, UserPlus, UserSearch, Users, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-
 import { FormError } from "@/components/shared/admin/auth-shell";
 import { EmptyState } from "@/components/shared/admin/empty-state";
 import { PhoneField } from "@/components/shared/admin/phone-field";
@@ -36,15 +35,10 @@ import { customerFormSchema } from "@/lib/erp/customers/schemas";
 import { maskEmail } from "@/lib/shared/format";
 import { DEFAULT_PHONE_COUNTRY, formatPhone, splitPhone } from "@/lib/shared/phone";
 import type { CustomerMatch } from "@/lib/erp/customers/types";
-
 import { DuplicateDialog } from "./duplicate-dialog";
 
 export type PickedCustomer = { id: string; name: string };
 
-/**
- * Chooses an existing customer or creates a quick one (name, email, phone) without leaving the
- * order being edited. Creating next to a similar contact asks before adding another record.
- */
 export function CustomerPicker({
   value,
   onChange,
@@ -56,7 +50,6 @@ export function CustomerPicker({
   onChange: (customer: PickedCustomer | null) => void;
   disabled?: boolean;
   error?: string | undefined;
-  /** Optional pickers (for example an anonymous sale) show no asterisk and allow removing the choice. */
   optional?: boolean;
 }) {
   const auth = useAuth();
@@ -81,7 +74,6 @@ export function CustomerPicker({
 
   const canCreate = can(auth, "customers.create");
 
-  /** Opens the quick form; what was searched becomes the name (an email or phone goes to its field). */
   function startCreating(searched: string) {
     setFormError(null);
     if (searched.includes("@")) setEmail(searched);

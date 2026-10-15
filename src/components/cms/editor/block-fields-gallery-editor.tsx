@@ -1,20 +1,12 @@
 import { Plus } from "lucide-react";
-
 import { FieldGroup } from "@/components/shared/admin/field-group";
-
 import { Button } from "@/components/shared/ui/button";
-
 import type { GalleryField, ImageRef } from "@/lib/shared/content/blocks";
-
 import { emptyTranslatable, type Language, type Translatable } from "@/lib/shared/content/types";
-
 import { ImagePickField } from "@/components/cms/media/image-pick-field";
-
 import { RowActions, SortableList, SortableRow, useSortableOrder } from "./sortable-list";
-
 import { type BlockPictures, Text, urlOf } from "./block-fields-shared";
 
-/** Images that can be added, removed and moved, each with its alternative text. */
 export function GalleryEditor({
   field,
   value,

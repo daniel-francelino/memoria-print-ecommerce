@@ -1,13 +1,11 @@
 import { getCountries, type CountryCode } from "libphonenumber-js/min";
 
-/** Countries listed first in pickers, before the rest in alphabetical order. */
 const FIRST_COUNTRIES: CountryCode[] = ["PT", "BR"];
 
 export type Country = { code: CountryCode; name: string };
 
 let list: Country[] | null = null;
 
-/** Every country, with its name in Brazilian Portuguese, Portugal and Brazil first. Built once. */
 export const countryList = (): Country[] => {
   if (list) return list;
   const names = new Intl.DisplayNames(["pt-BR"], { type: "region" });
@@ -20,14 +18,8 @@ export const countryList = (): Country[] => {
   return list;
 };
 
-/** Lower case without accents, to compare names typed by hand with the list. */
 const plain = (text: string) => text.normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase();
 
-/**
- * The country a name (or ISO code) written in the address refers to, or `undefined` when it is
- * something else. Addresses keep the country as text, so older records may hold "Portugal",
- * "portugal" or "PT".
- */
 export const countryOf = (text: string | null | undefined): Country | undefined => {
   const wanted = plain(text ?? "");
   if (wanted === "") return undefined;

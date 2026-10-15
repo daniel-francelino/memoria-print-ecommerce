@@ -5,11 +5,6 @@ const empty = (text: string | null | undefined) => !text?.trim();
 const missingIn = (field: string, value: Translatable, languages: Language[]) =>
   languages.filter((lang) => empty(value[lang])).map((lang) => `${field}.${lang}`);
 
-/**
- * What a product still needs to be shown on the site, as `field.lang` (same rules as the database,
- * `site_products_resolved`): title and alternative text in every active language (Portuguese falls
- * back to the ERP), the short text in every active language once written, and an image.
- */
 export function productMissing(
   value: { title: Translatable; text: Translatable; alt: Translatable },
   inherited: { name: string; alt: string | null; hasImage: boolean },
@@ -26,7 +21,6 @@ export function productMissing(
   ];
 }
 
-/** Same for a collection: description (Portuguese falls back to the ERP) and a cover. */
 export function collectionMissing(
   description: Translatable,
   inherited: { description: string | null; hasCover: boolean },

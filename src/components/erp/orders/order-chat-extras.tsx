@@ -9,7 +9,6 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-
 import { TextAreaField, TextField } from "@/components/shared/admin/form-fields";
 import { IconButton } from "@/components/shared/admin/icon-button";
 import { Button } from "@/components/shared/ui/button";
@@ -29,7 +28,6 @@ import {
 } from "@/lib/erp/orders/chat.functions";
 import { CHAT_MAX_LENGTH, type ChatTemplate } from "@/lib/erp/orders/chat-types";
 
-/** Manages the ready answers: list, add, edit and delete. They are the same for the whole team. */
 export function TemplatesDialog({
   open,
   templates,
@@ -41,7 +39,6 @@ export function TemplatesDialog({
   onClose: () => void;
   onChanged: () => Promise<unknown>;
 }) {
-  // `null` is the list; `{}` a new answer; a template is the one being edited.
   const [editing, setEditing] = useState<{ template?: ChatTemplate } | null>(null);
 
   return (
@@ -229,7 +226,6 @@ function TemplateForm({
   );
 }
 
-/** The text under the message box of the tracking page: when the team answers. */
 export function ServiceHoursDialog({
   open,
   current,
@@ -334,10 +330,6 @@ function HoursForm({
   );
 }
 
-/**
- * A note only the team sees. It has its own window, with its own confirmation, so a note can never be
- * sent to the customer by distraction: what is typed in the box of the conversation always goes to them.
- */
 export function InternalNoteDialog({
   open,
   orderId,

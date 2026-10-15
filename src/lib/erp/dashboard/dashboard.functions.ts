@@ -1,16 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
-
 import { requireApprovedServer } from "@/lib/shared/auth/server-guards";
 import { z } from "zod";
-
 import { denied, fail, parseOutput, valueOf, type Result } from "@/lib/shared/server-utils";
-
 import { PipelineStatus, WeekKind, type Attention, type Pipeline, type Week } from "./types";
-
-/**
- * The dashboard only reads. Each function returns counters or a short list computed in the database,
- * which leaves out whatever the caller has no action for: a missing key is "no access", never zero.
- */
 
 const ERROR = "Não foi possível carregar este bloco.";
 

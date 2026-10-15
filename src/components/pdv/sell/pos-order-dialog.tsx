@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { ClipboardCheck, ClipboardList } from "lucide-react";
 import { useState } from "react";
-
 import { FormError } from "@/components/shared/admin/auth-shell";
 import { CustomerPicker, type PickedCustomer } from "@/components/erp/customers/customer-picker";
 import {
@@ -15,7 +14,6 @@ import {
 } from "@/components/erp/payments/payment-lines";
 import { Button } from "@/components/shared/ui/button";
 import { DatePickerField } from "@/components/shared/ui/date-picker-field";
-
 import { Label } from "@/components/shared/ui/label";
 import {
   Select,
@@ -44,7 +42,6 @@ export type OrderCartLine = {
   offer: Offer;
 };
 
-/** The cart-level discount spread over the lines, to the cent (the same rule as direct sales). */
 function spreadDiscount(lines: { gross: number }[], discount: number) {
   const subtotal = lines.reduce((sum, line) => sum + line.gross, 0);
   if (discount <= 0 || subtotal <= 0) return lines.map(() => 0);
@@ -60,10 +57,6 @@ function spreadDiscount(lines: { gross: number }[], discount: number) {
   });
 }
 
-/**
- * Order from the cart: customer, promised date, who is responsible and, if the customer pays something now,
- * the deposit. Nothing leaves the stock: stock lines are only reserved by the confirmation.
- */
 export function PosOrderDialog({
   session,
   lines,
@@ -97,7 +90,6 @@ export function PosOrderDialog({
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(() => crypto.randomUUID());
 
-  // The customer picked in the cart is the starting point each time the dialog opens.
   const [wasOpen, setWasOpen] = useState(false);
   if (open && !wasOpen) {
     setWasOpen(true);
@@ -175,7 +167,6 @@ export function PosOrderDialog({
       result = await createPosOrder({ data: parsed.data });
     } catch {
       setBusy(false);
-      // The same key is kept: repeating returns the order if it did go through.
       setError("Encomenda não criada: não foi possível falar com o servidor. Tente de novo.");
       return;
     }

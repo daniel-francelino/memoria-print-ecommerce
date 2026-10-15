@@ -8,14 +8,12 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useState } from "react";
-
 import { Button } from "@/components/shared/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/shared/ui/popover";
 import { can, type ActionKey } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import type { FileRoutesByTo } from "@/routeTree.gen";
 import { cn } from "@/lib/shared/utils";
-
 import { inSiteSpace } from "./nav-config";
 
 type SpaceTone =
@@ -28,20 +26,15 @@ type Space = {
   key: string;
   title: string;
   icon: LucideIcon;
-  /** Tile colour (brand tokens only). */
   tone: SpaceTone;
   to?: keyof FileRoutesByTo;
-  /** Action the person needs for the space to show up. */
   action?: ActionKey;
-  /** Planned but not built yet: shown greyed out, so the place of each space is already clear. */
   soon?: boolean;
-  /** Paths that belong to this space (the ERP is everything under /admin that is not another space). */
   match: (pathname: string) => boolean;
 };
 
 const inPos = (pathname: string) => pathname === "/admin/pos" || pathname.startsWith("/admin/pos/");
 
-/** The spaces of the backoffice (see docs/cms-site.md, docs/pdv.md and docs/crm.md). Add a space here and it shows up. */
 const spaces: Space[] = [
   {
     key: "erp",
@@ -80,14 +73,12 @@ const spaces: Space[] = [
   },
 ];
 
-/** Grid button (like the app launcher of Google) to move between ERP, point of sale and the other spaces. */
 export function SpaceSwitcher() {
   const auth = useAuth();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const [open, setOpen] = useState(false);
   const visible = spaces.filter((space) => !space.action || can(auth, space.action));
 
-  // With a single space there is nothing to switch to.
   if (visible.filter((space) => !space.soon).length < 2) return null;
 
   return (

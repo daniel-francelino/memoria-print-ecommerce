@@ -2,7 +2,6 @@ import { useRouter } from "@tanstack/react-router";
 import { ArrowLeft, PackagePlus, PenLine, Save, Send, ShoppingBasket, Trash2 } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
-
 import { FormError } from "@/components/shared/admin/auth-shell";
 import { FieldGroup } from "@/components/shared/admin/field-group";
 import { EmptyState } from "@/components/shared/admin/empty-state";
@@ -65,10 +64,6 @@ const draftOf = (purchase: PurchaseDetail): LineDraft[] =>
 const addDays = (date: string, days: number) =>
   new Date(new Date(`${date}T00:00:00Z`).getTime() + days * 86_400_000).toISOString().slice(0, 10);
 
-/**
- * A purchase being prepared: supplier, dates, lines and shipping. In "received" mode it records a
- * purchase made and received at once (bought in the shop), which goes straight to the stock.
- */
 export function PurchaseForm({
   purchase,
   suppliers,

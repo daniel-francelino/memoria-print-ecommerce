@@ -1,8 +1,8 @@
 import { Download, Share, X } from "lucide-react";
 import { useEffect, useState } from "react";
-
 import { Button } from "@/components/shared/ui/button";
 import { SectionCard } from "@/components/shared/admin/section-card";
+import { attempt } from "@/lib/shared/attempt";
 
 type InstallEvent = Event & {
   prompt: () => Promise<void>;
@@ -18,7 +18,6 @@ function isStandalone() {
   );
 }
 
-/** Regista o service worker (só em produção) e convida a instalar a app na tela inicial. */
 export function PwaInstallBanner() {
   const [installEvent, setInstallEvent] = useState<InstallEvent | null>(null);
   const [iosHint, setIosHint] = useState(false);
@@ -29,11 +28,9 @@ export function PwaInstallBanner() {
     }
 
     let dismissed = false;
-    try {
+    attempt(() => {
       dismissed = localStorage.getItem(DISMISSED_KEY) === "1";
-    } catch {
-      /* armazenamento indisponível */
-    }
+    });
     if (dismissed || isStandalone()) return;
 
     const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -55,11 +52,9 @@ export function PwaInstallBanner() {
   function dismiss() {
     setInstallEvent(null);
     setIosHint(false);
-    try {
+    attempt(() => {
       localStorage.setItem(DISMISSED_KEY, "1");
-    } catch {
-      /* armazenamento indisponível */
-    }
+    });
   }
 
   async function install() {

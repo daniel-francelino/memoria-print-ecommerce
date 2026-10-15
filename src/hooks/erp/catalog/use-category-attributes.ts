@@ -1,6 +1,5 @@
 import { arrayMove } from "@dnd-kit/sortable";
 import { useCallback, useEffect, useMemo, useState } from "react";
-
 import type { Attribute } from "@/lib/erp/catalog/types";
 import { ActiveStatus } from "@/lib/erp/catalog/types";
 
@@ -47,7 +46,6 @@ const toDraft = (attributes: Attribute[]): DraftAttribute[] =>
     })),
   }));
 
-/** What gets compared and sent: no UI keys, trimmed text, in display order. */
 const toPayload = (attributes: DraftAttribute[]) =>
   attributes.map((attribute) => ({
     id: attribute.id,
@@ -69,14 +67,9 @@ const move = <T extends { key: string }>(items: T[], activeKey: string, overKey:
   return from < 0 || to < 0 || from === to ? items : arrayMove(items, from, to);
 };
 
-/**
- * Local draft of the attributes and options of a category. Nothing is persisted here: the
- * category form sends `payload` on save, and `dirty` tells whether there is anything to send.
- */
 export function useCategoryAttributes(initial: Attribute[]) {
   const [attributes, setAttributes] = useState<DraftAttribute[]>(() => toDraft(initial));
 
-  // Re-sync with the server data after a save (or any reload that changes it).
   const signature = JSON.stringify(initial);
   useEffect(() => {
     setAttributes(toDraft(initial));

@@ -11,7 +11,6 @@ import { MediaStatus } from "@/lib/shared/media/types";
 
 type Library = ReturnType<typeof useMediaLibrary>;
 
-/** Tabs, search and the kind / usage filters of the media library. */
 export function MediaLibraryFilters({ library }: { library: Library }) {
   const { list, kind, setKind, usage, setUsage } = library;
   return (

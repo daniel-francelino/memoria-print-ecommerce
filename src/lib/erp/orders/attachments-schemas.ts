@@ -1,5 +1,4 @@
 import { z } from "zod";
-
 import {
   MAX_DOCUMENT_BYTES,
   MAX_FILES_PER_UPLOAD,
@@ -13,9 +12,7 @@ export const orderRefSchema = z.object({ orderId: id });
 
 export const createOrderUploadsSchema = z.object({
   orderId: id,
-  /** The line the files belong to; `null` for the order as a whole. */
   itemId: id.nullable(),
-  /** Reference files (up to 5 per order) or a version of the art of a line (one file). */
   purpose: z.enum(["reference", "art"]).optional(),
   files: z
     .array(

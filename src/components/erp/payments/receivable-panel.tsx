@@ -1,7 +1,6 @@
 import { useRouter } from "@tanstack/react-router";
 import { HandCoins, RotateCcw, Undo2, Wallet } from "lucide-react";
 import { useState } from "react";
-
 import { Badge } from "@/components/shared/ui/badge";
 import { Button } from "@/components/shared/ui/button";
 import { can } from "@/lib/shared/auth/actions";
@@ -15,11 +14,9 @@ import {
   type ReceivableDetail,
   PaymentKind,
 } from "@/lib/erp/payments/types";
-
 import { RefundDialog, RegisterPaymentDialog, ReverseDialog } from "./payment-dialogs";
 import { SectionCard } from "@/components/shared/admin/section-card";
 
-/** Amounts, plan and movements of an order or sale; everything is derived by the server. */
 export function ReceivablePanel({
   receivable,
   title,

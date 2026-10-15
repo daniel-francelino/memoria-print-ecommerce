@@ -18,7 +18,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
-
 import {
   BlockEmpty,
   BlockError,
@@ -48,11 +47,9 @@ type CardDef = {
   severity: Severity;
   icon: LucideIcon;
   count: number;
-  /** "entrega em atraso" / "entregas em atraso" */
   one: string;
   many: string;
   hint?: string;
-  /** Renders the link, so each destination stays typed against the routes. */
   link: (className: string, children: ReactNode) => ReactNode;
 };
 
@@ -80,10 +77,6 @@ function AttentionCard({ card }: { card: CardDef }) {
   );
 }
 
-/**
- * What is still unresolved right now, one card per situation, only those with something to show. Every
- * card opens the list narrowed to the same records it counted.
- */
 export function AttentionCards({ pendingUsers }: { pendingUsers: number }) {
   const query = useQuery({
     queryKey: ["dashboard", "attention"],
@@ -343,7 +336,6 @@ export function AttentionCards({ pendingUsers }: { pendingUsers: number }) {
       : null,
   );
 
-  // Nothing can be shown to this person: the block does not exist for them.
   const seesAnything = Object.keys(a).some((key) => key !== "generatedAt") || pendingUsers > 0;
   if (!seesAnything) return null;
 

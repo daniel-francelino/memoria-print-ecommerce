@@ -1,11 +1,6 @@
 import { TriangleAlert, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
-/**
- * A full-page notice for the public pages and the screens outside the backoffice layout (link
- * expired, nothing to show…): an icon, the page title, a sentence and an optional action. The
- * backoffice uses `EmptyState` inside its own layout (docs/auditoria-componentes-reutilizaveis.md, R4).
- */
 export function NoticeCard({
   title,
   text,

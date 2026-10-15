@@ -1,19 +1,12 @@
 import { type LucideIcon, RotateCcw, Save, Settings2 } from "lucide-react";
 import type { KeyboardEvent, ReactNode } from "react";
-
 import { FormError } from "@/components/shared/admin/auth-shell";
 import { Button } from "@/components/shared/ui/button";
 import type { useSettingForm } from "@/hooks/cms/settings/use-setting-form";
 import type { Language } from "@/lib/shared/content/types";
-
 import { LanguageScope } from "@/components/cms/editor/language-scope";
 import { SectionCard } from "@/components/shared/admin/section-card";
 
-/**
- * Card of a settings group: title, description, fields and the save bar. The bar sticks to the
- * bottom of the screen while the form is long, shows whether something is unsaved or wrong, and
- * Ctrl/Cmd+S saves. With `languages` the translatable fields show one language at a time, on tabs.
- */
 export function SettingFormCard({
   form,
   title,
@@ -29,13 +22,10 @@ export function SettingFormCard({
     "formRef" | "submit" | "error" | "errors" | "busy" | "dirty" | "discard"
   >;
   title: string;
-  /** Icon before the title; the generic settings icon when omitted. */
   icon?: LucideIcon;
   description?: string;
   canEdit: boolean;
-  /** The languages the site offers: shows them as tabs and one at a time in the fields. */
   languages?: Language[];
-  /** Shown instead of the save bar when the person may not edit. */
   readOnlyText?: string;
   children: ReactNode;
 }) {

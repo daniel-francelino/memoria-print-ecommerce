@@ -2,7 +2,6 @@ import { Link } from "@tanstack/react-router";
 import { Play, ScanBarcode, ShoppingCart } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-
 import { SectionCard } from "@/components/shared/admin/section-card";
 import { PosCartPanel } from "@/components/pdv/sell/pos-cart-panel";
 import { PosCatalog } from "@/components/pdv/sell/pos-catalog";
@@ -33,10 +32,6 @@ import { can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { centsToEurosInput, formatMoney } from "@/lib/shared/format";
 
-/**
- * Full-screen sale: tap to add, charge, confirm. Nothing is shown as sold before the server answers. The
- * cart survives a reload and several carts can be put on hold on this device (they never reserve stock).
- */
 export function PosSell({ session }: { session: PosSession }) {
   const auth = useAuth();
   const canPrice = can(auth, "prices.update");
@@ -67,7 +62,6 @@ export function PosSell({ session }: { session: PosSession }) {
     setScanSupported(canScanWithCamera());
   }, []);
 
-  // The screen stays on while selling: it must not lock in the middle of a sale.
   useWakeLock(true);
 
   const debounced = useDebouncedValue(search.trim(), 250);
@@ -87,7 +81,6 @@ export function PosSell({ session }: { session: PosSession }) {
           max === 0
             ? `${variant.productName}: esgotado.`
             : `Só ${max === 1 ? "resta 1 unidade" : `restam ${max} unidades`} de ${variant.productName} · ${variant.label}.`,
-          // At a fair, more units may be in the van: bring them to the stand from here.
           canReinforce && session.fairId && packId && variant.supply === undefined
             ? {
                 action: {
@@ -115,12 +108,10 @@ export function PosSell({ session }: { session: PosSession }) {
         };
       });
     },
-    // `pos.setDraft` and `setDone` are stable setters of React state.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [canReinforce, session.fairId, openReinforce],
   );
 
-  /** Finds the piece for a code read by the camera or a hardware scanner, and adds it. */
   const addByCode = useCallback(
     async (code: string): Promise<string> => {
       const wanted = code.trim().toLowerCase();
@@ -168,7 +159,6 @@ export function PosSell({ session }: { session: PosSession }) {
 
   const charge = () => setPayOpen(true);
 
-  // Keyboard shortcuts (tablet or computer with a keyboard): / search, F2 charge, F4 put on hold.
   const overlayOpen =
     payOpen || orderOpen || scanOpen || cartOpen || heldOpen || reinforce !== null;
   const shortcuts = useRef({ pay: charge, hold });
@@ -229,7 +219,6 @@ export function PosSell({ session }: { session: PosSession }) {
       </PosHeader>
 
       <div className="grid flex-1 grid-cols-1 gap-4 p-3 pb-28 sm:p-4 md:grid-cols-[minmax(0,1fr)_22rem] md:pb-4 xl:grid-cols-[minmax(0,1fr)_24rem]">
-        {/* min-w-0: the scrolling rows (filters, shortcuts) must not widen the page on a phone. */}
         <section className="min-w-0 space-y-3">
           {done ? (
             <PosSaleDone
@@ -274,7 +263,6 @@ export function PosSell({ session }: { session: PosSession }) {
               maxLength={80}
               onChange={(event) => setSearch(event.target.value)}
               onKeyDown={(event) => {
-                // A hardware scanner types the code and presses Enter: add the piece and get ready for the next.
                 if (event.key !== "Enter" || !search.trim()) return;
                 event.preventDefault();
                 const code = search.trim();
@@ -295,7 +283,6 @@ export function PosSell({ session }: { session: PosSession }) {
             ) : null}
           </div>
           <PosCatalog
-            // Each kind of articles keeps its own place in the menu.
             key={orderMode ? "orders" : "sale"}
             session={session}
             orderMode={orderMode}
@@ -322,7 +309,6 @@ export function PosSell({ session }: { session: PosSession }) {
         </SectionCard>
       </div>
 
-      {/* Phone: the cart is a bottom bar that opens a sheet (tablet and computer show it beside the grid). */}
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden">
         <Button
           type="button"

@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { ArrowLeft, Folders, Save } from "lucide-react";
 import { toast } from "sonner";
-
 import { Field, FormError } from "@/components/shared/admin/auth-shell";
 import { Button } from "@/components/shared/ui/button";
 import {
@@ -32,10 +31,6 @@ import { EXPIRY_CHOICES, expiryFields, type VirtualFolder } from "@/lib/shared/m
 export type VirtualFolderDialogState =
   { mode: "create" } | { mode: "edit"; folder: VirtualFolder } | null;
 
-/**
- * Creates a virtual folder or edits one. A temporary folder only loses its list when it expires:
- * the files in it are never touched.
- */
 export function VirtualFolderDialog({
   state,
   onClose,

@@ -1,13 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-
 import { ChatAuthor } from "@/lib/erp/orders/chat-types";
 import { listOrderChat } from "@/lib/erp/orders/chat.functions";
 
-/**
- * How many messages of the customer the team has not read yet, to show on the tab of the conversation
- * even when it is closed. It shares its data with the conversation panel (same key), so opening the
- * tab does not ask for it again.
- */
 export const useOrderChatUnread = (orderId: string, enabled: boolean) => {
   const query = useQuery({
     queryKey: ["order-chat", orderId],

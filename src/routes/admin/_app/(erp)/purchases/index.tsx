@@ -1,7 +1,6 @@
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import { Ban, PackageCheck, Send, ShoppingBasket } from "lucide-react";
-
 import { DataTable } from "@/components/shared/admin/data-table";
 import { FocusChip } from "@/components/shared/admin/focus-chip";
 import { ListFilters } from "@/components/shared/admin/list-filters";
@@ -43,7 +42,6 @@ export const Route = createFileRoute("/admin/_app/(erp)/purchases/")({
   head: adminHead("Compras"),
   beforeLoad: ({ context }) => requireAction(context, "supply.view"),
   loader: () => listSuppliers({ data: { page: 1, pageSize: 50, status: ALL } }),
-  // Situation the dashboard narrowed the list to.
   validateSearch: (search: Record<string, unknown>): { focus?: PurchaseFocus | undefined } => {
     const parsed = purchaseFocusSchema.safeParse(search["focus"]);
     return parsed.success ? { focus: parsed.data } : {};
@@ -88,7 +86,6 @@ function PurchasesPage() {
   });
   const table = listTableProps({ query, list, pageSize: PURCHASE_PAGE_SIZE });
 
-  // Order a draft, record what arrived and cancel what is still to come, for who may.
   const [ordering, setOrdering] = useState<PurchaseRef | null>(null);
   const [receiving, setReceiving] = useState<PurchaseRef | null>(null);
   const [cancelling, setCancelling] = useState<PurchaseRef | null>(null);

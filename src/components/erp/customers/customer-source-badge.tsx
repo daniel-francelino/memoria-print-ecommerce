@@ -1,10 +1,8 @@
 import { Globe, Handshake, Instagram, Store, Tag, type LucideIcon } from "lucide-react";
-
 import { StatusBadge, type StatusTone } from "@/components/shared/admin/status-badge";
 
 type Style = { icon: LucideIcon; tone: StatusTone };
 
-/** Icon and colour of the usual sources; a source the shop adds later gets the generic tag. */
 const styles: { match: RegExp; style: Style }[] = [
   {
     match: /feira|mercado/,
@@ -34,7 +32,6 @@ const styleOf = (name: string): Style => {
   return styles.find((item) => item.match.test(key))?.style ?? generic;
 };
 
-/** Where a customer came from, as an icon and the source's name. */
 export function CustomerSourceBadge({ name }: { name: string }) {
   const { icon: Icon, tone } = styleOf(name);
   return (

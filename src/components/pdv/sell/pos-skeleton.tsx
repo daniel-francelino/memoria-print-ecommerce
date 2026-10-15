@@ -1,9 +1,5 @@
 import { Skeleton } from "@/components/shared/ui/skeleton";
 
-/**
- * The point of sale while one of its screens loads: the shape of its header and of a list of cards.
- * It shows in the full-screen shell, so going from Gestão to the PDV never flashes the old page.
- */
 export function PosPageSkeleton() {
   return (
     <div

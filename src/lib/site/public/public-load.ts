@@ -1,5 +1,4 @@
 import { notFound, redirect } from "@tanstack/react-router";
-
 import type {
   PublicHead,
   PublicPageData,
@@ -7,14 +6,8 @@ import type {
 } from "@/lib/shared/content/public-page";
 import { getPublicPage } from "./public.functions";
 
-/** What a public route draws: a page of the release, or the notice that there is none to serve. */
 export type PublicRouteData = PublicPageData | Extract<PublicPageResult, { status: "unavailable" }>;
 
-/**
- * Asks for the page of an address and follows the redirects the release defines; an address that
- * is no page is «not found». Used by the loaders of every public route, so `/` and the pages made
- * in the CMS (`/catalog` included) behave alike. The site has no content of its own.
- */
 export async function loadPublicPage(pathname: string): Promise<PublicRouteData> {
   const result = await getPublicPage({ data: { pathname } });
   if (result.status === "redirect") {
@@ -24,7 +17,6 @@ export async function loadPublicPage(pathname: string): Promise<PublicRouteData>
   return result;
 }
 
-/** The `<head>` of a public route: the page's, or a closed one while there is no release. */
 export function publicRouteHead(data: PublicRouteData | undefined) {
   if (!data) return {};
   if (data.status === "page") return publicHeadOf(data.head);
@@ -33,7 +25,6 @@ export function publicRouteHead(data: PublicRouteData | undefined) {
   };
 }
 
-/** The `<head>` of a page of the release, in the shape the router takes. */
 export function publicHeadOf(head: PublicHead) {
   const meta: Record<string, string>[] = [
     { title: head.title },

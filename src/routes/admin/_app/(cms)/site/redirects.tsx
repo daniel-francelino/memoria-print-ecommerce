@@ -14,7 +14,6 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { toast } from "sonner";
-
 import { FormError } from "@/components/shared/admin/auth-shell";
 import { ConfirmDialog } from "@/components/shared/admin/confirm-dialog";
 import { EmptyState } from "@/components/shared/admin/empty-state";
@@ -26,7 +25,6 @@ import { ListSkeleton } from "@/components/shared/admin/skeletons";
 import { PublishButton } from "@/components/cms/publishing/publish-dialog";
 import { Button } from "@/components/shared/ui/button";
 import { Input } from "@/components/shared/ui/input";
-
 import { useDebouncedValue } from "@/hooks/shared/use-debounced-value";
 import { useFormSubmit } from "@/hooks/shared/use-form-submit";
 import { useServerAction } from "@/hooks/shared/use-server-action";
@@ -81,7 +79,6 @@ function RedirectsPage() {
     queryFn: () => listSiteRedirects(),
   });
 
-  // A new search always starts on page 1.
   useEffect(() => {
     if ((search.q ?? "") !== debounced) {
       void navigate({
@@ -89,11 +86,9 @@ function RedirectsPage() {
         replace: true,
       });
     }
-    // Only the debounced text drives the address.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debounced]);
 
-  // The list comes whole; it is searched and paged here.
   const filtered = useMemo(() => {
     if (!data?.ok) return [];
     const needle = (search.q ?? "").toLowerCase();

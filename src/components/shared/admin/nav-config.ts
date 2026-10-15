@@ -41,27 +41,20 @@ import {
   Wallet,
   Warehouse,
 } from "lucide-react";
-
 import type { FileRoutesByTo } from "@/routeTree.gen";
 import { can, type ActionKey } from "@/lib/shared/auth/actions";
 import type { AuthState } from "@/lib/shared/auth/types";
 
-/** Counters the layout can show next to an item. */
 export type NavBadge = "pendingUsers" | "newRequests";
 
 export type NavItem = {
   title: string;
   icon: LucideIcon;
-  /** Route of the item. Parents that only group children have none. */
   to?: keyof FileRoutesByTo;
-  /** Action the user needs for the item to show up. Parents inherit from their children. */
   action?: ActionKey;
   badge?: NavBadge;
-  /** Only highlight on the exact route (for the dashboard). */
   exact?: boolean;
-  /** Paths below `to` that belong to another entry and must not highlight this one. */
   exclude?: string[];
-  /** For a group: paths that also highlight it (screens that belong to it but not to a child). */
   alsoActive?: string[];
   children?: NavItem[];
 };
@@ -71,10 +64,6 @@ export type NavSection = {
   items: NavItem[];
 };
 
-/**
- * Sidebar navigation. To add a module, add an item here (with the action that gives
- * access to it): the sidebar, the permission filtering and the active state follow.
- */
 export const navigation: NavSection[] = [
   {
     items: [
@@ -98,7 +87,6 @@ export const navigation: NavSection[] = [
             icon: Images,
             to: "/admin/media",
             action: "media.view",
-            // The other screens live under the same path but have their own entries.
             exclude: ["/admin/media/virtual", "/admin/media/shares", "/admin/media/orders"],
           },
           {
@@ -133,7 +121,6 @@ export const navigation: NavSection[] = [
       {
         title: "Stock",
         icon: Warehouse,
-        // The detail of an item (/admin/stock/<id>) keeps the group highlighted.
         alsoActive: ["/admin/stock"],
         children: [
           {
@@ -159,7 +146,6 @@ export const navigation: NavSection[] = [
             icon: Truck,
             to: "/admin/purchases",
             action: "supply.view",
-            // The shopping list has its own entry.
             exclude: ["/admin/purchases/needs"],
           },
           {
@@ -203,11 +189,9 @@ export const navigation: NavSection[] = [
   },
 ];
 
-/** Paths of the Site space (CMS); see docs/cms-site.md. Everything else under /admin is the ERP. */
 export const inSiteSpace = (pathname: string) =>
   pathname === "/admin/site" || pathname.startsWith("/admin/site/");
 
-/** Sidebar of the Site space. */
 export const siteNavigation: NavSection[] = [
   {
     items: [
@@ -300,10 +284,6 @@ const isVisible = (item: NavItem, auth: Pick<AuthState, "actions">): boolean => 
   return !item.action || can(auth, item.action);
 };
 
-/**
- * Navigation the user may see in the space of `pathname`: hides items without the action, and
- * groups left empty.
- */
 export const visibleNavigation = (
   auth: Pick<AuthState, "actions">,
   pathname: string,
@@ -321,7 +301,6 @@ export const visibleNavigation = (
     }))
     .filter((section) => section.items.length > 0);
 
-/** Whether the item (or one of its children) matches the current path. */
 export const isActive = (item: NavItem, pathname: string): boolean => {
   if (item.children) {
     return (

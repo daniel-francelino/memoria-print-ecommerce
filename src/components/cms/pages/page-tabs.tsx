@@ -2,13 +2,11 @@ import { useNavigate, useRouter } from "@tanstack/react-router";
 import { Copy, FileSearch, FileText, LayoutTemplate, Settings2, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import type { z } from "zod";
-
 import { ConfirmDialog } from "@/components/shared/admin/confirm-dialog";
 import { FieldGroup } from "@/components/shared/admin/field-group";
 import { SelectField, TextField } from "@/components/shared/admin/form-fields";
 import { InfoTip } from "@/components/shared/admin/info-tip";
 import { Button } from "@/components/shared/ui/button";
-
 import { Label } from "@/components/shared/ui/label";
 import { Switch } from "@/components/shared/ui/switch";
 import { translatableErrors, useCmsForm } from "@/hooks/cms/settings/use-setting-form";
@@ -23,7 +21,6 @@ import {
   type SiteLayout,
   type SitePage,
 } from "@/lib/shared/content/types";
-
 import { slugFrom } from "./page-parts";
 import { OgImageField, SearchPreview } from "@/components/cms/seo/seo-parts";
 import { SettingFormCard } from "@/components/cms/settings/setting-form";
@@ -34,7 +31,6 @@ import { FormDialog } from "@/components/shared/admin/form-dialog";
 const metaSchema = savePageSchema.omit({ pageId: true, version: true });
 type Meta = z.infer<typeof metaSchema>;
 
-/** The form behind the tabs Layout, SEO and Definições: each saves the whole page, changing its part. */
 function usePageMeta(page: SitePage) {
   return useCmsForm<Meta, Meta>({
     initial: {
@@ -58,7 +54,6 @@ function usePageMeta(page: SitePage) {
 
 const DEFAULT = "default";
 
-/** Which header and which footer this page uses (or the site's default). */
 export function LayoutTab({
   page,
   layouts,
@@ -111,7 +106,6 @@ export function LayoutTab({
   );
 }
 
-/** The SEO of this page; empty texts use the general ones. */
 export function SeoTab({
   page,
   active,
@@ -212,7 +206,6 @@ export function SeoTab({
   );
 }
 
-/** Title, address per language, place in the tree and «on the site»; duplicate and delete. */
 export function SettingsTab({
   page,
   pages,
@@ -231,7 +224,6 @@ export function SettingsTab({
   const structural = canStructure && !form.busy;
   const disabled = !canEdit || form.busy;
 
-  // A page can go inside any other that is not itself, one of its descendants or already two deep.
   const descendants = new Set<string>();
   const collect = (id: string) => {
     for (const child of pages.filter((item) => item.parentId === id)) {
@@ -344,7 +336,6 @@ export function SettingsTab({
   );
 }
 
-/** Duplicating and deleting a page. */
 function PageActions({ page, active }: { page: SitePage; active: Language[] }) {
   const router = useRouter();
   const navigate = useNavigate();

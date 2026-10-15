@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
 import { CalendarDays, Hourglass, type LucideIcon } from "lucide-react";
-
 import type { DataTableColumn } from "@/components/shared/admin/data-table";
 import { RecordCell } from "@/components/shared/admin/record-cell";
 import {
@@ -24,7 +23,6 @@ export const fairTabs: { value: FairTab; label: string; icon?: LucideIcon }[] = 
   { value: ALL, label: "Todas" },
 ];
 
-/** Why a fair cannot be deleted, or `null` when it can (the server also checks its activity). */
 export const fairDeleteBlock = (fair: Pick<FairListItem, "status">) =>
   fair.status === FairStatus.Evaluating
     ? null

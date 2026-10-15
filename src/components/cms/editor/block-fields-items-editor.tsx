@@ -1,17 +1,10 @@
 import { Plus } from "lucide-react";
-
 import { FieldGroup } from "@/components/shared/admin/field-group";
-
 import { Button } from "@/components/shared/ui/button";
-
 import { emptyLeaf, type ItemsField } from "@/lib/shared/content/blocks";
-
 import type { Language } from "@/lib/shared/content/types";
-
 import { RowActions, SortableList, SortableRow, useSortableOrder } from "./sortable-list";
-
 import type { BlockPictures, Content } from "./block-fields-shared";
-
 import { LeafEditor } from "./block-fields-leaf-editor";
 
 export function ItemsEditor({

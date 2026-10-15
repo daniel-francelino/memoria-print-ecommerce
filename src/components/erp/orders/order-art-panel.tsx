@@ -13,7 +13,6 @@ import {
 } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
-
 import { MediaThumb } from "@/components/shared/media/media-thumb";
 import { ZoomableThumb } from "@/components/shared/media/zoomable-thumb";
 import { OrderPortalDialog } from "@/components/erp/orders/order-portal-dialog";
@@ -54,7 +53,6 @@ import { SectionCard } from "@/components/shared/admin/section-card";
 
 const ART_STAGES: Stage[] = [Stage.Creation, Stage.Approval, Stage.Production];
 
-/** What happened to a version, in one line. */
 const decisionText = (version: StaffArtVersion) => {
   if (version.state === ArtState.Approved) {
     return version.source === "team"
@@ -69,7 +67,6 @@ const decisionText = (version: StaffArtVersion) => {
   return null;
 };
 
-/** The art of each custom line: its versions, what the customer decided and the next step. */
 export function OrderArtPanel({ order }: { order: OrderDetail }) {
   const auth = useAuth();
   const router = useRouter();
@@ -295,7 +292,6 @@ function ArtUploadForm({
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
 
-  // One file per version: choosing another replaces the one waiting.
   const choose = (files: File[]) => {
     const file = files[0];
     if (!file) return;

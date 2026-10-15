@@ -1,5 +1,4 @@
 import { Link } from "@tanstack/react-router";
-
 import { ActiveStatusBadge } from "@/components/erp/catalog/active-status-badge";
 import type { DataTableColumn } from "@/components/shared/admin/data-table";
 import { RecordCell } from "@/components/shared/admin/record-cell";
@@ -16,7 +15,6 @@ export const categoryTabs: { value: CategoryTab; label: string }[] = [
   { value: ALL, label: "Todas" },
 ];
 
-/** Columns of the categories table; the products column needs `products.view`. */
 export const categoryColumns = (canSeeProducts: boolean): DataTableColumn<Category>[] => [
   {
     id: "name",

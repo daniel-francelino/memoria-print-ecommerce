@@ -3,7 +3,6 @@ import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
 import { CircleCheck, Plus, ShoppingBasket, ShoppingCart, Store, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-
 import { EmptyState } from "@/components/shared/admin/empty-state";
 import { IconButton } from "@/components/shared/admin/icon-button";
 import { InfoTip } from "@/components/shared/admin/info-tip";
@@ -50,7 +49,6 @@ function NeedsPage() {
     group.rows.push(need);
     groups.set(id, group);
   }
-  // Suppliers first (by name), the items nobody sells last.
   const ordered = [...groups.values()].sort(
     (a, b) => Number(a.id === null) - Number(b.id === null) || a.name.localeCompare(b.name, "pt"),
   );

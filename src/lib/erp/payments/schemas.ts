@@ -43,7 +43,6 @@ export const paymentLineSchema = z.object({
 export const registerPaymentsSchema = z.object({
   receivableId: id,
   lines: z.array(paymentLineSchema).min(1, "Indique pelo menos um pagamento.").max(6),
-  /** One key per attempt: repeating the request never records the money twice. */
   idempotencyKey: z.string().min(8).max(80),
 });
 

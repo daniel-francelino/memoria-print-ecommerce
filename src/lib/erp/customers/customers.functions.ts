@@ -1,5 +1,4 @@
 import { createServerFn } from "@tanstack/react-start";
-
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import {
   notFound,
@@ -10,7 +9,6 @@ import {
   type Page,
   type Result,
 } from "@/lib/shared/server-utils";
-
 import {
   createCustomerSchema,
   customerIdSchema,
@@ -80,7 +78,6 @@ export const listCustomers = createServerFn({ method: "GET" })
     if (data.status !== ALL) query = query.eq("status", data.status);
     if (data.sourceId) query = query.eq("source_id", data.sourceId);
 
-    // Name, email, or phone digits (so "912 345" finds "+351 912 345 678").
     const search = cleanSearch(data.search);
     if (search) {
       const digits = search.replace(/\D/g, "");
@@ -148,7 +145,6 @@ export const getCustomer = createServerFn({ method: "GET" })
     return { ok: true, customer: toCustomer(row) };
   });
 
-/** Customers sharing the email or the phone. Only people who can see customers get matches. */
 export const findCustomerMatches = createServerFn({ method: "POST" })
   .validator(findMatchesSchema)
   .handler(async ({ data }): Promise<Result<{ matches: CustomerMatch[] }>> => {
@@ -195,7 +191,6 @@ const toRow = (data: {
   name: data.name,
   email: data.email ?? null,
   phone: data.phone ?? null,
-  // A country only goes with a number.
   phone_country: data.phone ? (data.phoneCountry ?? null) : null,
   instagram: data.instagram ?? null,
   birth_date: data.birthDate ?? null,
@@ -251,7 +246,6 @@ export const updateCustomer = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-/** Archiving needs `customers.delete`; reactivating needs `customers.update`. */
 export const setCustomerStatus = createServerFn({ method: "POST" })
   .validator(setCustomerStatusSchema)
   .handler(async ({ data }): Promise<Result> => {
@@ -270,7 +264,6 @@ export const setCustomerStatus = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-/** Only customers without any reference can be deleted; everyone else is archived. */
 export const deleteCustomer = createServerFn({ method: "POST" })
   .validator(customerIdSchema)
   .handler(async ({ data }): Promise<Result> => {
@@ -292,7 +285,6 @@ export const deleteCustomer = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-/** Quick search used when picking a customer for an order (active customers only). */
 export const searchCustomers = createServerFn({ method: "GET" })
   .validator(searchCustomersSchema)
   .handler(
@@ -335,7 +327,6 @@ export const searchCustomers = createServerFn({ method: "GET" })
     },
   );
 
-/** Orders of a customer, read from the orders themselves. Needs `orders.view`. */
 export const getCustomerOrders = createServerFn({ method: "GET" })
   .validator(customerOrdersSchema)
   .handler(async ({ data }): Promise<Result<Page<CustomerOrderSummary>>> => {

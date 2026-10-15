@@ -1,5 +1,4 @@
 import { createServerFn } from "@tanstack/react-start";
-
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import {
   invalid,
@@ -12,7 +11,6 @@ import {
   type Page,
   type Result,
 } from "@/lib/shared/server-utils";
-
 import {
   deleteVariantRows,
   saveGalleryRows,
@@ -105,7 +103,6 @@ export const listProducts = createServerFn({ method: "GET" })
     if (data.collectionId) query = query.eq("collection_id", data.collectionId);
     if (data.offer) query = query.eq("offer", data.offer);
 
-    // Search by product name or, for people who can see variations, by SKU.
     const search = cleanSearch(data.search);
     if (search) {
       let skuMatches: string[] = [];
@@ -127,7 +124,6 @@ export const listProducts = createServerFn({ method: "GET" })
     const { data: rows, count, error } = await query;
     if (error) return fail(error, "Não foi possível carregar os produtos.");
 
-    // Price range of the active variations of the products on this page.
     const ranges = new Map<string, { min: number; max: number }>();
     if (seeVariants && rows.length > 0) {
       const { data: prices } = await caller.supabase
@@ -164,7 +160,6 @@ export const listProducts = createServerFn({ method: "GET" })
     };
   });
 
-/** Active categories and collections, for the product form selectors. */
 export const listProductFormOptions = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ categories: ProductRef[]; collections: ProductRef[] }>> => {
     const caller = await requireActionServer("products.view");
@@ -186,7 +181,6 @@ export const listProductFormOptions = createServerFn({ method: "GET" }).handler(
   },
 );
 
-/** Every category and collection (not only the active ones), for the list filters. */
 export const listProductFilters = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ categories: ProductRef[]; collections: ProductRef[] }>> => {
     const caller = await requireActionServer("products.view");
@@ -204,7 +198,6 @@ export const listProductFilters = createServerFn({ method: "GET" }).handler(
   },
 );
 
-/** Active attributes of a category: what a product of that category can use. */
 export const listCategoryAttributes = createServerFn({ method: "GET" })
   .validator(categoryAttributesSchema)
   .handler(async ({ data }): Promise<Result<{ attributes: CategoryAttribute[] }>> => {
@@ -259,7 +252,6 @@ export const createProduct = createServerFn({ method: "POST" })
     const caller = await requireActionServer("products.create");
     if (!caller) return denied;
 
-    // One transaction: the product (always a draft) and the attributes it uses.
     const { data: id, error } = await caller.supabase.rpc("create_product", {
       p_name: data.name,
       p_category: data.categoryId,
@@ -286,11 +278,6 @@ export const updateProduct = createServerFn({ method: "POST" })
     return updateProductRow(caller, data);
   });
 
-/**
- * Saves a product and everything edited on its page in one request: its fields, its images
- * (when they changed) and its variations. Removals and status changes go as one query each;
- * new variations are created one by one, since each is its own transaction.
- */
 export const saveProduct = createServerFn({ method: "POST" })
   .validator(saveProductSchema)
   .handler(async ({ data }): Promise<Result> => {
@@ -335,7 +322,6 @@ export const saveProduct = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-/** Activating or going back to draft needs `products.update`; archiving needs `products.delete`. */
 export const setProductStatus = createServerFn({ method: "POST" })
   .validator(setProductStatusSchema)
   .handler(async ({ data }): Promise<Result> => {
@@ -370,7 +356,6 @@ export const deleteProduct = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-/** A new draft from an existing product: ficha and attributes, optionally gallery and variations (new SKUs). */
 export const cloneProduct = createServerFn({ method: "POST" })
   .validator(cloneProductSchema)
   .handler(async ({ data }): Promise<Result<{ id: string }>> => {
@@ -385,7 +370,6 @@ export const cloneProduct = createServerFn({ method: "POST" })
       p_sku_suffix: data.skuSuffix,
     });
     if (error) return fail(error, "Não foi possível clonar o produto.");
-    // The copy keeps the source's choice about the art approval.
     const { data: source } = await caller.supabase
       .from("products")
       .select("requires_art_approval")

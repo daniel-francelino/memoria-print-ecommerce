@@ -1,6 +1,5 @@
 import { ArrowLeft, Check, type LucideIcon } from "lucide-react";
 import type { FormEvent, ReactNode, Ref } from "react";
-
 import { Button } from "@/components/shared/ui/button";
 import {
   Dialog,
@@ -11,17 +10,6 @@ import {
   DialogTitle,
 } from "@/components/shared/ui/dialog";
 
-/**
- * The dialog of an action with a form (docs/admin-layout-and-standards.md, «Padrão de um
- * diálogo»; docs/auditoria-componentes-reutilizaveis.md, R3): title with an icon, a short
- * description, the fields as `children`, and a footer with «Voltar» and the main action, which
- * shows its progress. It does not close while `busy`. `ReasonDialog` is built on it.
- *
- * By default the body is a plain box, not a `<form>`: the buttons inside the fields (add a line,
- * pick a date…) never send it by accident, and the main action is the footer button (`onSubmit`).
- * Pass `form` instead when the fields are a real form (Enter sends it, `useFormSubmit` validates
- * it): the body becomes the `<form>` and the main button its submit.
- */
 export function FormDialog({
   open,
   onOpenChange,
@@ -53,20 +41,16 @@ export function FormDialog({
   submitIcon?: LucideIcon;
   destructive?: boolean;
   submitDisabled?: boolean;
-  /** The main action when the body is a plain box. */
   onSubmit?: () => void | Promise<void>;
-  /** The body as a real form: its submit handler (it must call `preventDefault`), ref and noValidate. */
   form?: {
     onSubmit: (event: FormEvent<HTMLFormElement>) => void | Promise<void>;
     ref?: Ref<HTMLFormElement>;
     noValidate?: boolean;
   };
-  /** Extra classes for the dialog box (width, height). */
   size?: string;
   cancelLabel?: string;
   cancelIcon?: LucideIcon;
   submitSize?: "default" | "sm" | "lg";
-  /** Classes of the form that holds the fields. */
   bodyClassName?: string;
 }) {
   function submit() {

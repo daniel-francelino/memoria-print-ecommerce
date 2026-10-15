@@ -1,6 +1,5 @@
 import type { LucideIcon } from "lucide-react";
 import type { FormEvent, HTMLAttributes, ReactNode, Ref } from "react";
-
 import { InfoTip } from "@/components/shared/admin/info-tip";
 import { cn } from "@/lib/shared/utils";
 
@@ -14,12 +13,6 @@ const paddings: Record<Padding, string> = {
   none: "",
 };
 
-/**
- * The card that holds a section of a page of the backoffice (docs/design-system.md, 6.2;
- * docs/auditoria-componentes-reutilizaveis.md, R1): one border, one radius, one padding. Give it a
- * `title` (with an `icon`, a `tip` and `actions` on the right) for the usual head, or use it as a
- * plain box and put your own content inside; `className` adds the spacing between its children.
- */
 export function SectionCard({
   title,
   icon: Icon,
@@ -35,15 +28,11 @@ export function SectionCard({
 }: {
   title?: string;
   icon?: LucideIcon;
-  /** Short context for the title, as an info icon with a tooltip. */
   tip?: { label: string; content: ReactNode };
-  /** Controls at the right of the title. */
   actions?: ReactNode;
   padding?: Padding;
-  /** The element it renders: a plain box, a form, a side panel… */
   as?: "section" | "div" | "form" | "aside" | "figure" | "p" | "li" | "dl" | "article";
   children?: ReactNode;
-  /** Only for `as="form"`. */
   noValidate?: boolean;
   onSubmit?: (event: FormEvent<HTMLFormElement>) => unknown;
   ref?: Ref<HTMLElement> | Ref<HTMLFormElement>;

@@ -2,13 +2,10 @@ import { useRouter } from "@tanstack/react-router";
 import { Ban, CalendarClock, PackageCheck, Receipt, Save, Send, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-
 import { RecordActions } from "@/components/shared/admin/record-actions";
 import { ReasonDialog } from "@/components/shared/admin/reason-dialog";
 import { ReceiveDialog } from "@/components/erp/purchases/receive-dialog";
-
 import { DatePickerField } from "@/components/shared/ui/date-picker-field";
-
 import { useServerAction } from "@/hooks/shared/use-server-action";
 import { can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
@@ -23,10 +20,6 @@ import type { PurchaseDetail } from "@/lib/erp/purchases/types";
 import { PurchaseState } from "@/lib/erp/purchases/types";
 import { FormDialog } from "@/components/shared/admin/form-dialog";
 
-/**
- * Header buttons of a purchase: order a draft, record what arrived, change the expected date,
- * start the invoice as an expense, and cancel or delete.
- */
 export function PurchaseActions({ purchase }: { purchase: PurchaseDetail }) {
   const auth = useAuth();
   const router = useRouter();

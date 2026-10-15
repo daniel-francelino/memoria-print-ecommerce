@@ -1,9 +1,7 @@
 import type { ReactNode } from "react";
-
 import { ConfirmDialog } from "@/components/shared/admin/confirm-dialog";
 import type { DeleteRecords } from "@/hooks/shared/use-delete-records";
 
-/** The two confirmations of `useDeleteRecords`: one record, and the selected ones. */
 export function DeleteRecordDialogs<T extends { id: string }>({
   records,
   single,

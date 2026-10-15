@@ -16,7 +16,6 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { ImagePlus, Images, Star, Trash2 } from "lucide-react";
 import { useState } from "react";
-
 import { IconButton } from "@/components/shared/admin/icon-button";
 import { MediaPicker } from "@/components/shared/media/media-picker";
 import { MediaThumb } from "@/components/shared/media/media-thumb";
@@ -26,10 +25,6 @@ import { MAX_PRODUCT_IMAGES } from "@/lib/shared/media/limits";
 import type { GalleryImage } from "@/lib/shared/media/types";
 import { cn } from "@/lib/shared/utils";
 
-/**
- * Images of a product as a grid: drag a tile to reorder, star to make it the main one, bin to
- * remove. Edits stay in the draft until the product form is saved.
- */
 export function ProductGalleryField({
   draft,
   canEdit,

@@ -41,10 +41,6 @@ const ANNOUNCEMENT_STATES: Record<
   },
 };
 
-/**
- * Where the strip stands (off, scheduled, live, expired) in words and colour, and a sample of it
- * with the text of the language being edited, faded while it would not show.
- */
 export function AnnouncementStatus({ value }: { value: AnnouncementValue }) {
   const [language] = useEditingLanguage();
   const today = todayLocal();

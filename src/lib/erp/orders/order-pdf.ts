@@ -17,7 +17,6 @@ export const documentKindLabels: Record<OrderDocumentKind, string> = {
 
 type Rgb = [number, number, number];
 
-// Brand colours (docs/brand_book), as the PDF needs them: red, green, blue.
 const TINTA: Rgb = [70, 48, 31];
 const TINTA_SUAVE: Rgb = [138, 108, 82];
 const TERRACOTA: Rgb = [217, 65, 46];
@@ -30,12 +29,10 @@ const PAGE_HEIGHT = 297;
 const MARGIN = 16;
 const RIGHT = PAGE_WIDTH - MARGIN;
 
-/** Prices come out of `Intl` with non-breaking spaces, which the PDF fonts draw badly. */
 const NBSP = new RegExp(`[${String.fromCharCode(160, 8239)}]`, "g");
 const plain = (text: string) => text.replace(NBSP, " ");
 const money = (cents: number) => plain(formatMoney(cents));
 
-/** The logo as a data URL with its size, so it keeps its proportions on the page. */
 const loadLogo = async () => {
   try {
     const response = await fetch(logoUrl);
@@ -58,11 +55,6 @@ const loadLogo = async () => {
   }
 };
 
-/**
- * The quote or the order as a PDF ready to send: logo, who it is for, the lines with their values,
- * and the totals. Costs and internal notes are never part of it. The PDF libraries load
- * only when a file is made, so the rest of the page does not carry them.
- */
 export const buildOrderPdf = async (
   order: OrderDetail,
   options: { kind: OrderDocumentKind },
@@ -77,7 +69,6 @@ export const buildOrderPdf = async (
   const title = `${documentKindLabels[options.kind]} ${order.number}`;
   doc.setProperties({ title, author: "Memoria Print", subject: title });
 
-  // Header ------------------------------------------------------------------
   if (logo) {
     const height = 15;
     doc.addImage(logo.dataUrl, "PNG", MARGIN, 12, (logo.width / logo.height) * height, height);
@@ -101,7 +92,6 @@ export const buildOrderPdf = async (
   doc.setDrawColor(...TERRACOTA).setLineWidth(0.7);
   doc.line(MARGIN, 33, RIGHT, 33);
 
-  // Who and when ---------------------------------------------------------------
   const info: [string, string][] = [
     ["Cliente", order.customer?.name ?? "—"],
     ["Prazo", order.dueDate ? plain(formatDate(order.dueDate)) : "a combinar"],
@@ -123,7 +113,6 @@ export const buildOrderPdf = async (
     doc.text(doc.splitTextToSize(value, 80) as string[], x, y + 5.5);
   });
 
-  // Lines ---------------------------------------------------------------------
   const lines = order.lines.filter((line) => line.quantity > line.cancelled);
   autoTable(doc, {
     startY: 68,
@@ -164,7 +153,6 @@ export const buildOrderPdf = async (
       if (cell.section === "head" && cell.column.index > 0) cell.cell.styles.halign = "right";
     },
     didDrawCell: (cell) => {
-      // A thin line under each row, like the table on the page.
       if (cell.section === "body") {
         doc.setDrawColor(...BORDA).setLineWidth(0.2);
         doc.line(
@@ -177,7 +165,6 @@ export const buildOrderPdf = async (
     },
   });
 
-  // Totals ----------------------------------------------------------------------
   const table = (doc as unknown as { lastAutoTable?: { finalY: number } }).lastAutoTable;
   let y = (table?.finalY ?? 90) + 10;
   if (y > PAGE_HEIGHT - 70) {
@@ -208,7 +195,6 @@ export const buildOrderPdf = async (
     doc.setFont("helvetica", "bold").setTextColor(...TINTA);
     doc.text(money(order.depositCents), RIGHT - 4, y + 11, { align: "right" });
   }
-  // Footer on every page ---------------------------------------------------------------
   const pages = doc.getNumberOfPages();
   for (let page = 1; page <= pages; page += 1) {
     doc.setPage(page);

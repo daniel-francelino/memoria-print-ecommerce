@@ -8,11 +8,9 @@ import {
   useRef,
   useState,
 } from "react";
-
 import { ConfirmDialog } from "@/components/shared/admin/confirm-dialog";
 
 type GuardContextValue = {
-  /** Whether any form on screen holds changes that were not saved. */
   hasUnsaved: boolean;
   setDirty: (id: symbol, dirty: boolean) => void;
   confirmDiscard: () => Promise<boolean>;
@@ -21,12 +19,10 @@ type GuardContextValue = {
 const GuardContext = createContext<GuardContextValue | null>(null);
 let bypassNext = false;
 
-/** Call before navigating after a successful save, so the guard stays quiet once. */
 export const bypassUnsavedGuard = () => {
   bypassNext = true;
 };
 
-/** Place once inside the router to provide the shared, branded confirmation modal. */
 export function UnsavedChangesProvider({ children }: { children: React.ReactNode }) {
   const [dirtyIds, setDirtyIds] = useState<Set<symbol>>(() => new Set());
   const [manualConfirm, setManualConfirm] = useState<((confirmed: boolean) => void) | null>(null);
@@ -40,7 +36,6 @@ export function UnsavedChangesProvider({ children }: { children: React.ReactNode
       return dirtyIds.size > 0;
     },
     withResolver: true,
-    // Closing or reloading the tab also loses the work: let the browser ask.
     enableBeforeUnload: () => dirtyIds.size > 0,
   });
 
@@ -106,7 +101,6 @@ export function UnsavedChangesProvider({ children }: { children: React.ReactNode
   );
 }
 
-/** Guards in-app navigation and exposes the same modal for in-page record changes. */
 export function useUnsavedChanges(dirty: boolean) {
   const context = useContext(GuardContext);
   if (!context)
@@ -121,7 +115,6 @@ export function useUnsavedChanges(dirty: boolean) {
   return dirty ? context.confirmDiscard : async () => true;
 }
 
-/** Whether any form on screen has unsaved changes (e.g. to warn before publishing). */
 export function useHasUnsavedChanges(): boolean {
   return useContext(GuardContext)?.hasUnsaved ?? false;
 }

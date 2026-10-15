@@ -1,4 +1,3 @@
-/** Swaps an item with its neighbour and returns the new order of ids. */
 export const moveId = (ids: string[], id: string, direction: -1 | 1) => {
   const index = ids.indexOf(id);
   const target = index + direction;

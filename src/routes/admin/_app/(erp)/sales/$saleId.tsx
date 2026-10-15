@@ -1,6 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ShoppingBag, TrendingUp, Undo2 } from "lucide-react";
-
 import { PageHeader } from "@/components/shared/admin/page-header";
 import { RecordUnavailable } from "@/components/shared/admin/record-unavailable";
 import { PageSkeleton } from "@/components/shared/admin/skeletons";

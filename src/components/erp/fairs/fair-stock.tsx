@@ -1,7 +1,6 @@
 import { Boxes, PackageCheck, Plus, Truck, Undo2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-
 import { EmptyState } from "@/components/shared/admin/empty-state";
 import { InfoTip } from "@/components/shared/admin/info-tip";
 import { Button } from "@/components/shared/ui/button";
@@ -10,7 +9,6 @@ import { removeFairPackingItem, reserveFairStock } from "@/lib/erp/fairs/fairs.f
 import { type FairDetail, type PackingItem, FairStatus } from "@/lib/erp/fairs/types";
 import { can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
-
 import { AddButton, Section, useRun } from "./fair-panels-shared";
 import { FairStockAddDialog } from "./fair-stock-add-dialog";
 import { FairStockCarryDialog } from "./fair-stock-carry-dialog";
@@ -21,7 +19,6 @@ import { FairStockTable } from "./fair-stock-table";
 
 type Conflict = { name: string; planned: number; available: number };
 
-/** Packing list, reservation, what was taken, reinforcements, return and reconciliation. */
 export function FairStock({ fair }: { fair: FairDetail }) {
   const auth = useAuth();
   const { busy, run } = useRun();
@@ -187,7 +184,6 @@ export function FairStock({ fair }: { fair: FairDetail }) {
   );
 }
 
-/** Why nothing was reserved: the items the stock cannot cover. */
 function ReserveConflicts({ conflicts }: { conflicts: Conflict[] }) {
   return (
     <div

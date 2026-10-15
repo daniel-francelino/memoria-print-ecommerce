@@ -1,5 +1,4 @@
 import { ChevronDown, ShoppingBag } from "lucide-react";
-
 import { SelectField } from "@/components/shared/admin/form-fields";
 import { ListFilters } from "@/components/shared/admin/list-filters";
 import { SearchableEmptyState } from "@/components/shared/admin/searchable-empty-state";
@@ -25,7 +24,6 @@ const sortOptions = (Object.keys(saleSortLabels) as SaleSort[]).map((value) => (
 
 const GRID = "grid gap-2 sm:grid-cols-2";
 
-/** One article: its picture (opens large) and a button that adds it to the cart. */
 function SaleCatalogItem({
   variant,
   thumb,
@@ -41,7 +39,6 @@ function SaleCatalogItem({
   allowOutOfStock: boolean;
   onAdd: (variant: SaleCatalogVariant) => void;
 }) {
-  // Without stock an article cannot be sold, but it can still be put on an order.
   const none = !allowOutOfStock && variant.available !== null && variant.available <= 0;
   const title = `${variant.productName} · ${variant.label}`;
   return (
@@ -72,7 +69,6 @@ function SaleCatalogItem({
   );
 }
 
-/** Placeholder cards with the same height as the real ones, so nothing jumps when they arrive. */
 function SaleCatalogSkeleton({ count }: { count: number }) {
   return (
     <ul className={GRID} role="status" aria-busy="true" aria-label="Carregando artigos">
@@ -92,11 +88,6 @@ function SaleCatalogSkeleton({ count }: { count: number }) {
   );
 }
 
-/**
- * The articles that can be sold: search, sort and the project's filters panel (category, collection,
- * availability and options). The database pages, filters and sorts; more articles load as the end
- * of the list comes into view.
- */
 export function SaleCatalog({
   fairId,
   source,
@@ -108,17 +99,12 @@ export function SaleCatalog({
   className,
   onAdd,
 }: {
-  /** Selling at a fair edition: only what is on its stand. */
   fairId?: string | undefined;
-  /** Where the articles come from; the sales ones by default. */
   source?: CatalogSource;
   search: string;
   onSearchChange: (value: string) => void;
-  /** Quantity of each variation already in the cart (or on the order). */
   inCart: Record<string, number>;
-  /** How the quantity already chosen is called: "no carrinho", "na encomenda". */
   inCartLabel?: string;
-  /** Articles without stock can still be picked (an order can wait for them). */
   allowOutOfStock?: boolean;
   className?: string;
   onAdd: (variant: SaleCatalogVariant) => void;
@@ -129,7 +115,6 @@ export function SaleCatalog({
     fairId,
     ...(source ? { source } : {}),
   });
-  // Also while the typed text waits for the debounce: the list on screen is already out of date.
   const loading = catalog.loading || search.trim() !== debouncedSearch;
   const thumbs = useVariantThumbs(catalog.variants.map((variant) => variant.id));
   const sentinel = useInfiniteScroll<HTMLDivElement>(
@@ -199,7 +184,6 @@ export function SaleCatalog({
           </ul>
           {catalog.loadingMore ? <SaleCatalogSkeleton count={4} /> : null}
           <div ref={sentinel} aria-hidden="true" />
-          {/* The same as scrolling to the end, for who cannot scroll (keyboard, screen reader). */}
           {catalog.hasMore && !catalog.loadingMore ? (
             <div className="flex justify-center">
               <Button type="button" variant="outline" size="sm" onClick={catalog.loadMore}>

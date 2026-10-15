@@ -1,5 +1,4 @@
 import { z } from "zod";
-
 import {
   MAX_DOCUMENT_BYTES,
   MAX_FILES_PER_UPLOAD,
@@ -38,11 +37,8 @@ export const listMediaSchema = z.object({
   search: z.string().trim().max(80).optional(),
   status: z.enum(["active", "archived", "all"]),
   usage: z.enum(["all", "unused"]),
-  /** A folder, or `null` for the root of the library. Left out, the whole library is listed. */
   folderId: z.string().uuid().nullable().optional(),
-  /** Only images or only documents; left out, both. */
   kind: z.nativeEnum(MediaKind).optional(),
-  /** Order of the files; the newest first when left out. */
   sort: mediaSortSchema.optional(),
 });
 

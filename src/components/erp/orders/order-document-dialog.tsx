@@ -1,6 +1,5 @@
 import { ArrowLeft, ExternalLink, FileDown, Loader2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-
 import { IconButton } from "@/components/shared/admin/icon-button";
 import { Button } from "@/components/shared/ui/button";
 import {
@@ -20,11 +19,6 @@ import { OrderStatus, type OrderDetail } from "@/lib/erp/orders/types";
 
 type Preview = { url: string; fileName: string };
 
-/**
- * The order as a PDF to send: a quote or the order itself. The preview is the real file, made again
- * whenever the type changes, and the download is that same file. Costs and internal
- * notes are never part of it.
- */
 export function OrderDocumentDialog({
   order,
   open,
@@ -42,7 +36,6 @@ export function OrderDocumentDialog({
   const [busy, setBusy] = useState(false);
   const version = useRef(0);
 
-  // Makes the PDF when the dialog opens and again when what goes in it changes.
   useEffect(() => {
     if (!open) return;
     const mine = ++version.current;
@@ -50,7 +43,6 @@ export function OrderDocumentDialog({
     setError(null);
     buildOrderPdf(order, { kind })
       .then(({ blob, fileName }) => {
-        // An older request that finished late must not replace a newer preview.
         if (mine !== version.current) return;
         setPreview((previous) => {
           if (previous) URL.revokeObjectURL(previous.url);
@@ -65,7 +57,6 @@ export function OrderDocumentDialog({
       });
   }, [open, order, kind]);
 
-  // Closing frees the file.
   useEffect(() => {
     if (open) return;
     setPreview((previous) => {

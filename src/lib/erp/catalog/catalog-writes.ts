@@ -1,8 +1,6 @@
 import type { z } from "zod";
-
 import type { requireActionServer } from "@/lib/shared/auth/server-guards";
 import { invalid, notFound, fail, type Result } from "@/lib/shared/server-utils";
-
 import type {
   saveVariantSchema,
   structureAttributesSchema,
@@ -13,16 +11,9 @@ import type {
 import { Supply } from "@/lib/erp/catalog/types";
 import type { TablesInsert } from "@/lib/shared/supabase/types";
 
-/**
- * The database writes behind the "save" server functions. They take an already authorised
- * `caller`, so one server function can chain several of them in a single request (for example
- * a product, its images and its variations) instead of the page making one call per change.
- */
 type Caller = NonNullable<Awaited<ReturnType<typeof requireActionServer>>>;
 
 type Attributes = z.infer<typeof structureAttributesSchema>;
-
-// Categories ----------------------------------------------------------------------------
 
 export async function updateCategoryRow(
   caller: Caller,
@@ -58,11 +49,6 @@ type StoredAttribute = {
 
 const partial = "Algumas alterações aos atributos podem já ter sido salvas. ";
 
-/**
- * Makes the attributes and options of a category match the submitted tree: removes what is
- * gone (one delete per table), creates what is new (one insert per table) and updates only the
- * rows that actually changed, storing the submitted order.
- */
 export async function applyCategoryStructure(
   caller: Caller,
   categoryId: string,
@@ -88,7 +74,6 @@ export async function applyCategoryStructure(
     attributes.flatMap((item) => item.options.flatMap((o) => (o.id ? [o.id] : []))),
   );
 
-  // Removals first, so names and codes freed by them can be reused below.
   const goneOptions = stored
     .filter((item) => keptAttributes.has(item.id))
     .flatMap((item) => item.product_attribute_options.filter((o) => !keptOptions.has(o.id)));
@@ -124,7 +109,6 @@ export async function applyCategoryStructure(
     }
   }
 
-  // Attributes: update the changed ones, insert the new ones in one go.
   for (const [index, attribute] of attributes.entries()) {
     const before = attribute.id ? storedById.get(attribute.id) : undefined;
     const values = {
@@ -168,7 +152,6 @@ export async function applyCategoryStructure(
     });
   }
 
-  // Options: same idea, across every attribute.
   const newOptions: TablesInsert<"product_attribute_options">[] = [];
   for (const [index, attribute] of attributes.entries()) {
     const attributeId = attribute.id ?? createdIds.get(index);
@@ -209,8 +192,6 @@ export async function applyCategoryStructure(
   return { ok: true };
 }
 
-// Collections ---------------------------------------------------------------------------
-
 export async function updateCollectionRow(
   caller: Caller,
   data: z.infer<typeof updateCollectionSchema>,
@@ -230,7 +211,6 @@ export async function updateCollectionRow(
   return { ok: true };
 }
 
-/** Puts the products in a collection, or takes them out of it, with a single update. */
 export async function assignProductRows(
   caller: Caller,
   collectionId: string,
@@ -251,9 +231,6 @@ export async function assignProductRows(
   return { ok: true };
 }
 
-// Products and variations ---------------------------------------------------------------
-
-/** Whether the orders of the product go through the art approval (kept apart from the main RPC). */
 export async function setArtApproval(
   caller: Caller,
   productId: string,
@@ -306,7 +283,6 @@ export async function saveGalleryRows(
   return { ok: true };
 }
 
-/** Creates or updates a variation, its options and (when allowed) its cost, in one transaction. */
 export async function saveVariantRow(
   caller: Caller,
   data: z.infer<typeof saveVariantSchema>,

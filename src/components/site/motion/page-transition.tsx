@@ -1,12 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
 
-/**
- * Fades/lifts the page content on route change. `pathname` is used as the
- * AnimatePresence key so navigating to a new route animates the previous
- * page out and the new one in; `initial={false}` skips this on first load
- * so the site doesn't animate in on a fresh visit, only on navigation.
- */
 export function PageTransition({ pathname, children }: { pathname: string; children: ReactNode }) {
   const shouldReduceMotion = useReducedMotion();
 

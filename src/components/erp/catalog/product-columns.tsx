@@ -1,5 +1,4 @@
 import { Link } from "@tanstack/react-router";
-
 import type { DataTableColumn } from "@/components/shared/admin/data-table";
 import { ProductStatusBadge } from "@/components/erp/catalog/product-status-badge";
 import { RecordCell } from "@/components/shared/admin/record-cell";
@@ -21,10 +20,6 @@ export const productTabs: { value: ProductTab; label: string }[] = [
 const plural = (count: number, one: string, many: string) =>
   count === 1 ? `1 ${one}` : `${count} ${many}`;
 
-/**
- * Why a product cannot be deleted, or `null` when it can: only drafts without variations go.
- * `variantCount` is `null` when the user cannot see variations (then the server decides).
- */
 export const productDeleteBlock = (product: {
   status: ProductStatus;
   variantCount: number | null;
@@ -45,7 +40,6 @@ const priceText = (range: { min: number; max: number } | null) =>
       ? formatMoney(range.min)
       : `${formatMoney(range.min)} – ${formatMoney(range.max)}`;
 
-/** Columns of the products table; `thumbs` maps a product id to its main image thumbnail. */
 export const productColumns = (
   thumbs: Record<string, string>,
 ): DataTableColumn<ProductListItem>[] => [

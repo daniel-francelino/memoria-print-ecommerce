@@ -27,7 +27,6 @@ import { ChartFrame, RankedBars, formatCount } from "./charts";
 import { Notice, TabHint, TableSkeleton } from "./widgets";
 import { Margin, PAGE_SIZE, RIGHT } from "./tables-tab-shared";
 
-/** Most sold items: one page at a time from the database, with the full list available as CSV. */
 export function ProductsTab({ filters }: { filters: ReportFilters }) {
   const auth = useAuth();
   const [group, setGroup] = useState<Group>("variant");
@@ -65,7 +64,6 @@ export function ProductsTab({ filters }: { filters: ReportFilters }) {
 
   const rows = data?.ok ? data.rows : [];
   const withCost = rows.some((row) => row.costCents !== null);
-  // Each ranking row carries the id of what it groups; products, variations and collections have a picture.
   const keys = rows.map((row) => row.key);
   const thumbs = {
     product: useProductThumbs(group === "product" ? keys : []),

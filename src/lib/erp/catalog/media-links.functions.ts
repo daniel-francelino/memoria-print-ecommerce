@@ -1,8 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
-
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import { denied, fail, type Result } from "@/lib/shared/server-utils";
-
 import {
   collectionIdSchema,
   collectionIdsSchema,
@@ -50,8 +48,6 @@ const thumb = (version: RawVersion, urls: Map<string, string>) =>
 const display = (version: RawVersion, urls: Map<string, string>) =>
   urls.get(version.display_key ?? "") ?? urls.get(version.storage_key) ?? null;
 
-// Product gallery ----------------------------------------------------------------------------
-
 export const getProductGallery = createServerFn({ method: "GET" })
   .validator(productIdSchema)
   .handler(async ({ data }): Promise<Result<{ images: GalleryImage[] }>> => {
@@ -96,7 +92,6 @@ export const getProductGallery = createServerFn({ method: "GET" })
     };
   });
 
-/** Replaces the gallery (order, main image, alt text) in one transaction. Needs `products.update`. */
 export const saveProductGallery = createServerFn({ method: "POST" })
   .validator(saveGallerySchema)
   .handler(async ({ data }): Promise<Result> => {
@@ -105,7 +100,6 @@ export const saveProductGallery = createServerFn({ method: "POST" })
     return saveGalleryRows(caller, data.productId, data.items);
   });
 
-/** Main image of each product, for lists. Products without one are left out. */
 export const getProductThumbs = createServerFn({ method: "GET" })
   .validator(productIdsSchema)
   .handler(async ({ data }): Promise<Result<{ thumbs: Record<string, string> }>> => {
@@ -137,8 +131,6 @@ export const getProductThumbs = createServerFn({ method: "GET" })
     return { ok: true, thumbs };
   });
 
-// Collection cover ---------------------------------------------------------------------------
-
 export const getCollectionCover = createServerFn({ method: "GET" })
   .validator(collectionIdSchema)
   .handler(async ({ data }): Promise<Result<{ cover: SingleImage | null }>> => {
@@ -169,7 +161,6 @@ export const getCollectionCover = createServerFn({ method: "GET" })
     };
   });
 
-/** Sets or removes the cover (`versionId: null`). Needs `collections.update`. */
 export const saveCollectionCover = createServerFn({ method: "POST" })
   .validator(saveCoverSchema)
   .handler(async ({ data }): Promise<Result> => {
@@ -215,9 +206,6 @@ export const getCollectionThumbs = createServerFn({ method: "GET" })
     return { ok: true, thumbs };
   });
 
-// Variation image ----------------------------------------------------------------------------
-
-/** The image of a variation, plus the product's main image to show when there is none. */
 export const getVariantImage = createServerFn({ method: "GET" })
   .validator(variantIdSchema)
   .handler(
@@ -293,7 +281,6 @@ export const saveVariantImage = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-/** Thumbnail per variation: its own image, else the main image of its product. */
 export const getVariantThumbs = createServerFn({ method: "GET" })
   .validator(variantIdsSchema)
   .handler(async ({ data }): Promise<Result<{ thumbs: Record<string, string> }>> => {

@@ -2,7 +2,6 @@ import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-r
 import { History, Play, Receipt, ShoppingCart, Wallet } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-
 import { FormError } from "@/components/shared/admin/auth-shell";
 import { MoneyField, SelectField, TextField } from "@/components/shared/admin/form-fields";
 import { InfoTip } from "@/components/shared/admin/info-tip";
@@ -21,6 +20,7 @@ import { listPosSessions, openPosSession } from "@/lib/pdv/sell/pos.functions";
 import { sessionCode, PosSessionStatus } from "@/lib/pdv/sell/types";
 import { listChannels } from "@/lib/erp/sales/sales.functions";
 import { SectionCard } from "@/components/shared/admin/section-card";
+import { attempt } from "@/lib/shared/attempt";
 
 export const Route = createFileRoute("/admin/_app/(pdv)/pos/")({
   head: adminHead("Ponto de venda"),
@@ -102,11 +102,9 @@ function PosEntry() {
       setError(result.message);
       return;
     }
-    try {
+    attempt(() => {
       window.localStorage.setItem(LAST_FLOAT_KEY, floatText);
-    } catch {
-      /* storage unavailable */
-    }
+    });
     toast.success("Caixa aberta.");
     await router.invalidate();
     await navigate({ to: "/admin/pos/sell" });

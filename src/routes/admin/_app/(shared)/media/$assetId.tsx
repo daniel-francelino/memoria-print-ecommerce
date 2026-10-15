@@ -15,7 +15,6 @@ import {
 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
-
 import { Field, FormError } from "@/components/shared/admin/auth-shell";
 import { ActiveStatusBadge } from "@/components/erp/catalog/active-status-badge";
 import { ConfirmDialog } from "@/components/shared/admin/confirm-dialog";
@@ -193,7 +192,6 @@ function MediaDetailPage() {
   );
 }
 
-/** A PDF: shown in place when the browser can, with a link to open it in its own tab. */
 function DocumentPreview({ url, title }: { url: string | null; title: string }) {
   if (!url) {
     return (

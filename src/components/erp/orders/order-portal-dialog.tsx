@@ -13,7 +13,6 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-
 import { IconButton } from "@/components/shared/admin/icon-button";
 import { Button } from "@/components/shared/ui/button";
 import {
@@ -41,7 +40,6 @@ import type { Failure } from "@/lib/shared/server-utils";
 
 type Outcome = { ok: true } | Failure;
 
-/** The link that lets the customer follow an order: create, copy, preview, replace or revoke. */
 export function OrderPortalDialog({
   orderId,
   open,
@@ -55,7 +53,6 @@ export function OrderPortalDialog({
   const key = ["order-portal-link", orderId];
   const [busy, setBusy] = useState(false);
   const [showPrices, setShowPrices] = useState(true);
-  // The password being typed, when the team chooses it instead of generating one.
   const [passwordDraft, setPasswordDraft] = useState<string | null>(null);
 
   const query = useQuery({
@@ -86,7 +83,6 @@ export function OrderPortalDialog({
     }
   }
 
-  /** The message to send the customer: the link and the password, written for WhatsApp or e-mail. */
   async function copyMessage() {
     if (!link) return;
     try {

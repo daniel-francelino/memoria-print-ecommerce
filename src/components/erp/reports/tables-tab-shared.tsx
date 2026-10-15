@@ -4,7 +4,6 @@ export const PAGE_SIZE = 10;
 
 export const RIGHT = "text-right tabular-nums";
 
-/** Margin of a row: «—» without a known cost, and a quiet «provisória» while some cost is missing. */
 export function Margin({
   netCents,
   costCents,

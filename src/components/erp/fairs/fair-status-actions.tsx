@@ -13,13 +13,10 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-
 import { FormError } from "@/components/shared/admin/auth-shell";
 import { RecordActions } from "@/components/shared/admin/record-actions";
 import { TextAreaField, TextField } from "@/components/shared/admin/form-fields";
-
 import { DatePickerField } from "@/components/shared/ui/date-picker-field";
-
 import { useServerAction } from "@/hooks/shared/use-server-action";
 import { can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
@@ -35,10 +32,6 @@ import type { FairDetail } from "@/lib/erp/fairs/types";
 import { FairStatus } from "@/lib/erp/fairs/types";
 import { FormDialog } from "@/components/shared/admin/form-dialog";
 
-/**
- * Header buttons of a fair: move it along (applied, confirmed, held), refuse or cancel it (with a
- * reason), duplicate the edition, archive it or delete the draft.
- */
 export function FairStatusActions({ fair }: { fair: FairDetail }) {
   const auth = useAuth();
   const router = useRouter();

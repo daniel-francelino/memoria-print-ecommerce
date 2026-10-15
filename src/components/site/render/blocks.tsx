@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-
 import { CatalogFilters } from "@/components/site/catalog/catalog-filters";
 import { VirtualizedPrintGrid } from "@/components/site/catalog/virtualized-print-grid";
 import { DoodleWave } from "@/components/site/print/doodles";
@@ -22,7 +21,6 @@ import { showcaseCollections } from "@/lib/shared/content/showcase-render";
 import type { RenderBlock } from "@/lib/shared/content/render-model";
 import type { Accent } from "@/lib/shared/content/types";
 import { cn } from "@/lib/shared/utils";
-
 import { useCommonTexts, useRender, useResolvedLinks } from "./context";
 import {
   CardsGrid,
@@ -41,11 +39,6 @@ import { siteButtonClass } from "@/components/site/layout/site-button";
 
 type T = Record<string, unknown>;
 
-/**
- * The texts a section component receives: `localizeBlock` builds them from the fields of the
- * component in the registry, whose keys are the props of the section (blocks.ts, head). This is
- * the one place that states that match; a section whose props change must change its fields.
- */
 type SectionTexts = {
   [K in keyof HomeTranslation]: HomeTranslation[K];
 } & { catalogHeader: CatalogTranslation };
@@ -60,7 +53,6 @@ const BACKGROUND: Record<string, string> = {
   "areia-escura": "bg-areia-escura",
 };
 
-// Extra space above and below the section, on top of the section's own padding.
 const SPACING: Record<string, string> = {
   none: "",
   sm: "py-4",
@@ -68,10 +60,6 @@ const SPACING: Record<string, string> = {
   lg: "py-16",
 };
 
-/**
- * The catalogue: header, search and filters, and the prints of each collection, all from the
- * showcase of the site. Without a showcase there are no prints.
- */
 function CatalogBlock({ t }: { t: T }) {
   const { language, site } = useRender();
   const tc = useCommonTexts(t);
@@ -152,7 +140,6 @@ function CatalogBlock({ t }: { t: T }) {
   );
 }
 
-/** The invitation at the end of the catalogue. */
 function CatalogInvite({ t, links }: { t: T; links: ReturnType<typeof useResolvedLinks> }) {
   const cta = buttonLink(links, "cta");
   return (
@@ -187,7 +174,6 @@ const imagesOf = (
     ? value.map((image) => pictureOf((image as { versionId: string } | null) ?? null))
     : [];
 
-/** The component of a block, drawn from its content in the language being shown. */
 function Component({ block }: { block: RenderBlock }) {
   const { language, site, pictureOf } = useRender();
   const showcase = useMemo(() => showcaseCollections(site), [site]);
@@ -289,11 +275,6 @@ function Component({ block }: { block: RenderBlock }) {
   }
 }
 
-/**
- * A block with its anchor and its look: the background and the extra space it asks for (names of
- * the palette and fixed steps only). A component the renderer does not know draws nothing, so an
- * old release never breaks a page.
- */
 export function BlockView({ block }: { block: RenderBlock }) {
   const background = BACKGROUND[String(block.appearance["background"] ?? "")] ?? "";
   const spacing = SPACING[String(block.appearance["spacing"] ?? "")] ?? "";

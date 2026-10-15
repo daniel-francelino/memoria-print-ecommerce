@@ -1,6 +1,5 @@
 import type { DeliveryMethod, OrderStatus } from "@/lib/erp/orders/types";
 
-/** The step of an item as the customer reads it, in the order they happen. */
 export const PortalStep = {
   Received: "received",
   Briefing: "briefing",
@@ -15,7 +14,6 @@ export type PortalStep = (typeof PortalStep)[keyof typeof PortalStep];
 
 export const portalStepOrder: PortalStep[] = Object.values(PortalStep);
 
-/** What the customer reads for each step of one item. */
 export const portalStepText: Record<PortalStep, string> = {
   [PortalStep.Received]: "Recebemos o seu pedido.",
   [PortalStep.Briefing]: "Recebemos o seu pedido e vamos entender o que você imagina.",
@@ -27,7 +25,6 @@ export const portalStepText: Record<PortalStep, string> = {
   [PortalStep.Delivered]: "Entregue. Obrigada por levar um pedaço de memória com você.",
 };
 
-/** The overall progress shown on the timeline: four steps the customer understands. */
 export const portalPhases = [
   { key: "received", label: "Pedido recebido" },
   { key: "creating", label: "Criando a arte" },
@@ -54,7 +51,6 @@ export type PortalLine = {
   description: string;
   quantity: number;
   step: PortalStep;
-  /** `null` when the link hides prices. */
   totalCents: number | null;
 };
 
@@ -72,7 +68,6 @@ export type PortalOrder = {
     tracking: string | null;
     receivedAt: string | null;
   }[];
-  /** `null` when the link hides prices. */
   money: {
     totalCents: number;
     depositCents: number;
@@ -84,16 +79,13 @@ export type PortalOrder = {
 export type PortalResult =
   { state: "ok"; order: PortalOrder } | { state: "password_required" | "locked" | "unavailable" };
 
-/** The answer to the password the customer typed. */
 export type PortalUnlockResult = {
   state: "ok" | "wrong" | "locked" | "unavailable";
 };
 
-/** The link of an order as the team sees it. */
 export type OrderPortalLink = {
   id: string;
   token: string;
-  /** The password the customer types to open the page; the team can read and change it. */
   password: string;
   showPrices: boolean;
   createdAt: string;
@@ -102,7 +94,6 @@ export type OrderPortalLink = {
 
 export const portalUrlOf = (origin: string, token: string) => `${origin}/o/${token}`;
 
-/** The way the order reaches the customer, as the customer reads it. */
 export const portalDeliveryLabels: Record<DeliveryMethod, string> = {
   pickup: "Retirada",
   shipping: "Envio",

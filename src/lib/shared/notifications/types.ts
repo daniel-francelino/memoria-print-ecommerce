@@ -26,7 +26,6 @@ export type NotificationItem = {
   createdAt: string;
 };
 
-/** A kind the current user can receive, with their own settings applied. */
 export type NotificationPreference = {
   kind: string;
   title: string;
@@ -46,7 +45,6 @@ export type NotificationPage = {
   total: number;
 };
 
-/** Unread = still active, never read and not currently snoozed. */
 export const isUnread = (item: NotificationItem, now = Date.now()) =>
   item.status === "active" &&
   !item.readAt &&

@@ -1,5 +1,4 @@
 import { z } from "zod";
-
 import { purchaseFocusSchema } from "@/lib/erp/dashboard/focus";
 import { SupplierKind, SupplierStatus, PlacedVia } from "@/lib/erp/purchases/types";
 import { ALL } from "@/lib/shared/enums";
@@ -137,7 +136,6 @@ export const savePurchaseSchema = z.object({
   shippingCents: z.number().int().min(0).max(100_000_000),
   notes: optionalText(1000),
   lines: z.array(lineSchema).min(1, "Acrescente pelo menos uma linha.").max(100),
-  /** Order it straight away after saving. */
   order: z.boolean().optional(),
 });
 

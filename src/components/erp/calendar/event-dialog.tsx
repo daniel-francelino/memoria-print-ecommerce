@@ -3,7 +3,6 @@ import { Link } from "@tanstack/react-router";
 import { Ban, Check, ExternalLink, Pencil, RotateCcw } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-
 import { eventKinds } from "@/components/erp/calendar/event-kinds";
 import { Badge } from "@/components/shared/ui/badge";
 import { Button } from "@/components/shared/ui/button";
@@ -35,10 +34,6 @@ const openLabels: Record<string, string> = {
   purchase_arrival: "Abrir compra",
 };
 
-/**
- * The summary of an event, with the way to open the record it comes from (that is where it is
- * changed). Free appointments can be completed, reopened, edited or cancelled here.
- */
 export function EventDialog({
   event,
   canManage,

@@ -1,5 +1,4 @@
 import { createServerFn } from "@tanstack/react-start";
-
 import { focusIds } from "@/lib/erp/dashboard/focus";
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import {
@@ -12,7 +11,6 @@ import {
   type Page,
   type Result,
 } from "@/lib/shared/server-utils";
-
 import {
   budgetIdSchema,
   budgetSchema,
@@ -85,7 +83,6 @@ export const listFairs = createServerFn({ method: "GET" })
       .select(LIST_SELECT, { count: "exact" })
       .range(from, to);
 
-    // The sort the person chose, then the usual order (newest edition first) for ties.
     query = applySort(query, data, { name: "name", dates: "starts_on", status: "status" })
       .order("starts_on", { ascending: false, nullsFirst: true })
       .order("created_at", { ascending: false });
@@ -121,7 +118,6 @@ export const listFairs = createServerFn({ method: "GET" })
     };
   });
 
-/** Small list to pick an edition (expenses, sales); only editions that can still receive records. */
 export const listFairOptions = createServerFn({ method: "GET" })
   .validator(fairOptionsSchema)
   .handler(async ({ data }): Promise<Result<{ fairs: FairOption[] }>> => {
@@ -267,7 +263,6 @@ export const getFairBalance = createServerFn({ method: "GET" })
     return { ok: true, balance: balance as FairBalance };
   });
 
-/** Sales and orders attached to the edition (latest 50 of each). */
 export const getFairActivity = createServerFn({ method: "GET" })
   .validator(fairIdSchema)
   .handler(
@@ -522,7 +517,6 @@ export const removeFairPackingItem = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-/** Stock items (products, packaging, materials) that can go on the packing list. */
 export const searchStockForFair = createServerFn({ method: "GET" })
   .validator(stockSearchSchema)
   .handler(

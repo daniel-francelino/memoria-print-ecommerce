@@ -1,5 +1,4 @@
 import { z } from "zod";
-
 import { orderFocusSchema } from "@/lib/erp/dashboard/focus";
 import {
   Channel,
@@ -88,9 +87,7 @@ export const updateOrderSchema = z.object({
   ...header,
   id,
   version: z.number().int().min(1),
-  /** Lines are only sent while the order is a draft. */
   items: z.array(orderLineSchema).max(50).optional(),
-  /** Needed when the due date of a confirmed order changes. */
   reason: optionalText(300),
 });
 
@@ -140,7 +137,6 @@ export const fulfillSchema = z.object({
       }),
     )
     .min(1, "Escolha pelo menos um artigo."),
-  /** One key per attempt: repeating the request never delivers (or takes from stock) twice. */
   idempotencyKey: z.string().min(8).max(80),
 });
 

@@ -1,6 +1,5 @@
 import { LockKeyhole } from "lucide-react";
 import { useState, type FormEvent } from "react";
-
 import { Field } from "@/components/shared/admin/auth-shell";
 import { WhatsAppIcon } from "@/components/shared/icons/whatsapp-icon";
 import { Button } from "@/components/shared/ui/button";
@@ -8,17 +7,12 @@ import { whatsappUrl } from "@/lib/shared/contact";
 import { unlockOrderPortal } from "@/lib/erp/orders/portal.functions";
 import { SectionCard } from "@/components/shared/admin/section-card";
 
-/**
- * The password of the order, asked once per browser: the link alone does not open it, because the page
- * has a conversation and decisions and nobody else should be able to speak for the customer.
- */
 export function PortalPasswordGate({
   token,
   locked,
   onUnlocked,
 }: {
   token: string;
-  /** Too many wrong tries: the link is paused for a while. */
   locked: boolean;
   onUnlocked: () => Promise<unknown>;
 }) {

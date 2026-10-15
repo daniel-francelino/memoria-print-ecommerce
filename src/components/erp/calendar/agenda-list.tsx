@@ -14,10 +14,6 @@ const ofDay = (events: CalendarEvent[], day: string) =>
         a.title.localeCompare(b.title, "pt"),
     );
 
-/**
- * The schedule view of Google Calendar: only the days that have something, each with its date on
- * the left. What is late comes first, so nothing overdue is hidden by the period shown.
- */
 export function AgendaList({
   from,
   to,

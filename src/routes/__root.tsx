@@ -10,11 +10,11 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
-
 import { PageTransition } from "@/components/site/motion/page-transition";
 import { UnsavedChangesProvider } from "@/hooks/shared/use-unsaved-changes";
 import appCss from "@/styles.css?url";
 import { reportLovableError } from "@/lib/shared/lovable-error-reporting";
+import { logError } from "@/lib/shared/logger";
 
 function NotFoundComponent() {
   return (
@@ -39,7 +39,7 @@ function NotFoundComponent() {
 }
 
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
-  console.error(error);
+  logError(error);
   const router = useRouter();
   useEffect(() => {
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
@@ -132,9 +132,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    // Português é a língua principal da marca; o seletor de idioma no
-    // header atualiza este atributo no cliente assim que deteta a
-    // preferência do visitante (ver src/lib/language.ts).
     <html lang="pt">
       <head>
         <HeadContent />
@@ -155,7 +152,6 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <UnsavedChangesProvider>
-        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         {isBackoffice ? (
           <Outlet />
         ) : (

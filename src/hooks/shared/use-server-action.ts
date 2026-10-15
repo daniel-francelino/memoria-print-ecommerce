@@ -7,11 +7,6 @@ type Outcome = { ok: true } | Failure;
 const NETWORK_FAILURE =
   "Não foi possível concluir a ação. Verifique sua conexão e tente novamente.";
 
-/**
- * Runs one server action at a time: blocks double clicks, tells the user how it went and
- * runs `after` (usually a refresh) on success. Resolves to whether it worked, which is what
- * `ConfirmDialog.onConfirm` expects.
- */
 export function useServerAction() {
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
@@ -19,7 +14,6 @@ export function useServerAction() {
   async function run<R extends Outcome>(
     action: () => Promise<R>,
     options: {
-      /** The success message, or a function of the result when it depends on it. */
       success: string | ((result: Extract<R, { ok: true }>) => string);
       failure?: string;
       after?: () => void | Promise<void>;

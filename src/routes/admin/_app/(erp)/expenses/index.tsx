@@ -2,7 +2,6 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import { HandCoins } from "lucide-react";
 import { useState } from "react";
-
 import { DataTable } from "@/components/shared/admin/data-table";
 import { DeleteRecordDialogs } from "@/components/shared/admin/delete-record-dialogs";
 import { FocusChip } from "@/components/shared/admin/focus-chip";
@@ -43,7 +42,6 @@ import { listTableProps, rowActionsFor } from "@/lib/shared/list-table";
 export const Route = createFileRoute("/admin/_app/(erp)/expenses/")({
   head: adminHead("Despesas"),
   beforeLoad: ({ context }) => requireAction(context, "expenses.view"),
-  // Situation the dashboard narrowed the list to.
   validateSearch: (search: Record<string, unknown>): { focus?: ExpenseFocus | undefined } => {
     const parsed = expenseFocusSchema.safeParse(search["focus"]);
     return parsed.success ? { focus: parsed.data } : {};

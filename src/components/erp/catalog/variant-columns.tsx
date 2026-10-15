@@ -1,5 +1,4 @@
 import { Link } from "@tanstack/react-router";
-
 import { ActiveStatusBadge } from "@/components/erp/catalog/active-status-badge";
 import type { DataTableColumn } from "@/components/shared/admin/data-table";
 import { RecordCell } from "@/components/shared/admin/record-cell";
@@ -30,7 +29,6 @@ export const supplyFilterOptions: { value: SupplyFilter; label: string }[] = [
   { value: Supply.MadeToOrder, label: supplyLabels.made_to_order },
 ];
 
-/** Columns of the variations table; the cost column only exists for who may see costs. */
 export const variantColumns = ({
   thumbs,
   seeCosts,

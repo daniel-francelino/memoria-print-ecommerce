@@ -2,7 +2,6 @@ import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-quer
 import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import { Ban, CircleCheck, Tent } from "lucide-react";
 import { useState } from "react";
-
 import { DataTable } from "@/components/shared/admin/data-table";
 import { DeleteRecordDialogs } from "@/components/shared/admin/delete-record-dialogs";
 import { EditorSheet } from "@/components/shared/admin/editor-sheet";
@@ -49,7 +48,6 @@ import { ALL } from "@/lib/shared/enums";
 export const Route = createFileRoute("/admin/_app/(erp)/fairs/")({
   head: adminHead("Feiras"),
   beforeLoad: ({ context }) => requireAction(context, "fairs.view"),
-  // Situation the dashboard narrowed the list to.
   validateSearch: (search: Record<string, unknown>): { focus?: FairFocus | undefined } => {
     const parsed = fairFocusSchema.safeParse(search["focus"]);
     return parsed.success ? { focus: parsed.data } : {};
@@ -67,7 +65,6 @@ function FairsPage() {
   const { focus } = Route.useSearch();
   const list = useListState<FairTab>(focus === "balance" ? "held" : "active");
   const [kind, setKind] = useState<FairKind | typeof ALL>(ALL);
-  // A new fair opens its own page, where the rest of the preparation is done.
   const sheet = useEditorSheet<FairListItem>(["fairs"], {
     onCreated: (id) => router.navigate({ to: "/admin/fairs/$fairId", params: { fairId: id } }),
   });
@@ -109,7 +106,6 @@ function FairsPage() {
     },
   });
 
-  // Confirm (still being evaluated or applied for) and cancel (not finished yet), as on the page.
   const [confirming, setConfirming] = useState<FairRef | null>(null);
   const [cancelling, setCancelling] = useState<FairRef | null>(null);
   const canUpdate = can(auth, "fairs.update");

@@ -4,7 +4,6 @@ import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { SearchX, UserX, Users } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-
 import { FormError } from "@/components/shared/admin/auth-shell";
 import { ConfirmDialog } from "@/components/shared/admin/confirm-dialog";
 import { EmptyState } from "@/components/shared/admin/empty-state";
@@ -57,8 +56,6 @@ function UsersPage() {
   const [page, setPage] = useState(1);
   const debouncedSearch = useDebouncedValue(search.trim(), 300);
 
-  // The previous page stays on screen while the next one loads; an older response never
-  // replaces a newer one because each combination of filters has its own query key.
   const { data, isLoading, isFetching, refetch } = useQuery({
     queryKey: ["users", status, debouncedSearch, page],
     queryFn: () =>
@@ -186,7 +183,6 @@ function UserCard({ row, roles }: { row: ProfileRow; roles: RoleSummary[] }) {
   const [error, setError] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<"rejected" | "suspended" | null>(null);
 
-  /** Runs the decision and reports whether it succeeded. Inputs are kept when it fails. */
   async function run(status: Decision, success: string) {
     setError(null);
     if (status === AccountStatus.Approved && !roleId) {
