@@ -10,7 +10,9 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "db:types": "node scripts/db-types.mjs",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "prepare": "husky"
   },
   "overrides": {
     "rolldown": "1.2.1"
@@ -103,11 +105,16 @@
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.20",
     "globals": "^15.15.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.4.0",
     "nitro": "3.0.260603-beta",
     "prettier": "^3.7.3",
     "sharp": "0.35.4",
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.56.1",
     "vite": "8.1.5"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,jsx,mjs,cjs,json,css,md}": "prettier --write --ignore-unknown"
   }
 }
