@@ -282,7 +282,7 @@ function DecisionForm({
     }
     setErrors({
       form: answer
-        ? portalQuoteFailure[answer.state as keyof typeof portalQuoteFailure]
+        ? portalQuoteFailure[answer.state]
         : "Não foi possível enviar. Verifique sua conexão e tente de novo.",
     });
     // The page may be behind: refresh it so it shows what really happened.

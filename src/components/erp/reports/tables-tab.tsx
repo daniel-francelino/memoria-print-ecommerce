@@ -14,7 +14,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/shared/ui/select";
-import { useCollectionThumbs, useProductThumbs, useVariantThumbs } from "@/hooks/erp/catalog/use-thumbs";
+import {
+  useCollectionThumbs,
+  useProductThumbs,
+  useVariantThumbs,
+} from "@/hooks/erp/catalog/use-thumbs";
 import { can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { formatMoney } from "@/lib/shared/format";
@@ -139,9 +143,7 @@ export function ProductsTab({ filters }: { filters: ReportFilters }) {
       cell: (row) => (
         <RecordCell
           showThumb={hasThumb}
-          thumbUrl={
-            hasThumb ? thumbs[group as "product" | "variant" | "collection"][row.key] : undefined
-          }
+          thumbUrl={hasThumb ? thumbs[group][row.key] : undefined}
           thumbTitle={row.label}
         >
           <span className="font-medium text-foreground">{row.label}</span>

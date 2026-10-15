@@ -14,8 +14,9 @@ import {
   type SettingRecord,
   type SiteSettingsMap,
 } from "@/lib/shared/content/types";
+import type { Failure } from "@/lib/shared/server-utils";
 
-type Outcome = { ok: true } | { ok: false; message: string };
+type Outcome = { ok: true } | Failure;
 
 /**
  * State of a CMS form whose value is one object: the values, field errors keyed by their full

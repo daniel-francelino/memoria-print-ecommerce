@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import { requireActionServer, type Caller } from "@/lib/shared/auth/server-guards";
-import { notFound, denied, fail, type Result } from "@/lib/shared/server-utils";
+import { invalid, notFound, denied, fail, type Result } from "@/lib/shared/server-utils";
 
 import { blockSchema, componentDef, normalizeContent } from "@/lib/shared/content/blocks";
 import { computePaths } from "@/lib/shared/content/paths";
@@ -32,6 +32,7 @@ import {
   type SitePage,
   type Translatable,
 } from "@/lib/shared/content/types";
+import type { Json } from "@/lib/shared/supabase/types";
 
 // Reading the working copy --------------------------------------------------------------------------------
 
@@ -79,16 +80,16 @@ export const loadStructure = async (caller: Caller) => {
     if (result.error) return { error: result.error };
   }
 
-  const blockById = new Map((blocks.data ?? []).map((row) => [row["id"] as string, toBlock(row)]));
+  const blockById = new Map((blocks.data ?? []).map((row) => [row["id"], toBlock(row)]));
   const used = new Map<string, number>();
   for (const row of placements.data ?? []) {
-    used.set(row["block_id"] as string, (used.get(row["block_id"] as string) ?? 0) + 1);
+    used.set(row["block_id"], (used.get(row["block_id"]) ?? 0) + 1);
   }
   const byPage: Record<string, PlacedBlock[]> = {};
   for (const row of placements.data ?? []) {
-    const block = blockById.get(row["block_id"] as string);
+    const block = blockById.get(row["block_id"]);
     if (!block) continue;
-    const pageId = row["page_id"] as string;
+    const pageId = row["page_id"];
     (byPage[pageId] ??= []).push({
       ...block,
       visible: Boolean(row["visible"]),
@@ -101,28 +102,28 @@ export const loadStructure = async (caller: Caller) => {
   const rows = pages.data ?? [];
   const paths = computePaths(
     rows.map((row) => ({
-      id: row["id"] as string,
-      parentId: (row["parent_id"] as string | null) ?? null,
+      id: row["id"],
+      parentId: row["parent_id"] ?? null,
       slug: row["slug"] as Translatable,
     })),
   );
 
   const structure: Structure = {
     pages: rows.map((row) => ({
-      id: row["id"] as string,
+      id: row["id"],
       systemKey: (row["system_key"] as SitePage["systemKey"]) ?? null,
-      parentId: (row["parent_id"] as string | null) ?? null,
+      parentId: row["parent_id"] ?? null,
       slug: row["slug"] as Translatable,
       title: (row["title"] as Translatable) ?? emptyTranslatable(),
       seo: pageSeo(row["seo"] as Partial<SitePage["seo"]>),
-      headerId: (row["header_id"] as string | null) ?? null,
-      footerId: (row["footer_id"] as string | null) ?? null,
+      headerId: row["header_id"] ?? null,
+      footerId: row["footer_id"] ?? null,
       marked: Boolean(row["marked"]),
       sortOrder: Number(row["sort_order"]),
       version: Number(row["version"]),
-      updatedAt: row["updated_at"] as string,
-      paths: paths[row["id"] as string] ?? { pt: "/", en: "/", es: "/" },
-      blockCount: (byPage[row["id"] as string] ?? []).length,
+      updatedAt: row["updated_at"],
+      paths: paths[row["id"]] ?? { pt: "/", en: "/", es: "/" },
+      blockCount: (byPage[row["id"]] ?? []).length,
     })),
     blocks: byPage,
     shared: [...blockById.values()]
@@ -130,15 +131,15 @@ export const loadStructure = async (caller: Caller) => {
       .map((block) => ({ ...block, usedIn: used.get(block.id) ?? 0 }))
       .sort((a, b) => (a.name ?? "").localeCompare(b.name ?? "")),
     menus: (menus.data ?? []).map((row) => ({
-      id: row["id"] as string,
-      name: row["name"] as string,
+      id: row["id"],
+      name: row["name"],
       version: Number(row["version"]),
-      updatedAt: row["updated_at"] as string,
+      updatedAt: row["updated_at"],
       items: (items.data ?? [])
         .filter((item) => item["menu_id"] === row["id"])
         .map((item) => ({
-          id: item["id"] as string,
-          parentId: (item["parent_id"] as string | null) ?? null,
+          id: item["id"],
+          parentId: item["parent_id"] ?? null,
           label: item["label"] as Translatable,
           link: item["link"] as JsonValue,
           visible: Boolean(item["visible"]),
@@ -146,15 +147,15 @@ export const loadStructure = async (caller: Caller) => {
       usedBy: 0,
     })),
     layouts: (layouts.data ?? []).map((row) => ({
-      id: row["id"] as string,
+      id: row["id"],
       region: row["region"] as SiteLayout["region"],
-      component: row["component"] as string,
+      component: row["component"],
       schemaVersion: Number(row["schema_version"] ?? 1),
-      name: row["name"] as string,
+      name: row["name"],
       content: (row["content"] ?? {}) as SiteLayout["content"],
       isDefault: Boolean(row["is_default"]),
       version: Number(row["version"]),
-      updatedAt: row["updated_at"] as string,
+      updatedAt: row["updated_at"],
       usedBy: rows.filter(
         (page) => page["header_id"] === row["id"] || page["footer_id"] === row["id"],
       ).length,
@@ -215,7 +216,7 @@ export const createSitePage = createServerFn({ method: "POST" })
       p_title: data.title,
     });
     if (error) return fail(error, "Não foi possível criar a página.");
-    return { ok: true, id: id as string };
+    return { ok: true, id: id };
   });
 
 export const saveSitePage = createServerFn({ method: "POST" })
@@ -261,7 +262,7 @@ export const duplicateSitePage = createServerFn({ method: "POST" })
       p_title: data.title,
     });
     if (error) return fail(error, "Não foi possível duplicar a página.");
-    return { ok: true, id: id as string };
+    return { ok: true, id: id };
   });
 
 // Commands: blocks ------------------------------------------------------------------------------------------
@@ -273,25 +274,23 @@ export const addSiteBlock = createServerFn({ method: "POST" })
     const caller = await requireActionServer("site.structure");
     if (!caller) return denied;
     if (!data.component && !data.sharedId) {
-      return { ok: false, message: "Escolha um bloco para acrescentar." };
+      return invalid("Escolha um bloco para acrescentar.");
     }
     const def = data.component ? componentDef(data.component) : undefined;
     if (data.component && (!def || def.region !== "page")) {
-      return { ok: false, message: "Este bloco não pode ser usado numa página." };
+      return invalid("Este bloco não pode ser usado numa página.");
     }
-    const content = data.component
-      ? normalizeContent(data.component, (data.content ?? {}) as Record<string, unknown>)
-      : {};
+    const content = data.component ? normalizeContent(data.component, data.content ?? {}) : {};
     const { data: id, error } = await caller.supabase.rpc("site_add_block", {
       p_page: data.pageId,
       p_component: data.component ?? "shared",
-      p_content: data.component ? content : {},
+      p_content: (data.component ? content : {}) as Json,
       p_appearance: {},
       p_shared: data.sharedId ?? null,
       p_position: data.position ?? null,
     });
     if (error) return fail(error, "Não foi possível acrescentar o bloco.");
-    return { ok: true, id: id as string };
+    return { ok: true, id: id };
   });
 
 /** Saves a block after checking its content against the fields of its component. */
@@ -309,11 +308,11 @@ export const saveSiteBlock = createServerFn({ method: "POST" })
     if (readError) return fail(readError, "Não foi possível salvar o bloco.");
     if (!block) return notFound("Bloco não encontrado.");
 
-    const component = block["component"] as string;
+    const component = block["component"];
     const def = componentDef(component);
     const parsed = blockSchema(component)?.safeParse(data.content);
     if (!def || !parsed?.success) {
-      return { ok: false, message: "O conteúdo do bloco não é válido. Reveja os campos." };
+      return invalid("O conteúdo do bloco não é válido. Reveja os campos.");
     }
     const allowed = def.appearance ?? {};
     const appearance = Object.fromEntries(
@@ -383,7 +382,7 @@ export const duplicateSiteBlock = createServerFn({ method: "POST" })
       p_block: data.blockId,
     });
     if (error) return fail(error, "Não foi possível duplicar o bloco.");
-    return { ok: true, id: id as string };
+    return { ok: true, id: id };
   });
 
 export const shareSiteBlock = createServerFn({ method: "POST" })
@@ -409,7 +408,7 @@ export const unshareSiteBlock = createServerFn({ method: "POST" })
       p_block: data.blockId,
     });
     if (error) return fail(error, "Não foi possível desvincular o bloco.");
-    return { ok: true, id: id as string };
+    return { ok: true, id: id };
   });
 
 export const deleteSharedBlock = createServerFn({ method: "POST" })

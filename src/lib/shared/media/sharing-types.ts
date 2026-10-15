@@ -185,5 +185,5 @@ export const EXPIRY_CHOICES = [
 /** The two fields of the choice, ready for the server (`days` only when it expires). */
 export const expiryFields = (choice: string) =>
   choice === "never" || choice === "keep"
-    ? { mode: choice as "never" | "keep" }
+    ? { mode: choice }
     : { mode: "days" as const, days: Number(choice) };

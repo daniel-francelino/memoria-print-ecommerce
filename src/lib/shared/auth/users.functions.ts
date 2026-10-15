@@ -3,7 +3,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { dbErrorMessage } from "./errors";
 import { toUserRole } from "./mappers";
 import { listProfilesSchema, setAccessSchema } from "./schemas";
-import { notFound, cleanSearch, type Result } from "@/lib/shared/server-utils";
+import { denied, invalid, notFound, cleanSearch, type Result } from "@/lib/shared/server-utils";
 
 import { requireActionServer } from "./server-guards";
 import type { ProfileRow, RoleSummary } from "./types";
@@ -22,7 +22,7 @@ export const listProfiles = createServerFn({ method: "GET" })
   .validator(listProfilesSchema)
   .handler(async ({ data }): Promise<Result<ProfilesPage>> => {
     const caller = await requireActionServer("users.view");
-    if (!caller) return { ok: false, message: "Sem permissões para ver usuários." };
+    if (!caller) return invalid("Sem permissões para ver usuários.");
 
     const from = (data.page - 1) * data.pageSize;
     let query = caller.supabase
@@ -46,7 +46,7 @@ export const listProfiles = createServerFn({ method: "GET" })
       query = query.or(`name.ilike.%${search}%,username.ilike.%${search}%,email.ilike.%${search}%`);
     }
 
-    const countOf = (statuses: string[]) =>
+    const countOf = (statuses: AccountStatus[]) =>
       caller.supabase
         .from("profiles")
         .select("id", { count: "exact", head: true })
@@ -59,16 +59,16 @@ export const listProfiles = createServerFn({ method: "GET" })
       countOf(["rejected", "suspended"]),
     ]);
 
-    if (list.error) return { ok: false, message: "Não foi possível carregar os usuários." };
+    if (list.error) return invalid("Não foi possível carregar os usuários.");
 
     const rows: ProfileRow[] = list.data.map((row) => ({
-      id: row.id as string,
-      name: row.name as string,
-      username: row.username as string,
-      email: row.email as string,
-      status: row.status as AccountStatus,
-      created_at: row.created_at as string,
-      decision_note: row.decision_note as string | null,
+      id: row.id,
+      name: row.name,
+      username: row.username,
+      email: row.email,
+      status: row.status,
+      created_at: row.created_at,
+      decision_note: row.decision_note,
       role: toUserRole(row.roles),
     }));
 
@@ -102,7 +102,7 @@ export const getPendingCount = createServerFn({ method: "GET" }).handler(
 export const listAssignableRoles = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ roles: RoleSummary[] }>> => {
     const caller = await requireActionServer(["users.approve", "users.manage"]);
-    if (!caller) return { ok: false, message: "Sem permissões para esta ação." };
+    if (!caller) return denied;
 
     const { data: isAdmin } = await caller.supabase.rpc("is_admin");
     const { data, error } = await caller.supabase
@@ -111,16 +111,16 @@ export const listAssignableRoles = createServerFn({ method: "GET" }).handler(
       .order("is_system", { ascending: false })
       .order("name");
 
-    if (error) return { ok: false, message: "Não foi possível carregar os perfis." };
+    if (error) return invalid("Não foi possível carregar os perfis.");
 
     const roles = data
       .filter((role) => isAdmin === true || !role.is_system)
       .map((role) => ({
-        id: role.id as string,
-        key: role.key as string,
-        name: role.name as string,
-        description: role.description as string | null,
-        isSystem: role.is_system as boolean,
+        id: role.id,
+        key: role.key,
+        name: role.name,
+        description: role.description,
+        isSystem: role.is_system,
       }));
     return { ok: true, roles };
   },
@@ -131,9 +131,9 @@ export const setAccess = createServerFn({ method: "POST" })
   .validator(setAccessSchema)
   .handler(async ({ data }): Promise<Result> => {
     const caller = await requireActionServer(["users.approve", "users.manage"]);
-    if (!caller) return { ok: false, message: "Sem permissões para esta ação." };
+    if (!caller) return denied;
 
-    const changes: { status: string; decision_note: string | null; role_id?: string } = {
+    const changes: { status: AccountStatus; decision_note: string | null; role_id?: string } = {
       status: data.status,
       decision_note: data.note || null,
     };
@@ -145,7 +145,7 @@ export const setAccess = createServerFn({ method: "POST" })
       .eq("id", data.id)
       .select("id");
 
-    if (error) return { ok: false, message: dbErrorMessage(error.message) };
+    if (error) return invalid(dbErrorMessage(error.message));
     if (!updated?.length) return notFound("Usuário não encontrado.");
     return { ok: true };
   });

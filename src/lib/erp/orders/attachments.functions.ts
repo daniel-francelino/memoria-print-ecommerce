@@ -14,7 +14,7 @@ import {
 import { inspectPdf } from "@/lib/shared/media/pdf-info";
 import { signUrls } from "@/lib/shared/media/signing";
 import type { UploadTicket } from "@/lib/shared/media/types";
-import { notFound, denied, fail, type Result } from "@/lib/shared/server-utils";
+import { invalid, notFound, denied, fail, type Result } from "@/lib/shared/server-utils";
 import { mediaServerStorage } from "@/lib/shared/storage/server";
 
 import {
@@ -64,11 +64,7 @@ export const listOrderAttachments = createServerFn({ method: "GET" })
     const images = list.filter((row) => !isDocumentMime(String(row["mime"])));
     const links = await signUrls(
       caller,
-      images.flatMap((row) => [
-        row["thumb_key"] as string | null,
-        row["display_key"] as string | null,
-        row["storage_key"] as string,
-      ]),
+      images.flatMap((row) => [row["thumb_key"], row["display_key"], row["storage_key"]]),
     );
 
     return {
@@ -78,17 +74,17 @@ export const listOrderAttachments = createServerFn({ method: "GET" })
         const own = (key: unknown) => (typeof key === "string" ? (links.get(key) ?? null) : null);
         const display = document ? null : (own(row["display_key"]) ?? own(row["storage_key"]));
         return {
-          id: row["id"] as string,
-          itemId: row["item_id"] as string | null,
-          title: row["title"] as string,
-          note: row["note"] as string | null,
+          id: row["id"],
+          itemId: row["item_id"],
+          title: row["title"],
+          note: row["note"],
           source: row["source"] as OrderAttachment["source"],
-          mime: row["mime"] as string,
+          mime: row["mime"],
           sizeBytes: Number(row["size_bytes"]),
-          width: row["width"] as number | null,
-          height: row["height"] as number | null,
-          originalName: row["original_name"] as string | null,
-          createdAt: row["created_at"] as string,
+          width: row["width"],
+          height: row["height"],
+          originalName: row["original_name"],
+          createdAt: row["created_at"],
           thumbUrl: document ? null : (own(row["thumb_key"]) ?? display),
           displayUrl: display,
         };
@@ -112,10 +108,10 @@ export const getOrderAttachmentLink = createServerFn({ method: "POST" })
     if (error) return fail(error, "Não foi possível abrir o arquivo.");
     if (!row) return notFound("Arquivo não encontrado.");
 
-    const key = row["storage_key"] as string;
+    const key = row["storage_key"];
     const links = await signUrls(caller, [key], 300, (row["original_name"] as string) ?? "arquivo");
     const url = links.get(key);
-    if (!url) return { ok: false, message: "Não foi possível abrir o arquivo." };
+    if (!url) return invalid("Não foi possível abrir o arquivo.");
     return { ok: true, url };
   });
 
@@ -136,26 +132,21 @@ export const createOrderAttachmentUploads = createServerFn({ method: "POST" })
       .maybeSingle();
     if (!order) return notFound("Encomenda não encontrada.");
     if (order["status"] === "completed" || order["status"] === "cancelled") {
-      return { ok: false, message: "Esta encomenda já está concluída ou cancelada." };
+      return invalid("Esta encomenda já está concluída ou cancelada.");
     }
     const art = data.purpose === "art";
     if (art) {
       if (!data.itemId || data.files.length !== 1) {
-        return { ok: false, message: "A arte é um arquivo por versão, de um item da encomenda." };
+        return invalid("A arte é um arquivo por versão, de um item da encomenda.");
       }
       if (!["confirmed", "in_progress", "ready"].includes(String(order["status"]))) {
-        return {
-          ok: false,
-          message: "A arte só pode ser enviada em uma encomenda confirmada e em andamento.",
-        };
+        return invalid("A arte só pode ser enviada em uma encomenda confirmada e em andamento.");
       }
     }
     if (!art && data.itemId && order["status"] === "draft") {
-      return {
-        ok: false,
-        message:
-          "Num rascunho as referências ficam na encomenda toda. Confirme a encomenda para ligá-las a um item.",
-      };
+      return invalid(
+        "Num rascunho as referências ficam na encomenda toda. Confirme a encomenda para ligá-las a um item.",
+      );
     }
     if (data.itemId) {
       const { data: line } = await caller.supabase
@@ -164,7 +155,7 @@ export const createOrderAttachmentUploads = createServerFn({ method: "POST" })
         .eq("id", data.itemId)
         .eq("order_id", data.orderId)
         .maybeSingle();
-      if (!line) return { ok: false, message: "Esse item não pertence a esta encomenda." };
+      if (!line) return invalid("Esse item não pertence a esta encomenda.");
     }
 
     const { count: active } = await caller.supabase
@@ -174,10 +165,7 @@ export const createOrderAttachmentUploads = createServerFn({ method: "POST" })
       .eq("status", "active")
       .eq("purpose", "reference");
     if (!art && (active ?? 0) + data.files.length > MAX_ORDER_ATTACHMENTS) {
-      return {
-        ok: false,
-        message: `Uma encomenda guarda até ${MAX_ORDER_ATTACHMENTS} arquivos de referência.`,
-      };
+      return invalid(`Uma encomenda guarda até ${MAX_ORDER_ATTACHMENTS} arquivos de referência.`);
     }
 
     const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
@@ -186,7 +174,7 @@ export const createOrderAttachmentUploads = createServerFn({ method: "POST" })
       .select("id", { count: "exact", head: true })
       .gte("created_at", since);
     if ((today ?? 0) + data.files.length > MAX_SESSIONS_PER_DAY) {
-      return { ok: false, message: "Atingiu o limite de uploads por dia. Tente amanhã." };
+      return invalid("Atingiu o limite de uploads por dia. Tente amanhã.");
     }
 
     const { data: used } = await caller.supabase.rpc("media_storage_used");
@@ -195,10 +183,9 @@ export const createOrderAttachmentUploads = createServerFn({ method: "POST" })
     const incoming = data.files.reduce((sum, file) => sum + file.size, 0);
     if (taken + incoming > QUOTA_BYTES) {
       const free = Math.max(QUOTA_BYTES - taken, 0);
-      return {
-        ok: false,
-        message: `Sem espaço suficiente: restam ${formatBytes(free)} dos ${formatBytes(QUOTA_BYTES)} e estes arquivos ocupam ${formatBytes(incoming)}.`,
-      };
+      return invalid(
+        `Sem espaço suficiente: restam ${formatBytes(free)} dos ${formatBytes(QUOTA_BYTES)} e estes arquivos ocupam ${formatBytes(incoming)}.`,
+      );
     }
 
     const storage = mediaServerStorage(caller);
@@ -235,10 +222,10 @@ export const createOrderAttachmentUploads = createServerFn({ method: "POST" })
           keys[kind],
           kind === "original" ? file.mime : undefined,
         );
-        if (!target) return { ok: false, message: "Não foi possível preparar o upload." };
+        if (!target) return invalid("Não foi possível preparar o upload.");
         signed[kind] = target;
       }
-      tickets.push({ sessionId: session["id"] as string, uploads: signed });
+      tickets.push({ sessionId: session["id"], uploads: signed });
     }
     return { ok: true, tickets };
   });
@@ -261,7 +248,7 @@ const discard = async (caller: Caller, session: SessionKeys, message: string) =>
     session.display_key,
   ]);
   await caller.supabase.rpc("reject_order_upload", { p_session: session.id });
-  return { ok: false, message } as const;
+  return invalid(message);
 };
 
 /**
@@ -282,16 +269,16 @@ export const confirmOrderAttachment = createServerFn({ method: "POST" })
     if (!session) return notFound("Sessão de upload não encontrada.");
 
     const target: SessionKeys = {
-      id: session["id"] as string,
-      storage_key: session["storage_key"] as string,
-      thumb_key: session["thumb_key"] as string,
-      display_key: session["display_key"] as string,
+      id: session["id"],
+      storage_key: session["storage_key"],
+      thumb_key: session["thumb_key"],
+      display_key: session["display_key"],
     };
     const mime = String(session["mime"]);
 
     if (session["status"] !== "confirmed") {
       if (session["status"] !== "pending") {
-        return { ok: false, message: "Este upload não é mais válido. Envie o arquivo de novo." };
+        return invalid("Este upload não é mais válido. Envie o arquivo de novo.");
       }
 
       const storage = mediaServerStorage(caller);
@@ -299,7 +286,7 @@ export const confirmOrderAttachment = createServerFn({ method: "POST" })
       // pulled into memory.
       const info = await storage.stat(target.storage_key);
       if (!info) {
-        return { ok: false, message: "O arquivo não chegou ao armazenamento. Tente de novo." };
+        return invalid("O arquivo não chegou ao armazenamento. Tente de novo.");
       }
       if (info.size > maxBytesFor(mime) || info.size !== Number(session["size_bytes"])) {
         return discard(caller, target, "O tamanho do arquivo não corresponde ao esperado.");
@@ -328,7 +315,7 @@ export const confirmOrderAttachment = createServerFn({ method: "POST" })
 
       const blob = await storage.download(target.storage_key);
       if (!blob) {
-        return { ok: false, message: "O arquivo não chegou ao armazenamento. Tente de novo." };
+        return invalid("O arquivo não chegou ao armazenamento. Tente de novo.");
       }
       const buffer = await blob.arrayBuffer();
       const bytes = new Uint8Array(buffer);
@@ -412,10 +399,10 @@ export const cancelOrderAttachmentUpload = createServerFn({ method: "POST" })
     await discard(
       caller,
       {
-        id: session["id"] as string,
-        storage_key: session["storage_key"] as string,
-        thumb_key: session["thumb_key"] as string,
-        display_key: session["display_key"] as string,
+        id: session["id"],
+        storage_key: session["storage_key"],
+        thumb_key: session["thumb_key"],
+        display_key: session["display_key"],
       },
       "",
     );
@@ -468,11 +455,11 @@ export const listOrderReferenceLinks = createServerFn({ method: "GET" })
     return {
       ok: true,
       links: (rows ?? []).map((row) => ({
-        id: row["id"] as string,
-        title: row["title"] as string,
-        url: row["url"] as string,
-        note: row["note"] as string | null,
-        createdAt: row["created_at"] as string,
+        id: row["id"],
+        title: row["title"],
+        url: row["url"],
+        note: row["note"],
+        createdAt: row["created_at"],
         source: row["source"] as "team" | "customer",
       })),
     };

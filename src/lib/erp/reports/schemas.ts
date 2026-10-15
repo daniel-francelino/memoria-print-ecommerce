@@ -46,3 +46,10 @@ export const fairsSchema = z.object({
 export const cashflowSchema = z.object({ from: date, to: date, bucket: bucketSchema });
 
 export const productSearchSchema = z.object({ search: z.string().trim().max(80).optional() });
+
+/** What the database answers for the report filters (checked before it is used). */
+export const filterOptionsSchema = z.object({
+  channels: z.array(z.object({ key: z.string(), name: z.string() })).default([]),
+  categories: z.array(z.object({ id: z.string(), name: z.string() })).default([]),
+  collections: z.array(z.object({ id: z.string(), name: z.string() })).default([]),
+});

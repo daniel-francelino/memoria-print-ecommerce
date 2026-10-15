@@ -3,7 +3,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireActionServer, type Caller } from "@/lib/shared/auth/server-guards";
 import { mediaServerStorage } from "@/lib/shared/storage/server";
 import { sitePublicStorage } from "@/lib/shared/storage/public-storage";
-import { denied, fail, type Result } from "@/lib/shared/server-utils";
+import { denied, fail, invalid, type Failure, type Result } from "@/lib/shared/server-utils";
 
 import { siteImagePicturesSchema, siteMediaVersionSchema } from "@/lib/shared/content/schemas";
 import { versionPictures, type VersionPicture } from "@/lib/cms/showcase/showcase.functions";
@@ -88,32 +88,29 @@ const scaled = (width: number, height: number, side: number) => {
 export const ensureSiteMedia = async (
   caller: Caller,
   releaseId: string | null,
-): Promise<{ ok: true; published: number } | { ok: false; message: string }> => {
+): Promise<{ ok: true; published: number } | Failure> => {
   const status = await loadMediaStatus(caller, releaseId);
   if ("error" in status) return fail(status.error, "Não foi possível verificar as imagens.");
   const pending = status.rows.filter((row) => !row.published);
   if (pending.length === 0) return { ok: true, published: 0 };
   if (!(await canPublishMedia(caller))) {
-    return {
-      ok: false,
-      message: "Há imagens novas para tornar públicas e seu perfil não tem essa permissão.",
-    };
+    return invalid("Há imagens novas para tornar públicas e seu perfil não tem essa permissão.");
   }
 
   const target = sitePublicStorage(caller);
-  if (typeof target === "string") return { ok: false, message: target };
+  if (typeof target === "string") return invalid(target);
   const source = mediaServerStorage(caller);
 
   for (const row of pending) {
     if (!row.thumb_key || !row.display_key || !row.width || !row.height) {
-      return { ok: false, message: `A imagem «${row.title}» não tem cópia para a web.` };
+      return invalid(`A imagem «${row.title}» não tem cópia para a web.`);
     }
     const [small, large] = await Promise.all([
       source.download(row.thumb_key),
       source.download(row.display_key),
     ]);
     if (!small || !large) {
-      return { ok: false, message: `Não foi possível ler as cópias da imagem «${row.title}».` };
+      return invalid(`Não foi possível ler as cópias da imagem «${row.title}».`);
     }
     const keys: string[] = [];
     for (const [blob, size] of [
@@ -127,7 +124,7 @@ export const ensureSiteMedia = async (
       );
       const key = `site/${hash}-${size}.${extensionOf(contentType)}`;
       const put = await target.put(key, blob, contentType);
-      if (!put.ok) return put;
+      if (!put.ok) return invalid(put.message);
       keys.push(key);
     }
     const [smallKey = "", largeKey = ""] = keys;
@@ -154,26 +151,26 @@ export const listSiteMedia = createServerFn({ method: "GET" }).handler(
 
     const { data, error } = await caller.supabase.rpc("site_media_library");
     if (error) return fail(error, "Não foi possível carregar as imagens do site.");
-    const rows = (data ?? []) as Record<string, unknown>[];
+    const rows = data ?? [];
     const pictures = await versionPictures(
       caller,
-      rows.filter((row) => row["status"] !== "active").map((row) => row["version_id"] as string),
+      rows.filter((row) => row["status"] !== "active").map((row) => row["version_id"]),
     );
     return {
       ok: true,
       items: rows.map((row) => {
-        const versionId = row["version_id"] as string;
+        const versionId = row["version_id"];
         return {
           versionId,
-          title: row["title"] as string,
+          title: row["title"],
           status: row["status"] as SiteMediaItem["status"],
-          smallUrl: (row["small_url"] as string | null) ?? null,
-          width: (row["width"] as number | null) ?? null,
-          height: (row["height"] as number | null) ?? null,
+          smallUrl: row["small_url"] ?? null,
+          width: row["width"] ?? null,
+          height: row["height"] ?? null,
           inDraft: Boolean(row["in_draft"]),
           inLatest: Boolean(row["in_latest"]),
-          publishedAt: (row["published_at"] as string | null) ?? null,
-          publishedByName: (row["published_by_name"] as string | null) ?? null,
+          publishedAt: row["published_at"] ?? null,
+          publishedByName: row["published_by_name"] ?? null,
           thumbUrl: pictures[versionId]?.thumbUrl ?? null,
         };
       }),
@@ -194,7 +191,7 @@ export const revokeSiteMedia = createServerFn({ method: "POST" })
     if (error) return fail(error, "Não foi possível retirar a imagem.");
     const target = sitePublicStorage(caller);
     if (typeof target === "string") return { ok: true, warning: target };
-    const removed = await target.remove(((keys ?? []) as string[]).filter(Boolean));
+    const removed = await target.remove((keys ?? []).filter(Boolean));
     return { ok: true, warning: removed.ok ? null : removed.message };
   });
 

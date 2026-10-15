@@ -13,8 +13,9 @@ import type { MediaItem, SingleImage } from "@/lib/shared/media/types";
 
 import { MediaPicker } from "./media-picker";
 import { MediaThumb } from "./media-thumb";
+import type { Failure } from "@/lib/shared/server-utils";
 
-type Outcome = { ok: true } | { ok: false; message: string };
+type Outcome = { ok: true } | Failure;
 
 /**
  * A place that holds one image (collection cover, variation image): choose from the library,
@@ -82,10 +83,7 @@ export function ImageSlot({
     >
       {variant === "default" ? (
         <div>
-          <h2
-            id={`slot-${title}`}
-            className="flex items-center gap-2 heading-card text-foreground"
-          >
+          <h2 id={`slot-${title}`} className="flex items-center gap-2 heading-card text-foreground">
             <ImageIcon className="size-5 text-muted-foreground" aria-hidden="true" />
             {title}
           </h2>

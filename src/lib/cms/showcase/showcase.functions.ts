@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 
 import { requireActionServer, type Caller } from "@/lib/shared/auth/server-guards";
 import { signUrls } from "@/lib/shared/media/signing";
-import { denied, fail, rangeOf, type Page, type Result } from "@/lib/shared/server-utils";
+import { invalid, denied, fail, rangeOf, type Page, type Result } from "@/lib/shared/server-utils";
 
 import {
   listShowcaseProductsSchema,
@@ -13,7 +13,11 @@ import {
   setListingsPublishedSchema,
   showcaseItemSchema,
 } from "@/lib/shared/content/schemas";
-import type { ShowcaseCollection, ShowcaseProduct, ShowcaseProductRow } from "@/lib/shared/content/types";
+import type {
+  ShowcaseCollection,
+  ShowcaseProduct,
+  ShowcaseProductRow,
+} from "@/lib/shared/content/types";
 
 type VersionRow = {
   id: string;
@@ -131,7 +135,12 @@ export const listShowcaseProducts = createServerFn({ method: "GET" })
       p_offset: from,
     });
     if (error) return fail(error, "Não foi possível carregar os produtos.");
-    return { ok: true, ...(await toProductRows(caller, rows)) };
+    return {
+      ok: true,
+      page: data.page,
+      pageSize: data.pageSize,
+      ...(await toProductRows(caller, rows)),
+    };
   });
 
 export type CoverChoice = VersionPicture & {
@@ -190,17 +199,17 @@ export const getShowcaseCollection = createServerFn({ method: "GET" })
       if (images.error) return fail(images.error, "Não foi possível carregar as imagens.");
 
       const collection = collections.collections.find((item) => item.id === data.id);
-      if (!collection) return { ok: false, message: "Coleção não encontrada na vitrine." };
+      if (!collection) return invalid("Coleção não encontrada na vitrine.");
 
       const choices: { versionId: string; source: string }[] = [];
       if (erpCover.data?.version_id) {
-        choices.push({ versionId: erpCover.data.version_id as string, source: "Capa no ERP" });
+        choices.push({ versionId: erpCover.data.version_id, source: "Capa no ERP" });
       }
       for (const row of images.data ?? []) {
         const product = (Array.isArray(row.products) ? row.products[0] : row.products) as
           { name: string } | undefined;
         if (!choices.some((choice) => choice.versionId === row.version_id)) {
-          choices.push({ versionId: row.version_id as string, source: product?.name ?? "Produto" });
+          choices.push({ versionId: row.version_id, source: product?.name ?? "Produto" });
         }
       }
 

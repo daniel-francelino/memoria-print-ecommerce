@@ -14,10 +14,7 @@ export const Route = createFileRoute("/admin/_app/(erp)/sales/new")({
   head: adminHead("Nova venda"),
   beforeLoad: ({ context }) => requireAction(context, "sales.create"),
   validateSearch: (search: Record<string, unknown>): { fair?: string | undefined } => ({
-    fair:
-      typeof search["fair"] === "string" && search["fair"] !== ""
-        ? (search["fair"] as string)
-        : undefined,
+    fair: typeof search["fair"] === "string" && search["fair"] !== "" ? search["fair"] : undefined,
   }),
   loaderDeps: ({ search }) => ({ fair: search.fair }),
   loader: async ({ deps }) => ({

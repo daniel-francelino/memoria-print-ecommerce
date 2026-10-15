@@ -2,8 +2,9 @@ import { useRef, useState } from "react";
 import type { ZodType, ZodTypeDef } from "zod";
 
 import { focusFirstInvalid, zodFieldErrors } from "@/lib/shared/forms";
+import type { Failure } from "@/lib/shared/server-utils";
 
-type Outcome = { ok: true } | { ok: false; message: string };
+type Outcome = { ok: true } | Failure;
 
 /**
  * Submit handling shared by the forms: validates with zod (field errors + focus on the first
@@ -40,6 +41,7 @@ export const useFormSubmit = () => {
     } catch {
       result = {
         ok: false,
+        code: "unavailable",
         message: "Não foi possível salvar. Verifique sua conexão e tente novamente.",
       } as Res;
     } finally {
@@ -47,6 +49,11 @@ export const useFormSubmit = () => {
     }
 
     if (!result.ok) {
+      // The server names the fields at fault when it can: they are shown next to the fields.
+      if (result.fields) {
+        setErrors(result.fields);
+        focusFirstInvalid(formRef.current);
+      }
       setError(result.message);
       return;
     }

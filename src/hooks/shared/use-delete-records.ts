@@ -1,8 +1,9 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
+import type { Failure } from "@/lib/shared/server-utils";
 
-type Outcome = { ok: true } | { ok: false; message: string };
+type Outcome = { ok: true } | Failure;
 
 /**
  * Deleting rows of a paginated list, one by one (with a confirmation) or in bulk from the

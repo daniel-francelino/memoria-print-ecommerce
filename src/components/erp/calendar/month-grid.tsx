@@ -183,7 +183,7 @@ function WeekRow({
           >
             <MoreEvents
               day={day}
-              count={hidden[col] as number}
+              count={hidden[col]}
               events={events.filter((event) => coversDay(event, day))}
               onOpen={onOpen}
               onOpenDay={onOpenDay}

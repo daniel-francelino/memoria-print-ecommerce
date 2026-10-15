@@ -1,7 +1,8 @@
 import { useRef, useState } from "react";
 import { toast } from "sonner";
+import type { Failure } from "@/lib/shared/server-utils";
 
-type Outcome = { ok: true } | { ok: false; message: string };
+type Outcome = { ok: true } | Failure;
 
 const NETWORK_FAILURE =
   "Não foi possível concluir a ação. Verifique sua conexão e tente novamente.";

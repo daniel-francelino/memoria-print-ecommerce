@@ -61,9 +61,9 @@ export function ImageChoices({
     { key: "default", versionId: null, label: defaultOption.label, picture: defaultOption.picture },
     ...choices.map((choice) => ({
       key: choice.versionId,
-      versionId: choice.versionId as string | null,
+      versionId: choice.versionId,
       label: choice.source,
-      picture: choice as Picture,
+      picture: choice,
     })),
   ];
 

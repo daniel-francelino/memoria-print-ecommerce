@@ -14,6 +14,7 @@ import type { PublicShareFile, PublicShareView, ShareKind } from "./sharing-type
 import { PublicShareState } from "./sharing-types";
 import type { DownloadEntry } from "./zip-download";
 import { downloadNameOf, safeSegment, uniquePath, zipNameOf } from "./zip-names";
+import type { RpcName } from "@/lib/shared/supabase/types";
 
 /**
  * Everything people without an account can do with a share link. None of it uses a session: the
@@ -30,8 +31,8 @@ const ZIP_SECONDS = 900;
 const cookieName = (token: string) => `ms_${token.slice(0, 16)}`;
 const grantOf = (token: string) => getCookie(cookieName(token)) ?? null;
 
-const callDatabase = async <T>(name: string, args: Record<string, unknown>) => {
-  const { data, error } = await getSupabaseAnonClient().rpc(name, args);
+const callDatabase = async <T>(name: RpcName, args: Record<string, unknown>) => {
+  const { data, error } = await getSupabaseAnonClient().rpc(name, args as never);
   if (error) {
     console.error(`[share] ${name} failed:`, error.message);
     return null;
@@ -206,7 +207,7 @@ export const getShareZip = createServerFn({ method: "POST" })
       { p_token: data.token, p_grant: grantOf(data.token), p_folder: data.folder ?? null },
     );
     if (!raw) return { state: "unconfigured" };
-    if (raw.state !== PublicShareState.Ok) return { state: raw.state } as ShareZipResult;
+    if (raw.state !== PublicShareState.Ok) return { state: raw.state };
 
     const files = raw["files"] as (Omit<RawFile, "assetId" | "thumbKey" | "displayKey"> & {
       path: string;

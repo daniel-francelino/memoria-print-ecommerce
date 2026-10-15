@@ -27,15 +27,15 @@ export const getAuthState = createServerFn({ method: "GET" }).handler(
       user: { id: user.id, email: user.email ?? "" },
       profile: data
         ? {
-            id: data.id as string,
-            name: data.name as string,
-            username: data.username as string,
-            email: data.email as string,
-            status: data.status as AccountStatus,
+            id: data.id,
+            name: data.name,
+            username: data.username,
+            email: data.email,
+            status: data.status,
             role: toUserRole(data.roles),
           }
         : null,
-      actions: (actions as string[] | null) ?? [],
+      actions: actions ?? [],
     };
   },
 );

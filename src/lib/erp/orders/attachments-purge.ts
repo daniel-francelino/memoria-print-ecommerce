@@ -31,8 +31,8 @@ export const purgeOrderFiles = async (caller: Caller, orderId: string): Promise<
 
     const keys = [...(files.data ?? []), ...(sessions.data ?? [])].flatMap((row) => [
       row["storage_key"] as string | null,
-      row["thumb_key"] as string | null,
-      row["display_key"] as string | null,
+      row["thumb_key"],
+      row["display_key"],
     ]);
     if (keys.length > 0) {
       const removed = await mediaServerStorage(caller).remove(keys);

@@ -234,7 +234,7 @@ function ProductForm({
   );
 
   const setText = (field: "title" | "text" | "alt") => (lang: Language, text: string) =>
-    form.update({ [field]: { ...form.value[field], [lang]: text } as Translatable });
+    form.update({ [field]: { ...form.value[field], [lang]: text } });
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">

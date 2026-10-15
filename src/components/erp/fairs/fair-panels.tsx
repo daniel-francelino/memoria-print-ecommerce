@@ -32,7 +32,12 @@ import { toast } from "sonner";
 
 import { FormError } from "@/components/shared/admin/auth-shell";
 import { EmptyState } from "@/components/shared/admin/empty-state";
-import { NumberField, SelectField, TextAreaField, TextField } from "@/components/shared/admin/form-fields";
+import {
+  NumberField,
+  SelectField,
+  TextAreaField,
+  TextField,
+} from "@/components/shared/admin/form-fields";
 import { InfoTip } from "@/components/shared/admin/info-tip";
 import { ListSkeleton } from "@/components/shared/admin/skeletons";
 import { BalancePendingBadge } from "@/components/erp/fairs/fair-status-badge";
@@ -52,7 +57,12 @@ import {
   DialogTitle,
 } from "@/components/shared/ui/dialog";
 import { Input } from "@/components/shared/ui/input";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/shared/ui/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/shared/ui/tooltip";
 import { DatePickerField } from "@/components/shared/ui/date-picker-field";
 import { useDebouncedValue } from "@/hooks/shared/use-debounced-value";
 import { useVariantThumbs } from "@/hooks/erp/catalog/use-thumbs";
@@ -87,8 +97,9 @@ import {
 import { formatDate, formatDateTime, formatMoney, parseEurosToCents } from "@/lib/shared/format";
 import { orderStatusLabels, type OrderStatus } from "@/lib/erp/orders/types";
 import { CostState } from "@/lib/erp/reports/types";
+import type { Failure } from "@/lib/shared/server-utils";
 
-type Outcome = { ok: true } | { ok: false; message: string };
+type Outcome = { ok: true } | Failure;
 
 function useRun() {
   const router = useRouter();

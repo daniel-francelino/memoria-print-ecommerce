@@ -9,7 +9,7 @@ import { Checkbox } from "@/components/shared/ui/checkbox";
 
 const toDate = (value: string) => {
   const [year, month, day] = value.split("-").map(Number);
-  return new Date(year as number, (month as number) - 1, day as number);
+  return new Date(year as number, (month as number) - 1, day);
 };
 const toValue = (date: Date) =>
   [

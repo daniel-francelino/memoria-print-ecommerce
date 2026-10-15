@@ -245,7 +245,7 @@ export function PortalChat({
         return;
       }
       const reason = result
-        ? portalSendFailure[result.state as keyof typeof portalSendFailure]
+        ? portalSendFailure[result.state]
         : "Não foi possível enviar. Verifique sua conexão e tente de novo.";
       setPending((current) =>
         current.map((entry) =>

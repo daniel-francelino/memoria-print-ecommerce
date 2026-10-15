@@ -1092,9 +1092,9 @@ function localizeLeaf(field: LeafField, value: unknown, lang: Language): unknown
     case "long":
       return read(value, lang);
     case "link":
-      return (value as Link | null | undefined) ?? null;
+      return value ?? null;
     case "image":
-      return (value as ImageRef | null | undefined) ?? null;
+      return value ?? null;
     case "toggle":
       return typeof value === "boolean" ? value : field.default;
     case "choice":
@@ -1345,7 +1345,7 @@ export function blockImages(type: string, content: BlockContent): string[] {
       }
     }
     if (field.kind === "items" && Array.isArray(value)) {
-      for (const item of value as Record<string, unknown>[]) {
+      for (const item of value) {
         for (const sub of field.fields) if (sub.kind === "image") ref(item?.[sub.key]);
       }
     }
@@ -1379,7 +1379,7 @@ export function blockLinks(type: string, content: BlockContent): { label: string
       }
     }
     if (field.kind === "items" && Array.isArray(value)) {
-      (value as Record<string, unknown>[]).forEach((item, index) => {
+      value.forEach((item, index) => {
         for (const sub of field.fields) {
           if (sub.kind === "link")
             add(`${field.itemLabel} ${index + 1} › ${sub.label}`, item?.[sub.key]);
@@ -1388,9 +1388,7 @@ export function blockLinks(type: string, content: BlockContent): { label: string
     }
     if (field.kind === "richText") {
       for (const lang of SUPPORTED_LANGUAGES) {
-        for (const found of docLinks(
-          (value as RichTranslatable | undefined)?.[lang] as RichDoc | undefined,
-        )) {
+        for (const found of docLinks((value as RichTranslatable | undefined)?.[lang])) {
           add(`${field.label} (${lang})`, found);
         }
       }
@@ -1409,7 +1407,7 @@ export function blockMenus(type: string, content: BlockContent): string[] {
     const value = content[field.key];
     if (field.kind === "menuRef") add(value);
     if (field.kind === "items" && Array.isArray(value)) {
-      for (const item of value as Record<string, unknown>[]) {
+      for (const item of value) {
         for (const sub of field.fields) if (sub.kind === "menuRef") add(item?.[sub.key]);
       }
     }

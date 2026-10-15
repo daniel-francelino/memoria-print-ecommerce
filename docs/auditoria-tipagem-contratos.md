@@ -193,3 +193,30 @@ Implementado a 15 de outubro de 2026. Validação: `tsc --noEmit`, `eslint` (0 e
 | `rpc` `jsonb` com `parseOutput` | 0 | 3 | todos |
 | Asserções `as` em `lib` | ~350 | ~345 | < 100 (depende da fase 1) |
 | `as unknown as` | 40 | 40 | < 10 |
+
+## 8. Segunda entrega (15 de outubro de 2026)
+
+Concluída a pedido, a seguir à primeira entrega. Validação: `tsc --noEmit`, `eslint` (0 erros) e `vite build`. A base local foi levantada com o Supabase CLI e Docker (as 62 migrações aplicaram-se sem erro) e parada no fim; **nada foi testado no navegador**, e os esquemas novos de `parseOutput` foram escritos a partir dos tipos do código, não de dados reais.
+
+| Item | Estado | O que foi feito |
+|---|---|---|
+| **F1 · Tipos da base** | ✅ Feito | `src/lib/shared/supabase/database.types.ts` (≈ 8 800 linhas) gerado de uma base local com as 62 migrações. `Database` injetado nos 4 clientes (`server`, `anon`, `client` e o do portal). Script `npm run db:types` (`scripts/db-types.mjs`): gera, aplica dois ajustes e formata. **Ajustes:** (1) os argumentos das funções SQL aceitam `null` (a CLI marca-os não nulos, mas todas as funções tratam `null` como «não indicado»); (2) `slug` de `product_categories` e `collections` é opcional no insert (um *trigger* preenche-o). `src/lib/shared/supabase/types.ts` traz `Tables`, `TablesInsert`, `RpcName`, `Json` e `withoutTableTypes` (só para as 3 consultas que escolhem entre duas tabelas em tempo de execução). A compilação passou a apanhar colunas e argumentos errados: surgiram 250 erros no primeiro momento, quase todos o `null` dos argumentos (resolvido pelo ajuste 1); sobraram 15 reais |
+| **Asserções desnecessárias** | ✅ Parcial | Removidas por `no-unnecessary-type-assertion` (type-aware) e por varrimento de `as Record<string, unknown>[]` (57). Asserções `as` em `lib`: 353 → **257**. A meta de < 100 não foi atingida: o resto está em campos de linhas `jsonb`, no registo de blocos e em dados de bibliotecas |
+| **F3 · Blocos** | 🟡 Reduzido | `textsOf()` concentra o *cast* dos textos das seções (10 `as unknown as` → 1 em `blocks.tsx`). **Não** foram inferidos os tipos a partir do registo: o registo é uma estrutura de dados em tempo de execução, e inferir tipos dela é um redesenho (campos `as const`/construtores tipados) que fica por fazer |
+| **F6 · Paginação (saída)** | ✅ Feito | `Page<T> = { rows, total, page, pageSize }`, `PageWithCounts<T, C>` e `pageOf()`. 32 funções devolvem `page` e `pageSize` (devolvem o que receberam). **Não** foram unificadas as formas `items`/`total` de notificações, painel e calendário (não são listas paginadas por página) |
+| **F4 · Erros** | ✅ Feito | `Failure.code` é **obrigatório**. As falhas escritas à mão passaram para `invalid()` / `denied` / `notFound()` / `fail()` (≈ 70). `useFormSubmit` mostra `fields` junto aos campos e usa `code: "unavailable"` quando a rede falha. Os tipos `Outcome` dos 8 componentes/hooks usam `Failure`. Os componentes ainda **não** ramificam por `code` em decisões de interface (hoje só `useFormSubmit` usa `fields`); isso nasce com os primeiros ecrãs que precisem |
+| **F2 · `rpc` `jsonb`** | 🟡 Parcial | `parseOutput` em `getWeek`, `getPipeline`, `countCustomRequests`, `calendar_events`, `report_filter_options` e nas duas `*_catalog_facets`. A base tem **44** funções que devolvem `Json`: restam ≈ 37 (relatórios, vitrine, portal, partilhas, publicação…). Cada uma exige conhecer a forma real da resposta |
+| **F9 · `as unknown as` novos** | ✅ Feito | Regra ESLint que proíbe `x as unknown as T` fora de uma lista de 19 ficheiros antigos (`legacyAsUnknownAs` em `eslint.config.js`); a lista só pode encolher. Convive com as regras de cor (um só `no-restricted-syntax` por ficheiro, montado com constantes) |
+
+| Medida | Antes | Agora | Meta |
+|---|---|---|---|
+| Asserções `as` em `lib` | ~350 | **257** | < 100 |
+| `as unknown as` | 40 | **22** | < 10 |
+| Falhas sem `code` | ~70 | **0** (obrigatório) | 0 |
+| `rpc` `jsonb` com `parseOutput` | 3 | **7 de 44** | todos |
+| Funções de página sem `page`/`pageSize` | 29 | **0** | 0 |
+| Erros de tipo ao mudar uma coluna | não apanhava | **apanha** | — |
+
+**Como manter.** Depois de cada migração: `supabase start` (aplica as migrações), `npm run db:types`, `tsc`. Um ficheiro de tipos desatualizado esconde exatamente o erro que a fase 1 existe para apanhar; o passo ainda não está no CI.
+
+**Resta (por ordem de valor):** (1) esquemas de saída para as ≈ 37 funções `jsonb` que restam, começando pelas que alimentam o site público e os webhooks futuros; (2) pôr `npm run db:types` + `tsc` no CI; (3) tipos de blocos inferidos do registo (F3); (4) baixar as 257 asserções com `Tables<>` nos mapeadores (`toItem`, `toSession`…); (5) ramificar por `code` nos componentes (por exemplo, `conflict` → «Recarregar»).

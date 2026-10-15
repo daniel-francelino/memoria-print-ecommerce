@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
-import { denied, type Result } from "@/lib/shared/server-utils";
+import { invalid, denied, type Result } from "@/lib/shared/server-utils";
 
 import { PostalKind, postalDigits, postalKindOf, type PostalAddress } from "./postal-code";
 
@@ -45,7 +45,7 @@ async function lookupPortugal(digits: string): Promise<PostalAddress | null> {
   const code = `${digits.slice(0, 4)}-${digits.slice(4)}`;
   const body = (await getJson(`${GEOAPI_PT}/${code}`)) as Record<string, unknown> | null;
   if (!body || body["erro"]) return null;
-  const parts = Array.isArray(body["partes"]) ? (body["partes"] as Record<string, unknown>[]) : [];
+  const parts = Array.isArray(body["partes"]) ? body["partes"] : [];
   return {
     street: text(parts[0]?.["Artéria"]),
     city: text(body["Localidade"]) || text(body["Concelho"]),
@@ -61,15 +61,15 @@ export const lookupPostalCode = createServerFn({ method: "GET" })
     if (!caller) return denied;
 
     const kind = postalKindOf(data.postalCode);
-    if (!kind) return { ok: false, message: "Informe o código postal completo." };
+    if (!kind) return invalid("Informe o código postal completo.");
     const digits = postalDigits(data.postalCode);
 
     try {
       const address =
         kind === PostalKind.Brazil ? await lookupBrazil(digits) : await lookupPortugal(digits);
-      return address ? { ok: true, address } : { ok: false, message: NOT_FOUND };
+      return address ? { ok: true, address } : invalid(NOT_FOUND);
     } catch (error) {
       console.error("[address] postal lookup failed:", error);
-      return { ok: false, message: UNAVAILABLE };
+      return invalid(UNAVAILABLE);
     }
   });

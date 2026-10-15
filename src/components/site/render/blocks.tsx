@@ -42,6 +42,19 @@ import { siteButtonClass } from "@/components/site/layout/site-button";
 
 type T = Record<string, unknown>;
 
+/**
+ * The texts a section component receives: `localizeBlock` builds them from the fields of the
+ * component in the registry, whose keys are the props of the section (blocks.ts, head). This is
+ * the one place that states that match; a section whose props change must change its fields.
+ */
+type SectionTexts = {
+  [K in keyof HomeTranslation]: HomeTranslation[K];
+} & { catalogHeader: CatalogTranslation };
+
+function textsOf<K extends keyof SectionTexts>(_component: K, texts: T): SectionTexts[K] {
+  return texts as unknown as SectionTexts[K];
+}
+
 const BACKGROUND: Record<string, string> = {
   areia: "bg-areia",
   "areia-clara": "bg-areia-clara",
@@ -67,7 +80,7 @@ function CatalogBlock({ t }: { t: T }) {
   const collections = useMemo(() => fromShowcase ?? [], [fromShowcase]);
   const [query, setQuery] = useState("");
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
-  const texts = t as unknown as CatalogTranslation;
+  const texts = textsOf("catalogHeader", t);
   const normalizedQuery = query.trim().toLowerCase();
   const visibleCollections = collections
     .filter((collection) => selectedSlug === null || collection.slug === selectedSlug)
@@ -183,13 +196,13 @@ function Component({ block }: { block: RenderBlock }) {
   const t = localizeBlock(block.component, content, language) as T;
   const links = useResolvedLinks(content);
   const tc = useCommonTexts(t);
-  const accent = ((block.appearance["accent"] as Accent | undefined) ?? "terracota") as Accent;
+  const accent = (block.appearance["accent"] as Accent | undefined) ?? "terracota";
 
   switch (block.component) {
     case "hero":
       return (
         <HeroSection
-          t={t as unknown as HomeTranslation["hero"]}
+          t={textsOf("hero", t)}
           links={links}
           collage={{
             chosen: (Array.isArray(t["collage"]) ? (t["collage"] as { image: never }[]) : [])
@@ -201,13 +214,13 @@ function Component({ block }: { block: RenderBlock }) {
         />
       );
     case "manifesto":
-      return <ManifestoSection t={t as unknown as HomeTranslation["manifesto"]} />;
+      return <ManifestoSection t={textsOf("manifesto", t)} />;
     case "paths":
-      return <PathsSection t={t as unknown as HomeTranslation["paths"]} links={links} />;
+      return <PathsSection t={textsOf("paths", t)} links={links} />;
     case "collections":
       return (
         <CollectionsSection
-          t={t as unknown as HomeTranslation["collections"]}
+          t={textsOf("collections", t)}
           tc={tc}
           language={language}
           links={links}
@@ -221,24 +234,21 @@ function Component({ block }: { block: RenderBlock }) {
     case "custom":
       return (
         <CustomSection
-          t={t as unknown as HomeTranslation["custom"]}
+          t={textsOf("custom", t)}
           links={links}
           images={imagesOf(t["images"], pictureOf)}
         />
       );
     case "markets":
       return (
-        <MarketsSection
-          t={t as unknown as HomeTranslation["markets"]}
-          pictures={imagesOf(t["photos"], pictureOf)}
-        />
+        <MarketsSection t={textsOf("markets", t)} pictures={imagesOf(t["photos"], pictureOf)} />
       );
     case "values":
-      return <ValuesSection t={t as unknown as HomeTranslation["values"]} />;
+      return <ValuesSection t={textsOf("values", t)} />;
     case "story":
       return (
         <StorySection
-          t={t as unknown as HomeTranslation["story"]}
+          t={textsOf("story", t)}
           images={{
             then: pictureOf(t["imageThen"] as { versionId: string } | null),
             now: pictureOf(t["imageNow"] as { versionId: string } | null),
@@ -248,7 +258,7 @@ function Component({ block }: { block: RenderBlock }) {
     case "quote":
       return <QuoteSection quote={String(t["quote"] ?? "")} />;
     case "finalCta":
-      return <FinalCtaSection t={t as unknown as HomeTranslation["finalCta"]} links={links} />;
+      return <FinalCtaSection t={textsOf("finalCta", t)} links={links} />;
     case "catalogHeader":
       return <CatalogBlock t={t} />;
     case "catalogCustom":

@@ -14,6 +14,7 @@ import type {
   QuoteSnapshot,
   QuoteStatus,
 } from "./quote-types";
+import type { RpcName } from "@/lib/shared/supabase/types";
 
 const id = z.string().uuid();
 const token = z.string().min(16).max(128);
@@ -42,7 +43,7 @@ export const sendOrderQuote = createServerFn({ method: "POST" })
       p_payment_notes: data.paymentNotes ?? null,
     });
     if (error) return fail(error, "Não foi possível enviar o orçamento.");
-    return { ok: true, version: version as number };
+    return { ok: true, version: version };
   });
 
 /** Versions of the quote, newest first, with what the customer answered. Needs `orders.share`. */
@@ -74,14 +75,14 @@ export const listOrderQuotes = createServerFn({ method: "POST" })
         }[];
         const last = [...responses].sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
         const status = row["status"] as QuoteStatus;
-        const expired = status === "sent" && new Date(row["valid_until"] as string) <= new Date();
+        const expired = status === "sent" && new Date(row["valid_until"]) <= new Date();
         return {
-          id: row["id"] as string,
-          version: row["version"] as number,
+          id: row["id"],
+          version: row["version"],
           status: expired ? "expired" : status,
-          validUntil: row["valid_until"] as string,
-          sentAt: row["sent_at"] as string,
-          paymentNotes: row["payment_notes"] as string | null,
+          validUntil: row["valid_until"],
+          sentAt: row["sent_at"],
+          paymentNotes: row["payment_notes"],
           snapshot: row["snapshot"] as QuoteSnapshot,
           response: last
             ? {
@@ -96,7 +97,7 @@ export const listOrderQuotes = createServerFn({ method: "POST" })
 
       // The draft was saved after the current version went out: the customer still sees the old one.
       const current = list.find((quote) => quote.status !== "superseded");
-      const updatedAt = order.data?.["updated_at"] as string | undefined;
+      const updatedAt = order.data?.["updated_at"];
       const changedSinceSent =
         !!current &&
         !!updatedAt &&
@@ -108,12 +109,12 @@ export const listOrderQuotes = createServerFn({ method: "POST" })
 
 // The customer -----------------------------------------------------------------
 
-const callPublic = async <T>(name: string, args: Record<string, unknown>) => {
+const callPublic = async <T>(name: RpcName, args: Record<string, unknown>) => {
   // The grant of this browser goes with the request, so the database knows the password was typed.
   const linkToken = args["p_token"];
   const client =
     typeof linkToken === "string" ? getPortalClient(linkToken) : getSupabaseAnonClient();
-  const { data, error } = await client.rpc(name, args);
+  const { data, error } = await client.rpc(name, args as never);
   if (error) {
     console.error(`[order-quote] ${name} failed:`, error.message);
     return null;

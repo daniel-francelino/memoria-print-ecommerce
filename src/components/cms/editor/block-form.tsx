@@ -49,7 +49,7 @@ function BlockOptions({
   const set = (patch: Partial<Appearance>) => {
     const next: Record<string, unknown> = { ...value.appearance, ...patch };
     for (const key of Object.keys(next)) if (next[key] === undefined) delete next[key];
-    onChange({ appearance: next as Appearance });
+    onChange({ appearance: next });
   };
   return (
     <fieldset className="space-y-3 rounded-2xl border border-border px-4 pb-4 pt-1">
@@ -169,7 +169,7 @@ export function BlockForm({
   const form = useCmsForm<Value, z.infer<typeof schema>>({
     initial: {
       content: normalizeContent(block.component, block.content),
-      appearance: block.appearance as Appearance,
+      appearance: block.appearance,
       anchor: block.anchor ?? "",
       name: block.name ?? "",
     },
@@ -178,7 +178,7 @@ export function BlockForm({
       saveSiteBlock({
         data: {
           blockId: block.id,
-          content: value.content as BlockContent,
+          content: value.content,
           appearance: value.appearance,
           anchor: value.anchor || null,
           name: shared ? value.name : null,

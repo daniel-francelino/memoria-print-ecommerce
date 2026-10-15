@@ -99,10 +99,7 @@ export const usePortalReferenceUpload = (token: string) => {
           data: { token, sessionId: ticket.sessionId },
         });
         if (confirmed.state !== "ok") {
-          throw new Error(
-            confirmed.message ??
-              portalReferenceFailure[confirmed.state as keyof typeof portalReferenceFailure],
-          );
+          throw new Error(confirmed.message ?? portalReferenceFailure[confirmed.state]);
         }
         patch(item.id, { status: "done", error: null });
       } catch (error) {

@@ -44,7 +44,7 @@ export const listSiteFairs = createServerFn({ method: "GET" }).handler(
     if (!caller) return denied;
     const { data, error } = await caller.supabase.rpc("site_fairs_list");
     if (error) return fail(error, "Não foi possível carregar a agenda de feiras.");
-    return { ok: true, fairs: ((data ?? []) as Record<string, unknown>[]).map(toListing) };
+    return { ok: true, fairs: (data ?? []).map(toListing) };
   },
 );
 

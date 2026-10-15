@@ -82,7 +82,7 @@ export function docImages(doc: RichDoc | RichNode | null | undefined): string[] 
   const out: string[] = [];
   const visit = (node: RichNode | RichDoc) => {
     if (node.type === "image") {
-      const versionId = (node as RichNode).attrs?.["versionId"];
+      const versionId = node.attrs?.["versionId"];
       if (typeof versionId === "string") out.push(versionId);
     }
     for (const child of node.content ?? []) visit(child);
@@ -174,7 +174,7 @@ export const richDocSchema = (max: number) =>
   z
     .object({ type: z.literal("doc"), content: z.array(nodeSchema).min(1).max(300) })
     .refine(
-      (doc) => docText(doc as RichDoc).length <= max,
+      (doc) => docText(doc).length <= max,
       `Use no máximo ${max} caracteres.`,
     ) as z.ZodType<RichDoc>;
 
@@ -182,7 +182,7 @@ export const richDocSchema = (max: number) =>
 export const richTranslatableSchema = (max: number, optional = false) => {
   const doc = richDocSchema(max);
   return z.object({ pt: doc, en: doc, es: doc }).superRefine((value, ctx) => {
-    if (!optional && isDocEmpty(value.pt as RichDoc)) {
+    if (!optional && isDocEmpty(value.pt)) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["pt"],

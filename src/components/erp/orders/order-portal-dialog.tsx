@@ -37,8 +37,9 @@ import {
   setOrderPortalPrices,
 } from "@/lib/erp/orders/portal.functions";
 import { portalUrlOf } from "@/lib/erp/orders/portal-types";
+import type { Failure } from "@/lib/shared/server-utils";
 
-type Outcome = { ok: true } | { ok: false; message: string };
+type Outcome = { ok: true } | Failure;
 
 /** The link that lets the customer follow an order: create, copy, preview, replace or revoke. */
 export function OrderPortalDialog({

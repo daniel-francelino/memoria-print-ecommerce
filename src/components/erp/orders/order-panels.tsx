@@ -69,8 +69,9 @@ import {
   Stage,
 } from "@/lib/erp/orders/types";
 import { Supply } from "@/lib/erp/catalog/types";
+import type { Failure } from "@/lib/shared/server-utils";
 
-type Outcome = { ok: true } | { ok: false; message: string };
+type Outcome = { ok: true } | Failure;
 
 /** Runs a server action, shows its message on failure and refreshes the order on success. */
 function useRun() {

@@ -27,12 +27,12 @@ export const getOrderPortalLink = createServerFn({ method: "POST" })
       ok: true,
       link: row
         ? {
-            id: row.id as string,
-            token: row.token as string,
-            password: row.password as string,
-            showPrices: row.show_prices as boolean,
-            createdAt: row.created_at as string,
-            lastAccessedAt: row.last_accessed_at as string | null,
+            id: row.id,
+            token: row.token,
+            password: row.password,
+            showPrices: row.show_prices,
+            createdAt: row.created_at,
+            lastAccessedAt: row.last_accessed_at,
           }
         : null,
     };
@@ -92,7 +92,7 @@ export const setOrderPortalPassword = createServerFn({ method: "POST" })
       p_password: data.password ?? null,
     });
     if (error) return fail(error, "Não foi possível mudar a senha.");
-    return { ok: true, password: password as string };
+    return { ok: true, password: password };
   });
 
 const tokenSchema = z.string().min(16).max(128);
@@ -115,7 +115,7 @@ export const openOrderPortal = createServerFn({ method: "POST" })
     }
     const state = (gate as { state: string }).state;
     if (state === "password_required" || state === "locked") {
-      return { state } as PortalResult;
+      return { state };
     }
     if (state !== "ok") return { state: "unavailable" };
 

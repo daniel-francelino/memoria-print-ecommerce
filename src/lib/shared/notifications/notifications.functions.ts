@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import { requireApprovedServer } from "@/lib/shared/auth/server-guards";
-import type { Result } from "@/lib/shared/server-utils";
+import { denied, invalid, type Result } from "@/lib/shared/server-utils";
 
 import {
   listNotificationsSchema,
@@ -20,7 +20,7 @@ import { NotificationFilter } from "@/lib/shared/notifications/types";
 
 const COLUMNS = "id, kind, title, body, link, severity, status, read_at, snoozed_until, created_at";
 const DAY_MS = 24 * 60 * 60 * 1000;
-const notAllowed = { ok: false, message: "Sem permissões para esta ação." } as const;
+const notAllowed = denied;
 
 const toItem = (row: Record<string, unknown>): NotificationItem => ({
   id: row["id"] as string,
@@ -89,7 +89,7 @@ export const listNotifications = createServerFn({ method: "GET" })
     if (data.kind) query = query.eq("kind", data.kind);
 
     const { data: rows, count, error } = await query;
-    if (error) return { ok: false, message: "Não foi possível carregar as notificações." };
+    if (error) return invalid("Não foi possível carregar as notificações.");
     return { ok: true, items: (rows ?? []).map(toItem), total: count ?? 0 };
   });
 
@@ -105,7 +105,7 @@ export const markRead = createServerFn({ method: "POST" })
       .in("id", data.ids)
       .is("read_at", null);
 
-    if (error) return { ok: false, message: "Não foi possível marcar como lida." };
+    if (error) return invalid("Não foi possível marcar como lida.");
     return { ok: true };
   });
 
@@ -121,7 +121,7 @@ export const markAllRead = createServerFn({ method: "POST" }).handler(async (): 
     .is("read_at", null)
     .or(notSnoozed(nowIso));
 
-  if (error) return { ok: false, message: "Não foi possível marcar como lidas." };
+  if (error) return invalid("Não foi possível marcar como lidas.");
   return { ok: true };
 });
 
@@ -138,7 +138,7 @@ export const snoozeNotification = createServerFn({ method: "POST" })
       .update({ snoozed_until: new Date(Date.now() + days * DAY_MS).toISOString(), read_at: null })
       .eq("id", data.id);
 
-    if (error) return { ok: false, message: "Não foi possível adiar a notificação." };
+    if (error) return invalid("Não foi possível adiar a notificação.");
     return { ok: true };
   });
 
@@ -159,25 +159,25 @@ export const listPreferences = createServerFn({ method: "GET" }).handler(
     ]);
 
     if (kinds.error || prefs.error) {
-      return { ok: false, message: "Não foi possível carregar as preferências." };
+      return invalid("Não foi possível carregar as preferências.");
     }
 
-    const allowed = new Set((actions.data as string[] | null) ?? []);
-    const byKind = new Map(prefs.data.map((pref) => [pref.kind as string, pref]));
+    const allowed = new Set(actions.data ?? []);
+    const byKind = new Map(prefs.data.map((pref) => [pref.kind, pref]));
 
     return {
       ok: true,
       preferences: kinds.data
-        .filter((kind) => allowed.has(kind.required_action as string))
+        .filter((kind) => allowed.has(kind.required_action))
         .map((kind) => {
-          const pref = byKind.get(kind.kind as string);
+          const pref = byKind.get(kind.kind);
           return {
-            kind: kind.kind as string,
-            title: kind.title as string,
-            schedulable: kind.schedulable as boolean,
-            defaultLeadDays: kind.default_lead_days as number[] | null,
-            enabled: (pref?.enabled as boolean | undefined) ?? true,
-            leadDays: (pref?.lead_days as number[] | null | undefined) ?? null,
+            kind: kind.kind,
+            title: kind.title,
+            schedulable: kind.schedulable,
+            defaultLeadDays: kind.default_lead_days,
+            enabled: pref?.enabled ?? true,
+            leadDays: pref?.lead_days ?? null,
           };
         }),
     };
@@ -201,6 +201,6 @@ export const savePreferences = createServerFn({ method: "POST" })
       .from("notification_preferences")
       .upsert(rows, { onConflict: "user_id,kind" });
 
-    if (error) return { ok: false, message: "Não foi possível salvar as preferências." };
+    if (error) return invalid("Não foi possível salvar as preferências.");
     return { ok: true };
   });

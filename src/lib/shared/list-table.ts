@@ -4,8 +4,9 @@ import { Copy, Pencil, Trash2 } from "lucide-react";
 import type { DataTableAction } from "@/components/shared/admin/data-table";
 import { listFailure } from "@/components/shared/admin/list-content";
 import type { ListSort } from "@/lib/shared/list-sort";
+import type { Failure } from "@/lib/shared/server-utils";
 
-type PageResult<T> = { ok: true; rows: T[]; total: number } | { ok: false; message: string };
+type PageResult<T> = { ok: true; rows: T[]; total: number } | Failure;
 
 /** The `DataTable` props that come straight from a paginated list query. */
 export function listTableProps<T>({

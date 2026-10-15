@@ -85,3 +85,10 @@ export const returnSchema = z.object({
   restock: z.boolean(),
   idempotencyKey: z.string().min(8).max(80),
 });
+
+/** What the database answers for the catalogue filters (checked before it is used). */
+export const saleCatalogFacetsResultSchema = z.object({
+  categories: z.array(z.object({ id: z.string(), name: z.string() })).default([]),
+  collections: z.array(z.object({ id: z.string(), name: z.string() })).default([]),
+  options: z.array(z.object({ attribute: z.string(), names: z.array(z.string()) })).default([]),
+});

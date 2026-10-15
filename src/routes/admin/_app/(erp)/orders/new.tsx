@@ -12,10 +12,7 @@ export const Route = createFileRoute("/admin/_app/(erp)/orders/new")({
   head: adminHead("Nova encomenda"),
   beforeLoad: ({ context }) => requireAction(context, "orders.create"),
   validateSearch: (search: Record<string, unknown>): { fair?: string | undefined } => ({
-    fair:
-      typeof search["fair"] === "string" && search["fair"] !== ""
-        ? (search["fair"] as string)
-        : undefined,
+    fair: typeof search["fair"] === "string" && search["fair"] !== "" ? search["fair"] : undefined,
   }),
   loader: () => listAssignees(),
   pendingComponent: () => <PageSkeleton />,

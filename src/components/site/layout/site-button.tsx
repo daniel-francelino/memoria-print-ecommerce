@@ -31,5 +31,5 @@ export function SiteButton({
   className,
   ...props
 }: ComponentProps<typeof MotionLink> & { size?: SiteButtonSize }) {
-  return <MotionLink className={siteButtonClass(size, className as string | undefined)} {...props} />;
+  return <MotionLink className={siteButtonClass(size, className)} {...props} />;
 }

@@ -21,8 +21,17 @@ import { useCmsForm } from "@/hooks/cms/settings/use-setting-form";
 import { can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
-import { blockSchema, componentDef, normalizeContent, type BlockContent } from "@/lib/shared/content/blocks";
-import { getSiteLayout, saveSiteLayout, setDefaultSiteLayout } from "@/lib/cms/layouts/layouts.functions";
+import {
+  blockSchema,
+  componentDef,
+  normalizeContent,
+  type BlockContent,
+} from "@/lib/shared/content/blocks";
+import {
+  getSiteLayout,
+  saveSiteLayout,
+  setDefaultSiteLayout,
+} from "@/lib/cms/layouts/layouts.functions";
 import { listSitePages } from "@/lib/cms/pages/pages.functions";
 import type { JsonObject, RenderModel } from "@/lib/shared/content/render-model";
 import { getRenderModel } from "@/lib/cms/publishing/render.functions";
@@ -126,7 +135,7 @@ function LayoutForm({
         data: {
           layoutId: layout.id,
           name: value.name,
-          content: value.content as BlockContent,
+          content: value.content,
           version: layout.version,
         },
       }),

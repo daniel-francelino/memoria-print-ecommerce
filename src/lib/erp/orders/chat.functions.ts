@@ -16,6 +16,7 @@ import {
   type PortalChatList,
   type PortalChatSend,
 } from "./chat-types";
+import type { RpcName } from "@/lib/shared/supabase/types";
 
 const id = z.string().uuid();
 const body = z.string().trim().min(1, "Escreva uma mensagem.").max(CHAT_MAX_LENGTH);
@@ -77,15 +78,15 @@ export const listOrderChat = createServerFn({ method: "POST" })
       ok: true,
       chat: {
         messages: rows.map((row): ChatMessage => ({
-          id: row["id"] as string,
-          number: row["number"] as number,
+          id: row["id"],
+          number: row["number"],
           author: row["author"] as ChatMessage["author"],
           kind: row["kind"] as ChatMessage["kind"],
-          body: row["body"] as string,
-          customerName: row["customer_name"] as string | null,
+          body: row["body"],
+          customerName: row["customer_name"],
           authorName: names.get(row["author_user_id"] as string) ?? null,
           mine: row["author_user_id"] === caller.userId,
-          createdAt: row["created_at"] as string,
+          createdAt: row["created_at"],
           deleted: row["deleted_at"] !== null,
         })),
         settings: {
@@ -177,12 +178,12 @@ export const setOrderChatState = createServerFn({ method: "POST" })
  * What the customer can do in the conversation. No session: the database functions validate the
  * secret code themselves and return only what the customer may read.
  */
-const callPublic = async <T>(name: string, args: Record<string, unknown>) => {
+const callPublic = async <T>(name: RpcName, args: Record<string, unknown>) => {
   // The grant of this browser goes with the request, so the database knows the password was typed.
   const linkToken = args["p_token"];
   const client =
     typeof linkToken === "string" ? getPortalClient(linkToken) : getSupabaseAnonClient();
-  const { data, error } = await client.rpc(name, args);
+  const { data, error } = await client.rpc(name, args as never);
   if (error) {
     console.error(`[order-chat] ${name} failed:`, error.message);
     return null;
@@ -253,11 +254,11 @@ export const listChatExtras = createServerFn({ method: "POST" }).handler(
     return {
       ok: true,
       templates: (templates.data ?? []).map((row) => ({
-        id: row["id"] as string,
-        title: row["title"] as string,
-        body: row["body"] as string,
+        id: row["id"],
+        title: row["title"],
+        body: row["body"],
       })),
-      serviceHours: (config.data?.["service_hours"] as string | undefined) ?? "",
+      serviceHours: config.data?.["service_hours"] ?? "",
     };
   },
 );

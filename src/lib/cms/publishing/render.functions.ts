@@ -66,7 +66,7 @@ export const getRenderModel = createServerFn({ method: "GET" })
       ? null
       : publishedShowcaseSchema.safeParse(showcaseRaw.data);
     const showcase = renderShowcaseFrom(
-      parsedShowcase?.success ? (parsedShowcase.data as never) : { collections: [], products: [] },
+      parsedShowcase?.success ? parsedShowcase.data : { collections: [], products: [] },
     );
     if ("error" in structure)
       return fail(structure.error, "Não foi possível abrir a pré-visualização.");
@@ -103,13 +103,13 @@ export const getRenderModel = createServerFn({ method: "GET" })
 
     const fairList: SiteFairListing[] = fairs.error
       ? []
-      : ((fairs.data ?? []) as Record<string, unknown>[]).map((row) => ({
-          fairId: row["fair_id"] as string,
-          name: row["name"] as string,
+      : (fairs.data ?? []).map((row) => ({
+          fairId: row["fair_id"],
+          name: row["name"],
           edition: (row["edition"] as string | null) ?? null,
           startsOn: (row["starts_on"] as string | null) ?? null,
           endsOn: (row["ends_on"] as string | null) ?? null,
-          status: row["status"] as string,
+          status: row["status"],
           venue: (row["venue"] as string | null) ?? null,
           published: Boolean(row["published"]),
           place: (row["place"] as string | null) ?? null,

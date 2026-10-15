@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
-import { denied, fail, type Result } from "@/lib/shared/server-utils";
+import { invalid, denied, fail, type Result } from "@/lib/shared/server-utils";
 
 import { parsePublishedSite } from "@/lib/shared/content/published";
 import { redirectIdSchema, saveRedirectSchema } from "@/lib/shared/content/schemas";
@@ -21,13 +21,13 @@ export const listSiteRedirects = createServerFn({ method: "GET" }).handler(
     return {
       ok: true,
       redirects: (data ?? []).map((row) => ({
-        id: row.id as string,
-        from: row.from_path as string,
-        to: row.to_target as string,
+        id: row.id,
+        from: row.from_path,
+        to: row.to_target,
         status: row.status_code as 301 | 302,
-        note: (row.note as string | null) ?? null,
+        note: row.note ?? null,
         version: Number(row.version),
-        updatedAt: row.updated_at as string,
+        updatedAt: row.updated_at,
       })),
     };
   },
@@ -47,7 +47,7 @@ export const saveSiteRedirect = createServerFn({ method: "POST" })
       p_version: data.version,
     });
     if (error) return fail(error, "Não foi possível salvar o redirecionamento.");
-    return { ok: true, id: id as string };
+    return { ok: true, id: id };
   });
 
 export const deleteSiteRedirect = createServerFn({ method: "POST" })
@@ -80,7 +80,7 @@ export const getSeoFilesPreview = createServerFn({ method: "GET" }).handler(
       publishedAt: data.published_at,
       content: data.snapshot,
     });
-    if (!site) return { ok: false, message: "A versão publicada não pôde ser lida." };
+    if (!site) return invalid("A versão publicada não pôde ser lida.");
     return {
       ok: true,
       files: { sitemap: buildSitemap(site), robots: buildRobots(site), number: site.number },

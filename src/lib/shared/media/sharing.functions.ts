@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
-import { denied, fail, type Result } from "@/lib/shared/server-utils";
+import { invalid, denied, fail, type Result } from "@/lib/shared/server-utils";
 import { mediaPublicStorage } from "@/lib/shared/storage/server";
 
 import { VERSION_COLUMNS, latest, toItem, type RawVersion } from "./mappers";
@@ -82,7 +82,7 @@ export const getVirtualFolder = createServerFn({ method: "GET" })
       .eq("id", data.id)
       .maybeSingle();
     if (error) return fail(error, "Não foi possível carregar a pasta virtual.");
-    if (!row) return { ok: false, message: "Pasta virtual não encontrada ou já expirou." };
+    if (!row) return invalid("Pasta virtual não encontrada ou já expirou.");
 
     const { data: links, error: linkError } = await caller.supabase
       .from("media_virtual_folder_items")
@@ -91,7 +91,7 @@ export const getVirtualFolder = createServerFn({ method: "GET" })
       .limit(1000);
     if (linkError) return fail(linkError, "Não foi possível carregar a pasta virtual.");
 
-    const ids = (links ?? []).map((link) => link.asset_id as string);
+    const ids = (links ?? []).map((link) => link.asset_id);
     let items: MediaItem[] = [];
     if (ids.length > 0) {
       const { data: assets, error: assetError } = await caller.supabase
@@ -105,7 +105,7 @@ export const getVirtualFolder = createServerFn({ method: "GET" })
 
       const versions = (assets ?? []).flatMap((asset) =>
         ((asset.media_versions ?? []) as RawVersion[]).flatMap((version) => {
-          const newest = latest((asset.media_versions ?? []) as RawVersion[]);
+          const newest = latest(asset.media_versions ?? []);
           return newest?.id === version.id ? [version.thumb_key, version.storage_key] : [];
         }),
       );
@@ -135,7 +135,7 @@ export const createVirtualFolder = createServerFn({ method: "POST" })
       p_days: data.days ?? null,
     });
     if (error) return fail(error, "Não foi possível criar a pasta virtual.");
-    return { ok: true, id: id as string };
+    return { ok: true, id: id };
   });
 
 export const updateVirtualFolder = createServerFn({ method: "POST" })
@@ -224,7 +224,7 @@ export const listShares = createServerFn({ method: "GET" }).handler(
       .select("share_id, views")
       .in(
         "share_id",
-        (rows ?? []).map((row) => row.id as string),
+        (rows ?? []).map((row) => row.id),
       );
     const viewsOf = new Map(
       (stats ?? []).map((row) => [row.share_id as string, Number(row.views)]),
@@ -245,10 +245,10 @@ export const listShares = createServerFn({ method: "GET" }).handler(
             ? ((value as Record<string, string>)[key] ?? null)
             : null;
         return {
-          id: row.id as string,
-          token: row.token as string,
-          label: row.label as string,
-          message: (row.message as string | null) ?? null,
+          id: row.id,
+          token: row.token,
+          label: row.label,
+          message: row.message ?? null,
           kind,
           targetName:
             kind === "asset"
@@ -258,16 +258,16 @@ export const listShares = createServerFn({ method: "GET" }).handler(
                 : kind === "virtual_folder"
                   ? nameOf(row.media_virtual_folders, "name")
                   : null,
-          includeSubfolders: row.include_subfolders as boolean,
-          allowDownload: row.allow_download as boolean,
-          expiresAt: (row.expires_at as string | null) ?? null,
+          includeSubfolders: row.include_subfolders,
+          allowDownload: row.allow_download,
+          expiresAt: row.expires_at ?? null,
           hasPassword: row.has_password as boolean,
-          maxDownloads: (row.max_downloads as number | null) ?? null,
+          maxDownloads: row.max_downloads ?? null,
           downloadCount: Number(row.download_count),
-          views: viewsOf.get(row.id as string) ?? 0,
+          views: viewsOf.get(row.id) ?? 0,
           status: row.status as ShareStatus,
-          createdAt: row.created_at as string,
-          lastAccessedAt: (row.last_accessed_at as string | null) ?? null,
+          createdAt: row.created_at,
+          lastAccessedAt: row.last_accessed_at ?? null,
         };
       }),
     };
@@ -279,7 +279,7 @@ export const createShare = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<Result<{ id: string; token: string }>> => {
     const caller = await requireActionServer("media.share");
     if (!caller) return denied;
-    if (!mediaPublicStorage()) return { ok: false, message: UNAVAILABLE };
+    if (!mediaPublicStorage()) return invalid(UNAVAILABLE);
 
     const { data: created, error } = await caller.supabase.rpc("create_media_share", {
       p_kind: data.kind,
@@ -336,9 +336,9 @@ export const listShareTargets = createServerFn({ method: "GET" }).handler(
     if (error) return fail(error, "Não foi possível carregar os compartilhamentos ativos.");
     return {
       ok: true,
-      targets: ((rows ?? []) as Record<string, unknown>[]).map((row) => ({
+      targets: (rows ?? []).map((row) => ({
         kind: row["target_kind"] as ShareKind,
-        id: row["target_id"] as string,
+        id: row["target_id"],
         includeSubfolders: row["include_subfolders"] === true,
         expiresAt: (row["expires_at"] as string | null) ?? null,
       })),

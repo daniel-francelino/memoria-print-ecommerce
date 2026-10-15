@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import { dbErrorMessage } from "./errors";
-import { notFound, type Result } from "@/lib/shared/server-utils";
+import { invalid, notFound, type Result } from "@/lib/shared/server-utils";
 import { deleteRoleSchema, saveRoleSchema } from "./schemas";
 import { requireActionServer } from "./server-guards";
 import type { ActionInfo, RoleDetail } from "./types";
@@ -9,7 +9,7 @@ import type { ActionInfo, RoleDetail } from "./types";
 export const listRoles = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ roles: RoleDetail[]; catalog: ActionInfo[] }>> => {
     const caller = await requireActionServer("roles.manage");
-    if (!caller) return { ok: false, message: "Sem permissões para gerenciar perfis." };
+    if (!caller) return invalid("Sem permissões para gerenciar perfis.");
 
     const [roles, roleActions, actions, profiles] = await Promise.all([
       caller.supabase
@@ -23,14 +23,14 @@ export const listRoles = createServerFn({ method: "GET" }).handler(
     ]);
 
     if (roles.error || roleActions.error || actions.error || profiles.error) {
-      return { ok: false, message: "Não foi possível carregar os perfis." };
+      return invalid("Não foi possível carregar os perfis.");
     }
 
     const actionsByRole = new Map<string, string[]>();
     for (const row of roleActions.data) {
-      const list = actionsByRole.get(row.role_id as string) ?? [];
-      list.push(row.action_key as string);
-      actionsByRole.set(row.role_id as string, list);
+      const list = actionsByRole.get(row.role_id) ?? [];
+      list.push(row.action_key);
+      actionsByRole.set(row.role_id, list);
     }
 
     const usersByRole = new Map<string, number>();
@@ -41,20 +41,20 @@ export const listRoles = createServerFn({ method: "GET" }).handler(
     return {
       ok: true,
       roles: roles.data.map((role) => ({
-        id: role.id as string,
-        key: role.key as string,
-        name: role.name as string,
-        description: role.description as string | null,
-        isSystem: role.is_system as boolean,
-        actions: actionsByRole.get(role.id as string) ?? [],
-        userCount: usersByRole.get(role.id as string) ?? 0,
+        id: role.id,
+        key: role.key,
+        name: role.name,
+        description: role.description,
+        isSystem: role.is_system,
+        actions: actionsByRole.get(role.id) ?? [],
+        userCount: usersByRole.get(role.id) ?? 0,
       })),
       catalog: actions.data.map((action) => ({
-        key: action.key as string,
-        module: action.module as string,
-        description: action.description as string,
-        adminOnly: action.admin_only as boolean,
-        requires: action.requires as string[],
+        key: action.key,
+        module: action.module,
+        description: action.description,
+        adminOnly: action.admin_only,
+        requires: action.requires,
       })),
     };
   },
@@ -65,7 +65,7 @@ export const saveRole = createServerFn({ method: "POST" })
   .validator(saveRoleSchema)
   .handler(async ({ data }): Promise<Result<{ id: string }>> => {
     const caller = await requireActionServer("roles.manage");
-    if (!caller) return { ok: false, message: "Sem permissões para gerenciar perfis." };
+    if (!caller) return invalid("Sem permissões para gerenciar perfis.");
 
     const { data: id, error } = await caller.supabase.rpc("save_role", {
       p_id: data.id ?? null,
@@ -74,15 +74,15 @@ export const saveRole = createServerFn({ method: "POST" })
       p_actions: data.actions,
     });
 
-    if (error) return { ok: false, message: dbErrorMessage(error.message) };
-    return { ok: true, id: id as string };
+    if (error) return invalid(dbErrorMessage(error.message));
+    return { ok: true, id: id };
   });
 
 export const deleteRole = createServerFn({ method: "POST" })
   .validator(deleteRoleSchema)
   .handler(async ({ data }): Promise<Result> => {
     const caller = await requireActionServer("roles.manage");
-    if (!caller) return { ok: false, message: "Sem permissões para gerenciar perfis." };
+    if (!caller) return invalid("Sem permissões para gerenciar perfis.");
 
     const { data: deleted, error } = await caller.supabase
       .from("roles")
@@ -90,7 +90,7 @@ export const deleteRole = createServerFn({ method: "POST" })
       .eq("id", data.id)
       .select("id");
 
-    if (error) return { ok: false, message: dbErrorMessage(error.message) };
+    if (error) return invalid(dbErrorMessage(error.message));
     if (!deleted?.length) return notFound("Perfil não encontrado.");
     return { ok: true };
   });

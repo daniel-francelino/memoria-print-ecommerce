@@ -70,15 +70,15 @@ export const listOrderArt = createServerFn({ method: "POST" })
         const display = document ? null : (own(file.display_key) ?? own(file.storage_key));
         return [
           {
-            id: row["id"] as string,
-            itemId: row["item_id"] as string,
-            number: row["number"] as number,
+            id: row["id"],
+            itemId: row["item_id"],
+            number: row["number"],
             state: row["state"] as ArtState,
-            createdAt: row["created_at"] as string,
-            decidedAt: row["decided_at"] as string | null,
-            decidedBy: row["decided_by_name"] as string | null,
+            createdAt: row["created_at"],
+            decidedAt: row["decided_at"],
+            decidedBy: row["decided_by_name"],
             source: row["source"] as StaffArtVersion["source"],
-            message: row["decision_message"] as string | null,
+            message: row["decision_message"],
             mime: file.mime,
             fileName: file.original_name,
             thumbUrl: document ? null : (own(file.thumb_key) ?? display),

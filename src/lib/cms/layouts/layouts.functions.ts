@@ -1,12 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
-import { notFound, denied, fail, type Result } from "@/lib/shared/server-utils";
+import { invalid, notFound, denied, fail, type Result } from "@/lib/shared/server-utils";
 
 import { blockSchema, componentDef, emptyBlock } from "@/lib/shared/content/blocks";
 import { loadStructure } from "@/lib/cms/pages/pages.functions";
 import { createLayoutSchema, layoutIdSchema, saveLayoutSchema } from "@/lib/shared/content/schemas";
 import type { SiteLayout } from "@/lib/shared/content/types";
+import type { Json } from "@/lib/shared/supabase/types";
 
 export const listSiteLayouts = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ layouts: SiteLayout[] }>> => {
@@ -37,16 +38,16 @@ export const createSiteLayout = createServerFn({ method: "POST" })
     if (!caller) return denied;
     const def = componentDef(data.component);
     if (!def || def.region !== data.region) {
-      return { ok: false, message: "Este componente não serve para esse lugar." };
+      return invalid("Este componente não serve para esse lugar.");
     }
     const { data: id, error } = await caller.supabase.rpc("site_create_layout", {
       p_region: data.region,
       p_component: data.component,
       p_name: data.name,
-      p_content: emptyBlock(data.component),
+      p_content: emptyBlock(data.component) as Json,
     });
     if (error) return fail(error, "Não foi possível criar o layout.");
-    return { ok: true, id: id as string };
+    return { ok: true, id: id };
   });
 
 /** Saves a layout after checking its content against the fields of its component. */
@@ -64,11 +65,11 @@ export const saveSiteLayout = createServerFn({ method: "POST" })
     if (readError) return fail(readError, "Não foi possível salvar o layout.");
     if (!layout) return notFound("Layout não encontrado.");
 
-    const component = layout["component"] as string;
+    const component = layout["component"];
     const def = componentDef(component);
     const parsed = blockSchema(component)?.safeParse(data.content);
     if (!def || !parsed?.success) {
-      return { ok: false, message: "O conteúdo do layout não é válido. Reveja os campos." };
+      return invalid("O conteúdo do layout não é válido. Reveja os campos.");
     }
     const { data: version, error } = await caller.supabase.rpc("site_save_layout", {
       p_layout: data.layoutId,

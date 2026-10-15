@@ -91,7 +91,7 @@ export function LinkPicker({
           id={`${id}-newtab`}
           checked={Boolean(value.newTab)}
           disabled={off}
-          onCheckedChange={(checked) => onChange({ ...value, newTab: checked === true } as Link)}
+          onCheckedChange={(checked) => onChange({ ...value, newTab: checked === true })}
         />
         <Label htmlFor={`${id}-newtab`} className="font-normal">
           Abrir noutra aba
@@ -209,7 +209,7 @@ export function LinkPicker({
           maxLength={300}
           value={value.message}
           onChange={(lang, text) =>
-            onChange({ ...value, message: { ...value.message, [lang]: text } as Translatable })
+            onChange({ ...value, message: { ...value.message, [lang]: text } })
           }
           activeLanguages={activeLanguages}
           errors={error ? { pt: error } : {}}
@@ -226,7 +226,7 @@ export function LinkPicker({
           onChange={(lang, text) =>
             onChange({
               ...value,
-              subject: { ...(value.subject ?? emptyTranslatable()), [lang]: text } as Translatable,
+              subject: { ...(value.subject ?? emptyTranslatable()), [lang]: text },
             })
           }
           activeLanguages={activeLanguages}

@@ -311,7 +311,7 @@ function DecisionForm({
     }
     setErrors({
       form: answer
-        ? portalArtFailure[answer.state as keyof typeof portalArtFailure]
+        ? portalArtFailure[answer.state]
         : "Não foi possível enviar. Verifique sua conexão e tente de novo.",
     });
     // The page may be behind: refresh it so it shows what really happened.

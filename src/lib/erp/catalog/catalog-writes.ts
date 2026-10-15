@@ -1,7 +1,7 @@
 import type { z } from "zod";
 
 import type { requireActionServer } from "@/lib/shared/auth/server-guards";
-import { notFound, fail, type Result } from "@/lib/shared/server-utils";
+import { invalid, notFound, fail, type Result } from "@/lib/shared/server-utils";
 
 import type {
   saveVariantSchema,
@@ -11,6 +11,7 @@ import type {
   updateProductSchema,
 } from "./schemas";
 import { Supply } from "@/lib/erp/catalog/types";
+import type { TablesInsert } from "@/lib/shared/supabase/types";
 
 /**
  * The database writes behind the "save" server functions. They take an already authorised
@@ -168,7 +169,7 @@ export async function applyCategoryStructure(
   }
 
   // Options: same idea, across every attribute.
-  const newOptions: Record<string, unknown>[] = [];
+  const newOptions: TablesInsert<"product_attribute_options">[] = [];
   for (const [index, attribute] of attributes.entries()) {
     const attributeId = attribute.id ?? createdIds.get(index);
     if (!attributeId) continue;
@@ -246,7 +247,7 @@ export async function assignProductRows(
   ).select("id");
 
   if (error) return fail(error);
-  if (!rows?.length) return { ok: false, message: "Nenhum produto foi alterado." };
+  if (!rows?.length) return invalid("Nenhum produto foi alterado.");
   return { ok: true };
 }
 
@@ -324,7 +325,7 @@ export async function saveVariantRow(
     p_expected_version: data.version ?? null,
   });
   if (error) return fail(error);
-  return { ok: true, id: id as string };
+  return { ok: true, id: id };
 }
 
 export async function deleteVariantRows(caller: Caller, ids: string[]): Promise<Result> {

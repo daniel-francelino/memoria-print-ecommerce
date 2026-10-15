@@ -23,6 +23,8 @@ import {
   type PortalReferenceLink,
   type PortalReferencesResult,
 } from "./portal-references-types";
+import type { RpcName } from "@/lib/shared/supabase/types";
+import { invalid } from "@/lib/shared/server-utils";
 
 /**
  * What the customer can do with the references of the order from the tracking page. No session: the
@@ -34,12 +36,12 @@ const id = z.string().uuid();
 const token = z.string().min(16).max(128);
 const SIGNED_SECONDS = 300;
 
-const callPublic = async <T>(name: string, args: Record<string, unknown>) => {
+const callPublic = async <T>(name: RpcName, args: Record<string, unknown>) => {
   // The grant of this browser goes with the request, so the database knows the password was typed.
   const linkToken = args["p_token"];
   const client =
     typeof linkToken === "string" ? getPortalClient(linkToken) : getSupabaseAnonClient();
-  const { data, error } = await client.rpc(name, args);
+  const { data, error } = await client.rpc(name, args as never);
   if (error) {
     console.error(`[portal-references] ${name} failed:`, error.message);
     return null;
@@ -145,31 +147,25 @@ export const createPortalUploads = createServerFn({ method: "POST" })
   .validator(createSchema)
   .handler(async ({ data }): Promise<PortalUploadResult> => {
     const storage = mediaPublicStorage();
-    if (!storage) return { ok: false, message: "O envio de arquivos não está disponível agora." };
+    if (!storage) return invalid("O envio de arquivos não está disponível agora.");
 
     const context = await callPublic<Context>("portal_upload_context", { p_token: data.token });
     if (!context || context.state === "unavailable") {
-      return { ok: false, message: "Este link não está mais disponível." };
+      return invalid("Este link não está mais disponível.");
     }
     if (context.state === "closed" || !context.orderId) {
-      return {
-        ok: false,
-        message:
-          "Já começamos a produzir, então não dá mais para mudar as referências por aqui. Fale com a gente.",
-      };
+      return invalid(
+        "Já começamos a produzir, então não dá mais para mudar as referências por aqui. Fale com a gente.",
+      );
     }
     const remaining = context.remaining ?? 0;
     if (remaining < 1) {
-      return {
-        ok: false,
-        message: "Já temos 5 arquivos. Para mandar mais, adicione um link com todos.",
-      };
+      return invalid("Já temos 5 arquivos. Para mandar mais, adicione um link com todos.");
     }
     if (data.files.length > remaining) {
-      return {
-        ok: false,
-        message: `Só cabem mais ${remaining} arquivo${remaining === 1 ? "" : "s"}. Para mandar mais, adicione um link com todos.`,
-      };
+      return invalid(
+        `Só cabem mais ${remaining} arquivo${remaining === 1 ? "" : "s"}. Para mandar mais, adicione um link com todos.`,
+      );
     }
 
     const tickets: UploadTicket[] = [];
@@ -190,13 +186,11 @@ export const createPortalUploads = createServerFn({ method: "POST" })
         p_name: file.name,
       });
       if (!opened || opened.state !== "ok" || !opened.sessionId) {
-        return {
-          ok: false,
-          message:
-            opened?.state === "rate_limited"
-              ? "Muitos envios em pouco tempo. Tente de novo em alguns minutos."
-              : "Não foi possível preparar o envio.",
-        };
+        return invalid(
+          opened?.state === "rate_limited"
+            ? "Muitos envios em pouco tempo. Tente de novo em alguns minutos."
+            : "Não foi possível preparar o envio.",
+        );
       }
 
       const signed = {} as UploadTicket["uploads"];
@@ -206,7 +200,7 @@ export const createPortalUploads = createServerFn({ method: "POST" })
           keys[kind],
           kind === "original" ? file.mime : undefined,
         );
-        if (!target) return { ok: false, message: "Não foi possível preparar o envio." };
+        if (!target) return invalid("Não foi possível preparar o envio.");
         signed[kind] = target;
       }
       tickets.push({ sessionId: opened.sessionId, uploads: signed });
@@ -403,7 +397,7 @@ export const cancelPortalUpload = createServerFn({ method: "POST" })
 
 // Taking back and links -------------------------------------------------------------
 
-const answer = async (name: string, args: Record<string, unknown>) =>
+const answer = async (name: RpcName, args: Record<string, unknown>) =>
   (await callPublic<PortalReferenceAnswer>(name, args)) ?? { state: "unavailable" as const };
 
 export const removePortalReference = createServerFn({ method: "POST" })

@@ -44,6 +44,67 @@ const boundary = (space, forbidden) => ({
   },
 });
 
+/**
+ * Design system (docs/design-system.md): colours come from the tokens of `styles.css`, never from
+ * a hex value or from the default palette of Tailwind (nor pure black or white).
+ */
+const colourSelectors = [
+  ["Literal", "value"],
+  ["TemplateElement", "value.raw"],
+].flatMap(([node, prop]) => [
+  {
+    selector: `${node}[${prop}=/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/]`,
+    message: "Use a colour token from styles.css instead of a hex value.",
+  },
+  {
+    selector: String.raw`${node}[${prop}=/-\[#[0-9a-fA-F]{3,8}\]/]`,
+    message: "Use a colour token from styles.css instead of an arbitrary hex value.",
+  },
+  {
+    selector: String.raw`${node}[${prop}=/\b(?:bg|text|border|ring|fill|stroke|from|to|via|outline|divide|decoration)-(?:white|black|(?:red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone)-[0-9]{2,3})\b/]`,
+    message:
+      "Use the palette of the brand (areia, tinta, terracota…) or a semantic token, not pure black/white or the default Tailwind palette.",
+  },
+]);
+
+/**
+ * Types (docs/auditoria-tipagem-contratos.md): `x as unknown as T` silences the compiler instead
+ * of checking the value. New code validates with zod (`parseOutput`) or types the source. The
+ * files below still have some; the list can only shrink.
+ */
+const asUnknownAs = {
+  selector: 'TSAsExpression > TSAsExpression.expression[typeAnnotation.type="TSUnknownKeyword"]',
+  message:
+    "Do not cast through `unknown`: type the source or validate the value with zod (parseOutput).",
+};
+const legacyAsUnknownAs = [
+  "src/components/erp/catalog/category-attributes-field.tsx",
+  "src/components/pdv/sell/pos-scanner.tsx",
+  "src/components/site/render/blocks.tsx",
+  "src/lib/cms/publishing/render.functions.ts",
+  "src/lib/erp/catalog/catalog-writes.ts",
+  "src/lib/erp/catalog/categories.functions.ts",
+  "src/lib/erp/catalog/collections.functions.ts",
+  "src/lib/erp/catalog/media-links.functions.ts",
+  "src/lib/erp/catalog/variants.functions.ts",
+  "src/lib/erp/costs/costs.functions.ts",
+  "src/lib/erp/fairs/fairs.functions.ts",
+  "src/lib/erp/orders/art.functions.ts",
+  "src/lib/erp/orders/chat.functions.ts",
+  "src/lib/erp/orders/order-library.functions.ts",
+  "src/lib/erp/orders/order-pdf.ts",
+  "src/lib/erp/sales/sales.functions.ts",
+  "src/lib/shared/content/blocks.ts",
+  "src/lib/shared/content/richtext.ts",
+  "src/lib/shared/supabase/types.ts",
+];
+const legacyTsx = legacyAsUnknownAs.filter((file) => file.endsWith(".tsx"));
+const legacyTs = legacyAsUnknownAs.filter((file) => file.endsWith(".ts"));
+const colourExempt = [
+  "src/components/shared/ui/color-field.tsx",
+  "src/components/shared/ui/chart.tsx",
+];
+
 export default tseslint.config(
   { ignores: ["dist", ".output", ".vinxi"] },
   {
@@ -78,34 +139,24 @@ export default tseslint.config(
       "@typescript-eslint/consistent-type-imports": ["error", { fixStyle: "inline-type-imports" }],
     },
   },
-  // Design system (docs/design-system.md): colours come from the tokens of `styles.css`, never
-  // from a hex value or from the default palette of Tailwind (nor pure black or white).
+  // Colours (design system) and `as unknown as` (types), see the constants above.
   {
     files: ["src/**/*.tsx"],
-    ignores: ["src/components/shared/ui/color-field.tsx", "src/components/shared/ui/chart.tsx"],
-    rules: {
-      "no-restricted-syntax": [
-        "error",
-        ...[
-          ["Literal", "value"],
-          ["TemplateElement", "value.raw"],
-        ].flatMap(([node, prop]) => [
-          {
-            selector: `${node}[${prop}=/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/]`,
-            message: "Use a colour token from styles.css instead of a hex value.",
-          },
-          {
-            selector: String.raw`${node}[${prop}=/-\[#[0-9a-fA-F]{3,8}\]/]`,
-            message: "Use a colour token from styles.css instead of an arbitrary hex value.",
-          },
-          {
-            selector: String.raw`${node}[${prop}=/\b(?:bg|text|border|ring|fill|stroke|from|to|via|outline|divide|decoration)-(?:white|black|(?:red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone)-[0-9]{2,3})\b/]`,
-            message:
-              "Use the palette of the brand (areia, tinta, terracota…) or a semantic token, not pure black/white or the default Tailwind palette.",
-          },
-        ]),
-      ],
-    },
+    ignores: [...colourExempt, ...legacyTsx],
+    rules: { "no-restricted-syntax": ["error", ...colourSelectors, asUnknownAs] },
+  },
+  {
+    files: legacyTsx,
+    rules: { "no-restricted-syntax": ["error", ...colourSelectors] },
+  },
+  {
+    files: colourExempt,
+    rules: { "no-restricted-syntax": ["error", asUnknownAs] },
+  },
+  {
+    files: ["src/**/*.ts"],
+    ignores: [...legacyTs, "src/routeTree.gen.ts"],
+    rules: { "no-restricted-syntax": ["error", asUnknownAs] },
   },
   // Boundaries between the spaces. The point of sale builds on the ERP (one way only).
   boundary("erp", ["pdv", "cms", "site"]),

@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
-import { notFound, denied, fail, type Result } from "@/lib/shared/server-utils";
+import { invalid, notFound, denied, fail, type Result } from "@/lib/shared/server-utils";
 
 import { loadStructure } from "@/lib/cms/pages/pages.functions";
 import { createMenuSchema, deleteMenuSchema, saveMenuSchema } from "@/lib/shared/content/schemas";
@@ -40,7 +40,7 @@ export const createSiteMenu = createServerFn({ method: "POST" })
       p_name: data.name,
     });
     if (error) return fail(error, "Não foi possível criar o menu.");
-    return { ok: true, id: id as string };
+    return { ok: true, id: id };
   });
 
 /** Saves the name and replaces all the items of a menu (the editor sends the whole tree). */
@@ -53,12 +53,12 @@ export const saveSiteMenu = createServerFn({ method: "POST" })
     // A link nested more than two levels deep, or under an item that is not in the list, is refused.
     const ids = new Set(data.items.map((item) => item.id));
     if (ids.size !== data.items.length) {
-      return { ok: false, message: "Há links repetidos no menu." };
+      return invalid("Há links repetidos no menu.");
     }
     const parentOf = new Map(data.items.map((item) => [item.id, item.parentId]));
     for (const item of data.items) {
       if (item.parentId && (!ids.has(item.parentId) || parentOf.get(item.parentId))) {
-        return { ok: false, message: "Um menu só pode ter dois níveis de links." };
+        return invalid("Um menu só pode ter dois níveis de links.");
       }
     }
 

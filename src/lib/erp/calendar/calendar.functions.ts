@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
-import { notFound, denied, fail, type Result } from "@/lib/shared/server-utils";
+import { notFound, denied, fail, parseOutput, type Result } from "@/lib/shared/server-utils";
 
 import type { CalendarEntry, CalendarEvent, CalendarPeriod, EventKind } from "./types";
 import { EventStatus } from "./types";
@@ -92,17 +92,23 @@ export const getCalendarEvents = createServerFn({ method: "GET" })
       p_to: data.to,
     });
     if (error) return fail(error, "Não foi possível carregar o calendário.");
-    const body = raw as {
-      items: Record<string, unknown>[];
-      total: number;
-      truncated: boolean;
-      generated_at: string;
-    };
+    const parsed = parseOutput(
+      z.object({
+        items: z.array(z.record(z.unknown())).default([]),
+        total: z.coerce.number().default(0),
+        truncated: z.boolean().nullish(),
+        generated_at: z.string(),
+      }),
+      raw,
+      "Não foi possível carregar o calendário.",
+    );
+    if (!parsed.ok) return parsed;
+    const body = parsed.value;
     return {
       ok: true,
       period: {
-        events: (body.items ?? []).map(toEvent),
-        total: Number(body.total ?? 0),
+        events: body.items.map(toEvent),
+        total: body.total,
         truncated: Boolean(body.truncated),
         generatedAt: body.generated_at,
       },
@@ -127,15 +133,15 @@ export const getCalendarEntry = createServerFn({ method: "GET" })
     return {
       ok: true,
       entry: {
-        id: row.id as string,
-        title: row.title as string,
-        description: (row.description as string | null) ?? null,
-        startsOn: row.starts_on as string,
-        endsOn: (row.ends_on as string | null) ?? null,
-        startTime: (row.start_time as string | null)?.slice(0, 5) ?? null,
-        endTime: (row.end_time as string | null)?.slice(0, 5) ?? null,
+        id: row.id,
+        title: row.title,
+        description: row.description ?? null,
+        startsOn: row.starts_on,
+        endsOn: row.ends_on ?? null,
+        startTime: row.start_time?.slice(0, 5) ?? null,
+        endTime: row.end_time?.slice(0, 5) ?? null,
         visibility: row.visibility as "personal" | "team",
-        assigneeId: (row.assignee_id as string | null) ?? null,
+        assigneeId: row.assignee_id ?? null,
         remindDays: row.remind_days === null ? null : Number(row.remind_days),
       },
     };
@@ -160,7 +166,7 @@ export const saveCalendarEntry = createServerFn({ method: "POST" })
       p_remind_days: entry.remindDays,
     });
     if (error) return fail(error, "Não foi possível salvar o compromisso.");
-    return { ok: true, id: saved as string };
+    return { ok: true, id: saved };
   });
 
 export const setCalendarEntryStatus = createServerFn({ method: "POST" })

@@ -84,8 +84,8 @@ export const getProductGallery = createServerFn({ method: "GET" })
             assetId: version.asset_id,
             title: one(version.media_assets)?.title ?? "",
             role: row.role as "primary" | "gallery",
-            alt: (row.alt_text as string | null) ?? "",
-            caption: (row.caption as string | null) ?? "",
+            alt: row.alt_text ?? "",
+            caption: row.caption ?? "",
             width: version.width,
             height: version.height,
             thumbUrl: thumb(version, urls),
@@ -132,7 +132,7 @@ export const getProductThumbs = createServerFn({ method: "GET" })
     rows.forEach((row, index) => {
       const version = versions[index];
       const url = version ? thumb(version, urls) : null;
-      if (url) thumbs[row.product_id as string] = url;
+      if (url) thumbs[row.product_id] = url;
     });
     return { ok: true, thumbs };
   });
@@ -162,7 +162,7 @@ export const getCollectionCover = createServerFn({ method: "GET" })
         versionId: version.id,
         assetId: version.asset_id,
         title: one(version.media_assets)?.title ?? "",
-        alt: (row.alt_text as string | null) ?? "",
+        alt: row.alt_text ?? "",
         thumbUrl: thumb(version, urls),
         displayUrl: display(version, urls),
       },
@@ -210,7 +210,7 @@ export const getCollectionThumbs = createServerFn({ method: "GET" })
     rows.forEach((row, index) => {
       const version = versions[index];
       const url = version ? thumb(version, urls) : null;
-      if (url) thumbs[row.collection_id as string] = url;
+      if (url) thumbs[row.collection_id] = url;
     });
     return { ok: true, thumbs };
   });
@@ -243,7 +243,7 @@ export const getVariantImage = createServerFn({ method: "GET" })
         ? await caller.supabase
             .from("product_images")
             .select(`alt_text, ${VERSION}`)
-            .eq("product_id", variant.product_id as string)
+            .eq("product_id", variant.product_id)
             .eq("role", "primary")
             .maybeSingle()
         : { data: null };
@@ -310,19 +310,19 @@ export const getVariantThumbs = createServerFn({ method: "GET" })
     ]);
     if (own.error) return fail(own.error);
 
-    const productIds = [...new Set((variants.data ?? []).map((row) => row.product_id as string))];
+    const productIds = [...new Set((variants.data ?? []).map((row) => row.product_id))];
     const mains = productIds.length
       ? await caller.supabase
           .from("product_images")
           .select(`product_id, ${VERSION}`)
           .eq("role", "primary")
           .in("product_id", productIds)
-      : { data: [] as Record<string, unknown>[] };
+      : { data: [] };
 
     const ownVersions = own.data.map((row) =>
       one(row.media_versions as unknown as RawVersion | RawVersion[]),
     );
-    const mainRows = (mains.data ?? []) as Record<string, unknown>[];
+    const mainRows = mains.data ?? [];
     const mainVersions = mainRows.map((row) =>
       one(row["media_versions"] as RawVersion | RawVersion[]),
     );
@@ -338,18 +338,18 @@ export const getVariantThumbs = createServerFn({ method: "GET" })
     mainRows.forEach((row, index) => {
       const version = mainVersions[index];
       const url = version ? thumb(version, urls) : null;
-      if (url) mainByProduct.set(row["product_id"] as string, url);
+      if (url) mainByProduct.set(row["product_id"], url);
     });
 
     const thumbs: Record<string, string> = {};
     for (const variant of variants.data ?? []) {
-      const fallback = mainByProduct.get(variant.product_id as string);
-      if (fallback) thumbs[variant.id as string] = fallback;
+      const fallback = mainByProduct.get(variant.product_id);
+      if (fallback) thumbs[variant.id] = fallback;
     }
     own.data.forEach((row, index) => {
       const version = ownVersions[index];
       const url = version ? thumb(version, urls) : null;
-      if (url) thumbs[row.variant_id as string] = url;
+      if (url) thumbs[row.variant_id] = url;
     });
     return { ok: true, thumbs };
   });

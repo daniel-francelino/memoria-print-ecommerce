@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
-import { notFound, denied, fail, type Result } from "@/lib/shared/server-utils";
+import { invalid, notFound, denied, fail, type Result } from "@/lib/shared/server-utils";
 
 import { MAX_ZIP_BYTES, MAX_ZIP_FILES, formatBytes } from "./limits";
 import { signUrls } from "./signing";
@@ -72,7 +72,7 @@ export const prepareDownload = createServerFn({ method: "POST" })
           .in("id", data.assetIds)
           .neq("status", "deleting");
         if (error) return fail(error, "Não foi possível preparar a descarga.");
-        assets = (rows ?? []) as unknown as AssetRow[];
+        assets = rows ?? [];
       } else if (data.folderId) {
         const { data: folders, error } = await caller.supabase
           .from("media_folders")
@@ -103,7 +103,7 @@ export const prepareDownload = createServerFn({ method: "POST" })
           .eq("status", "active")
           .limit(MAX_ZIP_FILES + 1);
         if (assetError) return fail(assetError, "Não foi possível preparar a descarga.");
-        assets = (rows ?? []) as unknown as AssetRow[];
+        assets = rows ?? [];
         for (const asset of assets) folderOf.set(asset.id, paths.get(asset.folder_id ?? "") ?? "");
       } else if (data.virtualFolderId) {
         const { data: folder } = await caller.supabase
@@ -112,7 +112,7 @@ export const prepareDownload = createServerFn({ method: "POST" })
           .eq("id", data.virtualFolderId)
           .maybeSingle();
         if (!folder) return notFound("Pasta virtual não encontrada.");
-        label = folder.name as string;
+        label = folder.name;
 
         const { data: items, error } = await caller.supabase
           .from("media_virtual_folder_items")
@@ -121,7 +121,7 @@ export const prepareDownload = createServerFn({ method: "POST" })
           .limit(MAX_ZIP_FILES + 1);
         if (error) return fail(error, "Não foi possível preparar a descarga.");
 
-        const ids = (items ?? []).map((item) => item.asset_id as string);
+        const ids = (items ?? []).map((item) => item.asset_id);
         if (ids.length > 0) {
           const { data: rows, error: assetError } = await caller.supabase
             .from("media_assets")
@@ -129,7 +129,7 @@ export const prepareDownload = createServerFn({ method: "POST" })
             .in("id", ids)
             .eq("status", "active");
           if (assetError) return fail(assetError, "Não foi possível preparar a descarga.");
-          assets = (rows ?? []) as unknown as AssetRow[];
+          assets = rows ?? [];
         }
       }
 
@@ -140,19 +140,17 @@ export const prepareDownload = createServerFn({ method: "POST" })
         return newest ? [{ asset, version: newest }] : [];
       });
 
-      if (files.length === 0) return { ok: false, message: "Não há arquivos para baixar." };
+      if (files.length === 0) return invalid("Não há arquivos para baixar.");
       if (files.length > MAX_ZIP_FILES) {
-        return {
-          ok: false,
-          message: `Há arquivos a mais para um só download (máximo ${MAX_ZIP_FILES}). Baixe por partes.`,
-        };
+        return invalid(
+          `Há arquivos a mais para um só download (máximo ${MAX_ZIP_FILES}). Baixe por partes.`,
+        );
       }
       const totalBytes = files.reduce((sum, file) => sum + Number(file.version.size_bytes), 0);
       if (totalBytes > MAX_ZIP_BYTES) {
-        return {
-          ok: false,
-          message: `O total (${formatBytes(totalBytes)}) excede o limite de ${formatBytes(MAX_ZIP_BYTES)}. Baixe por partes.`,
-        };
+        return invalid(
+          `O total (${formatBytes(totalBytes)}) excede o limite de ${formatBytes(MAX_ZIP_BYTES)}. Baixe por partes.`,
+        );
       }
 
       const urls = await signUrls(
@@ -178,7 +176,7 @@ export const prepareDownload = createServerFn({ method: "POST" })
         });
       }
       if (entries.length === 0) {
-        return { ok: false, message: "Não foi possível obter os arquivos do armazenamento." };
+        return invalid("Não foi possível obter os arquivos do armazenamento.");
       }
 
       return { ok: true, zipName: zipNameOf(label), entries, totalBytes };

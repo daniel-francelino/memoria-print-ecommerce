@@ -501,7 +501,7 @@ function AnnouncementForm({
   const form = useSettingForm(record);
   const disabled = !canEdit || form.busy;
   const setText = (lang: Language, text: string) =>
-    form.update({ text: { ...form.value.text, [lang]: text } as Translatable });
+    form.update({ text: { ...form.value.text, [lang]: text } });
 
   return (
     <SettingFormCard

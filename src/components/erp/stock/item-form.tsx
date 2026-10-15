@@ -26,6 +26,7 @@ import {
   stockUnitLabels,
   type StockItem,
 } from "@/lib/erp/stock/types";
+import { invalid } from "@/lib/shared/server-utils";
 
 const parseDecimal = (text: string) => {
   const cleaned = text.trim().replace(",", ".");
@@ -127,8 +128,7 @@ export function StockItemForm({
             itemId: item.id,
             costCents: costCents ?? null,
           });
-          if (!parsedCost.success)
-            return { ok: false as const, message: "Custo de referência inválido." };
+          if (!parsedCost.success) return invalid("Custo de referência inválido.");
           return setStockItemCost({ data: parsedCost.data });
         },
         async () => {

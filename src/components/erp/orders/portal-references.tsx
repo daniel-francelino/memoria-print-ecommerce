@@ -476,7 +476,7 @@ function LinkForm({
     }
     setErrors({
       form: result
-        ? portalReferenceFailure[result.state as keyof typeof portalReferenceFailure]
+        ? portalReferenceFailure[result.state]
         : "Não foi possível enviar. Verifique sua conexão e tente de novo.",
     });
   }

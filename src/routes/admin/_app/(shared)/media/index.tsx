@@ -25,7 +25,10 @@ import { PaginationBar } from "@/components/shared/admin/pagination-bar";
 import { EmptyState } from "@/components/shared/admin/empty-state";
 import { AddToVirtualFolderDialog } from "@/components/shared/media/add-to-virtual-folder-dialog";
 import { CollectBar } from "@/components/shared/media/collect-bar";
-import { FolderNameDialog, type FolderDialogState } from "@/components/shared/media/folder-name-dialog";
+import {
+  FolderNameDialog,
+  type FolderDialogState,
+} from "@/components/shared/media/folder-name-dialog";
 import { MediaAssetCard } from "@/components/shared/media/media-asset-card";
 import { MediaAssetMenu } from "@/components/shared/media/media-asset-menu";
 import { MediaPreviewDialog } from "@/components/shared/media/media-preview-dialog";
@@ -79,6 +82,7 @@ import type { MediaFolder, MediaItem } from "@/lib/shared/media/types";
 import { MediaStatus } from "@/lib/shared/media/types";
 import { ShareKind } from "@/lib/shared/media/sharing-types";
 import { ALL } from "@/lib/shared/enums";
+import { invalid } from "@/lib/shared/server-utils";
 
 const idOf = (value: unknown) =>
   typeof value === "string" && /^[0-9a-f-]{36}$/i.test(value) ? value : undefined;
@@ -694,11 +698,9 @@ function MediaPage() {
               selection.setSelected((current) => current.filter((id) => !removed.includes(id)));
               return removed.length > 0
                 ? { ok: true as const, removed: removed.length, blocked }
-                : {
-                    ok: false as const,
-                    message:
-                      "Não foi possível excluir: os arquivos estão sendo usados ou ocorreu um erro.",
-                  };
+                : invalid(
+                    "Não foi possível excluir: os arquivos estão sendo usados ou ocorreu um erro.",
+                  );
             },
             {
               success: (result) =>
