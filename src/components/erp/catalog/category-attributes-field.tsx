@@ -70,7 +70,7 @@ export function CategoryAttributesField({
     <section aria-labelledby="attributes-title" className="space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 id="attributes-title" className="flex items-center gap-2 font-display text-xl text-foreground">
+          <h2 id="attributes-title" className="flex items-center gap-2 heading-card text-foreground">
 <SlidersHorizontal className="size-5 text-muted-foreground" aria-hidden="true" />
 Atributos e opções
 </h2>

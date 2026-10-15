@@ -10,24 +10,25 @@ import {
 
 import { Badge } from "@/components/shared/ui/badge";
 import { purchaseStateLabels, PurchaseState } from "@/lib/erp/purchases/types";
+import { StatusBadge, type StatusTone } from "@/components/shared/admin/status-badge";
 
-const styles: Record<PurchaseState, { icon: LucideIcon; className: string }> = {
+const styles: Record<PurchaseState, { icon: LucideIcon; tone: StatusTone }> = {
   [PurchaseState.Draft]: {
     icon: PencilLine,
-    className: "border-border bg-muted text-muted-foreground",
+    tone: "neutral",
   },
-  [PurchaseState.Ordered]: { icon: Truck, className: "border-azul/40 bg-azul/10 text-azul" },
+  [PurchaseState.Ordered]: { icon: Truck, tone: "info" },
   [PurchaseState.Partial]: {
     icon: PackageCheck,
-    className: "border-amarelo/50 bg-amarelo/10 text-foreground",
+    tone: "warning",
   },
   [PurchaseState.Received]: {
     icon: CircleCheck,
-    className: "border-cacto/40 bg-cacto/10 text-cacto",
+    tone: "success",
   },
   [PurchaseState.Cancelled]: {
     icon: Ban,
-    className: "border-terracota/40 bg-terracota/10 text-terracota-escura",
+    tone: "negative",
   },
 };
 
@@ -39,13 +40,10 @@ export function PurchaseStatusBadge({
   state: PurchaseState;
   overdue?: boolean;
 }) {
-  const { icon: Icon, className } = styles[state];
+  const { icon: Icon, tone } = styles[state];
   return (
     <span className="inline-flex flex-wrap items-center gap-1.5">
-      <Badge variant="outline" className={`gap-1.5 ${className}`}>
-        <Icon className="size-3" aria-hidden="true" />
-        {purchaseStateLabels[state]}
-      </Badge>
+      <StatusBadge tone={tone} icon={Icon}>{purchaseStateLabels[state]}</StatusBadge>
       {overdue ? (
         <Badge
           variant="outline"

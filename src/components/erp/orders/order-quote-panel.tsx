@@ -71,7 +71,7 @@ export function OrderQuotePanel({ order }: { order: OrderDetail }) {
       aria-label="Orçamento"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+        <h2 className="flex items-center gap-2 heading-card text-foreground">
           <FileText className="size-5 text-muted-foreground" aria-hidden="true" />
           Orçamento
           {current ? (

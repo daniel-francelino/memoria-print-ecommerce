@@ -202,7 +202,7 @@ export function PosOrderDialog({
     <Dialog open={open} onOpenChange={(next) => !busy && !next && onClose()}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 font-display text-xl">
+          <DialogTitle className="flex items-center gap-2 heading-card">
             <ClipboardList className="size-5 text-muted-foreground" aria-hidden="true" />
             Criar encomenda
           </DialogTitle>

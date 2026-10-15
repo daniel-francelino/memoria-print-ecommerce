@@ -158,7 +158,7 @@ function VariantCard({
           <span
             className={cn(
               "text-xs",
-              none || low ? "font-medium text-terracota" : "text-muted-foreground",
+              none || low ? "font-medium text-terracota-escura" : "text-muted-foreground",
             )}
           >
             {madeToOrder
@@ -176,7 +176,7 @@ function VariantCard({
         </span>
       </span>
       {variant.sold > 0 ? (
-        <span className="absolute left-1.5 top-1.5 rounded-full bg-background/90 px-2 py-0.5 text-xs font-medium text-argila">
+        <span className="absolute left-1.5 top-1.5 rounded-full bg-background/90 px-2 py-0.5 text-xs font-medium text-foreground">
           {variant.sold} {variant.sold === 1 ? "vendido" : "vendidos"}
         </span>
       ) : null}
@@ -304,7 +304,7 @@ export function PosCatalog({
               Categorias
             </Button>
           ) : null}
-          <h2 className="min-w-0 truncate font-display text-xl text-foreground">{scope}</h2>
+          <h2 className="min-w-0 truncate heading-card text-foreground">{scope}</h2>
         </div>
       ) : null}
 

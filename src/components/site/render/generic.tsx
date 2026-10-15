@@ -13,6 +13,7 @@ import { cn } from "@/lib/shared/utils";
 
 import { useRender } from "./context";
 import { RichTextView } from "./rich-text";
+import { siteButtonClass } from "@/components/site/layout/site-button";
 
 type Localized = Record<string, unknown>;
 
@@ -646,7 +647,7 @@ export function CustomRequestForm({ t }: { t: Localized }) {
               <button
                 type="submit"
                 disabled={inPreview || state === "sending"}
-                className="inline-flex items-center gap-2 rounded-full bg-terracota px-6 py-3 text-sm font-semibold text-areia transition-colors hover:bg-terracota-escura disabled:cursor-not-allowed disabled:opacity-60"
+                className={siteButtonClass("md", "inline-flex items-center gap-2")}
               >
                 <Send className="size-4" aria-hidden />
                 {state === "sending" ? texts.sending : str(t["button"]) || texts.send}

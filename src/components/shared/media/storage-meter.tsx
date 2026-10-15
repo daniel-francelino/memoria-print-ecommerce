@@ -51,7 +51,7 @@ export function StorageMeter({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 font-display text-xl">
+          <DialogTitle className="flex items-center gap-2 heading-card">
             <HardDrive className="size-5 text-argila" aria-hidden="true" />
             Armazenamento
           </DialogTitle>
@@ -93,7 +93,7 @@ export function StorageMeter({
               <span className="text-foreground">
                 {usage.files === 1 ? "1 arquivo" : `${usage.files} arquivos`}
               </span>
-              {note ? <span className="text-argila">{note}</span> : null}
+              {note ? <span className="text-muted-foreground">{note}</span> : null}
             </div>
             {usage.reservedBytes > 0 ? (
               <p className="text-xs text-muted-foreground">

@@ -76,6 +76,35 @@ export default tseslint.config(
       "@typescript-eslint/no-unused-vars": "off",
     },
   },
+  // Design system (docs/design-system.md): colours come from the tokens of `styles.css`, never
+  // from a hex value or from the default palette of Tailwind (nor pure black or white).
+  {
+    files: ["src/**/*.tsx"],
+    ignores: ["src/components/shared/ui/color-field.tsx", "src/components/shared/ui/chart.tsx"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        ...[
+          ["Literal", "value"],
+          ["TemplateElement", "value.raw"],
+        ].flatMap(([node, prop]) => [
+          {
+            selector: `${node}[${prop}=/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/]`,
+            message: "Use a colour token from styles.css instead of a hex value.",
+          },
+          {
+            selector: String.raw`${node}[${prop}=/-\[#[0-9a-fA-F]{3,8}\]/]`,
+            message: "Use a colour token from styles.css instead of an arbitrary hex value.",
+          },
+          {
+            selector: `${node}[${prop}=/\b(?:bg|text|border|ring|fill|stroke|from|to|via|outline|divide|decoration)-(?:white|black|(?:red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone)-[0-9]{2,3})\b/]`,
+            message:
+              "Use the palette of the brand (areia, tinta, terracota…) or a semantic token, not pure black/white or the default Tailwind palette.",
+          },
+        ]),
+      ],
+    },
+  },
   // Boundaries between the spaces. The point of sale builds on the ERP (one way only).
   boundary("erp", ["pdv", "cms", "site"]),
   boundary("pdv", ["cms", "site"]),

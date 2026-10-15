@@ -68,7 +68,7 @@ export function ProductVariantsField({
     <section aria-labelledby="product-variants" className="space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 id="product-variants" className="flex items-center gap-2 font-display text-xl text-foreground">
+          <h2 id="product-variants" className="flex items-center gap-2 heading-card text-foreground">
 <Layers className="size-5 text-muted-foreground" aria-hidden="true" />
 Variações
 </h2>

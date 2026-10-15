@@ -110,7 +110,7 @@ export function SpaceSwitcher() {
                   {space.title}
                 </span>
                 {space.soon ? (
-                  <span className="text-[0.7rem] leading-none text-muted-foreground">Em breve</span>
+                  <span className="text-2xs leading-none text-muted-foreground">Em breve</span>
                 ) : null}
               </>
             );

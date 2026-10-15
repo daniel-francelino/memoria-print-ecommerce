@@ -14,52 +14,47 @@ import {
   ExpenseStatus,
   Settlement,
 } from "@/lib/erp/costs/types";
+import { StatusBadge, type StatusTone } from "@/components/shared/admin/status-badge";
 
-const statusStyles: Record<ExpenseStatus, { icon: LucideIcon; className: string }> = {
+const statusStyles: Record<ExpenseStatus, { icon: LucideIcon; tone: StatusTone }> = {
   [ExpenseStatus.Draft]: {
     icon: PencilLine,
-    className: "border-border bg-muted text-muted-foreground",
+    tone: "neutral",
   },
   [ExpenseStatus.Confirmed]: {
     icon: CircleCheck,
-    className: "border-cacto/40 bg-cacto/10 text-cacto",
+    tone: "success",
   },
   [ExpenseStatus.Voided]: {
     icon: Ban,
-    className: "border-terracota/40 bg-terracota/10 text-terracota-escura",
+    tone: "negative",
   },
 };
 
 /** The state of an expense: draft, confirmed or voided. */
 export function ExpenseStatusBadge({ status }: { status: ExpenseStatus }) {
-  const { icon: Icon, className } = statusStyles[status];
+  const { icon: Icon, tone } = statusStyles[status];
   return (
-    <Badge variant="outline" className={`gap-1.5 ${className}`}>
-      <Icon className="size-3" aria-hidden="true" />
-      {expenseStatusLabels[status]}
-    </Badge>
+    <StatusBadge tone={tone} icon={Icon}>{expenseStatusLabels[status]}</StatusBadge>
   );
 }
 
-const settlementStyles: Record<Settlement, { icon: LucideIcon; className: string }> = {
+const settlementStyles: Record<Settlement, { icon: LucideIcon; tone: StatusTone }> = {
   [Settlement.Unpaid]: {
     icon: CircleDashed,
-    className: "border-amarelo/50 bg-amarelo/10 text-foreground",
+    tone: "warning",
   },
   [Settlement.Partial]: {
     icon: CircleDollarSign,
-    className: "border-azul/40 bg-azul/10 text-azul",
+    tone: "info",
   },
-  [Settlement.Paid]: { icon: CircleCheck, className: "border-cacto/40 bg-cacto/10 text-cacto" },
+  [Settlement.Paid]: { icon: CircleCheck, tone: "success" },
 };
 
 /** Whether the supplier was paid: not yet, in part or in full. */
 export function SettlementBadge({ settlement }: { settlement: Settlement }) {
-  const { icon: Icon, className } = settlementStyles[settlement];
+  const { icon: Icon, tone } = settlementStyles[settlement];
   return (
-    <Badge variant="outline" className={`gap-1.5 ${className}`}>
-      <Icon className="size-3" aria-hidden="true" />
-      {settlementLabels[settlement]}
-    </Badge>
+    <StatusBadge tone={tone} icon={Icon}>{settlementLabels[settlement]}</StatusBadge>
   );
 }

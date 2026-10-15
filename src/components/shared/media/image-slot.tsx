@@ -84,7 +84,7 @@ export function ImageSlot({
         <div>
           <h2
             id={`slot-${title}`}
-            className="flex items-center gap-2 font-display text-xl text-foreground"
+            className="flex items-center gap-2 heading-card text-foreground"
           >
             <ImageIcon className="size-5 text-muted-foreground" aria-hidden="true" />
             {title}

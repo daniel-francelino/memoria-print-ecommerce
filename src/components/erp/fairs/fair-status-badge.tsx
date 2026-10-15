@@ -15,53 +15,48 @@ import {
 
 import { Badge } from "@/components/shared/ui/badge";
 import { fairKindLabels, fairStatusLabels, FairKind, FairStatus } from "@/lib/erp/fairs/types";
+import { StatusBadge, type StatusTone } from "@/components/shared/admin/status-badge";
 
-const statusStyles: Record<FairStatus, { icon: LucideIcon; className: string }> = {
+const statusStyles: Record<FairStatus, { icon: LucideIcon; tone: StatusTone }> = {
   [FairStatus.Evaluating]: {
     icon: Hourglass,
-    className: "border-amarelo/50 bg-amarelo/10 text-foreground",
+    tone: "warning",
   },
-  [FairStatus.Applied]: { icon: Send, className: "border-azul/40 bg-azul/10 text-azul" },
+  [FairStatus.Applied]: { icon: Send, tone: "info" },
   [FairStatus.Confirmed]: {
     icon: CircleCheck,
-    className: "border-cacto/40 bg-cacto/10 text-cacto",
+    tone: "success",
   },
-  [FairStatus.Held]: { icon: CalendarCheck, className: "border-border bg-muted text-foreground" },
+  [FairStatus.Held]: { icon: CalendarCheck, tone: "neutral" },
   [FairStatus.Cancelled]: {
     icon: Ban,
-    className: "border-terracota/40 bg-terracota/10 text-terracota-escura",
+    tone: "negative",
   },
   [FairStatus.Rejected]: {
     icon: CircleX,
-    className: "border-terracota/40 bg-terracota/10 text-terracota-escura",
+    tone: "negative",
   },
 };
 
 /** The state of a fair, with an icon and a colour that follow where it is in its life. */
 export function FairStatusBadge({ status }: { status: FairStatus }) {
-  const { icon: Icon, className } = statusStyles[status];
+  const { icon: Icon, tone } = statusStyles[status];
   return (
-    <Badge variant="outline" className={`gap-1.5 ${className}`}>
-      <Icon className="size-3" aria-hidden="true" />
-      {fairStatusLabels[status]}
-    </Badge>
+    <StatusBadge tone={tone} icon={Icon}>{fairStatusLabels[status]}</StatusBadge>
   );
 }
 
-const kindStyles: Record<FairKind, { icon: LucideIcon; className: string }> = {
-  [FairKind.Fair]: { icon: Tent, className: "border-argila/40 bg-argila/10 text-argila" },
-  [FairKind.Market]: { icon: Store, className: "border-azul/40 bg-azul/10 text-azul" },
-  [FairKind.Other]: { icon: Tag, className: "border-border bg-muted text-muted-foreground" },
+const kindStyles: Record<FairKind, { icon: LucideIcon; tone: StatusTone }> = {
+  [FairKind.Fair]: { icon: Tent, tone: "draft" },
+  [FairKind.Market]: { icon: Store, tone: "info" },
+  [FairKind.Other]: { icon: Tag, tone: "neutral" },
 };
 
 /** What kind of event it is: a fair, a market or something else. */
 export function FairKindBadge({ kind }: { kind: FairKind }) {
-  const { icon: Icon, className } = kindStyles[kind];
+  const { icon: Icon, tone } = kindStyles[kind];
   return (
-    <Badge variant="outline" className={`gap-1.5 ${className}`}>
-      <Icon className="size-3" aria-hidden="true" />
-      {fairKindLabels[kind]}
-    </Badge>
+    <StatusBadge tone={tone} icon={Icon}>{fairKindLabels[kind]}</StatusBadge>
   );
 }
 

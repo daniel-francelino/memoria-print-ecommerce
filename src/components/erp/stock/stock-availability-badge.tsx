@@ -10,25 +10,26 @@ import {
 
 import { Badge } from "@/components/shared/ui/badge";
 import { StockStatus, availabilityLabel, type StockItem } from "@/lib/erp/stock/types";
+import { StatusBadge, type StatusTone } from "@/components/shared/admin/status-badge";
 
 const availabilityStyle = (
   item: Pick<StockItem, "isEmpty" | "isLow" | "status" | "tracked" | "buyFlaggedAt">,
 ) => {
-  const style: { icon: LucideIcon; className: string } =
+  const style: { icon: LucideIcon; tone: StatusTone } =
     item.status === StockStatus.Inactive
-      ? { icon: CircleOff, className: "border-border bg-muted text-muted-foreground" }
+      ? { icon: CircleOff, tone: "neutral" }
       : !item.tracked
         ? item.buyFlaggedAt
-          ? { icon: ShoppingCart, className: "border-amarelo/50 bg-amarelo/10 text-foreground" }
-          : { icon: Eye, className: "border-border bg-muted text-muted-foreground" }
+          ? { icon: ShoppingCart, tone: "warning" }
+          : { icon: Eye, tone: "neutral" }
         : item.isEmpty
           ? {
               icon: PackageX,
-              className: "border-terracota/40 bg-terracota/10 text-terracota-escura",
+              tone: "negative",
             }
           : item.isLow
-            ? { icon: TriangleAlert, className: "border-amarelo/50 bg-amarelo/10 text-foreground" }
-            : { icon: CircleCheck, className: "border-cacto/40 bg-cacto/10 text-cacto" };
+            ? { icon: TriangleAlert, tone: "warning" }
+            : { icon: CircleCheck, tone: "success" };
   return style;
 };
 
@@ -38,11 +39,8 @@ export function StockAvailabilityBadge({
 }: {
   item: Pick<StockItem, "isEmpty" | "isLow" | "status" | "tracked" | "buyFlaggedAt">;
 }) {
-  const { icon: Icon, className } = availabilityStyle(item);
+  const { icon: Icon, tone } = availabilityStyle(item);
   return (
-    <Badge variant="outline" className={`gap-1.5 ${className}`}>
-      <Icon className="size-3" aria-hidden="true" />
-      {availabilityLabel(item)}
-    </Badge>
+    <StatusBadge tone={tone} icon={Icon}>{availabilityLabel(item)}</StatusBadge>
   );
 }

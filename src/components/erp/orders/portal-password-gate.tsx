@@ -61,7 +61,7 @@ export function PortalPasswordGate({
     >
       <div className="flex items-center gap-2">
         <LockKeyhole className="size-5 text-primary" aria-hidden="true" />
-        <h1 className="font-display text-2xl text-foreground">Acompanhe o seu pedido</h1>
+        <h1 className="heading-section text-foreground">Acompanhe o seu pedido</h1>
       </div>
       <p className="text-sm text-muted-foreground">
         Digite a senha que a Memoria Print enviou junto com o link. Ela protege a sua conversa e as

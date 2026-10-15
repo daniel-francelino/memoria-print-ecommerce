@@ -155,7 +155,7 @@ function SalesPage() {
       >
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 font-display text-xl">
+            <DialogTitle className="flex items-center gap-2 heading-card">
               <Receipt className="size-5 text-muted-foreground" aria-hidden="true" />
               {current?.number ?? "Venda"}
             </DialogTitle>
@@ -186,7 +186,7 @@ function SalesPage() {
                 ))}
               </ul>
               {sale.voidReason ? (
-                <p className="text-terracota">Anulada: {sale.voidReason}</p>
+                <p className="text-terracota-escura">Anulada: {sale.voidReason}</p>
               ) : null}
               {current.toRefundCents > 0 ? (
                 <p className="rounded-xl bg-areia-escura p-3">
@@ -312,7 +312,7 @@ function RefundDialog({
     <Dialog open={open} onOpenChange={(next) => !busy && !next && onClose()}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 font-display text-xl">
+          <DialogTitle className="flex items-center gap-2 heading-card">
             <Undo2 className="size-5 text-muted-foreground" aria-hidden="true" />
             Reembolsar {sale?.number}
           </DialogTitle>

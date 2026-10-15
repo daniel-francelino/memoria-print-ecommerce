@@ -11,6 +11,7 @@ import type { Language, Translatable } from "@/lib/shared/content/types";
 import { cn } from "@/lib/shared/utils";
 
 import { useRender } from "./context";
+import { siteButtonClass } from "@/components/site/layout/site-button";
 
 const text = (value: unknown, language: Language) => {
   const t = value as Translatable | undefined;
@@ -132,7 +133,7 @@ function HeaderStandard({ content }: { content: BlockContent }) {
             <MotionLink
               href={cta.href}
               {...linkProps(cta)}
-              className="hidden rounded-full bg-terracota px-5 py-2.5 text-sm font-semibold text-areia transition-colors hover:bg-terracota-escura sm:inline-block"
+              className={siteButtonClass("sm", "hidden sm:inline-block")}
             >
               {ctaLabel}
             </MotionLink>
@@ -190,7 +191,7 @@ function HeaderStandard({ content }: { content: BlockContent }) {
                 <a
                   href={cta.href}
                   {...linkProps(cta)}
-                  className="block rounded-full bg-terracota px-5 py-3 text-center text-sm font-semibold text-areia"
+                  className={siteButtonClass("md", "block px-5 text-center")}
                 >
                   {ctaLabel}
                 </a>

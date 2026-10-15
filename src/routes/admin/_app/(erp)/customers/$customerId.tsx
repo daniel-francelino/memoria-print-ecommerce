@@ -103,7 +103,7 @@ function Section({
       aria-labelledby={id}
       className="space-y-3 rounded-2xl border border-border bg-card p-5"
     >
-      <h2 id={id} className="flex items-center gap-2 font-display text-xl text-foreground">
+      <h2 id={id} className="flex items-center gap-2 heading-card text-foreground">
         <Icon className="size-5 text-argila" aria-hidden="true" />
         {title}
       </h2>

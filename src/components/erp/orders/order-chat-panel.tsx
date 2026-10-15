@@ -320,7 +320,7 @@ Senha: ${portalLink?.password ?? ""}`;
       aria-label="Conversa"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+        <h2 className="flex items-center gap-2 heading-card text-foreground">
           <MessageCircle className="size-5 text-muted-foreground" aria-hidden="true" />
           Conversa
           <TooltipProvider delayDuration={250}>

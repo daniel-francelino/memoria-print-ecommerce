@@ -29,7 +29,7 @@ export function DashboardBlock({
   return (
     <section aria-labelledby={id} className="space-y-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id={id} className="flex items-center gap-2 font-display text-xl text-foreground">
+        <h2 id={id} className="flex items-center gap-2 heading-card text-foreground">
           <BlockIcon className="size-5 text-muted-foreground" aria-hidden="true" />
           {title}
         </h2>

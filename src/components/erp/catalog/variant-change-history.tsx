@@ -23,7 +23,7 @@ const display = (field: string, value: string | null) => {
 export function VariantChangeHistory({ changes }: { changes: VariantChange[] }) {
   return (
     <section aria-labelledby="variant-history" className="space-y-3">
-      <h2 id="variant-history" className="flex items-center gap-2 font-display text-xl text-foreground">
+      <h2 id="variant-history" className="flex items-center gap-2 heading-card text-foreground">
 <History className="size-5 text-muted-foreground" aria-hidden="true" />
 Histórico de alterações
 </h2>

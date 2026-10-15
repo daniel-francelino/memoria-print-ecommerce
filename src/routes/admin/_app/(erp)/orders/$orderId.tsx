@@ -259,7 +259,7 @@ function MaterialsPanel({ order }: { order: OrderDetail }) {
   return (
     <section className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
       <div className="space-y-1">
-        <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+        <h2 className="flex items-center gap-2 heading-card text-foreground">
           <PackageMinus className="size-5 text-muted-foreground" aria-hidden="true" />
           Materiais e custos
         </h2>

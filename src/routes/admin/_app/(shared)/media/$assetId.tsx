@@ -323,7 +323,7 @@ function UsageLink({ usage }: { usage: MediaDetail["usages"][number] }) {
 function UsagePanel({ usages }: { usages: MediaDetail["usages"] }) {
   return (
     <section aria-labelledby="media-usage" className="space-y-3">
-      <h2 id="media-usage" className="flex items-center gap-2 font-display text-xl text-foreground">
+      <h2 id="media-usage" className="flex items-center gap-2 heading-card text-foreground">
 <Link2 className="size-5 text-muted-foreground" aria-hidden="true" />
 Usado em
 </h2>

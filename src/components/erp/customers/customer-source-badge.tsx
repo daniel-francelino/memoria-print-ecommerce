@@ -1,33 +1,34 @@
 import { Globe, Handshake, Instagram, Store, Tag, type LucideIcon } from "lucide-react";
 
 import { Badge } from "@/components/shared/ui/badge";
+import { StatusBadge, type StatusTone } from "@/components/shared/admin/status-badge";
 
-type Style = { icon: LucideIcon; className: string };
+type Style = { icon: LucideIcon; tone: StatusTone };
 
 /** Icon and colour of the usual sources; a source the shop adds later gets the generic tag. */
 const styles: { match: RegExp; style: Style }[] = [
   {
     match: /feira|mercado/,
-    style: { icon: Store, className: "border-amarelo/50 bg-amarelo/10 text-foreground" },
+    style: { icon: Store, tone: "warning" },
   },
   {
     match: /instagram|redes|social/,
     style: {
       icon: Instagram,
-      className: "border-terracota/40 bg-terracota/10 text-terracota-escura",
+      tone: "negative",
     },
   },
   {
     match: /site|loja online|web/,
-    style: { icon: Globe, className: "border-azul/40 bg-azul/10 text-azul" },
+    style: { icon: Globe, tone: "info" },
   },
   {
     match: /recomenda|indica/,
-    style: { icon: Handshake, className: "border-cacto/40 bg-cacto/10 text-cacto" },
+    style: { icon: Handshake, tone: "success" },
   },
 ];
 
-const generic: Style = { icon: Tag, className: "border-border bg-muted text-muted-foreground" };
+const generic: Style = { icon: Tag, tone: "neutral" };
 
 const styleOf = (name: string): Style => {
   const key = name.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -36,11 +37,8 @@ const styleOf = (name: string): Style => {
 
 /** Where a customer came from, as an icon and the source's name. */
 export function CustomerSourceBadge({ name }: { name: string }) {
-  const { icon: Icon, className } = styleOf(name);
+  const { icon: Icon, tone } = styleOf(name);
   return (
-    <Badge variant="outline" className={`gap-1.5 ${className}`}>
-      <Icon className="size-3" aria-hidden="true" />
-      {name}
-    </Badge>
+    <StatusBadge tone={tone} icon={Icon}>{name}</StatusBadge>
   );
 }

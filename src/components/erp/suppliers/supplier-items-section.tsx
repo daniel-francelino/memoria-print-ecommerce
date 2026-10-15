@@ -10,7 +10,7 @@ import { MoneyField, NumberField, TextField } from "@/components/shared/admin/fo
 import { IconButton } from "@/components/shared/admin/icon-button";
 import { InfoTip } from "@/components/shared/admin/info-tip";
 import { StockItemPicker } from "@/components/erp/purchases/stock-item-picker";
-import { Badge } from "@/components/shared/ui/badge";
+import { StatusBadge } from "@/components/shared/admin/status-badge";
 import { Button } from "@/components/shared/ui/button";
 import { Checkbox } from "@/components/shared/ui/checkbox";
 import {
@@ -52,7 +52,7 @@ export function SupplierItemsSection({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2
           id="supplier-items"
-          className="flex items-center gap-2 font-display text-xl text-foreground"
+          className="flex items-center gap-2 heading-card text-foreground"
         >
           <Boxes className="size-5 text-argila" aria-hidden="true" />O que vende
         </h2>
@@ -86,22 +86,14 @@ export function SupplierItemsSection({
                 <p className="font-medium text-foreground">
                   {item.name}
                   {item.preferred ? (
-                    <Badge
-                      variant="outline"
-                      className="ml-2 gap-1.5 border-argila/40 bg-argila/10 font-normal text-argila"
-                    >
-                      <Star className="size-3" aria-hidden="true" />
+                    <StatusBadge tone="draft" icon={Star} className="ml-2 font-normal">
                       Preferido
-                    </Badge>
+                    </StatusBadge>
                   ) : null}
                   {item.status === SupplierStatus.Inactive ? (
-                    <Badge
-                      variant="outline"
-                      className="ml-2 gap-1.5 border-border bg-muted font-normal text-muted-foreground"
-                    >
-                      <CircleOff className="size-3" aria-hidden="true" />
+                    <StatusBadge tone="neutral" icon={CircleOff} className="ml-2 font-normal">
                       Inativo
-                    </Badge>
+                    </StatusBadge>
                   ) : null}
                 </p>
                 <p className="text-sm text-muted-foreground">

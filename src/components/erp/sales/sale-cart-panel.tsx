@@ -100,7 +100,7 @@ export function SaleCartPanel({ cart, checkout }: { cart: SaleCart; checkout: Sa
 
   return (
     <aside className="space-y-4 rounded-2xl border border-border bg-card p-4 lg:sticky lg:top-4 lg:self-start">
-      <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+      <h2 className="flex items-center gap-2 heading-card text-foreground">
 <ShoppingCart className="size-5 text-muted-foreground" aria-hidden="true" />
 Carrinho
 </h2>

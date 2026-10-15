@@ -99,7 +99,7 @@ function LayoutsPage() {
           return (
             <section key={region} className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="flex items-center gap-2 font-display text-2xl text-foreground">
+                <h2 className="flex items-center gap-2 heading-section text-foreground">
                   <Icon className="size-5 text-muted-foreground" aria-hidden="true" />
                   {title}
                 </h2>

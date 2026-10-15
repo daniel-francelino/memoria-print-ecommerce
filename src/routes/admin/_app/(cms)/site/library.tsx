@@ -137,7 +137,7 @@ function LibraryPage() {
             if (items.length === 0) return null;
             return (
               <section key={category} className="space-y-3">
-                <h2 className="font-display text-2xl text-foreground">
+                <h2 className="heading-section text-foreground">
                   {COMPONENT_CATEGORIES[category]}
                 </h2>
                 <ul className="grid gap-3 md:grid-cols-2">

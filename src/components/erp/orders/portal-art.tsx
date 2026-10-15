@@ -68,7 +68,7 @@ export function PortalArtBlock({
       className={`space-y-4 rounded-2xl border bg-card p-5 ${pending ? "border-primary" : "border-border"}`}
     >
       <div className="space-y-1">
-        <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+        <h2 className="flex items-center gap-2 heading-card text-foreground">
           <Palette className="size-5 text-muted-foreground" aria-hidden="true" />
           {pending ? "Precisa de você: confira a arte" : "Arte"}
         </h2>

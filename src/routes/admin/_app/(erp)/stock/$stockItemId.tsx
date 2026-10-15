@@ -230,7 +230,7 @@ function ItemDataSection({
     >
       <h2
         id="stock-manage"
-        className="flex items-center gap-2 font-display text-xl text-foreground"
+        className="flex items-center gap-2 heading-card text-foreground"
       >
         <Info className="size-5 text-muted-foreground" aria-hidden="true" />
         Dados do item
@@ -277,7 +277,7 @@ function Reservations({
     <section aria-labelledby="stock-reservations" className="space-y-3">
       <h2
         id="stock-reservations"
-        className="flex items-center gap-2 font-display text-xl text-foreground"
+        className="flex items-center gap-2 heading-card text-foreground"
       >
         <Lock className="size-5 text-muted-foreground" aria-hidden="true" />
         Reservas ativas
@@ -360,7 +360,7 @@ function History({ item, loading }: { item: StockItem; loading: boolean }) {
     <section aria-labelledby="stock-history" className="space-y-3">
       <h2
         id="stock-history"
-        className="flex items-center gap-2 font-display text-xl text-foreground"
+        className="flex items-center gap-2 heading-card text-foreground"
       >
         <HistoryIcon className="size-5 text-muted-foreground" aria-hidden="true" />
         Histórico de movimentos

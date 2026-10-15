@@ -131,7 +131,7 @@ function PosEntry() {
           <section className="space-y-4 rounded-2xl border border-border bg-card p-5">
             <div>
               <p className="text-sm text-muted-foreground">Caixa aberta</p>
-              <h2 className="font-display text-2xl text-foreground">
+              <h2 className="heading-section text-foreground">
                 {sessionCode(mine.number)}
                 {mine.fairName ? ` · ${mine.fairName}` : ""}
               </h2>
@@ -163,7 +163,7 @@ function PosEntry() {
           </section>
         ) : (
           <section className="space-y-4 rounded-2xl border border-border bg-card p-5">
-            <h2 className="flex items-center gap-2 font-display text-2xl text-foreground">
+            <h2 className="flex items-center gap-2 heading-section text-foreground">
               <Wallet className="size-6 text-muted-foreground" aria-hidden="true" />
               Abrir caixa
               <InfoTip label="Sobre abrir a caixa">
@@ -287,7 +287,7 @@ function PosEntry() {
                       <span
                         className={
                           item.differenceCents < 0
-                            ? "block text-xs text-terracota"
+                            ? "block text-xs text-terracota-escura"
                             : "block text-xs text-muted-foreground"
                         }
                       >

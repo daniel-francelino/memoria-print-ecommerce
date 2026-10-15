@@ -34,7 +34,7 @@ export function OrderLinesSection({
       <legend className="sr-only">Linhas</legend>
       <div className="flex items-center justify-between gap-2">
         <h2
-          className="flex items-center gap-2 font-display text-xl text-foreground"
+          className="flex items-center gap-2 heading-card text-foreground"
           aria-hidden="true"
         >
           <ShoppingBag className="size-5 text-argila" />

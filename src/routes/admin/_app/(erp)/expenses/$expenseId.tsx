@@ -100,7 +100,7 @@ function ConfirmedExpense({ expense }: { expense: ExpenseDetail }) {
       </section>
 
       <section className="space-y-2 rounded-2xl border border-border bg-card p-5">
-        <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+        <h2 className="flex items-center gap-2 heading-card text-foreground">
 <CalendarClock className="size-5 text-muted-foreground" aria-hidden="true" />
 Parcelas
 </h2>
@@ -120,7 +120,7 @@ Parcelas
       </section>
 
       <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
-        <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+        <h2 className="flex items-center gap-2 heading-card text-foreground">
 <HandCoins className="size-5 text-muted-foreground" aria-hidden="true" />
 Pagamentos ao fornecedor
 </h2>

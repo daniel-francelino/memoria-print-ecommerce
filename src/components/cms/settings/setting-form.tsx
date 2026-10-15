@@ -61,7 +61,7 @@ export function SettingFormCard({
       className="space-y-5 rounded-2xl border border-border bg-card p-5 sm:p-6"
     >
       <div>
-        <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+        <h2 className="flex items-center gap-2 heading-card text-foreground">
           <Icon className="size-5 text-muted-foreground" aria-hidden="true" />
           {title}
         </h2>

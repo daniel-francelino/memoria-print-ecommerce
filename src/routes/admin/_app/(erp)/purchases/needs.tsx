@@ -9,7 +9,7 @@ import { IconButton } from "@/components/shared/admin/icon-button";
 import { InfoTip } from "@/components/shared/admin/info-tip";
 import { PageHeader } from "@/components/shared/admin/page-header";
 import { ListSkeleton } from "@/components/shared/admin/skeletons";
-import { Badge } from "@/components/shared/ui/badge";
+import { StatusBadge } from "@/components/shared/admin/status-badge";
 import { Button } from "@/components/shared/ui/button";
 import { can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
@@ -147,7 +147,7 @@ function Group({ group }: { group: { id: string | null; name: string; rows: Need
       className="space-y-3 rounded-2xl border border-border bg-card p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+        <h2 className="flex items-center gap-2 heading-card text-foreground">
           <Store className="size-5 text-argila" aria-hidden="true" />
           {group.id ? (
             <Link
@@ -214,13 +214,9 @@ function NeedRow({ need }: { need: Need }) {
             {need.name}
           </Link>
           {need.flaggedAt ? (
-            <Badge
-              variant="outline"
-              className="ml-2 gap-1.5 border-amarelo/50 bg-amarelo/10 font-normal"
-            >
-              <ShoppingCart className="size-3" aria-hidden="true" />
+            <StatusBadge tone="warning" icon={ShoppingCart} className="ml-2 font-normal">
               Marcado para comprar
-            </Badge>
+            </StatusBadge>
           ) : null}
         </p>
         <p className="text-xs text-muted-foreground">

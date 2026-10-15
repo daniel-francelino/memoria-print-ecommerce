@@ -82,7 +82,7 @@ export function PreviewFrame({
   return (
     <section className="space-y-3 rounded-2xl border border-border bg-card p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+        <h2 className="flex items-center gap-2 heading-card text-foreground">
           <Eye className="size-5 text-muted-foreground" aria-hidden="true" />
           Pré-visualização
         </h2>

@@ -60,7 +60,7 @@ export function PortalDelivery({ order }: { order: PortalOrder }) {
             <span
               aria-hidden="true"
               className={`flex size-10 shrink-0 items-center justify-center rounded-full ${
-                received ? "bg-cacto text-white" : "bg-primary text-primary-foreground"
+                received ? "bg-cacto text-areia-clara" : "bg-primary text-primary-foreground"
               }`}
             >
               <Icon className="size-5" />

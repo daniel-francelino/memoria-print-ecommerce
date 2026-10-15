@@ -57,7 +57,7 @@ export function ProductGalleryField({
     <section aria-labelledby="product-gallery" className="space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 id="product-gallery" className="flex items-center gap-2 font-display text-xl text-foreground">
+          <h2 id="product-gallery" className="flex items-center gap-2 heading-card text-foreground">
 <Images className="size-5 text-muted-foreground" aria-hidden="true" />
 Imagens
 </h2>

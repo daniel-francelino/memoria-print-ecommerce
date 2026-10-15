@@ -44,7 +44,7 @@ const kindIcons: Record<string, ComponentType<{ className?: string }>> = {
 const severityColor: Record<NotificationSeverity, string> = {
   [NotificationSeverity.Info]: "text-azul",
   [NotificationSeverity.Warning]: "text-amarelo",
-  [NotificationSeverity.Urgent]: "text-terracota",
+  [NotificationSeverity.Urgent]: "text-terracota-escura",
 };
 
 export function NotificationRow({

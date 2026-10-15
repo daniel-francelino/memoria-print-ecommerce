@@ -432,7 +432,7 @@ function PageEditor() {
       <Sheet open={previewOpen} onOpenChange={setPreviewOpen}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-xl 2xl:hidden">
           <SheetHeader>
-            <SheetTitle className="font-display text-xl">Pré-visualização</SheetTitle>
+            <SheetTitle className="heading-card">Pré-visualização</SheetTitle>
             <SheetDescription>
               Acompanha o que está escrito, mesmo sem salvar. Feche para continuar a editar.
             </SheetDescription>

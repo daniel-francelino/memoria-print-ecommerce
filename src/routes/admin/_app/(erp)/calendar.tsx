@@ -281,7 +281,7 @@ function CalendarPage() {
             >
               <ChevronRight aria-hidden="true" />
             </Button>
-            <h2 className="mr-auto font-display text-xl text-foreground" aria-live="polite">
+            <h2 className="mr-auto heading-card text-foreground" aria-live="polite">
               {periodTitle(view, anchor)}
             </h2>
 

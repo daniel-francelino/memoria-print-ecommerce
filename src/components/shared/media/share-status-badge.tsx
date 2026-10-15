@@ -2,31 +2,29 @@ import { Ban, CircleCheck, Clock, Gauge, Trash2, type LucideIcon } from "lucide-
 
 import { Badge } from "@/components/shared/ui/badge";
 import { shareStateLabels, ShareState } from "@/lib/shared/media/sharing-types";
+import { StatusBadge, type StatusTone } from "@/components/shared/admin/status-badge";
 
-const styles: Record<ShareState, { icon: LucideIcon; className: string }> = {
-  [ShareState.Active]: { icon: CircleCheck, className: "border-cacto/40 bg-cacto/10 text-cacto" },
-  [ShareState.Expired]: { icon: Clock, className: "border-border bg-muted text-muted-foreground" },
+const styles: Record<ShareState, { icon: LucideIcon; tone: StatusTone }> = {
+  [ShareState.Active]: { icon: CircleCheck, tone: "success" },
+  [ShareState.Expired]: { icon: Clock, tone: "neutral" },
   [ShareState.Exhausted]: {
     icon: Gauge,
-    className: "border-amarelo/50 bg-amarelo/10 text-foreground",
+    tone: "warning",
   },
   [ShareState.Revoked]: {
     icon: Ban,
-    className: "border-terracota/40 bg-terracota/10 text-terracota-escura",
+    tone: "negative",
   },
   [ShareState.Unavailable]: {
     icon: Trash2,
-    className: "border-border bg-muted text-muted-foreground",
+    tone: "neutral",
   },
 };
 
 /** The state of a share link: active, expired, out of downloads, revoked or without content. */
 export function ShareStatusBadge({ state }: { state: ShareState }) {
-  const { icon: Icon, className } = styles[state];
+  const { icon: Icon, tone } = styles[state];
   return (
-    <Badge variant="outline" className={`gap-1.5 ${className}`}>
-      <Icon className="size-3" aria-hidden="true" />
-      {shareStateLabels[state]}
-    </Badge>
+    <StatusBadge tone={tone} icon={Icon}>{shareStateLabels[state]}</StatusBadge>
   );
 }

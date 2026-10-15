@@ -49,7 +49,7 @@ export function OrderHeaderFields({
 }) {
   return (
     <fieldset disabled={disabled} className="space-y-4">
-      <legend className="flex items-center gap-2 font-display text-xl text-foreground">
+      <legend className="flex items-center gap-2 heading-card text-foreground">
 <ClipboardList className="size-5 text-muted-foreground" aria-hidden="true" />
 Pedido
 </legend>

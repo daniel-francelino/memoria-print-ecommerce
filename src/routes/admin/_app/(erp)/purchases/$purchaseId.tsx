@@ -23,6 +23,7 @@ import { PurchaseActions } from "@/components/erp/purchases/purchase-actions";
 import { PurchaseForm } from "@/components/erp/purchases/purchase-form";
 import { PurchaseStatusBadge } from "@/components/erp/purchases/purchase-status-badge";
 import { ReasonDialog } from "@/components/erp/purchases/reason-dialog";
+import { StatusBadge, type StatusTone } from "@/components/shared/admin/status-badge";
 import { Badge } from "@/components/shared/ui/badge";
 import { can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
@@ -147,7 +148,7 @@ function Lines({ purchase }: { purchase: PurchaseDetail }) {
     <section aria-labelledby="purchase-lines" className="space-y-3">
       <h2
         id="purchase-lines"
-        className="flex items-center gap-2 font-display text-xl text-foreground"
+        className="flex items-center gap-2 heading-card text-foreground"
       >
         <ShoppingBasket className="size-5 text-argila" aria-hidden="true" />
         Linhas
@@ -235,7 +236,7 @@ function Receipts({ purchase }: { purchase: PurchaseDetail }) {
     >
       <h2
         id="purchase-receipts"
-        className="flex items-center gap-2 font-display text-xl text-foreground"
+        className="flex items-center gap-2 heading-card text-foreground"
       >
         <PackageCheck className="size-5 text-argila" aria-hidden="true" />
         Recebimentos
@@ -322,12 +323,12 @@ function Receipts({ purchase }: { purchase: PurchaseDetail }) {
 function Invoices({ purchase }: { purchase: PurchaseDetail }) {
   if (purchase.invoices.length === 0) return null;
   const labels = { draft: "Rascunho", confirmed: "Confirmada", voided: "Anulada" } as const;
-  const styles: Record<keyof typeof labels, { icon: LucideIcon; className: string }> = {
-    draft: { icon: PencilLine, className: "border-border bg-muted text-muted-foreground" },
-    confirmed: { icon: CircleCheck, className: "border-cacto/40 bg-cacto/10 text-cacto" },
+  const styles: Record<keyof typeof labels, { icon: LucideIcon; tone: StatusTone }> = {
+    draft: { icon: PencilLine, tone: "neutral" },
+    confirmed: { icon: CircleCheck, tone: "success" },
     voided: {
       icon: Ban,
-      className: "border-terracota/40 bg-terracota/10 text-terracota-escura",
+      tone: "negative",
     },
   };
   return (
@@ -337,7 +338,7 @@ function Invoices({ purchase }: { purchase: PurchaseDetail }) {
     >
       <h2
         id="purchase-invoices"
-        className="flex items-center gap-2 font-display text-xl text-foreground"
+        className="flex items-center gap-2 heading-card text-foreground"
       >
         <Receipt className="size-5 text-argila" aria-hidden="true" />
         Faturas registradas
@@ -353,13 +354,9 @@ function Invoices({ purchase }: { purchase: PurchaseDetail }) {
               <span className="text-foreground">{invoice.description}</span>
               <span className="flex items-center gap-2">
                 <span className="text-foreground">{formatMoney(invoice.amountCents)}</span>
-                <Badge variant="outline" className={`gap-1.5 ${styles[invoice.status].className}`}>
-                  {(() => {
-                    const Icon = styles[invoice.status].icon;
-                    return <Icon className="size-3" aria-hidden="true" />;
-                  })()}
+                <StatusBadge tone={styles[invoice.status].tone} icon={styles[invoice.status].icon}>
                   {labels[invoice.status]}
-                </Badge>
+                </StatusBadge>
               </span>
             </Link>
           </li>

@@ -97,7 +97,7 @@ function useRun() {
 /** Title of a section card: the icon sits before the text and is decorative. */
 function PanelTitle({ icon: Icon, children }: { icon: LucideIcon; children: string }) {
   return (
-    <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+    <h2 className="flex items-center gap-2 heading-card text-foreground">
       <Icon className="size-5 text-muted-foreground" aria-hidden="true" />
       {children}
     </h2>

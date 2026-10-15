@@ -109,7 +109,7 @@ export function OverviewTab({ filters }: { filters: ReportFilters }) {
       ) : null}
 
       <section aria-labelledby="rep-sales" className="space-y-3">
-        <h2 id="rep-sales" className="flex items-center gap-2 font-display text-xl text-foreground">
+        <h2 id="rep-sales" className="flex items-center gap-2 heading-card text-foreground">
           <TrendingUp className="size-5 text-muted-foreground" aria-hidden="true" />
           Vendas
         </h2>
@@ -202,7 +202,7 @@ export function OverviewTab({ filters }: { filters: ReportFilters }) {
         <section aria-labelledby="rep-profit" className="space-y-3">
           <h2
             id="rep-profit"
-            className="flex items-center gap-2 font-display text-xl text-foreground"
+            className="flex items-center gap-2 heading-card text-foreground"
           >
             <Calculator className="size-5 text-muted-foreground" aria-hidden="true" />
             Custos e resultado
@@ -266,7 +266,7 @@ export function OverviewTab({ filters }: { filters: ReportFilters }) {
         <section aria-labelledby="rep-money" className="space-y-3">
           <h2
             id="rep-money"
-            className="flex items-center gap-2 font-display text-xl text-foreground"
+            className="flex items-center gap-2 heading-card text-foreground"
           >
             <Wallet className="size-5 text-muted-foreground" aria-hidden="true" />
             Dinheiro
@@ -314,7 +314,7 @@ export function OverviewTab({ filters }: { filters: ReportFilters }) {
         <section aria-labelledby="rep-open" className="space-y-3">
           <h2
             id="rep-open"
-            className="flex items-center gap-2 font-display text-xl text-foreground"
+            className="flex items-center gap-2 heading-card text-foreground"
           >
             <ListChecks className="size-5 text-muted-foreground" aria-hidden="true" />
             Trabalho em andamento

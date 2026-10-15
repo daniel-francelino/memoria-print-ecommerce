@@ -9,37 +9,35 @@ import {
 
 import { Badge } from "@/components/shared/ui/badge";
 import { receivableStatusLabels, ReceivableStatus } from "@/lib/erp/payments/types";
+import { StatusBadge, type StatusTone } from "@/components/shared/admin/status-badge";
 
-const styles: Record<ReceivableStatus, { icon: LucideIcon; className: string }> = {
+const styles: Record<ReceivableStatus, { icon: LucideIcon; tone: StatusTone }> = {
   [ReceivableStatus.Pending]: {
     icon: Clock,
-    className: "border-amarelo/50 bg-amarelo/10 text-foreground",
+    tone: "warning",
   },
   [ReceivableStatus.Partial]: {
     icon: CircleDollarSign,
-    className: "border-azul/40 bg-azul/10 text-azul",
+    tone: "info",
   },
   [ReceivableStatus.Paid]: {
     icon: CircleCheck,
-    className: "border-cacto/40 bg-cacto/10 text-cacto",
+    tone: "success",
   },
   [ReceivableStatus.NoAmount]: {
     icon: CircleDashed,
-    className: "border-border bg-muted text-muted-foreground",
+    tone: "neutral",
   },
   [ReceivableStatus.RefundPending]: {
     icon: Undo2,
-    className: "border-terracota/40 bg-terracota/10 text-terracota-escura",
+    tone: "negative",
   },
 };
 
 /** Where an account stands: pending, partly paid, paid or waiting for a refund. */
 export function ReceivableStatusBadge({ status }: { status: ReceivableStatus }) {
-  const { icon: Icon, className } = styles[status];
+  const { icon: Icon, tone } = styles[status];
   return (
-    <Badge variant="outline" className={`gap-1.5 ${className}`}>
-      <Icon className="size-3" aria-hidden="true" />
-      {receivableStatusLabels[status]}
-    </Badge>
+    <StatusBadge tone={tone} icon={Icon}>{receivableStatusLabels[status]}</StatusBadge>
   );
 }

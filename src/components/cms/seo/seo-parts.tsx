@@ -45,7 +45,7 @@ export function SearchPreview({
       )}
     >
       <div className="flex items-center justify-between">
-        <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+        <h2 className="flex items-center gap-2 heading-card text-foreground">
           <Eye className="size-5 text-muted-foreground" aria-hidden="true" />
           Pré-visualização
         </h2>

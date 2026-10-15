@@ -322,7 +322,7 @@ export function PortalChat({
 
   return (
     <section className="space-y-3" aria-label="Conversa">
-      <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+      <h2 className="flex items-center gap-2 heading-card text-foreground">
         <MessageCircle className="size-5 text-muted-foreground" aria-hidden="true" />
         Conversa
       </h2>

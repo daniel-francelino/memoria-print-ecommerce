@@ -70,7 +70,7 @@ export function AgendaList({
               ) : null}
               <div className="flex gap-3 border-t border-border pt-2">
                 <div className="w-16 shrink-0 text-center">
-                  <p className="text-[0.7rem] font-medium uppercase text-muted-foreground">
+                  <p className="text-2xs font-medium uppercase text-muted-foreground">
                     {weekdayNames[weekdayIndex(day)]}
                   </p>
                   <p

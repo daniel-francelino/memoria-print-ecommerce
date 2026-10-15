@@ -12,7 +12,7 @@ Começar por [Módulos de gestão](modulos.md), que liga todas as especificaçõ
 | Arquitetura do CMS | [CMS dinâmico](cms-dynamic-architecture.md) | Evolução proposta do Site: componentes, menus, layouts e páginas livres (substitui partes de cms-site.md) |
 | Vídeo na Biblioteca e no CMS | [Vídeo](media-video-architecture.md) | Proposta para aceitar vídeo (MP4), publicá-lo no site e usá-lo nos blocos (Feiras) |
 | Auditorias | [UI/UX do espaço Site](site-ux-audit.md) | Achados e plano de refinamento do CMS (`/admin/site`) |
-| Padrões transversais | [Base](base.md), [Layout](admin-layout-and-standards.md), [Mobile, tablet e PWA](pwa-e-mobile.md), [Permissões](roles-and-actions.md) | Regras comuns de interface, comportamento e acesso |
+| Padrões transversais | [Base](base.md), [Layout](admin-layout-and-standards.md), [Design System](design-system.md), [Mobile, tablet e PWA](pwa-e-mobile.md), [Permissões](roles-and-actions.md) | Regras comuns de interface, comportamento e acesso |
 | Especificações de negócio | [Índice de módulos](modulos.md) | Comportamento pretendido; não prova de implementação |
 | Implementação das fundações | [Autenticação](authentication.md), [Notificações](notifications.md) | Código existente, propostas de evolução e configuração externa a confirmar |
 | Planeamento inicial | [MVP](mvp-backoffice.md) | Visão geral; esboços antigos não devem ser usados como migrações |

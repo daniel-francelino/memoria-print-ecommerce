@@ -153,10 +153,10 @@ function AdminError({ error, reset }: ErrorComponentProps) {
         <div className="mb-5 flex size-14 items-center justify-center rounded-full bg-areia-escura text-argila">
           <TriangleAlert className="size-7" aria-hidden />
         </div>
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-argila">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
           A página não abriu
         </p>
-        <h1 className="mt-2 font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+        <h1 className="mt-2 heading-section font-semibold tracking-tight text-foreground sm:text-3xl">
           Algo correu mal
         </h1>
         <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base">

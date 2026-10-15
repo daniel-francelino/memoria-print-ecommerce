@@ -77,7 +77,7 @@ function SalePage() {
       ) : null}
 
       <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
-        <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+        <h2 className="flex items-center gap-2 heading-card text-foreground">
           <ShoppingBag className="size-5 text-argila" aria-hidden="true" />
           Linhas
         </h2>
@@ -123,7 +123,7 @@ function SalePage() {
 
       {sale.margin ? (
         <section className="rounded-2xl border border-border bg-card p-5 text-sm">
-          <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+          <h2 className="flex items-center gap-2 heading-card text-foreground">
             <TrendingUp className="size-5 text-argila" aria-hidden="true" />
             Margem
           </h2>
@@ -147,7 +147,7 @@ function SalePage() {
 
       {sale.returns.length > 0 ? (
         <section className="space-y-2 rounded-2xl border border-border bg-card p-5">
-          <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+          <h2 className="flex items-center gap-2 heading-card text-foreground">
             <Undo2 className="size-5 text-argila" aria-hidden="true" />
             Devoluções
           </h2>

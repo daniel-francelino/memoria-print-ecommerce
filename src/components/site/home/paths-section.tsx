@@ -3,6 +3,7 @@ import { FadeIn } from "@/components/site/motion/fade-in";
 import { MotionLink } from "@/components/site/motion/motion-link";
 import type { HomeTranslation } from "@/lib/shared/content/section-texts";
 import { buttonLink, type ResolvedLinks } from "@/lib/shared/content/link";
+import { siteButtonClass } from "@/components/site/layout/site-button";
 
 export function PathsSection({
   t,
@@ -39,7 +40,7 @@ export function PathsSection({
                 <MotionLink
                   href={signature.href}
                   {...(signature.newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                  className="mt-6 inline-block rounded-full bg-terracota px-6 py-2.5 text-sm font-semibold text-areia transition-colors hover:bg-terracota-escura"
+                  className={siteButtonClass("md", "mt-6 inline-block")}
                 >
                   {t.signature.cta}
                 </MotionLink>
@@ -58,7 +59,7 @@ export function PathsSection({
                 <MotionLink
                   href={custom.href}
                   {...(custom.newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                  className="mt-6 inline-block rounded-full bg-terracota px-6 py-2.5 text-sm font-semibold text-areia transition-colors hover:bg-terracota-escura"
+                  className={siteButtonClass("md", "mt-6 inline-block")}
                 >
                   {t.custom.cta}
                 </MotionLink>

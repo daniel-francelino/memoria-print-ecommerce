@@ -69,7 +69,7 @@ export function PortalTimeline({ phase, pickup }: { phase: number; pickup: boole
               {done ? (
                 <span
                   aria-hidden="true"
-                  className="absolute -bottom-1 -right-1 flex size-4 items-center justify-center rounded-full bg-cacto text-white ring-2 ring-card"
+                  className="absolute -bottom-1 -right-1 flex size-4 items-center justify-center rounded-full bg-cacto text-areia-clara ring-2 ring-card"
                 >
                   <Check className="size-3" strokeWidth={3} />
                 </span>

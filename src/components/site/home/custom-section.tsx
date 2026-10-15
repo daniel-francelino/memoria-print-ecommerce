@@ -4,6 +4,7 @@ import { FadeIn } from "@/components/site/motion/fade-in";
 import { MotionLink } from "@/components/site/motion/motion-link";
 import type { HomeTranslation } from "@/lib/shared/content/section-texts";
 import { buttonLink, type ResolvedLinks } from "@/lib/shared/content/link";
+import { siteButtonClass } from "@/components/site/layout/site-button";
 
 const stepIcons = [DoodleSun, DoodleVase, DoodleStar, DoodleLeaf];
 const referenceAccents = [
@@ -78,7 +79,7 @@ export function CustomSection({
             <MotionLink
               href={cta.href}
               {...(cta.newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-              className="inline-block rounded-full bg-terracota px-8 py-3.5 text-base font-semibold text-areia transition-colors hover:bg-terracota-escura"
+              className={siteButtonClass("lg", "inline-block")}
             >
               {t.cta}
             </MotionLink>

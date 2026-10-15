@@ -152,7 +152,7 @@ function Notice({
   return (
     <div className="mx-auto flex max-w-md flex-col items-center gap-2 rounded-2xl border border-dashed border-border bg-card px-6 py-10 text-center">
       <TriangleAlert className="size-8 text-muted-foreground" aria-hidden="true" />
-      <h1 className="font-display text-2xl text-foreground">{title}</h1>
+      <h1 className="heading-section text-foreground">{title}</h1>
       <p className="text-sm text-muted-foreground">{text}</p>
       {action ? <div className="mt-2">{action}</div> : null}
     </div>
@@ -200,7 +200,7 @@ function PasswordGate({ token, onUnlocked }: { token: string; onUnlocked: () => 
     >
       <div className="flex items-center gap-2">
         <LockKeyhole className="size-5 text-primary" aria-hidden="true" />
-        <h1 className="font-display text-2xl text-foreground">Link protegido</h1>
+        <h1 className="heading-section text-foreground">Link protegido</h1>
       </div>
       <p className="text-sm text-muted-foreground">
         Indique a senha que lhe foi enviada para ver os arquivos.
@@ -301,7 +301,7 @@ function ShareContent({
   return (
     <div className="space-y-6">
       <div className="space-y-2">
-        <h1 className="font-display text-3xl text-foreground">
+        <h1 className="heading-page text-foreground">
           {view.trail.length > 0
             ? (view.trail[view.trail.length - 1]?.name ?? view.name)
             : view.name}

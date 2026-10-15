@@ -130,7 +130,7 @@ function SessionsPage() {
                       className={
                         (item.differenceCents ?? 0) === 0
                           ? "text-muted-foreground"
-                          : "font-medium text-terracota"
+                          : "font-medium text-terracota-escura"
                       }
                     >
                       Diferença {formatMoney(item.differenceCents ?? 0)}
@@ -161,7 +161,7 @@ function SessionsPage() {
       <Dialog open={target !== null} onOpenChange={(open) => !busy && !open && setTarget(null)}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 font-display text-xl">
+            <DialogTitle className="flex items-center gap-2 heading-card">
               <LockOpen className="size-5 text-muted-foreground" aria-hidden="true" />
               Reabrir caixa
             </DialogTitle>

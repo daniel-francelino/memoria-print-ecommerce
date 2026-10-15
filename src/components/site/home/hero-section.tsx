@@ -4,6 +4,7 @@ import { FadeIn } from "@/components/site/motion/fade-in";
 import { MotionLink } from "@/components/site/motion/motion-link";
 import type { HomeTranslation } from "@/lib/shared/content/section-texts";
 import { buttonLink, type ResolvedLinks } from "@/lib/shared/content/link";
+import { siteButtonClass } from "@/components/site/layout/site-button";
 
 // Posições (em %) para cada print; a altura segue a proporção original da imagem.
 const slots5 = [
@@ -123,7 +124,7 @@ export function HeroSection({
               <MotionLink
                 href={primary.href}
                 {...(primary.newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                className="rounded-full bg-terracota px-8 py-3.5 text-base font-semibold text-areia transition-colors hover:bg-terracota-escura"
+                className={siteButtonClass("lg")}
               >
                 {t.ctaPrimary}
               </MotionLink>

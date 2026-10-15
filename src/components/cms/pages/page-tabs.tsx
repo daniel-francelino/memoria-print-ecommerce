@@ -378,7 +378,7 @@ function PageActions({ page, active }: { page: SitePage; active: Language[] }) {
 
   return (
     <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
-      <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+      <h2 className="flex items-center gap-2 heading-card text-foreground">
         <FileText className="size-5 text-muted-foreground" aria-hidden="true" />
         Duplicar ou excluir
         <InfoTip label="Sobre duplicar e excluir">

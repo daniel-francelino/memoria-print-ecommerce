@@ -833,7 +833,7 @@ export function PosSell({ session }: { session: PosSession }) {
         </section>
 
         <aside className="hidden h-fit rounded-2xl border border-border bg-card p-4 md:sticky md:top-20 md:block">
-          <h2 className="mb-3 flex items-center gap-2 font-display text-xl text-foreground">
+          <h2 className="mb-3 flex items-center gap-2 heading-card text-foreground">
             <ShoppingCart className="size-5 text-muted-foreground" aria-hidden="true" />
             Carrinho
           </h2>
@@ -864,7 +864,7 @@ export function PosSell({ session }: { session: PosSession }) {
           className="max-h-[92dvh] overflow-y-auto rounded-t-2xl pb-[max(1.5rem,env(safe-area-inset-bottom))] md:hidden"
         >
           <SheetHeader>
-            <SheetTitle className="font-display text-xl">Carrinho</SheetTitle>
+            <SheetTitle className="heading-card">Carrinho</SheetTitle>
             <SheetDescription>Revise os artigos antes de cobrar.</SheetDescription>
           </SheetHeader>
           <div className="mt-3">{cartPanel}</div>
@@ -877,7 +877,7 @@ export function PosSell({ session }: { session: PosSession }) {
           className="max-h-[80dvh] overflow-y-auto rounded-t-2xl pb-[max(1.5rem,env(safe-area-inset-bottom))]"
         >
           <SheetHeader>
-            <SheetTitle className="font-display text-xl">Vendas em espera</SheetTitle>
+            <SheetTitle className="heading-card">Vendas em espera</SheetTitle>
             <SheetDescription>
               Ficam neste dispositivo e não reservam estoque: a disponibilidade volta a ser validada
               ao concluir.
@@ -919,7 +919,7 @@ export function PosSell({ session }: { session: PosSession }) {
       <Dialog open={payOpen} onOpenChange={(open) => !busy && setPayOpen(open)}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 font-display text-xl">
+            <DialogTitle className="flex items-center gap-2 heading-card">
               <Banknote className="size-5 text-muted-foreground" aria-hidden="true" />
               Cobrar
             </DialogTitle>
@@ -1042,7 +1042,7 @@ export function PosSell({ session }: { session: PosSession }) {
       >
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 font-display text-xl">
+            <DialogTitle className="flex items-center gap-2 heading-card">
               <PackagePlus className="size-5 text-muted-foreground" aria-hidden="true" />
               Reforçar a banca
             </DialogTitle>

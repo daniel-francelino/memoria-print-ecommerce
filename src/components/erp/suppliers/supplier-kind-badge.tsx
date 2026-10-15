@@ -2,32 +2,30 @@ import { Globe, Package, PenLine, Printer, Shirt, Tag, type LucideIcon } from "l
 
 import { Badge } from "@/components/shared/ui/badge";
 import { supplierKindLabels, SupplierKind } from "@/lib/erp/purchases/types";
+import { StatusBadge, type StatusTone } from "@/components/shared/admin/status-badge";
 
-const styles: Record<SupplierKind, { icon: LucideIcon; className: string }> = {
-  [SupplierKind.Printer]: { icon: Printer, className: "border-azul/40 bg-azul/10 text-azul" },
+const styles: Record<SupplierKind, { icon: LucideIcon; tone: StatusTone }> = {
+  [SupplierKind.Printer]: { icon: Printer, tone: "info" },
   [SupplierKind.Stationery]: {
     icon: PenLine,
-    className: "border-amarelo/50 bg-amarelo/10 text-foreground",
+    tone: "warning",
   },
   [SupplierKind.Textile]: {
     icon: Shirt,
-    className: "border-terracota/40 bg-terracota/10 text-terracota-escura",
+    tone: "negative",
   },
   [SupplierKind.Packaging]: {
     icon: Package,
-    className: "border-argila/40 bg-argila/10 text-argila",
+    tone: "draft",
   },
-  [SupplierKind.Online]: { icon: Globe, className: "border-cacto/40 bg-cacto/10 text-cacto" },
-  [SupplierKind.Other]: { icon: Tag, className: "border-border bg-muted text-muted-foreground" },
+  [SupplierKind.Online]: { icon: Globe, tone: "success" },
+  [SupplierKind.Other]: { icon: Tag, tone: "neutral" },
 };
 
 /** What a supplier is: a printer, a stationery shop, an online shop… with an icon and a colour. */
 export function SupplierKindBadge({ kind }: { kind: SupplierKind }) {
-  const { icon: Icon, className } = styles[kind];
+  const { icon: Icon, tone } = styles[kind];
   return (
-    <Badge variant="outline" className={`gap-1.5 ${className}`}>
-      <Icon className="size-3" aria-hidden="true" />
-      {supplierKindLabels[kind]}
-    </Badge>
+    <StatusBadge tone={tone} icon={Icon}>{supplierKindLabels[kind]}</StatusBadge>
   );
 }

@@ -2,8 +2,6 @@
 @source "../src";
 @import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
-
 /*
  * Design system — Memoria Print
  *
@@ -17,6 +15,9 @@
  *
  * Tipografia: Playfair Display (títulos), DM Sans (texto),
  * Caveat (notas manuscritas, com moderação).
+ *
+ * Só há tema claro (a marca é «areia»): não existe modo escuro.
+ * Documentação: docs/design-system.md.
  */
 
 @theme inline {
@@ -31,6 +32,10 @@
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Playfair Display", Georgia, serif;
   --font-hand: "Caveat", cursive;
+
+  /* Tamanho mínimo de texto (abaixo de text-xs): contadores e etiquetas compactas */
+  --text-2xs: 0.7rem;
+  --text-2xs--line-height: 1rem;
 
   /* Cores da marca */
   --color-areia: var(--areia);
@@ -84,7 +89,7 @@
   --areia-clara: #fbf7f0;
   --areia-escura: #ede3d3;
   --tinta: #46301f;
-  --tinta-suave: #8a6c52;
+  --tinta-suave: #7a5c42;
   --terracota: #d9412e;
   --terracota-escura: #b83623;
   --azul: #3e6fb6;
@@ -100,7 +105,12 @@
   --card-foreground: var(--tinta);
   --popover: var(--areia-clara);
   --popover-foreground: var(--tinta);
-  --primary: var(--terracota);
+  /*
+   * A ação principal usa a terracota-escura: o texto areia sobre a terracota (#D9412E) dá só 3,87:1
+   * e sobre a escura 5,12:1 (WCAG AA). A terracota da marca continua em --terracota, no anel de foco
+   * e nos elementos grandes e decorativos.
+   */
+  --primary: var(--terracota-escura);
   --primary-foreground: var(--areia);
   --secondary: var(--areia-escura);
   --secondary-foreground: var(--tinta);
@@ -108,7 +118,7 @@
   --muted-foreground: var(--tinta-suave);
   --accent: var(--areia-escura);
   --accent-foreground: var(--tinta);
-  --destructive: var(--terracota);
+  --destructive: var(--terracota-escura);
   --destructive-foreground: var(--areia);
   --border: var(--borda);
   --input: var(--borda);
@@ -117,21 +127,12 @@
   /* Barra lateral do backoffice */
   --sidebar: var(--areia-clara);
   --sidebar-foreground: var(--tinta);
-  --sidebar-primary: var(--terracota);
+  --sidebar-primary: var(--terracota-escura);
   --sidebar-primary-foreground: var(--areia);
   --sidebar-accent: var(--areia-escura);
   --sidebar-accent-foreground: var(--tinta);
   --sidebar-border: var(--borda);
   --sidebar-ring: var(--terracota);
-}
-
-/*
- * Espaço «Site» do backoffice: texto auxiliar um tom mais escuro que o tinta-suave, para chegar a
- * 4,5:1 sobre areia e cartão (tinta-suave não é uma das seis cores oficiais; o site público
- * continua a usá-lo diretamente).
- */
-[data-space="site"] {
-  --muted-foreground: #7a5c42;
 }
 
 @layer base {
@@ -217,6 +218,19 @@
       scroll-behavior: auto;
     }
   }
+}
+
+/* Títulos (docs/design-system.md, 3.5): um nome por papel, em vez de repetir tamanho e letra. */
+@utility heading-page {
+  @apply font-display text-3xl;
+}
+
+@utility heading-card {
+  @apply font-display text-xl;
+}
+
+@utility heading-section {
+  @apply font-display text-2xl;
 }
 
 @layer utilities {

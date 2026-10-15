@@ -72,7 +72,7 @@ export function PosReceipt({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-sm">
         <DialogHeader className="print:hidden">
-          <DialogTitle className="flex items-center gap-2 font-display text-xl">
+          <DialogTitle className="flex items-center gap-2 heading-card">
             <Receipt className="size-5 text-muted-foreground" aria-hidden="true" />
             Recibo de gestão
           </DialogTitle>
@@ -134,7 +134,7 @@ export function PosReceipt({
             </dl>
 
             {sale.status === SaleStatus.Voided ? (
-              <p className="text-center font-medium text-terracota">Venda anulada</p>
+              <p className="text-center font-medium text-terracota-escura">Venda anulada</p>
             ) : null}
             <p className="text-center text-xs text-muted-foreground">{RECEIPT_NOTICE}</p>
           </div>

@@ -40,7 +40,7 @@ export function SingleImageField({
     <section aria-labelledby="single-image" className="space-y-3">
       <h2
         id="single-image"
-        className="flex items-center gap-1.5 font-display text-xl text-foreground"
+        className="flex items-center gap-1.5 heading-card text-foreground"
       >
         {title}
         {tip ? <InfoTip label={`Sobre ${title.toLowerCase()}`}>{tip}</InfoTip> : null}

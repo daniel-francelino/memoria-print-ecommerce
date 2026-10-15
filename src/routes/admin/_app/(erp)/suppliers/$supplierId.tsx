@@ -99,7 +99,7 @@ function Purchases({ supplierId }: { supplierId: string }) {
     >
       <h2
         id="supplier-purchases"
-        className="flex items-center gap-2 font-display text-xl text-foreground"
+        className="flex items-center gap-2 heading-card text-foreground"
       >
         <ShoppingBasket className="size-5 text-argila" aria-hidden="true" />
         Compras

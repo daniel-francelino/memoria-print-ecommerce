@@ -27,7 +27,7 @@ function Legend({
   children: ReactNode;
 }) {
   return (
-    <legend className="flex items-center gap-2 font-display text-xl text-foreground">
+    <legend className="flex items-center gap-2 heading-card text-foreground">
       <Icon className="size-5 text-argila" aria-hidden="true" />
       {children}
       {tip ? <InfoTip label={tip.label}>{tip.content}</InfoTip> : null}

@@ -211,7 +211,7 @@ function CashPage() {
         <PosHeader title="Caixa fechada" backTo="/admin/pos" backLabel="Voltar ao PDV" />
         <div className="mx-auto max-w-xl space-y-4 p-4">
           <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
-            <h2 className="font-display text-2xl text-foreground">
+            <h2 className="heading-section text-foreground">
               {item ? sessionCode(item.number) : "Caixa"} fechada
             </h2>
             {item ? (
@@ -254,7 +254,7 @@ function CashPage() {
 
       <div className="mx-auto max-w-xl space-y-4 p-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
-          <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+          <h2 className="flex items-center gap-2 heading-card text-foreground">
             <ClipboardList className="size-5 text-muted-foreground" aria-hidden="true" />
             Resumo
           </h2>
@@ -399,7 +399,7 @@ function CashPage() {
       <Dialog open={movement !== null} onOpenChange={(open) => !busy && !open && setMovement(null)}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 font-display text-xl">
+            <DialogTitle className="flex items-center gap-2 heading-card">
               <Banknote className="size-5 text-muted-foreground" aria-hidden="true" />
               {movement === "supply" ? "Suprimento" : "Sangria"}
             </DialogTitle>
@@ -447,7 +447,7 @@ function CashPage() {
       <Dialog open={closing} onOpenChange={(open) => !busy && setClosing(open)}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 font-display text-xl">
+            <DialogTitle className="flex items-center gap-2 heading-card">
               <Lock className="size-5 text-muted-foreground" aria-hidden="true" />
               Fechar caixa
             </DialogTitle>
@@ -471,7 +471,7 @@ function CashPage() {
               className={
                 difference === 0
                   ? "rounded-xl bg-areia-escura p-3 text-center"
-                  : "rounded-xl bg-areia-escura p-3 text-center text-terracota"
+                  : "rounded-xl bg-areia-escura p-3 text-center text-terracota-escura"
               }
               aria-live="polite"
             >
@@ -532,7 +532,7 @@ function Row({
     <div className="flex items-baseline justify-between gap-3">
       <dt className="text-muted-foreground">{label}</dt>
       <dd
-        className={`${strong ? "text-lg font-semibold" : ""} ${warn ? "text-terracota" : "text-foreground"}`}
+        className={`${strong ? "text-lg font-semibold" : ""} ${warn ? "text-terracota-escura" : "text-foreground"}`}
       >
         {value}
       </dd>

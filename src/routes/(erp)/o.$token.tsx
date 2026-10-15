@@ -133,7 +133,7 @@ function Notice({
   return (
     <div className="mx-auto flex max-w-md flex-col items-center gap-2 rounded-2xl border border-dashed border-border bg-card px-6 py-10 text-center">
       <TriangleAlert className="size-8 text-muted-foreground" aria-hidden="true" />
-      <h1 className="font-display text-2xl text-foreground">{title}</h1>
+      <h1 className="heading-section text-foreground">{title}</h1>
       <p className="text-sm text-muted-foreground">{text}</p>
       {action ? <div className="mt-2">{action}</div> : null}
     </div>
@@ -162,7 +162,7 @@ function OrderContent({ order, token }: { order: PortalOrder; token: string }) {
   return (
     <div className="space-y-6">
       <div className="space-y-1">
-        <h1 className="font-display text-3xl text-foreground">
+        <h1 className="heading-page text-foreground">
           {order.firstName ? `Olá, ${order.firstName}.` : "Olá."}
         </h1>
         <p className="text-foreground">Esta é a sua encomenda {order.number}.</p>
@@ -213,7 +213,7 @@ function OrderContent({ order, token }: { order: PortalOrder; token: string }) {
           )}
 
           <section className="space-y-3" aria-label="O que você pediu">
-            <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+            <h2 className="flex items-center gap-2 heading-card text-foreground">
               <Package className="size-5 text-muted-foreground" aria-hidden="true" />O que você
               pediu
             </h2>
@@ -229,7 +229,7 @@ function OrderContent({ order, token }: { order: PortalOrder; token: string }) {
                         aria-hidden="true"
                         className={`mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full ${
                           line.step === "delivered"
-                            ? "bg-cacto text-white"
+                            ? "bg-cacto text-areia-clara"
                             : "bg-muted text-muted-foreground"
                         }`}
                       >
@@ -261,7 +261,7 @@ function OrderContent({ order, token }: { order: PortalOrder; token: string }) {
 
           {order.money && !cancelled ? (
             <section className="space-y-2 rounded-2xl border border-border bg-card p-5 text-sm">
-              <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+              <h2 className="flex items-center gap-2 heading-card text-foreground">
                 <Wallet className="size-5 text-muted-foreground" aria-hidden="true" />
                 Valores
               </h2>
@@ -276,7 +276,7 @@ function OrderContent({ order, token }: { order: PortalOrder; token: string }) {
 
           {!cancelled && !draft ? (
             <section className="space-y-3" aria-label="Entrega">
-              <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+              <h2 className="flex items-center gap-2 heading-card text-foreground">
                 <Truck className="size-5 text-muted-foreground" aria-hidden="true" />
                 Entrega
               </h2>

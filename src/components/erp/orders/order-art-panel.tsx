@@ -125,7 +125,7 @@ export function OrderArtPanel({ order }: { order: OrderDetail }) {
 
   return (
     <section className="space-y-4 rounded-2xl border border-border bg-card p-5" aria-label="Arte">
-      <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
+      <h2 className="flex items-center gap-2 heading-card text-foreground">
         <Palette className="size-5 text-muted-foreground" aria-hidden="true" />
         Arte
       </h2>

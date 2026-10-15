@@ -20,7 +20,7 @@ import { PageHeader } from "@/components/shared/admin/page-header";
 import { RecordCell } from "@/components/shared/admin/record-cell";
 import { SearchableEmptyState } from "@/components/shared/admin/searchable-empty-state";
 import { PublishButton } from "@/components/cms/publishing/publish-dialog";
-import { Badge } from "@/components/shared/ui/badge";
+import { StatusBadge } from "@/components/shared/admin/status-badge";
 import { Button } from "@/components/shared/ui/button";
 import { useDebouncedValue } from "@/hooks/shared/use-debounced-value";
 import { useServerAction } from "@/hooks/shared/use-server-action";
@@ -68,21 +68,21 @@ export const Route = createFileRoute("/admin/_app/(cms)/site/media")({
 });
 
 const STATE_BADGES = {
-  live: { icon: CircleCheck, label: "No ar", tone: "border-cacto/40 bg-cacto/10 text-cacto" },
+  live: { icon: CircleCheck, label: "No ar", tone: "success" },
   next: {
     icon: Clock,
     label: "Entra na próxima publicação",
-    tone: "border-azul/40 bg-azul/10 text-azul",
+    tone: "info",
   },
   revoked: {
     icon: CircleOff,
     label: "Retirada do espaço público",
-    tone: "border-border bg-muted text-muted-foreground",
+    tone: "neutral",
   },
   unused: {
     icon: ImageOff,
     label: "Pública · sem uso",
-    tone: "border-argila/40 bg-argila/10 text-terracota-escura",
+    tone: "draft",
   },
 } as const;
 
@@ -95,13 +95,12 @@ function statusOf(item: SiteMediaItem) {
   return STATE_BADGES.unused;
 }
 
-function StatusBadge({ item }: { item: SiteMediaItem }) {
+function MediaStateBadge({ item }: { item: SiteMediaItem }) {
   const { icon: Icon, label, tone } = statusOf(item);
   return (
-    <Badge variant="outline" className={cn("gap-1.5", tone)}>
-      <Icon className="size-3" aria-hidden="true" />
+    <StatusBadge tone={tone} icon={Icon}>
       {label}
-    </Badge>
+    </StatusBadge>
   );
 }
 
@@ -121,7 +120,7 @@ const mediaColumns: DataTableColumn<SiteMediaItem>[] = [
       </RecordCell>
     ),
   },
-  { id: "status", label: "Estado", cell: (item) => <StatusBadge item={item} /> },
+  { id: "status", label: "Estado", cell: (item) => <MediaStateBadge item={item} /> },
   {
     id: "publishedAt",
     label: "Publicada em",

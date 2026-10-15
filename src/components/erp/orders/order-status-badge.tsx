@@ -11,36 +11,34 @@ import {
 
 import { Badge } from "@/components/shared/ui/badge";
 import { orderStatusLabels, OrderStatus } from "@/lib/erp/orders/types";
+import { StatusBadge, type StatusTone } from "@/components/shared/admin/status-badge";
 
-const styles: Record<OrderStatus, { icon: LucideIcon; className: string }> = {
+const styles: Record<OrderStatus, { icon: LucideIcon; tone: StatusTone }> = {
   [OrderStatus.Draft]: {
     icon: PencilLine,
-    className: "border-border bg-muted text-muted-foreground",
+    tone: "neutral",
   },
-  [OrderStatus.Confirmed]: { icon: CircleCheck, className: "border-azul/40 bg-azul/10 text-azul" },
+  [OrderStatus.Confirmed]: { icon: CircleCheck, tone: "info" },
   [OrderStatus.InProgress]: {
     icon: Hammer,
-    className: "border-amarelo/50 bg-amarelo/10 text-foreground",
+    tone: "warning",
   },
-  [OrderStatus.Ready]: { icon: PackageCheck, className: "border-cacto/40 bg-cacto/10 text-cacto" },
-  [OrderStatus.Delivering]: { icon: Truck, className: "border-azul/40 bg-azul/10 text-azul" },
+  [OrderStatus.Ready]: { icon: PackageCheck, tone: "success" },
+  [OrderStatus.Delivering]: { icon: Truck, tone: "info" },
   [OrderStatus.Completed]: {
     icon: CheckCheck,
-    className: "border-cacto/40 bg-cacto/10 text-cacto",
+    tone: "success",
   },
   [OrderStatus.Cancelled]: {
     icon: Ban,
-    className: "border-terracota/40 bg-terracota/10 text-terracota-escura",
+    tone: "negative",
   },
 };
 
 /** The state of an order, with an icon and a colour that follow where it is in its life. */
 export function OrderStatusBadge({ status }: { status: OrderStatus }) {
-  const { icon: Icon, className } = styles[status];
+  const { icon: Icon, tone } = styles[status];
   return (
-    <Badge variant="outline" className={`gap-1.5 ${className}`}>
-      <Icon className="size-3" aria-hidden="true" />
-      {orderStatusLabels[status]}
-    </Badge>
+    <StatusBadge tone={tone} icon={Icon}>{orderStatusLabels[status]}</StatusBadge>
   );
 }

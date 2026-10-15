@@ -325,7 +325,7 @@ export function PurchaseForm({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2
               id="purchase-lines"
-              className="flex items-center gap-2 font-display text-xl text-foreground"
+              className="flex items-center gap-2 heading-card text-foreground"
             >
               <ShoppingBasket className="size-5 text-argila" aria-hidden="true" />O que se compra
             </h2>

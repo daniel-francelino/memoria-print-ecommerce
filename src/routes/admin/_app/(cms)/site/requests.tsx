@@ -57,6 +57,7 @@ import {
   type SiteCustomRequest,
 } from "@/lib/shared/content/types";
 import { cn } from "@/lib/shared/utils";
+import { StatusBadge as ToneBadge, type StatusTone } from "@/components/shared/admin/status-badge";
 
 type Search = {
   status?: RequestStatus | undefined;
@@ -86,20 +87,19 @@ export const Route = createFileRoute("/admin/_app/(cms)/site/requests")({
 
 const PAGE_SIZE = 20;
 
-const statusStyle: Record<RequestStatus, { icon: LucideIcon; className: string }> = {
-  new: { icon: Inbox, className: "border-terracota/40 bg-terracota/10 text-terracota-escura" },
-  contacted: { icon: MessageCircle, className: "border-amarelo/50 bg-amarelo/15 text-tinta" },
-  converted: { icon: CircleCheck, className: "border-cacto/40 bg-cacto/10 text-cacto" },
-  discarded: { icon: CircleOff, className: "border-border bg-muted text-muted-foreground" },
+const statusStyle: Record<RequestStatus, { icon: LucideIcon; tone: StatusTone }> = {
+  new: { icon: Inbox, tone: "negative" },
+  contacted: { icon: MessageCircle, tone: "warning" },
+  converted: { icon: CircleCheck, tone: "success" },
+  discarded: { icon: CircleOff, tone: "neutral" },
 };
 
 function StatusBadge({ status }: { status: RequestStatus }) {
-  const { icon: Icon, className } = statusStyle[status];
+  const { icon: Icon, tone } = statusStyle[status];
   return (
-    <Badge variant="outline" className={cn("gap-1.5", className)}>
-      <Icon className="size-3" aria-hidden="true" />
+    <ToneBadge tone={tone} icon={Icon}>
       {requestStatusLabels[status]}
-    </Badge>
+    </ToneBadge>
   );
 }
 
@@ -360,7 +360,7 @@ function RequestDetail({
   return (
     <div className="space-y-6">
       <SheetHeader>
-        <SheetTitle className="font-display text-xl">
+        <SheetTitle className="heading-card">
           Pedido nº {request.number} · {request.name}
         </SheetTitle>
         <SheetDescription>
