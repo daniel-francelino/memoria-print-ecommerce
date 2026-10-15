@@ -3,6 +3,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import { ALL } from "@/lib/shared/enums";
 import {
+  notFound,
   applySort,
   cleanSearch,
   denied,
@@ -126,7 +127,7 @@ export const getStockItem = createServerFn({ method: "GET" })
         .eq("id", data.id)
         .maybeSingle();
       if (error) return fail(error, "Não foi possível carregar o item.");
-      if (!row) return { ok: false, message: "Item de estoque não encontrado." };
+      if (!row) return notFound("Item de estoque não encontrado.");
 
       let variant: { sku: string; productName: string } | null = null;
       if (row.variant_id) {
@@ -266,7 +267,7 @@ export const updateStockItem = createServerFn({ method: "POST" })
       .eq("id", data.id)
       .select("id");
     if (error) return fail(error);
-    if (!rows?.length) return { ok: false, message: "Item de estoque não encontrado." };
+    if (!rows?.length) return notFound("Item de estoque não encontrado.");
     return { ok: true };
   });
 
@@ -282,7 +283,7 @@ export const setStockItemStatus = createServerFn({ method: "POST" })
       .eq("id", data.id)
       .select("id");
     if (error) return fail(error);
-    if (!rows?.length) return { ok: false, message: "Item de estoque não encontrado." };
+    if (!rows?.length) return notFound("Item de estoque não encontrado.");
     return { ok: true };
   });
 
@@ -299,14 +300,15 @@ export const deleteStockItem = createServerFn({ method: "POST" })
       .eq("id", data.id)
       .select("id");
     if (error) {
-      return {
-        ok: false,
-        message: error.message.includes("foreign key")
-          ? "Este item tem movimentos ou reservas: inative-o em vez de o excluir."
-          : "Não foi possível excluir o item.",
-      };
+      const failure = fail(error, "Não foi possível excluir o item.");
+      return failure.code === "in_use"
+        ? {
+            ...failure,
+            message: "Este item tem movimentos ou reservas: inative-o em vez de o excluir.",
+          }
+        : failure;
     }
-    if (!rows?.length) return { ok: false, message: "Item de estoque não encontrado." };
+    if (!rows?.length) return notFound("Item de estoque não encontrado.");
     return { ok: true };
   });
 

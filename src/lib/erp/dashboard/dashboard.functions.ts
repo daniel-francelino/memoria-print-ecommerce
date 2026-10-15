@@ -1,9 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import { requireApprovedServer } from "@/lib/shared/auth/server-guards";
-import { denied, fail, type Result } from "@/lib/shared/server-utils";
+import { z } from "zod";
 
-import type { Attention, Pipeline, Week, WeekItem, WeekKind } from "./types";
+import { denied, fail, parseOutput, valueOf, type Result } from "@/lib/shared/server-utils";
+
+import { PipelineStatus, WeekKind, type Attention, type Pipeline, type Week } from "./types";
 
 /**
  * The dashboard only reads. Each function returns counters or a short list computed in the database,
@@ -11,6 +13,40 @@ import type { Attention, Pipeline, Week, WeekItem, WeekKind } from "./types";
  */
 
 const ERROR = "Não foi possível carregar este bloco.";
+
+const weekSchema = z.object({
+  items: z
+    .array(
+      z.object({
+        kind: valueOf(WeekKind),
+        ref_id: z.string(),
+        title: z.string(),
+        subtitle: z.string().nullish(),
+        on_date: z.string(),
+        overdue: z.boolean().nullish(),
+        link: z.string(),
+      }),
+    )
+    .default([]),
+  total: z.coerce.number().default(0),
+  generated_at: z.string(),
+});
+
+const pipelineSchema = z.object({
+  orders: z.record(valueOf(PipelineStatus), z.number()).optional(),
+  fair: z
+    .object({
+      id: z.string(),
+      name: z.string(),
+      edition: z.string().nullish(),
+      venue_name: z.string().nullish(),
+      starts_on: z.string(),
+      ends_on: z.string().nullish(),
+      ongoing: z.boolean().nullish(),
+    })
+    .nullable()
+    .optional(),
+});
 const optNum = (value: unknown) => (typeof value === "number" ? value : undefined);
 
 export const getAttention = createServerFn({ method: "GET" }).handler(
@@ -55,19 +91,24 @@ export const getWeek = createServerFn({ method: "GET" })
       p_limit: 15,
     });
     if (error) return fail(error, ERROR);
-    const body = raw as { items: Record<string, unknown>[]; total: number; generated_at: string };
-    const items: WeekItem[] = (body.items ?? []).map((row) => ({
-      kind: row["kind"] as WeekKind,
-      refId: row["ref_id"] as string,
-      title: row["title"] as string,
-      subtitle: (row["subtitle"] as string | null) ?? null,
-      onDate: row["on_date"] as string,
-      overdue: Boolean(row["overdue"]),
-      link: row["link"] as string,
-    }));
+    const parsed = parseOutput(weekSchema, raw, ERROR);
+    if (!parsed.ok) return parsed;
+    const body = parsed.value;
     return {
       ok: true,
-      week: { items, total: Number(body.total ?? 0), generatedAt: body.generated_at },
+      week: {
+        items: body.items.map((row) => ({
+          kind: row.kind,
+          refId: row.ref_id,
+          title: row.title,
+          subtitle: row.subtitle ?? null,
+          onDate: row.on_date,
+          overdue: Boolean(row.overdue),
+          link: row.link,
+        })),
+        total: body.total,
+        generatedAt: body.generated_at,
+      },
     };
   });
 
@@ -77,20 +118,21 @@ export const getPipeline = createServerFn({ method: "GET" }).handler(
     if (!caller) return denied;
     const { data, error } = await caller.supabase.rpc("dashboard_pipeline");
     if (error) return fail(error, ERROR);
-    const row = (data ?? {}) as Record<string, unknown>;
+    const parsed = parseOutput(pipelineSchema, data ?? {}, ERROR);
+    if (!parsed.ok) return parsed;
+    const row = parsed.value;
     const pipeline: Pipeline = {};
-    if (row["orders"]) pipeline.orders = row["orders"] as NonNullable<Pipeline["orders"]>;
-    if ("fair" in row) {
-      const fair = row["fair"] as Record<string, unknown> | null;
-      pipeline.fair = fair
+    if (row.orders) pipeline.orders = row.orders;
+    if (row.fair !== undefined) {
+      pipeline.fair = row.fair
         ? {
-            id: fair["id"] as string,
-            name: fair["name"] as string,
-            edition: (fair["edition"] as string | null) ?? null,
-            venueName: (fair["venue_name"] as string | null) ?? null,
-            startsOn: fair["starts_on"] as string,
-            endsOn: (fair["ends_on"] as string | null) ?? null,
-            ongoing: Boolean(fair["ongoing"]),
+            id: row.fair.id,
+            name: row.fair.name,
+            edition: row.fair.edition ?? null,
+            venueName: row.fair.venue_name ?? null,
+            startsOn: row.fair.starts_on,
+            endsOn: row.fair.ends_on ?? null,
+            ongoing: Boolean(row.fair.ongoing),
           }
         : null;
     }

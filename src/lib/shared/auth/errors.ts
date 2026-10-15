@@ -296,3 +296,26 @@ export const dbErrorMessage = (raw: string, fallback = "Não foi possível salva
   const code = Object.keys(messages).find((key) => raw.includes(key));
   return code ? (messages[code] ?? fallback) : fallback;
 };
+
+/**
+ * What kind of failure a database error is, for the code to decide on (`Failure.code`) instead of
+ * comparing texts: permission, missing record, conflict, record in use, invalid data or unknown.
+ */
+export type ErrorCode =
+  "denied" | "not_found" | "conflict" | "in_use" | "invalid" | "unavailable" | "unknown";
+
+const deniedKeys = ["forbidden", "not_allowed", "admin_only_action", "_requires_permission"];
+
+export const dbErrorCode = (raw: string): ErrorCode => {
+  const key = Object.keys(messages).find((candidate) => raw.includes(candidate));
+  if (!key) return raw.includes("foreign key") ? "in_use" : "unknown";
+  if (deniedKeys.some((denied) => key.includes(denied))) return "denied";
+  if (key.endsWith("_not_found")) return "not_found";
+  if (key === "version_conflict" || key.endsWith("_uniq") || key.endsWith("_key")) {
+    return "conflict";
+  }
+  if (key.includes("_in_use") || key.includes("foreign key") || key.endsWith("_fkey")) {
+    return "in_use";
+  }
+  return "invalid";
+};

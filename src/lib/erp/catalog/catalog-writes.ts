@@ -1,7 +1,7 @@
 import type { z } from "zod";
 
 import type { requireActionServer } from "@/lib/shared/auth/server-guards";
-import { fail, type Result } from "@/lib/shared/server-utils";
+import { notFound, fail, type Result } from "@/lib/shared/server-utils";
 
 import type {
   saveVariantSchema,
@@ -34,7 +34,7 @@ export async function updateCategoryRow(
     .select("id");
 
   if (error) return fail(error);
-  if (!rows?.length) return { ok: false, message: "Categoria não encontrada." };
+  if (!rows?.length) return notFound("Categoria não encontrada.");
   return { ok: true };
 }
 
@@ -225,7 +225,7 @@ export async function updateCollectionRow(
     .select("id");
 
   if (error) return fail(error);
-  if (!rows?.length) return { ok: false, message: "Coleção não encontrada." };
+  if (!rows?.length) return notFound("Coleção não encontrada.");
   return { ok: true };
 }
 
@@ -334,7 +334,7 @@ export async function deleteVariantRows(caller: Caller, ids: string[]): Promise<
     .in("id", ids)
     .select("id");
   if (error) return fail(error, "Não foi possível excluir as variações.");
-  if (rows.length !== ids.length) return { ok: false, message: "Variação não encontrada." };
+  if (rows.length !== ids.length) return notFound("Variação não encontrada.");
   return { ok: true };
 }
 
@@ -349,6 +349,6 @@ export async function setVariantRowsStatus(
     .in("id", ids)
     .select("id");
   if (error) return fail(error);
-  if (rows.length !== ids.length) return { ok: false, message: "Variação não encontrada." };
+  if (rows.length !== ids.length) return notFound("Variação não encontrada.");
   return { ok: true };
 }

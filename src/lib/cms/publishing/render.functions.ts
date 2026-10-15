@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
-import { denied, fail, type Result } from "@/lib/shared/server-utils";
+import { notFound, denied, fail, type Result } from "@/lib/shared/server-utils";
 
 import { blockImages, normalizeContent } from "@/lib/shared/content/blocks";
 import { publishedFairsFrom } from "@/lib/cms/fairs/fairs.functions";
@@ -73,7 +73,7 @@ export const getRenderModel = createServerFn({ method: "GET" })
     if ("error" in settings)
       return fail(settings.error, "Não foi possível abrir a pré-visualização.");
     const page = structure.pages.find((item) => item.id === data.pageId);
-    if (!page) return { ok: false, message: "Página não encontrada." };
+    if (!page) return notFound("Página não encontrada.");
     const values = settingsOf(settings.records);
 
     const blocks = structure.blocks[page.id] ?? [];

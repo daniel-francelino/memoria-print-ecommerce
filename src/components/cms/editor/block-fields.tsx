@@ -514,7 +514,7 @@ function ListEditor({
       <SortableList order={order}>
         {list.map((item, index) => {
           const label = `${field.itemLabel} ${index + 1}`;
-          const id = order.ids[index]!;
+          const id = order.ids[index] ?? `item-${index}`;
           return (
             <SortableRow
               key={id}
@@ -611,7 +611,7 @@ function ItemsEditor({
       <SortableList order={order}>
         {list.map((item, index) => {
           const label = `${field.itemLabel} ${index + 1}`;
-          const id = order.ids[index]!;
+          const id = order.ids[index] ?? `item-${index}`;
           return (
             <SortableRow
               key={id}
@@ -722,7 +722,7 @@ function SlotsEditor({
       <SortableList order={order}>
         {slots.map((slot, index) => {
           const label = `${field.itemLabel} ${index + 1}`;
-          const id = order.ids[index]!;
+          const id = order.ids[index] ?? `item-${index}`;
           return (
             <SortableRow
               key={id}
@@ -820,7 +820,7 @@ function GalleryEditor({
       <SortableList order={order}>
         {list.map((entry, index) => {
           const label = `${field.itemLabel} ${index + 1}`;
-          const id = order.ids[index]!;
+          const id = order.ids[index] ?? `item-${index}`;
           return (
             <SortableRow
               key={id}

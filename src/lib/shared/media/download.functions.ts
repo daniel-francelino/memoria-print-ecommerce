@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
-import { denied, fail, type Result } from "@/lib/shared/server-utils";
+import { notFound, denied, fail, type Result } from "@/lib/shared/server-utils";
 
 import { MAX_ZIP_BYTES, MAX_ZIP_FILES, formatBytes } from "./limits";
 import { signUrls } from "./signing";
@@ -82,7 +82,7 @@ export const prepareDownload = createServerFn({ method: "POST" })
 
         const list = (folders ?? []) as { id: string; parent_id: string | null; name: string }[];
         const root = list.find((folder) => folder.id === data.folderId);
-        if (!root) return { ok: false, message: "Pasta não encontrada." };
+        if (!root) return notFound("Pasta não encontrada.");
         label = root.name;
 
         // The folder and everything below it, each with its path relative to the folder.
@@ -111,7 +111,7 @@ export const prepareDownload = createServerFn({ method: "POST" })
           .select("name")
           .eq("id", data.virtualFolderId)
           .maybeSingle();
-        if (!folder) return { ok: false, message: "Pasta virtual não encontrada." };
+        if (!folder) return notFound("Pasta virtual não encontrada.");
         label = folder.name as string;
 
         const { data: items, error } = await caller.supabase

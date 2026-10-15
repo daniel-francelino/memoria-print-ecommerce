@@ -3,13 +3,11 @@ import { createServerFn } from "@tanstack/react-start";
 import { dbErrorMessage } from "./errors";
 import { toUserRole } from "./mappers";
 import { listProfilesSchema, setAccessSchema } from "./schemas";
-import { cleanSearch } from "@/lib/shared/server-utils";
+import { notFound, cleanSearch, type Result } from "@/lib/shared/server-utils";
 
 import { requireActionServer } from "./server-guards";
 import type { ProfileRow, RoleSummary } from "./types";
 import { AccountStatus } from "./types";
-
-type Result<T = object> = ({ ok: true } & T) | { ok: false; message: string };
 
 export type ProfilesPage = {
   rows: ProfileRow[];
@@ -148,6 +146,6 @@ export const setAccess = createServerFn({ method: "POST" })
       .select("id");
 
     if (error) return { ok: false, message: dbErrorMessage(error.message) };
-    if (!updated?.length) return { ok: false, message: "Usuário não encontrado." };
+    if (!updated?.length) return notFound("Usuário não encontrado.");
     return { ok: true };
   });

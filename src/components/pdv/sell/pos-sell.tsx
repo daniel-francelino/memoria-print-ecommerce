@@ -73,6 +73,8 @@ import type { SaleVariant } from "@/lib/erp/sales/types";
 import { cn } from "@/lib/shared/utils";
 import { Offer } from "@/lib/erp/catalog/types";
 import { PaymentMethod } from "@/lib/erp/payments/types";
+import { z } from "zod";
+import { readStored } from "@/lib/shared/stored";
 
 /** `supply` and `offer` only come from the order search: made-to-order lines cannot be sold directly. */
 type GridVariant = SaleVariant & {
@@ -118,14 +120,15 @@ const isTyping = (target: EventTarget | null) =>
     target.isContentEditable);
 
 /** Browser storage is only a convenience (private windows, blocked storage): never required. */
-const read = <T,>(key: string, fallback: T): T => {
-  try {
-    const raw = window.localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as T) : fallback;
-  } catch {
-    return fallback;
-  }
-};
+const isDraft = (value: unknown): value is Draft =>
+  typeof value === "object" &&
+  value !== null &&
+  Array.isArray((value as { cart?: unknown }).cart) &&
+  typeof (value as { attempt?: unknown }).attempt === "string" &&
+  typeof (value as { savedAt?: unknown }).savedAt === "number";
+
+const draftSchema = z.custom<Draft>(isDraft);
+const heldSchema = z.array(draftSchema);
 const write = (key: string, value: unknown) => {
   try {
     if (value === null) window.localStorage.removeItem(key);
@@ -194,8 +197,8 @@ export function PosSell({ session }: { session: PosSession }) {
     setDraft((current) => ({ ...current, ...next, savedAt: Date.now() }));
 
   useEffect(() => {
-    const saved = read<Draft>(draftKey, emptyDraft());
-    setHeld(read<Draft[]>(heldKey, []));
+    const saved = readStored(draftKey, draftSchema, emptyDraft());
+    setHeld(readStored(heldKey, heldSchema, []));
     setDraft(saved);
     setHydrated(true);
 

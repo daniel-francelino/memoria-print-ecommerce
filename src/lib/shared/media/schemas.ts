@@ -9,6 +9,7 @@ import {
   MediaKind,
 } from "./limits";
 import { MediaStatus } from "@/lib/shared/media/types";
+import { pageField, pageSizeField } from "@/lib/shared/pagination";
 
 const id = z.string().uuid();
 
@@ -32,8 +33,8 @@ export const mediaSortLabels: Record<MediaSort, string> = {
 };
 
 export const listMediaSchema = z.object({
-  page: z.number().int().min(1),
-  pageSize: z.number().int().min(1).max(48),
+  page: pageField,
+  pageSize: pageSizeField(48),
   search: z.string().trim().max(80).optional(),
   status: z.enum(["active", "archived", "all"]),
   usage: z.enum(["all", "unused"]),

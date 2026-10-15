@@ -2,7 +2,15 @@ import { createServerFn } from "@tanstack/react-start";
 
 import { focusIds, FocusKind } from "@/lib/erp/dashboard/focus";
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
-import { cleanSearch, denied, fail, rangeOf, type Page, type Result } from "@/lib/shared/server-utils";
+import {
+  notFound,
+  cleanSearch,
+  denied,
+  fail,
+  rangeOf,
+  type Page,
+  type Result,
+} from "@/lib/shared/server-utils";
 
 import {
   closeCostSchema,
@@ -134,7 +142,7 @@ export const getExpense = createServerFn({ method: "GET" })
       .eq("id", data.id)
       .maybeSingle();
     if (error) return fail(error, "Não foi possível carregar a despesa.");
-    if (!row) return { ok: false, message: "Despesa não encontrada." };
+    if (!row) return notFound("Despesa não encontrada.");
 
     const [allocations, payments] = await Promise.all([
       caller.supabase
@@ -393,7 +401,7 @@ export const getOrderCosts = createServerFn({ method: "GET" })
         .eq("id", data.orderId)
         .maybeSingle();
       if (error) return fail(error, "Não foi possível carregar a encomenda.");
-      if (!order) return { ok: false, message: "Encomenda não encontrada." };
+      if (!order) return notFound("Encomenda não encontrada.");
 
       const [items, costs, entries] = await Promise.all([
         caller.supabase

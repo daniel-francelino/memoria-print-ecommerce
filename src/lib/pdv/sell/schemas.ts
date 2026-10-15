@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { paymentLineSchema } from "@/lib/erp/payments/schemas";
 import { DeliveryMethod, PaymentTerms } from "@/lib/erp/orders/types";
+import { pageField, pageSizeField } from "@/lib/shared/pagination";
 
 const id = z.string().uuid();
 const cents = z.number().int().min(0).max(100_000_000);
@@ -67,7 +68,7 @@ export const searchPosVariantsSchema = z.object({
   categoryId: id.optional(),
   collectionId: id.optional(),
   page: z.number().int().min(1).max(500).default(1),
-  pageSize: z.number().int().min(1).max(60).default(24),
+  pageSize: pageSizeField(60).default(24),
 });
 
 export const posCatalogMenuSchema = z.object({ sessionId: id, orders: z.boolean().optional() });
@@ -104,6 +105,6 @@ export const posOrderSchema = z.object({
 });
 
 export const posSessionHistorySchema = z.object({
-  page: z.number().int().min(1).default(1),
-  pageSize: z.number().int().min(1).max(50).default(20),
+  page: pageField.default(1),
+  pageSize: pageSizeField().default(20),
 });

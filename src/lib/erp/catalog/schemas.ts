@@ -4,6 +4,7 @@ import { sortParams } from "@/lib/shared/list-sort";
 import { saveGallerySchema } from "@/lib/shared/media/schemas";
 import { ActiveStatus, Offer, Supply } from "@/lib/erp/catalog/types";
 import { ALL } from "@/lib/shared/enums";
+import { pageField, pageSizeField } from "@/lib/shared/pagination";
 
 const id = z.string().uuid();
 const nameOf = (label: string, min: number, max: number) =>
@@ -18,8 +19,8 @@ const optionalText = (max: number) =>
     .transform((value) => value || undefined);
 
 const pageParams = {
-  page: z.number().int().min(1),
-  pageSize: z.number().int().min(1).max(50),
+  page: pageField,
+  pageSize: pageSizeField(),
   search: z.string().trim().max(80).optional(),
   ...sortParams,
 };

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { PaymentMethod } from "@/lib/erp/payments/types";
+import { pageField, pageSizeField } from "@/lib/shared/pagination";
 
 const id = z.string().uuid();
 const method = z.nativeEnum(PaymentMethod);
@@ -8,16 +9,16 @@ const cents = (message: string) =>
   z.number({ invalid_type_error: message, required_error: message }).int(message).min(1, message);
 
 export const listReceivablesSchema = z.object({
-  page: z.number().int().min(1),
-  pageSize: z.number().int().min(1).max(50),
+  page: pageField,
+  pageSize: pageSizeField(),
   search: z.string().trim().max(80).optional(),
   view: z.enum(["to_collect", "to_refund", "all"]),
   overdueOnly: z.boolean().optional(),
 });
 
 export const listPaymentsSchema = z.object({
-  page: z.number().int().min(1),
-  pageSize: z.number().int().min(1).max(50),
+  page: pageField,
+  pageSize: pageSizeField(),
   search: z.string().trim().max(80).optional(),
   method: method.optional(),
   from: date.optional(),

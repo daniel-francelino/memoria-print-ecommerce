@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { Offer } from "@/lib/erp/catalog/types";
 import { Bucket, Group } from "@/lib/erp/reports/types";
+import { pageField, pageSizeField } from "@/lib/shared/pagination";
 
 const id = z.string().uuid();
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use uma data válida.");
@@ -24,8 +25,8 @@ export const groupSchema = z.nativeEnum(Group);
 export const topItemsSchema = reportFiltersSchema.extend({
   group: groupSchema,
   order: z.enum(["units", "revenue"]),
-  page: z.number().int().min(1),
-  pageSize: z.number().int().min(1).max(100),
+  page: pageField,
+  pageSize: pageSizeField(100),
 });
 
 export const exportItemsSchema = reportFiltersSchema.extend({
@@ -38,8 +39,8 @@ export const channelsSchema = reportFiltersSchema.omit({ channel: true });
 export const fairsSchema = z.object({
   from: date,
   to: date,
-  page: z.number().int().min(1),
-  pageSize: z.number().int().min(1).max(100),
+  page: pageField,
+  pageSize: pageSizeField(100),
 });
 
 export const cashflowSchema = z.object({ from: date, to: date, bucket: bucketSchema });

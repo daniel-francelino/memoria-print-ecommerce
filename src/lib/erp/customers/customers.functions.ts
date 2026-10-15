@@ -1,7 +1,15 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
-import { cleanSearch, denied, fail, rangeOf, type Page, type Result } from "@/lib/shared/server-utils";
+import {
+  notFound,
+  cleanSearch,
+  denied,
+  fail,
+  rangeOf,
+  type Page,
+  type Result,
+} from "@/lib/shared/server-utils";
 
 import {
   createCustomerSchema,
@@ -76,7 +84,11 @@ export const listCustomers = createServerFn({ method: "GET" })
     const search = cleanSearch(data.search);
     if (search) {
       const digits = search.replace(/\D/g, "");
-      const parts = [`name.ilike.%${search}%`, `email.ilike.%${search}%`, `instagram.ilike.%${search}%`];
+      const parts = [
+        `name.ilike.%${search}%`,
+        `email.ilike.%${search}%`,
+        `instagram.ilike.%${search}%`,
+      ];
       if (digits.length >= 3) parts.push(`phone_norm.ilike.%${digits}%`);
       query = query.or(parts.join(","));
     }
@@ -130,7 +142,7 @@ export const getCustomer = createServerFn({ method: "GET" })
       .eq("id", data.id)
       .maybeSingle();
     if (error) return fail(error, "Não foi possível carregar o cliente.");
-    if (!row) return { ok: false, message: "Cliente não encontrado." };
+    if (!row) return notFound("Cliente não encontrado.");
     return { ok: true, customer: toCustomer(row) };
   });
 
@@ -233,7 +245,7 @@ export const updateCustomer = createServerFn({ method: "POST" })
       .eq("id", id)
       .select("id");
     if (error) return fail(error);
-    if (!rows?.length) return { ok: false, message: "Cliente não encontrado." };
+    if (!rows?.length) return notFound("Cliente não encontrado.");
     return { ok: true };
   });
 
@@ -252,7 +264,7 @@ export const setCustomerStatus = createServerFn({ method: "POST" })
       .eq("id", data.id)
       .select("id");
     if (error) return fail(error);
-    if (!rows?.length) return { ok: false, message: "Cliente não encontrado." };
+    if (!rows?.length) return notFound("Cliente não encontrado.");
     return { ok: true };
   });
 
@@ -269,14 +281,12 @@ export const deleteCustomer = createServerFn({ method: "POST" })
       .eq("id", data.id)
       .select("id");
     if (error) {
-      return {
-        ok: false,
-        message: error.message.includes("foreign key")
-          ? "Este cliente tem encomendas: arquive-o em vez de o excluir."
-          : "Não foi possível excluir o cliente.",
-      };
+      const failure = fail(error, "Não foi possível excluir o cliente.");
+      return failure.code === "in_use"
+        ? { ...failure, message: "Este cliente tem encomendas: arquive-o em vez de o excluir." }
+        : failure;
     }
-    if (!rows?.length) return { ok: false, message: "Cliente não encontrado." };
+    if (!rows?.length) return notFound("Cliente não encontrado.");
     return { ok: true };
   });
 

@@ -11,6 +11,7 @@ import {
   StockUnit,
   isWholeUnit,
 } from "./types";
+import { pageField, pageSizeField } from "@/lib/shared/pagination";
 
 const id = z.string().uuid();
 
@@ -25,8 +26,8 @@ const quantity = (label: string) =>
     );
 
 export const listStockSchema = z.object({
-  page: z.number().int().min(1),
-  pageSize: z.number().int().min(1).max(50),
+  page: pageField,
+  pageSize: pageSizeField(),
   search: z.string().trim().max(80).optional(),
   kind: z.nativeEnum(StockKind).or(z.literal(ALL)).or(z.literal(MATERIALS)),
   availability: z.nativeEnum(StockAvailability).or(z.literal(ALL)),
@@ -85,8 +86,8 @@ export const reverseSchema = z.object({
 
 export const listMovementsSchema = z.object({
   itemId: id,
-  page: z.number().int().min(1),
-  pageSize: z.number().int().min(1).max(50),
+  page: pageField,
+  pageSize: pageSizeField(),
   kind: z.nativeEnum(MovementKind).or(z.literal(ALL)),
   from: z.string().trim().optional(),
   to: z.string().trim().optional(),

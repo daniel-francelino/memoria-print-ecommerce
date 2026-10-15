@@ -1,6 +1,6 @@
 # Auditoria: tipagem e contratos
 
-> Auditoria de 15 de outubro de 2026 ao ponto 11 de [base.md](base.md) («Tipagem e contratos»), sobre os 600 ficheiros `.ts`/`.tsx` de `src/` (componentes, rotas, hooks e a camada de dados que os componentes consomem). **Não altera código**: descreve o estado, os riscos e o plano. As contagens vêm de pesquisas e de um script sobre o código (ignorando comentários e cadeias de texto); são exatas na ordem de grandeza, não ao último número.
+> Auditoria de 15 de outubro de 2026 ao ponto 11 de [base.md](base.md) («Tipagem e contratos»), sobre os 600 ficheiros `.ts`/`.tsx` de `src/` (componentes, rotas, hooks e a camada de dados que os componentes consomem). Descreve o estado, os riscos e o plano; a implementação está na [§7](#7-estado-da-implementação). As contagens vêm de pesquisas e de um script sobre o código (ignorando comentários e cadeias de texto); são exatas na ordem de grandeza, não ao último número.
 
 ## 1. Resumo
 
@@ -164,3 +164,32 @@ Auditoria às **funções SQL** e às políticas RLS (a validação na base de d
 - [admin-layout-and-standards.md](admin-layout-and-standards.md): conformidade com `base.md` e padrões de listagem e formulário.
 - [design-system.md](design-system.md): regras de ESLint que seguem o mesmo mecanismo.
 - [ecommerce-gelato-pagamentos.md](ecommerce-gelato-pagamentos.md): webhooks e entradas externas que dependem das fases 2 e 3.
+
+## 7. Estado da implementação
+
+Implementado a 15 de outubro de 2026. Validação: `tsc --noEmit`, `eslint` (0 erros) e `vite build`. **Não** foi testado no navegador nem contra a base de dados.
+
+| Fase | Estado | O que foi feito |
+|---|---|---|
+| **2 · Contrato comum** | ✅ Parcial | **F4:** `Failure` com `code?: ErrorCode` (`denied`, `not_found`, `conflict`, `in_use`, `invalid`, `unavailable`, `unknown`) e `fields?`; `fail()` classifica o erro da base de dados (`dbErrorCode` em `auth/errors.ts`), e os auxiliares `notFound()` e `invalid()` foram acrescentados. 61 falhas «não encontrado» migradas para `notFound`; os 4 sítios que comparavam texto (`includes("foreign key")`, `"media_in_use"`) passaram a decidir por `code === "in_use"`. `ResultGate` e `listFailure` aceitam `Failure`. **F5:** apagadas as 3 cópias de `Result`. **F6 (entrada):** `src/lib/shared/pagination.ts` (`pageField`, `pageSizeField`, `PAGE_SIZE_MAX`, `paginationInput`); 15 ficheiros de esquemas migrados |
+| **3 · Saídas validadas** | 🟡 Início | `parseOutput(schema, data, mensagem)` e `valueOf(constantes)` em `server-utils.ts`. Aplicados a `getWeek`, `getPipeline` (painel) e `countCustomRequests`, que deixaram de usar `as` |
+| **5 · Higiene** | ✅ Feito | **F7:** 0 asserções não nulas (eram 6, mais 3 que o primeiro levantamento não apanhou); `SpaceSwitcher.tone` e `collection-form` `status` passaram a uniões; `thisMonth()` em `reports/dates.ts`. **F8:** `readStored(chave, schema, fallback)` (`lib/shared/stored.ts`) usado pelo rascunho do PDV e pela verificação de venda pendente. **F9:** ESLint com `no-non-null-assertion` e `consistent-type-imports` (inline) como erro |
+| **1 · Tipos da base** | ⬜ Por fazer | Exige o Supabase CLI e uma base local (Docker) com as 62 migrações aplicadas, ou o *token* do projeto. Foi acrescentado o script `npm run db:types` (`supabase gen types typescript --local`); falta executá-lo, injetar `Database` nos 3 clientes e remover as asserções que ficarem supérfluas |
+| **4 · Blocos tipados** | ⬜ Por fazer | Refactor maior (tipos inferidos do registo e união discriminada); `blocks.tsx` mantém os 10 `as unknown as` |
+
+**Fica por fazer dentro das fases feitas**
+- **F6 (saída):** `Page<T>` continua `{ rows, total }`; falta `page`/`pageSize` e unificar `items` → `rows` (notificações, painel, calendário).
+- **F4:** `code` é opcional enquanto restam falhas escritas à mão (`{ ok: false, message }`, cerca de 70); os componentes ainda não ramificam por `code`.
+- **F2:** restam os `rpc` `jsonb` do calendário, relatórios, vitrine, publicação e outros. A regra para o que vier (webhooks incluídos) é `parseOutput`.
+- **F9:** não há regra para travar novos `as unknown as` (o ESLint só admite uma gravidade por regra `no-restricted-syntax`; a alternativa é um contador no CI).
+- **F8:** as leituras de `localStorage` em `calendar.tsx` (já validava à mão) e no editor de texto não foram migradas.
+
+| Medida | Antes | Agora | Meta |
+|---|---|---|---|
+| Asserções não nulas `x!` | 6 | **0** | 0 |
+| Definições de `Result` | 4 | **1** | 1 |
+| Esquemas com `page`/`pageSize` próprios | ~45 | **1 definição** (15 ficheiros usam-na) | 1 |
+| Comparações de texto de erro | 5 | **0** (por `code`) | 0 |
+| `rpc` `jsonb` com `parseOutput` | 0 | 3 | todos |
+| Asserções `as` em `lib` | ~350 | ~345 | < 100 (depende da fase 1) |
+| `as unknown as` | 40 | 40 | < 10 |

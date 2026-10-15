@@ -1,7 +1,15 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
-import { cleanSearch, denied, fail, rangeOf, type Page, type Result } from "@/lib/shared/server-utils";
+import {
+  notFound,
+  cleanSearch,
+  denied,
+  fail,
+  rangeOf,
+  type Page,
+  type Result,
+} from "@/lib/shared/server-utils";
 
 import { saveVariantRow } from "./catalog-writes";
 import { idSchema, listVariantsSchema, saveVariantSchema, setVariantStatusSchema } from "./schemas";
@@ -139,7 +147,7 @@ export const getVariantAttributes = createServerFn({ method: "GET" })
         .maybeSingle();
 
       if (error) return fail(error);
-      if (!product) return { ok: false, message: "Produto não encontrado." };
+      if (!product) return notFound("Produto não encontrado.");
 
       type RawAttr = {
         id: string;
@@ -212,7 +220,7 @@ export const getVariant = createServerFn({ method: "GET" })
         .maybeSingle();
 
       if (error) return fail(error, "Não foi possível carregar a variação.");
-      if (!row) return { ok: false, message: "Variação não encontrada." };
+      if (!row) return notFound("Variação não encontrada.");
 
       const seeCosts = await hasAction(caller, "costs.view");
       const { data: changes } = await caller.supabase
@@ -260,7 +268,7 @@ export const setVariantStatus = createServerFn({ method: "POST" })
       .select("id");
 
     if (error) return fail(error);
-    if (!rows?.length) return { ok: false, message: "Variação não encontrada." };
+    if (!rows?.length) return notFound("Variação não encontrada.");
     return { ok: true };
   });
 
@@ -277,6 +285,6 @@ export const deleteVariant = createServerFn({ method: "POST" })
       .select("id");
 
     if (error) return fail(error, "Não foi possível excluir a variação.");
-    if (!rows?.length) return { ok: false, message: "Variação não encontrada." };
+    if (!rows?.length) return notFound("Variação não encontrada.");
     return { ok: true };
   });

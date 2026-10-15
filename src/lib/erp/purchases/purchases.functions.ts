@@ -3,6 +3,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { focusIds } from "@/lib/erp/dashboard/focus";
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import {
+  notFound,
   applySort,
   cleanSearch,
   denied,
@@ -139,7 +140,7 @@ export const getPurchase = createServerFn({ method: "GET" })
       .eq("id", data.id)
       .maybeSingle();
     if (error) return fail(error, "Não foi possível carregar a compra.");
-    if (!row) return { ok: false, message: "Compra não encontrada." };
+    if (!row) return notFound("Compra não encontrada.");
 
     const { data: lineRows } = await caller.supabase
       .from("purchase_lines")

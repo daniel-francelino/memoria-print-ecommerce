@@ -24,6 +24,7 @@ import type { ReactNode } from "react";
 import { Button } from "@/components/shared/ui/button";
 import { Input } from "@/components/shared/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/shared/ui/tabs";
+import type { Failure } from "@/lib/shared/server-utils";
 
 import { EmptyState } from "./empty-state";
 import { ListSkeleton } from "./skeletons";
@@ -181,10 +182,7 @@ export function ListContent<T>({
 }
 
 /** Failure message for `ListContent` from a server function result (`null` when all is well). */
-export const listFailure = (
-  data: { ok: true } | { ok: false; message: string } | undefined,
-  isLoading: boolean,
-) => {
+export const listFailure = (data: { ok: true } | Failure | undefined, isLoading: boolean) => {
   if (isLoading) return null;
   if (!data) return "Verifique sua conexão e tente de novo.";
   return data.ok ? null : data.message;

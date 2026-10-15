@@ -4,6 +4,7 @@ import { purchaseFocusSchema } from "@/lib/erp/dashboard/focus";
 import { SupplierKind, SupplierStatus, PlacedVia } from "@/lib/erp/purchases/types";
 import { ALL } from "@/lib/shared/enums";
 import { sortParams } from "@/lib/shared/list-sort";
+import { pageField, pageSizeField } from "@/lib/shared/pagination";
 
 const id = z.string().uuid();
 
@@ -51,8 +52,8 @@ export const supplierFormSchema = z.object({
 export const saveSupplierSchema = supplierFormSchema.extend({ id: id.optional() });
 
 export const listSuppliersSchema = z.object({
-  page: z.number().int().min(1),
-  pageSize: z.number().int().min(1).max(50),
+  page: pageField,
+  pageSize: pageSizeField(),
   search: z.string().trim().max(80).optional(),
   status: z.nativeEnum(SupplierStatus).or(z.literal(ALL)),
   kind: z.nativeEnum(SupplierKind).optional(),
@@ -90,13 +91,13 @@ export const supplierItemIdSchema = z.object({ id });
 export const searchPurchasableSchema = z.object({
   search: z.string().trim().max(80).optional(),
   supplierId: id.optional(),
-  page: z.number().int().min(1).default(1),
-  pageSize: z.number().int().min(1).max(50).default(20),
+  page: pageField.default(1),
+  pageSize: pageSizeField().default(20),
 });
 
 export const listPurchasesSchema = z.object({
-  page: z.number().int().min(1),
-  pageSize: z.number().int().min(1).max(50),
+  page: pageField,
+  pageSize: pageSizeField(),
   search: z.string().trim().max(80).optional(),
   status: z.enum(["open", "draft", "received", "cancelled", "all"]),
   supplierId: id.optional(),

@@ -10,6 +10,7 @@ import {
   TEMPLATE_VARIABLES,
   type SettingKey,
 } from "./types";
+import { pageField, pageSizeField } from "@/lib/shared/pagination";
 
 const language = z.enum(SUPPORTED_LANGUAGES);
 
@@ -169,8 +170,8 @@ export const revertSchema = z.object({
 });
 
 export const listReleasesSchema = z.object({
-  page: z.number().int().min(1).default(1),
-  pageSize: z.number().int().min(1).max(50).default(20),
+  page: pageField.default(1),
+  pageSize: pageSizeField().default(20),
 });
 
 // Catalog showcase ---------------------------------------------------------------------------------
@@ -236,8 +237,8 @@ export const listShowcaseProductsSchema = z.object({
   collection: z.union([id, z.literal("none")]).optional(),
   offer: z.enum(["authorial", "custom", "resale"]).optional(),
   state: z.enum(SHOWCASE_STATES).default("all"),
-  page: z.number().int().min(1).default(1),
-  pageSize: z.number().int().min(1).max(100).default(20),
+  page: pageField.default(1),
+  pageSize: pageSizeField(100).default(20),
 });
 
 // What a release holds, checked when the public site reads it.
@@ -446,8 +447,8 @@ export const saveFairListingSchema = z.object({
 export const listRequestsSchema = z.object({
   status: z.enum(REQUEST_STATUSES).optional(),
   search: z.string().trim().max(80).optional(),
-  page: z.number().int().min(1).default(1),
-  pageSize: z.number().int().min(1).max(50).default(20),
+  page: pageField.default(1),
+  pageSize: pageSizeField().default(20),
 });
 
 export const updateRequestSchema = z.object({

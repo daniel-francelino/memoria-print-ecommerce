@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
-import { denied, fail, type Result } from "@/lib/shared/server-utils";
+import { notFound, denied, fail, type Result } from "@/lib/shared/server-utils";
 
 import { blockSchema, componentDef, emptyBlock } from "@/lib/shared/content/blocks";
 import { loadStructure } from "@/lib/cms/pages/pages.functions";
@@ -26,7 +26,7 @@ export const getSiteLayout = createServerFn({ method: "GET" })
     const structure = await loadStructure(caller);
     if ("error" in structure) return fail(structure.error, "Não foi possível carregar o layout.");
     const layout = structure.layouts.find((item) => item.id === data.layoutId);
-    if (!layout) return { ok: false, message: "Layout não encontrado." };
+    if (!layout) return notFound("Layout não encontrado.");
     return { ok: true, layout };
   });
 
@@ -62,7 +62,7 @@ export const saveSiteLayout = createServerFn({ method: "POST" })
       .eq("id", data.layoutId)
       .maybeSingle();
     if (readError) return fail(readError, "Não foi possível salvar o layout.");
-    if (!layout) return { ok: false, message: "Layout não encontrado." };
+    if (!layout) return notFound("Layout não encontrado.");
 
     const component = layout["component"] as string;
     const def = componentDef(component);

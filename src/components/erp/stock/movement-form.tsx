@@ -123,9 +123,9 @@ export function MovementForm({
     >
       {embedded ? null : (
         <h2 className="flex items-center gap-2 heading-card text-foreground">
-<ArrowLeftRight className="size-5 text-muted-foreground" aria-hidden="true" />
-Registrar movimento
-</h2>
+          <ArrowLeftRight className="size-5 text-muted-foreground" aria-hidden="true" />
+          Registrar movimento
+        </h2>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -178,13 +178,13 @@ Registrar movimento
         onValueChange={setReason}
       />
 
-      {after !== null ? (
+      {after !== null && delta !== null ? (
         <p
           role="status"
           className={problem ? "text-sm text-destructive" : "text-sm text-muted-foreground"}
         >
           {problem ??
-            `Saldo resultante: ${formatQuantity(after, item.unit)} (${delta! >= 0 ? "+" : ""}${formatQuantity(delta!, item.unit)}). Disponível: ${formatQuantity(after - item.reserved, item.unit)}.`}
+            `Saldo resultante: ${formatQuantity(after, item.unit)} (${delta >= 0 ? "+" : ""}${formatQuantity(delta, item.unit)}). Disponível: ${formatQuantity(after - item.reserved, item.unit)}.`}
         </p>
       ) : null}
 

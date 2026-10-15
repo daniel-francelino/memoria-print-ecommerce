@@ -1,7 +1,15 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import { requireActionServer, type Caller } from "@/lib/shared/auth/server-guards";
-import { cleanSearch, denied, fail, rangeOf, type Page, type Result } from "@/lib/shared/server-utils";
+import {
+  notFound,
+  cleanSearch,
+  denied,
+  fail,
+  rangeOf,
+  type Page,
+  type Result,
+} from "@/lib/shared/server-utils";
 import { mediaServerStorage } from "@/lib/shared/storage/server";
 
 import { inspectImage } from "./image-info";
@@ -282,7 +290,7 @@ export const getMedia = createServerFn({ method: "GET" })
       .maybeSingle();
 
     if (error) return fail(error, "Não foi possível carregar o arquivo.");
-    if (!row || row.status === "deleting") return { ok: false, message: "Arquivo não encontrado." };
+    if (!row || row.status === "deleting") return notFound("Arquivo não encontrado.");
 
     const rawVersions = (row.media_versions ?? []) as RawVersion[];
     const urls = await signUrls(caller, keysOf(rawVersions).filter(Boolean) as string[]);
@@ -326,7 +334,7 @@ export const updateMedia = createServerFn({ method: "POST" })
       .select("id");
 
     if (error) return fail(error);
-    if (!rows?.length) return { ok: false, message: "Arquivo não encontrado." };
+    if (!rows?.length) return notFound("Arquivo não encontrado.");
     return { ok: true };
   });
 
@@ -344,7 +352,7 @@ export const setMediaStatus = createServerFn({ method: "POST" })
       .select("id");
 
     if (error) return fail(error);
-    if (!rows?.length) return { ok: false, message: "Arquivo não encontrado." };
+    if (!rows?.length) return notFound("Arquivo não encontrado.");
     return { ok: true };
   });
 
@@ -363,12 +371,7 @@ export const deleteMedia = createServerFn({ method: "POST" })
       p_asset: data.id,
     });
     if (error) {
-      return {
-        ok: false,
-        message: error.message.includes("media_in_use")
-          ? "O arquivo tem utilizações que impedem a eliminação."
-          : fail(error, "Não foi possível excluir o arquivo.").message,
-      };
+      return fail(error, "Não foi possível excluir o arquivo.");
     }
 
     const removed = await mediaServerStorage(caller).remove((keys as string[]) ?? []);
@@ -497,7 +500,7 @@ export const confirmUpload = createServerFn({ method: "POST" })
       .select("id, storage_key, thumb_key, display_key, mime, size_bytes, status")
       .eq("id", data.sessionId)
       .maybeSingle();
-    if (!session) return { ok: false, message: "Sessão de upload não encontrada." };
+    if (!session) return notFound("Sessão de upload não encontrada.");
 
     const target = {
       id: session.id as string,

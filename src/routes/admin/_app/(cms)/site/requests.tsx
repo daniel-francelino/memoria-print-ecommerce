@@ -168,7 +168,7 @@ const greeting: Record<string, (name: string, number: number) => string> = {
 
 const whatsappOf = (request: SiteCustomRequest) =>
   `https://wa.me/${whatsappDigits(request.phone ?? "")}?text=${encodeURIComponent(
-    (greeting[request.language] ?? greeting["pt"]!)(request.name, request.number),
+    (greeting[request.language] ?? greeting["pt"])?.(request.name, request.number) ?? "",
   )}`;
 
 function RequestsPage() {

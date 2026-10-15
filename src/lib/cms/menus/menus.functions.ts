@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
-import { denied, fail, type Result } from "@/lib/shared/server-utils";
+import { notFound, denied, fail, type Result } from "@/lib/shared/server-utils";
 
 import { loadStructure } from "@/lib/cms/pages/pages.functions";
 import { createMenuSchema, deleteMenuSchema, saveMenuSchema } from "@/lib/shared/content/schemas";
@@ -27,7 +27,7 @@ export const getSiteMenu = createServerFn({ method: "GET" })
     const structure = await loadStructure(caller);
     if ("error" in structure) return fail(structure.error, "Não foi possível carregar o menu.");
     const menu = structure.menus.find((item) => item.id === data.menuId);
-    if (!menu) return { ok: false, message: "Menu não encontrado." };
+    if (!menu) return notFound("Menu não encontrado.");
     return { ok: true, menu };
   });
 

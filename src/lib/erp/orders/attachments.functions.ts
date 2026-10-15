@@ -14,7 +14,7 @@ import {
 import { inspectPdf } from "@/lib/shared/media/pdf-info";
 import { signUrls } from "@/lib/shared/media/signing";
 import type { UploadTicket } from "@/lib/shared/media/types";
-import { denied, fail, type Result } from "@/lib/shared/server-utils";
+import { notFound, denied, fail, type Result } from "@/lib/shared/server-utils";
 import { mediaServerStorage } from "@/lib/shared/storage/server";
 
 import {
@@ -110,7 +110,7 @@ export const getOrderAttachmentLink = createServerFn({ method: "POST" })
       .eq("status", "active")
       .maybeSingle();
     if (error) return fail(error, "Não foi possível abrir o arquivo.");
-    if (!row) return { ok: false, message: "Arquivo não encontrado." };
+    if (!row) return notFound("Arquivo não encontrado.");
 
     const key = row["storage_key"] as string;
     const links = await signUrls(caller, [key], 300, (row["original_name"] as string) ?? "arquivo");
@@ -134,7 +134,7 @@ export const createOrderAttachmentUploads = createServerFn({ method: "POST" })
       .select("id, status")
       .eq("id", data.orderId)
       .maybeSingle();
-    if (!order) return { ok: false, message: "Encomenda não encontrada." };
+    if (!order) return notFound("Encomenda não encontrada.");
     if (order["status"] === "completed" || order["status"] === "cancelled") {
       return { ok: false, message: "Esta encomenda já está concluída ou cancelada." };
     }
@@ -279,7 +279,7 @@ export const confirmOrderAttachment = createServerFn({ method: "POST" })
       .select("id, storage_key, thumb_key, display_key, mime, size_bytes, status")
       .eq("id", data.sessionId)
       .maybeSingle();
-    if (!session) return { ok: false, message: "Sessão de upload não encontrada." };
+    if (!session) return notFound("Sessão de upload não encontrada.");
 
     const target: SessionKeys = {
       id: session["id"] as string,

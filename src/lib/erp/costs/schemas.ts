@@ -4,6 +4,7 @@ import { expenseFocusSchema } from "@/lib/erp/dashboard/focus";
 import { ExpenseNature, CostComponent, ExpenseStatus, Settlement } from "@/lib/erp/costs/types";
 import { PaymentMethod } from "@/lib/erp/payments/types";
 import { ALL } from "@/lib/shared/enums";
+import { pageField, pageSizeField } from "@/lib/shared/pagination";
 
 const id = z.string().uuid();
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use uma data válida.");
@@ -14,8 +15,8 @@ const cents = (message: string) =>
   z.number({ invalid_type_error: message, required_error: message }).int(message).min(1, message);
 
 export const listExpensesSchema = z.object({
-  page: z.number().int().min(1),
-  pageSize: z.number().int().min(1).max(50),
+  page: pageField,
+  pageSize: pageSizeField(),
   search: z.string().trim().max(80).optional(),
   status: z.nativeEnum(ExpenseStatus).or(z.literal(ALL)),
   nature: nature.optional(),
@@ -79,14 +80,14 @@ export const duplicatesSchema = z.object({
 });
 
 export const listOrderCostsSchema = z.object({
-  page: z.number().int().min(1),
-  pageSize: z.number().int().min(1).max(50),
+  page: pageField,
+  pageSize: pageSizeField(),
   search: z.string().trim().max(80).optional(),
 });
 
 export const listSaleMarginsSchema = z.object({
-  page: z.number().int().min(1),
-  pageSize: z.number().int().min(1).max(50),
+  page: pageField,
+  pageSize: pageSizeField(),
   search: z.string().trim().max(80).optional(),
 });
 

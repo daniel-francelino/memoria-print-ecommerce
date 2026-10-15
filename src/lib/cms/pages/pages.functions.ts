@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import { requireActionServer, type Caller } from "@/lib/shared/auth/server-guards";
-import { denied, fail, type Result } from "@/lib/shared/server-utils";
+import { notFound, denied, fail, type Result } from "@/lib/shared/server-utils";
 
 import { blockSchema, componentDef, normalizeContent } from "@/lib/shared/content/blocks";
 import { computePaths } from "@/lib/shared/content/paths";
@@ -197,7 +197,7 @@ export const getSitePage = createServerFn({ method: "GET" })
       const structure = await loadStructure(caller);
       if (isError(structure)) return fail(structure.error, "Não foi possível carregar a página.");
       const page = structure.pages.find((item) => item.id === data.pageId);
-      if (!page) return { ok: false, message: "Página não encontrada." };
+      if (!page) return notFound("Página não encontrada.");
       return { ok: true, page, blocks: structure.blocks[page.id] ?? [], structure };
     },
   );
@@ -307,7 +307,7 @@ export const saveSiteBlock = createServerFn({ method: "POST" })
       .eq("id", data.blockId)
       .maybeSingle();
     if (readError) return fail(readError, "Não foi possível salvar o bloco.");
-    if (!block) return { ok: false, message: "Bloco não encontrado." };
+    if (!block) return notFound("Bloco não encontrado.");
 
     const component = block["component"] as string;
     const def = componentDef(component);

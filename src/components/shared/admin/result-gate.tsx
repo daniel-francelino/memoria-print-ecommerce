@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { EmptyState } from "@/components/shared/admin/empty-state";
 import { FormSkeleton } from "@/components/shared/admin/skeletons";
+import type { Failure } from "@/lib/shared/server-utils";
 
 /**
  * Renders the data a form needs (categories, products…) once a server result is in: a loading
@@ -14,7 +15,7 @@ export function ResultGate<D extends { ok: true }>({
   empty,
   children,
 }: {
-  result: D | { ok: false; message: string } | undefined;
+  result: D | Failure | undefined;
   isEmpty?: (data: D) => boolean;
   empty?: { title: string; description: string };
   children: (data: D) => ReactNode;

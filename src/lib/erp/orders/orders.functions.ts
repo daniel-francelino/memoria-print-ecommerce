@@ -4,7 +4,15 @@ import { createServerFn } from "@tanstack/react-start";
 import { focusIds } from "@/lib/erp/dashboard/focus";
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import { purgeOrderFiles } from "@/lib/erp/orders/attachments-purge";
-import { cleanSearch, denied, fail, rangeOf, type Page, type Result } from "@/lib/shared/server-utils";
+import {
+  notFound,
+  cleanSearch,
+  denied,
+  fail,
+  rangeOf,
+  type Page,
+  type Result,
+} from "@/lib/shared/server-utils";
 
 import {
   addTaskSchema,
@@ -210,7 +218,7 @@ export const getOrder = createServerFn({ method: "GET" })
       .eq("id", data.id)
       .maybeSingle();
     if (error) return fail(error, "Não foi possível carregar a encomenda.");
-    if (!row) return { ok: false, message: "Encomenda não encontrada." };
+    if (!row) return notFound("Encomenda não encontrada.");
 
     const [lines, tasks, fulfillments, log, totals, assignees] = await Promise.all([
       caller.supabase.from("order_items").select("*").eq("order_id", data.id).order("line_no"),

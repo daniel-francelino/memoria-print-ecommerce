@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import {
+  notFound,
   applySort,
   cleanSearch,
   denied,
@@ -88,7 +89,7 @@ export const getCategory = createServerFn({ method: "GET" })
       .maybeSingle();
 
     if (error) return fail(error, "Não foi possível carregar a categoria.");
-    if (!row) return { ok: false, message: "Categoria não encontrada." };
+    if (!row) return notFound("Categoria não encontrada.");
 
     const canSeeProducts =
       (await caller.supabase.rpc("has_action", { p_action: "products.view" })).data === true;
@@ -187,7 +188,7 @@ export const setCategoryStatus = createServerFn({ method: "POST" })
       .select("id");
 
     if (error) return fail(error);
-    if (!rows?.length) return { ok: false, message: "Categoria não encontrada." };
+    if (!rows?.length) return notFound("Categoria não encontrada.");
     return { ok: true };
   });
 
@@ -205,7 +206,7 @@ export const deleteCategory = createServerFn({ method: "POST" })
       .select("id");
 
     if (error) return fail(error, "Não foi possível excluir a categoria.");
-    if (!rows?.length) return { ok: false, message: "Categoria não encontrada." };
+    if (!rows?.length) return notFound("Categoria não encontrada.");
     return { ok: true };
   });
 
@@ -224,7 +225,7 @@ export const saveAttribute = createServerFn({ method: "POST" })
         .eq("id", data.id)
         .select("id");
       if (error) return fail(error);
-      if (!rows?.length) return { ok: false, message: "Atributo não encontrado." };
+      if (!rows?.length) return notFound("Atributo não encontrado.");
       return { ok: true, id: data.id };
     }
 
@@ -263,7 +264,7 @@ export const setAttributeStatus = createServerFn({ method: "POST" })
       .eq("id", data.id)
       .select("id");
     if (error) return fail(error);
-    if (!rows?.length) return { ok: false, message: "Atributo não encontrado." };
+    if (!rows?.length) return notFound("Atributo não encontrado.");
     return { ok: true };
   });
 
@@ -279,7 +280,7 @@ export const deleteAttribute = createServerFn({ method: "POST" })
       .eq("id", data.id)
       .select("id");
     if (error) return fail(error, "Não foi possível excluir o atributo.");
-    if (!rows?.length) return { ok: false, message: "Atributo não encontrado." };
+    if (!rows?.length) return notFound("Atributo não encontrado.");
     return { ok: true };
   });
 
@@ -302,7 +303,7 @@ export const saveOption = createServerFn({ method: "POST" })
         .eq("id", data.id)
         .select("id");
       if (error) return fail(error);
-      if (!rows?.length) return { ok: false, message: "Opção não encontrada." };
+      if (!rows?.length) return notFound("Opção não encontrada.");
       return { ok: true, id: data.id };
     }
 
@@ -340,7 +341,7 @@ export const setOptionStatus = createServerFn({ method: "POST" })
       .eq("id", data.id)
       .select("id");
     if (error) return fail(error);
-    if (!rows?.length) return { ok: false, message: "Opção não encontrada." };
+    if (!rows?.length) return notFound("Opção não encontrada.");
     return { ok: true };
   });
 
@@ -356,7 +357,7 @@ export const deleteOption = createServerFn({ method: "POST" })
       .eq("id", data.id)
       .select("id");
     if (error) return fail(error, "Não foi possível excluir a opção.");
-    if (!rows?.length) return { ok: false, message: "Opção não encontrada." };
+    if (!rows?.length) return notFound("Opção não encontrada.");
     return { ok: true };
   });
 
@@ -375,7 +376,7 @@ export const moveItem = createServerFn({ method: "POST" })
       .select(`id, ${parentColumn}`)
       .eq("id", data.id)
       .maybeSingle();
-    if (!item) return { ok: false, message: "Registro não encontrado." };
+    if (!item) return notFound("Registro não encontrado.");
 
     const { data: siblings, error } = await caller.supabase
       .from(table)

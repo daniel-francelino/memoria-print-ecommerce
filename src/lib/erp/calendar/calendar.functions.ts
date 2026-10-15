@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
-import { denied, fail, type Result } from "@/lib/shared/server-utils";
+import { notFound, denied, fail, type Result } from "@/lib/shared/server-utils";
 
 import type { CalendarEntry, CalendarEvent, CalendarPeriod, EventKind } from "./types";
 import { EventStatus } from "./types";
@@ -123,7 +123,7 @@ export const getCalendarEntry = createServerFn({ method: "GET" })
       .eq("id", data.id)
       .maybeSingle();
     if (error) return fail(error, "Não foi possível carregar o compromisso.");
-    if (!row) return { ok: false, message: "Compromisso não encontrado." };
+    if (!row) return notFound("Compromisso não encontrado.");
     return {
       ok: true,
       entry: {

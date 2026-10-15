@@ -4,13 +4,14 @@ import { paymentLineSchema } from "@/lib/erp/payments/schemas";
 import { SaleSort } from "@/lib/erp/sales/catalog";
 import { SaleStatus } from "@/lib/erp/sales/types";
 import { ALL } from "@/lib/shared/enums";
+import { pageField, pageSizeField } from "@/lib/shared/pagination";
 
 const id = z.string().uuid();
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use uma data válida.");
 
 export const listSalesSchema = z.object({
-  page: z.number().int().min(1),
-  pageSize: z.number().int().min(1).max(50),
+  page: pageField,
+  pageSize: pageSizeField(),
   search: z.string().trim().max(80).optional(),
   status: z.nativeEnum(SaleStatus).or(z.literal(ALL)),
   channel: z.string().max(31).optional(),
@@ -34,8 +35,8 @@ export const searchSaleVariantsSchema = z.object({
   /** Attribute name -> option name, for example `{ Tamanho: "A4" }`. */
   options: z.record(z.string().max(40), z.string().max(40)).optional(),
   sort: z.nativeEnum(SaleSort).optional(),
-  page: z.number().int().min(1),
-  pageSize: z.number().int().min(1).max(50),
+  page: pageField,
+  pageSize: pageSizeField(),
 });
 export const customerSalesSchema = z.object({ customerId: id });
 

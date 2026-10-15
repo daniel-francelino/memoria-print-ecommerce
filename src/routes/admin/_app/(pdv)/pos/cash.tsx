@@ -39,6 +39,8 @@ import {
 } from "@/lib/pdv/sell/pos.functions";
 import { CASH_NOTE_THRESHOLD_CENTS, sessionCode, type PosSession } from "@/lib/pdv/sell/types";
 import { paymentMethodLabels, type PaymentMethod } from "@/lib/erp/payments/types";
+import { z } from "zod";
+import { readStored } from "@/lib/shared/stored";
 
 export const Route = createFileRoute("/admin/_app/(pdv)/pos/cash")({
   head: adminHead("Caixa"),
@@ -121,12 +123,13 @@ function CashPage() {
 
   // A sale sent without an answer (see the sell screen) blocks closing until it is verified.
   const [pendingSale] = useState(() => {
-    try {
-      const raw = window.localStorage.getItem(`memoria.pos.${session.id}.draft`);
-      return raw ? Boolean((JSON.parse(raw) as { pending?: boolean }).pending) : false;
-    } catch {
-      return false;
-    }
+    return (
+      readStored(
+        `memoria.pos.${session.id}.draft`,
+        z.object({ pending: z.boolean().optional() }).passthrough(),
+        {},
+      ).pending === true
+    );
   });
 
   const countedCents = parseEurosToCents(counted);

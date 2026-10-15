@@ -1,11 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import { dbErrorMessage } from "./errors";
+import { notFound, type Result } from "@/lib/shared/server-utils";
 import { deleteRoleSchema, saveRoleSchema } from "./schemas";
 import { requireActionServer } from "./server-guards";
 import type { ActionInfo, RoleDetail } from "./types";
-
-type Result<T = object> = ({ ok: true } & T) | { ok: false; message: string };
 
 export const listRoles = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ roles: RoleDetail[]; catalog: ActionInfo[] }>> => {
@@ -92,6 +91,6 @@ export const deleteRole = createServerFn({ method: "POST" })
       .select("id");
 
     if (error) return { ok: false, message: dbErrorMessage(error.message) };
-    if (!deleted?.length) return { ok: false, message: "Perfil não encontrado." };
+    if (!deleted?.length) return notFound("Perfil não encontrado.");
     return { ok: true };
   });

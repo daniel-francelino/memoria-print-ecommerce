@@ -1,7 +1,15 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
-import { cleanSearch, denied, fail, rangeOf, type Page, type Result } from "@/lib/shared/server-utils";
+import {
+  notFound,
+  cleanSearch,
+  denied,
+  fail,
+  rangeOf,
+  type Page,
+  type Result,
+} from "@/lib/shared/server-utils";
 
 import {
   createSaleSchema,
@@ -144,7 +152,7 @@ export const getSale = createServerFn({ method: "GET" })
       .eq("id", data.id)
       .maybeSingle();
     if (error) return fail(error, "Não foi possível carregar a venda.");
-    if (!row) return { ok: false, message: "Venda não encontrada." };
+    if (!row) return notFound("Venda não encontrada.");
 
     const [items, returns, returnItems, costs, margin] = await Promise.all([
       caller.supabase.from("sale_items").select("*").eq("sale_id", data.id).order("line_no"),

@@ -1,10 +1,28 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
-import { denied, fail, rangeOf, type Page, type Result } from "@/lib/shared/server-utils";
+import { z } from "zod";
 
-import { listRequestsSchema, requestIdSchema, updateRequestSchema } from "@/lib/shared/content/schemas";
-import type { Language, RequestStatus, SiteCustomRequest } from "@/lib/shared/content/types";
+import {
+  denied,
+  fail,
+  parseOutput,
+  rangeOf,
+  type Page,
+  type Result,
+} from "@/lib/shared/server-utils";
+
+import {
+  listRequestsSchema,
+  requestIdSchema,
+  updateRequestSchema,
+} from "@/lib/shared/content/schemas";
+import {
+  REQUEST_STATUSES,
+  type Language,
+  type RequestStatus,
+  type SiteCustomRequest,
+} from "@/lib/shared/content/types";
 
 const toRequest = (row: Record<string, unknown>): SiteCustomRequest => ({
   id: row["id"] as string,
@@ -50,10 +68,14 @@ export const countCustomRequests = createServerFn({ method: "GET" }).handler(
     if (!caller) return denied;
     const { data, error } = await caller.supabase.rpc("site_custom_requests_counts");
     if (error) return fail(error, "Não foi possível contar os pedidos.");
+    const parsed = parseOutput(
+      z.array(z.object({ status: z.enum(REQUEST_STATUSES), total: z.coerce.number() })),
+      data ?? [],
+      "Não foi possível contar os pedidos.",
+    );
+    if (!parsed.ok) return parsed;
     const counts: Partial<Record<RequestStatus, number>> = {};
-    for (const row of (data ?? []) as { status: RequestStatus; total: number }[]) {
-      counts[row.status] = Number(row.total);
-    }
+    for (const row of parsed.value) counts[row.status] = row.total;
     return { ok: true, counts };
   },
 );

@@ -2,7 +2,7 @@ import type { Offer } from "@/lib/erp/catalog/types";
 import { createServerFn } from "@tanstack/react-start";
 
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
-import { denied, fail, rangeOf, type Page, type Result } from "@/lib/shared/server-utils";
+import { notFound, denied, fail, rangeOf, type Page, type Result } from "@/lib/shared/server-utils";
 
 import {
   cashMovementSchema,
@@ -104,7 +104,7 @@ export const getPosSessionTotals = createServerFn({ method: "GET" })
     if (movements.error) return fail(movements.error, "Não foi possível carregar os movimentos.");
 
     const row = ((totals.data ?? []) as Record<string, unknown>[])[0];
-    if (!row) return { ok: false, message: "Caixa não encontrada." };
+    if (!row) return notFound("Caixa não encontrada.");
     return {
       ok: true,
       totals: {

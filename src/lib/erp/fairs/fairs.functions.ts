@@ -3,6 +3,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { focusIds } from "@/lib/erp/dashboard/focus";
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import {
+  notFound,
   applySort,
   cleanSearch,
   denied,
@@ -159,7 +160,7 @@ export const getFair = createServerFn({ method: "GET" })
       .eq("id", data.id)
       .maybeSingle();
     if (error) return fail(error, "Não foi possível carregar a feira.");
-    if (!row) return { ok: false, message: "Feira não encontrada." };
+    if (!row) return notFound("Feira não encontrada.");
 
     const [tasks, budget, packing, events] = await Promise.all([
       caller.supabase.from("fair_tasks").select("*").eq("fair_id", data.id).order("created_at"),

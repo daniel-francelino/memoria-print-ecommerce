@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import { requireApprovedServer } from "@/lib/shared/auth/server-guards";
+import type { Result } from "@/lib/shared/server-utils";
 
 import {
   listNotificationsSchema,
@@ -16,8 +17,6 @@ import type {
   NotificationSummary,
 } from "./types";
 import { NotificationFilter } from "@/lib/shared/notifications/types";
-
-type Result<T = object> = ({ ok: true } & T) | { ok: false; message: string };
 
 const COLUMNS = "id, kind, title, body, link, severity, status, read_at, snoozed_until, created_at";
 const DAY_MS = 24 * 60 * 60 * 1000;

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { fairFocusSchema } from "@/lib/erp/dashboard/focus";
 import { FairKind, FairStatus } from "@/lib/erp/fairs/types";
 import { sortParams } from "@/lib/shared/list-sort";
+import { pageField, pageSizeField } from "@/lib/shared/pagination";
 
 const id = z.string().uuid();
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use uma data válida.");
@@ -15,8 +16,8 @@ const text = (max: number) =>
     .transform((value) => value || undefined);
 
 export const listFairsSchema = z.object({
-  page: z.number().int().min(1),
-  pageSize: z.number().int().min(1).max(50),
+  page: pageField,
+  pageSize: pageSizeField(),
   search: z.string().trim().max(80).optional(),
   status: z.enum(["active", "held", "closed", "all"]),
   includeArchived: z.boolean().optional(),

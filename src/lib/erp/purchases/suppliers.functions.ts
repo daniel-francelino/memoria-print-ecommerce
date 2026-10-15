@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import {
+  notFound,
   applySort,
   cleanSearch,
   denied,
@@ -172,7 +173,7 @@ export const getSupplier = createServerFn({ method: "GET" })
       .eq("id", data.id)
       .maybeSingle();
     if (error) return fail(error, "Não foi possível carregar o fornecedor.");
-    if (!row) return { ok: false, message: "Fornecedor não encontrado." };
+    if (!row) return notFound("Fornecedor não encontrado.");
 
     const { data: items } = await caller.supabase
       .from("supplier_items")
@@ -216,7 +217,7 @@ export const saveSupplier = createServerFn({ method: "POST" })
         .eq("id", data.id)
         .select("id");
       if (error) return fail(error, "Não foi possível salvar o fornecedor.");
-      if (!rows?.length) return { ok: false, message: "Fornecedor não encontrado." };
+      if (!rows?.length) return notFound("Fornecedor não encontrado.");
       return { ok: true, id: data.id };
     }
     const { data: row, error } = await caller.supabase
@@ -239,7 +240,7 @@ export const setSupplierStatus = createServerFn({ method: "POST" })
       .eq("id", data.id)
       .select("id");
     if (error) return fail(error);
-    if (!rows?.length) return { ok: false, message: "Fornecedor não encontrado." };
+    if (!rows?.length) return notFound("Fornecedor não encontrado.");
     return { ok: true };
   });
 
@@ -255,14 +256,15 @@ export const deleteSupplier = createServerFn({ method: "POST" })
       .eq("id", data.id)
       .select("id");
     if (error) {
-      return {
-        ok: false,
-        message: error.message.includes("foreign key")
-          ? "Este fornecedor tem compras ou despesas: inative-o em vez de o excluir."
-          : "Não foi possível excluir o fornecedor.",
-      };
+      const failure = fail(error, "Não foi possível excluir o fornecedor.");
+      return failure.code === "in_use"
+        ? {
+            ...failure,
+            message: "Este fornecedor tem compras ou despesas: inative-o em vez de o excluir.",
+          }
+        : failure;
     }
-    if (!rows?.length) return { ok: false, message: "Fornecedor não encontrado." };
+    if (!rows?.length) return notFound("Fornecedor não encontrado.");
     return { ok: true };
   });
 

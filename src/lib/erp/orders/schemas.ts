@@ -1,7 +1,14 @@
 import { z } from "zod";
 
 import { orderFocusSchema } from "@/lib/erp/dashboard/focus";
-import { Channel, Priority, DeliveryMethod, PaymentTerms, TaskStatus } from "@/lib/erp/orders/types";
+import {
+  Channel,
+  Priority,
+  DeliveryMethod,
+  PaymentTerms,
+  TaskStatus,
+} from "@/lib/erp/orders/types";
+import { pageField, pageSizeField } from "@/lib/shared/pagination";
 
 const id = z.string().uuid();
 const optionalText = (max: number) =>
@@ -13,8 +20,8 @@ const optionalText = (max: number) =>
     .transform((value) => value || undefined);
 
 export const listOrdersSchema = z.object({
-  page: z.number().int().min(1),
-  pageSize: z.number().int().min(1).max(50),
+  page: pageField,
+  pageSize: pageSizeField(),
   search: z.string().trim().max(80).optional(),
   status: z.enum(["open", "draft", "completed", "cancelled", "all"]),
   responsibleId: id.optional(),

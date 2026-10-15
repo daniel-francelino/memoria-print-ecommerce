@@ -22,11 +22,14 @@ export type Preset = {
   range: (today: string) => { from: string; to: string };
 };
 
+/** This month up to today: the period a report opens on. */
+export const thisMonth = (today: string) => ({ from: `${today.slice(0, 8)}01`, to: today });
+
 export const presets: Preset[] = [
   {
     key: "month",
     label: "Este mês",
-    range: (today) => ({ from: `${today.slice(0, 8)}01`, to: today }),
+    range: thisMonth,
   },
   {
     key: "last-month",

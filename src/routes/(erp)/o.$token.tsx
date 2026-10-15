@@ -144,7 +144,8 @@ function Notice({
 function overallPhase(order: PortalOrder) {
   if (order.lines.length === 0) return 0;
   const slowest = Math.min(...order.lines.map((line) => portalStepOrder.indexOf(line.step)));
-  const step = portalStepOrder[slowest] ?? portalStepOrder[0]!;
+  const step = portalStepOrder[slowest] ?? portalStepOrder[0];
+  if (!step) return 0;
   const key = phaseOfStep[step];
   return portalPhases.findIndex((phase) => phase.key === key);
 }

@@ -4,7 +4,15 @@ import { z } from "zod";
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import { isDocumentMime } from "@/lib/shared/media/limits";
 import { signUrls } from "@/lib/shared/media/signing";
-import { cleanSearch, denied, fail, rangeOf, type Page, type Result } from "@/lib/shared/server-utils";
+import {
+  cleanSearch,
+  denied,
+  fail,
+  rangeOf,
+  type Page,
+  type Result,
+} from "@/lib/shared/server-utils";
+import { pageField, pageSizeField } from "@/lib/shared/pagination";
 
 /** A reference file of some order, as the media library lists it (read only). */
 export type OrderLibraryItem = {
@@ -22,8 +30,8 @@ export type OrderLibraryItem = {
 };
 
 const listSchema = z.object({
-  page: z.number().int().min(1),
-  pageSize: z.number().int().min(1).max(48),
+  page: pageField,
+  pageSize: pageSizeField(48),
   search: z.string().trim().max(80).optional(),
 });
 

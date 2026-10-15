@@ -2,6 +2,7 @@ import { z } from "zod";
 import { CustomerStatus } from "@/lib/erp/customers/types";
 import { ALL } from "@/lib/shared/enums";
 import { isPlausiblePhone } from "@/lib/shared/phone";
+import { pageField, pageSizeField } from "@/lib/shared/pagination";
 
 const id = z.string().uuid();
 
@@ -68,8 +69,8 @@ export const createCustomerSchema = customerFormSchema.extend({
 export const updateCustomerSchema = customerFormSchema.extend({ id });
 
 export const listCustomersSchema = z.object({
-  page: z.number().int().min(1),
-  pageSize: z.number().int().min(1).max(50),
+  page: pageField,
+  pageSize: pageSizeField(),
   search: z.string().trim().max(80).optional(),
   status: z.nativeEnum(CustomerStatus).or(z.literal(ALL)),
   sourceId: id.optional(),
@@ -87,6 +88,6 @@ export const searchCustomersSchema = z.object({ search: z.string().trim().max(80
 
 export const customerOrdersSchema = z.object({
   customerId: id,
-  page: z.number().int().min(1),
-  pageSize: z.number().int().min(1).max(20),
+  page: pageField,
+  pageSize: pageSizeField(20),
 });

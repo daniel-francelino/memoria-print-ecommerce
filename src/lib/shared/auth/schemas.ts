@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { AccountStatus } from "@/lib/shared/auth/types";
+import { pageField, pageSizeField } from "@/lib/shared/pagination";
 
 const email = z.string().trim().min(1, "Indique o seu email.").email("Email inválido.");
 
@@ -61,8 +62,8 @@ export const setAccessSchema = z
   });
 
 export const listProfilesSchema = z.object({
-  page: z.number().int().min(1),
-  pageSize: z.number().int().min(1).max(50),
+  page: pageField,
+  pageSize: pageSizeField(),
   search: z.string().trim().max(80).optional(),
   status: z.enum(["all", "pending", "approved", "other"]),
 });

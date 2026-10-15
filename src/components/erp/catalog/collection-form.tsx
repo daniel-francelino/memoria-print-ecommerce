@@ -8,11 +8,15 @@ import { TextAreaField } from "@/components/shared/admin/form-fields";
 import { Button } from "@/components/shared/ui/button";
 import { DatePickerField } from "@/components/shared/ui/date-picker-field";
 import { CollectionProductsField } from "@/components/erp/catalog/collection-products-field";
-import { useCollectionProducts, type CollectionProductItem } from "@/hooks/erp/catalog/use-collection-products";
+import {
+  useCollectionProducts,
+  type CollectionProductItem,
+} from "@/hooks/erp/catalog/use-collection-products";
 import { useFormSubmit } from "@/hooks/shared/use-form-submit";
 import { bypassUnsavedGuard, useUnsavedChanges } from "@/hooks/shared/use-unsaved-changes";
 import { createCollection, saveCollection } from "@/lib/erp/catalog/collections.functions";
 import { collectionFormSchema } from "@/lib/erp/catalog/schemas";
+import type { CollectionStatus } from "@/lib/erp/catalog/types";
 import { formClassName } from "@/lib/shared/utils";
 
 /** Name, description and launch date of a collection; creates when there is no `collection`. */
@@ -30,7 +34,7 @@ export function CollectionForm({
     name: string;
     description: string | null;
     launchDate: string | null;
-    status?: string;
+    status?: CollectionStatus;
   };
   readOnly?: boolean;
   /** Products of the collection; when given, they are edited together with the form. */

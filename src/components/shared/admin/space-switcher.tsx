@@ -18,12 +18,18 @@ import { cn } from "@/lib/shared/utils";
 
 import { inSiteSpace } from "./nav-config";
 
+type SpaceTone =
+  | "bg-terracota text-primary-foreground"
+  | "bg-azul text-primary-foreground"
+  | "bg-cacto text-primary-foreground"
+  | "bg-argila text-primary-foreground";
+
 type Space = {
   key: string;
   title: string;
   icon: LucideIcon;
   /** Tile colour (brand tokens only). */
-  tone: string;
+  tone: SpaceTone;
   to?: keyof FileRoutesByTo;
   /** Action the person needs for the space to show up. */
   action?: ActionKey;

@@ -10,7 +10,7 @@ import { can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { useAuth } from "@/lib/shared/auth/use-auth";
-import { presets, todayLisbon } from "@/lib/erp/reports/dates";
+import { thisMonth, todayLisbon } from "@/lib/erp/reports/dates";
 
 const AREAS = ["overview", "products", "channels", "fairs", "cash"] as const;
 type Area = (typeof AREAS)[number];
@@ -36,7 +36,7 @@ export const Route = createFileRoute("/admin/_app/(erp)/reports/")({
   beforeLoad: ({ context }) => requireAction(context, "reports.view"),
   // Filters live in the URL: a report can be shared and survives a refresh.
   validateSearch: (search: Record<string, unknown>): Search => {
-    const month = presets[0]!.range(todayLisbon());
+    const month = thisMonth(todayLisbon());
     const offer = Object.values(Offer).find((value) => value === search["offer"]);
     return {
       area: AREAS.includes(search["area"] as Area) ? (search["area"] as Area) : "overview",

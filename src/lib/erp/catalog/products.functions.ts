@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import {
+  notFound,
   applySort,
   cleanSearch,
   denied,
@@ -239,7 +240,7 @@ export const getProduct = createServerFn({ method: "GET" })
       .maybeSingle();
 
     if (error) return fail(error, "Não foi possível carregar o produto.");
-    if (!row) return { ok: false, message: "Produto não encontrado." };
+    if (!row) return notFound("Produto não encontrado.");
 
     const seeVariants = await hasAction(caller, "variants.view");
     return {
@@ -345,7 +346,7 @@ export const setProductStatus = createServerFn({ method: "POST" })
       .select("id");
 
     if (error) return fail(error);
-    if (!rows?.length) return { ok: false, message: "Produto não encontrado." };
+    if (!rows?.length) return notFound("Produto não encontrado.");
     return { ok: true };
   });
 
@@ -362,7 +363,7 @@ export const deleteProduct = createServerFn({ method: "POST" })
       .select("id");
 
     if (error) return fail(error, "Não foi possível excluir o produto.");
-    if (!rows?.length) return { ok: false, message: "Produto não encontrado." };
+    if (!rows?.length) return notFound("Produto não encontrado.");
     return { ok: true };
   });
 

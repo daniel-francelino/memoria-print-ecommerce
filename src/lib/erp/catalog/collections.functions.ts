@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import {
+  notFound,
   applySort,
   cleanSearch,
   denied,
@@ -118,7 +119,7 @@ export const getCollection = createServerFn({ method: "GET" })
         .eq("id", data.id)
         .maybeSingle();
       if (error) return fail(error, "Não foi possível carregar a coleção.");
-      if (!row) return { ok: false, message: "Coleção não encontrada." };
+      if (!row) return notFound("Coleção não encontrada.");
 
       // Product names are only shown to people who can see products.
       const seeProducts = await canSee(caller, "products.view");
@@ -217,7 +218,7 @@ export const setCollectionStatus = createServerFn({ method: "POST" })
       .select("id");
 
     if (error) return fail(error);
-    if (!rows?.length) return { ok: false, message: "Coleção não encontrada." };
+    if (!rows?.length) return notFound("Coleção não encontrada.");
     return { ok: true };
   });
 
@@ -234,7 +235,7 @@ export const deleteCollection = createServerFn({ method: "POST" })
       .select("id");
 
     if (error) return fail(error, "Não foi possível excluir a coleção.");
-    if (!rows?.length) return { ok: false, message: "Coleção não encontrada." };
+    if (!rows?.length) return notFound("Coleção não encontrada.");
     return { ok: true };
   });
 

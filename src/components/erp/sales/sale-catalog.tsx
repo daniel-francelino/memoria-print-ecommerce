@@ -13,7 +13,7 @@ import { useInfiniteScroll } from "@/hooks/shared/use-infinite-scroll";
 import { useSaleCatalog } from "@/hooks/erp/sales/use-sale-catalog";
 import { useVariantThumbs } from "@/hooks/erp/catalog/use-thumbs";
 import { formatMoney } from "@/lib/shared/format";
-import { SaleSort, saleSortLabels } from "@/lib/erp/sales/catalog";
+import { type SaleSort, saleSortLabels } from "@/lib/erp/sales/catalog";
 import type { CatalogSource } from "@/lib/erp/sales/catalog-sources";
 import type { SaleCatalogVariant } from "@/lib/erp/sales/types";
 import { cn } from "@/lib/shared/utils";
