@@ -11,6 +11,7 @@ import { isSupportedLanguage } from "@/lib/shared/language";
 import type { RenderModel } from "@/lib/shared/content/render-model";
 import { getRenderModel } from "@/lib/cms/publishing/render.functions";
 import type { Language } from "@/lib/shared/content/types";
+import { Action } from "@/lib/shared/auth/actions";
 
 export const Route = createFileRoute("/admin/_app/(cms)/site/preview/$pageId")({
   head: adminHead("Pré-visualização do site"),
@@ -18,7 +19,7 @@ export const Route = createFileRoute("/admin/_app/(cms)/site/preview/$pageId")({
     const lang = typeof search["lang"] === "string" ? search["lang"] : "";
     return isSupportedLanguage(lang) ? { lang } : {};
   },
-  beforeLoad: ({ context }) => requireAction(context, "site.view"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Site.View),
   loader: ({ params }) => getRenderModel({ data: { pageId: params.pageId } }),
   pendingComponent: () => (
     <div className="p-6">

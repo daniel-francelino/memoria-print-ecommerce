@@ -10,6 +10,7 @@ import type {
 } from "./schemas";
 import { Supply } from "@/lib/erp/catalog/types";
 import type { TablesInsert } from "@/lib/shared/supabase/types";
+import type { ImageRole } from "@/lib/shared/media/types";
 
 type Caller = NonNullable<Awaited<ReturnType<typeof requireActionServer>>>;
 
@@ -268,7 +269,7 @@ export async function updateProductRow(
 export async function saveGalleryRows(
   caller: Caller,
   productId: string,
-  items: { versionId: string; role: "primary" | "gallery"; alt: string; caption: string }[],
+  items: { versionId: string; role: ImageRole; alt: string; caption: string }[],
 ): Promise<Result> {
   const { error } = await caller.supabase.rpc("set_product_images", {
     p_product: productId,

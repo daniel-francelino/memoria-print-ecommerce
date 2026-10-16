@@ -6,7 +6,7 @@ import { PageSkeleton } from "@/components/shared/admin/skeletons";
 import { ExpenseForm } from "@/components/erp/costs/expense-form";
 import { ExpenseStatusActions } from "@/components/erp/costs/expense-status-actions";
 import { ExpenseStatusBadge } from "@/components/erp/costs/expense-status-badge";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { useAuth } from "@/lib/shared/auth/use-auth";
@@ -25,7 +25,7 @@ import { DetailRow } from "@/components/shared/admin/detail-row";
 
 export const Route = createFileRoute("/admin/_app/(erp)/expenses/$expenseId")({
   head: adminHead("Despesa"),
-  beforeLoad: ({ context }) => requireAction(context, "expenses.view"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Expenses.View),
   loader: ({ params }) => getExpense({ data: { id: params.expenseId } }),
   pendingComponent: () => <PageSkeleton />,
   component: ExpensePage,
@@ -68,7 +68,7 @@ function ExpensePage() {
       />
 
       {isDraft ? (
-        can(auth, "expenses.update") ? (
+        can(auth, Action.Expenses.Update) ? (
           <ExpenseForm expense={expense} />
         ) : (
           <p className="text-sm text-muted-foreground">Sem permissão para editar este rascunho.</p>

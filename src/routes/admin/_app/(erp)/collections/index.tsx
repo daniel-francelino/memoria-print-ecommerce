@@ -20,7 +20,7 @@ import { useDeleteRecords } from "@/hooks/shared/use-delete-records";
 import { useEditorSheet } from "@/hooks/shared/use-editor-sheet";
 import { useListState } from "@/hooks/shared/use-list-state";
 import { useCollectionThumbs } from "@/hooks/erp/catalog/use-thumbs";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { useAuth } from "@/lib/shared/auth/use-auth";
@@ -32,14 +32,14 @@ import { QueryKey } from "@/lib/shared/query-keys";
 
 export const Route = createFileRoute("/admin/_app/(erp)/collections/")({
   head: adminHead("Coleções"),
-  beforeLoad: ({ context }) => requireAction(context, "collections.view"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Collections.View),
   component: CollectionsPage,
 });
 
 function CollectionsPage() {
   const auth = useAuth();
   const router = useRouter();
-  const canDelete = can(auth, "collections.delete");
+  const canDelete = can(auth, Action.Collections.Delete);
 
   const list = useListState<CollectionTab>("active");
   const sheet = useEditorSheet<Collection>([QueryKey.Collections]);
@@ -84,7 +84,7 @@ function CollectionsPage() {
         actions={
           <ListHeaderActions
             createLabel="Nova coleção"
-            canCreate={can(auth, "collections.create")}
+            canCreate={can(auth, Action.Collections.Create)}
             onCreate={() => sheet.open()}
             canDelete={canDelete}
             selectedCount={records.selectedIds.length}
@@ -111,7 +111,7 @@ function CollectionsPage() {
         rowKey={(collection) => collection.id}
         rowLabel={(collection) => collection.name}
         actions={rowActionsFor<Collection>({
-          onEdit: can(auth, "collections.update")
+          onEdit: can(auth, Action.Collections.Update)
             ? (collection) =>
                 void router.navigate({
                   to: "/admin/collections/$collectionId",

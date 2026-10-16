@@ -13,7 +13,7 @@ import {
 import { Skeleton } from "@/components/shared/ui/skeleton";
 import { useInfiniteScroll } from "@/hooks/shared/use-infinite-scroll";
 import { useProductThumbs, useVariantThumbs } from "@/hooks/erp/catalog/use-thumbs";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { formatMoney } from "@/lib/shared/format";
 import { listPosMenu, searchPosVariants } from "@/lib/pdv/sell/pos.functions";
@@ -245,7 +245,7 @@ export function PosCatalog({
     menuQuery.isPending ||
     (!showTiles && (query.isPending || (query.isPlaceholderData && query.isFetching) || typing));
 
-  const ownPictures = can(auth, "variants.view");
+  const ownPictures = can(auth, Action.Variants.View);
   const variantThumbs = useVariantThumbs(ownPictures ? variants.map((item) => item.id) : []);
   const productThumbs = useProductThumbs([
     ...(ownPictures ? [] : variants.map((item) => item.productId)),

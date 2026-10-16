@@ -2,7 +2,7 @@ import { useRouter } from "@tanstack/react-router";
 import { Check, CircleOff, Trash2 } from "lucide-react";
 import { RecordActions } from "@/components/shared/admin/record-actions";
 import { useServerAction } from "@/hooks/shared/use-server-action";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { deleteSupplier, setSupplierStatus } from "@/lib/erp/purchases/suppliers.functions";
 import type { Supplier } from "@/lib/erp/purchases/types";
@@ -12,7 +12,7 @@ export function SupplierStatusActions({ supplier }: { supplier: Supplier }) {
   const auth = useAuth();
   const router = useRouter();
   const action = useServerAction();
-  const allowed = can(auth, "supply.manage");
+  const allowed = can(auth, Action.Supply.Manage);
   const inactive = supplier.status === SupplierStatus.Inactive;
 
   return (

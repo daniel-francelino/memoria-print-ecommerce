@@ -13,7 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/shared/ui/select";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { formatDate } from "@/lib/shared/format";
 import { addOrderTask, setOrderTaskStatus } from "@/lib/erp/orders/orders.functions";
@@ -38,7 +38,7 @@ const nextTaskStatus: Record<TaskStatus, TaskStatus> = {
 export function TasksPanel({ order, assignees }: { order: OrderDetail; assignees: Assignee[] }) {
   const auth = useAuth();
   const { busy, run } = useRun();
-  const canEdit = can(auth, "orders.update") && order.status !== OrderStatus.Cancelled;
+  const canEdit = can(auth, Action.Orders.Update) && order.status !== OrderStatus.Cancelled;
   const [title, setTitle] = useState("");
   const [assigneeId, setAssigneeId] = useState("none");
   const [due, setDue] = useState("");

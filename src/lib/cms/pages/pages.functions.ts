@@ -31,6 +31,7 @@ import {
   type Translatable,
 } from "@/lib/shared/content/types";
 import type { Json } from "@/lib/shared/supabase/types";
+import { Action } from "@/lib/shared/auth/actions";
 
 const toBlock = (row: Record<string, unknown>): SiteBlock => ({
   id: row["id"] as string,
@@ -171,7 +172,7 @@ const isError = (
 
 export const listSitePages = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ structure: Structure }>> => {
-    const caller = await requireActionServer("site.view");
+    const caller = await requireActionServer(Action.Site.View);
     if (!caller) return denied;
     const structure = await loadStructure(caller);
     if (isError(structure)) return fail(structure.error, "Não foi possível carregar as páginas.");
@@ -185,7 +186,7 @@ export const getSitePage = createServerFn({ method: "GET" })
     async ({
       data,
     }): Promise<Result<{ page: SitePage; blocks: PlacedBlock[]; structure: Structure }>> => {
-      const caller = await requireActionServer("site.view");
+      const caller = await requireActionServer(Action.Site.View);
       if (!caller) return denied;
       const structure = await loadStructure(caller);
       if (isError(structure)) return fail(structure.error, "Não foi possível carregar a página.");
@@ -198,7 +199,7 @@ export const getSitePage = createServerFn({ method: "GET" })
 export const createSitePage = createServerFn({ method: "POST" })
   .validator(createPageSchema)
   .handler(async ({ data }): Promise<Result<{ id: string }>> => {
-    const caller = await requireActionServer("site.structure");
+    const caller = await requireActionServer(Action.Site.Structure);
     if (!caller) return denied;
     const { data: id, error } = await caller.supabase.rpc("site_create_page", {
       p_parent: data.parentId,
@@ -212,7 +213,7 @@ export const createSitePage = createServerFn({ method: "POST" })
 export const saveSitePage = createServerFn({ method: "POST" })
   .validator(savePageSchema)
   .handler(async ({ data }): Promise<Result<{ version: number }>> => {
-    const caller = await requireActionServer("site.edit");
+    const caller = await requireActionServer(Action.Site.Edit);
     if (!caller) return denied;
     const { data: version, error } = await caller.supabase.rpc("site_save_page", {
       p_page: data.pageId,
@@ -232,7 +233,7 @@ export const saveSitePage = createServerFn({ method: "POST" })
 export const deleteSitePage = createServerFn({ method: "POST" })
   .validator(deletePageSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("site.structure");
+    const caller = await requireActionServer(Action.Site.Structure);
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("site_delete_page", { p_page: data.pageId });
     if (error) return fail(error, "Não foi possível excluir a página.");
@@ -242,7 +243,7 @@ export const deleteSitePage = createServerFn({ method: "POST" })
 export const duplicateSitePage = createServerFn({ method: "POST" })
   .validator(duplicatePageSchema)
   .handler(async ({ data }): Promise<Result<{ id: string }>> => {
-    const caller = await requireActionServer("site.structure");
+    const caller = await requireActionServer(Action.Site.Structure);
     if (!caller) return denied;
     const { data: id, error } = await caller.supabase.rpc("site_duplicate_page", {
       p_page: data.pageId,
@@ -256,7 +257,7 @@ export const duplicateSitePage = createServerFn({ method: "POST" })
 export const addSiteBlock = createServerFn({ method: "POST" })
   .validator(addBlockSchema)
   .handler(async ({ data }): Promise<Result<{ id: string }>> => {
-    const caller = await requireActionServer("site.structure");
+    const caller = await requireActionServer(Action.Site.Structure);
     if (!caller) return denied;
     if (!data.component && !data.sharedId) {
       return invalid("Escolha um bloco para acrescentar.");
@@ -281,7 +282,7 @@ export const addSiteBlock = createServerFn({ method: "POST" })
 export const saveSiteBlock = createServerFn({ method: "POST" })
   .validator(saveBlockSchema)
   .handler(async ({ data }): Promise<Result<{ version: number }>> => {
-    const caller = await requireActionServer("site.edit");
+    const caller = await requireActionServer(Action.Site.Edit);
     if (!caller) return denied;
 
     const { data: block, error: readError } = await caller.supabase
@@ -319,7 +320,7 @@ export const saveSiteBlock = createServerFn({ method: "POST" })
 export const setSiteBlockVisible = createServerFn({ method: "POST" })
   .validator(setBlockVisibleSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("site.edit");
+    const caller = await requireActionServer(Action.Site.Edit);
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("site_set_block_visible", {
       p_page: data.pageId,
@@ -333,7 +334,7 @@ export const setSiteBlockVisible = createServerFn({ method: "POST" })
 export const reorderSiteBlocks = createServerFn({ method: "POST" })
   .validator(reorderBlocksSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("site.structure");
+    const caller = await requireActionServer(Action.Site.Structure);
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("site_reorder_blocks", {
       p_page: data.pageId,
@@ -346,7 +347,7 @@ export const reorderSiteBlocks = createServerFn({ method: "POST" })
 export const removeSiteBlock = createServerFn({ method: "POST" })
   .validator(removeBlockSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("site.structure");
+    const caller = await requireActionServer(Action.Site.Structure);
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("site_remove_block", {
       p_page: data.pageId,
@@ -359,7 +360,7 @@ export const removeSiteBlock = createServerFn({ method: "POST" })
 export const duplicateSiteBlock = createServerFn({ method: "POST" })
   .validator(duplicateBlockSchema)
   .handler(async ({ data }): Promise<Result<{ id: string }>> => {
-    const caller = await requireActionServer("site.structure");
+    const caller = await requireActionServer(Action.Site.Structure);
     if (!caller) return denied;
     const { data: id, error } = await caller.supabase.rpc("site_duplicate_block", {
       p_page: data.pageId,
@@ -372,7 +373,7 @@ export const duplicateSiteBlock = createServerFn({ method: "POST" })
 export const shareSiteBlock = createServerFn({ method: "POST" })
   .validator(shareBlockSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("site.structure");
+    const caller = await requireActionServer(Action.Site.Structure);
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("site_share_block", {
       p_block: data.blockId,
@@ -385,7 +386,7 @@ export const shareSiteBlock = createServerFn({ method: "POST" })
 export const unshareSiteBlock = createServerFn({ method: "POST" })
   .validator(unshareBlockSchema)
   .handler(async ({ data }): Promise<Result<{ id: string }>> => {
-    const caller = await requireActionServer("site.structure");
+    const caller = await requireActionServer(Action.Site.Structure);
     if (!caller) return denied;
     const { data: id, error } = await caller.supabase.rpc("site_unshare_block", {
       p_page: data.pageId,
@@ -398,7 +399,7 @@ export const unshareSiteBlock = createServerFn({ method: "POST" })
 export const deleteSharedBlock = createServerFn({ method: "POST" })
   .validator(deleteSharedBlockSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("site.structure");
+    const caller = await requireActionServer(Action.Site.Structure);
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("site_delete_shared_block", {
       p_block: data.blockId,

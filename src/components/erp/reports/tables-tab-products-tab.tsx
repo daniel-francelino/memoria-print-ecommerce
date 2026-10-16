@@ -18,11 +18,17 @@ import {
   useProductThumbs,
   useVariantThumbs,
 } from "@/hooks/erp/catalog/use-thumbs";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { formatMoney } from "@/lib/shared/format";
 import { exportTopItems, getTopItems } from "@/lib/erp/reports/reports.functions";
-import { groupLabels, type Group, type ReportFilters, type TopItem } from "@/lib/erp/reports/types";
+import {
+  Group,
+  groupLabels,
+  type ReportFilters,
+  type TopItem,
+  type ProductRanking,
+} from "@/lib/erp/reports/types";
 import { ChartFrame, RankedBars } from "./charts";
 import { Notice, TabHint, TableSkeleton } from "./widgets";
 import { Margin, PAGE_SIZE, RIGHT } from "./tables-tab-shared";
@@ -32,7 +38,7 @@ import { QueryKey } from "@/lib/shared/query-keys";
 export function ProductsTab({ filters }: { filters: ReportFilters }) {
   const auth = useAuth();
   const [group, setGroup] = useState<Group>("variant");
-  const [order, setOrder] = useState<"units" | "revenue">("units");
+  const [order, setOrder] = useState<ProductRanking>("units");
   const [page, setPage] = useState(1);
   const [exporting, setExporting] = useState(false);
 
@@ -68,11 +74,11 @@ export function ProductsTab({ filters }: { filters: ReportFilters }) {
   const withCost = rows.some((row) => row.costCents !== null);
   const keys = rows.map((row) => row.key);
   const thumbs = {
-    product: useProductThumbs(group === "product" ? keys : []),
-    variant: useVariantThumbs(group === "variant" ? keys : []),
-    collection: useCollectionThumbs(group === "collection" ? keys : []),
+    product: useProductThumbs(group === Group.Product ? keys : []),
+    variant: useVariantThumbs(group === Group.Variant ? keys : []),
+    collection: useCollectionThumbs(group === Group.Collection ? keys : []),
   };
-  const hasThumb = group !== "category";
+  const hasThumb = group !== Group.Category;
   const columns: DataTableColumn<TopItem>[] = [
     {
       id: "rank",
@@ -147,7 +153,7 @@ export function ProductsTab({ filters }: { filters: ReportFilters }) {
           <Select
             value={order}
             onValueChange={(value) => {
-              setOrder(value as "units" | "revenue");
+              setOrder(value as ProductRanking);
               setPage(1);
             }}
           >
@@ -160,7 +166,7 @@ export function ProductsTab({ filters }: { filters: ReportFilters }) {
             </SelectContent>
           </Select>
         </div>
-        {can(auth, "data.export") ? (
+        {can(auth, Action.Data.Export) ? (
           <Button
             type="button"
             variant="outline"

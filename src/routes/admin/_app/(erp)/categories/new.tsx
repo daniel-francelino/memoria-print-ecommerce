@@ -3,10 +3,11 @@ import { PageHeader } from "@/components/shared/admin/page-header";
 import { CategoryForm } from "@/components/erp/catalog/category-form";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
+import { Action } from "@/lib/shared/auth/actions";
 
 export const Route = createFileRoute("/admin/_app/(erp)/categories/new")({
   head: adminHead("Nova categoria"),
-  beforeLoad: ({ context }) => requireAction(context, "categories.create"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Categories.Create),
   component: NewCategoryPage,
 });
 

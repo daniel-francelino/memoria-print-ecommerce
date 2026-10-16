@@ -15,7 +15,7 @@ import { Checkbox } from "@/components/shared/ui/checkbox";
 import { Label } from "@/components/shared/ui/label";
 import { Textarea } from "@/components/shared/ui/textarea";
 import { useUnsavedChanges } from "@/hooks/shared/use-unsaved-changes";
-import { moduleLabels } from "@/lib/shared/auth/actions";
+import { Action, moduleLabels } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { grant, groupByModule, revoke } from "@/lib/shared/auth/role-matrix";
 import { deleteRole, listRoles, saveRole } from "@/lib/shared/auth/roles.functions";
@@ -26,7 +26,7 @@ import { cn } from "@/lib/shared/utils";
 import { SectionCard } from "@/components/shared/admin/section-card";
 
 export const Route = createFileRoute("/admin/_app/(shared)/roles")({
-  beforeLoad: ({ context }) => requireAction(context, "roles.manage"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Roles.Manage),
   loader: () => listRoles(),
   pendingComponent: () => <PageSkeleton />,
   component: RolesPage,

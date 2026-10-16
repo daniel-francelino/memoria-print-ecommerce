@@ -16,7 +16,7 @@ import {
   DialogTitle,
 } from "@/components/shared/ui/dialog";
 import { Skeleton } from "@/components/shared/ui/skeleton";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { formatDate, formatDateTime, formatMoney } from "@/lib/shared/format";
 import { listOrderQuotes, sendOrderQuote } from "@/lib/erp/orders/quotes.functions";
@@ -43,7 +43,7 @@ export function OrderQuotePanel({ order }: { order: OrderDetail }) {
   const queryClient = useQueryClient();
   const key = [QueryKey.OrderQuotes, order.id];
   const draft = order.status === OrderStatus.Draft;
-  const allowed = can(auth, "orders.share");
+  const allowed = can(auth, Action.Orders.Share);
 
   const [sending, setSending] = useState(false);
   const [sharing, setSharing] = useState(false);

@@ -45,6 +45,7 @@ import type {
 } from "./types";
 import { FairStatus } from "./types";
 import { Group } from "@/lib/erp/reports/types";
+import { Action } from "@/lib/shared/auth/actions";
 
 const num = (value: unknown) => Number(value ?? 0);
 const one = <T>(value: T | T[] | null): T | null =>
@@ -74,7 +75,7 @@ const toListItem = (row: Record<string, unknown>): FairListItem => {
 export const listFairs = createServerFn({ method: "GET" })
   .validator(listFairsSchema)
   .handler(async ({ data }): Promise<Result<Page<FairListItem>>> => {
-    const caller = await requireActionServer("fairs.view");
+    const caller = await requireActionServer(Action.Fairs.View);
     if (!caller) return denied;
 
     const [from, to] = rangeOf(data.page, data.pageSize);
@@ -121,7 +122,7 @@ export const listFairs = createServerFn({ method: "GET" })
 export const listFairOptions = createServerFn({ method: "GET" })
   .validator(fairOptionsSchema)
   .handler(async ({ data }): Promise<Result<{ fairs: FairOption[] }>> => {
-    const caller = await requireActionServer("fairs.view");
+    const caller = await requireActionServer(Action.Fairs.View);
     if (!caller) return denied;
 
     let query = caller.supabase
@@ -150,7 +151,7 @@ export const listFairOptions = createServerFn({ method: "GET" })
 export const getFair = createServerFn({ method: "GET" })
   .validator(fairIdSchema)
   .handler(async ({ data }): Promise<Result<{ fair: FairDetail }>> => {
-    const caller = await requireActionServer("fairs.view");
+    const caller = await requireActionServer(Action.Fairs.View);
     if (!caller) return denied;
 
     const { data: row, error } = await caller.supabase
@@ -256,7 +257,7 @@ export const getFair = createServerFn({ method: "GET" })
 export const getFairBalance = createServerFn({ method: "GET" })
   .validator(fairIdSchema)
   .handler(async ({ data }): Promise<Result<{ balance: FairBalance }>> => {
-    const caller = await requireActionServer("fairs.view");
+    const caller = await requireActionServer(Action.Fairs.View);
     if (!caller) return denied;
     const { data: balance, error } = await caller.supabase.rpc("fair_balance", { p_fair: data.id });
     if (error) return fail(error, "Não foi possível calcular o balanço.");
@@ -281,7 +282,7 @@ export const getFairActivity = createServerFn({ method: "GET" })
         orders: { id: string; number: string; status: string; customerName: string | null }[];
       }>
     > => {
-      const caller = await requireActionServer("fairs.view");
+      const caller = await requireActionServer(Action.Fairs.View);
       if (!caller) return denied;
 
       const [sales, orders] = await Promise.all([
@@ -323,7 +324,7 @@ export const getFairActivity = createServerFn({ method: "GET" })
 export const saveFair = createServerFn({ method: "POST" })
   .validator(saveFairSchema)
   .handler(async ({ data }): Promise<Result<{ id: string }>> => {
-    const caller = await requireActionServer(data.id ? "fairs.update" : "fairs.create");
+    const caller = await requireActionServer(data.id ? Action.Fairs.Update : Action.Fairs.Create);
     if (!caller) return denied;
 
     const { data: id, error } = await caller.supabase.rpc("save_fair", {
@@ -359,7 +360,7 @@ export const setFairStatus = createServerFn({ method: "POST" })
   .validator(setStatusSchema)
   .handler(async ({ data }): Promise<Result> => {
     const caller = await requireActionServer(
-      data.status === FairStatus.Cancelled ? "fairs.delete" : "fairs.update",
+      data.status === FairStatus.Cancelled ? Action.Fairs.Delete : Action.Fairs.Update,
     );
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("set_fair_status", {
@@ -375,7 +376,7 @@ export const setFairStatus = createServerFn({ method: "POST" })
 export const closeFairBalance = createServerFn({ method: "POST" })
   .validator(fairIdSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("fairs.update");
+    const caller = await requireActionServer(Action.Fairs.Update);
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("close_fair_balance", { p_fair: data.id });
     if (error) return fail(error, "Não foi possível concluir o balanço.");
@@ -385,7 +386,7 @@ export const closeFairBalance = createServerFn({ method: "POST" })
 export const archiveFair = createServerFn({ method: "POST" })
   .validator(fairIdSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("fairs.delete");
+    const caller = await requireActionServer(Action.Fairs.Delete);
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("archive_fair", { p_fair: data.id });
     if (error) return fail(error, "Não foi possível arquivar a feira.");
@@ -395,7 +396,7 @@ export const archiveFair = createServerFn({ method: "POST" })
 export const unarchiveFair = createServerFn({ method: "POST" })
   .validator(fairIdSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("fairs.delete");
+    const caller = await requireActionServer(Action.Fairs.Delete);
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("unarchive_fair", { p_fair: data.id });
     if (error) return fail(error, "Não foi possível repor a feira.");
@@ -405,7 +406,7 @@ export const unarchiveFair = createServerFn({ method: "POST" })
 export const deleteFair = createServerFn({ method: "POST" })
   .validator(fairIdSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("fairs.delete");
+    const caller = await requireActionServer(Action.Fairs.Delete);
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("delete_fair", { p_fair: data.id });
     if (error) return fail(error, "Não foi possível excluir a feira.");
@@ -415,7 +416,7 @@ export const deleteFair = createServerFn({ method: "POST" })
 export const duplicateFair = createServerFn({ method: "POST" })
   .validator(duplicateSchema)
   .handler(async ({ data }): Promise<Result<{ id: string }>> => {
-    const caller = await requireActionServer("fairs.create");
+    const caller = await requireActionServer(Action.Fairs.Create);
     if (!caller) return denied;
     const { data: id, error } = await caller.supabase.rpc("duplicate_fair", {
       p_fair: data.id,
@@ -430,7 +431,7 @@ export const duplicateFair = createServerFn({ method: "POST" })
 export const addFairTask = createServerFn({ method: "POST" })
   .validator(taskSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("fairs.update");
+    const caller = await requireActionServer(Action.Fairs.Update);
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("add_fair_task", {
       p_fair: data.fairId,
@@ -445,7 +446,7 @@ export const addFairTask = createServerFn({ method: "POST" })
 export const setFairTaskDone = createServerFn({ method: "POST" })
   .validator(taskDoneSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("fairs.update");
+    const caller = await requireActionServer(Action.Fairs.Update);
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("set_fair_task_done", {
       p_task: data.taskId,
@@ -458,7 +459,7 @@ export const setFairTaskDone = createServerFn({ method: "POST" })
 export const deleteFairTask = createServerFn({ method: "POST" })
   .validator(taskIdSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("fairs.update");
+    const caller = await requireActionServer(Action.Fairs.Update);
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("delete_fair_task", { p_task: data.taskId });
     if (error) return fail(error);
@@ -468,7 +469,7 @@ export const deleteFairTask = createServerFn({ method: "POST" })
 export const saveFairBudgetItem = createServerFn({ method: "POST" })
   .validator(budgetSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer(["fairs.update", "costs.manage"]);
+    const caller = await requireActionServer([Action.Fairs.Update, Action.Costs.Manage]);
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("save_fair_budget_item", {
       p_fair: data.fairId,
@@ -484,7 +485,7 @@ export const saveFairBudgetItem = createServerFn({ method: "POST" })
 export const deleteFairBudgetItem = createServerFn({ method: "POST" })
   .validator(budgetIdSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer(["fairs.update", "costs.manage"]);
+    const caller = await requireActionServer([Action.Fairs.Update, Action.Costs.Manage]);
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("delete_fair_budget_item", { p_id: data.id });
     if (error) return fail(error);
@@ -494,7 +495,7 @@ export const deleteFairBudgetItem = createServerFn({ method: "POST" })
 export const saveFairPackingItem = createServerFn({ method: "POST" })
   .validator(packingSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("fairs.update");
+    const caller = await requireActionServer(Action.Fairs.Update);
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("save_fair_packing_item", {
       p_fair: data.fairId,
@@ -508,7 +509,7 @@ export const saveFairPackingItem = createServerFn({ method: "POST" })
 export const removeFairPackingItem = createServerFn({ method: "POST" })
   .validator(packingIdSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("fairs.update");
+    const caller = await requireActionServer(Action.Fairs.Update);
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("remove_fair_packing_item", {
       p_pack: data.packId,
@@ -521,7 +522,7 @@ export const searchStockForFair = createServerFn({ method: "GET" })
   .validator(stockSearchSchema)
   .handler(
     async ({ data }): Promise<Result<{ items: { id: string; name: string; unit: string }[] }>> => {
-      const caller = await requireActionServer(["fairs.update", "stock.view"]);
+      const caller = await requireActionServer([Action.Fairs.Update, Action.Stock.View]);
       if (!caller) return denied;
       let query = caller.supabase
         .from("stock_items")
@@ -550,7 +551,7 @@ export type ReserveResult =
 export const reserveFairStock = createServerFn({ method: "POST" })
   .validator(reserveSchema)
   .handler(async ({ data }): Promise<Result<{ outcome: ReserveResult }>> => {
-    const caller = await requireActionServer(["stock.adjust", "fairs.view"]);
+    const caller = await requireActionServer([Action.Stock.Adjust, Action.Fairs.View]);
     if (!caller) return denied;
     const { data: result, error } = await caller.supabase.rpc("fair_reserve", {
       p_fair: data.fairId,
@@ -574,7 +575,7 @@ export const reserveFairStock = createServerFn({ method: "POST" })
 export const carryFairStock = createServerFn({ method: "POST" })
   .validator(carrySchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer(["stock.adjust", "fairs.view"]);
+    const caller = await requireActionServer([Action.Stock.Adjust, Action.Fairs.View]);
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("fair_carry", {
       p_fair: data.fairId,
@@ -588,7 +589,7 @@ export const carryFairStock = createServerFn({ method: "POST" })
 export const reinforceFairStock = createServerFn({ method: "POST" })
   .validator(reinforceSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer(["stock.adjust", "fairs.view"]);
+    const caller = await requireActionServer([Action.Stock.Adjust, Action.Fairs.View]);
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("fair_reinforce", {
       p_fair: data.fairId,
@@ -603,7 +604,7 @@ export const reinforceFairStock = createServerFn({ method: "POST" })
 export const returnFairStock = createServerFn({ method: "POST" })
   .validator(returnSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer(["stock.adjust", "fairs.view"]);
+    const caller = await requireActionServer([Action.Stock.Adjust, Action.Fairs.View]);
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("fair_return", {
       p_fair: data.fairId,
@@ -618,7 +619,7 @@ export const returnFairStock = createServerFn({ method: "POST" })
 export const setOrderFair = createServerFn({ method: "POST" })
   .validator(orderFairSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("orders.update");
+    const caller = await requireActionServer(Action.Orders.Update);
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("set_order_fair", {
       p_order: data.orderId,

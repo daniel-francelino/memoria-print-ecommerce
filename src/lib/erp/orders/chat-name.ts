@@ -1,17 +1,6 @@
-import { attempt } from "@/lib/shared/attempt";
+import { StoredKey } from "@/lib/shared/stored-keys";
+import { readStoredText, writeStoredText } from "@/lib/shared/stored";
 
-const NAME_KEY = "memoria-print:chat-name";
+export const readCustomerName = () => readStoredText(StoredKey.ChatName) ?? "";
 
-export const readCustomerName = () => {
-  try {
-    return window.localStorage.getItem(NAME_KEY) ?? "";
-  } catch {
-    return "";
-  }
-};
-
-export const saveCustomerName = (name: string) => {
-  attempt(() => {
-    window.localStorage.setItem(NAME_KEY, name);
-  });
-};
+export const saveCustomerName = (name: string) => writeStoredText(StoredKey.ChatName, name);

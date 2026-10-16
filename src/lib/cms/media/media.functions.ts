@@ -6,6 +6,7 @@ import { denied, fail, invalid, type Failure, type Result } from "@/lib/shared/s
 import { siteImagePicturesSchema, siteMediaVersionSchema } from "@/lib/shared/content/schemas";
 import { versionPictures, type VersionPicture } from "@/lib/cms/showcase/showcase.functions";
 import type { SiteIssue, SiteMediaItem } from "@/lib/shared/content/types";
+import { Action } from "@/lib/shared/auth/actions";
 
 const LARGE_SIDE = 1600;
 
@@ -29,7 +30,7 @@ export const loadMediaStatus = async (caller: Caller, releaseId: string | null) 
 };
 
 const canPublishMedia = async (caller: Caller) => {
-  const { data } = await caller.supabase.rpc("has_action", { p_action: "media.publish" });
+  const { data } = await caller.supabase.rpc("has_action", { p_action: Action.Media.Publish });
   return data === true;
 };
 
@@ -135,7 +136,7 @@ export const ensureSiteMedia = async (
 
 export const listSiteMedia = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ items: SiteMediaItem[] }>> => {
-    const caller = await requireActionServer("site.view");
+    const caller = await requireActionServer(Action.Site.View);
     if (!caller) return denied;
 
     const { data, error } = await caller.supabase.rpc("site_media_library");
@@ -170,7 +171,7 @@ export const listSiteMedia = createServerFn({ method: "GET" }).handler(
 export const revokeSiteMedia = createServerFn({ method: "POST" })
   .validator(siteMediaVersionSchema)
   .handler(async ({ data }): Promise<Result<{ warning: string | null }>> => {
-    const caller = await requireActionServer("media.publish");
+    const caller = await requireActionServer(Action.Media.Publish);
     if (!caller) return denied;
 
     const { data: keys, error } = await caller.supabase.rpc("site_revoke_media", {
@@ -186,7 +187,7 @@ export const revokeSiteMedia = createServerFn({ method: "POST" })
 export const getSiteImagePictures = createServerFn({ method: "GET" })
   .validator(siteImagePicturesSchema)
   .handler(async ({ data }): Promise<Result<{ pictures: Record<string, VersionPicture> }>> => {
-    const caller = await requireActionServer("site.view");
+    const caller = await requireActionServer(Action.Site.View);
     if (!caller) return denied;
     return { ok: true, pictures: await versionPictures(caller, data.ids) };
   });

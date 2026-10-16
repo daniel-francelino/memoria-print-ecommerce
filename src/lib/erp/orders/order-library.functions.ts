@@ -12,6 +12,8 @@ import {
   type Result,
 } from "@/lib/shared/server-utils";
 import { pageField, pageSizeField } from "@/lib/shared/pagination";
+import { Action } from "@/lib/shared/auth/actions";
+import type { FileSource } from "@/lib/erp/orders/attachments-types";
 
 export type OrderLibraryItem = {
   id: string;
@@ -19,7 +21,7 @@ export type OrderLibraryItem = {
   mime: string;
   sizeBytes: number;
   createdAt: string;
-  source: "team" | "customer";
+  source: FileSource;
   orderId: string;
   orderNumber: string;
   customerName: string | null;
@@ -38,7 +40,7 @@ type OrderRef = { number: string; customers: { name: string } | { name: string }
 export const listOrderLibrary = createServerFn({ method: "GET" })
   .validator(listSchema)
   .handler(async ({ data }): Promise<Result<Page<OrderLibraryItem>>> => {
-    const caller = await requireActionServer("orders.view");
+    const caller = await requireActionServer(Action.Orders.View);
     if (!caller) return denied;
 
     const [from, to] = rangeOf(data.page, data.pageSize);

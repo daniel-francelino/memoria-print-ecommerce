@@ -17,7 +17,7 @@ import {
   DashboardBlock,
   LIVE,
 } from "@/components/erp/dashboard/dashboard-block";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { getPipeline } from "@/lib/erp/dashboard/dashboard.functions";
 import { PipelineStatus } from "@/lib/erp/dashboard/types";
@@ -140,7 +140,7 @@ export function PipelineCard() {
                   >
                     Abrir feira <ArrowRight className="size-3.5" aria-hidden="true" />
                   </Link>
-                  {fair.ongoing && can(auth, "sales.create") ? (
+                  {fair.ongoing && can(auth, Action.Sales.Create) ? (
                     <Link
                       to="/admin/sales/new"
                       search={{ fair: fair.id }}

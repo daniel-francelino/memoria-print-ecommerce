@@ -22,6 +22,7 @@ import {
   QuoteStatus,
   type PortalQuote,
   type PortalQuoteAnswer,
+  type QuoteDecision,
 } from "@/lib/erp/orders/quote-types";
 import { portalDeliveryLabels } from "@/lib/erp/orders/portal-types";
 import { DetailRow } from "@/components/shared/admin/detail-row";
@@ -38,7 +39,7 @@ export function PortalQuoteBlock({
 }) {
   const queryClient = useQueryClient();
   const key = [QueryKey.OrderQuote, token];
-  const [deciding, setDeciding] = useState<"accepted" | "adjustments" | null>(null);
+  const [deciding, setDeciding] = useState<QuoteDecision | null>(null);
 
   const query = useQuery({
     queryKey: key,
@@ -195,7 +196,7 @@ function DecisionDialog({
   token: string;
   quote: PortalQuote;
   defaultName: string;
-  kind: "accepted" | "adjustments" | null;
+  kind: QuoteDecision | null;
   onClose: () => void;
   onDone: () => Promise<unknown>;
 }) {
@@ -229,7 +230,7 @@ function DecisionForm({
   token: string;
   quote: PortalQuote;
   defaultName: string;
-  kind: "accepted" | "adjustments";
+  kind: QuoteDecision;
   onClose: () => void;
   onDone: () => Promise<unknown>;
 }) {

@@ -25,7 +25,7 @@ import { useEditorSheet } from "@/hooks/shared/use-editor-sheet";
 import { useListState } from "@/hooks/shared/use-list-state";
 import { useProductFilters } from "@/hooks/erp/catalog/use-product-filters";
 import { useProductThumbs } from "@/hooks/erp/catalog/use-thumbs";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { useAuth } from "@/lib/shared/auth/use-auth";
@@ -42,14 +42,14 @@ import { QueryKey } from "@/lib/shared/query-keys";
 
 export const Route = createFileRoute("/admin/_app/(erp)/products/")({
   head: adminHead("Produtos"),
-  beforeLoad: ({ context }) => requireAction(context, "products.view"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Products.View),
   component: ProductsPage,
 });
 
 function ProductsPage() {
   const auth = useAuth();
   const router = useRouter();
-  const canDelete = can(auth, "products.delete");
+  const canDelete = can(auth, Action.Products.Delete);
 
   const list = useListState<ProductTab>("active");
   const filters = useProductFilters(list);
@@ -119,7 +119,7 @@ function ProductsPage() {
         actions={
           <ListHeaderActions
             createLabel="Novo produto"
-            canCreate={can(auth, "products.create")}
+            canCreate={can(auth, Action.Products.Create)}
             onCreate={() => sheet.open()}
             canDelete={canDelete}
             selectedCount={records.selectedIds.length}
@@ -153,14 +153,14 @@ function ProductsPage() {
         rowKey={(product) => product.id}
         rowLabel={(product) => product.name}
         actions={rowActionsFor<ProductListItem>({
-          onEdit: can(auth, "products.update")
+          onEdit: can(auth, Action.Products.Update)
             ? (product) =>
                 void router.navigate({
                   to: "/admin/products/$productId",
                   params: { productId: product.id },
                 })
             : undefined,
-          onClone: can(auth, "products.create") ? setCloning : undefined,
+          onClone: can(auth, Action.Products.Create) ? setCloning : undefined,
           onDelete: canDelete ? records.setRemoving : undefined,
           deleteBlockedReason: productDeleteBlock,
         })}

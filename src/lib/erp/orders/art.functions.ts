@@ -15,6 +15,7 @@ import type {
   StaffArtVersion,
 } from "./art-types";
 import { logError } from "@/lib/shared/logger";
+import { Action } from "@/lib/shared/auth/actions";
 
 const id = z.string().uuid();
 const token = z.string().min(16).max(128);
@@ -30,7 +31,7 @@ type RawAttachment = {
 export const listOrderArt = createServerFn({ method: "POST" })
   .validator(z.object({ orderId: id }))
   .handler(async ({ data }): Promise<Result<{ versions: StaffArtVersion[] }>> => {
-    const caller = await requireActionServer("orders.view");
+    const caller = await requireActionServer(Action.Orders.View);
     if (!caller) return denied;
 
     const { data: rows, error } = await caller.supabase

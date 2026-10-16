@@ -22,7 +22,7 @@ import { PublishButton } from "@/components/cms/publishing/publish-dialog";
 import { StatusBadge } from "@/components/shared/admin/status-badge";
 import { useDebouncedValue } from "@/hooks/shared/use-debounced-value";
 import { useServerAction } from "@/hooks/shared/use-server-action";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { formatDateTime } from "@/lib/shared/format";
@@ -61,7 +61,7 @@ export const Route = createFileRoute("/admin/_app/(cms)/site/media")({
       page: Number.isInteger(page) && page > 1 ? page : undefined,
     };
   },
-  beforeLoad: ({ context }) => requireAction(context, "site.view"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Site.View),
   component: SiteMediaPage,
 });
 
@@ -144,7 +144,7 @@ function filterOf(item: SiteMediaItem): Exclude<Filter, "all"> | null {
 
 function SiteMediaPage() {
   const { auth } = Route.useRouteContext();
-  const canRetire = can(auth, "media.publish");
+  const canRetire = can(auth, Action.Media.Publish);
   const { busy, run } = useServerAction();
   const search = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });

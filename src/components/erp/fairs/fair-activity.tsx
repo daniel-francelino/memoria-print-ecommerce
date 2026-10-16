@@ -7,7 +7,7 @@ import { OrderStatusBadge } from "@/components/erp/orders/order-status-badge";
 import { SaleStatusBadge } from "@/components/erp/sales/sale-status-badge";
 import type { SaleStatus } from "@/lib/erp/sales/types";
 import { Button } from "@/components/shared/ui/button";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { getFairActivity } from "@/lib/erp/fairs/fairs.functions";
 import { type FairDetail, FairStatus } from "@/lib/erp/fairs/types";
@@ -30,7 +30,7 @@ export function FairActivity({ fair }: { fair: FairDetail }) {
       icon={ShoppingBag}
       action={
         <div className="flex flex-wrap gap-2">
-          {can(auth, "sales.create") && fair.status === FairStatus.Confirmed ? (
+          {can(auth, Action.Sales.Create) && fair.status === FairStatus.Confirmed ? (
             <Button asChild size="sm">
               <Link to="/admin/sales/new" search={{ fair: fair.id }}>
                 <Plus aria-hidden="true" />
@@ -38,7 +38,7 @@ export function FairActivity({ fair }: { fair: FairDetail }) {
               </Link>
             </Button>
           ) : null}
-          {can(auth, "orders.create") && ["confirmed", "held"].includes(fair.status) ? (
+          {can(auth, Action.Orders.Create) && ["confirmed", "held"].includes(fair.status) ? (
             <Button asChild size="sm" variant="outline">
               <Link to="/admin/orders/new" search={{ fair: fair.id }}>
                 <Plus aria-hidden="true" />

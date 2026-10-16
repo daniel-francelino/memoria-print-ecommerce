@@ -25,6 +25,7 @@ import type {
   ReceivableDetail,
   ReceivableStatus,
 } from "./types";
+import { Action } from "@/lib/shared/auth/actions";
 
 const num = (value: unknown) => Number(value ?? 0);
 
@@ -66,7 +67,7 @@ const OVERVIEW_MATCH = (search: string) =>
 export const listReceivables = createServerFn({ method: "GET" })
   .validator(listReceivablesSchema)
   .handler(async ({ data }): Promise<Result<Page<Receivable>>> => {
-    const caller = await requireActionServer("payments.view");
+    const caller = await requireActionServer(Action.Payments.View);
     if (!caller) return denied;
 
     const [from, to] = rangeOf(data.page, data.pageSize);
@@ -99,7 +100,7 @@ export type PaymentRow = PaymentMovement & { who: string; origin: string };
 export const listPayments = createServerFn({ method: "GET" })
   .validator(listPaymentsSchema)
   .handler(async ({ data }): Promise<Result<Page<PaymentRow>>> => {
-    const caller = await requireActionServer("payments.view");
+    const caller = await requireActionServer(Action.Payments.View);
     if (!caller) return denied;
 
     const [from, to] = rangeOf(data.page, data.pageSize);
@@ -172,7 +173,7 @@ export const listPayments = createServerFn({ method: "GET" })
 export const getReceivable = createServerFn({ method: "GET" })
   .validator(receivableRefSchema)
   .handler(async ({ data }): Promise<Result<{ receivable: ReceivableDetail | null }>> => {
-    const caller = await requireActionServer("payments.view");
+    const caller = await requireActionServer(Action.Payments.View);
     if (!caller) return denied;
 
     let query = caller.supabase.from("receivable_overview").select("*");
@@ -227,7 +228,7 @@ export const getReceivable = createServerFn({ method: "GET" })
 export const registerPayments = createServerFn({ method: "POST" })
   .validator(registerPaymentsSchema)
   .handler(async ({ data }): Promise<Result<{ batchId: string }>> => {
-    const caller = await requireActionServer("payments.register");
+    const caller = await requireActionServer(Action.Payments.Register);
     if (!caller) return denied;
 
     const { data: batch, error } = await caller.supabase.rpc("register_payments", {
@@ -249,7 +250,7 @@ export const registerPayments = createServerFn({ method: "POST" })
 export const refundPayment = createServerFn({ method: "POST" })
   .validator(refundSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("payments.refund");
+    const caller = await requireActionServer(Action.Payments.Refund);
     if (!caller) return denied;
 
     const { error } = await caller.supabase.rpc("refund_payment", {
@@ -268,7 +269,7 @@ export const refundPayment = createServerFn({ method: "POST" })
 export const reversePayment = createServerFn({ method: "POST" })
   .validator(reverseSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("payments.delete");
+    const caller = await requireActionServer(Action.Payments.Delete);
     if (!caller) return denied;
 
     const { error } = await caller.supabase.rpc("reverse_payment", {

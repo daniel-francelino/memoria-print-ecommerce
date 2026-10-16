@@ -6,6 +6,7 @@ import { denied, invalid, notFound, cleanSearch, type Result } from "@/lib/share
 import { requireActionServer } from "./server-guards";
 import type { ProfileRow, RoleSummary } from "./types";
 import { AccountStatus } from "./types";
+import { Action } from "./actions";
 
 export type ProfilesPage = {
   rows: ProfileRow[];
@@ -16,7 +17,7 @@ export type ProfilesPage = {
 export const listProfiles = createServerFn({ method: "GET" })
   .validator(listProfilesSchema)
   .handler(async ({ data }): Promise<Result<ProfilesPage>> => {
-    const caller = await requireActionServer("users.view");
+    const caller = await requireActionServer(Action.Users.View);
     if (!caller) return invalid("Sem permissões para ver usuários.");
 
     const from = (data.page - 1) * data.pageSize;
@@ -81,7 +82,7 @@ export const listProfiles = createServerFn({ method: "GET" })
 
 export const getPendingCount = createServerFn({ method: "GET" }).handler(
   async (): Promise<number> => {
-    const caller = await requireActionServer("users.approve");
+    const caller = await requireActionServer(Action.Users.Approve);
     if (!caller) return 0;
 
     const { count } = await caller.supabase
@@ -95,7 +96,7 @@ export const getPendingCount = createServerFn({ method: "GET" }).handler(
 
 export const listAssignableRoles = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ roles: RoleSummary[] }>> => {
-    const caller = await requireActionServer(["users.approve", "users.manage"]);
+    const caller = await requireActionServer([Action.Users.Approve, Action.Users.Manage]);
     if (!caller) return denied;
 
     const { data: isAdmin } = await caller.supabase.rpc("is_admin");
@@ -123,7 +124,7 @@ export const listAssignableRoles = createServerFn({ method: "GET" }).handler(
 export const setAccess = createServerFn({ method: "POST" })
   .validator(setAccessSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer(["users.approve", "users.manage"]);
+    const caller = await requireActionServer([Action.Users.Approve, Action.Users.Manage]);
     if (!caller) return denied;
 
     const changes: { status: AccountStatus; decision_note: string | null; role_id?: string } = {

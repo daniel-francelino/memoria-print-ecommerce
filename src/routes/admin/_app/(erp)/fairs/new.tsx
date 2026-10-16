@@ -5,10 +5,11 @@ import { FairForm } from "@/components/erp/fairs/fair-form";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { listAssignees } from "@/lib/erp/orders/orders.functions";
+import { Action } from "@/lib/shared/auth/actions";
 
 export const Route = createFileRoute("/admin/_app/(erp)/fairs/new")({
   head: adminHead("Nova feira"),
-  beforeLoad: ({ context }) => requireAction(context, "fairs.create"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Fairs.Create),
   loader: () => listAssignees(),
   pendingComponent: () => <PageSkeleton />,
   component: NewFairPage,

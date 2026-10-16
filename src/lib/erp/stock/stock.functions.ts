@@ -32,6 +32,7 @@ import {
   type StockUnit,
   StockAvailability,
 } from "./types";
+import { Action } from "@/lib/shared/auth/actions";
 
 const toItem = (row: Record<string, unknown>): StockItem => ({
   id: row["id"] as string,
@@ -53,7 +54,7 @@ const toItem = (row: Record<string, unknown>): StockItem => ({
 export const listStock = createServerFn({ method: "GET" })
   .validator(listStockSchema)
   .handler(async ({ data }): Promise<Result<Page<StockItem>>> => {
-    const caller = await requireActionServer("stock.view");
+    const caller = await requireActionServer(Action.Stock.View);
     if (!caller) return denied;
 
     const [from, to] = rangeOf(data.page, data.pageSize);
@@ -98,7 +99,7 @@ export const listStock = createServerFn({ method: "GET" })
 
 export const listStockCollections = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ collections: { id: string; name: string }[] }>> => {
-    const caller = await requireActionServer("stock.view");
+    const caller = await requireActionServer(Action.Stock.View);
     if (!caller) return denied;
 
     const { data: rows, error } = await caller.supabase
@@ -121,7 +122,7 @@ export const getStockItem = createServerFn({ method: "GET" })
     }): Promise<
       Result<{ item: StockItem; variant: { sku: string; productName: string } | null }>
     > => {
-      const caller = await requireActionServer("stock.view");
+      const caller = await requireActionServer(Action.Stock.View);
       if (!caller) return denied;
 
       const { data: row, error } = await caller.supabase
@@ -153,7 +154,7 @@ export const getStockItem = createServerFn({ method: "GET" })
 export const listMovements = createServerFn({ method: "GET" })
   .validator(listMovementsSchema)
   .handler(async ({ data }): Promise<Result<Page<Movement>>> => {
-    const caller = await requireActionServer("stock.view");
+    const caller = await requireActionServer(Action.Stock.View);
     if (!caller) return denied;
 
     const [from, to] = rangeOf(data.page, data.pageSize);
@@ -209,7 +210,7 @@ export const listMovements = createServerFn({ method: "GET" })
 export const listReservations = createServerFn({ method: "GET" })
   .validator(itemIdSchema)
   .handler(async ({ data }): Promise<Result<{ reservations: Reservation[] }>> => {
-    const caller = await requireActionServer("stock.view");
+    const caller = await requireActionServer(Action.Stock.View);
     if (!caller) return denied;
 
     const { data: rows, error } = await caller.supabase
@@ -236,7 +237,7 @@ export const listReservations = createServerFn({ method: "GET" })
 export const createStockItem = createServerFn({ method: "POST" })
   .validator(createItemSchema)
   .handler(async ({ data }): Promise<Result<{ id: string }>> => {
-    const caller = await requireActionServer("stock.manage_items");
+    const caller = await requireActionServer(Action.Stock.ManageItems);
     if (!caller) return denied;
 
     const { data: row, error } = await caller.supabase
@@ -257,7 +258,7 @@ export const createStockItem = createServerFn({ method: "POST" })
 export const updateStockItem = createServerFn({ method: "POST" })
   .validator(updateItemSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("stock.manage_items");
+    const caller = await requireActionServer(Action.Stock.ManageItems);
     if (!caller) return denied;
 
     const { data: rows, error } = await caller.supabase
@@ -278,7 +279,7 @@ export const updateStockItem = createServerFn({ method: "POST" })
 export const setStockItemStatus = createServerFn({ method: "POST" })
   .validator(setItemStatusSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("stock.manage_items");
+    const caller = await requireActionServer(Action.Stock.ManageItems);
     if (!caller) return denied;
 
     const { data: rows, error } = await caller.supabase
@@ -294,7 +295,7 @@ export const setStockItemStatus = createServerFn({ method: "POST" })
 export const deleteStockItem = createServerFn({ method: "POST" })
   .validator(itemIdSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("stock.manage_items");
+    const caller = await requireActionServer(Action.Stock.ManageItems);
     if (!caller) return denied;
 
     const { data: rows, error } = await caller.supabase
@@ -318,7 +319,7 @@ export const deleteStockItem = createServerFn({ method: "POST" })
 export const registerMovement = createServerFn({ method: "POST" })
   .validator(movementSchema)
   .handler(async ({ data }): Promise<Result<{ id: string }>> => {
-    const caller = await requireActionServer("stock.adjust");
+    const caller = await requireActionServer(Action.Stock.Adjust);
     if (!caller) return denied;
 
     const { data: id, error } = await caller.supabase.rpc("register_stock_movement", {
@@ -338,7 +339,7 @@ export const registerMovement = createServerFn({ method: "POST" })
 export const reverseMovement = createServerFn({ method: "POST" })
   .validator(reverseSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("stock.adjust");
+    const caller = await requireActionServer(Action.Stock.Adjust);
     if (!caller) return denied;
 
     const { error } = await caller.supabase.rpc("reverse_stock_movement", {

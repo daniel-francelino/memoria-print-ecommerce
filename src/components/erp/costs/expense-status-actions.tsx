@@ -15,7 +15,7 @@ import {
 } from "@/components/shared/ui/select";
 import { Textarea } from "@/components/shared/ui/textarea";
 import { useServerAction } from "@/hooks/shared/use-server-action";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import {
   confirmExpense,
@@ -46,7 +46,7 @@ export function ExpenseStatusActions({ expense }: { expense: ExpenseDetail }) {
   const draft = expense.status === ExpenseStatus.Draft;
   const confirmed = expense.status === ExpenseStatus.Confirmed;
   const toPay = Math.max(expense.amountCents - expense.paidCents, 0);
-  const canPay = can(auth, "expenses.pay");
+  const canPay = can(auth, Action.Expenses.Pay);
 
   async function submitPayment() {
     if (busy || !paying) return;
@@ -111,7 +111,7 @@ export function ExpenseStatusActions({ expense }: { expense: ExpenseDetail }) {
           {
             label: "Confirmar despesa",
             icon: Check,
-            show: draft && can(auth, "expenses.update"),
+            show: draft && can(auth, Action.Expenses.Update),
             confirm: {
               title: "Confirmar despesa?",
               description: (
@@ -131,7 +131,7 @@ export function ExpenseStatusActions({ expense }: { expense: ExpenseDetail }) {
           {
             label: "Excluir rascunho",
             icon: Trash2,
-            show: draft && can(auth, "expenses.delete"),
+            show: draft && can(auth, Action.Expenses.Delete),
             confirm: {
               title: "Excluir rascunho?",
               description: <p>O rascunho «{expense.description}» é excluído definitivamente.</p>,
@@ -165,7 +165,7 @@ export function ExpenseStatusActions({ expense }: { expense: ExpenseDetail }) {
           {
             label: "Anular despesa",
             icon: Ban,
-            show: confirmed && can(auth, "expenses.delete"),
+            show: confirmed && can(auth, Action.Expenses.Delete),
             run: open(() => setVoiding(true)),
           },
         ]}

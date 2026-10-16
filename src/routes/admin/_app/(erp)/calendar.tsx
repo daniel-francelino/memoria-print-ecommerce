@@ -21,7 +21,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/shared/ui/select";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { useAuth } from "@/lib/shared/auth/use-auth";
@@ -37,8 +37,9 @@ import {
 import type { CalendarEvent } from "@/lib/erp/calendar/types";
 import { todayLisbon } from "@/lib/erp/reports/dates";
 import { EventStatus } from "@/lib/erp/calendar/types";
-import { attempt } from "@/lib/shared/attempt";
 import { QueryKey } from "@/lib/shared/query-keys";
+import { StoredKey } from "@/lib/shared/stored-keys";
+import { readStoredText, writeStoredText } from "@/lib/shared/stored";
 
 const VIEWS: CalendarView[] = [
   CalendarView.Month,
@@ -72,7 +73,7 @@ const isDate = (value: unknown): value is string =>
 
 export const Route = createFileRoute("/admin/_app/(erp)/calendar")({
   head: adminHead("Calendário"),
-  beforeLoad: ({ context }) => requireAction(context, "calendar.view"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Calendar.View),
   validateSearch: (search: Record<string, unknown>): Search => ({
     view: VIEWS.includes(search["view"] as CalendarView)
       ? (search["view"] as CalendarView)
@@ -88,12 +89,11 @@ const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
   (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
 
-const PREFS_KEY = "memoria.calendar.prefs";
 type Prefs = Pick<Search, "view" | "types" | "hideDone">;
 
 const readPrefs = (): Prefs => {
   try {
-    const raw = JSON.parse(window.localStorage.getItem(PREFS_KEY) ?? "{}") as Record<
+    const raw = JSON.parse(readStoredText(StoredKey.CalendarPrefs) ?? "{}") as Record<
       string,
       unknown
     >;
@@ -107,9 +107,7 @@ const readPrefs = (): Prefs => {
   }
 };
 const writePrefs = (prefs: Prefs) => {
-  attempt(() => {
-    window.localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
-  });
+  writeStoredText(StoredKey.CalendarPrefs, JSON.stringify(prefs));
 };
 
 function CalendarPage() {
@@ -138,7 +136,7 @@ function CalendarPage() {
 
   const [opened, setOpened] = useState<CalendarEvent | null>(null);
   const [editing, setEditing] = useState<{ id?: string; date: string; time?: string } | null>(null);
-  const canManage = can(auth, "calendar.manage");
+  const canManage = can(auth, Action.Calendar.Manage);
 
   const query = useQuery({
     queryKey: [QueryKey.Calendar, "period", from, to],

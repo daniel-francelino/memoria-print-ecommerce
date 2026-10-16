@@ -26,6 +26,7 @@ import {
 import type { ActiveStatus, Attribute, Category, CategoryDetail } from "./types";
 import { ALL } from "@/lib/shared/enums";
 import { withoutTableTypes } from "@/lib/shared/supabase/types";
+import { Action } from "@/lib/shared/auth/actions";
 
 const countOf = (value: unknown) => {
   const first = Array.isArray(value) ? (value[0] as { count?: number } | undefined) : undefined;
@@ -35,7 +36,7 @@ const countOf = (value: unknown) => {
 export const listCategories = createServerFn({ method: "GET" })
   .validator(listCategoriesSchema)
   .handler(async ({ data }): Promise<Result<Page<Category>>> => {
-    const caller = await requireActionServer(["categories.view", "products.view"]);
+    const caller = await requireActionServer([Action.Categories.View, Action.Products.View]);
     if (!caller) return denied;
 
     const [from, to] = rangeOf(data.page, data.pageSize);
@@ -57,7 +58,7 @@ export const listCategories = createServerFn({ method: "GET" })
     if (error) return fail(error, "Não foi possível carregar as categorias.");
 
     const canSeeProducts =
-      (await caller.supabase.rpc("has_action", { p_action: "products.view" })).data === true;
+      (await caller.supabase.rpc("has_action", { p_action: Action.Products.View })).data === true;
 
     return {
       ok: true,
@@ -79,7 +80,7 @@ export const listCategories = createServerFn({ method: "GET" })
 export const getCategory = createServerFn({ method: "GET" })
   .validator(idSchema)
   .handler(async ({ data }): Promise<Result<{ category: CategoryDetail }>> => {
-    const caller = await requireActionServer("categories.view");
+    const caller = await requireActionServer(Action.Categories.View);
     if (!caller) return denied;
 
     const { data: row, error } = await caller.supabase
@@ -94,7 +95,7 @@ export const getCategory = createServerFn({ method: "GET" })
     if (!row) return notFound("Categoria não encontrada.");
 
     const canSeeProducts =
-      (await caller.supabase.rpc("has_action", { p_action: "products.view" })).data === true;
+      (await caller.supabase.rpc("has_action", { p_action: Action.Products.View })).data === true;
 
     type RawOption = Record<string, unknown>;
     type RawAttribute = Record<string, unknown> & { product_attribute_options: RawOption[] };
@@ -136,7 +137,7 @@ export const getCategory = createServerFn({ method: "GET" })
 export const createCategory = createServerFn({ method: "POST" })
   .validator(categoryFormSchema)
   .handler(async ({ data }): Promise<Result<{ id: string }>> => {
-    const caller = await requireActionServer("categories.create");
+    const caller = await requireActionServer(Action.Categories.Create);
     if (!caller) return denied;
 
     const { data: last } = await caller.supabase
@@ -163,7 +164,7 @@ export const createCategory = createServerFn({ method: "POST" })
 export const saveCategory = createServerFn({ method: "POST" })
   .validator(saveCategorySchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("categories.update");
+    const caller = await requireActionServer(Action.Categories.Update);
     if (!caller) return denied;
 
     const saved = await updateCategoryRow(caller, data);
@@ -174,7 +175,7 @@ export const saveCategory = createServerFn({ method: "POST" })
 export const setCategoryStatus = createServerFn({ method: "POST" })
   .validator(setStatusSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("categories.delete");
+    const caller = await requireActionServer(Action.Categories.Delete);
     if (!caller) return denied;
 
     const { data: rows, error } = await caller.supabase
@@ -191,7 +192,7 @@ export const setCategoryStatus = createServerFn({ method: "POST" })
 export const deleteCategory = createServerFn({ method: "POST" })
   .validator(idSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("categories.delete");
+    const caller = await requireActionServer(Action.Categories.Delete);
     if (!caller) return denied;
 
     const { data: rows, error } = await caller.supabase
@@ -208,7 +209,7 @@ export const deleteCategory = createServerFn({ method: "POST" })
 export const saveAttribute = createServerFn({ method: "POST" })
   .validator(saveAttributeSchema)
   .handler(async ({ data }): Promise<Result<{ id: string }>> => {
-    const caller = await requireActionServer("categories.update");
+    const caller = await requireActionServer(Action.Categories.Update);
     if (!caller) return denied;
 
     if (data.id) {
@@ -248,7 +249,7 @@ export const saveAttribute = createServerFn({ method: "POST" })
 export const setAttributeStatus = createServerFn({ method: "POST" })
   .validator(setStatusSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("categories.update");
+    const caller = await requireActionServer(Action.Categories.Update);
     if (!caller) return denied;
 
     const { data: rows, error } = await caller.supabase
@@ -264,7 +265,7 @@ export const setAttributeStatus = createServerFn({ method: "POST" })
 export const deleteAttribute = createServerFn({ method: "POST" })
   .validator(idSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("categories.update");
+    const caller = await requireActionServer(Action.Categories.Update);
     if (!caller) return denied;
 
     const { data: rows, error } = await caller.supabase
@@ -280,7 +281,7 @@ export const deleteAttribute = createServerFn({ method: "POST" })
 export const saveOption = createServerFn({ method: "POST" })
   .validator(saveOptionSchema)
   .handler(async ({ data }): Promise<Result<{ id: string }>> => {
-    const caller = await requireActionServer("categories.update");
+    const caller = await requireActionServer(Action.Categories.Update);
     if (!caller) return denied;
 
     const values = {
@@ -325,7 +326,7 @@ export const saveOption = createServerFn({ method: "POST" })
 export const setOptionStatus = createServerFn({ method: "POST" })
   .validator(setStatusSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("categories.update");
+    const caller = await requireActionServer(Action.Categories.Update);
     if (!caller) return denied;
 
     const { data: rows, error } = await caller.supabase
@@ -341,7 +342,7 @@ export const setOptionStatus = createServerFn({ method: "POST" })
 export const deleteOption = createServerFn({ method: "POST" })
   .validator(idSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("categories.update");
+    const caller = await requireActionServer(Action.Categories.Update);
     if (!caller) return denied;
 
     const { data: rows, error } = await caller.supabase
@@ -357,7 +358,7 @@ export const deleteOption = createServerFn({ method: "POST" })
 export const moveItem = createServerFn({ method: "POST" })
   .validator(moveSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("categories.update");
+    const caller = await requireActionServer(Action.Categories.Update);
     if (!caller) return denied;
 
     const table = data.kind === "attribute" ? "product_attributes" : "product_attribute_options";
@@ -397,7 +398,7 @@ export const moveItem = createServerFn({ method: "POST" })
 export const reorderItems = createServerFn({ method: "POST" })
   .validator(reorderSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("categories.update");
+    const caller = await requireActionServer(Action.Categories.Update);
     if (!caller) return denied;
 
     const table = data.kind === "attribute" ? "product_attributes" : "product_attribute_options";

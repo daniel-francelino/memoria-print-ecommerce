@@ -6,10 +6,11 @@ import { loadStructure } from "@/lib/cms/pages/pages.functions";
 import { createLayoutSchema, layoutIdSchema, saveLayoutSchema } from "@/lib/shared/content/schemas";
 import type { SiteLayout } from "@/lib/shared/content/types";
 import type { Json } from "@/lib/shared/supabase/types";
+import { Action } from "@/lib/shared/auth/actions";
 
 export const listSiteLayouts = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ layouts: SiteLayout[] }>> => {
-    const caller = await requireActionServer("site.view");
+    const caller = await requireActionServer(Action.Site.View);
     if (!caller) return denied;
     const structure = await loadStructure(caller);
     if ("error" in structure) return fail(structure.error, "Não foi possível carregar os layouts.");
@@ -20,7 +21,7 @@ export const listSiteLayouts = createServerFn({ method: "GET" }).handler(
 export const getSiteLayout = createServerFn({ method: "GET" })
   .validator(layoutIdSchema)
   .handler(async ({ data }): Promise<Result<{ layout: SiteLayout }>> => {
-    const caller = await requireActionServer("site.view");
+    const caller = await requireActionServer(Action.Site.View);
     if (!caller) return denied;
     const structure = await loadStructure(caller);
     if ("error" in structure) return fail(structure.error, "Não foi possível carregar o layout.");
@@ -32,7 +33,7 @@ export const getSiteLayout = createServerFn({ method: "GET" })
 export const createSiteLayout = createServerFn({ method: "POST" })
   .validator(createLayoutSchema)
   .handler(async ({ data }): Promise<Result<{ id: string }>> => {
-    const caller = await requireActionServer("site.layouts");
+    const caller = await requireActionServer(Action.Site.Layouts);
     if (!caller) return denied;
     const def = componentDef(data.component);
     if (!def || def.region !== data.region) {
@@ -51,7 +52,7 @@ export const createSiteLayout = createServerFn({ method: "POST" })
 export const saveSiteLayout = createServerFn({ method: "POST" })
   .validator(saveLayoutSchema)
   .handler(async ({ data }): Promise<Result<{ version: number }>> => {
-    const caller = await requireActionServer("site.layouts");
+    const caller = await requireActionServer(Action.Site.Layouts);
     if (!caller) return denied;
 
     const { data: layout, error: readError } = await caller.supabase
@@ -82,7 +83,7 @@ export const saveSiteLayout = createServerFn({ method: "POST" })
 export const setDefaultSiteLayout = createServerFn({ method: "POST" })
   .validator(layoutIdSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("site.layouts");
+    const caller = await requireActionServer(Action.Site.Layouts);
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("site_set_default_layout", {
       p_layout: data.layoutId,
@@ -94,7 +95,7 @@ export const setDefaultSiteLayout = createServerFn({ method: "POST" })
 export const deleteSiteLayout = createServerFn({ method: "POST" })
   .validator(layoutIdSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("site.layouts");
+    const caller = await requireActionServer(Action.Site.Layouts);
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("site_delete_layout", { p_layout: data.layoutId });
     if (error) return fail(error, "Não foi possível excluir o layout.");

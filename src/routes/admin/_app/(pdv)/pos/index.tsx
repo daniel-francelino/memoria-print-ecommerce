@@ -9,7 +9,7 @@ import { PosHeader } from "@/components/pdv/sell/pos-header";
 import { Button } from "@/components/shared/ui/button";
 import { Checkbox } from "@/components/shared/ui/checkbox";
 import { Label } from "@/components/shared/ui/label";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { PosPageSkeleton } from "@/components/pdv/sell/pos-skeleton";
 import { adminHead } from "@/lib/shared/auth/head";
@@ -20,16 +20,17 @@ import { listPosSessions, openPosSession } from "@/lib/pdv/sell/pos.functions";
 import { sessionCode, PosSessionStatus } from "@/lib/pdv/sell/types";
 import { listChannels } from "@/lib/erp/sales/sales.functions";
 import { SectionCard } from "@/components/shared/admin/section-card";
-import { attempt } from "@/lib/shared/attempt";
+import { StoredKey } from "@/lib/shared/stored-keys";
+import { readStoredText, writeStoredText } from "@/lib/shared/stored";
 
 export const Route = createFileRoute("/admin/_app/(pdv)/pos/")({
   head: adminHead("Ponto de venda"),
-  beforeLoad: ({ context }) => requireAction(context, "pos.use"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Pos.Use),
   loader: async ({ context }) => {
     const [sessions, channels, fairs] = await Promise.all([
       listPosSessions(),
       listChannels(),
-      can(context.auth, "fairs.view") ? listFairOptions({ data: {} }) : null,
+      can(context.auth, Action.Fairs.View) ? listFairOptions({ data: {} }) : null,
     ]);
     return { sessions, channels, fairs };
   },
@@ -38,15 +39,7 @@ export const Route = createFileRoute("/admin/_app/(pdv)/pos/")({
   component: PosEntry,
 });
 
-const LAST_FLOAT_KEY = "memoria.pos.float";
-
-const readFloat = () => {
-  try {
-    return window.localStorage.getItem(LAST_FLOAT_KEY) ?? "";
-  } catch {
-    return "";
-  }
-};
+const readFloat = () => readStoredText(StoredKey.PosFloat) ?? "";
 
 function PosEntry() {
   const { sessions, channels, fairs } = Route.useLoaderData();
@@ -102,9 +95,7 @@ function PosEntry() {
       setError(result.message);
       return;
     }
-    attempt(() => {
-      window.localStorage.setItem(LAST_FLOAT_KEY, floatText);
-    });
+    writeStoredText(StoredKey.PosFloat, floatText);
     toast.success("Caixa aberta.");
     await router.invalidate();
     await navigate({ to: "/admin/pos/sell" });
@@ -252,7 +243,7 @@ function PosEntry() {
           </SectionCard>
         )}
 
-        {can(auth, "pos.manage_sessions") ? (
+        {can(auth, Action.Pos.ManageSessions) ? (
           <Button asChild variant="outline" className="w-full">
             <Link to="/admin/pos/sessions">
               <History aria-hidden="true" />

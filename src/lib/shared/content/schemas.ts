@@ -10,6 +10,8 @@ import {
   type SettingKey,
 } from "./types";
 import { pageField, pageSizeField } from "@/lib/shared/pagination";
+import { SystemKey, LayoutRegion } from "@/lib/shared/content/types";
+import { Offer } from "@/lib/shared/enums";
 
 const language = z.enum(SUPPORTED_LANGUAGES);
 
@@ -218,7 +220,7 @@ export const showcaseItemSchema = z.object({ id });
 export const listShowcaseProductsSchema = z.object({
   search: z.string().trim().max(80).optional(),
   collection: z.union([id, z.literal("none")]).optional(),
-  offer: z.enum(["authorial", "custom", "resale"]).optional(),
+  offer: z.nativeEnum(Offer).optional(),
   state: z.enum(SHOWCASE_STATES).default("all"),
   page: pageField.default(1),
   pageSize: pageSizeField(100).default(20),
@@ -248,7 +250,7 @@ export const publishedShowcaseSchema = z.object({
     z.object({
       id,
       artCode: z.string(),
-      offer: z.enum(["authorial", "custom", "resale"]),
+      offer: z.nativeEnum(Offer),
       collectionId: id.nullable(),
       featured: z.boolean(),
       sortOrder: z.number(),
@@ -383,7 +385,7 @@ export const saveMenuSchema = z.object({
 
 export const deleteMenuSchema = z.object({ menuId: id });
 
-const layoutRegion = z.enum(["header", "footer"]);
+const layoutRegion = z.nativeEnum(LayoutRegion);
 const layoutComponent = z.enum([
   ...layoutComponents("header").map((component) => component.type),
   ...layoutComponents("footer").map((component) => component.type),
@@ -468,7 +470,7 @@ const pathsSchema = z.object({ pt: z.string(), en: z.string(), es: z.string() })
 export const publishedPagesSchema = z.array(
   z.object({
     id,
-    systemKey: z.enum(["home", "catalog"]).nullable().default(null),
+    systemKey: z.nativeEnum(SystemKey).nullable().default(null),
     parentId: id.nullable().default(null),
     slug: anyTranslatable,
     paths: pathsSchema,
@@ -498,7 +500,7 @@ export const publishedMenusSchema = z.array(
 export const publishedLayoutsSchema = z.array(
   z.object({
     id,
-    region: z.enum(["header", "footer"]),
+    region: z.nativeEnum(LayoutRegion),
     component: z.string(),
     schemaVersion: z.number().int().default(1),
     name: z.string(),

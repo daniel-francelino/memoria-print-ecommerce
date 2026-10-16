@@ -27,7 +27,7 @@ import {
 } from "@/components/shared/ui/dialog";
 import { useFormSubmit } from "@/hooks/shared/use-form-submit";
 import { useUnsavedChanges } from "@/hooks/shared/use-unsaved-changes";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { centsToEurosInput, formatMoney, parseEurosToCents } from "@/lib/shared/format";
 import { createReceivedPurchase, savePurchase } from "@/lib/erp/purchases/purchases.functions";
@@ -230,7 +230,7 @@ export function PurchaseForm({
   }
 
   const disabled = form.busy;
-  const canOrder = can(auth, "supply.manage");
+  const canOrder = can(auth, Action.Supply.Manage);
 
   return (
     <>

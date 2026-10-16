@@ -19,10 +19,11 @@ import { formatBytes, isDocumentMime } from "@/lib/shared/media/limits";
 import { getOrderAttachmentLink } from "@/lib/erp/orders/attachments.functions";
 import { listOrderLibrary, type OrderLibraryItem } from "@/lib/erp/orders/order-library.functions";
 import { QueryKey } from "@/lib/shared/query-keys";
+import { Action } from "@/lib/shared/auth/actions";
 
 export const Route = createFileRoute("/admin/_app/(shared)/media/orders")({
   head: adminHead("Referências das encomendas"),
-  beforeLoad: ({ context }) => requireAction(context, "media.view"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Media.View),
   component: OrderReferencesPage,
 });
 

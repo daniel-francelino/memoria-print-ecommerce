@@ -14,7 +14,7 @@ import { OrderLineCard } from "@/components/erp/orders/order-line-card";
 import { VariantPicker } from "@/components/erp/orders/variant-picker";
 import { Button } from "@/components/shared/ui/button";
 import { useFormSubmit } from "@/hooks/shared/use-form-submit";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { addOrderItem } from "@/lib/erp/orders/orders.functions";
 import { addOrderItemSchema } from "@/lib/erp/orders/schemas";
@@ -28,8 +28,8 @@ export function OrderAddItemButton({ order }: { order: OrderDetail }) {
   const [line, setLine] = useState<EditorLine | null>(null);
   const [reason, setReason] = useState("");
   const permissions = {
-    canPrice: can(auth, "prices.update"),
-    canDiscount: can(auth, "sales.apply_discount"),
+    canPrice: can(auth, Action.Prices.Update),
+    canDiscount: can(auth, Action.Sales.ApplyDiscount),
   };
 
   const inOrder = order.lines.reduce<Record<string, number>>((sum, current) => {

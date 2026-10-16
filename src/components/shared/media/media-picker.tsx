@@ -18,7 +18,7 @@ import { Input } from "@/components/shared/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/shared/ui/tabs";
 import { useDebouncedValue } from "@/hooks/shared/use-debounced-value";
 import { useMediaFolders } from "@/hooks/shared/media/use-media-folders";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { listMedia, moveMedia } from "@/lib/shared/media/media.functions";
 import type { MediaItem } from "@/lib/shared/media/types";
@@ -51,8 +51,8 @@ export function MediaPicker({
 }) {
   const auth = useAuth();
   const queryClient = useQueryClient();
-  const canUpload = can(auth, "media.upload");
-  const canMove = can(auth, "media.update");
+  const canUpload = can(auth, Action.Media.Upload);
+  const canMove = can(auth, Action.Media.Update);
   const [uploading, setUploading] = useState(false);
 
   const [tab, setTab] = useState<"library" | "upload">("library");

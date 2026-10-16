@@ -20,6 +20,7 @@ import {
   type Language,
   type SiteLayout,
   type SitePage,
+  type LayoutRegion,
 } from "@/lib/shared/content/types";
 import { OgImageField, SearchPreview } from "@/components/cms/seo/seo-parts";
 import { SettingFormCard } from "@/components/cms/settings/setting-form";
@@ -65,7 +66,7 @@ export function LayoutTab({
 }) {
   const form = usePageMeta(page);
   const disabled = !canEdit || form.busy;
-  const options = (region: "header" | "footer") => {
+  const options = (region: LayoutRegion) => {
     const own = layouts.filter((layout) => layout.region === region);
     const fallback = own.find((layout) => layout.isDefault);
     return [

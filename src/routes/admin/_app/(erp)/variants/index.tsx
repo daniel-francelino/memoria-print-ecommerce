@@ -24,7 +24,7 @@ import { useDeleteRecords } from "@/hooks/shared/use-delete-records";
 import { useEditorSheet } from "@/hooks/shared/use-editor-sheet";
 import { useListState } from "@/hooks/shared/use-list-state";
 import { useVariantThumbs } from "@/hooks/erp/catalog/use-thumbs";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { useAuth } from "@/lib/shared/auth/use-auth";
@@ -40,14 +40,14 @@ import { QueryKey } from "@/lib/shared/query-keys";
 
 export const Route = createFileRoute("/admin/_app/(erp)/variants/")({
   head: adminHead("Variações"),
-  beforeLoad: ({ context }) => requireAction(context, "variants.view"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Variants.View),
   component: VariantsPage,
 });
 
 function VariantsPage() {
   const auth = useAuth();
   const router = useRouter();
-  const canDelete = can(auth, "variants.delete");
+  const canDelete = can(auth, Action.Variants.Delete);
   const { canEditPrice, canEditCost } = variantMoneyAccess(auth);
 
   const list = useListState<VariantTab>("active");
@@ -103,7 +103,7 @@ function VariantsPage() {
         actions={
           <ListHeaderActions
             createLabel="Nova variação"
-            canCreate={can(auth, "variants.create")}
+            canCreate={can(auth, Action.Variants.Create)}
             onCreate={() => sheet.open()}
             canDelete={canDelete}
             selectedCount={records.selectedIds.length}
@@ -150,7 +150,7 @@ function VariantsPage() {
         rowKey={(variant) => variant.id}
         rowLabel={(variant) => variant.sku}
         actions={rowActionsFor<Variant>({
-          onEdit: can(auth, "variants.update")
+          onEdit: can(auth, Action.Variants.Update)
             ? (variant) =>
                 void router.navigate({
                   to: "/admin/variants/$variantId",

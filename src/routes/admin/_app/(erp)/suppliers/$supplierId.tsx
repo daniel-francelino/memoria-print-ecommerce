@@ -11,7 +11,7 @@ import { SupplierForm } from "@/components/erp/suppliers/supplier-form";
 import { SupplierItemsSection } from "@/components/erp/suppliers/supplier-items-section";
 import { SupplierStatusActions } from "@/components/erp/suppliers/supplier-status-actions";
 import { Button } from "@/components/shared/ui/button";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { useAuth } from "@/lib/shared/auth/use-auth";
@@ -25,7 +25,7 @@ import { QueryKey } from "@/lib/shared/query-keys";
 
 export const Route = createFileRoute("/admin/_app/(erp)/suppliers/$supplierId")({
   head: adminHead("Fornecedor"),
-  beforeLoad: ({ context }) => requireAction(context, "supply.view"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Supply.View),
   loader: async ({ params }) => ({
     result: await getSupplier({ data: { id: params.supplierId } }),
   }),
@@ -70,7 +70,11 @@ function SupplierPage() {
         }
       />
 
-      <SupplierForm key={supplier.id} supplier={supplier} readOnly={!can(auth, "supply.manage")} />
+      <SupplierForm
+        key={supplier.id}
+        supplier={supplier}
+        readOnly={!can(auth, Action.Supply.Manage)}
+      />
 
       <SupplierItemsSection supplier={supplier} items={items} />
 
@@ -110,7 +114,7 @@ function Purchases({ supplierId }: { supplierId: string }) {
           title="Nenhuma compra a este fornecedor"
           description="As compras pedidas a este fornecedor aparecem aqui, com o estado de cada uma."
           action={
-            can(auth, "supply.manage") ? (
+            can(auth, Action.Supply.Manage) ? (
               <Button asChild>
                 <Link to="/admin/purchases/new" search={{ supplier: supplierId }}>
                   <Plus aria-hidden="true" />

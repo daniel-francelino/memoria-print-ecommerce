@@ -2,7 +2,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import type { PickedCustomer } from "@/components/erp/customers/customer-picker";
 import { useUnsavedChanges } from "@/hooks/shared/use-unsaved-changes";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { parseEurosToCents } from "@/lib/shared/format";
 import { DiscountKind } from "@/lib/erp/sales/cart";
@@ -30,9 +30,9 @@ export function useSaleCheckout({
   onSold: () => void;
 }) {
   const auth = useAuth();
-  const canPrice = can(auth, "prices.update");
-  const canDiscount = can(auth, "sales.apply_discount");
-  const canPay = can(auth, "payments.register");
+  const canPrice = can(auth, Action.Prices.Update);
+  const canDiscount = can(auth, Action.Sales.ApplyDiscount);
+  const canPay = can(auth, Action.Payments.Register);
 
   const [customer, setCustomer] = useState<PickedCustomer | null>(null);
   const [zeroReason, setZeroReason] = useState("");

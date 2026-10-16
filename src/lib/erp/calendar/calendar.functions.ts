@@ -4,6 +4,8 @@ import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import { notFound, denied, fail, parseOutput, type Result } from "@/lib/shared/server-utils";
 import type { CalendarEntry, CalendarEvent, CalendarPeriod, EventKind } from "./types";
 import { EventStatus } from "./types";
+import { Action } from "@/lib/shared/auth/actions";
+import { CalendarVisibility } from "@/lib/erp/calendar/types";
 
 const id = z.string().uuid();
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use uma data válida.");
@@ -25,7 +27,7 @@ export const entryFormSchema = z
     endsOn: date.nullable(),
     startTime: time.nullable(),
     endTime: time.nullable(),
-    visibility: z.enum(["personal", "team"]),
+    visibility: z.nativeEnum(CalendarVisibility),
     assigneeId: id.nullable(),
     remindDays: z.number().int().min(0).max(30).nullable(),
   })
@@ -78,7 +80,7 @@ const toEvent = (row: Record<string, unknown>): CalendarEvent => ({
 export const getCalendarEvents = createServerFn({ method: "GET" })
   .validator(rangeSchema)
   .handler(async ({ data }): Promise<Result<{ period: CalendarPeriod }>> => {
-    const caller = await requireActionServer("calendar.view");
+    const caller = await requireActionServer(Action.Calendar.View);
     if (!caller) return denied;
     const { data: raw, error } = await caller.supabase.rpc("calendar_events", {
       p_from: data.from,
@@ -111,7 +113,7 @@ export const getCalendarEvents = createServerFn({ method: "GET" })
 export const getCalendarEntry = createServerFn({ method: "GET" })
   .validator(z.object({ id }))
   .handler(async ({ data }): Promise<Result<{ entry: CalendarEntry }>> => {
-    const caller = await requireActionServer("calendar.view");
+    const caller = await requireActionServer(Action.Calendar.View);
     if (!caller) return denied;
     const { data: row, error } = await caller.supabase
       .from("calendar_entries")
@@ -132,7 +134,7 @@ export const getCalendarEntry = createServerFn({ method: "GET" })
         endsOn: row.ends_on ?? null,
         startTime: row.start_time?.slice(0, 5) ?? null,
         endTime: row.end_time?.slice(0, 5) ?? null,
-        visibility: row.visibility as "personal" | "team",
+        visibility: row.visibility as CalendarVisibility,
         assigneeId: row.assignee_id ?? null,
         remindDays: row.remind_days === null ? null : Number(row.remind_days),
       },
@@ -142,7 +144,7 @@ export const getCalendarEntry = createServerFn({ method: "GET" })
 export const saveCalendarEntry = createServerFn({ method: "POST" })
   .validator(saveEntrySchema)
   .handler(async ({ data }): Promise<Result<{ id: string }>> => {
-    const caller = await requireActionServer("calendar.manage");
+    const caller = await requireActionServer(Action.Calendar.Manage);
     if (!caller) return denied;
     const entry = data.entry;
     const { data: saved, error } = await caller.supabase.rpc("save_calendar_entry", {
@@ -164,7 +166,7 @@ export const saveCalendarEntry = createServerFn({ method: "POST" })
 export const setCalendarEntryStatus = createServerFn({ method: "POST" })
   .validator(entryStatusSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("calendar.manage");
+    const caller = await requireActionServer(Action.Calendar.Manage);
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("set_calendar_entry_status", {
       p_id: data.id,
@@ -176,7 +178,7 @@ export const setCalendarEntryStatus = createServerFn({ method: "POST" })
 
 export const listCalendarAssignees = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ people: { id: string; name: string }[] }>> => {
-    const caller = await requireActionServer("calendar.view");
+    const caller = await requireActionServer(Action.Calendar.View);
     if (!caller) return denied;
     const { data, error } = await caller.supabase.rpc("calendar_assignees");
     if (error) return fail(error, "Não foi possível carregar as pessoas.");

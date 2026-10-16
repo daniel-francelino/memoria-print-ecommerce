@@ -10,10 +10,12 @@ import type {
   PortalQuoteResult,
   QuoteResponse,
   QuoteSnapshot,
-  QuoteStatus,
 } from "./quote-types";
 import type { RpcName } from "@/lib/shared/supabase/types";
 import { logError } from "@/lib/shared/logger";
+import { Action } from "@/lib/shared/auth/actions";
+import { QuoteStatus } from "./quote-types";
+import { QuoteDecision } from "@/lib/erp/orders/quote-types";
 
 const id = z.string().uuid();
 const token = z.string().min(16).max(128);
@@ -27,7 +29,7 @@ const sendSchema = z.object({
 export const sendOrderQuote = createServerFn({ method: "POST" })
   .validator(sendSchema)
   .handler(async ({ data }): Promise<Result<{ version: number }>> => {
-    const caller = await requireActionServer("orders.share");
+    const caller = await requireActionServer(Action.Orders.Share);
     if (!caller) return denied;
 
     const { data: version, error } = await caller.supabase.rpc("send_order_quote", {
@@ -43,7 +45,7 @@ export const listOrderQuotes = createServerFn({ method: "POST" })
   .validator(z.object({ orderId: id }))
   .handler(
     async ({ data }): Promise<Result<{ quotes: OrderQuote[]; changedSinceSent: boolean }>> => {
-      const caller = await requireActionServer("orders.share");
+      const caller = await requireActionServer(Action.Orders.Share);
       if (!caller) return denied;
 
       const [quotes, order] = await Promise.all([
@@ -67,7 +69,7 @@ export const listOrderQuotes = createServerFn({ method: "POST" })
         }[];
         const last = [...responses].sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
         const status = row["status"] as QuoteStatus;
-        const expired = status === "sent" && new Date(row["valid_until"]) <= new Date();
+        const expired = status === QuoteStatus.Sent && new Date(row["valid_until"]) <= new Date();
         return {
           id: row["id"],
           version: row["version"],
@@ -87,7 +89,7 @@ export const listOrderQuotes = createServerFn({ method: "POST" })
         };
       });
 
-      const current = list.find((quote) => quote.status !== "superseded");
+      const current = list.find((quote) => quote.status !== QuoteStatus.Superseded);
       const updatedAt = order.data?.["updated_at"];
       const changedSinceSent =
         !!current &&
@@ -119,7 +121,7 @@ export const openPortalQuote = createServerFn({ method: "POST" })
 const answerSchema = z.object({
   token,
   quoteId: id,
-  kind: z.enum(["accepted", "adjustments"]),
+  kind: z.nativeEnum(QuoteDecision),
   name: z.string().trim().min(1, "Conte como podemos te chamar.").max(60),
   message: z.string().trim().max(2000).optional(),
 });

@@ -9,7 +9,7 @@ import {
   DialogTitle,
 } from "@/components/shared/ui/dialog";
 import { Skeleton } from "@/components/shared/ui/skeleton";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { QUOTA_ALERT_RATIO, QUOTA_WARN_RATIO, formatBytes } from "@/lib/shared/media/limits";
 import { auditStorage, getStorageUsage } from "@/lib/shared/media/media.functions";
@@ -118,7 +118,7 @@ export function StorageMeter({
           </div>
         )}
 
-        {can(auth, "media.delete") ? (
+        {can(auth, Action.Media.Delete) ? (
           <div className="space-y-3 border-t border-border pt-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-sm text-muted-foreground">

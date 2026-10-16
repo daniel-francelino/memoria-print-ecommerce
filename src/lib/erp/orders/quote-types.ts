@@ -1,4 +1,11 @@
-import type { DeliveryMethod } from "@/lib/erp/orders/types";
+import type { DeliveryMethod, PaymentTerms } from "@/lib/erp/orders/types";
+import type { ValueOf } from "@/lib/shared/enums";
+
+export const QuoteDecision = {
+  Accepted: "accepted",
+  Adjustments: "adjustments",
+} as const;
+export type QuoteDecision = ValueOf<typeof QuoteDecision>;
 
 export type QuoteSnapshot = {
   lines: {
@@ -13,7 +20,7 @@ export type QuoteSnapshot = {
   totalCents: number;
   depositCents: number;
   dueDate: string | null;
-  paymentTerms: "on_delivery" | "deferred" | null;
+  paymentTerms: PaymentTerms | null;
   deliveryMethod: DeliveryMethod;
 };
 
@@ -37,7 +44,7 @@ export const quoteStatusLabels: Record<QuoteStatus, string> = {
 export const QUOTE_DEFAULT_DAYS = 7;
 
 export type QuoteResponse = {
-  kind: "accepted" | "adjustments";
+  kind: QuoteDecision;
   name: string;
   message: string | null;
   at: string;

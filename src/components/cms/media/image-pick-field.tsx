@@ -5,7 +5,7 @@ import { MediaPicker } from "@/components/shared/media/media-picker";
 import { MediaThumb } from "@/components/shared/media/media-thumb";
 import { Button } from "@/components/shared/ui/button";
 import { Skeleton } from "@/components/shared/ui/skeleton";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import type { ImageRef } from "@/lib/shared/content/blocks";
 
@@ -27,7 +27,7 @@ export function ImagePickField({
   disabled: boolean;
 }) {
   const auth = useAuth();
-  const canPick = can(auth, "media.view");
+  const canPick = can(auth, Action.Media.View);
   const [open, setOpen] = useState(false);
 
   return (

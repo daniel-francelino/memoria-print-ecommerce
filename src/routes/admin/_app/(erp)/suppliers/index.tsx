@@ -20,7 +20,7 @@ import { SupplierForm } from "@/components/erp/suppliers/supplier-form";
 import { useEditorSheet } from "@/hooks/shared/use-editor-sheet";
 import { useListState } from "@/hooks/shared/use-list-state";
 import { useServerAction } from "@/hooks/shared/use-server-action";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { useAuth } from "@/lib/shared/auth/use-auth";
@@ -38,7 +38,7 @@ import { QueryKey } from "@/lib/shared/query-keys";
 
 export const Route = createFileRoute("/admin/_app/(erp)/suppliers/")({
   head: adminHead("Fornecedores"),
-  beforeLoad: ({ context }) => requireAction(context, "supply.view"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Supply.View),
   component: SuppliersPage,
 });
 
@@ -46,7 +46,7 @@ function SuppliersPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const auth = useAuth();
-  const canManage = can(auth, "supply.manage");
+  const canManage = can(auth, Action.Supply.Manage);
   const action = useServerAction();
 
   const list = useListState<SupplierTab>("active");

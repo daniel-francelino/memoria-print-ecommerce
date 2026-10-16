@@ -10,7 +10,7 @@ import { PageHeader } from "@/components/shared/admin/page-header";
 import { ListSkeleton } from "@/components/shared/admin/skeletons";
 import { StatusBadge } from "@/components/shared/admin/status-badge";
 import { Button } from "@/components/shared/ui/button";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { useAuth } from "@/lib/shared/auth/use-auth";
@@ -23,7 +23,7 @@ import { QueryKey } from "@/lib/shared/query-keys";
 
 export const Route = createFileRoute("/admin/_app/(erp)/purchases/needs")({
   head: adminHead("O que falta comprar"),
-  beforeLoad: ({ context }) => requireAction(context, "supply.view"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Supply.View),
   component: NeedsPage,
 });
 
@@ -65,7 +65,7 @@ function NeedsPage() {
           { label: "O que falta comprar" },
         ]}
         actions={
-          can(auth, "supply.manage") ? (
+          can(auth, Action.Supply.Manage) ? (
             <Button asChild variant="outline">
               <Link to="/admin/purchases/new">
                 <Plus aria-hidden="true" />
@@ -106,7 +106,7 @@ function Group({ group }: { group: { id: string | null; name: string; rows: Need
   const router = useRouter();
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
-  const canCreate = can(auth, "supply.manage") && group.id !== null;
+  const canCreate = can(auth, Action.Supply.Manage) && group.id !== null;
 
   async function createPurchase() {
     if (busy || !group.id) return;
@@ -184,7 +184,7 @@ function NeedRow({ need }: { need: Need }) {
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
   const unit = need.unit as StockUnit;
-  const canFlag = can(auth, "supply.manage") || can(auth, "stock.adjust");
+  const canFlag = can(auth, Action.Supply.Manage) || can(auth, Action.Stock.Adjust);
 
   async function clearFlag() {
     if (busy) return;

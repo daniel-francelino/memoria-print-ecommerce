@@ -28,7 +28,7 @@ import { Input } from "@/components/shared/ui/input";
 import { useDebouncedValue } from "@/hooks/shared/use-debounced-value";
 import { useFormSubmit } from "@/hooks/shared/use-form-submit";
 import { useServerAction } from "@/hooks/shared/use-server-action";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import {
@@ -58,7 +58,7 @@ export const Route = createFileRoute("/admin/_app/(cms)/site/redirects")({
       page: Number.isInteger(page) && page > 1 ? page : undefined,
     };
   },
-  beforeLoad: ({ context }) => requireAction(context, "site.view"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Site.View),
   component: RedirectsPage,
 });
 
@@ -66,7 +66,7 @@ const statusLabels = { 301: "Permanente (301)", 302: "Temporário (302)" } as co
 
 function RedirectsPage() {
   const { auth } = Route.useRouteContext();
-  const canEdit = can(auth, "site.settings");
+  const canEdit = can(auth, Action.Site.Settings);
   const [editing, setEditing] = useState<SiteRedirect | "new" | null>(null);
   const [removing, setRemoving] = useState<SiteRedirect | null>(null);
   const { busy, run } = useServerAction();

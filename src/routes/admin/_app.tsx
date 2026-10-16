@@ -18,7 +18,7 @@ import { Button } from "@/components/shared/ui/button";
 import { Separator } from "@/components/shared/ui/separator";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/shared/ui/sidebar";
 import { Toaster } from "@/components/shared/ui/sonner";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { rememberAuth, reusableAuth } from "@/lib/shared/auth/auth-cache";
 import { adminHead } from "@/lib/shared/auth/head";
 import { blockedDestination } from "@/lib/shared/auth/redirect";
@@ -45,8 +45,8 @@ export const Route = createFileRoute("/admin/_app")({
   staleTime: 30_000,
   loader: async ({ context }) => {
     const [pending, requests] = await Promise.all([
-      can(context.auth, "users.approve") ? getPendingCount() : 0,
-      can(context.auth, "site.requests") ? countCustomRequests().catch(() => null) : null,
+      can(context.auth, Action.Users.Approve) ? getPendingCount() : 0,
+      can(context.auth, Action.Site.Requests) ? countCustomRequests().catch(() => null) : null,
     ]);
     return {
       pending,

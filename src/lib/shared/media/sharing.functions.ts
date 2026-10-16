@@ -22,6 +22,7 @@ import type {
 import { signUrls } from "./signing";
 import type { MediaItem } from "./types";
 import { MediaStatus } from "@/lib/shared/media/types";
+import { Action } from "@/lib/shared/auth/actions";
 
 const toVirtualFolder = (
   row: Record<string, unknown>,
@@ -37,7 +38,7 @@ const toVirtualFolder = (
 
 export const listVirtualFolders = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ folders: VirtualFolder[] }>> => {
-    const caller = await requireActionServer("media.view");
+    const caller = await requireActionServer(Action.Media.View);
     if (!caller) return denied;
 
     const [folders, counts] = await Promise.all([
@@ -67,7 +68,7 @@ export const listVirtualFolders = createServerFn({ method: "GET" }).handler(
 export const getVirtualFolder = createServerFn({ method: "GET" })
   .validator(virtualFolderIdSchema)
   .handler(async ({ data }): Promise<Result<{ folder: VirtualFolder; items: MediaItem[] }>> => {
-    const caller = await requireActionServer("media.view");
+    const caller = await requireActionServer(Action.Media.View);
     if (!caller) return denied;
 
     const { data: row, error } = await caller.supabase
@@ -120,7 +121,7 @@ export const getVirtualFolder = createServerFn({ method: "GET" })
 export const createVirtualFolder = createServerFn({ method: "POST" })
   .validator(createVirtualFolderSchema)
   .handler(async ({ data }): Promise<Result<{ id: string }>> => {
-    const caller = await requireActionServer("media.update");
+    const caller = await requireActionServer(Action.Media.Update);
     if (!caller) return denied;
     const { data: id, error } = await caller.supabase.rpc("create_virtual_folder", {
       p_name: data.name,
@@ -135,7 +136,7 @@ export const createVirtualFolder = createServerFn({ method: "POST" })
 export const updateVirtualFolder = createServerFn({ method: "POST" })
   .validator(updateVirtualFolderSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("media.update");
+    const caller = await requireActionServer(Action.Media.Update);
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("update_virtual_folder", {
       p_id: data.id,
@@ -151,7 +152,7 @@ export const updateVirtualFolder = createServerFn({ method: "POST" })
 export const deleteVirtualFolder = createServerFn({ method: "POST" })
   .validator(virtualFolderIdSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("media.update");
+    const caller = await requireActionServer(Action.Media.Update);
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("delete_virtual_folder", { p_id: data.id });
     if (error) return fail(error, "Não foi possível excluir a pasta virtual.");
@@ -161,7 +162,7 @@ export const deleteVirtualFolder = createServerFn({ method: "POST" })
 export const addToVirtualFolder = createServerFn({ method: "POST" })
   .validator(virtualItemsSchema)
   .handler(async ({ data }): Promise<Result<{ added: number }>> => {
-    const caller = await requireActionServer("media.update");
+    const caller = await requireActionServer(Action.Media.Update);
     if (!caller) return denied;
     const { data: added, error } = await caller.supabase.rpc("add_to_virtual_folder", {
       p_id: data.id,
@@ -174,7 +175,7 @@ export const addToVirtualFolder = createServerFn({ method: "POST" })
 export const removeFromVirtualFolder = createServerFn({ method: "POST" })
   .validator(virtualItemsSchema)
   .handler(async ({ data }): Promise<Result<{ removed: number }>> => {
-    const caller = await requireActionServer("media.update");
+    const caller = await requireActionServer(Action.Media.Update);
     if (!caller) return denied;
     const { data: removed, error } = await caller.supabase.rpc("remove_from_virtual_folder", {
       p_id: data.id,
@@ -189,7 +190,7 @@ const UNAVAILABLE =
 
 export const getShareAvailability = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ available: boolean }>> => {
-    const caller = await requireActionServer("media.view");
+    const caller = await requireActionServer(Action.Media.View);
     if (!caller) return denied;
     return { ok: true, available: mediaPublicStorage() !== null };
   },
@@ -197,7 +198,7 @@ export const getShareAvailability = createServerFn({ method: "GET" }).handler(
 
 export const listShares = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ shares: ShareSummary[] }>> => {
-    const caller = await requireActionServer("media.share");
+    const caller = await requireActionServer(Action.Media.Share);
     if (!caller) return denied;
 
     const { data: rows, error } = await caller.supabase
@@ -267,7 +268,7 @@ export const listShares = createServerFn({ method: "GET" }).handler(
 export const createShare = createServerFn({ method: "POST" })
   .validator(createShareSchema)
   .handler(async ({ data }): Promise<Result<{ id: string; token: string }>> => {
-    const caller = await requireActionServer("media.share");
+    const caller = await requireActionServer(Action.Media.Share);
     if (!caller) return denied;
     if (!mediaPublicStorage()) return invalid(UNAVAILABLE);
 
@@ -291,7 +292,7 @@ export const createShare = createServerFn({ method: "POST" })
 export const updateShare = createServerFn({ method: "POST" })
   .validator(updateShareSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("media.share");
+    const caller = await requireActionServer(Action.Media.Share);
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("update_media_share", {
       p_id: data.id,
@@ -310,7 +311,7 @@ export const updateShare = createServerFn({ method: "POST" })
 export const revokeShare = createServerFn({ method: "POST" })
   .validator(shareIdSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("media.share");
+    const caller = await requireActionServer(Action.Media.Share);
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("revoke_media_share", { p_id: data.id });
     if (error) return fail(error, "Não foi possível revogar o link.");
@@ -319,7 +320,7 @@ export const revokeShare = createServerFn({ method: "POST" })
 
 export const listShareTargets = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ targets: ShareTarget[] }>> => {
-    const caller = await requireActionServer("media.view");
+    const caller = await requireActionServer(Action.Media.View);
     if (!caller) return denied;
     const { data: rows, error } = await caller.supabase.rpc("active_share_targets");
     if (error) return fail(error, "Não foi possível carregar os compartilhamentos ativos.");

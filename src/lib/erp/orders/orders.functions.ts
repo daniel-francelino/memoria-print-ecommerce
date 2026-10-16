@@ -1,4 +1,4 @@
-import type { Offer } from "@/lib/erp/catalog/types";
+import type { Offer, Supply } from "@/lib/erp/catalog/types";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { focusIds } from "@/lib/erp/dashboard/focus";
@@ -59,6 +59,7 @@ import {
   searchSaleVariantsSchema,
 } from "@/lib/erp/sales/schemas";
 import type { SaleCatalogFacets, SaleCatalogVariant } from "@/lib/erp/sales/types";
+import { Action } from "@/lib/shared/auth/actions";
 
 type Caller = NonNullable<Awaited<ReturnType<typeof requireActionServer>>>;
 
@@ -100,7 +101,7 @@ const toLine = (row: Record<string, unknown>): OrderLine => ({
   productName: row["product_name"] as string,
   description: row["description"] as string,
   offer: row["offer"] as Offer,
-  supply: row["supply"] as "stock" | "made_to_order",
+  supply: row["supply"] as Supply,
   leadTimeDays: row["lead_time_days"] as number | null,
   unitPriceCents: row["unit_price_cents"] as number,
   discountCents: row["discount_cents"] as number,
@@ -119,7 +120,7 @@ const toLine = (row: Record<string, unknown>): OrderLine => ({
 export const listOrders = createServerFn({ method: "GET" })
   .validator(listOrdersSchema)
   .handler(async ({ data }): Promise<Result<Page<OrderListItem>>> => {
-    const caller = await requireActionServer("orders.view");
+    const caller = await requireActionServer(Action.Orders.View);
     if (!caller) return denied;
 
     const [from, to] = rangeOf(data.page, data.pageSize);
@@ -221,7 +222,7 @@ export const listOrders = createServerFn({ method: "GET" })
 export const getOrder = createServerFn({ method: "GET" })
   .validator(orderIdSchema)
   .handler(async ({ data }): Promise<Result<{ order: OrderDetail }>> => {
-    const caller = await requireActionServer("orders.view");
+    const caller = await requireActionServer(Action.Orders.View);
     if (!caller) return denied;
 
     const { data: row, error } = await caller.supabase
@@ -329,7 +330,7 @@ export const getOrder = createServerFn({ method: "GET" })
 
 export const listAssignees = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ assignees: Assignee[] }>> => {
-    const caller = await requireActionServer("orders.view");
+    const caller = await requireActionServer(Action.Orders.View);
     if (!caller) return denied;
     return { ok: true, assignees: await loadAssignees(caller) };
   },
@@ -338,7 +339,7 @@ export const listAssignees = createServerFn({ method: "GET" }).handler(
 export const searchOrderVariants = createServerFn({ method: "GET" })
   .validator(searchVariantsSchema)
   .handler(async ({ data }): Promise<Result<{ variants: VariantChoice[] }>> => {
-    const caller = await requireActionServer(["orders.create", "orders.update"]);
+    const caller = await requireActionServer([Action.Orders.Create, Action.Orders.Update]);
     if (!caller) return denied;
 
     const { data: rows, error } = await caller.supabase.rpc("search_order_variants", {
@@ -354,7 +355,7 @@ export const searchOrderVariants = createServerFn({ method: "GET" })
         productName: row["product_name"],
         label: row["label"],
         priceCents: row["price_cents"],
-        supply: row["supply"] as "stock" | "made_to_order",
+        supply: row["supply"] as Supply,
         offer: row["offer"] as Offer,
         available: row["available"] === null ? null : Number(row["available"]),
       })),
@@ -364,7 +365,7 @@ export const searchOrderVariants = createServerFn({ method: "GET" })
 export const searchOrderCatalog = createServerFn({ method: "GET" })
   .validator(searchSaleVariantsSchema)
   .handler(async ({ data }): Promise<Result<Page<SaleCatalogVariant>>> => {
-    const caller = await requireActionServer(["orders.create", "orders.update"]);
+    const caller = await requireActionServer([Action.Orders.Create, Action.Orders.Update]);
     if (!caller) return denied;
 
     const [offset] = rangeOf(data.page, data.pageSize);
@@ -392,7 +393,7 @@ export const searchOrderCatalog = createServerFn({ method: "GET" })
 export const getOrderCatalogFacets = createServerFn({ method: "GET" })
   .validator(saleCatalogFacetsSchema)
   .handler(async ({ data }): Promise<Result<{ facets: SaleCatalogFacets }>> => {
-    const caller = await requireActionServer(["orders.create", "orders.update"]);
+    const caller = await requireActionServer([Action.Orders.Create, Action.Orders.Update]);
     if (!caller) return denied;
 
     const { data: facets, error } = await caller.supabase.rpc("order_catalog_facets", {
@@ -414,7 +415,7 @@ export const getOrderCatalogFacets = createServerFn({ method: "GET" })
 export const createOrder = createServerFn({ method: "POST" })
   .validator(createOrderSchema)
   .handler(async ({ data }): Promise<Result<{ id: string }>> => {
-    const caller = await requireActionServer("orders.create");
+    const caller = await requireActionServer(Action.Orders.Create);
     if (!caller) return denied;
 
     const { data: id, error } = await caller.supabase.rpc("create_order", {
@@ -436,7 +437,7 @@ export const createOrder = createServerFn({ method: "POST" })
 export const updateOrder = createServerFn({ method: "POST" })
   .validator(updateOrderSchema)
   .handler(async ({ data }): Promise<Result<{ version: number }>> => {
-    const caller = await requireActionServer("orders.update");
+    const caller = await requireActionServer(Action.Orders.Update);
     if (!caller) return denied;
 
     const { data: version, error } = await caller.supabase.rpc("update_order", {
@@ -461,7 +462,7 @@ export const updateOrder = createServerFn({ method: "POST" })
 export const confirmOrder = createServerFn({ method: "POST" })
   .validator(confirmOrderSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("orders.change_status");
+    const caller = await requireActionServer(Action.Orders.ChangeStatus);
     if (!caller) return denied;
 
     const { error } = await caller.supabase.rpc("confirm_order", {
@@ -475,7 +476,7 @@ export const confirmOrder = createServerFn({ method: "POST" })
 export const cancelOrder = createServerFn({ method: "POST" })
   .validator(cancelOrderSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("orders.cancel");
+    const caller = await requireActionServer(Action.Orders.Cancel);
     if (!caller) return denied;
 
     const { error } = await caller.supabase.rpc("cancel_order", {
@@ -491,7 +492,7 @@ export const cancelOrder = createServerFn({ method: "POST" })
 export const addOrderItem = createServerFn({ method: "POST" })
   .validator(addOrderItemSchema)
   .handler(async ({ data }): Promise<Result<{ version: number }>> => {
-    const caller = await requireActionServer("orders.update");
+    const caller = await requireActionServer(Action.Orders.Update);
     if (!caller) return denied;
 
     const { data: version, error } = await caller.supabase.rpc("add_order_item", {
@@ -513,7 +514,7 @@ const refreshedLineSchema = z.object({
 export const refreshOrderItem = createServerFn({ method: "POST" })
   .validator(refreshOrderItemSchema)
   .handler(async ({ data }): Promise<Result<{ priceBefore: number; priceAfter: number }>> => {
-    const caller = await requireActionServer("prices.update");
+    const caller = await requireActionServer(Action.Prices.Update);
     if (!caller) return denied;
 
     const { data: refreshed, error } = await caller.supabase.rpc("refresh_order_item", {
@@ -534,7 +535,7 @@ export const refreshOrderItem = createServerFn({ method: "POST" })
 export const advanceOrderItem = createServerFn({ method: "POST" })
   .validator(advanceItemSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("orders.change_status");
+    const caller = await requireActionServer(Action.Orders.ChangeStatus);
     if (!caller) return denied;
 
     const { error } = await caller.supabase.rpc("advance_order_item", {
@@ -549,7 +550,7 @@ export const advanceOrderItem = createServerFn({ method: "POST" })
 export const prepareOrderItem = createServerFn({ method: "POST" })
   .validator(prepareItemSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("orders.change_status");
+    const caller = await requireActionServer(Action.Orders.ChangeStatus);
     if (!caller) return denied;
 
     const { error } = await caller.supabase.rpc("prepare_order_item", {
@@ -563,7 +564,7 @@ export const prepareOrderItem = createServerFn({ method: "POST" })
 export const setOrderBlocked = createServerFn({ method: "POST" })
   .validator(blockOrderSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("orders.change_status");
+    const caller = await requireActionServer(Action.Orders.ChangeStatus);
     if (!caller) return denied;
 
     const { error } = await caller.supabase.rpc("set_order_blocked", {
@@ -577,7 +578,7 @@ export const setOrderBlocked = createServerFn({ method: "POST" })
 export const fulfillOrder = createServerFn({ method: "POST" })
   .validator(fulfillSchema)
   .handler(async ({ data }): Promise<Result<{ id: string }>> => {
-    const caller = await requireActionServer("orders.change_status");
+    const caller = await requireActionServer(Action.Orders.ChangeStatus);
     if (!caller) return denied;
 
     const { data: id, error } = await caller.supabase.rpc("fulfill_order", {
@@ -594,7 +595,7 @@ export const fulfillOrder = createServerFn({ method: "POST" })
 export const confirmReceipt = createServerFn({ method: "POST" })
   .validator(receiptSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("orders.change_status");
+    const caller = await requireActionServer(Action.Orders.ChangeStatus);
     if (!caller) return denied;
 
     const { error } = await caller.supabase.rpc("confirm_fulfillment_receipt", {
@@ -607,7 +608,7 @@ export const confirmReceipt = createServerFn({ method: "POST" })
 export const addOrderTask = createServerFn({ method: "POST" })
   .validator(addTaskSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("orders.update");
+    const caller = await requireActionServer(Action.Orders.Update);
     if (!caller) return denied;
 
     const { error } = await caller.supabase.rpc("add_order_task", {
@@ -624,7 +625,7 @@ export const addOrderTask = createServerFn({ method: "POST" })
 export const setOrderTaskStatus = createServerFn({ method: "POST" })
   .validator(taskStatusSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("orders.update");
+    const caller = await requireActionServer(Action.Orders.Update);
     if (!caller) return denied;
 
     const { error } = await caller.supabase.rpc("set_order_task_status", {

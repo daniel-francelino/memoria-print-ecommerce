@@ -29,6 +29,8 @@ import type {
   SupplierStatus,
 } from "./types";
 import { ALL } from "@/lib/shared/enums";
+import { Action } from "@/lib/shared/auth/actions";
+import type { SupplierItemKind } from "@/lib/erp/purchases/types";
 
 const COLUMNS =
   "id, name, kind, contact_name, email, phone, address, website, tax_id, lead_time_days, min_order_cents, free_shipping_cents, payment_terms_days, notes, status, created_at";
@@ -83,7 +85,7 @@ export const toSupplierItem = (row: Record<string, unknown>): SupplierItem => ({
 export const listSuppliers = createServerFn({ method: "GET" })
   .validator(listSuppliersSchema)
   .handler(async ({ data }): Promise<Result<Page<SupplierListItem>>> => {
-    const caller = await requireActionServer("supply.view");
+    const caller = await requireActionServer(Action.Supply.View);
     if (!caller) return denied;
 
     const [from, to] = rangeOf(data.page, data.pageSize);
@@ -139,7 +141,7 @@ export const listSuppliers = createServerFn({ method: "GET" })
 
 export const listSupplierOptions = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ suppliers: SupplierOption[] }>> => {
-    const caller = await requireActionServer("supply.view");
+    const caller = await requireActionServer(Action.Supply.View);
     if (!caller) return denied;
     const { data, error } = await caller.supabase
       .from("suppliers")
@@ -162,7 +164,7 @@ export const listSupplierOptions = createServerFn({ method: "GET" }).handler(
 export const getSupplier = createServerFn({ method: "GET" })
   .validator(supplierIdSchema)
   .handler(async ({ data }): Promise<Result<{ supplier: Supplier; items: SupplierItem[] }>> => {
-    const caller = await requireActionServer("supply.view");
+    const caller = await requireActionServer(Action.Supply.View);
     if (!caller) return denied;
 
     const { data: row, error } = await caller.supabase
@@ -189,7 +191,7 @@ export const getSupplier = createServerFn({ method: "GET" })
 export const saveSupplier = createServerFn({ method: "POST" })
   .validator(saveSupplierSchema)
   .handler(async ({ data }): Promise<Result<{ id: string }>> => {
-    const caller = await requireActionServer("supply.manage");
+    const caller = await requireActionServer(Action.Supply.Manage);
     if (!caller) return denied;
 
     const values = {
@@ -230,7 +232,7 @@ export const saveSupplier = createServerFn({ method: "POST" })
 export const setSupplierStatus = createServerFn({ method: "POST" })
   .validator(setSupplierStatusSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("supply.manage");
+    const caller = await requireActionServer(Action.Supply.Manage);
     if (!caller) return denied;
     const { data: rows, error } = await caller.supabase
       .from("suppliers")
@@ -245,7 +247,7 @@ export const setSupplierStatus = createServerFn({ method: "POST" })
 export const deleteSupplier = createServerFn({ method: "POST" })
   .validator(supplierIdSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("supply.manage");
+    const caller = await requireActionServer(Action.Supply.Manage);
     if (!caller) return denied;
     const { data: rows, error } = await caller.supabase
       .from("suppliers")
@@ -268,7 +270,7 @@ export const deleteSupplier = createServerFn({ method: "POST" })
 export const saveSupplierItem = createServerFn({ method: "POST" })
   .validator(saveSupplierItemSchema)
   .handler(async ({ data }): Promise<Result<{ id: string }>> => {
-    const caller = await requireActionServer("supply.manage");
+    const caller = await requireActionServer(Action.Supply.Manage);
     if (!caller) return denied;
     const { data: id, error } = await caller.supabase.rpc("save_supplier_item", {
       p_id: data.id ?? null,
@@ -292,7 +294,7 @@ export const saveSupplierItem = createServerFn({ method: "POST" })
 export const deleteSupplierItem = createServerFn({ method: "POST" })
   .validator(supplierItemIdSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("supply.manage");
+    const caller = await requireActionServer(Action.Supply.Manage);
     if (!caller) return denied;
     const { error } = await caller.supabase.from("supplier_items").delete().eq("id", data.id);
     if (error) return fail(error, "Não foi possível excluir o artigo.");
@@ -302,7 +304,7 @@ export const deleteSupplierItem = createServerFn({ method: "POST" })
 export const searchPurchasable = createServerFn({ method: "GET" })
   .validator(searchPurchasableSchema)
   .handler(async ({ data }): Promise<Result<{ items: PurchasableItem[]; total: number }>> => {
-    const caller = await requireActionServer("supply.view");
+    const caller = await requireActionServer(Action.Supply.View);
     if (!caller) return denied;
 
     const [from, to] = rangeOf(data.page, data.pageSize);
@@ -334,7 +336,7 @@ export const searchPurchasable = createServerFn({ method: "GET" })
     const items = rows.map((row) => ({
       id: row.id,
       name: row.name,
-      kind: row.kind as "material" | "packaging",
+      kind: row.kind as SupplierItemKind,
       unit: row.unit,
       tracked: Boolean(row.track_quantity),
       suppliers: offers

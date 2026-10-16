@@ -31,7 +31,7 @@ import { Input } from "@/components/shared/ui/input";
 import { useDebouncedValue } from "@/hooks/shared/use-debounced-value";
 import { useStockHasMovements } from "@/hooks/erp/stock/use-stock-has-movements";
 import { useVariantThumbs } from "@/hooks/erp/catalog/use-thumbs";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { useAuth } from "@/lib/shared/auth/use-auth";
@@ -59,7 +59,7 @@ import { QueryKey } from "@/lib/shared/query-keys";
 
 export const Route = createFileRoute("/admin/_app/(erp)/stock/$stockItemId")({
   head: adminHead("Item de estoque"),
-  beforeLoad: ({ context }) => requireAction(context, "stock.view"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Stock.View),
   loader: async ({ params }) => ({
     item: await getStockItem({ data: { id: params.stockItemId } }),
     reservations: await listReservations({ data: { id: params.stockItemId } }),
@@ -108,14 +108,14 @@ function StockItemPage() {
 
       {item.tracked ? <Summary item={item} loading={refreshing} /> : null}
 
-      {item.tracked && can(auth, "stock.adjust") && item.status === StockStatus.Active ? (
+      {item.tracked && can(auth, Action.Stock.Adjust) && item.status === StockStatus.Active ? (
         <MovementForm item={item} onRefreshingChange={setRefreshing} />
       ) : null}
 
       <ItemDataSection
         item={item}
-        readOnly={!can(auth, "stock.manage_items")}
-        showCost={can(auth, "costs.manage") && item.kind !== StockKind.FinishedProduct}
+        readOnly={!can(auth, Action.Stock.ManageItems)}
+        showCost={can(auth, Action.Costs.Manage) && item.kind !== StockKind.FinishedProduct}
       />
 
       {item.tracked ? (
@@ -317,7 +317,7 @@ function History({ item, loading }: { item: StockItem; loading: boolean }) {
 
   const reset = () => setPage(1);
   const filtered = kind !== ALL || from !== "" || to !== "" || debounced !== "";
-  const canReverse = can(auth, "stock.adjust");
+  const canReverse = can(auth, Action.Stock.Adjust);
 
   return (
     <section aria-labelledby="stock-history" className="space-y-3">

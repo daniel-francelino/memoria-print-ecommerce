@@ -19,7 +19,7 @@ import { Button } from "@/components/shared/ui/button";
 import { useDeleteRecords } from "@/hooks/shared/use-delete-records";
 import { useEditorSheet } from "@/hooks/shared/use-editor-sheet";
 import { useListState } from "@/hooks/shared/use-list-state";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { useAuth } from "@/lib/shared/auth/use-auth";
@@ -31,14 +31,14 @@ import { QueryKey } from "@/lib/shared/query-keys";
 
 export const Route = createFileRoute("/admin/_app/(erp)/categories/")({
   head: adminHead("Categorias"),
-  beforeLoad: ({ context }) => requireAction(context, "categories.view"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Categories.View),
   component: CategoriesPage,
 });
 
 function CategoriesPage() {
   const router = useRouter();
   const auth = useAuth();
-  const canDelete = can(auth, "categories.delete");
+  const canDelete = can(auth, Action.Categories.Delete);
 
   const list = useListState<CategoryTab>("active");
   const sheet = useEditorSheet<Category>([QueryKey.Categories]);
@@ -84,7 +84,7 @@ function CategoriesPage() {
         actions={
           <ListHeaderActions
             createLabel="Nova categoria"
-            canCreate={can(auth, "categories.create")}
+            canCreate={can(auth, Action.Categories.Create)}
             onCreate={() => sheet.open()}
             canDelete={canDelete}
             selectedCount={records.selectedIds.length}
@@ -105,11 +105,11 @@ function CategoriesPage() {
         {...table}
         refreshing={table.refreshing || records.deleting}
         caption="Categorias do catálogo"
-        columns={categoryColumns(can(auth, "products.view"))}
+        columns={categoryColumns(can(auth, Action.Products.View))}
         rowKey={(category) => category.id}
         rowLabel={(category) => category.name}
         actions={rowActionsFor<Category>({
-          onEdit: can(auth, "categories.update")
+          onEdit: can(auth, Action.Categories.Update)
             ? (category) =>
                 void router.navigate({
                   to: "/admin/categories/$categoryId",

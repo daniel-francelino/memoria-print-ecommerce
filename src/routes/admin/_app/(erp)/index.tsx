@@ -5,7 +5,7 @@ import { MoneySummary } from "@/components/erp/dashboard/money-summary";
 import { PipelineCard } from "@/components/erp/dashboard/pipeline-card";
 import { TopItems } from "@/components/erp/dashboard/top-items";
 import { WeekAgenda } from "@/components/erp/dashboard/week-agenda";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { adminHead } from "@/lib/shared/auth/head";
 import { LOCALE } from "@/lib/shared/format";
 
@@ -31,9 +31,12 @@ function AdminHome() {
   const firstName = auth.profile?.name.split(" ")[0];
 
   const sees = {
-    agenda: can(auth, "orders.view") || can(auth, "fairs.view") || can(auth, "payments.view"),
-    pipeline: can(auth, "orders.view") || can(auth, "fairs.view"),
-    money: can(auth, "reports.view"),
+    agenda:
+      can(auth, Action.Orders.View) ||
+      can(auth, Action.Fairs.View) ||
+      can(auth, Action.Payments.View),
+    pipeline: can(auth, Action.Orders.View) || can(auth, Action.Fairs.View),
+    money: can(auth, Action.Reports.View),
   };
 
   return (
@@ -44,7 +47,7 @@ function AdminHome() {
         description={`${today()}. Perfil: ${role ? role.name : "—"}.`}
       />
 
-      <AttentionCards pendingUsers={can(auth, "users.approve") ? pending : 0} />
+      <AttentionCards pendingUsers={can(auth, Action.Users.Approve) ? pending : 0} />
 
       {sees.agenda || sees.pipeline ? (
         <div className="grid gap-8 lg:grid-cols-2">

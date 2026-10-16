@@ -1,37 +1,26 @@
 import { useEffect, useState } from "react";
 import type { ChannelOption } from "@/lib/erp/sales/types";
-import { attempt } from "@/lib/shared/attempt";
+import { StoredKey } from "@/lib/shared/stored-keys";
+import { readStoredText, writeStoredText } from "@/lib/shared/stored";
 
-const CHANNEL_KEY = "memoria.sales.channel";
-const FAIR_KEY = "memoria.sales.fair";
 const FAIR_CHANNEL = "fair";
 
-const remembered = (key: string) => {
-  try {
-    return window.sessionStorage.getItem(key) ?? "";
-  } catch {
-    return "";
-  }
-};
-const remember = (key: string, value: string) => {
-  attempt(() => {
-    window.sessionStorage.setItem(key, value);
-  });
-};
+const remembered = (key: string) => readStoredText(key, "session") ?? "";
+const remember = (key: string, value: string) => writeStoredText(key, value, "session");
 
 export function useSaleChannel(channels: ChannelOption[], inFair: boolean) {
   const [channel, setChannel] = useState(() => {
     if (inFair) return FAIR_CHANNEL;
-    const saved = remembered(CHANNEL_KEY);
+    const saved = remembered(StoredKey.SalesChannel);
     return channels.some((item) => item.key === saved) ? saved : (channels[0]?.key ?? "direct");
   });
-  const [fair, setFair] = useState(() => remembered(FAIR_KEY));
+  const [fair, setFair] = useState(() => remembered(StoredKey.SalesFair));
 
   useEffect(() => {
-    if (!inFair) remember(CHANNEL_KEY, channel);
+    if (!inFair) remember(StoredKey.SalesChannel, channel);
   }, [channel, inFair]);
   useEffect(() => {
-    if (!inFair) remember(FAIR_KEY, fair);
+    if (!inFair) remember(StoredKey.SalesFair, fair);
   }, [fair, inFair]);
 
   return { channel, setChannel, fair, setFair, needsFair: channel === FAIR_CHANNEL };

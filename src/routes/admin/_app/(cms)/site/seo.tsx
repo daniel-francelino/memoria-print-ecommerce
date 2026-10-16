@@ -9,7 +9,7 @@ import { OgImageField, SearchPreview } from "@/components/cms/seo/seo-parts";
 import { SettingFormCard } from "@/components/cms/settings/setting-form";
 import { TranslatableField } from "@/components/cms/editor/translatable-field";
 import { translatableErrors, useSettingForm } from "@/hooks/cms/settings/use-setting-form";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { getSiteSettings } from "@/lib/cms/settings/site.functions";
@@ -17,7 +17,7 @@ import type { Language, SettingRecord } from "@/lib/shared/content/types";
 
 export const Route = createFileRoute("/admin/_app/(cms)/site/seo")({
   head: adminHead("SEO do site"),
-  beforeLoad: ({ context }) => requireAction(context, "site.view"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Site.View),
   loader: () => getSiteSettings(),
   pendingComponent: () => <PageSkeleton rows={2} />,
   component: SiteSeoPage,
@@ -48,7 +48,7 @@ function SiteSeoPage() {
           record={result.settings.seo_defaults}
           active={result.settings.languages.value.active}
           siteUrl={result.settings.contacts.value.siteUrl}
-          canEdit={can(auth, "site.settings")}
+          canEdit={can(auth, Action.Site.Settings)}
         />
       )}
     </div>

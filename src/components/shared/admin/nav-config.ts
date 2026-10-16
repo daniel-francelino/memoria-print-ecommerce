@@ -42,7 +42,7 @@ import {
   Warehouse,
 } from "lucide-react";
 import type { FileRoutesByTo } from "@/routeTree.gen";
-import { can, type ActionKey } from "@/lib/shared/auth/actions";
+import { Action, can, type ActionKey } from "@/lib/shared/auth/actions";
 import type { AuthState } from "@/lib/shared/auth/types";
 
 export type NavBadge = "pendingUsers" | "newRequests";
@@ -68,16 +68,31 @@ export const navigation: NavSection[] = [
   {
     items: [
       { title: "Início", icon: LayoutDashboard, to: "/admin", exact: true },
-      { title: "Calendário", icon: CalendarDays, to: "/admin/calendar", action: "calendar.view" },
+      {
+        title: "Calendário",
+        icon: CalendarDays,
+        to: "/admin/calendar",
+        action: Action.Calendar.View,
+      },
     ],
   },
   {
     label: "Catálogo",
     items: [
-      { title: "Categorias", icon: Shapes, to: "/admin/categories", action: "categories.view" },
-      { title: "Coleções", icon: Layers, to: "/admin/collections", action: "collections.view" },
-      { title: "Produtos", icon: Package, to: "/admin/products", action: "products.view" },
-      { title: "Variações", icon: Boxes, to: "/admin/variants", action: "variants.view" },
+      {
+        title: "Categorias",
+        icon: Shapes,
+        to: "/admin/categories",
+        action: Action.Categories.View,
+      },
+      {
+        title: "Coleções",
+        icon: Layers,
+        to: "/admin/collections",
+        action: Action.Collections.View,
+      },
+      { title: "Produtos", icon: Package, to: "/admin/products", action: Action.Products.View },
+      { title: "Variações", icon: Boxes, to: "/admin/variants", action: Action.Variants.View },
       {
         title: "Mídia",
         icon: Clapperboard,
@@ -86,26 +101,26 @@ export const navigation: NavSection[] = [
             title: "Biblioteca",
             icon: Images,
             to: "/admin/media",
-            action: "media.view",
+            action: Action.Media.View,
             exclude: ["/admin/media/virtual", "/admin/media/shares", "/admin/media/orders"],
           },
           {
             title: "Pastas virtuais",
             icon: Folders,
             to: "/admin/media/virtual",
-            action: "media.view",
+            action: Action.Media.View,
           },
           {
             title: "Encomendas",
             icon: ClipboardList,
             to: "/admin/media/orders",
-            action: "media.view",
+            action: Action.Media.View,
           },
           {
             title: "Compartilhamentos",
             icon: Link2,
             to: "/admin/media/shares",
-            action: "media.share",
+            action: Action.Media.Share,
           },
         ],
       },
@@ -114,10 +129,10 @@ export const navigation: NavSection[] = [
   {
     label: "Operação",
     items: [
-      { title: "Encomendas", icon: ClipboardList, to: "/admin/orders", action: "orders.view" },
-      { title: "Vendas", icon: Receipt, to: "/admin/sales", action: "sales.view" },
-      { title: "Feiras", icon: Tent, to: "/admin/fairs", action: "fairs.view" },
-      { title: "Clientes", icon: Contact, to: "/admin/customers", action: "customers.view" },
+      { title: "Encomendas", icon: ClipboardList, to: "/admin/orders", action: Action.Orders.View },
+      { title: "Vendas", icon: Receipt, to: "/admin/sales", action: Action.Sales.View },
+      { title: "Feiras", icon: Tent, to: "/admin/fairs", action: Action.Fairs.View },
+      { title: "Clientes", icon: Contact, to: "/admin/customers", action: Action.Customers.View },
       {
         title: "Stock",
         icon: Warehouse,
@@ -127,13 +142,13 @@ export const navigation: NavSection[] = [
             title: "Produtos",
             icon: PackageCheck,
             to: "/admin/stock/products",
-            action: "stock.view",
+            action: Action.Stock.View,
           },
           {
             title: "Materiais",
             icon: Component,
             to: "/admin/stock/materials",
-            action: "stock.view",
+            action: Action.Stock.View,
           },
         ],
       },
@@ -145,16 +160,21 @@ export const navigation: NavSection[] = [
             title: "Compras",
             icon: Truck,
             to: "/admin/purchases",
-            action: "supply.view",
+            action: Action.Supply.View,
             exclude: ["/admin/purchases/needs"],
           },
           {
             title: "O que falta comprar",
             icon: PackageSearch,
             to: "/admin/purchases/needs",
-            action: "supply.view",
+            action: Action.Supply.View,
           },
-          { title: "Fornecedores", icon: Store, to: "/admin/suppliers", action: "supply.view" },
+          {
+            title: "Fornecedores",
+            icon: Store,
+            to: "/admin/suppliers",
+            action: Action.Supply.View,
+          },
         ],
       },
     ],
@@ -162,10 +182,10 @@ export const navigation: NavSection[] = [
   {
     label: "Finanças",
     items: [
-      { title: "Pagamentos", icon: Wallet, to: "/admin/payments", action: "payments.view" },
-      { title: "Despesas", icon: HandCoins, to: "/admin/expenses", action: "expenses.view" },
-      { title: "Custos", icon: Calculator, to: "/admin/costs", action: "costs.view" },
-      { title: "Relatórios", icon: BarChart3, to: "/admin/reports", action: "reports.view" },
+      { title: "Pagamentos", icon: Wallet, to: "/admin/payments", action: Action.Payments.View },
+      { title: "Despesas", icon: HandCoins, to: "/admin/expenses", action: Action.Expenses.View },
+      { title: "Custos", icon: Calculator, to: "/admin/costs", action: Action.Costs.View },
+      { title: "Relatórios", icon: BarChart3, to: "/admin/reports", action: Action.Reports.View },
     ],
   },
   {
@@ -179,10 +199,10 @@ export const navigation: NavSection[] = [
             title: "Usuários",
             icon: Users,
             to: "/admin/users",
-            action: "users.view",
+            action: Action.Users.View,
             badge: "pendingUsers",
           },
-          { title: "Perfis", icon: KeyRound, to: "/admin/roles", action: "roles.manage" },
+          { title: "Perfis", icon: KeyRound, to: "/admin/roles", action: Action.Roles.Manage },
         ],
       },
     ],
@@ -195,50 +215,61 @@ export const inSiteSpace = (pathname: string) =>
 export const siteNavigation: NavSection[] = [
   {
     items: [
-      { title: "Visão geral", icon: Globe, to: "/admin/site", exact: true, action: "site.view" },
+      {
+        title: "Visão geral",
+        icon: Globe,
+        to: "/admin/site",
+        exact: true,
+        action: Action.Site.View,
+      },
     ],
   },
   {
     label: "Conteúdo",
     items: [
-      { title: "Páginas", icon: FileText, to: "/admin/site/pages", action: "site.view" },
+      { title: "Páginas", icon: FileText, to: "/admin/site/pages", action: Action.Site.View },
       {
         title: "Vitrine do catálogo",
         icon: LayoutGrid,
         to: "/admin/site/catalog",
-        action: "site.catalog",
+        action: Action.Site.Catalog,
       },
       {
         title: "Próximas feiras",
         icon: CalendarDays,
         to: "/admin/site/fairs",
-        action: "fairs.view",
+        action: Action.Fairs.View,
       },
     ],
   },
   {
     label: "Estrutura",
     items: [
-      { title: "Menus", icon: ListTree, to: "/admin/site/menus", action: "site.view" },
+      { title: "Menus", icon: ListTree, to: "/admin/site/menus", action: Action.Site.View },
       {
         title: "Cabeçalhos e rodapés",
         icon: PanelsTopLeft,
         to: "/admin/site/layouts",
-        action: "site.view",
+        action: Action.Site.View,
       },
       {
         title: "Biblioteca de blocos",
         icon: Library,
         to: "/admin/site/library",
-        action: "site.view",
+        action: Action.Site.View,
       },
     ],
   },
   {
     label: "Marca e presença",
     items: [
-      { title: "SEO", icon: Search, to: "/admin/site/seo", action: "site.view" },
-      { title: "Configurações", icon: Settings2, to: "/admin/site/settings", action: "site.view" },
+      { title: "SEO", icon: Search, to: "/admin/site/seo", action: Action.Site.View },
+      {
+        title: "Configurações",
+        icon: Settings2,
+        to: "/admin/site/settings",
+        action: Action.Site.View,
+      },
     ],
   },
   {
@@ -248,7 +279,7 @@ export const siteNavigation: NavSection[] = [
         title: "Pedidos de personalizado",
         icon: Inbox,
         to: "/admin/site/requests",
-        action: "site.requests",
+        action: Action.Site.Requests,
         badge: "newRequests",
       },
     ],
@@ -256,24 +287,24 @@ export const siteNavigation: NavSection[] = [
   {
     label: "Publicação",
     items: [
-      { title: "Imagens do site", icon: Images, to: "/admin/site/media", action: "site.view" },
+      { title: "Imagens do site", icon: Images, to: "/admin/site/media", action: Action.Site.View },
       {
         title: "Publicações",
         icon: Rocket,
         to: "/admin/site/publications",
-        action: "site.view",
+        action: Action.Site.View,
       },
       {
         title: "Redirecionamentos",
         icon: CornerDownRight,
         to: "/admin/site/redirects",
-        action: "site.view",
+        action: Action.Site.View,
       },
       {
         title: "Sitemap e robots",
         icon: FileCode2,
         to: "/admin/site/sitemap",
-        action: "site.view",
+        action: Action.Site.View,
       },
     ],
   },

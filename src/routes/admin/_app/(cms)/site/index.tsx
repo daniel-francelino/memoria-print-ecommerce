@@ -27,7 +27,7 @@ import { PublishButton } from "@/components/cms/publishing/publish-dialog";
 import { SiteIssues } from "@/components/cms/publishing/site-issues";
 import { Button } from "@/components/shared/ui/button";
 import { Skeleton } from "@/components/shared/ui/skeleton";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { formatDateTime } from "@/lib/shared/format";
@@ -40,37 +40,42 @@ import { QueryKey } from "@/lib/shared/query-keys";
 
 export const Route = createFileRoute("/admin/_app/(cms)/site/")({
   head: adminHead("Site"),
-  beforeLoad: ({ context }) => requireAction(context, "site.view"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Site.View),
   loader: () => getSiteOverview(),
   pendingComponent: () => <PageSkeleton rows={3} />,
   component: SiteOverviewPage,
 });
 
 const SHORTCUTS = [
-  { to: "/admin/site/pages", label: "Páginas", icon: FileText, action: "site.view" },
-  { to: "/admin/site/menus", label: "Menus", icon: ListTree, action: "site.view" },
+  { to: "/admin/site/pages", label: "Páginas", icon: FileText, action: Action.Site.View },
+  { to: "/admin/site/menus", label: "Menus", icon: ListTree, action: Action.Site.View },
   {
     to: "/admin/site/layouts",
     label: "Cabeçalhos e rodapés",
     icon: PanelsTopLeft,
-    action: "site.view",
+    action: Action.Site.View,
   },
-  { to: "/admin/site/library", label: "Biblioteca de blocos", icon: Library, action: "site.view" },
+  {
+    to: "/admin/site/library",
+    label: "Biblioteca de blocos",
+    icon: Library,
+    action: Action.Site.View,
+  },
   {
     to: "/admin/site/catalog",
     label: "Vitrine do catálogo",
     icon: LayoutGrid,
-    action: "site.catalog",
+    action: Action.Site.Catalog,
   },
   {
     to: "/admin/site/requests",
     label: "Pedidos de personalizado",
     icon: Inbox,
-    action: "site.requests",
+    action: Action.Site.Requests,
   },
-  { to: "/admin/site/seo", label: "SEO", icon: Search, action: "site.view" },
-  { to: "/admin/site/settings", label: "Configurações", icon: Settings2, action: "site.view" },
-  { to: "/admin/site/publications", label: "Publicações", icon: Rocket, action: "site.view" },
+  { to: "/admin/site/seo", label: "SEO", icon: Search, action: Action.Site.View },
+  { to: "/admin/site/settings", label: "Configurações", icon: Settings2, action: Action.Site.View },
+  { to: "/admin/site/publications", label: "Publicações", icon: Rocket, action: Action.Site.View },
 ] as const;
 
 function Card({
@@ -224,7 +229,7 @@ function SiteOverviewPage() {
 
 function NextSteps({ overview }: { overview: SiteOverview }) {
   const { auth } = Route.useRouteContext();
-  const canRequests = can(auth, "site.requests");
+  const canRequests = can(auth, Action.Site.Requests);
   const requests = useQuery({
     queryKey: [QueryKey.SiteRequestsNewCount],
     queryFn: () => listCustomRequests({ data: { status: "new", page: 1, pageSize: 1 } }),

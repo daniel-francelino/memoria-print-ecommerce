@@ -14,6 +14,7 @@ import { idSchema, listVariantsSchema, saveVariantSchema, setVariantStatusSchema
 import type { ProductRef, Supply, Variant, VariantAttribute, VariantChange } from "./types";
 import { ActiveStatus, ProductStatus } from "./types";
 import { ALL } from "@/lib/shared/enums";
+import { Action } from "@/lib/shared/auth/actions";
 
 type Caller = NonNullable<Awaited<ReturnType<typeof requireActionServer>>>;
 
@@ -71,7 +72,7 @@ const toVariant = (row: Record<string, unknown>, seeCosts: boolean): Variant => 
 export const listVariants = createServerFn({ method: "GET" })
   .validator(listVariantsSchema)
   .handler(async ({ data }): Promise<Result<Page<Variant> & { canSeeCosts: boolean }>> => {
-    const caller = await requireActionServer("variants.view");
+    const caller = await requireActionServer(Action.Variants.View);
     if (!caller) return denied;
 
     const [from, to] = rangeOf(data.page, data.pageSize);
@@ -90,7 +91,7 @@ export const listVariants = createServerFn({ method: "GET" })
     const { data: rows, count, error } = await query;
     if (error) return fail(error, "Não foi possível carregar as variações.");
 
-    const seeCosts = await hasAction(caller, "costs.view");
+    const seeCosts = await hasAction(caller, Action.Costs.View);
     return {
       ok: true,
       page: data.page,
@@ -103,7 +104,7 @@ export const listVariants = createServerFn({ method: "GET" })
 
 export const listProductsForVariants = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ products: ProductRef[] }>> => {
-    const caller = await requireActionServer("variants.view");
+    const caller = await requireActionServer(Action.Variants.View);
     if (!caller) return denied;
 
     const { data, error } = await caller.supabase
@@ -131,7 +132,7 @@ export const getVariantAttributes = createServerFn({ method: "GET" })
         attributes: VariantAttribute[];
       }>
     > => {
-      const caller = await requireActionServer("variants.view");
+      const caller = await requireActionServer(Action.Variants.View);
       if (!caller) return denied;
 
       const { data: product, error } = await caller.supabase
@@ -205,7 +206,7 @@ export const getVariant = createServerFn({ method: "GET" })
     async ({
       data,
     }): Promise<Result<{ variant: Variant; changes: VariantChange[]; canSeeCosts: boolean }>> => {
-      const caller = await requireActionServer("variants.view");
+      const caller = await requireActionServer(Action.Variants.View);
       if (!caller) return denied;
 
       const { data: row, error } = await caller.supabase
@@ -217,7 +218,7 @@ export const getVariant = createServerFn({ method: "GET" })
       if (error) return fail(error, "Não foi possível carregar a variação.");
       if (!row) return notFound("Variação não encontrada.");
 
-      const seeCosts = await hasAction(caller, "costs.view");
+      const seeCosts = await hasAction(caller, Action.Costs.View);
       const { data: changes } = await caller.supabase
         .from("product_variant_changes")
         .select("id, field, old_value, new_value, changed_at")
@@ -243,7 +244,9 @@ export const getVariant = createServerFn({ method: "GET" })
 export const saveVariant = createServerFn({ method: "POST" })
   .validator(saveVariantSchema)
   .handler(async ({ data }): Promise<Result<{ id: string }>> => {
-    const caller = await requireActionServer(data.id ? "variants.update" : "variants.create");
+    const caller = await requireActionServer(
+      data.id ? Action.Variants.Update : Action.Variants.Create,
+    );
     if (!caller) return denied;
     return saveVariantRow(caller, data);
   });
@@ -251,7 +254,7 @@ export const saveVariant = createServerFn({ method: "POST" })
 export const setVariantStatus = createServerFn({ method: "POST" })
   .validator(setVariantStatusSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("variants.delete");
+    const caller = await requireActionServer(Action.Variants.Delete);
     if (!caller) return denied;
 
     const { data: rows, error } = await caller.supabase
@@ -268,7 +271,7 @@ export const setVariantStatus = createServerFn({ method: "POST" })
 export const deleteVariant = createServerFn({ method: "POST" })
   .validator(idSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("variants.delete");
+    const caller = await requireActionServer(Action.Variants.Delete);
     if (!caller) return denied;
 
     const { data: rows, error } = await caller.supabase

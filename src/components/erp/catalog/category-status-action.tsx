@@ -2,7 +2,7 @@ import { useRouter } from "@tanstack/react-router";
 import { CircleCheck, CircleOff } from "lucide-react";
 import { RecordActions } from "@/components/shared/admin/record-actions";
 import { useServerAction } from "@/hooks/shared/use-server-action";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { setCategoryStatus } from "@/lib/erp/catalog/categories.functions";
 import type { CategoryDetail } from "@/lib/erp/catalog/types";
@@ -24,7 +24,7 @@ export function CategoryStatusAction({ category }: { category: CategoryDetail })
         {
           label: inactive ? "Reativar categoria" : "Inativar categoria",
           icon: inactive ? CircleCheck : CircleOff,
-          show: can(auth, "categories.update"),
+          show: can(auth, Action.Categories.Update),
           confirm: {
             title: inactive ? "Reativar categoria?" : "Inativar categoria?",
             description: (

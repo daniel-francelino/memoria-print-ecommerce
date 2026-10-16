@@ -11,10 +11,11 @@ import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { getSeoFilesPreview } from "@/lib/cms/redirects/redirects.functions";
 import { SectionCard } from "@/components/shared/admin/section-card";
+import { Action } from "@/lib/shared/auth/actions";
 
 export const Route = createFileRoute("/admin/_app/(cms)/site/sitemap")({
   head: adminHead("Sitemap e robots"),
-  beforeLoad: ({ context }) => requireAction(context, "site.view"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Site.View),
   loader: () => getSeoFilesPreview(),
   pendingComponent: () => <PageSkeleton rows={2} />,
   component: SitemapPage,

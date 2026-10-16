@@ -9,10 +9,11 @@ import {
 } from "@/components/pdv/sell/pos-sell-draft";
 import { findPosSaleByKey } from "@/lib/pdv/sell/pos.functions";
 import { readStored, writeStored } from "@/lib/shared/stored";
+import { posDraftKey, posHeldKey } from "@/lib/shared/stored-keys";
 
 export function usePosDraft(sessionId: string) {
-  const draftKey = `memoria.pos.${sessionId}.draft`;
-  const heldKey = `memoria.pos.${sessionId}.held`;
+  const draftKey = posDraftKey(sessionId);
+  const heldKey = posHeldKey(sessionId);
   const [draft, setDraft] = useState<Draft>(emptyDraft);
   const [held, setHeld] = useState<Draft[]>([]);
   const [hydrated, setHydrated] = useState(false);

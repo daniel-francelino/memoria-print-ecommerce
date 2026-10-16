@@ -3,7 +3,7 @@ import { Ban, Undo2 } from "lucide-react";
 import { useState } from "react";
 import { RecordActions } from "@/components/shared/admin/record-actions";
 import { SaleReturnDialog, SaleVoidDialog } from "@/components/erp/sales/sale-dialogs";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import type { SaleDetail } from "@/lib/erp/sales/types";
 import { SaleStatus } from "@/lib/erp/sales/types";
@@ -15,7 +15,7 @@ export function SaleStatusActions({ sale }: { sale: SaleDetail }) {
   const [voiding, setVoiding] = useState(false);
 
   const returnable = sale.items.some((item) => item.quantity - item.returned > 0);
-  const canVoid = sale.status === SaleStatus.Confirmed && can(auth, "sales.void");
+  const canVoid = sale.status === SaleStatus.Confirmed && can(auth, Action.Sales.Void);
   const ref = { id: sale.id, number: sale.number };
 
   return (

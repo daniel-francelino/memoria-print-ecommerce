@@ -7,7 +7,7 @@ import { CollectionForm } from "@/components/erp/catalog/collection-form";
 import { CollectionStatusActions } from "@/components/erp/catalog/collection-status-actions";
 import { CollectionStatusBadge } from "@/components/erp/catalog/collection-status-badge";
 import { ImageSlot } from "@/components/shared/media/image-slot";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { useAuth } from "@/lib/shared/auth/use-auth";
@@ -17,7 +17,7 @@ import { getCollectionCover, saveCollectionCover } from "@/lib/erp/catalog/media
 
 export const Route = createFileRoute("/admin/_app/(erp)/collections/$collectionId")({
   head: adminHead("Coleção"),
-  beforeLoad: ({ context }) => requireAction(context, "collections.view"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Collections.View),
   loader: async ({ params }) => ({
     collection: await getCollection({ data: { id: params.collectionId } }),
     cover: await getCollectionCover({ data: { collectionId: params.collectionId } }),
@@ -42,7 +42,7 @@ function CollectionPage() {
   }
 
   const { collection, products } = result;
-  const canUpdate = can(auth, "collections.update");
+  const canUpdate = can(auth, Action.Collections.Update);
 
   return (
     <div className="mx-auto w-full max-w-4xl space-y-8">
@@ -53,7 +53,7 @@ function CollectionPage() {
           description=""
           image={cover.cover}
           canEdit={canUpdate}
-          canPick={can(auth, "media.view")}
+          canPick={can(auth, Action.Media.View)}
           variant="cover"
           onSave={async (versionId, alt) => {
             const saved = await saveCollectionCover({
@@ -84,7 +84,7 @@ function CollectionPage() {
         collection={collection}
         readOnly={!canUpdate}
         products={{ items: products, visible: collection.productCount !== null }}
-        canAssignProducts={can(auth, "products.update")}
+        canAssignProducts={can(auth, Action.Products.Update)}
       />
     </div>
   );

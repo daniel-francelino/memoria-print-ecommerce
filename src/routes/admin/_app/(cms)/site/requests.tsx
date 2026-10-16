@@ -34,7 +34,7 @@ import { useDebouncedValue } from "@/hooks/shared/use-debounced-value";
 import { useFormSubmit } from "@/hooks/shared/use-form-submit";
 import { useServerAction } from "@/hooks/shared/use-server-action";
 import { useUnsavedChanges } from "@/hooks/shared/use-unsaved-changes";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { formatDateTime } from "@/lib/shared/format";
@@ -79,7 +79,7 @@ export const Route = createFileRoute("/admin/_app/(cms)/site/requests")({
       ? { page: Number(search["page"]) }
       : {}),
   }),
-  beforeLoad: ({ context }) => requireAction(context, "site.requests"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Site.Requests),
   component: RequestsPage,
 });
 
@@ -315,7 +315,7 @@ function RequestDetail({
   const [note, setNote] = useState(request.internalNote ?? "");
   const { formRef, errors, error, busy, submit } = useFormSubmit();
   const { busy: converting, run } = useServerAction();
-  const canConvert = can(auth, "customers.create") && !request.customerId;
+  const canConvert = can(auth, Action.Customers.Create) && !request.customerId;
 
   async function markContacted() {
     if (request.status !== "new") return;

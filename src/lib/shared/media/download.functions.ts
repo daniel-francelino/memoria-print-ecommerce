@@ -6,6 +6,7 @@ import { MAX_ZIP_BYTES, MAX_ZIP_FILES, formatBytes } from "./limits";
 import { signUrls } from "./signing";
 import type { DownloadEntry } from "./zip-download";
 import { downloadNameOf, safeSegment, uniquePath, zipNameOf } from "./zip-names";
+import { Action } from "@/lib/shared/auth/actions";
 
 const id = z.string().uuid();
 
@@ -49,7 +50,7 @@ export const prepareDownload = createServerFn({ method: "POST" })
     async ({
       data,
     }): Promise<Result<{ zipName: string; entries: DownloadEntry[]; totalBytes: number }>> => {
-      const caller = await requireActionServer("media.view");
+      const caller = await requireActionServer(Action.Media.View);
       if (!caller) return denied;
 
       let label = "arquivos";

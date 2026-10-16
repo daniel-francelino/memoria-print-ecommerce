@@ -9,7 +9,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/shared/utils";
-import { portalPhases, type PortalPhaseKey } from "@/lib/erp/orders/portal-types";
+import { portalPhases, type PortalPhaseKey, PortalStep } from "@/lib/erp/orders/portal-types";
 
 const phaseIcons = (pickup: boolean): Record<PortalPhaseKey, LucideIcon> => ({
   received: ClipboardCheck,
@@ -29,7 +29,8 @@ export function PortalTimeline({ phase, pickup }: { phase: number; pickup: boole
         const current = index === phase && !done;
         const last = index === portalPhases.length - 1;
         const Icon = icons[item.key];
-        const label = item.key === "delivering" && pickup ? "Pronto para retirar" : item.label;
+        const label =
+          item.key === PortalStep.Delivering && pickup ? "Pronto para retirar" : item.label;
 
         return (
           <li

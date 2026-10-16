@@ -33,6 +33,7 @@ import type {
 } from "./types";
 import { ALL } from "@/lib/shared/enums";
 import { SaleStatus } from "./types";
+import { Action } from "@/lib/shared/auth/actions";
 
 const num = (value: unknown) => Number(value ?? 0);
 const one = <T>(value: T | T[] | null): T | null =>
@@ -60,7 +61,7 @@ const toListItem = (row: Record<string, unknown>): SaleListItem => ({
 
 export const listChannels = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ channels: ChannelOption[] }>> => {
-    const caller = await requireActionServer(["sales.view", "sales.create"]);
+    const caller = await requireActionServer([Action.Sales.View, Action.Sales.Create]);
     if (!caller) return denied;
     const { data, error } = await caller.supabase
       .from("sales_channels")
@@ -78,7 +79,7 @@ export const listChannels = createServerFn({ method: "GET" }).handler(
 export const listSales = createServerFn({ method: "GET" })
   .validator(listSalesSchema)
   .handler(async ({ data }): Promise<Result<Page<SaleListItem>>> => {
-    const caller = await requireActionServer("sales.view");
+    const caller = await requireActionServer(Action.Sales.View);
     if (!caller) return denied;
 
     const [from, to] = rangeOf(data.page, data.pageSize);
@@ -123,7 +124,7 @@ export const listSales = createServerFn({ method: "GET" })
 export const listCustomerSales = createServerFn({ method: "GET" })
   .validator(customerSalesSchema)
   .handler(async ({ data }): Promise<Result<{ sales: SaleListItem[]; netCents: number }>> => {
-    const caller = await requireActionServer("sales.view");
+    const caller = await requireActionServer(Action.Sales.View);
     if (!caller) return denied;
 
     const { data: rows, error } = await caller.supabase
@@ -144,7 +145,7 @@ export const listCustomerSales = createServerFn({ method: "GET" })
 export const getSale = createServerFn({ method: "GET" })
   .validator(saleIdSchema)
   .handler(async ({ data }): Promise<Result<{ sale: SaleDetail }>> => {
-    const caller = await requireActionServer("sales.view");
+    const caller = await requireActionServer(Action.Sales.View);
     if (!caller) return denied;
 
     const { data: row, error } = await caller.supabase
@@ -250,7 +251,7 @@ export const getSale = createServerFn({ method: "GET" })
 export const searchSaleVariants = createServerFn({ method: "GET" })
   .validator(searchSaleVariantsSchema)
   .handler(async ({ data }): Promise<Result<Page<SaleCatalogVariant>>> => {
-    const caller = await requireActionServer("sales.create");
+    const caller = await requireActionServer(Action.Sales.Create);
     if (!caller) return denied;
 
     const [offset] = rangeOf(data.page, data.pageSize);
@@ -279,7 +280,7 @@ export const searchSaleVariants = createServerFn({ method: "GET" })
 export const getSaleCatalogFacets = createServerFn({ method: "GET" })
   .validator(saleCatalogFacetsSchema)
   .handler(async ({ data }): Promise<Result<{ facets: SaleCatalogFacets }>> => {
-    const caller = await requireActionServer("sales.create");
+    const caller = await requireActionServer(Action.Sales.Create);
     if (!caller) return denied;
 
     const { data: facets, error } = await caller.supabase.rpc("sale_catalog_facets", {
@@ -302,7 +303,7 @@ export const getSaleCatalogFacets = createServerFn({ method: "GET" })
 export const createSale = createServerFn({ method: "POST" })
   .validator(createSaleSchema)
   .handler(async ({ data }): Promise<Result<{ id: string }>> => {
-    const caller = await requireActionServer("sales.create");
+    const caller = await requireActionServer(Action.Sales.Create);
     if (!caller) return denied;
 
     const { data: id, error } = await caller.supabase.rpc("create_sale", {
@@ -337,7 +338,7 @@ export const createSale = createServerFn({ method: "POST" })
 export const voidSale = createServerFn({ method: "POST" })
   .validator(voidSaleSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("sales.void");
+    const caller = await requireActionServer(Action.Sales.Void);
     if (!caller) return denied;
 
     const { error } = await caller.supabase.rpc("void_sale", {
@@ -351,7 +352,7 @@ export const voidSale = createServerFn({ method: "POST" })
 export const registerSaleReturn = createServerFn({ method: "POST" })
   .validator(returnSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("sales.void");
+    const caller = await requireActionServer(Action.Sales.Void);
     if (!caller) return denied;
 
     const { error } = await caller.supabase.rpc("register_sale_return", {

@@ -8,10 +8,11 @@ import { adminHead } from "@/lib/shared/auth/head";
 import { getFair } from "@/lib/erp/fairs/fairs.functions";
 import { fairTitle } from "@/lib/erp/fairs/types";
 import { listChannels } from "@/lib/erp/sales/sales.functions";
+import { Action } from "@/lib/shared/auth/actions";
 
 export const Route = createFileRoute("/admin/_app/(erp)/sales/new")({
   head: adminHead("Nova venda"),
-  beforeLoad: ({ context }) => requireAction(context, "sales.create"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Sales.Create),
   validateSearch: (search: Record<string, unknown>): { fair?: string | undefined } => ({
     fair: typeof search["fair"] === "string" && search["fair"] !== "" ? search["fair"] : undefined,
   }),

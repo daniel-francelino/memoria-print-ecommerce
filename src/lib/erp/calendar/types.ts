@@ -1,5 +1,11 @@
 import type { ValueOf } from "@/lib/shared/enums";
 
+export const CalendarVisibility = {
+  Personal: "personal",
+  Team: "team",
+} as const;
+export type CalendarVisibility = ValueOf<typeof CalendarVisibility>;
+
 export const EventKind = {
   OrderDue: "order_due",
   OrderTask: "order_task",
@@ -41,7 +47,7 @@ export type CalendarEvent = {
   overdue: boolean;
   link: string | null;
   owner: string | null;
-  visibility: "personal" | "team" | null;
+  visibility: CalendarVisibility | null;
 };
 
 export type CalendarEntry = {
@@ -52,7 +58,7 @@ export type CalendarEntry = {
   endsOn: string | null;
   startTime: string | null;
   endTime: string | null;
-  visibility: "personal" | "team";
+  visibility: CalendarVisibility;
   assigneeId: string | null;
   remindDays: number | null;
 };

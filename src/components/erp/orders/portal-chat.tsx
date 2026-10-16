@@ -19,7 +19,8 @@ import {
   sendPortalChat,
 } from "@/lib/erp/orders/chat.functions";
 import { SectionCard } from "@/components/shared/admin/section-card";
-import { attempt } from "@/lib/shared/attempt";
+import { chatReadKey } from "@/lib/shared/stored-keys";
+import { readStoredText, writeStoredText } from "@/lib/shared/stored";
 
 const FAST_MS = 5_000;
 const SLOW_MS = 30_000;
@@ -28,19 +29,9 @@ type Pending = { id: number; body: string; status: "sending" | "failed"; error?:
 
 const isVisible = () => document.visibilityState === "visible";
 
-const readKey = (token: string) => `memoria-print:chat-read:${token.slice(0, 16)}`;
-const readStored = (token: string) => {
-  try {
-    return Number(window.localStorage.getItem(readKey(token)) ?? 0) || 0;
-  } catch {
-    return 0;
-  }
-};
-const storeRead = (token: string, number: number) => {
-  attempt(() => {
-    window.localStorage.setItem(readKey(token), String(number));
-  });
-};
+const readStored = (token: string) => Number(readStoredText(chatReadKey(token)) ?? 0) || 0;
+const storeRead = (token: string, number: number) =>
+  writeStoredText(chatReadKey(token), String(number));
 
 const merge = (current: PortalChatMessage[], incoming: PortalChatMessage[]) => {
   const byNumber = new Map(current.map((message) => [message.number, message]));

@@ -8,7 +8,7 @@ import { VariantChangeHistory } from "@/components/erp/catalog/variant-change-hi
 import { VariantForm } from "@/components/erp/catalog/variant-form";
 import { VariantStatusActions } from "@/components/erp/catalog/variant-status-actions";
 import { Button } from "@/components/shared/ui/button";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { useAuth } from "@/lib/shared/auth/use-auth";
@@ -19,7 +19,7 @@ import { getVariantImage } from "@/lib/erp/catalog/media-links.functions";
 
 export const Route = createFileRoute("/admin/_app/(erp)/variants/$variantId")({
   head: adminHead("Variação"),
-  beforeLoad: ({ context }) => requireAction(context, "variants.view"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Variants.View),
   loader: async ({ params }) => ({
     variant: await getVariant({ data: { id: params.variantId } }),
     image: await getVariantImage({ data: { variantId: params.variantId } }),
@@ -44,7 +44,7 @@ function VariantPage() {
   }
 
   const { variant, changes, canSeeCosts } = result;
-  const canUpdate = can(auth, "variants.update");
+  const canUpdate = can(auth, Action.Variants.Update);
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-8">
@@ -80,7 +80,7 @@ function VariantPage() {
               image: {
                 initial: image.image,
                 fallback: image.fallback,
-                canPick: can(auth, "media.view"),
+                canPick: can(auth, Action.Media.View),
               },
             }
           : {})}

@@ -19,7 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/shared/ui/select";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { useAuth } from "@/lib/shared/auth/use-auth";
@@ -37,7 +37,7 @@ import { FormDialog } from "@/components/shared/admin/form-dialog";
 
 export const Route = createFileRoute("/admin/_app/(erp)/costs/$orderId")({
   head: adminHead("Custos da encomenda"),
-  beforeLoad: ({ context }) => requireAction(context, "costs.view"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Costs.View),
   loader: ({ params }) => getOrderCosts({ data: { orderId: params.orderId } }),
   pendingComponent: () => <PageSkeleton />,
   component: OrderCostsPage,
@@ -63,7 +63,7 @@ function OrderCostsPage() {
   }
 
   const { order, lines } = result;
-  const manage = can(auth, "costs.manage");
+  const manage = can(auth, Action.Costs.Manage);
 
   async function close(itemId: string) {
     const outcome = await closeItemCost({ data: { orderItemId: itemId } });
@@ -86,7 +86,7 @@ function OrderCostsPage() {
           { label: order.number },
         ]}
         actions={
-          can(auth, "stock.adjust") ? (
+          can(auth, Action.Stock.Adjust) ? (
             <IconButton
               variant="outline"
               label="Consumir material"

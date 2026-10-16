@@ -26,6 +26,8 @@ import {
   type SitePage,
   type SiteSettingsMap,
   type Translatable,
+  type SystemKey,
+  type LayoutRegion,
 } from "@/lib/shared/content/types";
 
 const lower = (text: string) => text.toLocaleLowerCase("pt-PT");
@@ -197,7 +199,7 @@ export function checkStructure(data: StructureData): SiteIssue[] {
   const others = data.languages.filter((lang) => lang !== "pt");
   const layoutById = (id: string | null) => data.layouts.find((layout) => layout.id === id);
   const menuIds = new Set(data.menus.map((menu) => menu.id));
-  const defaultOf = (region: "header" | "footer") =>
+  const defaultOf = (region: LayoutRegion) =>
     data.layouts.find((layout) => layout.region === region && layout.isDefault);
 
   for (const region of ["header", "footer"] as const) {
@@ -446,7 +448,7 @@ export function checkStructure(data: StructureData): SiteIssue[] {
   return issues;
 }
 
-function requiredComponents(key: "home" | "catalog") {
+function requiredComponents(key: SystemKey) {
   return COMPONENT_LIST.filter((def) => def.requiredOn?.includes(key));
 }
 

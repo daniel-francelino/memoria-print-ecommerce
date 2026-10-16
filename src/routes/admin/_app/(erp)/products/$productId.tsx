@@ -6,7 +6,7 @@ import { PageSkeleton } from "@/components/shared/admin/skeletons";
 import { ProductForm } from "@/components/erp/catalog/product-form";
 import { ProductReadinessChecklist } from "@/components/erp/catalog/product-readiness-checklist";
 import { ProductStatusActions } from "@/components/erp/catalog/product-status-actions";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { useAuth } from "@/lib/shared/auth/use-auth";
@@ -20,12 +20,12 @@ import { SectionCard } from "@/components/shared/admin/section-card";
 
 export const Route = createFileRoute("/admin/_app/(erp)/products/$productId")({
   head: adminHead("Produto"),
-  beforeLoad: ({ context }) => requireAction(context, "products.view"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Products.View),
   loader: async ({ params, context }) => ({
     product: await getProduct({ data: { id: params.productId } }),
     options: await listProductFormOptions(),
     gallery: await getProductGallery({ data: { productId: params.productId } }),
-    variants: can(context.auth, "variants.view")
+    variants: can(context.auth, Action.Variants.View)
       ? await listVariants({
           data: {
             page: 1,
@@ -57,7 +57,7 @@ function ProductPage() {
   }
 
   const { product, variantCount } = result;
-  const canUpdate = can(auth, "products.update");
+  const canUpdate = can(auth, Action.Products.Update);
   const hasVariants = variantCount === null || variantCount > 0;
   const categoryLocked = product.status !== ProductStatus.Draft || hasVariants;
   const warnings = [
@@ -110,7 +110,7 @@ function ProductPage() {
         attributesLocked={hasVariants}
         gallery={
           gallery.ok
-            ? { initial: gallery.images, canEdit: canUpdate, canPick: can(auth, "media.view") }
+            ? { initial: gallery.images, canEdit: canUpdate, canPick: can(auth, Action.Media.View) }
             : undefined
         }
         variants={
@@ -119,9 +119,9 @@ function ProductPage() {
                 rows: variants.rows,
                 addAllowed: product.status !== ProductStatus.Archived,
                 permissions: {
-                  canCreate: can(auth, "variants.create"),
-                  canManage: can(auth, "variants.delete"),
-                  canSeeCost: can(auth, "costs.view"),
+                  canCreate: can(auth, Action.Variants.Create),
+                  canManage: can(auth, Action.Variants.Delete),
+                  canSeeCost: can(auth, Action.Costs.View),
                   ...variantMoneyAccess(auth),
                 },
               }

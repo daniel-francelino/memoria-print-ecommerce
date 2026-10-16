@@ -7,7 +7,7 @@ import {
   maxBytesFor,
   MediaKind,
 } from "./limits";
-import { MediaStatus } from "@/lib/shared/media/types";
+import { ImageRole, MediaStatus } from "@/lib/shared/media/types";
 import { pageField, pageSizeField } from "@/lib/shared/pagination";
 
 const id = z.string().uuid();
@@ -90,7 +90,7 @@ export const saveGallerySchema = z.object({
     .array(
       z.object({
         versionId: id,
-        role: z.enum(["primary", "gallery"]),
+        role: z.nativeEnum(ImageRole),
         alt,
         caption: alt,
       }),

@@ -44,7 +44,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/shared/ui/tooltip";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import {
   CHAT_DELETE_WINDOW_MS,
@@ -75,7 +75,7 @@ export function OrderChatPanel({ order }: { order: OrderDetail }) {
   const auth = useAuth();
   const queryClient = useQueryClient();
   const key = [QueryKey.OrderChat, order.id];
-  const canChat = can(auth, "orders.chat");
+  const canChat = can(auth, Action.Orders.Chat);
   const cancelled = order.status === OrderStatus.Cancelled;
 
   const [noting, setNoting] = useState(false);
@@ -114,7 +114,7 @@ export function OrderChatPanel({ order }: { order: OrderDetail }) {
     staleTime: 60_000,
   });
   const contact = contactQuery.data?.ok ? contactQuery.data.contact : null;
-  const canShare = can(auth, "orders.share");
+  const canShare = can(auth, Action.Orders.Share);
   const linkQuery = useQuery({
     queryKey: [QueryKey.OrderPortalLink, order.id],
     queryFn: () => getOrderPortalLink({ data: { orderId: order.id } }),

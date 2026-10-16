@@ -1,4 +1,4 @@
-import type { Offer } from "@/lib/erp/catalog/types";
+import type { Offer, Supply } from "@/lib/erp/catalog/types";
 import type { SaleCatalogVariant, SaleVariantOption } from "./types";
 
 export const toSaleCatalogVariant = (row: Record<string, unknown>): SaleCatalogVariant => ({
@@ -10,7 +10,7 @@ export const toSaleCatalogVariant = (row: Record<string, unknown>): SaleCatalogV
   priceCents: Number(row["price_cents"] ?? 0),
   available:
     row["available"] === null || row["available"] === undefined ? null : Number(row["available"]),
-  ...(row["supply"] ? { supply: row["supply"] as "stock" | "made_to_order" } : {}),
+  ...(row["supply"] ? { supply: row["supply"] as Supply } : {}),
   ...(row["offer"] ? { offer: row["offer"] as Offer } : {}),
   categoryId: row["category_id"] as string,
   categoryName: row["category_name"] as string,

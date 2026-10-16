@@ -19,7 +19,7 @@ import {
 } from "@/components/erp/costs/expense-columns";
 import { useDeleteRecords } from "@/hooks/shared/use-delete-records";
 import { useListState } from "@/hooks/shared/use-list-state";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { useAuth } from "@/lib/shared/auth/use-auth";
@@ -42,7 +42,7 @@ import { QueryKey } from "@/lib/shared/query-keys";
 
 export const Route = createFileRoute("/admin/_app/(erp)/expenses/")({
   head: adminHead("Despesas"),
-  beforeLoad: ({ context }) => requireAction(context, "expenses.view"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Expenses.View),
   validateSearch: (search: Record<string, unknown>): { focus?: ExpenseFocus | undefined } => {
     const parsed = expenseFocusSchema.safeParse(search["focus"]);
     return parsed.success ? { focus: parsed.data } : {};
@@ -55,7 +55,7 @@ const ALL = "all";
 function ExpensesPage() {
   const router = useRouter();
   const auth = useAuth();
-  const canDelete = can(auth, "expenses.delete");
+  const canDelete = can(auth, Action.Expenses.Delete);
 
   const navigate = useNavigate({ from: Route.fullPath });
   const { focus } = Route.useSearch();
@@ -111,7 +111,7 @@ function ExpensesPage() {
         actions={
           <ListHeaderActions
             createLabel="Nova despesa"
-            canCreate={can(auth, "expenses.create")}
+            canCreate={can(auth, Action.Expenses.Create)}
             onCreate={() => void router.navigate({ to: "/admin/expenses/new" })}
             canDelete={canDelete}
             selectedCount={records.selectedIds.length}

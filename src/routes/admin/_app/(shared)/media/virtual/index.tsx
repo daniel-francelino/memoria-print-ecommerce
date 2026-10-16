@@ -33,7 +33,7 @@ import { SHARE_TARGETS_KEY, useShareTargets } from "@/hooks/shared/media/use-sha
 import { useBatchDownload } from "@/hooks/shared/media/use-batch-download";
 import { useServerAction } from "@/hooks/shared/use-server-action";
 import { VIRTUAL_FOLDERS_KEY, useVirtualFolders } from "@/hooks/shared/media/use-virtual-folders";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { useAuth } from "@/lib/shared/auth/use-auth";
@@ -44,15 +44,15 @@ import { ShareKind } from "@/lib/shared/media/sharing-types";
 
 export const Route = createFileRoute("/admin/_app/(shared)/media/virtual/")({
   head: adminHead("Pastas virtuais"),
-  beforeLoad: ({ context }) => requireAction(context, "media.view"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Media.View),
   component: VirtualFoldersPage,
 });
 
 function VirtualFoldersPage() {
   const auth = useAuth();
   const queryClient = useQueryClient();
-  const canUpdate = can(auth, "media.update");
-  const canShare = can(auth, "media.share");
+  const canUpdate = can(auth, Action.Media.Update);
+  const canShare = can(auth, Action.Media.Share);
   const { folders, isLoading } = useVirtualFolders();
   const { find } = useShareTargets();
   const download = useBatchDownload();

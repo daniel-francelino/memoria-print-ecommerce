@@ -10,7 +10,7 @@ import { LoaderError } from "@/components/cms/common/loader-error";
 import { PublishButton } from "@/components/cms/publishing/publish-dialog";
 import { Button } from "@/components/shared/ui/button";
 import { useServerAction } from "@/hooks/shared/use-server-action";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { createSiteMenu, deleteSiteMenu, listSiteMenus } from "@/lib/cms/menus/menus.functions";
@@ -20,7 +20,7 @@ import { FormDialog } from "@/components/shared/admin/form-dialog";
 
 export const Route = createFileRoute("/admin/_app/(cms)/site/menus/")({
   head: adminHead("Menus do site"),
-  beforeLoad: ({ context }) => requireAction(context, "site.view"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Site.View),
   loader: () => listSiteMenus(),
   pendingComponent: () => <PageSkeleton rows={3} />,
   component: MenusPage,
@@ -29,7 +29,7 @@ export const Route = createFileRoute("/admin/_app/(cms)/site/menus/")({
 function MenusPage() {
   const result = Route.useLoaderData();
   const { auth } = Route.useRouteContext();
-  const canEdit = can(auth, "site.menus");
+  const canEdit = can(auth, Action.Site.Menus);
   const router = useRouter();
   const navigate = useNavigate();
   const { busy, run } = useServerAction();

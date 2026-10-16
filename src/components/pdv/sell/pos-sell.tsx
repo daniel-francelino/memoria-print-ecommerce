@@ -28,7 +28,7 @@ import { useWakeLock } from "@/hooks/shared/use-wake-lock";
 import { Offer } from "@/lib/erp/catalog/types";
 import { searchPosVariants } from "@/lib/pdv/sell/pos.functions";
 import { sessionCode, type PosSession, type PosVariant } from "@/lib/pdv/sell/types";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { centsToEurosInput, formatMoney } from "@/lib/shared/format";
 import { canScanWithCamera } from "@/lib/pdv/sell/scanner";
@@ -36,11 +36,11 @@ import { useOnline } from "@/hooks/pdv/sell/use-online";
 
 export function PosSell({ session }: { session: PosSession }) {
   const auth = useAuth();
-  const canPrice = can(auth, "prices.update");
-  const canDiscount = can(auth, "sales.apply_discount");
-  const canPay = can(auth, "payments.register");
-  const canReinforce = can(auth, "stock.adjust") && can(auth, "fairs.view");
-  const canOrder = can(auth, "orders.create") && can(auth, "orders.change_status");
+  const canPrice = can(auth, Action.Prices.Update);
+  const canDiscount = can(auth, Action.Sales.ApplyDiscount);
+  const canPay = can(auth, Action.Payments.Register);
+  const canReinforce = can(auth, Action.Stock.Adjust) && can(auth, Action.Fairs.View);
+  const canOrder = can(auth, Action.Orders.Create) && can(auth, Action.Orders.ChangeStatus);
   const online = useOnline();
 
   const pos = usePosDraft(session.id);

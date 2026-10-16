@@ -5,10 +5,11 @@ import { parsePublishedSite } from "@/lib/shared/content/published";
 import { redirectIdSchema, saveRedirectSchema } from "@/lib/shared/content/schemas";
 import { buildRobots, buildSitemap } from "@/lib/shared/content/sitemap";
 import type { SiteRedirect } from "@/lib/shared/content/types";
+import { Action } from "@/lib/shared/auth/actions";
 
 export const listSiteRedirects = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ redirects: SiteRedirect[] }>> => {
-    const caller = await requireActionServer("site.view");
+    const caller = await requireActionServer(Action.Site.View);
     if (!caller) return denied;
     const { data, error } = await caller.supabase
       .from("site_redirects")
@@ -33,7 +34,7 @@ export const listSiteRedirects = createServerFn({ method: "GET" }).handler(
 export const saveSiteRedirect = createServerFn({ method: "POST" })
   .validator(saveRedirectSchema)
   .handler(async ({ data }): Promise<Result<{ id: string }>> => {
-    const caller = await requireActionServer("site.settings");
+    const caller = await requireActionServer(Action.Site.Settings);
     if (!caller) return denied;
     const { data: id, error } = await caller.supabase.rpc("site_save_redirect", {
       p_id: data.id,
@@ -50,7 +51,7 @@ export const saveSiteRedirect = createServerFn({ method: "POST" })
 export const deleteSiteRedirect = createServerFn({ method: "POST" })
   .validator(redirectIdSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("site.settings");
+    const caller = await requireActionServer(Action.Site.Settings);
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("site_delete_redirect", { p_id: data.id });
     if (error) return fail(error, "Não foi possível excluir o redirecionamento.");
@@ -61,7 +62,7 @@ export const getSeoFilesPreview = createServerFn({ method: "GET" }).handler(
   async (): Promise<
     Result<{ files: { sitemap: string; robots: string; number: number } | null }>
   > => {
-    const caller = await requireActionServer("site.view");
+    const caller = await requireActionServer(Action.Site.View);
     if (!caller) return denied;
     const { data, error } = await caller.supabase
       .from("site_releases")

@@ -20,7 +20,7 @@ import { CustomerForm } from "@/components/erp/customers/customer-form";
 import { useDeleteRecords } from "@/hooks/shared/use-delete-records";
 import { useEditorSheet } from "@/hooks/shared/use-editor-sheet";
 import { useListState } from "@/hooks/shared/use-list-state";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { useAuth } from "@/lib/shared/auth/use-auth";
@@ -36,7 +36,7 @@ import { QueryKey } from "@/lib/shared/query-keys";
 
 export const Route = createFileRoute("/admin/_app/(erp)/customers/")({
   head: adminHead("Clientes"),
-  beforeLoad: ({ context }) => requireAction(context, "customers.view"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Customers.View),
   component: CustomersPage,
 });
 
@@ -45,7 +45,7 @@ const ALL = "all";
 function CustomersPage() {
   const router = useRouter();
   const auth = useAuth();
-  const canDelete = can(auth, "customers.delete");
+  const canDelete = can(auth, Action.Customers.Delete);
 
   const list = useListState<CustomerTab>(CustomerStatus.Active);
   const sheet = useEditorSheet<CustomerListItem>([QueryKey.Customers]);
@@ -95,7 +95,7 @@ function CustomersPage() {
         actions={
           <ListHeaderActions
             createLabel="Novo cliente"
-            canCreate={can(auth, "customers.create")}
+            canCreate={can(auth, Action.Customers.Create)}
             onCreate={() => sheet.open()}
             canDelete={canDelete}
             selectedCount={records.selectedIds.length}
@@ -145,7 +145,7 @@ function CustomersPage() {
         rowKey={(customer) => customer.id}
         rowLabel={(customer) => customer.name}
         actions={rowActionsFor<CustomerListItem>({
-          onEdit: can(auth, "customers.update")
+          onEdit: can(auth, Action.Customers.Update)
             ? (customer) =>
                 void router.navigate({
                   to: "/admin/customers/$customerId",

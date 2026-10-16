@@ -4,10 +4,11 @@ import { invalid, notFound, type Result } from "@/lib/shared/server-utils";
 import { deleteRoleSchema, saveRoleSchema } from "./schemas";
 import { requireActionServer } from "./server-guards";
 import type { ActionInfo, RoleDetail } from "./types";
+import { Action } from "./actions";
 
 export const listRoles = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ roles: RoleDetail[]; catalog: ActionInfo[] }>> => {
-    const caller = await requireActionServer("roles.manage");
+    const caller = await requireActionServer(Action.Roles.Manage);
     if (!caller) return invalid("Sem permissões para gerenciar perfis.");
 
     const [roles, roleActions, actions, profiles] = await Promise.all([
@@ -62,7 +63,7 @@ export const listRoles = createServerFn({ method: "GET" }).handler(
 export const saveRole = createServerFn({ method: "POST" })
   .validator(saveRoleSchema)
   .handler(async ({ data }): Promise<Result<{ id: string }>> => {
-    const caller = await requireActionServer("roles.manage");
+    const caller = await requireActionServer(Action.Roles.Manage);
     if (!caller) return invalid("Sem permissões para gerenciar perfis.");
 
     const { data: id, error } = await caller.supabase.rpc("save_role", {
@@ -79,7 +80,7 @@ export const saveRole = createServerFn({ method: "POST" })
 export const deleteRole = createServerFn({ method: "POST" })
   .validator(deleteRoleSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("roles.manage");
+    const caller = await requireActionServer(Action.Roles.Manage);
     if (!caller) return invalid("Sem permissões para gerenciar perfis.");
 
     const { data: deleted, error } = await caller.supabase

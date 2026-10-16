@@ -1,6 +1,14 @@
 import { z } from "zod";
 import { linkSchema, type Link } from "./link";
 import {
+  type SystemKey,
+  ACCENTS,
+  SUPPORTED_LANGUAGES,
+  type Accent,
+  type Language,
+  type Translatable,
+} from "./types";
+import {
   richIn,
   richTranslatableSchema,
   docImages,
@@ -9,13 +17,7 @@ import {
   emptyRich,
   type RichTranslatable,
 } from "./richtext";
-import {
-  ACCENTS,
-  SUPPORTED_LANGUAGES,
-  type Accent,
-  type Language,
-  type Translatable,
-} from "./types";
+import type { LayoutRegion } from "@/lib/shared/content/types";
 
 export type TextField = {
   key: string;
@@ -155,7 +157,7 @@ export type FieldDef =
 
 export type ImageRef = { versionId: string };
 
-export type ComponentRegion = "page" | "header" | "footer";
+export type ComponentRegion = "page" | LayoutRegion;
 
 export type ComponentCategory =
   "abertura" | "texto" | "imagem" | "colecao" | "convite" | "outros" | "cabecalho" | "rodape";
@@ -172,8 +174,6 @@ export const COMPONENT_CATEGORIES: Record<ComponentCategory, string> = {
 };
 
 export type AppearanceOptions = { background?: boolean; spacing?: boolean; accent?: boolean };
-
-export type SystemKey = "home" | "catalog";
 
 export type BlockDef = {
   type: string;
@@ -876,7 +876,7 @@ export const PAGE_COMPONENTS = (COMPONENTS as readonly BlockDef[]).filter(
   (component) => component.region === "page",
 );
 
-export const layoutComponents = (region: "header" | "footer") =>
+export const layoutComponents = (region: LayoutRegion) =>
   (COMPONENTS as readonly BlockDef[]).filter((component) => component.region === region);
 
 export type BlockContent = Record<string, unknown>;

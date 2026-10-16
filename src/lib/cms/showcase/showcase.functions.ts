@@ -16,6 +16,7 @@ import type {
   ShowcaseProduct,
   ShowcaseProductRow,
 } from "@/lib/shared/content/types";
+import { Action } from "@/lib/shared/auth/actions";
 
 type VersionRow = {
   id: string;
@@ -76,7 +77,7 @@ const loadCollections = async (caller: Caller) => {
 
 export const listShowcaseCollections = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ collections: ShowcaseCollection[] }>> => {
-    const caller = await requireActionServer("site.catalog");
+    const caller = await requireActionServer(Action.Site.Catalog);
     if (!caller) return denied;
 
     const result = await loadCollections(caller);
@@ -113,7 +114,7 @@ const toProductRows = async (caller: Caller, data: unknown) => {
 export const listShowcaseProducts = createServerFn({ method: "GET" })
   .validator(listShowcaseProductsSchema)
   .handler(async ({ data }): Promise<Result<Page<ShowcaseProductRow>>> => {
-    const caller = await requireActionServer("site.catalog");
+    const caller = await requireActionServer(Action.Site.Catalog);
     if (!caller) return denied;
 
     const [from] = rangeOf(data.page, data.pageSize);
@@ -153,7 +154,7 @@ export const getShowcaseCollection = createServerFn({ method: "GET" })
         covers: CoverChoice[];
       }>
     > => {
-      const caller = await requireActionServer("site.catalog");
+      const caller = await requireActionServer(Action.Site.Catalog);
       if (!caller) return denied;
 
       const [collections, products, erpCover, images] = await Promise.all([
@@ -227,7 +228,7 @@ export const getShowcaseCollection = createServerFn({ method: "GET" })
 export const getShowcaseProduct = createServerFn({ method: "GET" })
   .validator(showcaseItemSchema)
   .handler(async ({ data }): Promise<Result<{ product: ShowcaseProduct }>> => {
-    const caller = await requireActionServer("site.catalog");
+    const caller = await requireActionServer(Action.Site.Catalog);
     if (!caller) return denied;
 
     const { data: product, error } = await caller.supabase.rpc("site_showcase_product", {
@@ -240,7 +241,7 @@ export const getShowcaseProduct = createServerFn({ method: "GET" })
 export const setListingPublished = createServerFn({ method: "POST" })
   .validator(setListingPublishedSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("site.catalog");
+    const caller = await requireActionServer(Action.Site.Catalog);
     if (!caller) return denied;
 
     const { error } = await caller.supabase.rpc("site_set_listing_published", {
@@ -255,7 +256,7 @@ export const setListingPublished = createServerFn({ method: "POST" })
 export const setListingsPublished = createServerFn({ method: "POST" })
   .validator(setListingsPublishedSchema)
   .handler(async ({ data }): Promise<Result<{ changed: number; skipped: number }>> => {
-    const caller = await requireActionServer("site.catalog");
+    const caller = await requireActionServer(Action.Site.Catalog);
     if (!caller) return denied;
 
     let changed = 0;
@@ -276,7 +277,7 @@ export const setListingsPublished = createServerFn({ method: "POST" })
 export const saveCollectionListing = createServerFn({ method: "POST" })
   .validator(saveCollectionListingSchema)
   .handler(async ({ data }): Promise<Result<{ version: number }>> => {
-    const caller = await requireActionServer("site.catalog");
+    const caller = await requireActionServer(Action.Site.Catalog);
     if (!caller) return denied;
 
     const { data: version, error } = await caller.supabase.rpc("site_save_collection_listing", {
@@ -295,7 +296,7 @@ export const saveCollectionListing = createServerFn({ method: "POST" })
 export const saveProductListing = createServerFn({ method: "POST" })
   .validator(saveProductListingSchema)
   .handler(async ({ data }): Promise<Result<{ version: number }>> => {
-    const caller = await requireActionServer("site.catalog");
+    const caller = await requireActionServer(Action.Site.Catalog);
     if (!caller) return denied;
 
     const { data: version, error } = await caller.supabase.rpc("site_save_product_listing", {
@@ -316,7 +317,7 @@ export const saveProductListing = createServerFn({ method: "POST" })
 export const reorderListings = createServerFn({ method: "POST" })
   .validator(reorderListingsSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("site.catalog");
+    const caller = await requireActionServer(Action.Site.Catalog);
     if (!caller) return denied;
 
     const { error } = await caller.supabase.rpc("site_reorder_listings", {
@@ -337,7 +338,7 @@ export type ProductChoice = {
 
 export const listProductChoices = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ products: ProductChoice[] }>> => {
-    const caller = await requireActionServer("site.view");
+    const caller = await requireActionServer(Action.Site.View);
     if (!caller) return denied;
     const { data, error } = await caller.supabase.rpc("site_showcase_products", {
       p_search: null,

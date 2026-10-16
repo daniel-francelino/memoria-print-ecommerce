@@ -27,7 +27,7 @@ import {
 import { useDeleteRecords } from "@/hooks/shared/use-delete-records";
 import { useEditorSheet } from "@/hooks/shared/use-editor-sheet";
 import { useListState } from "@/hooks/shared/use-list-state";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { useAuth } from "@/lib/shared/auth/use-auth";
@@ -48,7 +48,7 @@ import { QueryKey } from "@/lib/shared/query-keys";
 
 export const Route = createFileRoute("/admin/_app/(erp)/fairs/")({
   head: adminHead("Feiras"),
-  beforeLoad: ({ context }) => requireAction(context, "fairs.view"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Fairs.View),
   validateSearch: (search: Record<string, unknown>): { focus?: FairFocus | undefined } => {
     const parsed = fairFocusSchema.safeParse(search["focus"]);
     return parsed.success ? { focus: parsed.data } : {};
@@ -60,7 +60,7 @@ function FairsPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const auth = useAuth();
-  const canDelete = can(auth, "fairs.delete");
+  const canDelete = can(auth, Action.Fairs.Delete);
 
   const navigate = useNavigate({ from: Route.fullPath });
   const { focus } = Route.useSearch();
@@ -117,7 +117,7 @@ function FairsPage() {
 
   const [confirming, setConfirming] = useState<FairRef | null>(null);
   const [cancelling, setCancelling] = useState<FairRef | null>(null);
-  const canUpdate = can(auth, "fairs.update");
+  const canUpdate = can(auth, Action.Fairs.Update);
   const refresh = () => queryClient.invalidateQueries({ queryKey: [QueryKey.Fairs] });
   const baseActions = rowActionsFor<FairListItem>({
     onEdit: canUpdate
@@ -164,7 +164,7 @@ function FairsPage() {
         actions={
           <ListHeaderActions
             createLabel="Nova feira"
-            canCreate={can(auth, "fairs.create")}
+            canCreate={can(auth, Action.Fairs.Create)}
             onCreate={() => sheet.open()}
             canDelete={canDelete}
             selectedCount={records.selectedIds.length}

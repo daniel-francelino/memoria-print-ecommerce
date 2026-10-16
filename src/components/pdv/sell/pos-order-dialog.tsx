@@ -15,7 +15,7 @@ import {
   SelectValue,
 } from "@/components/shared/ui/select";
 import { Textarea } from "@/components/shared/ui/textarea";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { formatMoney, parseEurosToCents } from "@/lib/shared/format";
 import { listAssignees } from "@/lib/erp/orders/orders.functions";
@@ -33,6 +33,7 @@ import {
 } from "@/lib/erp/payments/payment-lines";
 import type { DraftLine } from "@/lib/erp/payments/payment-lines";
 import { QueryKey } from "@/lib/shared/query-keys";
+import type { PaymentTerms } from "@/lib/erp/orders/types";
 
 export type OrderCartLine = {
   id: string;
@@ -76,14 +77,14 @@ export function PosOrderDialog({
   onCreated: (orderId: string) => void;
 }) {
   const auth = useAuth();
-  const canPrice = can(auth, "prices.update");
-  const canPay = can(auth, "payments.register");
+  const canPrice = can(auth, Action.Prices.Update);
+  const canPay = can(auth, Action.Payments.Register);
 
   const [customer, setCustomer] = useState<PickedCustomer | null>(initialCustomer);
   const [dueDate, setDueDate] = useState("");
   const [responsibleId, setResponsibleId] = useState(auth.user?.id ?? "");
   const [delivery, setDelivery] = useState<"pickup" | "shipping">("pickup");
-  const [terms, setTerms] = useState<"on_delivery" | "deferred">("on_delivery");
+  const [terms, setTerms] = useState<PaymentTerms>("on_delivery");
   const [notes, setNotes] = useState("");
   const [briefings, setBriefings] = useState<Record<string, string>>({});
   const [deposit, setDeposit] = useState<DraftLine[]>([]);
@@ -263,10 +264,7 @@ export function PosOrderDialog({
 
       <div className="space-y-1.5">
         <Label htmlFor="pos-order-terms">Pagamento do resto</Label>
-        <Select
-          value={terms}
-          onValueChange={(value) => setTerms(value as "on_delivery" | "deferred")}
-        >
+        <Select value={terms} onValueChange={(value) => setTerms(value as PaymentTerms)}>
           <SelectTrigger id="pos-order-terms">
             <SelectValue />
           </SelectTrigger>

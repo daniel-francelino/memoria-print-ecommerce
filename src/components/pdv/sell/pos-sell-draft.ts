@@ -1,11 +1,11 @@
 import { z } from "zod";
 import type { PickedCustomer } from "@/components/erp/customers/customer-picker";
-import type { Offer } from "@/lib/erp/catalog/types";
+import type { Offer, Supply } from "@/lib/erp/catalog/types";
 import type { SaleVariant } from "@/lib/erp/sales/types";
 import { parseEurosToCents } from "@/lib/shared/format";
 
 export type GridVariant = SaleVariant & {
-  supply?: "stock" | "made_to_order";
+  supply?: Supply;
   offer?: Offer;
 };
 

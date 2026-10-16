@@ -20,7 +20,9 @@ import {
   type SiteFairListing,
   type SiteSettingsMap,
   type SiteSettingsRecords,
+  type SystemKey,
 } from "@/lib/shared/content/types";
+import { Action } from "@/lib/shared/auth/actions";
 
 const settingsOf = (records: SiteSettingsRecords) =>
   Object.fromEntries(
@@ -43,7 +45,7 @@ const loadCollectionNames = async (
 export const getRenderModel = createServerFn({ method: "GET" })
   .validator(pageIdSchema)
   .handler(async ({ data }): Promise<Result<{ model: RenderModel }>> => {
-    const caller = await requireActionServer("site.view");
+    const caller = await requireActionServer(Action.Site.View);
     if (!caller) return denied;
 
     const [structure, settings, collections, fairs, showcaseRaw] = await Promise.all([
@@ -198,7 +200,7 @@ export type LinkTargets = {
     title: string;
     path: string;
     marked: boolean;
-    systemKey: "home" | "catalog" | null;
+    systemKey: SystemKey | null;
     blocks: { id: string; label: string; anchor: string | null }[];
   }[];
   collections: { id: string; name: string }[];
@@ -206,7 +208,7 @@ export type LinkTargets = {
 
 export const getLinkTargets = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ targets: LinkTargets }>> => {
-    const caller = await requireActionServer("site.view");
+    const caller = await requireActionServer(Action.Site.View);
     if (!caller) return denied;
     const [structure, collections] = await Promise.all([
       loadStructure(caller),

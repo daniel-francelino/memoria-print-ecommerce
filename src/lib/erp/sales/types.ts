@@ -1,4 +1,4 @@
-import type { Offer } from "@/lib/erp/catalog/types";
+import type { Offer, Supply } from "@/lib/erp/catalog/types";
 import type { ValueOf } from "@/lib/shared/enums";
 
 export const SaleStatus = {
@@ -31,7 +31,7 @@ export type SaleVariantOption = {
 
 export type SaleCatalogVariant = Omit<SaleVariant, "available"> & {
   available: number | null;
-  supply?: "stock" | "made_to_order";
+  supply?: Supply;
   offer?: Offer;
   productId: string;
   categoryId: string;

@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader } from "@/components/shared/admin/page-header";
 import { PageSkeleton } from "@/components/shared/admin/skeletons";
 import { PurchaseForm } from "@/components/erp/purchases/purchase-form";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { listSupplierOptions } from "@/lib/erp/purchases/suppliers.functions";
@@ -10,7 +10,7 @@ import { PurchaseState } from "@/lib/erp/purchases/types";
 
 export const Route = createFileRoute("/admin/_app/(erp)/purchases/new")({
   head: adminHead("Nova compra"),
-  beforeLoad: ({ context }) => requireAction(context, "supply.manage"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Supply.Manage),
   validateSearch: (
     search: Record<string, unknown>,
   ): { received?: true | undefined; supplier?: string | undefined } => ({
@@ -29,7 +29,7 @@ function NewPurchasePage() {
   const { suppliers } = Route.useLoaderData();
   const { received, supplier } = Route.useSearch();
   const { auth } = Route.useRouteContext();
-  const canReceive = can(auth, "supply.receive");
+  const canReceive = can(auth, Action.Supply.Receive);
   const mode = received && canReceive ? "received" : "draft";
 
   return (

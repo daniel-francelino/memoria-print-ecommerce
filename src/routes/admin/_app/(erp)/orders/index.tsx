@@ -22,7 +22,7 @@ import {
 } from "@/components/erp/orders/order-list-dialogs";
 import { DateRangePicker } from "@/components/shared/ui/date-range-picker";
 import { useListState } from "@/hooks/shared/use-list-state";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { useAuth } from "@/lib/shared/auth/use-auth";
@@ -41,7 +41,7 @@ import { QueryKey } from "@/lib/shared/query-keys";
 
 export const Route = createFileRoute("/admin/_app/(erp)/orders/")({
   head: adminHead("Encomendas"),
-  beforeLoad: ({ context }) => requireAction(context, "orders.view"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Orders.View),
   loader: () => listAssignees(),
   validateSearch: (search: Record<string, unknown>): { focus?: OrderFocus | undefined } => {
     const parsed = orderFocusSchema.safeParse(search["focus"]);
@@ -104,8 +104,8 @@ function OrdersPage() {
 
   const [confirming, setConfirming] = useState<OrderRef | null>(null);
   const [cancelling, setCancelling] = useState<OrderRef | null>(null);
-  const canConfirm = can(auth, "orders.change_status");
-  const canCancel = can(auth, "orders.cancel");
+  const canConfirm = can(auth, Action.Orders.ChangeStatus);
+  const canCancel = can(auth, Action.Orders.Cancel);
   const refresh = async () => {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: [QueryKey.Orders] }),
@@ -154,7 +154,7 @@ function OrdersPage() {
         actions={
           <ListHeaderActions
             createLabel="Nova encomenda"
-            canCreate={can(auth, "orders.create")}
+            canCreate={can(auth, Action.Orders.Create)}
             onCreate={() => void router.navigate({ to: "/admin/orders/new" })}
             canDelete={false}
             selectedCount={0}

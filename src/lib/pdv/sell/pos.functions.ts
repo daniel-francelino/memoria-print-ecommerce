@@ -1,4 +1,4 @@
-import type { Offer } from "@/lib/erp/catalog/types";
+import type { Offer, Supply } from "@/lib/erp/catalog/types";
 import { createServerFn } from "@tanstack/react-start";
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import { notFound, denied, fail, rangeOf, type Page, type Result } from "@/lib/shared/server-utils";
@@ -25,6 +25,7 @@ import type {
   PosVariant,
 } from "./types";
 import { PosSessionStatus } from "@/lib/pdv/sell/types";
+import { Action } from "@/lib/shared/auth/actions";
 
 const num = (value: unknown) => Number(value ?? 0);
 const nullableNum = (value: unknown) => (value === null || value === undefined ? null : num(value));
@@ -52,7 +53,7 @@ const toSession = (row: Record<string, unknown>): PosSession => ({
 
 export const listPosSessions = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ sessions: PosSession[]; mine: PosSession | null }>> => {
-    const caller = await requireActionServer("pos.use");
+    const caller = await requireActionServer(Action.Pos.Use);
     if (!caller) return denied;
 
     const { data, error } = await caller.supabase.rpc("pos_sessions_list", { p_limit: 40 });
@@ -69,7 +70,7 @@ export const listPosSessions = createServerFn({ method: "GET" }).handler(
 export const listPosSessionHistory = createServerFn({ method: "GET" })
   .validator(posSessionHistorySchema)
   .handler(async ({ data }): Promise<Result<Page<PosSession>>> => {
-    const caller = await requireActionServer("pos.use");
+    const caller = await requireActionServer(Action.Pos.Use);
     if (!caller) return denied;
 
     const [from] = rangeOf(data.page, data.pageSize);
@@ -91,7 +92,7 @@ export const listPosSessionHistory = createServerFn({ method: "GET" })
 export const getPosSessionTotals = createServerFn({ method: "GET" })
   .validator(sessionIdSchema)
   .handler(async ({ data }): Promise<Result<{ totals: PosTotals; movements: PosMovement[] }>> => {
-    const caller = await requireActionServer("pos.use");
+    const caller = await requireActionServer(Action.Pos.Use);
     if (!caller) return denied;
 
     const [totals, movements] = await Promise.all([
@@ -135,7 +136,7 @@ export const getPosSessionTotals = createServerFn({ method: "GET" })
 export const openPosSession = createServerFn({ method: "POST" })
   .validator(openSessionSchema)
   .handler(async ({ data }): Promise<Result<{ id: string }>> => {
-    const caller = await requireActionServer("pos.use");
+    const caller = await requireActionServer(Action.Pos.Use);
     if (!caller) return denied;
 
     const { data: id, error } = await caller.supabase.rpc("pos_open_session", {
@@ -152,7 +153,7 @@ export const openPosSession = createServerFn({ method: "POST" })
 export const addPosCashMovement = createServerFn({ method: "POST" })
   .validator(cashMovementSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("pos.use");
+    const caller = await requireActionServer(Action.Pos.Use);
     if (!caller) return denied;
 
     const { error } = await caller.supabase.rpc("pos_add_cash_movement", {
@@ -168,7 +169,7 @@ export const addPosCashMovement = createServerFn({ method: "POST" })
 export const closePosSession = createServerFn({ method: "POST" })
   .validator(closeSessionSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("pos.use");
+    const caller = await requireActionServer(Action.Pos.Use);
     if (!caller) return denied;
 
     const { error } = await caller.supabase.rpc("pos_close_session", {
@@ -183,7 +184,7 @@ export const closePosSession = createServerFn({ method: "POST" })
 export const reopenPosSession = createServerFn({ method: "POST" })
   .validator(reopenSessionSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("pos.manage_sessions");
+    const caller = await requireActionServer(Action.Pos.ManageSessions);
     if (!caller) return denied;
 
     const { error } = await caller.supabase.rpc("pos_reopen_session", {
@@ -197,7 +198,7 @@ export const reopenPosSession = createServerFn({ method: "POST" })
 export const createPosSale = createServerFn({ method: "POST" })
   .validator(posSaleSchema)
   .handler(async ({ data }): Promise<Result<{ id: string }>> => {
-    const caller = await requireActionServer("pos.use");
+    const caller = await requireActionServer(Action.Pos.Use);
     if (!caller) return denied;
 
     const { data: id, error } = await caller.supabase.rpc("pos_create_sale", {
@@ -230,7 +231,7 @@ export const searchPosVariants = createServerFn({ method: "GET" })
   .validator(searchPosVariantsSchema)
   .handler(async ({ data }): Promise<Result<Page<PosVariant>>> => {
     const caller = await requireActionServer(
-      data.orders ? ["pos.use", "orders.create"] : ["pos.use", "sales.create"],
+      data.orders ? [Action.Pos.Use, Action.Orders.Create] : [Action.Pos.Use, Action.Sales.Create],
     );
     if (!caller) return denied;
 
@@ -265,7 +266,7 @@ export const searchPosVariants = createServerFn({ method: "GET" })
         packId: (row["pack_id"] as string | null) ?? null,
         ...(data.orders
           ? {
-              supply: row["supply"] as "stock" | "made_to_order",
+              supply: row["supply"] as Supply,
               offer: row["offer"] as Offer,
             }
           : {}),
@@ -277,7 +278,7 @@ export const listPosMenu = createServerFn({ method: "GET" })
   .validator(posCatalogMenuSchema)
   .handler(async ({ data }): Promise<Result<{ categories: PosMenuCategory[] }>> => {
     const caller = await requireActionServer(
-      data.orders ? ["pos.use", "orders.create"] : ["pos.use", "sales.create"],
+      data.orders ? [Action.Pos.Use, Action.Orders.Create] : [Action.Pos.Use, Action.Sales.Create],
     );
     if (!caller) return denied;
 
@@ -323,7 +324,7 @@ export const findPosSaleByKey = createServerFn({ method: "GET" })
     async ({
       data,
     }): Promise<Result<{ sale: { id: string; number: string; totalCents: number } | null }>> => {
-      const caller = await requireActionServer("pos.use");
+      const caller = await requireActionServer(Action.Pos.Use);
       if (!caller) return denied;
 
       const { data: rows, error } = await caller.supabase.rpc("pos_sale_by_key", {
@@ -347,7 +348,7 @@ export const findPosSaleByKey = createServerFn({ method: "GET" })
 export const listPosSessionSales = createServerFn({ method: "GET" })
   .validator(posSessionSalesSchema)
   .handler(async ({ data }): Promise<Result<{ sales: PosSale[] }>> => {
-    const caller = await requireActionServer("pos.use");
+    const caller = await requireActionServer(Action.Pos.Use);
     if (!caller) return denied;
 
     const { data: rows, error } = await caller.supabase.rpc("pos_session_sales", {
@@ -381,7 +382,7 @@ export const listPosSessionSales = createServerFn({ method: "GET" })
 export const createPosOrder = createServerFn({ method: "POST" })
   .validator(posOrderSchema)
   .handler(async ({ data }): Promise<Result<{ id: string }>> => {
-    const caller = await requireActionServer(["pos.use", "orders.create"]);
+    const caller = await requireActionServer([Action.Pos.Use, Action.Orders.Create]);
     if (!caller) return denied;
 
     const { data: id, error } = await caller.supabase.rpc("pos_create_order", {

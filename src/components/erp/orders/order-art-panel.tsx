@@ -29,7 +29,7 @@ import {
 import { Skeleton } from "@/components/shared/ui/skeleton";
 import { useFileDrop } from "@/hooks/shared/media/use-file-drop";
 import { useOrderAttachmentUpload } from "@/hooks/erp/orders/use-order-attachment-upload";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { formatDate, formatDateTime } from "@/lib/shared/format";
 import { ArtState, artStateLabels, type StaffArtVersion } from "@/lib/erp/orders/art-types";
@@ -76,8 +76,8 @@ export function OrderArtPanel({ order }: { order: OrderDetail }) {
   const active = [OrderStatus.Confirmed, OrderStatus.InProgress, OrderStatus.Ready].includes(
     order.status as never,
   );
-  const canUpload = can(auth, "orders.update") && active;
-  const canAdvance = can(auth, "orders.change_status") && active;
+  const canUpload = can(auth, Action.Orders.Update) && active;
+  const canAdvance = can(auth, Action.Orders.ChangeStatus) && active;
 
   const [uploadFor, setUploadFor] = useState<OrderLine | null>(null);
   const [sharing, setSharing] = useState(false);

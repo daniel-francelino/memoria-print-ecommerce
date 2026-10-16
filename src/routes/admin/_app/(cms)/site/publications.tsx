@@ -13,7 +13,7 @@ import { PublishButton } from "@/components/cms/publishing/publish-dialog";
 import { Button } from "@/components/shared/ui/button";
 import { Skeleton } from "@/components/shared/ui/skeleton";
 import { useServerAction } from "@/hooks/shared/use-server-action";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { formatDateTime } from "@/lib/shared/format";
@@ -35,7 +35,7 @@ export const Route = createFileRoute("/admin/_app/(cms)/site/publications")({
     const page = Number(search["page"]);
     return Number.isInteger(page) && page > 1 ? { page } : {};
   },
-  beforeLoad: ({ context }) => requireAction(context, "site.view"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Site.View),
   component: PublicationsPage,
 });
 
@@ -43,7 +43,7 @@ function PublicationsPage() {
   const { auth } = Route.useRouteContext();
   const router = useRouter();
   const queryClient = useQueryClient();
-  const canPublish = can(auth, "site.publish");
+  const canPublish = can(auth, Action.Site.Publish);
   const search = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
   const page = search.page ?? 1;

@@ -5,6 +5,7 @@ import { denied, fail, type Result } from "@/lib/shared/server-utils";
 import { getPortalClient, rememberPortalGrant } from "./portal-session";
 import type { OrderPortalLink, PortalResult, PortalUnlockResult } from "./portal-types";
 import { logError } from "@/lib/shared/logger";
+import { Action } from "@/lib/shared/auth/actions";
 
 const orderRef = z.object({ orderId: z.string().uuid() });
 const createSchema = orderRef.extend({ showPrices: z.boolean() });
@@ -12,7 +13,7 @@ const createSchema = orderRef.extend({ showPrices: z.boolean() });
 export const getOrderPortalLink = createServerFn({ method: "POST" })
   .validator(orderRef)
   .handler(async ({ data }): Promise<Result<{ link: OrderPortalLink | null }>> => {
-    const caller = await requireActionServer("orders.share");
+    const caller = await requireActionServer(Action.Orders.Share);
     if (!caller) return denied;
 
     const { data: row, error } = await caller.supabase
@@ -40,7 +41,7 @@ export const getOrderPortalLink = createServerFn({ method: "POST" })
 export const createOrderPortalLink = createServerFn({ method: "POST" })
   .validator(createSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("orders.share");
+    const caller = await requireActionServer(Action.Orders.Share);
     if (!caller) return denied;
 
     const { error } = await caller.supabase.rpc("create_order_portal_link", {
@@ -54,7 +55,7 @@ export const createOrderPortalLink = createServerFn({ method: "POST" })
 export const revokeOrderPortalLink = createServerFn({ method: "POST" })
   .validator(orderRef)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("orders.share");
+    const caller = await requireActionServer(Action.Orders.Share);
     if (!caller) return denied;
 
     const { error } = await caller.supabase.rpc("revoke_order_portal_link", {
@@ -67,7 +68,7 @@ export const revokeOrderPortalLink = createServerFn({ method: "POST" })
 export const setOrderPortalPrices = createServerFn({ method: "POST" })
   .validator(createSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("orders.share");
+    const caller = await requireActionServer(Action.Orders.Share);
     if (!caller) return denied;
 
     const { error } = await caller.supabase.rpc("set_order_portal_prices", {
@@ -81,7 +82,7 @@ export const setOrderPortalPrices = createServerFn({ method: "POST" })
 export const setOrderPortalPassword = createServerFn({ method: "POST" })
   .validator(orderRef.extend({ password: z.string().trim().max(40).optional() }))
   .handler(async ({ data }): Promise<Result<{ password: string }>> => {
-    const caller = await requireActionServer("orders.share");
+    const caller = await requireActionServer(Action.Orders.Share);
     if (!caller) return denied;
 
     const { data: password, error } = await caller.supabase.rpc("set_order_portal_password", {

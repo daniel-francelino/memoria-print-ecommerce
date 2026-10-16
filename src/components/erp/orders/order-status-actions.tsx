@@ -7,7 +7,7 @@ import { DatePickerField } from "@/components/shared/ui/date-picker-field";
 import { Label } from "@/components/shared/ui/label";
 import { Textarea } from "@/components/shared/ui/textarea";
 import { useServerAction } from "@/hooks/shared/use-server-action";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { formatDate } from "@/lib/shared/format";
 import { confirmOrder, setOrderBlocked, updateOrder } from "@/lib/erp/orders/orders.functions";
@@ -28,7 +28,7 @@ export function OrderStatusActions({ order }: { order: OrderDetail }) {
 
   const closed = order.status === OrderStatus.Completed || order.status === OrderStatus.Cancelled;
   const draft = order.status === OrderStatus.Draft;
-  const canStatus = can(auth, "orders.change_status");
+  const canStatus = can(auth, Action.Orders.ChangeStatus);
   const refresh = () => router.invalidate();
 
   const open = (setter: (value: boolean) => void) => () => {
@@ -104,7 +104,7 @@ export function OrderStatusActions({ order }: { order: OrderDetail }) {
           {
             label: "Alterar prazo",
             icon: CalendarClock,
-            show: !closed && !draft && can(auth, "orders.update"),
+            show: !closed && !draft && can(auth, Action.Orders.Update),
             run: open(setEditing),
           },
           {
@@ -122,7 +122,7 @@ export function OrderStatusActions({ order }: { order: OrderDetail }) {
           {
             label: "Cancelar encomenda",
             icon: Ban,
-            show: !closed && can(auth, "orders.cancel"),
+            show: !closed && can(auth, Action.Orders.Cancel),
             run: open(setCancelling),
           },
         ]}

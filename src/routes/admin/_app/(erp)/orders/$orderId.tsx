@@ -34,7 +34,7 @@ import { Badge } from "@/components/shared/ui/badge";
 import { Button } from "@/components/shared/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/shared/ui/tabs";
 import { useOrderChatUnread } from "@/hooks/erp/orders/use-order-chat-unread";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { useAuth } from "@/lib/shared/auth/use-auth";
@@ -60,7 +60,7 @@ export const Route = createFileRoute("/admin/_app/(erp)/orders/$orderId")({
   ): { aba?: "cliente" | "gestao" | undefined } => ({
     aba: search["aba"] === "cliente" || search["aba"] === "gestao" ? search["aba"] : undefined,
   }),
-  beforeLoad: ({ context }) => requireAction(context, "orders.view"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Orders.View),
   loader: async ({ params }) => ({
     order: await getOrder({ data: { id: params.orderId } }),
     assignees: await listAssignees(),
@@ -78,7 +78,7 @@ function OrderPage() {
   const [sharing, setSharing] = useState(false);
   const unread = useOrderChatUnread(
     result.ok ? result.order.id : "",
-    result.ok && can(auth, "orders.chat"),
+    result.ok && can(auth, Action.Orders.Chat),
   );
   const [exporting, setExporting] = useState(false);
   const assignees = assigneesResult.ok ? assigneesResult.assignees : [];
@@ -127,7 +127,7 @@ function OrderPage() {
               variant="outline"
               onClick={() => setExporting(true)}
             />
-            {can(auth, "orders.share") ? (
+            {can(auth, Action.Orders.Share) ? (
               <IconButton
                 label="Compartilhar com o cliente"
                 icon={Link2}
@@ -139,7 +139,7 @@ function OrderPage() {
         }
       />
 
-      {can(auth, "orders.share") ? (
+      {can(auth, Action.Orders.Share) ? (
         <OrderPortalDialog orderId={order.id} open={sharing} onOpenChange={setSharing} />
       ) : null}
       <OrderDocumentDialog order={order} open={exporting} onOpenChange={setExporting} />
@@ -188,7 +188,7 @@ function OrderPage() {
 
         <TabsContent value="order" className="mt-0 space-y-6">
           {isDraft ? (
-            can(auth, "orders.update") ? (
+            can(auth, Action.Orders.Update) ? (
               <OrderEditor order={order} assignees={assignees} defaultResponsibleId={null} />
             ) : (
               <p className="text-sm text-muted-foreground">
@@ -248,7 +248,7 @@ function MaterialsPanel({ order }: { order: OrderDetail }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
 
-  if (!can(auth, "stock.adjust") && !can(auth, "costs.view")) return null;
+  if (!can(auth, Action.Stock.Adjust) && !can(auth, Action.Costs.View)) return null;
   if (order.status === OrderStatus.Cancelled) return null;
 
   return (
@@ -264,13 +264,13 @@ function MaterialsPanel({ order }: { order: OrderDetail }) {
         </p>
       </div>
       <div className="flex flex-wrap gap-2 sm:shrink-0">
-        {can(auth, "stock.adjust") ? (
+        {can(auth, Action.Stock.Adjust) ? (
           <Button type="button" onClick={() => setOpen(true)}>
             <PackageMinus aria-hidden="true" />
             Consumir material
           </Button>
         ) : null}
-        {can(auth, "costs.view") ? (
+        {can(auth, Action.Costs.View) ? (
           <Button asChild variant="outline">
             <Link to="/admin/costs/$orderId" params={{ orderId: order.id }}>
               <ReceiptText aria-hidden="true" />
@@ -286,7 +286,7 @@ function MaterialsPanel({ order }: { order: OrderDetail }) {
           id: line.id,
           label: `${line.lineNo}. ${line.productName} · ${line.description}`,
         }))}
-        showCost={can(auth, "costs.view")}
+        showCost={can(auth, Action.Costs.View)}
         onDone={() => router.invalidate()}
       />
     </SectionCard>

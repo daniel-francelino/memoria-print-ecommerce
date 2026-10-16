@@ -17,7 +17,7 @@ import {
   LIVE,
 } from "@/components/erp/dashboard/dashboard-block";
 import { Badge } from "@/components/shared/ui/badge";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { getWeek } from "@/lib/erp/dashboard/dashboard.functions";
 import { weekKindLabels, type WeekItem, WeekKind } from "@/lib/erp/dashboard/types";
@@ -116,7 +116,7 @@ export function WeekAgenda() {
       id="dash-week"
       title="Esta semana"
       action={
-        can(auth, "calendar.view") ? (
+        can(auth, Action.Calendar.View) ? (
           <Link
             to="/admin/calendar"
             search={{ view: "week" }}

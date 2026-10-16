@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { attempt } from "@/lib/shared/attempt";
+import { StoredKey } from "@/lib/shared/stored-keys";
+import { readStoredText, writeStoredText } from "@/lib/shared/stored";
 
 export const SUPPORTED_LANGUAGES = ["pt", "en", "es"] as const;
 export type Language = (typeof SUPPORTED_LANGUAGES)[number];
@@ -12,8 +13,6 @@ export const LANGUAGE_LABELS: Record<Language, string> = {
 
 export const LANGUAGE_FLAGS: Record<Language, string> = { pt: "BR", en: "GB", es: "ES" };
 
-const LANGUAGE_STORAGE_KEY = "memoria-print-language";
-
 export const LANGUAGE_COOKIE = "memoria-print-language";
 
 export function languageFromHeader(header: string | null | undefined): Language | null {
@@ -25,9 +24,7 @@ export function languageFromHeader(header: string | null | undefined): Language 
 }
 
 export function rememberLanguage(next: Language) {
-  attempt(() => {
-    window.localStorage.setItem(LANGUAGE_STORAGE_KEY, next);
-  });
+  writeStoredText(StoredKey.Language, next);
   document.cookie = `${LANGUAGE_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
 }
 
@@ -52,12 +49,7 @@ export function useLanguage() {
   const [language, setLanguageState] = useState<Language>("en");
 
   useEffect(() => {
-    let stored: string | null = null;
-    try {
-      stored = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
-    } catch {
-      stored = null;
-    }
+    const stored = readStoredText(StoredKey.Language);
     const next = stored && isSupportedLanguage(stored) ? stored : detectBrowserLanguage();
     setLanguageState(next);
     document.documentElement.lang = next;

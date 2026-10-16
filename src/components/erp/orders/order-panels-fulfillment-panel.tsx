@@ -6,7 +6,7 @@ import { ZoomableThumb } from "@/components/shared/media/zoomable-thumb";
 import { Badge } from "@/components/shared/ui/badge";
 import { Button } from "@/components/shared/ui/button";
 import { useVariantThumbs } from "@/hooks/erp/catalog/use-thumbs";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { formatDate, formatDateTime } from "@/lib/shared/format";
 import { confirmReceipt, fulfillOrder } from "@/lib/erp/orders/orders.functions";
@@ -25,7 +25,7 @@ export function FulfillmentPanel({ order }: { order: OrderDetail }) {
   const auth = useAuth();
   const { busy, run } = useRun();
   const canDeliver =
-    can(auth, "orders.change_status") &&
+    can(auth, Action.Orders.ChangeStatus) &&
     order.status !== OrderStatus.Draft &&
     order.status !== OrderStatus.Cancelled;
   const [method, setMethod] = useState(order.deliveryMethod);

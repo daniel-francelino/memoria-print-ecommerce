@@ -11,7 +11,7 @@ import { PublishButton } from "@/components/cms/publishing/publish-dialog";
 import { Button } from "@/components/shared/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/shared/ui/tabs";
 import { useServerAction } from "@/hooks/shared/use-server-action";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import {
@@ -27,7 +27,7 @@ import { SectionCard } from "@/components/shared/admin/section-card";
 
 export const Route = createFileRoute("/admin/_app/(cms)/site/library")({
   head: adminHead("Biblioteca de blocos"),
-  beforeLoad: ({ context }) => requireAction(context, "site.view"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Site.View),
   loader: () => listSitePages(),
   pendingComponent: () => <PageSkeleton rows={3} />,
   component: LibraryPage,
@@ -38,7 +38,7 @@ const LIST = COMPONENTS as readonly BlockDef[];
 function LibraryPage() {
   const result = Route.useLoaderData();
   const { auth } = Route.useRouteContext();
-  const canStructure = can(auth, "site.structure");
+  const canStructure = can(auth, Action.Site.Structure);
   const router = useRouter();
   const { busy, run } = useServerAction();
   const [removing, setRemoving] = useState<(SiteBlock & { usedIn: number }) | null>(null);

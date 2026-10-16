@@ -16,7 +16,7 @@ import {
 } from "@/components/erp/payments/payment-columns";
 import { RefundDialog, RegisterPaymentDialog } from "@/components/erp/payments/payment-dialogs";
 import { useListState } from "@/hooks/shared/use-list-state";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { useAuth } from "@/lib/shared/auth/use-auth";
@@ -27,7 +27,7 @@ import { QueryKey } from "@/lib/shared/query-keys";
 
 export const Route = createFileRoute("/admin/_app/(erp)/payments/")({
   head: adminHead("Pagamentos"),
-  beforeLoad: ({ context }) => requireAction(context, "payments.view"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Payments.View),
   validateSearch: (
     search: Record<string, unknown>,
   ): { overdue?: true | undefined; tab?: "to_refund" | undefined } => ({
@@ -109,7 +109,7 @@ function Accounts({
   const table = listTableProps({ query, list, pageSize: PAYMENT_PAGE_SIZE });
 
   const actions = (item: Receivable): DataTableAction<Receivable>[] => [
-    ...(view === "to_collect" && can(auth, "payments.register")
+    ...(view === "to_collect" && can(auth, Action.Payments.Register)
       ? [
           {
             id: "pay",
@@ -120,7 +120,7 @@ function Accounts({
           },
         ]
       : []),
-    ...(view === "to_refund" && can(auth, "payments.refund")
+    ...(view === "to_refund" && can(auth, Action.Payments.Refund)
       ? [{ id: "refund", label: "Registrar reembolso", icon: Undo2, onSelect: setRefunding }]
       : []),
     ...(item.orderId || item.saleId

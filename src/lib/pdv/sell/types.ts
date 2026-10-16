@@ -1,4 +1,4 @@
-import type { Offer } from "@/lib/erp/catalog/types";
+import type { Offer, Supply } from "@/lib/erp/catalog/types";
 import type { ValueOf } from "@/lib/shared/enums";
 
 export const PosSessionStatus = {
@@ -62,7 +62,7 @@ export type PosVariant = {
   sold: number;
   packId: string | null;
   productId: string;
-  supply?: "stock" | "made_to_order";
+  supply?: Supply;
   offer?: Offer;
 };
 

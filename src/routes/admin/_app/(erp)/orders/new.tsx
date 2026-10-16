@@ -6,10 +6,11 @@ import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { listAssignees } from "@/lib/erp/orders/orders.functions";
+import { Action } from "@/lib/shared/auth/actions";
 
 export const Route = createFileRoute("/admin/_app/(erp)/orders/new")({
   head: adminHead("Nova encomenda"),
-  beforeLoad: ({ context }) => requireAction(context, "orders.create"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Orders.Create),
   validateSearch: (search: Record<string, unknown>): { fair?: string | undefined } => ({
     fair: typeof search["fair"] === "string" && search["fair"] !== "" ? search["fair"] : undefined,
   }),

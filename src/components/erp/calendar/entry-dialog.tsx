@@ -32,7 +32,7 @@ import {
   listCalendarAssignees,
   saveCalendarEntry,
 } from "@/lib/erp/calendar/calendar.functions";
-import type { CalendarEntry } from "@/lib/erp/calendar/types";
+import type { CalendarEntry, CalendarVisibility } from "@/lib/erp/calendar/types";
 import { QueryKey } from "@/lib/shared/query-keys";
 
 const NONE = "none";
@@ -138,7 +138,7 @@ function EntryForm({
   const [endTime, setEndTime] = useState(
     entry?.endTime ?? (initialTime ? plusOneHour(initialTime) : ""),
   );
-  const [visibility, setVisibility] = useState<"personal" | "team">(entry?.visibility ?? "team");
+  const [visibility, setVisibility] = useState<CalendarVisibility>(entry?.visibility ?? "team");
   const [assigneeId, setAssigneeId] = useState(entry?.assigneeId ?? NONE);
   const [remind, setRemind] = useState(
     entry?.remindDays === null || entry === undefined ? NONE : String(entry.remindDays),
@@ -236,7 +236,7 @@ function EntryForm({
               <Label htmlFor="entry-visibility">Quem vê</Label>
               <Select
                 value={visibility}
-                onValueChange={(value) => setVisibility(value as "personal" | "team")}
+                onValueChange={(value) => setVisibility(value as CalendarVisibility)}
               >
                 <SelectTrigger id="entry-visibility">
                   <SelectValue />

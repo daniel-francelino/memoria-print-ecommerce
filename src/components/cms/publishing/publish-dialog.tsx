@@ -13,7 +13,7 @@ import { Label } from "@/components/shared/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/shared/ui/radio-group";
 import { useServerAction } from "@/hooks/shared/use-server-action";
 import { useHasUnsavedChanges } from "@/hooks/shared/use-unsaved-changes";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { formatDateTime, LOCALE } from "@/lib/shared/format";
 import { changeLocation } from "@/lib/cms/common/locations";
@@ -45,7 +45,7 @@ export function PublishButton({
   const router = useRouter();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
-  const allowed = can(auth, "site.publish");
+  const allowed = can(auth, Action.Site.Publish);
   const { data } = useQuery({
     queryKey: PENDING_KEY,
     queryFn: () => getPendingSiteChanges(),

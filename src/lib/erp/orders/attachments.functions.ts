@@ -32,6 +32,10 @@ import {
   type OrderAttachmentOutcome,
   type OrderReferenceLink,
 } from "./attachments-types";
+import { Action } from "@/lib/shared/auth/actions";
+import type { FileSource } from "@/lib/erp/orders/attachments-types";
+import { OrderStatus } from "@/lib/erp/orders/types";
+import { UploadSessionStatus } from "@/lib/shared/media/types";
 
 const COLUMNS =
   "id, item_id, title, note, source, mime, size_bytes, width, height, original_name, created_at, storage_key, thumb_key, display_key";
@@ -39,7 +43,7 @@ const COLUMNS =
 export const listOrderAttachments = createServerFn({ method: "GET" })
   .validator(orderRefSchema)
   .handler(async ({ data }): Promise<Result<{ attachments: OrderAttachment[] }>> => {
-    const caller = await requireActionServer("orders.view");
+    const caller = await requireActionServer(Action.Orders.View);
     if (!caller) return denied;
 
     const { data: rows, error } = await caller.supabase
@@ -86,7 +90,7 @@ export const listOrderAttachments = createServerFn({ method: "GET" })
 export const getOrderAttachmentLink = createServerFn({ method: "POST" })
   .validator(orderAttachmentLinkSchema)
   .handler(async ({ data }): Promise<Result<{ url: string }>> => {
-    const caller = await requireActionServer("orders.view");
+    const caller = await requireActionServer(Action.Orders.View);
     if (!caller) return denied;
 
     const { data: row, error } = await caller.supabase
@@ -108,7 +112,7 @@ export const getOrderAttachmentLink = createServerFn({ method: "POST" })
 export const createOrderAttachmentUploads = createServerFn({ method: "POST" })
   .validator(createOrderUploadsSchema)
   .handler(async ({ data }): Promise<Result<{ tickets: UploadTicket[] }>> => {
-    const caller = await requireActionServer("orders.update");
+    const caller = await requireActionServer(Action.Orders.Update);
     if (!caller) return denied;
 
     const { data: order } = await caller.supabase
@@ -117,7 +121,7 @@ export const createOrderAttachmentUploads = createServerFn({ method: "POST" })
       .eq("id", data.orderId)
       .maybeSingle();
     if (!order) return notFound("Encomenda não encontrada.");
-    if (order["status"] === "completed" || order["status"] === "cancelled") {
+    if (order["status"] === OrderStatus.Completed || order["status"] === OrderStatus.Cancelled) {
       return invalid("Esta encomenda já está concluída ou cancelada.");
     }
     const art = data.purpose === "art";
@@ -129,7 +133,7 @@ export const createOrderAttachmentUploads = createServerFn({ method: "POST" })
         return invalid("A arte só pode ser enviada em uma encomenda confirmada e em andamento.");
       }
     }
-    if (!art && data.itemId && order["status"] === "draft") {
+    if (!art && data.itemId && order["status"] === OrderStatus.Draft) {
       return invalid(
         "Num rascunho as referências ficam na encomenda toda. Confirme a encomenda para ligá-las a um item.",
       );
@@ -236,7 +240,7 @@ const discard = async (caller: Caller, session: SessionKeys, message: string) =>
 export const confirmOrderAttachment = createServerFn({ method: "POST" })
   .validator(confirmOrderUploadSchema)
   .handler(async ({ data }): Promise<Result<OrderAttachmentOutcome>> => {
-    const caller = await requireActionServer("orders.update");
+    const caller = await requireActionServer(Action.Orders.Update);
     if (!caller) return denied;
 
     const { data: session } = await caller.supabase
@@ -254,7 +258,7 @@ export const confirmOrderAttachment = createServerFn({ method: "POST" })
     };
     const mime = String(session["mime"]);
 
-    if (session["status"] !== "confirmed") {
+    if (session["status"] !== UploadSessionStatus.Confirmed) {
       if (session["status"] !== "pending") {
         return invalid("Este upload não é mais válido. Envie o arquivo de novo.");
       }
@@ -358,7 +362,7 @@ export const confirmOrderAttachment = createServerFn({ method: "POST" })
 export const cancelOrderAttachmentUpload = createServerFn({ method: "POST" })
   .validator(orderUploadSessionSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("orders.update");
+    const caller = await requireActionServer(Action.Orders.Update);
     if (!caller) return denied;
 
     const { data: session } = await caller.supabase
@@ -384,7 +388,7 @@ export const cancelOrderAttachmentUpload = createServerFn({ method: "POST" })
 export const updateOrderAttachment = createServerFn({ method: "POST" })
   .validator(updateOrderAttachmentSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("orders.update");
+    const caller = await requireActionServer(Action.Orders.Update);
     if (!caller) return denied;
 
     const { error } = await caller.supabase.rpc("update_order_attachment", {
@@ -399,7 +403,7 @@ export const updateOrderAttachment = createServerFn({ method: "POST" })
 export const removeOrderAttachment = createServerFn({ method: "POST" })
   .validator(removeOrderAttachmentSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("orders.update");
+    const caller = await requireActionServer(Action.Orders.Update);
     if (!caller) return denied;
 
     const { error } = await caller.supabase.rpc("remove_order_attachment", {
@@ -413,7 +417,7 @@ export const removeOrderAttachment = createServerFn({ method: "POST" })
 export const listOrderReferenceLinks = createServerFn({ method: "GET" })
   .validator(orderRefSchema)
   .handler(async ({ data }): Promise<Result<{ links: OrderReferenceLink[] }>> => {
-    const caller = await requireActionServer("orders.view");
+    const caller = await requireActionServer(Action.Orders.View);
     if (!caller) return denied;
 
     const { data: rows, error } = await caller.supabase
@@ -430,7 +434,7 @@ export const listOrderReferenceLinks = createServerFn({ method: "GET" })
         url: row["url"],
         note: row["note"],
         createdAt: row["created_at"],
-        source: row["source"] as "team" | "customer",
+        source: row["source"] as FileSource,
       })),
     };
   });
@@ -438,7 +442,7 @@ export const listOrderReferenceLinks = createServerFn({ method: "GET" })
 export const addOrderReferenceLink = createServerFn({ method: "POST" })
   .validator(addOrderReferenceLinkSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("orders.update");
+    const caller = await requireActionServer(Action.Orders.Update);
     if (!caller) return denied;
 
     const { error } = await caller.supabase.rpc("add_order_reference_link", {
@@ -454,7 +458,7 @@ export const addOrderReferenceLink = createServerFn({ method: "POST" })
 export const removeOrderReferenceLink = createServerFn({ method: "POST" })
   .validator(removeOrderReferenceLinkSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("orders.update");
+    const caller = await requireActionServer(Action.Orders.Update);
     if (!caller) return denied;
 
     const { error } = await caller.supabase.rpc("remove_order_reference_link", { p_id: data.id });

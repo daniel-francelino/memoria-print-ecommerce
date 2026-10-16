@@ -2,7 +2,7 @@ import { useRouter } from "@tanstack/react-router";
 import { CircleCheck, CircleOff, Trash2 } from "lucide-react";
 import { RecordActions } from "@/components/shared/admin/record-actions";
 import { useServerAction } from "@/hooks/shared/use-server-action";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import type { Variant } from "@/lib/erp/catalog/types";
 import { deleteVariant, setVariantStatus } from "@/lib/erp/catalog/variants.functions";
@@ -12,7 +12,7 @@ export function VariantStatusActions({ variant }: { variant: Variant }) {
   const auth = useAuth();
   const router = useRouter();
   const action = useServerAction();
-  const canDelete = can(auth, "variants.delete");
+  const canDelete = can(auth, Action.Variants.Delete);
   const inactive = variant.status === ActiveStatus.Inactive;
 
   return (

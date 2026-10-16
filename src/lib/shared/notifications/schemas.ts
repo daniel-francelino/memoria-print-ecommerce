@@ -1,7 +1,8 @@
 import { z } from "zod";
+import { NotificationFilter } from "@/lib/shared/notifications/types";
 
 export const listNotificationsSchema = z.object({
-  filter: z.enum(["all", "unread", "snoozed"]),
+  filter: z.nativeEnum(NotificationFilter),
   kind: z.string().max(60).optional(),
   limit: z.number().int().min(1).max(100),
 });

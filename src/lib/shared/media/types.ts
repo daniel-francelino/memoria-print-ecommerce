@@ -1,6 +1,28 @@
 import type { UploadTarget } from "@/lib/shared/storage";
 import type { ValueOf } from "@/lib/shared/enums";
 
+export const ImageRole = {
+  Primary: "primary",
+  Gallery: "gallery",
+} as const;
+export type ImageRole = ValueOf<typeof ImageRole>;
+
+export const UploadStatus = {
+  Queued: "queued",
+  Uploading: "uploading",
+  Done: "done",
+  Failed: "failed",
+} as const;
+export type UploadStatus = ValueOf<typeof UploadStatus>;
+
+export const UploadSessionStatus = {
+  Pending: "pending",
+  Confirmed: "confirmed",
+  Rejected: "rejected",
+  Expired: "expired",
+} as const;
+export type UploadSessionStatus = ValueOf<typeof UploadSessionStatus>;
+
 export const MediaStatus = {
   Active: "active",
   Archived: "archived",
@@ -61,7 +83,7 @@ export type GalleryImage = {
   versionId: string;
   assetId: string;
   title: string;
-  role: "primary" | "gallery";
+  role: ImageRole;
   alt: string;
   caption: string;
   width: number | null;

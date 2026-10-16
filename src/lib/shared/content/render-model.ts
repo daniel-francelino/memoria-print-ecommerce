@@ -11,6 +11,7 @@ import type {
   SystemKey,
   Translatable,
 } from "./types";
+import type { LayoutRegion } from "@/lib/shared/content/types";
 
 export type JsonObject = { [key: string]: JsonValue };
 
@@ -42,7 +43,7 @@ export type RenderMenuItem = {
 
 export type RenderLayout = {
   id: string;
-  region: "header" | "footer";
+  region: LayoutRegion;
   component: string;
   content: JsonObject;
 };
@@ -117,7 +118,7 @@ export type RenderModel = { site: RenderSite; page: RenderPage };
 export const layoutFor = (
   site: RenderSite,
   page: Pick<RenderPage, "headerId" | "footerId">,
-  region: "header" | "footer",
+  region: LayoutRegion,
 ): RenderLayout | null => {
   const chosen = region === "header" ? page.headerId : page.footerId;
   const id = (chosen && site.layouts[chosen] ? chosen : null) ?? site.defaults[region];

@@ -3,7 +3,7 @@ import { Archive, ArchiveRestore, Check, Trash2 } from "lucide-react";
 import { RecordActions } from "@/components/shared/admin/record-actions";
 import { collectionDeleteBlock } from "@/components/erp/catalog/collection-columns";
 import { useServerAction } from "@/hooks/shared/use-server-action";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { deleteCollection, setCollectionStatus } from "@/lib/erp/catalog/collections.functions";
 import type { Collection } from "@/lib/erp/catalog/types";
@@ -13,8 +13,8 @@ export function CollectionStatusActions({ collection }: { collection: Collection
   const auth = useAuth();
   const router = useRouter();
   const action = useServerAction();
-  const canUpdate = can(auth, "collections.update");
-  const canDelete = can(auth, "collections.delete");
+  const canUpdate = can(auth, Action.Collections.Update);
+  const canDelete = can(auth, Action.Collections.Delete);
   const { status } = collection;
 
   const changeStatus = (next: CollectionStatus, success: string) =>

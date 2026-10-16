@@ -7,7 +7,7 @@ import { EditingLanguageSelect } from "@/components/cms/editor/editing-language-
 import { PublishButton } from "@/components/cms/publishing/publish-dialog";
 import type { SettingsTab } from "@/lib/cms/common/locations";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/shared/ui/tabs";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { getSiteSettings } from "@/lib/cms/settings/site.functions";
@@ -30,7 +30,7 @@ export const Route = createFileRoute("/admin/_app/(cms)/site/settings")({
     const tab = TABS.find((item) => item.value === search["tab"])?.value;
     return tab ? { tab } : {};
   },
-  beforeLoad: ({ context }) => requireAction(context, "site.view"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Site.View),
   loader: () => getSiteSettings(),
   pendingComponent: () => <PageSkeleton rows={3} />,
   component: SiteSettingsPage,
@@ -41,7 +41,7 @@ function SiteSettingsPage() {
   const { auth } = Route.useRouteContext();
   const { tab = "contacts" } = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
-  const canEdit = can(auth, "site.settings");
+  const canEdit = can(auth, Action.Site.Settings);
 
   return (
     <div className="space-y-6">

@@ -44,6 +44,7 @@ import type {
 } from "./types";
 import { CostQuality } from "./types";
 import { ALL } from "@/lib/shared/enums";
+import { Action } from "@/lib/shared/auth/actions";
 
 const num = (value: unknown) => Number(value ?? 0);
 const numOrNull = (value: unknown) =>
@@ -68,7 +69,7 @@ const toExpense = (row: Record<string, unknown>): Expense => ({
 
 export const listExpenseCategories = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ categories: { id: string; name: string }[] }>> => {
-    const caller = await requireActionServer("expenses.view");
+    const caller = await requireActionServer(Action.Expenses.View);
     if (!caller) return denied;
     const { data, error } = await caller.supabase
       .from("expense_categories")
@@ -86,7 +87,7 @@ export const listExpenseCategories = createServerFn({ method: "GET" }).handler(
 export const listExpenses = createServerFn({ method: "GET" })
   .validator(listExpensesSchema)
   .handler(async ({ data }): Promise<Result<Page<Expense>>> => {
-    const caller = await requireActionServer("expenses.view");
+    const caller = await requireActionServer(Action.Expenses.View);
     if (!caller) return denied;
 
     const [from, to] = rangeOf(data.page, data.pageSize);
@@ -132,7 +133,7 @@ export const listExpenses = createServerFn({ method: "GET" })
 export const getExpense = createServerFn({ method: "GET" })
   .validator(expenseIdSchema)
   .handler(async ({ data }): Promise<Result<{ expense: ExpenseDetail }>> => {
-    const caller = await requireActionServer("expenses.view");
+    const caller = await requireActionServer(Action.Expenses.View);
     if (!caller) return denied;
 
     const { data: row, error } = await caller.supabase
@@ -199,7 +200,7 @@ export const findExpenseDuplicates = createServerFn({ method: "GET" })
         matches: { id: string; description: string; amountCents: number; occurredOn: string }[];
       }>
     > => {
-      const caller = await requireActionServer("expenses.view");
+      const caller = await requireActionServer(Action.Expenses.View);
       if (!caller) return denied;
       const { data: rows, error } = await caller.supabase.rpc("find_expense_duplicates", {
         p_supplier: data.supplier,
@@ -228,9 +229,9 @@ export const searchOrdersForCosts = createServerFn({ method: "GET" })
       Result<{ orders: { id: string; number: string; customerName: string | null }[] }>
     > => {
       const caller = await requireActionServer([
-        "expenses.create",
-        "expenses.update",
-        "costs.manage",
+        Action.Expenses.Create,
+        Action.Expenses.Update,
+        Action.Costs.Manage,
       ]);
       if (!caller) return denied;
 
@@ -262,7 +263,9 @@ export const searchOrdersForCosts = createServerFn({ method: "GET" })
 export const saveExpense = createServerFn({ method: "POST" })
   .validator(saveExpenseSchema)
   .handler(async ({ data }): Promise<Result<{ id: string }>> => {
-    const caller = await requireActionServer(data.id ? "expenses.update" : "expenses.create");
+    const caller = await requireActionServer(
+      data.id ? Action.Expenses.Update : Action.Expenses.Create,
+    );
     if (!caller) return denied;
 
     const { data: id, error } = await caller.supabase.rpc("save_expense", {
@@ -294,7 +297,7 @@ export const saveExpense = createServerFn({ method: "POST" })
 export const confirmExpense = createServerFn({ method: "POST" })
   .validator(expenseIdSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("expenses.update");
+    const caller = await requireActionServer(Action.Expenses.Update);
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("confirm_expense", { p_id: data.id });
     if (error) return fail(error, "Não foi possível confirmar a despesa.");
@@ -304,7 +307,7 @@ export const confirmExpense = createServerFn({ method: "POST" })
 export const voidExpense = createServerFn({ method: "POST" })
   .validator(voidExpenseSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("expenses.delete");
+    const caller = await requireActionServer(Action.Expenses.Delete);
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("void_expense", {
       p_id: data.id,
@@ -317,7 +320,7 @@ export const voidExpense = createServerFn({ method: "POST" })
 export const deleteExpenseDraft = createServerFn({ method: "POST" })
   .validator(expenseIdSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("expenses.delete");
+    const caller = await requireActionServer(Action.Expenses.Delete);
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("delete_expense_draft", { p_id: data.id });
     if (error) return fail(error, "Não foi possível excluir o rascunho.");
@@ -327,7 +330,7 @@ export const deleteExpenseDraft = createServerFn({ method: "POST" })
 export const payExpense = createServerFn({ method: "POST" })
   .validator(payExpenseSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("expenses.pay");
+    const caller = await requireActionServer(Action.Expenses.Pay);
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("pay_expense", {
       p_id: data.id,
@@ -345,7 +348,7 @@ export const payExpense = createServerFn({ method: "POST" })
 export const listOrderCosts = createServerFn({ method: "GET" })
   .validator(listOrderCostsSchema)
   .handler(async ({ data }): Promise<Result<Page<OrderCostSummary>>> => {
-    const caller = await requireActionServer("costs.view");
+    const caller = await requireActionServer(Action.Costs.View);
     if (!caller) return denied;
 
     const [from, to] = rangeOf(data.page, data.pageSize);
@@ -388,7 +391,7 @@ export const getOrderCosts = createServerFn({ method: "GET" })
     }): Promise<
       Result<{ order: { id: string; number: string; status: string }; lines: OrderLineCost[] }>
     > => {
-      const caller = await requireActionServer("costs.view");
+      const caller = await requireActionServer(Action.Costs.View);
       if (!caller) return denied;
 
       const { data: order, error } = await caller.supabase
@@ -457,7 +460,7 @@ export const getOrderCosts = createServerFn({ method: "GET" })
 export const listSaleMargins = createServerFn({ method: "GET" })
   .validator(listSaleMarginsSchema)
   .handler(async ({ data }): Promise<Result<Page<SaleMarginRow>>> => {
-    const caller = await requireActionServer("costs.view");
+    const caller = await requireActionServer(Action.Costs.View);
     if (!caller) return denied;
 
     const [from, to] = rangeOf(data.page, data.pageSize);
@@ -492,7 +495,7 @@ export const listSaleMargins = createServerFn({ method: "GET" })
 
 export const listMaterials = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ materials: MaterialOption[] }>> => {
-    const caller = await requireActionServer(["stock.adjust", "costs.manage"]);
+    const caller = await requireActionServer([Action.Stock.Adjust, Action.Costs.Manage]);
     if (!caller) return denied;
 
     const [items, costs] = await Promise.all([
@@ -521,7 +524,7 @@ export const listMaterials = createServerFn({ method: "GET" }).handler(
 export const addCostEntry = createServerFn({ method: "POST" })
   .validator(costEntrySchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("costs.manage");
+    const caller = await requireActionServer(Action.Costs.Manage);
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("add_cost_entry", {
       p_order_item: data.orderItemId,
@@ -536,7 +539,7 @@ export const addCostEntry = createServerFn({ method: "POST" })
 export const setCostEntryAmount = createServerFn({ method: "POST" })
   .validator(entryAmountSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("costs.manage");
+    const caller = await requireActionServer(Action.Costs.Manage);
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("set_cost_entry_amount", {
       p_entry: data.entryId,
@@ -549,7 +552,7 @@ export const setCostEntryAmount = createServerFn({ method: "POST" })
 export const closeItemCost = createServerFn({ method: "POST" })
   .validator(closeCostSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("costs.manage");
+    const caller = await requireActionServer(Action.Costs.Manage);
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("close_item_cost", {
       p_order_item: data.orderItemId,
@@ -561,7 +564,7 @@ export const closeItemCost = createServerFn({ method: "POST" })
 export const consumeMaterial = createServerFn({ method: "POST" })
   .validator(consumeSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("stock.adjust");
+    const caller = await requireActionServer(Action.Stock.Adjust);
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("consume_material_for_order", {
       p_order_item: data.orderItemId,
@@ -576,7 +579,7 @@ export const consumeMaterial = createServerFn({ method: "POST" })
 export const setStockItemCost = createServerFn({ method: "POST" })
   .validator(stockCostSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("costs.manage");
+    const caller = await requireActionServer(Action.Costs.Manage);
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("set_stock_item_cost", {
       p_item: data.itemId,
@@ -589,7 +592,7 @@ export const setStockItemCost = createServerFn({ method: "POST" })
 export const refreshSaleCosts = createServerFn({ method: "POST" })
   .validator(refreshSaleSchema)
   .handler(async ({ data }): Promise<Result<{ changed: number }>> => {
-    const caller = await requireActionServer("costs.manage");
+    const caller = await requireActionServer(Action.Costs.Manage);
     if (!caller) return denied;
     const { data: changed, error } = await caller.supabase.rpc("refresh_sale_costs", {
       p_sale: data.saleId,

@@ -1,5 +1,11 @@
 import type { ValueOf } from "@/lib/shared/enums";
 
+export const SupplierItemKind = {
+  Material: "material",
+  Packaging: "packaging",
+} as const;
+export type SupplierItemKind = ValueOf<typeof SupplierItemKind>;
+
 export const SupplierKind = {
   Printer: "printer",
   Stationery: "stationery",
@@ -77,7 +83,7 @@ export type SupplierItem = {
 export type PurchasableItem = {
   id: string;
   name: string;
-  kind: "material" | "packaging";
+  kind: SupplierItemKind;
   unit: string;
   tracked: boolean;
   suppliers: SupplierItem[];
@@ -176,7 +182,7 @@ export type PurchaseDetail = PurchaseListItem & {
 export type Need = {
   itemId: string;
   name: string;
-  kind: "material" | "packaging";
+  kind: SupplierItemKind;
   unit: string;
   minQuantity: number;
   tracked: boolean;

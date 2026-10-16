@@ -1,6 +1,12 @@
 import { Offer, offerLabels } from "@/lib/shared/enums";
 import type { ValueOf } from "@/lib/shared/enums";
 
+export const AttributeTarget = {
+  Attribute: "attribute",
+  Option: "option",
+} as const;
+export type AttributeTarget = ValueOf<typeof AttributeTarget>;
+
 export { Offer, offerLabels };
 
 export const ActiveStatus = {

@@ -2,14 +2,13 @@ import { Download, Share, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/shared/ui/button";
 import { SectionCard } from "@/components/shared/admin/section-card";
-import { attempt } from "@/lib/shared/attempt";
+import { StoredKey } from "@/lib/shared/stored-keys";
+import { readStoredText, writeStoredText } from "@/lib/shared/stored";
 
 type InstallEvent = Event & {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 };
-
-const DISMISSED_KEY = "memoria:pwa-install-dismissed";
 
 function isStandalone() {
   return (
@@ -27,10 +26,7 @@ export function PwaInstallBanner() {
       void navigator.serviceWorker.register("/sw.js").catch(() => undefined);
     }
 
-    let dismissed = false;
-    attempt(() => {
-      dismissed = localStorage.getItem(DISMISSED_KEY) === "1";
-    });
+    const dismissed = readStoredText(StoredKey.PwaInstallDismissed) === "1";
     if (dismissed || isStandalone()) return;
 
     const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -52,9 +48,7 @@ export function PwaInstallBanner() {
   function dismiss() {
     setInstallEvent(null);
     setIosHint(false);
-    attempt(() => {
-      localStorage.setItem(DISMISSED_KEY, "1");
-    });
+    writeStoredText(StoredKey.PwaInstallDismissed, "1");
   }
 
   async function install() {

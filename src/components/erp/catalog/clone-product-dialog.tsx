@@ -6,7 +6,7 @@ import { FormError } from "@/components/shared/admin/auth-shell";
 import { Checkbox } from "@/components/shared/ui/checkbox";
 import { Input } from "@/components/shared/ui/input";
 import { Label } from "@/components/shared/ui/label";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { cloneProduct } from "@/lib/erp/catalog/products.functions";
 import { cloneProductSchema } from "@/lib/erp/catalog/schemas";
@@ -21,8 +21,8 @@ export function CloneProductDialog({
 }) {
   const auth = useAuth();
   const navigate = useNavigate();
-  const canGallery = can(auth, "products.update");
-  const canVariants = can(auth, "variants.create") && can(auth, "variants.view");
+  const canGallery = can(auth, Action.Products.Update);
+  const canVariants = can(auth, Action.Variants.Create) && can(auth, Action.Variants.View);
 
   const [name, setName] = useState("");
   const [copyGallery, setCopyGallery] = useState(true);

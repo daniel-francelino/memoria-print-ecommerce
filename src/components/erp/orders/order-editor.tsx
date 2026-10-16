@@ -18,7 +18,7 @@ import { OrderLinesSection } from "@/components/erp/orders/order-lines-section";
 import { Button } from "@/components/shared/ui/button";
 import { useFormSubmit } from "@/hooks/shared/use-form-submit";
 import { useUnsavedChanges } from "@/hooks/shared/use-unsaved-changes";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { centsToEurosInput, parseEurosToCents } from "@/lib/shared/format";
 import { setOrderFair } from "@/lib/erp/fairs/fairs.functions";
@@ -44,8 +44,8 @@ export function OrderEditor({
   const auth = useAuth();
   const form = useFormSubmit();
   const permissions = {
-    canPrice: can(auth, "prices.update"),
-    canDiscount: can(auth, "sales.apply_discount"),
+    canPrice: can(auth, Action.Prices.Update),
+    canDiscount: can(auth, Action.Sales.ApplyDiscount),
   };
 
   const [header, setHeader] = useState<OrderHeader>({

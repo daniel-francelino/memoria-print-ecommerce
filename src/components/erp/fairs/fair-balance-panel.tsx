@@ -19,7 +19,7 @@ import { ListSkeleton } from "@/components/shared/admin/skeletons";
 import { BalancePendingBadge } from "@/components/erp/fairs/fair-status-badge";
 import { Badge } from "@/components/shared/ui/badge";
 import { Button } from "@/components/shared/ui/button";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { closeFairBalance, getFairBalance } from "@/lib/erp/fairs/fairs.functions";
 import { type FairDetail, FairStatus } from "@/lib/erp/fairs/types";
@@ -195,7 +195,7 @@ export function FairBalancePanel({ fair }: { fair: FairDetail }) {
               ) : (
                 <>
                   <BalancePendingBadge />
-                  {can(auth, "fairs.update") ? (
+                  {can(auth, Action.Fairs.Update) ? (
                     <Button
                       type="button"
                       size="sm"

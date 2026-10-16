@@ -6,7 +6,7 @@ import { PageSkeleton } from "@/components/shared/admin/skeletons";
 import { SlugBadge } from "@/components/shared/admin/slug-badge";
 import { CategoryForm } from "@/components/erp/catalog/category-form";
 import { CategoryStatusAction } from "@/components/erp/catalog/category-status-action";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { useAuth } from "@/lib/shared/auth/use-auth";
@@ -15,7 +15,7 @@ import { activeStatusLabels } from "@/lib/erp/catalog/types";
 
 export const Route = createFileRoute("/admin/_app/(erp)/categories/$categoryId")({
   head: adminHead("Categoria"),
-  beforeLoad: ({ context }) => requireAction(context, "categories.view"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Categories.View),
   loader: ({ params }) => getCategory({ data: { id: params.categoryId } }),
   pendingComponent: () => <PageSkeleton />,
   component: CategoryPage,
@@ -60,7 +60,7 @@ function CategoryPage() {
       <CategoryForm
         category={category}
         attributes={category.attributes}
-        readOnly={!can(auth, "categories.update")}
+        readOnly={!can(auth, Action.Categories.Update)}
       />
     </div>
   );

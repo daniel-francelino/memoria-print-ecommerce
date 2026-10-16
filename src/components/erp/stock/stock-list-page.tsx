@@ -23,7 +23,7 @@ import { useDeleteRecords } from "@/hooks/shared/use-delete-records";
 import { useEditorSheet } from "@/hooks/shared/use-editor-sheet";
 import { useListState } from "@/hooks/shared/use-list-state";
 import { useVariantThumbs } from "@/hooks/erp/catalog/use-thumbs";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { ALL, type All } from "@/lib/shared/enums";
 import { sortRequest } from "@/lib/shared/list-sort";
@@ -53,8 +53,8 @@ export function StockListPage({
   const products = scope === "products";
   const router = useRouter();
   const auth = useAuth();
-  const canManage = can(auth, "stock.manage_items");
-  const canAdjust = can(auth, "stock.adjust");
+  const canManage = can(auth, Action.Stock.ManageItems);
+  const canAdjust = can(auth, Action.Stock.Adjust);
 
   const list = useListState<StockTab>(StockStatus.Active);
   const sheet = useEditorSheet<StockItem>([QueryKey.Stock], {

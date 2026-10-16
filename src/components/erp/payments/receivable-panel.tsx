@@ -3,7 +3,7 @@ import { HandCoins, RotateCcw, Undo2, Wallet } from "lucide-react";
 import { useState } from "react";
 import { Badge } from "@/components/shared/ui/badge";
 import { Button } from "@/components/shared/ui/button";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { formatDate, formatMoney } from "@/lib/shared/format";
 import {
@@ -53,13 +53,13 @@ export function ReceivablePanel({
       </dl>
 
       <div className="flex flex-wrap gap-2">
-        {can(auth, "payments.register") && receivable.toCollectCents > 0 ? (
+        {can(auth, Action.Payments.Register) && receivable.toCollectCents > 0 ? (
           <Button type="button" onClick={() => setPaying(true)}>
             <HandCoins aria-hidden="true" />
             Registrar pagamento
           </Button>
         ) : null}
-        {can(auth, "payments.refund") && receivable.toRefundCents > 0 ? (
+        {can(auth, Action.Payments.Refund) && receivable.toRefundCents > 0 ? (
           <Button type="button" variant="outline" onClick={() => setRefunding(true)}>
             <Undo2 aria-hidden="true" />
             Registrar reembolso
@@ -119,7 +119,7 @@ export function ReceivablePanel({
                   </span>
                   {item.kind !== PaymentKind.Reversal &&
                   !item.reversed &&
-                  can(auth, "payments.delete") ? (
+                  can(auth, Action.Payments.Delete) ? (
                     <Button
                       type="button"
                       size="sm"

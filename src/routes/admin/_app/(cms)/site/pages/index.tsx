@@ -9,7 +9,7 @@ import { CreatePageButton } from "@/components/cms/pages/page-parts";
 import { PublishButton } from "@/components/cms/publishing/publish-dialog";
 import { SiteStateBadge } from "@/components/cms/publishing/site-state-badge";
 import { Button } from "@/components/shared/ui/button";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { pageTree } from "@/lib/shared/content/paths";
@@ -21,7 +21,7 @@ import { useSiteState } from "@/hooks/cms/publishing/use-site-state";
 
 export const Route = createFileRoute("/admin/_app/(cms)/site/pages/")({
   head: adminHead("Páginas do site"),
-  beforeLoad: ({ context }) => requireAction(context, "site.view"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Site.View),
   loader: async () => {
     const [result, settings, issues] = await Promise.all([
       listSitePages(),
@@ -48,7 +48,7 @@ function PagesPage() {
         breadcrumbs={[{ label: "Site", to: "/admin/site" }, { label: "Páginas" }]}
         actions={
           <>
-            {result.ok && can(auth, "site.structure") ? (
+            {result.ok && can(auth, Action.Site.Structure) ? (
               <CreatePageButton pages={result.structure.pages} activeLanguages={active} />
             ) : null}
             <PublishButton />

@@ -24,7 +24,7 @@ import {
 } from "@/components/shared/ui/tooltip";
 import { Label } from "@/components/shared/ui/label";
 import { useDebouncedValue } from "@/hooks/shared/use-debounced-value";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import {
   createCustomer,
@@ -73,7 +73,7 @@ export function CustomerPicker({
     enabled: open,
   });
 
-  const canCreate = can(auth, "customers.create");
+  const canCreate = can(auth, Action.Customers.Create);
 
   function startCreating(searched: string) {
     setFormError(null);

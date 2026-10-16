@@ -10,7 +10,7 @@ import {
 import { useState } from "react";
 import { Button } from "@/components/shared/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/shared/ui/popover";
-import { can, type ActionKey } from "@/lib/shared/auth/actions";
+import { Action, can, type ActionKey } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import type { FileRoutesByTo } from "@/routeTree.gen";
 import { cn } from "@/lib/shared/utils";
@@ -51,7 +51,7 @@ const spaces: Space[] = [
     icon: ScanBarcode,
     tone: "bg-azul text-primary-foreground",
     to: "/admin/pos",
-    action: "pos.use",
+    action: Action.Pos.Use,
     match: inPos,
   },
   {
@@ -60,7 +60,7 @@ const spaces: Space[] = [
     icon: Globe,
     tone: "bg-cacto text-primary-foreground",
     to: "/admin/site",
-    action: "site.view",
+    action: Action.Site.View,
     match: inSiteSpace,
   },
   {

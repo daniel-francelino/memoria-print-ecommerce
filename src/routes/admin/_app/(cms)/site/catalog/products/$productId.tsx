@@ -18,7 +18,7 @@ import { PrintCard } from "@/components/site/print/print-card";
 import { Label } from "@/components/shared/ui/label";
 import { Switch } from "@/components/shared/ui/switch";
 import { translatableErrors, useCmsForm } from "@/hooks/cms/settings/use-setting-form";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { formatMoney } from "@/lib/shared/format";
@@ -42,7 +42,7 @@ import { QueryKey } from "@/lib/shared/query-keys";
 
 export const Route = createFileRoute("/admin/_app/(cms)/site/catalog/products/$productId")({
   head: adminHead("Produto na vitrine"),
-  beforeLoad: ({ context }) => requireAction(context, "site.catalog"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Site.Catalog),
   loader: async ({ params }) => {
     const [result, settings] = await Promise.all([
       getShowcaseProduct({ data: { id: params.productId } }),
@@ -202,7 +202,7 @@ function ProductForm({
   settings: SiteSettingsRecords;
 }) {
   const auth = Route.useRouteContext().auth;
-  const canSeePrices = can(auth, "variants.view");
+  const canSeePrices = can(auth, Action.Variants.View);
   const active = settings.languages.value.active;
   const form = useCmsForm({
     initial: {

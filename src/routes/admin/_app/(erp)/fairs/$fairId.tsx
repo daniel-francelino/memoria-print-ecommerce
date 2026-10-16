@@ -27,7 +27,7 @@ import {
   FairTasks,
 } from "@/components/erp/fairs/fair-panels";
 import { Tabs, TabsList, TabsTrigger } from "@/components/shared/ui/tabs";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { useAuth } from "@/lib/shared/auth/use-auth";
@@ -38,7 +38,7 @@ import { listAssignees } from "@/lib/erp/orders/orders.functions";
 
 export const Route = createFileRoute("/admin/_app/(erp)/fairs/$fairId")({
   head: adminHead("Feira"),
-  beforeLoad: ({ context }) => requireAction(context, "fairs.view"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Fairs.View),
   loader: async ({ params }) => ({
     fair: await getFair({ data: { id: params.fairId } }),
     assignees: await listAssignees(),
@@ -128,7 +128,7 @@ function FairPage() {
         <FairForm
           fair={fair}
           assignees={assignees}
-          readOnly={closed || !can(auth, "fairs.update")}
+          readOnly={closed || !can(auth, Action.Fairs.Update)}
         />
       ) : tab === "prep" ? (
         <>

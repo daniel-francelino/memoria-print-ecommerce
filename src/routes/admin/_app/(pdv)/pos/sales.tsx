@@ -26,7 +26,7 @@ import {
   SelectValue,
 } from "@/components/shared/ui/select";
 import { Textarea } from "@/components/shared/ui/textarea";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { PosPageSkeleton } from "@/components/pdv/sell/pos-skeleton";
 import { adminHead } from "@/lib/shared/auth/head";
@@ -55,8 +55,8 @@ export const Route = createFileRoute("/admin/_app/(pdv)/pos/sales")({
     ...(search["receipt"] === true || search["receipt"] === "true" ? { receipt: true } : {}),
   }),
   beforeLoad: ({ context }) => {
-    requireAction(context, "pos.use");
-    requireAction(context, "sales.view");
+    requireAction(context, Action.Pos.Use);
+    requireAction(context, Action.Sales.View);
   },
   loader: async () => {
     const sessions = await listPosSessions();
@@ -210,7 +210,7 @@ function SalesPage() {
                 </Button>
                 {current.toRefundCents > 0 &&
                 current.receivableId &&
-                can(auth, "payments.refund") ? (
+                can(auth, Action.Payments.Refund) ? (
                   <Button type="button" variant="outline" onClick={() => setRefunding(true)}>
                     <HandCoins aria-hidden="true" />
                     Reembolsar
@@ -218,7 +218,7 @@ function SalesPage() {
                 ) : null}
                 <SaleStatusActions sale={sale} />
               </div>
-              {sale.status === SaleStatus.Confirmed && !can(auth, "sales.void") ? (
+              {sale.status === SaleStatus.Confirmed && !can(auth, Action.Sales.Void) ? (
                 <p className="text-xs text-muted-foreground">
                   Anular e devolver exigem a permissão «Anular vendas».
                 </p>

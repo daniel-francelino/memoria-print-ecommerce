@@ -17,7 +17,7 @@ import { Label } from "@/components/shared/ui/label";
 import { Switch } from "@/components/shared/ui/switch";
 import { useServerAction } from "@/hooks/shared/use-server-action";
 import { useCmsForm } from "@/hooks/cms/settings/use-setting-form";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import {
@@ -41,7 +41,7 @@ import { QueryKey } from "@/lib/shared/query-keys";
 export const Route = createFileRoute("/admin/_app/(cms)/site/layouts/$layoutId")({
   head: adminHead("Editar cabeçalho ou rodapé"),
   beforeLoad: ({ context, params }) => {
-    requireAction(context, "site.view");
+    requireAction(context, Action.Site.View);
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(params.layoutId)) {
       throw notFound();
     }
@@ -102,7 +102,7 @@ function LayoutEditor() {
         key={layout.layout.version}
         layout={layout.layout}
         active={settings.settings.languages.value.active}
-        canEdit={can(auth, "site.layouts")}
+        canEdit={can(auth, Action.Site.Layouts)}
         homeId={home?.id ?? null}
       />
     </div>

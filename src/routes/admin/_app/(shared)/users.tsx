@@ -22,7 +22,7 @@ import {
 } from "@/components/shared/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/shared/ui/tabs";
 import { useDebouncedValue } from "@/hooks/shared/use-debounced-value";
-import { can, canAny } from "@/lib/shared/auth/actions";
+import { Action, can, canAny } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import {
   statusLabels,
@@ -37,9 +37,9 @@ import { SectionCard } from "@/components/shared/admin/section-card";
 import { QueryKey } from "@/lib/shared/query-keys";
 
 export const Route = createFileRoute("/admin/_app/(shared)/users")({
-  beforeLoad: ({ context }) => requireAction(context, "users.view"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Users.View),
   loader: async ({ context }) => ({
-    roles: canAny(context.auth, ["users.approve", "users.manage"])
+    roles: canAny(context.auth, [Action.Users.Approve, Action.Users.Manage])
       ? await listAssignableRoles()
       : { ok: true as const, roles: [] as RoleSummary[] },
   }),
@@ -174,8 +174,8 @@ function UserCard({ row, roles }: { row: ProfileRow; roles: RoleSummary[] }) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const auth = useAuth();
-  const canApprove = can(auth, "users.approve");
-  const canManage = can(auth, "users.manage");
+  const canApprove = can(auth, Action.Users.Approve);
+  const canManage = can(auth, Action.Users.Manage);
   const isSelf = row.id === auth.user?.id;
 
   const [roleId, setRoleId] = useState(row.role?.id ?? "");

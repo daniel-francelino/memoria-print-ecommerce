@@ -43,26 +43,26 @@ export const AGENDA_DAYS = 30;
 
 export const rangeOf = (view: CalendarView, anchor: string) => {
   switch (view) {
-    case "month":
+    case CalendarView.Month:
       return { from: startOfWeek(startOfMonth(anchor)), to: endOfWeek(endOfMonth(anchor)) };
-    case "week":
+    case CalendarView.Week:
       return { from: startOfWeek(anchor), to: endOfWeek(anchor) };
-    case "day":
+    case CalendarView.Day:
       return { from: anchor, to: anchor };
-    case "agenda":
+    case CalendarView.Agenda:
       return { from: anchor, to: addDays(anchor, AGENDA_DAYS - 1) };
   }
 };
 
 export const shift = (view: CalendarView, anchor: string, direction: 1 | -1) => {
   switch (view) {
-    case "month":
+    case CalendarView.Month:
       return addMonths(startOfMonth(anchor), direction);
-    case "week":
+    case CalendarView.Week:
       return addDays(anchor, 7 * direction);
-    case "day":
+    case CalendarView.Day:
       return addDays(anchor, direction);
-    case "agenda":
+    case CalendarView.Agenda:
       return addDays(anchor, AGENDA_DAYS * direction);
   }
 };
@@ -99,16 +99,16 @@ export const weekdayNames = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"] a
 export const periodTitle = (view: CalendarView, anchor: string) => {
   const { from, to } = rangeOf(view, anchor);
   switch (view) {
-    case "month": {
+    case CalendarView.Month: {
       const text = formatMonthYear(anchor);
       return text.charAt(0).toUpperCase() + text.slice(1);
     }
-    case "day": {
+    case CalendarView.Day: {
       const text = formatLongDay(anchor);
       return text.charAt(0).toUpperCase() + text.slice(1);
     }
-    case "week":
-    case "agenda":
+    case CalendarView.Week:
+    case CalendarView.Agenda:
       return `${formatDayMonth(from)} a ${formatDayMonth(to)}`;
   }
 };

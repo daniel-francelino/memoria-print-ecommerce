@@ -3,10 +3,11 @@ import { PageHeader } from "@/components/shared/admin/page-header";
 import { CollectionForm } from "@/components/erp/catalog/collection-form";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
+import { Action } from "@/lib/shared/auth/actions";
 
 export const Route = createFileRoute("/admin/_app/(erp)/collections/new")({
   head: adminHead("Nova coleção"),
-  beforeLoad: ({ context }) => requireAction(context, "collections.create"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Collections.Create),
   component: NewCollectionPage,
 });
 

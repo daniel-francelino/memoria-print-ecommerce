@@ -5,7 +5,7 @@ import { RecordActions } from "@/components/shared/admin/record-actions";
 import { CloneProductDialog } from "@/components/erp/catalog/clone-product-dialog";
 import { productDeleteBlock } from "@/components/erp/catalog/product-columns";
 import { useServerAction } from "@/hooks/shared/use-server-action";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { deleteProduct, setProductStatus } from "@/lib/erp/catalog/products.functions";
 import type { Product } from "@/lib/erp/catalog/types";
@@ -21,9 +21,9 @@ export function ProductStatusActions({
   const auth = useAuth();
   const router = useRouter();
   const action = useServerAction();
-  const canUpdate = can(auth, "products.update");
-  const canDelete = can(auth, "products.delete");
-  const canCreate = can(auth, "products.create");
+  const canUpdate = can(auth, Action.Products.Update);
+  const canDelete = can(auth, Action.Products.Delete);
+  const canCreate = can(auth, Action.Products.Create);
   const [cloning, setCloning] = useState(false);
 
   const changeStatus = (status: ProductStatus, success: string) =>

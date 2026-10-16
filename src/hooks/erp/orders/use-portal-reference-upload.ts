@@ -7,7 +7,7 @@ import {
   type MediaMime,
 } from "@/lib/shared/media/limits";
 import { makeDerivative } from "@/lib/shared/media/resize";
-import type { UploadTicket } from "@/lib/shared/media/types";
+import type { UploadTicket, UploadStatus } from "@/lib/shared/media/types";
 import {
   cancelPortalUpload,
   confirmPortalUpload,
@@ -22,7 +22,7 @@ import { mediaBrowserStorage } from "@/lib/shared/storage";
 export type PortalUploadItem = {
   id: number;
   file: File;
-  status: "queued" | "uploading" | "done" | "failed";
+  status: UploadStatus;
   error: string | null;
 };
 

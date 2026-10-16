@@ -24,6 +24,7 @@ import {
 } from "./schemas";
 import type { Collection, CollectionStatus, ProductRef } from "./types";
 import { ALL } from "@/lib/shared/enums";
+import { Action } from "@/lib/shared/auth/actions";
 
 const countOf = (value: unknown) => {
   const first = Array.isArray(value) ? (value[0] as { count?: number } | undefined) : undefined;
@@ -48,7 +49,7 @@ const toCollection = (row: Record<string, unknown>, productCount: number | null)
 export const listCollections = createServerFn({ method: "GET" })
   .validator(listCollectionsSchema)
   .handler(async ({ data }): Promise<Result<Page<Collection>>> => {
-    const caller = await requireActionServer(["collections.view", "products.view"]);
+    const caller = await requireActionServer([Action.Collections.View, Action.Products.View]);
     if (!caller) return denied;
 
     const [from, to] = rangeOf(data.page, data.pageSize);
@@ -71,7 +72,7 @@ export const listCollections = createServerFn({ method: "GET" })
     const { data: rows, count, error } = await query;
     if (error) return fail(error, "Não foi possível carregar as coleções.");
 
-    const seeProducts = await canSee(caller, "products.view");
+    const seeProducts = await canSee(caller, Action.Products.View);
     return {
       ok: true,
       page: data.page,
@@ -83,7 +84,7 @@ export const listCollections = createServerFn({ method: "GET" })
 
 export const listActiveCollections = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ collections: ProductRef[] }>> => {
-    const caller = await requireActionServer(["collections.view", "products.view"]);
+    const caller = await requireActionServer([Action.Collections.View, Action.Products.View]);
     if (!caller) return denied;
 
     const { data, error } = await caller.supabase
@@ -110,7 +111,7 @@ export const getCollection = createServerFn({ method: "GET" })
         products: { id: string; name: string; status: string; category: string | null }[];
       }>
     > => {
-      const caller = await requireActionServer("collections.view");
+      const caller = await requireActionServer(Action.Collections.View);
       if (!caller) return denied;
 
       const { data: row, error } = await caller.supabase
@@ -121,7 +122,7 @@ export const getCollection = createServerFn({ method: "GET" })
       if (error) return fail(error, "Não foi possível carregar a coleção.");
       if (!row) return notFound("Coleção não encontrada.");
 
-      const seeProducts = await canSee(caller, "products.view");
+      const seeProducts = await canSee(caller, Action.Products.View);
       let products: { id: string; name: string; status: string; category: string | null }[] = [];
       let count: number | null = null;
 
@@ -148,7 +149,7 @@ export const getCollection = createServerFn({ method: "GET" })
 export const createCollection = createServerFn({ method: "POST" })
   .validator(collectionFormSchema)
   .handler(async ({ data }): Promise<Result<{ id: string }>> => {
-    const caller = await requireActionServer("collections.create");
+    const caller = await requireActionServer(Action.Collections.Create);
     if (!caller) return denied;
 
     const { data: row, error } = await caller.supabase
@@ -169,7 +170,7 @@ export const createCollection = createServerFn({ method: "POST" })
 export const updateCollection = createServerFn({ method: "POST" })
   .validator(updateCollectionSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("collections.update");
+    const caller = await requireActionServer(Action.Collections.Update);
     if (!caller) return denied;
     return updateCollectionRow(caller, data);
   });
@@ -177,10 +178,10 @@ export const updateCollection = createServerFn({ method: "POST" })
 export const saveCollection = createServerFn({ method: "POST" })
   .validator(saveCollectionSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("collections.update");
+    const caller = await requireActionServer(Action.Collections.Update);
     if (!caller) return denied;
     const changesProducts = data.addProductIds.length + data.removeProductIds.length > 0;
-    if (changesProducts && !(await canSee(caller, "products.update"))) return denied;
+    if (changesProducts && !(await canSee(caller, Action.Products.Update))) return denied;
 
     const saved = await updateCollectionRow(caller, data);
     if (!saved.ok) return saved;
@@ -200,7 +201,10 @@ export const saveCollection = createServerFn({ method: "POST" })
 export const setCollectionStatus = createServerFn({ method: "POST" })
   .validator(setCollectionStatusSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer(["collections.update", "collections.delete"]);
+    const caller = await requireActionServer([
+      Action.Collections.Update,
+      Action.Collections.Delete,
+    ]);
     if (!caller) return denied;
 
     const { data: rows, error } = await caller.supabase
@@ -217,7 +221,7 @@ export const setCollectionStatus = createServerFn({ method: "POST" })
 export const deleteCollection = createServerFn({ method: "POST" })
   .validator(idSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("collections.delete");
+    const caller = await requireActionServer(Action.Collections.Delete);
     if (!caller) return denied;
 
     const { data: rows, error } = await caller.supabase
@@ -239,9 +243,9 @@ export const searchProductsToAssign = createServerFn({ method: "GET" })
     }): Promise<
       Result<{ products: { id: string; name: string; collection: string | null }[] }>
     > => {
-      const caller = await requireActionServer(["collections.update"]);
+      const caller = await requireActionServer([Action.Collections.Update]);
       if (!caller) return denied;
-      if (!(await canSee(caller, "products.view"))) return denied;
+      if (!(await canSee(caller, Action.Products.View))) return denied;
 
       let query = caller.supabase
         .from("products")
@@ -269,8 +273,8 @@ export const searchProductsToAssign = createServerFn({ method: "GET" })
 export const assignProducts = createServerFn({ method: "POST" })
   .validator(assignProductsSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("collections.update");
+    const caller = await requireActionServer(Action.Collections.Update);
     if (!caller) return denied;
-    if (!(await canSee(caller, "products.update"))) return denied;
+    if (!(await canSee(caller, Action.Products.Update))) return denied;
     return assignProductRows(caller, data.collectionId, data.mode, data.productIds);
   });

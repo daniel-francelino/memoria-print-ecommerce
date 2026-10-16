@@ -20,7 +20,7 @@ import { Button } from "@/components/shared/ui/button";
 import { Input } from "@/components/shared/ui/input";
 import { Label } from "@/components/shared/ui/label";
 import { useVariantThumbs } from "@/hooks/erp/catalog/use-thumbs";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { formatMoney } from "@/lib/shared/format";
 import {
@@ -69,15 +69,15 @@ export function OrderLines({ order }: { order: OrderDetail }) {
   const auth = useAuth();
   const { busy, run } = useRun();
   const canWork =
-    can(auth, "orders.change_status") &&
+    can(auth, Action.Orders.ChangeStatus) &&
     order.status !== OrderStatus.Completed &&
     order.status !== OrderStatus.Cancelled;
   const canEditLines =
-    can(auth, "orders.update") &&
+    can(auth, Action.Orders.Update) &&
     order.status !== OrderStatus.Draft &&
     order.status !== OrderStatus.Completed &&
     order.status !== OrderStatus.Cancelled;
-  const canRefresh = canEditLines && can(auth, "prices.update");
+  const canRefresh = canEditLines && can(auth, Action.Prices.Update);
   const router = useRouter();
   const [refreshing, setRefreshing] = useState<OrderLine | null>(null);
   const [refreshBusy, setRefreshBusy] = useState(false);

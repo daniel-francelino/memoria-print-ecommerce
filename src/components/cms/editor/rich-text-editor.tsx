@@ -18,7 +18,7 @@ import {
 } from "@/components/shared/ui/dialog";
 import { Input } from "@/components/shared/ui/input";
 import { MediaPicker } from "@/components/shared/media/media-picker";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import type { Link as SiteLinkValue } from "@/lib/shared/content/link";
 import { docText, type RichAccent, type RichDoc } from "@/lib/shared/content/richtext";
@@ -312,7 +312,7 @@ export function RichTextEditor({
         </DialogContent>
       </Dialog>
 
-      {imageOpen && can(auth, "media.view") ? (
+      {imageOpen && can(auth, Action.Media.View) ? (
         <MediaPicker
           open={imageOpen}
           onOpenChange={setImageOpen}

@@ -6,6 +6,8 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 
 import importsTogether from "./eslint-local/imports-together.js";
+import noLiteralZodEnum from "./eslint-local/no-literal-zod-enum.js";
+import noMagicStrings from "./eslint-local/no-magic-strings.js";
 import noEmptyJsx from "./eslint-local/no-empty-jsx.js";
 import noNestedIf from "./eslint-local/no-nested-if.js";
 import noComments from "./eslint-local/no-comments.js";
@@ -186,6 +188,28 @@ const legacyNestedIf = [
   "src/routes/admin/_app/(cms)/site/preview/$pageId.tsx",
   "src/routes/admin/_app/(erp)/calendar.tsx",
 ];
+/**
+ * `z.enum([...])` with a list of texts (the rule `local/no-literal-zod-enum`): the files below still
+ * have some, all of them request modes used once; the list can only shrink.
+ */
+const legacyZodEnum = [
+  "src/lib/erp/catalog/schemas.ts",
+  "src/lib/erp/costs/schemas.ts",
+  "src/lib/erp/dashboard/focus.ts",
+  "src/lib/erp/fairs/schemas.ts",
+  "src/lib/erp/orders/art.functions.ts",
+  "src/lib/erp/orders/chat.functions.ts",
+  "src/lib/erp/orders/schemas.ts",
+  "src/lib/erp/payments/schemas.ts",
+  "src/lib/erp/purchases/schemas.ts",
+  "src/lib/pdv/sell/schemas.ts",
+  "src/lib/shared/auth/schemas.ts",
+  "src/lib/shared/content/richtext.ts",
+  "src/lib/shared/content/schemas.ts",
+  "src/lib/shared/media/schemas.ts",
+  "src/lib/shared/media/sharing-schemas.ts",
+  "src/lib/shared/notifications/schemas.ts",
+];
 const inBoth = (a, b) => a.filter((file) => b.includes(file));
 const onlyIn = (a, b) => a.filter((file) => !b.includes(file));
 const colourExempt = [
@@ -311,6 +335,9 @@ export default tseslint.config(
           "no-comments": noComments,
           "imports-together": importsTogether,
           "no-nested-if": noNestedIf,
+          "no-empty-jsx": noEmptyJsx,
+          "no-magic-strings": noMagicStrings,
+          "no-literal-zod-enum": noLiteralZodEnum,
         },
       },
     },
@@ -318,11 +345,18 @@ export default tseslint.config(
       "local/no-comments": "error",
       "local/imports-together": "error",
       "local/no-nested-if": "error",
+      "local/no-empty-jsx": "error",
+      "local/no-magic-strings": "error",
+      "local/no-literal-zod-enum": "error",
     },
   },
   {
     files: legacyNestedIf,
     rules: { "local/no-nested-if": "off" },
+  },
+  {
+    files: legacyZodEnum,
+    rules: { "local/no-literal-zod-enum": "off" },
   },
   // Boundaries between the spaces. The point of sale builds on the ERP (one way only).
   boundary("erp", ["pdv", "cms", "site"]),

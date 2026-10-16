@@ -24,7 +24,7 @@ import { PurchaseStatusBadge } from "@/components/erp/purchases/purchase-status-
 import { ReasonDialog } from "@/components/shared/admin/reason-dialog";
 import { StatusBadge, type StatusTone } from "@/components/shared/admin/status-badge";
 import { Badge } from "@/components/shared/ui/badge";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { useAuth } from "@/lib/shared/auth/use-auth";
@@ -42,7 +42,7 @@ import { DetailRow } from "@/components/shared/admin/detail-row";
 
 export const Route = createFileRoute("/admin/_app/(erp)/purchases/$purchaseId")({
   head: adminHead("Compra"),
-  beforeLoad: ({ context }) => requireAction(context, "supply.view"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Supply.View),
   loader: async ({ params }) => ({
     result: await getPurchase({ data: { id: params.purchaseId } }),
     suppliers: await listSupplierOptions(),
@@ -260,7 +260,7 @@ function Receipts({ purchase }: { purchase: PurchaseDetail }) {
                     </Badge>
                   ) : null}
                 </p>
-                {can(auth, "supply.receive") && !receipt.reversed ? (
+                {can(auth, Action.Supply.Receive) && !receipt.reversed ? (
                   <IconButton
                     label="Estornar esta recepção"
                     icon={Undo2}

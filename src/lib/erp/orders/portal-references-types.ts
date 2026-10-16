@@ -1,8 +1,10 @@
+import type { FileSource } from "@/lib/erp/orders/attachments-types";
+
 export type PortalReferenceFile = {
   id: string;
   title: string;
   note: string | null;
-  source: "team" | "customer";
+  source: FileSource;
   mime: string;
   sizeBytes: number;
   createdAt: string;
@@ -16,7 +18,7 @@ export type PortalReferenceLink = {
   title: string;
   url: string;
   note: string | null;
-  source: "team" | "customer";
+  source: FileSource;
 };
 
 export type PortalReferences = {

@@ -51,7 +51,7 @@ import { useMediaDragMove } from "@/hooks/shared/media/use-media-drag-move";
 import { useMediaFolders } from "@/hooks/shared/media/use-media-folders";
 import { useShareTargets } from "@/hooks/shared/media/use-share-targets";
 import { useServerAction } from "@/hooks/shared/use-server-action";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { useAuth } from "@/lib/shared/auth/use-auth";
@@ -67,7 +67,7 @@ const idOf = (value: unknown) =>
 
 export const Route = createFileRoute("/admin/_app/(shared)/media/")({
   head: adminHead("Mídia"),
-  beforeLoad: ({ context }) => requireAction(context, "media.view"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Media.View),
   validateSearch: (
     search: Record<string, unknown>,
   ): { folder?: string | undefined; collect?: string | undefined } => ({
@@ -83,10 +83,10 @@ function MediaPage() {
   const auth = useAuth();
   const navigate = useNavigate({ from: Route.fullPath });
   const { folder: folderId, collect: collectId } = Route.useSearch();
-  const canShare = can(auth, "media.share");
-  const canUpdate = can(auth, "media.update");
-  const canDelete = can(auth, "media.delete");
-  const canUpload = can(auth, "media.upload");
+  const canShare = can(auth, Action.Media.Share);
+  const canUpdate = can(auth, Action.Media.Update);
+  const canDelete = can(auth, Action.Media.Delete);
+  const canUpload = can(auth, Action.Media.Upload);
 
   const library = useMediaLibrary(folderId);
   const { list, selection, searching, query, items, pageIds, allSelected } = library;

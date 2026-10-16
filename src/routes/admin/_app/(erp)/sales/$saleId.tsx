@@ -9,7 +9,7 @@ import { SaleLines } from "@/components/erp/sales/sale-lines";
 import { SaleStatusActions } from "@/components/erp/sales/sale-status-actions";
 import { SaleStatusBadge } from "@/components/erp/sales/sale-status-badge";
 import { Badge } from "@/components/shared/ui/badge";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { useAuth } from "@/lib/shared/auth/use-auth";
@@ -21,7 +21,7 @@ import { DetailRow } from "@/components/shared/admin/detail-row";
 
 export const Route = createFileRoute("/admin/_app/(erp)/sales/$saleId")({
   head: adminHead("Venda"),
-  beforeLoad: ({ context }) => requireAction(context, "sales.view"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Sales.View),
   loader: async ({ params }) => ({
     sale: await getSale({ data: { id: params.saleId } }),
     channels: await listChannels(),
@@ -138,7 +138,7 @@ function SalePage() {
               </Badge>
             ) : null}
           </p>
-          {sale.order && can(auth, "costs.manage") ? (
+          {sale.order && can(auth, Action.Costs.Manage) ? (
             <RefreshSaleCostsCard saleId={sale.id} />
           ) : null}
         </SectionCard>

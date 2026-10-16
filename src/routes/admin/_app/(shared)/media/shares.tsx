@@ -26,10 +26,11 @@ import {
 } from "@/lib/shared/media/sharing-types";
 import { ALL } from "@/lib/shared/enums";
 import { QueryKey } from "@/lib/shared/query-keys";
+import { Action } from "@/lib/shared/auth/actions";
 
 export const Route = createFileRoute("/admin/_app/(shared)/media/shares")({
   head: adminHead("Links compartilhados"),
-  beforeLoad: ({ context }) => requireAction(context, "media.share"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Media.Share),
   component: SharesPage,
 });
 

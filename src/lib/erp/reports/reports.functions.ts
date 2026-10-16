@@ -23,6 +23,8 @@ import type {
   SeriesPoint,
   TopItem,
 } from "./types";
+import { Action } from "@/lib/shared/auth/actions";
+import type { ProductRanking } from "@/lib/erp/reports/types";
 
 const num = (value: unknown) => Number(value ?? 0);
 const numOrNull = (value: unknown) =>
@@ -42,7 +44,7 @@ const REPORT_ERROR = "Não foi possível calcular o relatório.";
 
 export const getReportOptions = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ options: FilterOptions }>> => {
-    const caller = await requireActionServer("reports.view");
+    const caller = await requireActionServer(Action.Reports.View);
     if (!caller) return denied;
     const { data, error } = await caller.supabase.rpc("report_filter_options");
     if (error) return fail(error, REPORT_ERROR);
@@ -55,7 +57,7 @@ export const getReportOptions = createServerFn({ method: "GET" }).handler(
 export const searchReportProducts = createServerFn({ method: "GET" })
   .validator(productSearchSchema)
   .handler(async ({ data }): Promise<Result<{ products: { id: string; name: string }[] }>> => {
-    const caller = await requireActionServer("reports.view");
+    const caller = await requireActionServer(Action.Reports.View);
     if (!caller) return denied;
     const { data: rows, error } = await caller.supabase.rpc("report_search_products", {
       p_search: data.search ?? "",
@@ -67,7 +69,7 @@ export const searchReportProducts = createServerFn({ method: "GET" })
 export const getOverview = createServerFn({ method: "GET" })
   .validator(reportFiltersSchema)
   .handler(async ({ data }): Promise<Result<{ overview: Overview }>> => {
-    const caller = await requireActionServer("reports.view");
+    const caller = await requireActionServer(Action.Reports.View);
     if (!caller) return denied;
     const { data: overview, error } = await caller.supabase.rpc("report_overview", params(data));
     if (error) return fail(error, REPORT_ERROR);
@@ -77,7 +79,7 @@ export const getOverview = createServerFn({ method: "GET" })
 export const getSeries = createServerFn({ method: "GET" })
   .validator(seriesSchema)
   .handler(async ({ data }): Promise<Result<{ points: SeriesPoint[] }>> => {
-    const caller = await requireActionServer("reports.view");
+    const caller = await requireActionServer(Action.Reports.View);
     if (!caller) return denied;
     const { data: rows, error } = await caller.supabase.rpc("report_series", {
       ...params(data),
@@ -109,7 +111,7 @@ const topItemsPage = async (
   caller: NonNullable<Awaited<ReturnType<typeof requireActionServer>>>,
   filters: ReportFilters,
   group: Group,
-  order: "units" | "revenue",
+  order: ProductRanking,
   limit: number,
   offset: number,
 ) => {
@@ -128,7 +130,7 @@ const topItemsPage = async (
 export const getTopItems = createServerFn({ method: "GET" })
   .validator(topItemsSchema)
   .handler(async ({ data }): Promise<Result<Page<TopItem>>> => {
-    const caller = await requireActionServer("reports.view");
+    const caller = await requireActionServer(Action.Reports.View);
     if (!caller) return denied;
     const result = await topItemsPage(
       caller,
@@ -151,7 +153,7 @@ export const getTopItems = createServerFn({ method: "GET" })
 export const getChannels = createServerFn({ method: "GET" })
   .validator(channelsSchema)
   .handler(async ({ data }): Promise<Result<{ rows: ChannelRow[] }>> => {
-    const caller = await requireActionServer("reports.view");
+    const caller = await requireActionServer(Action.Reports.View);
     if (!caller) return denied;
     const { data: rows, error } = await caller.supabase.rpc("report_channels", {
       p_from: data.from,
@@ -179,7 +181,7 @@ export const getChannels = createServerFn({ method: "GET" })
 export const getFairs = createServerFn({ method: "GET" })
   .validator(fairsSchema)
   .handler(async ({ data }): Promise<Result<Page<FairRow>>> => {
-    const caller = await requireActionServer("reports.view");
+    const caller = await requireActionServer(Action.Reports.View);
     if (!caller) return denied;
     const { data: rows, error } = await caller.supabase.rpc("report_fairs", {
       p_from: data.from,
@@ -209,7 +211,7 @@ export const getFairs = createServerFn({ method: "GET" })
 export const getCashflow = createServerFn({ method: "GET" })
   .validator(cashflowSchema)
   .handler(async ({ data }): Promise<Result<{ points: CashPoint[] }>> => {
-    const caller = await requireActionServer(["reports.view", "payments.view"]);
+    const caller = await requireActionServer([Action.Reports.View, Action.Payments.View]);
     if (!caller) return denied;
     const { data: rows, error } = await caller.supabase.rpc("report_cashflow", {
       p_from: data.from,
@@ -245,7 +247,7 @@ const euros = (cents: number | null) => (cents === null ? null : (cents / 100).t
 export const exportTopItems = createServerFn({ method: "POST" })
   .validator(exportItemsSchema)
   .handler(async ({ data }): Promise<Result<{ csv: string; rows: number; truncated: boolean }>> => {
-    const caller = await requireActionServer(["reports.view", "data.export"]);
+    const caller = await requireActionServer([Action.Reports.View, Action.Data.Export]);
     if (!caller) return denied;
 
     const all: TopItem[] = [];

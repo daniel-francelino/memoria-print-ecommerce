@@ -21,7 +21,7 @@ import {
 } from "@/components/shared/ui/dialog";
 import { Label } from "@/components/shared/ui/label";
 import { useFormSubmit } from "@/hooks/shared/use-form-submit";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { centsToEurosInput, formatDate, formatMoney, parseEurosToCents } from "@/lib/shared/format";
 import { supplierItemFormSchema } from "@/lib/erp/purchases/schemas";
@@ -39,7 +39,7 @@ export function SupplierItemsSection({
 }) {
   const auth = useAuth();
   const router = useRouter();
-  const canManage = can(auth, "supply.manage");
+  const canManage = can(auth, Action.Supply.Manage);
   const [editing, setEditing] = useState<SupplierItem | "new" | null>(null);
   const [removing, setRemoving] = useState<SupplierItem | null>(null);
 

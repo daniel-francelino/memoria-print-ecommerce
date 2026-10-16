@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { Offer } from "@/lib/erp/catalog/types";
-import { Bucket, Group } from "@/lib/erp/reports/types";
+import { ProductRanking, Bucket, Group } from "@/lib/erp/reports/types";
 import { pageField, pageSizeField } from "@/lib/shared/pagination";
 
 const id = z.string().uuid();
@@ -24,14 +24,14 @@ export const groupSchema = z.nativeEnum(Group);
 
 export const topItemsSchema = reportFiltersSchema.extend({
   group: groupSchema,
-  order: z.enum(["units", "revenue"]),
+  order: z.nativeEnum(ProductRanking),
   page: pageField,
   pageSize: pageSizeField(100),
 });
 
 export const exportItemsSchema = reportFiltersSchema.extend({
   group: groupSchema,
-  order: z.enum(["units", "revenue"]),
+  order: z.nativeEnum(ProductRanking),
 });
 
 export const channelsSchema = reportFiltersSchema.omit({ channel: true });

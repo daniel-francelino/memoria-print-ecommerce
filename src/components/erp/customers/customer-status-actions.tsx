@@ -2,7 +2,7 @@ import { useRouter } from "@tanstack/react-router";
 import { Archive, ArchiveRestore, Trash2 } from "lucide-react";
 import { RecordActions } from "@/components/shared/admin/record-actions";
 import { useServerAction } from "@/hooks/shared/use-server-action";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { deleteCustomer, setCustomerStatus } from "@/lib/erp/customers/customers.functions";
 import type { Customer } from "@/lib/erp/customers/types";
@@ -12,8 +12,8 @@ export function CustomerStatusActions({ customer }: { customer: Customer }) {
   const auth = useAuth();
   const router = useRouter();
   const action = useServerAction();
-  const canUpdate = can(auth, "customers.update");
-  const canDelete = can(auth, "customers.delete");
+  const canUpdate = can(auth, Action.Customers.Update);
+  const canDelete = can(auth, Action.Customers.Delete);
   const archived = customer.status === CustomerStatus.Archived;
 
   return (

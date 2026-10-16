@@ -1,5 +1,11 @@
-import type { Offer } from "@/lib/shared/enums";
+import type { Offer, ValueOf } from "@/lib/shared/enums";
 import { LANGUAGE_LABELS, SUPPORTED_LANGUAGES, type Language } from "@/lib/shared/language";
+
+export const LayoutRegion = {
+  Header: "header",
+  Footer: "footer",
+} as const;
+export type LayoutRegion = ValueOf<typeof LayoutRegion>;
 
 export { SUPPORTED_LANGUAGES, type Language };
 
@@ -182,7 +188,7 @@ export type PublishedBlock = {
 
 export type PublishedPage = {
   id: string;
-  systemKey: "home" | "catalog" | null;
+  systemKey: SystemKey | null;
   parentId: string | null;
   slug: Translatable;
   paths: Record<Language, string>;
@@ -201,7 +207,7 @@ export type PublishedMenu = {
 
 export type PublishedLayout = {
   id: string;
-  region: "header" | "footer";
+  region: LayoutRegion;
   component: string;
   schemaVersion: number;
   name: string;
@@ -349,7 +355,11 @@ export const missingLabel = (field: string) => {
   return lang ? `${label} (${LANGUAGE_LABELS[lang as Language] ?? lang})` : label;
 };
 
-export type SystemKey = "home" | "catalog";
+export const SystemKey = {
+  Home: "home",
+  Catalog: "catalog",
+} as const;
+export type SystemKey = ValueOf<typeof SystemKey>;
 
 export type SitePage = {
   id: string;
@@ -402,7 +412,7 @@ export type SiteMenu = {
 
 export type SiteLayout = {
   id: string;
-  region: "header" | "footer";
+  region: LayoutRegion;
   component: string;
   schemaVersion: number;
   name: string;

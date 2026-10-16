@@ -16,6 +16,7 @@ import {
 } from "./chat-types";
 import type { RpcName } from "@/lib/shared/supabase/types";
 import { logError } from "@/lib/shared/logger";
+import { Action } from "@/lib/shared/auth/actions";
 
 const id = z.string().uuid();
 const body = z.string().trim().min(1, "Escreva uma mensagem.").max(CHAT_MAX_LENGTH);
@@ -26,7 +27,7 @@ const listSchema = z.object({ orderId: id, after: z.number().int().min(0).option
 export const listOrderChat = createServerFn({ method: "POST" })
   .validator(listSchema)
   .handler(async ({ data }): Promise<Result<{ chat: OrderChat }>> => {
-    const caller = await requireActionServer("orders.chat");
+    const caller = await requireActionServer(Action.Orders.Chat);
     if (!caller) return denied;
 
     let query = caller.supabase
@@ -102,7 +103,7 @@ const sendSchema = z.object({
 export const sendOrderChatMessage = createServerFn({ method: "POST" })
   .validator(sendSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("orders.chat");
+    const caller = await requireActionServer(Action.Orders.Chat);
     if (!caller) return denied;
 
     const { error } = await caller.supabase.rpc("chat_team_send", {
@@ -117,7 +118,7 @@ export const sendOrderChatMessage = createServerFn({ method: "POST" })
 export const deleteOrderChatMessage = createServerFn({ method: "POST" })
   .validator(z.object({ id }))
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("orders.chat");
+    const caller = await requireActionServer(Action.Orders.Chat);
     if (!caller) return denied;
 
     const { error } = await caller.supabase.rpc("chat_team_delete", { p_id: data.id });
@@ -128,7 +129,7 @@ export const deleteOrderChatMessage = createServerFn({ method: "POST" })
 export const markOrderChatRead = createServerFn({ method: "POST" })
   .validator(z.object({ orderId: id }))
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("orders.chat");
+    const caller = await requireActionServer(Action.Orders.Chat);
     if (!caller) return denied;
 
     const { error } = await caller.supabase.rpc("chat_team_mark_read", {
@@ -149,7 +150,7 @@ const stateSchema = z.object({
 export const setOrderChatState = createServerFn({ method: "POST" })
   .validator(stateSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("orders.chat");
+    const caller = await requireActionServer(Action.Orders.Chat);
     if (!caller) return denied;
 
     const { error } = await caller.supabase.rpc("chat_set_state", {
@@ -218,7 +219,7 @@ export const markPortalChatRead = createServerFn({ method: "POST" })
 
 export const listChatExtras = createServerFn({ method: "POST" }).handler(
   async (): Promise<Result<{ templates: ChatTemplate[]; serviceHours: string }>> => {
-    const caller = await requireActionServer("orders.chat");
+    const caller = await requireActionServer(Action.Orders.Chat);
     if (!caller) return denied;
 
     const [templates, config] = await Promise.all([
@@ -252,7 +253,7 @@ const templateSchema = z.object({
 export const saveChatTemplate = createServerFn({ method: "POST" })
   .validator(templateSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("orders.chat");
+    const caller = await requireActionServer(Action.Orders.Chat);
     if (!caller) return denied;
 
     const { error } = await caller.supabase.rpc("save_order_chat_template", {
@@ -267,7 +268,7 @@ export const saveChatTemplate = createServerFn({ method: "POST" })
 export const deleteChatTemplate = createServerFn({ method: "POST" })
   .validator(z.object({ id }))
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("orders.chat");
+    const caller = await requireActionServer(Action.Orders.Chat);
     if (!caller) return denied;
 
     const { error } = await caller.supabase.rpc("delete_order_chat_template", { p_id: data.id });
@@ -286,7 +287,7 @@ export const setChatServiceHours = createServerFn({ method: "POST" })
     }),
   )
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("orders.chat");
+    const caller = await requireActionServer(Action.Orders.Chat);
     if (!caller) return denied;
 
     const { error } = await caller.supabase.rpc("set_order_chat_hours", { p_text: data.text });
@@ -297,7 +298,7 @@ export const setChatServiceHours = createServerFn({ method: "POST" })
 export const getOrderContact = createServerFn({ method: "POST" })
   .validator(z.object({ orderId: id }))
   .handler(async ({ data }): Promise<Result<{ contact: OrderContact }>> => {
-    const caller = await requireActionServer("orders.chat");
+    const caller = await requireActionServer(Action.Orders.Chat);
     if (!caller) return denied;
 
     const { data: row } = await caller.supabase

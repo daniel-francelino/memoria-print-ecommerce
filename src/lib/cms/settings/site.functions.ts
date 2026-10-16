@@ -26,6 +26,7 @@ import {
   type SiteRelease,
   type SiteSettingsRecords,
 } from "@/lib/shared/content/types";
+import { Action } from "@/lib/shared/auth/actions";
 
 const num = (value: unknown) => Number(value ?? 0);
 
@@ -139,7 +140,7 @@ const settingsValues = (records: SiteSettingsRecords) =>
 
 export const getSiteOverview = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ overview: SiteOverview }>> => {
-    const caller = await requireActionServer("site.view");
+    const caller = await requireActionServer(Action.Site.View);
     if (!caller) return denied;
 
     const [overview, settings, showcase, structure, media, schedule, onSite] = await Promise.all([
@@ -200,7 +201,7 @@ export const getSiteOverview = createServerFn({ method: "GET" }).handler(
 
 export const getSiteSettings = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ settings: SiteSettingsRecords }>> => {
-    const caller = await requireActionServer("site.view");
+    const caller = await requireActionServer(Action.Site.View);
     if (!caller) return denied;
 
     const result = await loadSettings(caller);
@@ -215,7 +216,7 @@ export const getSiteSettings = createServerFn({ method: "GET" }).handler(
 export const saveSiteSetting = createServerFn({ method: "POST" })
   .validator(saveSettingSchema)
   .handler(async ({ data }): Promise<Result<{ version: number }>> => {
-    const caller = await requireActionServer("site.settings");
+    const caller = await requireActionServer(Action.Site.Settings);
     if (!caller) return denied;
 
     const { data: version, error } = await caller.supabase.rpc("site_save_setting", {
@@ -230,7 +231,7 @@ export const saveSiteSetting = createServerFn({ method: "POST" })
 export const publishSite = createServerFn({ method: "POST" })
   .validator(publishSchema)
   .handler(async ({ data }): Promise<Result<{ number: number }>> => {
-    const caller = await requireActionServer("site.publish");
+    const caller = await requireActionServer(Action.Site.Publish);
     if (!caller) return denied;
 
     const [settings, showcase, structure, media, onSite] = await Promise.all([
@@ -269,7 +270,7 @@ export const publishSite = createServerFn({ method: "POST" })
 export const cancelScheduledRelease = createServerFn({ method: "POST" })
   .validator(cancelScheduleSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("site.publish");
+    const caller = await requireActionServer(Action.Site.Publish);
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("site_cancel_schedule", {
       p_release: data.releaseId,
@@ -282,7 +283,7 @@ export const listSiteReleases = createServerFn({ method: "GET" })
   .validator(listReleasesSchema)
   .handler(
     async ({ data }): Promise<Result<Page<SiteRelease> & { scheduledId: string | null }>> => {
-      const caller = await requireActionServer("site.view");
+      const caller = await requireActionServer(Action.Site.View);
       if (!caller) return denied;
 
       const [from] = rangeOf(data.page, data.pageSize);
@@ -324,7 +325,7 @@ export const listSiteReleases = createServerFn({ method: "GET" })
 export const revertSiteRelease = createServerFn({ method: "POST" })
   .validator(revertSchema)
   .handler(async ({ data }): Promise<Result<{ number: number }>> => {
-    const caller = await requireActionServer("site.publish");
+    const caller = await requireActionServer(Action.Site.Publish);
     if (!caller) return denied;
 
     const copied = await ensureSiteMedia(caller, data.releaseId);
@@ -340,7 +341,7 @@ export const revertSiteRelease = createServerFn({ method: "POST" })
 
 export const getLiveIds = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ live: LiveIds | null }>> => {
-    const caller = await requireActionServer("site.view");
+    const caller = await requireActionServer(Action.Site.View);
     if (!caller) return denied;
 
     const { data, error } = await caller.supabase.rpc("site_live_ids");
@@ -356,7 +357,7 @@ export const getLiveIds = createServerFn({ method: "GET" }).handler(
 
 export const getPendingSiteChanges = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ pending: number; neverPublished: boolean }>> => {
-    const caller = await requireActionServer("site.view");
+    const caller = await requireActionServer(Action.Site.View);
     if (!caller) return denied;
 
     const { data, error } = await caller.supabase.rpc("site_overview");
@@ -372,7 +373,7 @@ export const getPendingSiteChanges = createServerFn({ method: "GET" }).handler(
 
 export const getStructureIssues = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ issues: SiteIssue[] }>> => {
-    const caller = await requireActionServer("site.view");
+    const caller = await requireActionServer(Action.Site.View);
     if (!caller) return denied;
     const [settings, structure, onSite] = await Promise.all([
       loadSettings(caller),

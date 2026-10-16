@@ -5,7 +5,7 @@ import { SelectField, TextField } from "@/components/shared/admin/form-fields";
 import { Button } from "@/components/shared/ui/button";
 import { Checkbox } from "@/components/shared/ui/checkbox";
 import { DatePickerField } from "@/components/shared/ui/date-picker-field";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { addFairTask, deleteFairTask, setFairTaskDone } from "@/lib/erp/fairs/fairs.functions";
 import type { FairDetail } from "@/lib/erp/fairs/types";
@@ -23,7 +23,8 @@ export function FairTasks({
 }) {
   const auth = useAuth();
   const { busy, run } = useRun();
-  const canEdit = can(auth, "fairs.update") && !["cancelled", "rejected"].includes(fair.status);
+  const canEdit =
+    can(auth, Action.Fairs.Update) && !["cancelled", "rejected"].includes(fair.status);
   const [title, setTitle] = useState("");
   const [assignee, setAssignee] = useState("none");
   const [due, setDue] = useState("");

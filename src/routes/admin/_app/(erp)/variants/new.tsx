@@ -9,11 +9,12 @@ import { adminHead } from "@/lib/shared/auth/head";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { variantMoneyAccess } from "@/lib/erp/catalog/variant-permissions";
 import { listProductsForVariants } from "@/lib/erp/catalog/variants.functions";
+import { Action } from "@/lib/shared/auth/actions";
 
 export const Route = createFileRoute("/admin/_app/(erp)/variants/new")({
   head: adminHead("Nova variação"),
   validateSearch: z.object({ productId: z.string().uuid().optional().catch(undefined) }),
-  beforeLoad: ({ context }) => requireAction(context, "variants.create"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Variants.Create),
   loader: () => listProductsForVariants(),
   pendingComponent: () => <PageSkeleton rows={3} />,
   component: NewVariantPage,

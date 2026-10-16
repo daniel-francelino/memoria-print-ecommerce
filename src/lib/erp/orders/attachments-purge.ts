@@ -1,6 +1,7 @@
 import type { Caller } from "@/lib/shared/auth/server-guards";
 import { mediaServerStorage } from "@/lib/shared/storage/server";
 import { logError } from "@/lib/shared/logger";
+import { OrderStatus } from "@/lib/erp/orders/types";
 
 export const purgeOrderFiles = async (caller: Caller, orderId: string): Promise<boolean> => {
   try {
@@ -9,7 +10,7 @@ export const purgeOrderFiles = async (caller: Caller, orderId: string): Promise<
       .select("status")
       .eq("id", orderId)
       .maybeSingle();
-    if (order?.["status"] !== "cancelled") return true;
+    if (order?.["status"] !== OrderStatus.Cancelled) return true;
 
     const [files, sessions] = await Promise.all([
       caller.supabase

@@ -1,4 +1,4 @@
-import type { Offer } from "@/lib/erp/catalog/types";
+import type { Offer, Supply } from "@/lib/erp/catalog/types";
 import { centsToEurosInput, parseEurosToCents } from "@/lib/shared/format";
 import type { OrderDetail, VariantChoice } from "@/lib/erp/orders/types";
 
@@ -7,7 +7,7 @@ export type EditorLine = {
   variantId: string;
   sku: string;
   title: string;
-  supply: "stock" | "made_to_order";
+  supply: Supply;
   offer: Offer;
   available: number | null;
   referenceCents: number;

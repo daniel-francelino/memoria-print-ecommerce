@@ -35,7 +35,7 @@ import {
 import { useFormSubmit } from "@/hooks/shared/use-form-submit";
 import { SHARE_TARGETS_KEY, useShareTargets } from "@/hooks/shared/media/use-share-targets";
 import { useUnsavedChanges } from "@/hooks/shared/use-unsaved-changes";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { useAuth } from "@/lib/shared/auth/use-auth";
@@ -63,7 +63,7 @@ import { SectionCard } from "@/components/shared/admin/section-card";
 
 export const Route = createFileRoute("/admin/_app/(shared)/media/$assetId")({
   head: adminHead("Arquivo"),
-  beforeLoad: ({ context }) => requireAction(context, "media.view"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Media.View),
   loader: ({ params }) => getMedia({ data: { id: params.assetId } }),
   pendingComponent: () => <PageSkeleton />,
   component: MediaDetailPage,
@@ -116,7 +116,7 @@ function MediaDetailPage() {
               </Badge>
             )}
             {shared ? <SharedBadge expiresAt={shared.expiresAt} /> : null}
-            {can(auth, "media.share") && item.status === MediaStatus.Active ? (
+            {can(auth, Action.Media.Share) && item.status === MediaStatus.Active ? (
               <Button
                 variant="outline"
                 size="sm"
@@ -223,7 +223,7 @@ function MetadataForm({ item }: { item: MediaDetail["item"] }) {
   const auth = useAuth();
   const router = useRouter();
   const form = useFormSubmit();
-  const canUpdate = can(auth, "media.update");
+  const canUpdate = can(auth, Action.Media.Update);
   const [title, setTitle] = useState(item.title);
   const [tags, setTags] = useState(item.tags.join(", "));
 
@@ -362,7 +362,7 @@ function StatusPanel({ item, used }: { item: MediaDetail["item"]; used: boolean 
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState<"archive" | "delete" | null>(null);
 
-  if (!can(auth, "media.delete")) return null;
+  if (!can(auth, Action.Media.Delete)) return null;
   const archived = item.status === MediaStatus.Archived;
 
   async function toggleArchive() {

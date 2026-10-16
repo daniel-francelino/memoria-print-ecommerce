@@ -19,10 +19,11 @@ import { listOrderCosts, listSaleMargins } from "@/lib/erp/costs/costs.functions
 import type { OrderCostSummary, SaleMarginRow } from "@/lib/erp/costs/types";
 import { listTableProps, rowActionsFor } from "@/lib/shared/list-table";
 import { QueryKey } from "@/lib/shared/query-keys";
+import { Action } from "@/lib/shared/auth/actions";
 
 export const Route = createFileRoute("/admin/_app/(erp)/costs/")({
   head: adminHead("Custos"),
-  beforeLoad: ({ context }) => requireAction(context, "costs.view"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Costs.View),
   component: CostsPage,
 });
 

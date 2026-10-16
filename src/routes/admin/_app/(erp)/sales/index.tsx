@@ -21,7 +21,7 @@ import {
 } from "@/components/erp/sales/sale-columns";
 import { DateRangePicker } from "@/components/shared/ui/date-range-picker";
 import { useListState } from "@/hooks/shared/use-list-state";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { useAuth } from "@/lib/shared/auth/use-auth";
@@ -33,7 +33,7 @@ import { QueryKey } from "@/lib/shared/query-keys";
 
 export const Route = createFileRoute("/admin/_app/(erp)/sales/")({
   head: adminHead("Vendas"),
-  beforeLoad: ({ context }) => requireAction(context, "sales.view"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Sales.View),
   loader: () => listChannels(),
   component: SalesPage,
 });
@@ -73,7 +73,7 @@ function SalesPage() {
 
   const [returning, setReturning] = useState<SaleRef | null>(null);
   const [voiding, setVoiding] = useState<SaleRef | null>(null);
-  const canVoid = can(auth, "sales.void");
+  const canVoid = can(auth, Action.Sales.Void);
   const refresh = () => queryClient.invalidateQueries({ queryKey: [QueryKey.Sales] });
   const baseActions = rowActionsFor<SaleListItem>({
     onEdit: (sale) =>
@@ -113,7 +113,7 @@ function SalesPage() {
         actions={
           <ListHeaderActions
             createLabel="Nova venda"
-            canCreate={can(auth, "sales.create")}
+            canCreate={can(auth, Action.Sales.Create)}
             onCreate={() => void router.navigate({ to: "/admin/sales/new" })}
             canDelete={false}
             selectedCount={0}

@@ -35,10 +35,12 @@ import { SectionCard } from "@/components/shared/admin/section-card";
 import { DetailRow } from "@/components/shared/admin/detail-row";
 import { FormDialog } from "@/components/shared/admin/form-dialog";
 import { QueryKey } from "@/lib/shared/query-keys";
+import { Action } from "@/lib/shared/auth/actions";
+import { posDraftKey } from "@/lib/shared/stored-keys";
 
 export const Route = createFileRoute("/admin/_app/(pdv)/pos/cash")({
   head: adminHead("Caixa"),
-  beforeLoad: ({ context }) => requireAction(context, "pos.use"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Pos.Use),
   loader: async () => {
     const sessions = await listPosSessions();
     if (!sessions.ok || !sessions.mine) throw redirect({ to: "/admin/pos" });
@@ -116,7 +118,7 @@ function CashPage() {
   const [pendingSale] = useState(() => {
     return (
       readStored(
-        `memoria.pos.${session.id}.draft`,
+        posDraftKey(session.id),
         z.object({ pending: z.boolean().optional() }).passthrough(),
         {},
       ).pending === true

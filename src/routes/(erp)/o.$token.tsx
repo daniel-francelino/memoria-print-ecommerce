@@ -20,6 +20,7 @@ import { whatsappUrl } from "@/lib/shared/contact";
 import { formatDate, formatMoney } from "@/lib/shared/format";
 import { openOrderPortal } from "@/lib/erp/orders/portal.functions";
 import {
+  PortalStep,
   phaseOfStep,
   portalPhases,
   portalStepOrder,
@@ -208,7 +209,7 @@ function OrderContent({ order, token }: { order: PortalOrder; token: string }) {
                       <span
                         aria-hidden="true"
                         className={`mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full ${
-                          line.step === "delivered"
+                          line.step === PortalStep.Delivered
                             ? "bg-cacto text-areia-clara"
                             : "bg-muted text-muted-foreground"
                         }`}
@@ -222,7 +223,7 @@ function OrderContent({ order, token }: { order: PortalOrder; token: string }) {
                       </p>
                       {!cancelled && !draft ? (
                         <p className="text-xs text-muted-foreground">
-                          {line.step === "delivering" && pickup
+                          {line.step === PortalStep.Delivering && pickup
                             ? "Pronto para retirar."
                             : portalStepText[line.step]}
                         </p>

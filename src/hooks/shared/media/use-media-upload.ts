@@ -14,13 +14,13 @@ import {
   createUploadSessions,
 } from "@/lib/shared/media/media.functions";
 import { makeDerivative } from "@/lib/shared/media/resize";
-import type { UploadOutcome, UploadTicket } from "@/lib/shared/media/types";
+import type { UploadOutcome, UploadTicket, UploadStatus } from "@/lib/shared/media/types";
 import { mediaBrowserStorage } from "@/lib/shared/storage";
 
 export type UploadItem = {
   id: number;
   file: File;
-  status: "queued" | "uploading" | "done" | "failed";
+  status: UploadStatus;
   error: string | null;
   outcome: UploadOutcome | null;
 };

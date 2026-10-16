@@ -21,7 +21,7 @@ import {
   type PurchaseRef,
 } from "@/components/erp/purchases/purchase-list-dialogs";
 import { useListState } from "@/hooks/shared/use-list-state";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { useAuth } from "@/lib/shared/auth/use-auth";
@@ -41,7 +41,7 @@ import { QueryKey } from "@/lib/shared/query-keys";
 
 export const Route = createFileRoute("/admin/_app/(erp)/purchases/")({
   head: adminHead("Compras"),
-  beforeLoad: ({ context }) => requireAction(context, "supply.view"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Supply.View),
   loader: () => listSuppliers({ data: { page: 1, pageSize: 50, status: ALL } }),
   validateSearch: (search: Record<string, unknown>): { focus?: PurchaseFocus | undefined } => {
     const parsed = purchaseFocusSchema.safeParse(search["focus"]);
@@ -90,8 +90,8 @@ function PurchasesPage() {
   const [ordering, setOrdering] = useState<PurchaseRef | null>(null);
   const [receiving, setReceiving] = useState<PurchaseRef | null>(null);
   const [cancelling, setCancelling] = useState<PurchaseRef | null>(null);
-  const canManage = can(auth, "supply.manage");
-  const canReceive = can(auth, "supply.receive");
+  const canManage = can(auth, Action.Supply.Manage);
+  const canReceive = can(auth, Action.Supply.Receive);
   const refresh = () => queryClient.invalidateQueries({ queryKey: [QueryKey.Purchases] });
   const baseActions = rowActionsFor<PurchaseListItem>({
     onEdit: (purchase) =>
@@ -147,7 +147,7 @@ function PurchasesPage() {
         actions={
           <ListHeaderActions
             createLabel="Nova compra"
-            canCreate={can(auth, "supply.manage")}
+            canCreate={can(auth, Action.Supply.Manage)}
             onCreate={() => void router.navigate({ to: "/admin/purchases/new" })}
             canDelete={false}
             selectedCount={0}

@@ -3,7 +3,7 @@ import { Check, CircleOff, ShoppingCart, Trash2 } from "lucide-react";
 import { RecordActions } from "@/components/shared/admin/record-actions";
 import { stockDeleteBlock } from "@/components/erp/stock/stock-columns";
 import { useServerAction } from "@/hooks/shared/use-server-action";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { setBuyFlag } from "@/lib/erp/purchases/purchases.functions";
 import { deleteStockItem, setStockItemStatus } from "@/lib/erp/stock/stock.functions";
@@ -19,10 +19,10 @@ export function StockItemActions({
   const auth = useAuth();
   const router = useRouter();
   const action = useServerAction();
-  const canManage = can(auth, "stock.manage_items");
+  const canManage = can(auth, Action.Stock.ManageItems);
   const inactive = item.status === StockStatus.Inactive;
   const canFlag =
-    (can(auth, "supply.manage") || can(auth, "stock.adjust")) &&
+    (can(auth, Action.Supply.Manage) || can(auth, Action.Stock.Adjust)) &&
     item.kind !== StockKind.FinishedProduct &&
     !inactive;
   const flagged = item.buyFlaggedAt !== null;

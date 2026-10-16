@@ -2,7 +2,7 @@
 
 Estado em 15 de outubro de 2026. Pergunta: onde o código escreve o mesmo texto à mão (nomes de RPC, chaves de permissão, estados, chaves de cache…) quando deveria haver uma constante ou um enum que a máquina verifique e o editor complete?
 
-Método: contagem por pesquisa no código (`grep`) em `src/` e `supabase/migrations/`. Os números são aproximados, serve para ordenar as prioridades. **Nada foi alterado**: este documento só propõe.
+Método: contagem por pesquisa no código (`grep`) em `src/` e `supabase/migrations/`. Os números são aproximados, serve para ordenar as prioridades. Implementado em 16 de outubro de 2026 (ver a secção 12).
 
 O projeto já tem o padrão certo para estados: `const Offer = { Authorial: "authorial", … } as const` com `type Offer = ValueOf<typeof Offer>` (`lib/shared/enums.ts`). O problema não é falta de padrão, é ele não ser usado em todo o lado.
 
@@ -115,8 +115,20 @@ Regras para o `eslint.config.js`, a ligar depois de cada troca (como a lista de 
 
 ## Critério de conclusão
 
-- [ ] `npm run check:consistency` (permissões, erros, notificações, `CHECK`) passa e corre no `pre-push`
-- [ ] Nenhum `queryKey` com texto solto
-- [ ] Nenhuma comparação com estado em texto; nenhuma união repetida sem constante
-- [ ] Nenhum `z.enum([...])` com literais onde exista constante
-- [ ] Regras do ESLint ligadas e sem lista de exceção
+- [x] `npm run check:consistency` (permissões, erros, notificações, `CHECK`) passa e corre no `pre-push`
+- [x] Nenhum `queryKey` com texto solto
+- [x] Nenhuma comparação com estado em texto; nenhuma união repetida sem constante
+- [x] Nenhum `z.enum([...])` com literais onde exista constante (restam 27 pedidos de uso único, em lista de exceção)
+- [x] Regras do ESLint ligadas (a exceção só existe para os `z.enum` de uso único)
+
+## 12. O que foi feito
+
+- **Script de consistência** (`scripts/check-consistency.mjs`, `npm run check:consistency`, no `pre-push`): compara as chaves de permissão (TS, `insert into actions`, todos os `has_action('…')`), os códigos de erro (`raise exception` contra `messages`), os tipos de notificação (SQL contra `NotificationKind`) e, com o Supabase local a correr, as listas `CHECK` de 17 colunas contra as constantes do TS. Encontrou 6 códigos de erro sem mensagem (`unknown_notification_kind`, `unknown_focus`, `not_authenticated`, `calendar_invalid`, `calendar_not_found`, `art_code_locked`), que ganharam texto. Sem o banco local, as listas `CHECK` não são comparadas (aviso na saída).
+- **Permissões:** `Action.Orders.Update` em vez de `"orders.update"`, com `ActionKey` e `ACTION_KEYS` derivados do mesmo objeto. 719 literais trocados.
+- **Chaves do `react-query`:** `QueryKey.Orders` (103 prefixos, `lib/shared/query-keys.ts`) em 96 ficheiros, em vez das fábricas por módulo propostas na secção 2: o risco real era o prefixo com erro de digitação, e a constante resolve-o com uma troca mecânica. As fábricas completas (`orderKeys.list(filtros)`) ficam como evolução.
+- **Estados e uniões:** 20 comparações trocadas pelo enum; `Supply` no lugar das 8 cópias de `"stock" | "made_to_order"`; novas constantes `LayoutRegion`, `FileSource`, `CalendarVisibility`, `QuoteDecision`, `UploadStatus`, `ImageRole`, `SupplierItemKind`, `AttachmentPurpose`, `AttributeTarget`, `UploadSessionStatus`; `SystemKey` deixou de estar declarado duas vezes. `z.nativeEnum` onde há constante.
+- **Notificações e erros:** `NotificationKind` (19 tipos) e 6 mensagens novas.
+- **Armazenamento do navegador:** `StoredKey` (`lib/shared/stored-keys.ts`) e `readStoredText`/`writeStoredText`; nenhum acesso direto a `localStorage` fora de `stored.ts`. A chave do rascunho do PDV estava escrita à mão em dois sítios (`use-pos-draft` e `cash.tsx`): passou a `posDraftKey`.
+- **ESLint** (`local/no-magic-strings`, `local/no-literal-zod-enum`): proíbe o texto de uma permissão, comparar com estados em texto, `queryKey` com texto na primeira posição, `localStorage`/`sessionStorage` direto e `z.enum` com lista de textos.
+- **Não feito, por decisão:** nomes de RPC (secção 6: os tipos gerados já recusam um nome errado) e `pathOf` (secção 8: os `to` já são verificados pelo roteador e não há `href` de texto interno que o justifique).
+- **Efeito colateral:** uma regra do ESLint que ficou por registar (`local/no-empty-jsx`) foi ligada.

@@ -4,6 +4,7 @@ import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import { invalid, denied, type Result } from "@/lib/shared/server-utils";
 import { PostalKind, postalDigits, postalKindOf, type PostalAddress } from "./postal-code";
 import { logError } from "@/lib/shared/logger";
+import { Action } from "@/lib/shared/auth/actions";
 
 const lookupSchema = z.object({ postalCode: z.string().trim().max(12) });
 
@@ -53,7 +54,7 @@ async function lookupPortugal(digits: string): Promise<PostalAddress | null> {
 export const lookupPostalCode = createServerFn({ method: "GET" })
   .validator(lookupSchema)
   .handler(async ({ data }): Promise<Result<{ address: PostalAddress }>> => {
-    const caller = await requireActionServer(["customers.create", "customers.update"]);
+    const caller = await requireActionServer([Action.Customers.Create, Action.Customers.Update]);
     if (!caller) return denied;
 
     const kind = postalKindOf(data.postalCode);

@@ -20,12 +20,13 @@ import { listPosSessionHistory, reopenPosSession } from "@/lib/pdv/sell/pos.func
 import { sessionCode, type PosSession, PosSessionStatus } from "@/lib/pdv/sell/types";
 import { FormDialog } from "@/components/shared/admin/form-dialog";
 import { QueryKey } from "@/lib/shared/query-keys";
+import { Action } from "@/lib/shared/auth/actions";
 
 const PAGE_SIZE = 20;
 
 export const Route = createFileRoute("/admin/_app/(pdv)/pos/sessions")({
   head: adminHead("Sessões de caixa"),
-  beforeLoad: ({ context }) => requireAction(context, "pos.manage_sessions"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Pos.ManageSessions),
   pendingMs: 150,
   pendingComponent: PosPageSkeleton,
   component: SessionsPage,

@@ -17,7 +17,7 @@ import {
 import { Input } from "@/components/shared/ui/input";
 import { Label } from "@/components/shared/ui/label";
 import { Textarea } from "@/components/shared/ui/textarea";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { returnSchema, voidSaleSchema } from "@/lib/erp/sales/schemas";
 import { getSale, registerSaleReturn, voidSale } from "@/lib/erp/sales/sales.functions";
@@ -114,7 +114,7 @@ function ReturnForm({
             onChange={(event) => setReason(event.target.value)}
           />
         </div>
-        {can(auth, "stock.adjust") ? (
+        {can(auth, Action.Stock.Adjust) ? (
           <label className="flex items-center gap-2 text-sm text-foreground">
             <Checkbox
               checked={restock}

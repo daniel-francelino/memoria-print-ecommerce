@@ -14,7 +14,8 @@ import {
 } from "@/lib/shared/media/schemas";
 import { saveGalleryRows } from "@/lib/erp/catalog/catalog-writes";
 import { signUrls } from "@/lib/shared/media/signing";
-import type { GalleryImage, SingleImage } from "@/lib/shared/media/types";
+import type { GalleryImage, SingleImage, ImageRole } from "@/lib/shared/media/types";
+import { Action } from "@/lib/shared/auth/actions";
 
 type RawVersion = {
   id: string;
@@ -51,7 +52,7 @@ const display = (version: RawVersion, urls: Map<string, string>) =>
 export const getProductGallery = createServerFn({ method: "GET" })
   .validator(productIdSchema)
   .handler(async ({ data }): Promise<Result<{ images: GalleryImage[] }>> => {
-    const caller = await requireActionServer("products.view");
+    const caller = await requireActionServer(Action.Products.View);
     if (!caller) return denied;
 
     const { data: rows, error } = await caller.supabase
@@ -79,7 +80,7 @@ export const getProductGallery = createServerFn({ method: "GET" })
             versionId: version.id,
             assetId: version.asset_id,
             title: one(version.media_assets)?.title ?? "",
-            role: row.role as "primary" | "gallery",
+            role: row.role as ImageRole,
             alt: row.alt_text ?? "",
             caption: row.caption ?? "",
             width: version.width,
@@ -95,7 +96,7 @@ export const getProductGallery = createServerFn({ method: "GET" })
 export const saveProductGallery = createServerFn({ method: "POST" })
   .validator(saveGallerySchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("products.update");
+    const caller = await requireActionServer(Action.Products.Update);
     if (!caller) return denied;
     return saveGalleryRows(caller, data.productId, data.items);
   });
@@ -103,7 +104,7 @@ export const saveProductGallery = createServerFn({ method: "POST" })
 export const getProductThumbs = createServerFn({ method: "GET" })
   .validator(productIdsSchema)
   .handler(async ({ data }): Promise<Result<{ thumbs: Record<string, string> }>> => {
-    const caller = await requireActionServer("products.view");
+    const caller = await requireActionServer(Action.Products.View);
     if (!caller) return denied;
     if (data.productIds.length === 0) return { ok: true, thumbs: {} };
 
@@ -134,7 +135,7 @@ export const getProductThumbs = createServerFn({ method: "GET" })
 export const getCollectionCover = createServerFn({ method: "GET" })
   .validator(collectionIdSchema)
   .handler(async ({ data }): Promise<Result<{ cover: SingleImage | null }>> => {
-    const caller = await requireActionServer(["collections.view", "products.view"]);
+    const caller = await requireActionServer([Action.Collections.View, Action.Products.View]);
     if (!caller) return denied;
 
     const { data: row, error } = await caller.supabase
@@ -164,7 +165,7 @@ export const getCollectionCover = createServerFn({ method: "GET" })
 export const saveCollectionCover = createServerFn({ method: "POST" })
   .validator(saveCoverSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("collections.update");
+    const caller = await requireActionServer(Action.Collections.Update);
     if (!caller) return denied;
 
     const { error } = await caller.supabase.rpc("set_collection_cover", {
@@ -179,7 +180,7 @@ export const saveCollectionCover = createServerFn({ method: "POST" })
 export const getCollectionThumbs = createServerFn({ method: "GET" })
   .validator(collectionIdsSchema)
   .handler(async ({ data }): Promise<Result<{ thumbs: Record<string, string> }>> => {
-    const caller = await requireActionServer(["collections.view", "products.view"]);
+    const caller = await requireActionServer([Action.Collections.View, Action.Products.View]);
     if (!caller) return denied;
     if (data.collectionIds.length === 0) return { ok: true, thumbs: {} };
 
@@ -212,7 +213,7 @@ export const getVariantImage = createServerFn({ method: "GET" })
     async ({
       data,
     }): Promise<Result<{ image: SingleImage | null; fallback: SingleImage | null }>> => {
-      const caller = await requireActionServer("variants.view");
+      const caller = await requireActionServer(Action.Variants.View);
       if (!caller) return denied;
 
       const { data: own, error } = await caller.supabase
@@ -269,7 +270,7 @@ export const getVariantImage = createServerFn({ method: "GET" })
 export const saveVariantImage = createServerFn({ method: "POST" })
   .validator(saveVariantImageSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("variants.update");
+    const caller = await requireActionServer(Action.Variants.Update);
     if (!caller) return denied;
 
     const { error } = await caller.supabase.rpc("set_variant_image", {
@@ -284,7 +285,7 @@ export const saveVariantImage = createServerFn({ method: "POST" })
 export const getVariantThumbs = createServerFn({ method: "GET" })
   .validator(variantIdsSchema)
   .handler(async ({ data }): Promise<Result<{ thumbs: Record<string, string> }>> => {
-    const caller = await requireActionServer("variants.view");
+    const caller = await requireActionServer(Action.Variants.View);
     if (!caller) return denied;
     if (data.variantIds.length === 0) return { ok: true, thumbs: {} };
 

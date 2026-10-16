@@ -17,7 +17,7 @@ import { Button } from "@/components/shared/ui/button";
 import { Label } from "@/components/shared/ui/label";
 import { Switch } from "@/components/shared/ui/switch";
 import { useFormSubmit } from "@/hooks/shared/use-form-submit";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { formatDate } from "@/lib/shared/format";
@@ -29,12 +29,13 @@ import { SectionCard } from "@/components/shared/admin/section-card";
 import { FormDialog } from "@/components/shared/admin/form-dialog";
 import { useSiteState } from "@/hooks/cms/publishing/use-site-state";
 import { QueryKey } from "@/lib/shared/query-keys";
+import { FairStatus } from "@/lib/erp/fairs/types";
 
 export const Route = createFileRoute("/admin/_app/(cms)/site/fairs")({
   head: adminHead("Próximas feiras no site"),
   beforeLoad: ({ context }) => {
-    requireAction(context, "site.view");
-    requireAction(context, "fairs.view");
+    requireAction(context, Action.Site.View);
+    requireAction(context, Action.Fairs.View);
   },
   component: FairsPage,
 });
@@ -58,13 +59,13 @@ const datesOf = (fair: SiteFairListing) =>
 const offSiteReason = (fair: SiteFairListing) => {
   if (fair.eligible) return null;
   if (!fair.startsOn) return "Sem data de início na agenda.";
-  if (fair.status !== "confirmed") return "Só edições confirmadas vão para o site.";
+  if (fair.status !== FairStatus.Confirmed) return "Só edições confirmadas vão para o site.";
   return "A edição já terminou: sai na próxima publicação.";
 };
 
 function FairsPage() {
   const { auth } = Route.useRouteContext();
-  const canEdit = can(auth, "site.edit");
+  const canEdit = can(auth, Action.Site.Edit);
   const [editing, setEditing] = useState<SiteFairListing | null>(null);
   const fairs = useQuery({ queryKey: [QueryKey.SiteFairs], queryFn: () => listSiteFairs() });
   const settings = useQuery({

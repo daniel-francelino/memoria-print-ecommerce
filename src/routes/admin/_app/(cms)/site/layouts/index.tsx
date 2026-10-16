@@ -11,7 +11,7 @@ import { LoaderError } from "@/components/cms/common/loader-error";
 import { PublishButton } from "@/components/cms/publishing/publish-dialog";
 import { Button } from "@/components/shared/ui/button";
 import { useServerAction } from "@/hooks/shared/use-server-action";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { componentDef, layoutComponents } from "@/lib/shared/content/blocks";
@@ -21,13 +21,13 @@ import {
   listSiteLayouts,
   setDefaultSiteLayout,
 } from "@/lib/cms/layouts/layouts.functions";
-import type { SiteLayout } from "@/lib/shared/content/types";
+import type { SiteLayout, LayoutRegion } from "@/lib/shared/content/types";
 import { SectionCard } from "@/components/shared/admin/section-card";
 import { FormDialog } from "@/components/shared/admin/form-dialog";
 
 export const Route = createFileRoute("/admin/_app/(cms)/site/layouts/")({
   head: adminHead("Cabeçalhos e rodapés do site"),
-  beforeLoad: ({ context }) => requireAction(context, "site.view"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Site.View),
   loader: () => listSiteLayouts(),
   pendingComponent: () => <PageSkeleton rows={3} />,
   component: LayoutsPage,
@@ -41,11 +41,11 @@ const REGIONS = [
 function LayoutsPage() {
   const result = Route.useLoaderData();
   const { auth } = Route.useRouteContext();
-  const canEdit = can(auth, "site.layouts");
+  const canEdit = can(auth, Action.Site.Layouts);
   const router = useRouter();
   const navigate = useNavigate();
   const { busy, run } = useServerAction();
-  const [creating, setCreating] = useState<"header" | "footer" | null>(null);
+  const [creating, setCreating] = useState<LayoutRegion | null>(null);
   const [name, setName] = useState("");
   const [component, setComponent] = useState("");
   const [removing, setRemoving] = useState<SiteLayout | null>(null);

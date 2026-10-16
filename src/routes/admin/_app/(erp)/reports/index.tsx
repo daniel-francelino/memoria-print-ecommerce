@@ -5,7 +5,7 @@ import { ReportFilterBar, type FilterState } from "@/components/erp/reports/filt
 import { OverviewTab } from "@/components/erp/reports/overview-tab";
 import { CashTab, ChannelsTab, FairsTab, ProductsTab } from "@/components/erp/reports/tables-tab";
 import { Tabs, TabsList, TabsTrigger } from "@/components/shared/ui/tabs";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { useAuth } from "@/lib/shared/auth/use-auth";
@@ -32,7 +32,7 @@ const text = (value: unknown) => (typeof value === "string" && value !== "" ? va
 
 export const Route = createFileRoute("/admin/_app/(erp)/reports/")({
   head: adminHead("Relatórios"),
-  beforeLoad: ({ context }) => requireAction(context, "reports.view"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Reports.View),
   validateSearch: (search: Record<string, unknown>): Search => {
     const month = thisMonth(todayLisbon());
     const offer = Object.values(Offer).find((value) => value === search["offer"]);
@@ -84,7 +84,7 @@ function ReportsPage() {
     productId: filters.productId,
   };
 
-  const areas = AREAS.filter((area) => area !== "cash" || can(auth, "payments.view"));
+  const areas = AREAS.filter((area) => area !== "cash" || can(auth, Action.Payments.View));
 
   const update = (next: FilterState) =>
     void navigate({

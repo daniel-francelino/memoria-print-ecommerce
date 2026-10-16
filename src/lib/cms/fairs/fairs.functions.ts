@@ -3,6 +3,7 @@ import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import { denied, fail, type Result } from "@/lib/shared/server-utils";
 import { saveFairListingSchema } from "@/lib/shared/content/schemas";
 import type { PublishedFair, SiteFairListing, Translatable } from "@/lib/shared/content/types";
+import { Action } from "@/lib/shared/auth/actions";
 
 const toListing = (row: Record<string, unknown>): SiteFairListing => ({
   fairId: row["fair_id"] as string,
@@ -33,7 +34,7 @@ export const publishedFairsFrom = (listings: SiteFairListing[]): PublishedFair[]
 
 export const listSiteFairs = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ fairs: SiteFairListing[] }>> => {
-    const caller = await requireActionServer("site.view");
+    const caller = await requireActionServer(Action.Site.View);
     if (!caller) return denied;
     const { data, error } = await caller.supabase.rpc("site_fairs_list");
     if (error) return fail(error, "Não foi possível carregar a agenda de feiras.");
@@ -44,7 +45,7 @@ export const listSiteFairs = createServerFn({ method: "GET" }).handler(
 export const saveSiteFairListing = createServerFn({ method: "POST" })
   .validator(saveFairListingSchema)
   .handler(async ({ data }): Promise<Result<{ version: number }>> => {
-    const caller = await requireActionServer("site.edit");
+    const caller = await requireActionServer(Action.Site.Edit);
     if (!caller) return denied;
     const { data: version, error } = await caller.supabase.rpc("site_save_fair_listing", {
       p_fair: data.fairId,

@@ -14,7 +14,7 @@ import { CustomerForm } from "@/components/erp/customers/customer-form";
 import { CustomerStatusActions } from "@/components/erp/customers/customer-status-actions";
 import { Badge } from "@/components/shared/ui/badge";
 import { Button } from "@/components/shared/ui/button";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { useAuth } from "@/lib/shared/auth/use-auth";
@@ -31,7 +31,7 @@ import { QueryKey } from "@/lib/shared/query-keys";
 
 export const Route = createFileRoute("/admin/_app/(erp)/customers/$customerId")({
   head: adminHead("Cliente"),
-  beforeLoad: ({ context }) => requireAction(context, "customers.view"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Customers.View),
   loader: async ({ params }) => ({
     customer: await getCustomer({ data: { id: params.customerId } }),
     sources: await listCustomerSources(),
@@ -77,7 +77,7 @@ function CustomerPage() {
         key={customer.id}
         customer={customer}
         sources={sources.ok ? sources.sources : []}
-        readOnly={!can(auth, "customers.update")}
+        readOnly={!can(auth, Action.Customers.Update)}
       />
 
       <History customerId={customer.id} />
@@ -123,7 +123,7 @@ function History({ customerId }: { customerId: string }) {
 
 function Orders({ customerId }: { customerId: string }) {
   const auth = useAuth();
-  const allowed = can(auth, "orders.view");
+  const allowed = can(auth, Action.Orders.View);
   const [page, setPage] = useState(1);
 
   const { data, isLoading, isFetching } = useQuery({
@@ -153,7 +153,7 @@ function Orders({ customerId }: { customerId: string }) {
           title="Nenhuma encomenda ainda"
           description="Quando este cliente fizer uma encomenda, ela aparece aqui com o estado e o valor."
           action={
-            can(auth, "orders.create") ? (
+            can(auth, Action.Orders.Create) ? (
               <Button asChild>
                 <Link to="/admin/orders/new">
                   <Plus aria-hidden="true" />
@@ -210,7 +210,7 @@ function Orders({ customerId }: { customerId: string }) {
 
 function Purchases({ customerId }: { customerId: string }) {
   const auth = useAuth();
-  const allowed = can(auth, "sales.view");
+  const allowed = can(auth, Action.Sales.View);
   const { data, isLoading } = useQuery({
     queryKey: [QueryKey.CustomerSales, customerId],
     queryFn: () => listCustomerSales({ data: { customerId } }),
@@ -235,7 +235,7 @@ function Purchases({ customerId }: { customerId: string }) {
           title="Nenhuma compra registrada"
           description="As vendas confirmadas deste cliente aparecem aqui, já com as devoluções descontadas."
           action={
-            can(auth, "sales.create") ? (
+            can(auth, Action.Sales.Create) ? (
               <Button asChild>
                 <Link to="/admin/sales/new">
                   <Plus aria-hidden="true" />

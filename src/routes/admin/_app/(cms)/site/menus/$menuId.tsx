@@ -4,7 +4,7 @@ import { PageSkeleton } from "@/components/shared/admin/skeletons";
 import { LoaderError } from "@/components/cms/common/loader-error";
 import { EditingLanguageSelect } from "@/components/cms/editor/editing-language-select";
 import { PublishButton } from "@/components/cms/publishing/publish-dialog";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { getSiteMenu } from "@/lib/cms/menus/menus.functions";
@@ -15,7 +15,7 @@ import { MenuForm } from "@/components/cms/menus/menu-form";
 export const Route = createFileRoute("/admin/_app/(cms)/site/menus/$menuId")({
   head: adminHead("Editar menu do site"),
   beforeLoad: ({ context, params }) => {
-    requireAction(context, "site.view");
+    requireAction(context, Action.Site.View);
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(params.menuId)) {
       throw notFound();
     }
@@ -35,7 +35,7 @@ export const Route = createFileRoute("/admin/_app/(cms)/site/menus/$menuId")({
 function MenuEditor() {
   const { menu, settings, pages } = Route.useLoaderData();
   const { auth } = Route.useRouteContext();
-  const canEdit = can(auth, "site.menus");
+  const canEdit = can(auth, Action.Site.Menus);
 
   if (!menu.ok || !settings.ok) {
     return (

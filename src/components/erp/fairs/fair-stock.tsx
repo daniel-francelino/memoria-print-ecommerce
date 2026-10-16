@@ -7,7 +7,7 @@ import { Button } from "@/components/shared/ui/button";
 import { useVariantThumbs } from "@/hooks/erp/catalog/use-thumbs";
 import { removeFairPackingItem, reserveFairStock } from "@/lib/erp/fairs/fairs.functions";
 import { type FairDetail, type PackingItem, FairStatus } from "@/lib/erp/fairs/types";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { AddButton, Section } from "./fair-panels-shared";
 import { FairStockAddDialog } from "./fair-stock-add-dialog";
@@ -26,8 +26,9 @@ export function FairStock({ fair }: { fair: FairDetail }) {
   const thumbs = useVariantThumbs(
     fair.packing.flatMap((item) => (item.variantId ? [item.variantId] : [])),
   );
-  const canPlan = can(auth, "fairs.update") && !["cancelled", "rejected"].includes(fair.status);
-  const canStock = can(auth, "stock.adjust");
+  const canPlan =
+    can(auth, Action.Fairs.Update) && !["cancelled", "rejected"].includes(fair.status);
+  const canStock = can(auth, Action.Stock.Adjust);
   const confirmed = fair.status === FairStatus.Confirmed;
   const [adding, setAdding] = useState(false);
   const [carrying, setCarrying] = useState(false);

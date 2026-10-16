@@ -1,7 +1,14 @@
 import { z } from "zod";
 import { sortParams } from "@/lib/shared/list-sort";
 import { saveGallerySchema } from "@/lib/shared/media/schemas";
-import { ActiveStatus, Offer, Supply } from "@/lib/erp/catalog/types";
+import {
+  ActiveStatus,
+  AttributeTarget,
+  CollectionStatus,
+  Offer,
+  ProductStatus,
+  Supply,
+} from "@/lib/erp/catalog/types";
 import { ALL } from "@/lib/shared/enums";
 import { pageField, pageSizeField } from "@/lib/shared/pagination";
 
@@ -99,12 +106,12 @@ export const saveCategorySchema = updateCategorySchema.extend({
 export const setStatusSchema = z.object({ id, status: z.nativeEnum(ActiveStatus) });
 export const idSchema = z.object({ id });
 export const moveSchema = z.object({
-  kind: z.enum(["attribute", "option"]),
+  kind: z.nativeEnum(AttributeTarget),
   id,
   direction: z.enum(["up", "down"]),
 });
 export const reorderSchema = z.object({
-  kind: z.enum(["attribute", "option"]),
+  kind: z.nativeEnum(AttributeTarget),
   parentId: id,
   orderedIds: z
     .array(id)
@@ -115,7 +122,7 @@ export const reorderSchema = z.object({
 
 export const listCollectionsSchema = z.object({
   ...pageParams,
-  status: z.enum(["all", "draft", "active", "archived"]),
+  status: z.enum([ALL, ...Object.values(CollectionStatus)]),
 });
 
 export const collectionFormSchema = z.object({
@@ -133,7 +140,7 @@ export const updateCollectionSchema = collectionFormSchema.extend({ id });
 
 export const setCollectionStatusSchema = z.object({
   id,
-  status: z.enum(["draft", "active", "archived"]),
+  status: z.nativeEnum(CollectionStatus),
 });
 
 export const saveCollectionSchema = updateCollectionSchema.extend({
@@ -151,7 +158,7 @@ export const searchProductsSchema = z.object({ search: z.string().trim().max(80)
 
 export const listProductsSchema = z.object({
   ...pageParams,
-  status: z.enum(["all", "draft", "active", "archived"]),
+  status: z.enum([ALL, ...Object.values(ProductStatus)]),
   categoryId: id.optional(),
   collectionId: id.optional(),
   offer: z.nativeEnum(Offer).optional(),
@@ -176,7 +183,7 @@ export const categoryAttributesSchema = z.object({ categoryId: id });
 
 export const setProductStatusSchema = z.object({
   id,
-  status: z.enum(["draft", "active", "archived"]),
+  status: z.nativeEnum(ProductStatus),
 });
 
 export const listVariantsSchema = z.object({

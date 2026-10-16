@@ -4,12 +4,13 @@ import { requireAction } from "@/lib/shared/auth/guards";
 import { PosPageSkeleton } from "@/components/pdv/sell/pos-skeleton";
 import { adminHead } from "@/lib/shared/auth/head";
 import { listPosSessions } from "@/lib/pdv/sell/pos.functions";
+import { Action } from "@/lib/shared/auth/actions";
 
 export const Route = createFileRoute("/admin/_app/(pdv)/pos/sell")({
   head: adminHead("Venda"),
   beforeLoad: ({ context }) => {
-    requireAction(context, "pos.use");
-    requireAction(context, "sales.create");
+    requireAction(context, Action.Pos.Use);
+    requireAction(context, Action.Sales.Create);
   },
   loader: async () => {
     const sessions = await listPosSessions();

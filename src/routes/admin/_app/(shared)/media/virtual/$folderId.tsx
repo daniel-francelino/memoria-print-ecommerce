@@ -20,7 +20,7 @@ import { useBatchDownload } from "@/hooks/shared/media/use-batch-download";
 import { useIdSelection } from "@/hooks/shared/use-id-selection";
 import { useServerAction } from "@/hooks/shared/use-server-action";
 import { VIRTUAL_FOLDERS_KEY } from "@/hooks/shared/media/use-virtual-folders";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { useAuth } from "@/lib/shared/auth/use-auth";
@@ -31,22 +31,23 @@ import {
   removeFromVirtualFolder,
 } from "@/lib/shared/media/sharing.functions";
 import { ShareKind } from "@/lib/shared/media/sharing-types";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export const Route = createFileRoute("/admin/_app/(shared)/media/virtual/$folderId")({
   head: adminHead("Pasta virtual"),
-  beforeLoad: ({ context }) => requireAction(context, "media.view"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Media.View),
   component: VirtualFolderPage,
 });
 
-const FOLDER_KEY = (id: string) => ["media-virtual-folder", id] as const;
+const FOLDER_KEY = (id: string) => [QueryKey.MediaVirtualFolder, id] as const;
 
 function VirtualFolderPage() {
   const { folderId } = Route.useParams();
   const auth = useAuth();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const canUpdate = can(auth, "media.update");
-  const canShare = can(auth, "media.share");
+  const canUpdate = can(auth, Action.Media.Update);
+  const canShare = can(auth, Action.Media.Share);
   const { find } = useShareTargets();
   const download = useBatchDownload();
   const selection = useIdSelection();

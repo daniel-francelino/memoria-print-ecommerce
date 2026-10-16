@@ -50,6 +50,8 @@ import type {
   UsageKind,
 } from "./types";
 import { ALL } from "@/lib/shared/enums";
+import { Action } from "@/lib/shared/auth/actions";
+import { UploadSessionStatus } from "@/lib/shared/media/types";
 
 const SORTS = {
   recent: ["created_at", false],
@@ -62,7 +64,7 @@ const SORTS = {
 
 export const getStorageUsage = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ usage: StorageUsage }>> => {
-    const caller = await requireActionServer("media.view");
+    const caller = await requireActionServer(Action.Media.View);
     if (!caller) return denied;
     const { data: used, error } = await caller.supabase.rpc("media_storage_used");
     if (error) return fail(error, "Não foi possível medir o armazenamento.");
@@ -98,7 +100,7 @@ const allRows = async <T>(
 
 export const auditStorage = createServerFn({ method: "POST" }).handler(
   async (): Promise<Result<{ audit: StorageAudit }>> => {
-    const caller = await requireActionServer("media.delete");
+    const caller = await requireActionServer(Action.Media.Delete);
     if (!caller) return denied;
 
     const storage = mediaServerStorage(caller);
@@ -213,7 +215,7 @@ export const auditStorage = createServerFn({ method: "POST" }).handler(
 export const listMedia = createServerFn({ method: "GET" })
   .validator(listMediaSchema)
   .handler(async ({ data }): Promise<Result<Page<MediaItem>>> => {
-    const caller = await requireActionServer("media.view");
+    const caller = await requireActionServer(Action.Media.View);
     if (!caller) return denied;
 
     const [from, to] = rangeOf(data.page, data.pageSize);
@@ -274,7 +276,7 @@ export const listMedia = createServerFn({ method: "GET" })
 export const getMedia = createServerFn({ method: "GET" })
   .validator(mediaIdSchema)
   .handler(async ({ data }): Promise<Result<MediaDetail>> => {
-    const caller = await requireActionServer("media.view");
+    const caller = await requireActionServer(Action.Media.View);
     if (!caller) return denied;
 
     const { data: row, error } = await caller.supabase
@@ -318,7 +320,7 @@ export const getMedia = createServerFn({ method: "GET" })
 export const updateMedia = createServerFn({ method: "POST" })
   .validator(updateMediaSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("media.update");
+    const caller = await requireActionServer(Action.Media.Update);
     if (!caller) return denied;
 
     const { data: rows, error } = await caller.supabase
@@ -335,7 +337,7 @@ export const updateMedia = createServerFn({ method: "POST" })
 export const setMediaStatus = createServerFn({ method: "POST" })
   .validator(setMediaStatusSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("media.delete");
+    const caller = await requireActionServer(Action.Media.Delete);
     if (!caller) return denied;
 
     const { data: rows, error } = await caller.supabase
@@ -352,7 +354,7 @@ export const setMediaStatus = createServerFn({ method: "POST" })
 export const deleteMedia = createServerFn({ method: "POST" })
   .validator(mediaIdSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("media.delete");
+    const caller = await requireActionServer(Action.Media.Delete);
     if (!caller) return denied;
 
     const { data: keys, error } = await caller.supabase.rpc("begin_delete_media_asset", {
@@ -377,7 +379,7 @@ export const deleteMedia = createServerFn({ method: "POST" })
 export const createUploadSessions = createServerFn({ method: "POST" })
   .validator(createUploadsSchema)
   .handler(async ({ data }): Promise<Result<{ tickets: UploadTicket[] }>> => {
-    const caller = await requireActionServer("media.upload");
+    const caller = await requireActionServer(Action.Media.Upload);
     if (!caller) return denied;
 
     const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
@@ -461,7 +463,7 @@ const discard = async (
 export const confirmUpload = createServerFn({ method: "POST" })
   .validator(confirmUploadSchema)
   .handler(async ({ data }): Promise<Result<UploadOutcome>> => {
-    const caller = await requireActionServer("media.upload");
+    const caller = await requireActionServer(Action.Media.Upload);
     if (!caller) return denied;
 
     const { data: session } = await caller.supabase
@@ -478,7 +480,7 @@ export const confirmUpload = createServerFn({ method: "POST" })
       display_key: session.display_key,
     };
 
-    if (session.status !== "confirmed") {
+    if (session.status !== UploadSessionStatus.Confirmed) {
       if (session.status !== "pending") {
         return invalid("Este upload não é mais válido. Envie o arquivo de novo.");
       }
@@ -562,7 +564,7 @@ export const confirmUpload = createServerFn({ method: "POST" })
 export const cancelUpload = createServerFn({ method: "POST" })
   .validator(sessionSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("media.upload");
+    const caller = await requireActionServer(Action.Media.Upload);
     if (!caller) return denied;
 
     const { data: session } = await caller.supabase
@@ -587,7 +589,7 @@ export const cancelUpload = createServerFn({ method: "POST" })
 
 export const cleanupAbandonedUploads = createServerFn({ method: "POST" }).handler(
   async (): Promise<Result<{ removed: number }>> => {
-    const caller = await requireActionServer("media.delete");
+    const caller = await requireActionServer(Action.Media.Delete);
     if (!caller) return denied;
 
     const { data: keys, error } = await caller.supabase.rpc("claim_expired_upload_sessions", {
@@ -605,7 +607,7 @@ export const cleanupAbandonedUploads = createServerFn({ method: "POST" }).handle
 
 export const listMediaFolders = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ folders: MediaFolder[] }>> => {
-    const caller = await requireActionServer("media.view");
+    const caller = await requireActionServer(Action.Media.View);
     if (!caller) return denied;
 
     const [folders, counts] = await Promise.all([
@@ -633,7 +635,7 @@ export const listMediaFolders = createServerFn({ method: "GET" }).handler(
 export const createMediaFolder = createServerFn({ method: "POST" })
   .validator(createFolderSchema)
   .handler(async ({ data }): Promise<Result<{ id: string }>> => {
-    const caller = await requireActionServer("media.update");
+    const caller = await requireActionServer(Action.Media.Update);
     if (!caller) return denied;
     const { data: id, error } = await caller.supabase.rpc("create_media_folder", {
       p_parent: data.parentId,
@@ -646,7 +648,7 @@ export const createMediaFolder = createServerFn({ method: "POST" })
 export const renameMediaFolder = createServerFn({ method: "POST" })
   .validator(renameFolderSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("media.update");
+    const caller = await requireActionServer(Action.Media.Update);
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("rename_media_folder", {
       p_id: data.id,
@@ -659,7 +661,7 @@ export const renameMediaFolder = createServerFn({ method: "POST" })
 export const deleteMediaFolder = createServerFn({ method: "POST" })
   .validator(folderIdSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("media.delete");
+    const caller = await requireActionServer(Action.Media.Delete);
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("delete_media_folder", { p_id: data.id });
     if (error) return fail(error, "Não foi possível excluir a pasta.");
@@ -669,7 +671,7 @@ export const deleteMediaFolder = createServerFn({ method: "POST" })
 export const moveMedia = createServerFn({ method: "POST" })
   .validator(moveMediaSchema)
   .handler(async ({ data }): Promise<Result<{ moved: number }>> => {
-    const caller = await requireActionServer("media.update");
+    const caller = await requireActionServer(Action.Media.Update);
     if (!caller) return denied;
     const { data: moved, error } = await caller.supabase.rpc("move_media_assets", {
       p_assets: data.assetIds,

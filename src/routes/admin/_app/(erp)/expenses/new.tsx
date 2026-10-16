@@ -3,10 +3,11 @@ import { PageHeader } from "@/components/shared/admin/page-header";
 import { ExpenseForm } from "@/components/erp/costs/expense-form";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
+import { Action } from "@/lib/shared/auth/actions";
 
 export const Route = createFileRoute("/admin/_app/(erp)/expenses/new")({
   head: adminHead("Nova despesa"),
-  beforeLoad: ({ context }) => requireAction(context, "expenses.create"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Expenses.Create),
   component: NewExpensePage,
 });
 

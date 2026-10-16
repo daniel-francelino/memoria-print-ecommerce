@@ -3,7 +3,7 @@ import { useState } from "react";
 import { EmptyState } from "@/components/shared/admin/empty-state";
 import { NumberField, TextField } from "@/components/shared/admin/form-fields";
 import { Button } from "@/components/shared/ui/button";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { deleteFairBudgetItem, saveFairBudgetItem } from "@/lib/erp/fairs/fairs.functions";
 import { budgetSchema } from "@/lib/erp/fairs/schemas";
@@ -16,7 +16,7 @@ import { useRun } from "@/hooks/shared/use-run";
 export function FairBudget({ fair }: { fair: FairDetail }) {
   const auth = useAuth();
   const { busy, run } = useRun();
-  const canEdit = can(auth, "costs.manage") && can(auth, "fairs.update");
+  const canEdit = can(auth, Action.Costs.Manage) && can(auth, Action.Fairs.Update);
   const [category, setCategory] = useState("");
   const [description, setDescription] = useState("");
   const [amount, setAmount] = useState("");

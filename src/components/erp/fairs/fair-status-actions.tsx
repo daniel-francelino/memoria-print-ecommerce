@@ -18,7 +18,7 @@ import { RecordActions } from "@/components/shared/admin/record-actions";
 import { TextAreaField, TextField } from "@/components/shared/admin/form-fields";
 import { DatePickerField } from "@/components/shared/ui/date-picker-field";
 import { useServerAction } from "@/hooks/shared/use-server-action";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import {
   archiveFair,
@@ -45,8 +45,8 @@ export function FairStatusActions({ fair }: { fair: FairDetail }) {
   const [starts, setStarts] = useState("");
   const [ends, setEnds] = useState("");
 
-  const canUpdate = can(auth, "fairs.update");
-  const canDelete = can(auth, "fairs.delete");
+  const canUpdate = can(auth, Action.Fairs.Update);
+  const canDelete = can(auth, Action.Fairs.Delete);
   const open = fair.status === FairStatus.Evaluating || fair.status === FairStatus.Applied;
   const finished =
     fair.status === FairStatus.Held ||
@@ -67,7 +67,7 @@ export function FairStatusActions({ fair }: { fair: FairDetail }) {
   };
 
   async function confirmClosing() {
-    if (cancelling === "cancelled" && !reason.trim()) {
+    if (cancelling === FairStatus.Cancelled && !reason.trim()) {
       setError("Indique o motivo.");
       return;
     }
@@ -152,7 +152,7 @@ export function FairStatusActions({ fair }: { fair: FairDetail }) {
           {
             label: "Duplicar edição",
             icon: Copy,
-            show: can(auth, "fairs.create"),
+            show: can(auth, Action.Fairs.Create),
             run: () => {
               setEdition("");
               setStarts("");
@@ -211,7 +211,7 @@ export function FairStatusActions({ fair }: { fair: FairDetail }) {
         title={cancelling === "rejected" ? "Candidatura recusada" : "Cancelar participação"}
         description={
           <>
-            {cancelling === "cancelled"
+            {cancelling === FairStatus.Cancelled
               ? "As reservas de estoque não usadas são libertadas. Vendas e despesas já registradas não se alteram: uma taxa paga continua registrada e não se presume reembolso."
               : "O estado fica registrado com o motivo."}
           </>

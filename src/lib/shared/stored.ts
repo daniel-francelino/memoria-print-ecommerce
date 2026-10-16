@@ -25,3 +25,23 @@ export function writeStored(key: string, value: unknown, storage: "local" | "ses
     else area.setItem(key, JSON.stringify(value));
   });
 }
+
+export function readStoredText(key: string, storage: "local" | "session" = "local"): string | null {
+  try {
+    const area = storage === "local" ? window.localStorage : window.sessionStorage;
+    return area.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+export function writeStoredText(
+  key: string,
+  value: string,
+  storage: "local" | "session" = "local",
+) {
+  attempt(() => {
+    const area = storage === "local" ? window.localStorage : window.sessionStorage;
+    area.setItem(key, value);
+  });
+}

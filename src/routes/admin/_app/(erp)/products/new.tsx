@@ -6,10 +6,11 @@ import { ProductForm } from "@/components/erp/catalog/product-form";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { listProductFormOptions } from "@/lib/erp/catalog/products.functions";
+import { Action } from "@/lib/shared/auth/actions";
 
 export const Route = createFileRoute("/admin/_app/(erp)/products/new")({
   head: adminHead("Novo produto"),
-  beforeLoad: ({ context }) => requireAction(context, "products.create"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Products.Create),
   loader: () => listProductFormOptions(),
   pendingComponent: () => <PageSkeleton rows={3} />,
   component: NewProductPage,

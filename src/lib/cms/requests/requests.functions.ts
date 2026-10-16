@@ -20,6 +20,7 @@ import {
   type RequestStatus,
   type SiteCustomRequest,
 } from "@/lib/shared/content/types";
+import { Action } from "@/lib/shared/auth/actions";
 
 const toRequest = (row: Record<string, unknown>): SiteCustomRequest => ({
   id: row["id"] as string,
@@ -43,7 +44,7 @@ const toRequest = (row: Record<string, unknown>): SiteCustomRequest => ({
 export const listCustomRequests = createServerFn({ method: "GET" })
   .validator(listRequestsSchema)
   .handler(async ({ data }): Promise<Result<Page<SiteCustomRequest>>> => {
-    const caller = await requireActionServer("site.requests");
+    const caller = await requireActionServer(Action.Site.Requests);
     if (!caller) return denied;
     const [offset] = rangeOf(data.page, data.pageSize);
     const { data: rows, error } = await caller.supabase.rpc("site_custom_requests_page", {
@@ -65,7 +66,7 @@ export const listCustomRequests = createServerFn({ method: "GET" })
 
 export const countCustomRequests = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ counts: Partial<Record<RequestStatus, number>> }>> => {
-    const caller = await requireActionServer("site.requests");
+    const caller = await requireActionServer(Action.Site.Requests);
     if (!caller) return denied;
     const { data, error } = await caller.supabase.rpc("site_custom_requests_counts");
     if (error) return fail(error, "Não foi possível contar os pedidos.");
@@ -84,7 +85,7 @@ export const countCustomRequests = createServerFn({ method: "GET" }).handler(
 export const updateCustomRequest = createServerFn({ method: "POST" })
   .validator(updateRequestSchema)
   .handler(async ({ data }): Promise<Result<{ version: number }>> => {
-    const caller = await requireActionServer("site.requests");
+    const caller = await requireActionServer(Action.Site.Requests);
     if (!caller) return denied;
     const { data: version, error } = await caller.supabase.rpc("site_update_custom_request", {
       p_id: data.id,
@@ -99,7 +100,7 @@ export const updateCustomRequest = createServerFn({ method: "POST" })
 export const convertCustomRequest = createServerFn({ method: "POST" })
   .validator(requestIdSchema)
   .handler(async ({ data }): Promise<Result<{ customerId: string }>> => {
-    const caller = await requireActionServer("site.requests");
+    const caller = await requireActionServer(Action.Site.Requests);
     if (!caller) return denied;
     const { data: customerId, error } = await caller.supabase.rpc("site_convert_custom_request", {
       p_id: data.id,

@@ -46,6 +46,7 @@ import {
 } from "@/lib/shared/content/types";
 import { useOptimisticOrder, useSortableOrder } from "@/hooks/cms/editor/use-sortable-order";
 import { QueryKey } from "@/lib/shared/query-keys";
+import { Action } from "@/lib/shared/auth/actions";
 
 const PAGE_SIZE = 20;
 const ALL = "all";
@@ -74,7 +75,7 @@ export const Route = createFileRoute("/admin/_app/(cms)/site/catalog/")({
       page: Number.isInteger(page) && page > 1 ? page : undefined,
     };
   },
-  beforeLoad: ({ context }) => requireAction(context, "site.catalog"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Site.Catalog),
   component: ShowcasePage,
 });
 

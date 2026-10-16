@@ -5,10 +5,11 @@ import { CustomerForm } from "@/components/erp/customers/customer-form";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { listCustomerSources } from "@/lib/erp/customers/customers.functions";
+import { Action } from "@/lib/shared/auth/actions";
 
 export const Route = createFileRoute("/admin/_app/(erp)/customers/new")({
   head: adminHead("Novo cliente"),
-  beforeLoad: ({ context }) => requireAction(context, "customers.create"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Customers.Create),
   loader: () => listCustomerSources(),
   pendingComponent: () => <PageSkeleton rows={3} />,
   component: NewCustomerPage,

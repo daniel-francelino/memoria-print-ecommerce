@@ -28,6 +28,7 @@ import type {
 } from "./types";
 import { ALL } from "@/lib/shared/enums";
 import { CustomerStatus } from "./types";
+import { Action } from "@/lib/shared/auth/actions";
 
 const COLUMNS =
   "id, name, email, phone, phone_country, instagram, birth_date, address_recipient, address_line1, address_line2, postal_code, city, country, source_id, source_ref, notes, status, created_at, customer_sources(name)";
@@ -62,7 +63,7 @@ const toCustomer = (row: Record<string, unknown>): Customer => ({
 export const listCustomers = createServerFn({ method: "GET" })
   .validator(listCustomersSchema)
   .handler(async ({ data }): Promise<Result<Page<CustomerListItem>>> => {
-    const caller = await requireActionServer("customers.view");
+    const caller = await requireActionServer(Action.Customers.View);
     if (!caller) return denied;
 
     const [from, to] = rangeOf(data.page, data.pageSize);
@@ -113,7 +114,7 @@ export const listCustomers = createServerFn({ method: "GET" })
 
 export const listCustomerSources = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ sources: CustomerSource[] }>> => {
-    const caller = await requireActionServer("customers.view");
+    const caller = await requireActionServer(Action.Customers.View);
     if (!caller) return denied;
 
     const { data, error } = await caller.supabase
@@ -132,7 +133,7 @@ export const listCustomerSources = createServerFn({ method: "GET" }).handler(
 export const getCustomer = createServerFn({ method: "GET" })
   .validator(customerIdSchema)
   .handler(async ({ data }): Promise<Result<{ customer: Customer }>> => {
-    const caller = await requireActionServer("customers.view");
+    const caller = await requireActionServer(Action.Customers.View);
     if (!caller) return denied;
 
     const { data: row, error } = await caller.supabase
@@ -148,7 +149,7 @@ export const getCustomer = createServerFn({ method: "GET" })
 export const findCustomerMatches = createServerFn({ method: "POST" })
   .validator(findMatchesSchema)
   .handler(async ({ data }): Promise<Result<{ matches: CustomerMatch[] }>> => {
-    const caller = await requireActionServer("customers.view");
+    const caller = await requireActionServer(Action.Customers.View);
     if (!caller) return { ok: true, matches: [] };
 
     const { data: rows, error } = await caller.supabase.rpc("find_customer_matches", {
@@ -208,7 +209,7 @@ const toRow = (data: {
 export const createCustomer = createServerFn({ method: "POST" })
   .validator(createCustomerSchema)
   .handler(async ({ data }): Promise<Result<{ id: string }>> => {
-    const caller = await requireActionServer("customers.create");
+    const caller = await requireActionServer(Action.Customers.Create);
     if (!caller) return denied;
 
     const { duplicateReason, ...fields } = data;
@@ -232,7 +233,7 @@ export const createCustomer = createServerFn({ method: "POST" })
 export const updateCustomer = createServerFn({ method: "POST" })
   .validator(updateCustomerSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("customers.update");
+    const caller = await requireActionServer(Action.Customers.Update);
     if (!caller) return denied;
 
     const { id, ...fields } = data;
@@ -250,7 +251,7 @@ export const setCustomerStatus = createServerFn({ method: "POST" })
   .validator(setCustomerStatusSchema)
   .handler(async ({ data }): Promise<Result> => {
     const caller = await requireActionServer(
-      data.status === CustomerStatus.Archived ? "customers.delete" : "customers.update",
+      data.status === CustomerStatus.Archived ? Action.Customers.Delete : Action.Customers.Update,
     );
     if (!caller) return denied;
 
@@ -267,7 +268,7 @@ export const setCustomerStatus = createServerFn({ method: "POST" })
 export const deleteCustomer = createServerFn({ method: "POST" })
   .validator(customerIdSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("customers.delete");
+    const caller = await requireActionServer(Action.Customers.Delete);
     if (!caller) return denied;
 
     const { data: rows, error } = await caller.supabase
@@ -295,7 +296,7 @@ export const searchCustomers = createServerFn({ method: "GET" })
         customers: { id: string; name: string; email: string | null; phone: string | null }[];
       }>
     > => {
-      const caller = await requireActionServer("customers.view");
+      const caller = await requireActionServer(Action.Customers.View);
       if (!caller) return denied;
 
       let query = caller.supabase
@@ -330,11 +331,11 @@ export const searchCustomers = createServerFn({ method: "GET" })
 export const getCustomerOrders = createServerFn({ method: "GET" })
   .validator(customerOrdersSchema)
   .handler(async ({ data }): Promise<Result<Page<CustomerOrderSummary>>> => {
-    const caller = await requireActionServer(["customers.view"]);
+    const caller = await requireActionServer([Action.Customers.View]);
     if (!caller) return denied;
 
     const allowed =
-      (await caller.supabase.rpc("has_action", { p_action: "orders.view" })).data === true;
+      (await caller.supabase.rpc("has_action", { p_action: Action.Orders.View })).data === true;
     if (!allowed) return denied;
 
     const [from, to] = rangeOf(data.page, data.pageSize);

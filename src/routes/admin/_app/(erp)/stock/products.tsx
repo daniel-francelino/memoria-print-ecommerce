@@ -3,10 +3,11 @@ import { StockListPage } from "@/components/erp/stock/stock-list-page";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { StockAvailability } from "@/lib/erp/stock/types";
+import { Action } from "@/lib/shared/auth/actions";
 
 export const Route = createFileRoute("/admin/_app/(erp)/stock/products")({
   head: adminHead("Stock de produtos"),
-  beforeLoad: ({ context }) => requireAction(context, "stock.view"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Stock.View),
   validateSearch: (
     search: Record<string, unknown>,
   ): {

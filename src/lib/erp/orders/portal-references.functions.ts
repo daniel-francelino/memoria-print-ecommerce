@@ -24,6 +24,7 @@ import {
 import type { RpcName } from "@/lib/shared/supabase/types";
 import { invalid } from "@/lib/shared/server-utils";
 import { logError } from "@/lib/shared/logger";
+import { UploadSessionStatus } from "@/lib/shared/media/types";
 
 const id = z.string().uuid();
 const token = z.string().min(16).max(128);
@@ -258,7 +259,7 @@ export const confirmPortalUpload = createServerFn({ method: "POST" })
         p_extra_bytes: extra,
       });
 
-    if (session.status === "confirmed") {
+    if (session.status === UploadSessionStatus.Confirmed) {
       const again = await finalize("", 1, null, null, 0);
       return { state: again?.state ?? "unavailable" };
     }

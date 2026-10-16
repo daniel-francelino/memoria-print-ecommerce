@@ -29,7 +29,7 @@ import {
   SheetTitle,
 } from "@/components/shared/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/shared/ui/tabs";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import type { Appearance, BlockContent } from "@/lib/shared/content/blocks";
@@ -40,8 +40,9 @@ import { getSiteSettings, getStructureIssues } from "@/lib/cms/settings/site.fun
 import type { Language } from "@/lib/shared/content/types";
 import { cn } from "@/lib/shared/utils";
 import { BlockList } from "@/components/cms/pages/block-list";
-import { attempt } from "@/lib/shared/attempt";
 import { QueryKey } from "@/lib/shared/query-keys";
+import { StoredKey } from "@/lib/shared/stored-keys";
+import { readStoredText, writeStoredText } from "@/lib/shared/stored";
 
 const TABS = ["content", "layout", "seo", "settings"] as const;
 
@@ -58,7 +59,7 @@ export const Route = createFileRoute("/admin/_app/(cms)/site/pages/$pageId")({
     ...(TABS.find((tab) => tab === search["tab"]) ? { tab: search["tab"] as Tab } : {}),
   }),
   beforeLoad: ({ context, params }) => {
-    requireAction(context, "site.view");
+    requireAction(context, Action.Site.View);
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(params.pageId)) {
       throw notFound();
     }
@@ -75,22 +76,16 @@ export const Route = createFileRoute("/admin/_app/(cms)/site/pages/$pageId")({
   component: PageEditor,
 });
 
-const PREVIEW_KEY = "memoria-print-site-preview";
-
 function useStoredFlag(key: string, initial: boolean): [boolean, (value: boolean) => void] {
   const [value, setValue] = useState(initial);
   useEffect(() => {
-    attempt(() => {
-      const stored = window.localStorage.getItem(key);
-      if (stored !== null) setValue(stored === "1");
-    });
+    const stored = readStoredText(key);
+    if (stored !== null) setValue(stored === "1");
   }, [key]);
   const update = useCallback(
     (next: boolean) => {
       setValue(next);
-      attempt(() => {
-        window.localStorage.setItem(key, next ? "1" : "0");
-      });
+      writeStoredText(key, next ? "1" : "0");
     },
     [key],
   );
@@ -104,12 +99,12 @@ function PageEditor() {
   const { auth } = Route.useRouteContext();
   const search = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
-  const canEdit = can(auth, "site.edit");
-  const canStructure = can(auth, "site.structure");
+  const canEdit = can(auth, Action.Site.Edit);
+  const canStructure = can(auth, Action.Site.Structure);
   const tab: Tab = search.tab ?? "content";
 
   const [previewOpen, setPreviewOpen] = useState(false);
-  const [previewOn, setPreviewOn] = useStoredFlag(PREVIEW_KEY, false);
+  const [previewOn, setPreviewOn] = useStoredFlag(StoredKey.SitePreview, false);
   const [listOpen, setListOpen] = useState(false);
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
   const [picked, setPicked] = useState<Record<string, string | null>>({});

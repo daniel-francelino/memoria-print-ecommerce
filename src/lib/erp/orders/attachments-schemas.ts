@@ -5,6 +5,7 @@ import {
   MEDIA_MIME_TYPES,
   maxBytesFor,
 } from "@/lib/shared/media/limits";
+import { AttachmentPurpose } from "@/lib/erp/orders/attachments-types";
 
 const id = z.string().uuid();
 
@@ -13,7 +14,7 @@ export const orderRefSchema = z.object({ orderId: id });
 export const createOrderUploadsSchema = z.object({
   orderId: id,
   itemId: id.nullable(),
-  purpose: z.enum(["reference", "art"]).optional(),
+  purpose: z.nativeEnum(AttachmentPurpose).optional(),
   files: z
     .array(
       z.object({
@@ -33,7 +34,7 @@ export const createOrderUploadsSchema = z.object({
 
 export const confirmOrderUploadSchema = z.object({
   sessionId: id,
-  purpose: z.enum(["reference", "art"]).optional(),
+  purpose: z.nativeEnum(AttachmentPurpose).optional(),
   title: z.string().trim().max(120).optional(),
   note: z.string().trim().max(300).optional(),
 });

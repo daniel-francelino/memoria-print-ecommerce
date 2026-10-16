@@ -7,7 +7,7 @@ import { ReasonDialog } from "@/components/shared/admin/reason-dialog";
 import { ReceiveDialog } from "@/components/erp/purchases/receive-dialog";
 import { DatePickerField } from "@/components/shared/ui/date-picker-field";
 import { useServerAction } from "@/hooks/shared/use-server-action";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import {
   cancelPurchase,
@@ -28,7 +28,7 @@ export function PurchaseActions({ purchase }: { purchase: PurchaseDetail }) {
   const [cancelling, setCancelling] = useState(false);
   const [moving, setMoving] = useState(false);
 
-  const manage = can(auth, "supply.manage");
+  const manage = can(auth, Action.Supply.Manage);
   const draft = purchase.state === PurchaseState.Draft;
   const waiting =
     purchase.state === PurchaseState.Ordered || purchase.state === PurchaseState.Partial;
@@ -62,7 +62,7 @@ export function PurchaseActions({ purchase }: { purchase: PurchaseDetail }) {
           {
             label: "Registrar o que chegou",
             icon: PackageCheck,
-            show: waiting && can(auth, "supply.receive"),
+            show: waiting && can(auth, Action.Supply.Receive),
             run: () => {
               setReceiving(true);
               return Promise.resolve(true);
@@ -80,7 +80,7 @@ export function PurchaseActions({ purchase }: { purchase: PurchaseDetail }) {
           {
             label: "Registrar a fatura como despesa",
             icon: Receipt,
-            show: waiting && can(auth, "expenses.create"),
+            show: waiting && can(auth, Action.Expenses.Create),
             confirm: {
               title: "Registrar a fatura?",
               description: (

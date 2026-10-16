@@ -53,10 +53,11 @@ import {
 } from "@/lib/shared/content/types";
 import { SectionCard } from "@/components/shared/admin/section-card";
 import { useOptimisticOrder, useSortableOrder } from "@/hooks/cms/editor/use-sortable-order";
+import { Action } from "@/lib/shared/auth/actions";
 
 export const Route = createFileRoute("/admin/_app/(cms)/site/catalog/collections/$collectionId")({
   head: adminHead("Coleção na vitrine"),
-  beforeLoad: ({ context }) => requireAction(context, "site.catalog"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Site.Catalog),
   loader: async ({ params }) => {
     const [result, settings] = await Promise.all([
       getShowcaseCollection({ data: { id: params.collectionId } }),

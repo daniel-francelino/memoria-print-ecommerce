@@ -35,6 +35,7 @@ import {
   type PurchaseReceipt,
   PurchaseState,
 } from "./types";
+import { Action } from "@/lib/shared/auth/actions";
 
 const num = (value: unknown) => Number(value ?? 0);
 const nullable = (value: unknown) => (value === null || value === undefined ? null : Number(value));
@@ -77,7 +78,7 @@ const linesPayload = (lines: Line[]) =>
 export const listPurchases = createServerFn({ method: "GET" })
   .validator(listPurchasesSchema)
   .handler(async ({ data }): Promise<Result<Page<PurchaseListItem>>> => {
-    const caller = await requireActionServer("supply.view");
+    const caller = await requireActionServer(Action.Supply.View);
     if (!caller) return denied;
 
     const [from, to] = rangeOf(data.page, data.pageSize);
@@ -132,7 +133,7 @@ export const listPurchases = createServerFn({ method: "GET" })
 export const getPurchase = createServerFn({ method: "GET" })
   .validator(purchaseIdSchema)
   .handler(async ({ data }): Promise<Result<{ purchase: PurchaseDetail }>> => {
-    const caller = await requireActionServer("supply.view");
+    const caller = await requireActionServer(Action.Supply.View);
     if (!caller) return denied;
 
     const { data: row, error } = await caller.supabase
@@ -240,7 +241,7 @@ export const getPurchase = createServerFn({ method: "GET" })
 export const savePurchase = createServerFn({ method: "POST" })
   .validator(savePurchaseSchema)
   .handler(async ({ data }): Promise<Result<{ id: string }>> => {
-    const caller = await requireActionServer("supply.manage");
+    const caller = await requireActionServer(Action.Supply.Manage);
     if (!caller) return denied;
 
     const { data: id, error } = await caller.supabase.rpc("save_purchase", {
@@ -269,7 +270,7 @@ export const savePurchase = createServerFn({ method: "POST" })
 export const orderPurchase = createServerFn({ method: "POST" })
   .validator(orderPurchaseSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("supply.manage");
+    const caller = await requireActionServer(Action.Supply.Manage);
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("order_purchase", {
       p_id: data.id,
@@ -282,7 +283,7 @@ export const orderPurchase = createServerFn({ method: "POST" })
 export const setPurchaseExpected = createServerFn({ method: "POST" })
   .validator(setExpectedSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("supply.manage");
+    const caller = await requireActionServer(Action.Supply.Manage);
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("set_purchase_expected", {
       p_id: data.id,
@@ -295,7 +296,7 @@ export const setPurchaseExpected = createServerFn({ method: "POST" })
 export const cancelPurchase = createServerFn({ method: "POST" })
   .validator(cancelPurchaseSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("supply.manage");
+    const caller = await requireActionServer(Action.Supply.Manage);
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("cancel_purchase", {
       p_id: data.id,
@@ -308,7 +309,7 @@ export const cancelPurchase = createServerFn({ method: "POST" })
 export const deletePurchaseDraft = createServerFn({ method: "POST" })
   .validator(purchaseIdSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("supply.manage");
+    const caller = await requireActionServer(Action.Supply.Manage);
     if (!caller) return denied;
     const { data: rows, error } = await caller.supabase
       .from("purchases")
@@ -324,7 +325,7 @@ export const deletePurchaseDraft = createServerFn({ method: "POST" })
 export const receivePurchase = createServerFn({ method: "POST" })
   .validator(receivePurchaseSchema)
   .handler(async ({ data }): Promise<Result<{ receiptId: string }>> => {
-    const caller = await requireActionServer("supply.receive");
+    const caller = await requireActionServer(Action.Supply.Receive);
     if (!caller) return denied;
     const { data: receiptId, error } = await caller.supabase.rpc("receive_purchase", {
       p_purchase: data.id,
@@ -341,7 +342,7 @@ export const receivePurchase = createServerFn({ method: "POST" })
 export const reversePurchaseReceipt = createServerFn({ method: "POST" })
   .validator(reverseReceiptSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer("supply.receive");
+    const caller = await requireActionServer(Action.Supply.Receive);
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("reverse_purchase_receipt", {
       p_receipt: data.receiptId,
@@ -354,7 +355,7 @@ export const reversePurchaseReceipt = createServerFn({ method: "POST" })
 export const createReceivedPurchase = createServerFn({ method: "POST" })
   .validator(createReceivedSchema)
   .handler(async ({ data }): Promise<Result<{ id: string }>> => {
-    const caller = await requireActionServer(["supply.manage"]);
+    const caller = await requireActionServer([Action.Supply.Manage]);
     if (!caller) return denied;
     const { data: id, error } = await caller.supabase.rpc("create_received_purchase", {
       p_supplier: data.supplierId,
@@ -373,7 +374,7 @@ export const createReceivedPurchase = createServerFn({ method: "POST" })
 export const purchaseToExpense = createServerFn({ method: "POST" })
   .validator(purchaseIdSchema)
   .handler(async ({ data }): Promise<Result<{ expenseId: string }>> => {
-    const caller = await requireActionServer("expenses.create");
+    const caller = await requireActionServer(Action.Expenses.Create);
     if (!caller) return denied;
     const { data: expenseId, error } = await caller.supabase.rpc("purchase_to_expense", {
       p_purchase: data.id,
@@ -384,7 +385,7 @@ export const purchaseToExpense = createServerFn({ method: "POST" })
 
 export const listNeeds = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ needs: Need[] }>> => {
-    const caller = await requireActionServer("supply.view");
+    const caller = await requireActionServer(Action.Supply.View);
     if (!caller) return denied;
     const { data, error } = await caller.supabase.rpc("purchase_needs");
     if (error) return fail(error, "Não foi possível calcular o que falta comprar.");
@@ -417,7 +418,7 @@ export const listNeeds = createServerFn({ method: "GET" }).handler(
 export const setBuyFlag = createServerFn({ method: "POST" })
   .validator(buyFlagSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer(["supply.manage", "stock.adjust"]);
+    const caller = await requireActionServer([Action.Supply.Manage, Action.Stock.Adjust]);
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("set_buy_flag", {
       p_item: data.itemId,

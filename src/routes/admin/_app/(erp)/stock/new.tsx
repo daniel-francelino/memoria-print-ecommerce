@@ -3,10 +3,11 @@ import { PageHeader } from "@/components/shared/admin/page-header";
 import { StockItemForm } from "@/components/erp/stock/item-form";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
+import { Action } from "@/lib/shared/auth/actions";
 
 export const Route = createFileRoute("/admin/_app/(erp)/stock/new")({
   head: adminHead("Novo item de estoque"),
-  beforeLoad: ({ context }) => requireAction(context, "stock.manage_items"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Stock.ManageItems),
   component: NewStockItemPage,
 });
 

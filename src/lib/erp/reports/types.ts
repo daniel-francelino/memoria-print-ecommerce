@@ -1,6 +1,12 @@
 import type { Offer } from "@/lib/erp/catalog/types";
 import type { ValueOf } from "@/lib/shared/enums";
 
+export const ProductRanking = {
+  Units: "units",
+  Revenue: "revenue",
+} as const;
+export type ProductRanking = ValueOf<typeof ProductRanking>;
+
 export const Bucket = {
   Day: "day",
   Week: "week",

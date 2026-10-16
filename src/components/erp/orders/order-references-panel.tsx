@@ -10,7 +10,7 @@ import { Badge } from "@/components/shared/ui/badge";
 import { Button } from "@/components/shared/ui/button";
 import { Dialog, DialogContent } from "@/components/shared/ui/dialog";
 import { Skeleton } from "@/components/shared/ui/skeleton";
-import { can } from "@/lib/shared/auth/actions";
+import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { formatBytes, isDocumentMime } from "@/lib/shared/media/limits";
 import {
@@ -90,7 +90,7 @@ export function OrderReferencesPanel({ order }: { order: OrderDetail }) {
   const queryClient = useQueryClient();
   const key = [QueryKey.OrderAttachments, order.id];
   const canEdit =
-    can(auth, "orders.update") &&
+    can(auth, Action.Orders.Update) &&
     order.status !== OrderStatus.Completed &&
     order.status !== OrderStatus.Cancelled;
 
