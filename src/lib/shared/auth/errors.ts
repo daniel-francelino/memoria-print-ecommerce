@@ -211,6 +211,7 @@ const messages: Record<string, string> = {
   portal_link_not_found: "Esta encomenda não tem um link ativo para o cliente.",
   portal_password_invalid: "A senha precisa ter de 6 a 32 letras ou números.",
   share_not_active: "Este link já foi revogada ou deixou de ser válida.",
+  supplier_not_found: "Fornecedor não encontrado.",
   supplier_inactive: "O fornecedor está inativo: reative-o ou escolha outro.",
   supplier_item_not_found: "Artigo do fornecedor não encontrado.",
   purchase_not_found: "Compra não encontrada.",

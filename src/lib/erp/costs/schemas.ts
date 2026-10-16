@@ -58,6 +58,7 @@ export const saveExpenseSchema = z.object({
   occurredOn: date,
   dueOn: date.nullable(),
   supplier: z.string().trim().max(120, "Use no máximo 120 caracteres.").optional(),
+  supplierId: id.nullable(),
   reference: z.string().trim().max(120, "Use no máximo 120 caracteres.").optional(),
   allocations: z.array(allocationSchema).max(20),
   installments: z.array(installmentSchema).max(36),

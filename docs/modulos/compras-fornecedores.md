@@ -256,7 +256,7 @@ Nomes em inglês; interface em português do Brasil.
 
 Alterações a tabelas existentes:
 
-- `expenses.supplier_id` (opcional) e `expenses.purchase_id` (opcional); o texto do fornecedor mantém-se.
+- `expenses.supplier_id` (opcional) e `expenses.purchase_id` (opcional); o texto do fornecedor mantém-se. Despesas criadas à mão também escolhem o fornecedor cadastrado e guardam `supplier_id` (ver [Custos](custos.md)).
 - `stock_movements`: a origem (`ref_type = 'purchase_receipt'`, `ref_id`) já existe; usa-se para ligar a entrada à receção.
 
 Regras de integridade (na base de dados, não só no ecrã):

@@ -6160,6 +6160,7 @@ export type Database = {
           settlement: string | null;
           status: string | null;
           supplier: string | null;
+          supplier_id: string | null;
           updated_at: string | null;
           updated_by: string | null;
           void_reason: string | null;
@@ -8182,6 +8183,7 @@ export type Database = {
           p_occurred: string | null;
           p_reference: string | null;
           p_supplier: string | null;
+          p_supplier_id?: string | null;
         };
         Returns: string;
       };

@@ -66,6 +66,7 @@ export type Expense = {
   occurredOn: string;
   dueOn: string | null;
   supplier: string | null;
+  supplierId: string | null;
   reference: string | null;
   status: ExpenseStatus;
   voidReason: string | null;

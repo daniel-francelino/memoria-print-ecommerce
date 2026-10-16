@@ -61,6 +61,7 @@ const toExpense = (row: Record<string, unknown>): Expense => ({
   occurredOn: row["occurred_on"] as string,
   dueOn: row["due_on"] as string | null,
   supplier: row["supplier"] as string | null,
+  supplierId: (row["supplier_id"] as string | null) ?? null,
   reference: row["reference"] as string | null,
   status: row["status"] as ExpenseStatus,
   voidReason: row["void_reason"] as string | null,
@@ -291,6 +292,7 @@ export const saveExpense = createServerFn({ method: "POST" })
       p_occurred: data.occurredOn,
       p_due: data.dueOn,
       p_supplier: data.supplier ?? null,
+      p_supplier_id: data.supplierId,
       p_reference: data.reference ?? null,
       p_allocations: data.allocations.map((item) => ({
         amountCents: item.amountCents,

@@ -45,6 +45,8 @@ import { SectionCard } from "@/components/shared/admin/section-card";
 import { bypassUnsavedGuard } from "@/lib/shared/unsaved-guard";
 import { QueryKey } from "@/lib/shared/query-keys";
 
+const UNLINKED = "unlinked";
+
 const blankAllocation = (nature: ExpenseNature, amount = ""): AllocationDraft => ({
   key: crypto.randomUUID(),
   amount,
@@ -72,20 +74,21 @@ export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
   const [occurredOn, setOccurredOn] = useState(expense?.occurredOn ?? todayLisbon());
   const [dueOn, setDueOn] = useState(expense?.dueOn ?? "");
   const [supplier, setSupplier] = useState(expense?.supplier ?? "");
+  const [supplierId, setSupplierId] = useState(expense?.supplierId ?? NONE);
   const [reference, setReference] = useState(expense?.reference ?? "");
   const suppliers = useQuery({
     queryKey: [QueryKey.Suppliers, "options"],
     queryFn: () => listSupplierOptions(),
   });
-  const supplierNames = suppliers.data?.ok
-    ? suppliers.data.suppliers.map((item) => item.name)
-    : null;
+  const registered = suppliers.data?.ok ? suppliers.data.suppliers : null;
+  const unlinkedSupplier = supplierId === NONE && supplier !== "";
   const supplierOptions = [
     { value: NONE, label: "Sem fornecedor" },
-    ...(supplierNames ?? []).map((name) => ({ value: name, label: name })),
-    ...(supplier && supplierNames && !supplierNames.includes(supplier)
-      ? [{ value: supplier, label: `${supplier} (não cadastrado)` }]
+    ...(registered ?? []).map((item) => ({ value: item.id, label: item.name })),
+    ...(supplierId !== NONE && !registered?.some((item) => item.id === supplierId)
+      ? [{ value: supplierId, label: supplier }]
       : []),
+    ...(unlinkedSupplier ? [{ value: UNLINKED, label: `${supplier} (não cadastrado)` }] : []),
   ];
 
   const [split, setSplit] = useState(
@@ -156,6 +159,7 @@ export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
         amountCents: parseEurosToCents(item.amount) ?? Number.NaN,
         dueOn: item.dueOn,
       })),
+      supplierId: supplierId === NONE ? null : supplierId,
       ...(supplier.trim() ? { supplier } : {}),
       ...(reference.trim() ? { reference } : {}),
       allocations: split
@@ -285,13 +289,18 @@ export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          {supplierNames ? (
+          {registered ? (
             <SelectField
               id="expense-supplier"
               label="Fornecedor"
-              value={supplier || NONE}
+              value={unlinkedSupplier ? UNLINKED : supplierId}
               options={supplierOptions}
-              onValueChange={(value) => touch(setSupplier)(value === NONE ? "" : value)}
+              onValueChange={(value) => {
+                if (value === UNLINKED) return;
+                setSupplierId(value);
+                setSupplier(registered.find((item) => item.id === value)?.name ?? "");
+                setDirty(true);
+              }}
             />
           ) : (
             <Field
@@ -299,7 +308,10 @@ export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
               label="Fornecedor "
               maxLength={120}
               value={supplier}
-              onChange={(event) => touch(setSupplier)(event.target.value)}
+              onChange={(event) => {
+                setSupplierId(NONE);
+                touch(setSupplier)(event.target.value);
+              }}
             />
           )}
           <Field
