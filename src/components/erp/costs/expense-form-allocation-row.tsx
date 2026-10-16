@@ -1,17 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
-import { Button } from "@/components/shared/ui/button";
-import { Input } from "@/components/shared/ui/input";
-import { Label } from "@/components/shared/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/shared/ui/select";
-import { useDebouncedValue } from "@/hooks/shared/use-debounced-value";
-import { searchOrdersForCosts } from "@/lib/erp/costs/costs.functions";
+import { Trash2 } from "lucide-react";
+import { IconButton } from "@/components/shared/admin/icon-button";
+import { MoneyField, SelectField, TextField } from "@/components/shared/admin/form-fields";
 import { listFairOptions } from "@/lib/erp/fairs/fairs.functions";
 import { fairTitle } from "@/lib/erp/fairs/types";
 import {
@@ -21,161 +11,105 @@ import {
   ExpenseNature,
 } from "@/lib/erp/costs/types";
 import { type AllocationDraft, NONE } from "./expense-form-shared";
+import { ExpenseOrderPicker } from "./expense-order-picker";
 import { QueryKey } from "@/lib/shared/query-keys";
+
+const natureOptions = (Object.keys(expenseNatureLabels) as ExpenseNature[]).map((key) => ({
+  value: key,
+  label: expenseNatureLabels[key],
+}));
+
+const componentOptions = [
+  { value: NONE, label: "Sem componente" },
+  ...(Object.keys(costComponentLabels) as CostComponent[]).map((key) => ({
+    value: key,
+    label: costComponentLabels[key],
+  })),
+];
 
 export function AllocationRow({
   item,
+  index,
   onChange,
   onRemove,
 }: {
   item: AllocationDraft;
+  index: number;
   onChange: (patch: Partial<AllocationDraft>) => void;
   onRemove: () => void;
 }) {
-  const [search, setSearch] = useState("");
-  const debounced = useDebouncedValue(search.trim(), 300);
   const fairs = useQuery({
     queryKey: [QueryKey.FairOptions],
     queryFn: () => listFairOptions({ data: {} }),
     staleTime: 60_000,
   });
-  const orders = useQuery({
-    queryKey: [QueryKey.ExpenseOrders, debounced],
-    queryFn: () => searchOrdersForCosts({ data: { search: debounced || undefined } }),
-    enabled: search.length > 0,
-  });
+  const fairOptions = [
+    { value: NONE, label: "Nenhuma" },
+    ...(fairs.data?.ok ? fairs.data.fairs : []).map((option) => ({
+      value: option.id,
+      label: fairTitle(option),
+    })),
+  ];
 
   return (
-    <div className="space-y-3 rounded-xl border border-border bg-background p-3">
-      <div className="grid gap-3 sm:grid-cols-3">
-        <div className="space-y-1.5">
-          <Label htmlFor={`alloc-amount-${item.key}`}>Valor </Label>
-          <Input
-            id={`alloc-amount-${item.key}`}
-            inputMode="decimal"
-            value={item.amount}
-            onChange={(event) => onChange({ amount: event.target.value })}
-          />
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor={`alloc-nature-${item.key}`}>Natureza</Label>
-          <Select
-            value={item.nature}
-            onValueChange={(value) => onChange({ nature: value as ExpenseNature })}
-          >
-            <SelectTrigger id={`alloc-nature-${item.key}`}>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {(Object.keys(expenseNatureLabels) as ExpenseNature[]).map((key) => (
-                <SelectItem key={key} value={key}>
-                  {expenseNatureLabels[key]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+    <div className="space-y-4 rounded-xl border border-border bg-background p-4">
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="text-sm font-medium text-foreground">Parcela {index + 1}</h3>
+        <IconButton
+          label={`Remover parcela ${index + 1}`}
+          icon={Trash2}
+          destructive
+          onClick={onRemove}
+        />
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        <MoneyField
+          id={`alloc-amount-${item.key}`}
+          label="Valor"
+          value={item.amount}
+          onValueChange={(amount) => onChange({ amount })}
+        />
+        <SelectField
+          id={`alloc-nature-${item.key}`}
+          label="Natureza"
+          value={item.nature}
+          options={natureOptions}
+          onValueChange={(value) => onChange({ nature: value as ExpenseNature })}
+        />
         {item.nature === ExpenseNature.DirectProduction ? (
-          <div className="space-y-1.5">
-            <Label htmlFor={`alloc-component-${item.key}`}>Componente</Label>
-            <Select
-              value={item.component}
-              onValueChange={(value) =>
-                onChange({ component: value as CostComponent | typeof NONE })
-              }
-            >
-              <SelectTrigger id={`alloc-component-${item.key}`}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={NONE}>Sem componente</SelectItem>
-                {(Object.keys(costComponentLabels) as CostComponent[]).map((key) => (
-                  <SelectItem key={key} value={key}>
-                    {costComponentLabels[key]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+          <SelectField
+            id={`alloc-component-${item.key}`}
+            label="Componente"
+            value={item.component}
+            options={componentOptions}
+            onValueChange={(value) => onChange({ component: value as CostComponent | typeof NONE })}
+          />
         ) : null}
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div className="space-y-1.5">
-          <Label htmlFor={`alloc-fair-${item.key}`}>Feira</Label>
-          <Select value={item.fair} onValueChange={(value) => onChange({ fair: value })}>
-            <SelectTrigger id={`alloc-fair-${item.key}`}>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={NONE}>Nenhuma</SelectItem>
-              {(fairs.data?.ok ? fairs.data.fairs : []).map((option) => (
-                <SelectItem key={option.id} value={option.id}>
-                  {fairTitle(option)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor={`alloc-label-${item.key}`}>Lote </Label>
-          <Input
-            id={`alloc-label-${item.key}`}
-            maxLength={120}
-            value={item.label}
-            placeholder="Ex.: Feira de Outubro"
-            onChange={(event) => onChange({ label: event.target.value })}
-          />
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor={`alloc-order-${item.key}`}>Encomenda</Label>
-          {item.order ? (
-            <div className="flex items-center gap-2 text-sm">
-              <span className="text-foreground">{item.order.number}</span>
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                onClick={() => onChange({ order: null })}
-              >
-                Remover
-              </Button>
-            </div>
-          ) : (
-            <>
-              <Input
-                id={`alloc-order-${item.key}`}
-                type="search"
-                placeholder="Pesquisar pelo número"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-              />
-              {orders.data?.ok && orders.data.orders.length > 0 ? (
-                <ul className="max-h-32 space-y-1 overflow-y-auto">
-                  {orders.data.orders.map((order) => (
-                    <li key={order.id}>
-                      <button
-                        type="button"
-                        className="w-full rounded-md border border-border px-2 py-1 text-left text-xs hover:bg-accent"
-                        onClick={() => {
-                          onChange({ order: { id: order.id, number: order.number } });
-                          setSearch("");
-                        }}
-                      >
-                        {order.number} · {order.customerName ?? "Sem cliente"}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-            </>
-          )}
-        </div>
+      <div className="grid gap-4 sm:grid-cols-3">
+        <SelectField
+          id={`alloc-fair-${item.key}`}
+          label="Feira"
+          value={item.fair}
+          options={fairOptions}
+          onValueChange={(fair) => onChange({ fair })}
+        />
+        <TextField
+          id={`alloc-label-${item.key}`}
+          label="Lote"
+          maxLength={120}
+          placeholder="Ex.: Feira de Outubro"
+          value={item.label}
+          onValueChange={(label) => onChange({ label })}
+        />
+        <ExpenseOrderPicker
+          id={`alloc-order-${item.key}`}
+          value={item.order}
+          onChange={(order) => onChange({ order })}
+        />
       </div>
-
-      <Button type="button" size="sm" variant="ghost" onClick={onRemove}>
-        Remover parcela
-      </Button>
     </div>
   );
 }

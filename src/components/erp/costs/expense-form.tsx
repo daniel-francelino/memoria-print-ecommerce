@@ -7,6 +7,7 @@ import { Field, FormError } from "@/components/shared/admin/auth-shell";
 import { MoneyField } from "@/components/shared/admin/form-fields";
 import { DatePickerField } from "@/components/shared/ui/date-picker-field";
 import { Button } from "@/components/shared/ui/button";
+import { Checkbox } from "@/components/shared/ui/checkbox";
 import { Label } from "@/components/shared/ui/label";
 import {
   Select,
@@ -260,13 +261,13 @@ export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <legend className="font-display text-lg text-foreground">Destino</legend>
           <label className="flex items-center gap-2 text-sm text-foreground">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={split}
-              onChange={(event) => {
-                setSplit(event.target.checked);
+              onCheckedChange={(checked) => {
+                const next = checked === true;
+                setSplit(next);
                 setDirty(true);
-                if (event.target.checked && allocations.length === 0) {
+                if (next && allocations.length === 0) {
                   setAllocations([blankAllocation(nature, amount)]);
                 }
               }}
@@ -277,10 +278,11 @@ export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
 
         {split ? (
           <div className="space-y-3">
-            {allocations.map((item) => (
+            {allocations.map((item, index) => (
               <AllocationRow
                 key={item.key}
                 item={item}
+                index={index}
                 onChange={(patch) => {
                   setAllocations((current) =>
                     current.map((row) => (row.key === item.key ? { ...row, ...patch } : row)),
