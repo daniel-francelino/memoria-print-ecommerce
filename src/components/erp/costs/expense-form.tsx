@@ -1,10 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
-import { Check, Save } from "lucide-react";
+import { Check, Save, Split } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Field, FormError } from "@/components/shared/admin/auth-shell";
-import { MoneyField } from "@/components/shared/admin/form-fields";
+import { EmptyState } from "@/components/shared/admin/empty-state";
+import { MoneyField, SelectField } from "@/components/shared/admin/form-fields";
 import { DatePickerField } from "@/components/shared/ui/date-picker-field";
 import { Button } from "@/components/shared/ui/button";
 import { Checkbox } from "@/components/shared/ui/checkbox";
@@ -25,6 +26,7 @@ import {
   listExpenseCategories,
   saveExpense,
 } from "@/lib/erp/costs/costs.functions";
+import { listSupplierOptions } from "@/lib/erp/purchases/suppliers.functions";
 import { saveExpenseSchema } from "@/lib/erp/costs/schemas";
 import { todayLisbon } from "@/lib/erp/reports/dates";
 import {
@@ -71,6 +73,21 @@ export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
   const [dueOn, setDueOn] = useState(expense?.dueOn ?? "");
   const [supplier, setSupplier] = useState(expense?.supplier ?? "");
   const [reference, setReference] = useState(expense?.reference ?? "");
+  const suppliers = useQuery({
+    queryKey: [QueryKey.Suppliers, "options"],
+    queryFn: () => listSupplierOptions(),
+  });
+  const supplierNames = suppliers.data?.ok
+    ? suppliers.data.suppliers.map((item) => item.name)
+    : null;
+  const supplierOptions = [
+    { value: NONE, label: "Sem fornecedor" },
+    ...(supplierNames ?? []).map((name) => ({ value: name, label: name })),
+    ...(supplier && supplierNames && !supplierNames.includes(supplier)
+      ? [{ value: supplier, label: `${supplier} (não cadastrado)` }]
+      : []),
+  ];
+
   const [split, setSplit] = useState(
     () =>
       (expense?.allocations.length ?? 0) > 1 ||
@@ -268,13 +285,23 @@ export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field
-            id="expense-supplier"
-            label="Fornecedor "
-            maxLength={120}
-            value={supplier}
-            onChange={(event) => touch(setSupplier)(event.target.value)}
-          />
+          {supplierNames ? (
+            <SelectField
+              id="expense-supplier"
+              label="Fornecedor"
+              value={supplier || NONE}
+              options={supplierOptions}
+              onValueChange={(value) => touch(setSupplier)(value === NONE ? "" : value)}
+            />
+          ) : (
+            <Field
+              id="expense-supplier"
+              label="Fornecedor "
+              maxLength={120}
+              value={supplier}
+              onChange={(event) => touch(setSupplier)(event.target.value)}
+            />
+          )}
           <Field
             id="expense-reference"
             label="Referência do documento "
@@ -378,9 +405,11 @@ export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
             ) : null}
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground">
-            Sem repartição, o valor todo conta para a natureza escolhida.
-          </p>
+          <EmptyState
+            icon={Split}
+            title="Sem repartição"
+            description="O valor todo conta para a natureza escolhida. Marque «Repartir» para dividir entre encomendas, feiras ou lotes."
+          />
         )}
       </fieldset>
 

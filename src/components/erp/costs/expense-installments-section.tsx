@@ -1,5 +1,6 @@
-import { CircleAlert, CircleCheck, CircleDashed, HandCoins } from "lucide-react";
+import { CalendarClock, CircleAlert, CircleCheck, CircleDashed, HandCoins } from "lucide-react";
 import { useState } from "react";
+import { EmptyState } from "@/components/shared/admin/empty-state";
 import { MoneyField, SelectField } from "@/components/shared/admin/form-fields";
 import { StatusBadge } from "@/components/shared/admin/status-badge";
 import { Button } from "@/components/shared/ui/button";
@@ -156,9 +157,15 @@ export function ExpenseInstallmentsSection({
           </p>
         </>
       ) : (
-        <p className="text-sm text-muted-foreground">
-          Sem parcelamento, o pagamento é feito de uma vez só, no vencimento acima.
-        </p>
+        <EmptyState
+          icon={CalendarClock}
+          title="Pagamento em uma vez só"
+          description={
+            typeof totalCents === "number"
+              ? "O fornecedor é pago de uma vez, no vencimento acima. Para dividir, escolha o número de parcelas e ajuste os vencimentos."
+              : "Informe o valor da despesa para poder dividir o pagamento em parcelas com vencimentos próprios."
+          }
+        />
       )}
 
       <InstallmentPayDialog target={paying} onClose={() => setPaying(null)} />
