@@ -1,4 +1,4 @@
--- Stock (docs/stock.md): items, immutable movements, reservations and low-stock alerts.
+-- Stock (docs/modulos/stock.md): items, immutable movements, reservations and low-stock alerts.
 --
 -- Movements are the source of the physical quantity. Every change goes through the security
 -- definer functions below, which lock the item row, so two requests can never take the last

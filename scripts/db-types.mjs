@@ -1,6 +1,6 @@
 // Generates src/lib/shared/supabase/database.types.ts from the local Supabase database
 // (`supabase start` applies supabase/migrations first). Run it with `npm run db:types` after
-// every migration; docs/auditoria-tipagem-contratos.md (F1).
+// every migration; docs/auditorias/auditoria-tipagem-contratos.md (F1).
 //
 // One adjustment is made to what the CLI writes: the arguments of the database functions accept
 // `null`. The CLI types an argument without a default as required and non-null, but every

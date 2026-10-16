@@ -1,5 +1,5 @@
 -- Reports: read-only aggregation functions over sales, payments, expenses and costs.
--- See docs/relatorios.md.
+-- See docs/modulos/relatorios.md.
 --
 -- Design for the Supabase limits (PostgREST returns at most 1000 rows per request):
 --   * Every number is computed INSIDE the database; the app never downloads rows to add them up.

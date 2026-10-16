@@ -1,4 +1,4 @@
--- Products: the attributes each product uses (docs/produtos.md).
+-- Products: the attributes each product uses (docs/modulos/produtos.md).
 -- A product picks, among the attributes of its category, the ones that distinguish its
 -- variations. Required attributes are always included; once the product has variations the
 -- set no longer changes. Variations may only use options of the product's attributes.

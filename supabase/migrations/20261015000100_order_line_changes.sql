@@ -1,4 +1,4 @@
--- Changes to the lines of an order that is already confirmed (docs/encomendas.md, "Alterações").
+-- Changes to the lines of an order that is already confirmed (docs/modulos/encomendas.md, "Alterações").
 --
 --   * add_order_item: the customer wants one more article (a frame for the print): the line is added
 --     with the same rules as at confirmation (stock reserved all or nothing, stage set, cost estimate

@@ -19,7 +19,7 @@ const STORAGE = new Set(["localStorage", "sessionStorage"]);
 const COMPARISONS = new Set(["===", "!==", "==", "!="]);
 
 /**
- * Text that lives in more than one place becomes a constant (docs/auditoria-enums-constantes.md):
+ * Text that lives in more than one place becomes a constant (docs/auditorias/auditoria-enums-constantes.md):
  * permission keys (`Action`), react-query keys (`QueryKey`), order states (`OrderStatus`…) and the
  * browser storage (`readStored`/`writeStored`).
  */

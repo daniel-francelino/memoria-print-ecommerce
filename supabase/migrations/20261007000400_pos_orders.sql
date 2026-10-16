@@ -1,5 +1,5 @@
 -- Point of sale, phase 4: an order created from the cart (made-to-order or custom items, with a deposit).
--- See docs/pdv.md. The order, its confirmation and the deposit are one transaction; no stock leaves the shop:
+-- See docs/espacos/pdv.md. The order, its confirmation and the deposit are one transaction; no stock leaves the shop:
 -- stock lines are only reserved, exactly as when the order is confirmed in the ERP.
 --
 -- Error codes: those of create_order, confirm_order and register_payments, plus session_not_open,

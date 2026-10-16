@@ -1,4 +1,4 @@
--- Site (CMS), phase 5: quality. See docs/cms-site.md, sections 10.5, 11 and 16.
+-- Site (CMS), phase 5: quality. See docs/espacos/cms-site.md, sections 10.5, 11 and 16.
 --
 --   * Redirects: old addresses that must keep working. Collection slugs are fixed in the ERP and pages are fixed,
 --     so nothing produces redirects automatically; they are managed by hand and published with the site.

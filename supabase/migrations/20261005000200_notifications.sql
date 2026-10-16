@@ -1,6 +1,6 @@
 -- In-app notifications: catalog, per-user notifications, preferences, generation
 -- (event triggers + scheduled maintenance) and Realtime.
--- See docs/notifications.md.
+-- See docs/fundacoes/notifications.md.
 --
 -- Error codes: unknown_notification_kind
 --

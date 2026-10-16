@@ -1,5 +1,5 @@
 -- Sales: direct sales (counter / fair) and the sale generated when an order is closed, with
--- returns and voiding. See docs/vendas.md.
+-- returns and voiding. See docs/modulos/vendas.md.
 --
 -- Error codes raised by the functions (mapped to Portuguese in the app):
 --   forbidden, channel_invalid, fair_required, items_required, variant_unavailable, variant_made_to_order,

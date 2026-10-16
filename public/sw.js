@@ -1,4 +1,4 @@
-/* Service worker da Memoria Print (ver docs/pwa-e-mobile.md).
+/* Service worker da Memoria Print (ver docs/padroes/pwa-e-mobile.md).
  * Só guarda ficheiros estáticos. HTML, dados e chamadas ao servidor vão sempre à rede,
  * porque dependem da sessão e das permissões; sem rede, as navegações mostram /offline.html. */
 const VERSION = "v1";

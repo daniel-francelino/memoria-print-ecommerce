@@ -1,4 +1,4 @@
--- Media library (docs/biblioteca-multimedia.md), stages 1-2: private storage, permissions,
+-- Media library (docs/espacos/biblioteca-multimedia.md), stages 1-2: private storage, permissions,
 -- image uploads (JPEG/PNG/WebP), editorial library and the product gallery, collection cover
 -- and variation image. Videos, PDFs, private contexts and publication come later.
 --

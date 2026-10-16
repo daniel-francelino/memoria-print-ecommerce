@@ -1,5 +1,5 @@
 -- Site (CMS) dinâmico: componentes, blocos partilhados, menus, cabeçalhos e rodapés, páginas com hierarquia e
--- endereço por idioma. Ver docs/cms-dynamic-architecture.md.
+-- endereço por idioma. Ver docs/espacos/cms-dynamic-architecture.md.
 --
 -- O que muda:
 --   * `site_pages` e `site_blocks` são refeitas: a página deixa de ter chave fixa e o bloco passa a ser uma entidade

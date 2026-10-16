@@ -1,5 +1,5 @@
 // Checks that what lives twice (in the SQL and in the TypeScript) still says the same thing
-// (docs/auditoria-enums-constantes.md): permission keys, error codes, notification kinds and, when the
+// (docs/auditorias/auditoria-enums-constantes.md): permission keys, error codes, notification kinds and, when the
 // local database is running, the CHECK lists of the status columns. Run it with
 // `npm run check:consistency`; it also runs before every push.
 import { execFileSync } from "node:child_process";

@@ -1,7 +1,7 @@
 -- Point of sale, sell screen: a menu first (categories, then the collections inside the chosen one) and a grid
 -- that loads one page at a time as it scrolls, instead of the first 60 matches. The search looks at every word
 -- typed (name, SKU, variation, collection, category), ignoring case and accents. "Sob encomenda" uses the same
--- functions over the order catalog. See docs/pdv.md. Nothing here writes.
+-- functions over the order catalog. See docs/espacos/pdv.md. Nothing here writes.
 
 -- Lower case without accents, for searches typed in a hurry ("coracao" finds "Coração").
 create function public.pos_fold(p_text text) returns text

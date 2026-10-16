@@ -1,4 +1,4 @@
--- Site (CMS), phase 3: pages and blocks, navigation, footer and per-page SEO. See docs/cms-site.md, section 8.
+-- Site (CMS), phase 3: pages and blocks, navigation, footer and per-page SEO. See docs/espacos/cms-site.md, section 8.
 --
 -- The pages are fixed in this phase (Início and Catálogo) and so are their blocks: one per section of the site,
 -- in the order the site shows them today. Blocks can be edited, reordered and hidden (a hidden block keeps its

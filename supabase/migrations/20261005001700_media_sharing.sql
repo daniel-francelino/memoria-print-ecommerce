@@ -1,5 +1,5 @@
 -- Media sharing: virtual folders, share links and their audit trail.
--- See docs/partilha-multimedia.md.
+-- See docs/espacos/partilha-multimedia.md.
 --
 -- Error codes raised by the functions (mapped to Portuguese in the app):
 --   forbidden, folder_invalid, virtual_folder_not_found, virtual_folder_duplicate,

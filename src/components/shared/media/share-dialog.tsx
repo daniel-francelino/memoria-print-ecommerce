@@ -283,7 +283,7 @@ function ShareForm({
         <Alert variant="destructive">
           <AlertDescription>
             O compartilhamento precisa do armazenamento Cloudflare R2 configurado (variável
-            STORAGE_PROVIDER=r2). Veja docs/armazenamento-r2.md.
+            STORAGE_PROVIDER=r2). Veja docs/espacos/armazenamento-r2.md.
           </AlertDescription>
         </Alert>
       ) : null}

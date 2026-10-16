@@ -1,5 +1,5 @@
 -- Fairs and events: editions, preparation, stock taken to the stand, sales and orders captured there,
--- return and reconciliation. See docs/feiras.md.
+-- return and reconciliation. See docs/modulos/feiras.md.
 --
 -- Error codes raised by the functions (mapped to Portuguese in the app):
 --   forbidden, fair_not_found, fair_invalid, fair_incomplete, fair_status_invalid, fair_has_activity,

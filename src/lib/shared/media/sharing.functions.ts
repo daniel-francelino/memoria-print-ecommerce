@@ -186,7 +186,7 @@ export const removeFromVirtualFolder = createServerFn({ method: "POST" })
   });
 
 const UNAVAILABLE =
-  "O compartilhamento por link precisa do armazenamento Cloudflare R2 configurado (STORAGE_PROVIDER=r2). Veja docs/armazenamento-r2.md.";
+  "O compartilhamento por link precisa do armazenamento Cloudflare R2 configurado (STORAGE_PROVIDER=r2). Veja docs/espacos/armazenamento-r2.md.";
 
 export const getShareAvailability = createServerFn({ method: "GET" }).handler(
   async (): Promise<Result<{ available: boolean }>> => {

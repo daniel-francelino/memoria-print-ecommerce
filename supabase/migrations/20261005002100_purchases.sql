@@ -1,7 +1,7 @@
 -- Suppliers and purchases of material -----------------------------------------------------------------------
 -- Who supplies what, what is missing, what was ordered and what arrived. Stock still says how much there is and
 -- expenses still say what it cost and whether it was paid: a purchase is the request to the supplier, a receipt is
--- the arrival (and the stock entry), the invoice is an expense. See docs/compras-fornecedores.md.
+-- the arrival (and the stock entry), the invoice is an expense. See docs/modulos/compras-fornecedores.md.
 
 insert into public.actions (key, module, description, admin_only, requires) values
   ('supply.receive', 'supply', 'Confirmar a chegada de material (entra no stock)', false, '{supply.view,stock.adjust}')

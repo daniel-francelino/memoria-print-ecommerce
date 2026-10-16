@@ -1,4 +1,4 @@
--- Conversation of an order (docs/encomendas-acompanhamento-cliente.md, stage 3): text only.
+-- Conversation of an order (docs/modulos/encomendas-acompanhamento-cliente.md, stage 3): text only.
 -- The customer writes from the tracking page (`/o/<code>`), the team answers from the order. One
 -- conversation per order, kept with it.
 --

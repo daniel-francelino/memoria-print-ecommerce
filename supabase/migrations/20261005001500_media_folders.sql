@@ -1,4 +1,4 @@
--- Media library: folders to organise the files. See docs/biblioteca-multimedia.md.
+-- Media library: folders to organise the files. See docs/espacos/biblioteca-multimedia.md.
 --
 -- Error codes raised by the functions (mapped to Portuguese in the app):
 --   forbidden, folder_invalid, folder_not_found, folder_duplicate, folder_depth, folder_not_empty,

@@ -1,4 +1,4 @@
--- Reference images and files of an order (docs/encomendas-acompanhamento-cliente.md, stage 1).
+-- Reference images and files of an order (docs/modulos/encomendas-acompanhamento-cliente.md, stage 1).
 --
 -- Files are private to the order: they live under `orders/` in the same bucket as the library (R2),
 -- but never enter `media_assets`, so they cannot show up in the editorial library, in shares, in

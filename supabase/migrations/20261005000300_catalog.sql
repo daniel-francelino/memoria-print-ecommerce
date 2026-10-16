@@ -1,5 +1,5 @@
 -- Catalog: categories (with attributes and options), collections, products and variations.
--- See docs/categorias.md, docs/colecoes.md, docs/produtos.md and docs/variacoes.md.
+-- See docs/modulos/categorias.md, docs/modulos/colecoes.md, docs/modulos/produtos.md and docs/modulos/variacoes.md.
 --
 -- Error codes raised by the triggers/functions (mapped to Portuguese in the app):
 --   forbidden, category_not_active, collection_not_active, category_locked, product_not_ready,

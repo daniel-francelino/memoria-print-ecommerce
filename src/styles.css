@@ -17,7 +17,7 @@
  * Caveat (notas manuscritas, com moderação).
  *
  * Só há tema claro (a marca é «areia»): não existe modo escuro.
- * Documentação: docs/design-system.md.
+ * Documentação: docs/padroes/design-system.md.
  */
 
 @theme inline {
@@ -220,7 +220,7 @@
   }
 }
 
-/* Títulos (docs/design-system.md, 3.5): um nome por papel, em vez de repetir tamanho e letra. */
+/* Títulos (docs/padroes/design-system.md, 3.5): um nome por papel, em vez de repetir tamanho e letra. */
 @utility heading-page {
   @apply font-display text-3xl;
 }

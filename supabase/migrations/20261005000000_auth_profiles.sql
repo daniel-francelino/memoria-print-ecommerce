@@ -1,5 +1,5 @@
 -- Authentication, internal approval, roles and actions.
--- See docs/authentication.md and docs/roles-and-actions.md.
+-- See docs/fundacoes/authentication.md and docs/fundacoes/roles-and-actions.md.
 --
 -- Error codes raised by the triggers/functions (mapped to Portuguese in the app):
 --   cannot_change_own_access, last_admin_required, not_allowed, role_not_assignable,

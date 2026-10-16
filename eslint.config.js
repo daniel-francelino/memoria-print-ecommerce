@@ -20,7 +20,7 @@ const serverOnly = {
 
 const KINDS = ["components", "lib", "hooks"];
 
-/** The site has no content of its own: it comes from the CMS (docs/site-sem-fallback-estatico.md). */
+/** The site has no content of its own: it comes from the CMS (docs/espacos/site-sem-fallback-estatico.md). */
 const noSiteContentInCode = {
   group: ["@/assets/site/**", "@/data/site/**", "@/lib/site/i18n/**"],
   message:
@@ -28,7 +28,7 @@ const noSiteContentInCode = {
 };
 
 /**
- * The spaces of the project (docs/project-structure.md): inside `components`, `lib` and `hooks`
+ * The spaces of the project (docs/padroes/project-structure.md): inside `components`, `lib` and `hooks`
  * each space has its own folder, and may only import from `shared` and from the spaces it builds
  * on. The routes import from all of them.
  */
@@ -52,7 +52,7 @@ const boundary = (space, forbidden) => ({
 });
 
 /**
- * Design system (docs/design-system.md): colours come from the tokens of `styles.css`, never from
+ * Design system (docs/padroes/design-system.md): colours come from the tokens of `styles.css`, never from
  * a hex value or from the default palette of Tailwind (nor pure black or white).
  */
 const colourSelectors = [
@@ -75,7 +75,7 @@ const colourSelectors = [
 ]);
 
 /**
- * Types (docs/auditoria-tipagem-contratos.md): `x as unknown as T` silences the compiler instead
+ * Types (docs/auditorias/auditoria-tipagem-contratos.md): `x as unknown as T` silences the compiler instead
  * of checking the value. New code validates with zod (`parseOutput`) or types the source. The
  * files below still have some; the list can only shrink.
  */
@@ -109,7 +109,7 @@ const legacyTsx = legacyAsUnknownAs.filter((file) => file.endsWith(".tsx"));
 const legacyTs = legacyAsUnknownAs.filter((file) => file.endsWith(".ts"));
 
 /**
- * Components (docs/auditoria-componentes-reutilizaveis.md, R1): the card of a section is
+ * Components (docs/auditorias/auditoria-componentes-reutilizaveis.md, R1): the card of a section is
  * `SectionCard`, not the classes written out. The files below still have some (tables, floating
  * panels, forms that are a card only when not embedded); the list can only shrink.
  */
@@ -137,7 +137,7 @@ const legacyRawCard = [
   "src/components/shared/admin/section-card.tsx",
   "src/components/shared/media/image-slot.tsx",
 ];
-/** Components (docs/design-system.md, 6.3): a group of fields is a `FieldGroup`, not a raw fieldset. */
+/** Components (docs/padroes/design-system.md, 6.3): a group of fields is a `FieldGroup`, not a raw fieldset. */
 const rawFieldset = {
   selector: 'JSXOpeningElement[name.name="fieldset"]',
   message: "Use FieldGroup (components/shared/admin/field-group) instead of a raw <fieldset>.",
@@ -316,7 +316,7 @@ export default tseslint.config(
     ignores: [...legacyTs, "src/routeTree.gen.ts"],
     rules: { "no-restricted-syntax": ["error", asUnknownAs] },
   },
-  // Components stay readable (docs/auditoria-componentes-reutilizaveis.md, R5): a warning past 600
+  // Components stay readable (docs/auditorias/auditoria-componentes-reutilizaveis.md, R5): a warning past 600
   // lines. The file below is over it for now (a vendored sidebar); the list can only shrink.
   {
     files: ["src/components/**/*.tsx", "src/routes/**/*.tsx"],

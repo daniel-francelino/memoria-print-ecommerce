@@ -1,4 +1,4 @@
--- Conversation extras (docs/encomendas-acompanhamento-cliente.md, stage 7):
+-- Conversation extras (docs/modulos/encomendas-acompanhamento-cliente.md, stage 7):
 --   * Ready answers: short texts the team reuses ("Recebemos a sua referência"). They only fill the
 --     box; the person reviews and sends. Shared by everyone who answers the conversations.
 --   * Service hours: the text under the message box on the tracking page ("Respondemos de segunda a

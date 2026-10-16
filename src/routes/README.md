@@ -23,7 +23,7 @@ is `src/routes/__root.tsx`.
 ## Groups by space
 
 The files are organised by space with **route groups**: folders in parentheses. A group only
-organises: it does not change the URL and adds no layout. See `docs/project-structure.md`.
+organises: it does not change the URL and adds no layout. See `docs/padroes/project-structure.md`.
 
 | Folder | Space |
 | --- | --- |
