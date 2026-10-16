@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CalendarClock, HandCoins } from "lucide-react";
+import { EmptyState } from "@/components/shared/admin/empty-state";
 import { PageHeader } from "@/components/shared/admin/page-header";
 import { RecordUnavailable } from "@/components/shared/admin/record-unavailable";
 import { PageSkeleton } from "@/components/shared/admin/skeletons";
@@ -74,13 +75,16 @@ function ExpensePage() {
           <p className="text-sm text-muted-foreground">Sem permissão para editar este rascunho.</p>
         )
       ) : (
-        <ConfirmedExpense expense={expense} />
+        <ConfirmedExpense
+          expense={expense}
+          editable={expense.status === ExpenseStatus.Confirmed && can(auth, Action.Expenses.Update)}
+        />
       )}
     </div>
   );
 }
 
-function ConfirmedExpense({ expense }: { expense: ExpenseDetail }) {
+function ConfirmedExpense({ expense, editable }: { expense: ExpenseDetail; editable: boolean }) {
   return (
     <>
       <SectionCard className="space-y-3 text-sm">
@@ -108,25 +112,50 @@ function ConfirmedExpense({ expense }: { expense: ExpenseDetail }) {
         ) : null}
       </SectionCard>
 
-      <SectionCard title="Parcelas" icon={CalendarClock} className="space-y-2">
-        <ul className="space-y-1 text-sm">
-          {expense.allocations.map((item) => (
-            <li key={item.id} className="flex flex-wrap justify-between gap-2">
-              <span className="text-foreground">
-                {expenseNatureLabels[item.nature]}
-                {item.component ? ` · ${costComponentLabels[item.component]}` : ""}
-                {item.orderNumber ? ` · ${item.orderNumber}` : ""}
-                {item.targetLabel ? ` · ${item.targetLabel}` : ""}
-              </span>
-              <span className="text-muted-foreground">{formatMoney(item.amountCents)}</span>
-            </li>
-          ))}
-        </ul>
-      </SectionCard>
+      {editable ? (
+        <ExpenseForm expense={expense} />
+      ) : (
+        <>
+          <SectionCard title="Destinos" icon={CalendarClock} className="space-y-2">
+            <ul className="space-y-1 text-sm">
+              {expense.allocations.map((item) => (
+                <li key={item.id} className="flex flex-wrap justify-between gap-2">
+                  <span className="text-foreground">
+                    {expenseNatureLabels[item.nature]}
+                    {item.component ? ` · ${costComponentLabels[item.component]}` : ""}
+                    {item.orderNumber ? ` · ${item.orderNumber}` : ""}
+                    {item.targetLabel ? ` · ${item.targetLabel}` : ""}
+                  </span>
+                  <span className="text-muted-foreground">{formatMoney(item.amountCents)}</span>
+                </li>
+              ))}
+            </ul>
+          </SectionCard>
+          {expense.installments.length > 0 ? (
+            <SectionCard title="Parcelas de pagamento" icon={CalendarClock} className="space-y-2">
+              <ul className="space-y-1 text-sm">
+                {expense.installments.map((item) => (
+                  <li key={item.id} className="flex flex-wrap justify-between gap-2">
+                    <span className="text-foreground">
+                      Parcela {item.number} · vence em {formatDate(item.dueOn)}
+                      {item.paidOn ? ` · paga em ${formatDate(item.paidOn)}` : ""}
+                    </span>
+                    <span className="text-muted-foreground">{formatMoney(item.amountCents)}</span>
+                  </li>
+                ))}
+              </ul>
+            </SectionCard>
+          ) : null}
+        </>
+      )}
 
       <SectionCard title="Pagamentos ao fornecedor" icon={HandCoins} className="space-y-3">
         {expense.payments.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Ainda não há pagamentos.</p>
+          <EmptyState
+            icon={HandCoins}
+            title="Nenhum pagamento registrado"
+            description="Quando pagar o fornecedor, use «Registrar pagamento» no topo da página para acompanhar quanto falta liquidar."
+          />
         ) : (
           <ul className="space-y-1 text-sm">
             {expense.payments.map((item) => (

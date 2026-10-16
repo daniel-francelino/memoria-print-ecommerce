@@ -116,8 +116,8 @@ export function ExpenseStatusActions({ expense }: { expense: ExpenseDetail }) {
               title: "Confirmar despesa?",
               description: (
                 <p>
-                  Depois de confirmada não se mais edita. Confirme que as parcelas salvas estão
-                  certas.
+                  Depois de confirmada, o valor total fica travado, e as parcelas pagas também. O
+                  resto pode ser corrigido a qualquer momento.
                 </p>
               ),
               confirmLabel: "Confirmar",

@@ -27,8 +27,17 @@ import {
 } from "@/lib/erp/costs/costs.functions";
 import { saveExpenseSchema } from "@/lib/erp/costs/schemas";
 import { todayLisbon } from "@/lib/erp/reports/dates";
-import { expenseNatureLabels, type ExpenseDetail, type ExpenseNature } from "@/lib/erp/costs/types";
+import {
+  expenseNatureLabels,
+  ExpenseStatus,
+  type ExpenseDetail,
+  type ExpenseNature,
+} from "@/lib/erp/costs/types";
+import type { InstallmentDraft } from "@/lib/erp/costs/installments";
+import { Action, can } from "@/lib/shared/auth/actions";
+import { useAuth } from "@/lib/shared/auth/use-auth";
 import { type AllocationDraft, NONE } from "./expense-form-shared";
+import { ExpenseInstallmentsSection } from "./expense-installments-section";
 import { AllocationRow } from "./expense-form-allocation-row";
 import { SectionCard } from "@/components/shared/admin/section-card";
 import { bypassUnsavedGuard } from "@/lib/shared/unsaved-guard";
@@ -46,7 +55,9 @@ const blankAllocation = (nature: ExpenseNature, amount = ""): AllocationDraft =>
 
 export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
   const router = useRouter();
+  const auth = useAuth();
   const form = useFormSubmit();
+  const confirmed = expense?.status === ExpenseStatus.Confirmed;
   const categories = useQuery({
     queryKey: [QueryKey.ExpenseCategories],
     queryFn: () => listExpenseCategories(),
@@ -76,6 +87,16 @@ export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
           item.orderId && item.orderNumber ? { id: item.orderId, number: item.orderNumber } : null,
         fair: item.fairId ?? NONE,
         label: item.targetLabel ?? "",
+      })) ?? [],
+  );
+  const [installments, setInstallments] = useState<InstallmentDraft[]>(
+    () =>
+      expense?.installments.map((item) => ({
+        key: item.id,
+        id: item.id,
+        amount: centsToEurosInput(item.amountCents),
+        dueOn: item.dueOn,
+        paidOn: item.paidOn,
       })) ?? [],
   );
   const [dirty, setDirty] = useState(false);
@@ -112,7 +133,12 @@ export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
       categoryId: categoryId === NONE ? null : categoryId,
       amountCents: totalCents ?? Number.NaN,
       occurredOn,
-      dueOn: dueOn || null,
+      dueOn: installments.length > 0 ? null : dueOn || null,
+      installments: installments.map((item) => ({
+        ...(item.id ? { id: item.id } : {}),
+        amountCents: parseEurosToCents(item.amount) ?? Number.NaN,
+        dueOn: item.dueOn,
+      })),
       ...(supplier.trim() ? { supplier } : {}),
       ...(reference.trim() ? { reference } : {}),
       allocations: split
@@ -133,7 +159,9 @@ export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
       values,
       (data) => saveExpense({ data }),
       async (result) => {
-        toast.success(confirm ? "Despesa confirmada." : "Rascunho salvo.");
+        toast.success(
+          confirmed ? "Alterações salvas." : confirm ? "Despesa confirmada." : "Rascunho salvo.",
+        );
         bypassUnsavedGuard();
         setDirty(false);
         if (expense) await router.invalidate();
@@ -171,7 +199,13 @@ export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
             <Label htmlFor="expense-nature">Natureza</Label>
             <Select
               value={nature}
-              onValueChange={touch((value) => setNature(value as ExpenseNature))}
+              onValueChange={(value) => {
+                setNature(value as ExpenseNature);
+                setAllocations((current) =>
+                  current.map((row) => ({ ...row, nature: value as ExpenseNature })),
+                );
+                setDirty(true);
+              }}
             >
               <SelectTrigger id="expense-nature">
                 <SelectValue />
@@ -208,6 +242,8 @@ export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
             id="expense-amount"
             label="Valor "
             required
+            disabled={confirmed}
+            hint={confirmed ? "Travado: para mudar o valor, anule e registre outra." : undefined}
             error={form.errors["amountCents"]}
             value={amount}
             onValueChange={touch(setAmount)}
@@ -220,13 +256,15 @@ export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
             value={occurredOn}
             onChange={touch(setOccurredOn)}
           />
-          <DatePickerField
-            id="expense-due"
-            label="Vencimento "
-            clearable
-            value={dueOn}
-            onChange={touch(setDueOn)}
-          />
+          {installments.length === 0 ? (
+            <DatePickerField
+              id="expense-due"
+              label="Vencimento "
+              clearable
+              value={dueOn}
+              onChange={touch(setDueOn)}
+            />
+          ) : null}
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -258,6 +296,20 @@ export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
 
       {/* eslint-disable-next-line no-restricted-syntax -- a fieldset without a legend: it only disables its fields */}
       <fieldset disabled={disabled} className="space-y-3">
+        <legend className="font-display text-lg text-foreground">Pagamento ao fornecedor</legend>
+        <ExpenseInstallmentsSection
+          expenseId={expense?.id}
+          installments={installments}
+          onChange={touch(setInstallments)}
+          totalCents={totalCents}
+          firstDue={dueOn || occurredOn}
+          canPay={confirmed && can(auth, Action.Expenses.Pay)}
+          unsaved={dirty}
+        />
+      </fieldset>
+
+      {/* eslint-disable-next-line no-restricted-syntax -- a fieldset without a legend: it only disables its fields */}
+      <fieldset disabled={disabled} className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <legend className="font-display text-lg text-foreground">Destino</legend>
           <label className="flex items-center gap-2 text-sm text-foreground">
@@ -283,6 +335,7 @@ export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
                 key={item.key}
                 item={item}
                 index={index}
+                nature={nature}
                 onChange={(patch) => {
                   setAllocations((current) =>
                     current.map((row) => (row.key === item.key ? { ...row, ...patch } : row)),
@@ -310,13 +363,13 @@ export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
                   setDirty(true);
                 }}
               >
-                Acrescentar parcela
+                Acrescentar destino
               </Button>
               <span
                 className={splitTotal === totalCents ? "text-foreground" : "text-destructive"}
                 aria-live="polite"
               >
-                Parcelas: {formatMoney(splitTotal)} de{" "}
+                Destinos: {formatMoney(splitTotal)} de{" "}
                 {typeof totalCents === "number" ? formatMoney(totalCents) : "—"}
               </span>
             </div>
@@ -334,14 +387,23 @@ export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
       <FormError message={form.error} />
 
       <div className="flex flex-wrap justify-end gap-2">
-        <Button type="submit" variant="outline" loading={disabled}>
-          <Save aria-hidden="true" />
-          Salvar rascunho
-        </Button>
-        <Button type="button" disabled={disabled} onClick={() => submit(true)}>
-          <Check aria-hidden="true" />
-          Salvar e confirmar
-        </Button>
+        {confirmed ? (
+          <Button type="submit" loading={disabled}>
+            <Save aria-hidden="true" />
+            Salvar alterações
+          </Button>
+        ) : (
+          <>
+            <Button type="submit" variant="outline" loading={disabled}>
+              <Save aria-hidden="true" />
+              Salvar rascunho
+            </Button>
+            <Button type="button" disabled={disabled} onClick={() => submit(true)}>
+              <Check aria-hidden="true" />
+              Salvar e confirmar
+            </Button>
+          </>
+        )}
       </div>
     </SectionCard>
   );

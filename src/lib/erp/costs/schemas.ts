@@ -39,6 +39,12 @@ export const allocationSchema = z.object({
   targetLabel: z.string().trim().max(120, "Use no máximo 120 caracteres.").optional(),
 });
 
+export const installmentSchema = z.object({
+  id: id.optional(),
+  amountCents: cents("Indique um valor superior a zero."),
+  dueOn: date,
+});
+
 export const saveExpenseSchema = z.object({
   id: id.optional(),
   description: z
@@ -54,6 +60,7 @@ export const saveExpenseSchema = z.object({
   supplier: z.string().trim().max(120, "Use no máximo 120 caracteres.").optional(),
   reference: z.string().trim().max(120, "Use no máximo 120 caracteres.").optional(),
   allocations: z.array(allocationSchema).max(20),
+  installments: z.array(installmentSchema).max(36),
   confirm: z.boolean(),
 });
 
@@ -70,6 +77,7 @@ export const payExpenseSchema = z.object({
   date: date.optional(),
   reason: z.string().trim().max(300, "Use no máximo 300 caracteres.").optional(),
   idempotencyKey: z.string().min(8).max(80),
+  installmentId: id.optional(),
 });
 
 export const duplicatesSchema = z.object({

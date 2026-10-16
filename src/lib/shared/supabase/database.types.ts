@@ -549,6 +549,46 @@ export type Database = {
         };
         Relationships: [];
       };
+      expense_installments: {
+        Row: {
+          amount_cents: number;
+          due_on: string;
+          expense_id: string;
+          id: string;
+          number: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_cents: number;
+          due_on: string;
+          expense_id: string;
+          id?: string;
+          number: number;
+        };
+        Update: {
+          amount_cents?: number;
+          due_on?: string;
+          expense_id?: string;
+          id?: string;
+          number?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "expense_installments_expense_id_fkey";
+            columns: ["expense_id"];
+            isOneToOne: false;
+            referencedRelation: "expense_overview";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "expense_installments_expense_id_fkey";
+            columns: ["expense_id"];
+            isOneToOne: false;
+            referencedRelation: "expenses";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       expense_payments: {
         Row: {
           amount_cents: number;
@@ -557,6 +597,7 @@ export type Database = {
           expense_id: string;
           id: string;
           idempotency_key: string | null;
+          installment_id: string | null;
           kind: string;
           method: string;
           paid_on: string;
@@ -570,6 +611,7 @@ export type Database = {
           expense_id: string;
           id?: string;
           idempotency_key?: string | null;
+          installment_id?: string | null;
           kind: string;
           method: string;
           paid_on: string;
@@ -582,6 +624,7 @@ export type Database = {
           expense_id?: string;
           id?: string;
           idempotency_key?: string | null;
+          installment_id?: string | null;
           kind?: string;
           method?: string;
           paid_on?: string;
@@ -6070,6 +6113,35 @@ export type Database = {
       };
     };
     Views: {
+      expense_installment_status: {
+        Row: {
+          amount_cents: number | null;
+          due_on: string | null;
+          expense_id: string | null;
+          id: string | null;
+          number: number | null;
+          paid_method: string | null;
+          paid_on: string | null;
+          payment_id: string | null;
+        };
+        ComputedFields: never;
+        Relationships: [
+          {
+            foreignKeyName: "expense_installments_expense_id_fkey";
+            columns: ["expense_id"];
+            isOneToOne: false;
+            referencedRelation: "expense_overview";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "expense_installments_expense_id_fkey";
+            columns: ["expense_id"];
+            isOneToOne: false;
+            referencedRelation: "expenses";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       expense_overview: {
         Row: {
           amount_cents: number | null;
@@ -7417,6 +7489,7 @@ export type Database = {
           p_date: string | null;
           p_id: string | null;
           p_idem: string | null;
+          p_installment?: string | null;
           p_kind: string | null;
           p_method: string | null;
           p_reason: string | null;
@@ -8104,6 +8177,7 @@ export type Database = {
           p_description: string | null;
           p_due: string | null;
           p_id: string | null;
+          p_installments?: Json | null;
           p_nature: string | null;
           p_occurred: string | null;
           p_reference: string | null;

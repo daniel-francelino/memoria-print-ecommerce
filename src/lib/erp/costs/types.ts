@@ -95,8 +95,18 @@ export type ExpensePayment = {
   reason: string | null;
 };
 
+export type ExpenseInstallment = {
+  id: string;
+  number: number;
+  amountCents: number;
+  dueOn: string;
+  paymentId: string | null;
+  paidOn: string | null;
+};
+
 export type ExpenseDetail = Expense & {
   allocations: ExpenseAllocation[];
+  installments: ExpenseInstallment[];
   payments: ExpensePayment[];
 };
 

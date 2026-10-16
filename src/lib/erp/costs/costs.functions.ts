@@ -33,6 +33,7 @@ import type {
   Expense,
   ExpenseAllocation,
   ExpenseDetail,
+  ExpenseInstallment,
   ExpenseNature,
   ExpensePayment,
   ExpenseStatus,
@@ -144,19 +145,24 @@ export const getExpense = createServerFn({ method: "GET" })
     if (error) return fail(error, "Não foi possível carregar a despesa.");
     if (!row) return notFound("Despesa não encontrada.");
 
-    const [allocations, payments] = await Promise.all([
+    const [allocations, installments, payments] = await Promise.all([
       caller.supabase
         .from("expense_allocations")
         .select("*, orders(number)")
         .eq("expense_id", data.id)
         .order("amount_cents", { ascending: false }),
       caller.supabase
+        .from("expense_installment_status")
+        .select("id, number, amount_cents, due_on, payment_id, paid_on")
+        .eq("expense_id", data.id)
+        .order("number"),
+      caller.supabase
         .from("expense_payments")
         .select("id, kind, amount_cents, method, paid_on, reason")
         .eq("expense_id", data.id)
         .order("paid_on", { ascending: false }),
     ]);
-    const failure = allocations.error ?? payments.error;
+    const failure = allocations.error ?? installments.error ?? payments.error;
     if (failure) return fail(failure, "Não foi possível carregar a despesa.");
 
     return {
@@ -178,6 +184,14 @@ export const getExpense = createServerFn({ method: "GET" })
             targetLabel: item["target_label"],
           };
         }),
+        installments: (installments.data ?? []).map((item): ExpenseInstallment => ({
+          id: item.id as string,
+          number: num(item.number),
+          amountCents: num(item.amount_cents),
+          dueOn: item.due_on as string,
+          paymentId: item.payment_id,
+          paidOn: item.paid_on,
+        })),
         payments: (payments.data ?? []).map((item): ExpensePayment => ({
           id: item.id,
           kind: item.kind as ExpensePayment["kind"],
@@ -288,6 +302,11 @@ export const saveExpense = createServerFn({ method: "POST" })
         fairId: item.fairId ?? null,
         targetLabel: item.targetLabel ?? null,
       })),
+      p_installments: data.installments.map((item) => ({
+        id: item.id ?? null,
+        amountCents: item.amountCents,
+        dueOn: item.dueOn,
+      })),
       p_confirm: data.confirm,
     });
     if (error) return fail(error, "Não foi possível salvar a despesa.");
@@ -340,6 +359,7 @@ export const payExpense = createServerFn({ method: "POST" })
       p_date: data.date ?? null,
       p_reason: data.reason ?? null,
       p_idem: data.idempotencyKey,
+      p_installment: data.installmentId ?? null,
     });
     if (error) return fail(error, "Não foi possível registrar o pagamento.");
     return { ok: true };

@@ -14,11 +14,6 @@ import { type AllocationDraft, NONE } from "./expense-form-shared";
 import { ExpenseOrderPicker } from "./expense-order-picker";
 import { QueryKey } from "@/lib/shared/query-keys";
 
-const natureOptions = (Object.keys(expenseNatureLabels) as ExpenseNature[]).map((key) => ({
-  value: key,
-  label: expenseNatureLabels[key],
-}));
-
 const componentOptions = [
   { value: NONE, label: "Sem componente" },
   ...(Object.keys(costComponentLabels) as CostComponent[]).map((key) => ({
@@ -30,11 +25,13 @@ const componentOptions = [
 export function AllocationRow({
   item,
   index,
+  nature,
   onChange,
   onRemove,
 }: {
   item: AllocationDraft;
   index: number;
+  nature: ExpenseNature;
   onChange: (patch: Partial<AllocationDraft>) => void;
   onRemove: () => void;
 }) {
@@ -54,28 +51,28 @@ export function AllocationRow({
   return (
     <div className="space-y-4 rounded-xl border border-border bg-background p-4">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-sm font-medium text-foreground">Parcela {index + 1}</h3>
+        <h3 className="text-sm font-medium text-foreground">
+          Destino {index + 1}
+          {item.nature !== nature ? (
+            <span className="ml-2 font-normal text-muted-foreground">
+              {expenseNatureLabels[item.nature]}
+            </span>
+          ) : null}
+        </h3>
         <IconButton
-          label={`Remover parcela ${index + 1}`}
+          label={`Remover destino ${index + 1}`}
           icon={Trash2}
           destructive
           onClick={onRemove}
         />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2">
         <MoneyField
           id={`alloc-amount-${item.key}`}
           label="Valor"
           value={item.amount}
           onValueChange={(amount) => onChange({ amount })}
-        />
-        <SelectField
-          id={`alloc-nature-${item.key}`}
-          label="Natureza"
-          value={item.nature}
-          options={natureOptions}
-          onValueChange={(value) => onChange({ nature: value as ExpenseNature })}
         />
         {item.nature === ExpenseNature.DirectProduction ? (
           <SelectField
