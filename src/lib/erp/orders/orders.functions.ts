@@ -5,6 +5,7 @@ import { focusIds } from "@/lib/erp/dashboard/focus";
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import { purgeOrderFiles } from "@/lib/erp/orders/attachments-purge";
 import {
+  applySort,
   notFound,
   cleanSearch,
   denied,
@@ -71,24 +72,25 @@ const loadAssignees = async (caller: Caller) => {
   }));
 };
 
-const itemsPayload = (
-  items: {
-    variantId: string;
-    quantity: number;
-    unitPriceCents?: number | undefined;
-    discountCents?: number | undefined;
-    briefing?: string | undefined;
-    personalization?: string | undefined;
-  }[],
-) =>
-  items.map((item) => ({
-    variantId: item.variantId,
-    quantity: item.quantity,
-    unitPriceCents: item.unitPriceCents ?? null,
-    discountCents: item.discountCents ?? 0,
-    briefing: item.briefing ?? null,
-    personalization: item.personalization ?? null,
-  }));
+type OrderLineInput = {
+  variantId: string;
+  quantity: number;
+  unitPriceCents?: number | undefined;
+  discountCents?: number | undefined;
+  briefing?: string | undefined;
+  personalization?: string | undefined;
+};
+
+const itemPayload = (item: OrderLineInput) => ({
+  variantId: item.variantId,
+  quantity: item.quantity,
+  unitPriceCents: item.unitPriceCents ?? null,
+  discountCents: item.discountCents ?? 0,
+  briefing: item.briefing ?? null,
+  personalization: item.personalization ?? null,
+});
+
+const itemsPayload = (items: OrderLineInput[]) => items.map(itemPayload);
 
 const toLine = (row: Record<string, unknown>): OrderLine => ({
   id: row["id"] as string,
@@ -127,8 +129,6 @@ export const listOrders = createServerFn({ method: "GET" })
         "id, number, status, due_date, priority, channel, responsible_id, blocked_reason, customers(name), order_items(quantity, quantity_cancelled, quantity_prepared, quantity_delivered, unit_price_cents, discount_cents)",
         { count: "exact" },
       )
-      .order("due_date", { ascending: true, nullsFirst: false })
-      .order("created_at", { ascending: false })
       .range(from, to);
 
     if (data.status === "open") {
@@ -164,6 +164,10 @@ export const listOrders = createServerFn({ method: "GET" })
           : `number.ilike.%${search}%`,
       );
     }
+
+    query = applySort(query, data, { number: "number", due: "due_date" })
+      .order("due_date", { ascending: true, nullsFirst: false })
+      .order("created_at", { ascending: false });
 
     const { data: rows, count, error } = await query;
     if (error) return fail(error, "Não foi possível carregar as encomendas.");
@@ -493,7 +497,7 @@ export const addOrderItem = createServerFn({ method: "POST" })
     const { data: version, error } = await caller.supabase.rpc("add_order_item", {
       p_order: data.orderId,
       p_version: data.version,
-      p_item: itemsPayload([data])[0],
+      p_item: itemPayload(data),
       p_reason: data.reason ?? null,
     });
     if (error) return fail(error, "Não foi possível adicionar o artigo.");

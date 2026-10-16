@@ -7,10 +7,10 @@ package-lock.json
 bun.lock
 routeTree.gen.ts
 
-docs
+/docs
 *.md
-supabase
-public
+/supabase
+/public
 .lovable
 .claude
 .tanstack

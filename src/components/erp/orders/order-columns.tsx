@@ -23,6 +23,7 @@ export const orderColumns: DataTableColumn<OrderListItem>[] = [
   {
     id: "number",
     label: "Encomenda",
+    sortable: true,
     cell: (order) => (
       <RecordCell
         subtitle={[channelLabels[order.channel], order.responsibleName].filter(Boolean).join(" · ")}
@@ -37,6 +38,7 @@ export const orderColumns: DataTableColumn<OrderListItem>[] = [
   {
     id: "due",
     label: "Prazo",
+    sortable: true,
     cell: (order) => (order.dueDate ? formatDate(order.dueDate) : "—"),
   },
   {

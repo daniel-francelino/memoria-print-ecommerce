@@ -7,6 +7,7 @@ import {
   PaymentTerms,
   TaskStatus,
 } from "@/lib/erp/orders/types";
+import { sortParams } from "@/lib/shared/list-sort";
 import { pageField, pageSizeField } from "@/lib/shared/pagination";
 
 const id = z.string().uuid();
@@ -19,6 +20,7 @@ const optionalText = (max: number) =>
     .transform((value) => value || undefined);
 
 export const listOrdersSchema = z.object({
+  ...sortParams,
   page: pageField,
   pageSize: pageSizeField(),
   search: z.string().trim().max(80).optional(),

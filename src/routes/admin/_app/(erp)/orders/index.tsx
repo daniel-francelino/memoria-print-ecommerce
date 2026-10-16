@@ -36,6 +36,7 @@ import {
   type OrderListItem,
 } from "@/lib/erp/orders/types";
 import { ALL } from "@/lib/shared/enums";
+import { sortRequest } from "@/lib/shared/list-sort";
 
 export const Route = createFileRoute("/admin/_app/(erp)/orders/")({
   head: adminHead("Encomendas"),
@@ -77,6 +78,7 @@ function OrdersPage() {
       dueTo,
       list.debouncedSearch,
       list.page,
+      list.sort,
     ],
     queryFn: () =>
       listOrders({
@@ -92,6 +94,7 @@ function OrdersPage() {
           ...(dueFrom ? { dueFrom } : {}),
           ...(dueTo ? { dueTo } : {}),
           ...(focus ? { focus } : {}),
+          ...sortRequest(list.sort),
         },
       }),
     placeholderData: keepPreviousData,

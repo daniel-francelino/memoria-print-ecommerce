@@ -6702,6 +6702,15 @@ export type Database = {
         };
         Returns: string;
       };
+      add_order_item: {
+        Args: {
+          p_item: Json | null;
+          p_order: string | null;
+          p_reason: string | null;
+          p_version: number | null;
+        };
+        Returns: number;
+      };
       add_order_reference_link: {
         Args: {
           p_note: string | null;
@@ -7271,6 +7280,42 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      order_lock_for_lines: {
+        Args: { p_order: string | null; p_version: number | null };
+        Returns: {
+          blocked_at: string | null;
+          blocked_reason: string | null;
+          cancel_reason: string | null;
+          cancelled_at: string | null;
+          channel: string;
+          completed_at: string | null;
+          confirmed_at: string | null;
+          created_at: string;
+          created_by: string | null;
+          customer_id: string | null;
+          delivery_address: Json | null;
+          delivery_method: string;
+          deposit_cents: number;
+          due_date: string | null;
+          fair_id: string | null;
+          id: string;
+          notes: string | null;
+          number: string;
+          payment_terms: string | null;
+          priority: string;
+          responsible_id: string | null;
+          status: string;
+          updated_at: string;
+          updated_by: string | null;
+          version: number;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "orders";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       order_log: {
         Args: {
           p_action: string | null;
@@ -7360,6 +7405,10 @@ export type Database = {
       order_refresh_status: { Args: { p_order: string | null }; Returns: undefined };
       order_set_items: {
         Args: { p_items: Json | null; p_order: string | null };
+        Returns: undefined;
+      };
+      order_sync_receivable: {
+        Args: { p_order: string | null; p_reason: string | null };
         Returns: undefined;
       };
       pay_expense: {
@@ -7727,6 +7776,10 @@ export type Database = {
           p_received_on: string | null;
         };
         Returns: string;
+      };
+      refresh_order_item: {
+        Args: { p_item: string | null; p_reason: string | null; p_version: number | null };
+        Returns: Json;
       };
       refresh_sale_costs: {
         Args: { p_reason: string | null; p_sale: string | null };
