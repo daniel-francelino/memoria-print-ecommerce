@@ -1,9 +1,9 @@
 import { CalendarClock, CircleAlert, CircleCheck, CircleDashed, HandCoins } from "lucide-react";
 import { useState } from "react";
+import { IconButton } from "@/components/shared/admin/icon-button";
 import { EmptyState } from "@/components/shared/admin/empty-state";
 import { MoneyField, SelectField } from "@/components/shared/admin/form-fields";
 import { StatusBadge } from "@/components/shared/admin/status-badge";
-import { Button } from "@/components/shared/ui/button";
 import { DatePickerField } from "@/components/shared/ui/date-picker-field";
 import { InstallmentPayDialog, type InstallmentToPay } from "./expense-installment-pay-dialog";
 import {
@@ -115,12 +115,11 @@ export function ExpenseInstallmentsSection({
                           </StatusBadge>
                         )}
                         {canPay && typeof cents === "number" ? (
-                          <Button
-                            type="button"
+                          <IconButton
+                            label="Marcar como paga"
+                            icon={HandCoins}
                             variant="outline"
-                            size="sm"
-                            disabled={unsaved}
-                            title={
+                            disabledReason={
                               unsaved
                                 ? "Salve as alterações antes de registrar o pagamento."
                                 : undefined
@@ -134,10 +133,7 @@ export function ExpenseInstallmentsSection({
                                 dueOn: item.dueOn,
                               })
                             }
-                          >
-                            <HandCoins aria-hidden="true" />
-                            Marcar como paga
-                          </Button>
+                          />
                         ) : null}
                       </div>
                     ) : null}

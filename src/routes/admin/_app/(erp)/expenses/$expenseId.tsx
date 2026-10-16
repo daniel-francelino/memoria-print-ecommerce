@@ -1,5 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CalendarClock, HandCoins } from "lucide-react";
+import {
+  CalendarClock,
+  CircleDollarSign,
+  FileText,
+  HandCoins,
+  Scale,
+  Store,
+  Tag,
+} from "lucide-react";
 import { EmptyState } from "@/components/shared/admin/empty-state";
 import { PageHeader } from "@/components/shared/admin/page-header";
 import { RecordUnavailable } from "@/components/shared/admin/record-unavailable";
@@ -31,6 +39,9 @@ export const Route = createFileRoute("/admin/_app/(erp)/expenses/$expenseId")({
   pendingComponent: () => <PageSkeleton />,
   component: ExpensePage,
 });
+
+const formKey = (expense: ExpenseDetail) =>
+  expense.installments.map((item) => `${item.id}:${item.paymentId ?? ""}`).join("|");
 
 function ExpensePage() {
   const result = Route.useLoaderData();
@@ -70,7 +81,7 @@ function ExpensePage() {
 
       {isDraft ? (
         can(auth, Action.Expenses.Update) ? (
-          <ExpenseForm expense={expense} />
+          <ExpenseForm key={formKey(expense)} expense={expense} />
         ) : (
           <p className="text-sm text-muted-foreground">Sem permissão para editar este rascunho.</p>
         )
@@ -89,20 +100,42 @@ function ConfirmedExpense({ expense, editable }: { expense: ExpenseDetail; edita
     <>
       <SectionCard className="space-y-3 text-sm">
         <dl className="grid gap-3 sm:grid-cols-3">
-          <DetailRow layout="stacked" label="Valor" value={formatMoney(expense.amountCents)} />
           <DetailRow
             layout="stacked"
+            icon={CircleDollarSign}
+            label="Valor"
+            value={formatMoney(expense.amountCents)}
+          />
+          <DetailRow
+            layout="stacked"
+            icon={HandCoins}
             label="Pago ao fornecedor"
             value={formatMoney(expense.paidCents)}
           />
           <DetailRow
             layout="stacked"
+            icon={Scale}
             label="Liquidação"
             value={settlementLabels[expense.settlement]}
           />
-          <DetailRow layout="stacked" label="Categoria" value={expense.categoryName ?? "—"} />
-          <DetailRow layout="stacked" label="Fornecedor" value={expense.supplier ?? "—"} />
-          <DetailRow layout="stacked" label="Referência" value={expense.reference ?? "—"} />
+          <DetailRow
+            layout="stacked"
+            icon={Tag}
+            label="Categoria"
+            value={expense.categoryName ?? "—"}
+          />
+          <DetailRow
+            layout="stacked"
+            icon={Store}
+            label="Fornecedor"
+            value={expense.supplier ?? "—"}
+          />
+          <DetailRow
+            layout="stacked"
+            icon={FileText}
+            label="Referência"
+            value={expense.reference ?? "—"}
+          />
         </dl>
         {expense.voidReason ? (
           <p className="text-foreground">
@@ -113,7 +146,7 @@ function ConfirmedExpense({ expense, editable }: { expense: ExpenseDetail; edita
       </SectionCard>
 
       {editable ? (
-        <ExpenseForm expense={expense} />
+        <ExpenseForm key={formKey(expense)} expense={expense} />
       ) : (
         <>
           <SectionCard title="Destinos" icon={CalendarClock} className="space-y-2">

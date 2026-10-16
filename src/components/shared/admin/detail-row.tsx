@@ -24,7 +24,10 @@ export function DetailRow({
   if (layout === "stacked") {
     return (
       <div className={className}>
-        <dt className="text-xs text-muted-foreground">{label}</dt>
+        <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          {Icon ? <Icon className="size-3.5 shrink-0" aria-hidden="true" /> : null}
+          {label}
+        </dt>
         <dd className={emphasisClass[emphasis]}>{value}</dd>
       </div>
     );
