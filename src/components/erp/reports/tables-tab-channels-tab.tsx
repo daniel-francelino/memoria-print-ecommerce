@@ -7,6 +7,7 @@ import { ChartFrame, RankedBars, SERIES } from "./charts";
 import { ChartSkeleton, Notice, TableSkeleton } from "./widgets";
 import { Margin, RIGHT } from "./tables-tab-shared";
 import { formatCount } from "@/lib/erp/reports/format";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 function Share({ part, total }: { part: number; total: number }) {
   const value = total > 0 ? Math.max(part, 0) / total : 0;
@@ -28,7 +29,7 @@ function Share({ part, total }: { part: number; total: number }) {
 export function ChannelsTab({ filters }: { filters: ReportFilters }) {
   const { channel: _channel, ...rest } = filters;
   const { data, isLoading } = useQuery({
-    queryKey: ["report-channels", rest],
+    queryKey: [QueryKey.ReportChannels, rest],
     queryFn: () => getChannels({ data: rest }),
     placeholderData: keepPreviousData,
   });

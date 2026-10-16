@@ -24,6 +24,7 @@ import {
 import { SectionCard } from "@/components/shared/admin/section-card";
 import { LinkForm } from "./portal-references-link-form";
 import { UploadDialog } from "./portal-references-upload-dialog";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 const isReady = (value: PortalReferencesResult | null | undefined): value is PortalReferences =>
   value?.state === "ok";
@@ -50,7 +51,7 @@ function LinkDialog({
 
 export function PortalReferencesBlock({ token }: { token: string }) {
   const queryClient = useQueryClient();
-  const key = ["order-references", token];
+  const key = [QueryKey.OrderReferences, token];
   const [uploading, setUploading] = useState(false);
   const [addingLink, setAddingLink] = useState(false);
 

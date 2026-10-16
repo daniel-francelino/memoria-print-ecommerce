@@ -36,6 +36,7 @@ import type { JsonObject, RenderModel } from "@/lib/shared/content/render-model"
 import { getRenderModel } from "@/lib/cms/publishing/render.functions";
 import { getSiteSettings } from "@/lib/cms/settings/site.functions";
 import type { Language, SiteLayout } from "@/lib/shared/content/types";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export const Route = createFileRoute("/admin/_app/(cms)/site/layouts/$layoutId")({
   head: adminHead("Editar cabeçalho ou rodapé"),
@@ -141,7 +142,7 @@ function LayoutForm({
   });
 
   const model = useQuery({
-    queryKey: ["site-render-model", homeId ?? "", layout.version],
+    queryKey: [QueryKey.SiteRenderModel, homeId ?? "", layout.version],
     queryFn: () => getRenderModel({ data: { pageId: homeId ?? "" } }),
     enabled: Boolean(homeId),
   });

@@ -29,6 +29,7 @@ import { formatDateTime } from "@/lib/shared/format";
 import { listTableProps } from "@/lib/shared/list-table";
 import { listSiteMedia, revokeSiteMedia } from "@/lib/cms/media/media.functions";
 import type { SiteMediaItem } from "@/lib/shared/content/types";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 const PAGE_SIZE = 20;
 const FILTERS = ["all", "live", "next", "unused"] as const;
@@ -163,7 +164,7 @@ function SiteMediaPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debounced]);
   const { data, isLoading, isFetching, refetch } = useQuery({
-    queryKey: ["site-media"],
+    queryKey: [QueryKey.SiteMedia],
     queryFn: () => listSiteMedia(),
   });
 

@@ -11,6 +11,7 @@ import { getReportOptions, searchReportProducts } from "@/lib/erp/reports/report
 import { presets, todayLisbon } from "@/lib/erp/reports/dates";
 import type { ReportFilters } from "@/lib/erp/reports/types";
 import { SectionCard } from "@/components/shared/admin/section-card";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 const ALL = "all";
 
@@ -28,7 +29,7 @@ export function ReportFilterBar({
   hideArticleFilters?: boolean;
 }) {
   const options = useQuery({
-    queryKey: ["report-options"],
+    queryKey: [QueryKey.ReportOptions],
     queryFn: () => getReportOptions(),
     staleTime: 300_000,
   });
@@ -39,7 +40,7 @@ export function ReportFilterBar({
   const [productSearch, setProductSearch] = useState("");
   const debounced = useDebouncedValue(productSearch.trim(), 300);
   const products = useQuery({
-    queryKey: ["report-products", debounced],
+    queryKey: [QueryKey.ReportProducts, debounced],
     queryFn: () => searchReportProducts({ data: { search: debounced || undefined } }),
     enabled: productSearch.length > 0,
   });

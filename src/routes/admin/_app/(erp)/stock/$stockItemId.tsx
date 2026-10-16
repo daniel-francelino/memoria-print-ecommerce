@@ -55,6 +55,7 @@ import {
 } from "@/lib/erp/stock/types";
 import { ReasonDialog } from "@/components/shared/admin/reason-dialog";
 import { SectionCard } from "@/components/shared/admin/section-card";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export const Route = createFileRoute("/admin/_app/(erp)/stock/$stockItemId")({
   head: adminHead("Item de estoque"),
@@ -298,7 +299,7 @@ function History({ item, loading }: { item: StockItem; loading: boolean }) {
   const [reversing, setReversing] = useState<Movement | null>(null);
 
   const { data, isLoading, isFetching } = useQuery({
-    queryKey: ["stock", "movements", item.id, kind, from, to, debounced, page],
+    queryKey: [QueryKey.Stock, "movements", item.id, kind, from, to, debounced, page],
     queryFn: () =>
       listMovements({
         data: {
@@ -452,7 +453,7 @@ function History({ item, loading }: { item: StockItem; loading: boolean }) {
           setReversing(null);
           await Promise.all([
             router.invalidate(),
-            queryClient.invalidateQueries({ queryKey: ["stock"] }),
+            queryClient.invalidateQueries({ queryKey: [QueryKey.Stock] }),
           ]);
         }}
       />

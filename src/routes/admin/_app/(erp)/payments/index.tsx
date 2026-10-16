@@ -23,6 +23,7 @@ import { useAuth } from "@/lib/shared/auth/use-auth";
 import { listTableProps } from "@/lib/shared/list-table";
 import { listPayments, listReceivables } from "@/lib/erp/payments/payments.functions";
 import type { Receivable } from "@/lib/erp/payments/types";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export const Route = createFileRoute("/admin/_app/(erp)/payments/")({
   head: adminHead("Pagamentos"),
@@ -92,7 +93,7 @@ function Accounts({
   const [refunding, setRefunding] = useState<Receivable | null>(null);
 
   const query = useQuery({
-    queryKey: ["receivables", view, overdueOnly, list.debouncedSearch, list.page],
+    queryKey: [QueryKey.Receivables, view, overdueOnly, list.debouncedSearch, list.page],
     queryFn: () =>
       listReceivables({
         data: {
@@ -172,7 +173,7 @@ function Accounts({
           receivableId={paying.id}
           toCollectCents={paying.toCollectCents}
           title={`${paying.customerName ?? "Sem cliente"} · ${paying.orderNumber ?? paying.saleNumber ?? ""}`}
-          onDone={() => queryClient.invalidateQueries({ queryKey: ["receivables"] })}
+          onDone={() => queryClient.invalidateQueries({ queryKey: [QueryKey.Receivables] })}
         />
       ) : null}
       {refunding ? (
@@ -181,7 +182,7 @@ function Accounts({
           onOpenChange={(open) => !open && setRefunding(null)}
           receivableId={refunding.id}
           toRefundCents={refunding.toRefundCents}
-          onDone={() => queryClient.invalidateQueries({ queryKey: ["receivables"] })}
+          onDone={() => queryClient.invalidateQueries({ queryKey: [QueryKey.Receivables] })}
         />
       ) : null}
     </>
@@ -190,7 +191,7 @@ function Accounts({
 
 function Movements({ list }: { list: ListState }) {
   const query = useQuery({
-    queryKey: ["payments", list.debouncedSearch, list.page],
+    queryKey: [QueryKey.Payments, list.debouncedSearch, list.page],
     queryFn: () =>
       listPayments({
         data: {

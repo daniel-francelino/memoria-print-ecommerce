@@ -37,6 +37,7 @@ import {
 } from "@/lib/erp/orders/portal.functions";
 import { portalUrlOf } from "@/lib/erp/orders/portal-types";
 import type { Failure } from "@/lib/shared/server-utils";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 type Outcome = { ok: true } | Failure;
 
@@ -50,7 +51,7 @@ export function OrderPortalDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const queryClient = useQueryClient();
-  const key = ["order-portal-link", orderId];
+  const key = [QueryKey.OrderPortalLink, orderId];
   const [busy, setBusy] = useState(false);
   const [showPrices, setShowPrices] = useState(true);
   const [passwordDraft, setPasswordDraft] = useState<string | null>(null);

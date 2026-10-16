@@ -32,6 +32,7 @@ import {
 import type { CustomerListItem } from "@/lib/erp/customers/types";
 import { listTableProps, rowActionsFor } from "@/lib/shared/list-table";
 import { CustomerStatus } from "@/lib/erp/customers/types";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export const Route = createFileRoute("/admin/_app/(erp)/customers/")({
   head: adminHead("Clientes"),
@@ -47,16 +48,16 @@ function CustomersPage() {
   const canDelete = can(auth, "customers.delete");
 
   const list = useListState<CustomerTab>(CustomerStatus.Active);
-  const sheet = useEditorSheet<CustomerListItem>(["customers"]);
+  const sheet = useEditorSheet<CustomerListItem>([QueryKey.Customers]);
   const [sourceId, setSourceId] = useState(ALL);
 
   const { data: sources } = useQuery({
-    queryKey: ["customer-sources"],
+    queryKey: [QueryKey.CustomerSources],
     queryFn: () => listCustomerSources(),
   });
 
   const query = useQuery({
-    queryKey: ["customers", list.status, sourceId, list.debouncedSearch, list.page],
+    queryKey: [QueryKey.Customers, list.status, sourceId, list.debouncedSearch, list.page],
     queryFn: () =>
       listCustomers({
         data: {
@@ -72,7 +73,7 @@ function CustomersPage() {
   const table = listTableProps({ query, list, pageSize: CUSTOMER_PAGE_SIZE });
 
   const records = useDeleteRecords<CustomerListItem>({
-    queryKey: ["customers"],
+    queryKey: [QueryKey.Customers],
     deleteRecord: (id) => deleteCustomer({ data: { id } }),
     list: { ...list, pageSize: CUSTOMER_PAGE_SIZE, total: table.pagination.total },
     messages: {

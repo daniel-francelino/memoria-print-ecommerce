@@ -38,6 +38,7 @@ import {
 } from "@/lib/shared/content/types";
 import { cn } from "@/lib/shared/utils";
 import { SectionCard } from "@/components/shared/admin/section-card";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export const Route = createFileRoute("/admin/_app/(cms)/site/catalog/products/$productId")({
   head: adminHead("Produto na vitrine"),
@@ -77,7 +78,7 @@ function ProductShowcasePage() {
   const { result, settings } = Route.useLoaderData();
   const { productId } = Route.useParams();
   const gallery = useQuery({
-    queryKey: ["site-product-gallery", productId],
+    queryKey: [QueryKey.SiteProductGallery, productId],
     queryFn: () => getProductGallery({ data: { productId } }),
   });
 

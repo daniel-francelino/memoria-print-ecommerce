@@ -12,8 +12,9 @@ import {
 } from "./notifications.functions";
 import type { NotificationItem } from "./types";
 import { isUnread } from "./types";
+import { QueryKey } from "@/lib/shared/query-keys";
 
-export const notificationsKey = ["notifications"] as const;
+export const notificationsKey = [QueryKey.Notifications] as const;
 
 const customerKinds = new Set([
   "order.customer_message",

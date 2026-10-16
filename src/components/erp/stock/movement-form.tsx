@@ -17,6 +17,7 @@ import {
   type RegisterableMovementKind,
   type StockItem,
 } from "@/lib/erp/stock/types";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 const kindLabels: Record<RegisterableMovementKind, string> = {
   [MovementKind.Entry]: "Entrada (receber material)",
@@ -98,7 +99,7 @@ export function MovementForm({
         try {
           await Promise.all([
             router.invalidate(),
-            queryClient.invalidateQueries({ queryKey: ["stock"] }),
+            queryClient.invalidateQueries({ queryKey: [QueryKey.Stock] }),
           ]);
         } finally {
           setReloading(false);

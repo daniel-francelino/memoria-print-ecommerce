@@ -25,6 +25,7 @@ import {
 } from "@/lib/erp/orders/quote-types";
 import { portalDeliveryLabels } from "@/lib/erp/orders/portal-types";
 import { DetailRow } from "@/components/shared/admin/detail-row";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export function PortalQuoteBlock({
   token,
@@ -36,7 +37,7 @@ export function PortalQuoteBlock({
   defaultName: string;
 }) {
   const queryClient = useQueryClient();
-  const key = ["order-quote", token];
+  const key = [QueryKey.OrderQuote, token];
   const [deciding, setDeciding] = useState<"accepted" | "adjustments" | null>(null);
 
   const query = useQuery({
@@ -130,7 +131,7 @@ export function PortalQuoteBlock({
         onClose={() => setDeciding(null)}
         onDone={async () => {
           await queryClient.invalidateQueries({ queryKey: key });
-          await queryClient.invalidateQueries({ queryKey: ["order-chat", token] });
+          await queryClient.invalidateQueries({ queryKey: [QueryKey.OrderChat, token] });
         }}
       />
     </section>

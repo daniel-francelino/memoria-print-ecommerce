@@ -1,5 +1,27 @@
 import type { ValueOf } from "@/lib/shared/enums";
 
+export const NotificationKind = {
+  AccessRequested: "access.requested",
+  OrderDueSoon: "order.due_soon",
+  OrderOverdue: "order.overdue",
+  OrderApprovalPending: "order.approval_pending",
+  PaymentOverdue: "payment.overdue",
+  SupplyArriving: "supply.arriving",
+  SupplyLate: "supply.late",
+  StockLow: "stock.low",
+  FairUpcoming: "fair.upcoming",
+  FairPackingPending: "fair.packing_pending",
+  CalendarReminder: "calendar.reminder",
+  DataBackupDue: "data.backup_due",
+  SitePublished: "site.published",
+  SiteLeaving: "site.leaving",
+  PosSessionOpenLong: "pos.session_open_long",
+  SiteCustomRequest: "site.custom_request",
+  OrderCustomerMessage: "order.customer_message",
+  OrderCustomerResponse: "order.customer_response",
+  OrderCustomerUpload: "order.customer_upload",
+} as const;
+export type NotificationKind = ValueOf<typeof NotificationKind>;
 export const NotificationSeverity = {
   Info: "info",
   Warning: "warning",

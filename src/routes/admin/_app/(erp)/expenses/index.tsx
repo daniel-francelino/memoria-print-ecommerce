@@ -38,6 +38,7 @@ import {
   type ExpenseFocus,
 } from "@/lib/erp/dashboard/focus";
 import { listTableProps, rowActionsFor } from "@/lib/shared/list-table";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export const Route = createFileRoute("/admin/_app/(erp)/expenses/")({
   head: adminHead("Despesas"),
@@ -63,7 +64,15 @@ function ExpensesPage() {
   const [settlement, setSettlement] = useState<"all" | Settlement>(ALL);
 
   const query = useQuery({
-    queryKey: ["expenses", list.status, nature, settlement, focus, list.debouncedSearch, list.page],
+    queryKey: [
+      QueryKey.Expenses,
+      list.status,
+      nature,
+      settlement,
+      focus,
+      list.debouncedSearch,
+      list.page,
+    ],
     queryFn: () =>
       listExpenses({
         data: {
@@ -81,7 +90,7 @@ function ExpensesPage() {
   const table = listTableProps({ query, list, pageSize: EXPENSE_PAGE_SIZE });
 
   const records = useDeleteRecords<Expense>({
-    queryKey: ["expenses"],
+    queryKey: [QueryKey.Expenses],
     deleteRecord: (id) => deleteExpenseDraft({ data: { id } }),
     list: { ...list, pageSize: EXPENSE_PAGE_SIZE, total: table.pagination.total },
     messages: {

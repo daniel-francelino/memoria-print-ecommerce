@@ -17,6 +17,7 @@ import {
   getPurchase,
   orderPurchase,
 } from "@/lib/erp/purchases/purchases.functions";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export type PurchaseRef = {
   id: string;
@@ -86,7 +87,7 @@ export function PurchaseCancelDialog({ purchase, onClose, onDone }: DialogProps)
 
 export function PurchaseReceiveDialog({ purchase, onClose, onDone }: DialogProps) {
   const detail = useQuery({
-    queryKey: ["purchase-lines", purchase?.id],
+    queryKey: [QueryKey.PurchaseLines, purchase?.id],
     queryFn: () => getPurchase({ data: { id: purchase?.id ?? "" } }),
     enabled: purchase !== null,
     gcTime: 0,

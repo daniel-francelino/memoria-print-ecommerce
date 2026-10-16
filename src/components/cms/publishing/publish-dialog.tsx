@@ -28,8 +28,9 @@ import { changeLabels } from "@/lib/shared/content/types";
 import { SiteIssues } from "./site-issues";
 import { FormDialog } from "@/components/shared/admin/form-dialog";
 import { LIVE_IDS_KEY } from "@/hooks/cms/publishing/use-site-state";
+import { QueryKey } from "@/lib/shared/query-keys";
 
-export const PENDING_KEY = ["site-pending-count"] as const;
+export const PENDING_KEY = [QueryKey.SitePendingCount] as const;
 
 export function PublishButton({
   label = "Publicar…",
@@ -119,7 +120,7 @@ function PublishDialog({ onClose }: { onClose: () => void }) {
   const unsaved = useHasUnsavedChanges();
   const { busy, run } = useServerAction();
   const { data, isLoading, refetch, isFetching } = useQuery({
-    queryKey: ["site-publish-review"],
+    queryKey: [QueryKey.SitePublishReview],
     queryFn: () => getSiteOverview(),
     staleTime: 0,
     gcTime: 0,

@@ -30,6 +30,7 @@ import { UploadPanel } from "./upload-panel";
 import { MediaStatus } from "@/lib/shared/media/types";
 import { MediaKind } from "@/lib/shared/media/limits";
 import { ALL } from "@/lib/shared/enums";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 const PAGE_SIZE = 12;
 
@@ -78,7 +79,7 @@ export function MediaPicker({
   const { trail, children, isLoading: foldersLoading } = useMediaFolders(folderId, open);
 
   const { data, isLoading, isFetching, isPlaceholderData } = useQuery({
-    queryKey: ["media-picker", debounced, page, folderId],
+    queryKey: [QueryKey.MediaPicker, debounced, page, folderId],
     queryFn: () =>
       listMedia({
         data: {
@@ -330,9 +331,9 @@ export function MediaPicker({
                     }
                   }
                   setJustUploaded(outcomes.map((outcome) => outcome.versionId));
-                  await queryClient.invalidateQueries({ queryKey: ["media"] });
-                  await queryClient.invalidateQueries({ queryKey: ["media-picker"] });
-                  await queryClient.invalidateQueries({ queryKey: ["media-folders"] });
+                  await queryClient.invalidateQueries({ queryKey: [QueryKey.Media] });
+                  await queryClient.invalidateQueries({ queryKey: [QueryKey.MediaPicker] });
+                  await queryClient.invalidateQueries({ queryKey: [QueryKey.MediaFolders] });
                   setSearch("");
                   setPage(1);
                   setTab("library");

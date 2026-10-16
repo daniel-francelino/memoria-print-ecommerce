@@ -50,6 +50,7 @@ import {
   isDocumentMime,
 } from "@/lib/shared/media/limits";
 import { SectionCard } from "@/components/shared/admin/section-card";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 const ART_STAGES: Stage[] = [Stage.Creation, Stage.Approval, Stage.Production];
 
@@ -71,7 +72,7 @@ export function OrderArtPanel({ order }: { order: OrderDetail }) {
   const auth = useAuth();
   const router = useRouter();
   const queryClient = useQueryClient();
-  const key = ["order-art", order.id];
+  const key = [QueryKey.OrderArt, order.id];
   const active = [OrderStatus.Confirmed, OrderStatus.InProgress, OrderStatus.Ready].includes(
     order.status as never,
   );
@@ -98,7 +99,7 @@ export function OrderArtPanel({ order }: { order: OrderDetail }) {
 
   const refresh = async () => {
     await queryClient.invalidateQueries({ queryKey: key });
-    await queryClient.invalidateQueries({ queryKey: ["order-chat", order.id] });
+    await queryClient.invalidateQueries({ queryKey: [QueryKey.OrderChat, order.id] });
     await router.invalidate();
   };
 

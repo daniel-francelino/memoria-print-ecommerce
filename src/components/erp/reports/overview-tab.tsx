@@ -30,6 +30,7 @@ import {
 import { ChartFrame, CompositionBar, SERIES, TrendChart } from "./charts";
 import { ChartSkeleton, Delta, Kpi, Notice, ReportSkeleton } from "./widgets";
 import { percent } from "@/lib/erp/reports/format";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 const stateLabel: Record<CostState, string> = {
   [CostState.Definitive]: "Resultado de gestão",
@@ -43,22 +44,22 @@ export function OverviewTab({ filters }: { filters: ReportFilters }) {
   const bucket = bucketFor(filters.from, filters.to);
 
   const current = useQuery({
-    queryKey: ["report-overview", filters],
+    queryKey: [QueryKey.ReportOverview, filters],
     queryFn: () => getOverview({ data: filters }),
     placeholderData: keepPreviousData,
   });
   const before = useQuery({
-    queryKey: ["report-overview", { ...filters, ...previous }],
+    queryKey: [QueryKey.ReportOverview, { ...filters, ...previous }],
     queryFn: () => getOverview({ data: { ...filters, ...previous } }),
     enabled: compare,
   });
   const series = useQuery({
-    queryKey: ["report-series", filters, bucket],
+    queryKey: [QueryKey.ReportSeries, filters, bucket],
     queryFn: () => getSeries({ data: { ...filters, bucket } }),
     placeholderData: keepPreviousData,
   });
   const seriesBefore = useQuery({
-    queryKey: ["report-series", { ...filters, ...previous }, bucket],
+    queryKey: [QueryKey.ReportSeries, { ...filters, ...previous }, bucket],
     queryFn: () => getSeries({ data: { ...filters, ...previous, bucket } }),
     enabled: compare,
   });

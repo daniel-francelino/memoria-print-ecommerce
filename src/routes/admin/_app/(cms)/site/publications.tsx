@@ -25,6 +25,7 @@ import {
 } from "@/lib/cms/settings/site.functions";
 import { changeLabels, type SiteRelease } from "@/lib/shared/content/types";
 import { SectionCard } from "@/components/shared/admin/section-card";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 const PAGE_SIZE = 20;
 
@@ -53,13 +54,13 @@ function PublicationsPage() {
   const { busy, run } = useServerAction();
 
   const { data, isLoading, isFetching, refetch } = useQuery({
-    queryKey: ["site-releases", page],
+    queryKey: [QueryKey.SiteReleases, page],
     queryFn: () => listSiteReleases({ data: { page, pageSize: PAGE_SIZE } }),
     placeholderData: keepPreviousData,
   });
 
   const lost = useQuery({
-    queryKey: ["site-restore-review"],
+    queryKey: [QueryKey.SiteRestoreReview],
     queryFn: () => getSiteOverview(),
     enabled: reverting !== null,
     staleTime: 0,
@@ -77,7 +78,7 @@ function PublicationsPage() {
         await Promise.all([
           refetch(),
           router.invalidate(),
-          queryClient.invalidateQueries({ queryKey: ["site-live-ids"] }),
+          queryClient.invalidateQueries({ queryKey: [QueryKey.SiteLiveIds] }),
         ]);
       },
     });
@@ -98,7 +99,7 @@ function PublicationsPage() {
           await Promise.all([
             refetch(),
             router.invalidate(),
-            queryClient.invalidateQueries({ queryKey: ["site-live-ids"] }),
+            queryClient.invalidateQueries({ queryKey: [QueryKey.SiteLiveIds] }),
           ]);
         },
       },

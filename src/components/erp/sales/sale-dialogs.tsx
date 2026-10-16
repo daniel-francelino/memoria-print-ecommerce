@@ -23,6 +23,7 @@ import { returnSchema, voidSaleSchema } from "@/lib/erp/sales/schemas";
 import { getSale, registerSaleReturn, voidSale } from "@/lib/erp/sales/sales.functions";
 import type { SaleItem } from "@/lib/erp/sales/types";
 import { ReasonDialog } from "@/components/shared/admin/reason-dialog";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export type SaleRef = { id: string; number: string };
 
@@ -146,7 +147,7 @@ export function SaleReturnDialog({
 }: DialogProps & { items?: SaleItem[] | undefined }) {
   const [busy, setBusy] = useState(false);
   const detail = useQuery({
-    queryKey: ["sale-lines", sale?.id],
+    queryKey: [QueryKey.SaleLines, sale?.id],
     queryFn: () => getSale({ data: { id: sale?.id ?? "" } }),
     enabled: sale !== null && !items,
     gcTime: 0,

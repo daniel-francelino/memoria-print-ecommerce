@@ -28,6 +28,7 @@ import {
 import { getAttention } from "@/lib/erp/dashboard/dashboard.functions";
 import { NotificationSeverity } from "@/lib/shared/notifications/types";
 import { clockTime, plural } from "@/lib/shared/format";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 type Severity = "urgent" | "warning" | "info";
 
@@ -78,7 +79,7 @@ function AttentionCard({ card }: { card: CardDef }) {
 
 export function AttentionCards({ pendingUsers }: { pendingUsers: number }) {
   const query = useQuery({
-    queryKey: ["dashboard", "attention"],
+    queryKey: [QueryKey.Dashboard, "attention"],
     queryFn: () => getAttention(),
     ...LIVE,
   });

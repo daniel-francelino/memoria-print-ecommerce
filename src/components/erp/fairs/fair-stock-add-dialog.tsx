@@ -9,6 +9,7 @@ import { useDebouncedValue } from "@/hooks/shared/use-debounced-value";
 import { saveFairPackingItem, searchStockForFair } from "@/lib/erp/fairs/fairs.functions";
 import { parseQty, type RunAction } from "./fair-stock-shared";
 import { FormDialog } from "@/components/shared/admin/form-dialog";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export function FairStockAddDialog({
   fairId,
@@ -39,7 +40,7 @@ export function FairStockAddDialog({
   }, [open]);
 
   const found = useQuery({
-    queryKey: ["fair-stock-search", debounced],
+    queryKey: [QueryKey.FairStockSearch, debounced],
     queryFn: () => searchStockForFair({ data: { search: debounced || undefined } }),
     enabled: open && search.length > 0,
   });

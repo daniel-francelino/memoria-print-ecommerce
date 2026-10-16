@@ -19,6 +19,7 @@ import { formatDateTime, formatMoney } from "@/lib/shared/format";
 import { listPosSessionHistory, reopenPosSession } from "@/lib/pdv/sell/pos.functions";
 import { sessionCode, type PosSession, PosSessionStatus } from "@/lib/pdv/sell/types";
 import { FormDialog } from "@/components/shared/admin/form-dialog";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 const PAGE_SIZE = 20;
 
@@ -38,7 +39,7 @@ function SessionsPage() {
     isFetching,
     refetch,
   } = useQuery({
-    queryKey: ["pos-session-history", page],
+    queryKey: [QueryKey.PosSessionHistory, page],
     queryFn: () => listPosSessionHistory({ data: { page, pageSize: PAGE_SIZE } }),
     placeholderData: keepPreviousData,
   });

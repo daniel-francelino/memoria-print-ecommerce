@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { SelectField } from "@/components/shared/admin/form-fields";
 import { listSiteMenus } from "@/lib/cms/menus/menus.functions";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export function MenuSelect({
   id,
@@ -20,7 +21,7 @@ export function MenuSelect({
   disabled?: boolean | undefined;
 }) {
   const menus = useQuery({
-    queryKey: ["site-menus"],
+    queryKey: [QueryKey.SiteMenus],
     queryFn: () => listSiteMenus(),
     staleTime: 30_000,
   });

@@ -24,6 +24,7 @@ import {
 import { downloadEntries } from "@/lib/shared/media/zip-download";
 import { NoticeCard } from "@/components/shared/admin/notice-card";
 import { SectionCard } from "@/components/shared/admin/section-card";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 const idOf = (value: unknown) =>
   typeof value === "string" && /^[0-9a-f-]{36}$/i.test(value) ? value : undefined;
@@ -75,7 +76,7 @@ function SharePage() {
   const firstLoad = useRef(true);
 
   const query = useQuery({
-    queryKey: ["share", token, folder ?? null],
+    queryKey: [QueryKey.Share, token, folder ?? null],
     queryFn: () => {
       const record = firstLoad.current;
       firstLoad.current = false;
@@ -86,7 +87,7 @@ function SharePage() {
     retry: false,
   });
 
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ["share", token] });
+  const refresh = () => queryClient.invalidateQueries({ queryKey: [QueryKey.Share, token] });
   const data = query.data;
 
   return (

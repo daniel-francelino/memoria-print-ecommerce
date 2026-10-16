@@ -28,6 +28,7 @@ import {
 } from "@/lib/erp/orders/quote-types";
 import { OrderStatus, type OrderDetail } from "@/lib/erp/orders/types";
 import { SectionCard } from "@/components/shared/admin/section-card";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 const responseText = (quote: OrderQuote) => {
   const response = quote.response;
@@ -40,7 +41,7 @@ const responseText = (quote: OrderQuote) => {
 export function OrderQuotePanel({ order }: { order: OrderDetail }) {
   const auth = useAuth();
   const queryClient = useQueryClient();
-  const key = ["order-quotes", order.id];
+  const key = [QueryKey.OrderQuotes, order.id];
   const draft = order.status === OrderStatus.Draft;
   const allowed = can(auth, "orders.share");
 
@@ -144,8 +145,8 @@ export function OrderQuotePanel({ order }: { order: OrderDetail }) {
         onClose={() => setSending(false)}
         onSent={async () => {
           await queryClient.invalidateQueries({ queryKey: key });
-          await queryClient.invalidateQueries({ queryKey: ["order-chat", order.id] });
-          await queryClient.invalidateQueries({ queryKey: ["order-portal-link", order.id] });
+          await queryClient.invalidateQueries({ queryKey: [QueryKey.OrderChat, order.id] });
+          await queryClient.invalidateQueries({ queryKey: [QueryKey.OrderPortalLink, order.id] });
           setSharing(true);
         }}
       />

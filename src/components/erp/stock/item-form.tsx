@@ -27,6 +27,7 @@ import {
 } from "@/lib/erp/stock/types";
 import { invalid } from "@/lib/shared/server-utils";
 import { bypassUnsavedGuard } from "@/lib/shared/unsaved-guard";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 const parseDecimal = (text: string) => {
   const cleaned = text.trim().replace(",", ".");
@@ -68,7 +69,7 @@ export function StockItemForm({
 
   const queryClient = useQueryClient();
   const materials = useQuery({
-    queryKey: ["materials"],
+    queryKey: [QueryKey.Materials],
     queryFn: () => listMaterials(),
     enabled: withCost && !!item,
   });
@@ -123,7 +124,7 @@ export function StockItemForm({
           return setStockItemCost({ data: parsedCost.data });
         },
         async () => {
-          if (costDirty) await queryClient.invalidateQueries({ queryKey: ["materials"] });
+          if (costDirty) await queryClient.invalidateQueries({ queryKey: [QueryKey.Materials] });
           toast.success("Item salvo.");
           if (onSaved) {
             await onSaved();

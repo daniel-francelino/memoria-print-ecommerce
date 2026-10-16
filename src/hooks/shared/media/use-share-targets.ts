@@ -4,8 +4,9 @@ import { listShareTargets } from "@/lib/shared/media/sharing.functions";
 import type { ShareTarget } from "@/lib/shared/media/sharing-types";
 import { ShareKind } from "@/lib/shared/media/sharing-types";
 import type { MediaFolder } from "@/lib/shared/media/types";
+import { QueryKey } from "@/lib/shared/query-keys";
 
-export const SHARE_TARGETS_KEY = ["media-share-targets"] as const;
+export const SHARE_TARGETS_KEY = [QueryKey.MediaShareTargets] as const;
 
 export function useShareTargets(enabled = true) {
   const { data } = useQuery({

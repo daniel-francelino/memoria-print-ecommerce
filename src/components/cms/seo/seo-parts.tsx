@@ -13,6 +13,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/shared/ui/tooltip";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export function SearchPreview({
   seo,
@@ -28,7 +29,7 @@ export function SearchPreview({
   image?: { versionId: string } | null | undefined;
 }) {
   const picture = useQuery({
-    queryKey: ["site-image-pictures", image?.versionId ?? ""],
+    queryKey: [QueryKey.SiteImagePictures, image?.versionId ?? ""],
     queryFn: () => getSiteImagePictures({ data: { ids: image ? [image.versionId] : [] } }),
     enabled: Boolean(image),
   });
@@ -119,7 +120,7 @@ export function OgImageField({
 }) {
   const [pickedUrl, setPickedUrl] = useState<Record<string, string | null>>({});
   const picture = useQuery({
-    queryKey: ["site-image-pictures", value?.versionId ?? ""],
+    queryKey: [QueryKey.SiteImagePictures, value?.versionId ?? ""],
     queryFn: () => getSiteImagePictures({ data: { ids: value ? [value.versionId] : [] } }),
     enabled: Boolean(value && !(value.versionId in pickedUrl)),
   });

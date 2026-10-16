@@ -16,6 +16,7 @@ import { consumeMaterial, listMaterials } from "@/lib/erp/costs/costs.functions"
 import { consumeSchema } from "@/lib/erp/costs/schemas";
 import { formatMoney } from "@/lib/shared/format";
 import { FormDialog } from "@/components/shared/admin/form-dialog";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export function ConsumeMaterialDialog({
   open,
@@ -38,7 +39,7 @@ export function ConsumeMaterialDialog({
   const [attempt, setAttempt] = useState(() => crypto.randomUUID());
 
   const materials = useQuery({
-    queryKey: ["materials"],
+    queryKey: [QueryKey.Materials],
     queryFn: () => listMaterials(),
     enabled: open,
   });

@@ -19,6 +19,7 @@ import { formatMoney } from "@/lib/shared/format";
 import { listPosMenu, searchPosVariants } from "@/lib/pdv/sell/pos.functions";
 import type { PosMenuCategory, PosSession, PosVariant } from "@/lib/pdv/sell/types";
 import { cn } from "@/lib/shared/utils";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 const PAGE_SIZE = 24;
 const MAX_CHIPS = 6;
@@ -206,7 +207,7 @@ export function PosCatalog({
   const [showAll, setShowAll] = useState(false);
 
   const menuQuery = useQuery({
-    queryKey: ["pos-menu", session.id, orderMode],
+    queryKey: [QueryKey.PosMenu, session.id, orderMode],
     queryFn: () => listPosMenu({ data: { sessionId: session.id, orders: orderMode } }),
     staleTime: 60_000,
   });
@@ -225,7 +226,7 @@ export function PosCatalog({
     pageSize: PAGE_SIZE,
   };
   const query = useInfiniteQuery({
-    queryKey: ["pos-variants", request],
+    queryKey: [QueryKey.PosVariants, request],
     queryFn: ({ pageParam }) => searchPosVariants({ data: { ...request, page: pageParam } }),
     initialPageParam: 1,
     getNextPageParam: (last, pages) => {

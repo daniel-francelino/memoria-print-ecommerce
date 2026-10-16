@@ -21,6 +21,7 @@ import { getSupplier } from "@/lib/erp/purchases/suppliers.functions";
 import { supplierStatusLabels } from "@/lib/erp/purchases/types";
 import { ALL } from "@/lib/shared/enums";
 import { SectionCard } from "@/components/shared/admin/section-card";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export const Route = createFileRoute("/admin/_app/(erp)/suppliers/$supplierId")({
   head: adminHead("Fornecedor"),
@@ -84,7 +85,7 @@ const rowClass =
 function Purchases({ supplierId }: { supplierId: string }) {
   const auth = useAuth();
   const { data, isLoading } = useQuery({
-    queryKey: ["purchases", "supplier", supplierId],
+    queryKey: [QueryKey.Purchases, "supplier", supplierId],
     queryFn: () =>
       listPurchases({
         data: { page: 1, pageSize: 10, status: ALL, supplierId },

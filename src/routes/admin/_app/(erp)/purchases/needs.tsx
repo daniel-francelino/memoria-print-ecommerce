@@ -19,6 +19,7 @@ import { listNeeds, savePurchase, setBuyFlag } from "@/lib/erp/purchases/purchas
 import type { Need } from "@/lib/erp/purchases/types";
 import { formatQuantity, type StockUnit } from "@/lib/erp/stock/types";
 import { SectionCard } from "@/components/shared/admin/section-card";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export const Route = createFileRoute("/admin/_app/(erp)/purchases/needs")({
   head: adminHead("O que falta comprar"),
@@ -26,7 +27,7 @@ export const Route = createFileRoute("/admin/_app/(erp)/purchases/needs")({
   component: NeedsPage,
 });
 
-const NEEDS_KEY = ["purchase-needs"] as const;
+const NEEDS_KEY = [QueryKey.PurchaseNeeds] as const;
 const NONE = "none";
 
 function NeedsPage() {

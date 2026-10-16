@@ -19,6 +19,7 @@ import type { ProductsField } from "@/lib/shared/content/blocks";
 import { listProductChoices, type ProductChoice } from "@/lib/cms/showcase/showcase.functions";
 import { RowActions, SortableList, SortableRow } from "@/components/cms/editor/sortable-list";
 import { useSortableOrder } from "@/hooks/cms/editor/use-sortable-order";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export function ProductsEditor({
   field,
@@ -37,7 +38,7 @@ export function ProductsEditor({
   const [adding, setAdding] = useState(false);
   const [search, setSearch] = useState("");
   const choices = useQuery({
-    queryKey: ["site-product-choices"],
+    queryKey: [QueryKey.SiteProductChoices],
     queryFn: () => listProductChoices(),
     staleTime: 30_000,
   });

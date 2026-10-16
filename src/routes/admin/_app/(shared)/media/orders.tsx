@@ -18,6 +18,7 @@ import { formatDate } from "@/lib/shared/format";
 import { formatBytes, isDocumentMime } from "@/lib/shared/media/limits";
 import { getOrderAttachmentLink } from "@/lib/erp/orders/attachments.functions";
 import { listOrderLibrary, type OrderLibraryItem } from "@/lib/erp/orders/order-library.functions";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export const Route = createFileRoute("/admin/_app/(shared)/media/orders")({
   head: adminHead("Referências das encomendas"),
@@ -33,7 +34,7 @@ function OrderReferencesPage() {
   const term = useDebouncedValue(search.trim(), 300);
 
   const query = useQuery({
-    queryKey: ["order-library", term, page],
+    queryKey: [QueryKey.OrderLibrary, term, page],
     queryFn: () =>
       listOrderLibrary({
         data: { page, pageSize: PAGE_SIZE, ...(term ? { search: term } : {}) },

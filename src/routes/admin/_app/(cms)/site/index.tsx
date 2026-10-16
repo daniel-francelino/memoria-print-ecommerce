@@ -36,6 +36,7 @@ import { listCustomRequests } from "@/lib/cms/requests/requests.functions";
 import { getSiteOverview } from "@/lib/cms/settings/site.functions";
 import { changeLabels, type SiteOverview } from "@/lib/shared/content/types";
 import { SectionCard } from "@/components/shared/admin/section-card";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export const Route = createFileRoute("/admin/_app/(cms)/site/")({
   head: adminHead("Site"),
@@ -225,7 +226,7 @@ function NextSteps({ overview }: { overview: SiteOverview }) {
   const { auth } = Route.useRouteContext();
   const canRequests = can(auth, "site.requests");
   const requests = useQuery({
-    queryKey: ["site-requests-new-count"],
+    queryKey: [QueryKey.SiteRequestsNewCount],
     queryFn: () => listCustomRequests({ data: { status: "new", page: 1, pageSize: 1 } }),
     enabled: canRequests,
   });

@@ -27,6 +27,7 @@ import { formatDate, formatDateTime, formatMoney } from "@/lib/shared/format";
 import { CostState } from "@/lib/erp/reports/types";
 import { Section } from "./fair-panels-shared";
 import { useRun } from "@/hooks/shared/use-run";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 function Fig({
   icon: Icon,
@@ -57,7 +58,7 @@ export function FairBalancePanel({ fair }: { fair: FairDetail }) {
   const auth = useAuth();
   const { busy, run } = useRun();
   const { data, isLoading } = useQuery({
-    queryKey: ["fair-balance", fair.id, fair.version, fair.packing],
+    queryKey: [QueryKey.FairBalance, fair.id, fair.version, fair.packing],
     queryFn: () => getFairBalance({ data: { id: fair.id } }),
   });
 

@@ -34,6 +34,7 @@ import { useAuth } from "@/lib/shared/auth/use-auth";
 import { listAssignableRoles, listProfiles, setAccess } from "@/lib/shared/auth/users.functions";
 import { formatDate } from "@/lib/shared/format";
 import { SectionCard } from "@/components/shared/admin/section-card";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export const Route = createFileRoute("/admin/_app/(shared)/users")({
   beforeLoad: ({ context }) => requireAction(context, "users.view"),
@@ -57,7 +58,7 @@ function UsersPage() {
   const debouncedSearch = useDebouncedValue(search.trim(), 300);
 
   const { data, isLoading, isFetching, refetch } = useQuery({
-    queryKey: ["users", status, debouncedSearch, page],
+    queryKey: [QueryKey.Users, status, debouncedSearch, page],
     queryFn: () =>
       listProfiles({
         data: { page, pageSize: PAGE_SIZE, status, search: debouncedSearch || undefined },
@@ -205,7 +206,7 @@ function UserCard({ row, roles }: { row: ProfileRow; roles: RoleSummary[] }) {
     setNote("");
     resetAuthCache();
     await Promise.all([
-      queryClient.invalidateQueries({ queryKey: ["users"] }),
+      queryClient.invalidateQueries({ queryKey: [QueryKey.Users] }),
       router.invalidate(),
     ]);
     return true;

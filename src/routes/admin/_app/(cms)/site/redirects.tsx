@@ -40,6 +40,7 @@ import { saveRedirectSchema } from "@/lib/shared/content/schemas";
 import type { SiteRedirect } from "@/lib/shared/content/types";
 import { SectionCard } from "@/components/shared/admin/section-card";
 import { FormDialog } from "@/components/shared/admin/form-dialog";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 const PAGE_SIZE = 20;
 
@@ -75,7 +76,7 @@ function RedirectsPage() {
   const [text, setText] = useState(search.q ?? "");
   const debounced = useDebouncedValue(text.trim(), 300);
   const { data, isLoading, isFetching, refetch } = useQuery({
-    queryKey: ["site-redirects"],
+    queryKey: [QueryKey.SiteRedirects],
     queryFn: () => listSiteRedirects(),
   });
 

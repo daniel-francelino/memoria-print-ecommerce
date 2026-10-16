@@ -14,11 +14,12 @@ import { type FairDetail, FairStatus } from "@/lib/erp/fairs/types";
 import { formatDate, formatMoney } from "@/lib/shared/format";
 import { orderStatusLabels, type OrderStatus } from "@/lib/erp/orders/types";
 import { Section } from "./fair-panels-shared";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export function FairActivity({ fair }: { fair: FairDetail }) {
   const auth = useAuth();
   const activity = useQuery({
-    queryKey: ["fair-activity", fair.id],
+    queryKey: [QueryKey.FairActivity, fair.id],
     queryFn: () => getFairActivity({ data: { id: fair.id } }),
   });
   const data = activity.data?.ok ? activity.data : null;

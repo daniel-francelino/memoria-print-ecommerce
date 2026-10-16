@@ -23,6 +23,7 @@ import { getWeek } from "@/lib/erp/dashboard/dashboard.functions";
 import { weekKindLabels, type WeekItem, WeekKind } from "@/lib/erp/dashboard/types";
 import { todayLisbon } from "@/lib/erp/reports/dates";
 import { LOCALE } from "@/lib/shared/format";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 const DAY = 86_400_000;
 const addDays = (date: string, days: number) =>
@@ -85,7 +86,7 @@ export function WeekAgenda() {
   const auth = useAuth();
   const today = todayLisbon();
   const query = useQuery({
-    queryKey: ["dashboard", "week", today],
+    queryKey: [QueryKey.Dashboard, "week", today],
     queryFn: () => getWeek({ data: { to: addDays(today, 6) } }),
     ...LIVE,
   });

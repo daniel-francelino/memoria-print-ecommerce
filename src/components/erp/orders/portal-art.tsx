@@ -25,6 +25,7 @@ import {
 } from "@/lib/erp/orders/art-types";
 import { decidePortalArt, openPortalArt } from "@/lib/erp/orders/art.functions";
 import { readCustomerName, saveCustomerName } from "@/lib/erp/orders/chat-name";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 type Decision = {
   line: PortalArtLine;
@@ -34,7 +35,7 @@ type Decision = {
 
 export function PortalArtBlock({ token, defaultName }: { token: string; defaultName: string }) {
   const queryClient = useQueryClient();
-  const key = ["order-art", token];
+  const key = [QueryKey.OrderArt, token];
   const [deciding, setDeciding] = useState<Decision | null>(null);
 
   const query = useQuery({
@@ -78,8 +79,8 @@ export function PortalArtBlock({ token, defaultName }: { token: string; defaultN
         onClose={() => setDeciding(null)}
         onDone={async () => {
           await queryClient.invalidateQueries({ queryKey: key });
-          await queryClient.invalidateQueries({ queryKey: ["order-portal", token] });
-          await queryClient.invalidateQueries({ queryKey: ["order-chat", token] });
+          await queryClient.invalidateQueries({ queryKey: [QueryKey.OrderPortal, token] });
+          await queryClient.invalidateQueries({ queryKey: [QueryKey.OrderChat, token] });
         }}
       />
     </section>

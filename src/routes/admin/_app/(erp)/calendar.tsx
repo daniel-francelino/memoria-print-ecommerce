@@ -38,6 +38,7 @@ import type { CalendarEvent } from "@/lib/erp/calendar/types";
 import { todayLisbon } from "@/lib/erp/reports/dates";
 import { EventStatus } from "@/lib/erp/calendar/types";
 import { attempt } from "@/lib/shared/attempt";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 const VIEWS: CalendarView[] = [
   CalendarView.Month,
@@ -140,14 +141,14 @@ function CalendarPage() {
   const canManage = can(auth, "calendar.manage");
 
   const query = useQuery({
-    queryKey: ["calendar", "period", from, to],
+    queryKey: [QueryKey.Calendar, "period", from, to],
     queryFn: () => getCalendarEvents({ data: { from, to } }),
     placeholderData: keepPreviousData,
     refetchOnWindowFocus: true,
   });
 
   const lateQuery = useQuery({
-    queryKey: ["calendar", "late", today],
+    queryKey: [QueryKey.Calendar, "late", today],
     queryFn: () =>
       getCalendarEvents({ data: { from: addDays(today, -90), to: addDays(today, -1) } }),
     enabled: view === CalendarView.Agenda,

@@ -36,6 +36,7 @@ import { maskEmail } from "@/lib/shared/format";
 import { DEFAULT_PHONE_COUNTRY, formatPhone, splitPhone } from "@/lib/shared/phone";
 import type { CustomerMatch } from "@/lib/erp/customers/types";
 import { DuplicateDialog } from "./duplicate-dialog";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export type PickedCustomer = { id: string; name: string };
 
@@ -67,7 +68,7 @@ export function CustomerPicker({
   const [matches, setMatches] = useState<CustomerMatch[] | null>(null);
 
   const { data, isFetching } = useQuery({
-    queryKey: ["customer-picker", debounced],
+    queryKey: [QueryKey.CustomerPicker, debounced],
     queryFn: () => searchCustomers({ data: { search: debounced || undefined } }),
     enabled: open,
   });
@@ -112,7 +113,7 @@ export function CustomerPicker({
       return;
     }
     toast.success("Cliente criado.");
-    await queryClient.invalidateQueries({ queryKey: ["customers"] });
+    await queryClient.invalidateQueries({ queryKey: [QueryKey.Customers] });
     choose({ id: res.id, name: parsed.data.name });
     setName("");
     setEmail("");

@@ -32,6 +32,7 @@ import {
   toPayloadLines,
 } from "@/lib/erp/payments/payment-lines";
 import type { DraftLine } from "@/lib/erp/payments/payment-lines";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export type OrderCartLine = {
   id: string;
@@ -99,7 +100,7 @@ export function PosOrderDialog({
   if (!open && wasOpen) setWasOpen(false);
 
   const { data: assignees } = useQuery({
-    queryKey: ["pos-assignees"],
+    queryKey: [QueryKey.PosAssignees],
     queryFn: () => listAssignees(),
     enabled: open,
     staleTime: 5 * 60_000,

@@ -44,6 +44,7 @@ import { sortRequest } from "@/lib/shared/list-sort";
 import { listTableProps, rowActionsFor } from "@/lib/shared/list-table";
 import { listAssignees } from "@/lib/erp/orders/orders.functions";
 import { ALL } from "@/lib/shared/enums";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export const Route = createFileRoute("/admin/_app/(erp)/fairs/")({
   head: adminHead("Feiras"),
@@ -65,17 +66,25 @@ function FairsPage() {
   const { focus } = Route.useSearch();
   const list = useListState<FairTab>(focus === "balance" ? "held" : "active");
   const [kind, setKind] = useState<FairKind | typeof ALL>(ALL);
-  const sheet = useEditorSheet<FairListItem>(["fairs"], {
+  const sheet = useEditorSheet<FairListItem>([QueryKey.Fairs], {
     onCreated: (id) => router.navigate({ to: "/admin/fairs/$fairId", params: { fairId: id } }),
   });
 
   const { data: assignees } = useQuery({
-    queryKey: ["assignees"],
+    queryKey: [QueryKey.Assignees],
     queryFn: () => listAssignees(),
   });
 
   const query = useQuery({
-    queryKey: ["fairs", list.status, focus, kind, list.debouncedSearch, list.page, list.sort],
+    queryKey: [
+      QueryKey.Fairs,
+      list.status,
+      focus,
+      kind,
+      list.debouncedSearch,
+      list.page,
+      list.sort,
+    ],
     queryFn: () =>
       listFairs({
         data: {
@@ -94,7 +103,7 @@ function FairsPage() {
   const table = listTableProps({ query, list, pageSize: FAIR_PAGE_SIZE });
 
   const records = useDeleteRecords<FairListItem>({
-    queryKey: ["fairs"],
+    queryKey: [QueryKey.Fairs],
     deleteRecord: (id) => deleteFair({ data: { id } }),
     list: { ...list, pageSize: FAIR_PAGE_SIZE, total: table.pagination.total },
     messages: {
@@ -109,7 +118,7 @@ function FairsPage() {
   const [confirming, setConfirming] = useState<FairRef | null>(null);
   const [cancelling, setCancelling] = useState<FairRef | null>(null);
   const canUpdate = can(auth, "fairs.update");
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ["fairs"] });
+  const refresh = () => queryClient.invalidateQueries({ queryKey: [QueryKey.Fairs] });
   const baseActions = rowActionsFor<FairListItem>({
     onEdit: canUpdate
       ? (fair) => void router.navigate({ to: "/admin/fairs/$fairId", params: { fairId: fair.id } })

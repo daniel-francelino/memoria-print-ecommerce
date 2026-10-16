@@ -27,6 +27,7 @@ import { formatDate, formatMoney } from "@/lib/shared/format";
 import { orderStatusLabels, type OrderStatus } from "@/lib/erp/orders/types";
 import { listCustomerSales } from "@/lib/erp/sales/sales.functions";
 import { SectionCard } from "@/components/shared/admin/section-card";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export const Route = createFileRoute("/admin/_app/(erp)/customers/$customerId")({
   head: adminHead("Cliente"),
@@ -126,7 +127,7 @@ function Orders({ customerId }: { customerId: string }) {
   const [page, setPage] = useState(1);
 
   const { data, isLoading, isFetching } = useQuery({
-    queryKey: ["customer-orders", customerId, page],
+    queryKey: [QueryKey.CustomerOrders, customerId, page],
     queryFn: () => getCustomerOrders({ data: { customerId, page, pageSize: PAGE_SIZE } }),
     enabled: allowed,
     placeholderData: keepPreviousData,
@@ -211,7 +212,7 @@ function Purchases({ customerId }: { customerId: string }) {
   const auth = useAuth();
   const allowed = can(auth, "sales.view");
   const { data, isLoading } = useQuery({
-    queryKey: ["customer-sales", customerId],
+    queryKey: [QueryKey.CustomerSales, customerId],
     queryFn: () => listCustomerSales({ data: { customerId } }),
     enabled: allowed,
   });

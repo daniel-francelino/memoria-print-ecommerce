@@ -55,6 +55,7 @@ import {
   type SiteCustomRequest,
 } from "@/lib/shared/content/types";
 import { StatusBadge as ToneBadge, type StatusTone } from "@/components/shared/admin/status-badge";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 type Search = {
   status?: RequestStatus | undefined;
@@ -171,7 +172,7 @@ function RequestsPage() {
   const [text, setText] = useState(search.q ?? "");
   const debounced = useDebouncedValue(text.trim(), 300);
   const { data, isLoading, isFetching, refetch } = useQuery({
-    queryKey: ["site-requests", search.status ?? "all", search.q ?? "", page],
+    queryKey: [QueryKey.SiteRequests, search.status ?? "all", search.q ?? "", page],
     queryFn: () =>
       listCustomRequests({
         data: {
@@ -184,7 +185,7 @@ function RequestsPage() {
     placeholderData: keepPreviousData,
   });
   const counts = useQuery({
-    queryKey: ["site-requests-counts"],
+    queryKey: [QueryKey.SiteRequestsCounts],
     queryFn: () => countCustomRequests(),
   });
   const countOf = (status: RequestStatus | undefined) =>

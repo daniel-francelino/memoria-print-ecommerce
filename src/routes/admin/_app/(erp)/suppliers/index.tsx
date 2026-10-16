@@ -34,6 +34,7 @@ import {
   type SupplierListItem,
 } from "@/lib/erp/purchases/types";
 import { ALL } from "@/lib/shared/enums";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export const Route = createFileRoute("/admin/_app/(erp)/suppliers/")({
   head: adminHead("Fornecedores"),
@@ -51,13 +52,13 @@ function SuppliersPage() {
   const list = useListState<SupplierTab>("active");
   const [kind, setKind] = useState<SupplierKind | typeof ALL>(ALL);
   const [deactivating, setDeactivating] = useState<SupplierListItem | null>(null);
-  const sheet = useEditorSheet<SupplierListItem>(["suppliers"], {
+  const sheet = useEditorSheet<SupplierListItem>([QueryKey.Suppliers], {
     onCreated: (id) =>
       router.navigate({ to: "/admin/suppliers/$supplierId", params: { supplierId: id } }),
   });
 
   const query = useQuery({
-    queryKey: ["suppliers", list.status, kind, list.debouncedSearch, list.page, list.sort],
+    queryKey: [QueryKey.Suppliers, list.status, kind, list.debouncedSearch, list.page, list.sort],
     queryFn: () =>
       listSuppliers({
         data: {
@@ -73,7 +74,7 @@ function SuppliersPage() {
   });
   const table = listTableProps({ query, list, pageSize: SUPPLIER_PAGE_SIZE });
 
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ["suppliers"] });
+  const refresh = () => queryClient.invalidateQueries({ queryKey: [QueryKey.Suppliers] });
   const baseActions = rowActionsFor<SupplierListItem>({
     onEdit: (supplier) =>
       void router.navigate({

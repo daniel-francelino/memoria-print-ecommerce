@@ -25,6 +25,7 @@ import {
   ShareState,
 } from "@/lib/shared/media/sharing-types";
 import { ALL } from "@/lib/shared/enums";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export const Route = createFileRoute("/admin/_app/(shared)/media/shares")({
   head: adminHead("Links compartilhados"),
@@ -34,7 +35,7 @@ export const Route = createFileRoute("/admin/_app/(shared)/media/shares")({
 
 type Tab = "active" | "ended" | "all";
 
-const SHARES_KEY = ["media-shares"] as const;
+const SHARES_KEY = [QueryKey.MediaShares] as const;
 
 const columns: DataTableColumn<ShareSummary>[] = [
   {

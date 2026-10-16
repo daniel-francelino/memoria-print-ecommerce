@@ -21,6 +21,7 @@ import {
   ExpenseNature,
 } from "@/lib/erp/costs/types";
 import { type AllocationDraft, NONE } from "./expense-form-shared";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export function AllocationRow({
   item,
@@ -34,12 +35,12 @@ export function AllocationRow({
   const [search, setSearch] = useState("");
   const debounced = useDebouncedValue(search.trim(), 300);
   const fairs = useQuery({
-    queryKey: ["fair-options"],
+    queryKey: [QueryKey.FairOptions],
     queryFn: () => listFairOptions({ data: {} }),
     staleTime: 60_000,
   });
   const orders = useQuery({
-    queryKey: ["expense-orders", debounced],
+    queryKey: [QueryKey.ExpenseOrders, debounced],
     queryFn: () => searchOrdersForCosts({ data: { search: debounced || undefined } }),
     enabled: search.length > 0,
   });

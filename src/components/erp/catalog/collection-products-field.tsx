@@ -22,6 +22,7 @@ import type {
 } from "@/hooks/erp/catalog/use-collection-products";
 import { searchProductsToAssign } from "@/lib/erp/catalog/collections.functions";
 import type { ProductStatus } from "@/lib/erp/catalog/types";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export function CollectionProductsField({
   draft,
@@ -156,7 +157,7 @@ function ProductPicker({
   const debounced = useDebouncedValue(search.trim(), 300);
 
   const { data, isFetching } = useQuery({
-    queryKey: ["collection-product-search", debounced],
+    queryKey: [QueryKey.CollectionProductSearch, debounced],
     queryFn: () => searchProductsToAssign({ data: { search: debounced || undefined } }),
     enabled: open,
     placeholderData: keepPreviousData,

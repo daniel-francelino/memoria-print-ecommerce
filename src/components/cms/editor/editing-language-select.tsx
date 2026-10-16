@@ -12,11 +12,12 @@ import { LANGUAGE_FLAGS, LANGUAGE_LABELS } from "@/lib/shared/language";
 import { getSiteSettings } from "@/lib/cms/settings/site.functions";
 import type { Language } from "@/lib/shared/content/types";
 import { useEditingLanguage } from "@/hooks/cms/editor/use-language-scope";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export function EditingLanguageSelect() {
   const [language, setLanguage] = useEditingLanguage();
   const settings = useQuery({
-    queryKey: ["site-active-languages"],
+    queryKey: [QueryKey.SiteActiveLanguages],
     queryFn: () => getSiteSettings(),
     staleTime: 60_000,
   });

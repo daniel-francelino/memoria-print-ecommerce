@@ -77,6 +77,12 @@ const messages: Record<string, string> = {
     "Enquanto a encomenda é um rascunho, as linhas se editam no próprio formulário.",
   supply_changed:
     "O produto mudou de estoque para sob encomenda (ou o contrário) desde que a linha foi criada. Remova a linha e adicione o produto de novo.",
+  unknown_notification_kind: "Tipo de aviso desconhecido.",
+  unknown_focus: "Filtro desconhecido.",
+  not_authenticated: "Inicie sessão para continuar.",
+  calendar_invalid: "Os dados do compromisso são inválidos.",
+  calendar_not_found: "Compromisso não encontrado.",
+  art_code_locked: "O código de arte do produto não pode ser alterado.",
   order_locked: "Depois de confirmada, as linhas e o acordo não se mais alteram diretamente.",
   status_invalid: "Esta ação não é possível no estado atual da encomenda.",
   customer_required: "Escolha o cliente antes de confirmar.",
@@ -301,7 +307,13 @@ export const dbErrorMessage = (raw: string, fallback = "Não foi possível salva
 export type ErrorCode =
   "denied" | "not_found" | "conflict" | "in_use" | "invalid" | "unavailable" | "unknown";
 
-const deniedKeys = ["forbidden", "not_allowed", "admin_only_action", "_requires_permission"];
+const deniedKeys = [
+  "forbidden",
+  "not_allowed",
+  "not_authenticated",
+  "admin_only_action",
+  "_requires_permission",
+];
 
 export const dbErrorCode = (raw: string): ErrorCode => {
   const key = Object.keys(messages).find((candidate) => raw.includes(candidate));

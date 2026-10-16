@@ -30,6 +30,7 @@ import { SectionCard } from "@/components/shared/admin/section-card";
 import { EditForm } from "./order-references-panel-edit-form";
 import { RemoveForm } from "./order-references-panel-remove-form";
 import { UploadDialog } from "./order-references-panel-upload-dialog";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 function EditDialog({
   attachment,
@@ -87,7 +88,7 @@ function RemoveDialog({
 export function OrderReferencesPanel({ order }: { order: OrderDetail }) {
   const auth = useAuth();
   const queryClient = useQueryClient();
-  const key = ["order-attachments", order.id];
+  const key = [QueryKey.OrderAttachments, order.id];
   const canEdit =
     can(auth, "orders.update") &&
     order.status !== OrderStatus.Completed &&
@@ -105,7 +106,7 @@ export function OrderReferencesPanel({ order }: { order: OrderDetail }) {
   const attachments = query.data?.ok ? query.data.attachments : [];
   const refresh = () => queryClient.invalidateQueries({ queryKey: key });
 
-  const linksKey = ["order-reference-links", order.id];
+  const linksKey = [QueryKey.OrderReferenceLinks, order.id];
   const linksQuery = useQuery({
     queryKey: linksKey,
     queryFn: () => listOrderReferenceLinks({ data: { orderId: order.id } }),

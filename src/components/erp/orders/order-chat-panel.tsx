@@ -69,11 +69,12 @@ import { portalUrlOf } from "@/lib/erp/orders/portal-types";
 import { formatDate } from "@/lib/shared/format";
 import { OrderStatus, type OrderDetail } from "@/lib/erp/orders/types";
 import { SectionCard } from "@/components/shared/admin/section-card";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export function OrderChatPanel({ order }: { order: OrderDetail }) {
   const auth = useAuth();
   const queryClient = useQueryClient();
-  const key = ["order-chat", order.id];
+  const key = [QueryKey.OrderChat, order.id];
   const canChat = can(auth, "orders.chat");
   const cancelled = order.status === OrderStatus.Cancelled;
 
@@ -93,7 +94,7 @@ export function OrderChatPanel({ order }: { order: OrderDetail }) {
   });
   const chat = query.data?.ok ? query.data.chat : null;
 
-  const extrasKey = ["order-chat-extras"];
+  const extrasKey = [QueryKey.OrderChatExtras];
   const extrasQuery = useQuery({
     queryKey: extrasKey,
     queryFn: () => listChatExtras(),
@@ -107,7 +108,7 @@ export function OrderChatPanel({ order }: { order: OrderDetail }) {
   const [editingHours, setEditingHours] = useState(false);
 
   const contactQuery = useQuery({
-    queryKey: ["order-contact", order.id],
+    queryKey: [QueryKey.OrderContact, order.id],
     queryFn: () => getOrderContact({ data: { orderId: order.id } }),
     enabled: canChat,
     staleTime: 60_000,
@@ -115,7 +116,7 @@ export function OrderChatPanel({ order }: { order: OrderDetail }) {
   const contact = contactQuery.data?.ok ? contactQuery.data.contact : null;
   const canShare = can(auth, "orders.share");
   const linkQuery = useQuery({
-    queryKey: ["order-portal-link", order.id],
+    queryKey: [QueryKey.OrderPortalLink, order.id],
     queryFn: () => getOrderPortalLink({ data: { orderId: order.id } }),
     enabled: canChat && canShare,
     staleTime: 30_000,

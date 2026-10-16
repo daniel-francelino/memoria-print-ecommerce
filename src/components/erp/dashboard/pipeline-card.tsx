@@ -24,6 +24,7 @@ import { PipelineStatus } from "@/lib/erp/dashboard/types";
 import { formatDate } from "@/lib/shared/format";
 import { orderStatusLabels } from "@/lib/erp/orders/types";
 import { SectionCard } from "@/components/shared/admin/section-card";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 const STATES: PipelineStatus[] = [
   PipelineStatus.Confirmed,
@@ -42,7 +43,7 @@ const stateIcons: Record<(typeof STATES)[number], LucideIcon> = {
 export function PipelineCard() {
   const auth = useAuth();
   const query = useQuery({
-    queryKey: ["dashboard", "pipeline"],
+    queryKey: [QueryKey.Dashboard, "pipeline"],
     queryFn: () => getPipeline(),
     ...LIVE,
   });

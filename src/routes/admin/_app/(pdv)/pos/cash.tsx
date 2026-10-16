@@ -34,6 +34,7 @@ import { readStored } from "@/lib/shared/stored";
 import { SectionCard } from "@/components/shared/admin/section-card";
 import { DetailRow } from "@/components/shared/admin/detail-row";
 import { FormDialog } from "@/components/shared/admin/form-dialog";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export const Route = createFileRoute("/admin/_app/(pdv)/pos/cash")({
   head: adminHead("Caixa"),
@@ -95,7 +96,7 @@ function CashPage() {
   const navigate = useNavigate();
 
   const { data, refetch } = useQuery({
-    queryKey: ["pos-totals", session.id],
+    queryKey: [QueryKey.PosTotals, session.id],
     queryFn: () => getPosSessionTotals({ data: { id: session.id } }),
   });
   const totals = data?.ok ? data.totals : null;

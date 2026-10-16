@@ -9,11 +9,12 @@ import { ChartFrame, RankedBars, SERIES } from "./charts";
 import { Notice, TabHint, TableSkeleton } from "./widgets";
 import { PAGE_SIZE, RIGHT } from "./tables-tab-shared";
 import { formatCount } from "@/lib/erp/reports/format";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export function FairsTab({ filters }: { filters: ReportFilters }) {
   const [page, setPage] = useState(1);
   const { data, isLoading, isFetching } = useQuery({
-    queryKey: ["report-fairs", filters.from, filters.to, page],
+    queryKey: [QueryKey.ReportFairs, filters.from, filters.to, page],
     queryFn: () =>
       getFairs({ data: { from: filters.from, to: filters.to, page, pageSize: PAGE_SIZE } }),
     placeholderData: keepPreviousData,

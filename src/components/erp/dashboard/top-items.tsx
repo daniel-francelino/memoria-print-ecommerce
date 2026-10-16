@@ -13,12 +13,13 @@ import { useProductThumbs } from "@/hooks/erp/catalog/use-thumbs";
 import { formatMoney } from "@/lib/shared/format";
 import { todayLisbon } from "@/lib/erp/reports/dates";
 import { getTopItems } from "@/lib/erp/reports/reports.functions";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export function TopItems() {
   const to = todayLisbon();
   const from = `${to.slice(0, 8)}01`;
   const query = useQuery({
-    queryKey: ["dashboard", "top-items", from, to],
+    queryKey: [QueryKey.Dashboard, "top-items", from, to],
     queryFn: () =>
       getTopItems({
         data: { from, to, group: "product", order: "revenue", page: 1, pageSize: 5 },

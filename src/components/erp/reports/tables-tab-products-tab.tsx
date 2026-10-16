@@ -27,6 +27,7 @@ import { ChartFrame, RankedBars } from "./charts";
 import { Notice, TabHint, TableSkeleton } from "./widgets";
 import { Margin, PAGE_SIZE, RIGHT } from "./tables-tab-shared";
 import { formatCount } from "@/lib/erp/reports/format";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export function ProductsTab({ filters }: { filters: ReportFilters }) {
   const auth = useAuth();
@@ -36,7 +37,7 @@ export function ProductsTab({ filters }: { filters: ReportFilters }) {
   const [exporting, setExporting] = useState(false);
 
   const { data, isLoading, isFetching } = useQuery({
-    queryKey: ["report-top", filters, group, order, page],
+    queryKey: [QueryKey.ReportTop, filters, group, order, page],
     queryFn: () => getTopItems({ data: { ...filters, group, order, page, pageSize: PAGE_SIZE } }),
     placeholderData: keepPreviousData,
   });

@@ -41,6 +41,7 @@ import type { Language } from "@/lib/shared/content/types";
 import { cn } from "@/lib/shared/utils";
 import { BlockList } from "@/components/cms/pages/block-list";
 import { attempt } from "@/lib/shared/attempt";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 const TABS = ["content", "layout", "seo", "settings"] as const;
 
@@ -120,7 +121,7 @@ function PageEditor() {
 
   const signature = `${page?.version ?? 0}:${blocks.map((block) => `${block.id}.${block.version}.${block.visible}.${block.sortOrder}`).join(",")}`;
   const model = useQuery({
-    queryKey: ["site-render-model", page?.id ?? "", signature],
+    queryKey: [QueryKey.SiteRenderModel, page?.id ?? "", signature],
     queryFn: () => getRenderModel({ data: { pageId: page?.id ?? "" } }),
     enabled: Boolean(page),
     placeholderData: keepPreviousData,

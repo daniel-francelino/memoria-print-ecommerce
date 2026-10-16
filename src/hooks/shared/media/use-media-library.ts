@@ -11,6 +11,7 @@ import { listMedia } from "@/lib/shared/media/media.functions";
 import type { MediaSort } from "@/lib/shared/media/schemas";
 import { getVirtualFolder } from "@/lib/shared/media/sharing.functions";
 import { MediaStatus } from "@/lib/shared/media/types";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export const MEDIA_PAGE_SIZE = 24;
 export type MediaTab = "active" | "archived" | "all";
@@ -27,7 +28,7 @@ export function useMediaLibrary(folderId: string | undefined) {
 
   const query = useQuery({
     queryKey: [
-      "media",
+      QueryKey.Media,
       list.status,
       usage,
       kind,
@@ -55,16 +56,16 @@ export function useMediaLibrary(folderId: string | undefined) {
   const pageIds = items.map((item) => item.id);
 
   const refreshAll = async () => {
-    await queryClient.invalidateQueries({ queryKey: ["media"] });
-    await queryClient.invalidateQueries({ queryKey: ["media-folders"] });
-    await queryClient.invalidateQueries({ queryKey: ["media-picker"] });
+    await queryClient.invalidateQueries({ queryKey: [QueryKey.Media] });
+    await queryClient.invalidateQueries({ queryKey: [QueryKey.MediaFolders] });
+    await queryClient.invalidateQueries({ queryKey: [QueryKey.MediaPicker] });
     await queryClient.invalidateQueries({ queryKey: STORAGE_USAGE_KEY });
     await queryClient.invalidateQueries({ queryKey: SHARE_TARGETS_KEY });
   };
 
   const refreshVirtual = async () => {
     await queryClient.invalidateQueries({ queryKey: VIRTUAL_FOLDERS_KEY });
-    await queryClient.invalidateQueries({ queryKey: ["media-virtual-folder"] });
+    await queryClient.invalidateQueries({ queryKey: [QueryKey.MediaVirtualFolder] });
     await queryClient.invalidateQueries({ queryKey: SHARE_TARGETS_KEY });
   };
 
@@ -91,7 +92,7 @@ export function useCollectedFolder(collectId: string | undefined) {
   const { folders } = useVirtualFolders();
   const collecting = collectId ? folders.find((folder) => folder.id === collectId) : undefined;
   const collected = useQuery({
-    queryKey: ["media-virtual-folder", collectId],
+    queryKey: [QueryKey.MediaVirtualFolder, collectId],
     queryFn: () => getVirtualFolder({ data: { id: collectId ?? "" } }),
     enabled: collecting !== undefined,
   });

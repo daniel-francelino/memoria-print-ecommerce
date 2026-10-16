@@ -4,11 +4,12 @@ import { getCashflow } from "@/lib/erp/reports/reports.functions";
 import { bucketFor, type ReportFilters } from "@/lib/erp/reports/types";
 import { ChartFrame, FlowChart, SERIES, TrendChart } from "./charts";
 import { ChartSkeleton, Notice, TabHint } from "./widgets";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export function CashTab({ filters }: { filters: ReportFilters }) {
   const bucket = bucketFor(filters.from, filters.to);
   const { data, isLoading } = useQuery({
-    queryKey: ["report-cash", filters.from, filters.to, bucket],
+    queryKey: [QueryKey.ReportCash, filters.from, filters.to, bucket],
     queryFn: () => getCashflow({ data: { from: filters.from, to: filters.to, bucket } }),
     placeholderData: keepPreviousData,
   });

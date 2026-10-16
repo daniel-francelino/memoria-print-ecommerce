@@ -8,6 +8,7 @@ import { Label } from "@/components/shared/ui/label";
 import { reinforceFairStock } from "@/lib/erp/fairs/fairs.functions";
 import type { PosVariant } from "@/lib/pdv/sell/types";
 import { FormDialog } from "@/components/shared/admin/form-dialog";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export function PosReinforceDialog({
   fairId,
@@ -59,8 +60,8 @@ export function PosReinforceDialog({
     setKey(crypto.randomUUID());
     setQuantity("");
     onClose();
-    await queryClient.invalidateQueries({ queryKey: ["pos-variants"] });
-    await queryClient.invalidateQueries({ queryKey: ["pos-menu"] });
+    await queryClient.invalidateQueries({ queryKey: [QueryKey.PosVariants] });
+    await queryClient.invalidateQueries({ queryKey: [QueryKey.PosMenu] });
   }
 
   return (

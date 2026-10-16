@@ -18,6 +18,7 @@ import { adminHead } from "@/lib/shared/auth/head";
 import { listOrderCosts, listSaleMargins } from "@/lib/erp/costs/costs.functions";
 import type { OrderCostSummary, SaleMarginRow } from "@/lib/erp/costs/types";
 import { listTableProps, rowActionsFor } from "@/lib/shared/list-table";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export const Route = createFileRoute("/admin/_app/(erp)/costs/")({
   head: adminHead("Custos"),
@@ -55,7 +56,7 @@ type ListState = ReturnType<typeof useListState<CostTab>>;
 function OrderCosts({ list }: { list: ListState }) {
   const router = useRouter();
   const query = useQuery({
-    queryKey: ["order-costs", list.debouncedSearch, list.page],
+    queryKey: [QueryKey.OrderCosts, list.debouncedSearch, list.page],
     queryFn: () =>
       listOrderCosts({
         data: {
@@ -96,7 +97,7 @@ function OrderCosts({ list }: { list: ListState }) {
 function Margins({ list }: { list: ListState }) {
   const router = useRouter();
   const query = useQuery({
-    queryKey: ["sale-margins", list.debouncedSearch, list.page],
+    queryKey: [QueryKey.SaleMargins, list.debouncedSearch, list.page],
     queryFn: () =>
       listSaleMargins({
         data: {

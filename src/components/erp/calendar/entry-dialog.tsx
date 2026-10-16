@@ -33,6 +33,7 @@ import {
   saveCalendarEntry,
 } from "@/lib/erp/calendar/calendar.functions";
 import type { CalendarEntry } from "@/lib/erp/calendar/types";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 const NONE = "none";
 
@@ -60,12 +61,12 @@ export function EntryDialog({
   onClose: () => void;
 }) {
   const loaded = useQuery({
-    queryKey: ["calendar", "entry", entryId],
+    queryKey: [QueryKey.Calendar, "entry", entryId],
     queryFn: () => getCalendarEntry({ data: { id: entryId ?? "" } }),
     enabled: entryId !== undefined,
   });
   const people = useQuery({
-    queryKey: ["calendar", "people"],
+    queryKey: [QueryKey.Calendar, "people"],
     queryFn: () => listCalendarAssignees(),
     staleTime: 5 * 60_000,
   });
@@ -162,7 +163,7 @@ function EntryForm({
       async () => {
         toast.success(entry ? "Compromisso salvo." : "Compromisso criado.");
         onClose();
-        await queryClient.invalidateQueries({ queryKey: ["calendar"] });
+        await queryClient.invalidateQueries({ queryKey: [QueryKey.Calendar] });
       },
     );
   }

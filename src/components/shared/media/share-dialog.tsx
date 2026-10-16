@@ -38,6 +38,7 @@ import {
   type ShareKind,
   type ShareSummary,
 } from "@/lib/shared/media/sharing-types";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export type ShareDialogState =
   | { mode: "create"; kind: ShareKind; id: string; name: string }
@@ -102,7 +103,7 @@ function ShareForm({
   const editing = state.mode === "edit" ? state.share : null;
   const form = useFormSubmit();
   const availability = useQuery({
-    queryKey: ["media-share-availability"],
+    queryKey: [QueryKey.MediaShareAvailability],
     queryFn: () => getShareAvailability(),
     staleTime: 60_000,
   });

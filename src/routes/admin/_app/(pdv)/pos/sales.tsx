@@ -44,6 +44,7 @@ import { sessionCode, type PosSale } from "@/lib/pdv/sell/types";
 import { getSale } from "@/lib/erp/sales/sales.functions";
 import { SaleStatus } from "@/lib/erp/sales/types";
 import { FormDialog } from "@/components/shared/admin/form-dialog";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export const Route = createFileRoute("/admin/_app/(pdv)/pos/sales")({
   head: adminHead("Últimas vendas"),
@@ -83,7 +84,13 @@ function SalesPage() {
   const current = rows.find((row) => row.id === openId) ?? null;
 
   const detail = useQuery({
-    queryKey: ["pos-sale", openId, current?.status, current?.returnedCents, current?.receivedCents],
+    queryKey: [
+      QueryKey.PosSale,
+      openId,
+      current?.status,
+      current?.returnedCents,
+      current?.receivedCents,
+    ],
     queryFn: () => getSale({ data: { id: openId as string } }),
     enabled: openId !== null,
   });

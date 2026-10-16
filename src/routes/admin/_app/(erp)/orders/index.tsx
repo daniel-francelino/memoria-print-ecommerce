@@ -37,6 +37,7 @@ import {
 } from "@/lib/erp/orders/types";
 import { ALL } from "@/lib/shared/enums";
 import { sortRequest } from "@/lib/shared/list-sort";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export const Route = createFileRoute("/admin/_app/(erp)/orders/")({
   head: adminHead("Encomendas"),
@@ -67,7 +68,7 @@ function OrdersPage() {
 
   const query = useQuery({
     queryKey: [
-      "orders",
+      QueryKey.Orders,
       list.status,
       focus,
       channel,
@@ -107,7 +108,7 @@ function OrdersPage() {
   const canCancel = can(auth, "orders.cancel");
   const refresh = async () => {
     await Promise.all([
-      queryClient.invalidateQueries({ queryKey: ["orders"] }),
+      queryClient.invalidateQueries({ queryKey: [QueryKey.Orders] }),
       router.invalidate(),
     ]);
   };

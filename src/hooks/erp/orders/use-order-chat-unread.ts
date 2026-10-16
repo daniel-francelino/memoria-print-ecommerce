@@ -1,10 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { ChatAuthor } from "@/lib/erp/orders/chat-types";
 import { listOrderChat } from "@/lib/erp/orders/chat.functions";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export const useOrderChatUnread = (orderId: string, enabled: boolean) => {
   const query = useQuery({
-    queryKey: ["order-chat", orderId],
+    queryKey: [QueryKey.OrderChat, orderId],
     queryFn: () => listOrderChat({ data: { orderId } }),
     enabled,
     refetchInterval: () => (document.visibilityState === "visible" ? 5000 : false),

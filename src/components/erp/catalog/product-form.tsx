@@ -40,6 +40,7 @@ import {
 } from "@/lib/erp/catalog/types";
 import type { GalleryImage } from "@/lib/shared/media/types";
 import { bypassUnsavedGuard } from "@/lib/shared/unsaved-guard";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 const NO_COLLECTION = "none";
 
@@ -83,7 +84,7 @@ export function ProductForm({
   const [artApproval, setArtApproval] = useState(product?.requiresArtApproval ?? false);
 
   const { data: categoryAttributes } = useQuery({
-    queryKey: ["category-attributes", categoryId],
+    queryKey: [QueryKey.CategoryAttributes, categoryId],
     queryFn: () => listCategoryAttributes({ data: { categoryId } }),
     enabled: categoryId !== "",
   });

@@ -32,6 +32,7 @@ import { ChildList } from "@/components/cms/menus/menu-child-list";
 import { describeLink } from "@/lib/cms/menus/link-targets";
 import { useLinkTargets } from "@/hooks/cms/menus/use-link-targets";
 import { useSortableOrder } from "@/hooks/cms/editor/use-sortable-order";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 const rootsOf = (items: Item[]) => items.filter((item) => !item.parentId);
 
@@ -84,7 +85,7 @@ export function MenuForm({
     set(items.map((item) => (item.id === id ? { ...item, ...change } : item)));
 
   const model = useQuery({
-    queryKey: ["site-render-model", homeId ?? "", menu.version],
+    queryKey: [QueryKey.SiteRenderModel, homeId ?? "", menu.version],
     queryFn: () => getRenderModel({ data: { pageId: homeId ?? "" } }),
     enabled: Boolean(homeId),
   });

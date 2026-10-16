@@ -37,6 +37,7 @@ import { listPurchases } from "@/lib/erp/purchases/purchases.functions";
 import { PurchaseState, type PurchaseListItem } from "@/lib/erp/purchases/types";
 import { ALL } from "@/lib/shared/enums";
 import { useState } from "react";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export const Route = createFileRoute("/admin/_app/(erp)/purchases/")({
   head: adminHead("Compras"),
@@ -62,7 +63,7 @@ function PurchasesPage() {
 
   const query = useQuery({
     queryKey: [
-      "purchases",
+      QueryKey.Purchases,
       list.status,
       focus,
       supplierId,
@@ -91,7 +92,7 @@ function PurchasesPage() {
   const [cancelling, setCancelling] = useState<PurchaseRef | null>(null);
   const canManage = can(auth, "supply.manage");
   const canReceive = can(auth, "supply.receive");
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ["purchases"] });
+  const refresh = () => queryClient.invalidateQueries({ queryKey: [QueryKey.Purchases] });
   const baseActions = rowActionsFor<PurchaseListItem>({
     onEdit: (purchase) =>
       void router.navigate({

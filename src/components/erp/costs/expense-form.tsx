@@ -31,6 +31,7 @@ import { type AllocationDraft, NONE } from "./expense-form-shared";
 import { AllocationRow } from "./expense-form-allocation-row";
 import { SectionCard } from "@/components/shared/admin/section-card";
 import { bypassUnsavedGuard } from "@/lib/shared/unsaved-guard";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 const blankAllocation = (nature: ExpenseNature, amount = ""): AllocationDraft => ({
   key: crypto.randomUUID(),
@@ -46,7 +47,7 @@ export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
   const router = useRouter();
   const form = useFormSubmit();
   const categories = useQuery({
-    queryKey: ["expense-categories"],
+    queryKey: [QueryKey.ExpenseCategories],
     queryFn: () => listExpenseCategories(),
   });
 
@@ -88,7 +89,7 @@ export function ExpenseForm({ expense }: { expense?: ExpenseDetail }) {
 
   const debouncedRef = useDebouncedValue(`${supplier}|${reference}`, 500);
   const duplicates = useQuery({
-    queryKey: ["expense-duplicates", debouncedRef, expense?.id],
+    queryKey: [QueryKey.ExpenseDuplicates, debouncedRef, expense?.id],
     queryFn: () =>
       findExpenseDuplicates({
         data: { supplier, reference, ...(expense ? { excludeId: expense.id } : {}) },

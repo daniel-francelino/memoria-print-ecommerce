@@ -10,6 +10,7 @@ import { formatMoney } from "@/lib/shared/format";
 import { searchPurchasable } from "@/lib/erp/purchases/suppliers.functions";
 import type { PurchasableItem, SupplierItem } from "@/lib/erp/purchases/types";
 import { stockKindLabels } from "@/lib/erp/stock/types";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 const PAGE_SIZE = 20;
 
@@ -24,7 +25,7 @@ export function StockItemPicker({
   const debounced = useDebouncedValue(search.trim(), 300);
 
   const query = useInfiniteQuery({
-    queryKey: ["purchasable", debounced],
+    queryKey: [QueryKey.Purchasable, debounced],
     queryFn: ({ pageParam }) =>
       searchPurchasable({
         data: {

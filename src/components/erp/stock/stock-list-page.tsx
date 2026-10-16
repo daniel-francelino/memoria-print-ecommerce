@@ -37,6 +37,7 @@ import {
   stockKindLabels,
   type StockItem,
 } from "@/lib/erp/stock/types";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export type StockScope = "products" | "materials";
 
@@ -56,7 +57,7 @@ export function StockListPage({
   const canAdjust = can(auth, "stock.adjust");
 
   const list = useListState<StockTab>(StockStatus.Active);
-  const sheet = useEditorSheet<StockItem>(["stock"], {
+  const sheet = useEditorSheet<StockItem>([QueryKey.Stock], {
     onCreated: (id) =>
       router.navigate({ to: "/admin/stock/$stockItemId", params: { stockItemId: id } }),
   });
@@ -66,7 +67,7 @@ export function StockListPage({
 
   const [collectionId, setCollectionId] = useState<string>(ALL);
   const collectionsQuery = useQuery({
-    queryKey: ["stock-collections"],
+    queryKey: [QueryKey.StockCollections],
     queryFn: () => listStockCollections(),
     staleTime: 5 * 60_000,
     enabled: products,
@@ -75,7 +76,7 @@ export function StockListPage({
 
   const query = useQuery({
     queryKey: [
-      "stock",
+      QueryKey.Stock,
       list.status,
       kind,
       availability,
@@ -105,7 +106,7 @@ export function StockListPage({
   );
 
   const records = useDeleteRecords<StockItem>({
-    queryKey: ["stock"],
+    queryKey: [QueryKey.Stock],
     deleteRecord: (id) => deleteStockItem({ data: { id } }),
     list: { ...list, pageSize: STOCK_PAGE_SIZE, total: table.pagination.total },
     messages: {

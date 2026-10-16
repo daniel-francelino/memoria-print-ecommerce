@@ -13,6 +13,7 @@
     "lint:fix": "eslint . --fix",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
+    "check:consistency": "node scripts/check-consistency.mjs",
     "format:check": "prettier --check .",
     "prepare": "husky"
   },

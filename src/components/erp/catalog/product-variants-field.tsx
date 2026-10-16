@@ -34,6 +34,7 @@ import {
 import { getVariantAttributes } from "@/lib/erp/catalog/variants.functions";
 import { centsToEurosInput, formatMoney, maskMoney, parseEurosToCents } from "@/lib/shared/format";
 import { zodFieldErrors } from "@/lib/shared/forms";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 const NONE = "none";
 
@@ -208,7 +209,7 @@ function VariantDraftEditor({
   onCancel: () => void;
 }) {
   const { data, isPending } = useQuery({
-    queryKey: ["variant-attributes", productId],
+    queryKey: [QueryKey.VariantAttributes, productId],
     queryFn: () => getVariantAttributes({ data: { id: productId } }),
   });
   const attributes = data?.ok ? data.attributes : [];

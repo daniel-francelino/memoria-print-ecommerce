@@ -15,8 +15,9 @@ import { QUOTA_ALERT_RATIO, QUOTA_WARN_RATIO, formatBytes } from "@/lib/shared/m
 import { auditStorage, getStorageUsage } from "@/lib/shared/media/media.functions";
 import type { StorageAudit } from "@/lib/shared/media/types";
 import { DetailRow } from "@/components/shared/admin/detail-row";
+import { QueryKey } from "@/lib/shared/query-keys";
 
-export const STORAGE_USAGE_KEY = ["media-storage"] as const;
+export const STORAGE_USAGE_KEY = [QueryKey.MediaStorage] as const;
 
 export function StorageMeter({
   open,

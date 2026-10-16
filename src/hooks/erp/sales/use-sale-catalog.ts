@@ -11,6 +11,7 @@ import {
   type SaleCatalogFilters,
 } from "@/lib/erp/sales/catalog";
 import { saleCatalogSource, type CatalogSource } from "@/lib/erp/sales/catalog-sources";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 const OPTION_PREFIX = "option:";
 
@@ -32,7 +33,7 @@ export function useSaleCatalog({
   const scopeFilters = filterRequest({ ...filters, options: {} });
 
   const facetsQuery = useQuery({
-    queryKey: ["sale-catalog-facets", source.key, scope, scopeFilters],
+    queryKey: [QueryKey.SaleCatalogFacets, source.key, scope, scopeFilters],
     queryFn: () => source.facets({ ...scope, ...scopeFilters }),
     placeholderData: keepPreviousData,
   });
@@ -55,7 +56,7 @@ export function useSaleCatalog({
     pageSize: SALE_CATALOG_PAGE_SIZE,
   };
   const query = useInfiniteQuery({
-    queryKey: ["sale-variants", source.key, request],
+    queryKey: [QueryKey.SaleVariants, source.key, request],
     queryFn: ({ pageParam }) => source.search({ ...request, page: pageParam }),
     initialPageParam: 1,
     getNextPageParam: (last, pages) => {

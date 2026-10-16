@@ -30,6 +30,7 @@ import { DeliveryMethod, OrderStatus } from "@/lib/erp/orders/types";
 import { SectionCard } from "@/components/shared/admin/section-card";
 import { NoticeCard } from "@/components/shared/admin/notice-card";
 import { DetailRow } from "@/components/shared/admin/detail-row";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export const Route = createFileRoute("/(erp)/o/$token")({
   head: () => ({
@@ -53,7 +54,7 @@ function OrderPortalPage() {
   const queryClient = useQueryClient();
 
   const query = useQuery({
-    queryKey: ["order-portal", token],
+    queryKey: [QueryKey.OrderPortal, token],
     queryFn: async () => {
       const result = await openOrderPortal({ data: { token, record: !visited.current } });
       if (result?.state === "ok") visited.current = true;
@@ -92,7 +93,9 @@ function OrderPortalPage() {
           <PortalPasswordGate
             token={token}
             locked={data.state === "locked"}
-            onUnlocked={() => queryClient.invalidateQueries({ queryKey: ["order-portal", token] })}
+            onUnlocked={() =>
+              queryClient.invalidateQueries({ queryKey: [QueryKey.OrderPortal, token] })
+            }
           />
         ) : (
           <NoticeCard

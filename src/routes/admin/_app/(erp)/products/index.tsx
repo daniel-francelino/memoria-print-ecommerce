@@ -38,6 +38,7 @@ import {
 import type { ProductListItem } from "@/lib/erp/catalog/types";
 import { sortRequest } from "@/lib/shared/list-sort";
 import { listTableProps, rowActionsFor } from "@/lib/shared/list-table";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export const Route = createFileRoute("/admin/_app/(erp)/products/")({
   head: adminHead("Produtos"),
@@ -52,24 +53,31 @@ function ProductsPage() {
 
   const list = useListState<ProductTab>("active");
   const filters = useProductFilters(list);
-  const sheet = useEditorSheet<ProductListItem>(["products"], {
+  const sheet = useEditorSheet<ProductListItem>([QueryKey.Products], {
     onCreated: (productId) =>
       router.navigate({ to: "/admin/products/$productId", params: { productId } }),
   });
 
   const { data: filterOptions } = useQuery({
-    queryKey: ["product-filters"],
+    queryKey: [QueryKey.ProductFilters],
     queryFn: () => listProductFilters(),
   });
 
   const { data: formOptions } = useQuery({
-    queryKey: ["product-form-options"],
+    queryKey: [QueryKey.ProductFormOptions],
     queryFn: () => listProductFormOptions(),
     enabled: sheet.editor !== null,
   });
 
   const query = useQuery({
-    queryKey: ["products", list.status, filters.values, list.debouncedSearch, list.page, list.sort],
+    queryKey: [
+      QueryKey.Products,
+      list.status,
+      filters.values,
+      list.debouncedSearch,
+      list.page,
+      list.sort,
+    ],
     queryFn: () =>
       listProducts({
         data: {
@@ -89,7 +97,7 @@ function ProductsPage() {
   const [cloning, setCloning] = useState<{ id: string; name: string } | null>(null);
 
   const records = useDeleteRecords<ProductListItem>({
-    queryKey: ["products"],
+    queryKey: [QueryKey.Products],
     deleteRecord: (id) => deleteProduct({ data: { id } }),
     list: { ...list, pageSize: PRODUCT_PAGE_SIZE, total: table.pagination.total },
     messages: {

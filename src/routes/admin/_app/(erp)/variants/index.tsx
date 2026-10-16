@@ -36,6 +36,7 @@ import {
   listVariants,
 } from "@/lib/erp/catalog/variants.functions";
 import { listTableProps, rowActionsFor } from "@/lib/shared/list-table";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export const Route = createFileRoute("/admin/_app/(erp)/variants/")({
   head: adminHead("Variações"),
@@ -51,19 +52,19 @@ function VariantsPage() {
 
   const list = useListState<VariantTab>("active");
   const [supply, setSupply] = useState<SupplyFilter>("all");
-  const sheet = useEditorSheet<Variant>(["variants"], {
+  const sheet = useEditorSheet<Variant>([QueryKey.Variants], {
     onCreated: (variantId) =>
       router.navigate({ to: "/admin/variants/$variantId", params: { variantId } }),
   });
 
   const { data: productOptions } = useQuery({
-    queryKey: ["variant-product-options"],
+    queryKey: [QueryKey.VariantProductOptions],
     queryFn: () => listProductsForVariants(),
     enabled: sheet.editor !== null,
   });
 
   const query = useQuery({
-    queryKey: ["variants", list.status, supply, list.debouncedSearch, list.page],
+    queryKey: [QueryKey.Variants, list.status, supply, list.debouncedSearch, list.page],
     queryFn: () =>
       listVariants({
         data: {
@@ -80,7 +81,7 @@ function VariantsPage() {
   const thumbs = useVariantThumbs(table.rows.map((row) => row.id));
 
   const records = useDeleteRecords<Variant>({
-    queryKey: ["variants"],
+    queryKey: [QueryKey.Variants],
     deleteRecord: (id) => deleteVariant({ data: { id } }),
     list: { ...list, pageSize: VARIANT_PAGE_SIZE, total: table.pagination.total },
     messages: {

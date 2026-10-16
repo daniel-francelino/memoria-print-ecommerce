@@ -29,6 +29,7 @@ import { listTableProps, rowActionsFor } from "@/lib/shared/list-table";
 import { listChannels, listSales } from "@/lib/erp/sales/sales.functions";
 import type { SaleListItem } from "@/lib/erp/sales/types";
 import { SaleStatus } from "@/lib/erp/sales/types";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export const Route = createFileRoute("/admin/_app/(erp)/sales/")({
   head: adminHead("Vendas"),
@@ -53,7 +54,7 @@ function SalesPage() {
   const [to, setTo] = useState("");
 
   const query = useQuery({
-    queryKey: ["sales", list.status, channel, from, to, list.debouncedSearch, list.page],
+    queryKey: [QueryKey.Sales, list.status, channel, from, to, list.debouncedSearch, list.page],
     queryFn: () =>
       listSales({
         data: {
@@ -73,7 +74,7 @@ function SalesPage() {
   const [returning, setReturning] = useState<SaleRef | null>(null);
   const [voiding, setVoiding] = useState<SaleRef | null>(null);
   const canVoid = can(auth, "sales.void");
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ["sales"] });
+  const refresh = () => queryClient.invalidateQueries({ queryKey: [QueryKey.Sales] });
   const baseActions = rowActionsFor<SaleListItem>({
     onEdit: (sale) =>
       void router.navigate({ to: "/admin/sales/$saleId", params: { saleId: sale.id } }),

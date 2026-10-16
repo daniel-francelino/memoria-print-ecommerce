@@ -32,6 +32,7 @@ import { forgetThumbs } from "@/hooks/erp/catalog/use-thumbs";
 import { saveVariantImage } from "@/lib/erp/catalog/media-links.functions";
 import type { SingleImage } from "@/lib/shared/media/types";
 import { bypassUnsavedGuard } from "@/lib/shared/unsaved-guard";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 const NONE = "none";
 
@@ -74,7 +75,7 @@ export function VariantForm({
   const imageDraft = useSingleImage(image?.initial ?? null);
 
   const { data: attrs, isLoading: attrsLoading } = useQuery({
-    queryKey: ["variant-attributes", productId],
+    queryKey: [QueryKey.VariantAttributes, productId],
     queryFn: () => getVariantAttributes({ data: { id: productId } }),
     enabled: productId !== "",
   });

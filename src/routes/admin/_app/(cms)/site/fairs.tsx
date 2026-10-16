@@ -28,6 +28,7 @@ import type { Language, SiteFairListing } from "@/lib/shared/content/types";
 import { SectionCard } from "@/components/shared/admin/section-card";
 import { FormDialog } from "@/components/shared/admin/form-dialog";
 import { useSiteState } from "@/hooks/cms/publishing/use-site-state";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export const Route = createFileRoute("/admin/_app/(cms)/site/fairs")({
   head: adminHead("Próximas feiras no site"),
@@ -65,8 +66,11 @@ function FairsPage() {
   const { auth } = Route.useRouteContext();
   const canEdit = can(auth, "site.edit");
   const [editing, setEditing] = useState<SiteFairListing | null>(null);
-  const fairs = useQuery({ queryKey: ["site-fairs"], queryFn: () => listSiteFairs() });
-  const settings = useQuery({ queryKey: ["site-settings"], queryFn: () => getSiteSettings() });
+  const fairs = useQuery({ queryKey: [QueryKey.SiteFairs], queryFn: () => listSiteFairs() });
+  const settings = useQuery({
+    queryKey: [QueryKey.SiteSettings],
+    queryFn: () => getSiteSettings(),
+  });
   const active: Language[] = settings.data?.ok
     ? settings.data.settings.languages.value.active
     : ["pt"];

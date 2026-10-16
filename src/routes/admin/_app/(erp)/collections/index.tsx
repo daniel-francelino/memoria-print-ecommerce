@@ -28,6 +28,7 @@ import { deleteCollection, listCollections } from "@/lib/erp/catalog/collections
 import type { Collection } from "@/lib/erp/catalog/types";
 import { sortRequest } from "@/lib/shared/list-sort";
 import { listTableProps, rowActionsFor } from "@/lib/shared/list-table";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export const Route = createFileRoute("/admin/_app/(erp)/collections/")({
   head: adminHead("Coleções"),
@@ -41,10 +42,10 @@ function CollectionsPage() {
   const canDelete = can(auth, "collections.delete");
 
   const list = useListState<CollectionTab>("active");
-  const sheet = useEditorSheet<Collection>(["collections"]);
+  const sheet = useEditorSheet<Collection>([QueryKey.Collections]);
 
   const query = useQuery({
-    queryKey: ["collections", list.status, list.debouncedSearch, list.page, list.sort],
+    queryKey: [QueryKey.Collections, list.status, list.debouncedSearch, list.page, list.sort],
     queryFn: () =>
       listCollections({
         data: {
@@ -61,7 +62,7 @@ function CollectionsPage() {
   const thumbs = useCollectionThumbs(table.rows.map((row) => row.id));
 
   const records = useDeleteRecords<Collection>({
-    queryKey: ["collections"],
+    queryKey: [QueryKey.Collections],
     deleteRecord: (id) => deleteCollection({ data: { id } }),
     list: { ...list, pageSize: COLLECTION_PAGE_SIZE, total: table.pagination.total },
     messages: {

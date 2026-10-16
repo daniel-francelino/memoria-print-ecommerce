@@ -21,6 +21,7 @@ import { todayLisbon } from "@/lib/erp/reports/dates";
 import { getOverview } from "@/lib/erp/reports/reports.functions";
 import { previousRange, CostState } from "@/lib/erp/reports/types";
 import { percent } from "@/lib/erp/reports/format";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 const resultLabel: Record<CostState, string> = {
   [CostState.Definitive]: "Resultado de gestão",
@@ -34,12 +35,12 @@ export function MoneySummary() {
   const before = previousRange(from, to);
 
   const current = useQuery({
-    queryKey: ["dashboard", "money", from, to],
+    queryKey: [QueryKey.Dashboard, "money", from, to],
     queryFn: () => getOverview({ data: { from, to } }),
     ...LIVE,
   });
   const previous = useQuery({
-    queryKey: ["dashboard", "money", before.from, before.to],
+    queryKey: [QueryKey.Dashboard, "money", before.from, before.to],
     queryFn: () => getOverview({ data: before }),
     ...LIVE,
   });

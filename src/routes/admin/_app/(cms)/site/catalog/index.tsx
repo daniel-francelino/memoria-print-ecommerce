@@ -45,6 +45,7 @@ import {
   type ShowcaseState,
 } from "@/lib/shared/content/types";
 import { useOptimisticOrder, useSortableOrder } from "@/hooks/cms/editor/use-sortable-order";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 const PAGE_SIZE = 20;
 const ALL = "all";
@@ -83,7 +84,7 @@ function ShowcasePage() {
   const tab = search.tab ?? "collections";
 
   const collections = useQuery({
-    queryKey: ["site-showcase-collections"],
+    queryKey: [QueryKey.SiteShowcaseCollections],
     queryFn: () => listShowcaseCollections(),
   });
 
@@ -295,7 +296,14 @@ function ProductsTab({ collections }: { collections: ShowcaseCollection[] }) {
   }, [debounced]);
 
   const { data, isLoading, isFetching, refetch } = useQuery({
-    queryKey: ["site-showcase-products", search.q, search.collection, search.offer, state, page],
+    queryKey: [
+      QueryKey.SiteShowcaseProducts,
+      search.q,
+      search.collection,
+      search.offer,
+      state,
+      page,
+    ],
     queryFn: () =>
       listShowcaseProducts({
         data: {

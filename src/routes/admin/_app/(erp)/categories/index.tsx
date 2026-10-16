@@ -27,6 +27,7 @@ import { deleteCategory, listCategories } from "@/lib/erp/catalog/categories.fun
 import type { Category } from "@/lib/erp/catalog/types";
 import { sortRequest } from "@/lib/shared/list-sort";
 import { listTableProps, rowActionsFor } from "@/lib/shared/list-table";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 export const Route = createFileRoute("/admin/_app/(erp)/categories/")({
   head: adminHead("Categorias"),
@@ -40,10 +41,10 @@ function CategoriesPage() {
   const canDelete = can(auth, "categories.delete");
 
   const list = useListState<CategoryTab>("active");
-  const sheet = useEditorSheet<Category>(["categories"]);
+  const sheet = useEditorSheet<Category>([QueryKey.Categories]);
 
   const query = useQuery({
-    queryKey: ["categories", list.status, list.debouncedSearch, list.page, list.sort],
+    queryKey: [QueryKey.Categories, list.status, list.debouncedSearch, list.page, list.sort],
     queryFn: () =>
       listCategories({
         data: {
@@ -59,7 +60,7 @@ function CategoriesPage() {
   const table = listTableProps({ query, list, pageSize: CATEGORY_PAGE_SIZE });
 
   const records = useDeleteRecords<Category>({
-    queryKey: ["categories"],
+    queryKey: [QueryKey.Categories],
     deleteRecord: (id) => deleteCategory({ data: { id } }),
     list: { ...list, pageSize: CATEGORY_PAGE_SIZE, total: table.pagination.total },
     messages: {

@@ -22,6 +22,7 @@ import {
   EventStatus,
   EventKind,
 } from "@/lib/erp/calendar/types";
+import { QueryKey } from "@/lib/shared/query-keys";
 
 const openLabels: Record<string, string> = {
   order_due: "Abrir encomenda",
@@ -62,7 +63,7 @@ export function EventDialog({
     }
     toast.success(message);
     onClose();
-    await queryClient.invalidateQueries({ queryKey: ["calendar"] });
+    await queryClient.invalidateQueries({ queryKey: [QueryKey.Calendar] });
   }
 
   const dates =
