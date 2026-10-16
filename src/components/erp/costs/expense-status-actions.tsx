@@ -3,16 +3,9 @@ import { Ban, Check, HandCoins, Trash2, Undo2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { FormError } from "@/components/shared/admin/auth-shell";
+import { MoneyField, SelectField } from "@/components/shared/admin/form-fields";
 import { RecordActions } from "@/components/shared/admin/record-actions";
-import { Input } from "@/components/shared/ui/input";
 import { Label } from "@/components/shared/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/shared/ui/select";
 import { Textarea } from "@/components/shared/ui/textarea";
 import { useServerAction } from "@/hooks/shared/use-server-action";
 import { Action, can } from "@/lib/shared/auth/actions";
@@ -29,6 +22,11 @@ import { parseEurosToCents } from "@/lib/shared/format";
 import { paymentMethodLabels, type PaymentMethod } from "@/lib/erp/payments/types";
 import { ExpenseStatus } from "@/lib/erp/costs/types";
 import { FormDialog } from "@/components/shared/admin/form-dialog";
+
+const methodOptions = (Object.keys(paymentMethodLabels) as PaymentMethod[]).map((key) => ({
+  value: key,
+  label: paymentMethodLabels[key],
+}));
 
 export function ExpenseStatusActions({ expense }: { expense: ExpenseDetail }) {
   const auth = useAuth();
@@ -185,31 +183,15 @@ export function ExpenseStatusActions({ expense }: { expense: ExpenseDetail }) {
         onSubmit={() => void submitPayment()}
       >
         <div className="space-y-3">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="exp-amount">Valor </Label>
-              <Input
-                id="exp-amount"
-                inputMode="decimal"
-                value={amount}
-                onChange={(event) => setAmount(event.target.value)}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="exp-method">Meio</Label>
-              <Select value={method} onValueChange={(value) => setMethod(value as PaymentMethod)}>
-                <SelectTrigger id="exp-method">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {(Object.keys(paymentMethodLabels) as PaymentMethod[]).map((key) => (
-                    <SelectItem key={key} value={key}>
-                      {paymentMethodLabels[key]}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <MoneyField id="exp-amount" label="Valor" value={amount} onValueChange={setAmount} />
+            <SelectField
+              id="exp-method"
+              label="Meio"
+              value={method}
+              options={methodOptions}
+              onValueChange={(value) => setMethod(value as PaymentMethod)}
+            />
           </div>
           {paying === "refund" ? (
             <div className="space-y-1.5">

@@ -1,8 +1,11 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { Calculator, PackageMinus, ReceiptText, Save } from "lucide-react";
+import { Calculator, CircleCheck, PackageMinus, ReceiptText, Save } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { FormError } from "@/components/shared/admin/auth-shell";
+import { MoneyField, SelectField, TextField } from "@/components/shared/admin/form-fields";
+import { ZoomableThumb } from "@/components/shared/media/zoomable-thumb";
+import { useVariantThumbs } from "@/hooks/erp/catalog/use-thumbs";
 import { IconButton } from "@/components/shared/admin/icon-button";
 import { PageHeader } from "@/components/shared/admin/page-header";
 import { RecordUnavailable } from "@/components/shared/admin/record-unavailable";
@@ -10,15 +13,6 @@ import { PageSkeleton } from "@/components/shared/admin/skeletons";
 import { ConsumeMaterialDialog } from "@/components/erp/costs/consume-dialog";
 import { CostQualityBadge } from "@/components/erp/costs/cost-quality-badge";
 import { Button } from "@/components/shared/ui/button";
-import { Input } from "@/components/shared/ui/input";
-import { Label } from "@/components/shared/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/shared/ui/select";
 import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
@@ -35,6 +29,11 @@ import { formatMoney, parseEurosToCents } from "@/lib/shared/format";
 import { SectionCard } from "@/components/shared/admin/section-card";
 import { FormDialog } from "@/components/shared/admin/form-dialog";
 
+const componentOptions = (Object.keys(costComponentLabels) as CostComponent[]).map((key) => ({
+  value: key,
+  label: costComponentLabels[key],
+}));
+
 export const Route = createFileRoute("/admin/_app/(erp)/costs/$orderId")({
   head: adminHead("Custos da encomenda"),
   beforeLoad: ({ context }) => requireAction(context, Action.Costs.View),
@@ -49,6 +48,7 @@ function OrderCostsPage() {
   const router = useRouter();
   const [consuming, setConsuming] = useState(false);
   const [entryFor, setEntryFor] = useState<OrderLineCost | null>(null);
+  const thumbs = useVariantThumbs(result.ok ? result.lines.map((line) => line.variantId) : []);
   const [pending, setPending] = useState<{ id: string; label: string } | null>(null);
 
   if (!result.ok) {
@@ -101,15 +101,22 @@ function OrderCostsPage() {
         {lines.map((line) => (
           <SectionCard as="li" className="space-y-3" key={line.itemId}>
             <div className="flex flex-wrap items-start justify-between gap-2">
-              <div className="min-w-0">
-                <p className="font-medium text-foreground">
-                  {line.lineNo}. {line.description}
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  {line.quantity} un. · estimado{" "}
-                  {line.estimatedCents === null ? "por apurar" : formatMoney(line.estimatedCents)} ·
-                  apurado {formatMoney(line.actualCents)}
-                </p>
+              <div className="flex min-w-0 items-start gap-3">
+                <ZoomableThumb
+                  url={thumbs[line.variantId]}
+                  title={line.description}
+                  className="size-14 shrink-0 rounded-lg"
+                />
+                <div className="min-w-0">
+                  <p className="font-medium text-foreground">
+                    {line.lineNo}. {line.description}
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    {line.quantity} un. · estimado{" "}
+                    {line.estimatedCents === null ? "por apurar" : formatMoney(line.estimatedCents)}{" "}
+                    · apurado {formatMoney(line.actualCents)}
+                  </p>
+                </div>
               </div>
               <div className="flex items-center gap-2 text-sm">
                 <CostQualityBadge quality={line.quality} />
@@ -145,6 +152,7 @@ function OrderCostsPage() {
                             })
                           }
                         >
+                          <Calculator aria-hidden="true" />
                           Apurar
                         </Button>
                       ) : null}
@@ -157,6 +165,7 @@ function OrderCostsPage() {
             {manage && !line.closed ? (
               <div className="flex flex-wrap gap-2">
                 <Button type="button" size="sm" variant="outline" onClick={() => setEntryFor(line)}>
+                  <ReceiptText aria-hidden="true" />
                   Registrar custo
                 </Button>
                 <Button
@@ -165,6 +174,7 @@ function OrderCostsPage() {
                   disabled={line.pendingEntries > 0}
                   onClick={() => void close(line.itemId)}
                 >
+                  <CircleCheck aria-hidden="true" />
                   Fechar custo da linha
                 </Button>
               </div>
@@ -258,41 +268,23 @@ function EntryDialog({
       submitIcon={ReceiptText}
       onSubmit={() => void submit()}
     >
-      <div className="space-y-3">
-        <div className="space-y-1.5">
-          <Label htmlFor="entry-component">Componente</Label>
-          <Select value={component} onValueChange={(value) => setComponent(value as CostComponent)}>
-            <SelectTrigger id="entry-component">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {(Object.keys(costComponentLabels) as CostComponent[]).map((key) => (
-                <SelectItem key={key} value={key}>
-                  {costComponentLabels[key]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div className="space-y-1.5">
-            <Label htmlFor="entry-amount">Valor </Label>
-            <Input
-              id="entry-amount"
-              inputMode="decimal"
-              value={amount}
-              onChange={(event) => setAmount(event.target.value)}
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="entry-note">Nota</Label>
-            <Input
-              id="entry-note"
-              maxLength={200}
-              value={note}
-              onChange={(event) => setNote(event.target.value)}
-            />
-          </div>
+      <div className="space-y-4">
+        <SelectField
+          id="entry-component"
+          label="Componente"
+          value={component}
+          options={componentOptions}
+          onValueChange={(value) => setComponent(value as CostComponent)}
+        />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <MoneyField id="entry-amount" label="Valor" value={amount} onValueChange={setAmount} />
+          <TextField
+            id="entry-note"
+            label="Nota"
+            maxLength={200}
+            value={note}
+            onValueChange={setNote}
+          />
         </div>
         <FormError message={error} />
       </div>
@@ -351,15 +343,7 @@ function PendingDialog({
       submitIcon={Save}
       onSubmit={() => void submit()}
     >
-      <div className="space-y-1.5">
-        <Label htmlFor="pending-amount">Valor </Label>
-        <Input
-          id="pending-amount"
-          inputMode="decimal"
-          value={amount}
-          onChange={(event) => setAmount(event.target.value)}
-        />
-      </div>
+      <MoneyField id="pending-amount" label="Valor" value={amount} onValueChange={setAmount} />
       <FormError message={error} />
     </FormDialog>
   );

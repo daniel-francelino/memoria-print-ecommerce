@@ -427,7 +427,7 @@ export const getOrderCosts = createServerFn({ method: "GET" })
       const [items, costs, entries] = await Promise.all([
         caller.supabase
           .from("order_items")
-          .select("id, line_no, product_name, description, quantity")
+          .select("id, line_no, variant_id, product_name, description, quantity")
           .eq("order_id", data.orderId)
           .order("line_no"),
         caller.supabase.from("order_item_costs").select("*").eq("order_id", data.orderId),
@@ -454,6 +454,7 @@ export const getOrderCosts = createServerFn({ method: "GET" })
           const cost = costByItem.get(item.id);
           return {
             itemId: item.id,
+            variantId: item.variant_id,
             lineNo: item.line_no,
             description: `${item.product_name} · ${item.description}`,
             quantity: item.quantity,

@@ -144,6 +144,7 @@ export type CostEntry = {
 
 export type OrderLineCost = {
   itemId: string;
+  variantId: string;
   lineNo: number;
   description: string;
   quantity: number;
