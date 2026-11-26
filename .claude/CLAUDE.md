@@ -70,7 +70,7 @@ A sessão principal coordena. Use só agentes existentes.
 
 - **Liderança:** `product-owner`, `tech-lead` (só para trabalho complexo e multi-módulo).
 - **Engenharia:** `business-analyst`, `software-architect`, `developer`, `code-reviewer`, `test-designer`, `test-engineer`, `test-reviewer`.
-- **Especialistas:** `ecommerce-integrations` (Stripe, Gelato, webhooks, fluxo pedido→pagamento→produção), `security-analyst`, `financial-auditor`, `data-integrity-auditor`, `reporting-analyst`, `performance-engineer`, `seo-specialist`, `ux-ui-designer` (`/design-plan`), `design-review` (`/design-review`).
+- **Especialistas:** `ecommerce-integrations` (Stripe, Gelato, webhooks, fluxo pedido→pagamento→produção), `security-analyst`, `financial-auditor`, `data-integrity-auditor`, `seo-specialist`, `ux-ui-designer` (`/design-plan`), `design-review` (`/design-review`).
 
 Níveis: **simples** → direto ou um especialista; **moderado** → delegar só se agregar; **complexo** → `tech-lead`; **crítico** (§4) → especialista + revisão independente. Handoffs concisos: objetivo, escopo, restrições, referências, critérios de aceitação. Não simular execução de agentes.
 

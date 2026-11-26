@@ -14,7 +14,7 @@ description: Run a risk-based, read-only audit of code, business processes, secu
 - If an agent/skill is unavailable, say so and use the smallest safe fallback.
 
 ## Inputs
-`$ARGUMENTS` — audit target and optionally domains (`security`, `financial`, `data`, `business`, `reporting`, `performance`, `seo`, `ecommerce`, `full`). If no target is supplied, ask for it. `full` means broad scoping, not automatic exhaustive scans.
+`$ARGUMENTS` — audit target and optionally domains (`security`, `financial`, `data`, `business`, `seo`, `ecommerce`, `full`). If no target is supplied, ask for it. `full` means broad scoping, not automatic exhaustive scans.
 
 ## Workflow
 1. Define audit objective, systems in scope, period/environment (if relevant), risk tolerance, and evidence availability. Identify what is out of scope.
@@ -23,8 +23,6 @@ description: Run a risk-based, read-only audit of code, business processes, secu
    - `financial-auditor`: calculations, balances, reconciliation, payment flows.
    - `data-integrity-auditor`: invariants, relationships, migrations, concurrency.
    - `business-analyst`: process rules, cross-module consistency.
-   - `reporting-analyst`: metric definitions, aggregation, reporting accuracy.
-   - `performance-engineer`: profiling, budgets, bottlenecks.
    - `seo-specialist`: search readiness and indexability.
    - `ecommerce-integrations`: Stripe/Gelato checkout, webhooks, order-payment-production flow.
    - `software-architect`: architectural/systemic risks.

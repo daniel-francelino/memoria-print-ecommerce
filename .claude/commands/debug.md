@@ -18,7 +18,7 @@ description: Investigate and fix a reproducible defect using root-cause analysis
 
 ## Workflow
 1. Record expected vs actual behavior, reproduction steps, and environment; inspect existing errors and relevant files.
-2. Reproduce safely, then isolate the smallest failing path. Use `developer` for technical diagnosis, `business-analyst` for rule mismatches, `data-integrity-auditor` for corrupt states, and `performance-engineer` for latency issues only when relevant.
+2. Reproduce safely, then isolate the smallest failing path. Use `developer` for technical diagnosis, `business-analyst` for rule mismatches, `data-integrity-auditor` for corrupt states. For latency issues, measure first and keep it with `developer`.
 3. Form and test hypotheses. Do not patch symptoms without identifying a plausible cause.
 4. If authorized to fix, add a targeted regression test where practical and apply the smallest correction.
 5. Run targeted checks and report actual results. If reproduction requires production data or destructive action, stop and seek authorization.

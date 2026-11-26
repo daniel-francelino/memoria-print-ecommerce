@@ -14,7 +14,7 @@ description: "On-demand Caveman-inspired delegation policy rules for Claude Code
 Routing examples (conditional, not mandatory):
 - Requirements: `business-analyst`, `product-owner`; domain risk: `financial-auditor`, `data-integrity-auditor`.
 - Architecture: `software-architect`, `tech-lead` (advisory).
-- Implementation: `developer`; performance only if measured risk: `performance-engineer`.
+- Implementation: `developer`; performance only if measured risk: measure first, then `developer` or `software-architect`.
 - Tests: `test-designer` for nontrivial scenarios; `test-engineer` to execute; `test-reviewer` when independent assertion review adds value.
 - Code review: `code-reviewer`; add `security-analyst` for auth/secrets/exposure; add domain auditors for affected invariants.
 - Audit: route to requested domains only; `full` means risk-based breadth, not automatically all agents.
