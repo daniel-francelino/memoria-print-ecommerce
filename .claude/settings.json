@@ -1,30 +1,41 @@
 {
   "permissions": {
     "allow": [
-      "WebFetch(domain:br.pinterest.com)",
-      "Bash(python3 -c \"import PIL; print\\('PIL', PIL.__version__\\)\")",
-      "Bash(sed -n 1,80p \"src/routes/admin/_app/stock/\\\\$stockItemId.tsx\" && sed -n 1,40p src/lib/auth/guards.ts)",
-      "Read(//c/Users/daniel.francelino/Desktop/projects_study/memoria-print/src/routes/admin/_app/stock/**)",
-      "Read(//c/Users/DANIEL~1.FRA/AppData/Local/Temp/claude/c--Users-daniel-francelino-Desktop-projects-study-memoria-print/7af211d0-01ff-40c8-a470-3a2a6fae1855/scratchpad/**)",
-      "Bash(node sqltest10.mjs)",
+      "Bash(npm run typecheck)",
+      "Bash(npm run lint)",
+      "Bash(npm run lint:fix)",
+      "Bash(npm run format:check)",
+      "Bash(npm run check:consistency)",
+      "Bash(npm run build)",
       "Bash(npx tsc *)",
-      "Bash(python \"C:/Users/DANIEL~1.FRA/AppData/Local/Temp/claude/c--Users-daniel-francelino-Desktop-projects-study-memoria-print/36c1bf40-4b30-4716-b6c2-ca3e93acd8ad/scratchpad/patch_storage.py\")",
-      "Bash(npx prettier *)",
       "Bash(npx eslint *)",
-      "Bash(python -)",
-      "Bash(python \"C:/Users/DANIEL~1.FRA/AppData/Local/Temp/claude/c--Users-daniel-francelino-Desktop-projects-study-memoria-print/36c1bf40-4b30-4716-b6c2-ca3e93acd8ad/scratchpad/patch_finance.py\")",
-      "Bash(cd /c/Users/daniel.francelino/Desktop/projects_study/memoria-print/src && grep -n \"balancePending\\\\|LIST_SELECT\" -B1 -A6 lib/fairs/fairs.functions.ts | head -50; cat routes/admin/_app/fairs/index.tsx | sed -n 1,60p; sed -n 1,40p lib/list-table.ts* 2>/dev/null | head -5; cat hooks/use-list-state.ts | head -60)",
-      "Bash(node dash.mjs)",
-      "Bash(node gen-tree.tmp.mjs)",
-      "Bash(python \"C:/Users/DANIEL~1.FRA/AppData/Local/Temp/claude/c--Users-daniel-francelino-Desktop-projects-study-memoria-print/f590f002-f5c8-4ac2-b715-8ea2b201fed8/scratchpad/p28.py\")",
-      "Read(//c/Users/daniel.francelino/Desktop/projects_study/memoria-print/src/routes/**)",
-      "Bash(python \"C:/Users/DANIEL~1.FRA/AppData/Local/Temp/claude/c--Users-daniel-francelino-Desktop-projects-study-memoria-print/f590f002-f5c8-4ac2-b715-8ea2b201fed8/scratchpad/p30.py\")",
-      "Read(//c/Users/daniel.francelino/Desktop/projects_study/memoria-print/src/routes/admin/_app/orders/**)",
-      "Bash(python3 \"C:/Users/DANIEL~1.FRA/AppData/Local/Temp/claude/c--Users-daniel-francelino-Desktop-projects-study-memoria-print/71198873-3ca0-44d1-87a0-91049546f184/scratchpad/published.py\")",
-      "Bash(python3 \"C:/Users/DANIEL~1.FRA/AppData/Local/Temp/claude/c--Users-daniel-francelino-Desktop-projects-study-memoria-print/71198873-3ca0-44d1-87a0-91049546f184/scratchpad/sitefn.py\")"
+      "Bash(npx prettier *)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git branch*)",
+      "Bash(git show*)",
+      "WebFetch(domain:docs.stripe.com)",
+      "WebFetch(domain:stripe.com)",
+      "WebFetch(domain:dashboard.gelato.com)",
+      "WebFetch(domain:support.gelato.com)",
+      "WebFetch(domain:www.gelato.com)",
+      "WebFetch(domain:developers.cloudflare.com)",
+      "WebFetch(domain:tanstack.com)",
+      "WebFetch(domain:supabase.com)"
     ],
-    "additionalDirectories": [
-      "C:\\Users\\daniel.francelino\\Desktop\\projects_study\\memoria-print\\src\\lib\\lib"
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.local)",
+      "Read(./.env.*.local)",
+      "Read(./.dev.vars)",
+      "Edit(./.env*)",
+      "Edit(./src/routeTree.gen.ts)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git reset --hard*)",
+      "Bash(git clean*)",
+      "Bash(rm -rf*)"
     ]
   }
 }

@@ -30,3 +30,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Claude Code (local state and foreign backups)
+.claude/backups/
+.claude/scheduled_tasks.lock
+.claude/settings.local.json
+.design-audit/
+.help-shot-state.json

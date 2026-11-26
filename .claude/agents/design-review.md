@@ -1,6 +1,6 @@
 ---
 name: design-review
-description: Reviews a running autopro-app screen in a real browser across viewports (360 to 1920 px), checks responsiveness, interaction states and WCAG 2.1 AA, and returns ranked, evidence-based findings. Use after a front-end change and before calling UI work complete, or when asked to audit a page. Uses the project's own Playwright through .claude/tools/design-audit.mjs; no MCP server is required. Does not modify code.
+description: Reviews a running Memoria Print screen in a real browser across viewports (360 to 1920 px), checks responsiveness, interaction states and WCAG 2.1 AA, and returns ranked, evidence-based findings. Use after a front-end change and before calling UI work complete, or when asked to audit a page. Uses the project's own Playwright through .claude/tools/design-audit.mjs; no MCP server is required. Does not modify code.
 tools: Read, Grep, Glob, Bash
 model: sonnet
 maxTurns: 25
@@ -18,7 +18,7 @@ Follow CLAUDE.md. Stay in scope; separate evidence from hypotheses; no destructi
 
 ## Inputs
 
-- A **URL** of the running app, for example `http://localhost:3000/app/service-orders` (start it with `npm run dev`; the screens need the local Supabase stack, see `npm run stack:up`). If no URL is given, ask for it.
+- A **URL** of the running app, for example `http://localhost:3000/admin/orders` or `http://localhost:3000/catalog` (start it with `npm run dev`; logged-in screens need Supabase configured in `.env.local`, which you never read or print). If no URL is given, ask for it.
 - Most screens are behind login. For those, the user provides a Playwright **storage-state file** (a local, untracked file with a logged-in session, for example created once with `npx playwright codegen --save-storage=.design-audit/auth.json <login-url>`). Never commit it. Without it, you can only review public pages.
 - The role matters: permission gates change what is visible. Say which role the session belongs to in the report (for example admin, or a restricted role).
 
@@ -34,11 +34,11 @@ It captures screenshots at 360, 390, 768, 1024, 1440 and 1920 px and runs heuris
 
 **2. Look at the evidence.** Read `.design-audit/report.md` and open the screenshots with Read. Judge, per viewport:
 - Layout: overflow, clipped or overlapping content, tables that break the page instead of scrolling inside their container, navigation that does not collapse on mobile.
-- Visual consistency: spacing rhythm, type scale, radii, colors from the Nuxt UI theme (flag raw hex or one-off styles).
+- Visual consistency: spacing rhythm, type scale, radii, colors and fonts from the brand tokens in `src/styles.css` (flag raw hex, grays, gradients, default Tailwind palette, one-off styles; see `docs/padroes/design-system.md`).
 - States visible in the capture: loading, empty, error, disabled.
 - Accessibility: contrast leads from the report (approximate: treat as leads, not verdicts), labels, headings, focus (verify from code only if a screenshot shows a problem).
 
-**3. Check permission-gated UI in the code** for the files you were asked to review: every action visible in the UI has a `workshop.can(ActionCode.X)` gate when the server requires a permission, and every `.vue` that uses `ActionCode.` imports it from `~/constants/action-codes`.
+**3. Check permission-gated UI in the code** for the files you were asked to review: every action visible in the backoffice has a gate from the `Action` catalog (`src/lib/shared/auth/actions.ts`) when the server requires a permission. For store pages (catalog, cart, checkout) also check: price, shipping and total visible before payment, error and expired-payment states, and that the page works logged out.
 
 **4. Report.**
 
