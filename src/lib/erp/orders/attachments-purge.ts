@@ -12,6 +12,11 @@ export const purgeOrderFiles = async (caller: Caller, orderId: string): Promise<
       .maybeSingle();
     if (order?.["status"] !== OrderStatus.Cancelled) return true;
 
+    const { data: inUse, error: inUseError } = await caller.supabase.rpc("order_has_print_files", {
+      p_order: orderId,
+    });
+    if (inUseError || inUse !== false) return false;
+
     const [files, sessions] = await Promise.all([
       caller.supabase
         .from("order_attachments")

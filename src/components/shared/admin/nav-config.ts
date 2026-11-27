@@ -12,6 +12,7 @@ import {
   FileCode2,
   FileText,
   Folders,
+  Earth,
   Globe,
   HandCoins,
   Images,
@@ -191,6 +192,7 @@ export const navigation: NavSection[] = [
   {
     label: "Administração",
     items: [
+      { title: "Mercados", icon: Earth, to: "/admin/markets", action: Action.Markets.View },
       {
         title: "Acessos",
         icon: ShieldCheck,

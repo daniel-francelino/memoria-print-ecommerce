@@ -1,0 +1,248 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { logError } from "@/lib/shared/logger";
+import {
+  SERVICE_ROLE_KEY_ENV,
+  SERVICE_URL_ENV,
+  ServiceRpc,
+  ServiceRpcError,
+  ServiceRpcErrorCode,
+  createServiceRpc,
+  readProcessEnv,
+  isServiceRpcName,
+  type ServiceRpcName,
+} from "./service.server";
+
+vi.mock("@/lib/shared/logger", () => ({ logError: vi.fn() }));
+
+beforeEach(() => {
+  vi.mocked(logError).mockClear();
+});
+
+const SECRET = "secret-key-value-123";
+const URL_VALUE = "https://example.supabase.co";
+
+const env =
+  (values: Record<string, string>) =>
+  (name: string): string | undefined =>
+    values[name];
+
+const fullEnv = { [SERVICE_ROLE_KEY_ENV]: SECRET, [SERVICE_URL_ENV]: URL_VALUE };
+
+const build = (
+  rpc = vi.fn().mockResolvedValue({ data: { ok: true }, error: null }),
+  values: Record<string, string> = fullEnv,
+) => {
+  const createClient = vi.fn(() => ({ rpc }));
+  return { call: createServiceRpc({ readEnv: env(values), createClient }), rpc, createClient };
+};
+
+const caught = async (promise: Promise<unknown>): Promise<ServiceRpcError> => {
+  try {
+    await promise;
+  } catch (error) {
+    return error as ServiceRpcError;
+  }
+  throw new Error("expected rejection");
+};
+
+describe("service rpc allowlist", () => {
+  it("lists exactly the expected names", () => {
+    expect(Object.values(ServiceRpc).sort()).toEqual([
+      "gateway_event_process",
+      "jobs_claim",
+      "jobs_complete",
+      "jobs_enqueue",
+      "jobs_fail",
+      "payment_session_create",
+      "payments_record_gateway",
+    ]);
+  });
+
+  it("recognizes only listed names", () => {
+    expect(isServiceRpcName("jobs_claim")).toBe(true);
+    expect(isServiceRpcName("profiles_delete_all")).toBe(false);
+    expect(isServiceRpcName(undefined)).toBe(false);
+  });
+
+  it("rejects names outside the list at runtime without touching the client", async () => {
+    const { call, rpc, createClient } = build();
+    await expect(call("drop_everything" as ServiceRpcName, {})).rejects.toMatchObject({
+      code: ServiceRpcErrorCode.NotAllowed,
+    });
+    expect(rpc).not.toHaveBeenCalled();
+    expect(createClient).not.toHaveBeenCalled();
+  });
+
+  it("rejects prototype keys", async () => {
+    const { call } = build();
+    const error = await caught(call("constructor" as ServiceRpcName));
+    expect(error.code).toBe(ServiceRpcErrorCode.NotAllowed);
+  });
+});
+
+describe("service rpc call", () => {
+  it("forwards name and args without mutation", async () => {
+    const { call, rpc } = build();
+    const args = { p_limit: 5, nested: { a: [1, 2] } };
+    const snapshot = structuredClone(args);
+    const data = await call(ServiceRpc.JobsClaim, args);
+    expect(rpc).toHaveBeenCalledWith("jobs_claim", args);
+    expect(rpc.mock.calls[0]?.[1]).toBe(args);
+    expect(args).toEqual(snapshot);
+    expect(data).toEqual({ ok: true });
+  });
+
+  it("creates the client once, with the environment values", async () => {
+    const { call, createClient } = build();
+    await call(ServiceRpc.JobsClaim);
+    await call(ServiceRpc.JobsComplete);
+    expect(createClient).toHaveBeenCalledTimes(1);
+    expect(createClient).toHaveBeenCalledWith({ url: URL_VALUE, key: SECRET });
+  });
+
+  it("falls back to the public url variable", async () => {
+    const { call, createClient } = build(undefined, {
+      [SERVICE_ROLE_KEY_ENV]: SECRET,
+      VITE_SUPABASE_URL: URL_VALUE,
+    });
+    await call(ServiceRpc.JobsClaim);
+    expect(createClient).toHaveBeenCalledWith({ url: URL_VALUE, key: SECRET });
+  });
+
+  it("fails closed when the key is missing", async () => {
+    const { call, rpc, createClient } = build(undefined, { [SERVICE_URL_ENV]: URL_VALUE });
+    await expect(call(ServiceRpc.JobsClaim)).rejects.toMatchObject({
+      code: ServiceRpcErrorCode.Unavailable,
+    });
+    expect(createClient).not.toHaveBeenCalled();
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it("fails closed when the url is missing", async () => {
+    const { call } = build(undefined, { [SERVICE_ROLE_KEY_ENV]: SECRET });
+    await expect(call(ServiceRpc.JobsClaim)).rejects.toMatchObject({
+      code: ServiceRpcErrorCode.Unavailable,
+    });
+  });
+
+  it("never leaks the key when the client factory throws", async () => {
+    const call = createServiceRpc({
+      readEnv: env(fullEnv),
+      createClient: () => {
+        throw new Error(`bad key ${SECRET}`);
+      },
+    });
+    const error = await caught(call(ServiceRpc.JobsClaim));
+    expect(error).toBeInstanceOf(ServiceRpcError);
+    expect(JSON.stringify([error.message, error.stack, error.code])).not.toContain(SECRET);
+    expect(error.cause).toBeUndefined();
+  });
+
+  it("drops a cause that carries the secret and logs only a fixed code", async () => {
+    const call = createServiceRpc({
+      readEnv: env(fullEnv),
+      createClient: () => {
+        throw new Error("failed", { cause: new Error(SECRET) });
+      },
+    });
+    const error = await caught(call(ServiceRpc.JobsClaim, { email: "email@example.com" }));
+    expect(error.cause).toBeUndefined();
+    expect(error.code).toBe(ServiceRpcErrorCode.Unavailable);
+    const logged = JSON.stringify(vi.mocked(logError).mock.calls);
+    expect(logged).toContain(ServiceRpcErrorCode.Unavailable);
+    expect(logged).not.toContain(SECRET);
+    expect(logged).not.toContain("email@example.com");
+  });
+
+  it("logs only a fixed code on a transport failure", async () => {
+    const rpc = vi.fn().mockRejectedValue(new Error(SECRET, { cause: SECRET }));
+    const { call } = build(rpc);
+    const error = await caught(call(ServiceRpc.JobsFail, { email: "email@example.com" }));
+    expect(error.cause).toBeUndefined();
+    const logged = JSON.stringify(vi.mocked(logError).mock.calls);
+    expect(logged).toContain(ServiceRpcErrorCode.Failed);
+    expect(logged).not.toContain(SECRET);
+    expect(logged).not.toContain("email@example.com");
+  });
+
+  it("exposes the postgres code and keeps the redacted message", async () => {
+    const rpc = vi
+      .fn()
+      .mockResolvedValue({ data: null, error: { message: "duplicate", code: "23505" } });
+    const { call } = build(rpc);
+    const error = await caught(call(ServiceRpc.JobsEnqueue));
+    expect(error.pgCode).toBe("23505");
+    expect(error.code).toBe(ServiceRpcErrorCode.Failed);
+  });
+
+  it("has no postgres code when the database gives none and falls back on an empty message", async () => {
+    const rpc = vi.fn().mockResolvedValue({ data: null, error: { message: "" } });
+    const { call } = build(rpc);
+    const error = await caught(call(ServiceRpc.JobsEnqueue));
+    expect(error.pgCode).toBeNull();
+    expect(error.message).toBe(ServiceRpcErrorCode.Failed);
+  });
+
+  it("returns the raw data when there is no parser", async () => {
+    const { call } = build();
+    expect(await call(ServiceRpc.JobsClaim)).toEqual({ ok: true });
+  });
+
+  it("returns the parsed data", async () => {
+    const { call } = build();
+    const parsed = await call(ServiceRpc.JobsClaim, {}, { parse: () => 42 });
+    expect(parsed).toBe(42);
+  });
+
+  it("maps a parser failure to a fixed invalid-response error", async () => {
+    const { call } = build();
+    const error = await caught(
+      call(
+        ServiceRpc.JobsClaim,
+        {},
+        {
+          parse: () => {
+            throw new Error(`ok ${SECRET}`);
+          },
+        },
+      ),
+    );
+    expect(error.code).toBe(ServiceRpcErrorCode.InvalidResponse);
+    expect(error.message).not.toContain(SECRET);
+  });
+
+  it("redacts the key from database errors", async () => {
+    const rpc = vi.fn().mockResolvedValue({ data: null, error: { message: `boom ${SECRET}` } });
+    const { call } = build(rpc);
+    const error = await caught(call(ServiceRpc.JobsFail, { p_job: 1 }));
+    expect(error.code).toBe(ServiceRpcErrorCode.Failed);
+    expect(error.message).toContain("boom");
+    expect(error.message).not.toContain(SECRET);
+  });
+
+  it("maps a thrown transport error without exposing args or key", async () => {
+    const rpc = vi.fn().mockRejectedValue(new Error(`${SECRET} email@example.com`));
+    const { call } = build(rpc);
+    const error = await caught(call(ServiceRpc.JobsFail, { email: "email@example.com" }));
+    expect(error.code).toBe(ServiceRpcErrorCode.Failed);
+    expect(error.message).not.toContain(SECRET);
+    expect(error.message).not.toContain("email@example.com");
+  });
+});
+
+describe("readProcessEnv", () => {
+  it("trims values and treats blanks as missing", () => {
+    vi.stubEnv("L16_TEST_VALUE", "  padded  ");
+    vi.stubEnv("L16_TEST_BLANK", "   ");
+    expect(readProcessEnv("L16_TEST_VALUE")).toBe("padded");
+    expect(readProcessEnv("L16_TEST_BLANK")).toBeUndefined();
+    expect(readProcessEnv("L16_TEST_ABSENT")).toBeUndefined();
+    vi.unstubAllEnvs();
+  });
+
+  it("returns undefined when process is not defined", () => {
+    vi.stubGlobal("process", undefined);
+    expect(readProcessEnv("ANY")).toBeUndefined();
+    vi.unstubAllGlobals();
+  });
+});

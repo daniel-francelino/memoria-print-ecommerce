@@ -76,6 +76,7 @@ export const Action = {
     Register: "payments.register",
     Delete: "payments.delete",
     Refund: "payments.refund",
+    Gateway: "payments.gateway",
   },
   Expenses: {
     View: "expenses.view",
@@ -120,6 +121,21 @@ export const Action = {
     Menus: "site.menus",
     Layouts: "site.layouts",
   },
+  Markets: {
+    View: "markets.view",
+    Configure: "markets.configure",
+    Switch: "markets.switch",
+  },
+  Shop: {
+    View: "shop.view",
+    Manage: "shop.manage",
+  },
+  Pod: {
+    View: "pod.view",
+    Link: "pod.link",
+    Send: "pod.send",
+    Cancel: "pod.cancel",
+  },
   Users: {
     View: "users.view",
     Approve: "users.approve",
@@ -162,6 +178,9 @@ export const moduleLabels: Record<string, string> = {
   data: "Dados",
   notifications: "Notificações",
   site: "Site",
+  markets: "Mercados",
+  shop: "Loja",
+  pod: "Impressão sob demanda",
   users: "Usuários",
   admin: "Administração",
 };

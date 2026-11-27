@@ -16,6 +16,12 @@ export const paymentMethodLabels: Record<PaymentMethod, string> = {
   [PaymentMethod.Other]: "Outro",
 };
 
+export const PaymentSource = {
+  Manual: "manual",
+  Gateway: "gateway",
+} as const;
+export type PaymentSource = ValueOf<typeof PaymentSource>;
+
 export const ReceivableStatus = {
   Pending: "pending",
   Partial: "partial",

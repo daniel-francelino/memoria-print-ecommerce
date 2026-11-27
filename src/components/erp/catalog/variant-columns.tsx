@@ -27,6 +27,7 @@ export const supplyFilterOptions: { value: SupplyFilter; label: string }[] = [
   { value: ALL, label: "Todo o fornecimento" },
   { value: Supply.Stock, label: supplyLabels.stock },
   { value: Supply.MadeToOrder, label: supplyLabels.made_to_order },
+  { value: Supply.External, label: supplyLabels.external },
 ];
 
 export const variantColumns = ({

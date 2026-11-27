@@ -257,6 +257,34 @@ export type Database = {
           },
         ];
       };
+      currencies: {
+        Row: {
+          active: boolean;
+          code: string;
+          created_at: string;
+          exponent: number;
+          name: string;
+          rounding: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          code: string;
+          created_at?: string;
+          exponent?: number;
+          name: string;
+          rounding?: string;
+        };
+        Update: {
+          active?: boolean;
+          code?: string;
+          created_at?: string;
+          exponent?: number;
+          name?: string;
+          rounding?: string;
+        };
+        Relationships: [];
+      };
       customer_audit: {
         Row: {
           action: string;
@@ -1123,6 +1151,521 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "fair_series";
             referencedColumns: ["id"];
+          },
+        ];
+      };
+      market_criteria: {
+        Row: {
+          code: string;
+          evidence: string | null;
+          market_id: string;
+          status: string;
+          verified_at: string | null;
+          verified_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          code: string;
+          evidence?: string | null;
+          market_id: string;
+          status?: string;
+          verified_at?: string | null;
+          verified_by?: string | null;
+        };
+        Update: {
+          code?: string;
+          evidence?: string | null;
+          market_id?: string;
+          status?: string;
+          verified_at?: string | null;
+          verified_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "market_criteria_market_id_fkey";
+            columns: ["market_id"];
+            isOneToOne: false;
+            referencedRelation: "markets";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      market_payment_methods: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          enabled: boolean;
+          market_id: string;
+          method: string;
+          position: number;
+          updated_at: string;
+          updated_by: string | null;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          enabled?: boolean;
+          market_id: string;
+          method: string;
+          position?: number;
+          updated_at?: string;
+          updated_by?: string | null;
+          version?: number;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          enabled?: boolean;
+          market_id?: string;
+          method?: string;
+          position?: number;
+          updated_at?: string;
+          updated_by?: string | null;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "market_payment_methods_market_id_fkey";
+            columns: ["market_id"];
+            isOneToOne: false;
+            referencedRelation: "markets";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "market_payment_methods_method_fkey";
+            columns: ["method"];
+            isOneToOne: false;
+            referencedRelation: "payment_method_catalog";
+            referencedColumns: ["code"];
+          },
+        ];
+      };
+      market_settings: {
+        Row: {
+          multi_currency_ready: boolean;
+          quote_max_age_active: boolean;
+          quote_max_age_days: number;
+          singleton: boolean;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          multi_currency_ready?: boolean;
+          quote_max_age_active?: boolean;
+          quote_max_age_days?: number;
+          singleton?: boolean;
+          updated_at?: string;
+        };
+        Update: {
+          multi_currency_ready?: boolean;
+          quote_max_age_active?: boolean;
+          quote_max_age_days?: number;
+          singleton?: boolean;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      market_shipping_rates: {
+        Row: {
+          active: boolean;
+          amount_cents: number | null;
+          created_at: string;
+          created_by: string | null;
+          currency: string;
+          id: string;
+          market_id: string;
+          method: string;
+          mode: string;
+          updated_at: string;
+          updated_by: string | null;
+          version: number;
+          zone: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          amount_cents?: number | null;
+          created_at?: string;
+          created_by?: string | null;
+          currency: string;
+          id?: string;
+          market_id: string;
+          method?: string;
+          mode?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          version?: number;
+          zone?: string;
+        };
+        Update: {
+          active?: boolean;
+          amount_cents?: number | null;
+          created_at?: string;
+          created_by?: string | null;
+          currency?: string;
+          id?: string;
+          market_id?: string;
+          method?: string;
+          mode?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          version?: number;
+          zone?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "market_shipping_rates_market_id_fkey";
+            columns: ["market_id"];
+            isOneToOne: false;
+            referencedRelation: "markets";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "market_shipping_rates_currency_fkey";
+            columns: ["currency"];
+            isOneToOne: false;
+            referencedRelation: "currencies";
+            referencedColumns: ["code"];
+          },
+        ];
+      };
+      market_state_log: {
+        Row: {
+          actor_id: string | null;
+          actor_kind: string;
+          created_at: string;
+          criteria_snapshot: Json;
+          from_state: string | null;
+          id: number;
+          market_id: string;
+          reason: string;
+          to_state: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          actor_id?: string | null;
+          actor_kind?: string;
+          created_at?: string;
+          criteria_snapshot?: Json;
+          from_state?: string | null;
+          id?: never;
+          market_id: string;
+          reason: string;
+          to_state: string;
+        };
+        Update: {
+          actor_id?: string | null;
+          actor_kind?: string;
+          created_at?: string;
+          criteria_snapshot?: Json;
+          from_state?: string | null;
+          id?: never;
+          market_id?: string;
+          reason?: string;
+          to_state?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "market_state_log_market_id_fkey";
+            columns: ["market_id"];
+            isOneToOne: false;
+            referencedRelation: "markets";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      market_tax_rules: {
+        Row: {
+          active: boolean;
+          code: string;
+          created_at: string;
+          created_by: string | null;
+          duty_mode: string;
+          id: string;
+          kind: string;
+          market_id: string;
+          notes: string;
+          rate_bps: number | null;
+          tax_mode: string | null;
+          updated_at: string;
+          updated_by: string | null;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          code: string;
+          created_at?: string;
+          created_by?: string | null;
+          duty_mode?: string;
+          id?: string;
+          kind: string;
+          market_id: string;
+          notes: string;
+          rate_bps?: number | null;
+          tax_mode?: string | null;
+          updated_at?: string;
+          updated_by?: string | null;
+          version?: number;
+        };
+        Update: {
+          active?: boolean;
+          code?: string;
+          created_at?: string;
+          created_by?: string | null;
+          duty_mode?: string;
+          id?: string;
+          kind?: string;
+          market_id?: string;
+          notes?: string;
+          rate_bps?: number | null;
+          tax_mode?: string | null;
+          updated_at?: string;
+          updated_by?: string | null;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "market_tax_rules_market_id_fkey";
+            columns: ["market_id"];
+            isOneToOne: false;
+            referencedRelation: "markets";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      market_variant_price_log: {
+        Row: {
+          actor_id: string | null;
+          created_at: string;
+          currency: string;
+          economics: Json | null;
+          event: string;
+          id: number;
+          market_id: string;
+          previous_price_cents: number | null;
+          price_cents: number;
+          price_id: string;
+          variant_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          actor_id?: string | null;
+          created_at?: string;
+          currency: string;
+          economics?: Json | null;
+          event: string;
+          id?: never;
+          market_id: string;
+          previous_price_cents?: number | null;
+          price_cents: number;
+          price_id: string;
+          variant_id: string;
+        };
+        Update: {
+          actor_id?: string | null;
+          created_at?: string;
+          currency?: string;
+          economics?: Json | null;
+          event?: string;
+          id?: never;
+          market_id?: string;
+          previous_price_cents?: number | null;
+          price_cents?: number;
+          price_id?: string;
+          variant_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "market_variant_price_log_price_id_fkey";
+            columns: ["price_id"];
+            isOneToOne: false;
+            referencedRelation: "market_variant_prices";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "market_variant_price_log_market_id_fkey";
+            columns: ["market_id"];
+            isOneToOne: false;
+            referencedRelation: "markets";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "market_variant_price_log_variant_id_fkey";
+            columns: ["variant_id"];
+            isOneToOne: false;
+            referencedRelation: "product_variants";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "market_variant_price_log_currency_fkey";
+            columns: ["currency"];
+            isOneToOne: false;
+            referencedRelation: "currencies";
+            referencedColumns: ["code"];
+          },
+        ];
+      };
+      market_variant_prices: {
+        Row: {
+          activated_at: string | null;
+          activated_by: string | null;
+          created_at: string;
+          created_by: string | null;
+          currency: string;
+          id: string;
+          market_id: string;
+          price_cents: number;
+          retired_at: string | null;
+          retired_by: string | null;
+          state: string;
+          updated_at: string;
+          updated_by: string | null;
+          variant_id: string;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          activated_at?: string | null;
+          activated_by?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          currency: string;
+          id?: string;
+          market_id: string;
+          price_cents: number;
+          retired_at?: string | null;
+          retired_by?: string | null;
+          state?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          variant_id: string;
+          version?: number;
+        };
+        Update: {
+          activated_at?: string | null;
+          activated_by?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          currency?: string;
+          id?: string;
+          market_id?: string;
+          price_cents?: number;
+          retired_at?: string | null;
+          retired_by?: string | null;
+          state?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          variant_id?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "market_variant_prices_market_id_fkey";
+            columns: ["market_id"];
+            isOneToOne: false;
+            referencedRelation: "markets";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "market_variant_prices_variant_id_fkey";
+            columns: ["variant_id"];
+            isOneToOne: false;
+            referencedRelation: "product_variants";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "market_variant_prices_currency_fkey";
+            columns: ["currency"];
+            isOneToOne: false;
+            referencedRelation: "currencies";
+            referencedColumns: ["code"];
+          },
+        ];
+      };
+      markets: {
+        Row: {
+          country_code: string;
+          created_at: string;
+          created_by: string | null;
+          currency: string;
+          default_locale: string | null;
+          duty_mode: string | null;
+          id: string;
+          locales: string[];
+          min_margin_kind: string | null;
+          min_margin_value: number | null;
+          name: string;
+          notes: string | null;
+          offers: string[];
+          payment_methods: string[];
+          shipping_mode: string | null;
+          state: string;
+          tax_mode: string | null;
+          updated_at: string;
+          updated_by: string | null;
+          url_prefix: string | null;
+          version: number;
+          weekly_order_cap: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          country_code: string;
+          created_at?: string;
+          created_by?: string | null;
+          currency: string;
+          default_locale?: string | null;
+          duty_mode?: string | null;
+          id?: string;
+          locales?: string[];
+          min_margin_kind?: string | null;
+          min_margin_value?: number | null;
+          name: string;
+          notes?: string | null;
+          offers?: string[];
+          payment_methods?: string[];
+          shipping_mode?: string | null;
+          state?: string;
+          tax_mode?: string | null;
+          updated_at?: string;
+          updated_by?: string | null;
+          url_prefix?: string | null;
+          version?: number;
+          weekly_order_cap?: number | null;
+        };
+        Update: {
+          country_code?: string;
+          created_at?: string;
+          created_by?: string | null;
+          currency?: string;
+          default_locale?: string | null;
+          duty_mode?: string | null;
+          id?: string;
+          locales?: string[];
+          min_margin_kind?: string | null;
+          min_margin_value?: number | null;
+          name?: string;
+          notes?: string | null;
+          offers?: string[];
+          payment_methods?: string[];
+          shipping_mode?: string | null;
+          state?: string;
+          tax_mode?: string | null;
+          updated_at?: string;
+          updated_by?: string | null;
+          url_prefix?: string | null;
+          version?: number;
+          weekly_order_cap?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "markets_currency_fkey";
+            columns: ["currency"];
+            isOneToOne: false;
+            referencedRelation: "currencies";
+            referencedColumns: ["code"];
           },
         ];
       };
@@ -3044,6 +3587,7 @@ export type Database = {
           updated_by: string | null;
           version: number;
           portal_references_open: boolean | null;
+          currency: string;
         };
         ComputedFields: "portal_references_open";
         Insert: {
@@ -3072,6 +3616,7 @@ export type Database = {
           updated_at?: string;
           updated_by?: string | null;
           version?: number;
+          currency?: string;
         };
         Update: {
           blocked_at?: string | null;
@@ -3099,6 +3644,7 @@ export type Database = {
           updated_at?: string;
           updated_by?: string | null;
           version?: number;
+          currency?: string;
         };
         Relationships: [
           {
@@ -3174,6 +3720,117 @@ export type Database = {
           },
         ];
       };
+      payment_method_catalog: {
+        Row: {
+          active: boolean;
+          allowed_countries: string[] | null;
+          allowed_currencies: string[] | null;
+          code: string;
+          created_at: string;
+          fee_bps: number | null;
+          fee_currency: string | null;
+          fee_fixed_cents: number | null;
+          kind: string;
+          name: string;
+          notes: string | null;
+          updated_at: string;
+          updated_by: string | null;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          allowed_countries?: string[] | null;
+          allowed_currencies?: string[] | null;
+          code: string;
+          created_at?: string;
+          fee_bps?: number | null;
+          fee_currency?: string | null;
+          fee_fixed_cents?: number | null;
+          kind: string;
+          name: string;
+          notes?: string | null;
+          updated_at?: string;
+          updated_by?: string | null;
+          version?: number;
+        };
+        Update: {
+          active?: boolean;
+          allowed_countries?: string[] | null;
+          allowed_currencies?: string[] | null;
+          code?: string;
+          created_at?: string;
+          fee_bps?: number | null;
+          fee_currency?: string | null;
+          fee_fixed_cents?: number | null;
+          kind?: string;
+          name?: string;
+          notes?: string | null;
+          updated_at?: string;
+          updated_by?: string | null;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "payment_method_catalog_fee_currency_fkey";
+            columns: ["fee_currency"];
+            isOneToOne: false;
+            referencedRelation: "currencies";
+            referencedColumns: ["code"];
+          },
+        ];
+      };
+      payment_method_fee_log: {
+        Row: {
+          actor_id: string | null;
+          affected_active_prices: number;
+          created_at: string;
+          id: number;
+          method: string;
+          new_fee_bps: number | null;
+          new_fee_currency: string | null;
+          new_fee_fixed_cents: number | null;
+          old_fee_bps: number | null;
+          old_fee_currency: string | null;
+          old_fee_fixed_cents: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          actor_id?: string | null;
+          affected_active_prices?: number;
+          created_at?: string;
+          id?: never;
+          method: string;
+          new_fee_bps?: number | null;
+          new_fee_currency?: string | null;
+          new_fee_fixed_cents?: number | null;
+          old_fee_bps?: number | null;
+          old_fee_currency?: string | null;
+          old_fee_fixed_cents?: number | null;
+        };
+        Update: {
+          actor_id?: string | null;
+          affected_active_prices?: number;
+          created_at?: string;
+          id?: never;
+          method?: string;
+          new_fee_bps?: number | null;
+          new_fee_currency?: string | null;
+          new_fee_fixed_cents?: number | null;
+          old_fee_bps?: number | null;
+          old_fee_currency?: string | null;
+          old_fee_fixed_cents?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "payment_method_fee_log_method_fkey";
+            columns: ["method"];
+            isOneToOne: false;
+            referencedRelation: "payment_method_catalog";
+            referencedColumns: ["code"];
+          },
+        ];
+      };
       payments: {
         Row: {
           amount_cents: number;
@@ -3191,6 +3848,11 @@ export type Database = {
           recorded_by: string | null;
           reference: string | null;
           tendered_cents: number | null;
+          currency: string;
+          source: string;
+          provider: string | null;
+          external_ref: string | null;
+          method_detail: Json | null;
         };
         ComputedFields: never;
         Insert: {
@@ -3209,6 +3871,11 @@ export type Database = {
           recorded_by?: string | null;
           reference?: string | null;
           tendered_cents?: number | null;
+          currency?: string;
+          source?: string;
+          provider?: string | null;
+          external_ref?: string | null;
+          method_detail?: Json | null;
         };
         Update: {
           amount_cents?: number;
@@ -3226,6 +3893,11 @@ export type Database = {
           recorded_by?: string | null;
           reference?: string | null;
           tendered_cents?: number | null;
+          currency?: string;
+          source?: string;
+          provider?: string | null;
+          external_ref?: string | null;
+          method_detail?: Json | null;
         };
         Relationships: [
           {
@@ -3254,6 +3926,257 @@ export type Database = {
             columns: ["receivable_id"];
             isOneToOne: false;
             referencedRelation: "receivables";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      pod_cost_quotes: {
+        Row: {
+          country_code: string;
+          currency: string;
+          environment: string;
+          eta_max_days: number | null;
+          eta_min_days: number | null;
+          id: number;
+          link_id: string;
+          product_cents: number | null;
+          product_uid: string;
+          provider: string;
+          quote_ref: string | null;
+          quoted_at: string;
+          recorded_by: string | null;
+          region: string | null;
+          shipment_method: string | null;
+          shipping_cents: number | null;
+          source: string;
+          valid_until: string | null;
+          variant_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          country_code: string;
+          currency: string;
+          environment?: string;
+          eta_max_days?: number | null;
+          eta_min_days?: number | null;
+          id?: never;
+          link_id: string;
+          product_cents?: number | null;
+          product_uid: string;
+          provider: string;
+          quote_ref?: string | null;
+          quoted_at?: string;
+          recorded_by?: string | null;
+          region?: string | null;
+          shipment_method?: string | null;
+          shipping_cents?: number | null;
+          source?: string;
+          valid_until?: string | null;
+          variant_id: string;
+        };
+        Update: {
+          country_code?: string;
+          currency?: string;
+          environment?: string;
+          eta_max_days?: number | null;
+          eta_min_days?: number | null;
+          id?: never;
+          link_id?: string;
+          product_cents?: number | null;
+          product_uid?: string;
+          provider?: string;
+          quote_ref?: string | null;
+          quoted_at?: string;
+          recorded_by?: string | null;
+          region?: string | null;
+          shipment_method?: string | null;
+          shipping_cents?: number | null;
+          source?: string;
+          valid_until?: string | null;
+          variant_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "pod_cost_quotes_link_id_fkey";
+            columns: ["link_id"];
+            isOneToOne: false;
+            referencedRelation: "pod_variant_links";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "pod_cost_quotes_currency_fkey";
+            columns: ["currency"];
+            isOneToOne: false;
+            referencedRelation: "currencies";
+            referencedColumns: ["code"];
+          },
+          {
+            foreignKeyName: "pod_cost_quotes_provider_fkey";
+            columns: ["provider"];
+            isOneToOne: false;
+            referencedRelation: "pod_providers";
+            referencedColumns: ["code"];
+          },
+          {
+            foreignKeyName: "pod_cost_quotes_variant_id_fkey";
+            columns: ["variant_id"];
+            isOneToOne: false;
+            referencedRelation: "product_variants";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      pod_providers: {
+        Row: {
+          active: boolean;
+          code: string;
+          created_at: string;
+          environment: string;
+          name: string;
+          notes: string | null;
+          updated_at: string;
+          updated_by: string | null;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          code: string;
+          created_at?: string;
+          environment?: string;
+          name: string;
+          notes?: string | null;
+          updated_at?: string;
+          updated_by?: string | null;
+          version?: number;
+        };
+        Update: {
+          active?: boolean;
+          code?: string;
+          created_at?: string;
+          environment?: string;
+          name?: string;
+          notes?: string | null;
+          updated_at?: string;
+          updated_by?: string | null;
+          version?: number;
+        };
+        Relationships: [];
+      };
+      pod_variant_destinations: {
+        Row: {
+          country_code: string;
+          created_at: string;
+          created_by: string | null;
+          evidence: string | null;
+          fulfillment_country: string | null;
+          link_id: string;
+          status: string;
+          updated_at: string;
+          updated_by: string | null;
+          verified_at: string | null;
+          verified_by: string | null;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          country_code: string;
+          created_at?: string;
+          created_by?: string | null;
+          evidence?: string | null;
+          fulfillment_country?: string | null;
+          link_id: string;
+          status?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          verified_at?: string | null;
+          verified_by?: string | null;
+          version?: number;
+        };
+        Update: {
+          country_code?: string;
+          created_at?: string;
+          created_by?: string | null;
+          evidence?: string | null;
+          fulfillment_country?: string | null;
+          link_id?: string;
+          status?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          verified_at?: string | null;
+          verified_by?: string | null;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "pod_variant_destinations_link_id_fkey";
+            columns: ["link_id"];
+            isOneToOne: false;
+            referencedRelation: "pod_variant_links";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      pod_variant_links: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          product_uid: string;
+          provider: string;
+          spec: Json;
+          status: string;
+          updated_at: string;
+          updated_by: string | null;
+          variant_id: string;
+          verified_at: string | null;
+          verified_by: string | null;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          product_uid: string;
+          provider: string;
+          spec?: Json;
+          status?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          variant_id: string;
+          verified_at?: string | null;
+          verified_by?: string | null;
+          version?: number;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          product_uid?: string;
+          provider?: string;
+          spec?: Json;
+          status?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          variant_id?: string;
+          verified_at?: string | null;
+          verified_by?: string | null;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "pod_variant_links_provider_fkey";
+            columns: ["provider"];
+            isOneToOne: false;
+            referencedRelation: "pod_providers";
+            referencedColumns: ["code"];
+          },
+          {
+            foreignKeyName: "pod_variant_links_variant_id_fkey";
+            columns: ["variant_id"];
+            isOneToOne: false;
+            referencedRelation: "product_variants";
             referencedColumns: ["id"];
           },
         ];
@@ -3465,6 +4388,147 @@ export type Database = {
             columns: ["fair_id"];
             isOneToOne: false;
             referencedRelation: "fairs";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      print_file_access_log: {
+        Row: {
+          accessed_at: string;
+          accessed_by: string | null;
+          id: number;
+          print_file_id: string;
+          purpose: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          accessed_at?: string;
+          accessed_by?: string | null;
+          id?: never;
+          print_file_id: string;
+          purpose: string;
+        };
+        Update: {
+          accessed_at?: string;
+          accessed_by?: string | null;
+          id?: never;
+          print_file_id?: string;
+          purpose?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "print_file_access_log_print_file_id_fkey";
+            columns: ["print_file_id"];
+            isOneToOne: false;
+            referencedRelation: "print_files";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      print_files: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          height_px: number | null;
+          id: string;
+          link_id: string;
+          measured_at: string | null;
+          measured_by: string | null;
+          media_version_id: string | null;
+          mime: string;
+          order_attachment_id: string | null;
+          reject_detail: Json | null;
+          reject_reason: string | null;
+          size_bytes: number;
+          source_checksum: string;
+          spec: Json;
+          spec_hash: string;
+          status: string;
+          storage_key: string;
+          updated_at: string;
+          updated_by: string | null;
+          variant_id: string;
+          version: number;
+          width_px: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          height_px?: number | null;
+          id?: string;
+          link_id: string;
+          measured_at?: string | null;
+          measured_by?: string | null;
+          media_version_id?: string | null;
+          mime: string;
+          order_attachment_id?: string | null;
+          reject_detail?: Json | null;
+          reject_reason?: string | null;
+          size_bytes: number;
+          source_checksum: string;
+          spec: Json;
+          spec_hash: string;
+          status?: string;
+          storage_key: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          variant_id: string;
+          version?: number;
+          width_px?: number | null;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          height_px?: number | null;
+          id?: string;
+          link_id?: string;
+          measured_at?: string | null;
+          measured_by?: string | null;
+          media_version_id?: string | null;
+          mime?: string;
+          order_attachment_id?: string | null;
+          reject_detail?: Json | null;
+          reject_reason?: string | null;
+          size_bytes?: number;
+          source_checksum?: string;
+          spec?: Json;
+          spec_hash?: string;
+          status?: string;
+          storage_key?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          variant_id?: string;
+          version?: number;
+          width_px?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "print_files_link_id_fkey";
+            columns: ["link_id"];
+            isOneToOne: false;
+            referencedRelation: "pod_variant_links";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "print_files_media_version_id_fkey";
+            columns: ["media_version_id"];
+            isOneToOne: false;
+            referencedRelation: "media_versions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "print_files_order_attachment_id_fkey";
+            columns: ["order_attachment_id"];
+            isOneToOne: false;
+            referencedRelation: "order_attachments";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "print_files_variant_id_fkey";
+            columns: ["variant_id"];
+            isOneToOne: false;
+            referencedRelation: "product_variants";
             referencedColumns: ["id"];
           },
         ];
@@ -4407,6 +5471,7 @@ export type Database = {
           id: string;
           order_id: string | null;
           sale_id: string | null;
+          currency: string;
         };
         ComputedFields: never;
         Insert: {
@@ -4416,6 +5481,7 @@ export type Database = {
           id?: string;
           order_id?: string | null;
           sale_id?: string | null;
+          currency?: string;
         };
         Update: {
           base_cents?: number;
@@ -4424,6 +5490,7 @@ export type Database = {
           id?: string;
           order_id?: string | null;
           sale_id?: string | null;
+          currency?: string;
         };
         Relationships: [
           {
@@ -6463,6 +7530,59 @@ export type Database = {
         ComputedFields: never;
         Relationships: [];
       };
+      pod_cost_quotes_current: {
+        Row: {
+          country_code: string | null;
+          currency: string | null;
+          environment: string | null;
+          eta_max_days: number | null;
+          eta_min_days: number | null;
+          id: number | null;
+          link_id: string | null;
+          product_cents: number | null;
+          product_uid: string | null;
+          provider: string | null;
+          quote_ref: string | null;
+          quoted_at: string | null;
+          region: string | null;
+          shipment_method: string | null;
+          shipping_cents: number | null;
+          source: string | null;
+          valid_until: string | null;
+          variant_id: string | null;
+        };
+        ComputedFields: never;
+        Relationships: [
+          {
+            foreignKeyName: "pod_cost_quotes_link_id_fkey";
+            columns: ["link_id"];
+            isOneToOne: false;
+            referencedRelation: "pod_variant_links";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "pod_cost_quotes_currency_fkey";
+            columns: ["currency"];
+            isOneToOne: false;
+            referencedRelation: "currencies";
+            referencedColumns: ["code"];
+          },
+          {
+            foreignKeyName: "pod_cost_quotes_provider_fkey";
+            columns: ["provider"];
+            isOneToOne: false;
+            referencedRelation: "pod_providers";
+            referencedColumns: ["code"];
+          },
+          {
+            foreignKeyName: "pod_cost_quotes_variant_id_fkey";
+            columns: ["variant_id"];
+            isOneToOne: false;
+            referencedRelation: "product_variants";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       purchase_overview: {
         Row: {
           cancel_reason: string | null;
@@ -7223,6 +8343,101 @@ export type Database = {
       is_approved: { Args: Record<PropertyKey, never>; Returns: boolean };
       make_art_code: { Args: { p_name: string | null }; Returns: string };
       make_slug: { Args: { p_text: string | null }; Returns: string };
+      market_criteria_snapshot: { Args: { p_market: string | null }; Returns: Json };
+      market_payment_method_set: {
+        Args: {
+          p_enabled: boolean | null;
+          p_market: string | null;
+          p_method: string | null;
+          p_position: number | null;
+          p_version: number | null;
+        };
+        Returns: undefined;
+      };
+      market_price_activate: {
+        Args: {
+          p_price: string | null;
+          p_version: number | null;
+        };
+        Returns: Json;
+      };
+      market_price_retire: {
+        Args: {
+          p_price: string | null;
+          p_version: number | null;
+        };
+        Returns: undefined;
+      };
+      market_price_set: {
+        Args: {
+          p_market: string | null;
+          p_price_cents: number | null;
+          p_variant: string | null;
+          p_version: number | null;
+        };
+        Returns: string;
+      };
+      market_set_criterion: {
+        Args: {
+          p_code: string | null;
+          p_evidence: string | null;
+          p_market: string | null;
+          p_status: string | null;
+        };
+        Returns: undefined;
+      };
+      market_set_state: {
+        Args: {
+          p_market: string | null;
+          p_reason: string | null;
+          p_to: string | null;
+          p_version: number | null;
+        };
+        Returns: undefined;
+      };
+      market_shipping_rate_set: {
+        Args: {
+          p_active: boolean | null;
+          p_amount_cents: number | null;
+          p_market: string | null;
+          p_method: string | null;
+          p_mode: string | null;
+          p_version: number | null;
+          p_zone: string | null;
+        };
+        Returns: string;
+      };
+      market_tax_rule_set: {
+        Args: {
+          p_code: string | null;
+          p_duty_mode: string | null;
+          p_kind: string | null;
+          p_market: string | null;
+          p_notes: string | null;
+          p_rate_bps: number | null;
+          p_tax_mode: string | null;
+          p_version: number | null;
+        };
+        Returns: string;
+      };
+      market_transition_allowed: {
+        Args: { p_from: string | null; p_to: string | null };
+        Returns: boolean;
+      };
+      market_unit_economics: {
+        Args: {
+          p_market: string | null;
+          p_price_cents?: number | null;
+          p_strict?: boolean | null;
+          p_variant: string | null;
+        };
+        Returns: Json;
+      };
+      market_upsert: {
+        Args: { p_id: string | null; p_patch: Json | null; p_version: number | null };
+        Returns: string;
+      };
+      money_base_currency: { Args: Record<PropertyKey, never>; Returns: string };
       media_share_files: {
         Args: { p_all: boolean | null; p_folder: string | null; p_share: string | null };
         Returns: {
@@ -7317,6 +8532,7 @@ export type Database = {
         };
         Returns: Json;
       };
+      order_has_print_files: { Args: { p_order: string | null }; Returns: boolean };
       order_lock: {
         Args: { p_order: string | null; p_version: number | null };
         Returns: {
@@ -7497,11 +8713,106 @@ export type Database = {
         };
         Returns: string;
       };
+      payment_method_fee_set: {
+        Args: {
+          p_code: string | null;
+          p_fee_bps: number | null;
+          p_fee_currency: string | null;
+          p_fee_fixed_cents: number | null;
+          p_version: number | null;
+        };
+        Returns: undefined;
+      };
       payments_record: {
         Args: { p_idem: string | null; p_lines: Json | null; p_receivable: string | null };
         Returns: string;
       };
       pickable_version: { Args: { p_version: string | null }; Returns: boolean };
+      pod_complete_print_file: {
+        Args: {
+          p_height: number | null;
+          p_id: string | null;
+          p_version: number | null;
+          p_width: number | null;
+        };
+        Returns: undefined;
+      };
+      pod_link_variant: {
+        Args: {
+          p_product_uid: string | null;
+          p_provider: string | null;
+          p_spec: Json | null;
+          p_variant: string | null;
+          p_version: number | null;
+        };
+        Returns: string;
+      };
+      pod_print_file_check: {
+        Args: {
+          p_height: number | null;
+          p_mime: string | null;
+          p_norm: Json | null;
+          p_width: number | null;
+        };
+        Returns: string | null;
+      };
+      pod_print_file_detail: {
+        Args: { p_height: number | null; p_norm: Json | null; p_width: number | null };
+        Returns: Json;
+      };
+      pod_print_file_is_current: { Args: { p_id: string | null }; Returns: boolean };
+      pod_print_file_key: {
+        Args: { p_id: string | null; p_purpose: string | null };
+        Returns: string;
+      };
+      pod_print_spec_hash: { Args: { p_spec: Json | null }; Returns: string };
+      pod_print_spec_normalize: { Args: { p_spec: Json | null }; Returns: Json };
+      pod_record_quote: {
+        Args: {
+          p_country: string | null;
+          p_currency: string | null;
+          p_eta_max_days: number | null;
+          p_eta_min_days: number | null;
+          p_product_cents: number | null;
+          p_product_uid: string | null;
+          p_provider: string | null;
+          p_quote_ref: string | null;
+          p_region: string | null;
+          p_shipment_method: string | null;
+          p_shipping_cents: number | null;
+          p_source: string | null;
+          p_valid_until: string | null;
+          p_variant: string | null;
+        };
+        Returns: number;
+      };
+      pod_register_print_file: {
+        Args: {
+          p_attachment: string | null;
+          p_link: string | null;
+          p_media_version: string | null;
+        };
+        Returns: string;
+      };
+      pod_reject_print_file: {
+        Args: { p_id: string | null; p_reason: string | null; p_version: number | null };
+        Returns: undefined;
+      };
+      pod_set_destination: {
+        Args: {
+          p_country: string | null;
+          p_evidence: string | null;
+          p_fulfillment_country: string | null;
+          p_link: string | null;
+          p_status: string | null;
+          p_version: number | null;
+        };
+        Returns: undefined;
+      };
+      pod_set_link_status: {
+        Args: { p_link: string | null; p_status: string | null; p_version: number | null };
+        Returns: undefined;
+      };
       portal_add_link: {
         Args: { p_title: string | null; p_token: string | null; p_url: string | null };
         Returns: Json;
@@ -8438,6 +9749,24 @@ export type Database = {
       set_variant_options: {
         Args: { p_option_ids: string[] | null; p_variant: string | null };
         Returns: undefined;
+      };
+      shop_quote: {
+        Args: {
+          p_country: string | null;
+          p_lines: Json | null;
+          p_market: string | null;
+          p_region: string | null;
+        };
+        Returns: Json;
+      };
+      shop_quote_diagnostics: {
+        Args: {
+          p_country: string | null;
+          p_lines: Json | null;
+          p_market: string | null;
+          p_region: string | null;
+        };
+        Returns: Json;
       };
       site_active_languages: { Args: Record<PropertyKey, never>; Returns: string[] };
       site_add_block: {

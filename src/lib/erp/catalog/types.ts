@@ -29,6 +29,7 @@ export type ProductStatus = ValueOf<typeof ProductStatus>;
 export const Supply = {
   Stock: "stock",
   MadeToOrder: "made_to_order",
+  External: "external",
 } as const;
 export type Supply = ValueOf<typeof Supply>;
 
@@ -49,6 +50,7 @@ export const productStatusLabels: Record<ProductStatus, string> = {
 export const supplyLabels: Record<Supply, string> = {
   [Supply.Stock]: "Em estoque",
   [Supply.MadeToOrder]: "Por encomenda",
+  [Supply.External]: "Produção externa",
 };
 
 export type Category = {
