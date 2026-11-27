@@ -144,6 +144,7 @@ const CHECKED_COLUMNS = [
   ["products", "status", "ProductStatus"],
   ["products", "offer", "Offer"],
   ["product_variants", "supply", "Supply"],
+  ["order_items", "supply", "Supply"],
   ["collections", "status", "CollectionStatus"],
   ["fairs", "status", "FairStatus"],
   ["fairs", "kind", "FairKind"],

@@ -11,6 +11,8 @@ import noMagicStrings from "./eslint-local/no-magic-strings.js";
 import noEmptyJsx from "./eslint-local/no-empty-jsx.js";
 import noNestedIf from "./eslint-local/no-nested-if.js";
 import noComments from "./eslint-local/no-comments.js";
+import noServiceRoleDynamicImport from "./eslint-local/no-service-role-dynamic-import.js";
+import { SERVICE_ROLE_SOURCE_PATTERNS } from "./eslint-local/service-role-source.js";
 
 const serverOnly = {
   name: "server-only",
@@ -19,6 +21,29 @@ const serverOnly = {
 };
 
 const KINDS = ["components", "lib", "hooks"];
+
+const serviceRoleAllowed = {
+  site: ["src/lib/site/shop/**"],
+  erp: ["src/lib/erp/payments/gateway/**", "src/lib/erp/pod/**"],
+  shared: ["src/lib/shared/jobs/**", "src/lib/shared/supabase/service.server.test.ts"],
+  routes: ["src/routes/api/**"],
+};
+const serviceRoleModule = {
+  group: [
+    "@/lib/shared/supabase/service",
+    "@/lib/shared/supabase/service.server",
+    "**/shared/supabase/service",
+    "**/shared/supabase/service.server",
+    "**/supabase/service",
+    "**/supabase/service.server",
+  ],
+  message:
+    "The service role client may only be imported by lib/site/shop, lib/erp/payments/gateway, lib/erp/pod, lib/shared/jobs and routes/api.",
+};
+const serviceRoleSourceRules = SERVICE_ROLE_SOURCE_PATTERNS.map((regex) => ({
+  regex,
+  message: serviceRoleModule.message,
+}));
 
 /** The site has no content of its own: it comes from the CMS (docs/espacos/site-sem-fallback-estatico.md). */
 const noSiteContentInCode = {
@@ -32,24 +57,32 @@ const noSiteContentInCode = {
  * each space has its own folder, and may only import from `shared` and from the spaces it builds
  * on. The routes import from all of them.
  */
-const boundary = (space, forbidden) => ({
-  files: KINDS.map((kind) => `src/${kind}/${space}/**/*.{ts,tsx}`),
-  rules: {
-    "no-restricted-imports": [
-      "error",
-      {
-        paths: [serverOnly],
-        patterns: [
-          noSiteContentInCode,
-          {
-            group: forbidden.flatMap((other) => KINDS.map((kind) => `@/${kind}/${other}/**`)),
-            message: `\`${space}\` cannot import from ${forbidden.join(" or ")}: move what is shared into \`shared\`.`,
-          },
-        ],
-      },
-    ],
-  },
-});
+const boundary = (space, forbidden) => {
+  const files = KINDS.map((kind) => `src/${kind}/${space}/**/*.{ts,tsx}`);
+  const allowed = serviceRoleAllowed[space] ?? [];
+  const restriction = (withServiceRole) => ({
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [serverOnly],
+          patterns: [
+            noSiteContentInCode,
+            ...(withServiceRole ? [serviceRoleModule, ...serviceRoleSourceRules] : []),
+            {
+              group: forbidden.flatMap((other) => KINDS.map((kind) => `@/${kind}/${other}/**`)),
+              message: `\`${space}\` cannot import from ${forbidden.join(" or ")}: move what is shared into \`shared\`.`,
+            },
+          ],
+        },
+      ],
+    },
+  });
+  return [
+    { files, ignores: allowed, ...restriction(true) },
+    ...(allowed.length > 0 ? [{ files: allowed, ...restriction(false) }] : []),
+  ];
+};
 
 /**
  * Design system (docs/padroes/design-system.md): colours come from the tokens of `styles.css`, never from
@@ -243,7 +276,7 @@ export default tseslint.config(
                 "TanStack Start does not use the Next.js `server-only` package. Rename the module to `*.server.ts` or mark it with `@tanstack/react-start/server-only`.",
             },
           ],
-          patterns: [noSiteContentInCode],
+          patterns: [noSiteContentInCode, serviceRoleModule, ...serviceRoleSourceRules],
         },
       ],
       "react-refresh/only-export-components": ["error", { allowConstantExport: true }],
@@ -338,6 +371,7 @@ export default tseslint.config(
           "no-empty-jsx": noEmptyJsx,
           "no-magic-strings": noMagicStrings,
           "no-literal-zod-enum": noLiteralZodEnum,
+          "no-service-role-dynamic-import": noServiceRoleDynamicImport,
         },
       },
     },
@@ -348,7 +382,12 @@ export default tseslint.config(
       "local/no-empty-jsx": "error",
       "local/no-magic-strings": "error",
       "local/no-literal-zod-enum": "error",
+      "local/no-service-role-dynamic-import": "error",
     },
+  },
+  {
+    files: Object.values(serviceRoleAllowed).flat(),
+    rules: { "local/no-service-role-dynamic-import": "off" },
   },
   {
     files: legacyNestedIf,
@@ -358,11 +397,43 @@ export default tseslint.config(
     files: legacyZodEnum,
     rules: { "local/no-literal-zod-enum": "off" },
   },
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["**/*.test.ts", "src/lib/shared/payments/fake/**"],
+    plugins: { "@typescript-eslint": tseslint.plugin },
+    rules: {
+      "@typescript-eslint/no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: [
+                "@/lib/shared/payments/fake",
+                "@/lib/shared/payments/fake/**",
+                "@/lib/shared/payments/test-helpers",
+                "**/payments/fake",
+                "**/payments/fake/**",
+                "**/payments/test-helpers",
+              ],
+              message:
+                "The fake payment gateway and the test helpers are for tests only (*.test.ts) and for the fake directory.",
+            },
+          ],
+        },
+      ],
+    },
+  },
   // Boundaries between the spaces. The point of sale builds on the ERP (one way only).
-  boundary("erp", ["pdv", "cms", "site"]),
-  boundary("pdv", ["cms", "site"]),
-  boundary("cms", ["erp", "pdv", "site"]),
-  boundary("site", ["erp", "pdv", "cms"]),
-  boundary("shared", ["erp", "pdv", "cms", "site"]),
+  ...boundary("erp", ["pdv", "cms", "site"]),
+  ...boundary("pdv", ["cms", "site"]),
+  ...boundary("cms", ["erp", "pdv", "site"]),
+  ...boundary("site", ["erp", "pdv", "cms"]),
+  ...boundary("shared", ["erp", "pdv", "cms", "site"]),
+  {
+    files: serviceRoleAllowed.routes,
+    rules: {
+      "no-restricted-imports": ["error", { paths: [serverOnly], patterns: [noSiteContentInCode] }],
+    },
+  },
   eslintPluginPrettier,
 );
