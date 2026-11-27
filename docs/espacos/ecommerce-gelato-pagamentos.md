@@ -390,3 +390,15 @@ Cada fase deixa o sistema funcional e o site atual intacto.
 - [produtos.md](../modulos/produtos.md) e [variacoes.md](../modulos/variacoes.md): fornecimento externo, mapeamento Gelato, margem.
 - [cms-site.md](cms-site.md) e [cms-dynamic-architecture.md](cms-dynamic-architecture.md): componentes de loja, preços, textos de checkout.
 - [stock.md](../modulos/stock.md), [custos.md](../modulos/custos.md), [notifications.md](../fundacoes/notifications.md), [roles-and-actions.md](../fundacoes/roles-and-actions.md): ver §7.4 e §8.
+
+---
+
+## Documentos relacionados
+
+| Documento | Para que serve |
+|---|---|
+| [ecommerce-roadmap.md](ecommerce-roadmap.md) | Fases, decisões D1 a D39, mercados habilitados e ondas (fonte de escopo e prioridade) |
+| [ecommerce-arquitetura.md](ecommerce-arquitetura.md) | Desenho técnico: módulos, modelo de dados, máquinas de estados, plano de tarefas por fase, ADRs, riscos |
+| [ecommerce-arquitetura-fluxos.md](ecommerce-arquitetura-fluxos.md) | Desenho técnico: fluxos, contratos das interfaces, runtime Cloudflare, loja pública, segurança, operação |
+| [ecommerce-gelato-pagamentos.md](ecommerce-gelato-pagamentos.md) | Proposta técnica inicial (fluxos, API Gelato, gateway, modelo de dados) |
+| [ecommerce-mcp-ia.md](ecommerce-mcp-ia.md) | Servidor MCP para operar a loja com IA |

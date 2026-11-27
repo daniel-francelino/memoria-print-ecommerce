@@ -133,6 +133,48 @@ report(
   difference(kindActions, tsActions),
 );
 
+const serviceSource = readFileSync("src/lib/shared/supabase/service.server.ts", "utf8");
+const serviceRpcNames = [
+  ...(serviceSource.match(/export const ServiceRpc = \{([\s\S]*?)\} as const/)?.[1] ?? "").matchAll(
+    /:\s*"([^"]+)"/g,
+  ),
+].map((item) => item[1]);
+if (serviceRpcNames.length === 0)
+  problems.push("ServiceRpc allowlist not found in service.server.ts");
+const functionStatements = (verb, name) =>
+  [
+    ...sql.matchAll(
+      new RegExp(
+        String.raw`${verb}\s+on\s+function\s+public\.${name}\s*\([^)]*\)\s+(?:from|to)\s+([^;]+);`,
+        "gi",
+      ),
+    ),
+  ].map((item) => item[1].split(",").map((role) => role.trim().toLowerCase()));
+for (const name of serviceRpcNames) {
+  const created = new RegExp(
+    String.raw`create\s+(?:or\s+replace\s+)?function\s+public\.${name}\s*\(`,
+    "i",
+  ).test(sql);
+  if (!created) {
+    notes.push(`ServiceRpc ${name} has no migration yet (expected until its batch).`);
+    continue;
+  }
+  const revokes = functionStatements(String.raw`revoke\s+(?:all|execute)`, name).flat();
+  const grants = functionStatements(String.raw`grant\s+execute`, name).flat();
+  const missingRevokes = ["public", "anon", "authenticated"].filter(
+    (role) => !revokes.includes(role),
+  );
+  if (missingRevokes.length > 0)
+    problems.push(
+      `ServiceRpc ${name}: no revoke from ${missingRevokes.join(", ")} in the migrations`,
+    );
+  if (!grants.includes("service_role"))
+    problems.push(`ServiceRpc ${name}: no grant execute to service_role in the migrations`);
+  const widened = grants.filter((role) => ["public", "anon", "authenticated"].includes(role));
+  if (widened.length > 0)
+    problems.push(`ServiceRpc ${name}: granted to ${[...new Set(widened)].join(", ")}`);
+}
+
 const CHECKED_COLUMNS = [
   ["orders", "status", "OrderStatus"],
   ["orders", "channel", "Channel"],
@@ -207,4 +249,6 @@ if (problems.length > 0) {
   for (const problem of problems) console.error(` - ${problem}`);
   process.exit(1);
 }
-console.log("Consistent: permissions, error codes, notification kinds and CHECK lists.");
+console.log(
+  "Consistent: permissions, error codes, notification kinds, ServiceRpc grants and CHECK lists.",
+);

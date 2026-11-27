@@ -1,0 +1,13 @@
+# L14 · Reverificação da correção 1 (somente leitura)
+
+**Veredito: aprovado.** Revisão só por leitura: o `L14.sql` não foi executado.
+
+1. **R1 resolvido:** `20261201000200_money_currency_hardening.sql:18-20` e `:34-36` usam `if not found` e levantam `order_not_found`/`receivable_not_found`. Os gatilhos são `security definer`, então um pai invisível (ainda não confirmado) agora falha em vez de passar. Testado em `L14.sql:77,79,175`.
+2. **R5 resolvido:** `payments_provider_lower_check` (`:43-44`). Os CHECKs são avaliados em ordem alfabética, e `'Stripe'` passa em `origin`/`provider` e só falha em `provider_lower` (`L14.sql:105`). As linhas existentes têm `provider` nulo, então a validação na criação da constraint não quebra.
+3. **F4 resolvido:** `receivables_c_currency_match_upd_trg` é `before update of order_id` com `WHEN (old.order_id is distinct from new.order_id and new.order_id is not null)`, sintaxe correta. Em ordem alfabética, `receivables_c_…` (`_` < `u`) dispara antes de `receivables_currency_immutable_trg`. Os gatilhos de insert (`a_guard` → `b_match`) não mudam. `sale_id` ficou fora, o que é correto porque não há moeda a comparar. Testado em `L14.sql:174-175`.
+4. **F5 resolvido:** `revoke truncate … from service_role` (`:51`), testado em `L14.sql:199-205`. **F8 resolvido:** `money_base_currency` está em `database.types.ts:8440`, e as mensagens dos 5 CHECKs e de `currency_mismatch` estão em `errors.ts:354-362`.
+5. O `create or replace` mantém a assinatura `() returns trigger`, `security definer`, `search_path`, as permissões (ACL) e a ligação dos gatilhos por OID. Os `WHEN` dos gatilhos de insert/update antigos não são tocados.
+6. O `drop constraint payments_origin_check` (`L14.sql:207`) roda dentro de `begin … rollback` e dentro do bloco `DO`, cuja exceção-marcador desfaz o subtransação. Não vaza. Observação: ele mantém um lock `ACCESS EXCLUSIVE` em `payments` até o fim, então não deve ser rodado numa base compartilhada com tráfego.
+7. Os testes após o drop provam `source_check`, `provider_check` e `external_ref_check` isoladamente, porque a ordem alfabética e os valores escolhidos fazem só o CHECK alvo falhar.
+8. **Condicional `service_role` (não bloqueante):** se o role não existir, a própria migração (`revoke … from service_role`) falha antes de o teste rodar. O `if` nunca passa em silêncio com a migração aplicada, mas trocá-lo por `raise` seria mais explícito.
+9. **Condicional `sales_channels` (não bloqueante):** o seed existe (`20261005001000_sales.sql:30`), mas se os canais forem apagados o bloco `L14.sql:140-153` é pulado sem aviso. Recomenda-se `raise exception` quando `ch is null`.

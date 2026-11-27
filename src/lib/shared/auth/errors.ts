@@ -377,6 +377,41 @@ const messages: Record<string, string> = {
   unavailable: "Indisponível no momento. Tente novamente mais tarde.",
   variant_not_active: "A variação e o produto precisam estar ativos para ter preço em um mercado.",
   total_too_large: "O total do pedido, em centavos, ultrapassa o limite permitido.",
+  gateway_record_immutable:
+    "Este registro do gateway de pagamento não pode ser alterado nem apagado.",
+  gateway_record_invalid: "Os dados do registro do gateway de pagamento não são válidos.",
+  payment_state_transition_invalid: "Esta mudança de estado não é permitida: o estado só avança.",
+  payment_session_order_mismatch: "O pedido da sessão de pagamento não corresponde ao recebível.",
+  refund_payment_mismatch: "O movimento de reembolso não corresponde ao reembolso do gateway.",
+  gateway_payment_manual_blocked:
+    "Pagamento recebido pelo gateway só pode ser devolvido por reembolso do gateway, não por lançamento manual.",
+  refund_blocked_dispute:
+    "Há uma disputa aberta ou perdida neste pagamento: o reembolso fica bloqueado até a decisão.",
+  job_invalid: "Os dados da tarefa em segundo plano não são válidos.",
+  job_not_found: "Tarefa em segundo plano não encontrada.",
+  job_lock_lost: "A tarefa não está reservada para este processo.",
+  payments_method_detail_keys_check:
+    "Os detalhes do método só aceitam marca, país, tipo, final do cartão, carteira e rede, em texto curto.",
+  payments_gateway_method_check: "Pagamento por gateway não pode ser em dinheiro.",
+  payment_sessions_provider_external_uniq:
+    "Já existe uma sessão de pagamento com esta referência do fornecedor.",
+  payment_sessions_idempotency_uniq: "Já existe uma sessão de pagamento com esta chave.",
+  payment_sessions_one_active_receivable_uniq:
+    "Este recebível já tem uma sessão de pagamento ativa.",
+  payment_sessions_one_active_checkout_uniq: "Este checkout já tem uma sessão de pagamento ativa.",
+  payment_gateway_events_provider_event_uniq: "Este evento do gateway já foi recebido.",
+  payment_refunds_idempotency_uniq: "Já existe um reembolso com esta chave.",
+  payment_refunds_provider_external_uniq:
+    "Já existe um reembolso com esta referência do fornecedor.",
+  payment_disputes_provider_external_uniq: "Esta disputa já foi registrada.",
+  payment_exceptions_dedupe_uniq: "Esta exceção de pagamento já foi registrada.",
+  jobs_dedupe_key_uniq: "Já existe uma tarefa com esta chave.",
+  payment_session_not_found: "Sessão de pagamento não encontrada.",
+  payment_session_in_progress:
+    "Há um pagamento em andamento nesta sessão. Aguarde a confirmação antes de gerar outro link.",
+  payment_session_idempotency_conflict:
+    "Esta chave já foi usada em outra sessão de pagamento, com dados diferentes.",
+  gateway_event_not_found: "Evento do gateway de pagamento não encontrado.",
   "violates RESTRICT setting of foreign key": "Não é possível excluir: o registro está em uso.",
 };
 

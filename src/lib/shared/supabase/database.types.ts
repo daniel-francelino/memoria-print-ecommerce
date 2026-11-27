@@ -1154,6 +1154,64 @@ export type Database = {
           },
         ];
       };
+      jobs: {
+        Row: {
+          attempts: number;
+          claim_token: string | null;
+          completed_at: string | null;
+          created_at: string;
+          dedupe_key: string;
+          id: string;
+          kind: string;
+          last_error: string | null;
+          locked_by: string | null;
+          locked_until: string | null;
+          max_attempts: number;
+          payload: Json;
+          payload_redacted_at: string | null;
+          run_at: string;
+          state: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          attempts?: number;
+          claim_token?: string | null;
+          completed_at?: string | null;
+          created_at?: string;
+          dedupe_key: string;
+          id?: string;
+          kind: string;
+          last_error?: string | null;
+          locked_by?: string | null;
+          locked_until?: string | null;
+          max_attempts?: number;
+          payload?: Json;
+          payload_redacted_at?: string | null;
+          run_at?: string;
+          state?: string;
+          updated_at?: string;
+        };
+        Update: {
+          attempts?: number;
+          claim_token?: string | null;
+          completed_at?: string | null;
+          created_at?: string;
+          dedupe_key?: string;
+          id?: string;
+          kind?: string;
+          last_error?: string | null;
+          locked_by?: string | null;
+          locked_until?: string | null;
+          max_attempts?: number;
+          payload?: Json;
+          payload_redacted_at?: string | null;
+          run_at?: string;
+          state?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       market_criteria: {
         Row: {
           code: string;
@@ -3670,6 +3728,213 @@ export type Database = {
           },
         ];
       };
+      payment_disputes: {
+        Row: {
+          amount_cents: number;
+          closed_at: string | null;
+          created_at: string;
+          currency: string;
+          evidence_due_at: string | null;
+          external_id: string;
+          id: string;
+          opened_at: string;
+          outcome: string | null;
+          payment_id: string;
+          provider: string;
+          reason: string | null;
+          state: string;
+          updated_at: string;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_cents: number;
+          closed_at?: string | null;
+          created_at?: string;
+          currency: string;
+          evidence_due_at?: string | null;
+          external_id: string;
+          id?: string;
+          opened_at?: string;
+          outcome?: string | null;
+          payment_id: string;
+          provider: string;
+          reason?: string | null;
+          state?: string;
+          updated_at?: string;
+          version?: number;
+        };
+        Update: {
+          amount_cents?: number;
+          closed_at?: string | null;
+          created_at?: string;
+          currency?: string;
+          evidence_due_at?: string | null;
+          external_id?: string;
+          id?: string;
+          opened_at?: string;
+          outcome?: string | null;
+          payment_id?: string;
+          provider?: string;
+          reason?: string | null;
+          state?: string;
+          updated_at?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "payment_disputes_currency_fkey";
+            columns: ["currency"];
+            isOneToOne: false;
+            referencedRelation: "currencies";
+            referencedColumns: ["code"];
+          },
+          {
+            foreignKeyName: "payment_disputes_payment_id_fkey";
+            columns: ["payment_id"];
+            isOneToOne: false;
+            referencedRelation: "payments";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      payment_exceptions: {
+        Row: {
+          created_at: string;
+          dedupe_key: string | null;
+          details: Json;
+          details_redacted_at: string | null;
+          event_id: string | null;
+          id: string;
+          kind: string;
+          resolution: string | null;
+          resolved_at: string | null;
+          resolved_by: string | null;
+          session_id: string | null;
+          state: string;
+          updated_at: string;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          dedupe_key?: string | null;
+          details?: Json;
+          details_redacted_at?: string | null;
+          event_id?: string | null;
+          id?: string;
+          kind: string;
+          resolution?: string | null;
+          resolved_at?: string | null;
+          resolved_by?: string | null;
+          session_id?: string | null;
+          state?: string;
+          updated_at?: string;
+          version?: number;
+        };
+        Update: {
+          created_at?: string;
+          dedupe_key?: string | null;
+          details?: Json;
+          details_redacted_at?: string | null;
+          event_id?: string | null;
+          id?: string;
+          kind?: string;
+          resolution?: string | null;
+          resolved_at?: string | null;
+          resolved_by?: string | null;
+          session_id?: string | null;
+          state?: string;
+          updated_at?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "payment_exceptions_event_id_fkey";
+            columns: ["event_id"];
+            isOneToOne: false;
+            referencedRelation: "payment_gateway_events";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "payment_exceptions_session_id_fkey";
+            columns: ["session_id"];
+            isOneToOne: false;
+            referencedRelation: "payment_sessions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      payment_gateway_events: {
+        Row: {
+          attempts: number;
+          event_id: string;
+          id: string;
+          last_error: string | null;
+          livemode: boolean;
+          next_attempt_at: string | null;
+          payload: Json;
+          payload_redacted_at: string | null;
+          payment_id: string | null;
+          processed_at: string | null;
+          provider: string;
+          received_at: string;
+          session_id: string | null;
+          state: string;
+          type: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          attempts?: number;
+          event_id: string;
+          id?: string;
+          last_error?: string | null;
+          livemode: boolean;
+          next_attempt_at?: string | null;
+          payload: Json;
+          payload_redacted_at?: string | null;
+          payment_id?: string | null;
+          processed_at?: string | null;
+          provider: string;
+          received_at?: string;
+          session_id?: string | null;
+          state?: string;
+          type: string;
+        };
+        Update: {
+          attempts?: number;
+          event_id?: string;
+          id?: string;
+          last_error?: string | null;
+          livemode?: boolean;
+          next_attempt_at?: string | null;
+          payload?: Json;
+          payload_redacted_at?: string | null;
+          payment_id?: string | null;
+          processed_at?: string | null;
+          provider?: string;
+          received_at?: string;
+          session_id?: string | null;
+          state?: string;
+          type?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "payment_gateway_events_payment_id_fkey";
+            columns: ["payment_id"];
+            isOneToOne: false;
+            referencedRelation: "payments";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "payment_gateway_events_session_id_fkey";
+            columns: ["session_id"];
+            isOneToOne: false;
+            referencedRelation: "payment_sessions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       payment_installments: {
         Row: {
           amount_cents: number;
@@ -3828,6 +4093,186 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "payment_method_catalog";
             referencedColumns: ["code"];
+          },
+        ];
+      };
+      payment_refunds: {
+        Row: {
+          amount_cents: number;
+          created_at: string;
+          currency: string;
+          external_id: string | null;
+          id: string;
+          idempotency_key: string;
+          original_payment_id: string;
+          payment_id: string | null;
+          provider: string;
+          reason: string;
+          receivable_id: string;
+          requested_by: string | null;
+          state: string;
+          updated_at: string;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_cents: number;
+          created_at?: string;
+          currency: string;
+          external_id?: string | null;
+          id?: string;
+          idempotency_key: string;
+          original_payment_id: string;
+          payment_id?: string | null;
+          provider: string;
+          reason: string;
+          receivable_id: string;
+          requested_by?: string | null;
+          state?: string;
+          updated_at?: string;
+          version?: number;
+        };
+        Update: {
+          amount_cents?: number;
+          created_at?: string;
+          currency?: string;
+          external_id?: string | null;
+          id?: string;
+          idempotency_key?: string;
+          original_payment_id?: string;
+          payment_id?: string | null;
+          provider?: string;
+          reason?: string;
+          receivable_id?: string;
+          requested_by?: string | null;
+          state?: string;
+          updated_at?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "payment_refunds_currency_fkey";
+            columns: ["currency"];
+            isOneToOne: false;
+            referencedRelation: "currencies";
+            referencedColumns: ["code"];
+          },
+          {
+            foreignKeyName: "payment_refunds_original_payment_id_fkey";
+            columns: ["original_payment_id"];
+            isOneToOne: false;
+            referencedRelation: "payments";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "payment_refunds_payment_id_fkey";
+            columns: ["payment_id"];
+            isOneToOne: false;
+            referencedRelation: "payments";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "payment_refunds_receivable_id_fkey";
+            columns: ["receivable_id"];
+            isOneToOne: false;
+            referencedRelation: "receivables";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      payment_sessions: {
+        Row: {
+          allowed_methods: string[];
+          amount_cents: number;
+          checkout_id: string | null;
+          created_at: string;
+          created_by: string | null;
+          currency: string;
+          expires_at: string;
+          external_id: string | null;
+          id: string;
+          idempotency_key: string;
+          kind: string;
+          order_id: string | null;
+          provider: string;
+          receivable_id: string | null;
+          state: string;
+          superseded_by: string | null;
+          updated_at: string;
+          url_hint: string | null;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          allowed_methods?: string[];
+          amount_cents: number;
+          checkout_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          currency: string;
+          expires_at: string;
+          external_id?: string | null;
+          id?: string;
+          idempotency_key: string;
+          kind: string;
+          order_id?: string | null;
+          provider: string;
+          receivable_id?: string | null;
+          state?: string;
+          superseded_by?: string | null;
+          updated_at?: string;
+          url_hint?: string | null;
+          version?: number;
+        };
+        Update: {
+          allowed_methods?: string[];
+          amount_cents?: number;
+          checkout_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          currency?: string;
+          expires_at?: string;
+          external_id?: string | null;
+          id?: string;
+          idempotency_key?: string;
+          kind?: string;
+          order_id?: string | null;
+          provider?: string;
+          receivable_id?: string | null;
+          state?: string;
+          superseded_by?: string | null;
+          updated_at?: string;
+          url_hint?: string | null;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "payment_sessions_currency_fkey";
+            columns: ["currency"];
+            isOneToOne: false;
+            referencedRelation: "currencies";
+            referencedColumns: ["code"];
+          },
+          {
+            foreignKeyName: "payment_sessions_order_id_fkey";
+            columns: ["order_id"];
+            isOneToOne: false;
+            referencedRelation: "orders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "payment_sessions_receivable_id_fkey";
+            columns: ["receivable_id"];
+            isOneToOne: false;
+            referencedRelation: "receivables";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "payment_sessions_superseded_by_fkey";
+            columns: ["superseded_by"];
+            isOneToOne: false;
+            referencedRelation: "payment_sessions";
+            referencedColumns: ["id"];
           },
         ];
       };
@@ -8344,6 +8789,125 @@ export type Database = {
       make_art_code: { Args: { p_name: string | null }; Returns: string };
       make_slug: { Args: { p_text: string | null }; Returns: string };
       market_criteria_snapshot: { Args: { p_market: string | null }; Returns: Json };
+      jobs_claim: {
+        Args: { p_lease?: string | null; p_limit: number | null; p_worker: string | null };
+        Returns: Database["public"]["Tables"]["jobs"]["Row"][];
+      };
+      jobs_complete: {
+        Args: { p_id: string | null; p_token: string | null };
+        Returns: undefined;
+      };
+      jobs_enqueue: {
+        Args: {
+          p_dedupe_key: string | null;
+          p_kind: string | null;
+          p_max_attempts?: number | null;
+          p_payload?: Json | null;
+          p_run_at?: string | null;
+        };
+        Returns: string;
+      };
+      jobs_fail: {
+        Args: {
+          p_base_seconds?: number | null;
+          p_error: string | null;
+          p_id: string | null;
+          p_max_seconds?: number | null;
+          p_retryable?: boolean | null;
+          p_token: string | null;
+        };
+        Returns: string;
+      };
+      jobs_redact: { Args: { p_id: string | null }; Returns: undefined };
+      gateway_event_apply: {
+        Args: {
+          ev: Database["public"]["Tables"]["payment_gateway_events"]["Row"];
+          p_livemode: boolean | null;
+        };
+        Returns: Json;
+      };
+      gateway_event_lock_session: {
+        Args: { ev: Database["public"]["Tables"]["payment_gateway_events"]["Row"] };
+        Returns: Database["public"]["Tables"]["payment_sessions"]["Row"];
+      };
+      gateway_event_outcome: {
+        Args: {
+          p_outcome: string | null;
+          p_payment: string | null;
+          p_reason: string | null;
+          p_result?: string | null;
+          p_session: string | null;
+        };
+        Returns: Json;
+      };
+      gateway_event_process: {
+        Args: { p_event: string | null; p_expected_livemode: boolean | null };
+        Returns: Json;
+      };
+      gateway_events_sweep: {
+        Args: {
+          p_expected_livemode: boolean | null;
+          p_limit?: number | null;
+          p_max_attempts?: number | null;
+          p_older_than?: string | null;
+        };
+        Returns: Json;
+      };
+      payment_dispute_exposure: { Args: { p_payment: string | null }; Returns: number };
+      payment_exception_open: {
+        Args: {
+          p_dedupe: string | null;
+          p_details: Json | null;
+          p_event: string | null;
+          p_kind: string | null;
+          p_session: string | null;
+        };
+        Returns: string;
+      };
+      payment_session_attach: {
+        Args: {
+          p_external_id?: string | null;
+          p_failed?: boolean | null;
+          p_session: string | null;
+          p_url_hint?: string | null;
+        };
+        Returns: Json;
+      };
+      payment_session_create: {
+        Args: {
+          p_actor?: string | null;
+          p_allowed_methods?: string[] | null;
+          p_amount_cents?: number | null;
+          p_expires_minutes?: number | null;
+          p_idempotency_key: string | null;
+          p_order?: string | null;
+          p_provider?: string | null;
+          p_receivable?: string | null;
+        };
+        Returns: Json;
+      };
+      payment_session_json: {
+        Args: { s: Database["public"]["Tables"]["payment_sessions"]["Row"] };
+        Returns: Json;
+      };
+      payment_session_lock: {
+        Args: { p_session: string | null };
+        Returns: Database["public"]["Tables"]["payment_sessions"]["Row"];
+      };
+      payments_method_detail_sanitize: { Args: { d: Json | null }; Returns: Json };
+      payments_record_gateway: {
+        Args: {
+          p_amount_cents: number | null;
+          p_currency: string | null;
+          p_event?: string | null;
+          p_external_ref: string | null;
+          p_method?: string | null;
+          p_method_detail?: Json | null;
+          p_provider: string | null;
+          p_session: string | null;
+        };
+        Returns: Json;
+      };
       market_payment_method_set: {
         Args: {
           p_enabled: boolean | null;
@@ -8713,6 +9277,7 @@ export type Database = {
         };
         Returns: string;
       };
+      payment_exception_redact: { Args: { p_id: string | null }; Returns: undefined };
       payment_method_fee_set: {
         Args: {
           p_code: string | null;
@@ -8728,6 +9293,10 @@ export type Database = {
         Returns: string;
       };
       pickable_version: { Args: { p_version: string | null }; Returns: boolean };
+      payments_method_detail_valid: {
+        Args: { d: Json | null };
+        Returns: boolean;
+      };
       pod_complete_print_file: {
         Args: {
           p_height: number | null;
