@@ -24,6 +24,7 @@ import {
 const METHOD_PATTERN = /^[a-z0-9_]{1,40}$/;
 const PRINTABLE_PATTERN = /^[\x21-\x7e]+$/;
 const REFERENCE_ID_PATTERN = /^[A-Za-z0-9_-]+$/;
+const ROW_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+$/;
 const LOCAL_HOSTS: ReadonlySet<string> = new Set(["localhost", "127.0.0.1"]);
 const REFERENCE_KINDS: ReadonlySet<string> = new Set(Object.values(GatewayReferenceKind));
@@ -131,8 +132,13 @@ export function buildSessionForm(
   return form;
 }
 
+export function assertRefundRowId(refundRowId: string): void {
+  if (!ROW_ID_PATTERN.test(refundRowId)) invalid();
+}
+
 export function buildRefundForm(input: RefundInput): URLSearchParams {
   assertIdempotencyKey(input.idempotencyKey);
+  assertRefundRowId(input.refundRowId);
   toStripeCurrency(input.money.currency);
   assertPositiveInteger(input.money.amountCents);
   assertExternalId(input.paymentId, PAYMENT_ID_PATTERN);
@@ -140,6 +146,7 @@ export function buildRefundForm(input: RefundInput): URLSearchParams {
   const form = new URLSearchParams();
   form.append("payment_intent", input.paymentId);
   form.append("amount", String(input.money.amountCents));
+  form.append("metadata[refund_row_id]", input.refundRowId);
   if (input.reference) {
     form.append("metadata[reference_kind]", input.reference.kind);
     form.append("metadata[reference_id]", input.reference.id);

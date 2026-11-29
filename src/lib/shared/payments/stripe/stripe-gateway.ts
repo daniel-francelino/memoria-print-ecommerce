@@ -16,11 +16,13 @@ import {
   STRIPE_KEY_TEST_PREFIX,
   STRIPE_MIN_KEY_LENGTH,
   STRIPE_REFUNDS_PATH,
+  STRIPE_REFUND_LIST_LIMIT,
   STRIPE_VERSION_HEADER,
 } from "@/lib/shared/payments/stripe/endpoints";
 import { decodeReference, mapStripeEvent } from "@/lib/shared/payments/stripe/events";
 import {
   assertIdempotencyKey,
+  assertRefundRowId,
   buildRefundForm,
   buildSessionForm,
 } from "@/lib/shared/payments/stripe/requests";
@@ -41,6 +43,7 @@ import {
   SessionStatus,
   WEBHOOK_DEFAULT_TOLERANCE_SECONDS,
   type CreateSessionInput,
+  type FindRefundInput,
   type GatewayRefund,
   type GatewaySession,
   type GatewaySessionState,
@@ -58,6 +61,7 @@ export type StripeGatewayConfig = {
   webhookToleranceSeconds?: number;
   now?: () => Date;
   allowLocalhostUrls?: boolean;
+  keepOtherLivemode?: boolean;
 };
 
 const sessionSchema = z.object({
@@ -81,6 +85,12 @@ const refundSchema = z.object({
   currency: z.string().min(1),
   status: z.nativeEnum(RefundStatus),
   payment_intent: idOrObjectSchema,
+  metadata: z.record(z.string(), z.string()).nullish(),
+});
+
+const refundListSchema = z.object({
+  data: z.array(refundSchema),
+  has_more: z.boolean(),
 });
 
 const errorBodySchema = z.object({ error: z.object({ type: z.string() }) });
@@ -105,6 +115,17 @@ function toRefund(data: z.infer<typeof refundSchema>, expected: Money): GatewayR
     money.currency === expected.currency &&
     money.amountCents === expected.amountCents;
   if (!matches) return null;
+  return {
+    externalId: data.id,
+    status: data.status,
+    money,
+    paymentId: idOf(data.payment_intent) ?? null,
+  };
+}
+
+function toFoundRefund(data: z.infer<typeof refundSchema>): GatewayRefund | null {
+  const money = moneyOrNull(data.amount, data.currency);
+  if (money === null) return null;
   return {
     externalId: data.id,
     status: data.status,
@@ -242,6 +263,27 @@ export function createStripeGateway(config: StripeGatewayConfig): PaymentGateway
       if (refund === null) throw unexpected(true);
       return refund;
     },
+    async findRefund(input: FindRefundInput): Promise<GatewayRefund | null> {
+      assertExternalId(input.paymentId, PAYMENT_ID_PATTERN);
+      assertRefundRowId(input.refundRowId);
+      const query = new URLSearchParams({
+        payment_intent: input.paymentId,
+        limit: String(STRIPE_REFUND_LIST_LIMIT),
+      });
+      const body = await request("GET", `${STRIPE_REFUNDS_PATH}?${query.toString()}`);
+      const parsed = refundListSchema.safeParse(body);
+      if (!parsed.success) throw unexpected(false);
+      const matches = parsed.data.data.filter(
+        (item) => item.metadata?.["refund_row_id"] === input.refundRowId,
+      );
+      if (matches.length > 1) throw unexpected(false);
+      const [match] = matches;
+      if (!match && parsed.data.has_more) throw unexpected(false);
+      if (!match) return null;
+      const found = toFoundRefund(match);
+      if (found === null) throw unexpected(false);
+      return found;
+    },
     async verifyWebhook(
       rawBody: string,
       signatureHeader: string | null | undefined,
@@ -255,7 +297,7 @@ export function createStripeGateway(config: StripeGatewayConfig): PaymentGateway
         now: at,
         toleranceSeconds: tolerance,
       });
-      return mapStripeEvent(rawBody, { expectedLivemode });
+      return mapStripeEvent(rawBody, config.keepOtherLivemode ? {} : { expectedLivemode });
     },
   };
 }

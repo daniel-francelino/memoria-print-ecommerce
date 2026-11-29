@@ -32,6 +32,7 @@ const refundInput: RefundInput = {
   paymentId: "pi_1",
   money: { amountCents: 700, currency: "EUR" },
   idempotencyKey: "refund-1",
+  refundRowId: "5b0f5a52-2f0a-4a64-9d0b-0d0f6a1c2b3d",
   reference: { kind: "checkout", id: "c-1" },
 };
 
@@ -497,6 +498,7 @@ describe("stripe gateway: retrieve, expire, refund", () => {
     const form = new URLSearchParams(String(calls[0]?.init.body));
     expect(form.get("payment_intent")).toBe("pi_1");
     expect(form.get("amount")).toBe("700");
+    expect(form.get("metadata[refund_row_id]")).toBe(refundInput.refundRowId);
     expect(form.get("metadata[reference_id]")).toBe("c-1");
   });
 
@@ -536,6 +538,98 @@ describe("stripe gateway: retrieve, expire, refund", () => {
     );
     const error = await failure(gatewayWith(fetchFn).refund(refundInput));
     expect(error).toMatchObject({ code: "unexpected_response", outcomeUnknown: true });
+  });
+
+  describe("findRefund", () => {
+    const lookup = { paymentId: "pi_1", refundRowId: refundInput.refundRowId };
+    const row = (id: string, rowId: string) => ({
+      id,
+      amount: 700,
+      currency: "eur",
+      status: "pending",
+      payment_intent: "pi_1",
+      metadata: { refund_row_id: rowId },
+    });
+
+    it("lists by payment intent and returns the refund carrying the row id", async () => {
+      const { calls, fetchFn } = recorder(() =>
+        json(200, {
+          data: [row("re_other", "other"), row("re_1", lookup.refundRowId)],
+          has_more: false,
+        }),
+      );
+      const found = await gatewayWith(fetchFn).findRefund(lookup);
+      expect(found).toEqual({
+        externalId: "re_1",
+        status: "pending",
+        money: { amountCents: 700, currency: "EUR" },
+        paymentId: "pi_1",
+      });
+      expect(calls[0]?.init.method).toBe("GET");
+      expect(calls[0]?.url).toBe("https://api.stripe.com/v1/refunds?payment_intent=pi_1&limit=100");
+    });
+
+    it("returns null only when the whole list was read and nothing matches", async () => {
+      const none = recorder(() => json(200, { data: [row("re_o", "other")], has_more: false }));
+      expect(await gatewayWith(none.fetchFn).findRefund(lookup)).toBeNull();
+      const more = recorder(() => json(200, { data: [row("re_o", "other")], has_more: true }));
+      expect((await failure(gatewayWith(more.fetchFn).findRefund(lookup))).code).toBe(
+        PaymentErrorCode.UnexpectedResponse,
+      );
+    });
+
+    it("reads a real-shaped list: expanded payment_intent object and extra fields", async () => {
+      const { fetchFn } = recorder(() =>
+        json(200, {
+          object: "list",
+          url: "/v1/refunds",
+          has_more: true,
+          data: [
+            {
+              ...row("re_1", lookup.refundRowId),
+              object: "refund",
+              charge: "ch_1",
+              created: 1780000000,
+              payment_intent: { id: "pi_1", object: "payment_intent" },
+              metadata: { refund_row_id: lookup.refundRowId, reference_kind: "receivable" },
+            },
+            { ...row("re_2", "other"), metadata: {} },
+            { ...row("re_3", "other"), metadata: null },
+          ],
+        }),
+      );
+      const found = await gatewayWith(fetchFn).findRefund(lookup);
+      expect(found).toMatchObject({ externalId: "re_1", paymentId: "pi_1" });
+    });
+
+    it("fails when more than one refund carries the same row id", async () => {
+      const { fetchFn } = recorder(() =>
+        json(200, {
+          data: [row("re_1", lookup.refundRowId), row("re_2", lookup.refundRowId)],
+          has_more: true,
+        }),
+      );
+      expect((await failure(gatewayWith(fetchFn).findRefund(lookup))).code).toBe(
+        PaymentErrorCode.UnexpectedResponse,
+      );
+    });
+
+    it("fails on a malformed list and on invalid ids before any request", async () => {
+      const bad = recorder(() => json(200, { nope: true }));
+      expect((await failure(gatewayWith(bad.fetchFn).findRefund(lookup))).code).toBe(
+        PaymentErrorCode.UnexpectedResponse,
+      );
+      const never = recorder(() => json(200, {}));
+      await failure(gatewayWith(never.fetchFn).findRefund({ ...lookup, refundRowId: "x" }));
+      await failure(gatewayWith(never.fetchFn).findRefund({ ...lookup, paymentId: "ch_1" }));
+      expect(never.calls).toHaveLength(0);
+    });
+  });
+
+  it("flags outcomeUnknown on an HTTP 408 to a refund", async () => {
+    const { fetchFn } = recorder(() => json(408, {}));
+    const error = await failure(gatewayWith(fetchFn).refund(refundInput));
+    expect(error).toMatchObject({ code: "timeout", status: 408, outcomeUnknown: true });
   });
 
   it("flags outcomeUnknown on refund timeout", async () => {

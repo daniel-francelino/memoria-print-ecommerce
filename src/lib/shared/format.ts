@@ -8,7 +8,7 @@ const dateTimeFormat = new Intl.DateTimeFormat(LOCALE, {
   dateStyle: "medium",
   timeStyle: "short",
 });
-const moneyFormat = new Intl.NumberFormat(LOCALE, { style: "currency", currency: CURRENCY });
+const moneyFormats = new Map<string, Intl.NumberFormat>();
 const numberFormats = new Map<number, Intl.NumberFormat>();
 const compactFormat = new Intl.NumberFormat(LOCALE, {
   notation: "compact",
@@ -29,7 +29,14 @@ export const formatNumber = (value: number, maxDecimals = 3) => {
 
 export const formatCompact = (value: number) => compactFormat.format(value);
 
-export const formatMoney = (cents: number) => moneyFormat.format(cents / 100);
+export const formatMoney = (cents: number, currency: string = CURRENCY) => {
+  let format = moneyFormats.get(currency);
+  if (!format) {
+    format = new Intl.NumberFormat(LOCALE, { style: "currency", currency });
+    moneyFormats.set(currency, format);
+  }
+  return format.format(cents / 100);
+};
 
 export const parseEurosToCents = (text: string) => {
   const trimmed = text.trim().replace(/\s/g, "").replace(",", ".");

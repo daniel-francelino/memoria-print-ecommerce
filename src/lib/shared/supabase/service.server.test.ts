@@ -48,13 +48,34 @@ const caught = async (promise: Promise<unknown>): Promise<ServiceRpcError> => {
 describe("service rpc allowlist", () => {
   it("lists exactly the expected names", () => {
     expect(Object.values(ServiceRpc).sort()).toEqual([
+      "gateway_event_ingest",
       "gateway_event_process",
+      "gateway_events_sweep",
       "jobs_claim",
       "jobs_complete",
       "jobs_enqueue",
       "jobs_fail",
+      "payment_reconcile_candidates",
+      "payment_reconcile_record",
+      "payment_refund_confirm",
+      "payment_refund_lookup_failed",
+      "payment_refund_orphans_list",
+      "payment_refund_request",
       "payment_session_create",
+      "payment_session_expire_stale",
+      "payment_sessions_expire_due",
       "payments_record_gateway",
+      "rate_limit_hit",
+      "rate_limit_purge",
+      "shop_cart_add",
+      "shop_cart_clear",
+      "shop_cart_create",
+      "shop_cart_get",
+      "shop_cart_remove",
+      "shop_cart_set_quantity",
+      "shop_carts_purge_expired",
+      "shop_checkout_attach",
+      "shop_checkout_begin",
     ]);
   });
 

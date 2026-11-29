@@ -4,6 +4,7 @@ import { idOf, idOrObjectSchema, moneyOrNull } from "@/lib/shared/payments/strip
 import {
   GatewayEventKind,
   GatewayIgnoreReason,
+  GatewayPaymentMethod,
   GatewayProvider,
   GatewayReferenceKind,
   SessionPaymentStatus,
@@ -52,6 +53,7 @@ const sessionObjectSchema = z.object({
   client_reference_id: z.string().nullish(),
   metadata: metadataSchema,
   payment_intent: idOrObjectSchema,
+  payment_method_types: z.array(z.string()).nullish(),
 });
 
 const paymentIntentObjectSchema = z.object({
@@ -87,6 +89,29 @@ const disputeObjectSchema = z.object({
   charge: idOrObjectSchema,
   payment_intent: idOrObjectSchema,
 });
+
+const REFUND_ROW_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const METHOD_TYPE_PATTERN = /^[a-z][a-z0-9_]{0,39}$/;
+
+const STRIPE_METHOD_TYPES: Readonly<Record<string, GatewayPaymentMethod>> = {
+  card: GatewayPaymentMethod.Card,
+  mb_way: GatewayPaymentMethod.Mbway,
+  customer_balance: GatewayPaymentMethod.Transfer,
+  multibanco: GatewayPaymentMethod.Transfer,
+};
+
+function methodOf(
+  types: readonly string[] | null | undefined,
+): Pick<Mapped, "method" | "methodDetail"> {
+  const only = types?.length === 1 ? types[0] : undefined;
+  if (only === undefined || !METHOD_TYPE_PATTERN.test(only)) {
+    return { method: GatewayPaymentMethod.Other };
+  }
+  return {
+    method: STRIPE_METHOD_TYPES[only] ?? GatewayPaymentMethod.Other,
+    methodDetail: { type: only },
+  };
+}
 
 class Unmappable extends Error {}
 
@@ -137,7 +162,13 @@ type Mapped = Pick<NormalizedGatewayEvent, "kind" | "refs"> &
   Partial<
     Pick<
       NormalizedGatewayEvent,
-      "money" | "refundedTotalCents" | "currency" | "paymentStatus" | "objectStatus"
+      | "money"
+      | "refundedTotalCents"
+      | "currency"
+      | "paymentStatus"
+      | "objectStatus"
+      | "method"
+      | "methodDetail"
     >
   >;
 
@@ -167,7 +198,9 @@ function mapSession(type: string, object: unknown): Mapped {
     type === StripeEventType.SessionAsyncSucceeded ||
     session.payment_status !== SessionPaymentStatus.Unpaid;
   const kind = settled ? GatewayEventKind.PaymentSucceeded : GatewayEventKind.PaymentProcessing;
-  return { ...base, kind };
+  return kind === GatewayEventKind.PaymentSucceeded
+    ? { ...base, kind, ...methodOf(session.payment_method_types) }
+    : { ...base, kind };
 }
 
 function mapPaymentIntent(object: unknown): Mapped {
@@ -197,11 +230,13 @@ function mapRefund(object: unknown): Mapped {
   const refund = parseObject(refundObjectSchema, object);
   const paymentId = idOf(refund.payment_intent);
   const chargeId = idOf(refund.charge);
+  const rowId = refund.metadata?.["refund_row_id"];
   return {
     kind: GatewayEventKind.RefundUpdated,
     refs: withReference(
       {
         refundId: refund.id,
+        ...(rowId && REFUND_ROW_ID_PATTERN.test(rowId) ? { refundRowId: rowId } : {}),
         ...(paymentId ? { paymentId } : {}),
         ...(chargeId ? { chargeId } : {}),
       },

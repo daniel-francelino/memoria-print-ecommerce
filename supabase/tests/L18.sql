@@ -24,6 +24,29 @@ begin
   end if;
 end $$;
 
+create function pg_temp.mkco(p_total bigint) returns uuid
+language plpgsql as $$
+declare
+  v uuid;
+  terms uuid;
+  co uuid;
+  pt uuid;
+begin
+  select id into pt from public.markets where country_code = 'PT';
+  select id into v from public.product_variants order by id limit 1;
+  update public.shop_settings set checkout_ttl_minutes = 1440;
+  update public.markets set state = 'pilot' where id = pt;
+  insert into public.legal_document_versions (kind, locale, version_label, content_hash)
+    values ('terms', 'pt-PT', 'fx-' || gen_random_uuid(), repeat('a', 64)) returning id into terms;
+  insert into public.shop_checkouts (market_id, currency, lines, subtotal_cents, shipping_cents, tax_cents, tax_included,
+      total_cents, ship_to, customer_email, customer_name, locale, terms_version_id, terms_accepted_at, idempotency_key, expires_at)
+    values (pt, 'EUR', jsonb_build_array(jsonb_build_object('variantId', v, 'sku', 'S', 'name', 'P', 'unitCents', p_total,
+      'quantity', 1, 'lineCents', p_total, 'priceRowId', gen_random_uuid(), 'priceRevision', 1)),
+      p_total, 0, 0, true, p_total, '{"country":"PT"}'::jsonb, 'a@b.pt', 'Ana', 'pt-PT', terms, now(),
+      'fx-' || gen_random_uuid(), now() + interval '2 hours') returning id into co;
+  return co;
+end $$;
+
 do $$
 declare
   admin_id uuid := (select p.id from public.profiles p join public.roles r on r.id = p.role_id
@@ -56,7 +79,7 @@ declare
   s1 uuid;
   s2 uuid;
   s3 uuid;
-  cid uuid := gen_random_uuid();
+  cid uuid;
   e1 uuid;
   e2 uuid;
   e3 uuid;
@@ -264,6 +287,7 @@ begin
   perform pg_temp.expect(format(
     $q$insert into public.payment_sessions (provider, kind, receivable_id, amount_cents, currency, expires_at, idempotency_key)
        values ('Stripe', 'receivable', %L, 100, 'EUR', now() + interval '1 hour', 'l18-upper')$q$, r2), 'payment_sessions_provider_check');
+  cid := pg_temp.mkco(100);
   insert into public.payment_sessions (provider, kind, checkout_id, amount_cents, currency, expires_at, idempotency_key)
   values ('stripe', 'checkout', cid, 100, 'EUR', now() + interval '1 hour', 'l18-co1');
   perform pg_temp.expect(format(
@@ -275,9 +299,9 @@ begin
   perform pg_temp.expect(format($q$update public.payment_sessions set order_id = %L where id = %L$q$, o2, s1), 'gateway_record_immutable');
   insert into public.payment_sessions (provider, kind, receivable_id, amount_cents, currency, expires_at, idempotency_key, external_id)
   values ('stripe', 'receivable', r2, 3000, 'EUR', now() + interval '1 hour', 'l18-s2', 'cs_l18_2') returning id into s2;
-  perform pg_temp.expect(
+  perform pg_temp.expect(format(
     $q$insert into public.payment_sessions (provider, kind, checkout_id, amount_cents, currency, expires_at, idempotency_key, external_id)
-       values ('stripe', 'checkout', gen_random_uuid(), 100, 'EUR', now() + interval '1 hour', 'l18-dup-ext', 'cs_l18_1')$q$,
+       values ('stripe', 'checkout', %L, 100, 'EUR', now() + interval '1 hour', 'l18-dup-ext', 'cs_l18_1')$q$, pg_temp.mkco(100)),
     'payment_sessions_provider_external_uniq');
   perform pg_temp.expect(format($q$update public.payment_sessions set external_id = 'cs_l18_1' where id = %L$q$, s2), 'gateway_record_immutable');
   perform pg_temp.expect(format($q$update public.payment_sessions set state = 'created' where id = %L$q$, s1), 'payment_state_transition_invalid');

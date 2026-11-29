@@ -70,7 +70,13 @@ export type RefundInput = {
   paymentId: string;
   money: Money;
   idempotencyKey: string;
+  refundRowId: string;
   reference: GatewayReference | null;
+};
+
+export type FindRefundInput = {
+  paymentId: string;
+  refundRowId: string;
 };
 
 export const RefundStatus = {
@@ -111,11 +117,20 @@ export const GatewayIgnoreReason = {
 } as const;
 export type GatewayIgnoreReason = ValueOf<typeof GatewayIgnoreReason>;
 
+export const GatewayPaymentMethod = {
+  Card: "card",
+  Mbway: "mbway",
+  Transfer: "transfer",
+  Other: "other",
+} as const;
+export type GatewayPaymentMethod = ValueOf<typeof GatewayPaymentMethod>;
+
 export type GatewayEventRefs = {
   sessionId?: string;
   paymentId?: string;
   chargeId?: string;
   refundId?: string;
+  refundRowId?: string;
   disputeId?: string;
   reference?: GatewayReference;
 };
@@ -135,6 +150,8 @@ export type NormalizedGatewayEvent = {
   currency?: CurrencyCode;
   paymentStatus?: SessionPaymentStatus;
   objectStatus?: string;
+  method?: GatewayPaymentMethod;
+  methodDetail?: Record<string, string>;
   raw: unknown;
 };
 

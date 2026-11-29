@@ -63,7 +63,12 @@ export function paymentErrorFromStatus(
   if (status === 409) {
     return new PaymentError(PaymentErrorCode.RateLimited, { status, outcomeUnknown: true });
   }
-  if (status === 408) return new PaymentError(PaymentErrorCode.Timeout, { status });
+  if (status === 408) {
+    return new PaymentError(PaymentErrorCode.Timeout, {
+      status,
+      outcomeUnknown: options.write ?? false,
+    });
+  }
   if (status === 429) return new PaymentError(PaymentErrorCode.RateLimited, { status });
   if (status >= 500) {
     return new PaymentError(PaymentErrorCode.Api5xx, {

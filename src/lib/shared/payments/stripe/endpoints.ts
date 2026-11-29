@@ -2,6 +2,7 @@ export const STRIPE_API_BASE_URL = "https://api.stripe.com";
 export const STRIPE_CHECKOUT_SESSIONS_PATH = "/v1/checkout/sessions";
 export const STRIPE_EXPIRE_SESSION_PATH = "/v1/checkout/sessions/{id}/expire";
 export const STRIPE_REFUNDS_PATH = "/v1/refunds";
+export const STRIPE_REFUND_LIST_LIMIT = 100;
 export const STRIPE_API_VERSION = "2026-11-18.endive";
 export const STRIPE_VERSION_HEADER = "Stripe-Version";
 export const STRIPE_IDEMPOTENCY_HEADER = "Idempotency-Key";

@@ -77,6 +77,7 @@ export const Action = {
     Delete: "payments.delete",
     Refund: "payments.refund",
     Gateway: "payments.gateway",
+    Resolve: "payments.resolve",
   },
   Expenses: {
     View: "expenses.view",

@@ -25,6 +25,7 @@ import {
   SessionStatus,
   WEBHOOK_DEFAULT_TOLERANCE_SECONDS,
   type CreateSessionInput,
+  type FindRefundInput,
   type GatewayRefund,
   type GatewaySession,
   type GatewaySessionState,
@@ -44,6 +45,8 @@ export type FakePaymentOptions = {
   failure?: FakeFailure;
   now?: () => Date;
   toleranceSeconds?: number;
+  keepOtherLivemode?: boolean;
+  refundStatus?: RefundStatus;
 };
 
 export const FAKE_WEBHOOK_SECRET = "whsec_fake_0123456789abcdef";
@@ -78,6 +81,7 @@ function rejected(status: number): PaymentError {
 export type FakePaymentGateway = PaymentGateway & {
   markPaid(externalId: string): void;
   readonly sessionCount: number;
+  readonly captured: readonly CreateSessionInput[];
 };
 
 export function createFakePaymentGateway(options: FakePaymentOptions = {}): FakePaymentGateway {
@@ -121,6 +125,9 @@ export function createFakePaymentGateway(options: FakePaymentOptions = {}): Fake
     provider: GatewayProvider.Stripe,
     get sessionCount() {
       return sessions.size;
+    },
+    get captured() {
+      return [...sessions.values()].map((entry) => entry.input);
     },
     markPaid(externalId: string) {
       const entry = stored(externalId);
@@ -196,15 +203,25 @@ export function createFakePaymentGateway(options: FakePaymentOptions = {}): Fake
       const valid =
         entry.input.currency === input.money.currency && input.money.amountCents <= refundable;
       if (!valid) throw rejected(400);
-      entry.refundedCents += input.money.amountCents;
+      const status = options.refundStatus ?? RefundStatus.Succeeded;
+      const settled = status !== RefundStatus.Failed && status !== RefundStatus.Canceled;
+      if (settled) entry.refundedCents += input.money.amountCents;
       const refund: GatewayRefund = {
         externalId: `re_fake${refunds.size + 1}`,
-        status: RefundStatus.Succeeded,
+        status,
         money: input.money,
         paymentId: input.paymentId,
       };
       refunds.set(input.idempotencyKey, { input, refund });
       return refund;
+    },
+    async findRefund(input: FindRefundInput): Promise<GatewayRefund | null> {
+      failIfConfigured(false);
+      const found = [...refunds.values()].find(
+        (item) =>
+          item.input.refundRowId === input.refundRowId && item.input.paymentId === input.paymentId,
+      );
+      return found ? found.refund : null;
     },
     async verifyWebhook(
       rawBody: string,
@@ -219,7 +236,7 @@ export function createFakePaymentGateway(options: FakePaymentOptions = {}): Fake
         now: at,
         toleranceSeconds: tolerance,
       });
-      return mapStripeEvent(rawBody, { expectedLivemode: false });
+      return mapStripeEvent(rawBody, options.keepOtherLivemode ? {} : { expectedLivemode: false });
     },
   };
 }

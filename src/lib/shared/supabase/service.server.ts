@@ -3,12 +3,33 @@ import { logError } from "@/lib/shared/logger";
 
 export const ServiceRpc = {
   PaymentsRecordGateway: "payments_record_gateway",
+  GatewayEventIngest: "gateway_event_ingest",
   GatewayEventProcess: "gateway_event_process",
+  GatewayEventsSweep: "gateway_events_sweep",
+  PaymentSessionExpireStale: "payment_session_expire_stale",
   PaymentSessionCreate: "payment_session_create",
+  PaymentRefundRequest: "payment_refund_request",
+  PaymentRefundConfirm: "payment_refund_confirm",
+  PaymentRefundOrphansList: "payment_refund_orphans_list",
+  PaymentRefundLookupFailed: "payment_refund_lookup_failed",
+  PaymentSessionsExpireDue: "payment_sessions_expire_due",
+  PaymentReconcileCandidates: "payment_reconcile_candidates",
+  PaymentReconcileRecord: "payment_reconcile_record",
   JobsClaim: "jobs_claim",
   JobsComplete: "jobs_complete",
   JobsFail: "jobs_fail",
   JobsEnqueue: "jobs_enqueue",
+  RateLimitHit: "rate_limit_hit",
+  RateLimitPurge: "rate_limit_purge",
+  ShopCartCreate: "shop_cart_create",
+  ShopCartGet: "shop_cart_get",
+  ShopCartAdd: "shop_cart_add",
+  ShopCartSetQuantity: "shop_cart_set_quantity",
+  ShopCartRemove: "shop_cart_remove",
+  ShopCartClear: "shop_cart_clear",
+  ShopCartsPurgeExpired: "shop_carts_purge_expired",
+  ShopCheckoutBegin: "shop_checkout_begin",
+  ShopCheckoutAttach: "shop_checkout_attach",
 } as const;
 
 export type ServiceRpcName = (typeof ServiceRpc)[keyof typeof ServiceRpc];

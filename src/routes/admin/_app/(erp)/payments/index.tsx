@@ -14,6 +14,8 @@ import {
   receivableColumns,
   type PaymentTab,
 } from "@/components/erp/payments/payment-columns";
+import { GatewayEventsPanel } from "@/components/erp/payments/gateway-events";
+import { PaymentExceptionsList } from "@/components/erp/payments/payment-exceptions";
 import { RefundDialog, RegisterPaymentDialog } from "@/components/erp/payments/payment-dialogs";
 import { useListState } from "@/hooks/shared/use-list-state";
 import { Action, can } from "@/lib/shared/auth/actions";
@@ -40,7 +42,10 @@ export const Route = createFileRoute("/admin/_app/(erp)/payments/")({
 function PaymentsPage() {
   const navigate = useNavigate({ from: Route.fullPath });
   const { overdue, tab } = Route.useSearch();
+  const auth = useAuth();
   const list = useListState<PaymentTab>(tab ?? "to_collect");
+  const canGateway = can(auth, Action.Payments.Gateway);
+  const status = list.status === "events" && !canGateway ? "to_collect" : list.status;
 
   return (
     <div className="space-y-6">
@@ -50,7 +55,7 @@ function PaymentsPage() {
         breadcrumbs={[{ label: "Finanças" }, { label: "Pagamentos" }]}
       />
 
-      {overdue && list.status === "to_collect" ? (
+      {overdue && status === "to_collect" ? (
         <FocusChip
           label="Contas com prestações vencidas"
           onClear={() => void navigate({ search: {}, replace: true })}
@@ -58,24 +63,35 @@ function PaymentsPage() {
       ) : null}
 
       <ListToolbar<PaymentTab>
-        tabs={paymentTabs}
-        status={list.status}
+        tabs={paymentTabs.filter((item) => item.value !== "events" || canGateway)}
+        status={status}
         onStatusChange={list.setStatus}
         search={list.search}
         onSearchChange={list.setSearch}
         placeholder="Pesquisar por cliente, encomenda, venda ou referência"
       />
 
-      {list.status === "movements" ? (
-        <Movements list={list} />
-      ) : (
-        <Accounts view={list.status} list={list} overdueOnly={Boolean(overdue)} />
-      )}
+      <PaymentsBody list={list} status={status} overdueOnly={Boolean(overdue)} />
     </div>
   );
 }
 
 type ListState = ReturnType<typeof useListState<PaymentTab>>;
+
+function PaymentsBody({
+  list,
+  status,
+  overdueOnly,
+}: {
+  list: ListState;
+  status: PaymentTab;
+  overdueOnly: boolean;
+}) {
+  if (status === "movements") return <Movements list={list} />;
+  if (status === "exceptions") return <PaymentExceptionsList />;
+  if (status === "events") return <GatewayEventsPanel />;
+  return <Accounts view={status} list={list} overdueOnly={overdueOnly} />;
+}
 
 function Accounts({
   view,

@@ -14,6 +14,8 @@ import {
   type ReceivableDetail,
   PaymentKind,
 } from "@/lib/erp/payments/types";
+import { GatewayIndicatorCard } from "./gateway-indicator-card";
+import { GatewayRefundCard } from "./gateway-refund-card";
 import { RefundDialog, RegisterPaymentDialog, ReverseDialog } from "./payment-dialogs";
 import { SectionCard } from "@/components/shared/admin/section-card";
 
@@ -51,6 +53,9 @@ export function ReceivablePanel({
         <Figure label="Por receber" value={formatMoney(receivable.toCollectCents)} />
         <Figure label="Por devolver" value={formatMoney(receivable.toRefundCents)} />
       </dl>
+
+      <GatewayIndicatorCard receivableId={receivable.id} />
+      <GatewayRefundCard receivableId={receivable.id} onDone={refresh} />
 
       <div className="flex flex-wrap gap-2">
         {can(auth, Action.Payments.Register) && receivable.toCollectCents > 0 ? (

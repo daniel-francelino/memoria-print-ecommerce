@@ -1,5 +1,6 @@
 import type {
   CreateSessionInput,
+  FindRefundInput,
   GatewayProvider,
   GatewayRefund,
   GatewaySession,
@@ -14,6 +15,7 @@ export interface PaymentGateway {
   retrieveSession(externalId: string): Promise<GatewaySessionState>;
   expireSession(externalId: string, idempotencyKey: string): Promise<void>;
   refund(input: RefundInput): Promise<GatewayRefund>;
+  findRefund(input: FindRefundInput): Promise<GatewayRefund | null>;
   verifyWebhook(
     rawBody: string,
     signatureHeader: string | null | undefined,

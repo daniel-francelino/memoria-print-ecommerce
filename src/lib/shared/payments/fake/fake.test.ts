@@ -31,6 +31,7 @@ const refundInput: RefundInput = {
   paymentId: "pi_fake_cs_test_fake1",
   money: { amountCents: 100, currency: "EUR" },
   idempotencyKey: "r-1",
+  refundRowId: "5b0f5a52-2f0a-4a64-9d0b-0d0f6a1c2b3d",
   reference: null,
 };
 

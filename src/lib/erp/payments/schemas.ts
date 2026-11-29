@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { PaymentMethod } from "@/lib/erp/payments/types";
 import { pageField, pageSizeField } from "@/lib/shared/pagination";
+import { GatewayEventState } from "@/lib/shared/payments/records";
 
 const id = z.string().uuid();
 const method = z.nativeEnum(PaymentMethod);
@@ -60,3 +61,28 @@ export const reverseSchema = z.object({
   paymentId: id,
   reason: z.string().trim().min(1, "Indique o motivo.").max(300, "Use no máximo 300 caracteres."),
 });
+
+export const gatewayIndicatorSchema = z.object({ receivableId: id });
+
+export const gatewayRefundSchema = z.object({
+  receivableId: id,
+  originalPaymentId: id,
+  amountCents: cents("Indique um valor superior a zero."),
+  reason: z.string().trim().min(1, "Indique o motivo.").max(300, "Use no máximo 300 caracteres."),
+  idempotencyKey: z.string().min(8).max(80),
+});
+
+export const paymentExceptionsSchema = z.object({ receivableId: id.optional() });
+
+export const resolveExceptionSchema = z.object({
+  exceptionId: id,
+  resolution: z
+    .string()
+    .trim()
+    .min(3, "Indique o motivo.")
+    .max(1000, "Use no máximo 1000 caracteres."),
+});
+
+export const gatewayEventsSchema = z.object({ state: z.nativeEnum(GatewayEventState).optional() });
+
+export const reprocessEventSchema = z.object({ eventId: id });

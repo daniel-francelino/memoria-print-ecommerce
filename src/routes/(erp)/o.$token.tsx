@@ -27,7 +27,7 @@ import {
   portalStepText,
   type PortalOrder,
 } from "@/lib/erp/orders/portal-types";
-import { DeliveryMethod, OrderStatus } from "@/lib/erp/orders/types";
+import { DeliveryMethod, OrderStatus, chargeKindLabels } from "@/lib/erp/orders/types";
 import { SectionCard } from "@/components/shared/admin/section-card";
 import { NoticeCard } from "@/components/shared/admin/notice-card";
 import { DetailRow } from "@/components/shared/admin/detail-row";
@@ -231,7 +231,9 @@ function OrderContent({ order, token }: { order: PortalOrder; token: string }) {
                     </div>
                   </div>
                   {line.totalCents !== null ? (
-                    <p className="text-sm text-foreground">{formatMoney(line.totalCents)}</p>
+                    <p className="text-sm text-foreground">
+                      {formatMoney(line.totalCents, order.money?.currency)}
+                    </p>
                   ) : null}
                 </li>
               ))}
@@ -243,17 +245,30 @@ function OrderContent({ order, token }: { order: PortalOrder; token: string }) {
           {order.money && !cancelled ? (
             <SectionCard title="Valores" icon={Wallet} className="space-y-2 text-sm">
               <dl className="space-y-1">
-                <DetailRow label="Total" value={formatMoney(order.money.totalCents)} />
+                {order.money.charges.map((charge) => (
+                  <DetailRow
+                    key={charge.kind}
+                    label={chargeKindLabels[charge.kind]}
+                    value={formatMoney(charge.amountCents, order.money?.currency)}
+                  />
+                ))}
+                <DetailRow
+                  label="Total"
+                  value={formatMoney(order.money.totalCents, order.money.currency)}
+                />
                 {order.money.depositCents > 0 ? (
                   <DetailRow
                     label="Sinal combinado"
-                    value={formatMoney(order.money.depositCents)}
+                    value={formatMoney(order.money.depositCents, order.money.currency)}
                   />
                 ) : null}
-                <DetailRow label="Já pago" value={formatMoney(order.money.receivedCents)} />
+                <DetailRow
+                  label="Já pago"
+                  value={formatMoney(order.money.receivedCents, order.money.currency)}
+                />
                 <DetailRow
                   label="Falta pagar"
-                  value={formatMoney(order.money.toCollectCents)}
+                  value={formatMoney(order.money.toCollectCents, order.money.currency)}
                   emphasis="strong"
                 />
               </dl>

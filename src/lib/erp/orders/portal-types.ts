@@ -1,4 +1,4 @@
-import type { DeliveryMethod, OrderStatus } from "@/lib/erp/orders/types";
+import type { DeliveryMethod, OrderChargeLine, OrderStatus } from "@/lib/erp/orders/types";
 
 export const PortalStep = {
   Received: "received",
@@ -70,6 +70,8 @@ export type PortalOrder = {
   }[];
   money: {
     totalCents: number;
+    currency: string;
+    charges: OrderChargeLine[];
     depositCents: number;
     receivedCents: number;
     toCollectCents: number;

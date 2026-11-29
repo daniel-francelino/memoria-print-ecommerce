@@ -20,6 +20,8 @@ export const NotificationKind = {
   OrderCustomerMessage: "order.customer_message",
   OrderCustomerResponse: "order.customer_response",
   OrderCustomerUpload: "order.customer_upload",
+  PaymentException: "payment.exception",
+  JobDead: "job.dead",
 } as const;
 export type NotificationKind = ValueOf<typeof NotificationKind>;
 export const NotificationSeverity = {

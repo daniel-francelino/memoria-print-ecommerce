@@ -8,12 +8,14 @@ import { paymentKindLabels, paymentMethodLabels, type Receivable } from "@/lib/e
 
 export const PAYMENT_PAGE_SIZE = 10;
 
-export type PaymentTab = "to_collect" | "to_refund" | "movements";
+export type PaymentTab = "to_collect" | "to_refund" | "movements" | "exceptions" | "events";
 
 export const paymentTabs: { value: PaymentTab; label: string }[] = [
   { value: "to_collect", label: "A receber" },
   { value: "to_refund", label: "Devolvendo" },
   { value: "movements", label: "Recebimentos" },
+  { value: "exceptions", label: "Exceções" },
+  { value: "events", label: "Eventos" },
 ];
 
 export const receivableColumns = (

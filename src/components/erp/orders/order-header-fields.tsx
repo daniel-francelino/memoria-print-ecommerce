@@ -6,7 +6,7 @@ import { DatePickerField } from "@/components/shared/ui/date-picker-field";
 import {
   channelLabels,
   deliveryMethodLabels,
-  paymentTermsLabels,
+  staffPaymentTermsLabels,
   priorityLabels,
   type Assignee,
   type Channel,
@@ -103,7 +103,7 @@ export function OrderHeaderFields({
           label="Condições de pagamento"
           value={header.terms}
           onValueChange={(value) => onChange({ terms: value as PaymentTerms | typeof NONE })}
-          options={[notSet, ...toOptions(paymentTermsLabels)]}
+          options={[notSet, ...toOptions(staffPaymentTermsLabels)]}
         />
         <MoneyField
           id="order-deposit"

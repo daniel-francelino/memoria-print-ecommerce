@@ -12,6 +12,9 @@ export function ReasonDialog({
   confirmLabel,
   icon: Icon = Ban,
   minLength = 3,
+  maxLength = 300,
+  destructive = true,
+  children,
   onSubmit,
 }: {
   open: boolean;
@@ -21,6 +24,9 @@ export function ReasonDialog({
   confirmLabel: string;
   icon?: LucideIcon;
   minLength?: number;
+  maxLength?: number;
+  destructive?: boolean;
+  children?: ReactNode;
   onSubmit: (reason: string) => Promise<string | null | false>;
 }) {
   const id = useId();
@@ -55,16 +61,17 @@ export function ReasonDialog({
       title={title}
       description={description}
       busy={busy}
-      destructive
+      destructive={destructive}
       submitLabel={confirmLabel}
       submitIcon={Icon}
       onSubmit={submit}
     >
+      {children}
       <TextAreaField
         id={`${id}-reason`}
         label="Motivo"
         rows={3}
-        maxLength={300}
+        maxLength={maxLength}
         value={reason}
         disabled={busy}
         onValueChange={setReason}

@@ -1,0 +1,95 @@
+import {
+  REFUND_ORPHANS_JOB_KIND,
+  sweepRefundOrphans,
+} from "@/lib/erp/payments/gateway/refunds/execute";
+import { reconcileSessions } from "@/lib/erp/payments/gateway/jobs/reconcile";
+import {
+  resolveStripeSecretKey,
+  resolveWebhookConfig,
+} from "@/lib/erp/payments/gateway/webhook/ingest";
+import type { JobHandler, JobHandlers } from "@/lib/shared/jobs/runner";
+import type { PaymentGateway } from "@/lib/shared/payments/gateway";
+import { ServiceRpc } from "@/lib/shared/supabase/service.server";
+
+const SWEEP_LIMIT = 20;
+const EXPIRE_LIMIT = 50;
+const EXPIRE_GRACE = "1 hour";
+const RATE_LIMIT_RETENTION = "2 days";
+const CART_PURGE_LIMIT = 1000;
+const PURGE_BUDGET_MS = 20_000;
+
+export const GatewayJobKind = {
+  Sweep: "gateway.sweep",
+  RefundOrphans: REFUND_ORPHANS_JOB_KIND,
+  Expire: "payment.expire",
+  Reconcile: "payment.reconcile",
+  ShopPurge: "shop.purge",
+} as const;
+
+export const createGatewaySweepHandler =
+  (readEnv: (name: string) => string | undefined): JobHandler =>
+  async (job, rpc) => {
+    job.signal.throwIfAborted();
+    const { expectedLivemode } = resolveWebhookConfig(readEnv);
+    await rpc(ServiceRpc.GatewayEventsSweep, {
+      p_expected_livemode: expectedLivemode,
+      p_limit: SWEEP_LIMIT,
+    });
+  };
+
+export const createRefundOrphansHandler =
+  (
+    readEnv: (name: string) => string | undefined,
+    createGateway: (secretKey: string) => PaymentGateway,
+  ): JobHandler =>
+  async (job, rpc) => {
+    job.signal.throwIfAborted();
+    const secretKey = resolveStripeSecretKey(readEnv);
+    await sweepRefundOrphans({ gateway: createGateway(secretKey), rpc, signal: job.signal });
+  };
+
+export const createPaymentExpireHandler = (): JobHandler => async (job, rpc) => {
+  job.signal.throwIfAborted();
+  await rpc(ServiceRpc.PaymentSessionsExpireDue, { p_grace: EXPIRE_GRACE, p_limit: EXPIRE_LIMIT });
+};
+
+export const createShopPurgeHandler =
+  (now: () => number = Date.now): JobHandler =>
+  async (job, rpc) => {
+    job.signal.throwIfAborted();
+    await rpc(ServiceRpc.RateLimitPurge, { p_older_than: RATE_LIMIT_RETENTION });
+    const deadline = now() + PURGE_BUDGET_MS;
+    let purged = CART_PURGE_LIMIT;
+    while (purged === CART_PURGE_LIMIT && now() < deadline) {
+      job.signal.throwIfAborted();
+      purged = Number(await rpc(ServiceRpc.ShopCartsPurgeExpired, { p_limit: CART_PURGE_LIMIT }));
+    }
+  };
+
+export const createPaymentReconcileHandler =
+  (
+    readEnv: (name: string) => string | undefined,
+    createGateway: (secretKey: string) => PaymentGateway,
+  ): JobHandler =>
+  async (job, rpc) => {
+    job.signal.throwIfAborted();
+    const { expectedLivemode } = resolveWebhookConfig(readEnv);
+    const secretKey = resolveStripeSecretKey(readEnv);
+    await reconcileSessions({
+      gateway: createGateway(secretKey),
+      rpc,
+      expectedLivemode,
+      signal: job.signal,
+    });
+  };
+
+export const createGatewayHandlers = (
+  readEnv: (name: string) => string | undefined,
+  createGateway: (secretKey: string) => PaymentGateway,
+): JobHandlers => ({
+  [GatewayJobKind.Sweep]: createGatewaySweepHandler(readEnv),
+  [GatewayJobKind.RefundOrphans]: createRefundOrphansHandler(readEnv, createGateway),
+  [GatewayJobKind.Expire]: createPaymentExpireHandler(),
+  [GatewayJobKind.Reconcile]: createPaymentReconcileHandler(readEnv, createGateway),
+  [GatewayJobKind.ShopPurge]: createShopPurgeHandler(),
+});

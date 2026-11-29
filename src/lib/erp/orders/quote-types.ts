@@ -1,4 +1,4 @@
-import type { DeliveryMethod, PaymentTerms } from "@/lib/erp/orders/types";
+import type { DeliveryMethod, OrderChargeLine, PaymentTerms } from "@/lib/erp/orders/types";
 import type { ValueOf } from "@/lib/shared/enums";
 
 export const QuoteDecision = {
@@ -18,6 +18,8 @@ export type QuoteSnapshot = {
     totalCents: number;
   }[];
   totalCents: number;
+  currency?: string;
+  charges?: OrderChargeLine[];
   depositCents: number;
   dueDate: string | null;
   paymentTerms: PaymentTerms | null;

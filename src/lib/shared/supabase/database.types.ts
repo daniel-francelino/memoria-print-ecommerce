@@ -1212,6 +1212,40 @@ export type Database = {
         };
         Relationships: [];
       };
+      legal_document_versions: {
+        Row: {
+          content_hash: string;
+          id: string;
+          kind: string;
+          locale: string;
+          published_at: string;
+          published_by: string | null;
+          source_ref: string | null;
+          version_label: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          content_hash: string;
+          id?: string;
+          kind: string;
+          locale: string;
+          published_at?: string;
+          published_by?: string | null;
+          source_ref?: string | null;
+          version_label: string;
+        };
+        Update: {
+          content_hash?: string;
+          id?: string;
+          kind?: string;
+          locale?: string;
+          published_at?: string;
+          published_by?: string | null;
+          source_ref?: string | null;
+          version_label?: string;
+        };
+        Relationships: [];
+      };
       market_criteria: {
         Row: {
           code: string;
@@ -2839,6 +2873,66 @@ export type Database = {
           },
         ];
       };
+      order_charges: {
+        Row: {
+          amount_cents: number;
+          created_at: string;
+          currency: string;
+          id: string;
+          kind: string;
+          label: string;
+          order_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_cents: number;
+          created_at?: string;
+          currency: string;
+          id?: string;
+          kind: string;
+          label: string;
+          order_id: string;
+        };
+        Update: {
+          amount_cents?: number;
+          created_at?: string;
+          currency?: string;
+          id?: string;
+          kind?: string;
+          label?: string;
+          order_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "order_charges_currency_fkey";
+            columns: ["currency"];
+            isOneToOne: false;
+            referencedRelation: "currencies";
+            referencedColumns: ["code"];
+          },
+          {
+            foreignKeyName: "order_charges_order_id_fkey";
+            columns: ["order_id"];
+            isOneToOne: false;
+            referencedRelation: "order_cost_summary";
+            referencedColumns: ["order_id"];
+          },
+          {
+            foreignKeyName: "order_charges_order_id_fkey";
+            columns: ["order_id"];
+            isOneToOne: false;
+            referencedRelation: "order_totals";
+            referencedColumns: ["order_id"];
+          },
+          {
+            foreignKeyName: "order_charges_order_id_fkey";
+            columns: ["order_id"];
+            isOneToOne: false;
+            referencedRelation: "orders";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       order_fulfillments: {
         Row: {
           created_at: string;
@@ -3635,6 +3729,7 @@ export type Database = {
           due_date: string | null;
           fair_id: string | null;
           id: string;
+          idempotency_key: string | null;
           notes: string | null;
           number: string;
           payment_terms: string | null;
@@ -3665,6 +3760,7 @@ export type Database = {
           due_date?: string | null;
           fair_id?: string | null;
           id?: string;
+          idempotency_key?: string | null;
           notes?: string | null;
           number?: string;
           payment_terms?: string | null;
@@ -3693,6 +3789,7 @@ export type Database = {
           due_date?: string | null;
           fair_id?: string | null;
           id?: string;
+          idempotency_key?: string | null;
           notes?: string | null;
           number?: string;
           payment_terms?: string | null;
@@ -4096,6 +4193,33 @@ export type Database = {
           },
         ];
       };
+      payment_reconcile_checks: {
+        Row: {
+          checked_at: string;
+          checks: number;
+          session_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          checked_at?: string;
+          checks?: number;
+          session_id: string;
+        };
+        Update: {
+          checked_at?: string;
+          checks?: number;
+          session_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "payment_reconcile_checks_session_id_fkey";
+            columns: ["session_id"];
+            isOneToOne: true;
+            referencedRelation: "payment_sessions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       payment_refunds: {
         Row: {
           amount_cents: number;
@@ -4246,6 +4370,13 @@ export type Database = {
           version?: number;
         };
         Relationships: [
+          {
+            foreignKeyName: "payment_sessions_checkout_fkey";
+            columns: ["checkout_id"];
+            isOneToOne: false;
+            referencedRelation: "shop_checkouts";
+            referencedColumns: ["id"];
+          },
           {
             foreignKeyName: "payment_sessions_currency_fkey";
             columns: ["currency"];
@@ -5852,6 +5983,25 @@ export type Database = {
           },
         ];
       };
+      rate_limit_hits: {
+        Row: {
+          count: number;
+          key: string;
+          window_start: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          count?: number;
+          key: string;
+          window_start: string;
+        };
+        Update: {
+          count?: number;
+          key?: string;
+          window_start?: string;
+        };
+        Relationships: [];
+      };
       receivable_adjustments: {
         Row: {
           created_at: string;
@@ -6348,6 +6498,7 @@ export type Database = {
           channel_ref: string | null;
           created_at: string;
           created_by: string | null;
+          currency: string;
           customer_id: string | null;
           discount_cents: number;
           fair_id: string | null;
@@ -6360,6 +6511,7 @@ export type Database = {
           sale_date: string;
           shipping_cents: number;
           status: string;
+          tax_cents: number;
           subtotal_cents: number;
           total_cents: number;
           void_reason: string | null;
@@ -6373,6 +6525,7 @@ export type Database = {
           channel_ref?: string | null;
           created_at?: string;
           created_by?: string | null;
+          currency?: string;
           customer_id?: string | null;
           discount_cents?: number;
           fair_id?: string | null;
@@ -6385,6 +6538,7 @@ export type Database = {
           sale_date?: string;
           shipping_cents?: number;
           status?: string;
+          tax_cents?: number;
           subtotal_cents?: number;
           total_cents?: number;
           void_reason?: string | null;
@@ -6397,6 +6551,7 @@ export type Database = {
           channel_ref?: string | null;
           created_at?: string;
           created_by?: string | null;
+          currency?: string;
           customer_id?: string | null;
           discount_cents?: number;
           fair_id?: string | null;
@@ -6409,6 +6564,7 @@ export type Database = {
           sale_date?: string;
           shipping_cents?: number;
           status?: string;
+          tax_cents?: number;
           subtotal_cents?: number;
           total_cents?: number;
           void_reason?: string | null;
@@ -6508,6 +6664,292 @@ export type Database = {
           key?: string;
           name?: string;
           sort_order?: number;
+        };
+        Relationships: [];
+      };
+      shop_cart_items: {
+        Row: {
+          added_price_cents: number;
+          added_price_revision: number;
+          cart_id: string;
+          created_at: string;
+          quantity: number;
+          updated_at: string;
+          variant_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          added_price_cents: number;
+          added_price_revision: number;
+          cart_id: string;
+          created_at?: string;
+          quantity: number;
+          updated_at?: string;
+          variant_id: string;
+        };
+        Update: {
+          added_price_cents?: number;
+          added_price_revision?: number;
+          cart_id?: string;
+          created_at?: string;
+          quantity?: number;
+          updated_at?: string;
+          variant_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "shop_cart_items_cart_id_fkey";
+            columns: ["cart_id"];
+            isOneToOne: false;
+            referencedRelation: "shop_carts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "shop_cart_items_variant_id_fkey";
+            columns: ["variant_id"];
+            isOneToOne: false;
+            referencedRelation: "product_variants";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      shop_carts: {
+        Row: {
+          country_code: string;
+          created_at: string;
+          expires_at: string;
+          id: string;
+          last_seen_at: string;
+          market_id: string;
+          region: string | null;
+          revision: number;
+          token_hash: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          country_code: string;
+          created_at?: string;
+          expires_at: string;
+          id?: string;
+          last_seen_at?: string;
+          market_id: string;
+          region?: string | null;
+          revision?: number;
+          token_hash: string;
+        };
+        Update: {
+          country_code?: string;
+          created_at?: string;
+          expires_at?: string;
+          id?: string;
+          last_seen_at?: string;
+          market_id?: string;
+          region?: string | null;
+          revision?: number;
+          token_hash?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "shop_carts_market_id_fkey";
+            columns: ["market_id"];
+            isOneToOne: false;
+            referencedRelation: "markets";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      shop_checkouts: {
+        Row: {
+          cart_id: string | null;
+          client_ip_hash: string | null;
+          created_at: string;
+          currency: string;
+          customer_email: string;
+          customer_name: string;
+          customer_phone: string | null;
+          duty_estimate_cents: number | null;
+          eta_max_days: number | null;
+          eta_min_days: number | null;
+          expires_at: string;
+          id: string;
+          idempotency_key: string;
+          lines: Json;
+          locale: string;
+          market_id: string;
+          order_id: string | null;
+          paid_at: string | null;
+          ship_to: Json;
+          shipping_cents: number;
+          shipping_rate_id: string | null;
+          state: string;
+          subtotal_cents: number;
+          tax_cents: number;
+          tax_included: boolean;
+          terms_accepted_at: string;
+          terms_version_id: string;
+          total_cents: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          cart_id?: string | null;
+          client_ip_hash?: string | null;
+          created_at?: string;
+          currency: string;
+          customer_email: string;
+          customer_name: string;
+          customer_phone?: string | null;
+          duty_estimate_cents?: number | null;
+          eta_max_days?: number | null;
+          eta_min_days?: number | null;
+          expires_at: string;
+          id?: string;
+          idempotency_key: string;
+          lines: Json;
+          locale: string;
+          market_id: string;
+          order_id?: string | null;
+          paid_at?: string | null;
+          ship_to: Json;
+          shipping_cents: number;
+          shipping_rate_id?: string | null;
+          state?: string;
+          subtotal_cents: number;
+          tax_cents: number;
+          tax_included: boolean;
+          terms_accepted_at: string;
+          terms_version_id: string;
+          total_cents: number;
+          updated_at?: string;
+        };
+        Update: {
+          cart_id?: string | null;
+          client_ip_hash?: string | null;
+          created_at?: string;
+          currency?: string;
+          customer_email?: string;
+          customer_name?: string;
+          customer_phone?: string | null;
+          duty_estimate_cents?: number | null;
+          eta_max_days?: number | null;
+          eta_min_days?: number | null;
+          expires_at?: string;
+          id?: string;
+          idempotency_key?: string;
+          lines?: Json;
+          locale?: string;
+          market_id?: string;
+          order_id?: string | null;
+          paid_at?: string | null;
+          ship_to?: Json;
+          shipping_cents?: number;
+          shipping_rate_id?: string | null;
+          state?: string;
+          subtotal_cents?: number;
+          tax_cents?: number;
+          tax_included?: boolean;
+          terms_accepted_at?: string;
+          terms_version_id?: string;
+          total_cents?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "shop_checkouts_cart_id_fkey";
+            columns: ["cart_id"];
+            isOneToOne: false;
+            referencedRelation: "shop_carts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "shop_checkouts_currency_fkey";
+            columns: ["currency"];
+            isOneToOne: false;
+            referencedRelation: "currencies";
+            referencedColumns: ["code"];
+          },
+          {
+            foreignKeyName: "shop_checkouts_market_id_fkey";
+            columns: ["market_id"];
+            isOneToOne: false;
+            referencedRelation: "markets";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "shop_checkouts_order_id_fkey";
+            columns: ["order_id"];
+            isOneToOne: true;
+            referencedRelation: "orders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "shop_checkouts_shipping_rate_id_fkey";
+            columns: ["shipping_rate_id"];
+            isOneToOne: false;
+            referencedRelation: "market_shipping_rates";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "shop_checkouts_terms_version_id_fkey";
+            columns: ["terms_version_id"];
+            isOneToOne: false;
+            referencedRelation: "legal_document_versions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      shop_settings: {
+        Row: {
+          cart_ttl_days: number;
+          checkout_retention_active: boolean;
+          checkout_retention_days: number;
+          checkout_ttl_minutes: number;
+          max_cart_lines: number;
+          max_quantity_per_item: number;
+          pii_retention_days: number | null;
+          pod_auto_send: boolean;
+          singleton: boolean;
+          store_paused: boolean;
+          updated_at: string;
+          updated_by: string | null;
+          version: number;
+          weekly_order_cap_active: boolean;
+          weekly_order_cap_default: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          cart_ttl_days?: number;
+          checkout_retention_active?: boolean;
+          checkout_retention_days?: number;
+          checkout_ttl_minutes?: number;
+          max_cart_lines?: number;
+          max_quantity_per_item?: number;
+          pii_retention_days?: number | null;
+          pod_auto_send?: boolean;
+          singleton?: boolean;
+          store_paused?: boolean;
+          updated_at?: string;
+          updated_by?: string | null;
+          version?: number;
+          weekly_order_cap_active?: boolean;
+          weekly_order_cap_default?: number;
+        };
+        Update: {
+          cart_ttl_days?: number;
+          checkout_retention_active?: boolean;
+          checkout_retention_days?: number;
+          checkout_ttl_minutes?: number;
+          max_cart_lines?: number;
+          max_quantity_per_item?: number;
+          pii_retention_days?: number | null;
+          pod_auto_send?: boolean;
+          singleton?: boolean;
+          store_paused?: boolean;
+          updated_at?: string;
+          updated_by?: string | null;
+          version?: number;
+          weekly_order_cap_active?: boolean;
+          weekly_order_cap_default?: number;
         };
         Relationships: [];
       };
@@ -7750,6 +8192,7 @@ export type Database = {
       installment_calc: {
         Row: {
           amount_cents: number | null;
+          currency: string | null;
           due_date: string | null;
           id: string | null;
           label: string | null;
@@ -7969,6 +8412,8 @@ export type Database = {
       order_totals: {
         Row: {
           agreed_cents: number | null;
+          charges_cents: number | null;
+          currency: string | null;
           current_cents: number | null;
           order_id: string | null;
         };
@@ -8064,6 +8509,7 @@ export type Database = {
       };
       receivable_balances: {
         Row: {
+          currency: string | null;
           customer_id: string | null;
           due_cents: number | null;
           next_due_date: string | null;
@@ -8129,9 +8575,29 @@ export type Database = {
           },
         ];
       };
+      receivable_gateway_indicator: {
+        Row: {
+          indicator: string | null;
+          lost_disputes: number | null;
+          open_disputes: number | null;
+          open_exceptions: number | null;
+          open_refund_cents: number | null;
+          open_refunds: number | null;
+          receivable_id: string | null;
+          session_amount_cents: number | null;
+          session_currency: string | null;
+          session_expires_at: string | null;
+          session_id: string | null;
+          session_provider: string | null;
+          session_state: string | null;
+        };
+        ComputedFields: never;
+        Relationships: [];
+      };
       receivable_overview: {
         Row: {
           channel: string | null;
+          currency: string | null;
           customer_id: string | null;
           customer_name: string | null;
           due_cents: number | null;
@@ -8232,9 +8698,11 @@ export type Database = {
       };
       sale_totals: {
         Row: {
+          currency: string | null;
           net_cents: number | null;
           returned_cents: number | null;
           sale_id: string | null;
+          tax_cents: number | null;
           total_cents: number | null;
         };
         ComputedFields: never;
@@ -8819,10 +9287,43 @@ export type Database = {
         Returns: string;
       };
       jobs_redact: { Args: { p_id: string | null }; Returns: undefined };
+      jobs_requeue: { Args: { p_id: string | null }; Returns: undefined };
+      legal_document_publish: {
+        Args: {
+          p_hash: string | null;
+          p_kind: string | null;
+          p_label: string | null;
+          p_locale: string | null;
+          p_source_ref: string | null;
+        };
+        Returns: string;
+      };
       gateway_event_apply: {
         Args: {
           ev: Database["public"]["Tables"]["payment_gateway_events"]["Row"];
           p_livemode: boolean | null;
+        };
+        Returns: Json;
+      };
+      gateway_event_charge_refunded: {
+        Args: { ev: Database["public"]["Tables"]["payment_gateway_events"]["Row"] };
+        Returns: Json;
+      };
+      gateway_event_dispute: {
+        Args: {
+          ev: Database["public"]["Tables"]["payment_gateway_events"]["Row"];
+          p_amount: number | null;
+          p_currency: string | null;
+        };
+        Returns: Json;
+      };
+      gateway_event_ingest: {
+        Args: {
+          p_event_id: string | null;
+          p_livemode: boolean | null;
+          p_payload: Json | null;
+          p_provider: string | null;
+          p_type: string | null;
         };
         Returns: Json;
       };
@@ -8840,8 +9341,31 @@ export type Database = {
         };
         Returns: Json;
       };
+      gateway_event_payload_sanitize: {
+        Args: { p: Json | null };
+        Returns: Json;
+      };
+      gateway_event_peek_session: {
+        Args: { ev: Database["public"]["Tables"]["payment_gateway_events"]["Row"] };
+        Returns: string;
+      };
       gateway_event_process: {
         Args: { p_event: string | null; p_expected_livemode: boolean | null };
+        Returns: Json;
+      };
+      gateway_event_refund: {
+        Args: {
+          ev: Database["public"]["Tables"]["payment_gateway_events"]["Row"];
+          p_amount: number | null;
+          p_currency: string | null;
+        };
+        Returns: Json;
+      };
+      gateway_event_wait_receipt: {
+        Args: {
+          ev: Database["public"]["Tables"]["payment_gateway_events"]["Row"];
+          p_what: string | null;
+        };
         Returns: Json;
       };
       gateway_events_sweep: {
@@ -8863,6 +9387,140 @@ export type Database = {
           p_session: string | null;
         };
         Returns: string;
+      };
+      payment_actor_has_action: {
+        Args: { p_action: string | null; p_actor: string | null };
+        Returns: boolean;
+      };
+      payment_dedupe_key: { Args: { p_key: string | null }; Returns: string };
+      payment_exception_resolve: {
+        Args: { p_dedupe: string | null; p_resolution: string | null };
+        Returns: boolean;
+      };
+      payment_exception_resolve_staff: {
+        Args: { p_exception: string | null; p_resolution: string | null };
+        Returns: Json;
+      };
+      payment_exceptions_open_list: {
+        Args: { p_receivable?: string | null };
+        Returns: {
+          created_at: string;
+          customer_name: string;
+          exception_id: string;
+          kind: string;
+          order_number: string;
+          reason: string;
+          receivable_id: string;
+          sale_number: string;
+        }[];
+      };
+      payment_receivable_money_open: { Args: { p_receivable: string | null }; Returns: boolean };
+      payment_reconcile_candidates: {
+        Args: { p_limit?: number | null };
+        Returns: {
+          amount_cents: number;
+          currency: string;
+          external_id: string;
+          provider: string;
+          receivable_id: string;
+          session_id: string;
+        }[];
+      };
+      payment_reconcile_record: {
+        Args: {
+          p_amount_cents?: number | null;
+          p_currency?: string | null;
+          p_livemode_mismatch?: boolean | null;
+          p_paid: boolean | null;
+          p_payment_ref?: string | null;
+          p_session: string | null;
+        };
+        Returns: Json;
+      };
+      payment_refund_confirm: {
+        Args: {
+          p_external_id?: string | null;
+          p_refund: string | null;
+          p_state: string | null;
+        };
+        Returns: Json;
+      };
+      payment_refund_json: {
+        Args: { f: Database["public"]["Tables"]["payment_refunds"]["Row"] };
+        Returns: Json;
+      };
+      payment_refund_ledger_post: {
+        Args: {
+          p_amount: number | null;
+          p_by: string | null;
+          p_context: string | null;
+          p_event: string | null;
+          p_external_ref: string | null;
+          p_original: string | null;
+          p_reason: string | null;
+          p_refund: string | null;
+        };
+        Returns: Json;
+      };
+      payment_refund_lookup_failed: {
+        Args: { p_error: string | null; p_refund: string | null };
+        Returns: Json;
+      };
+      payment_refund_orphans_list: {
+        Args: { p_limit: number | null; p_older_than_seconds: number | null };
+        Returns: {
+          amount_cents: number;
+          created_at: string;
+          currency: string;
+          payment_external_ref: string;
+          receivable_id: string;
+          refund_id: string;
+        }[];
+      };
+      payment_refund_request: {
+        Args: {
+          p_actor: string | null;
+          p_amount_cents: number | null;
+          p_idempotency_key: string | null;
+          p_original_payment: string | null;
+          p_reason: string | null;
+          p_receivable: string | null;
+        };
+        Returns: Json;
+      };
+      payment_refund_settle: {
+        Args: {
+          p_event: string | null;
+          p_external_id: string | null;
+          p_refund: string | null;
+          p_state: string | null;
+        };
+        Returns: Json;
+      };
+      payment_refundable_list: {
+        Args: { p_receivable: string | null };
+        Returns: {
+          amount_cents: number;
+          blocked: string;
+          currency: string;
+          method: string;
+          open_cents: number;
+          payment_id: string;
+          refundable_cents: number;
+          refunded_cents: number;
+        }[];
+      };
+      payment_refunds_list: {
+        Args: { p_receivable: string | null };
+        Returns: {
+          amount_cents: number;
+          created_at: string;
+          currency: string;
+          original_payment_id: string;
+          reason: string;
+          refund_id: string;
+          state: string;
+        }[];
       };
       payment_session_attach: {
         Args: {
@@ -8886,6 +9544,10 @@ export type Database = {
         };
         Returns: Json;
       };
+      payment_session_expire_stale: {
+        Args: { p_grace?: string | null; p_limit?: number | null };
+        Returns: Json;
+      };
       payment_session_json: {
         Args: { s: Database["public"]["Tables"]["payment_sessions"]["Row"] };
         Returns: Json;
@@ -8893,6 +9555,10 @@ export type Database = {
       payment_session_lock: {
         Args: { p_session: string | null };
         Returns: Database["public"]["Tables"]["payment_sessions"]["Row"];
+      };
+      payment_sessions_expire_due: {
+        Args: { p_grace?: string | null; p_limit?: number | null };
+        Returns: Json;
       };
       payments_method_detail_sanitize: { Args: { d: Json | null }; Returns: Json };
       payments_record_gateway: {
@@ -9697,6 +10363,11 @@ export type Database = {
       purchase_to_expense: { Args: { p_purchase: string | null }; Returns: string };
       purge_expired_virtual_folders: { Args: Record<PropertyKey, never>; Returns: undefined };
       purge_order_files: { Args: { p_order: string | null }; Returns: undefined };
+      rate_limit_hit: {
+        Args: { p_key: string | null; p_limit: number | null; p_window: string | null };
+        Returns: Json;
+      };
+      rate_limit_purge: { Args: { p_older_than: string | null }; Returns: number };
       receivable_create: {
         Args: {
           p_base: number | null;
@@ -10319,6 +10990,77 @@ export type Database = {
         Args: { p_option_ids: string[] | null; p_variant: string | null };
         Returns: undefined;
       };
+      shop_cart_add: {
+        Args: {
+          p_market: string | null;
+          p_quantity: number | null;
+          p_token_hash: string | null;
+          p_variant: string | null;
+        };
+        Returns: Json;
+      };
+      shop_cart_clear: { Args: { p_token_hash: string | null }; Returns: Json };
+      shop_cart_create: {
+        Args: { p_market: string | null; p_token_hash: string | null };
+        Returns: Json;
+      };
+      shop_cart_get: { Args: { p_token_hash: string | null }; Returns: Json };
+      shop_cart_remove: {
+        Args: { p_token_hash: string | null; p_variant: string | null };
+        Returns: Json;
+      };
+      shop_cart_set_quantity: {
+        Args: { p_quantity: number | null; p_token_hash: string | null; p_variant: string | null };
+        Returns: Json;
+      };
+      shop_carts_purge_expired: { Args: { p_limit: number | null }; Returns: number };
+      shop_catalog: {
+        Args: {
+          p_limit: number | null;
+          p_market: string | null;
+          p_offset: number | null;
+          p_search: string | null;
+        };
+        Returns: Json;
+      };
+      shop_checkout_attach: {
+        Args: {
+          p_checkout: string | null;
+          p_external_id?: string | null;
+          p_failed?: boolean | null;
+        };
+        Returns: Json;
+      };
+      shop_checkout_begin: {
+        Args: {
+          p_customer: Json | null;
+          p_idem: string | null;
+          p_ip_hash?: string | null;
+          p_ship_to: Json | null;
+          p_terms_accepted: boolean | null;
+          p_terms_version: string | null;
+          p_token_hash: string | null;
+        };
+        Returns: Json;
+      };
+      shop_markets_public: { Args: Record<PropertyKey, never>; Returns: Json };
+      shop_order_create: {
+        Args: {
+          p_address: Json | null;
+          p_charges: Json | null;
+          p_currency: string | null;
+          p_customer: string | null;
+          p_due: string | null;
+          p_idem: string | null;
+          p_items: Json | null;
+          p_notes?: string | null;
+        };
+        Returns: string;
+      };
+      shop_product: {
+        Args: { p_market: string | null; p_product: string | null };
+        Returns: Json;
+      };
       shop_quote: {
         Args: {
           p_country: string | null;
@@ -10336,6 +11078,10 @@ export type Database = {
           p_region: string | null;
         };
         Returns: Json;
+      };
+      shop_settings_set: {
+        Args: { p_patch: Json | null; p_version: number | null };
+        Returns: undefined;
       };
       site_active_languages: { Args: Record<PropertyKey, never>; Returns: string[] };
       site_add_block: {

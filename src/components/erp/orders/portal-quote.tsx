@@ -25,6 +25,7 @@ import {
   type QuoteDecision,
 } from "@/lib/erp/orders/quote-types";
 import { portalDeliveryLabels } from "@/lib/erp/orders/portal-types";
+import { chargeKindLabels } from "@/lib/erp/orders/types";
 import { DetailRow } from "@/components/shared/admin/detail-row";
 import { QueryKey } from "@/lib/shared/query-keys";
 
@@ -153,19 +154,35 @@ function QuoteSummary({ quote }: { quote: PortalQuote }) {
               {line.quantity}× {line.name} · {line.description}
               {line.discountCents > 0 ? (
                 <span className="block text-xs text-muted-foreground">
-                  Desconto de {formatMoney(line.discountCents)}
+                  Desconto de {formatMoney(line.discountCents, snapshot.currency)}
                 </span>
               ) : null}
             </span>
-            <span className="text-foreground">{formatMoney(line.totalCents)}</span>
+            <span className="text-foreground">
+              {formatMoney(line.totalCents, snapshot.currency)}
+            </span>
           </li>
         ))}
       </ul>
 
       <dl className="space-y-1">
-        <DetailRow label="Total" value={formatMoney(snapshot.totalCents)} emphasis="strong" />
+        {(snapshot.charges ?? []).map((charge) => (
+          <DetailRow
+            key={charge.kind}
+            label={chargeKindLabels[charge.kind]}
+            value={formatMoney(charge.amountCents, snapshot.currency)}
+          />
+        ))}
+        <DetailRow
+          label="Total"
+          value={formatMoney(snapshot.totalCents, snapshot.currency)}
+          emphasis="strong"
+        />
         {snapshot.depositCents > 0 ? (
-          <DetailRow label="Sinal combinado" value={formatMoney(snapshot.depositCents)} />
+          <DetailRow
+            label="Sinal combinado"
+            value={formatMoney(snapshot.depositCents, snapshot.currency)}
+          />
         ) : null}
         <DetailRow
           label="Prazo"
@@ -285,7 +302,7 @@ function DecisionForm({
         <DialogTitle>{accepting ? "Aceitar o orçamento" : "Pedir ajustes"}</DialogTitle>
         <DialogDescription>
           {accepting
-            ? `Você aceita a versão ${quote.version}, no valor de ${formatMoney(quote.snapshot.totalCents)}. A equipe confirma o pedido e combina o sinal com você.`
+            ? `Você aceita a versão ${quote.version}, no valor de ${formatMoney(quote.snapshot.totalCents, quote.snapshot.currency)}. A equipe confirma o pedido e combina o sinal com você.`
             : "Conte o que você gostaria de mudar. A mensagem vai para a conversa e a equipe responde por lá."}
         </DialogDescription>
       </DialogHeader>

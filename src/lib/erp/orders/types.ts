@@ -61,12 +61,31 @@ export const deliveryMethodLabels: Record<DeliveryMethod, string> = {
 export const PaymentTerms = {
   OnDelivery: "on_delivery",
   Deferred: "deferred",
+  Prepaid: "prepaid",
 } as const;
 export type PaymentTerms = ValueOf<typeof PaymentTerms>;
 export const paymentTermsLabels: Record<PaymentTerms, string> = {
   [PaymentTerms.OnDelivery]: "Pagamento na entrega",
   [PaymentTerms.Deferred]: "A prazo (acordado)",
+  [PaymentTerms.Prepaid]: "Pago antecipadamente",
 };
+export const staffPaymentTermsLabels = {
+  [PaymentTerms.OnDelivery]: paymentTermsLabels[PaymentTerms.OnDelivery],
+  [PaymentTerms.Deferred]: paymentTermsLabels[PaymentTerms.Deferred],
+};
+
+export const ChargeKind = {
+  Shipping: "shipping",
+  Tax: "tax",
+  Duty: "duty",
+} as const;
+export type ChargeKind = ValueOf<typeof ChargeKind>;
+export const chargeKindLabels: Record<ChargeKind, string> = {
+  [ChargeKind.Shipping]: "Frete",
+  [ChargeKind.Tax]: "Imposto",
+  [ChargeKind.Duty]: "Taxa",
+};
+export type OrderChargeLine = { kind: ChargeKind; amountCents: number };
 
 export const Stage = {
   Pending: "pending",

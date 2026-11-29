@@ -116,6 +116,8 @@ const messages: Record<string, string> = {
   payment_exceeds_balance: "O valor ultrapassa o que falta receber ou pagar.",
   verification_required: "Confirme que verificou a recepção do valor (exceto dinheiro).",
   date_in_future: "A data não pode ser futura.",
+  refund_exceeds_after_adjustment:
+    "O aumento do valor devido deixaria um reembolso em aberto acima do que há para devolver. Conclua ou cancele o reembolso antes.",
   refund_exceeds: "O reembolso ultrapassa o valor por devolver ou o que o recebimento permite.",
   refund_original_invalid: "O recebimento escolhido não é válido para este reembolso.",
   payment_not_found: "Movimento não encontrado.",
@@ -353,6 +355,15 @@ const messages: Record<string, string> = {
     "Só a moeda base é aceita enquanto a liberação de várias moedas não for feita.",
   currency_mismatch: "A moeda do pagamento, do recebível e do pedido precisa ser a mesma.",
   currency_immutable: "A moeda de um registro de dinheiro não pode ser alterada.",
+  currency_not_base: "Vendas de feira e do PDV, e pedidos de feira, só aceitam a moeda base.",
+  terms_invalid: "Pagamento antecipado só vale para pedidos da loja.",
+  order_charge_invalid: "A cobrança do pedido (frete, imposto ou taxa) não é válida.",
+  order_charge_duplicate: "O pedido já tem uma cobrança deste tipo.",
+  order_charge_amount_invalid:
+    "O valor da cobrança do pedido precisa ser um número inteiro de centavos.",
+  order_charges_immutable: "As cobranças de um pedido não podem ser alteradas nem apagadas.",
+  shop_order_invalid: "Os dados do pedido da loja não são válidos.",
+
   payments_origin_check: "Pagamento por gateway exige fornecedor e referência; manual não os tem.",
   payments_provider_ref_uniq: "Já existe um pagamento com esta referência do fornecedor.",
   payments_source_check: "A origem do pagamento precisa ser manual ou gateway.",
@@ -367,6 +378,7 @@ const messages: Record<string, string> = {
   payment_method_not_found: "Método de pagamento não encontrado.",
   payment_method_not_allowed: "Este método de pagamento não é permitido neste país ou moeda.",
   quote_input_invalid: "Carrinho inválido: confira os itens e as quantidades.",
+  catalog_input_invalid: "Busca inválida: confira o texto e a página pedida.",
   destination_not_served: "A loja ainda não envia para o seu país.",
   cart_empty: "O carrinho está vazio.",
   cart_quantity_invalid: "Indique uma quantidade inteira maior que zero.",
@@ -412,6 +424,59 @@ const messages: Record<string, string> = {
   payment_session_idempotency_conflict:
     "Esta chave já foi usada em outra sessão de pagamento, com dados diferentes.",
   gateway_event_not_found: "Evento do gateway de pagamento não encontrado.",
+  payment_session_blocked_exception:
+    "Há uma exceção de pagamento em aberto neste recebível. Resolva-a antes de gerar outro link de pagamento.",
+  payment_session_not_attached: "A sessão de pagamento ainda não foi vinculada ao gateway.",
+  payment_refund_not_found: "Reembolso do gateway não encontrado.",
+  payment_refund_idempotency_conflict:
+    "Esta chave já foi usada em outro reembolso, com dados diferentes.",
+  payment_manual_blocked_exception:
+    "Há uma exceção de pagamento em aberto neste recebível. Resolva-a antes de lançar um pagamento manual.",
+  receivable_money_exception_open:
+    "Há uma exceção de pagamento em aberto neste recebível. Resolva-a antes de reembolsar, estornar ou aumentar o valor devido.",
+  payment_exception_not_found: "Exceção de pagamento não encontrada.",
+  refund_gateway_unavailable:
+    "O gateway de pagamento não está configurado. O reembolso não foi enviado.",
+  refund_gateway_rejected:
+    "O gateway recusou o reembolso. Confira o valor e o pagamento e tente de novo.",
+  refund_outcome_unknown:
+    "O gateway não respondeu a tempo. O reembolso ficou em verificação: não repita, o sistema confere sozinho.",
+  refund_payment_unlinked:
+    "Este recebimento não tem referência no gateway. O reembolso não foi enviado.",
+  payments_effect_sign_check:
+    "O efeito do movimento precisa ter o sinal do tipo: recebimento soma, reembolso subtrai.",
+  shop_record_immutable: "Este registro da loja não pode ser alterado nem apagado.",
+  store_paused: "A loja está em pausa. Tente novamente mais tarde.",
+  cart_not_found: "Carrinho não encontrado.",
+  cart_item_not_found: "Este item não está no carrinho.",
+  cart_purge_invalid: "O limite da limpeza de carrinhos não é válido.",
+  cart_immutable: "A identificação do carrinho não pode ser alterada.",
+  cart_market_mismatch: "O país do carrinho não corresponde ao mercado.",
+  cart_too_many_lines: "O carrinho atingiu o máximo de itens diferentes.",
+  checkout_record_invalid: "Os dados do checkout não são válidos.",
+  checkout_lines_invalid: "As linhas do checkout não são válidas ou não somam o subtotal.",
+  checkout_immutable:
+    "O checkout não pode ser alterado: só o estado, a data de pagamento e o pedido mudam.",
+  checkout_state_transition_invalid: "Esta mudança de estado do checkout não é permitida.",
+  checkout_session_missing:
+    "O checkout só aguarda pagamento com uma sessão de pagamento ativa, com o mesmo valor e moeda.",
+  payment_session_checkout_mismatch:
+    "A sessão de pagamento precisa ter o total e a moeda do checkout.",
+  legal_version_invalid: "A versão do documento legal não é válida.",
+  legal_version_duplicate: "Já existe uma versão com este rótulo para este documento e idioma.",
+  legal_document_versions_label_uniq:
+    "Já existe uma versão com este rótulo para este documento e idioma.",
+  shop_checkouts_idempotency_uniq: "Já existe um checkout com esta chave.",
+  shop_checkouts_order_uniq: "Este pedido já está ligado a outro checkout.",
+  shop_carts_token_hash_uniq: "Já existe um carrinho com esta identificação.",
+  rate_limit_invalid: "Os parâmetros do limite de tentativas não são válidos.",
+  terms_not_accepted: "Para continuar, aceite os termos de compra.",
+  checkout_ship_to_invalid: "Confira o endereço de entrega: faltam dados ou há campos inválidos.",
+  checkout_customer_invalid: "Confira o nome e o e-mail informados.",
+  checkout_blocked: "Indisponível no momento. Tente novamente mais tarde.",
+  checkout_expired: "Esta tentativa de pagamento expirou. Volte ao carrinho e comece de novo.",
+  checkout_idempotency_conflict: "Esta tentativa pertence a outro carrinho. Comece de novo.",
+  checkout_not_found: "Checkout não encontrado.",
   "violates RESTRICT setting of foreign key": "Não é possível excluir: o registro está em uso.",
 };
 
