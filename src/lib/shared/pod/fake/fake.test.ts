@@ -56,3 +56,48 @@ describe("fake pod provider", () => {
     expect(error).toMatchObject({ code, retryable });
   });
 });
+
+describe("fake pod provider orders", () => {
+  const orderInput = {
+    referenceId: "MP-1-R2",
+    customerReferenceId: "c1",
+    currency: "EUR",
+    shipmentMethodUid: "fake-standard",
+    recipient: {
+      name: "Ana",
+      email: "a@example.com",
+      country: "PT",
+      postalCode: "1000-001",
+      city: "Lisboa",
+      addressLine1: "Rua A",
+    },
+    items: [
+      {
+        itemReferenceId: "MP-1-R2-1",
+        productUid: "fake-frame-30x40",
+        quantity: 1,
+        files: [{ type: "default", url: "https://files.example.com/a.pdf" }],
+      },
+    ],
+  };
+
+  it("creates once per reference and cancels", async () => {
+    const provider = createFakePodProvider();
+    const first = await provider.createOrder(orderInput);
+    const second = await provider.createOrder(orderInput);
+    expect(first).toEqual(second);
+    const canceled = await provider.cancelOrder(
+      first.kind === "created" ? first.order.externalId : "",
+    );
+    expect(canceled.status).toBe("canceled");
+    expect((await provider.findOrderByReference("MP-1-R2"))?.status).toBe("canceled");
+    expect(await provider.findOrderByReference("other")).toBeNull();
+  });
+
+  it("resolves a lost create response through search by reference", async () => {
+    const provider = createFakePodProvider({ failure: "create_lost_response" });
+    const result = await provider.createOrder(orderInput);
+    expect(result.kind).toBe("unknown_outcome");
+    expect((await provider.findOrderByReference("MP-1-R2"))?.referenceId).toBe("MP-1-R2");
+  });
+});

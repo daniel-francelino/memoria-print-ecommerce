@@ -8,7 +8,7 @@ import {
   EmailLocale,
   EmailTemplate,
 } from "@/lib/shared/email/types";
-import { JobDeferred } from "@/lib/shared/jobs/runner";
+import { JobDeferred, type JobContext } from "@/lib/shared/jobs/runner";
 import { ServiceRpc } from "@/lib/shared/supabase/service.server";
 
 const NOW = Date.parse("2027-01-01T12:00:00Z");
@@ -18,14 +18,18 @@ const env: Record<string, string> = { SITE_URL: "https://shop.example/" };
 
 const TOKEN_CLAIM = "claim-1";
 
-const job = (payload: Record<string, unknown> | undefined, attempts = 1, maxAttempts?: number) => ({
+const job = (
+  payload: Record<string, unknown> | undefined,
+  attempts = 1,
+  maxAttempts?: number,
+): JobContext => ({
   id: "job-1",
   kind: "email.send",
   attempts,
   signal: new AbortController().signal,
-  payload,
   claimToken: TOKEN_CLAIM,
-  maxAttempts,
+  ...(payload ? { payload } : {}),
+  ...(maxAttempts ? { maxAttempts } : {}),
 });
 
 const trackingPayload = (expiresAt = "2027-01-01T12:15:00Z") => ({

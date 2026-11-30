@@ -14,6 +14,10 @@ import {
   orderTabs,
   type OrderTab,
 } from "@/components/erp/orders/order-columns";
+import { OrderInvoiceQueue } from "@/components/erp/orders/order-invoice-queue";
+import { OrderPodCancel } from "@/components/erp/orders/order-pod-cancel";
+import { OrderPodExceptions } from "@/components/erp/orders/order-pod-exceptions";
+import { OrderPodSendQueue } from "@/components/erp/orders/order-pod-send-queue";
 import { FocusChip } from "@/components/shared/admin/focus-chip";
 import {
   OrderCancelDialog,
@@ -163,6 +167,12 @@ function OrdersPage() {
           />
         }
       />
+
+      <OrderPodSendQueue />
+      <OrderPodExceptions />
+      <OrderPodCancel />
+
+      <OrderInvoiceQueue />
 
       {focus ? (
         <FocusChip

@@ -8,6 +8,8 @@ import {
   resolveStripeSecretKey,
   resolveWebhookConfig,
 } from "@/lib/erp/payments/gateway/webhook/ingest";
+import { podProviderFor } from "@/lib/erp/pod/provider-factory.server";
+import { createPodResumeHandler, POD_RESUME_JOB_KIND } from "@/lib/erp/pod/send-sweep";
 import { createEmailHandlers } from "@/lib/shared/jobs/email-send";
 import { createNotConfiguredEmailSender } from "@/lib/shared/email/sender";
 import type { JobHandler, JobHandlers } from "@/lib/shared/jobs/runner";
@@ -109,5 +111,8 @@ export const createGatewayHandlers = (
   [GatewayJobKind.Expire]: createPaymentExpireHandler(),
   [GatewayJobKind.Reconcile]: createPaymentReconcileHandler(readEnv, createGateway),
   [GatewayJobKind.ShopPurge]: createShopPurgeHandler(),
+  [POD_RESUME_JOB_KIND]: createPodResumeHandler(async (code) =>
+    podProviderFor(code, { active: true }),
+  ),
   ...createEmailHandlers({ sender: createNotConfiguredEmailSender(), readEnv }),
 });

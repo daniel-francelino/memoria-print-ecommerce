@@ -117,6 +117,8 @@ Pedido (formulário/chat) → orçamento → aceite → [sinal ou total] → cri
 | **Envios** (`shipment…`) | Métodos de envio por país e prazos | Alimenta o cálculo de portes no checkout |
 | **Pedidos** (`order.gelatoapis.com/v4`) | Criar pedido (`orderType: "order"`) ou rascunho (`"draft"`), consultar, pesquisar, cancelar | Itens com `itemReferenceId`, `productUid`, `quantity`, `files[]` (por URL); morada, `shipmentMethodUid`, `currency`, `orderReferenceId` **[confirmar campos obrigatórios]** |
 | **Cotação** | Preço de produtos + portes + prazo para um destino antes de criar o pedido | Presente na API de pedidos **[confirmar]** |
+
+> [confirmar] L44 order calls (paths `/v4/orders`, `:search` body, `:cancel` verb, `fulfillmentStatus`/`status` values, `files[].url`, recipient first/last name split) are isolated in `gelato/endpoints.ts` and `mapping.ts`; verify the search includes canceled orders before enabling send.
 | **Webhooks** | Receber mudanças de estado e tracking | POST sobre TLS; resposta 2xx; em falha, a Gelato repete 3 vezes com 5 s de intervalo |
 
 ### 4.2 Estados do pedido (Gelato)

@@ -36,3 +36,18 @@ export const gelatoQuoteResponseSchema = z
 export type GelatoProduct = z.infer<typeof gelatoProductSchema>;
 export type GelatoShipmentMethod = z.infer<typeof shipmentMethodSchema>;
 export type GelatoQuoteResponse = z.infer<typeof gelatoQuoteResponseSchema>;
+
+export const gelatoOrderSchema = z
+  .object({
+    id: z.string().min(1),
+    orderReferenceId: z.string().min(1),
+    fulfillmentStatus: z.string().optional(),
+    status: z.string().optional(),
+  })
+  .passthrough();
+
+export const gelatoOrderSearchSchema = z
+  .object({ orders: z.array(gelatoOrderSchema) })
+  .passthrough();
+
+export type GelatoOrder = z.infer<typeof gelatoOrderSchema>;

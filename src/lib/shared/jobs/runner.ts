@@ -14,9 +14,9 @@ export type JobContext = {
   kind: string;
   attempts: number;
   signal: AbortSignal;
-  payload?: Record<string, unknown>;
+  payload?: Record<string, unknown> | undefined;
   claimToken?: string;
-  maxAttempts?: number;
+  maxAttempts?: number | undefined;
 };
 
 export class JobDeferred extends Error {

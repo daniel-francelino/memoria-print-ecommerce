@@ -446,14 +446,78 @@ const messages: Record<string, string> = {
   payments_effect_sign_check:
     "O efeito do movimento precisa ter o sinal do tipo: recebimento soma, reembolso subtrai.",
   shop_record_immutable: "Este registro da loja não pode ser alterado nem apagado.",
+  invoice_order_invalid: "Só pedidos da loja que não estão cancelados podem receber fatura.",
+  invoice_data_invalid:
+    "Os dados da fatura não são válidos. Confira o número, a data e a referência.",
+  invoice_document_invalid: "O documento precisa ser um PDF ativo anexado a este pedido.",
+  invoice_duplicate: "Já existe um documento com esta série e este número.",
+  invoice_already_registered:
+    "Este pedido já tem uma fatura ativa. Anule-a antes de registrar outra.",
+  invoice_date_invalid: "A data de emissão não pode ser futura nem anterior à criação do pedido.",
+  invoice_has_credit_notes: "Esta fatura tem notas de crédito ativas. Anule-as primeiro.",
+  attachment_in_use: "Este arquivo é o PDF de uma fatura registrada e não pode ser removido.",
+  invoice_not_found: "Fatura não encontrada.",
+  invoice_already_void: "Esta fatura já foi anulada.",
+  invoice_credit_without_invoice: "A nota de crédito exige uma fatura registrada neste pedido.",
+  pod_order_invalid: "Os dados do pedido de produção não são válidos.",
+  pod_order_immutable: "Este registro de produção não pode mais ser alterado.",
+  pod_state_invalid: "Esta mudança de estado da produção não é permitida.",
+  pod_reference_invalid: "A referência do pedido de produção não confere com o pedido.",
+  pod_item_invalid:
+    "O item não pode entrar neste pedido de produção. Confira a quantidade e o arquivo de impressão.",
+  pod_send_blocked:
+    "O pedido não pode ser enviado à produção: confirme o pagamento e a situação do pedido.",
+  pod_orders_active_uniq: "Este pedido já tem um pedido de produção ativo.",
+  pod_orders_reference_uniq: "Já existe um pedido de produção com esta referência.",
+  pod_file_unavailable: "Não foi possível gerar o link de um arquivo de impressão. Tente de novo.",
+  pod_not_found_at_provider:
+    "O fornecedor não confirmou o pedido. Confira no portal do fornecedor antes de reenviar.",
+  pod_provider_failed: "O fornecedor de impressão marcou o pedido como falho.",
+  pod_provider_canceled: "O pedido foi cancelado no fornecedor de impressão.",
+  pod_send_failed: "O envio à produção falhou. Confira o pedido antes de tentar de novo.",
+  pod_outcome_unknown: "O resultado do envio ainda não foi confirmado pelo fornecedor.",
+  pod_create_called: "O pedido foi enviado ao fornecedor e aguarda a confirmação.",
+  pod_send_actor_invalid: "Quem envia o pedido precisa de permissão para enviar à produção.",
+  pod_send_reason_required: "Informe o motivo do envio manual (de 3 a 300 caracteres).",
+  pod_recipient_invalid: "O pedido não tem um e-mail de contato para enviar à produção.",
+  pod_shipment_method_missing:
+    "Não há método de envio cotado para este destino. Atualize as cotações do fornecedor.",
+  supply_external_locked:
+    "Itens de produção externa não passam por preparo nem entrega manual: o envio é registrado no pedido de produção.",
+  pod_tracking_invalid:
+    "Informe a transportadora e o código de rastreio (o link, se houver, deve começar por https://).",
+  pod_shipment_items_invalid:
+    "As quantidades do envio não conferem com o que ainda falta enviar neste pedido.",
+  pod_exception_actor_invalid:
+    "Quem registra a ocorrência precisa de permissão para enviar à produção.",
+  pod_exception_invalid:
+    "Confira o número do pedido, o tipo e o texto (de 3 a 300 caracteres). O link de rastreio deve começar por https://.",
+  pod_exception_not_found: "Ocorrência não encontrada.",
+  pod_exception_resolved: "Esta ocorrência já foi resolvida.",
+  pod_exception_log_full:
+    "O histórico desta ocorrência chegou ao limite. Resolva e abra outra se precisar.",
+  pod_cancel_actor_invalid:
+    "Quem cancela na Gelato precisa de permissão para cancelar pedidos de produção.",
+  pod_cancel_unconfirmed: "O cancelamento precisa da confirmação da equipe.",
+  pod_cancel_invalid: "Informe o motivo do cancelamento (de 3 a 300 caracteres).",
+  pod_cancel_not_allowed:
+    "Só dá para cancelar um pedido enviado ou aceito pela Gelato. Depois que entra em produção, o cancelamento não é mais possível por aqui.",
+  pod_cancel_refund_blocked:
+    "O reembolso só pode ser pedido depois que a Gelato confirmar o cancelamento.",
+  pod_cancel_order_open:
+    "Antes do reembolso, cancele o pedido no ERP: é o cancelamento do pedido que reduz o valor devido e libera o reembolso.",
+  pod_cancel_refund_exists:
+    "Já existe um reembolso para este cancelamento. Não dá para marcar como não cancelado.",
+  pod_cancel_refund_nothing:
+    "Não há valor a reembolsar neste pedido. Confira se o pedido foi ajustado e se já não foi reembolsado.",
   store_paused: "A loja está em pausa. Tente novamente mais tarde.",
   cart_not_found: "Carrinho não encontrado.",
   cart_item_not_found: "Este item não está no carrinho.",
   tracking_purge_invalid: "O limite da limpeza de códigos de acompanhamento não é válido.",
-  waitlist_invalid: "Os dados da lista de espera n�o s�o v�lidos.",
-  waitlist_consent_required: "� preciso aceitar o aviso para entrar na lista de espera.",
-  funnel_invalid: "O evento de navega��o n�o � v�lido.",
-  waitlist_purge_invalid: "O limite da limpeza da lista de espera n�o � v�lido.",
+  waitlist_invalid: "Os dados da lista de espera não são válidos.",
+  waitlist_consent_required: "É preciso aceitar o aviso para entrar na lista de espera.",
+  funnel_invalid: "O evento de navegação não é válido.",
+  waitlist_purge_invalid: "O limite da limpeza da lista de espera não é válido.",
   cart_purge_invalid: "O limite da limpeza de carrinhos não é válido.",
   cart_immutable: "A identificação do carrinho não pode ser alterada.",
   cart_market_mismatch: "O país do carrinho não corresponde ao mercado.",

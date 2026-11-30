@@ -130,6 +130,7 @@ export const Action = {
   Shop: {
     View: "shop.view",
     Manage: "shop.manage",
+    Invoice: "shop.invoice",
   },
   Pod: {
     View: "pod.view",

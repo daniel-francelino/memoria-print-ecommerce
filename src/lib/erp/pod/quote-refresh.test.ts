@@ -137,7 +137,7 @@ describe("refreshCountryQuotes", () => {
     const sink = collector();
     const outcomes = await refreshCountryQuotes({
       provider: {
-        provider: "gelato",
+        ...createFakePodProvider(),
         getProduct: async () => ({ productUid: "x", title: null, details: null }),
         quote: async () => [
           {

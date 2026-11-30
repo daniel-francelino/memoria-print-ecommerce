@@ -1,8 +1,26 @@
+import type { ValueOf } from "@/lib/shared/enums";
+import { assertValidOrderInput } from "@/lib/shared/pod/gelato/mapping";
 import { PodError, PodErrorCode } from "@/lib/shared/pod/errors";
 import type { PodProvider } from "@/lib/shared/pod/provider";
-import type { PodProduct, PodQuote, PodQuoteInput } from "@/lib/shared/pod/types";
+import {
+  PodOrderStatus,
+  type PodCreateOrderResult,
+  type PodOrder,
+  type PodOrderInput,
+  type PodProduct,
+  type PodQuote,
+  type PodQuoteInput,
+} from "@/lib/shared/pod/types";
 
-export type FakeFailure = "client_error" | "server_error" | "malformed" | "timeout";
+export const FakeFailure = {
+  ClientError: "client_error",
+  ServerError: "server_error",
+  Malformed: "malformed",
+  Timeout: "timeout",
+  CreateLostResponse: "create_lost_response",
+} as const;
+
+export type FakeFailure = ValueOf<typeof FakeFailure>;
 
 export type FakePodOptions = {
   failure?: FakeFailure;
@@ -32,10 +50,13 @@ export function createFakePodProvider(options: FakePodOptions = {}): PodProvider
   const now = options.now ?? (() => new Date(0));
 
   function failIfConfigured() {
-    if (options.failure === "client_error") throw new PodError(PodErrorCode.InvalidRequest, 400);
-    if (options.failure === "server_error") throw new PodError(PodErrorCode.Unavailable, 503);
-    if (options.failure === "timeout") throw new PodError(PodErrorCode.Timeout);
-    if (options.failure === "malformed") throw new PodError(PodErrorCode.UnexpectedResponse, 200);
+    if (options.failure === FakeFailure.ClientError)
+      throw new PodError(PodErrorCode.InvalidRequest, 400);
+    if (options.failure === FakeFailure.ServerError)
+      throw new PodError(PodErrorCode.Unavailable, 503);
+    if (options.failure === FakeFailure.Timeout) throw new PodError(PodErrorCode.Timeout);
+    if (options.failure === FakeFailure.Malformed)
+      throw new PodError(PodErrorCode.UnexpectedResponse, 200);
   }
 
   function fixture(productUid: string): FakeProductFixture {
@@ -44,8 +65,60 @@ export function createFakePodProvider(options: FakePodOptions = {}): PodProvider
     return found;
   }
 
+  const orders = new Map<string, PodOrder>();
+
+  function storeOrder(input: PodOrderInput): PodOrder {
+    const existing = orders.get(input.referenceId);
+    if (existing) return existing;
+    const order: PodOrder = {
+      externalId: `fake-order-${orders.size + 1}`,
+      referenceId: input.referenceId,
+      status: PodOrderStatus.Created,
+      details: input,
+    };
+    orders.set(input.referenceId, order);
+    return order;
+  }
+
+  function byExternalId(externalId: string): PodOrder {
+    const found = [...orders.values()].find((order) => order.externalId === externalId);
+    if (!found) throw new PodError(PodErrorCode.NotFound, 404);
+    return found;
+  }
+
   return {
     provider: "gelato",
+    async createOrder(input: PodOrderInput): Promise<PodCreateOrderResult> {
+      if (options.failure === FakeFailure.CreateLostResponse) {
+        storeOrder(input);
+        return {
+          kind: "unknown_outcome",
+          referenceId: input.referenceId,
+          reason: PodErrorCode.Timeout,
+        };
+      }
+      failIfConfigured();
+      assertValidOrderInput(input);
+      return { kind: "created", order: storeOrder(input) };
+    },
+    async getOrder(externalId: string): Promise<PodOrder> {
+      failIfConfigured();
+      return byExternalId(externalId);
+    },
+    async findOrderByReference(referenceId: string): Promise<PodOrder | null> {
+      failIfConfigured();
+      return orders.get(referenceId) ?? null;
+    },
+    async cancelOrder(externalId: string): Promise<PodOrder> {
+      failIfConfigured();
+      const found = byExternalId(externalId);
+      if (found.status !== PodOrderStatus.Created && found.status !== PodOrderStatus.Passed) {
+        throw new PodError(PodErrorCode.InvalidRequest, 409);
+      }
+      const canceled = { ...found, status: PodOrderStatus.Canceled };
+      orders.set(found.referenceId, canceled);
+      return canceled;
+    },
     async getProduct(productUid: string): Promise<PodProduct> {
       failIfConfigured();
       const found = fixture(productUid);

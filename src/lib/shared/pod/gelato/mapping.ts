@@ -1,11 +1,13 @@
 import { PodError, PodErrorCode } from "@/lib/shared/pod/errors";
 import {
+  GELATO_ORDER_TYPE,
   GELATO_QUOTE_TTL_MS,
   GELATO_TWO_DECIMAL_CURRENCIES,
   MINOR_UNIT_EXPONENT,
 } from "@/lib/shared/pod/gelato/endpoints";
-import type { GelatoQuoteResponse } from "@/lib/shared/pod/gelato/schemas";
-import type { PodQuote, PodQuoteInput } from "@/lib/shared/pod/types";
+import type { GelatoOrder, GelatoQuoteResponse } from "@/lib/shared/pod/gelato/schemas";
+import { PodOrderStatus } from "@/lib/shared/pod/types";
+import type { PodOrder, PodOrderInput, PodQuote, PodQuoteInput } from "@/lib/shared/pod/types";
 
 export function toCents(amount: number): number {
   return Math.round(Number((amount * 10 ** MINOR_UNIT_EXPONENT).toFixed(6)));
@@ -68,4 +70,82 @@ export function mapQuoteResponse(
     }
   });
   return quotes;
+}
+
+export function splitName(name: string): { firstName: string; lastName: string } {
+  const parts = name.trim().split(/\s+/);
+  const lastName = parts.length > 1 ? (parts.pop() ?? "") : "";
+  return { firstName: parts.join(" "), lastName };
+}
+
+export function buildOrderRequest(input: PodOrderInput) {
+  return {
+    orderType: GELATO_ORDER_TYPE,
+    orderReferenceId: input.referenceId,
+    customerReferenceId: input.customerReferenceId,
+    currency: input.currency,
+    shipmentMethodUid: input.shipmentMethodUid,
+    shippingAddress: {
+      ...splitName(input.recipient.name),
+      email: input.recipient.email,
+      phone: input.recipient.phone,
+      country: input.recipient.country,
+      postCode: input.recipient.postalCode,
+      state: input.recipient.region,
+      city: input.recipient.city,
+      addressLine1: input.recipient.addressLine1,
+      addressLine2: input.recipient.addressLine2,
+    },
+    items: input.items.map((item) => ({
+      itemReferenceId: item.itemReferenceId,
+      productUid: item.productUid,
+      quantity: item.quantity,
+      files: item.files.map((file) => ({ type: file.type, url: file.url })),
+    })),
+  };
+}
+
+const ORDER_STATUSES: ReadonlySet<string> = new Set(Object.values(PodOrderStatus));
+
+export function mapOrderStatus(raw: string | undefined): PodOrderStatus {
+  const value = raw?.toLowerCase();
+  if (value && ORDER_STATUSES.has(value)) return value as PodOrderStatus;
+  return PodOrderStatus.Unknown;
+}
+
+export function mapOrder(order: GelatoOrder): PodOrder {
+  return {
+    externalId: order.id,
+    referenceId: order.orderReferenceId,
+    status: mapOrderStatus(order.fulfillmentStatus ?? order.status),
+    details: order,
+  };
+}
+
+const REFERENCE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
+
+function isHttpsUrl(value: string): boolean {
+  try {
+    return new URL(value).protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+export function assertValidOrderInput(input: PodOrderInput): string {
+  const currency = assertSupportedCurrency(input.currency);
+  const valid =
+    REFERENCE_PATTERN.test(input.referenceId) &&
+    input.shipmentMethodUid.length > 0 &&
+    input.items.length > 0 &&
+    input.items.every(
+      (item) =>
+        REFERENCE_PATTERN.test(item.itemReferenceId) &&
+        Number.isInteger(item.quantity) &&
+        item.quantity >= 1 &&
+        item.files.length > 0 &&
+        item.files.every((file) => isHttpsUrl(file.url)),
+    );
+  if (!valid) throw new PodError(PodErrorCode.InvalidRequest);
+  return currency;
 }
