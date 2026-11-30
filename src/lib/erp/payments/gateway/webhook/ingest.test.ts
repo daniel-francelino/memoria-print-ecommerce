@@ -173,6 +173,45 @@ describe("ingestStripeWebhook", () => {
     expect((await ingestStripeWebhook(malformed.deps, signed(completed()))).status).toBe(500);
   });
 
+  it("expires the sibling sessions returned by processing, best effort", async () => {
+    const { deps } = build({
+      process: () => ({
+        state: "processed",
+        expired_sessions: [
+          { session_id: ROW_UUID, external_id: "cs_sib_1" },
+          { session_id: EVENT_UUID, external_id: null },
+          { session_id: EVENT_UUID, external_id: "cs_sib_2" },
+        ],
+      }),
+    });
+    const expire = vi
+      .spyOn(deps.gateway, "expireSession")
+      .mockRejectedValueOnce(new Error("gateway down"))
+      .mockResolvedValue(undefined);
+    const result = await ingestStripeWebhook(deps, signed(completed()));
+    expect(result).toEqual({ status: 200, outcome: IngestOutcome.Processed });
+    expect(expire.mock.calls).toEqual([
+      ["cs_sib_1", "expire:cs_sib_1"],
+      ["cs_sib_2", "expire:cs_sib_2"],
+    ]);
+  });
+
+  it("does not expire anything when the event failed or answers no siblings", async () => {
+    const failed = build({
+      process: () => ({
+        state: "failed",
+        expired_sessions: [{ session_id: ROW_UUID, external_id: "cs_sib_1" }],
+      }),
+    });
+    const expireFailed = vi.spyOn(failed.deps.gateway, "expireSession");
+    await ingestStripeWebhook(failed.deps, signed(completed()));
+    expect(expireFailed).not.toHaveBeenCalled();
+    const none = build({ process: () => ({ state: "processed", expired_sessions: [] }) });
+    const expireNone = vi.spyOn(none.deps.gateway, "expireSession");
+    await ingestStripeWebhook(none.deps, signed(completed()));
+    expect(expireNone).not.toHaveBeenCalled();
+  });
+
   it("answers 2xx when processing fails after the event was stored", async () => {
     const { deps, rpc } = build({
       process: () => {

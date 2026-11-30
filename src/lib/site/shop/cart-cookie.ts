@@ -48,6 +48,25 @@ export const writeCartToken = (token: string, expiresAt: string) => {
 
 export const clearCartToken = () => deleteCookie(CART_COOKIE, { path: "/" });
 
+const VISITOR_COOKIE = IS_PROD ? "__Host-mp_visitor" : "mp_visitor";
+const VISITOR_MAX_AGE_SECONDS = 60 * 60 * 24 * 180;
+
+export const readVisitorId = (): string | null => {
+  const id = getCookie(VISITOR_COOKIE);
+  return id && TOKEN_PATTERN.test(id) ? id : null;
+};
+
+export const writeVisitorId = () =>
+  setCookie(VISITOR_COOKIE, readVisitorId() ?? newCartToken(), {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: IS_PROD,
+    path: "/",
+    maxAge: VISITOR_MAX_AGE_SECONDS,
+  });
+
+export const clearVisitorId = () => deleteCookie(VISITOR_COOKIE, { path: "/" });
+
 const ipv6Prefix = (ip: string): string => {
   const [head = "", tail = ""] = ip.split("::");
   const front = head ? head.split(":") : [];
@@ -71,7 +90,7 @@ export const isSameOrigin = (): boolean => {
   const site = getRequestHeader("sec-fetch-site");
   if (site && site !== "same-origin" && site !== "none") return false;
   const origin = getRequestHeader("origin");
-  if (!origin) return true;
+  if (!origin) return !IS_PROD || Boolean(site);
   try {
     const own = getRequestUrl({ xForwardedHost: true, xForwardedProto: true });
     return new URL(origin).origin === own.origin;

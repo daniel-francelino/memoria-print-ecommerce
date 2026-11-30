@@ -1,0 +1,209 @@
+import { logError } from "@/lib/shared/logger";
+import { PaymentErrorCode, isPaymentError } from "@/lib/shared/payments/errors";
+import type { PaymentGateway } from "@/lib/shared/payments/gateway";
+import { PaymentSessionState } from "@/lib/shared/payments/records";
+import { STRIPE_MIN_SESSION_LIFETIME_MS } from "@/lib/shared/payments/stripe/endpoints";
+import { GatewayReferenceKind, SessionStatus } from "@/lib/shared/payments/types";
+import { fail, parseOutput, type Result } from "@/lib/shared/server-utils";
+import { CheckoutState } from "@/lib/shared/shop/types";
+import {
+  ServiceRpc,
+  type ServiceRpcArgs,
+  type ServiceRpcName,
+} from "@/lib/shared/supabase/service.server";
+import {
+  CheckoutBeginStatus,
+  checkoutBeginSchema,
+  type CheckoutSnapshot,
+  type CheckoutStart,
+} from "@/lib/site/shop/checkout-types";
+
+export const CHECKOUT_UNAVAILABLE_MESSAGE = "Indisponível no momento. Tente novamente mais tarde.";
+export const CHECKOUT_CAP_MESSAGE = "Estamos com muitos pedidos esta semana. Volte em breve.";
+export const CHECKOUT_GATEWAY_MESSAGE =
+  "Não foi possível abrir o pagamento agora. O seu carrinho foi mantido: tente de novo em instantes.";
+export const CHECKOUT_LATE_MESSAGE =
+  "Esta tentativa de pagamento está perto de expirar. Volte ao carrinho e comece uma nova.";
+export const CHECKOUT_SHIPPING_LABEL = "Frete";
+
+const LOG_TAG = "shop_checkout";
+const STRIPE_CHECKOUT_HOST = "checkout.stripe.com";
+
+const USABLE_STATES: readonly CheckoutState[] = [
+  CheckoutState.Created,
+  CheckoutState.AwaitingPayment,
+];
+const SETTLED_STATES: readonly CheckoutState[] = [
+  CheckoutState.Processing,
+  CheckoutState.Paid,
+  CheckoutState.Review,
+];
+const USABLE_SESSIONS: readonly PaymentSessionState[] = [
+  PaymentSessionState.Created,
+  PaymentSessionState.Open,
+];
+
+export type CheckoutRpc = (name: ServiceRpcName, args: ServiceRpcArgs) => Promise<unknown>;
+
+export type CheckoutDeps = {
+  rpc: CheckoutRpc;
+  gateway: PaymentGateway;
+  now: () => Date;
+  successUrl: string;
+  cancelUrl: string;
+  redirectHost?: string;
+};
+
+export type CheckoutRequest = {
+  tokenHash: string;
+  revision: number;
+  idem: string;
+  ipHash: string | null;
+  input: CheckoutStart;
+};
+
+export type CheckoutOutcome = Result<{ checkoutId: string; url: string | null }>;
+
+const errorMessage = (error: unknown) =>
+  error instanceof Error ? error.message : CHECKOUT_UNAVAILABLE_MESSAGE;
+
+const unavailable = (message: string): CheckoutOutcome => ({
+  ok: false,
+  code: "unavailable",
+  message,
+});
+
+const linesCents = (snapshot: CheckoutSnapshot) =>
+  snapshot.lines.reduce((sum, line) => sum + line.unitCents * line.quantity, 0);
+
+export const isCheckoutUrl = (value: string, host: string) => {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && url.hostname === host;
+  } catch {
+    return false;
+  }
+};
+
+export const snapshotIsConsistent = (snapshot: CheckoutSnapshot) => {
+  const taxCharged = snapshot.taxIncluded ? 0 : snapshot.taxCents;
+  return (
+    taxCharged === 0 &&
+    linesCents(snapshot) === snapshot.subtotalCents &&
+    snapshot.subtotalCents + snapshot.shippingCents === snapshot.totalCents
+  );
+};
+
+const isUsable = (snapshot: CheckoutSnapshot) =>
+  USABLE_STATES.includes(snapshot.state) && USABLE_SESSIONS.includes(snapshot.sessionState);
+
+const begin = async (deps: CheckoutDeps, request: CheckoutRequest) => {
+  const { input } = request;
+  try {
+    const raw = await deps.rpc(ServiceRpc.ShopCheckoutBegin, {
+      p_token_hash: request.tokenHash,
+      p_revision: request.revision,
+      p_idem: request.idem,
+      p_ship_to: input.shipTo,
+      p_customer: input.customer,
+      p_terms_version: input.termsVersionId,
+      p_terms_accepted: input.termsAccepted,
+      p_ip_hash: request.ipHash,
+    });
+    return parseOutput(checkoutBeginSchema, raw, CHECKOUT_UNAVAILABLE_MESSAGE);
+  } catch (error) {
+    return fail({ message: errorMessage(error) }, CHECKOUT_UNAVAILABLE_MESSAGE);
+  }
+};
+
+const attach = (deps: CheckoutDeps, checkoutId: string, args: ServiceRpcArgs) =>
+  deps.rpc(ServiceRpc.ShopCheckoutAttach, { p_checkout: checkoutId, ...args });
+
+const markRejected = async (deps: CheckoutDeps, checkoutId: string) => {
+  try {
+    await attach(deps, checkoutId, { p_failed: true });
+  } catch {
+    logError(LOG_TAG, "mark_failed");
+  }
+};
+
+const isDefinitiveRejection = (error: unknown) =>
+  isPaymentError(error) &&
+  error.code !== PaymentErrorCode.IdempotencyConflict &&
+  !error.outcomeUnknown &&
+  !error.retryable;
+
+const expireStale = async (deps: CheckoutDeps, externalIds: readonly string[]) => {
+  for (const externalId of externalIds) {
+    try {
+      await deps.gateway.expireSession(externalId, `expire:${externalId}`);
+    } catch {
+      logError(LOG_TAG, "expire_stale_failed");
+    }
+  }
+};
+
+const openSession = (deps: CheckoutDeps, snapshot: CheckoutSnapshot) => {
+  const shipping = snapshot.shippingCents;
+  return deps.gateway.createCheckoutSession({
+    reference: { kind: GatewayReferenceKind.Checkout, id: snapshot.sessionId },
+    idempotencyKey: snapshot.sessionIdempotencyKey,
+    currency: snapshot.currency,
+    lines: snapshot.lines.map((line) => ({
+      name: line.name,
+      unitAmountCents: line.unitCents,
+      quantity: line.quantity,
+    })),
+    shipping: shipping > 0 ? { name: CHECKOUT_SHIPPING_LABEL, amountCents: shipping } : null,
+    customerEmail: snapshot.customerEmail,
+    allowedMethods: snapshot.allowedMethods,
+    locale: snapshot.locale,
+    expiresAt: new Date(snapshot.expiresAt),
+    successUrl: deps.successUrl,
+    cancelUrl: deps.cancelUrl,
+  });
+};
+
+export const runCheckout = async (
+  deps: CheckoutDeps,
+  request: CheckoutRequest,
+): Promise<CheckoutOutcome> => {
+  const begun = await begin(deps, request);
+  if (!begun.ok) return begun;
+  if (begun.value.status === CheckoutBeginStatus.CapReached) {
+    return unavailable(CHECKOUT_CAP_MESSAGE);
+  }
+  const snapshot = begun.value;
+  await expireStale(deps, snapshot.staleExternalIds);
+  if (SETTLED_STATES.includes(snapshot.state) && snapshotIsConsistent(snapshot)) {
+    return { ok: true, checkoutId: snapshot.checkoutId, url: null };
+  }
+  if (!isUsable(snapshot) || !snapshotIsConsistent(snapshot)) {
+    logError(LOG_TAG, "snapshot_unusable");
+    return unavailable(CHECKOUT_UNAVAILABLE_MESSAGE);
+  }
+
+  const remaining = new Date(snapshot.expiresAt).getTime() - deps.now().getTime();
+  if (remaining < STRIPE_MIN_SESSION_LIFETIME_MS) return unavailable(CHECKOUT_LATE_MESSAGE);
+
+  let session: Awaited<ReturnType<typeof openSession>>;
+  try {
+    session = await openSession(deps, snapshot);
+  } catch (error) {
+    logError(LOG_TAG, isPaymentError(error) ? error.code : "gateway_failed");
+    if (isDefinitiveRejection(error)) await markRejected(deps, snapshot.checkoutId);
+    return unavailable(CHECKOUT_GATEWAY_MESSAGE);
+  }
+  const redirectable =
+    session.status === SessionStatus.Open &&
+    isCheckoutUrl(session.url, deps.redirectHost ?? STRIPE_CHECKOUT_HOST);
+  if (!redirectable) return unavailable(CHECKOUT_GATEWAY_MESSAGE);
+
+  try {
+    await attach(deps, snapshot.checkoutId, { p_external_id: session.externalId });
+  } catch (error) {
+    logError(LOG_TAG, "attach_failed");
+    return fail({ message: errorMessage(error) }, CHECKOUT_GATEWAY_MESSAGE);
+  }
+  return { ok: true, checkoutId: snapshot.checkoutId, url: session.url };
+};

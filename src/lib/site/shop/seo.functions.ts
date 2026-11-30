@@ -1,0 +1,140 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { SITE_URL } from "@/lib/shared/contact";
+import { logError } from "@/lib/shared/logger";
+import { readProcessEnv } from "@/lib/shared/supabase/service.server";
+import { CatalogStatus, type PublicMarket, type ShopProduct } from "@/lib/site/shop/catalog-types";
+import { getShopCatalog, getShopMarkets, getShopProduct } from "@/lib/site/shop/catalog.functions";
+import {
+  buildHreflangLinks,
+  buildProductJsonLd,
+  buildShopSitemapEntries,
+  resolveBaseUrl,
+  serializeJsonLd,
+  shopUrl,
+  type ShopSeo,
+} from "@/lib/site/shop/seo";
+
+const SITE_URL_ENV = "SITE_URL";
+const IS_PROD = import.meta.env.PROD;
+const SITEMAP_PAGE_SIZE = 48;
+const SITEMAP_MAX_PRODUCTS = 480;
+const COUNTRY_PATTERN = /^[A-Z]{2}$/;
+const MAX_PAGE = 500;
+const INDEX_TITLE_PREFIX = "Prints em";
+const PRODUCT_DESCRIPTION_SUFFIX =
+  "Print autoral da Memoria Print. Escolha o formato e leve para casa.";
+
+type OwnedProduct = NonNullable<ShopProduct["product"]>;
+type Owner = { market: PublicMarket; product: OwnedProduct; currency: string };
+
+export const getSiteBase = (fallback: string = SITE_URL): string =>
+  resolveBaseUrl(readProcessEnv(SITE_URL_ENV), IS_PROD, fallback);
+
+const blank = (canonical: string, noindex: boolean): ShopSeo => ({
+  canonical,
+  alternates: [],
+  title: null,
+  description: null,
+  jsonLd: null,
+  noindex,
+});
+
+const loadOwner = async (market: PublicMarket, productId: string): Promise<Owner | null> => {
+  const result = await getShopProduct({ data: { marketId: market.id, productId } });
+  if (!result.ok) return null;
+  const { status, product, currency } = result.detail;
+  if (status !== CatalogStatus.Ok || !product || !currency) return null;
+  return { market, product, currency };
+};
+
+const productSeo = async (
+  base: string,
+  markets: PublicMarket[],
+  country: string | undefined,
+  productId: string,
+): Promise<ShopSeo> => {
+  const canonical = shopUrl(base, { productId });
+  const loaded = await Promise.all(markets.map((market) => loadOwner(market, productId)));
+  const owners = loaded.filter((owner): owner is Owner => owner !== null);
+  const chosen = country ? owners.find((owner) => owner.market.countryCode === country) : owners[0];
+  if (!chosen) return blank(canonical, true);
+  const { product, currency } = chosen;
+  const jsonLd = buildProductJsonLd({ base, currency, product });
+  return {
+    canonical,
+    alternates: buildHreflangLinks(
+      base,
+      owners.map((owner) => owner.market),
+      productId,
+    ),
+    title: product.name,
+    description: product.description || `${product.name}. ${PRODUCT_DESCRIPTION_SUFFIX}`,
+    jsonLd: jsonLd ? serializeJsonLd(jsonLd) : null,
+    noindex: false,
+  };
+};
+
+export const getShopSeo = createServerFn({ method: "GET" })
+  .validator(
+    z.object({
+      country: z.string().regex(COUNTRY_PATTERN).optional(),
+      productId: z.string().uuid().optional(),
+      page: z.number().int().min(1).max(MAX_PAGE).optional(),
+    }),
+  )
+  .handler(async ({ data }): Promise<ShopSeo> => {
+    const base = getSiteBase();
+    const own = shopUrl(base, { productId: data.productId });
+    const marketsResult = await getShopMarkets();
+    if (!marketsResult.ok) {
+      logError("shop seo: markets unavailable");
+      return blank(own, true);
+    }
+    const markets = marketsResult.markets;
+    if (data.productId) return productSeo(base, markets, data.country, data.productId);
+    const market = markets.find((item) => item.countryCode === data.country) ?? null;
+    if (data.country && !market) return blank(own, true);
+    return {
+      ...blank(shopUrl(base, { country: market?.countryCode, page: data.page }), false),
+      alternates: buildHreflangLinks(base, markets),
+      title: market ? `${INDEX_TITLE_PREFIX} ${market.name}` : null,
+    };
+  });
+
+const marketProductIds = async (marketId: string): Promise<string[]> => {
+  const ids: string[] = [];
+  let total = 0;
+  do {
+    const result = await getShopCatalog({
+      data: { marketId, limit: SITEMAP_PAGE_SIZE, offset: ids.length },
+    });
+    if (!result.ok || result.catalog.status !== CatalogStatus.Ok) return ids;
+    total = result.catalog.total;
+    const page = result.catalog.items.map((item) => item.id);
+    if (page.length === 0) break;
+    ids.push(...page);
+  } while (ids.length < total && ids.length < SITEMAP_MAX_PRODUCTS);
+  if (ids.length < total) logError("shop sitemap truncated", marketId, ids.length, total);
+  return ids;
+};
+
+export const getShopSitemapEntries = async (fallbackBase: string): Promise<string[]> => {
+  try {
+    const marketsResult = await getShopMarkets();
+    if (!marketsResult.ok) return [];
+    const markets = marketsResult.markets;
+    const lists = await Promise.all(markets.map((market) => marketProductIds(market.id)));
+    const productIdsByMarket = Object.fromEntries(
+      markets.map((market, index) => [market.id, lists[index] ?? []]),
+    );
+    return buildShopSitemapEntries({
+      base: getSiteBase(fallbackBase),
+      markets,
+      productIdsByMarket,
+    });
+  } catch (error) {
+    logError("shop sitemap failed", error);
+    return [];
+  }
+};

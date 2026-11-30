@@ -6910,6 +6910,13 @@ export type Database = {
           pod_auto_send: boolean;
           singleton: boolean;
           store_paused: boolean;
+          tracking_code_ttl_minutes: number;
+          tracking_max_failures_per_day: number;
+          tracking_max_attempts: number;
+          waitlist_retention_days: number | null;
+          funnel_retention_days: number;
+          waitlist_unconfirmed_days: number;
+          waitlist_daily_cap: number;
           updated_at: string;
           updated_by: string | null;
           version: number;
@@ -6928,6 +6935,13 @@ export type Database = {
           pod_auto_send?: boolean;
           singleton?: boolean;
           store_paused?: boolean;
+          tracking_code_ttl_minutes?: number;
+          tracking_max_failures_per_day?: number;
+          tracking_max_attempts?: number;
+          waitlist_retention_days?: number | null;
+          funnel_retention_days?: number;
+          waitlist_unconfirmed_days?: number;
+          waitlist_daily_cap?: number;
           updated_at?: string;
           updated_by?: string | null;
           version?: number;
@@ -6945,6 +6959,9 @@ export type Database = {
           pod_auto_send?: boolean;
           singleton?: boolean;
           store_paused?: boolean;
+          tracking_code_ttl_minutes?: number;
+          tracking_max_failures_per_day?: number;
+          tracking_max_attempts?: number;
           updated_at?: string;
           updated_by?: string | null;
           version?: number;
@@ -9265,6 +9282,10 @@ export type Database = {
         Args: { p_id: string | null; p_token: string | null };
         Returns: undefined;
       };
+      jobs_defer: {
+        Args: { p_id: string | null; p_seconds: number | null; p_token: string | null };
+        Returns: undefined;
+      };
       jobs_enqueue: {
         Args: {
           p_dedupe_key: string | null;
@@ -9288,6 +9309,10 @@ export type Database = {
       };
       jobs_redact: { Args: { p_id: string | null }; Returns: undefined };
       jobs_requeue: { Args: { p_id: string | null }; Returns: undefined };
+      jobs_scrub_payload: {
+        Args: { p_id: string | null; p_token: string | null };
+        Returns: undefined;
+      };
       legal_document_publish: {
         Args: {
           p_hash: string | null;
@@ -9308,6 +9333,20 @@ export type Database = {
       gateway_event_charge_refunded: {
         Args: { ev: Database["public"]["Tables"]["payment_gateway_events"]["Row"] };
         Returns: Json;
+      };
+      gateway_event_checkout: {
+        Args: {
+          ev: Database["public"]["Tables"]["payment_gateway_events"]["Row"];
+          p_amount: number | null;
+          p_currency: string | null;
+          p_kind: string | null;
+          s: Database["public"]["Tables"]["payment_sessions"]["Row"];
+        };
+        Returns: Json;
+      };
+      gateway_event_checkout_lock: {
+        Args: { ev: Database["public"]["Tables"]["payment_gateway_events"]["Row"] };
+        Returns: Database["public"]["Tables"]["payment_sessions"]["Row"];
       };
       gateway_event_dispute: {
         Args: {
@@ -9359,6 +9398,10 @@ export type Database = {
           p_amount: number | null;
           p_currency: string | null;
         };
+        Returns: Json;
+      };
+      gateway_expired_siblings: {
+        Args: { p_session: string | null; p_since: unknown };
         Returns: Json;
       };
       gateway_event_wait_receipt: {
@@ -11036,6 +11079,7 @@ export type Database = {
           p_customer: Json | null;
           p_idem: string | null;
           p_ip_hash?: string | null;
+          p_revision: number | null;
           p_ship_to: Json | null;
           p_terms_accepted: boolean | null;
           p_terms_version: string | null;
@@ -11043,6 +11087,47 @@ export type Database = {
         };
         Returns: Json;
       };
+      shop_checkout_settle: {
+        Args: { p_checkout: string | null; p_facts: Json | null; p_session: string | null };
+        Returns: Json;
+      };
+      shop_checkouts_expire_due: { Args: { p_limit: number | null }; Returns: number };
+      shop_funnel_record: {
+        Args: {
+          p_consent: boolean | null;
+          p_country: string | null;
+          p_event: string | null;
+          p_locale: string | null;
+          p_visitor_hash: string | null;
+        };
+        Returns: Json;
+      };
+      shop_waitlist_confirm: { Args: { p_token_hash: string | null }; Returns: Json };
+      shop_waitlist_forget: { Args: { p_token_hash: string | null }; Returns: Json };
+      shop_waitlist_join: {
+        Args: {
+          p_consent: boolean | null;
+          p_consent_version: string | null;
+          p_country: string | null;
+          p_email: string | null;
+          p_locale: string | null;
+          p_token?: string | null;
+          p_token_hash: string | null;
+        };
+        Returns: Json;
+      };
+      shop_waitlist_purge: { Args: { p_limit: number | null }; Returns: number };
+      shop_tracking_code_live: { Args: { p_id: string | null }; Returns: boolean };
+      shop_tracking_codes_purge: { Args: { p_limit: number | null }; Returns: number };
+      shop_tracking_request: {
+        Args: { p_email: string | null; p_order_ref: string | null };
+        Returns: Json;
+      };
+      shop_tracking_verify: {
+        Args: { p_code: string | null; p_email: string | null; p_order_ref: string | null };
+        Returns: Json;
+      };
+      shop_current_terms: { Args: { p_locales: string[] }; Returns: Json };
       shop_markets_public: { Args: Record<PropertyKey, never>; Returns: Json };
       shop_order_create: {
         Args: {

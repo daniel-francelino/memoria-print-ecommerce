@@ -15,6 +15,8 @@ import { submitCustomRequestSchema } from "@/lib/shared/content/schemas";
 import { buildRobots, buildSitemap } from "@/lib/shared/content/sitemap";
 import type { Language, PublishedSite } from "@/lib/shared/content/types";
 import { logError } from "@/lib/shared/logger";
+import { getShopSitemapEntries } from "@/lib/site/shop/seo.functions";
+import { mergeSitemapEntries } from "@/lib/site/shop/seo";
 
 type Read = { kind: "ok"; site: PublishedSite } | { kind: "none" } | { kind: "error" };
 
@@ -71,13 +73,25 @@ export const getPublicPage = createServerFn({ method: "GET" })
     return { status: "unavailable", reason: read.kind };
   });
 
-export const getPublishedSeoFiles = createServerFn({ method: "GET" }).handler(
-  async (): Promise<{ sitemap: string | null; robots: string }> => {
+export type SeoFile = { kind: "ok"; body: string } | { kind: "none" } | { kind: "error" };
+
+const CLOSED_ROBOTS = "User-agent: *\nDisallow: /\n";
+
+export const getPublishedSitemap = createServerFn({ method: "GET" }).handler(
+  async (): Promise<SeoFile> => {
     const read = await readCached();
-    if (read.kind === "ok") {
-      return { sitemap: buildSitemap(read.site), robots: buildRobots(read.site) };
-    }
-    return { sitemap: null, robots: "User-agent: *\nDisallow: /\n" };
+    if (read.kind !== "ok") return { kind: read.kind };
+    const shopEntries = await getShopSitemapEntries(read.site.settings.contacts.siteUrl);
+    return { kind: "ok", body: mergeSitemapEntries(buildSitemap(read.site), shopEntries) };
+  },
+);
+
+export const getPublishedRobots = createServerFn({ method: "GET" }).handler(
+  async (): Promise<SeoFile> => {
+    const read = await readCached();
+    if (read.kind === "ok") return { kind: "ok", body: buildRobots(read.site) };
+    if (read.kind === "none") return { kind: "ok", body: CLOSED_ROBOTS };
+    return { kind: "error" };
   },
 );
 

@@ -449,6 +449,11 @@ const messages: Record<string, string> = {
   store_paused: "A loja está em pausa. Tente novamente mais tarde.",
   cart_not_found: "Carrinho não encontrado.",
   cart_item_not_found: "Este item não está no carrinho.",
+  tracking_purge_invalid: "O limite da limpeza de códigos de acompanhamento não é válido.",
+  waitlist_invalid: "Os dados da lista de espera n�o s�o v�lidos.",
+  waitlist_consent_required: "� preciso aceitar o aviso para entrar na lista de espera.",
+  funnel_invalid: "O evento de navega��o n�o � v�lido.",
+  waitlist_purge_invalid: "O limite da limpeza da lista de espera n�o � v�lido.",
   cart_purge_invalid: "O limite da limpeza de carrinhos não é válido.",
   cart_immutable: "A identificação do carrinho não pode ser alterada.",
   cart_market_mismatch: "O país do carrinho não corresponde ao mercado.",
@@ -477,6 +482,14 @@ const messages: Record<string, string> = {
   checkout_expired: "Esta tentativa de pagamento expirou. Volte ao carrinho e comece de novo.",
   checkout_idempotency_conflict: "Esta tentativa pertence a outro carrinho. Comece de novo.",
   checkout_not_found: "Checkout não encontrado.",
+  cart_changed: "O carrinho mudou. Confira os itens e tente de novo.",
+  checkout_in_progress: "Há um pagamento em andamento para este carrinho. Aguarde a confirmação.",
+  checkout_sweep_invalid: "O limite da limpeza de checkouts não é válido.",
+  amount_mismatch: "O valor recebido não confere com o total do checkout.",
+  settle_total_mismatch: "O total do pedido não confere com o total do checkout.",
+  settle_session_unattached:
+    "A sessão de pagamento do checkout ainda não foi vinculada ao gateway.",
+  settle_facts_invalid: "Os dados do pagamento do checkout não são válidos.",
   "violates RESTRICT setting of foreign key": "Não é possível excluir: o registro está em uso.",
 };
 

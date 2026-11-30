@@ -3,7 +3,7 @@ import type { Language, PublishedPage, PublishedSite } from "./types";
 
 const MAX_IMAGES = 1000;
 
-const escapeXml = (text: string) =>
+export const escapeXml = (text: string) =>
   text
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")

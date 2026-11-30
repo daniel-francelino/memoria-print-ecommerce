@@ -18,7 +18,9 @@ export const ServiceRpc = {
   JobsClaim: "jobs_claim",
   JobsComplete: "jobs_complete",
   JobsFail: "jobs_fail",
+  JobsDefer: "jobs_defer",
   JobsEnqueue: "jobs_enqueue",
+  JobsScrubPayload: "jobs_scrub_payload",
   RateLimitHit: "rate_limit_hit",
   RateLimitPurge: "rate_limit_purge",
   ShopCartCreate: "shop_cart_create",
@@ -30,6 +32,17 @@ export const ServiceRpc = {
   ShopCartsPurgeExpired: "shop_carts_purge_expired",
   ShopCheckoutBegin: "shop_checkout_begin",
   ShopCheckoutAttach: "shop_checkout_attach",
+  ShopCheckoutSettle: "shop_checkout_settle",
+  ShopCheckoutsExpireDue: "shop_checkouts_expire_due",
+  ShopFunnelRecord: "shop_funnel_record",
+  ShopWaitlistConfirm: "shop_waitlist_confirm",
+  ShopWaitlistForget: "shop_waitlist_forget",
+  ShopWaitlistJoin: "shop_waitlist_join",
+  ShopWaitlistPurge: "shop_waitlist_purge",
+  ShopTrackingCodeLive: "shop_tracking_code_live",
+  ShopTrackingCodesPurge: "shop_tracking_codes_purge",
+  ShopTrackingRequest: "shop_tracking_request",
+  ShopTrackingVerify: "shop_tracking_verify",
 } as const;
 
 export type ServiceRpcName = (typeof ServiceRpc)[keyof typeof ServiceRpc];

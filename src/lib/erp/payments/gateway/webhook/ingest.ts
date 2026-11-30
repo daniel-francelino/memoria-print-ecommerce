@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { ValueOf } from "@/lib/shared/enums";
 import { logError } from "@/lib/shared/logger";
+import { expireSiblingSessions } from "@/lib/erp/payments/gateway/expire-siblings";
 import { PaymentError, PaymentErrorCode } from "@/lib/shared/payments/errors";
 import type { PaymentGateway } from "@/lib/shared/payments/gateway";
 import { GatewayEventState } from "@/lib/shared/payments/records";
@@ -241,6 +242,7 @@ export async function ingestStripeWebhook(
       logError(LOG_TAG, IngestOutcome.ProcessingFailed);
       return fail(IngestOutcome.ProcessingFailed, IngestStatus.Ok);
     }
+    await expireSiblingSessions(deps.gateway, outcome);
   } catch {
     logError(LOG_TAG, IngestOutcome.ProcessingFailed);
     return fail(IngestOutcome.ProcessingFailed, IngestStatus.Ok);

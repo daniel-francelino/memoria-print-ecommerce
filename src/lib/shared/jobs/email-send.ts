@@ -1,0 +1,135 @@
+import { z } from "zod";
+import {
+  renderEmail,
+  WAITLIST_CONFIRM_PATH,
+  WAITLIST_FORGET_PATH,
+  type TemplateInput,
+} from "@/lib/shared/email/templates";
+import {
+  EMAIL_JOB_KIND,
+  EMAIL_MAX_ATTEMPTS,
+  EmailNotConfiguredError,
+  EmailTemplate,
+  type EmailSender,
+} from "@/lib/shared/email/types";
+import {
+  JobDeferred,
+  type JobContext,
+  type JobHandler,
+  type JobRpc,
+} from "@/lib/shared/jobs/runner";
+import { ServiceRpc } from "@/lib/shared/supabase/service.server";
+
+export const SITE_URL_ENV = "SITE_URL";
+export const SITE_URL_MISSING = "site_url_missing";
+
+const recipient = {
+  to: z.string().max(254).email(),
+  locale: z.string().min(2).max(10),
+};
+const orderNumber = z.string().min(1).max(40);
+
+export const emailPayloadSchema = z.discriminatedUnion("template", [
+  z.object({
+    template: z.literal(EmailTemplate.OrderConfirmation),
+    ...recipient,
+    orderNumber,
+    totalCents: z.number().int().nonnegative(),
+    currency: z.string().length(3),
+  }),
+  z.object({
+    template: z.literal(EmailTemplate.TrackingCode),
+    ...recipient,
+    orderNumber,
+    codeId: z.string().uuid(),
+    code: z.string().regex(/^[0-9]{6}$/),
+    expiresAt: z.string().datetime({ offset: true }),
+    ttlMinutes: z.number().int().positive(),
+  }),
+  z.object({
+    template: z.literal(EmailTemplate.WaitlistConfirmation),
+    ...recipient,
+    token: z.string().regex(/^[A-Za-z0-9_-]{16,128}$/),
+  }),
+  z.object({
+    template: z.literal(EmailTemplate.ShippingNotice),
+    ...recipient,
+    orderNumber,
+    trackingUrl: z
+      .string()
+      .url()
+      .refine((value) => value.startsWith("https://"))
+      .nullable()
+      .default(null),
+  }),
+]);
+export type EmailPayload = z.infer<typeof emailPayloadSchema>;
+
+export type EmailHandlerDeps = {
+  sender: EmailSender;
+  readEnv: (name: string) => string | undefined;
+  now?: () => number;
+};
+
+const siteUrlOf = (readEnv: EmailHandlerDeps["readEnv"]) => {
+  const raw = readEnv(SITE_URL_ENV)?.trim().replace(/\/+$/, "");
+  if (!raw) throw new Error(SITE_URL_MISSING);
+  return raw;
+};
+
+const inputOf = (payload: EmailPayload, readEnv: EmailHandlerDeps["readEnv"]): TemplateInput => {
+  switch (payload.template) {
+    case EmailTemplate.OrderConfirmation:
+      return payload;
+    case EmailTemplate.TrackingCode:
+      return { ...payload, minutes: payload.ttlMinutes };
+    case EmailTemplate.WaitlistConfirmation: {
+      const base = siteUrlOf(readEnv);
+      const token = encodeURIComponent(payload.token);
+      return {
+        template: payload.template,
+        confirmUrl: `${base}${WAITLIST_CONFIRM_PATH}?token=${token}`,
+        forgetUrl: `${base}${WAITLIST_FORGET_PATH}?token=${token}`,
+      };
+    }
+    case EmailTemplate.ShippingNotice:
+      return payload;
+  }
+};
+
+const DEFER_SECONDS = 3600;
+
+const scrub = (rpc: JobRpc, job: JobContext) =>
+  rpc(ServiceRpc.JobsScrubPayload, { p_id: job.id, p_token: job.claimToken });
+
+const hasPayload = (job: JobContext) => Object.keys(job.payload ?? {}).length > 0;
+
+const isSendable = async (payload: EmailPayload, rpc: JobRpc, now: number) => {
+  if (payload.template !== EmailTemplate.TrackingCode) return true;
+  if (Date.parse(payload.expiresAt) <= now) return false;
+  return (await rpc(ServiceRpc.ShopTrackingCodeLive, { p_id: payload.codeId })) === true;
+};
+
+export const createEmailSendHandler =
+  ({ sender, readEnv, now = Date.now }: EmailHandlerDeps): JobHandler =>
+  async (job, rpc) => {
+    job.signal.throwIfAborted();
+    if (!hasPayload(job)) return;
+    try {
+      const payload = emailPayloadSchema.parse(job.payload);
+      if (await isSendable(payload, rpc, now())) {
+        const rendered = renderEmail(payload.locale, inputOf(payload, readEnv));
+        await sender.send({ to: payload.to, idempotencyKey: job.id, ...rendered }, job.signal);
+      }
+      await scrub(rpc, job);
+    } catch (error) {
+      if (error instanceof EmailNotConfiguredError) throw new JobDeferred(DEFER_SECONDS);
+      const last = job.attempts >= (job.maxAttempts ?? EMAIL_MAX_ATTEMPTS);
+      if (last) await scrub(rpc, job).catch(() => undefined);
+      throw error;
+    }
+  };
+
+export const createEmailHandlers = (deps: EmailHandlerDeps) => ({
+  [EMAIL_JOB_KIND]: createEmailSendHandler(deps),
+});

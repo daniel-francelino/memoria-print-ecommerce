@@ -57,6 +57,68 @@ describe("stripe event mapping", () => {
     expect(mapStripeEvent(body).kind).toBe(kind);
   });
 
+  it.each([
+    [["card"], "card", { type: "card" }],
+    [["mb_way"], "mbway", { type: "mb_way" }],
+    [["multibanco"], "transfer", { type: "multibanco" }],
+    [["customer_balance"], "transfer", { type: "customer_balance" }],
+    [["klarna"], "other", { type: "klarna" }],
+    [["card", "mb_way"], "other", undefined],
+    [[], "other", undefined],
+    [["BAD TYPE"], "other", undefined],
+  ])("maps payment_method_types %j to method %s", (types, method, methodDetail) => {
+    const event = mapStripeEvent(
+      eventBody("checkout.session.completed", { ...session, payment_method_types: types }),
+    );
+    expect(event.kind).toBe("payment.succeeded");
+    expect(event.method).toBe(method);
+    expect(event.methodDetail).toEqual(methodDetail);
+  });
+
+  it("keeps the checkout facts of a pending session without a method", () => {
+    const event = mapStripeEvent(
+      eventBody("checkout.session.completed", {
+        ...session,
+        payment_status: "unpaid",
+        payment_method_types: ["multibanco"],
+      }),
+    );
+    expect(event).toMatchObject({
+      kind: "payment.processing",
+      paymentStatus: "unpaid",
+      money: { amountCents: 5300, currency: "EUR" },
+      refs: {
+        sessionId: "cs_1",
+        paymentId: "pi_1",
+        reference: { kind: "checkout", id: "9f3c-11" },
+      },
+    });
+    expect(event.method).toBeUndefined();
+  });
+
+  it("maps an async success with the payment intent given as an expanded object", () => {
+    const event = mapStripeEvent(
+      eventBody("checkout.session.async_payment_succeeded", {
+        ...session,
+        payment_intent: { id: "pi_obj" },
+        payment_method_types: ["multibanco"],
+      }),
+    );
+    expect(event).toMatchObject({
+      kind: "payment.succeeded",
+      method: "transfer",
+      refs: { paymentId: "pi_obj" },
+    });
+  });
+
+  it("maps a session without amount or payment intent and keeps it unmoneyed", () => {
+    const bare = { id: "cs_1", payment_status: "unpaid", client_reference_id: "checkout_9f3c-11" };
+    const event = mapStripeEvent(eventBody("checkout.session.expired", bare));
+    expect(event.kind).toBe("session.expired");
+    expect(event.money).toBeUndefined();
+    expect(event.refs.paymentId).toBeUndefined();
+  });
+
   it("maps payment_intent.payment_failed to a non terminal attempt failure", () => {
     const body = eventBody("payment_intent.payment_failed", {
       id: "pi_9",

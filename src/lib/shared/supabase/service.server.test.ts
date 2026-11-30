@@ -53,8 +53,10 @@ describe("service rpc allowlist", () => {
       "gateway_events_sweep",
       "jobs_claim",
       "jobs_complete",
+      "jobs_defer",
       "jobs_enqueue",
       "jobs_fail",
+      "jobs_scrub_payload",
       "payment_reconcile_candidates",
       "payment_reconcile_record",
       "payment_refund_confirm",
@@ -76,6 +78,17 @@ describe("service rpc allowlist", () => {
       "shop_carts_purge_expired",
       "shop_checkout_attach",
       "shop_checkout_begin",
+      "shop_checkout_settle",
+      "shop_checkouts_expire_due",
+      "shop_funnel_record",
+      "shop_tracking_code_live",
+      "shop_tracking_codes_purge",
+      "shop_tracking_request",
+      "shop_tracking_verify",
+      "shop_waitlist_confirm",
+      "shop_waitlist_forget",
+      "shop_waitlist_join",
+      "shop_waitlist_purge",
     ]);
   });
 

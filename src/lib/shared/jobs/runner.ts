@@ -9,7 +9,25 @@ import {
 
 export type JobRpc = (name: ServiceRpcName, args: ServiceRpcArgs) => Promise<unknown>;
 
-export type JobContext = { id: string; kind: string; attempts: number; signal: AbortSignal };
+export type JobContext = {
+  id: string;
+  kind: string;
+  attempts: number;
+  signal: AbortSignal;
+  payload?: Record<string, unknown>;
+  claimToken?: string;
+  maxAttempts?: number;
+};
+
+export class JobDeferred extends Error {
+  readonly seconds: number;
+
+  constructor(seconds: number) {
+    super("job_deferred");
+    this.name = "JobDeferred";
+    this.seconds = seconds;
+  }
+}
 
 export type JobHandler = (job: JobContext, rpc: JobRpc) => Promise<void>;
 
@@ -71,6 +89,8 @@ const claimedSchema = z.array(
     kind: z.string().min(1),
     claim_token: z.string().min(1),
     attempts: z.number().int().nonnegative(),
+    payload: z.record(z.string(), z.unknown()).optional(),
+    max_attempts: z.number().int().positive().optional(),
   }),
 );
 
@@ -128,6 +148,20 @@ async function settle(
   }
 }
 
+async function defer(
+  deps: RunnerDeps,
+  job: { id: string; token: string },
+  seconds: number,
+): Promise<JobOutcome> {
+  try {
+    await deps.rpc(ServiceRpc.JobsDefer, { p_id: job.id, p_token: job.token, p_seconds: seconds });
+    return JobOutcome.Retry;
+  } catch {
+    logError(LOG_TAG, JobOutcome.LockLost, job.id);
+    return JobOutcome.LockLost;
+  }
+}
+
 async function execute(
   deps: RunnerDeps,
   job: Omit<JobContext, "signal"> & { token: string },
@@ -142,13 +176,22 @@ async function execute(
     const controller = new AbortController();
     await withTimeout(
       handler(
-        { id: job.id, kind: job.kind, attempts: job.attempts, signal: controller.signal },
+        {
+          id: job.id,
+          kind: job.kind,
+          attempts: job.attempts,
+          signal: controller.signal,
+          payload: job.payload,
+          claimToken: job.token,
+          maxAttempts: job.maxAttempts,
+        },
         deps.rpc,
       ),
       timeoutMs,
       controller,
     );
   } catch (error) {
+    if (error instanceof JobDeferred) return defer(deps, job, error.seconds);
     const failure = failureOf(error);
     logError(LOG_TAG, failure, job.kind);
     return settle(deps, job, failure, true);
@@ -182,7 +225,14 @@ export async function runJobs(deps: RunnerDeps): Promise<RunSummary> {
     summary.claimed += 1;
     const outcome = await execute(
       deps,
-      { id: job.id, kind: job.kind, attempts: job.attempts, token: job.claim_token },
+      {
+        id: job.id,
+        kind: job.kind,
+        attempts: job.attempts,
+        token: job.claim_token,
+        payload: job.payload,
+        maxAttempts: job.max_attempts,
+      },
       Math.min(deps.config.handlerTimeoutMs, Math.max(deadline - deps.now(), 1)),
     );
     if (outcome === JobOutcome.Done) summary.done += 1;

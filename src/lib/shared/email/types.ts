@@ -1,0 +1,38 @@
+import type { ValueOf } from "@/lib/shared/enums";
+
+export const EmailTemplate = {
+  OrderConfirmation: "order_confirmation",
+  TrackingCode: "tracking_code",
+  WaitlistConfirmation: "waitlist_confirmation",
+  ShippingNotice: "shipping_notice",
+} as const;
+export type EmailTemplate = ValueOf<typeof EmailTemplate>;
+
+export const EmailLocale = {
+  PtPt: "pt-PT",
+  PtBr: "pt-BR",
+  En: "en",
+} as const;
+export type EmailLocale = ValueOf<typeof EmailLocale>;
+
+export const EMAIL_JOB_KIND = "email.send";
+export const EMAIL_MAX_ATTEMPTS = 5;
+export const EMAIL_NOT_CONFIGURED = "email_not_configured";
+
+export type EmailMessage = {
+  to: string;
+  subject: string;
+  text: string;
+  idempotencyKey: string;
+};
+
+export type EmailSender = {
+  send: (message: EmailMessage, signal?: AbortSignal) => Promise<void>;
+};
+
+export class EmailNotConfiguredError extends Error {
+  constructor() {
+    super(EMAIL_NOT_CONFIGURED);
+    this.name = "EmailNotConfiguredError";
+  }
+}

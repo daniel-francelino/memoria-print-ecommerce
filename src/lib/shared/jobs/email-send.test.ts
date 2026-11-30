@@ -1,0 +1,226 @@
+import { describe, expect, it, vi } from "vitest";
+import { createEmailSendHandler } from "@/lib/shared/jobs/email-send";
+import { createFakeEmailSender, createNotConfiguredEmailSender } from "@/lib/shared/email/sender";
+import { renderEmail, resolveEmailLocale } from "@/lib/shared/email/templates";
+import {
+  EMAIL_MAX_ATTEMPTS,
+  EMAIL_NOT_CONFIGURED,
+  EmailLocale,
+  EmailTemplate,
+} from "@/lib/shared/email/types";
+import { JobDeferred } from "@/lib/shared/jobs/runner";
+import { ServiceRpc } from "@/lib/shared/supabase/service.server";
+
+const NOW = Date.parse("2027-01-01T12:00:00Z");
+const CODE_ID = "11111111-1111-4111-8111-111111111111";
+const TOKEN = "abcdefghijklmnopqrstuvwx";
+const env: Record<string, string> = { SITE_URL: "https://shop.example/" };
+
+const TOKEN_CLAIM = "claim-1";
+
+const job = (payload: Record<string, unknown> | undefined, attempts = 1, maxAttempts?: number) => ({
+  id: "job-1",
+  kind: "email.send",
+  attempts,
+  signal: new AbortController().signal,
+  payload,
+  claimToken: TOKEN_CLAIM,
+  maxAttempts,
+});
+
+const trackingPayload = (expiresAt = "2027-01-01T12:15:00Z") => ({
+  template: EmailTemplate.TrackingCode,
+  to: "ana@example.pt",
+  locale: "pt-PT",
+  orderNumber: "OS-2027-0001",
+  codeId: CODE_ID,
+  code: "123456",
+  expiresAt,
+  ttlMinutes: 15,
+});
+
+const build = (live = true) => {
+  const sender = createFakeEmailSender();
+  const rpc = vi.fn(async (name: string) =>
+    name === ServiceRpc.ShopTrackingCodeLive ? live : undefined,
+  );
+  const handler = createEmailSendHandler({ sender, readEnv: (name) => env[name], now: () => NOW });
+  return { sender, rpc, handler };
+};
+
+describe("email.send handler", () => {
+  it("sends the tracking code in the order locale, keyed by the job id, then scrubs the payload", async () => {
+    const { sender, rpc, handler } = build();
+    await handler(job(trackingPayload()), rpc);
+    expect(sender.sent).toHaveLength(1);
+    expect(sender.sent[0]).toMatchObject({ to: "ana@example.pt", idempotencyKey: "job-1" });
+    expect(sender.sent[0]?.text).toContain("123456");
+    expect(sender.sent[0]?.subject).toContain("OS-2027-0001");
+    expect(rpc).toHaveBeenCalledWith(ServiceRpc.JobsScrubPayload, {
+      p_id: "job-1",
+      p_token: TOKEN_CLAIM,
+    });
+  });
+
+  it("voids an expired code: nothing is sent and the payload is scrubbed", async () => {
+    const { sender, rpc, handler } = build();
+    await handler(job(trackingPayload("2027-01-01T11:59:00Z")), rpc);
+    expect(sender.sent).toHaveLength(0);
+    expect(rpc).toHaveBeenCalledWith(ServiceRpc.JobsScrubPayload, {
+      p_id: "job-1",
+      p_token: TOKEN_CLAIM,
+    });
+  });
+
+  it("does nothing for a scrubbed or empty payload (already sent or voided)", async () => {
+    const { sender, rpc, handler } = build();
+    await handler(job({}), rpc);
+    await handler(job(undefined), rpc);
+    expect(sender.sent).toHaveLength(0);
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it("builds the waitlist links from SITE_URL without a double slash", async () => {
+    const { sender, rpc, handler } = build();
+    await handler(
+      job({
+        template: EmailTemplate.WaitlistConfirmation,
+        to: "a@b.co",
+        locale: "en",
+        token: TOKEN,
+      }),
+      rpc,
+    );
+    expect(sender.sent[0]?.text).toContain(
+      `https://shop.example/shop/waitlist/confirm?token=${TOKEN}`,
+    );
+    expect(sender.sent[0]?.text).toContain(
+      `https://shop.example/shop/waitlist/forget?token=${TOKEN}`,
+    );
+  });
+
+  it("fails closed without SITE_URL and keeps the payload until the last attempt", async () => {
+    const sender = createFakeEmailSender();
+    const rpc = vi.fn(async () => undefined);
+    const handler = createEmailSendHandler({ sender, readEnv: () => undefined, now: () => NOW });
+    const payload = {
+      template: EmailTemplate.WaitlistConfirmation,
+      to: "a@b.co",
+      locale: "en",
+      token: TOKEN,
+    };
+    await expect(handler(job(payload), rpc)).rejects.toThrow("site_url_missing");
+    expect(rpc).not.toHaveBeenCalled();
+    await expect(handler(job(payload, EMAIL_MAX_ATTEMPTS), rpc)).rejects.toThrow();
+    expect(rpc).toHaveBeenCalledWith(ServiceRpc.JobsScrubPayload, {
+      p_id: "job-1",
+      p_token: TOKEN_CLAIM,
+    });
+    expect(sender.sent).toHaveLength(0);
+  });
+
+  it("defers without counting an attempt while no sender is configured, even on the last attempt", async () => {
+    const rpc = vi.fn(async () => true);
+    const handler = createEmailSendHandler({
+      sender: createNotConfiguredEmailSender(),
+      readEnv: (name) => env[name],
+      now: () => NOW,
+    });
+    const error = await handler(job(trackingPayload(), EMAIL_MAX_ATTEMPTS), rpc).catch(
+      (caught: Error) => caught,
+    );
+    expect(error).toBeInstanceOf(JobDeferred);
+    expect((error as JobDeferred).seconds).toBe(3600);
+    expect((error as Error).message).not.toContain("123456");
+    expect(rpc).not.toHaveBeenCalledWith(ServiceRpc.JobsScrubPayload, expect.anything());
+    expect(EMAIL_NOT_CONFIGURED).toBe("email_not_configured");
+  });
+
+  it("skips a tracking code that was already used or voided and scrubs", async () => {
+    const { sender, rpc, handler } = build(false);
+    await handler(job(trackingPayload()), rpc);
+    expect(sender.sent).toHaveLength(0);
+    expect(rpc).toHaveBeenCalledWith(ServiceRpc.JobsScrubPayload, {
+      p_id: "job-1",
+      p_token: TOKEN_CLAIM,
+    });
+  });
+
+  it("uses the job max attempts and refuses a non-https tracking url", async () => {
+    const { sender, rpc, handler } = build();
+    sender.failNext(new Error("provider down"));
+    await expect(handler(job(trackingPayload(), 3, 3), rpc)).rejects.toThrow();
+    expect(rpc).toHaveBeenCalledWith(ServiceRpc.JobsScrubPayload, {
+      p_id: "job-1",
+      p_token: TOKEN_CLAIM,
+    });
+    const shipping = {
+      template: EmailTemplate.ShippingNotice,
+      to: "a@b.co",
+      locale: "en",
+      orderNumber: "OS-1",
+      trackingUrl: "http://t.example/1",
+    };
+    await expect(handler(job(shipping), rpc)).rejects.toThrow();
+  });
+
+  it("scrubs after the final failed attempt and rejects an invalid payload", async () => {
+    const { sender, rpc, handler } = build();
+    sender.failNext(new Error("provider down"));
+    await expect(handler(job(trackingPayload(), EMAIL_MAX_ATTEMPTS), rpc)).rejects.toThrow(
+      "provider down",
+    );
+    expect(rpc).toHaveBeenCalledWith(ServiceRpc.JobsScrubPayload, expect.anything());
+    await expect(handler(job({ template: "nope", to: "x" }), rpc)).rejects.toThrow();
+    await expect(handler(job({ ...trackingPayload(), code: "12" }), rpc)).rejects.toThrow();
+    expect(sender.sent).toHaveLength(0);
+  });
+
+  it("keeps the payload when a non-final attempt fails, so the retry can send", async () => {
+    const { sender, rpc, handler } = build();
+    sender.failNext(new Error("provider down"));
+    await expect(handler(job(trackingPayload(), 2), rpc)).rejects.toThrow();
+    expect(rpc).not.toHaveBeenCalledWith(ServiceRpc.JobsScrubPayload, expect.anything());
+    await handler(job(trackingPayload(), 3), rpc);
+    expect(sender.sent).toHaveLength(1);
+  });
+
+  it("stops on an aborted signal before touching the sender", async () => {
+    const { sender, rpc, handler } = build();
+    const controller = new AbortController();
+    controller.abort();
+    await expect(
+      handler({ ...job(trackingPayload()), signal: controller.signal }, rpc),
+    ).rejects.toBeDefined();
+    expect(sender.sent).toHaveLength(0);
+  });
+});
+
+describe("email templates", () => {
+  it("falls back to English for an unknown locale and keeps the three supported ones", () => {
+    expect(resolveEmailLocale("es")).toBe(EmailLocale.En);
+    expect(resolveEmailLocale("pt")).toBe(EmailLocale.PtPt);
+    expect(resolveEmailLocale("pt-BR")).toBe(EmailLocale.PtBr);
+    expect(resolveEmailLocale("pt-PT")).toBe(EmailLocale.PtPt);
+  });
+
+  it("renders the order confirmation with the formatted total per locale", () => {
+    const input = {
+      template: EmailTemplate.OrderConfirmation,
+      orderNumber: "OS-1",
+      totalCents: 12345,
+      currency: "EUR",
+    } as const;
+    expect(renderEmail("en", input).text).toContain("123.45");
+    expect(renderEmail("pt-PT", input).subject).toContain("OS-1");
+    expect(renderEmail("pt-BR", input).text).toContain("123,45");
+  });
+
+  it("renders the shipping notice with and without a tracking link", () => {
+    const base = { template: EmailTemplate.ShippingNotice, orderNumber: "OS-1" } as const;
+    expect(renderEmail("en", { ...base, trackingUrl: "https://t.example/1" }).text).toContain(
+      "https://t.example/1",
+    );
+    expect(renderEmail("en", { ...base, trackingUrl: null }).text).not.toContain("http");
+  });
+});

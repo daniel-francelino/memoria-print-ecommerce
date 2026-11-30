@@ -4,7 +4,11 @@ import {
   reprocessGatewayEvent,
   type ReprocessSummary,
 } from "@/lib/erp/payments/gateway/events/reprocess";
-import { resolveWebhookConfig } from "@/lib/erp/payments/gateway/webhook/ingest";
+import { expireSiblingSessions } from "@/lib/erp/payments/gateway/expire-siblings";
+import {
+  resolveStripeSecretKey,
+  resolveWebhookConfig,
+} from "@/lib/erp/payments/gateway/webhook/ingest";
 import { gatewayEventsSchema, reprocessEventSchema } from "@/lib/erp/payments/schemas";
 import {
   paymentExceptionReasonLabels,
@@ -15,6 +19,7 @@ import { Action } from "@/lib/shared/auth/actions";
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import type { GatewayEventState } from "@/lib/shared/payments/records";
 import { denied, fail, type Result } from "@/lib/shared/server-utils";
+import { createStripeGateway } from "@/lib/shared/payments/stripe/stripe-gateway";
 import { readProcessEnv, serviceRpc } from "@/lib/shared/supabase/service.server";
 
 const EVENTS_LIMIT = 100;
@@ -86,6 +91,14 @@ export const reprocessEvent = createServerFn({ method: "POST" })
         },
         rpc: (name, args) => serviceRpc(name, args),
         expectedLivemode,
+        expireSiblings: (outcome) =>
+          expireSiblingSessions(
+            createStripeGateway({
+              secretKey: resolveStripeSecretKey(readProcessEnv),
+              keepOtherLivemode: true,
+            }),
+            outcome,
+          ),
       },
       data.eventId,
     );

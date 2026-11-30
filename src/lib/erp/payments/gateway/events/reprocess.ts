@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { logError } from "@/lib/shared/logger";
 import { GatewayEventState } from "@/lib/shared/payments/records";
 import { fail, notFound, type Result } from "@/lib/shared/server-utils";
 import {
@@ -6,6 +7,9 @@ import {
   type ServiceRpcArgs,
   type ServiceRpcName,
 } from "@/lib/shared/supabase/service.server";
+
+const LOG_TAG = "reprocess_event";
+const EXPIRE_SIBLINGS_FAILED = "expire_siblings_failed";
 
 export type EventRpc = (name: ServiceRpcName, args: ServiceRpcArgs) => Promise<unknown>;
 
@@ -22,6 +26,7 @@ export type ReprocessDeps = {
   readState: (eventId: string) => Promise<GatewayEventState | null>;
   rpc: EventRpc;
   expectedLivemode: boolean;
+  expireSiblings?: (outcome: unknown) => Promise<void>;
 };
 
 export type ReprocessSummary = { state: GatewayEventState; changed: boolean };
@@ -37,12 +42,16 @@ export async function reprocessGatewayEvent(
   if (SETTLED_STATES.has(current)) return { ok: true, state: current, changed: false };
 
   try {
-    const outcome = outcomeSchema.parse(
-      await deps.rpc(ServiceRpc.GatewayEventProcess, {
-        p_event: eventId,
-        p_expected_livemode: deps.expectedLivemode,
-      }),
-    );
+    const raw = await deps.rpc(ServiceRpc.GatewayEventProcess, {
+      p_event: eventId,
+      p_expected_livemode: deps.expectedLivemode,
+    });
+    const outcome = outcomeSchema.parse(raw);
+    try {
+      await deps.expireSiblings?.(raw);
+    } catch {
+      logError(LOG_TAG, EXPIRE_SIBLINGS_FAILED);
+    }
     return { ok: true, state: outcome.state, changed: outcome.state !== current };
   } catch (error) {
     return fail(

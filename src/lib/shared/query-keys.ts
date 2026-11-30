@@ -93,6 +93,7 @@ export const QueryKey = {
   ShopMarkets: "shop-markets",
   ShopProduct: "shop-product",
   ShopQuote: "shop-quote",
+  ShopTerms: "shop-terms",
   SiteActiveLanguages: "site-active-languages",
   SiteFairs: "site-fairs",
   SiteImagePictures: "site-image-pictures",

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  JobDeferred,
   JobFailure,
   runJobs,
   type JobHandler,
@@ -65,6 +66,19 @@ describe("runJobs", () => {
     expect(calls[1]).toEqual({ name: "jobs_complete", args: { p_id: "a", p_token: "token-a" } });
     expect(summary).toMatchObject({ claimed: 1, done: 1 });
     expect(handler).toHaveBeenCalledOnce();
+  });
+
+  it("releases a deferred job with its claim token instead of failing it", async () => {
+    const { rpc, calls } = scripted({ claims: [[row("a", "ok")]] });
+    const summary = await run(rpc, {
+      ok: async (job) => {
+        expect(job.claimToken).toBe("token-a");
+        throw new JobDeferred(3600);
+      },
+    });
+    expect(calls.map((call) => call.name)).toEqual(["jobs_claim", "jobs_defer", "jobs_claim"]);
+    expect(calls[1]?.args).toEqual({ p_id: "a", p_token: "token-a", p_seconds: 3600 });
+    expect(summary).toMatchObject({ claimed: 1, retried: 1, dead: 0 });
   });
 
   it("stops at maxJobs", async () => {
