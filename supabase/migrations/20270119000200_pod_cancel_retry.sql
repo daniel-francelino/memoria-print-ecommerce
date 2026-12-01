@@ -66,7 +66,7 @@ begin
     if cardinality(public.pod_send_hard_blockers(new.order_id)) > 0 then
       raise exception 'pod_send_blocked';
     end if;
-    if new.reference_id <> o.number || case when new.attempt_no = 1 then '' else '-R' || new.attempt_no end then
+    if new.reference_id <> o.number || (case when new.attempt_no = 1 then '' else '-R' || new.attempt_no end) then
       raise exception 'pod_reference_invalid';
     end if;
     if exists (select 1 from public.pod_orders where order_id = new.order_id and attempt_no >= new.attempt_no) then

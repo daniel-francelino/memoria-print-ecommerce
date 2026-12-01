@@ -102,7 +102,7 @@ create table public.pod_shipments (
   updated_at   timestamptz not null default now(),
   created_by   uuid default auth.uid(),
   constraint pod_shipments_tracking_pair_check check ((carrier is null) = (tracking_code is null)),
-  constraint pod_shipments_state_check check (
+  constraint pod_shipments_state_shape_check check (
     (state = 'pending' and shipped_at is null and delivered_at is null)
     or (state = 'shipped' and shipped_at is not null and delivered_at is null and tracking_code is not null)
     or (state = 'delivered' and shipped_at is not null and delivered_at is not null and delivered_at >= shipped_at)
@@ -168,7 +168,7 @@ begin
     if not found then
       raise exception 'pod_order_invalid';
     end if;
-    if new.reference_id <> o.number || case when new.attempt_no = 1 then '' else '-R' || new.attempt_no end then
+    if new.reference_id <> o.number || (case when new.attempt_no = 1 then '' else '-R' || new.attempt_no end) then
       raise exception 'pod_reference_invalid';
     end if;
     if exists (select 1 from public.pod_orders where order_id = new.order_id and attempt_no >= new.attempt_no) then

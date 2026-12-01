@@ -403,7 +403,7 @@ begin
   if not found then
     raise exception 'print_file_not_found';
   end if;
-  if f.status <> case p_purpose when 'sign' then 'ready' else 'pending' end then
+  if f.status <> (case p_purpose when 'sign' then 'ready' else 'pending' end) then
     raise exception 'print_file_not_ready';
   end if;
   if p_purpose = 'sign' then
