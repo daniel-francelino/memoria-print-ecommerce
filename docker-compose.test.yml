@@ -1,0 +1,8 @@
+# Test stack: data lives in memory and is gone on `down`. Ports: gateway 54721, Postgres 54722.
+services:
+  db:
+    tmpfs:
+      - /var/lib/postgresql/data
+  storage:
+    tmpfs:
+      - /var/lib/storage

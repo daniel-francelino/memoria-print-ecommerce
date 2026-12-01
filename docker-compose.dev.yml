@@ -1,0 +1,21 @@
+# Development stack: data lives in named volumes and survives `down`, restarts and reboots.
+# Only `npm run stack:dev:reset` (down -v) erases it. Ports: gateway 54621, Postgres 54622.
+services:
+  db:
+    restart: unless-stopped
+    volumes:
+      - dev-db-data:/var/lib/postgresql/data
+  auth:
+    restart: unless-stopped
+  storage:
+    restart: unless-stopped
+    volumes:
+      - dev-storage-data:/var/lib/storage
+  rest:
+    restart: unless-stopped
+  gateway:
+    restart: unless-stopped
+
+volumes:
+  dev-db-data:
+  dev-storage-data:
