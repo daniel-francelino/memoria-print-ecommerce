@@ -27,3 +27,17 @@ describe("shipping notice", () => {
     expect(mail.text).not.toContain("http");
   });
 });
+
+describe("delivery notice", () => {
+  it("renders every locale with the order number, plain text and no sales language", () => {
+    for (const locale of Object.values(EmailLocale)) {
+      const mail = renderEmail(locale, {
+        template: EmailTemplate.DeliveryNotice,
+        orderNumber: "MP-3<b>",
+      });
+      expect(mail.subject).toContain("MP-3<b>");
+      expect(mail.text).not.toMatch(/compre|promoção|exclusivo|http/i);
+      expect(Object.keys(mail).sort()).toEqual(["subject", "text"]);
+    }
+  });
+});

@@ -361,6 +361,25 @@ describe("ingestStripeWebhook", () => {
     expect(rpc).toHaveBeenCalledTimes(2);
   });
 
+  it("stores the dispute reason and evidence deadline in the inbox payload", async () => {
+    const h = build();
+    const body = eventBody("charge.dispute.created", {
+      id: "du_1",
+      amount: 900,
+      currency: "eur",
+      status: "needs_response",
+      reason: "fraudulent",
+      evidence_details: { due_by: 1_800_000_000 },
+      charge: "ch_1",
+      payment_intent: "pi_1",
+    });
+    await ingestStripeWebhook(h.deps, signed(body));
+    expect(storedPayload(h.rpc)).toMatchObject({
+      kind: "dispute.opened",
+      dispute: { reason: "fraudulent", evidenceDueAt: "2027-01-15T08:00:00.000Z" },
+    });
+  });
+
   it("maps metadata.refund_row_id and carries status, totals and currency", async () => {
     const refund = build();
     const refundBody = eventBody("refund.updated", {

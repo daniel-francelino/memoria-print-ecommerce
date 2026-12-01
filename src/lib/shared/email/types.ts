@@ -5,6 +5,7 @@ export const EmailTemplate = {
   TrackingCode: "tracking_code",
   WaitlistConfirmation: "waitlist_confirmation",
   ShippingNotice: "shipping_notice",
+  DeliveryNotice: "delivery_notice",
 } as const;
 export type EmailTemplate = ValueOf<typeof EmailTemplate>;
 

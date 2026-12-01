@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { fail, parseOutput, type Result } from "@/lib/shared/server-utils";
 import { getSupabaseAnonClient } from "@/lib/shared/supabase/anon";
+import { clientIp } from "@/lib/site/shop/cart-cookie";
 import {
   catalogPageSchema,
   catalogRequestSchema,
@@ -11,19 +12,35 @@ import {
   type PublicMarket,
   type ShopProduct,
 } from "@/lib/site/shop/catalog-types";
+import { hashIp } from "@/lib/site/shop/ip-hash";
+import { allowed } from "@/lib/site/shop/rate-limit";
 
 const UNAVAILABLE_MESSAGE = "Indisponível no momento. Tente novamente mais tarde.";
 const CACHE_TTL_MS = 30_000;
 const CACHE_MAX_ENTRIES = 200;
 
+const TOO_MANY_MESSAGE = "Muitas tentativas. Aguarde um instante e tente de novo.";
+const MINUTE = "1 minute";
+const CATALOG_READ_PER_IP = 120;
+const UNKNOWN_IP_BUCKET = "unknown";
+
 const cache = new Map<string, { at: number; value: unknown }>();
+
+const tooMany = { ok: false, code: "unavailable", message: TOO_MANY_MESSAGE } as const;
+
+const withinLimit = async (): Promise<boolean> => {
+  const ip = clientIp();
+  const ipHash = (ip ? await hashIp(ip) : null) ?? UNKNOWN_IP_BUCKET;
+  return allowed(`catalog:read:${ipHash}`, CATALOG_READ_PER_IP, MINUTE);
+};
 
 const readThrough = async <R extends { ok: boolean }>(
   key: string,
   load: () => Promise<R>,
-): Promise<R> => {
+): Promise<R | typeof tooMany> => {
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < CACHE_TTL_MS) return hit.value as R;
+  if (!(await withinLimit())) return tooMany;
   const value = await load();
   if (!value.ok) return value;
   if (cache.size >= CACHE_MAX_ENTRIES) cache.delete(cache.keys().next().value as string);

@@ -137,6 +137,11 @@ export const Action = {
     Link: "pod.link",
     Send: "pod.send",
     Cancel: "pod.cancel",
+    Reprint: "pod.reprint",
+  },
+  Returns: {
+    View: "returns.view",
+    Decide: "returns.decide",
   },
   Users: {
     View: "users.view",
@@ -183,6 +188,7 @@ export const moduleLabels: Record<string, string> = {
   markets: "Mercados",
   shop: "Loja",
   pod: "Impressão sob demanda",
+  returns: "Devoluções",
   users: "Usuários",
   admin: "Administração",
 };

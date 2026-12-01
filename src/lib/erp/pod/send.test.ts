@@ -341,6 +341,7 @@ describe("runPodSend", () => {
       kind: PodSendOutcomeKind.Failed,
       referenceId: REFERENCE,
       errorKey: "pod_provider_auth",
+      retryable: true,
     });
     expect(h.records()[1]?.args).toMatchObject({
       p_outcome: "retry",

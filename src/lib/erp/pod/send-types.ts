@@ -47,6 +47,10 @@ export type PodSendFailureKey = ValueOf<typeof PodSendFailureKey>;
 
 export const POD_SEND_REASON_MIN = 3;
 export const POD_SEND_REASON_MAX = 300;
+export const PodResendSearch = {
+  None: "none",
+} as const;
+
 export const POD_PRINT_FILE_TYPE = "default";
 export const POD_PRINT_URL_SECONDS = 6 * 3600;
 
@@ -69,6 +73,13 @@ export const PodBlocker = {
   ArtNotApproved: "art_not_approved",
   InvoiceRequired: "invoice_required",
   AlreadySent: "already_sent",
+  RefundExists: "refund_exists",
+  DisputeLost: "dispute_lost",
+  ReturnOpen: "return_open",
+  ResendFound: "resend_found",
+  ResendSearchFailed: "resend_search_failed",
+  ResendNotAllowed: "resend_not_allowed",
+  ResendTooSoon: "resend_too_soon",
 } as const;
 export type PodBlocker = ValueOf<typeof PodBlocker>;
 
@@ -91,6 +102,19 @@ export const podBlockerLabels: Record<PodBlocker, string> = {
   [PodBlocker.ArtNotApproved]: "A arte de um item ainda não foi aprovada.",
   [PodBlocker.InvoiceRequired]: "A fatura do pedido ainda não foi registrada.",
   [PodBlocker.AlreadySent]: "Este pedido já foi enviado à produção.",
+  [PodBlocker.RefundExists]: "Há um reembolso neste pedido: não dá para reenviar à produção.",
+  [PodBlocker.DisputeLost]:
+    "Há uma disputa de pagamento perdida neste pedido: não dá para reimprimir.",
+  [PodBlocker.ReturnOpen]:
+    "Há uma devolução em andamento neste pedido: encerre-a antes de reimprimir.",
+  [PodBlocker.ResendFound]:
+    "A Gelato já tem este pedido. Não reenvie: concilie à mão no portal da Gelato e registre o que encontrar.",
+  [PodBlocker.ResendSearchFailed]:
+    "Não foi possível consultar a Gelato antes de reenviar. Nada foi enviado; tente de novo mais tarde.",
+  [PodBlocker.ResendTooSoon]:
+    "O envio falhou há pouco. Espere 15 minutos antes de reenviar: a Gelato pode demorar a mostrar o pedido.",
+  [PodBlocker.ResendNotAllowed]:
+    "Só dá para reenviar um envio que falhou e que a Gelato não conhece.",
 };
 
 const PHONE_MAX = 40;
@@ -156,5 +180,10 @@ export type PodSendOutcome =
   | { kind: typeof PodSendOutcomeKind.Sent; referenceId: string; externalId: string }
   | { kind: typeof PodSendOutcomeKind.Blocked; blockers: string[] }
   | { kind: typeof PodSendOutcomeKind.InProgress; referenceId: string }
-  | { kind: typeof PodSendOutcomeKind.Failed; referenceId: string; errorKey: string }
+  | {
+      kind: typeof PodSendOutcomeKind.Failed;
+      referenceId: string;
+      errorKey: string;
+      retryable?: boolean;
+    }
   | { kind: typeof PodSendOutcomeKind.Unconfirmed; referenceId: string };

@@ -1,3 +1,5 @@
+import { SHOP_CAP_REACHED_MESSAGE } from "@/lib/shared/markets/quote-types";
+
 const messages: Record<string, string> = {
   cannot_change_own_access: "Não pode alterar o seu próprio estado ou perfil.",
   last_admin_required: "Precisa existir pelo menos um administrador ativo.",
@@ -496,6 +498,48 @@ const messages: Record<string, string> = {
   pod_exception_resolved: "Esta ocorrência já foi resolvida.",
   pod_exception_log_full:
     "O histórico desta ocorrência chegou ao limite. Resolva e abra outra se precisar.",
+  pod_event_invalid: "O evento recebido do fornecedor de impressão não é válido.",
+  pod_event_not_found: "Evento do fornecedor de impressão não encontrado.",
+  pod_event_reason_invalid: "Informe o motivo do reprocessamento (de 3 a 300 caracteres).",
+  pod_event_terminal: "Este evento já foi concluído ou descartado e não pode ser reprocessado.",
+  pod_resend_unconfirmed: "O reenvio precisa da confirmação da equipe.",
+  pod_resend_not_allowed:
+    "Só dá para reenviar um envio que falhou e que a Gelato não conhece. Atualize a lista e confira o estado.",
+  pod_resend_search_required:
+    "Antes de reenviar, é preciso consultar a Gelato pela referência anterior. Tente de novo.",
+  pod_resend_found:
+    "A Gelato já tem este pedido. Não reenvie: confira o estado no portal da Gelato.",
+  pod_resend_blocked:
+    "O reenvio não passou nas verificações do pedido. Nada foi enviado; atualize a lista e confira.",
+  pod_reprint_unconfirmed: "A reimpressão precisa da confirmação da equipe.",
+  pod_reprint_invalid: "Escolha o motivo da reimpressão e quem paga o custo.",
+  pod_reprint_not_allowed:
+    "Só dá para reimprimir um pedido que a Gelato já entregou. Atualize a tela e confira o estado.",
+  pod_reprint_limit_reached:
+    "Este pedido já atingiu o limite de reimpressões. Um administrador pode ajustar o limite.",
+  pod_reprint_blocked:
+    "A reimpressão não passou nas verificações do pedido. Nada foi enviado; atualize a tela e confira.",
+  pod_reprint_limit_invalid: "O limite de reimpressões deve ficar entre 0 e 10.",
+  dispute_evidence_not_found: "Disputa ou pacote de evidências não encontrado.",
+  dispute_evidence_not_open:
+    "A disputa não está mais aguardando resposta. Atualize a tela e confira o estado.",
+  dispute_evidence_invalid:
+    "Os dados do pacote de evidências não são válidos (observação de 3 a 300 caracteres).",
+  dispute_evidence_limit: "Esta disputa já atingiu o limite de versões do pacote de evidências.",
+  dispute_evidence_submitted: "O pacote desta disputa já foi enviado e não pode ser refeito.",
+  dispute_evidence_stale: "Existe uma versão mais nova do pacote. Atualize a tela.",
+  dispute_evidence_decided: "Este pacote já foi decidido e não aceita outra decisão.",
+  dispute_evidence_overdue: "O prazo para enviar evidências desta disputa já venceu.",
+  dispute_evidence_not_approved: "O pacote precisa estar aprovado para esta ação.",
+  pod_exception_cost_invalid:
+    "Confira o tipo, quem paga, o valor, a moeda e a observação do custo (de 3 a 300 caracteres).",
+  dispute_evidence_too_large:
+    "O pacote ficou grande demais. Fale com o suporte técnico antes de continuar.",
+  pod_exception_cost_conflict:
+    "Já existe um custo com esta chave e dados diferentes. Atualize a tela e registre de novo.",
+  pod_exception_cost_currency:
+    "A moeda do custo precisa ser a do pedido ou a da cobrança da Gelato.",
+  pod_exception_cost_limit: "Esta ocorrência já tem o máximo de custos registrados.",
   pod_cancel_actor_invalid:
     "Quem cancela na Gelato precisa de permissão para cancelar pedidos de produção.",
   pod_cancel_unconfirmed: "O cancelamento precisa da confirmação da equipe.",
@@ -510,7 +554,42 @@ const messages: Record<string, string> = {
     "Já existe um reembolso para este cancelamento. Não dá para marcar como não cancelado.",
   pod_cancel_refund_nothing:
     "Não há valor a reembolsar neste pedido. Confira se o pedido foi ajustado e se já não foi reembolsado.",
+  return_policy_invalid: "O país ou o prazo de devolução não é válido (de 1 a 365 dias).",
+  return_window_unset: "Este país ainda não tem prazo de devolução definido.",
+  return_window_expired: "O prazo de devolução deste país já terminou.",
+  return_not_delivered: "O pedido ainda não consta como entregue.",
+  return_country_missing: "O pedido não tem país de entrega válido.",
+  return_order_invalid: "Este pedido não aceita devolução.",
+  return_items_invalid: "Escolha itens e quantidades válidos para devolver.",
+  return_custom_excluded: "Itens personalizados não entram em devolução.",
+  return_quantity_exceeds: "A quantidade ultrapassa o que ainda pode ser devolvido.",
+  return_not_found: "Devolução não encontrada.",
+  return_state_invalid: "Esta mudança de estado da devolução não é permitida.",
+  return_record_immutable: "Esta devolução não pode mais ser alterada.",
+  return_reason_invalid: "Informe o motivo da devolução (de 3 a 300 caracteres).",
+  return_decision_invalid:
+    "Os dados da decisão não são válidos (observação de 3 a 300 caracteres).",
+  return_refund_exceeds_lines: "O valor do reembolso ultrapassa o valor dos itens devolvidos.",
+  return_refund_not_ready: "A devolução precisa estar recebida para pedir o reembolso.",
+  return_refund_nothing: "Não há valor a reembolsar nesta devolução.",
+  return_refund_actor_invalid: "Sem permissão para pedir o reembolso desta devolução.",
+  return_refund_mismatch: "O reembolso não corresponde a esta devolução.",
+  return_refund_open: "Já existe um reembolso em andamento para esta devolução.",
   store_paused: "A loja está em pausa. Tente novamente mais tarde.",
+  custom_order_required: "Esta encomenda não é um pedido personalizado.",
+  quote_not_accepted: "O orçamento atual ainda não foi aceito pelo cliente.",
+  quote_total_mismatch:
+    "O valor a receber não confere com o orçamento aceito. Revise a encomenda antes de gerar o link.",
+  payment_not_due: "Não há valor a receber nesta encomenda.",
+  order_not_open: "A encomenda precisa estar confirmada e em andamento.",
+  request_customer_required: "Crie o cliente a partir do pedido antes de vincular a encomenda.",
+  request_already_converted: "Este pedido já está vinculado a outra encomenda.",
+  request_order_mismatch: "O cliente da encomenda é diferente do cliente do pedido.",
+  request_linked:
+    "Este pedido já virou uma encomenda: o estado dele não pode mais ser alterado aqui.",
+  order_already_linked: "Esta encomenda já está vinculada a outro pedido.",
+  ops_panel_invalid: "O período do painel é inválido. Escolha entre 1 e 365 dias.",
+  cap_reached: SHOP_CAP_REACHED_MESSAGE,
   cart_not_found: "Carrinho não encontrado.",
   cart_item_not_found: "Este item não está no carrinho.",
   tracking_purge_invalid: "O limite da limpeza de códigos de acompanhamento não é válido.",

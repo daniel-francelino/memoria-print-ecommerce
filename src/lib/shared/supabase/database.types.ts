@@ -433,6 +433,96 @@ export type Database = {
           },
         ];
       };
+      dispute_evidence_packs: {
+        Row: {
+          amount_cents: number;
+          built_by: string;
+          created_at: string;
+          currency: string;
+          dispute_id: string;
+          id: string;
+          order_id: string;
+          payment_id: string;
+          revision: number;
+          snapshot: Json;
+          snapshot_hash: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_cents: number;
+          built_by: string;
+          created_at?: string;
+          currency: string;
+          dispute_id: string;
+          id?: string;
+          order_id: string;
+          payment_id: string;
+          revision: number;
+          snapshot: Json;
+          snapshot_hash: string;
+        };
+        Update: {
+          amount_cents?: number;
+          built_by?: string;
+          created_at?: string;
+          currency?: string;
+          dispute_id?: string;
+          id?: string;
+          order_id?: string;
+          payment_id?: string;
+          revision?: number;
+          snapshot?: Json;
+          snapshot_hash?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "dispute_evidence_packs_dispute_id_fkey";
+            columns: ["dispute_id"];
+            isOneToOne: false;
+            referencedRelation: "payment_disputes";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      dispute_evidence_reviews: {
+        Row: {
+          action: string;
+          actor_id: string;
+          created_at: string;
+          dispute_id: string;
+          id: string;
+          note: string | null;
+          pack_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          action: string;
+          actor_id: string;
+          created_at?: string;
+          dispute_id: string;
+          id?: string;
+          note?: string | null;
+          pack_id: string;
+        };
+        Update: {
+          action?: string;
+          actor_id?: string;
+          created_at?: string;
+          dispute_id?: string;
+          id?: string;
+          note?: string | null;
+          pack_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "dispute_evidence_reviews_pack_id_fkey";
+            columns: ["pack_id"];
+            isOneToOne: false;
+            referencedRelation: "dispute_evidence_packs";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       expense_allocations: {
         Row: {
           amount_cents: number;
@@ -4602,6 +4692,163 @@ export type Database = {
           },
         ];
       };
+      pod_events: {
+        Row: {
+          attempts: number;
+          event_id: string;
+          id: string;
+          last_error: string | null;
+          livemode: boolean;
+          next_attempt_at: string | null;
+          payload: Json;
+          pod_order_id: string | null;
+          processed_at: string | null;
+          provider: string;
+          received_at: string;
+          state: string;
+          type: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          attempts?: number;
+          event_id: string;
+          id?: string;
+          last_error?: string | null;
+          livemode: boolean;
+          next_attempt_at?: string | null;
+          payload: Json;
+          pod_order_id?: string | null;
+          processed_at?: string | null;
+          provider: string;
+          received_at?: string;
+          state?: string;
+          type: string;
+        };
+        Update: {
+          attempts?: number;
+          event_id?: string;
+          id?: string;
+          last_error?: string | null;
+          livemode?: boolean;
+          next_attempt_at?: string | null;
+          payload?: Json;
+          pod_order_id?: string | null;
+          processed_at?: string | null;
+          provider?: string;
+          received_at?: string;
+          state?: string;
+          type?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "pod_events_pod_order_id_fkey";
+            columns: ["pod_order_id"];
+            isOneToOne: false;
+            referencedRelation: "pod_orders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "pod_events_provider_fkey";
+            columns: ["provider"];
+            isOneToOne: false;
+            referencedRelation: "pod_providers";
+            referencedColumns: ["code"];
+          },
+        ];
+      };
+      pod_status_map: {
+        Row: {
+          confirmed: boolean;
+          internal_state: string;
+          provider: string;
+          provider_state: string;
+          rank_note: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          confirmed?: boolean;
+          internal_state: string;
+          provider: string;
+          provider_state: string;
+          rank_note?: string | null;
+        };
+        Update: {
+          confirmed?: boolean;
+          internal_state?: string;
+          provider?: string;
+          provider_state?: string;
+          rank_note?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "pod_status_map_provider_fkey";
+            columns: ["provider"];
+            isOneToOne: false;
+            referencedRelation: "pod_providers";
+            referencedColumns: ["code"];
+          },
+        ];
+      };
+      pod_exception_costs: {
+        Row: {
+          amount_cents: number | null;
+          bearer: string;
+          cost_kind: string;
+          country_code: string;
+          created_at: string;
+          currency: string;
+          exception_id: string;
+          id: string;
+          note: string;
+          order_id: string;
+          pod_order_id: string;
+          recorded_by: string;
+          reprint_pod_order_id: string | null;
+          request_key: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_cents?: number | null;
+          bearer: string;
+          cost_kind: string;
+          country_code: string;
+          created_at?: string;
+          currency: string;
+          exception_id: string;
+          id?: string;
+          note: string;
+          order_id: string;
+          pod_order_id: string;
+          recorded_by: string;
+          reprint_pod_order_id?: string | null;
+          request_key: string;
+        };
+        Update: {
+          amount_cents?: number | null;
+          bearer?: string;
+          cost_kind?: string;
+          country_code?: string;
+          created_at?: string;
+          currency?: string;
+          exception_id?: string;
+          id?: string;
+          note?: string;
+          order_id?: string;
+          pod_order_id?: string;
+          recorded_by?: string;
+          reprint_pod_order_id?: string | null;
+          request_key?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "pod_exception_costs_exception_id_fkey";
+            columns: ["exception_id"];
+            isOneToOne: false;
+            referencedRelation: "pod_exceptions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       pod_exceptions: {
         Row: {
           action_log: Json;
@@ -4749,6 +4996,7 @@ export type Database = {
           manual_send: boolean;
           order_id: string;
           provider: string;
+          reason: string;
           reference_id: string;
           resend_searched_at: string | null;
           resend_searched_reference: string | null;
@@ -4778,6 +5026,7 @@ export type Database = {
           manual_send?: boolean;
           order_id: string;
           provider: string;
+          reason?: string;
           reference_id: string;
           resend_searched_at?: string | null;
           resend_searched_reference?: string | null;
@@ -4806,6 +5055,7 @@ export type Database = {
           manual_send?: boolean;
           order_id?: string;
           provider?: string;
+          reason?: string;
           reference_id?: string;
           resend_searched_at?: string | null;
           resend_searched_reference?: string | null;
@@ -4831,6 +5081,89 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "pod_providers";
             referencedColumns: ["code"];
+          },
+        ];
+      };
+      pod_reprint_settings: {
+        Row: {
+          max_per_order: number;
+          singleton: boolean;
+          updated_at: string;
+          updated_by: string | null;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          max_per_order?: number;
+          singleton?: boolean;
+          updated_at?: string;
+          updated_by?: string | null;
+          version?: number;
+        };
+        Update: {
+          max_per_order?: number;
+          singleton?: boolean;
+          updated_at?: string;
+          updated_by?: string | null;
+          version?: number;
+        };
+        Relationships: [];
+      };
+      pod_reprints: {
+        Row: {
+          cost_bearer: string;
+          created_at: string;
+          currency: string;
+          estimated_cost_cents: number | null;
+          id: string;
+          note: string;
+          order_id: string;
+          pod_order_id: string;
+          previous_pod_order_id: string;
+          reason_code: string;
+          requested_by: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          cost_bearer: string;
+          created_at?: string;
+          currency: string;
+          estimated_cost_cents?: number | null;
+          id?: string;
+          note: string;
+          order_id: string;
+          pod_order_id: string;
+          previous_pod_order_id: string;
+          reason_code: string;
+          requested_by: string;
+        };
+        Update: {
+          cost_bearer?: string;
+          created_at?: string;
+          currency?: string;
+          estimated_cost_cents?: number | null;
+          id?: string;
+          note?: string;
+          order_id?: string;
+          pod_order_id?: string;
+          previous_pod_order_id?: string;
+          reason_code?: string;
+          requested_by?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "pod_reprints_order_id_fkey";
+            columns: ["order_id"];
+            isOneToOne: false;
+            referencedRelation: "orders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "pod_reprints_requested_by_fkey";
+            columns: ["requested_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
           },
         ];
       };
@@ -7261,6 +7594,30 @@ export type Database = {
           },
         ];
       };
+      shop_pause_log: {
+        Row: {
+          actor_id: string | null;
+          created_at: string;
+          id: number;
+          paused: boolean;
+          reason: string;
+        };
+        Insert: {
+          actor_id?: string | null;
+          created_at?: string;
+          id?: number;
+          paused: boolean;
+          reason: string;
+        };
+        Update: {
+          actor_id?: string | null;
+          created_at?: string;
+          id?: number;
+          paused?: boolean;
+          reason?: string;
+        };
+        Relationships: [];
+      };
       shop_settings: {
         Row: {
           cart_ttl_days: number;
@@ -7438,6 +7795,7 @@ export type Database = {
         Row: {
           created_at: string;
           customer_id: string | null;
+          order_id: string | null;
           email: string | null;
           handled_at: string | null;
           handled_by: string | null;
@@ -7456,6 +7814,7 @@ export type Database = {
         Insert: {
           created_at?: string;
           customer_id?: string | null;
+          order_id?: string | null;
           email?: string | null;
           handled_at?: string | null;
           handled_by?: string | null;
@@ -7473,6 +7832,7 @@ export type Database = {
         Update: {
           created_at?: string;
           customer_id?: string | null;
+          order_id?: string | null;
           email?: string | null;
           handled_at?: string | null;
           handled_by?: string | null;
@@ -7493,6 +7853,13 @@ export type Database = {
             columns: ["customer_id"];
             isOneToOne: false;
             referencedRelation: "customers";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "site_custom_requests_order_id_fkey";
+            columns: ["order_id"];
+            isOneToOne: true;
+            referencedRelation: "orders";
             referencedColumns: ["id"];
           },
         ];
@@ -8448,6 +8815,179 @@ export type Database = {
           },
         ];
       };
+      return_policies: {
+        Row: {
+          country_code: string;
+          window_days: number;
+          version: number;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        Insert: {
+          country_code: string;
+          window_days: number;
+          version?: number;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          country_code?: string;
+          window_days?: number;
+          version?: number;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [];
+      };
+      return_requests: {
+        Row: {
+          id: string;
+          order_id: string;
+          country: string;
+          currency: string;
+          reason: string;
+          state: string;
+          window_days: number;
+          delivered_at: string;
+          lines_cents: number;
+          requested_at: string;
+          requested_by: string | null;
+          decided_at: string | null;
+          decided_by: string | null;
+          decision_note: string | null;
+          shipping_cost_bearer: string | null;
+          refund_cents: number | null;
+          received_at: string | null;
+          received_by: string | null;
+          refund_id: string | null;
+          closed_at: string | null;
+          closed_by: string | null;
+          version: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          order_id: string;
+          country: string;
+          currency: string;
+          reason: string;
+          state?: string;
+          window_days: number;
+          delivered_at: string;
+          lines_cents: number;
+          requested_at?: string;
+          requested_by?: string | null;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          decision_note?: string | null;
+          shipping_cost_bearer?: string | null;
+          refund_cents?: number | null;
+          received_at?: string | null;
+          received_by?: string | null;
+          refund_id?: string | null;
+          closed_at?: string | null;
+          closed_by?: string | null;
+          version?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          order_id?: string;
+          country?: string;
+          currency?: string;
+          reason?: string;
+          state?: string;
+          window_days?: number;
+          delivered_at?: string;
+          lines_cents?: number;
+          requested_at?: string;
+          requested_by?: string | null;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          decision_note?: string | null;
+          shipping_cost_bearer?: string | null;
+          refund_cents?: number | null;
+          received_at?: string | null;
+          received_by?: string | null;
+          refund_id?: string | null;
+          closed_at?: string | null;
+          closed_by?: string | null;
+          version?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      return_request_items: {
+        Row: {
+          id: string;
+          return_id: string;
+          order_item_id: string;
+          quantity: number;
+          value_cents: number;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          return_id: string;
+          order_item_id: string;
+          quantity: number;
+          value_cents: number;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          return_id?: string;
+          order_item_id?: string;
+          quantity?: number;
+          value_cents?: number;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "return_request_items_return_id_fkey";
+            columns: ["return_id"];
+            isOneToOne: false;
+            referencedRelation: "return_requests";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      return_request_events: {
+        Row: {
+          id: number;
+          return_id: string;
+          action: string;
+          from_state: string | null;
+          to_state: string | null;
+          actor_id: string | null;
+          note: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: number;
+          return_id: string;
+          action: string;
+          from_state?: string | null;
+          to_state?: string | null;
+          actor_id?: string | null;
+          note?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: number;
+          return_id?: string;
+          action?: string;
+          from_state?: string | null;
+          to_state?: string | null;
+          actor_id?: string | null;
+          note?: string | null;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       shop_order_overview: {
@@ -9182,6 +9722,64 @@ export type Database = {
       };
     };
     Functions: {
+      return_policy_set: {
+        Args: {
+          p_country: string;
+          p_days: number | null;
+          p_version: number | null;
+        };
+        Returns: number;
+      };
+      return_request_open: {
+        Args: {
+          p_items: Json;
+          p_order: string;
+          p_reason: string;
+        };
+        Returns: string;
+      };
+      return_request_decide: {
+        Args: {
+          p_approve: boolean;
+          p_bearer: string | null;
+          p_id: string;
+          p_note: string | null;
+          p_refund_cents: number | null;
+          p_version: number;
+        };
+        Returns: number;
+      };
+      return_request_receive: {
+        Args: {
+          p_id: string;
+          p_note: string | null;
+          p_version: number;
+        };
+        Returns: number;
+      };
+      return_request_close: {
+        Args: {
+          p_id: string;
+          p_note: string;
+          p_version: number;
+        };
+        Returns: number;
+      };
+      return_refund_target: {
+        Args: {
+          p_actor: string;
+          p_return: string;
+        };
+        Returns: Json;
+      };
+      return_request_refund_link: {
+        Args: {
+          p_actor: string;
+          p_refund: string;
+          p_return: string;
+        };
+        Returns: Json;
+      };
       access_share_file: {
         Args: {
           p_asset: string | null;
@@ -9364,6 +9962,14 @@ export type Database = {
           p_quantity: number | null;
           p_stock_item: string | null;
         };
+        Returns: string;
+      };
+      custom_order_link_prepare: {
+        Args: { p_actor?: string; p_idem: string; p_order: string };
+        Returns: Json;
+      };
+      custom_request_attach_order: {
+        Args: { p_order: string; p_request: string; p_version: number };
         Returns: string;
       };
       create_media_folder: {
@@ -10422,6 +11028,13 @@ export type Database = {
         };
         Returns: string;
       };
+      ops_panel_conversion: { Args: { p_days?: number }; Returns: Json };
+      ops_panel_cost_divergence: {
+        Args: { p_days?: number; p_min_bps?: number; p_min_cents?: number };
+        Returns: Json;
+      };
+      ops_panel_margin: { Args: { p_days?: number }; Returns: Json };
+      ops_panel_quality: { Args: { p_days?: number }; Returns: Json };
       pod_order_blockers: { Args: { p_manual?: boolean; p_order: string }; Returns: string[] };
       pod_order_paid: { Args: { p_order: string }; Returns: boolean };
       pod_send_blockers: { Args: { p_manual: boolean; p_order: string }; Returns: string[] };
@@ -10433,6 +11046,26 @@ export type Database = {
         Args: { p_actor: string; p_manual?: boolean; p_order: string; p_reason?: string };
         Returns: Json;
       };
+      pod_reprint_prepare: {
+        Args: {
+          p_actor: string;
+          p_confirmed: boolean;
+          p_cost_bearer: string;
+          p_note: string;
+          p_pod_order: string;
+          p_reason_code: string;
+          p_version: number;
+        };
+        Returns: Json;
+      };
+      pod_reprint_preview: {
+        Args: { p_order: string };
+        Returns: Json;
+      };
+      pod_reprint_limit_set: {
+        Args: { p_max: number; p_version: number };
+        Returns: number;
+      };
       pod_resend_prepare: {
         Args: {
           p_actor: string;
@@ -10440,6 +11073,7 @@ export type Database = {
           p_pod_order: string;
           p_reason: string;
           p_search_outcome: string;
+          p_searched_at: string;
           p_searched_reference: string;
           p_version: number;
         };
@@ -10454,6 +11088,36 @@ export type Database = {
           p_state?: string;
           p_version: number;
         };
+        Returns: Json;
+      };
+      pod_event_ingest: {
+        Args: {
+          p_event_id: string;
+          p_livemode: boolean;
+          p_payload: Json;
+          p_provider: string;
+          p_type: string;
+        };
+        Returns: Json;
+      };
+      pod_events_due: { Args: { p_limit?: number }; Returns: Json };
+      pod_events_alert_sweep: {
+        Args: { p_failed_attempts?: number; p_limit?: number; p_stuck_hours?: number };
+        Returns: number;
+      };
+      pod_events_history: { Args: { p_order: string }; Returns: Json };
+      pod_event_reprocess: {
+        Args: {
+          p_actor: string;
+          p_attempts: number;
+          p_event: string;
+          p_expected_livemode: boolean;
+          p_reason: string;
+        };
+        Returns: Json;
+      };
+      pod_event_process: {
+        Args: { p_event: string; p_expected_livemode: boolean };
         Returns: Json;
       };
       pod_cancel_refund_target: {
@@ -10488,6 +11152,37 @@ export type Database = {
         Args: { p_actor: string; p_exception: string; p_text: string; p_version: number };
         Returns: Json;
       };
+      pod_exception_cost_record: {
+        Args: {
+          p_actor: string;
+          p_amount_cents: number;
+          p_bearer: string;
+          p_cost_kind: string;
+          p_currency: string;
+          p_exception: string;
+          p_note: string;
+          p_reprint_pod_order: string;
+          p_request_key: string;
+          p_version: number;
+        };
+        Returns: Json;
+      };
+      dispute_evidence_build: {
+        Args: { p_dispute: string };
+        Returns: Json;
+      };
+      dispute_evidence_decide: {
+        Args: { p_action: string; p_note?: string; p_pack: string };
+        Returns: Json;
+      };
+      dispute_evidence_export: {
+        Args: { p_pack: string };
+        Returns: Json;
+      };
+      dispute_evidence_overview: {
+        Args: { p_order?: string };
+        Returns: Json;
+      };
       pod_send_record: {
         Args: {
           p_error?: string;
@@ -10515,6 +11210,13 @@ export type Database = {
         Returns: Json;
       };
       pod_unsent_notify: { Args: { p_minutes?: number; p_limit?: number }; Returns: number };
+      pod_submit_enqueue: { Args: { p_order: string }; Returns: string };
+      pod_submit_context: { Args: Record<PropertyKey, never>; Returns: Json };
+      pod_submit_blocked_record: {
+        Args: { p_order: string; p_blockers: string[] };
+        Returns: boolean;
+      };
+      pod_submit_sweep: { Args: { p_limit?: number }; Returns: number };
       pod_send_hard_blockers: { Args: { p_order: string }; Returns: string[] };
       shop_order_paid: { Args: { p_order: string }; Returns: boolean };
       pod_print_file_check: {
@@ -11679,8 +12381,13 @@ export type Database = {
         Returns: undefined;
       };
       shop_order_invoice_ok: { Args: { p_order: string }; Returns: boolean };
+      shop_market_cap_reached: { Args: { p_market: string | null }; Returns: boolean };
       shop_settings_set: {
         Args: { p_patch: Json | null; p_version: number | null };
+        Returns: undefined;
+      };
+      shop_store_pause_set: {
+        Args: { p_paused: boolean | null; p_reason: string | null; p_version: number | null };
         Returns: undefined;
       };
       site_active_languages: { Args: Record<PropertyKey, never>; Returns: string[] };

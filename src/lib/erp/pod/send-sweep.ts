@@ -5,6 +5,7 @@ import { ServiceRpc } from "@/lib/shared/supabase/service.server";
 import { runPodSend } from "./send";
 import { podStuckListSchema } from "./send-queue-types";
 import { PodSendOutcomeKind } from "./send-types";
+import { POD_SUBMIT_SWEEP_LIMIT } from "./submit";
 
 export const POD_RESUME_JOB_KIND = "pod.resume";
 export const POD_RESUME_LIMIT = 20;
@@ -48,6 +49,12 @@ export const createPodResumeHandler =
           error instanceof Error ? error.name : "unknown",
         );
       }
+    }
+    job.signal.throwIfAborted();
+    try {
+      await rpc(ServiceRpc.PodSubmitSweep, { p_limit: POD_SUBMIT_SWEEP_LIMIT });
+    } catch (error) {
+      logError(LOG_TAG, "submit_sweep_failed", error instanceof Error ? error.name : "unknown");
     }
     job.signal.throwIfAborted();
     await rpc(ServiceRpc.PodUnsentNotify, {

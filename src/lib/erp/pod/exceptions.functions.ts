@@ -1,19 +1,28 @@
 import { createServerFn } from "@tanstack/react-start";
-import { Action } from "@/lib/shared/auth/actions";
+import { Action, type ActionKey } from "@/lib/shared/auth/actions";
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import { logError } from "@/lib/shared/logger";
 import { denied, fail, type Result } from "@/lib/shared/server-utils";
 import { ServiceRpc, ServiceRpcError, serviceRpc } from "@/lib/shared/supabase/service.server";
-import { podExceptionOpenInput, podExceptionTextInput } from "./exceptions-schemas";
+import {
+  podExceptionCostInput,
+  podExceptionOpenInput,
+  podExceptionReprintCostInput,
+  podExceptionReprintsInput,
+  podExceptionTextInput,
+} from "./exceptions-schemas";
 import {
   POD_EXCEPTION_OPEN_LIMIT,
   POD_EXCEPTION_RECENT_LIMIT,
+  PodExceptionCostKind,
   PodExceptionState,
   podExceptionRecordSchema,
+  podExceptionReprintRowSchema,
   podExceptionResultOf,
   podExceptionRowSchema,
   podExceptionViewOf,
   type PodExceptionList,
+  type PodExceptionReprintOption,
   type PodExceptionResult,
 } from "./exceptions-types";
 
@@ -69,8 +78,9 @@ export const listPodExceptions = createServerFn({ method: "GET" }).handler(
 
 const runWrite = async (
   call: (userId: string) => Promise<unknown>,
+  action: ActionKey = Action.Pod.Send,
 ): Promise<Result<{ view: PodExceptionResult }>> => {
-  const caller = await requireActionServer(Action.Pod.Send);
+  const caller = await requireActionServer(action);
   if (!caller) return denied;
   try {
     const record = podExceptionRecordSchema.parse(await call(caller.userId));
@@ -121,3 +131,76 @@ export const resolvePodException = createServerFn({ method: "POST" })
       }),
     ),
   );
+
+export const recordPodExceptionCost = createServerFn({ method: "POST" })
+  .validator(podExceptionCostInput)
+  .handler(({ data }) =>
+    runWrite(
+      (userId) =>
+        serviceRpc(ServiceRpc.PodExceptionCostRecord, {
+          p_exception: data.exceptionId,
+          p_version: data.version,
+          p_actor: userId,
+          p_request_key: data.requestKey,
+          p_cost_kind: data.costKind,
+          p_bearer: data.bearer,
+          p_amount_cents: data.amountCents,
+          p_currency: data.currency,
+          p_reprint_pod_order: null,
+          p_note: data.note,
+        }),
+      Action.Payments.Resolve,
+    ),
+  );
+
+export const linkPodExceptionReprint = createServerFn({ method: "POST" })
+  .validator(podExceptionReprintCostInput)
+  .handler(({ data }) =>
+    runWrite(
+      (userId) =>
+        serviceRpc(ServiceRpc.PodExceptionCostRecord, {
+          p_exception: data.exceptionId,
+          p_version: data.version,
+          p_actor: userId,
+          p_request_key: data.requestKey,
+          p_cost_kind: PodExceptionCostKind.Reshipment,
+          p_bearer: null,
+          p_amount_cents: null,
+          p_currency: null,
+          p_reprint_pod_order: data.reprintPodOrderId,
+          p_note: data.note,
+        }),
+      Action.Payments.Resolve,
+    ),
+  );
+
+export const listPodExceptionReprints = createServerFn({ method: "GET" })
+  .validator(podExceptionReprintsInput)
+  .handler(async ({ data }): Promise<Result<{ reprints: PodExceptionReprintOption[] }>> => {
+    const caller = await requireViewer();
+    if (!caller) return denied;
+    const exception = await caller.supabase
+      .from("pod_exceptions")
+      .select("pod_order_id")
+      .eq("id", data.exceptionId)
+      .maybeSingle();
+    if (exception.error) return fail(exception.error, LIST_ERROR);
+    const podOrderId = exception.data?.pod_order_id;
+    if (!podOrderId) return { ok: true, reprints: [] };
+    const { data: rows, error } = await caller.supabase
+      .from("pod_reprints")
+      .select("pod_order_id, reason_code, cost_bearer, created_at")
+      .eq("previous_pod_order_id", podOrderId)
+      .order("created_at", { ascending: false });
+    if (error) return fail(error, LIST_ERROR);
+    const reprints = (rows ?? []).map((row) => {
+      const parsed = podExceptionReprintRowSchema.parse(row);
+      return {
+        podOrderId: parsed.pod_order_id,
+        reasonCode: parsed.reason_code,
+        bearer: parsed.cost_bearer,
+        createdAt: parsed.created_at,
+      };
+    });
+    return { ok: true, reprints };
+  });

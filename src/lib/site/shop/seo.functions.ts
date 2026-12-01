@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { SITE_URL } from "@/lib/shared/contact";
-import { logError } from "@/lib/shared/logger";
+import { errorLabel, logError } from "@/lib/shared/logger";
 import { readProcessEnv } from "@/lib/shared/supabase/service.server";
 import { CatalogStatus, type PublicMarket, type ShopProduct } from "@/lib/site/shop/catalog-types";
 import { getShopCatalog, getShopMarkets, getShopProduct } from "@/lib/site/shop/catalog.functions";
@@ -134,7 +134,7 @@ export const getShopSitemapEntries = async (fallbackBase: string): Promise<strin
       productIdsByMarket,
     });
   } catch (error) {
-    logError("shop sitemap failed", error);
+    logError("shop sitemap failed", errorLabel(error));
     return [];
   }
 };

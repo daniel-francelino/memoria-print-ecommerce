@@ -2,6 +2,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CircleCheck, MessageSquarePlus, PackageX, Plus, TriangleAlert } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
+import { OrderPodExceptionCost } from "@/components/erp/orders/order-pod-exception-cost";
+import { OrderPodEventsDialog } from "@/components/erp/orders/order-pod-events-dialog";
 import { ReasonDialog } from "@/components/shared/admin/reason-dialog";
 import { SectionCard } from "@/components/shared/admin/section-card";
 import { SelectField, TextField, type SelectOption } from "@/components/shared/admin/form-fields";
@@ -93,6 +95,7 @@ const settled = (result: { ok: true } | { ok: false; message: string }): SaveRes
 const entryLabels: Record<PodExceptionLogType, string> = {
   [PodExceptionLogType.Opened]: "Aberta",
   [PodExceptionLogType.Note]: "Nota",
+  [PodExceptionLogType.Cost]: "Custo",
   [PodExceptionLogType.Resolved]: "Resolvida",
 };
 
@@ -327,30 +330,38 @@ function ExceptionRow({
           Pedido #{view.orderNumber}
           <span className="block text-xs text-muted-foreground">{detail}</span>
         </span>
-        {canWrite && onPick ? (
-          <span className="flex flex-wrap gap-2">
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              aria-label={`${NOTE_LABEL}: Pedido #${view.orderNumber}`}
-              onClick={() => onPick(ExceptionMode.Note)}
-            >
-              <MessageSquarePlus aria-hidden="true" />
-              {NOTE_LABEL}
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              aria-label={`${RESOLVE_LABEL}: Pedido #${view.orderNumber}`}
-              onClick={() => onPick(ExceptionMode.Resolve)}
-            >
-              <CircleCheck aria-hidden="true" />
-              {RESOLVE_LABEL}
-            </Button>
-          </span>
-        ) : null}
+        <span className="flex flex-wrap gap-2">
+          <OrderPodEventsDialog
+            orderId={view.orderId}
+            orderNumber={view.orderNumber}
+            canReprocess={canWrite}
+          />
+          {onPick ? <OrderPodExceptionCost view={view} /> : null}
+          {canWrite && onPick ? (
+            <>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                aria-label={`${NOTE_LABEL}: Pedido #${view.orderNumber}`}
+                onClick={() => onPick(ExceptionMode.Note)}
+              >
+                <MessageSquarePlus aria-hidden="true" />
+                {NOTE_LABEL}
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                aria-label={`${RESOLVE_LABEL}: Pedido #${view.orderNumber}`}
+                onClick={() => onPick(ExceptionMode.Resolve)}
+              >
+                <CircleCheck aria-hidden="true" />
+                {RESOLVE_LABEL}
+              </Button>
+            </>
+          ) : null}
+        </span>
       </div>
       {link ? (
         <a

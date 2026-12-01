@@ -135,6 +135,11 @@ export type GatewayEventRefs = {
   reference?: GatewayReference;
 };
 
+export type GatewayDisputeFacts = {
+  reason?: string;
+  evidenceDueAt?: string;
+};
+
 export type NormalizedGatewayEvent = {
   provider: GatewayProvider;
   eventId: string;
@@ -150,6 +155,7 @@ export type NormalizedGatewayEvent = {
   currency?: CurrencyCode;
   paymentStatus?: SessionPaymentStatus;
   objectStatus?: string;
+  dispute?: GatewayDisputeFacts;
   method?: GatewayPaymentMethod;
   methodDetail?: Record<string, string>;
   raw: unknown;

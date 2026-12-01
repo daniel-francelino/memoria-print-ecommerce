@@ -15,6 +15,7 @@ import {
   type OrderTab,
 } from "@/components/erp/orders/order-columns";
 import { OrderInvoiceQueue } from "@/components/erp/orders/order-invoice-queue";
+import { OrderOpsPanels } from "@/components/erp/orders/order-ops-panels";
 import { OrderPodCancel } from "@/components/erp/orders/order-pod-cancel";
 import { OrderPodExceptions } from "@/components/erp/orders/order-pod-exceptions";
 import { OrderPodSendQueue } from "@/components/erp/orders/order-pod-send-queue";
@@ -171,6 +172,7 @@ function OrdersPage() {
       <OrderPodSendQueue />
       <OrderPodExceptions />
       <OrderPodCancel />
+      <OrderOpsPanels />
 
       <OrderInvoiceQueue />
 

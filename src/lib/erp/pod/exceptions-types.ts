@@ -27,9 +27,41 @@ export type PodExceptionState = ValueOf<typeof PodExceptionState>;
 export const PodExceptionLogType = {
   Opened: "opened",
   Note: "note",
+  Cost: "cost",
   Resolved: "resolved",
 } as const;
 export type PodExceptionLogType = ValueOf<typeof PodExceptionLogType>;
+
+export const PodExceptionCostKind = {
+  Reshipment: "reshipment",
+  ReturnShipping: "return_shipping",
+  CustomsDuty: "customs_duty",
+} as const;
+export type PodExceptionCostKind = ValueOf<typeof PodExceptionCostKind>;
+
+export const PodExceptionCostBearer = {
+  Brand: "brand",
+  Customer: "customer",
+  GelatoClaim: "gelato_claim",
+} as const;
+export type PodExceptionCostBearer = ValueOf<typeof PodExceptionCostBearer>;
+
+export const POD_EXCEPTION_COST_KEY_MIN = 8;
+export const POD_EXCEPTION_COST_KEY_MAX = 100;
+export const POD_EXCEPTION_COST_CENTS_MAX = 2_147_483_647;
+export const POD_EXCEPTION_COST_CURRENCY_LENGTH = 3;
+
+export const podExceptionCostKindLabels: Record<PodExceptionCostKind, string> = {
+  [PodExceptionCostKind.Reshipment]: "Reenvio",
+  [PodExceptionCostKind.ReturnShipping]: "Frete de retorno",
+  [PodExceptionCostKind.CustomsDuty]: "Taxas e impostos de importação",
+};
+
+export const podExceptionCostBearerLabels: Record<PodExceptionCostBearer, string> = {
+  [PodExceptionCostBearer.Brand]: "Marca",
+  [PodExceptionCostBearer.Customer]: "Cliente",
+  [PodExceptionCostBearer.GelatoClaim]: "Gelato (reclamação)",
+};
 
 export const POD_EXCEPTION_ORDER_MAX = 40;
 export const POD_EXCEPTION_TEXT_MIN = 3;
@@ -86,6 +118,7 @@ export type PodExceptionEntry = {
 
 export type PodExceptionView = {
   id: string;
+  orderId: string;
   orderNumber: string;
   kind: string;
   state: PodExceptionState;
@@ -105,6 +138,7 @@ export const podExceptionViewOf = (
   orderNumber: string,
 ): PodExceptionView => ({
   id: row.id,
+  orderId: row.order_id,
   orderNumber,
   kind: row.kind,
   state: row.state,
@@ -136,4 +170,18 @@ export const podExceptionAgeLabel = (openedAt: string, now: number) => {
   if (minutes < HOUR_MINUTES) return `há ${minutes} min`;
   if (minutes < DAY_MINUTES) return `há ${Math.floor(minutes / HOUR_MINUTES)} h`;
   return `há ${Math.floor(minutes / DAY_MINUTES)} d`;
+};
+
+export const podExceptionReprintRowSchema = z.object({
+  pod_order_id: z.string().uuid(),
+  reason_code: z.string(),
+  cost_bearer: z.string(),
+  created_at: z.string(),
+});
+
+export type PodExceptionReprintOption = {
+  podOrderId: string;
+  reasonCode: string;
+  bearer: string;
+  createdAt: string;
 };

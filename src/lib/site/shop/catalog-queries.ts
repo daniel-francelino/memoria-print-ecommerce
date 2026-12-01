@@ -1,5 +1,5 @@
 import { queryOptions, type QueryClient } from "@tanstack/react-query";
-import { logError } from "@/lib/shared/logger";
+import { errorLabel, logError } from "@/lib/shared/logger";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { CATALOG_DEFAULT_LIMIT } from "@/lib/site/shop/catalog-types";
 import { getShopCatalog, getShopMarkets, getShopProduct } from "@/lib/site/shop/catalog.functions";
@@ -54,7 +54,7 @@ export const prefetchCatalog = async (
     const market = await marketOf(queryClient, country);
     if (market) await queryClient.ensureQueryData(shopCatalogQuery(market.id, page));
   } catch (error) {
-    logError("shop catalog prefetch failed", error);
+    logError("shop catalog prefetch failed", errorLabel(error));
   }
 };
 
@@ -67,6 +67,6 @@ export const prefetchProduct = async (
     const market = await marketOf(queryClient, country);
     if (market) await queryClient.ensureQueryData(shopProductQuery(market.id, productId));
   } catch (error) {
-    logError("shop product prefetch failed", error);
+    logError("shop product prefetch failed", errorLabel(error));
   }
 };

@@ -35,7 +35,7 @@ const blockerMessage = (codes: string[]) =>
 const FAILURE_FALLBACK =
   "O fornecedor de impressão não aceitou o pedido. Confira o estado e tente de novo.";
 
-const toResult = (outcome: PodSendOutcome): Result<{ view: PodSendView }> => {
+export const toResult = (outcome: PodSendOutcome): Result<{ view: PodSendView }> => {
   if (outcome.kind === PodSendOutcomeKind.Blocked) return invalid(blockerMessage(outcome.blockers));
   if (outcome.kind === PodSendOutcomeKind.Failed) {
     return {

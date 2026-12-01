@@ -164,7 +164,7 @@ export const setMarketCriterion = createServerFn({ method: "POST" })
 export const setMarketState = createServerFn({ method: "POST" })
   .validator(setMarketStateSchema)
   .handler(async ({ data }): Promise<Result> => {
-    const caller = await requireActionServer(Action.Markets.Switch);
+    const caller = await requireActionServer([Action.Markets.Switch, Action.Shop.Manage]);
     if (!caller) return denied;
     const { error } = await caller.supabase.rpc("market_set_state", {
       p_market: data.marketId,

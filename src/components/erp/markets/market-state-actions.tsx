@@ -30,9 +30,14 @@ export function MarketStateActions({ market }: { market: MarketDetail }) {
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
 
-  if (!can(auth, Action.Markets.Switch)) return null;
+  const canSwitch = can(auth, Action.Markets.Switch);
+  if (!canSwitch && !can(auth, Action.Shop.Manage)) return null;
 
-  const reachable = STATES.filter((state) => isTransitionAllowed(market.state, state));
+  const reachable = STATES.filter(
+    (state) =>
+      isTransitionAllowed(market.state, state) && (canSwitch || state === MarketState.Paused),
+  );
+  if (reachable.length === 0) return null;
   const verdict = target
     ? checkTransition(
         market.state,

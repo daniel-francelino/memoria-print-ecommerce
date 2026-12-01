@@ -98,7 +98,7 @@ export async function runPodSend(
   return new PodSendRun(deps, claim).execute();
 }
 
-class PodSendRun {
+export class PodSendRun {
   private version: number;
   private readonly deps: PodSendDeps;
   private readonly claim: PodSendClaimed;
@@ -232,6 +232,7 @@ class PodSendRun {
       kind: PodSendOutcomeKind.Failed,
       referenceId: this.claim.reference_id,
       errorKey,
+      retryable: true,
     };
   }
 

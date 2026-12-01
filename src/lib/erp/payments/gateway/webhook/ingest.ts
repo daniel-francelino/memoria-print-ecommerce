@@ -6,9 +6,10 @@ import { PaymentError, PaymentErrorCode } from "@/lib/shared/payments/errors";
 import type { PaymentGateway } from "@/lib/shared/payments/gateway";
 import { GatewayEventState } from "@/lib/shared/payments/records";
 import {
-  STRIPE_KEY_LIVE_PREFIX,
-  STRIPE_KEY_TEST_PREFIX,
-} from "@/lib/shared/payments/stripe/endpoints";
+  AppEnv,
+  StripeEnvName,
+  resolveExpectedLivemode,
+} from "@/lib/shared/payments/stripe/environment";
 import type { NormalizedGatewayEvent } from "@/lib/shared/payments/types";
 import {
   ServiceRpc,
@@ -19,13 +20,12 @@ import {
 export const STRIPE_SIGNATURE_HEADER = "stripe-signature";
 export const WEBHOOK_MAX_BODY_BYTES = 262_144;
 
-export const AppEnv = { Test: "test", Live: "live" } as const;
-export type AppEnv = ValueOf<typeof AppEnv>;
+export { AppEnv };
 
 export const WebhookEnv = {
-  SecretKey: "STRIPE_SECRET_KEY",
+  SecretKey: StripeEnvName.SecretKey,
   Secrets: "STRIPE_WEBHOOK_SECRETS",
-  AppEnv: "APP_ENV",
+  AppEnv: StripeEnvName.AppEnv,
 } as const;
 
 export const IngestOutcome = {
@@ -118,34 +118,18 @@ function fail(outcome: IngestOutcome, status: number): IngestResult {
   return { status, outcome };
 }
 
-function livemodeOfKey(secretKey: string): boolean | null {
-  if (secretKey.startsWith(STRIPE_KEY_LIVE_PREFIX)) return true;
-  if (secretKey.startsWith(STRIPE_KEY_TEST_PREFIX)) return false;
-  return null;
-}
-
 export function resolveWebhookConfig(readEnv: (name: string) => string | undefined): WebhookConfig {
-  const secretKey = readEnv(WebhookEnv.SecretKey) ?? "";
+  const { secretKey, livemode } = resolveExpectedLivemode(readEnv);
   const secrets = (readEnv(WebhookEnv.Secrets) ?? "")
     .split(",")
     .map((item) => item.trim())
     .filter((item) => item !== "");
-  const fromKey = livemodeOfKey(secretKey);
-  const appEnv = readEnv(WebhookEnv.AppEnv);
-  const fromEnv = appEnv === AppEnv.Live ? true : appEnv === AppEnv.Test ? false : null;
-  const conflict = fromEnv !== null && fromKey !== null && fromEnv !== fromKey;
-  const unknownEnv = appEnv !== undefined && fromEnv === null;
-  const expected = fromKey ?? fromEnv;
-  if (conflict || unknownEnv || fromKey === null || expected === null || secrets.length === 0) {
-    throw new PaymentError(PaymentErrorCode.ConfigInvalid);
-  }
-  return { secretKey, secrets, expectedLivemode: expected };
+  if (secrets.length === 0) throw new PaymentError(PaymentErrorCode.ConfigInvalid);
+  return { secretKey, secrets, expectedLivemode: livemode };
 }
 
 export function resolveStripeSecretKey(readEnv: (name: string) => string | undefined): string {
-  const secretKey = readEnv(WebhookEnv.SecretKey) ?? "";
-  if (livemodeOfKey(secretKey) === null) throw new PaymentError(PaymentErrorCode.ConfigInvalid);
-  return secretKey;
+  return resolveExpectedLivemode(readEnv).secretKey;
 }
 
 export function toInboxPayload(event: NormalizedGatewayEvent): Record<string, unknown> {
@@ -158,6 +142,7 @@ export function toInboxPayload(event: NormalizedGatewayEvent): Record<string, un
     ...(event.method ? { method: event.method } : {}),
     ...(event.methodDetail ? { methodDetail: event.methodDetail } : {}),
     ...(event.objectStatus ? { objectStatus: event.objectStatus } : {}),
+    ...(event.dispute ? { dispute: event.dispute } : {}),
     ...(event.refundedTotalCents !== undefined
       ? { refundedTotalCents: event.refundedTotalCents }
       : {}),

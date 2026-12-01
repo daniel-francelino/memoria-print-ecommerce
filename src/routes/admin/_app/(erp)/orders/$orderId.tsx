@@ -19,6 +19,10 @@ import { OrderArtPanel } from "@/components/erp/orders/order-art-panel";
 import { OrderChatPanel } from "@/components/erp/orders/order-chat-panel";
 import { OrderDocumentDialog } from "@/components/erp/orders/order-document-dialog";
 import { OrderPortalDialog } from "@/components/erp/orders/order-portal-dialog";
+import { OrderCustomLink } from "@/components/erp/orders/order-custom-link";
+import { OrderDisputesPanel } from "@/components/erp/orders/order-disputes-panel";
+import { OrderPodReprint } from "@/components/erp/orders/order-pod-reprint";
+import { OrderReturnsPanel } from "@/components/erp/orders/order-returns-panel";
 import { OrderQuotePanel } from "@/components/erp/orders/order-quote-panel";
 import { OrderReferencesPanel } from "@/components/erp/orders/order-references-panel";
 import { ReceivablePanel } from "@/components/erp/payments/receivable-panel";
@@ -217,6 +221,9 @@ function OrderPage() {
 
         <TabsContent value="cliente" className="mt-0 space-y-6">
           <OrderQuotePanel order={order} />
+          <OrderCustomLink order={order} />
+          <OrderReturnsPanel order={order} />
+          <OrderPodReprint orderId={order.id} />
           <OrderChatPanel order={order} />
           <OrderReferencesPanel order={order} />
         </TabsContent>
@@ -227,6 +234,7 @@ function OrderPage() {
             <ReceivablePanel receivable={account} title={order.number} />
           ) : null}
           {!isDraft ? <MaterialsPanel order={order} /> : null}
+          <OrderDisputesPanel orderId={order.id} />
           <HistoryPanel order={order} />
         </TabsContent>
       </Tabs>

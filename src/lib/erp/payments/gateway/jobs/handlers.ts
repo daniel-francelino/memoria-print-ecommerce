@@ -9,7 +9,10 @@ import {
   resolveWebhookConfig,
 } from "@/lib/erp/payments/gateway/webhook/ingest";
 import { podProviderFor } from "@/lib/erp/pod/provider-factory.server";
+import { signPrintUrl } from "@/lib/erp/pod/print-url.server";
 import { createPodResumeHandler, POD_RESUME_JOB_KIND } from "@/lib/erp/pod/send-sweep";
+import { createPodSubmitHandler, POD_SUBMIT_JOB_KIND } from "@/lib/erp/pod/submit";
+import { createPodEventsHandler, POD_EVENTS_JOB_KIND } from "@/lib/erp/pod/webhook/sweep";
 import { createEmailHandlers } from "@/lib/shared/jobs/email-send";
 import { createNotConfiguredEmailSender } from "@/lib/shared/email/sender";
 import type { JobHandler, JobHandlers } from "@/lib/shared/jobs/runner";
@@ -114,5 +117,10 @@ export const createGatewayHandlers = (
   [POD_RESUME_JOB_KIND]: createPodResumeHandler(async (code) =>
     podProviderFor(code, { active: true }),
   ),
+  [POD_SUBMIT_JOB_KIND]: createPodSubmitHandler({
+    resolveProvider: async (code) => podProviderFor(code, { active: true }),
+    signUrl: signPrintUrl,
+  }),
+  [POD_EVENTS_JOB_KIND]: createPodEventsHandler(readEnv),
   ...createEmailHandlers({ sender: createNotConfiguredEmailSender(), readEnv }),
 });

@@ -61,6 +61,12 @@ export const emailPayloadSchema = z.discriminatedUnion("template", [
       .refine((value) => value.startsWith("https://"))
       .nullable()
       .default(null),
+    trackingCode: z.string().min(1).max(120).nullable().default(null),
+  }),
+  z.object({
+    template: z.literal(EmailTemplate.DeliveryNotice),
+    ...recipient,
+    orderNumber,
   }),
 ]);
 export type EmailPayload = z.infer<typeof emailPayloadSchema>;
@@ -93,6 +99,7 @@ const inputOf = (payload: EmailPayload, readEnv: EmailHandlerDeps["readEnv"]): T
       };
     }
     case EmailTemplate.ShippingNotice:
+    case EmailTemplate.DeliveryNotice:
       return payload;
   }
 };

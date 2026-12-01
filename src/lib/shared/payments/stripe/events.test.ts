@@ -186,6 +186,21 @@ describe("stripe event mapping", () => {
     });
   });
 
+  it("carries the dispute reason and the evidence deadline as ISO UTC", () => {
+    const event = mapStripeEvent(
+      eventBody("charge.dispute.created", {
+        ...dispute,
+        reason: "product_not_received",
+        evidence_details: { due_by: 1_800_000_000 },
+      }),
+    );
+    expect(event.dispute).toEqual({
+      reason: "product_not_received",
+      evidenceDueAt: "2027-01-15T08:00:00.000Z",
+    });
+    expect(mapStripeEvent(eventBody("charge.dispute.created", dispute)).dispute).toBeUndefined();
+  });
+
   it.each(["customer.created", "charge.dispute.funds_withdrawn"])(
     "normalizes unknown type %s as ignored keeping type and raw",
     (type) => {

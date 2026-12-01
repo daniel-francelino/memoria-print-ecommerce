@@ -5,6 +5,7 @@ import {
   PodSendMode,
   PodSendNotice,
   podStuckListSchema,
+  queueModeOf,
   sendModeOf,
   stuckAgeLabel,
   stuckErrorLabel,
@@ -16,6 +17,15 @@ describe("send mode", () => {
     expect(sendModeOf({ readyAuto: true, readyManual: true })).toBe(PodSendMode.Auto);
     expect(sendModeOf({ readyAuto: false, readyManual: true })).toBe(PodSendMode.Manual);
     expect(sendModeOf({ readyAuto: false, readyManual: false })).toBeNull();
+  });
+
+  it("offers a resend for failed attempts only", () => {
+    const ready = { readyAuto: false, readyManual: false };
+    expect(queueModeOf({ ...ready, podState: "failed" })).toBe(PodSendMode.Resend);
+    expect(queueModeOf({ ...ready, podState: "submitting" })).toBeNull();
+    expect(queueModeOf({ readyAuto: true, readyManual: true, podState: null })).toBe(
+      PodSendMode.Auto,
+    );
   });
 });
 

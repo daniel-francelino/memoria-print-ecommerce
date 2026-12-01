@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MARKET_REASON_MAX } from "@/lib/shared/markets/types";
 import {
   CHECKOUT_MAX_TTL_MINUTES,
   CHECKOUT_MIN_TTL_MINUTES,
@@ -12,7 +13,6 @@ import {
 
 export const shopSettingsPatch = z
   .object({
-    store_paused: z.boolean(),
     max_quantity_per_item: z.number().int().min(1).max(SHOP_TECHNICAL_MAX_QUANTITY),
     max_cart_lines: z.number().int().min(1).max(SHOP_DEFAULT_MAX_CART_LINES),
     cart_ttl_days: z.number().int().min(1).max(365),
@@ -38,6 +38,13 @@ export const shopSettingsInput = z.object({
   version: z.number().int().min(1),
 });
 export type ShopSettingsInput = z.infer<typeof shopSettingsInput>;
+
+export const storePauseInput = z.object({
+  paused: z.boolean(),
+  reason: z.string().trim().min(1).max(MARKET_REASON_MAX),
+  version: z.number().int().min(1),
+});
+export type StorePauseInput = z.infer<typeof storePauseInput>;
 
 export const legalDocumentPublishInput = z.object({
   kind: z.nativeEnum(LegalDocumentKind),

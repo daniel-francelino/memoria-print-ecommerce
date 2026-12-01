@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestUrl } from "@tanstack/react-start/server";
+import { resolveExpectedLivemode } from "@/lib/shared/payments/stripe/environment";
 import { createStripeGateway } from "@/lib/shared/payments/stripe/stripe-gateway";
 import { denied, fail, parseOutput } from "@/lib/shared/server-utils";
 import { ServiceRpc, readProcessEnv, serviceRpc } from "@/lib/shared/supabase/service.server";
@@ -21,7 +22,6 @@ import { checkoutStartSchema } from "@/lib/site/shop/checkout-types";
 import { hashIp } from "@/lib/site/shop/ip-hash";
 import { allowed } from "@/lib/site/shop/rate-limit";
 
-const STRIPE_SECRET_KEY_ENV = "STRIPE_SECRET_KEY";
 const SITE_URL_ENV = "SITE_URL";
 const IS_PROD = import.meta.env.PROD;
 const SUCCESS_PATH = "/shop/thanks";
@@ -36,7 +36,7 @@ const tooMany: CheckoutOutcome = { ok: false, code: "unavailable", message: TOO_
 
 const buildGateway = () => {
   try {
-    return createStripeGateway({ secretKey: readProcessEnv(STRIPE_SECRET_KEY_ENV) ?? "" });
+    return createStripeGateway({ secretKey: resolveExpectedLivemode(readProcessEnv).secretKey });
   } catch {
     return null;
   }

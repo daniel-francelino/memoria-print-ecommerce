@@ -85,8 +85,11 @@ export const PublicQuoteBlocker = {
   TotalTooLarge: QuoteBlocker.TotalTooLarge,
   ItemUnavailable: "item_unavailable",
   Unavailable: "unavailable",
+  CapReached: "cap_reached",
 } as const;
 export type PublicQuoteBlocker = ValueOf<typeof PublicQuoteBlocker>;
+
+export const SHOP_CAP_REACHED_MESSAGE = "Estamos com muitos pedidos esta semana. Volte em breve.";
 
 export const PublicLineStatus = {
   Ok: QuoteLineStatus.Ok,
@@ -108,6 +111,7 @@ export const publicQuoteBlockerLabels: Record<PublicQuoteBlocker, string> = {
   [PublicQuoteBlocker.TotalTooLarge]: "O total do pedido ultrapassa o limite permitido.",
   [PublicQuoteBlocker.ItemUnavailable]: "Este item não está disponível no momento.",
   [PublicQuoteBlocker.Unavailable]: "Indisponível no momento. Tente novamente mais tarde.",
+  [PublicQuoteBlocker.CapReached]: SHOP_CAP_REACHED_MESSAGE,
 };
 
 export function publicBlockerMessage(code: PublicQuoteBlocker, maxQuantity: number): string {

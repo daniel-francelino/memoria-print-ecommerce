@@ -45,6 +45,7 @@ export type PodStuckRow = {
 export const PodSendMode = {
   Auto: "auto",
   Manual: "manual",
+  Resend: "resend",
 } as const;
 export type PodSendMode = (typeof PodSendMode)[keyof typeof PodSendMode];
 
@@ -53,6 +54,9 @@ export const sendModeOf = (row: Pick<PodQueueRow, "readyAuto" | "readyManual">) 
   if (row.readyManual) return PodSendMode.Manual;
   return null;
 };
+
+export const queueModeOf = (row: Pick<PodQueueRow, "readyAuto" | "readyManual" | "podState">) =>
+  row.podState === PodQueueState.Failed ? PodSendMode.Resend : sendModeOf(row);
 
 export const blockerLabelsOf = (codes: string[]) =>
   codes.map((code) => podBlockerLabels[code as PodBlocker] ?? code);

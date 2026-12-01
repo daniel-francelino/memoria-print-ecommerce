@@ -86,10 +86,13 @@ const disputeObjectSchema = z.object({
   amount: z.number().int().nonnegative(),
   currency: z.string(),
   status: z.string().nullish(),
+  reason: z.string().nullish(),
+  evidence_details: z.object({ due_by: z.number().int().positive().nullish() }).nullish(),
   charge: idOrObjectSchema,
   payment_intent: idOrObjectSchema,
 });
 
+const MS_PER_SECOND = 1000;
 const REFUND_ROW_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const METHOD_TYPE_PATTERN = /^[a-z][a-z0-9_]{0,39}$/;
 
@@ -167,6 +170,7 @@ type Mapped = Pick<NormalizedGatewayEvent, "kind" | "refs"> &
       | "currency"
       | "paymentStatus"
       | "objectStatus"
+      | "dispute"
       | "method"
       | "methodDetail"
     >
@@ -251,6 +255,11 @@ function mapDispute(kind: GatewayEventKind, object: unknown): Mapped {
   const dispute = parseObject(disputeObjectSchema, object);
   const paymentId = idOf(dispute.payment_intent);
   const chargeId = idOf(dispute.charge);
+  const dueBy = dispute.evidence_details?.due_by;
+  const facts = {
+    ...(dispute.reason ? { reason: dispute.reason } : {}),
+    ...(dueBy ? { evidenceDueAt: new Date(dueBy * MS_PER_SECOND).toISOString() } : {}),
+  };
   return {
     kind,
     refs: {
@@ -260,6 +269,7 @@ function mapDispute(kind: GatewayEventKind, object: unknown): Mapped {
     },
     money: moneyOf(dispute.amount, dispute.currency),
     ...(dispute.status ? { objectStatus: dispute.status } : {}),
+    ...(Object.keys(facts).length > 0 ? { dispute: facts } : {}),
   };
 }
 

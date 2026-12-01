@@ -168,6 +168,23 @@ describe("email.send handler", () => {
     await expect(handler(job(shipping), rpc)).rejects.toThrow();
   });
 
+  it("sends the delivery notice in pt-BR with the order number and no name", async () => {
+    const { sender, rpc, handler } = build();
+    await handler(
+      job({
+        template: EmailTemplate.DeliveryNotice,
+        to: "ana@example.com",
+        locale: "pt-BR",
+        orderNumber: "OS-9",
+      }),
+      rpc,
+    );
+    expect(sender.sent).toHaveLength(1);
+    expect(sender.sent[0]?.subject).toContain("OS-9");
+    expect(sender.sent[0]?.text).not.toMatch(/compre|promoção|exclusivo/i);
+    expect(rpc).toHaveBeenCalledWith(ServiceRpc.JobsScrubPayload, expect.anything());
+  });
+
   it("scrubs after the final failed attempt and rejects an invalid payload", async () => {
     const { sender, rpc, handler } = build();
     sender.failNext(new Error("provider down"));
@@ -226,5 +243,15 @@ describe("email templates", () => {
       "https://t.example/1",
     );
     expect(renderEmail("en", { ...base, trackingUrl: null }).text).not.toContain("http");
+  });
+
+  it("renders the tracking code only when present", () => {
+    const base = {
+      template: EmailTemplate.ShippingNotice,
+      orderNumber: "OS-1",
+      trackingUrl: null,
+    } as const;
+    expect(renderEmail("pt-BR", { ...base, trackingCode: "AB123" }).text).toContain("AB123");
+    expect(renderEmail("pt-BR", base).text).not.toContain("rastreio:");
   });
 });

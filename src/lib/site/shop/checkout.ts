@@ -1,4 +1,5 @@
 import { logError } from "@/lib/shared/logger";
+import { SHOP_CAP_REACHED_MESSAGE } from "@/lib/shared/markets/quote-types";
 import { PaymentErrorCode, isPaymentError } from "@/lib/shared/payments/errors";
 import type { PaymentGateway } from "@/lib/shared/payments/gateway";
 import { PaymentSessionState } from "@/lib/shared/payments/records";
@@ -19,7 +20,7 @@ import {
 } from "@/lib/site/shop/checkout-types";
 
 export const CHECKOUT_UNAVAILABLE_MESSAGE = "Indisponível no momento. Tente novamente mais tarde.";
-export const CHECKOUT_CAP_MESSAGE = "Estamos com muitos pedidos esta semana. Volte em breve.";
+export const CHECKOUT_CAP_MESSAGE = SHOP_CAP_REACHED_MESSAGE;
 export const CHECKOUT_GATEWAY_MESSAGE =
   "Não foi possível abrir o pagamento agora. O seu carrinho foi mantido: tente de novo em instantes.";
 export const CHECKOUT_LATE_MESSAGE =

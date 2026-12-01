@@ -5,6 +5,7 @@ import { DataTable, type DataTableAction } from "@/components/shared/admin/data-
 import { EmptyState } from "@/components/shared/admin/empty-state";
 import { PageHeader } from "@/components/shared/admin/page-header";
 import { marketColumns } from "@/components/erp/markets/market-columns";
+import { StorePauseCard } from "@/components/erp/markets/store-pause-card";
 import { listMarkets } from "@/lib/erp/markets/markets.functions";
 import type { MarketListItem } from "@/lib/erp/markets/types";
 import { Action } from "@/lib/shared/auth/actions";
@@ -40,6 +41,7 @@ function MarketsPage() {
         description="Os países onde a loja pode vender. Cada mercado só abre quando a equipe decide e os critérios estão cumpridos."
         breadcrumbs={[{ label: "Administração" }, { label: "Mercados" }]}
       />
+      <StorePauseCard />
       <DataTable
         caption="Mercados"
         rows={data?.ok ? data.markets : []}
