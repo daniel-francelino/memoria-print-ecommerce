@@ -1,4 +1,5 @@
 import { queryOptions, type QueryClient } from "@tanstack/react-query";
+import type { ComponentType } from "@/lib/shared/content/blocks";
 import { errorLabel, logError } from "@/lib/shared/logger";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { CATALOG_DEFAULT_LIMIT, type ListingRequest } from "@/lib/site/shop/catalog-types";
@@ -93,3 +94,43 @@ export const shopListingQuery = (request: ListingRequest) =>
       return result.listing;
     },
   });
+
+const StorefrontBlock = {
+  ProductRow: "productRow",
+  CollectionGrid: "collectionGrid",
+} as const satisfies Record<string, ComponentType>;
+
+const requestOf = (block: {
+  component: string;
+  content: Record<string, unknown>;
+}): Omit<ListingRequest, "marketId"> | null => {
+  if (block.component === StorefrontBlock.CollectionGrid) return {};
+  if (block.component !== StorefrontBlock.ProductRow) return null;
+  const ids = block.content["products"];
+  const productIds = Array.isArray(ids)
+    ? ids.filter((id): id is string => typeof id === "string")
+    : [];
+  return productIds.length > 0 ? { productIds } : { featuredOnly: true };
+};
+
+export const prefetchStorefrontBlocks = async (
+  queryClient: QueryClient,
+  blocks: { component: string; content: Record<string, unknown> }[],
+): Promise<void> => {
+  const requests = blocks.flatMap((block) => {
+    const request = requestOf(block);
+    return request ? [request] : [];
+  });
+  if (requests.length === 0) return;
+  try {
+    const market = (await queryClient.ensureQueryData(shopMarketsQuery))[0];
+    if (!market) return;
+    await Promise.all(
+      requests.map((request) =>
+        queryClient.ensureQueryData(shopListingQuery({ ...request, marketId: market.id })),
+      ),
+    );
+  } catch (error) {
+    logError("storefront blocks prefetch failed", errorLabel(error));
+  }
+};

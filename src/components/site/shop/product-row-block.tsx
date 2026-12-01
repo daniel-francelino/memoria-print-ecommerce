@@ -1,21 +1,27 @@
 import { ProductCard } from "@/components/site/shop/product-card";
 import { catalogItemOf } from "@/components/site/shop/listing-card";
-import { useOpenListing } from "@/components/site/shop/use-open-listing";
+import { StorefrontSkeleton } from "@/components/site/shop/storefront-skeleton";
+import { useOpenListingState } from "@/components/site/shop/use-open-listing";
 import { useShopLanguage } from "@/components/site/shop/use-shop-texts";
 
-type RowTexts = { eyebrow: string; heading: string; viewAll: string };
+type RowTexts = { eyebrow: string; heading: string; viewAll: string; text?: string };
 
 export function ProductRowBlock({
   texts,
   productIds,
   viewAllHref,
+  anchorId,
 }: {
   texts: RowTexts;
   productIds: string[];
   viewAllHref: string | null;
+  anchorId?: string;
 }) {
   const language = useShopLanguage();
-  const open = useOpenListing(productIds.length > 0 ? { productIds } : { featuredOnly: true });
+  const { open, pending } = useOpenListingState(
+    productIds.length > 0 ? { productIds } : { featuredOnly: true },
+  );
+  if (pending) return <StorefrontSkeleton />;
   if (!open) return null;
   const items = open.listing.items.flatMap((item) => {
     const card = catalogItemOf(item, language);
@@ -23,11 +29,14 @@ export function ProductRowBlock({
   });
   if (items.length === 0) return null;
   return (
-    <section className="mx-auto w-full max-w-6xl px-6 py-12">
+    <section id={anchorId} className="mx-auto w-full max-w-6xl scroll-mt-24 px-6 py-12">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
-        <div className="flex flex-col gap-1">
+        <div className="flex max-w-2xl flex-col gap-1">
           {texts.eyebrow ? <p className="font-hand text-xl text-azul">{texts.eyebrow}</p> : null}
           <h2 className="font-display text-3xl text-tinta">{texts.heading}</h2>
+          {texts.text ? (
+            <p className="mt-2 leading-relaxed text-tinta-suave">{texts.text}</p>
+          ) : null}
         </div>
         {viewAllHref && texts.viewAll ? (
           <a

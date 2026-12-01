@@ -153,6 +153,41 @@ export const buildProductJsonLd = (input: JsonLdProduct): Record<string, unknown
   };
 };
 
+export type JsonLdOrganization = { name: string; url: string; sameAs: string[] };
+export type JsonLdItemList = { base: string; items: { id: string; name: string }[] };
+
+export const buildOrganizationJsonLd = (input: JsonLdOrganization): Record<string, unknown> => ({
+  "@context": SCHEMA_CONTEXT,
+  "@type": "Organization",
+  name: input.name,
+  url: input.url,
+  ...(input.sameAs.length > 0 ? { sameAs: input.sameAs } : {}),
+});
+
+export const buildWebSiteJsonLd = (input: {
+  name: string;
+  url: string;
+}): Record<string, unknown> => ({
+  "@context": SCHEMA_CONTEXT,
+  "@type": "WebSite",
+  name: input.name,
+  url: input.url,
+});
+
+export const buildItemListJsonLd = (input: JsonLdItemList): Record<string, unknown> | null => {
+  if (input.items.length === 0) return null;
+  return {
+    "@context": SCHEMA_CONTEXT,
+    "@type": "ItemList",
+    itemListElement: input.items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      url: shopUrl(input.base, { productId: item.id }),
+    })),
+  };
+};
+
 export const serializeJsonLd = (data: unknown): string =>
   JSON.stringify(data)
     .replace(/</g, "\\u003c")

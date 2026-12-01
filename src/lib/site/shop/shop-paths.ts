@@ -3,8 +3,6 @@ import { toPublicPath } from "@/lib/shared/content/store-paths";
 export {
   BAG_PATH,
   CHECKOUT_PATH,
-  COLLECTION_SEGMENT,
-  PRODUCT_SEGMENT,
   THANKS_PATH,
   TRACK_PATH,
   collectionIndexPath,

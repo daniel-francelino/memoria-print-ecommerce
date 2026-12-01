@@ -1,13 +1,22 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { SITE_URL } from "@/lib/shared/contact";
+import { INSTAGRAM_URL, SITE_URL } from "@/lib/shared/contact";
 import { errorLabel, logError } from "@/lib/shared/logger";
 import { readProcessEnv } from "@/lib/shared/supabase/service.server";
 import { CatalogStatus, type PublicMarket, type ShopProduct } from "@/lib/site/shop/catalog-types";
-import { getShopCatalog, getShopMarkets, getShopProduct } from "@/lib/site/shop/catalog.functions";
+import {
+  getShopCatalog,
+  getShopListing,
+  getShopMarkets,
+  getShopProduct,
+} from "@/lib/site/shop/catalog.functions";
 import {
   buildHreflangLinks,
+  BRAND_NAME,
+  buildItemListJsonLd,
+  buildOrganizationJsonLd,
   buildProductJsonLd,
+  buildWebSiteJsonLd,
   buildShopSitemapEntries,
   resolveBaseUrl,
   serializeJsonLd,
@@ -18,6 +27,8 @@ import {
 const SITE_URL_ENV = "SITE_URL";
 const IS_PROD = import.meta.env.PROD;
 const SITEMAP_PAGE_SIZE = 48;
+const HOME_ITEM_LIST_MAX = 8;
+const SEO_NAME_LANGUAGE = "pt";
 const SITEMAP_MAX_PRODUCTS = 480;
 const COUNTRY_PATTERN = /^[A-Z]{2}$/;
 const MAX_PAGE = 500;
@@ -138,3 +149,34 @@ export const getShopSitemapEntries = async (fallbackBase: string): Promise<strin
     return [];
   }
 };
+
+const homeItemList = async (base: string): Promise<Record<string, unknown> | null> => {
+  const marketsResult = await getShopMarkets();
+  const market = marketsResult.ok ? marketsResult.markets[0] : undefined;
+  if (!market) return null;
+  const listingResult = await getShopListing({
+    data: { marketId: market.id, featuredOnly: true },
+  });
+  if (!listingResult.ok) return null;
+  const items = listingResult.listing.items
+    .filter((item) => item.buyable)
+    .slice(0, HOME_ITEM_LIST_MAX)
+    .map((item) => ({ id: item.productId, name: item.title[SEO_NAME_LANGUAGE] }));
+  return buildItemListJsonLd({ base, items });
+};
+
+export const getHomeJsonLd = createServerFn({ method: "GET" }).handler(
+  async (): Promise<string[]> => {
+    const base = getSiteBase();
+    const documents: (Record<string, unknown> | null)[] = [
+      buildOrganizationJsonLd({ name: BRAND_NAME, url: base, sameAs: [INSTAGRAM_URL] }),
+      buildWebSiteJsonLd({ name: BRAND_NAME, url: base }),
+    ];
+    try {
+      documents.push(await homeItemList(base));
+    } catch (error) {
+      logError("home json-ld failed", errorLabel(error));
+    }
+    return documents.flatMap((document) => (document ? [serializeJsonLd(document)] : []));
+  },
+);

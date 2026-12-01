@@ -1,4 +1,5 @@
-import { useOpenListing } from "@/components/site/shop/use-open-listing";
+import { StorefrontSkeleton } from "@/components/site/shop/storefront-skeleton";
+import { useOpenListingState } from "@/components/site/shop/use-open-listing";
 import { useShopLanguage } from "@/components/site/shop/use-shop-texts";
 import { collectionPath } from "@/lib/shared/content/store-paths";
 
@@ -6,7 +7,8 @@ type GridTexts = { eyebrow: string; heading: string; text: string };
 
 export function CollectionGridBlock({ texts }: { texts: GridTexts }) {
   const language = useShopLanguage();
-  const open = useOpenListing({});
+  const { open, pending } = useOpenListingState({});
+  if (pending) return <StorefrontSkeleton />;
   if (!open) return null;
   const withProducts = new Set(
     open.listing.items.filter((item) => item.buyable).map((item) => item.collectionId),

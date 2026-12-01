@@ -10,17 +10,29 @@ export type OpenListing = {
   currency: string;
 };
 
-export const useOpenListing = (request: Omit<ListingRequest, "marketId">): OpenListing | null => {
-  const market = useShopMarkets().data?.[0] ?? null;
+export type OpenListingState = { open: OpenListing | null; pending: boolean };
+
+export const useOpenListingState = (
+  request: Omit<ListingRequest, "marketId">,
+): OpenListingState => {
+  const markets = useShopMarkets();
+  const market = markets.data?.[0] ?? null;
   const query = useQuery({
     ...shopListingQuery({ ...request, marketId: market?.id ?? "" }),
     enabled: Boolean(market),
   });
-  if (!market || !query.data) return null;
+  if (!market || !query.data)
+    return { open: null, pending: markets.isPending || (Boolean(market) && query.isPending) };
   return {
-    listing: query.data,
-    marketId: market.id,
-    country: market.countryCode,
-    currency: query.data.currency ?? market.currency,
+    open: {
+      listing: query.data,
+      marketId: market.id,
+      country: market.countryCode,
+      currency: query.data.currency ?? market.currency,
+    },
+    pending: false,
   };
 };
+
+export const useOpenListing = (request: Omit<ListingRequest, "marketId">): OpenListing | null =>
+  useOpenListingState(request).open;

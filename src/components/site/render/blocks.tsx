@@ -2,7 +2,6 @@ import { useMemo, useState } from "react";
 import { CatalogFilters } from "@/components/site/catalog/catalog-filters";
 import { VirtualizedPrintGrid } from "@/components/site/catalog/virtualized-print-grid";
 import { DoodleWave } from "@/components/site/print/doodles";
-import { CollectionsSection } from "@/components/site/home/collections-section";
 import { CustomSection } from "@/components/site/home/custom-section";
 import { FinalCtaSection } from "@/components/site/home/final-cta-section";
 import { HeroSection } from "@/components/site/home/hero-section";
@@ -195,7 +194,6 @@ function Component({ block }: { block: RenderBlock }) {
   const content = block.content as BlockContent;
   const t = localizeBlock(block.component, content, language) as T;
   const links = useResolvedLinks(content);
-  const tc = useCommonTexts(t);
   const accent = (block.appearance["accent"] as Accent | undefined) ?? "terracota";
 
   switch (block.component) {
@@ -219,16 +217,16 @@ function Component({ block }: { block: RenderBlock }) {
       return <PathsSection t={textsOf("paths", t)} links={links} />;
     case "collections":
       return (
-        <CollectionsSection
-          t={textsOf("collections", t)}
-          tc={tc}
-          language={language}
-          links={links}
-          source={showcase ?? []}
-          featured={Array.isArray(t["featured"]) ? (t["featured"] as string[]) : []}
-          printHref={(print) =>
-            `https://wa.me/${site.contacts.whatsapp}?text=${encodeURIComponent(tc.whatsapp.perPrint(print.title[language]))}`
-          }
+        <ProductRowBlock
+          anchorId="collections"
+          texts={{
+            eyebrow: String(t["eyebrow"] ?? ""),
+            heading: String(t["heading"] ?? ""),
+            text: String(t["text"] ?? ""),
+            viewAll: String(t["viewAll"] ?? ""),
+          }}
+          productIds={Array.isArray(t["featured"]) ? (t["featured"] as string[]) : []}
+          viewAllHref={links["viewAll"]?.href ?? null}
         />
       );
     case "productRow":
