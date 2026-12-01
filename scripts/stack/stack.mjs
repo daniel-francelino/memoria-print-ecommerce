@@ -85,7 +85,7 @@ function seedFiles(dir) {
     .sort();
 }
 
-function seed(force) {
+function seed(force, only = []) {
   requireUp();
   const dir = join(root, "supabase", "seeders", "dev");
   const ensure = psql(
@@ -96,7 +96,9 @@ function seed(force) {
     psql(`select name from ${SEED_LEDGER}`).stdout.split("\n").filter(Boolean),
   );
   let count = 0;
-  for (const name of seedFiles(dir)) {
+  for (const name of seedFiles(dir).filter(
+    (file) => only.length === 0 || only.some((prefix) => file.startsWith(prefix)),
+  )) {
     if (applied.has(name) && !force) continue;
     const body = readFileSync(join(dir, name), "utf8");
     const sql = `begin;\n${body}\ninsert into ${SEED_LEDGER} (name) values ('${name}') on conflict (name) do update set applied_at = now();\ncommit;\n`;
@@ -168,7 +170,10 @@ switch (command) {
     runInherit([...compose, "down", "-v"]);
     break;
   case "seed":
-    seed(force);
+    seed(
+      force,
+      flags.filter((flag) => !flag.startsWith("--")),
+    );
     break;
   case "logs":
     runInherit([...compose, "logs", "-f", "--tail", "100"]);

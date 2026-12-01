@@ -20,6 +20,7 @@ export function VirtualizedPrintGrid({
   ctaHrefFor,
   enableLightbox = false,
   closeLabel,
+  shopLinkFor,
 }: {
   prints: CollectionPrint[];
   language: Language;
@@ -27,6 +28,7 @@ export function VirtualizedPrintGrid({
   ctaHrefFor: (print: CollectionPrint) => string;
   enableLightbox?: boolean;
   closeLabel?: string;
+  shopLinkFor?: (print: CollectionPrint) => { href: string; label: string } | null;
 }) {
   const columns = useResponsiveColumns();
   const parentRef = useRef<HTMLDivElement>(null);
@@ -68,19 +70,23 @@ export function VirtualizedPrintGrid({
             }}
           >
             <div className="grid grid-cols-2 gap-6 pb-6 sm:grid-cols-3 lg:grid-cols-4 lg:gap-8">
-              {row.map((print, i) => (
-                <PrintCard
-                  key={print.id}
-                  print={print}
-                  language={language}
-                  rotateClass={i % 2 === 0 ? "sm:-rotate-1" : "sm:rotate-1"}
-                  delay={i * 0.05}
-                  ctaLabel={ctaLabel}
-                  ctaHref={ctaHrefFor(print)}
-                  enableLightbox={enableLightbox}
-                  closeLabel={closeLabel ?? ""}
-                />
-              ))}
+              {row.map((print, i) => {
+                const shop = shopLinkFor?.(print) ?? null;
+                return (
+                  <PrintCard
+                    key={print.id}
+                    print={print}
+                    language={language}
+                    rotateClass={i % 2 === 0 ? "sm:-rotate-1" : "sm:rotate-1"}
+                    delay={i * 0.05}
+                    ctaLabel={shop?.label ?? ctaLabel}
+                    ctaHref={shop?.href ?? ctaHrefFor(print)}
+                    internal={Boolean(shop)}
+                    enableLightbox={enableLightbox}
+                    closeLabel={closeLabel ?? ""}
+                  />
+                );
+              })}
             </div>
           </div>
         );

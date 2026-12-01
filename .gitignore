@@ -37,3 +37,9 @@ dist-ssr
 .claude/settings.local.json
 .design-audit/
 .help-shot-state.json
+
+# Local secrets and production-derived data
+.env
+.env.*
+!.env.example
+supabase/seeders/dev/*_prod_snapshot.sql

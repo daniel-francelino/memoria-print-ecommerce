@@ -2,7 +2,7 @@ import type { Offer, Supply } from "@/lib/erp/catalog/types";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { focusIds } from "@/lib/erp/dashboard/focus";
-import { requireActionServer } from "@/lib/shared/auth/server-guards";
+import { requireActionServer, type Caller } from "@/lib/shared/auth/server-guards";
 import { purgeOrderFiles } from "@/lib/erp/orders/attachments-purge";
 import {
   applySort,
@@ -60,8 +60,6 @@ import {
 } from "@/lib/erp/sales/schemas";
 import type { SaleCatalogFacets, SaleCatalogVariant } from "@/lib/erp/sales/types";
 import { Action } from "@/lib/shared/auth/actions";
-
-type Caller = NonNullable<Awaited<ReturnType<typeof requireActionServer>>>;
 
 const num = (value: unknown) => Number(value ?? 0);
 

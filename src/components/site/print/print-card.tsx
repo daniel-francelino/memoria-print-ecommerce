@@ -20,6 +20,7 @@ export function PrintCard({
   delay = 0,
   enableLightbox = false,
   closeLabel,
+  internal = false,
 }: {
   print: CollectionPrint;
   language: Language;
@@ -29,6 +30,7 @@ export function PrintCard({
   delay?: number;
   enableLightbox?: boolean;
   closeLabel?: string;
+  internal?: boolean;
 }) {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const alt = print.alt[language];
@@ -78,8 +80,7 @@ export function PrintCard({
           <p className="mt-1 text-sm leading-relaxed text-tinta-suave">{print.text[language]}</p>
           <a
             href={ctaHref}
-            target="_blank"
-            rel="noopener noreferrer"
+            {...(internal ? {} : { target: "_blank", rel: "noopener noreferrer" })}
             className="mt-2 inline-block text-sm font-semibold text-terracota underline decoration-amarelo decoration-2 underline-offset-4 transition-colors hover:text-terracota-escura"
           >
             {ctaLabel}

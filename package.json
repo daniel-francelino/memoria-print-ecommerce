@@ -21,6 +21,7 @@
     "stack:dev:logs": "node scripts/stack/stack.mjs dev logs",
     "stack:dev:status": "node scripts/stack/stack.mjs dev status",
     "stack:dev:env": "node scripts/stack/stack.mjs dev env",
+    "stack:dev:pull-prod": "node scripts/stack/pull-prod.mjs",
     "stack:test:up": "node scripts/stack/stack.mjs test up",
     "stack:test:down": "node scripts/stack/stack.mjs test down",
     "stack:test:psql": "node scripts/stack/stack.mjs test psql",

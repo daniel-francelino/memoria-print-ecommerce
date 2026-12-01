@@ -16,6 +16,12 @@ import { Route as siteSitemapDotxmlRouteImport } from './routes/(site)/sitemap[.
 import { Route as AdminAppRouteImport } from './routes/admin/_app'
 import { Route as erpOTokenRouteImport } from './routes/(erp)/o.$token'
 import { Route as sharedSTokenRouteImport } from './routes/(shared)/s.$token'
+import { Route as siteShopIndexRouteImport } from './routes/(site)/shop/index'
+import { Route as siteShopProductIdRouteImport } from './routes/(site)/shop/$productId'
+import { Route as siteShopCartRouteImport } from './routes/(site)/shop/cart'
+import { Route as siteShopCheckoutRouteImport } from './routes/(site)/shop/checkout'
+import { Route as siteShopThanksRouteImport } from './routes/(site)/shop/thanks'
+import { Route as siteShopTrackRouteImport } from './routes/(site)/shop/track'
 import { Route as AdminsharedAccessDeniedRouteImport } from './routes/admin/(shared)/access-denied'
 import { Route as AdminsharedCallbackRouteImport } from './routes/admin/(shared)/callback'
 import { Route as AdminsharedConfirmEmailRouteImport } from './routes/admin/(shared)/confirm-email'
@@ -24,6 +30,9 @@ import { Route as AdminsharedPendingRouteImport } from './routes/admin/(shared)/
 import { Route as AdminsharedRecoverPasswordRouteImport } from './routes/admin/(shared)/recover-password'
 import { Route as AdminsharedRegisterRouteImport } from './routes/admin/(shared)/register'
 import { Route as AdminsharedResetPasswordRouteImport } from './routes/admin/(shared)/reset-password'
+import { Route as ApiJobsTickRouteImport } from './routes/api/jobs/tick'
+import { Route as ApiWebhooksGelatoRouteImport } from './routes/api/webhooks/gelato'
+import { Route as ApiWebhooksStripeRouteImport } from './routes/api/webhooks/stripe'
 import { Route as AdminApperpIndexRouteImport } from './routes/admin/_app/(erp)/index'
 import { Route as AdminApperpCalendarRouteImport } from './routes/admin/_app/(erp)/calendar'
 import { Route as AdminAppsharedDesignRouteImport } from './routes/admin/_app/(shared)/design'
@@ -59,6 +68,8 @@ import { Route as AdminApperpExpensesNewRouteImport } from './routes/admin/_app/
 import { Route as AdminApperpFairsIndexRouteImport } from './routes/admin/_app/(erp)/fairs/index'
 import { Route as AdminApperpFairsFairIdRouteImport } from './routes/admin/_app/(erp)/fairs/$fairId'
 import { Route as AdminApperpFairsNewRouteImport } from './routes/admin/_app/(erp)/fairs/new'
+import { Route as AdminApperpMarketsIndexRouteImport } from './routes/admin/_app/(erp)/markets/index'
+import { Route as AdminApperpMarketsMarketIdRouteImport } from './routes/admin/_app/(erp)/markets/$marketId'
 import { Route as AdminApperpOrdersIndexRouteImport } from './routes/admin/_app/(erp)/orders/index'
 import { Route as AdminApperpOrdersOrderIdRouteImport } from './routes/admin/_app/(erp)/orders/$orderId'
 import { Route as AdminApperpOrdersNewRouteImport } from './routes/admin/_app/(erp)/orders/new'
@@ -141,6 +152,36 @@ const sharedSTokenRoute = sharedSTokenRouteImport.update({
   path: '/s/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const siteShopIndexRoute = siteShopIndexRouteImport.update({
+  id: '/(site)/shop/',
+  path: '/shop/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const siteShopProductIdRoute = siteShopProductIdRouteImport.update({
+  id: '/(site)/shop/$productId',
+  path: '/shop/$productId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const siteShopCartRoute = siteShopCartRouteImport.update({
+  id: '/(site)/shop/cart',
+  path: '/shop/cart',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const siteShopCheckoutRoute = siteShopCheckoutRouteImport.update({
+  id: '/(site)/shop/checkout',
+  path: '/shop/checkout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const siteShopThanksRoute = siteShopThanksRouteImport.update({
+  id: '/(site)/shop/thanks',
+  path: '/shop/thanks',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const siteShopTrackRoute = siteShopTrackRouteImport.update({
+  id: '/(site)/shop/track',
+  path: '/shop/track',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminsharedAccessDeniedRoute = AdminsharedAccessDeniedRouteImport.update({
   id: '/admin/(shared)/access-denied',
   path: '/admin/access-denied',
@@ -183,6 +224,21 @@ const AdminsharedResetPasswordRoute =
     path: '/admin/reset-password',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiJobsTickRoute = ApiJobsTickRouteImport.update({
+  id: '/api/jobs/tick',
+  path: '/api/jobs/tick',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiWebhooksGelatoRoute = ApiWebhooksGelatoRouteImport.update({
+  id: '/api/webhooks/gelato',
+  path: '/api/webhooks/gelato',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiWebhooksStripeRoute = ApiWebhooksStripeRouteImport.update({
+  id: '/api/webhooks/stripe',
+  path: '/api/webhooks/stripe',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminApperpIndexRoute = AdminApperpIndexRouteImport.update({
   id: '/(erp)/',
   path: '/',
@@ -371,6 +427,17 @@ const AdminApperpFairsNewRoute = AdminApperpFairsNewRouteImport.update({
   path: '/fairs/new',
   getParentRoute: () => AdminAppRoute,
 } as any)
+const AdminApperpMarketsIndexRoute = AdminApperpMarketsIndexRouteImport.update({
+  id: '/(erp)/markets/',
+  path: '/markets/',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminApperpMarketsMarketIdRoute =
+  AdminApperpMarketsMarketIdRouteImport.update({
+    id: '/(erp)/markets/$marketId',
+    path: '/markets/$marketId',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
 const AdminApperpOrdersIndexRoute = AdminApperpOrdersIndexRouteImport.update({
   id: '/(erp)/orders/',
   path: '/orders/',
@@ -640,6 +707,11 @@ export interface FileRoutesByFullPath {
   '/': typeof siteIndexRoute
   '/o/$token': typeof erpOTokenRoute
   '/s/$token': typeof sharedSTokenRoute
+  '/shop/$productId': typeof siteShopProductIdRoute
+  '/shop/cart': typeof siteShopCartRoute
+  '/shop/checkout': typeof siteShopCheckoutRoute
+  '/shop/thanks': typeof siteShopThanksRoute
+  '/shop/track': typeof siteShopTrackRoute
   '/admin/access-denied': typeof AdminsharedAccessDeniedRoute
   '/admin/callback': typeof AdminsharedCallbackRoute
   '/admin/confirm-email': typeof AdminsharedConfirmEmailRoute
@@ -648,6 +720,10 @@ export interface FileRoutesByFullPath {
   '/admin/recover-password': typeof AdminsharedRecoverPasswordRoute
   '/admin/register': typeof AdminsharedRegisterRoute
   '/admin/reset-password': typeof AdminsharedResetPasswordRoute
+  '/api/jobs/tick': typeof ApiJobsTickRoute
+  '/api/webhooks/gelato': typeof ApiWebhooksGelatoRoute
+  '/api/webhooks/stripe': typeof ApiWebhooksStripeRoute
+  '/shop/': typeof siteShopIndexRoute
   '/admin/calendar': typeof AdminApperpCalendarRoute
   '/admin/design': typeof AdminAppsharedDesignRoute
   '/admin/forbidden': typeof AdminAppsharedForbiddenRoute
@@ -676,6 +752,7 @@ export interface FileRoutesByFullPath {
   '/admin/expenses/new': typeof AdminApperpExpensesNewRoute
   '/admin/fairs/$fairId': typeof AdminApperpFairsFairIdRoute
   '/admin/fairs/new': typeof AdminApperpFairsNewRoute
+  '/admin/markets/$marketId': typeof AdminApperpMarketsMarketIdRoute
   '/admin/orders/$orderId': typeof AdminApperpOrdersOrderIdRoute
   '/admin/orders/new': typeof AdminApperpOrdersNewRoute
   '/admin/products/$productId': typeof AdminApperpProductsProductIdRoute
@@ -706,6 +783,7 @@ export interface FileRoutesByFullPath {
   '/admin/customers/': typeof AdminApperpCustomersIndexRoute
   '/admin/expenses/': typeof AdminApperpExpensesIndexRoute
   '/admin/fairs/': typeof AdminApperpFairsIndexRoute
+  '/admin/markets/': typeof AdminApperpMarketsIndexRoute
   '/admin/orders/': typeof AdminApperpOrdersIndexRoute
   '/admin/payments/': typeof AdminApperpPaymentsIndexRoute
   '/admin/products/': typeof AdminApperpProductsIndexRoute
@@ -737,6 +815,11 @@ export interface FileRoutesByTo {
   '/': typeof siteIndexRoute
   '/o/$token': typeof erpOTokenRoute
   '/s/$token': typeof sharedSTokenRoute
+  '/shop/$productId': typeof siteShopProductIdRoute
+  '/shop/cart': typeof siteShopCartRoute
+  '/shop/checkout': typeof siteShopCheckoutRoute
+  '/shop/thanks': typeof siteShopThanksRoute
+  '/shop/track': typeof siteShopTrackRoute
   '/admin/access-denied': typeof AdminsharedAccessDeniedRoute
   '/admin/callback': typeof AdminsharedCallbackRoute
   '/admin/confirm-email': typeof AdminsharedConfirmEmailRoute
@@ -745,6 +828,10 @@ export interface FileRoutesByTo {
   '/admin/recover-password': typeof AdminsharedRecoverPasswordRoute
   '/admin/register': typeof AdminsharedRegisterRoute
   '/admin/reset-password': typeof AdminsharedResetPasswordRoute
+  '/api/jobs/tick': typeof ApiJobsTickRoute
+  '/api/webhooks/gelato': typeof ApiWebhooksGelatoRoute
+  '/api/webhooks/stripe': typeof ApiWebhooksStripeRoute
+  '/shop': typeof siteShopIndexRoute
   '/admin/calendar': typeof AdminApperpCalendarRoute
   '/admin/design': typeof AdminAppsharedDesignRoute
   '/admin/forbidden': typeof AdminAppsharedForbiddenRoute
@@ -773,6 +860,7 @@ export interface FileRoutesByTo {
   '/admin/expenses/new': typeof AdminApperpExpensesNewRoute
   '/admin/fairs/$fairId': typeof AdminApperpFairsFairIdRoute
   '/admin/fairs/new': typeof AdminApperpFairsNewRoute
+  '/admin/markets/$marketId': typeof AdminApperpMarketsMarketIdRoute
   '/admin/orders/$orderId': typeof AdminApperpOrdersOrderIdRoute
   '/admin/orders/new': typeof AdminApperpOrdersNewRoute
   '/admin/products/$productId': typeof AdminApperpProductsProductIdRoute
@@ -803,6 +891,7 @@ export interface FileRoutesByTo {
   '/admin/customers': typeof AdminApperpCustomersIndexRoute
   '/admin/expenses': typeof AdminApperpExpensesIndexRoute
   '/admin/fairs': typeof AdminApperpFairsIndexRoute
+  '/admin/markets': typeof AdminApperpMarketsIndexRoute
   '/admin/orders': typeof AdminApperpOrdersIndexRoute
   '/admin/payments': typeof AdminApperpPaymentsIndexRoute
   '/admin/products': typeof AdminApperpProductsIndexRoute
@@ -836,6 +925,11 @@ export interface FileRoutesById {
   '/(site)/': typeof siteIndexRoute
   '/(erp)/o/$token': typeof erpOTokenRoute
   '/(shared)/s/$token': typeof sharedSTokenRoute
+  '/(site)/shop/$productId': typeof siteShopProductIdRoute
+  '/(site)/shop/cart': typeof siteShopCartRoute
+  '/(site)/shop/checkout': typeof siteShopCheckoutRoute
+  '/(site)/shop/thanks': typeof siteShopThanksRoute
+  '/(site)/shop/track': typeof siteShopTrackRoute
   '/admin/(shared)/access-denied': typeof AdminsharedAccessDeniedRoute
   '/admin/(shared)/callback': typeof AdminsharedCallbackRoute
   '/admin/(shared)/confirm-email': typeof AdminsharedConfirmEmailRoute
@@ -844,6 +938,10 @@ export interface FileRoutesById {
   '/admin/(shared)/recover-password': typeof AdminsharedRecoverPasswordRoute
   '/admin/(shared)/register': typeof AdminsharedRegisterRoute
   '/admin/(shared)/reset-password': typeof AdminsharedResetPasswordRoute
+  '/api/jobs/tick': typeof ApiJobsTickRoute
+  '/api/webhooks/gelato': typeof ApiWebhooksGelatoRoute
+  '/api/webhooks/stripe': typeof ApiWebhooksStripeRoute
+  '/(site)/shop/': typeof siteShopIndexRoute
   '/admin/_app/(erp)/calendar': typeof AdminApperpCalendarRoute
   '/admin/_app/(shared)/design': typeof AdminAppsharedDesignRoute
   '/admin/_app/(shared)/forbidden': typeof AdminAppsharedForbiddenRoute
@@ -872,6 +970,7 @@ export interface FileRoutesById {
   '/admin/_app/(erp)/expenses/new': typeof AdminApperpExpensesNewRoute
   '/admin/_app/(erp)/fairs/$fairId': typeof AdminApperpFairsFairIdRoute
   '/admin/_app/(erp)/fairs/new': typeof AdminApperpFairsNewRoute
+  '/admin/_app/(erp)/markets/$marketId': typeof AdminApperpMarketsMarketIdRoute
   '/admin/_app/(erp)/orders/$orderId': typeof AdminApperpOrdersOrderIdRoute
   '/admin/_app/(erp)/orders/new': typeof AdminApperpOrdersNewRoute
   '/admin/_app/(erp)/products/$productId': typeof AdminApperpProductsProductIdRoute
@@ -902,6 +1001,7 @@ export interface FileRoutesById {
   '/admin/_app/(erp)/customers/': typeof AdminApperpCustomersIndexRoute
   '/admin/_app/(erp)/expenses/': typeof AdminApperpExpensesIndexRoute
   '/admin/_app/(erp)/fairs/': typeof AdminApperpFairsIndexRoute
+  '/admin/_app/(erp)/markets/': typeof AdminApperpMarketsIndexRoute
   '/admin/_app/(erp)/orders/': typeof AdminApperpOrdersIndexRoute
   '/admin/_app/(erp)/payments/': typeof AdminApperpPaymentsIndexRoute
   '/admin/_app/(erp)/products/': typeof AdminApperpProductsIndexRoute
@@ -936,6 +1036,11 @@ export interface FileRouteTypes {
     | '/'
     | '/o/$token'
     | '/s/$token'
+    | '/shop/$productId'
+    | '/shop/cart'
+    | '/shop/checkout'
+    | '/shop/thanks'
+    | '/shop/track'
     | '/admin/access-denied'
     | '/admin/callback'
     | '/admin/confirm-email'
@@ -944,6 +1049,10 @@ export interface FileRouteTypes {
     | '/admin/recover-password'
     | '/admin/register'
     | '/admin/reset-password'
+    | '/api/jobs/tick'
+    | '/api/webhooks/gelato'
+    | '/api/webhooks/stripe'
+    | '/shop/'
     | '/admin/calendar'
     | '/admin/design'
     | '/admin/forbidden'
@@ -972,6 +1081,7 @@ export interface FileRouteTypes {
     | '/admin/expenses/new'
     | '/admin/fairs/$fairId'
     | '/admin/fairs/new'
+    | '/admin/markets/$marketId'
     | '/admin/orders/$orderId'
     | '/admin/orders/new'
     | '/admin/products/$productId'
@@ -1002,6 +1112,7 @@ export interface FileRouteTypes {
     | '/admin/customers/'
     | '/admin/expenses/'
     | '/admin/fairs/'
+    | '/admin/markets/'
     | '/admin/orders/'
     | '/admin/payments/'
     | '/admin/products/'
@@ -1033,6 +1144,11 @@ export interface FileRouteTypes {
     | '/'
     | '/o/$token'
     | '/s/$token'
+    | '/shop/$productId'
+    | '/shop/cart'
+    | '/shop/checkout'
+    | '/shop/thanks'
+    | '/shop/track'
     | '/admin/access-denied'
     | '/admin/callback'
     | '/admin/confirm-email'
@@ -1041,6 +1157,10 @@ export interface FileRouteTypes {
     | '/admin/recover-password'
     | '/admin/register'
     | '/admin/reset-password'
+    | '/api/jobs/tick'
+    | '/api/webhooks/gelato'
+    | '/api/webhooks/stripe'
+    | '/shop'
     | '/admin/calendar'
     | '/admin/design'
     | '/admin/forbidden'
@@ -1069,6 +1189,7 @@ export interface FileRouteTypes {
     | '/admin/expenses/new'
     | '/admin/fairs/$fairId'
     | '/admin/fairs/new'
+    | '/admin/markets/$marketId'
     | '/admin/orders/$orderId'
     | '/admin/orders/new'
     | '/admin/products/$productId'
@@ -1099,6 +1220,7 @@ export interface FileRouteTypes {
     | '/admin/customers'
     | '/admin/expenses'
     | '/admin/fairs'
+    | '/admin/markets'
     | '/admin/orders'
     | '/admin/payments'
     | '/admin/products'
@@ -1131,6 +1253,11 @@ export interface FileRouteTypes {
     | '/(site)/'
     | '/(erp)/o/$token'
     | '/(shared)/s/$token'
+    | '/(site)/shop/$productId'
+    | '/(site)/shop/cart'
+    | '/(site)/shop/checkout'
+    | '/(site)/shop/thanks'
+    | '/(site)/shop/track'
     | '/admin/(shared)/access-denied'
     | '/admin/(shared)/callback'
     | '/admin/(shared)/confirm-email'
@@ -1139,6 +1266,10 @@ export interface FileRouteTypes {
     | '/admin/(shared)/recover-password'
     | '/admin/(shared)/register'
     | '/admin/(shared)/reset-password'
+    | '/api/jobs/tick'
+    | '/api/webhooks/gelato'
+    | '/api/webhooks/stripe'
+    | '/(site)/shop/'
     | '/admin/_app/(erp)/calendar'
     | '/admin/_app/(shared)/design'
     | '/admin/_app/(shared)/forbidden'
@@ -1167,6 +1298,7 @@ export interface FileRouteTypes {
     | '/admin/_app/(erp)/expenses/new'
     | '/admin/_app/(erp)/fairs/$fairId'
     | '/admin/_app/(erp)/fairs/new'
+    | '/admin/_app/(erp)/markets/$marketId'
     | '/admin/_app/(erp)/orders/$orderId'
     | '/admin/_app/(erp)/orders/new'
     | '/admin/_app/(erp)/products/$productId'
@@ -1197,6 +1329,7 @@ export interface FileRouteTypes {
     | '/admin/_app/(erp)/customers/'
     | '/admin/_app/(erp)/expenses/'
     | '/admin/_app/(erp)/fairs/'
+    | '/admin/_app/(erp)/markets/'
     | '/admin/_app/(erp)/orders/'
     | '/admin/_app/(erp)/payments/'
     | '/admin/_app/(erp)/products/'
@@ -1230,6 +1363,11 @@ export interface RootRouteChildren {
   siteIndexRoute: typeof siteIndexRoute
   erpOTokenRoute: typeof erpOTokenRoute
   sharedSTokenRoute: typeof sharedSTokenRoute
+  siteShopProductIdRoute: typeof siteShopProductIdRoute
+  siteShopCartRoute: typeof siteShopCartRoute
+  siteShopCheckoutRoute: typeof siteShopCheckoutRoute
+  siteShopThanksRoute: typeof siteShopThanksRoute
+  siteShopTrackRoute: typeof siteShopTrackRoute
   AdminsharedAccessDeniedRoute: typeof AdminsharedAccessDeniedRoute
   AdminsharedCallbackRoute: typeof AdminsharedCallbackRoute
   AdminsharedConfirmEmailRoute: typeof AdminsharedConfirmEmailRoute
@@ -1238,6 +1376,10 @@ export interface RootRouteChildren {
   AdminsharedRecoverPasswordRoute: typeof AdminsharedRecoverPasswordRoute
   AdminsharedRegisterRoute: typeof AdminsharedRegisterRoute
   AdminsharedResetPasswordRoute: typeof AdminsharedResetPasswordRoute
+  ApiJobsTickRoute: typeof ApiJobsTickRoute
+  ApiWebhooksGelatoRoute: typeof ApiWebhooksGelatoRoute
+  ApiWebhooksStripeRoute: typeof ApiWebhooksStripeRoute
+  siteShopIndexRoute: typeof siteShopIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1289,6 +1431,48 @@ declare module '@tanstack/react-router' {
       path: '/s/$token'
       fullPath: '/s/$token'
       preLoaderRoute: typeof sharedSTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/(site)/shop/': {
+      id: '/(site)/shop/'
+      path: '/shop'
+      fullPath: '/shop/'
+      preLoaderRoute: typeof siteShopIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/(site)/shop/$productId': {
+      id: '/(site)/shop/$productId'
+      path: '/shop/$productId'
+      fullPath: '/shop/$productId'
+      preLoaderRoute: typeof siteShopProductIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/(site)/shop/cart': {
+      id: '/(site)/shop/cart'
+      path: '/shop/cart'
+      fullPath: '/shop/cart'
+      preLoaderRoute: typeof siteShopCartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/(site)/shop/checkout': {
+      id: '/(site)/shop/checkout'
+      path: '/shop/checkout'
+      fullPath: '/shop/checkout'
+      preLoaderRoute: typeof siteShopCheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/(site)/shop/thanks': {
+      id: '/(site)/shop/thanks'
+      path: '/shop/thanks'
+      fullPath: '/shop/thanks'
+      preLoaderRoute: typeof siteShopThanksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/(site)/shop/track': {
+      id: '/(site)/shop/track'
+      path: '/shop/track'
+      fullPath: '/shop/track'
+      preLoaderRoute: typeof siteShopTrackRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/(shared)/access-denied': {
@@ -1345,6 +1529,27 @@ declare module '@tanstack/react-router' {
       path: '/admin/reset-password'
       fullPath: '/admin/reset-password'
       preLoaderRoute: typeof AdminsharedResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/jobs/tick': {
+      id: '/api/jobs/tick'
+      path: '/api/jobs/tick'
+      fullPath: '/api/jobs/tick'
+      preLoaderRoute: typeof ApiJobsTickRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/webhooks/gelato': {
+      id: '/api/webhooks/gelato'
+      path: '/api/webhooks/gelato'
+      fullPath: '/api/webhooks/gelato'
+      preLoaderRoute: typeof ApiWebhooksGelatoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/webhooks/stripe': {
+      id: '/api/webhooks/stripe'
+      path: '/api/webhooks/stripe'
+      fullPath: '/api/webhooks/stripe'
+      preLoaderRoute: typeof ApiWebhooksStripeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/_app/(erp)/': {
@@ -1590,6 +1795,20 @@ declare module '@tanstack/react-router' {
       path: '/fairs/new'
       fullPath: '/admin/fairs/new'
       preLoaderRoute: typeof AdminApperpFairsNewRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(erp)/markets/': {
+      id: '/admin/_app/(erp)/markets/'
+      path: '/markets'
+      fullPath: '/admin/markets/'
+      preLoaderRoute: typeof AdminApperpMarketsIndexRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(erp)/markets/$marketId': {
+      id: '/admin/_app/(erp)/markets/$marketId'
+      path: '/markets/$marketId'
+      fullPath: '/admin/markets/$marketId'
+      preLoaderRoute: typeof AdminApperpMarketsMarketIdRouteImport
       parentRoute: typeof AdminAppRoute
     }
     '/admin/_app/(erp)/orders/': {
@@ -1946,6 +2165,7 @@ interface AdminAppRouteChildren {
   AdminApperpExpensesNewRoute: typeof AdminApperpExpensesNewRoute
   AdminApperpFairsFairIdRoute: typeof AdminApperpFairsFairIdRoute
   AdminApperpFairsNewRoute: typeof AdminApperpFairsNewRoute
+  AdminApperpMarketsMarketIdRoute: typeof AdminApperpMarketsMarketIdRoute
   AdminApperpOrdersOrderIdRoute: typeof AdminApperpOrdersOrderIdRoute
   AdminApperpOrdersNewRoute: typeof AdminApperpOrdersNewRoute
   AdminApperpProductsProductIdRoute: typeof AdminApperpProductsProductIdRoute
@@ -1976,6 +2196,7 @@ interface AdminAppRouteChildren {
   AdminApperpCustomersIndexRoute: typeof AdminApperpCustomersIndexRoute
   AdminApperpExpensesIndexRoute: typeof AdminApperpExpensesIndexRoute
   AdminApperpFairsIndexRoute: typeof AdminApperpFairsIndexRoute
+  AdminApperpMarketsIndexRoute: typeof AdminApperpMarketsIndexRoute
   AdminApperpOrdersIndexRoute: typeof AdminApperpOrdersIndexRoute
   AdminApperpPaymentsIndexRoute: typeof AdminApperpPaymentsIndexRoute
   AdminApperpProductsIndexRoute: typeof AdminApperpProductsIndexRoute
@@ -2031,6 +2252,7 @@ const AdminAppRouteChildren: AdminAppRouteChildren = {
   AdminApperpExpensesNewRoute: AdminApperpExpensesNewRoute,
   AdminApperpFairsFairIdRoute: AdminApperpFairsFairIdRoute,
   AdminApperpFairsNewRoute: AdminApperpFairsNewRoute,
+  AdminApperpMarketsMarketIdRoute: AdminApperpMarketsMarketIdRoute,
   AdminApperpOrdersOrderIdRoute: AdminApperpOrdersOrderIdRoute,
   AdminApperpOrdersNewRoute: AdminApperpOrdersNewRoute,
   AdminApperpProductsProductIdRoute: AdminApperpProductsProductIdRoute,
@@ -2061,6 +2283,7 @@ const AdminAppRouteChildren: AdminAppRouteChildren = {
   AdminApperpCustomersIndexRoute: AdminApperpCustomersIndexRoute,
   AdminApperpExpensesIndexRoute: AdminApperpExpensesIndexRoute,
   AdminApperpFairsIndexRoute: AdminApperpFairsIndexRoute,
+  AdminApperpMarketsIndexRoute: AdminApperpMarketsIndexRoute,
   AdminApperpOrdersIndexRoute: AdminApperpOrdersIndexRoute,
   AdminApperpPaymentsIndexRoute: AdminApperpPaymentsIndexRoute,
   AdminApperpProductsIndexRoute: AdminApperpProductsIndexRoute,
@@ -2101,6 +2324,11 @@ const rootRouteChildren: RootRouteChildren = {
   siteIndexRoute: siteIndexRoute,
   erpOTokenRoute: erpOTokenRoute,
   sharedSTokenRoute: sharedSTokenRoute,
+  siteShopProductIdRoute: siteShopProductIdRoute,
+  siteShopCartRoute: siteShopCartRoute,
+  siteShopCheckoutRoute: siteShopCheckoutRoute,
+  siteShopThanksRoute: siteShopThanksRoute,
+  siteShopTrackRoute: siteShopTrackRoute,
   AdminsharedAccessDeniedRoute: AdminsharedAccessDeniedRoute,
   AdminsharedCallbackRoute: AdminsharedCallbackRoute,
   AdminsharedConfirmEmailRoute: AdminsharedConfirmEmailRoute,
@@ -2109,6 +2337,10 @@ const rootRouteChildren: RootRouteChildren = {
   AdminsharedRecoverPasswordRoute: AdminsharedRecoverPasswordRoute,
   AdminsharedRegisterRoute: AdminsharedRegisterRoute,
   AdminsharedResetPasswordRoute: AdminsharedResetPasswordRoute,
+  ApiJobsTickRoute: ApiJobsTickRoute,
+  ApiWebhooksGelatoRoute: ApiWebhooksGelatoRoute,
+  ApiWebhooksStripeRoute: ApiWebhooksStripeRoute,
+  siteShopIndexRoute: siteShopIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

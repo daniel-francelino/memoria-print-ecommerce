@@ -12,7 +12,7 @@ Dev commands: `stack:dev:up` (starts, applies new migrations and new seeds, prin
 
 Point the app at it: copy the lines printed by `npm run stack:dev:env` into `.env.local` (`STORAGE_PROVIDER` empty = Supabase Storage). First login: the admin from `20261005000100_seed_admin.sql`.
 
-Seeds: `supabase/seeders/dev/*.sql`, applied once each (ledger `public._stack_seeds`), idempotent, run as the admin. Add a file to extend the dev data. Currently: categories, attributes, collections, products with variants, customers, stock items. Markets stay closed.
+Seeds: `supabase/seeders/dev/*.sql`, applied once each (ledger `public._stack_seeds`), run as the admin. `001` is a small sample catalog (committed). `002_prod_snapshot.sql` is a copy of production made by `npm run stack:dev:pull-prod` (needs `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`, read-only GETs): it replaces the dev copy of every table it pulls (`truncate ... cascade`), anonymizes customers, suppliers, addresses and free text, and skips auth, roles, tokens, gateway data, job queues and visitor telemetry. It is git-ignored: regenerate it, then `npm run stack:dev:seed -- --force`. Tables missing in production (the e-commerce ones) are left as migrations created them. Files are not copied: media rows exist, the objects do not.
 
 Tests: `npm run test:db` starts the test stack if needed, seeds it, runs every `supabase/tests/L*.sql`, reports pass/fail and tears down (`-- --keep` is not wired: use `stack:test:up` first to keep it).
 

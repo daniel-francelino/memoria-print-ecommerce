@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { requireActionServer } from "@/lib/shared/auth/server-guards";
+import { requireActionServer, type Caller } from "@/lib/shared/auth/server-guards";
 import {
   invalid,
   notFound,
@@ -40,8 +40,6 @@ import type {
 } from "./types";
 import { ALL } from "@/lib/shared/enums";
 import { Action } from "@/lib/shared/auth/actions";
-
-type Caller = NonNullable<Awaited<ReturnType<typeof requireActionServer>>>;
 
 const hasAction = async (caller: Caller, action: string) =>
   (await caller.supabase.rpc("has_action", { p_action: action })).data === true;

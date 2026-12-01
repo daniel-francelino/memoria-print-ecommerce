@@ -14,6 +14,7 @@ import { StorySection } from "@/components/site/home/story-section";
 import { ValuesSection } from "@/components/site/home/values-section";
 import { FadeIn } from "@/components/site/motion/fade-in";
 import { MotionLink } from "@/components/site/motion/motion-link";
+import { useShopOffer } from "@/components/site/shop/use-shop-offer";
 import type { CatalogTranslation, HomeTranslation } from "@/lib/shared/content/section-texts";
 import { localizeBlock, type BlockContent } from "@/lib/shared/content/blocks";
 import { buttonLink } from "@/lib/shared/content/link";
@@ -47,6 +48,8 @@ function textsOf<K extends keyof SectionTexts>(_component: K, texts: T): Section
   return texts as unknown as SectionTexts[K];
 }
 
+const SHOP_PRINT_LABEL = "Ver na loja";
+
 const BACKGROUND: Record<string, string> = {
   areia: "bg-areia",
   "areia-clara": "bg-areia-clara",
@@ -63,6 +66,7 @@ const SPACING: Record<string, string> = {
 function CatalogBlock({ t }: { t: T }) {
   const { language, site } = useRender();
   const tc = useCommonTexts(t);
+  const offer = useShopOffer();
   const fromShowcase = useMemo(() => showcaseCollections(site), [site]);
   const collections = useMemo(() => fromShowcase ?? [], [fromShowcase]);
   const [query, setQuery] = useState("");
@@ -128,6 +132,14 @@ function CatalogBlock({ t }: { t: T }) {
                 ctaLabel={tc.printCta}
                 ctaHrefFor={(print) =>
                   `https://wa.me/${site.contacts.whatsapp}?text=${encodeURIComponent(tc.whatsapp.perPrint(print.title[language]))}`
+                }
+                shopLinkFor={(print) =>
+                  offer?.productIds.has(print.id)
+                    ? {
+                        href: `/shop/${print.id}?country=${offer.country}`,
+                        label: SHOP_PRINT_LABEL,
+                      }
+                    : null
                 }
                 enableLightbox
                 closeLabel={tc.close}
