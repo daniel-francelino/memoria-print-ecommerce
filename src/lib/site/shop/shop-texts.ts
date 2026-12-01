@@ -121,6 +121,7 @@ export interface ShopTexts {
     checkout: string;
     clear: string;
     blockedNote: string;
+    paymentNotCompleted: string;
     update: string;
     remove: string;
     unavailable: string;
@@ -328,6 +329,7 @@ const pt: ShopTexts = {
     checkout: "Continuar",
     clear: "Esvaziar a sacola",
     blockedNote: "Retire da sacola os prints indisponíveis para continuar.",
+    paymentNotCompleted: "O pagamento não foi concluído. A sua sacola continua aqui.",
     update: "Atualizar",
     remove: "Retirar da sacola",
     unavailable: "Este print não está disponível de momento. Retire-o da sacola para continuar.",
@@ -554,6 +556,7 @@ const en: ShopTexts = {
     checkout: "Continue",
     clear: "Empty the bag",
     blockedNote: "Remove the unavailable prints from your bag to continue.",
+    paymentNotCompleted: "The payment was not completed. Your bag is still here.",
     update: "Update",
     remove: "Remove from bag",
     unavailable: "This print is not available right now. Remove it from your bag to continue.",
@@ -780,6 +783,7 @@ const es: ShopTexts = {
     checkout: "Continuar",
     clear: "Vaciar la cesta",
     blockedNote: "Quita de la cesta los prints no disponibles para continuar.",
+    paymentNotCompleted: "El pago no se completó. Tu cesta sigue aquí.",
     update: "Actualizar",
     remove: "Quitar de la cesta",
     unavailable: "Este print no está disponible por ahora. Quítalo de la cesta para continuar.",

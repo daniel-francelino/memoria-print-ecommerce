@@ -17,14 +17,16 @@ import { cn } from "@/lib/shared/utils";
 import { subtotalOf } from "@/lib/site/shop/cart-subtotal";
 import { shopTextsOf } from "@/lib/site/shop/shop-head";
 import { siteButtonClass } from "@/lib/site/button-class";
-import { CHECKOUT_PATH } from "@/lib/site/shop/shop-paths";
+import { CHECKOUT_PATH, PAYMENT_NOT_COMPLETED, PAYMENT_PARAM } from "@/lib/site/shop/shop-paths";
 
 const ROBOTS_NOINDEX = "noindex";
 
-export const Route = createFileRoute("/(site)/_store/sacola")({
+export const Route = createFileRoute("/(site)/_store/bag")({
   head: ({ matches }) => ({
     meta: [{ title: shopTextsOf(matches).cart.title }, { name: "robots", content: ROBOTS_NOINDEX }],
   }),
+  validateSearch: (search: Record<string, unknown>): { payment?: string } =>
+    search[PAYMENT_PARAM] === PAYMENT_NOT_COMPLETED ? { payment: PAYMENT_NOT_COMPLETED } : {},
   component: CartPage,
 });
 
@@ -43,6 +45,7 @@ function EmptyBag() {
 }
 
 function CartPage() {
+  const { payment } = Route.useSearch();
   const catalogHref = useCollectionIndexPath();
   const texts = useShopTexts();
   const query = useCart();
@@ -65,6 +68,11 @@ function CartPage() {
       <h1 ref={headingRef} tabIndex={-1} className="font-display text-3xl text-tinta outline-none">
         {texts.cart.heading}
       </h1>
+      {payment === PAYMENT_NOT_COMPLETED ? (
+        <p role="status" className="rounded-md border border-borda bg-areia-escura p-4 text-tinta">
+          {texts.cart.paymentNotCompleted}
+        </p>
+      ) : null}
       {query.isPending ? <ShopLoading variant={ShopLoadingVariant.Cart} /> : null}
       {query.isError ? (
         <ShopError message={texts.errors.cart} onRetry={() => query.refetch()} />

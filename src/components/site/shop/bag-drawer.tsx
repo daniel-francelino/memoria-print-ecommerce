@@ -1,6 +1,8 @@
+import { ImageSource } from "@/components/site/shop/image-source";
+import { ProductImage } from "@/components/site/shop/product-image";
 import { useCollectionIndexPath } from "@/components/site/shop/use-collection-index-path";
 import { useEffect, useRef, type ReactNode } from "react";
-import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
+import { Minus, Plus, Trash2 } from "lucide-react";
 import {
   Sheet,
   SheetClose,
@@ -51,11 +53,8 @@ function DrawerLine({
   };
   return (
     <li className="flex gap-3 border-b border-borda py-4">
-      <div
-        aria-hidden="true"
-        className="flex h-20 w-16 shrink-0 items-center justify-center rounded-md border border-borda bg-areia-escura text-tinta-suave"
-      >
-        <ShoppingBag className="size-5" />
+      <div className="w-16 shrink-0">
+        <ProductImage image={item.image} name={item.productName} source={ImageSource.Thumb} />
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex items-start justify-between gap-3">
@@ -65,7 +64,9 @@ function DrawerLine({
           )}
         </div>
         <p className="text-sm text-tinta-suave">
-          {texts.cart.sku} {item.sku}
+          {item.options.length > 0
+            ? item.options.map((entry) => entry.option).join(" · ")
+            : `${texts.cart.sku} ${item.sku}`}
         </p>
         {item.available ? null : (
           <p role="alert" className="text-sm text-terracota-escura">

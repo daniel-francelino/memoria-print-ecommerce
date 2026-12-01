@@ -23,7 +23,7 @@ import { getShopSeo } from "@/lib/site/shop/seo.functions";
 
 const COUNTRY_PATTERN = /^[A-Z]{2}$/;
 
-export const Route = createFileRoute("/(site)/_store/$lang/print/$productId")({
+export const Route = createFileRoute("/(site)/_store/$lang/product/$productId")({
   beforeLoad: ({ params }) => {
     if (!isSupportedLanguage(params.lang)) throw notFound();
   },
@@ -95,7 +95,7 @@ function ShopProductPage() {
   return (
     <div className="flex flex-col gap-8">
       <Link
-        to="/$lang/colecao"
+        to="/$lang/collection"
         params={{ lang }}
         search={country ? { country } : {}}
         className={shopLinkClass}

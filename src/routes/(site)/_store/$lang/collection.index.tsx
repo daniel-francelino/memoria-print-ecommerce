@@ -52,7 +52,7 @@ const sortItems = (items: CatalogItem[], sort: SortKey): CatalogItem[] => {
   return items;
 };
 
-export const Route = createFileRoute("/(site)/_store/$lang/colecao/")({
+export const Route = createFileRoute("/(site)/_store/$lang/collection/")({
   beforeLoad: ({ params }) => {
     if (!isSupportedLanguage(params.lang)) throw notFound();
   },
@@ -155,7 +155,7 @@ function Catalog({
       <nav className="flex justify-between">
         {page > 1 ? (
           <Link
-            to="/$lang/colecao"
+            to="/$lang/collection"
             params={{ lang }}
             search={searchOf(country, page - 1, sort)}
             className={shopLinkClass}
@@ -167,7 +167,7 @@ function Catalog({
         )}
         {hasNext ? (
           <Link
-            to="/$lang/colecao"
+            to="/$lang/collection"
             params={{ lang }}
             search={searchOf(country, page + 1, sort)}
             className={shopLinkClass}

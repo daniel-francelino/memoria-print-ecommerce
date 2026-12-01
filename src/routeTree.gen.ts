@@ -17,10 +17,10 @@ import { Route as siteSitemapDotxmlRouteImport } from './routes/(site)/sitemap[.
 import { Route as AdminAppRouteImport } from './routes/admin/_app'
 import { Route as erpOTokenRouteImport } from './routes/(erp)/o.$token'
 import { Route as sharedSTokenRouteImport } from './routes/(shared)/s.$token'
-import { Route as siteStoreAcompanharRouteImport } from './routes/(site)/_store/acompanhar'
-import { Route as siteStoreObrigadoRouteImport } from './routes/(site)/_store/obrigado'
-import { Route as siteStorePagamentoRouteImport } from './routes/(site)/_store/pagamento'
-import { Route as siteStoreSacolaRouteImport } from './routes/(site)/_store/sacola'
+import { Route as siteStoreBagRouteImport } from './routes/(site)/_store/bag'
+import { Route as siteStoreCheckoutRouteImport } from './routes/(site)/_store/checkout'
+import { Route as siteStoreThanksRouteImport } from './routes/(site)/_store/thanks'
+import { Route as siteStoreTrackRouteImport } from './routes/(site)/_store/track'
 import { Route as AdminsharedAccessDeniedRouteImport } from './routes/admin/(shared)/access-denied'
 import { Route as AdminsharedCallbackRouteImport } from './routes/admin/(shared)/callback'
 import { Route as AdminsharedConfirmEmailRouteImport } from './routes/admin/(shared)/confirm-email'
@@ -40,8 +40,9 @@ import { Route as AdminAppsharedNotificationsRouteImport } from './routes/admin/
 import { Route as AdminAppsharedProfileRouteImport } from './routes/admin/_app/(shared)/profile'
 import { Route as AdminAppsharedRolesRouteImport } from './routes/admin/_app/(shared)/roles'
 import { Route as AdminAppsharedUsersRouteImport } from './routes/admin/_app/(shared)/users'
-import { Route as siteStoreLangColecaoIndexRouteImport } from './routes/(site)/_store/$lang/colecao.index'
-import { Route as siteStoreLangPrintProductIdRouteImport } from './routes/(site)/_store/$lang/print.$productId'
+import { Route as siteStoreLangCollectionIndexRouteImport } from './routes/(site)/_store/$lang/collection.index'
+import { Route as siteStoreLangCollectionSlugRouteImport } from './routes/(site)/_store/$lang/collection.$slug'
+import { Route as siteStoreLangProductProductIdRouteImport } from './routes/(site)/_store/$lang/product.$productId'
 import { Route as AdminAppcmsSiteIndexRouteImport } from './routes/admin/_app/(cms)/site/index'
 import { Route as AdminAppcmsSiteFairsRouteImport } from './routes/admin/_app/(cms)/site/fairs'
 import { Route as AdminAppcmsSiteLibraryRouteImport } from './routes/admin/_app/(cms)/site/library'
@@ -157,24 +158,24 @@ const sharedSTokenRoute = sharedSTokenRouteImport.update({
   path: '/s/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
-const siteStoreAcompanharRoute = siteStoreAcompanharRouteImport.update({
-  id: '/acompanhar',
-  path: '/acompanhar',
+const siteStoreBagRoute = siteStoreBagRouteImport.update({
+  id: '/bag',
+  path: '/bag',
   getParentRoute: () => siteStoreRouteRoute,
 } as any)
-const siteStoreObrigadoRoute = siteStoreObrigadoRouteImport.update({
-  id: '/obrigado',
-  path: '/obrigado',
+const siteStoreCheckoutRoute = siteStoreCheckoutRouteImport.update({
+  id: '/checkout',
+  path: '/checkout',
   getParentRoute: () => siteStoreRouteRoute,
 } as any)
-const siteStorePagamentoRoute = siteStorePagamentoRouteImport.update({
-  id: '/pagamento',
-  path: '/pagamento',
+const siteStoreThanksRoute = siteStoreThanksRouteImport.update({
+  id: '/thanks',
+  path: '/thanks',
   getParentRoute: () => siteStoreRouteRoute,
 } as any)
-const siteStoreSacolaRoute = siteStoreSacolaRouteImport.update({
-  id: '/sacola',
-  path: '/sacola',
+const siteStoreTrackRoute = siteStoreTrackRouteImport.update({
+  id: '/track',
+  path: '/track',
   getParentRoute: () => siteStoreRouteRoute,
 } as any)
 const AdminsharedAccessDeniedRoute = AdminsharedAccessDeniedRouteImport.update({
@@ -275,16 +276,22 @@ const AdminAppsharedUsersRoute = AdminAppsharedUsersRouteImport.update({
   path: '/users',
   getParentRoute: () => AdminAppRoute,
 } as any)
-const siteStoreLangColecaoIndexRoute =
-  siteStoreLangColecaoIndexRouteImport.update({
-    id: '/$lang/colecao/',
-    path: '/$lang/colecao/',
+const siteStoreLangCollectionIndexRoute =
+  siteStoreLangCollectionIndexRouteImport.update({
+    id: '/$lang/collection/',
+    path: '/$lang/collection/',
     getParentRoute: () => siteStoreRouteRoute,
   } as any)
-const siteStoreLangPrintProductIdRoute =
-  siteStoreLangPrintProductIdRouteImport.update({
-    id: '/$lang/print/$productId',
-    path: '/$lang/print/$productId',
+const siteStoreLangCollectionSlugRoute =
+  siteStoreLangCollectionSlugRouteImport.update({
+    id: '/$lang/collection/$slug',
+    path: '/$lang/collection/$slug',
+    getParentRoute: () => siteStoreRouteRoute,
+  } as any)
+const siteStoreLangProductProductIdRoute =
+  siteStoreLangProductProductIdRouteImport.update({
+    id: '/$lang/product/$productId',
+    path: '/$lang/product/$productId',
     getParentRoute: () => siteStoreRouteRoute,
   } as any)
 const AdminAppcmsSiteIndexRoute = AdminAppcmsSiteIndexRouteImport.update({
@@ -714,10 +721,10 @@ export interface FileRoutesByFullPath {
   '/': typeof siteIndexRoute
   '/o/$token': typeof erpOTokenRoute
   '/s/$token': typeof sharedSTokenRoute
-  '/acompanhar': typeof siteStoreAcompanharRoute
-  '/obrigado': typeof siteStoreObrigadoRoute
-  '/pagamento': typeof siteStorePagamentoRoute
-  '/sacola': typeof siteStoreSacolaRoute
+  '/bag': typeof siteStoreBagRoute
+  '/checkout': typeof siteStoreCheckoutRoute
+  '/thanks': typeof siteStoreThanksRoute
+  '/track': typeof siteStoreTrackRoute
   '/admin/access-denied': typeof AdminsharedAccessDeniedRoute
   '/admin/callback': typeof AdminsharedCallbackRoute
   '/admin/confirm-email': typeof AdminsharedConfirmEmailRoute
@@ -737,7 +744,8 @@ export interface FileRoutesByFullPath {
   '/admin/roles': typeof AdminAppsharedRolesRoute
   '/admin/users': typeof AdminAppsharedUsersRoute
   '/admin/': typeof AdminApperpIndexRoute
-  '/$lang/print/$productId': typeof siteStoreLangPrintProductIdRoute
+  '/$lang/collection/$slug': typeof siteStoreLangCollectionSlugRoute
+  '/$lang/product/$productId': typeof siteStoreLangProductProductIdRoute
   '/admin/site/fairs': typeof AdminAppcmsSiteFairsRoute
   '/admin/site/library': typeof AdminAppcmsSiteLibraryRoute
   '/admin/site/media': typeof AdminAppcmsSiteMediaRoute
@@ -782,7 +790,7 @@ export interface FileRoutesByFullPath {
   '/admin/media/$assetId': typeof AdminAppsharedMediaAssetIdRoute
   '/admin/media/orders': typeof AdminAppsharedMediaOrdersRoute
   '/admin/media/shares': typeof AdminAppsharedMediaSharesRoute
-  '/$lang/colecao/': typeof siteStoreLangColecaoIndexRoute
+  '/$lang/collection/': typeof siteStoreLangCollectionIndexRoute
   '/admin/site/': typeof AdminAppcmsSiteIndexRoute
   '/admin/categories/': typeof AdminApperpCategoriesIndexRoute
   '/admin/collections/': typeof AdminApperpCollectionsIndexRoute
@@ -822,10 +830,10 @@ export interface FileRoutesByTo {
   '/': typeof siteIndexRoute
   '/o/$token': typeof erpOTokenRoute
   '/s/$token': typeof sharedSTokenRoute
-  '/acompanhar': typeof siteStoreAcompanharRoute
-  '/obrigado': typeof siteStoreObrigadoRoute
-  '/pagamento': typeof siteStorePagamentoRoute
-  '/sacola': typeof siteStoreSacolaRoute
+  '/bag': typeof siteStoreBagRoute
+  '/checkout': typeof siteStoreCheckoutRoute
+  '/thanks': typeof siteStoreThanksRoute
+  '/track': typeof siteStoreTrackRoute
   '/admin/access-denied': typeof AdminsharedAccessDeniedRoute
   '/admin/callback': typeof AdminsharedCallbackRoute
   '/admin/confirm-email': typeof AdminsharedConfirmEmailRoute
@@ -845,7 +853,8 @@ export interface FileRoutesByTo {
   '/admin/roles': typeof AdminAppsharedRolesRoute
   '/admin/users': typeof AdminAppsharedUsersRoute
   '/admin': typeof AdminApperpIndexRoute
-  '/$lang/print/$productId': typeof siteStoreLangPrintProductIdRoute
+  '/$lang/collection/$slug': typeof siteStoreLangCollectionSlugRoute
+  '/$lang/product/$productId': typeof siteStoreLangProductProductIdRoute
   '/admin/site/fairs': typeof AdminAppcmsSiteFairsRoute
   '/admin/site/library': typeof AdminAppcmsSiteLibraryRoute
   '/admin/site/media': typeof AdminAppcmsSiteMediaRoute
@@ -890,7 +899,7 @@ export interface FileRoutesByTo {
   '/admin/media/$assetId': typeof AdminAppsharedMediaAssetIdRoute
   '/admin/media/orders': typeof AdminAppsharedMediaOrdersRoute
   '/admin/media/shares': typeof AdminAppsharedMediaSharesRoute
-  '/$lang/colecao': typeof siteStoreLangColecaoIndexRoute
+  '/$lang/collection': typeof siteStoreLangCollectionIndexRoute
   '/admin/site': typeof AdminAppcmsSiteIndexRoute
   '/admin/categories': typeof AdminApperpCategoriesIndexRoute
   '/admin/collections': typeof AdminApperpCollectionsIndexRoute
@@ -933,10 +942,10 @@ export interface FileRoutesById {
   '/(site)/': typeof siteIndexRoute
   '/(erp)/o/$token': typeof erpOTokenRoute
   '/(shared)/s/$token': typeof sharedSTokenRoute
-  '/(site)/_store/acompanhar': typeof siteStoreAcompanharRoute
-  '/(site)/_store/obrigado': typeof siteStoreObrigadoRoute
-  '/(site)/_store/pagamento': typeof siteStorePagamentoRoute
-  '/(site)/_store/sacola': typeof siteStoreSacolaRoute
+  '/(site)/_store/bag': typeof siteStoreBagRoute
+  '/(site)/_store/checkout': typeof siteStoreCheckoutRoute
+  '/(site)/_store/thanks': typeof siteStoreThanksRoute
+  '/(site)/_store/track': typeof siteStoreTrackRoute
   '/admin/(shared)/access-denied': typeof AdminsharedAccessDeniedRoute
   '/admin/(shared)/callback': typeof AdminsharedCallbackRoute
   '/admin/(shared)/confirm-email': typeof AdminsharedConfirmEmailRoute
@@ -956,7 +965,8 @@ export interface FileRoutesById {
   '/admin/_app/(shared)/roles': typeof AdminAppsharedRolesRoute
   '/admin/_app/(shared)/users': typeof AdminAppsharedUsersRoute
   '/admin/_app/(erp)/': typeof AdminApperpIndexRoute
-  '/(site)/_store/$lang/print/$productId': typeof siteStoreLangPrintProductIdRoute
+  '/(site)/_store/$lang/collection/$slug': typeof siteStoreLangCollectionSlugRoute
+  '/(site)/_store/$lang/product/$productId': typeof siteStoreLangProductProductIdRoute
   '/admin/_app/(cms)/site/fairs': typeof AdminAppcmsSiteFairsRoute
   '/admin/_app/(cms)/site/library': typeof AdminAppcmsSiteLibraryRoute
   '/admin/_app/(cms)/site/media': typeof AdminAppcmsSiteMediaRoute
@@ -1001,7 +1011,7 @@ export interface FileRoutesById {
   '/admin/_app/(shared)/media/$assetId': typeof AdminAppsharedMediaAssetIdRoute
   '/admin/_app/(shared)/media/orders': typeof AdminAppsharedMediaOrdersRoute
   '/admin/_app/(shared)/media/shares': typeof AdminAppsharedMediaSharesRoute
-  '/(site)/_store/$lang/colecao/': typeof siteStoreLangColecaoIndexRoute
+  '/(site)/_store/$lang/collection/': typeof siteStoreLangCollectionIndexRoute
   '/admin/_app/(cms)/site/': typeof AdminAppcmsSiteIndexRoute
   '/admin/_app/(erp)/categories/': typeof AdminApperpCategoriesIndexRoute
   '/admin/_app/(erp)/collections/': typeof AdminApperpCollectionsIndexRoute
@@ -1044,10 +1054,10 @@ export interface FileRouteTypes {
     | '/'
     | '/o/$token'
     | '/s/$token'
-    | '/acompanhar'
-    | '/obrigado'
-    | '/pagamento'
-    | '/sacola'
+    | '/bag'
+    | '/checkout'
+    | '/thanks'
+    | '/track'
     | '/admin/access-denied'
     | '/admin/callback'
     | '/admin/confirm-email'
@@ -1067,7 +1077,8 @@ export interface FileRouteTypes {
     | '/admin/roles'
     | '/admin/users'
     | '/admin/'
-    | '/$lang/print/$productId'
+    | '/$lang/collection/$slug'
+    | '/$lang/product/$productId'
     | '/admin/site/fairs'
     | '/admin/site/library'
     | '/admin/site/media'
@@ -1112,7 +1123,7 @@ export interface FileRouteTypes {
     | '/admin/media/$assetId'
     | '/admin/media/orders'
     | '/admin/media/shares'
-    | '/$lang/colecao/'
+    | '/$lang/collection/'
     | '/admin/site/'
     | '/admin/categories/'
     | '/admin/collections/'
@@ -1152,10 +1163,10 @@ export interface FileRouteTypes {
     | '/'
     | '/o/$token'
     | '/s/$token'
-    | '/acompanhar'
-    | '/obrigado'
-    | '/pagamento'
-    | '/sacola'
+    | '/bag'
+    | '/checkout'
+    | '/thanks'
+    | '/track'
     | '/admin/access-denied'
     | '/admin/callback'
     | '/admin/confirm-email'
@@ -1175,7 +1186,8 @@ export interface FileRouteTypes {
     | '/admin/roles'
     | '/admin/users'
     | '/admin'
-    | '/$lang/print/$productId'
+    | '/$lang/collection/$slug'
+    | '/$lang/product/$productId'
     | '/admin/site/fairs'
     | '/admin/site/library'
     | '/admin/site/media'
@@ -1220,7 +1232,7 @@ export interface FileRouteTypes {
     | '/admin/media/$assetId'
     | '/admin/media/orders'
     | '/admin/media/shares'
-    | '/$lang/colecao'
+    | '/$lang/collection'
     | '/admin/site'
     | '/admin/categories'
     | '/admin/collections'
@@ -1262,10 +1274,10 @@ export interface FileRouteTypes {
     | '/(site)/'
     | '/(erp)/o/$token'
     | '/(shared)/s/$token'
-    | '/(site)/_store/acompanhar'
-    | '/(site)/_store/obrigado'
-    | '/(site)/_store/pagamento'
-    | '/(site)/_store/sacola'
+    | '/(site)/_store/bag'
+    | '/(site)/_store/checkout'
+    | '/(site)/_store/thanks'
+    | '/(site)/_store/track'
     | '/admin/(shared)/access-denied'
     | '/admin/(shared)/callback'
     | '/admin/(shared)/confirm-email'
@@ -1285,7 +1297,8 @@ export interface FileRouteTypes {
     | '/admin/_app/(shared)/roles'
     | '/admin/_app/(shared)/users'
     | '/admin/_app/(erp)/'
-    | '/(site)/_store/$lang/print/$productId'
+    | '/(site)/_store/$lang/collection/$slug'
+    | '/(site)/_store/$lang/product/$productId'
     | '/admin/_app/(cms)/site/fairs'
     | '/admin/_app/(cms)/site/library'
     | '/admin/_app/(cms)/site/media'
@@ -1330,7 +1343,7 @@ export interface FileRouteTypes {
     | '/admin/_app/(shared)/media/$assetId'
     | '/admin/_app/(shared)/media/orders'
     | '/admin/_app/(shared)/media/shares'
-    | '/(site)/_store/$lang/colecao/'
+    | '/(site)/_store/$lang/collection/'
     | '/admin/_app/(cms)/site/'
     | '/admin/_app/(erp)/categories/'
     | '/admin/_app/(erp)/collections/'
@@ -1444,32 +1457,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof sharedSTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/(site)/_store/acompanhar': {
-      id: '/(site)/_store/acompanhar'
-      path: '/acompanhar'
-      fullPath: '/acompanhar'
-      preLoaderRoute: typeof siteStoreAcompanharRouteImport
+    '/(site)/_store/bag': {
+      id: '/(site)/_store/bag'
+      path: '/bag'
+      fullPath: '/bag'
+      preLoaderRoute: typeof siteStoreBagRouteImport
       parentRoute: typeof siteStoreRouteRoute
     }
-    '/(site)/_store/obrigado': {
-      id: '/(site)/_store/obrigado'
-      path: '/obrigado'
-      fullPath: '/obrigado'
-      preLoaderRoute: typeof siteStoreObrigadoRouteImport
+    '/(site)/_store/checkout': {
+      id: '/(site)/_store/checkout'
+      path: '/checkout'
+      fullPath: '/checkout'
+      preLoaderRoute: typeof siteStoreCheckoutRouteImport
       parentRoute: typeof siteStoreRouteRoute
     }
-    '/(site)/_store/pagamento': {
-      id: '/(site)/_store/pagamento'
-      path: '/pagamento'
-      fullPath: '/pagamento'
-      preLoaderRoute: typeof siteStorePagamentoRouteImport
+    '/(site)/_store/thanks': {
+      id: '/(site)/_store/thanks'
+      path: '/thanks'
+      fullPath: '/thanks'
+      preLoaderRoute: typeof siteStoreThanksRouteImport
       parentRoute: typeof siteStoreRouteRoute
     }
-    '/(site)/_store/sacola': {
-      id: '/(site)/_store/sacola'
-      path: '/sacola'
-      fullPath: '/sacola'
-      preLoaderRoute: typeof siteStoreSacolaRouteImport
+    '/(site)/_store/track': {
+      id: '/(site)/_store/track'
+      path: '/track'
+      fullPath: '/track'
+      preLoaderRoute: typeof siteStoreTrackRouteImport
       parentRoute: typeof siteStoreRouteRoute
     }
     '/admin/(shared)/access-denied': {
@@ -1605,18 +1618,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAppsharedUsersRouteImport
       parentRoute: typeof AdminAppRoute
     }
-    '/(site)/_store/$lang/colecao/': {
-      id: '/(site)/_store/$lang/colecao/'
-      path: '/$lang/colecao'
-      fullPath: '/$lang/colecao/'
-      preLoaderRoute: typeof siteStoreLangColecaoIndexRouteImport
+    '/(site)/_store/$lang/collection/': {
+      id: '/(site)/_store/$lang/collection/'
+      path: '/$lang/collection'
+      fullPath: '/$lang/collection/'
+      preLoaderRoute: typeof siteStoreLangCollectionIndexRouteImport
       parentRoute: typeof siteStoreRouteRoute
     }
-    '/(site)/_store/$lang/print/$productId': {
-      id: '/(site)/_store/$lang/print/$productId'
-      path: '/$lang/print/$productId'
-      fullPath: '/$lang/print/$productId'
-      preLoaderRoute: typeof siteStoreLangPrintProductIdRouteImport
+    '/(site)/_store/$lang/collection/$slug': {
+      id: '/(site)/_store/$lang/collection/$slug'
+      path: '/$lang/collection/$slug'
+      fullPath: '/$lang/collection/$slug'
+      preLoaderRoute: typeof siteStoreLangCollectionSlugRouteImport
+      parentRoute: typeof siteStoreRouteRoute
+    }
+    '/(site)/_store/$lang/product/$productId': {
+      id: '/(site)/_store/$lang/product/$productId'
+      path: '/$lang/product/$productId'
+      fullPath: '/$lang/product/$productId'
+      preLoaderRoute: typeof siteStoreLangProductProductIdRouteImport
       parentRoute: typeof siteStoreRouteRoute
     }
     '/admin/_app/(cms)/site/': {
@@ -2148,21 +2168,23 @@ declare module '@tanstack/react-router' {
 }
 
 interface siteStoreRouteRouteChildren {
-  siteStoreAcompanharRoute: typeof siteStoreAcompanharRoute
-  siteStoreObrigadoRoute: typeof siteStoreObrigadoRoute
-  siteStorePagamentoRoute: typeof siteStorePagamentoRoute
-  siteStoreSacolaRoute: typeof siteStoreSacolaRoute
-  siteStoreLangPrintProductIdRoute: typeof siteStoreLangPrintProductIdRoute
-  siteStoreLangColecaoIndexRoute: typeof siteStoreLangColecaoIndexRoute
+  siteStoreBagRoute: typeof siteStoreBagRoute
+  siteStoreCheckoutRoute: typeof siteStoreCheckoutRoute
+  siteStoreThanksRoute: typeof siteStoreThanksRoute
+  siteStoreTrackRoute: typeof siteStoreTrackRoute
+  siteStoreLangCollectionSlugRoute: typeof siteStoreLangCollectionSlugRoute
+  siteStoreLangProductProductIdRoute: typeof siteStoreLangProductProductIdRoute
+  siteStoreLangCollectionIndexRoute: typeof siteStoreLangCollectionIndexRoute
 }
 
 const siteStoreRouteRouteChildren: siteStoreRouteRouteChildren = {
-  siteStoreAcompanharRoute: siteStoreAcompanharRoute,
-  siteStoreObrigadoRoute: siteStoreObrigadoRoute,
-  siteStorePagamentoRoute: siteStorePagamentoRoute,
-  siteStoreSacolaRoute: siteStoreSacolaRoute,
-  siteStoreLangPrintProductIdRoute: siteStoreLangPrintProductIdRoute,
-  siteStoreLangColecaoIndexRoute: siteStoreLangColecaoIndexRoute,
+  siteStoreBagRoute: siteStoreBagRoute,
+  siteStoreCheckoutRoute: siteStoreCheckoutRoute,
+  siteStoreThanksRoute: siteStoreThanksRoute,
+  siteStoreTrackRoute: siteStoreTrackRoute,
+  siteStoreLangCollectionSlugRoute: siteStoreLangCollectionSlugRoute,
+  siteStoreLangProductProductIdRoute: siteStoreLangProductProductIdRoute,
+  siteStoreLangCollectionIndexRoute: siteStoreLangCollectionIndexRoute,
 }
 
 const siteStoreRouteRouteWithChildren = siteStoreRouteRoute._addFileChildren(

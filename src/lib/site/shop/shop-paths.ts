@@ -1,3 +1,5 @@
+import { toPublicPath } from "@/lib/shared/content/store-paths";
+
 export {
   BAG_PATH,
   CHECKOUT_PATH,
@@ -12,5 +14,10 @@ export {
 
 export const TRAILING_SLASH = "/";
 
-export const isPath = (pathname: string, path: string) =>
-  pathname === path || pathname === `${path}${TRAILING_SLASH}`;
+export const isPath = (pathname: string, path: string) => {
+  const publicPathname = toPublicPath(pathname);
+  return publicPathname === path || publicPathname === `${path}${TRAILING_SLASH}`;
+};
+
+export const PAYMENT_PARAM = "payment";
+export const PAYMENT_NOT_COMPLETED = "not_completed";

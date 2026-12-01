@@ -1,4 +1,5 @@
 import type { PublishedSite } from "@/lib/shared/content/types";
+import type { Cart } from "@/lib/site/shop/cart-types";
 import type {
   CatalogItem,
   CatalogPage,
@@ -92,4 +93,16 @@ export const buildListing = (
       };
     });
   return { currency: catalog?.currency ?? null, collections, items };
+};
+
+export const withCartImages = (cart: Cart, site: PublishedSite | null): Cart => {
+  if (!site) return cart;
+  const products = publishedProductsById(site);
+  return {
+    ...cart,
+    items: cart.items.map((item) => {
+      const product = products.get(item.productId);
+      return { ...item, image: product ? imageOf(site, product) : null };
+    }),
+  };
 };

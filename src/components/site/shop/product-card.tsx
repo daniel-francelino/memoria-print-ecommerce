@@ -80,7 +80,7 @@ export function ProductCard({
     <article className="flex h-full flex-col gap-3">
       <div className="relative">
         <Link
-          to="/$lang/print/$productId"
+          to="/$lang/product/$productId"
           params={{ lang, productId: item.id }}
           search={{ country }}
           aria-label={item.name}
@@ -106,7 +106,7 @@ export function ProductCard({
           </button>
         ) : (
           <Link
-            to="/$lang/print/$productId"
+            to="/$lang/product/$productId"
             params={{ lang, productId: item.id }}
             search={{ country }}
             aria-label={texts.card.chooseOptionsFor(item.name)}
@@ -119,7 +119,7 @@ export function ProductCard({
       <div className="flex flex-col gap-1">
         <h2 className="font-display text-lg leading-snug text-tinta">
           <Link
-            to="/$lang/print/$productId"
+            to="/$lang/product/$productId"
             params={{ lang, productId: item.id }}
             search={{ country }}
             className="rounded-sm hover:text-terracota-escura focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"

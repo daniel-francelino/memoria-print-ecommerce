@@ -18,7 +18,9 @@ import {
   cartSetQuantitySchema,
   type Cart,
 } from "@/lib/site/shop/cart-types";
+import { readCached } from "@/lib/site/public/published-read";
 import { allowed } from "@/lib/site/shop/rate-limit";
+import { withCartImages } from "@/lib/site/shop/showcase-join";
 
 const UNAVAILABLE_MESSAGE = "Indisponível no momento. Tente novamente mais tarde.";
 const TOO_MANY_MESSAGE = "Muitas tentativas. Aguarde um instante e tente de novo.";
@@ -52,7 +54,12 @@ const callCart = async (name: ServiceRpcName, args: Record<string, unknown>): Pr
   try {
     const raw = await serviceRpc(name, args);
     const parsed = parseOutput(cartSchema, raw, UNAVAILABLE_MESSAGE);
-    return parsed.ok ? { ok: true, cart: parsed.value } : { ...parsed, missing: false };
+    if (!parsed.ok) return { ...parsed, missing: false };
+    const read = await readCached();
+    return {
+      ok: true,
+      cart: withCartImages(parsed.value, read.kind === "ok" ? read.site : null),
+    };
   } catch (error) {
     return {
       ...fail({ message: errorMessage(error) }, UNAVAILABLE_MESSAGE),

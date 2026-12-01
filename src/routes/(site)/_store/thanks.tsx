@@ -8,7 +8,7 @@ import { TRACK_PATH } from "@/lib/site/shop/shop-paths";
 
 const ROBOTS_NOINDEX = "noindex";
 
-export const Route = createFileRoute("/(site)/_store/obrigado")({
+export const Route = createFileRoute("/(site)/_store/thanks")({
   head: ({ matches }) => ({
     meta: [
       { title: shopTextsOf(matches).thanks.title },

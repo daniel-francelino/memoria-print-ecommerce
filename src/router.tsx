@@ -1,5 +1,6 @@
 import { QueryClient, dehydrate, hydrate, type DehydratedState } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
+import { toInternalPath, toPublicPath } from "@/lib/shared/content/store-paths";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { routeTree } from "./routeTree.gen";
 
@@ -16,6 +17,16 @@ export const getRouter = () => {
     routeTree,
     context: { queryClient },
     scrollRestoration: true,
+    rewrite: {
+      input: ({ url }) => {
+        url.pathname = toInternalPath(url.pathname);
+        return url;
+      },
+      output: ({ url }) => {
+        url.pathname = toPublicPath(url.pathname);
+        return url;
+      },
+    },
     defaultPreloadStaleTime: 0,
     dehydrate: () => ({
       queryState: JSON.parse(

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { shopImageSchema } from "@/lib/site/shop/catalog-types";
 
 export const CART_MAX_QUANTITY = 999;
 
@@ -11,6 +12,9 @@ export const cartItemSchema = z.object({
   available: z.boolean(),
   unitPriceCents: z.number().int().min(1).nullable(),
   lineCents: z.number().int().min(1).nullable(),
+  leadTimeDays: z.number().int().nullable().default(null),
+  options: z.array(z.object({ attribute: z.string(), option: z.string() })).default([]),
+  image: shopImageSchema.nullable().default(null),
 });
 export type CartItem = z.infer<typeof cartItemSchema>;
 

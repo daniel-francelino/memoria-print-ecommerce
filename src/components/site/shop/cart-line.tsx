@@ -1,4 +1,6 @@
-import { ImageIcon, Minus, Plus } from "lucide-react";
+import { ImageSource } from "@/components/site/shop/image-source";
+import { ProductImage } from "@/components/site/shop/product-image";
+import { Minus, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { PriceDisplay } from "@/components/site/shop/price-display";
 import { shopControlClass, shopMutedLinkClass } from "@/components/site/shop/shop-styles";
@@ -48,18 +50,17 @@ export function CartLine({
 
   return (
     <li className="flex gap-4 border-b border-borda py-5">
-      <div
-        aria-hidden
-        className="flex aspect-[4/5] w-20 shrink-0 items-center justify-center rounded-md border border-borda bg-areia-escura text-tinta-suave sm:w-24"
-      >
-        <ImageIcon className="size-6" />
+      <div className="w-20 shrink-0 sm:w-24">
+        <ProductImage image={item.image} name={item.productName} source={ImageSource.Thumb} />
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <div className="flex items-start justify-between gap-4">
           <div className="flex min-w-0 flex-col gap-1">
             <p className="font-display text-lg text-tinta">{item.productName}</p>
             <p className="text-sm text-tinta-suave">
-              {texts.cart.sku} {item.sku}
+              {item.options.length > 0
+                ? item.options.map((entry) => entry.option).join(" · ")
+                : `${texts.cart.sku} ${item.sku}`}
             </p>
             {item.unitPriceCents === null ? null : (
               <p className="text-sm text-tinta-suave">
