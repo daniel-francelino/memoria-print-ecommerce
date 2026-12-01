@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Link, createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import {
   CLOSED_COUNTRY_OPTION,
@@ -12,6 +12,7 @@ import { shopControlClass, shopLinkClass } from "@/components/site/shop/shop-sty
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { useShopMarkets } from "@/components/site/shop/use-shop-markets";
 import type { Language } from "@/lib/shared/content/types";
+import { isSupportedLanguage } from "@/lib/shared/language";
 import { logError } from "@/lib/shared/logger";
 import { shopTextsOf } from "@/lib/site/shop/shop-head";
 import { prefetchCatalog, shopCatalogQuery } from "@/lib/site/shop/catalog-queries";
@@ -30,6 +31,18 @@ const LOCALE_BY_LANGUAGE: Record<Language, string> = { pt: "pt-PT", en: "en", es
 
 const SortKey = { Relevance: "relevance", PriceAsc: "price_asc", PriceDesc: "price_desc" } as const;
 type SortKey = (typeof SortKey)[keyof typeof SortKey];
+type UrlSort = Exclude<SortKey, typeof SortKey.Relevance>;
+
+const isUrlSort = (value: unknown): value is UrlSort =>
+  value === SortKey.PriceAsc || value === SortKey.PriceDesc;
+
+type ShopSearch = { country?: string; page?: number; sort?: UrlSort };
+
+const searchOf = (country: string | undefined, page: number, sort: SortKey): ShopSearch => ({
+  ...(country ? { country } : {}),
+  ...(page > 1 ? { page } : {}),
+  ...(isUrlSort(sort) ? { sort } : {}),
+});
 
 const sortItems = (items: CatalogItem[], sort: SortKey): CatalogItem[] => {
   if (sort === SortKey.PriceAsc)
@@ -39,15 +52,16 @@ const sortItems = (items: CatalogItem[], sort: SortKey): CatalogItem[] => {
   return items;
 };
 
-export const Route = createFileRoute("/(site)/shop/")({
-  validateSearch: ({
-    country,
-    page,
-  }: Record<string, unknown>): { country?: string; page?: number } => ({
+export const Route = createFileRoute("/(site)/_store/$lang/colecao/")({
+  beforeLoad: ({ params }) => {
+    if (!isSupportedLanguage(params.lang)) throw notFound();
+  },
+  validateSearch: ({ country, page, sort }: Record<string, unknown>): ShopSearch => ({
     ...(typeof country === "string" && COUNTRY_PATTERN.test(country) ? { country } : {}),
     ...(typeof page === "number" && Number.isInteger(page) && page > 1 && page <= MAX_PAGE
       ? { page }
       : {}),
+    ...(isUrlSort(sort) ? { sort } : {}),
   }),
   loaderDeps: ({ search }) => ({ country: search.country, page: search.page ?? 1 }),
   loader: async ({ deps, context }) => {
@@ -75,14 +89,18 @@ function Catalog({
   currency,
   country,
   page,
+  sort,
+  onSortChange,
 }: {
   marketId: string;
   currency: string;
   country: string;
   page: number;
+  sort: SortKey;
+  onSortChange: (sort: SortKey) => void;
 }) {
   const texts = useShopTexts();
-  const [sort, setSort] = useState<SortKey>(SortKey.Relevance);
+  const lang = useShopLanguage();
   const query = useQuery(shopCatalogQuery(marketId, page));
 
   if (query.isPending) return <ShopLoading />;
@@ -111,7 +129,7 @@ function Catalog({
           {texts.card.sortLabel}
           <select
             value={sort}
-            onChange={(event) => setSort(event.target.value as SortKey)}
+            onChange={(event) => onSortChange(event.target.value as SortKey)}
             className={shopControlClass}
           >
             {Object.values(SortKey).map((key) => (
@@ -137,8 +155,9 @@ function Catalog({
       <nav className="flex justify-between">
         {page > 1 ? (
           <Link
-            to="/shop"
-            search={page > 2 ? { country, page: page - 1 } : { country }}
+            to="/$lang/colecao"
+            params={{ lang }}
+            search={searchOf(country, page - 1, sort)}
             className={shopLinkClass}
           >
             {texts.index.previous}
@@ -147,7 +166,12 @@ function Catalog({
           <span />
         )}
         {hasNext ? (
-          <Link to="/shop" search={{ country, page: page + 1 }} className={shopLinkClass}>
+          <Link
+            to="/$lang/colecao"
+            params={{ lang }}
+            search={searchOf(country, page + 1, sort)}
+            className={shopLinkClass}
+          >
             {texts.index.next}
           </Link>
         ) : null}
@@ -209,6 +233,10 @@ function ShopIndex() {
           currency={market.currency}
           country={market.countryCode}
           page={search.page ?? 1}
+          sort={search.sort ?? SortKey.Relevance}
+          onSortChange={(next) =>
+            navigate({ search: searchOf(search.country, 1, next), replace: true })
+          }
         />
       ) : null}
     </div>

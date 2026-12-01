@@ -1,8 +1,15 @@
-export const SHOP_PATH = "/shop";
-export const BAG_PATH = "/shop/cart";
-export const CHECKOUT_PATH = "/shop/checkout";
-export const THANKS_PATH = "/shop/thanks";
-export const TRACK_PATH = "/shop/track";
+export {
+  BAG_PATH,
+  CHECKOUT_PATH,
+  COLLECTION_SEGMENT,
+  PRODUCT_SEGMENT,
+  THANKS_PATH,
+  TRACK_PATH,
+  collectionIndexPath,
+  collectionPath,
+  productPath,
+} from "@/lib/shared/content/store-paths";
+
 export const TRAILING_SLASH = "/";
 
 export const isPath = (pathname: string, path: string) =>

@@ -344,6 +344,44 @@ export const COMPONENTS = [
     ],
   },
   {
+    type: "productRow",
+    region: "page",
+    category: "colecao",
+    schemaVersion: 1,
+    label: "Fila de prints",
+    description:
+      "Uma fila de prints com adicionar à sacola. Só aparece quando a loja está aberta num mercado.",
+    appearance: { spacing: true },
+    fields: [
+      text("eyebrow", "Frase manuscrita", 60),
+      text("heading", "Título", 120),
+      {
+        key: "products",
+        label: "Prints",
+        kind: "products",
+        max: 8,
+        hint: "Até oito prints da montra. Sem nenhum, a fila mostra os prints em destaque.",
+      },
+      text("viewAll", "Texto do link «ver todos»", 40),
+      link("viewAllLink", "Destino do link «ver todos»"),
+    ],
+  },
+  {
+    type: "collectionGrid",
+    region: "page",
+    category: "colecao",
+    schemaVersion: 1,
+    label: "Grelha de coleções",
+    description:
+      "As coleções publicadas, com capa e nome, a levar à página de cada coleção. Só aparece quando a loja está aberta num mercado.",
+    appearance: { spacing: true },
+    fields: [
+      text("eyebrow", "Frase manuscrita", 60),
+      text("heading", "Título", 120),
+      long("text", "Texto", 300),
+    ],
+  },
+  {
     type: "custom",
     region: "page",
     category: "convite",
@@ -804,6 +842,16 @@ export const COMPONENTS = [
       link("ctaLink", "Destino do botão de destaque"),
       toggle("languageSwitcher", "Mostrar o seletor de idioma", true),
       toggle("sticky", "Fixar no topo ao rolar", true),
+      optional(
+        text(
+          "benefit1",
+          "Faixa de benefícios: mensagem 1",
+          80,
+          "Só aparece com a loja aberta. Escreva apenas o que o negócio cumpre.",
+        ),
+      ),
+      optional(text("benefit2", "Faixa de benefícios: mensagem 2", 80)),
+      optional(text("benefit3", "Faixa de benefícios: mensagem 3", 80)),
     ],
   },
   {

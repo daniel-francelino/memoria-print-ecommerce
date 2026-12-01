@@ -1,13 +1,14 @@
+import { useCollectionIndexPath } from "@/components/site/shop/use-collection-index-path";
 import { createFileRoute } from "@tanstack/react-router";
 import { PaymentNotice } from "@/components/site/shop/payment-notice";
 import { shopLinkClass } from "@/components/site/shop/shop-styles";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { shopTextsOf } from "@/lib/site/shop/shop-head";
-import { SHOP_PATH, TRACK_PATH } from "@/lib/site/shop/shop-paths";
+import { TRACK_PATH } from "@/lib/site/shop/shop-paths";
 
 const ROBOTS_NOINDEX = "noindex";
 
-export const Route = createFileRoute("/(site)/shop/thanks")({
+export const Route = createFileRoute("/(site)/_store/obrigado")({
   head: ({ matches }) => ({
     meta: [
       { title: shopTextsOf(matches).thanks.title },
@@ -18,6 +19,7 @@ export const Route = createFileRoute("/(site)/shop/thanks")({
 });
 
 function ThanksPage() {
+  const catalogHref = useCollectionIndexPath();
   const texts = useShopTexts().thanks;
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
@@ -26,7 +28,7 @@ function ThanksPage() {
         <a href={TRACK_PATH} className={shopLinkClass}>
           {texts.track}
         </a>
-        <a href={SHOP_PATH} className={shopLinkClass}>
+        <a href={catalogHref} className={shopLinkClass}>
           {texts.catalog}
         </a>
       </div>

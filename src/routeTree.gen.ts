@@ -11,18 +11,16 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as siteIndexRouteImport } from './routes/(site)/index'
 import { Route as siteSplatRouteImport } from './routes/(site)/$'
+import { Route as siteStoreRouteRouteImport } from './routes/(site)/_store/route'
 import { Route as siteRobotsDottxtRouteImport } from './routes/(site)/robots[.]txt'
-import { Route as siteShopRouteRouteImport } from './routes/(site)/shop/route'
 import { Route as siteSitemapDotxmlRouteImport } from './routes/(site)/sitemap[.]xml'
 import { Route as AdminAppRouteImport } from './routes/admin/_app'
 import { Route as erpOTokenRouteImport } from './routes/(erp)/o.$token'
 import { Route as sharedSTokenRouteImport } from './routes/(shared)/s.$token'
-import { Route as siteShopIndexRouteImport } from './routes/(site)/shop/index'
-import { Route as siteShopProductIdRouteImport } from './routes/(site)/shop/$productId'
-import { Route as siteShopCartRouteImport } from './routes/(site)/shop/cart'
-import { Route as siteShopCheckoutRouteImport } from './routes/(site)/shop/checkout'
-import { Route as siteShopThanksRouteImport } from './routes/(site)/shop/thanks'
-import { Route as siteShopTrackRouteImport } from './routes/(site)/shop/track'
+import { Route as siteStoreAcompanharRouteImport } from './routes/(site)/_store/acompanhar'
+import { Route as siteStoreObrigadoRouteImport } from './routes/(site)/_store/obrigado'
+import { Route as siteStorePagamentoRouteImport } from './routes/(site)/_store/pagamento'
+import { Route as siteStoreSacolaRouteImport } from './routes/(site)/_store/sacola'
 import { Route as AdminsharedAccessDeniedRouteImport } from './routes/admin/(shared)/access-denied'
 import { Route as AdminsharedCallbackRouteImport } from './routes/admin/(shared)/callback'
 import { Route as AdminsharedConfirmEmailRouteImport } from './routes/admin/(shared)/confirm-email'
@@ -42,6 +40,8 @@ import { Route as AdminAppsharedNotificationsRouteImport } from './routes/admin/
 import { Route as AdminAppsharedProfileRouteImport } from './routes/admin/_app/(shared)/profile'
 import { Route as AdminAppsharedRolesRouteImport } from './routes/admin/_app/(shared)/roles'
 import { Route as AdminAppsharedUsersRouteImport } from './routes/admin/_app/(shared)/users'
+import { Route as siteStoreLangColecaoIndexRouteImport } from './routes/(site)/_store/$lang/colecao.index'
+import { Route as siteStoreLangPrintProductIdRouteImport } from './routes/(site)/_store/$lang/print.$productId'
 import { Route as AdminAppcmsSiteIndexRouteImport } from './routes/admin/_app/(cms)/site/index'
 import { Route as AdminAppcmsSiteFairsRouteImport } from './routes/admin/_app/(cms)/site/fairs'
 import { Route as AdminAppcmsSiteLibraryRouteImport } from './routes/admin/_app/(cms)/site/library'
@@ -128,14 +128,13 @@ const siteSplatRoute = siteSplatRouteImport.update({
   path: '/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const siteStoreRouteRoute = siteStoreRouteRouteImport.update({
+  id: '/(site)/_store',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const siteRobotsDottxtRoute = siteRobotsDottxtRouteImport.update({
   id: '/(site)/robots.txt',
   path: '/robots.txt',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const siteShopRouteRoute = siteShopRouteRouteImport.update({
-  id: '/(site)/shop',
-  path: '/shop',
   getParentRoute: () => rootRouteImport,
 } as any)
 const siteSitemapDotxmlRoute = siteSitemapDotxmlRouteImport.update({
@@ -158,35 +157,25 @@ const sharedSTokenRoute = sharedSTokenRouteImport.update({
   path: '/s/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
-const siteShopIndexRoute = siteShopIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => siteShopRouteRoute,
+const siteStoreAcompanharRoute = siteStoreAcompanharRouteImport.update({
+  id: '/acompanhar',
+  path: '/acompanhar',
+  getParentRoute: () => siteStoreRouteRoute,
 } as any)
-const siteShopProductIdRoute = siteShopProductIdRouteImport.update({
-  id: '/$productId',
-  path: '/$productId',
-  getParentRoute: () => siteShopRouteRoute,
+const siteStoreObrigadoRoute = siteStoreObrigadoRouteImport.update({
+  id: '/obrigado',
+  path: '/obrigado',
+  getParentRoute: () => siteStoreRouteRoute,
 } as any)
-const siteShopCartRoute = siteShopCartRouteImport.update({
-  id: '/cart',
-  path: '/cart',
-  getParentRoute: () => siteShopRouteRoute,
+const siteStorePagamentoRoute = siteStorePagamentoRouteImport.update({
+  id: '/pagamento',
+  path: '/pagamento',
+  getParentRoute: () => siteStoreRouteRoute,
 } as any)
-const siteShopCheckoutRoute = siteShopCheckoutRouteImport.update({
-  id: '/checkout',
-  path: '/checkout',
-  getParentRoute: () => siteShopRouteRoute,
-} as any)
-const siteShopThanksRoute = siteShopThanksRouteImport.update({
-  id: '/thanks',
-  path: '/thanks',
-  getParentRoute: () => siteShopRouteRoute,
-} as any)
-const siteShopTrackRoute = siteShopTrackRouteImport.update({
-  id: '/track',
-  path: '/track',
-  getParentRoute: () => siteShopRouteRoute,
+const siteStoreSacolaRoute = siteStoreSacolaRouteImport.update({
+  id: '/sacola',
+  path: '/sacola',
+  getParentRoute: () => siteStoreRouteRoute,
 } as any)
 const AdminsharedAccessDeniedRoute = AdminsharedAccessDeniedRouteImport.update({
   id: '/admin/(shared)/access-denied',
@@ -286,6 +275,18 @@ const AdminAppsharedUsersRoute = AdminAppsharedUsersRouteImport.update({
   path: '/users',
   getParentRoute: () => AdminAppRoute,
 } as any)
+const siteStoreLangColecaoIndexRoute =
+  siteStoreLangColecaoIndexRouteImport.update({
+    id: '/$lang/colecao/',
+    path: '/$lang/colecao/',
+    getParentRoute: () => siteStoreRouteRoute,
+  } as any)
+const siteStoreLangPrintProductIdRoute =
+  siteStoreLangPrintProductIdRouteImport.update({
+    id: '/$lang/print/$productId',
+    path: '/$lang/print/$productId',
+    getParentRoute: () => siteStoreRouteRoute,
+  } as any)
 const AdminAppcmsSiteIndexRoute = AdminAppcmsSiteIndexRouteImport.update({
   id: '/(cms)/site/',
   path: '/site/',
@@ -706,7 +707,6 @@ const AdminAppcmsSiteCatalogProductsProductIdRoute =
   } as any)
 
 export interface FileRoutesByFullPath {
-  '/shop': typeof siteShopRouteRouteWithChildren
   '/$': typeof siteSplatRoute
   '/robots.txt': typeof siteRobotsDottxtRoute
   '/sitemap.xml': typeof siteSitemapDotxmlRoute
@@ -714,11 +714,10 @@ export interface FileRoutesByFullPath {
   '/': typeof siteIndexRoute
   '/o/$token': typeof erpOTokenRoute
   '/s/$token': typeof sharedSTokenRoute
-  '/shop/$productId': typeof siteShopProductIdRoute
-  '/shop/cart': typeof siteShopCartRoute
-  '/shop/checkout': typeof siteShopCheckoutRoute
-  '/shop/thanks': typeof siteShopThanksRoute
-  '/shop/track': typeof siteShopTrackRoute
+  '/acompanhar': typeof siteStoreAcompanharRoute
+  '/obrigado': typeof siteStoreObrigadoRoute
+  '/pagamento': typeof siteStorePagamentoRoute
+  '/sacola': typeof siteStoreSacolaRoute
   '/admin/access-denied': typeof AdminsharedAccessDeniedRoute
   '/admin/callback': typeof AdminsharedCallbackRoute
   '/admin/confirm-email': typeof AdminsharedConfirmEmailRoute
@@ -730,7 +729,6 @@ export interface FileRoutesByFullPath {
   '/api/jobs/tick': typeof ApiJobsTickRoute
   '/api/webhooks/gelato': typeof ApiWebhooksGelatoRoute
   '/api/webhooks/stripe': typeof ApiWebhooksStripeRoute
-  '/shop/': typeof siteShopIndexRoute
   '/admin/calendar': typeof AdminApperpCalendarRoute
   '/admin/design': typeof AdminAppsharedDesignRoute
   '/admin/forbidden': typeof AdminAppsharedForbiddenRoute
@@ -739,6 +737,7 @@ export interface FileRoutesByFullPath {
   '/admin/roles': typeof AdminAppsharedRolesRoute
   '/admin/users': typeof AdminAppsharedUsersRoute
   '/admin/': typeof AdminApperpIndexRoute
+  '/$lang/print/$productId': typeof siteStoreLangPrintProductIdRoute
   '/admin/site/fairs': typeof AdminAppcmsSiteFairsRoute
   '/admin/site/library': typeof AdminAppcmsSiteLibraryRoute
   '/admin/site/media': typeof AdminAppcmsSiteMediaRoute
@@ -783,6 +782,7 @@ export interface FileRoutesByFullPath {
   '/admin/media/$assetId': typeof AdminAppsharedMediaAssetIdRoute
   '/admin/media/orders': typeof AdminAppsharedMediaOrdersRoute
   '/admin/media/shares': typeof AdminAppsharedMediaSharesRoute
+  '/$lang/colecao/': typeof siteStoreLangColecaoIndexRoute
   '/admin/site/': typeof AdminAppcmsSiteIndexRoute
   '/admin/categories/': typeof AdminApperpCategoriesIndexRoute
   '/admin/collections/': typeof AdminApperpCollectionsIndexRoute
@@ -822,11 +822,10 @@ export interface FileRoutesByTo {
   '/': typeof siteIndexRoute
   '/o/$token': typeof erpOTokenRoute
   '/s/$token': typeof sharedSTokenRoute
-  '/shop/$productId': typeof siteShopProductIdRoute
-  '/shop/cart': typeof siteShopCartRoute
-  '/shop/checkout': typeof siteShopCheckoutRoute
-  '/shop/thanks': typeof siteShopThanksRoute
-  '/shop/track': typeof siteShopTrackRoute
+  '/acompanhar': typeof siteStoreAcompanharRoute
+  '/obrigado': typeof siteStoreObrigadoRoute
+  '/pagamento': typeof siteStorePagamentoRoute
+  '/sacola': typeof siteStoreSacolaRoute
   '/admin/access-denied': typeof AdminsharedAccessDeniedRoute
   '/admin/callback': typeof AdminsharedCallbackRoute
   '/admin/confirm-email': typeof AdminsharedConfirmEmailRoute
@@ -838,7 +837,6 @@ export interface FileRoutesByTo {
   '/api/jobs/tick': typeof ApiJobsTickRoute
   '/api/webhooks/gelato': typeof ApiWebhooksGelatoRoute
   '/api/webhooks/stripe': typeof ApiWebhooksStripeRoute
-  '/shop': typeof siteShopIndexRoute
   '/admin/calendar': typeof AdminApperpCalendarRoute
   '/admin/design': typeof AdminAppsharedDesignRoute
   '/admin/forbidden': typeof AdminAppsharedForbiddenRoute
@@ -847,6 +845,7 @@ export interface FileRoutesByTo {
   '/admin/roles': typeof AdminAppsharedRolesRoute
   '/admin/users': typeof AdminAppsharedUsersRoute
   '/admin': typeof AdminApperpIndexRoute
+  '/$lang/print/$productId': typeof siteStoreLangPrintProductIdRoute
   '/admin/site/fairs': typeof AdminAppcmsSiteFairsRoute
   '/admin/site/library': typeof AdminAppcmsSiteLibraryRoute
   '/admin/site/media': typeof AdminAppcmsSiteMediaRoute
@@ -891,6 +890,7 @@ export interface FileRoutesByTo {
   '/admin/media/$assetId': typeof AdminAppsharedMediaAssetIdRoute
   '/admin/media/orders': typeof AdminAppsharedMediaOrdersRoute
   '/admin/media/shares': typeof AdminAppsharedMediaSharesRoute
+  '/$lang/colecao': typeof siteStoreLangColecaoIndexRoute
   '/admin/site': typeof AdminAppcmsSiteIndexRoute
   '/admin/categories': typeof AdminApperpCategoriesIndexRoute
   '/admin/collections': typeof AdminApperpCollectionsIndexRoute
@@ -925,7 +925,7 @@ export interface FileRoutesByTo {
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/(site)/shop': typeof siteShopRouteRouteWithChildren
+  '/(site)/_store': typeof siteStoreRouteRouteWithChildren
   '/(site)/$': typeof siteSplatRoute
   '/(site)/robots.txt': typeof siteRobotsDottxtRoute
   '/(site)/sitemap.xml': typeof siteSitemapDotxmlRoute
@@ -933,11 +933,10 @@ export interface FileRoutesById {
   '/(site)/': typeof siteIndexRoute
   '/(erp)/o/$token': typeof erpOTokenRoute
   '/(shared)/s/$token': typeof sharedSTokenRoute
-  '/(site)/shop/$productId': typeof siteShopProductIdRoute
-  '/(site)/shop/cart': typeof siteShopCartRoute
-  '/(site)/shop/checkout': typeof siteShopCheckoutRoute
-  '/(site)/shop/thanks': typeof siteShopThanksRoute
-  '/(site)/shop/track': typeof siteShopTrackRoute
+  '/(site)/_store/acompanhar': typeof siteStoreAcompanharRoute
+  '/(site)/_store/obrigado': typeof siteStoreObrigadoRoute
+  '/(site)/_store/pagamento': typeof siteStorePagamentoRoute
+  '/(site)/_store/sacola': typeof siteStoreSacolaRoute
   '/admin/(shared)/access-denied': typeof AdminsharedAccessDeniedRoute
   '/admin/(shared)/callback': typeof AdminsharedCallbackRoute
   '/admin/(shared)/confirm-email': typeof AdminsharedConfirmEmailRoute
@@ -949,7 +948,6 @@ export interface FileRoutesById {
   '/api/jobs/tick': typeof ApiJobsTickRoute
   '/api/webhooks/gelato': typeof ApiWebhooksGelatoRoute
   '/api/webhooks/stripe': typeof ApiWebhooksStripeRoute
-  '/(site)/shop/': typeof siteShopIndexRoute
   '/admin/_app/(erp)/calendar': typeof AdminApperpCalendarRoute
   '/admin/_app/(shared)/design': typeof AdminAppsharedDesignRoute
   '/admin/_app/(shared)/forbidden': typeof AdminAppsharedForbiddenRoute
@@ -958,6 +956,7 @@ export interface FileRoutesById {
   '/admin/_app/(shared)/roles': typeof AdminAppsharedRolesRoute
   '/admin/_app/(shared)/users': typeof AdminAppsharedUsersRoute
   '/admin/_app/(erp)/': typeof AdminApperpIndexRoute
+  '/(site)/_store/$lang/print/$productId': typeof siteStoreLangPrintProductIdRoute
   '/admin/_app/(cms)/site/fairs': typeof AdminAppcmsSiteFairsRoute
   '/admin/_app/(cms)/site/library': typeof AdminAppcmsSiteLibraryRoute
   '/admin/_app/(cms)/site/media': typeof AdminAppcmsSiteMediaRoute
@@ -1002,6 +1001,7 @@ export interface FileRoutesById {
   '/admin/_app/(shared)/media/$assetId': typeof AdminAppsharedMediaAssetIdRoute
   '/admin/_app/(shared)/media/orders': typeof AdminAppsharedMediaOrdersRoute
   '/admin/_app/(shared)/media/shares': typeof AdminAppsharedMediaSharesRoute
+  '/(site)/_store/$lang/colecao/': typeof siteStoreLangColecaoIndexRoute
   '/admin/_app/(cms)/site/': typeof AdminAppcmsSiteIndexRoute
   '/admin/_app/(erp)/categories/': typeof AdminApperpCategoriesIndexRoute
   '/admin/_app/(erp)/collections/': typeof AdminApperpCollectionsIndexRoute
@@ -1037,7 +1037,6 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    | '/shop'
     | '/$'
     | '/robots.txt'
     | '/sitemap.xml'
@@ -1045,11 +1044,10 @@ export interface FileRouteTypes {
     | '/'
     | '/o/$token'
     | '/s/$token'
-    | '/shop/$productId'
-    | '/shop/cart'
-    | '/shop/checkout'
-    | '/shop/thanks'
-    | '/shop/track'
+    | '/acompanhar'
+    | '/obrigado'
+    | '/pagamento'
+    | '/sacola'
     | '/admin/access-denied'
     | '/admin/callback'
     | '/admin/confirm-email'
@@ -1061,7 +1059,6 @@ export interface FileRouteTypes {
     | '/api/jobs/tick'
     | '/api/webhooks/gelato'
     | '/api/webhooks/stripe'
-    | '/shop/'
     | '/admin/calendar'
     | '/admin/design'
     | '/admin/forbidden'
@@ -1070,6 +1067,7 @@ export interface FileRouteTypes {
     | '/admin/roles'
     | '/admin/users'
     | '/admin/'
+    | '/$lang/print/$productId'
     | '/admin/site/fairs'
     | '/admin/site/library'
     | '/admin/site/media'
@@ -1114,6 +1112,7 @@ export interface FileRouteTypes {
     | '/admin/media/$assetId'
     | '/admin/media/orders'
     | '/admin/media/shares'
+    | '/$lang/colecao/'
     | '/admin/site/'
     | '/admin/categories/'
     | '/admin/collections/'
@@ -1153,11 +1152,10 @@ export interface FileRouteTypes {
     | '/'
     | '/o/$token'
     | '/s/$token'
-    | '/shop/$productId'
-    | '/shop/cart'
-    | '/shop/checkout'
-    | '/shop/thanks'
-    | '/shop/track'
+    | '/acompanhar'
+    | '/obrigado'
+    | '/pagamento'
+    | '/sacola'
     | '/admin/access-denied'
     | '/admin/callback'
     | '/admin/confirm-email'
@@ -1169,7 +1167,6 @@ export interface FileRouteTypes {
     | '/api/jobs/tick'
     | '/api/webhooks/gelato'
     | '/api/webhooks/stripe'
-    | '/shop'
     | '/admin/calendar'
     | '/admin/design'
     | '/admin/forbidden'
@@ -1178,6 +1175,7 @@ export interface FileRouteTypes {
     | '/admin/roles'
     | '/admin/users'
     | '/admin'
+    | '/$lang/print/$productId'
     | '/admin/site/fairs'
     | '/admin/site/library'
     | '/admin/site/media'
@@ -1222,6 +1220,7 @@ export interface FileRouteTypes {
     | '/admin/media/$assetId'
     | '/admin/media/orders'
     | '/admin/media/shares'
+    | '/$lang/colecao'
     | '/admin/site'
     | '/admin/categories'
     | '/admin/collections'
@@ -1255,7 +1254,7 @@ export interface FileRouteTypes {
     | '/admin/site/catalog/products/$productId'
   id:
     | '__root__'
-    | '/(site)/shop'
+    | '/(site)/_store'
     | '/(site)/$'
     | '/(site)/robots.txt'
     | '/(site)/sitemap.xml'
@@ -1263,11 +1262,10 @@ export interface FileRouteTypes {
     | '/(site)/'
     | '/(erp)/o/$token'
     | '/(shared)/s/$token'
-    | '/(site)/shop/$productId'
-    | '/(site)/shop/cart'
-    | '/(site)/shop/checkout'
-    | '/(site)/shop/thanks'
-    | '/(site)/shop/track'
+    | '/(site)/_store/acompanhar'
+    | '/(site)/_store/obrigado'
+    | '/(site)/_store/pagamento'
+    | '/(site)/_store/sacola'
     | '/admin/(shared)/access-denied'
     | '/admin/(shared)/callback'
     | '/admin/(shared)/confirm-email'
@@ -1279,7 +1277,6 @@ export interface FileRouteTypes {
     | '/api/jobs/tick'
     | '/api/webhooks/gelato'
     | '/api/webhooks/stripe'
-    | '/(site)/shop/'
     | '/admin/_app/(erp)/calendar'
     | '/admin/_app/(shared)/design'
     | '/admin/_app/(shared)/forbidden'
@@ -1288,6 +1285,7 @@ export interface FileRouteTypes {
     | '/admin/_app/(shared)/roles'
     | '/admin/_app/(shared)/users'
     | '/admin/_app/(erp)/'
+    | '/(site)/_store/$lang/print/$productId'
     | '/admin/_app/(cms)/site/fairs'
     | '/admin/_app/(cms)/site/library'
     | '/admin/_app/(cms)/site/media'
@@ -1332,6 +1330,7 @@ export interface FileRouteTypes {
     | '/admin/_app/(shared)/media/$assetId'
     | '/admin/_app/(shared)/media/orders'
     | '/admin/_app/(shared)/media/shares'
+    | '/(site)/_store/$lang/colecao/'
     | '/admin/_app/(cms)/site/'
     | '/admin/_app/(erp)/categories/'
     | '/admin/_app/(erp)/collections/'
@@ -1366,7 +1365,7 @@ export interface FileRouteTypes {
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  siteShopRouteRoute: typeof siteShopRouteRouteWithChildren
+  siteStoreRouteRoute: typeof siteStoreRouteRouteWithChildren
   siteSplatRoute: typeof siteSplatRoute
   siteRobotsDottxtRoute: typeof siteRobotsDottxtRoute
   siteSitemapDotxmlRoute: typeof siteSitemapDotxmlRoute
@@ -1403,18 +1402,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof siteSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/(site)/_store': {
+      id: '/(site)/_store'
+      path: ''
+      fullPath: ''
+      preLoaderRoute: typeof siteStoreRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/(site)/robots.txt': {
       id: '/(site)/robots.txt'
       path: '/robots.txt'
       fullPath: '/robots.txt'
       preLoaderRoute: typeof siteRobotsDottxtRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/(site)/shop': {
-      id: '/(site)/shop'
-      path: '/shop'
-      fullPath: '/shop'
-      preLoaderRoute: typeof siteShopRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/(site)/sitemap.xml': {
@@ -1445,47 +1444,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof sharedSTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/(site)/shop/': {
-      id: '/(site)/shop/'
-      path: '/'
-      fullPath: '/shop/'
-      preLoaderRoute: typeof siteShopIndexRouteImport
-      parentRoute: typeof siteShopRouteRoute
+    '/(site)/_store/acompanhar': {
+      id: '/(site)/_store/acompanhar'
+      path: '/acompanhar'
+      fullPath: '/acompanhar'
+      preLoaderRoute: typeof siteStoreAcompanharRouteImport
+      parentRoute: typeof siteStoreRouteRoute
     }
-    '/(site)/shop/$productId': {
-      id: '/(site)/shop/$productId'
-      path: '/$productId'
-      fullPath: '/shop/$productId'
-      preLoaderRoute: typeof siteShopProductIdRouteImport
-      parentRoute: typeof siteShopRouteRoute
+    '/(site)/_store/obrigado': {
+      id: '/(site)/_store/obrigado'
+      path: '/obrigado'
+      fullPath: '/obrigado'
+      preLoaderRoute: typeof siteStoreObrigadoRouteImport
+      parentRoute: typeof siteStoreRouteRoute
     }
-    '/(site)/shop/cart': {
-      id: '/(site)/shop/cart'
-      path: '/cart'
-      fullPath: '/shop/cart'
-      preLoaderRoute: typeof siteShopCartRouteImport
-      parentRoute: typeof siteShopRouteRoute
+    '/(site)/_store/pagamento': {
+      id: '/(site)/_store/pagamento'
+      path: '/pagamento'
+      fullPath: '/pagamento'
+      preLoaderRoute: typeof siteStorePagamentoRouteImport
+      parentRoute: typeof siteStoreRouteRoute
     }
-    '/(site)/shop/checkout': {
-      id: '/(site)/shop/checkout'
-      path: '/checkout'
-      fullPath: '/shop/checkout'
-      preLoaderRoute: typeof siteShopCheckoutRouteImport
-      parentRoute: typeof siteShopRouteRoute
-    }
-    '/(site)/shop/thanks': {
-      id: '/(site)/shop/thanks'
-      path: '/thanks'
-      fullPath: '/shop/thanks'
-      preLoaderRoute: typeof siteShopThanksRouteImport
-      parentRoute: typeof siteShopRouteRoute
-    }
-    '/(site)/shop/track': {
-      id: '/(site)/shop/track'
-      path: '/track'
-      fullPath: '/shop/track'
-      preLoaderRoute: typeof siteShopTrackRouteImport
-      parentRoute: typeof siteShopRouteRoute
+    '/(site)/_store/sacola': {
+      id: '/(site)/_store/sacola'
+      path: '/sacola'
+      fullPath: '/sacola'
+      preLoaderRoute: typeof siteStoreSacolaRouteImport
+      parentRoute: typeof siteStoreRouteRoute
     }
     '/admin/(shared)/access-denied': {
       id: '/admin/(shared)/access-denied'
@@ -1619,6 +1604,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/users'
       preLoaderRoute: typeof AdminAppsharedUsersRouteImport
       parentRoute: typeof AdminAppRoute
+    }
+    '/(site)/_store/$lang/colecao/': {
+      id: '/(site)/_store/$lang/colecao/'
+      path: '/$lang/colecao'
+      fullPath: '/$lang/colecao/'
+      preLoaderRoute: typeof siteStoreLangColecaoIndexRouteImport
+      parentRoute: typeof siteStoreRouteRoute
+    }
+    '/(site)/_store/$lang/print/$productId': {
+      id: '/(site)/_store/$lang/print/$productId'
+      path: '/$lang/print/$productId'
+      fullPath: '/$lang/print/$productId'
+      preLoaderRoute: typeof siteStoreLangPrintProductIdRouteImport
+      parentRoute: typeof siteStoreRouteRoute
     }
     '/admin/_app/(cms)/site/': {
       id: '/admin/_app/(cms)/site/'
@@ -2148,26 +2147,26 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface siteShopRouteRouteChildren {
-  siteShopProductIdRoute: typeof siteShopProductIdRoute
-  siteShopCartRoute: typeof siteShopCartRoute
-  siteShopCheckoutRoute: typeof siteShopCheckoutRoute
-  siteShopThanksRoute: typeof siteShopThanksRoute
-  siteShopTrackRoute: typeof siteShopTrackRoute
-  siteShopIndexRoute: typeof siteShopIndexRoute
+interface siteStoreRouteRouteChildren {
+  siteStoreAcompanharRoute: typeof siteStoreAcompanharRoute
+  siteStoreObrigadoRoute: typeof siteStoreObrigadoRoute
+  siteStorePagamentoRoute: typeof siteStorePagamentoRoute
+  siteStoreSacolaRoute: typeof siteStoreSacolaRoute
+  siteStoreLangPrintProductIdRoute: typeof siteStoreLangPrintProductIdRoute
+  siteStoreLangColecaoIndexRoute: typeof siteStoreLangColecaoIndexRoute
 }
 
-const siteShopRouteRouteChildren: siteShopRouteRouteChildren = {
-  siteShopProductIdRoute: siteShopProductIdRoute,
-  siteShopCartRoute: siteShopCartRoute,
-  siteShopCheckoutRoute: siteShopCheckoutRoute,
-  siteShopThanksRoute: siteShopThanksRoute,
-  siteShopTrackRoute: siteShopTrackRoute,
-  siteShopIndexRoute: siteShopIndexRoute,
+const siteStoreRouteRouteChildren: siteStoreRouteRouteChildren = {
+  siteStoreAcompanharRoute: siteStoreAcompanharRoute,
+  siteStoreObrigadoRoute: siteStoreObrigadoRoute,
+  siteStorePagamentoRoute: siteStorePagamentoRoute,
+  siteStoreSacolaRoute: siteStoreSacolaRoute,
+  siteStoreLangPrintProductIdRoute: siteStoreLangPrintProductIdRoute,
+  siteStoreLangColecaoIndexRoute: siteStoreLangColecaoIndexRoute,
 }
 
-const siteShopRouteRouteWithChildren = siteShopRouteRoute._addFileChildren(
-  siteShopRouteRouteChildren,
+const siteStoreRouteRouteWithChildren = siteStoreRouteRoute._addFileChildren(
+  siteStoreRouteRouteChildren,
 )
 
 interface AdminAppRouteChildren {
@@ -2351,7 +2350,7 @@ const AdminAppRouteWithChildren = AdminAppRoute._addFileChildren(
 )
 
 const rootRouteChildren: RootRouteChildren = {
-  siteShopRouteRoute: siteShopRouteRouteWithChildren,
+  siteStoreRouteRoute: siteStoreRouteRouteWithChildren,
   siteSplatRoute: siteSplatRoute,
   siteRobotsDottxtRoute: siteRobotsDottxtRoute,
   siteSitemapDotxmlRoute: siteSitemapDotxmlRoute,

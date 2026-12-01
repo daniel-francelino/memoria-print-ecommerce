@@ -14,6 +14,9 @@ import { StorySection } from "@/components/site/home/story-section";
 import { ValuesSection } from "@/components/site/home/values-section";
 import { FadeIn } from "@/components/site/motion/fade-in";
 import { MotionLink } from "@/components/site/motion/motion-link";
+import { productPath } from "@/lib/shared/content/store-paths";
+import { CollectionGridBlock } from "@/components/site/shop/collection-grid-block";
+import { ProductRowBlock } from "@/components/site/shop/product-row-block";
 import { useShopOffer } from "@/components/site/shop/use-shop-offer";
 import type { CatalogTranslation, HomeTranslation } from "@/lib/shared/content/section-texts";
 import { localizeBlock, type BlockContent } from "@/lib/shared/content/blocks";
@@ -136,7 +139,7 @@ function CatalogBlock({ t }: { t: T }) {
                 shopLinkFor={(print) =>
                   offer?.productIds.has(print.id)
                     ? {
-                        href: `/shop/${print.id}?country=${offer.country}`,
+                        href: `${productPath(language, print.id)}?country=${offer.country}`,
                         label: SHOP_PRINT_LABEL,
                       }
                     : null
@@ -226,6 +229,28 @@ function Component({ block }: { block: RenderBlock }) {
           printHref={(print) =>
             `https://wa.me/${site.contacts.whatsapp}?text=${encodeURIComponent(tc.whatsapp.perPrint(print.title[language]))}`
           }
+        />
+      );
+    case "productRow":
+      return (
+        <ProductRowBlock
+          texts={{
+            eyebrow: String(t["eyebrow"] ?? ""),
+            heading: String(t["heading"] ?? ""),
+            viewAll: String(t["viewAll"] ?? ""),
+          }}
+          productIds={Array.isArray(t["products"]) ? (t["products"] as string[]) : []}
+          viewAllHref={links["viewAll"]?.href ?? null}
+        />
+      );
+    case "collectionGrid":
+      return (
+        <CollectionGridBlock
+          texts={{
+            eyebrow: String(t["eyebrow"] ?? ""),
+            heading: String(t["heading"] ?? ""),
+            text: String(t["text"] ?? ""),
+          }}
         />
       );
     case "custom":

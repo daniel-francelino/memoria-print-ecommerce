@@ -14,6 +14,10 @@ export function describeLink(link: Link | null | undefined, targets: LinkTargets
     }
     case "collection":
       return `Coleção: ${targets?.collections.find((item) => item.id === link.collectionId)?.name ?? "(removida)"}`;
+    case "product":
+      return "Print";
+    case "bag":
+      return "Sacola";
     case "url":
       return `Endereço: ${link.url || "(vazio)"}`;
     case "whatsapp":

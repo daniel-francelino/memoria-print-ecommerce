@@ -2,7 +2,7 @@ import { DEFAULT_SHOP_LANGUAGE, shopTexts, type ShopTexts } from "@/lib/site/sho
 import type { Language } from "@/lib/shared/content/types";
 import { isSupportedLanguage } from "@/lib/shared/language";
 
-export const SHOP_ROUTE_ID = "/(site)/shop";
+export const SHOP_ROUTE_ID = "/(site)/_store";
 
 type MatchLike = { routeId: string; loaderData?: unknown };
 

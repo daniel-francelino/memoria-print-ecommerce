@@ -1,3 +1,4 @@
+import { useCollectionIndexPath } from "@/components/site/shop/use-collection-index-path";
 import { createFileRoute } from "@tanstack/react-router";
 import { useRef } from "react";
 import { CartLine } from "@/components/site/shop/cart-line";
@@ -16,11 +17,11 @@ import { cn } from "@/lib/shared/utils";
 import { subtotalOf } from "@/lib/site/shop/cart-subtotal";
 import { shopTextsOf } from "@/lib/site/shop/shop-head";
 import { siteButtonClass } from "@/lib/site/button-class";
-import { CHECKOUT_PATH, SHOP_PATH } from "@/lib/site/shop/shop-paths";
+import { CHECKOUT_PATH } from "@/lib/site/shop/shop-paths";
 
 const ROBOTS_NOINDEX = "noindex";
 
-export const Route = createFileRoute("/(site)/shop/cart")({
+export const Route = createFileRoute("/(site)/_store/sacola")({
   head: ({ matches }) => ({
     meta: [{ title: shopTextsOf(matches).cart.title }, { name: "robots", content: ROBOTS_NOINDEX }],
   }),
@@ -28,12 +29,13 @@ export const Route = createFileRoute("/(site)/shop/cart")({
 });
 
 function EmptyBag() {
+  const catalogHref = useCollectionIndexPath();
   const texts = useShopTexts().cart;
   return (
     <div className="flex flex-col items-start gap-3">
       <h2 className="font-display text-xl text-tinta">{texts.emptyTitle}</h2>
       <p className="text-tinta-suave">{texts.emptyLead}</p>
-      <a href={SHOP_PATH} className={shopLinkClass}>
+      <a href={catalogHref} className={shopLinkClass}>
         {texts.backToCatalog}
       </a>
     </div>
@@ -41,6 +43,7 @@ function EmptyBag() {
 }
 
 function CartPage() {
+  const catalogHref = useCollectionIndexPath();
   const texts = useShopTexts();
   const query = useCart();
   const actions = useCartActions();
@@ -89,7 +92,7 @@ function CartPage() {
                 ))}
               </ul>
               <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
-                <a href={SHOP_PATH} className={shopLinkClass}>
+                <a href={catalogHref} className={shopLinkClass}>
                   {texts.cart.backToCatalog}
                 </a>
                 <button

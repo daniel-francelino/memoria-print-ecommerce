@@ -11,7 +11,7 @@ import { CHECKOUT_PATH, isPath } from "@/lib/site/shop/shop-paths";
 
 const CHROME_STALE_MS = 60_000;
 
-export const Route = createFileRoute("/(site)/shop")({
+export const Route = createFileRoute("/(site)/_store")({
   staleTime: CHROME_STALE_MS,
   loader: async ({ context }) => {
     const [chrome] = await Promise.all([

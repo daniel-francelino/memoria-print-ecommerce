@@ -1,10 +1,13 @@
 import { z } from "zod";
+import { BAG_PATH, productPath } from "./store-paths";
 import { SUPPORTED_LANGUAGES, type Language, type Translatable } from "./types";
 
 export type Link =
   | { kind: "page"; pageId: string; newTab?: boolean | undefined }
   | { kind: "anchor"; pageId: string; blockId: string; newTab?: boolean | undefined }
   | { kind: "collection"; collectionId: string; newTab?: boolean | undefined }
+  | { kind: "product"; productId: string; newTab?: boolean | undefined }
+  | { kind: "bag"; newTab?: boolean | undefined }
   | { kind: "url"; url: string; newTab?: boolean | undefined }
   | { kind: "whatsapp"; message: Translatable }
   | { kind: "email"; subject?: Translatable | undefined };
@@ -15,6 +18,8 @@ export const LINK_KINDS: { kind: LinkKind; label: string; hint: string }[] = [
   { kind: "page", label: "Página do site", hint: "Leva a uma das páginas do site." },
   { kind: "anchor", label: "Secção de uma página", hint: "Leva a um bloco de uma página." },
   { kind: "collection", label: "Coleção", hint: "Leva a uma coleção do catálogo." },
+  { kind: "product", label: "Print", hint: "Leva à página de um print." },
+  { kind: "bag", label: "Sacola", hint: "Leva à sacola de compras." },
   {
     kind: "url",
     label: "Endereço",
@@ -26,6 +31,7 @@ export const LINK_KINDS: { kind: LinkKind; label: string; hint: string }[] = [
 
 const pageRef = z.string().uuid("Escolha a página.");
 const blockRef = z.string().uuid("Escolha a secção.");
+const productRef = z.string().uuid("Escolha o print.");
 const collectionRef = z.string().uuid("Escolha a coleção.");
 const text = (max: number) =>
   z.object({
@@ -58,6 +64,8 @@ export const linkSchema = z.discriminatedUnion("kind", [
     collectionId: collectionRef,
     newTab: z.boolean().optional(),
   }),
+  z.object({ kind: z.literal("product"), productId: productRef, newTab: z.boolean().optional() }),
+  z.object({ kind: z.literal("bag"), newTab: z.boolean().optional() }),
   z.object({ kind: z.literal("url"), url: urlSchema, newTab: z.boolean().optional() }),
   z.object({
     kind: z.literal("whatsapp"),
@@ -81,6 +89,10 @@ export function emptyLink(kind: LinkKind): Link {
       return { kind, pageId: "", blockId: "" };
     case "collection":
       return { kind, collectionId: "" };
+    case "product":
+      return { kind, productId: "" };
+    case "bag":
+      return { kind };
     case "url":
       return { kind, url: "" };
     case "whatsapp":
@@ -140,6 +152,12 @@ export function resolveLink(
       const path = withLanguage(catalog.paths[lang] || catalog.paths.pt, lang, ctx);
       return { href: `${path}#${collection.slug}`, newTab: Boolean(link.newTab) };
     }
+    case "product":
+      return link.productId
+        ? { href: productPath(lang, link.productId), newTab: Boolean(link.newTab) }
+        : null;
+    case "bag":
+      return { href: BAG_PATH, newTab: Boolean(link.newTab) };
     case "url":
       return link.url
         ? { href: link.url, newTab: Boolean(link.newTab) || link.url.startsWith("https://") }

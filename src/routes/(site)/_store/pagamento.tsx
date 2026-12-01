@@ -1,3 +1,4 @@
+import { useCollectionIndexPath } from "@/components/site/shop/use-collection-index-path";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { CheckoutForm } from "@/components/site/shop/checkout-form";
@@ -13,11 +14,11 @@ import type { PublicMarket } from "@/lib/site/shop/catalog-types";
 import { startCheckout } from "@/lib/site/shop/checkout.functions";
 import { shopTextsOf } from "@/lib/site/shop/shop-head";
 import { getCurrentTerms } from "@/lib/site/shop/terms.functions";
-import { BAG_PATH, SHOP_PATH } from "@/lib/site/shop/shop-paths";
+import { BAG_PATH } from "@/lib/site/shop/shop-paths";
 
 const ROBOTS_NOINDEX = "noindex";
 
-export const Route = createFileRoute("/(site)/shop/checkout")({
+export const Route = createFileRoute("/(site)/_store/pagamento")({
   head: ({ matches }) => ({
     meta: [
       { title: shopTextsOf(matches).checkout.title },
@@ -34,6 +35,7 @@ const localesOf = (market: PublicMarket | null): string[] => {
 };
 
 function CheckoutPage() {
+  const catalogHref = useCollectionIndexPath();
   const texts = useShopTexts();
   const cartQuery = useCart();
   const markets = useShopMarkets();
@@ -79,7 +81,7 @@ function CheckoutPage() {
       {empty ? (
         <div className="flex flex-col items-start gap-3">
           <h1 className="font-display text-3xl text-tinta">{texts.checkout.empty}</h1>
-          <a href={SHOP_PATH} className={shopLinkClass}>
+          <a href={catalogHref} className={shopLinkClass}>
             {texts.cart.backToCatalog}
           </a>
         </div>

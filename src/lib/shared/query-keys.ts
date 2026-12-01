@@ -99,6 +99,7 @@ export const QueryKey = {
   ShopCart: "shop-cart",
   ShopCatalog: "shop-catalog",
   ShopInvoices: "shop-invoices",
+  ShopListing: "shop-listing",
   ShopMarkets: "shop-markets",
   ShopProduct: "shop-product",
   ShopQuote: "shop-quote",

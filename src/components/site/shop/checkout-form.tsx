@@ -275,6 +275,8 @@ export function CheckoutForm({
               {texts.termsLink}
             </a>
           </li>
+          {terms?.madeToOrderSummary ? <li>{terms.madeToOrderSummary}</li> : null}
+          {terms?.withdrawalSummary ? <li>{terms.withdrawalSummary}</li> : null}
         </ul>
         <p className="text-sm text-tinta-suave">{flow.secure}</p>
       </section>

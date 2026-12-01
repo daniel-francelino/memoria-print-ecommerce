@@ -7,17 +7,19 @@ import { useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { VariantPicker } from "@/components/site/shop/variant-picker";
 import { formatMoney } from "@/lib/shared/format";
 import { cn } from "@/lib/shared/utils";
-import type { ProductVariant } from "@/lib/site/shop/catalog-types";
+import type { ProductVariant, ShopImage } from "@/lib/site/shop/catalog-types";
 
 export function ProductDetail({
   name,
   description,
+  images,
   variants,
   currency,
   onAdd,
 }: {
   name: string;
   description: string | null;
+  images: ShopImage[];
   variants: ProductVariant[];
   currency: string;
   onAdd: (variantId: string, quantity: number) => Promise<AddOutcome>;
@@ -31,7 +33,7 @@ export function ProductDetail({
   return (
     <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
       <div className={cn("lg:sticky lg:self-start", shopStickyTopClass)}>
-        <ProductGallery />
+        <ProductGallery images={images} name={name} />
       </div>
       <div className="flex flex-col gap-6">
         <h1 className="font-display text-3xl text-tinta md:text-4xl">{name}</h1>
@@ -50,11 +52,17 @@ export function ProductDetail({
           <QuantityStepper value={quantity} onChange={setQuantity} />
         </div>
         <div className="sticky bottom-0 z-30 -mx-6 border-t border-borda bg-areia px-6 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 lg:static lg:mx-0 lg:border-0 lg:bg-transparent lg:p-0">
-          <AddToCartButton
-            key={selected.id}
-            quantity={quantity}
-            onAdd={(count) => onAdd(selected.id, count)}
-          />
+          <div className="flex items-start gap-4">
+            <p className="shrink-0 pt-3 font-display text-xl text-terracota-escura lg:hidden">
+              {formatMoney(selected.priceCents, currency)}
+            </p>
+            <AddToCartButton
+              key={selected.id}
+              className="min-w-0 flex-1"
+              quantity={quantity}
+              onAdd={(count) => onAdd(selected.id, count)}
+            />
+          </div>
         </div>
         <div className="flex flex-col gap-1 border-t border-borda pt-4 text-sm text-tinta-suave">
           <p className="font-semibold text-tinta">{texts.pdp.shippingTitle}</p>

@@ -1,13 +1,16 @@
+import { useCollectionIndexPath } from "@/components/site/shop/use-collection-index-path";
 import { useRouterState } from "@tanstack/react-router";
 import { ShoppingBag } from "lucide-react";
 import { BagDrawer } from "@/components/site/shop/bag-drawer";
+import { BAG_PULSE_CLASS, useBagPulse } from "@/components/site/shop/use-bag-pulse";
 import { useCart } from "@/components/site/shop/use-cart";
 import { useShopOpen } from "@/components/site/shop/use-shop-offer";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
-import { BAG_PATH, SHOP_PATH, isPath } from "@/lib/site/shop/shop-paths";
+import { cn } from "@/lib/shared/utils";
+import { BAG_PATH, isPath } from "@/lib/site/shop/shop-paths";
 
 const bagButtonClass =
-  "relative flex size-11 items-center justify-center rounded-full border border-borda text-tinta transition-colors hover:text-terracota focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "relative flex size-11 min-w-11 shrink-0 items-center justify-center rounded-full border border-borda text-tinta transition-colors hover:text-terracota focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 export function ShopNavLink({
   className,
@@ -16,10 +19,11 @@ export function ShopNavLink({
   className: string;
   onNavigate?: () => void;
 }) {
+  const catalogHref = useCollectionIndexPath();
   const texts = useShopTexts();
   if (!useShopOpen()) return null;
   return (
-    <a href={SHOP_PATH} onClick={onNavigate} className={className}>
+    <a href={catalogHref} onClick={onNavigate} className={className}>
       {texts.nav.shop}
     </a>
   );
@@ -46,18 +50,27 @@ function BagLink() {
   const onBagPage = useRouterState({
     select: (state) => isPath(state.location.pathname, BAG_PATH),
   });
+  const pulsing = useBagPulse();
   const count = (useCart().data?.items ?? []).reduce((sum, item) => sum + item.quantity, 0);
   const label = count > 0 ? texts.nav.bagWithCount(count) : texts.nav.bag;
   if (onBagPage) {
     return (
-      <a href={BAG_PATH} aria-label={label} className={bagButtonClass}>
+      <a
+        href={BAG_PATH}
+        aria-label={label}
+        className={cn(bagButtonClass, pulsing && BAG_PULSE_CLASS)}
+      >
         <BagBadge count={count} />
       </a>
     );
   }
   return (
     <BagDrawer>
-      <button type="button" aria-label={label} className={bagButtonClass}>
+      <button
+        type="button"
+        aria-label={label}
+        className={cn(bagButtonClass, pulsing && BAG_PULSE_CLASS)}
+      >
         <BagBadge count={count} />
       </button>
     </BagDrawer>

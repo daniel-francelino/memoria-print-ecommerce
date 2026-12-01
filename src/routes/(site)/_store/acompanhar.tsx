@@ -6,7 +6,7 @@ import { requestTrackingCode, verifyTrackingCode } from "@/lib/site/shop/trackin
 
 const ROBOTS_NOINDEX = "noindex";
 
-export const Route = createFileRoute("/(site)/shop/track")({
+export const Route = createFileRoute("/(site)/_store/acompanhar")({
   head: ({ matches }) => ({
     meta: [
       { title: shopTextsOf(matches).track.title },

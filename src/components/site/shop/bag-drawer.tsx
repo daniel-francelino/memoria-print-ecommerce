@@ -1,3 +1,4 @@
+import { useCollectionIndexPath } from "@/components/site/shop/use-collection-index-path";
 import { useEffect, useRef, type ReactNode } from "react";
 import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import {
@@ -18,7 +19,7 @@ import { cn } from "@/lib/shared/utils";
 import { siteButtonClass } from "@/lib/site/button-class";
 import { subtotalOf } from "@/lib/site/shop/cart-subtotal";
 import { CART_MAX_QUANTITY, type CartItem } from "@/lib/site/shop/cart-types";
-import { BAG_PATH, CHECKOUT_PATH, SHOP_PATH } from "@/lib/site/shop/shop-paths";
+import { BAG_PATH, CHECKOUT_PATH } from "@/lib/site/shop/shop-paths";
 
 const QUANTITY_STEP = 1;
 
@@ -109,13 +110,14 @@ function DrawerLine({
 }
 
 function DrawerEmpty() {
+  const catalogHref = useCollectionIndexPath();
   const drawer = useShopTexts().drawer;
   return (
     <div className="flex flex-1 flex-col items-start gap-3 py-6">
       <h3 className="font-display text-xl text-tinta">{drawer.emptyTitle}</h3>
       <p className="text-tinta-suave">{drawer.emptyLead}</p>
       <SheetClose asChild>
-        <a href={SHOP_PATH} className={shopLinkClass}>
+        <a href={catalogHref} className={shopLinkClass}>
           {drawer.browse}
         </a>
       </SheetClose>

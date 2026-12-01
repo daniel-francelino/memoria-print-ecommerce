@@ -1,8 +1,8 @@
 import { escapeXml } from "@/lib/shared/content/sitemap";
-import { SHOP_PATH } from "@/lib/site/shop/shop-paths";
+import { collectionIndexPath, productPath } from "@/lib/site/shop/shop-paths";
 import type { PublicMarket } from "@/lib/site/shop/catalog-types";
 
-export { SHOP_PATH };
+const SEO_LANGUAGE = "pt";
 export const X_DEFAULT = "x-default";
 export const BRAND_NAME = "Memoria Print";
 export const JSON_LD_TYPE = "application/ld+json";
@@ -67,7 +67,9 @@ export const shopUrl = (
     page?: number | undefined;
   },
 ): string => {
-  const path = options.productId ? `${SHOP_PATH}/${options.productId}` : SHOP_PATH;
+  const path = options.productId
+    ? productPath(SEO_LANGUAGE, options.productId)
+    : collectionIndexPath(SEO_LANGUAGE);
   const params = new URLSearchParams();
   if (options.country) params.set("country", options.country);
   if (options.page && options.page > 1) params.set("page", String(options.page));

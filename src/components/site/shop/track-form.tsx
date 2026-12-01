@@ -59,6 +59,7 @@ export function TrackForm({
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [requested, setRequested] = useState(false);
   const [found, setFound] = useState<TrackingOrder | null>(null);
 
   const run = async (action: () => Promise<void>) => {
@@ -79,6 +80,7 @@ export function TrackForm({
     void run(async () => {
       const outcome = await onRequest({ order, email });
       setMessage(outcome.message);
+      setRequested(true);
     });
   };
 
@@ -121,25 +123,27 @@ export function TrackForm({
           {message}
         </p>
       ) : null}
-      <form onSubmit={verify} className="flex flex-col gap-4">
-        <CheckoutField
-          name="track-code"
-          label={texts.code}
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          maxLength={6}
-          value={code}
-          onChange={(event) => setCode(event.target.value)}
-          required
-        />
-        <button
-          type="submit"
-          disabled={busy || !CODE_PATTERN.test(code.trim())}
-          className={siteButtonClass("md")}
-        >
-          {texts.verify}
-        </button>
-      </form>
+      {requested ? (
+        <form onSubmit={verify} className="flex flex-col gap-4">
+          <CheckoutField
+            name="track-code"
+            label={texts.code}
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={6}
+            value={code}
+            onChange={(event) => setCode(event.target.value)}
+            required
+          />
+          <button
+            type="submit"
+            disabled={busy || !CODE_PATTERN.test(code.trim())}
+            className={siteButtonClass("md")}
+          >
+            {texts.verify}
+          </button>
+        </form>
+      ) : null}
     </div>
   );
 }

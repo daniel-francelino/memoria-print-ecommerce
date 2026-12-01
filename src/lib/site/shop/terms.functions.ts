@@ -12,7 +12,13 @@ const termsRequestSchema = z.object({
 });
 
 const currentTermsSchema = z
-  .object({ id: z.string().uuid(), versionLabel: z.string(), locale: z.string() })
+  .object({
+    id: z.string().uuid(),
+    versionLabel: z.string(),
+    locale: z.string(),
+    withdrawalSummary: z.string().nullable().default(null),
+    madeToOrderSummary: z.string().nullable().default(null),
+  })
   .nullable();
 
 export type CurrentTerms = NonNullable<z.infer<typeof currentTermsSchema>>;

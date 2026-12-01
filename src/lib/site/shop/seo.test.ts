@@ -58,27 +58,27 @@ describe("resolveBaseUrl", () => {
 
 describe("shopUrl", () => {
   it("builds canonical urls", () => {
-    expect(shopUrl(`${BASE}/`, {})).toBe(`${BASE}/shop`);
-    expect(shopUrl(BASE, { country: "PT" })).toBe(`${BASE}/shop?country=PT`);
-    expect(shopUrl(BASE, { country: "PT", page: 2 })).toBe(`${BASE}/shop?country=PT&page=2`);
-    expect(shopUrl(BASE, { country: "PT", page: 1 })).toBe(`${BASE}/shop?country=PT`);
-    expect(shopUrl(BASE, { productId: PRODUCT_ID })).toBe(`${BASE}/shop/${PRODUCT_ID}`);
+    expect(shopUrl(`${BASE}/`, {})).toBe(`${BASE}/pt/colecao`);
+    expect(shopUrl(BASE, { country: "PT" })).toBe(`${BASE}/pt/colecao?country=PT`);
+    expect(shopUrl(BASE, { country: "PT", page: 2 })).toBe(`${BASE}/pt/colecao?country=PT&page=2`);
+    expect(shopUrl(BASE, { country: "PT", page: 1 })).toBe(`${BASE}/pt/colecao?country=PT`);
+    expect(shopUrl(BASE, { productId: PRODUCT_ID })).toBe(`${BASE}/pt/print/${PRODUCT_ID}`);
   });
 });
 
 describe("buildHreflangLinks", () => {
-  it("emits language-region pairs per enabled market plus x-default to /shop", () => {
+  it("emits language-region pairs per enabled market plus x-default to /pt/colecao", () => {
     const links = buildHreflangLinks(BASE, [pt, br]);
     expect(links.map((link) => link.hreflang)).toEqual(["pt-PT", "en-PT", "pt-BR", X_DEFAULT]);
-    expect(links[0]?.href).toBe(`${BASE}/shop?country=PT`);
-    expect(links[2]?.href).toBe(`${BASE}/shop?country=BR`);
-    expect(links[3]?.href).toBe(`${BASE}/shop`);
+    expect(links[0]?.href).toBe(`${BASE}/pt/colecao?country=PT`);
+    expect(links[2]?.href).toBe(`${BASE}/pt/colecao?country=BR`);
+    expect(links[3]?.href).toBe(`${BASE}/pt/colecao`);
   });
 
   it("uses the product path for owner markets and keeps x-default at /shop", () => {
     const links = buildHreflangLinks(BASE, [pt], PRODUCT_ID);
-    expect(links[0]?.href).toBe(`${BASE}/shop/${PRODUCT_ID}?country=PT`);
-    expect(links.at(-1)).toEqual({ hreflang: X_DEFAULT, href: `${BASE}/shop` });
+    expect(links[0]?.href).toBe(`${BASE}/pt/print/${PRODUCT_ID}?country=PT`);
+    expect(links.at(-1)).toEqual({ hreflang: X_DEFAULT, href: `${BASE}/pt/colecao` });
   });
 
   it("returns nothing without markets and ignores invalid locales", () => {
@@ -104,7 +104,7 @@ describe("buildProductJsonLd", () => {
       "@type": "Product",
       name: "Print",
       description: "Desc",
-      url: `${BASE}/shop/${PRODUCT_ID}`,
+      url: `${BASE}/pt/print/${PRODUCT_ID}`,
       offers: { "@type": "Offer", price: "19.90", priceCurrency: "EUR" },
     });
     expect(JSON.stringify(data)).not.toContain("availability");
@@ -177,7 +177,7 @@ describe("buildShopHead", () => {
   it("keeps the product canonical but marks noindex when flagged", () => {
     const head = buildShopHead(
       {
-        canonical: `${BASE}/shop/${PRODUCT_ID}`,
+        canonical: `${BASE}/pt/print/${PRODUCT_ID}`,
         alternates: [],
         title: null,
         description: null,
@@ -186,7 +186,7 @@ describe("buildShopHead", () => {
       },
       fallback,
     );
-    expect(head.links).toEqual([{ rel: "canonical", href: `${BASE}/shop/${PRODUCT_ID}` }]);
+    expect(head.links).toEqual([{ rel: "canonical", href: `${BASE}/pt/print/${PRODUCT_ID}` }]);
     expect(head.meta).toContainEqual({ name: "robots", content: ROBOTS_NOINDEX_FOLLOW });
   });
 });
@@ -203,9 +203,9 @@ describe("sitemap", () => {
 
   it("lists catalog and products of enabled markets only, reciprocal with head", () => {
     const text = entries.join("\n");
-    expect(text).toContain(`<loc>${BASE}/shop?country=PT</loc>`);
-    expect(text).toContain(`<loc>${BASE}/shop/${PRODUCT_ID}</loc>`);
-    expect(text).toContain(`hreflang="pt-PT" href="${BASE}/shop/${PRODUCT_ID}?country=PT"`);
+    expect(text).toContain(`<loc>${BASE}/pt/colecao?country=PT</loc>`);
+    expect(text).toContain(`<loc>${BASE}/pt/print/${PRODUCT_ID}</loc>`);
+    expect(text).toContain(`hreflang="pt-PT" href="${BASE}/pt/print/${PRODUCT_ID}?country=PT"`);
     expect(text).not.toContain("country=BR");
     expect(text).not.toContain("99999999");
   });

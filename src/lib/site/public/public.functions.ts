@@ -9,54 +9,14 @@ import { z } from "zod";
 import { LANGUAGE_COOKIE, isSupportedLanguage, languageFromHeader } from "@/lib/shared/language";
 import { fail, type Result } from "@/lib/shared/server-utils";
 import { getSupabaseAnonClient } from "@/lib/shared/supabase/anon";
+import { readCached } from "@/lib/site/public/published-read";
 import { resolvePublicPath, type PublicPageResult } from "@/lib/shared/content/public-page";
-import { parsePublishedSite } from "@/lib/shared/content/published";
 import { renderModelFromPublished, type RenderModel } from "@/lib/shared/content/render-model";
 import { submitCustomRequestSchema } from "@/lib/shared/content/schemas";
 import { buildRobots, buildSitemap } from "@/lib/shared/content/sitemap";
-import type { Language, PublishedSite } from "@/lib/shared/content/types";
-import { logError } from "@/lib/shared/logger";
+import type { Language } from "@/lib/shared/content/types";
 import { getShopSitemapEntries } from "@/lib/site/shop/seo.functions";
 import { mergeSitemapEntries } from "@/lib/site/shop/seo";
-
-type Read = { kind: "ok"; site: PublishedSite } | { kind: "none" } | { kind: "error" };
-
-const readPublished = async (): Promise<Read> => {
-  const { data, error } = await getSupabaseAnonClient().rpc("site_published_content");
-  if (error) {
-    logError("site_published_content failed", error.message);
-    return { kind: "error" };
-  }
-  if (!data) return { kind: "none" };
-  const site = parsePublishedSite(data);
-  if (!site) {
-    logError("site_published_content returned an unexpected shape");
-    return { kind: "error" };
-  }
-  return { kind: "ok", site };
-};
-
-const CACHE_MS = 10_000;
-let cached: { at: number; read: Read } | null = null;
-let lastGood: PublishedSite | null = null;
-let pending: Promise<Read> | null = null;
-
-const readCached = async (): Promise<Read> => {
-  if (cached && Date.now() - cached.at < CACHE_MS) return cached.read;
-  pending ??= readPublished()
-    .then((read) => {
-      if (read.kind === "ok") lastGood = read.site;
-      if (read.kind === "none") lastGood = null;
-      const served: Read =
-        read.kind === "error" && lastGood ? { kind: "ok", site: lastGood } : read;
-      if (read.kind !== "error" || lastGood) cached = { at: Date.now(), read: served };
-      return served;
-    })
-    .finally(() => {
-      pending = null;
-    });
-  return pending;
-};
 
 const visitorLanguage = (): Language | null => {
   const chosen = getCookie(LANGUAGE_COOKIE);

@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 import type { AddOutcome } from "@/components/site/shop/add-to-cart-button";
 import { ProductDetail } from "@/components/site/shop/product-detail";
 import {
@@ -12,6 +12,7 @@ import { shopLinkClass } from "@/components/site/shop/shop-styles";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { useShopMarkets } from "@/components/site/shop/use-shop-markets";
 import { logError } from "@/lib/shared/logger";
+import { isSupportedLanguage } from "@/lib/shared/language";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { addToCart } from "@/lib/site/shop/cart.functions";
 import { CatalogStatus } from "@/lib/site/shop/catalog-types";
@@ -22,7 +23,10 @@ import { getShopSeo } from "@/lib/site/shop/seo.functions";
 
 const COUNTRY_PATTERN = /^[A-Z]{2}$/;
 
-export const Route = createFileRoute("/(site)/shop/$productId")({
+export const Route = createFileRoute("/(site)/_store/$lang/print/$productId")({
+  beforeLoad: ({ params }) => {
+    if (!isSupportedLanguage(params.lang)) throw notFound();
+  },
   validateSearch: ({ country }: Record<string, unknown>): { country?: string } =>
     typeof country === "string" && COUNTRY_PATTERN.test(country) ? { country } : {},
   loaderDeps: ({ search }) => ({ country: search.country }),
@@ -73,6 +77,7 @@ function ProductBody({ marketId, productId }: { marketId: string; productId: str
       key={product.id}
       name={product.name}
       description={product.description}
+      images={product.images}
       variants={product.variants}
       currency={currency}
       onAdd={add}
@@ -81,7 +86,7 @@ function ProductBody({ marketId, productId }: { marketId: string; productId: str
 }
 
 function ShopProductPage() {
-  const { productId } = Route.useParams();
+  const { productId, lang } = Route.useParams();
   const { country } = Route.useSearch();
   const texts = useShopTexts();
   const markets = useShopMarkets();
@@ -89,7 +94,12 @@ function ShopProductPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <Link to="/shop" search={country ? { country } : {}} className={shopLinkClass}>
+      <Link
+        to="/$lang/colecao"
+        params={{ lang }}
+        search={country ? { country } : {}}
+        className={shopLinkClass}
+      >
         {texts.product.back}
       </Link>
       {markets.isPending ? <ShopLoading variant={ShopLoadingVariant.Product} /> : null}

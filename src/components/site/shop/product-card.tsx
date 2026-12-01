@@ -2,9 +2,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Check, Loader2, ShoppingBag } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { setBagDrawerOpen } from "@/components/site/shop/use-bag-drawer";
-import { ProductPlaceholder } from "@/components/site/shop/product-placeholder";
-import { useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { pulseBag } from "@/components/site/shop/use-bag-pulse";
+import { ProductImage } from "@/components/site/shop/product-image";
+import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { formatMoney } from "@/lib/shared/format";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { cn } from "@/lib/shared/utils";
@@ -32,6 +32,7 @@ export function ProductCard({
   marketId: string;
 }) {
   const texts = useShopTexts();
+  const lang = useShopLanguage();
   const queryClient = useQueryClient();
   const [state, setState] = useState<QuickAddState>(QuickAddState.Idle);
   const singleVariant = item.variantCount === 1;
@@ -68,7 +69,7 @@ export function ProductCard({
         return;
       }
       await queryClient.invalidateQueries({ queryKey: [QueryKey.ShopCart] });
-      setBagDrawerOpen(true);
+      pulseBag();
       settle(QuickAddState.Added);
     } catch {
       settle(QuickAddState.Failed);
@@ -79,13 +80,13 @@ export function ProductCard({
     <article className="flex h-full flex-col gap-3">
       <div className="relative">
         <Link
-          to="/shop/$productId"
-          params={{ productId: item.id }}
+          to="/$lang/print/$productId"
+          params={{ lang, productId: item.id }}
           search={{ country }}
           aria-label={item.name}
           className="block rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <ProductPlaceholder />
+          <ProductImage image={item.image} name={item.name} />
         </Link>
         {singleVariant ? (
           <button
@@ -105,8 +106,8 @@ export function ProductCard({
           </button>
         ) : (
           <Link
-            to="/shop/$productId"
-            params={{ productId: item.id }}
+            to="/$lang/print/$productId"
+            params={{ lang, productId: item.id }}
             search={{ country }}
             aria-label={texts.card.chooseOptionsFor(item.name)}
             className={overlayClass}
@@ -118,8 +119,8 @@ export function ProductCard({
       <div className="flex flex-col gap-1">
         <h2 className="font-display text-lg leading-snug text-tinta">
           <Link
-            to="/shop/$productId"
-            params={{ productId: item.id }}
+            to="/$lang/print/$productId"
+            params={{ lang, productId: item.id }}
             search={{ country }}
             className="rounded-sm hover:text-terracota-escura focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >

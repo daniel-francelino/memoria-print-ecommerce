@@ -7,6 +7,9 @@ import { Skeleton } from "@/components/shared/ui/skeleton";
 import { LINK_KINDS, emptyLink, type Link, type LinkKind } from "@/lib/shared/content/link";
 import { emptyTranslatable, type Language } from "@/lib/shared/content/types";
 import { TranslatableField } from "@/components/cms/editor/translatable-field";
+import { useQuery } from "@tanstack/react-query";
+import { listProductChoices } from "@/lib/cms/showcase/showcase.functions";
+import { QueryKey } from "@/lib/shared/query-keys";
 import { useLinkTargets } from "@/hooks/cms/menus/use-link-targets";
 
 const NONE = "none";
@@ -33,6 +36,12 @@ export function LinkPicker({
   disabled?: boolean | undefined;
 }) {
   const targets = useLinkTargets();
+  const products = useQuery({
+    queryKey: [QueryKey.SiteProductChoices],
+    queryFn: () => listProductChoices(),
+    enabled: value?.kind === "product",
+  });
+  const productOptions = products.data?.ok ? products.data.products : [];
   const data = targets.data?.ok ? targets.data.targets : null;
   const kind = value?.kind ?? NONE;
   const off = disabled ?? false;
@@ -137,6 +146,19 @@ export function LinkPicker({
           onValueChange={(collectionId) => onChange({ ...value, collectionId })}
           options={(data?.collections ?? []).map((item) => ({ value: item.id, label: item.name }))}
           placeholder="Escolha a coleção"
+          error={error}
+          disabled={off}
+        />
+      ) : null}
+
+      {value?.kind === "product" ? (
+        <SelectField
+          id={`${id}-product`}
+          label="Print"
+          value={value.productId}
+          onValueChange={(productId) => onChange({ ...value, productId })}
+          options={productOptions.map((item) => ({ value: item.id, label: item.title }))}
+          placeholder="Escolha o print"
           error={error}
           disabled={off}
         />

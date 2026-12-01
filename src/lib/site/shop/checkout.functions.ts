@@ -20,12 +20,13 @@ import {
 } from "@/lib/site/shop/checkout";
 import { checkoutStartSchema } from "@/lib/site/shop/checkout-types";
 import { hashIp } from "@/lib/site/shop/ip-hash";
+import { BAG_PATH, THANKS_PATH } from "@/lib/site/shop/shop-paths";
 import { allowed } from "@/lib/site/shop/rate-limit";
 
 const SITE_URL_ENV = "SITE_URL";
 const IS_PROD = import.meta.env.PROD;
-const SUCCESS_PATH = "/shop/thanks";
-const CANCEL_PATH = "/shop/cart";
+const SUCCESS_PATH = THANKS_PATH;
+const CANCEL_PATH = BAG_PATH;
 const CART_NOT_FOUND = "cart_not_found";
 const TOO_MANY_MESSAGE = "Muitas tentativas. Aguarde um instante e tente de novo.";
 const MINUTE = "1 minute";

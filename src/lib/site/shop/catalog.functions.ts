@@ -4,16 +4,23 @@ import { getSupabaseAnonClient } from "@/lib/shared/supabase/anon";
 import { clientIp } from "@/lib/site/shop/cart-cookie";
 import {
   catalogPageSchema,
+  CATALOG_MAX_LIMIT,
+  CatalogStatus,
   catalogRequestSchema,
+  listingRequestSchema,
   productRequestSchema,
   publicMarketsSchema,
   shopProductSchema,
+  type CatalogItem,
   type CatalogPage,
   type PublicMarket,
+  type ShopListing,
   type ShopProduct,
 } from "@/lib/site/shop/catalog-types";
+import { readCached } from "@/lib/site/public/published-read";
 import { hashIp } from "@/lib/site/shop/ip-hash";
 import { allowed } from "@/lib/site/shop/rate-limit";
+import { buildListing, withCatalogImages, withProductImages } from "@/lib/site/shop/showcase-join";
 
 const UNAVAILABLE_MESSAGE = "Indisponível no momento. Tente novamente mais tarde.";
 const CACHE_TTL_MS = 30_000;
@@ -27,6 +34,11 @@ const UNKNOWN_IP_BUCKET = "unknown";
 const cache = new Map<string, { at: number; value: unknown }>();
 
 const tooMany = { ok: false, code: "unavailable", message: TOO_MANY_MESSAGE } as const;
+
+const publishedSite = async () => {
+  const read = await readCached();
+  return read.kind === "ok" ? read.site : null;
+};
 
 const withinLimit = async (): Promise<boolean> => {
   const ip = clientIp();
@@ -73,7 +85,9 @@ export const getShopCatalog = createServerFn({ method: "GET" })
         });
         if (error) return fail(error, UNAVAILABLE_MESSAGE);
         const parsed = parseOutput(catalogPageSchema, raw, UNAVAILABLE_MESSAGE);
-        return parsed.ok ? { ok: true, catalog: parsed.value } : parsed;
+        return parsed.ok
+          ? { ok: true, catalog: withCatalogImages(parsed.value, await publishedSite()) }
+          : parsed;
       },
     );
   });
@@ -88,6 +102,51 @@ export const getShopProduct = createServerFn({ method: "GET" })
       });
       if (error) return fail(error, UNAVAILABLE_MESSAGE);
       const parsed = parseOutput(shopProductSchema, raw, UNAVAILABLE_MESSAGE);
-      return parsed.ok ? { ok: true, detail: parsed.value } : parsed;
+      return parsed.ok
+        ? { ok: true, detail: withProductImages(parsed.value, await publishedSite()) }
+        : parsed;
     }),
   );
+
+const LISTING_MAX_PAGES = 10;
+
+const openCatalog = async (
+  marketId: string,
+): Promise<{ currency: string; items: CatalogItem[] } | null> => {
+  const items: CatalogItem[] = [];
+  let currency: string | null = null;
+  for (let page = 0; page < LISTING_MAX_PAGES; page += 1) {
+    const { data: raw, error } = await getSupabaseAnonClient().rpc("shop_catalog", {
+      p_market: marketId,
+      p_search: null,
+      p_limit: CATALOG_MAX_LIMIT,
+      p_offset: page * CATALOG_MAX_LIMIT,
+    });
+    if (error) return null;
+    const parsed = parseOutput(catalogPageSchema, raw, UNAVAILABLE_MESSAGE);
+    if (!parsed.ok || parsed.value.status !== CatalogStatus.Ok || !parsed.value.currency) {
+      return null;
+    }
+    currency = parsed.value.currency;
+    items.push(...parsed.value.items);
+    if (items.length >= parsed.value.total || parsed.value.items.length === 0) break;
+  }
+  return currency ? { currency, items } : null;
+};
+
+export const getShopListing = createServerFn({ method: "GET" })
+  .validator(listingRequestSchema)
+  .handler(async ({ data }): Promise<Result<{ listing: ShopListing }>> => {
+    const site = await publishedSite();
+    if (!site) return fail({ message: UNAVAILABLE_MESSAGE }, UNAVAILABLE_MESSAGE);
+    const { marketId } = data;
+    if (!marketId) return { ok: true, listing: buildListing(site, data, null) };
+    const catalog = await readThrough(JSON.stringify(["open-catalog", marketId]), async () => {
+      const value = await openCatalog(marketId);
+      return value ? { ok: true as const, value } : fail({ message: UNAVAILABLE_MESSAGE });
+    });
+    return {
+      ok: true,
+      listing: buildListing(site, data, catalog.ok ? catalog.value : null),
+    };
+  });

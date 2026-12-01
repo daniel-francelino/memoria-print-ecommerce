@@ -1,8 +1,13 @@
 import { queryOptions, type QueryClient } from "@tanstack/react-query";
 import { errorLabel, logError } from "@/lib/shared/logger";
 import { QueryKey } from "@/lib/shared/query-keys";
-import { CATALOG_DEFAULT_LIMIT } from "@/lib/site/shop/catalog-types";
-import { getShopCatalog, getShopMarkets, getShopProduct } from "@/lib/site/shop/catalog.functions";
+import { CATALOG_DEFAULT_LIMIT, type ListingRequest } from "@/lib/site/shop/catalog-types";
+import {
+  getShopCatalog,
+  getShopListing,
+  getShopMarkets,
+  getShopProduct,
+} from "@/lib/site/shop/catalog.functions";
 
 export const shopMarketsQuery = queryOptions({
   queryKey: [QueryKey.ShopMarkets],
@@ -78,3 +83,13 @@ export const prefetchProduct = async (
     logError("shop product prefetch failed", errorLabel(error));
   }
 };
+
+export const shopListingQuery = (request: ListingRequest) =>
+  queryOptions({
+    queryKey: [QueryKey.ShopListing, request],
+    queryFn: async () => {
+      const result = await getShopListing({ data: request });
+      if (!result.ok) throw new Error(result.message);
+      return result.listing;
+    },
+  });
