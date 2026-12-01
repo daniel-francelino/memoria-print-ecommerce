@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { BAG_PATH, productPath } from "./store-paths";
+import { BAG_PATH, collectionIndexPath, collectionPath, productPath } from "./store-paths";
 import { SUPPORTED_LANGUAGES, type Language, type Translatable } from "./types";
 
 export type Link =
@@ -133,6 +133,9 @@ export function resolveLink(
     case "page": {
       const page = ctx.pages[link.pageId];
       if (!page) return null;
+      if (link.pageId === ctx.catalogPageId) {
+        return { href: collectionIndexPath(lang), newTab: Boolean(link.newTab) };
+      }
       return {
         href: withLanguage(page.paths[lang] || page.paths.pt, lang, ctx),
         newTab: Boolean(link.newTab),
@@ -147,10 +150,11 @@ export function resolveLink(
     }
     case "collection": {
       const collection = ctx.collections[link.collectionId];
-      const catalog = ctx.catalogPageId ? ctx.pages[ctx.catalogPageId] : null;
-      if (!collection || !catalog) return null;
-      const path = withLanguage(catalog.paths[lang] || catalog.paths.pt, lang, ctx);
-      return { href: `${path}#${collection.slug}`, newTab: Boolean(link.newTab) };
+      if (!collection) return null;
+      return {
+        href: collectionPath(lang, encodeURIComponent(collection.slug)),
+        newTab: Boolean(link.newTab),
+      };
     }
     case "product":
       return link.productId

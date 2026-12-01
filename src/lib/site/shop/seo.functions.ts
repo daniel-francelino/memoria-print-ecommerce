@@ -1,9 +1,18 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { INSTAGRAM_URL, SITE_URL } from "@/lib/shared/contact";
+import type { Language } from "@/lib/shared/content/types";
+import { isSupportedLanguage } from "@/lib/shared/language";
 import { errorLabel, logError } from "@/lib/shared/logger";
 import { readProcessEnv } from "@/lib/shared/supabase/service.server";
+import {
+  CATALOG_MAX_PAGE,
+  catalogEntryOf,
+  clampPage,
+  pageEntries,
+} from "@/lib/site/shop/catalog-search";
 import { CatalogStatus, type PublicMarket, type ShopProduct } from "@/lib/site/shop/catalog-types";
+import { defaultOpenMarket } from "@/lib/site/shop/open-market";
 import {
   getShopCatalog,
   getShopListing,
@@ -11,6 +20,7 @@ import {
   getShopProduct,
 } from "@/lib/site/shop/catalog.functions";
 import {
+  buildCatalogAlternates,
   buildHreflangLinks,
   BRAND_NAME,
   buildItemListJsonLd,
@@ -32,6 +42,7 @@ const SEO_NAME_LANGUAGE = "pt";
 const SITEMAP_MAX_PRODUCTS = 480;
 const COUNTRY_PATTERN = /^[A-Z]{2}$/;
 const MAX_PAGE = 500;
+const CATALOG_SLUG_MAX = 120;
 const INDEX_TITLE_PREFIX = "Prints em";
 const PRODUCT_DESCRIPTION_SUFFIX =
   "Print autoral da Memoria Print. Escolha o formato e leve para casa.";
@@ -113,6 +124,56 @@ export const getShopSeo = createServerFn({ method: "GET" })
     };
   });
 
+export const getCatalogSeo = createServerFn({ method: "GET" })
+  .validator(
+    z.object({
+      language: z.custom<Language>(
+        (value) => typeof value === "string" && isSupportedLanguage(value),
+      ),
+      slug: z.string().min(1).max(CATALOG_SLUG_MAX).optional(),
+      page: z.number().int().min(1).max(CATALOG_MAX_PAGE).optional(),
+      refined: z.boolean(),
+    }),
+  )
+  .handler(async ({ data }): Promise<ShopSeo> => {
+    const { language, slug, page, refined } = data;
+    const base = getSiteBase();
+    const own = shopUrl(base, { language, collectionSlug: slug, page });
+    const canonical = refined ? shopUrl(base, { language, collectionSlug: slug }) : own;
+    const alternates = buildCatalogAlternates(base, slug, page);
+    const unlisted = { ...blank(canonical, true), alternates };
+    const marketsResult = await getShopMarkets();
+    const market = marketsResult.ok ? defaultOpenMarket(marketsResult.markets) : null;
+    if (!market) return unlisted;
+    const listingResult = await getShopListing({ data: { marketId: market.id } });
+    if (!listingResult.ok) return unlisted;
+    const { collections, items } = listingResult.listing;
+    const collection = slug ? collections.find((item) => item.slug === slug) : undefined;
+    if (slug && !collection) return unlisted;
+    const entries = items
+      .filter((item) => !collection || item.collectionId === collection.id)
+      .map((item) => catalogEntryOf(item, language));
+    const visible = pageEntries(entries, clampPage(page, entries.length));
+    const jsonLd = refined
+      ? null
+      : buildItemListJsonLd({
+          base,
+          language,
+          items: visible.filter((entry) => entry.buyable).map(({ id, name }) => ({ id, name })),
+        });
+    const description = collection
+      ? collection.description[language].trim() || collection.description.pt.trim()
+      : "";
+    return {
+      canonical,
+      alternates,
+      title: collection?.name ?? null,
+      description: description || null,
+      jsonLd: jsonLd ? serializeJsonLd(jsonLd) : null,
+      noindex: refined,
+    };
+  });
+
 const marketProductIds = async (marketId: string): Promise<string[]> => {
   const ids: string[] = [];
   let total = 0;
@@ -152,7 +213,7 @@ export const getShopSitemapEntries = async (fallbackBase: string): Promise<strin
 
 const homeItemList = async (base: string): Promise<Record<string, unknown> | null> => {
   const marketsResult = await getShopMarkets();
-  const market = marketsResult.ok ? marketsResult.markets[0] : undefined;
+  const market = marketsResult.ok ? defaultOpenMarket(marketsResult.markets) : null;
   if (!market) return null;
   const listingResult = await getShopListing({
     data: { marketId: market.id, featuredOnly: true },

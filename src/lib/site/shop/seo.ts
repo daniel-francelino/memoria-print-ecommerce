@@ -1,5 +1,6 @@
 import { escapeXml } from "@/lib/shared/content/sitemap";
-import { collectionIndexPath, productPath } from "@/lib/site/shop/shop-paths";
+import { SUPPORTED_LANGUAGES, type Language } from "@/lib/shared/content/types";
+import { collectionIndexPath, collectionPath, productPath } from "@/lib/site/shop/shop-paths";
 import type { PublicMarket } from "@/lib/site/shop/catalog-types";
 
 const SEO_LANGUAGE = "pt";
@@ -65,17 +66,34 @@ export const shopUrl = (
     productId?: string | undefined;
     country?: string | null | undefined;
     page?: number | undefined;
+    language?: Language | undefined;
+    collectionSlug?: string | undefined;
   },
 ): string => {
+  const language = options.language ?? SEO_LANGUAGE;
   const path = options.productId
-    ? productPath(SEO_LANGUAGE, options.productId)
-    : collectionIndexPath(SEO_LANGUAGE);
+    ? productPath(language, options.productId)
+    : options.collectionSlug
+      ? collectionPath(language, encodeURIComponent(options.collectionSlug))
+      : collectionIndexPath(language);
   const params = new URLSearchParams();
   if (options.country) params.set("country", options.country);
   if (options.page && options.page > 1) params.set("page", String(options.page));
   const query = params.size > 0 ? `?${params.toString()}` : "";
   return `${base.replace(/\/+$/, "")}${path}${query}`;
 };
+
+export const buildCatalogAlternates = (
+  base: string,
+  collectionSlug: string | undefined,
+  page: number | undefined,
+): HreflangLink[] => [
+  ...SUPPORTED_LANGUAGES.map((language) => ({
+    hreflang: language,
+    href: shopUrl(base, { language, collectionSlug, page }),
+  })),
+  { hreflang: X_DEFAULT, href: shopUrl(base, { collectionSlug, page }) },
+];
 
 export const marketHreflangs = (market: PublicMarket): string[] => {
   const locales = market.locales.length > 0 ? market.locales : [market.defaultLocale];
@@ -154,7 +172,11 @@ export const buildProductJsonLd = (input: JsonLdProduct): Record<string, unknown
 };
 
 export type JsonLdOrganization = { name: string; url: string; sameAs: string[] };
-export type JsonLdItemList = { base: string; items: { id: string; name: string }[] };
+export type JsonLdItemList = {
+  base: string;
+  language?: Language | undefined;
+  items: { id: string; name: string }[];
+};
 
 export const buildOrganizationJsonLd = (input: JsonLdOrganization): Record<string, unknown> => ({
   "@context": SCHEMA_CONTEXT,
@@ -183,7 +205,7 @@ export const buildItemListJsonLd = (input: JsonLdItemList): Record<string, unkno
       "@type": "ListItem",
       position: index + 1,
       name: item.name,
-      url: shopUrl(input.base, { productId: item.id }),
+      url: shopUrl(input.base, { productId: item.id, language: input.language }),
     })),
   };
 };

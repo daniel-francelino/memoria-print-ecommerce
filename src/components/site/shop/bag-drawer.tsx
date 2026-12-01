@@ -2,7 +2,7 @@ import { ImageSource } from "@/components/site/shop/image-source";
 import { ProductImage } from "@/components/site/shop/product-image";
 import { useCollectionIndexPath } from "@/components/site/shop/use-collection-index-path";
 import { useEffect, useRef, type ReactNode } from "react";
-import { Minus, Plus, Trash2 } from "lucide-react";
+import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import {
   Sheet,
   SheetClose,
@@ -12,7 +12,6 @@ import {
   SheetTrigger,
 } from "@/components/shared/ui/sheet";
 import { PriceDisplay } from "@/components/site/shop/price-display";
-import { shopLinkClass } from "@/components/site/shop/shop-styles";
 import { useCart, useCartActions } from "@/components/site/shop/use-cart";
 import { setBagDrawerOpen, useBagDrawerOpen } from "@/components/site/shop/use-bag-drawer";
 import { useDeferredAction } from "@/components/site/shop/use-deferred-action";
@@ -114,11 +113,17 @@ function DrawerEmpty() {
   const catalogHref = useCollectionIndexPath();
   const drawer = useShopTexts().drawer;
   return (
-    <div className="flex flex-1 flex-col items-start gap-3 py-6">
-      <h3 className="font-display text-xl text-tinta">{drawer.emptyTitle}</h3>
-      <p className="text-tinta-suave">{drawer.emptyLead}</p>
+    <div className="flex flex-1 flex-col items-center justify-center gap-4 px-2 pb-16 text-center">
+      <span className="flex size-20 items-center justify-center rounded-full border border-borda bg-areia-clara text-terracota-escura">
+        <ShoppingBag className="size-9" aria-hidden />
+      </span>
+      <h3 className="font-display text-2xl text-tinta">{drawer.emptyTitle}</h3>
+      <p className="max-w-xs leading-relaxed text-tinta-suave">{drawer.emptyLead}</p>
       <SheetClose asChild>
-        <a href={catalogHref} className={shopLinkClass}>
+        <a
+          href={catalogHref}
+          className={siteButtonClass("lg", "mt-2 flex min-h-11 items-center justify-center")}
+        >
           {drawer.browse}
         </a>
       </SheetClose>

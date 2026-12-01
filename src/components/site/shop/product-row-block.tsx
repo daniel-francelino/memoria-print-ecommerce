@@ -4,6 +4,8 @@ import { StorefrontSkeleton } from "@/components/site/shop/storefront-skeleton";
 import { useOpenListingState } from "@/components/site/shop/use-open-listing";
 import { useShopLanguage } from "@/components/site/shop/use-shop-texts";
 
+const FALLBACK_COUNT = 8;
+
 type RowTexts = { eyebrow: string; heading: string; viewAll: string; text?: string };
 
 export function ProductRowBlock({
@@ -11,22 +13,25 @@ export function ProductRowBlock({
   productIds,
   viewAllHref,
   anchorId,
+  fallbackToAll = false,
 }: {
   texts: RowTexts;
   productIds: string[];
   viewAllHref: string | null;
   anchorId?: string;
+  fallbackToAll?: boolean;
 }) {
   const language = useShopLanguage();
   const { open, pending } = useOpenListingState(
-    productIds.length > 0 ? { productIds } : { featuredOnly: true },
+    productIds.length > 0 ? { productIds } : fallbackToAll ? {} : { featuredOnly: true },
   );
   if (pending) return <StorefrontSkeleton />;
   if (!open) return null;
-  const items = open.listing.items.flatMap((item) => {
+  const cards = open.listing.items.flatMap((item) => {
     const card = catalogItemOf(item, language);
     return card ? [card] : [];
   });
+  const items = productIds.length === 0 && fallbackToAll ? cards.slice(0, FALLBACK_COUNT) : cards;
   if (items.length === 0) return null;
   return (
     <section id={anchorId} className="mx-auto w-full max-w-6xl scroll-mt-24 px-6 py-12">

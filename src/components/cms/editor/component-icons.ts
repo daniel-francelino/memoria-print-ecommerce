@@ -22,6 +22,7 @@ import {
   Send,
   Sparkles,
   Store,
+  Truck,
   Type,
   Puzzle,
 } from "lucide-react";
@@ -29,6 +30,7 @@ import { COMPONENT_CATEGORIES, type ComponentCategory } from "@/lib/shared/conte
 
 const ICONS: Record<string, LucideIcon> = {
   hero: Sparkles,
+  benefits: Truck,
   manifesto: Quote,
   paths: Route,
   collections: Layers,

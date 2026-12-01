@@ -59,7 +59,6 @@ export interface ShopTexts {
     description: string;
     heading: string;
     lead: string;
-    notEnabled: string;
     previous: string;
     next: string;
     formats: (count: number) => string;
@@ -105,12 +104,26 @@ export interface ShopTexts {
     chooseOptionsFor: (name: string) => string;
     added: string;
     addFailed: string;
-    sortedOnPage: string;
     sortLabel: string;
     sortRelevance: string;
     sortPriceAsc: string;
     sortPriceDesc: string;
     results: (count: number) => string;
+  };
+  catalog: {
+    searchLabel: string;
+    allCollections: string;
+    availableOnly: string;
+    clear: string;
+    noResultsTitle: string;
+    noResultsLead: string;
+    emptyTitle: string;
+    emptyLead: string;
+    unavailable: string;
+    unavailableReason: string;
+    unavailableAction: (name: string) => string;
+    pageOf: (page: number, total: number) => string;
+    paginationLabel: string;
   };
   cart: {
     title: string;
@@ -264,10 +277,9 @@ const pt: ShopTexts = {
   index: {
     title: "Prints | Memoria Print",
     description:
-      "Prints autorais para guardar o que importa. Escolha o país e veja o que podemos levar até si.",
+      "Prints autorais para guardar o que importa. Escolha um print, o formato que lhe serve e leve-o para casa.",
     heading: "Prints para guardar o que importa",
-    lead: "Escolha onde está e veja o que podemos levar até si.",
-    notEnabled: "A loja ainda não envia para este país. Escolha outro na lista.",
+    lead: "Escolha um print, o formato que lhe serve e leve-o para casa.",
     previous: "Ver os anteriores",
     next: "Ver mais prints",
     formats: (count) => (count === 1 ? "1 formato" : `${count} formatos`),
@@ -313,12 +325,26 @@ const pt: ShopTexts = {
     chooseOptionsFor: (name) => `Escolher opções de ${name}`,
     added: "Adicionado à sacola",
     addFailed: "Não foi possível adicionar. Tente novamente.",
-    sortedOnPage: "ordenado nesta página",
     sortLabel: "Ordenar por",
     sortRelevance: "Relevância",
     sortPriceAsc: "Preço: do mais baixo ao mais alto",
     sortPriceDesc: "Preço: do mais alto ao mais baixo",
     results: (count) => (count === 1 ? "1 print" : `${count} prints`),
+  },
+  catalog: {
+    searchLabel: "Procurar um print",
+    allCollections: "Todos os prints",
+    availableOnly: "Só os disponíveis",
+    clear: "Limpar filtros",
+    noResultsTitle: "Nenhum print encontrado",
+    noResultsLead: "Experimente outra palavra ou limpe os filtros para ver todos os prints.",
+    emptyTitle: "Estamos a preparar novos prints",
+    emptyLead: "Ainda não há prints para mostrar. Volte daqui a pouco.",
+    unavailable: "Indisponível",
+    unavailableReason: "Este print não está disponível de momento.",
+    unavailableAction: (name) => `${name}: indisponível de momento`,
+    pageOf: (page, total) => `Página ${page} de ${total}`,
+    paginationLabel: "Páginas de prints",
   },
   cart: {
     title: "Sacola | Memoria Print",
@@ -491,10 +517,9 @@ const en: ShopTexts = {
   index: {
     title: "Prints | Memoria Print",
     description:
-      "Original prints to keep what matters. Choose your country and see what we can bring to you.",
+      "Original prints to keep what matters. Pick a print, choose the size that suits you and take it home.",
     heading: "Prints to keep what matters",
-    lead: "Choose where you are and see what we can bring to you.",
-    notEnabled: "The shop does not ship to this country yet. Please choose another from the list.",
+    lead: "Pick a print, choose the size that suits you and take it home.",
     previous: "See previous",
     next: "See more prints",
     formats: (count) => (count === 1 ? "1 size" : `${count} sizes`),
@@ -540,12 +565,26 @@ const en: ShopTexts = {
     chooseOptionsFor: (name) => `Choose options for ${name}`,
     added: "Added to your bag",
     addFailed: "We could not add it. Please try again.",
-    sortedOnPage: "sorted on this page",
     sortLabel: "Sort by",
     sortRelevance: "Relevance",
     sortPriceAsc: "Price: low to high",
     sortPriceDesc: "Price: high to low",
     results: (count) => (count === 1 ? "1 print" : `${count} prints`),
+  },
+  catalog: {
+    searchLabel: "Search for a print",
+    allCollections: "All prints",
+    availableOnly: "Available only",
+    clear: "Clear filters",
+    noResultsTitle: "No prints found",
+    noResultsLead: "Try another word or clear the filters to see every print.",
+    emptyTitle: "We are preparing new prints",
+    emptyLead: "There are no prints to show yet. Please check back soon.",
+    unavailable: "Unavailable",
+    unavailableReason: "This print is not available right now.",
+    unavailableAction: (name) => `${name}: not available right now`,
+    pageOf: (page, total) => `Page ${page} of ${total}`,
+    paginationLabel: "Print pages",
   },
   cart: {
     title: "Bag | Memoria Print",
@@ -718,10 +757,9 @@ const es: ShopTexts = {
   index: {
     title: "Prints | Memoria Print",
     description:
-      "Prints de autor para guardar lo que importa. Elige el país y mira lo que podemos llevarte.",
+      "Prints de autor para guardar lo que importa. Elige un print, el formato que te encaje y llévalo a casa.",
     heading: "Prints para guardar lo que importa",
-    lead: "Elige dónde estás y mira lo que podemos llevarte.",
-    notEnabled: "La tienda todavía no envía a este país. Elige otro de la lista.",
+    lead: "Elige un print, el formato que te encaje y llévalo a casa.",
     previous: "Ver los anteriores",
     next: "Ver más prints",
     formats: (count) => (count === 1 ? "1 formato" : `${count} formatos`),
@@ -767,12 +805,26 @@ const es: ShopTexts = {
     chooseOptionsFor: (name) => `Elegir opciones de ${name}`,
     added: "Añadido a la cesta",
     addFailed: "No se pudo añadir. Inténtalo de nuevo.",
-    sortedOnPage: "ordenado en esta página",
     sortLabel: "Ordenar por",
     sortRelevance: "Relevancia",
     sortPriceAsc: "Precio: de menor a mayor",
     sortPriceDesc: "Precio: de mayor a menor",
     results: (count) => (count === 1 ? "1 print" : `${count} prints`),
+  },
+  catalog: {
+    searchLabel: "Buscar un print",
+    allCollections: "Todos los prints",
+    availableOnly: "Solo los disponibles",
+    clear: "Quitar filtros",
+    noResultsTitle: "No encontramos ningún print",
+    noResultsLead: "Prueba con otra palabra o quita los filtros para ver todos los prints.",
+    emptyTitle: "Estamos preparando nuevos prints",
+    emptyLead: "Todavía no hay prints para mostrar. Vuelve en un rato.",
+    unavailable: "No disponible",
+    unavailableReason: "Este print no está disponible por ahora.",
+    unavailableAction: (name) => `${name}: no disponible por ahora`,
+    pageOf: (page, total) => `Página ${page} de ${total}`,
+    paginationLabel: "Páginas de prints",
   },
   cart: {
     title: "Cesta | Memoria Print",

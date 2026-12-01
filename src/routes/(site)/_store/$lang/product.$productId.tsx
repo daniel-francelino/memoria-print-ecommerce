@@ -94,12 +94,7 @@ function ShopProductPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <Link
-        to="/$lang/collection"
-        params={{ lang }}
-        search={country ? { country } : {}}
-        className={shopLinkClass}
-      >
+      <Link to="/$lang/collection" params={{ lang }} className={shopLinkClass}>
         {texts.product.back}
       </Link>
       {markets.isPending ? <ShopLoading variant={ShopLoadingVariant.Product} /> : null}

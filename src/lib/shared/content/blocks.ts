@@ -18,6 +18,7 @@ import {
   type RichTranslatable,
 } from "./richtext";
 import type { LayoutRegion } from "@/lib/shared/content/types";
+import { BENEFIT_ICON_OPTIONS } from "./benefit-icons";
 
 export type TextField = {
   key: string;
@@ -265,6 +266,37 @@ export const COMPONENTS = [
         "Só vale para os prints escolhidos acima.",
       ),
       text("caption", "Legenda manuscrita", 40),
+    ],
+  },
+  {
+    type: "benefits",
+    region: "page",
+    category: "texto",
+    schemaVersion: 1,
+    label: "Faixa de benefícios",
+    description:
+      "Até quatro destaques em linha, cada um com ícone, título curto e uma frase de apoio.",
+    appearance: BG_ALL,
+    fields: [
+      {
+        key: "items",
+        label: "Benefícios",
+        kind: "items",
+        itemLabel: "Benefício",
+        fields: [
+          {
+            key: "icon",
+            label: "Ícone",
+            kind: "choice",
+            options: BENEFIT_ICON_OPTIONS,
+          },
+          text("title", "Título", 40, "Escreva apenas o que o negócio cumpre."),
+          text("text", "Frase de apoio", 80),
+        ],
+        min: 1,
+        maxItems: 4,
+        hint: "Prazos ou envio grátis só depois de confirmados.",
+      },
     ],
   },
   {

@@ -9,6 +9,7 @@ import {
   getShopMarkets,
   getShopProduct,
 } from "@/lib/site/shop/catalog.functions";
+import { defaultOpenMarket } from "@/lib/site/shop/open-market";
 
 export const shopMarketsQuery = queryOptions({
   queryKey: [QueryKey.ShopMarkets],
@@ -59,19 +60,6 @@ const marketOf = async (queryClient: QueryClient, country: string | undefined) =
   return markets.find((item) => item.countryCode === country) ?? null;
 };
 
-export const prefetchCatalog = async (
-  queryClient: QueryClient,
-  country: string | undefined,
-  page: number,
-): Promise<void> => {
-  try {
-    const market = await marketOf(queryClient, country);
-    if (market) await queryClient.ensureQueryData(shopCatalogQuery(market.id, page));
-  } catch (error) {
-    logError("shop catalog prefetch failed", errorLabel(error));
-  }
-};
-
 export const prefetchProduct = async (
   queryClient: QueryClient,
   country: string | undefined,
@@ -98,6 +86,7 @@ export const shopListingQuery = (request: ListingRequest) =>
 const StorefrontBlock = {
   ProductRow: "productRow",
   CollectionGrid: "collectionGrid",
+  Collections: "collections",
 } as const satisfies Record<string, ComponentType>;
 
 const requestOf = (block: {
@@ -105,12 +94,14 @@ const requestOf = (block: {
   content: Record<string, unknown>;
 }): Omit<ListingRequest, "marketId"> | null => {
   if (block.component === StorefrontBlock.CollectionGrid) return {};
-  if (block.component !== StorefrontBlock.ProductRow) return null;
-  const ids = block.content["products"];
+  const isCollections = block.component === StorefrontBlock.Collections;
+  if (block.component !== StorefrontBlock.ProductRow && !isCollections) return null;
+  const ids = block.content[isCollections ? "featured" : "products"];
   const productIds = Array.isArray(ids)
     ? ids.filter((id): id is string => typeof id === "string")
     : [];
-  return productIds.length > 0 ? { productIds } : { featuredOnly: true };
+  if (productIds.length > 0) return { productIds };
+  return isCollections ? {} : { featuredOnly: true };
 };
 
 export const prefetchStorefrontBlocks = async (
@@ -123,7 +114,7 @@ export const prefetchStorefrontBlocks = async (
   });
   if (requests.length === 0) return;
   try {
-    const market = (await queryClient.ensureQueryData(shopMarketsQuery))[0];
+    const market = defaultOpenMarket(await queryClient.ensureQueryData(shopMarketsQuery));
     if (!market) return;
     await Promise.all(
       requests.map((request) =>
@@ -132,5 +123,19 @@ export const prefetchStorefrontBlocks = async (
     );
   } catch (error) {
     logError("storefront blocks prefetch failed", errorLabel(error));
+  }
+};
+
+export const prefetchOpenListing = async (
+  queryClient: QueryClient,
+  request: Omit<ListingRequest, "marketId">,
+): Promise<void> => {
+  try {
+    const market = defaultOpenMarket(await queryClient.ensureQueryData(shopMarketsQuery));
+    if (market) {
+      await queryClient.ensureQueryData(shopListingQuery({ ...request, marketId: market.id }));
+    }
+  } catch (error) {
+    logError("catalog listing prefetch failed", errorLabel(error));
   }
 };

@@ -1,12 +1,8 @@
-import { DoodleLeaf, DoodleStar, DoodleSun, DoodleVase } from "@/components/site/print/doodles";
+import { DoodleStar } from "@/components/site/print/doodles";
 import { AutoCarousel } from "@/components/site/motion/auto-carousel";
 import { FadeIn } from "@/components/site/motion/fade-in";
-import { MotionLink } from "@/components/site/motion/motion-link";
 import type { HomeTranslation } from "@/lib/shared/content/section-texts";
-import { buttonLink, type ResolvedLinks } from "@/lib/shared/content/link";
-import { siteButtonClass } from "@/lib/site/button-class";
 
-const stepIcons = [DoodleSun, DoodleVase, DoodleStar, DoodleLeaf];
 const referenceAccents = [
   "text-azul",
   "text-cacto",
@@ -18,13 +14,10 @@ const referenceAccents = [
 export function CustomSection({
   t,
   images,
-  links,
 }: {
   t: HomeTranslation["custom"];
   images: (string | null)[];
-  links: ResolvedLinks;
 }) {
-  const cta = buttonLink(links, "cta");
   const slides = t.imagesAlt.flatMap((alt, i) => {
     const src = images[i];
     return src ? [{ src, alt }] : [];
@@ -57,32 +50,6 @@ export function CustomSection({
               <AutoCarousel className="aspect-4/5 w-full" images={slides} />
             ) : null}
           </FadeIn>
-        </div>
-        <div className="mt-20 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
-          {stepIcons.map((Icon, i) => {
-            const step = t.steps[i];
-            if (!step) return null;
-            return (
-              <FadeIn key={step.title} delay={i * 0.1} className="relative">
-                <p className="font-hand text-3xl text-terracota">{step.number}</p>
-                <Icon className="mt-2 w-10 text-cacto" />
-                <h3 className="mt-4 font-display text-xl font-semibold text-tinta">{step.title}</h3>
-                <p className="mt-2 leading-relaxed text-tinta-suave">{step.text}</p>
-              </FadeIn>
-            );
-          })}
-        </div>
-        <div className="mt-14 text-center">
-          {cta ? (
-            <MotionLink
-              href={cta.href}
-              {...(cta.newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-              className={siteButtonClass("lg", "inline-block")}
-            >
-              {t.cta}
-            </MotionLink>
-          ) : null}
-          <p className="mt-3 text-sm text-tinta-suave">{t.ctaNote}</p>
         </div>
       </div>
     </section>

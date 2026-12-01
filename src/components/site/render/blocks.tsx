@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { CatalogFilters } from "@/components/site/catalog/catalog-filters";
 import { VirtualizedPrintGrid } from "@/components/site/catalog/virtualized-print-grid";
 import { DoodleWave } from "@/components/site/print/doodles";
+import { BenefitsStrip, type BenefitItem } from "@/components/site/home/benefits-strip";
 import { CustomSection } from "@/components/site/home/custom-section";
 import { FinalCtaSection } from "@/components/site/home/final-cta-section";
 import { HeroSection } from "@/components/site/home/hero-section";
@@ -50,8 +51,6 @@ function textsOf<K extends keyof SectionTexts>(_component: K, texts: T): Section
   return texts as unknown as SectionTexts[K];
 }
 
-const SHOP_PRINT_LABEL = "Ver na loja";
-
 const BACKGROUND: Record<string, string> = {
   areia: "bg-areia",
   "areia-clara": "bg-areia-clara",
@@ -64,121 +63,6 @@ const SPACING: Record<string, string> = {
   md: "py-8",
   lg: "py-16",
 };
-
-function CatalogBlock({ t }: { t: T }) {
-  const { language, site } = useRender();
-  const tc = useCommonTexts(t);
-  const offer = useShopOffer();
-  const fromShowcase = useMemo(() => showcaseCollections(site), [site]);
-  const collections = useMemo(() => fromShowcase ?? [], [fromShowcase]);
-  const [query, setQuery] = useState("");
-  const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
-  const texts = textsOf("catalogHeader", t);
-  const normalizedQuery = query.trim().toLowerCase();
-  const visibleCollections = collections
-    .filter((collection) => selectedSlug === null || collection.slug === selectedSlug)
-    .map((collection) => ({
-      ...collection,
-      prints: normalizedQuery
-        ? collection.prints.filter(
-            (print) =>
-              print.title[language].toLowerCase().includes(normalizedQuery) ||
-              print.text[language].toLowerCase().includes(normalizedQuery),
-          )
-        : collection.prints,
-    }))
-    .filter((collection) => collection.prints.length > 0);
-
-  return (
-    <section className="px-6 py-24 lg:py-32">
-      <div className="mx-auto max-w-6xl">
-        <FadeIn className="max-w-2xl">
-          <p className="font-hand text-2xl text-terracota-escura">{texts.eyebrow}</p>
-          <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight text-tinta sm:text-5xl">
-            {texts.heading}
-          </h1>
-          <p className="mt-5 text-lg leading-relaxed text-tinta-suave">{texts.text}</p>
-        </FadeIn>
-
-        <CatalogFilters
-          t={texts}
-          collections={collections}
-          query={query}
-          onQueryChange={setQuery}
-          selectedSlug={selectedSlug}
-          onSelectSlug={setSelectedSlug}
-        />
-
-        {visibleCollections.length === 0 && (
-          <p className="mt-14 text-lg leading-relaxed text-tinta-suave">{texts.noResults}</p>
-        )}
-
-        {visibleCollections.map((collection) => (
-          <div
-            key={collection.slug}
-            id={collection.slug}
-            className="mt-20 scroll-mt-24 first:mt-14"
-          >
-            <FadeIn className="max-w-2xl">
-              <h2 className="font-display text-3xl font-semibold tracking-tight text-tinta sm:text-4xl">
-                {collection.name}
-              </h2>
-              <p className="mt-3 leading-relaxed text-tinta-suave">
-                {collection.description[language]}
-              </p>
-            </FadeIn>
-            <div className="mt-10">
-              <VirtualizedPrintGrid
-                prints={collection.prints}
-                language={language}
-                ctaLabel={tc.printCta}
-                ctaHrefFor={(print) =>
-                  `https://wa.me/${site.contacts.whatsapp}?text=${encodeURIComponent(tc.whatsapp.perPrint(print.title[language]))}`
-                }
-                shopLinkFor={(print) =>
-                  offer?.productIds.has(print.id)
-                    ? {
-                        href: `${productPath(language, print.id)}?country=${offer.country}`,
-                        label: SHOP_PRINT_LABEL,
-                      }
-                    : null
-                }
-                enableLightbox
-                closeLabel={tc.close}
-              />
-            </div>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function CatalogInvite({ t, links }: { t: T; links: ReturnType<typeof useResolvedLinks> }) {
-  const cta = buttonLink(links, "cta");
-  return (
-    <section className="px-6 pb-24">
-      <FadeIn className="paper-grain relative mx-auto max-w-4xl overflow-hidden rounded-[2.5rem] border border-borda bg-areia-clara px-8 py-16 text-center">
-        <DoodleWave className="mx-auto w-20 text-azul" />
-        <h2 className="mt-6 font-display text-3xl font-semibold tracking-tight text-tinta sm:text-4xl">
-          {String(t["heading"] ?? "")}
-        </h2>
-        <p className="mx-auto mt-4 max-w-md leading-relaxed text-tinta-suave">
-          {String(t["text"] ?? "")}
-        </p>
-        {cta?.href ? (
-          <MotionLink
-            href={cta.href}
-            {...(cta.newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-            className={siteButtonClass("lg", "mt-8 inline-block")}
-          >
-            {String(t["cta"] ?? "")}
-          </MotionLink>
-        ) : null}
-      </FadeIn>
-    </section>
-  );
-}
 
 const imagesOf = (
   value: unknown,
@@ -211,6 +95,10 @@ function Component({ block }: { block: RenderBlock }) {
           }}
         />
       );
+    case "benefits":
+      return (
+        <BenefitsStrip items={Array.isArray(t["items"]) ? (t["items"] as BenefitItem[]) : []} />
+      );
     case "manifesto":
       return <ManifestoSection t={textsOf("manifesto", t)} />;
     case "paths":
@@ -219,6 +107,7 @@ function Component({ block }: { block: RenderBlock }) {
       return (
         <ProductRowBlock
           anchorId="collections"
+          fallbackToAll
           texts={{
             eyebrow: String(t["eyebrow"] ?? ""),
             heading: String(t["heading"] ?? ""),
@@ -252,13 +141,7 @@ function Component({ block }: { block: RenderBlock }) {
         />
       );
     case "custom":
-      return (
-        <CustomSection
-          t={textsOf("custom", t)}
-          links={links}
-          images={imagesOf(t["images"], pictureOf)}
-        />
-      );
+      return <CustomSection t={textsOf("custom", t)} images={imagesOf(t["images"], pictureOf)} />;
     case "markets":
       return (
         <MarketsSection t={textsOf("markets", t)} pictures={imagesOf(t["photos"], pictureOf)} />
@@ -280,9 +163,8 @@ function Component({ block }: { block: RenderBlock }) {
     case "finalCta":
       return <FinalCtaSection t={textsOf("finalCta", t)} links={links} />;
     case "catalogHeader":
-      return <CatalogBlock t={t} />;
     case "catalogCustom":
-      return <CatalogInvite t={t} links={links} />;
+      return null;
     case "textSection":
       return <TextSection t={t} />;
     case "richText":
