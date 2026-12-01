@@ -1,37 +1,35 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { PaymentNotice } from "@/components/site/shop/payment-notice";
+import { shopLinkClass } from "@/components/site/shop/shop-styles";
+import { useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { shopTextsOf } from "@/lib/site/shop/shop-head";
+import { SHOP_PATH, TRACK_PATH } from "@/lib/site/shop/shop-paths";
 
-const PAGE_TITLE = "Obrigado | Memoria Print";
 const ROBOTS_NOINDEX = "noindex";
-const HEADING = "Estamos confirmando o seu pagamento";
-const LEAD =
-  "Assim que o pagamento for confirmado, você recebe uma mensagem por e-mail. Isso pode levar alguns minutos.";
-const NOTE = "Esta página não confirma o pagamento por si só. Não é preciso pagar de novo.";
-const TRACK_LABEL = "Acompanhar um pedido";
-const TRACK_PATH = "/shop/track";
-const CATALOG_LABEL = "Voltar aos prints";
-const CATALOG_PATH = "/shop";
 
 export const Route = createFileRoute("/(site)/shop/thanks")({
-  head: () => ({ meta: [{ title: PAGE_TITLE }, { name: "robots", content: ROBOTS_NOINDEX }] }),
+  head: ({ matches }) => ({
+    meta: [
+      { title: shopTextsOf(matches).thanks.title },
+      { name: "robots", content: ROBOTS_NOINDEX },
+    ],
+  }),
   component: ThanksPage,
 });
 
 function ThanksPage() {
+  const texts = useShopTexts().thanks;
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-col gap-4 px-6 py-12">
-      <h1 className="font-display text-3xl text-tinta">{HEADING}</h1>
-      <p role="status" className="text-tinta">
-        {LEAD}
-      </p>
-      <p className="text-sm text-tinta-suave">{NOTE}</p>
-      <div className="flex flex-wrap gap-4">
-        <a href={TRACK_PATH} className="underline">
-          {TRACK_LABEL}
+    <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
+      <PaymentNotice title={texts.heading} lead={texts.lead} note={texts.note} />
+      <div className="flex flex-wrap gap-x-6 gap-y-1">
+        <a href={TRACK_PATH} className={shopLinkClass}>
+          {texts.track}
         </a>
-        <a href={CATALOG_PATH} className="underline">
-          {CATALOG_LABEL}
+        <a href={SHOP_PATH} className={shopLinkClass}>
+          {texts.catalog}
         </a>
       </div>
-    </main>
+    </div>
   );
 }

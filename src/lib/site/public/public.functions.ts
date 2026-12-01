@@ -11,6 +11,7 @@ import { fail, type Result } from "@/lib/shared/server-utils";
 import { getSupabaseAnonClient } from "@/lib/shared/supabase/anon";
 import { resolvePublicPath, type PublicPageResult } from "@/lib/shared/content/public-page";
 import { parsePublishedSite } from "@/lib/shared/content/published";
+import { renderModelFromPublished, type RenderModel } from "@/lib/shared/content/render-model";
 import { submitCustomRequestSchema } from "@/lib/shared/content/schemas";
 import { buildRobots, buildSitemap } from "@/lib/shared/content/sitemap";
 import type { Language, PublishedSite } from "@/lib/shared/content/types";
@@ -72,6 +73,43 @@ export const getPublicPage = createServerFn({ method: "GET" })
     setResponseHeader("Retry-After", "300");
     return { status: "unavailable", reason: read.kind };
   });
+
+export type ShopChrome =
+  | { status: "ready"; model: RenderModel; language: Language }
+  | { status: "unavailable"; language: Language };
+
+const CHROME_DEFAULT_LANGUAGE: Language = "pt";
+
+export const getShopChrome = createServerFn({ method: "GET" }).handler(
+  async (): Promise<ShopChrome> => {
+    setResponseHeader("Cache-Control", "private, no-store");
+    setResponseHeader("Vary", "Cookie, Accept-Language");
+    const preferred = visitorLanguage();
+    const read = await readCached();
+    if (read.kind !== "ok") {
+      return { status: "unavailable", language: preferred ?? CHROME_DEFAULT_LANGUAGE };
+    }
+    const { languages } = read.site.settings;
+    const active = languages.active.length > 0 ? languages.active : [languages.fallback];
+    const language = preferred && active.includes(preferred) ? preferred : languages.fallback;
+    const home = read.site.pages.find((page) => page.systemKey === "home");
+    const model = home ? renderModelFromPublished(read.site, { pageId: home.id }) : null;
+    if (!model) return { status: "unavailable", language };
+    return {
+      status: "ready",
+      language,
+      model: {
+        page: { ...model.page, blocks: [] },
+        site: {
+          ...model.site,
+          pictures: {},
+          fairs: [],
+          showcase: { collections: [] },
+        },
+      },
+    };
+  },
+);
 
 export type SeoFile = { kind: "ok"; body: string } | { kind: "none" } | { kind: "error" };
 

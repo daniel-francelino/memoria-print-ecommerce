@@ -13,7 +13,7 @@ export function StorySection({
     <section id="story" className="scroll-mt-24 px-6 py-24 lg:py-32">
       <div className="mx-auto grid max-w-6xl items-center gap-14 lg:grid-cols-2">
         <FadeIn className="relative order-2 lg:order-1">
-          <DoodleCactus className="absolute -right-6 -top-8 z-30 w-12 rotate-6 text-cacto" />
+          <DoodleCactus className="absolute -right-4 -top-8 lg:-right-6 z-30 w-12 rotate-6 text-cacto" />
           <div
             role="img"
             aria-label={t.imageAlt}

@@ -1,7 +1,8 @@
 import { escapeXml } from "@/lib/shared/content/sitemap";
+import { SHOP_PATH } from "@/lib/site/shop/shop-paths";
 import type { PublicMarket } from "@/lib/site/shop/catalog-types";
 
-export const SHOP_PATH = "/shop";
+export { SHOP_PATH };
 export const X_DEFAULT = "x-default";
 export const BRAND_NAME = "Memoria Print";
 export const JSON_LD_TYPE = "application/ld+json";

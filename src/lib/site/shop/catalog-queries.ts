@@ -39,6 +39,14 @@ export const shopProductQuery = (marketId: string, productId: string) =>
     },
   });
 
+export const prefetchMarkets = async (queryClient: QueryClient): Promise<void> => {
+  try {
+    await queryClient.ensureQueryData(shopMarketsQuery);
+  } catch (error) {
+    logError("shop markets prefetch failed", errorLabel(error));
+  }
+};
+
 const marketOf = async (queryClient: QueryClient, country: string | undefined) => {
   if (!country) return null;
   const markets = await queryClient.ensureQueryData(shopMarketsQuery);

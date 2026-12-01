@@ -33,7 +33,7 @@ export function LanguageSwitcher({
         aria-haspopup="listbox"
         aria-expanded={open}
         whileTap={{ scale: 0.96 }}
-        className="flex items-center gap-1.5 rounded-full border border-borda px-3 py-1.5 text-sm font-medium text-tinta-suave transition-colors hover:border-terracota hover:text-terracota"
+        className="flex min-h-11 items-center gap-1.5 rounded-full border border-borda px-3 py-1.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring font-medium text-tinta-suave transition-colors hover:border-terracota hover:text-terracota"
       >
         <Globe className="h-4 w-4" aria-hidden="true" />
         {language.toUpperCase()}

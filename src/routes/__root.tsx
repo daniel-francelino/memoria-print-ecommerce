@@ -14,6 +14,8 @@ import { PageTransition } from "@/components/site/motion/page-transition";
 import appCss from "@/styles.css?url";
 import { reportLovableError } from "@/lib/shared/lovable-error-reporting";
 import { logError } from "@/lib/shared/logger";
+import { shopLanguageOf } from "@/lib/site/shop/shop-head";
+import { DEFAULT_SHOP_LANGUAGE } from "@/lib/site/shop/shop-texts";
 import { UnsavedChangesProvider } from "@/components/shared/admin/unsaved-changes-provider";
 
 function NotFoundComponent() {
@@ -131,8 +133,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  const language = useRouterState({ select: (state) => shopLanguageOf(state.matches) });
   return (
-    <html lang="pt">
+    <html lang={language ?? DEFAULT_SHOP_LANGUAGE}>
       <head>
         <HeadContent />
       </head>

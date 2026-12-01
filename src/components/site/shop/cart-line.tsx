@@ -1,12 +1,15 @@
-import { useState } from "react";
+import { ImageIcon, Minus, Plus } from "lucide-react";
+import { useEffect, useState } from "react";
 import { PriceDisplay } from "@/components/site/shop/price-display";
+import { shopControlClass, shopMutedLinkClass } from "@/components/site/shop/shop-styles";
+import { useDeferredAction } from "@/components/site/shop/use-deferred-action";
+import { useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { cn } from "@/lib/shared/utils";
+import { formatMoney } from "@/lib/shared/format";
 import { CART_MAX_QUANTITY, type CartItem } from "@/lib/site/shop/cart-types";
 
-const QUANTITY_LABEL = "Quantidade";
-const UPDATE_LABEL = "Atualizar";
-const REMOVE_LABEL = "Tirar da sacola";
-const UNAVAILABLE_LABEL = "Este print não está disponível agora. Tire-o da sacola para continuar.";
-const SKU_LABEL = "Ref.";
+const stepButtonClass =
+  "inline-flex size-11 shrink-0 items-center justify-center rounded-md border border-borda bg-areia-clara text-tinta transition-colors hover:bg-areia-escura focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-disabled:cursor-not-allowed aria-disabled:opacity-50";
 
 export function CartLine({
   item,
@@ -21,64 +24,110 @@ export function CartLine({
   onQuantity: (quantity: number) => void;
   onRemove: () => void;
 }) {
-  const [quantity, setQuantity] = useState(item.quantity);
+  const texts = useShopTexts();
+  const [draft, setDraft] = useState(String(item.quantity));
   const inputId = `cart-qty-${item.variantId}`;
-  const valid = Number.isInteger(quantity) && quantity >= 1 && quantity <= CART_MAX_QUANTITY;
-  const changed = quantity !== item.quantity;
+  const parsed = Number(draft);
+  const valid = Number.isInteger(parsed) && parsed >= 1 && parsed <= CART_MAX_QUANTITY;
+
+  useEffect(() => {
+    setDraft(String(item.quantity));
+  }, [item.quantity]);
+
+  const change = (next: number) => {
+    if (busy || next < 1 || next > CART_MAX_QUANTITY || next === item.quantity) return;
+    onQuantity(next);
+  };
+
+  const remove = useDeferredAction(busy, onRemove);
+
+  const commit = () => {
+    if (!valid) return setDraft(String(item.quantity));
+    change(parsed);
+  };
 
   return (
-    <li className="flex flex-col gap-3 border-b border-areia py-4">
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <p className="font-display text-lg text-tinta">{item.productName}</p>
-          <p className="text-sm text-tinta-suave">
-            {SKU_LABEL} {item.sku}
-          </p>
-        </div>
-        {item.lineCents === null ? null : (
-          <PriceDisplay cents={item.lineCents} currency={currency} as="span" />
-        )}
+    <li className="flex gap-4 border-b border-borda py-5">
+      <div
+        aria-hidden
+        className="flex aspect-[4/5] w-20 shrink-0 items-center justify-center rounded-md border border-borda bg-areia-escura text-tinta-suave sm:w-24"
+      >
+        <ImageIcon className="size-6" />
       </div>
-      {item.available ? null : (
-        <p role="alert" className="text-sm text-terracota">
-          {UNAVAILABLE_LABEL}
-        </p>
-      )}
-      <div className="flex flex-wrap items-end gap-3">
-        <div className="flex flex-col gap-1">
-          <label htmlFor={inputId} className="text-sm text-tinta-suave">
-            {QUANTITY_LABEL}
-          </label>
-          <input
-            id={inputId}
-            type="number"
-            inputMode="numeric"
-            min={1}
-            max={CART_MAX_QUANTITY}
-            value={quantity}
-            disabled={busy}
-            onChange={(event) => setQuantity(Number(event.target.value))}
-            className="w-24 rounded-md border border-areia bg-areia-clara px-3 py-2 text-tinta"
-          />
+      <div className="flex min-w-0 flex-1 flex-col gap-3">
+        <div className="flex items-start justify-between gap-4">
+          <div className="flex min-w-0 flex-col gap-1">
+            <p className="font-display text-lg text-tinta">{item.productName}</p>
+            <p className="text-sm text-tinta-suave">
+              {texts.cart.sku} {item.sku}
+            </p>
+            {item.unitPriceCents === null ? null : (
+              <p className="text-sm text-tinta-suave">
+                {formatMoney(item.unitPriceCents, currency)} {texts.line.each}
+              </p>
+            )}
+          </div>
+          {item.lineCents === null ? null : (
+            <PriceDisplay cents={item.lineCents} currency={currency} as="span" />
+          )}
         </div>
-        {changed ? (
+        {item.available ? null : (
+          <p role="alert" className="text-sm text-terracota-escura">
+            {texts.cart.unavailable}
+          </p>
+        )}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <div role="group" aria-label={texts.product.quantity} className="flex items-center gap-1">
+            <button
+              type="button"
+              aria-label={texts.line.decrease(item.productName)}
+              aria-disabled={busy || item.quantity <= 1}
+              onClick={() => change(item.quantity - 1)}
+              className={stepButtonClass}
+            >
+              <Minus className="size-4" aria-hidden />
+            </button>
+            <label htmlFor={inputId} className="sr-only">
+              {texts.product.quantity}
+            </label>
+            <input
+              id={inputId}
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={CART_MAX_QUANTITY}
+              value={draft}
+              readOnly={busy}
+              onChange={(event) => setDraft(event.target.value)}
+              onBlur={commit}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  commit();
+                }
+              }}
+              className={cn(shopControlClass, "w-16 px-1 text-center")}
+            />
+            <button
+              type="button"
+              aria-label={texts.line.increase(item.productName)}
+              aria-disabled={busy || item.quantity >= CART_MAX_QUANTITY}
+              onClick={() => change(item.quantity + 1)}
+              className={stepButtonClass}
+            >
+              <Plus className="size-4" aria-hidden />
+            </button>
+          </div>
           <button
             type="button"
-            disabled={busy || !valid}
-            onClick={() => onQuantity(quantity)}
-            className="text-sm text-tinta underline disabled:opacity-60"
+            aria-disabled={busy}
+            aria-label={texts.line.remove(item.productName)}
+            onClick={remove}
+            className={shopMutedLinkClass}
           >
-            {UPDATE_LABEL}
+            {texts.cart.remove}
           </button>
-        ) : null}
-        <button
-          type="button"
-          disabled={busy}
-          onClick={onRemove}
-          className="text-sm text-tinta-suave underline disabled:opacity-60"
-        >
-          {REMOVE_LABEL}
-        </button>
+        </div>
       </div>
     </li>
   );

@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { AddToCartButton, type AddOutcome } from "@/components/site/shop/add-to-cart-button";
-import { PriceDisplay } from "@/components/site/shop/price-display";
-import { ProductPlaceholder } from "@/components/site/shop/product-placeholder";
+import { ProductGallery } from "@/components/site/shop/product-gallery";
+import { QuantityStepper } from "@/components/site/shop/quantity-stepper";
+import { shopStickyTopClass } from "@/components/site/shop/shop-styles";
+import { useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { VariantPicker } from "@/components/site/shop/variant-picker";
+import { formatMoney } from "@/lib/shared/format";
+import { cn } from "@/lib/shared/utils";
 import type { ProductVariant } from "@/lib/site/shop/catalog-types";
-
-const leadTimeLabel = (days: number) => `Produzido sob encomenda, em cerca de ${days} dias.`;
 
 export function ProductDetail({
   name,
@@ -20,27 +22,44 @@ export function ProductDetail({
   currency: string;
   onAdd: (variantId: string, quantity: number) => Promise<AddOutcome>;
 }) {
+  const texts = useShopTexts();
   const [picked, setPicked] = useState(variants[0]?.id ?? "");
+  const [quantity, setQuantity] = useState(1);
   const selected = variants.find((variant) => variant.id === picked) ?? variants[0];
   if (!selected) return null;
 
   return (
-    <div className="grid gap-8 md:grid-cols-2">
-      <ProductPlaceholder />
+    <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
+      <div className={cn("lg:sticky lg:self-start", shopStickyTopClass)}>
+        <ProductGallery />
+      </div>
       <div className="flex flex-col gap-6">
-        <h1 className="font-display text-3xl text-tinta">{name}</h1>
+        <h1 className="font-display text-3xl text-tinta md:text-4xl">{name}</h1>
+        <p className="font-display text-2xl text-terracota-escura">
+          {formatMoney(selected.priceCents, currency)}
+        </p>
         {description ? <p className="text-tinta-suave">{description}</p> : null}
-        <PriceDisplay cents={selected.priceCents} currency={currency} />
-        {selected.leadTimeDays ? (
-          <p className="text-sm text-tinta-suave">{leadTimeLabel(selected.leadTimeDays)}</p>
-        ) : null}
         <VariantPicker
           variants={variants}
           currency={currency}
           value={selected.id}
           onChange={setPicked}
         />
-        <AddToCartButton key={selected.id} onAdd={(quantity) => onAdd(selected.id, quantity)} />
+        <div className="flex flex-col gap-2">
+          <p className="text-sm font-semibold text-tinta">{texts.product.quantity}</p>
+          <QuantityStepper value={quantity} onChange={setQuantity} />
+        </div>
+        <div className="sticky bottom-0 z-30 -mx-6 border-t border-borda bg-areia px-6 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 lg:static lg:mx-0 lg:border-0 lg:bg-transparent lg:p-0">
+          <AddToCartButton
+            key={selected.id}
+            quantity={quantity}
+            onAdd={(count) => onAdd(selected.id, count)}
+          />
+        </div>
+        <div className="flex flex-col gap-1 border-t border-borda pt-4 text-sm text-tinta-suave">
+          <p className="font-semibold text-tinta">{texts.pdp.shippingTitle}</p>
+          <p>{texts.pdp.shippingBody}</p>
+        </div>
       </div>
     </div>
   );

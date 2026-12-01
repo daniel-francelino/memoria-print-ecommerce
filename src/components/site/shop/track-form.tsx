@@ -1,42 +1,37 @@
 import { useState, type FormEvent } from "react";
 import { CheckoutField } from "@/components/site/shop/checkout-field";
+import { OrderTimeline } from "@/components/site/shop/order-timeline";
+import { TRACKING_STATUS_KEYS, type ShopTexts } from "@/lib/site/shop/shop-texts";
 import { formatMoney } from "@/lib/shared/format";
+import { useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { siteButtonClass } from "@/lib/site/button-class";
-import {
-  TRACKING_INVALID_MESSAGE,
-  type TrackingOrder,
-  type TrackingRequest,
-  type TrackingRequestOutcome,
-  type TrackingVerify,
-  type TrackingVerifyOutcome,
+import type {
+  TrackingOrder,
+  TrackingRequest,
+  TrackingRequestOutcome,
+  TrackingVerify,
+  TrackingVerifyOutcome,
 } from "@/lib/site/shop/tracking-types";
 
-const ORDER_LABEL = "Número do pedido";
-const EMAIL_LABEL = "E-mail do pedido";
-const CODE_LABEL = "Código recebido por e-mail";
-const REQUEST_LABEL = "Enviar código";
-const VERIFY_LABEL = "Ver pedido";
-const BUSY_LABEL = "Aguarde…";
-const STATUS_LABEL = "Situação";
-const TOTAL_LABEL = "Total";
-const STATUS_LABELS: Record<string, string> = {
-  confirmed: "Confirmado",
-  in_progress: "Em preparo",
-  ready: "Pronto",
-  delivering: "A caminho",
-  completed: "Entregue",
-  cancelled: "Cancelado",
-};
-const STATUS_FALLBACK = "Em andamento";
 const CODE_PATTERN = /^[0-9]{6}$/;
 
+const isTrackingStatus = (value: string): value is (typeof TRACKING_STATUS_KEYS)[number] =>
+  (TRACKING_STATUS_KEYS as readonly string[]).includes(value);
+
+const statusLabel = (status: string, texts: ShopTexts["track"]) =>
+  isTrackingStatus(status) ? texts.statuses[status] : texts.statusFallback;
+
 function OrderSummary({ order }: { order: TrackingOrder }) {
+  const texts = useShopTexts().track;
   return (
     <section aria-live="polite" className="flex flex-col gap-2">
       <h2 className="font-display text-xl text-tinta">{order.number}</h2>
-      <p className="text-tinta">
-        {STATUS_LABEL}: {STATUS_LABELS[order.status] ?? STATUS_FALLBACK}
-      </p>
+      {isTrackingStatus(order.status) ? null : (
+        <p className="text-tinta">
+          {texts.status}: {statusLabel(order.status, texts)}
+        </p>
+      )}
+      <OrderTimeline status={order.status} />
       <ul className="text-sm text-tinta-suave">
         {order.lines.map((line) => (
           <li key={`${line.name}-${line.quantity}-${line.lineCents}`}>
@@ -45,7 +40,7 @@ function OrderSummary({ order }: { order: TrackingOrder }) {
         ))}
       </ul>
       <p className="text-tinta">
-        {TOTAL_LABEL}: {formatMoney(order.totalCents, order.currency)}
+        {texts.total}: {formatMoney(order.totalCents, order.currency)}
       </p>
     </section>
   );
@@ -58,6 +53,7 @@ export function TrackForm({
   onRequest: (input: TrackingRequest) => Promise<TrackingRequestOutcome>;
   onVerify: (input: TrackingVerify) => Promise<TrackingVerifyOutcome>;
 }) {
+  const texts = useShopTexts().track;
   const [order, setOrder] = useState("");
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -72,7 +68,7 @@ export function TrackForm({
     try {
       await action();
     } catch {
-      setMessage(TRACKING_INVALID_MESSAGE);
+      setMessage(texts.invalid);
     } finally {
       setBusy(false);
     }
@@ -102,14 +98,14 @@ export function TrackForm({
       <form onSubmit={request} className="flex flex-col gap-4">
         <CheckoutField
           name="track-order"
-          label={ORDER_LABEL}
+          label={texts.order}
           value={order}
           onChange={(event) => setOrder(event.target.value)}
           required
         />
         <CheckoutField
           name="track-email"
-          label={EMAIL_LABEL}
+          label={texts.email}
           type="email"
           autoComplete="email"
           value={email}
@@ -117,7 +113,7 @@ export function TrackForm({
           required
         />
         <button type="submit" disabled={busy} className={siteButtonClass("md")}>
-          {busy ? BUSY_LABEL : REQUEST_LABEL}
+          {busy ? texts.busy : texts.request}
         </button>
       </form>
       {message ? (
@@ -128,7 +124,7 @@ export function TrackForm({
       <form onSubmit={verify} className="flex flex-col gap-4">
         <CheckoutField
           name="track-code"
-          label={CODE_LABEL}
+          label={texts.code}
           inputMode="numeric"
           autoComplete="one-time-code"
           maxLength={6}
@@ -141,7 +137,7 @@ export function TrackForm({
           disabled={busy || !CODE_PATTERN.test(code.trim())}
           className={siteButtonClass("md")}
         >
-          {VERIFY_LABEL}
+          {texts.verify}
         </button>
       </form>
     </div>

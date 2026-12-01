@@ -1,0 +1,15 @@
+export const shopLinkClass =
+  "inline-flex min-h-11 items-center rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring text-tinta underline underline-offset-4 transition-colors hover:text-terracota-escura disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:cursor-not-allowed aria-disabled:opacity-60";
+
+export const shopMutedLinkClass =
+  "inline-flex min-h-11 items-center rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring text-sm text-tinta-suave underline underline-offset-4 transition-colors hover:text-terracota-escura disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:cursor-not-allowed aria-disabled:opacity-60";
+
+export const shopControlClass =
+  "h-11 w-full rounded-md border border-borda bg-areia-clara px-3 text-base text-tinta focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
+export const shopRadioClass = "size-5 shrink-0 accent-terracota-escura";
+
+export const shopSkeletonClass =
+  "animate-pulse rounded-md bg-areia-escura motion-reduce:animate-none";
+
+export const shopStickyTopClass = "lg:top-28";

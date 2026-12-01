@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as siteIndexRouteImport } from './routes/(site)/index'
 import { Route as siteSplatRouteImport } from './routes/(site)/$'
 import { Route as siteRobotsDottxtRouteImport } from './routes/(site)/robots[.]txt'
+import { Route as siteShopRouteRouteImport } from './routes/(site)/shop/route'
 import { Route as siteSitemapDotxmlRouteImport } from './routes/(site)/sitemap[.]xml'
 import { Route as AdminAppRouteImport } from './routes/admin/_app'
 import { Route as erpOTokenRouteImport } from './routes/(erp)/o.$token'
@@ -132,6 +133,11 @@ const siteRobotsDottxtRoute = siteRobotsDottxtRouteImport.update({
   path: '/robots.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
+const siteShopRouteRoute = siteShopRouteRouteImport.update({
+  id: '/(site)/shop',
+  path: '/shop',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const siteSitemapDotxmlRoute = siteSitemapDotxmlRouteImport.update({
   id: '/(site)/sitemap.xml',
   path: '/sitemap.xml',
@@ -153,34 +159,34 @@ const sharedSTokenRoute = sharedSTokenRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const siteShopIndexRoute = siteShopIndexRouteImport.update({
-  id: '/(site)/shop/',
-  path: '/shop/',
-  getParentRoute: () => rootRouteImport,
+  id: '/',
+  path: '/',
+  getParentRoute: () => siteShopRouteRoute,
 } as any)
 const siteShopProductIdRoute = siteShopProductIdRouteImport.update({
-  id: '/(site)/shop/$productId',
-  path: '/shop/$productId',
-  getParentRoute: () => rootRouteImport,
+  id: '/$productId',
+  path: '/$productId',
+  getParentRoute: () => siteShopRouteRoute,
 } as any)
 const siteShopCartRoute = siteShopCartRouteImport.update({
-  id: '/(site)/shop/cart',
-  path: '/shop/cart',
-  getParentRoute: () => rootRouteImport,
+  id: '/cart',
+  path: '/cart',
+  getParentRoute: () => siteShopRouteRoute,
 } as any)
 const siteShopCheckoutRoute = siteShopCheckoutRouteImport.update({
-  id: '/(site)/shop/checkout',
-  path: '/shop/checkout',
-  getParentRoute: () => rootRouteImport,
+  id: '/checkout',
+  path: '/checkout',
+  getParentRoute: () => siteShopRouteRoute,
 } as any)
 const siteShopThanksRoute = siteShopThanksRouteImport.update({
-  id: '/(site)/shop/thanks',
-  path: '/shop/thanks',
-  getParentRoute: () => rootRouteImport,
+  id: '/thanks',
+  path: '/thanks',
+  getParentRoute: () => siteShopRouteRoute,
 } as any)
 const siteShopTrackRoute = siteShopTrackRouteImport.update({
-  id: '/(site)/shop/track',
-  path: '/shop/track',
-  getParentRoute: () => rootRouteImport,
+  id: '/track',
+  path: '/track',
+  getParentRoute: () => siteShopRouteRoute,
 } as any)
 const AdminsharedAccessDeniedRoute = AdminsharedAccessDeniedRouteImport.update({
   id: '/admin/(shared)/access-denied',
@@ -700,6 +706,7 @@ const AdminAppcmsSiteCatalogProductsProductIdRoute =
   } as any)
 
 export interface FileRoutesByFullPath {
+  '/shop': typeof siteShopRouteRouteWithChildren
   '/$': typeof siteSplatRoute
   '/robots.txt': typeof siteRobotsDottxtRoute
   '/sitemap.xml': typeof siteSitemapDotxmlRoute
@@ -918,6 +925,7 @@ export interface FileRoutesByTo {
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/(site)/shop': typeof siteShopRouteRouteWithChildren
   '/(site)/$': typeof siteSplatRoute
   '/(site)/robots.txt': typeof siteRobotsDottxtRoute
   '/(site)/sitemap.xml': typeof siteSitemapDotxmlRoute
@@ -1029,6 +1037,7 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
+    | '/shop'
     | '/$'
     | '/robots.txt'
     | '/sitemap.xml'
@@ -1246,6 +1255,7 @@ export interface FileRouteTypes {
     | '/admin/site/catalog/products/$productId'
   id:
     | '__root__'
+    | '/(site)/shop'
     | '/(site)/$'
     | '/(site)/robots.txt'
     | '/(site)/sitemap.xml'
@@ -1356,6 +1366,7 @@ export interface FileRouteTypes {
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  siteShopRouteRoute: typeof siteShopRouteRouteWithChildren
   siteSplatRoute: typeof siteSplatRoute
   siteRobotsDottxtRoute: typeof siteRobotsDottxtRoute
   siteSitemapDotxmlRoute: typeof siteSitemapDotxmlRoute
@@ -1363,11 +1374,6 @@ export interface RootRouteChildren {
   siteIndexRoute: typeof siteIndexRoute
   erpOTokenRoute: typeof erpOTokenRoute
   sharedSTokenRoute: typeof sharedSTokenRoute
-  siteShopProductIdRoute: typeof siteShopProductIdRoute
-  siteShopCartRoute: typeof siteShopCartRoute
-  siteShopCheckoutRoute: typeof siteShopCheckoutRoute
-  siteShopThanksRoute: typeof siteShopThanksRoute
-  siteShopTrackRoute: typeof siteShopTrackRoute
   AdminsharedAccessDeniedRoute: typeof AdminsharedAccessDeniedRoute
   AdminsharedCallbackRoute: typeof AdminsharedCallbackRoute
   AdminsharedConfirmEmailRoute: typeof AdminsharedConfirmEmailRoute
@@ -1379,7 +1385,6 @@ export interface RootRouteChildren {
   ApiJobsTickRoute: typeof ApiJobsTickRoute
   ApiWebhooksGelatoRoute: typeof ApiWebhooksGelatoRoute
   ApiWebhooksStripeRoute: typeof ApiWebhooksStripeRoute
-  siteShopIndexRoute: typeof siteShopIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1403,6 +1408,13 @@ declare module '@tanstack/react-router' {
       path: '/robots.txt'
       fullPath: '/robots.txt'
       preLoaderRoute: typeof siteRobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/(site)/shop': {
+      id: '/(site)/shop'
+      path: '/shop'
+      fullPath: '/shop'
+      preLoaderRoute: typeof siteShopRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/(site)/sitemap.xml': {
@@ -1435,45 +1447,45 @@ declare module '@tanstack/react-router' {
     }
     '/(site)/shop/': {
       id: '/(site)/shop/'
-      path: '/shop'
+      path: '/'
       fullPath: '/shop/'
       preLoaderRoute: typeof siteShopIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof siteShopRouteRoute
     }
     '/(site)/shop/$productId': {
       id: '/(site)/shop/$productId'
-      path: '/shop/$productId'
+      path: '/$productId'
       fullPath: '/shop/$productId'
       preLoaderRoute: typeof siteShopProductIdRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof siteShopRouteRoute
     }
     '/(site)/shop/cart': {
       id: '/(site)/shop/cart'
-      path: '/shop/cart'
+      path: '/cart'
       fullPath: '/shop/cart'
       preLoaderRoute: typeof siteShopCartRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof siteShopRouteRoute
     }
     '/(site)/shop/checkout': {
       id: '/(site)/shop/checkout'
-      path: '/shop/checkout'
+      path: '/checkout'
       fullPath: '/shop/checkout'
       preLoaderRoute: typeof siteShopCheckoutRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof siteShopRouteRoute
     }
     '/(site)/shop/thanks': {
       id: '/(site)/shop/thanks'
-      path: '/shop/thanks'
+      path: '/thanks'
       fullPath: '/shop/thanks'
       preLoaderRoute: typeof siteShopThanksRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof siteShopRouteRoute
     }
     '/(site)/shop/track': {
       id: '/(site)/shop/track'
-      path: '/shop/track'
+      path: '/track'
       fullPath: '/shop/track'
       preLoaderRoute: typeof siteShopTrackRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof siteShopRouteRoute
     }
     '/admin/(shared)/access-denied': {
       id: '/admin/(shared)/access-denied'
@@ -2136,6 +2148,28 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface siteShopRouteRouteChildren {
+  siteShopProductIdRoute: typeof siteShopProductIdRoute
+  siteShopCartRoute: typeof siteShopCartRoute
+  siteShopCheckoutRoute: typeof siteShopCheckoutRoute
+  siteShopThanksRoute: typeof siteShopThanksRoute
+  siteShopTrackRoute: typeof siteShopTrackRoute
+  siteShopIndexRoute: typeof siteShopIndexRoute
+}
+
+const siteShopRouteRouteChildren: siteShopRouteRouteChildren = {
+  siteShopProductIdRoute: siteShopProductIdRoute,
+  siteShopCartRoute: siteShopCartRoute,
+  siteShopCheckoutRoute: siteShopCheckoutRoute,
+  siteShopThanksRoute: siteShopThanksRoute,
+  siteShopTrackRoute: siteShopTrackRoute,
+  siteShopIndexRoute: siteShopIndexRoute,
+}
+
+const siteShopRouteRouteWithChildren = siteShopRouteRoute._addFileChildren(
+  siteShopRouteRouteChildren,
+)
+
 interface AdminAppRouteChildren {
   AdminApperpCalendarRoute: typeof AdminApperpCalendarRoute
   AdminAppsharedDesignRoute: typeof AdminAppsharedDesignRoute
@@ -2317,6 +2351,7 @@ const AdminAppRouteWithChildren = AdminAppRoute._addFileChildren(
 )
 
 const rootRouteChildren: RootRouteChildren = {
+  siteShopRouteRoute: siteShopRouteRouteWithChildren,
   siteSplatRoute: siteSplatRoute,
   siteRobotsDottxtRoute: siteRobotsDottxtRoute,
   siteSitemapDotxmlRoute: siteSitemapDotxmlRoute,
@@ -2324,11 +2359,6 @@ const rootRouteChildren: RootRouteChildren = {
   siteIndexRoute: siteIndexRoute,
   erpOTokenRoute: erpOTokenRoute,
   sharedSTokenRoute: sharedSTokenRoute,
-  siteShopProductIdRoute: siteShopProductIdRoute,
-  siteShopCartRoute: siteShopCartRoute,
-  siteShopCheckoutRoute: siteShopCheckoutRoute,
-  siteShopThanksRoute: siteShopThanksRoute,
-  siteShopTrackRoute: siteShopTrackRoute,
   AdminsharedAccessDeniedRoute: AdminsharedAccessDeniedRoute,
   AdminsharedCallbackRoute: AdminsharedCallbackRoute,
   AdminsharedConfirmEmailRoute: AdminsharedConfirmEmailRoute,
@@ -2340,7 +2370,6 @@ const rootRouteChildren: RootRouteChildren = {
   ApiJobsTickRoute: ApiJobsTickRoute,
   ApiWebhooksGelatoRoute: ApiWebhooksGelatoRoute,
   ApiWebhooksStripeRoute: ApiWebhooksStripeRoute,
-  siteShopIndexRoute: siteShopIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

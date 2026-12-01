@@ -1,3 +1,5 @@
+import { shopControlClass } from "@/components/site/shop/shop-styles";
+import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { WaitlistForm } from "@/components/site/shop/waitlist-form";
 import type { PublicMarket } from "@/lib/site/shop/catalog-types";
 import {
@@ -8,18 +10,7 @@ import {
 
 export const CLOSED_COUNTRY_OPTION = "other";
 
-const COUNTRY_LABEL = "País de entrega";
-const LANGUAGE_LABEL = "Idioma";
-const CLOSED_COUNTRY_LABEL = "Meu país não está na lista";
-const CLOSED_COUNTRY_PICK_LABEL = "Qual é o seu país?";
-const CLOSED_COUNTRY_PLACEHOLDER = "Escolha o país";
-const DISPLAY_LOCALE = "pt-BR";
-const FALLBACK_LOCALE = "pt-BR";
-
-const selectClass =
-  "h-10 w-full rounded-md border border-borda bg-areia-clara px-3 text-sm text-tinta focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring";
-
-const regionNames = new Intl.DisplayNames([DISPLAY_LOCALE], { type: "region" });
+const FALLBACK_LOCALE = "pt-PT";
 
 export type MarketSelection = {
   country: string | null;
@@ -38,6 +29,9 @@ export function MarketSelector({
   onChange: (next: MarketSelection) => void;
   onJoin: (input: WaitlistJoin) => Promise<WaitlistOutcome>;
 }) {
+  const texts = useShopTexts().market;
+  const language = useShopLanguage();
+  const regionNames = new Intl.DisplayNames([language], { type: "region" });
   const enabled = markets.find((market) => market.countryCode === value.country) ?? null;
   const isClosed = value.country === CLOSED_COUNTRY_OPTION;
   const locales = enabled?.locales.length
@@ -58,28 +52,28 @@ export function MarketSelector({
   return (
     <div className="flex flex-col gap-4">
       <label className="flex flex-col gap-2 text-sm text-tinta">
-        {COUNTRY_LABEL}
+        {texts.country}
         <select
-          className={selectClass}
+          className={shopControlClass}
           value={value.country ?? ""}
           onChange={(event) => pickCountry(event.target.value)}
         >
           <option value="" disabled>
-            {CLOSED_COUNTRY_PLACEHOLDER}
+            {texts.placeholder}
           </option>
           {markets.map((market) => (
             <option key={market.id} value={market.countryCode}>
               {market.name}
             </option>
           ))}
-          <option value={CLOSED_COUNTRY_OPTION}>{CLOSED_COUNTRY_LABEL}</option>
+          <option value={CLOSED_COUNTRY_OPTION}>{texts.closedOption}</option>
         </select>
       </label>
       {enabled && locales.length > 1 ? (
         <label className="flex flex-col gap-2 text-sm text-tinta">
-          {LANGUAGE_LABEL}
+          {texts.language}
           <select
-            className={selectClass}
+            className={shopControlClass}
             value={value.locale}
             onChange={(event) => onChange({ ...value, locale: event.target.value })}
           >
@@ -94,14 +88,14 @@ export function MarketSelector({
       {isClosed ? (
         <div className="flex flex-col gap-4">
           <label className="flex flex-col gap-2 text-sm text-tinta">
-            {CLOSED_COUNTRY_PICK_LABEL}
+            {texts.closedPick}
             <select
-              className={selectClass}
+              className={shopControlClass}
               value={value.closedCountry ?? ""}
               onChange={(event) => onChange({ ...value, closedCountry: event.target.value })}
             >
               <option value="" disabled>
-                {CLOSED_COUNTRY_PLACEHOLDER}
+                {texts.placeholder}
               </option>
               {closedCodes.map((code) => (
                 <option key={code} value={code}>

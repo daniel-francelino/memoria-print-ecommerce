@@ -1,25 +1,29 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { CheckoutForm } from "@/components/site/shop/checkout-form";
-import { ShopError, ShopLoading } from "@/components/site/shop/shop-states";
+import { OrderSummary } from "@/components/site/shop/order-summary";
+import { ShopError, ShopLoading, ShopLoadingVariant } from "@/components/site/shop/shop-states";
+import { shopLinkClass, shopStickyTopClass } from "@/components/site/shop/shop-styles";
 import { useCart } from "@/components/site/shop/use-cart";
 import { useShopMarkets } from "@/components/site/shop/use-shop-markets";
+import { useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { cn } from "@/lib/shared/utils";
 import { QueryKey } from "@/lib/shared/query-keys";
 import type { PublicMarket } from "@/lib/site/shop/catalog-types";
 import { startCheckout } from "@/lib/site/shop/checkout.functions";
+import { shopTextsOf } from "@/lib/site/shop/shop-head";
 import { getCurrentTerms } from "@/lib/site/shop/terms.functions";
+import { BAG_PATH, SHOP_PATH } from "@/lib/site/shop/shop-paths";
 
-const PAGE_TITLE = "Pagamento | Memoria Print";
 const ROBOTS_NOINDEX = "noindex";
-const HEADING = "Para onde levamos seus prints?";
-const LEAD = "Confirme seus dados. O pagamento acontece em um ambiente seguro, no passo seguinte.";
-const EMPTY_MESSAGE = "Sua sacola está vazia.";
-const BAG_LABEL = "Voltar à sacola";
-const BAG_PATH = "/shop/cart";
-const LOAD_ERROR = "Não foi possível carregar o pagamento agora.";
 
 export const Route = createFileRoute("/(site)/shop/checkout")({
-  head: () => ({ meta: [{ title: PAGE_TITLE }, { name: "robots", content: ROBOTS_NOINDEX }] }),
+  head: ({ matches }) => ({
+    meta: [
+      { title: shopTextsOf(matches).checkout.title },
+      { name: "robots", content: ROBOTS_NOINDEX },
+    ],
+  }),
   component: CheckoutPage,
 });
 
@@ -30,6 +34,7 @@ const localesOf = (market: PublicMarket | null): string[] => {
 };
 
 function CheckoutPage() {
+  const texts = useShopTexts();
   const cartQuery = useCart();
   const markets = useShopMarkets();
   const cart = cartQuery.data;
@@ -46,16 +51,24 @@ function CheckoutPage() {
   const pending = cartQuery.isPending || markets.isPending || (Boolean(market) && terms.isPending);
   const failed = cartQuery.isError || markets.isError || terms.isError;
   const filled = cart && cart.items.length > 0 ? cart : null;
+  const empty = cartQuery.isSuccess && !filled;
   const ready = filled && market && !pending && !failed;
 
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-col gap-6 px-6 py-12">
-      <h1 className="font-display text-3xl text-tinta">{HEADING}</h1>
-      <p className="text-tinta-suave">{LEAD}</p>
-      {pending ? <ShopLoading /> : null}
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
+      {empty ? null : (
+        <>
+          <a href={BAG_PATH} className={shopLinkClass}>
+            {texts.checkout.backToBag}
+          </a>
+          <h1 className="font-display text-3xl text-tinta">{texts.checkout.heading}</h1>
+          <p className="text-tinta-suave">{texts.checkout.lead}</p>
+        </>
+      )}
+      {pending ? <ShopLoading variant={ShopLoadingVariant.Checkout} /> : null}
       {failed ? (
         <ShopError
-          message={LOAD_ERROR}
+          message={texts.errors.checkout}
           onRetry={() => {
             void cartQuery.refetch();
             void markets.refetch();
@@ -63,18 +76,27 @@ function CheckoutPage() {
           }}
         />
       ) : null}
-      {cartQuery.isSuccess && !filled ? <p className="text-tinta-suave">{EMPTY_MESSAGE}</p> : null}
-      {ready ? (
-        <CheckoutForm
-          country={filled.countryCode}
-          countryName={market.name}
-          terms={terms.data ?? null}
-          onSubmit={(input) => startCheckout({ data: input })}
-        />
+      {empty ? (
+        <div className="flex flex-col items-start gap-3">
+          <h1 className="font-display text-3xl text-tinta">{texts.checkout.empty}</h1>
+          <a href={SHOP_PATH} className={shopLinkClass}>
+            {texts.cart.backToCatalog}
+          </a>
+        </div>
       ) : null}
-      <a href={BAG_PATH} className="underline">
-        {BAG_LABEL}
-      </a>
-    </main>
+      {ready ? (
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+          <CheckoutForm
+            country={filled.countryCode}
+            countryName={market.name}
+            terms={terms.data ?? null}
+            onSubmit={(input) => startCheckout({ data: input })}
+          />
+          <div className={cn("order-first lg:order-last lg:sticky", shopStickyTopClass)}>
+            <OrderSummary showLines items={filled.items} currency={filled.currency} />
+          </div>
+        </div>
+      ) : null}
+    </div>
   );
 }

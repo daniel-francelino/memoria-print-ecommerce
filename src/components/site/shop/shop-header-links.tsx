@@ -1,11 +1,13 @@
+import { useRouterState } from "@tanstack/react-router";
 import { ShoppingBag } from "lucide-react";
+import { BagDrawer } from "@/components/site/shop/bag-drawer";
 import { useCart } from "@/components/site/shop/use-cart";
 import { useShopOpen } from "@/components/site/shop/use-shop-offer";
+import { useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { BAG_PATH, SHOP_PATH, isPath } from "@/lib/site/shop/shop-paths";
 
-const SHOP_PATH = "/shop";
-const BAG_PATH = "/shop/cart";
-const SHOP_LABEL = "Loja";
-const BAG_LABEL = "Sacola";
+const bagButtonClass =
+  "relative flex size-11 items-center justify-center rounded-full border border-borda text-tinta transition-colors hover:text-terracota focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 export function ShopNavLink({
   className,
@@ -14,22 +16,18 @@ export function ShopNavLink({
   className: string;
   onNavigate?: () => void;
 }) {
+  const texts = useShopTexts();
   if (!useShopOpen()) return null;
   return (
     <a href={SHOP_PATH} onClick={onNavigate} className={className}>
-      {SHOP_LABEL}
+      {texts.nav.shop}
     </a>
   );
 }
 
-function BagLink() {
-  const count = (useCart().data?.items ?? []).reduce((sum, item) => sum + item.quantity, 0);
+function BagBadge({ count }: { count: number }) {
   return (
-    <a
-      href={BAG_PATH}
-      aria-label={count > 0 ? `${BAG_LABEL}, ${count}` : BAG_LABEL}
-      className="relative flex size-11 items-center justify-center rounded-full border border-borda text-tinta transition-colors hover:text-terracota"
-    >
+    <>
       <ShoppingBag className="size-5" aria-hidden />
       {count > 0 ? (
         <span
@@ -39,7 +37,30 @@ function BagLink() {
           {count}
         </span>
       ) : null}
-    </a>
+    </>
+  );
+}
+
+function BagLink() {
+  const texts = useShopTexts();
+  const onBagPage = useRouterState({
+    select: (state) => isPath(state.location.pathname, BAG_PATH),
+  });
+  const count = (useCart().data?.items ?? []).reduce((sum, item) => sum + item.quantity, 0);
+  const label = count > 0 ? texts.nav.bagWithCount(count) : texts.nav.bag;
+  if (onBagPage) {
+    return (
+      <a href={BAG_PATH} aria-label={label} className={bagButtonClass}>
+        <BagBadge count={count} />
+      </a>
+    );
+  }
+  return (
+    <BagDrawer>
+      <button type="button" aria-label={label} className={bagButtonClass}>
+        <BagBadge count={count} />
+      </button>
+    </BagDrawer>
   );
 }
 

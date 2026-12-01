@@ -1,8 +1,9 @@
 import { useRouter } from "@tanstack/react-router";
-import { useCallback, useEffect, type MouseEvent } from "react";
+import { useCallback, useEffect } from "react";
 import { rememberLanguage, useLanguage } from "@/lib/shared/language";
 import type { PublicPageData } from "@/lib/shared/content/public-page";
 import { RenderPageView } from "./render-page";
+import { useInternalLinkClick } from "./use-internal-links";
 
 export function PublicPageView({ page }: { page: PublicPageData }) {
   const router = useRouter();
@@ -33,22 +34,7 @@ export function PublicPageView({ page }: { page: PublicPageData }) {
     [page.alternates, router, stored],
   );
 
-  const onClick = (event: MouseEvent<HTMLDivElement>) => {
-    if (event.defaultPrevented || event.button !== 0) return;
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const anchor = (event.target as HTMLElement).closest("a");
-    if (
-      !anchor ||
-      (anchor.target && anchor.target !== "_self") ||
-      anchor.hasAttribute("download")
-    ) {
-      return;
-    }
-    const href = anchor.getAttribute("href");
-    if (!href || !href.startsWith("/") || href.startsWith("//")) return;
-    event.preventDefault();
-    router.history.push(href);
-  };
+  const onClick = useInternalLinkClick();
 
   return (
     <div onClick={onClick}>

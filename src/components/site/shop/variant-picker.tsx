@@ -1,12 +1,15 @@
-import { useId } from "react";
-import { PriceDisplay } from "@/components/site/shop/price-display";
+import { Check } from "lucide-react";
+import { useId, useRef, type KeyboardEvent } from "react";
+import { useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { formatMoney } from "@/lib/shared/format";
+import { cn } from "@/lib/shared/utils";
 import type { ProductVariant } from "@/lib/site/shop/catalog-types";
 
-const LEGEND = "Escolha o formato";
-const RADIO_NAME = "variant";
+const NEXT_KEYS = ["ArrowRight", "ArrowDown"];
+const PREVIOUS_KEYS = ["ArrowLeft", "ArrowUp"];
 
-const labelOf = (variant: ProductVariant) =>
-  variant.options.map((entry) => `${entry.attribute}: ${entry.option}`).join(" · ") || variant.sku;
+const tileClass =
+  "relative flex min-h-11 min-w-28 flex-1 basis-36 cursor-pointer flex-col items-start gap-1 rounded-md border bg-areia-clara px-4 py-3 text-left text-sm text-tinta transition-colors hover:bg-areia-escura focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 export function VariantPicker({
   variants,
@@ -19,30 +22,68 @@ export function VariantPicker({
   value: string;
   onChange: (variantId: string) => void;
 }) {
+  const texts = useShopTexts();
   const legendId = useId();
+  const tiles = useRef<(HTMLButtonElement | null)[]>([]);
+  const activeIndex = Math.max(
+    0,
+    variants.findIndex((variant) => variant.id === value),
+  );
+
+  const labelOf = (variant: ProductVariant) =>
+    variant.options.map((entry) => entry.option).join(" · ") || texts.pdp.defaultVariant;
+
+  const move = (event: KeyboardEvent, from: number) => {
+    const forward = NEXT_KEYS.includes(event.key);
+    const edge = event.key === "Home" ? 0 : event.key === "End" ? variants.length - 1 : null;
+    if (!forward && edge === null && !PREVIOUS_KEYS.includes(event.key)) return;
+    event.preventDefault();
+    const target =
+      edge === null
+        ? variants[(from + (forward ? 1 : -1) + variants.length) % variants.length]
+        : variants[edge];
+    if (!target) return;
+    onChange(target.id);
+    tiles.current[variants.indexOf(target)]?.focus();
+  };
+
   return (
-    <div role="radiogroup" aria-labelledby={legendId} className="flex flex-col gap-2">
-      <p id={legendId} className="mb-2 text-sm text-tinta">
-        {LEGEND}
+    <div className="flex flex-col gap-3">
+      <p id={legendId} className="text-sm font-semibold text-tinta">
+        {texts.product.variantLegend}
       </p>
-      {variants.map((variant) => (
-        <label
-          key={variant.id}
-          className="flex cursor-pointer items-center justify-between gap-4 rounded-md border border-borda px-4 py-3 text-sm text-tinta has-[:checked]:border-terracota-escura has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring"
-        >
-          <span className="flex items-center gap-3">
-            <input
-              type="radio"
-              name={RADIO_NAME}
-              value={variant.id}
-              checked={variant.id === value}
-              onChange={() => onChange(variant.id)}
-            />
-            {labelOf(variant)}
-          </span>
-          <PriceDisplay cents={variant.priceCents} currency={currency} as="span" />
-        </label>
-      ))}
+      <div role="radiogroup" aria-labelledby={legendId} className="flex flex-wrap gap-3">
+        {variants.map((variant, index) => {
+          const checked = index === activeIndex;
+          return (
+            <button
+              key={variant.id}
+              ref={(node) => {
+                tiles.current[index] = node;
+              }}
+              type="button"
+              role="radio"
+              aria-checked={checked}
+              tabIndex={checked ? 0 : -1}
+              onClick={() => onChange(variant.id)}
+              onKeyDown={(event) => move(event, index)}
+              className={cn(
+                tileClass,
+                checked ? "border-terracota-escura ring-1 ring-terracota-escura" : "border-borda",
+              )}
+            >
+              <span className="font-semibold">{labelOf(variant)}</span>
+              <span className="text-tinta-suave">{formatMoney(variant.priceCents, currency)}</span>
+              {checked ? (
+                <Check
+                  className="absolute right-2 top-2 size-4 text-terracota-escura"
+                  aria-hidden
+                />
+              ) : null}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
