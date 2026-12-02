@@ -73,6 +73,7 @@ export const createShopPurgeHandler =
     await rpc(ServiceRpc.RateLimitPurge, { p_older_than: RATE_LIMIT_RETENTION });
     await rpc(ServiceRpc.ShopCheckoutsExpireDue, { p_limit: CHECKOUT_EXPIRE_LIMIT });
     await rpc(ServiceRpc.ShopTrackingCodesPurge, { p_limit: CART_PURGE_LIMIT });
+    await rpc(ServiceRpc.CustomerAuthPurge, { p_limit: CART_PURGE_LIMIT });
     const deadline = now() + PURGE_BUDGET_MS;
     let waitlistPurged: number;
     do {

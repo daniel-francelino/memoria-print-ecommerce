@@ -52,6 +52,55 @@ const build = (live = true) => {
   return { sender, rpc, handler };
 };
 
+describe("email.send handler, account code", () => {
+  const accountPayload = (expiresAt = "2027-01-01T12:15:00Z") => ({
+    template: EmailTemplate.AccountCode,
+    to: "ana@example.pt",
+    locale: "pt",
+    codeId: CODE_ID,
+    code: "654321",
+    expiresAt,
+    ttlMinutes: 10,
+  });
+
+  it("sends a live code and scrubs the payload", async () => {
+    const sender = createFakeEmailSender();
+    const rpc = vi.fn(async (name: string) =>
+      name === ServiceRpc.CustomerLoginCodeLive ? true : undefined,
+    );
+    const handler = createEmailSendHandler({
+      sender,
+      readEnv: (name) => env[name],
+      now: () => NOW,
+    });
+    await handler(job(accountPayload()), rpc);
+    expect(sender.sent).toHaveLength(1);
+    expect(sender.sent[0]?.text).toContain("654321");
+    expect(sender.sent[0]?.text).toContain("10 minutos");
+    expect(rpc).toHaveBeenCalledWith(ServiceRpc.JobsScrubPayload, {
+      p_id: "job-1",
+      p_token: TOKEN_CLAIM,
+    });
+  });
+
+  it("does not send a dead or expired code but still scrubs", async () => {
+    const sender = createFakeEmailSender();
+    const dead = vi.fn(async () => false);
+    const handler = createEmailSendHandler({
+      sender,
+      readEnv: (name) => env[name],
+      now: () => NOW,
+    });
+    await handler(job(accountPayload()), dead);
+    await handler(job(accountPayload("2027-01-01T11:59:00Z")), dead);
+    expect(sender.sent).toHaveLength(0);
+    expect(dead).toHaveBeenCalledWith(ServiceRpc.JobsScrubPayload, {
+      p_id: "job-1",
+      p_token: TOKEN_CLAIM,
+    });
+  });
+});
+
 describe("email.send handler", () => {
   it("sends the tracking code in the order locale, keyed by the job id, then scrubs the payload", async () => {
     const { sender, rpc, handler } = build();
@@ -130,14 +179,48 @@ describe("email.send handler", () => {
       readEnv: (name) => env[name],
       now: () => NOW,
     });
-    const error = await handler(job(trackingPayload(), EMAIL_MAX_ATTEMPTS), rpc).catch(
-      (caught: Error) => caught,
-    );
+    const error = await handler(
+      job(trackingPayload("2027-01-01T14:00:00Z"), EMAIL_MAX_ATTEMPTS),
+      rpc,
+    ).catch((caught: Error) => caught);
     expect(error).toBeInstanceOf(JobDeferred);
     expect((error as JobDeferred).seconds).toBe(3600);
     expect((error as Error).message).not.toContain("123456");
     expect(rpc).not.toHaveBeenCalledWith(ServiceRpc.JobsScrubPayload, expect.anything());
     expect(EMAIL_NOT_CONFIGURED).toBe("email_not_configured");
+  });
+
+  it("scrubs instead of deferring when a code would die before the next run", async () => {
+    const rpc = vi.fn(async () => true);
+    const handler = createEmailSendHandler({
+      sender: createNotConfiguredEmailSender(),
+      readEnv: (name) => env[name],
+      now: () => NOW,
+    });
+    await expect(handler(job(trackingPayload()), rpc)).resolves.toBeUndefined();
+    expect(rpc).toHaveBeenCalledWith(ServiceRpc.JobsScrubPayload, {
+      p_id: "job-1",
+      p_token: TOKEN_CLAIM,
+    });
+    rpc.mockClear();
+    await expect(
+      handler(
+        job({
+          template: EmailTemplate.AccountCode,
+          to: "ana@example.pt",
+          locale: "pt",
+          codeId: CODE_ID,
+          code: "654321",
+          expiresAt: "2027-01-01T12:10:00Z",
+          ttlMinutes: 10,
+        }),
+        rpc,
+      ),
+    ).resolves.toBeUndefined();
+    expect(rpc).toHaveBeenCalledWith(ServiceRpc.JobsScrubPayload, {
+      p_id: "job-1",
+      p_token: TOKEN_CLAIM,
+    });
   });
 
   it("skips a tracking code that was already used or voided and scrubs", async () => {

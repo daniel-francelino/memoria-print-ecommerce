@@ -3,11 +3,21 @@ import type { ValueOf } from "@/lib/shared/enums";
 export const EmailTemplate = {
   OrderConfirmation: "order_confirmation",
   TrackingCode: "tracking_code",
+  AccountCode: "account_code",
+  AccountSecurityNotice: "account_security_notice",
   WaitlistConfirmation: "waitlist_confirmation",
   ShippingNotice: "shipping_notice",
   DeliveryNotice: "delivery_notice",
 } as const;
 export type EmailTemplate = ValueOf<typeof EmailTemplate>;
+
+export const EmailSecurityEvent = {
+  PasswordChanged: "password_changed",
+  CredentialAdded: "credential_added",
+  CredentialRemoved: "credential_removed",
+  Locked: "locked",
+} as const;
+export type EmailSecurityEvent = ValueOf<typeof EmailSecurityEvent>;
 
 export const EmailLocale = {
   PtPt: "pt-PT",

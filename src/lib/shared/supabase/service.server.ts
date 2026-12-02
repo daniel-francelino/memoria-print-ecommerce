@@ -70,6 +70,19 @@ export const ServiceRpc = {
   ShopTrackingCodesPurge: "shop_tracking_codes_purge",
   ShopTrackingRequest: "shop_tracking_request",
   ShopTrackingVerify: "shop_tracking_verify",
+  CustomerAuthPurge: "customer_auth_purge",
+  CustomerCredentialRemove: "customer_credential_remove",
+  CustomerLoginCodeLive: "customer_login_code_live",
+  CustomerLoginRequest: "customer_login_request",
+  CustomerLoginVerify: "customer_login_verify",
+  CustomerPasswordSet: "customer_password_set",
+  CustomerPasswordSignIn: "customer_password_sign_in",
+  CustomerSessionGet: "customer_session_get",
+  CustomerSessionRevoke: "customer_session_revoke",
+  CustomerSessionsList: "customer_sessions_list",
+  CustomerStepUpRequest: "customer_step_up_request",
+  CustomerStepUpVerifyCode: "customer_step_up_verify_code",
+  CustomerStepUpVerifyPassword: "customer_step_up_verify_password",
 } as const;
 
 export type ServiceRpcName = (typeof ServiceRpc)[keyof typeof ServiceRpc];

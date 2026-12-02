@@ -9,6 +9,7 @@ import {
   EMAIL_JOB_KIND,
   EMAIL_MAX_ATTEMPTS,
   EmailNotConfiguredError,
+  EmailSecurityEvent,
   EmailTemplate,
   type EmailSender,
 } from "@/lib/shared/email/types";
@@ -45,6 +46,19 @@ export const emailPayloadSchema = z.discriminatedUnion("template", [
     code: z.string().regex(/^[0-9]{6}$/),
     expiresAt: z.string().datetime({ offset: true }),
     ttlMinutes: z.number().int().positive(),
+  }),
+  z.object({
+    template: z.literal(EmailTemplate.AccountCode),
+    ...recipient,
+    codeId: z.string().uuid(),
+    code: z.string().regex(/^[0-9]{6}$/),
+    expiresAt: z.string().datetime({ offset: true }),
+    ttlMinutes: z.number().int().positive(),
+  }),
+  z.object({
+    template: z.literal(EmailTemplate.AccountSecurityNotice),
+    ...recipient,
+    event: z.nativeEnum(EmailSecurityEvent),
   }),
   z.object({
     template: z.literal(EmailTemplate.WaitlistConfirmation),
@@ -89,6 +103,8 @@ const inputOf = (payload: EmailPayload, readEnv: EmailHandlerDeps["readEnv"]): T
       return payload;
     case EmailTemplate.TrackingCode:
       return { ...payload, minutes: payload.ttlMinutes };
+    case EmailTemplate.AccountCode:
+      return { ...payload, minutes: payload.ttlMinutes };
     case EmailTemplate.WaitlistConfirmation: {
       const base = siteUrlOf(readEnv);
       const token = encodeURIComponent(payload.token);
@@ -98,6 +114,7 @@ const inputOf = (payload: EmailPayload, readEnv: EmailHandlerDeps["readEnv"]): T
         forgetUrl: `${base}${WAITLIST_FORGET_PATH}?token=${token}`,
       };
     }
+    case EmailTemplate.AccountSecurityNotice:
     case EmailTemplate.ShippingNotice:
     case EmailTemplate.DeliveryNotice:
       return payload;
@@ -111,10 +128,36 @@ const scrub = (rpc: JobRpc, job: JobContext) =>
 
 const hasPayload = (job: JobContext) => Object.keys(job.payload ?? {}).length > 0;
 
+const diesBefore = (payload: EmailPayload, deadline: number) =>
+  (payload.template === EmailTemplate.TrackingCode ||
+    payload.template === EmailTemplate.AccountCode) &&
+  Date.parse(payload.expiresAt) <= deadline;
+
+const deferOrScrub = async (
+  rpc: JobRpc,
+  job: JobContext,
+  payload: EmailPayload | undefined,
+  now: number,
+) => {
+  if (!payload || !diesBefore(payload, now + DEFER_SECONDS * 1000)) {
+    throw new JobDeferred(DEFER_SECONDS);
+  }
+  await scrub(rpc, job);
+};
+
 const isSendable = async (payload: EmailPayload, rpc: JobRpc, now: number) => {
-  if (payload.template !== EmailTemplate.TrackingCode) return true;
+  if (
+    payload.template !== EmailTemplate.TrackingCode &&
+    payload.template !== EmailTemplate.AccountCode
+  ) {
+    return true;
+  }
   if (Date.parse(payload.expiresAt) <= now) return false;
-  return (await rpc(ServiceRpc.ShopTrackingCodeLive, { p_id: payload.codeId })) === true;
+  const liveRpc =
+    payload.template === EmailTemplate.TrackingCode
+      ? ServiceRpc.ShopTrackingCodeLive
+      : ServiceRpc.CustomerLoginCodeLive;
+  return (await rpc(liveRpc, { p_id: payload.codeId })) === true;
 };
 
 export const createEmailSendHandler =
@@ -122,15 +165,16 @@ export const createEmailSendHandler =
   async (job, rpc) => {
     job.signal.throwIfAborted();
     if (!hasPayload(job)) return;
+    let payload: EmailPayload | undefined;
     try {
-      const payload = emailPayloadSchema.parse(job.payload);
+      payload = emailPayloadSchema.parse(job.payload);
       if (await isSendable(payload, rpc, now())) {
         const rendered = renderEmail(payload.locale, inputOf(payload, readEnv));
         await sender.send({ to: payload.to, idempotencyKey: job.id, ...rendered }, job.signal);
       }
       await scrub(rpc, job);
     } catch (error) {
-      if (error instanceof EmailNotConfiguredError) throw new JobDeferred(DEFER_SECONDS);
+      if (error instanceof EmailNotConfiguredError) return deferOrScrub(rpc, job, payload, now());
       const last = job.attempts >= (job.maxAttempts ?? EMAIL_MAX_ATTEMPTS);
       if (last) await scrub(rpc, job).catch(() => undefined);
       throw error;

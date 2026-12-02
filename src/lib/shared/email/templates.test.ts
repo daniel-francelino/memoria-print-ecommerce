@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { renderEmail } from "@/lib/shared/email/templates";
-import { EmailLocale, EmailTemplate } from "@/lib/shared/email/types";
+import { EmailLocale, EmailSecurityEvent, EmailTemplate } from "@/lib/shared/email/types";
 
 describe("shipping notice", () => {
   const trackingUrl = "https://track.example/AB123?a=1&b=2";
@@ -38,6 +38,54 @@ describe("delivery notice", () => {
       expect(mail.subject).toContain("MP-3<b>");
       expect(mail.text).not.toMatch(/compre|promoção|exclusivo|http/i);
       expect(Object.keys(mail).sort()).toEqual(["subject", "text"]);
+    }
+  });
+});
+
+const SECURITY_COPY: Record<EmailLocale, Record<EmailSecurityEvent, RegExp>> = {
+  [EmailLocale.PtPt]: {
+    [EmailSecurityEvent.PasswordChanged]: /palavra-passe da sua conta foi alterada/,
+    [EmailSecurityEvent.CredentialAdded]: /novo método de acesso/,
+    [EmailSecurityEvent.CredentialRemoved]: /removido um método de acesso/,
+    [EmailSecurityEvent.Locked]: /tentativas falhadas.*bloqueado/,
+  },
+  [EmailLocale.PtBr]: {
+    [EmailSecurityEvent.PasswordChanged]: /senha da sua conta foi alterada/,
+    [EmailSecurityEvent.CredentialAdded]: /novo método de acesso foi adicionado/,
+    [EmailSecurityEvent.CredentialRemoved]: /método de acesso foi removido/,
+    [EmailSecurityEvent.Locked]: /tentativas falhas.*bloqueado/,
+  },
+  [EmailLocale.En]: {
+    [EmailSecurityEvent.PasswordChanged]: /password was changed/,
+    [EmailSecurityEvent.CredentialAdded]: /new sign-in method was added/,
+    [EmailSecurityEvent.CredentialRemoved]: /sign-in method was removed/,
+    [EmailSecurityEvent.Locked]: /failed password attempts.*locked/,
+  },
+};
+
+const SESSIONS_ENDED =
+  /Terminámos as outras sessões|Encerramos as outras sessões|signed out your other sessions/;
+
+describe("account security notice", () => {
+  it("renders every locale and event in plain text without a code or link", () => {
+    for (const locale of Object.values(EmailLocale)) {
+      for (const event of Object.values(EmailSecurityEvent)) {
+        const mail = renderEmail(locale, { template: EmailTemplate.AccountSecurityNotice, event });
+        expect(mail.subject.length).toBeGreaterThan(0);
+        expect(mail.text).toMatch(SECURITY_COPY[locale][event]);
+        expect(mail.text).not.toContain("http");
+        expect(Object.keys(mail).sort()).toEqual(["subject", "text"]);
+      }
+    }
+  });
+
+  it("claims that other sessions were ended only for events that revoke them", () => {
+    for (const locale of Object.values(EmailLocale)) {
+      for (const event of Object.values(EmailSecurityEvent)) {
+        const mail = renderEmail(locale, { template: EmailTemplate.AccountSecurityNotice, event });
+        const claims = SESSIONS_ENDED.test(mail.text);
+        expect(claims).toBe(event !== EmailSecurityEvent.Locked);
+      }
     }
   });
 });

@@ -593,6 +593,8 @@ const messages: Record<string, string> = {
   cart_not_found: "Carrinho não encontrado.",
   cart_item_not_found: "Este item não está no carrinho.",
   tracking_purge_invalid: "O limite da limpeza de códigos de acompanhamento não é válido.",
+  customer_credential_protected: "O acesso por código de e-mail não pode ser removido.",
+  customer_purge_invalid: "O limite da limpeza de dados de acesso de clientes não é válido.",
   waitlist_invalid: "Os dados da lista de espera não são válidos.",
   waitlist_consent_required: "É preciso aceitar o aviso para entrar na lista de espera.",
   funnel_invalid: "O evento de navegação não é válido.",

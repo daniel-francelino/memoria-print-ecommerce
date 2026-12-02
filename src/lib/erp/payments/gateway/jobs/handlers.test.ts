@@ -100,6 +100,7 @@ describe("shop purge handler", () => {
       ["rate_limit_purge", { p_older_than: "2 days" }],
       ["shop_checkouts_expire_due", { p_limit: 500 }],
       ["shop_tracking_codes_purge", { p_limit: 1000 }],
+      ["customer_auth_purge", { p_limit: 1000 }],
       ["shop_waitlist_purge", { p_limit: 1000 }],
       ["shop_carts_purge_expired", { p_limit: 1000 }],
     ]);
