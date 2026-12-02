@@ -14,14 +14,13 @@ export const Route = createFileRoute("/(site)/_store/$lang/collection/$slug")({
     if (!isSupportedLanguage(params.lang)) throw notFound();
   },
   validateSearch: parseCatalogSearch,
-  loaderDeps: ({ search }) => ({ page: search.page, refined: isRefinedSearch(search) }),
+  loaderDeps: ({ search }) => ({ refined: isRefinedSearch(search) }),
   loader: async ({ deps, params, context }) => {
     const [seo] = await Promise.all([
       getCatalogSeo({
         data: {
           language: isSupportedLanguage(params.lang) ? params.lang : DEFAULT_SHOP_LANGUAGE,
           slug: params.slug,
-          page: deps.page,
           refined: deps.refined,
         },
       }).catch((error: unknown) => {

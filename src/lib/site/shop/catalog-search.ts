@@ -8,9 +8,7 @@ import {
   type ShopImage,
 } from "@/lib/site/shop/catalog-types";
 
-export const CATALOG_PAGE_SIZE = CATALOG_DEFAULT_LIMIT;
-export const CATALOG_MAX_PAGE = 500;
-const FIRST_PAGE = 1;
+export const CATALOG_BATCH_SIZE = CATALOG_DEFAULT_LIMIT;
 
 export const CatalogSort = {
   Featured: "featured",
@@ -33,13 +31,6 @@ export const catalogSearchSchema = z.object({
   q: z.preprocess(queryOf, z.string().optional()),
   sort: z.nativeEnum(CatalogSort).optional().catch(undefined),
   available: z.preprocess(isOn, z.literal(true).optional()),
-  page: z
-    .number()
-    .int()
-    .min(FIRST_PAGE + 1)
-    .max(CATALOG_MAX_PAGE)
-    .optional()
-    .catch(undefined),
 });
 export type CatalogSearch = z.output<typeof catalogSearchSchema>;
 
@@ -50,19 +41,12 @@ export type CatalogSearchPatch = {
   q?: string | undefined;
   sort?: CatalogSort | undefined;
   available?: boolean | undefined;
-  page?: number | undefined;
 };
 
-export const buildCatalogSearch = ({
-  q,
-  sort,
-  available,
-  page,
-}: CatalogSearchPatch): CatalogSearch => ({
+export const buildCatalogSearch = ({ q, sort, available }: CatalogSearchPatch): CatalogSearch => ({
   ...(q ? { q } : {}),
   ...(sort && sort !== CatalogSort.Featured ? { sort } : {}),
   ...(available ? { available: true as const } : {}),
-  ...(page && page > FIRST_PAGE ? { page } : {}),
 });
 
 export const isRefinedSearch = (search: CatalogSearch): boolean =>
@@ -88,19 +72,25 @@ export const catalogEntryOf = (item: ListingItem, language: Language): CatalogEn
 
 const fold = (value: string): string => value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
-const compareByPrice =
-  (direction: 1 | -1) =>
-  (left: CatalogEntry, right: CatalogEntry): number => {
-    if (!left.buyable && !right.buyable) return 0;
-    if (!left.buyable) return 1;
-    if (!right.buyable) return -1;
-    return direction * (left.buyable.fromPriceCents - right.buyable.fromPriceCents);
-  };
+const byAvailability = (left: CatalogEntry, right: CatalogEntry): number =>
+  Number(Boolean(right.buyable)) - Number(Boolean(left.buyable));
 
-const sorted = (entries: CatalogEntry[], sort: CatalogSort): CatalogEntry[] => {
-  if (sort === CatalogSort.PriceAsc) return [...entries].sort(compareByPrice(1));
-  if (sort === CatalogSort.PriceDesc) return [...entries].sort(compareByPrice(-1));
-  return entries;
+const byPrice =
+  (direction: 1 | -1) =>
+  (left: CatalogEntry, right: CatalogEntry): number =>
+    left.buyable && right.buyable
+      ? direction * (left.buyable.fromPriceCents - right.buyable.fromPriceCents)
+      : 0;
+
+const comparatorOf = (sort: CatalogSort) => {
+  if (sort === CatalogSort.PriceAsc) return byPrice(1);
+  if (sort === CatalogSort.PriceDesc) return byPrice(-1);
+  return () => 0;
+};
+
+export const sortEntries = (entries: CatalogEntry[], sort: CatalogSort): CatalogEntry[] => {
+  const within = comparatorOf(sort);
+  return [...entries].sort((left, right) => byAvailability(left, right) || within(left, right));
 };
 
 export const refineEntries = (entries: CatalogEntry[], search: CatalogSearch): CatalogEntry[] => {
@@ -110,14 +100,11 @@ export const refineEntries = (entries: CatalogEntry[], search: CatalogSearch): C
       (!search.available || entry.buyable) &&
       (!needle || fold(`${entry.name} ${entry.text}`).includes(needle)),
   );
-  return sorted(matched, search.sort ?? CatalogSort.Featured);
+  return sortEntries(matched, search.sort ?? CatalogSort.Featured);
 };
 
-export const pageCountOf = (total: number): number =>
-  Math.max(FIRST_PAGE, Math.ceil(total / CATALOG_PAGE_SIZE));
+export const batchEntries = (entries: CatalogEntry[], batches: number): CatalogEntry[] =>
+  entries.slice(0, batches * CATALOG_BATCH_SIZE);
 
-export const clampPage = (page: number | undefined, total: number): number =>
-  Math.min(page ?? FIRST_PAGE, pageCountOf(total));
-
-export const pageEntries = (entries: CatalogEntry[], page: number): CatalogEntry[] =>
-  entries.slice((page - FIRST_PAGE) * CATALOG_PAGE_SIZE, page * CATALOG_PAGE_SIZE);
+export const hasMoreEntries = (entries: CatalogEntry[], batches: number): boolean =>
+  entries.length > batches * CATALOG_BATCH_SIZE;

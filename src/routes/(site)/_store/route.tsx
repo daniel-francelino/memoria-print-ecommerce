@@ -1,8 +1,15 @@
-import { Outlet, createFileRoute, useRouter, useRouterState } from "@tanstack/react-router";
-import { useCallback } from "react";
+import {
+  Outlet,
+  createFileRoute,
+  useNavigate,
+  useParams,
+  useRouter,
+  useRouterState,
+} from "@tanstack/react-router";
+import { useCallback, useMemo } from "react";
 import { ShopShell } from "@/components/site/shop/shop-shell";
 import { logError } from "@/lib/shared/logger";
-import { rememberLanguage } from "@/lib/shared/language";
+import { isSupportedLanguage, rememberLanguage } from "@/lib/shared/language";
 import type { Language } from "@/lib/shared/content/types";
 import { getShopChrome } from "@/lib/site/public/public.functions";
 import { fallbackChromeLanguage } from "@/lib/site/shop/chrome-language";
@@ -29,17 +36,32 @@ export const Route = createFileRoute("/(site)/_store")({
 function ShopLayout() {
   const chrome = Route.useLoaderData();
   const router = useRouter();
+  const navigate = useNavigate();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const { lang } = useParams({ strict: false });
+  const routeLanguage = lang && isSupportedLanguage(lang) ? lang : null;
+  const shown = useMemo(
+    () => (routeLanguage ? { ...chrome, language: routeLanguage } : chrome),
+    [chrome, routeLanguage],
+  );
   const onLanguageChange = useCallback(
     (next: Language) => {
       rememberLanguage(next);
+      if (routeLanguage) {
+        void navigate({
+          to: ".",
+          params: (previous) => ({ ...previous, lang: next }),
+          search: (previous) => previous,
+        });
+        return;
+      }
       void router.invalidate();
     },
-    [router],
+    [navigate, router, routeLanguage],
   );
   return (
     <ShopShell
-      chrome={chrome}
+      chrome={shown}
       minimalHeader={isPath(pathname, CHECKOUT_PATH)}
       onLanguageChange={onLanguageChange}
     >

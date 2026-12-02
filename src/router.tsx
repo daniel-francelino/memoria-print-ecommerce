@@ -7,6 +7,7 @@ import { routeTree } from "./routeTree.gen";
 const SERVER_RENDERED_QUERIES: ReadonlySet<unknown> = new Set([
   QueryKey.ShopMarkets,
   QueryKey.ShopCatalog,
+  QueryKey.ShopListing,
   QueryKey.ShopProduct,
 ]);
 

@@ -17,6 +17,7 @@ import { isSupportedLanguage } from "@/lib/shared/language";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { addToCart } from "@/lib/site/shop/cart.functions";
 import { CatalogStatus } from "@/lib/site/shop/catalog-types";
+import { defaultOpenMarket } from "@/lib/site/shop/open-market";
 import { prefetchProduct, shopProductQuery } from "@/lib/site/shop/catalog-queries";
 import { shopTextsOf } from "@/lib/site/shop/shop-head";
 import { buildShopHead } from "@/lib/site/shop/seo";
@@ -92,7 +93,11 @@ function ShopProductPage() {
   const { country } = Route.useSearch();
   const texts = useShopTexts();
   const markets = useShopMarkets();
-  const market = markets.data?.find((item) => item.countryCode === country) ?? null;
+  const market = markets.data
+    ? country
+      ? (markets.data.find((item) => item.countryCode === country) ?? null)
+      : defaultOpenMarket(markets.data)
+    : null;
 
   return (
     <div className="flex flex-col gap-8">
@@ -103,9 +108,7 @@ function ShopProductPage() {
       {markets.isError ? (
         <ShopError message={texts.errors.product} onRetry={() => markets.refetch()} />
       ) : null}
-      {markets.data && !market ? (
-        <p className="text-tinta-suave">{texts.product.pickCountry}</p>
-      ) : null}
+      {markets.data && !market ? <ShopError message={texts.errors.product} /> : null}
       {market ? <ProductBody marketId={market.id} productId={productId} /> : null}
     </div>
   );

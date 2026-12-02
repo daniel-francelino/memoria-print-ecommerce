@@ -55,8 +55,8 @@ export const prefetchMarkets = async (queryClient: QueryClient): Promise<void> =
 };
 
 const marketOf = async (queryClient: QueryClient, country: string | undefined) => {
-  if (!country) return null;
   const markets = await queryClient.ensureQueryData(shopMarketsQuery);
+  if (!country) return defaultOpenMarket(markets);
   return markets.find((item) => item.countryCode === country) ?? null;
 };
 

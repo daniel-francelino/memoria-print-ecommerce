@@ -8,12 +8,10 @@ export function UnavailableCard({
   id,
   name,
   image,
-  country,
 }: {
   id: string;
   name: string;
   image: ShopImage | null;
-  country: string;
 }) {
   const texts = useShopTexts();
   const lang = useShopLanguage();
@@ -22,7 +20,6 @@ export function UnavailableCard({
       <Link
         to="/$lang/product/$productId"
         params={{ lang, productId: id }}
-        search={{ country }}
         aria-label={texts.catalog.unavailableAction(name)}
         className="block rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
@@ -33,7 +30,6 @@ export function UnavailableCard({
           <Link
             to="/$lang/product/$productId"
             params={{ lang, productId: id }}
-            search={{ country }}
             className="rounded-sm hover:text-terracota-escura focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {name}

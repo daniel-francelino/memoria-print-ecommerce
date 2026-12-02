@@ -94,13 +94,12 @@ export const shopUrl = (
 export const buildCatalogAlternates = (
   base: string,
   collectionSlug: string | undefined,
-  page: number | undefined,
 ): HreflangLink[] => [
   ...SUPPORTED_LANGUAGES.map((language) => ({
     hreflang: language,
-    href: shopUrl(base, { language, collectionSlug, page }),
+    href: shopUrl(base, { language, collectionSlug }),
   })),
-  { hreflang: X_DEFAULT, href: shopUrl(base, { collectionSlug, page }) },
+  { hreflang: X_DEFAULT, href: shopUrl(base, { collectionSlug }) },
 ];
 
 export const marketHreflangs = (market: PublicMarket): string[] => {
@@ -274,7 +273,7 @@ export const buildShopSitemapEntries = (input: ShopSeoInput): string[] => {
   if (input.markets.length === 0) return entries;
   const slugs: (string | undefined)[] = [undefined, ...new Set(input.collectionSlugs)];
   for (const collectionSlug of slugs) {
-    const links = buildCatalogAlternates(input.base, collectionSlug, undefined);
+    const links = buildCatalogAlternates(input.base, collectionSlug);
     for (const language of SUPPORTED_LANGUAGES) {
       entries.push(sitemapEntry(shopUrl(input.base, { language, collectionSlug }), links));
     }

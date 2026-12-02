@@ -6,10 +6,10 @@ import { isSupportedLanguage } from "@/lib/shared/language";
 import { errorLabel, logError } from "@/lib/shared/logger";
 import { readProcessEnv } from "@/lib/shared/supabase/service.server";
 import {
-  CATALOG_MAX_PAGE,
+  batchEntries,
   catalogEntryOf,
-  clampPage,
-  pageEntries,
+  refineEntries,
+  type CatalogSearch,
 } from "@/lib/site/shop/catalog-search";
 import { CatalogStatus, type PublicMarket, type ShopProduct } from "@/lib/site/shop/catalog-types";
 import { shopTexts } from "@/lib/site/shop/shop-texts";
@@ -45,6 +45,8 @@ const SITEMAP_MAX_PRODUCTS = 480;
 const COUNTRY_PATTERN = /^[A-Z]{2}$/;
 const MAX_PAGE = 500;
 const CATALOG_SLUG_MAX = 120;
+const FIRST_BATCH = 1;
+const FEATURED_SEARCH: CatalogSearch = {};
 const INDEX_TITLE_PREFIX = "Prints em";
 const PRODUCT_DESCRIPTION_SUFFIX =
   "Print autoral da Memoria Print. Escolha o formato e leve para casa.";
@@ -135,16 +137,14 @@ export const getCatalogSeo = createServerFn({ method: "GET" })
         (value) => typeof value === "string" && isSupportedLanguage(value),
       ),
       slug: z.string().min(1).max(CATALOG_SLUG_MAX).optional(),
-      page: z.number().int().min(1).max(CATALOG_MAX_PAGE).optional(),
       refined: z.boolean(),
     }),
   )
   .handler(async ({ data }): Promise<CatalogSeo> => {
-    const { language, slug, page, refined } = data;
+    const { language, slug, refined } = data;
     const base = getSiteBase();
-    const own = shopUrl(base, { language, collectionSlug: slug, page });
-    const canonical = refined ? shopUrl(base, { language, collectionSlug: slug }) : own;
-    const alternates = buildCatalogAlternates(base, slug, page);
+    const canonical = shopUrl(base, { language, collectionSlug: slug });
+    const alternates = buildCatalogAlternates(base, slug);
     const unlisted = { ...blank(canonical, true), alternates, collectionMissing: false };
     const marketsResult = await getShopMarkets();
     const market = marketsResult.ok ? defaultOpenMarket(marketsResult.markets) : null;
@@ -157,7 +157,7 @@ export const getCatalogSeo = createServerFn({ method: "GET" })
     const entries = items
       .filter((item) => !collection || item.collectionId === collection.id)
       .map((item) => catalogEntryOf(item, language));
-    const visible = pageEntries(entries, clampPage(page, entries.length));
+    const visible = batchEntries(refineEntries(entries, FEATURED_SEARCH), FIRST_BATCH);
     const itemList = buildItemListJsonLd({
       base,
       language,

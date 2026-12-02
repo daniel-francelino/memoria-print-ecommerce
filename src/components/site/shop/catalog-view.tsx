@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { CatalogSkeleton } from "@/components/site/shop/catalog-skeleton";
 import { ProductCard } from "@/components/site/shop/product-card";
 import { ShopError } from "@/components/site/shop/shop-states";
@@ -13,12 +13,11 @@ import { useOpenListingState } from "@/components/site/shop/use-open-listing";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { cn } from "@/lib/shared/utils";
 import {
+  batchEntries,
   buildCatalogSearch,
   catalogEntryOf,
   CatalogSort,
-  clampPage,
-  pageCountOf,
-  pageEntries,
+  hasMoreEntries,
   refineEntries,
   type CatalogEntry,
   type CatalogSearch,
@@ -27,6 +26,9 @@ import {
 import { CATALOG_SEARCH_MAX } from "@/lib/site/shop/catalog-types";
 
 const SEARCH_DEBOUNCE_MS = 300;
+const FIRST_BATCH = 1;
+const SENTINEL_MARGIN = "800px 0px";
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
 const chipClass =
   "inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -139,9 +141,7 @@ function CardOf({
   marketId: string;
 }) {
   if (!entry.buyable) {
-    return (
-      <UnavailableCard id={entry.id} name={entry.name} image={entry.image} country={country} />
-    );
+    return <UnavailableCard id={entry.id} name={entry.name} image={entry.image} />;
   }
   return (
     <ProductCard
@@ -156,6 +156,80 @@ function CardOf({
       country={country}
       marketId={marketId}
     />
+  );
+}
+
+const canAutoLoad = (): boolean =>
+  typeof IntersectionObserver !== "undefined" && !window.matchMedia(REDUCED_MOTION_QUERY).matches;
+
+function CatalogResults({
+  entries,
+  resetKey,
+  currency,
+  country,
+  marketId,
+}: {
+  entries: CatalogEntry[];
+  resetKey: string;
+  currency: string;
+  country: string;
+  marketId: string;
+}) {
+  const texts = useShopTexts();
+  const [reveal, setReveal] = useState({ key: resetKey, batches: FIRST_BATCH });
+  const [auto, setAuto] = useState(false);
+  const sentinel = useRef<HTMLDivElement | null>(null);
+  const batches = reveal.key === resetKey ? reveal.batches : FIRST_BATCH;
+  const more = hasMoreEntries(entries, batches);
+  const visible = batchEntries(entries, batches);
+
+  const showMore = useCallback(() => {
+    setReveal((current) => ({
+      key: resetKey,
+      batches: (current.key === resetKey ? current.batches : FIRST_BATCH) + 1,
+    }));
+  }, [resetKey]);
+
+  useEffect(() => {
+    setAuto(canAutoLoad());
+  }, []);
+
+  useEffect(() => {
+    const node = sentinel.current;
+    if (!auto || !more || !node) return;
+    const observer = new IntersectionObserver(
+      (observed) => {
+        if (observed.some((item) => item.isIntersecting)) showMore();
+      },
+      { rootMargin: SENTINEL_MARGIN },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [auto, more, batches, showMore]);
+
+  return (
+    <>
+      <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4">
+        {visible.map((entry) => (
+          <li key={entry.id}>
+            <CardOf entry={entry} currency={currency} country={country} marketId={marketId} />
+          </li>
+        ))}
+      </ul>
+      <p aria-live="polite" className="sr-only">
+        {batches > FIRST_BATCH ? texts.catalog.showing(visible.length, entries.length) : ""}
+      </p>
+      {more ? (
+        <div ref={sentinel} className="flex flex-col items-center gap-3">
+          <p className="text-sm text-tinta-suave">
+            {texts.catalog.showing(visible.length, entries.length)}
+          </p>
+          <button type="button" onClick={showMore} className={cn(chipClass, chipIdleClass)}>
+            {texts.catalog.showMore}
+          </button>
+        </div>
+      ) : null}
+    </>
   );
 }
 
@@ -202,9 +276,7 @@ export function CatalogView({
     .filter((item) => !collection || item.collectionId === collection.id)
     .map((item) => catalogEntryOf(item, language));
   const refined = refineEntries(scoped, search);
-  const page = clampPage(search.page, refined.length);
-  const pageCount = pageCountOf(refined.length);
-  const visible = pageEntries(refined, page);
+  const resetKey = JSON.stringify([slug, search.q, search.sort, search.available]);
   const hasRefinement = Boolean(search.q || search.available);
   const description = collection
     ? collection.description[language].trim() || collection.description.pt.trim()
@@ -213,7 +285,7 @@ export function CatalogView({
     open.listing.items.some((entry) => entry.collectionId === item.id),
   );
   const patch = (next: CatalogSearchPatch) =>
-    onSearchChange(buildCatalogSearch({ ...search, ...next, page: undefined }));
+    onSearchChange(buildCatalogSearch({ ...search, ...next }));
 
   return (
     <div className="flex flex-col gap-8">
@@ -303,49 +375,14 @@ export function CatalogView({
               ) : null}
             </div>
           ) : (
-            <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4">
-              {visible.map((entry) => (
-                <li key={entry.id}>
-                  <CardOf
-                    entry={entry}
-                    currency={open.currency}
-                    country={open.country}
-                    marketId={open.marketId}
-                  />
-                </li>
-              ))}
-            </ul>
+            <CatalogResults
+              entries={refined}
+              resetKey={resetKey}
+              currency={open.currency}
+              country={open.country}
+              marketId={open.marketId}
+            />
           )}
-          {pageCount > 1 ? (
-            <nav
-              aria-label={texts.catalog.paginationLabel}
-              className="flex flex-wrap items-center justify-between gap-4"
-            >
-              {page > 1 ? (
-                <CatalogLink
-                  target={slug}
-                  search={buildCatalogSearch({ ...search, page: page - 1 })}
-                  className={shopLinkClass}
-                >
-                  {texts.index.previous}
-                </CatalogLink>
-              ) : (
-                <span />
-              )}
-              <p className="text-sm text-tinta-suave">{texts.catalog.pageOf(page, pageCount)}</p>
-              {page < pageCount ? (
-                <CatalogLink
-                  target={slug}
-                  search={buildCatalogSearch({ ...search, page: page + 1 })}
-                  className={shopLinkClass}
-                >
-                  {texts.index.next}
-                </CatalogLink>
-              ) : (
-                <span />
-              )}
-            </nav>
-          ) : null}
         </>
       )}
     </div>
