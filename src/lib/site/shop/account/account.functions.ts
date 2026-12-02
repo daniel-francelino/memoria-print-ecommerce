@@ -174,12 +174,14 @@ export const signInWithPassword = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-const finishRotation = (
+const finishRotation = async (
+  deps: CredentialDeps,
   result: Awaited<ReturnType<typeof runSetPassword>>,
-): AccountActionOutcome => {
+): Promise<AccountActionOutcome> => {
   if (!result.ok) return result;
   if (writeAccountToken(result.token, result.expiresAt)) return { ok: true };
   logError(LOG_TAG, ROTATION_FAILED);
+  await runAccountSignOut(deps, result.token);
   clearAccountToken();
   return { ok: false, reason: AccountActionReason.Generic, message: ACCOUNT_GENERIC_MESSAGE };
 };
@@ -196,7 +198,8 @@ export const setAccountPassword = createServerFn({ method: "POST" })
     markNoStore();
     const caller = await callerOf();
     if (!caller) return refused();
-    return finishRotation(await runSetPassword(buildDeps(), caller, readAccountToken(), data));
+    const deps = buildDeps();
+    return finishRotation(deps, await runSetPassword(deps, caller, readAccountToken(), data));
   });
 
 export const removeCredential = createServerFn({ method: "POST" })
@@ -205,7 +208,8 @@ export const removeCredential = createServerFn({ method: "POST" })
     markNoStore();
     const caller = await callerOf();
     if (!caller) return refused();
-    return finishRotation(await runRemoveCredential(buildDeps(), caller, readAccountToken(), data));
+    const deps = buildDeps();
+    return finishRotation(deps, await runRemoveCredential(deps, caller, readAccountToken(), data));
   });
 
 export const requestStepUp = createServerFn({ method: "POST" })

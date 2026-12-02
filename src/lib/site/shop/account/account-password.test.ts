@@ -5,7 +5,10 @@ import {
   emailLocalPart,
   passwordPreHash,
 } from "@/lib/site/shop/account/account-password";
-import { AccountPasswordIssue } from "@/lib/site/shop/account/account-types";
+import {
+  AccountPasswordIssue,
+  setAccountPasswordSchema,
+} from "@/lib/site/shop/account/account-types";
 
 const EMAIL = "ana.silva@example.pt";
 const PEPPER = "p".repeat(32);
@@ -29,6 +32,19 @@ describe("checkPasswordPolicy", () => {
     expect(checkPasswordPolicy("aaaaaaaaaaaa", EMAIL)).toBe(AccountPasswordIssue.Common);
     expect(checkPasswordPolicy("Xx-Password-9981", EMAIL)).toBe(AccountPasswordIssue.Common);
     expect(checkPasswordPolicy("palavrapasse", EMAIL)).toBe(AccountPasswordIssue.Common);
+  });
+
+  it("accepts passphrases that merely contain a common fragment", () => {
+    expect(checkPasswordPolicy("o meu cavalo azul guarda o password do vizinho", EMAIL)).toBeNull();
+    expect(checkPasswordPolicy("sete lagos 123456 e uma cabra verde", EMAIL)).toBeNull();
+    expect(checkPasswordPolicy("Password123", EMAIL)).toBe(AccountPasswordIssue.Common);
+  });
+
+  it("rejects a common word with a digit or symbol tail", () => {
+    expect(checkPasswordPolicy("Benfica2024!", EMAIL)).toBe(AccountPasswordIssue.Common);
+    expect(checkPasswordPolicy("Sporting#1906", EMAIL)).toBe(AccountPasswordIssue.Common);
+    expect(checkPasswordPolicy("Chocolate99", EMAIL)).toBe(AccountPasswordIssue.Common);
+    expect(checkPasswordPolicy("Benfica campeão 2024!", EMAIL)).toBeNull();
   });
 
   it("rejects a password that contains the e-mail local part", () => {
@@ -71,5 +87,17 @@ describe("passwordPreHash", () => {
   it("is not affected by a password longer than the bcrypt 72 byte limit", async () => {
     const long = "a1".repeat(60);
     expect(await passwordPreHash(PEPPER, long)).not.toBe(await passwordPreHash(PEPPER, `${long}x`));
+  });
+});
+
+describe("password length in code points", () => {
+  it("lets the validator accept 128 astral characters and leaves the policy to judge", () => {
+    const astral = "😀".repeat(128);
+    expect(setAccountPasswordSchema.safeParse({ newPassword: astral }).success).toBe(true);
+    expect(setAccountPasswordSchema.safeParse({ newPassword: `${astral}x` }).success).toBe(false);
+    expect(checkPasswordPolicy(astral, EMAIL)).toBe(AccountPasswordIssue.Common);
+    expect(checkPasswordPolicy(`${"ab😀".repeat(42)}ab😀x`, EMAIL)).toBe(
+      AccountPasswordIssue.TooLong,
+    );
   });
 });

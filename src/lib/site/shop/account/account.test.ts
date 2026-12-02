@@ -19,6 +19,7 @@ import {
 
 const caller = {
   ipHash: "ab".repeat(32),
+  ipBlockHash: null,
   ipBytea: `\\x${"ab".repeat(32)}`,
   uaLabel: "Chrome on Windows",
   country: "PT",
@@ -304,6 +305,10 @@ describe("runAccountSession and runAccountSignOut", () => {
         credentials: ["email_code"],
         stepUpActive: false,
       },
+      stale: false,
+    });
+    expect(await runAccountSession(makeDeps({ status: "rotated" }).deps, "tok")).toEqual({
+      view: { signedIn: false },
       stale: false,
     });
     expect(await runAccountSession(makeDeps({ status: "none" }).deps, "tok")).toEqual({

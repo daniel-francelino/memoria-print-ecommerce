@@ -2,10 +2,8 @@ import { ServiceRpc } from "@/lib/shared/supabase/service.server";
 import {
   ACCOUNT_MIN_MS,
   AccountFailure,
-  GLOBAL_REQUEST_KEY,
   GLOBAL_VERIFY_FAIL_KEY,
   HOUR,
-  REQUEST_GLOBAL_PER_HOUR,
   VERIFY_FAIL_GLOBAL_PER_HOUR,
   enqueueAccountCode,
   normalizeEmail,
@@ -67,6 +65,12 @@ const SCOPE_PASSWORD = "acct-pw";
 const SCOPE_SENSITIVE = "acct-sec";
 const SCOPE_STEP_REQUEST = "acct-sreq";
 const SCOPE_STEP_VERIFY = "acct-sver";
+const PASSWORD_GLOBAL_KEY = "acct-pw:all";
+const PASSWORD_BLOCK_PREFIX = "acct-pw:b48:";
+const STEP_REQUEST_GLOBAL_KEY = "acct-sreq:all";
+const PASSWORD_GLOBAL_PER_HOUR = 1500;
+const PASSWORD_PER_BLOCK = 100;
+const STEP_REQUEST_GLOBAL_PER_HOUR = 300;
 const PASSWORD_PER_IP = 20;
 const PASSWORD_PER_EMAIL = 10;
 const SENSITIVE_PER_IP = 10;
@@ -115,6 +119,25 @@ const hashPassword = async (deps: CredentialDeps, password: string): Promise<str
   return pre;
 };
 
+const hashWithinBudget = async (
+  deps: CredentialDeps,
+  caller: AccountCaller,
+  password: string,
+): Promise<string | null> => {
+  if (
+    caller.ipBlockHash &&
+    !(await deps.allowed(`${PASSWORD_BLOCK_PREFIX}${caller.ipBlockHash}`, PASSWORD_PER_BLOCK, HOUR))
+  ) {
+    deps.fail(PasswordFailure.BlockBudget);
+    return null;
+  }
+  if (!(await deps.allowed(PASSWORD_GLOBAL_KEY, PASSWORD_GLOBAL_PER_HOUR, HOUR))) {
+    deps.fail(PasswordFailure.GlobalBudget);
+    return null;
+  }
+  return hashPassword(deps, password);
+};
+
 const rotated = (raw: unknown, token: string): AccountRotatingResult => {
   const parsed = accountRotateAnswerSchema.safeParse(raw);
   if (!parsed.success) return generic();
@@ -148,7 +171,7 @@ export const runPasswordSignIn = (
       ) {
         return failure;
       }
-      const pre = await hashPassword(deps, input.password);
+      const pre = await hashWithinBudget(deps, caller, input.password);
       if (pre === null) return failure;
       const token = deps.newToken();
       try {
@@ -200,7 +223,7 @@ export const runSetPassword = (
       if (issue) {
         return { ok: false, reason: AccountActionReason.Policy, message: POLICY_MESSAGES[issue] };
       }
-      const pre = await hashPassword(deps, input.newPassword);
+      const pre = await hashWithinBudget(deps, caller, input.newPassword);
       if (pre === null) return generic();
       const next = deps.newToken();
       try {
@@ -265,8 +288,8 @@ export const runRequestStepUp = (
     const sent = { ok: true, message: ACCOUNT_STEP_UP_SENT_MESSAGE };
     const failure = { ok: false, message: ACCOUNT_GENERIC_MESSAGE };
     if (!token) return failure;
-    if (!(await deps.allowed(GLOBAL_REQUEST_KEY, REQUEST_GLOBAL_PER_HOUR, HOUR))) {
-      deps.fail(AccountFailure.RequestGlobalCap);
+    if (!(await deps.allowed(STEP_REQUEST_GLOBAL_KEY, STEP_REQUEST_GLOBAL_PER_HOUR, HOUR))) {
+      deps.fail(PasswordFailure.StepUpRequestGlobalCap);
       return sent;
     }
     if (
@@ -381,7 +404,7 @@ const stepUpWithPassword = async (
   ) {
     return generic();
   }
-  const pre = await hashPassword(deps, password);
+  const pre = await hashWithinBudget(deps, caller, password);
   if (pre === null) return generic();
   try {
     const parsed = accountStepUpAnswerSchema.safeParse(

@@ -22,6 +22,7 @@ import {
 
 const caller: AccountCaller = {
   ipHash: "ab".repeat(32),
+  ipBlockHash: "cd".repeat(32),
   ipBytea: `\\x${"ab".repeat(32)}`,
   uaLabel: "Chrome on Windows",
   country: "PT",
@@ -160,6 +161,58 @@ describe("runPasswordSignIn", () => {
   });
 });
 
+describe("password hash budget", () => {
+  const input = { email: "ana.silva@example.pt", password: PLAIN };
+  const denyKey = (key: string) => vi.fn(async (candidate: string) => !candidate.startsWith(key));
+
+  it("fails closed before any hash on the global budget for sign-in, set and step-up by password", async () => {
+    const run = async (call: (deps: CredentialDeps) => Promise<unknown>) => {
+      const { deps, rpc } = makeDeps(
+        { [ServiceRpc.CustomerSessionGet]: sessionOk },
+        { allowed: denyKey("acct-pw:all") },
+      );
+      await call(deps);
+      expect(deps.preHash).not.toHaveBeenCalled();
+      expect(rpc.mock.calls.some(([name]) => name.startsWith("customer_password"))).toBe(false);
+      expect(
+        rpc.mock.calls.some(([name]) => name === ServiceRpc.CustomerStepUpVerifyPassword),
+      ).toBe(false);
+      expect(deps.fail).toHaveBeenCalledWith(PasswordFailure.GlobalBudget);
+      const logged = serialised((deps.fail as ReturnType<typeof vi.fn>).mock.calls);
+      expect(logged).not.toContain("ana.silva");
+      expect(logged).not.toContain(PLAIN);
+    };
+    await run((deps) => runPasswordSignIn(deps, caller, input));
+    await run((deps) => runSetPassword(deps, caller, TOKEN, { newPassword: PLAIN }));
+    await run((deps) => runVerifyStepUp(deps, caller, TOKEN, { password: PLAIN }));
+  });
+
+  it("answers sign-in with the usual failure when the budget is spent", async () => {
+    const { deps } = makeDeps({}, { allowed: denyKey("acct-pw:all") });
+    expect(await runPasswordSignIn(deps, caller, input)).toEqual({
+      ok: false,
+      message: ACCOUNT_PASSWORD_INVALID_MESSAGE,
+    });
+  });
+
+  it("applies the IPv6 block bucket next to the per-IP bucket and skips it for IPv4", async () => {
+    const blocked = makeDeps({}, { allowed: denyKey("acct-pw:b48:") });
+    await runPasswordSignIn(blocked.deps, caller, input);
+    expect(blocked.deps.allowed).toHaveBeenCalledWith(
+      `acct-pw:b48:${caller.ipBlockHash}`,
+      100,
+      "1 hour",
+    );
+    expect(blocked.deps.preHash).not.toHaveBeenCalled();
+    expect(blocked.deps.fail).toHaveBeenCalledWith(PasswordFailure.BlockBudget);
+    const v4 = makeDeps({ [ServiceRpc.CustomerPasswordSignIn]: signedOk });
+    await runPasswordSignIn(v4.deps, { ...caller, ipBlockHash: null }, input);
+    const keys = (v4.deps.allowed as ReturnType<typeof vi.fn>).mock.calls.map(([key]) => key);
+    expect(keys.some((key: string) => key.startsWith("acct-pw:b48:"))).toBe(false);
+    expect(keys).toContain("acct-pw:all");
+  });
+});
+
 describe("runSetPassword", () => {
   const input = { newPassword: PLAIN };
 
@@ -265,6 +318,26 @@ describe("runRemoveCredential", () => {
       reason: "generic",
     });
   });
+
+  it("fails generically without a session, when rate limited, malformed or throwing", async () => {
+    const generic = { ok: false, reason: "generic", message: ACCOUNT_GENERIC_MESSAGE };
+    const input = { kind: "password" as const };
+    const none = makeDeps({});
+    expect(await runRemoveCredential(none.deps, caller, null, input)).toEqual(generic);
+    expect(none.rpc).not.toHaveBeenCalled();
+    const limited = makeDeps({}, { allowed: vi.fn(async () => false) });
+    expect(await runRemoveCredential(limited.deps, caller, TOKEN, input)).toEqual(generic);
+    expect(limited.rpc).not.toHaveBeenCalled();
+    const malformed = makeDeps({ [ServiceRpc.CustomerCredentialRemove]: { junk: 1 } });
+    expect(await runRemoveCredential(malformed.deps, caller, TOKEN, input)).toEqual(generic);
+    const boom = makeDeps({});
+    boom.rpc.mockRejectedValue(new Error("db"));
+    expect(await runRemoveCredential(boom.deps, caller, TOKEN, input)).toEqual(generic);
+    expect(boom.deps.fail).toHaveBeenCalledWith(PasswordFailure.RemoveFailed);
+    expect(serialised((boom.deps.fail as ReturnType<typeof vi.fn>).mock.calls)).not.toContain(
+      TOKEN,
+    );
+  });
 });
 
 describe("runRequestStepUp", () => {
@@ -304,6 +377,36 @@ describe("runRequestStepUp", () => {
       p_locale: "pt-PT",
       p_ip_hash: caller.ipBytea,
     });
+  });
+
+  it("uses its own global bucket, separate from the anonymous request budget", async () => {
+    const { deps, rpc } = makeDeps(
+      {},
+      { allowed: vi.fn(async (key: string) => key !== "acct-sreq:all") },
+    );
+    expect(await runRequestStepUp(deps, caller, TOKEN)).toEqual({
+      ok: true,
+      message: ACCOUNT_STEP_UP_SENT_MESSAGE,
+    });
+    expect(rpc).not.toHaveBeenCalled();
+    expect(deps.allowed).toHaveBeenCalledWith("acct-sreq:all", 300, "1 hour");
+    expect(deps.allowed).not.toHaveBeenCalledWith(
+      "acct-req:all",
+      expect.anything(),
+      expect.anything(),
+    );
+    expect(deps.fail).toHaveBeenCalledWith(PasswordFailure.StepUpRequestGlobalCap);
+    const anonymousSpent = makeDeps(
+      {
+        [ServiceRpc.CustomerSessionGet]: sessionOk,
+        [ServiceRpc.CustomerStepUpRequest]: stored,
+      },
+      { allowed: vi.fn(async (key: string) => key !== "acct-req:all") },
+    );
+    await runRequestStepUp(anonymousSpent.deps, caller, TOKEN);
+    expect(anonymousSpent.rpc.mock.calls.some(([name]) => name === ServiceRpc.JobsEnqueue)).toBe(
+      true,
+    );
   });
 
   it("fails without a session and logs a missing secret", async () => {

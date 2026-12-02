@@ -22,7 +22,7 @@ export type AccountCredentialKind =
 
 export const AccountCodeStatus = { Stored: "stored", Skipped: "skipped" } as const;
 export const AccountVerifyStatus = { Ok: "ok", Invalid: "invalid" } as const;
-export const AccountSessionStatus = { Ok: "ok", None: "none" } as const;
+export const AccountSessionStatus = { Ok: "ok", None: "none", Rotated: "rotated" } as const;
 
 export const ACCOUNT_CODE_DEFAULT_TTL_MINUTES = 10;
 export const ACCOUNT_DEFAULT_EMAIL_LOCALE = "pt";
@@ -75,6 +75,13 @@ const CODE_PATTERN = /^[0-9]{6}$/;
 
 const PASSWORD_MAX = 128;
 
+const codePointCount = (value: string) => Array.from(value).length;
+
+const passwordField = z
+  .string()
+  .min(1)
+  .refine((value) => codePointCount(value) <= PASSWORD_MAX);
+
 const email = z.string().trim().email().max(EMAIL_MAX);
 
 export const accountCodeRequestSchema = z.object({
@@ -93,12 +100,12 @@ export type AccountCodeVerify = z.infer<typeof accountCodeVerifySchema>;
 
 export const accountPasswordSignInSchema = z.object({
   email,
-  password: z.string().min(1).max(PASSWORD_MAX),
+  password: passwordField,
 });
 export type AccountPasswordSignIn = z.infer<typeof accountPasswordSignInSchema>;
 
 export const setAccountPasswordSchema = z.object({
-  newPassword: z.string().min(1).max(PASSWORD_MAX),
+  newPassword: passwordField,
 });
 export type SetAccountPassword = z.infer<typeof setAccountPasswordSchema>;
 
@@ -106,7 +113,7 @@ export const requestStepUpSchema = z.object({});
 
 export const verifyStepUpSchema = z.union([
   z.object({ code: z.string().trim().regex(CODE_PATTERN) }),
-  z.object({ password: z.string().min(1).max(PASSWORD_MAX) }),
+  z.object({ password: passwordField }),
 ]);
 export type VerifyStepUp = z.infer<typeof verifyStepUpSchema>;
 
@@ -171,6 +178,7 @@ export const accountSessionAnswerSchema = z.union([
     expiresAt: z.string().datetime({ offset: true }),
   }),
   z.object({ status: z.literal(AccountSessionStatus.None) }),
+  z.object({ status: z.literal(AccountSessionStatus.Rotated) }),
 ]);
 
 export type AccountCodeOutcome = { ok: true; message: string } | { ok: false; message: string };

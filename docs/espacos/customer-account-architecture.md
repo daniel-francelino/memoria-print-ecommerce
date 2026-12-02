@@ -89,8 +89,15 @@ All: RLS enabled, no policy, `revoke all ... from public, anon, authenticated, s
 ### 3.2 E-mail code (login, sign-up, recovery)
 - Sign-up and sign-in by code are the same endpoint (`requestAccountCode`, `purpose: login`): new e-mail creates the account on successful verify; existing e-mail signs in. Same answer in both cases.
 - **Changed from the earlier draft:** codes are now sent to any e-mail (sign-up must work for non-buyers). Abuse (mail bombing strangers) is bounded by limits in 3.7 plus optional Cloudflare Turnstile on the request form **[owner decision; confirmar Turnstile keys, server-only secret]**. "Buyers only" stays an owner option (question 2).
-- Code: 6 digits, `crypto.getRandomValues` without modulo bias; stored as `HMAC-SHA256(CUSTOMER_CODE_SECRET, email_norm:purpose:code)` (tracking uses plain SHA-256 and defers a pepper, migration header lines 16-17). TTL, attempts, daily failure cap, 60 s cooldown, 5 codes/24 h, one live code per (e-mail, purpose) (advisory lock), as tracking.
+- Code: 6 digits, `crypto.getRandomValues` without modulo bias; stored as `HMAC-SHA256(CUSTOMER_CODE_SECRET, email_norm:purpose:code)` (tracking uses plain SHA-256 and defers a pepper, migration header lines 16-17). TTL, 5 attempts per code, one live code per (e-mail, purpose) (advisory lock). Caps are keyed by requester, not by e-mail alone (see "Lockout and guessing bound").
 - E-mail sent through `ServiceRpc.JobsEnqueue` (dedupe `account_code:<id>`), payload scrubbed after send or on last attempt, liveness check before sending (copy `TrackingCode` branches, `email-send.ts:90,115-117`). Enqueue failure swallowed and logged without the code. Equalised response time via `deps.sleep` as `runTrackingRequest` **[confirmar in `tracking.ts`]**.
+- **Lockout and guessing bound (slice 1 review, owner direction).** A third party who knows an e-mail must not be able to lock its owner out.
+  - Per (e-mail, IP hash): 60 s cooldown is global per e-mail (protects a fresh code for 60 s); 5 codes/24 h (`account_max_codes_per_ip_day`); 15 failed verifies/24 h (`account_max_failures_per_day`, logged in `customer_login_fail_log`). An IP over its failure cap can neither verify nor request, so one attacker IP is stopped at 15 guesses/day without touching anyone else.
+  - Global per e-mail, much higher: 30 codes/24 h (`account_max_codes_per_email_day`) and 60 failures/24 h from all IPs (`account_max_failures_per_email_day`). Global per site: 300 failures/hour (`account_max_failures_global_hour`).
+  - When a global failure ceiling trips, verification enters guarded mode instead of locking: a freshly issued, unexpired code (no attempt yet) is still verifiable, but any wrong guess burns it at once and a code with an attempt is never compared. Failures from other IPs therefore never block the owner's fresh code.
+  - Bound: per e-mail per day at most 15 guesses per IP; across all IPs at most 60 failures before guarded mode plus 1 guess per code, with at most 30 codes, so about 90 guesses/day, 9e-5 success chance per day (about 3% per year of sustained targeting, which also needs many IPs and sends the victim up to 30 e-mails/day). Per-code burn (5) and per-IP limits (10 requests, 30 verifies per hour) are unchanged. A distributed attacker with enough IPs can still exhaust the 30 codes/day ceiling or burn the live code with wrong guesses: accepted, residual DoS only; Turnstile on the request form remains the owner decision that would close it.
+  - App level (via `allowed()`, fail closed, constants in `account.ts`): global 600 code requests/hour (over it: normal answer, nothing sent, log `account_request_global_cap`), and each failed verify hits a global 300/hour counter (log `account_verify_global_cap`; enforcement is the SQL guarded mode because `allowed()` cannot peek). SQL guarded or per-IP-capped answers log `account_verify_guarded`. No log line carries an e-mail or a code.
+  - `CUSTOMER_CODE_SECRET` must be at least 32 characters. Missing: `account_code_secret_missing`; short: `account_code_secret_too_short`. The visitor still gets the generic answer (enumeration safety), so watch these two log lines after deploy.
 - Verify: increments attempts on mismatch, burns at max; success marks `used_at`, creates/loads the account, inserts a fresh session token (rotation, no fixation), sets `last_login_at`.
 
 ### 3.3 Password
@@ -129,15 +136,15 @@ Needs step-up. User enters the new e-mail; a code goes to the **new** address (`
 ### 3.6 Sessions
 - Opaque 32-byte token from `newCartToken`, SHA-256 at rest, cookie `__Host-mp_account` (prod) / `mp_account` (dev), `httpOnly`, `secure` in prod, `sameSite: lax`, `path: /`, `maxAge` = absolute lifetime; helpers as `cart-cookie.ts` in `account-cookie.ts`. `Cache-Control: no-store` on account responses **[confirmar header mechanics]**.
 - Valid if not revoked and before `idle_expires_at` and `expires_at`; idle extended at most once per hour.
-- New token on every login, step-up success does not rotate; password/e-mail change rotates the current token.
+- New token on every login; the session presented by the cookie (if any) is revoked in the same transaction (`p_prev_token_hash`). Sign-out revokes server-side; if the revoke fails the cookie is still cleared, the failure is logged and the answer is `ok: false`. A success whose cookie cannot be written (expiry already passed) answers failure. Step-up success does not rotate; password/e-mail change rotates the current token.
 - Users list (`public_id`, label, country, created, last seen, current flag) and revoke one / all others. Purge: `customer_auth_purge(limit)` deletes used/expired codes (1 day), expired flows, expired/revoked sessions (7 days); hooked to the same job as `shop_tracking_codes_purge` **[confirmar `shop.purge`]**.
 
 ### 3.7 Rate limits (via `allowed()`; fail closed **[code]**; keys are hashed IP and e-mail HMAC; all values [owner decision])
 
 | Action | Per IP-hash | Per e-mail-HMAC |
 |---|---|---|
-| request code (login/reset/step-up/change e-mail) | 10/h | 5/h, 60 s cooldown, 5 codes/24 h |
-| verify code | 30/h | 15 failures/day, 5 attempts/code |
+| request code (login/reset/step-up/change e-mail) | 10/h; 5 codes/24 h per (e-mail, IP) | 5/h, 60 s cooldown, 30 codes/24 h; global 600/h |
+| verify code | 30/h; 15 failures/day per (e-mail, IP) | 20/h, 5 attempts/code, 60 failures/day (guarded mode); global 300 failures/h |
 | password sign in | 20/h | 10/h before any hash; credential lock after 5 consecutive |
 | set/change password, step-up by password | 10/h | per session 10/h |
 | Google start / callback | 20/h | none |

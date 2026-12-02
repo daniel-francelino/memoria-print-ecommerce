@@ -10,6 +10,7 @@ const IS_PROD = import.meta.env.PROD;
 const CART_COOKIE = IS_PROD ? "__Host-mp_cart" : "mp_cart";
 const IPV6_GROUPS = 8;
 const IPV6_PREFIX_GROUPS = 4;
+const IPV6_BLOCK_GROUPS = 3;
 const TOKEN_BYTES = 32;
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 
@@ -67,14 +68,14 @@ export const writeVisitorId = () =>
 
 export const clearVisitorId = () => deleteCookie(VISITOR_COOKIE, { path: "/" });
 
-const ipv6Prefix = (ip: string): string => {
+const ipv6Prefix = (ip: string, size: number = IPV6_PREFIX_GROUPS): string => {
   const [head = "", tail = ""] = ip.split("::");
   const front = head ? head.split(":") : [];
   const back = tail ? tail.split(":") : [];
   const missing = ip.includes("::") ? IPV6_GROUPS - front.length - back.length : 0;
   const groups = [...front, ...Array<string>(Math.max(missing, 0)).fill("0"), ...back];
   return groups
-    .slice(0, IPV6_PREFIX_GROUPS)
+    .slice(0, size)
     .map((group) => group.toLowerCase().replace(/^0+(?=.)/, ""))
     .join(":");
 };
@@ -84,6 +85,11 @@ export const clientIp = (): string | null => {
   if (raw) return raw.includes(":") ? ipv6Prefix(raw) : raw;
   if (IS_PROD) return null;
   return getRequestHeader("x-forwarded-for")?.split(",")[0]?.trim() || "dev";
+};
+
+export const clientIpv6Block = (): string | null => {
+  const raw = getRequestHeader("cf-connecting-ip")?.trim();
+  return raw?.includes(":") ? ipv6Prefix(raw, IPV6_BLOCK_GROUPS) : null;
 };
 
 export const isSameOrigin = (): boolean => {

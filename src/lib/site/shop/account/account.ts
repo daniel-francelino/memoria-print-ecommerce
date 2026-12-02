@@ -348,6 +348,7 @@ export const runAccountSession = async (
     });
     const parsed = accountSessionAnswerSchema.safeParse(raw);
     if (!parsed.success) return signedOut(false);
+    if (parsed.data.status === AccountSessionStatus.Rotated) return signedOut(false);
     if (parsed.data.status === AccountSessionStatus.None) return signedOut(true);
     const { email, locale, version, credentials, stepUpActive } = parsed.data;
     return {

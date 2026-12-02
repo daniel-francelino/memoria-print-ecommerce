@@ -17,6 +17,9 @@ export const PasswordFailure = {
   StepUpRequestFailed: "account_step_up_request_failed",
   StepUpVerifyFailed: "account_step_up_verify_failed",
   StepUpEnqueueFailed: "account_step_up_enqueue_failed",
+  GlobalBudget: "account_password_global_budget",
+  BlockBudget: "account_password_block_budget",
+  StepUpRequestGlobalCap: "account_step_up_request_global_cap",
 } as const;
 
 export type PasswordPepperProblem =
@@ -193,6 +196,41 @@ const COMMON_PASSWORDS: ReadonlySet<string> = new Set([
   "memoriaprint123",
 ]);
 
+const COMMON_ROOTS: ReadonlySet<string> = new Set(
+  [
+    "abc abcd abcdef abcdefg abcdefgh abril admin administrador administrator agosto aguia",
+    "algarve always amanda amazon america amigo amigos amor amore amorzinho ana andre andrew",
+    "android angel anjo antonio anything apple april arcoiris arsenal asdfgh asdfghjkl ashley",
+    "august autumn azerty baby babygirl banana barcelona baseball basketball batman bear",
+    "beatriz bemvindo benfica bianca boavista botafogo boxing braga brasil brazil brother",
+    "bruno cachorro cafe cao carlos carolina cat catarina cavalo changeme charlie chelsea",
+    "cherry chocolate coffee coimbra computador computer corinthians cristiano cruzeiro",
+    "daniel december default dezembro diogo dog domingo dragao dragon eagle europa everything",
+    "facebook familia family faro father fcporto february felipe ferrari fevereiro fish",
+    "flamengo flor flower fluminense football ford forever fortnite freedom friday friend",
+    "friends futebol gabriel gato goku golf google gremio guest harley hello hockey hola",
+    "honda honey horse hugo hunter iloveyou ines instagram inter internet inverno iphone irma",
+    "irmao janeiro january jennifer jessica joana joao jordan jose julho july june junho",
+    "juventus killer king leao lemon letmein liberdade linux lion lisboa liverpool lobo login",
+    "love lovely lover loveyou lucas luigi macaco madrid mae magic maio mama manchester",
+    "manuel march marco maria mariana mario marta master mateus matrix may memoria",
+    "memoriaprint mercedes messi mestre michael miguel milan minecraft minhasenha monday",
+    "monkey mother mudar mudar123 mustang mypassword naruto netflix never newpassword neymar",
+    "nicole ninja nothing november novembro nunca nuno october ola orange outono outubro pai",
+    "palavra palmeiras papa pass passw0rd password passwort patricia paulo pedro peixe",
+    "pikachu pirate pokemon porsche porto portugal portuguesa primavera prince princesa",
+    "princess principe print prints qazwsx qazwsxedc quarta queen quinta qwerty qwertyui",
+    "qwertyuiop rafael rainbow rainha ranger realmadrid rei ricardo rio riodejaneiro robert",
+    "roblox ronaldo root rui sabado samsung sandra santos saopaulo sara saturday secret",
+    "segredo segunda sempre senha senhas september setembro sexta shadow sister soccer sofia",
+    "sol sombra something sonic spiderman sporting spring starwars summer sunday sunshine",
+    "superman susana sweetie sweety teamo teamoo tennis terca teresa test teste testing",
+    "thomas thursday tiago tiger tigre toyota trustno trustno1 tuesday urso user vanessa",
+    "vasco verao wednesday welcome whatever whatsapp windows winter wizard wolf yamaha",
+    "youtube zelda zxcvbn zxcvbnm",
+  ].flatMap((line) => line.split(" ")),
+);
+
 const COMMON_FRAGMENTS: readonly string[] = [
   "password",
   "passw0rd",
@@ -203,6 +241,10 @@ const COMMON_FRAGMENTS: readonly string[] = [
   "memoriaprint",
   "palavrapasse",
 ];
+
+const COMMON_FRAGMENT_MIN_SHARE = 0.5;
+const COMMON_ROOT_PATTERN =
+  /^(\p{L}{3,})(?:\d{1,8}[^\p{L}\p{N}\s]{0,3}|[^\p{L}\p{N}\s]{1,3}\d{0,8})$/u;
 
 const PEPPER_ENCODER = new TextEncoder();
 
@@ -215,6 +257,16 @@ const isRepeatedCharacter = (value: string) => {
   return (
     characters.length >= PASSWORD_REPEAT_MIN && characters.every((item) => item === characters[0])
   );
+};
+
+const isDominatedByFragment = (lower: string, size: number) =>
+  COMMON_FRAGMENTS.some(
+    (fragment) => lower.includes(fragment) && fragment.length >= size * COMMON_FRAGMENT_MIN_SHARE,
+  );
+
+const isCommonRootWithTail = (lower: string) => {
+  const root = COMMON_ROOT_PATTERN.exec(lower)?.[1];
+  return root !== undefined && COMMON_ROOTS.has(root);
 };
 
 export const emailLocalPart = (email: string) => {
@@ -235,7 +287,8 @@ export const checkPasswordPolicy = (
   if (
     COMMON_PASSWORDS.has(lower) ||
     isRepeatedCharacter(lower) ||
-    COMMON_FRAGMENTS.some((fragment) => lower.includes(fragment))
+    isDominatedByFragment(lower, size) ||
+    isCommonRootWithTail(lower)
   ) {
     return AccountPasswordIssue.Common;
   }
