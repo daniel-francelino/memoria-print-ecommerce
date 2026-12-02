@@ -9,6 +9,7 @@ import {
   Images,
   LayoutGrid,
   Layers,
+  ListOrdered,
   type LucideIcon,
   Mail,
   MessageCircle,
@@ -31,6 +32,7 @@ import { COMPONENT_CATEGORIES, type ComponentCategory } from "@/lib/shared/conte
 const ICONS: Record<string, LucideIcon> = {
   hero: Sparkles,
   benefits: Truck,
+  steps: ListOrdered,
   manifesto: Quote,
   paths: Route,
   collections: Layers,

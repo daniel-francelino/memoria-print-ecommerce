@@ -59,8 +59,6 @@ export interface ShopTexts {
     description: string;
     heading: string;
     lead: string;
-    previous: string;
-    next: string;
   };
   market: {
     country: string;
@@ -83,7 +81,6 @@ export interface ShopTexts {
     title: string;
     description: string;
     back: string;
-    pickCountry: string;
     leadTime: (days: number) => string;
     variantLegend: string;
     from: string;
@@ -120,8 +117,8 @@ export interface ShopTexts {
     emptyLead: string;
     unavailable: string;
     unavailableAction: (name: string) => string;
-    pageOf: (page: number, total: number) => string;
-    paginationLabel: string;
+    showMore: string;
+    showing: (shown: number, total: number) => string;
   };
   cart: {
     title: string;
@@ -278,8 +275,6 @@ const pt: ShopTexts = {
       "Prints autorais para guardar o que importa. Escolha um print, o formato que lhe serve e leve-o para casa.",
     heading: "Prints para guardar o que importa",
     lead: "Escolha um print, o formato que lhe serve e leve-o para casa.",
-    previous: "Ver os anteriores",
-    next: "Ver mais prints",
   },
   market: {
     country: "País de entrega",
@@ -302,7 +297,6 @@ const pt: ShopTexts = {
     title: "Print | Memoria Print",
     description: "Escolha o formato e leve este print para a sua sacola.",
     back: "Voltar aos prints",
-    pickCountry: "Escolha o país de entrega na lista de prints para ver este artigo.",
     leadTime: (days) => `Produzido por encomenda, em cerca de ${days} dias.`,
     variantLegend: "Escolha o formato",
     from: "A partir de",
@@ -339,8 +333,8 @@ const pt: ShopTexts = {
     emptyLead: "Ainda não há prints para mostrar. Volte daqui a pouco.",
     unavailable: "Indisponível",
     unavailableAction: (name) => `${name}: indisponível de momento`,
-    pageOf: (page, total) => `Página ${page} de ${total}`,
-    paginationLabel: "Páginas de prints",
+    showMore: "Mostrar mais prints",
+    showing: (shown, total) => `A mostrar ${shown} de ${total}`,
   },
   cart: {
     title: "Sacola | Memoria Print",
@@ -516,8 +510,6 @@ const en: ShopTexts = {
       "Original prints to keep what matters. Pick a print, choose the size that suits you and take it home.",
     heading: "Prints to keep what matters",
     lead: "Pick a print, choose the size that suits you and take it home.",
-    previous: "See previous",
-    next: "See more prints",
   },
   market: {
     country: "Delivery country",
@@ -540,7 +532,6 @@ const en: ShopTexts = {
     title: "Print | Memoria Print",
     description: "Choose the size and add this print to your bag.",
     back: "Back to prints",
-    pickCountry: "Choose the delivery country in the prints list to see this item.",
     leadTime: (days) => `Made to order, in about ${days} days.`,
     variantLegend: "Choose the size",
     from: "From",
@@ -577,8 +568,8 @@ const en: ShopTexts = {
     emptyLead: "There are no prints to show yet. Please check back soon.",
     unavailable: "Unavailable",
     unavailableAction: (name) => `${name}: not available right now`,
-    pageOf: (page, total) => `Page ${page} of ${total}`,
-    paginationLabel: "Print pages",
+    showMore: "Show more prints",
+    showing: (shown, total) => `Showing ${shown} of ${total}`,
   },
   cart: {
     title: "Bag | Memoria Print",
@@ -754,8 +745,6 @@ const es: ShopTexts = {
       "Prints de autor para guardar lo que importa. Elige un print, el formato que te encaje y llévalo a casa.",
     heading: "Prints para guardar lo que importa",
     lead: "Elige un print, el formato que te encaje y llévalo a casa.",
-    previous: "Ver los anteriores",
-    next: "Ver más prints",
   },
   market: {
     country: "País de entrega",
@@ -778,7 +767,6 @@ const es: ShopTexts = {
     title: "Print | Memoria Print",
     description: "Elige el formato y lleva este print a tu cesta.",
     back: "Volver a los prints",
-    pickCountry: "Elige el país de entrega en la lista de prints para ver este artículo.",
     leadTime: (days) => `Fabricado bajo pedido, en unos ${days} días.`,
     variantLegend: "Elige el formato",
     from: "Desde",
@@ -815,8 +803,8 @@ const es: ShopTexts = {
     emptyLead: "Todavía no hay prints para mostrar. Vuelve en un rato.",
     unavailable: "No disponible",
     unavailableAction: (name) => `${name}: no disponible por ahora`,
-    pageOf: (page, total) => `Página ${page} de ${total}`,
-    paginationLabel: "Páginas de prints",
+    showMore: "Mostrar más prints",
+    showing: (shown, total) => `Mostrando ${shown} de ${total}`,
   },
   cart: {
     title: "Cesta | Memoria Print",

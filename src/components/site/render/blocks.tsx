@@ -7,6 +7,7 @@ import { ManifestoSection } from "@/components/site/home/manifesto-section";
 import { MarketsSection } from "@/components/site/home/markets-section";
 import { PathsSection } from "@/components/site/home/paths-section";
 import { QuoteSection } from "@/components/site/home/quote-section";
+import { StepsSection, type StepItem } from "@/components/site/home/steps-section";
 import { StorySection } from "@/components/site/home/story-section";
 import { ValuesSection } from "@/components/site/home/values-section";
 import { CollectionGridBlock } from "@/components/site/shop/collection-grid-block";
@@ -89,6 +90,16 @@ function Component({ block }: { block: RenderBlock }) {
     case "benefits":
       return (
         <BenefitsStrip items={Array.isArray(t["items"]) ? (t["items"] as BenefitItem[]) : []} />
+      );
+    case "steps":
+      return (
+        <StepsSection
+          t={{
+            eyebrow: String(t["eyebrow"] ?? ""),
+            heading: String(t["heading"] ?? ""),
+            items: Array.isArray(t["items"]) ? (t["items"] as StepItem[]) : [],
+          }}
+        />
       );
     case "manifesto":
       return <ManifestoSection t={textsOf("manifesto", t)} />;

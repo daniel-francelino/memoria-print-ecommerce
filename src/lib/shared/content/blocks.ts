@@ -300,6 +300,30 @@ export const COMPONENTS = [
     ],
   },
   {
+    type: "steps",
+    region: "page",
+    category: "texto",
+    schemaVersion: 1,
+    label: "Passos",
+    description:
+      "Três ou quatro passos numerados, cada um com ícone, título e texto, sob um título centrado.",
+    appearance: BG_ALL,
+    fields: [
+      optional(text("eyebrow", "Frase manuscrita", 60)),
+      text("heading", "Título", 120),
+      {
+        key: "items",
+        label: "Passos",
+        kind: "items",
+        itemLabel: "Passo",
+        fields: [text("title", "Título", 60), long("text", "Texto", 160)],
+        min: 3,
+        maxItems: 4,
+        hint: "A numeração é automática. Não prometa prazos que ainda não estejam confirmados.",
+      },
+    ],
+  },
+  {
     type: "manifesto",
     region: "page",
     category: "texto",
