@@ -1,4 +1,3 @@
-import { useCollectionIndexPath } from "@/components/site/shop/use-collection-index-path";
 import { useRouterState } from "@tanstack/react-router";
 import { ShoppingBag } from "lucide-react";
 import { BagDrawer } from "@/components/site/shop/bag-drawer";
@@ -11,23 +10,6 @@ import { BAG_PATH, isPath } from "@/lib/site/shop/shop-paths";
 
 const bagButtonClass =
   "relative flex size-11 min-w-11 shrink-0 items-center justify-center rounded-full border border-borda text-tinta transition-colors hover:text-terracota focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
-
-export function ShopNavLink({
-  className,
-  onNavigate,
-}: {
-  className: string;
-  onNavigate?: () => void;
-}) {
-  const catalogHref = useCollectionIndexPath();
-  const texts = useShopTexts();
-  if (!useShopOpen()) return null;
-  return (
-    <a href={catalogHref} onClick={onNavigate} className={className}>
-      {texts.nav.shop}
-    </a>
-  );
-}
 
 function BagBadge({ count }: { count: number }) {
   return (

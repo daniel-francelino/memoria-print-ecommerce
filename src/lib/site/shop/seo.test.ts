@@ -4,6 +4,7 @@ import {
   JSON_LD_TYPE,
   ROBOTS_NOINDEX_FOLLOW,
   X_DEFAULT,
+  buildBreadcrumbJsonLd,
   buildHreflangLinks,
   buildProductJsonLd,
   buildShopHead,
@@ -134,6 +135,35 @@ describe("buildProductJsonLd", () => {
   });
 });
 
+describe("buildBreadcrumbJsonLd", () => {
+  const labels = { home: "Início", collections: "Coleções" };
+
+  it("builds home > collections for the index", () => {
+    const data = buildBreadcrumbJsonLd({ base: `${BASE}/`, language: "pt", labels });
+    expect(data["@type"]).toBe("BreadcrumbList");
+    expect(data["itemListElement"]).toEqual([
+      { "@type": "ListItem", position: 1, name: "Início", item: `${BASE}/pt` },
+      { "@type": "ListItem", position: 2, name: "Coleções", item: `${BASE}/pt/colecao` },
+    ]);
+  });
+
+  it("appends the collection with its translated path", () => {
+    const data = buildBreadcrumbJsonLd({
+      base: BASE,
+      language: "en",
+      labels,
+      collection: { name: "Praia", slug: "praia" },
+    });
+    expect(data["itemListElement"]).toHaveLength(3);
+    expect(data["itemListElement"]).toContainEqual({
+      "@type": "ListItem",
+      position: 3,
+      name: "Praia",
+      item: `${BASE}/en/collection/praia`,
+    });
+  });
+});
+
 describe("serializeJsonLd", () => {
   it("escapes script-closing sequences", () => {
     const text = serializeJsonLd({ name: "</script><script>alert(1)</script> &  " });
@@ -199,11 +229,17 @@ describe("sitemap", () => {
       [PT_ID]: [PRODUCT_ID],
       [BR_ID]: ["99999999-9999-4999-8999-999999999999"],
     },
+    collectionSlugs: ["praia", "praia"],
   });
 
-  it("lists catalog and products of enabled markets only, reciprocal with head", () => {
+  it("lists catalog, collections per language and products of enabled markets only", () => {
     const text = entries.join("\n");
-    expect(text).toContain(`<loc>${BASE}/pt/colecao?country=PT</loc>`);
+    expect(text).not.toContain("/colecao?country");
+    expect(text).toContain(`<loc>${BASE}/pt/colecao</loc>`);
+    expect(text).toContain(`<loc>${BASE}/en/collection</loc>`);
+    expect(text).toContain(`<loc>${BASE}/es/coleccion/praia</loc>`);
+    expect(text).toContain(`hreflang="en" href="${BASE}/en/collection/praia"`);
+    expect(text.split(`<loc>${BASE}/pt/colecao/praia</loc>`)).toHaveLength(2);
     expect(text).toContain(`<loc>${BASE}/pt/print/${PRODUCT_ID}</loc>`);
     expect(text).toContain(`hreflang="pt-PT" href="${BASE}/pt/print/${PRODUCT_ID}?country=PT"`);
     expect(text).not.toContain("country=BR");

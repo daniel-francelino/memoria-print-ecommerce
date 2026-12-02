@@ -131,7 +131,6 @@ export function ProductCard({
           <span className="mr-1 text-sm font-normal text-tinta-suave">{texts.product.from}</span>
           {formatMoney(item.fromPriceCents, currency)}
         </p>
-        <p className="text-sm text-tinta-suave">{texts.index.formats(item.variantCount)}</p>
         <p
           role="status"
           aria-live="polite"

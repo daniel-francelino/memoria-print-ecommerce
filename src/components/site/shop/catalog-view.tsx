@@ -138,7 +138,11 @@ function CardOf({
   country: string;
   marketId: string;
 }) {
-  if (!entry.buyable) return <UnavailableCard name={entry.name} image={entry.image} />;
+  if (!entry.buyable) {
+    return (
+      <UnavailableCard id={entry.id} name={entry.name} image={entry.image} country={country} />
+    );
+  }
   return (
     <ProductCard
       item={{

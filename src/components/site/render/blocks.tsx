@@ -1,7 +1,4 @@
-import { useMemo, useState } from "react";
-import { CatalogFilters } from "@/components/site/catalog/catalog-filters";
-import { VirtualizedPrintGrid } from "@/components/site/catalog/virtualized-print-grid";
-import { DoodleWave } from "@/components/site/print/doodles";
+import { useMemo } from "react";
 import { BenefitsStrip, type BenefitItem } from "@/components/site/home/benefits-strip";
 import { CustomSection } from "@/components/site/home/custom-section";
 import { FinalCtaSection } from "@/components/site/home/final-cta-section";
@@ -12,15 +9,10 @@ import { PathsSection } from "@/components/site/home/paths-section";
 import { QuoteSection } from "@/components/site/home/quote-section";
 import { StorySection } from "@/components/site/home/story-section";
 import { ValuesSection } from "@/components/site/home/values-section";
-import { FadeIn } from "@/components/site/motion/fade-in";
-import { MotionLink } from "@/components/site/motion/motion-link";
-import { productPath } from "@/lib/shared/content/store-paths";
 import { CollectionGridBlock } from "@/components/site/shop/collection-grid-block";
 import { ProductRowBlock } from "@/components/site/shop/product-row-block";
-import { useShopOffer } from "@/components/site/shop/use-shop-offer";
 import type { CatalogTranslation, HomeTranslation } from "@/lib/shared/content/section-texts";
 import { localizeBlock, type BlockContent } from "@/lib/shared/content/blocks";
-import { buttonLink } from "@/lib/shared/content/link";
 import { showcaseCollections } from "@/lib/shared/content/showcase-render";
 import type { RenderBlock } from "@/lib/shared/content/render-model";
 import type { Accent } from "@/lib/shared/content/types";
@@ -38,8 +30,7 @@ import {
   RichTextSection,
   TextSection,
 } from "./generic";
-import { siteButtonClass } from "@/lib/site/button-class";
-import { useCommonTexts, useRender, useResolvedLinks } from "@/hooks/site/render/use-render";
+import { useRender, useResolvedLinks } from "@/hooks/site/render/use-render";
 
 type T = Record<string, unknown>;
 

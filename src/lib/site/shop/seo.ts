@@ -30,6 +30,14 @@ export type ShopSeoInput = {
   base: string;
   markets: PublicMarket[];
   productIdsByMarket: Record<string, string[]>;
+  collectionSlugs: string[];
+};
+export type BreadcrumbLabels = { home: string; collections: string };
+export type JsonLdBreadcrumb = {
+  base: string;
+  language: Language;
+  labels: BreadcrumbLabels;
+  collection?: { name: string; slug: string } | undefined;
 };
 export type JsonLdProduct = {
   base: string;
@@ -210,6 +218,38 @@ export const buildItemListJsonLd = (input: JsonLdItemList): Record<string, unkno
   };
 };
 
+export const buildBreadcrumbJsonLd = (input: JsonLdBreadcrumb): Record<string, unknown> => {
+  const base = input.base.replace(/\/+$/, "");
+  const trail = [
+    { name: input.labels.home, url: `${base}/${input.language}` },
+    {
+      name: input.labels.collections,
+      url: shopUrl(base, { language: input.language }),
+    },
+    ...(input.collection
+      ? [
+          {
+            name: input.collection.name,
+            url: shopUrl(base, {
+              language: input.language,
+              collectionSlug: input.collection.slug,
+            }),
+          },
+        ]
+      : []),
+  ];
+  return {
+    "@context": SCHEMA_CONTEXT,
+    "@type": "BreadcrumbList",
+    itemListElement: trail.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      item: item.url,
+    })),
+  };
+};
+
 export const serializeJsonLd = (data: unknown): string =>
   JSON.stringify(data)
     .replace(/</g, "\\u003c")
@@ -231,9 +271,13 @@ const sitemapEntry = (loc: string, links: HreflangLink[]): string =>
 
 export const buildShopSitemapEntries = (input: ShopSeoInput): string[] => {
   const entries: string[] = [];
-  const catalogLinks = buildHreflangLinks(input.base, input.markets);
-  for (const market of input.markets) {
-    entries.push(sitemapEntry(shopUrl(input.base, { country: market.countryCode }), catalogLinks));
+  if (input.markets.length === 0) return entries;
+  const slugs: (string | undefined)[] = [undefined, ...new Set(input.collectionSlugs)];
+  for (const collectionSlug of slugs) {
+    const links = buildCatalogAlternates(input.base, collectionSlug, undefined);
+    for (const language of SUPPORTED_LANGUAGES) {
+      entries.push(sitemapEntry(shopUrl(input.base, { language, collectionSlug }), links));
+    }
   }
   const owners = new Map<string, PublicMarket[]>();
   for (const market of input.markets) {

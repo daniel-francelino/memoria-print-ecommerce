@@ -30,6 +30,7 @@ export const Route = createFileRoute("/(site)/_store/$lang/collection/$slug")({
       }),
       prefetchOpenListing(context.queryClient, {}),
     ]);
+    if (seo?.collectionMissing) throw notFound();
     return seo;
   },
   head: ({ loaderData, matches }) => {

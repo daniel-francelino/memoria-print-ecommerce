@@ -4,7 +4,7 @@ import logoMemoria from "@/assets/shared/logo-memoria-transparent.png";
 import { WhatsAppIcon } from "@/components/shared/icons/whatsapp-icon";
 import { LanguageSwitcher } from "@/components/site/layout/language-switcher";
 import { MotionLink } from "@/components/site/motion/motion-link";
-import { ShopBagLink, ShopNavLink } from "@/components/site/shop/shop-header-links";
+import { ShopBagLink } from "@/components/site/shop/shop-header-links";
 import type { BlockContent } from "@/lib/shared/content/blocks";
 import type { RenderLayout, RenderMenuItem } from "@/lib/shared/content/render-model";
 import type { Language, Translatable } from "@/lib/shared/content/types";
@@ -119,7 +119,6 @@ function HeaderStandard({ content }: { content: BlockContent }) {
                 </a>
               ),
             )}
-            <ShopNavLink className="transition-colors hover:text-terracota" />
           </nav>
           <ShopBagLink />
           {content["languageSwitcher"] !== false ? (
@@ -186,12 +185,6 @@ function HeaderStandard({ content }: { content: BlockContent }) {
                 ) : null}
               </li>
             ))}
-            <li>
-              <ShopNavLink
-                onNavigate={() => setOpen(false)}
-                className="block rounded-xl px-3 py-3 text-base font-medium text-tinta hover:bg-areia-escura"
-              />
-            </li>
             {cta && ctaLabel ? (
               <li className="pt-2">
                 <a

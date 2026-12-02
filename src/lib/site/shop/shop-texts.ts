@@ -28,11 +28,11 @@ type BlockedStatus = Exclude<CatalogStatus, typeof CatalogStatus.Ok>;
 
 export interface ShopTexts {
   nav: {
-    shop: string;
     bag: string;
     bagWithCount: (count: number) => string;
     collections: string;
     collectionsLabel: string;
+    home: string;
   };
   drawer: {
     title: string;
@@ -61,7 +61,6 @@ export interface ShopTexts {
     lead: string;
     previous: string;
     next: string;
-    formats: (count: number) => string;
   };
   market: {
     country: string;
@@ -120,7 +119,6 @@ export interface ShopTexts {
     emptyTitle: string;
     emptyLead: string;
     unavailable: string;
-    unavailableReason: string;
     unavailableAction: (name: string) => string;
     pageOf: (page: number, total: number) => string;
     paginationLabel: string;
@@ -232,11 +230,11 @@ export interface ShopTexts {
 
 const pt: ShopTexts = {
   nav: {
-    shop: "Loja",
     bag: "Sacola",
     bagWithCount: (count) => `Sacola, ${count}`,
     collections: "Coleções",
     collectionsLabel: "Coleções da loja",
+    home: "Início",
   },
   drawer: {
     title: "A sua sacola",
@@ -282,7 +280,6 @@ const pt: ShopTexts = {
     lead: "Escolha um print, o formato que lhe serve e leve-o para casa.",
     previous: "Ver os anteriores",
     next: "Ver mais prints",
-    formats: (count) => (count === 1 ? "1 formato" : `${count} formatos`),
   },
   market: {
     country: "País de entrega",
@@ -341,7 +338,6 @@ const pt: ShopTexts = {
     emptyTitle: "Estamos a preparar novos prints",
     emptyLead: "Ainda não há prints para mostrar. Volte daqui a pouco.",
     unavailable: "Indisponível",
-    unavailableReason: "Este print não está disponível de momento.",
     unavailableAction: (name) => `${name}: indisponível de momento`,
     pageOf: (page, total) => `Página ${page} de ${total}`,
     paginationLabel: "Páginas de prints",
@@ -472,11 +468,11 @@ const pt: ShopTexts = {
 
 const en: ShopTexts = {
   nav: {
-    shop: "Shop",
     bag: "Bag",
     bagWithCount: (count) => `Bag, ${count}`,
     collections: "Collections",
     collectionsLabel: "Shop collections",
+    home: "Home",
   },
   drawer: {
     title: "Your bag",
@@ -522,7 +518,6 @@ const en: ShopTexts = {
     lead: "Pick a print, choose the size that suits you and take it home.",
     previous: "See previous",
     next: "See more prints",
-    formats: (count) => (count === 1 ? "1 size" : `${count} sizes`),
   },
   market: {
     country: "Delivery country",
@@ -581,7 +576,6 @@ const en: ShopTexts = {
     emptyTitle: "We are preparing new prints",
     emptyLead: "There are no prints to show yet. Please check back soon.",
     unavailable: "Unavailable",
-    unavailableReason: "This print is not available right now.",
     unavailableAction: (name) => `${name}: not available right now`,
     pageOf: (page, total) => `Page ${page} of ${total}`,
     paginationLabel: "Print pages",
@@ -712,11 +706,11 @@ const en: ShopTexts = {
 
 const es: ShopTexts = {
   nav: {
-    shop: "Tienda",
     bag: "Cesta",
     bagWithCount: (count) => `Cesta, ${count}`,
     collections: "Colecciones",
     collectionsLabel: "Colecciones de la tienda",
+    home: "Inicio",
   },
   drawer: {
     title: "Tu cesta",
@@ -762,7 +756,6 @@ const es: ShopTexts = {
     lead: "Elige un print, el formato que te encaje y llévalo a casa.",
     previous: "Ver los anteriores",
     next: "Ver más prints",
-    formats: (count) => (count === 1 ? "1 formato" : `${count} formatos`),
   },
   market: {
     country: "País de entrega",
@@ -821,7 +814,6 @@ const es: ShopTexts = {
     emptyTitle: "Estamos preparando nuevos prints",
     emptyLead: "Todavía no hay prints para mostrar. Vuelve en un rato.",
     unavailable: "No disponible",
-    unavailableReason: "Este print no está disponible por ahora.",
     unavailableAction: (name) => `${name}: no disponible por ahora`,
     pageOf: (page, total) => `Página ${page} de ${total}`,
     paginationLabel: "Páginas de prints",

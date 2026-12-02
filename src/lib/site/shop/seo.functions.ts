@@ -12,6 +12,7 @@ import {
   pageEntries,
 } from "@/lib/site/shop/catalog-search";
 import { CatalogStatus, type PublicMarket, type ShopProduct } from "@/lib/site/shop/catalog-types";
+import { shopTexts } from "@/lib/site/shop/shop-texts";
 import { defaultOpenMarket } from "@/lib/site/shop/open-market";
 import {
   getShopCatalog,
@@ -20,6 +21,7 @@ import {
   getShopProduct,
 } from "@/lib/site/shop/catalog.functions";
 import {
+  buildBreadcrumbJsonLd,
   buildCatalogAlternates,
   buildHreflangLinks,
   BRAND_NAME,
@@ -46,6 +48,8 @@ const CATALOG_SLUG_MAX = 120;
 const INDEX_TITLE_PREFIX = "Prints em";
 const PRODUCT_DESCRIPTION_SUFFIX =
   "Print autoral da Memoria Print. Escolha o formato e leve para casa.";
+
+export type CatalogSeo = ShopSeo & { collectionMissing: boolean };
 
 type OwnedProduct = NonNullable<ShopProduct["product"]>;
 type Owner = { market: PublicMarket; product: OwnedProduct; currency: string };
@@ -135,13 +139,13 @@ export const getCatalogSeo = createServerFn({ method: "GET" })
       refined: z.boolean(),
     }),
   )
-  .handler(async ({ data }): Promise<ShopSeo> => {
+  .handler(async ({ data }): Promise<CatalogSeo> => {
     const { language, slug, page, refined } = data;
     const base = getSiteBase();
     const own = shopUrl(base, { language, collectionSlug: slug, page });
     const canonical = refined ? shopUrl(base, { language, collectionSlug: slug }) : own;
     const alternates = buildCatalogAlternates(base, slug, page);
-    const unlisted = { ...blank(canonical, true), alternates };
+    const unlisted = { ...blank(canonical, true), alternates, collectionMissing: false };
     const marketsResult = await getShopMarkets();
     const market = marketsResult.ok ? defaultOpenMarket(marketsResult.markets) : null;
     if (!market) return unlisted;
@@ -149,18 +153,24 @@ export const getCatalogSeo = createServerFn({ method: "GET" })
     if (!listingResult.ok) return unlisted;
     const { collections, items } = listingResult.listing;
     const collection = slug ? collections.find((item) => item.slug === slug) : undefined;
-    if (slug && !collection) return unlisted;
+    if (slug && !collection) return { ...unlisted, collectionMissing: true };
     const entries = items
       .filter((item) => !collection || item.collectionId === collection.id)
       .map((item) => catalogEntryOf(item, language));
     const visible = pageEntries(entries, clampPage(page, entries.length));
-    const jsonLd = refined
-      ? null
-      : buildItemListJsonLd({
-          base,
-          language,
-          items: visible.filter((entry) => entry.buyable).map(({ id, name }) => ({ id, name })),
-        });
+    const itemList = buildItemListJsonLd({
+      base,
+      language,
+      items: visible.filter((entry) => entry.buyable).map(({ id, name }) => ({ id, name })),
+    });
+    const nav = shopTexts[language].nav;
+    const breadcrumb = buildBreadcrumbJsonLd({
+      base,
+      language,
+      labels: { home: nav.home, collections: nav.collections },
+      collection: collection && { name: collection.name, slug: collection.slug },
+    });
+    const documents = refined ? [] : [breadcrumb, ...(itemList ? [itemList] : [])];
     const description = collection
       ? collection.description[language].trim() || collection.description.pt.trim()
       : "";
@@ -169,8 +179,9 @@ export const getCatalogSeo = createServerFn({ method: "GET" })
       alternates,
       title: collection?.name ?? null,
       description: description || null,
-      jsonLd: jsonLd ? serializeJsonLd(jsonLd) : null,
+      jsonLd: documents.length > 0 ? serializeJsonLd(documents) : null,
       noindex: refined,
+      collectionMissing: false,
     };
   });
 
@@ -191,12 +202,26 @@ const marketProductIds = async (marketId: string): Promise<string[]> => {
   return ids;
 };
 
+const marketCollectionSlugs = async (markets: PublicMarket[]): Promise<string[]> => {
+  const market = defaultOpenMarket(markets);
+  if (!market) return [];
+  const result = await getShopListing({ data: { marketId: market.id } });
+  if (!result.ok) return [];
+  const { collections, items } = result.listing;
+  return collections
+    .filter((collection) => items.some((item) => item.collectionId === collection.id))
+    .map((collection) => collection.slug);
+};
+
 export const getShopSitemapEntries = async (fallbackBase: string): Promise<string[]> => {
   try {
     const marketsResult = await getShopMarkets();
     if (!marketsResult.ok) return [];
     const markets = marketsResult.markets;
-    const lists = await Promise.all(markets.map((market) => marketProductIds(market.id)));
+    const [lists, collectionSlugs] = await Promise.all([
+      Promise.all(markets.map((market) => marketProductIds(market.id))),
+      marketCollectionSlugs(markets),
+    ]);
     const productIdsByMarket = Object.fromEntries(
       markets.map((market, index) => [market.id, lists[index] ?? []]),
     );
@@ -204,6 +229,7 @@ export const getShopSitemapEntries = async (fallbackBase: string): Promise<strin
       base: getSiteBase(fallbackBase),
       markets,
       productIdsByMarket,
+      collectionSlugs,
     });
   } catch (error) {
     logError("shop sitemap failed", errorLabel(error));

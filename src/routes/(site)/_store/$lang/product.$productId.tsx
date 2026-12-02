@@ -9,6 +9,7 @@ import {
   ShopLoadingVariant,
 } from "@/components/site/shop/shop-states";
 import { shopLinkClass } from "@/components/site/shop/shop-styles";
+import { UnavailableProduct } from "@/components/site/shop/unavailable-product";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { useShopMarkets } from "@/components/site/shop/use-shop-markets";
 import { logError } from "@/lib/shared/logger";
@@ -69,6 +70,7 @@ function ProductBody({ marketId, productId }: { marketId: string; productId: str
   if (query.isError)
     return <ShopError message={texts.errors.product} onRetry={() => query.refetch()} />;
   const { status, product, currency } = query.data;
+  if (status === CatalogStatus.ItemUnavailable) return <UnavailableProduct productId={productId} />;
   if (status !== CatalogStatus.Ok) return <ShopError message={texts.status[status]} />;
   if (!product || !currency) return <ShopError message={texts.errors.product} />;
   if (product.variants.length === 0) return <ShopEmpty />;
