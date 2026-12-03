@@ -82,6 +82,13 @@ export const createShopPurgeHandler =
         await rpc(ServiceRpc.ShopWaitlistPurge, { p_limit: CART_PURGE_LIMIT }),
       );
     } while (waitlistPurged >= CART_PURGE_LIMIT && now() < deadline);
+    let newsletterPurged: number;
+    do {
+      job.signal.throwIfAborted();
+      newsletterPurged = Number(
+        await rpc(ServiceRpc.NewsletterPurge, { p_limit: CART_PURGE_LIMIT }),
+      );
+    } while (newsletterPurged >= CART_PURGE_LIMIT && now() < deadline);
     let purged = CART_PURGE_LIMIT;
     while (purged === CART_PURGE_LIMIT && now() < deadline) {
       job.signal.throwIfAborted();

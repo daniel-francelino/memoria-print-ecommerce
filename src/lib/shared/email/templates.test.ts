@@ -109,3 +109,28 @@ describe("account security notice", () => {
     }
   });
 });
+
+describe("newsletter confirm", () => {
+  it("renders every locale with both links, plain text and no sales language", () => {
+    for (const locale of [...Object.values(EmailLocale), "es"]) {
+      const mail = renderEmail(locale, {
+        template: EmailTemplate.NewsletterConfirm,
+        confirmUrl: "https://shop.example/newsletter/confirm?token=abc",
+        unsubscribeUrl: "https://shop.example/newsletter/unsubscribe?token=def",
+      });
+      expect(mail.text).toContain("https://shop.example/newsletter/confirm?token=abc");
+      expect(mail.text).toContain("https://shop.example/newsletter/unsubscribe?token=def");
+      expect(`${mail.subject} ${mail.text}`).not.toMatch(/compre|promoção|exclusivo|buy|sale/i);
+      expect(Object.keys(mail).sort()).toEqual(["subject", "text"]);
+    }
+  });
+
+  it("falls back to English for Spanish, which has no e-mail locale", () => {
+    const input = {
+      template: EmailTemplate.NewsletterConfirm,
+      confirmUrl: "https://x.example/c",
+      unsubscribeUrl: "https://x.example/u",
+    } as const;
+    expect(renderEmail("es", input)).toEqual(renderEmail(EmailLocale.En, input));
+  });
+});

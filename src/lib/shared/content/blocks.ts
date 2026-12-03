@@ -300,6 +300,24 @@ export const COMPONENTS = [
     ],
   },
   {
+    type: "newsletter",
+    region: "page",
+    category: "convite",
+    schemaVersion: 1,
+    label: "Newsletter",
+    description:
+      "Formulário de inscrição com e-mail e consentimento. O texto de consentimento é fixo e versionado.",
+    appearance: BG_ALL,
+    fields: [
+      text("title", "Título", 80),
+      long("text", "Texto", 220, "Não prometa frequência nem tipo de conteúdo."),
+      text("buttonLabel", "Botão", 30),
+      long("successText", "Mensagem de sucesso", 160, "Igual para email novo ou já registado."),
+      long("errorText", "Mensagem de erro", 160),
+      long("tooManyText", "Mensagem de muitas tentativas", 160),
+    ],
+  },
+  {
     type: "steps",
     region: "page",
     category: "texto",

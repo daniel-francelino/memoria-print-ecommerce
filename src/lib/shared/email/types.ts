@@ -6,6 +6,9 @@ export const EmailTemplate = {
   AccountCode: "account_code",
   AccountSecurityNotice: "account_security_notice",
   WaitlistConfirmation: "waitlist_confirmation",
+  NewsletterConfirm: "newsletter_confirm",
+  SupportReceived: "support_received",
+  SupportReply: "support_reply",
   ShippingNotice: "shipping_notice",
   DeliveryNotice: "delivery_notice",
 } as const;

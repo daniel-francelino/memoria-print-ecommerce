@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AccountShell, AccountShellWidth } from "@/components/site/shop/account/account-shell";
 import { SettingsLanguageForm } from "@/components/site/shop/account/settings-language-form";
+import { SettingsNewsletter } from "@/components/site/shop/account/settings-newsletter";
 import { SettingsMoreLinks } from "@/components/site/shop/account/settings-more-links";
 import { SettingsSignInMethods } from "@/components/site/shop/account/settings-sign-in-methods";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
@@ -43,6 +44,7 @@ function SettingsPage() {
         notice={notice === SettingsNotice.GoogleLinked ? texts.linkedNotice : null}
       />
       <SettingsLanguageForm locale={session.locale} version={session.version} />
+      <SettingsNewsletter />
       <SettingsMoreLinks email={session.email} />
     </AccountShell>
   );

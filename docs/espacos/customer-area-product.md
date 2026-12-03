@@ -1,6 +1,6 @@
 # Customer area: product analysis
 
-> Status: product backlog (CAP-IDs, features, priorities stay valid). Auth decisions are superseded: the architecture is final and multi-credential (e-mail code, password, Google; see `customer-account-architecture.md`). Server side and most account UI implemented (sign-in/up, orders, order detail, settings: language, e-mail change, sign-in methods, sessions, erasure). Not built: support link (CAP-4), data request path and export (CAP-6, CAP-16), claim CTA. Date: 2026-12-03.
+> Status: product backlog (CAP-IDs, features, priorities stay valid). Auth decisions are superseded: the architecture is final and multi-credential (e-mail code, password, Google; see `customer-account-architecture.md`). Server side and most account UI implemented (sign-in/up, orders, order detail, settings: language, e-mail change, sign-in methods, sessions, erasure). Also built, uncommitted and with migrations not applied: support link (mailto), data-request block, claim CTA, favorites, wishlist to bag, reorder, saved addresses (no checkout prefill), data export. Custom-order list (link-only) and checkout prefill from saved addresses also built. Not built: invoices, marketing consent, in-account art approval, cancellation, request logging. Phases and status: `customer-area-roadmap.md`. Date: 2026-12-03.
 > Labels: **[code]** verified in repository files; **[hypothesis]** not verified, no user research exists; **[owner]** decision for the owner, recommendation given.
 > Related: `customer-account-analysis.md` (CA-1..CA-8, technical options), `customer-account-architecture.md` (final auth design; CA-IDs there are not reused here). This document uses CAP-IDs.
 
@@ -59,19 +59,19 @@ Effort: S, M, L (relative, for this team). Risk: where the feature can cause har
 | F1 | Sign in and sign out | Enables every account feature | M (per architecture) | High: identity and session | MVP (UI built) | CAP-1 |
 | F2 | Order history list | Repeat buyers and support find orders without a code | S-M | Medium: buyer data, wrong-owner access | MVP (UI built) | CAP-2 |
 | F3 | Order detail with status and tracking | Same view as `/track`; ends code flow for signed-in buyers | S (reuse view) | Medium | MVP (UI built) | CAP-3 |
-| F4 | Support contact (WhatsApp, support only) | Help without a sales channel | S | Low: personal data in chat | MVP (not built in account) | CAP-4 |
+| F4 | Support contact (WhatsApp, support only) | Help without a sales channel | S | Low: personal data in chat | MVP (built, mailto) | CAP-4 |
 | F5 | Language preference | Used for account screens and e-mails | S | Low | MVP (UI built, settings language form) | CAP-5 |
-| F6 | Data access and erasure request (documented path) | Legal need; trust | S (procedure) | High: personal data | MVP (not built; erasure UI covers part) | CAP-6 |
-| F7 | Reorder | Fast repeat purchase | S-M | Medium: cart lines, price and availability | Next | CAP-7 |
-| F8 | Favorites | Save prints for later | M | Low-medium | Next | CAP-8 |
-| F9 | Wishlist to bag | Bring favorites back to the bag | S (after F8) | Low: server validates cart | Next | CAP-9 |
-| F10 | Saved addresses | Faster checkout for repeat buyers | M | High: personal data; order copy must stay immutable | Next | CAP-10 |
+| F6 | Data access and erasure request (documented path) | Legal need; trust | S (procedure) | High: personal data | MVP (built: request block, erase, export; request logging deferred) | CAP-6 |
+| F7 | Reorder | Fast repeat purchase | S-M | Medium: cart lines, price and availability | Next (built, review clear, browser check pending) | CAP-7 |
+| F8 | Favorites | Save prints for later | M | Low-medium | Next (built, account-only) | CAP-8 |
+| F9 | Wishlist to bag | Bring favorites back to the bag | S (after F8) | Low: server validates cart | Next (built) | CAP-9 |
+| F10 | Saved addresses | Faster checkout for repeat buyers | M | High: personal data; order copy must stay immutable | Next (built; no checkout prefill, see P9) | CAP-10 |
 | F11 | Marketing consent in account | Newsletter preference | S-M (after newsletter) | High: consent law | Next | CAP-11 |
 | F12 | Invoices and receipts | Buyers and tax needs | M | High: tax and certified invoicing | Next (gated by accountant) | CAP-12 |
-| F13 | Custom-order follow-up (art approval, status) | Custom buyers need one place | M | Medium: approval integrity | Next (MVP only if custom orders launch with accounts) | CAP-13 |
+| F13 | Custom-order follow-up (art approval, status) | Custom buyers need one place | M | Medium: approval integrity | Next (list built, link-only; approval stays in `/o/$token`) | CAP-13 |
 | F14 | Customer cancellation before sent to Gelato | Buyer control (D16) | M | High: refund | Next (after Gelato send exists) | CAP-14 |
 | F15 | Self-service erasure | Right to erasure without e-mail | M | High | Built: server and UI (`settings.delete`) | CAP-15 |
-| F16 | Self-service data export | Right of access | S-M | Medium | Next | CAP-16 |
+| F16 | Self-service data export | Right of access | S-M | Medium | Next (built) | CAP-16 |
 | F17 | Customer-opened returns and refund requests | Buyer rights for prints | L | High: refund, legal windows | Later (staff-side first; D14, D35) | none |
 | F18 | Reviews | Social proof | L | Medium: moderation; no invented claims | Later (needs verified purchase) | none |
 | F19 | Discounts and loyalty | Retention | L | Medium: out of roadmap (D24) | Out | none |

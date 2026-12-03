@@ -123,6 +123,34 @@ export interface ShopTexts {
     disabledReason: string;
     policy: string;
   };
+  newsletter: {
+    working: string;
+    confirmedTitle: string;
+    confirmedLead: string;
+    unsubscribedTitle: string;
+    unsubscribedLead: string;
+    invalidTitle: string;
+    invalidLead: string;
+    resubscribe: string;
+    home: string;
+    confirmPageTitle: string;
+    unsubscribePageTitle: string;
+    confirmPromptTitle: string;
+    confirmPromptLead: string;
+    confirmButton: string;
+  };
+  newsletterAccount: {
+    heading: string;
+    loading: string;
+    loadFailed: string;
+    retry: string;
+    savedOn: string;
+    savedOff: string;
+    failed: string;
+    rateLimited: string;
+    unsubscribeNote: string;
+    policy: string;
+  };
   product: {
     title: string;
     description: string;
@@ -640,6 +668,38 @@ const pt: ShopTexts = {
     sending: "A enviar…",
     emailInvalid: "Confirme o e-mail: tem de ter o formato nome@exemplo.com.",
     disabledReason: "Marque a aceitação e preencha o e-mail para continuar.",
+    policy: "Política de privacidade",
+  },
+  newsletter: {
+    working: "A tratar do seu pedido…",
+    confirmedTitle: "Subscrição confirmada",
+    confirmedLead:
+      "O seu e-mail ficou na lista. Pode cancelar quando quiser, com um clique em qualquer mensagem.",
+    unsubscribedTitle: "E-mail removido",
+    unsubscribedLead: "O seu e-mail foi apagado da lista e não receberá mais mensagens.",
+    invalidTitle: "Este link já não vale",
+    invalidLead:
+      "O link pode ter expirado ou já ter sido usado. Pode pedir um novo na página inicial.",
+    resubscribe: "Ir para a página inicial",
+    home: "Voltar à loja",
+    confirmPageTitle: "Confirmar subscrição",
+    unsubscribePageTitle: "Cancelar subscrição",
+    confirmPromptTitle: "Confirmar a sua subscrição",
+    confirmPromptLead:
+      "Para receber novidades da Memoria Print por e-mail, confirme que este e-mail é seu.",
+    confirmButton: "Confirmar subscrição",
+  },
+  newsletterAccount: {
+    heading: "Novidades por e-mail",
+    loading: "A carregar a sua preferência…",
+    loadFailed: "Não foi possível carregar a sua preferência.",
+    retry: "Tentar novamente",
+    savedOn: "Receberá novidades por e-mail.",
+    savedOff: "Deixará de receber novidades por e-mail.",
+    failed: "Não foi possível guardar a alteração. Tente novamente.",
+    rateLimited: "Fez várias alterações seguidas. Aguarde um pouco e tente novamente.",
+    unsubscribeNote:
+      "Cada e-mail de novidades inclui o seu próprio link para cancelar a subscrição.",
     policy: "Política de privacidade",
   },
   product: {
@@ -1273,6 +1333,37 @@ const en: ShopTexts = {
     disabledReason: "Tick the consent box and fill in the email to continue.",
     policy: "Privacy policy",
   },
+  newsletter: {
+    working: "Handling your request…",
+    confirmedTitle: "Subscription confirmed",
+    confirmedLead:
+      "Your email is on the list. You can cancel any time with one click in any message.",
+    unsubscribedTitle: "Email removed",
+    unsubscribedLead: "Your email was deleted from the list and you will not get more messages.",
+    invalidTitle: "This link is no longer valid",
+    invalidLead:
+      "The link may have expired or been used already. You can ask for a new one on the home page.",
+    resubscribe: "Go to the home page",
+    home: "Back to the shop",
+    confirmPageTitle: "Confirm subscription",
+    unsubscribePageTitle: "Cancel subscription",
+    confirmPromptTitle: "Confirm your subscription",
+    confirmPromptLead:
+      "To get news from Memoria Print by email, confirm that this email address is yours.",
+    confirmButton: "Confirm subscription",
+  },
+  newsletterAccount: {
+    heading: "News by email",
+    loading: "Loading your preference…",
+    loadFailed: "We could not load your preference.",
+    retry: "Try again",
+    savedOn: "You will receive news by email.",
+    savedOff: "You will no longer receive news by email.",
+    failed: "We could not save the change. Please try again.",
+    rateLimited: "You made several changes in a row. Wait a moment and try again.",
+    unsubscribeNote: "Every news email includes its own link to unsubscribe.",
+    policy: "Privacy policy",
+  },
   product: {
     title: "Print | Memoria Print",
     description: "Choose the size and add this print to your bag.",
@@ -1901,6 +1992,37 @@ const es: ShopTexts = {
     sending: "Enviando…",
     emailInvalid: "Revisa el email: debe tener el formato nombre@ejemplo.com.",
     disabledReason: "Marca la aceptación y rellena el email para continuar.",
+    policy: "Política de privacidad",
+  },
+  newsletter: {
+    working: "Procesando tu solicitud…",
+    confirmedTitle: "Suscripción confirmada",
+    confirmedLead:
+      "Tu correo está en la lista. Puedes darte de baja cuando quieras, con un clic en cualquier mensaje.",
+    unsubscribedTitle: "Correo eliminado",
+    unsubscribedLead: "Tu correo se ha borrado de la lista y no recibirás más mensajes.",
+    invalidTitle: "Este enlace ya no es válido",
+    invalidLead:
+      "El enlace puede haber caducado o ya se ha usado. Puedes pedir uno nuevo en la página de inicio.",
+    resubscribe: "Ir a la página de inicio",
+    home: "Volver a la tienda",
+    confirmPageTitle: "Confirmar suscripción",
+    unsubscribePageTitle: "Cancelar suscripción",
+    confirmPromptTitle: "Confirma tu suscripción",
+    confirmPromptLead:
+      "Para recibir novedades de Memoria Print por correo, confirma que este correo es tuyo.",
+    confirmButton: "Confirmar suscripción",
+  },
+  newsletterAccount: {
+    heading: "Novedades por correo electrónico",
+    loading: "Cargando tu preferencia…",
+    loadFailed: "No pudimos cargar tu preferencia.",
+    retry: "Intentar de nuevo",
+    savedOn: "Recibirás novedades por correo electrónico.",
+    savedOff: "Dejarás de recibir novedades por correo electrónico.",
+    failed: "No pudimos guardar el cambio. Inténtalo de nuevo.",
+    rateLimited: "Hiciste varios cambios seguidos. Espera un momento e inténtalo de nuevo.",
+    unsubscribeNote: "Cada correo de novedades incluye su propio enlace para darte de baja.",
     policy: "Política de privacidad",
   },
   product: {

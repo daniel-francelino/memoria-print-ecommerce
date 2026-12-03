@@ -102,6 +102,7 @@ describe("shop purge handler", () => {
       ["shop_tracking_codes_purge", { p_limit: 1000 }],
       ["customer_auth_purge", { p_limit: 1000 }],
       ["shop_waitlist_purge", { p_limit: 1000 }],
+      ["newsletter_purge", { p_limit: 1000 }],
       ["shop_carts_purge_expired", { p_limit: 1000 }],
     ]);
   });

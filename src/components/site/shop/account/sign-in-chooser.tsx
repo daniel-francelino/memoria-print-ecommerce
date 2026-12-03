@@ -2,13 +2,17 @@ import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
 import { GoogleButton } from "@/components/site/shop/account/google-button";
+import { NewsletterConsentField } from "@/components/site/shop/account/newsletter-consent-field";
 import { requestCodeFor } from "@/components/site/shop/account/email-code-request";
 import { useAccountRun } from "@/components/site/shop/account/use-account-run";
 import { CheckoutField } from "@/components/site/shop/checkout-field";
 import { shopMutedLinkClass } from "@/components/site/shop/shop-styles";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { siteButtonClass } from "@/lib/site/button-class";
-import { writeFlowEmail } from "@/lib/site/shop/account/account-flow-storage";
+import {
+  writeFlowEmail,
+  writeNewsletterChoice,
+} from "@/lib/site/shop/account/account-flow-storage";
 import { AccountCodeFlow, searchWithReturnTo } from "@/lib/site/shop/account/account-auth-flow";
 import { cn } from "@/lib/shared/utils";
 
@@ -31,6 +35,7 @@ export function SignInChooser({
   const navigate = useNavigate();
   const { busy, error, run } = useAccountRun();
   const [email, setEmail] = useState("");
+  const [newsletter, setNewsletter] = useState(false);
   const isSignUp = mode === SignInChooserMode.SignUp;
 
   const submit = (event: FormEvent) => {
@@ -39,6 +44,7 @@ export function SignInChooser({
       const sent = await requestCodeFor(email, AccountCodeFlow.Login, language);
       if (!sent) return texts.state.body.generic;
       writeFlowEmail(email);
+      writeNewsletterChoice(email, isSignUp && newsletter);
       await navigate({
         to: "/account/sign-in/code",
         search: { purpose: AccountCodeFlow.Login, ...searchWithReturnTo(returnTo) },
@@ -67,6 +73,9 @@ export function SignInChooser({
           required
         />
         <p className="text-sm text-tinta-suave">{isSignUp ? texts.terms : texts.emailHint}</p>
+        {isSignUp ? (
+          <NewsletterConsentField checked={newsletter} onCheckedChange={setNewsletter} />
+        ) : null}
         <button type="submit" disabled={busy} className={cn(siteButtonClass("md"), "w-full")}>
           {busy ? texts.busy : texts.method.code}
         </button>

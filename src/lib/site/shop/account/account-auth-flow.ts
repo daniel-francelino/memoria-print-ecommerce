@@ -11,6 +11,7 @@ export const GOOGLE_SIGN_IN_INTENT = "signin";
 export const OAUTH_ERROR_PARAM = "oauth";
 export const FLOW_EMAIL_STORAGE_KEY = "memoria-account-flow-email";
 export const STEP_UP_REQUESTED_STORAGE_KEY = "memoria-account-step-up-requested-at";
+export const NEWSLETTER_CHOICE_STORAGE_KEY = "memoria-account-newsletter-choice";
 const MS_PER_SECOND = 1000;
 
 export const shouldRequestStepUp = (lastRequestedAt: number | null, now: number): boolean =>

@@ -152,7 +152,7 @@ export function CheckoutForm({
   const attempt = useRef({ key: "", id: "" });
   const candidates = prefillCandidates(savedAddresses, country);
 
-  const pickAddress = (id: string) => {
+  const selectAddress = (id: string) => {
     const result = pickAddress(values, candidates, id);
     setPickedAddress(result.picked);
     if (result.picked) {
@@ -242,7 +242,7 @@ export function CheckoutForm({
               id={SAVED_ADDRESS_ID}
               className={shopControlClass}
               value={pickedAddress}
-              onChange={(event) => pickAddress(event.target.value)}
+              onChange={(event) => selectAddress(event.target.value)}
             >
               <option value="">{allTexts.checkoutAddresses.manual}</option>
               {candidates.map((address) => (

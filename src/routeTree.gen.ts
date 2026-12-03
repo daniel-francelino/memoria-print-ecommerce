@@ -36,6 +36,8 @@ import { Route as siteStoreAccountAuthRouteRouteImport } from './routes/(site)/_
 import { Route as siteStoreAccountForgotPasswordRouteImport } from './routes/(site)/_store/account/forgot-password'
 import { Route as siteStoreAccountLinkRouteImport } from './routes/(site)/_store/account/link'
 import { Route as siteStoreAccountSignUpRouteImport } from './routes/(site)/_store/account/sign-up'
+import { Route as siteStoreNewsletterConfirmRouteImport } from './routes/(site)/_store/newsletter.confirm'
+import { Route as siteStoreNewsletterUnsubscribeRouteImport } from './routes/(site)/_store/newsletter.unsubscribe'
 import { Route as siteAccountGoogleCallbackRouteImport } from './routes/(site)/account/google/callback'
 import { Route as AdminApperpIndexRouteImport } from './routes/admin/_app/(erp)/index'
 import { Route as AdminApperpCalendarRouteImport } from './routes/admin/_app/(erp)/calendar'
@@ -59,6 +61,7 @@ import { Route as AdminAppcmsSiteIndexRouteImport } from './routes/admin/_app/(c
 import { Route as AdminAppcmsSiteFairsRouteImport } from './routes/admin/_app/(cms)/site/fairs'
 import { Route as AdminAppcmsSiteLibraryRouteImport } from './routes/admin/_app/(cms)/site/library'
 import { Route as AdminAppcmsSiteMediaRouteImport } from './routes/admin/_app/(cms)/site/media'
+import { Route as AdminAppcmsSiteNewsletterRouteImport } from './routes/admin/_app/(cms)/site/newsletter'
 import { Route as AdminAppcmsSitePublicationsRouteImport } from './routes/admin/_app/(cms)/site/publications'
 import { Route as AdminAppcmsSiteRedirectsRouteImport } from './routes/admin/_app/(cms)/site/redirects'
 import { Route as AdminAppcmsSiteRequestsRouteImport } from './routes/admin/_app/(cms)/site/requests'
@@ -274,6 +277,18 @@ const siteStoreAccountSignUpRoute = siteStoreAccountSignUpRouteImport.update({
   path: '/account/sign-up',
   getParentRoute: () => siteStoreRouteRoute,
 } as any)
+const siteStoreNewsletterConfirmRoute =
+  siteStoreNewsletterConfirmRouteImport.update({
+    id: '/newsletter/confirm',
+    path: '/newsletter/confirm',
+    getParentRoute: () => siteStoreRouteRoute,
+  } as any)
+const siteStoreNewsletterUnsubscribeRoute =
+  siteStoreNewsletterUnsubscribeRouteImport.update({
+    id: '/newsletter/unsubscribe',
+    path: '/newsletter/unsubscribe',
+    getParentRoute: () => siteStoreRouteRoute,
+  } as any)
 const siteAccountGoogleCallbackRoute =
   siteAccountGoogleCallbackRouteImport.update({
     id: '/(site)/account/google/callback',
@@ -401,6 +416,12 @@ const AdminAppcmsSiteMediaRoute = AdminAppcmsSiteMediaRouteImport.update({
   path: '/site/media',
   getParentRoute: () => AdminAppRoute,
 } as any)
+const AdminAppcmsSiteNewsletterRoute =
+  AdminAppcmsSiteNewsletterRouteImport.update({
+    id: '/(cms)/site/newsletter',
+    path: '/site/newsletter',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
 const AdminAppcmsSitePublicationsRoute =
   AdminAppcmsSitePublicationsRouteImport.update({
     id: '/(cms)/site/publications',
@@ -857,6 +878,8 @@ export interface FileRoutesByFullPath {
   '/account/forgot-password': typeof siteStoreAccountForgotPasswordRoute
   '/account/link': typeof siteStoreAccountLinkRoute
   '/account/sign-up': typeof siteStoreAccountSignUpRoute
+  '/newsletter/confirm': typeof siteStoreNewsletterConfirmRoute
+  '/newsletter/unsubscribe': typeof siteStoreNewsletterUnsubscribeRoute
   '/account/google/callback': typeof siteAccountGoogleCallbackRoute
   '/admin/calendar': typeof AdminApperpCalendarRoute
   '/admin/design': typeof AdminAppsharedDesignRoute
@@ -876,6 +899,7 @@ export interface FileRoutesByFullPath {
   '/admin/site/fairs': typeof AdminAppcmsSiteFairsRoute
   '/admin/site/library': typeof AdminAppcmsSiteLibraryRoute
   '/admin/site/media': typeof AdminAppcmsSiteMediaRoute
+  '/admin/site/newsletter': typeof AdminAppcmsSiteNewsletterRoute
   '/admin/site/publications': typeof AdminAppcmsSitePublicationsRoute
   '/admin/site/redirects': typeof AdminAppcmsSiteRedirectsRoute
   '/admin/site/requests': typeof AdminAppcmsSiteRequestsRoute
@@ -982,6 +1006,8 @@ export interface FileRoutesByTo {
   '/account/forgot-password': typeof siteStoreAccountForgotPasswordRoute
   '/account/link': typeof siteStoreAccountLinkRoute
   '/account/sign-up': typeof siteStoreAccountSignUpRoute
+  '/newsletter/confirm': typeof siteStoreNewsletterConfirmRoute
+  '/newsletter/unsubscribe': typeof siteStoreNewsletterUnsubscribeRoute
   '/account/google/callback': typeof siteAccountGoogleCallbackRoute
   '/admin/calendar': typeof AdminApperpCalendarRoute
   '/admin/design': typeof AdminAppsharedDesignRoute
@@ -1001,6 +1027,7 @@ export interface FileRoutesByTo {
   '/admin/site/fairs': typeof AdminAppcmsSiteFairsRoute
   '/admin/site/library': typeof AdminAppcmsSiteLibraryRoute
   '/admin/site/media': typeof AdminAppcmsSiteMediaRoute
+  '/admin/site/newsletter': typeof AdminAppcmsSiteNewsletterRoute
   '/admin/site/publications': typeof AdminAppcmsSitePublicationsRoute
   '/admin/site/redirects': typeof AdminAppcmsSiteRedirectsRoute
   '/admin/site/requests': typeof AdminAppcmsSiteRequestsRoute
@@ -1111,6 +1138,8 @@ export interface FileRoutesById {
   '/(site)/_store/account/forgot-password': typeof siteStoreAccountForgotPasswordRoute
   '/(site)/_store/account/link': typeof siteStoreAccountLinkRoute
   '/(site)/_store/account/sign-up': typeof siteStoreAccountSignUpRoute
+  '/(site)/_store/newsletter/confirm': typeof siteStoreNewsletterConfirmRoute
+  '/(site)/_store/newsletter/unsubscribe': typeof siteStoreNewsletterUnsubscribeRoute
   '/(site)/account/google/callback': typeof siteAccountGoogleCallbackRoute
   '/admin/_app/(erp)/calendar': typeof AdminApperpCalendarRoute
   '/admin/_app/(shared)/design': typeof AdminAppsharedDesignRoute
@@ -1130,6 +1159,7 @@ export interface FileRoutesById {
   '/admin/_app/(cms)/site/fairs': typeof AdminAppcmsSiteFairsRoute
   '/admin/_app/(cms)/site/library': typeof AdminAppcmsSiteLibraryRoute
   '/admin/_app/(cms)/site/media': typeof AdminAppcmsSiteMediaRoute
+  '/admin/_app/(cms)/site/newsletter': typeof AdminAppcmsSiteNewsletterRoute
   '/admin/_app/(cms)/site/publications': typeof AdminAppcmsSitePublicationsRoute
   '/admin/_app/(cms)/site/redirects': typeof AdminAppcmsSiteRedirectsRoute
   '/admin/_app/(cms)/site/requests': typeof AdminAppcmsSiteRequestsRoute
@@ -1240,6 +1270,8 @@ export interface FileRouteTypes {
     | '/account/forgot-password'
     | '/account/link'
     | '/account/sign-up'
+    | '/newsletter/confirm'
+    | '/newsletter/unsubscribe'
     | '/account/google/callback'
     | '/admin/calendar'
     | '/admin/design'
@@ -1259,6 +1291,7 @@ export interface FileRouteTypes {
     | '/admin/site/fairs'
     | '/admin/site/library'
     | '/admin/site/media'
+    | '/admin/site/newsletter'
     | '/admin/site/publications'
     | '/admin/site/redirects'
     | '/admin/site/requests'
@@ -1365,6 +1398,8 @@ export interface FileRouteTypes {
     | '/account/forgot-password'
     | '/account/link'
     | '/account/sign-up'
+    | '/newsletter/confirm'
+    | '/newsletter/unsubscribe'
     | '/account/google/callback'
     | '/admin/calendar'
     | '/admin/design'
@@ -1384,6 +1419,7 @@ export interface FileRouteTypes {
     | '/admin/site/fairs'
     | '/admin/site/library'
     | '/admin/site/media'
+    | '/admin/site/newsletter'
     | '/admin/site/publications'
     | '/admin/site/redirects'
     | '/admin/site/requests'
@@ -1493,6 +1529,8 @@ export interface FileRouteTypes {
     | '/(site)/_store/account/forgot-password'
     | '/(site)/_store/account/link'
     | '/(site)/_store/account/sign-up'
+    | '/(site)/_store/newsletter/confirm'
+    | '/(site)/_store/newsletter/unsubscribe'
     | '/(site)/account/google/callback'
     | '/admin/_app/(erp)/calendar'
     | '/admin/_app/(shared)/design'
@@ -1512,6 +1550,7 @@ export interface FileRouteTypes {
     | '/admin/_app/(cms)/site/fairs'
     | '/admin/_app/(cms)/site/library'
     | '/admin/_app/(cms)/site/media'
+    | '/admin/_app/(cms)/site/newsletter'
     | '/admin/_app/(cms)/site/publications'
     | '/admin/_app/(cms)/site/redirects'
     | '/admin/_app/(cms)/site/requests'
@@ -1808,6 +1847,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof siteStoreAccountSignUpRouteImport
       parentRoute: typeof siteStoreRouteRoute
     }
+    '/(site)/_store/newsletter/confirm': {
+      id: '/(site)/_store/newsletter/confirm'
+      path: '/newsletter/confirm'
+      fullPath: '/newsletter/confirm'
+      preLoaderRoute: typeof siteStoreNewsletterConfirmRouteImport
+      parentRoute: typeof siteStoreRouteRoute
+    }
+    '/(site)/_store/newsletter/unsubscribe': {
+      id: '/(site)/_store/newsletter/unsubscribe'
+      path: '/newsletter/unsubscribe'
+      fullPath: '/newsletter/unsubscribe'
+      preLoaderRoute: typeof siteStoreNewsletterUnsubscribeRouteImport
+      parentRoute: typeof siteStoreRouteRoute
+    }
     '/(site)/account/google/callback': {
       id: '/(site)/account/google/callback'
       path: '/account/google/callback'
@@ -1967,6 +2020,13 @@ declare module '@tanstack/react-router' {
       path: '/site/media'
       fullPath: '/admin/site/media'
       preLoaderRoute: typeof AdminAppcmsSiteMediaRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(cms)/site/newsletter': {
+      id: '/admin/_app/(cms)/site/newsletter'
+      path: '/site/newsletter'
+      fullPath: '/admin/site/newsletter'
+      preLoaderRoute: typeof AdminAppcmsSiteNewsletterRouteImport
       parentRoute: typeof AdminAppRoute
     }
     '/admin/_app/(cms)/site/publications': {
@@ -2549,6 +2609,8 @@ interface siteStoreRouteRouteChildren {
   siteStoreAccountForgotPasswordRoute: typeof siteStoreAccountForgotPasswordRoute
   siteStoreAccountLinkRoute: typeof siteStoreAccountLinkRoute
   siteStoreAccountSignUpRoute: typeof siteStoreAccountSignUpRoute
+  siteStoreNewsletterConfirmRoute: typeof siteStoreNewsletterConfirmRoute
+  siteStoreNewsletterUnsubscribeRoute: typeof siteStoreNewsletterUnsubscribeRoute
   siteStoreLangCollectionSlugRoute: typeof siteStoreLangCollectionSlugRoute
   siteStoreLangProductProductIdRoute: typeof siteStoreLangProductProductIdRoute
   siteStoreAccountSignInCodeRoute: typeof siteStoreAccountSignInCodeRoute
@@ -2566,6 +2628,8 @@ const siteStoreRouteRouteChildren: siteStoreRouteRouteChildren = {
   siteStoreAccountForgotPasswordRoute: siteStoreAccountForgotPasswordRoute,
   siteStoreAccountLinkRoute: siteStoreAccountLinkRoute,
   siteStoreAccountSignUpRoute: siteStoreAccountSignUpRoute,
+  siteStoreNewsletterConfirmRoute: siteStoreNewsletterConfirmRoute,
+  siteStoreNewsletterUnsubscribeRoute: siteStoreNewsletterUnsubscribeRoute,
   siteStoreLangCollectionSlugRoute: siteStoreLangCollectionSlugRoute,
   siteStoreLangProductProductIdRoute: siteStoreLangProductProductIdRoute,
   siteStoreAccountSignInCodeRoute: siteStoreAccountSignInCodeRoute,
@@ -2590,6 +2654,7 @@ interface AdminAppRouteChildren {
   AdminAppcmsSiteFairsRoute: typeof AdminAppcmsSiteFairsRoute
   AdminAppcmsSiteLibraryRoute: typeof AdminAppcmsSiteLibraryRoute
   AdminAppcmsSiteMediaRoute: typeof AdminAppcmsSiteMediaRoute
+  AdminAppcmsSiteNewsletterRoute: typeof AdminAppcmsSiteNewsletterRoute
   AdminAppcmsSitePublicationsRoute: typeof AdminAppcmsSitePublicationsRoute
   AdminAppcmsSiteRedirectsRoute: typeof AdminAppcmsSiteRedirectsRoute
   AdminAppcmsSiteRequestsRoute: typeof AdminAppcmsSiteRequestsRoute
@@ -2676,6 +2741,7 @@ const AdminAppRouteChildren: AdminAppRouteChildren = {
   AdminAppcmsSiteFairsRoute: AdminAppcmsSiteFairsRoute,
   AdminAppcmsSiteLibraryRoute: AdminAppcmsSiteLibraryRoute,
   AdminAppcmsSiteMediaRoute: AdminAppcmsSiteMediaRoute,
+  AdminAppcmsSiteNewsletterRoute: AdminAppcmsSiteNewsletterRoute,
   AdminAppcmsSitePublicationsRoute: AdminAppcmsSitePublicationsRoute,
   AdminAppcmsSiteRedirectsRoute: AdminAppcmsSiteRedirectsRoute,
   AdminAppcmsSiteRequestsRoute: AdminAppcmsSiteRequestsRoute,

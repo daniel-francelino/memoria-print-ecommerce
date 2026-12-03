@@ -14,6 +14,7 @@ import {
   Mail,
   MessageCircle,
   Minus,
+  Newspaper,
   PanelBottom,
   PanelTop,
   PenLine,
@@ -32,6 +33,7 @@ import { COMPONENT_CATEGORIES, type ComponentCategory } from "@/lib/shared/conte
 const ICONS: Record<string, LucideIcon> = {
   hero: Sparkles,
   benefits: Truck,
+  newsletter: Newspaper,
   steps: ListOrdered,
   manifesto: Quote,
   paths: Route,

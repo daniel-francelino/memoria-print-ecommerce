@@ -5,6 +5,7 @@ import { FinalCtaSection } from "@/components/site/home/final-cta-section";
 import { HeroSection } from "@/components/site/home/hero-section";
 import { ManifestoSection } from "@/components/site/home/manifesto-section";
 import { MarketsSection } from "@/components/site/home/markets-section";
+import { NewsletterSection, type NewsletterTexts } from "@/components/site/home/newsletter-section";
 import { PathsSection } from "@/components/site/home/paths-section";
 import { QuoteSection } from "@/components/site/home/quote-section";
 import { StepsSection, type StepItem } from "@/components/site/home/steps-section";
@@ -91,6 +92,8 @@ function Component({ block }: { block: RenderBlock }) {
       return (
         <BenefitsStrip items={Array.isArray(t["items"]) ? (t["items"] as BenefitItem[]) : []} />
       );
+    case "newsletter":
+      return <NewsletterSection t={t as unknown as NewsletterTexts} />;
     case "steps":
       return (
         <StepsSection

@@ -13,6 +13,7 @@ type Copy = {
   accountCode: (code: string, minutes: number, purpose?: EmailAccountCodePurpose) => RenderedEmail;
   accountSecurityNotice: (event: EmailSecurityEvent) => RenderedEmail;
   waitlistConfirmation: (confirmUrl: string, forgetUrl: string) => RenderedEmail;
+  newsletterConfirm: (confirmUrl: string, unsubscribeUrl: string) => RenderedEmail;
   shippingNotice: (
     orderNumber: string,
     trackingUrl: string | null,
@@ -86,6 +87,14 @@ const COPY: Record<EmailLocale, Copy> = {
       text: lines(
         `Para entrar na lista de espera, confirme aqui: ${confirmUrl}`,
         `Quer sair? Apague os seus dados aqui: ${forgetUrl}`,
+      ),
+    }),
+    newsletterConfirm: (confirmUrl, unsubscribeUrl) => ({
+      subject: "Confirme a sua subscrição",
+      text: lines(
+        `Para receber novidades da Memoria Print por e-mail, confirme a sua subscrição aqui: ${confirmUrl}`,
+        "Se não foi você, ignore esta mensagem: sem confirmação, o seu e-mail não fica na lista e será apagado.",
+        `Não quer receber? Apague o seu e-mail aqui: ${unsubscribeUrl}`,
       ),
     }),
     shippingNotice: (orderNumber, trackingUrl, trackingCode) => ({
@@ -168,6 +177,14 @@ const COPY: Record<EmailLocale, Copy> = {
         `Quer sair? Apague seus dados aqui: ${forgetUrl}`,
       ),
     }),
+    newsletterConfirm: (confirmUrl, unsubscribeUrl) => ({
+      subject: "Confirme a sua inscrição",
+      text: lines(
+        `Para receber novidades da Memoria Print por e-mail, confirme a sua inscrição aqui: ${confirmUrl}`,
+        "Se não foi você, ignore esta mensagem: sem confirmação, seu e-mail não fica na lista e será apagado.",
+        `Não quer receber? Apague seu e-mail aqui: ${unsubscribeUrl}`,
+      ),
+    }),
     shippingNotice: (orderNumber, trackingUrl, trackingCode) => ({
       subject: `Seu pedido ${orderNumber} seguiu viagem`,
       text: lines(
@@ -247,6 +264,14 @@ const COPY: Record<EmailLocale, Copy> = {
         `Want out? Delete your data here: ${forgetUrl}`,
       ),
     }),
+    newsletterConfirm: (confirmUrl, unsubscribeUrl) => ({
+      subject: "Confirm your subscription",
+      text: lines(
+        `To receive news from Memoria Print by email, confirm your subscription here: ${confirmUrl}`,
+        "If this was not you, ignore this message: without confirmation your email is not added to the list and will be deleted.",
+        `Do not want it? Delete your email here: ${unsubscribeUrl}`,
+      ),
+    }),
     shippingNotice: (orderNumber, trackingUrl, trackingCode) => ({
       subject: `Your order ${orderNumber} has shipped`,
       text: lines(
@@ -269,6 +294,8 @@ const PORTUGUESE = "pt";
 
 export const WAITLIST_CONFIRM_PATH = "/shop/waitlist/confirm";
 export const WAITLIST_FORGET_PATH = "/shop/waitlist/forget";
+export const NEWSLETTER_CONFIRM_PATH = "/newsletter/confirm";
+export const NEWSLETTER_UNSUBSCRIBE_PATH = "/newsletter/unsubscribe";
 
 export const resolveEmailLocale = (locale: string): EmailLocale =>
   locale === PORTUGUESE
@@ -307,6 +334,11 @@ export type TemplateInput =
       forgetUrl: string;
     }
   | {
+      template: typeof EmailTemplate.NewsletterConfirm;
+      confirmUrl: string;
+      unsubscribeUrl: string;
+    }
+  | {
       template: typeof EmailTemplate.ShippingNotice;
       orderNumber: string;
       trackingUrl: string | null;
@@ -334,6 +366,8 @@ export const renderEmail = (rawLocale: string, input: TemplateInput): RenderedEm
       return copy.accountSecurityNotice(input.event);
     case EmailTemplate.WaitlistConfirmation:
       return copy.waitlistConfirmation(input.confirmUrl, input.forgetUrl);
+    case EmailTemplate.NewsletterConfirm:
+      return copy.newsletterConfirm(input.confirmUrl, input.unsubscribeUrl);
     case EmailTemplate.ShippingNotice:
       return copy.shippingNotice(input.orderNumber, input.trackingUrl, input.trackingCode ?? null);
     case EmailTemplate.DeliveryNotice:

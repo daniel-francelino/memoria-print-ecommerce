@@ -122,6 +122,15 @@ export const Action = {
     Menus: "site.menus",
     Layouts: "site.layouts",
   },
+  Newsletter: {
+    View: "newsletter.view",
+    Export: "newsletter.export",
+  },
+  Support: {
+    View: "support.view",
+    Reply: "support.reply",
+    Close: "support.close",
+  },
   Markets: {
     View: "markets.view",
     Configure: "markets.configure",
@@ -189,6 +198,8 @@ export const moduleLabels: Record<string, string> = {
   shop: "Loja",
   pod: "Impressão sob demanda",
   returns: "Devoluções",
+  newsletter: "Newsletter",
+  support: "Suporte",
   users: "Usuários",
   admin: "Administração",
 };

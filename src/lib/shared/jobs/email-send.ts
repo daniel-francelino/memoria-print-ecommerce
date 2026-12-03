@@ -1,10 +1,16 @@
 import { z } from "zod";
 import {
   renderEmail,
+  NEWSLETTER_CONFIRM_PATH,
+  NEWSLETTER_UNSUBSCRIBE_PATH,
   WAITLIST_CONFIRM_PATH,
   WAITLIST_FORGET_PATH,
   type TemplateInput,
 } from "@/lib/shared/email/templates";
+import {
+  buildNewsletterUnsubscribeToken,
+  newsletterUnsubscribeSecretOf,
+} from "@/lib/shared/email/newsletter-unsubscribe-token";
 import {
   EMAIL_JOB_KIND,
   EMAIL_MAX_ATTEMPTS,
@@ -24,6 +30,8 @@ import { ServiceRpc } from "@/lib/shared/supabase/service.server";
 
 export const SITE_URL_ENV = "SITE_URL";
 export const SITE_URL_MISSING = "site_url_missing";
+export const UNSUBSCRIBE_SECRET_ENV = "IP_HASH_SECRET";
+export const UNSUBSCRIBE_SECRET_MISSING = "unsubscribe_secret_missing";
 
 const recipient = {
   to: z.string().max(254).email(),
@@ -71,6 +79,12 @@ export const emailPayloadSchema = z.discriminatedUnion("template", [
     token: z.string().regex(/^[A-Za-z0-9_-]{16,128}$/),
   }),
   z.object({
+    template: z.literal(EmailTemplate.NewsletterConfirm),
+    ...recipient,
+    token: z.string().regex(/^[A-Za-z0-9_-]{16,128}$/),
+    subscriberId: z.string().uuid(),
+  }),
+  z.object({
     template: z.literal(EmailTemplate.ShippingNotice),
     ...recipient,
     orderNumber,
@@ -102,7 +116,19 @@ const siteUrlOf = (readEnv: EmailHandlerDeps["readEnv"]) => {
   return raw;
 };
 
-const inputOf = (payload: EmailPayload, readEnv: EmailHandlerDeps["readEnv"]): TemplateInput => {
+const unsubscribeSecretOf = (readEnv: EmailHandlerDeps["readEnv"]) => {
+  const secret = newsletterUnsubscribeSecretOf(
+    readEnv(UNSUBSCRIBE_SECRET_ENV),
+    import.meta.env.PROD,
+  );
+  if (!secret) throw new Error(UNSUBSCRIBE_SECRET_MISSING);
+  return secret;
+};
+
+const inputOf = async (
+  payload: EmailPayload,
+  readEnv: EmailHandlerDeps["readEnv"],
+): Promise<TemplateInput> => {
   switch (payload.template) {
     case EmailTemplate.OrderConfirmation:
       return payload;
@@ -117,6 +143,18 @@ const inputOf = (payload: EmailPayload, readEnv: EmailHandlerDeps["readEnv"]): T
         template: payload.template,
         confirmUrl: `${base}${WAITLIST_CONFIRM_PATH}?token=${token}`,
         forgetUrl: `${base}${WAITLIST_FORGET_PATH}?token=${token}`,
+      };
+    }
+    case EmailTemplate.NewsletterConfirm: {
+      const base = siteUrlOf(readEnv);
+      const unsubscribeToken = await buildNewsletterUnsubscribeToken(
+        unsubscribeSecretOf(readEnv),
+        payload.subscriberId,
+      );
+      return {
+        template: payload.template,
+        confirmUrl: `${base}${NEWSLETTER_CONFIRM_PATH}?token=${encodeURIComponent(payload.token)}`,
+        unsubscribeUrl: `${base}${NEWSLETTER_UNSUBSCRIBE_PATH}?token=${encodeURIComponent(unsubscribeToken)}`,
       };
     }
     case EmailTemplate.AccountSecurityNotice:
@@ -179,7 +217,7 @@ export const createEmailSendHandler =
     try {
       payload = emailPayloadSchema.parse(job.payload);
       if (await isSendable(payload, rpc, now())) {
-        const rendered = renderEmail(payload.locale, inputOf(payload, readEnv));
+        const rendered = renderEmail(payload.locale, await inputOf(payload, readEnv));
         await sender.send({ to: payload.to, idempotencyKey: job.id, ...rendered }, job.signal);
       }
       await scrub(rpc, job);

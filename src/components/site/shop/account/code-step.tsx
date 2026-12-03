@@ -20,8 +20,10 @@ import {
 import {
   clearAccountFlowStorage,
   clearFlowEmail,
+  clearNewsletterChoice,
   clearStepUpRequestedAt,
   readFlowEmail,
+  readNewsletterChoice,
   readStepUpRequestedAt,
   writeFlowEmail,
   writeStepUpRequestedAt,
@@ -30,6 +32,8 @@ import {
   ACCOUNT_CODE_DEFAULT_TTL_MINUTES,
   ACCOUNT_GENERIC_MESSAGE,
 } from "@/lib/site/shop/account/account-types";
+import { applySignUpNewsletterChoice } from "@/lib/site/shop/account/account-newsletter-choice";
+import { setAccountNewsletter } from "@/lib/site/newsletter/newsletter.functions";
 import {
   requestStepUp,
   verifyAccountCode,
@@ -126,6 +130,13 @@ export function CodeStep({
   const confirmLogin = async (address: string): Promise<string | null> => {
     const outcome = await verifyAccountCode({ data: { email: address, code, purpose } });
     if (!outcome.ok) return outcome.message;
+    if (purpose === AccountCodeFlow.Login) {
+      await applySignUpNewsletterChoice({
+        readChoice: () => readNewsletterChoice(address),
+        clearChoice: clearNewsletterChoice,
+        setNewsletter: (on) => setAccountNewsletter({ data: { on } }),
+      });
+    }
     clearAccountFlowStorage();
     await finishSignIn(destinationAfterVerify(purpose, outcome.next, returnTo));
     return null;

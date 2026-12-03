@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { createEmailSendHandler } from "@/lib/shared/jobs/email-send";
 import { createFakeEmailSender, createNotConfiguredEmailSender } from "@/lib/shared/email/sender";
+import { buildNewsletterUnsubscribeToken } from "@/lib/shared/email/newsletter-unsubscribe-token";
 import { renderEmail, resolveEmailLocale } from "@/lib/shared/email/templates";
 import {
   EMAIL_MAX_ATTEMPTS,
@@ -14,7 +15,10 @@ import { ServiceRpc } from "@/lib/shared/supabase/service.server";
 const NOW = Date.parse("2027-01-01T12:00:00Z");
 const CODE_ID = "11111111-1111-4111-8111-111111111111";
 const TOKEN = "abcdefghijklmnopqrstuvwx";
-const env: Record<string, string> = { SITE_URL: "https://shop.example/" };
+const env: Record<string, string> = {
+  SITE_URL: "https://shop.example/",
+  IP_HASH_SECRET: "test-secret",
+};
 
 const TOKEN_CLAIM = "claim-1";
 
@@ -150,6 +154,29 @@ describe("email.send handler", () => {
     expect(sender.sent[0]?.text).toContain(
       `https://shop.example/shop/waitlist/forget?token=${TOKEN}`,
     );
+  });
+
+  it("builds the newsletter confirm and unsubscribe links from SITE_URL", async () => {
+    const { sender, rpc, handler } = build();
+    const subscriberId = "22222222-2222-4222-8222-222222222222";
+    const unsubscribeToken = await buildNewsletterUnsubscribeToken("test-secret", subscriberId);
+    await handler(
+      job({
+        template: EmailTemplate.NewsletterConfirm,
+        to: "a@b.co",
+        locale: "es",
+        token: TOKEN,
+        subscriberId,
+      }),
+      rpc,
+    );
+    expect(sender.sent[0]?.text).toContain(
+      `https://shop.example/newsletter/confirm?token=${TOKEN}`,
+    );
+    expect(sender.sent[0]?.text).toContain(
+      `https://shop.example/newsletter/unsubscribe?token=${unsubscribeToken}`,
+    );
+    expect(rpc).toHaveBeenCalledWith(ServiceRpc.JobsScrubPayload, expect.anything());
   });
 
   it("fails closed without SITE_URL and keeps the payload until the last attempt", async () => {
