@@ -27,7 +27,7 @@ import {
   callerOf,
   finishRotation,
   refused,
-} from "@/lib/site/shop/account/account.functions";
+} from "@/lib/site/shop/account/account-server.server";
 
 const emptyInput = revokeOtherSessionsSchema;
 

@@ -10,7 +10,7 @@ import {
   runEraseAccount,
   type EraseDeps,
 } from "@/lib/site/shop/account/account-erase";
-import { buildDeps, callerOf, secretOf } from "@/lib/site/shop/account/account.functions";
+import { buildDeps, callerOf, secretOf } from "@/lib/site/shop/account/account-server.server";
 import { ACCOUNT_SECRET_MIN_LENGTH } from "@/lib/site/shop/account/account";
 import {
   ACCOUNT_GENERIC_MESSAGE,

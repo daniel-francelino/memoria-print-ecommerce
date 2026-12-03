@@ -70,7 +70,7 @@ export function SignInChooser({
         <button type="submit" disabled={busy} className={cn(siteButtonClass("md"), "w-full")}>
           {busy ? texts.busy : texts.method.code}
         </button>
-        <AccountMessage message={error} kind={AccountMessageKind.Error} />
+        {error ? <AccountMessage message={error} kind={AccountMessageKind.Error} /> : null}
       </form>
       {googleAvailable ? (
         <div className="flex flex-col gap-4">
