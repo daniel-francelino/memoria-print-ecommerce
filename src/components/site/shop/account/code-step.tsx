@@ -60,7 +60,8 @@ export function CodeStep({
   const focusTimer = useRef<number | undefined>(undefined);
   const [draft, setDraft] = useState("");
   const [code, setCode] = useState("");
-  const [notice, setNotice] = useState<string | null>(null);
+  const sentText = stepUpEmail ? texts.stepUpSent(maskEmail(stepUpEmail)) : texts.sent;
+  const [notice, setNotice] = useState<string | null>(stepUpEmail ? sentText : null);
   const [cooldown, setCooldown] = useState(RESEND_COOLDOWN_SECONDS);
 
   useEffect(() => {
@@ -75,18 +76,17 @@ export function CodeStep({
     writeStepUpRequestedAt(Date.now());
     void requestStepUp({ data: {} })
       .then((outcome) => {
-        if (outcome.ok) {
-          setNotice(texts.sent);
-          return;
-        }
+        if (outcome.ok) return;
         clearStepUpRequestedAt();
+        setNotice(null);
         setError(texts.state.body.generic);
       })
       .catch(() => {
         clearStepUpRequestedAt();
+        setNotice(null);
         setError(texts.state.body.generic);
       });
-  }, [stepUpEmail, setError, texts.sent, texts.state.body.generic]);
+  }, [stepUpEmail, setError, texts.state.body.generic]);
 
   useEffect(() => () => window.clearTimeout(focusTimer.current), []);
 
@@ -110,7 +110,7 @@ export function CodeStep({
       else writeFlowEmail(address);
       setEmail(address.trim());
       setCode("");
-      setNotice(texts.sent);
+      setNotice(sentText);
       setCooldown(RESEND_COOLDOWN_SECONDS);
       return null;
     });

@@ -1,6 +1,6 @@
 # Customer account: analysis and options
 
-> Status: proposal for the product owner. No decision taken. Read-only analysis; nothing implemented.
+> Status: superseded by `customer-account-architecture.md`. Owner chose a separate customer identity (option c) with multiple credentials (e-mail code, password, Google); server side is implemented (PR1-PR5, PR7-PR9, reviewed in `docs/auditorias/customer-account-slice*-*.md`), UI in progress. Sections below are the original analysis, kept as history. Open decisions: architecture section 10.
 > Evidence labels: **[code]** verified in repository files; **[hypothesis]** not verified; **[confirmar]** must be checked in the target environment.
 
 ## 1. Need and current coverage

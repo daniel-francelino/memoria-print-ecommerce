@@ -10,6 +10,10 @@ export const ACCOUNT_RESET_PASSWORD_PATH = `${ACCOUNT_PATH}/reset-password`;
 export const ACCOUNT_ORDERS_PATH = ACCOUNT_PATH;
 export const ACCOUNT_SETTINGS_PATH = `${ACCOUNT_PATH}/settings`;
 export const accountHref = (path: string): string => toPublicPath(path);
+export const isAccountPath = (pathname: string): boolean => {
+  const publicPathname = toPublicPath(pathname);
+  return publicPathname === ACCOUNT_PATH || publicPathname.startsWith(`${ACCOUNT_PATH}/`);
+};
 export const accountOrderPath = (number: string) =>
   `${ACCOUNT_PATH}/orders/${encodeURIComponent(number)}`;
 

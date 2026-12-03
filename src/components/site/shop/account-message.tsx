@@ -1,4 +1,5 @@
 import { CircleAlert, Info } from "lucide-react";
+import type { Ref } from "react";
 import { cn } from "@/lib/shared/utils";
 
 export const AccountMessageKind = { Info: "info", Error: "error" } as const;
@@ -9,8 +10,10 @@ export function AccountMessage({
   kind = AccountMessageKind.Info,
   className,
   id,
+  focusRef,
 }: {
   id?: string | undefined;
+  focusRef?: Ref<HTMLDivElement> | undefined;
   message: string | null | undefined;
   kind?: AccountMessageKind;
   className?: string | undefined;
@@ -20,9 +23,12 @@ export function AccountMessage({
   return (
     <div
       id={id}
+      ref={focusRef}
+      tabIndex={focusRef ? -1 : undefined}
       role={isError ? "alert" : "status"}
       className={cn(
         "text-sm",
+        focusRef && "outline-none",
         message ? "min-h-6" : "sr-only",
         isError ? "text-terracota-escura" : "text-tinta",
         className,

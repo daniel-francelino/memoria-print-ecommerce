@@ -4,8 +4,10 @@ import { useState } from "react";
 import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
 import { shopMutedLinkClass } from "@/components/site/shop/shop-styles";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { cn } from "@/lib/shared/utils";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { signOutAccount } from "@/lib/site/shop/account/account.functions";
+import { clearAccountFlowStorage } from "@/lib/site/shop/account/account-flow-storage";
 import { signInHref } from "@/lib/site/shop/account/account-area";
 import type { AccountSessionView } from "@/lib/site/shop/account/account-types";
 
@@ -31,6 +33,9 @@ export function AccountNav() {
       return;
     }
     const signedOut: AccountSessionView = { signedIn: false };
+    clearAccountFlowStorage();
+    queryClient.removeQueries({ queryKey: [QueryKey.AccountOrder] });
+    queryClient.removeQueries({ queryKey: [QueryKey.AccountOrders] });
     queryClient.setQueryData([QueryKey.AccountSession], signedOut);
     await queryClient.invalidateQueries({ queryKey: [QueryKey.AccountSession] });
     await router.navigate({ href: signInHref(null) });
@@ -50,7 +55,12 @@ export function AccountNav() {
         <Link to="/account/settings" activeProps={activeLinkProps} className={shopMutedLinkClass}>
           {texts.settings}
         </Link>
-        <button type="button" onClick={signOut} disabled={busy} className={shopMutedLinkClass}>
+        <button
+          type="button"
+          onClick={signOut}
+          disabled={busy}
+          className={cn(shopMutedLinkClass, "min-w-11 justify-center")}
+        >
           {texts.signOut}
         </button>
       </nav>

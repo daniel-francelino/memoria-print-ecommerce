@@ -48,7 +48,6 @@ export function CodeEntry({
         onChange={(event) => onChange(normalizeCode(event.target.value))}
         required
       />
-      <AccountMessage id={errorId} message={error} kind={AccountMessageKind.Error} />
       <button
         type="submit"
         disabled={busy || !isCompleteCode(value)}
@@ -56,6 +55,7 @@ export function CodeEntry({
       >
         {submitLabel}
       </button>
+      <AccountMessage id={errorId} message={error} kind={AccountMessageKind.Error} />
       {children}
     </form>
   );

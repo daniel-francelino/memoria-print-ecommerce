@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
-import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account/account-message";
+import { useMemo, useRef, useState } from "react";
+import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
 import { SecurityEventsList } from "@/components/site/shop/account/security-events-list";
 import { SessionsRow } from "@/components/site/shop/account/sessions-row";
 import { useAccountRun } from "@/components/site/shop/account/use-account-run";
@@ -24,29 +24,26 @@ import {
 } from "@/lib/site/shop/account/account-settings-paths";
 import { AccountActionReason } from "@/lib/site/shop/account/account-types";
 
-const LOAD_FAILED = "account_sessions_load_failed";
-
 export function SessionsPanel({ stepUpActive }: { stepUpActive: boolean }) {
   const texts = useShopTexts().account.sessions;
   const genericError = useShopTexts().account.state.body.generic;
+  const retryText = useShopTexts().state.retry;
   const language = useShopLanguage();
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { busy, error, run } = useAccountRun();
+  const statusRef = useRef<HTMLDivElement>(null);
+  const { busy, error, run } = useAccountRun(statusRef);
   const [notice, setNotice] = useState<string | null>(null);
 
   const query = useQuery({
     queryKey: [AccountQuery.Sessions],
-    queryFn: async () => {
-      const items = await listAccountSessions({ data: {} });
-      if (items.length === 0) throw new Error(LOAD_FAILED);
-      return items;
-    },
+    queryFn: () => listAccountSessions({ data: {} }),
     retry: false,
     gcTime: 0,
     refetchOnWindowFocus: false,
   });
-  useSessionExpiry(query.isError);
+  const unavailable = query.isSuccess && query.data.length === 0;
+  useSessionExpiry(query.isError || unavailable);
 
   const rows = useMemo(
     () => sessionRowsOf(query.data ?? [], language, texts.unknownDevice),
@@ -100,7 +97,24 @@ export function SessionsPanel({ stepUpActive }: { stepUpActive: boolean }) {
         {query.isError ? (
           <ShopError message={texts.loadError} onRetry={() => void query.refetch()} />
         ) : null}
-        {query.data ? (
+        {unavailable ? (
+          <>
+            <ul aria-label={texts.listLabel} className="flex flex-col">
+              <li className="flex flex-col gap-1 border-b border-borda py-4">
+                <span className="rounded-md border border-borda px-2 py-0.5 text-xs font-semibold self-start">
+                  {texts.current}
+                </span>
+              </li>
+            </ul>
+            <div className="flex flex-col items-start gap-1">
+              <p className="text-sm text-tinta-suave">{texts.listUnavailable}</p>
+              <button type="button" onClick={() => void query.refetch()} className={shopLinkClass}>
+                {retryText}
+              </button>
+            </div>
+          </>
+        ) : null}
+        {query.data && !unavailable ? (
           <ul aria-label={texts.listLabel} className="flex flex-col">
             {rows.map((row) => (
               <SessionsRow
@@ -112,9 +126,12 @@ export function SessionsPanel({ stepUpActive }: { stepUpActive: boolean }) {
             ))}
           </ul>
         ) : null}
-        <AccountMessage message={error} kind={AccountMessageKind.Error} />
-        <AccountMessage message={notice} />
-        {query.data ? (
+        <AccountMessage
+          focusRef={statusRef}
+          message={error ?? notice}
+          kind={error ? AccountMessageKind.Error : AccountMessageKind.Info}
+        />
+        {query.data && !unavailable ? (
           <div className="flex flex-col items-start gap-2">
             {hasOtherSessions(rows) ? (
               <>

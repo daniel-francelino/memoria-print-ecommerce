@@ -1,6 +1,6 @@
 import { useRouter } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useState, type FormEvent } from "react";
 import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
 import { PasswordField } from "@/components/site/shop/account/password-field";
 import { shopSecondaryButtonClass } from "@/components/site/shop/shop-styles";
@@ -19,10 +19,14 @@ import { ACCOUNT_PATH, ACCOUNT_RESET_PASSWORD_PATH } from "@/lib/site/shop/accou
 import { AccountActionReason } from "@/lib/site/shop/account/account-types";
 
 const SAVED_VALUE = "1";
+const NEW_PASSWORD_NAME = "new-password";
+const CONFIRM_PASSWORD_NAME = "confirm-password";
+const fieldIdOf = (name: string) => `account-${name}`;
 
 export function PasswordForm({ canSkip }: { canSkip: boolean }) {
   const texts = useShopTexts().account;
   const hintId = useId();
+  const errorId = useId();
   const router = useRouter();
   const queryClient = useQueryClient();
   const [password, setPassword] = useState("");
@@ -30,6 +34,7 @@ export function PasswordForm({ canSkip }: { canSkip: boolean }) {
   const [issue, setIssue] = useState<PasswordFieldIssue | null>(null);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   const issueText: Record<PasswordFieldIssue, string> = {
     [PasswordFieldIssue.Short]: texts.policy.short,
@@ -38,13 +43,19 @@ export function PasswordForm({ canSkip }: { canSkip: boolean }) {
     [PasswordFieldIssue.Mismatch]: texts.policy.mismatch,
   };
   const confirmIssue = issue === PasswordFieldIssue.Mismatch;
-  const newError = issue && !confirmIssue ? issueText[issue] : undefined;
-  const confirmError = confirmIssue ? issueText[PasswordFieldIssue.Mismatch] : undefined;
+  const issueMessage = issue ? issueText[issue] : null;
+
+  useEffect(() => {
+    if (!issue) return;
+    const name = issue === PasswordFieldIssue.Mismatch ? CONFIRM_PASSWORD_NAME : NEW_PASSWORD_NAME;
+    document.getElementById(fieldIdOf(name))?.focus();
+  }, [issue, attempt]);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (busy) return;
     const local = checkNewPassword(password, confirm);
+    setAttempt((current) => current + 1);
     setIssue(local);
     setFailed(false);
     if (local) return;
@@ -64,6 +75,7 @@ export function PasswordForm({ canSkip }: { canSkip: boolean }) {
         result.reason === AccountActionReason.Policy
           ? passwordIssueOfMessage(result.message)
           : null;
+      setAttempt((current) => current + 1);
       setIssue(serverIssue);
       setFailed(serverIssue === null);
     } catch {
@@ -78,27 +90,25 @@ export function PasswordForm({ canSkip }: { canSkip: boolean }) {
         {texts.policy.hint}
       </p>
       <PasswordField
-        name="new-password"
+        name={NEW_PASSWORD_NAME}
         label={texts.newPassword}
         autoComplete="new-password"
         required
         value={password}
         onChange={(event) => setPassword(event.target.value)}
-        error={newError}
+        invalid={issue !== null && !confirmIssue}
+        errorId={errorId}
         aria-describedby={hintId}
       />
       <PasswordField
-        name="confirm-password"
+        name={CONFIRM_PASSWORD_NAME}
         label={texts.confirmPassword}
         autoComplete="new-password"
         required
         value={confirm}
         onChange={(event) => setConfirm(event.target.value)}
-        error={confirmError}
-      />
-      <AccountMessage
-        message={failed ? texts.state.body.generic : null}
-        kind={AccountMessageKind.Error}
+        invalid={confirmIssue}
+        errorId={errorId}
       />
       <div className="flex flex-col gap-3 sm:flex-row">
         <button type="submit" disabled={busy} className={siteButtonClass("md")}>
@@ -110,6 +120,11 @@ export function PasswordForm({ canSkip }: { canSkip: boolean }) {
           </a>
         ) : null}
       </div>
+      <AccountMessage
+        id={errorId}
+        message={issueMessage ?? (failed ? texts.state.body.generic : null)}
+        kind={AccountMessageKind.Error}
+      />
     </form>
   );
 }

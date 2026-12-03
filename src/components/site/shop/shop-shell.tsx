@@ -56,11 +56,13 @@ function UnavailableFrame({ children }: { children: ReactNode }) {
 export function ShopShell({
   chrome,
   minimalHeader,
+  hideCollectionsNav = false,
   onLanguageChange,
   children,
 }: {
   chrome: ShopChrome;
   minimalHeader: boolean;
+  hideCollectionsNav?: boolean;
   onLanguageChange: (language: Language) => void;
   children: ReactNode;
 }) {
@@ -88,7 +90,7 @@ export function ShopShell({
       <RenderProvider site={site} language={chrome.language} onLanguageChange={onLanguageChange}>
         <div className={frame} onClick={onClick}>
           {header ? <LayoutView layout={header} /> : null}
-          {minimalHeader ? null : <ShopCollectionsNav />}
+          {minimalHeader || hideCollectionsNav ? null : <ShopCollectionsNav />}
           <main className={body}>{children}</main>
           {footer ? <LayoutView layout={footer} /> : null}
         </div>

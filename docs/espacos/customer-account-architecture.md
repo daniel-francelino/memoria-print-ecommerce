@@ -1,6 +1,6 @@
 # Customer account: architecture and implementation plan
 
-> Status: proposal; owner decisions in section 1 are settled. Nothing implemented. Implements `customer-account-analysis.md`.
+> Status: server side implemented and reviewed (PR1-PR5, PR7-PR9); PR6 UI in progress; PR10 docs. Owner decisions in section 1 are settled. Implements `customer-account-analysis.md`. Sections 2, 9 and 10 reflect what exists; the rest is the original design.
 > Labels: **[code]** verified in the repository; **[hypothesis]** reasoned, not verified; **[confirmar]** check in the target environment; **[owner decision]** ask, never assume.
 > Graphify graph not present; evidence from targeted reads.
 > Story IDs: CA-1..CA-9 keep the analysis meaning (CA-9 = purge, added here); CA-10..CA-16 are new (section 9).
@@ -28,14 +28,18 @@ Cost accepted: session, code, password and OAuth logic is security-sensitive cus
 
 ## 2. Data model
 
-Migrations (never edit existing; after `20270201000300`), split by risk:
-1. `20270202000100_customer_account_tables.sql`: tables, indexes, settings columns, RLS lockdown.
-2. `20270202000200_customer_account_code_auth.sql`: code request/verify, session get/revoke/list, purge.
-3. `20270202000300_customer_account_password.sql`: set/verify/change/remove password, lockout.
-4. `20270202000400_customer_account_oauth.sql`: OAuth flow start/consume, link, unlink.
-5. `20270202000500_customer_account_security.sql`: step-up, change e-mail, credential list, revoke others, security events.
-6. `20270202000600_customer_account_orders.sql`: order list/detail, preferences.
-7. `20270202000700_customer_account_erasure.sql`: erase, retention hook.
+Migrations in `supabase/migrations/` (never edit existing; fixes go in new files). Actual files, all `20270202......_customer_account_*`:
+- `000100_tables`: tables, indexes, settings columns, RLS lockdown.
+- `000200_code_auth`: code request/verify, session get/revoke/list, purge.
+- `000250_settings_set`: `shop_settings_set` accepts the new account settings.
+- `000300_password`: set/verify/change/remove password, lockout.
+- `000350_code_purposes`: extra code purposes (reset, step-up).
+- `000400_hardening`: slice 1 and 2 review fixes (session rotation grace, guarded mode).
+- `000500_orders`: order list/detail, preferences.
+- `000600_google`: OAuth flow start/complete, link, unlink.
+- `000700_security`: step-up, change e-mail, credential list, revoke others, security events.
+- `000800_erasure`: erase, retention hook (off).
+- `000900_slice3_fixes`: slice 3 review fixes (locks, erase signature, locale allowlist `pt`, `en`, `es`).
 
 Then `npm run db:types` and `npm run check:consistency`.
 
@@ -400,19 +404,21 @@ New stories (CA-1..CA-9 as in the analysis; CA-9 = scheduled purge):
 
 Each slice runs the cheapest validation that covers it (`npm run typecheck`, `lint`, `format:check`; `check:consistency` for SQL/enums; `db:types` after migrations applied locally); report what was actually run.
 
-| PR | Stories | Content | Acceptance |
-|---|---|---|---|
-| 0 | gate | Owner answers section 10; tracking e-mail delivered end to end (sender, SPF/DKIM/DMARC, `20270111000100` applied) **[confirmar]** | Decisions recorded |
-| 1 | CA-6, CA-7, CA-9 | Migrations 1-2; `ServiceRpc` additions; purge function | `anon`/`authenticated` cannot execute or read any new object; no `profiles` rows |
-| 2 | CA-1 | `account_code` and notice templates, enqueue, scrub/liveness | Renders pt-PT/en; no code in logs |
-| 3 | CA-1, CA-4 | Cookie, code request/verify, session get, sign out | Same answer known/unknown; limits; cookie flags |
-| 4 | CA-10, CA-11 | Migration 3; password policy, pre-hash, set/sign-in/reset/lockout | Timing and answer uniform; lock does not block code login |
-| 5 | CA-2, CA-3 | Migration 6; orders list/detail/preferences | Only own orders; detail equals `/track` view |
-| 6 | CA-1..4, CA-10, CA-11 UI | Routes S1-S5, S7, S9, S10, S15, S17, `shop-texts.ts` account section | pt/en/es; guarded routes redirect; keyboard/a11y checks |
-| 7 | CA-12, CA-13 | Migration 4; Google start/callback/link/unlink; S6 | Linking rules verified; test-mode client only |
-| 8 | CA-13..16 | Migration 5; step-up, change e-mail, sessions, security events; S11-S13, S16 | Step-up enforced; revocation works |
-| 9 | CA-5 | Migration 7; erase, retention hook (off); S14 | Account gone, orders intact, tombstone HMAC only |
-| 10 | CA-6..8 | Verification and docs (`clientes.md`, `docs/fundacoes/authentication.md`, analysis status) | Approver sees no customer; customer cookie gets nothing from ERP; diff shows only the S16 thanks CTA outside `account/` |
+| PR | Status | Stories | Content | Acceptance |
+|---|---|---|---|---|
+| 0 | Open (owner) | gate | Owner answers section 10; tracking e-mail delivered end to end (sender, SPF/DKIM/DMARC, `20270111000100` applied) **[confirmar]** | Decisions recorded |
+| 1 | Done | CA-6, CA-7, CA-9 | Migrations 000100-000200; `ServiceRpc` additions; purge function | `anon`/`authenticated` cannot execute or read any new object; no `profiles` rows |
+| 2 | Done | CA-1 | `account_code` and notice templates, enqueue, scrub/liveness | Renders pt-PT/en; no code in logs |
+| 3 | Done | CA-1, CA-4 | Cookie, code request/verify, session get, sign out | Same answer known/unknown; limits; cookie flags |
+| 4 | Done | CA-10, CA-11 | Migrations 000300, 000350; password policy, pre-hash, set/sign-in/reset/lockout | Timing and answer uniform; lock does not block code login |
+| 5 | Done (server) | CA-2, CA-3 | Migration 000500; orders list/detail/preferences | Only own orders; detail equals `/track` view |
+| 6 | In progress | CA-1..4, CA-10, CA-11 UI | Routes S1-S5, S7, S9, S10, S15, S17, `shop-texts.ts` account section | pt/en/es; guarded routes redirect; keyboard/a11y checks |
+| 7 | Done (server) | CA-12, CA-13 | Migration 000600; Google start/callback/link/unlink; S6 | Linking rules verified; test-mode client only |
+| 8 | Done (server) | CA-13..16 | Migration 000700; step-up, change e-mail, sessions, security events; S11-S13, S16 | Step-up enforced; revocation works |
+| 9 | Done (server) | CA-5 | Migration 000800; erase, retention hook (off); S14 | Account gone, orders intact, tombstone HMAC only |
+| 10 | This doc | CA-6..8 | Verification and docs (`clientes.md`, `docs/fundacoes/authentication.md`, analysis status) | Approver sees no customer; customer cookie gets nothing from ERP; diff shows only the S16 thanks CTA outside `account/` |
+
+PR numbering vs files: PR1 = 000100/000200, PR4 = 000300/000350, PR5 = 000500, PR7 = 000600, PR8 = 000700, PR9 = 000800; 000400 and 000900 are review fix passes. "Done (server)" means SQL and server functions exist and passed the review in `docs/auditorias/customer-account-slice{1,2,3}-*.md`; UI for S6, S11-S14 and S16 depends on PR6. Review findings are tracked in those reports, not repeated here. SQL tests are `supabase/tests/L65..L72`.
 
 ### 9.1 Scenarios for `test-designer` (vitest exists; adding tests is for `test-engineer`)
 - Code: known/unknown/malformed/rate-limited same body; cooldown, 24 h cap, concurrent requests (one live code); wrong code burns; expired; reused; other e-mail or purpose; HMAC differs by e-mail; session only on success; token differs per login.
@@ -429,6 +435,8 @@ Each slice runs the cheapest validation that covers it (`npm run typecheck`, `li
 
 ## 10. Open decisions [owner decision] (ask, never assume)
 
+Still open as of PR10: Turnstile (1, 2); retention (5, section 7.2); locale list `pt`/`en`/`es` (6; code allows exactly these); newsletter erase failure behaviour (erase raises if `newsletter_subscribers` exists without `email_norm`; confirm that is wanted); order mails to erased addresses (order confirmation and shipping notices are kept because orders are kept); `pii_retention_days` (older, unused) vs `pii_retention_months` (used by the hook): pick one; support owner (7); legal texts and Google consent screen (9).
+
 Settled and removed: one Supabase project; option (c); multi-credential login incl. password and Google.
 
 1. Sign-up open to anyone (proposed, needs Turnstile?) or only for e-mails that bought something.
@@ -443,3 +451,21 @@ Settled and removed: one Supabase project; option (c); multi-credential login in
 10. S16 (thanks CTA) accepted as the single touch outside the account folder, or dropped.
 
 **[confirmar] list:** tracking e-mail delivered end to end and `20270111000100` applied; Worker CPU limit, `nodejs_compat` and PBKDF2 iteration cap (fallback only); bcrypt cost 12 timing on the DB; `jose` not needed for ID token (token endpoint direct); Google OAuth client, test users and redirect URIs per environment; Turnstile keys; `cf-ipcountry` availability; `no-store` header mechanics; latency equalisation in `tracking.ts`; purge job location (`shop.purge`); router generation command; thanks view model carrying the e-mail; waitlist/newsletter table names; where Worker env vars are documented.
+
+## 11. Configuration (PR10)
+
+Server env only, no `VITE_` prefix, never printed. Not all are in `.env.example` yet (only `CUSTOMER_CODE_SECRET`); add the rest to the deploy checklist.
+
+| Variable | Use |
+|---|---|
+| `CUSTOMER_CODE_SECRET` | HMAC of login codes; at least 32 characters |
+| `CUSTOMER_PASSWORD_PEPPER` | HMAC pre-hash of passwords; keep distinct from the code secret |
+| `IP_HASH_SECRET` | Hashed IP for rate limits (shared with the shop) |
+| `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` | Google OAuth client |
+| `SITE_URL` | Origin used to build the Google redirect URI |
+
+Google Cloud setup:
+1. Create two OAuth clients (web application): one for test (testing mode, test users), one for production. Never share secrets between them.
+2. Scopes: `openid email` only.
+3. Authorized redirect URI per client: `<origin>/account/google/callback` (test: local origin; prod: the public origin equal to `SITE_URL`).
+4. Configure the consent screen with the privacy and terms links (owner legal texts) before publishing the production client.

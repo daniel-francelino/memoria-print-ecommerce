@@ -1,10 +1,8 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { EraseAccountPanel } from "@/components/site/shop/account/erase-account-panel";
 import { stepUpHref } from "@/lib/site/shop/account/account-area";
-import {
-  ACCOUNT_PRIVATE_HEADERS,
-  ACCOUNT_ROBOTS_NOINDEX,
-} from "@/lib/site/shop/account/account-settings-paths";
+import { ACCOUNT_ROBOTS_NOINDEX } from "@/lib/site/shop/account/account-settings-paths";
+import { ACCOUNT_RESPONSE_HEADERS } from "@/lib/site/shop/account/account-headers";
 import { shopTextsOf } from "@/lib/site/shop/shop-head";
 
 export const Route = createFileRoute("/(site)/_store/account/_auth/settings/delete")({
@@ -19,7 +17,7 @@ export const Route = createFileRoute("/(site)/_store/account/_auth/settings/dele
       { name: "robots", content: ACCOUNT_ROBOTS_NOINDEX },
     ],
   }),
-  headers: () => ACCOUNT_PRIVATE_HEADERS,
+  headers: () => ACCOUNT_RESPONSE_HEADERS,
   component: DeletePage,
 });
 

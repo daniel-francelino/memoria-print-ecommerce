@@ -1,7 +1,8 @@
 import { Link, useRouter } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useId, useState, type FormEvent } from "react";
-import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account/account-message";
+import { AccountMessageKind } from "@/components/site/shop/account-message";
+import { ReservedMessage } from "@/components/site/shop/account/reserved-message";
 import { AccountShell, AccountShellWidth } from "@/components/site/shop/account/account-shell";
 import { useAccountRun } from "@/components/site/shop/account/use-account-run";
 import { shopLinkClass, shopRadioClass } from "@/components/site/shop/shop-styles";
@@ -112,7 +113,7 @@ export function EraseAccountPanel({ stepUpActive }: { stepUpActive: boolean }) {
           />
           <span>{copy.confirm}</span>
         </label>
-        <AccountMessage message={error} kind={AccountMessageKind.Error} />
+        <ReservedMessage message={error} kind={AccountMessageKind.Error} />
         <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center">
           <button
             type="submit"

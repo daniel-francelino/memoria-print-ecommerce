@@ -10,6 +10,7 @@ import {
   parseSettingsSearch,
   signInMethodsOf,
 } from "@/lib/site/shop/account/account-settings";
+import { ACCOUNT_RESPONSE_HEADERS } from "@/lib/site/shop/account/account-headers";
 import { shopTextsOf } from "@/lib/site/shop/shop-head";
 
 const ROBOTS_NOINDEX = "noindex";
@@ -23,10 +24,7 @@ export const Route = createFileRoute("/(site)/_store/account/_auth/settings/")({
       { name: "robots", content: ROBOTS_NOINDEX },
     ],
   }),
-  headers: () => ({
-    "Cache-Control": "private, no-store",
-    "Referrer-Policy": "no-referrer",
-  }),
+  headers: () => ACCOUNT_RESPONSE_HEADERS,
   component: SettingsPage,
 });
 

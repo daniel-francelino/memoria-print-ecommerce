@@ -2,10 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AccountShell, AccountShellWidth } from "@/components/site/shop/account/account-shell";
 import { SessionsPanel } from "@/components/site/shop/account/sessions-panel";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
-import {
-  ACCOUNT_PRIVATE_HEADERS,
-  ACCOUNT_ROBOTS_NOINDEX,
-} from "@/lib/site/shop/account/account-settings-paths";
+import { ACCOUNT_ROBOTS_NOINDEX } from "@/lib/site/shop/account/account-settings-paths";
+import { ACCOUNT_RESPONSE_HEADERS } from "@/lib/site/shop/account/account-headers";
 import { shopTextsOf } from "@/lib/site/shop/shop-head";
 
 export const Route = createFileRoute("/(site)/_store/account/_auth/settings/sessions")({
@@ -15,7 +13,7 @@ export const Route = createFileRoute("/(site)/_store/account/_auth/settings/sess
       { name: "robots", content: ACCOUNT_ROBOTS_NOINDEX },
     ],
   }),
-  headers: () => ACCOUNT_PRIVATE_HEADERS,
+  headers: () => ACCOUNT_RESPONSE_HEADERS,
   component: SessionsPage,
 });
 

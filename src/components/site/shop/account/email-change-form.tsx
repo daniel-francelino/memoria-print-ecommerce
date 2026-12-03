@@ -1,7 +1,8 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
-import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account/account-message";
+import { AccountMessageKind } from "@/components/site/shop/account-message";
+import { ReservedMessage } from "@/components/site/shop/account/reserved-message";
 import { AccountShell, AccountShellWidth } from "@/components/site/shop/account/account-shell";
 import { useAccountRun } from "@/components/site/shop/account/use-account-run";
 import { CheckoutField } from "@/components/site/shop/checkout-field";
@@ -49,13 +50,11 @@ export function EmailChangeForm() {
       const result = await requestEmailChange({
         data: { newEmail: target.trim(), locale: language },
       });
-      if (!result.ok) {
-        if (result.reason === AccountActionReason.StepUpRequired) {
-          await goStepUp();
-          return null;
-        }
-        return texts.state.body.generic;
+      if (!result.ok && result.reason === AccountActionReason.StepUpRequired) {
+        await goStepUp();
+        return null;
       }
+      if (!result.ok) return texts.state.body.generic;
       setAddress(target.trim());
       setCode("");
       setNotice(copy.sent);
@@ -119,7 +118,7 @@ export function EmailChangeForm() {
           error={error ?? undefined}
           autoFocus
         >
-          <AccountMessage message={notice} />
+          <ReservedMessage message={notice} />
           <div className="flex flex-col gap-2 sm:flex-row">
             <button
               type="button"
@@ -159,7 +158,7 @@ export function EmailChangeForm() {
           onChange={(event) => setAddress(event.target.value)}
           required
         />
-        <AccountMessage message={error} kind={AccountMessageKind.Error} />
+        <ReservedMessage message={error} kind={AccountMessageKind.Error} />
         <button type="submit" disabled={busy} className={cn(siteButtonClass("md"), "w-full")}>
           {busy ? texts.busy : copy.send}
         </button>

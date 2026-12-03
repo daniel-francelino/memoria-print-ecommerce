@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { ACCOUNT_PATH, accountOrderPath, resolveReturnTo, safeReturnTo } from "./account-paths";
+import {
+  ACCOUNT_PATH,
+  accountOrderPath,
+  isAccountPath,
+  resolveReturnTo,
+  safeReturnTo,
+} from "./account-paths";
 
 describe("safeReturnTo", () => {
   it("accepts account paths and keeps the query", () => {
@@ -54,5 +60,20 @@ describe("resolveReturnTo", () => {
 describe("accountOrderPath", () => {
   it("encodes the number", () => {
     expect(accountOrderPath("10 1")).toBe("/account/orders/10%201");
+  });
+});
+
+describe("isAccountPath", () => {
+  it("matches the account area and its subpaths only", () => {
+    expect(isAccountPath("/account")).toBe(true);
+    expect(isAccountPath("/account/sign-in")).toBe(true);
+    expect(isAccountPath("/account/settings/sessions")).toBe(true);
+  });
+
+  it("does not match other store paths", () => {
+    expect(isAccountPath("/")).toBe(false);
+    expect(isAccountPath("/accounts")).toBe(false);
+    expect(isAccountPath("/account-help")).toBe(false);
+    expect(isAccountPath("/en/colecoes")).toBe(false);
   });
 });

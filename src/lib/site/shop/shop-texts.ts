@@ -300,6 +300,7 @@ export interface ShopTexts {
       expired: string;
     };
     sent: string;
+    stepUpSent: (email: string) => string;
     submit: string;
     busy: string;
     orders: {
@@ -368,7 +369,6 @@ export interface ShopTexts {
         email: string;
         sessions: string;
         erase: string;
-        open: (name: string) => string;
       };
     };
     linkGoogle: {
@@ -394,6 +394,7 @@ export interface ShopTexts {
       stepUpHint: string;
       noOthers: string;
       loadError: string;
+      listUnavailable: string;
       back: string;
       activity: {
         heading: string;
@@ -754,6 +755,7 @@ const pt: ShopTexts = {
       expired: "O código expirou. Peça um novo.",
     },
     sent: "Se este e-mail puder ser usado, enviámos um código.",
+    stepUpSent: (email) => `Enviámos um código de verificação para ${email}.`,
     submit: "Continuar",
     busy: "Aguarde…",
     orders: {
@@ -803,6 +805,56 @@ const pt: ShopTexts = {
       oauth: "Não foi possível entrar com Google. Tente novamente ou use um código por e-mail.",
     },
     passwordSaved: "Palavra-passe guardada. Os outros dispositivos terminaram a sessão.",
+    settings: {
+      heading: "Definições",
+      lead: "Gira a forma como entra e as suas preferências.",
+      linkedNotice: "Google ligado à sua conta.",
+      unlinkedNotice: "Google desligado da sua conta.",
+      failed: "Não foi possível concluir agora. Tente novamente.",
+      methods: {
+        heading: "Formas de entrar",
+        code: "Código por e-mail",
+        codeState: "Sempre disponível",
+        password: "Palavra-passe",
+        passwordSet: "Definida",
+        passwordNotSet: "Não definida",
+        setPassword: "Definir palavra-passe",
+        changePassword: "Alterar palavra-passe",
+        google: "Google",
+        googleLinked: "Ligado",
+        googleNotLinked: "Não ligado",
+        linkGoogle: "Ligar Google",
+        unlink: "Desligar Google",
+        unlinkTitle: "Desligar o Google?",
+        unlinkBody:
+          "Deixa de poder entrar com Google. Pode continuar a entrar com um código por e-mail.",
+        unlinkConfirm: "Desligar",
+        cancel: "Cancelar",
+        stepUpHint: "Vamos pedir-lhe que confirme que é você antes de continuar.",
+      },
+      language: {
+        heading: "Idioma",
+        label: "Idioma preferido",
+        save: "Guardar idioma",
+        saved: "Idioma guardado.",
+        conflict: "As preferências mudaram noutro lugar. Recarregue a página e tente novamente.",
+        reload: "Recarregar",
+        failed: "Não foi possível guardar o idioma. Tente novamente.",
+        options: { pt: "Português", en: "English", es: "Español" },
+      },
+      more: {
+        heading: "Conta e segurança",
+        email: "Alterar e-mail",
+        sessions: "Sessões ativas",
+        erase: "Apagar conta",
+      },
+    },
+    linkGoogle: {
+      title: "Confirmar conta | Memoria Print",
+      heading: "Confirme que a conta é sua",
+      lead: (email) =>
+        `Já existe uma conta com este e-mail. Enviámos um código de 6 dígitos para ${email} para ligar o Google.`,
+    },
     sessions: {
       title: "Sessões ativas | Memoria Print",
       heading: "Sessões ativas",
@@ -821,6 +873,8 @@ const pt: ShopTexts = {
       stepUpHint: "Por segurança, pedimos um código antes de terminar todas as sessões.",
       noOthers: "Não há outras sessões ativas.",
       loadError: "Não foi possível carregar as sessões.",
+      listUnavailable:
+        "Não conseguimos mostrar a lista completa agora. Tente novamente dentro de instantes.",
       back: "Voltar às definições",
       activity: {
         heading: "Atividade de segurança recente",
@@ -1197,6 +1251,7 @@ const en: ShopTexts = {
       expired: "The code expired. Ask for a new one.",
     },
     sent: "If this email can be used, we sent a code.",
+    stepUpSent: (email) => `We sent a verification code to ${email}.`,
     submit: "Continue",
     busy: "Please wait…",
     orders: {
@@ -1246,6 +1301,56 @@ const en: ShopTexts = {
       oauth: "We could not sign you in with Google. Try again or use an email code.",
     },
     passwordSaved: "Password saved. Other devices were signed out.",
+    settings: {
+      heading: "Settings",
+      lead: "Manage how you sign in and your preferences.",
+      linkedNotice: "Google is now linked to your account.",
+      unlinkedNotice: "Google was unlinked from your account.",
+      failed: "We could not finish that now. Try again.",
+      methods: {
+        heading: "Ways to sign in",
+        code: "E-mail code",
+        codeState: "Always available",
+        password: "Password",
+        passwordSet: "Set",
+        passwordNotSet: "Not set",
+        setPassword: "Set password",
+        changePassword: "Change password",
+        google: "Google",
+        googleLinked: "Linked",
+        googleNotLinked: "Not linked",
+        linkGoogle: "Link Google",
+        unlink: "Unlink Google",
+        unlinkTitle: "Unlink Google?",
+        unlinkBody:
+          "You will no longer be able to sign in with Google. You can still sign in with an e-mail code.",
+        unlinkConfirm: "Unlink",
+        cancel: "Cancel",
+        stepUpHint: "We will ask you to confirm it is you before continuing.",
+      },
+      language: {
+        heading: "Language",
+        label: "Preferred language",
+        save: "Save language",
+        saved: "Language saved.",
+        conflict: "Your preferences changed elsewhere. Reload the page and try again.",
+        reload: "Reload",
+        failed: "We could not save the language. Try again.",
+        options: { pt: "Português", en: "English", es: "Español" },
+      },
+      more: {
+        heading: "Account and security",
+        email: "Change e-mail",
+        sessions: "Active sessions",
+        erase: "Delete account",
+      },
+    },
+    linkGoogle: {
+      title: "Confirm account | Memoria Print",
+      heading: "Confirm it is your account",
+      lead: (email) =>
+        `An account with this e-mail already exists. We sent a 6-digit code to ${email} to link Google.`,
+    },
     sessions: {
       title: "Active sessions | Memoria Print",
       heading: "Active sessions",
@@ -1264,6 +1369,7 @@ const en: ShopTexts = {
       stepUpHint: "For your security, we will ask for a code before signing out everywhere.",
       noOthers: "There are no other active sessions.",
       loadError: "We could not load your sessions.",
+      listUnavailable: "We cannot show the full list right now. Please try again in a moment.",
       back: "Back to settings",
       activity: {
         heading: "Recent security activity",
@@ -1642,6 +1748,7 @@ const es: ShopTexts = {
       expired: "El código caducó. Pide uno nuevo.",
     },
     sent: "Si este correo se puede usar, hemos enviado un código.",
+    stepUpSent: (email) => `Hemos enviado un código de verificación a ${email}.`,
     submit: "Continuar",
     busy: "Espera…",
     orders: {
@@ -1692,6 +1799,57 @@ const es: ShopTexts = {
         "No pudimos iniciarte sesión con Google. Inténtalo de nuevo o usa un código por correo.",
     },
     passwordSaved: "Contraseña guardada. Se cerró la sesión en los demás dispositivos.",
+    settings: {
+      heading: "Ajustes",
+      lead: "Gestione cómo entra y sus preferencias.",
+      linkedNotice: "Google quedó vinculado a su cuenta.",
+      unlinkedNotice: "Google se desvinculó de su cuenta.",
+      failed: "No se pudo completar ahora. Inténtelo de nuevo.",
+      methods: {
+        heading: "Formas de entrar",
+        code: "Código por correo",
+        codeState: "Siempre disponible",
+        password: "Contraseña",
+        passwordSet: "Definida",
+        passwordNotSet: "Sin definir",
+        setPassword: "Definir contraseña",
+        changePassword: "Cambiar contraseña",
+        google: "Google",
+        googleLinked: "Vinculado",
+        googleNotLinked: "No vinculado",
+        linkGoogle: "Vincular Google",
+        unlink: "Desvincular Google",
+        unlinkTitle: "¿Desvincular Google?",
+        unlinkBody:
+          "Ya no podrá entrar con Google. Podrá seguir entrando con un código por correo.",
+        unlinkConfirm: "Desvincular",
+        cancel: "Cancelar",
+        stepUpHint: "Le pediremos que confirme que es usted antes de continuar.",
+      },
+      language: {
+        heading: "Idioma",
+        label: "Idioma preferido",
+        save: "Guardar idioma",
+        saved: "Idioma guardado.",
+        conflict:
+          "Las preferencias cambiaron en otro lugar. Recargue la página e inténtelo de nuevo.",
+        reload: "Recargar",
+        failed: "No se pudo guardar el idioma. Inténtelo de nuevo.",
+        options: { pt: "Português", en: "English", es: "Español" },
+      },
+      more: {
+        heading: "Cuenta y seguridad",
+        email: "Cambiar correo",
+        sessions: "Sesiones activas",
+        erase: "Eliminar cuenta",
+      },
+    },
+    linkGoogle: {
+      title: "Confirmar cuenta | Memoria Print",
+      heading: "Confirme que la cuenta es suya",
+      lead: (email) =>
+        `Ya existe una cuenta con este correo. Enviamos un código de 6 dígitos a ${email} para vincular Google.`,
+    },
     sessions: {
       title: "Sesiones activas | Memoria Print",
       heading: "Sesiones activas",
@@ -1710,6 +1868,8 @@ const es: ShopTexts = {
       stepUpHint: "Por seguridad, te pediremos un código antes de cerrar todas las sesiones.",
       noOthers: "No hay otras sesiones activas.",
       loadError: "No se pudieron cargar las sesiones.",
+      listUnavailable:
+        "Ahora no podemos mostrar la lista completa. Inténtalo de nuevo en un momento.",
       back: "Volver a ajustes",
       activity: {
         heading: "Actividad de seguridad reciente",

@@ -10,21 +10,22 @@ const PASSWORD_MAX_LENGTH = 128;
 export function PasswordField({
   name,
   label,
-  error,
+  invalid,
+  errorId,
   wrapperClassName,
   ...rest
 }: {
   name: string;
   label: string;
-  error?: string | undefined;
+  invalid?: boolean | undefined;
+  errorId?: string | undefined;
   wrapperClassName?: string | undefined;
 } & Omit<InputHTMLAttributes<HTMLInputElement>, "name" | "type">) {
   const texts = useShopTexts().account.password;
   const [visible, setVisible] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const id = `account-${name}`;
-  const errorId = `${id}-error`;
-  const describedBy = [rest["aria-describedby"], error ? errorId : undefined]
+  const describedBy = [rest["aria-describedby"], invalid ? errorId : undefined]
     .filter(Boolean)
     .join(" ");
 
@@ -52,7 +53,7 @@ export function PasswordField({
           name={name}
           type={visible ? "text" : "password"}
           className="min-h-11 pr-12"
-          aria-invalid={error ? true : undefined}
+          aria-invalid={invalid ? true : undefined}
           aria-describedby={describedBy || undefined}
         />
         <button
@@ -69,11 +70,6 @@ export function PasswordField({
           )}
         </button>
       </div>
-      {error ? (
-        <p id={errorId} className="text-sm text-terracota-escura">
-          {error}
-        </p>
-      ) : null}
     </div>
   );
 }
