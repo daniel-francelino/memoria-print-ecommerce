@@ -126,6 +126,9 @@ import { Route as siteStoreAccountAuthSettingsIndexRouteImport } from './routes/
 import { Route as siteStoreAccountAuthSettingsDeleteRouteImport } from './routes/(site)/_store/account/_auth/settings.delete'
 import { Route as siteStoreAccountAuthSettingsEmailRouteImport } from './routes/(site)/_store/account/_auth/settings.email'
 import { Route as siteStoreAccountAuthSettingsSessionsRouteImport } from './routes/(site)/_store/account/_auth/settings.sessions'
+import { Route as siteStoreAccountAuthSupportIndexRouteImport } from './routes/(site)/_store/account/_auth/support.index'
+import { Route as siteStoreAccountAuthSupportNumberRouteImport } from './routes/(site)/_store/account/_auth/support.$number'
+import { Route as siteStoreAccountAuthSupportNewRouteImport } from './routes/(site)/_store/account/_auth/support.new'
 import { Route as AdminAppcmsSiteCatalogIndexRouteImport } from './routes/admin/_app/(cms)/site/catalog/index'
 import { Route as AdminAppcmsSiteLayoutsIndexRouteImport } from './routes/admin/_app/(cms)/site/layouts/index'
 import { Route as AdminAppcmsSiteLayoutsLayoutIdRouteImport } from './routes/admin/_app/(cms)/site/layouts/$layoutId'
@@ -134,6 +137,8 @@ import { Route as AdminAppcmsSiteMenusMenuIdRouteImport } from './routes/admin/_
 import { Route as AdminAppcmsSitePagesIndexRouteImport } from './routes/admin/_app/(cms)/site/pages/index'
 import { Route as AdminAppcmsSitePagesPageIdRouteImport } from './routes/admin/_app/(cms)/site/pages/$pageId'
 import { Route as AdminAppcmsSitePreviewPageIdRouteImport } from './routes/admin/_app/(cms)/site/preview/$pageId'
+import { Route as AdminAppcmsSiteSupportIndexRouteImport } from './routes/admin/_app/(cms)/site/support/index'
+import { Route as AdminAppcmsSiteSupportNumberRouteImport } from './routes/admin/_app/(cms)/site/support/$number'
 import { Route as AdminAppsharedMediaVirtualIndexRouteImport } from './routes/admin/_app/(shared)/media/virtual/index'
 import { Route as AdminAppsharedMediaVirtualFolderIdRouteImport } from './routes/admin/_app/(shared)/media/virtual/$folderId'
 import { Route as AdminAppcmsSiteCatalogCollectionsCollectionIdRouteImport } from './routes/admin/_app/(cms)/site/catalog/collections/$collectionId'
@@ -778,6 +783,24 @@ const siteStoreAccountAuthSettingsSessionsRoute =
     path: '/settings/sessions',
     getParentRoute: () => siteStoreAccountAuthRouteRoute,
   } as any)
+const siteStoreAccountAuthSupportIndexRoute =
+  siteStoreAccountAuthSupportIndexRouteImport.update({
+    id: '/support/',
+    path: '/support/',
+    getParentRoute: () => siteStoreAccountAuthRouteRoute,
+  } as any)
+const siteStoreAccountAuthSupportNumberRoute =
+  siteStoreAccountAuthSupportNumberRouteImport.update({
+    id: '/support/$number',
+    path: '/support/$number',
+    getParentRoute: () => siteStoreAccountAuthRouteRoute,
+  } as any)
+const siteStoreAccountAuthSupportNewRoute =
+  siteStoreAccountAuthSupportNewRouteImport.update({
+    id: '/support/new',
+    path: '/support/new',
+    getParentRoute: () => siteStoreAccountAuthRouteRoute,
+  } as any)
 const AdminAppcmsSiteCatalogIndexRoute =
   AdminAppcmsSiteCatalogIndexRouteImport.update({
     id: '/(cms)/site/catalog/',
@@ -824,6 +847,18 @@ const AdminAppcmsSitePreviewPageIdRoute =
   AdminAppcmsSitePreviewPageIdRouteImport.update({
     id: '/(cms)/site/preview/$pageId',
     path: '/site/preview/$pageId',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const AdminAppcmsSiteSupportIndexRoute =
+  AdminAppcmsSiteSupportIndexRouteImport.update({
+    id: '/(cms)/site/support/',
+    path: '/site/support/',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const AdminAppcmsSiteSupportNumberRoute =
+  AdminAppcmsSiteSupportNumberRouteImport.update({
+    id: '/(cms)/site/support/$number',
+    path: '/site/support/$number',
     getParentRoute: () => AdminAppRoute,
   } as any)
 const AdminAppsharedMediaVirtualIndexRoute =
@@ -967,16 +1002,21 @@ export interface FileRoutesByFullPath {
   '/account/settings/delete': typeof siteStoreAccountAuthSettingsDeleteRoute
   '/account/settings/email': typeof siteStoreAccountAuthSettingsEmailRoute
   '/account/settings/sessions': typeof siteStoreAccountAuthSettingsSessionsRoute
+  '/account/support/$number': typeof siteStoreAccountAuthSupportNumberRoute
+  '/account/support/new': typeof siteStoreAccountAuthSupportNewRoute
   '/admin/site/layouts/$layoutId': typeof AdminAppcmsSiteLayoutsLayoutIdRoute
   '/admin/site/menus/$menuId': typeof AdminAppcmsSiteMenusMenuIdRoute
   '/admin/site/pages/$pageId': typeof AdminAppcmsSitePagesPageIdRoute
   '/admin/site/preview/$pageId': typeof AdminAppcmsSitePreviewPageIdRoute
+  '/admin/site/support/$number': typeof AdminAppcmsSiteSupportNumberRoute
   '/admin/media/virtual/$folderId': typeof AdminAppsharedMediaVirtualFolderIdRoute
   '/account/settings/': typeof siteStoreAccountAuthSettingsIndexRoute
+  '/account/support/': typeof siteStoreAccountAuthSupportIndexRoute
   '/admin/site/catalog/': typeof AdminAppcmsSiteCatalogIndexRoute
   '/admin/site/layouts/': typeof AdminAppcmsSiteLayoutsIndexRoute
   '/admin/site/menus/': typeof AdminAppcmsSiteMenusIndexRoute
   '/admin/site/pages/': typeof AdminAppcmsSitePagesIndexRoute
+  '/admin/site/support/': typeof AdminAppcmsSiteSupportIndexRoute
   '/admin/media/virtual/': typeof AdminAppsharedMediaVirtualIndexRoute
   '/admin/site/catalog/collections/$collectionId': typeof AdminAppcmsSiteCatalogCollectionsCollectionIdRoute
   '/admin/site/catalog/products/$productId': typeof AdminAppcmsSiteCatalogProductsProductIdRoute
@@ -1095,16 +1135,21 @@ export interface FileRoutesByTo {
   '/account/settings/delete': typeof siteStoreAccountAuthSettingsDeleteRoute
   '/account/settings/email': typeof siteStoreAccountAuthSettingsEmailRoute
   '/account/settings/sessions': typeof siteStoreAccountAuthSettingsSessionsRoute
+  '/account/support/$number': typeof siteStoreAccountAuthSupportNumberRoute
+  '/account/support/new': typeof siteStoreAccountAuthSupportNewRoute
   '/admin/site/layouts/$layoutId': typeof AdminAppcmsSiteLayoutsLayoutIdRoute
   '/admin/site/menus/$menuId': typeof AdminAppcmsSiteMenusMenuIdRoute
   '/admin/site/pages/$pageId': typeof AdminAppcmsSitePagesPageIdRoute
   '/admin/site/preview/$pageId': typeof AdminAppcmsSitePreviewPageIdRoute
+  '/admin/site/support/$number': typeof AdminAppcmsSiteSupportNumberRoute
   '/admin/media/virtual/$folderId': typeof AdminAppsharedMediaVirtualFolderIdRoute
   '/account/settings': typeof siteStoreAccountAuthSettingsIndexRoute
+  '/account/support': typeof siteStoreAccountAuthSupportIndexRoute
   '/admin/site/catalog': typeof AdminAppcmsSiteCatalogIndexRoute
   '/admin/site/layouts': typeof AdminAppcmsSiteLayoutsIndexRoute
   '/admin/site/menus': typeof AdminAppcmsSiteMenusIndexRoute
   '/admin/site/pages': typeof AdminAppcmsSitePagesIndexRoute
+  '/admin/site/support': typeof AdminAppcmsSiteSupportIndexRoute
   '/admin/media/virtual': typeof AdminAppsharedMediaVirtualIndexRoute
   '/admin/site/catalog/collections/$collectionId': typeof AdminAppcmsSiteCatalogCollectionsCollectionIdRoute
   '/admin/site/catalog/products/$productId': typeof AdminAppcmsSiteCatalogProductsProductIdRoute
@@ -1227,16 +1272,21 @@ export interface FileRoutesById {
   '/(site)/_store/account/_auth/settings/delete': typeof siteStoreAccountAuthSettingsDeleteRoute
   '/(site)/_store/account/_auth/settings/email': typeof siteStoreAccountAuthSettingsEmailRoute
   '/(site)/_store/account/_auth/settings/sessions': typeof siteStoreAccountAuthSettingsSessionsRoute
+  '/(site)/_store/account/_auth/support/$number': typeof siteStoreAccountAuthSupportNumberRoute
+  '/(site)/_store/account/_auth/support/new': typeof siteStoreAccountAuthSupportNewRoute
   '/admin/_app/(cms)/site/layouts/$layoutId': typeof AdminAppcmsSiteLayoutsLayoutIdRoute
   '/admin/_app/(cms)/site/menus/$menuId': typeof AdminAppcmsSiteMenusMenuIdRoute
   '/admin/_app/(cms)/site/pages/$pageId': typeof AdminAppcmsSitePagesPageIdRoute
   '/admin/_app/(cms)/site/preview/$pageId': typeof AdminAppcmsSitePreviewPageIdRoute
+  '/admin/_app/(cms)/site/support/$number': typeof AdminAppcmsSiteSupportNumberRoute
   '/admin/_app/(shared)/media/virtual/$folderId': typeof AdminAppsharedMediaVirtualFolderIdRoute
   '/(site)/_store/account/_auth/settings/': typeof siteStoreAccountAuthSettingsIndexRoute
+  '/(site)/_store/account/_auth/support/': typeof siteStoreAccountAuthSupportIndexRoute
   '/admin/_app/(cms)/site/catalog/': typeof AdminAppcmsSiteCatalogIndexRoute
   '/admin/_app/(cms)/site/layouts/': typeof AdminAppcmsSiteLayoutsIndexRoute
   '/admin/_app/(cms)/site/menus/': typeof AdminAppcmsSiteMenusIndexRoute
   '/admin/_app/(cms)/site/pages/': typeof AdminAppcmsSitePagesIndexRoute
+  '/admin/_app/(cms)/site/support/': typeof AdminAppcmsSiteSupportIndexRoute
   '/admin/_app/(shared)/media/virtual/': typeof AdminAppsharedMediaVirtualIndexRoute
   '/admin/_app/(cms)/site/catalog/collections/$collectionId': typeof AdminAppcmsSiteCatalogCollectionsCollectionIdRoute
   '/admin/_app/(cms)/site/catalog/products/$productId': typeof AdminAppcmsSiteCatalogProductsProductIdRoute
@@ -1359,16 +1409,21 @@ export interface FileRouteTypes {
     | '/account/settings/delete'
     | '/account/settings/email'
     | '/account/settings/sessions'
+    | '/account/support/$number'
+    | '/account/support/new'
     | '/admin/site/layouts/$layoutId'
     | '/admin/site/menus/$menuId'
     | '/admin/site/pages/$pageId'
     | '/admin/site/preview/$pageId'
+    | '/admin/site/support/$number'
     | '/admin/media/virtual/$folderId'
     | '/account/settings/'
+    | '/account/support/'
     | '/admin/site/catalog/'
     | '/admin/site/layouts/'
     | '/admin/site/menus/'
     | '/admin/site/pages/'
+    | '/admin/site/support/'
     | '/admin/media/virtual/'
     | '/admin/site/catalog/collections/$collectionId'
     | '/admin/site/catalog/products/$productId'
@@ -1487,16 +1542,21 @@ export interface FileRouteTypes {
     | '/account/settings/delete'
     | '/account/settings/email'
     | '/account/settings/sessions'
+    | '/account/support/$number'
+    | '/account/support/new'
     | '/admin/site/layouts/$layoutId'
     | '/admin/site/menus/$menuId'
     | '/admin/site/pages/$pageId'
     | '/admin/site/preview/$pageId'
+    | '/admin/site/support/$number'
     | '/admin/media/virtual/$folderId'
     | '/account/settings'
+    | '/account/support'
     | '/admin/site/catalog'
     | '/admin/site/layouts'
     | '/admin/site/menus'
     | '/admin/site/pages'
+    | '/admin/site/support'
     | '/admin/media/virtual'
     | '/admin/site/catalog/collections/$collectionId'
     | '/admin/site/catalog/products/$productId'
@@ -1618,16 +1678,21 @@ export interface FileRouteTypes {
     | '/(site)/_store/account/_auth/settings/delete'
     | '/(site)/_store/account/_auth/settings/email'
     | '/(site)/_store/account/_auth/settings/sessions'
+    | '/(site)/_store/account/_auth/support/$number'
+    | '/(site)/_store/account/_auth/support/new'
     | '/admin/_app/(cms)/site/layouts/$layoutId'
     | '/admin/_app/(cms)/site/menus/$menuId'
     | '/admin/_app/(cms)/site/pages/$pageId'
     | '/admin/_app/(cms)/site/preview/$pageId'
+    | '/admin/_app/(cms)/site/support/$number'
     | '/admin/_app/(shared)/media/virtual/$folderId'
     | '/(site)/_store/account/_auth/settings/'
+    | '/(site)/_store/account/_auth/support/'
     | '/admin/_app/(cms)/site/catalog/'
     | '/admin/_app/(cms)/site/layouts/'
     | '/admin/_app/(cms)/site/menus/'
     | '/admin/_app/(cms)/site/pages/'
+    | '/admin/_app/(cms)/site/support/'
     | '/admin/_app/(shared)/media/virtual/'
     | '/admin/_app/(cms)/site/catalog/collections/$collectionId'
     | '/admin/_app/(cms)/site/catalog/products/$productId'
@@ -2477,6 +2542,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof siteStoreAccountAuthSettingsSessionsRouteImport
       parentRoute: typeof siteStoreAccountAuthRouteRoute
     }
+    '/(site)/_store/account/_auth/support/': {
+      id: '/(site)/_store/account/_auth/support/'
+      path: '/support'
+      fullPath: '/account/support/'
+      preLoaderRoute: typeof siteStoreAccountAuthSupportIndexRouteImport
+      parentRoute: typeof siteStoreAccountAuthRouteRoute
+    }
+    '/(site)/_store/account/_auth/support/$number': {
+      id: '/(site)/_store/account/_auth/support/$number'
+      path: '/support/$number'
+      fullPath: '/account/support/$number'
+      preLoaderRoute: typeof siteStoreAccountAuthSupportNumberRouteImport
+      parentRoute: typeof siteStoreAccountAuthRouteRoute
+    }
+    '/(site)/_store/account/_auth/support/new': {
+      id: '/(site)/_store/account/_auth/support/new'
+      path: '/support/new'
+      fullPath: '/account/support/new'
+      preLoaderRoute: typeof siteStoreAccountAuthSupportNewRouteImport
+      parentRoute: typeof siteStoreAccountAuthRouteRoute
+    }
     '/admin/_app/(cms)/site/catalog/': {
       id: '/admin/_app/(cms)/site/catalog/'
       path: '/site/catalog'
@@ -2533,6 +2619,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAppcmsSitePreviewPageIdRouteImport
       parentRoute: typeof AdminAppRoute
     }
+    '/admin/_app/(cms)/site/support/': {
+      id: '/admin/_app/(cms)/site/support/'
+      path: '/site/support'
+      fullPath: '/admin/site/support/'
+      preLoaderRoute: typeof AdminAppcmsSiteSupportIndexRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(cms)/site/support/$number': {
+      id: '/admin/_app/(cms)/site/support/$number'
+      path: '/site/support/$number'
+      fullPath: '/admin/site/support/$number'
+      preLoaderRoute: typeof AdminAppcmsSiteSupportNumberRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
     '/admin/_app/(shared)/media/virtual/': {
       id: '/admin/_app/(shared)/media/virtual/'
       path: '/media/virtual'
@@ -2573,7 +2673,10 @@ interface siteStoreAccountAuthRouteRouteChildren {
   siteStoreAccountAuthSettingsDeleteRoute: typeof siteStoreAccountAuthSettingsDeleteRoute
   siteStoreAccountAuthSettingsEmailRoute: typeof siteStoreAccountAuthSettingsEmailRoute
   siteStoreAccountAuthSettingsSessionsRoute: typeof siteStoreAccountAuthSettingsSessionsRoute
+  siteStoreAccountAuthSupportNumberRoute: typeof siteStoreAccountAuthSupportNumberRoute
+  siteStoreAccountAuthSupportNewRoute: typeof siteStoreAccountAuthSupportNewRoute
   siteStoreAccountAuthSettingsIndexRoute: typeof siteStoreAccountAuthSettingsIndexRoute
+  siteStoreAccountAuthSupportIndexRoute: typeof siteStoreAccountAuthSupportIndexRoute
 }
 
 const siteStoreAccountAuthRouteRouteChildren: siteStoreAccountAuthRouteRouteChildren =
@@ -2591,8 +2694,13 @@ const siteStoreAccountAuthRouteRouteChildren: siteStoreAccountAuthRouteRouteChil
       siteStoreAccountAuthSettingsEmailRoute,
     siteStoreAccountAuthSettingsSessionsRoute:
       siteStoreAccountAuthSettingsSessionsRoute,
+    siteStoreAccountAuthSupportNumberRoute:
+      siteStoreAccountAuthSupportNumberRoute,
+    siteStoreAccountAuthSupportNewRoute: siteStoreAccountAuthSupportNewRoute,
     siteStoreAccountAuthSettingsIndexRoute:
       siteStoreAccountAuthSettingsIndexRoute,
+    siteStoreAccountAuthSupportIndexRoute:
+      siteStoreAccountAuthSupportIndexRoute,
   }
 
 const siteStoreAccountAuthRouteRouteWithChildren =
@@ -2719,11 +2827,13 @@ interface AdminAppRouteChildren {
   AdminAppcmsSiteMenusMenuIdRoute: typeof AdminAppcmsSiteMenusMenuIdRoute
   AdminAppcmsSitePagesPageIdRoute: typeof AdminAppcmsSitePagesPageIdRoute
   AdminAppcmsSitePreviewPageIdRoute: typeof AdminAppcmsSitePreviewPageIdRoute
+  AdminAppcmsSiteSupportNumberRoute: typeof AdminAppcmsSiteSupportNumberRoute
   AdminAppsharedMediaVirtualFolderIdRoute: typeof AdminAppsharedMediaVirtualFolderIdRoute
   AdminAppcmsSiteCatalogIndexRoute: typeof AdminAppcmsSiteCatalogIndexRoute
   AdminAppcmsSiteLayoutsIndexRoute: typeof AdminAppcmsSiteLayoutsIndexRoute
   AdminAppcmsSiteMenusIndexRoute: typeof AdminAppcmsSiteMenusIndexRoute
   AdminAppcmsSitePagesIndexRoute: typeof AdminAppcmsSitePagesIndexRoute
+  AdminAppcmsSiteSupportIndexRoute: typeof AdminAppcmsSiteSupportIndexRoute
   AdminAppsharedMediaVirtualIndexRoute: typeof AdminAppsharedMediaVirtualIndexRoute
   AdminAppcmsSiteCatalogCollectionsCollectionIdRoute: typeof AdminAppcmsSiteCatalogCollectionsCollectionIdRoute
   AdminAppcmsSiteCatalogProductsProductIdRoute: typeof AdminAppcmsSiteCatalogProductsProductIdRoute
@@ -2807,12 +2917,14 @@ const AdminAppRouteChildren: AdminAppRouteChildren = {
   AdminAppcmsSiteMenusMenuIdRoute: AdminAppcmsSiteMenusMenuIdRoute,
   AdminAppcmsSitePagesPageIdRoute: AdminAppcmsSitePagesPageIdRoute,
   AdminAppcmsSitePreviewPageIdRoute: AdminAppcmsSitePreviewPageIdRoute,
+  AdminAppcmsSiteSupportNumberRoute: AdminAppcmsSiteSupportNumberRoute,
   AdminAppsharedMediaVirtualFolderIdRoute:
     AdminAppsharedMediaVirtualFolderIdRoute,
   AdminAppcmsSiteCatalogIndexRoute: AdminAppcmsSiteCatalogIndexRoute,
   AdminAppcmsSiteLayoutsIndexRoute: AdminAppcmsSiteLayoutsIndexRoute,
   AdminAppcmsSiteMenusIndexRoute: AdminAppcmsSiteMenusIndexRoute,
   AdminAppcmsSitePagesIndexRoute: AdminAppcmsSitePagesIndexRoute,
+  AdminAppcmsSiteSupportIndexRoute: AdminAppcmsSiteSupportIndexRoute,
   AdminAppsharedMediaVirtualIndexRoute: AdminAppsharedMediaVirtualIndexRoute,
   AdminAppcmsSiteCatalogCollectionsCollectionIdRoute:
     AdminAppcmsSiteCatalogCollectionsCollectionIdRoute,

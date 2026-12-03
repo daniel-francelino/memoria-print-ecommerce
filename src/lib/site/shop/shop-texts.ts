@@ -333,6 +333,103 @@ export interface ShopTexts {
     link: string;
     generalSubject: string;
     orderSubject: string;
+    newTitle: string;
+    newHeading: string;
+    newLead: string;
+    cardWarning: string;
+    categoryLabel: string;
+    categories: { order: string; dataRequest: string; other: string };
+    kindLabel: string;
+    kinds: { access: string; erasure: string; rectification: string; other: string };
+    dataHint: string;
+    dataExportLink: string;
+    dataEraseLink: string;
+    orderLabel: string;
+    orderHint: string;
+    subjectLabel: string;
+    bodyLabel: string;
+    bodyCount: (used: number, max: number) => string;
+    attachmentsLabel: string;
+    attachmentsHint: string;
+    addImages: string;
+    removeImage: (name: string) => string;
+    previewAlt: (name: string) => string;
+    imageCount: (used: number, max: number) => string;
+    honeypotLabel: string;
+    submit: string;
+    sending: string;
+    errors: {
+      category: string;
+      kind: string;
+      subject: string;
+      body: string;
+      order: string;
+      orderNotFound: string;
+      attachmentMime: string;
+      attachmentSize: string;
+      attachmentCount: string;
+      attachmentUnavailable: string;
+      requestTooLarge: string;
+      limit: string;
+      rateLimited: string;
+      generic: string;
+    };
+    successHeading: string;
+    successNumber: (number: number) => string;
+    successBody: string;
+    successView: string;
+    successAgain: string;
+    emailFallback: string;
+    navLabel: string;
+    orderHelp: string;
+    ticketLink: string;
+    listTitle: string;
+    listHeading: string;
+    listLead: string;
+    listLabel: string;
+    loadMore: string;
+    loadError: string;
+    emptyTitle: string;
+    emptyBody: string;
+    emptyCta: string;
+    newRequest: string;
+    orderRef: (number: string) => string;
+    lastActivity: (date: string) => string;
+    statuses: { open: string; answered: string; waitingCustomer: string; closed: string };
+    statusHints: { open: string; answered: string; waitingCustomer: string; closed: string };
+    threadTitle: string;
+    back: string;
+    ticketNumber: (number: number) => string;
+    openedOn: (date: string) => string;
+    messagesLabel: string;
+    authors: { customer: string; staff: string };
+    notFoundTitle: string;
+    notFoundBody: string;
+    attachmentsShown: string;
+    attachmentView: (name: string) => string;
+    attachmentLoading: string;
+    attachmentError: string;
+    attachmentOpen: (name: string) => string;
+    attachmentAlt: (name: string) => string;
+    attachmentNameless: string;
+    replyHeading: string;
+    replyLabel: string;
+    replySubmit: string;
+    replySending: string;
+    replyDone: string;
+    closedReopen: string;
+    closedExpired: string;
+    replyUnavailable: string;
+    closeButton: string;
+    closeTitle: string;
+    closeBody: string;
+    closeConfirm: string;
+    closeCancel: string;
+    closing: string;
+    closeDone: string;
+    expired: string;
+    messageLimit: string;
+    attachmentLimit: string;
   };
   dataRequest: {
     heading: string;
@@ -894,12 +991,135 @@ const pt: ShopTexts = {
     link: "Fale connosco",
     generalSubject: "Apoio ao cliente",
     orderSubject: "Apoio ao pedido {number}",
+    newTitle: "Novo pedido de apoio",
+    newHeading: "Fale connosco",
+    newLead: "Conte-nos o que se passa. A equipa responde na sua conta e por e-mail.",
+    cardWarning: "Não envie dados de cartão nem palavras-passe.",
+    categoryLabel: "Assunto do pedido",
+    categories: {
+      order: "Encomenda",
+      dataRequest: "Pedido sobre os meus dados",
+      other: "Outro assunto",
+    },
+    kindLabel: "O que pretende",
+    kinds: {
+      access: "Aceder aos meus dados",
+      erasure: "Apagar os meus dados",
+      rectification: "Corrigir os meus dados",
+      other: "Outro pedido",
+    },
+    dataHint:
+      "Pode exportar ou eliminar os seus dados diretamente nas definições da conta. Este pedido fica registado como prova.",
+    dataExportLink: "Exportar os meus dados",
+    dataEraseLink: "Eliminar a minha conta",
+    orderLabel: "Número da encomenda (opcional)",
+    orderHint: "Só encomendas feitas com o e-mail desta conta.",
+    subjectLabel: "Título",
+    bodyLabel: "Mensagem",
+    bodyCount: (used, max) => `${used} de ${max} caracteres`,
+    attachmentsLabel: "Imagens (opcional)",
+    attachmentsHint: "Até 3 imagens JPEG, PNG ou WebP, com no máximo 5 MB cada.",
+    addImages: "Adicionar imagens",
+    removeImage: (name) => `Remover a imagem ${name}`,
+    previewAlt: (name) => `Pré-visualização de ${name}`,
+    imageCount: (used, max) => `${used} de ${max} imagens`,
+    honeypotLabel: "Deixe este campo vazio",
+    submit: "Enviar pedido",
+    sending: "A enviar...",
+    errors: {
+      category: "Escolha o assunto do pedido.",
+      kind: "Escolha o que pretende.",
+      subject: "O título deve ter entre 3 e 120 caracteres.",
+      body: "A mensagem deve ter entre 1 e 4000 caracteres.",
+      order: "Confirme o número da encomenda.",
+      orderNotFound: "Não encontrámos essa encomenda nesta conta.",
+      attachmentMime: "Só são aceites imagens JPEG, PNG ou WebP.",
+      attachmentSize: "Cada imagem pode ter no máximo 5 MB.",
+      attachmentCount: "Pode juntar até 3 imagens.",
+      attachmentUnavailable: "Não foi possível guardar as imagens. Tente novamente.",
+      requestTooLarge:
+        "Não foi possível enviar o pedido. Pode ser demasiado grande: reduza as imagens e tente novamente.",
+      limit: "Tem pedidos em aberto a mais. Feche algum antes de abrir outro.",
+      rateLimited: "Enviou muitos pedidos seguidos. Tente novamente mais tarde.",
+      generic: "Não foi possível enviar o pedido. Tente novamente.",
+    },
+    successHeading: "Pedido enviado",
+    successNumber: (number) => `O seu pedido tem o número ${number}.`,
+    successBody: "A equipa vai responder na sua conta e por e-mail.",
+    successView: "Ver o pedido",
+    successAgain: "Enviar outro pedido",
+    emailFallback: "Prefere e-mail?",
+    navLabel: "Suporte",
+    orderHelp: "Preciso de ajuda com esta encomenda",
+    ticketLink: "Abrir um pedido de apoio",
+    listTitle: "Os meus pedidos de apoio",
+    listHeading: "Os seus pedidos de apoio",
+    listLead: "Acompanhe aqui as conversas com a equipa.",
+    listLabel: "Pedidos de apoio",
+    loadMore: "Ver mais pedidos",
+    loadError: "Não foi possível carregar os pedidos de apoio.",
+    emptyTitle: "Ainda não tem pedidos de apoio",
+    emptyBody:
+      "Se precisar de ajuda com uma encomenda ou com a sua conta, abra um pedido e a equipa responde aqui.",
+    emptyCta: "Abrir um pedido de apoio",
+    newRequest: "Novo pedido",
+    orderRef: (number) => `Encomenda ${number}`,
+    lastActivity: (date) => `Última atividade: ${date}`,
+    statuses: {
+      open: "Aberto",
+      answered: "Respondido",
+      waitingCustomer: "À espera da sua resposta",
+      closed: "Fechado",
+    },
+    statusHints: {
+      open: "Recebemos o seu pedido. A equipa vai responder nesta página e por e-mail.",
+      answered:
+        "A equipa respondeu. Se ficou resolvido, pode fechar o pedido; se não, responda abaixo.",
+      waitingCustomer: "A equipa precisa de mais informações suas. Responda abaixo para continuar.",
+      closed: "Este pedido está fechado.",
+    },
+    threadTitle: "Pedido de apoio",
+    back: "Voltar aos pedidos de apoio",
+    ticketNumber: (number) => `Pedido n.º ${number}`,
+    openedOn: (date) => `Aberto em ${date}`,
+    messagesLabel: "Mensagens",
+    authors: { customer: "Você", staff: "Equipa Memoria Print" },
+    notFoundTitle: "Pedido não encontrado",
+    notFoundBody: "Este pedido de apoio não existe ou não pertence a esta conta.",
+    attachmentsShown: "Imagens anexadas",
+    attachmentView: (name) => `Ver a imagem ${name}`,
+    attachmentLoading: "A carregar a imagem...",
+    attachmentError: "Não foi possível abrir a imagem. Tente novamente.",
+    attachmentOpen: (name) => `Abrir a imagem ${name} num novo separador`,
+    attachmentAlt: (name) => `Imagem anexada: ${name}`,
+    attachmentNameless: "imagem",
+    replyHeading: "Responder",
+    replyLabel: "A sua resposta",
+    replySubmit: "Enviar resposta",
+    replySending: "A enviar...",
+    replyDone: "Resposta enviada.",
+    closedReopen:
+      "Este pedido está fechado. Se responder nos próximos 30 dias, volta a ser aberto.",
+    closedExpired:
+      "Este pedido está fechado há demasiado tempo para ser reaberto. Abra um novo pedido.",
+    replyUnavailable: "Não é possível responder a este pedido neste momento.",
+    closeButton: "Fechar pedido",
+    closeTitle: "Fechar este pedido?",
+    closeBody:
+      "Fica registado como resolvido. Pode voltar a abri-lo respondendo nos 30 dias seguintes.",
+    closeConfirm: "Fechar pedido",
+    closeCancel: "Cancelar",
+    closing: "A fechar...",
+    closeDone: "Pedido fechado.",
+    expired: "Este pedido já não pode ser reaberto. Abra um novo pedido.",
+    messageLimit: "Este pedido atingiu o limite de mensagens. Abra um novo pedido.",
+    attachmentLimit: "Este pedido atingiu o limite de imagens.",
   },
   dataRequest: {
     heading: "Os seus dados",
-    body: "Pode descarregar uma cópia dos seus dados diretamente, acima. Para qualquer outro pedido sobre dados pessoais, escreva-nos a partir do e-mail da sua conta. Respondemos por e-mail depois de confirmar a sua identidade.",
+    body: "Pode descarregar uma cópia dos seus dados diretamente, acima. Para qualquer outro pedido sobre dados pessoais, abra um pedido de apoio. A equipa responde depois de confirmar a sua identidade.",
     subject: "Pedido sobre dados pessoais",
-    link: "Outro pedido sobre dados pessoais",
+    link: "Abrir pedido sobre dados pessoais",
     eraseHint: "Pode também apagar a sua conta diretamente:",
   },
   dataExport: {
@@ -1558,12 +1778,130 @@ const en: ShopTexts = {
     link: "Contact us",
     generalSubject: "Customer support",
     orderSubject: "Support for order {number}",
+    newTitle: "New support request",
+    newHeading: "Contact us",
+    newLead: "Tell us what is going on. The team replies in your account and by e-mail.",
+    cardWarning: "Do not send card details or passwords.",
+    categoryLabel: "Request topic",
+    categories: { order: "Order", dataRequest: "Request about my data", other: "Something else" },
+    kindLabel: "What you need",
+    kinds: {
+      access: "Access my data",
+      erasure: "Erase my data",
+      rectification: "Correct my data",
+      other: "Other request",
+    },
+    dataHint:
+      "You can export or delete your data directly in the account settings. This request is kept as a record.",
+    dataExportLink: "Export my data",
+    dataEraseLink: "Delete my account",
+    orderLabel: "Order number (optional)",
+    orderHint: "Only orders placed with this account e-mail.",
+    subjectLabel: "Title",
+    bodyLabel: "Message",
+    bodyCount: (used, max) => `${used} of ${max} characters`,
+    attachmentsLabel: "Images (optional)",
+    attachmentsHint: "Up to 3 JPEG, PNG or WebP images, 5 MB each at most.",
+    addImages: "Add images",
+    removeImage: (name) => `Remove image ${name}`,
+    previewAlt: (name) => `Preview of ${name}`,
+    imageCount: (used, max) => `${used} of ${max} images`,
+    honeypotLabel: "Leave this field empty",
+    submit: "Send request",
+    sending: "Sending...",
+    errors: {
+      category: "Choose the request topic.",
+      kind: "Choose what you need.",
+      subject: "The title must have between 3 and 120 characters.",
+      body: "The message must have between 1 and 4000 characters.",
+      order: "Check the order number.",
+      orderNotFound: "We could not find that order in this account.",
+      attachmentMime: "Only JPEG, PNG or WebP images are accepted.",
+      attachmentSize: "Each image can be 5 MB at most.",
+      attachmentCount: "You can attach up to 3 images.",
+      attachmentUnavailable: "The images could not be saved. Please try again.",
+      requestTooLarge:
+        "The request could not be sent. It may be too large: reduce the images and try again.",
+      limit: "You have too many open requests. Close one before opening another.",
+      rateLimited: "You sent many requests in a row. Please try again later.",
+      generic: "The request could not be sent. Please try again.",
+    },
+    successHeading: "Request sent",
+    successNumber: (number) => `Your request number is ${number}.`,
+    successBody: "The team will reply in your account and by e-mail.",
+    successView: "View the request",
+    successAgain: "Send another request",
+    emailFallback: "Prefer e-mail?",
+    navLabel: "Support",
+    orderHelp: "I need help with this order",
+    ticketLink: "Open a support request",
+    listTitle: "My support requests",
+    listHeading: "Your support requests",
+    listLead: "Follow your conversations with the team here.",
+    listLabel: "Support requests",
+    loadMore: "Show more requests",
+    loadError: "We could not load your support requests.",
+    emptyTitle: "You have no support requests yet",
+    emptyBody:
+      "If you need help with an order or your account, open a request and the team will reply here.",
+    emptyCta: "Open a support request",
+    newRequest: "New request",
+    orderRef: (number) => `Order ${number}`,
+    lastActivity: (date) => `Last activity: ${date}`,
+    statuses: {
+      open: "Open",
+      answered: "Answered",
+      waitingCustomer: "Waiting for your reply",
+      closed: "Closed",
+    },
+    statusHints: {
+      open: "We received your request. The team will reply on this page and by e-mail.",
+      answered:
+        "The team has replied. If it is sorted, you can close the request; if not, reply below.",
+      waitingCustomer: "The team needs more information from you. Reply below to continue.",
+      closed: "This request is closed.",
+    },
+    threadTitle: "Support request",
+    back: "Back to support requests",
+    ticketNumber: (number) => `Request no. ${number}`,
+    openedOn: (date) => `Opened on ${date}`,
+    messagesLabel: "Messages",
+    authors: { customer: "You", staff: "Memoria Print team" },
+    notFoundTitle: "Request not found",
+    notFoundBody: "This support request does not exist or does not belong to this account.",
+    attachmentsShown: "Attached images",
+    attachmentView: (name) => `View image ${name}`,
+    attachmentLoading: "Loading the image...",
+    attachmentError: "We could not open the image. Please try again.",
+    attachmentOpen: (name) => `Open image ${name} in a new tab`,
+    attachmentAlt: (name) => `Attached image: ${name}`,
+    attachmentNameless: "image",
+    replyHeading: "Reply",
+    replyLabel: "Your reply",
+    replySubmit: "Send reply",
+    replySending: "Sending...",
+    replyDone: "Reply sent.",
+    closedReopen: "This request is closed. If you reply within 30 days, it will be reopened.",
+    closedExpired:
+      "This request has been closed too long to be reopened. Please open a new request.",
+    replyUnavailable: "You cannot reply to this request right now.",
+    closeButton: "Close request",
+    closeTitle: "Close this request?",
+    closeBody:
+      "It will be marked as resolved. You can reopen it by replying within the next 30 days.",
+    closeConfirm: "Close request",
+    closeCancel: "Cancel",
+    closing: "Closing...",
+    closeDone: "Request closed.",
+    expired: "This request can no longer be reopened. Please open a new request.",
+    messageLimit: "This request reached its message limit. Please open a new request.",
+    attachmentLimit: "This request reached its image limit.",
   },
   dataRequest: {
     heading: "Your data",
-    body: "You can download a copy of your data directly, above. For any other request about personal data, write to us from your account email. We reply by email after confirming your identity.",
+    body: "You can download a copy of your data directly, above. For any other request about personal data, open a support request. The team replies after confirming your identity.",
     subject: "Personal data request",
-    link: "Another personal data request",
+    link: "Open a personal data request",
     eraseHint: "You can also delete your account directly:",
   },
   dataExport: {
@@ -2220,12 +2558,131 @@ const es: ShopTexts = {
     link: "Habla con nosotros",
     generalSubject: "Atención al cliente",
     orderSubject: "Atención al pedido {number}",
+    newTitle: "Nueva solicitud de ayuda",
+    newHeading: "Escríbenos",
+    newLead: "Cuéntanos qué pasa. El equipo responde en tu cuenta y por correo.",
+    cardWarning: "No envíes datos de tarjeta ni contraseñas.",
+    categoryLabel: "Asunto de la solicitud",
+    categories: { order: "Pedido", dataRequest: "Solicitud sobre mis datos", other: "Otro asunto" },
+    kindLabel: "Qué necesitas",
+    kinds: {
+      access: "Acceder a mis datos",
+      erasure: "Borrar mis datos",
+      rectification: "Corregir mis datos",
+      other: "Otra solicitud",
+    },
+    dataHint:
+      "Puedes exportar o eliminar tus datos directamente en los ajustes de la cuenta. Esta solicitud queda registrada.",
+    dataExportLink: "Exportar mis datos",
+    dataEraseLink: "Eliminar mi cuenta",
+    orderLabel: "Número de pedido (opcional)",
+    orderHint: "Solo pedidos hechos con el correo de esta cuenta.",
+    subjectLabel: "Título",
+    bodyLabel: "Mensaje",
+    bodyCount: (used, max) => `${used} de ${max} caracteres`,
+    attachmentsLabel: "Imágenes (opcional)",
+    attachmentsHint: "Hasta 3 imágenes JPEG, PNG o WebP, de 5 MB como máximo cada una.",
+    addImages: "Añadir imágenes",
+    removeImage: (name) => `Quitar la imagen ${name}`,
+    previewAlt: (name) => `Vista previa de ${name}`,
+    imageCount: (used, max) => `${used} de ${max} imágenes`,
+    honeypotLabel: "Deja este campo vacío",
+    submit: "Enviar solicitud",
+    sending: "Enviando...",
+    errors: {
+      category: "Elige el asunto de la solicitud.",
+      kind: "Elige qué necesitas.",
+      subject: "El título debe tener entre 3 y 120 caracteres.",
+      body: "El mensaje debe tener entre 1 y 4000 caracteres.",
+      order: "Revisa el número de pedido.",
+      orderNotFound: "No hemos encontrado ese pedido en esta cuenta.",
+      attachmentMime: "Solo se aceptan imágenes JPEG, PNG o WebP.",
+      attachmentSize: "Cada imagen puede pesar 5 MB como máximo.",
+      attachmentCount: "Puedes adjuntar hasta 3 imágenes.",
+      attachmentUnavailable: "No se pudieron guardar las imágenes. Inténtalo de nuevo.",
+      requestTooLarge:
+        "No se pudo enviar la solicitud. Puede ser demasiado grande: reduce las imágenes e inténtalo de nuevo.",
+      limit: "Tienes demasiadas solicitudes abiertas. Cierra alguna antes de abrir otra.",
+      rateLimited: "Has enviado muchas solicitudes seguidas. Inténtalo más tarde.",
+      generic: "No se pudo enviar la solicitud. Inténtalo de nuevo.",
+    },
+    successHeading: "Solicitud enviada",
+    successNumber: (number) => `Tu solicitud tiene el número ${number}.`,
+    successBody: "El equipo responderá en tu cuenta y por correo.",
+    successView: "Ver la solicitud",
+    successAgain: "Enviar otra solicitud",
+    emailFallback: "¿Prefieres el correo?",
+    navLabel: "Soporte",
+    orderHelp: "Necesito ayuda con este pedido",
+    ticketLink: "Abrir una solicitud de ayuda",
+    listTitle: "Mis solicitudes de ayuda",
+    listHeading: "Tus solicitudes de ayuda",
+    listLead: "Sigue aquí tus conversaciones con el equipo.",
+    listLabel: "Solicitudes de ayuda",
+    loadMore: "Ver más solicitudes",
+    loadError: "No hemos podido cargar tus solicitudes de ayuda.",
+    emptyTitle: "Todavía no tienes solicitudes de ayuda",
+    emptyBody:
+      "Si necesitas ayuda con un pedido o con tu cuenta, abre una solicitud y el equipo responderá aquí.",
+    emptyCta: "Abrir una solicitud de ayuda",
+    newRequest: "Nueva solicitud",
+    orderRef: (number) => `Pedido ${number}`,
+    lastActivity: (date) => `Última actividad: ${date}`,
+    statuses: {
+      open: "Abierta",
+      answered: "Respondida",
+      waitingCustomer: "Esperando tu respuesta",
+      closed: "Cerrada",
+    },
+    statusHints: {
+      open: "Hemos recibido tu solicitud. El equipo responderá en esta página y por correo.",
+      answered:
+        "El equipo ha respondido. Si ya está resuelto, puedes cerrarla; si no, responde abajo.",
+      waitingCustomer: "El equipo necesita más información tuya. Responde abajo para continuar.",
+      closed: "Esta solicitud está cerrada.",
+    },
+    threadTitle: "Solicitud de ayuda",
+    back: "Volver a las solicitudes de ayuda",
+    ticketNumber: (number) => `Solicitud n.º ${number}`,
+    openedOn: (date) => `Abierta el ${date}`,
+    messagesLabel: "Mensajes",
+    authors: { customer: "Tú", staff: "Equipo Memoria Print" },
+    notFoundTitle: "Solicitud no encontrada",
+    notFoundBody: "Esta solicitud de ayuda no existe o no pertenece a esta cuenta.",
+    attachmentsShown: "Imágenes adjuntas",
+    attachmentView: (name) => `Ver la imagen ${name}`,
+    attachmentLoading: "Cargando la imagen...",
+    attachmentError: "No hemos podido abrir la imagen. Inténtalo de nuevo.",
+    attachmentOpen: (name) => `Abrir la imagen ${name} en una pestaña nueva`,
+    attachmentAlt: (name) => `Imagen adjunta: ${name}`,
+    attachmentNameless: "imagen",
+    replyHeading: "Responder",
+    replyLabel: "Tu respuesta",
+    replySubmit: "Enviar respuesta",
+    replySending: "Enviando...",
+    replyDone: "Respuesta enviada.",
+    closedReopen:
+      "Esta solicitud está cerrada. Si respondes en los próximos 30 días, se vuelve a abrir.",
+    closedExpired:
+      "Esta solicitud lleva demasiado tiempo cerrada para reabrirse. Abre una nueva solicitud.",
+    replyUnavailable: "No es posible responder a esta solicitud ahora mismo.",
+    closeButton: "Cerrar solicitud",
+    closeTitle: "¿Cerrar esta solicitud?",
+    closeBody:
+      "Quedará marcada como resuelta. Puedes reabrirla respondiendo en los 30 días siguientes.",
+    closeConfirm: "Cerrar solicitud",
+    closeCancel: "Cancelar",
+    closing: "Cerrando...",
+    closeDone: "Solicitud cerrada.",
+    expired: "Esta solicitud ya no puede reabrirse. Abre una nueva solicitud.",
+    messageLimit: "Esta solicitud alcanzó el límite de mensajes. Abre una nueva solicitud.",
+    attachmentLimit: "Esta solicitud alcanzó el límite de imágenes.",
   },
   dataRequest: {
     heading: "Tus datos",
-    body: "Puedes descargar una copia de tus datos directamente, arriba. Para cualquier otra solicitud sobre datos personales, escríbenos desde el email de tu cuenta. Respondemos por email tras confirmar tu identidad.",
+    body: "Puedes descargar una copia de tus datos directamente, arriba. Para cualquier otra solicitud sobre datos personales, abre una solicitud de ayuda. El equipo responde tras confirmar tu identidad.",
     subject: "Solicitud sobre datos personales",
-    link: "Otra solicitud sobre datos personales",
+    link: "Abrir solicitud sobre datos personales",
     eraseHint: "También puedes eliminar tu cuenta directamente:",
   },
   dataExport: {

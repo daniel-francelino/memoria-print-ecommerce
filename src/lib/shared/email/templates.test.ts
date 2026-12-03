@@ -134,3 +134,34 @@ describe("newsletter confirm", () => {
     expect(renderEmail("es", input)).toEqual(renderEmail(EmailLocale.En, input));
   });
 });
+
+describe("support e-mails", () => {
+  const ticketUrl = "https://shop.example/account/support/42";
+  const templates = [EmailTemplate.SupportReceived, EmailTemplate.SupportReply] as const;
+
+  it("renders every locale with the number and link, no sales language or customer text", () => {
+    for (const template of templates) {
+      for (const locale of [...Object.values(EmailLocale), "es", "pt"]) {
+        const mail = renderEmail(locale, { template, ticketNumber: 42, ticketUrl });
+        expect(mail.subject).toContain("#42");
+        expect(mail.text).toContain(ticketUrl);
+        expect(mail.text).not.toContain("?");
+        expect(`${mail.subject} ${mail.text}`).not.toMatch(
+          /compre|promoção|exclusivo|buy|sale|undefined|\{|\$|<|assunto|subject|horas|hours/i,
+        );
+        expect(Object.keys(mail).sort()).toEqual(["subject", "text"]);
+      }
+    }
+  });
+
+  it("uses the locale copy and falls back to English for Spanish and to pt-PT for pt", () => {
+    for (const template of templates) {
+      const input = { template, ticketNumber: 7, ticketUrl } as const;
+      expect(renderEmail("es", input)).toEqual(renderEmail(EmailLocale.En, input));
+      expect(renderEmail("pt", input)).toEqual(renderEmail(EmailLocale.PtPt, input));
+      expect(renderEmail(EmailLocale.PtBr, input)).not.toEqual(
+        renderEmail(EmailLocale.PtPt, input),
+      );
+    }
+  });
+});

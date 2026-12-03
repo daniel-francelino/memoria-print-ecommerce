@@ -43,16 +43,20 @@ function FieldLabel({
 }
 
 function FieldMessage({
+  id,
   error,
   hint,
 }: {
+  id?: string | undefined;
   error?: string | undefined;
   hint?: ReactNode | undefined;
 }) {
   const content = error ?? hint;
   if (!content) return null;
   return (
-    <p className={cn("text-xs", error ? "text-destructive" : "text-muted-foreground")}>{content}</p>
+    <p id={id} className={cn("text-xs", error ? "text-destructive" : "text-muted-foreground")}>
+      {content}
+    </p>
   );
 }
 
@@ -188,6 +192,7 @@ export function TextAreaField({
   rows,
   error,
   disabled,
+  readOnly,
 }: {
   id: string;
   label: string;
@@ -198,7 +203,9 @@ export function TextAreaField({
   rows: number;
   error?: string | undefined;
   disabled?: boolean;
+  readOnly?: boolean;
 }) {
+  const messageId = `${id}-message`;
   return (
     <div className="space-y-1.5">
       <FieldLabel htmlFor={id} tip={tip}>
@@ -208,12 +215,15 @@ export function TextAreaField({
         id={id}
         value={value}
         disabled={disabled}
+        readOnly={readOnly}
+        aria-disabled={readOnly || undefined}
         maxLength={maxLength}
         rows={rows}
         aria-invalid={error ? true : undefined}
+        aria-describedby={messageId}
         onChange={(event) => onValueChange(event.target.value)}
       />
-      <FieldMessage error={error} hint={`${value.length}/${maxLength} caracteres`} />
+      <FieldMessage id={messageId} error={error} hint={`${value.length}/${maxLength} caracteres`} />
     </div>
   );
 }

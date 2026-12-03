@@ -5,12 +5,17 @@ import { AccountState, AccountStateKind } from "@/components/site/shop/account/a
 import { useSessionExpiry } from "@/components/site/shop/account/use-session-expiry";
 import { ShopLoading, ShopLoadingVariant } from "@/components/site/shop/shop-states";
 import { ReorderButton } from "@/components/site/shop/account/reorder-button";
-import { shopLinkClass, shopMutedLinkClass } from "@/components/site/shop/shop-styles";
-import { SupportLink } from "@/components/site/shop/support-link";
+import {
+  shopLinkClass,
+  shopMutedLinkClass,
+  shopSecondaryButtonClass,
+} from "@/components/site/shop/shop-styles";
 import { TrackingOrderView } from "@/components/site/shop/tracking-order-view";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { EMAIL_ADDRESS, mailtoUrl } from "@/lib/shared/contact";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { getAccountOrder } from "@/lib/site/shop/account/account-orders.functions";
+import { supportOrderSubject } from "@/lib/site/shop/support/support-view";
 import { isOrderNumber } from "@/lib/site/shop/account/account-area";
 import { TRACK_PATH } from "@/lib/site/shop/shop-paths";
 
@@ -24,7 +29,9 @@ const lookup = async (number: string) => {
 };
 
 export function OrderDetail({ number }: { number: string }) {
-  const texts = useShopTexts().account;
+  const shopTexts = useShopTexts();
+  const texts = shopTexts.account;
+  const supportTexts = shopTexts.support;
   const valid = isOrderNumber(number);
   const query = useQuery({
     queryKey: [QueryKey.AccountOrder, number],
@@ -56,7 +63,21 @@ export function OrderDetail({ number }: { number: string }) {
           {texts.orderDetail.codeNoteLink}
         </a>
       </p>
-      <SupportLink orderNumber={query.data.number} />
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <Link
+          to="/account/support/new"
+          search={{ order: query.data.number }}
+          className={shopSecondaryButtonClass}
+        >
+          {supportTexts.orderHelp}
+        </Link>
+        <a
+          href={mailtoUrl(supportOrderSubject(supportTexts, query.data.number))}
+          className={shopMutedLinkClass}
+        >
+          {supportTexts.emailFallback} {EMAIL_ADDRESS}
+        </a>
+      </div>
     </AccountShell>
   );
 }

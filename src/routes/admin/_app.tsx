@@ -24,6 +24,7 @@ import { adminHead } from "@/lib/shared/auth/head";
 import { blockedDestination } from "@/lib/shared/auth/redirect";
 import { getAuthState } from "@/lib/shared/auth/session.functions";
 import { getPendingCount } from "@/lib/shared/auth/users.functions";
+import { getSupportOpenCount } from "@/lib/site/support/support-admin.functions";
 import { countCustomRequests } from "@/lib/cms/requests/requests.functions";
 import { useSessionWatch } from "@/lib/shared/auth/use-session-watch";
 import { logError } from "@/lib/shared/logger";
@@ -44,13 +45,15 @@ export const Route = createFileRoute("/admin/_app")({
   },
   staleTime: 30_000,
   loader: async ({ context }) => {
-    const [pending, requests] = await Promise.all([
+    const [pending, requests, support] = await Promise.all([
       can(context.auth, Action.Users.Approve) ? getPendingCount() : 0,
       can(context.auth, Action.Site.Requests) ? countCustomRequests().catch(() => null) : null,
+      can(context.auth, Action.Support.View) ? getSupportOpenCount().catch(() => null) : null,
     ]);
     return {
       pending,
       newRequests: requests?.ok ? (requests.counts.new ?? 0) : 0,
+      openSupport: support?.ok ? support.openCount : 0,
     };
   },
   notFoundComponent: AdminNotFound,
@@ -60,7 +63,7 @@ export const Route = createFileRoute("/admin/_app")({
 
 function AdminLayout() {
   const { auth } = Route.useRouteContext();
-  const { pending, newRequests } = Route.useLoaderData();
+  const { pending, newRequests, openSupport } = Route.useLoaderData();
   useSessionWatch();
   const inSite = useRouterState({ select: (state) => inSiteSpace(state.location.pathname) });
   const fullScreen = useRouterState({
@@ -92,7 +95,7 @@ function AdminLayout() {
           Saltar para o conteúdo
         </a>
 
-        <AppSidebar auth={auth} counters={{ pendingUsers: pending, newRequests }} />
+        <AppSidebar auth={auth} counters={{ pendingUsers: pending, newRequests, openSupport }} />
 
         <SidebarInset>
           <header className="sticky top-0 z-10 flex h-[calc(3.5rem+env(safe-area-inset-top))] items-center gap-2 border-b border-border bg-background/95 px-4 pt-[env(safe-area-inset-top)] backdrop-blur pointer-coarse:h-[calc(4rem+env(safe-area-inset-top))]">

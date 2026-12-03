@@ -79,6 +79,7 @@ export const ServiceRpc = {
   CustomerSupportList: "customer_support_list",
   CustomerSupportReply: "customer_support_reply",
   SupportAttachmentsPurgeDone: "support_attachments_purge_done",
+  SupportAttachmentsPurgeFailed: "support_attachments_purge_failed",
   SupportAttachmentsPurgeList: "support_attachments_purge_list",
   ShopTrackingCodeLive: "shop_tracking_code_live",
   ShopTrackingCodesPurge: "shop_tracking_codes_purge",

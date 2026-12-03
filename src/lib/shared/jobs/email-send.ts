@@ -3,6 +3,7 @@ import {
   renderEmail,
   NEWSLETTER_CONFIRM_PATH,
   NEWSLETTER_UNSUBSCRIBE_PATH,
+  SUPPORT_TICKET_PATH,
   WAITLIST_CONFIRM_PATH,
   WAITLIST_FORGET_PATH,
   type TemplateInput,
@@ -85,6 +86,11 @@ export const emailPayloadSchema = z.discriminatedUnion("template", [
     subscriberId: z.string().uuid(),
   }),
   z.object({
+    template: z.enum([EmailTemplate.SupportReceived, EmailTemplate.SupportReply]),
+    ...recipient,
+    ticketNumber: z.number().int().positive(),
+  }),
+  z.object({
     template: z.literal(EmailTemplate.ShippingNotice),
     ...recipient,
     orderNumber,
@@ -157,6 +163,13 @@ const inputOf = async (
         unsubscribeUrl: `${base}${NEWSLETTER_UNSUBSCRIBE_PATH}?token=${encodeURIComponent(unsubscribeToken)}`,
       };
     }
+    case EmailTemplate.SupportReceived:
+    case EmailTemplate.SupportReply:
+      return {
+        template: payload.template,
+        ticketNumber: payload.ticketNumber,
+        ticketUrl: `${siteUrlOf(readEnv)}${SUPPORT_TICKET_PATH}/${payload.ticketNumber}`,
+      };
     case EmailTemplate.AccountSecurityNotice:
     case EmailTemplate.ShippingNotice:
     case EmailTemplate.DeliveryNotice:

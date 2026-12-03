@@ -295,6 +295,81 @@ describe("email.send handler", () => {
     expect(rpc).toHaveBeenCalledWith(ServiceRpc.JobsScrubPayload, expect.anything());
   });
 
+  it("sends support e-mails with the account ticket link and nothing else, then scrubs", async () => {
+    for (const template of [EmailTemplate.SupportReceived, EmailTemplate.SupportReply]) {
+      const { sender, rpc, handler } = build();
+      await handler(
+        job({
+          template,
+          to: "ana@example.pt",
+          locale: "pt-BR",
+          ticketNumber: 42,
+          subject: "SECRET SUBJECT",
+          body: "SECRET BODY",
+        }),
+        rpc,
+      );
+      expect(sender.sent).toHaveLength(1);
+      const mail = sender.sent[0];
+      expect(mail?.text).toContain("https://shop.example/account/support/42");
+      expect(mail?.text).not.toContain("?token");
+      expect(`${mail?.subject} ${mail?.text}`).not.toMatch(/SECRET/);
+      expect(rpc).toHaveBeenCalledWith(ServiceRpc.JobsScrubPayload, {
+        p_id: "job-1",
+        p_token: TOKEN_CLAIM,
+      });
+    }
+  });
+
+  it("renders support e-mails in pt-PT when the account locale is pt", async () => {
+    const { sender, rpc, handler } = build();
+    await handler(
+      job({ template: EmailTemplate.SupportReply, to: "a@b.co", locale: "pt", ticketNumber: 3 }),
+      rpc,
+    );
+    expect(sender.sent[0]?.subject).toContain("A nossa equipa respondeu");
+  });
+
+  it("rejects a bad support payload without sending and keeps the error free of the payload", async () => {
+    const { sender, rpc, handler } = build();
+    for (const bad of [
+      { template: EmailTemplate.SupportReceived, to: "a@b.co", locale: "pt" },
+      { template: EmailTemplate.SupportReply, to: "a@b.co", locale: "pt", ticketNumber: 0 },
+      { template: EmailTemplate.SupportReply, to: "a@b.co", locale: "pt", ticketNumber: "7" },
+      { template: EmailTemplate.SupportReply, to: "not-mail", locale: "pt", ticketNumber: 7 },
+    ]) {
+      await expect(handler(job(bad), rpc)).rejects.toThrow();
+    }
+    expect(sender.sent).toHaveLength(0);
+    await expect(
+      handler(
+        job(
+          { template: EmailTemplate.SupportReply, to: "a@b.co", locale: "pt" },
+          EMAIL_MAX_ATTEMPTS,
+        ),
+        rpc,
+      ),
+    ).rejects.toThrow();
+    expect(rpc).toHaveBeenCalledWith(ServiceRpc.JobsScrubPayload, expect.anything());
+  });
+
+  it("fails closed for support e-mails without SITE_URL", async () => {
+    const sender = createFakeEmailSender();
+    const handler = createEmailSendHandler({ sender, readEnv: () => undefined, now: () => NOW });
+    await expect(
+      handler(
+        job({
+          template: EmailTemplate.SupportReceived,
+          to: "a@b.co",
+          locale: "en",
+          ticketNumber: 1,
+        }),
+        vi.fn(async () => undefined),
+      ),
+    ).rejects.toThrow("site_url_missing");
+    expect(sender.sent).toHaveLength(0);
+  });
+
   it("scrubs after the final failed attempt and rejects an invalid payload", async () => {
     const { sender, rpc, handler } = build();
     sender.failNext(new Error("provider down"));

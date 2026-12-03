@@ -18,6 +18,7 @@ export function AccountNav() {
   const failedText = useShopTexts().account.signOutFailed;
   const favoritesLabel = useShopTexts().favorites.navLabel;
   const addressesLabel = useShopTexts().addresses.navLabel;
+  const supportLabel = useShopTexts().support.navLabel;
   const router = useRouter();
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
@@ -45,6 +46,8 @@ export function AccountNav() {
     queryClient.removeQueries({ queryKey: [QueryKey.AccountAddresses] });
     queryClient.removeQueries({ queryKey: [QueryKey.AccountFavorites] });
     queryClient.removeQueries({ queryKey: [QueryKey.AccountFavoriteIds] });
+    queryClient.removeQueries({ queryKey: [QueryKey.AccountSupportList] });
+    queryClient.removeQueries({ queryKey: [QueryKey.AccountSupportTicket] });
     queryClient.setQueryData([QueryKey.AccountSession], signedOut);
     await queryClient.invalidateQueries({ queryKey: [QueryKey.AccountSession] });
     await router.navigate({ href: signInHref(null) });
@@ -68,6 +71,9 @@ export function AccountNav() {
         </Link>
         <Link to="/account/addresses" activeProps={activeLinkProps} className={shopMutedLinkClass}>
           {addressesLabel}
+        </Link>
+        <Link to="/account/support" activeProps={activeLinkProps} className={shopMutedLinkClass}>
+          {supportLabel}
         </Link>
         <Link to="/account/settings" activeProps={activeLinkProps} className={shopMutedLinkClass}>
           {texts.settings}

@@ -6,7 +6,7 @@ declare
   home uuid := (select id from public.site_pages where system_key = 'home');
   catalog uuid := (select id from public.site_pages where system_key = 'catalog');
   hero uuid; custom_id uuid; story uuid; final_id uuid;
-  markets_id uuid; benefits uuid; grid uuid; row1 uuid; how uuid; contact uuid;
+  markets_id uuid; benefits uuid; newsletter uuid; grid uuid; row1 uuid; how uuid; contact uuid;
   link_catalog jsonb;
   doomed record;
   ord int := 0;
@@ -88,9 +88,9 @@ begin
 
   delete from public.site_page_blocks pb using public.site_blocks b
    where pb.page_id = home and pb.block_id = b.id
-     and b.component in ('productRow', 'collections', 'collectionGrid', 'cardsGrid', 'steps', 'faq', 'contactBlock', 'benefits');
+     and b.component in ('productRow', 'collections', 'collectionGrid', 'cardsGrid', 'steps', 'faq', 'contactBlock', 'benefits', 'newsletter');
   delete from public.site_blocks b
-   where b.component in ('productRow', 'collections', 'collectionGrid', 'cardsGrid', 'steps', 'faq', 'contactBlock', 'benefits')
+   where b.component in ('productRow', 'collections', 'collectionGrid', 'cardsGrid', 'steps', 'faq', 'contactBlock', 'benefits', 'newsletter')
      and b.scope = 'page' and not exists (select 1 from public.site_page_blocks pb where pb.block_id = b.id);
 
   insert into public.site_blocks (component, content) values ('benefits', jsonb_build_object(
@@ -107,6 +107,14 @@ begin
       jsonb_build_object('icon', 'headset',
         'title', pg_temp.t('Fala connosco', 'Talk to us', 'Habla con nosotros'),
         'text', pg_temp.t('Ajuda pelo WhatsApp com dúvidas', 'Help on WhatsApp with any questions', 'Ayuda por WhatsApp con tus dudas'))))) returning id into benefits;
+
+  insert into public.site_blocks (component, content) values ('newsletter', jsonb_build_object(
+    'title', pg_temp.t('Receba novidades da Memoria Print', 'Get news from Memoria Print', 'Recibe novedades de Memoria Print'),
+    'text', pg_temp.t('Deixe o seu e-mail para saber de novos prints e coleções.', 'Leave your e-mail to hear about new prints and collections.', 'Deja tu e-mail para saber de nuevos prints y colecciones.'),
+    'buttonLabel', pg_temp.t('Subscrever', 'Subscribe', 'Suscribirme'),
+    'successText', pg_temp.t('Verifique o seu e-mail para concluir a subscrição.', 'Check your e-mail to finish subscribing.', 'Revisa tu e-mail para terminar la suscripción.'),
+    'errorText', pg_temp.t('Não foi possível subscrever agora. Tente de novo daqui a pouco.', 'We could not subscribe you right now. Please try again in a moment.', 'No se pudo suscribir ahora. Inténtalo de nuevo en un momento.'),
+    'tooManyText', pg_temp.t('Demasiadas tentativas. Tente de novo mais tarde.', 'Too many attempts. Please try again later.', 'Demasiados intentos. Inténtalo de nuevo más tarde.'))) returning id into newsletter;
 
   insert into public.site_blocks (component, content) values ('collectionGrid', jsonb_build_object(
     'eyebrow', pg_temp.t('', '', ''),
@@ -141,7 +149,7 @@ begin
     'text', pg_temp.t('Dúvidas sobre um print ou um pedido? Estamos por aqui.', 'Questions about a print or an order? We are here.', '¿Dudas sobre un print o un pedido? Estamos aquí.'),
     'showWhatsapp', true, 'showEmail', true, 'showInstagram', true)) returning id into contact;
 
-  seq := array[hero, grid, row1, how, custom_id, markets_id, story, benefits, contact, final_id];
+  seq := array[hero, grid, row1, how, custom_id, markets_id, story, benefits, newsletter, contact, final_id];
   update public.site_page_blocks set sort_order = sort_order + 1000 where page_id = home;
   foreach blk in array seq loop
     if blk is null then continue; end if;

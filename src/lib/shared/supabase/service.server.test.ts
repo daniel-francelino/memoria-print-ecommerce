@@ -165,6 +165,7 @@ describe("service rpc allowlist", () => {
       "shop_waitlist_join",
       "shop_waitlist_purge",
       "support_attachments_purge_done",
+      "support_attachments_purge_failed",
       "support_attachments_purge_list",
     ]);
   });

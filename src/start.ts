@@ -1,6 +1,7 @@
 import { createStart, createCsrfMiddleware, createMiddleware } from "@tanstack/react-start";
 import { renderErrorPage } from "./lib/shared/error-page";
 import { logError } from "@/lib/shared/logger";
+import { isOversizedFormRequest } from "@/lib/site/support/support-body-limit";
 
 const errorMiddleware = createMiddleware().server(async ({ next }) => {
   try {
@@ -17,10 +18,25 @@ const errorMiddleware = createMiddleware().server(async ({ next }) => {
   }
 });
 
+const TOO_LARGE_STATUS = 413;
+
+const formSizeMiddleware = createMiddleware().server(async ({ next, request, handlerType }) => {
+  if (
+    handlerType === "serverFn" &&
+    isOversizedFormRequest(
+      request.headers.get("content-type"),
+      request.headers.get("content-length"),
+    )
+  ) {
+    return new Response(null, { status: TOO_LARGE_STATUS });
+  }
+  return next();
+});
+
 const csrfMiddleware = createCsrfMiddleware({
   filter: (ctx) => ctx.handlerType === "serverFn",
 });
 
 export const startInstance = createStart(() => ({
-  requestMiddleware: [errorMiddleware, csrfMiddleware],
+  requestMiddleware: [errorMiddleware, formSizeMiddleware, csrfMiddleware],
 }));

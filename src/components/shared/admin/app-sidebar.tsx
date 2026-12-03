@@ -43,6 +43,12 @@ import {
   type NavItem,
 } from "./nav-config";
 
+const BADGE_LABELS: Record<NavBadge, string> = {
+  pendingUsers: "por analisar: ",
+  newRequests: "novos: ",
+  openSupport: "abertos: ",
+};
+
 type Counters = Partial<Record<NavBadge, number>>;
 
 function ItemBadge({ badge, counters }: { badge: NavBadge | undefined; counters: Counters }) {
@@ -51,7 +57,7 @@ function ItemBadge({ badge, counters }: { badge: NavBadge | undefined; counters:
   return (
     <SidebarMenuBadge className="bg-primary text-primary-foreground">
       <span className="sr-only">
-        {count} {badge === "newRequests" ? "novos: " : "por analisar: "}
+        {count} {BADGE_LABELS[badge as NavBadge]}
       </span>
       {count}
     </SidebarMenuBadge>

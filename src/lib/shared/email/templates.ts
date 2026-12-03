@@ -14,6 +14,8 @@ type Copy = {
   accountSecurityNotice: (event: EmailSecurityEvent) => RenderedEmail;
   waitlistConfirmation: (confirmUrl: string, forgetUrl: string) => RenderedEmail;
   newsletterConfirm: (confirmUrl: string, unsubscribeUrl: string) => RenderedEmail;
+  supportReceived: (ticketNumber: number, ticketUrl: string) => RenderedEmail;
+  supportReply: (ticketNumber: number, ticketUrl: string) => RenderedEmail;
   shippingNotice: (
     orderNumber: string,
     trackingUrl: string | null,
@@ -95,6 +97,22 @@ const COPY: Record<EmailLocale, Copy> = {
         `Para receber novidades da Memoria Print por e-mail, confirme a sua subscrição aqui: ${confirmUrl}`,
         "Se não foi você, ignore esta mensagem: sem confirmação, o seu e-mail não fica na lista e será apagado.",
         `Não quer receber? Apague o seu e-mail aqui: ${unsubscribeUrl}`,
+      ),
+    }),
+    supportReceived: (ticketNumber, ticketUrl) => ({
+      subject: `Recebemos o seu pedido de apoio #${ticketNumber}`,
+      text: lines(
+        `Recebemos o seu pedido de apoio #${ticketNumber}. Já está nas mãos da nossa equipa.`,
+        `Pode acompanhá-lo na sua conta: ${ticketUrl}`,
+        "Para ver o pedido, entre na sua conta.",
+      ),
+    }),
+    supportReply: (ticketNumber, ticketUrl) => ({
+      subject: `A nossa equipa respondeu ao seu pedido #${ticketNumber}`,
+      text: lines(
+        `A nossa equipa respondeu ao seu pedido de apoio #${ticketNumber}.`,
+        `Leia a resposta na sua conta: ${ticketUrl}`,
+        "Para ver a resposta, entre na sua conta.",
       ),
     }),
     shippingNotice: (orderNumber, trackingUrl, trackingCode) => ({
@@ -185,6 +203,22 @@ const COPY: Record<EmailLocale, Copy> = {
         `Não quer receber? Apague seu e-mail aqui: ${unsubscribeUrl}`,
       ),
     }),
+    supportReceived: (ticketNumber, ticketUrl) => ({
+      subject: `Recebemos o seu pedido de ajuda #${ticketNumber}`,
+      text: lines(
+        `Recebemos o seu pedido de ajuda #${ticketNumber}. Ele já está com a nossa equipe.`,
+        `Você pode acompanhar na sua conta: ${ticketUrl}`,
+        "Para ver o pedido, entre na sua conta.",
+      ),
+    }),
+    supportReply: (ticketNumber, ticketUrl) => ({
+      subject: `A nossa equipe respondeu ao seu pedido #${ticketNumber}`,
+      text: lines(
+        `A nossa equipe respondeu ao seu pedido de ajuda #${ticketNumber}.`,
+        `Leia a resposta na sua conta: ${ticketUrl}`,
+        "Para ver a resposta, entre na sua conta.",
+      ),
+    }),
     shippingNotice: (orderNumber, trackingUrl, trackingCode) => ({
       subject: `Seu pedido ${orderNumber} seguiu viagem`,
       text: lines(
@@ -272,6 +306,22 @@ const COPY: Record<EmailLocale, Copy> = {
         `Do not want it? Delete your email here: ${unsubscribeUrl}`,
       ),
     }),
+    supportReceived: (ticketNumber, ticketUrl) => ({
+      subject: `We received your support request #${ticketNumber}`,
+      text: lines(
+        `We received your support request #${ticketNumber}. It is now with our team.`,
+        `You can follow it in your account: ${ticketUrl}`,
+        "To view the request, sign in to your account.",
+      ),
+    }),
+    supportReply: (ticketNumber, ticketUrl) => ({
+      subject: `Our team replied to your request #${ticketNumber}`,
+      text: lines(
+        `Our team replied to your support request #${ticketNumber}.`,
+        `Read the reply in your account: ${ticketUrl}`,
+        "To view the reply, sign in to your account.",
+      ),
+    }),
     shippingNotice: (orderNumber, trackingUrl, trackingCode) => ({
       subject: `Your order ${orderNumber} has shipped`,
       text: lines(
@@ -296,6 +346,7 @@ export const WAITLIST_CONFIRM_PATH = "/shop/waitlist/confirm";
 export const WAITLIST_FORGET_PATH = "/shop/waitlist/forget";
 export const NEWSLETTER_CONFIRM_PATH = "/newsletter/confirm";
 export const NEWSLETTER_UNSUBSCRIBE_PATH = "/newsletter/unsubscribe";
+export const SUPPORT_TICKET_PATH = "/account/support";
 
 export const resolveEmailLocale = (locale: string): EmailLocale =>
   locale === PORTUGUESE
@@ -339,6 +390,11 @@ export type TemplateInput =
       unsubscribeUrl: string;
     }
   | {
+      template: typeof EmailTemplate.SupportReceived | typeof EmailTemplate.SupportReply;
+      ticketNumber: number;
+      ticketUrl: string;
+    }
+  | {
       template: typeof EmailTemplate.ShippingNotice;
       orderNumber: string;
       trackingUrl: string | null;
@@ -368,6 +424,10 @@ export const renderEmail = (rawLocale: string, input: TemplateInput): RenderedEm
       return copy.waitlistConfirmation(input.confirmUrl, input.forgetUrl);
     case EmailTemplate.NewsletterConfirm:
       return copy.newsletterConfirm(input.confirmUrl, input.unsubscribeUrl);
+    case EmailTemplate.SupportReceived:
+      return copy.supportReceived(input.ticketNumber, input.ticketUrl);
+    case EmailTemplate.SupportReply:
+      return copy.supportReply(input.ticketNumber, input.ticketUrl);
     case EmailTemplate.ShippingNotice:
       return copy.shippingNotice(input.orderNumber, input.trackingUrl, input.trackingCode ?? null);
     case EmailTemplate.DeliveryNotice:

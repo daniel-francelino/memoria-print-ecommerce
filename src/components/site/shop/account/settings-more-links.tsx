@@ -1,8 +1,8 @@
+import { Link } from "@tanstack/react-router";
 import { useId } from "react";
 import { DataExportPanel } from "@/components/site/shop/account/data-export-panel";
 import { shopLinkClass } from "@/components/site/shop/shop-styles";
 import { SupportLink } from "@/components/site/shop/support-link";
-import { mailtoUrl } from "@/lib/shared/contact";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { ACCOUNT_ADDRESSES_PATH, accountHref } from "@/lib/site/shop/account/account-paths";
 import {
@@ -10,6 +10,7 @@ import {
   ACCOUNT_SETTINGS_EMAIL_PATH,
   ACCOUNT_SETTINGS_SESSIONS_PATH,
 } from "@/lib/site/shop/account/account-settings";
+import { SupportCategory } from "@/lib/site/support/support-types";
 
 export function SettingsMoreLinks({ email }: { email: string }) {
   const shopTexts = useShopTexts();
@@ -46,9 +47,13 @@ export function SettingsMoreLinks({ email }: { email: string }) {
       <div className="flex flex-col gap-1 pt-4">
         <h3 className="font-display text-xl text-tinta">{dataRequest.heading}</h3>
         <p className="text-sm text-tinta-suave">{dataRequest.body}</p>
-        <a href={mailtoUrl(dataRequest.subject)} className={shopLinkClass}>
+        <Link
+          to="/account/support/new"
+          search={{ category: SupportCategory.DataRequest }}
+          className={shopLinkClass}
+        >
           {dataRequest.link}
-        </a>
+        </Link>
         <p className="text-sm text-tinta-suave">{dataRequest.eraseHint}</p>
         <a href={accountHref(ACCOUNT_SETTINGS_DELETE_PATH)} className={shopLinkClass}>
           {texts.erase}

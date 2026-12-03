@@ -7,6 +7,7 @@ import {
   ExternalLink,
   FileText,
   Inbox,
+  LifeBuoy,
   Library,
   ListTree,
   PanelsTopLeft,
@@ -20,6 +21,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
+import { SupportText } from "@/components/site/support/support-texts";
 import { LoaderError } from "@/components/cms/common/loader-error";
 import { PageHeader } from "@/components/shared/admin/page-header";
 import { PageSkeleton } from "@/components/shared/admin/skeletons";
@@ -33,6 +35,7 @@ import { adminHead } from "@/lib/shared/auth/head";
 import { formatDateTime } from "@/lib/shared/format";
 import { changeLocation } from "@/lib/cms/common/locations";
 import { listCustomRequests } from "@/lib/cms/requests/requests.functions";
+import { getSupportOpenCount } from "@/lib/site/support/support-admin.functions";
 import { getSiteOverview } from "@/lib/cms/settings/site.functions";
 import { changeLabels, type SiteOverview } from "@/lib/shared/content/types";
 import { SectionCard } from "@/components/shared/admin/section-card";
@@ -235,6 +238,13 @@ function NextSteps({ overview }: { overview: SiteOverview }) {
     queryFn: () => listCustomRequests({ data: { status: "new", page: 1, pageSize: 1 } }),
     enabled: canRequests,
   });
+  const canSupport = can(auth, Action.Support.View);
+  const support = useQuery({
+    queryKey: [QueryKey.SupportOpenCount],
+    queryFn: () => getSupportOpenCount(),
+    enabled: canSupport,
+  });
+  const openSupport = support.data?.ok ? support.data.openCount : 0;
   const newRequests = requests.data?.ok ? requests.data.total : 0;
   const errors = overview.issues.filter((issue) => issue.level === "error").length;
   const pending = overview.pendingChanges.length;
@@ -266,6 +276,23 @@ function NextSteps({ overview }: { overview: SiteOverview }) {
             className="text-azul underline-offset-4 hover:underline"
           >
             Abrir pedidos
+          </Link>
+        </span>
+      </li>,
+    );
+  }
+  if (openSupport > 0) {
+    steps.push(
+      <li key="support" className="flex items-start gap-2 text-sm text-foreground">
+        <LifeBuoy className="mt-0.5 size-4 shrink-0 text-terracota-escura" aria-hidden />
+        <span>
+          {openSupport === 1 ? "1 chamado" : `${openSupport} chamados`} {SupportText.OverviewPrefix}{" "}
+          <Link
+            to="/admin/site/support"
+            search={{ status: "open" }}
+            className="text-azul underline-offset-4 hover:underline"
+          >
+            {SupportText.OverviewOpen}
           </Link>
         </span>
       </li>,

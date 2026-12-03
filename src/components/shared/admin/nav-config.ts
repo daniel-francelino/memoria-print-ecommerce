@@ -37,6 +37,7 @@ import {
   ShieldCheck,
   ShoppingCart,
   Store,
+  LifeBuoy,
   Tent,
   Truck,
   Users,
@@ -47,7 +48,7 @@ import type { FileRoutesByTo } from "@/routeTree.gen";
 import { Action, can, type ActionKey } from "@/lib/shared/auth/actions";
 import type { AuthState } from "@/lib/shared/auth/types";
 
-export type NavBadge = "pendingUsers" | "newRequests";
+export type NavBadge = "pendingUsers" | "newRequests" | "openSupport";
 
 export type NavItem = {
   title: string;
@@ -290,6 +291,13 @@ export const siteNavigation: NavSection[] = [
         icon: Mail,
         to: "/admin/site/newsletter",
         action: Action.Newsletter.View,
+      },
+      {
+        title: "Suporte",
+        icon: LifeBuoy,
+        to: "/admin/site/support",
+        action: Action.Support.View,
+        badge: "openSupport",
       },
     ],
   },

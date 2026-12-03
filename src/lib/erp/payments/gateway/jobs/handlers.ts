@@ -14,8 +14,11 @@ import { createPodResumeHandler, POD_RESUME_JOB_KIND } from "@/lib/erp/pod/send-
 import { createPodSubmitHandler, POD_SUBMIT_JOB_KIND } from "@/lib/erp/pod/submit";
 import { createPodEventsHandler, POD_EVENTS_JOB_KIND } from "@/lib/erp/pod/webhook/sweep";
 import { createEmailHandlers } from "@/lib/shared/jobs/email-send";
+import { purgeSupportAttachments } from "@/lib/shared/jobs/support-purge";
+import { mediaPublicStorage } from "@/lib/shared/storage/server";
 import { createNotConfiguredEmailSender } from "@/lib/shared/email/sender";
 import type { JobHandler, JobHandlers } from "@/lib/shared/jobs/runner";
+import type { ServerStorage } from "@/lib/shared/storage/types";
 import type { PaymentGateway } from "@/lib/shared/payments/gateway";
 import { ServiceRpc } from "@/lib/shared/supabase/service.server";
 
@@ -67,7 +70,10 @@ export const createPaymentExpireHandler = (): JobHandler => async (job, rpc) => 
 };
 
 export const createShopPurgeHandler =
-  (now: () => number = Date.now): JobHandler =>
+  (
+    now: () => number = Date.now,
+    supportStorage: () => ServerStorage | null = mediaPublicStorage,
+  ): JobHandler =>
   async (job, rpc) => {
     job.signal.throwIfAborted();
     await rpc(ServiceRpc.RateLimitPurge, { p_older_than: RATE_LIMIT_RETENTION });
@@ -94,6 +100,7 @@ export const createShopPurgeHandler =
       job.signal.throwIfAborted();
       purged = Number(await rpc(ServiceRpc.ShopCartsPurgeExpired, { p_limit: CART_PURGE_LIMIT }));
     }
+    await purgeSupportAttachments(rpc, supportStorage(), job.signal);
   };
 
 export const createPaymentReconcileHandler =
