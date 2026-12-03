@@ -1,0 +1,57 @@
+import { Link, useRouter } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account/account-message";
+import { shopMutedLinkClass } from "@/components/site/shop/shop-styles";
+import { useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { QueryKey } from "@/lib/shared/query-keys";
+import { signOutAccount } from "@/lib/site/shop/account/account.functions";
+import { signInHref } from "@/lib/site/shop/account/account-area";
+import type { AccountSessionView } from "@/lib/site/shop/account/account-types";
+
+const activeLinkProps = { "aria-current": "page", className: "text-tinta no-underline" } as const;
+
+export function AccountNav() {
+  const texts = useShopTexts().account.nav;
+  const failedText = useShopTexts().account.signOutFailed;
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  const signOut = async () => {
+    if (busy) return;
+    setBusy(true);
+    setFailed(false);
+    try {
+      await signOutAccount();
+    } catch {
+      setBusy(false);
+      setFailed(true);
+      return;
+    }
+    const signedOut: AccountSessionView = { signedIn: false };
+    queryClient.setQueryData([QueryKey.AccountSession], signedOut);
+    await queryClient.invalidateQueries({ queryKey: [QueryKey.AccountSession] });
+    await router.navigate({ href: signInHref(null) });
+  };
+
+  return (
+    <div className="flex flex-col gap-2 border-b border-borda pb-2">
+      <nav aria-label={texts.label} className="flex flex-wrap items-center gap-x-6">
+        <Link
+          to="/account"
+          activeOptions={{ exact: true }}
+          activeProps={activeLinkProps}
+          className={shopMutedLinkClass}
+        >
+          {texts.orders}
+        </Link>
+        <button type="button" onClick={signOut} disabled={busy} className={shopMutedLinkClass}>
+          {texts.signOut}
+        </button>
+      </nav>
+      <AccountMessage message={failed ? failedText : null} kind={AccountMessageKind.Error} />
+    </div>
+  );
+}

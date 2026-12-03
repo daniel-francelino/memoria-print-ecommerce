@@ -9,6 +9,7 @@ import {
   EMAIL_JOB_KIND,
   EMAIL_MAX_ATTEMPTS,
   EmailNotConfiguredError,
+  EmailAccountCodePurpose,
   EmailSecurityEvent,
   EmailTemplate,
   type EmailSender,
@@ -54,11 +55,15 @@ export const emailPayloadSchema = z.discriminatedUnion("template", [
     code: z.string().regex(/^[0-9]{6}$/),
     expiresAt: z.string().datetime({ offset: true }),
     ttlMinutes: z.number().int().positive(),
+    purpose: z
+      .enum([EmailAccountCodePurpose.LinkGoogle, EmailAccountCodePurpose.ChangeEmail])
+      .optional(),
   }),
   z.object({
     template: z.literal(EmailTemplate.AccountSecurityNotice),
     ...recipient,
     event: z.nativeEnum(EmailSecurityEvent),
+    expiresAt: z.string().datetime({ offset: true }).optional(),
   }),
   z.object({
     template: z.literal(EmailTemplate.WaitlistConfirmation),
@@ -130,8 +135,10 @@ const hasPayload = (job: JobContext) => Object.keys(job.payload ?? {}).length > 
 
 const diesBefore = (payload: EmailPayload, deadline: number) =>
   (payload.template === EmailTemplate.TrackingCode ||
-    payload.template === EmailTemplate.AccountCode) &&
-  Date.parse(payload.expiresAt) <= deadline;
+    payload.template === EmailTemplate.AccountCode ||
+    (payload.template === EmailTemplate.AccountSecurityNotice &&
+      payload.expiresAt !== undefined)) &&
+  Date.parse(payload.expiresAt as string) <= deadline;
 
 const deferOrScrub = async (
   rpc: JobRpc,
@@ -146,6 +153,9 @@ const deferOrScrub = async (
 };
 
 const isSendable = async (payload: EmailPayload, rpc: JobRpc, now: number) => {
+  if (payload.template === EmailTemplate.AccountSecurityNotice) {
+    return payload.expiresAt === undefined || Date.parse(payload.expiresAt) > now;
+  }
   if (
     payload.template !== EmailTemplate.TrackingCode &&
     payload.template !== EmailTemplate.AccountCode

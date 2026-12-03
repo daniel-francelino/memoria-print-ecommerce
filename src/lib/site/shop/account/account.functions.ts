@@ -65,11 +65,11 @@ const COUNTRY_HEADER = "cf-ipcountry";
 const COUNTRY_PATTERN = /^[A-Z]{2}$/;
 const USER_AGENT_HEADER = "user-agent";
 const COOKIE_NOT_WRITTEN = "account_cookie_not_written";
-const secretOf = () => readProcessEnv(CUSTOMER_CODE_SECRET_ENV);
+export const secretOf = () => readProcessEnv(CUSTOMER_CODE_SECRET_ENV);
 
 const pepperOf = () => readProcessEnv(CUSTOMER_PASSWORD_PEPPER_ENV);
 
-const buildDeps = (): CredentialDeps => ({
+export const buildDeps = (): CredentialDeps => ({
   pepperProblem: () => pepperProblemOf(pepperOf()),
   preHash: async (password) => {
     const pepper = pepperOf();
@@ -97,8 +97,12 @@ const buildDeps = (): CredentialDeps => ({
   fail: (reason) => logError(LOG_TAG, reason),
 });
 
-const callerOf = async (): Promise<AccountCaller | null> => {
+export const callerOf = async (): Promise<AccountCaller | null> => {
   if (!isSameOrigin()) return null;
+  return callerWithoutOriginCheck();
+};
+
+export const callerWithoutOriginCheck = async (): Promise<AccountCaller | null> => {
   const ip = clientIp();
   if (!ip) return null;
   const ipHash = await hashIp(ip);
@@ -174,7 +178,7 @@ export const signInWithPassword = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-const finishRotation = async (
+export const finishRotation = async (
   deps: CredentialDeps,
   result: Awaited<ReturnType<typeof runSetPassword>>,
 ): Promise<AccountActionOutcome> => {
@@ -186,7 +190,7 @@ const finishRotation = async (
   return { ok: false, reason: AccountActionReason.Generic, message: ACCOUNT_GENERIC_MESSAGE };
 };
 
-const refused = (): AccountActionOutcome => ({
+export const refused = (): AccountActionOutcome => ({
   ok: false,
   reason: AccountActionReason.Generic,
   message: ACCOUNT_GENERIC_MESSAGE,

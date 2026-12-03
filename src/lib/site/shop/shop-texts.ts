@@ -24,6 +24,37 @@ export const CHECKOUT_FIELD_KEYS = [
 ] as const;
 export type CheckoutFieldKey = (typeof CHECKOUT_FIELD_KEYS)[number];
 
+export const ACCOUNT_SCREEN_KEYS = [
+  "signIn",
+  "signUp",
+  "forgot",
+  "code",
+  "password",
+  "resetPassword",
+  "orders",
+  "orderDetail",
+  "settings",
+] as const;
+export type AccountScreenKey = (typeof ACCOUNT_SCREEN_KEYS)[number];
+
+export const ACCOUNT_FORM_KEYS = [
+  "signIn",
+  "signUp",
+  "forgot",
+  "password",
+  "resetPassword",
+] as const;
+export type AccountFormKey = (typeof ACCOUNT_FORM_KEYS)[number];
+
+export const ACCOUNT_STATE_KEYS = [
+  "expired",
+  "locked",
+  "rateLimited",
+  "generic",
+  "notFound",
+] as const;
+export type AccountStateKey = (typeof ACCOUNT_STATE_KEYS)[number];
+
 type BlockedStatus = Exclude<CatalogStatus, typeof CatalogStatus.Ok>;
 
 export interface ShopTexts {
@@ -33,6 +64,8 @@ export interface ShopTexts {
     collections: string;
     collectionsLabel: string;
     home: string;
+    account: string;
+    signIn: string;
   };
   drawer: {
     title: string;
@@ -223,6 +256,67 @@ export interface ShopTexts {
     done: string;
     current: string;
   };
+  account: {
+    title: Record<AccountScreenKey, string>;
+    heading: Record<AccountFormKey, string>;
+    lead: Record<AccountFormKey, string>;
+    email: string;
+    emailHint: string;
+    password: {
+      label: string;
+      show: string;
+      hide: string;
+      invalid: string;
+      useCode: string;
+      forgot: string;
+    };
+    newPassword: string;
+    confirmPassword: string;
+    policy: { hint: string; short: string; common: string; email: string; mismatch: string };
+    method: { code: string; password: string; google: string; or: string };
+    link: { forgot: string; signUp: string; hasAccount: string; usePassword: string };
+    terms: string;
+    skip: string;
+    code: {
+      title: { login: string; reset: string; linkGoogle: string; changeEmail: string };
+      help: (email: string, minutes: number) => string;
+      label: string;
+      confirm: string;
+      resend: string;
+      resendIn: (seconds: number) => string;
+      another: string;
+      invalid: string;
+      expired: string;
+    };
+    sent: string;
+    submit: string;
+    busy: string;
+    orders: {
+      heading: string;
+      listLabel: string;
+      signedInAs: (email: string) => string;
+      empty: string;
+      emptyHint: string;
+      emptyCta: string;
+      total: string;
+      items: (count: number) => string;
+      loadMore: string;
+      loadError: string;
+      support: string;
+    };
+    orderDetail: { back: string; notFound: string };
+    nav: { label: string; orders: string; settings: string; signOut: string };
+    signOutFailed: string;
+    state: {
+      title: Record<AccountStateKey, string>;
+      body: Record<AccountStateKey, string>;
+      retry: string;
+      backToSignIn: string;
+      backToOrders: string;
+    };
+    error: { oauth: string };
+    passwordSaved: string;
+  };
 }
 
 const pt: ShopTexts = {
@@ -232,6 +326,8 @@ const pt: ShopTexts = {
     collections: "Coleções",
     collectionsLabel: "Coleções da loja",
     home: "Início",
+    account: "A minha conta",
+    signIn: "Entrar",
   },
   drawer: {
     title: "A sua sacola",
@@ -458,6 +554,134 @@ const pt: ShopTexts = {
     done: "concluído",
     current: "atual",
   },
+  account: {
+    title: {
+      signIn: "Entrar | Memoria Print",
+      signUp: "Criar conta | Memoria Print",
+      forgot: "Recuperar palavra-passe | Memoria Print",
+      code: "Introduzir código | Memoria Print",
+      password: "Entrar com palavra-passe | Memoria Print",
+      resetPassword: "Definir palavra-passe | Memoria Print",
+      orders: "Os seus pedidos | Memoria Print",
+      orderDetail: "Pedido | Memoria Print",
+      settings: "Definições | Memoria Print",
+    },
+    heading: {
+      signIn: "Entrar",
+      signUp: "Criar conta",
+      forgot: "Recuperar palavra-passe",
+      password: "Entrar com palavra-passe",
+      resetPassword: "Definir palavra-passe",
+    },
+    lead: {
+      signIn: "Indique o seu e-mail. Enviamos um código para entrar, sem palavra-passe.",
+      signUp: "Indique o seu e-mail. Enviamos um código para criar a sua conta.",
+      forgot: "Indique o seu e-mail. Enviamos um código para definir uma nova palavra-passe.",
+      password: "Entre com o seu e-mail e a sua palavra-passe.",
+      resetPassword: "Escolha a palavra-passe da sua conta.",
+    },
+    email: "E-mail",
+    emailHint: "Os pedidos feitos com este e-mail aparecem na sua conta.",
+    password: {
+      label: "Palavra-passe",
+      show: "Mostrar palavra-passe",
+      hide: "Ocultar palavra-passe",
+      invalid:
+        "E-mail ou palavra-passe incorretos. Também pode entrar com um código enviado por e-mail.",
+      useCode: "Enviar-me um código",
+      forgot: "Esqueci-me da palavra-passe",
+    },
+    newPassword: "Nova palavra-passe",
+    confirmPassword: "Confirmar palavra-passe",
+    policy: {
+      hint: "10 ou mais caracteres. Quanto mais longa, melhor. Pode colar.",
+      short: "Use pelo menos 10 caracteres.",
+      common: "Esta palavra-passe é demasiado comum. Escolha outra.",
+      email: "A palavra-passe não pode conter parte do seu e-mail.",
+      mismatch: "As palavras-passe não coincidem.",
+    },
+    method: {
+      code: "Continuar com código por e-mail",
+      password: "Entrar com palavra-passe",
+      google: "Continuar com Google",
+      or: "ou",
+    },
+    link: {
+      forgot: "Esqueci-me da palavra-passe",
+      signUp: "Novo por aqui? Criar conta",
+      hasAccount: "Já tem conta? Entrar",
+      usePassword: "Usar palavra-passe",
+    },
+    terms: "Ao continuar, aceita os termos de compra e a política de privacidade.",
+    skip: "Saltar por agora",
+    code: {
+      title: {
+        login: "Introduza o código",
+        reset: "Introduza o código",
+        linkGoogle: "Confirme que a conta é sua",
+        changeEmail: "Confirme o novo e-mail",
+      },
+      help: (email, minutes) =>
+        `Enviámos um código de 6 dígitos para ${email}. Dura ${minutes} minutos.`,
+      label: "Código de 6 dígitos",
+      confirm: "Confirmar",
+      resend: "Reenviar código",
+      resendIn: (seconds) => `Reenviar em ${seconds} s`,
+      another: "Usar outro e-mail",
+      invalid: "Esse código não funcionou. Confirme-o ou peça um novo.",
+      expired: "O código expirou. Peça um novo.",
+    },
+    sent: "Se este e-mail puder ser usado, enviámos um código.",
+    submit: "Continuar",
+    busy: "Aguarde…",
+    orders: {
+      heading: "Os seus pedidos",
+      listLabel: "Lista de pedidos",
+      signedInAs: (email) => `Sessão iniciada como ${email}`,
+      empty: "Ainda não tem pedidos nesta conta.",
+      emptyHint: "Os pedidos feitos com outro e-mail não aparecem aqui.",
+      emptyCta: "Ver os prints",
+      total: "Total",
+      items: (count) => (count === 1 ? "1 print" : `${count} prints`),
+      loadMore: "Ver mais pedidos",
+      loadError: "Não foi possível carregar mais pedidos.",
+      support: "Fale connosco",
+    },
+    orderDetail: {
+      back: "Os seus pedidos",
+      notFound: "Não encontrámos este pedido.",
+    },
+    nav: {
+      label: "Conta",
+      orders: "Pedidos",
+      settings: "Definições",
+      signOut: "Sair",
+    },
+    signOutFailed: "Não foi possível terminar a sessão agora. Tente novamente.",
+    state: {
+      title: {
+        expired: "A sessão terminou",
+        locked: "Demasiadas tentativas",
+        rateLimited: "Demasiadas tentativas",
+        generic: "Algo correu mal",
+        notFound: "Não encontrámos este pedido",
+      },
+      body: {
+        expired: "Por segurança, a sua sessão terminou. Entre de novo para continuar.",
+        locked: "Demasiadas tentativas. Tente novamente mais tarde.",
+        rateLimited: "Demasiadas tentativas. Tente novamente mais tarde.",
+        generic: "Não foi possível concluir agora. Tente novamente.",
+        notFound: "Confirme o número do pedido ou volte à lista de pedidos.",
+      },
+      retry: "Tentar novamente",
+      backToSignIn: "Voltar a entrar",
+      backToOrders: "Voltar aos pedidos",
+    },
+    error: {
+      oauth: "Não foi possível entrar com Google. Tente novamente ou use um código por e-mail.",
+    },
+    passwordSaved: "Palavra-passe guardada. Os outros dispositivos terminaram a sessão.",
+  },
 };
 
 const en: ShopTexts = {
@@ -467,6 +691,8 @@ const en: ShopTexts = {
     collections: "Collections",
     collectionsLabel: "Shop collections",
     home: "Home",
+    account: "My account",
+    signIn: "Sign in",
   },
   drawer: {
     title: "Your bag",
@@ -693,6 +919,132 @@ const en: ShopTexts = {
     done: "done",
     current: "current",
   },
+  account: {
+    title: {
+      signIn: "Sign in | Memoria Print",
+      signUp: "Create account | Memoria Print",
+      forgot: "Reset password | Memoria Print",
+      code: "Enter code | Memoria Print",
+      password: "Sign in with password | Memoria Print",
+      resetPassword: "Set password | Memoria Print",
+      orders: "Your orders | Memoria Print",
+      orderDetail: "Order | Memoria Print",
+      settings: "Settings | Memoria Print",
+    },
+    heading: {
+      signIn: "Sign in",
+      signUp: "Create account",
+      forgot: "Reset password",
+      password: "Sign in with password",
+      resetPassword: "Set password",
+    },
+    lead: {
+      signIn: "Enter your email. We send a code so you can sign in, no password needed.",
+      signUp: "Enter your email. We send a code to create your account.",
+      forgot: "Enter your email. We send a code to set a new password.",
+      password: "Sign in with your email and password.",
+      resetPassword: "Choose a password for your account.",
+    },
+    email: "Email",
+    emailHint: "Orders placed with this email show up in your account.",
+    password: {
+      label: "Password",
+      show: "Show password",
+      hide: "Hide password",
+      invalid: "Email or password incorrect. You can also sign in with an email code.",
+      useCode: "Send me a code instead",
+      forgot: "Forgot password",
+    },
+    newPassword: "New password",
+    confirmPassword: "Confirm password",
+    policy: {
+      hint: "10 or more characters. Longer is better. Paste is fine.",
+      short: "Use at least 10 characters.",
+      common: "This password is too common. Choose another one.",
+      email: "The password cannot contain part of your email.",
+      mismatch: "The passwords do not match.",
+    },
+    method: {
+      code: "Continue with email code",
+      password: "Sign in with password",
+      google: "Continue with Google",
+      or: "or",
+    },
+    link: {
+      forgot: "Forgot password",
+      signUp: "New here? Create account",
+      hasAccount: "Already have an account? Sign in",
+      usePassword: "Use a password instead",
+    },
+    terms: "By continuing you accept the terms of purchase and the privacy policy.",
+    skip: "Skip for now",
+    code: {
+      title: {
+        login: "Enter the code",
+        reset: "Enter the code",
+        linkGoogle: "Confirm it is your account",
+        changeEmail: "Confirm your new email",
+      },
+      help: (email, minutes) => `We sent a 6-digit code to ${email}. It lasts ${minutes} minutes.`,
+      label: "6-digit code",
+      confirm: "Confirm",
+      resend: "Resend code",
+      resendIn: (seconds) => `Resend in ${seconds} s`,
+      another: "Use another email",
+      invalid: "That code did not work. Check it or ask for a new one.",
+      expired: "The code expired. Ask for a new one.",
+    },
+    sent: "If this email can be used, we sent a code.",
+    submit: "Continue",
+    busy: "Please wait…",
+    orders: {
+      heading: "Your orders",
+      listLabel: "Order list",
+      signedInAs: (email) => `Signed in as ${email}`,
+      empty: "You have no orders in this account yet.",
+      emptyHint: "Orders placed with another email are not shown here.",
+      emptyCta: "Browse the prints",
+      total: "Total",
+      items: (count) => (count === 1 ? "1 print" : `${count} prints`),
+      loadMore: "Load more orders",
+      loadError: "We could not load more orders.",
+      support: "Talk to us",
+    },
+    orderDetail: {
+      back: "Your orders",
+      notFound: "We could not find this order.",
+    },
+    nav: {
+      label: "Account",
+      orders: "Orders",
+      settings: "Settings",
+      signOut: "Sign out",
+    },
+    signOutFailed: "We could not sign you out right now. Please try again.",
+    state: {
+      title: {
+        expired: "Your session ended",
+        locked: "Too many attempts",
+        rateLimited: "Too many attempts",
+        generic: "Something went wrong",
+        notFound: "We could not find this order",
+      },
+      body: {
+        expired: "For your security your session ended. Sign in again to continue.",
+        locked: "Too many attempts. Try again later.",
+        rateLimited: "Too many attempts. Try again later.",
+        generic: "We could not complete this right now. Please try again.",
+        notFound: "Check the order number or go back to your orders.",
+      },
+      retry: "Try again",
+      backToSignIn: "Back to sign in",
+      backToOrders: "Back to orders",
+    },
+    error: {
+      oauth: "We could not sign you in with Google. Try again or use an email code.",
+    },
+    passwordSaved: "Password saved. Other devices were signed out.",
+  },
 };
 
 const es: ShopTexts = {
@@ -702,6 +1054,8 @@ const es: ShopTexts = {
     collections: "Colecciones",
     collectionsLabel: "Colecciones de la tienda",
     home: "Inicio",
+    account: "Mi cuenta",
+    signIn: "Iniciar sesión",
   },
   drawer: {
     title: "Tu cesta",
@@ -927,6 +1281,135 @@ const es: ShopTexts = {
     label: "Estado del pedido",
     done: "completado",
     current: "actual",
+  },
+  account: {
+    title: {
+      signIn: "Iniciar sesión | Memoria Print",
+      signUp: "Crear cuenta | Memoria Print",
+      forgot: "Restablecer contraseña | Memoria Print",
+      code: "Introducir código | Memoria Print",
+      password: "Iniciar sesión con contraseña | Memoria Print",
+      resetPassword: "Definir contraseña | Memoria Print",
+      orders: "Tus pedidos | Memoria Print",
+      orderDetail: "Pedido | Memoria Print",
+      settings: "Ajustes | Memoria Print",
+    },
+    heading: {
+      signIn: "Iniciar sesión",
+      signUp: "Crear cuenta",
+      forgot: "Restablecer contraseña",
+      password: "Iniciar sesión con contraseña",
+      resetPassword: "Definir contraseña",
+    },
+    lead: {
+      signIn: "Indica tu correo. Te enviamos un código para entrar, sin contraseña.",
+      signUp: "Indica tu correo. Te enviamos un código para crear tu cuenta.",
+      forgot: "Indica tu correo. Te enviamos un código para definir una nueva contraseña.",
+      password: "Entra con tu correo y tu contraseña.",
+      resetPassword: "Elige la contraseña de tu cuenta.",
+    },
+    email: "Correo electrónico",
+    emailHint: "Los pedidos hechos con este correo aparecen en tu cuenta.",
+    password: {
+      label: "Contraseña",
+      show: "Mostrar contraseña",
+      hide: "Ocultar contraseña",
+      invalid:
+        "Correo o contraseña incorrectos. También puedes entrar con un código enviado por correo.",
+      useCode: "Enviarme un código",
+      forgot: "He olvidado la contraseña",
+    },
+    newPassword: "Nueva contraseña",
+    confirmPassword: "Confirmar contraseña",
+    policy: {
+      hint: "10 o más caracteres. Cuanto más larga, mejor. Puedes pegarla.",
+      short: "Usa al menos 10 caracteres.",
+      common: "Esta contraseña es demasiado común. Elige otra.",
+      email: "La contraseña no puede contener parte de tu correo.",
+      mismatch: "Las contraseñas no coinciden.",
+    },
+    method: {
+      code: "Continuar con código por correo",
+      password: "Entrar con contraseña",
+      google: "Continuar con Google",
+      or: "o",
+    },
+    link: {
+      forgot: "He olvidado la contraseña",
+      signUp: "¿Primera vez? Crear cuenta",
+      hasAccount: "¿Ya tienes cuenta? Iniciar sesión",
+      usePassword: "Usar contraseña",
+    },
+    terms: "Al continuar aceptas las condiciones de compra y la política de privacidad.",
+    skip: "Omitir por ahora",
+    code: {
+      title: {
+        login: "Introduce el código",
+        reset: "Introduce el código",
+        linkGoogle: "Confirma que es tu cuenta",
+        changeEmail: "Confirma tu nuevo correo",
+      },
+      help: (email, minutes) =>
+        `Enviamos un código de 6 dígitos a ${email}. Dura ${minutes} minutos.`,
+      label: "Código de 6 dígitos",
+      confirm: "Confirmar",
+      resend: "Reenviar código",
+      resendIn: (seconds) => `Reenviar en ${seconds} s`,
+      another: "Usar otro correo",
+      invalid: "Ese código no funcionó. Revísalo o pide uno nuevo.",
+      expired: "El código caducó. Pide uno nuevo.",
+    },
+    sent: "Si este correo se puede usar, hemos enviado un código.",
+    submit: "Continuar",
+    busy: "Espera…",
+    orders: {
+      heading: "Tus pedidos",
+      listLabel: "Lista de pedidos",
+      signedInAs: (email) => `Sesión iniciada como ${email}`,
+      empty: "Todavía no tienes pedidos en esta cuenta.",
+      emptyHint: "Los pedidos hechos con otro correo no aparecen aquí.",
+      emptyCta: "Ver los prints",
+      total: "Total",
+      items: (count) => (count === 1 ? "1 print" : `${count} prints`),
+      loadMore: "Ver más pedidos",
+      loadError: "No se pudieron cargar más pedidos.",
+      support: "Habla con nosotros",
+    },
+    orderDetail: {
+      back: "Tus pedidos",
+      notFound: "No encontramos este pedido.",
+    },
+    nav: {
+      label: "Cuenta",
+      orders: "Pedidos",
+      settings: "Ajustes",
+      signOut: "Cerrar sesión",
+    },
+    signOutFailed: "No se pudo cerrar la sesión ahora. Inténtalo de nuevo.",
+    state: {
+      title: {
+        expired: "Tu sesión terminó",
+        locked: "Demasiados intentos",
+        rateLimited: "Demasiados intentos",
+        generic: "Algo salió mal",
+        notFound: "No encontramos este pedido",
+      },
+      body: {
+        expired: "Por seguridad tu sesión terminó. Inicia sesión de nuevo para continuar.",
+        locked: "Demasiados intentos. Inténtalo más tarde.",
+        rateLimited: "Demasiados intentos. Inténtalo más tarde.",
+        generic: "No se pudo completar ahora. Inténtalo de nuevo.",
+        notFound: "Revisa el número del pedido o vuelve a tus pedidos.",
+      },
+      retry: "Intentar de nuevo",
+      backToSignIn: "Volver a iniciar sesión",
+      backToOrders: "Volver a los pedidos",
+    },
+    error: {
+      oauth:
+        "No pudimos iniciarte sesión con Google. Inténtalo de nuevo o usa un código por correo.",
+    },
+    passwordSaved: "Contraseña guardada. Se cerró la sesión en los demás dispositivos.",
   },
 };
 

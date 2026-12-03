@@ -1,0 +1,116 @@
+import { useState, type FormEvent } from "react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account/account-message";
+import { GoogleButton } from "@/components/site/shop/account/google-button";
+import { requestCodeFor } from "@/components/site/shop/account/email-code-request";
+import { useAccountRun } from "@/components/site/shop/account/use-account-run";
+import { CheckoutField } from "@/components/site/shop/checkout-field";
+import { shopMutedLinkClass } from "@/components/site/shop/shop-styles";
+import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { siteButtonClass } from "@/lib/site/button-class";
+import { writeFlowEmail } from "@/lib/site/shop/account/account-flow-storage";
+import { AccountCodeFlow, searchWithReturnTo } from "@/lib/site/shop/account/account-auth-flow";
+import { cn } from "@/lib/shared/utils";
+
+export const SignInChooserMode = { SignIn: "signIn", SignUp: "signUp" } as const;
+export type SignInChooserMode = (typeof SignInChooserMode)[keyof typeof SignInChooserMode];
+
+export function SignInChooser({
+  mode,
+  returnTo,
+  googleAvailable,
+  notice,
+}: {
+  mode: SignInChooserMode;
+  returnTo: string | undefined;
+  googleAvailable: boolean;
+  notice?: string | undefined;
+}) {
+  const texts = useShopTexts().account;
+  const language = useShopLanguage();
+  const navigate = useNavigate();
+  const { busy, error, run } = useAccountRun();
+  const [email, setEmail] = useState("");
+  const isSignUp = mode === SignInChooserMode.SignUp;
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    void run(async () => {
+      const sent = await requestCodeFor(email, AccountCodeFlow.Login, language);
+      if (!sent) return texts.state.body.generic;
+      writeFlowEmail(email);
+      await navigate({
+        to: "/account/sign-in/code",
+        search: { purpose: AccountCodeFlow.Login, ...searchWithReturnTo(returnTo) },
+      });
+      return null;
+    });
+  };
+
+  const rememberEmail = () => writeFlowEmail(email);
+  const search = searchWithReturnTo(returnTo);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <AccountMessage message={notice} kind={AccountMessageKind.Error} className="min-h-0" />
+      <form onSubmit={submit} className="flex flex-col gap-4">
+        <CheckoutField
+          name="email"
+          label={texts.email}
+          type="email"
+          inputMode="email"
+          autoComplete={isSignUp ? "email" : "username"}
+          autoCapitalize="none"
+          spellCheck={false}
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          required
+        />
+        <p className="text-sm text-tinta-suave">{isSignUp ? texts.terms : texts.emailHint}</p>
+        <button type="submit" disabled={busy} className={cn(siteButtonClass("md"), "w-full")}>
+          {busy ? texts.busy : texts.method.code}
+        </button>
+        <AccountMessage message={error} kind={AccountMessageKind.Error} />
+      </form>
+      {googleAvailable ? (
+        <div className="flex flex-col gap-4">
+          <div className="flex items-center gap-3 text-sm text-tinta-suave">
+            <span className="h-px flex-1 bg-borda" aria-hidden />
+            <span>{texts.method.or}</span>
+            <span className="h-px flex-1 bg-borda" aria-hidden />
+          </div>
+          <GoogleButton />
+        </div>
+      ) : null}
+      <nav className="flex flex-col items-start">
+        {isSignUp ? (
+          <Link to="/account/sign-in" search={search} className={shopMutedLinkClass}>
+            {texts.link.hasAccount}
+          </Link>
+        ) : (
+          <>
+            <Link
+              to="/account/sign-in/password"
+              search={search}
+              onClick={rememberEmail}
+              className={shopMutedLinkClass}
+            >
+              {texts.link.usePassword}
+            </Link>
+            <Link
+              to="/account/forgot-password"
+              search={search}
+              onClick={rememberEmail}
+              className={shopMutedLinkClass}
+            >
+              {texts.link.forgot}
+            </Link>
+            <Link to="/account/sign-up" search={search} className={shopMutedLinkClass}>
+              {texts.link.signUp}
+            </Link>
+          </>
+        )}
+      </nav>
+    </div>
+  );
+}

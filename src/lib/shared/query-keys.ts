@@ -1,4 +1,7 @@
 export const QueryKey = {
+  AccountOrder: "account-order",
+  AccountOrders: "account-orders",
+  AccountSession: "account-session",
   Assignees: "assignees",
   Calendar: "calendar",
   Categories: "categories",

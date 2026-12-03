@@ -1,11 +1,16 @@
-import { EmailLocale, EmailSecurityEvent, EmailTemplate } from "@/lib/shared/email/types";
+import {
+  EmailAccountCodePurpose,
+  EmailLocale,
+  EmailSecurityEvent,
+  EmailTemplate,
+} from "@/lib/shared/email/types";
 
 export type RenderedEmail = { subject: string; text: string };
 
 type Copy = {
   orderConfirmation: (orderNumber: string, total: string) => RenderedEmail;
   trackingCode: (orderNumber: string, code: string, minutes: number) => RenderedEmail;
-  accountCode: (code: string, minutes: number) => RenderedEmail;
+  accountCode: (code: string, minutes: number, purpose?: EmailAccountCodePurpose) => RenderedEmail;
   accountSecurityNotice: (event: EmailSecurityEvent) => RenderedEmail;
   waitlistConfirmation: (confirmUrl: string, forgetUrl: string) => RenderedEmail;
   shippingNotice: (
@@ -35,10 +40,15 @@ const COPY: Record<EmailLocale, Copy> = {
         "Se não pediu, ignore esta mensagem.",
       ),
     }),
-    accountCode: (code, minutes) => ({
+    accountCode: (code, minutes, purpose) => ({
       subject: "O seu código de acesso",
       text: lines(
         `Código: ${code}`,
+        purpose === EmailAccountCodePurpose.LinkGoogle
+          ? "Este código serve para ligar uma conta Google à sua conta."
+          : purpose === EmailAccountCodePurpose.ChangeEmail
+            ? "Este código serve para confirmar o novo e-mail da sua conta."
+            : null,
         `Vale por ${minutes} minutos e só pode ser usado uma vez.`,
         "Se não pediu, ignore esta mensagem.",
       ),
@@ -53,10 +63,19 @@ const COPY: Record<EmailLocale, Copy> = {
           [EmailSecurityEvent.CredentialRemoved]: "Foi removido um método de acesso da sua conta.",
           [EmailSecurityEvent.Locked]:
             "Houve várias tentativas falhadas com a palavra-passe e esse método ficou bloqueado por algum tempo.",
+          [EmailSecurityEvent.EmailChanged]: "O e-mail de acesso da sua conta foi alterado.",
+          [EmailSecurityEvent.SessionsRevoked]: "As outras sessões foram terminadas.",
+          [EmailSecurityEvent.EmailChangeBlocked]:
+            "Alguém pediu para usar este e-mail numa conta, mas ele já está associado a uma conta existente. Não foi feita nenhuma alteração.",
+          [EmailSecurityEvent.AccountErased]:
+            "A sua conta e os dados de acesso foram apagados. As encomendas feitas mantêm-se para efeitos legais. Se não foi você, contacte-nos.",
         }[event],
         event === EmailSecurityEvent.Locked
           ? "Se não foi você, pode entrar com um código por e-mail e alterar a palavra-passe."
-          : "Terminámos as outras sessões abertas. Se não foi você, entre com um código por e-mail e altere o acesso.",
+          : event === EmailSecurityEvent.EmailChangeBlocked ||
+              event === EmailSecurityEvent.AccountErased
+            ? null
+            : "Terminámos as outras sessões abertas. Se não foi você, entre com um código por e-mail e altere o acesso.",
       ),
     }),
     waitlistConfirmation: (confirmUrl, forgetUrl) => ({
@@ -98,10 +117,15 @@ const COPY: Record<EmailLocale, Copy> = {
         "Se não foi você, ignore esta mensagem.",
       ),
     }),
-    accountCode: (code, minutes) => ({
+    accountCode: (code, minutes, purpose) => ({
       subject: "Seu código de acesso",
       text: lines(
         `Código: ${code}`,
+        purpose === EmailAccountCodePurpose.LinkGoogle
+          ? "Este código serve para ligar uma conta Google à sua conta."
+          : purpose === EmailAccountCodePurpose.ChangeEmail
+            ? "Este código serve para confirmar o novo e-mail da sua conta."
+            : null,
         `Vale por ${minutes} minutos e só pode ser usado uma vez.`,
         "Se não foi você, ignore esta mensagem.",
       ),
@@ -116,10 +140,19 @@ const COPY: Record<EmailLocale, Copy> = {
           [EmailSecurityEvent.CredentialRemoved]: "Um método de acesso foi removido da sua conta.",
           [EmailSecurityEvent.Locked]:
             "Houve várias tentativas falhas com a senha e esse método ficou bloqueado por um tempo.",
+          [EmailSecurityEvent.EmailChanged]: "O e-mail de acesso da sua conta foi alterado.",
+          [EmailSecurityEvent.SessionsRevoked]: "As outras sessões foram encerradas.",
+          [EmailSecurityEvent.EmailChangeBlocked]:
+            "Alguém pediu para usar este e-mail em uma conta, mas ele já está associado a uma conta existente. Nenhuma alteração foi feita.",
+          [EmailSecurityEvent.AccountErased]:
+            "Sua conta e os dados de acesso foram apagados. Os pedidos feitos continuam guardados para fins legais. Se não foi você, fale com a gente.",
         }[event],
         event === EmailSecurityEvent.Locked
           ? "Se não foi você, entre com um código por e-mail e altere a senha."
-          : "Encerramos as outras sessões abertas. Se não foi você, entre com um código por e-mail e altere o acesso.",
+          : event === EmailSecurityEvent.EmailChangeBlocked ||
+              event === EmailSecurityEvent.AccountErased
+            ? null
+            : "Encerramos as outras sessões abertas. Se não foi você, entre com um código por e-mail e altere o acesso.",
       ),
     }),
     waitlistConfirmation: (confirmUrl, forgetUrl) => ({
@@ -161,10 +194,15 @@ const COPY: Record<EmailLocale, Copy> = {
         "If you did not ask for it, ignore this message.",
       ),
     }),
-    accountCode: (code, minutes) => ({
+    accountCode: (code, minutes, purpose) => ({
       subject: "Your sign-in code",
       text: lines(
         `Code: ${code}`,
+        purpose === EmailAccountCodePurpose.LinkGoogle
+          ? "This code is used to link a Google account to your account."
+          : purpose === EmailAccountCodePurpose.ChangeEmail
+            ? "This code is used to confirm the new e-mail of your account."
+            : null,
         `It is valid for ${minutes} minutes and works once.`,
         "If you did not ask for it, ignore this message.",
       ),
@@ -178,10 +216,19 @@ const COPY: Record<EmailLocale, Copy> = {
           [EmailSecurityEvent.CredentialRemoved]: "A sign-in method was removed from your account.",
           [EmailSecurityEvent.Locked]:
             "There were several failed password attempts and that method is locked for a while.",
+          [EmailSecurityEvent.EmailChanged]: "The sign-in e-mail of your account was changed.",
+          [EmailSecurityEvent.SessionsRevoked]: "Your other sessions were signed out.",
+          [EmailSecurityEvent.EmailChangeBlocked]:
+            "Someone asked to use this e-mail on an account, but it is already linked to an existing account. Nothing was changed.",
+          [EmailSecurityEvent.AccountErased]:
+            "Your account and sign-in details were erased. Orders already placed are kept for legal reasons. If this was not you, please contact us.",
         }[event],
         event === EmailSecurityEvent.Locked
           ? "If this was not you, you can still sign in with an e-mail code and change your password."
-          : "We signed out your other sessions. If this was not you, sign in with an e-mail code and change your access.",
+          : event === EmailSecurityEvent.EmailChangeBlocked ||
+              event === EmailSecurityEvent.AccountErased
+            ? null
+            : "We signed out your other sessions. If this was not you, sign in with an e-mail code and change your access.",
       ),
     }),
     waitlistConfirmation: (confirmUrl, forgetUrl) => ({
@@ -239,6 +286,7 @@ export type TemplateInput =
       template: typeof EmailTemplate.AccountCode;
       code: string;
       minutes: number;
+      purpose?: EmailAccountCodePurpose | undefined;
     }
   | {
       template: typeof EmailTemplate.AccountSecurityNotice;
@@ -272,7 +320,7 @@ export const renderEmail = (rawLocale: string, input: TemplateInput): RenderedEm
     case EmailTemplate.TrackingCode:
       return copy.trackingCode(input.orderNumber, input.code, input.minutes);
     case EmailTemplate.AccountCode:
-      return copy.accountCode(input.code, input.minutes);
+      return copy.accountCode(input.code, input.minutes, input.purpose);
     case EmailTemplate.AccountSecurityNotice:
       return copy.accountSecurityNotice(input.event);
     case EmailTemplate.WaitlistConfirmation:

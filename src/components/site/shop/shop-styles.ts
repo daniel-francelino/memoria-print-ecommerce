@@ -4,6 +4,9 @@ export const shopLinkClass =
 export const shopMutedLinkClass =
   "inline-flex min-h-11 items-center rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring text-sm text-tinta-suave underline underline-offset-4 transition-colors hover:text-terracota-escura disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:cursor-not-allowed aria-disabled:opacity-60";
 
+export const shopSecondaryButtonClass =
+  "inline-flex min-h-11 items-center justify-center rounded-full border border-borda px-6 py-3 text-sm font-semibold text-tinta transition-colors hover:bg-areia-escura focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:cursor-not-allowed aria-disabled:opacity-60";
+
 export const shopControlClass =
   "h-11 w-full rounded-md border border-borda bg-areia-clara px-3 text-base text-tinta focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 

@@ -16,8 +16,18 @@ export const EmailSecurityEvent = {
   CredentialAdded: "credential_added",
   CredentialRemoved: "credential_removed",
   Locked: "locked",
+  EmailChanged: "email_changed",
+  SessionsRevoked: "sessions_revoked",
+  EmailChangeBlocked: "email_change_blocked",
+  AccountErased: "account_erased",
 } as const;
 export type EmailSecurityEvent = ValueOf<typeof EmailSecurityEvent>;
+
+export const EmailAccountCodePurpose = {
+  LinkGoogle: "link_google",
+  ChangeEmail: "change_email",
+} as const;
+export type EmailAccountCodePurpose = ValueOf<typeof EmailAccountCodePurpose>;
 
 export const EmailLocale = {
   PtPt: "pt-PT",

@@ -1,8 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { CheckoutField } from "@/components/site/shop/checkout-field";
-import { OrderTimeline } from "@/components/site/shop/order-timeline";
-import { TRACKING_STATUS_KEYS, type ShopTexts } from "@/lib/site/shop/shop-texts";
-import { formatMoney } from "@/lib/shared/format";
+import { CodeEntry } from "@/components/site/shop/code-entry";
+import { TrackingOrderView } from "@/components/site/shop/tracking-order-view";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { siteButtonClass } from "@/lib/site/button-class";
 import type {
@@ -12,39 +11,6 @@ import type {
   TrackingVerify,
   TrackingVerifyOutcome,
 } from "@/lib/site/shop/tracking-types";
-
-const CODE_PATTERN = /^[0-9]{6}$/;
-
-const isTrackingStatus = (value: string): value is (typeof TRACKING_STATUS_KEYS)[number] =>
-  (TRACKING_STATUS_KEYS as readonly string[]).includes(value);
-
-const statusLabel = (status: string, texts: ShopTexts["track"]) =>
-  isTrackingStatus(status) ? texts.statuses[status] : texts.statusFallback;
-
-function OrderSummary({ order }: { order: TrackingOrder }) {
-  const texts = useShopTexts().track;
-  return (
-    <section aria-live="polite" className="flex flex-col gap-2">
-      <h2 className="font-display text-xl text-tinta">{order.number}</h2>
-      {isTrackingStatus(order.status) ? null : (
-        <p className="text-tinta">
-          {texts.status}: {statusLabel(order.status, texts)}
-        </p>
-      )}
-      <OrderTimeline status={order.status} />
-      <ul className="text-sm text-tinta-suave">
-        {order.lines.map((line) => (
-          <li key={`${line.name}-${line.quantity}-${line.lineCents}`}>
-            {line.quantity} × {line.name}
-          </li>
-        ))}
-      </ul>
-      <p className="text-tinta">
-        {texts.total}: {formatMoney(order.totalCents, order.currency)}
-      </p>
-    </section>
-  );
-}
 
 export function TrackForm({
   onRequest,
@@ -84,8 +50,7 @@ export function TrackForm({
     });
   };
 
-  const verify = (event: FormEvent) => {
-    event.preventDefault();
+  const verify = () => {
     void run(async () => {
       const outcome = await onVerify({ order, email, code });
       if (outcome.ok) return setFound(outcome.order);
@@ -93,7 +58,7 @@ export function TrackForm({
     });
   };
 
-  if (found) return <OrderSummary order={found} />;
+  if (found) return <TrackingOrderView order={found} />;
 
   return (
     <div className="flex flex-col gap-6">
@@ -124,25 +89,15 @@ export function TrackForm({
         </p>
       ) : null}
       {requested ? (
-        <form onSubmit={verify} className="flex flex-col gap-4">
-          <CheckoutField
-            name="track-code"
-            label={texts.code}
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            maxLength={6}
-            value={code}
-            onChange={(event) => setCode(event.target.value)}
-            required
-          />
-          <button
-            type="submit"
-            disabled={busy || !CODE_PATTERN.test(code.trim())}
-            className={siteButtonClass("md")}
-          >
-            {texts.verify}
-          </button>
-        </form>
+        <CodeEntry
+          name="track-code"
+          label={texts.code}
+          submitLabel={texts.verify}
+          value={code}
+          onChange={setCode}
+          onSubmit={verify}
+          busy={busy}
+        />
       ) : null}
     </div>
   );

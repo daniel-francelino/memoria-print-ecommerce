@@ -1,0 +1,40 @@
+import { createFileRoute, redirect } from "@tanstack/react-router";
+import { AccountShell, AccountShellWidth } from "@/components/site/shop/account/account-shell";
+import { PasswordForm } from "@/components/site/shop/account/password-form";
+import { useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { stepUpHref } from "@/lib/site/shop/account/account-area";
+import { AccountCredentialKind } from "@/lib/site/shop/account/account-types";
+import { shopTextsOf } from "@/lib/site/shop/shop-head";
+
+const ROBOTS_NOINDEX = "noindex";
+
+export const Route = createFileRoute("/(site)/_store/account/_auth/reset-password")({
+  beforeLoad: ({ context, location }) => {
+    if (!context.session.signedIn || !context.session.stepUpActive) {
+      throw redirect({ href: stepUpHref(location.href) });
+    }
+  },
+  head: ({ matches }) => ({
+    meta: [
+      { title: shopTextsOf(matches).account.title.resetPassword },
+      { name: "robots", content: ROBOTS_NOINDEX },
+    ],
+  }),
+  component: ResetPasswordPage,
+});
+
+function ResetPasswordPage() {
+  const texts = useShopTexts().account;
+  const { session } = Route.useRouteContext();
+  const hasPassword =
+    session.signedIn && session.credentials.includes(AccountCredentialKind.Password);
+  return (
+    <AccountShell
+      heading={texts.heading.resetPassword}
+      lead={texts.lead.resetPassword}
+      width={AccountShellWidth.Auth}
+    >
+      <PasswordForm canSkip={!hasPassword} />
+    </AccountShell>
+  );
+}

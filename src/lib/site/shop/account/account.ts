@@ -188,6 +188,7 @@ export const enqueueAccountCode = async (
   email: string,
   code: string,
   stored: { codeId: string; expiresAt: string; ttlMinutes: number; locale: string },
+  purpose?: AccountCodePurpose,
 ) => {
   try {
     await deps.rpc(ServiceRpc.JobsEnqueue, {
@@ -201,6 +202,7 @@ export const enqueueAccountCode = async (
         code,
         expiresAt: stored.expiresAt,
         ttlMinutes: stored.ttlMinutes,
+        ...(purpose ? { purpose } : {}),
       },
       p_max_attempts: EMAIL_MAX_ATTEMPTS,
     });

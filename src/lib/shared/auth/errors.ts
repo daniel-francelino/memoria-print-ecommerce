@@ -403,6 +403,7 @@ const messages: Record<string, string> = {
     "Há uma disputa aberta ou perdida neste pagamento: o reembolso fica bloqueado até a decisão.",
   job_invalid: "Os dados da tarefa em segundo plano não são válidos.",
   job_not_found: "Tarefa em segundo plano não encontrada.",
+  newsletter_email_column_missing: "Não foi possível apagar os dados de newsletter agora.",
   job_lock_lost: "A tarefa não está reservada para este processo.",
   payments_method_detail_keys_check:
     "Os detalhes do método só aceitam marca, país, tipo, final do cartão, carteira e rede, em texto curto.",

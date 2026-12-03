@@ -32,6 +32,10 @@ import { Route as AdminsharedResetPasswordRouteImport } from './routes/admin/(sh
 import { Route as ApiJobsTickRouteImport } from './routes/api/jobs/tick'
 import { Route as ApiWebhooksGelatoRouteImport } from './routes/api/webhooks/gelato'
 import { Route as ApiWebhooksStripeRouteImport } from './routes/api/webhooks/stripe'
+import { Route as siteStoreAccountAuthRouteRouteImport } from './routes/(site)/_store/account/_auth/route'
+import { Route as siteStoreAccountForgotPasswordRouteImport } from './routes/(site)/_store/account/forgot-password'
+import { Route as siteStoreAccountSignUpRouteImport } from './routes/(site)/_store/account/sign-up'
+import { Route as siteAccountGoogleCallbackRouteImport } from './routes/(site)/account/google/callback'
 import { Route as AdminApperpIndexRouteImport } from './routes/admin/_app/(erp)/index'
 import { Route as AdminApperpCalendarRouteImport } from './routes/admin/_app/(erp)/calendar'
 import { Route as AdminAppsharedDesignRouteImport } from './routes/admin/_app/(shared)/design'
@@ -43,6 +47,11 @@ import { Route as AdminAppsharedUsersRouteImport } from './routes/admin/_app/(sh
 import { Route as siteStoreLangCollectionIndexRouteImport } from './routes/(site)/_store/$lang/collection.index'
 import { Route as siteStoreLangCollectionSlugRouteImport } from './routes/(site)/_store/$lang/collection.$slug'
 import { Route as siteStoreLangProductProductIdRouteImport } from './routes/(site)/_store/$lang/product.$productId'
+import { Route as siteStoreAccountAuthIndexRouteImport } from './routes/(site)/_store/account/_auth/index'
+import { Route as siteStoreAccountAuthResetPasswordRouteImport } from './routes/(site)/_store/account/_auth/reset-password'
+import { Route as siteStoreAccountSignInIndexRouteImport } from './routes/(site)/_store/account/sign-in.index'
+import { Route as siteStoreAccountSignInCodeRouteImport } from './routes/(site)/_store/account/sign-in/code'
+import { Route as siteStoreAccountSignInPasswordRouteImport } from './routes/(site)/_store/account/sign-in/password'
 import { Route as AdminAppcmsSiteIndexRouteImport } from './routes/admin/_app/(cms)/site/index'
 import { Route as AdminAppcmsSiteFairsRouteImport } from './routes/admin/_app/(cms)/site/fairs'
 import { Route as AdminAppcmsSiteLibraryRouteImport } from './routes/admin/_app/(cms)/site/library'
@@ -106,6 +115,7 @@ import { Route as AdminAppsharedMediaIndexRouteImport } from './routes/admin/_ap
 import { Route as AdminAppsharedMediaAssetIdRouteImport } from './routes/admin/_app/(shared)/media/$assetId'
 import { Route as AdminAppsharedMediaOrdersRouteImport } from './routes/admin/_app/(shared)/media/orders'
 import { Route as AdminAppsharedMediaSharesRouteImport } from './routes/admin/_app/(shared)/media/shares'
+import { Route as siteStoreAccountAuthOrdersNumberRouteImport } from './routes/(site)/_store/account/_auth/orders.$number'
 import { Route as AdminAppcmsSiteCatalogIndexRouteImport } from './routes/admin/_app/(cms)/site/catalog/index'
 import { Route as AdminAppcmsSiteLayoutsIndexRouteImport } from './routes/admin/_app/(cms)/site/layouts/index'
 import { Route as AdminAppcmsSiteLayoutsLayoutIdRouteImport } from './routes/admin/_app/(cms)/site/layouts/$layoutId'
@@ -235,6 +245,29 @@ const ApiWebhooksStripeRoute = ApiWebhooksStripeRouteImport.update({
   path: '/api/webhooks/stripe',
   getParentRoute: () => rootRouteImport,
 } as any)
+const siteStoreAccountAuthRouteRoute =
+  siteStoreAccountAuthRouteRouteImport.update({
+    id: '/account/_auth',
+    path: '/account',
+    getParentRoute: () => siteStoreRouteRoute,
+  } as any)
+const siteStoreAccountForgotPasswordRoute =
+  siteStoreAccountForgotPasswordRouteImport.update({
+    id: '/account/forgot-password',
+    path: '/account/forgot-password',
+    getParentRoute: () => siteStoreRouteRoute,
+  } as any)
+const siteStoreAccountSignUpRoute = siteStoreAccountSignUpRouteImport.update({
+  id: '/account/sign-up',
+  path: '/account/sign-up',
+  getParentRoute: () => siteStoreRouteRoute,
+} as any)
+const siteAccountGoogleCallbackRoute =
+  siteAccountGoogleCallbackRouteImport.update({
+    id: '/(site)/account/google/callback',
+    path: '/account/google/callback',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AdminApperpIndexRoute = AdminApperpIndexRouteImport.update({
   id: '/(erp)/',
   path: '/',
@@ -292,6 +325,36 @@ const siteStoreLangProductProductIdRoute =
   siteStoreLangProductProductIdRouteImport.update({
     id: '/$lang/product/$productId',
     path: '/$lang/product/$productId',
+    getParentRoute: () => siteStoreRouteRoute,
+  } as any)
+const siteStoreAccountAuthIndexRoute =
+  siteStoreAccountAuthIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => siteStoreAccountAuthRouteRoute,
+  } as any)
+const siteStoreAccountAuthResetPasswordRoute =
+  siteStoreAccountAuthResetPasswordRouteImport.update({
+    id: '/reset-password',
+    path: '/reset-password',
+    getParentRoute: () => siteStoreAccountAuthRouteRoute,
+  } as any)
+const siteStoreAccountSignInIndexRoute =
+  siteStoreAccountSignInIndexRouteImport.update({
+    id: '/account/sign-in/',
+    path: '/account/sign-in/',
+    getParentRoute: () => siteStoreRouteRoute,
+  } as any)
+const siteStoreAccountSignInCodeRoute =
+  siteStoreAccountSignInCodeRouteImport.update({
+    id: '/account/sign-in/code',
+    path: '/account/sign-in/code',
+    getParentRoute: () => siteStoreRouteRoute,
+  } as any)
+const siteStoreAccountSignInPasswordRoute =
+  siteStoreAccountSignInPasswordRouteImport.update({
+    id: '/account/sign-in/password',
+    path: '/account/sign-in/password',
     getParentRoute: () => siteStoreRouteRoute,
   } as any)
 const AdminAppcmsSiteIndexRoute = AdminAppcmsSiteIndexRouteImport.update({
@@ -640,6 +703,12 @@ const AdminAppsharedMediaSharesRoute =
     path: '/media/shares',
     getParentRoute: () => AdminAppRoute,
   } as any)
+const siteStoreAccountAuthOrdersNumberRoute =
+  siteStoreAccountAuthOrdersNumberRouteImport.update({
+    id: '/orders/$number',
+    path: '/orders/$number',
+    getParentRoute: () => siteStoreAccountAuthRouteRoute,
+  } as any)
 const AdminAppcmsSiteCatalogIndexRoute =
   AdminAppcmsSiteCatalogIndexRouteImport.update({
     id: '/(cms)/site/catalog/',
@@ -736,6 +805,10 @@ export interface FileRoutesByFullPath {
   '/api/jobs/tick': typeof ApiJobsTickRoute
   '/api/webhooks/gelato': typeof ApiWebhooksGelatoRoute
   '/api/webhooks/stripe': typeof ApiWebhooksStripeRoute
+  '/account': typeof siteStoreAccountAuthRouteRouteWithChildren
+  '/account/forgot-password': typeof siteStoreAccountForgotPasswordRoute
+  '/account/sign-up': typeof siteStoreAccountSignUpRoute
+  '/account/google/callback': typeof siteAccountGoogleCallbackRoute
   '/admin/calendar': typeof AdminApperpCalendarRoute
   '/admin/design': typeof AdminAppsharedDesignRoute
   '/admin/forbidden': typeof AdminAppsharedForbiddenRoute
@@ -746,6 +819,9 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AdminApperpIndexRoute
   '/$lang/collection/$slug': typeof siteStoreLangCollectionSlugRoute
   '/$lang/product/$productId': typeof siteStoreLangProductProductIdRoute
+  '/account/reset-password': typeof siteStoreAccountAuthResetPasswordRoute
+  '/account/sign-in/code': typeof siteStoreAccountSignInCodeRoute
+  '/account/sign-in/password': typeof siteStoreAccountSignInPasswordRoute
   '/admin/site/fairs': typeof AdminAppcmsSiteFairsRoute
   '/admin/site/library': typeof AdminAppcmsSiteLibraryRoute
   '/admin/site/media': typeof AdminAppcmsSiteMediaRoute
@@ -791,6 +867,8 @@ export interface FileRoutesByFullPath {
   '/admin/media/orders': typeof AdminAppsharedMediaOrdersRoute
   '/admin/media/shares': typeof AdminAppsharedMediaSharesRoute
   '/$lang/collection/': typeof siteStoreLangCollectionIndexRoute
+  '/account/': typeof siteStoreAccountAuthIndexRoute
+  '/account/sign-in/': typeof siteStoreAccountSignInIndexRoute
   '/admin/site/': typeof AdminAppcmsSiteIndexRoute
   '/admin/categories/': typeof AdminApperpCategoriesIndexRoute
   '/admin/collections/': typeof AdminApperpCollectionsIndexRoute
@@ -810,6 +888,7 @@ export interface FileRoutesByFullPath {
   '/admin/variants/': typeof AdminApperpVariantsIndexRoute
   '/admin/pos/': typeof AdminApppdvPosIndexRoute
   '/admin/media/': typeof AdminAppsharedMediaIndexRoute
+  '/account/orders/$number': typeof siteStoreAccountAuthOrdersNumberRoute
   '/admin/site/layouts/$layoutId': typeof AdminAppcmsSiteLayoutsLayoutIdRoute
   '/admin/site/menus/$menuId': typeof AdminAppcmsSiteMenusMenuIdRoute
   '/admin/site/pages/$pageId': typeof AdminAppcmsSitePagesPageIdRoute
@@ -845,6 +924,9 @@ export interface FileRoutesByTo {
   '/api/jobs/tick': typeof ApiJobsTickRoute
   '/api/webhooks/gelato': typeof ApiWebhooksGelatoRoute
   '/api/webhooks/stripe': typeof ApiWebhooksStripeRoute
+  '/account/forgot-password': typeof siteStoreAccountForgotPasswordRoute
+  '/account/sign-up': typeof siteStoreAccountSignUpRoute
+  '/account/google/callback': typeof siteAccountGoogleCallbackRoute
   '/admin/calendar': typeof AdminApperpCalendarRoute
   '/admin/design': typeof AdminAppsharedDesignRoute
   '/admin/forbidden': typeof AdminAppsharedForbiddenRoute
@@ -855,6 +937,9 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminApperpIndexRoute
   '/$lang/collection/$slug': typeof siteStoreLangCollectionSlugRoute
   '/$lang/product/$productId': typeof siteStoreLangProductProductIdRoute
+  '/account/reset-password': typeof siteStoreAccountAuthResetPasswordRoute
+  '/account/sign-in/code': typeof siteStoreAccountSignInCodeRoute
+  '/account/sign-in/password': typeof siteStoreAccountSignInPasswordRoute
   '/admin/site/fairs': typeof AdminAppcmsSiteFairsRoute
   '/admin/site/library': typeof AdminAppcmsSiteLibraryRoute
   '/admin/site/media': typeof AdminAppcmsSiteMediaRoute
@@ -900,6 +985,8 @@ export interface FileRoutesByTo {
   '/admin/media/orders': typeof AdminAppsharedMediaOrdersRoute
   '/admin/media/shares': typeof AdminAppsharedMediaSharesRoute
   '/$lang/collection': typeof siteStoreLangCollectionIndexRoute
+  '/account': typeof siteStoreAccountAuthIndexRoute
+  '/account/sign-in': typeof siteStoreAccountSignInIndexRoute
   '/admin/site': typeof AdminAppcmsSiteIndexRoute
   '/admin/categories': typeof AdminApperpCategoriesIndexRoute
   '/admin/collections': typeof AdminApperpCollectionsIndexRoute
@@ -919,6 +1006,7 @@ export interface FileRoutesByTo {
   '/admin/variants': typeof AdminApperpVariantsIndexRoute
   '/admin/pos': typeof AdminApppdvPosIndexRoute
   '/admin/media': typeof AdminAppsharedMediaIndexRoute
+  '/account/orders/$number': typeof siteStoreAccountAuthOrdersNumberRoute
   '/admin/site/layouts/$layoutId': typeof AdminAppcmsSiteLayoutsLayoutIdRoute
   '/admin/site/menus/$menuId': typeof AdminAppcmsSiteMenusMenuIdRoute
   '/admin/site/pages/$pageId': typeof AdminAppcmsSitePagesPageIdRoute
@@ -957,6 +1045,10 @@ export interface FileRoutesById {
   '/api/jobs/tick': typeof ApiJobsTickRoute
   '/api/webhooks/gelato': typeof ApiWebhooksGelatoRoute
   '/api/webhooks/stripe': typeof ApiWebhooksStripeRoute
+  '/(site)/_store/account/_auth': typeof siteStoreAccountAuthRouteRouteWithChildren
+  '/(site)/_store/account/forgot-password': typeof siteStoreAccountForgotPasswordRoute
+  '/(site)/_store/account/sign-up': typeof siteStoreAccountSignUpRoute
+  '/(site)/account/google/callback': typeof siteAccountGoogleCallbackRoute
   '/admin/_app/(erp)/calendar': typeof AdminApperpCalendarRoute
   '/admin/_app/(shared)/design': typeof AdminAppsharedDesignRoute
   '/admin/_app/(shared)/forbidden': typeof AdminAppsharedForbiddenRoute
@@ -967,6 +1059,9 @@ export interface FileRoutesById {
   '/admin/_app/(erp)/': typeof AdminApperpIndexRoute
   '/(site)/_store/$lang/collection/$slug': typeof siteStoreLangCollectionSlugRoute
   '/(site)/_store/$lang/product/$productId': typeof siteStoreLangProductProductIdRoute
+  '/(site)/_store/account/_auth/reset-password': typeof siteStoreAccountAuthResetPasswordRoute
+  '/(site)/_store/account/sign-in/code': typeof siteStoreAccountSignInCodeRoute
+  '/(site)/_store/account/sign-in/password': typeof siteStoreAccountSignInPasswordRoute
   '/admin/_app/(cms)/site/fairs': typeof AdminAppcmsSiteFairsRoute
   '/admin/_app/(cms)/site/library': typeof AdminAppcmsSiteLibraryRoute
   '/admin/_app/(cms)/site/media': typeof AdminAppcmsSiteMediaRoute
@@ -1012,6 +1107,8 @@ export interface FileRoutesById {
   '/admin/_app/(shared)/media/orders': typeof AdminAppsharedMediaOrdersRoute
   '/admin/_app/(shared)/media/shares': typeof AdminAppsharedMediaSharesRoute
   '/(site)/_store/$lang/collection/': typeof siteStoreLangCollectionIndexRoute
+  '/(site)/_store/account/_auth/': typeof siteStoreAccountAuthIndexRoute
+  '/(site)/_store/account/sign-in/': typeof siteStoreAccountSignInIndexRoute
   '/admin/_app/(cms)/site/': typeof AdminAppcmsSiteIndexRoute
   '/admin/_app/(erp)/categories/': typeof AdminApperpCategoriesIndexRoute
   '/admin/_app/(erp)/collections/': typeof AdminApperpCollectionsIndexRoute
@@ -1031,6 +1128,7 @@ export interface FileRoutesById {
   '/admin/_app/(erp)/variants/': typeof AdminApperpVariantsIndexRoute
   '/admin/_app/(pdv)/pos/': typeof AdminApppdvPosIndexRoute
   '/admin/_app/(shared)/media/': typeof AdminAppsharedMediaIndexRoute
+  '/(site)/_store/account/_auth/orders/$number': typeof siteStoreAccountAuthOrdersNumberRoute
   '/admin/_app/(cms)/site/layouts/$layoutId': typeof AdminAppcmsSiteLayoutsLayoutIdRoute
   '/admin/_app/(cms)/site/menus/$menuId': typeof AdminAppcmsSiteMenusMenuIdRoute
   '/admin/_app/(cms)/site/pages/$pageId': typeof AdminAppcmsSitePagesPageIdRoute
@@ -1069,6 +1167,10 @@ export interface FileRouteTypes {
     | '/api/jobs/tick'
     | '/api/webhooks/gelato'
     | '/api/webhooks/stripe'
+    | '/account'
+    | '/account/forgot-password'
+    | '/account/sign-up'
+    | '/account/google/callback'
     | '/admin/calendar'
     | '/admin/design'
     | '/admin/forbidden'
@@ -1079,6 +1181,9 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/$lang/collection/$slug'
     | '/$lang/product/$productId'
+    | '/account/reset-password'
+    | '/account/sign-in/code'
+    | '/account/sign-in/password'
     | '/admin/site/fairs'
     | '/admin/site/library'
     | '/admin/site/media'
@@ -1124,6 +1229,8 @@ export interface FileRouteTypes {
     | '/admin/media/orders'
     | '/admin/media/shares'
     | '/$lang/collection/'
+    | '/account/'
+    | '/account/sign-in/'
     | '/admin/site/'
     | '/admin/categories/'
     | '/admin/collections/'
@@ -1143,6 +1250,7 @@ export interface FileRouteTypes {
     | '/admin/variants/'
     | '/admin/pos/'
     | '/admin/media/'
+    | '/account/orders/$number'
     | '/admin/site/layouts/$layoutId'
     | '/admin/site/menus/$menuId'
     | '/admin/site/pages/$pageId'
@@ -1178,6 +1286,9 @@ export interface FileRouteTypes {
     | '/api/jobs/tick'
     | '/api/webhooks/gelato'
     | '/api/webhooks/stripe'
+    | '/account/forgot-password'
+    | '/account/sign-up'
+    | '/account/google/callback'
     | '/admin/calendar'
     | '/admin/design'
     | '/admin/forbidden'
@@ -1188,6 +1299,9 @@ export interface FileRouteTypes {
     | '/admin'
     | '/$lang/collection/$slug'
     | '/$lang/product/$productId'
+    | '/account/reset-password'
+    | '/account/sign-in/code'
+    | '/account/sign-in/password'
     | '/admin/site/fairs'
     | '/admin/site/library'
     | '/admin/site/media'
@@ -1233,6 +1347,8 @@ export interface FileRouteTypes {
     | '/admin/media/orders'
     | '/admin/media/shares'
     | '/$lang/collection'
+    | '/account'
+    | '/account/sign-in'
     | '/admin/site'
     | '/admin/categories'
     | '/admin/collections'
@@ -1252,6 +1368,7 @@ export interface FileRouteTypes {
     | '/admin/variants'
     | '/admin/pos'
     | '/admin/media'
+    | '/account/orders/$number'
     | '/admin/site/layouts/$layoutId'
     | '/admin/site/menus/$menuId'
     | '/admin/site/pages/$pageId'
@@ -1289,6 +1406,10 @@ export interface FileRouteTypes {
     | '/api/jobs/tick'
     | '/api/webhooks/gelato'
     | '/api/webhooks/stripe'
+    | '/(site)/_store/account/_auth'
+    | '/(site)/_store/account/forgot-password'
+    | '/(site)/_store/account/sign-up'
+    | '/(site)/account/google/callback'
     | '/admin/_app/(erp)/calendar'
     | '/admin/_app/(shared)/design'
     | '/admin/_app/(shared)/forbidden'
@@ -1299,6 +1420,9 @@ export interface FileRouteTypes {
     | '/admin/_app/(erp)/'
     | '/(site)/_store/$lang/collection/$slug'
     | '/(site)/_store/$lang/product/$productId'
+    | '/(site)/_store/account/_auth/reset-password'
+    | '/(site)/_store/account/sign-in/code'
+    | '/(site)/_store/account/sign-in/password'
     | '/admin/_app/(cms)/site/fairs'
     | '/admin/_app/(cms)/site/library'
     | '/admin/_app/(cms)/site/media'
@@ -1344,6 +1468,8 @@ export interface FileRouteTypes {
     | '/admin/_app/(shared)/media/orders'
     | '/admin/_app/(shared)/media/shares'
     | '/(site)/_store/$lang/collection/'
+    | '/(site)/_store/account/_auth/'
+    | '/(site)/_store/account/sign-in/'
     | '/admin/_app/(cms)/site/'
     | '/admin/_app/(erp)/categories/'
     | '/admin/_app/(erp)/collections/'
@@ -1363,6 +1489,7 @@ export interface FileRouteTypes {
     | '/admin/_app/(erp)/variants/'
     | '/admin/_app/(pdv)/pos/'
     | '/admin/_app/(shared)/media/'
+    | '/(site)/_store/account/_auth/orders/$number'
     | '/admin/_app/(cms)/site/layouts/$layoutId'
     | '/admin/_app/(cms)/site/menus/$menuId'
     | '/admin/_app/(cms)/site/pages/$pageId'
@@ -1397,6 +1524,7 @@ export interface RootRouteChildren {
   ApiJobsTickRoute: typeof ApiJobsTickRoute
   ApiWebhooksGelatoRoute: typeof ApiWebhooksGelatoRoute
   ApiWebhooksStripeRoute: typeof ApiWebhooksStripeRoute
+  siteAccountGoogleCallbackRoute: typeof siteAccountGoogleCallbackRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1562,6 +1690,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiWebhooksStripeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/(site)/_store/account/_auth': {
+      id: '/(site)/_store/account/_auth'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof siteStoreAccountAuthRouteRouteImport
+      parentRoute: typeof siteStoreRouteRoute
+    }
+    '/(site)/_store/account/forgot-password': {
+      id: '/(site)/_store/account/forgot-password'
+      path: '/account/forgot-password'
+      fullPath: '/account/forgot-password'
+      preLoaderRoute: typeof siteStoreAccountForgotPasswordRouteImport
+      parentRoute: typeof siteStoreRouteRoute
+    }
+    '/(site)/_store/account/sign-up': {
+      id: '/(site)/_store/account/sign-up'
+      path: '/account/sign-up'
+      fullPath: '/account/sign-up'
+      preLoaderRoute: typeof siteStoreAccountSignUpRouteImport
+      parentRoute: typeof siteStoreRouteRoute
+    }
+    '/(site)/account/google/callback': {
+      id: '/(site)/account/google/callback'
+      path: '/account/google/callback'
+      fullPath: '/account/google/callback'
+      preLoaderRoute: typeof siteAccountGoogleCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/_app/(erp)/': {
       id: '/admin/_app/(erp)/'
       path: '/'
@@ -1637,6 +1793,41 @@ declare module '@tanstack/react-router' {
       path: '/$lang/product/$productId'
       fullPath: '/$lang/product/$productId'
       preLoaderRoute: typeof siteStoreLangProductProductIdRouteImport
+      parentRoute: typeof siteStoreRouteRoute
+    }
+    '/(site)/_store/account/_auth/': {
+      id: '/(site)/_store/account/_auth/'
+      path: '/'
+      fullPath: '/account/'
+      preLoaderRoute: typeof siteStoreAccountAuthIndexRouteImport
+      parentRoute: typeof siteStoreAccountAuthRouteRoute
+    }
+    '/(site)/_store/account/_auth/reset-password': {
+      id: '/(site)/_store/account/_auth/reset-password'
+      path: '/reset-password'
+      fullPath: '/account/reset-password'
+      preLoaderRoute: typeof siteStoreAccountAuthResetPasswordRouteImport
+      parentRoute: typeof siteStoreAccountAuthRouteRoute
+    }
+    '/(site)/_store/account/sign-in/': {
+      id: '/(site)/_store/account/sign-in/'
+      path: '/account/sign-in'
+      fullPath: '/account/sign-in/'
+      preLoaderRoute: typeof siteStoreAccountSignInIndexRouteImport
+      parentRoute: typeof siteStoreRouteRoute
+    }
+    '/(site)/_store/account/sign-in/code': {
+      id: '/(site)/_store/account/sign-in/code'
+      path: '/account/sign-in/code'
+      fullPath: '/account/sign-in/code'
+      preLoaderRoute: typeof siteStoreAccountSignInCodeRouteImport
+      parentRoute: typeof siteStoreRouteRoute
+    }
+    '/(site)/_store/account/sign-in/password': {
+      id: '/(site)/_store/account/sign-in/password'
+      path: '/account/sign-in/password'
+      fullPath: '/account/sign-in/password'
+      preLoaderRoute: typeof siteStoreAccountSignInPasswordRouteImport
       parentRoute: typeof siteStoreRouteRoute
     }
     '/admin/_app/(cms)/site/': {
@@ -2080,6 +2271,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAppsharedMediaSharesRouteImport
       parentRoute: typeof AdminAppRoute
     }
+    '/(site)/_store/account/_auth/orders/$number': {
+      id: '/(site)/_store/account/_auth/orders/$number'
+      path: '/orders/$number'
+      fullPath: '/account/orders/$number'
+      preLoaderRoute: typeof siteStoreAccountAuthOrdersNumberRouteImport
+      parentRoute: typeof siteStoreAccountAuthRouteRoute
+    }
     '/admin/_app/(cms)/site/catalog/': {
       id: '/admin/_app/(cms)/site/catalog/'
       path: '/site/catalog'
@@ -2167,14 +2365,40 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface siteStoreAccountAuthRouteRouteChildren {
+  siteStoreAccountAuthResetPasswordRoute: typeof siteStoreAccountAuthResetPasswordRoute
+  siteStoreAccountAuthIndexRoute: typeof siteStoreAccountAuthIndexRoute
+  siteStoreAccountAuthOrdersNumberRoute: typeof siteStoreAccountAuthOrdersNumberRoute
+}
+
+const siteStoreAccountAuthRouteRouteChildren: siteStoreAccountAuthRouteRouteChildren =
+  {
+    siteStoreAccountAuthResetPasswordRoute:
+      siteStoreAccountAuthResetPasswordRoute,
+    siteStoreAccountAuthIndexRoute: siteStoreAccountAuthIndexRoute,
+    siteStoreAccountAuthOrdersNumberRoute:
+      siteStoreAccountAuthOrdersNumberRoute,
+  }
+
+const siteStoreAccountAuthRouteRouteWithChildren =
+  siteStoreAccountAuthRouteRoute._addFileChildren(
+    siteStoreAccountAuthRouteRouteChildren,
+  )
+
 interface siteStoreRouteRouteChildren {
   siteStoreBagRoute: typeof siteStoreBagRoute
   siteStoreCheckoutRoute: typeof siteStoreCheckoutRoute
   siteStoreThanksRoute: typeof siteStoreThanksRoute
   siteStoreTrackRoute: typeof siteStoreTrackRoute
+  siteStoreAccountAuthRouteRoute: typeof siteStoreAccountAuthRouteRouteWithChildren
+  siteStoreAccountForgotPasswordRoute: typeof siteStoreAccountForgotPasswordRoute
+  siteStoreAccountSignUpRoute: typeof siteStoreAccountSignUpRoute
   siteStoreLangCollectionSlugRoute: typeof siteStoreLangCollectionSlugRoute
   siteStoreLangProductProductIdRoute: typeof siteStoreLangProductProductIdRoute
+  siteStoreAccountSignInCodeRoute: typeof siteStoreAccountSignInCodeRoute
+  siteStoreAccountSignInPasswordRoute: typeof siteStoreAccountSignInPasswordRoute
   siteStoreLangCollectionIndexRoute: typeof siteStoreLangCollectionIndexRoute
+  siteStoreAccountSignInIndexRoute: typeof siteStoreAccountSignInIndexRoute
 }
 
 const siteStoreRouteRouteChildren: siteStoreRouteRouteChildren = {
@@ -2182,9 +2406,15 @@ const siteStoreRouteRouteChildren: siteStoreRouteRouteChildren = {
   siteStoreCheckoutRoute: siteStoreCheckoutRoute,
   siteStoreThanksRoute: siteStoreThanksRoute,
   siteStoreTrackRoute: siteStoreTrackRoute,
+  siteStoreAccountAuthRouteRoute: siteStoreAccountAuthRouteRouteWithChildren,
+  siteStoreAccountForgotPasswordRoute: siteStoreAccountForgotPasswordRoute,
+  siteStoreAccountSignUpRoute: siteStoreAccountSignUpRoute,
   siteStoreLangCollectionSlugRoute: siteStoreLangCollectionSlugRoute,
   siteStoreLangProductProductIdRoute: siteStoreLangProductProductIdRoute,
+  siteStoreAccountSignInCodeRoute: siteStoreAccountSignInCodeRoute,
+  siteStoreAccountSignInPasswordRoute: siteStoreAccountSignInPasswordRoute,
   siteStoreLangCollectionIndexRoute: siteStoreLangCollectionIndexRoute,
+  siteStoreAccountSignInIndexRoute: siteStoreAccountSignInIndexRoute,
 }
 
 const siteStoreRouteRouteWithChildren = siteStoreRouteRoute._addFileChildren(
@@ -2391,6 +2621,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiJobsTickRoute: ApiJobsTickRoute,
   ApiWebhooksGelatoRoute: ApiWebhooksGelatoRoute,
   ApiWebhooksStripeRoute: ApiWebhooksStripeRoute,
+  siteAccountGoogleCallbackRoute: siteAccountGoogleCallbackRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,11 +1,15 @@
+import { useQuery } from "@tanstack/react-query";
 import { useRouterState } from "@tanstack/react-router";
-import { ShoppingBag } from "lucide-react";
+import { ShoppingBag, User } from "lucide-react";
 import { BagDrawer } from "@/components/site/shop/bag-drawer";
 import { BAG_PULSE_CLASS, useBagPulse } from "@/components/site/shop/use-bag-pulse";
 import { useCart } from "@/components/site/shop/use-cart";
 import { useShopOpen } from "@/components/site/shop/use-shop-offer";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { QueryKey } from "@/lib/shared/query-keys";
 import { cn } from "@/lib/shared/utils";
+import { ACCOUNT_PATH, ACCOUNT_SIGN_IN_PATH } from "@/lib/site/shop/account/account-paths";
+import { getAccountSession } from "@/lib/site/shop/account/account.functions";
 import { BAG_PATH, isPath } from "@/lib/site/shop/shop-paths";
 
 const bagButtonClass =
@@ -57,6 +61,34 @@ function BagLink() {
       </button>
     </BagDrawer>
   );
+}
+
+const SESSION_STALE_MS = 5 * 60 * 1000;
+
+function AccountLink() {
+  const texts = useShopTexts();
+  const session = useQuery({
+    queryKey: [QueryKey.AccountSession],
+    queryFn: () => getAccountSession(),
+    staleTime: SESSION_STALE_MS,
+    retry: false,
+    refetchOnWindowFocus: false,
+  });
+  const signedIn = session.data?.signedIn === true;
+  return (
+    <a
+      href={signedIn ? ACCOUNT_PATH : ACCOUNT_SIGN_IN_PATH}
+      aria-label={signedIn ? texts.nav.account : texts.nav.signIn}
+      data-testid="account-link"
+      className={bagButtonClass}
+    >
+      <User className="size-5" aria-hidden />
+    </a>
+  );
+}
+
+export function ShopAccountLink() {
+  return useShopOpen() ? <AccountLink /> : null;
 }
 
 export function ShopBagLink() {

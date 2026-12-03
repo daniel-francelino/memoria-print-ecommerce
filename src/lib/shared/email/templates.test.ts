@@ -48,18 +48,30 @@ const SECURITY_COPY: Record<EmailLocale, Record<EmailSecurityEvent, RegExp>> = {
     [EmailSecurityEvent.CredentialAdded]: /novo método de acesso/,
     [EmailSecurityEvent.CredentialRemoved]: /removido um método de acesso/,
     [EmailSecurityEvent.Locked]: /tentativas falhadas.*bloqueado/,
+    [EmailSecurityEvent.EmailChanged]: /e-mail de acesso da sua conta foi alterado/,
+    [EmailSecurityEvent.SessionsRevoked]: /outras sessões foram terminadas/,
+    [EmailSecurityEvent.EmailChangeBlocked]: /já está associado a uma conta existente/,
+    [EmailSecurityEvent.AccountErased]: /conta e os dados de acesso foram apagados/,
   },
   [EmailLocale.PtBr]: {
     [EmailSecurityEvent.PasswordChanged]: /senha da sua conta foi alterada/,
     [EmailSecurityEvent.CredentialAdded]: /novo método de acesso foi adicionado/,
     [EmailSecurityEvent.CredentialRemoved]: /método de acesso foi removido/,
     [EmailSecurityEvent.Locked]: /tentativas falhas.*bloqueado/,
+    [EmailSecurityEvent.EmailChanged]: /e-mail de acesso da sua conta foi alterado/,
+    [EmailSecurityEvent.SessionsRevoked]: /outras sessões foram encerradas/,
+    [EmailSecurityEvent.EmailChangeBlocked]: /já está associado a uma conta existente/,
+    [EmailSecurityEvent.AccountErased]: /conta e os dados de acesso foram apagados/,
   },
   [EmailLocale.En]: {
     [EmailSecurityEvent.PasswordChanged]: /password was changed/,
     [EmailSecurityEvent.CredentialAdded]: /new sign-in method was added/,
     [EmailSecurityEvent.CredentialRemoved]: /sign-in method was removed/,
     [EmailSecurityEvent.Locked]: /failed password attempts.*locked/,
+    [EmailSecurityEvent.EmailChanged]: /sign-in e-mail of your account was changed/,
+    [EmailSecurityEvent.SessionsRevoked]: /other sessions were signed out/,
+    [EmailSecurityEvent.EmailChangeBlocked]: /already linked to an existing account/,
+    [EmailSecurityEvent.AccountErased]: /account and sign-in details were erased/,
   },
 };
 
@@ -84,7 +96,11 @@ describe("account security notice", () => {
       for (const event of Object.values(EmailSecurityEvent)) {
         const mail = renderEmail(locale, { template: EmailTemplate.AccountSecurityNotice, event });
         const claims = SESSIONS_ENDED.test(mail.text);
-        expect(claims).toBe(event !== EmailSecurityEvent.Locked);
+        expect(claims).toBe(
+          event !== EmailSecurityEvent.Locked &&
+            event !== EmailSecurityEvent.EmailChangeBlocked &&
+            event !== EmailSecurityEvent.AccountErased,
+        );
       }
     }
   });

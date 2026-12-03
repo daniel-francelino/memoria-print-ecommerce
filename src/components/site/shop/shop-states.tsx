@@ -6,12 +6,14 @@ import { cn } from "@/lib/shared/utils";
 
 const SKELETON_COUNT = 6;
 const LINE_COUNT = 3;
+const ORDER_ROW_COUNT = 3;
 
 export const ShopLoadingVariant = {
   Grid: "grid",
   Cart: "cart",
   Checkout: "checkout",
   Product: "product",
+  Orders: "orders",
 } as const;
 export type ShopLoadingVariant = (typeof ShopLoadingVariant)[keyof typeof ShopLoadingVariant];
 
@@ -78,11 +80,28 @@ function ProductSkeleton() {
   );
 }
 
+function OrdersSkeleton() {
+  return (
+    <div className="flex min-h-64 flex-col">
+      {Array.from({ length: ORDER_ROW_COUNT }, (_, index) => (
+        <div key={index} className="flex items-center gap-4 border-b border-borda py-4">
+          <div className="flex flex-1 flex-col gap-2">
+            <div className={cn(shopSkeletonClass, "h-6 w-1/3")} />
+            <div className={cn(shopSkeletonClass, "h-4 w-1/2")} />
+          </div>
+          <div className={cn(shopSkeletonClass, "h-5 w-16")} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 const skeletons: Record<ShopLoadingVariant, () => ReactElement> = {
   [ShopLoadingVariant.Grid]: GridSkeleton,
   [ShopLoadingVariant.Cart]: CartSkeleton,
   [ShopLoadingVariant.Checkout]: CheckoutSkeleton,
   [ShopLoadingVariant.Product]: ProductSkeleton,
+  [ShopLoadingVariant.Orders]: OrdersSkeleton,
 };
 
 export function ShopLoading({
