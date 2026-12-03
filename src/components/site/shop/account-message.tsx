@@ -8,7 +8,9 @@ export function AccountMessage({
   message,
   kind = AccountMessageKind.Info,
   className,
+  id,
 }: {
+  id?: string | undefined;
   message: string | null | undefined;
   kind?: AccountMessageKind;
   className?: string | undefined;
@@ -17,8 +19,14 @@ export function AccountMessage({
   const Icon = isError ? CircleAlert : Info;
   return (
     <div
+      id={id}
       role={isError ? "alert" : "status"}
-      className={cn("min-h-6 text-sm", isError ? "text-terracota-escura" : "text-tinta", className)}
+      className={cn(
+        "text-sm",
+        message ? "min-h-6" : "sr-only",
+        isError ? "text-terracota-escura" : "text-tinta",
+        className,
+      )}
     >
       {message ? (
         <p className="flex items-start gap-2">

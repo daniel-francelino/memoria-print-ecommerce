@@ -24,6 +24,7 @@ import {
   readOauthCookie,
   writeOauthCookie,
 } from "@/lib/site/shop/account/account-google-cookie";
+import { redirectLocation } from "@/lib/site/shop/account/account-redirect";
 import {
   buildDeps,
   callerWithoutOriginCheck,
@@ -69,15 +70,14 @@ export const buildGoogleDeps = (): GoogleDeps => ({
   },
 });
 
-const redirectTo = (origin: string, path: string) =>
+const redirectTo = (origin: string | null, path: string) =>
   new Response(null, {
     status: REDIRECT_FOUND,
-    headers: { Location: `${origin}${path}`, "Cache-Control": NO_STORE },
+    headers: { Location: redirectLocation(origin, path), "Cache-Control": NO_STORE },
   });
 
 export const handleGoogleCallback = async (request: Request): Promise<Response> => {
-  const own = new URL(request.url).origin;
-  const origin = originOf() ?? own;
+  const origin = originOf();
   markNoStore();
   const caller = await callerWithoutOriginCheck();
   const url = new URL(request.url);

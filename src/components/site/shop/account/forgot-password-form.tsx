@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account/account-message";
+import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
 import { requestCodeFor } from "@/components/site/shop/account/email-code-request";
 import { useAccountRun } from "@/components/site/shop/account/use-account-run";
 import { CheckoutField } from "@/components/site/shop/checkout-field";
@@ -17,6 +17,11 @@ export function ForgotPasswordForm({ returnTo }: { returnTo: string | undefined 
   const { busy, error, run } = useAccountRun();
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
+  const continueRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (sent) continueRef.current?.focus();
+  }, [sent]);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -35,35 +40,38 @@ export function ForgotPasswordForm({ returnTo }: { returnTo: string | undefined 
       search: { purpose: AccountCodeFlow.Reset, ...searchWithReturnTo(returnTo) },
     });
 
-  if (sent) {
-    return (
-      <div className="flex flex-col gap-4">
-        <AccountMessage message={texts.sent} />
-        <button type="button" onClick={enterCode} className={cn(siteButtonClass("md"), "w-full")}>
+  return (
+    <div className="flex flex-col gap-4">
+      <AccountMessage message={sent ? texts.sent : null} />
+      {sent ? (
+        <button
+          ref={continueRef}
+          type="button"
+          onClick={enterCode}
+          className={cn(siteButtonClass("md"), "w-full")}
+        >
           {texts.submit}
         </button>
-      </div>
-    );
-  }
-
-  return (
-    <form onSubmit={submit} className="flex flex-col gap-4">
-      <CheckoutField
-        name="email"
-        label={texts.email}
-        type="email"
-        inputMode="email"
-        autoComplete="email"
-        autoCapitalize="none"
-        spellCheck={false}
-        value={email}
-        onChange={(event) => setEmail(event.target.value)}
-        required
-      />
-      <button type="submit" disabled={busy} className={cn(siteButtonClass("md"), "w-full")}>
-        {busy ? texts.busy : texts.submit}
-      </button>
-      <AccountMessage message={error} kind={AccountMessageKind.Error} />
-    </form>
+      ) : (
+        <form method="post" onSubmit={submit} className="flex flex-col gap-4">
+          <CheckoutField
+            name="email"
+            label={texts.email}
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            autoCapitalize="none"
+            spellCheck={false}
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            required
+          />
+          <button type="submit" disabled={busy} className={cn(siteButtonClass("md"), "w-full")}>
+            {busy ? texts.busy : texts.submit}
+          </button>
+          <AccountMessage message={error} kind={AccountMessageKind.Error} />
+        </form>
+      )}
+    </div>
   );
 }

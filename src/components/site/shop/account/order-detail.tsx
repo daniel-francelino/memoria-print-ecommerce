@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { AccountShell, AccountShellWidth } from "@/components/site/shop/account/account-shell";
 import { AccountState, AccountStateKind } from "@/components/site/shop/account/account-state";
 import { useSessionExpiry } from "@/components/site/shop/account/use-session-expiry";
-import { ShopError, ShopLoading, ShopLoadingVariant } from "@/components/site/shop/shop-states";
+import { ShopLoading, ShopLoadingVariant } from "@/components/site/shop/shop-states";
 import { shopMutedLinkClass } from "@/components/site/shop/shop-styles";
 import { TrackingOrderView } from "@/components/site/shop/tracking-order-view";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
@@ -37,9 +37,9 @@ export function OrderDetail({ number }: { number: string }) {
     return <AccountState kind={AccountStateKind.NotFound} />;
   }
   if (query.isError) {
-    return <ShopError message={texts.state.body.generic} onRetry={() => void query.refetch()} />;
+    return <AccountState kind={AccountStateKind.Generic} onRetry={() => void query.refetch()} />;
   }
-  if (!query.data) return <ShopLoading variant={ShopLoadingVariant.Cart} />;
+  if (!query.data) return <ShopLoading variant={ShopLoadingVariant.Orders} />;
   return (
     <AccountShell heading={query.data.number} width={AccountShellWidth.App}>
       <Link to="/account" className={shopMutedLinkClass}>

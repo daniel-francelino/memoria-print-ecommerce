@@ -1,4 +1,5 @@
 import type { FormEvent, ReactNode } from "react";
+import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
 import { CheckoutField } from "@/components/site/shop/checkout-field";
 import { siteButtonClass } from "@/lib/site/button-class";
 import { isCompleteCode, normalizeCode } from "@/lib/site/shop/code-entry";
@@ -26,6 +27,7 @@ export function CodeEntry({
   autoFocus?: boolean | undefined;
   children?: ReactNode;
 }) {
+  const errorId = `checkout-${name}-error`;
   const submit = (event: FormEvent) => {
     event.preventDefault();
     onSubmit();
@@ -36,7 +38,8 @@ export function CodeEntry({
       <CheckoutField
         name={name}
         label={label}
-        error={error}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={errorId}
         inputMode="numeric"
         autoComplete="one-time-code"
         pattern="[0-9]*"
@@ -45,6 +48,7 @@ export function CodeEntry({
         onChange={(event) => onChange(normalizeCode(event.target.value))}
         required
       />
+      <AccountMessage id={errorId} message={error} kind={AccountMessageKind.Error} />
       <button
         type="submit"
         disabled={busy || !isCompleteCode(value)}

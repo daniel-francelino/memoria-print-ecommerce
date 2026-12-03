@@ -25,6 +25,8 @@ describe("signInHref", () => {
     expect(signInHref("https://evil.test/account")).toBe("/account/sign-in");
     expect(signInHref("/bag")).toBe("/account/sign-in");
     expect(signInHref(undefined)).toBe("/account/sign-in");
+    expect(signInHref("/account/sign-in")).toBe("/account/sign-in");
+    expect(signInHref("/account/sign-in?x=1")).toBe("/account/sign-in");
   });
 });
 

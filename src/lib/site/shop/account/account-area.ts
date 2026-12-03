@@ -36,8 +36,17 @@ const hrefWith = (path: string, params: Record<string, string | null>): string =
   return text ? `${path}?${text}` : path;
 };
 
-export const signInHref = (returnTo: unknown): string =>
-  hrefWith(ACCOUNT_SIGN_IN_PATH, { [RETURN_TO_PARAM]: safeReturnTo(returnTo) });
+const SIGN_IN_PATH_PATTERN = new RegExp(`^${ACCOUNT_SIGN_IN_PATH}(?:[/?#]|$)`);
+
+const isSignInPath = (path: string | null): boolean =>
+  path !== null && SIGN_IN_PATH_PATTERN.test(path);
+
+export const signInHref = (returnTo: unknown): string => {
+  const safe = safeReturnTo(returnTo);
+  return hrefWith(ACCOUNT_SIGN_IN_PATH, {
+    [RETURN_TO_PARAM]: isSignInPath(safe) ? null : safe,
+  });
+};
 
 export const stepUpHref = (returnTo: unknown): string =>
   hrefWith(ACCOUNT_SIGN_IN_CODE_PATH, {

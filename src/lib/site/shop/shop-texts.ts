@@ -55,6 +55,18 @@ export const ACCOUNT_STATE_KEYS = [
 ] as const;
 export type AccountStateKey = (typeof ACCOUNT_STATE_KEYS)[number];
 
+export const ACCOUNT_SECURITY_EVENT_KEYS = [
+  "passwordChanged",
+  "passwordReset",
+  "credentialAdded",
+  "credentialRemoved",
+  "emailChanged",
+  "sessionsRevoked",
+  "locked",
+  "googleLinked",
+] as const;
+export type AccountSecurityEventKey = (typeof ACCOUNT_SECURITY_EVENT_KEYS)[number];
+
 type BlockedStatus = Exclude<CatalogStatus, typeof CatalogStatus.Ok>;
 
 export interface ShopTexts {
@@ -265,7 +277,6 @@ export interface ShopTexts {
     password: {
       label: string;
       show: string;
-      hide: string;
       invalid: string;
       useCode: string;
       forgot: string;
@@ -316,6 +327,118 @@ export interface ShopTexts {
     };
     error: { oauth: string };
     passwordSaved: string;
+    settings: {
+      heading: string;
+      lead: string;
+      linkedNotice: string;
+      unlinkedNotice: string;
+      failed: string;
+      methods: {
+        heading: string;
+        code: string;
+        codeState: string;
+        password: string;
+        passwordSet: string;
+        passwordNotSet: string;
+        setPassword: string;
+        changePassword: string;
+        google: string;
+        googleLinked: string;
+        googleNotLinked: string;
+        linkGoogle: string;
+        unlink: string;
+        unlinkTitle: string;
+        unlinkBody: string;
+        unlinkConfirm: string;
+        cancel: string;
+        stepUpHint: string;
+      };
+      language: {
+        heading: string;
+        label: string;
+        save: string;
+        saved: string;
+        conflict: string;
+        reload: string;
+        failed: string;
+        options: { pt: string; en: string; es: string };
+      };
+      more: {
+        heading: string;
+        email: string;
+        sessions: string;
+        erase: string;
+        open: (name: string) => string;
+      };
+    };
+    linkGoogle: {
+      title: string;
+      heading: string;
+      lead: (email: string) => string;
+    };
+    sessions: {
+      title: string;
+      heading: string;
+      lead: string;
+      listLabel: string;
+      current: string;
+      unknownDevice: string;
+      country: (name: string) => string;
+      createdAt: (date: string) => string;
+      lastSeen: (date: string) => string;
+      revoke: string;
+      revokeFor: (label: string) => string;
+      revoked: string;
+      revokeOthers: string;
+      revokeOthersDone: string;
+      stepUpHint: string;
+      noOthers: string;
+      loadError: string;
+      back: string;
+      activity: {
+        heading: string;
+        listLabel: string;
+        empty: string;
+        loadError: string;
+        unknown: string;
+        events: Record<AccountSecurityEventKey, string>;
+      };
+    };
+    emailChange: {
+      title: string;
+      heading: string;
+      lead: string;
+      warning: string;
+      newEmail: string;
+      send: string;
+      sent: string;
+      codeHelp: (email: string) => string;
+      confirm: string;
+      resend: string;
+      another: string;
+      invalid: string;
+      doneHeading: string;
+      done: string;
+      back: string;
+    };
+    erase: {
+      title: string;
+      heading: string;
+      lead: string;
+      deletesTitle: string;
+      deletes: string[];
+      keepsTitle: string;
+      keeps: string[];
+      reentry: string;
+      stepUpHint: string;
+      confirm: string;
+      submit: string;
+      goodbyeHeading: string;
+      goodbyeBody: string;
+      goodbyeSignIn: string;
+      goodbyeShop: string;
+      back: string;
+    };
   };
 }
 
@@ -585,7 +708,6 @@ const pt: ShopTexts = {
     password: {
       label: "Palavra-passe",
       show: "Mostrar palavra-passe",
-      hide: "Ocultar palavra-passe",
       invalid:
         "E-mail ou palavra-passe incorretos. Também pode entrar com um código enviado por e-mail.",
       useCode: "Enviar-me um código",
@@ -681,6 +803,87 @@ const pt: ShopTexts = {
       oauth: "Não foi possível entrar com Google. Tente novamente ou use um código por e-mail.",
     },
     passwordSaved: "Palavra-passe guardada. Os outros dispositivos terminaram a sessão.",
+    sessions: {
+      title: "Sessões ativas | Memoria Print",
+      heading: "Sessões ativas",
+      lead: "Os dispositivos onde tem a sessão iniciada. Termine os que não reconhece.",
+      listLabel: "Lista de sessões",
+      current: "Este dispositivo",
+      unknownDevice: "Dispositivo desconhecido",
+      country: (name) => `País: ${name}`,
+      createdAt: (date) => `Iniciada em ${date}`,
+      lastSeen: (date) => `Última utilização: ${date}`,
+      revoke: "Terminar sessão",
+      revokeFor: (label) => `Terminar a sessão em ${label}`,
+      revoked: "Sessão terminada nesse dispositivo.",
+      revokeOthers: "Terminar sessão nos outros dispositivos",
+      revokeOthersDone: "Terminou a sessão nos outros dispositivos.",
+      stepUpHint: "Por segurança, pedimos um código antes de terminar todas as sessões.",
+      noOthers: "Não há outras sessões ativas.",
+      loadError: "Não foi possível carregar as sessões.",
+      back: "Voltar às definições",
+      activity: {
+        heading: "Atividade de segurança recente",
+        listLabel: "Lista de atividade de segurança",
+        empty: "Ainda não há atividade de segurança.",
+        loadError: "Não foi possível carregar a atividade.",
+        unknown: "Atividade na conta",
+        events: {
+          passwordChanged: "Palavra-passe alterada",
+          passwordReset: "Palavra-passe redefinida",
+          credentialAdded: "Método de entrada adicionado",
+          credentialRemoved: "Método de entrada removido",
+          emailChanged: "E-mail alterado",
+          sessionsRevoked: "Sessões terminadas",
+          locked: "Entrada temporariamente bloqueada",
+          googleLinked: "Conta Google associada",
+        },
+      },
+    },
+    emailChange: {
+      title: "Alterar e-mail | Memoria Print",
+      heading: "Alterar e-mail",
+      lead: "Indique o novo e-mail. Enviamos um código para essa morada para confirmar que é sua.",
+      warning:
+        "Os pedidos acompanham o e-mail: depois da alteração, verá os pedidos feitos com o novo.",
+      newEmail: "Novo e-mail",
+      send: "Enviar código",
+      sent: "Se a morada puder ser usada, enviaremos um código.",
+      codeHelp: (email) => `Introduza o código de 6 dígitos enviado para ${email}.`,
+      confirm: "Confirmar alteração",
+      resend: "Reenviar código",
+      another: "Usar outro e-mail",
+      invalid: "Esse código não funcionou. Confirme-o ou peça um novo.",
+      doneHeading: "E-mail alterado",
+      done: "O seu e-mail foi atualizado. Avisámos a morada anterior e terminámos a sessão nos outros dispositivos.",
+      back: "Voltar às definições",
+    },
+    erase: {
+      title: "Eliminar conta | Memoria Print",
+      heading: "Eliminar conta",
+      lead: "Esta ação é definitiva e não pode ser anulada.",
+      deletesTitle: "O que eliminamos",
+      deletes: [
+        "A sua conta e os métodos de entrada (código por e-mail, palavra-passe, Google).",
+        "As sessões abertas e o histórico de atividade de segurança.",
+        "As suas subscrições de avisos e lista de espera com este e-mail.",
+      ],
+      keepsTitle: "O que guardamos e porquê",
+      keeps: [
+        "Pedidos, pagamentos e faturas, porque a lei obriga a conservá-los.",
+        "Os dados de entrega desses pedidos, apenas enquanto for necessário para isso.",
+      ],
+      reentry:
+        "Se mais tarde entrar com este e-mail, é criada uma conta nova e vazia; os seus pedidos voltam a aparecer porque estão associados ao e-mail.",
+      stepUpHint: "Por segurança, pedimos um código antes de eliminar a conta.",
+      confirm: "Compreendo que a minha conta será eliminada e que isto não pode ser anulado.",
+      submit: "Eliminar a minha conta",
+      goodbyeHeading: "Conta eliminada",
+      goodbyeBody: "A sua conta foi eliminada. Obrigado por ter estado connosco.",
+      goodbyeSignIn: "Ir para entrar",
+      goodbyeShop: "Ver os prints",
+      back: "Voltar às definições",
+    },
   },
 };
 
@@ -950,7 +1153,6 @@ const en: ShopTexts = {
     password: {
       label: "Password",
       show: "Show password",
-      hide: "Hide password",
       invalid: "Email or password incorrect. You can also sign in with an email code.",
       useCode: "Send me a code instead",
       forgot: "Forgot password",
@@ -1044,6 +1246,87 @@ const en: ShopTexts = {
       oauth: "We could not sign you in with Google. Try again or use an email code.",
     },
     passwordSaved: "Password saved. Other devices were signed out.",
+    sessions: {
+      title: "Active sessions | Memoria Print",
+      heading: "Active sessions",
+      lead: "The devices where you are signed in. Sign out of any you do not recognise.",
+      listLabel: "Session list",
+      current: "This device",
+      unknownDevice: "Unknown device",
+      country: (name) => `Country: ${name}`,
+      createdAt: (date) => `Signed in on ${date}`,
+      lastSeen: (date) => `Last used: ${date}`,
+      revoke: "Sign out",
+      revokeFor: (label) => `Sign out of ${label}`,
+      revoked: "Signed out of that device.",
+      revokeOthers: "Sign out of all other devices",
+      revokeOthersDone: "You were signed out of all other devices.",
+      stepUpHint: "For your security, we will ask for a code before signing out everywhere.",
+      noOthers: "There are no other active sessions.",
+      loadError: "We could not load your sessions.",
+      back: "Back to settings",
+      activity: {
+        heading: "Recent security activity",
+        listLabel: "Security activity list",
+        empty: "No security activity yet.",
+        loadError: "We could not load the activity.",
+        unknown: "Account activity",
+        events: {
+          passwordChanged: "Password changed",
+          passwordReset: "Password reset",
+          credentialAdded: "Sign-in method added",
+          credentialRemoved: "Sign-in method removed",
+          emailChanged: "Email changed",
+          sessionsRevoked: "Sessions signed out",
+          locked: "Sign-in temporarily locked",
+          googleLinked: "Google account linked",
+        },
+      },
+    },
+    emailChange: {
+      title: "Change email | Memoria Print",
+      heading: "Change email",
+      lead: "Enter the new email. We send a code to that address to confirm it is yours.",
+      warning:
+        "Your orders follow your email: after the change you will see the orders made with the new one.",
+      newEmail: "New email",
+      send: "Send code",
+      sent: "If the address can be used, we will send you a code.",
+      codeHelp: (email) => `Enter the 6-digit code we sent to ${email}.`,
+      confirm: "Confirm change",
+      resend: "Resend code",
+      another: "Use another email",
+      invalid: "That code did not work. Check it or ask for a new one.",
+      doneHeading: "Email changed",
+      done: "Your email was updated. We notified the previous address and signed out your other devices.",
+      back: "Back to settings",
+    },
+    erase: {
+      title: "Delete account | Memoria Print",
+      heading: "Delete account",
+      lead: "This is permanent and cannot be undone.",
+      deletesTitle: "What we delete",
+      deletes: [
+        "Your account and sign-in methods (email code, password, Google).",
+        "Open sessions and your security activity history.",
+        "Your newsletter and waitlist subscriptions for this email.",
+      ],
+      keepsTitle: "What we keep, and why",
+      keeps: [
+        "Orders, payments and invoices, because the law requires us to keep them.",
+        "The delivery details of those orders, only as long as that requires.",
+      ],
+      reentry:
+        "If you sign in with this email later, a new empty account is created; your orders show up again because they are linked to the email.",
+      stepUpHint: "For your security, we will ask for a code before deleting the account.",
+      confirm: "I understand my account will be deleted and this cannot be undone.",
+      submit: "Delete my account",
+      goodbyeHeading: "Account deleted",
+      goodbyeBody: "Your account was deleted. Thank you for having been with us.",
+      goodbyeSignIn: "Go to sign in",
+      goodbyeShop: "See the prints",
+      back: "Back to settings",
+    },
   },
 };
 
@@ -1313,7 +1596,6 @@ const es: ShopTexts = {
     password: {
       label: "Contraseña",
       show: "Mostrar contraseña",
-      hide: "Ocultar contraseña",
       invalid:
         "Correo o contraseña incorrectos. También puedes entrar con un código enviado por correo.",
       useCode: "Enviarme un código",
@@ -1410,6 +1692,87 @@ const es: ShopTexts = {
         "No pudimos iniciarte sesión con Google. Inténtalo de nuevo o usa un código por correo.",
     },
     passwordSaved: "Contraseña guardada. Se cerró la sesión en los demás dispositivos.",
+    sessions: {
+      title: "Sesiones activas | Memoria Print",
+      heading: "Sesiones activas",
+      lead: "Los dispositivos en los que has iniciado sesión. Cierra los que no reconozcas.",
+      listLabel: "Lista de sesiones",
+      current: "Este dispositivo",
+      unknownDevice: "Dispositivo desconocido",
+      country: (name) => `País: ${name}`,
+      createdAt: (date) => `Iniciada el ${date}`,
+      lastSeen: (date) => `Último uso: ${date}`,
+      revoke: "Cerrar sesión",
+      revokeFor: (label) => `Cerrar la sesión en ${label}`,
+      revoked: "Sesión cerrada en ese dispositivo.",
+      revokeOthers: "Cerrar sesión en los demás dispositivos",
+      revokeOthersDone: "Cerraste la sesión en los demás dispositivos.",
+      stepUpHint: "Por seguridad, te pediremos un código antes de cerrar todas las sesiones.",
+      noOthers: "No hay otras sesiones activas.",
+      loadError: "No se pudieron cargar las sesiones.",
+      back: "Volver a ajustes",
+      activity: {
+        heading: "Actividad de seguridad reciente",
+        listLabel: "Lista de actividad de seguridad",
+        empty: "Todavía no hay actividad de seguridad.",
+        loadError: "No se pudo cargar la actividad.",
+        unknown: "Actividad en la cuenta",
+        events: {
+          passwordChanged: "Contraseña cambiada",
+          passwordReset: "Contraseña restablecida",
+          credentialAdded: "Método de acceso añadido",
+          credentialRemoved: "Método de acceso eliminado",
+          emailChanged: "Email cambiado",
+          sessionsRevoked: "Sesiones cerradas",
+          locked: "Acceso bloqueado temporalmente",
+          googleLinked: "Cuenta de Google vinculada",
+        },
+      },
+    },
+    emailChange: {
+      title: "Cambiar email | Memoria Print",
+      heading: "Cambiar email",
+      lead: "Indica el nuevo email. Enviamos un código a esa dirección para confirmar que es tuya.",
+      warning:
+        "Tus pedidos siguen a tu email: tras el cambio, verás los pedidos hechos con el nuevo.",
+      newEmail: "Nuevo email",
+      send: "Enviar código",
+      sent: "Si la dirección puede usarse, te enviaremos un código.",
+      codeHelp: (email) => `Escribe el código de 6 dígitos que enviamos a ${email}.`,
+      confirm: "Confirmar cambio",
+      resend: "Reenviar código",
+      another: "Usar otro email",
+      invalid: "Ese código no funcionó. Revísalo o pide uno nuevo.",
+      doneHeading: "Email cambiado",
+      done: "Tu email se ha actualizado. Avisamos a la dirección anterior y cerramos la sesión en los demás dispositivos.",
+      back: "Volver a ajustes",
+    },
+    erase: {
+      title: "Eliminar cuenta | Memoria Print",
+      heading: "Eliminar cuenta",
+      lead: "Esta acción es definitiva y no se puede deshacer.",
+      deletesTitle: "Qué eliminamos",
+      deletes: [
+        "Tu cuenta y tus métodos de acceso (código por email, contraseña, Google).",
+        "Las sesiones abiertas y el historial de actividad de seguridad.",
+        "Tu suscripción a avisos y a la lista de espera con este email.",
+      ],
+      keepsTitle: "Qué conservamos y por qué",
+      keeps: [
+        "Pedidos, pagos y facturas, porque la ley nos obliga a conservarlos.",
+        "Los datos de entrega de esos pedidos, solo mientras sea necesario para ello.",
+      ],
+      reentry:
+        "Si más adelante vuelves a entrar con este email, se crea una cuenta nueva y vacía; tus pedidos aparecen de nuevo porque están asociados al email.",
+      stepUpHint: "Por seguridad, te pediremos un código antes de eliminar la cuenta.",
+      confirm: "Entiendo que se eliminará mi cuenta y que no se puede deshacer.",
+      submit: "Eliminar mi cuenta",
+      goodbyeHeading: "Cuenta eliminada",
+      goodbyeBody: "Tu cuenta se ha eliminado. Gracias por haber estado con nosotros.",
+      goodbyeSignIn: "Ir a iniciar sesión",
+      goodbyeShop: "Ver los prints",
+      back: "Volver a ajustes",
+    },
   },
 };
 

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { CircleAlert } from "lucide-react";
 import { shopSecondaryButtonClass } from "@/components/site/shop/shop-styles";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
@@ -30,6 +31,10 @@ export function AccountState({
   const texts = useShopTexts().account.state;
   const toOrders = kind === AccountStateKind.NotFound;
   const showRetry = kind === AccountStateKind.Generic && onRetry;
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    headingRef.current?.focus({ preventScroll: true });
+  }, [kind, compact]);
   const href = accountHref(toOrders ? ACCOUNT_ORDERS_PATH : ACCOUNT_SIGN_IN_PATH);
   const hrefLabel = toOrders ? texts.backToOrders : texts.backToSignIn;
 
@@ -43,7 +48,13 @@ export function AccountState({
           </p>
         ) : (
           <>
-            <h1 className="font-display text-3xl text-tinta">{texts.title[kind]}</h1>
+            <h1
+              ref={headingRef}
+              tabIndex={-1}
+              className="font-display text-3xl text-tinta focus-visible:outline-none"
+            >
+              {texts.title[kind]}
+            </h1>
             <p className="text-tinta-suave">{texts.body[kind]}</p>
           </>
         )}

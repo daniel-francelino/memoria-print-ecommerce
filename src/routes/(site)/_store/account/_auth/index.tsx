@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AccountMessage } from "@/components/site/shop/account/account-message";
+import { AccountMessage } from "@/components/site/shop/account-message";
 import { AccountShell, AccountShellWidth } from "@/components/site/shop/account/account-shell";
 import { OrdersList } from "@/components/site/shop/account/orders-list";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { PASSWORD_SAVED_PARAM } from "@/lib/site/shop/account/account-area";
+import { ACCOUNT_RESPONSE_HEADERS } from "@/lib/site/shop/account/account-headers";
 import { shopTextsOf } from "@/lib/site/shop/shop-head";
 
 const ROBOTS_NOINDEX = "noindex";
@@ -14,6 +15,7 @@ export const Route = createFileRoute("/(site)/_store/account/_auth/")({
     search[PASSWORD_SAVED_PARAM] === SAVED_VALUE || search[PASSWORD_SAVED_PARAM] === 1
       ? { passwordSaved: true }
       : {},
+  headers: () => ACCOUNT_RESPONSE_HEADERS,
   head: ({ matches }) => ({
     meta: [
       { title: shopTextsOf(matches).account.title.orders },

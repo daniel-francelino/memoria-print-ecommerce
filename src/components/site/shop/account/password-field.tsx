@@ -1,4 +1,4 @@
-import { useState, type InputHTMLAttributes } from "react";
+import { useEffect, useRef, useState, type InputHTMLAttributes } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { Input } from "@/components/shared/ui/input";
 import { Label } from "@/components/shared/ui/label";
@@ -21,11 +21,24 @@ export function PasswordField({
 } & Omit<InputHTMLAttributes<HTMLInputElement>, "name" | "type">) {
   const texts = useShopTexts().account.password;
   const [visible, setVisible] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
   const id = `account-${name}`;
   const errorId = `${id}-error`;
   const describedBy = [rest["aria-describedby"], error ? errorId : undefined]
     .filter(Boolean)
     .join(" ");
+
+  useEffect(() => {
+    const input = inputRef.current;
+    const form = input?.form;
+    if (!input || !form) return;
+    const conceal = () => {
+      input.type = "password";
+      setVisible(false);
+    };
+    form.addEventListener("submit", conceal, true);
+    return () => form.removeEventListener("submit", conceal, true);
+  }, []);
 
   return (
     <div className={cn("flex flex-col gap-2", wrapperClassName)}>
@@ -34,6 +47,7 @@ export function PasswordField({
         <Input
           maxLength={PASSWORD_MAX_LENGTH}
           {...rest}
+          ref={inputRef}
           id={id}
           name={name}
           type={visible ? "text" : "password"}
@@ -45,7 +59,7 @@ export function PasswordField({
           type="button"
           onClick={() => setVisible((current) => !current)}
           aria-pressed={visible}
-          aria-label={visible ? texts.hide : texts.show}
+          aria-label={texts.show}
           className="absolute inset-y-0 right-0 flex size-11 items-center justify-center rounded-md text-tinta-suave hover:text-tinta focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {visible ? (

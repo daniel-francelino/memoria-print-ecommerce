@@ -4,6 +4,7 @@ import { ForgotPasswordForm } from "@/components/site/shop/account/forgot-passwo
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { parseReturnToSearch } from "@/lib/site/shop/account/account-auth-flow";
 import { redirectWhenSignedIn } from "@/lib/site/shop/account/account-public-guard";
+import { ACCOUNT_RESPONSE_HEADERS } from "@/lib/site/shop/account/account-headers";
 import { shopTextsOf } from "@/lib/site/shop/shop-head";
 
 const ROBOTS_NOINDEX = "noindex";
@@ -11,6 +12,7 @@ const ROBOTS_NOINDEX = "noindex";
 export const Route = createFileRoute("/(site)/_store/account/forgot-password")({
   validateSearch: parseReturnToSearch,
   beforeLoad: ({ search }) => redirectWhenSignedIn(search.returnTo),
+  headers: () => ACCOUNT_RESPONSE_HEADERS,
   head: ({ matches }) => ({
     meta: [
       { title: shopTextsOf(matches).account.title.forgot },

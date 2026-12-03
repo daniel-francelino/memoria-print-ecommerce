@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account/account-message";
+import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
 import { requestCodeFor } from "@/components/site/shop/account/email-code-request";
 import { PasswordField } from "@/components/site/shop/account/password-field";
 import { useFinishSignIn } from "@/components/site/shop/account/use-finish-sign-in";
@@ -14,7 +14,11 @@ import {
   isEmailAddress,
   searchWithReturnTo,
 } from "@/lib/site/shop/account/account-auth-flow";
-import { readFlowEmail, writeFlowEmail } from "@/lib/site/shop/account/account-flow-storage";
+import {
+  clearFlowEmail,
+  readFlowEmail,
+  writeFlowEmail,
+} from "@/lib/site/shop/account/account-flow-storage";
 import { resolveReturnTo } from "@/lib/site/shop/account/account-paths";
 import { signInWithPassword } from "@/lib/site/shop/account/account.functions";
 import { cn } from "@/lib/shared/utils";
@@ -36,6 +40,7 @@ export function PasswordSignInForm({ returnTo }: { returnTo: string | undefined 
   useEffect(() => {
     const stored = readFlowEmail();
     if (stored) setEmail(stored);
+    clearFlowEmail();
   }, []);
 
   const submit = (event: FormEvent) => {
@@ -44,6 +49,7 @@ export function PasswordSignInForm({ returnTo }: { returnTo: string | undefined 
     void run(async () => {
       const outcome = await signInWithPassword({ data: { email: email.trim(), password } });
       if (outcome.ok) {
+        clearFlowEmail();
         await finishSignIn(resolveReturnTo(returnTo));
         return null;
       }

@@ -1,5 +1,6 @@
 import { Outlet, createFileRoute, redirect } from "@tanstack/react-router";
 import { AccountNav } from "@/components/site/shop/account/account-nav";
+import { ACCOUNT_RESPONSE_HEADERS } from "@/lib/site/shop/account/account-headers";
 import { shopTextsOf } from "@/lib/site/shop/shop-head";
 import { getAccountSession } from "@/lib/site/shop/account/account.functions";
 import { signInHref } from "@/lib/site/shop/account/account-area";
@@ -12,6 +13,7 @@ export const Route = createFileRoute("/(site)/_store/account/_auth")({
     if (!session.signedIn) throw redirect({ href: signInHref(location.href) });
     return { session };
   },
+  headers: () => ACCOUNT_RESPONSE_HEADERS,
   head: ({ matches }) => ({
     meta: [
       { title: shopTextsOf(matches).account.title.orders },

@@ -4,6 +4,7 @@ import { PasswordForm } from "@/components/site/shop/account/password-form";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { stepUpHref } from "@/lib/site/shop/account/account-area";
 import { AccountCredentialKind } from "@/lib/site/shop/account/account-types";
+import { ACCOUNT_RESPONSE_HEADERS } from "@/lib/site/shop/account/account-headers";
 import { shopTextsOf } from "@/lib/site/shop/shop-head";
 
 const ROBOTS_NOINDEX = "noindex";
@@ -14,6 +15,7 @@ export const Route = createFileRoute("/(site)/_store/account/_auth/reset-passwor
       throw redirect({ href: stepUpHref(location.href) });
     }
   },
+  headers: () => ACCOUNT_RESPONSE_HEADERS,
   head: ({ matches }) => ({
     meta: [
       { title: shopTextsOf(matches).account.title.resetPassword },

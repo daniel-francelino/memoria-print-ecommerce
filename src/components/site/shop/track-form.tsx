@@ -62,7 +62,7 @@ export function TrackForm({
 
   return (
     <div className="flex flex-col gap-6">
-      <form onSubmit={request} className="flex flex-col gap-4">
+      <form method="post" onSubmit={request} className="flex flex-col gap-4">
         <CheckoutField
           name="track-order"
           label={texts.order}

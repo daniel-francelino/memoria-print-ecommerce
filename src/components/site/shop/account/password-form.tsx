@@ -1,7 +1,7 @@
 import { useRouter } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useId, useState, type FormEvent } from "react";
-import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account/account-message";
+import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
 import { PasswordField } from "@/components/site/shop/account/password-field";
 import { shopSecondaryButtonClass } from "@/components/site/shop/shop-styles";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
@@ -73,7 +73,7 @@ export function PasswordForm({ canSkip }: { canSkip: boolean }) {
   };
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-4">
+    <form method="post" onSubmit={submit} className="flex flex-col gap-4">
       <p id={hintId} className="text-sm text-tinta-suave">
         {texts.policy.hint}
       </p>

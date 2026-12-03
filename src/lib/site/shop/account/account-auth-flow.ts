@@ -10,6 +10,13 @@ export const RESEND_COOLDOWN_SECONDS = 60;
 export const GOOGLE_SIGN_IN_INTENT = "signin";
 export const OAUTH_ERROR_PARAM = "oauth";
 export const FLOW_EMAIL_STORAGE_KEY = "memoria-account-flow-email";
+export const STEP_UP_REQUESTED_STORAGE_KEY = "memoria-account-step-up-requested-at";
+const MS_PER_SECOND = 1000;
+
+export const shouldRequestStepUp = (lastRequestedAt: number | null, now: number): boolean =>
+  lastRequestedAt === null ||
+  now < lastRequestedAt ||
+  now - lastRequestedAt >= RESEND_COOLDOWN_SECONDS * MS_PER_SECOND;
 
 export const AccountCodeFlow = {
   Login: AccountCodePurpose.Login,
@@ -58,6 +65,25 @@ export const parseCodeSearch = (search: Record<string, unknown>): CodeSearch => 
 
 export const searchWithReturnTo = (returnTo: string | undefined): ReturnToSearch =>
   returnTo ? { returnTo } : {};
+
+export const CodeRouteDecision = {
+  Stay: "stay",
+  Redirect: "redirect",
+  StepUp: "step_up",
+} as const;
+export type CodeRouteDecision = (typeof CodeRouteDecision)[keyof typeof CodeRouteDecision];
+
+export const decideCodeRoute = (
+  purpose: AccountCodeFlow,
+  session: { signedIn: false } | { signedIn: true; stepUpActive: boolean },
+): CodeRouteDecision => {
+  if (!session.signedIn) return CodeRouteDecision.Stay;
+  if (purpose === AccountCodeFlow.Reset && !session.stepUpActive) return CodeRouteDecision.StepUp;
+  return CodeRouteDecision.Redirect;
+};
+
+export const destinationAfterStepUp = (returnTo: string | undefined): string =>
+  safeReturnTo(returnTo) ?? ACCOUNT_RESET_PASSWORD_PATH;
 
 export const destinationAfterVerify = (
   purpose: AccountCodeFlow,

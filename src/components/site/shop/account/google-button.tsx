@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account/account-message";
+import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
 import { shopSecondaryButtonClass } from "@/components/site/shop/shop-styles";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { startGoogleAuth } from "@/lib/site/shop/account/account-google.functions";

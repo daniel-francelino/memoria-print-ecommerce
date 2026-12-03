@@ -1,7 +1,7 @@
 import { Link, useRouter } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account/account-message";
+import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
 import { shopMutedLinkClass } from "@/components/site/shop/shop-styles";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { QueryKey } from "@/lib/shared/query-keys";
@@ -46,6 +46,9 @@ export function AccountNav() {
           className={shopMutedLinkClass}
         >
           {texts.orders}
+        </Link>
+        <Link to="/account/settings" activeProps={activeLinkProps} className={shopMutedLinkClass}>
+          {texts.settings}
         </Link>
         <button type="button" onClick={signOut} disabled={busy} className={shopMutedLinkClass}>
           {texts.signOut}

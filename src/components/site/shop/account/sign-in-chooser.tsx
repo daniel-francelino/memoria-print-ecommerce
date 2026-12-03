@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account/account-message";
+import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
 import { GoogleButton } from "@/components/site/shop/account/google-button";
 import { requestCodeFor } from "@/components/site/shop/account/email-code-request";
 import { useAccountRun } from "@/components/site/shop/account/use-account-run";
@@ -53,7 +53,7 @@ export function SignInChooser({
   return (
     <div className="flex flex-col gap-6">
       <AccountMessage message={notice} kind={AccountMessageKind.Error} className="min-h-0" />
-      <form onSubmit={submit} className="flex flex-col gap-4">
+      <form method="post" onSubmit={submit} className="flex flex-col gap-4">
         <CheckoutField
           name="email"
           label={texts.email}

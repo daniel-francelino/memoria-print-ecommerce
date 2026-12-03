@@ -40,7 +40,11 @@ export const safeReturnTo = (value: unknown): string | null => {
   if (parsed.origin !== PLACEHOLDER_ORIGIN) return null;
   const inAccount =
     parsed.pathname === ACCOUNT_PATH || parsed.pathname.startsWith(`${ACCOUNT_PATH}/`);
-  return inAccount ? `${parsed.pathname}${parsed.search}` : null;
+  if (!inAccount) return null;
+  const toSignIn =
+    parsed.pathname === ACCOUNT_SIGN_IN_PATH ||
+    parsed.pathname.startsWith(`${ACCOUNT_SIGN_IN_PATH}/`);
+  return toSignIn ? null : `${parsed.pathname}${parsed.search}`;
 };
 
 export const resolveReturnTo = (value: unknown, fallback: string = ACCOUNT_PATH): string =>

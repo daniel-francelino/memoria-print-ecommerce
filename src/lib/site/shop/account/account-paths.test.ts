@@ -6,6 +6,7 @@ describe("safeReturnTo", () => {
     expect(safeReturnTo("/account")).toBe("/account");
     expect(safeReturnTo("/account/orders/123")).toBe("/account/orders/123");
     expect(safeReturnTo("/account/settings?tab=a")).toBe("/account/settings?tab=a");
+    expect(safeReturnTo("/account/sign-instructions")).toBe("/account/sign-instructions");
   });
 
   it("drops the fragment", () => {
