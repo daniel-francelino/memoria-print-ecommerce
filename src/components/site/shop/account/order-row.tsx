@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { ReorderButton } from "@/components/site/shop/account/reorder-button";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { formatDate, formatMoney } from "@/lib/shared/format";
 import { trackingStatusLabel } from "@/lib/site/shop/tracking-status";
@@ -26,6 +27,9 @@ export function OrderRow({ order }: { order: OrderSummary }) {
           <span className="text-tinta">{formatMoney(order.totalCents, order.currency)}</span>
         </span>
       </Link>
+      <div className="pb-4">
+        <ReorderButton number={order.number} showNote={false} />
+      </div>
     </li>
   );
 }

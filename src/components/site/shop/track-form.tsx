@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { CheckoutField } from "@/components/site/shop/checkout-field";
+import { ClaimCta } from "@/components/site/shop/claim-cta";
 import { CodeEntry } from "@/components/site/shop/code-entry";
 import { TrackingOrderView } from "@/components/site/shop/tracking-order-view";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
@@ -58,7 +59,14 @@ export function TrackForm({
     });
   };
 
-  if (found) return <TrackingOrderView order={found} />;
+  if (found) {
+    return (
+      <div className="flex flex-col gap-6">
+        <TrackingOrderView order={found} />
+        <ClaimCta />
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-6">

@@ -1,5 +1,6 @@
 import { useCollectionIndexPath } from "@/components/site/shop/use-collection-index-path";
 import { createFileRoute } from "@tanstack/react-router";
+import { ClaimCta } from "@/components/site/shop/claim-cta";
 import { PaymentNotice } from "@/components/site/shop/payment-notice";
 import { shopLinkClass } from "@/components/site/shop/shop-styles";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
@@ -32,6 +33,7 @@ function ThanksPage() {
           {texts.catalog}
         </a>
       </div>
+      <ClaimCta />
     </div>
   );
 }

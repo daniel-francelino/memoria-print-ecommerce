@@ -78,6 +78,7 @@ function ProductBody({ marketId, productId }: { marketId: string; productId: str
   return (
     <ProductDetail
       key={product.id}
+      productId={product.id}
       name={product.name}
       description={product.description}
       images={product.images}

@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
+import { CustomOrdersSection } from "@/components/site/shop/account/custom-orders-section";
 import { OrderRow } from "@/components/site/shop/account/order-row";
 import { useSessionExpiry } from "@/components/site/shop/account/use-session-expiry";
 import { ShopError, ShopLoading, ShopLoadingVariant } from "@/components/site/shop/shop-states";
@@ -8,6 +9,7 @@ import { shopLinkClass, shopSecondaryButtonClass } from "@/components/site/shop/
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { listAccountOrders } from "@/lib/site/shop/account/account-orders.functions";
+import { SupportLink } from "@/components/site/shop/support-link";
 import { siteButtonClass } from "@/lib/site/button-class";
 
 const PAGE_SIZE = 10;
@@ -45,11 +47,14 @@ export function OrdersList() {
         <Link to="/$lang/collection" params={{ lang: language }} className={siteButtonClass("md")}>
           {texts.emptyCta}
         </Link>
+        <SupportLink />
+        <CustomOrdersSection ordersEmpty />
       </div>
     );
   }
   return (
     <div className="flex flex-col gap-4">
+      <CustomOrdersSection ordersEmpty={false} />
       <ul aria-label={texts.listLabel} className="flex flex-col">
         {items.map((order) => (
           <OrderRow key={order.number} order={order} />

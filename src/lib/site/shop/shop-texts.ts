@@ -64,6 +64,7 @@ export const ACCOUNT_SECURITY_EVENT_KEYS = [
   "sessionsRevoked",
   "locked",
   "googleLinked",
+  "dataExported",
 ] as const;
 export type AccountSecurityEventKey = (typeof ACCOUNT_SECURITY_EVENT_KEYS)[number];
 
@@ -138,6 +139,94 @@ export interface ShopTexts {
     addFailed: string;
     noImage: string;
   };
+  favorites: {
+    navLabel: string;
+    title: string;
+    heading: string;
+    lead: string;
+    add: (name: string) => string;
+    remove: (name: string) => string;
+    signIn: (name: string) => string;
+    saveFailed: string;
+    limit: string;
+    empty: string;
+    emptyHint: string;
+    emptyCta: string;
+    loadError: string;
+    from: string;
+    addToBag: string;
+    addAll: string;
+    adding: string;
+    added: string;
+    chooseOptions: string;
+    failedItem: string;
+    addSummary: (added: number, total: number) => string;
+    unavailableNote: string;
+  };
+  reorder: {
+    button: string;
+    buttonFor: (number: string) => string;
+    adding: string;
+    summary: (added: number, total: number) => string;
+    priceNote: string;
+    viewBag: string;
+    noneAdded: string;
+    notFound: string;
+    empty: string;
+    marketClosed: string;
+    failed: string;
+    unavailable: string;
+    limit: string;
+    closed: string;
+    lineFailed: string;
+    lineIssue: (name: string, reason: string) => string;
+  };
+  addresses: {
+    navLabel: string;
+    title: string;
+    heading: string;
+    lead: string;
+    listLabel: string;
+    empty: string;
+    emptyHint: string;
+    count: (count: number, max: number) => string;
+    add: string;
+    addTitle: string;
+    editTitle: string;
+    loadError: string;
+    optional: string;
+    fields: {
+      label: string;
+      name: string;
+      line1: string;
+      line2: string;
+      city: string;
+      region: string;
+      postalCode: string;
+      country: string;
+      countryHint: string;
+    };
+    save: string;
+    saving: string;
+    cancel: string;
+    edit: string;
+    editFor: (name: string) => string;
+    remove: string;
+    removeFor: (name: string) => string;
+    deleteTitle: string;
+    deleteBody: string;
+    deleteConfirm: string;
+    saved: string;
+    deleted: string;
+    saveFailed: string;
+    deleteFailed: string;
+    limit: string;
+    conflict: string;
+    gone: string;
+    invalid: string;
+    privacy: string;
+    back: string;
+  };
   card: {
     quickAdd: (name: string) => string;
     adding: string;
@@ -200,6 +289,10 @@ export interface ShopTexts {
     country: string;
     fields: Record<CheckoutFieldKey, string>;
   };
+  checkoutAddresses: {
+    label: string;
+    manual: string;
+  };
   thanks: {
     title: string;
     heading: string;
@@ -207,6 +300,32 @@ export interface ShopTexts {
     note: string;
     track: string;
     catalog: string;
+  };
+  support: {
+    link: string;
+    generalSubject: string;
+    orderSubject: string;
+  };
+  dataRequest: {
+    heading: string;
+    body: string;
+    subject: string;
+    link: string;
+    eraseHint: string;
+  };
+  dataExport: {
+    heading: string;
+    body: string;
+    button: string;
+    busy: string;
+    done: string;
+    error: string;
+  };
+  claim: {
+    heading: string;
+    body: string;
+    signUp: string;
+    signIn: string;
   };
   track: {
     title: string;
@@ -316,7 +435,17 @@ export interface ShopTexts {
       loadError: string;
       support: string;
     };
-    orderDetail: { back: string; notFound: string };
+    customOrders: {
+      heading: string;
+      listLabel: string;
+      hint: string;
+      due: (date: string) => string;
+      awaitingApproval: string;
+      withLink: string;
+      withoutLink: string;
+      loadError: string;
+    };
+    orderDetail: { back: string; notFound: string; codeNote: string; codeNoteLink: string };
     nav: { label: string; orders: string; settings: string; signOut: string };
     signOutFailed: string;
     state: {
@@ -529,6 +658,95 @@ const pt: ShopTexts = {
     addFailed: "Não foi possível adicionar neste momento. Tente novamente.",
     noImage: "Imagem em breve",
   },
+  favorites: {
+    navLabel: "Favoritos",
+    title: "Favoritos | Memoria Print",
+    heading: "Os seus favoritos",
+    lead: "Os prints que guardou para ver mais tarde.",
+    add: (name) => `Guardar ${name} nos favoritos`,
+    remove: (name) => `Retirar ${name} dos favoritos`,
+    signIn: (name) => `Entrar para guardar ${name} nos favoritos`,
+    saveFailed: "Não foi possível atualizar os favoritos. Tente novamente.",
+    limit: "Atingiu o limite de favoritos. Retire algum para guardar outro.",
+    empty: "Ainda não tem favoritos",
+    emptyHint: "Toque no coração de um print para o guardar aqui.",
+    emptyCta: "Ver os prints",
+    loadError: "Não foi possível carregar os favoritos. Tente novamente.",
+    from: "A partir de",
+    addToBag: "Adicionar à sacola",
+    addAll: "Adicionar todos à sacola",
+    adding: "A adicionar…",
+    added: "Adicionado à sacola",
+    chooseOptions: "Escolher opções",
+    failedItem: "Não foi possível adicionar. Tente novamente.",
+    addSummary: (added, total) => `${added} de ${total} adicionados à sacola.`,
+    unavailableNote: "Os prints que deixaram de estar disponíveis não aparecem nesta lista.",
+  },
+  reorder: {
+    button: "Pedir de novo",
+    buttonFor: (number) => `Pedir de novo o pedido ${number}`,
+    adding: "A adicionar…",
+    summary: (added, total) => `Adicionámos ${added} de ${total} prints à sacola.`,
+    priceNote: "Os preços e a disponibilidade são os de hoje e podem diferir do pedido original.",
+    viewBag: "Ver sacola",
+    noneAdded: "Não foi possível adicionar nenhum print à sacola.",
+    notFound: "Não encontrámos este pedido.",
+    empty: "Este pedido não tem prints para repetir.",
+    marketClosed: "A loja não está disponível neste momento. Tente mais tarde.",
+    failed: "Não foi possível repetir este pedido. Tente novamente.",
+    unavailable: "já não está disponível",
+    limit: "não cabe na sacola pelos limites de quantidade ou de itens",
+    closed: "a loja não está disponível neste momento",
+    lineFailed: "não foi possível adicionar",
+    lineIssue: (name, reason) => `${name}: ${reason}.`,
+  },
+  addresses: {
+    navLabel: "Moradas",
+    title: "Moradas | Memoria Print",
+    heading: "As suas moradas",
+    lead: "Guarde até 5 moradas de entrega na sua conta.",
+    listLabel: "Lista de moradas",
+    empty: "Ainda não tem moradas guardadas",
+    emptyHint: "Adicione uma morada para a ter à mão nas próximas encomendas.",
+    count: (count, max) => `${count} de ${max} moradas guardadas.`,
+    add: "Adicionar morada",
+    addTitle: "Nova morada",
+    editTitle: "Editar morada",
+    loadError: "Não foi possível carregar as moradas. Tente novamente.",
+    optional: "(opcional)",
+    fields: {
+      label: "Etiqueta (por exemplo, Casa)",
+      name: "Nome do destinatário",
+      line1: "Morada",
+      line2: "Andar, porta ou complemento",
+      city: "Localidade",
+      region: "Região",
+      postalCode: "Código postal",
+      country: "País (2 letras)",
+      countryHint: "Use o código de 2 letras, por exemplo PT.",
+    },
+    save: "Guardar morada",
+    saving: "A guardar…",
+    cancel: "Cancelar",
+    edit: "Editar",
+    editFor: (name) => `Editar a morada ${name}`,
+    remove: "Eliminar",
+    removeFor: (name) => `Eliminar a morada ${name}`,
+    deleteTitle: "Eliminar esta morada?",
+    deleteBody: "A morada deixa de estar guardada na sua conta. Os pedidos já feitos não mudam.",
+    deleteConfirm: "Eliminar morada",
+    saved: "Morada guardada.",
+    deleted: "Morada eliminada.",
+    saveFailed: "Não foi possível guardar a morada. Verifique os campos e tente novamente.",
+    deleteFailed: "Não foi possível eliminar a morada. Tente novamente.",
+    limit: "Atingiu o limite de 5 moradas. Elimine uma para adicionar outra.",
+    conflict: "Esta morada foi alterada noutro dispositivo. Atualizámos a lista; tente de novo.",
+    gone: "Esta morada já não existe.",
+    invalid: "Verifique os campos da morada.",
+    privacy:
+      "Guardamos estes dados só para si e pode eliminá-los quando quiser. Eliminar a conta apaga as moradas.",
+    back: "Voltar às definições",
+  },
   card: {
     quickAdd: (name) => `Adicionar ${name} à sacola`,
     adding: "A adicionar…",
@@ -600,6 +818,10 @@ const pt: ShopTexts = {
       region: "Distrito ou região (opcional)",
     },
   },
+  checkoutAddresses: {
+    label: "Usar morada guardada",
+    manual: "Escrever outra morada",
+  },
   thanks: {
     title: "Obrigado | Memoria Print",
     heading: "Estamos a confirmar o seu pagamento",
@@ -607,6 +829,32 @@ const pt: ShopTexts = {
     note: "Esta página não confirma o pagamento por si só. Não é preciso pagar de novo.",
     track: "Acompanhar um pedido",
     catalog: "Voltar aos prints",
+  },
+  support: {
+    link: "Fale connosco",
+    generalSubject: "Apoio ao cliente",
+    orderSubject: "Apoio ao pedido {number}",
+  },
+  dataRequest: {
+    heading: "Os seus dados",
+    body: "Pode descarregar uma cópia dos seus dados diretamente, acima. Para qualquer outro pedido sobre dados pessoais, escreva-nos a partir do e-mail da sua conta. Respondemos por e-mail depois de confirmar a sua identidade.",
+    subject: "Pedido sobre dados pessoais",
+    link: "Outro pedido sobre dados pessoais",
+    eraseHint: "Pode também apagar a sua conta diretamente:",
+  },
+  dataExport: {
+    heading: "Descarregar os seus dados",
+    body: "Receba um ficheiro JSON com os dados da sua conta: e-mail, idioma, métodos de entrada, sessões, resumo dos pedidos, favoritos e moradas guardadas. Não inclui palavras-passe nem códigos. Por segurança, vamos pedir-lhe que confirme a sua identidade.",
+    button: "Descarregar os meus dados",
+    busy: "A preparar o ficheiro…",
+    done: "O ficheiro foi descarregado. Guarde-o num local seguro.",
+    error: "Não foi possível preparar o ficheiro. Tente novamente mais tarde.",
+  },
+  claim: {
+    heading: "Guarde os seus pedidos",
+    body: "Crie uma conta para ver este e os próximos pedidos num só lugar.",
+    signUp: "Criar conta",
+    signIn: "Já tem conta? Entrar",
   },
   track: {
     title: "Acompanhar pedido | Memoria Print",
@@ -771,9 +1019,22 @@ const pt: ShopTexts = {
       loadError: "Não foi possível carregar mais pedidos.",
       support: "Fale connosco",
     },
+    customOrders: {
+      heading: "Pedidos personalizados",
+      listLabel: "Lista de pedidos personalizados",
+      hint: "Os pedidos personalizados são acompanhados e aprovados através do link da nossa equipa.",
+      due: (date) => `Entrega prevista: ${date}`,
+      awaitingApproval: "Aguarda a sua aprovação",
+      withLink:
+        "Use o link do e-mail da nossa equipa ou peça-nos ajuda. A página pede a palavra-passe que a equipa lhe indicar.",
+      withoutLink: "Se não encontrar o link, fale connosco.",
+      loadError: "Não foi possível carregar os pedidos personalizados.",
+    },
     orderDetail: {
       back: "Os seus pedidos",
       notFound: "Não encontrámos este pedido.",
+      codeNote: "Pode continuar a consultar este pedido com o código enviado por e-mail.",
+      codeNoteLink: "Acompanhar pedido",
     },
     nav: {
       label: "Conta",
@@ -891,6 +1152,7 @@ const pt: ShopTexts = {
           sessionsRevoked: "Sessões terminadas",
           locked: "Entrada temporariamente bloqueada",
           googleLinked: "Conta Google associada",
+          dataExported: "Dados descarregados",
         },
       },
     },
@@ -1027,6 +1289,97 @@ const en: ShopTexts = {
     addFailed: "We could not add it right now. Please try again.",
     noImage: "Image coming soon",
   },
+  favorites: {
+    navLabel: "Favorites",
+    title: "Favorites | Memoria Print",
+    heading: "Your favorites",
+    lead: "The prints you saved to look at later.",
+    add: (name) => `Save ${name} to favorites`,
+    remove: (name) => `Remove ${name} from favorites`,
+    signIn: (name) => `Sign in to save ${name} to favorites`,
+    saveFailed: "We could not update your favorites. Please try again.",
+    limit: "You reached the favorites limit. Remove one to save another.",
+    empty: "You have no favorites yet",
+    emptyHint: "Tap the heart on a print to save it here.",
+    emptyCta: "See the prints",
+    loadError: "We could not load your favorites. Please try again.",
+    from: "From",
+    addToBag: "Add to bag",
+    addAll: "Add all to bag",
+    adding: "Adding…",
+    added: "Added to your bag",
+    chooseOptions: "Choose options",
+    failedItem: "We could not add it. Please try again.",
+    addSummary: (added, total) => `${added} of ${total} added to your bag.`,
+    unavailableNote: "Prints that are no longer available do not appear in this list.",
+  },
+  reorder: {
+    button: "Order again",
+    buttonFor: (number) => `Order again from order ${number}`,
+    adding: "Adding…",
+    summary: (added, total) => `We added ${added} of ${total} prints to your bag.`,
+    priceNote: "Prices and availability are today's and may differ from the original order.",
+    viewBag: "View bag",
+    noneAdded: "We could not add any print to your bag.",
+    notFound: "We could not find this order.",
+    empty: "This order has no prints to repeat.",
+    marketClosed: "The store is not available right now. Please try again later.",
+    failed: "We could not repeat this order. Please try again.",
+    unavailable: "no longer available",
+    limit: "does not fit in the bag because of the quantity or item limits",
+    closed: "the store is not available right now",
+    lineFailed: "could not be added",
+    lineIssue: (name, reason) => `${name}: ${reason}.`,
+  },
+  addresses: {
+    navLabel: "Addresses",
+    title: "Addresses | Memoria Print",
+    heading: "Your addresses",
+    lead: "Save up to 5 delivery addresses in your account.",
+    listLabel: "Address list",
+    empty: "You have no saved addresses yet",
+    emptyHint: "Add an address to have it at hand for your next orders.",
+    count: (count, max) => `${count} of ${max} addresses saved.`,
+    add: "Add address",
+    addTitle: "New address",
+    editTitle: "Edit address",
+    loadError: "We could not load your addresses. Please try again.",
+    optional: "(optional)",
+    fields: {
+      label: "Label (for example, Home)",
+      name: "Recipient name",
+      line1: "Address",
+      line2: "Apartment, door or extra details",
+      city: "City",
+      region: "Region",
+      postalCode: "Postal code",
+      country: "Country (2 letters)",
+      countryHint: "Use the 2-letter code, for example PT.",
+    },
+    save: "Save address",
+    saving: "Saving…",
+    cancel: "Cancel",
+    edit: "Edit",
+    editFor: (name) => `Edit the address ${name}`,
+    remove: "Delete",
+    removeFor: (name) => `Delete the address ${name}`,
+    deleteTitle: "Delete this address?",
+    deleteBody:
+      "The address is no longer saved in your account. Orders already placed do not change.",
+    deleteConfirm: "Delete address",
+    saved: "Address saved.",
+    deleted: "Address deleted.",
+    saveFailed: "We could not save the address. Check the fields and try again.",
+    deleteFailed: "We could not delete the address. Please try again.",
+    limit: "You reached the limit of 5 addresses. Delete one to add another.",
+    conflict:
+      "This address was changed on another device. We refreshed the list; please try again.",
+    gone: "This address no longer exists.",
+    invalid: "Check the address fields.",
+    privacy:
+      "We keep this data only for you and you can delete it whenever you want. Deleting your account erases the addresses.",
+    back: "Back to settings",
+  },
   card: {
     quickAdd: (name) => `Add ${name} to your bag`,
     adding: "Adding…",
@@ -1098,6 +1451,10 @@ const en: ShopTexts = {
       region: "State or region (optional)",
     },
   },
+  checkoutAddresses: {
+    label: "Use a saved address",
+    manual: "Enter another address",
+  },
   thanks: {
     title: "Thank you | Memoria Print",
     heading: "We are confirming your payment",
@@ -1105,6 +1462,32 @@ const en: ShopTexts = {
     note: "This page does not confirm the payment by itself. There is no need to pay again.",
     track: "Track an order",
     catalog: "Back to prints",
+  },
+  support: {
+    link: "Contact us",
+    generalSubject: "Customer support",
+    orderSubject: "Support for order {number}",
+  },
+  dataRequest: {
+    heading: "Your data",
+    body: "You can download a copy of your data directly, above. For any other request about personal data, write to us from your account email. We reply by email after confirming your identity.",
+    subject: "Personal data request",
+    link: "Another personal data request",
+    eraseHint: "You can also delete your account directly:",
+  },
+  dataExport: {
+    heading: "Download your data",
+    body: "Get a JSON file with your account data: e-mail, language, sign-in methods, sessions, order summaries, favorites and saved addresses. It does not include passwords or codes. For your security, we will ask you to confirm your identity.",
+    button: "Download my data",
+    busy: "Preparing the file…",
+    done: "The file was downloaded. Keep it somewhere safe.",
+    error: "We could not prepare the file. Please try again later.",
+  },
+  claim: {
+    heading: "Keep your orders",
+    body: "Create an account to see this and future orders in one place.",
+    signUp: "Create account",
+    signIn: "Already have an account? Sign in",
   },
   track: {
     title: "Track order | Memoria Print",
@@ -1267,9 +1650,22 @@ const en: ShopTexts = {
       loadError: "We could not load more orders.",
       support: "Talk to us",
     },
+    customOrders: {
+      heading: "Custom orders",
+      listLabel: "Custom order list",
+      hint: "Custom orders are followed and approved through our team's link.",
+      due: (date) => `Expected delivery: ${date}`,
+      awaitingApproval: "Waiting for your approval",
+      withLink:
+        "Use the link from our team's e-mail or ask us for help. The page asks for the password our team gives you.",
+      withoutLink: "If you cannot find the link, write to us.",
+      loadError: "Could not load the custom orders.",
+    },
     orderDetail: {
       back: "Your orders",
       notFound: "We could not find this order.",
+      codeNote: "You can still look up this order with the code we send by e-mail.",
+      codeNoteLink: "Track an order",
     },
     nav: {
       label: "Account",
@@ -1386,6 +1782,7 @@ const en: ShopTexts = {
           sessionsRevoked: "Sessions signed out",
           locked: "Sign-in temporarily locked",
           googleLinked: "Google account linked",
+          dataExported: "Data downloaded",
         },
       },
     },
@@ -1522,6 +1919,98 @@ const es: ShopTexts = {
     addFailed: "No se pudo añadir en este momento. Inténtalo de nuevo.",
     noImage: "Imagen próximamente",
   },
+  favorites: {
+    navLabel: "Favoritos",
+    title: "Favoritos | Memoria Print",
+    heading: "Tus favoritos",
+    lead: "Los prints que guardaste para ver más tarde.",
+    add: (name) => `Guardar ${name} en favoritos`,
+    remove: (name) => `Quitar ${name} de favoritos`,
+    signIn: (name) => `Inicia sesión para guardar ${name} en favoritos`,
+    saveFailed: "No pudimos actualizar tus favoritos. Inténtalo de nuevo.",
+    limit: "Has alcanzado el límite de favoritos. Quita alguno para guardar otro.",
+    empty: "Aún no tienes favoritos",
+    emptyHint: "Toca el corazón de un print para guardarlo aquí.",
+    emptyCta: "Ver los prints",
+    loadError: "No pudimos cargar tus favoritos. Inténtalo de nuevo.",
+    from: "Desde",
+    addToBag: "Añadir a la cesta",
+    addAll: "Añadir todos a la cesta",
+    adding: "Añadiendo…",
+    added: "Añadido a la cesta",
+    chooseOptions: "Elegir opciones",
+    failedItem: "No pudimos añadirlo. Inténtalo de nuevo.",
+    addSummary: (added, total) => `${added} de ${total} añadidos a la cesta.`,
+    unavailableNote: "Los prints que ya no están disponibles no aparecen en esta lista.",
+  },
+  reorder: {
+    button: "Pedir de nuevo",
+    buttonFor: (number) => `Pedir de nuevo el pedido ${number}`,
+    adding: "Añadiendo…",
+    summary: (added, total) => `Hemos añadido ${added} de ${total} prints a la cesta.`,
+    priceNote:
+      "Los precios y la disponibilidad son los de hoy y pueden diferir del pedido original.",
+    viewBag: "Ver cesta",
+    noneAdded: "No hemos podido añadir ningún print a la cesta.",
+    notFound: "No encontramos este pedido.",
+    empty: "Este pedido no tiene prints para repetir.",
+    marketClosed: "La tienda no está disponible en este momento. Inténtalo más tarde.",
+    failed: "No hemos podido repetir este pedido. Inténtalo de nuevo.",
+    unavailable: "ya no está disponible",
+    limit: "no cabe en la cesta por los límites de cantidad o de artículos",
+    closed: "la tienda no está disponible en este momento",
+    lineFailed: "no se ha podido añadir",
+    lineIssue: (name, reason) => `${name}: ${reason}.`,
+  },
+  addresses: {
+    navLabel: "Direcciones",
+    title: "Direcciones | Memoria Print",
+    heading: "Tus direcciones",
+    lead: "Guarda hasta 5 direcciones de entrega en tu cuenta.",
+    listLabel: "Lista de direcciones",
+    empty: "Aún no tienes direcciones guardadas",
+    emptyHint: "Añade una dirección para tenerla a mano en tus próximos pedidos.",
+    count: (count, max) => `${count} de ${max} direcciones guardadas.`,
+    add: "Añadir dirección",
+    addTitle: "Nueva dirección",
+    editTitle: "Editar dirección",
+    loadError: "No pudimos cargar tus direcciones. Inténtalo de nuevo.",
+    optional: "(opcional)",
+    fields: {
+      label: "Etiqueta (por ejemplo, Casa)",
+      name: "Nombre del destinatario",
+      line1: "Dirección",
+      line2: "Piso, puerta o complemento",
+      city: "Localidad",
+      region: "Región",
+      postalCode: "Código postal",
+      country: "País (2 letras)",
+      countryHint: "Usa el código de 2 letras, por ejemplo PT.",
+    },
+    save: "Guardar dirección",
+    saving: "Guardando…",
+    cancel: "Cancelar",
+    edit: "Editar",
+    editFor: (name) => `Editar la dirección ${name}`,
+    remove: "Eliminar",
+    removeFor: (name) => `Eliminar la dirección ${name}`,
+    deleteTitle: "¿Eliminar esta dirección?",
+    deleteBody:
+      "La dirección deja de estar guardada en tu cuenta. Los pedidos ya hechos no cambian.",
+    deleteConfirm: "Eliminar dirección",
+    saved: "Dirección guardada.",
+    deleted: "Dirección eliminada.",
+    saveFailed: "No pudimos guardar la dirección. Revisa los campos e inténtalo de nuevo.",
+    deleteFailed: "No pudimos eliminar la dirección. Inténtalo de nuevo.",
+    limit: "Has alcanzado el límite de 5 direcciones. Elimina una para añadir otra.",
+    conflict:
+      "Esta dirección se cambió en otro dispositivo. Actualizamos la lista; inténtalo de nuevo.",
+    gone: "Esta dirección ya no existe.",
+    invalid: "Revisa los campos de la dirección.",
+    privacy:
+      "Guardamos estos datos solo para ti y puedes eliminarlos cuando quieras. Eliminar la cuenta borra las direcciones.",
+    back: "Volver a ajustes",
+  },
   card: {
     quickAdd: (name) => `Añadir ${name} a la cesta`,
     adding: "Añadiendo…",
@@ -1593,6 +2082,10 @@ const es: ShopTexts = {
       region: "Provincia o región (opcional)",
     },
   },
+  checkoutAddresses: {
+    label: "Usar una dirección guardada",
+    manual: "Escribir otra dirección",
+  },
   thanks: {
     title: "Gracias | Memoria Print",
     heading: "Estamos confirmando tu pago",
@@ -1600,6 +2093,32 @@ const es: ShopTexts = {
     note: "Esta página no confirma el pago por sí sola. No hace falta pagar de nuevo.",
     track: "Seguir un pedido",
     catalog: "Volver a los prints",
+  },
+  support: {
+    link: "Habla con nosotros",
+    generalSubject: "Atención al cliente",
+    orderSubject: "Atención al pedido {number}",
+  },
+  dataRequest: {
+    heading: "Tus datos",
+    body: "Puedes descargar una copia de tus datos directamente, arriba. Para cualquier otra solicitud sobre datos personales, escríbenos desde el email de tu cuenta. Respondemos por email tras confirmar tu identidad.",
+    subject: "Solicitud sobre datos personales",
+    link: "Otra solicitud sobre datos personales",
+    eraseHint: "También puedes eliminar tu cuenta directamente:",
+  },
+  dataExport: {
+    heading: "Descargar tus datos",
+    body: "Recibe un archivo JSON con los datos de tu cuenta: correo, idioma, métodos de acceso, sesiones, resumen de pedidos, favoritos y direcciones guardadas. No incluye contraseñas ni códigos. Por seguridad, te pediremos que confirmes tu identidad.",
+    button: "Descargar mis datos",
+    busy: "Preparando el archivo…",
+    done: "El archivo se ha descargado. Guárdalo en un lugar seguro.",
+    error: "No pudimos preparar el archivo. Inténtalo de nuevo más tarde.",
+  },
+  claim: {
+    heading: "Guarda tus pedidos",
+    body: "Crea una cuenta para ver este y los próximos pedidos en un solo lugar.",
+    signUp: "Crear cuenta",
+    signIn: "¿Ya tienes cuenta? Entrar",
   },
   track: {
     title: "Seguir pedido | Memoria Print",
@@ -1764,9 +2283,22 @@ const es: ShopTexts = {
       loadError: "No se pudieron cargar más pedidos.",
       support: "Habla con nosotros",
     },
+    customOrders: {
+      heading: "Pedidos personalizados",
+      listLabel: "Lista de pedidos personalizados",
+      hint: "Los pedidos personalizados se siguen y se aprueban con el enlace de nuestro equipo.",
+      due: (date) => `Entrega prevista: ${date}`,
+      awaitingApproval: "A la espera de tu aprobación",
+      withLink:
+        "Usa el enlace del correo de nuestro equipo o pídenos ayuda. La página pide la contraseña que te indique el equipo.",
+      withoutLink: "Si no encuentras el enlace, escríbenos.",
+      loadError: "No se pudieron cargar los pedidos personalizados.",
+    },
     orderDetail: {
       back: "Tus pedidos",
       notFound: "No encontramos este pedido.",
+      codeNote: "Puedes seguir consultando este pedido con el código que enviamos por e-mail.",
+      codeNoteLink: "Seguir un pedido",
     },
     nav: {
       label: "Cuenta",
@@ -1886,6 +2418,7 @@ const es: ShopTexts = {
           sessionsRevoked: "Sesiones cerradas",
           locked: "Acceso bloqueado temporalmente",
           googleLinked: "Cuenta de Google vinculada",
+          dataExported: "Datos descargados",
         },
       },
     },

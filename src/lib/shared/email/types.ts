@@ -20,6 +20,7 @@ export const EmailSecurityEvent = {
   SessionsRevoked: "sessions_revoked",
   EmailChangeBlocked: "email_change_blocked",
   AccountErased: "account_erased",
+  DataExported: "data_exported",
 } as const;
 export type EmailSecurityEvent = ValueOf<typeof EmailSecurityEvent>;
 

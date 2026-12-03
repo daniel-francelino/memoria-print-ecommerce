@@ -63,6 +63,7 @@ export const AccountSecurityEventKind = {
   SessionsRevoked: "sessions_revoked",
   Locked: "locked",
   GoogleLinked: "google_linked",
+  DataExported: "data_exported",
 } as const;
 export type AccountSecurityEventKind =
   (typeof AccountSecurityEventKind)[keyof typeof AccountSecurityEventKind];

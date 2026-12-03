@@ -3,7 +3,14 @@ import { CheckoutField } from "@/components/site/shop/checkout-field";
 import { FieldGroup } from "@/components/shared/admin/field-group";
 import { Checkbox } from "@/components/shared/ui/checkbox";
 import { Label } from "@/components/shared/ui/label";
-import { shopLinkClass } from "@/components/site/shop/shop-styles";
+import { shopControlClass, shopLinkClass } from "@/components/site/shop/shop-styles";
+import type { AccountAddress } from "@/lib/site/shop/account/account-addresses-types";
+import {
+  pickAddress,
+  pickedAfterEdit,
+  prefillCandidates,
+  prefillTitleOf,
+} from "@/lib/site/shop/checkout-prefill";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { siteButtonClass } from "@/lib/site/button-class";
 import {
@@ -116,16 +123,20 @@ const FULL_WIDTH_FIELDS: ReadonlySet<FieldName> = new Set(["email", "name", "lin
 const SECTION_CLASS = "bg-areia-clara pt-4";
 const GRID_CLASS = "grid gap-4 sm:grid-cols-2";
 const BEFORE_PAY_ID = "checkout-before-pay";
+const SAVED_ADDRESS_ID = "checkout-saved-address";
+const NO_ADDRESSES: readonly AccountAddress[] = [];
 
 export function CheckoutForm({
   country,
   countryName,
   terms,
+  savedAddresses = NO_ADDRESSES,
   onSubmit,
 }: {
   country: string;
   countryName: string;
   terms: CurrentTerms | null;
+  savedAddresses?: readonly AccountAddress[];
   onSubmit: (input: CheckoutStart) => Promise<CheckoutOutcome>;
 }) {
   const allTexts = useShopTexts();
@@ -137,7 +148,18 @@ export function CheckoutForm({
   const [termsError, setTermsError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [pickedAddress, setPickedAddress] = useState("");
   const attempt = useRef({ key: "", id: "" });
+  const candidates = prefillCandidates(savedAddresses, country);
+
+  const pickAddress = (id: string) => {
+    const result = pickAddress(values, candidates, id);
+    setPickedAddress(result.picked);
+    if (result.picked) {
+      setValues(result.values);
+      setErrors({});
+    }
+  };
 
   const attemptFor = (key: string) => {
     if (attempt.current.key !== key) attempt.current = { key, id: crypto.randomUUID() };
@@ -190,7 +212,10 @@ export function CheckoutForm({
       required={!OPTIONAL_FIELDS.has(name)}
       value={values[name]}
       error={errors[name]}
-      onChange={(event) => setValues({ ...values, [name]: event.target.value })}
+      onChange={(event) => {
+        setValues({ ...values, [name]: event.target.value });
+        setPickedAddress(pickedAfterEdit(pickedAddress, name));
+      }}
     />
   );
 
@@ -210,6 +235,24 @@ export function CheckoutForm({
         className={SECTION_CLASS}
         bodyClassName={GRID_CLASS}
       >
+        {candidates.length > 0 ? (
+          <div className="flex flex-col gap-2 sm:col-span-2">
+            <Label htmlFor={SAVED_ADDRESS_ID}>{allTexts.checkoutAddresses.label}</Label>
+            <select
+              id={SAVED_ADDRESS_ID}
+              className={shopControlClass}
+              value={pickedAddress}
+              onChange={(event) => pickAddress(event.target.value)}
+            >
+              <option value="">{allTexts.checkoutAddresses.manual}</option>
+              {candidates.map((address) => (
+                <option key={address.id} value={address.id}>
+                  {prefillTitleOf(address)}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : null}
         {DELIVERY_FIELDS.map(fieldOf)}
         <CheckoutField
           name="country"

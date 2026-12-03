@@ -1,7 +1,10 @@
 import { useId } from "react";
+import { DataExportPanel } from "@/components/site/shop/account/data-export-panel";
 import { shopLinkClass } from "@/components/site/shop/shop-styles";
+import { SupportLink } from "@/components/site/shop/support-link";
+import { mailtoUrl } from "@/lib/shared/contact";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
-import { accountHref } from "@/lib/site/shop/account/account-paths";
+import { ACCOUNT_ADDRESSES_PATH, accountHref } from "@/lib/site/shop/account/account-paths";
 import {
   ACCOUNT_SETTINGS_DELETE_PATH,
   ACCOUNT_SETTINGS_EMAIL_PATH,
@@ -9,9 +12,13 @@ import {
 } from "@/lib/site/shop/account/account-settings";
 
 export function SettingsMoreLinks({ email }: { email: string }) {
-  const texts = useShopTexts().account.settings.more;
+  const shopTexts = useShopTexts();
+  const texts = shopTexts.account.settings.more;
+  const dataRequest = shopTexts.dataRequest;
+  const addressesLabel = shopTexts.addresses.navLabel;
   const headingId = useId();
   const items = [
+    { label: addressesLabel, href: ACCOUNT_ADDRESSES_PATH },
     { label: texts.email, href: ACCOUNT_SETTINGS_EMAIL_PATH },
     { label: texts.sessions, href: ACCOUNT_SETTINGS_SESSIONS_PATH },
     { label: texts.erase, href: ACCOUNT_SETTINGS_DELETE_PATH },
@@ -31,7 +38,22 @@ export function SettingsMoreLinks({ email }: { email: string }) {
             </a>
           </li>
         ))}
+        <li className="py-1">
+          <SupportLink />
+        </li>
       </ul>
+      <DataExportPanel />
+      <div className="flex flex-col gap-1 pt-4">
+        <h3 className="font-display text-xl text-tinta">{dataRequest.heading}</h3>
+        <p className="text-sm text-tinta-suave">{dataRequest.body}</p>
+        <a href={mailtoUrl(dataRequest.subject)} className={shopLinkClass}>
+          {dataRequest.link}
+        </a>
+        <p className="text-sm text-tinta-suave">{dataRequest.eraseHint}</p>
+        <a href={accountHref(ACCOUNT_SETTINGS_DELETE_PATH)} className={shopLinkClass}>
+          {texts.erase}
+        </a>
+      </div>
     </section>
   );
 }

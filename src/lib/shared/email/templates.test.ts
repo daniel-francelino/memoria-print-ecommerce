@@ -52,6 +52,7 @@ const SECURITY_COPY: Record<EmailLocale, Record<EmailSecurityEvent, RegExp>> = {
     [EmailSecurityEvent.SessionsRevoked]: /outras sessões foram terminadas/,
     [EmailSecurityEvent.EmailChangeBlocked]: /já está associado a uma conta existente/,
     [EmailSecurityEvent.AccountErased]: /conta e os dados de acesso foram apagados/,
+    [EmailSecurityEvent.DataExported]: /cópia dos dados da sua conta/,
   },
   [EmailLocale.PtBr]: {
     [EmailSecurityEvent.PasswordChanged]: /senha da sua conta foi alterada/,
@@ -62,6 +63,7 @@ const SECURITY_COPY: Record<EmailLocale, Record<EmailSecurityEvent, RegExp>> = {
     [EmailSecurityEvent.SessionsRevoked]: /outras sessões foram encerradas/,
     [EmailSecurityEvent.EmailChangeBlocked]: /já está associado a uma conta existente/,
     [EmailSecurityEvent.AccountErased]: /conta e os dados de acesso foram apagados/,
+    [EmailSecurityEvent.DataExported]: /cópia dos dados da sua conta/,
   },
   [EmailLocale.En]: {
     [EmailSecurityEvent.PasswordChanged]: /password was changed/,
@@ -72,6 +74,7 @@ const SECURITY_COPY: Record<EmailLocale, Record<EmailSecurityEvent, RegExp>> = {
     [EmailSecurityEvent.SessionsRevoked]: /other sessions were signed out/,
     [EmailSecurityEvent.EmailChangeBlocked]: /already linked to an existing account/,
     [EmailSecurityEvent.AccountErased]: /account and sign-in details were erased/,
+    [EmailSecurityEvent.DataExported]: /copy of your account data was downloaded/,
   },
 };
 
@@ -99,7 +102,8 @@ describe("account security notice", () => {
         expect(claims).toBe(
           event !== EmailSecurityEvent.Locked &&
             event !== EmailSecurityEvent.EmailChangeBlocked &&
-            event !== EmailSecurityEvent.AccountErased,
+            event !== EmailSecurityEvent.AccountErased &&
+            event !== EmailSecurityEvent.DataExported,
         );
       }
     }

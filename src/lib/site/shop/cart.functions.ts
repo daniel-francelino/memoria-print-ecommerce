@@ -110,20 +110,26 @@ const mutateExisting = async (token: string, { name, args }: Mutation): Promise<
   return result;
 };
 
-const mutateInner = async (mutation: Mutation): Promise<Called | CartResult> => {
+type CartSession = { token: string | null };
+
+const mutateInner = async (
+  mutation: Mutation,
+  session: CartSession,
+): Promise<Called | CartResult> => {
   const { name, args, createInMarket } = mutation;
   if (!isSameOrigin()) return denied;
   const ipHash = await ipHashOf();
   if (!ipHash) return denied;
   if (!(await allowed(`cart:ip:${ipHash}`, WRITE_PER_IP, MINUTE))) return tooMany;
 
-  const token = readCartToken();
-  const existing = token ? await mutateExisting(token, mutation) : null;
+  const existing = session.token ? await mutateExisting(session.token, mutation) : null;
   if (existing && (existing.ok || !existing.missing)) return existing;
+  session.token = null;
   if (!createInMarket) return existing ?? fail({ message: CART_NOT_FOUND });
 
   const created = await createCart(createInMarket, ipHash);
   if (!created.ok) return created;
+  session.token = created.token;
   writeCartToken(created.token, created.cart.expiresAt);
   const result = await callCart(name, { p_token_hash: await hashOf(created.token), ...args });
   if (result.ok) writeCartToken(created.token, result.cart.expiresAt);
@@ -131,7 +137,19 @@ const mutateInner = async (mutation: Mutation): Promise<Called | CartResult> => 
 };
 
 const mutate = async (mutation: Mutation): Promise<CartResult> =>
-  toPublic(await mutateInner(mutation));
+  toPublic(await mutateInner(mutation, { token: readCartToken() }));
+
+const addMutation = (marketId: string, variantId: string, quantity: number): Mutation => ({
+  name: ServiceRpc.ShopCartAdd,
+  args: { p_market: marketId, p_variant: variantId, p_quantity: quantity },
+  createInMarket: marketId,
+});
+
+export const createCartLineAdder = () => {
+  const session: CartSession = { token: readCartToken() };
+  return async (marketId: string, variantId: string, quantity: number): Promise<CartResult> =>
+    toPublic(await mutateInner(addMutation(marketId, variantId, quantity), session));
+};
 
 export const getCart = createServerFn({ method: "GET" }).handler(async (): Promise<CartResult> => {
   const token = readCartToken();
@@ -150,13 +168,7 @@ export const getCart = createServerFn({ method: "GET" }).handler(async (): Promi
 
 export const addToCart = createServerFn({ method: "POST" })
   .validator(cartAddSchema)
-  .handler(({ data }) =>
-    mutate({
-      name: ServiceRpc.ShopCartAdd,
-      args: { p_market: data.marketId, p_variant: data.variantId, p_quantity: data.quantity },
-      createInMarket: data.marketId,
-    }),
-  );
+  .handler(({ data }) => mutate(addMutation(data.marketId, data.variantId, data.quantity)));
 
 export const setCartQuantity = createServerFn({ method: "POST" })
   .validator(cartSetQuantitySchema)

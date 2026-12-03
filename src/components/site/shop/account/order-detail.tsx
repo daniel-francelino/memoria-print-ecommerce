@@ -4,12 +4,15 @@ import { AccountShell, AccountShellWidth } from "@/components/site/shop/account/
 import { AccountState, AccountStateKind } from "@/components/site/shop/account/account-state";
 import { useSessionExpiry } from "@/components/site/shop/account/use-session-expiry";
 import { ShopLoading, ShopLoadingVariant } from "@/components/site/shop/shop-states";
-import { shopMutedLinkClass } from "@/components/site/shop/shop-styles";
+import { ReorderButton } from "@/components/site/shop/account/reorder-button";
+import { shopLinkClass, shopMutedLinkClass } from "@/components/site/shop/shop-styles";
+import { SupportLink } from "@/components/site/shop/support-link";
 import { TrackingOrderView } from "@/components/site/shop/tracking-order-view";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { getAccountOrder } from "@/lib/site/shop/account/account-orders.functions";
 import { isOrderNumber } from "@/lib/site/shop/account/account-area";
+import { TRACK_PATH } from "@/lib/site/shop/shop-paths";
 
 const LOAD_FAILED = "account_order_load_failed";
 
@@ -46,6 +49,14 @@ export function OrderDetail({ number }: { number: string }) {
         {texts.orderDetail.back}
       </Link>
       <TrackingOrderView order={query.data} showNumber={false} />
+      <ReorderButton number={query.data.number} />
+      <p className="text-sm text-tinta-suave">
+        {texts.orderDetail.codeNote}{" "}
+        <a href={TRACK_PATH} className={shopLinkClass}>
+          {texts.orderDetail.codeNoteLink}
+        </a>
+      </p>
+      <SupportLink orderNumber={query.data.number} />
     </AccountShell>
   );
 }

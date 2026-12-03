@@ -11,12 +11,15 @@ import { useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { cn } from "@/lib/shared/utils";
 import { QueryKey } from "@/lib/shared/query-keys";
 import type { PublicMarket } from "@/lib/site/shop/catalog-types";
+import { listAccountAddresses } from "@/lib/site/shop/account/account-addresses.functions";
+import { prefillLoad } from "@/lib/site/shop/checkout-prefill";
 import { startCheckout } from "@/lib/site/shop/checkout.functions";
 import { shopTextsOf } from "@/lib/site/shop/shop-head";
 import { getCurrentTerms } from "@/lib/site/shop/terms.functions";
 import { BAG_PATH } from "@/lib/site/shop/shop-paths";
 
 const ROBOTS_NOINDEX = "noindex";
+const SAVED_ADDRESSES_SCOPE = "checkout";
 
 export const Route = createFileRoute("/(site)/_store/checkout")({
   head: ({ matches }) => ({
@@ -49,6 +52,13 @@ function CheckoutPage() {
       if (!result.ok) throw new Error(result.message);
       return result.terms;
     },
+  });
+  const saved = useQuery({
+    queryKey: [QueryKey.AccountAddresses, SAVED_ADDRESSES_SCOPE],
+    queryFn: () => prefillLoad(listAccountAddresses),
+    retry: false,
+    gcTime: 0,
+    refetchOnWindowFocus: false,
   });
   const pending = cartQuery.isPending || markets.isPending || (Boolean(market) && terms.isPending);
   const failed = cartQuery.isError || markets.isError || terms.isError;
@@ -92,6 +102,7 @@ function CheckoutPage() {
             country={filled.countryCode}
             countryName={market.name}
             terms={terms.data ?? null}
+            savedAddresses={saved.data ?? []}
             onSubmit={(input) => startCheckout({ data: input })}
           />
           <div className={cn("order-first lg:order-last lg:sticky", shopStickyTopClass)}>

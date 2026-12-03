@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { AddToCartButton, type AddOutcome } from "@/components/site/shop/add-to-cart-button";
+import { FavoriteButton } from "@/components/site/shop/favorite-button";
 import { ProductGallery } from "@/components/site/shop/product-gallery";
 import { QuantityStepper } from "@/components/site/shop/quantity-stepper";
 import { shopStickyTopClass } from "@/components/site/shop/shop-styles";
@@ -10,6 +11,7 @@ import { cn } from "@/lib/shared/utils";
 import type { ProductVariant, ShopImage } from "@/lib/site/shop/catalog-types";
 
 export function ProductDetail({
+  productId,
   name,
   description,
   images,
@@ -17,6 +19,7 @@ export function ProductDetail({
   currency,
   onAdd,
 }: {
+  productId: string;
   name: string;
   description: string | null;
   images: ShopImage[];
@@ -36,7 +39,10 @@ export function ProductDetail({
         <ProductGallery images={images} name={name} />
       </div>
       <div className="flex flex-col gap-6">
-        <h1 className="font-display text-3xl text-tinta md:text-4xl">{name}</h1>
+        <div className="flex items-start justify-between gap-4">
+          <h1 className="font-display text-3xl text-tinta md:text-4xl">{name}</h1>
+          <FavoriteButton productId={productId} name={name} className="shrink-0" />
+        </div>
         <p className="font-display text-2xl text-terracota-escura">
           {formatMoney(selected.priceCents, currency)}
         </p>

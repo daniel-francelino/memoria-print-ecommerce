@@ -49,6 +49,8 @@ import { Route as siteStoreLangCollectionIndexRouteImport } from './routes/(site
 import { Route as siteStoreLangCollectionSlugRouteImport } from './routes/(site)/_store/$lang/collection.$slug'
 import { Route as siteStoreLangProductProductIdRouteImport } from './routes/(site)/_store/$lang/product.$productId'
 import { Route as siteStoreAccountAuthIndexRouteImport } from './routes/(site)/_store/account/_auth/index'
+import { Route as siteStoreAccountAuthAddressesRouteImport } from './routes/(site)/_store/account/_auth/addresses'
+import { Route as siteStoreAccountAuthFavoritesRouteImport } from './routes/(site)/_store/account/_auth/favorites'
 import { Route as siteStoreAccountAuthResetPasswordRouteImport } from './routes/(site)/_store/account/_auth/reset-password'
 import { Route as siteStoreAccountSignInIndexRouteImport } from './routes/(site)/_store/account/sign-in.index'
 import { Route as siteStoreAccountSignInCodeRouteImport } from './routes/(site)/_store/account/sign-in/code'
@@ -341,6 +343,18 @@ const siteStoreAccountAuthIndexRoute =
   siteStoreAccountAuthIndexRouteImport.update({
     id: '/',
     path: '/',
+    getParentRoute: () => siteStoreAccountAuthRouteRoute,
+  } as any)
+const siteStoreAccountAuthAddressesRoute =
+  siteStoreAccountAuthAddressesRouteImport.update({
+    id: '/addresses',
+    path: '/addresses',
+    getParentRoute: () => siteStoreAccountAuthRouteRoute,
+  } as any)
+const siteStoreAccountAuthFavoritesRoute =
+  siteStoreAccountAuthFavoritesRouteImport.update({
+    id: '/favorites',
+    path: '/favorites',
     getParentRoute: () => siteStoreAccountAuthRouteRoute,
   } as any)
 const siteStoreAccountAuthResetPasswordRoute =
@@ -854,6 +868,8 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AdminApperpIndexRoute
   '/$lang/collection/$slug': typeof siteStoreLangCollectionSlugRoute
   '/$lang/product/$productId': typeof siteStoreLangProductProductIdRoute
+  '/account/addresses': typeof siteStoreAccountAuthAddressesRoute
+  '/account/favorites': typeof siteStoreAccountAuthFavoritesRoute
   '/account/reset-password': typeof siteStoreAccountAuthResetPasswordRoute
   '/account/sign-in/code': typeof siteStoreAccountSignInCodeRoute
   '/account/sign-in/password': typeof siteStoreAccountSignInPasswordRoute
@@ -977,6 +993,8 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminApperpIndexRoute
   '/$lang/collection/$slug': typeof siteStoreLangCollectionSlugRoute
   '/$lang/product/$productId': typeof siteStoreLangProductProductIdRoute
+  '/account/addresses': typeof siteStoreAccountAuthAddressesRoute
+  '/account/favorites': typeof siteStoreAccountAuthFavoritesRoute
   '/account/reset-password': typeof siteStoreAccountAuthResetPasswordRoute
   '/account/sign-in/code': typeof siteStoreAccountSignInCodeRoute
   '/account/sign-in/password': typeof siteStoreAccountSignInPasswordRoute
@@ -1104,6 +1122,8 @@ export interface FileRoutesById {
   '/admin/_app/(erp)/': typeof AdminApperpIndexRoute
   '/(site)/_store/$lang/collection/$slug': typeof siteStoreLangCollectionSlugRoute
   '/(site)/_store/$lang/product/$productId': typeof siteStoreLangProductProductIdRoute
+  '/(site)/_store/account/_auth/addresses': typeof siteStoreAccountAuthAddressesRoute
+  '/(site)/_store/account/_auth/favorites': typeof siteStoreAccountAuthFavoritesRoute
   '/(site)/_store/account/_auth/reset-password': typeof siteStoreAccountAuthResetPasswordRoute
   '/(site)/_store/account/sign-in/code': typeof siteStoreAccountSignInCodeRoute
   '/(site)/_store/account/sign-in/password': typeof siteStoreAccountSignInPasswordRoute
@@ -1231,6 +1251,8 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/$lang/collection/$slug'
     | '/$lang/product/$productId'
+    | '/account/addresses'
+    | '/account/favorites'
     | '/account/reset-password'
     | '/account/sign-in/code'
     | '/account/sign-in/password'
@@ -1354,6 +1376,8 @@ export interface FileRouteTypes {
     | '/admin'
     | '/$lang/collection/$slug'
     | '/$lang/product/$productId'
+    | '/account/addresses'
+    | '/account/favorites'
     | '/account/reset-password'
     | '/account/sign-in/code'
     | '/account/sign-in/password'
@@ -1480,6 +1504,8 @@ export interface FileRouteTypes {
     | '/admin/_app/(erp)/'
     | '/(site)/_store/$lang/collection/$slug'
     | '/(site)/_store/$lang/product/$productId'
+    | '/(site)/_store/account/_auth/addresses'
+    | '/(site)/_store/account/_auth/favorites'
     | '/(site)/_store/account/_auth/reset-password'
     | '/(site)/_store/account/sign-in/code'
     | '/(site)/_store/account/sign-in/password'
@@ -1871,6 +1897,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/account/'
       preLoaderRoute: typeof siteStoreAccountAuthIndexRouteImport
+      parentRoute: typeof siteStoreAccountAuthRouteRoute
+    }
+    '/(site)/_store/account/_auth/addresses': {
+      id: '/(site)/_store/account/_auth/addresses'
+      path: '/addresses'
+      fullPath: '/account/addresses'
+      preLoaderRoute: typeof siteStoreAccountAuthAddressesRouteImport
+      parentRoute: typeof siteStoreAccountAuthRouteRoute
+    }
+    '/(site)/_store/account/_auth/favorites': {
+      id: '/(site)/_store/account/_auth/favorites'
+      path: '/favorites'
+      fullPath: '/account/favorites'
+      preLoaderRoute: typeof siteStoreAccountAuthFavoritesRouteImport
       parentRoute: typeof siteStoreAccountAuthRouteRoute
     }
     '/(site)/_store/account/_auth/reset-password': {
@@ -2465,6 +2505,8 @@ declare module '@tanstack/react-router' {
 }
 
 interface siteStoreAccountAuthRouteRouteChildren {
+  siteStoreAccountAuthAddressesRoute: typeof siteStoreAccountAuthAddressesRoute
+  siteStoreAccountAuthFavoritesRoute: typeof siteStoreAccountAuthFavoritesRoute
   siteStoreAccountAuthResetPasswordRoute: typeof siteStoreAccountAuthResetPasswordRoute
   siteStoreAccountAuthIndexRoute: typeof siteStoreAccountAuthIndexRoute
   siteStoreAccountAuthOrdersNumberRoute: typeof siteStoreAccountAuthOrdersNumberRoute
@@ -2476,6 +2518,8 @@ interface siteStoreAccountAuthRouteRouteChildren {
 
 const siteStoreAccountAuthRouteRouteChildren: siteStoreAccountAuthRouteRouteChildren =
   {
+    siteStoreAccountAuthAddressesRoute: siteStoreAccountAuthAddressesRoute,
+    siteStoreAccountAuthFavoritesRoute: siteStoreAccountAuthFavoritesRoute,
     siteStoreAccountAuthResetPasswordRoute:
       siteStoreAccountAuthResetPasswordRoute,
     siteStoreAccountAuthIndexRoute: siteStoreAccountAuthIndexRoute,

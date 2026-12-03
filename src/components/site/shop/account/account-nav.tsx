@@ -16,6 +16,8 @@ const activeLinkProps = { "aria-current": "page", className: "text-tinta no-unde
 export function AccountNav() {
   const texts = useShopTexts().account.nav;
   const failedText = useShopTexts().account.signOutFailed;
+  const favoritesLabel = useShopTexts().favorites.navLabel;
+  const addressesLabel = useShopTexts().addresses.navLabel;
   const router = useRouter();
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
@@ -40,6 +42,9 @@ export function AccountNav() {
     clearAccountFlowStorage();
     queryClient.removeQueries({ queryKey: [QueryKey.AccountOrder] });
     queryClient.removeQueries({ queryKey: [QueryKey.AccountOrders] });
+    queryClient.removeQueries({ queryKey: [QueryKey.AccountAddresses] });
+    queryClient.removeQueries({ queryKey: [QueryKey.AccountFavorites] });
+    queryClient.removeQueries({ queryKey: [QueryKey.AccountFavoriteIds] });
     queryClient.setQueryData([QueryKey.AccountSession], signedOut);
     await queryClient.invalidateQueries({ queryKey: [QueryKey.AccountSession] });
     await router.navigate({ href: signInHref(null) });
@@ -57,6 +62,12 @@ export function AccountNav() {
           className={shopMutedLinkClass}
         >
           {texts.orders}
+        </Link>
+        <Link to="/account/favorites" activeProps={activeLinkProps} className={shopMutedLinkClass}>
+          {favoritesLabel}
+        </Link>
+        <Link to="/account/addresses" activeProps={activeLinkProps} className={shopMutedLinkClass}>
+          {addressesLabel}
         </Link>
         <Link to="/account/settings" activeProps={activeLinkProps} className={shopMutedLinkClass}>
           {texts.settings}

@@ -69,13 +69,16 @@ const COPY: Record<EmailLocale, Copy> = {
             "Alguém pediu para usar este e-mail numa conta, mas ele já está associado a uma conta existente. Não foi feita nenhuma alteração.",
           [EmailSecurityEvent.AccountErased]:
             "A sua conta e os dados de acesso foram apagados. As encomendas feitas mantêm-se para efeitos legais. Se não foi você, contacte-nos.",
+          [EmailSecurityEvent.DataExported]: "Foi descarregada uma cópia dos dados da sua conta.",
         }[event],
         event === EmailSecurityEvent.Locked
           ? "Se não foi você, pode entrar com um código por e-mail e alterar a palavra-passe."
-          : event === EmailSecurityEvent.EmailChangeBlocked ||
-              event === EmailSecurityEvent.AccountErased
-            ? null
-            : "Terminámos as outras sessões abertas. Se não foi você, entre com um código por e-mail e altere o acesso.",
+          : event === EmailSecurityEvent.DataExported
+            ? "Se não foi você, entre com um código por e-mail, termine as outras sessões e altere o acesso."
+            : event === EmailSecurityEvent.EmailChangeBlocked ||
+                event === EmailSecurityEvent.AccountErased
+              ? null
+              : "Terminámos as outras sessões abertas. Se não foi você, entre com um código por e-mail e altere o acesso.",
       ),
     }),
     waitlistConfirmation: (confirmUrl, forgetUrl) => ({
@@ -146,13 +149,16 @@ const COPY: Record<EmailLocale, Copy> = {
             "Alguém pediu para usar este e-mail em uma conta, mas ele já está associado a uma conta existente. Nenhuma alteração foi feita.",
           [EmailSecurityEvent.AccountErased]:
             "Sua conta e os dados de acesso foram apagados. Os pedidos feitos continuam guardados para fins legais. Se não foi você, fale com a gente.",
+          [EmailSecurityEvent.DataExported]: "Uma cópia dos dados da sua conta foi baixada.",
         }[event],
         event === EmailSecurityEvent.Locked
           ? "Se não foi você, entre com um código por e-mail e altere a senha."
-          : event === EmailSecurityEvent.EmailChangeBlocked ||
-              event === EmailSecurityEvent.AccountErased
-            ? null
-            : "Encerramos as outras sessões abertas. Se não foi você, entre com um código por e-mail e altere o acesso.",
+          : event === EmailSecurityEvent.DataExported
+            ? "Se não foi você, entre com um código por e-mail, encerre as outras sessões e altere o acesso."
+            : event === EmailSecurityEvent.EmailChangeBlocked ||
+                event === EmailSecurityEvent.AccountErased
+              ? null
+              : "Encerramos as outras sessões abertas. Se não foi você, entre com um código por e-mail e altere o acesso.",
       ),
     }),
     waitlistConfirmation: (confirmUrl, forgetUrl) => ({
@@ -222,13 +228,16 @@ const COPY: Record<EmailLocale, Copy> = {
             "Someone asked to use this e-mail on an account, but it is already linked to an existing account. Nothing was changed.",
           [EmailSecurityEvent.AccountErased]:
             "Your account and sign-in details were erased. Orders already placed are kept for legal reasons. If this was not you, please contact us.",
+          [EmailSecurityEvent.DataExported]: "A copy of your account data was downloaded.",
         }[event],
         event === EmailSecurityEvent.Locked
           ? "If this was not you, you can still sign in with an e-mail code and change your password."
-          : event === EmailSecurityEvent.EmailChangeBlocked ||
-              event === EmailSecurityEvent.AccountErased
-            ? null
-            : "We signed out your other sessions. If this was not you, sign in with an e-mail code and change your access.",
+          : event === EmailSecurityEvent.DataExported
+            ? "If this was not you, sign in with an e-mail code, end your other sessions and change your access."
+            : event === EmailSecurityEvent.EmailChangeBlocked ||
+                event === EmailSecurityEvent.AccountErased
+              ? null
+              : "We signed out your other sessions. If this was not you, sign in with an e-mail code and change your access.",
       ),
     }),
     waitlistConfirmation: (confirmUrl, forgetUrl) => ({

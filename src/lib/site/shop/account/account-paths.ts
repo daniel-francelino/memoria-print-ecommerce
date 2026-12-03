@@ -9,6 +9,7 @@ export const ACCOUNT_FORGOT_PASSWORD_PATH = `${ACCOUNT_PATH}/forgot-password`;
 export const ACCOUNT_RESET_PASSWORD_PATH = `${ACCOUNT_PATH}/reset-password`;
 export const ACCOUNT_ORDERS_PATH = ACCOUNT_PATH;
 export const ACCOUNT_SETTINGS_PATH = `${ACCOUNT_PATH}/settings`;
+export const ACCOUNT_ADDRESSES_PATH = `${ACCOUNT_PATH}/addresses`;
 export const accountHref = (path: string): string => toPublicPath(path);
 export const isAccountPath = (pathname: string): boolean => {
   const publicPathname = toPublicPath(pathname);

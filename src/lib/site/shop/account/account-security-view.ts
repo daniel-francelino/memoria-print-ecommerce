@@ -14,6 +14,7 @@ export const SecurityEventKey = {
   SessionsRevoked: "sessionsRevoked",
   Locked: "locked",
   GoogleLinked: "googleLinked",
+  DataExported: "dataExported",
 } as const satisfies Record<string, AccountSecurityEventKey>;
 
 const EVENT_KEY_BY_KIND: Record<AccountSecurityEventKind, AccountSecurityEventKey> = {
@@ -25,6 +26,7 @@ const EVENT_KEY_BY_KIND: Record<AccountSecurityEventKind, AccountSecurityEventKe
   sessions_revoked: SecurityEventKey.SessionsRevoked,
   locked: SecurityEventKey.Locked,
   google_linked: SecurityEventKey.GoogleLinked,
+  data_exported: SecurityEventKey.DataExported,
 };
 
 const hasOwn = (record: object, key: string): boolean => Object.hasOwn(record, key);

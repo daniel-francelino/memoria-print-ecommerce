@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { shopLinkClass } from "@/components/site/shop/shop-styles";
 import { TrackForm } from "@/components/site/shop/track-form";
+import { ACCOUNT_SIGN_IN_PATH, accountHref } from "@/lib/site/shop/account/account-paths";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { shopTextsOf } from "@/lib/site/shop/shop-head";
 import { requestTrackingCode, verifyTrackingCode } from "@/lib/site/shop/tracking.functions";
@@ -17,7 +19,9 @@ export const Route = createFileRoute("/(site)/_store/track")({
 });
 
 function TrackPage() {
-  const texts = useShopTexts().track;
+  const shopTexts = useShopTexts();
+  const texts = shopTexts.track;
+  const claimTexts = shopTexts.claim;
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
       <h1 className="font-display text-3xl text-tinta">{texts.heading}</h1>
@@ -26,6 +30,9 @@ function TrackPage() {
         onRequest={(input) => requestTrackingCode({ data: input })}
         onVerify={(input) => verifyTrackingCode({ data: input })}
       />
+      <a href={accountHref(ACCOUNT_SIGN_IN_PATH)} className={shopLinkClass}>
+        {claimTexts.signIn}
+      </a>
     </div>
   );
 }

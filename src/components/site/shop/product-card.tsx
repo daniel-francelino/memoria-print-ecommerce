@@ -2,6 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Check, Loader2, ShoppingBag } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { FavoriteButton } from "@/components/site/shop/favorite-button";
 import { pulseBag } from "@/components/site/shop/use-bag-pulse";
 import { ProductImage } from "@/components/site/shop/product-image";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
@@ -88,6 +89,7 @@ export function ProductCard({
         >
           <ProductImage image={item.image} name={item.name} />
         </Link>
+        <FavoriteButton productId={item.id} name={item.name} className="absolute right-3 top-3" />
         {singleVariant ? (
           <button
             type="button"

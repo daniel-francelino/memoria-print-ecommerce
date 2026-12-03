@@ -33,6 +33,7 @@ describe("securityEventKeyOf", () => {
       "sessions_revoked",
       "locked",
       "google_linked",
+      "data_exported",
     ];
     const keys = kinds.map((kind) => securityEventKeyOf(kind));
     expect(new Set(keys).size).toBe(kinds.length);
