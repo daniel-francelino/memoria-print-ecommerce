@@ -26,8 +26,11 @@ export const SessionFailure = {
 export const SECURITY_EVENTS_LIMIT = 20;
 
 const SCOPE_SESSIONS = "acct-ses";
-const SESSIONS_PER_IP = 20;
-const SESSIONS_PER_SESSION = 20;
+const SESSIONS_PER_IP = 240;
+const SESSIONS_PER_SESSION = 120;
+const SCOPE_REVOKE_ONE = "acct-srv";
+const REVOKE_ONE_PER_IP = 20;
+const REVOKE_ONE_PER_SESSION = 20;
 const SCOPE_REVOKE_OTHERS = "acct-rvo";
 const REVOKE_OTHERS_PER_IP = 5;
 const REVOKE_OTHERS_PER_SESSION = 5;
@@ -166,11 +169,11 @@ export const runRevokeAccountSession = (
     if (
       !(await sessionAllowed(
         deps,
-        SCOPE_SESSIONS,
+        SCOPE_REVOKE_ONE,
         caller,
         token,
-        SESSIONS_PER_IP,
-        SESSIONS_PER_SESSION,
+        REVOKE_ONE_PER_IP,
+        REVOKE_ONE_PER_SESSION,
       ))
     ) {
       return generic();

@@ -296,3 +296,19 @@ Estes passos são feitos no painel do Supabase e **não ficam no repositório**.
 5. Querem autenticação em dois passos (2FA) para `admin`? É suportada pelo Supabase e recomendável por o perfil ver dados financeiros.
 6. Há login com Google (além de email/palavra-passe)? Não está no âmbito do MVP.
 7. Que **tempo de sessão** é aceitável em tablets partilhados nas feiras (sessão longa é cómoda, mas arriscada se o aparelho se perder)?
+
+## 13. Customer-account credentials (separate from team auth)
+
+Everything above is team (ERP) authentication. Shop customers use a different model; the two never share identity, sessions or screens. Design: [customer-account-architecture](../espacos/customer-account-architecture.md). Reviews: `docs/auditorias/customer-account-slice{1,2,3}-*.md`.
+
+- **Identity:** dedicated tables (`customer_accounts`, `customer_credentials`, `customer_sessions`, `customer_login_codes`, `customer_oauth_flows`, `customer_security_events`, `customer_account_erasures`, `customer_login_fail_log`) outside `auth.users`. No `profiles` row, no approval queue, no `Action`. An account exists only after its e-mail is proven (code or verified Google).
+- **Credentials** (one per kind per account): `email_code` (always present, not removable), `password`, `oauth_google` (linked by Google `sub`, `openid email` scope, PKCE, state, nonce, `email_verified` required; an existing e-mail needs a mailbox code before linking).
+- **Session:** opaque 32-byte token, only its SHA-256 stored; cookie `__Host-mp_account` in production (`mp_account` in dev), `httpOnly`, `sameSite: lax`. Idle and absolute expiry from `shop_settings`; new token on every login; revoke-others on credential or e-mail changes. The OAuth cookie `__Host-mp_oauth` holds PKCE data for 10 minutes. It is not a Supabase session.
+- **Codes:** 6 digits, stored as HMAC with `CUSTOMER_CODE_SECRET`, short TTL, capped attempts, one live code per e-mail and purpose.
+- **Password:** pre-hashed in the app (HMAC with `CUSTOMER_PASSWORD_PEPPER`), stored as bcrypt by Postgres `pgcrypto`; lock applies to the password only and never blocks code or Google sign-in.
+- **Step-up:** a recent code or password re-entry (`account_step_up_minutes`) is required to change credentials or e-mail, revoke sessions and erase the account.
+- **Rate limits, fail closed:** per hashed IP (`IP_HASH_SECRET`), per e-mail and global, checked before any code compare or password hash; a failing limiter blocks the action. Defaults live in `shop_settings` (`account_*` columns), not in this doc.
+- **Enumeration safety:** same answer, status and (floored) time for known and unknown e-mails on code request, password sign-in, reset and change e-mail; failures are generic.
+- **Who can execute:** all customer tables have RLS on with no policy and no grants to `public`, `anon`, `authenticated` or `service_role`. Every `customer_*` SQL function is `security definer` and executable by `service_role` only; the Worker calls them after same-origin, IP hash and rate-limit checks. Functions resolve the account from the token hash; the app never passes an account id. `anon` and ERP `authenticated` users cannot call them.
+- **Boundary checks (PR10):** approver sees no customer in the users list or pending counter; the customer cookie yields nothing from ERP functions.
+- **Env:** `CUSTOMER_CODE_SECRET` (32+ chars), `CUSTOMER_PASSWORD_PEPPER`, `IP_HASH_SECRET`, `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, `SITE_URL`. Server only. A missing secret does not change the visitor answer (enumeration safety), so watch the `account_code_secret_*` log lines after deploy. Google setup: architecture section 11.

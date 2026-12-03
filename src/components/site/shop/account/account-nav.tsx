@@ -1,5 +1,5 @@
 import { Link, useRouter } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
+import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
 import { shopMutedLinkClass } from "@/components/site/shop/shop-styles";
@@ -20,6 +20,10 @@ export function AccountNav() {
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const cachedSession = useQuery<AccountSessionView>({
+    queryKey: [QueryKey.AccountSession],
+    queryFn: skipToken,
+  });
 
   const signOut = async () => {
     if (busy) return;
@@ -40,6 +44,8 @@ export function AccountNav() {
     await queryClient.invalidateQueries({ queryKey: [QueryKey.AccountSession] });
     await router.navigate({ href: signInHref(null) });
   };
+
+  if (cachedSession.data?.signedIn === false) return null;
 
   return (
     <div className="flex flex-col gap-2 border-b border-borda pb-2">

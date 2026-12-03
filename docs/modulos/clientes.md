@@ -131,3 +131,13 @@ Implementado em `supabase/migrations/20261005000600_customers.sql` e nas rotas `
 - **Instagram:** campo próprio (migração `20261011000100_customer_instagram.sql`), mostrado na lista e pesquisável. Não entra na deteção de duplicados, que continua por email ou telefone. Satisfaz a regra de «contacto utilizável» das encomendas personalizadas.
 - **Por fazer:** gestão das origens (apenas as predefinidas: Feira, Instagram, Site, Recomendação, Outro), importação.
 - **Compras:** a ficha lista as vendas (confirmadas e anuladas) com o total líquido de devoluções, para quem tem `sales.view`. Os totais de pagamentos continuam por mostrar.
+
+## Conta de cliente da loja (separada)
+
+Not part of this module. Shop buyers can have a customer account, stored in dedicated tables (`customer_accounts`, `customer_credentials`, `customer_sessions`, ...) outside `auth.users`, `profiles` and `customers`. Design: [customer-account-architecture](../espacos/customer-account-architecture.md); credential model: [authentication](../fundacoes/authentication.md).
+
+- No link: no FK to `customers` or `orders`. Account orders are matched by `lower(shop_checkouts.customer_email) = customer_accounts.email_norm` (orders with a paid checkout), read-only, via SQL functions.
+- Team separation: account holders never appear in `/admin` users, the approval queue or the pending counter, and the customer cookie gives no ERP access.
+- Staff: a `customers` ficha is unaffected by a customer account; archiving or deleting a ficha does not touch the account, and the reverse.
+- Erasure (self-service, step-up): deletes identity, credentials, sessions, codes, events, waitlist and newsletter rows for that e-mail, and writes a tombstone with an e-mail HMAC only. Kept: `orders`, `order_items`, `payments`, refunds, `shop_checkouts`, and order e-mails. This replaces "procedimento a definir" for account data only; ficha erasure with order history still needs the owner/accountant procedure.
+- Retention hook `customer_pii_anonymise_due(p_limit)` exists but is OFF while `shop_settings.pii_retention_months` is null. Enabling needs the owner's period, accountant input and `data-integrity-auditor` review. The older `pii_retention_days` setting is unused; the owner must pick one.
