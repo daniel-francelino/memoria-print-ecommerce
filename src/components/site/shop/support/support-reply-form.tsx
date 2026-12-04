@@ -137,7 +137,7 @@ export function SupportReplyForm({
         <button type="submit" disabled={busy} className={siteButtonClass("md")}>
           {busy ? texts.replySending : texts.replySubmit}
         </button>
-        <a href={mailtoUrl(texts.threadTitle)} className={shopLinkClass}>
+        <a href={mailtoUrl(texts.ticketNumber(number))} className={shopLinkClass}>
           {texts.emailFallback} {EMAIL_ADDRESS}
         </a>
       </div>

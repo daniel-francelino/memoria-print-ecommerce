@@ -1,16 +1,35 @@
 import { describe, expect, it, vi } from "vitest";
-import { createEmailSendHandler } from "@/lib/shared/jobs/email-send";
+import {
+  createEmailSendHandler as createRealEmailSendHandler,
+  type EmailHandlerDeps,
+} from "@/lib/shared/jobs/email-send";
 import { createFakeEmailSender, createNotConfiguredEmailSender } from "@/lib/shared/email/sender";
 import { buildNewsletterUnsubscribeToken } from "@/lib/shared/email/newsletter-unsubscribe-token";
+import { classifyHttpStatus } from "@/lib/shared/email/http-sender";
 import { renderEmail, resolveEmailLocale } from "@/lib/shared/email/templates";
 import {
   EMAIL_MAX_ATTEMPTS,
   EMAIL_NOT_CONFIGURED,
+  EmailKind,
   EmailLocale,
+  EmailPermanentError,
+  EmailProviderConfigError,
+  EmailRetryableError,
   EmailTemplate,
 } from "@/lib/shared/email/types";
-import { JobDeferred, type JobContext } from "@/lib/shared/jobs/runner";
+import { JobDeferred, JobPermanentFailure, type JobContext } from "@/lib/shared/jobs/runner";
 import { ServiceRpc } from "@/lib/shared/supabase/service.server";
+import * as loggerModule from "@/lib/shared/logger";
+
+const createEmailSendHandler = (deps: EmailHandlerDeps) => {
+  const handler = createRealEmailSendHandler(deps);
+  return ((job, rpc) =>
+    handler(job, (name, args) =>
+      name === ServiceRpc.EmailSuppressionCheck
+        ? Promise.resolve({ suppressed: false, reason: null })
+        : rpc(name, args),
+    )) as ReturnType<typeof createRealEmailSendHandler>;
+};
 
 const NOW = Date.parse("2027-01-01T12:00:00Z");
 const CODE_ID = "11111111-1111-4111-8111-111111111111";
@@ -402,6 +421,35 @@ describe("email.send handler", () => {
   });
 });
 
+describe("email.send handler, provider errors", () => {
+  it("scrubs and marks a permanent provider error as a permanent job failure", async () => {
+    const { sender, rpc, handler } = build();
+    sender.failNext(new EmailPermanentError("email_http_status:400"));
+    const error = await handler(job(trackingPayload()), rpc).catch((caught: Error) => caught);
+    expect(error).toBeInstanceOf(JobPermanentFailure);
+    expect((error as Error).message).not.toContain("ana@example.pt");
+    expect(rpc).toHaveBeenCalledWith(ServiceRpc.JobsScrubPayload, {
+      p_id: "job-1",
+      p_token: TOKEN_CLAIM,
+    });
+  });
+
+  it("keeps the payload on a retryable error and reuses the job id as idempotency key", async () => {
+    const { sender, rpc, handler } = build();
+    sender.failNext(new EmailRetryableError("email_http_status:503"));
+    const error = await handler(job(trackingPayload()), rpc).catch((caught: Error) => caught);
+    expect(error).toBeInstanceOf(EmailRetryableError);
+    expect(rpc).not.toHaveBeenCalledWith(ServiceRpc.JobsScrubPayload, expect.anything());
+    await handler(job(trackingPayload(), 2), rpc);
+    expect(sender.sent).toHaveLength(1);
+    expect(sender.sent[0]).toMatchObject({
+      idempotencyKey: "job-1",
+      kind: EmailKind.Transactional,
+      tags: { template: EmailTemplate.TrackingCode },
+    });
+  });
+});
+
 describe("email templates", () => {
   it("falls back to English for an unknown locale and keeps the three supported ones", () => {
     expect(resolveEmailLocale("es")).toBe(EmailLocale.En);
@@ -438,5 +486,203 @@ describe("email templates", () => {
     } as const;
     expect(renderEmail("pt-BR", { ...base, trackingCode: "AB123" }).text).toContain("AB123");
     expect(renderEmail("pt-BR", base).text).not.toContain("rastreio:");
+  });
+});
+
+describe("email.send handler, suppression", () => {
+  const deliveryPayload = () => ({
+    template: EmailTemplate.DeliveryNotice,
+    to: "ana@example.pt",
+    locale: "pt-BR",
+    orderNumber: "OS-2027-0001",
+  });
+
+  const suppressionRpc = (answer: unknown) =>
+    vi.fn(async (name: string, _args?: unknown) =>
+      name === ServiceRpc.EmailSuppressionCheck ? answer : undefined,
+    );
+
+  it("skips a suppressed recipient, scrubs, completes without retry and sends nothing", async () => {
+    const sender = createFakeEmailSender();
+    const rpc = suppressionRpc({ suppressed: true, reason: "hard_bounce" });
+    const handler = createRealEmailSendHandler({
+      sender,
+      readEnv: (name) => env[name],
+      now: () => NOW,
+    });
+    await expect(handler(job(deliveryPayload()), rpc)).resolves.toBeUndefined();
+    expect(sender.sent).toHaveLength(0);
+    expect(rpc).toHaveBeenCalledWith(ServiceRpc.JobsScrubPayload, {
+      p_id: "job-1",
+      p_token: TOKEN_CLAIM,
+    });
+  });
+
+  it("asks with a hash and the kind, never the address", async () => {
+    const sender = createFakeEmailSender();
+    const rpc = suppressionRpc({ suppressed: false, reason: null });
+    const handler = createRealEmailSendHandler({
+      sender,
+      readEnv: (name) => env[name],
+      now: () => NOW,
+    });
+    await handler(job(deliveryPayload()), rpc);
+    const call = rpc.mock.calls.find(([name]) => name === ServiceRpc.EmailSuppressionCheck);
+    expect(JSON.stringify(call)).not.toContain("ana@example.pt");
+    expect(call?.[1]).toMatchObject({ p_kind: EmailKind.Transactional });
+    expect(sender.sent).toHaveLength(1);
+  });
+
+  it("passes the marketing kind to the check and never sends a suppressed marketing mail", async () => {
+    const sender = createFakeEmailSender();
+    const rpc = suppressionRpc({ suppressed: true, reason: "complaint" });
+    const handler = createRealEmailSendHandler({
+      sender,
+      readEnv: (name) => env[name],
+      now: () => NOW,
+      kindOf: () => EmailKind.Marketing,
+    });
+    await handler(job(deliveryPayload()), rpc);
+    expect(rpc).toHaveBeenCalledWith(
+      ServiceRpc.EmailSuppressionCheck,
+      expect.objectContaining({ p_kind: EmailKind.Marketing }),
+    );
+    expect(sender.sent).toHaveLength(0);
+  });
+
+  it("fails closed and retries when the check fails or answers garbage", async () => {
+    const sender = createFakeEmailSender();
+    const handler = createRealEmailSendHandler({
+      sender,
+      readEnv: (name) => env[name],
+      now: () => NOW,
+    });
+    await expect(handler(job(deliveryPayload()), suppressionRpc(undefined))).rejects.toThrow();
+    await expect(
+      handler(
+        job(deliveryPayload()),
+        vi.fn(async () => Promise.reject(new Error("down"))),
+      ),
+    ).rejects.toThrow("down");
+    expect(sender.sent).toHaveLength(0);
+  });
+});
+
+describe("email.send handler, provider account errors and scrub failures", () => {
+  const LATE_EXPIRY = "2027-01-01T20:00:00Z";
+  const scrubCalls = (rpc: ReturnType<typeof vi.fn>) =>
+    rpc.mock.calls.filter(([name]) => name === ServiceRpc.JobsScrubPayload);
+
+  it("defers a login code on an account error (401/402/403/404) without scrubbing", async () => {
+    for (const status of [401, 402, 403, 404]) {
+      const { sender, rpc, handler } = build();
+      sender.failNext(new EmailProviderConfigError(`email_http_status:${status}`));
+      await expect(handler(job(trackingPayload(LATE_EXPIRY)), rpc)).rejects.toBeInstanceOf(
+        JobDeferred,
+      );
+      expect(scrubCalls(rpc)).toHaveLength(0);
+    }
+  });
+
+  it("logs a constant reason for a provider configuration error", async () => {
+    const spy = vi.spyOn(loggerModule, "logError").mockImplementation(() => undefined);
+    const { sender, rpc, handler } = build();
+    sender.failNext(new EmailProviderConfigError("email_http_status:401"));
+    await expect(handler(job(trackingPayload(LATE_EXPIRY)), rpc)).rejects.toBeInstanceOf(
+      JobDeferred,
+    );
+    expect(spy).toHaveBeenCalledWith(
+      "email_provider_config",
+      "email_http_status:401",
+      EmailTemplate.TrackingCode,
+    );
+    spy.mockRestore();
+  });
+
+  it("defers a 422 provider response without scrubbing while the code is still valid", async () => {
+    const spy = vi.spyOn(loggerModule, "logError").mockImplementation(() => undefined);
+    const { sender, rpc, handler } = build();
+    sender.failNext(classifyHttpStatus(422));
+    await expect(handler(job(trackingPayload(LATE_EXPIRY)), rpc)).rejects.toBeInstanceOf(
+      JobDeferred,
+    );
+    expect(rpc).not.toHaveBeenCalledWith(ServiceRpc.JobsScrubPayload, expect.anything());
+    expect(spy).toHaveBeenCalledWith(
+      "email_provider_config",
+      "email_http_status:422",
+      EmailTemplate.TrackingCode,
+    );
+    spy.mockRestore();
+  });
+
+  it("logs a constant reason and retries the scrub when a permanent failure cannot scrub", async () => {
+    const spy = vi.spyOn(loggerModule, "logError").mockImplementation(() => undefined);
+    const { sender, handler } = build();
+    sender.failNext(new EmailPermanentError("email_http_status:400"));
+    const rpc = vi.fn(async (name: string) => {
+      if (name === ServiceRpc.JobsScrubPayload) throw new Error("rpc down ana@example.pt");
+      return name === ServiceRpc.ShopTrackingCodeLive ? true : undefined;
+    });
+    const error = await handler(job(trackingPayload()), rpc).catch((caught: unknown) => caught);
+    expect(error).not.toBeInstanceOf(JobPermanentFailure);
+    expect((error as Error).message).toBe("email_scrub_failed");
+    expect(spy).toHaveBeenCalledWith(
+      "email_scrub_failed",
+      "email_scrub_failed",
+      EmailTemplate.TrackingCode,
+    );
+    expect(JSON.stringify(spy.mock.calls)).not.toContain("ana@example.pt");
+    spy.mockRestore();
+  });
+
+  it("logs a constant reason when the final-attempt scrub fails and keeps the original error", async () => {
+    const spy = vi.spyOn(loggerModule, "logError").mockImplementation(() => undefined);
+    const { sender, handler } = build();
+    sender.failNext(new Error("provider down"));
+    const rpc = vi.fn(async (name: string) => {
+      if (name === ServiceRpc.JobsScrubPayload) throw new Error("rpc down");
+      return name === ServiceRpc.ShopTrackingCodeLive ? true : undefined;
+    });
+    await expect(handler(job(trackingPayload(), EMAIL_MAX_ATTEMPTS), rpc)).rejects.toThrow(
+      "provider down",
+    );
+    expect(spy).toHaveBeenCalledWith(
+      "email_scrub_failed",
+      "email_scrub_failed",
+      EmailTemplate.TrackingCode,
+    );
+    spy.mockRestore();
+  });
+});
+
+describe("email.send handler, order cancelled", () => {
+  const cancelledPayload = (locale = "pt-PT") => ({
+    template: EmailTemplate.OrderCancelled,
+    to: "ana@example.pt",
+    locale,
+    orderNumber: "OS-2027-0009",
+  });
+
+  it("sends the notice with the account order link and no amount, then scrubs", async () => {
+    const { sender, rpc, handler } = build();
+    await handler(job({ ...cancelledPayload(), totalCents: 1999, note: "SECRET" }), rpc);
+    expect(sender.sent).toHaveLength(1);
+    const mail = sender.sent[0];
+    expect(mail?.subject).toBe("A sua encomenda OS-2027-0009 foi cancelada");
+    expect(mail?.text).toContain("https://shop.example/account/orders/OS-2027-0009");
+    expect(`${mail?.subject} ${mail?.text}`).not.toMatch(/SECRET|1999|19[,.]99|\u20AC/);
+    expect(mail?.tags).toEqual({ template: EmailTemplate.OrderCancelled });
+    expect(rpc).toHaveBeenCalledWith(ServiceRpc.JobsScrubPayload, {
+      p_id: "job-1",
+      p_token: TOKEN_CLAIM,
+    });
+  });
+
+  it("rejects a payload without an order number and fails closed without SITE_URL", async () => {
+    const { sender, rpc, handler } = build();
+    await expect(handler(job({ ...cancelledPayload(), orderNumber: "" }), rpc)).rejects.toThrow();
+    const noSite = createEmailSendHandler({ sender, readEnv: () => undefined, now: () => NOW });
+    await expect(noSite(job(cancelledPayload()), rpc)).rejects.toThrow();
+    expect(sender.sent).toHaveLength(0);
   });
 });

@@ -9,6 +9,7 @@ import {
   AppEnv,
   StripeEnvName,
   resolveExpectedLivemode,
+  resolveStripeSecretKey,
 } from "@/lib/shared/payments/stripe/environment";
 import type { NormalizedGatewayEvent } from "@/lib/shared/payments/types";
 import {
@@ -16,6 +17,8 @@ import {
   type ServiceRpcArgs,
   type ServiceRpcName,
 } from "@/lib/shared/supabase/service.server";
+
+export { resolveStripeSecretKey };
 
 export const STRIPE_SIGNATURE_HEADER = "stripe-signature";
 export const WEBHOOK_MAX_BODY_BYTES = 262_144;
@@ -126,10 +129,6 @@ export function resolveWebhookConfig(readEnv: (name: string) => string | undefin
     .filter((item) => item !== "");
   if (secrets.length === 0) throw new PaymentError(PaymentErrorCode.ConfigInvalid);
   return { secretKey, secrets, expectedLivemode: livemode };
-}
-
-export function resolveStripeSecretKey(readEnv: (name: string) => string | undefined): string {
-  return resolveExpectedLivemode(readEnv).secretKey;
 }
 
 export function toInboxPayload(event: NormalizedGatewayEvent): Record<string, unknown> {

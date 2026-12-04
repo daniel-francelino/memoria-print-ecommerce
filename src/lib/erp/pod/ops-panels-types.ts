@@ -33,7 +33,13 @@ export const marginRowsSchema = z.array(
 );
 
 export const conversionRowsSchema = z.array(
-  z.object({ country_code: countrySchema, visitors: count, paid_orders: count }),
+  z.object({
+    country_code: countrySchema,
+    visitors: count,
+    paid_orders: count,
+    checkouts: count,
+    paid_counted: count,
+  }),
 );
 
 export const qualityRowsSchema = z.array(
@@ -87,13 +93,11 @@ export type OpsPanels = {
   divergence: Divergence;
 };
 
-export const conversionBpsOf = (row: Pick<ConversionRow, "visitors" | "paid_orders">) =>
-  row.visitors > 0
-    ? Math.min(
-        OPS_BASIS_POINTS_BASE,
-        Math.round((row.paid_orders * OPS_BASIS_POINTS_BASE) / row.visitors),
-      )
-    : null;
+export const conversionBpsOf = (row: Pick<ConversionRow, "checkouts" | "paid_counted">) =>
+  row.checkouts > 0 ? Math.round((row.paid_counted * OPS_BASIS_POINTS_BASE) / row.checkouts) : null;
+
+export const conversionInconsistentOf = (row: Pick<ConversionRow, "checkouts" | "paid_counted">) =>
+  row.paid_counted > row.checkouts;
 
 export const problemsPer100Of = (row: Pick<QualityRow, "orders" | "problem_orders">) =>
   row.orders > 0 ? (row.problem_orders * OPS_PERCENT_BASE) / row.orders : null;

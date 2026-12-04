@@ -109,8 +109,8 @@ begin
         'text', pg_temp.t('Ajuda pelo WhatsApp com dúvidas', 'Help on WhatsApp with any questions', 'Ayuda por WhatsApp con tus dudas'))))) returning id into benefits;
 
   insert into public.site_blocks (component, content) values ('newsletter', jsonb_build_object(
-    'title', pg_temp.t('Receba novidades da Memoria Print', 'Get news from Memoria Print', 'Recibe novedades de Memoria Print'),
-    'text', pg_temp.t('Deixe o seu e-mail para saber de novos prints e coleções.', 'Leave your e-mail to hear about new prints and collections.', 'Deja tu e-mail para saber de nuevos prints y colecciones.'),
+    'title', pg_temp.t('Fique por perto', 'Stay close', 'Quédate cerca'),
+    'text', pg_temp.t('Novas séries e histórias, só quando houver algo a contar.', 'New series and stories, only when there is something to tell.', 'Nuevas series e historias, solo cuando haya algo que contar.'),
     'buttonLabel', pg_temp.t('Subscrever', 'Subscribe', 'Suscribirme'),
     'successText', pg_temp.t('Verifique o seu e-mail para concluir a subscrição.', 'Check your e-mail to finish subscribing.', 'Revisa tu e-mail para terminar la suscripción.'),
     'errorText', pg_temp.t('Não foi possível subscrever agora. Tente de novo daqui a pouco.', 'We could not subscribe you right now. Please try again in a moment.', 'No se pudo suscribir ahora. Inténtalo de nuevo en un momento.'),
@@ -149,7 +149,7 @@ begin
     'text', pg_temp.t('Dúvidas sobre um print ou um pedido? Estamos por aqui.', 'Questions about a print or an order? We are here.', '¿Dudas sobre un print o un pedido? Estamos aquí.'),
     'showWhatsapp', true, 'showEmail', true, 'showInstagram', true)) returning id into contact;
 
-  seq := array[hero, grid, row1, how, custom_id, markets_id, story, benefits, newsletter, contact, final_id];
+  seq := array[hero, grid, row1, how, custom_id, markets_id, story, benefits, contact, final_id, newsletter];
   update public.site_page_blocks set sort_order = sort_order + 1000 where page_id = home;
   foreach blk in array seq loop
     if blk is null then continue; end if;

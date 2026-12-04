@@ -79,6 +79,23 @@ begin
   return v_result;
 end $$;
 
+create function pg_temp.confirm(p_event uuid, p_state text, p_ext text default null) returns void
+language plpgsql as $$
+declare
+  v_ext text := coalesce(p_ext, (select payload ->> 'externalId' from public.pod_events where id = p_event));
+begin
+  perform pg_temp.as_role('service_role');
+  perform public.pod_event_confirm(p_event, v_ext, p_state);
+  reset role;
+end $$;
+
+create function pg_temp.cprocess(p_state text, p_event uuid, p_live boolean default false) returns jsonb
+language plpgsql as $$
+begin
+  perform pg_temp.confirm(p_event, p_state);
+  return pg_temp.process(p_event, p_live);
+end $$;
+
 do $$
 declare
   var uuid := (select v.id from public.product_variants v
@@ -229,7 +246,7 @@ begin
     jsonb_build_object('orderReference', num1, 'status', 'printed')));
   if r ->> 'state' <> 'processed' or (select state from public.pod_orders where id = p1) <> 'printed' then raise exception 'found by reference: %', r; end if;
 
-  r := pg_temp.process(pg_temp.ingest('l56-ship', 'order_status_updated', false,
+  r := pg_temp.cprocess('shipped', pg_temp.ingest('l56-ship', 'order_status_updated', false,
     '{"externalId":"l56-ext-1","status":"shipped","tracking":{"carrier":"dhl","code":"L56T1","url":"https://track.example/L56T1"}}'));
   if r ->> 'state' <> 'processed' or (select state from public.pod_orders where id = p1) <> 'shipped' then raise exception 'shipped with tracking: %', r; end if;
   select count(*) into n from public.pod_shipments where pod_order_id = p1 and carrier = 'dhl' and tracking_code = 'L56T1'
@@ -239,25 +256,25 @@ begin
   if (select count(*) from public.order_fulfillments where order_id = o1) <> 1 then raise exception 'one fulfillment'; end if;
   if (select status from public.orders where id = o1) <> 'delivering' then raise exception 'order delivering'; end if;
 
-  r := pg_temp.process(pg_temp.ingest('l56-late', 'order_status_updated', false,
+  r := pg_temp.cprocess('shipped', pg_temp.ingest('l56-late', 'order_status_updated', false,
     '{"externalId":"l56-ext-1","status":"printed","tracking":{"carrier":"dhl","code":"L56T1"}}'));
   if r ->> 'state' <> 'ignored' or r ->> 'reason' <> 'not_forward' then raise exception 'late event after shipped is ignored: %', r; end if;
   if (select state from public.pod_orders where id = p1) <> 'shipped' then raise exception 'state never goes back'; end if;
-  r := pg_temp.process(pg_temp.ingest('l56-replayed', 'order_status_updated', false,
+  r := pg_temp.cprocess('shipped', pg_temp.ingest('l56-replayed', 'order_status_updated', false,
     '{"externalId":"l56-ext-1","status":"shipped","tracking":{"carrier":"dhl","code":"L56T1","url":"https://track.example/L56T1"}}'));
   select count(*) into n from public.pod_shipments where pod_order_id = p1;
   if n <> 1 or (select count(*) from public.order_fulfillments where order_id = o1) <> 1 or r ->> 'state' <> 'ignored' then
     raise exception 'replayed tracking changes nothing: %', r;
   end if;
 
-  r := pg_temp.process(pg_temp.ingest('l56-late-track', 'order_item_tracking_code_updated', false,
+  r := pg_temp.cprocess('shipped', pg_temp.ingest('l56-late-track', 'order_item_tracking_code_updated', false,
     '{"externalId":"l56-ext-1","tracking":{"carrier":"ups","code":"L56T2"}}'));
   if r ->> 'reason' is distinct from 'tracking_skipped:pod_shipment_items_invalid' or r ->> 'state' <> 'ignored' then
     raise exception 'second parcel with nothing left to ship is skipped, not failed: %', r;
   end if;
   if (select state from public.pod_events where event_id = 'l56-late-track') = 'failed' then raise exception 'never failed'; end if;
 
-  r := pg_temp.process(pg_temp.ingest('l56-del', 'order_status_updated', false, '{"externalId":"l56-ext-1","status":"delivered"}'));
+  r := pg_temp.cprocess('delivered', pg_temp.ingest('l56-del', 'order_status_updated', false, '{"externalId":"l56-ext-1","status":"delivered"}'));
   if r ->> 'state' <> 'processed' or (select state from public.pod_orders where id = p1) <> 'delivered' then raise exception 'delivered: %', r; end if;
   if (select state from public.pod_shipments where pod_order_id = p1 and tracking_code = 'L56T1') <> 'delivered' then
     raise exception 'delivered updates the shipment';
@@ -266,7 +283,7 @@ begin
   if r ->> 'reason' <> 'not_forward' or (select state from public.pod_orders where id = p1) <> 'delivered' then
     raise exception 'out of order: printed after delivered is ignored: %', r;
   end if;
-  r := pg_temp.process(pg_temp.ingest('l56-fail-after', 'order_status_updated', false, '{"externalId":"l56-ext-1","status":"failed"}'));
+  r := pg_temp.cprocess('failed', pg_temp.ingest('l56-fail-after', 'order_status_updated', false, '{"externalId":"l56-ext-1","status":"failed"}'));
   if r ->> 'state' <> 'processed' or (select state from public.pod_orders where id = p1) <> 'delivered' then
     raise exception 'failed after delivered keeps the state: %', r;
   end if;
@@ -274,20 +291,20 @@ begin
                     and note = 'pod_provider_failed_after_ship') then
     raise exception 'failed after delivered opens provider_failed';
   end if;
-  r := pg_temp.process(pg_temp.ingest('l56-fail-after2', 'order_status_updated', false, '{"externalId":"l56-ext-1","status":"canceled"}'));
+  r := pg_temp.cprocess('canceled', pg_temp.ingest('l56-fail-after2', 'order_status_updated', false, '{"externalId":"l56-ext-1","status":"canceled"}'));
   if r ->> 'state' <> 'processed' or (select count(*) from public.pod_exceptions where order_id = o1 and kind = 'provider_failed') <> 1
      or (select jsonb_array_length(action_log) from public.pod_exceptions where order_id = o1 and kind = 'provider_failed') < 2 then
     raise exception 'one open provider_failed exception at a time, later facts appended to its log: %', r;
   end if;
 
-  r := pg_temp.process(pg_temp.ingest('l56-skip', 'order_status_updated', false, '{"externalId":"l56-ext-2","status":"delivered"}'));
+  r := pg_temp.cprocess('delivered', pg_temp.ingest('l56-skip', 'order_status_updated', false, '{"externalId":"l56-ext-2","status":"delivered"}'));
   if r ->> 'state' <> 'processed' or (select state from public.pod_orders where id = p2) <> 'delivered' then
     raise exception 'skipping ranks is valid (submitted to delivered): %', r;
   end if;
   if r ->> 'reason' <> 'tracking_missing' or not exists (select 1 from public.pod_exceptions where order_id = o2 and kind = 'provider_failed' and state = 'open' and note = 'tracking_missing') then
     raise exception 'delivered without any tracking opens tracking_missing: %', r;
   end if;
-  r := pg_temp.process(pg_temp.ingest('l56-late-del-track', 'order_item_tracking_code_updated', false,
+  r := pg_temp.cprocess('delivered', pg_temp.ingest('l56-late-del-track', 'order_item_tracking_code_updated', false,
     '{"externalId":"l56-ext-2","tracking":{"carrier":"dhl","code":"L56T9","url":"http://insecure.example"}}'));
   if r ->> 'state' <> 'processed' or r ->> 'reason' <> 'tracking_url_dropped' then
     raise exception 'tracking after delivered is recorded, with the invalid url dropped: %', r;
@@ -298,7 +315,7 @@ begin
     raise exception 'the attempt stays delivered, the shipment is delivered and fulfilled';
   end if;
 
-  r := pg_temp.process(pg_temp.ingest('l56-fail', 'order_status_updated', false, '{"externalId":"l56-ext-3","status":"failed"}'));
+  r := pg_temp.cprocess('failed', pg_temp.ingest('l56-fail', 'order_status_updated', false, '{"externalId":"l56-ext-3","status":"failed"}'));
   if r ->> 'state' <> 'processed' or (select state from public.pod_orders where id = p3) <> 'failed'
      or (select last_error from public.pod_orders where id = p3) <> 'pod_provider_failed' then
     raise exception 'failed from a pre-shipped state: %', r;
@@ -318,7 +335,7 @@ begin
     raise exception 'an event found by reference on a failed attempt without external id flags a possible duplicate: %', r;
   end if;
 
-  r := pg_temp.process(pg_temp.ingest('l56-cancel', 'order_status_updated', false, '{"externalId":"l56-ext-4","status":"canceled"}'));
+  r := pg_temp.cprocess('canceled', pg_temp.ingest('l56-cancel', 'order_status_updated', false, '{"externalId":"l56-ext-4","status":"canceled"}'));
   if r ->> 'state' <> 'processed' or (select state from public.pod_orders where id = p4) <> 'canceled' then
     raise exception 'provider cancel: %', r;
   end if;
@@ -372,23 +389,113 @@ begin
     '{"externalId":"l56-ext-5","status":"printed","envUnverified":true}'));
   if r ->> 'state' <> 'processed' or r ->> 'reason' <> 'env_unverified' then raise exception 'env_unverified is noted: %', r; end if;
 
+  e := pg_temp.ingest('l56-forged-del', 'order_status_updated', false, '{"externalId":"l56-ext-5","status":"delivered"}');
+  r := pg_temp.cprocess('printed', e);
+  if r ->> 'state' <> 'failed' or (r ->> 'retry')::boolean is not true or (select state from public.pod_orders where id = p5) <> 'printed'
+     or not exists (select 1 from public.pod_events where id = e and state = 'failed' and last_error = 'confirmation_mismatch') then
+    raise exception 'a forged delivered for a printed order is never applied: %', r;
+  end if;
+  e := pg_temp.ingest('l56-noconf-del', 'order_status_updated', false, '{"externalId":"l56-ext-5","status":"delivered"}');
+  r := pg_temp.process(e);
+  if r ->> 'state' <> 'failed' or (select state from public.pod_orders where id = p5) <> 'printed'
+     or not exists (select 1 from public.pod_events where id = e and last_error = 'confirmation_pending') then
+    raise exception 'an unconfirmed delivered retries: %', r;
+  end if;
+  e := pg_temp.ingest('l56-stale-del', 'order_status_updated', false, '{"externalId":"l56-ext-5","status":"delivered"}');
+  perform pg_temp.confirm(e, 'delivered');
+  perform pg_temp.as_role('service_role');
+  if (public.pod_event_confirm_target(e) ->> 'fresh')::boolean is not true then raise exception 'a recent confirmation is fresh'; end if;
+  reset role;
+  alter table public.pod_events disable trigger pod_events_guard_trg;
+  update public.pod_events set confirmed_at = now() - interval '20 minutes' where id = e;
+  alter table public.pod_events enable trigger pod_events_guard_trg;
+  perform pg_temp.as_role('service_role');
+  if (public.pod_event_confirm_target(e) ->> 'fresh')::boolean is not false then raise exception 'an old confirmation is not fresh'; end if;
+  reset role;
+  r := pg_temp.process(e);
+  if r ->> 'state' <> 'failed' or (select state from public.pod_orders where id = p5) <> 'printed'
+     or not exists (select 1 from public.pod_events where id = e and last_error = 'confirmation_pending') then
+    raise exception 'a confirmation older than 15 minutes retries: %', r;
+  end if;
+  e := pg_temp.ingest('l56-other-id', 'order_status_updated', false, '{"externalId":"l56-ext-5","status":"delivered"}');
+  perform pg_temp.confirm(e, 'delivered', 'other-ext');
+  r := pg_temp.process(e);
+  if r ->> 'state' <> 'failed' or (select state from public.pod_orders where id = p5) <> 'printed'
+     or not exists (select 1 from public.pod_events where id = e and last_error = 'confirmation_mismatch') then
+    raise exception 'a confirmation for another external id retries: %', r;
+  end if;
+  e := pg_temp.ingest('l56-unk-conf', 'order_status_updated', false, '{"externalId":"l56-ext-5","status":"delivered"}');
+  perform pg_temp.confirm(e, 'zzz');
+  r := pg_temp.process(e);
+  if r ->> 'state' <> 'failed' or not exists (select 1 from public.pod_events where id = e and last_error = 'confirmation_unknown') then
+    raise exception 'an unknown confirmed state retries: %', r;
+  end if;
+
+  r := pg_temp.process(pg_temp.ingest('l56-hold', 'order_status_updated', false, '{"externalId":"l56-ext-5","status":"on_hold"}'));
+  if r ->> 'state' <> 'processed' or (select state from public.pod_orders where id = p5) <> 'printed'
+     or not exists (select 1 from public.pod_exceptions where pod_order_id = p5 and kind = 'provider_failed' and state = 'open' and note = 'pod_provider_on_hold') then
+    raise exception 'on_hold opens the exception without a state change and without confirmation: %', r;
+  end if;
+  r := pg_temp.process(pg_temp.ingest('l56-hold2', 'order_status_updated', false, '{"externalId":"l56-ext-5","status":"on_hold"}'));
+  if (select count(*) from public.pod_exceptions where pod_order_id = p5 and note = 'pod_provider_on_hold') <> 1
+     or (select jsonb_array_length(action_log) from public.pod_exceptions where pod_order_id = p5 and note = 'pod_provider_on_hold') < 2 then
+    raise exception 'a second on_hold appends to the open exception: %', r;
+  end if;
+
+  r := pg_temp.process(pg_temp.ingest('l56-trk-unconf', 'order_item_tracking_code_updated', false,
+    '{"externalId":"l56-ext-5","tracking":{"carrier":"dhl","code":"L56T5"}}'));
+  if r ->> 'state' <> 'failed' or (select state from public.pod_orders where id = p5) <> 'printed'
+     or exists (select 1 from public.pod_shipments where pod_order_id = p5)
+     or not exists (select 1 from public.pod_events where event_id = 'l56-trk-unconf' and last_error = 'confirmation_pending') then
+    raise exception 'an unconfirmed tracking-only event retries and records nothing: %', r;
+  end if;
+  r := pg_temp.cprocess('accepted', pg_temp.ingest('l56-trk-low', 'order_item_tracking_code_updated', false,
+    '{"externalId":"l56-ext-5","tracking":{"carrier":"dhl","code":"L56T5"}}'));
+  if r ->> 'state' <> 'failed' or exists (select 1 from public.pod_shipments where pod_order_id = p5) then
+    raise exception 'tracking confirmed below printed retries: %', r;
+  end if;
+  r := pg_temp.cprocess('printed', pg_temp.ingest('l56-trk-conf', 'order_item_tracking_code_updated', false,
+    '{"externalId":"l56-ext-5","tracking":{"carrier":"dhl","code":"L56T5"}}'));
+  if r ->> 'state' <> 'processed' or (select state from public.pod_orders where id = p5) <> 'shipped'
+     or not exists (select 1 from public.pod_shipments where pod_order_id = p5 and tracking_code = 'L56T5') then
+    raise exception 'partial shipment: tracking applies when the order is confirmed printed or higher: %', r;
+  end if;
+  r := pg_temp.cprocess('failed', pg_temp.ingest('l56-fail-trk', 'order_status_updated', false,
+    '{"externalId":"l56-ext-5","status":"failed","tracking":{"carrier":"ups","code":"L56T6"}}'));
+  if r ->> 'state' <> 'processed' or (select state from public.pod_orders where id = p5) <> 'shipped'
+     or exists (select 1 from public.pod_shipments where pod_order_id = p5 and tracking_code = 'L56T6') then
+    raise exception 'a failed status with tracking confirms the status only and skips the tracking: %', r;
+  end if;
+
+  select jsonb_array_length(action_log) into n from public.pod_exceptions where order_id = o7 and kind = 'provider_failed' and note = 'provider_order_exists';
+  r := pg_temp.process(pg_temp.ingest('l56-draft-noext', 'order_status_updated', false,
+    jsonb_build_object('orderReference', num7, 'status', 'uploading')));
+  if r ->> 'reason' <> 'external_id_unknown'
+     or (select jsonb_array_length(action_log) from public.pod_exceptions where order_id = o7 and kind = 'provider_failed' and note = 'provider_order_exists') <> n then
+    raise exception 'draft or uploading on a failed attempt without external id opens nothing: %', r;
+  end if;
+  r := pg_temp.process(pg_temp.ingest('l56-draft-failed', 'order_status_updated', false, '{"externalId":"l56-ext-3","status":"draft"}'));
+  if r ->> 'reason' <> 'not_forward' then raise exception 'draft on a failed attempt is no progress: %', r; end if;
+  r := pg_temp.process(pg_temp.ingest('l56-draft-canceled', 'order_status_updated', false, '{"externalId":"l56-ext-4","status":"uploading"}'));
+  if r ->> 'reason' <> 'attempt_closed' then raise exception 'uploading on a canceled attempt is no progress: %', r; end if;
+
   update public.pod_orders set state = 'cancel_requested' where id = p6;
   r := pg_temp.process(pg_temp.ingest('l56-cr-acc', 'order_status_updated', false, '{"externalId":"l56-ext-6","status":"passed"}'));
   if r ->> 'reason' <> 'not_forward' or (select state from public.pod_orders where id = p6) <> 'cancel_requested' then
     raise exception 'accepted while cancel_requested is ignored: %', r;
   end if;
-  r := pg_temp.process(pg_temp.ingest('l56-cr-can', 'order_status_updated', false, '{"externalId":"l56-ext-6","status":"canceled"}'));
+  r := pg_temp.cprocess('canceled', pg_temp.ingest('l56-cr-can', 'order_status_updated', false, '{"externalId":"l56-ext-6","status":"canceled"}'));
   if r ->> 'state' <> 'processed' or (select state from public.pod_orders where id = p6) <> 'canceled' then
     raise exception 'provider confirms the cancel: %', r;
   end if;
   if exists (select 1 from public.pod_exceptions where pod_order_id = p6) then raise exception 'requested cancel opens no exception'; end if;
 
   perform pg_temp.expect(format('update public.pod_events set livemode = true where id = %L', e), 'shop_record_immutable');
-  if (select count(*) from public.pod_status_map where provider = 'gelato' and not confirmed) <> 7 then
-    raise exception 'seed is provisional, 7 states';
+  if (select count(*) from public.pod_status_map where provider = 'gelato' and not confirmed) <> 11 then
+    raise exception 'seed is provisional, 11 states';
   end if;
   perform pg_temp.as_role('authenticated', admin_id);
-  if (select count(*) from public.pod_status_map) <> 7 then raise exception 'ERP reads the map'; end if;
+  if (select count(*) from public.pod_status_map) <> 11 then raise exception 'ERP reads the map'; end if;
   reset role;
 end $$;
 

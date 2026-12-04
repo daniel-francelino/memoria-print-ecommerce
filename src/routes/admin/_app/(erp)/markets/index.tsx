@@ -5,6 +5,7 @@ import { DataTable, type DataTableAction } from "@/components/shared/admin/data-
 import { EmptyState } from "@/components/shared/admin/empty-state";
 import { PageHeader } from "@/components/shared/admin/page-header";
 import { marketColumns } from "@/components/erp/markets/market-columns";
+import { CustomerSwitchesCard } from "@/components/erp/shop/customer-switches-card";
 import { StorePauseCard } from "@/components/erp/markets/store-pause-card";
 import { listMarkets } from "@/lib/erp/markets/markets.functions";
 import type { MarketListItem } from "@/lib/erp/markets/types";
@@ -42,6 +43,7 @@ function MarketsPage() {
         breadcrumbs={[{ label: "Administração" }, { label: "Mercados" }]}
       />
       <StorePauseCard />
+      <CustomerSwitchesCard />
       <DataTable
         caption="Mercados"
         rows={data?.ok ? data.markets : []}

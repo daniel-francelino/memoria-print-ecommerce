@@ -1,5 +1,5 @@
 import { AwsClient } from "aws4fetch";
-import type { BrowserStorage, ServerStorage, UploadTarget } from "./types";
+import type { BrowserStorage, ServerStorage, StorageListing, UploadTarget } from "./types";
 import { logError } from "@/lib/shared/logger";
 
 export type R2Config = {
@@ -136,7 +136,7 @@ export const r2ServerStorage = (config: R2Config): ServerStorage => {
     },
 
     async list(prefix) {
-      const objects: { key: string; size: number }[] = [];
+      const objects: StorageListing[] = [];
       let token: string | null = null;
       for (let page = 0; page < 100; page += 1) {
         const url = new URL(base);
@@ -150,8 +150,14 @@ export const r2ServerStorage = (config: R2Config): ServerStorage => {
         for (const block of xml.match(/<Contents>[\s\S]*?<\/Contents>/g) ?? []) {
           const key = /<Key>([\s\S]*?)<\/Key>/.exec(block)?.[1];
           const size = /<Size>(\d+)<\/Size>/.exec(block)?.[1];
+          const modified = /<LastModified>([\s\S]*?)<\/LastModified>/.exec(block)?.[1];
+          const modifiedAt = modified === undefined ? Number.NaN : Date.parse(modified);
           if (key !== undefined && size !== undefined)
-            objects.push({ key: unescapeXml(key), size: Number(size) });
+            objects.push({
+              key: unescapeXml(key),
+              size: Number(size),
+              ...(Number.isNaN(modifiedAt) ? {} : { modifiedAt }),
+            });
         }
         const next = /<NextContinuationToken>([\s\S]*?)<\/NextContinuationToken>/.exec(xml)?.[1];
         if (!/<IsTruncated>true<\/IsTruncated>/.test(xml) || !next) {

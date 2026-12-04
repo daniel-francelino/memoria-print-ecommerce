@@ -9,6 +9,8 @@ import {
   pickAddress,
   pickedAfterEdit,
   prefillCandidates,
+  prefillLabelOf,
+  prefillOnlyOtherCountries,
   prefillTitleOf,
 } from "@/lib/site/shop/checkout-prefill";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
@@ -21,9 +23,9 @@ import {
 import { checkoutStartSchema, type CheckoutStart } from "@/lib/site/shop/checkout-types";
 import type { CheckoutOutcome } from "@/lib/site/shop/checkout";
 import type { CurrentTerms } from "@/lib/site/shop/terms.functions";
+import { TERMS_PATH } from "@/lib/shared/legal-paths";
 import { THANKS_PATH } from "@/lib/site/shop/shop-paths";
 
-const TERMS_PATH = "/termos";
 const TERMS_ERROR_ID = "checkout-terms-error";
 const TERMS_FIELD_ID = "checkout-terms";
 const TERMS_LABEL_ID = "checkout-terms-label";
@@ -149,12 +151,15 @@ export function CheckoutForm({
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [pickedAddress, setPickedAddress] = useState("");
+  const [addressNote, setAddressNote] = useState("");
   const attempt = useRef({ key: "", id: "" });
   const candidates = prefillCandidates(savedAddresses, country);
 
   const selectAddress = (id: string) => {
     const result = pickAddress(values, candidates, id);
     setPickedAddress(result.picked);
+    const picked = candidates.find((address) => address.id === result.picked);
+    setAddressNote(picked ? allTexts.checkoutAddresses.filled(prefillLabelOf(picked)) : "");
     if (result.picked) {
       setValues(result.values);
       setErrors({});
@@ -214,7 +219,9 @@ export function CheckoutForm({
       error={errors[name]}
       onChange={(event) => {
         setValues({ ...values, [name]: event.target.value });
-        setPickedAddress(pickedAfterEdit(pickedAddress, name));
+        const nextPicked = pickedAfterEdit(pickedAddress, name);
+        if (pickedAddress && !nextPicked) setAddressNote(allTexts.checkoutAddresses.reverted);
+        setPickedAddress(nextPicked);
       }}
     />
   );
@@ -251,7 +258,15 @@ export function CheckoutForm({
                 </option>
               ))}
             </select>
+            <p role="status" aria-live="polite" className="text-sm text-tinta-suave">
+              {addressNote}
+            </p>
           </div>
+        ) : null}
+        {prefillOnlyOtherCountries(savedAddresses, country) ? (
+          <p className="text-sm text-tinta-suave sm:col-span-2">
+            {allTexts.checkoutAddresses.otherCountry}
+          </p>
         ) : null}
         {DELIVERY_FIELDS.map(fieldOf)}
         <CheckoutField

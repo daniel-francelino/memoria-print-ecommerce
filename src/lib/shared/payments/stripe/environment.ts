@@ -60,3 +60,7 @@ export function resolveExpectedLivemode(
   if (fromEnv !== fromKey) return reject(EnvConfigIssue.KeyEnvConflict);
   return { secretKey, livemode: fromKey };
 }
+
+export function resolveStripeSecretKey(readEnv: ReadEnv): string {
+  return resolveExpectedLivemode(readEnv).secretKey;
+}

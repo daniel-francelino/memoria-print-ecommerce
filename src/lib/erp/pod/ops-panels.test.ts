@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   conversionBpsOf,
+  conversionInconsistentOf,
   divergenceAlertDestinationsOf,
   divergenceSchema,
   marginBpsOf,
@@ -11,10 +12,15 @@ import {
 } from "@/lib/erp/pod/ops-panels-types";
 
 describe("conversion", () => {
-  it("is in basis points, clamped at 100% and null without visitors", () => {
-    expect(conversionBpsOf({ visitors: 200, paid_orders: 5 })).toBe(250);
-    expect(conversionBpsOf({ visitors: 2, paid_orders: 5 })).toBe(10_000);
-    expect(conversionBpsOf({ visitors: 0, paid_orders: 3 })).toBeNull();
+  it("is paid over started checkouts in basis points, uncapped and null without checkouts", () => {
+    expect(conversionBpsOf({ checkouts: 200, paid_counted: 5 })).toBe(250);
+    expect(conversionBpsOf({ checkouts: 2, paid_counted: 5 })).toBe(25_000);
+    expect(conversionBpsOf({ checkouts: 0, paid_counted: 3 })).toBeNull();
+  });
+
+  it("flags paid above started as inconsistent", () => {
+    expect(conversionInconsistentOf({ checkouts: 2, paid_counted: 5 })).toBe(true);
+    expect(conversionInconsistentOf({ checkouts: 5, paid_counted: 5 })).toBe(false);
   });
 });
 

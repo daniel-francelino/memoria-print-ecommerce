@@ -30,6 +30,7 @@ export const createFakeEmailSender = (): FakeEmailSender => {
         throw error;
       }
       sent.push(message);
+      return { providerMessageId: null };
     },
   };
 };

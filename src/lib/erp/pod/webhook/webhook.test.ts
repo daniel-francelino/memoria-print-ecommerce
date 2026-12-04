@@ -45,11 +45,13 @@ const post = (body: string, headers: Record<string, string> = {}) =>
   });
 
 function setup(values: Record<string, string> = env, ingest: unknown = undefined) {
-  const rpc = vi.fn<PodWebhookRpc>(async (name) =>
-    name === ServiceRpc.PodEventIngest
-      ? (ingest ?? { event_id: EVENT_UUID, state: PodEventState.Received, duplicate: false })
-      : { state: PodEventState.Processed, event_id: EVENT_UUID },
-  );
+  const rpc = vi.fn<PodWebhookRpc>(async (name) => {
+    if (name === ServiceRpc.PodEventIngest) {
+      return ingest ?? { event_id: EVENT_UUID, state: PodEventState.Received, duplicate: false };
+    }
+    if (name === ServiceRpc.PodEventConfirmTarget) return { required: false };
+    return { state: PodEventState.Processed, event_id: EVENT_UUID };
+  });
   return { rpc, deps: { readEnv: (name: string) => values[name], rpc } };
 }
 
@@ -299,7 +301,7 @@ describe("handleGelatoWebhook", () => {
         envUnverified: true,
       },
     });
-    expect(rpc).toHaveBeenNthCalledWith(2, ServiceRpc.PodEventProcess, {
+    expect(rpc).toHaveBeenNthCalledWith(3, ServiceRpc.PodEventProcess, {
       p_event: EVENT_UUID,
       p_expected_livemode: false,
     });
@@ -310,7 +312,7 @@ describe("handleGelatoWebhook", () => {
     const response = await handleGelatoWebhook(post(eventBody({ livemode: false })), deps);
     expect(response.status).toBe(200);
     expect(rpc.mock.calls[0]?.[1]).toMatchObject({ p_livemode: false });
-    expect(rpc.mock.calls[1]?.[1]).toMatchObject({ p_expected_livemode: true });
+    expect(rpc.mock.calls[2]?.[1]).toMatchObject({ p_expected_livemode: true });
   });
 
   it("answers 2xx without processing a duplicate that was already handled", async () => {
@@ -328,7 +330,7 @@ describe("handleGelatoWebhook", () => {
       duplicate: true,
     });
     expect((await handleGelatoWebhook(post(eventBody()), deps)).status).toBe(200);
-    expect(rpc).toHaveBeenCalledTimes(2);
+    expect(rpc).toHaveBeenCalledTimes(3);
   });
 
   it("answers 2xx for an unknown status and for an ignored out-of-order event", async () => {

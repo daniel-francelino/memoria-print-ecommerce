@@ -3,11 +3,11 @@ import { Button } from "@/components/shared/ui/button";
 import { Checkbox } from "@/components/shared/ui/checkbox";
 import { Input } from "@/components/shared/ui/input";
 import { Label } from "@/components/shared/ui/label";
-import { shopLinkClass } from "@/components/site/shop/shop-styles";
+import { LegalLink } from "@/components/site/shop/legal-link";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { LegalPage } from "@/lib/shared/legal-paths";
 import {
   WAITLIST_CONSENT_TEXT,
-  WAITLIST_POLICY_URL,
   waitlistJoinSchema,
   type WaitlistJoin,
   type WaitlistOutcome,
@@ -92,10 +92,7 @@ export function WaitlistForm({
           onCheckedChange={(value) => setConsent(value === true)}
         />
         <Label htmlFor="waitlist-consent" className="text-sm font-normal text-tinta-suave">
-          {WAITLIST_CONSENT_TEXT}{" "}
-          <a href={WAITLIST_POLICY_URL} className={shopLinkClass}>
-            {texts.policy}
-          </a>
+          {WAITLIST_CONSENT_TEXT} <LegalLink page={LegalPage.Privacy}>{texts.policy}</LegalLink>
         </Label>
       </div>
       {outcome ? (

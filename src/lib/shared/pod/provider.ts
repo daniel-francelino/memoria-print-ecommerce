@@ -5,6 +5,7 @@ import type {
   PodProduct,
   PodQuote,
   PodQuoteInput,
+  PodReferenceLookup,
 } from "@/lib/shared/pod/types";
 
 export interface PodProvider {
@@ -12,8 +13,9 @@ export interface PodProvider {
   getProduct(productUid: string): Promise<PodProduct>;
   listDestinations?(productUid: string): Promise<string[]>;
   quote(input: PodQuoteInput): Promise<PodQuote[]>;
+  validateOrderInput?(input: PodOrderInput): void;
   createOrder(input: PodOrderInput): Promise<PodCreateOrderResult>;
   getOrder(externalId: string): Promise<PodOrder>;
-  findOrderByReference(referenceId: string): Promise<PodOrder | null>;
+  findOrderByReference(referenceId: string): Promise<PodReferenceLookup>;
   cancelOrder(externalId: string): Promise<PodOrder>;
 }

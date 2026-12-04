@@ -230,6 +230,7 @@ begin
     raise exception 'tracking of a reprint on a completed order: recorded, no new fulfillment, order stays completed';
   end if;
   ev := public.pod_event_ingest('gelato', 'ev-l62-1', 'order_status_updated', false, '{"externalId":"ext-a2","status":"delivered"}'::jsonb);
+  perform public.pod_event_confirm((ev ->> 'event_id')::uuid, 'ext-a2', 'delivered');
   perform public.pod_event_process((ev ->> 'event_id')::uuid, false);
   if (select state from public.pod_orders where id = np) <> 'delivered'
      or exists (select 1 from public.pod_exceptions where order_id = oa)

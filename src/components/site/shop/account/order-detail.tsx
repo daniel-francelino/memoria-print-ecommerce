@@ -4,6 +4,8 @@ import { AccountShell, AccountShellWidth } from "@/components/site/shop/account/
 import { AccountState, AccountStateKind } from "@/components/site/shop/account/account-state";
 import { useSessionExpiry } from "@/components/site/shop/account/use-session-expiry";
 import { ShopLoading, ShopLoadingVariant } from "@/components/site/shop/shop-states";
+import { OrderCancel } from "@/components/site/shop/account/order-cancel";
+import { OrderInvoices } from "@/components/site/shop/account/order-invoices";
 import { ReorderButton } from "@/components/site/shop/account/reorder-button";
 import {
   shopLinkClass,
@@ -57,6 +59,8 @@ export function OrderDetail({ number }: { number: string }) {
       </Link>
       <TrackingOrderView order={query.data} showNumber={false} />
       <ReorderButton number={query.data.number} />
+      <OrderInvoices number={query.data.number} />
+      <OrderCancel number={query.data.number} />
       <p className="text-sm text-tinta-suave">
         {texts.orderDetail.codeNote}{" "}
         <a href={TRACK_PATH} className={shopLinkClass}>

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
 import { ServiceRpc } from "@/lib/shared/supabase/service.server";
 import {
@@ -23,6 +24,12 @@ import {
   runWaitlistJoin,
   type WaitlistDeps,
 } from "@/lib/site/shop/waitlist";
+
+const PUBLISHED_CONSENT_HASHES: Record<string, string> = {
+  "waitlist-v1": "b201460a8ffb85396c203e5a16f675469f03e86cd9ac95fdd6dc836b8b4b9e5b",
+  "waitlist-v2": "6f41ed4106c9ff855e5394b6658ac551f170f05ba020f7ad7076892ff3f90dd9",
+  "waitlist-v3": "e0c58a72ecf311685440b86cf3cdac94d80aa7ec481fec43d6ebfed9c64798de",
+};
 
 vi.mock("@/lib/shared/logger", () => ({ logError: vi.fn() }));
 
@@ -176,6 +183,18 @@ describe("schemas and consent texts", () => {
     expect(funnelEventSchema.safeParse({ event: FunnelEvent.WaitlistJoined }).success).toBe(true);
     expect(waitlistTokenSchema.safeParse({ token }).success).toBe(true);
     expect(waitlistTokenSchema.safeParse({ token: "short" }).success).toBe(false);
+  });
+
+  it("keeps every published consent text immutable under its version id", () => {
+    const hashes = Object.fromEntries(
+      Object.entries(WAITLIST_CONSENT_TEXTS).map(([version, text]) => [
+        version,
+        createHash("sha256").update(text, "utf8").digest("hex"),
+      ]),
+    );
+    expect(hashes).toEqual(PUBLISHED_CONSENT_HASHES);
+    expect(WAITLIST_CONSENT_VERSION).toBe("waitlist-v3");
+    expect(WAITLIST_CONSENT_TEXTS["waitlist-v3"]).not.toBe(WAITLIST_CONSENT_TEXTS["waitlist-v2"]);
   });
 
   it("archives the exact text of the current version", () => {

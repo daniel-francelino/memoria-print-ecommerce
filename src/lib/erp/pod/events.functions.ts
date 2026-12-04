@@ -4,6 +4,8 @@ import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import { logError } from "@/lib/shared/logger";
 import { denied, fail, type Result } from "@/lib/shared/server-utils";
 import { ServiceRpcError, serviceRpc } from "@/lib/shared/supabase/service.server";
+import { confirmPodEvent } from "./webhook/confirm";
+import { resolveConfirmProvider } from "./webhook/confirm-provider.server";
 import { runPodEventReprocess } from "./events";
 import {
   podEventHistoryInput,
@@ -48,6 +50,14 @@ export const reprocessPodEvent = createServerFn({ method: "POST" })
           requireAction: (action) => requireActionServer(action),
           rpc: (name, args) => serviceRpc(name, args),
           expectedLivemode,
+          confirm: (eventId) =>
+            confirmPodEvent(
+              {
+                rpc: (name, args) => serviceRpc(name, args),
+                resolveProvider: () => resolveConfirmProvider(readEnv),
+              },
+              eventId,
+            ),
         },
         data,
       );

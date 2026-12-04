@@ -1,7 +1,7 @@
 export const GELATO_PRODUCT_BASE_URL = "https://product.gelatoapis.com";
 export const GELATO_ORDER_BASE_URL = "https://order.gelatoapis.com";
 export const GELATO_PRODUCT_PATH = "/v3/products/{productUid}";
-export const GELATO_QUOTE_PATH = "/v3/orders:quote";
+export const GELATO_QUOTE_PATH = "/v4/orders:quote";
 export const GELATO_API_KEY_HEADER = "X-API-KEY";
 export const GELATO_QUOTE_TTL_MS = 15 * 60 * 1000;
 export const GELATO_DEFAULT_TIMEOUT_MS = 10_000;

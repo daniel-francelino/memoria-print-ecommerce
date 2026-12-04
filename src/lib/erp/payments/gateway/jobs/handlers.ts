@@ -1,8 +1,5 @@
 import { expireSiblingSessions } from "@/lib/erp/payments/gateway/expire-siblings";
-import {
-  REFUND_ORPHANS_JOB_KIND,
-  sweepRefundOrphans,
-} from "@/lib/erp/payments/gateway/refunds/execute";
+import { REFUND_ORPHANS_JOB_KIND, sweepRefundOrphans } from "@/lib/shared/jobs/refund-execute";
 import { reconcileSessions } from "@/lib/erp/payments/gateway/jobs/reconcile";
 import {
   resolveStripeSecretKey,
@@ -15,12 +12,14 @@ import { createPodSubmitHandler, POD_SUBMIT_JOB_KIND } from "@/lib/erp/pod/submi
 import { createPodEventsHandler, POD_EVENTS_JOB_KIND } from "@/lib/erp/pod/webhook/sweep";
 import { createEmailHandlers } from "@/lib/shared/jobs/email-send";
 import { purgeSupportAttachments } from "@/lib/shared/jobs/support-purge";
-import { mediaPublicStorage } from "@/lib/shared/storage/server";
-import { createNotConfiguredEmailSender } from "@/lib/shared/email/sender";
-import type { JobHandler, JobHandlers } from "@/lib/shared/jobs/runner";
+import { sweepOrphanSupportUploads } from "@/lib/shared/jobs/support-sweep";
+import { supportStorage as guardedSupportStorage } from "@/lib/shared/jobs/support-storage.server";
+import { errorLabel, logError } from "@/lib/shared/logger";
+import { createEmailSender } from "@/lib/shared/email/factory";
+import type { JobContext, JobHandler, JobHandlers, JobRpc } from "@/lib/shared/jobs/runner";
 import type { ServerStorage } from "@/lib/shared/storage/types";
 import type { PaymentGateway } from "@/lib/shared/payments/gateway";
-import { ServiceRpc } from "@/lib/shared/supabase/service.server";
+import { ServiceRpc, type ServiceRpcName } from "@/lib/shared/supabase/service.server";
 
 const SWEEP_LIMIT = 20;
 const EXPIRE_LIMIT = 50;
@@ -29,6 +28,11 @@ const RATE_LIMIT_RETENTION = "2 days";
 const CART_PURGE_LIMIT = 1000;
 const CHECKOUT_EXPIRE_LIMIT = 500;
 const PURGE_BUDGET_MS = 20_000;
+const PURGE_LOG_TAG = "shop-purge";
+const PURGE_STEP_FAILED = "failed";
+const PURGE_FAILED_ERROR = "shop_purge_failed";
+
+type PurgeStep = (job: JobContext, rpc: JobRpc) => Promise<unknown>;
 
 export const GatewayJobKind = {
   Sweep: "gateway.sweep",
@@ -69,38 +73,58 @@ export const createPaymentExpireHandler = (): JobHandler => async (job, rpc) => 
   await rpc(ServiceRpc.PaymentSessionsExpireDue, { p_grace: EXPIRE_GRACE, p_limit: EXPIRE_LIMIT });
 };
 
+const batchedPurge =
+  (name: ServiceRpcName, now: () => number, deadline: number, guaranteed = true): PurgeStep =>
+  async (job, rpc) => {
+    let purged = guaranteed ? 0 : CART_PURGE_LIMIT;
+    let first = guaranteed;
+    while (first || (purged >= CART_PURGE_LIMIT && now() < deadline)) {
+      first = false;
+      job.signal.throwIfAborted();
+      purged = Number(await rpc(name, { p_limit: CART_PURGE_LIMIT }));
+    }
+  };
+
 export const createShopPurgeHandler =
   (
     now: () => number = Date.now,
-    supportStorage: () => ServerStorage | null = mediaPublicStorage,
+    supportStorage: () => ServerStorage | null = () => guardedSupportStorage()?.storage ?? null,
   ): JobHandler =>
   async (job, rpc) => {
     job.signal.throwIfAborted();
-    await rpc(ServiceRpc.RateLimitPurge, { p_older_than: RATE_LIMIT_RETENTION });
-    await rpc(ServiceRpc.ShopCheckoutsExpireDue, { p_limit: CHECKOUT_EXPIRE_LIMIT });
-    await rpc(ServiceRpc.ShopTrackingCodesPurge, { p_limit: CART_PURGE_LIMIT });
-    await rpc(ServiceRpc.CustomerAuthPurge, { p_limit: CART_PURGE_LIMIT });
     const deadline = now() + PURGE_BUDGET_MS;
-    let waitlistPurged: number;
-    do {
+    const steps: [string, PurgeStep][] = [
+      ["rate_limit", () => rpc(ServiceRpc.RateLimitPurge, { p_older_than: RATE_LIMIT_RETENTION })],
+      [
+        "checkouts_expire",
+        () => rpc(ServiceRpc.ShopCheckoutsExpireDue, { p_limit: CHECKOUT_EXPIRE_LIMIT }),
+      ],
+      [
+        "tracking_codes",
+        () => rpc(ServiceRpc.ShopTrackingCodesPurge, { p_limit: CART_PURGE_LIMIT }),
+      ],
+      ["customer_auth", () => rpc(ServiceRpc.CustomerAuthPurge, { p_limit: CART_PURGE_LIMIT })],
+      ["waitlist", batchedPurge(ServiceRpc.ShopWaitlistPurge, now, deadline)],
+      ["newsletter", batchedPurge(ServiceRpc.NewsletterPurge, now, deadline)],
+      ["email_events", batchedPurge(ServiceRpc.EmailEventsPurge, now, deadline)],
+      ["jobs", batchedPurge(ServiceRpc.JobsPurge, now, deadline)],
+      ["analytics", batchedPurge(ServiceRpc.ShopAnalyticsPurge, now, deadline)],
+      ["carts", batchedPurge(ServiceRpc.ShopCartsPurgeExpired, now, deadline, false)],
+      ["support_attachments", () => purgeSupportAttachments(rpc, supportStorage(), job.signal)],
+      ["support_orphans", () => sweepOrphanSupportUploads(rpc, supportStorage(), job.signal)],
+    ];
+    let failed = false;
+    for (const [label, step] of steps) {
       job.signal.throwIfAborted();
-      waitlistPurged = Number(
-        await rpc(ServiceRpc.ShopWaitlistPurge, { p_limit: CART_PURGE_LIMIT }),
-      );
-    } while (waitlistPurged >= CART_PURGE_LIMIT && now() < deadline);
-    let newsletterPurged: number;
-    do {
-      job.signal.throwIfAborted();
-      newsletterPurged = Number(
-        await rpc(ServiceRpc.NewsletterPurge, { p_limit: CART_PURGE_LIMIT }),
-      );
-    } while (newsletterPurged >= CART_PURGE_LIMIT && now() < deadline);
-    let purged = CART_PURGE_LIMIT;
-    while (purged === CART_PURGE_LIMIT && now() < deadline) {
-      job.signal.throwIfAborted();
-      purged = Number(await rpc(ServiceRpc.ShopCartsPurgeExpired, { p_limit: CART_PURGE_LIMIT }));
+      try {
+        await step(job, rpc);
+      } catch (error) {
+        if (job.signal.aborted) throw error;
+        failed = true;
+        logError(PURGE_LOG_TAG, `${label}_${PURGE_STEP_FAILED}`, errorLabel(error));
+      }
     }
-    await purgeSupportAttachments(rpc, supportStorage(), job.signal);
+    if (failed) throw new Error(PURGE_FAILED_ERROR);
   };
 
 export const createPaymentReconcileHandler =
@@ -137,5 +161,5 @@ export const createGatewayHandlers = (
     signUrl: signPrintUrl,
   }),
   [POD_EVENTS_JOB_KIND]: createPodEventsHandler(readEnv),
-  ...createEmailHandlers({ sender: createNotConfiguredEmailSender(), readEnv }),
+  ...createEmailHandlers({ sender: createEmailSender({ readEnv }), readEnv }),
 });

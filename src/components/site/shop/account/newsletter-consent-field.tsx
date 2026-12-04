@@ -1,12 +1,10 @@
 import { useId } from "react";
 import { Checkbox } from "@/components/shared/ui/checkbox";
 import { Label } from "@/components/shared/ui/label";
-import { shopLinkClass } from "@/components/site/shop/shop-styles";
+import { LegalLink } from "@/components/site/shop/legal-link";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
-import {
-  NEWSLETTER_CONSENT_TEXT,
-  NEWSLETTER_POLICY_URL,
-} from "@/lib/site/newsletter/newsletter-consent";
+import { LegalPage } from "@/lib/shared/legal-paths";
+import { NEWSLETTER_CONSENT_TEXT } from "@/lib/site/newsletter/newsletter-consent";
 import { newsletterLocaleOf } from "@/lib/site/newsletter/newsletter-types";
 
 export function NewsletterConsentField({
@@ -36,9 +34,7 @@ export function NewsletterConsentField({
       />
       <Label htmlFor={id} className="text-sm font-normal text-tinta-suave">
         {NEWSLETTER_CONSENT_TEXT[newsletterLocaleOf(language)]}{" "}
-        <a href={NEWSLETTER_POLICY_URL} className={shopLinkClass}>
-          {texts.policy}
-        </a>
+        <LegalLink page={LegalPage.Privacy}>{texts.policy}</LegalLink>
       </Label>
     </div>
   );

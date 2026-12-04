@@ -5,8 +5,13 @@ import {
   GELATO_TWO_DECIMAL_CURRENCIES,
   MINOR_UNIT_EXPONENT,
 } from "@/lib/shared/pod/gelato/endpoints";
+import {
+  GELATO_QUOTE_CONTRACT_REASON,
+  GELATO_QUOTE_COUNTRY_LEVEL_REASON,
+  GelatoUnconfirmed,
+} from "@/lib/shared/pod/gelato/unconfirmed";
 import type { GelatoOrder, GelatoQuoteResponse } from "@/lib/shared/pod/gelato/schemas";
-import { PodOrderStatus } from "@/lib/shared/pod/types";
+import { PodOrderStatus, PodQuoteConfidence } from "@/lib/shared/pod/types";
 import type { PodOrder, PodOrderInput, PodQuote, PodQuoteInput } from "@/lib/shared/pod/types";
 
 export function toCents(amount: number): number {
@@ -21,13 +26,35 @@ export function assertSupportedCurrency(currency: string): string {
   return code;
 }
 
+function isCompleteQuoteRecipient(shipTo: PodQuoteInput["shipTo"]): boolean {
+  return Boolean(
+    shipTo.name && shipTo.email && shipTo.postalCode && shipTo.city && shipTo.addressLine1,
+  );
+}
+
+function buildQuoteRecipient(shipTo: PodQuoteInput["shipTo"]) {
+  if (GelatoUnconfirmed.QuoteRequiresFullRecipient && !isCompleteQuoteRecipient(shipTo)) {
+    throw new PodError(PodErrorCode.InvalidRequest);
+  }
+  const name = shipTo.name ? splitName(shipTo.name) : null;
+  return {
+    ...(name ?? {}),
+    ...(shipTo.email ? { email: shipTo.email } : {}),
+    country: shipTo.country,
+    ...(shipTo.postalCode ? { postCode: shipTo.postalCode } : {}),
+    ...(shipTo.region ? { state: shipTo.region } : {}),
+    ...(shipTo.city ? { city: shipTo.city } : {}),
+    ...(shipTo.addressLine1 ? { addressLine1: shipTo.addressLine1 } : {}),
+  };
+}
+
 export function buildQuoteRequest(input: PodQuoteInput) {
   return {
     orderReferenceId: "quote",
     customerReferenceId: "quote",
     currency: input.currency,
     allowMultipleQuotes: true,
-    recipient: { country: input.shipTo.country, postCode: input.shipTo.postalCode },
+    recipient: buildQuoteRecipient(input.shipTo),
     products: input.items.map((item, index) => ({
       itemReferenceId: `item-${index + 1}`,
       productUid: item.productUid,
@@ -36,11 +63,20 @@ export function buildQuoteRequest(input: PodQuoteInput) {
   };
 }
 
+export function quoteUnconfirmedReasons(shipTo: PodQuoteInput["shipTo"]): string[] {
+  const reasons: string[] = [];
+  if (!GelatoUnconfirmed.QuoteContract) reasons.push(GELATO_QUOTE_CONTRACT_REASON);
+  if (!isCompleteQuoteRecipient(shipTo)) reasons.push(GELATO_QUOTE_COUNTRY_LEVEL_REASON);
+  return reasons;
+}
+
 export function mapQuoteResponse(
   response: GelatoQuoteResponse,
   currency: string,
   startedAt: Date,
+  shipTo: PodQuoteInput["shipTo"],
 ): PodQuote[] {
+  const unconfirmedReasons = quoteUnconfirmedReasons(shipTo);
   const validUntil = new Date(startedAt.getTime() + GELATO_QUOTE_TTL_MS).toISOString();
   const quotes: PodQuote[] = [];
   response.quotes.forEach((group, groupIndex) => {
@@ -65,6 +101,11 @@ export function mapQuoteResponse(
         minDeliveryDays: method.minDeliveryDays ?? null,
         maxDeliveryDays: method.maxDeliveryDays ?? null,
         validUntil,
+        confidence:
+          unconfirmedReasons.length > 0
+            ? PodQuoteConfidence.Unconfirmed
+            : PodQuoteConfidence.Confirmed,
+        unconfirmedReasons,
         details: { method, discardedWithoutUid: discarded },
       });
     }

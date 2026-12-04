@@ -66,7 +66,7 @@ const harness = (options: {
   now?: Date;
 }) => {
   const calls: Call[] = [];
-  const provider = options.provider ?? createFakePodProvider();
+  const provider = options.provider ?? createFakePodProvider({ searchFilterConfirmed: true });
   const deps: PodResendDeps = {
     actorId: ACTOR,
     rpc: async (name, args) => {
@@ -93,7 +93,7 @@ const request = { orderId: ORDER_ID, reason: REASON };
 
 describe("runPodResend", () => {
   it("does not resend when the provider already has the previous reference", async () => {
-    const provider = createFakePodProvider();
+    const provider = createFakePodProvider({ searchFilterConfirmed: true });
     const created = vi.fn();
     await provider.createOrder({
       referenceId: OLD_REFERENCE,
@@ -135,7 +135,7 @@ describe("runPodResend", () => {
   });
 
   it("searches by the previous reference, then prepares and creates the -R2 attempt", async () => {
-    const base = createFakePodProvider();
+    const base = createFakePodProvider({ searchFilterConfirmed: true });
     const searched = vi.fn();
     const provider: PodProvider = {
       ...base,
@@ -165,7 +165,7 @@ describe("runPodResend", () => {
   });
 
   it("blocks without sending when the search fails", async () => {
-    const base = createFakePodProvider();
+    const base = createFakePodProvider({ searchFilterConfirmed: true });
     const provider: PodProvider = {
       ...base,
       findOrderByReference: async () => {
@@ -181,6 +181,36 @@ describe("runPodResend", () => {
     expect(h.calls).toHaveLength(0);
   });
 
+  it("blocks without sending when the search is inconclusive", async () => {
+    const provider = createFakePodProvider({ failure: "search_filter_ignored" });
+    const h = harness({ provider });
+    const outcome = await runPodResend(h.deps, request);
+    expect(outcome).toEqual({
+      kind: PodSendOutcomeKind.Blocked,
+      blockers: [PodBlocker.ResendSearchFailed],
+    });
+    expect(h.calls).toHaveLength(0);
+  });
+
+  it("blocks without sending when the reference matches several orders", async () => {
+    const base = createFakePodProvider({ searchFilterConfirmed: true });
+    const provider: PodProvider = {
+      ...base,
+      findOrderByReference: async () => {
+        throw new PodError(PodErrorCode.MultipleOrders, 200);
+      },
+    };
+    const h = harness({ provider });
+    const outcome = await runPodResend(h.deps, request);
+    expect(outcome).toEqual({
+      kind: PodSendOutcomeKind.Blocked,
+      blockers: [PodBlocker.ResendSplitOrders],
+    });
+    expect(h.calls.map((call) => call.name)).toEqual([ServiceRpc.PodSendSplitFlag]);
+    expect(h.calls[0]?.args).toEqual({ p_pod_order: OLD_POD });
+    expect(h.prepares()).toHaveLength(0);
+  });
+
   it("blocks without sending when the provider cannot be resolved", async () => {
     const h = harness({ resolveFails: true });
     const outcome = await runPodResend(h.deps, request);
@@ -193,7 +223,7 @@ describe("runPodResend", () => {
 
   it("relays a refund blocker from the database and creates nothing", async () => {
     const created = vi.fn();
-    const base = createFakePodProvider();
+    const base = createFakePodProvider({ searchFilterConfirmed: true });
     const provider: PodProvider = {
       ...base,
       createOrder: async (input) => {
@@ -215,7 +245,7 @@ describe("runPodResend", () => {
 
   it("answers in progress for a double click and creates nothing", async () => {
     const created = vi.fn();
-    const base = createFakePodProvider();
+    const base = createFakePodProvider({ searchFilterConfirmed: true });
     const provider: PodProvider = {
       ...base,
       createOrder: async (input) => {
@@ -272,7 +302,7 @@ describe("runPodResend", () => {
 
   it("surfaces a stale version and never creates at the provider", async () => {
     const created = vi.fn();
-    const base = createFakePodProvider();
+    const base = createFakePodProvider({ searchFilterConfirmed: true });
     const provider: PodProvider = {
       ...base,
       createOrder: async (input) => {
@@ -287,7 +317,7 @@ describe("runPodResend", () => {
 
   it("creates nothing when the database rolls the resend back", async () => {
     const created = vi.fn();
-    const base = createFakePodProvider();
+    const base = createFakePodProvider({ searchFilterConfirmed: true });
     const provider: PodProvider = {
       ...base,
       createOrder: async (input) => {

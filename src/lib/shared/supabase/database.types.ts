@@ -7621,6 +7621,8 @@ export type Database = {
       shop_settings: {
         Row: {
           cart_ttl_days: number;
+          customer_cancellation_enabled: boolean;
+          customer_invoices_enabled: boolean;
           invoice_required_to_release: boolean;
           checkout_retention_active: boolean;
           checkout_retention_days: number;
@@ -7647,6 +7649,8 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           cart_ttl_days?: number;
+          customer_cancellation_enabled?: boolean;
+          customer_invoices_enabled?: boolean;
           invoice_required_to_release?: boolean;
           checkout_retention_active?: boolean;
           checkout_retention_days?: number;
@@ -7672,6 +7676,8 @@ export type Database = {
         };
         Update: {
           cart_ttl_days?: number;
+          customer_cancellation_enabled?: boolean;
+          customer_invoices_enabled?: boolean;
           invoice_required_to_release?: boolean;
           checkout_retention_active?: boolean;
           checkout_retention_days?: number;
@@ -11195,6 +11201,7 @@ export type Database = {
         Returns: Json;
       };
 
+      pod_send_split_flag: { Args: { p_pod_order: string }; Returns: Json };
       pod_send_stuck_list: { Args: { p_limit?: number }; Returns: Json };
       pod_shipment_record: {
         Args: {
@@ -12226,6 +12233,10 @@ export type Database = {
       set_variant_options: {
         Args: { p_option_ids: string[] | null; p_variant: string | null };
         Returns: undefined;
+      };
+      shop_analytics_report: {
+        Args: { p_from: string | null; p_to: string | null };
+        Returns: Json;
       };
       shop_cart_add: {
         Args: {

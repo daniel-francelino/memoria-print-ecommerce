@@ -155,7 +155,9 @@ function NavParent({
                         <span>{child.title}</span>
                         {child.badge && (counters[child.badge] ?? 0) > 0 ? (
                           <span className="ml-auto rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">
-                            <span className="sr-only">{counters[child.badge]} por analisar: </span>
+                            <span className="sr-only">
+                              {counters[child.badge]} {BADGE_LABELS[child.badge]}
+                            </span>
                             {counters[child.badge]}
                           </span>
                         ) : null}

@@ -1,7 +1,8 @@
 import { NewsletterLocale } from "@/lib/site/newsletter/newsletter-types";
+import { PRIVACY_PATH } from "@/lib/shared/legal-paths";
 
 export const NEWSLETTER_CONSENT_VERSION = "newsletter-v1";
-export const NEWSLETTER_POLICY_URL = "/privacidade";
+export const NEWSLETTER_POLICY_URL = PRIVACY_PATH;
 
 export const NEWSLETTER_CONSENT_TEXTS: Record<string, Record<NewsletterLocale, string>> = {
   "newsletter-v1": {

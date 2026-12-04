@@ -29,6 +29,7 @@ import { Route as AdminsharedPendingRouteImport } from './routes/admin/(shared)/
 import { Route as AdminsharedRecoverPasswordRouteImport } from './routes/admin/(shared)/recover-password'
 import { Route as AdminsharedRegisterRouteImport } from './routes/admin/(shared)/register'
 import { Route as AdminsharedResetPasswordRouteImport } from './routes/admin/(shared)/reset-password'
+import { Route as ApiEmailWebhookRouteImport } from './routes/api/email/webhook'
 import { Route as ApiJobsTickRouteImport } from './routes/api/jobs/tick'
 import { Route as ApiWebhooksGelatoRouteImport } from './routes/api/webhooks/gelato'
 import { Route as ApiWebhooksStripeRouteImport } from './routes/api/webhooks/stripe'
@@ -57,6 +58,8 @@ import { Route as siteStoreAccountAuthResetPasswordRouteImport } from './routes/
 import { Route as siteStoreAccountSignInIndexRouteImport } from './routes/(site)/_store/account/sign-in.index'
 import { Route as siteStoreAccountSignInCodeRouteImport } from './routes/(site)/_store/account/sign-in/code'
 import { Route as siteStoreAccountSignInPasswordRouteImport } from './routes/(site)/_store/account/sign-in/password'
+import { Route as siteStoreShopWaitlistConfirmRouteImport } from './routes/(site)/_store/shop.waitlist.confirm'
+import { Route as siteStoreShopWaitlistForgetRouteImport } from './routes/(site)/_store/shop.waitlist.forget'
 import { Route as AdminAppcmsSiteIndexRouteImport } from './routes/admin/_app/(cms)/site/index'
 import { Route as AdminAppcmsSiteFairsRouteImport } from './routes/admin/_app/(cms)/site/fairs'
 import { Route as AdminAppcmsSiteLibraryRouteImport } from './routes/admin/_app/(cms)/site/library'
@@ -245,6 +248,11 @@ const AdminsharedResetPasswordRoute =
     path: '/admin/reset-password',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiEmailWebhookRoute = ApiEmailWebhookRouteImport.update({
+  id: '/api/email/webhook',
+  path: '/api/email/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiJobsTickRoute = ApiJobsTickRouteImport.update({
   id: '/api/jobs/tick',
   path: '/api/jobs/tick',
@@ -399,6 +407,18 @@ const siteStoreAccountSignInPasswordRoute =
   siteStoreAccountSignInPasswordRouteImport.update({
     id: '/account/sign-in/password',
     path: '/account/sign-in/password',
+    getParentRoute: () => siteStoreRouteRoute,
+  } as any)
+const siteStoreShopWaitlistConfirmRoute =
+  siteStoreShopWaitlistConfirmRouteImport.update({
+    id: '/shop/waitlist/confirm',
+    path: '/shop/waitlist/confirm',
+    getParentRoute: () => siteStoreRouteRoute,
+  } as any)
+const siteStoreShopWaitlistForgetRoute =
+  siteStoreShopWaitlistForgetRouteImport.update({
+    id: '/shop/waitlist/forget',
+    path: '/shop/waitlist/forget',
     getParentRoute: () => siteStoreRouteRoute,
   } as any)
 const AdminAppcmsSiteIndexRoute = AdminAppcmsSiteIndexRouteImport.update({
@@ -906,6 +926,7 @@ export interface FileRoutesByFullPath {
   '/admin/recover-password': typeof AdminsharedRecoverPasswordRoute
   '/admin/register': typeof AdminsharedRegisterRoute
   '/admin/reset-password': typeof AdminsharedResetPasswordRoute
+  '/api/email/webhook': typeof ApiEmailWebhookRoute
   '/api/jobs/tick': typeof ApiJobsTickRoute
   '/api/webhooks/gelato': typeof ApiWebhooksGelatoRoute
   '/api/webhooks/stripe': typeof ApiWebhooksStripeRoute
@@ -931,6 +952,8 @@ export interface FileRoutesByFullPath {
   '/account/reset-password': typeof siteStoreAccountAuthResetPasswordRoute
   '/account/sign-in/code': typeof siteStoreAccountSignInCodeRoute
   '/account/sign-in/password': typeof siteStoreAccountSignInPasswordRoute
+  '/shop/waitlist/confirm': typeof siteStoreShopWaitlistConfirmRoute
+  '/shop/waitlist/forget': typeof siteStoreShopWaitlistForgetRoute
   '/admin/site/fairs': typeof AdminAppcmsSiteFairsRoute
   '/admin/site/library': typeof AdminAppcmsSiteLibraryRoute
   '/admin/site/media': typeof AdminAppcmsSiteMediaRoute
@@ -1040,6 +1063,7 @@ export interface FileRoutesByTo {
   '/admin/recover-password': typeof AdminsharedRecoverPasswordRoute
   '/admin/register': typeof AdminsharedRegisterRoute
   '/admin/reset-password': typeof AdminsharedResetPasswordRoute
+  '/api/email/webhook': typeof ApiEmailWebhookRoute
   '/api/jobs/tick': typeof ApiJobsTickRoute
   '/api/webhooks/gelato': typeof ApiWebhooksGelatoRoute
   '/api/webhooks/stripe': typeof ApiWebhooksStripeRoute
@@ -1064,6 +1088,8 @@ export interface FileRoutesByTo {
   '/account/reset-password': typeof siteStoreAccountAuthResetPasswordRoute
   '/account/sign-in/code': typeof siteStoreAccountSignInCodeRoute
   '/account/sign-in/password': typeof siteStoreAccountSignInPasswordRoute
+  '/shop/waitlist/confirm': typeof siteStoreShopWaitlistConfirmRoute
+  '/shop/waitlist/forget': typeof siteStoreShopWaitlistForgetRoute
   '/admin/site/fairs': typeof AdminAppcmsSiteFairsRoute
   '/admin/site/library': typeof AdminAppcmsSiteLibraryRoute
   '/admin/site/media': typeof AdminAppcmsSiteMediaRoute
@@ -1176,6 +1202,7 @@ export interface FileRoutesById {
   '/admin/(shared)/recover-password': typeof AdminsharedRecoverPasswordRoute
   '/admin/(shared)/register': typeof AdminsharedRegisterRoute
   '/admin/(shared)/reset-password': typeof AdminsharedResetPasswordRoute
+  '/api/email/webhook': typeof ApiEmailWebhookRoute
   '/api/jobs/tick': typeof ApiJobsTickRoute
   '/api/webhooks/gelato': typeof ApiWebhooksGelatoRoute
   '/api/webhooks/stripe': typeof ApiWebhooksStripeRoute
@@ -1201,6 +1228,8 @@ export interface FileRoutesById {
   '/(site)/_store/account/_auth/reset-password': typeof siteStoreAccountAuthResetPasswordRoute
   '/(site)/_store/account/sign-in/code': typeof siteStoreAccountSignInCodeRoute
   '/(site)/_store/account/sign-in/password': typeof siteStoreAccountSignInPasswordRoute
+  '/(site)/_store/shop/waitlist/confirm': typeof siteStoreShopWaitlistConfirmRoute
+  '/(site)/_store/shop/waitlist/forget': typeof siteStoreShopWaitlistForgetRoute
   '/admin/_app/(cms)/site/fairs': typeof AdminAppcmsSiteFairsRoute
   '/admin/_app/(cms)/site/library': typeof AdminAppcmsSiteLibraryRoute
   '/admin/_app/(cms)/site/media': typeof AdminAppcmsSiteMediaRoute
@@ -1313,6 +1342,7 @@ export interface FileRouteTypes {
     | '/admin/recover-password'
     | '/admin/register'
     | '/admin/reset-password'
+    | '/api/email/webhook'
     | '/api/jobs/tick'
     | '/api/webhooks/gelato'
     | '/api/webhooks/stripe'
@@ -1338,6 +1368,8 @@ export interface FileRouteTypes {
     | '/account/reset-password'
     | '/account/sign-in/code'
     | '/account/sign-in/password'
+    | '/shop/waitlist/confirm'
+    | '/shop/waitlist/forget'
     | '/admin/site/fairs'
     | '/admin/site/library'
     | '/admin/site/media'
@@ -1447,6 +1479,7 @@ export interface FileRouteTypes {
     | '/admin/recover-password'
     | '/admin/register'
     | '/admin/reset-password'
+    | '/api/email/webhook'
     | '/api/jobs/tick'
     | '/api/webhooks/gelato'
     | '/api/webhooks/stripe'
@@ -1471,6 +1504,8 @@ export interface FileRouteTypes {
     | '/account/reset-password'
     | '/account/sign-in/code'
     | '/account/sign-in/password'
+    | '/shop/waitlist/confirm'
+    | '/shop/waitlist/forget'
     | '/admin/site/fairs'
     | '/admin/site/library'
     | '/admin/site/media'
@@ -1582,6 +1617,7 @@ export interface FileRouteTypes {
     | '/admin/(shared)/recover-password'
     | '/admin/(shared)/register'
     | '/admin/(shared)/reset-password'
+    | '/api/email/webhook'
     | '/api/jobs/tick'
     | '/api/webhooks/gelato'
     | '/api/webhooks/stripe'
@@ -1607,6 +1643,8 @@ export interface FileRouteTypes {
     | '/(site)/_store/account/_auth/reset-password'
     | '/(site)/_store/account/sign-in/code'
     | '/(site)/_store/account/sign-in/password'
+    | '/(site)/_store/shop/waitlist/confirm'
+    | '/(site)/_store/shop/waitlist/forget'
     | '/admin/_app/(cms)/site/fairs'
     | '/admin/_app/(cms)/site/library'
     | '/admin/_app/(cms)/site/media'
@@ -1715,6 +1753,7 @@ export interface RootRouteChildren {
   AdminsharedRecoverPasswordRoute: typeof AdminsharedRecoverPasswordRoute
   AdminsharedRegisterRoute: typeof AdminsharedRegisterRoute
   AdminsharedResetPasswordRoute: typeof AdminsharedResetPasswordRoute
+  ApiEmailWebhookRoute: typeof ApiEmailWebhookRoute
   ApiJobsTickRoute: typeof ApiJobsTickRoute
   ApiWebhooksGelatoRoute: typeof ApiWebhooksGelatoRoute
   ApiWebhooksStripeRoute: typeof ApiWebhooksStripeRoute
@@ -1861,6 +1900,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/reset-password'
       fullPath: '/admin/reset-password'
       preLoaderRoute: typeof AdminsharedResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/email/webhook': {
+      id: '/api/email/webhook'
+      path: '/api/email/webhook'
+      fullPath: '/api/email/webhook'
+      preLoaderRoute: typeof ApiEmailWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/jobs/tick': {
@@ -2057,6 +2103,20 @@ declare module '@tanstack/react-router' {
       path: '/account/sign-in/password'
       fullPath: '/account/sign-in/password'
       preLoaderRoute: typeof siteStoreAccountSignInPasswordRouteImport
+      parentRoute: typeof siteStoreRouteRoute
+    }
+    '/(site)/_store/shop/waitlist/confirm': {
+      id: '/(site)/_store/shop/waitlist/confirm'
+      path: '/shop/waitlist/confirm'
+      fullPath: '/shop/waitlist/confirm'
+      preLoaderRoute: typeof siteStoreShopWaitlistConfirmRouteImport
+      parentRoute: typeof siteStoreRouteRoute
+    }
+    '/(site)/_store/shop/waitlist/forget': {
+      id: '/(site)/_store/shop/waitlist/forget'
+      path: '/shop/waitlist/forget'
+      fullPath: '/shop/waitlist/forget'
+      preLoaderRoute: typeof siteStoreShopWaitlistForgetRouteImport
       parentRoute: typeof siteStoreRouteRoute
     }
     '/admin/_app/(cms)/site/': {
@@ -2723,6 +2783,8 @@ interface siteStoreRouteRouteChildren {
   siteStoreLangProductProductIdRoute: typeof siteStoreLangProductProductIdRoute
   siteStoreAccountSignInCodeRoute: typeof siteStoreAccountSignInCodeRoute
   siteStoreAccountSignInPasswordRoute: typeof siteStoreAccountSignInPasswordRoute
+  siteStoreShopWaitlistConfirmRoute: typeof siteStoreShopWaitlistConfirmRoute
+  siteStoreShopWaitlistForgetRoute: typeof siteStoreShopWaitlistForgetRoute
   siteStoreLangCollectionIndexRoute: typeof siteStoreLangCollectionIndexRoute
   siteStoreAccountSignInIndexRoute: typeof siteStoreAccountSignInIndexRoute
 }
@@ -2742,6 +2804,8 @@ const siteStoreRouteRouteChildren: siteStoreRouteRouteChildren = {
   siteStoreLangProductProductIdRoute: siteStoreLangProductProductIdRoute,
   siteStoreAccountSignInCodeRoute: siteStoreAccountSignInCodeRoute,
   siteStoreAccountSignInPasswordRoute: siteStoreAccountSignInPasswordRoute,
+  siteStoreShopWaitlistConfirmRoute: siteStoreShopWaitlistConfirmRoute,
+  siteStoreShopWaitlistForgetRoute: siteStoreShopWaitlistForgetRoute,
   siteStoreLangCollectionIndexRoute: siteStoreLangCollectionIndexRoute,
   siteStoreAccountSignInIndexRoute: siteStoreAccountSignInIndexRoute,
 }
@@ -2953,6 +3017,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminsharedRecoverPasswordRoute: AdminsharedRecoverPasswordRoute,
   AdminsharedRegisterRoute: AdminsharedRegisterRoute,
   AdminsharedResetPasswordRoute: AdminsharedResetPasswordRoute,
+  ApiEmailWebhookRoute: ApiEmailWebhookRoute,
   ApiJobsTickRoute: ApiJobsTickRoute,
   ApiWebhooksGelatoRoute: ApiWebhooksGelatoRoute,
   ApiWebhooksStripeRoute: ApiWebhooksStripeRoute,

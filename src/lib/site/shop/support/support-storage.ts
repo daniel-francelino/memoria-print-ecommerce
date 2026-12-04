@@ -18,9 +18,13 @@ export const supportUploadDeps = (): SupportUploadDeps => ({
   },
 });
 
-export const signSupportUrl = async (path: string, seconds: number): Promise<string | null> => {
+export const signSupportUrl = async (
+  path: string,
+  seconds: number,
+  downloadName?: string,
+): Promise<string | null> => {
   const target = supportStorage();
   if (!target) return null;
-  const urls = await target.storage.signUrls([path], seconds);
+  const urls = await target.storage.signUrls([path], seconds, downloadName);
   return urls.get(path) ?? null;
 };

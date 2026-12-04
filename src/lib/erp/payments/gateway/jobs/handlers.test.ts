@@ -1,10 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
+import { supportStorage } from "@/lib/shared/jobs/support-storage.server";
 import {
   createGatewaySweepHandler,
   createPaymentExpireHandler,
   createShopPurgeHandler,
 } from "@/lib/erp/payments/gateway/jobs/handlers";
 import { createFakePaymentGateway } from "@/lib/shared/payments/fake";
+
+vi.mock("@/lib/shared/jobs/support-storage.server", () => ({ supportStorage: vi.fn(() => null) }));
 
 const gatewayOf = () => createFakePaymentGateway();
 
@@ -103,8 +106,49 @@ describe("shop purge handler", () => {
       ["customer_auth_purge", { p_limit: 1000 }],
       ["shop_waitlist_purge", { p_limit: 1000 }],
       ["newsletter_purge", { p_limit: 1000 }],
+      ["email_events_purge", { p_limit: 1000 }],
+      ["jobs_purge", { p_limit: 1000 }],
+      ["shop_analytics_purge", { p_limit: 1000 }],
       ["shop_carts_purge_expired", { p_limit: 1000 }],
     ]);
+  });
+
+  it("uses the guarded support storage factory for both support steps", async () => {
+    const remove = vi.fn(async () => ({ ok: true as const }));
+    const storage = { remove, list: vi.fn(async () => ({ objects: [], truncated: false })) };
+    vi.mocked(supportStorage).mockReturnValue({ storage, put: vi.fn() } as never);
+    const rpc = vi.fn(async (name: string) =>
+      name === "support_attachments_purge_list" ? { status: "ok", paths: ["support/a.png"] } : {},
+    );
+    await createShopPurgeHandler()(job, rpc);
+    expect(supportStorage).toHaveBeenCalledTimes(2);
+    expect(remove).toHaveBeenCalledWith(["support/a.png"]);
+    expect(storage.list).toHaveBeenCalledWith("support/");
+    vi.mocked(supportStorage).mockReturnValue(null);
+  });
+
+  it("runs every later purge when one throws, then fails the job", async () => {
+    const rpc = vi.fn(async (name: string) => {
+      if (name === "shop_waitlist_purge") throw new Error("boom");
+      return {};
+    });
+    await expect(createShopPurgeHandler()(job, rpc)).rejects.toThrow("shop_purge_failed");
+    const names = rpc.mock.calls.map(([name]) => name);
+    expect(names).toContain("newsletter_purge");
+    expect(names).toContain("jobs_purge");
+    expect(names.at(-1)).toBe("shop_carts_purge_expired");
+  });
+
+  it("does not swallow an abort", async () => {
+    const controller = new AbortController();
+    const rpc = vi.fn(async () => {
+      controller.abort();
+      throw new Error("aborted");
+    });
+    await expect(
+      createShopPurgeHandler()({ ...job, signal: controller.signal }, rpc),
+    ).rejects.toThrow("aborted");
+    expect(rpc).toHaveBeenCalledTimes(1);
   });
 
   it("repeats while full batches come back, within the time budget", async () => {

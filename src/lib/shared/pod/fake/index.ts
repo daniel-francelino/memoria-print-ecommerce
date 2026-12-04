@@ -1,15 +1,22 @@
 import type { ValueOf } from "@/lib/shared/enums";
 import { assertValidOrderInput } from "@/lib/shared/pod/gelato/mapping";
 import { PodError, PodErrorCode } from "@/lib/shared/pod/errors";
+import {
+  GELATO_CREATE_AMBIGUOUS_REASON,
+  GELATO_SEARCH_INCONCLUSIVE_REASON,
+} from "@/lib/shared/pod/gelato/unconfirmed";
 import type { PodProvider } from "@/lib/shared/pod/provider";
 import {
+  PodLookupKind,
   PodOrderStatus,
+  PodQuoteConfidence,
   type PodCreateOrderResult,
   type PodOrder,
   type PodOrderInput,
   type PodProduct,
   type PodQuote,
   type PodQuoteInput,
+  type PodReferenceLookup,
 } from "@/lib/shared/pod/types";
 
 export const FakeFailure = {
@@ -18,12 +25,17 @@ export const FakeFailure = {
   Malformed: "malformed",
   Timeout: "timeout",
   CreateLostResponse: "create_lost_response",
+  SearchFilterIgnored: "search_filter_ignored",
+  CreateConflict: "create_conflict",
+  MultipleOrders: "multiple_orders",
+  SearchRateLimited: "search_rate_limited",
 } as const;
 
 export type FakeFailure = ValueOf<typeof FakeFailure>;
 
 export type FakePodOptions = {
   failure?: FakeFailure;
+  searchFilterConfirmed?: boolean;
   now?: () => Date;
 };
 
@@ -99,15 +111,37 @@ export function createFakePodProvider(options: FakePodOptions = {}): PodProvider
       }
       failIfConfigured();
       assertValidOrderInput(input);
+      if (options.failure === FakeFailure.CreateConflict) {
+        storeOrder(input);
+        return {
+          kind: "unknown_outcome",
+          referenceId: input.referenceId,
+          reason: GELATO_CREATE_AMBIGUOUS_REASON,
+        };
+      }
       return { kind: "created", order: storeOrder(input) };
     },
     async getOrder(externalId: string): Promise<PodOrder> {
       failIfConfigured();
       return byExternalId(externalId);
     },
-    async findOrderByReference(referenceId: string): Promise<PodOrder | null> {
+    validateOrderInput(input: PodOrderInput): void {
+      assertValidOrderInput(input);
+    },
+    async findOrderByReference(referenceId: string): Promise<PodReferenceLookup> {
       failIfConfigured();
-      return orders.get(referenceId) ?? null;
+      if (options.failure === FakeFailure.SearchRateLimited) {
+        throw new PodError(PodErrorCode.RateLimited, 429);
+      }
+      if (options.failure === FakeFailure.MultipleOrders) {
+        throw new PodError(PodErrorCode.MultipleOrders, 200);
+      }
+      const found = orders.get(referenceId);
+      if (found) return { kind: PodLookupKind.Found, order: found };
+      if (options.failure === FakeFailure.SearchFilterIgnored || !options.searchFilterConfirmed) {
+        return { kind: PodLookupKind.Inconclusive, reason: GELATO_SEARCH_INCONCLUSIVE_REASON };
+      }
+      return { kind: PodLookupKind.NoneConfirmed };
     },
     async cancelOrder(externalId: string): Promise<PodOrder> {
       failIfConfigured();
@@ -154,6 +188,8 @@ export function createFakePodProvider(options: FakePodOptions = {}): PodProvider
         minDeliveryDays: shipment.minDays,
         maxDeliveryDays: shipment.maxDays,
         validUntil,
+        confidence: PodQuoteConfidence.Confirmed,
+        unconfirmedReasons: [],
         details: null,
       }));
     },

@@ -60,3 +60,10 @@ export const prefillLoad = async (
 
 export const prefillTitleOf = (address: AccountAddress): string =>
   [address.label ?? address.name, address.line1, address.city].filter((part) => part).join(" · ");
+
+export const prefillLabelOf = (address: AccountAddress): string => address.label ?? address.name;
+
+export const prefillOnlyOtherCountries = (
+  addresses: readonly AccountAddress[],
+  country: string,
+): boolean => addresses.length > 0 && prefillCandidates(addresses, country).length === 0;

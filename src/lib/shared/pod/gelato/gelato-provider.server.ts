@@ -17,6 +17,14 @@ import {
   GELATO_ORDER_ID_PLACEHOLDER,
 } from "@/lib/shared/pod/gelato/endpoints";
 import {
+  GELATO_CREATE_AMBIGUOUS_REASON,
+  GELATO_CREATE_AMBIGUOUS_STATUSES,
+  GELATO_SEARCH_EMPTY_REASON,
+  GELATO_SEARCH_INCONCLUSIVE_REASON,
+  GELATO_SEARCH_REFERENCE_FIELD,
+  GelatoUnconfirmed,
+} from "@/lib/shared/pod/gelato/unconfirmed";
+import {
   assertSupportedCurrency,
   assertValidOrderInput,
   buildOrderRequest,
@@ -32,6 +40,7 @@ import {
 } from "@/lib/shared/pod/gelato/schemas";
 import type { PodProvider } from "@/lib/shared/pod/provider";
 import {
+  PodLookupKind,
   PodOrderStatus,
   type PodCreateOrderResult,
   type PodOrder,
@@ -39,6 +48,7 @@ import {
   type PodProduct,
   type PodQuote,
   type PodQuoteInput,
+  type PodReferenceLookup,
 } from "@/lib/shared/pod/types";
 
 export type GelatoFetch = (input: string, init: RequestInit) => Promise<Response>;
@@ -56,6 +66,11 @@ const CREATE_DEFINITE_FAILURES: ReadonlySet<PodErrorCode> = new Set([
   PodErrorCode.Auth,
 ]);
 
+const isAmbiguousCreateRejection = (error: PodError) =>
+  error.code === PodErrorCode.InvalidRequest &&
+  error.status !== null &&
+  GELATO_CREATE_AMBIGUOUS_STATUSES.has(error.status);
+
 export function createGelatoPodProvider(config: GelatoConfig): PodProvider {
   const send: GelatoFetch = config.fetch ?? ((input, init) => fetch(input, init));
   const now = config.now ?? (() => new Date());
@@ -65,30 +80,32 @@ export function createGelatoPodProvider(config: GelatoConfig): PodProvider {
   async function request(url: string, init: RequestInit): Promise<unknown> {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
-    let response: Response;
+    const timedOut = (error: unknown) =>
+      controller.signal.aborted || (error instanceof Error && error.name === "AbortError");
     try {
-      response = await send(url, {
-        ...init,
-        signal: controller.signal,
-        headers: {
-          [GELATO_API_KEY_HEADER]: config.apiKey,
-          "Content-Type": "application/json",
-        },
-      });
-    } catch (error) {
-      if (controller.signal.aborted || (error instanceof Error && error.name === "AbortError")) {
-        throw new PodError(PodErrorCode.Timeout);
+      let response: Response;
+      try {
+        response = await send(url, {
+          ...init,
+          signal: controller.signal,
+          headers: {
+            [GELATO_API_KEY_HEADER]: config.apiKey,
+            "Content-Type": "application/json",
+          },
+        });
+      } catch (error) {
+        throw new PodError(timedOut(error) ? PodErrorCode.Timeout : PodErrorCode.Network);
       }
-      throw new PodError(PodErrorCode.Network);
+      if (!response.ok) throw podErrorFromStatus(response.status);
+      try {
+        const text = await response.text();
+        return text.length === 0 ? null : JSON.parse(text);
+      } catch (error) {
+        if (timedOut(error)) throw new PodError(PodErrorCode.Timeout);
+        throw new PodError(PodErrorCode.UnexpectedResponse, response.status);
+      }
     } finally {
       clearTimeout(timer);
-    }
-    if (!response.ok) throw podErrorFromStatus(response.status);
-    try {
-      const text = await response.text();
-      return text.length === 0 ? null : JSON.parse(text);
-    } catch {
-      throw new PodError(PodErrorCode.UnexpectedResponse, response.status);
     }
   }
 
@@ -121,6 +138,9 @@ export function createGelatoPodProvider(config: GelatoConfig): PodProvider {
 
   return {
     provider: "gelato",
+    validateOrderInput(input: PodOrderInput): void {
+      assertValidOrderInput(input);
+    },
     async createOrder(input: PodOrderInput): Promise<PodCreateOrderResult> {
       const currency = assertValidOrderInput(input);
       try {
@@ -130,6 +150,13 @@ export function createGelatoPodProvider(config: GelatoConfig): PodProvider {
         });
         return { kind: "created", order: parseOrder(body) };
       } catch (error) {
+        if (error instanceof PodError && isAmbiguousCreateRejection(error)) {
+          return {
+            kind: "unknown_outcome",
+            referenceId: input.referenceId,
+            reason: GELATO_CREATE_AMBIGUOUS_REASON,
+          };
+        }
         if (error instanceof PodError && !CREATE_DEFINITE_FAILURES.has(error.code)) {
           return { kind: "unknown_outcome", referenceId: input.referenceId, reason: error.code };
         }
@@ -142,17 +169,27 @@ export function createGelatoPodProvider(config: GelatoConfig): PodProvider {
       });
       return parseOrder(body);
     },
-    async findOrderByReference(referenceId: string): Promise<PodOrder | null> {
+    async findOrderByReference(referenceId: string): Promise<PodReferenceLookup> {
       const body = await idempotentRequest(`${GELATO_ORDER_BASE_URL}${GELATO_ORDER_SEARCH_PATH}`, {
         method: "POST",
-        body: JSON.stringify({ orderReferenceIds: [referenceId], limit: GELATO_SEARCH_LIMIT }),
+        body: JSON.stringify({
+          [GELATO_SEARCH_REFERENCE_FIELD]: [referenceId],
+          limit: GELATO_SEARCH_LIMIT,
+        }),
       });
       const parsed = gelatoOrderSearchSchema.safeParse(body);
       if (!parsed.success) throw new PodError(PodErrorCode.UnexpectedResponse, 200);
       const matches = parsed.data.orders.filter((order) => order.orderReferenceId === referenceId);
-      if (matches.length > 1) throw new PodError(PodErrorCode.UnexpectedResponse, 200);
+      if (matches.length > 1) throw new PodError(PodErrorCode.MultipleOrders, 200);
       const [match] = matches;
-      return match ? mapOrder(match) : null;
+      if (match) return { kind: PodLookupKind.Found, order: mapOrder(match) };
+      if (!GelatoUnconfirmed.SearchReferenceFilter) {
+        return { kind: PodLookupKind.Inconclusive, reason: GELATO_SEARCH_INCONCLUSIVE_REASON };
+      }
+      if (parsed.data.orders.length > 0) {
+        return { kind: PodLookupKind.Inconclusive, reason: GELATO_SEARCH_EMPTY_REASON };
+      }
+      return { kind: PodLookupKind.NoneConfirmed };
     },
     async cancelOrder(externalId: string): Promise<PodOrder> {
       try {
@@ -187,7 +224,7 @@ export function createGelatoPodProvider(config: GelatoConfig): PodProvider {
       });
       const parsed = gelatoQuoteResponseSchema.safeParse(body);
       if (!parsed.success) throw new PodError(PodErrorCode.UnexpectedResponse, 200);
-      return mapQuoteResponse(parsed.data, currency, startedAt);
+      return mapQuoteResponse(parsed.data, currency, startedAt, input.shipTo);
     },
   };
 }

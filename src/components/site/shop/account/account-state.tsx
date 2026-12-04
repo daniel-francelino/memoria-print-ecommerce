@@ -1,13 +1,9 @@
+import { Link } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import { CircleAlert } from "lucide-react";
 import { shopSecondaryButtonClass } from "@/components/site/shop/shop-styles";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { siteButtonClass } from "@/lib/site/button-class";
-import {
-  ACCOUNT_ORDERS_PATH,
-  ACCOUNT_SIGN_IN_PATH,
-  accountHref,
-} from "@/lib/site/shop/account/account-paths";
 import type { AccountStateKey } from "@/lib/site/shop/shop-texts";
 
 export const AccountStateKind = {
@@ -35,8 +31,7 @@ export function AccountState({
   useEffect(() => {
     headingRef.current?.focus({ preventScroll: true });
   }, [kind, compact]);
-  const href = accountHref(toOrders ? ACCOUNT_ORDERS_PATH : ACCOUNT_SIGN_IN_PATH);
-  const hrefLabel = toOrders ? texts.backToOrders : texts.backToSignIn;
+  const linkClass = showRetry ? shopSecondaryButtonClass : siteButtonClass("md");
 
   return (
     <section role={compact ? "alert" : undefined} className="flex flex-col items-start gap-4">
@@ -64,9 +59,15 @@ export function AccountState({
           {texts.retry}
         </button>
       ) : null}
-      <a href={href} className={showRetry ? shopSecondaryButtonClass : siteButtonClass("md")}>
-        {hrefLabel}
-      </a>
+      {toOrders ? (
+        <Link to="/account" className={linkClass}>
+          {texts.backToOrders}
+        </Link>
+      ) : (
+        <Link to="/account/sign-in" className={linkClass}>
+          {texts.backToSignIn}
+        </Link>
+      )}
     </section>
   );
 }

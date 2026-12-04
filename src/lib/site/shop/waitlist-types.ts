@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { ValueOf } from "@/lib/shared/enums";
+import { PRIVACY_PATH } from "@/lib/shared/legal-paths";
 
 export const FunnelEvent = {
   MarketSelected: "market_selected",
@@ -11,14 +12,16 @@ export type FunnelEvent = ValueOf<typeof FunnelEvent>;
 export const WaitlistStatus = { Joined: "joined" } as const;
 export const FunnelStatus = { Recorded: "recorded", Skipped: "skipped" } as const;
 
-export const WAITLIST_CONSENT_VERSION = "waitlist-v2";
-export const WAITLIST_POLICY_URL = "/privacidade";
-export const WAITLIST_POLICY_LABEL = "Pol�tica de privacidade";
+export const WAITLIST_CONSENT_VERSION = "waitlist-v3";
+export const WAITLIST_POLICY_URL = PRIVACY_PATH;
+export const WAITLIST_POLICY_LABEL = "Política de privacidade";
 export const WAITLIST_CONSENT_TEXTS: Record<string, string> = {
   "waitlist-v1":
     "Aceito guardar meu e-mail para ser avisada quando a loja chegar ao meu pa�s. Uso o e-mail s� para esse aviso e posso pedir a remo��o quando quiser.",
   "waitlist-v2":
     "Aceito que a Memoria Print guarde meu e-mail s� para me avisar quando a loja chegar ao meu pa�s. Guardamos o e-mail at� o aviso ou at� eu pedir a remo��o, o que vier primeiro, e posso pedir a remo��o a qualquer momento pelo link do e-mail de confirma��o.",
+  "waitlist-v3":
+    "Aceito que a Memoria Print guarde meu e-mail só para me avisar quando a loja chegar ao meu país. Guardamos o e-mail até o aviso ou até eu pedir a remoção, o que vier primeiro, e posso pedir a remoção a qualquer momento pelo link do e-mail de confirmação.",
 };
 export const WAITLIST_CONSENT_TEXT = WAITLIST_CONSENT_TEXTS[WAITLIST_CONSENT_VERSION] ?? "";
 
@@ -58,11 +61,11 @@ export const WAITLIST_JOINED_MESSAGE =
   "Anotado. Quando a loja chegar ao seu país, avisamos por e-mail.";
 export const WAITLIST_INVALID_MESSAGE =
   "Não foi possível registrar. Confira o e-mail e o aviso e tente de novo.";
-export const WAITLIST_CONFIRMED_MESSAGE = "Pronto, seu e-mail est� confirmado.";
+export const WAITLIST_CONFIRMED_MESSAGE = "Pronto, seu e-mail está confirmado.";
 export const WAITLIST_FORGOTTEN_MESSAGE = "Pronto, removemos seu e-mail da lista de espera.";
 export const WAITLIST_TOKEN_INVALID_MESSAGE =
-  "Este link n�o vale mais. Entre na lista de novo para receber outro.";
-export const CONSENT_GIVEN_MESSAGE = "Prefer�ncia salva.";
+  "Este link não vale mais. Entre na lista de novo para receber outro.";
+export const CONSENT_GIVEN_MESSAGE = "Preferência salva.";
 export const WAITLIST_TOO_MANY_MESSAGE = "Muitas tentativas. Aguarde um instante e tente de novo.";
 
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;

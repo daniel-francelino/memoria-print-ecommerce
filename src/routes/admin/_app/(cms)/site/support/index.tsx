@@ -73,7 +73,15 @@ const columns: DataTableColumn<SupportAdminRow>[] = [
     id: "subject",
     label: SupportText.ColSubject,
     className: "max-w-xs",
-    cell: (item) => <span className="line-clamp-2 break-words">{item.subject}</span>,
+    cell: (item) => (
+      <Link
+        to="/admin/site/support/$number"
+        params={{ number: String(item.number) }}
+        className="line-clamp-2 break-words text-azul underline-offset-4 hover:underline"
+      >
+        {item.subject}
+      </Link>
+    ),
   },
   {
     id: "status",
@@ -110,6 +118,11 @@ function SupportInboxPage() {
     if (debounced !== (search.q ?? "")) patch({ q: debounced || undefined });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debounced]);
+
+  useEffect(() => {
+    if ((search.q ?? "") !== debounced) setText(search.q ?? "");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search.q]);
 
   const { data, isLoading, isFetching, refetch } = useQuery({
     queryKey: [

@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
 import { CustomOrdersSection } from "@/components/site/shop/account/custom-orders-section";
+import { useCustomOrders } from "@/components/site/shop/account/use-custom-orders";
 import { OrderRow } from "@/components/site/shop/account/order-row";
 import { useSessionExpiry } from "@/components/site/shop/account/use-session-expiry";
 import { ShopError, ShopLoading, ShopLoadingVariant } from "@/components/site/shop/shop-states";
@@ -15,10 +16,29 @@ import { siteButtonClass } from "@/lib/site/button-class";
 const PAGE_SIZE = 10;
 const LOAD_FAILED = "account_orders_load_failed";
 
+function OrdersEmpty({ custom }: { custom: ReturnType<typeof useCustomOrders> }) {
+  const texts = useShopTexts().account.orders;
+  const language = useShopLanguage();
+  const customHasItems = custom.isSuccess && custom.data.length > 0;
+  if (custom.isPending || customHasItems) {
+    return <CustomOrdersSection ordersEmpty query={custom} />;
+  }
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <h2 className="font-display text-xl text-tinta">{texts.empty}</h2>
+      <p className="text-sm text-tinta-suave">{texts.emptyHint}</p>
+      <Link to="/$lang/collection" params={{ lang: language }} className={siteButtonClass("md")}>
+        {texts.emptyCta}
+      </Link>
+      <SupportLink />
+      <CustomOrdersSection ordersEmpty query={custom} />
+    </div>
+  );
+}
+
 export function OrdersList() {
   const shopTexts = useShopTexts();
   const texts = shopTexts.account.orders;
-  const language = useShopLanguage();
   const query = useInfiniteQuery({
     queryKey: [QueryKey.AccountOrders],
     initialPageParam: null as string | null,
@@ -32,6 +52,7 @@ export function OrdersList() {
     gcTime: 0,
     refetchOnWindowFocus: false,
   });
+  const custom = useCustomOrders();
   useSessionExpiry(query.isError);
 
   if (query.isPending) return <ShopLoading variant={ShopLoadingVariant.Orders} />;
@@ -39,22 +60,10 @@ export function OrdersList() {
     return <ShopError message={texts.loadError} onRetry={() => void query.refetch()} />;
   }
   const items = query.data?.pages.flatMap((page) => page.items) ?? [];
-  if (items.length === 0) {
-    return (
-      <div className="flex flex-col items-start gap-3">
-        <h2 className="font-display text-xl text-tinta">{texts.empty}</h2>
-        <p className="text-sm text-tinta-suave">{texts.emptyHint}</p>
-        <Link to="/$lang/collection" params={{ lang: language }} className={siteButtonClass("md")}>
-          {texts.emptyCta}
-        </Link>
-        <SupportLink />
-        <CustomOrdersSection ordersEmpty />
-      </div>
-    );
-  }
+  if (items.length === 0) return <OrdersEmpty custom={custom} />;
   return (
     <div className="flex flex-col gap-4">
-      <CustomOrdersSection ordersEmpty={false} />
+      <CustomOrdersSection ordersEmpty={false} query={custom} />
       <ul aria-label={texts.listLabel} className="flex flex-col">
         {items.map((order) => (
           <OrderRow key={order.number} order={order} />

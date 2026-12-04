@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   JobDeferred,
   JobFailure,
+  JobPermanentFailure,
   runJobs,
   type JobHandler,
   type JobRpc,
@@ -122,6 +123,18 @@ describe("runJobs", () => {
     });
     expect(summary).toMatchObject({ retried: 1, dead: 0 });
     expect(JSON.stringify(errors.mock.calls)).not.toContain("do-not-log");
+  });
+
+  it("fails a permanent handler failure as non-retryable", async () => {
+    const { rpc, calls } = scripted({ claims: [[row("a", "boom", 1)]], failState: "dead" });
+    const summary = await run(rpc, {
+      boom: async () => {
+        throw new JobPermanentFailure();
+      },
+    });
+    const fail = calls.find((call) => call.name === "jobs_fail");
+    expect(fail?.args).toMatchObject({ p_error: JobFailure.Handler, p_retryable: false });
+    expect(summary.dead).toBe(1);
   });
 
   it("counts a dead outcome reported by SQL", async () => {

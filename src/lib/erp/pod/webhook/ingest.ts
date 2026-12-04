@@ -18,6 +18,7 @@ export type PodWebhookIngestDeps = {
   verifier: PodWebhookVerifier;
   expectedLivemode: boolean;
   rpc: PodWebhookRpc;
+  confirm?: (eventId: string) => Promise<unknown>;
 };
 
 const LOG_TAG = "pod_webhook";
@@ -80,6 +81,7 @@ async function store(deps: PodWebhookIngestDeps, event: NormalizedPodEvent) {
 
 async function settledState(deps: PodWebhookIngestDeps, eventId: string): Promise<string | null> {
   try {
+    await deps.confirm?.(eventId);
     const outcome = await deps.rpc(ServiceRpc.PodEventProcess, {
       p_event: eventId,
       p_expected_livemode: deps.expectedLivemode,

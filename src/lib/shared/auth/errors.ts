@@ -482,6 +482,8 @@ const messages: Record<string, string> = {
   pod_create_called: "O pedido foi enviado ao fornecedor e aguarda a confirmação.",
   pod_send_actor_invalid: "Quem envia o pedido precisa de permissão para enviar à produção.",
   pod_send_reason_required: "Informe o motivo do envio manual (de 3 a 300 caracteres).",
+  pod_input_invalid:
+    "Os dados do pedido de produção não passaram na validação antes do envio. Corrija o pedido e tente de novo.",
   pod_recipient_invalid: "O pedido não tem um e-mail de contato para enviar à produção.",
   pod_shipment_method_missing:
     "Não há método de envio cotado para este destino. Atualize as cotações do fornecedor.",
@@ -589,6 +591,8 @@ const messages: Record<string, string> = {
   request_linked:
     "Este pedido já virou uma encomenda: o estado dele não pode mais ser alterado aqui.",
   order_already_linked: "Esta encomenda já está vinculada a outro pedido.",
+  analytics_invalid: "O período ou o evento de estatística não é válido.",
+  analytics_purge_invalid: "O limite da limpeza de estatísticas da loja não é válido.",
   ops_panel_invalid: "O período do painel é inválido. Escolha entre 1 e 365 dias.",
   cap_reached: SHOP_CAP_REACHED_MESSAGE,
   cart_not_found: "Carrinho não encontrado.",
@@ -601,6 +605,10 @@ const messages: Record<string, string> = {
   newsletter_invalid: "Os dados da newsletter não são válidos.",
   newsletter_consent_required: "É preciso aceitar o aviso para se inscrever na newsletter.",
   newsletter_purge_invalid: "O limite da limpeza da newsletter não é válido.",
+  email_event_invalid: "O evento de e-mail não é válido.",
+  email_suppression_invalid: "Os dados da supressão de e-mail não são válidos.",
+  email_events_purge_invalid: "O limite da limpeza de eventos de e-mail não é válido.",
+  jobs_purge_invalid: "O limite da limpeza de tarefas não é válido.",
   support_invalid: "Os dados do pedido de suporte não são válidos.",
   support_not_found: "Pedido de suporte não encontrado.",
   support_closed: "Este pedido de suporte está fechado. Reabra-o para responder.",

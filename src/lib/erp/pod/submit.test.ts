@@ -66,7 +66,9 @@ type Find = PodProvider["findOrderByReference"];
 
 const providerOf = (overrides: { createOrder?: Create; findOrderByReference?: Find } = {}) => ({
   createOrder: vi.fn<Create>(overrides.createOrder ?? (async () => ({ kind: "created", order }))),
-  findOrderByReference: vi.fn<Find>(overrides.findOrderByReference ?? (async () => null)),
+  findOrderByReference: vi.fn<Find>(
+    overrides.findOrderByReference ?? (async () => ({ kind: "none_confirmed" })),
+  ),
 });
 
 const run = async (options: {
@@ -144,7 +146,7 @@ describe("pod.submit handler", () => {
 
   it("looks the order up by reference after an unknown outcome and never creates twice", async () => {
     const provider = providerOf({
-      findOrderByReference: async () => order,
+      findOrderByReference: async () => ({ kind: "found", order }),
     });
     const { error } = await run({ claim: claimed("resume", true), provider });
     expect(error).toBeNull();

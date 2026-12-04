@@ -22,6 +22,7 @@ export function SupportNotesPanel({
 }) {
   const { busy, run } = useSupportAction();
   const [body, setBody] = useState("");
+  const [saved, setSaved] = useState(false);
   const ready = body.trim().length > 0;
 
   async function submit() {
@@ -30,7 +31,10 @@ export function SupportNotesPanel({
       () => addSupportNote({ data: { number, body } }),
       SupportText.NotesSaved,
     );
-    if (done) setBody("");
+    if (done) {
+      setSaved(true);
+      setBody("");
+    }
   }
 
   return (
@@ -85,14 +89,26 @@ export function SupportNotesPanel({
             id="support-note"
             label={SupportText.NotesLabel}
             value={body}
-            onValueChange={setBody}
+            onValueChange={(value) => {
+              setSaved(false);
+              setBody(value);
+            }}
             maxLength={SUPPORT_NOTE_MAX}
             rows={NOTE_ROWS}
             readOnly={busy}
           />
-          <Button type="submit" variant="outline" loading={busy} disabled={!ready}>
+          <Button
+            type="submit"
+            variant="outline"
+            loading={busy}
+            disabled={!ready}
+            aria-describedby="support-note-status"
+          >
             {SupportText.NotesAdd}
           </Button>
+          <p id="support-note-status" role="status" className="text-sm text-muted-foreground">
+            {saved ? SupportText.NotesSaved : ready ? "" : SupportText.NotesEmptyReason}
+          </p>
         </form>
       ) : null}
     </section>

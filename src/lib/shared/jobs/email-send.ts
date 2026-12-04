@@ -3,6 +3,7 @@ import {
   renderEmail,
   NEWSLETTER_CONFIRM_PATH,
   NEWSLETTER_UNSUBSCRIBE_PATH,
+  ORDER_PAGE_PATH,
   SUPPORT_TICKET_PATH,
   WAITLIST_CONFIRM_PATH,
   WAITLIST_FORGET_PATH,
@@ -15,14 +16,26 @@ import {
 import {
   EMAIL_JOB_KIND,
   EMAIL_MAX_ATTEMPTS,
+  EmailKind,
   EmailNotConfiguredError,
+  EmailPermanentError,
+  EmailProviderConfigError,
   EmailAccountCodePurpose,
   EmailSecurityEvent,
   EmailTemplate,
   type EmailSender,
 } from "@/lib/shared/email/types";
 import {
+  EMAIL_RECIPIENT_SECRET_ENV,
+  EMAIL_RECIPIENT_SECRET_MISSING,
+  EMAIL_SUPPRESSED_LOG_TAG,
+  checkSuppression,
+  emailRecipientSecretOf,
+} from "@/lib/shared/jobs/email-suppression";
+import { logError } from "@/lib/shared/logger";
+import {
   JobDeferred,
+  JobPermanentFailure,
   type JobContext,
   type JobHandler,
   type JobRpc,
@@ -33,6 +46,9 @@ export const SITE_URL_ENV = "SITE_URL";
 export const SITE_URL_MISSING = "site_url_missing";
 export const UNSUBSCRIBE_SECRET_ENV = "IP_HASH_SECRET";
 export const UNSUBSCRIBE_SECRET_MISSING = "unsubscribe_secret_missing";
+export const EMAIL_PROVIDER_CONFIG_LOG_TAG = "email_provider_config";
+export const EMAIL_SCRUB_FAILED_LOG_TAG = "email_scrub_failed";
+export const EMAIL_SCRUB_FAILED = "email_scrub_failed";
 
 const recipient = {
   to: z.string().max(254).email(),
@@ -107,6 +123,11 @@ export const emailPayloadSchema = z.discriminatedUnion("template", [
     ...recipient,
     orderNumber,
   }),
+  z.object({
+    template: z.literal(EmailTemplate.OrderCancelled),
+    ...recipient,
+    orderNumber,
+  }),
 ]);
 export type EmailPayload = z.infer<typeof emailPayloadSchema>;
 
@@ -114,6 +135,7 @@ export type EmailHandlerDeps = {
   sender: EmailSender;
   readEnv: (name: string) => string | undefined;
   now?: () => number;
+  kindOf?: (template: EmailTemplate) => EmailKind;
 };
 
 const siteUrlOf = (readEnv: EmailHandlerDeps["readEnv"]) => {
@@ -170,6 +192,12 @@ const inputOf = async (
         ticketNumber: payload.ticketNumber,
         ticketUrl: `${siteUrlOf(readEnv)}${SUPPORT_TICKET_PATH}/${payload.ticketNumber}`,
       };
+    case EmailTemplate.OrderCancelled:
+      return {
+        template: payload.template,
+        orderNumber: payload.orderNumber,
+        orderUrl: `${siteUrlOf(readEnv)}${ORDER_PAGE_PATH}/${encodeURIComponent(payload.orderNumber)}`,
+      };
     case EmailTemplate.AccountSecurityNotice:
     case EmailTemplate.ShippingNotice:
     case EmailTemplate.DeliveryNotice:
@@ -179,8 +207,30 @@ const inputOf = async (
 
 const DEFER_SECONDS = 3600;
 
+const defaultKindOf = (): EmailKind => EmailKind.Transactional;
+
+const recipientSecretOf = (readEnv: EmailHandlerDeps["readEnv"]) => {
+  const secret = emailRecipientSecretOf(readEnv(EMAIL_RECIPIENT_SECRET_ENV), import.meta.env.PROD);
+  if (!secret) throw new Error(EMAIL_RECIPIENT_SECRET_MISSING);
+  return secret;
+};
+
 const scrub = (rpc: JobRpc, job: JobContext) =>
   rpc(ServiceRpc.JobsScrubPayload, { p_id: job.id, p_token: job.claimToken });
+
+const scrubSurfacingFailure = async (
+  rpc: JobRpc,
+  job: JobContext,
+  template: string | undefined,
+) => {
+  try {
+    await scrub(rpc, job);
+    return true;
+  } catch {
+    logError(EMAIL_SCRUB_FAILED_LOG_TAG, EMAIL_SCRUB_FAILED, template);
+    return false;
+  }
+};
 
 const hasPayload = (job: JobContext) => Object.keys(job.payload ?? {}).length > 0;
 
@@ -221,26 +271,69 @@ const isSendable = async (payload: EmailPayload, rpc: JobRpc, now: number) => {
   return (await rpc(liveRpc, { p_id: payload.codeId })) === true;
 };
 
-export const createEmailSendHandler =
-  ({ sender, readEnv, now = Date.now }: EmailHandlerDeps): JobHandler =>
-  async (job, rpc) => {
+type FailContext = {
+  rpc: JobRpc;
+  job: JobContext;
+  payload: EmailPayload | undefined;
+  now: number;
+};
+
+const failPermanent = async ({ rpc, job, payload }: FailContext) => {
+  const scrubbed = await scrubSurfacingFailure(rpc, job, payload?.template);
+  throw scrubbed ? new JobPermanentFailure() : new Error(EMAIL_SCRUB_FAILED);
+};
+
+const failHandler = async (error: unknown, context: FailContext): Promise<void> => {
+  const { rpc, job, payload, now } = context;
+  if (error instanceof EmailProviderConfigError) {
+    logError(EMAIL_PROVIDER_CONFIG_LOG_TAG, error.reason, payload?.template);
+  }
+  if (error instanceof EmailNotConfiguredError) return deferOrScrub(rpc, job, payload, now);
+  if (error instanceof EmailPermanentError) return failPermanent(context);
+  if (job.attempts >= (job.maxAttempts ?? EMAIL_MAX_ATTEMPTS)) {
+    await scrubSurfacingFailure(rpc, job, payload?.template);
+  }
+  throw error;
+};
+
+export const createEmailSendHandler = ({
+  sender,
+  readEnv,
+  now = Date.now,
+  kindOf = defaultKindOf,
+}: EmailHandlerDeps): JobHandler => {
+  const deliver = async (payload: EmailPayload, job: JobContext, rpc: JobRpc) => {
+    const rendered = renderEmail(payload.locale, await inputOf(payload, readEnv));
+    const kind = kindOf(payload.template);
+    const decision = await checkSuppression(rpc, recipientSecretOf(readEnv), payload.to, kind);
+    if (decision.suppressed) {
+      logError(EMAIL_SUPPRESSED_LOG_TAG, decision.reason, payload.template);
+      return;
+    }
+    await sender.send(
+      {
+        to: payload.to,
+        idempotencyKey: job.id,
+        kind,
+        tags: { template: payload.template },
+        ...rendered,
+      },
+      job.signal,
+    );
+  };
+  return async (job, rpc) => {
     job.signal.throwIfAborted();
     if (!hasPayload(job)) return;
     let payload: EmailPayload | undefined;
     try {
       payload = emailPayloadSchema.parse(job.payload);
-      if (await isSendable(payload, rpc, now())) {
-        const rendered = renderEmail(payload.locale, await inputOf(payload, readEnv));
-        await sender.send({ to: payload.to, idempotencyKey: job.id, ...rendered }, job.signal);
-      }
+      if (await isSendable(payload, rpc, now())) await deliver(payload, job, rpc);
       await scrub(rpc, job);
     } catch (error) {
-      if (error instanceof EmailNotConfiguredError) return deferOrScrub(rpc, job, payload, now());
-      const last = job.attempts >= (job.maxAttempts ?? EMAIL_MAX_ATTEMPTS);
-      if (last) await scrub(rpc, job).catch(() => undefined);
-      throw error;
+      return failHandler(error, { rpc, job, payload, now: now() });
     }
   };
+};
 
 export const createEmailHandlers = (deps: EmailHandlerDeps) => ({
   [EMAIL_JOB_KIND]: createEmailSendHandler(deps),

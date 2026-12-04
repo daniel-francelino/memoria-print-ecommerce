@@ -13,7 +13,8 @@ import {
   type AccountReorderOutcome,
 } from "@/lib/site/shop/account/account-reorder-types";
 import { getShopMarkets } from "@/lib/site/shop/catalog.functions";
-import { createCartLineAdder, getCart } from "@/lib/site/shop/cart.functions";
+import { createCartLineAdder } from "@/lib/site/shop/cart-core.server";
+import { getCart } from "@/lib/site/shop/cart.functions";
 import { byteaOf, clientIp, isSameOrigin, sha256Hex } from "@/lib/site/shop/cart-cookie";
 import { hashIp } from "@/lib/site/shop/ip-hash";
 import { defaultOpenMarket } from "@/lib/site/shop/open-market";

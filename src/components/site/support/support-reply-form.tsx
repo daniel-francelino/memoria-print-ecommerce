@@ -41,6 +41,7 @@ export function SupportReplyForm({ number, version }: { number: number; version:
   const [body, setBody] = useState("");
   const [needsInfo, setNeedsInfo] = useState(false);
   const [images, setImages] = useState<File[]>([]);
+  const [sent, setSent] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const ready = body.trim().length > 0;
 
@@ -70,6 +71,7 @@ export function SupportReplyForm({ number, version }: { number: number; version:
       },
     );
     if (done) {
+      setSent(true);
       setBody("");
       setNeedsInfo(false);
       setImages([]);
@@ -90,7 +92,10 @@ export function SupportReplyForm({ number, version }: { number: number; version:
           id="support-reply"
           label={SupportText.ReplyLabel}
           value={body}
-          onValueChange={setBody}
+          onValueChange={(value) => {
+            setSent(false);
+            setBody(value);
+          }}
           maxLength={SUPPORT_BODY_MAX}
           rows={REPLY_ROWS}
           readOnly={busy}
@@ -153,9 +158,17 @@ export function SupportReplyForm({ number, version }: { number: number; version:
           ) : null}
         </div>
 
-        <Button type="submit" loading={busy} disabled={!ready}>
+        <Button
+          type="submit"
+          loading={busy}
+          disabled={!ready}
+          aria-describedby="support-reply-status"
+        >
           {SupportText.ReplySend}
         </Button>
+        <p id="support-reply-status" role="status" className="text-sm text-muted-foreground">
+          {sent ? SupportText.ReplySent : ready ? "" : SupportText.ReplyEmptyReason}
+        </p>
       </form>
     </SectionCard>
   );

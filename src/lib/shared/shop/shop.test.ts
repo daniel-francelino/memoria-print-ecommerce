@@ -87,6 +87,23 @@ describe("shop schemas", () => {
     ).toBe(true);
   });
 
+  it("accepts the two customer switches as strict booleans", () => {
+    for (const key of ["customer_cancellation_enabled", "customer_invoices_enabled"]) {
+      expect(shopSettingsInput.safeParse({ patch: { [key]: true }, version: 1 }).success).toBe(
+        true,
+      );
+      expect(shopSettingsInput.safeParse({ patch: { [key]: false }, version: 1 }).success).toBe(
+        true,
+      );
+      expect(shopSettingsInput.safeParse({ patch: { [key]: "true" }, version: 1 }).success).toBe(
+        false,
+      );
+      expect(shopSettingsInput.safeParse({ patch: { [key]: null }, version: 1 }).success).toBe(
+        false,
+      );
+    }
+  });
+
   it("accepts only a lowercase sha-256 hex hash and a known kind", () => {
     const ok = {
       kind: "terms",

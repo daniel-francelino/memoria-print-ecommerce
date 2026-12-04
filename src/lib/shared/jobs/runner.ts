@@ -29,6 +29,13 @@ export class JobDeferred extends Error {
   }
 }
 
+export class JobPermanentFailure extends Error {
+  constructor() {
+    super("job_permanent_failure");
+    this.name = "JobPermanentFailure";
+  }
+}
+
 export type JobHandler = (job: JobContext, rpc: JobRpc) => Promise<void>;
 
 export type JobHandlers = Readonly<Record<string, JobHandler>>;
@@ -194,7 +201,7 @@ async function execute(
     if (error instanceof JobDeferred) return defer(deps, job, error.seconds);
     const failure = failureOf(error);
     logError(LOG_TAG, failure, job.kind);
-    return settle(deps, job, failure, true);
+    return settle(deps, job, failure, !(error instanceof JobPermanentFailure));
   }
   return settle(deps, job, null, true);
 }

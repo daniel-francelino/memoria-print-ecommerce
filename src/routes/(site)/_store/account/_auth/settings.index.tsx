@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { AccountSignOutButton } from "@/components/site/shop/account/account-sign-out";
 import { AccountShell, AccountShellWidth } from "@/components/site/shop/account/account-shell";
 import { SettingsLanguageForm } from "@/components/site/shop/account/settings-language-form";
 import { SettingsNewsletter } from "@/components/site/shop/account/settings-newsletter";
@@ -46,6 +47,7 @@ function SettingsPage() {
       <SettingsLanguageForm locale={session.locale} version={session.version} />
       <SettingsNewsletter />
       <SettingsMoreLinks email={session.email} />
+      <AccountSignOutButton />
     </AccountShell>
   );
 }

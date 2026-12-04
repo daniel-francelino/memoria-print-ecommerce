@@ -29,7 +29,7 @@ const reasonText = (texts: ReorderTexts, status: ReorderLineStatus): string => {
   return texts.lineFailed;
 };
 
-export function ReorderButton({ number, showNote = true }: { number: string; showNote?: boolean }) {
+export function ReorderButton({ number }: { number: string }) {
   const texts = useShopTexts().reorder;
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
@@ -65,13 +65,13 @@ export function ReorderButton({ number, showNote = true }: { number: string; sho
       <button
         type="button"
         disabled={busy}
-        aria-label={texts.buttonFor(number)}
+        aria-label={busy ? texts.adding : texts.buttonFor(number)}
         onClick={() => void run()}
         className={shopSecondaryButtonClass}
       >
         {busy ? texts.adding : texts.button}
       </button>
-      {showNote ? <p className="text-xs text-tinta-suave">{texts.priceNote}</p> : null}
+      <p className="text-xs text-tinta-suave">{texts.priceNote}</p>
       {outcome && !outcome.ok ? (
         <AccountMessage
           message={failureText(texts, outcome.kind)}

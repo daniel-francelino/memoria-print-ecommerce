@@ -21,6 +21,11 @@ describe("fake pod provider", () => {
     expect(Number.isInteger(quotes[1]?.priceCents)).toBe(true);
   });
 
+  it("quotes as confirmed with no unconfirmed reasons", async () => {
+    const [first] = await createFakePodProvider().quote(input);
+    expect(first).toMatchObject({ confidence: "confirmed", unconfirmedReasons: [] });
+  });
+
   it("is deterministic", async () => {
     const provider = createFakePodProvider();
     expect(await provider.quote(input)).toEqual(await provider.quote(input));
@@ -90,14 +95,25 @@ describe("fake pod provider orders", () => {
       first.kind === "created" ? first.order.externalId : "",
     );
     expect(canceled.status).toBe("canceled");
-    expect((await provider.findOrderByReference("MP-1-R2"))?.status).toBe("canceled");
-    expect(await provider.findOrderByReference("other")).toBeNull();
+    expect(await provider.findOrderByReference("MP-1-R2")).toMatchObject({
+      kind: "found",
+      order: { status: "canceled" },
+    });
+    expect(await provider.findOrderByReference("other")).toMatchObject({ kind: "inconclusive" });
   });
 
   it("resolves a lost create response through search by reference", async () => {
     const provider = createFakePodProvider({ failure: "create_lost_response" });
     const result = await provider.createOrder(orderInput);
     expect(result.kind).toBe("unknown_outcome");
-    expect((await provider.findOrderByReference("MP-1-R2"))?.referenceId).toBe("MP-1-R2");
+    expect(await provider.findOrderByReference("MP-1-R2")).toMatchObject({
+      kind: "found",
+      order: { referenceId: "MP-1-R2" },
+    });
+  });
+
+  it("reports an inconclusive search instead of none when the filter is ignored", async () => {
+    const provider = createFakePodProvider({ failure: "search_filter_ignored" });
+    expect(await provider.findOrderByReference("MP-9")).toMatchObject({ kind: "inconclusive" });
   });
 });

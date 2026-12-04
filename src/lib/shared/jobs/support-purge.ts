@@ -1,3 +1,4 @@
+import { logError } from "@/lib/shared/logger";
 import { ServiceRpc } from "@/lib/shared/supabase/service.server";
 import type { ServerStorage } from "@/lib/shared/storage/types";
 import type { JobRpc } from "@/lib/shared/jobs/runner";
@@ -5,7 +6,10 @@ import type { JobRpc } from "@/lib/shared/jobs/runner";
 export const SUPPORT_PURGE_BATCH = 100;
 export const SUPPORT_PURGE_MAX_BATCHES = 20;
 
-const pathsOf = (answer: unknown): string[] => {
+const LOG_TAG = "support-purge";
+export const SUPPORT_PURGE_UNAVAILABLE_REASON = "storage_unavailable";
+
+export const pathsOf = (answer: unknown): string[] => {
   const raw = (answer as { status?: unknown; paths?: unknown } | null) ?? {};
   if (raw.status !== "ok" || !Array.isArray(raw.paths)) return [];
   return raw.paths.filter((path): path is string => typeof path === "string");
@@ -16,7 +20,10 @@ export const purgeSupportAttachments = async (
   storage: ServerStorage | null,
   signal: AbortSignal,
 ): Promise<number> => {
-  if (!storage) return 0;
+  if (!storage) {
+    logError(LOG_TAG, SUPPORT_PURGE_UNAVAILABLE_REASON);
+    return 0;
+  }
   let total = 0;
   const skipped = new Set<string>();
   for (let batch = 0; batch < SUPPORT_PURGE_MAX_BATCHES; batch += 1) {

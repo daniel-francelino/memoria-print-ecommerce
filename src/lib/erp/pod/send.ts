@@ -2,10 +2,12 @@ import { logError } from "@/lib/shared/logger";
 import { PodErrorCode, isPodError } from "@/lib/shared/pod/errors";
 import type { PodProvider } from "@/lib/shared/pod/provider";
 import {
+  PodLookupKind,
   PodOrderStatus,
   type PodOrder,
   type PodOrderInput,
   type PodRecipient,
+  type PodReferenceLookup,
 } from "@/lib/shared/pod/types";
 import {
   ServiceRpc,
@@ -42,6 +44,14 @@ export type PodSendRequest = { orderId: string; manual: boolean; reason: string 
 
 const LOG_TAG = "pod_send";
 
+export async function flagSplitOrders(rpc: PodSendRpc, podOrderId: string): Promise<void> {
+  try {
+    await rpc(ServiceRpc.PodSendSplitFlag, { p_pod_order: podOrderId });
+  } catch (error) {
+    logError(LOG_TAG, "split_flag_failed", error instanceof Error ? error.name : "rpc");
+  }
+}
+
 const recordedState = (status: PodOrderStatus): PodSendRecordState | null => {
   if (status === PodOrderStatus.Passed) return PodSendRecordState.Accepted;
   if (status === PodOrderStatus.Printed) return PodSendRecordState.Printed;
@@ -51,6 +61,12 @@ const recordedState = (status: PodOrderStatus): PodSendRecordState | null => {
   if (status === PodOrderStatus.Failed || status === PodOrderStatus.Canceled) return null;
   return PodSendRecordState.Submitted;
 };
+
+const UNVERIFIED_STATUSES: ReadonlySet<PodOrderStatus> = new Set([
+  PodOrderStatus.Unknown,
+  PodOrderStatus.Draft,
+  PodOrderStatus.Uploading,
+]);
 
 const terminalFailureKey = (status: PodOrderStatus) =>
   status === PodOrderStatus.Canceled
@@ -125,6 +141,13 @@ export class PodSendRun {
   private async create(provider: PodProvider): Promise<PodSendOutcome> {
     const input = await this.buildInput();
     if (!input) return this.retry(PodSendFailureKey.FileUnavailable);
+    try {
+      provider.validateOrderInput?.(input);
+    } catch (error) {
+      if (!isPodError(error)) throw error;
+      logError(LOG_TAG, "input_invalid", error.code);
+      return this.retry(PodSendFailureKey.InputInvalid);
+    }
     const calling = await this.record({ p_outcome: PodSendRecordOutcome.Calling });
     if (!calling) return this.unconfirmed();
 
@@ -173,15 +196,18 @@ export class PodSendRun {
   }
 
   private async resolve(provider: PodProvider, final: boolean): Promise<PodSendOutcome> {
-    let found: PodOrder | null;
+    let lookup: PodReferenceLookup;
     try {
-      found = await provider.findOrderByReference(this.claim.reference_id);
+      lookup = await provider.findOrderByReference(this.claim.reference_id);
     } catch (error) {
       logError(LOG_TAG, "find_failed", isPodError(error) ? error.code : "unexpected");
+      if (isPodError(error) && error.code === PodErrorCode.MultipleOrders) {
+        await flagSplitOrders(this.deps.rpc, this.claim.pod_order_id);
+      }
       return this.unconfirmed();
     }
-    if (found) return this.submitted(found);
-    if (!final) return this.unconfirmed();
+    if (lookup.kind === PodLookupKind.Found) return this.submitted(lookup.order);
+    if (lookup.kind !== PodLookupKind.NoneConfirmed || !final) return this.unconfirmed();
     const missed = await this.record({ p_outcome: PodSendRecordOutcome.Miss });
     if (missed?.status === "failed") {
       return {
@@ -195,6 +221,9 @@ export class PodSendRun {
 
   private async submitted(order: PodOrder): Promise<PodSendOutcome> {
     const state = recordedState(order.status);
+    if (UNVERIFIED_STATUSES.has(order.status)) {
+      logError(LOG_TAG, "found_status_unverified", order.status);
+    }
     if (!state) return this.fail(terminalFailureKey(order.status));
     const recorded = await this.record({
       p_outcome: PodSendRecordOutcome.Submitted,

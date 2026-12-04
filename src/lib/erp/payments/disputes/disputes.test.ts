@@ -53,7 +53,6 @@ describe("dispute decision input", () => {
     expect(disputeNoteRequired(DisputeEvidenceAction.Rejected)).toBe(true);
     expect(disputeNoteRequired(DisputeEvidenceAction.Submitted)).toBe(true);
     expect(disputeNoteRequired(DisputeEvidenceAction.Approved)).toBe(false);
-    expect(disputeNoteRequired(DisputeEvidenceAction.Exported)).toBe(false);
   });
 
   it("validates action and note length", () => {

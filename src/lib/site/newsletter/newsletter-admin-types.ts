@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { pageField, pageSizeField } from "@/lib/shared/pagination";
+import { NewsletterSource } from "./newsletter-types";
 
 export const NEWSLETTER_ADMIN_STATUSES = ["pending", "active", "unsubscribed"] as const;
 export const NEWSLETTER_ADMIN_LOCALES = ["pt-PT", "en", "es"] as const;
@@ -20,6 +21,13 @@ export const newsletterLocaleLabels: Record<NewsletterAdminLocale, string> = {
   en: "Inglês",
   es: "Espanhol",
 };
+
+const newsletterSourceLabels: Record<string, string> = {
+  [NewsletterSource.Home]: "Página inicial",
+  [NewsletterSource.Account]: "Conta",
+};
+
+export const newsletterSourceLabel = (source: string) => newsletterSourceLabels[source] ?? source;
 
 export const newsletterAdminFiltersSchema = z
   .object({

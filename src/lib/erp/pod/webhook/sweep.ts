@@ -7,6 +7,9 @@ import {
   POD_EVENT_ALERT_LIMIT,
   POD_EVENT_STUCK_HOURS,
 } from "@/lib/erp/pod/events-types";
+import { confirmPodEvent } from "@/lib/erp/pod/webhook/confirm";
+import { resolveConfirmProvider } from "@/lib/erp/pod/webhook/confirm-provider.server";
+import type { PodProviderResolver } from "@/lib/erp/pod/webhook/types";
 import { resolveExpectedPodLivemode } from "@/lib/erp/pod/webhook/verifier";
 
 export const POD_EVENTS_JOB_KIND = "pod.events";
@@ -17,7 +20,10 @@ const LOG_TAG = "pod_events_sweep";
 const dueSchema = z.array(z.string().uuid());
 
 export const createPodEventsHandler =
-  (readEnv: (name: string) => string | undefined): JobHandler =>
+  (
+    readEnv: (name: string) => string | undefined,
+    resolveProvider: PodProviderResolver = () => resolveConfirmProvider(readEnv),
+  ): JobHandler =>
   async (job, rpc) => {
     job.signal.throwIfAborted();
     const env = resolveExpectedPodLivemode(readEnv);
@@ -26,6 +32,7 @@ export const createPodEventsHandler =
     for (const eventId of due) {
       job.signal.throwIfAborted();
       try {
+        await confirmPodEvent({ rpc, resolveProvider }, eventId);
         await rpc(ServiceRpc.PodEventProcess, {
           p_event: eventId,
           p_expected_livemode: env.livemode,

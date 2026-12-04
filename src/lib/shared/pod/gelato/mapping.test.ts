@@ -46,6 +46,33 @@ describe("gelato mapping", () => {
     });
   });
 
+  it("sends the full recipient when the address is known", () => {
+    const body = buildQuoteRequest({
+      ...quoteInput,
+      shipTo: {
+        name: "Ana Maria Silva",
+        email: "ana@example.com",
+        country: "PT",
+        postalCode: "1000-001",
+        city: "Lisboa",
+        addressLine1: "Rua 1",
+      },
+    });
+    expect(body.recipient).toEqual({
+      firstName: "Ana Maria",
+      lastName: "Silva",
+      email: "ana@example.com",
+      country: "PT",
+      postCode: "1000-001",
+      city: "Lisboa",
+      addressLine1: "Rua 1",
+    });
+  });
+
+  it("keeps the country-level recipient while full recipient is unconfirmed", () => {
+    expect(buildQuoteRequest(quoteInput).recipient).toEqual({ country: "PT" });
+  });
+
   it("rejects negative and null prices", async () => {
     await expect(
       build(async () => quoteWith([method(-1)])).quote(quoteInput),

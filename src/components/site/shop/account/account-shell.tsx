@@ -9,6 +9,8 @@ const widthClass: Record<AccountShellWidth, string> = {
   [AccountShellWidth.App]: "max-w-3xl",
 };
 
+const WRAP_CLASS = "break-words [overflow-wrap:anywhere]";
+
 export function AccountShell({
   heading,
   lead,
@@ -32,11 +34,11 @@ export function AccountShell({
         <h1
           ref={headingRef}
           tabIndex={-1}
-          className="font-display text-3xl text-tinta focus-visible:outline-none"
+          className={cn("font-display text-3xl text-tinta focus-visible:outline-none", WRAP_CLASS)}
         >
           {heading}
         </h1>
-        {lead ? <p className="text-tinta-suave">{lead}</p> : null}
+        {lead ? <p className={cn("text-tinta-suave", WRAP_CLASS)}>{lead}</p> : null}
       </header>
       {children}
     </div>

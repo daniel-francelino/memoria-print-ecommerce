@@ -16,3 +16,6 @@ export const shopSkeletonClass =
   "animate-pulse rounded-md bg-areia-escura motion-reduce:animate-none";
 
 export const shopStickyTopClass = "lg:top-28";
+
+export const shopInlineLinkClass =
+  "rounded-sm text-tinta underline underline-offset-4 transition-colors hover:text-terracota-escura focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";

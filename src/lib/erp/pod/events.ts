@@ -6,6 +6,7 @@ export type PodEventReprocessDeps = {
   requireAction: (action: ActionKey) => Promise<{ userId: string } | null>;
   rpc: (name: ServiceRpcName, args: Record<string, unknown>) => Promise<unknown>;
   expectedLivemode: () => boolean;
+  confirm?: (eventId: string) => Promise<unknown>;
 };
 
 export type PodEventReprocessOutcome = { denied: true } | { denied: false; state: string };
@@ -16,6 +17,7 @@ export async function runPodEventReprocess(
 ): Promise<PodEventReprocessOutcome> {
   const caller = await deps.requireAction(Action.Pod.Send);
   if (!caller) return { denied: true };
+  await deps.confirm?.(input.eventId);
   const result = podEventReprocessResultSchema.parse(
     await deps.rpc(ServiceRpc.PodEventReprocess, {
       p_event: input.eventId,

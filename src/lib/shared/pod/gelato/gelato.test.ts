@@ -167,8 +167,15 @@ describe("gelato order writes", () => {
     expect(fetchImpl).toHaveBeenCalledTimes(1);
   });
 
+  it.each([409, 422])("returns unknown outcome on %i, never a definite failure", async (status) => {
+    const fetchImpl = vi.fn<GelatoFetch>(async () => json({}, status));
+    const result = await build(fetchImpl).createOrder(orderInput);
+    expect(result).toMatchObject({ kind: "unknown_outcome", referenceId: "MP-1001-R2" });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+
   it("throws on definite client errors and invalid input", async () => {
-    const provider = build(async () => json({}, 422));
+    const provider = build(async () => json({}, 400));
     await expect(provider.createOrder(orderInput)).rejects.toMatchObject({
       code: PodErrorCode.InvalidRequest,
     });
@@ -180,15 +187,105 @@ describe("gelato order writes", () => {
     ).rejects.toMatchObject({ code: PodErrorCode.InvalidRequest });
   });
 
-  it("finds by reference, returns null when absent and rejects duplicates", async () => {
+  it("finds by reference and maps the order", async () => {
     const found = build(async () => json({ orders: [orderBody] }));
-    expect((await found.findOrderByReference("MP-1001-R2"))?.externalId).toBe("g-1");
-    const none = build(async () => json({ orders: [] }));
-    expect(await none.findOrderByReference("MP-1001-R2")).toBeNull();
+    const lookup = await found.findOrderByReference("MP-1001-R2");
+    expect(lookup).toMatchObject({ kind: "found", order: { externalId: "g-1" } });
+  });
+
+  it("never reports none while the search filter is unconfirmed", async () => {
+    const empty = build(async () => json({ orders: [] }));
+    expect(await empty.findOrderByReference("MP-1001-R2")).toMatchObject({
+      kind: "inconclusive",
+    });
+    const unrelated = build(async () =>
+      json({ orders: [{ ...orderBody, id: "g-9", orderReferenceId: "MP-OTHER" }] }),
+    );
+    expect(await unrelated.findOrderByReference("MP-1001-R2")).toMatchObject({
+      kind: "inconclusive",
+    });
+  });
+
+  it("sends the reference filter and limit in the search body", async () => {
+    const fetchImpl = vi.fn<GelatoFetch>(async () => json({ orders: [orderBody] }));
+    await build(fetchImpl).findOrderByReference("MP-1001-R2");
+    const [url, init] = fetchImpl.mock.calls[0] ?? ["", {}];
+    expect(url).toBe("https://order.gelatoapis.com/v4/orders:search");
+    expect(JSON.parse(String(init.body))).toEqual({
+      orderReferenceIds: ["MP-1001-R2"],
+      limit: 2,
+    });
+  });
+
+  it("raises a typed multiple_orders error for split orders", async () => {
     const dup = build(async () => json({ orders: [orderBody, { ...orderBody, id: "g-2" }] }));
     await expect(dup.findOrderByReference("MP-1001-R2")).rejects.toMatchObject({
-      code: PodErrorCode.UnexpectedResponse,
+      code: PodErrorCode.MultipleOrders,
+      retryable: false,
     });
+  });
+
+  it("surfaces rate limits on search so the caller stops", async () => {
+    const limited = createGelatoPodProvider({
+      apiKey: "test-key",
+      fetch: async () => json({}, 429),
+      now: () => new Date(0),
+      sleep: async () => undefined,
+    });
+    await expect(limited.findOrderByReference("MP-1001-R2")).rejects.toMatchObject({
+      code: PodErrorCode.RateLimited,
+    });
+  });
+
+  it("keeps the timeout armed until the body is read", async () => {
+    const stalled = createGelatoPodProvider({
+      apiKey: "k",
+      timeoutMs: 5,
+      fetch: async (_url, init) =>
+        ({
+          ok: true,
+          status: 200,
+          text: () =>
+            new Promise<string>((_resolve, reject) => {
+              init.signal?.addEventListener("abort", () =>
+                reject(new DOMException("a", "AbortError")),
+              );
+            }),
+        }) as Response,
+    });
+    await expect(stalled.createOrder(orderInput)).resolves.toMatchObject({
+      kind: "unknown_outcome",
+      reason: PodErrorCode.Timeout,
+    });
+  });
+
+  it("marks quote prices unconfirmed with the reasons", async () => {
+    const body = {
+      quotes: [{ shipmentMethods: [{ shipmentMethodUid: "m1", price: 1, currency: "EUR" }] }],
+    };
+    const [country] = await build(async () => json(body)).quote(quoteInput);
+    expect(country).toMatchObject({
+      confidence: "unconfirmed",
+      unconfirmedReasons: ["quote_contract_unconfirmed", "quote_country_level_recipient"],
+    });
+    const [full] = await build(async () => json(body)).quote({
+      ...quoteInput,
+      shipTo: {
+        country: "PT",
+        name: "Ana Silva",
+        email: "a@b.c",
+        postalCode: "1000-001",
+        city: "Lisboa",
+        addressLine1: "Rua A 1",
+      },
+    });
+    expect(full?.unconfirmedReasons).toEqual(["quote_contract_unconfirmed"]);
+  });
+
+  it("quotes on the v4 path", async () => {
+    const fetchImpl = vi.fn<GelatoFetch>(async () => json({ quotes: [] }));
+    await build(fetchImpl).quote(quoteInput);
+    expect(fetchImpl.mock.calls[0]?.[0]).toBe("https://order.gelatoapis.com/v4/orders:quote");
   });
 
   it("retries idempotent reads on 5xx but gives up after the bound", async () => {
@@ -288,7 +385,9 @@ describe("gelato order writes", () => {
   });
 
   it("maps unknown statuses to unknown", async () => {
-    const provider = build(async () => json({ ...orderBody, fulfillmentStatus: "in_production" }));
+    const provider = build(async () =>
+      json({ ...orderBody, fulfillmentStatus: "brand_new_status" }),
+    );
     expect((await provider.getOrder("g-1")).status).toBe("unknown");
   });
 });

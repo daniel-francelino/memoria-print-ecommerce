@@ -4,7 +4,10 @@ import { SupportMessages } from "@/components/site/support/support-messages";
 import { SupportNotesPanel } from "@/components/site/support/support-notes-panel";
 import { SupportReplyForm } from "@/components/site/support/support-reply-form";
 import { SupportText } from "@/components/site/support/support-texts";
-import { SupportTicketPanel } from "@/components/site/support/support-ticket-panel";
+import {
+  SupportTicketPanel,
+  SupportTicketQuickActions,
+} from "@/components/site/support/support-ticket-panel";
 import { PageHeader } from "@/components/shared/admin/page-header";
 import { RecordUnavailable } from "@/components/shared/admin/record-unavailable";
 import { PageSkeleton } from "@/components/shared/admin/skeletons";
@@ -70,6 +73,7 @@ function SupportThreadPage() {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="space-y-6">
           <SupportMessages messages={detail.messages} />
+          <SupportTicketQuickActions detail={detail} />
           {canReply && isSupportReplyAllowed(ticket.status) ? (
             <SupportReplyForm number={ticket.number} version={ticket.version} />
           ) : null}

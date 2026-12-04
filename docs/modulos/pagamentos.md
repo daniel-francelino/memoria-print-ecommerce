@@ -83,6 +83,19 @@ Uma anulação/devolução comercial reduz D e pode gerar valor por devolver. Se
 
 Mostrar «Reembolso por registar» até à confirmação do movimento real. Gerar esta pendência não executa transferência. Reembolso não repõe stock nem anula venda: essas ações pertencem aos respetivos módulos.
 
+### Cancelamento pelo cliente (P8, desligado por omissão)
+
+Interruptor `shop_settings.customer_cancellation_enabled` (falso por omissão; não ativar antes do simulacro de reembolso em modo de teste e da decisão do contabilista sobre DI-31, taxas e IVA). Só encomendas pagas por um único recebimento de gateway, sem personalização, sem envio e com todos os `pod_orders` ainda `pending`. O servidor reduz D a 0 e cria o reembolso total (`refund:customer_cancel:<encomenda>:<n>`, `requested_by` nulo) na mesma transação, sob o bloqueio da encomenda e da conta a receber (por esta ordem; `payment_refund_settle` segue a mesma ordem para estas chaves). O reembolso concluído cancela a encomenda; `failed`/`canceled` repõe D e a encomenda continua aberta. Os recebimentos nunca são alterados: o reembolso é um movimento separado. Um deadlock (SQLSTATE 40P01) é repetido até 2 vezes no servidor; se persistir, o reembolso fica `requested` e a reconciliação de órfãos (`sweepRefundOrphans`) resolve.
+
+Runbook para a equipa (as exceções abertas têm `details.tag = customer_cancel` e bloqueiam novos reembolsos da conta até serem resolvidas):
+
+- **Sucesso tardio após falha** (`refund_without_payment`, `refund_succeeded_after_failed|canceled`): o cliente foi reembolsado, o movimento está no livro, mas a encomenda continua aberta e sem pagamento. Cancelar a encomenda, confirmar D = 0 (`receivable_set_due` se necessário) e resolver a exceção.
+- **Falha da reposição de D** (`unknown_event`, dedupe `customer_cancel_due:<id>`): o reembolso falhou mas D ficou 0. Resolver a causa (exceção de dinheiro aberta), repor D ao valor pago e resolver a exceção; ou cancelar e reembolsar manualmente.
+- **Staff cancelou/concluiu durante o reembolso** (`customer_cancel_refund_failed|canceled_order_closed`): D não é reposta; o valor pago continua por devolver. Reembolsar manualmente e resolver.
+- **Reembolso concluído com artigos em trânsito, entregues ou encomenda concluída** (`customer_cancel_refund_succeeded_*`): a encomenda não é cancelada por cima (com entrega, o resto é cancelado e a encomenda conclui, como `cancel_order`, sem e-mail). Decidir com a equipa a recuperação do valor ou da mercadoria e resolver.
+- **Registo no livro rejeitado** ou `refund_failed_after_success`: seguir o fluxo normal de exceções; o cliente pode ter de receber o valor por transferência.
+- **Órfão/deadlock**: reembolso `requested`/`pending` sem desfecho após cerca de 1 h é reconciliado pelo job; se a pessoa não conseguir repetir o pedido, esperar pelo job (até cerca de 1 h 15 min).
+
 ## Ecrãs, alertas e acesso
 
 Rotas propostas: `/admin/payments`, com vistas Recebimentos, A receber e A devolver. Pesquisa por cliente, OS, venda ou referência; filtros por datas, vencimento, meio, canal e estado. Distinguir data do recebimento de data da venda nos filtros e totais.

@@ -15,6 +15,7 @@ import {
   OPS_PANEL_DAYS,
   POD_QUALITY_ALERT_PER_100,
   conversionBpsOf,
+  conversionInconsistentOf,
   divergenceAlertDestinationsOf,
   marginBpsOf,
   pluralOf,
@@ -39,7 +40,8 @@ const CONVERSION_COUNTRY_NOTE =
   " O país dos visitantes é o escolhido no site; o dos pedidos é o da entrega, e podem diferir.";
 const CONVERSION_TITLE = "Conversão por destino";
 const CONVERSION_NOTE =
-  "Pedidos pagos sobre visitantes que escolheram o país (só com consentimento).";
+  "Conversão = pagos sobre checkouts iniciados, ambos dos checkouts da loja criados no período (mesma população e mesma janela de dias UTC inteiros, hoje incluído). Pago é o checkout que está pago agora; os não pagos incluem checkouts aguardando pagamento. Visitantes e pedidos pagos são informativos: visitantes só contam com consentimento.";
+const CONVERSION_FLAG = " (!) pagos acima dos iniciados: dados inconsistentes";
 const QUALITY_TITLE = "Qualidade e entrega por destino";
 const DIVERGENCE_TITLE = "Divergência de custo";
 const DIVERGENCE_NOTE =
@@ -143,7 +145,9 @@ function ConversionTable({ rows }: { rows: OpsPanels["conversion"] }) {
       <TableHeader>
         <TableRow>
           <TableHead>País</TableHead>
-          <TableHead className="text-right">Visitantes</TableHead>
+          <TableHead className="text-right">Visitantes (consentimento)</TableHead>
+          <TableHead className="text-right">Checkouts iniciados</TableHead>
+          <TableHead className="text-right">Pagos (contados)</TableHead>
           <TableHead className="text-right">Pedidos pagos</TableHead>
           <TableHead className="text-right">Conversão</TableHead>
         </TableRow>
@@ -153,8 +157,13 @@ function ConversionTable({ rows }: { rows: OpsPanels["conversion"] }) {
           <TableRow key={row.country_code}>
             <TableCell>{row.country_code}</TableCell>
             <TableCell className="text-right">{row.visitors}</TableCell>
+            <TableCell className="text-right">{row.checkouts}</TableCell>
+            <TableCell className="text-right">{row.paid_counted}</TableCell>
             <TableCell className="text-right">{row.paid_orders}</TableCell>
-            <TableCell className="text-right">{percentOfBps(conversionBpsOf(row))}</TableCell>
+            <TableCell className="text-right">
+              {percentOfBps(conversionBpsOf(row))}
+              {conversionInconsistentOf(row) ? CONVERSION_FLAG : ""}
+            </TableCell>
           </TableRow>
         ))}
       </TableBody>

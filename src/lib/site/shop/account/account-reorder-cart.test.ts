@@ -73,7 +73,7 @@ vi.mock("@/lib/site/shop/rate-limit", () => ({ allowed: async () => true }));
 vi.mock("@/lib/site/public/published-read", () => ({ readCached: async () => ({ kind: "none" }) }));
 vi.mock("@/lib/site/shop/showcase-join", () => ({ withCartImages: (cart: unknown) => cart }));
 
-import { createCartLineAdder } from "@/lib/site/shop/cart.functions";
+import { createCartLineAdder } from "@/lib/site/shop/cart-core.server";
 
 const createsOf = () => state.calls.filter((call) => call.name === CART_RPC.Create);
 const addsOf = () => state.calls.filter((call) => call.name === CART_RPC.Add);

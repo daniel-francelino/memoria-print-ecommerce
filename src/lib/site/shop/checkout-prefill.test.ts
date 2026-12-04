@@ -4,6 +4,8 @@ import {
   pickAddress,
   pickedAfterEdit,
   prefillCandidates,
+  prefillLabelOf,
+  prefillOnlyOtherCountries,
   prefillLoad,
   prefillTitleOf,
   prefillValuesOf,
@@ -120,5 +122,28 @@ describe("prefillTitleOf", () => {
     expect(prefillTitleOf({ ...address, label: null })).toBe(
       "Ana Silva · Rua das Flores 10 · Porto",
     );
+  });
+});
+
+describe("prefillLabelOf", () => {
+  it("uses the label when present and the name otherwise", () => {
+    expect(prefillLabelOf(address)).toBe("Casa");
+    expect(prefillLabelOf({ ...address, label: null })).toBe("Ana Silva");
+  });
+});
+
+describe("prefillOnlyOtherCountries", () => {
+  const other = { ...address, id: "22222222-2222-4222-8222-222222222222", country: "ES" };
+
+  it("is true when addresses exist but none match the country", () => {
+    expect(prefillOnlyOtherCountries([other], "PT")).toBe(true);
+  });
+
+  it("is false for guests with no saved addresses", () => {
+    expect(prefillOnlyOtherCountries([], "PT")).toBe(false);
+  });
+
+  it("is false when at least one address matches", () => {
+    expect(prefillOnlyOtherCountries([address, other], "pt")).toBe(false);
   });
 });

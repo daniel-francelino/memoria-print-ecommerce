@@ -19,9 +19,12 @@ export function SupportMessages({
     <ol aria-label={texts.messagesLabel} className="flex flex-col gap-4">
       {groups.map((group) => {
         const isStaff = group.author === SupportAuthor.Staff;
+        const groupId = group.messages[0]?.id;
+        const labelId = `support-author-${groupId}`;
         return (
           <li
-            key={group.messages[0]?.id}
+            key={groupId}
+            aria-labelledby={labelId}
             className={cn(
               "flex flex-col gap-3 rounded-md border p-4",
               isStaff
@@ -29,9 +32,9 @@ export function SupportMessages({
                 : "border-borda bg-areia-clara",
             )}
           >
-            <h2 className="text-sm font-semibold text-tinta">
+            <p id={labelId} className="text-sm font-semibold text-tinta">
               {supportAuthorLabel(texts, group.author)}
-            </h2>
+            </p>
             {group.messages.map((message) => (
               <article key={message.id} className="flex flex-col gap-2">
                 <time dateTime={message.createdAt} className="text-xs text-tinta-suave">

@@ -19,6 +19,7 @@ import { OrderOpsPanels } from "@/components/erp/orders/order-ops-panels";
 import { OrderPodCancel } from "@/components/erp/orders/order-pod-cancel";
 import { OrderPodExceptions } from "@/components/erp/orders/order-pod-exceptions";
 import { OrderPodSendQueue } from "@/components/erp/orders/order-pod-send-queue";
+import { ShopFunnelPanel } from "@/components/erp/orders/shop-funnel-panel";
 import { FocusChip } from "@/components/shared/admin/focus-chip";
 import {
   OrderCancelDialog,
@@ -173,6 +174,7 @@ function OrdersPage() {
       <OrderPodExceptions />
       <OrderPodCancel />
       <OrderOpsPanels />
+      <ShopFunnelPanel />
 
       <OrderInvoiceQueue />
 

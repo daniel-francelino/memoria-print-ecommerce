@@ -1,4 +1,6 @@
 export type PodAddress = {
+  name?: string;
+  email?: string;
   country: string;
   postalCode?: string;
   region?: string;
@@ -28,6 +30,13 @@ export type PodQuoteInput = {
   currency: string;
 };
 
+export const PodQuoteConfidence = {
+  Confirmed: "confirmed",
+  Unconfirmed: "unconfirmed",
+} as const;
+
+export type PodQuoteConfidence = (typeof PodQuoteConfidence)[keyof typeof PodQuoteConfidence];
+
 export type PodQuote = {
   quoteRef: string | null;
   groupIndex: number;
@@ -39,6 +48,8 @@ export type PodQuote = {
   minDeliveryDays: number | null;
   maxDeliveryDays: number | null;
   validUntil: string;
+  confidence: PodQuoteConfidence;
+  unconfirmedReasons: string[];
   details: unknown;
 };
 
@@ -78,6 +89,10 @@ export const PodOrderStatus = {
   Printed: "printed",
   Shipped: "shipped",
   Delivered: "delivered",
+  OnHold: "on_hold",
+  InProduction: "in_production",
+  Draft: "draft",
+  Uploading: "uploading",
   Unknown: "unknown",
 } as const;
 
@@ -93,3 +108,16 @@ export type PodOrder = {
 export type PodCreateOrderResult =
   | { kind: "created"; order: PodOrder }
   | { kind: "unknown_outcome"; referenceId: string; reason: string };
+
+export const PodLookupKind = {
+  Found: "found",
+  NoneConfirmed: "none_confirmed",
+  Inconclusive: "inconclusive",
+} as const;
+
+export type PodLookupKind = (typeof PodLookupKind)[keyof typeof PodLookupKind];
+
+export type PodReferenceLookup =
+  | { kind: "found"; order: PodOrder }
+  | { kind: "none_confirmed" }
+  | { kind: "inconclusive"; reason: string };

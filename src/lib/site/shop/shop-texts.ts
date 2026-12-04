@@ -151,6 +151,25 @@ export interface ShopTexts {
     unsubscribeNote: string;
     policy: string;
   };
+  waitlistPages: {
+    working: string;
+    promptConfirmTitle: string;
+    promptConfirmLead: string;
+    confirmButton: string;
+    promptForgetTitle: string;
+    promptForgetLead: string;
+    forgetButton: string;
+    confirmedTitle: string;
+    confirmedLead: string;
+    forgottenTitle: string;
+    forgottenLead: string;
+    invalidTitle: string;
+    invalidLead: string;
+    catalog: string;
+    home: string;
+    confirmPageTitle: string;
+    forgetPageTitle: string;
+  };
   product: {
     title: string;
     description: string;
@@ -190,6 +209,31 @@ export interface ShopTexts {
     failedItem: string;
     addSummary: (added: number, total: number) => string;
     unavailableNote: string;
+    removeButton: string;
+    addToBagFor: (name: string) => string;
+    removedMessage: (name: string) => string;
+  };
+  cancellation: {
+    button: string;
+    dialogTitle: string;
+    dialogBody: string;
+    confirm: string;
+    keep: string;
+    working: string;
+    cancelled: string;
+    verifying: string;
+    notEligible: string;
+    failed: string;
+  };
+  invoices: {
+    heading: string;
+    listLabel: string;
+    invoice: string;
+    creditNote: string;
+    open: string;
+    opening: string;
+    openFor: (label: string, reference: string) => string;
+    failed: string;
   };
   reorder: {
     button: string;
@@ -320,6 +364,9 @@ export interface ShopTexts {
   checkoutAddresses: {
     label: string;
     manual: string;
+    filled: (label: string) => string;
+    reverted: string;
+    otherCountry: string;
   };
   thanks: {
     title: string;
@@ -436,6 +483,7 @@ export interface ShopTexts {
     body: string;
     subject: string;
     link: string;
+    requestHeading: string;
     eraseHint: string;
   };
   dataExport: {
@@ -530,7 +578,7 @@ export interface ShopTexts {
     policy: { hint: string; short: string; common: string; email: string; mismatch: string };
     method: { code: string; password: string; google: string; or: string };
     link: { forgot: string; signUp: string; hasAccount: string; usePassword: string };
-    terms: string;
+    terms: { lead: string; terms: string; join: string; privacy: string; end: string };
     skip: string;
     code: {
       title: { login: string; reset: string; linkGoogle: string; changeEmail: string };
@@ -612,6 +660,7 @@ export interface ShopTexts {
         heading: string;
         label: string;
         save: string;
+        saving: string;
         saved: string;
         conflict: string;
         reload: string;
@@ -799,6 +848,26 @@ const pt: ShopTexts = {
       "Cada e-mail de novidades inclui o seu próprio link para cancelar a subscrição.",
     policy: "Política de privacidade",
   },
+  waitlistPages: {
+    working: "A tratar do seu pedido…",
+    promptConfirmTitle: "Confirmar o seu e-mail",
+    promptConfirmLead:
+      "Para receber o aviso quando a loja chegar ao seu país, confirme que este e-mail é seu.",
+    confirmButton: "Confirmar e-mail",
+    promptForgetTitle: "Remover o seu e-mail",
+    promptForgetLead: "Se já não quer receber o aviso, remova o seu e-mail da lista de espera.",
+    forgetButton: "Remover e-mail",
+    confirmedTitle: "Está na lista",
+    confirmedLead: "Avisamos assim que estiver disponível.",
+    forgottenTitle: "E-mail removido",
+    forgottenLead: "Removemos o seu e-mail. A porta fica aberta.",
+    invalidTitle: "Esta ligação já foi usada ou expirou",
+    invalidLead: "Pode voltar a deixar o seu e-mail na loja para receber uma nova.",
+    catalog: "Ver os prints",
+    home: "Ir para o início",
+    confirmPageTitle: "Confirmar e-mail | Memoria Print",
+    forgetPageTitle: "Remover e-mail | Memoria Print",
+  },
   product: {
     title: "Print | Memoria Print",
     description: "Escolha o formato e leve este print para a sua sacola.",
@@ -838,19 +907,48 @@ const pt: ShopTexts = {
     failedItem: "Não foi possível adicionar. Tente novamente.",
     addSummary: (added, total) => `${added} de ${total} adicionados à sacola.`,
     unavailableNote: "Os prints que deixaram de estar disponíveis não aparecem nesta lista.",
+    removeButton: "Retirar",
+    addToBagFor: (name) => `Adicionar à sacola: ${name}`,
+    removedMessage: (name) => `${name} foi retirado dos favoritos.`,
+  },
+  cancellation: {
+    button: "Cancelar encomenda",
+    dialogTitle: "Cancelar esta encomenda?",
+    dialogBody:
+      "Se confirmar, a encomenda é cancelada e o valor pago é devolvido na totalidade ao meio de pagamento original.",
+    confirm: "Sim, cancelar",
+    keep: "Manter encomenda",
+    working: "A cancelar…",
+    cancelled: "A encomenda foi cancelada. Enviámos-lhe um e-mail.",
+    verifying:
+      "Recebemos o seu pedido e estamos a confirmar o cancelamento. Enviamos um e-mail quando estiver concluído.",
+    notEligible:
+      "Esta encomenda já não pode ser cancelada aqui. Fale connosco se precisar de ajuda.",
+    failed: "Não foi possível cancelar agora. Tente novamente.",
+  },
+  invoices: {
+    heading: "Documentos",
+    listLabel: "Documentos da encomenda",
+    invoice: "Documento",
+    creditNote: "Nota de crédito",
+    open: "Abrir",
+    opening: "A abrir…",
+    openFor: (label, reference) => `Abrir ${label} ${reference}`,
+    failed: "Não foi possível abrir o documento. Tente novamente.",
   },
   reorder: {
     button: "Pedir de novo",
-    buttonFor: (number) => `Pedir de novo o pedido ${number}`,
+    buttonFor: (number) => `Pedir de novo a encomenda ${number}`,
     adding: "A adicionar…",
     summary: (added, total) => `Adicionámos ${added} de ${total} prints à sacola.`,
-    priceNote: "Os preços e a disponibilidade são os de hoje e podem diferir do pedido original.",
+    priceNote:
+      "Os preços e a disponibilidade são os de hoje e podem diferir da encomenda original.",
     viewBag: "Ver sacola",
     noneAdded: "Não foi possível adicionar nenhum print à sacola.",
-    notFound: "Não encontrámos este pedido.",
-    empty: "Este pedido não tem prints para repetir.",
+    notFound: "Não encontrámos esta encomenda.",
+    empty: "Esta encomenda não tem prints para repetir.",
     marketClosed: "A loja não está disponível neste momento. Tente mais tarde.",
-    failed: "Não foi possível repetir este pedido. Tente novamente.",
+    failed: "Não foi possível repetir esta encomenda. Tente novamente.",
     unavailable: "já não está disponível",
     limit: "não cabe na sacola pelos limites de quantidade ou de itens",
     closed: "a loja não está disponível neste momento",
@@ -890,7 +988,7 @@ const pt: ShopTexts = {
     remove: "Eliminar",
     removeFor: (name) => `Eliminar a morada ${name}`,
     deleteTitle: "Eliminar esta morada?",
-    deleteBody: "A morada deixa de estar guardada na sua conta. Os pedidos já feitos não mudam.",
+    deleteBody: "A morada deixa de estar guardada na sua conta. As encomendas já feitas não mudam.",
     deleteConfirm: "Eliminar morada",
     saved: "Morada guardada.",
     deleted: "Morada eliminada.",
@@ -901,7 +999,7 @@ const pt: ShopTexts = {
     gone: "Esta morada já não existe.",
     invalid: "Verifique os campos da morada.",
     privacy:
-      "Guardamos estes dados só para si e pode eliminá-los quando quiser. Eliminar a conta apaga as moradas.",
+      "Guardamos estes dados só para si e pode eliminá-los quando quiser. Ao apagar a conta, as moradas também são apagadas.",
     back: "Voltar às definições",
   },
   card: {
@@ -978,19 +1076,22 @@ const pt: ShopTexts = {
   checkoutAddresses: {
     label: "Usar morada guardada",
     manual: "Escrever outra morada",
+    filled: (label) => `Morada preenchida: ${label}`,
+    reverted: "Morada editada. A seleção passou a «Escrever outra morada».",
+    otherCountry: "Tem moradas guardadas, mas nenhuma para este país de entrega.",
   },
   thanks: {
     title: "Obrigado | Memoria Print",
     heading: "Estamos a confirmar o seu pagamento",
     lead: "Assim que o pagamento for confirmado, receberá uma mensagem por e-mail. Pode demorar alguns minutos.",
     note: "Esta página não confirma o pagamento por si só. Não é preciso pagar de novo.",
-    track: "Acompanhar um pedido",
+    track: "Acompanhar uma encomenda",
     catalog: "Voltar aos prints",
   },
   support: {
     link: "Fale connosco",
     generalSubject: "Apoio ao cliente",
-    orderSubject: "Apoio ao pedido {number}",
+    orderSubject: "Apoio à encomenda {number}",
     newTitle: "Novo pedido de apoio",
     newHeading: "Fale connosco",
     newLead: "Conte-nos o que se passa. A equipa responde na sua conta e por e-mail.",
@@ -998,7 +1099,7 @@ const pt: ShopTexts = {
     categoryLabel: "Assunto do pedido",
     categories: {
       order: "Encomenda",
-      dataRequest: "Pedido sobre os meus dados",
+      dataRequest: "Pedido de dados",
       other: "Outro assunto",
     },
     kindLabel: "O que pretende",
@@ -1009,9 +1110,9 @@ const pt: ShopTexts = {
       other: "Outro pedido",
     },
     dataHint:
-      "Pode exportar ou eliminar os seus dados diretamente nas definições da conta. Este pedido fica registado como prova.",
+      "Pode exportar ou apagar os seus dados diretamente nas definições da conta. Este pedido fica registado como prova.",
     dataExportLink: "Exportar os meus dados",
-    dataEraseLink: "Eliminar a minha conta",
+    dataEraseLink: "Apagar conta",
     orderLabel: "Número da encomenda (opcional)",
     orderHint: "Só encomendas feitas com o e-mail desta conta.",
     subjectLabel: "Título",
@@ -1056,13 +1157,13 @@ const pt: ShopTexts = {
     listHeading: "Os seus pedidos de apoio",
     listLead: "Acompanhe aqui as conversas com a equipa.",
     listLabel: "Pedidos de apoio",
-    loadMore: "Ver mais pedidos",
+    loadMore: "Ver mais pedidos de apoio",
     loadError: "Não foi possível carregar os pedidos de apoio.",
     emptyTitle: "Ainda não tem pedidos de apoio",
     emptyBody:
       "Se precisar de ajuda com uma encomenda ou com a sua conta, abra um pedido e a equipa responde aqui.",
     emptyCta: "Abrir um pedido de apoio",
-    newRequest: "Novo pedido",
+    newRequest: "Novo pedido de apoio",
     orderRef: (number) => `Encomenda ${number}`,
     lastActivity: (date) => `Última atividade: ${date}`,
     statuses: {
@@ -1117,34 +1218,35 @@ const pt: ShopTexts = {
   },
   dataRequest: {
     heading: "Os seus dados",
-    body: "Pode descarregar uma cópia dos seus dados diretamente, acima. Para qualquer outro pedido sobre dados pessoais, abra um pedido de apoio. A equipa responde depois de confirmar a sua identidade.",
+    body: "Para qualquer outro pedido sobre dados pessoais, abra um pedido de dados. A equipa responde depois de confirmar a sua identidade.",
     subject: "Pedido sobre dados pessoais",
-    link: "Abrir pedido sobre dados pessoais",
+    link: "Abrir pedido de dados",
+    requestHeading: "Pedido de dados",
     eraseHint: "Pode também apagar a sua conta diretamente:",
   },
   dataExport: {
     heading: "Descarregar os seus dados",
-    body: "Receba um ficheiro JSON com os dados da sua conta: e-mail, idioma, métodos de entrada, sessões, resumo dos pedidos, favoritos e moradas guardadas. Não inclui palavras-passe nem códigos. Por segurança, vamos pedir-lhe que confirme a sua identidade.",
+    body: "Receba um ficheiro JSON com os dados da sua conta: e-mail, idioma, métodos de entrada, sessões, resumo das encomendas, favoritos e moradas guardadas. Não inclui palavras-passe nem códigos. Por segurança, vamos pedir-lhe que confirme a sua identidade.",
     button: "Descarregar os meus dados",
     busy: "A preparar o ficheiro…",
     done: "O ficheiro foi descarregado. Guarde-o num local seguro.",
     error: "Não foi possível preparar o ficheiro. Tente novamente mais tarde.",
   },
   claim: {
-    heading: "Guarde os seus pedidos",
-    body: "Crie uma conta para ver este e os próximos pedidos num só lugar.",
+    heading: "Guarde as suas encomendas",
+    body: "Crie uma conta para ver esta e as próximas encomendas num só lugar.",
     signUp: "Criar conta",
     signIn: "Já tem conta? Entrar",
   },
   track: {
-    title: "Acompanhar pedido | Memoria Print",
-    heading: "Acompanhe o seu pedido",
-    lead: "Indique o pedido e o e-mail. Enviamos um código para confirmar que é seu.",
-    order: "Número do pedido",
-    email: "E-mail do pedido",
+    title: "Acompanhar encomenda | Memoria Print",
+    heading: "Acompanhe a sua encomenda",
+    lead: "Indique a encomenda e o e-mail. Enviamos um código para confirmar que é seu.",
+    order: "Número da encomenda",
+    email: "E-mail da encomenda",
     code: "Código recebido por e-mail",
     request: "Enviar código",
-    verify: "Ver pedido",
+    verify: "Ver encomenda",
     busy: "Aguarde…",
     status: "Situação",
     total: "Total",
@@ -1158,7 +1260,7 @@ const pt: ShopTexts = {
     },
     statusFallback: "Em curso",
     invalid:
-      "Não foi possível confirmar. Confirme o pedido, o e-mail e o código e tente novamente.",
+      "Não foi possível confirmar. Confirme a encomenda, o e-mail e o código e tente novamente.",
   },
   summary: {
     title: "Resumo",
@@ -1202,7 +1304,7 @@ const pt: ShopTexts = {
     added: "Print adicionado à sacola.",
   },
   timeline: {
-    label: "Estado do pedido",
+    label: "Estado da encomenda",
     done: "concluído",
     current: "atual",
   },
@@ -1214,8 +1316,8 @@ const pt: ShopTexts = {
       code: "Introduzir código | Memoria Print",
       password: "Entrar com palavra-passe | Memoria Print",
       resetPassword: "Definir palavra-passe | Memoria Print",
-      orders: "Os seus pedidos | Memoria Print",
-      orderDetail: "Pedido | Memoria Print",
+      orders: "As suas encomendas | Memoria Print",
+      orderDetail: "Encomenda | Memoria Print",
       settings: "Definições | Memoria Print",
     },
     heading: {
@@ -1233,7 +1335,7 @@ const pt: ShopTexts = {
       resetPassword: "Escolha a palavra-passe da sua conta.",
     },
     email: "E-mail",
-    emailHint: "Os pedidos feitos com este e-mail aparecem na sua conta.",
+    emailHint: "As encomendas feitas com este e-mail aparecem na sua conta.",
     password: {
       label: "Palavra-passe",
       show: "Mostrar palavra-passe",
@@ -1263,7 +1365,13 @@ const pt: ShopTexts = {
       hasAccount: "Já tem conta? Entrar",
       usePassword: "Usar palavra-passe",
     },
-    terms: "Ao continuar, aceita os termos de compra e a política de privacidade.",
+    terms: {
+      lead: "Ao continuar, aceita os ",
+      terms: "termos de compra",
+      join: " e a ",
+      privacy: "política de privacidade",
+      end: ".",
+    },
     skip: "Saltar por agora",
     code: {
       title: {
@@ -1287,38 +1395,38 @@ const pt: ShopTexts = {
     submit: "Continuar",
     busy: "Aguarde…",
     orders: {
-      heading: "Os seus pedidos",
-      listLabel: "Lista de pedidos",
+      heading: "As suas encomendas",
+      listLabel: "Lista de encomendas",
       signedInAs: (email) => `Sessão iniciada como ${email}`,
-      empty: "Ainda não tem pedidos nesta conta.",
-      emptyHint: "Os pedidos feitos com outro e-mail não aparecem aqui.",
+      empty: "Ainda não tem encomendas nesta conta.",
+      emptyHint: "As encomendas feitas com outro e-mail não aparecem aqui.",
       emptyCta: "Ver os prints",
       total: "Total",
       items: (count) => (count === 1 ? "1 print" : `${count} prints`),
-      loadMore: "Ver mais pedidos",
-      loadError: "Não foi possível carregar mais pedidos.",
+      loadMore: "Ver mais encomendas",
+      loadError: "Não foi possível carregar mais encomendas.",
       support: "Fale connosco",
     },
     customOrders: {
-      heading: "Pedidos personalizados",
-      listLabel: "Lista de pedidos personalizados",
-      hint: "Os pedidos personalizados são acompanhados e aprovados através do link da nossa equipa.",
+      heading: "Encomendas personalizadas",
+      listLabel: "Lista de encomendas personalizadas",
+      hint: "As encomendas personalizadas são acompanhadas e aprovadas através do link da nossa equipa.",
       due: (date) => `Entrega prevista: ${date}`,
       awaitingApproval: "Aguarda a sua aprovação",
       withLink:
         "Use o link do e-mail da nossa equipa ou peça-nos ajuda. A página pede a palavra-passe que a equipa lhe indicar.",
       withoutLink: "Se não encontrar o link, fale connosco.",
-      loadError: "Não foi possível carregar os pedidos personalizados.",
+      loadError: "Não foi possível carregar as encomendas personalizadas.",
     },
     orderDetail: {
-      back: "Os seus pedidos",
-      notFound: "Não encontrámos este pedido.",
-      codeNote: "Pode continuar a consultar este pedido com o código enviado por e-mail.",
-      codeNoteLink: "Acompanhar pedido",
+      back: "As suas encomendas",
+      notFound: "Não encontrámos esta encomenda.",
+      codeNote: "Pode continuar a consultar esta encomenda com o código enviado por e-mail.",
+      codeNoteLink: "Acompanhar encomenda",
     },
     nav: {
       label: "Conta",
-      orders: "Pedidos",
+      orders: "Encomendas",
       settings: "Definições",
       signOut: "Sair",
     },
@@ -1329,18 +1437,18 @@ const pt: ShopTexts = {
         locked: "Demasiadas tentativas",
         rateLimited: "Demasiadas tentativas",
         generic: "Algo correu mal",
-        notFound: "Não encontrámos este pedido",
+        notFound: "Não encontrámos esta encomenda",
       },
       body: {
         expired: "Por segurança, a sua sessão terminou. Entre de novo para continuar.",
         locked: "Demasiadas tentativas. Tente novamente mais tarde.",
         rateLimited: "Demasiadas tentativas. Tente novamente mais tarde.",
         generic: "Não foi possível concluir agora. Tente novamente.",
-        notFound: "Confirme o número do pedido ou volte à lista de pedidos.",
+        notFound: "Confirme o número da encomenda ou volte à lista de encomendas.",
       },
       retry: "Tentar novamente",
       backToSignIn: "Voltar a entrar",
-      backToOrders: "Voltar aos pedidos",
+      backToOrders: "Voltar às encomendas",
     },
     error: {
       oauth: "Não foi possível entrar com Google. Tente novamente ou use um código por e-mail.",
@@ -1377,6 +1485,7 @@ const pt: ShopTexts = {
         heading: "Idioma",
         label: "Idioma preferido",
         save: "Guardar idioma",
+        saving: "A guardar…",
         saved: "Idioma guardado.",
         conflict: "As preferências mudaram noutro lugar. Recarregue a página e tente novamente.",
         reload: "Recarregar",
@@ -1441,7 +1550,7 @@ const pt: ShopTexts = {
       heading: "Alterar e-mail",
       lead: "Indique o novo e-mail. Enviamos um código para essa morada para confirmar que é sua.",
       warning:
-        "Os pedidos acompanham o e-mail: depois da alteração, verá os pedidos feitos com o novo.",
+        "As encomendas acompanham o e-mail: depois da alteração, verá as encomendas feitas com o novo.",
       newEmail: "Novo e-mail",
       send: "Enviar código",
       sent: "Se a morada puder ser usada, enviaremos um código.",
@@ -1455,10 +1564,10 @@ const pt: ShopTexts = {
       back: "Voltar às definições",
     },
     erase: {
-      title: "Eliminar conta | Memoria Print",
-      heading: "Eliminar conta",
+      title: "Apagar conta | Memoria Print",
+      heading: "Apagar conta",
       lead: "Esta ação é definitiva e não pode ser anulada.",
-      deletesTitle: "O que eliminamos",
+      deletesTitle: "O que apagamos",
       deletes: [
         "A sua conta e os métodos de entrada (código por e-mail, palavra-passe, Google).",
         "As sessões abertas e o histórico de atividade de segurança.",
@@ -1466,16 +1575,16 @@ const pt: ShopTexts = {
       ],
       keepsTitle: "O que guardamos e porquê",
       keeps: [
-        "Pedidos, pagamentos e faturas, porque a lei obriga a conservá-los.",
-        "Os dados de entrega desses pedidos, apenas enquanto for necessário para isso.",
+        "Encomendas, pagamentos e faturas, porque a lei obriga a conservá-los.",
+        "Os dados de entrega dessas encomendas, apenas enquanto for necessário para isso.",
       ],
       reentry:
-        "Se mais tarde entrar com este e-mail, é criada uma conta nova e vazia; os seus pedidos voltam a aparecer porque estão associados ao e-mail.",
-      stepUpHint: "Por segurança, pedimos um código antes de eliminar a conta.",
-      confirm: "Compreendo que a minha conta será eliminada e que isto não pode ser anulado.",
-      submit: "Eliminar a minha conta",
-      goodbyeHeading: "Conta eliminada",
-      goodbyeBody: "A sua conta foi eliminada. Obrigado por ter estado connosco.",
+        "Se mais tarde entrar com este e-mail, é criada uma conta nova e vazia; as suas encomendas voltam a aparecer porque estão associados ao e-mail.",
+      stepUpHint: "Por segurança, pedimos um código antes de apagar a conta.",
+      confirm: "Compreendo que a minha conta será apagada e que isto não pode ser anulado.",
+      submit: "Apagar conta",
+      goodbyeHeading: "Conta apagada",
+      goodbyeBody: "A sua conta foi apagada. Obrigado por ter estado connosco.",
       goodbyeSignIn: "Ir para entrar",
       goodbyeShop: "Ver os prints",
       back: "Voltar às definições",
@@ -1584,6 +1693,26 @@ const en: ShopTexts = {
     unsubscribeNote: "Every news email includes its own link to unsubscribe.",
     policy: "Privacy policy",
   },
+  waitlistPages: {
+    working: "Taking care of your request…",
+    promptConfirmTitle: "Confirm your email",
+    promptConfirmLead:
+      "To be told when the shop reaches your country, confirm that this email is yours.",
+    confirmButton: "Confirm email",
+    promptForgetTitle: "Remove your email",
+    promptForgetLead: "If you no longer want to be told, remove your email from the waiting list.",
+    forgetButton: "Remove email",
+    confirmedTitle: "You are on the list",
+    confirmedLead: "We will tell you as soon as it is available.",
+    forgottenTitle: "Email removed",
+    forgottenLead: "We removed your email. The door stays open.",
+    invalidTitle: "This link was already used or has expired",
+    invalidLead: "You can leave your email in the shop again to get a new one.",
+    catalog: "See the prints",
+    home: "Go to the home page",
+    confirmPageTitle: "Confirm email | Memoria Print",
+    forgetPageTitle: "Remove email | Memoria Print",
+  },
   product: {
     title: "Print | Memoria Print",
     description: "Choose the size and add this print to your bag.",
@@ -1623,6 +1752,33 @@ const en: ShopTexts = {
     failedItem: "We could not add it. Please try again.",
     addSummary: (added, total) => `${added} of ${total} added to your bag.`,
     unavailableNote: "Prints that are no longer available do not appear in this list.",
+    removeButton: "Remove",
+    addToBagFor: (name) => `Add to bag: ${name}`,
+    removedMessage: (name) => `${name} was removed from favorites.`,
+  },
+  cancellation: {
+    button: "Cancel order",
+    dialogTitle: "Cancel this order?",
+    dialogBody:
+      "If you confirm, the order is cancelled and the amount paid is refunded in full to the original payment method.",
+    confirm: "Yes, cancel",
+    keep: "Keep order",
+    working: "Cancelling…",
+    cancelled: "The order was cancelled. We sent you an e-mail.",
+    verifying:
+      "We received your request and are confirming the cancellation. We will e-mail you when it is done.",
+    notEligible: "This order can no longer be cancelled here. Contact us if you need help.",
+    failed: "We could not cancel right now. Please try again.",
+  },
+  invoices: {
+    heading: "Documents",
+    listLabel: "Order documents",
+    invoice: "Document",
+    creditNote: "Credit note",
+    open: "Open",
+    opening: "Opening…",
+    openFor: (label, reference) => `Open ${label} ${reference}`,
+    failed: "We could not open the document. Please try again.",
   },
   reorder: {
     button: "Order again",
@@ -1765,6 +1921,9 @@ const en: ShopTexts = {
   checkoutAddresses: {
     label: "Use a saved address",
     manual: "Enter another address",
+    filled: (label) => `Address filled in: ${label}`,
+    reverted: 'Address edited. The selection changed to "Enter another address".',
+    otherCountry: "You have saved addresses, but none for this delivery country.",
   },
   thanks: {
     title: "Thank you | Memoria Print",
@@ -1783,7 +1942,7 @@ const en: ShopTexts = {
     newLead: "Tell us what is going on. The team replies in your account and by e-mail.",
     cardWarning: "Do not send card details or passwords.",
     categoryLabel: "Request topic",
-    categories: { order: "Order", dataRequest: "Request about my data", other: "Something else" },
+    categories: { order: "Order", dataRequest: "Data request", other: "Something else" },
     kindLabel: "What you need",
     kinds: {
       access: "Access my data",
@@ -1794,7 +1953,7 @@ const en: ShopTexts = {
     dataHint:
       "You can export or delete your data directly in the account settings. This request is kept as a record.",
     dataExportLink: "Export my data",
-    dataEraseLink: "Delete my account",
+    dataEraseLink: "Delete account",
     orderLabel: "Order number (optional)",
     orderHint: "Only orders placed with this account e-mail.",
     subjectLabel: "Title",
@@ -1899,9 +2058,10 @@ const en: ShopTexts = {
   },
   dataRequest: {
     heading: "Your data",
-    body: "You can download a copy of your data directly, above. For any other request about personal data, open a support request. The team replies after confirming your identity.",
+    body: "For any other request about personal data, open a data request. The team replies after confirming your identity.",
     subject: "Personal data request",
-    link: "Open a personal data request",
+    link: "Open a data request",
+    requestHeading: "Data request",
     eraseHint: "You can also delete your account directly:",
   },
   dataExport: {
@@ -2044,7 +2204,13 @@ const en: ShopTexts = {
       hasAccount: "Already have an account? Sign in",
       usePassword: "Use a password instead",
     },
-    terms: "By continuing you accept the terms of purchase and the privacy policy.",
+    terms: {
+      lead: "By continuing you accept the ",
+      terms: "terms of purchase",
+      join: " and the ",
+      privacy: "privacy policy",
+      end: ".",
+    },
     skip: "Skip for now",
     code: {
       title: {
@@ -2077,7 +2243,7 @@ const en: ShopTexts = {
       items: (count) => (count === 1 ? "1 print" : `${count} prints`),
       loadMore: "Load more orders",
       loadError: "We could not load more orders.",
-      support: "Talk to us",
+      support: "Contact us",
     },
     customOrders: {
       heading: "Custom orders",
@@ -2157,6 +2323,7 @@ const en: ShopTexts = {
         heading: "Language",
         label: "Preferred language",
         save: "Save language",
+        saving: "Saving…",
         saved: "Language saved.",
         conflict: "Your preferences changed elsewhere. Reload the page and try again.",
         reload: "Reload",
@@ -2252,7 +2419,7 @@ const en: ShopTexts = {
         "If you sign in with this email later, a new empty account is created; your orders show up again because they are linked to the email.",
       stepUpHint: "For your security, we will ask for a code before deleting the account.",
       confirm: "I understand my account will be deleted and this cannot be undone.",
-      submit: "Delete my account",
+      submit: "Delete account",
       goodbyeHeading: "Account deleted",
       goodbyeBody: "Your account was deleted. Thank you for having been with us.",
       goodbyeSignIn: "Go to sign in",
@@ -2363,6 +2530,26 @@ const es: ShopTexts = {
     unsubscribeNote: "Cada correo de novedades incluye su propio enlace para darte de baja.",
     policy: "Política de privacidad",
   },
+  waitlistPages: {
+    working: "Estamos gestionando tu solicitud…",
+    promptConfirmTitle: "Confirma tu correo electrónico",
+    promptConfirmLead:
+      "Para que te avisemos cuando la tienda llegue a tu país, confirma que este correo es tuyo.",
+    confirmButton: "Confirmar correo",
+    promptForgetTitle: "Elimina tu correo electrónico",
+    promptForgetLead: "Si ya no quieres que te avisemos, elimina tu correo de la lista de espera.",
+    forgetButton: "Eliminar correo",
+    confirmedTitle: "Estás en la lista",
+    confirmedLead: "Te avisamos en cuanto esté disponible.",
+    forgottenTitle: "Correo eliminado",
+    forgottenLead: "Hemos eliminado tu correo. La puerta sigue abierta.",
+    invalidTitle: "Este enlace ya se usó o ha caducado",
+    invalidLead: "Puedes volver a dejar tu correo en la tienda para recibir uno nuevo.",
+    catalog: "Ver los prints",
+    home: "Ir al inicio",
+    confirmPageTitle: "Confirmar correo | Memoria Print",
+    forgetPageTitle: "Eliminar correo | Memoria Print",
+  },
   product: {
     title: "Print | Memoria Print",
     description: "Elige el formato y lleva este print a tu cesta.",
@@ -2402,6 +2589,33 @@ const es: ShopTexts = {
     failedItem: "No pudimos añadirlo. Inténtalo de nuevo.",
     addSummary: (added, total) => `${added} de ${total} añadidos a la cesta.`,
     unavailableNote: "Los prints que ya no están disponibles no aparecen en esta lista.",
+    removeButton: "Quitar",
+    addToBagFor: (name) => `Añadir a la cesta: ${name}`,
+    removedMessage: (name) => `${name} se quitó de favoritos.`,
+  },
+  cancellation: {
+    button: "Cancelar pedido",
+    dialogTitle: "¿Cancelar este pedido?",
+    dialogBody:
+      "Si lo confirmas, el pedido se cancela y el importe pagado se devuelve íntegramente al medio de pago original.",
+    confirm: "Sí, cancelar",
+    keep: "Mantener pedido",
+    working: "Cancelando…",
+    cancelled: "El pedido se ha cancelado. Te hemos enviado un e-mail.",
+    verifying:
+      "Hemos recibido tu solicitud y estamos confirmando la cancelación. Te escribiremos cuando termine.",
+    notEligible: "Este pedido ya no se puede cancelar aquí. Escríbenos si necesitas ayuda.",
+    failed: "No se pudo cancelar ahora. Inténtalo de nuevo.",
+  },
+  invoices: {
+    heading: "Documentos",
+    listLabel: "Documentos del pedido",
+    invoice: "Documento",
+    creditNote: "Nota de crédito",
+    open: "Abrir",
+    opening: "Abriendo…",
+    openFor: (label, reference) => `Abrir ${label} ${reference}`,
+    failed: "No se pudo abrir el documento. Inténtalo de nuevo.",
   },
   reorder: {
     button: "Pedir de nuevo",
@@ -2545,6 +2759,9 @@ const es: ShopTexts = {
   checkoutAddresses: {
     label: "Usar una dirección guardada",
     manual: "Escribir otra dirección",
+    filled: (label) => `Dirección rellenada: ${label}`,
+    reverted: "Dirección editada. La selección pasó a «Escribir otra dirección».",
+    otherCountry: "Tienes direcciones guardadas, pero ninguna para este país de entrega.",
   },
   thanks: {
     title: "Gracias | Memoria Print",
@@ -2563,7 +2780,7 @@ const es: ShopTexts = {
     newLead: "Cuéntanos qué pasa. El equipo responde en tu cuenta y por correo.",
     cardWarning: "No envíes datos de tarjeta ni contraseñas.",
     categoryLabel: "Asunto de la solicitud",
-    categories: { order: "Pedido", dataRequest: "Solicitud sobre mis datos", other: "Otro asunto" },
+    categories: { order: "Pedido", dataRequest: "Solicitud de datos", other: "Otro asunto" },
     kindLabel: "Qué necesitas",
     kinds: {
       access: "Acceder a mis datos",
@@ -2574,7 +2791,7 @@ const es: ShopTexts = {
     dataHint:
       "Puedes exportar o eliminar tus datos directamente en los ajustes de la cuenta. Esta solicitud queda registrada.",
     dataExportLink: "Exportar mis datos",
-    dataEraseLink: "Eliminar mi cuenta",
+    dataEraseLink: "Eliminar cuenta",
     orderLabel: "Número de pedido (opcional)",
     orderHint: "Solo pedidos hechos con el correo de esta cuenta.",
     subjectLabel: "Título",
@@ -2680,9 +2897,10 @@ const es: ShopTexts = {
   },
   dataRequest: {
     heading: "Tus datos",
-    body: "Puedes descargar una copia de tus datos directamente, arriba. Para cualquier otra solicitud sobre datos personales, abre una solicitud de ayuda. El equipo responde tras confirmar tu identidad.",
+    body: "Para cualquier otra solicitud sobre datos personales, abre una solicitud de datos. El equipo responde tras confirmar tu identidad.",
     subject: "Solicitud sobre datos personales",
-    link: "Abrir solicitud sobre datos personales",
+    link: "Abrir solicitud de datos",
+    requestHeading: "Solicitud de datos",
     eraseHint: "También puedes eliminar tu cuenta directamente:",
   },
   dataExport: {
@@ -2826,7 +3044,13 @@ const es: ShopTexts = {
       hasAccount: "¿Ya tienes cuenta? Iniciar sesión",
       usePassword: "Usar contraseña",
     },
-    terms: "Al continuar aceptas las condiciones de compra y la política de privacidad.",
+    terms: {
+      lead: "Al continuar aceptas las ",
+      terms: "condiciones de compra",
+      join: " y la ",
+      privacy: "política de privacidad",
+      end: ".",
+    },
     skip: "Omitir por ahora",
     code: {
       title: {
@@ -2941,6 +3165,7 @@ const es: ShopTexts = {
         heading: "Idioma",
         label: "Idioma preferido",
         save: "Guardar idioma",
+        saving: "Guardando…",
         saved: "Idioma guardado.",
         conflict:
           "Las preferencias cambiaron en otro lugar. Recargue la página e inténtelo de nuevo.",
@@ -3038,7 +3263,7 @@ const es: ShopTexts = {
         "Si más adelante vuelves a entrar con este email, se crea una cuenta nueva y vacía; tus pedidos aparecen de nuevo porque están asociados al email.",
       stepUpHint: "Por seguridad, te pediremos un código antes de eliminar la cuenta.",
       confirm: "Entiendo que se eliminará mi cuenta y que no se puede deshacer.",
-      submit: "Eliminar mi cuenta",
+      submit: "Eliminar cuenta",
       goodbyeHeading: "Cuenta eliminada",
       goodbyeBody: "Tu cuenta se ha eliminado. Gracias por haber estado con nosotros.",
       goodbyeSignIn: "Ir a iniciar sesión",

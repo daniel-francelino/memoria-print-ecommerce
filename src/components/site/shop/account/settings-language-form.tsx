@@ -73,7 +73,7 @@ export function SettingsLanguageForm({
           </select>
         </div>
         <button type="submit" disabled={busy || conflict} className={siteButtonClass("md")}>
-          {texts.save}
+          {busy ? texts.saving : texts.save}
         </button>
       </form>
       <AccountMessage message={status} />

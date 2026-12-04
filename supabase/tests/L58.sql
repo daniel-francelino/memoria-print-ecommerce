@@ -79,6 +79,23 @@ begin
   return v_result;
 end $$;
 
+create function pg_temp.confirm(p_event uuid, p_state text, p_ext text default null) returns void
+language plpgsql as $$
+declare
+  v_ext text := coalesce(p_ext, (select payload ->> 'externalId' from public.pod_events where id = p_event));
+begin
+  perform pg_temp.as_role('service_role');
+  perform public.pod_event_confirm(p_event, v_ext, p_state);
+  reset role;
+end $$;
+
+create function pg_temp.cprocess(p_state text, p_event uuid, p_live boolean default false) returns jsonb
+language plpgsql as $$
+begin
+  perform pg_temp.confirm(p_event, p_state);
+  return pg_temp.process(p_event, p_live);
+end $$;
+
 do $$
 declare
   var uuid := (select v.id from public.product_variants v
@@ -138,7 +155,7 @@ begin
   perform pg_temp.expect(format('select public.pod_milestone_email(%L, %L)', p1, 'delivered'), 'permission denied');
   reset role;
 
-  r := pg_temp.process(pg_temp.ingest('l58-ship', 'order_status_updated', false,
+  r := pg_temp.cprocess('shipped', pg_temp.ingest('l58-ship', 'order_status_updated', false,
     '{"externalId":"l58-ext-1","status":"shipped","tracking":{"carrier":"dhl","code":"T58","url":"https://track.example/T58"}}'));
   if r ->> 'state' <> 'processed' then raise exception 'shipped applies: %', r; end if;
   if (select count(*) from public.jobs where dedupe_key like 'email.send:shipping_notice:%'
@@ -155,7 +172,7 @@ begin
     raise exception 'no delivery notice before delivery';
   end if;
 
-  r := pg_temp.process(pg_temp.ingest('l58-del', 'order_status_updated', false, '{"externalId":"l58-ext-1","status":"delivered"}'));
+  r := pg_temp.cprocess('delivered', pg_temp.ingest('l58-del', 'order_status_updated', false, '{"externalId":"l58-ext-1","status":"delivered"}'));
   if r ->> 'state' <> 'processed' then raise exception 'delivered applies: %', r; end if;
   if (select count(*) from public.jobs where dedupe_key = 'email.send:pod_milestone:' || p1 || ':delivered') <> 1 then
     raise exception 'one delivery notice';
@@ -165,7 +182,7 @@ begin
      or (select count(*) from jsonb_object_keys((select payload from public.jobs where dedupe_key = 'email.send:pod_milestone:' || p1 || ':delivered'))) <> 4 then
     raise exception 'delivery notice payload: only template, to, locale, order number';
   end if;
-  r := pg_temp.process(pg_temp.ingest('l58-del2', 'order_status_updated', false, '{"externalId":"l58-ext-1","status":"delivered"}'));
+  r := pg_temp.cprocess('delivered', pg_temp.ingest('l58-del2', 'order_status_updated', false, '{"externalId":"l58-ext-1","status":"delivered"}'));
   if r ->> 'state' <> 'ignored' then raise exception 'replayed delivered is ignored: %', r; end if;
   r := pg_temp.process(pg_temp.ingest('l58-late', 'order_status_updated', false, '{"externalId":"l58-ext-1","status":"printed"}'));
   if r ->> 'state' <> 'ignored' then raise exception 'out-of-order printed is ignored: %', r; end if;
@@ -232,12 +249,12 @@ begin
     raise exception 'stuck attempt raises an alert';
   end if;
 
-  r := pg_temp.process(pg_temp.ingest('l58-del3', 'order_status_updated', false, '{"externalId":"l58-ext-1","status":"delivered"}'));
-  r := pg_temp.process(pg_temp.ingest('l58-del4', 'order_status_updated', false, '{"externalId":"l58-ext-1","status":"delivered"}'));
+  r := pg_temp.cprocess('delivered', pg_temp.ingest('l58-del3', 'order_status_updated', false, '{"externalId":"l58-ext-1","status":"delivered"}'));
+  r := pg_temp.cprocess('delivered', pg_temp.ingest('l58-del4', 'order_status_updated', false, '{"externalId":"l58-ext-1","status":"delivered"}'));
   if (select count(*) from public.jobs where dedupe_key like 'email.send:pod_milestone:' || p1 || ':%') <> 1 then
     raise exception 'delivered replayed twice keeps one mail';
   end if;
-  r := pg_temp.process(pg_temp.ingest('l58-late-trk', 'order_status_updated', false,
+  r := pg_temp.cprocess('delivered', pg_temp.ingest('l58-late-trk', 'order_status_updated', false,
     '{"externalId":"l58-ext-1","tracking":{"carrier":"dhl","code":"T58B","url":"https://track.example/T58B"}}'));
   if (select count(*) from public.jobs where dedupe_key like 'email.send:shipping_notice:%'
         and payload ->> 'orderNumber' = (select number from public.orders where id = o1)) <> 1 then

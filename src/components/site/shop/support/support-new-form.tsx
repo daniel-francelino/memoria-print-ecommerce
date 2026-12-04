@@ -18,8 +18,6 @@ import { Label } from "@/components/shared/ui/label";
 import { Textarea } from "@/components/shared/ui/textarea";
 import { EMAIL_ADDRESS, mailtoUrl } from "@/lib/shared/contact";
 import { siteButtonClass } from "@/lib/site/button-class";
-import { ACCOUNT_SETTINGS_PATH, accountHref } from "@/lib/site/shop/account/account-paths";
-import { ACCOUNT_DELETE_PATH } from "@/lib/site/shop/account/account-settings-paths";
 import { pickSupportImages } from "@/lib/site/shop/support/support-client";
 import { SupportFailure, SupportFormField } from "@/lib/site/shop/support/support-outcome";
 import type { SupportNewSearch } from "@/lib/site/shop/support/support-paths";
@@ -48,6 +46,8 @@ type Texts = ShopTexts["support"];
 const BODY_COUNT_ID = "support-body-count";
 const BODY_ERROR_ID = "support-body-error";
 const KIND_ERROR_ID = "support-kind-error";
+const ORDER_HINT_ID = "support-order-hint";
+const ORDER_ERROR_ID = `checkout-${SupportFormField.OrderNumber}-error`;
 
 const fieldOfFailure: Partial<Record<SupportFailure, FieldKey>> = {
   [SupportFailure.NotFound]: FieldKey.Order,
@@ -285,12 +285,12 @@ export function SupportNewForm({ search }: { search: SupportNewSearch }) {
             ) : null}
             <p className="text-sm text-tinta-suave">{texts.dataHint}</p>
             <div className="flex flex-wrap gap-x-6">
-              <a href={accountHref(ACCOUNT_SETTINGS_PATH)} className={shopLinkClass}>
+              <Link to="/account/settings" className={shopLinkClass}>
                 {texts.dataExportLink}
-              </a>
-              <a href={accountHref(ACCOUNT_DELETE_PATH)} className={shopLinkClass}>
+              </Link>
+              <Link to="/account/settings/delete" className={shopLinkClass}>
                 {texts.dataEraseLink}
-              </a>
+              </Link>
             </div>
           </FieldGroup>
         ) : null}
@@ -306,9 +306,14 @@ export function SupportNewForm({ search }: { search: SupportNewSearch }) {
             setOrder(event.target.value);
             clear(FieldKey.Order);
           }}
+          aria-describedby={
+            invalid.has(FieldKey.Order) ? `${ORDER_HINT_ID} ${ORDER_ERROR_ID}` : ORDER_HINT_ID
+          }
           error={invalid.has(FieldKey.Order) ? texts.errors.order : undefined}
         />
-        <p className="-mt-3 text-sm text-tinta-suave">{texts.orderHint}</p>
+        <p id={ORDER_HINT_ID} className="-mt-3 text-sm text-tinta-suave">
+          {texts.orderHint}
+        </p>
         <CheckoutField
           name={SupportFormField.Subject}
           label={texts.subjectLabel}

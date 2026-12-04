@@ -1,8 +1,9 @@
 import { logError } from "@/lib/shared/logger";
-import { isPodError } from "@/lib/shared/pod/errors";
+import { PodErrorCode, isPodError } from "@/lib/shared/pod/errors";
 import type { PodProvider } from "@/lib/shared/pod/provider";
+import { PodLookupKind } from "@/lib/shared/pod/types";
 import { ServiceRpc } from "@/lib/shared/supabase/service.server";
-import { PodSendRun, type PodSendDeps } from "./send";
+import { PodSendRun, flagSplitOrders, type PodSendDeps } from "./send";
 import { PodQueueState } from "./send-queue-types";
 import {
   POD_SEND_REASON_MIN,
@@ -40,18 +41,27 @@ const blocked = (code: PodBlocker): PodSendOutcome => ({
   blockers: [code],
 });
 
-const searchProvider = async (deps: PodResendDeps, code: string, referenceId: string) => {
+const searchProvider = async (
+  deps: PodResendDeps,
+  code: string,
+  referenceId: string,
+  podOrderId: string,
+) => {
   let provider: PodProvider;
   try {
     provider = await deps.resolveProvider(code);
   } catch {
-    return { searched: false as const };
+    return { searched: false as const, split: false as const };
   }
   try {
-    return { searched: true as const, found: await provider.findOrderByReference(referenceId) };
+    return { searched: true as const, lookup: await provider.findOrderByReference(referenceId) };
   } catch (error) {
     logError(LOG_TAG, "search_failed", isPodError(error) ? error.code : "unexpected");
-    return { searched: false as const };
+    if (isPodError(error) && error.code === PodErrorCode.MultipleOrders) {
+      await flagSplitOrders(deps.rpc, podOrderId);
+      return { searched: false as const, split: true as const };
+    }
+    return { searched: false as const, split: false as const };
   }
 };
 
@@ -74,9 +84,14 @@ export async function runPodResend(
     return blocked(PodBlocker.ResendTooSoon);
   }
 
-  const search = await searchProvider(deps, attempt.provider, attempt.referenceId);
-  if (!search.searched) return blocked(PodBlocker.ResendSearchFailed);
-  if (search.found) return blocked(PodBlocker.ResendFound);
+  const search = await searchProvider(deps, attempt.provider, attempt.referenceId, attempt.id);
+  if (!search.searched) {
+    return blocked(search.split ? PodBlocker.ResendSplitOrders : PodBlocker.ResendSearchFailed);
+  }
+  if (search.lookup.kind === PodLookupKind.Found) return blocked(PodBlocker.ResendFound);
+  if (search.lookup.kind !== PodLookupKind.NoneConfirmed) {
+    return blocked(PodBlocker.ResendSearchFailed);
+  }
   const searchedAt = deps.now();
 
   const claim = podSendClaimSchema.parse(

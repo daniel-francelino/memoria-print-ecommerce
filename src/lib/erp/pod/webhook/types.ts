@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { ValueOf } from "@/lib/shared/enums";
+import type { PodProvider } from "@/lib/shared/pod/provider";
 import type { ServiceRpcArgs, ServiceRpcName } from "@/lib/shared/supabase/service.server";
 
 export const POD_WEBHOOK_PROVIDER = "gelato";
@@ -70,3 +71,20 @@ export const normalizedPodEventSchema = z.object({
 });
 
 export type NormalizedPodEvent = z.infer<typeof normalizedPodEventSchema>;
+
+export const POD_CONFIRM_INLINE_TIMEOUT_MS = 2500;
+
+export const PodConfirmOutcome = {
+  NotRequired: "not_required",
+  Confirmed: "confirmed",
+  Fresh: "fresh",
+  NoOrder: "no_order",
+  NotConfigured: "not_configured",
+  Mismatch: "mismatch",
+  UnknownStatus: "unknown_status",
+  TimedOut: "timed_out",
+  Failed: "failed",
+} as const;
+export type PodConfirmOutcome = ValueOf<typeof PodConfirmOutcome>;
+
+export type PodProviderResolver = () => PodProvider | null;

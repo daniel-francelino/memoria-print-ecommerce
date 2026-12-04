@@ -55,7 +55,7 @@ const harness = (options: {
 }) => {
   const calls: Call[] = [];
   let version = 3;
-  const provider = options.provider ?? createFakePodProvider();
+  const provider = options.provider ?? createFakePodProvider({ searchFilterConfirmed: true });
   const deps: PodSendDeps = {
     actorId: ACTOR,
     rpc: async (name, args) => {
@@ -125,7 +125,7 @@ describe("runPodSend", () => {
 
   it("sends signed files, never storage keys, to the provider", async () => {
     const created = vi.fn();
-    const base = createFakePodProvider();
+    const base = createFakePodProvider({ searchFilterConfirmed: true });
     const provider: PodProvider = {
       ...base,
       createOrder: async (input) => {
@@ -141,7 +141,10 @@ describe("runPodSend", () => {
   });
 
   it("resolves an ambiguous outcome by reference before recording", async () => {
-    const provider = createFakePodProvider({ failure: FakeFailure.CreateLostResponse });
+    const provider = createFakePodProvider({
+      failure: FakeFailure.CreateLostResponse,
+      searchFilterConfirmed: true,
+    });
     const h = harness({ claim: claimPayload("claimed"), provider });
     const outcome = await runPodSend(h.deps, request);
     expect(outcome.kind).toBe(PodSendOutcomeKind.Sent);
@@ -153,7 +156,7 @@ describe("runPodSend", () => {
   });
 
   it("keeps the attempt submitting when the provider cannot be asked", async () => {
-    const base = createFakePodProvider();
+    const base = createFakePodProvider({ searchFilterConfirmed: true });
     const provider: PodProvider = {
       ...base,
       createOrder: async (): Promise<PodCreateOrderResult> => ({
@@ -173,7 +176,7 @@ describe("runPodSend", () => {
 
   it("does not resend and stays unknown when the reference is not found yet", async () => {
     const created = vi.fn();
-    const base = createFakePodProvider();
+    const base = createFakePodProvider({ searchFilterConfirmed: true });
     const provider: PodProvider = {
       ...base,
       createOrder: async (): Promise<PodCreateOrderResult> => {
@@ -190,7 +193,7 @@ describe("runPodSend", () => {
 
   it("on resume finds the order by reference and never creates", async () => {
     const created = vi.fn();
-    const base = createFakePodProvider();
+    const base = createFakePodProvider({ searchFilterConfirmed: true });
     await base.createOrder(sampleInput);
     const provider: PodProvider = {
       ...base,
@@ -212,6 +215,118 @@ describe("runPodSend", () => {
     expect(h.records().map((call) => call.args["p_outcome"])).toEqual(["miss"]);
   });
 
+  it("on resume with an inconclusive search never records a miss and stays unknown", async () => {
+    const created = vi.fn();
+    const base = createFakePodProvider({ failure: "search_filter_ignored" });
+    const provider: PodProvider = {
+      ...base,
+      createOrder: async (input) => {
+        created();
+        return base.createOrder(input);
+      },
+    };
+    const h = harness({
+      claim: claimPayload("resume"),
+      provider,
+      recordStatus: () => ({ status: "failed" }),
+    });
+    const outcome = await runPodSend(h.deps, request);
+    expect(outcome).toEqual({ kind: PodSendOutcomeKind.Unconfirmed, referenceId: REFERENCE });
+    expect(h.records().map((call) => call.args["p_outcome"])).toEqual(["unknown"]);
+    expect(created).not.toHaveBeenCalled();
+  });
+
+  it("on resume with split orders stays unknown and creates nothing", async () => {
+    const created = vi.fn();
+    const base = createFakePodProvider({ searchFilterConfirmed: true });
+    const provider: PodProvider = {
+      ...base,
+      createOrder: async (input) => {
+        created();
+        return base.createOrder(input);
+      },
+      findOrderByReference: async () => {
+        throw new PodError(PodErrorCode.MultipleOrders, 200);
+      },
+    };
+    const h = harness({ claim: claimPayload("resume"), provider });
+    const outcome = await runPodSend(h.deps, request);
+    expect(outcome.kind).toBe(PodSendOutcomeKind.Unconfirmed);
+    expect(created).not.toHaveBeenCalled();
+    const flags = h.calls.filter((call) => call.name === ServiceRpc.PodSendSplitFlag);
+    expect(flags).toHaveLength(1);
+    expect(flags[0]?.args).toEqual({ p_pod_order: POD_ID });
+    expect(h.records().map((call) => call.args["p_outcome"])).toEqual(["unknown"]);
+  });
+
+  it("still ends unknown when flagging the split orders fails", async () => {
+    const base = createFakePodProvider({ failure: FakeFailure.MultipleOrders });
+    const h = harness({ claim: claimPayload("resume"), provider: base });
+    const rpc = h.deps.rpc;
+    h.deps.rpc = async (name, args) => {
+      if (name === ServiceRpc.PodSendSplitFlag) throw new Error("db down");
+      return rpc(name, args);
+    };
+    const outcome = await runPodSend(h.deps, request);
+    expect(outcome.kind).toBe(PodSendOutcomeKind.Unconfirmed);
+  });
+
+  it("validates the input before the write-ahead and does not burn the attempt as failed", async () => {
+    const createOrder = vi.fn();
+    const base = createFakePodProvider({ searchFilterConfirmed: true });
+    const provider: PodProvider = { ...base, createOrder };
+    const h = harness({ claim: { ...claimPayload("claimed"), reference_id: "bad ref" }, provider });
+    const outcome = await runPodSend(h.deps, request);
+    expect(outcome).toEqual({
+      kind: PodSendOutcomeKind.Failed,
+      referenceId: "bad ref",
+      errorKey: PodSendFailureKey.InputInvalid,
+      retryable: true,
+    });
+    expect(h.records().map((call) => call.args["p_outcome"])).toEqual(["retry"]);
+    expect(createOrder).not.toHaveBeenCalled();
+  });
+
+  it("treats a duplicate-reference conflict on create as unknown, never failed", async () => {
+    const created = vi.fn();
+    const base = createFakePodProvider({
+      failure: FakeFailure.CreateConflict,
+      searchFilterConfirmed: true,
+    });
+    const provider: PodProvider = {
+      ...base,
+      createOrder: async (input) => {
+        created();
+        return base.createOrder(input);
+      },
+    };
+    const h = harness({ claim: claimPayload("claimed"), provider });
+    const outcome = await runPodSend(h.deps, request);
+    expect(outcome.kind).toBe(PodSendOutcomeKind.Sent);
+    expect(created).toHaveBeenCalledTimes(1);
+    expect(h.records().map((call) => call.args["p_outcome"])).toEqual(["calling", "submitted"]);
+  });
+
+  it("records a found order with an unverified status as submitted, never as in production", async () => {
+    const base = createFakePodProvider({ searchFilterConfirmed: true });
+    const provider: PodProvider = {
+      ...base,
+      findOrderByReference: async () => ({
+        kind: "found",
+        order: {
+          externalId: "x-2",
+          referenceId: REFERENCE,
+          status: PodOrderStatus.Draft,
+          details: null,
+        },
+      }),
+    };
+    const h = harness({ claim: claimPayload("resume"), provider });
+    const outcome = await runPodSend(h.deps, request);
+    expect(outcome.kind).toBe(PodSendOutcomeKind.Sent);
+    expect(h.records()[0]?.args).toMatchObject({ p_outcome: "submitted", p_state: "submitted" });
+  });
+
   it("surfaces failed only when the database decides the misses are final", async () => {
     const h = harness({
       claim: claimPayload("resume"),
@@ -226,7 +341,7 @@ describe("runPodSend", () => {
   });
 
   it("create times out, provider has nothing, search lags: the resume does not end failed", async () => {
-    const base = createFakePodProvider();
+    const base = createFakePodProvider({ searchFilterConfirmed: true });
     const provider: PodProvider = {
       ...base,
       createOrder: async (): Promise<PodCreateOrderResult> => ({
@@ -261,14 +376,17 @@ describe("runPodSend", () => {
   });
 
   it("records a canceled provider order as failed instead of submitted", async () => {
-    const base = createFakePodProvider();
+    const base = createFakePodProvider({ searchFilterConfirmed: true });
     const provider: PodProvider = {
       ...base,
       findOrderByReference: async () => ({
-        externalId: "x-1",
-        referenceId: REFERENCE,
-        status: PodOrderStatus.Canceled,
-        details: null,
+        kind: "found",
+        order: {
+          externalId: "x-1",
+          referenceId: REFERENCE,
+          status: PodOrderStatus.Canceled,
+          details: null,
+        },
       }),
     };
     const h = harness({ claim: claimPayload("resume"), provider });
@@ -280,7 +398,7 @@ describe("runPodSend", () => {
   });
 
   it("does nothing on a duplicate click while a lease is live", async () => {
-    const provider = createFakePodProvider();
+    const provider = createFakePodProvider({ searchFilterConfirmed: true });
     const createOrder = vi.spyOn(provider, "createOrder");
     const h = harness({
       claim: { status: "in_progress", pod_order_id: POD_ID, reference_id: REFERENCE },
@@ -293,7 +411,7 @@ describe("runPodSend", () => {
   });
 
   it("does not call the provider when the gate blocks", async () => {
-    const provider = createFakePodProvider();
+    const provider = createFakePodProvider({ searchFilterConfirmed: true });
     const createOrder = vi.spyOn(provider, "createOrder");
     const h = harness({
       claim: { status: "blocked", blockers: ["no_payment", "address_incomplete"] },
@@ -328,7 +446,7 @@ describe("runPodSend", () => {
   });
 
   it("releases the attempt for retry on provider auth errors", async () => {
-    const base = createFakePodProvider();
+    const base = createFakePodProvider({ searchFilterConfirmed: true });
     const provider: PodProvider = {
       ...base,
       createOrder: async () => {
@@ -350,7 +468,7 @@ describe("runPodSend", () => {
   });
 
   it("treats an unexpected throw from create as ambiguous, not as failure", async () => {
-    const base = createFakePodProvider();
+    const base = createFakePodProvider({ searchFilterConfirmed: true });
     const provider: PodProvider = {
       ...base,
       createOrder: async () => {
@@ -364,7 +482,7 @@ describe("runPodSend", () => {
   });
 
   it("fails without calling the provider when a file cannot be signed", async () => {
-    const provider = createFakePodProvider();
+    const provider = createFakePodProvider({ searchFilterConfirmed: true });
     const createOrder = vi.spyOn(provider, "createOrder");
     const h = harness({ claim: claimPayload("claimed"), provider, signed: null });
     const outcome = await runPodSend(h.deps, request);
@@ -400,7 +518,7 @@ describe("runPodSend", () => {
   });
 
   it("does not call the provider when the write-ahead record fails", async () => {
-    const provider = createFakePodProvider();
+    const provider = createFakePodProvider({ searchFilterConfirmed: true });
     const createOrder = vi.spyOn(provider, "createOrder");
     const h = harness({ claim: claimPayload("claimed"), provider, recordFails: true });
     const outcome = await runPodSend(h.deps, request);

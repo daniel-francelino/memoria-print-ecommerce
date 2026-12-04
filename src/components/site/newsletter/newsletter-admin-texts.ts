@@ -1,0 +1,21 @@
+export const NewsletterAdminText = {
+  Title: "Newsletter",
+  Description:
+    "Contatos que aceitaram receber novidades. Só e-mail, idioma, origem e data: dados pessoais, use com cuidado.",
+  SiteCrumb: "Site",
+  AllLabel: "Todos",
+  ExportLabel: "Exportar CSV (filtros atuais)",
+  ExportFailure: "Não foi possível exportar os contatos.",
+  ExportedRows: (rows: number) => `Exportados ${rows} contatos.`,
+  FilterSummaryPrefix: "Filtros atuais",
+  FilterSummaryNone: "nenhum, todos os contatos",
+  FilterStatus: "Estado",
+  FilterLocale: "Idioma",
+  ColEmail: "E-mail",
+  ColStatus: "Estado",
+  ColLocale: "Idioma",
+  ColSource: "Origem",
+  ColCreatedAt: "Inscrito em",
+  EmptyTitle: "Nenhum contato encontrado",
+  EmptyDescription: "Os contatos que se inscreverem pelo site aparecem aqui.",
+} as const;

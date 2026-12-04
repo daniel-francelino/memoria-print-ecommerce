@@ -27,6 +27,8 @@ export const shopSettingsPatch = z
     checkout_retention_active: z.boolean(),
     pii_retention_days: z.number().int().min(1).max(36500).nullable(),
     pod_auto_send: z.boolean(),
+    customer_cancellation_enabled: z.boolean(),
+    customer_invoices_enabled: z.boolean(),
   })
   .partial()
   .strict()

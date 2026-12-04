@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import {
@@ -19,7 +20,6 @@ import { shopLinkClass, shopSecondaryButtonClass } from "@/components/site/shop/
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { siteButtonClass } from "@/lib/site/button-class";
-import { ACCOUNT_SETTINGS_PATH, accountHref } from "@/lib/site/shop/account/account-paths";
 import {
   createAccountAddress,
   deleteAccountAddress,
@@ -223,9 +223,9 @@ export function AddressesList() {
         </div>
       )}
       <p className="text-sm text-tinta-suave">{texts.privacy}</p>
-      <a href={accountHref(ACCOUNT_SETTINGS_PATH)} className={shopLinkClass}>
+      <Link to="/account/settings" className={shopLinkClass}>
         {texts.back}
-      </a>
+      </Link>
       <AlertDialog
         open={deleting !== null}
         onOpenChange={(open) => {

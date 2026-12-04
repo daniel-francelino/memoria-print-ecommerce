@@ -151,6 +151,8 @@ describe("refreshCountryQuotes", () => {
             minDeliveryDays: null,
             maxDeliveryDays: null,
             validUntil: "2026-11-27T12:15:00.000Z",
+            confidence: "confirmed",
+            unconfirmedReasons: [],
             details: null,
           },
         ],

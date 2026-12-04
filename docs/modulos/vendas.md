@@ -75,6 +75,8 @@ Devolver comercialmente reduz a obrigação financeira; [Pagamentos](pagamentos.
 
 No MVP, `sales.void` autoriza anulação e registo comercial de devolução; a receção física manual exige também `stock.adjust`. Reembolsar exige permissão própria de Pagamentos.
 
+Cancelamento pelo próprio cliente (loja, desligado por omissão): só encomendas pagas e ainda não enviadas; segue o reembolso total descrito em [Pagamentos](pagamentos.md#cancelamento-pelo-cliente-p8-desligado-por-omissão) e cancela a encomenda quando o reembolso conclui.
+
 ## Ecrãs e integrações
 
 Rotas propostas: `/admin/sales`, `/admin/sales/new` e `/admin/sales/$saleId`.

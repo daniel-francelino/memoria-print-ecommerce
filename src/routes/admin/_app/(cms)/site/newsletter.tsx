@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { NewsletterAdminText } from "@/components/site/newsletter/newsletter-admin-texts";
 import { DataTable, type DataTableColumn } from "@/components/shared/admin/data-table";
 import { EmptyState } from "@/components/shared/admin/empty-state";
 import { SelectField } from "@/components/shared/admin/form-fields";
@@ -36,6 +37,7 @@ import {
   NEWSLETTER_ADMIN_PAGE_SIZE,
   NEWSLETTER_ADMIN_STATUSES,
   newsletterLocaleLabels,
+  newsletterSourceLabel,
   newsletterStatusLabels,
   type NewsletterAdminLocale,
   type NewsletterAdminStatus,
@@ -51,12 +53,8 @@ type Search = {
 type StatusTab = NewsletterAdminStatus | "all";
 
 const ALL_LOCALES = "all";
-const ALL_LABEL = "Todos";
-const TITLE = "Newsletter";
-const DESCRIPTION =
-  "Contatos que aceitaram receber novidades. Só e-mail, idioma, origem e data: dados pessoais, use com cuidado.";
-const EXPORT_LABEL = "Exportar CSV";
-const EXPORT_FAILURE = "Não foi possível exportar os contatos.";
+const ALL_LABEL = NewsletterAdminText.AllLabel;
+const TITLE = NewsletterAdminText.Title;
 
 export const Route = createFileRoute("/admin/_app/(cms)/site/newsletter")({
   head: adminHead(TITLE),
@@ -84,19 +82,31 @@ const statusStyle: Record<NewsletterAdminStatus, { icon: LucideIcon; tone: Statu
 };
 
 const columns: DataTableColumn<NewsletterSubscriberRow>[] = [
-  { id: "email", label: "E-mail", cell: (item) => item.email },
+  { id: "email", label: NewsletterAdminText.ColEmail, cell: (item) => item.email },
   {
     id: "status",
-    label: "Estado",
+    label: NewsletterAdminText.ColStatus,
     cell: (item) => (
       <StatusBadge tone={statusStyle[item.status].tone} icon={statusStyle[item.status].icon}>
         {newsletterStatusLabels[item.status]}
       </StatusBadge>
     ),
   },
-  { id: "locale", label: "Idioma", cell: (item) => newsletterLocaleLabels[item.locale] },
-  { id: "source", label: "Origem", cell: (item) => item.source },
-  { id: "createdAt", label: "Inscrito em", cell: (item) => formatDateTime(item.createdAt) },
+  {
+    id: "locale",
+    label: NewsletterAdminText.ColLocale,
+    cell: (item) => newsletterLocaleLabels[item.locale],
+  },
+  {
+    id: "source",
+    label: NewsletterAdminText.ColSource,
+    cell: (item) => newsletterSourceLabel(item.source),
+  },
+  {
+    id: "createdAt",
+    label: NewsletterAdminText.ColCreatedAt,
+    cell: (item) => formatDateTime(item.createdAt),
+  },
 ];
 
 function NewsletterPage() {
@@ -150,6 +160,18 @@ function NewsletterPage() {
     })),
   ];
 
+  const activeFilters = [
+    search.status
+      ? `${NewsletterAdminText.FilterStatus}: ${newsletterStatusLabels[search.status]}`
+      : null,
+    search.locale
+      ? `${NewsletterAdminText.FilterLocale}: ${newsletterLocaleLabels[search.locale]}`
+      : null,
+  ].filter(Boolean);
+  const filterSummary = `${NewsletterAdminText.FilterSummaryPrefix}: ${
+    activeFilters.length > 0 ? activeFilters.join(" · ") : NewsletterAdminText.FilterSummaryNone
+  }`;
+
   const table = listTableProps({
     query: { data, isLoading, isFetching, refetch },
     list: {
@@ -171,7 +193,7 @@ function NewsletterPage() {
     }).catch(() => null);
     setExporting(false);
     if (!result?.ok) {
-      toast.error(result?.message ?? EXPORT_FAILURE);
+      toast.error(result?.message ?? NewsletterAdminText.ExportFailure);
       return;
     }
     const { url, fileName } = buildNewsletterCsvBlob(result.csv, new Date());
@@ -180,26 +202,35 @@ function NewsletterPage() {
     link.download = fileName;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    toast.success(`Exportados ${result.rows} contatos.`);
+    toast.success(NewsletterAdminText.ExportedRows(result.rows));
   }
 
   return (
     <div className="space-y-6">
       <PageHeader
         title={TITLE}
-        description={DESCRIPTION}
-        breadcrumbs={[{ label: "Site", to: "/admin/site" }, { label: TITLE }]}
+        description={NewsletterAdminText.Description}
+        breadcrumbs={[
+          { label: NewsletterAdminText.SiteCrumb, to: "/admin/site" },
+          { label: TITLE },
+        ]}
         actions={
           canExport ? (
-            <Button
-              type="button"
-              variant="outline"
-              loading={exporting}
-              onClick={() => void download()}
-            >
-              <Download aria-hidden />
-              {EXPORT_LABEL}
-            </Button>
+            <div className="flex flex-col items-start gap-1 sm:items-end">
+              <Button
+                type="button"
+                variant="outline"
+                loading={exporting}
+                aria-describedby="newsletter-export-filters"
+                onClick={() => void download()}
+              >
+                <Download aria-hidden />
+                {NewsletterAdminText.ExportLabel}
+              </Button>
+              <p id="newsletter-export-filters" className="text-xs text-muted-foreground">
+                {filterSummary}
+              </p>
+            </div>
           ) : null
         }
       />
@@ -229,7 +260,7 @@ function NewsletterPage() {
         </Tabs>
         <SelectField
           id="newsletter-locale"
-          label="Idioma"
+          label={NewsletterAdminText.FilterLocale}
           value={search.locale ?? ALL_LOCALES}
           onValueChange={(value) =>
             void navigate({
@@ -255,8 +286,8 @@ function NewsletterPage() {
         empty={
           <EmptyState
             icon={Inbox}
-            title="Nenhum contato encontrado"
-            description="Os contatos que se inscreverem pelo site aparecem aqui."
+            title={NewsletterAdminText.EmptyTitle}
+            description={NewsletterAdminText.EmptyDescription}
           />
         }
       />

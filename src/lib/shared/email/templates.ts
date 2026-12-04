@@ -22,6 +22,7 @@ type Copy = {
     trackingCode: string | null,
   ) => RenderedEmail;
   deliveryNotice: (orderNumber: string) => RenderedEmail;
+  orderCancelled: (orderNumber: string, orderUrl: string) => RenderedEmail;
 };
 
 const lines = (...parts: (string | null)[]) => parts.filter((part) => part !== null).join("\n\n");
@@ -130,6 +131,13 @@ const COPY: Record<EmailLocale, Copy> = {
         "Esperamos que esta memória encontre o seu lugar aí em casa.",
       ),
     }),
+    orderCancelled: (orderNumber, orderUrl) => ({
+      subject: `A sua encomenda ${orderNumber} foi cancelada`,
+      text: lines(
+        `A encomenda ${orderNumber} foi cancelada. O valor pago será devolvido ao meio de pagamento original.`,
+        `Veja a encomenda na sua conta: ${orderUrl}`,
+      ),
+    }),
   },
   [EmailLocale.PtBr]: {
     orderConfirmation: (orderNumber, total) => ({
@@ -232,6 +240,13 @@ const COPY: Record<EmailLocale, Copy> = {
       text: lines(
         `O pedido ${orderNumber} foi entregue.`,
         "Esperamos que essa memória encontre o lugar dela na sua casa.",
+      ),
+    }),
+    orderCancelled: (orderNumber, orderUrl) => ({
+      subject: `Seu pedido ${orderNumber} foi cancelado`,
+      text: lines(
+        `O pedido ${orderNumber} foi cancelado. O valor pago será devolvido ao meio de pagamento original.`,
+        `Veja o pedido na sua conta: ${orderUrl}`,
       ),
     }),
   },
@@ -337,6 +352,13 @@ const COPY: Record<EmailLocale, Copy> = {
         "We hope this memory finds its place in your home.",
       ),
     }),
+    orderCancelled: (orderNumber, orderUrl) => ({
+      subject: `Order ${orderNumber} was cancelled`,
+      text: lines(
+        `Order ${orderNumber} was cancelled. The amount paid will be returned to the original payment method.`,
+        `See the order in your account: ${orderUrl}`,
+      ),
+    }),
   },
 };
 
@@ -347,6 +369,7 @@ export const WAITLIST_FORGET_PATH = "/shop/waitlist/forget";
 export const NEWSLETTER_CONFIRM_PATH = "/newsletter/confirm";
 export const NEWSLETTER_UNSUBSCRIBE_PATH = "/newsletter/unsubscribe";
 export const SUPPORT_TICKET_PATH = "/account/support";
+export const ORDER_PAGE_PATH = "/account/orders";
 
 export const resolveEmailLocale = (locale: string): EmailLocale =>
   locale === PORTUGUESE
@@ -403,6 +426,11 @@ export type TemplateInput =
   | {
       template: typeof EmailTemplate.DeliveryNotice;
       orderNumber: string;
+    }
+  | {
+      template: typeof EmailTemplate.OrderCancelled;
+      orderNumber: string;
+      orderUrl: string;
     };
 
 export const renderEmail = (rawLocale: string, input: TemplateInput): RenderedEmail => {
@@ -432,5 +460,7 @@ export const renderEmail = (rawLocale: string, input: TemplateInput): RenderedEm
       return copy.shippingNotice(input.orderNumber, input.trackingUrl, input.trackingCode ?? null);
     case EmailTemplate.DeliveryNotice:
       return copy.deliveryNotice(input.orderNumber);
+    case EmailTemplate.OrderCancelled:
+      return copy.orderCancelled(input.orderNumber, input.orderUrl);
   }
 };

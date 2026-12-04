@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { renderEmail } from "@/lib/shared/email/templates";
+import { ORDER_PAGE_PATH, renderEmail } from "@/lib/shared/email/templates";
 import { EmailLocale, EmailSecurityEvent, EmailTemplate } from "@/lib/shared/email/types";
 
 describe("shipping notice", () => {
@@ -163,5 +163,43 @@ describe("support e-mails", () => {
         renderEmail(EmailLocale.PtPt, input),
       );
     }
+  });
+});
+
+describe("order cancelled", () => {
+  const ORDER_URL = `https://shop.invalid${ORDER_PAGE_PATH}/MP-7`;
+  const EXPECTED: Record<EmailLocale, { subject: string; body: string }> = {
+    [EmailLocale.PtPt]: {
+      subject: "A sua encomenda MP-7 foi cancelada",
+      body: "A encomenda MP-7 foi cancelada. O valor pago será devolvido ao meio de pagamento original.",
+    },
+    [EmailLocale.PtBr]: {
+      subject: "Seu pedido MP-7 foi cancelado",
+      body: "O pedido MP-7 foi cancelado. O valor pago será devolvido ao meio de pagamento original.",
+    },
+    [EmailLocale.En]: {
+      subject: "Order MP-7 was cancelled",
+      body: "Order MP-7 was cancelled. The amount paid will be returned to the original payment method.",
+    },
+  };
+
+  it("renders subject, fixed body and the account order link for every locale, es falling back to en", () => {
+    for (const locale of [...Object.values(EmailLocale), "es"]) {
+      const mail = renderEmail(locale, {
+        template: EmailTemplate.OrderCancelled,
+        orderNumber: "MP-7",
+        orderUrl: ORDER_URL,
+      });
+      const expected = EXPECTED[locale === "es" ? EmailLocale.En : (locale as EmailLocale)];
+      expect(mail.subject).toBe(expected.subject);
+      expect(mail.text).toContain(expected.body);
+      expect(mail.text).toContain(ORDER_URL);
+      expect(Object.keys(mail).sort()).toEqual(["subject", "text"]);
+    }
+  });
+
+  it("has a registered template id that the enum and the log allowlist agree on", () => {
+    expect(EmailTemplate.OrderCancelled).toBe("order_cancelled");
+    expect(Object.values(EmailTemplate)).toContain("order_cancelled");
   });
 });

@@ -6,6 +6,7 @@ import { NewsletterConsentField } from "@/components/site/shop/account/newslette
 import { requestCodeFor } from "@/components/site/shop/account/email-code-request";
 import { useAccountRun } from "@/components/site/shop/account/use-account-run";
 import { CheckoutField } from "@/components/site/shop/checkout-field";
+import { LegalLink } from "@/components/site/shop/legal-link";
 import { shopMutedLinkClass } from "@/components/site/shop/shop-styles";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { siteButtonClass } from "@/lib/site/button-class";
@@ -14,6 +15,7 @@ import {
   writeNewsletterChoice,
 } from "@/lib/site/shop/account/account-flow-storage";
 import { AccountCodeFlow, searchWithReturnTo } from "@/lib/site/shop/account/account-auth-flow";
+import { LegalPage } from "@/lib/shared/legal-paths";
 import { cn } from "@/lib/shared/utils";
 
 export const SignInChooserMode = { SignIn: "signIn", SignUp: "signUp" } as const;
@@ -72,7 +74,19 @@ export function SignInChooser({
           onChange={(event) => setEmail(event.target.value)}
           required
         />
-        <p className="text-sm text-tinta-suave">{isSignUp ? texts.terms : texts.emailHint}</p>
+        <p className="text-sm text-tinta-suave">
+          {isSignUp ? (
+            <>
+              {texts.terms.lead}
+              <LegalLink page={LegalPage.Terms}>{texts.terms.terms}</LegalLink>
+              {texts.terms.join}
+              <LegalLink page={LegalPage.Privacy}>{texts.terms.privacy}</LegalLink>
+              {texts.terms.end}
+            </>
+          ) : (
+            texts.emailHint
+          )}
+        </p>
         {isSignUp ? (
           <NewsletterConsentField checked={newsletter} onCheckedChange={setNewsletter} />
         ) : null}

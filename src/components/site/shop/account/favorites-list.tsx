@@ -19,12 +19,18 @@ import {
   favoriteBagVariant,
   type FavoriteBagResult,
 } from "@/lib/site/shop/account/account-favorites-bag";
-import { listAccountFavorites } from "@/lib/site/shop/account/account-favorites.functions";
+import {
+  listAccountFavorites,
+  setAccountFavorite,
+} from "@/lib/site/shop/account/account-favorites.functions";
 import type { FavoriteItem } from "@/lib/site/shop/account/account-favorites-types";
 import { addToCart } from "@/lib/site/shop/cart.functions";
 import { defaultOpenMarket } from "@/lib/site/shop/open-market";
 
 const LOAD_FAILED = "account_favorites_load_failed";
+const EMPTY_HEADING_ID = "favorites-empty-heading";
+const removeButtonId = (productId: string) => `favorite-remove-${productId}`;
+const focusId = (id: string) => requestAnimationFrame(() => document.getElementById(id)?.focus());
 
 export function FavoritesList() {
   const markets = useShopMarkets();
@@ -43,6 +49,8 @@ function FavoritesItems({ marketId }: { marketId: string }) {
   const queryClient = useQueryClient();
   const [results, setResults] = useState<Map<string, FavoriteBagResult["status"]>>(new Map());
   const [busy, setBusy] = useState(false);
+  const [removing, setRemoving] = useState(false);
+  const [liveMessage, setLiveMessage] = useState("");
   const query = useQuery({
     queryKey: [QueryKey.AccountFavorites, marketId],
     queryFn: async () => {
@@ -67,9 +75,13 @@ function FavoritesItems({ marketId }: { marketId: string }) {
     if (busy) return;
     setBusy(true);
     setResults(new Map());
+    setLiveMessage("");
     try {
       const outcome = await addFavoritesToBag(targets, addOne);
       setResults(new Map(outcome.map((entry) => [entry.productId, entry.status])));
+      const done = outcome.filter((entry) => entry.status === FavoriteBagStatus.Added).length;
+      if (outcome.length > 1) setLiveMessage(texts.addSummary(done, outcome.length));
+      else if (done === 1) setLiveMessage(texts.added);
       if (outcome.some((entry) => entry.status === FavoriteBagStatus.Added)) {
         await queryClient.invalidateQueries({ queryKey: [QueryKey.ShopCart] });
         pulseBag();
@@ -79,15 +91,48 @@ function FavoritesItems({ marketId }: { marketId: string }) {
     }
   };
 
+  const remove = async (item: FavoriteItem, neighborId: string | null) => {
+    if (busy || removing) return;
+    setRemoving(true);
+    setLiveMessage("");
+    try {
+      const result = await setAccountFavorite({ data: { productId: item.productId, on: false } });
+      if (!result.ok) {
+        setLiveMessage(texts.saveFailed);
+        return;
+      }
+      await queryClient.invalidateQueries({ queryKey: [QueryKey.AccountFavoriteIds] });
+      await queryClient.invalidateQueries({ queryKey: [QueryKey.AccountFavorites] });
+      setLiveMessage(texts.removedMessage(item.name));
+      focusId(neighborId ? removeButtonId(neighborId) : EMPTY_HEADING_ID);
+    } catch {
+      setLiveMessage(texts.saveFailed);
+    } finally {
+      setRemoving(false);
+    }
+  };
+
   if (query.isPending) return <ShopLoading variant={ShopLoadingVariant.Grid} />;
   if (query.isError || !query.data) {
     return <ShopError message={texts.loadError} onRetry={() => void query.refetch()} />;
   }
   const { items, currency } = query.data;
+  const liveRegion = (
+    <p role="status" aria-live="polite" className={liveMessage ? "text-sm text-tinta" : "sr-only"}>
+      {liveMessage}
+    </p>
+  );
   if (items.length === 0) {
     return (
       <div className="flex flex-col items-start gap-3">
-        <h2 className="font-display text-xl text-tinta">{texts.empty}</h2>
+        {liveRegion}
+        <h2
+          id={EMPTY_HEADING_ID}
+          tabIndex={-1}
+          className="font-display text-xl text-tinta outline-none"
+        >
+          {texts.empty}
+        </h2>
         <p className="text-sm text-tinta-suave">{texts.emptyHint}</p>
         <Link to="/$lang/collection" params={{ lang: language }} className={siteButtonClass("md")}>
           {texts.emptyCta}
@@ -96,7 +141,6 @@ function FavoritesItems({ marketId }: { marketId: string }) {
     );
   }
   const buyable = items.filter((item) => favoriteBagVariant(item) !== null);
-  const added = [...results.values()].filter((status) => status === FavoriteBagStatus.Added).length;
   return (
     <div className="flex flex-col gap-4">
       <p className="text-sm text-tinta-suave">{texts.unavailableNote}</p>
@@ -110,17 +154,19 @@ function FavoritesItems({ marketId }: { marketId: string }) {
           {busy ? texts.adding : texts.addAll}
         </button>
       ) : null}
-      {results.size > 1 ? <AccountMessage message={texts.addSummary(added, results.size)} /> : null}
+      {liveRegion}
       <ul className="flex flex-col">
-        {items.map((item) => {
+        {items.map((item, index) => {
           const status = results.get(item.productId);
           const variantId = favoriteBagVariant(item);
+          const neighbor = items[index + 1] ?? items[index - 1] ?? null;
           return (
             <li key={item.productId} className="flex gap-4 border-b border-borda py-4">
               <Link
                 to="/$lang/product/$productId"
                 params={{ lang: language, productId: item.productId }}
-                aria-label={item.name}
+                aria-hidden="true"
+                tabIndex={-1}
                 className="block w-24 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <ProductImage image={item.image} name={item.name} />
@@ -141,6 +187,7 @@ function FavoritesItems({ marketId }: { marketId: string }) {
                   <button
                     type="button"
                     disabled={busy}
+                    aria-label={texts.addToBagFor(item.name)}
                     onClick={() => void run([item])}
                     className={shopSecondaryButtonClass}
                   >
@@ -155,9 +202,19 @@ function FavoritesItems({ marketId }: { marketId: string }) {
                     {texts.chooseOptions}
                   </Link>
                 )}
-                <p role="status" aria-live="polite" className="text-sm text-tinta-suave">
-                  {status === FavoriteBagStatus.Added ? texts.added : null}
-                </p>
+                {status === FavoriteBagStatus.Added ? (
+                  <p className="text-sm text-tinta-suave">{texts.added}</p>
+                ) : null}
+                <button
+                  type="button"
+                  id={removeButtonId(item.productId)}
+                  disabled={busy || removing}
+                  aria-label={texts.remove(item.name)}
+                  onClick={() => void remove(item, neighbor ? neighbor.productId : null)}
+                  className={shopSecondaryButtonClass}
+                >
+                  {texts.removeButton}
+                </button>
                 {status === FavoriteBagStatus.Failed ? (
                   <AccountMessage message={texts.failedItem} kind={AccountMessageKind.Error} />
                 ) : null}

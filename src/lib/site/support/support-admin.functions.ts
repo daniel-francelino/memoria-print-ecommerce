@@ -14,6 +14,7 @@ import {
   type Result,
 } from "@/lib/shared/server-utils";
 import {
+  supportAdminAssigneesOutputSchema,
   supportAdminAssignOutputSchema,
   supportAdminAssignSchema,
   supportAdminAttachmentOutputSchema,
@@ -30,6 +31,7 @@ import {
   supportAdminSetStatusSchema,
   supportAdminStatusOutputSchema,
   supportAdminVersionedSchema,
+  type SupportAdminAssignee,
   type SupportAdminAttachmentFile,
   type SupportAdminCounts,
   type SupportAdminRow,
@@ -49,6 +51,7 @@ const GET_ERROR = "Não foi possível carregar o chamado de suporte.";
 const FILE_ERROR = "Não foi possível abrir a imagem.";
 const REPLY_ERROR = "Não foi possível enviar a resposta.";
 const NOTE_ERROR = "Não foi possível salvar a nota.";
+const ASSIGNEES_ERROR = "Não foi possível carregar a equipe.";
 const ASSIGN_ERROR = "Não foi possível atribuir o chamado.";
 const STATUS_ERROR = "Não foi possível alterar o status do chamado.";
 
@@ -246,6 +249,18 @@ export const addSupportNote = createServerFn({ method: "POST" })
     const parsed = parseOutput(supportAdminNoteOutputSchema, raw, NOTE_ERROR);
     return parsed.ok ? { ok: true, ...parsed.value } : parsed;
   });
+
+export const listSupportAssignees = createServerFn({ method: "GET" }).handler(
+  async (): Promise<Result<{ assignees: SupportAdminAssignee[] }>> => {
+    markNoStore();
+    const caller = await requireActionServer(Action.Support.Reply);
+    if (!caller) return denied;
+    const { data, error } = await callRpc(caller, "support_admin_assignees", {});
+    if (error) return fail(error, ASSIGNEES_ERROR);
+    const parsed = parseOutput(supportAdminAssigneesOutputSchema, data ?? [], ASSIGNEES_ERROR);
+    return parsed.ok ? { ok: true, assignees: parsed.value } : parsed;
+  },
+);
 
 export const assignSupportTicket = createServerFn({ method: "POST" })
   .validator(supportAdminAssignSchema)

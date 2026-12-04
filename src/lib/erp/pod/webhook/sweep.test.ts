@@ -24,20 +24,23 @@ const live = (name: string) => (name === PodWebhookEnv.AppEnv ? "live" : undefin
 
 describe("pod events sweep", () => {
   it("processes every due event with the expected livemode", async () => {
-    const rpc = vi.fn<JobRpc>(async (name) =>
-      name === ServiceRpc.PodEventsDue ? [EVENT_A, EVENT_B] : { state: "processed" },
-    );
+    const rpc = vi.fn<JobRpc>(async (name) => {
+      if (name === ServiceRpc.PodEventsDue) return [EVENT_A, EVENT_B];
+      if (name === ServiceRpc.PodEventConfirmTarget) return { required: false };
+      return { state: "processed" };
+    });
     await createPodEventsHandler(live)(job, rpc);
     expect(rpc).toHaveBeenNthCalledWith(1, ServiceRpc.PodEventsDue, { p_limit: 20 });
-    expect(rpc).toHaveBeenNthCalledWith(2, ServiceRpc.PodEventProcess, {
+    expect(rpc).toHaveBeenNthCalledWith(2, ServiceRpc.PodEventConfirmTarget, { p_event: EVENT_A });
+    expect(rpc).toHaveBeenNthCalledWith(3, ServiceRpc.PodEventProcess, {
       p_event: EVENT_A,
       p_expected_livemode: true,
     });
-    expect(rpc).toHaveBeenNthCalledWith(3, ServiceRpc.PodEventProcess, {
+    expect(rpc).toHaveBeenNthCalledWith(5, ServiceRpc.PodEventProcess, {
       p_event: EVENT_B,
       p_expected_livemode: true,
     });
-    expect(rpc).toHaveBeenNthCalledWith(4, ServiceRpc.PodEventsAlertSweep, {
+    expect(rpc).toHaveBeenNthCalledWith(6, ServiceRpc.PodEventsAlertSweep, {
       p_failed_attempts: 5,
       p_stuck_hours: 72,
       p_limit: 50,
@@ -48,10 +51,11 @@ describe("pod events sweep", () => {
     const rpc = vi.fn<JobRpc>(async (name, args) => {
       if (name === ServiceRpc.PodEventsDue) return [EVENT_A, EVENT_B];
       if (args["p_event"] === EVENT_A) throw new Error("boom");
+      if (name === ServiceRpc.PodEventConfirmTarget) return { required: false };
       return { state: "processed" };
     });
     await createPodEventsHandler(live)(job, rpc);
-    expect(rpc).toHaveBeenCalledTimes(4);
+    expect(rpc).toHaveBeenCalledTimes(6);
     expect(logError).toHaveBeenCalled();
   });
 

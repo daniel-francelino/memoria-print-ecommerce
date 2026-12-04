@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { purgeSupportAttachments } from "@/lib/shared/jobs/support-purge";
+import {
+  purgeSupportAttachments,
+  SUPPORT_PURGE_UNAVAILABLE_REASON,
+} from "@/lib/shared/jobs/support-purge";
+import * as loggerModule from "@/lib/shared/logger";
 import type { ServerStorage } from "@/lib/shared/storage/types";
 
 const storageOf = (ok: boolean) => {
@@ -18,10 +22,13 @@ const storageOf = (ok: boolean) => {
 };
 
 describe("purgeSupportAttachments", () => {
-  it("does nothing without storage", async () => {
+  it("does nothing without storage and logs a constant reason", async () => {
+    const spy = vi.spyOn(loggerModule, "logError").mockImplementation(() => undefined);
     const rpc = vi.fn();
     expect(await purgeSupportAttachments(rpc, null, new AbortController().signal)).toBe(0);
     expect(rpc).not.toHaveBeenCalled();
+    expect(spy).toHaveBeenCalledWith("support-purge", SUPPORT_PURGE_UNAVAILABLE_REASON);
+    spy.mockRestore();
   });
 
   it("removes listed objects then marks them done", async () => {

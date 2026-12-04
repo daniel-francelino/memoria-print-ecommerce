@@ -8,6 +8,8 @@ export type StorageResult = { ok: true } | { ok: false; message: string };
 
 export type ObjectInfo = { size: number; contentType: string | null };
 
+export type StorageListing = { key: string; size: number; modifiedAt?: number };
+
 export interface ServerStorage {
   createUploadTarget(path: string, contentType?: string): Promise<UploadTarget | null>;
   signUrls(
@@ -19,9 +21,7 @@ export interface ServerStorage {
   stat(path: string): Promise<ObjectInfo | null>;
   download(path: string): Promise<Blob | null>;
   readRange(path: string, start: number, end: number): Promise<Uint8Array | null>;
-  list?(
-    prefix: string,
-  ): Promise<{ objects: { key: string; size: number }[]; truncated: boolean } | null>;
+  list?(prefix: string): Promise<{ objects: StorageListing[]; truncated: boolean } | null>;
   remove(paths: (string | null | undefined)[]): Promise<StorageResult>;
 }
 

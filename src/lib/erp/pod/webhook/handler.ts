@@ -1,8 +1,11 @@
 import { WEBHOOK_MAX_BODY_BYTES, readLimitedBody } from "@/lib/erp/payments/gateway/webhook/ingest";
+import { confirmPodEvent } from "@/lib/erp/pod/webhook/confirm";
 import { ingestPodWebhook } from "@/lib/erp/pod/webhook/ingest";
 import {
+  POD_CONFIRM_INLINE_TIMEOUT_MS,
   PodWebhookOutcome,
   PodWebhookStatus,
+  type PodProviderResolver,
   type PodWebhookRpc,
   type PodWebhookVerifier,
 } from "@/lib/erp/pod/webhook/types";
@@ -20,6 +23,7 @@ const ALLOWED_METHOD = "POST";
 export type PodWebhookHandlerDeps = {
   readEnv: (name: string) => string | undefined;
   rpc: PodWebhookRpc;
+  resolveProvider?: PodProviderResolver;
   createVerifier?: (secret: string) => PodWebhookVerifier;
 };
 
@@ -47,7 +51,20 @@ export async function handleGelatoWebhook(
   if (rawBody === null) return reply(PodWebhookStatus.TooLarge);
   const verifier = (deps.createVerifier ?? createSharedSecretVerifier)(config.secret);
   const result = await ingestPodWebhook(
-    { verifier, expectedLivemode: config.expectedLivemode, rpc: deps.rpc },
+    {
+      verifier,
+      expectedLivemode: config.expectedLivemode,
+      rpc: deps.rpc,
+      confirm: (eventId) =>
+        confirmPodEvent(
+          {
+            rpc: deps.rpc,
+            resolveProvider: deps.resolveProvider ?? (() => null),
+            timeoutMs: POD_CONFIRM_INLINE_TIMEOUT_MS,
+          },
+          eventId,
+        ),
+    },
     { rawBody, headers: request.headers },
   );
   return reply(result.status);

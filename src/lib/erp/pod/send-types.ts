@@ -42,6 +42,7 @@ export const PodSendFailureKey = {
   ProviderFailed: "pod_provider_failed",
   ProviderCanceled: "pod_provider_canceled",
   RecipientInvalid: "pod_recipient_invalid",
+  InputInvalid: "pod_input_invalid",
 } as const;
 export type PodSendFailureKey = ValueOf<typeof PodSendFailureKey>;
 
@@ -78,6 +79,7 @@ export const PodBlocker = {
   ReturnOpen: "return_open",
   ResendFound: "resend_found",
   ResendSearchFailed: "resend_search_failed",
+  ResendSplitOrders: "resend_split_orders",
   ResendNotAllowed: "resend_not_allowed",
   ResendTooSoon: "resend_too_soon",
 } as const;
@@ -111,6 +113,8 @@ export const podBlockerLabels: Record<PodBlocker, string> = {
     "A Gelato já tem este pedido. Não reenvie: concilie à mão no portal da Gelato e registre o que encontrar.",
   [PodBlocker.ResendSearchFailed]:
     "Não foi possível consultar a Gelato antes de reenviar. Nada foi enviado; tente de novo mais tarde.",
+  [PodBlocker.ResendSplitOrders]:
+    "A Gelato tem mais de um pedido com esta referência. Não reenvie: concilie à mão no portal da Gelato e registre o que encontrar.",
   [PodBlocker.ResendTooSoon]:
     "O envio falhou há pouco. Espere 15 minutos antes de reenviar: a Gelato pode demorar a mostrar o pedido.",
   [PodBlocker.ResendNotAllowed]:

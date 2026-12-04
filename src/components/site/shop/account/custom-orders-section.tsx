@@ -1,13 +1,12 @@
-import { useQuery } from "@tanstack/react-query";
+import type { UseQueryResult } from "@tanstack/react-query";
+import { ShopError } from "@/components/site/shop/shop-states";
+import { shopSkeletonClass } from "@/components/site/shop/shop-styles";
 import { SupportLink } from "@/components/site/shop/support-link";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { formatDate } from "@/lib/shared/format";
-import { QueryKey } from "@/lib/shared/query-keys";
-import { listAccountCustomOrders } from "@/lib/site/shop/account/account-custom-orders.functions";
+import { cn } from "@/lib/shared/utils";
 import type { CustomOrderSummary } from "@/lib/site/shop/account/account-custom-orders-types";
 import { trackingStatusLabel } from "@/lib/site/shop/tracking-status";
-
-const LOAD_FAILED = "account_custom_orders_load_failed";
 
 function CustomOrderRow({ order }: { order: CustomOrderSummary }) {
   const texts = useShopTexts();
@@ -37,22 +36,32 @@ function CustomOrderRow({ order }: { order: CustomOrderSummary }) {
   );
 }
 
-export function CustomOrdersSection({ ordersEmpty }: { ordersEmpty: boolean }) {
-  const custom = useShopTexts().account.customOrders;
-  const query = useQuery({
-    queryKey: [QueryKey.AccountCustomOrders],
-    queryFn: async () => {
-      const result = await listAccountCustomOrders();
-      if (!result.ok) throw new Error(LOAD_FAILED);
-      return result.items;
-    },
-    retry: false,
-    gcTime: 0,
-    refetchOnWindowFocus: false,
-  });
+function CustomOrdersSkeleton() {
+  const texts = useShopTexts();
+  return (
+    <div role="status" aria-live="polite" className="min-h-24">
+      <span className="sr-only">{texts.state.loading}</span>
+      <div aria-hidden="true" className="flex flex-col gap-2">
+        <div className={cn(shopSkeletonClass, "h-6 w-1/3")} />
+        <div className={cn(shopSkeletonClass, "h-4 w-1/2")} />
+        <div className={cn(shopSkeletonClass, "h-4 w-2/3")} />
+      </div>
+    </div>
+  );
+}
 
-  if (query.isPending) return null;
-  if (query.isError) return <p className="text-sm text-tinta-suave">{custom.loadError}</p>;
+export function CustomOrdersSection({
+  ordersEmpty,
+  query,
+}: {
+  ordersEmpty: boolean;
+  query: UseQueryResult<CustomOrderSummary[]>;
+}) {
+  const custom = useShopTexts().account.customOrders;
+  if (query.isPending) return <CustomOrdersSkeleton />;
+  if (query.isError || !query.data) {
+    return <ShopError message={custom.loadError} onRetry={() => void query.refetch()} />;
+  }
   if (query.data.length === 0) {
     return ordersEmpty ? <p className="text-sm text-tinta-suave">{custom.hint}</p> : null;
   }

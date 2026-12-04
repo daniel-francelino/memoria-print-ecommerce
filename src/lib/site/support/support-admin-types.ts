@@ -250,6 +250,11 @@ export const supportAdminStatusOutputSchema = z.object({
 
 export const supportAdminAssignOutputSchema = z.object({ version: z.number().int().positive() });
 
+export const supportAdminAssigneesOutputSchema = z.array(
+  z.object({ id: z.string().uuid(), name: z.string() }),
+);
+export type SupportAdminAssignee = { id: string; name: string };
+
 export const supportAdminNoteOutputSchema = z.object({ noteId: z.string().uuid() });
 
 export type SupportAdminAttachmentFile = {
