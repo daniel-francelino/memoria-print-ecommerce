@@ -1,6 +1,6 @@
 # Customer area: product analysis
 
-> Status: product backlog (CAP-IDs, features, priorities stay valid). Auth decisions are superseded: the architecture is final and multi-credential (e-mail code, password, Google; see `customer-account-architecture.md`). Server side and most account UI implemented (sign-in/up, orders, order detail, settings: language, e-mail change, sign-in methods, sessions, erasure). Also built, uncommitted and with migrations not applied: support link (mailto), data-request block, claim CTA, favorites, wishlist to bag, reorder, saved addresses (no checkout prefill), data export. Custom-order list (link-only) and checkout prefill from saved addresses also built. Not built: invoices, marketing consent, in-account art approval, cancellation, request logging. Phases and status: `customer-area-roadmap.md`. Date: 2026-12-03.
+> Status: product backlog (CAP-IDs, features, priorities stay valid). Auth decisions are superseded: the architecture is final and multi-credential (e-mail code, password, Google; see `customer-account-architecture.md`). Server side and most account UI implemented (sign-in/up, orders, order detail, settings: language, e-mail change, sign-in methods, sessions, erasure). Also built, uncommitted and with migrations not applied: support link (mailto), data-request block, claim CTA, favorites, wishlist to bag, reorder, saved addresses (no checkout prefill), data export. Custom-order list (link-only) and checkout prefill from saved addresses also built. Newsletter consent (CAP-11) and support tickets (data requests logged as tickets, CAP-6) are also built. Not built: invoices, in-account art approval, cancellation. Phases and status: `customer-area-roadmap.md`. Date: 2026-12-03.
 > Labels: **[code]** verified in repository files; **[hypothesis]** not verified, no user research exists; **[owner]** decision for the owner, recommendation given.
 > Related: `customer-account-analysis.md` (CA-1..CA-8, technical options), `customer-account-architecture.md` (final auth design; CA-IDs there are not reused here). This document uses CAP-IDs.
 
@@ -66,7 +66,7 @@ Effort: S, M, L (relative, for this team). Risk: where the feature can cause har
 | F8 | Favorites | Save prints for later | M | Low-medium | Next (built, account-only) | CAP-8 |
 | F9 | Wishlist to bag | Bring favorites back to the bag | S (after F8) | Low: server validates cart | Next (built) | CAP-9 |
 | F10 | Saved addresses | Faster checkout for repeat buyers | M | High: personal data; order copy must stay immutable | Next (built; no checkout prefill, see P9) | CAP-10 |
-| F11 | Marketing consent in account | Newsletter preference | S-M (after newsletter) | High: consent law | Next | CAP-11 |
+| F11 | Marketing consent in account | Newsletter preference | S-M (after newsletter) | High: consent law | Next (built) | CAP-11 |
 | F12 | Invoices and receipts | Buyers and tax needs | M | High: tax and certified invoicing | Next (gated by accountant) | CAP-12 |
 | F13 | Custom-order follow-up (art approval, status) | Custom buyers need one place | M | Medium: approval integrity | Next (list built, link-only; approval stays in `/o/$token`) | CAP-13 |
 | F14 | Customer cancellation before sent to Gelato | Buyer control (D16) | M | High: refund | Next (after Gelato send exists) | CAP-14 |
