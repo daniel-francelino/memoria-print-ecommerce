@@ -3,7 +3,7 @@
 --   * customer_cancel_eligible(order): internal. Order open (confirmed/in_progress/ready), no line is custom or needs art approval, nothing shipped,
 --     every pod_orders row is still 'pending', fully paid by exactly one gateway receipt (received = due = receipt, no refund movement, no live or
 --     succeeded refund, no dispute, no open money exception). Full refund only.
---   * customer_order_cancel_state(token, number): service_role. { status:'ok', eligible } ; unknown/foreign/ineligible/setting OFF all answer eligible=false.
+--   * customer_order_cancel_state(token, number): service_role. { status:'ok', eligible, refund_state none|pending|succeeded|failed (latest customer-cancel refund of the owner's order; no ids or amounts) } ; unknown/foreign/ineligible/setting OFF all answer eligible=false.
 --   * customer_cancel_prepare(token, number): service_role. Resolves the order only for the verified e-mail owner, rechecks the setting and
 --     the eligibility UNDER LOCKS, lowers the due to 0 (DI-31: due drops before the money leaves, same transaction) and creates the payment_refunds row
 --     'requested' (key refund:customer_cancel:<order>:<n>, requested_by null). A repeat while that refund is live returns the same row (replay).
@@ -96,10 +96,23 @@ language plpgsql stable security definer set search_path = public, pg_temp as $$
 declare
   v_order uuid := public.customer_cancel_order_of(p_token_hash, p_number);
   v_on boolean;
+  v_state text;
+  v_refund text := 'none';
 begin
   select customer_cancellation_enabled into v_on from public.shop_settings;
+  if coalesce(v_on, false) and v_order is not null then
+    select f.state into v_state from public.payment_refunds f
+     where f.idempotency_key ~ ('^refund:customer_cancel:' || v_order::text || ':[0-9]+$')
+     order by f.created_at desc, f.id desc limit 1;
+    v_refund := case
+      when v_state in ('requested', 'pending') then 'pending'
+      when v_state = 'succeeded' then 'succeeded'
+      when v_state in ('failed', 'canceled') then 'failed'
+      else 'none' end;
+  end if;
   return jsonb_build_object('status', 'ok',
-    'eligible', coalesce(v_on, false) and v_order is not null and public.customer_cancel_eligible(v_order));
+    'eligible', coalesce(v_on, false) and v_order is not null and public.customer_cancel_eligible(v_order),
+    'refund_state', v_refund);
 end $$;
 
 create function public.customer_cancel_prepare(p_token_hash bytea, p_number text) returns jsonb
@@ -126,7 +139,7 @@ begin
   end if;
   v_prefix := 'refund:customer_cancel:' || o.id::text || ':';
   select * into f from public.payment_refunds
-   where receivable_id = r.id and idempotency_key like v_prefix || '%' and state in ('requested', 'pending')
+   where receivable_id = r.id and idempotency_key ~ ('^' || v_prefix || '[0-9]+$') and state in ('requested', 'pending')
    order by created_at desc, id desc limit 1;
   if found then
     return jsonb_build_object('status', 'ok', 'replay', true, 'refund', public.payment_refund_json(f));
@@ -138,7 +151,7 @@ begin
    where g.receivable_id = r.id and g.kind = 'receipt' and g.source = 'gateway'
      and not exists (select 1 from public.payments z where z.kind = 'reversal' and z.original_id = g.id)
    order by g.recorded_at, g.id limit 1;
-  select count(*) + 1 into v_n from public.payment_refunds where idempotency_key like v_prefix || '%';
+  select count(*) + 1 into v_n from public.payment_refunds where idempotency_key ~ ('^' || v_prefix || '[0-9]+$');
 
   perform public.receivable_set_due(r.id, 0, 'Cancelamento pelo cliente ' || o.number, 'customer_cancel', o.id);
   insert into public.payment_refunds

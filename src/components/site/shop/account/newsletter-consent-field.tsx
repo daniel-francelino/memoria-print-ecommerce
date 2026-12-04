@@ -7,6 +7,8 @@ import { LegalPage } from "@/lib/shared/legal-paths";
 import { NEWSLETTER_CONSENT_TEXT } from "@/lib/site/newsletter/newsletter-consent";
 import { newsletterLocaleOf } from "@/lib/site/newsletter/newsletter-types";
 
+const CONSENT_HIT_AREA = "mt-3.5 after:absolute after:-inset-3 after:content-['']";
+
 export function NewsletterConsentField({
   checked,
   onCheckedChange,
@@ -22,19 +24,23 @@ export function NewsletterConsentField({
   const language = useShopLanguage();
   const id = useId();
   return (
-    <div className="flex items-start gap-3">
+    <div className="relative flex items-start gap-3">
       <Checkbox
         id={id}
         checked={checked}
+        className={CONSENT_HIT_AREA}
         aria-disabled={disabled || undefined}
         aria-describedby={describedBy}
         onCheckedChange={(value) => {
           if (!disabled) onCheckedChange(value === true);
         }}
       />
-      <Label htmlFor={id} className="text-sm font-normal text-tinta-suave">
+      <Label htmlFor={id} className="min-h-11 text-sm font-normal text-tinta-suave">
         {NEWSLETTER_CONSENT_TEXT[newsletterLocaleOf(language)]}{" "}
-        <LegalLink page={LegalPage.Privacy}>{texts.policy}</LegalLink>
+        <LegalLink page={LegalPage.Privacy} newTab>
+          {texts.policy}
+          <span className="sr-only"> {texts.opensNewTab}</span>
+        </LegalLink>
       </Label>
     </div>
   );

@@ -138,36 +138,42 @@ function MarginTable({ rows }: { rows: OpsPanels["margin"] }) {
   );
 }
 
+const CONVERSION_LEGEND =
+  "Checkouts pagos: checkouts do período que estão pagos. Encomendas pagas: encomendas com pagamento confirmado.";
+
 function ConversionTable({ rows }: { rows: OpsPanels["conversion"] }) {
   if (rows.length === 0) return <Empty />;
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>País</TableHead>
-          <TableHead className="text-right">Visitantes (consentimento)</TableHead>
-          <TableHead className="text-right">Checkouts iniciados</TableHead>
-          <TableHead className="text-right">Pagos (contados)</TableHead>
-          <TableHead className="text-right">Pedidos pagos</TableHead>
-          <TableHead className="text-right">Conversão</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {rows.map((row) => (
-          <TableRow key={row.country_code}>
-            <TableCell>{row.country_code}</TableCell>
-            <TableCell className="text-right">{row.visitors}</TableCell>
-            <TableCell className="text-right">{row.checkouts}</TableCell>
-            <TableCell className="text-right">{row.paid_counted}</TableCell>
-            <TableCell className="text-right">{row.paid_orders}</TableCell>
-            <TableCell className="text-right">
-              {percentOfBps(conversionBpsOf(row))}
-              {conversionInconsistentOf(row) ? CONVERSION_FLAG : ""}
-            </TableCell>
+    <>
+      <p className="mb-2 text-xs text-muted-foreground">{CONVERSION_LEGEND}</p>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>País</TableHead>
+            <TableHead className="text-right">Visitantes (consentimento)</TableHead>
+            <TableHead className="text-right">Checkouts iniciados</TableHead>
+            <TableHead className="text-right">Checkouts pagos</TableHead>
+            <TableHead className="text-right">Encomendas pagas</TableHead>
+            <TableHead className="text-right">Conversão</TableHead>
           </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+        </TableHeader>
+        <TableBody>
+          {rows.map((row) => (
+            <TableRow key={row.country_code}>
+              <TableCell>{row.country_code}</TableCell>
+              <TableCell className="text-right">{row.visitors}</TableCell>
+              <TableCell className="text-right">{row.checkouts}</TableCell>
+              <TableCell className="text-right">{row.paid_counted}</TableCell>
+              <TableCell className="text-right">{row.paid_orders}</TableCell>
+              <TableCell className="text-right">
+                {percentOfBps(conversionBpsOf(row))}
+                {conversionInconsistentOf(row) ? CONVERSION_FLAG : ""}
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </>
   );
 }
 

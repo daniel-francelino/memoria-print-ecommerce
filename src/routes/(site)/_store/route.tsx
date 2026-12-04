@@ -15,7 +15,7 @@ import { getShopChrome } from "@/lib/site/public/public.functions";
 import { fallbackChromeLanguage } from "@/lib/site/shop/chrome-language";
 import { prefetchMarkets } from "@/lib/site/shop/catalog-queries";
 import { isAccountPath } from "@/lib/site/shop/account/account-paths";
-import { CHECKOUT_PATH, isPath } from "@/lib/site/shop/shop-paths";
+import { CHECKOUT_PATH, isPath, isTokenPagePath } from "@/lib/site/shop/shop-paths";
 
 const CHROME_STALE_MS = 60_000;
 
@@ -64,7 +64,7 @@ function ShopLayout() {
     <ShopShell
       chrome={shown}
       minimalHeader={isPath(pathname, CHECKOUT_PATH)}
-      hideCollectionsNav={isAccountPath(pathname)}
+      hideCollectionsNav={isAccountPath(pathname) || isTokenPagePath(pathname)}
       onLanguageChange={onLanguageChange}
     >
       <Outlet />

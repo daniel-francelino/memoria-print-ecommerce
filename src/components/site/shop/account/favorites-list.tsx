@@ -5,7 +5,7 @@ import { AccountMessage, AccountMessageKind } from "@/components/site/shop/accou
 import { useSessionExpiry } from "@/components/site/shop/account/use-session-expiry";
 import { ProductImage } from "@/components/site/shop/product-image";
 import { ShopError, ShopLoading, ShopLoadingVariant } from "@/components/site/shop/shop-states";
-import { shopSecondaryButtonClass } from "@/components/site/shop/shop-styles";
+import { shopMutedLinkClass, shopSecondaryButtonClass } from "@/components/site/shop/shop-styles";
 import { pulseBag } from "@/components/site/shop/use-bag-pulse";
 import { useShopMarkets } from "@/components/site/shop/use-shop-markets";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
@@ -211,7 +211,7 @@ function FavoritesItems({ marketId }: { marketId: string }) {
                   disabled={busy || removing}
                   aria-label={texts.remove(item.name)}
                   onClick={() => void remove(item, neighbor ? neighbor.productId : null)}
-                  className={shopSecondaryButtonClass}
+                  className={shopMutedLinkClass}
                 >
                   {texts.removeButton}
                 </button>

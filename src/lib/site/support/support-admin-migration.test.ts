@@ -136,11 +136,17 @@ describe("support admin migration", () => {
   it("never returns a staff user id or the raw path outside attachment_get", () => {
     for (const name of Object.keys(ADMIN_FUNCTIONS)) {
       const body = functionBody(name);
-      expect(body).not.toMatch(/'(authorId|actorId|userId|assigneeId)'/);
+      expect(body).not.toMatch(/'(authorId|actorId|userId)'/);
+      if (name !== "support_admin_get") expect(body).not.toContain("'assigneeId'");
       expect(body).not.toMatch(/\bas (author_user_id|actor_user_id)\b/);
       if (!PATH_AWARE.has(name)) expect(body).not.toContain("storage_path");
     }
     expect(functionBody("support_admin_attachment_get")).toContain("'path', a.storage_path");
+  });
+
+  it("exposes the assignee id only in support_admin_get and in no customer function", () => {
+    expect(functionBody("support_admin_get")).toContain("'assigneeId', t.assignee_id");
+    expect(customerSql).not.toContain("assigneeId");
   });
 
   it("list returns no e-mail and counts read no personal data", () => {

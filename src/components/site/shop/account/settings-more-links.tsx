@@ -12,9 +12,24 @@ export function SettingsMoreLinks({ email }: { email: string }) {
   const dataRequest = shopTexts.dataRequest;
   const dataHeadingId = useId();
   const securityHeadingId = useId();
+  const addressesHeadingId = useId();
 
   return (
     <>
+      <section
+        aria-labelledby={addressesHeadingId}
+        className="flex flex-col items-start gap-2 border-t border-borda pt-6"
+      >
+        <h2 id={addressesHeadingId} className="font-display text-2xl text-tinta">
+          {texts.addressesHeading}
+        </h2>
+        <Link
+          to="/account/addresses"
+          className={`${shopLinkClass} inline-flex min-h-11 items-center`}
+        >
+          {texts.addressesLink}
+        </Link>
+      </section>
       <section
         aria-labelledby={dataHeadingId}
         className="flex flex-col gap-2 border-t border-borda pt-6"

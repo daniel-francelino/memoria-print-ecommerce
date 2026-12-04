@@ -75,10 +75,12 @@ export const SupportText = {
   AssigneesFailure: "Não foi possível carregar a equipe.",
   Assigned: "Responsável atualizado.",
   CurrentAssignee: "Responsável atual",
-  AssignTakeOverTitle: "Assumir este chamado?",
-  AssignTakeOverDescription: (name: string) =>
-    `Este chamado já está atribuído a ${name}. Se continuar, você passa a ser o responsável.`,
-  AssignTakeOverAction: "Assumir chamado",
+  AssignTakeOverTitle: "Reatribuir este chamado?",
+  AssignTakeOverDescription: (name: string, target: string) =>
+    `Este chamado já está atribuído a ${name}. Se continuar, o responsável passa a ser ${target}.`,
+  AssignTakeOverAction: "Reatribuir chamado",
+  AssignNoPermission: "Você não tem permissão para atribuir chamados.",
+  AssigneesRetry: "Tentar novamente",
   CloseAction: "Fechar chamado",
   ReopenAction: "Reabrir chamado",
   CloseTitle: "Fechar este chamado?",

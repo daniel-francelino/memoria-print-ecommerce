@@ -190,6 +190,7 @@ export const supportAdminGetOutputSchema = z.object({
     version: z.number().int().positive(),
     customerEmail: z.string().nullable(),
     assignedToMe: z.boolean(),
+    assigneeId: z.string().uuid().nullable(),
     assigneeName: z.string().nullable(),
     createdAt: z.string(),
     updatedAt: z.string(),

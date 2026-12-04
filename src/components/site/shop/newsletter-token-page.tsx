@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { shopLinkClass } from "@/components/site/shop/shop-styles";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
@@ -14,7 +15,6 @@ const PageState = {
 } as const;
 type PageState = (typeof PageState)[keyof typeof PageState];
 
-const HOME_PATH = "/";
 const CONFIRM_BUTTON_CLASS =
   "inline-flex min-h-11 items-center justify-center self-start rounded-full bg-terracota-escura px-6 py-3 text-sm font-semibold text-areia-clara transition-colors hover:bg-tinta focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
@@ -97,9 +97,9 @@ export function NewsletterTokenPage({
         </button>
       ) : null}
       {state === PageState.Done || state === PageState.Invalid ? (
-        <a href={HOME_PATH} className={`${shopLinkClass} inline-flex min-h-11 items-center`}>
+        <Link to="/" className={shopLinkClass}>
           {state === PageState.Invalid ? texts.resubscribe : texts.home}
-        </a>
+        </Link>
       ) : null}
     </div>
   );

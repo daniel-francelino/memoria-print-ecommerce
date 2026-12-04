@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { skipToken, useQuery } from "@tanstack/react-query";
 import { shopMutedLinkClass } from "@/components/site/shop/shop-styles";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
@@ -11,13 +11,23 @@ const activeLinkProps = {
   className: "font-semibold text-tinta no-underline",
 } as const;
 
+const SETTINGS_PATH = "/account/settings";
+const ADDRESSES_PATH = "/account/addresses";
+
+const isSettingsArea = (pathname: string) =>
+  pathname === ADDRESSES_PATH ||
+  pathname.startsWith(`${ADDRESSES_PATH}/`) ||
+  pathname === SETTINGS_PATH ||
+  pathname.startsWith(`${SETTINGS_PATH}/`);
+
 const itemClass = cn(shopMutedLinkClass, "shrink-0 snap-start whitespace-nowrap");
 
 export function AccountNav() {
   const texts = useShopTexts().account.nav;
   const favoritesLabel = useShopTexts().favorites.navLabel;
-  const addressesLabel = useShopTexts().addresses.navLabel;
   const supportLabel = useShopTexts().support.navLabel;
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const settingsActive = isSettingsArea(pathname);
   const cachedSession = useQuery<AccountSessionView>({
     queryKey: [QueryKey.AccountSession],
     queryFn: skipToken,
@@ -42,13 +52,14 @@ export function AccountNav() {
         <Link to="/account/favorites" activeProps={activeLinkProps} className={itemClass}>
           {favoritesLabel}
         </Link>
-        <Link to="/account/addresses" activeProps={activeLinkProps} className={itemClass}>
-          {addressesLabel}
-        </Link>
         <Link to="/account/support" activeProps={activeLinkProps} className={itemClass}>
           {supportLabel}
         </Link>
-        <Link to="/account/settings" activeProps={activeLinkProps} className={itemClass}>
+        <Link
+          to="/account/settings"
+          {...(settingsActive ? activeLinkProps : {})}
+          className={cn(itemClass, settingsActive && activeLinkProps.className)}
+        >
           {texts.settings}
         </Link>
       </nav>

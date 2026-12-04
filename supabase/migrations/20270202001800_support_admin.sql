@@ -164,6 +164,7 @@ begin
       'version', t.version,
       'customerEmail', v_email,
       'assignedToMe', t.assignee_id is not null and t.assignee_id = auth.uid(),
+      'assigneeId', t.assignee_id,
       'assigneeName', v_assignee,
       'createdAt', t.created_at,
       'updatedAt', t.updated_at,

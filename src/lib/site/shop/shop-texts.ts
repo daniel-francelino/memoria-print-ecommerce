@@ -144,6 +144,7 @@ export interface ShopTexts {
     loading: string;
     loadFailed: string;
     retry: string;
+    opensNewTab: string;
     savedOn: string;
     savedOff: string;
     failed: string;
@@ -222,7 +223,11 @@ export interface ShopTexts {
     working: string;
     cancelled: string;
     verifying: string;
+    previousFailed: string;
+    previousFailedHelp: string;
     notEligible: string;
+    notEligibleHelp: string;
+    quietHeading: string;
     failed: string;
   };
   invoices: {
@@ -233,6 +238,8 @@ export interface ShopTexts {
     open: string;
     opening: string;
     openFor: (label: string, reference: string) => string;
+    loading: string;
+    retry: string;
     failed: string;
   };
   reorder: {
@@ -619,7 +626,13 @@ export interface ShopTexts {
       loadError: string;
     };
     orderDetail: { back: string; notFound: string; codeNote: string; codeNoteLink: string };
-    nav: { label: string; orders: string; settings: string; signOut: string };
+    nav: {
+      label: string;
+      orders: string;
+      settings: string;
+      signOut: string;
+      signingOut: string;
+    };
     signOutFailed: string;
     state: {
       title: Record<AccountStateKey, string>;
@@ -672,6 +685,8 @@ export interface ShopTexts {
         email: string;
         sessions: string;
         erase: string;
+        addressesHeading: string;
+        addressesLink: string;
       };
     };
     linkGoogle: {
@@ -823,9 +838,9 @@ const pt: ShopTexts = {
       "O seu e-mail ficou na lista. Pode cancelar quando quiser, com um clique em qualquer mensagem.",
     unsubscribedTitle: "E-mail removido",
     unsubscribedLead: "O seu e-mail foi apagado da lista e não receberá mais mensagens.",
-    invalidTitle: "Este link já não vale",
+    invalidTitle: "Esta ligação já não vale",
     invalidLead:
-      "O link pode ter expirado ou já ter sido usado. Pode pedir um novo na página inicial.",
+      "A ligação pode ter expirado ou já ter sido usada. Pode pedir um novo na página inicial.",
     resubscribe: "Ir para a página inicial",
     home: "Voltar à loja",
     confirmPageTitle: "Confirmar subscrição",
@@ -840,12 +855,13 @@ const pt: ShopTexts = {
     loading: "A carregar a sua preferência…",
     loadFailed: "Não foi possível carregar a sua preferência.",
     retry: "Tentar novamente",
+    opensNewTab: "(abre noutro separador)",
     savedOn: "Receberá novidades por e-mail.",
     savedOff: "Deixará de receber novidades por e-mail.",
     failed: "Não foi possível guardar a alteração. Tente novamente.",
     rateLimited: "Fez várias alterações seguidas. Aguarde um pouco e tente novamente.",
     unsubscribeNote:
-      "Cada e-mail de novidades inclui o seu próprio link para cancelar a subscrição.",
+      "Cada e-mail de novidades inclui a sua própria ligação para cancelar a subscrição.",
     policy: "Política de privacidade",
   },
   waitlistPages: {
@@ -920,10 +936,13 @@ const pt: ShopTexts = {
     keep: "Manter encomenda",
     working: "A cancelar…",
     cancelled: "A encomenda foi cancelada. Enviámos-lhe um e-mail.",
-    verifying:
-      "Recebemos o seu pedido e estamos a confirmar o cancelamento. Enviamos um e-mail quando estiver concluído.",
-    notEligible:
-      "Esta encomenda já não pode ser cancelada aqui. Fale connosco se precisar de ajuda.",
+    verifying: "Estamos a confirmar o cancelamento. Pode voltar a esta página mais tarde.",
+    previousFailed:
+      "A tentativa anterior de cancelamento não foi concluída. Pode tentar de novo ou",
+    previousFailedHelp: "falar connosco.",
+    notEligible: "Esta encomenda já não pode ser cancelada aqui.",
+    notEligibleHelp: "Fale connosco se precisar de ajuda.",
+    quietHeading: "Precisa de cancelar?",
     failed: "Não foi possível cancelar agora. Tente novamente.",
   },
   invoices: {
@@ -934,6 +953,8 @@ const pt: ShopTexts = {
     open: "Abrir",
     opening: "A abrir…",
     openFor: (label, reference) => `Abrir ${label} ${reference}`,
+    loading: "A carregar documentos…",
+    retry: "Tentar novamente",
     failed: "Não foi possível abrir o documento. Tente novamente.",
   },
   reorder: {
@@ -985,21 +1006,21 @@ const pt: ShopTexts = {
     cancel: "Cancelar",
     edit: "Editar",
     editFor: (name) => `Editar a morada ${name}`,
-    remove: "Eliminar",
-    removeFor: (name) => `Eliminar a morada ${name}`,
-    deleteTitle: "Eliminar esta morada?",
+    remove: "Retirar",
+    removeFor: (name) => `Retirar a morada ${name}`,
+    deleteTitle: "Retirar esta morada?",
     deleteBody: "A morada deixa de estar guardada na sua conta. As encomendas já feitas não mudam.",
-    deleteConfirm: "Eliminar morada",
+    deleteConfirm: "Retirar morada",
     saved: "Morada guardada.",
-    deleted: "Morada eliminada.",
+    deleted: "Morada retirada.",
     saveFailed: "Não foi possível guardar a morada. Verifique os campos e tente novamente.",
-    deleteFailed: "Não foi possível eliminar a morada. Tente novamente.",
-    limit: "Atingiu o limite de 5 moradas. Elimine uma para adicionar outra.",
+    deleteFailed: "Não foi possível retirar a morada. Tente novamente.",
+    limit: "Atingiu o limite de 5 moradas. Retire uma para adicionar outra.",
     conflict: "Esta morada foi alterada noutro dispositivo. Atualizámos a lista; tente de novo.",
     gone: "Esta morada já não existe.",
     invalid: "Verifique os campos da morada.",
     privacy:
-      "Guardamos estes dados só para si e pode eliminá-los quando quiser. Ao apagar a conta, as moradas também são apagadas.",
+      "Guardamos estes dados só para si e pode apagá-los quando quiser. Ao apagar a conta, as moradas também são apagadas.",
     back: "Voltar às definições",
   },
   card: {
@@ -1410,12 +1431,12 @@ const pt: ShopTexts = {
     customOrders: {
       heading: "Encomendas personalizadas",
       listLabel: "Lista de encomendas personalizadas",
-      hint: "As encomendas personalizadas são acompanhadas e aprovadas através do link da nossa equipa.",
+      hint: "As encomendas personalizadas são acompanhadas e aprovadas através da ligação da nossa equipa.",
       due: (date) => `Entrega prevista: ${date}`,
       awaitingApproval: "Aguarda a sua aprovação",
       withLink:
-        "Use o link do e-mail da nossa equipa ou peça-nos ajuda. A página pede a palavra-passe que a equipa lhe indicar.",
-      withoutLink: "Se não encontrar o link, fale connosco.",
+        "Use a ligação do e-mail da nossa equipa ou peça-nos ajuda. A página pede a palavra-passe que a equipa lhe indicar.",
+      withoutLink: "Se não encontrar a ligação, fale connosco.",
       loadError: "Não foi possível carregar as encomendas personalizadas.",
     },
     orderDetail: {
@@ -1429,6 +1450,7 @@ const pt: ShopTexts = {
       orders: "Encomendas",
       settings: "Definições",
       signOut: "Sair",
+      signingOut: "A sair…",
     },
     signOutFailed: "Não foi possível terminar a sessão agora. Tente novamente.",
     state: {
@@ -1497,6 +1519,8 @@ const pt: ShopTexts = {
         email: "Alterar e-mail",
         sessions: "Sessões ativas",
         erase: "Apagar conta",
+        addressesHeading: "Moradas guardadas",
+        addressesLink: "Gerir moradas",
       },
     },
     linkGoogle: {
@@ -1686,6 +1710,7 @@ const en: ShopTexts = {
     loading: "Loading your preference…",
     loadFailed: "We could not load your preference.",
     retry: "Try again",
+    opensNewTab: "(opens in a new tab)",
     savedOn: "You will receive news by email.",
     savedOff: "You will no longer receive news by email.",
     failed: "We could not save the change. Please try again.",
@@ -1765,9 +1790,12 @@ const en: ShopTexts = {
     keep: "Keep order",
     working: "Cancelling…",
     cancelled: "The order was cancelled. We sent you an e-mail.",
-    verifying:
-      "We received your request and are confirming the cancellation. We will e-mail you when it is done.",
-    notEligible: "This order can no longer be cancelled here. Contact us if you need help.",
+    verifying: "We are confirming the cancellation. You can come back to this page later.",
+    previousFailed: "The previous cancellation attempt was not completed. You can try again or",
+    previousFailedHelp: "contact us.",
+    notEligible: "This order can no longer be cancelled here.",
+    notEligibleHelp: "Contact us if you need help.",
+    quietHeading: "Need to cancel?",
     failed: "We could not cancel right now. Please try again.",
   },
   invoices: {
@@ -1778,6 +1806,8 @@ const en: ShopTexts = {
     open: "Open",
     opening: "Opening…",
     openFor: (label, reference) => `Open ${label} ${reference}`,
+    loading: "Loading documents…",
+    retry: "Try again",
     failed: "We could not open the document. Please try again.",
   },
   reorder: {
@@ -2267,6 +2297,7 @@ const en: ShopTexts = {
       orders: "Orders",
       settings: "Settings",
       signOut: "Sign out",
+      signingOut: "Signing out…",
     },
     signOutFailed: "We could not sign you out right now. Please try again.",
     state: {
@@ -2335,6 +2366,8 @@ const en: ShopTexts = {
         email: "Change e-mail",
         sessions: "Active sessions",
         erase: "Delete account",
+        addressesHeading: "Saved addresses",
+        addressesLink: "Manage addresses",
       },
     },
     linkGoogle: {
@@ -2523,6 +2556,7 @@ const es: ShopTexts = {
     loading: "Cargando tu preferencia…",
     loadFailed: "No pudimos cargar tu preferencia.",
     retry: "Intentar de nuevo",
+    opensNewTab: "(se abre en otra pestaña)",
     savedOn: "Recibirás novedades por correo electrónico.",
     savedOff: "Dejarás de recibir novedades por correo electrónico.",
     failed: "No pudimos guardar el cambio. Inténtalo de nuevo.",
@@ -2602,9 +2636,13 @@ const es: ShopTexts = {
     keep: "Mantener pedido",
     working: "Cancelando…",
     cancelled: "El pedido se ha cancelado. Te hemos enviado un e-mail.",
-    verifying:
-      "Hemos recibido tu solicitud y estamos confirmando la cancelación. Te escribiremos cuando termine.",
-    notEligible: "Este pedido ya no se puede cancelar aquí. Escríbenos si necesitas ayuda.",
+    verifying: "Estamos confirmando la cancelación. Puedes volver a esta página más tarde.",
+    previousFailed:
+      "El intento de cancelación anterior no se completó. Puedes intentarlo de nuevo o",
+    previousFailedHelp: "escribirnos.",
+    notEligible: "Este pedido ya no se puede cancelar aquí.",
+    notEligibleHelp: "Escríbenos si necesitas ayuda.",
+    quietHeading: "¿Necesitas cancelar?",
     failed: "No se pudo cancelar ahora. Inténtalo de nuevo.",
   },
   invoices: {
@@ -2615,6 +2653,8 @@ const es: ShopTexts = {
     open: "Abrir",
     opening: "Abriendo…",
     openFor: (label, reference) => `Abrir ${label} ${reference}`,
+    loading: "Cargando documentos…",
+    retry: "Intentar de nuevo",
     failed: "No se pudo abrir el documento. Inténtalo de nuevo.",
   },
   reorder: {
@@ -3108,6 +3148,7 @@ const es: ShopTexts = {
       orders: "Pedidos",
       settings: "Ajustes",
       signOut: "Cerrar sesión",
+      signingOut: "Cerrando sesión…",
     },
     signOutFailed: "No se pudo cerrar la sesión ahora. Inténtalo de nuevo.",
     state: {
@@ -3178,6 +3219,8 @@ const es: ShopTexts = {
         email: "Cambiar correo",
         sessions: "Sesiones activas",
         erase: "Eliminar cuenta",
+        addressesHeading: "Direcciones guardadas",
+        addressesLink: "Gestionar direcciones",
       },
     },
     linkGoogle: {

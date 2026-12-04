@@ -52,9 +52,10 @@ export function AccountSignOutButton() {
         type="button"
         onClick={() => void signOut()}
         disabled={busy}
+        aria-busy={busy}
         className={shopSecondaryButtonClass}
       >
-        {texts.nav.signOut}
+        {busy ? texts.nav.signingOut : texts.nav.signOut}
       </button>
       <AccountMessage
         message={failed ? texts.signOutFailed : null}

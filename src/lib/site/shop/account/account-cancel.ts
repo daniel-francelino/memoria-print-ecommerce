@@ -10,6 +10,7 @@ import {
 import {
   AccountCancelFailure,
   AccountCancelKind,
+  AccountCancelRefundState,
   AccountCancelStatus,
   accountCancelPrepareSchema,
   accountCancelStateSchema,
@@ -49,6 +50,11 @@ const withDeadlockRetry = async (run: () => Promise<unknown>): Promise<unknown> 
   }
 };
 
+const NO_STATE: AccountCancelStateOutcome = {
+  eligible: false,
+  refundState: AccountCancelRefundState.None,
+};
+
 const outcome = (kind: AccountCancelKind): AccountCancelOutcome => ({ kind });
 
 export const runGetAccountCancelState = async (
@@ -57,10 +63,10 @@ export const runGetAccountCancelState = async (
   token: string | null,
   input: CancelAccountOrder,
 ): Promise<AccountCancelStateOutcome> => {
-  if (!token) return { eligible: false };
+  if (!token) return NO_STATE;
   if (!(await deps.allowed(`${SCOPE_STATE}:ip:${ipHash}`, STATE_PER_IP, HOUR))) {
     deps.fail(AccountCancelFailure.RateLimited);
-    return { eligible: false };
+    return NO_STATE;
   }
   try {
     const parsed = accountCancelStateSchema.safeParse(
@@ -69,10 +75,14 @@ export const runGetAccountCancelState = async (
         p_number: input.number,
       }),
     );
-    return { eligible: parsed.success && parsed.data.eligible };
+    if (!parsed.success) {
+      deps.fail(AccountCancelFailure.StateInvalid);
+      return NO_STATE;
+    }
+    return { eligible: parsed.data.eligible, refundState: parsed.data.refund_state };
   } catch {
     deps.fail(AccountCancelFailure.StateFailed);
-    return { eligible: false };
+    return NO_STATE;
   }
 };
 

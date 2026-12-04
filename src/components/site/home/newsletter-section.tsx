@@ -4,9 +4,11 @@ import { Button } from "@/components/shared/ui/button";
 import { Checkbox } from "@/components/shared/ui/checkbox";
 import { Input } from "@/components/shared/ui/input";
 import { Label } from "@/components/shared/ui/label";
+import { LegalLink } from "@/components/site/shop/legal-link";
 import { FadeIn } from "@/components/site/motion/fade-in";
 import { useRender } from "@/hooks/site/render/use-render";
 import type { Language } from "@/lib/shared/content/types";
+import { LegalPage } from "@/lib/shared/legal-paths";
 import { NEWSLETTER_CONSENT_TEXT } from "@/lib/site/newsletter/newsletter-consent";
 import { joinNewsletter } from "@/lib/site/newsletter/newsletter.functions";
 
@@ -49,7 +51,15 @@ const emailSchema = z.string().trim().email().max(254);
 
 const FORM_TEXTS: Record<
   Language,
-  { email: string; emailInvalid: string; sending: string; hint: string; preview: string }
+  {
+    email: string;
+    emailInvalid: string;
+    sending: string;
+    hint: string;
+    preview: string;
+    policy: string;
+    opensNewTab: string;
+  }
 > = {
   pt: {
     email: "O seu e-mail",
@@ -57,6 +67,8 @@ const FORM_TEXTS: Record<
     sending: "A enviar…",
     hint: "Indique um e-mail válido e aceite o consentimento para subscrever.",
     preview: "Na pré-visualização a subscrição fica desligada.",
+    policy: "Política de privacidade",
+    opensNewTab: "(abre noutro separador)",
   },
   en: {
     email: "Your e-mail",
@@ -64,6 +76,8 @@ const FORM_TEXTS: Record<
     sending: "Sending…",
     hint: "Enter a valid e-mail and tick the consent box to subscribe.",
     preview: "Subscribing is turned off in the preview.",
+    policy: "Privacy policy",
+    opensNewTab: "(opens in a new tab)",
   },
   es: {
     email: "Tu e-mail",
@@ -71,6 +85,8 @@ const FORM_TEXTS: Record<
     sending: "Enviando…",
     hint: "Indica un e-mail válido y marca el consentimiento para suscribirte.",
     preview: "En la vista previa la suscripción está desactivada.",
+    policy: "Política de privacidad",
+    opensNewTab: "(se abre en otra pestaña)",
   },
 };
 
@@ -195,19 +211,23 @@ export function NewsletterSection({ t }: { t: NewsletterTexts }) {
               onChange={(event) => setHoneypot(event.target.value)}
             />
           </div>
-          <div className="flex items-start gap-3">
+          <div className="relative flex items-start gap-3">
             <Checkbox
               id={FIELD_IDS.consent}
               checked={consent}
               disabled={busy}
               onCheckedChange={(value) => setConsent(value === true)}
-              className="mt-0.5"
+              className="mt-3.5 after:absolute after:-inset-3 after:content-['']"
             />
             <Label
               htmlFor={FIELD_IDS.consent}
               className="min-h-11 text-sm font-normal leading-relaxed text-tinta-suave"
             >
-              {NEWSLETTER_CONSENT_TEXT[locale]}
+              {NEWSLETTER_CONSENT_TEXT[locale]}{" "}
+              <LegalLink page={LegalPage.Privacy} newTab>
+                {texts.policy}
+                <span className="sr-only"> {texts.opensNewTab}</span>
+              </LegalLink>
             </Label>
           </div>
           {problem ? (

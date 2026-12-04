@@ -9,6 +9,7 @@ export const AccountCancelStatus = { Ok: "ok", NotEligible: "not_eligible" } as 
 export const AccountCancelFailure = {
   RateLimited: "account_cancel_rate_limited",
   StateFailed: "account_cancel_state_failed",
+  StateInvalid: "account_cancel_state_invalid",
   PrepareFailed: "account_cancel_prepare_failed",
   GatewayUnavailable: "account_cancel_gateway_unavailable",
 } as const;
@@ -21,10 +22,27 @@ export const AccountCancelKind = {
 } as const;
 export type AccountCancelKind = (typeof AccountCancelKind)[keyof typeof AccountCancelKind];
 
-export const accountCancelStateSchema = z.object({
-  status: z.literal(AccountCancelStatus.Ok),
-  eligible: z.boolean(),
-});
+export const AccountCancelRefundState = {
+  None: "none",
+  Pending: "pending",
+  Succeeded: "succeeded",
+  Failed: "failed",
+} as const;
+export type AccountCancelRefundState =
+  (typeof AccountCancelRefundState)[keyof typeof AccountCancelRefundState];
+
+export const accountCancelStateSchema = z
+  .object({
+    status: z.literal(AccountCancelStatus.Ok),
+    eligible: z.boolean(),
+    refund_state: z.enum([
+      AccountCancelRefundState.None,
+      AccountCancelRefundState.Pending,
+      AccountCancelRefundState.Succeeded,
+      AccountCancelRefundState.Failed,
+    ]),
+  })
+  .strict();
 
 export const accountCancelPrepareSchema = z.union([
   z.object({
@@ -43,5 +61,8 @@ export const accountCancelPrepareSchema = z.union([
   z.object({ status: z.literal(AccountCancelStatus.NotEligible) }),
 ]);
 
-export type AccountCancelStateOutcome = { eligible: boolean };
+export type AccountCancelStateOutcome = {
+  eligible: boolean;
+  refundState: AccountCancelRefundState;
+};
 export type AccountCancelOutcome = { kind: AccountCancelKind };

@@ -58,16 +58,9 @@ export function OrderDetail({ number }: { number: string }) {
         {texts.orderDetail.back}
       </Link>
       <TrackingOrderView order={query.data} showNumber={false} />
-      <ReorderButton number={query.data.number} />
       <OrderInvoices number={query.data.number} />
-      <OrderCancel number={query.data.number} />
-      <p className="text-sm text-tinta-suave">
-        {texts.orderDetail.codeNote}{" "}
-        <a href={TRACK_PATH} className={shopLinkClass}>
-          {texts.orderDetail.codeNoteLink}
-        </a>
-      </p>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <ReorderButton number={query.data.number} />
         <Link
           to="/account/support/new"
           search={{ order: query.data.number }}
@@ -82,6 +75,13 @@ export function OrderDetail({ number }: { number: string }) {
           {supportTexts.emailFallback} {EMAIL_ADDRESS}
         </a>
       </div>
+      <p className="text-sm text-tinta-suave">
+        {texts.orderDetail.codeNote}{" "}
+        <a href={TRACK_PATH} className={shopLinkClass}>
+          {texts.orderDetail.codeNoteLink}
+        </a>
+      </p>
+      <OrderCancel number={query.data.number} />
     </AccountShell>
   );
 }

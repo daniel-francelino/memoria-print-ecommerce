@@ -3,7 +3,7 @@ import { CheckoutField } from "@/components/site/shop/checkout-field";
 import { FieldGroup } from "@/components/shared/admin/field-group";
 import { Checkbox } from "@/components/shared/ui/checkbox";
 import { Label } from "@/components/shared/ui/label";
-import { shopControlClass, shopLinkClass } from "@/components/site/shop/shop-styles";
+import { shopControlClass, shopInlineLinkClass } from "@/components/site/shop/shop-styles";
 import type { AccountAddress } from "@/lib/site/shop/account/account-addresses-types";
 import {
   pickAddress,
@@ -299,7 +299,7 @@ export function CheckoutForm({
               href={TERMS_PATH}
               target="_blank"
               rel="noopener noreferrer"
-              className={shopLinkClass}
+              className={shopInlineLinkClass}
             >
               {texts.termsLink}
             </a>
@@ -328,7 +328,7 @@ export function CheckoutForm({
               href={TERMS_PATH}
               target="_blank"
               rel="noopener noreferrer"
-              className={shopLinkClass}
+              className={shopInlineLinkClass}
             >
               {texts.termsLink}
             </a>

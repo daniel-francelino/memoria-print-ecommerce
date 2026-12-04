@@ -19,3 +19,13 @@ export const isPath = (pathname: string, path: string) => {
 
 export const PAYMENT_PARAM = "payment";
 export const PAYMENT_NOT_COMPLETED = "not_completed";
+
+export const TOKEN_PAGE_PATHS: readonly string[] = [
+  "/newsletter/confirm",
+  "/newsletter/unsubscribe",
+  "/shop/waitlist/confirm",
+  "/shop/waitlist/forget",
+];
+
+export const isTokenPagePath = (pathname: string) =>
+  TOKEN_PAGE_PATHS.some((path) => isPath(pathname, path));

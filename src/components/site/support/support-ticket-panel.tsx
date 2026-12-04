@@ -81,14 +81,19 @@ function AssignBox({ ticket }: { ticket: Ticket }) {
   const auth = useAuth();
   const { busy, run } = useSupportAction();
   const userId = auth.user?.id ?? null;
-  const [confirming, setConfirming] = useState(false);
-  const takesOver = !ticket.assignedToMe && ticket.assigneeName !== null;
+  const [target, setTarget] = useState<string | null>(null);
+  const heldByOther = !ticket.assignedToMe && ticket.assigneeName !== null;
   const assignees = useQuery({
     queryKey: [QueryKey.SupportAdminAssignees],
     queryFn: () => listSupportAssignees(),
     staleTime: ASSIGNEES_STALE_MS,
   });
   const people = assignees.data?.ok ? assignees.data.assignees : [];
+  const canAssign = can(auth, Action.Support.Reply);
+  const loadFailed = assignees.isError || (assignees.data !== undefined && !assignees.data.ok);
+  const reasonId = `support-assignee-reason-${ticket.number}`;
+  const targetName =
+    people.find((person) => person.id === target)?.name || SupportText.AssigneeUnnamed;
 
   const assign = (assigneeId: string | null) =>
     run(
@@ -98,7 +103,8 @@ function AssignBox({ ticket }: { ticket: Ticket }) {
 
   const choose = (value: string) => {
     if (value === NO_ASSIGNEE) return void assign(null);
-    if (value === userId && takesOver) return setConfirming(true);
+    if (value === ticket.assigneeId) return;
+    if (heldByOther) return setTarget(value);
     void assign(value);
   };
 
@@ -112,8 +118,15 @@ function AssignBox({ ticket }: { ticket: Ticket }) {
       </p>
       <div className="space-y-1.5">
         <Label htmlFor={`support-assignee-${ticket.number}`}>{SupportText.AssignLabel}</Label>
-        <Select value="" onValueChange={choose} disabled={busy || assignees.isPending}>
-          <SelectTrigger id={`support-assignee-${ticket.number}`}>
+        <Select
+          value={ticket.assigneeId ?? ""}
+          onValueChange={choose}
+          disabled={busy || assignees.isPending || !canAssign || loadFailed}
+        >
+          <SelectTrigger
+            id={`support-assignee-${ticket.number}`}
+            aria-describedby={!canAssign || loadFailed ? reasonId : undefined}
+          >
             <SelectValue
               placeholder={
                 assignees.isPending
@@ -132,21 +145,39 @@ function AssignBox({ ticket }: { ticket: Ticket }) {
             ))}
           </SelectContent>
         </Select>
-        {assignees.data && !assignees.data.ok ? (
-          <p className="text-xs text-destructive">{SupportText.AssigneesFailure}</p>
+        {!canAssign ? (
+          <p id={reasonId} className="text-sm text-muted-foreground">
+            {SupportText.AssignNoPermission}
+          </p>
+        ) : loadFailed ? (
+          <div id={reasonId} className="flex flex-wrap items-center gap-2">
+            <p role="alert" className="text-sm text-destructive">
+              {SupportText.AssigneesFailure}
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={assignees.isFetching}
+              onClick={() => void assignees.refetch()}
+            >
+              {SupportText.AssigneesRetry}
+            </Button>
+          </div>
         ) : null}
       </div>
       {userId ? (
         <ConfirmDialog
-          open={confirming}
-          onOpenChange={setConfirming}
+          open={target !== null}
+          onOpenChange={(open) => !open && setTarget(null)}
           title={SupportText.AssignTakeOverTitle}
           description={SupportText.AssignTakeOverDescription(
             ticket.assigneeName ?? SupportText.NoAssignee,
+            target === userId ? SupportText.AssignedToMe.toLowerCase() : targetName,
           )}
           confirmLabel={SupportText.AssignTakeOverAction}
           busy={busy}
-          onConfirm={() => assign(userId)}
+          onConfirm={() => assign(target)}
         />
       ) : null}
     </SectionCard>

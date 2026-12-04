@@ -30,12 +30,13 @@ const LOADING = "Carregando…";
 const LOAD_ERROR = "Não foi possível carregar o funil da loja.";
 const EMPTY = "Sem dados no período.";
 const NOTE =
-  "Visualizações de produto ainda não são contadas: a loja não registra eventos do navegador antes de um aviso de consentimento. Checkouts iniciados e pagos vêm dos checkouts da loja criados no período (mesma população): pago é o checkout que está pago agora. Abandonados = iniciados menos pagos e inclui checkouts aguardando pagamento.";
+  "Visualizações não são contadas (sem consentimento): a loja não registra eventos do navegador antes de um aviso de consentimento. Checkouts iniciados e pagos vêm dos checkouts da loja criados no período (mesma população): pago é o checkout que está pago agora. Abandonados = iniciados menos pagos e inclui checkouts aguardando pagamento.";
 const COUNTERS_SINCE_PREFIX = "Contagem de adições à sacola desde";
 const COUNTERS_NONE = "Ainda não há adições à sacola contadas.";
 const QUALITY_FLAG =
   "Atenção: há mais pagos do que checkouts iniciados. Os dados estão inconsistentes e precisam de verificação.";
-const QUALITY_MARK = " (!)";
+const QUALITY_MARK = "(!)";
+const QUALITY_MARK_TEXT = "dados inconsistentes";
 const NO_VALUE = "—";
 const TOTAL_LABEL = "Total";
 const PERCENT_DIGITS = 1;
@@ -49,16 +50,18 @@ function FunnelLine({ label, row }: { label: string; row: FunnelRow }) {
     <TableRow>
       <TableCell>
         {label}
-        {paidExceedsStartedOf(row) ? QUALITY_MARK : ""}
+        {paidExceedsStartedOf(row) ? (
+          <>
+            {" "}
+            <span aria-hidden>{QUALITY_MARK}</span>
+            <span className="text-destructive"> {QUALITY_MARK_TEXT}</span>
+          </>
+        ) : null}
       </TableCell>
-      <TableCell className="text-right">{row.productViews}</TableCell>
       <TableCell className="text-right">{row.addToBag}</TableCell>
       <TableCell className="text-right">{row.checkoutBegin}</TableCell>
       <TableCell className="text-right">{row.paid}</TableCell>
       <TableCell className="text-right">{abandonedOf(row)}</TableCell>
-      <TableCell className="text-right">
-        {percentOfBps(ratioBps(row.addToBag, row.productViews))}
-      </TableCell>
       <TableCell className="text-right">
         {percentOfBps(ratioBps(row.checkoutBegin, row.addToBag))}
       </TableCell>
@@ -80,12 +83,10 @@ function FunnelTable({ rows }: { rows: FunnelRow[] }) {
         <TableHeader>
           <TableRow>
             <TableHead>País</TableHead>
-            <TableHead className="text-right">Visualizações</TableHead>
             <TableHead className="text-right">Na sacola</TableHead>
             <TableHead className="text-right">Checkout iniciado</TableHead>
             <TableHead className="text-right">Pago</TableHead>
             <TableHead className="text-right">Abandonados</TableHead>
-            <TableHead className="text-right">Visualização → sacola</TableHead>
             <TableHead className="text-right">Sacola → checkout</TableHead>
             <TableHead className="text-right">Checkout → pago</TableHead>
           </TableRow>

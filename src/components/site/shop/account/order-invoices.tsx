@@ -17,11 +17,16 @@ import {
 
 const referenceOf = (invoice: AccountInvoice) => `${invoice.series} ${invoice.number}`.trim();
 
+const openDocument = (url: string) => {
+  const opened = window.open(url, "_blank", "noopener,noreferrer");
+  if (!opened) window.location.assign(url);
+};
+
 export function OrderInvoices({ number }: { number: string }) {
   const texts = useShopTexts().invoices;
   const running = useRef(false);
   const [openId, setOpenId] = useState<string | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [failedId, setFailedId] = useState<string | null>(null);
   const query = useQuery({
     queryKey: [QueryKey.AccountInvoices, number],
     queryFn: () => listAccountInvoices({ data: { number } }),
@@ -34,20 +39,27 @@ export function OrderInvoices({ number }: { number: string }) {
     if (running.current) return;
     running.current = true;
     setOpenId(invoice.id);
-    setFailed(false);
+    setFailedId(null);
     try {
       const result = await getAccountInvoiceUrl({ data: { number, document: invoice.id } });
       if (result.ok && isSafeInvoiceUrl(result.url, import.meta.env.DEV)) {
-        window.location.assign(result.url);
-      } else setFailed(true);
+        openDocument(result.url);
+      } else setFailedId(invoice.id);
     } catch {
-      setFailed(true);
+      setFailedId(invoice.id);
     } finally {
       running.current = false;
       setOpenId(null);
     }
   };
 
+  if (query.isPending) {
+    return (
+      <p role="status" aria-live="polite" className="min-h-11 text-sm text-tinta-suave">
+        {texts.loading}
+      </p>
+    );
+  }
   const items = query.data?.ok ? query.data.items : [];
   if (items.length === 0) return null;
 
@@ -79,13 +91,21 @@ export function OrderInvoices({ number }: { number: string }) {
                 onClick={() => void open(invoice)}
                 className={shopSecondaryButtonClass}
               >
-                {openId === invoice.id ? texts.opening : texts.open}
+                {openId === invoice.id
+                  ? texts.opening
+                  : failedId === invoice.id
+                    ? texts.retry
+                    : texts.open}
               </button>
+              {failedId === invoice.id ? (
+                <div className="basis-full">
+                  <AccountMessage message={texts.failed} kind={AccountMessageKind.Error} />
+                </div>
+              ) : null}
             </li>
           );
         })}
       </ul>
-      {failed ? <AccountMessage message={texts.failed} kind={AccountMessageKind.Error} /> : null}
     </section>
   );
 }

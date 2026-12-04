@@ -5,12 +5,16 @@ import { WhatsAppIcon } from "@/components/shared/icons/whatsapp-icon";
 import { LanguageSwitcher } from "@/components/site/layout/language-switcher";
 import { MotionLink } from "@/components/site/motion/motion-link";
 import { ShopAccountLink, ShopBagLink } from "@/components/site/shop/shop-header-links";
+import { siteFocusRingClass } from "@/components/site/shop/shop-styles";
 import type { BlockContent } from "@/lib/shared/content/blocks";
 import type { RenderLayout, RenderMenuItem } from "@/lib/shared/content/render-model";
 import type { Language, Translatable } from "@/lib/shared/content/types";
 import { cn } from "@/lib/shared/utils";
 import { siteButtonClass } from "@/lib/site/button-class";
 import { useRender } from "@/hooks/site/render/use-render";
+
+const LOGO_WIDTH = 740;
+const LOGO_HEIGHT = 410;
 
 const text = (value: unknown, language: Language) => {
   const t = value as Translatable | undefined;
@@ -52,8 +56,14 @@ function Logo() {
     ? resolve({ kind: "page", pageId: site.links.homePageId })
     : null;
   return (
-    <a href={home?.href ?? "/"} className="flex items-center">
-      <img src={logoMemoria} alt="Memoria Print" className="h-12 w-auto sm:h-14" />
+    <a href={home?.href ?? "/"} className={cn("flex items-center", siteFocusRingClass)}>
+      <img
+        src={logoMemoria}
+        alt="Memoria Print"
+        width={LOGO_WIDTH}
+        height={LOGO_HEIGHT}
+        className="h-12 w-auto sm:h-14"
+      />
     </a>
   );
 }
@@ -89,7 +99,10 @@ function HeaderStandard({ content }: { content: BlockContent }) {
                   <a
                     href={item.href}
                     {...linkProps(item)}
-                    className="inline-flex items-center gap-1 transition-colors hover:text-terracota"
+                    className={cn(
+                      "inline-flex items-center gap-1 transition-colors hover:text-terracota",
+                      siteFocusRingClass,
+                    )}
                   >
                     {item.label}
                     <ChevronDown className="size-3.5" aria-hidden />
@@ -100,7 +113,10 @@ function HeaderStandard({ content }: { content: BlockContent }) {
                         <a
                           href={child.href}
                           {...linkProps(child)}
-                          className="block px-4 py-2 transition-colors hover:bg-areia-escura hover:text-terracota"
+                          className={cn(
+                            "block px-4 py-2 transition-colors hover:bg-areia-escura hover:text-terracota",
+                            siteFocusRingClass,
+                          )}
                         >
                           {child.label}
                         </a>
@@ -113,7 +129,7 @@ function HeaderStandard({ content }: { content: BlockContent }) {
                   key={item.id}
                   href={item.href}
                   {...linkProps(item)}
-                  className="transition-colors hover:text-terracota"
+                  className={cn("transition-colors hover:text-terracota", siteFocusRingClass)}
                 >
                   {item.label}
                 </a>
@@ -133,7 +149,7 @@ function HeaderStandard({ content }: { content: BlockContent }) {
             <MotionLink
               href={cta.href}
               {...linkProps(cta)}
-              className={siteButtonClass("sm", "hidden sm:inline-block")}
+              className={siteButtonClass("sm", cn("hidden sm:inline-block", siteFocusRingClass))}
             >
               {ctaLabel}
             </MotionLink>
@@ -144,7 +160,10 @@ function HeaderStandard({ content }: { content: BlockContent }) {
               aria-expanded={open}
               aria-label={open ? "Fechar o menu" : "Abrir o menu"}
               onClick={() => setOpen((value) => !value)}
-              className="flex size-11 items-center justify-center rounded-full border border-borda text-tinta md:hidden"
+              className={cn(
+                "flex size-11 items-center justify-center rounded-full border border-borda text-tinta md:hidden",
+                siteFocusRingClass,
+              )}
             >
               {open ? (
                 <X className="size-5" aria-hidden />
@@ -164,7 +183,10 @@ function HeaderStandard({ content }: { content: BlockContent }) {
                   href={item.href}
                   {...linkProps(item)}
                   onClick={() => setOpen(false)}
-                  className="block rounded-xl px-3 py-3 text-base font-medium text-tinta hover:bg-areia-escura"
+                  className={cn(
+                    "block rounded-xl px-3 py-3 text-base font-medium text-tinta hover:bg-areia-escura",
+                    siteFocusRingClass,
+                  )}
                 >
                   {item.label}
                 </a>
@@ -176,7 +198,10 @@ function HeaderStandard({ content }: { content: BlockContent }) {
                           href={child.href}
                           {...linkProps(child)}
                           onClick={() => setOpen(false)}
-                          className="block rounded-xl px-3 py-2.5 text-sm text-tinta-suave hover:bg-areia-escura"
+                          className={cn(
+                            "block rounded-xl px-3 py-2.5 text-sm text-tinta-suave hover:bg-areia-escura",
+                            siteFocusRingClass,
+                          )}
                         >
                           {child.label}
                         </a>
@@ -191,7 +216,10 @@ function HeaderStandard({ content }: { content: BlockContent }) {
                 <a
                   href={cta.href}
                   {...linkProps(cta)}
-                  className={siteButtonClass("md", "block px-5 text-center")}
+                  className={siteButtonClass(
+                    "md",
+                    cn("block px-5 text-center", siteFocusRingClass),
+                  )}
                 >
                   {ctaLabel}
                 </a>
@@ -226,8 +254,10 @@ function Contacts({ content }: { content: BlockContent }) {
   const { site } = useRender();
   const { whatsapp, email } = site.contacts;
   const instagram = site.social.instagram;
-  const row =
-    "flex items-center gap-2 text-sm font-medium text-tinta-suave transition-colors hover:text-terracota";
+  const row = cn(
+    "flex items-center gap-2 text-sm font-medium text-tinta-suave transition-colors hover:text-terracota",
+    siteFocusRingClass,
+  );
   return (
     <div className="flex flex-col items-center gap-2 md:items-end">
       {content["showInstagram"] !== false && instagram ? (
@@ -268,7 +298,13 @@ function FooterColumns({ content }: { content: BlockContent }) {
     <footer className="border-t border-borda px-6 py-14">
       <div className="mx-auto flex max-w-6xl flex-col gap-10 md:flex-row md:justify-between">
         <div className="text-center md:text-left">
-          <img src={logoMemoria} alt="Memoria Print" className="mx-auto h-16 w-auto md:mx-0" />
+          <img
+            src={logoMemoria}
+            alt="Memoria Print"
+            width={LOGO_WIDTH}
+            height={LOGO_HEIGHT}
+            className="mx-auto h-16 w-auto md:mx-0"
+          />
           {tagline ? <p className="mt-3 max-w-xs text-sm text-tinta-suave">{tagline}</p> : null}
         </div>
         {columns.map((column, index) => (
@@ -297,7 +333,7 @@ function FooterColumn({ title, menuId }: { title: string; menuId: unknown }) {
             <a
               href={item.href}
               {...linkProps(item)}
-              className="transition-colors hover:text-terracota"
+              className={cn("transition-colors hover:text-terracota", siteFocusRingClass)}
             >
               {item.label}
             </a>
@@ -315,7 +351,13 @@ function FooterMinimal({ content }: { content: BlockContent }) {
     <footer className="border-t border-borda px-6 py-8">
       <div className="mx-auto flex max-w-6xl flex-col items-center gap-4 text-center md:flex-row md:justify-between md:text-left">
         <div className="flex flex-col items-center gap-2 md:flex-row md:gap-4">
-          <img src={logoMemoria} alt="Memoria Print" className="h-10 w-auto" />
+          <img
+            src={logoMemoria}
+            alt="Memoria Print"
+            width={LOGO_WIDTH}
+            height={LOGO_HEIGHT}
+            className="h-10 w-auto"
+          />
           {tagline ? <p className="text-sm text-tinta-suave">{tagline}</p> : null}
         </div>
         <Contacts content={content} />

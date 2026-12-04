@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { PaymentRefundState } from "@/lib/shared/payments/records";
 import { createFakePaymentGateway, FakeFailure } from "@/lib/shared/payments/fake";
@@ -15,6 +16,8 @@ import {
 import {
   AccountCancelFailure,
   AccountCancelKind,
+  AccountCancelRefundState,
+  accountCancelStateSchema,
   cancelAccountOrderSchema,
 } from "@/lib/site/shop/account/account-cancel-types";
 
@@ -33,6 +36,7 @@ type Options = {
   refundStatus?: RefundStatus;
   hasGateway?: boolean;
   deadlocks?: number;
+  refundState?: string;
 };
 
 const setup = async (options: Options = {}) => {
@@ -78,7 +82,11 @@ const setup = async (options: Options = {}) => {
   const rpc = vi.fn(async (name: string, args: Record<string, unknown>) => {
     calls.push({ name, args });
     if (name === ServiceRpc.CustomerOrderCancelState) {
-      return { status: "ok", eligible: enabled && eligible };
+      return {
+        status: "ok",
+        eligible: enabled && eligible,
+        refund_state: options.refundState ?? "none",
+      };
     }
     if (name === ServiceRpc.CustomerCancelPrepare) return prepared;
     if (name === ServiceRpc.PaymentRefundConfirm && deadlocksLeft > 0) {
@@ -112,7 +120,40 @@ describe("customer cancellation: P8 pure scenarios", () => {
 
   it("P8-01 state answer is false when the setting is off", async () => {
     const { deps } = await setup({ enabled: false });
-    expect(await runGetAccountCancelState(deps, IP, "tok", input)).toEqual({ eligible: false });
+    expect(await runGetAccountCancelState(deps, IP, "tok", input)).toEqual({
+      eligible: false,
+      refundState: AccountCancelRefundState.None,
+    });
+  });
+
+  it("state answer carries the server refund state after a reload", async () => {
+    const { deps } = await setup({ eligible: false, refundState: "pending" });
+    expect(await runGetAccountCancelState(deps, IP, "tok", input)).toEqual({
+      eligible: false,
+      refundState: AccountCancelRefundState.Pending,
+    });
+  });
+
+  it("state schema is strict and rejects unknown refund states and extra keys", () => {
+    const base = { status: "ok", eligible: true, refund_state: "none" };
+    expect(accountCancelStateSchema.safeParse(base).success).toBe(true);
+    expect(accountCancelStateSchema.safeParse({ ...base, refund_state: "requested" }).success).toBe(
+      false,
+    );
+    expect(accountCancelStateSchema.safeParse({ ...base, amount_cents: 1 }).success).toBe(false);
+    expect(accountCancelStateSchema.safeParse({ status: "ok", eligible: true }).success).toBe(
+      false,
+    );
+  });
+
+  it("malformed state answer fails closed", async () => {
+    const { deps } = await setup();
+    deps.rpc = vi.fn(async () => ({ status: "ok", eligible: true }));
+    expect(await runGetAccountCancelState(deps, IP, "tok", input)).toEqual({
+      eligible: false,
+      refundState: AccountCancelRefundState.None,
+    });
+    expect(deps.fail).toHaveBeenCalledWith(AccountCancelFailure.StateInvalid);
   });
 
   it("P8-02 eligible: full amount in integer cents, explicit currency, refund id key", async () => {
@@ -224,5 +265,33 @@ describe("customer cancellation: P8 pure scenarios", () => {
     expect(Object.keys(cancelAccountOrderSchema.parse({ number: "MP-1", amount: 1 }))).toEqual([
       "number",
     ]);
+  });
+});
+
+describe("customer_order_cancel_state refund_state output", () => {
+  const sql = readFileSync("supabase/migrations/20270202002000_customer_cancel.sql", "utf8")
+    .split(String.fromCharCode(13))
+    .join("");
+  const body = sql.slice(
+    sql.indexOf("create function public.customer_order_cancel_state"),
+    sql.indexOf("create function public.customer_cancel_prepare"),
+  );
+
+  it("derives the state from the live customer-cancel refund key only", () => {
+    expect(body).toContain("'^refund:customer_cancel:' || v_order::text || ':[0-9]+$'");
+    expect(body).not.toMatch(/idempotency_key like/);
+    expect(sql.split("idempotency_key ~ ('^' || v_prefix || '[0-9]+$')").length - 1).toBe(2);
+    expect(body).toContain("when v_state in ('requested', 'pending') then 'pending'");
+    expect(body).toContain("'refund_state', v_refund");
+  });
+
+  it("never exposes ids, amounts or gateway references", () => {
+    const output = body.slice(body.indexOf("return jsonb_build_object"));
+    expect(output).not.toMatch(/amount|_id|refund_id|external|idempotency|payment_/);
+  });
+
+  it("stays read-only and keeps the owner and setting gates", () => {
+    expect(body).not.toMatch(/\b(insert|update|delete|perform)\b/i);
+    expect(body).toContain("coalesce(v_on, false) and v_order is not null");
   });
 });

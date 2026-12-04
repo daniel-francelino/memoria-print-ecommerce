@@ -11,6 +11,7 @@ import {
 } from "@/lib/site/shop/account/account-cancel";
 import {
   AccountCancelKind,
+  AccountCancelRefundState,
   cancelAccountOrderSchema,
   type AccountCancelOutcome,
   type AccountCancelStateOutcome,
@@ -20,6 +21,11 @@ import { hashIp } from "@/lib/site/shop/ip-hash";
 import { allowed } from "@/lib/site/shop/rate-limit";
 
 const LOG_TAG = "account_cancel";
+
+const NO_STATE: AccountCancelStateOutcome = {
+  eligible: false,
+  refundState: AccountCancelRefundState.None,
+};
 
 const gatewayOrNull = () => {
   try {
@@ -52,7 +58,7 @@ export const getAccountCancelState = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<AccountCancelStateOutcome> => {
     markNoStore();
     const ipHash = await ipHashOf();
-    if (!ipHash) return { eligible: false };
+    if (!ipHash) return NO_STATE;
     return runGetAccountCancelState(buildDeps(), ipHash, readAccountToken(), data);
   });
 
