@@ -318,7 +318,7 @@ Regras:
 | **2 — Uso em feira** | Grelha otimizada (mais vendidos, filtros, estados de stock), «Acrescentar à banca», vendas em espera, estado de ligação, recuperação de tentativa pendente | Venda simples em **menos de 30 s** medida em telemóvel real; repetir após falha de rede devolve a mesma venda; a última unidade reservada a outra OS é recusada sem perder o carrinho |
 | **3 — Correções e recibo** | «Últimas vendas», anular, devolver e reembolsar com os efeitos visíveis, recibo de gestão, partilha | Devolver parte de uma linha com desconto não excede o líquido; reembolso em numerário reduz o esperado; recibo traz o aviso de documento sem valor fiscal |
 | **4 — Personalizados** | «Criar encomenda a partir do carrinho» (cliente, linhas, sinal) | Carrinho com artigo por produzir abre a OS com as linhas e o sinal recebido, sem baixar stock indevido |
-| **5 — Conveniência** | Leitura de SKU por câmara, PWA instalável, ecrã sempre ligado, atalhos configuráveis | Funciona num telemóvel de gama média; instalável; ecrã não bloqueia a meio de uma venda |
+| **5 — Conveniência** | Leitura de SKU por câmara, ecrã sempre ligado, atalhos configuráveis | Funciona num telemóvel de gama média; ecrã não bloqueia a meio de uma venda |
 | **6 — A decidir** | Rascunho no servidor entre dispositivos; vender offline; integração com software de faturação | Cada item com o seu documento e decisão |
 
 Em todas as fases: `npm run lint` e `npm run build` limpos; testes manuais com um role **sem** `pos.use`, outro **sem** `sales.apply_discount` e outro **sem** `costs.view`; teste real numa feira ou num dia de balcão antes de considerar a fase fechada.
@@ -397,7 +397,6 @@ Atualizado a 7 de outubro de 2026. **Fases 0 a 5 implementadas no código; as mi
 | Leitor de código físico | Um leitor USB/Bluetooth escreve o código e carrega em Enter: na caixa de pesquisa, Enter acrescenta o artigo (SKU exato, ou resultado único) e fica pronto para o seguinte | `pos-sell.tsx` |
 | Ecrã sempre ligado | Feito com a Screen Wake Lock API: ligado por omissão enquanto se vende, interruptor no cabeçalho, pedido de novo ao voltar ao separador; sem a API o interruptor não aparece | `use-wake-lock.ts` |
 | Atalhos de teclado | Teclas **/** (pesquisa), **F2** (cobrar) e **F4** (pôr em espera). Os **artigos fixados** foram retirados na auditoria (o botão repetia-se em todos os cartões); o menu por categorias e os mais vendidos primeiro cobrem o acesso rápido | `pos-sell.tsx` |
-| PWA | Instalável (ver [Mobile, tablet e PWA](../padroes/pwa-e-mobile.md)); o atalho da app instalada abre o PDV | `public/manifest.webmanifest` |
 | Seletor de espaços | Feito: botão em grelha (como o dos apps da Google) no cabeçalho do ERP e do PDV, com «Gestão», «Ponto de venda» (só com `pos.use`) e «Site» (planeado, ainda desativado «Em breve»); marca o espaço atual. Esconde-se se só houver um espaço disponível | `space-switcher.tsx` |
 | Venda ligada à sessão | `pos_create_sale` chama `create_sale` (mesma transação) e grava `sales.pos_session_id`; `create_sale` **não** foi alterado | migração |
 

@@ -73,7 +73,7 @@ Vêm da lista de ideias e entram logo a seguir ao MVP validado:
 - Faturação certificada e integração com a Autoridade Tributária (ver secção 10).
 - Integrações automáticas com Instagram, WhatsApp ou terminais de pagamento.
 - Multi-moeda e multi-idioma no backoffice (EUR e português do Brasil apenas).
-- Aplicação nativa; PWA instalável é uma evolução prevista, sem comprovação de implementação nesta fase.
+- Aplicação nativa ou PWA.
 
 ## 5. Requisitos por módulo
 
@@ -277,7 +277,7 @@ Notas de modelação:
 
 ## 8. Experiência em feira (mobile e tablet)
 
-- **PWA** instalável é uma evolução futura; nesta fase o modo feira funciona no navegador, com acesso rápido a «Nova venda».
+- Nesta fase o modo feira funciona no navegador, com acesso rápido a «Nova venda».
 - Alvos de toque grandes (mínimo 44 px), pouca digitação, teclado numérico para valores.
 - **Ligação fraca:** preservar o rascunho e permitir repetir o pedido de forma idempotente. A venda só fica confirmada após sucesso do servidor. Confirmação offline e sincronização entre dispositivos estão fora desta fase, conforme [Vendas](../modulos/vendas.md).
 - Leitura clara ao sol: contraste alto, sem depender de hover.

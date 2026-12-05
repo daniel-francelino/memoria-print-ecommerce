@@ -1,10 +1,10 @@
-# Mobile, tablet e PWA — auditoria, padrões e instalação
+# Mobile e tablet — auditoria e padrões
 
-> Estado: implementado a 7 de outubro de 2026. Validado com `tsc`, `eslint` e `vite build`. **Não foi testado em dispositivos reais nem com Lighthouse**; ver [Como testar](#6-como-testar) e [Pendências](#8-pendências-e-ideias-futuras).
+> Estado: implementado a 7 de outubro de 2026. Validado com `tsc`, `eslint` e `vite build`. **Não foi testado em dispositivos reais nem com Lighthouse**; ver [Como testar](#6-como-testar) e [Pendências](#7-pendências-e-ideias-futuras).
 
 ## 1. Objetivo
 
-Tornar o backoffice (`/admin`) utilizável com os dedos em telemóveis e tablets (alvos de toque, legibilidade, teclado, recortes do ecrã) e instalável como aplicação (PWA), seguindo o modelo do projeto Kortex: manifesto `standalone`, ícones 72–512 px com versões _maskable_, convite de instalação e cache só de ficheiros estáticos.
+Tornar o backoffice (`/admin`) utilizável com os dedos em telemóveis e tablets (alvos de toque, legibilidade, teclado, recortes do ecrã). O produto não é uma PWA.
 
 ## 2. Princípio: `pointer: coarse`, não só largura
 
@@ -15,8 +15,7 @@ Um iPad tem 820 px de largura mas usa dedos. Por isso os tamanhos de toque depen
 | Texto-base maior | `src/styles.css` (`@media (pointer: coarse)`) | `html` a 106,25 % (17 px); tudo o que está em `rem` acompanha |
 | Sem _zoom_ automático do iOS | `Input`, `Textarea` | `text-base` (16 px) em tátil; `text-sm` só com rato (`pointer-fine:`) |
 | Sem atraso de duplo toque nem realce cinzento | `src/styles.css` | `touch-action: manipulation` e `-webkit-tap-highlight-color` em botões, ligações, separadores e menus |
-| Zonas seguras (notch, barra inferior) | `viewport-fit=cover` em `__root.tsx`; cabeçalho, `main`, folhas, banner | `env(safe-area-inset-*)` |
-| Sem «puxar para atualizar» na app instalada | `src/styles.css` (`display-mode: standalone`) | `overscroll-behavior-y: none` |
+| Zonas seguras (notch, barra inferior) | `viewport-fit=cover` em `__root.tsx`; cabeçalho, `main`, folhas | `env(safe-area-inset-*)` |
 
 ### 2.1 Tamanhos mínimos (tátil)
 
@@ -51,46 +50,6 @@ Como as correções estão nos componentes base, **as páginas herdam-nas**. Sob
 - Calendário: em telemóvel abre na vista «Programação»; mês e semana ficam para tablet (texto mínimo de 12 px).
 - Texto abaixo de 12 px (`text-[11px]` no sino, `0.65–0.7rem` no calendário) passou a `text-xs`.
 
-## 3. PWA
-
-### 3.1 Ficheiros
-
-| Ficheiro | Função |
-|---|---|
-| `public/manifest.webmanifest` | Nome, `start_url: /admin`, `display: standalone`, cores Areia (`#f5efe7`), ícones, atalhos (PDV, Encomendas, Calendário) |
-| `public/sw.js` | Service worker (cache de estáticos e página offline) |
-| `public/offline.html` | Ecrã «Sem ligação» com «Tentar novamente», sem dependências |
-| `public/icons/*` | Ícones 72–512, _maskable_ 192/512 e `apple-touch-icon` (180) |
-| `scripts/generate-pwa-icons.cjs` | Gera os ícones a partir de `src/assets/shared/logo-memoria-transparent.png` (recorte da ilustração sobre Areia). **Não altera nem regenera o logótipo** |
-| `src/components/shared/admin/pwa-install-banner.tsx` | Regista o SW (só em produção) e mostra o convite de instalação; montado em `routes/admin/_app.tsx` |
-| `src/routes/__root.tsx` | `<link rel="manifest">`, `apple-touch-icon`, `theme-color`, metas Apple, `viewport-fit=cover` |
-
-Regenerar ícones: `node scripts/generate-pwa-icons.cjs` (usa `sharp`, já instalado).
-
-### 3.2 Estratégia de cache (`sw.js`)
-
-| Pedido | Estratégia | Porquê |
-|---|---|---|
-| `/assets/*` (ficheiros com hash) e `/icons/*` | Cache primeiro | Imutáveis |
-| Google Fonts (CSS) | _Stale-while-revalidate_ | Atualiza em segundo plano |
-| Google Fonts (ficheiros) | Cache primeiro | Estáveis |
-| Navegações (HTML) | **Sempre rede**; sem rede, `/offline.html` | As páginas dependem da sessão e das permissões |
-| Funções de servidor, Supabase, `POST`, outras origens | **Nunca em cache** | Dados e segurança |
-
-Decisão deliberada: **o ERP não funciona offline com dados**. Mostrar encomendas, stock ou preços desatualizados num ponto de venda é pior do que avisar que não há ligação. Uma fila offline para vendas do PDV seria uma funcionalidade à parte (ver §8).
-
-Versão: alterar `VERSION` em `sw.js` apaga as caches antigas na ativação; como os ficheiros de `/assets` têm hash, normalmente não é necessário. `skipWaiting` e `clients.claim` aplicam o novo SW de imediato. O `sw.js` **não** deve ter cache longa (o `_headers` gerado só aplica cache imutável a `/assets/*`).
-
-### 3.3 Instalação
-
-- **Android, Chrome, Edge, desktop**: o navegador dispara `beforeinstallprompt` e o banner mostra «Instalar». Só aparece se a app não estiver instalada e o banner não tiver sido dispensado (`localStorage`: `memoria:pwa-install-dismissed`).
-- **iPhone e iPad (Safari)**: não existe prompt; o banner explica «Partilhar → Adicionar ao ecrã principal».
-- Requisitos: HTTPS (ou `localhost`) e SW registado. **O registo só acontece em produção** (`import.meta.env.PROD`), por isso `vite dev` não instala.
-
-### 3.4 Alternativa descartada
-
-Foi experimentado `vite-plugin-pwa` (o Kortex usa `@vite-pwa/nuxt`). Neste projeto o plugin escreveu o `sw.js` em `dist/`, mas o Nitro (Cloudflare) só publica `.output/public`, pelo que o SW não seria servido. Um `sw.js` em `public/` é copiado tal como está, sem dependências. O plugin foi removido.
-
 ## 4. Auditoria — constatações
 
 | # | Constatação | Gravidade | Estado |
@@ -100,8 +59,7 @@ Foi experimentado `vite-plugin-pwa` (o Kortex usa `@vite-pwa/nuxt`). Neste proje
 | 3 | Itens da barra lateral a 28–32 px | Alta | Corrigido |
 | 4 | Checkbox e switch minúsculos (16 e 20 px) | Alta | Corrigido |
 | 5 | `Dialog` sem altura máxima: conteúdo cortado em ecrãs baixos | Alta | Corrigido |
-| 6 | Sem manifesto, SW, ícones nem metas de instalação | Alta | Corrigido (§3) |
-| 7 | Sem `viewport-fit=cover` nem zonas seguras: conteúdo sob o _notch_ na app instalada | Média | Corrigido |
+| 7 | Sem `viewport-fit=cover` nem zonas seguras: conteúdo sob o _notch_ | Média | Corrigido |
 | 8 | Texto abaixo de 12 px (sino, calendário) | Média | Corrigido |
 | 9 | Sobreposições locais `h-7/h-8/size-8` | Média | Corrigido |
 | 10 | Rótulos em inglês na barra lateral («Toggle Sidebar», «Sidebar») e `Close` no `Dialog` | Baixa | Barra lateral corrigida; **`Close` do `Dialog` continua em inglês** |
@@ -122,35 +80,18 @@ Foi experimentado `vite-plugin-pwa` (o Kortex usa `@vite-pwa/nuxt`). Neste proje
 
 ## 6. Como testar
 
-```bash
-npx vite build && npx vite preview   # o SW só regista em produção
-```
-
-- Chrome DevTools → Application → _Manifest_ (sem erros, ícones) e _Service Workers_ (ativado); Lighthouse → categoria PWA.
 - DevTools → _Toggle device toolbar_ com perfis iPhone, Pixel e iPad; ativar «Touch» para simular `pointer: coarse`.
-- Em dispositivo real: abrir o URL de produção (HTTPS) e instalar.
 
 Lista de verificação manual:
 
-- [ ] Instala no Android (Chrome) e abre em ecrã inteiro com a cor Areia.
-- [ ] Instala no iPhone via «Adicionar ao ecrã principal»; sem conteúdo sob o _notch_.
-- [ ] Modo avião: abrir a app mostra «Sem ligação» e o botão funciona ao voltar a rede.
-- [ ] Depois de um novo _deploy_, a app instalada atualiza ao reabrir.
 - [ ] Todos os botões de ações em tabelas e cartões são tocáveis sem erro.
 - [ ] Formulários: o teclado não cobre o botão «Salvar»; sem _zoom_ ao focar campos.
 - [ ] PDV (`/admin/sales/new`) usável com uma mão num telemóvel e num tablet.
 - [ ] Calendário: vistas mês, semana e programação em iPad.
 
-## 7. Configuração de alojamento
-
-- Servir `/sw.js` e `/manifest.webmanifest` com `Content-Type` correto e **sem** cache longa.
-- `scope: /`: o SW também controla o site público, mas só trata ficheiros estáticos e a página offline.
-
-## 8. Pendências e ideias futuras
+## 7. Pendências e ideias futuras
 
 - Testar em dispositivos reais (iOS Safari, Android Chrome, iPad) e correr Lighthouse; nada disto foi feito.
 - A auditoria página a página não foi exaustiva: os padrões foram corrigidos nos componentes base e nas sobreposições encontradas por pesquisa (`h-7/8/9`, `size-7/8/9`, `text-[Npx]`). Rever visualmente o PDV (`components/sales/pos.tsx`), as grelhas de multimédia e as tabelas de relatórios e feiras.
 - Listas em cartões (em vez de tabela) em telemóvel para encomendas, vendas e stock.
-- Ecrãs de arranque iOS (_splash_), como no Kortex (`public/splash/*`); hoje o iOS usa a cor de fundo.
-- Notificações _push_ (o Kortex usa OneSignal) e fila offline para vendas do PDV.
 - Traduzir `Close` em `ui/dialog.tsx` e a página 404/erro da raiz.

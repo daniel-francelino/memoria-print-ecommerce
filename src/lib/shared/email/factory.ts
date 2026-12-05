@@ -10,6 +10,7 @@ import {
   providerNameOf,
   type ReadEnv,
 } from "@/lib/shared/email/config";
+import { createBrevoEmailSender } from "@/lib/shared/email/brevo-sender";
 import {
   createHttpEmailSender,
   readHttpFromAddresses,
@@ -92,25 +93,44 @@ export const resolveEmailSender = (options: EmailFactoryOptions): EmailSender =>
   if (!addresses.every(isSafeHeaderValue)) {
     return notConfigured(EmailConfigIssue.HttpAddressInvalid, report);
   }
-  const sender = createHttpEmailSender({
+  const transactional = createHttpEmailSender({
     endpoint,
     apiKey,
     from: {
       [EmailKind.Transactional]: from.transactional,
-      [EmailKind.Marketing]: from.marketing ?? "",
+      [EmailKind.Marketing]: "",
     },
     replyTo: replyTo || undefined,
     ...(options.fetchImpl ? { fetchImpl: options.fetchImpl } : {}),
   });
-  if (from.marketing) return sender;
+  const marketing = resolveMarketingSender(options, from.marketing, replyTo || undefined);
   return {
     send: async (message, signal) => {
-      if (message.kind === EmailKind.Marketing) {
-        return notConfigured(EmailConfigIssue.HttpIncomplete, report).send(message, signal);
-      }
-      return sender.send(message, signal);
+      if (message.kind !== EmailKind.Marketing) return transactional.send(message, signal);
+      return (marketing ?? notConfigured(EmailConfigIssue.MarketingIncomplete, report)).send(
+        message,
+        signal,
+      );
     },
   };
+};
+
+const resolveMarketingSender = (
+  options: EmailFactoryOptions,
+  from: string | undefined,
+  replyTo: string | undefined,
+): EmailSender | null => {
+  const endpoint = options.readEnv(EmailEnv.MarketingEndpoint)?.trim();
+  const apiKey = options.readEnv(EmailEnv.MarketingApiKey)?.trim();
+  if (!endpoint || !apiKey || !from) return null;
+  if (!isHttpsEndpoint(endpoint) || !isSafeHeaderValue(from)) return null;
+  return createBrevoEmailSender({
+    endpoint,
+    apiKey,
+    from,
+    replyTo,
+    ...(options.fetchImpl ? { fetchImpl: options.fetchImpl } : {}),
+  });
 };
 
 export const createEmailSender = (options: EmailFactoryOptions): EmailSender => ({

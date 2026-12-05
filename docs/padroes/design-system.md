@@ -343,7 +343,7 @@ Medido em 15 de outubro de 2026. Ordem sugerida por impacto.
 - [base.md](base.md): princípios gerais, incluindo o ponto 13.
 - [admin-layout-and-standards.md](admin-layout-and-standards.md): layout do backoffice, padrões de listagem, formulário e diálogo.
 - [project-structure.md](project-structure.md): regra dos espaços (`erp`, `pdv`, `cms`, `site`, `shared`).
-- [pwa-e-mobile.md](pwa-e-mobile.md): comportamento em toque e instalação.
+- [mobile-e-tablet.md](mobile-e-tablet.md): comportamento em toque.
 
 ## 15. Estado da implementação
 

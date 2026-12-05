@@ -9,6 +9,10 @@ export const EmailEnv = {
   FromTransactional: "EMAIL_FROM_TRANSACTIONAL",
   FromMarketing: "EMAIL_FROM_MARKETING",
   ReplyTo: "EMAIL_REPLY_TO",
+  WebhookSecret: "EMAIL_WEBHOOK_SECRET",
+  MarketingEndpoint: "EMAIL_MARKETING_ENDPOINT",
+  MarketingApiKey: "EMAIL_MARKETING_API_KEY",
+  MarketingWebhookSecret: "EMAIL_MARKETING_WEBHOOK_SECRET",
 } as const;
 
 export const EmailProviderName = {
@@ -31,6 +35,7 @@ export const EmailConfigIssue = {
   HttpEndpointInvalid: "email_http_endpoint_invalid",
   HttpEnvRequired: "email_http_app_env_required",
   HttpAddressInvalid: "email_http_address_invalid",
+  MarketingIncomplete: "email_marketing_incomplete",
 } as const;
 export type EmailConfigIssue = (typeof EmailConfigIssue)[keyof typeof EmailConfigIssue];
 

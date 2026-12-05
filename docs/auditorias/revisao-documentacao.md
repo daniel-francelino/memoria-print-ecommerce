@@ -44,7 +44,7 @@
 | Média | Multimédia | Capacidade/quota, processamento disponível, formatos ativados e recuperação dos ficheiros; não ativar vídeo/publicação antes das dependências |
 | Média | Notificações | Frequência real do agendador, antecedências e destinatários; diferenciar lembrete diário de aviso à hora |
 | Média | Qualidade e entrega | Testes de permissões diretos, concorrência da última unidade, repetição após falha de rede, devoluções, revisão de custos e restauro. Guardar evidência por entrega |
-| Baixa | Experiência adicional | PWA, venda offline, integrações externas e relatórios agendados continuam fora da entrega inicial até especificação própria |
+| Baixa | Experiência adicional | Venda offline, integrações externas e relatórios agendados continuam fora da entrega inicial até especificação própria |
 
 ## Cenários transversais a validar
 

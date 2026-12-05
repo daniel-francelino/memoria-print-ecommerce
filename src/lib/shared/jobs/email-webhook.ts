@@ -1,6 +1,16 @@
 import { z } from "zod";
 import type { ValueOf } from "@/lib/shared/enums";
-import { EmailEnv, providerNameOf, type ReadEnv } from "@/lib/shared/email/config";
+import {
+  EmailEnv,
+  EmailProviderName,
+  providerNameOf,
+  type ReadEnv,
+} from "@/lib/shared/email/config";
+import {
+  BREVO_WEBHOOK_PROVIDER,
+  createBrevoWebhookVerifier,
+} from "@/lib/shared/jobs/email-webhook-brevo";
+import { createResendWebhookVerifier } from "@/lib/shared/jobs/email-webhook-resend";
 import {
   EMAIL_RECIPIENT_SECRET_ENV,
   type EmailEventType,
@@ -52,12 +62,14 @@ export type ParsedEmailEvent = {
 export type EmailWebhookVerifier = {
   provider: string;
   verify: (request: EmailWebhookRequest) => Promise<boolean>;
-  parse: (rawBody: string) => ParsedEmailEvent[] | null;
+  parse: (rawBody: string, headers: Headers) => ParsedEmailEvent[] | null;
 };
 
 export type EmailWebhookVerifierFactory = (readEnv: ReadEnv) => EmailWebhookVerifier | null;
 
-export const EMAIL_WEBHOOK_VERIFIERS: Readonly<Record<string, EmailWebhookVerifierFactory>> = {};
+export const EMAIL_WEBHOOK_VERIFIERS: Readonly<Record<string, EmailWebhookVerifierFactory>> = {
+  [EmailProviderName.Http]: createResendWebhookVerifier,
+};
 
 export const resolveEmailWebhookVerifier = (
   readEnv: ReadEnv,
@@ -82,6 +94,18 @@ export type EmailWebhookDeps = {
   rpc: EmailRpc;
   verifiers?: Readonly<Record<string, EmailWebhookVerifierFactory>>;
   production?: boolean;
+};
+
+export const EMAIL_WEBHOOK_PROVIDER_PARAM = "provider";
+
+const isMarketingWebhook = (request: Request) => {
+  try {
+    return (
+      new URL(request.url).searchParams.get(EMAIL_WEBHOOK_PROVIDER_PARAM) === BREVO_WEBHOOK_PROVIDER
+    );
+  } catch {
+    return false;
+  }
 };
 
 const reply = (status: number, headers?: Record<string, string>) =>
@@ -122,9 +146,9 @@ const isVerified = async (verifier: EmailWebhookVerifier, request: EmailWebhookR
   }
 };
 
-const parsedEvents = (verifier: EmailWebhookVerifier, rawBody: string) => {
+const parsedEvents = (verifier: EmailWebhookVerifier, rawBody: string, headers: Headers) => {
   try {
-    const events = verifier.parse(rawBody);
+    const events = verifier.parse(rawBody, headers);
     return events !== null && events.length <= EMAIL_WEBHOOK_MAX_EVENTS ? events : null;
   } catch {
     return null;
@@ -167,7 +191,9 @@ export async function handleEmailWebhook(
   request: Request,
   deps: EmailWebhookDeps,
 ): Promise<Response> {
-  const verifier = resolveEmailWebhookVerifier(deps.readEnv, deps.verifiers);
+  const verifier = isMarketingWebhook(request)
+    ? createBrevoWebhookVerifier(deps.readEnv)
+    : resolveEmailWebhookVerifier(deps.readEnv, deps.verifiers);
   if (verifier === null) return reply(EmailWebhookStatus.Unavailable);
   const secret = emailRecipientSecretOf(
     deps.readEnv(EMAIL_RECIPIENT_SECRET_ENV),
@@ -191,7 +217,7 @@ export async function handleEmailWebhook(
     logError(LOG_TAG, EmailWebhookOutcome.Unauthorized);
     return reply(EmailWebhookStatus.Unauthorized);
   }
-  const events = parsedEvents(verifier, rawBody);
+  const events = parsedEvents(verifier, rawBody, request.headers);
   if (events === null) {
     logError(LOG_TAG, EmailWebhookOutcome.PayloadRejected);
     return reply(EmailWebhookStatus.BadRequest);

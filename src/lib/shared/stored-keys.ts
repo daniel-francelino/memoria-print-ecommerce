@@ -1,7 +1,6 @@
 import type { ValueOf } from "@/lib/shared/enums";
 
 export const StoredKey = {
-  PwaInstallDismissed: "memoria:pwa-install-dismissed",
   SalesChannel: "memoria.sales.channel",
   SalesFair: "memoria.sales.fair",
   ChatName: "memoria-print:chat-name",

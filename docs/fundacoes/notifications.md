@@ -266,7 +266,7 @@ A lógica SQL foi testada num Postgres local (PGlite, com o schema `auth` simula
 ## 11. Fora do MVP e evolução
 
 - **Email** (resumo diário/semanal e avisos urgentes) — ver questão 3.
-- **Push no telemóvel** (PWA) para avisos durante as feiras.
+- **Push no telemóvel** para avisos durante as feiras.
 - Canais externos (WhatsApp, Telegram).
 - Período «não incomodar».
 - Resumo diário agrupado («Hoje: 2 entregas, 1 material a chegar»).

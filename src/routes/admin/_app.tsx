@@ -10,7 +10,6 @@ import { FileQuestion, TriangleAlert } from "lucide-react";
 import { AppSidebar } from "@/components/shared/admin/app-sidebar";
 import { inSiteSpace } from "@/components/shared/admin/nav-config";
 import { SpaceSwitcher } from "@/components/shared/admin/space-switcher";
-import { PwaInstallBanner } from "@/components/shared/admin/pwa-install-banner";
 import { EmptyState } from "@/components/shared/admin/empty-state";
 import { AppBreadcrumbs, BreadcrumbProvider } from "@/components/shared/admin/page-header";
 import { NotificationBell } from "@/components/shared/notifications/notification-bell";
@@ -116,7 +115,6 @@ function AdminLayout() {
           </main>
         </SidebarInset>
 
-        <PwaInstallBanner />
         <Toaster position="top-right" />
       </SidebarProvider>
     </BreadcrumbProvider>
