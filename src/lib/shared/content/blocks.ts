@@ -246,7 +246,7 @@ export const COMPONENTS = [
       text("subtitle2", "Frase de fecho", 60),
       text("ctaPrimary", "Botão principal", 40),
       link("ctaPrimaryLink", "Destino do botão principal"),
-      text("ctaSecondary", "Botão secundário", 40),
+      optional(text("ctaSecondary", "Botão secundário", 40)),
       link("ctaSecondaryLink", "Destino do botão secundário"),
       long("imageAlt", "Texto alternativo da colagem", 300),
       {
@@ -413,7 +413,14 @@ export const COMPONENTS = [
       },
       text("viewAll", "Texto do link «ver tudo»", 40),
       link("viewAllLink", "Destino do link «ver tudo»"),
-      text("printCta", "Botão de cada print", 40, "A mensagem de WhatsApp vem das Configurações."),
+      optional(
+        text(
+          "printCta",
+          "Botão de cada print",
+          40,
+          "A mensagem de WhatsApp vem das Configurações.",
+        ),
+      ),
       text("closeLabel", "Fechar imagem ampliada", 20),
     ],
   },
@@ -450,9 +457,9 @@ export const COMPONENTS = [
       "As coleções publicadas, com capa e nome, a levar à página de cada coleção. Só aparece quando a loja está aberta num mercado.",
     appearance: { spacing: true },
     fields: [
-      text("eyebrow", "Frase manuscrita", 60),
+      optional(text("eyebrow", "Frase manuscrita", 60)),
       text("heading", "Título", 120),
-      long("text", "Texto", 300),
+      optional(long("text", "Texto", 300)),
     ],
   },
   {
