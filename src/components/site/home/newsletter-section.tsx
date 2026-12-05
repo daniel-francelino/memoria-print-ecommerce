@@ -40,17 +40,16 @@ const FIELD_IDS = {
   email: "newsletter-email",
   emailError: "newsletter-email-error",
   consent: "newsletter-consent",
-  hint: "newsletter-submit-hint",
   honeypot: "newsletter-website",
   title: "newsletter-title",
 } as const;
 
 const HONEYPOT_NAME = "website";
 
-const SECTION_CLASS = "px-6 py-12 sm:py-16";
+const SECTION_CLASS = "px-6 py-8 sm:py-10";
 const CARD_CLASS =
-  "mx-auto max-w-3xl rounded-3xl border border-borda bg-areia-clara px-6 py-10 text-center sm:px-12 sm:py-14";
-const TITLE_CLASS = "font-display text-3xl text-tinta sm:text-4xl";
+  "mx-auto max-w-3xl rounded-2xl border border-borda bg-areia-clara px-5 py-7 text-center sm:px-10 sm:py-8";
+const TITLE_CLASS = "font-display text-2xl text-tinta sm:text-3xl";
 
 const emailSchema = z.string().trim().email().max(254);
 
@@ -60,8 +59,6 @@ const FORM_TEXTS: Record<
     email: string;
     emailInvalid: string;
     sending: string;
-    hint: string;
-    preview: string;
     policy: string;
     opensNewTab: string;
   }
@@ -70,8 +67,6 @@ const FORM_TEXTS: Record<
     email: "O seu e-mail",
     emailInvalid: "Indique um e-mail válido.",
     sending: "A enviar…",
-    hint: "Indique um e-mail válido e aceite o consentimento para subscrever.",
-    preview: "Na pré-visualização a subscrição fica desligada.",
     policy: "Política de privacidade",
     opensNewTab: "(abre noutro separador)",
   },
@@ -79,8 +74,6 @@ const FORM_TEXTS: Record<
     email: "Your e-mail",
     emailInvalid: "Enter a valid e-mail.",
     sending: "Sending…",
-    hint: "Enter a valid e-mail and tick the consent box to subscribe.",
-    preview: "Subscribing is turned off in the preview.",
     policy: "Privacy policy",
     opensNewTab: "(opens in a new tab)",
   },
@@ -88,8 +81,6 @@ const FORM_TEXTS: Record<
     email: "Tu e-mail",
     emailInvalid: "Indica un e-mail válido.",
     sending: "Enviando…",
-    hint: "Indica un e-mail válido y marca el consentimiento para suscribirte.",
-    preview: "En la vista previa la suscripción está desactivada.",
     policy: "Política de privacidad",
     opensNewTab: "(se abre en otra pestaña)",
   },
@@ -162,9 +153,6 @@ export function NewsletterSection({ t }: { t: NewsletterTexts }) {
       : state === "invalid" || state === "failed"
         ? t.errorText
         : null;
-  const describedBy = [emailError ? FIELD_IDS.emailError : null, ready ? null : FIELD_IDS.hint]
-    .filter(Boolean)
-    .join(" ");
 
   return (
     <section className={SECTION_CLASS} aria-labelledby={FIELD_IDS.title}>
@@ -172,18 +160,18 @@ export function NewsletterSection({ t }: { t: NewsletterTexts }) {
         <h2 id={FIELD_IDS.title} className={TITLE_CLASS}>
           {t.title}
         </h2>
-        <p className="mx-auto mt-3 max-w-md text-base text-tinta-suave">{t.text}</p>
+        <p className="mx-auto mt-2 max-w-md text-sm text-tinta-suave">{t.text}</p>
         <form
           onSubmit={submit}
           noValidate
           aria-busy={busy}
-          className="mx-auto mt-8 flex max-w-lg flex-col gap-4 text-left"
+          className="mx-auto mt-5 flex max-w-xl flex-col gap-3 text-left"
         >
           <div className="flex flex-col gap-2">
             <Label htmlFor={FIELD_IDS.email} className="sr-only">
               {texts.email}
             </Label>
-            <div className="flex flex-col gap-3 sm:flex-row">
+            <div className="flex flex-col gap-2 sm:flex-row">
               <Input
                 id={FIELD_IDS.email}
                 name="email"
@@ -193,19 +181,14 @@ export function NewsletterSection({ t }: { t: NewsletterTexts }) {
                 placeholder={texts.email}
                 required
                 disabled={busy}
-                className="min-h-12 flex-1 rounded-full bg-areia px-5"
+                className="min-h-11 flex-1 rounded-full bg-areia px-5"
                 aria-invalid={emailError ? true : undefined}
                 aria-describedby={emailError ? FIELD_IDS.emailError : undefined}
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 onBlur={() => setTouched(true)}
               />
-              <Button
-                type="submit"
-                disabled={!ready}
-                aria-describedby={describedBy || undefined}
-                className="min-h-12 rounded-full px-8"
-              >
+              <Button type="submit" disabled={!ready} className="min-h-11 rounded-full px-6">
                 {busy ? texts.sending : t.buttonLabel}
               </Button>
             </div>
@@ -227,17 +210,17 @@ export function NewsletterSection({ t }: { t: NewsletterTexts }) {
               onChange={(event) => setHoneypot(event.target.value)}
             />
           </div>
-          <div className="relative flex items-start gap-3 px-2">
+          <div className="relative flex items-start gap-2 px-2">
             <Checkbox
               id={FIELD_IDS.consent}
               checked={consent}
               disabled={busy}
               onCheckedChange={(value) => setConsent(value === true)}
-              className="mt-3.5 after:absolute after:-inset-3 after:content-['']"
+              className="mt-1 after:absolute after:-inset-3 after:content-['']"
             />
             <Label
               htmlFor={FIELD_IDS.consent}
-              className="min-h-11 text-xs font-normal leading-relaxed text-tinta-suave"
+              className="text-xs font-normal leading-snug text-tinta-suave"
             >
               {NEWSLETTER_CONSENT_TEXT[locale]}{" "}
               <LegalLink page={LegalPage.Privacy} newTab>
@@ -251,11 +234,6 @@ export function NewsletterSection({ t }: { t: NewsletterTexts }) {
               {problem}
             </p>
           ) : null}
-          {ready ? null : (
-            <p id={FIELD_IDS.hint} className="px-2 text-xs text-tinta-suave">
-              {inPreview ? texts.preview : texts.hint}
-            </p>
-          )}
         </form>
       </FadeIn>
     </section>
