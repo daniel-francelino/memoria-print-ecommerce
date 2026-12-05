@@ -87,6 +87,7 @@ describe("schemas", () => {
 
 const PUBLISHED_CONSENT_HASHES: Record<string, string> = {
   "newsletter-v1": "591b9755661b54296cf5aca6ef202c2e72dcd20de2cf1760b32db20b380e22c2",
+  "newsletter-v2": "8ac957fbbfbccad853db7e854d3a4792a3e360e11cc588c83e042ce6b8a62dfa",
 };
 
 describe("consent text", () => {
