@@ -1,0 +1,80 @@
+import { useState } from "react";
+import { AddToCartButton, type AddOutcome } from "@/components/site/shop/add-to-cart-button";
+import { FavoriteButton } from "@/components/site/shop/favorite-button";
+import { ProductGallery } from "@/components/site/shop/product-gallery";
+import { QuantityStepper } from "@/components/site/shop/quantity-stepper";
+import { shopStickyTopClass } from "@/components/site/shop/shop-styles";
+import { useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { VariantPicker } from "@/components/site/shop/variant-picker";
+import { formatMoney } from "@/lib/shared/format";
+import { cn } from "@/lib/shared/utils";
+import type { ProductVariant, ShopImage } from "@/lib/site/shop/catalog-types";
+
+export function ProductDetail({
+  productId,
+  name,
+  description,
+  images,
+  variants,
+  currency,
+  onAdd,
+}: {
+  productId: string;
+  name: string;
+  description: string | null;
+  images: ShopImage[];
+  variants: ProductVariant[];
+  currency: string;
+  onAdd: (variantId: string, quantity: number) => Promise<AddOutcome>;
+}) {
+  const texts = useShopTexts();
+  const [picked, setPicked] = useState(variants[0]?.id ?? "");
+  const [quantity, setQuantity] = useState(1);
+  const selected = variants.find((variant) => variant.id === picked) ?? variants[0];
+  if (!selected) return null;
+
+  return (
+    <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
+      <div className={cn("lg:sticky lg:self-start", shopStickyTopClass)}>
+        <ProductGallery images={images} name={name} />
+      </div>
+      <div className="flex flex-col gap-6">
+        <div className="flex items-start justify-between gap-4">
+          <h1 className="font-display text-3xl text-tinta md:text-4xl">{name}</h1>
+          <FavoriteButton productId={productId} name={name} className="shrink-0" />
+        </div>
+        <p className="font-display text-2xl text-terracota-escura">
+          {formatMoney(selected.priceCents, currency)}
+        </p>
+        {description ? <p className="text-tinta-suave">{description}</p> : null}
+        <VariantPicker
+          variants={variants}
+          currency={currency}
+          value={selected.id}
+          onChange={setPicked}
+        />
+        <div className="flex flex-col gap-2">
+          <p className="text-sm font-semibold text-tinta">{texts.product.quantity}</p>
+          <QuantityStepper value={quantity} onChange={setQuantity} />
+        </div>
+        <div className="sticky bottom-0 z-30 -mx-6 border-t border-borda bg-areia px-6 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 lg:static lg:mx-0 lg:border-0 lg:bg-transparent lg:p-0">
+          <div className="flex items-start gap-4">
+            <p className="shrink-0 pt-3 font-display text-xl text-terracota-escura lg:hidden">
+              {formatMoney(selected.priceCents, currency)}
+            </p>
+            <AddToCartButton
+              key={selected.id}
+              className="min-w-0 flex-1"
+              quantity={quantity}
+              onAdd={(count) => onAdd(selected.id, count)}
+            />
+          </div>
+        </div>
+        <div className="flex flex-col gap-1 border-t border-borda pt-4 text-sm text-tinta-suave">
+          <p className="font-semibold text-tinta">{texts.pdp.shippingTitle}</p>
+          <p>{texts.pdp.shippingBody}</p>
+        </div>
+      </div>
+    </div>
+  );
+}

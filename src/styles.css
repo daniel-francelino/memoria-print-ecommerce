@@ -2,8 +2,6 @@
 @source "../src";
 @import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
-
 /*
  * Design system — Memoria Print
  *
@@ -17,6 +15,9 @@
  *
  * Tipografia: Playfair Display (títulos), DM Sans (texto),
  * Caveat (notas manuscritas, com moderação).
+ *
+ * Só há tema claro (a marca é «areia»): não existe modo escuro.
+ * Documentação: docs/padroes/design-system.md.
  */
 
 @theme inline {
@@ -31,6 +32,10 @@
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Playfair Display", Georgia, serif;
   --font-hand: "Caveat", cursive;
+
+  /* Tamanho mínimo de texto (abaixo de text-xs): contadores e etiquetas compactas */
+  --text-2xs: 0.7rem;
+  --text-2xs--line-height: 1rem;
 
   /* Cores da marca */
   --color-areia: var(--areia);
@@ -84,7 +89,7 @@
   --areia-clara: #fbf7f0;
   --areia-escura: #ede3d3;
   --tinta: #46301f;
-  --tinta-suave: #8a6c52;
+  --tinta-suave: #7a5c42;
   --terracota: #d9412e;
   --terracota-escura: #b83623;
   --azul: #3e6fb6;
@@ -100,7 +105,12 @@
   --card-foreground: var(--tinta);
   --popover: var(--areia-clara);
   --popover-foreground: var(--tinta);
-  --primary: var(--terracota);
+  /*
+   * A ação principal usa a terracota-escura: o texto areia sobre a terracota (#D9412E) dá só 3,87:1
+   * e sobre a escura 5,12:1 (WCAG AA). A terracota da marca continua em --terracota, no anel de foco
+   * e nos elementos grandes e decorativos.
+   */
+  --primary: var(--terracota-escura);
   --primary-foreground: var(--areia);
   --secondary: var(--areia-escura);
   --secondary-foreground: var(--tinta);
@@ -108,7 +118,7 @@
   --muted-foreground: var(--tinta-suave);
   --accent: var(--areia-escura);
   --accent-foreground: var(--tinta);
-  --destructive: var(--terracota);
+  --destructive: var(--terracota-escura);
   --destructive-foreground: var(--areia);
   --border: var(--borda);
   --input: var(--borda);
@@ -117,21 +127,12 @@
   /* Barra lateral do backoffice */
   --sidebar: var(--areia-clara);
   --sidebar-foreground: var(--tinta);
-  --sidebar-primary: var(--terracota);
+  --sidebar-primary: var(--terracota-escura);
   --sidebar-primary-foreground: var(--areia);
   --sidebar-accent: var(--areia-escura);
   --sidebar-accent-foreground: var(--tinta);
   --sidebar-border: var(--borda);
   --sidebar-ring: var(--terracota);
-}
-
-/*
- * Espaço «Site» do backoffice: texto auxiliar um tom mais escuro que o tinta-suave, para chegar a
- * 4,5:1 sobre areia e cartão (tinta-suave não é uma das seis cores oficiais; o site público
- * continua a usá-lo diretamente).
- */
-[data-space="site"] {
-  --muted-foreground: #7a5c42;
 }
 
 @layer base {
@@ -179,6 +180,11 @@
     }
   }
 
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
   /* Toque: sem atraso de duplo toque nem realce cinzento do navegador. */
   a,
   button,
@@ -190,14 +196,6 @@
   summary {
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
-  }
-
-  /* App instalada: sem "puxar para atualizar" a desfazer formulários e sem seleção acidental. */
-  @media (display-mode: standalone) {
-    html,
-    body {
-      overscroll-behavior-y: none;
-    }
   }
 
   /* Orientação horizontal em telemóvel: respeita o recorte (notch). */
@@ -217,6 +215,19 @@
       scroll-behavior: auto;
     }
   }
+}
+
+/* Títulos (docs/padroes/design-system.md, 3.5): um nome por papel, em vez de repetir tamanho e letra. */
+@utility heading-page {
+  @apply font-display text-3xl;
+}
+
+@utility heading-card {
+  @apply font-display text-xl;
+}
+
+@utility heading-section {
+  @apply font-display text-2xl;
 }
 
 @layer utilities {
@@ -262,5 +273,96 @@
     top: 0;
     width: 80mm;
     color: var(--tinta);
+  }
+}
+
+/*
+ * Editor de texto formatado do CMS (Tiptap): o texto dentro do editor tem o aspeto que terá no site.
+ * Só toca no conteúdo do editor, nunca no resto do backoffice.
+ */
+.rich-editor-content h2 {
+  margin: 1.5rem 0 0.75rem;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--tinta);
+}
+
+.rich-editor-content h3 {
+  margin: 1.25rem 0 0.5rem;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--tinta);
+}
+
+.rich-editor-content p {
+  margin: 0.75rem 0;
+  line-height: 1.7;
+  color: var(--tinta-suave);
+}
+
+.rich-editor-content ul,
+.rich-editor-content ol {
+  margin: 0.75rem 0;
+  padding-left: 1.5rem;
+  color: var(--tinta-suave);
+}
+
+.rich-editor-content ul {
+  list-style: disc;
+}
+
+.rich-editor-content ol {
+  list-style: decimal;
+}
+
+.rich-editor-content blockquote {
+  margin: 1rem 0;
+  border-left: 4px solid var(--terracota);
+  padding-left: 1.25rem;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-style: italic;
+  color: var(--tinta);
+}
+
+.rich-editor-content hr {
+  margin: 1.5rem 0;
+  border: 0;
+  border-top: 1px solid var(--borda);
+}
+
+.rich-editor-content img {
+  display: block;
+  margin: 1rem auto;
+  max-height: 18rem;
+  border-radius: 0.75rem;
+}
+
+.rich-editor-content img.ProseMirror-selectednode {
+  outline: 2px solid var(--terracota);
+}
+
+.rich-editor-content p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  color: var(--tinta-suave);
+  opacity: 0.7;
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@utility page-enter {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: page-enter 0.25s cubic-bezier(0.22, 1, 0.36, 1);
   }
 }

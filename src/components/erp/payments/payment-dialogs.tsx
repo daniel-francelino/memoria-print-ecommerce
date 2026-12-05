@@ -1,0 +1,286 @@
+import { HandCoins, RotateCcw, Undo2, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { FormError } from "@/components/shared/admin/auth-shell";
+import { Input } from "@/components/shared/ui/input";
+import { Label } from "@/components/shared/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/shared/ui/select";
+import { Textarea } from "@/components/shared/ui/textarea";
+import { formatMoney, parseEurosToCents } from "@/lib/shared/format";
+import {
+  refundPayment,
+  registerPayments,
+  reversePayment,
+} from "@/lib/erp/payments/payments.functions";
+import { refundSchema, registerPaymentsSchema, reverseSchema } from "@/lib/erp/payments/schemas";
+import { paymentMethodLabels, type PaymentMethod } from "@/lib/erp/payments/types";
+import { PaymentLinesEditor } from "./payment-lines";
+import { ReasonDialog } from "@/components/shared/admin/reason-dialog";
+import { FormDialog } from "@/components/shared/admin/form-dialog";
+import {
+  centsText,
+  linesTotal,
+  needsVerification,
+  newLine,
+  toPayloadLines,
+} from "@/lib/erp/payments/payment-lines";
+import type { DraftLine } from "@/lib/erp/payments/payment-lines";
+
+export function RegisterPaymentDialog({
+  open,
+  onOpenChange,
+  receivableId,
+  toCollectCents,
+  title,
+  onDone,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  receivableId: string;
+  toCollectCents: number;
+  title: string;
+  onDone: () => void | Promise<void>;
+}) {
+  const [lines, setLines] = useState<DraftLine[]>([newLine()]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(() => crypto.randomUUID());
+
+  useEffect(() => {
+    if (open) {
+      setLines([newLine(centsText(toCollectCents))]);
+      setError(null);
+      setAttempt(crypto.randomUUID());
+    }
+  }, [open, toCollectCents]);
+
+  const total = linesTotal(lines);
+
+  async function submit() {
+    if (busy) return;
+    setError(null);
+
+    const payload = { receivableId, idempotencyKey: attempt, lines: toPayloadLines(lines) };
+
+    const parsed = registerPaymentsSchema.safeParse(payload);
+    if (!parsed.success) {
+      setError(parsed.error.issues[0]?.message ?? "Verifique os valores.");
+      return;
+    }
+    if (needsVerification(lines)) {
+      setError("Confirme que verificou a recepção do valor (exceto dinheiro).");
+      return;
+    }
+    if (total > toCollectCents) {
+      setError(`O valor ultrapassa o que falta receber (${formatMoney(toCollectCents)}).`);
+      return;
+    }
+
+    setBusy(true);
+    const result = await registerPayments({ data: parsed.data });
+    setBusy(false);
+    if (!result.ok) {
+      setError(result.message);
+      return;
+    }
+    toast.success("Pagamento registrado.");
+    onOpenChange(false);
+    await onDone();
+  }
+
+  return (
+    <FormDialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onOpenChange(false);
+      }}
+      icon={HandCoins}
+      title="Registrar pagamento"
+      description={
+        <>
+          {title} · falta receber {formatMoney(toCollectCents)}.
+        </>
+      }
+      size="max-h-[90vh] overflow-y-auto"
+      busy={busy}
+      submitLabel="Registrar"
+      submitIcon={HandCoins}
+      cancelIcon={X}
+      cancelLabel="Cancelar"
+      onSubmit={() => void submit()}
+    >
+      <div className="space-y-4">
+        <PaymentLinesEditor
+          lines={lines}
+          onChange={setLines}
+          toCollectCents={toCollectCents}
+          idPrefix="pay"
+        />
+
+        <p className="text-sm text-foreground" aria-live="polite">
+          Total a registrar: <strong>{formatMoney(total)}</strong> · ficará por receber{" "}
+          <strong>{formatMoney(Math.max(toCollectCents - total, 0))}</strong>
+        </p>
+        <FormError message={error} />
+      </div>
+    </FormDialog>
+  );
+}
+
+export function RefundDialog({
+  open,
+  onOpenChange,
+  receivableId,
+  toRefundCents,
+  onDone,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  receivableId: string;
+  toRefundCents: number;
+  onDone: () => void | Promise<void>;
+}) {
+  const [amount, setAmount] = useState("");
+  const [method, setMethod] = useState<PaymentMethod>("transfer");
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(() => crypto.randomUUID());
+
+  useEffect(() => {
+    if (open) {
+      setAmount(centsText(toRefundCents));
+      setReason("");
+      setError(null);
+      setAttempt(crypto.randomUUID());
+    }
+  }, [open, toRefundCents]);
+
+  async function submit() {
+    if (busy) return;
+    setError(null);
+    const parsed = refundSchema.safeParse({
+      receivableId,
+      amountCents: parseEurosToCents(amount) ?? Number.NaN,
+      method,
+      reason,
+      idempotencyKey: attempt,
+    });
+    if (!parsed.success) {
+      setError(parsed.error.issues[0]?.message ?? "Verifique os valores.");
+      return;
+    }
+    setBusy(true);
+    const result = await refundPayment({ data: parsed.data });
+    setBusy(false);
+    if (!result.ok) {
+      setError(result.message);
+      return;
+    }
+    toast.success("Reembolso registrado.");
+    onOpenChange(false);
+    await onDone();
+  }
+
+  return (
+    <FormDialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onOpenChange(false);
+      }}
+      icon={Undo2}
+      title="Registrar reembolso"
+      description={
+        <>
+          Por devolver ao cliente: {formatMoney(toRefundCents)}. Registre só o dinheiro que foi
+          mesmo devolvido.
+        </>
+      }
+      busy={busy}
+      submitLabel="Registrar reembolso"
+      submitIcon={Undo2}
+      cancelIcon={X}
+      cancelLabel="Cancelar"
+      onSubmit={() => void submit()}
+    >
+      <div className="space-y-3">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <Label htmlFor="refund-amount">Valor </Label>
+            <Input
+              id="refund-amount"
+              inputMode="decimal"
+              value={amount}
+              onChange={(event) => setAmount(event.target.value)}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="refund-method">Meio</Label>
+            <Select value={method} onValueChange={(value) => setMethod(value as PaymentMethod)}>
+              <SelectTrigger id="refund-method">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {(Object.keys(paymentMethodLabels) as PaymentMethod[]).map((key) => (
+                  <SelectItem key={key} value={key}>
+                    {paymentMethodLabels[key]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="refund-reason">Motivo</Label>
+          <Textarea
+            id="refund-reason"
+            rows={2}
+            maxLength={300}
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
+          />
+        </div>
+        <FormError message={error} />
+      </div>
+    </FormDialog>
+  );
+}
+
+export function ReverseDialog({
+  paymentId,
+  onClose,
+  onDone,
+}: {
+  paymentId: string | null;
+  onClose: () => void;
+  onDone: () => void | Promise<void>;
+}) {
+  return (
+    <ReasonDialog
+      open={paymentId !== null}
+      onOpenChange={(open) => !open && onClose()}
+      icon={RotateCcw}
+      title="Estornar movimento"
+      description="Use quando o lançamento estava errado. O original fica preservado e é criada a compensação. Não significa que o dinheiro foi devolvido."
+      confirmLabel="Estornar"
+
+      minLength={1}
+      onSubmit={async (reason) => {
+        if (!paymentId) return false;
+        const parsed = reverseSchema.safeParse({ paymentId, reason });
+        if (!parsed.success) return parsed.error.issues[0]?.message ?? "Indique o motivo.";
+        const result = await reversePayment({ data: parsed.data });
+        if (!result.ok) return result.message;
+        toast.success("Movimento estornado.");
+        await onDone();
+        return null;
+      }}
+    />
+  );
+}

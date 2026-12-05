@@ -1,7 +1,7 @@
--- Point of sale: fixes from the audit of 10 October 2026. See docs/pdv.md («Auditoria»).
+-- Point of sale: fixes from the audit of 10 October 2026. See docs/espacos/pdv.md («Auditoria»).
 --
 --   * History of cash sessions with pagination (the list stopped at the 40 most recent).
---   * Notice for cash sessions open for more than 24 hours (docs/pdv.md, section 6.3), for the people who
+--   * Notice for cash sessions open for more than 24 hours (docs/espacos/pdv.md, section 6.3), for the people who
 --     manage sessions; resolved when the session is closed.
 
 -- History page: same columns as pos_sessions_list, plus the total for the pagination.

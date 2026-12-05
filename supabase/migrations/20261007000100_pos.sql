@@ -1,4 +1,4 @@
--- Point of sale: cash sessions. See docs/pdv.md (phases 0 and 1).
+-- Point of sale: cash sessions. See docs/espacos/pdv.md (phases 0 and 1).
 --
 -- A session groups the sales made by one person in one period (a fair day, a counter day). The PDV is only an
 -- interface: sales, payments and stock keep living in the ERP; the session just links sales to a cash drawer.

@@ -1,6 +1,6 @@
 -- Costs: expenses (with allocations and supplier payments), production cost per order line
 -- (estimated vs. accrued), material consumption, and the cost kept on each sale.
--- See docs/custos.md.
+-- See docs/modulos/custos.md.
 --
 -- Error codes raised by the functions (mapped to Portuguese in the app):
 --   forbidden, expense_not_found, expense_locked, expense_invalid, allocations_mismatch, allocation_invalid,

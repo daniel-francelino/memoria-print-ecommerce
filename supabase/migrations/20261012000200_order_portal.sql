@@ -1,5 +1,5 @@
 -- Order tracking page for the customer, phase 2: a private link per order, read-only.
--- See docs/encomendas-acompanhamento-cliente.md.
+-- See docs/modulos/encomendas-acompanhamento-cliente.md.
 --
 -- Error codes raised by the functions (mapped to Portuguese in the app):
 --   forbidden, order_not_found, portal_link_not_found.

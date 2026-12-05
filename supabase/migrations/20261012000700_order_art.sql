@@ -1,4 +1,4 @@
--- Art of an order line (docs/encomendas-acompanhamento-cliente.md, stage 5): the versions of the
+-- Art of an order line (docs/modulos/encomendas-acompanhamento-cliente.md, stage 5): the versions of the
 -- art, and the customer's decision on the tracking page.
 --
 -- Error codes raised by the staff function (mapped to Portuguese in the app):

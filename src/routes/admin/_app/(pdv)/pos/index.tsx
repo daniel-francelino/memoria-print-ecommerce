@@ -1,0 +1,296 @@
+import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
+import { History, Play, Receipt, ShoppingCart, Wallet } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+import { FormError } from "@/components/shared/admin/auth-shell";
+import { MoneyField, SelectField, TextField } from "@/components/shared/admin/form-fields";
+import { InfoTip } from "@/components/shared/admin/info-tip";
+import { PosHeader } from "@/components/pdv/sell/pos-header";
+import { Button } from "@/components/shared/ui/button";
+import { Checkbox } from "@/components/shared/ui/checkbox";
+import { Label } from "@/components/shared/ui/label";
+import { Action, can } from "@/lib/shared/auth/actions";
+import { requireAction } from "@/lib/shared/auth/guards";
+import { PosPageSkeleton } from "@/components/pdv/sell/pos-skeleton";
+import { adminHead } from "@/lib/shared/auth/head";
+import { listFairOptions } from "@/lib/erp/fairs/fairs.functions";
+import { fairTitle } from "@/lib/erp/fairs/types";
+import { formatDateTime, formatMoney, parseEurosToCents } from "@/lib/shared/format";
+import { listPosSessions, openPosSession } from "@/lib/pdv/sell/pos.functions";
+import { sessionCode, PosSessionStatus } from "@/lib/pdv/sell/types";
+import { listChannels } from "@/lib/erp/sales/sales.functions";
+import { SectionCard } from "@/components/shared/admin/section-card";
+import { StoredKey } from "@/lib/shared/stored-keys";
+import { readStoredText, writeStoredText } from "@/lib/shared/stored";
+
+export const Route = createFileRoute("/admin/_app/(pdv)/pos/")({
+  head: adminHead("Ponto de venda"),
+  beforeLoad: ({ context }) => requireAction(context, Action.Pos.Use),
+  loader: async ({ context }) => {
+    const [sessions, channels, fairs] = await Promise.all([
+      listPosSessions(),
+      listChannels(),
+      can(context.auth, Action.Fairs.View) ? listFairOptions({ data: {} }) : null,
+    ]);
+    return { sessions, channels, fairs };
+  },
+  pendingMs: 150,
+  pendingComponent: PosPageSkeleton,
+  component: PosEntry,
+});
+
+const readFloat = () => readStoredText(StoredKey.PosFloat) ?? "";
+
+function PosEntry() {
+  const { sessions, channels, fairs } = Route.useLoaderData();
+  const { auth } = Route.useRouteContext();
+  const router = useRouter();
+  const navigate = useNavigate();
+
+  const mine = sessions.ok ? sessions.mine : null;
+  const recent = sessions.ok
+    ? sessions.sessions.filter((item) => item.status === PosSessionStatus.Closed)
+    : [];
+
+  const [channel, setChannel] = useState("direct");
+  const [fairId, setFairId] = useState("");
+  const [floatText, setFloatText] = useState(readFloat);
+  const [device, setDevice] = useState("");
+  const [blind, setBlind] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function open() {
+    if (busy) return;
+    setError(null);
+    const floatCents = floatText.trim() === "" ? 0 : parseEurosToCents(floatText);
+    if (floatCents === undefined || floatCents === null) {
+      setError("Indique o troco inicial em euros, por exemplo 20,00.");
+      return;
+    }
+    if (channel === "fair" && !fairId) {
+      setError("Escolha a feira onde vai vender.");
+      return;
+    }
+
+    setBusy(true);
+    let result: Awaited<ReturnType<typeof openPosSession>>;
+    try {
+      result = await openPosSession({
+        data: {
+          channel,
+          fairId: fairId || null,
+          floatCents,
+          ...(device.trim() ? { deviceLabel: device.trim() } : {}),
+          blindCount: blind,
+        },
+      });
+    } catch {
+      setError("Não foi possível falar com o servidor. Verifique sua conexão e tente de novo.");
+      return;
+    } finally {
+      setBusy(false);
+    }
+    if (!result.ok) {
+      setError(result.message);
+      return;
+    }
+    writeStoredText(StoredKey.PosFloat, floatText);
+    toast.success("Caixa aberta.");
+    await router.invalidate();
+    await navigate({ to: "/admin/pos/sell" });
+  }
+
+  if (!sessions.ok) {
+    return (
+      <div className="min-h-dvh">
+        <PosHeader title="Ponto de venda" backTo="/admin" backLabel="Sair do PDV" />
+        <p role="alert" className="p-6 text-center text-destructive">
+          {sessions.message}
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-dvh">
+      <PosHeader title="Ponto de venda" backTo="/admin" backLabel="Sair do PDV" />
+
+      <div className="mx-auto w-full max-w-xl space-y-6 p-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+        {mine ? (
+          <SectionCard className="space-y-4">
+            <div>
+              <p className="text-sm text-muted-foreground">Caixa aberta</p>
+              <h2 className="heading-section text-foreground">
+                {sessionCode(mine.number)}
+                {mine.fairName ? ` · ${mine.fairName}` : ""}
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                Desde {formatDateTime(mine.openedAt)} · {mine.salesCount} venda(s) ·{" "}
+                {formatMoney(mine.salesCents)}
+              </p>
+            </div>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <Button asChild size="lg">
+                <Link to="/admin/pos/sell">
+                  <ShoppingCart aria-hidden="true" />
+                  Vender
+                </Link>
+              </Button>
+              <Button asChild size="lg" variant="outline">
+                <Link to="/admin/pos/cash">
+                  <Wallet aria-hidden="true" />
+                  Caixa e fecho
+                </Link>
+              </Button>
+              <Button asChild size="lg" variant="outline" className="sm:col-span-2">
+                <Link to="/admin/pos/sales">
+                  <Receipt aria-hidden="true" />
+                  Últimas vendas e recibos
+                </Link>
+              </Button>
+            </div>
+          </SectionCard>
+        ) : (
+          <SectionCard className="space-y-4">
+            <h2 className="flex items-center gap-2 heading-section text-foreground">
+              <Wallet className="size-6 text-muted-foreground" aria-hidden="true" />
+              Abrir caixa
+              <InfoTip label="Sobre abrir a caixa">
+                Escolha onde vai vender e quanto dinheiro tem na caixa para trocos.
+              </InfoTip>
+            </h2>
+
+            <SelectField
+              id="pos-channel"
+              label="Canal"
+              value={channel}
+              onValueChange={setChannel}
+              options={
+                channels.ok
+                  ? channels.channels.map((item) => ({ value: item.key, label: item.name }))
+                  : []
+              }
+            />
+
+            {fairs?.ok ? (
+              <SelectField
+                id="pos-fair"
+                label={`Feira${channel === "fair" ? " (obrigatória)" : " "}`}
+                tip={{
+                  label: "Sobre a feira",
+                  content: "Com feira, só se vende o que está na banca.",
+                }}
+                value={fairId || "none"}
+                onValueChange={(value) => setFairId(value === "none" ? "" : value)}
+                options={[
+                  { value: "none", label: "Sem feira" },
+                  ...fairs.fairs.map((fair) => ({ value: fair.id, label: fairTitle(fair) })),
+                ]}
+              />
+            ) : null}
+
+            <MoneyField
+              id="pos-float"
+              label="Troco inicial "
+              tip={{
+                label: "Sobre o troco inicial",
+                content: "Dinheiro que já está na caixa para dar trocos. Pode ser 0.",
+              }}
+              value={floatText}
+              onValueChange={setFloatText}
+              disabled={busy}
+            />
+
+            <TextField
+              id="pos-device"
+              label="Dispositivo "
+              maxLength={60}
+              placeholder="Por exemplo: celular da banca"
+              value={device}
+              onValueChange={setDevice}
+            />
+
+            <div className="flex items-start gap-3">
+              <Checkbox
+                id="pos-blind"
+                checked={blind}
+                onCheckedChange={(checked) => setBlind(checked === true)}
+              />
+              <Label
+                htmlFor="pos-blind"
+                className="flex items-center gap-1.5 font-normal leading-snug"
+              >
+                Contagem às cegas no fecho
+                <InfoTip label="Sobre a contagem às cegas">
+                  Só se vê a diferença depois de contar o dinheiro.
+                </InfoTip>
+              </Label>
+            </div>
+
+            <FormError message={error} />
+
+            <Button
+              type="button"
+              size="lg"
+              className="w-full"
+              loading={busy}
+              onClick={() => void open()}
+            >
+              <Play aria-hidden="true" />
+              Abrir caixa e vender
+            </Button>
+          </SectionCard>
+        )}
+
+        {can(auth, Action.Pos.ManageSessions) ? (
+          <Button asChild variant="outline" className="w-full">
+            <Link to="/admin/pos/sessions">
+              <History aria-hidden="true" />
+              Todas as sessões
+            </Link>
+          </Button>
+        ) : null}
+
+        {recent.length > 0 ? (
+          <section aria-labelledby="pos-recent" className="space-y-2">
+            <h2 id="pos-recent" className="font-display text-lg text-foreground">
+              Últimas caixas fechadas
+            </h2>
+            <ul className="space-y-2">
+              {recent.slice(0, 5).map((item) => (
+                <li
+                  key={item.id}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-3 text-sm"
+                >
+                  <span>
+                    <strong>{sessionCode(item.number)}</strong>
+                    {item.fairName ? ` · ${item.fairName}` : ""}
+                    <span className="block text-muted-foreground">
+                      {item.closedAt ? formatDateTime(item.closedAt) : ""} · {item.salesCount}{" "}
+                      venda(s)
+                    </span>
+                  </span>
+                  <span className="text-right">
+                    {formatMoney(item.salesCents)}
+                    {item.differenceCents ? (
+                      <span
+                        className={
+                          item.differenceCents < 0
+                            ? "block text-xs text-terracota-escura"
+                            : "block text-xs text-muted-foreground"
+                        }
+                      >
+                        Dif. {formatMoney(item.differenceCents)}
+                      </span>
+                    ) : null}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+      </div>
+    </div>
+  );
+}

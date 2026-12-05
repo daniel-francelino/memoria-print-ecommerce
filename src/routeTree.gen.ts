@@ -9,104 +9,166 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as CatalogRouteImport } from './routes/catalog'
+import { Route as siteIndexRouteImport } from './routes/(site)/index'
+import { Route as siteSplatRouteImport } from './routes/(site)/$'
+import { Route as siteStoreRouteRouteImport } from './routes/(site)/_store/route'
+import { Route as siteRobotsDottxtRouteImport } from './routes/(site)/robots[.]txt'
+import { Route as siteSitemapDotxmlRouteImport } from './routes/(site)/sitemap[.]xml'
 import { Route as AdminAppRouteImport } from './routes/admin/_app'
-import { Route as AdminAccessDeniedRouteImport } from './routes/admin/access-denied'
-import { Route as AdminCallbackRouteImport } from './routes/admin/callback'
-import { Route as AdminConfirmEmailRouteImport } from './routes/admin/confirm-email'
-import { Route as AdminLoginRouteImport } from './routes/admin/login'
-import { Route as AdminPendingRouteImport } from './routes/admin/pending'
-import { Route as AdminRecoverPasswordRouteImport } from './routes/admin/recover-password'
-import { Route as AdminRegisterRouteImport } from './routes/admin/register'
-import { Route as AdminResetPasswordRouteImport } from './routes/admin/reset-password'
-import { Route as OTokenRouteImport } from './routes/o.$token'
-import { Route as STokenRouteImport } from './routes/s.$token'
-import { Route as AdminAppIndexRouteImport } from './routes/admin/_app/index'
-import { Route as AdminAppCalendarRouteImport } from './routes/admin/_app/calendar'
-import { Route as AdminAppForbiddenRouteImport } from './routes/admin/_app/forbidden'
-import { Route as AdminAppNotificationsRouteImport } from './routes/admin/_app/notifications'
-import { Route as AdminAppProfileRouteImport } from './routes/admin/_app/profile'
-import { Route as AdminAppRolesRouteImport } from './routes/admin/_app/roles'
-import { Route as AdminAppUsersRouteImport } from './routes/admin/_app/users'
-import { Route as AdminAppCategoriesIndexRouteImport } from './routes/admin/_app/categories/index'
-import { Route as AdminAppCategoriesCategoryIdRouteImport } from './routes/admin/_app/categories/$categoryId'
-import { Route as AdminAppCategoriesNewRouteImport } from './routes/admin/_app/categories/new'
-import { Route as AdminAppCollectionsIndexRouteImport } from './routes/admin/_app/collections/index'
-import { Route as AdminAppCollectionsCollectionIdRouteImport } from './routes/admin/_app/collections/$collectionId'
-import { Route as AdminAppCollectionsNewRouteImport } from './routes/admin/_app/collections/new'
-import { Route as AdminAppCostsIndexRouteImport } from './routes/admin/_app/costs/index'
-import { Route as AdminAppCostsOrderIdRouteImport } from './routes/admin/_app/costs/$orderId'
-import { Route as AdminAppCustomersIndexRouteImport } from './routes/admin/_app/customers/index'
-import { Route as AdminAppCustomersCustomerIdRouteImport } from './routes/admin/_app/customers/$customerId'
-import { Route as AdminAppCustomersNewRouteImport } from './routes/admin/_app/customers/new'
-import { Route as AdminAppExpensesIndexRouteImport } from './routes/admin/_app/expenses/index'
-import { Route as AdminAppExpensesExpenseIdRouteImport } from './routes/admin/_app/expenses/$expenseId'
-import { Route as AdminAppExpensesNewRouteImport } from './routes/admin/_app/expenses/new'
-import { Route as AdminAppFairsIndexRouteImport } from './routes/admin/_app/fairs/index'
-import { Route as AdminAppFairsFairIdRouteImport } from './routes/admin/_app/fairs/$fairId'
-import { Route as AdminAppFairsNewRouteImport } from './routes/admin/_app/fairs/new'
-import { Route as AdminAppMediaIndexRouteImport } from './routes/admin/_app/media/index'
-import { Route as AdminAppMediaAssetIdRouteImport } from './routes/admin/_app/media/$assetId'
-import { Route as AdminAppMediaOrdersRouteImport } from './routes/admin/_app/media/orders'
-import { Route as AdminAppMediaSharesRouteImport } from './routes/admin/_app/media/shares'
-import { Route as AdminAppOrdersIndexRouteImport } from './routes/admin/_app/orders/index'
-import { Route as AdminAppOrdersOrderIdRouteImport } from './routes/admin/_app/orders/$orderId'
-import { Route as AdminAppOrdersNewRouteImport } from './routes/admin/_app/orders/new'
-import { Route as AdminAppPaymentsIndexRouteImport } from './routes/admin/_app/payments/index'
-import { Route as AdminAppPosIndexRouteImport } from './routes/admin/_app/pos/index'
-import { Route as AdminAppPosCashRouteImport } from './routes/admin/_app/pos/cash'
-import { Route as AdminAppPosSalesRouteImport } from './routes/admin/_app/pos/sales'
-import { Route as AdminAppPosSellRouteImport } from './routes/admin/_app/pos/sell'
-import { Route as AdminAppPosSessionsRouteImport } from './routes/admin/_app/pos/sessions'
-import { Route as AdminAppProductsIndexRouteImport } from './routes/admin/_app/products/index'
-import { Route as AdminAppProductsProductIdRouteImport } from './routes/admin/_app/products/$productId'
-import { Route as AdminAppProductsNewRouteImport } from './routes/admin/_app/products/new'
-import { Route as AdminAppPurchasesIndexRouteImport } from './routes/admin/_app/purchases/index'
-import { Route as AdminAppPurchasesPurchaseIdRouteImport } from './routes/admin/_app/purchases/$purchaseId'
-import { Route as AdminAppPurchasesNeedsRouteImport } from './routes/admin/_app/purchases/needs'
-import { Route as AdminAppPurchasesNewRouteImport } from './routes/admin/_app/purchases/new'
-import { Route as AdminAppReportsIndexRouteImport } from './routes/admin/_app/reports/index'
-import { Route as AdminAppSalesIndexRouteImport } from './routes/admin/_app/sales/index'
-import { Route as AdminAppSalesSaleIdRouteImport } from './routes/admin/_app/sales/$saleId'
-import { Route as AdminAppSalesNewRouteImport } from './routes/admin/_app/sales/new'
-import { Route as AdminAppSiteIndexRouteImport } from './routes/admin/_app/site/index'
-import { Route as AdminAppSiteFairsRouteImport } from './routes/admin/_app/site/fairs'
-import { Route as AdminAppSiteMediaRouteImport } from './routes/admin/_app/site/media'
-import { Route as AdminAppSiteNavigationRouteImport } from './routes/admin/_app/site/navigation'
-import { Route as AdminAppSitePublicationsRouteImport } from './routes/admin/_app/site/publications'
-import { Route as AdminAppSiteRedirectsRouteImport } from './routes/admin/_app/site/redirects'
-import { Route as AdminAppSiteRequestsRouteImport } from './routes/admin/_app/site/requests'
-import { Route as AdminAppSiteSeoRouteImport } from './routes/admin/_app/site/seo'
-import { Route as AdminAppSiteSettingsRouteImport } from './routes/admin/_app/site/settings'
-import { Route as AdminAppSiteSitemapRouteImport } from './routes/admin/_app/site/sitemap'
-import { Route as AdminAppStockIndexRouteImport } from './routes/admin/_app/stock/index'
-import { Route as AdminAppStockStockItemIdRouteImport } from './routes/admin/_app/stock/$stockItemId'
-import { Route as AdminAppStockMaterialsRouteImport } from './routes/admin/_app/stock/materials'
-import { Route as AdminAppStockNewRouteImport } from './routes/admin/_app/stock/new'
-import { Route as AdminAppStockProductsRouteImport } from './routes/admin/_app/stock/products'
-import { Route as AdminAppSuppliersIndexRouteImport } from './routes/admin/_app/suppliers/index'
-import { Route as AdminAppSuppliersSupplierIdRouteImport } from './routes/admin/_app/suppliers/$supplierId'
-import { Route as AdminAppVariantsIndexRouteImport } from './routes/admin/_app/variants/index'
-import { Route as AdminAppVariantsVariantIdRouteImport } from './routes/admin/_app/variants/$variantId'
-import { Route as AdminAppVariantsNewRouteImport } from './routes/admin/_app/variants/new'
-import { Route as AdminAppMediaVirtualIndexRouteImport } from './routes/admin/_app/media/virtual/index'
-import { Route as AdminAppMediaVirtualFolderIdRouteImport } from './routes/admin/_app/media/virtual/$folderId'
-import { Route as AdminAppSiteCatalogIndexRouteImport } from './routes/admin/_app/site/catalog/index'
-import { Route as AdminAppSitePagesIndexRouteImport } from './routes/admin/_app/site/pages/index'
-import { Route as AdminAppSitePagesPageKeyRouteImport } from './routes/admin/_app/site/pages/$pageKey'
-import { Route as AdminAppSitePreviewPageKeyRouteImport } from './routes/admin/_app/site/preview/$pageKey'
-import { Route as AdminAppSiteCatalogCollectionsCollectionIdRouteImport } from './routes/admin/_app/site/catalog/collections/$collectionId'
-import { Route as AdminAppSiteCatalogProductsProductIdRouteImport } from './routes/admin/_app/site/catalog/products/$productId'
+import { Route as erpOTokenRouteImport } from './routes/(erp)/o.$token'
+import { Route as sharedSTokenRouteImport } from './routes/(shared)/s.$token'
+import { Route as siteStoreBagRouteImport } from './routes/(site)/_store/bag'
+import { Route as siteStoreCheckoutRouteImport } from './routes/(site)/_store/checkout'
+import { Route as siteStoreThanksRouteImport } from './routes/(site)/_store/thanks'
+import { Route as siteStoreTrackRouteImport } from './routes/(site)/_store/track'
+import { Route as AdminsharedAccessDeniedRouteImport } from './routes/admin/(shared)/access-denied'
+import { Route as AdminsharedCallbackRouteImport } from './routes/admin/(shared)/callback'
+import { Route as AdminsharedConfirmEmailRouteImport } from './routes/admin/(shared)/confirm-email'
+import { Route as AdminsharedLoginRouteImport } from './routes/admin/(shared)/login'
+import { Route as AdminsharedPendingRouteImport } from './routes/admin/(shared)/pending'
+import { Route as AdminsharedRecoverPasswordRouteImport } from './routes/admin/(shared)/recover-password'
+import { Route as AdminsharedRegisterRouteImport } from './routes/admin/(shared)/register'
+import { Route as AdminsharedResetPasswordRouteImport } from './routes/admin/(shared)/reset-password'
+import { Route as ApiEmailWebhookRouteImport } from './routes/api/email/webhook'
+import { Route as ApiJobsTickRouteImport } from './routes/api/jobs/tick'
+import { Route as ApiWebhooksGelatoRouteImport } from './routes/api/webhooks/gelato'
+import { Route as ApiWebhooksStripeRouteImport } from './routes/api/webhooks/stripe'
+import { Route as siteStoreAccountAuthRouteRouteImport } from './routes/(site)/_store/account/_auth/route'
+import { Route as siteStoreAccountForgotPasswordRouteImport } from './routes/(site)/_store/account/forgot-password'
+import { Route as siteStoreAccountLinkRouteImport } from './routes/(site)/_store/account/link'
+import { Route as siteStoreAccountSignUpRouteImport } from './routes/(site)/_store/account/sign-up'
+import { Route as siteStoreNewsletterConfirmRouteImport } from './routes/(site)/_store/newsletter.confirm'
+import { Route as siteStoreNewsletterUnsubscribeRouteImport } from './routes/(site)/_store/newsletter.unsubscribe'
+import { Route as siteAccountGoogleCallbackRouteImport } from './routes/(site)/account/google/callback'
+import { Route as AdminApperpIndexRouteImport } from './routes/admin/_app/(erp)/index'
+import { Route as AdminApperpCalendarRouteImport } from './routes/admin/_app/(erp)/calendar'
+import { Route as AdminAppsharedDesignRouteImport } from './routes/admin/_app/(shared)/design'
+import { Route as AdminAppsharedForbiddenRouteImport } from './routes/admin/_app/(shared)/forbidden'
+import { Route as AdminAppsharedNotificationsRouteImport } from './routes/admin/_app/(shared)/notifications'
+import { Route as AdminAppsharedProfileRouteImport } from './routes/admin/_app/(shared)/profile'
+import { Route as AdminAppsharedRolesRouteImport } from './routes/admin/_app/(shared)/roles'
+import { Route as AdminAppsharedUsersRouteImport } from './routes/admin/_app/(shared)/users'
+import { Route as siteStoreLangCollectionIndexRouteImport } from './routes/(site)/_store/$lang/collection.index'
+import { Route as siteStoreLangCollectionSlugRouteImport } from './routes/(site)/_store/$lang/collection.$slug'
+import { Route as siteStoreLangProductProductIdRouteImport } from './routes/(site)/_store/$lang/product.$productId'
+import { Route as siteStoreAccountAuthIndexRouteImport } from './routes/(site)/_store/account/_auth/index'
+import { Route as siteStoreAccountAuthAddressesRouteImport } from './routes/(site)/_store/account/_auth/addresses'
+import { Route as siteStoreAccountAuthFavoritesRouteImport } from './routes/(site)/_store/account/_auth/favorites'
+import { Route as siteStoreAccountAuthResetPasswordRouteImport } from './routes/(site)/_store/account/_auth/reset-password'
+import { Route as siteStoreAccountSignInIndexRouteImport } from './routes/(site)/_store/account/sign-in.index'
+import { Route as siteStoreAccountSignInCodeRouteImport } from './routes/(site)/_store/account/sign-in/code'
+import { Route as siteStoreAccountSignInPasswordRouteImport } from './routes/(site)/_store/account/sign-in/password'
+import { Route as siteStoreShopWaitlistConfirmRouteImport } from './routes/(site)/_store/shop.waitlist.confirm'
+import { Route as siteStoreShopWaitlistForgetRouteImport } from './routes/(site)/_store/shop.waitlist.forget'
+import { Route as AdminAppcmsSiteIndexRouteImport } from './routes/admin/_app/(cms)/site/index'
+import { Route as AdminAppcmsSiteFairsRouteImport } from './routes/admin/_app/(cms)/site/fairs'
+import { Route as AdminAppcmsSiteLibraryRouteImport } from './routes/admin/_app/(cms)/site/library'
+import { Route as AdminAppcmsSiteMediaRouteImport } from './routes/admin/_app/(cms)/site/media'
+import { Route as AdminAppcmsSiteNewsletterRouteImport } from './routes/admin/_app/(cms)/site/newsletter'
+import { Route as AdminAppcmsSitePublicationsRouteImport } from './routes/admin/_app/(cms)/site/publications'
+import { Route as AdminAppcmsSiteRedirectsRouteImport } from './routes/admin/_app/(cms)/site/redirects'
+import { Route as AdminAppcmsSiteRequestsRouteImport } from './routes/admin/_app/(cms)/site/requests'
+import { Route as AdminAppcmsSiteSeoRouteImport } from './routes/admin/_app/(cms)/site/seo'
+import { Route as AdminAppcmsSiteSettingsRouteImport } from './routes/admin/_app/(cms)/site/settings'
+import { Route as AdminAppcmsSiteSitemapRouteImport } from './routes/admin/_app/(cms)/site/sitemap'
+import { Route as AdminApperpCategoriesIndexRouteImport } from './routes/admin/_app/(erp)/categories/index'
+import { Route as AdminApperpCategoriesCategoryIdRouteImport } from './routes/admin/_app/(erp)/categories/$categoryId'
+import { Route as AdminApperpCategoriesNewRouteImport } from './routes/admin/_app/(erp)/categories/new'
+import { Route as AdminApperpCollectionsIndexRouteImport } from './routes/admin/_app/(erp)/collections/index'
+import { Route as AdminApperpCollectionsCollectionIdRouteImport } from './routes/admin/_app/(erp)/collections/$collectionId'
+import { Route as AdminApperpCollectionsNewRouteImport } from './routes/admin/_app/(erp)/collections/new'
+import { Route as AdminApperpCostsIndexRouteImport } from './routes/admin/_app/(erp)/costs/index'
+import { Route as AdminApperpCostsOrderIdRouteImport } from './routes/admin/_app/(erp)/costs/$orderId'
+import { Route as AdminApperpCustomersIndexRouteImport } from './routes/admin/_app/(erp)/customers/index'
+import { Route as AdminApperpCustomersCustomerIdRouteImport } from './routes/admin/_app/(erp)/customers/$customerId'
+import { Route as AdminApperpCustomersNewRouteImport } from './routes/admin/_app/(erp)/customers/new'
+import { Route as AdminApperpExpensesIndexRouteImport } from './routes/admin/_app/(erp)/expenses/index'
+import { Route as AdminApperpExpensesExpenseIdRouteImport } from './routes/admin/_app/(erp)/expenses/$expenseId'
+import { Route as AdminApperpExpensesNewRouteImport } from './routes/admin/_app/(erp)/expenses/new'
+import { Route as AdminApperpFairsIndexRouteImport } from './routes/admin/_app/(erp)/fairs/index'
+import { Route as AdminApperpFairsFairIdRouteImport } from './routes/admin/_app/(erp)/fairs/$fairId'
+import { Route as AdminApperpFairsNewRouteImport } from './routes/admin/_app/(erp)/fairs/new'
+import { Route as AdminApperpMarketsIndexRouteImport } from './routes/admin/_app/(erp)/markets/index'
+import { Route as AdminApperpMarketsMarketIdRouteImport } from './routes/admin/_app/(erp)/markets/$marketId'
+import { Route as AdminApperpOrdersIndexRouteImport } from './routes/admin/_app/(erp)/orders/index'
+import { Route as AdminApperpOrdersOrderIdRouteImport } from './routes/admin/_app/(erp)/orders/$orderId'
+import { Route as AdminApperpOrdersNewRouteImport } from './routes/admin/_app/(erp)/orders/new'
+import { Route as AdminApperpPaymentsIndexRouteImport } from './routes/admin/_app/(erp)/payments/index'
+import { Route as AdminApperpProductsIndexRouteImport } from './routes/admin/_app/(erp)/products/index'
+import { Route as AdminApperpProductsProductIdRouteImport } from './routes/admin/_app/(erp)/products/$productId'
+import { Route as AdminApperpProductsNewRouteImport } from './routes/admin/_app/(erp)/products/new'
+import { Route as AdminApperpPurchasesIndexRouteImport } from './routes/admin/_app/(erp)/purchases/index'
+import { Route as AdminApperpPurchasesPurchaseIdRouteImport } from './routes/admin/_app/(erp)/purchases/$purchaseId'
+import { Route as AdminApperpPurchasesNeedsRouteImport } from './routes/admin/_app/(erp)/purchases/needs'
+import { Route as AdminApperpPurchasesNewRouteImport } from './routes/admin/_app/(erp)/purchases/new'
+import { Route as AdminApperpReportsIndexRouteImport } from './routes/admin/_app/(erp)/reports/index'
+import { Route as AdminApperpSalesIndexRouteImport } from './routes/admin/_app/(erp)/sales/index'
+import { Route as AdminApperpSalesSaleIdRouteImport } from './routes/admin/_app/(erp)/sales/$saleId'
+import { Route as AdminApperpSalesNewRouteImport } from './routes/admin/_app/(erp)/sales/new'
+import { Route as AdminApperpStockIndexRouteImport } from './routes/admin/_app/(erp)/stock/index'
+import { Route as AdminApperpStockStockItemIdRouteImport } from './routes/admin/_app/(erp)/stock/$stockItemId'
+import { Route as AdminApperpStockMaterialsRouteImport } from './routes/admin/_app/(erp)/stock/materials'
+import { Route as AdminApperpStockNewRouteImport } from './routes/admin/_app/(erp)/stock/new'
+import { Route as AdminApperpStockProductsRouteImport } from './routes/admin/_app/(erp)/stock/products'
+import { Route as AdminApperpSuppliersIndexRouteImport } from './routes/admin/_app/(erp)/suppliers/index'
+import { Route as AdminApperpSuppliersSupplierIdRouteImport } from './routes/admin/_app/(erp)/suppliers/$supplierId'
+import { Route as AdminApperpVariantsIndexRouteImport } from './routes/admin/_app/(erp)/variants/index'
+import { Route as AdminApperpVariantsVariantIdRouteImport } from './routes/admin/_app/(erp)/variants/$variantId'
+import { Route as AdminApperpVariantsNewRouteImport } from './routes/admin/_app/(erp)/variants/new'
+import { Route as AdminApppdvPosIndexRouteImport } from './routes/admin/_app/(pdv)/pos/index'
+import { Route as AdminApppdvPosCashRouteImport } from './routes/admin/_app/(pdv)/pos/cash'
+import { Route as AdminApppdvPosSalesRouteImport } from './routes/admin/_app/(pdv)/pos/sales'
+import { Route as AdminApppdvPosSellRouteImport } from './routes/admin/_app/(pdv)/pos/sell'
+import { Route as AdminApppdvPosSessionsRouteImport } from './routes/admin/_app/(pdv)/pos/sessions'
+import { Route as AdminAppsharedMediaIndexRouteImport } from './routes/admin/_app/(shared)/media/index'
+import { Route as AdminAppsharedMediaAssetIdRouteImport } from './routes/admin/_app/(shared)/media/$assetId'
+import { Route as AdminAppsharedMediaOrdersRouteImport } from './routes/admin/_app/(shared)/media/orders'
+import { Route as AdminAppsharedMediaSharesRouteImport } from './routes/admin/_app/(shared)/media/shares'
+import { Route as siteStoreAccountAuthOrdersNumberRouteImport } from './routes/(site)/_store/account/_auth/orders.$number'
+import { Route as siteStoreAccountAuthSettingsIndexRouteImport } from './routes/(site)/_store/account/_auth/settings.index'
+import { Route as siteStoreAccountAuthSettingsDeleteRouteImport } from './routes/(site)/_store/account/_auth/settings.delete'
+import { Route as siteStoreAccountAuthSettingsEmailRouteImport } from './routes/(site)/_store/account/_auth/settings.email'
+import { Route as siteStoreAccountAuthSettingsSessionsRouteImport } from './routes/(site)/_store/account/_auth/settings.sessions'
+import { Route as siteStoreAccountAuthSupportIndexRouteImport } from './routes/(site)/_store/account/_auth/support.index'
+import { Route as siteStoreAccountAuthSupportNumberRouteImport } from './routes/(site)/_store/account/_auth/support.$number'
+import { Route as siteStoreAccountAuthSupportNewRouteImport } from './routes/(site)/_store/account/_auth/support.new'
+import { Route as AdminAppcmsSiteCatalogIndexRouteImport } from './routes/admin/_app/(cms)/site/catalog/index'
+import { Route as AdminAppcmsSiteLayoutsIndexRouteImport } from './routes/admin/_app/(cms)/site/layouts/index'
+import { Route as AdminAppcmsSiteLayoutsLayoutIdRouteImport } from './routes/admin/_app/(cms)/site/layouts/$layoutId'
+import { Route as AdminAppcmsSiteMenusIndexRouteImport } from './routes/admin/_app/(cms)/site/menus/index'
+import { Route as AdminAppcmsSiteMenusMenuIdRouteImport } from './routes/admin/_app/(cms)/site/menus/$menuId'
+import { Route as AdminAppcmsSitePagesIndexRouteImport } from './routes/admin/_app/(cms)/site/pages/index'
+import { Route as AdminAppcmsSitePagesPageIdRouteImport } from './routes/admin/_app/(cms)/site/pages/$pageId'
+import { Route as AdminAppcmsSitePreviewPageIdRouteImport } from './routes/admin/_app/(cms)/site/preview/$pageId'
+import { Route as AdminAppcmsSiteSupportIndexRouteImport } from './routes/admin/_app/(cms)/site/support/index'
+import { Route as AdminAppcmsSiteSupportNumberRouteImport } from './routes/admin/_app/(cms)/site/support/$number'
+import { Route as AdminAppsharedMediaVirtualIndexRouteImport } from './routes/admin/_app/(shared)/media/virtual/index'
+import { Route as AdminAppsharedMediaVirtualFolderIdRouteImport } from './routes/admin/_app/(shared)/media/virtual/$folderId'
+import { Route as AdminAppcmsSiteCatalogCollectionsCollectionIdRouteImport } from './routes/admin/_app/(cms)/site/catalog/collections/$collectionId'
+import { Route as AdminAppcmsSiteCatalogProductsProductIdRouteImport } from './routes/admin/_app/(cms)/site/catalog/products/$productId'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
+const siteIndexRoute = siteIndexRouteImport.update({
+  id: '/(site)/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CatalogRoute = CatalogRouteImport.update({
-  id: '/catalog',
-  path: '/catalog',
+const siteSplatRoute = siteSplatRouteImport.update({
+  id: '/(site)/$',
+  path: '/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const siteStoreRouteRoute = siteStoreRouteRouteImport.update({
+  id: '/(site)/_store',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const siteRobotsDottxtRoute = siteRobotsDottxtRouteImport.update({
+  id: '/(site)/robots.txt',
+  path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const siteSitemapDotxmlRoute = siteSitemapDotxmlRouteImport.update({
+  id: '/(site)/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminAppRoute = AdminAppRouteImport.update({
@@ -114,734 +176,1164 @@ const AdminAppRoute = AdminAppRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdminAccessDeniedRoute = AdminAccessDeniedRouteImport.update({
-  id: '/admin/access-denied',
-  path: '/admin/access-denied',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminCallbackRoute = AdminCallbackRouteImport.update({
-  id: '/admin/callback',
-  path: '/admin/callback',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminConfirmEmailRoute = AdminConfirmEmailRouteImport.update({
-  id: '/admin/confirm-email',
-  path: '/admin/confirm-email',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminLoginRoute = AdminLoginRouteImport.update({
-  id: '/admin/login',
-  path: '/admin/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminPendingRoute = AdminPendingRouteImport.update({
-  id: '/admin/pending',
-  path: '/admin/pending',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminRecoverPasswordRoute = AdminRecoverPasswordRouteImport.update({
-  id: '/admin/recover-password',
-  path: '/admin/recover-password',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminRegisterRoute = AdminRegisterRouteImport.update({
-  id: '/admin/register',
-  path: '/admin/register',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminResetPasswordRoute = AdminResetPasswordRouteImport.update({
-  id: '/admin/reset-password',
-  path: '/admin/reset-password',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OTokenRoute = OTokenRouteImport.update({
-  id: '/o/$token',
+const erpOTokenRoute = erpOTokenRouteImport.update({
+  id: '/(erp)/o/$token',
   path: '/o/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
-const STokenRoute = STokenRouteImport.update({
-  id: '/s/$token',
+const sharedSTokenRoute = sharedSTokenRouteImport.update({
+  id: '/(shared)/s/$token',
   path: '/s/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdminAppIndexRoute = AdminAppIndexRouteImport.update({
-  id: '/',
+const siteStoreBagRoute = siteStoreBagRouteImport.update({
+  id: '/bag',
+  path: '/bag',
+  getParentRoute: () => siteStoreRouteRoute,
+} as any)
+const siteStoreCheckoutRoute = siteStoreCheckoutRouteImport.update({
+  id: '/checkout',
+  path: '/checkout',
+  getParentRoute: () => siteStoreRouteRoute,
+} as any)
+const siteStoreThanksRoute = siteStoreThanksRouteImport.update({
+  id: '/thanks',
+  path: '/thanks',
+  getParentRoute: () => siteStoreRouteRoute,
+} as any)
+const siteStoreTrackRoute = siteStoreTrackRouteImport.update({
+  id: '/track',
+  path: '/track',
+  getParentRoute: () => siteStoreRouteRoute,
+} as any)
+const AdminsharedAccessDeniedRoute = AdminsharedAccessDeniedRouteImport.update({
+  id: '/admin/(shared)/access-denied',
+  path: '/admin/access-denied',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminsharedCallbackRoute = AdminsharedCallbackRouteImport.update({
+  id: '/admin/(shared)/callback',
+  path: '/admin/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminsharedConfirmEmailRoute = AdminsharedConfirmEmailRouteImport.update({
+  id: '/admin/(shared)/confirm-email',
+  path: '/admin/confirm-email',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminsharedLoginRoute = AdminsharedLoginRouteImport.update({
+  id: '/admin/(shared)/login',
+  path: '/admin/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminsharedPendingRoute = AdminsharedPendingRouteImport.update({
+  id: '/admin/(shared)/pending',
+  path: '/admin/pending',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminsharedRecoverPasswordRoute =
+  AdminsharedRecoverPasswordRouteImport.update({
+    id: '/admin/(shared)/recover-password',
+    path: '/admin/recover-password',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const AdminsharedRegisterRoute = AdminsharedRegisterRouteImport.update({
+  id: '/admin/(shared)/register',
+  path: '/admin/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminsharedResetPasswordRoute =
+  AdminsharedResetPasswordRouteImport.update({
+    id: '/admin/(shared)/reset-password',
+    path: '/admin/reset-password',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiEmailWebhookRoute = ApiEmailWebhookRouteImport.update({
+  id: '/api/email/webhook',
+  path: '/api/email/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiJobsTickRoute = ApiJobsTickRouteImport.update({
+  id: '/api/jobs/tick',
+  path: '/api/jobs/tick',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiWebhooksGelatoRoute = ApiWebhooksGelatoRouteImport.update({
+  id: '/api/webhooks/gelato',
+  path: '/api/webhooks/gelato',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiWebhooksStripeRoute = ApiWebhooksStripeRouteImport.update({
+  id: '/api/webhooks/stripe',
+  path: '/api/webhooks/stripe',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const siteStoreAccountAuthRouteRoute =
+  siteStoreAccountAuthRouteRouteImport.update({
+    id: '/account/_auth',
+    path: '/account',
+    getParentRoute: () => siteStoreRouteRoute,
+  } as any)
+const siteStoreAccountForgotPasswordRoute =
+  siteStoreAccountForgotPasswordRouteImport.update({
+    id: '/account/forgot-password',
+    path: '/account/forgot-password',
+    getParentRoute: () => siteStoreRouteRoute,
+  } as any)
+const siteStoreAccountLinkRoute = siteStoreAccountLinkRouteImport.update({
+  id: '/account/link',
+  path: '/account/link',
+  getParentRoute: () => siteStoreRouteRoute,
+} as any)
+const siteStoreAccountSignUpRoute = siteStoreAccountSignUpRouteImport.update({
+  id: '/account/sign-up',
+  path: '/account/sign-up',
+  getParentRoute: () => siteStoreRouteRoute,
+} as any)
+const siteStoreNewsletterConfirmRoute =
+  siteStoreNewsletterConfirmRouteImport.update({
+    id: '/newsletter/confirm',
+    path: '/newsletter/confirm',
+    getParentRoute: () => siteStoreRouteRoute,
+  } as any)
+const siteStoreNewsletterUnsubscribeRoute =
+  siteStoreNewsletterUnsubscribeRouteImport.update({
+    id: '/newsletter/unsubscribe',
+    path: '/newsletter/unsubscribe',
+    getParentRoute: () => siteStoreRouteRoute,
+  } as any)
+const siteAccountGoogleCallbackRoute =
+  siteAccountGoogleCallbackRouteImport.update({
+    id: '/(site)/account/google/callback',
+    path: '/account/google/callback',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const AdminApperpIndexRoute = AdminApperpIndexRouteImport.update({
+  id: '/(erp)/',
   path: '/',
   getParentRoute: () => AdminAppRoute,
 } as any)
-const AdminAppCalendarRoute = AdminAppCalendarRouteImport.update({
-  id: '/calendar',
+const AdminApperpCalendarRoute = AdminApperpCalendarRouteImport.update({
+  id: '/(erp)/calendar',
   path: '/calendar',
   getParentRoute: () => AdminAppRoute,
 } as any)
-const AdminAppForbiddenRoute = AdminAppForbiddenRouteImport.update({
-  id: '/forbidden',
+const AdminAppsharedDesignRoute = AdminAppsharedDesignRouteImport.update({
+  id: '/(shared)/design',
+  path: '/design',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminAppsharedForbiddenRoute = AdminAppsharedForbiddenRouteImport.update({
+  id: '/(shared)/forbidden',
   path: '/forbidden',
   getParentRoute: () => AdminAppRoute,
 } as any)
-const AdminAppNotificationsRoute = AdminAppNotificationsRouteImport.update({
-  id: '/notifications',
-  path: '/notifications',
-  getParentRoute: () => AdminAppRoute,
-} as any)
-const AdminAppProfileRoute = AdminAppProfileRouteImport.update({
-  id: '/profile',
+const AdminAppsharedNotificationsRoute =
+  AdminAppsharedNotificationsRouteImport.update({
+    id: '/(shared)/notifications',
+    path: '/notifications',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const AdminAppsharedProfileRoute = AdminAppsharedProfileRouteImport.update({
+  id: '/(shared)/profile',
   path: '/profile',
   getParentRoute: () => AdminAppRoute,
 } as any)
-const AdminAppRolesRoute = AdminAppRolesRouteImport.update({
-  id: '/roles',
+const AdminAppsharedRolesRoute = AdminAppsharedRolesRouteImport.update({
+  id: '/(shared)/roles',
   path: '/roles',
   getParentRoute: () => AdminAppRoute,
 } as any)
-const AdminAppUsersRoute = AdminAppUsersRouteImport.update({
-  id: '/users',
+const AdminAppsharedUsersRoute = AdminAppsharedUsersRouteImport.update({
+  id: '/(shared)/users',
   path: '/users',
   getParentRoute: () => AdminAppRoute,
 } as any)
-const AdminAppCategoriesIndexRoute = AdminAppCategoriesIndexRouteImport.update({
-  id: '/categories/',
-  path: '/categories/',
-  getParentRoute: () => AdminAppRoute,
-} as any)
-const AdminAppCategoriesCategoryIdRoute =
-  AdminAppCategoriesCategoryIdRouteImport.update({
-    id: '/categories/$categoryId',
-    path: '/categories/$categoryId',
-    getParentRoute: () => AdminAppRoute,
+const siteStoreLangCollectionIndexRoute =
+  siteStoreLangCollectionIndexRouteImport.update({
+    id: '/$lang/collection/',
+    path: '/$lang/collection/',
+    getParentRoute: () => siteStoreRouteRoute,
   } as any)
-const AdminAppCategoriesNewRoute = AdminAppCategoriesNewRouteImport.update({
-  id: '/categories/new',
-  path: '/categories/new',
-  getParentRoute: () => AdminAppRoute,
-} as any)
-const AdminAppCollectionsIndexRoute =
-  AdminAppCollectionsIndexRouteImport.update({
-    id: '/collections/',
-    path: '/collections/',
-    getParentRoute: () => AdminAppRoute,
+const siteStoreLangCollectionSlugRoute =
+  siteStoreLangCollectionSlugRouteImport.update({
+    id: '/$lang/collection/$slug',
+    path: '/$lang/collection/$slug',
+    getParentRoute: () => siteStoreRouteRoute,
   } as any)
-const AdminAppCollectionsCollectionIdRoute =
-  AdminAppCollectionsCollectionIdRouteImport.update({
-    id: '/collections/$collectionId',
-    path: '/collections/$collectionId',
-    getParentRoute: () => AdminAppRoute,
+const siteStoreLangProductProductIdRoute =
+  siteStoreLangProductProductIdRouteImport.update({
+    id: '/$lang/product/$productId',
+    path: '/$lang/product/$productId',
+    getParentRoute: () => siteStoreRouteRoute,
   } as any)
-const AdminAppCollectionsNewRoute = AdminAppCollectionsNewRouteImport.update({
-  id: '/collections/new',
-  path: '/collections/new',
-  getParentRoute: () => AdminAppRoute,
-} as any)
-const AdminAppCostsIndexRoute = AdminAppCostsIndexRouteImport.update({
-  id: '/costs/',
-  path: '/costs/',
-  getParentRoute: () => AdminAppRoute,
-} as any)
-const AdminAppCostsOrderIdRoute = AdminAppCostsOrderIdRouteImport.update({
-  id: '/costs/$orderId',
-  path: '/costs/$orderId',
-  getParentRoute: () => AdminAppRoute,
-} as any)
-const AdminAppCustomersIndexRoute = AdminAppCustomersIndexRouteImport.update({
-  id: '/customers/',
-  path: '/customers/',
-  getParentRoute: () => AdminAppRoute,
-} as any)
-const AdminAppCustomersCustomerIdRoute =
-  AdminAppCustomersCustomerIdRouteImport.update({
-    id: '/customers/$customerId',
-    path: '/customers/$customerId',
-    getParentRoute: () => AdminAppRoute,
+const siteStoreAccountAuthIndexRoute =
+  siteStoreAccountAuthIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => siteStoreAccountAuthRouteRoute,
   } as any)
-const AdminAppCustomersNewRoute = AdminAppCustomersNewRouteImport.update({
-  id: '/customers/new',
-  path: '/customers/new',
-  getParentRoute: () => AdminAppRoute,
-} as any)
-const AdminAppExpensesIndexRoute = AdminAppExpensesIndexRouteImport.update({
-  id: '/expenses/',
-  path: '/expenses/',
-  getParentRoute: () => AdminAppRoute,
-} as any)
-const AdminAppExpensesExpenseIdRoute =
-  AdminAppExpensesExpenseIdRouteImport.update({
-    id: '/expenses/$expenseId',
-    path: '/expenses/$expenseId',
-    getParentRoute: () => AdminAppRoute,
+const siteStoreAccountAuthAddressesRoute =
+  siteStoreAccountAuthAddressesRouteImport.update({
+    id: '/addresses',
+    path: '/addresses',
+    getParentRoute: () => siteStoreAccountAuthRouteRoute,
   } as any)
-const AdminAppExpensesNewRoute = AdminAppExpensesNewRouteImport.update({
-  id: '/expenses/new',
-  path: '/expenses/new',
-  getParentRoute: () => AdminAppRoute,
-} as any)
-const AdminAppFairsIndexRoute = AdminAppFairsIndexRouteImport.update({
-  id: '/fairs/',
-  path: '/fairs/',
-  getParentRoute: () => AdminAppRoute,
-} as any)
-const AdminAppFairsFairIdRoute = AdminAppFairsFairIdRouteImport.update({
-  id: '/fairs/$fairId',
-  path: '/fairs/$fairId',
-  getParentRoute: () => AdminAppRoute,
-} as any)
-const AdminAppFairsNewRoute = AdminAppFairsNewRouteImport.update({
-  id: '/fairs/new',
-  path: '/fairs/new',
-  getParentRoute: () => AdminAppRoute,
-} as any)
-const AdminAppMediaIndexRoute = AdminAppMediaIndexRouteImport.update({
-  id: '/media/',
-  path: '/media/',
-  getParentRoute: () => AdminAppRoute,
-} as any)
-const AdminAppMediaAssetIdRoute = AdminAppMediaAssetIdRouteImport.update({
-  id: '/media/$assetId',
-  path: '/media/$assetId',
-  getParentRoute: () => AdminAppRoute,
-} as any)
-const AdminAppMediaOrdersRoute = AdminAppMediaOrdersRouteImport.update({
-  id: '/media/orders',
-  path: '/media/orders',
-  getParentRoute: () => AdminAppRoute,
-} as any)
-const AdminAppMediaSharesRoute = AdminAppMediaSharesRouteImport.update({
-  id: '/media/shares',
-  path: '/media/shares',
-  getParentRoute: () => AdminAppRoute,
-} as any)
-const AdminAppOrdersIndexRoute = AdminAppOrdersIndexRouteImport.update({
-  id: '/orders/',
-  path: '/orders/',
-  getParentRoute: () => AdminAppRoute,
-} as any)
-const AdminAppOrdersOrderIdRoute = AdminAppOrdersOrderIdRouteImport.update({
-  id: '/orders/$orderId',
-  path: '/orders/$orderId',
-  getParentRoute: () => AdminAppRoute,
-} as any)
-const AdminAppOrdersNewRoute = AdminAppOrdersNewRouteImport.update({
-  id: '/orders/new',
-  path: '/orders/new',
-  getParentRoute: () => AdminAppRoute,
-} as any)
-const AdminAppPaymentsIndexRoute = AdminAppPaymentsIndexRouteImport.update({
-  id: '/payments/',
-  path: '/payments/',
-  getParentRoute: () => AdminAppRoute,
-} as any)
-const AdminAppPosIndexRoute = AdminAppPosIndexRouteImport.update({
-  id: '/pos/',
-  path: '/pos/',
-  getParentRoute: () => AdminAppRoute,
-} as any)
-const AdminAppPosCashRoute = AdminAppPosCashRouteImport.update({
-  id: '/pos/cash',
-  path: '/pos/cash',
-  getParentRoute: () => AdminAppRoute,
-} as any)
-const AdminAppPosSalesRoute = AdminAppPosSalesRouteImport.update({
-  id: '/pos/sales',
-  path: '/pos/sales',
-  getParentRoute: () => AdminAppRoute,
-} as any)
-const AdminAppPosSellRoute = AdminAppPosSellRouteImport.update({
-  id: '/pos/sell',
-  path: '/pos/sell',
-  getParentRoute: () => AdminAppRoute,
-} as any)
-const AdminAppPosSessionsRoute = AdminAppPosSessionsRouteImport.update({
-  id: '/pos/sessions',
-  path: '/pos/sessions',
-  getParentRoute: () => AdminAppRoute,
-} as any)
-const AdminAppProductsIndexRoute = AdminAppProductsIndexRouteImport.update({
-  id: '/products/',
-  path: '/products/',
-  getParentRoute: () => AdminAppRoute,
-} as any)
-const AdminAppProductsProductIdRoute =
-  AdminAppProductsProductIdRouteImport.update({
-    id: '/products/$productId',
-    path: '/products/$productId',
-    getParentRoute: () => AdminAppRoute,
+const siteStoreAccountAuthFavoritesRoute =
+  siteStoreAccountAuthFavoritesRouteImport.update({
+    id: '/favorites',
+    path: '/favorites',
+    getParentRoute: () => siteStoreAccountAuthRouteRoute,
   } as any)
-const AdminAppProductsNewRoute = AdminAppProductsNewRouteImport.update({
-  id: '/products/new',
-  path: '/products/new',
-  getParentRoute: () => AdminAppRoute,
-} as any)
-const AdminAppPurchasesIndexRoute = AdminAppPurchasesIndexRouteImport.update({
-  id: '/purchases/',
-  path: '/purchases/',
-  getParentRoute: () => AdminAppRoute,
-} as any)
-const AdminAppPurchasesPurchaseIdRoute =
-  AdminAppPurchasesPurchaseIdRouteImport.update({
-    id: '/purchases/$purchaseId',
-    path: '/purchases/$purchaseId',
-    getParentRoute: () => AdminAppRoute,
+const siteStoreAccountAuthResetPasswordRoute =
+  siteStoreAccountAuthResetPasswordRouteImport.update({
+    id: '/reset-password',
+    path: '/reset-password',
+    getParentRoute: () => siteStoreAccountAuthRouteRoute,
   } as any)
-const AdminAppPurchasesNeedsRoute = AdminAppPurchasesNeedsRouteImport.update({
-  id: '/purchases/needs',
-  path: '/purchases/needs',
-  getParentRoute: () => AdminAppRoute,
-} as any)
-const AdminAppPurchasesNewRoute = AdminAppPurchasesNewRouteImport.update({
-  id: '/purchases/new',
-  path: '/purchases/new',
-  getParentRoute: () => AdminAppRoute,
-} as any)
-const AdminAppReportsIndexRoute = AdminAppReportsIndexRouteImport.update({
-  id: '/reports/',
-  path: '/reports/',
-  getParentRoute: () => AdminAppRoute,
-} as any)
-const AdminAppSalesIndexRoute = AdminAppSalesIndexRouteImport.update({
-  id: '/sales/',
-  path: '/sales/',
-  getParentRoute: () => AdminAppRoute,
-} as any)
-const AdminAppSalesSaleIdRoute = AdminAppSalesSaleIdRouteImport.update({
-  id: '/sales/$saleId',
-  path: '/sales/$saleId',
-  getParentRoute: () => AdminAppRoute,
-} as any)
-const AdminAppSalesNewRoute = AdminAppSalesNewRouteImport.update({
-  id: '/sales/new',
-  path: '/sales/new',
-  getParentRoute: () => AdminAppRoute,
-} as any)
-const AdminAppSiteIndexRoute = AdminAppSiteIndexRouteImport.update({
-  id: '/site/',
+const siteStoreAccountSignInIndexRoute =
+  siteStoreAccountSignInIndexRouteImport.update({
+    id: '/account/sign-in/',
+    path: '/account/sign-in/',
+    getParentRoute: () => siteStoreRouteRoute,
+  } as any)
+const siteStoreAccountSignInCodeRoute =
+  siteStoreAccountSignInCodeRouteImport.update({
+    id: '/account/sign-in/code',
+    path: '/account/sign-in/code',
+    getParentRoute: () => siteStoreRouteRoute,
+  } as any)
+const siteStoreAccountSignInPasswordRoute =
+  siteStoreAccountSignInPasswordRouteImport.update({
+    id: '/account/sign-in/password',
+    path: '/account/sign-in/password',
+    getParentRoute: () => siteStoreRouteRoute,
+  } as any)
+const siteStoreShopWaitlistConfirmRoute =
+  siteStoreShopWaitlistConfirmRouteImport.update({
+    id: '/shop/waitlist/confirm',
+    path: '/shop/waitlist/confirm',
+    getParentRoute: () => siteStoreRouteRoute,
+  } as any)
+const siteStoreShopWaitlistForgetRoute =
+  siteStoreShopWaitlistForgetRouteImport.update({
+    id: '/shop/waitlist/forget',
+    path: '/shop/waitlist/forget',
+    getParentRoute: () => siteStoreRouteRoute,
+  } as any)
+const AdminAppcmsSiteIndexRoute = AdminAppcmsSiteIndexRouteImport.update({
+  id: '/(cms)/site/',
   path: '/site/',
   getParentRoute: () => AdminAppRoute,
 } as any)
-const AdminAppSiteFairsRoute = AdminAppSiteFairsRouteImport.update({
-  id: '/site/fairs',
+const AdminAppcmsSiteFairsRoute = AdminAppcmsSiteFairsRouteImport.update({
+  id: '/(cms)/site/fairs',
   path: '/site/fairs',
   getParentRoute: () => AdminAppRoute,
 } as any)
-const AdminAppSiteMediaRoute = AdminAppSiteMediaRouteImport.update({
-  id: '/site/media',
+const AdminAppcmsSiteLibraryRoute = AdminAppcmsSiteLibraryRouteImport.update({
+  id: '/(cms)/site/library',
+  path: '/site/library',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminAppcmsSiteMediaRoute = AdminAppcmsSiteMediaRouteImport.update({
+  id: '/(cms)/site/media',
   path: '/site/media',
   getParentRoute: () => AdminAppRoute,
 } as any)
-const AdminAppSiteNavigationRoute = AdminAppSiteNavigationRouteImport.update({
-  id: '/site/navigation',
-  path: '/site/navigation',
-  getParentRoute: () => AdminAppRoute,
-} as any)
-const AdminAppSitePublicationsRoute =
-  AdminAppSitePublicationsRouteImport.update({
-    id: '/site/publications',
+const AdminAppcmsSiteNewsletterRoute =
+  AdminAppcmsSiteNewsletterRouteImport.update({
+    id: '/(cms)/site/newsletter',
+    path: '/site/newsletter',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const AdminAppcmsSitePublicationsRoute =
+  AdminAppcmsSitePublicationsRouteImport.update({
+    id: '/(cms)/site/publications',
     path: '/site/publications',
     getParentRoute: () => AdminAppRoute,
   } as any)
-const AdminAppSiteRedirectsRoute = AdminAppSiteRedirectsRouteImport.update({
-  id: '/site/redirects',
-  path: '/site/redirects',
-  getParentRoute: () => AdminAppRoute,
-} as any)
-const AdminAppSiteRequestsRoute = AdminAppSiteRequestsRouteImport.update({
-  id: '/site/requests',
+const AdminAppcmsSiteRedirectsRoute =
+  AdminAppcmsSiteRedirectsRouteImport.update({
+    id: '/(cms)/site/redirects',
+    path: '/site/redirects',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const AdminAppcmsSiteRequestsRoute = AdminAppcmsSiteRequestsRouteImport.update({
+  id: '/(cms)/site/requests',
   path: '/site/requests',
   getParentRoute: () => AdminAppRoute,
 } as any)
-const AdminAppSiteSeoRoute = AdminAppSiteSeoRouteImport.update({
-  id: '/site/seo',
+const AdminAppcmsSiteSeoRoute = AdminAppcmsSiteSeoRouteImport.update({
+  id: '/(cms)/site/seo',
   path: '/site/seo',
   getParentRoute: () => AdminAppRoute,
 } as any)
-const AdminAppSiteSettingsRoute = AdminAppSiteSettingsRouteImport.update({
-  id: '/site/settings',
+const AdminAppcmsSiteSettingsRoute = AdminAppcmsSiteSettingsRouteImport.update({
+  id: '/(cms)/site/settings',
   path: '/site/settings',
   getParentRoute: () => AdminAppRoute,
 } as any)
-const AdminAppSiteSitemapRoute = AdminAppSiteSitemapRouteImport.update({
-  id: '/site/sitemap',
+const AdminAppcmsSiteSitemapRoute = AdminAppcmsSiteSitemapRouteImport.update({
+  id: '/(cms)/site/sitemap',
   path: '/site/sitemap',
   getParentRoute: () => AdminAppRoute,
 } as any)
-const AdminAppStockIndexRoute = AdminAppStockIndexRouteImport.update({
-  id: '/stock/',
+const AdminApperpCategoriesIndexRoute =
+  AdminApperpCategoriesIndexRouteImport.update({
+    id: '/(erp)/categories/',
+    path: '/categories/',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const AdminApperpCategoriesCategoryIdRoute =
+  AdminApperpCategoriesCategoryIdRouteImport.update({
+    id: '/(erp)/categories/$categoryId',
+    path: '/categories/$categoryId',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const AdminApperpCategoriesNewRoute =
+  AdminApperpCategoriesNewRouteImport.update({
+    id: '/(erp)/categories/new',
+    path: '/categories/new',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const AdminApperpCollectionsIndexRoute =
+  AdminApperpCollectionsIndexRouteImport.update({
+    id: '/(erp)/collections/',
+    path: '/collections/',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const AdminApperpCollectionsCollectionIdRoute =
+  AdminApperpCollectionsCollectionIdRouteImport.update({
+    id: '/(erp)/collections/$collectionId',
+    path: '/collections/$collectionId',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const AdminApperpCollectionsNewRoute =
+  AdminApperpCollectionsNewRouteImport.update({
+    id: '/(erp)/collections/new',
+    path: '/collections/new',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const AdminApperpCostsIndexRoute = AdminApperpCostsIndexRouteImport.update({
+  id: '/(erp)/costs/',
+  path: '/costs/',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminApperpCostsOrderIdRoute = AdminApperpCostsOrderIdRouteImport.update({
+  id: '/(erp)/costs/$orderId',
+  path: '/costs/$orderId',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminApperpCustomersIndexRoute =
+  AdminApperpCustomersIndexRouteImport.update({
+    id: '/(erp)/customers/',
+    path: '/customers/',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const AdminApperpCustomersCustomerIdRoute =
+  AdminApperpCustomersCustomerIdRouteImport.update({
+    id: '/(erp)/customers/$customerId',
+    path: '/customers/$customerId',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const AdminApperpCustomersNewRoute = AdminApperpCustomersNewRouteImport.update({
+  id: '/(erp)/customers/new',
+  path: '/customers/new',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminApperpExpensesIndexRoute =
+  AdminApperpExpensesIndexRouteImport.update({
+    id: '/(erp)/expenses/',
+    path: '/expenses/',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const AdminApperpExpensesExpenseIdRoute =
+  AdminApperpExpensesExpenseIdRouteImport.update({
+    id: '/(erp)/expenses/$expenseId',
+    path: '/expenses/$expenseId',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const AdminApperpExpensesNewRoute = AdminApperpExpensesNewRouteImport.update({
+  id: '/(erp)/expenses/new',
+  path: '/expenses/new',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminApperpFairsIndexRoute = AdminApperpFairsIndexRouteImport.update({
+  id: '/(erp)/fairs/',
+  path: '/fairs/',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminApperpFairsFairIdRoute = AdminApperpFairsFairIdRouteImport.update({
+  id: '/(erp)/fairs/$fairId',
+  path: '/fairs/$fairId',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminApperpFairsNewRoute = AdminApperpFairsNewRouteImport.update({
+  id: '/(erp)/fairs/new',
+  path: '/fairs/new',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminApperpMarketsIndexRoute = AdminApperpMarketsIndexRouteImport.update({
+  id: '/(erp)/markets/',
+  path: '/markets/',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminApperpMarketsMarketIdRoute =
+  AdminApperpMarketsMarketIdRouteImport.update({
+    id: '/(erp)/markets/$marketId',
+    path: '/markets/$marketId',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const AdminApperpOrdersIndexRoute = AdminApperpOrdersIndexRouteImport.update({
+  id: '/(erp)/orders/',
+  path: '/orders/',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminApperpOrdersOrderIdRoute =
+  AdminApperpOrdersOrderIdRouteImport.update({
+    id: '/(erp)/orders/$orderId',
+    path: '/orders/$orderId',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const AdminApperpOrdersNewRoute = AdminApperpOrdersNewRouteImport.update({
+  id: '/(erp)/orders/new',
+  path: '/orders/new',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminApperpPaymentsIndexRoute =
+  AdminApperpPaymentsIndexRouteImport.update({
+    id: '/(erp)/payments/',
+    path: '/payments/',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const AdminApperpProductsIndexRoute =
+  AdminApperpProductsIndexRouteImport.update({
+    id: '/(erp)/products/',
+    path: '/products/',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const AdminApperpProductsProductIdRoute =
+  AdminApperpProductsProductIdRouteImport.update({
+    id: '/(erp)/products/$productId',
+    path: '/products/$productId',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const AdminApperpProductsNewRoute = AdminApperpProductsNewRouteImport.update({
+  id: '/(erp)/products/new',
+  path: '/products/new',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminApperpPurchasesIndexRoute =
+  AdminApperpPurchasesIndexRouteImport.update({
+    id: '/(erp)/purchases/',
+    path: '/purchases/',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const AdminApperpPurchasesPurchaseIdRoute =
+  AdminApperpPurchasesPurchaseIdRouteImport.update({
+    id: '/(erp)/purchases/$purchaseId',
+    path: '/purchases/$purchaseId',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const AdminApperpPurchasesNeedsRoute =
+  AdminApperpPurchasesNeedsRouteImport.update({
+    id: '/(erp)/purchases/needs',
+    path: '/purchases/needs',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const AdminApperpPurchasesNewRoute = AdminApperpPurchasesNewRouteImport.update({
+  id: '/(erp)/purchases/new',
+  path: '/purchases/new',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminApperpReportsIndexRoute = AdminApperpReportsIndexRouteImport.update({
+  id: '/(erp)/reports/',
+  path: '/reports/',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminApperpSalesIndexRoute = AdminApperpSalesIndexRouteImport.update({
+  id: '/(erp)/sales/',
+  path: '/sales/',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminApperpSalesSaleIdRoute = AdminApperpSalesSaleIdRouteImport.update({
+  id: '/(erp)/sales/$saleId',
+  path: '/sales/$saleId',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminApperpSalesNewRoute = AdminApperpSalesNewRouteImport.update({
+  id: '/(erp)/sales/new',
+  path: '/sales/new',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminApperpStockIndexRoute = AdminApperpStockIndexRouteImport.update({
+  id: '/(erp)/stock/',
   path: '/stock/',
   getParentRoute: () => AdminAppRoute,
 } as any)
-const AdminAppStockStockItemIdRoute =
-  AdminAppStockStockItemIdRouteImport.update({
-    id: '/stock/$stockItemId',
+const AdminApperpStockStockItemIdRoute =
+  AdminApperpStockStockItemIdRouteImport.update({
+    id: '/(erp)/stock/$stockItemId',
     path: '/stock/$stockItemId',
     getParentRoute: () => AdminAppRoute,
   } as any)
-const AdminAppStockMaterialsRoute = AdminAppStockMaterialsRouteImport.update({
-  id: '/stock/materials',
-  path: '/stock/materials',
-  getParentRoute: () => AdminAppRoute,
-} as any)
-const AdminAppStockNewRoute = AdminAppStockNewRouteImport.update({
-  id: '/stock/new',
+const AdminApperpStockMaterialsRoute =
+  AdminApperpStockMaterialsRouteImport.update({
+    id: '/(erp)/stock/materials',
+    path: '/stock/materials',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const AdminApperpStockNewRoute = AdminApperpStockNewRouteImport.update({
+  id: '/(erp)/stock/new',
   path: '/stock/new',
   getParentRoute: () => AdminAppRoute,
 } as any)
-const AdminAppStockProductsRoute = AdminAppStockProductsRouteImport.update({
-  id: '/stock/products',
-  path: '/stock/products',
-  getParentRoute: () => AdminAppRoute,
-} as any)
-const AdminAppSuppliersIndexRoute = AdminAppSuppliersIndexRouteImport.update({
-  id: '/suppliers/',
-  path: '/suppliers/',
-  getParentRoute: () => AdminAppRoute,
-} as any)
-const AdminAppSuppliersSupplierIdRoute =
-  AdminAppSuppliersSupplierIdRouteImport.update({
-    id: '/suppliers/$supplierId',
+const AdminApperpStockProductsRoute =
+  AdminApperpStockProductsRouteImport.update({
+    id: '/(erp)/stock/products',
+    path: '/stock/products',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const AdminApperpSuppliersIndexRoute =
+  AdminApperpSuppliersIndexRouteImport.update({
+    id: '/(erp)/suppliers/',
+    path: '/suppliers/',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const AdminApperpSuppliersSupplierIdRoute =
+  AdminApperpSuppliersSupplierIdRouteImport.update({
+    id: '/(erp)/suppliers/$supplierId',
     path: '/suppliers/$supplierId',
     getParentRoute: () => AdminAppRoute,
   } as any)
-const AdminAppVariantsIndexRoute = AdminAppVariantsIndexRouteImport.update({
-  id: '/variants/',
-  path: '/variants/',
-  getParentRoute: () => AdminAppRoute,
-} as any)
-const AdminAppVariantsVariantIdRoute =
-  AdminAppVariantsVariantIdRouteImport.update({
-    id: '/variants/$variantId',
+const AdminApperpVariantsIndexRoute =
+  AdminApperpVariantsIndexRouteImport.update({
+    id: '/(erp)/variants/',
+    path: '/variants/',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const AdminApperpVariantsVariantIdRoute =
+  AdminApperpVariantsVariantIdRouteImport.update({
+    id: '/(erp)/variants/$variantId',
     path: '/variants/$variantId',
     getParentRoute: () => AdminAppRoute,
   } as any)
-const AdminAppVariantsNewRoute = AdminAppVariantsNewRouteImport.update({
-  id: '/variants/new',
+const AdminApperpVariantsNewRoute = AdminApperpVariantsNewRouteImport.update({
+  id: '/(erp)/variants/new',
   path: '/variants/new',
   getParentRoute: () => AdminAppRoute,
 } as any)
-const AdminAppMediaVirtualIndexRoute =
-  AdminAppMediaVirtualIndexRouteImport.update({
-    id: '/media/virtual/',
-    path: '/media/virtual/',
+const AdminApppdvPosIndexRoute = AdminApppdvPosIndexRouteImport.update({
+  id: '/(pdv)/pos/',
+  path: '/pos/',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminApppdvPosCashRoute = AdminApppdvPosCashRouteImport.update({
+  id: '/(pdv)/pos/cash',
+  path: '/pos/cash',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminApppdvPosSalesRoute = AdminApppdvPosSalesRouteImport.update({
+  id: '/(pdv)/pos/sales',
+  path: '/pos/sales',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminApppdvPosSellRoute = AdminApppdvPosSellRouteImport.update({
+  id: '/(pdv)/pos/sell',
+  path: '/pos/sell',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminApppdvPosSessionsRoute = AdminApppdvPosSessionsRouteImport.update({
+  id: '/(pdv)/pos/sessions',
+  path: '/pos/sessions',
+  getParentRoute: () => AdminAppRoute,
+} as any)
+const AdminAppsharedMediaIndexRoute =
+  AdminAppsharedMediaIndexRouteImport.update({
+    id: '/(shared)/media/',
+    path: '/media/',
     getParentRoute: () => AdminAppRoute,
   } as any)
-const AdminAppMediaVirtualFolderIdRoute =
-  AdminAppMediaVirtualFolderIdRouteImport.update({
-    id: '/media/virtual/$folderId',
-    path: '/media/virtual/$folderId',
+const AdminAppsharedMediaAssetIdRoute =
+  AdminAppsharedMediaAssetIdRouteImport.update({
+    id: '/(shared)/media/$assetId',
+    path: '/media/$assetId',
     getParentRoute: () => AdminAppRoute,
   } as any)
-const AdminAppSiteCatalogIndexRoute =
-  AdminAppSiteCatalogIndexRouteImport.update({
-    id: '/site/catalog/',
+const AdminAppsharedMediaOrdersRoute =
+  AdminAppsharedMediaOrdersRouteImport.update({
+    id: '/(shared)/media/orders',
+    path: '/media/orders',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const AdminAppsharedMediaSharesRoute =
+  AdminAppsharedMediaSharesRouteImport.update({
+    id: '/(shared)/media/shares',
+    path: '/media/shares',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const siteStoreAccountAuthOrdersNumberRoute =
+  siteStoreAccountAuthOrdersNumberRouteImport.update({
+    id: '/orders/$number',
+    path: '/orders/$number',
+    getParentRoute: () => siteStoreAccountAuthRouteRoute,
+  } as any)
+const siteStoreAccountAuthSettingsIndexRoute =
+  siteStoreAccountAuthSettingsIndexRouteImport.update({
+    id: '/settings/',
+    path: '/settings/',
+    getParentRoute: () => siteStoreAccountAuthRouteRoute,
+  } as any)
+const siteStoreAccountAuthSettingsDeleteRoute =
+  siteStoreAccountAuthSettingsDeleteRouteImport.update({
+    id: '/settings/delete',
+    path: '/settings/delete',
+    getParentRoute: () => siteStoreAccountAuthRouteRoute,
+  } as any)
+const siteStoreAccountAuthSettingsEmailRoute =
+  siteStoreAccountAuthSettingsEmailRouteImport.update({
+    id: '/settings/email',
+    path: '/settings/email',
+    getParentRoute: () => siteStoreAccountAuthRouteRoute,
+  } as any)
+const siteStoreAccountAuthSettingsSessionsRoute =
+  siteStoreAccountAuthSettingsSessionsRouteImport.update({
+    id: '/settings/sessions',
+    path: '/settings/sessions',
+    getParentRoute: () => siteStoreAccountAuthRouteRoute,
+  } as any)
+const siteStoreAccountAuthSupportIndexRoute =
+  siteStoreAccountAuthSupportIndexRouteImport.update({
+    id: '/support/',
+    path: '/support/',
+    getParentRoute: () => siteStoreAccountAuthRouteRoute,
+  } as any)
+const siteStoreAccountAuthSupportNumberRoute =
+  siteStoreAccountAuthSupportNumberRouteImport.update({
+    id: '/support/$number',
+    path: '/support/$number',
+    getParentRoute: () => siteStoreAccountAuthRouteRoute,
+  } as any)
+const siteStoreAccountAuthSupportNewRoute =
+  siteStoreAccountAuthSupportNewRouteImport.update({
+    id: '/support/new',
+    path: '/support/new',
+    getParentRoute: () => siteStoreAccountAuthRouteRoute,
+  } as any)
+const AdminAppcmsSiteCatalogIndexRoute =
+  AdminAppcmsSiteCatalogIndexRouteImport.update({
+    id: '/(cms)/site/catalog/',
     path: '/site/catalog/',
     getParentRoute: () => AdminAppRoute,
   } as any)
-const AdminAppSitePagesIndexRoute = AdminAppSitePagesIndexRouteImport.update({
-  id: '/site/pages/',
-  path: '/site/pages/',
-  getParentRoute: () => AdminAppRoute,
-} as any)
-const AdminAppSitePagesPageKeyRoute =
-  AdminAppSitePagesPageKeyRouteImport.update({
-    id: '/site/pages/$pageKey',
-    path: '/site/pages/$pageKey',
+const AdminAppcmsSiteLayoutsIndexRoute =
+  AdminAppcmsSiteLayoutsIndexRouteImport.update({
+    id: '/(cms)/site/layouts/',
+    path: '/site/layouts/',
     getParentRoute: () => AdminAppRoute,
   } as any)
-const AdminAppSitePreviewPageKeyRoute =
-  AdminAppSitePreviewPageKeyRouteImport.update({
-    id: '/site/preview/$pageKey',
-    path: '/site/preview/$pageKey',
+const AdminAppcmsSiteLayoutsLayoutIdRoute =
+  AdminAppcmsSiteLayoutsLayoutIdRouteImport.update({
+    id: '/(cms)/site/layouts/$layoutId',
+    path: '/site/layouts/$layoutId',
     getParentRoute: () => AdminAppRoute,
   } as any)
-const AdminAppSiteCatalogCollectionsCollectionIdRoute =
-  AdminAppSiteCatalogCollectionsCollectionIdRouteImport.update({
-    id: '/site/catalog/collections/$collectionId',
+const AdminAppcmsSiteMenusIndexRoute =
+  AdminAppcmsSiteMenusIndexRouteImport.update({
+    id: '/(cms)/site/menus/',
+    path: '/site/menus/',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const AdminAppcmsSiteMenusMenuIdRoute =
+  AdminAppcmsSiteMenusMenuIdRouteImport.update({
+    id: '/(cms)/site/menus/$menuId',
+    path: '/site/menus/$menuId',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const AdminAppcmsSitePagesIndexRoute =
+  AdminAppcmsSitePagesIndexRouteImport.update({
+    id: '/(cms)/site/pages/',
+    path: '/site/pages/',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const AdminAppcmsSitePagesPageIdRoute =
+  AdminAppcmsSitePagesPageIdRouteImport.update({
+    id: '/(cms)/site/pages/$pageId',
+    path: '/site/pages/$pageId',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const AdminAppcmsSitePreviewPageIdRoute =
+  AdminAppcmsSitePreviewPageIdRouteImport.update({
+    id: '/(cms)/site/preview/$pageId',
+    path: '/site/preview/$pageId',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const AdminAppcmsSiteSupportIndexRoute =
+  AdminAppcmsSiteSupportIndexRouteImport.update({
+    id: '/(cms)/site/support/',
+    path: '/site/support/',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const AdminAppcmsSiteSupportNumberRoute =
+  AdminAppcmsSiteSupportNumberRouteImport.update({
+    id: '/(cms)/site/support/$number',
+    path: '/site/support/$number',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const AdminAppsharedMediaVirtualIndexRoute =
+  AdminAppsharedMediaVirtualIndexRouteImport.update({
+    id: '/(shared)/media/virtual/',
+    path: '/media/virtual/',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const AdminAppsharedMediaVirtualFolderIdRoute =
+  AdminAppsharedMediaVirtualFolderIdRouteImport.update({
+    id: '/(shared)/media/virtual/$folderId',
+    path: '/media/virtual/$folderId',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
+const AdminAppcmsSiteCatalogCollectionsCollectionIdRoute =
+  AdminAppcmsSiteCatalogCollectionsCollectionIdRouteImport.update({
+    id: '/(cms)/site/catalog/collections/$collectionId',
     path: '/site/catalog/collections/$collectionId',
     getParentRoute: () => AdminAppRoute,
   } as any)
-const AdminAppSiteCatalogProductsProductIdRoute =
-  AdminAppSiteCatalogProductsProductIdRouteImport.update({
-    id: '/site/catalog/products/$productId',
+const AdminAppcmsSiteCatalogProductsProductIdRoute =
+  AdminAppcmsSiteCatalogProductsProductIdRouteImport.update({
+    id: '/(cms)/site/catalog/products/$productId',
     path: '/site/catalog/products/$productId',
     getParentRoute: () => AdminAppRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/catalog': typeof CatalogRoute
+  '/$': typeof siteSplatRoute
+  '/robots.txt': typeof siteRobotsDottxtRoute
+  '/sitemap.xml': typeof siteSitemapDotxmlRoute
   '/admin': typeof AdminAppRouteWithChildren
-  '/admin/access-denied': typeof AdminAccessDeniedRoute
-  '/admin/callback': typeof AdminCallbackRoute
-  '/admin/confirm-email': typeof AdminConfirmEmailRoute
-  '/admin/login': typeof AdminLoginRoute
-  '/admin/pending': typeof AdminPendingRoute
-  '/admin/recover-password': typeof AdminRecoverPasswordRoute
-  '/admin/register': typeof AdminRegisterRoute
-  '/admin/reset-password': typeof AdminResetPasswordRoute
-  '/o/$token': typeof OTokenRoute
-  '/s/$token': typeof STokenRoute
-  '/admin/calendar': typeof AdminAppCalendarRoute
-  '/admin/forbidden': typeof AdminAppForbiddenRoute
-  '/admin/notifications': typeof AdminAppNotificationsRoute
-  '/admin/profile': typeof AdminAppProfileRoute
-  '/admin/roles': typeof AdminAppRolesRoute
-  '/admin/users': typeof AdminAppUsersRoute
-  '/admin/': typeof AdminAppIndexRoute
-  '/admin/categories/$categoryId': typeof AdminAppCategoriesCategoryIdRoute
-  '/admin/categories/new': typeof AdminAppCategoriesNewRoute
-  '/admin/collections/$collectionId': typeof AdminAppCollectionsCollectionIdRoute
-  '/admin/collections/new': typeof AdminAppCollectionsNewRoute
-  '/admin/costs/$orderId': typeof AdminAppCostsOrderIdRoute
-  '/admin/customers/$customerId': typeof AdminAppCustomersCustomerIdRoute
-  '/admin/customers/new': typeof AdminAppCustomersNewRoute
-  '/admin/expenses/$expenseId': typeof AdminAppExpensesExpenseIdRoute
-  '/admin/expenses/new': typeof AdminAppExpensesNewRoute
-  '/admin/fairs/$fairId': typeof AdminAppFairsFairIdRoute
-  '/admin/fairs/new': typeof AdminAppFairsNewRoute
-  '/admin/media/$assetId': typeof AdminAppMediaAssetIdRoute
-  '/admin/media/orders': typeof AdminAppMediaOrdersRoute
-  '/admin/media/shares': typeof AdminAppMediaSharesRoute
-  '/admin/orders/$orderId': typeof AdminAppOrdersOrderIdRoute
-  '/admin/orders/new': typeof AdminAppOrdersNewRoute
-  '/admin/pos/cash': typeof AdminAppPosCashRoute
-  '/admin/pos/sales': typeof AdminAppPosSalesRoute
-  '/admin/pos/sell': typeof AdminAppPosSellRoute
-  '/admin/pos/sessions': typeof AdminAppPosSessionsRoute
-  '/admin/products/$productId': typeof AdminAppProductsProductIdRoute
-  '/admin/products/new': typeof AdminAppProductsNewRoute
-  '/admin/purchases/$purchaseId': typeof AdminAppPurchasesPurchaseIdRoute
-  '/admin/purchases/needs': typeof AdminAppPurchasesNeedsRoute
-  '/admin/purchases/new': typeof AdminAppPurchasesNewRoute
-  '/admin/sales/$saleId': typeof AdminAppSalesSaleIdRoute
-  '/admin/sales/new': typeof AdminAppSalesNewRoute
-  '/admin/site/fairs': typeof AdminAppSiteFairsRoute
-  '/admin/site/media': typeof AdminAppSiteMediaRoute
-  '/admin/site/navigation': typeof AdminAppSiteNavigationRoute
-  '/admin/site/publications': typeof AdminAppSitePublicationsRoute
-  '/admin/site/redirects': typeof AdminAppSiteRedirectsRoute
-  '/admin/site/requests': typeof AdminAppSiteRequestsRoute
-  '/admin/site/seo': typeof AdminAppSiteSeoRoute
-  '/admin/site/settings': typeof AdminAppSiteSettingsRoute
-  '/admin/site/sitemap': typeof AdminAppSiteSitemapRoute
-  '/admin/stock/$stockItemId': typeof AdminAppStockStockItemIdRoute
-  '/admin/stock/materials': typeof AdminAppStockMaterialsRoute
-  '/admin/stock/new': typeof AdminAppStockNewRoute
-  '/admin/stock/products': typeof AdminAppStockProductsRoute
-  '/admin/suppliers/$supplierId': typeof AdminAppSuppliersSupplierIdRoute
-  '/admin/variants/$variantId': typeof AdminAppVariantsVariantIdRoute
-  '/admin/variants/new': typeof AdminAppVariantsNewRoute
-  '/admin/categories/': typeof AdminAppCategoriesIndexRoute
-  '/admin/collections/': typeof AdminAppCollectionsIndexRoute
-  '/admin/costs/': typeof AdminAppCostsIndexRoute
-  '/admin/customers/': typeof AdminAppCustomersIndexRoute
-  '/admin/expenses/': typeof AdminAppExpensesIndexRoute
-  '/admin/fairs/': typeof AdminAppFairsIndexRoute
-  '/admin/media/': typeof AdminAppMediaIndexRoute
-  '/admin/orders/': typeof AdminAppOrdersIndexRoute
-  '/admin/payments/': typeof AdminAppPaymentsIndexRoute
-  '/admin/pos/': typeof AdminAppPosIndexRoute
-  '/admin/products/': typeof AdminAppProductsIndexRoute
-  '/admin/purchases/': typeof AdminAppPurchasesIndexRoute
-  '/admin/reports/': typeof AdminAppReportsIndexRoute
-  '/admin/sales/': typeof AdminAppSalesIndexRoute
-  '/admin/site/': typeof AdminAppSiteIndexRoute
-  '/admin/stock/': typeof AdminAppStockIndexRoute
-  '/admin/suppliers/': typeof AdminAppSuppliersIndexRoute
-  '/admin/variants/': typeof AdminAppVariantsIndexRoute
-  '/admin/media/virtual/$folderId': typeof AdminAppMediaVirtualFolderIdRoute
-  '/admin/site/pages/$pageKey': typeof AdminAppSitePagesPageKeyRoute
-  '/admin/site/preview/$pageKey': typeof AdminAppSitePreviewPageKeyRoute
-  '/admin/media/virtual/': typeof AdminAppMediaVirtualIndexRoute
-  '/admin/site/catalog/': typeof AdminAppSiteCatalogIndexRoute
-  '/admin/site/pages/': typeof AdminAppSitePagesIndexRoute
-  '/admin/site/catalog/collections/$collectionId': typeof AdminAppSiteCatalogCollectionsCollectionIdRoute
-  '/admin/site/catalog/products/$productId': typeof AdminAppSiteCatalogProductsProductIdRoute
+  '/': typeof siteIndexRoute
+  '/o/$token': typeof erpOTokenRoute
+  '/s/$token': typeof sharedSTokenRoute
+  '/bag': typeof siteStoreBagRoute
+  '/checkout': typeof siteStoreCheckoutRoute
+  '/thanks': typeof siteStoreThanksRoute
+  '/track': typeof siteStoreTrackRoute
+  '/admin/access-denied': typeof AdminsharedAccessDeniedRoute
+  '/admin/callback': typeof AdminsharedCallbackRoute
+  '/admin/confirm-email': typeof AdminsharedConfirmEmailRoute
+  '/admin/login': typeof AdminsharedLoginRoute
+  '/admin/pending': typeof AdminsharedPendingRoute
+  '/admin/recover-password': typeof AdminsharedRecoverPasswordRoute
+  '/admin/register': typeof AdminsharedRegisterRoute
+  '/admin/reset-password': typeof AdminsharedResetPasswordRoute
+  '/api/email/webhook': typeof ApiEmailWebhookRoute
+  '/api/jobs/tick': typeof ApiJobsTickRoute
+  '/api/webhooks/gelato': typeof ApiWebhooksGelatoRoute
+  '/api/webhooks/stripe': typeof ApiWebhooksStripeRoute
+  '/account': typeof siteStoreAccountAuthRouteRouteWithChildren
+  '/account/forgot-password': typeof siteStoreAccountForgotPasswordRoute
+  '/account/link': typeof siteStoreAccountLinkRoute
+  '/account/sign-up': typeof siteStoreAccountSignUpRoute
+  '/newsletter/confirm': typeof siteStoreNewsletterConfirmRoute
+  '/newsletter/unsubscribe': typeof siteStoreNewsletterUnsubscribeRoute
+  '/account/google/callback': typeof siteAccountGoogleCallbackRoute
+  '/admin/calendar': typeof AdminApperpCalendarRoute
+  '/admin/design': typeof AdminAppsharedDesignRoute
+  '/admin/forbidden': typeof AdminAppsharedForbiddenRoute
+  '/admin/notifications': typeof AdminAppsharedNotificationsRoute
+  '/admin/profile': typeof AdminAppsharedProfileRoute
+  '/admin/roles': typeof AdminAppsharedRolesRoute
+  '/admin/users': typeof AdminAppsharedUsersRoute
+  '/admin/': typeof AdminApperpIndexRoute
+  '/$lang/collection/$slug': typeof siteStoreLangCollectionSlugRoute
+  '/$lang/product/$productId': typeof siteStoreLangProductProductIdRoute
+  '/account/addresses': typeof siteStoreAccountAuthAddressesRoute
+  '/account/favorites': typeof siteStoreAccountAuthFavoritesRoute
+  '/account/reset-password': typeof siteStoreAccountAuthResetPasswordRoute
+  '/account/sign-in/code': typeof siteStoreAccountSignInCodeRoute
+  '/account/sign-in/password': typeof siteStoreAccountSignInPasswordRoute
+  '/shop/waitlist/confirm': typeof siteStoreShopWaitlistConfirmRoute
+  '/shop/waitlist/forget': typeof siteStoreShopWaitlistForgetRoute
+  '/admin/site/fairs': typeof AdminAppcmsSiteFairsRoute
+  '/admin/site/library': typeof AdminAppcmsSiteLibraryRoute
+  '/admin/site/media': typeof AdminAppcmsSiteMediaRoute
+  '/admin/site/newsletter': typeof AdminAppcmsSiteNewsletterRoute
+  '/admin/site/publications': typeof AdminAppcmsSitePublicationsRoute
+  '/admin/site/redirects': typeof AdminAppcmsSiteRedirectsRoute
+  '/admin/site/requests': typeof AdminAppcmsSiteRequestsRoute
+  '/admin/site/seo': typeof AdminAppcmsSiteSeoRoute
+  '/admin/site/settings': typeof AdminAppcmsSiteSettingsRoute
+  '/admin/site/sitemap': typeof AdminAppcmsSiteSitemapRoute
+  '/admin/categories/$categoryId': typeof AdminApperpCategoriesCategoryIdRoute
+  '/admin/categories/new': typeof AdminApperpCategoriesNewRoute
+  '/admin/collections/$collectionId': typeof AdminApperpCollectionsCollectionIdRoute
+  '/admin/collections/new': typeof AdminApperpCollectionsNewRoute
+  '/admin/costs/$orderId': typeof AdminApperpCostsOrderIdRoute
+  '/admin/customers/$customerId': typeof AdminApperpCustomersCustomerIdRoute
+  '/admin/customers/new': typeof AdminApperpCustomersNewRoute
+  '/admin/expenses/$expenseId': typeof AdminApperpExpensesExpenseIdRoute
+  '/admin/expenses/new': typeof AdminApperpExpensesNewRoute
+  '/admin/fairs/$fairId': typeof AdminApperpFairsFairIdRoute
+  '/admin/fairs/new': typeof AdminApperpFairsNewRoute
+  '/admin/markets/$marketId': typeof AdminApperpMarketsMarketIdRoute
+  '/admin/orders/$orderId': typeof AdminApperpOrdersOrderIdRoute
+  '/admin/orders/new': typeof AdminApperpOrdersNewRoute
+  '/admin/products/$productId': typeof AdminApperpProductsProductIdRoute
+  '/admin/products/new': typeof AdminApperpProductsNewRoute
+  '/admin/purchases/$purchaseId': typeof AdminApperpPurchasesPurchaseIdRoute
+  '/admin/purchases/needs': typeof AdminApperpPurchasesNeedsRoute
+  '/admin/purchases/new': typeof AdminApperpPurchasesNewRoute
+  '/admin/sales/$saleId': typeof AdminApperpSalesSaleIdRoute
+  '/admin/sales/new': typeof AdminApperpSalesNewRoute
+  '/admin/stock/$stockItemId': typeof AdminApperpStockStockItemIdRoute
+  '/admin/stock/materials': typeof AdminApperpStockMaterialsRoute
+  '/admin/stock/new': typeof AdminApperpStockNewRoute
+  '/admin/stock/products': typeof AdminApperpStockProductsRoute
+  '/admin/suppliers/$supplierId': typeof AdminApperpSuppliersSupplierIdRoute
+  '/admin/variants/$variantId': typeof AdminApperpVariantsVariantIdRoute
+  '/admin/variants/new': typeof AdminApperpVariantsNewRoute
+  '/admin/pos/cash': typeof AdminApppdvPosCashRoute
+  '/admin/pos/sales': typeof AdminApppdvPosSalesRoute
+  '/admin/pos/sell': typeof AdminApppdvPosSellRoute
+  '/admin/pos/sessions': typeof AdminApppdvPosSessionsRoute
+  '/admin/media/$assetId': typeof AdminAppsharedMediaAssetIdRoute
+  '/admin/media/orders': typeof AdminAppsharedMediaOrdersRoute
+  '/admin/media/shares': typeof AdminAppsharedMediaSharesRoute
+  '/$lang/collection/': typeof siteStoreLangCollectionIndexRoute
+  '/account/': typeof siteStoreAccountAuthIndexRoute
+  '/account/sign-in/': typeof siteStoreAccountSignInIndexRoute
+  '/admin/site/': typeof AdminAppcmsSiteIndexRoute
+  '/admin/categories/': typeof AdminApperpCategoriesIndexRoute
+  '/admin/collections/': typeof AdminApperpCollectionsIndexRoute
+  '/admin/costs/': typeof AdminApperpCostsIndexRoute
+  '/admin/customers/': typeof AdminApperpCustomersIndexRoute
+  '/admin/expenses/': typeof AdminApperpExpensesIndexRoute
+  '/admin/fairs/': typeof AdminApperpFairsIndexRoute
+  '/admin/markets/': typeof AdminApperpMarketsIndexRoute
+  '/admin/orders/': typeof AdminApperpOrdersIndexRoute
+  '/admin/payments/': typeof AdminApperpPaymentsIndexRoute
+  '/admin/products/': typeof AdminApperpProductsIndexRoute
+  '/admin/purchases/': typeof AdminApperpPurchasesIndexRoute
+  '/admin/reports/': typeof AdminApperpReportsIndexRoute
+  '/admin/sales/': typeof AdminApperpSalesIndexRoute
+  '/admin/stock/': typeof AdminApperpStockIndexRoute
+  '/admin/suppliers/': typeof AdminApperpSuppliersIndexRoute
+  '/admin/variants/': typeof AdminApperpVariantsIndexRoute
+  '/admin/pos/': typeof AdminApppdvPosIndexRoute
+  '/admin/media/': typeof AdminAppsharedMediaIndexRoute
+  '/account/orders/$number': typeof siteStoreAccountAuthOrdersNumberRoute
+  '/account/settings/delete': typeof siteStoreAccountAuthSettingsDeleteRoute
+  '/account/settings/email': typeof siteStoreAccountAuthSettingsEmailRoute
+  '/account/settings/sessions': typeof siteStoreAccountAuthSettingsSessionsRoute
+  '/account/support/$number': typeof siteStoreAccountAuthSupportNumberRoute
+  '/account/support/new': typeof siteStoreAccountAuthSupportNewRoute
+  '/admin/site/layouts/$layoutId': typeof AdminAppcmsSiteLayoutsLayoutIdRoute
+  '/admin/site/menus/$menuId': typeof AdminAppcmsSiteMenusMenuIdRoute
+  '/admin/site/pages/$pageId': typeof AdminAppcmsSitePagesPageIdRoute
+  '/admin/site/preview/$pageId': typeof AdminAppcmsSitePreviewPageIdRoute
+  '/admin/site/support/$number': typeof AdminAppcmsSiteSupportNumberRoute
+  '/admin/media/virtual/$folderId': typeof AdminAppsharedMediaVirtualFolderIdRoute
+  '/account/settings/': typeof siteStoreAccountAuthSettingsIndexRoute
+  '/account/support/': typeof siteStoreAccountAuthSupportIndexRoute
+  '/admin/site/catalog/': typeof AdminAppcmsSiteCatalogIndexRoute
+  '/admin/site/layouts/': typeof AdminAppcmsSiteLayoutsIndexRoute
+  '/admin/site/menus/': typeof AdminAppcmsSiteMenusIndexRoute
+  '/admin/site/pages/': typeof AdminAppcmsSitePagesIndexRoute
+  '/admin/site/support/': typeof AdminAppcmsSiteSupportIndexRoute
+  '/admin/media/virtual/': typeof AdminAppsharedMediaVirtualIndexRoute
+  '/admin/site/catalog/collections/$collectionId': typeof AdminAppcmsSiteCatalogCollectionsCollectionIdRoute
+  '/admin/site/catalog/products/$productId': typeof AdminAppcmsSiteCatalogProductsProductIdRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/catalog': typeof CatalogRoute
-  '/admin/access-denied': typeof AdminAccessDeniedRoute
-  '/admin/callback': typeof AdminCallbackRoute
-  '/admin/confirm-email': typeof AdminConfirmEmailRoute
-  '/admin/login': typeof AdminLoginRoute
-  '/admin/pending': typeof AdminPendingRoute
-  '/admin/recover-password': typeof AdminRecoverPasswordRoute
-  '/admin/register': typeof AdminRegisterRoute
-  '/admin/reset-password': typeof AdminResetPasswordRoute
-  '/o/$token': typeof OTokenRoute
-  '/s/$token': typeof STokenRoute
-  '/admin/calendar': typeof AdminAppCalendarRoute
-  '/admin/forbidden': typeof AdminAppForbiddenRoute
-  '/admin/notifications': typeof AdminAppNotificationsRoute
-  '/admin/profile': typeof AdminAppProfileRoute
-  '/admin/roles': typeof AdminAppRolesRoute
-  '/admin/users': typeof AdminAppUsersRoute
-  '/admin': typeof AdminAppIndexRoute
-  '/admin/categories/$categoryId': typeof AdminAppCategoriesCategoryIdRoute
-  '/admin/categories/new': typeof AdminAppCategoriesNewRoute
-  '/admin/collections/$collectionId': typeof AdminAppCollectionsCollectionIdRoute
-  '/admin/collections/new': typeof AdminAppCollectionsNewRoute
-  '/admin/costs/$orderId': typeof AdminAppCostsOrderIdRoute
-  '/admin/customers/$customerId': typeof AdminAppCustomersCustomerIdRoute
-  '/admin/customers/new': typeof AdminAppCustomersNewRoute
-  '/admin/expenses/$expenseId': typeof AdminAppExpensesExpenseIdRoute
-  '/admin/expenses/new': typeof AdminAppExpensesNewRoute
-  '/admin/fairs/$fairId': typeof AdminAppFairsFairIdRoute
-  '/admin/fairs/new': typeof AdminAppFairsNewRoute
-  '/admin/media/$assetId': typeof AdminAppMediaAssetIdRoute
-  '/admin/media/orders': typeof AdminAppMediaOrdersRoute
-  '/admin/media/shares': typeof AdminAppMediaSharesRoute
-  '/admin/orders/$orderId': typeof AdminAppOrdersOrderIdRoute
-  '/admin/orders/new': typeof AdminAppOrdersNewRoute
-  '/admin/pos/cash': typeof AdminAppPosCashRoute
-  '/admin/pos/sales': typeof AdminAppPosSalesRoute
-  '/admin/pos/sell': typeof AdminAppPosSellRoute
-  '/admin/pos/sessions': typeof AdminAppPosSessionsRoute
-  '/admin/products/$productId': typeof AdminAppProductsProductIdRoute
-  '/admin/products/new': typeof AdminAppProductsNewRoute
-  '/admin/purchases/$purchaseId': typeof AdminAppPurchasesPurchaseIdRoute
-  '/admin/purchases/needs': typeof AdminAppPurchasesNeedsRoute
-  '/admin/purchases/new': typeof AdminAppPurchasesNewRoute
-  '/admin/sales/$saleId': typeof AdminAppSalesSaleIdRoute
-  '/admin/sales/new': typeof AdminAppSalesNewRoute
-  '/admin/site/fairs': typeof AdminAppSiteFairsRoute
-  '/admin/site/media': typeof AdminAppSiteMediaRoute
-  '/admin/site/navigation': typeof AdminAppSiteNavigationRoute
-  '/admin/site/publications': typeof AdminAppSitePublicationsRoute
-  '/admin/site/redirects': typeof AdminAppSiteRedirectsRoute
-  '/admin/site/requests': typeof AdminAppSiteRequestsRoute
-  '/admin/site/seo': typeof AdminAppSiteSeoRoute
-  '/admin/site/settings': typeof AdminAppSiteSettingsRoute
-  '/admin/site/sitemap': typeof AdminAppSiteSitemapRoute
-  '/admin/stock/$stockItemId': typeof AdminAppStockStockItemIdRoute
-  '/admin/stock/materials': typeof AdminAppStockMaterialsRoute
-  '/admin/stock/new': typeof AdminAppStockNewRoute
-  '/admin/stock/products': typeof AdminAppStockProductsRoute
-  '/admin/suppliers/$supplierId': typeof AdminAppSuppliersSupplierIdRoute
-  '/admin/variants/$variantId': typeof AdminAppVariantsVariantIdRoute
-  '/admin/variants/new': typeof AdminAppVariantsNewRoute
-  '/admin/categories': typeof AdminAppCategoriesIndexRoute
-  '/admin/collections': typeof AdminAppCollectionsIndexRoute
-  '/admin/costs': typeof AdminAppCostsIndexRoute
-  '/admin/customers': typeof AdminAppCustomersIndexRoute
-  '/admin/expenses': typeof AdminAppExpensesIndexRoute
-  '/admin/fairs': typeof AdminAppFairsIndexRoute
-  '/admin/media': typeof AdminAppMediaIndexRoute
-  '/admin/orders': typeof AdminAppOrdersIndexRoute
-  '/admin/payments': typeof AdminAppPaymentsIndexRoute
-  '/admin/pos': typeof AdminAppPosIndexRoute
-  '/admin/products': typeof AdminAppProductsIndexRoute
-  '/admin/purchases': typeof AdminAppPurchasesIndexRoute
-  '/admin/reports': typeof AdminAppReportsIndexRoute
-  '/admin/sales': typeof AdminAppSalesIndexRoute
-  '/admin/site': typeof AdminAppSiteIndexRoute
-  '/admin/stock': typeof AdminAppStockIndexRoute
-  '/admin/suppliers': typeof AdminAppSuppliersIndexRoute
-  '/admin/variants': typeof AdminAppVariantsIndexRoute
-  '/admin/media/virtual/$folderId': typeof AdminAppMediaVirtualFolderIdRoute
-  '/admin/site/pages/$pageKey': typeof AdminAppSitePagesPageKeyRoute
-  '/admin/site/preview/$pageKey': typeof AdminAppSitePreviewPageKeyRoute
-  '/admin/media/virtual': typeof AdminAppMediaVirtualIndexRoute
-  '/admin/site/catalog': typeof AdminAppSiteCatalogIndexRoute
-  '/admin/site/pages': typeof AdminAppSitePagesIndexRoute
-  '/admin/site/catalog/collections/$collectionId': typeof AdminAppSiteCatalogCollectionsCollectionIdRoute
-  '/admin/site/catalog/products/$productId': typeof AdminAppSiteCatalogProductsProductIdRoute
+  '/$': typeof siteSplatRoute
+  '/robots.txt': typeof siteRobotsDottxtRoute
+  '/sitemap.xml': typeof siteSitemapDotxmlRoute
+  '/': typeof siteIndexRoute
+  '/o/$token': typeof erpOTokenRoute
+  '/s/$token': typeof sharedSTokenRoute
+  '/bag': typeof siteStoreBagRoute
+  '/checkout': typeof siteStoreCheckoutRoute
+  '/thanks': typeof siteStoreThanksRoute
+  '/track': typeof siteStoreTrackRoute
+  '/admin/access-denied': typeof AdminsharedAccessDeniedRoute
+  '/admin/callback': typeof AdminsharedCallbackRoute
+  '/admin/confirm-email': typeof AdminsharedConfirmEmailRoute
+  '/admin/login': typeof AdminsharedLoginRoute
+  '/admin/pending': typeof AdminsharedPendingRoute
+  '/admin/recover-password': typeof AdminsharedRecoverPasswordRoute
+  '/admin/register': typeof AdminsharedRegisterRoute
+  '/admin/reset-password': typeof AdminsharedResetPasswordRoute
+  '/api/email/webhook': typeof ApiEmailWebhookRoute
+  '/api/jobs/tick': typeof ApiJobsTickRoute
+  '/api/webhooks/gelato': typeof ApiWebhooksGelatoRoute
+  '/api/webhooks/stripe': typeof ApiWebhooksStripeRoute
+  '/account/forgot-password': typeof siteStoreAccountForgotPasswordRoute
+  '/account/link': typeof siteStoreAccountLinkRoute
+  '/account/sign-up': typeof siteStoreAccountSignUpRoute
+  '/newsletter/confirm': typeof siteStoreNewsletterConfirmRoute
+  '/newsletter/unsubscribe': typeof siteStoreNewsletterUnsubscribeRoute
+  '/account/google/callback': typeof siteAccountGoogleCallbackRoute
+  '/admin/calendar': typeof AdminApperpCalendarRoute
+  '/admin/design': typeof AdminAppsharedDesignRoute
+  '/admin/forbidden': typeof AdminAppsharedForbiddenRoute
+  '/admin/notifications': typeof AdminAppsharedNotificationsRoute
+  '/admin/profile': typeof AdminAppsharedProfileRoute
+  '/admin/roles': typeof AdminAppsharedRolesRoute
+  '/admin/users': typeof AdminAppsharedUsersRoute
+  '/admin': typeof AdminApperpIndexRoute
+  '/$lang/collection/$slug': typeof siteStoreLangCollectionSlugRoute
+  '/$lang/product/$productId': typeof siteStoreLangProductProductIdRoute
+  '/account/addresses': typeof siteStoreAccountAuthAddressesRoute
+  '/account/favorites': typeof siteStoreAccountAuthFavoritesRoute
+  '/account/reset-password': typeof siteStoreAccountAuthResetPasswordRoute
+  '/account/sign-in/code': typeof siteStoreAccountSignInCodeRoute
+  '/account/sign-in/password': typeof siteStoreAccountSignInPasswordRoute
+  '/shop/waitlist/confirm': typeof siteStoreShopWaitlistConfirmRoute
+  '/shop/waitlist/forget': typeof siteStoreShopWaitlistForgetRoute
+  '/admin/site/fairs': typeof AdminAppcmsSiteFairsRoute
+  '/admin/site/library': typeof AdminAppcmsSiteLibraryRoute
+  '/admin/site/media': typeof AdminAppcmsSiteMediaRoute
+  '/admin/site/newsletter': typeof AdminAppcmsSiteNewsletterRoute
+  '/admin/site/publications': typeof AdminAppcmsSitePublicationsRoute
+  '/admin/site/redirects': typeof AdminAppcmsSiteRedirectsRoute
+  '/admin/site/requests': typeof AdminAppcmsSiteRequestsRoute
+  '/admin/site/seo': typeof AdminAppcmsSiteSeoRoute
+  '/admin/site/settings': typeof AdminAppcmsSiteSettingsRoute
+  '/admin/site/sitemap': typeof AdminAppcmsSiteSitemapRoute
+  '/admin/categories/$categoryId': typeof AdminApperpCategoriesCategoryIdRoute
+  '/admin/categories/new': typeof AdminApperpCategoriesNewRoute
+  '/admin/collections/$collectionId': typeof AdminApperpCollectionsCollectionIdRoute
+  '/admin/collections/new': typeof AdminApperpCollectionsNewRoute
+  '/admin/costs/$orderId': typeof AdminApperpCostsOrderIdRoute
+  '/admin/customers/$customerId': typeof AdminApperpCustomersCustomerIdRoute
+  '/admin/customers/new': typeof AdminApperpCustomersNewRoute
+  '/admin/expenses/$expenseId': typeof AdminApperpExpensesExpenseIdRoute
+  '/admin/expenses/new': typeof AdminApperpExpensesNewRoute
+  '/admin/fairs/$fairId': typeof AdminApperpFairsFairIdRoute
+  '/admin/fairs/new': typeof AdminApperpFairsNewRoute
+  '/admin/markets/$marketId': typeof AdminApperpMarketsMarketIdRoute
+  '/admin/orders/$orderId': typeof AdminApperpOrdersOrderIdRoute
+  '/admin/orders/new': typeof AdminApperpOrdersNewRoute
+  '/admin/products/$productId': typeof AdminApperpProductsProductIdRoute
+  '/admin/products/new': typeof AdminApperpProductsNewRoute
+  '/admin/purchases/$purchaseId': typeof AdminApperpPurchasesPurchaseIdRoute
+  '/admin/purchases/needs': typeof AdminApperpPurchasesNeedsRoute
+  '/admin/purchases/new': typeof AdminApperpPurchasesNewRoute
+  '/admin/sales/$saleId': typeof AdminApperpSalesSaleIdRoute
+  '/admin/sales/new': typeof AdminApperpSalesNewRoute
+  '/admin/stock/$stockItemId': typeof AdminApperpStockStockItemIdRoute
+  '/admin/stock/materials': typeof AdminApperpStockMaterialsRoute
+  '/admin/stock/new': typeof AdminApperpStockNewRoute
+  '/admin/stock/products': typeof AdminApperpStockProductsRoute
+  '/admin/suppliers/$supplierId': typeof AdminApperpSuppliersSupplierIdRoute
+  '/admin/variants/$variantId': typeof AdminApperpVariantsVariantIdRoute
+  '/admin/variants/new': typeof AdminApperpVariantsNewRoute
+  '/admin/pos/cash': typeof AdminApppdvPosCashRoute
+  '/admin/pos/sales': typeof AdminApppdvPosSalesRoute
+  '/admin/pos/sell': typeof AdminApppdvPosSellRoute
+  '/admin/pos/sessions': typeof AdminApppdvPosSessionsRoute
+  '/admin/media/$assetId': typeof AdminAppsharedMediaAssetIdRoute
+  '/admin/media/orders': typeof AdminAppsharedMediaOrdersRoute
+  '/admin/media/shares': typeof AdminAppsharedMediaSharesRoute
+  '/$lang/collection': typeof siteStoreLangCollectionIndexRoute
+  '/account': typeof siteStoreAccountAuthIndexRoute
+  '/account/sign-in': typeof siteStoreAccountSignInIndexRoute
+  '/admin/site': typeof AdminAppcmsSiteIndexRoute
+  '/admin/categories': typeof AdminApperpCategoriesIndexRoute
+  '/admin/collections': typeof AdminApperpCollectionsIndexRoute
+  '/admin/costs': typeof AdminApperpCostsIndexRoute
+  '/admin/customers': typeof AdminApperpCustomersIndexRoute
+  '/admin/expenses': typeof AdminApperpExpensesIndexRoute
+  '/admin/fairs': typeof AdminApperpFairsIndexRoute
+  '/admin/markets': typeof AdminApperpMarketsIndexRoute
+  '/admin/orders': typeof AdminApperpOrdersIndexRoute
+  '/admin/payments': typeof AdminApperpPaymentsIndexRoute
+  '/admin/products': typeof AdminApperpProductsIndexRoute
+  '/admin/purchases': typeof AdminApperpPurchasesIndexRoute
+  '/admin/reports': typeof AdminApperpReportsIndexRoute
+  '/admin/sales': typeof AdminApperpSalesIndexRoute
+  '/admin/stock': typeof AdminApperpStockIndexRoute
+  '/admin/suppliers': typeof AdminApperpSuppliersIndexRoute
+  '/admin/variants': typeof AdminApperpVariantsIndexRoute
+  '/admin/pos': typeof AdminApppdvPosIndexRoute
+  '/admin/media': typeof AdminAppsharedMediaIndexRoute
+  '/account/orders/$number': typeof siteStoreAccountAuthOrdersNumberRoute
+  '/account/settings/delete': typeof siteStoreAccountAuthSettingsDeleteRoute
+  '/account/settings/email': typeof siteStoreAccountAuthSettingsEmailRoute
+  '/account/settings/sessions': typeof siteStoreAccountAuthSettingsSessionsRoute
+  '/account/support/$number': typeof siteStoreAccountAuthSupportNumberRoute
+  '/account/support/new': typeof siteStoreAccountAuthSupportNewRoute
+  '/admin/site/layouts/$layoutId': typeof AdminAppcmsSiteLayoutsLayoutIdRoute
+  '/admin/site/menus/$menuId': typeof AdminAppcmsSiteMenusMenuIdRoute
+  '/admin/site/pages/$pageId': typeof AdminAppcmsSitePagesPageIdRoute
+  '/admin/site/preview/$pageId': typeof AdminAppcmsSitePreviewPageIdRoute
+  '/admin/site/support/$number': typeof AdminAppcmsSiteSupportNumberRoute
+  '/admin/media/virtual/$folderId': typeof AdminAppsharedMediaVirtualFolderIdRoute
+  '/account/settings': typeof siteStoreAccountAuthSettingsIndexRoute
+  '/account/support': typeof siteStoreAccountAuthSupportIndexRoute
+  '/admin/site/catalog': typeof AdminAppcmsSiteCatalogIndexRoute
+  '/admin/site/layouts': typeof AdminAppcmsSiteLayoutsIndexRoute
+  '/admin/site/menus': typeof AdminAppcmsSiteMenusIndexRoute
+  '/admin/site/pages': typeof AdminAppcmsSitePagesIndexRoute
+  '/admin/site/support': typeof AdminAppcmsSiteSupportIndexRoute
+  '/admin/media/virtual': typeof AdminAppsharedMediaVirtualIndexRoute
+  '/admin/site/catalog/collections/$collectionId': typeof AdminAppcmsSiteCatalogCollectionsCollectionIdRoute
+  '/admin/site/catalog/products/$productId': typeof AdminAppcmsSiteCatalogProductsProductIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/catalog': typeof CatalogRoute
+  '/(site)/_store': typeof siteStoreRouteRouteWithChildren
+  '/(site)/$': typeof siteSplatRoute
+  '/(site)/robots.txt': typeof siteRobotsDottxtRoute
+  '/(site)/sitemap.xml': typeof siteSitemapDotxmlRoute
   '/admin/_app': typeof AdminAppRouteWithChildren
-  '/admin/access-denied': typeof AdminAccessDeniedRoute
-  '/admin/callback': typeof AdminCallbackRoute
-  '/admin/confirm-email': typeof AdminConfirmEmailRoute
-  '/admin/login': typeof AdminLoginRoute
-  '/admin/pending': typeof AdminPendingRoute
-  '/admin/recover-password': typeof AdminRecoverPasswordRoute
-  '/admin/register': typeof AdminRegisterRoute
-  '/admin/reset-password': typeof AdminResetPasswordRoute
-  '/o/$token': typeof OTokenRoute
-  '/s/$token': typeof STokenRoute
-  '/admin/_app/calendar': typeof AdminAppCalendarRoute
-  '/admin/_app/forbidden': typeof AdminAppForbiddenRoute
-  '/admin/_app/notifications': typeof AdminAppNotificationsRoute
-  '/admin/_app/profile': typeof AdminAppProfileRoute
-  '/admin/_app/roles': typeof AdminAppRolesRoute
-  '/admin/_app/users': typeof AdminAppUsersRoute
-  '/admin/_app/': typeof AdminAppIndexRoute
-  '/admin/_app/categories/$categoryId': typeof AdminAppCategoriesCategoryIdRoute
-  '/admin/_app/categories/new': typeof AdminAppCategoriesNewRoute
-  '/admin/_app/collections/$collectionId': typeof AdminAppCollectionsCollectionIdRoute
-  '/admin/_app/collections/new': typeof AdminAppCollectionsNewRoute
-  '/admin/_app/costs/$orderId': typeof AdminAppCostsOrderIdRoute
-  '/admin/_app/customers/$customerId': typeof AdminAppCustomersCustomerIdRoute
-  '/admin/_app/customers/new': typeof AdminAppCustomersNewRoute
-  '/admin/_app/expenses/$expenseId': typeof AdminAppExpensesExpenseIdRoute
-  '/admin/_app/expenses/new': typeof AdminAppExpensesNewRoute
-  '/admin/_app/fairs/$fairId': typeof AdminAppFairsFairIdRoute
-  '/admin/_app/fairs/new': typeof AdminAppFairsNewRoute
-  '/admin/_app/media/$assetId': typeof AdminAppMediaAssetIdRoute
-  '/admin/_app/media/orders': typeof AdminAppMediaOrdersRoute
-  '/admin/_app/media/shares': typeof AdminAppMediaSharesRoute
-  '/admin/_app/orders/$orderId': typeof AdminAppOrdersOrderIdRoute
-  '/admin/_app/orders/new': typeof AdminAppOrdersNewRoute
-  '/admin/_app/pos/cash': typeof AdminAppPosCashRoute
-  '/admin/_app/pos/sales': typeof AdminAppPosSalesRoute
-  '/admin/_app/pos/sell': typeof AdminAppPosSellRoute
-  '/admin/_app/pos/sessions': typeof AdminAppPosSessionsRoute
-  '/admin/_app/products/$productId': typeof AdminAppProductsProductIdRoute
-  '/admin/_app/products/new': typeof AdminAppProductsNewRoute
-  '/admin/_app/purchases/$purchaseId': typeof AdminAppPurchasesPurchaseIdRoute
-  '/admin/_app/purchases/needs': typeof AdminAppPurchasesNeedsRoute
-  '/admin/_app/purchases/new': typeof AdminAppPurchasesNewRoute
-  '/admin/_app/sales/$saleId': typeof AdminAppSalesSaleIdRoute
-  '/admin/_app/sales/new': typeof AdminAppSalesNewRoute
-  '/admin/_app/site/fairs': typeof AdminAppSiteFairsRoute
-  '/admin/_app/site/media': typeof AdminAppSiteMediaRoute
-  '/admin/_app/site/navigation': typeof AdminAppSiteNavigationRoute
-  '/admin/_app/site/publications': typeof AdminAppSitePublicationsRoute
-  '/admin/_app/site/redirects': typeof AdminAppSiteRedirectsRoute
-  '/admin/_app/site/requests': typeof AdminAppSiteRequestsRoute
-  '/admin/_app/site/seo': typeof AdminAppSiteSeoRoute
-  '/admin/_app/site/settings': typeof AdminAppSiteSettingsRoute
-  '/admin/_app/site/sitemap': typeof AdminAppSiteSitemapRoute
-  '/admin/_app/stock/$stockItemId': typeof AdminAppStockStockItemIdRoute
-  '/admin/_app/stock/materials': typeof AdminAppStockMaterialsRoute
-  '/admin/_app/stock/new': typeof AdminAppStockNewRoute
-  '/admin/_app/stock/products': typeof AdminAppStockProductsRoute
-  '/admin/_app/suppliers/$supplierId': typeof AdminAppSuppliersSupplierIdRoute
-  '/admin/_app/variants/$variantId': typeof AdminAppVariantsVariantIdRoute
-  '/admin/_app/variants/new': typeof AdminAppVariantsNewRoute
-  '/admin/_app/categories/': typeof AdminAppCategoriesIndexRoute
-  '/admin/_app/collections/': typeof AdminAppCollectionsIndexRoute
-  '/admin/_app/costs/': typeof AdminAppCostsIndexRoute
-  '/admin/_app/customers/': typeof AdminAppCustomersIndexRoute
-  '/admin/_app/expenses/': typeof AdminAppExpensesIndexRoute
-  '/admin/_app/fairs/': typeof AdminAppFairsIndexRoute
-  '/admin/_app/media/': typeof AdminAppMediaIndexRoute
-  '/admin/_app/orders/': typeof AdminAppOrdersIndexRoute
-  '/admin/_app/payments/': typeof AdminAppPaymentsIndexRoute
-  '/admin/_app/pos/': typeof AdminAppPosIndexRoute
-  '/admin/_app/products/': typeof AdminAppProductsIndexRoute
-  '/admin/_app/purchases/': typeof AdminAppPurchasesIndexRoute
-  '/admin/_app/reports/': typeof AdminAppReportsIndexRoute
-  '/admin/_app/sales/': typeof AdminAppSalesIndexRoute
-  '/admin/_app/site/': typeof AdminAppSiteIndexRoute
-  '/admin/_app/stock/': typeof AdminAppStockIndexRoute
-  '/admin/_app/suppliers/': typeof AdminAppSuppliersIndexRoute
-  '/admin/_app/variants/': typeof AdminAppVariantsIndexRoute
-  '/admin/_app/media/virtual/$folderId': typeof AdminAppMediaVirtualFolderIdRoute
-  '/admin/_app/site/pages/$pageKey': typeof AdminAppSitePagesPageKeyRoute
-  '/admin/_app/site/preview/$pageKey': typeof AdminAppSitePreviewPageKeyRoute
-  '/admin/_app/media/virtual/': typeof AdminAppMediaVirtualIndexRoute
-  '/admin/_app/site/catalog/': typeof AdminAppSiteCatalogIndexRoute
-  '/admin/_app/site/pages/': typeof AdminAppSitePagesIndexRoute
-  '/admin/_app/site/catalog/collections/$collectionId': typeof AdminAppSiteCatalogCollectionsCollectionIdRoute
-  '/admin/_app/site/catalog/products/$productId': typeof AdminAppSiteCatalogProductsProductIdRoute
+  '/(site)/': typeof siteIndexRoute
+  '/(erp)/o/$token': typeof erpOTokenRoute
+  '/(shared)/s/$token': typeof sharedSTokenRoute
+  '/(site)/_store/bag': typeof siteStoreBagRoute
+  '/(site)/_store/checkout': typeof siteStoreCheckoutRoute
+  '/(site)/_store/thanks': typeof siteStoreThanksRoute
+  '/(site)/_store/track': typeof siteStoreTrackRoute
+  '/admin/(shared)/access-denied': typeof AdminsharedAccessDeniedRoute
+  '/admin/(shared)/callback': typeof AdminsharedCallbackRoute
+  '/admin/(shared)/confirm-email': typeof AdminsharedConfirmEmailRoute
+  '/admin/(shared)/login': typeof AdminsharedLoginRoute
+  '/admin/(shared)/pending': typeof AdminsharedPendingRoute
+  '/admin/(shared)/recover-password': typeof AdminsharedRecoverPasswordRoute
+  '/admin/(shared)/register': typeof AdminsharedRegisterRoute
+  '/admin/(shared)/reset-password': typeof AdminsharedResetPasswordRoute
+  '/api/email/webhook': typeof ApiEmailWebhookRoute
+  '/api/jobs/tick': typeof ApiJobsTickRoute
+  '/api/webhooks/gelato': typeof ApiWebhooksGelatoRoute
+  '/api/webhooks/stripe': typeof ApiWebhooksStripeRoute
+  '/(site)/_store/account/_auth': typeof siteStoreAccountAuthRouteRouteWithChildren
+  '/(site)/_store/account/forgot-password': typeof siteStoreAccountForgotPasswordRoute
+  '/(site)/_store/account/link': typeof siteStoreAccountLinkRoute
+  '/(site)/_store/account/sign-up': typeof siteStoreAccountSignUpRoute
+  '/(site)/_store/newsletter/confirm': typeof siteStoreNewsletterConfirmRoute
+  '/(site)/_store/newsletter/unsubscribe': typeof siteStoreNewsletterUnsubscribeRoute
+  '/(site)/account/google/callback': typeof siteAccountGoogleCallbackRoute
+  '/admin/_app/(erp)/calendar': typeof AdminApperpCalendarRoute
+  '/admin/_app/(shared)/design': typeof AdminAppsharedDesignRoute
+  '/admin/_app/(shared)/forbidden': typeof AdminAppsharedForbiddenRoute
+  '/admin/_app/(shared)/notifications': typeof AdminAppsharedNotificationsRoute
+  '/admin/_app/(shared)/profile': typeof AdminAppsharedProfileRoute
+  '/admin/_app/(shared)/roles': typeof AdminAppsharedRolesRoute
+  '/admin/_app/(shared)/users': typeof AdminAppsharedUsersRoute
+  '/admin/_app/(erp)/': typeof AdminApperpIndexRoute
+  '/(site)/_store/$lang/collection/$slug': typeof siteStoreLangCollectionSlugRoute
+  '/(site)/_store/$lang/product/$productId': typeof siteStoreLangProductProductIdRoute
+  '/(site)/_store/account/_auth/addresses': typeof siteStoreAccountAuthAddressesRoute
+  '/(site)/_store/account/_auth/favorites': typeof siteStoreAccountAuthFavoritesRoute
+  '/(site)/_store/account/_auth/reset-password': typeof siteStoreAccountAuthResetPasswordRoute
+  '/(site)/_store/account/sign-in/code': typeof siteStoreAccountSignInCodeRoute
+  '/(site)/_store/account/sign-in/password': typeof siteStoreAccountSignInPasswordRoute
+  '/(site)/_store/shop/waitlist/confirm': typeof siteStoreShopWaitlistConfirmRoute
+  '/(site)/_store/shop/waitlist/forget': typeof siteStoreShopWaitlistForgetRoute
+  '/admin/_app/(cms)/site/fairs': typeof AdminAppcmsSiteFairsRoute
+  '/admin/_app/(cms)/site/library': typeof AdminAppcmsSiteLibraryRoute
+  '/admin/_app/(cms)/site/media': typeof AdminAppcmsSiteMediaRoute
+  '/admin/_app/(cms)/site/newsletter': typeof AdminAppcmsSiteNewsletterRoute
+  '/admin/_app/(cms)/site/publications': typeof AdminAppcmsSitePublicationsRoute
+  '/admin/_app/(cms)/site/redirects': typeof AdminAppcmsSiteRedirectsRoute
+  '/admin/_app/(cms)/site/requests': typeof AdminAppcmsSiteRequestsRoute
+  '/admin/_app/(cms)/site/seo': typeof AdminAppcmsSiteSeoRoute
+  '/admin/_app/(cms)/site/settings': typeof AdminAppcmsSiteSettingsRoute
+  '/admin/_app/(cms)/site/sitemap': typeof AdminAppcmsSiteSitemapRoute
+  '/admin/_app/(erp)/categories/$categoryId': typeof AdminApperpCategoriesCategoryIdRoute
+  '/admin/_app/(erp)/categories/new': typeof AdminApperpCategoriesNewRoute
+  '/admin/_app/(erp)/collections/$collectionId': typeof AdminApperpCollectionsCollectionIdRoute
+  '/admin/_app/(erp)/collections/new': typeof AdminApperpCollectionsNewRoute
+  '/admin/_app/(erp)/costs/$orderId': typeof AdminApperpCostsOrderIdRoute
+  '/admin/_app/(erp)/customers/$customerId': typeof AdminApperpCustomersCustomerIdRoute
+  '/admin/_app/(erp)/customers/new': typeof AdminApperpCustomersNewRoute
+  '/admin/_app/(erp)/expenses/$expenseId': typeof AdminApperpExpensesExpenseIdRoute
+  '/admin/_app/(erp)/expenses/new': typeof AdminApperpExpensesNewRoute
+  '/admin/_app/(erp)/fairs/$fairId': typeof AdminApperpFairsFairIdRoute
+  '/admin/_app/(erp)/fairs/new': typeof AdminApperpFairsNewRoute
+  '/admin/_app/(erp)/markets/$marketId': typeof AdminApperpMarketsMarketIdRoute
+  '/admin/_app/(erp)/orders/$orderId': typeof AdminApperpOrdersOrderIdRoute
+  '/admin/_app/(erp)/orders/new': typeof AdminApperpOrdersNewRoute
+  '/admin/_app/(erp)/products/$productId': typeof AdminApperpProductsProductIdRoute
+  '/admin/_app/(erp)/products/new': typeof AdminApperpProductsNewRoute
+  '/admin/_app/(erp)/purchases/$purchaseId': typeof AdminApperpPurchasesPurchaseIdRoute
+  '/admin/_app/(erp)/purchases/needs': typeof AdminApperpPurchasesNeedsRoute
+  '/admin/_app/(erp)/purchases/new': typeof AdminApperpPurchasesNewRoute
+  '/admin/_app/(erp)/sales/$saleId': typeof AdminApperpSalesSaleIdRoute
+  '/admin/_app/(erp)/sales/new': typeof AdminApperpSalesNewRoute
+  '/admin/_app/(erp)/stock/$stockItemId': typeof AdminApperpStockStockItemIdRoute
+  '/admin/_app/(erp)/stock/materials': typeof AdminApperpStockMaterialsRoute
+  '/admin/_app/(erp)/stock/new': typeof AdminApperpStockNewRoute
+  '/admin/_app/(erp)/stock/products': typeof AdminApperpStockProductsRoute
+  '/admin/_app/(erp)/suppliers/$supplierId': typeof AdminApperpSuppliersSupplierIdRoute
+  '/admin/_app/(erp)/variants/$variantId': typeof AdminApperpVariantsVariantIdRoute
+  '/admin/_app/(erp)/variants/new': typeof AdminApperpVariantsNewRoute
+  '/admin/_app/(pdv)/pos/cash': typeof AdminApppdvPosCashRoute
+  '/admin/_app/(pdv)/pos/sales': typeof AdminApppdvPosSalesRoute
+  '/admin/_app/(pdv)/pos/sell': typeof AdminApppdvPosSellRoute
+  '/admin/_app/(pdv)/pos/sessions': typeof AdminApppdvPosSessionsRoute
+  '/admin/_app/(shared)/media/$assetId': typeof AdminAppsharedMediaAssetIdRoute
+  '/admin/_app/(shared)/media/orders': typeof AdminAppsharedMediaOrdersRoute
+  '/admin/_app/(shared)/media/shares': typeof AdminAppsharedMediaSharesRoute
+  '/(site)/_store/$lang/collection/': typeof siteStoreLangCollectionIndexRoute
+  '/(site)/_store/account/_auth/': typeof siteStoreAccountAuthIndexRoute
+  '/(site)/_store/account/sign-in/': typeof siteStoreAccountSignInIndexRoute
+  '/admin/_app/(cms)/site/': typeof AdminAppcmsSiteIndexRoute
+  '/admin/_app/(erp)/categories/': typeof AdminApperpCategoriesIndexRoute
+  '/admin/_app/(erp)/collections/': typeof AdminApperpCollectionsIndexRoute
+  '/admin/_app/(erp)/costs/': typeof AdminApperpCostsIndexRoute
+  '/admin/_app/(erp)/customers/': typeof AdminApperpCustomersIndexRoute
+  '/admin/_app/(erp)/expenses/': typeof AdminApperpExpensesIndexRoute
+  '/admin/_app/(erp)/fairs/': typeof AdminApperpFairsIndexRoute
+  '/admin/_app/(erp)/markets/': typeof AdminApperpMarketsIndexRoute
+  '/admin/_app/(erp)/orders/': typeof AdminApperpOrdersIndexRoute
+  '/admin/_app/(erp)/payments/': typeof AdminApperpPaymentsIndexRoute
+  '/admin/_app/(erp)/products/': typeof AdminApperpProductsIndexRoute
+  '/admin/_app/(erp)/purchases/': typeof AdminApperpPurchasesIndexRoute
+  '/admin/_app/(erp)/reports/': typeof AdminApperpReportsIndexRoute
+  '/admin/_app/(erp)/sales/': typeof AdminApperpSalesIndexRoute
+  '/admin/_app/(erp)/stock/': typeof AdminApperpStockIndexRoute
+  '/admin/_app/(erp)/suppliers/': typeof AdminApperpSuppliersIndexRoute
+  '/admin/_app/(erp)/variants/': typeof AdminApperpVariantsIndexRoute
+  '/admin/_app/(pdv)/pos/': typeof AdminApppdvPosIndexRoute
+  '/admin/_app/(shared)/media/': typeof AdminAppsharedMediaIndexRoute
+  '/(site)/_store/account/_auth/orders/$number': typeof siteStoreAccountAuthOrdersNumberRoute
+  '/(site)/_store/account/_auth/settings/delete': typeof siteStoreAccountAuthSettingsDeleteRoute
+  '/(site)/_store/account/_auth/settings/email': typeof siteStoreAccountAuthSettingsEmailRoute
+  '/(site)/_store/account/_auth/settings/sessions': typeof siteStoreAccountAuthSettingsSessionsRoute
+  '/(site)/_store/account/_auth/support/$number': typeof siteStoreAccountAuthSupportNumberRoute
+  '/(site)/_store/account/_auth/support/new': typeof siteStoreAccountAuthSupportNewRoute
+  '/admin/_app/(cms)/site/layouts/$layoutId': typeof AdminAppcmsSiteLayoutsLayoutIdRoute
+  '/admin/_app/(cms)/site/menus/$menuId': typeof AdminAppcmsSiteMenusMenuIdRoute
+  '/admin/_app/(cms)/site/pages/$pageId': typeof AdminAppcmsSitePagesPageIdRoute
+  '/admin/_app/(cms)/site/preview/$pageId': typeof AdminAppcmsSitePreviewPageIdRoute
+  '/admin/_app/(cms)/site/support/$number': typeof AdminAppcmsSiteSupportNumberRoute
+  '/admin/_app/(shared)/media/virtual/$folderId': typeof AdminAppsharedMediaVirtualFolderIdRoute
+  '/(site)/_store/account/_auth/settings/': typeof siteStoreAccountAuthSettingsIndexRoute
+  '/(site)/_store/account/_auth/support/': typeof siteStoreAccountAuthSupportIndexRoute
+  '/admin/_app/(cms)/site/catalog/': typeof AdminAppcmsSiteCatalogIndexRoute
+  '/admin/_app/(cms)/site/layouts/': typeof AdminAppcmsSiteLayoutsIndexRoute
+  '/admin/_app/(cms)/site/menus/': typeof AdminAppcmsSiteMenusIndexRoute
+  '/admin/_app/(cms)/site/pages/': typeof AdminAppcmsSitePagesIndexRoute
+  '/admin/_app/(cms)/site/support/': typeof AdminAppcmsSiteSupportIndexRoute
+  '/admin/_app/(shared)/media/virtual/': typeof AdminAppsharedMediaVirtualIndexRoute
+  '/admin/_app/(cms)/site/catalog/collections/$collectionId': typeof AdminAppcmsSiteCatalogCollectionsCollectionIdRoute
+  '/admin/_app/(cms)/site/catalog/products/$productId': typeof AdminAppcmsSiteCatalogProductsProductIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    | '/'
-    | '/catalog'
+    | '/$'
+    | '/robots.txt'
+    | '/sitemap.xml'
     | '/admin'
+    | '/'
+    | '/o/$token'
+    | '/s/$token'
+    | '/bag'
+    | '/checkout'
+    | '/thanks'
+    | '/track'
     | '/admin/access-denied'
     | '/admin/callback'
     | '/admin/confirm-email'
@@ -850,15 +1342,44 @@ export interface FileRouteTypes {
     | '/admin/recover-password'
     | '/admin/register'
     | '/admin/reset-password'
-    | '/o/$token'
-    | '/s/$token'
+    | '/api/email/webhook'
+    | '/api/jobs/tick'
+    | '/api/webhooks/gelato'
+    | '/api/webhooks/stripe'
+    | '/account'
+    | '/account/forgot-password'
+    | '/account/link'
+    | '/account/sign-up'
+    | '/newsletter/confirm'
+    | '/newsletter/unsubscribe'
+    | '/account/google/callback'
     | '/admin/calendar'
+    | '/admin/design'
     | '/admin/forbidden'
     | '/admin/notifications'
     | '/admin/profile'
     | '/admin/roles'
     | '/admin/users'
     | '/admin/'
+    | '/$lang/collection/$slug'
+    | '/$lang/product/$productId'
+    | '/account/addresses'
+    | '/account/favorites'
+    | '/account/reset-password'
+    | '/account/sign-in/code'
+    | '/account/sign-in/password'
+    | '/shop/waitlist/confirm'
+    | '/shop/waitlist/forget'
+    | '/admin/site/fairs'
+    | '/admin/site/library'
+    | '/admin/site/media'
+    | '/admin/site/newsletter'
+    | '/admin/site/publications'
+    | '/admin/site/redirects'
+    | '/admin/site/requests'
+    | '/admin/site/seo'
+    | '/admin/site/settings'
+    | '/admin/site/sitemap'
     | '/admin/categories/$categoryId'
     | '/admin/categories/new'
     | '/admin/collections/$collectionId'
@@ -870,15 +1391,9 @@ export interface FileRouteTypes {
     | '/admin/expenses/new'
     | '/admin/fairs/$fairId'
     | '/admin/fairs/new'
-    | '/admin/media/$assetId'
-    | '/admin/media/orders'
-    | '/admin/media/shares'
+    | '/admin/markets/$marketId'
     | '/admin/orders/$orderId'
     | '/admin/orders/new'
-    | '/admin/pos/cash'
-    | '/admin/pos/sales'
-    | '/admin/pos/sell'
-    | '/admin/pos/sessions'
     | '/admin/products/$productId'
     | '/admin/products/new'
     | '/admin/purchases/$purchaseId'
@@ -886,15 +1401,6 @@ export interface FileRouteTypes {
     | '/admin/purchases/new'
     | '/admin/sales/$saleId'
     | '/admin/sales/new'
-    | '/admin/site/fairs'
-    | '/admin/site/media'
-    | '/admin/site/navigation'
-    | '/admin/site/publications'
-    | '/admin/site/redirects'
-    | '/admin/site/requests'
-    | '/admin/site/seo'
-    | '/admin/site/settings'
-    | '/admin/site/sitemap'
     | '/admin/stock/$stockItemId'
     | '/admin/stock/materials'
     | '/admin/stock/new'
@@ -902,36 +1408,69 @@ export interface FileRouteTypes {
     | '/admin/suppliers/$supplierId'
     | '/admin/variants/$variantId'
     | '/admin/variants/new'
+    | '/admin/pos/cash'
+    | '/admin/pos/sales'
+    | '/admin/pos/sell'
+    | '/admin/pos/sessions'
+    | '/admin/media/$assetId'
+    | '/admin/media/orders'
+    | '/admin/media/shares'
+    | '/$lang/collection/'
+    | '/account/'
+    | '/account/sign-in/'
+    | '/admin/site/'
     | '/admin/categories/'
     | '/admin/collections/'
     | '/admin/costs/'
     | '/admin/customers/'
     | '/admin/expenses/'
     | '/admin/fairs/'
-    | '/admin/media/'
+    | '/admin/markets/'
     | '/admin/orders/'
     | '/admin/payments/'
-    | '/admin/pos/'
     | '/admin/products/'
     | '/admin/purchases/'
     | '/admin/reports/'
     | '/admin/sales/'
-    | '/admin/site/'
     | '/admin/stock/'
     | '/admin/suppliers/'
     | '/admin/variants/'
+    | '/admin/pos/'
+    | '/admin/media/'
+    | '/account/orders/$number'
+    | '/account/settings/delete'
+    | '/account/settings/email'
+    | '/account/settings/sessions'
+    | '/account/support/$number'
+    | '/account/support/new'
+    | '/admin/site/layouts/$layoutId'
+    | '/admin/site/menus/$menuId'
+    | '/admin/site/pages/$pageId'
+    | '/admin/site/preview/$pageId'
+    | '/admin/site/support/$number'
     | '/admin/media/virtual/$folderId'
-    | '/admin/site/pages/$pageKey'
-    | '/admin/site/preview/$pageKey'
-    | '/admin/media/virtual/'
+    | '/account/settings/'
+    | '/account/support/'
     | '/admin/site/catalog/'
+    | '/admin/site/layouts/'
+    | '/admin/site/menus/'
     | '/admin/site/pages/'
+    | '/admin/site/support/'
+    | '/admin/media/virtual/'
     | '/admin/site/catalog/collections/$collectionId'
     | '/admin/site/catalog/products/$productId'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/$'
+    | '/robots.txt'
+    | '/sitemap.xml'
     | '/'
-    | '/catalog'
+    | '/o/$token'
+    | '/s/$token'
+    | '/bag'
+    | '/checkout'
+    | '/thanks'
+    | '/track'
     | '/admin/access-denied'
     | '/admin/callback'
     | '/admin/confirm-email'
@@ -940,15 +1479,43 @@ export interface FileRouteTypes {
     | '/admin/recover-password'
     | '/admin/register'
     | '/admin/reset-password'
-    | '/o/$token'
-    | '/s/$token'
+    | '/api/email/webhook'
+    | '/api/jobs/tick'
+    | '/api/webhooks/gelato'
+    | '/api/webhooks/stripe'
+    | '/account/forgot-password'
+    | '/account/link'
+    | '/account/sign-up'
+    | '/newsletter/confirm'
+    | '/newsletter/unsubscribe'
+    | '/account/google/callback'
     | '/admin/calendar'
+    | '/admin/design'
     | '/admin/forbidden'
     | '/admin/notifications'
     | '/admin/profile'
     | '/admin/roles'
     | '/admin/users'
     | '/admin'
+    | '/$lang/collection/$slug'
+    | '/$lang/product/$productId'
+    | '/account/addresses'
+    | '/account/favorites'
+    | '/account/reset-password'
+    | '/account/sign-in/code'
+    | '/account/sign-in/password'
+    | '/shop/waitlist/confirm'
+    | '/shop/waitlist/forget'
+    | '/admin/site/fairs'
+    | '/admin/site/library'
+    | '/admin/site/media'
+    | '/admin/site/newsletter'
+    | '/admin/site/publications'
+    | '/admin/site/redirects'
+    | '/admin/site/requests'
+    | '/admin/site/seo'
+    | '/admin/site/settings'
+    | '/admin/site/sitemap'
     | '/admin/categories/$categoryId'
     | '/admin/categories/new'
     | '/admin/collections/$collectionId'
@@ -960,15 +1527,9 @@ export interface FileRouteTypes {
     | '/admin/expenses/new'
     | '/admin/fairs/$fairId'
     | '/admin/fairs/new'
-    | '/admin/media/$assetId'
-    | '/admin/media/orders'
-    | '/admin/media/shares'
+    | '/admin/markets/$marketId'
     | '/admin/orders/$orderId'
     | '/admin/orders/new'
-    | '/admin/pos/cash'
-    | '/admin/pos/sales'
-    | '/admin/pos/sell'
-    | '/admin/pos/sessions'
     | '/admin/products/$productId'
     | '/admin/products/new'
     | '/admin/purchases/$purchaseId'
@@ -976,15 +1537,6 @@ export interface FileRouteTypes {
     | '/admin/purchases/new'
     | '/admin/sales/$saleId'
     | '/admin/sales/new'
-    | '/admin/site/fairs'
-    | '/admin/site/media'
-    | '/admin/site/navigation'
-    | '/admin/site/publications'
-    | '/admin/site/redirects'
-    | '/admin/site/requests'
-    | '/admin/site/seo'
-    | '/admin/site/settings'
-    | '/admin/site/sitemap'
     | '/admin/stock/$stockItemId'
     | '/admin/stock/materials'
     | '/admin/stock/new'
@@ -992,155 +1544,257 @@ export interface FileRouteTypes {
     | '/admin/suppliers/$supplierId'
     | '/admin/variants/$variantId'
     | '/admin/variants/new'
+    | '/admin/pos/cash'
+    | '/admin/pos/sales'
+    | '/admin/pos/sell'
+    | '/admin/pos/sessions'
+    | '/admin/media/$assetId'
+    | '/admin/media/orders'
+    | '/admin/media/shares'
+    | '/$lang/collection'
+    | '/account'
+    | '/account/sign-in'
+    | '/admin/site'
     | '/admin/categories'
     | '/admin/collections'
     | '/admin/costs'
     | '/admin/customers'
     | '/admin/expenses'
     | '/admin/fairs'
-    | '/admin/media'
+    | '/admin/markets'
     | '/admin/orders'
     | '/admin/payments'
-    | '/admin/pos'
     | '/admin/products'
     | '/admin/purchases'
     | '/admin/reports'
     | '/admin/sales'
-    | '/admin/site'
     | '/admin/stock'
     | '/admin/suppliers'
     | '/admin/variants'
+    | '/admin/pos'
+    | '/admin/media'
+    | '/account/orders/$number'
+    | '/account/settings/delete'
+    | '/account/settings/email'
+    | '/account/settings/sessions'
+    | '/account/support/$number'
+    | '/account/support/new'
+    | '/admin/site/layouts/$layoutId'
+    | '/admin/site/menus/$menuId'
+    | '/admin/site/pages/$pageId'
+    | '/admin/site/preview/$pageId'
+    | '/admin/site/support/$number'
     | '/admin/media/virtual/$folderId'
-    | '/admin/site/pages/$pageKey'
-    | '/admin/site/preview/$pageKey'
-    | '/admin/media/virtual'
+    | '/account/settings'
+    | '/account/support'
     | '/admin/site/catalog'
+    | '/admin/site/layouts'
+    | '/admin/site/menus'
     | '/admin/site/pages'
+    | '/admin/site/support'
+    | '/admin/media/virtual'
     | '/admin/site/catalog/collections/$collectionId'
     | '/admin/site/catalog/products/$productId'
   id:
     | '__root__'
-    | '/'
-    | '/catalog'
+    | '/(site)/_store'
+    | '/(site)/$'
+    | '/(site)/robots.txt'
+    | '/(site)/sitemap.xml'
     | '/admin/_app'
-    | '/admin/access-denied'
-    | '/admin/callback'
-    | '/admin/confirm-email'
-    | '/admin/login'
-    | '/admin/pending'
-    | '/admin/recover-password'
-    | '/admin/register'
-    | '/admin/reset-password'
-    | '/o/$token'
-    | '/s/$token'
-    | '/admin/_app/calendar'
-    | '/admin/_app/forbidden'
-    | '/admin/_app/notifications'
-    | '/admin/_app/profile'
-    | '/admin/_app/roles'
-    | '/admin/_app/users'
-    | '/admin/_app/'
-    | '/admin/_app/categories/$categoryId'
-    | '/admin/_app/categories/new'
-    | '/admin/_app/collections/$collectionId'
-    | '/admin/_app/collections/new'
-    | '/admin/_app/costs/$orderId'
-    | '/admin/_app/customers/$customerId'
-    | '/admin/_app/customers/new'
-    | '/admin/_app/expenses/$expenseId'
-    | '/admin/_app/expenses/new'
-    | '/admin/_app/fairs/$fairId'
-    | '/admin/_app/fairs/new'
-    | '/admin/_app/media/$assetId'
-    | '/admin/_app/media/orders'
-    | '/admin/_app/media/shares'
-    | '/admin/_app/orders/$orderId'
-    | '/admin/_app/orders/new'
-    | '/admin/_app/pos/cash'
-    | '/admin/_app/pos/sales'
-    | '/admin/_app/pos/sell'
-    | '/admin/_app/pos/sessions'
-    | '/admin/_app/products/$productId'
-    | '/admin/_app/products/new'
-    | '/admin/_app/purchases/$purchaseId'
-    | '/admin/_app/purchases/needs'
-    | '/admin/_app/purchases/new'
-    | '/admin/_app/sales/$saleId'
-    | '/admin/_app/sales/new'
-    | '/admin/_app/site/fairs'
-    | '/admin/_app/site/media'
-    | '/admin/_app/site/navigation'
-    | '/admin/_app/site/publications'
-    | '/admin/_app/site/redirects'
-    | '/admin/_app/site/requests'
-    | '/admin/_app/site/seo'
-    | '/admin/_app/site/settings'
-    | '/admin/_app/site/sitemap'
-    | '/admin/_app/stock/$stockItemId'
-    | '/admin/_app/stock/materials'
-    | '/admin/_app/stock/new'
-    | '/admin/_app/stock/products'
-    | '/admin/_app/suppliers/$supplierId'
-    | '/admin/_app/variants/$variantId'
-    | '/admin/_app/variants/new'
-    | '/admin/_app/categories/'
-    | '/admin/_app/collections/'
-    | '/admin/_app/costs/'
-    | '/admin/_app/customers/'
-    | '/admin/_app/expenses/'
-    | '/admin/_app/fairs/'
-    | '/admin/_app/media/'
-    | '/admin/_app/orders/'
-    | '/admin/_app/payments/'
-    | '/admin/_app/pos/'
-    | '/admin/_app/products/'
-    | '/admin/_app/purchases/'
-    | '/admin/_app/reports/'
-    | '/admin/_app/sales/'
-    | '/admin/_app/site/'
-    | '/admin/_app/stock/'
-    | '/admin/_app/suppliers/'
-    | '/admin/_app/variants/'
-    | '/admin/_app/media/virtual/$folderId'
-    | '/admin/_app/site/pages/$pageKey'
-    | '/admin/_app/site/preview/$pageKey'
-    | '/admin/_app/media/virtual/'
-    | '/admin/_app/site/catalog/'
-    | '/admin/_app/site/pages/'
-    | '/admin/_app/site/catalog/collections/$collectionId'
-    | '/admin/_app/site/catalog/products/$productId'
+    | '/(site)/'
+    | '/(erp)/o/$token'
+    | '/(shared)/s/$token'
+    | '/(site)/_store/bag'
+    | '/(site)/_store/checkout'
+    | '/(site)/_store/thanks'
+    | '/(site)/_store/track'
+    | '/admin/(shared)/access-denied'
+    | '/admin/(shared)/callback'
+    | '/admin/(shared)/confirm-email'
+    | '/admin/(shared)/login'
+    | '/admin/(shared)/pending'
+    | '/admin/(shared)/recover-password'
+    | '/admin/(shared)/register'
+    | '/admin/(shared)/reset-password'
+    | '/api/email/webhook'
+    | '/api/jobs/tick'
+    | '/api/webhooks/gelato'
+    | '/api/webhooks/stripe'
+    | '/(site)/_store/account/_auth'
+    | '/(site)/_store/account/forgot-password'
+    | '/(site)/_store/account/link'
+    | '/(site)/_store/account/sign-up'
+    | '/(site)/_store/newsletter/confirm'
+    | '/(site)/_store/newsletter/unsubscribe'
+    | '/(site)/account/google/callback'
+    | '/admin/_app/(erp)/calendar'
+    | '/admin/_app/(shared)/design'
+    | '/admin/_app/(shared)/forbidden'
+    | '/admin/_app/(shared)/notifications'
+    | '/admin/_app/(shared)/profile'
+    | '/admin/_app/(shared)/roles'
+    | '/admin/_app/(shared)/users'
+    | '/admin/_app/(erp)/'
+    | '/(site)/_store/$lang/collection/$slug'
+    | '/(site)/_store/$lang/product/$productId'
+    | '/(site)/_store/account/_auth/addresses'
+    | '/(site)/_store/account/_auth/favorites'
+    | '/(site)/_store/account/_auth/reset-password'
+    | '/(site)/_store/account/sign-in/code'
+    | '/(site)/_store/account/sign-in/password'
+    | '/(site)/_store/shop/waitlist/confirm'
+    | '/(site)/_store/shop/waitlist/forget'
+    | '/admin/_app/(cms)/site/fairs'
+    | '/admin/_app/(cms)/site/library'
+    | '/admin/_app/(cms)/site/media'
+    | '/admin/_app/(cms)/site/newsletter'
+    | '/admin/_app/(cms)/site/publications'
+    | '/admin/_app/(cms)/site/redirects'
+    | '/admin/_app/(cms)/site/requests'
+    | '/admin/_app/(cms)/site/seo'
+    | '/admin/_app/(cms)/site/settings'
+    | '/admin/_app/(cms)/site/sitemap'
+    | '/admin/_app/(erp)/categories/$categoryId'
+    | '/admin/_app/(erp)/categories/new'
+    | '/admin/_app/(erp)/collections/$collectionId'
+    | '/admin/_app/(erp)/collections/new'
+    | '/admin/_app/(erp)/costs/$orderId'
+    | '/admin/_app/(erp)/customers/$customerId'
+    | '/admin/_app/(erp)/customers/new'
+    | '/admin/_app/(erp)/expenses/$expenseId'
+    | '/admin/_app/(erp)/expenses/new'
+    | '/admin/_app/(erp)/fairs/$fairId'
+    | '/admin/_app/(erp)/fairs/new'
+    | '/admin/_app/(erp)/markets/$marketId'
+    | '/admin/_app/(erp)/orders/$orderId'
+    | '/admin/_app/(erp)/orders/new'
+    | '/admin/_app/(erp)/products/$productId'
+    | '/admin/_app/(erp)/products/new'
+    | '/admin/_app/(erp)/purchases/$purchaseId'
+    | '/admin/_app/(erp)/purchases/needs'
+    | '/admin/_app/(erp)/purchases/new'
+    | '/admin/_app/(erp)/sales/$saleId'
+    | '/admin/_app/(erp)/sales/new'
+    | '/admin/_app/(erp)/stock/$stockItemId'
+    | '/admin/_app/(erp)/stock/materials'
+    | '/admin/_app/(erp)/stock/new'
+    | '/admin/_app/(erp)/stock/products'
+    | '/admin/_app/(erp)/suppliers/$supplierId'
+    | '/admin/_app/(erp)/variants/$variantId'
+    | '/admin/_app/(erp)/variants/new'
+    | '/admin/_app/(pdv)/pos/cash'
+    | '/admin/_app/(pdv)/pos/sales'
+    | '/admin/_app/(pdv)/pos/sell'
+    | '/admin/_app/(pdv)/pos/sessions'
+    | '/admin/_app/(shared)/media/$assetId'
+    | '/admin/_app/(shared)/media/orders'
+    | '/admin/_app/(shared)/media/shares'
+    | '/(site)/_store/$lang/collection/'
+    | '/(site)/_store/account/_auth/'
+    | '/(site)/_store/account/sign-in/'
+    | '/admin/_app/(cms)/site/'
+    | '/admin/_app/(erp)/categories/'
+    | '/admin/_app/(erp)/collections/'
+    | '/admin/_app/(erp)/costs/'
+    | '/admin/_app/(erp)/customers/'
+    | '/admin/_app/(erp)/expenses/'
+    | '/admin/_app/(erp)/fairs/'
+    | '/admin/_app/(erp)/markets/'
+    | '/admin/_app/(erp)/orders/'
+    | '/admin/_app/(erp)/payments/'
+    | '/admin/_app/(erp)/products/'
+    | '/admin/_app/(erp)/purchases/'
+    | '/admin/_app/(erp)/reports/'
+    | '/admin/_app/(erp)/sales/'
+    | '/admin/_app/(erp)/stock/'
+    | '/admin/_app/(erp)/suppliers/'
+    | '/admin/_app/(erp)/variants/'
+    | '/admin/_app/(pdv)/pos/'
+    | '/admin/_app/(shared)/media/'
+    | '/(site)/_store/account/_auth/orders/$number'
+    | '/(site)/_store/account/_auth/settings/delete'
+    | '/(site)/_store/account/_auth/settings/email'
+    | '/(site)/_store/account/_auth/settings/sessions'
+    | '/(site)/_store/account/_auth/support/$number'
+    | '/(site)/_store/account/_auth/support/new'
+    | '/admin/_app/(cms)/site/layouts/$layoutId'
+    | '/admin/_app/(cms)/site/menus/$menuId'
+    | '/admin/_app/(cms)/site/pages/$pageId'
+    | '/admin/_app/(cms)/site/preview/$pageId'
+    | '/admin/_app/(cms)/site/support/$number'
+    | '/admin/_app/(shared)/media/virtual/$folderId'
+    | '/(site)/_store/account/_auth/settings/'
+    | '/(site)/_store/account/_auth/support/'
+    | '/admin/_app/(cms)/site/catalog/'
+    | '/admin/_app/(cms)/site/layouts/'
+    | '/admin/_app/(cms)/site/menus/'
+    | '/admin/_app/(cms)/site/pages/'
+    | '/admin/_app/(cms)/site/support/'
+    | '/admin/_app/(shared)/media/virtual/'
+    | '/admin/_app/(cms)/site/catalog/collections/$collectionId'
+    | '/admin/_app/(cms)/site/catalog/products/$productId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  CatalogRoute: typeof CatalogRoute
+  siteStoreRouteRoute: typeof siteStoreRouteRouteWithChildren
+  siteSplatRoute: typeof siteSplatRoute
+  siteRobotsDottxtRoute: typeof siteRobotsDottxtRoute
+  siteSitemapDotxmlRoute: typeof siteSitemapDotxmlRoute
   AdminAppRoute: typeof AdminAppRouteWithChildren
-  AdminAccessDeniedRoute: typeof AdminAccessDeniedRoute
-  AdminCallbackRoute: typeof AdminCallbackRoute
-  AdminConfirmEmailRoute: typeof AdminConfirmEmailRoute
-  AdminLoginRoute: typeof AdminLoginRoute
-  AdminPendingRoute: typeof AdminPendingRoute
-  AdminRecoverPasswordRoute: typeof AdminRecoverPasswordRoute
-  AdminRegisterRoute: typeof AdminRegisterRoute
-  AdminResetPasswordRoute: typeof AdminResetPasswordRoute
-  OTokenRoute: typeof OTokenRoute
-  STokenRoute: typeof STokenRoute
+  siteIndexRoute: typeof siteIndexRoute
+  erpOTokenRoute: typeof erpOTokenRoute
+  sharedSTokenRoute: typeof sharedSTokenRoute
+  AdminsharedAccessDeniedRoute: typeof AdminsharedAccessDeniedRoute
+  AdminsharedCallbackRoute: typeof AdminsharedCallbackRoute
+  AdminsharedConfirmEmailRoute: typeof AdminsharedConfirmEmailRoute
+  AdminsharedLoginRoute: typeof AdminsharedLoginRoute
+  AdminsharedPendingRoute: typeof AdminsharedPendingRoute
+  AdminsharedRecoverPasswordRoute: typeof AdminsharedRecoverPasswordRoute
+  AdminsharedRegisterRoute: typeof AdminsharedRegisterRoute
+  AdminsharedResetPasswordRoute: typeof AdminsharedResetPasswordRoute
+  ApiEmailWebhookRoute: typeof ApiEmailWebhookRoute
+  ApiJobsTickRoute: typeof ApiJobsTickRoute
+  ApiWebhooksGelatoRoute: typeof ApiWebhooksGelatoRoute
+  ApiWebhooksStripeRoute: typeof ApiWebhooksStripeRoute
+  siteAccountGoogleCallbackRoute: typeof siteAccountGoogleCallbackRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
+    '/(site)/': {
+      id: '/(site)/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+      preLoaderRoute: typeof siteIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/catalog': {
-      id: '/catalog'
-      path: '/catalog'
-      fullPath: '/catalog'
-      preLoaderRoute: typeof CatalogRouteImport
+    '/(site)/$': {
+      id: '/(site)/$'
+      path: '/$'
+      fullPath: '/$'
+      preLoaderRoute: typeof siteSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/(site)/_store': {
+      id: '/(site)/_store'
+      path: ''
+      fullPath: ''
+      preLoaderRoute: typeof siteStoreRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/(site)/robots.txt': {
+      id: '/(site)/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof siteRobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/(site)/sitemap.xml': {
+      id: '/(site)/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof siteSitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/_app': {
@@ -1150,769 +1804,1196 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAppRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin/access-denied': {
-      id: '/admin/access-denied'
-      path: '/admin/access-denied'
-      fullPath: '/admin/access-denied'
-      preLoaderRoute: typeof AdminAccessDeniedRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/callback': {
-      id: '/admin/callback'
-      path: '/admin/callback'
-      fullPath: '/admin/callback'
-      preLoaderRoute: typeof AdminCallbackRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/confirm-email': {
-      id: '/admin/confirm-email'
-      path: '/admin/confirm-email'
-      fullPath: '/admin/confirm-email'
-      preLoaderRoute: typeof AdminConfirmEmailRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/login': {
-      id: '/admin/login'
-      path: '/admin/login'
-      fullPath: '/admin/login'
-      preLoaderRoute: typeof AdminLoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/pending': {
-      id: '/admin/pending'
-      path: '/admin/pending'
-      fullPath: '/admin/pending'
-      preLoaderRoute: typeof AdminPendingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/recover-password': {
-      id: '/admin/recover-password'
-      path: '/admin/recover-password'
-      fullPath: '/admin/recover-password'
-      preLoaderRoute: typeof AdminRecoverPasswordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/register': {
-      id: '/admin/register'
-      path: '/admin/register'
-      fullPath: '/admin/register'
-      preLoaderRoute: typeof AdminRegisterRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/reset-password': {
-      id: '/admin/reset-password'
-      path: '/admin/reset-password'
-      fullPath: '/admin/reset-password'
-      preLoaderRoute: typeof AdminResetPasswordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/o/$token': {
-      id: '/o/$token'
+    '/(erp)/o/$token': {
+      id: '/(erp)/o/$token'
       path: '/o/$token'
       fullPath: '/o/$token'
-      preLoaderRoute: typeof OTokenRouteImport
+      preLoaderRoute: typeof erpOTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/s/$token': {
-      id: '/s/$token'
+    '/(shared)/s/$token': {
+      id: '/(shared)/s/$token'
       path: '/s/$token'
       fullPath: '/s/$token'
-      preLoaderRoute: typeof STokenRouteImport
+      preLoaderRoute: typeof sharedSTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin/_app/': {
-      id: '/admin/_app/'
+    '/(site)/_store/bag': {
+      id: '/(site)/_store/bag'
+      path: '/bag'
+      fullPath: '/bag'
+      preLoaderRoute: typeof siteStoreBagRouteImport
+      parentRoute: typeof siteStoreRouteRoute
+    }
+    '/(site)/_store/checkout': {
+      id: '/(site)/_store/checkout'
+      path: '/checkout'
+      fullPath: '/checkout'
+      preLoaderRoute: typeof siteStoreCheckoutRouteImport
+      parentRoute: typeof siteStoreRouteRoute
+    }
+    '/(site)/_store/thanks': {
+      id: '/(site)/_store/thanks'
+      path: '/thanks'
+      fullPath: '/thanks'
+      preLoaderRoute: typeof siteStoreThanksRouteImport
+      parentRoute: typeof siteStoreRouteRoute
+    }
+    '/(site)/_store/track': {
+      id: '/(site)/_store/track'
+      path: '/track'
+      fullPath: '/track'
+      preLoaderRoute: typeof siteStoreTrackRouteImport
+      parentRoute: typeof siteStoreRouteRoute
+    }
+    '/admin/(shared)/access-denied': {
+      id: '/admin/(shared)/access-denied'
+      path: '/admin/access-denied'
+      fullPath: '/admin/access-denied'
+      preLoaderRoute: typeof AdminsharedAccessDeniedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/(shared)/callback': {
+      id: '/admin/(shared)/callback'
+      path: '/admin/callback'
+      fullPath: '/admin/callback'
+      preLoaderRoute: typeof AdminsharedCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/(shared)/confirm-email': {
+      id: '/admin/(shared)/confirm-email'
+      path: '/admin/confirm-email'
+      fullPath: '/admin/confirm-email'
+      preLoaderRoute: typeof AdminsharedConfirmEmailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/(shared)/login': {
+      id: '/admin/(shared)/login'
+      path: '/admin/login'
+      fullPath: '/admin/login'
+      preLoaderRoute: typeof AdminsharedLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/(shared)/pending': {
+      id: '/admin/(shared)/pending'
+      path: '/admin/pending'
+      fullPath: '/admin/pending'
+      preLoaderRoute: typeof AdminsharedPendingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/(shared)/recover-password': {
+      id: '/admin/(shared)/recover-password'
+      path: '/admin/recover-password'
+      fullPath: '/admin/recover-password'
+      preLoaderRoute: typeof AdminsharedRecoverPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/(shared)/register': {
+      id: '/admin/(shared)/register'
+      path: '/admin/register'
+      fullPath: '/admin/register'
+      preLoaderRoute: typeof AdminsharedRegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/(shared)/reset-password': {
+      id: '/admin/(shared)/reset-password'
+      path: '/admin/reset-password'
+      fullPath: '/admin/reset-password'
+      preLoaderRoute: typeof AdminsharedResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/email/webhook': {
+      id: '/api/email/webhook'
+      path: '/api/email/webhook'
+      fullPath: '/api/email/webhook'
+      preLoaderRoute: typeof ApiEmailWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/jobs/tick': {
+      id: '/api/jobs/tick'
+      path: '/api/jobs/tick'
+      fullPath: '/api/jobs/tick'
+      preLoaderRoute: typeof ApiJobsTickRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/webhooks/gelato': {
+      id: '/api/webhooks/gelato'
+      path: '/api/webhooks/gelato'
+      fullPath: '/api/webhooks/gelato'
+      preLoaderRoute: typeof ApiWebhooksGelatoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/webhooks/stripe': {
+      id: '/api/webhooks/stripe'
+      path: '/api/webhooks/stripe'
+      fullPath: '/api/webhooks/stripe'
+      preLoaderRoute: typeof ApiWebhooksStripeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/(site)/_store/account/_auth': {
+      id: '/(site)/_store/account/_auth'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof siteStoreAccountAuthRouteRouteImport
+      parentRoute: typeof siteStoreRouteRoute
+    }
+    '/(site)/_store/account/forgot-password': {
+      id: '/(site)/_store/account/forgot-password'
+      path: '/account/forgot-password'
+      fullPath: '/account/forgot-password'
+      preLoaderRoute: typeof siteStoreAccountForgotPasswordRouteImport
+      parentRoute: typeof siteStoreRouteRoute
+    }
+    '/(site)/_store/account/link': {
+      id: '/(site)/_store/account/link'
+      path: '/account/link'
+      fullPath: '/account/link'
+      preLoaderRoute: typeof siteStoreAccountLinkRouteImport
+      parentRoute: typeof siteStoreRouteRoute
+    }
+    '/(site)/_store/account/sign-up': {
+      id: '/(site)/_store/account/sign-up'
+      path: '/account/sign-up'
+      fullPath: '/account/sign-up'
+      preLoaderRoute: typeof siteStoreAccountSignUpRouteImport
+      parentRoute: typeof siteStoreRouteRoute
+    }
+    '/(site)/_store/newsletter/confirm': {
+      id: '/(site)/_store/newsletter/confirm'
+      path: '/newsletter/confirm'
+      fullPath: '/newsletter/confirm'
+      preLoaderRoute: typeof siteStoreNewsletterConfirmRouteImport
+      parentRoute: typeof siteStoreRouteRoute
+    }
+    '/(site)/_store/newsletter/unsubscribe': {
+      id: '/(site)/_store/newsletter/unsubscribe'
+      path: '/newsletter/unsubscribe'
+      fullPath: '/newsletter/unsubscribe'
+      preLoaderRoute: typeof siteStoreNewsletterUnsubscribeRouteImport
+      parentRoute: typeof siteStoreRouteRoute
+    }
+    '/(site)/account/google/callback': {
+      id: '/(site)/account/google/callback'
+      path: '/account/google/callback'
+      fullPath: '/account/google/callback'
+      preLoaderRoute: typeof siteAccountGoogleCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/_app/(erp)/': {
+      id: '/admin/_app/(erp)/'
       path: '/'
       fullPath: '/admin/'
-      preLoaderRoute: typeof AdminAppIndexRouteImport
+      preLoaderRoute: typeof AdminApperpIndexRouteImport
       parentRoute: typeof AdminAppRoute
     }
-    '/admin/_app/calendar': {
-      id: '/admin/_app/calendar'
+    '/admin/_app/(erp)/calendar': {
+      id: '/admin/_app/(erp)/calendar'
       path: '/calendar'
       fullPath: '/admin/calendar'
-      preLoaderRoute: typeof AdminAppCalendarRouteImport
+      preLoaderRoute: typeof AdminApperpCalendarRouteImport
       parentRoute: typeof AdminAppRoute
     }
-    '/admin/_app/forbidden': {
-      id: '/admin/_app/forbidden'
+    '/admin/_app/(shared)/design': {
+      id: '/admin/_app/(shared)/design'
+      path: '/design'
+      fullPath: '/admin/design'
+      preLoaderRoute: typeof AdminAppsharedDesignRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(shared)/forbidden': {
+      id: '/admin/_app/(shared)/forbidden'
       path: '/forbidden'
       fullPath: '/admin/forbidden'
-      preLoaderRoute: typeof AdminAppForbiddenRouteImport
+      preLoaderRoute: typeof AdminAppsharedForbiddenRouteImport
       parentRoute: typeof AdminAppRoute
     }
-    '/admin/_app/notifications': {
-      id: '/admin/_app/notifications'
+    '/admin/_app/(shared)/notifications': {
+      id: '/admin/_app/(shared)/notifications'
       path: '/notifications'
       fullPath: '/admin/notifications'
-      preLoaderRoute: typeof AdminAppNotificationsRouteImport
+      preLoaderRoute: typeof AdminAppsharedNotificationsRouteImport
       parentRoute: typeof AdminAppRoute
     }
-    '/admin/_app/profile': {
-      id: '/admin/_app/profile'
+    '/admin/_app/(shared)/profile': {
+      id: '/admin/_app/(shared)/profile'
       path: '/profile'
       fullPath: '/admin/profile'
-      preLoaderRoute: typeof AdminAppProfileRouteImport
+      preLoaderRoute: typeof AdminAppsharedProfileRouteImport
       parentRoute: typeof AdminAppRoute
     }
-    '/admin/_app/roles': {
-      id: '/admin/_app/roles'
+    '/admin/_app/(shared)/roles': {
+      id: '/admin/_app/(shared)/roles'
       path: '/roles'
       fullPath: '/admin/roles'
-      preLoaderRoute: typeof AdminAppRolesRouteImport
+      preLoaderRoute: typeof AdminAppsharedRolesRouteImport
       parentRoute: typeof AdminAppRoute
     }
-    '/admin/_app/users': {
-      id: '/admin/_app/users'
+    '/admin/_app/(shared)/users': {
+      id: '/admin/_app/(shared)/users'
       path: '/users'
       fullPath: '/admin/users'
-      preLoaderRoute: typeof AdminAppUsersRouteImport
+      preLoaderRoute: typeof AdminAppsharedUsersRouteImport
       parentRoute: typeof AdminAppRoute
     }
-    '/admin/_app/categories/': {
-      id: '/admin/_app/categories/'
-      path: '/categories'
-      fullPath: '/admin/categories/'
-      preLoaderRoute: typeof AdminAppCategoriesIndexRouteImport
-      parentRoute: typeof AdminAppRoute
+    '/(site)/_store/$lang/collection/': {
+      id: '/(site)/_store/$lang/collection/'
+      path: '/$lang/collection'
+      fullPath: '/$lang/collection/'
+      preLoaderRoute: typeof siteStoreLangCollectionIndexRouteImport
+      parentRoute: typeof siteStoreRouteRoute
     }
-    '/admin/_app/categories/$categoryId': {
-      id: '/admin/_app/categories/$categoryId'
-      path: '/categories/$categoryId'
-      fullPath: '/admin/categories/$categoryId'
-      preLoaderRoute: typeof AdminAppCategoriesCategoryIdRouteImport
-      parentRoute: typeof AdminAppRoute
+    '/(site)/_store/$lang/collection/$slug': {
+      id: '/(site)/_store/$lang/collection/$slug'
+      path: '/$lang/collection/$slug'
+      fullPath: '/$lang/collection/$slug'
+      preLoaderRoute: typeof siteStoreLangCollectionSlugRouteImport
+      parentRoute: typeof siteStoreRouteRoute
     }
-    '/admin/_app/categories/new': {
-      id: '/admin/_app/categories/new'
-      path: '/categories/new'
-      fullPath: '/admin/categories/new'
-      preLoaderRoute: typeof AdminAppCategoriesNewRouteImport
-      parentRoute: typeof AdminAppRoute
+    '/(site)/_store/$lang/product/$productId': {
+      id: '/(site)/_store/$lang/product/$productId'
+      path: '/$lang/product/$productId'
+      fullPath: '/$lang/product/$productId'
+      preLoaderRoute: typeof siteStoreLangProductProductIdRouteImport
+      parentRoute: typeof siteStoreRouteRoute
     }
-    '/admin/_app/collections/': {
-      id: '/admin/_app/collections/'
-      path: '/collections'
-      fullPath: '/admin/collections/'
-      preLoaderRoute: typeof AdminAppCollectionsIndexRouteImport
-      parentRoute: typeof AdminAppRoute
+    '/(site)/_store/account/_auth/': {
+      id: '/(site)/_store/account/_auth/'
+      path: '/'
+      fullPath: '/account/'
+      preLoaderRoute: typeof siteStoreAccountAuthIndexRouteImport
+      parentRoute: typeof siteStoreAccountAuthRouteRoute
     }
-    '/admin/_app/collections/$collectionId': {
-      id: '/admin/_app/collections/$collectionId'
-      path: '/collections/$collectionId'
-      fullPath: '/admin/collections/$collectionId'
-      preLoaderRoute: typeof AdminAppCollectionsCollectionIdRouteImport
-      parentRoute: typeof AdminAppRoute
+    '/(site)/_store/account/_auth/addresses': {
+      id: '/(site)/_store/account/_auth/addresses'
+      path: '/addresses'
+      fullPath: '/account/addresses'
+      preLoaderRoute: typeof siteStoreAccountAuthAddressesRouteImport
+      parentRoute: typeof siteStoreAccountAuthRouteRoute
     }
-    '/admin/_app/collections/new': {
-      id: '/admin/_app/collections/new'
-      path: '/collections/new'
-      fullPath: '/admin/collections/new'
-      preLoaderRoute: typeof AdminAppCollectionsNewRouteImport
-      parentRoute: typeof AdminAppRoute
+    '/(site)/_store/account/_auth/favorites': {
+      id: '/(site)/_store/account/_auth/favorites'
+      path: '/favorites'
+      fullPath: '/account/favorites'
+      preLoaderRoute: typeof siteStoreAccountAuthFavoritesRouteImport
+      parentRoute: typeof siteStoreAccountAuthRouteRoute
     }
-    '/admin/_app/costs/': {
-      id: '/admin/_app/costs/'
-      path: '/costs'
-      fullPath: '/admin/costs/'
-      preLoaderRoute: typeof AdminAppCostsIndexRouteImport
-      parentRoute: typeof AdminAppRoute
+    '/(site)/_store/account/_auth/reset-password': {
+      id: '/(site)/_store/account/_auth/reset-password'
+      path: '/reset-password'
+      fullPath: '/account/reset-password'
+      preLoaderRoute: typeof siteStoreAccountAuthResetPasswordRouteImport
+      parentRoute: typeof siteStoreAccountAuthRouteRoute
     }
-    '/admin/_app/costs/$orderId': {
-      id: '/admin/_app/costs/$orderId'
-      path: '/costs/$orderId'
-      fullPath: '/admin/costs/$orderId'
-      preLoaderRoute: typeof AdminAppCostsOrderIdRouteImport
-      parentRoute: typeof AdminAppRoute
+    '/(site)/_store/account/sign-in/': {
+      id: '/(site)/_store/account/sign-in/'
+      path: '/account/sign-in'
+      fullPath: '/account/sign-in/'
+      preLoaderRoute: typeof siteStoreAccountSignInIndexRouteImport
+      parentRoute: typeof siteStoreRouteRoute
     }
-    '/admin/_app/customers/': {
-      id: '/admin/_app/customers/'
-      path: '/customers'
-      fullPath: '/admin/customers/'
-      preLoaderRoute: typeof AdminAppCustomersIndexRouteImport
-      parentRoute: typeof AdminAppRoute
+    '/(site)/_store/account/sign-in/code': {
+      id: '/(site)/_store/account/sign-in/code'
+      path: '/account/sign-in/code'
+      fullPath: '/account/sign-in/code'
+      preLoaderRoute: typeof siteStoreAccountSignInCodeRouteImport
+      parentRoute: typeof siteStoreRouteRoute
     }
-    '/admin/_app/customers/$customerId': {
-      id: '/admin/_app/customers/$customerId'
-      path: '/customers/$customerId'
-      fullPath: '/admin/customers/$customerId'
-      preLoaderRoute: typeof AdminAppCustomersCustomerIdRouteImport
-      parentRoute: typeof AdminAppRoute
+    '/(site)/_store/account/sign-in/password': {
+      id: '/(site)/_store/account/sign-in/password'
+      path: '/account/sign-in/password'
+      fullPath: '/account/sign-in/password'
+      preLoaderRoute: typeof siteStoreAccountSignInPasswordRouteImport
+      parentRoute: typeof siteStoreRouteRoute
     }
-    '/admin/_app/customers/new': {
-      id: '/admin/_app/customers/new'
-      path: '/customers/new'
-      fullPath: '/admin/customers/new'
-      preLoaderRoute: typeof AdminAppCustomersNewRouteImport
-      parentRoute: typeof AdminAppRoute
+    '/(site)/_store/shop/waitlist/confirm': {
+      id: '/(site)/_store/shop/waitlist/confirm'
+      path: '/shop/waitlist/confirm'
+      fullPath: '/shop/waitlist/confirm'
+      preLoaderRoute: typeof siteStoreShopWaitlistConfirmRouteImport
+      parentRoute: typeof siteStoreRouteRoute
     }
-    '/admin/_app/expenses/': {
-      id: '/admin/_app/expenses/'
-      path: '/expenses'
-      fullPath: '/admin/expenses/'
-      preLoaderRoute: typeof AdminAppExpensesIndexRouteImport
-      parentRoute: typeof AdminAppRoute
+    '/(site)/_store/shop/waitlist/forget': {
+      id: '/(site)/_store/shop/waitlist/forget'
+      path: '/shop/waitlist/forget'
+      fullPath: '/shop/waitlist/forget'
+      preLoaderRoute: typeof siteStoreShopWaitlistForgetRouteImport
+      parentRoute: typeof siteStoreRouteRoute
     }
-    '/admin/_app/expenses/$expenseId': {
-      id: '/admin/_app/expenses/$expenseId'
-      path: '/expenses/$expenseId'
-      fullPath: '/admin/expenses/$expenseId'
-      preLoaderRoute: typeof AdminAppExpensesExpenseIdRouteImport
-      parentRoute: typeof AdminAppRoute
-    }
-    '/admin/_app/expenses/new': {
-      id: '/admin/_app/expenses/new'
-      path: '/expenses/new'
-      fullPath: '/admin/expenses/new'
-      preLoaderRoute: typeof AdminAppExpensesNewRouteImport
-      parentRoute: typeof AdminAppRoute
-    }
-    '/admin/_app/fairs/': {
-      id: '/admin/_app/fairs/'
-      path: '/fairs'
-      fullPath: '/admin/fairs/'
-      preLoaderRoute: typeof AdminAppFairsIndexRouteImport
-      parentRoute: typeof AdminAppRoute
-    }
-    '/admin/_app/fairs/$fairId': {
-      id: '/admin/_app/fairs/$fairId'
-      path: '/fairs/$fairId'
-      fullPath: '/admin/fairs/$fairId'
-      preLoaderRoute: typeof AdminAppFairsFairIdRouteImport
-      parentRoute: typeof AdminAppRoute
-    }
-    '/admin/_app/fairs/new': {
-      id: '/admin/_app/fairs/new'
-      path: '/fairs/new'
-      fullPath: '/admin/fairs/new'
-      preLoaderRoute: typeof AdminAppFairsNewRouteImport
-      parentRoute: typeof AdminAppRoute
-    }
-    '/admin/_app/media/': {
-      id: '/admin/_app/media/'
-      path: '/media'
-      fullPath: '/admin/media/'
-      preLoaderRoute: typeof AdminAppMediaIndexRouteImport
-      parentRoute: typeof AdminAppRoute
-    }
-    '/admin/_app/media/$assetId': {
-      id: '/admin/_app/media/$assetId'
-      path: '/media/$assetId'
-      fullPath: '/admin/media/$assetId'
-      preLoaderRoute: typeof AdminAppMediaAssetIdRouteImport
-      parentRoute: typeof AdminAppRoute
-    }
-    '/admin/_app/media/orders': {
-      id: '/admin/_app/media/orders'
-      path: '/media/orders'
-      fullPath: '/admin/media/orders'
-      preLoaderRoute: typeof AdminAppMediaOrdersRouteImport
-      parentRoute: typeof AdminAppRoute
-    }
-    '/admin/_app/media/shares': {
-      id: '/admin/_app/media/shares'
-      path: '/media/shares'
-      fullPath: '/admin/media/shares'
-      preLoaderRoute: typeof AdminAppMediaSharesRouteImport
-      parentRoute: typeof AdminAppRoute
-    }
-    '/admin/_app/orders/': {
-      id: '/admin/_app/orders/'
-      path: '/orders'
-      fullPath: '/admin/orders/'
-      preLoaderRoute: typeof AdminAppOrdersIndexRouteImport
-      parentRoute: typeof AdminAppRoute
-    }
-    '/admin/_app/orders/$orderId': {
-      id: '/admin/_app/orders/$orderId'
-      path: '/orders/$orderId'
-      fullPath: '/admin/orders/$orderId'
-      preLoaderRoute: typeof AdminAppOrdersOrderIdRouteImport
-      parentRoute: typeof AdminAppRoute
-    }
-    '/admin/_app/orders/new': {
-      id: '/admin/_app/orders/new'
-      path: '/orders/new'
-      fullPath: '/admin/orders/new'
-      preLoaderRoute: typeof AdminAppOrdersNewRouteImport
-      parentRoute: typeof AdminAppRoute
-    }
-    '/admin/_app/payments/': {
-      id: '/admin/_app/payments/'
-      path: '/payments'
-      fullPath: '/admin/payments/'
-      preLoaderRoute: typeof AdminAppPaymentsIndexRouteImport
-      parentRoute: typeof AdminAppRoute
-    }
-    '/admin/_app/pos/': {
-      id: '/admin/_app/pos/'
-      path: '/pos'
-      fullPath: '/admin/pos/'
-      preLoaderRoute: typeof AdminAppPosIndexRouteImport
-      parentRoute: typeof AdminAppRoute
-    }
-    '/admin/_app/pos/cash': {
-      id: '/admin/_app/pos/cash'
-      path: '/pos/cash'
-      fullPath: '/admin/pos/cash'
-      preLoaderRoute: typeof AdminAppPosCashRouteImport
-      parentRoute: typeof AdminAppRoute
-    }
-    '/admin/_app/pos/sales': {
-      id: '/admin/_app/pos/sales'
-      path: '/pos/sales'
-      fullPath: '/admin/pos/sales'
-      preLoaderRoute: typeof AdminAppPosSalesRouteImport
-      parentRoute: typeof AdminAppRoute
-    }
-    '/admin/_app/pos/sell': {
-      id: '/admin/_app/pos/sell'
-      path: '/pos/sell'
-      fullPath: '/admin/pos/sell'
-      preLoaderRoute: typeof AdminAppPosSellRouteImport
-      parentRoute: typeof AdminAppRoute
-    }
-    '/admin/_app/pos/sessions': {
-      id: '/admin/_app/pos/sessions'
-      path: '/pos/sessions'
-      fullPath: '/admin/pos/sessions'
-      preLoaderRoute: typeof AdminAppPosSessionsRouteImport
-      parentRoute: typeof AdminAppRoute
-    }
-    '/admin/_app/products/': {
-      id: '/admin/_app/products/'
-      path: '/products'
-      fullPath: '/admin/products/'
-      preLoaderRoute: typeof AdminAppProductsIndexRouteImport
-      parentRoute: typeof AdminAppRoute
-    }
-    '/admin/_app/products/$productId': {
-      id: '/admin/_app/products/$productId'
-      path: '/products/$productId'
-      fullPath: '/admin/products/$productId'
-      preLoaderRoute: typeof AdminAppProductsProductIdRouteImport
-      parentRoute: typeof AdminAppRoute
-    }
-    '/admin/_app/products/new': {
-      id: '/admin/_app/products/new'
-      path: '/products/new'
-      fullPath: '/admin/products/new'
-      preLoaderRoute: typeof AdminAppProductsNewRouteImport
-      parentRoute: typeof AdminAppRoute
-    }
-    '/admin/_app/purchases/': {
-      id: '/admin/_app/purchases/'
-      path: '/purchases'
-      fullPath: '/admin/purchases/'
-      preLoaderRoute: typeof AdminAppPurchasesIndexRouteImport
-      parentRoute: typeof AdminAppRoute
-    }
-    '/admin/_app/purchases/$purchaseId': {
-      id: '/admin/_app/purchases/$purchaseId'
-      path: '/purchases/$purchaseId'
-      fullPath: '/admin/purchases/$purchaseId'
-      preLoaderRoute: typeof AdminAppPurchasesPurchaseIdRouteImport
-      parentRoute: typeof AdminAppRoute
-    }
-    '/admin/_app/purchases/needs': {
-      id: '/admin/_app/purchases/needs'
-      path: '/purchases/needs'
-      fullPath: '/admin/purchases/needs'
-      preLoaderRoute: typeof AdminAppPurchasesNeedsRouteImport
-      parentRoute: typeof AdminAppRoute
-    }
-    '/admin/_app/purchases/new': {
-      id: '/admin/_app/purchases/new'
-      path: '/purchases/new'
-      fullPath: '/admin/purchases/new'
-      preLoaderRoute: typeof AdminAppPurchasesNewRouteImport
-      parentRoute: typeof AdminAppRoute
-    }
-    '/admin/_app/reports/': {
-      id: '/admin/_app/reports/'
-      path: '/reports'
-      fullPath: '/admin/reports/'
-      preLoaderRoute: typeof AdminAppReportsIndexRouteImport
-      parentRoute: typeof AdminAppRoute
-    }
-    '/admin/_app/sales/': {
-      id: '/admin/_app/sales/'
-      path: '/sales'
-      fullPath: '/admin/sales/'
-      preLoaderRoute: typeof AdminAppSalesIndexRouteImport
-      parentRoute: typeof AdminAppRoute
-    }
-    '/admin/_app/sales/$saleId': {
-      id: '/admin/_app/sales/$saleId'
-      path: '/sales/$saleId'
-      fullPath: '/admin/sales/$saleId'
-      preLoaderRoute: typeof AdminAppSalesSaleIdRouteImport
-      parentRoute: typeof AdminAppRoute
-    }
-    '/admin/_app/sales/new': {
-      id: '/admin/_app/sales/new'
-      path: '/sales/new'
-      fullPath: '/admin/sales/new'
-      preLoaderRoute: typeof AdminAppSalesNewRouteImport
-      parentRoute: typeof AdminAppRoute
-    }
-    '/admin/_app/site/': {
-      id: '/admin/_app/site/'
+    '/admin/_app/(cms)/site/': {
+      id: '/admin/_app/(cms)/site/'
       path: '/site'
       fullPath: '/admin/site/'
-      preLoaderRoute: typeof AdminAppSiteIndexRouteImport
+      preLoaderRoute: typeof AdminAppcmsSiteIndexRouteImport
       parentRoute: typeof AdminAppRoute
     }
-    '/admin/_app/site/fairs': {
-      id: '/admin/_app/site/fairs'
+    '/admin/_app/(cms)/site/fairs': {
+      id: '/admin/_app/(cms)/site/fairs'
       path: '/site/fairs'
       fullPath: '/admin/site/fairs'
-      preLoaderRoute: typeof AdminAppSiteFairsRouteImport
+      preLoaderRoute: typeof AdminAppcmsSiteFairsRouteImport
       parentRoute: typeof AdminAppRoute
     }
-    '/admin/_app/site/media': {
-      id: '/admin/_app/site/media'
+    '/admin/_app/(cms)/site/library': {
+      id: '/admin/_app/(cms)/site/library'
+      path: '/site/library'
+      fullPath: '/admin/site/library'
+      preLoaderRoute: typeof AdminAppcmsSiteLibraryRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(cms)/site/media': {
+      id: '/admin/_app/(cms)/site/media'
       path: '/site/media'
       fullPath: '/admin/site/media'
-      preLoaderRoute: typeof AdminAppSiteMediaRouteImport
+      preLoaderRoute: typeof AdminAppcmsSiteMediaRouteImport
       parentRoute: typeof AdminAppRoute
     }
-    '/admin/_app/site/navigation': {
-      id: '/admin/_app/site/navigation'
-      path: '/site/navigation'
-      fullPath: '/admin/site/navigation'
-      preLoaderRoute: typeof AdminAppSiteNavigationRouteImport
+    '/admin/_app/(cms)/site/newsletter': {
+      id: '/admin/_app/(cms)/site/newsletter'
+      path: '/site/newsletter'
+      fullPath: '/admin/site/newsletter'
+      preLoaderRoute: typeof AdminAppcmsSiteNewsletterRouteImport
       parentRoute: typeof AdminAppRoute
     }
-    '/admin/_app/site/publications': {
-      id: '/admin/_app/site/publications'
+    '/admin/_app/(cms)/site/publications': {
+      id: '/admin/_app/(cms)/site/publications'
       path: '/site/publications'
       fullPath: '/admin/site/publications'
-      preLoaderRoute: typeof AdminAppSitePublicationsRouteImport
+      preLoaderRoute: typeof AdminAppcmsSitePublicationsRouteImport
       parentRoute: typeof AdminAppRoute
     }
-    '/admin/_app/site/redirects': {
-      id: '/admin/_app/site/redirects'
+    '/admin/_app/(cms)/site/redirects': {
+      id: '/admin/_app/(cms)/site/redirects'
       path: '/site/redirects'
       fullPath: '/admin/site/redirects'
-      preLoaderRoute: typeof AdminAppSiteRedirectsRouteImport
+      preLoaderRoute: typeof AdminAppcmsSiteRedirectsRouteImport
       parentRoute: typeof AdminAppRoute
     }
-    '/admin/_app/site/requests': {
-      id: '/admin/_app/site/requests'
+    '/admin/_app/(cms)/site/requests': {
+      id: '/admin/_app/(cms)/site/requests'
       path: '/site/requests'
       fullPath: '/admin/site/requests'
-      preLoaderRoute: typeof AdminAppSiteRequestsRouteImport
+      preLoaderRoute: typeof AdminAppcmsSiteRequestsRouteImport
       parentRoute: typeof AdminAppRoute
     }
-    '/admin/_app/site/seo': {
-      id: '/admin/_app/site/seo'
+    '/admin/_app/(cms)/site/seo': {
+      id: '/admin/_app/(cms)/site/seo'
       path: '/site/seo'
       fullPath: '/admin/site/seo'
-      preLoaderRoute: typeof AdminAppSiteSeoRouteImport
+      preLoaderRoute: typeof AdminAppcmsSiteSeoRouteImport
       parentRoute: typeof AdminAppRoute
     }
-    '/admin/_app/site/settings': {
-      id: '/admin/_app/site/settings'
+    '/admin/_app/(cms)/site/settings': {
+      id: '/admin/_app/(cms)/site/settings'
       path: '/site/settings'
       fullPath: '/admin/site/settings'
-      preLoaderRoute: typeof AdminAppSiteSettingsRouteImport
+      preLoaderRoute: typeof AdminAppcmsSiteSettingsRouteImport
       parentRoute: typeof AdminAppRoute
     }
-    '/admin/_app/site/sitemap': {
-      id: '/admin/_app/site/sitemap'
+    '/admin/_app/(cms)/site/sitemap': {
+      id: '/admin/_app/(cms)/site/sitemap'
       path: '/site/sitemap'
       fullPath: '/admin/site/sitemap'
-      preLoaderRoute: typeof AdminAppSiteSitemapRouteImport
+      preLoaderRoute: typeof AdminAppcmsSiteSitemapRouteImport
       parentRoute: typeof AdminAppRoute
     }
-    '/admin/_app/stock/': {
-      id: '/admin/_app/stock/'
+    '/admin/_app/(erp)/categories/': {
+      id: '/admin/_app/(erp)/categories/'
+      path: '/categories'
+      fullPath: '/admin/categories/'
+      preLoaderRoute: typeof AdminApperpCategoriesIndexRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(erp)/categories/$categoryId': {
+      id: '/admin/_app/(erp)/categories/$categoryId'
+      path: '/categories/$categoryId'
+      fullPath: '/admin/categories/$categoryId'
+      preLoaderRoute: typeof AdminApperpCategoriesCategoryIdRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(erp)/categories/new': {
+      id: '/admin/_app/(erp)/categories/new'
+      path: '/categories/new'
+      fullPath: '/admin/categories/new'
+      preLoaderRoute: typeof AdminApperpCategoriesNewRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(erp)/collections/': {
+      id: '/admin/_app/(erp)/collections/'
+      path: '/collections'
+      fullPath: '/admin/collections/'
+      preLoaderRoute: typeof AdminApperpCollectionsIndexRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(erp)/collections/$collectionId': {
+      id: '/admin/_app/(erp)/collections/$collectionId'
+      path: '/collections/$collectionId'
+      fullPath: '/admin/collections/$collectionId'
+      preLoaderRoute: typeof AdminApperpCollectionsCollectionIdRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(erp)/collections/new': {
+      id: '/admin/_app/(erp)/collections/new'
+      path: '/collections/new'
+      fullPath: '/admin/collections/new'
+      preLoaderRoute: typeof AdminApperpCollectionsNewRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(erp)/costs/': {
+      id: '/admin/_app/(erp)/costs/'
+      path: '/costs'
+      fullPath: '/admin/costs/'
+      preLoaderRoute: typeof AdminApperpCostsIndexRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(erp)/costs/$orderId': {
+      id: '/admin/_app/(erp)/costs/$orderId'
+      path: '/costs/$orderId'
+      fullPath: '/admin/costs/$orderId'
+      preLoaderRoute: typeof AdminApperpCostsOrderIdRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(erp)/customers/': {
+      id: '/admin/_app/(erp)/customers/'
+      path: '/customers'
+      fullPath: '/admin/customers/'
+      preLoaderRoute: typeof AdminApperpCustomersIndexRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(erp)/customers/$customerId': {
+      id: '/admin/_app/(erp)/customers/$customerId'
+      path: '/customers/$customerId'
+      fullPath: '/admin/customers/$customerId'
+      preLoaderRoute: typeof AdminApperpCustomersCustomerIdRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(erp)/customers/new': {
+      id: '/admin/_app/(erp)/customers/new'
+      path: '/customers/new'
+      fullPath: '/admin/customers/new'
+      preLoaderRoute: typeof AdminApperpCustomersNewRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(erp)/expenses/': {
+      id: '/admin/_app/(erp)/expenses/'
+      path: '/expenses'
+      fullPath: '/admin/expenses/'
+      preLoaderRoute: typeof AdminApperpExpensesIndexRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(erp)/expenses/$expenseId': {
+      id: '/admin/_app/(erp)/expenses/$expenseId'
+      path: '/expenses/$expenseId'
+      fullPath: '/admin/expenses/$expenseId'
+      preLoaderRoute: typeof AdminApperpExpensesExpenseIdRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(erp)/expenses/new': {
+      id: '/admin/_app/(erp)/expenses/new'
+      path: '/expenses/new'
+      fullPath: '/admin/expenses/new'
+      preLoaderRoute: typeof AdminApperpExpensesNewRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(erp)/fairs/': {
+      id: '/admin/_app/(erp)/fairs/'
+      path: '/fairs'
+      fullPath: '/admin/fairs/'
+      preLoaderRoute: typeof AdminApperpFairsIndexRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(erp)/fairs/$fairId': {
+      id: '/admin/_app/(erp)/fairs/$fairId'
+      path: '/fairs/$fairId'
+      fullPath: '/admin/fairs/$fairId'
+      preLoaderRoute: typeof AdminApperpFairsFairIdRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(erp)/fairs/new': {
+      id: '/admin/_app/(erp)/fairs/new'
+      path: '/fairs/new'
+      fullPath: '/admin/fairs/new'
+      preLoaderRoute: typeof AdminApperpFairsNewRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(erp)/markets/': {
+      id: '/admin/_app/(erp)/markets/'
+      path: '/markets'
+      fullPath: '/admin/markets/'
+      preLoaderRoute: typeof AdminApperpMarketsIndexRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(erp)/markets/$marketId': {
+      id: '/admin/_app/(erp)/markets/$marketId'
+      path: '/markets/$marketId'
+      fullPath: '/admin/markets/$marketId'
+      preLoaderRoute: typeof AdminApperpMarketsMarketIdRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(erp)/orders/': {
+      id: '/admin/_app/(erp)/orders/'
+      path: '/orders'
+      fullPath: '/admin/orders/'
+      preLoaderRoute: typeof AdminApperpOrdersIndexRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(erp)/orders/$orderId': {
+      id: '/admin/_app/(erp)/orders/$orderId'
+      path: '/orders/$orderId'
+      fullPath: '/admin/orders/$orderId'
+      preLoaderRoute: typeof AdminApperpOrdersOrderIdRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(erp)/orders/new': {
+      id: '/admin/_app/(erp)/orders/new'
+      path: '/orders/new'
+      fullPath: '/admin/orders/new'
+      preLoaderRoute: typeof AdminApperpOrdersNewRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(erp)/payments/': {
+      id: '/admin/_app/(erp)/payments/'
+      path: '/payments'
+      fullPath: '/admin/payments/'
+      preLoaderRoute: typeof AdminApperpPaymentsIndexRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(erp)/products/': {
+      id: '/admin/_app/(erp)/products/'
+      path: '/products'
+      fullPath: '/admin/products/'
+      preLoaderRoute: typeof AdminApperpProductsIndexRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(erp)/products/$productId': {
+      id: '/admin/_app/(erp)/products/$productId'
+      path: '/products/$productId'
+      fullPath: '/admin/products/$productId'
+      preLoaderRoute: typeof AdminApperpProductsProductIdRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(erp)/products/new': {
+      id: '/admin/_app/(erp)/products/new'
+      path: '/products/new'
+      fullPath: '/admin/products/new'
+      preLoaderRoute: typeof AdminApperpProductsNewRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(erp)/purchases/': {
+      id: '/admin/_app/(erp)/purchases/'
+      path: '/purchases'
+      fullPath: '/admin/purchases/'
+      preLoaderRoute: typeof AdminApperpPurchasesIndexRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(erp)/purchases/$purchaseId': {
+      id: '/admin/_app/(erp)/purchases/$purchaseId'
+      path: '/purchases/$purchaseId'
+      fullPath: '/admin/purchases/$purchaseId'
+      preLoaderRoute: typeof AdminApperpPurchasesPurchaseIdRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(erp)/purchases/needs': {
+      id: '/admin/_app/(erp)/purchases/needs'
+      path: '/purchases/needs'
+      fullPath: '/admin/purchases/needs'
+      preLoaderRoute: typeof AdminApperpPurchasesNeedsRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(erp)/purchases/new': {
+      id: '/admin/_app/(erp)/purchases/new'
+      path: '/purchases/new'
+      fullPath: '/admin/purchases/new'
+      preLoaderRoute: typeof AdminApperpPurchasesNewRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(erp)/reports/': {
+      id: '/admin/_app/(erp)/reports/'
+      path: '/reports'
+      fullPath: '/admin/reports/'
+      preLoaderRoute: typeof AdminApperpReportsIndexRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(erp)/sales/': {
+      id: '/admin/_app/(erp)/sales/'
+      path: '/sales'
+      fullPath: '/admin/sales/'
+      preLoaderRoute: typeof AdminApperpSalesIndexRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(erp)/sales/$saleId': {
+      id: '/admin/_app/(erp)/sales/$saleId'
+      path: '/sales/$saleId'
+      fullPath: '/admin/sales/$saleId'
+      preLoaderRoute: typeof AdminApperpSalesSaleIdRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(erp)/sales/new': {
+      id: '/admin/_app/(erp)/sales/new'
+      path: '/sales/new'
+      fullPath: '/admin/sales/new'
+      preLoaderRoute: typeof AdminApperpSalesNewRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(erp)/stock/': {
+      id: '/admin/_app/(erp)/stock/'
       path: '/stock'
       fullPath: '/admin/stock/'
-      preLoaderRoute: typeof AdminAppStockIndexRouteImport
+      preLoaderRoute: typeof AdminApperpStockIndexRouteImport
       parentRoute: typeof AdminAppRoute
     }
-    '/admin/_app/stock/$stockItemId': {
-      id: '/admin/_app/stock/$stockItemId'
+    '/admin/_app/(erp)/stock/$stockItemId': {
+      id: '/admin/_app/(erp)/stock/$stockItemId'
       path: '/stock/$stockItemId'
       fullPath: '/admin/stock/$stockItemId'
-      preLoaderRoute: typeof AdminAppStockStockItemIdRouteImport
+      preLoaderRoute: typeof AdminApperpStockStockItemIdRouteImport
       parentRoute: typeof AdminAppRoute
     }
-    '/admin/_app/stock/materials': {
-      id: '/admin/_app/stock/materials'
+    '/admin/_app/(erp)/stock/materials': {
+      id: '/admin/_app/(erp)/stock/materials'
       path: '/stock/materials'
       fullPath: '/admin/stock/materials'
-      preLoaderRoute: typeof AdminAppStockMaterialsRouteImport
+      preLoaderRoute: typeof AdminApperpStockMaterialsRouteImport
       parentRoute: typeof AdminAppRoute
     }
-    '/admin/_app/stock/new': {
-      id: '/admin/_app/stock/new'
+    '/admin/_app/(erp)/stock/new': {
+      id: '/admin/_app/(erp)/stock/new'
       path: '/stock/new'
       fullPath: '/admin/stock/new'
-      preLoaderRoute: typeof AdminAppStockNewRouteImport
+      preLoaderRoute: typeof AdminApperpStockNewRouteImport
       parentRoute: typeof AdminAppRoute
     }
-    '/admin/_app/stock/products': {
-      id: '/admin/_app/stock/products'
+    '/admin/_app/(erp)/stock/products': {
+      id: '/admin/_app/(erp)/stock/products'
       path: '/stock/products'
       fullPath: '/admin/stock/products'
-      preLoaderRoute: typeof AdminAppStockProductsRouteImport
+      preLoaderRoute: typeof AdminApperpStockProductsRouteImport
       parentRoute: typeof AdminAppRoute
     }
-    '/admin/_app/suppliers/': {
-      id: '/admin/_app/suppliers/'
+    '/admin/_app/(erp)/suppliers/': {
+      id: '/admin/_app/(erp)/suppliers/'
       path: '/suppliers'
       fullPath: '/admin/suppliers/'
-      preLoaderRoute: typeof AdminAppSuppliersIndexRouteImport
+      preLoaderRoute: typeof AdminApperpSuppliersIndexRouteImport
       parentRoute: typeof AdminAppRoute
     }
-    '/admin/_app/suppliers/$supplierId': {
-      id: '/admin/_app/suppliers/$supplierId'
+    '/admin/_app/(erp)/suppliers/$supplierId': {
+      id: '/admin/_app/(erp)/suppliers/$supplierId'
       path: '/suppliers/$supplierId'
       fullPath: '/admin/suppliers/$supplierId'
-      preLoaderRoute: typeof AdminAppSuppliersSupplierIdRouteImport
+      preLoaderRoute: typeof AdminApperpSuppliersSupplierIdRouteImport
       parentRoute: typeof AdminAppRoute
     }
-    '/admin/_app/variants/': {
-      id: '/admin/_app/variants/'
+    '/admin/_app/(erp)/variants/': {
+      id: '/admin/_app/(erp)/variants/'
       path: '/variants'
       fullPath: '/admin/variants/'
-      preLoaderRoute: typeof AdminAppVariantsIndexRouteImport
+      preLoaderRoute: typeof AdminApperpVariantsIndexRouteImport
       parentRoute: typeof AdminAppRoute
     }
-    '/admin/_app/variants/$variantId': {
-      id: '/admin/_app/variants/$variantId'
+    '/admin/_app/(erp)/variants/$variantId': {
+      id: '/admin/_app/(erp)/variants/$variantId'
       path: '/variants/$variantId'
       fullPath: '/admin/variants/$variantId'
-      preLoaderRoute: typeof AdminAppVariantsVariantIdRouteImport
+      preLoaderRoute: typeof AdminApperpVariantsVariantIdRouteImport
       parentRoute: typeof AdminAppRoute
     }
-    '/admin/_app/variants/new': {
-      id: '/admin/_app/variants/new'
+    '/admin/_app/(erp)/variants/new': {
+      id: '/admin/_app/(erp)/variants/new'
       path: '/variants/new'
       fullPath: '/admin/variants/new'
-      preLoaderRoute: typeof AdminAppVariantsNewRouteImport
+      preLoaderRoute: typeof AdminApperpVariantsNewRouteImport
       parentRoute: typeof AdminAppRoute
     }
-    '/admin/_app/media/virtual/': {
-      id: '/admin/_app/media/virtual/'
-      path: '/media/virtual'
-      fullPath: '/admin/media/virtual/'
-      preLoaderRoute: typeof AdminAppMediaVirtualIndexRouteImport
+    '/admin/_app/(pdv)/pos/': {
+      id: '/admin/_app/(pdv)/pos/'
+      path: '/pos'
+      fullPath: '/admin/pos/'
+      preLoaderRoute: typeof AdminApppdvPosIndexRouteImport
       parentRoute: typeof AdminAppRoute
     }
-    '/admin/_app/media/virtual/$folderId': {
-      id: '/admin/_app/media/virtual/$folderId'
-      path: '/media/virtual/$folderId'
-      fullPath: '/admin/media/virtual/$folderId'
-      preLoaderRoute: typeof AdminAppMediaVirtualFolderIdRouteImport
+    '/admin/_app/(pdv)/pos/cash': {
+      id: '/admin/_app/(pdv)/pos/cash'
+      path: '/pos/cash'
+      fullPath: '/admin/pos/cash'
+      preLoaderRoute: typeof AdminApppdvPosCashRouteImport
       parentRoute: typeof AdminAppRoute
     }
-    '/admin/_app/site/catalog/': {
-      id: '/admin/_app/site/catalog/'
+    '/admin/_app/(pdv)/pos/sales': {
+      id: '/admin/_app/(pdv)/pos/sales'
+      path: '/pos/sales'
+      fullPath: '/admin/pos/sales'
+      preLoaderRoute: typeof AdminApppdvPosSalesRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(pdv)/pos/sell': {
+      id: '/admin/_app/(pdv)/pos/sell'
+      path: '/pos/sell'
+      fullPath: '/admin/pos/sell'
+      preLoaderRoute: typeof AdminApppdvPosSellRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(pdv)/pos/sessions': {
+      id: '/admin/_app/(pdv)/pos/sessions'
+      path: '/pos/sessions'
+      fullPath: '/admin/pos/sessions'
+      preLoaderRoute: typeof AdminApppdvPosSessionsRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(shared)/media/': {
+      id: '/admin/_app/(shared)/media/'
+      path: '/media'
+      fullPath: '/admin/media/'
+      preLoaderRoute: typeof AdminAppsharedMediaIndexRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(shared)/media/$assetId': {
+      id: '/admin/_app/(shared)/media/$assetId'
+      path: '/media/$assetId'
+      fullPath: '/admin/media/$assetId'
+      preLoaderRoute: typeof AdminAppsharedMediaAssetIdRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(shared)/media/orders': {
+      id: '/admin/_app/(shared)/media/orders'
+      path: '/media/orders'
+      fullPath: '/admin/media/orders'
+      preLoaderRoute: typeof AdminAppsharedMediaOrdersRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(shared)/media/shares': {
+      id: '/admin/_app/(shared)/media/shares'
+      path: '/media/shares'
+      fullPath: '/admin/media/shares'
+      preLoaderRoute: typeof AdminAppsharedMediaSharesRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/(site)/_store/account/_auth/orders/$number': {
+      id: '/(site)/_store/account/_auth/orders/$number'
+      path: '/orders/$number'
+      fullPath: '/account/orders/$number'
+      preLoaderRoute: typeof siteStoreAccountAuthOrdersNumberRouteImport
+      parentRoute: typeof siteStoreAccountAuthRouteRoute
+    }
+    '/(site)/_store/account/_auth/settings/': {
+      id: '/(site)/_store/account/_auth/settings/'
+      path: '/settings'
+      fullPath: '/account/settings/'
+      preLoaderRoute: typeof siteStoreAccountAuthSettingsIndexRouteImport
+      parentRoute: typeof siteStoreAccountAuthRouteRoute
+    }
+    '/(site)/_store/account/_auth/settings/delete': {
+      id: '/(site)/_store/account/_auth/settings/delete'
+      path: '/settings/delete'
+      fullPath: '/account/settings/delete'
+      preLoaderRoute: typeof siteStoreAccountAuthSettingsDeleteRouteImport
+      parentRoute: typeof siteStoreAccountAuthRouteRoute
+    }
+    '/(site)/_store/account/_auth/settings/email': {
+      id: '/(site)/_store/account/_auth/settings/email'
+      path: '/settings/email'
+      fullPath: '/account/settings/email'
+      preLoaderRoute: typeof siteStoreAccountAuthSettingsEmailRouteImport
+      parentRoute: typeof siteStoreAccountAuthRouteRoute
+    }
+    '/(site)/_store/account/_auth/settings/sessions': {
+      id: '/(site)/_store/account/_auth/settings/sessions'
+      path: '/settings/sessions'
+      fullPath: '/account/settings/sessions'
+      preLoaderRoute: typeof siteStoreAccountAuthSettingsSessionsRouteImport
+      parentRoute: typeof siteStoreAccountAuthRouteRoute
+    }
+    '/(site)/_store/account/_auth/support/': {
+      id: '/(site)/_store/account/_auth/support/'
+      path: '/support'
+      fullPath: '/account/support/'
+      preLoaderRoute: typeof siteStoreAccountAuthSupportIndexRouteImport
+      parentRoute: typeof siteStoreAccountAuthRouteRoute
+    }
+    '/(site)/_store/account/_auth/support/$number': {
+      id: '/(site)/_store/account/_auth/support/$number'
+      path: '/support/$number'
+      fullPath: '/account/support/$number'
+      preLoaderRoute: typeof siteStoreAccountAuthSupportNumberRouteImport
+      parentRoute: typeof siteStoreAccountAuthRouteRoute
+    }
+    '/(site)/_store/account/_auth/support/new': {
+      id: '/(site)/_store/account/_auth/support/new'
+      path: '/support/new'
+      fullPath: '/account/support/new'
+      preLoaderRoute: typeof siteStoreAccountAuthSupportNewRouteImport
+      parentRoute: typeof siteStoreAccountAuthRouteRoute
+    }
+    '/admin/_app/(cms)/site/catalog/': {
+      id: '/admin/_app/(cms)/site/catalog/'
       path: '/site/catalog'
       fullPath: '/admin/site/catalog/'
-      preLoaderRoute: typeof AdminAppSiteCatalogIndexRouteImport
+      preLoaderRoute: typeof AdminAppcmsSiteCatalogIndexRouteImport
       parentRoute: typeof AdminAppRoute
     }
-    '/admin/_app/site/pages/': {
-      id: '/admin/_app/site/pages/'
+    '/admin/_app/(cms)/site/layouts/': {
+      id: '/admin/_app/(cms)/site/layouts/'
+      path: '/site/layouts'
+      fullPath: '/admin/site/layouts/'
+      preLoaderRoute: typeof AdminAppcmsSiteLayoutsIndexRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(cms)/site/layouts/$layoutId': {
+      id: '/admin/_app/(cms)/site/layouts/$layoutId'
+      path: '/site/layouts/$layoutId'
+      fullPath: '/admin/site/layouts/$layoutId'
+      preLoaderRoute: typeof AdminAppcmsSiteLayoutsLayoutIdRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(cms)/site/menus/': {
+      id: '/admin/_app/(cms)/site/menus/'
+      path: '/site/menus'
+      fullPath: '/admin/site/menus/'
+      preLoaderRoute: typeof AdminAppcmsSiteMenusIndexRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(cms)/site/menus/$menuId': {
+      id: '/admin/_app/(cms)/site/menus/$menuId'
+      path: '/site/menus/$menuId'
+      fullPath: '/admin/site/menus/$menuId'
+      preLoaderRoute: typeof AdminAppcmsSiteMenusMenuIdRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(cms)/site/pages/': {
+      id: '/admin/_app/(cms)/site/pages/'
       path: '/site/pages'
       fullPath: '/admin/site/pages/'
-      preLoaderRoute: typeof AdminAppSitePagesIndexRouteImport
+      preLoaderRoute: typeof AdminAppcmsSitePagesIndexRouteImport
       parentRoute: typeof AdminAppRoute
     }
-    '/admin/_app/site/pages/$pageKey': {
-      id: '/admin/_app/site/pages/$pageKey'
-      path: '/site/pages/$pageKey'
-      fullPath: '/admin/site/pages/$pageKey'
-      preLoaderRoute: typeof AdminAppSitePagesPageKeyRouteImport
+    '/admin/_app/(cms)/site/pages/$pageId': {
+      id: '/admin/_app/(cms)/site/pages/$pageId'
+      path: '/site/pages/$pageId'
+      fullPath: '/admin/site/pages/$pageId'
+      preLoaderRoute: typeof AdminAppcmsSitePagesPageIdRouteImport
       parentRoute: typeof AdminAppRoute
     }
-    '/admin/_app/site/preview/$pageKey': {
-      id: '/admin/_app/site/preview/$pageKey'
-      path: '/site/preview/$pageKey'
-      fullPath: '/admin/site/preview/$pageKey'
-      preLoaderRoute: typeof AdminAppSitePreviewPageKeyRouteImport
+    '/admin/_app/(cms)/site/preview/$pageId': {
+      id: '/admin/_app/(cms)/site/preview/$pageId'
+      path: '/site/preview/$pageId'
+      fullPath: '/admin/site/preview/$pageId'
+      preLoaderRoute: typeof AdminAppcmsSitePreviewPageIdRouteImport
       parentRoute: typeof AdminAppRoute
     }
-    '/admin/_app/site/catalog/collections/$collectionId': {
-      id: '/admin/_app/site/catalog/collections/$collectionId'
+    '/admin/_app/(cms)/site/support/': {
+      id: '/admin/_app/(cms)/site/support/'
+      path: '/site/support'
+      fullPath: '/admin/site/support/'
+      preLoaderRoute: typeof AdminAppcmsSiteSupportIndexRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(cms)/site/support/$number': {
+      id: '/admin/_app/(cms)/site/support/$number'
+      path: '/site/support/$number'
+      fullPath: '/admin/site/support/$number'
+      preLoaderRoute: typeof AdminAppcmsSiteSupportNumberRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(shared)/media/virtual/': {
+      id: '/admin/_app/(shared)/media/virtual/'
+      path: '/media/virtual'
+      fullPath: '/admin/media/virtual/'
+      preLoaderRoute: typeof AdminAppsharedMediaVirtualIndexRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(shared)/media/virtual/$folderId': {
+      id: '/admin/_app/(shared)/media/virtual/$folderId'
+      path: '/media/virtual/$folderId'
+      fullPath: '/admin/media/virtual/$folderId'
+      preLoaderRoute: typeof AdminAppsharedMediaVirtualFolderIdRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(cms)/site/catalog/collections/$collectionId': {
+      id: '/admin/_app/(cms)/site/catalog/collections/$collectionId'
       path: '/site/catalog/collections/$collectionId'
       fullPath: '/admin/site/catalog/collections/$collectionId'
-      preLoaderRoute: typeof AdminAppSiteCatalogCollectionsCollectionIdRouteImport
+      preLoaderRoute: typeof AdminAppcmsSiteCatalogCollectionsCollectionIdRouteImport
       parentRoute: typeof AdminAppRoute
     }
-    '/admin/_app/site/catalog/products/$productId': {
-      id: '/admin/_app/site/catalog/products/$productId'
+    '/admin/_app/(cms)/site/catalog/products/$productId': {
+      id: '/admin/_app/(cms)/site/catalog/products/$productId'
       path: '/site/catalog/products/$productId'
       fullPath: '/admin/site/catalog/products/$productId'
-      preLoaderRoute: typeof AdminAppSiteCatalogProductsProductIdRouteImport
+      preLoaderRoute: typeof AdminAppcmsSiteCatalogProductsProductIdRouteImport
       parentRoute: typeof AdminAppRoute
     }
   }
 }
 
+interface siteStoreAccountAuthRouteRouteChildren {
+  siteStoreAccountAuthAddressesRoute: typeof siteStoreAccountAuthAddressesRoute
+  siteStoreAccountAuthFavoritesRoute: typeof siteStoreAccountAuthFavoritesRoute
+  siteStoreAccountAuthResetPasswordRoute: typeof siteStoreAccountAuthResetPasswordRoute
+  siteStoreAccountAuthIndexRoute: typeof siteStoreAccountAuthIndexRoute
+  siteStoreAccountAuthOrdersNumberRoute: typeof siteStoreAccountAuthOrdersNumberRoute
+  siteStoreAccountAuthSettingsDeleteRoute: typeof siteStoreAccountAuthSettingsDeleteRoute
+  siteStoreAccountAuthSettingsEmailRoute: typeof siteStoreAccountAuthSettingsEmailRoute
+  siteStoreAccountAuthSettingsSessionsRoute: typeof siteStoreAccountAuthSettingsSessionsRoute
+  siteStoreAccountAuthSupportNumberRoute: typeof siteStoreAccountAuthSupportNumberRoute
+  siteStoreAccountAuthSupportNewRoute: typeof siteStoreAccountAuthSupportNewRoute
+  siteStoreAccountAuthSettingsIndexRoute: typeof siteStoreAccountAuthSettingsIndexRoute
+  siteStoreAccountAuthSupportIndexRoute: typeof siteStoreAccountAuthSupportIndexRoute
+}
+
+const siteStoreAccountAuthRouteRouteChildren: siteStoreAccountAuthRouteRouteChildren =
+  {
+    siteStoreAccountAuthAddressesRoute: siteStoreAccountAuthAddressesRoute,
+    siteStoreAccountAuthFavoritesRoute: siteStoreAccountAuthFavoritesRoute,
+    siteStoreAccountAuthResetPasswordRoute:
+      siteStoreAccountAuthResetPasswordRoute,
+    siteStoreAccountAuthIndexRoute: siteStoreAccountAuthIndexRoute,
+    siteStoreAccountAuthOrdersNumberRoute:
+      siteStoreAccountAuthOrdersNumberRoute,
+    siteStoreAccountAuthSettingsDeleteRoute:
+      siteStoreAccountAuthSettingsDeleteRoute,
+    siteStoreAccountAuthSettingsEmailRoute:
+      siteStoreAccountAuthSettingsEmailRoute,
+    siteStoreAccountAuthSettingsSessionsRoute:
+      siteStoreAccountAuthSettingsSessionsRoute,
+    siteStoreAccountAuthSupportNumberRoute:
+      siteStoreAccountAuthSupportNumberRoute,
+    siteStoreAccountAuthSupportNewRoute: siteStoreAccountAuthSupportNewRoute,
+    siteStoreAccountAuthSettingsIndexRoute:
+      siteStoreAccountAuthSettingsIndexRoute,
+    siteStoreAccountAuthSupportIndexRoute:
+      siteStoreAccountAuthSupportIndexRoute,
+  }
+
+const siteStoreAccountAuthRouteRouteWithChildren =
+  siteStoreAccountAuthRouteRoute._addFileChildren(
+    siteStoreAccountAuthRouteRouteChildren,
+  )
+
+interface siteStoreRouteRouteChildren {
+  siteStoreBagRoute: typeof siteStoreBagRoute
+  siteStoreCheckoutRoute: typeof siteStoreCheckoutRoute
+  siteStoreThanksRoute: typeof siteStoreThanksRoute
+  siteStoreTrackRoute: typeof siteStoreTrackRoute
+  siteStoreAccountAuthRouteRoute: typeof siteStoreAccountAuthRouteRouteWithChildren
+  siteStoreAccountForgotPasswordRoute: typeof siteStoreAccountForgotPasswordRoute
+  siteStoreAccountLinkRoute: typeof siteStoreAccountLinkRoute
+  siteStoreAccountSignUpRoute: typeof siteStoreAccountSignUpRoute
+  siteStoreNewsletterConfirmRoute: typeof siteStoreNewsletterConfirmRoute
+  siteStoreNewsletterUnsubscribeRoute: typeof siteStoreNewsletterUnsubscribeRoute
+  siteStoreLangCollectionSlugRoute: typeof siteStoreLangCollectionSlugRoute
+  siteStoreLangProductProductIdRoute: typeof siteStoreLangProductProductIdRoute
+  siteStoreAccountSignInCodeRoute: typeof siteStoreAccountSignInCodeRoute
+  siteStoreAccountSignInPasswordRoute: typeof siteStoreAccountSignInPasswordRoute
+  siteStoreShopWaitlistConfirmRoute: typeof siteStoreShopWaitlistConfirmRoute
+  siteStoreShopWaitlistForgetRoute: typeof siteStoreShopWaitlistForgetRoute
+  siteStoreLangCollectionIndexRoute: typeof siteStoreLangCollectionIndexRoute
+  siteStoreAccountSignInIndexRoute: typeof siteStoreAccountSignInIndexRoute
+}
+
+const siteStoreRouteRouteChildren: siteStoreRouteRouteChildren = {
+  siteStoreBagRoute: siteStoreBagRoute,
+  siteStoreCheckoutRoute: siteStoreCheckoutRoute,
+  siteStoreThanksRoute: siteStoreThanksRoute,
+  siteStoreTrackRoute: siteStoreTrackRoute,
+  siteStoreAccountAuthRouteRoute: siteStoreAccountAuthRouteRouteWithChildren,
+  siteStoreAccountForgotPasswordRoute: siteStoreAccountForgotPasswordRoute,
+  siteStoreAccountLinkRoute: siteStoreAccountLinkRoute,
+  siteStoreAccountSignUpRoute: siteStoreAccountSignUpRoute,
+  siteStoreNewsletterConfirmRoute: siteStoreNewsletterConfirmRoute,
+  siteStoreNewsletterUnsubscribeRoute: siteStoreNewsletterUnsubscribeRoute,
+  siteStoreLangCollectionSlugRoute: siteStoreLangCollectionSlugRoute,
+  siteStoreLangProductProductIdRoute: siteStoreLangProductProductIdRoute,
+  siteStoreAccountSignInCodeRoute: siteStoreAccountSignInCodeRoute,
+  siteStoreAccountSignInPasswordRoute: siteStoreAccountSignInPasswordRoute,
+  siteStoreShopWaitlistConfirmRoute: siteStoreShopWaitlistConfirmRoute,
+  siteStoreShopWaitlistForgetRoute: siteStoreShopWaitlistForgetRoute,
+  siteStoreLangCollectionIndexRoute: siteStoreLangCollectionIndexRoute,
+  siteStoreAccountSignInIndexRoute: siteStoreAccountSignInIndexRoute,
+}
+
+const siteStoreRouteRouteWithChildren = siteStoreRouteRoute._addFileChildren(
+  siteStoreRouteRouteChildren,
+)
+
 interface AdminAppRouteChildren {
-  AdminAppCalendarRoute: typeof AdminAppCalendarRoute
-  AdminAppForbiddenRoute: typeof AdminAppForbiddenRoute
-  AdminAppNotificationsRoute: typeof AdminAppNotificationsRoute
-  AdminAppProfileRoute: typeof AdminAppProfileRoute
-  AdminAppRolesRoute: typeof AdminAppRolesRoute
-  AdminAppUsersRoute: typeof AdminAppUsersRoute
-  AdminAppIndexRoute: typeof AdminAppIndexRoute
-  AdminAppCategoriesCategoryIdRoute: typeof AdminAppCategoriesCategoryIdRoute
-  AdminAppCategoriesNewRoute: typeof AdminAppCategoriesNewRoute
-  AdminAppCollectionsCollectionIdRoute: typeof AdminAppCollectionsCollectionIdRoute
-  AdminAppCollectionsNewRoute: typeof AdminAppCollectionsNewRoute
-  AdminAppCostsOrderIdRoute: typeof AdminAppCostsOrderIdRoute
-  AdminAppCustomersCustomerIdRoute: typeof AdminAppCustomersCustomerIdRoute
-  AdminAppCustomersNewRoute: typeof AdminAppCustomersNewRoute
-  AdminAppExpensesExpenseIdRoute: typeof AdminAppExpensesExpenseIdRoute
-  AdminAppExpensesNewRoute: typeof AdminAppExpensesNewRoute
-  AdminAppFairsFairIdRoute: typeof AdminAppFairsFairIdRoute
-  AdminAppFairsNewRoute: typeof AdminAppFairsNewRoute
-  AdminAppMediaAssetIdRoute: typeof AdminAppMediaAssetIdRoute
-  AdminAppMediaOrdersRoute: typeof AdminAppMediaOrdersRoute
-  AdminAppMediaSharesRoute: typeof AdminAppMediaSharesRoute
-  AdminAppOrdersOrderIdRoute: typeof AdminAppOrdersOrderIdRoute
-  AdminAppOrdersNewRoute: typeof AdminAppOrdersNewRoute
-  AdminAppPosCashRoute: typeof AdminAppPosCashRoute
-  AdminAppPosSalesRoute: typeof AdminAppPosSalesRoute
-  AdminAppPosSellRoute: typeof AdminAppPosSellRoute
-  AdminAppPosSessionsRoute: typeof AdminAppPosSessionsRoute
-  AdminAppProductsProductIdRoute: typeof AdminAppProductsProductIdRoute
-  AdminAppProductsNewRoute: typeof AdminAppProductsNewRoute
-  AdminAppPurchasesPurchaseIdRoute: typeof AdminAppPurchasesPurchaseIdRoute
-  AdminAppPurchasesNeedsRoute: typeof AdminAppPurchasesNeedsRoute
-  AdminAppPurchasesNewRoute: typeof AdminAppPurchasesNewRoute
-  AdminAppSalesSaleIdRoute: typeof AdminAppSalesSaleIdRoute
-  AdminAppSalesNewRoute: typeof AdminAppSalesNewRoute
-  AdminAppSiteFairsRoute: typeof AdminAppSiteFairsRoute
-  AdminAppSiteMediaRoute: typeof AdminAppSiteMediaRoute
-  AdminAppSiteNavigationRoute: typeof AdminAppSiteNavigationRoute
-  AdminAppSitePublicationsRoute: typeof AdminAppSitePublicationsRoute
-  AdminAppSiteRedirectsRoute: typeof AdminAppSiteRedirectsRoute
-  AdminAppSiteRequestsRoute: typeof AdminAppSiteRequestsRoute
-  AdminAppSiteSeoRoute: typeof AdminAppSiteSeoRoute
-  AdminAppSiteSettingsRoute: typeof AdminAppSiteSettingsRoute
-  AdminAppSiteSitemapRoute: typeof AdminAppSiteSitemapRoute
-  AdminAppStockStockItemIdRoute: typeof AdminAppStockStockItemIdRoute
-  AdminAppStockMaterialsRoute: typeof AdminAppStockMaterialsRoute
-  AdminAppStockNewRoute: typeof AdminAppStockNewRoute
-  AdminAppStockProductsRoute: typeof AdminAppStockProductsRoute
-  AdminAppSuppliersSupplierIdRoute: typeof AdminAppSuppliersSupplierIdRoute
-  AdminAppVariantsVariantIdRoute: typeof AdminAppVariantsVariantIdRoute
-  AdminAppVariantsNewRoute: typeof AdminAppVariantsNewRoute
-  AdminAppCategoriesIndexRoute: typeof AdminAppCategoriesIndexRoute
-  AdminAppCollectionsIndexRoute: typeof AdminAppCollectionsIndexRoute
-  AdminAppCostsIndexRoute: typeof AdminAppCostsIndexRoute
-  AdminAppCustomersIndexRoute: typeof AdminAppCustomersIndexRoute
-  AdminAppExpensesIndexRoute: typeof AdminAppExpensesIndexRoute
-  AdminAppFairsIndexRoute: typeof AdminAppFairsIndexRoute
-  AdminAppMediaIndexRoute: typeof AdminAppMediaIndexRoute
-  AdminAppOrdersIndexRoute: typeof AdminAppOrdersIndexRoute
-  AdminAppPaymentsIndexRoute: typeof AdminAppPaymentsIndexRoute
-  AdminAppPosIndexRoute: typeof AdminAppPosIndexRoute
-  AdminAppProductsIndexRoute: typeof AdminAppProductsIndexRoute
-  AdminAppPurchasesIndexRoute: typeof AdminAppPurchasesIndexRoute
-  AdminAppReportsIndexRoute: typeof AdminAppReportsIndexRoute
-  AdminAppSalesIndexRoute: typeof AdminAppSalesIndexRoute
-  AdminAppSiteIndexRoute: typeof AdminAppSiteIndexRoute
-  AdminAppStockIndexRoute: typeof AdminAppStockIndexRoute
-  AdminAppSuppliersIndexRoute: typeof AdminAppSuppliersIndexRoute
-  AdminAppVariantsIndexRoute: typeof AdminAppVariantsIndexRoute
-  AdminAppMediaVirtualFolderIdRoute: typeof AdminAppMediaVirtualFolderIdRoute
-  AdminAppSitePagesPageKeyRoute: typeof AdminAppSitePagesPageKeyRoute
-  AdminAppSitePreviewPageKeyRoute: typeof AdminAppSitePreviewPageKeyRoute
-  AdminAppMediaVirtualIndexRoute: typeof AdminAppMediaVirtualIndexRoute
-  AdminAppSiteCatalogIndexRoute: typeof AdminAppSiteCatalogIndexRoute
-  AdminAppSitePagesIndexRoute: typeof AdminAppSitePagesIndexRoute
-  AdminAppSiteCatalogCollectionsCollectionIdRoute: typeof AdminAppSiteCatalogCollectionsCollectionIdRoute
-  AdminAppSiteCatalogProductsProductIdRoute: typeof AdminAppSiteCatalogProductsProductIdRoute
+  AdminApperpCalendarRoute: typeof AdminApperpCalendarRoute
+  AdminAppsharedDesignRoute: typeof AdminAppsharedDesignRoute
+  AdminAppsharedForbiddenRoute: typeof AdminAppsharedForbiddenRoute
+  AdminAppsharedNotificationsRoute: typeof AdminAppsharedNotificationsRoute
+  AdminAppsharedProfileRoute: typeof AdminAppsharedProfileRoute
+  AdminAppsharedRolesRoute: typeof AdminAppsharedRolesRoute
+  AdminAppsharedUsersRoute: typeof AdminAppsharedUsersRoute
+  AdminApperpIndexRoute: typeof AdminApperpIndexRoute
+  AdminAppcmsSiteFairsRoute: typeof AdminAppcmsSiteFairsRoute
+  AdminAppcmsSiteLibraryRoute: typeof AdminAppcmsSiteLibraryRoute
+  AdminAppcmsSiteMediaRoute: typeof AdminAppcmsSiteMediaRoute
+  AdminAppcmsSiteNewsletterRoute: typeof AdminAppcmsSiteNewsletterRoute
+  AdminAppcmsSitePublicationsRoute: typeof AdminAppcmsSitePublicationsRoute
+  AdminAppcmsSiteRedirectsRoute: typeof AdminAppcmsSiteRedirectsRoute
+  AdminAppcmsSiteRequestsRoute: typeof AdminAppcmsSiteRequestsRoute
+  AdminAppcmsSiteSeoRoute: typeof AdminAppcmsSiteSeoRoute
+  AdminAppcmsSiteSettingsRoute: typeof AdminAppcmsSiteSettingsRoute
+  AdminAppcmsSiteSitemapRoute: typeof AdminAppcmsSiteSitemapRoute
+  AdminApperpCategoriesCategoryIdRoute: typeof AdminApperpCategoriesCategoryIdRoute
+  AdminApperpCategoriesNewRoute: typeof AdminApperpCategoriesNewRoute
+  AdminApperpCollectionsCollectionIdRoute: typeof AdminApperpCollectionsCollectionIdRoute
+  AdminApperpCollectionsNewRoute: typeof AdminApperpCollectionsNewRoute
+  AdminApperpCostsOrderIdRoute: typeof AdminApperpCostsOrderIdRoute
+  AdminApperpCustomersCustomerIdRoute: typeof AdminApperpCustomersCustomerIdRoute
+  AdminApperpCustomersNewRoute: typeof AdminApperpCustomersNewRoute
+  AdminApperpExpensesExpenseIdRoute: typeof AdminApperpExpensesExpenseIdRoute
+  AdminApperpExpensesNewRoute: typeof AdminApperpExpensesNewRoute
+  AdminApperpFairsFairIdRoute: typeof AdminApperpFairsFairIdRoute
+  AdminApperpFairsNewRoute: typeof AdminApperpFairsNewRoute
+  AdminApperpMarketsMarketIdRoute: typeof AdminApperpMarketsMarketIdRoute
+  AdminApperpOrdersOrderIdRoute: typeof AdminApperpOrdersOrderIdRoute
+  AdminApperpOrdersNewRoute: typeof AdminApperpOrdersNewRoute
+  AdminApperpProductsProductIdRoute: typeof AdminApperpProductsProductIdRoute
+  AdminApperpProductsNewRoute: typeof AdminApperpProductsNewRoute
+  AdminApperpPurchasesPurchaseIdRoute: typeof AdminApperpPurchasesPurchaseIdRoute
+  AdminApperpPurchasesNeedsRoute: typeof AdminApperpPurchasesNeedsRoute
+  AdminApperpPurchasesNewRoute: typeof AdminApperpPurchasesNewRoute
+  AdminApperpSalesSaleIdRoute: typeof AdminApperpSalesSaleIdRoute
+  AdminApperpSalesNewRoute: typeof AdminApperpSalesNewRoute
+  AdminApperpStockStockItemIdRoute: typeof AdminApperpStockStockItemIdRoute
+  AdminApperpStockMaterialsRoute: typeof AdminApperpStockMaterialsRoute
+  AdminApperpStockNewRoute: typeof AdminApperpStockNewRoute
+  AdminApperpStockProductsRoute: typeof AdminApperpStockProductsRoute
+  AdminApperpSuppliersSupplierIdRoute: typeof AdminApperpSuppliersSupplierIdRoute
+  AdminApperpVariantsVariantIdRoute: typeof AdminApperpVariantsVariantIdRoute
+  AdminApperpVariantsNewRoute: typeof AdminApperpVariantsNewRoute
+  AdminApppdvPosCashRoute: typeof AdminApppdvPosCashRoute
+  AdminApppdvPosSalesRoute: typeof AdminApppdvPosSalesRoute
+  AdminApppdvPosSellRoute: typeof AdminApppdvPosSellRoute
+  AdminApppdvPosSessionsRoute: typeof AdminApppdvPosSessionsRoute
+  AdminAppsharedMediaAssetIdRoute: typeof AdminAppsharedMediaAssetIdRoute
+  AdminAppsharedMediaOrdersRoute: typeof AdminAppsharedMediaOrdersRoute
+  AdminAppsharedMediaSharesRoute: typeof AdminAppsharedMediaSharesRoute
+  AdminAppcmsSiteIndexRoute: typeof AdminAppcmsSiteIndexRoute
+  AdminApperpCategoriesIndexRoute: typeof AdminApperpCategoriesIndexRoute
+  AdminApperpCollectionsIndexRoute: typeof AdminApperpCollectionsIndexRoute
+  AdminApperpCostsIndexRoute: typeof AdminApperpCostsIndexRoute
+  AdminApperpCustomersIndexRoute: typeof AdminApperpCustomersIndexRoute
+  AdminApperpExpensesIndexRoute: typeof AdminApperpExpensesIndexRoute
+  AdminApperpFairsIndexRoute: typeof AdminApperpFairsIndexRoute
+  AdminApperpMarketsIndexRoute: typeof AdminApperpMarketsIndexRoute
+  AdminApperpOrdersIndexRoute: typeof AdminApperpOrdersIndexRoute
+  AdminApperpPaymentsIndexRoute: typeof AdminApperpPaymentsIndexRoute
+  AdminApperpProductsIndexRoute: typeof AdminApperpProductsIndexRoute
+  AdminApperpPurchasesIndexRoute: typeof AdminApperpPurchasesIndexRoute
+  AdminApperpReportsIndexRoute: typeof AdminApperpReportsIndexRoute
+  AdminApperpSalesIndexRoute: typeof AdminApperpSalesIndexRoute
+  AdminApperpStockIndexRoute: typeof AdminApperpStockIndexRoute
+  AdminApperpSuppliersIndexRoute: typeof AdminApperpSuppliersIndexRoute
+  AdminApperpVariantsIndexRoute: typeof AdminApperpVariantsIndexRoute
+  AdminApppdvPosIndexRoute: typeof AdminApppdvPosIndexRoute
+  AdminAppsharedMediaIndexRoute: typeof AdminAppsharedMediaIndexRoute
+  AdminAppcmsSiteLayoutsLayoutIdRoute: typeof AdminAppcmsSiteLayoutsLayoutIdRoute
+  AdminAppcmsSiteMenusMenuIdRoute: typeof AdminAppcmsSiteMenusMenuIdRoute
+  AdminAppcmsSitePagesPageIdRoute: typeof AdminAppcmsSitePagesPageIdRoute
+  AdminAppcmsSitePreviewPageIdRoute: typeof AdminAppcmsSitePreviewPageIdRoute
+  AdminAppcmsSiteSupportNumberRoute: typeof AdminAppcmsSiteSupportNumberRoute
+  AdminAppsharedMediaVirtualFolderIdRoute: typeof AdminAppsharedMediaVirtualFolderIdRoute
+  AdminAppcmsSiteCatalogIndexRoute: typeof AdminAppcmsSiteCatalogIndexRoute
+  AdminAppcmsSiteLayoutsIndexRoute: typeof AdminAppcmsSiteLayoutsIndexRoute
+  AdminAppcmsSiteMenusIndexRoute: typeof AdminAppcmsSiteMenusIndexRoute
+  AdminAppcmsSitePagesIndexRoute: typeof AdminAppcmsSitePagesIndexRoute
+  AdminAppcmsSiteSupportIndexRoute: typeof AdminAppcmsSiteSupportIndexRoute
+  AdminAppsharedMediaVirtualIndexRoute: typeof AdminAppsharedMediaVirtualIndexRoute
+  AdminAppcmsSiteCatalogCollectionsCollectionIdRoute: typeof AdminAppcmsSiteCatalogCollectionsCollectionIdRoute
+  AdminAppcmsSiteCatalogProductsProductIdRoute: typeof AdminAppcmsSiteCatalogProductsProductIdRoute
 }
 
 const AdminAppRouteChildren: AdminAppRouteChildren = {
-  AdminAppCalendarRoute: AdminAppCalendarRoute,
-  AdminAppForbiddenRoute: AdminAppForbiddenRoute,
-  AdminAppNotificationsRoute: AdminAppNotificationsRoute,
-  AdminAppProfileRoute: AdminAppProfileRoute,
-  AdminAppRolesRoute: AdminAppRolesRoute,
-  AdminAppUsersRoute: AdminAppUsersRoute,
-  AdminAppIndexRoute: AdminAppIndexRoute,
-  AdminAppCategoriesCategoryIdRoute: AdminAppCategoriesCategoryIdRoute,
-  AdminAppCategoriesNewRoute: AdminAppCategoriesNewRoute,
-  AdminAppCollectionsCollectionIdRoute: AdminAppCollectionsCollectionIdRoute,
-  AdminAppCollectionsNewRoute: AdminAppCollectionsNewRoute,
-  AdminAppCostsOrderIdRoute: AdminAppCostsOrderIdRoute,
-  AdminAppCustomersCustomerIdRoute: AdminAppCustomersCustomerIdRoute,
-  AdminAppCustomersNewRoute: AdminAppCustomersNewRoute,
-  AdminAppExpensesExpenseIdRoute: AdminAppExpensesExpenseIdRoute,
-  AdminAppExpensesNewRoute: AdminAppExpensesNewRoute,
-  AdminAppFairsFairIdRoute: AdminAppFairsFairIdRoute,
-  AdminAppFairsNewRoute: AdminAppFairsNewRoute,
-  AdminAppMediaAssetIdRoute: AdminAppMediaAssetIdRoute,
-  AdminAppMediaOrdersRoute: AdminAppMediaOrdersRoute,
-  AdminAppMediaSharesRoute: AdminAppMediaSharesRoute,
-  AdminAppOrdersOrderIdRoute: AdminAppOrdersOrderIdRoute,
-  AdminAppOrdersNewRoute: AdminAppOrdersNewRoute,
-  AdminAppPosCashRoute: AdminAppPosCashRoute,
-  AdminAppPosSalesRoute: AdminAppPosSalesRoute,
-  AdminAppPosSellRoute: AdminAppPosSellRoute,
-  AdminAppPosSessionsRoute: AdminAppPosSessionsRoute,
-  AdminAppProductsProductIdRoute: AdminAppProductsProductIdRoute,
-  AdminAppProductsNewRoute: AdminAppProductsNewRoute,
-  AdminAppPurchasesPurchaseIdRoute: AdminAppPurchasesPurchaseIdRoute,
-  AdminAppPurchasesNeedsRoute: AdminAppPurchasesNeedsRoute,
-  AdminAppPurchasesNewRoute: AdminAppPurchasesNewRoute,
-  AdminAppSalesSaleIdRoute: AdminAppSalesSaleIdRoute,
-  AdminAppSalesNewRoute: AdminAppSalesNewRoute,
-  AdminAppSiteFairsRoute: AdminAppSiteFairsRoute,
-  AdminAppSiteMediaRoute: AdminAppSiteMediaRoute,
-  AdminAppSiteNavigationRoute: AdminAppSiteNavigationRoute,
-  AdminAppSitePublicationsRoute: AdminAppSitePublicationsRoute,
-  AdminAppSiteRedirectsRoute: AdminAppSiteRedirectsRoute,
-  AdminAppSiteRequestsRoute: AdminAppSiteRequestsRoute,
-  AdminAppSiteSeoRoute: AdminAppSiteSeoRoute,
-  AdminAppSiteSettingsRoute: AdminAppSiteSettingsRoute,
-  AdminAppSiteSitemapRoute: AdminAppSiteSitemapRoute,
-  AdminAppStockStockItemIdRoute: AdminAppStockStockItemIdRoute,
-  AdminAppStockMaterialsRoute: AdminAppStockMaterialsRoute,
-  AdminAppStockNewRoute: AdminAppStockNewRoute,
-  AdminAppStockProductsRoute: AdminAppStockProductsRoute,
-  AdminAppSuppliersSupplierIdRoute: AdminAppSuppliersSupplierIdRoute,
-  AdminAppVariantsVariantIdRoute: AdminAppVariantsVariantIdRoute,
-  AdminAppVariantsNewRoute: AdminAppVariantsNewRoute,
-  AdminAppCategoriesIndexRoute: AdminAppCategoriesIndexRoute,
-  AdminAppCollectionsIndexRoute: AdminAppCollectionsIndexRoute,
-  AdminAppCostsIndexRoute: AdminAppCostsIndexRoute,
-  AdminAppCustomersIndexRoute: AdminAppCustomersIndexRoute,
-  AdminAppExpensesIndexRoute: AdminAppExpensesIndexRoute,
-  AdminAppFairsIndexRoute: AdminAppFairsIndexRoute,
-  AdminAppMediaIndexRoute: AdminAppMediaIndexRoute,
-  AdminAppOrdersIndexRoute: AdminAppOrdersIndexRoute,
-  AdminAppPaymentsIndexRoute: AdminAppPaymentsIndexRoute,
-  AdminAppPosIndexRoute: AdminAppPosIndexRoute,
-  AdminAppProductsIndexRoute: AdminAppProductsIndexRoute,
-  AdminAppPurchasesIndexRoute: AdminAppPurchasesIndexRoute,
-  AdminAppReportsIndexRoute: AdminAppReportsIndexRoute,
-  AdminAppSalesIndexRoute: AdminAppSalesIndexRoute,
-  AdminAppSiteIndexRoute: AdminAppSiteIndexRoute,
-  AdminAppStockIndexRoute: AdminAppStockIndexRoute,
-  AdminAppSuppliersIndexRoute: AdminAppSuppliersIndexRoute,
-  AdminAppVariantsIndexRoute: AdminAppVariantsIndexRoute,
-  AdminAppMediaVirtualFolderIdRoute: AdminAppMediaVirtualFolderIdRoute,
-  AdminAppSitePagesPageKeyRoute: AdminAppSitePagesPageKeyRoute,
-  AdminAppSitePreviewPageKeyRoute: AdminAppSitePreviewPageKeyRoute,
-  AdminAppMediaVirtualIndexRoute: AdminAppMediaVirtualIndexRoute,
-  AdminAppSiteCatalogIndexRoute: AdminAppSiteCatalogIndexRoute,
-  AdminAppSitePagesIndexRoute: AdminAppSitePagesIndexRoute,
-  AdminAppSiteCatalogCollectionsCollectionIdRoute:
-    AdminAppSiteCatalogCollectionsCollectionIdRoute,
-  AdminAppSiteCatalogProductsProductIdRoute:
-    AdminAppSiteCatalogProductsProductIdRoute,
+  AdminApperpCalendarRoute: AdminApperpCalendarRoute,
+  AdminAppsharedDesignRoute: AdminAppsharedDesignRoute,
+  AdminAppsharedForbiddenRoute: AdminAppsharedForbiddenRoute,
+  AdminAppsharedNotificationsRoute: AdminAppsharedNotificationsRoute,
+  AdminAppsharedProfileRoute: AdminAppsharedProfileRoute,
+  AdminAppsharedRolesRoute: AdminAppsharedRolesRoute,
+  AdminAppsharedUsersRoute: AdminAppsharedUsersRoute,
+  AdminApperpIndexRoute: AdminApperpIndexRoute,
+  AdminAppcmsSiteFairsRoute: AdminAppcmsSiteFairsRoute,
+  AdminAppcmsSiteLibraryRoute: AdminAppcmsSiteLibraryRoute,
+  AdminAppcmsSiteMediaRoute: AdminAppcmsSiteMediaRoute,
+  AdminAppcmsSiteNewsletterRoute: AdminAppcmsSiteNewsletterRoute,
+  AdminAppcmsSitePublicationsRoute: AdminAppcmsSitePublicationsRoute,
+  AdminAppcmsSiteRedirectsRoute: AdminAppcmsSiteRedirectsRoute,
+  AdminAppcmsSiteRequestsRoute: AdminAppcmsSiteRequestsRoute,
+  AdminAppcmsSiteSeoRoute: AdminAppcmsSiteSeoRoute,
+  AdminAppcmsSiteSettingsRoute: AdminAppcmsSiteSettingsRoute,
+  AdminAppcmsSiteSitemapRoute: AdminAppcmsSiteSitemapRoute,
+  AdminApperpCategoriesCategoryIdRoute: AdminApperpCategoriesCategoryIdRoute,
+  AdminApperpCategoriesNewRoute: AdminApperpCategoriesNewRoute,
+  AdminApperpCollectionsCollectionIdRoute:
+    AdminApperpCollectionsCollectionIdRoute,
+  AdminApperpCollectionsNewRoute: AdminApperpCollectionsNewRoute,
+  AdminApperpCostsOrderIdRoute: AdminApperpCostsOrderIdRoute,
+  AdminApperpCustomersCustomerIdRoute: AdminApperpCustomersCustomerIdRoute,
+  AdminApperpCustomersNewRoute: AdminApperpCustomersNewRoute,
+  AdminApperpExpensesExpenseIdRoute: AdminApperpExpensesExpenseIdRoute,
+  AdminApperpExpensesNewRoute: AdminApperpExpensesNewRoute,
+  AdminApperpFairsFairIdRoute: AdminApperpFairsFairIdRoute,
+  AdminApperpFairsNewRoute: AdminApperpFairsNewRoute,
+  AdminApperpMarketsMarketIdRoute: AdminApperpMarketsMarketIdRoute,
+  AdminApperpOrdersOrderIdRoute: AdminApperpOrdersOrderIdRoute,
+  AdminApperpOrdersNewRoute: AdminApperpOrdersNewRoute,
+  AdminApperpProductsProductIdRoute: AdminApperpProductsProductIdRoute,
+  AdminApperpProductsNewRoute: AdminApperpProductsNewRoute,
+  AdminApperpPurchasesPurchaseIdRoute: AdminApperpPurchasesPurchaseIdRoute,
+  AdminApperpPurchasesNeedsRoute: AdminApperpPurchasesNeedsRoute,
+  AdminApperpPurchasesNewRoute: AdminApperpPurchasesNewRoute,
+  AdminApperpSalesSaleIdRoute: AdminApperpSalesSaleIdRoute,
+  AdminApperpSalesNewRoute: AdminApperpSalesNewRoute,
+  AdminApperpStockStockItemIdRoute: AdminApperpStockStockItemIdRoute,
+  AdminApperpStockMaterialsRoute: AdminApperpStockMaterialsRoute,
+  AdminApperpStockNewRoute: AdminApperpStockNewRoute,
+  AdminApperpStockProductsRoute: AdminApperpStockProductsRoute,
+  AdminApperpSuppliersSupplierIdRoute: AdminApperpSuppliersSupplierIdRoute,
+  AdminApperpVariantsVariantIdRoute: AdminApperpVariantsVariantIdRoute,
+  AdminApperpVariantsNewRoute: AdminApperpVariantsNewRoute,
+  AdminApppdvPosCashRoute: AdminApppdvPosCashRoute,
+  AdminApppdvPosSalesRoute: AdminApppdvPosSalesRoute,
+  AdminApppdvPosSellRoute: AdminApppdvPosSellRoute,
+  AdminApppdvPosSessionsRoute: AdminApppdvPosSessionsRoute,
+  AdminAppsharedMediaAssetIdRoute: AdminAppsharedMediaAssetIdRoute,
+  AdminAppsharedMediaOrdersRoute: AdminAppsharedMediaOrdersRoute,
+  AdminAppsharedMediaSharesRoute: AdminAppsharedMediaSharesRoute,
+  AdminAppcmsSiteIndexRoute: AdminAppcmsSiteIndexRoute,
+  AdminApperpCategoriesIndexRoute: AdminApperpCategoriesIndexRoute,
+  AdminApperpCollectionsIndexRoute: AdminApperpCollectionsIndexRoute,
+  AdminApperpCostsIndexRoute: AdminApperpCostsIndexRoute,
+  AdminApperpCustomersIndexRoute: AdminApperpCustomersIndexRoute,
+  AdminApperpExpensesIndexRoute: AdminApperpExpensesIndexRoute,
+  AdminApperpFairsIndexRoute: AdminApperpFairsIndexRoute,
+  AdminApperpMarketsIndexRoute: AdminApperpMarketsIndexRoute,
+  AdminApperpOrdersIndexRoute: AdminApperpOrdersIndexRoute,
+  AdminApperpPaymentsIndexRoute: AdminApperpPaymentsIndexRoute,
+  AdminApperpProductsIndexRoute: AdminApperpProductsIndexRoute,
+  AdminApperpPurchasesIndexRoute: AdminApperpPurchasesIndexRoute,
+  AdminApperpReportsIndexRoute: AdminApperpReportsIndexRoute,
+  AdminApperpSalesIndexRoute: AdminApperpSalesIndexRoute,
+  AdminApperpStockIndexRoute: AdminApperpStockIndexRoute,
+  AdminApperpSuppliersIndexRoute: AdminApperpSuppliersIndexRoute,
+  AdminApperpVariantsIndexRoute: AdminApperpVariantsIndexRoute,
+  AdminApppdvPosIndexRoute: AdminApppdvPosIndexRoute,
+  AdminAppsharedMediaIndexRoute: AdminAppsharedMediaIndexRoute,
+  AdminAppcmsSiteLayoutsLayoutIdRoute: AdminAppcmsSiteLayoutsLayoutIdRoute,
+  AdminAppcmsSiteMenusMenuIdRoute: AdminAppcmsSiteMenusMenuIdRoute,
+  AdminAppcmsSitePagesPageIdRoute: AdminAppcmsSitePagesPageIdRoute,
+  AdminAppcmsSitePreviewPageIdRoute: AdminAppcmsSitePreviewPageIdRoute,
+  AdminAppcmsSiteSupportNumberRoute: AdminAppcmsSiteSupportNumberRoute,
+  AdminAppsharedMediaVirtualFolderIdRoute:
+    AdminAppsharedMediaVirtualFolderIdRoute,
+  AdminAppcmsSiteCatalogIndexRoute: AdminAppcmsSiteCatalogIndexRoute,
+  AdminAppcmsSiteLayoutsIndexRoute: AdminAppcmsSiteLayoutsIndexRoute,
+  AdminAppcmsSiteMenusIndexRoute: AdminAppcmsSiteMenusIndexRoute,
+  AdminAppcmsSitePagesIndexRoute: AdminAppcmsSitePagesIndexRoute,
+  AdminAppcmsSiteSupportIndexRoute: AdminAppcmsSiteSupportIndexRoute,
+  AdminAppsharedMediaVirtualIndexRoute: AdminAppsharedMediaVirtualIndexRoute,
+  AdminAppcmsSiteCatalogCollectionsCollectionIdRoute:
+    AdminAppcmsSiteCatalogCollectionsCollectionIdRoute,
+  AdminAppcmsSiteCatalogProductsProductIdRoute:
+    AdminAppcmsSiteCatalogProductsProductIdRoute,
 }
 
 const AdminAppRouteWithChildren = AdminAppRoute._addFileChildren(
@@ -1920,19 +3001,27 @@ const AdminAppRouteWithChildren = AdminAppRoute._addFileChildren(
 )
 
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  CatalogRoute: CatalogRoute,
+  siteStoreRouteRoute: siteStoreRouteRouteWithChildren,
+  siteSplatRoute: siteSplatRoute,
+  siteRobotsDottxtRoute: siteRobotsDottxtRoute,
+  siteSitemapDotxmlRoute: siteSitemapDotxmlRoute,
   AdminAppRoute: AdminAppRouteWithChildren,
-  AdminAccessDeniedRoute: AdminAccessDeniedRoute,
-  AdminCallbackRoute: AdminCallbackRoute,
-  AdminConfirmEmailRoute: AdminConfirmEmailRoute,
-  AdminLoginRoute: AdminLoginRoute,
-  AdminPendingRoute: AdminPendingRoute,
-  AdminRecoverPasswordRoute: AdminRecoverPasswordRoute,
-  AdminRegisterRoute: AdminRegisterRoute,
-  AdminResetPasswordRoute: AdminResetPasswordRoute,
-  OTokenRoute: OTokenRoute,
-  STokenRoute: STokenRoute,
+  siteIndexRoute: siteIndexRoute,
+  erpOTokenRoute: erpOTokenRoute,
+  sharedSTokenRoute: sharedSTokenRoute,
+  AdminsharedAccessDeniedRoute: AdminsharedAccessDeniedRoute,
+  AdminsharedCallbackRoute: AdminsharedCallbackRoute,
+  AdminsharedConfirmEmailRoute: AdminsharedConfirmEmailRoute,
+  AdminsharedLoginRoute: AdminsharedLoginRoute,
+  AdminsharedPendingRoute: AdminsharedPendingRoute,
+  AdminsharedRecoverPasswordRoute: AdminsharedRecoverPasswordRoute,
+  AdminsharedRegisterRoute: AdminsharedRegisterRoute,
+  AdminsharedResetPasswordRoute: AdminsharedResetPasswordRoute,
+  ApiEmailWebhookRoute: ApiEmailWebhookRoute,
+  ApiJobsTickRoute: ApiJobsTickRoute,
+  ApiWebhooksGelatoRoute: ApiWebhooksGelatoRoute,
+  ApiWebhooksStripeRoute: ApiWebhooksStripeRoute,
+  siteAccountGoogleCallbackRoute: siteAccountGoogleCallbackRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,4 +1,4 @@
--- Site (CMS), phase 6: extensions. See docs/cms-site.md, section 16. Still without touching the public site: everything
+-- Site (CMS), phase 6: extensions. See docs/espacos/cms-site.md, section 16. Still without touching the public site: everything
 -- here is backoffice and published content, ready for the integration step.
 --
 --   * New pages made of generic blocks (text, image and text, gallery, invitation, questions, upcoming fairs), each with

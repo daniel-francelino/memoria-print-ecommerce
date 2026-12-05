@@ -1,6 +1,27 @@
 import { createStart, createCsrfMiddleware, createMiddleware } from "@tanstack/react-start";
+import { renderErrorPage } from "./lib/shared/error-page";
+import {
+  MAINTENANCE_ENV,
+  MAINTENANCE_RETRY_AFTER_SECONDS,
+  renderMaintenancePage,
+  servesMaintenance,
+} from "./lib/shared/maintenance";
+import { logError } from "@/lib/shared/logger";
+import { isOversizedFormRequest } from "@/lib/site/support/support-body-limit";
 
-import { renderErrorPage } from "./lib/error-page";
+const maintenanceMiddleware = createMiddleware().server(async ({ next, request, handlerType }) => {
+  const pathname = new URL(request.url).pathname;
+  if (!servesMaintenance(process.env[MAINTENANCE_ENV], pathname, handlerType)) return next();
+  return new Response(renderMaintenancePage(request.headers.get("accept-language")), {
+    status: 503,
+    headers: {
+      "content-type": "text/html; charset=utf-8",
+      "cache-control": "no-store",
+      "retry-after": String(MAINTENANCE_RETRY_AFTER_SECONDS),
+      "x-robots-tag": "noindex, nofollow",
+    },
+  });
+});
 
 const errorMiddleware = createMiddleware().server(async ({ next }) => {
   try {
@@ -9,7 +30,7 @@ const errorMiddleware = createMiddleware().server(async ({ next }) => {
     if (error != null && typeof error === "object" && "statusCode" in error) {
       throw error;
     }
-    console.error(error);
+    logError(error);
     return new Response(renderErrorPage(), {
       status: 500,
       headers: { "content-type": "text/html; charset=utf-8" },
@@ -17,13 +38,25 @@ const errorMiddleware = createMiddleware().server(async ({ next }) => {
   }
 });
 
-// Start installs this automatically when src/start.ts is absent; defining the
-// file opts out, so re-add it explicitly to keep server functions protected
-// from cross-site requests.
+const TOO_LARGE_STATUS = 413;
+
+const formSizeMiddleware = createMiddleware().server(async ({ next, request, handlerType }) => {
+  if (
+    handlerType === "serverFn" &&
+    isOversizedFormRequest(
+      request.headers.get("content-type"),
+      request.headers.get("content-length"),
+    )
+  ) {
+    return new Response(null, { status: TOO_LARGE_STATUS });
+  }
+  return next();
+});
+
 const csrfMiddleware = createCsrfMiddleware({
   filter: (ctx) => ctx.handlerType === "serverFn",
 });
 
 export const startInstance = createStart(() => ({
-  requestMiddleware: [errorMiddleware, csrfMiddleware],
+  requestMiddleware: [maintenanceMiddleware, errorMiddleware, formSizeMiddleware, csrfMiddleware],
 }));

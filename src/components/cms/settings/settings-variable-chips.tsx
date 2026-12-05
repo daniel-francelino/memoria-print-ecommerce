@@ -1,0 +1,34 @@
+import { Button } from "@/components/shared/ui/button";
+import type { Language } from "@/lib/shared/content/types";
+import { useLanguageScope } from "@/hooks/cms/editor/use-language-scope";
+
+export function VariableChips({
+  variables,
+  onInsert,
+  disabled,
+}: {
+  variables: string[];
+  onInsert: (language: Language, variable: string) => void;
+  disabled: boolean;
+}) {
+  const scope = useLanguageScope();
+  if (!scope) return null;
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="text-xs text-muted-foreground">Inserir:</span>
+      {variables.map((variable) => (
+        <Button
+          key={variable}
+          type="button"
+          size="sm"
+          variant="outline"
+          className="min-h-9"
+          disabled={disabled}
+          onClick={() => onInsert(scope.language, `{{${variable}}}`)}
+        >
+          {`{{${variable}}}`}
+        </Button>
+      ))}
+    </div>
+  );
+}

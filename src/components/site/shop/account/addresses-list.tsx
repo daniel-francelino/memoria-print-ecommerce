@@ -1,0 +1,254 @@
+import { Link } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRef, useState } from "react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/shared/ui/alert-dialog";
+import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
+import { AddressForm } from "@/components/site/shop/account/address-form";
+import { useAccountRun } from "@/components/site/shop/account/use-account-run";
+import { useSessionExpiry } from "@/components/site/shop/account/use-session-expiry";
+import { ShopError, ShopLoading } from "@/components/site/shop/shop-states";
+import { shopLinkClass, shopSecondaryButtonClass } from "@/components/site/shop/shop-styles";
+import { useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { QueryKey } from "@/lib/shared/query-keys";
+import { siteButtonClass } from "@/lib/site/button-class";
+import {
+  createAccountAddress,
+  deleteAccountAddress,
+  listAccountAddresses,
+  updateAccountAddress,
+} from "@/lib/site/shop/account/account-addresses.functions";
+import {
+  ACCOUNT_ADDRESSES_MAX,
+  AccountAddressFailureKind,
+  type AccountAddress,
+  type AccountAddressInput,
+} from "@/lib/site/shop/account/account-addresses-types";
+
+const LOAD_FAILED = "account_addresses_load_failed";
+
+const Editing = { None: "none", New: "new" } as const;
+type EditingState = typeof Editing.None | typeof Editing.New | AccountAddress;
+
+const lineOf = (address: AccountAddress): string =>
+  [
+    address.line1,
+    address.line2,
+    `${address.postalCode} ${address.city}`,
+    address.region,
+    address.country,
+  ]
+    .filter((part) => part)
+    .join(", ");
+
+export function AddressesList() {
+  const texts = useShopTexts().addresses;
+  const queryClient = useQueryClient();
+  const statusRef = useRef<HTMLDivElement>(null);
+  const { busy, error, setError, run } = useAccountRun(statusRef);
+  const [editing, setEditing] = useState<EditingState>(Editing.None);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<AccountAddress | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const query = useQuery({
+    queryKey: [QueryKey.AccountAddresses],
+    queryFn: async () => {
+      const result = await listAccountAddresses();
+      if (!result.ok) throw new Error(LOAD_FAILED);
+      return result.items;
+    },
+    retry: false,
+    gcTime: 0,
+    refetchOnWindowFocus: false,
+  });
+  useSessionExpiry(query.isError);
+
+  const refresh = () => queryClient.invalidateQueries({ queryKey: [QueryKey.AccountAddresses] });
+
+  const closeForm = () => {
+    setEditing(Editing.None);
+    setFormError(null);
+  };
+
+  const save = (input: AccountAddressInput) =>
+    run(async () => {
+      setNotice(null);
+      setFormError(null);
+      const result =
+        typeof editing === "object"
+          ? await updateAccountAddress({
+              data: { id: editing.id, version: editing.version, address: input },
+            })
+          : await createAccountAddress({ data: input });
+      if (result.ok) {
+        closeForm();
+        setNotice(texts.saved);
+        await refresh();
+        return null;
+      }
+      if (result.kind === AccountAddressFailureKind.Conflict) {
+        closeForm();
+        await refresh();
+        return texts.conflict;
+      }
+      if (result.kind === AccountAddressFailureKind.Gone) {
+        closeForm();
+        await refresh();
+        return texts.gone;
+      }
+      if (result.kind === AccountAddressFailureKind.Limit) {
+        closeForm();
+        await refresh();
+        return texts.limit;
+      }
+      setFormError(texts.saveFailed);
+      return null;
+    });
+
+  const remove = (target: AccountAddress) =>
+    run(async () => {
+      setNotice(null);
+      const result = await deleteAccountAddress({ data: { id: target.id } });
+      if (!result.ok) return texts.deleteFailed;
+      setNotice(texts.deleted);
+      await refresh();
+      return null;
+    });
+
+  const startEdit = (state: EditingState) => {
+    setNotice(null);
+    setError(null);
+    setFormError(null);
+    setEditing(state);
+  };
+
+  const status = (
+    <AccountMessage
+      focusRef={statusRef}
+      message={error ?? notice}
+      kind={error ? AccountMessageKind.Error : AccountMessageKind.Info}
+    />
+  );
+
+  if (query.isPending) return <ShopLoading />;
+  if (query.isError || !query.data) {
+    return <ShopError message={texts.loadError} onRetry={() => void query.refetch()} />;
+  }
+  const items = query.data;
+  const full = items.length >= ACCOUNT_ADDRESSES_MAX;
+  const formOpen = editing !== Editing.None;
+
+  return (
+    <div className="flex flex-col gap-6">
+      {status}
+      {items.length === 0 && !formOpen ? (
+        <div className="flex flex-col items-start gap-1">
+          <h2 className="font-display text-xl text-tinta">{texts.empty}</h2>
+          <p className="text-sm text-tinta-suave">{texts.emptyHint}</p>
+        </div>
+      ) : null}
+      {items.length > 0 ? (
+        <>
+          <p className="text-sm text-tinta-suave">
+            {texts.count(items.length, ACCOUNT_ADDRESSES_MAX)}
+          </p>
+          <ul aria-label={texts.listLabel} className="flex flex-col">
+            {items.map((item) => {
+              const title = item.label ?? item.name;
+              return (
+                <li
+                  key={item.id}
+                  className="flex flex-col gap-3 border-b border-borda py-4 sm:flex-row sm:items-start sm:justify-between"
+                >
+                  <div className="flex flex-col gap-1">
+                    <p className="font-display text-lg text-tinta">{title}</p>
+                    {item.label ? <p className="text-tinta">{item.name}</p> : null}
+                    <p className="text-sm text-tinta-suave">{lineOf(item)}</p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      disabled={busy}
+                      aria-label={texts.editFor(title)}
+                      onClick={() => startEdit(item)}
+                      className={shopSecondaryButtonClass}
+                    >
+                      {texts.edit}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      aria-label={texts.removeFor(title)}
+                      onClick={() => setDeleting(item)}
+                      className={shopSecondaryButtonClass}
+                    >
+                      {texts.remove}
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      ) : null}
+      {formOpen ? (
+        <AddressForm
+          key={typeof editing === "object" ? editing.id : Editing.New}
+          address={typeof editing === "object" ? editing : null}
+          busy={busy}
+          error={formError}
+          onSubmit={(input) => void save(input)}
+          onCancel={closeForm}
+        />
+      ) : (
+        <div className="flex flex-col items-start gap-2">
+          <button
+            type="button"
+            disabled={busy || full}
+            onClick={() => startEdit(Editing.New)}
+            className={siteButtonClass("md")}
+          >
+            {texts.add}
+          </button>
+          {full ? <p className="text-sm text-tinta-suave">{texts.limit}</p> : null}
+        </div>
+      )}
+      <p className="text-sm text-tinta-suave">{texts.privacy}</p>
+      <Link to="/account/settings" className={shopLinkClass}>
+        {texts.back}
+      </Link>
+      <AlertDialog
+        open={deleting !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeleting(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{texts.deleteTitle}</AlertDialogTitle>
+            <AlertDialogDescription>{texts.deleteBody}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{texts.cancel}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (deleting) void remove(deleting);
+              }}
+            >
+              {texts.deleteConfirm}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}

@@ -1,0 +1,63 @@
+-- L34 review: shop_settings_set also accepts the tracking settings (create or replace of the L28 body; all prior behavior kept). Nothing here is executed against a database yet.
+
+create or replace function public.shop_settings_set(p_patch jsonb, p_version int) returns void
+language plpgsql security definer set search_path = public as $$
+declare
+  s public.shop_settings;
+  allowed text[] := array[
+    'store_paused', 'max_quantity_per_item', 'max_cart_lines', 'cart_ttl_days', 'checkout_ttl_minutes',
+    'weekly_order_cap_default', 'weekly_order_cap_active', 'checkout_retention_days', 'checkout_retention_active',
+    'pii_retention_days', 'pod_auto_send',
+    'tracking_code_ttl_minutes', 'tracking_max_attempts', 'tracking_max_failures_per_day'
+  ];
+begin
+  if not public.has_action('shop.manage') then
+    raise exception 'forbidden';
+  end if;
+  if p_patch is null or jsonb_typeof(p_patch) <> 'object' or p_patch = '{}'::jsonb then
+    raise exception 'setting_invalid';
+  end if;
+  if exists (select 1 from jsonb_object_keys(p_patch) k where k <> all (allowed)) then
+    raise exception 'setting_invalid';
+  end if;
+
+  select * into s from public.shop_settings for update;
+  if p_version is not null and s.version <> p_version then
+    raise exception 'version_conflict';
+  end if;
+
+  begin
+    update public.shop_settings set
+      store_paused = case when p_patch ? 'store_paused' then (p_patch->>'store_paused')::boolean else store_paused end,
+      max_quantity_per_item = case when p_patch ? 'max_quantity_per_item'
+                                   then (p_patch->>'max_quantity_per_item')::int else max_quantity_per_item end,
+      max_cart_lines = case when p_patch ? 'max_cart_lines' then (p_patch->>'max_cart_lines')::int else max_cart_lines end,
+      cart_ttl_days = case when p_patch ? 'cart_ttl_days' then (p_patch->>'cart_ttl_days')::int else cart_ttl_days end,
+      checkout_ttl_minutes = case when p_patch ? 'checkout_ttl_minutes'
+                                  then (p_patch->>'checkout_ttl_minutes')::int else checkout_ttl_minutes end,
+      weekly_order_cap_default = case when p_patch ? 'weekly_order_cap_default'
+                                      then (p_patch->>'weekly_order_cap_default')::int else weekly_order_cap_default end,
+      weekly_order_cap_active = case when p_patch ? 'weekly_order_cap_active'
+                                     then (p_patch->>'weekly_order_cap_active')::boolean else weekly_order_cap_active end,
+      checkout_retention_days = case when p_patch ? 'checkout_retention_days'
+                                     then (p_patch->>'checkout_retention_days')::int else checkout_retention_days end,
+      checkout_retention_active = case when p_patch ? 'checkout_retention_active'
+                                       then (p_patch->>'checkout_retention_active')::boolean else checkout_retention_active end,
+      pii_retention_days = case when p_patch ? 'pii_retention_days'
+                                then (p_patch->>'pii_retention_days')::int else pii_retention_days end,
+      pod_auto_send = case when p_patch ? 'pod_auto_send' then (p_patch->>'pod_auto_send')::boolean else pod_auto_send end,
+      tracking_code_ttl_minutes = case when p_patch ? 'tracking_code_ttl_minutes'
+                                       then (p_patch->>'tracking_code_ttl_minutes')::int else tracking_code_ttl_minutes end,
+      tracking_max_attempts = case when p_patch ? 'tracking_max_attempts'
+                                       then (p_patch->>'tracking_max_attempts')::int else tracking_max_attempts end,
+      tracking_max_failures_per_day = case when p_patch ? 'tracking_max_failures_per_day'
+                                       then (p_patch->>'tracking_max_failures_per_day')::int else tracking_max_failures_per_day end,
+      version = version + 1,
+      updated_at = now(),
+      updated_by = auth.uid();
+  exception
+    when check_violation or not_null_violation or invalid_text_representation or numeric_value_out_of_range
+      or invalid_parameter_value or datatype_mismatch then
+      raise exception 'setting_invalid';
+  end;
+end $$;

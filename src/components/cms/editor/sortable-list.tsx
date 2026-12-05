@@ -1,0 +1,177 @@
+import {
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+  type Modifier,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import { ArrowDown, ArrowUp, GripVertical, Trash2 } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { createContext, useContext, type ReactNode } from "react";
+import { IconButton } from "@/components/shared/admin/icon-button";
+import { cn } from "@/lib/shared/utils";
+import type { SortableOrder } from "@/hooks/cms/editor/use-sortable-order";
+
+const lockToVerticalAxis: Modifier = ({ transform }) => ({ ...transform, x: 0 });
+
+const Motion = createContext<{ slide: boolean; animate: boolean }>({ slide: false, animate: true });
+
+export function SortableList({
+  order,
+  as: Tag = "div",
+  className,
+  children,
+}: {
+  order: SortableOrder;
+  as?: "div" | "ul" | "ol";
+  className?: string;
+  children: ReactNode;
+}) {
+  const reduceMotion = useReducedMotion();
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+  const onDragEnd = ({ active, over }: DragEndEvent) => {
+    if (!over || active.id === over.id) return;
+    order.move(order.ids.indexOf(String(active.id)), order.ids.indexOf(String(over.id)));
+  };
+
+  return (
+    <DndContext
+      sensors={sensors}
+      collisionDetection={closestCenter}
+      modifiers={[lockToVerticalAxis]}
+      onDragEnd={onDragEnd}
+    >
+      <SortableContext items={order.ids} strategy={verticalListSortingStrategy}>
+        <Motion.Provider value={{ slide: order.slide && !reduceMotion, animate: !reduceMotion }}>
+          <Tag className={cn("space-y-2", className)}>
+            <AnimatePresence initial={false}>{children}</AnimatePresence>
+          </Tag>
+        </Motion.Provider>
+      </SortableContext>
+    </DndContext>
+  );
+}
+
+export function SortableRow({
+  id,
+  label,
+  disabled = false,
+  sortable = true,
+  as = "div",
+  className,
+  children,
+}: {
+  id: string;
+  label: string;
+  disabled?: boolean;
+  sortable?: boolean;
+  as?: "div" | "li";
+  className?: string;
+  children: (handle: ReactNode) => ReactNode;
+}) {
+  const { slide, animate } = useContext(Motion);
+  const canDrag = !disabled && sortable;
+  const {
+    setNodeRef,
+    setActivatorNodeRef,
+    attributes,
+    listeners,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id, disabled: !canDrag });
+  const Shell = as === "li" ? motion.li : motion.div;
+
+  const handle = (
+    <button
+      type="button"
+      ref={setActivatorNodeRef}
+      {...attributes}
+      {...listeners}
+      disabled={!canDrag}
+      aria-label={`Arrastar ${label} para reordenar`}
+      className={cn(
+        "touch-none rounded p-1 text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring",
+        canDrag ? "cursor-grab active:cursor-grabbing" : "opacity-40",
+      )}
+    >
+      <GripVertical className="size-4" aria-hidden />
+    </button>
+  );
+
+  return (
+    <Shell
+      layout={slide ? "position" : false}
+      initial={animate ? { opacity: 0, scale: 0.97 } : false}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={animate ? { opacity: 0, scale: 0.97 } : { opacity: 0 }}
+      transition={{ duration: 0.2, layout: { type: "spring", stiffness: 500, damping: 40 } }}
+      className={cn("relative", isDragging && "z-10")}
+    >
+      <div
+        ref={setNodeRef}
+        style={{ transform: CSS.Transform.toString(transform), transition }}
+        className={cn(className, isDragging && "shadow-lg ring-2 ring-argila")}
+      >
+        {children(handle)}
+      </div>
+    </Shell>
+  );
+}
+
+export function RowActions({
+  label,
+  index,
+  count,
+  onStep,
+  onRemove,
+  disabled = false,
+  removeDisabled = false,
+}: {
+  label: string;
+  index: number;
+  count: number;
+  onStep: (direction: -1 | 1) => void;
+  onRemove?: (() => void) | undefined;
+  disabled?: boolean;
+  removeDisabled?: boolean;
+}) {
+  return (
+    <div className="flex items-center">
+      <IconButton
+        label={`Subir ${label}`}
+        icon={ArrowUp}
+        disabled={disabled || index === 0}
+        onClick={() => onStep(-1)}
+      />
+      <IconButton
+        label={`Descer ${label}`}
+        icon={ArrowDown}
+        disabled={disabled || index === count - 1}
+        onClick={() => onStep(1)}
+      />
+      {onRemove ? (
+        <IconButton
+          label={`Remover ${label}`}
+          icon={Trash2}
+          destructive
+          disabled={disabled || removeDisabled}
+          onClick={onRemove}
+        />
+      ) : null}
+    </div>
+  );
+}

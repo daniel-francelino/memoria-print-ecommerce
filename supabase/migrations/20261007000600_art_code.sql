@@ -1,5 +1,5 @@
 -- Art code: a short code generated for each product (each "arte"), used to build SKUs of the form
--- MP-{ARTE}-{TAMANHO}-{PAPEL}-{GRAMATURA}. See docs/variacoes.md.
+-- MP-{ARTE}-{TAMANHO}-{PAPEL}-{GRAMATURA}. See docs/modulos/variacoes.md.
 --
 -- The code is three letters taken from the name followed by a sequence number (NOT001, PRT014…): readable at a
 -- glance and unique by construction, even for two products with similar names. It is created with the product

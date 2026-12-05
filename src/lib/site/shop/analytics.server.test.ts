@@ -1,0 +1,91 @@
+import { describe, expect, it, vi } from "vitest";
+import { ANALYTICS_BUDGET_MS } from "@/lib/shared/jobs/analytics-count";
+import { countAddToBag } from "@/lib/site/shop/analytics.server";
+import type { CartResult } from "@/lib/site/shop/cart-core.server";
+
+const MARKET = "11111111-1111-4111-8111-111111111111";
+const VARIANT = "22222222-2222-4222-8222-222222222222";
+const PRODUCT = "33333333-3333-4333-8333-333333333333";
+
+const cartWith = (variantId: string): CartResult => ({
+  ok: true,
+  cart: {
+    marketId: MARKET,
+    countryCode: "PT",
+    currency: "EUR",
+    revision: 1,
+    expiresAt: "2027-02-10T12:00:00Z",
+    items: [
+      {
+        variantId,
+        productId: PRODUCT,
+        productName: "Print",
+        sku: "SKU",
+        quantity: 1,
+        available: true,
+        unitPriceCents: 1000,
+        lineCents: 1000,
+        leadTimeDays: null,
+        options: [],
+        image: null,
+      },
+    ],
+  },
+});
+
+describe("countAddToBag", () => {
+  it("has a 300 ms budget", () => {
+    expect(ANALYTICS_BUDGET_MS).toBe(300);
+  });
+
+  it("counts the server product id of the added variant", async () => {
+    const rpc = vi.fn(async () => undefined);
+    await countAddToBag(MARKET, VARIANT, cartWith(VARIANT), rpc);
+    expect(rpc).toHaveBeenCalledWith("shop_analytics_count", {
+      p_event: "add_to_bag",
+      p_market: MARKET,
+      p_product: PRODUCT,
+      p_language: null,
+    });
+  });
+
+  it("does not count a failed result, an empty cart or a variant missing from the cart", async () => {
+    const rpc = vi.fn(async () => undefined);
+    await countAddToBag(MARKET, VARIANT, { ok: false, code: "unavailable", message: "x" }, rpc);
+    await countAddToBag(MARKET, VARIANT, { ok: true, cart: null }, rpc);
+    await countAddToBag(MARKET, VARIANT, cartWith("44444444-4444-4444-8444-444444444444"), rpc);
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it("never throws when the rpc rejects", async () => {
+    const rpc = vi.fn(async () => {
+      throw new Error("boom");
+    });
+    await expect(countAddToBag(MARKET, VARIANT, cartWith(VARIANT), rpc)).resolves.toBeUndefined();
+  });
+
+  it("stops waiting after the budget and survives a late rejection", async () => {
+    vi.useFakeTimers();
+    const unhandled = vi.fn();
+    process.on("unhandledRejection", unhandled);
+    const rpc = vi.fn(
+      () =>
+        new Promise<never>((_, reject) => {
+          setTimeout(() => reject(new Error("late")), ANALYTICS_BUDGET_MS * 3);
+        }),
+    );
+    let settled = false;
+    const pending = countAddToBag(MARKET, VARIANT, cartWith(VARIANT), rpc).then(() => {
+      settled = true;
+    });
+    await vi.advanceTimersByTimeAsync(ANALYTICS_BUDGET_MS - 1);
+    expect(settled).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    await pending;
+    expect(settled).toBe(true);
+    await vi.advanceTimersByTimeAsync(ANALYTICS_BUDGET_MS * 3);
+    vi.useRealTimers();
+    process.off("unhandledRejection", unhandled);
+    expect(unhandled).not.toHaveBeenCalled();
+  });
+});

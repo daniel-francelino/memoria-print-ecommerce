@@ -1,0 +1,108 @@
+import type { PublishedSite } from "@/lib/shared/content/types";
+import type { Cart } from "@/lib/site/shop/cart-types";
+import type {
+  CatalogItem,
+  CatalogPage,
+  ListingRequest,
+  ShopImage,
+  ShopListing,
+  ShopProduct,
+} from "@/lib/site/shop/catalog-types";
+
+type PublishedProduct = PublishedSite["showcase"]["products"][number];
+
+const publishedProductsById = (site: PublishedSite): Map<string, PublishedProduct> =>
+  new Map(site.showcase.products.map((product) => [product.id, product]));
+
+export const imageOf = (site: PublishedSite, product: PublishedProduct): ShopImage | null => {
+  if (!product.image) return null;
+  const media = site.media[product.image.versionId];
+  if (!media) return null;
+  return {
+    url: media.large,
+    thumbUrl: media.small,
+    width: media.width,
+    height: media.height,
+    alt: product.alt,
+  };
+};
+
+export const withCatalogImages = (page: CatalogPage, site: PublishedSite | null): CatalogPage => {
+  if (!site) return page;
+  const products = publishedProductsById(site);
+  const items: CatalogItem[] = page.items.map((item) => {
+    const product = products.get(item.id);
+    return { ...item, image: product ? imageOf(site, product) : null };
+  });
+  return { ...page, items };
+};
+
+export const withProductImages = (detail: ShopProduct, site: PublishedSite | null): ShopProduct => {
+  if (!site || !detail.product) return detail;
+  const published = publishedProductsById(site).get(detail.product.id);
+  const image = published ? imageOf(site, published) : null;
+  return { ...detail, product: { ...detail.product, images: image ? [image] : [] } };
+};
+
+const byEditorialOrder = (left: PublishedProduct, right: PublishedProduct) =>
+  left.sortOrder - right.sortOrder || left.artCode.localeCompare(right.artCode);
+
+export const buildListing = (
+  site: PublishedSite,
+  request: ListingRequest,
+  catalog: { currency: string; items: CatalogItem[] } | null,
+): ShopListing => {
+  const offered = new Map((catalog?.items ?? []).map((item) => [item.id, item]));
+  const wanted = request.productIds ? new Set(request.productIds) : null;
+  const items = site.showcase.products
+    .filter(
+      (product) =>
+        (!request.collectionId || product.collectionId === request.collectionId) &&
+        (!request.featuredOnly || product.featured) &&
+        (!wanted || wanted.has(product.id)),
+    )
+    .sort(byEditorialOrder)
+    .map((product) => {
+      const offer = offered.get(product.id);
+      return {
+        productId: product.id,
+        collectionId: product.collectionId,
+        title: product.title,
+        text: product.text,
+        featured: product.featured,
+        sortOrder: product.sortOrder,
+        showcasePriceCents: product.price?.fromCents ?? null,
+        image: imageOf(site, product),
+        buyable: offer
+          ? { fromPriceCents: offer.fromPriceCents, variantCount: offer.variantCount }
+          : null,
+      };
+    });
+  const collections = [...site.showcase.collections]
+    .sort((left, right) => left.sortOrder - right.sortOrder || left.name.localeCompare(right.name))
+    .map((collection) => {
+      const media = collection.cover ? site.media[collection.cover.versionId] : undefined;
+      return {
+        id: collection.id,
+        slug: collection.slug,
+        name: collection.name,
+        description: collection.description,
+        featured: collection.featured,
+        sortOrder: collection.sortOrder,
+        cover: media ? { url: media.large, width: media.width, height: media.height } : null,
+      };
+    });
+  return { currency: catalog?.currency ?? null, collections, items };
+};
+
+export const withCartImages = (cart: Cart, site: PublishedSite | null): Cart => {
+  if (!site) return cart;
+  const products = publishedProductsById(site);
+  return {
+    ...cart,
+    items: cart.items.map((item) => {
+      const product = products.get(item.productId);
+      return { ...item, image: product ? imageOf(site, product) : null };
+    }),
+  };
+};

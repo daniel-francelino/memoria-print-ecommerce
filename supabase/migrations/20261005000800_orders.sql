@@ -1,4 +1,4 @@
--- Orders / service orders (docs/encomendas.md), first slice: draft -> agreement -> confirmation
+-- Orders / service orders (docs/modulos/encomendas.md), first slice: draft -> agreement -> confirmation
 -- (stock reserved) -> execution by line -> preparation -> pickup/shipping -> completion or
 -- cancellation, with the status history and delivery reminders.
 --

@@ -1,0 +1,198 @@
+import { useNavigate } from "@tanstack/react-router";
+import { FilePlus, FilePlus2, X } from "lucide-react";
+import { useState } from "react";
+import { SelectField, TextField } from "@/components/shared/admin/form-fields";
+import { FieldGroup } from "@/components/shared/admin/field-group";
+import { Button } from "@/components/shared/ui/button";
+import { useServerAction } from "@/hooks/shared/use-server-action";
+import { addSiteBlock, createSitePage } from "@/lib/cms/pages/pages.functions";
+import { pageTree } from "@/lib/shared/content/paths";
+import { createPageSchema } from "@/lib/shared/content/schemas";
+import { emptyTranslatable, type Language, type SitePage } from "@/lib/shared/content/types";
+import { LANGUAGE_LABELS } from "@/lib/shared/language";
+import { TranslatableField } from "@/components/cms/editor/translatable-field";
+import { translatableErrors } from "@/hooks/cms/settings/use-setting-form";
+import { FormDialog } from "@/components/shared/admin/form-dialog";
+import { slugFrom } from "@/lib/shared/content/slug";
+
+const TEMPLATES = [
+  { value: "blank", label: "Em branco", blocks: [] as string[] },
+  { value: "text", label: "Página de texto", blocks: ["richText"] },
+  { value: "contact", label: "Contacto", blocks: ["richText", "contactBlock"] },
+  { value: "faq", label: "Perguntas frequentes", blocks: ["faq", "contactBlock"] },
+  {
+    value: "custom-request",
+    label: "Pedido personalizado",
+    blocks: ["richText", "customRequestForm"],
+  },
+] as const;
+
+export function CreatePageButton({
+  pages,
+  activeLanguages,
+  parentId = null,
+}: {
+  pages: SitePage[];
+  activeLanguages: Language[];
+  parentId?: string | null;
+}) {
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+  const [title, setTitle] = useState(emptyTranslatable());
+  const [slug, setSlug] = useState(emptyTranslatable());
+  const [slugTouched, setSlugTouched] = useState(false);
+  const [parent, setParent] = useState<string | null>(parentId);
+  const [template, setTemplate] = useState<string>("blank");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const { busy, run } = useServerAction();
+
+  const reset = () => {
+    setTitle(emptyTranslatable());
+    setSlug(emptyTranslatable());
+    setSlugTouched(false);
+    setParent(parentId);
+    setTemplate("blank");
+    setErrors({});
+  };
+
+  const parents = pageTree(pages).filter((page) => page.depth < 2);
+
+  async function create() {
+    const parsed = createPageSchema.safeParse({ parentId: parent, slug, title });
+    if (!parsed.success) {
+      const next: Record<string, string> = {};
+      for (const issue of parsed.error.issues) next[issue.path.join(".")] ??= issue.message;
+      setErrors(next);
+      return;
+    }
+    setErrors({});
+    let created = "";
+    await run(
+      async () => {
+        const result = await createSitePage({ data: parsed.data });
+        if (!result.ok) return result;
+        created = result.id;
+        const blocks = TEMPLATES.find((item) => item.value === template)?.blocks ?? [];
+        for (const component of blocks) {
+          const added = await addSiteBlock({ data: { pageId: created, component } });
+          if (!added.ok) return added;
+        }
+        return result;
+      },
+      {
+        success: "Página criada. Preencha os blocos e marque-a para o site quando estiver pronta.",
+        after: async () => {
+          setOpen(false);
+          reset();
+          await navigate({
+            to: "/admin/site/pages/$pageId",
+            params: { pageId: created },
+            search: {},
+          });
+        },
+      },
+    );
+  }
+
+  return (
+    <>
+      <Button type="button" variant="outline" onClick={() => setOpen(true)}>
+        <FilePlus2 aria-hidden />
+        Nova página
+      </Button>
+      <FormDialog
+        open={open}
+        onOpenChange={(next) => {
+          if (!next) setOpen(false);
+        }}
+        icon={FilePlus}
+        title="Nova página"
+        description="Uma página feita de blocos, com o seu endereço em cada idioma. Só vai para o site quando for marcada e publicada."
+        size="max-h-[90dvh] overflow-y-auto sm:max-w-lg"
+        busy={busy}
+        submitLabel="Criar página"
+        submitIcon={FilePlus}
+        cancelIcon={X}
+        cancelLabel="Cancelar"
+        form={{
+          onSubmit: (event) => {
+            event.preventDefault();
+            void create();
+          },
+          noValidate: true,
+        }}
+        bodyClassName="space-y-5"
+      >
+        <TranslatableField
+          id="new-page-title"
+          label="Título"
+          required
+          maxLength={80}
+          value={title}
+          onChange={(lang, text) => {
+            setTitle((current) => ({ ...current, [lang]: text }));
+            if (lang === "pt" && !slugTouched)
+              setSlug((current) => ({ ...current, pt: slugFrom(text) }));
+          }}
+          activeLanguages={activeLanguages}
+          errors={translatableErrors(errors, "title")}
+          disabled={busy}
+        />
+        <SelectField
+          id="new-page-parent"
+          label="Dentro de"
+          value={parent ?? "root"}
+          onValueChange={(value) => setParent(value === "root" ? null : value)}
+          options={[
+            { value: "root", label: "Nenhuma (primeiro nível)" },
+            ...parents.map((page) => ({
+              value: page.id,
+              label: `${"— ".repeat(page.depth)}${page.title.pt || page.paths.pt}`,
+            })),
+          ]}
+          disabled={busy}
+        />
+        <FieldGroup
+          legend="Endereço"
+          tip={{
+            label: "Sobre o endereço",
+            content: (
+              <>
+                Letras minúsculas, números e hífens. Em branco em inglês ou espanhol, usa o
+                português.
+              </>
+            ),
+          }}
+        >
+          {(["pt", "en", "es"] as const)
+            .filter((lang) => activeLanguages.includes(lang))
+            .map((lang) => (
+              <TextField
+                key={lang}
+                id={`new-page-slug-${lang}`}
+                label={LANGUAGE_LABELS[lang]}
+                required={lang === "pt"}
+                value={slug[lang]}
+                onValueChange={(value) => {
+                  if (lang === "pt") setSlugTouched(true);
+                  setSlug((current) => ({ ...current, [lang]: value }));
+                }}
+                maxLength={60}
+                placeholder={lang === "pt" ? "sobre-nos" : slug.pt}
+                error={errors[`slug.${lang}`]}
+                disabled={busy}
+              />
+            ))}
+        </FieldGroup>
+        <SelectField
+          id="new-page-template"
+          label="Ponto de partida"
+          value={template}
+          onValueChange={setTemplate}
+          options={TEMPLATES.map((item) => ({ value: item.value, label: item.label }))}
+          disabled={busy}
+        />
+      </FormDialog>
+    </>
+  );
+}

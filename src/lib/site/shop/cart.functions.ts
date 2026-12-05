@@ -1,0 +1,61 @@
+import { createServerFn } from "@tanstack/react-start";
+import { denied } from "@/lib/shared/server-utils";
+import { ServiceRpc } from "@/lib/shared/supabase/service.server";
+import { clearCartToken, readCartToken } from "@/lib/site/shop/cart-cookie";
+import { cartAddSchema, cartRemoveSchema, cartSetQuantitySchema } from "@/lib/site/shop/cart-types";
+import { allowed } from "@/lib/site/shop/rate-limit";
+import { countAddToBag } from "@/lib/site/shop/analytics.server";
+import {
+  addMutation,
+  callCart,
+  hashOf,
+  ipHashOf,
+  MINUTE,
+  mutate,
+  READ_PER_IP,
+  toPublic,
+  tooMany,
+  type CartResult,
+} from "@/lib/site/shop/cart-core.server";
+
+export const getCart = createServerFn({ method: "GET" }).handler(async (): Promise<CartResult> => {
+  const token = readCartToken();
+  if (!token) return { ok: true, cart: null };
+  const ipHash = await ipHashOf();
+  if (!ipHash) return denied;
+  if (!(await allowed(`cart:read:${ipHash}`, READ_PER_IP, MINUTE))) return toPublic(tooMany);
+  const result = await callCart(ServiceRpc.ShopCartGet, { p_token_hash: await hashOf(token) });
+  if (result.ok) return result;
+  if (result.missing) {
+    clearCartToken();
+    return { ok: true, cart: null };
+  }
+  return toPublic(result);
+});
+
+export const addToCart = createServerFn({ method: "POST" })
+  .validator(cartAddSchema)
+  .handler(async ({ data }) => {
+    const result = await mutate(addMutation(data.marketId, data.variantId, data.quantity));
+    await countAddToBag(data.marketId, data.variantId, result);
+    return result;
+  });
+
+export const setCartQuantity = createServerFn({ method: "POST" })
+  .validator(cartSetQuantitySchema)
+  .handler(({ data }) =>
+    mutate({
+      name: ServiceRpc.ShopCartSetQuantity,
+      args: { p_variant: data.variantId, p_quantity: data.quantity },
+    }),
+  );
+
+export const removeCartItem = createServerFn({ method: "POST" })
+  .validator(cartRemoveSchema)
+  .handler(({ data }) =>
+    mutate({ name: ServiceRpc.ShopCartRemove, args: { p_variant: data.variantId } }),
+  );
+
+export const clearCart = createServerFn({ method: "POST" }).handler(() =>
+  mutate({ name: ServiceRpc.ShopCartClear, args: {} }),
+);

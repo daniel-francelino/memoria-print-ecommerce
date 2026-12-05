@@ -8,8 +8,29 @@
     "build": "vite build",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
-    "lint": "eslint .",
-    "format": "prettier --write ."
+    "lint": "eslint . --max-warnings 0 --cache --cache-location node_modules/.cache/eslint/",
+    "db:types": "node scripts/db-types.mjs",
+    "lint:fix": "eslint . --fix",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "stack:dev:up": "node scripts/stack/stack.mjs dev up",
+    "stack:dev:down": "node scripts/stack/stack.mjs dev down",
+    "stack:dev:reset": "node scripts/stack/stack.mjs dev reset",
+    "stack:dev:seed": "node scripts/stack/stack.mjs dev seed",
+    "stack:dev:psql": "node scripts/stack/stack.mjs dev psql",
+    "stack:dev:logs": "node scripts/stack/stack.mjs dev logs",
+    "stack:dev:status": "node scripts/stack/stack.mjs dev status",
+    "stack:dev:env": "node scripts/stack/stack.mjs dev env",
+    "stack:dev:pull-prod": "node scripts/stack/pull-prod.mjs",
+    "stack:test:up": "node scripts/stack/stack.mjs test up",
+    "stack:test:down": "node scripts/stack/stack.mjs test down",
+    "stack:test:psql": "node scripts/stack/stack.mjs test psql",
+    "stack:test:env": "node scripts/stack/stack.mjs test env",
+    "test:db": "node scripts/stack/stack.mjs test test-db",
+    "format": "prettier --write .",
+    "check:consistency": "node scripts/check-consistency.mjs",
+    "format:check": "prettier --check .",
+    "prepare": "husky"
   },
   "overrides": {
     "rolldown": "1.2.1"
@@ -53,6 +74,14 @@
     "@tanstack/react-start": "1.168.60",
     "@tanstack/react-virtual": "^3.14.13",
     "@tanstack/router-plugin": "1.168.42",
+    "@tiptap/core": "^3.31.4",
+    "@tiptap/extension-highlight": "^3.31.4",
+    "@tiptap/extension-link": "^3.31.4",
+    "@tiptap/extension-text-align": "^3.31.4",
+    "@tiptap/extensions": "^3.31.4",
+    "@tiptap/pm": "^3.31.4",
+    "@tiptap/react": "^3.31.4",
+    "@tiptap/starter-kit": "^3.31.4",
     "aws4fetch": "^1.0.20",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -83,7 +112,6 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.32.0",
-    "@lovable.dev/vite-tanstack-config": "2.26.5",
     "@types/node": "^22.16.5",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
@@ -94,11 +122,17 @@
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.20",
     "globals": "^15.15.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.4.0",
     "nitro": "3.0.260603-beta",
     "prettier": "^3.7.3",
     "sharp": "0.35.4",
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.56.1",
-    "vite": "8.1.5"
+    "vite": "8.1.5",
+    "vitest": "5.1.2"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,mjs,cjs,json,css}": "prettier --write"
   }
 }

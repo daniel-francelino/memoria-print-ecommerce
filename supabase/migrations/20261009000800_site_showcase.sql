@@ -1,4 +1,4 @@
--- Site (CMS), phase 2: catalog showcase. See docs/cms-site.md, sections 5, 6.3, 7 and 16.
+-- Site (CMS), phase 2: catalog showcase. See docs/espacos/cms-site.md, sections 5, 6.3, 7 and 16.
 --
 -- The ERP owns the facts (what exists, its status, its images, its prices); the showcase only says how and
 -- whether each collection/product appears on the site. Nothing here goes to the site until "Publicar": the

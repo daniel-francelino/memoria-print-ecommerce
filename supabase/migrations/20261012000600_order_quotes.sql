@@ -1,4 +1,4 @@
--- Quote of an order (docs/encomendas-acompanhamento-cliente.md, stage 4): the draft, sent to the
+-- Quote of an order (docs/modulos/encomendas-acompanhamento-cliente.md, stage 4): the draft, sent to the
 -- customer, who accepts it or asks for changes from the tracking page. There is no new business
 -- entity: a quote is a frozen copy (version) of the draft.
 --

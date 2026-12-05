@@ -3,32 +3,31 @@ import {
   Outlet,
   createFileRoute,
   redirect,
+  useRouterState,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { FileQuestion, TriangleAlert } from "lucide-react";
-import { useRouterState } from "@tanstack/react-router";
+import { AppSidebar } from "@/components/shared/admin/app-sidebar";
+import { inSiteSpace } from "@/components/shared/admin/nav-config";
+import { SpaceSwitcher } from "@/components/shared/admin/space-switcher";
+import { EmptyState } from "@/components/shared/admin/empty-state";
+import { AppBreadcrumbs, BreadcrumbProvider } from "@/components/shared/admin/page-header";
+import { NotificationBell } from "@/components/shared/notifications/notification-bell";
+import { Button } from "@/components/shared/ui/button";
+import { Separator } from "@/components/shared/ui/separator";
+import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/shared/ui/sidebar";
+import { Toaster } from "@/components/shared/ui/sonner";
+import { Action, can } from "@/lib/shared/auth/actions";
+import { rememberAuth, reusableAuth } from "@/lib/shared/auth/auth-cache";
+import { adminHead } from "@/lib/shared/auth/head";
+import { blockedDestination } from "@/lib/shared/auth/redirect";
+import { getAuthState } from "@/lib/shared/auth/session.functions";
+import { getPendingCount } from "@/lib/shared/auth/users.functions";
+import { getSupportOpenCount } from "@/lib/site/support/support-admin.functions";
+import { countCustomRequests } from "@/lib/cms/requests/requests.functions";
+import { useSessionWatch } from "@/lib/shared/auth/use-session-watch";
+import { logError } from "@/lib/shared/logger";
 
-import { AppSidebar } from "@/components/admin/app-sidebar";
-import { inSiteSpace } from "@/components/admin/nav-config";
-import { SpaceSwitcher } from "@/components/admin/space-switcher";
-import { PwaInstallBanner } from "@/components/admin/pwa-install-banner";
-import { EmptyState } from "@/components/admin/empty-state";
-import { AppBreadcrumbs, BreadcrumbProvider } from "@/components/admin/page-header";
-import { NotificationBell } from "@/components/notifications/notification-bell";
-import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
-import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
-import { Toaster } from "@/components/ui/sonner";
-import { can } from "@/lib/auth/actions";
-import { rememberAuth, reusableAuth } from "@/lib/auth/auth-cache";
-import { adminHead } from "@/lib/auth/head";
-import { blockedDestination } from "@/lib/auth/redirect";
-import { getAuthState } from "@/lib/auth/session.functions";
-import { getPendingCount } from "@/lib/auth/users.functions";
-import { countCustomRequests } from "@/lib/site/requests.functions";
-import { useSessionWatch } from "@/lib/auth/use-session-watch";
-
-/** Protected layout: only approved accounts with a role get in. */
 export const Route = createFileRoute("/admin/_app")({
   head: adminHead("Backoffice"),
   beforeLoad: async ({ location, cause }) => {
@@ -43,17 +42,17 @@ export const Route = createFileRoute("/admin/_app")({
     rememberAuth(location.pathname, auth);
     return { auth };
   },
-  // The count of access requests only changes when someone decides one, which refreshes it.
   staleTime: 30_000,
   loader: async ({ context }) => {
-    const [pending, requests] = await Promise.all([
-      can(context.auth, "users.approve") ? getPendingCount() : 0,
-      // Custom requests waiting for an answer, to show on the Site menu.
-      can(context.auth, "site.requests") ? countCustomRequests().catch(() => null) : null,
+    const [pending, requests, support] = await Promise.all([
+      can(context.auth, Action.Users.Approve) ? getPendingCount() : 0,
+      can(context.auth, Action.Site.Requests) ? countCustomRequests().catch(() => null) : null,
+      can(context.auth, Action.Support.View) ? getSupportOpenCount().catch(() => null) : null,
     ]);
     return {
       pending,
       newRequests: requests?.ok ? (requests.counts.new ?? 0) : 0,
+      openSupport: support?.ok ? support.openCount : 0,
     };
   },
   notFoundComponent: AdminNotFound,
@@ -63,19 +62,15 @@ export const Route = createFileRoute("/admin/_app")({
 
 function AdminLayout() {
   const { auth } = Route.useRouteContext();
-  const { pending, newRequests } = Route.useLoaderData();
+  const { pending, newRequests, openSupport } = Route.useLoaderData();
   useSessionWatch();
-  // The point of sale is a full-screen space: no sidebar or top bar, only its own header. The site
-  // preview is full screen too: it shows the public site, not the backoffice. The shell follows the
-  // routes that are on screen, not the address: while the next screen loads the address already
-  // changed but the old page is still there, and switching the shell early flashed it broken.
   const inSite = useRouterState({ select: (state) => inSiteSpace(state.location.pathname) });
   const fullScreen = useRouterState({
     select: (state) =>
       state.matches.some(
         (match) =>
-          match.routeId.startsWith("/admin/_app/pos") ||
-          match.routeId.startsWith("/admin/_app/site/preview/"),
+          match.routeId.startsWith("/admin/_app/(pdv)/pos") ||
+          match.routeId.startsWith("/admin/_app/(cms)/site/preview/"),
       ),
   });
   if (fullScreen) {
@@ -99,7 +94,7 @@ function AdminLayout() {
           Saltar para o conteúdo
         </a>
 
-        <AppSidebar auth={auth} counters={{ pendingUsers: pending, newRequests }} />
+        <AppSidebar auth={auth} counters={{ pendingUsers: pending, newRequests, openSupport }} />
 
         <SidebarInset>
           <header className="sticky top-0 z-10 flex h-[calc(3.5rem+env(safe-area-inset-top))] items-center gap-2 border-b border-border bg-background/95 px-4 pt-[env(safe-area-inset-top)] backdrop-blur pointer-coarse:h-[calc(4rem+env(safe-area-inset-top))]">
@@ -120,7 +115,6 @@ function AdminLayout() {
           </main>
         </SidebarInset>
 
-        <PwaInstallBanner />
         <Toaster position="top-right" />
       </SidebarProvider>
     </BreadcrumbProvider>
@@ -143,7 +137,7 @@ function AdminNotFound() {
 }
 
 function AdminError({ error, reset }: ErrorComponentProps) {
-  console.error(error);
+  logError(error);
   return (
     <section
       role="alert"
@@ -153,10 +147,10 @@ function AdminError({ error, reset }: ErrorComponentProps) {
         <div className="mb-5 flex size-14 items-center justify-center rounded-full bg-areia-escura text-argila">
           <TriangleAlert className="size-7" aria-hidden />
         </div>
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-argila">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
           A página não abriu
         </p>
-        <h1 className="mt-2 font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+        <h1 className="mt-2 heading-section font-semibold tracking-tight text-foreground sm:text-3xl">
           Algo correu mal
         </h1>
         <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base">

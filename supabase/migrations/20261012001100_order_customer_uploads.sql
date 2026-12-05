@@ -1,4 +1,4 @@
--- The customer sends references from the tracking page (docs/encomendas-acompanhamento-cliente.md,
+-- The customer sends references from the tracking page (docs/modulos/encomendas-acompanhamento-cliente.md,
 -- stage 6): images and PDFs, and links to a folder when there are more files than fit.
 --
 -- The public functions never raise: they answer with a `state` (ok, unavailable, closed,

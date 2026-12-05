@@ -1,0 +1,87 @@
+import { Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { AccountShell, AccountShellWidth } from "@/components/site/shop/account/account-shell";
+import { AccountState, AccountStateKind } from "@/components/site/shop/account/account-state";
+import { useSessionExpiry } from "@/components/site/shop/account/use-session-expiry";
+import { ShopLoading, ShopLoadingVariant } from "@/components/site/shop/shop-states";
+import { OrderCancel } from "@/components/site/shop/account/order-cancel";
+import { OrderInvoices } from "@/components/site/shop/account/order-invoices";
+import { ReorderButton } from "@/components/site/shop/account/reorder-button";
+import {
+  shopLinkClass,
+  shopMutedLinkClass,
+  shopSecondaryButtonClass,
+} from "@/components/site/shop/shop-styles";
+import { TrackingOrderView } from "@/components/site/shop/tracking-order-view";
+import { useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { EMAIL_ADDRESS, mailtoUrl } from "@/lib/shared/contact";
+import { QueryKey } from "@/lib/shared/query-keys";
+import { getAccountOrder } from "@/lib/site/shop/account/account-orders.functions";
+import { supportOrderSubject } from "@/lib/site/shop/support/support-view";
+import { isOrderNumber } from "@/lib/site/shop/account/account-area";
+import { TRACK_PATH } from "@/lib/site/shop/shop-paths";
+
+const LOAD_FAILED = "account_order_load_failed";
+
+const lookup = async (number: string) => {
+  const result = await getAccountOrder({ data: { number } });
+  if (result.ok) return result.order;
+  if (result.notFound) return null;
+  throw new Error(LOAD_FAILED);
+};
+
+export function OrderDetail({ number }: { number: string }) {
+  const shopTexts = useShopTexts();
+  const texts = shopTexts.account;
+  const supportTexts = shopTexts.support;
+  const valid = isOrderNumber(number);
+  const query = useQuery({
+    queryKey: [QueryKey.AccountOrder, number],
+    queryFn: () => lookup(number),
+    enabled: valid,
+    retry: false,
+    gcTime: 0,
+    refetchOnWindowFocus: false,
+  });
+  useSessionExpiry(query.isError);
+
+  if (!valid || (query.isSuccess && query.data === null)) {
+    return <AccountState kind={AccountStateKind.NotFound} />;
+  }
+  if (query.isError) {
+    return <AccountState kind={AccountStateKind.Generic} onRetry={() => void query.refetch()} />;
+  }
+  if (!query.data) return <ShopLoading variant={ShopLoadingVariant.Orders} />;
+  return (
+    <AccountShell heading={query.data.number} width={AccountShellWidth.App}>
+      <Link to="/account" className={shopMutedLinkClass}>
+        {texts.orderDetail.back}
+      </Link>
+      <TrackingOrderView order={query.data} showNumber={false} />
+      <OrderInvoices number={query.data.number} />
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <ReorderButton number={query.data.number} />
+        <Link
+          to="/account/support/new"
+          search={{ order: query.data.number }}
+          className={shopSecondaryButtonClass}
+        >
+          {supportTexts.orderHelp}
+        </Link>
+        <a
+          href={mailtoUrl(supportOrderSubject(supportTexts, query.data.number))}
+          className={shopMutedLinkClass}
+        >
+          {supportTexts.emailFallback} {EMAIL_ADDRESS}
+        </a>
+      </div>
+      <p className="text-sm text-tinta-suave">
+        {texts.orderDetail.codeNote}{" "}
+        <a href={TRACK_PATH} className={shopLinkClass}>
+          {texts.orderDetail.codeNoteLink}
+        </a>
+      </p>
+      <OrderCancel number={query.data.number} />
+    </AccountShell>
+  );
+}

@@ -1,0 +1,146 @@
+import { useNavigate } from "@tanstack/react-router";
+import { Copy } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+import { FormError } from "@/components/shared/admin/auth-shell";
+import { Checkbox } from "@/components/shared/ui/checkbox";
+import { Input } from "@/components/shared/ui/input";
+import { Label } from "@/components/shared/ui/label";
+import { Action, can } from "@/lib/shared/auth/actions";
+import { useAuth } from "@/lib/shared/auth/use-auth";
+import { cloneProduct } from "@/lib/erp/catalog/products.functions";
+import { cloneProductSchema } from "@/lib/erp/catalog/schemas";
+import { FormDialog } from "@/components/shared/admin/form-dialog";
+
+export function CloneProductDialog({
+  product,
+  onClose,
+}: {
+  product: { id: string; name: string } | null;
+  onClose: () => void;
+}) {
+  const auth = useAuth();
+  const navigate = useNavigate();
+  const canGallery = can(auth, Action.Products.Update);
+  const canVariants = can(auth, Action.Variants.Create) && can(auth, Action.Variants.View);
+
+  const [name, setName] = useState("");
+  const [copyGallery, setCopyGallery] = useState(true);
+  const [copyVariants, setCopyVariants] = useState(false);
+  const [suffix, setSuffix] = useState("-2");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const [seen, setSeen] = useState<string | null>(null);
+  if (product && seen !== product.id) {
+    setSeen(product.id);
+    setName(`${product.name} (cópia)`.slice(0, 120));
+    setError(null);
+  }
+  if (!product && seen !== null) setSeen(null);
+
+  async function submit() {
+    if (!product || busy) return;
+    setError(null);
+    const parsed = cloneProductSchema.safeParse({
+      id: product.id,
+      name,
+      copyGallery: canGallery && copyGallery,
+      copyVariants: canVariants && copyVariants,
+      skuSuffix: suffix,
+    });
+    if (!parsed.success) {
+      setError(parsed.error.issues[0]?.message ?? "Verifique os dados.");
+      return;
+    }
+
+    setBusy(true);
+    const result = await cloneProduct({ data: parsed.data });
+    setBusy(false);
+    if (!result.ok) {
+      setError(result.message);
+      return;
+    }
+    toast.success("Produto clonado como rascunho.");
+    onClose();
+    await navigate({ to: "/admin/products/$productId", params: { productId: result.id } });
+  }
+
+  return (
+    <FormDialog
+      open={product !== null}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      icon={Copy}
+      title="Clonar produto"
+      description={
+        <>
+          Cria um rascunho novo a partir de «{product?.name}», com a mesma ficha e os mesmos
+          atributos.
+        </>
+      }
+      size="max-w-md"
+      busy={busy}
+      submitLabel="Clonar produto"
+      submitIcon={Copy}
+      onSubmit={() => void submit()}
+    >
+      <div className="space-y-1.5">
+        <Label htmlFor="clone-name">Nome do novo produto</Label>
+        <Input
+          id="clone-name"
+          maxLength={120}
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+        />
+      </div>
+
+      {canGallery ? (
+        <div className="flex items-start gap-3">
+          <Checkbox
+            id="clone-gallery"
+            checked={copyGallery}
+            onCheckedChange={(checked) => setCopyGallery(checked === true)}
+          />
+          <Label htmlFor="clone-gallery" className="font-normal leading-snug">
+            Copiar as imagens (as mesmas imagens ficam ligadas aos dois produtos)
+          </Label>
+        </div>
+      ) : null}
+
+      {canVariants ? (
+        <div className="space-y-3">
+          <div className="flex items-start gap-3">
+            <Checkbox
+              id="clone-variants"
+              checked={copyVariants}
+              onCheckedChange={(checked) => setCopyVariants(checked === true)}
+            />
+            <Label htmlFor="clone-variants" className="font-normal leading-snug">
+              Copiar as variações (opções, preço e fornecimento; sem custos). Os SKUs MP-… levam o
+              código da nova arte
+            </Label>
+          </div>
+          {copyVariants ? (
+            <div className="space-y-1.5 pl-8">
+              <Label htmlFor="clone-suffix">Sufixo para SKUs fora do padrão MP-…</Label>
+              <Input
+                id="clone-suffix"
+                maxLength={20}
+                value={suffix}
+                onChange={(event) => setSuffix(event.target.value)}
+              />
+              <p className="text-xs text-muted-foreground">
+                Um SKU no padrão MP-ARTE-… é refeito com o código da nova arte. Só os outros levam
+                este sufixo (PRINT-A4 passa a PRINT-A4{suffix || "-2"}), porque o SKU é único.
+              </p>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+
+      <FormError message={error} />
+    </FormDialog>
+  );
+}

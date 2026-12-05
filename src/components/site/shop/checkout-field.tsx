@@ -1,0 +1,38 @@
+import type { InputHTMLAttributes } from "react";
+import { Input } from "@/components/shared/ui/input";
+import { Label } from "@/components/shared/ui/label";
+import { cn } from "@/lib/shared/utils";
+
+export function CheckoutField({
+  name,
+  label,
+  error,
+  wrapperClassName,
+  ...rest
+}: {
+  name: string;
+  label: string;
+  error?: string | undefined;
+  wrapperClassName?: string | undefined;
+} & Omit<InputHTMLAttributes<HTMLInputElement>, "name">) {
+  const id = `checkout-${name}`;
+  const errorId = `${id}-error`;
+  return (
+    <div className={cn("flex flex-col gap-2", wrapperClassName)}>
+      <Label htmlFor={id}>{label}</Label>
+      <Input
+        id={id}
+        className="min-h-11"
+        name={name}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? errorId : undefined}
+        {...rest}
+      />
+      {error ? (
+        <p id={errorId} className="text-sm text-terracota-escura">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}

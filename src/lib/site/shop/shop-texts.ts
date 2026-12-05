@@ -1,0 +1,3319 @@
+import type { Language } from "@/lib/shared/content/types";
+import { CatalogStatus } from "@/lib/site/shop/catalog-types";
+
+export const DEFAULT_SHOP_LANGUAGE: Language = "pt";
+
+export const TRACKING_STATUS_KEYS = [
+  "confirmed",
+  "in_progress",
+  "ready",
+  "delivering",
+  "completed",
+  "cancelled",
+] as const;
+
+export const CHECKOUT_FIELD_KEYS = [
+  "email",
+  "name",
+  "phone",
+  "line1",
+  "line2",
+  "postalCode",
+  "city",
+  "region",
+] as const;
+export type CheckoutFieldKey = (typeof CHECKOUT_FIELD_KEYS)[number];
+
+export const ACCOUNT_SCREEN_KEYS = [
+  "signIn",
+  "signUp",
+  "forgot",
+  "code",
+  "password",
+  "resetPassword",
+  "orders",
+  "orderDetail",
+  "settings",
+] as const;
+export type AccountScreenKey = (typeof ACCOUNT_SCREEN_KEYS)[number];
+
+export const ACCOUNT_FORM_KEYS = [
+  "signIn",
+  "signUp",
+  "forgot",
+  "password",
+  "resetPassword",
+] as const;
+export type AccountFormKey = (typeof ACCOUNT_FORM_KEYS)[number];
+
+export const ACCOUNT_STATE_KEYS = [
+  "expired",
+  "locked",
+  "rateLimited",
+  "generic",
+  "notFound",
+] as const;
+export type AccountStateKey = (typeof ACCOUNT_STATE_KEYS)[number];
+
+export const ACCOUNT_SECURITY_EVENT_KEYS = [
+  "passwordChanged",
+  "passwordReset",
+  "credentialAdded",
+  "credentialRemoved",
+  "emailChanged",
+  "sessionsRevoked",
+  "locked",
+  "googleLinked",
+  "dataExported",
+] as const;
+export type AccountSecurityEventKey = (typeof ACCOUNT_SECURITY_EVENT_KEYS)[number];
+
+type BlockedStatus = Exclude<CatalogStatus, typeof CatalogStatus.Ok>;
+
+export interface ShopTexts {
+  nav: {
+    bag: string;
+    bagWithCount: (count: number) => string;
+    collections: string;
+    collectionsLabel: string;
+    home: string;
+    account: string;
+    signIn: string;
+  };
+  drawer: {
+    title: string;
+    description: string;
+    emptyTitle: string;
+    emptyLead: string;
+    browse: string;
+    subtotal: string;
+    totalsNote: string;
+    viewBag: string;
+    checkout: string;
+    quantityOf: (quantity: number) => string;
+    decrease: (name: string) => string;
+    increase: (name: string) => string;
+    remove: (name: string) => string;
+    unavailable: string;
+    error: string;
+  };
+  state: { loading: string; retry: string; emptyTitle: string; emptyLead: string; home: string };
+  errors: { catalog: string; product: string; cart: string; checkout: string; cartAction: string };
+  status: Record<BlockedStatus, string>;
+  index: {
+    title: string;
+    description: string;
+    heading: string;
+    lead: string;
+  };
+  market: {
+    country: string;
+    language: string;
+    closedOption: string;
+    closedPick: string;
+    placeholder: string;
+  };
+  waitlist: {
+    title: string;
+    lead: string;
+    email: string;
+    submit: string;
+    sending: string;
+    emailInvalid: string;
+    disabledReason: string;
+    policy: string;
+  };
+  newsletter: {
+    working: string;
+    confirmedTitle: string;
+    confirmedLead: string;
+    unsubscribedTitle: string;
+    unsubscribedLead: string;
+    invalidTitle: string;
+    invalidLead: string;
+    resubscribe: string;
+    home: string;
+    confirmPageTitle: string;
+    unsubscribePageTitle: string;
+    confirmPromptTitle: string;
+    confirmPromptLead: string;
+    confirmButton: string;
+  };
+  newsletterAccount: {
+    heading: string;
+    loading: string;
+    loadFailed: string;
+    retry: string;
+    opensNewTab: string;
+    savedOn: string;
+    savedOff: string;
+    failed: string;
+    rateLimited: string;
+    unsubscribeNote: string;
+    policy: string;
+  };
+  waitlistPages: {
+    working: string;
+    promptConfirmTitle: string;
+    promptConfirmLead: string;
+    confirmButton: string;
+    promptForgetTitle: string;
+    promptForgetLead: string;
+    forgetButton: string;
+    confirmedTitle: string;
+    confirmedLead: string;
+    forgottenTitle: string;
+    forgottenLead: string;
+    invalidTitle: string;
+    invalidLead: string;
+    catalog: string;
+    home: string;
+    confirmPageTitle: string;
+    forgetPageTitle: string;
+  };
+  product: {
+    title: string;
+    description: string;
+    back: string;
+    leadTime: (days: number) => string;
+    variantLegend: string;
+    from: string;
+    quantity: string;
+    add: string;
+    adding: string;
+    added: string;
+    viewBag: string;
+    quantityRange: (max: number) => string;
+    addFailed: string;
+    noImage: string;
+  };
+  favorites: {
+    navLabel: string;
+    title: string;
+    heading: string;
+    lead: string;
+    add: (name: string) => string;
+    remove: (name: string) => string;
+    signIn: (name: string) => string;
+    saveFailed: string;
+    limit: string;
+    empty: string;
+    emptyHint: string;
+    emptyCta: string;
+    loadError: string;
+    from: string;
+    addToBag: string;
+    addAll: string;
+    adding: string;
+    added: string;
+    chooseOptions: string;
+    failedItem: string;
+    addSummary: (added: number, total: number) => string;
+    unavailableNote: string;
+    removeButton: string;
+    addToBagFor: (name: string) => string;
+    removedMessage: (name: string) => string;
+  };
+  cancellation: {
+    button: string;
+    dialogTitle: string;
+    dialogBody: string;
+    confirm: string;
+    keep: string;
+    working: string;
+    cancelled: string;
+    verifying: string;
+    previousFailed: string;
+    previousFailedHelp: string;
+    notEligible: string;
+    notEligibleHelp: string;
+    quietHeading: string;
+    failed: string;
+  };
+  invoices: {
+    heading: string;
+    listLabel: string;
+    invoice: string;
+    creditNote: string;
+    open: string;
+    opening: string;
+    openFor: (label: string, reference: string) => string;
+    loading: string;
+    retry: string;
+    failed: string;
+  };
+  reorder: {
+    button: string;
+    buttonFor: (number: string) => string;
+    adding: string;
+    summary: (added: number, total: number) => string;
+    priceNote: string;
+    viewBag: string;
+    noneAdded: string;
+    notFound: string;
+    empty: string;
+    marketClosed: string;
+    failed: string;
+    unavailable: string;
+    limit: string;
+    closed: string;
+    lineFailed: string;
+    lineIssue: (name: string, reason: string) => string;
+  };
+  addresses: {
+    navLabel: string;
+    title: string;
+    heading: string;
+    lead: string;
+    listLabel: string;
+    empty: string;
+    emptyHint: string;
+    count: (count: number, max: number) => string;
+    add: string;
+    addTitle: string;
+    editTitle: string;
+    loadError: string;
+    optional: string;
+    fields: {
+      label: string;
+      name: string;
+      line1: string;
+      line2: string;
+      city: string;
+      region: string;
+      postalCode: string;
+      country: string;
+      countryHint: string;
+    };
+    save: string;
+    saving: string;
+    cancel: string;
+    edit: string;
+    editFor: (name: string) => string;
+    remove: string;
+    removeFor: (name: string) => string;
+    deleteTitle: string;
+    deleteBody: string;
+    deleteConfirm: string;
+    saved: string;
+    deleted: string;
+    saveFailed: string;
+    deleteFailed: string;
+    limit: string;
+    conflict: string;
+    gone: string;
+    invalid: string;
+    privacy: string;
+    back: string;
+  };
+  card: {
+    quickAdd: (name: string) => string;
+    adding: string;
+    chooseOptions: string;
+    chooseOptionsFor: (name: string) => string;
+    added: string;
+    addFailed: string;
+    sortLabel: string;
+    sortRelevance: string;
+    sortPriceAsc: string;
+    sortPriceDesc: string;
+    results: (count: number) => string;
+  };
+  catalog: {
+    searchLabel: string;
+    allCollections: string;
+    availableOnly: string;
+    clear: string;
+    noResultsTitle: string;
+    noResultsLead: string;
+    emptyTitle: string;
+    emptyLead: string;
+    unavailable: string;
+    unavailableAction: (name: string) => string;
+    showMore: string;
+    showing: (shown: number, total: number) => string;
+  };
+  cart: {
+    title: string;
+    heading: string;
+    emptyTitle: string;
+    emptyLead: string;
+    backToCatalog: string;
+    checkout: string;
+    clear: string;
+    blockedNote: string;
+    paymentNotCompleted: string;
+    update: string;
+    remove: string;
+    unavailable: string;
+    sku: string;
+  };
+  checkout: {
+    title: string;
+    heading: string;
+    lead: string;
+    empty: string;
+    backToBag: string;
+    submit: string;
+    sending: string;
+    invalidField: string;
+    emailInvalid: string;
+    termsRequired: string;
+    termsUnavailable: string;
+    genericError: string;
+    termsLink: string;
+    formInvalid: string;
+    termsText: string;
+    termsVersion: string;
+    country: string;
+    fields: Record<CheckoutFieldKey, string>;
+  };
+  checkoutAddresses: {
+    label: string;
+    manual: string;
+    filled: (label: string) => string;
+    reverted: string;
+    otherCountry: string;
+  };
+  thanks: {
+    title: string;
+    heading: string;
+    lead: string;
+    note: string;
+    track: string;
+    catalog: string;
+  };
+  support: {
+    link: string;
+    generalSubject: string;
+    orderSubject: string;
+    newTitle: string;
+    newHeading: string;
+    newLead: string;
+    cardWarning: string;
+    categoryLabel: string;
+    categories: { order: string; dataRequest: string; other: string };
+    kindLabel: string;
+    kinds: { access: string; erasure: string; rectification: string; other: string };
+    dataHint: string;
+    dataExportLink: string;
+    dataEraseLink: string;
+    orderLabel: string;
+    orderHint: string;
+    subjectLabel: string;
+    bodyLabel: string;
+    bodyCount: (used: number, max: number) => string;
+    attachmentsLabel: string;
+    attachmentsHint: string;
+    addImages: string;
+    removeImage: (name: string) => string;
+    previewAlt: (name: string) => string;
+    imageCount: (used: number, max: number) => string;
+    honeypotLabel: string;
+    submit: string;
+    sending: string;
+    errors: {
+      category: string;
+      kind: string;
+      subject: string;
+      body: string;
+      order: string;
+      orderNotFound: string;
+      attachmentMime: string;
+      attachmentSize: string;
+      attachmentCount: string;
+      attachmentUnavailable: string;
+      requestTooLarge: string;
+      limit: string;
+      rateLimited: string;
+      generic: string;
+    };
+    successHeading: string;
+    successNumber: (number: number) => string;
+    successBody: string;
+    successView: string;
+    successAgain: string;
+    emailFallback: string;
+    navLabel: string;
+    orderHelp: string;
+    ticketLink: string;
+    listTitle: string;
+    listHeading: string;
+    listLead: string;
+    listLabel: string;
+    loadMore: string;
+    loadError: string;
+    emptyTitle: string;
+    emptyBody: string;
+    emptyCta: string;
+    newRequest: string;
+    orderRef: (number: string) => string;
+    lastActivity: (date: string) => string;
+    statuses: { open: string; answered: string; waitingCustomer: string; closed: string };
+    statusHints: { open: string; answered: string; waitingCustomer: string; closed: string };
+    threadTitle: string;
+    back: string;
+    ticketNumber: (number: number) => string;
+    openedOn: (date: string) => string;
+    messagesLabel: string;
+    authors: { customer: string; staff: string };
+    notFoundTitle: string;
+    notFoundBody: string;
+    attachmentsShown: string;
+    attachmentView: (name: string) => string;
+    attachmentLoading: string;
+    attachmentError: string;
+    attachmentOpen: (name: string) => string;
+    attachmentAlt: (name: string) => string;
+    attachmentNameless: string;
+    replyHeading: string;
+    replyLabel: string;
+    replySubmit: string;
+    replySending: string;
+    replyDone: string;
+    closedReopen: string;
+    closedExpired: string;
+    replyUnavailable: string;
+    closeButton: string;
+    closeTitle: string;
+    closeBody: string;
+    closeConfirm: string;
+    closeCancel: string;
+    closing: string;
+    closeDone: string;
+    expired: string;
+    messageLimit: string;
+    attachmentLimit: string;
+  };
+  dataRequest: {
+    heading: string;
+    body: string;
+    subject: string;
+    link: string;
+    requestHeading: string;
+    eraseHint: string;
+  };
+  dataExport: {
+    heading: string;
+    body: string;
+    button: string;
+    busy: string;
+    done: string;
+    error: string;
+  };
+  claim: {
+    heading: string;
+    body: string;
+    signUp: string;
+    signIn: string;
+  };
+  track: {
+    title: string;
+    heading: string;
+    lead: string;
+    order: string;
+    email: string;
+    code: string;
+    request: string;
+    verify: string;
+    busy: string;
+    status: string;
+    total: string;
+    statuses: Record<(typeof TRACKING_STATUS_KEYS)[number], string>;
+    statusFallback: string;
+    invalid: string;
+  };
+  summary: {
+    title: string;
+    items: (count: number) => string;
+    subtotal: string;
+    shipping: string;
+    total: string;
+    atPayment: string;
+    totalAtPayment: string;
+    note: string;
+  };
+  line: {
+    decrease: (name: string) => string;
+    increase: (name: string) => string;
+    remove: (name: string) => string;
+    each: string;
+    quantityShort: (count: number) => string;
+  };
+  payFlow: {
+    contactTitle: string;
+    deliveryTitle: string;
+    termsTitle: string;
+    beforePayTitle: string;
+    pay: string;
+    card: string;
+    confirmation: string;
+    withdrawal: string;
+    secure: string;
+  };
+  pdp: {
+    addToBag: string;
+    shippingTitle: string;
+    shippingBody: string;
+    decrease: string;
+    increase: string;
+    quantityOf: (count: number) => string;
+    defaultVariant: string;
+    galleryLabel: string;
+    added: string;
+  };
+  timeline: {
+    label: string;
+    done: string;
+    current: string;
+  };
+  account: {
+    title: Record<AccountScreenKey, string>;
+    heading: Record<AccountFormKey, string>;
+    lead: Record<AccountFormKey, string>;
+    email: string;
+    emailHint: string;
+    password: {
+      label: string;
+      show: string;
+      invalid: string;
+      useCode: string;
+      forgot: string;
+    };
+    newPassword: string;
+    confirmPassword: string;
+    policy: { hint: string; short: string; common: string; email: string; mismatch: string };
+    method: { code: string; password: string; google: string; or: string };
+    link: { forgot: string; signUp: string; hasAccount: string; usePassword: string };
+    terms: { lead: string; terms: string; join: string; privacy: string; end: string };
+    skip: string;
+    code: {
+      title: { login: string; reset: string; linkGoogle: string; changeEmail: string };
+      help: (email: string, minutes: number) => string;
+      label: string;
+      confirm: string;
+      resend: string;
+      resendIn: (seconds: number) => string;
+      another: string;
+      invalid: string;
+      expired: string;
+    };
+    sent: string;
+    stepUpSent: (email: string) => string;
+    submit: string;
+    busy: string;
+    orders: {
+      heading: string;
+      listLabel: string;
+      signedInAs: (email: string) => string;
+      empty: string;
+      emptyHint: string;
+      emptyCta: string;
+      total: string;
+      items: (count: number) => string;
+      loadMore: string;
+      loadError: string;
+      support: string;
+    };
+    customOrders: {
+      heading: string;
+      listLabel: string;
+      hint: string;
+      due: (date: string) => string;
+      awaitingApproval: string;
+      withLink: string;
+      withoutLink: string;
+      loadError: string;
+    };
+    orderDetail: { back: string; notFound: string; codeNote: string; codeNoteLink: string };
+    nav: {
+      label: string;
+      orders: string;
+      settings: string;
+      signOut: string;
+      signingOut: string;
+    };
+    signOutFailed: string;
+    state: {
+      title: Record<AccountStateKey, string>;
+      body: Record<AccountStateKey, string>;
+      retry: string;
+      backToSignIn: string;
+      backToOrders: string;
+    };
+    error: { oauth: string };
+    passwordSaved: string;
+    settings: {
+      heading: string;
+      lead: string;
+      linkedNotice: string;
+      unlinkedNotice: string;
+      failed: string;
+      methods: {
+        heading: string;
+        code: string;
+        codeState: string;
+        password: string;
+        passwordSet: string;
+        passwordNotSet: string;
+        setPassword: string;
+        changePassword: string;
+        google: string;
+        googleLinked: string;
+        googleNotLinked: string;
+        linkGoogle: string;
+        unlink: string;
+        unlinkTitle: string;
+        unlinkBody: string;
+        unlinkConfirm: string;
+        cancel: string;
+        stepUpHint: string;
+      };
+      language: {
+        heading: string;
+        label: string;
+        save: string;
+        saving: string;
+        saved: string;
+        conflict: string;
+        reload: string;
+        failed: string;
+        options: { pt: string; en: string; es: string };
+      };
+      more: {
+        heading: string;
+        email: string;
+        sessions: string;
+        erase: string;
+        addressesHeading: string;
+        addressesLink: string;
+      };
+    };
+    linkGoogle: {
+      title: string;
+      heading: string;
+      lead: (email: string) => string;
+    };
+    sessions: {
+      title: string;
+      heading: string;
+      lead: string;
+      listLabel: string;
+      current: string;
+      unknownDevice: string;
+      country: (name: string) => string;
+      createdAt: (date: string) => string;
+      lastSeen: (date: string) => string;
+      revoke: string;
+      revokeFor: (label: string) => string;
+      revoked: string;
+      revokeOthers: string;
+      revokeOthersDone: string;
+      stepUpHint: string;
+      noOthers: string;
+      loadError: string;
+      listUnavailable: string;
+      back: string;
+      activity: {
+        heading: string;
+        listLabel: string;
+        empty: string;
+        loadError: string;
+        unknown: string;
+        events: Record<AccountSecurityEventKey, string>;
+      };
+    };
+    emailChange: {
+      title: string;
+      heading: string;
+      lead: string;
+      warning: string;
+      newEmail: string;
+      send: string;
+      sent: string;
+      codeHelp: (email: string) => string;
+      confirm: string;
+      resend: string;
+      another: string;
+      invalid: string;
+      doneHeading: string;
+      done: string;
+      back: string;
+    };
+    erase: {
+      title: string;
+      heading: string;
+      lead: string;
+      deletesTitle: string;
+      deletes: string[];
+      keepsTitle: string;
+      keeps: string[];
+      reentry: string;
+      stepUpHint: string;
+      confirm: string;
+      submit: string;
+      goodbyeHeading: string;
+      goodbyeBody: string;
+      goodbyeSignIn: string;
+      goodbyeShop: string;
+      back: string;
+    };
+  };
+}
+
+const pt: ShopTexts = {
+  nav: {
+    bag: "Sacola",
+    bagWithCount: (count) => `Sacola, ${count}`,
+    collections: "Coleções",
+    collectionsLabel: "Coleções da loja",
+    home: "Início",
+    account: "A minha conta",
+    signIn: "Entrar",
+  },
+  drawer: {
+    title: "A sua sacola",
+    description: "Prints que escolheu e subtotal.",
+    emptyTitle: "A sua sacola está vazia",
+    emptyLead: "Quando escolher um print, ele aparece aqui.",
+    browse: "Ver os prints",
+    subtotal: "Subtotal",
+    totalsNote: "Os portes e o total são calculados no pagamento.",
+    viewBag: "Ver sacola",
+    checkout: "Continuar",
+    quantityOf: (quantity) => `Quantidade: ${quantity}`,
+    decrease: (name) => `Diminuir a quantidade de ${name}`,
+    increase: (name) => `Aumentar a quantidade de ${name}`,
+    remove: (name) => `Retirar ${name} da sacola`,
+    unavailable: "Indisponível de momento.",
+    error: "Não foi possível atualizar a sacola. Tente novamente.",
+  },
+  state: {
+    loading: "A carregar…",
+    retry: "Tentar novamente",
+    emptyTitle: "Em breve, novos prints por aqui",
+    emptyLead: "Ainda não há prints disponíveis para este país. Volte daqui a pouco.",
+    home: "Ir para o início",
+  },
+  errors: {
+    catalog: "Não foi possível carregar os prints neste momento.",
+    product: "Não foi possível carregar este print neste momento.",
+    cart: "Não foi possível carregar a sacola neste momento.",
+    checkout: "Não foi possível carregar o pagamento neste momento.",
+    cartAction: "Não foi possível atualizar a sacola. Confirme os artigos e tente novamente.",
+  },
+  status: {
+    [CatalogStatus.MarketNotOpen]: "A loja ainda não envia para o seu país.",
+    [CatalogStatus.Unavailable]: "Indisponível de momento. Tente novamente mais tarde.",
+    [CatalogStatus.ItemUnavailable]: "Este artigo não está disponível de momento.",
+  },
+  index: {
+    title: "Prints | Memoria Print",
+    description:
+      "Prints autorais para guardar o que importa. Escolha um print, o formato que lhe serve e leve-o para casa.",
+    heading: "Prints para guardar o que importa",
+    lead: "Escolha um print, o formato que lhe serve e leve-o para casa.",
+  },
+  market: {
+    country: "País de entrega",
+    language: "Idioma",
+    closedOption: "O meu país não está na lista",
+    closedPick: "Qual é o seu país?",
+    placeholder: "Escolha o país",
+  },
+  waitlist: {
+    title: "A loja ainda não chegou ao seu país",
+    lead: "Deixe o seu e-mail e avisamos quando for altura de receber os seus prints.",
+    email: "O seu e-mail",
+    submit: "Quero receber o aviso",
+    sending: "A enviar…",
+    emailInvalid: "Confirme o e-mail: tem de ter o formato nome@exemplo.com.",
+    disabledReason: "Marque a aceitação e preencha o e-mail para continuar.",
+    policy: "Política de privacidade",
+  },
+  newsletter: {
+    working: "A tratar do seu pedido…",
+    confirmedTitle: "Subscrição confirmada",
+    confirmedLead:
+      "O seu e-mail ficou na lista. Pode cancelar quando quiser, com um clique em qualquer mensagem.",
+    unsubscribedTitle: "E-mail removido",
+    unsubscribedLead: "O seu e-mail foi apagado da lista e não receberá mais mensagens.",
+    invalidTitle: "Esta ligação já não vale",
+    invalidLead:
+      "A ligação pode ter expirado ou já ter sido usada. Pode pedir um novo na página inicial.",
+    resubscribe: "Ir para a página inicial",
+    home: "Voltar à loja",
+    confirmPageTitle: "Confirmar subscrição",
+    unsubscribePageTitle: "Cancelar subscrição",
+    confirmPromptTitle: "Confirmar a sua subscrição",
+    confirmPromptLead:
+      "Para receber novidades da Memoria Print por e-mail, confirme que este e-mail é seu.",
+    confirmButton: "Confirmar subscrição",
+  },
+  newsletterAccount: {
+    heading: "Novidades por e-mail",
+    loading: "A carregar a sua preferência…",
+    loadFailed: "Não foi possível carregar a sua preferência.",
+    retry: "Tentar novamente",
+    opensNewTab: "(abre noutro separador)",
+    savedOn: "Receberá novidades por e-mail.",
+    savedOff: "Deixará de receber novidades por e-mail.",
+    failed: "Não foi possível guardar a alteração. Tente novamente.",
+    rateLimited: "Fez várias alterações seguidas. Aguarde um pouco e tente novamente.",
+    unsubscribeNote:
+      "Cada e-mail de novidades inclui a sua própria ligação para cancelar a subscrição.",
+    policy: "Política de privacidade",
+  },
+  waitlistPages: {
+    working: "A tratar do seu pedido…",
+    promptConfirmTitle: "Confirmar o seu e-mail",
+    promptConfirmLead:
+      "Para receber o aviso quando a loja chegar ao seu país, confirme que este e-mail é seu.",
+    confirmButton: "Confirmar e-mail",
+    promptForgetTitle: "Remover o seu e-mail",
+    promptForgetLead: "Se já não quer receber o aviso, remova o seu e-mail da lista de espera.",
+    forgetButton: "Remover e-mail",
+    confirmedTitle: "Está na lista",
+    confirmedLead: "Avisamos assim que estiver disponível.",
+    forgottenTitle: "E-mail removido",
+    forgottenLead: "Removemos o seu e-mail. A porta fica aberta.",
+    invalidTitle: "Esta ligação já foi usada ou expirou",
+    invalidLead: "Pode voltar a deixar o seu e-mail na loja para receber uma nova.",
+    catalog: "Ver os prints",
+    home: "Ir para o início",
+    confirmPageTitle: "Confirmar e-mail | Memoria Print",
+    forgetPageTitle: "Remover e-mail | Memoria Print",
+  },
+  product: {
+    title: "Print | Memoria Print",
+    description: "Escolha o formato e leve este print para a sua sacola.",
+    back: "Voltar aos prints",
+    leadTime: (days) => `Produzido por encomenda, em cerca de ${days} dias.`,
+    variantLegend: "Escolha o formato",
+    from: "A partir de",
+    quantity: "Quantidade",
+    add: "Levar para a sacola",
+    adding: "A adicionar…",
+    added: "Print na sacola.",
+    viewBag: "Ver sacola",
+    quantityRange: (max) => `Escolha uma quantidade entre 1 e ${max}.`,
+    addFailed: "Não foi possível adicionar neste momento. Tente novamente.",
+    noImage: "Imagem em breve",
+  },
+  favorites: {
+    navLabel: "Favoritos",
+    title: "Favoritos | Memoria Print",
+    heading: "Os seus favoritos",
+    lead: "Os prints que guardou para ver mais tarde.",
+    add: (name) => `Guardar ${name} nos favoritos`,
+    remove: (name) => `Retirar ${name} dos favoritos`,
+    signIn: (name) => `Entrar para guardar ${name} nos favoritos`,
+    saveFailed: "Não foi possível atualizar os favoritos. Tente novamente.",
+    limit: "Atingiu o limite de favoritos. Retire algum para guardar outro.",
+    empty: "Ainda não tem favoritos",
+    emptyHint: "Toque no coração de um print para o guardar aqui.",
+    emptyCta: "Ver os prints",
+    loadError: "Não foi possível carregar os favoritos. Tente novamente.",
+    from: "A partir de",
+    addToBag: "Adicionar à sacola",
+    addAll: "Adicionar todos à sacola",
+    adding: "A adicionar…",
+    added: "Adicionado à sacola",
+    chooseOptions: "Escolher opções",
+    failedItem: "Não foi possível adicionar. Tente novamente.",
+    addSummary: (added, total) => `${added} de ${total} adicionados à sacola.`,
+    unavailableNote: "Os prints que deixaram de estar disponíveis não aparecem nesta lista.",
+    removeButton: "Retirar",
+    addToBagFor: (name) => `Adicionar à sacola: ${name}`,
+    removedMessage: (name) => `${name} foi retirado dos favoritos.`,
+  },
+  cancellation: {
+    button: "Cancelar encomenda",
+    dialogTitle: "Cancelar esta encomenda?",
+    dialogBody:
+      "Se confirmar, a encomenda é cancelada e o valor pago é devolvido na totalidade ao meio de pagamento original.",
+    confirm: "Sim, cancelar",
+    keep: "Manter encomenda",
+    working: "A cancelar…",
+    cancelled: "A encomenda foi cancelada. Enviámos-lhe um e-mail.",
+    verifying: "Estamos a confirmar o cancelamento. Pode voltar a esta página mais tarde.",
+    previousFailed:
+      "A tentativa anterior de cancelamento não foi concluída. Pode tentar de novo ou",
+    previousFailedHelp: "falar connosco.",
+    notEligible: "Esta encomenda já não pode ser cancelada aqui.",
+    notEligibleHelp: "Fale connosco se precisar de ajuda.",
+    quietHeading: "Precisa de cancelar?",
+    failed: "Não foi possível cancelar agora. Tente novamente.",
+  },
+  invoices: {
+    heading: "Documentos",
+    listLabel: "Documentos da encomenda",
+    invoice: "Documento",
+    creditNote: "Nota de crédito",
+    open: "Abrir",
+    opening: "A abrir…",
+    openFor: (label, reference) => `Abrir ${label} ${reference}`,
+    loading: "A carregar documentos…",
+    retry: "Tentar novamente",
+    failed: "Não foi possível abrir o documento. Tente novamente.",
+  },
+  reorder: {
+    button: "Pedir de novo",
+    buttonFor: (number) => `Pedir de novo a encomenda ${number}`,
+    adding: "A adicionar…",
+    summary: (added, total) => `Adicionámos ${added} de ${total} prints à sacola.`,
+    priceNote:
+      "Os preços e a disponibilidade são os de hoje e podem diferir da encomenda original.",
+    viewBag: "Ver sacola",
+    noneAdded: "Não foi possível adicionar nenhum print à sacola.",
+    notFound: "Não encontrámos esta encomenda.",
+    empty: "Esta encomenda não tem prints para repetir.",
+    marketClosed: "A loja não está disponível neste momento. Tente mais tarde.",
+    failed: "Não foi possível repetir esta encomenda. Tente novamente.",
+    unavailable: "já não está disponível",
+    limit: "não cabe na sacola pelos limites de quantidade ou de itens",
+    closed: "a loja não está disponível neste momento",
+    lineFailed: "não foi possível adicionar",
+    lineIssue: (name, reason) => `${name}: ${reason}.`,
+  },
+  addresses: {
+    navLabel: "Moradas",
+    title: "Moradas | Memoria Print",
+    heading: "As suas moradas",
+    lead: "Guarde até 5 moradas de entrega na sua conta.",
+    listLabel: "Lista de moradas",
+    empty: "Ainda não tem moradas guardadas",
+    emptyHint: "Adicione uma morada para a ter à mão nas próximas encomendas.",
+    count: (count, max) => `${count} de ${max} moradas guardadas.`,
+    add: "Adicionar morada",
+    addTitle: "Nova morada",
+    editTitle: "Editar morada",
+    loadError: "Não foi possível carregar as moradas. Tente novamente.",
+    optional: "(opcional)",
+    fields: {
+      label: "Etiqueta (por exemplo, Casa)",
+      name: "Nome do destinatário",
+      line1: "Morada",
+      line2: "Andar, porta ou complemento",
+      city: "Localidade",
+      region: "Região",
+      postalCode: "Código postal",
+      country: "País (2 letras)",
+      countryHint: "Use o código de 2 letras, por exemplo PT.",
+    },
+    save: "Guardar morada",
+    saving: "A guardar…",
+    cancel: "Cancelar",
+    edit: "Editar",
+    editFor: (name) => `Editar a morada ${name}`,
+    remove: "Retirar",
+    removeFor: (name) => `Retirar a morada ${name}`,
+    deleteTitle: "Retirar esta morada?",
+    deleteBody: "A morada deixa de estar guardada na sua conta. As encomendas já feitas não mudam.",
+    deleteConfirm: "Retirar morada",
+    saved: "Morada guardada.",
+    deleted: "Morada retirada.",
+    saveFailed: "Não foi possível guardar a morada. Verifique os campos e tente novamente.",
+    deleteFailed: "Não foi possível retirar a morada. Tente novamente.",
+    limit: "Atingiu o limite de 5 moradas. Retire uma para adicionar outra.",
+    conflict: "Esta morada foi alterada noutro dispositivo. Atualizámos a lista; tente de novo.",
+    gone: "Esta morada já não existe.",
+    invalid: "Verifique os campos da morada.",
+    privacy:
+      "Guardamos estes dados só para si e pode apagá-los quando quiser. Ao apagar a conta, as moradas também são apagadas.",
+    back: "Voltar às definições",
+  },
+  card: {
+    quickAdd: (name) => `Adicionar ${name} à sacola`,
+    adding: "A adicionar…",
+    chooseOptions: "Escolher opções",
+    chooseOptionsFor: (name) => `Escolher opções de ${name}`,
+    added: "Adicionado à sacola",
+    addFailed: "Não foi possível adicionar. Tente novamente.",
+    sortLabel: "Ordenar por",
+    sortRelevance: "Relevância",
+    sortPriceAsc: "Preço: do mais baixo ao mais alto",
+    sortPriceDesc: "Preço: do mais alto ao mais baixo",
+    results: (count) => (count === 1 ? "1 print" : `${count} prints`),
+  },
+  catalog: {
+    searchLabel: "Procurar um print",
+    allCollections: "Todos os prints",
+    availableOnly: "Só os disponíveis",
+    clear: "Limpar filtros",
+    noResultsTitle: "Nenhum print encontrado",
+    noResultsLead: "Experimente outra palavra ou limpe os filtros para ver todos os prints.",
+    emptyTitle: "Estamos a preparar novos prints",
+    emptyLead: "Ainda não há prints para mostrar. Volte daqui a pouco.",
+    unavailable: "Indisponível",
+    unavailableAction: (name) => `${name}: indisponível de momento`,
+    showMore: "Mostrar mais prints",
+    showing: (shown, total) => `A mostrar ${shown} de ${total}`,
+  },
+  cart: {
+    title: "Sacola | Memoria Print",
+    heading: "A sua sacola",
+    emptyTitle: "A sua sacola está vazia",
+    emptyLead: "Escolha um print para começar.",
+    backToCatalog: "Voltar aos prints",
+    checkout: "Continuar",
+    clear: "Esvaziar a sacola",
+    blockedNote: "Retire da sacola os prints indisponíveis para continuar.",
+    paymentNotCompleted: "O pagamento não foi concluído. A sua sacola continua aqui.",
+    update: "Atualizar",
+    remove: "Retirar da sacola",
+    unavailable: "Este print não está disponível de momento. Retire-o da sacola para continuar.",
+    sku: "Ref.",
+  },
+  checkout: {
+    title: "Pagamento | Memoria Print",
+    heading: "Para onde levamos os seus prints?",
+    lead: "Confirme os seus dados. O pagamento é feito num ambiente seguro, no passo seguinte.",
+    empty: "A sua sacola está vazia.",
+    backToBag: "Voltar à sacola",
+    submit: "Ir para o pagamento",
+    sending: "A abrir o pagamento…",
+    invalidField: "Confirme este campo.",
+    emailInvalid: "Confirme o e-mail: tem de ter o formato nome@exemplo.com.",
+    termsRequired: "Para continuar, aceite os termos de compra.",
+    termsUnavailable: "Os termos de compra não estão disponíveis de momento. Tente mais tarde.",
+    genericError: "Não foi possível abrir o pagamento. Tente novamente; a sua sacola foi mantida.",
+    termsLink: "Ler os termos",
+    formInvalid: "Reveja os campos assinalados antes de continuar.",
+    termsText: "Li e aceito os termos de compra",
+    termsVersion: "versão",
+    country: "País de entrega",
+    fields: {
+      email: "E-mail",
+      name: "Nome completo",
+      phone: "Telefone (opcional)",
+      line1: "Morada",
+      line2: "Complemento (opcional)",
+      postalCode: "Código postal",
+      city: "Localidade",
+      region: "Distrito ou região (opcional)",
+    },
+  },
+  checkoutAddresses: {
+    label: "Usar morada guardada",
+    manual: "Escrever outra morada",
+    filled: (label) => `Morada preenchida: ${label}`,
+    reverted: "Morada editada. A seleção passou a «Escrever outra morada».",
+    otherCountry: "Tem moradas guardadas, mas nenhuma para este país de entrega.",
+  },
+  thanks: {
+    title: "Obrigado | Memoria Print",
+    heading: "Estamos a confirmar o seu pagamento",
+    lead: "Assim que o pagamento for confirmado, receberá uma mensagem por e-mail. Pode demorar alguns minutos.",
+    note: "Esta página não confirma o pagamento por si só. Não é preciso pagar de novo.",
+    track: "Acompanhar uma encomenda",
+    catalog: "Voltar aos prints",
+  },
+  support: {
+    link: "Fale connosco",
+    generalSubject: "Apoio ao cliente",
+    orderSubject: "Apoio à encomenda {number}",
+    newTitle: "Novo pedido de apoio",
+    newHeading: "Fale connosco",
+    newLead: "Conte-nos o que se passa. A equipa responde na sua conta e por e-mail.",
+    cardWarning: "Não envie dados de cartão nem palavras-passe.",
+    categoryLabel: "Assunto do pedido",
+    categories: {
+      order: "Encomenda",
+      dataRequest: "Pedido de dados",
+      other: "Outro assunto",
+    },
+    kindLabel: "O que pretende",
+    kinds: {
+      access: "Aceder aos meus dados",
+      erasure: "Apagar os meus dados",
+      rectification: "Corrigir os meus dados",
+      other: "Outro pedido",
+    },
+    dataHint:
+      "Pode exportar ou apagar os seus dados diretamente nas definições da conta. Este pedido fica registado como prova.",
+    dataExportLink: "Exportar os meus dados",
+    dataEraseLink: "Apagar conta",
+    orderLabel: "Número da encomenda (opcional)",
+    orderHint: "Só encomendas feitas com o e-mail desta conta.",
+    subjectLabel: "Título",
+    bodyLabel: "Mensagem",
+    bodyCount: (used, max) => `${used} de ${max} caracteres`,
+    attachmentsLabel: "Imagens (opcional)",
+    attachmentsHint: "Até 3 imagens JPEG, PNG ou WebP, com no máximo 5 MB cada.",
+    addImages: "Adicionar imagens",
+    removeImage: (name) => `Remover a imagem ${name}`,
+    previewAlt: (name) => `Pré-visualização de ${name}`,
+    imageCount: (used, max) => `${used} de ${max} imagens`,
+    honeypotLabel: "Deixe este campo vazio",
+    submit: "Enviar pedido",
+    sending: "A enviar...",
+    errors: {
+      category: "Escolha o assunto do pedido.",
+      kind: "Escolha o que pretende.",
+      subject: "O título deve ter entre 3 e 120 caracteres.",
+      body: "A mensagem deve ter entre 1 e 4000 caracteres.",
+      order: "Confirme o número da encomenda.",
+      orderNotFound: "Não encontrámos essa encomenda nesta conta.",
+      attachmentMime: "Só são aceites imagens JPEG, PNG ou WebP.",
+      attachmentSize: "Cada imagem pode ter no máximo 5 MB.",
+      attachmentCount: "Pode juntar até 3 imagens.",
+      attachmentUnavailable: "Não foi possível guardar as imagens. Tente novamente.",
+      requestTooLarge:
+        "Não foi possível enviar o pedido. Pode ser demasiado grande: reduza as imagens e tente novamente.",
+      limit: "Tem pedidos em aberto a mais. Feche algum antes de abrir outro.",
+      rateLimited: "Enviou muitos pedidos seguidos. Tente novamente mais tarde.",
+      generic: "Não foi possível enviar o pedido. Tente novamente.",
+    },
+    successHeading: "Pedido enviado",
+    successNumber: (number) => `O seu pedido tem o número ${number}.`,
+    successBody: "A equipa vai responder na sua conta e por e-mail.",
+    successView: "Ver o pedido",
+    successAgain: "Enviar outro pedido",
+    emailFallback: "Prefere e-mail?",
+    navLabel: "Suporte",
+    orderHelp: "Preciso de ajuda com esta encomenda",
+    ticketLink: "Abrir um pedido de apoio",
+    listTitle: "Os meus pedidos de apoio",
+    listHeading: "Os seus pedidos de apoio",
+    listLead: "Acompanhe aqui as conversas com a equipa.",
+    listLabel: "Pedidos de apoio",
+    loadMore: "Ver mais pedidos de apoio",
+    loadError: "Não foi possível carregar os pedidos de apoio.",
+    emptyTitle: "Ainda não tem pedidos de apoio",
+    emptyBody:
+      "Se precisar de ajuda com uma encomenda ou com a sua conta, abra um pedido e a equipa responde aqui.",
+    emptyCta: "Abrir um pedido de apoio",
+    newRequest: "Novo pedido de apoio",
+    orderRef: (number) => `Encomenda ${number}`,
+    lastActivity: (date) => `Última atividade: ${date}`,
+    statuses: {
+      open: "Aberto",
+      answered: "Respondido",
+      waitingCustomer: "À espera da sua resposta",
+      closed: "Fechado",
+    },
+    statusHints: {
+      open: "Recebemos o seu pedido. A equipa vai responder nesta página e por e-mail.",
+      answered:
+        "A equipa respondeu. Se ficou resolvido, pode fechar o pedido; se não, responda abaixo.",
+      waitingCustomer: "A equipa precisa de mais informações suas. Responda abaixo para continuar.",
+      closed: "Este pedido está fechado.",
+    },
+    threadTitle: "Pedido de apoio",
+    back: "Voltar aos pedidos de apoio",
+    ticketNumber: (number) => `Pedido n.º ${number}`,
+    openedOn: (date) => `Aberto em ${date}`,
+    messagesLabel: "Mensagens",
+    authors: { customer: "Você", staff: "Equipa Memoria Print" },
+    notFoundTitle: "Pedido não encontrado",
+    notFoundBody: "Este pedido de apoio não existe ou não pertence a esta conta.",
+    attachmentsShown: "Imagens anexadas",
+    attachmentView: (name) => `Ver a imagem ${name}`,
+    attachmentLoading: "A carregar a imagem...",
+    attachmentError: "Não foi possível abrir a imagem. Tente novamente.",
+    attachmentOpen: (name) => `Abrir a imagem ${name} num novo separador`,
+    attachmentAlt: (name) => `Imagem anexada: ${name}`,
+    attachmentNameless: "imagem",
+    replyHeading: "Responder",
+    replyLabel: "A sua resposta",
+    replySubmit: "Enviar resposta",
+    replySending: "A enviar...",
+    replyDone: "Resposta enviada.",
+    closedReopen:
+      "Este pedido está fechado. Se responder nos próximos 30 dias, volta a ser aberto.",
+    closedExpired:
+      "Este pedido está fechado há demasiado tempo para ser reaberto. Abra um novo pedido.",
+    replyUnavailable: "Não é possível responder a este pedido neste momento.",
+    closeButton: "Fechar pedido",
+    closeTitle: "Fechar este pedido?",
+    closeBody:
+      "Fica registado como resolvido. Pode voltar a abri-lo respondendo nos 30 dias seguintes.",
+    closeConfirm: "Fechar pedido",
+    closeCancel: "Cancelar",
+    closing: "A fechar...",
+    closeDone: "Pedido fechado.",
+    expired: "Este pedido já não pode ser reaberto. Abra um novo pedido.",
+    messageLimit: "Este pedido atingiu o limite de mensagens. Abra um novo pedido.",
+    attachmentLimit: "Este pedido atingiu o limite de imagens.",
+  },
+  dataRequest: {
+    heading: "Os seus dados",
+    body: "Para qualquer outro pedido sobre dados pessoais, abra um pedido de dados. A equipa responde depois de confirmar a sua identidade.",
+    subject: "Pedido sobre dados pessoais",
+    link: "Abrir pedido de dados",
+    requestHeading: "Pedido de dados",
+    eraseHint: "Pode também apagar a sua conta diretamente:",
+  },
+  dataExport: {
+    heading: "Descarregar os seus dados",
+    body: "Receba um ficheiro JSON com os dados da sua conta: e-mail, idioma, métodos de entrada, sessões, resumo das encomendas, favoritos e moradas guardadas. Não inclui palavras-passe nem códigos. Por segurança, vamos pedir-lhe que confirme a sua identidade.",
+    button: "Descarregar os meus dados",
+    busy: "A preparar o ficheiro…",
+    done: "O ficheiro foi descarregado. Guarde-o num local seguro.",
+    error: "Não foi possível preparar o ficheiro. Tente novamente mais tarde.",
+  },
+  claim: {
+    heading: "Guarde as suas encomendas",
+    body: "Crie uma conta para ver esta e as próximas encomendas num só lugar.",
+    signUp: "Criar conta",
+    signIn: "Já tem conta? Entrar",
+  },
+  track: {
+    title: "Acompanhar encomenda | Memoria Print",
+    heading: "Acompanhe a sua encomenda",
+    lead: "Indique a encomenda e o e-mail. Enviamos um código para confirmar que é seu.",
+    order: "Número da encomenda",
+    email: "E-mail da encomenda",
+    code: "Código recebido por e-mail",
+    request: "Enviar código",
+    verify: "Ver encomenda",
+    busy: "Aguarde…",
+    status: "Situação",
+    total: "Total",
+    statuses: {
+      confirmed: "Confirmado",
+      in_progress: "Em preparação",
+      ready: "Pronto",
+      delivering: "A caminho",
+      completed: "Entregue",
+      cancelled: "Cancelado",
+    },
+    statusFallback: "Em curso",
+    invalid:
+      "Não foi possível confirmar. Confirme a encomenda, o e-mail e o código e tente novamente.",
+  },
+  summary: {
+    title: "Resumo",
+    items: (count) => (count === 1 ? "1 print" : `${count} prints`),
+    subtotal: "Subtotal",
+    shipping: "Portes",
+    total: "Total",
+    atPayment: "No pagamento",
+    totalAtPayment: "Calculado no pagamento",
+    note: "Os portes e o total são calculados por nós e mostrados na página de pagamento da Stripe, antes de confirmar.",
+  },
+  line: {
+    decrease: (name) => `Diminuir a quantidade de ${name}`,
+    increase: (name) => `Aumentar a quantidade de ${name}`,
+    remove: (name) => `Retirar ${name} da sacola`,
+    each: "cada",
+    quantityShort: (count) => `Qtd. ${count}`,
+  },
+  payFlow: {
+    contactTitle: "Os seus dados",
+    deliveryTitle: "Entrega",
+    termsTitle: "Termos de compra",
+    beforePayTitle: "Antes de pagar",
+    pay: "Vai pagar o total calculado por nós, com os portes, que lhe mostramos na página de pagamento da Stripe antes de confirmar.",
+    card: "Os dados do cartão são tratados pela Stripe. Não passam pelos nossos servidores.",
+    confirmation:
+      "O pagamento só fica confirmado quando o recebemos da Stripe, e não pela página a que regressa.",
+    withdrawal: "Consulte os termos de compra para as condições de devolução e de livre resolução.",
+    secure: "A seguir, será levado para o ambiente seguro da Stripe.",
+  },
+  pdp: {
+    addToBag: "Adicionar à sacola",
+    shippingTitle: "Envio e pagamento",
+    shippingBody:
+      "Os portes e o total são calculados e mostrados na página de pagamento seguro da Stripe, antes de confirmar.",
+    decrease: "Diminuir quantidade",
+    increase: "Aumentar quantidade",
+    quantityOf: (count) => `Quantidade: ${count}`,
+    defaultVariant: "Formato único",
+    galleryLabel: "Imagens do print",
+    added: "Print adicionado à sacola.",
+  },
+  timeline: {
+    label: "Estado da encomenda",
+    done: "concluído",
+    current: "atual",
+  },
+  account: {
+    title: {
+      signIn: "Entrar | Memoria Print",
+      signUp: "Criar conta | Memoria Print",
+      forgot: "Recuperar palavra-passe | Memoria Print",
+      code: "Introduzir código | Memoria Print",
+      password: "Entrar com palavra-passe | Memoria Print",
+      resetPassword: "Definir palavra-passe | Memoria Print",
+      orders: "As suas encomendas | Memoria Print",
+      orderDetail: "Encomenda | Memoria Print",
+      settings: "Definições | Memoria Print",
+    },
+    heading: {
+      signIn: "Entrar",
+      signUp: "Criar conta",
+      forgot: "Recuperar palavra-passe",
+      password: "Entrar com palavra-passe",
+      resetPassword: "Definir palavra-passe",
+    },
+    lead: {
+      signIn: "Indique o seu e-mail. Enviamos um código para entrar, sem palavra-passe.",
+      signUp: "Indique o seu e-mail. Enviamos um código para criar a sua conta.",
+      forgot: "Indique o seu e-mail. Enviamos um código para definir uma nova palavra-passe.",
+      password: "Entre com o seu e-mail e a sua palavra-passe.",
+      resetPassword: "Escolha a palavra-passe da sua conta.",
+    },
+    email: "E-mail",
+    emailHint: "As encomendas feitas com este e-mail aparecem na sua conta.",
+    password: {
+      label: "Palavra-passe",
+      show: "Mostrar palavra-passe",
+      invalid:
+        "E-mail ou palavra-passe incorretos. Também pode entrar com um código enviado por e-mail.",
+      useCode: "Enviar-me um código",
+      forgot: "Esqueci-me da palavra-passe",
+    },
+    newPassword: "Nova palavra-passe",
+    confirmPassword: "Confirmar palavra-passe",
+    policy: {
+      hint: "10 ou mais caracteres. Quanto mais longa, melhor. Pode colar.",
+      short: "Use pelo menos 10 caracteres.",
+      common: "Esta palavra-passe é demasiado comum. Escolha outra.",
+      email: "A palavra-passe não pode conter parte do seu e-mail.",
+      mismatch: "As palavras-passe não coincidem.",
+    },
+    method: {
+      code: "Continuar com código por e-mail",
+      password: "Entrar com palavra-passe",
+      google: "Continuar com Google",
+      or: "ou",
+    },
+    link: {
+      forgot: "Esqueci-me da palavra-passe",
+      signUp: "Novo por aqui? Criar conta",
+      hasAccount: "Já tem conta? Entrar",
+      usePassword: "Usar palavra-passe",
+    },
+    terms: {
+      lead: "Ao continuar, aceita os ",
+      terms: "termos de compra",
+      join: " e a ",
+      privacy: "política de privacidade",
+      end: ".",
+    },
+    skip: "Saltar por agora",
+    code: {
+      title: {
+        login: "Introduza o código",
+        reset: "Introduza o código",
+        linkGoogle: "Confirme que a conta é sua",
+        changeEmail: "Confirme o novo e-mail",
+      },
+      help: (email, minutes) =>
+        `Enviámos um código de 6 dígitos para ${email}. Dura ${minutes} minutos.`,
+      label: "Código de 6 dígitos",
+      confirm: "Confirmar",
+      resend: "Reenviar código",
+      resendIn: (seconds) => `Reenviar em ${seconds} s`,
+      another: "Usar outro e-mail",
+      invalid: "Esse código não funcionou. Confirme-o ou peça um novo.",
+      expired: "O código expirou. Peça um novo.",
+    },
+    sent: "Se este e-mail puder ser usado, enviámos um código.",
+    stepUpSent: (email) => `Enviámos um código de verificação para ${email}.`,
+    submit: "Continuar",
+    busy: "Aguarde…",
+    orders: {
+      heading: "As suas encomendas",
+      listLabel: "Lista de encomendas",
+      signedInAs: (email) => `Sessão iniciada como ${email}`,
+      empty: "Ainda não tem encomendas nesta conta.",
+      emptyHint: "As encomendas feitas com outro e-mail não aparecem aqui.",
+      emptyCta: "Ver os prints",
+      total: "Total",
+      items: (count) => (count === 1 ? "1 print" : `${count} prints`),
+      loadMore: "Ver mais encomendas",
+      loadError: "Não foi possível carregar mais encomendas.",
+      support: "Fale connosco",
+    },
+    customOrders: {
+      heading: "Encomendas personalizadas",
+      listLabel: "Lista de encomendas personalizadas",
+      hint: "As encomendas personalizadas são acompanhadas e aprovadas através da ligação da nossa equipa.",
+      due: (date) => `Entrega prevista: ${date}`,
+      awaitingApproval: "Aguarda a sua aprovação",
+      withLink:
+        "Use a ligação do e-mail da nossa equipa ou peça-nos ajuda. A página pede a palavra-passe que a equipa lhe indicar.",
+      withoutLink: "Se não encontrar a ligação, fale connosco.",
+      loadError: "Não foi possível carregar as encomendas personalizadas.",
+    },
+    orderDetail: {
+      back: "As suas encomendas",
+      notFound: "Não encontrámos esta encomenda.",
+      codeNote: "Pode continuar a consultar esta encomenda com o código enviado por e-mail.",
+      codeNoteLink: "Acompanhar encomenda",
+    },
+    nav: {
+      label: "Conta",
+      orders: "Encomendas",
+      settings: "Definições",
+      signOut: "Sair",
+      signingOut: "A sair…",
+    },
+    signOutFailed: "Não foi possível terminar a sessão agora. Tente novamente.",
+    state: {
+      title: {
+        expired: "A sessão terminou",
+        locked: "Demasiadas tentativas",
+        rateLimited: "Demasiadas tentativas",
+        generic: "Algo correu mal",
+        notFound: "Não encontrámos esta encomenda",
+      },
+      body: {
+        expired: "Por segurança, a sua sessão terminou. Entre de novo para continuar.",
+        locked: "Demasiadas tentativas. Tente novamente mais tarde.",
+        rateLimited: "Demasiadas tentativas. Tente novamente mais tarde.",
+        generic: "Não foi possível concluir agora. Tente novamente.",
+        notFound: "Confirme o número da encomenda ou volte à lista de encomendas.",
+      },
+      retry: "Tentar novamente",
+      backToSignIn: "Voltar a entrar",
+      backToOrders: "Voltar às encomendas",
+    },
+    error: {
+      oauth: "Não foi possível entrar com Google. Tente novamente ou use um código por e-mail.",
+    },
+    passwordSaved: "Palavra-passe guardada. Os outros dispositivos terminaram a sessão.",
+    settings: {
+      heading: "Definições",
+      lead: "Gira a forma como entra e as suas preferências.",
+      linkedNotice: "Google ligado à sua conta.",
+      unlinkedNotice: "Google desligado da sua conta.",
+      failed: "Não foi possível concluir agora. Tente novamente.",
+      methods: {
+        heading: "Formas de entrar",
+        code: "Código por e-mail",
+        codeState: "Sempre disponível",
+        password: "Palavra-passe",
+        passwordSet: "Definida",
+        passwordNotSet: "Não definida",
+        setPassword: "Definir palavra-passe",
+        changePassword: "Alterar palavra-passe",
+        google: "Google",
+        googleLinked: "Ligado",
+        googleNotLinked: "Não ligado",
+        linkGoogle: "Ligar Google",
+        unlink: "Desligar Google",
+        unlinkTitle: "Desligar o Google?",
+        unlinkBody:
+          "Deixa de poder entrar com Google. Pode continuar a entrar com um código por e-mail.",
+        unlinkConfirm: "Desligar",
+        cancel: "Cancelar",
+        stepUpHint: "Vamos pedir-lhe que confirme que é você antes de continuar.",
+      },
+      language: {
+        heading: "Idioma",
+        label: "Idioma preferido",
+        save: "Guardar idioma",
+        saving: "A guardar…",
+        saved: "Idioma guardado.",
+        conflict: "As preferências mudaram noutro lugar. Recarregue a página e tente novamente.",
+        reload: "Recarregar",
+        failed: "Não foi possível guardar o idioma. Tente novamente.",
+        options: { pt: "Português", en: "English", es: "Español" },
+      },
+      more: {
+        heading: "Conta e segurança",
+        email: "Alterar e-mail",
+        sessions: "Sessões ativas",
+        erase: "Apagar conta",
+        addressesHeading: "Moradas guardadas",
+        addressesLink: "Gerir moradas",
+      },
+    },
+    linkGoogle: {
+      title: "Confirmar conta | Memoria Print",
+      heading: "Confirme que a conta é sua",
+      lead: (email) =>
+        `Já existe uma conta com este e-mail. Enviámos um código de 6 dígitos para ${email} para ligar o Google.`,
+    },
+    sessions: {
+      title: "Sessões ativas | Memoria Print",
+      heading: "Sessões ativas",
+      lead: "Os dispositivos onde tem a sessão iniciada. Termine os que não reconhece.",
+      listLabel: "Lista de sessões",
+      current: "Este dispositivo",
+      unknownDevice: "Dispositivo desconhecido",
+      country: (name) => `País: ${name}`,
+      createdAt: (date) => `Iniciada em ${date}`,
+      lastSeen: (date) => `Última utilização: ${date}`,
+      revoke: "Terminar sessão",
+      revokeFor: (label) => `Terminar a sessão em ${label}`,
+      revoked: "Sessão terminada nesse dispositivo.",
+      revokeOthers: "Terminar sessão nos outros dispositivos",
+      revokeOthersDone: "Terminou a sessão nos outros dispositivos.",
+      stepUpHint: "Por segurança, pedimos um código antes de terminar todas as sessões.",
+      noOthers: "Não há outras sessões ativas.",
+      loadError: "Não foi possível carregar as sessões.",
+      listUnavailable:
+        "Não conseguimos mostrar a lista completa agora. Tente novamente dentro de instantes.",
+      back: "Voltar às definições",
+      activity: {
+        heading: "Atividade de segurança recente",
+        listLabel: "Lista de atividade de segurança",
+        empty: "Ainda não há atividade de segurança.",
+        loadError: "Não foi possível carregar a atividade.",
+        unknown: "Atividade na conta",
+        events: {
+          passwordChanged: "Palavra-passe alterada",
+          passwordReset: "Palavra-passe redefinida",
+          credentialAdded: "Método de entrada adicionado",
+          credentialRemoved: "Método de entrada removido",
+          emailChanged: "E-mail alterado",
+          sessionsRevoked: "Sessões terminadas",
+          locked: "Entrada temporariamente bloqueada",
+          googleLinked: "Conta Google associada",
+          dataExported: "Dados descarregados",
+        },
+      },
+    },
+    emailChange: {
+      title: "Alterar e-mail | Memoria Print",
+      heading: "Alterar e-mail",
+      lead: "Indique o novo e-mail. Enviamos um código para essa morada para confirmar que é sua.",
+      warning:
+        "As encomendas acompanham o e-mail: depois da alteração, verá as encomendas feitas com o novo.",
+      newEmail: "Novo e-mail",
+      send: "Enviar código",
+      sent: "Se a morada puder ser usada, enviaremos um código.",
+      codeHelp: (email) => `Introduza o código de 6 dígitos enviado para ${email}.`,
+      confirm: "Confirmar alteração",
+      resend: "Reenviar código",
+      another: "Usar outro e-mail",
+      invalid: "Esse código não funcionou. Confirme-o ou peça um novo.",
+      doneHeading: "E-mail alterado",
+      done: "O seu e-mail foi atualizado. Avisámos a morada anterior e terminámos a sessão nos outros dispositivos.",
+      back: "Voltar às definições",
+    },
+    erase: {
+      title: "Apagar conta | Memoria Print",
+      heading: "Apagar conta",
+      lead: "Esta ação é definitiva e não pode ser anulada.",
+      deletesTitle: "O que apagamos",
+      deletes: [
+        "A sua conta e os métodos de entrada (código por e-mail, palavra-passe, Google).",
+        "As sessões abertas e o histórico de atividade de segurança.",
+        "As suas subscrições de avisos e lista de espera com este e-mail.",
+      ],
+      keepsTitle: "O que guardamos e porquê",
+      keeps: [
+        "Encomendas, pagamentos e faturas, porque a lei obriga a conservá-los.",
+        "Os dados de entrega dessas encomendas, apenas enquanto for necessário para isso.",
+      ],
+      reentry:
+        "Se mais tarde entrar com este e-mail, é criada uma conta nova e vazia; as suas encomendas voltam a aparecer porque estão associados ao e-mail.",
+      stepUpHint: "Por segurança, pedimos um código antes de apagar a conta.",
+      confirm: "Compreendo que a minha conta será apagada e que isto não pode ser anulado.",
+      submit: "Apagar conta",
+      goodbyeHeading: "Conta apagada",
+      goodbyeBody: "A sua conta foi apagada. Obrigado por ter estado connosco.",
+      goodbyeSignIn: "Ir para entrar",
+      goodbyeShop: "Ver os prints",
+      back: "Voltar às definições",
+    },
+  },
+};
+
+const en: ShopTexts = {
+  nav: {
+    bag: "Bag",
+    bagWithCount: (count) => `Bag, ${count}`,
+    collections: "Collections",
+    collectionsLabel: "Shop collections",
+    home: "Home",
+    account: "My account",
+    signIn: "Sign in",
+  },
+  drawer: {
+    title: "Your bag",
+    description: "The prints you chose and the subtotal.",
+    emptyTitle: "Your bag is empty",
+    emptyLead: "When you pick a print, it shows up here.",
+    browse: "Browse the prints",
+    subtotal: "Subtotal",
+    totalsNote: "Shipping and the total are calculated at payment.",
+    viewBag: "View bag",
+    checkout: "Continue",
+    quantityOf: (quantity) => `Quantity: ${quantity}`,
+    decrease: (name) => `Decrease the quantity of ${name}`,
+    increase: (name) => `Increase the quantity of ${name}`,
+    remove: (name) => `Remove ${name} from your bag`,
+    unavailable: "Not available right now.",
+    error: "We could not update your bag. Please try again.",
+  },
+  state: {
+    loading: "Loading…",
+    retry: "Try again",
+    emptyTitle: "New prints coming soon",
+    emptyLead: "There are no prints available for this country yet. Please check back soon.",
+    home: "Go to the home page",
+  },
+  errors: {
+    catalog: "We could not load the prints right now.",
+    product: "We could not load this print right now.",
+    cart: "We could not load your bag right now.",
+    checkout: "We could not load the payment step right now.",
+    cartAction: "We could not update your bag. Please check the items and try again.",
+  },
+  status: {
+    [CatalogStatus.MarketNotOpen]: "The shop does not ship to your country yet.",
+    [CatalogStatus.Unavailable]: "Unavailable right now. Please try again later.",
+    [CatalogStatus.ItemUnavailable]: "This item is not available right now.",
+  },
+  index: {
+    title: "Prints | Memoria Print",
+    description:
+      "Original prints to keep what matters. Pick a print, choose the size that suits you and take it home.",
+    heading: "Prints to keep what matters",
+    lead: "Pick a print, choose the size that suits you and take it home.",
+  },
+  market: {
+    country: "Delivery country",
+    language: "Language",
+    closedOption: "My country is not on the list",
+    closedPick: "What is your country?",
+    placeholder: "Choose a country",
+  },
+  waitlist: {
+    title: "The shop has not reached your country yet",
+    lead: "Leave your email and we will let you know when it is time to receive your prints.",
+    email: "Your email",
+    submit: "Notify me",
+    sending: "Sending…",
+    emailInvalid: "Please check the email: it must look like name@example.com.",
+    disabledReason: "Tick the consent box and fill in the email to continue.",
+    policy: "Privacy policy",
+  },
+  newsletter: {
+    working: "Handling your request…",
+    confirmedTitle: "Subscription confirmed",
+    confirmedLead:
+      "Your email is on the list. You can cancel any time with one click in any message.",
+    unsubscribedTitle: "Email removed",
+    unsubscribedLead: "Your email was deleted from the list and you will not get more messages.",
+    invalidTitle: "This link is no longer valid",
+    invalidLead:
+      "The link may have expired or been used already. You can ask for a new one on the home page.",
+    resubscribe: "Go to the home page",
+    home: "Back to the shop",
+    confirmPageTitle: "Confirm subscription",
+    unsubscribePageTitle: "Cancel subscription",
+    confirmPromptTitle: "Confirm your subscription",
+    confirmPromptLead:
+      "To get news from Memoria Print by email, confirm that this email address is yours.",
+    confirmButton: "Confirm subscription",
+  },
+  newsletterAccount: {
+    heading: "News by email",
+    loading: "Loading your preference…",
+    loadFailed: "We could not load your preference.",
+    retry: "Try again",
+    opensNewTab: "(opens in a new tab)",
+    savedOn: "You will receive news by email.",
+    savedOff: "You will no longer receive news by email.",
+    failed: "We could not save the change. Please try again.",
+    rateLimited: "You made several changes in a row. Wait a moment and try again.",
+    unsubscribeNote: "Every news email includes its own link to unsubscribe.",
+    policy: "Privacy policy",
+  },
+  waitlistPages: {
+    working: "Taking care of your request…",
+    promptConfirmTitle: "Confirm your email",
+    promptConfirmLead:
+      "To be told when the shop reaches your country, confirm that this email is yours.",
+    confirmButton: "Confirm email",
+    promptForgetTitle: "Remove your email",
+    promptForgetLead: "If you no longer want to be told, remove your email from the waiting list.",
+    forgetButton: "Remove email",
+    confirmedTitle: "You are on the list",
+    confirmedLead: "We will tell you as soon as it is available.",
+    forgottenTitle: "Email removed",
+    forgottenLead: "We removed your email. The door stays open.",
+    invalidTitle: "This link was already used or has expired",
+    invalidLead: "You can leave your email in the shop again to get a new one.",
+    catalog: "See the prints",
+    home: "Go to the home page",
+    confirmPageTitle: "Confirm email | Memoria Print",
+    forgetPageTitle: "Remove email | Memoria Print",
+  },
+  product: {
+    title: "Print | Memoria Print",
+    description: "Choose the size and add this print to your bag.",
+    back: "Back to prints",
+    leadTime: (days) => `Made to order, in about ${days} days.`,
+    variantLegend: "Choose the size",
+    from: "From",
+    quantity: "Quantity",
+    add: "Add to bag",
+    adding: "Adding…",
+    added: "Print added to your bag.",
+    viewBag: "View bag",
+    quantityRange: (max) => `Choose a quantity between 1 and ${max}.`,
+    addFailed: "We could not add it right now. Please try again.",
+    noImage: "Image coming soon",
+  },
+  favorites: {
+    navLabel: "Favorites",
+    title: "Favorites | Memoria Print",
+    heading: "Your favorites",
+    lead: "The prints you saved to look at later.",
+    add: (name) => `Save ${name} to favorites`,
+    remove: (name) => `Remove ${name} from favorites`,
+    signIn: (name) => `Sign in to save ${name} to favorites`,
+    saveFailed: "We could not update your favorites. Please try again.",
+    limit: "You reached the favorites limit. Remove one to save another.",
+    empty: "You have no favorites yet",
+    emptyHint: "Tap the heart on a print to save it here.",
+    emptyCta: "See the prints",
+    loadError: "We could not load your favorites. Please try again.",
+    from: "From",
+    addToBag: "Add to bag",
+    addAll: "Add all to bag",
+    adding: "Adding…",
+    added: "Added to your bag",
+    chooseOptions: "Choose options",
+    failedItem: "We could not add it. Please try again.",
+    addSummary: (added, total) => `${added} of ${total} added to your bag.`,
+    unavailableNote: "Prints that are no longer available do not appear in this list.",
+    removeButton: "Remove",
+    addToBagFor: (name) => `Add to bag: ${name}`,
+    removedMessage: (name) => `${name} was removed from favorites.`,
+  },
+  cancellation: {
+    button: "Cancel order",
+    dialogTitle: "Cancel this order?",
+    dialogBody:
+      "If you confirm, the order is cancelled and the amount paid is refunded in full to the original payment method.",
+    confirm: "Yes, cancel",
+    keep: "Keep order",
+    working: "Cancelling…",
+    cancelled: "The order was cancelled. We sent you an e-mail.",
+    verifying: "We are confirming the cancellation. You can come back to this page later.",
+    previousFailed: "The previous cancellation attempt was not completed. You can try again or",
+    previousFailedHelp: "contact us.",
+    notEligible: "This order can no longer be cancelled here.",
+    notEligibleHelp: "Contact us if you need help.",
+    quietHeading: "Need to cancel?",
+    failed: "We could not cancel right now. Please try again.",
+  },
+  invoices: {
+    heading: "Documents",
+    listLabel: "Order documents",
+    invoice: "Document",
+    creditNote: "Credit note",
+    open: "Open",
+    opening: "Opening…",
+    openFor: (label, reference) => `Open ${label} ${reference}`,
+    loading: "Loading documents…",
+    retry: "Try again",
+    failed: "We could not open the document. Please try again.",
+  },
+  reorder: {
+    button: "Order again",
+    buttonFor: (number) => `Order again from order ${number}`,
+    adding: "Adding…",
+    summary: (added, total) => `We added ${added} of ${total} prints to your bag.`,
+    priceNote: "Prices and availability are today's and may differ from the original order.",
+    viewBag: "View bag",
+    noneAdded: "We could not add any print to your bag.",
+    notFound: "We could not find this order.",
+    empty: "This order has no prints to repeat.",
+    marketClosed: "The store is not available right now. Please try again later.",
+    failed: "We could not repeat this order. Please try again.",
+    unavailable: "no longer available",
+    limit: "does not fit in the bag because of the quantity or item limits",
+    closed: "the store is not available right now",
+    lineFailed: "could not be added",
+    lineIssue: (name, reason) => `${name}: ${reason}.`,
+  },
+  addresses: {
+    navLabel: "Addresses",
+    title: "Addresses | Memoria Print",
+    heading: "Your addresses",
+    lead: "Save up to 5 delivery addresses in your account.",
+    listLabel: "Address list",
+    empty: "You have no saved addresses yet",
+    emptyHint: "Add an address to have it at hand for your next orders.",
+    count: (count, max) => `${count} of ${max} addresses saved.`,
+    add: "Add address",
+    addTitle: "New address",
+    editTitle: "Edit address",
+    loadError: "We could not load your addresses. Please try again.",
+    optional: "(optional)",
+    fields: {
+      label: "Label (for example, Home)",
+      name: "Recipient name",
+      line1: "Address",
+      line2: "Apartment, door or extra details",
+      city: "City",
+      region: "Region",
+      postalCode: "Postal code",
+      country: "Country (2 letters)",
+      countryHint: "Use the 2-letter code, for example PT.",
+    },
+    save: "Save address",
+    saving: "Saving…",
+    cancel: "Cancel",
+    edit: "Edit",
+    editFor: (name) => `Edit the address ${name}`,
+    remove: "Delete",
+    removeFor: (name) => `Delete the address ${name}`,
+    deleteTitle: "Delete this address?",
+    deleteBody:
+      "The address is no longer saved in your account. Orders already placed do not change.",
+    deleteConfirm: "Delete address",
+    saved: "Address saved.",
+    deleted: "Address deleted.",
+    saveFailed: "We could not save the address. Check the fields and try again.",
+    deleteFailed: "We could not delete the address. Please try again.",
+    limit: "You reached the limit of 5 addresses. Delete one to add another.",
+    conflict:
+      "This address was changed on another device. We refreshed the list; please try again.",
+    gone: "This address no longer exists.",
+    invalid: "Check the address fields.",
+    privacy:
+      "We keep this data only for you and you can delete it whenever you want. Deleting your account erases the addresses.",
+    back: "Back to settings",
+  },
+  card: {
+    quickAdd: (name) => `Add ${name} to your bag`,
+    adding: "Adding…",
+    chooseOptions: "Choose options",
+    chooseOptionsFor: (name) => `Choose options for ${name}`,
+    added: "Added to your bag",
+    addFailed: "We could not add it. Please try again.",
+    sortLabel: "Sort by",
+    sortRelevance: "Relevance",
+    sortPriceAsc: "Price: low to high",
+    sortPriceDesc: "Price: high to low",
+    results: (count) => (count === 1 ? "1 print" : `${count} prints`),
+  },
+  catalog: {
+    searchLabel: "Search for a print",
+    allCollections: "All prints",
+    availableOnly: "Available only",
+    clear: "Clear filters",
+    noResultsTitle: "No prints found",
+    noResultsLead: "Try another word or clear the filters to see every print.",
+    emptyTitle: "We are preparing new prints",
+    emptyLead: "There are no prints to show yet. Please check back soon.",
+    unavailable: "Unavailable",
+    unavailableAction: (name) => `${name}: not available right now`,
+    showMore: "Show more prints",
+    showing: (shown, total) => `Showing ${shown} of ${total}`,
+  },
+  cart: {
+    title: "Bag | Memoria Print",
+    heading: "Your bag",
+    emptyTitle: "Your bag is empty",
+    emptyLead: "Choose a print to get started.",
+    backToCatalog: "Back to prints",
+    checkout: "Continue",
+    clear: "Empty the bag",
+    blockedNote: "Remove the unavailable prints from your bag to continue.",
+    paymentNotCompleted: "The payment was not completed. Your bag is still here.",
+    update: "Update",
+    remove: "Remove from bag",
+    unavailable: "This print is not available right now. Remove it from your bag to continue.",
+    sku: "Ref.",
+  },
+  checkout: {
+    title: "Payment | Memoria Print",
+    heading: "Where should we send your prints?",
+    lead: "Confirm your details. Payment happens in a secure environment, in the next step.",
+    empty: "Your bag is empty.",
+    backToBag: "Back to bag",
+    submit: "Go to payment",
+    sending: "Opening payment…",
+    invalidField: "Please check this field.",
+    emailInvalid: "Please check the email: it must look like name@example.com.",
+    termsRequired: "To continue, accept the terms of purchase.",
+    termsUnavailable: "The terms of purchase are not available right now. Please try later.",
+    genericError: "We could not open the payment. Please try again; your bag was kept.",
+    termsLink: "Read the terms",
+    formInvalid: "Please review the highlighted fields before continuing.",
+    termsText: "I have read and accept the terms of purchase",
+    termsVersion: "version",
+    country: "Delivery country",
+    fields: {
+      email: "Email",
+      name: "Full name",
+      phone: "Phone (optional)",
+      line1: "Address",
+      line2: "Apartment, suite (optional)",
+      postalCode: "Postal code",
+      city: "City",
+      region: "State or region (optional)",
+    },
+  },
+  checkoutAddresses: {
+    label: "Use a saved address",
+    manual: "Enter another address",
+    filled: (label) => `Address filled in: ${label}`,
+    reverted: 'Address edited. The selection changed to "Enter another address".',
+    otherCountry: "You have saved addresses, but none for this delivery country.",
+  },
+  thanks: {
+    title: "Thank you | Memoria Print",
+    heading: "We are confirming your payment",
+    lead: "Once the payment is confirmed, you will receive an email. It may take a few minutes.",
+    note: "This page does not confirm the payment by itself. There is no need to pay again.",
+    track: "Track an order",
+    catalog: "Back to prints",
+  },
+  support: {
+    link: "Contact us",
+    generalSubject: "Customer support",
+    orderSubject: "Support for order {number}",
+    newTitle: "New support request",
+    newHeading: "Contact us",
+    newLead: "Tell us what is going on. The team replies in your account and by e-mail.",
+    cardWarning: "Do not send card details or passwords.",
+    categoryLabel: "Request topic",
+    categories: { order: "Order", dataRequest: "Data request", other: "Something else" },
+    kindLabel: "What you need",
+    kinds: {
+      access: "Access my data",
+      erasure: "Erase my data",
+      rectification: "Correct my data",
+      other: "Other request",
+    },
+    dataHint:
+      "You can export or delete your data directly in the account settings. This request is kept as a record.",
+    dataExportLink: "Export my data",
+    dataEraseLink: "Delete account",
+    orderLabel: "Order number (optional)",
+    orderHint: "Only orders placed with this account e-mail.",
+    subjectLabel: "Title",
+    bodyLabel: "Message",
+    bodyCount: (used, max) => `${used} of ${max} characters`,
+    attachmentsLabel: "Images (optional)",
+    attachmentsHint: "Up to 3 JPEG, PNG or WebP images, 5 MB each at most.",
+    addImages: "Add images",
+    removeImage: (name) => `Remove image ${name}`,
+    previewAlt: (name) => `Preview of ${name}`,
+    imageCount: (used, max) => `${used} of ${max} images`,
+    honeypotLabel: "Leave this field empty",
+    submit: "Send request",
+    sending: "Sending...",
+    errors: {
+      category: "Choose the request topic.",
+      kind: "Choose what you need.",
+      subject: "The title must have between 3 and 120 characters.",
+      body: "The message must have between 1 and 4000 characters.",
+      order: "Check the order number.",
+      orderNotFound: "We could not find that order in this account.",
+      attachmentMime: "Only JPEG, PNG or WebP images are accepted.",
+      attachmentSize: "Each image can be 5 MB at most.",
+      attachmentCount: "You can attach up to 3 images.",
+      attachmentUnavailable: "The images could not be saved. Please try again.",
+      requestTooLarge:
+        "The request could not be sent. It may be too large: reduce the images and try again.",
+      limit: "You have too many open requests. Close one before opening another.",
+      rateLimited: "You sent many requests in a row. Please try again later.",
+      generic: "The request could not be sent. Please try again.",
+    },
+    successHeading: "Request sent",
+    successNumber: (number) => `Your request number is ${number}.`,
+    successBody: "The team will reply in your account and by e-mail.",
+    successView: "View the request",
+    successAgain: "Send another request",
+    emailFallback: "Prefer e-mail?",
+    navLabel: "Support",
+    orderHelp: "I need help with this order",
+    ticketLink: "Open a support request",
+    listTitle: "My support requests",
+    listHeading: "Your support requests",
+    listLead: "Follow your conversations with the team here.",
+    listLabel: "Support requests",
+    loadMore: "Show more requests",
+    loadError: "We could not load your support requests.",
+    emptyTitle: "You have no support requests yet",
+    emptyBody:
+      "If you need help with an order or your account, open a request and the team will reply here.",
+    emptyCta: "Open a support request",
+    newRequest: "New request",
+    orderRef: (number) => `Order ${number}`,
+    lastActivity: (date) => `Last activity: ${date}`,
+    statuses: {
+      open: "Open",
+      answered: "Answered",
+      waitingCustomer: "Waiting for your reply",
+      closed: "Closed",
+    },
+    statusHints: {
+      open: "We received your request. The team will reply on this page and by e-mail.",
+      answered:
+        "The team has replied. If it is sorted, you can close the request; if not, reply below.",
+      waitingCustomer: "The team needs more information from you. Reply below to continue.",
+      closed: "This request is closed.",
+    },
+    threadTitle: "Support request",
+    back: "Back to support requests",
+    ticketNumber: (number) => `Request no. ${number}`,
+    openedOn: (date) => `Opened on ${date}`,
+    messagesLabel: "Messages",
+    authors: { customer: "You", staff: "Memoria Print team" },
+    notFoundTitle: "Request not found",
+    notFoundBody: "This support request does not exist or does not belong to this account.",
+    attachmentsShown: "Attached images",
+    attachmentView: (name) => `View image ${name}`,
+    attachmentLoading: "Loading the image...",
+    attachmentError: "We could not open the image. Please try again.",
+    attachmentOpen: (name) => `Open image ${name} in a new tab`,
+    attachmentAlt: (name) => `Attached image: ${name}`,
+    attachmentNameless: "image",
+    replyHeading: "Reply",
+    replyLabel: "Your reply",
+    replySubmit: "Send reply",
+    replySending: "Sending...",
+    replyDone: "Reply sent.",
+    closedReopen: "This request is closed. If you reply within 30 days, it will be reopened.",
+    closedExpired:
+      "This request has been closed too long to be reopened. Please open a new request.",
+    replyUnavailable: "You cannot reply to this request right now.",
+    closeButton: "Close request",
+    closeTitle: "Close this request?",
+    closeBody:
+      "It will be marked as resolved. You can reopen it by replying within the next 30 days.",
+    closeConfirm: "Close request",
+    closeCancel: "Cancel",
+    closing: "Closing...",
+    closeDone: "Request closed.",
+    expired: "This request can no longer be reopened. Please open a new request.",
+    messageLimit: "This request reached its message limit. Please open a new request.",
+    attachmentLimit: "This request reached its image limit.",
+  },
+  dataRequest: {
+    heading: "Your data",
+    body: "For any other request about personal data, open a data request. The team replies after confirming your identity.",
+    subject: "Personal data request",
+    link: "Open a data request",
+    requestHeading: "Data request",
+    eraseHint: "You can also delete your account directly:",
+  },
+  dataExport: {
+    heading: "Download your data",
+    body: "Get a JSON file with your account data: e-mail, language, sign-in methods, sessions, order summaries, favorites and saved addresses. It does not include passwords or codes. For your security, we will ask you to confirm your identity.",
+    button: "Download my data",
+    busy: "Preparing the file…",
+    done: "The file was downloaded. Keep it somewhere safe.",
+    error: "We could not prepare the file. Please try again later.",
+  },
+  claim: {
+    heading: "Keep your orders",
+    body: "Create an account to see this and future orders in one place.",
+    signUp: "Create account",
+    signIn: "Already have an account? Sign in",
+  },
+  track: {
+    title: "Track order | Memoria Print",
+    heading: "Track your order",
+    lead: "Enter the order and the email. We send a code to confirm it is yours.",
+    order: "Order number",
+    email: "Order email",
+    code: "Code received by email",
+    request: "Send code",
+    verify: "View order",
+    busy: "Please wait…",
+    status: "Status",
+    total: "Total",
+    statuses: {
+      confirmed: "Confirmed",
+      in_progress: "Being prepared",
+      ready: "Ready",
+      delivering: "On its way",
+      completed: "Delivered",
+      cancelled: "Cancelled",
+    },
+    statusFallback: "In progress",
+    invalid:
+      "We could not confirm it. Please check the order, the email and the code and try again.",
+  },
+  summary: {
+    title: "Summary",
+    items: (count) => (count === 1 ? "1 print" : `${count} prints`),
+    subtotal: "Subtotal",
+    shipping: "Shipping",
+    total: "Total",
+    atPayment: "At payment",
+    totalAtPayment: "Calculated at payment",
+    note: "Shipping and the total are calculated by us and shown on the Stripe payment page, before you confirm.",
+  },
+  line: {
+    decrease: (name) => `Decrease the quantity of ${name}`,
+    increase: (name) => `Increase the quantity of ${name}`,
+    remove: (name) => `Remove ${name} from the bag`,
+    each: "each",
+    quantityShort: (count) => `Qty ${count}`,
+  },
+  payFlow: {
+    contactTitle: "Your details",
+    deliveryTitle: "Delivery",
+    termsTitle: "Terms of purchase",
+    beforePayTitle: "Before you pay",
+    pay: "You will pay the total calculated by us, with shipping, shown on the Stripe payment page before you confirm.",
+    card: "Card details are handled by Stripe. They never pass through our servers.",
+    confirmation:
+      "The payment is only confirmed when we receive it from Stripe, not by the page you return to.",
+    withdrawal: "See the terms of purchase for the return and withdrawal conditions.",
+    secure: "Next, you will be taken to Stripe's secure environment.",
+  },
+  pdp: {
+    addToBag: "Add to bag",
+    shippingTitle: "Shipping and payment",
+    shippingBody:
+      "Shipping and the total are calculated and shown on Stripe's secure payment page before you confirm.",
+    decrease: "Decrease quantity",
+    increase: "Increase quantity",
+    quantityOf: (count) => `Quantity: ${count}`,
+    defaultVariant: "Single size",
+    galleryLabel: "Print images",
+    added: "Print added to your bag.",
+  },
+  timeline: {
+    label: "Order status",
+    done: "done",
+    current: "current",
+  },
+  account: {
+    title: {
+      signIn: "Sign in | Memoria Print",
+      signUp: "Create account | Memoria Print",
+      forgot: "Reset password | Memoria Print",
+      code: "Enter code | Memoria Print",
+      password: "Sign in with password | Memoria Print",
+      resetPassword: "Set password | Memoria Print",
+      orders: "Your orders | Memoria Print",
+      orderDetail: "Order | Memoria Print",
+      settings: "Settings | Memoria Print",
+    },
+    heading: {
+      signIn: "Sign in",
+      signUp: "Create account",
+      forgot: "Reset password",
+      password: "Sign in with password",
+      resetPassword: "Set password",
+    },
+    lead: {
+      signIn: "Enter your email. We send a code so you can sign in, no password needed.",
+      signUp: "Enter your email. We send a code to create your account.",
+      forgot: "Enter your email. We send a code to set a new password.",
+      password: "Sign in with your email and password.",
+      resetPassword: "Choose a password for your account.",
+    },
+    email: "Email",
+    emailHint: "Orders placed with this email show up in your account.",
+    password: {
+      label: "Password",
+      show: "Show password",
+      invalid: "Email or password incorrect. You can also sign in with an email code.",
+      useCode: "Send me a code instead",
+      forgot: "Forgot password",
+    },
+    newPassword: "New password",
+    confirmPassword: "Confirm password",
+    policy: {
+      hint: "10 or more characters. Longer is better. Paste is fine.",
+      short: "Use at least 10 characters.",
+      common: "This password is too common. Choose another one.",
+      email: "The password cannot contain part of your email.",
+      mismatch: "The passwords do not match.",
+    },
+    method: {
+      code: "Continue with email code",
+      password: "Sign in with password",
+      google: "Continue with Google",
+      or: "or",
+    },
+    link: {
+      forgot: "Forgot password",
+      signUp: "New here? Create account",
+      hasAccount: "Already have an account? Sign in",
+      usePassword: "Use a password instead",
+    },
+    terms: {
+      lead: "By continuing you accept the ",
+      terms: "terms of purchase",
+      join: " and the ",
+      privacy: "privacy policy",
+      end: ".",
+    },
+    skip: "Skip for now",
+    code: {
+      title: {
+        login: "Enter the code",
+        reset: "Enter the code",
+        linkGoogle: "Confirm it is your account",
+        changeEmail: "Confirm your new email",
+      },
+      help: (email, minutes) => `We sent a 6-digit code to ${email}. It lasts ${minutes} minutes.`,
+      label: "6-digit code",
+      confirm: "Confirm",
+      resend: "Resend code",
+      resendIn: (seconds) => `Resend in ${seconds} s`,
+      another: "Use another email",
+      invalid: "That code did not work. Check it or ask for a new one.",
+      expired: "The code expired. Ask for a new one.",
+    },
+    sent: "If this email can be used, we sent a code.",
+    stepUpSent: (email) => `We sent a verification code to ${email}.`,
+    submit: "Continue",
+    busy: "Please wait…",
+    orders: {
+      heading: "Your orders",
+      listLabel: "Order list",
+      signedInAs: (email) => `Signed in as ${email}`,
+      empty: "You have no orders in this account yet.",
+      emptyHint: "Orders placed with another email are not shown here.",
+      emptyCta: "Browse the prints",
+      total: "Total",
+      items: (count) => (count === 1 ? "1 print" : `${count} prints`),
+      loadMore: "Load more orders",
+      loadError: "We could not load more orders.",
+      support: "Contact us",
+    },
+    customOrders: {
+      heading: "Custom orders",
+      listLabel: "Custom order list",
+      hint: "Custom orders are followed and approved through our team's link.",
+      due: (date) => `Expected delivery: ${date}`,
+      awaitingApproval: "Waiting for your approval",
+      withLink:
+        "Use the link from our team's e-mail or ask us for help. The page asks for the password our team gives you.",
+      withoutLink: "If you cannot find the link, write to us.",
+      loadError: "Could not load the custom orders.",
+    },
+    orderDetail: {
+      back: "Your orders",
+      notFound: "We could not find this order.",
+      codeNote: "You can still look up this order with the code we send by e-mail.",
+      codeNoteLink: "Track an order",
+    },
+    nav: {
+      label: "Account",
+      orders: "Orders",
+      settings: "Settings",
+      signOut: "Sign out",
+      signingOut: "Signing out…",
+    },
+    signOutFailed: "We could not sign you out right now. Please try again.",
+    state: {
+      title: {
+        expired: "Your session ended",
+        locked: "Too many attempts",
+        rateLimited: "Too many attempts",
+        generic: "Something went wrong",
+        notFound: "We could not find this order",
+      },
+      body: {
+        expired: "For your security your session ended. Sign in again to continue.",
+        locked: "Too many attempts. Try again later.",
+        rateLimited: "Too many attempts. Try again later.",
+        generic: "We could not complete this right now. Please try again.",
+        notFound: "Check the order number or go back to your orders.",
+      },
+      retry: "Try again",
+      backToSignIn: "Back to sign in",
+      backToOrders: "Back to orders",
+    },
+    error: {
+      oauth: "We could not sign you in with Google. Try again or use an email code.",
+    },
+    passwordSaved: "Password saved. Other devices were signed out.",
+    settings: {
+      heading: "Settings",
+      lead: "Manage how you sign in and your preferences.",
+      linkedNotice: "Google is now linked to your account.",
+      unlinkedNotice: "Google was unlinked from your account.",
+      failed: "We could not finish that now. Try again.",
+      methods: {
+        heading: "Ways to sign in",
+        code: "E-mail code",
+        codeState: "Always available",
+        password: "Password",
+        passwordSet: "Set",
+        passwordNotSet: "Not set",
+        setPassword: "Set password",
+        changePassword: "Change password",
+        google: "Google",
+        googleLinked: "Linked",
+        googleNotLinked: "Not linked",
+        linkGoogle: "Link Google",
+        unlink: "Unlink Google",
+        unlinkTitle: "Unlink Google?",
+        unlinkBody:
+          "You will no longer be able to sign in with Google. You can still sign in with an e-mail code.",
+        unlinkConfirm: "Unlink",
+        cancel: "Cancel",
+        stepUpHint: "We will ask you to confirm it is you before continuing.",
+      },
+      language: {
+        heading: "Language",
+        label: "Preferred language",
+        save: "Save language",
+        saving: "Saving…",
+        saved: "Language saved.",
+        conflict: "Your preferences changed elsewhere. Reload the page and try again.",
+        reload: "Reload",
+        failed: "We could not save the language. Try again.",
+        options: { pt: "Português", en: "English", es: "Español" },
+      },
+      more: {
+        heading: "Account and security",
+        email: "Change e-mail",
+        sessions: "Active sessions",
+        erase: "Delete account",
+        addressesHeading: "Saved addresses",
+        addressesLink: "Manage addresses",
+      },
+    },
+    linkGoogle: {
+      title: "Confirm account | Memoria Print",
+      heading: "Confirm it is your account",
+      lead: (email) =>
+        `An account with this e-mail already exists. We sent a 6-digit code to ${email} to link Google.`,
+    },
+    sessions: {
+      title: "Active sessions | Memoria Print",
+      heading: "Active sessions",
+      lead: "The devices where you are signed in. Sign out of any you do not recognise.",
+      listLabel: "Session list",
+      current: "This device",
+      unknownDevice: "Unknown device",
+      country: (name) => `Country: ${name}`,
+      createdAt: (date) => `Signed in on ${date}`,
+      lastSeen: (date) => `Last used: ${date}`,
+      revoke: "Sign out",
+      revokeFor: (label) => `Sign out of ${label}`,
+      revoked: "Signed out of that device.",
+      revokeOthers: "Sign out of all other devices",
+      revokeOthersDone: "You were signed out of all other devices.",
+      stepUpHint: "For your security, we will ask for a code before signing out everywhere.",
+      noOthers: "There are no other active sessions.",
+      loadError: "We could not load your sessions.",
+      listUnavailable: "We cannot show the full list right now. Please try again in a moment.",
+      back: "Back to settings",
+      activity: {
+        heading: "Recent security activity",
+        listLabel: "Security activity list",
+        empty: "No security activity yet.",
+        loadError: "We could not load the activity.",
+        unknown: "Account activity",
+        events: {
+          passwordChanged: "Password changed",
+          passwordReset: "Password reset",
+          credentialAdded: "Sign-in method added",
+          credentialRemoved: "Sign-in method removed",
+          emailChanged: "Email changed",
+          sessionsRevoked: "Sessions signed out",
+          locked: "Sign-in temporarily locked",
+          googleLinked: "Google account linked",
+          dataExported: "Data downloaded",
+        },
+      },
+    },
+    emailChange: {
+      title: "Change email | Memoria Print",
+      heading: "Change email",
+      lead: "Enter the new email. We send a code to that address to confirm it is yours.",
+      warning:
+        "Your orders follow your email: after the change you will see the orders made with the new one.",
+      newEmail: "New email",
+      send: "Send code",
+      sent: "If the address can be used, we will send you a code.",
+      codeHelp: (email) => `Enter the 6-digit code we sent to ${email}.`,
+      confirm: "Confirm change",
+      resend: "Resend code",
+      another: "Use another email",
+      invalid: "That code did not work. Check it or ask for a new one.",
+      doneHeading: "Email changed",
+      done: "Your email was updated. We notified the previous address and signed out your other devices.",
+      back: "Back to settings",
+    },
+    erase: {
+      title: "Delete account | Memoria Print",
+      heading: "Delete account",
+      lead: "This is permanent and cannot be undone.",
+      deletesTitle: "What we delete",
+      deletes: [
+        "Your account and sign-in methods (email code, password, Google).",
+        "Open sessions and your security activity history.",
+        "Your newsletter and waitlist subscriptions for this email.",
+      ],
+      keepsTitle: "What we keep, and why",
+      keeps: [
+        "Orders, payments and invoices, because the law requires us to keep them.",
+        "The delivery details of those orders, only as long as that requires.",
+      ],
+      reentry:
+        "If you sign in with this email later, a new empty account is created; your orders show up again because they are linked to the email.",
+      stepUpHint: "For your security, we will ask for a code before deleting the account.",
+      confirm: "I understand my account will be deleted and this cannot be undone.",
+      submit: "Delete account",
+      goodbyeHeading: "Account deleted",
+      goodbyeBody: "Your account was deleted. Thank you for having been with us.",
+      goodbyeSignIn: "Go to sign in",
+      goodbyeShop: "See the prints",
+      back: "Back to settings",
+    },
+  },
+};
+
+const es: ShopTexts = {
+  nav: {
+    bag: "Cesta",
+    bagWithCount: (count) => `Cesta, ${count}`,
+    collections: "Colecciones",
+    collectionsLabel: "Colecciones de la tienda",
+    home: "Inicio",
+    account: "Mi cuenta",
+    signIn: "Iniciar sesión",
+  },
+  drawer: {
+    title: "Tu cesta",
+    description: "Los prints que elegiste y el subtotal.",
+    emptyTitle: "Tu cesta está vacía",
+    emptyLead: "Cuando elijas un print, aparecerá aquí.",
+    browse: "Ver los prints",
+    subtotal: "Subtotal",
+    totalsNote: "Los gastos de envío y el total se calculan en el pago.",
+    viewBag: "Ver cesta",
+    checkout: "Continuar",
+    quantityOf: (quantity) => `Cantidad: ${quantity}`,
+    decrease: (name) => `Disminuir la cantidad de ${name}`,
+    increase: (name) => `Aumentar la cantidad de ${name}`,
+    remove: (name) => `Quitar ${name} de la cesta`,
+    unavailable: "No disponible por ahora.",
+    error: "No pudimos actualizar la cesta. Inténtalo de nuevo.",
+  },
+  state: {
+    loading: "Cargando…",
+    retry: "Intentarlo de nuevo",
+    emptyTitle: "Pronto, nuevos prints por aquí",
+    emptyLead: "Todavía no hay prints disponibles para este país. Vuelve en un rato.",
+    home: "Ir al inicio",
+  },
+  errors: {
+    catalog: "No se pudieron cargar los prints en este momento.",
+    product: "No se pudo cargar este print en este momento.",
+    cart: "No se pudo cargar la cesta en este momento.",
+    checkout: "No se pudo cargar el pago en este momento.",
+    cartAction: "No se pudo actualizar la cesta. Revisa los artículos e inténtalo de nuevo.",
+  },
+  status: {
+    [CatalogStatus.MarketNotOpen]: "La tienda todavía no envía a tu país.",
+    [CatalogStatus.Unavailable]: "No disponible por ahora. Inténtalo de nuevo más tarde.",
+    [CatalogStatus.ItemUnavailable]: "Este artículo no está disponible por ahora.",
+  },
+  index: {
+    title: "Prints | Memoria Print",
+    description:
+      "Prints de autor para guardar lo que importa. Elige un print, el formato que te encaje y llévalo a casa.",
+    heading: "Prints para guardar lo que importa",
+    lead: "Elige un print, el formato que te encaje y llévalo a casa.",
+  },
+  market: {
+    country: "País de entrega",
+    language: "Idioma",
+    closedOption: "Mi país no está en la lista",
+    closedPick: "¿Cuál es tu país?",
+    placeholder: "Elige el país",
+  },
+  waitlist: {
+    title: "La tienda todavía no ha llegado a tu país",
+    lead: "Déjanos tu email y te avisamos cuando sea el momento de recibir tus prints.",
+    email: "Tu email",
+    submit: "Quiero recibir el aviso",
+    sending: "Enviando…",
+    emailInvalid: "Revisa el email: debe tener el formato nombre@ejemplo.com.",
+    disabledReason: "Marca la aceptación y rellena el email para continuar.",
+    policy: "Política de privacidad",
+  },
+  newsletter: {
+    working: "Procesando tu solicitud…",
+    confirmedTitle: "Suscripción confirmada",
+    confirmedLead:
+      "Tu correo está en la lista. Puedes darte de baja cuando quieras, con un clic en cualquier mensaje.",
+    unsubscribedTitle: "Correo eliminado",
+    unsubscribedLead: "Tu correo se ha borrado de la lista y no recibirás más mensajes.",
+    invalidTitle: "Este enlace ya no es válido",
+    invalidLead:
+      "El enlace puede haber caducado o ya se ha usado. Puedes pedir uno nuevo en la página de inicio.",
+    resubscribe: "Ir a la página de inicio",
+    home: "Volver a la tienda",
+    confirmPageTitle: "Confirmar suscripción",
+    unsubscribePageTitle: "Cancelar suscripción",
+    confirmPromptTitle: "Confirma tu suscripción",
+    confirmPromptLead:
+      "Para recibir novedades de Memoria Print por correo, confirma que este correo es tuyo.",
+    confirmButton: "Confirmar suscripción",
+  },
+  newsletterAccount: {
+    heading: "Novedades por correo electrónico",
+    loading: "Cargando tu preferencia…",
+    loadFailed: "No pudimos cargar tu preferencia.",
+    retry: "Intentar de nuevo",
+    opensNewTab: "(se abre en otra pestaña)",
+    savedOn: "Recibirás novedades por correo electrónico.",
+    savedOff: "Dejarás de recibir novedades por correo electrónico.",
+    failed: "No pudimos guardar el cambio. Inténtalo de nuevo.",
+    rateLimited: "Hiciste varios cambios seguidos. Espera un momento e inténtalo de nuevo.",
+    unsubscribeNote: "Cada correo de novedades incluye su propio enlace para darte de baja.",
+    policy: "Política de privacidad",
+  },
+  waitlistPages: {
+    working: "Estamos gestionando tu solicitud…",
+    promptConfirmTitle: "Confirma tu correo electrónico",
+    promptConfirmLead:
+      "Para que te avisemos cuando la tienda llegue a tu país, confirma que este correo es tuyo.",
+    confirmButton: "Confirmar correo",
+    promptForgetTitle: "Elimina tu correo electrónico",
+    promptForgetLead: "Si ya no quieres que te avisemos, elimina tu correo de la lista de espera.",
+    forgetButton: "Eliminar correo",
+    confirmedTitle: "Estás en la lista",
+    confirmedLead: "Te avisamos en cuanto esté disponible.",
+    forgottenTitle: "Correo eliminado",
+    forgottenLead: "Hemos eliminado tu correo. La puerta sigue abierta.",
+    invalidTitle: "Este enlace ya se usó o ha caducado",
+    invalidLead: "Puedes volver a dejar tu correo en la tienda para recibir uno nuevo.",
+    catalog: "Ver los prints",
+    home: "Ir al inicio",
+    confirmPageTitle: "Confirmar correo | Memoria Print",
+    forgetPageTitle: "Eliminar correo | Memoria Print",
+  },
+  product: {
+    title: "Print | Memoria Print",
+    description: "Elige el formato y lleva este print a tu cesta.",
+    back: "Volver a los prints",
+    leadTime: (days) => `Fabricado bajo pedido, en unos ${days} días.`,
+    variantLegend: "Elige el formato",
+    from: "Desde",
+    quantity: "Cantidad",
+    add: "Añadir a la cesta",
+    adding: "Añadiendo…",
+    added: "Print añadido a la cesta.",
+    viewBag: "Ver cesta",
+    quantityRange: (max) => `Elige una cantidad entre 1 y ${max}.`,
+    addFailed: "No se pudo añadir en este momento. Inténtalo de nuevo.",
+    noImage: "Imagen próximamente",
+  },
+  favorites: {
+    navLabel: "Favoritos",
+    title: "Favoritos | Memoria Print",
+    heading: "Tus favoritos",
+    lead: "Los prints que guardaste para ver más tarde.",
+    add: (name) => `Guardar ${name} en favoritos`,
+    remove: (name) => `Quitar ${name} de favoritos`,
+    signIn: (name) => `Inicia sesión para guardar ${name} en favoritos`,
+    saveFailed: "No pudimos actualizar tus favoritos. Inténtalo de nuevo.",
+    limit: "Has alcanzado el límite de favoritos. Quita alguno para guardar otro.",
+    empty: "Aún no tienes favoritos",
+    emptyHint: "Toca el corazón de un print para guardarlo aquí.",
+    emptyCta: "Ver los prints",
+    loadError: "No pudimos cargar tus favoritos. Inténtalo de nuevo.",
+    from: "Desde",
+    addToBag: "Añadir a la cesta",
+    addAll: "Añadir todos a la cesta",
+    adding: "Añadiendo…",
+    added: "Añadido a la cesta",
+    chooseOptions: "Elegir opciones",
+    failedItem: "No pudimos añadirlo. Inténtalo de nuevo.",
+    addSummary: (added, total) => `${added} de ${total} añadidos a la cesta.`,
+    unavailableNote: "Los prints que ya no están disponibles no aparecen en esta lista.",
+    removeButton: "Quitar",
+    addToBagFor: (name) => `Añadir a la cesta: ${name}`,
+    removedMessage: (name) => `${name} se quitó de favoritos.`,
+  },
+  cancellation: {
+    button: "Cancelar pedido",
+    dialogTitle: "¿Cancelar este pedido?",
+    dialogBody:
+      "Si lo confirmas, el pedido se cancela y el importe pagado se devuelve íntegramente al medio de pago original.",
+    confirm: "Sí, cancelar",
+    keep: "Mantener pedido",
+    working: "Cancelando…",
+    cancelled: "El pedido se ha cancelado. Te hemos enviado un e-mail.",
+    verifying: "Estamos confirmando la cancelación. Puedes volver a esta página más tarde.",
+    previousFailed:
+      "El intento de cancelación anterior no se completó. Puedes intentarlo de nuevo o",
+    previousFailedHelp: "escribirnos.",
+    notEligible: "Este pedido ya no se puede cancelar aquí.",
+    notEligibleHelp: "Escríbenos si necesitas ayuda.",
+    quietHeading: "¿Necesitas cancelar?",
+    failed: "No se pudo cancelar ahora. Inténtalo de nuevo.",
+  },
+  invoices: {
+    heading: "Documentos",
+    listLabel: "Documentos del pedido",
+    invoice: "Documento",
+    creditNote: "Nota de crédito",
+    open: "Abrir",
+    opening: "Abriendo…",
+    openFor: (label, reference) => `Abrir ${label} ${reference}`,
+    loading: "Cargando documentos…",
+    retry: "Intentar de nuevo",
+    failed: "No se pudo abrir el documento. Inténtalo de nuevo.",
+  },
+  reorder: {
+    button: "Pedir de nuevo",
+    buttonFor: (number) => `Pedir de nuevo el pedido ${number}`,
+    adding: "Añadiendo…",
+    summary: (added, total) => `Hemos añadido ${added} de ${total} prints a la cesta.`,
+    priceNote:
+      "Los precios y la disponibilidad son los de hoy y pueden diferir del pedido original.",
+    viewBag: "Ver cesta",
+    noneAdded: "No hemos podido añadir ningún print a la cesta.",
+    notFound: "No encontramos este pedido.",
+    empty: "Este pedido no tiene prints para repetir.",
+    marketClosed: "La tienda no está disponible en este momento. Inténtalo más tarde.",
+    failed: "No hemos podido repetir este pedido. Inténtalo de nuevo.",
+    unavailable: "ya no está disponible",
+    limit: "no cabe en la cesta por los límites de cantidad o de artículos",
+    closed: "la tienda no está disponible en este momento",
+    lineFailed: "no se ha podido añadir",
+    lineIssue: (name, reason) => `${name}: ${reason}.`,
+  },
+  addresses: {
+    navLabel: "Direcciones",
+    title: "Direcciones | Memoria Print",
+    heading: "Tus direcciones",
+    lead: "Guarda hasta 5 direcciones de entrega en tu cuenta.",
+    listLabel: "Lista de direcciones",
+    empty: "Aún no tienes direcciones guardadas",
+    emptyHint: "Añade una dirección para tenerla a mano en tus próximos pedidos.",
+    count: (count, max) => `${count} de ${max} direcciones guardadas.`,
+    add: "Añadir dirección",
+    addTitle: "Nueva dirección",
+    editTitle: "Editar dirección",
+    loadError: "No pudimos cargar tus direcciones. Inténtalo de nuevo.",
+    optional: "(opcional)",
+    fields: {
+      label: "Etiqueta (por ejemplo, Casa)",
+      name: "Nombre del destinatario",
+      line1: "Dirección",
+      line2: "Piso, puerta o complemento",
+      city: "Localidad",
+      region: "Región",
+      postalCode: "Código postal",
+      country: "País (2 letras)",
+      countryHint: "Usa el código de 2 letras, por ejemplo PT.",
+    },
+    save: "Guardar dirección",
+    saving: "Guardando…",
+    cancel: "Cancelar",
+    edit: "Editar",
+    editFor: (name) => `Editar la dirección ${name}`,
+    remove: "Eliminar",
+    removeFor: (name) => `Eliminar la dirección ${name}`,
+    deleteTitle: "¿Eliminar esta dirección?",
+    deleteBody:
+      "La dirección deja de estar guardada en tu cuenta. Los pedidos ya hechos no cambian.",
+    deleteConfirm: "Eliminar dirección",
+    saved: "Dirección guardada.",
+    deleted: "Dirección eliminada.",
+    saveFailed: "No pudimos guardar la dirección. Revisa los campos e inténtalo de nuevo.",
+    deleteFailed: "No pudimos eliminar la dirección. Inténtalo de nuevo.",
+    limit: "Has alcanzado el límite de 5 direcciones. Elimina una para añadir otra.",
+    conflict:
+      "Esta dirección se cambió en otro dispositivo. Actualizamos la lista; inténtalo de nuevo.",
+    gone: "Esta dirección ya no existe.",
+    invalid: "Revisa los campos de la dirección.",
+    privacy:
+      "Guardamos estos datos solo para ti y puedes eliminarlos cuando quieras. Eliminar la cuenta borra las direcciones.",
+    back: "Volver a ajustes",
+  },
+  card: {
+    quickAdd: (name) => `Añadir ${name} a la cesta`,
+    adding: "Añadiendo…",
+    chooseOptions: "Elegir opciones",
+    chooseOptionsFor: (name) => `Elegir opciones de ${name}`,
+    added: "Añadido a la cesta",
+    addFailed: "No se pudo añadir. Inténtalo de nuevo.",
+    sortLabel: "Ordenar por",
+    sortRelevance: "Relevancia",
+    sortPriceAsc: "Precio: de menor a mayor",
+    sortPriceDesc: "Precio: de mayor a menor",
+    results: (count) => (count === 1 ? "1 print" : `${count} prints`),
+  },
+  catalog: {
+    searchLabel: "Buscar un print",
+    allCollections: "Todos los prints",
+    availableOnly: "Solo los disponibles",
+    clear: "Quitar filtros",
+    noResultsTitle: "No encontramos ningún print",
+    noResultsLead: "Prueba con otra palabra o quita los filtros para ver todos los prints.",
+    emptyTitle: "Estamos preparando nuevos prints",
+    emptyLead: "Todavía no hay prints para mostrar. Vuelve en un rato.",
+    unavailable: "No disponible",
+    unavailableAction: (name) => `${name}: no disponible por ahora`,
+    showMore: "Mostrar más prints",
+    showing: (shown, total) => `Mostrando ${shown} de ${total}`,
+  },
+  cart: {
+    title: "Cesta | Memoria Print",
+    heading: "Tu cesta",
+    emptyTitle: "Tu cesta está vacía",
+    emptyLead: "Elige un print para empezar.",
+    backToCatalog: "Volver a los prints",
+    checkout: "Continuar",
+    clear: "Vaciar la cesta",
+    blockedNote: "Quita de la cesta los prints no disponibles para continuar.",
+    paymentNotCompleted: "El pago no se completó. Tu cesta sigue aquí.",
+    update: "Actualizar",
+    remove: "Quitar de la cesta",
+    unavailable: "Este print no está disponible por ahora. Quítalo de la cesta para continuar.",
+    sku: "Ref.",
+  },
+  checkout: {
+    title: "Pago | Memoria Print",
+    heading: "¿Adónde llevamos tus prints?",
+    lead: "Confirma tus datos. El pago se hace en un entorno seguro, en el paso siguiente.",
+    empty: "Tu cesta está vacía.",
+    backToBag: "Volver a la cesta",
+    submit: "Ir al pago",
+    sending: "Abriendo el pago…",
+    invalidField: "Revisa este campo.",
+    emailInvalid: "Revisa el email: debe tener el formato nombre@ejemplo.com.",
+    termsRequired: "Para continuar, acepta los términos de compra.",
+    termsUnavailable: "Los términos de compra no están disponibles por ahora. Inténtalo más tarde.",
+    genericError: "No se pudo abrir el pago. Inténtalo de nuevo; tu cesta se ha conservado.",
+    termsLink: "Leer los términos",
+    formInvalid: "Revisa los campos marcados antes de continuar.",
+    termsText: "He leído y acepto los términos de compra",
+    termsVersion: "versión",
+    country: "País de entrega",
+    fields: {
+      email: "Email",
+      name: "Nombre completo",
+      phone: "Teléfono (opcional)",
+      line1: "Dirección",
+      line2: "Complemento (opcional)",
+      postalCode: "Código postal",
+      city: "Ciudad",
+      region: "Provincia o región (opcional)",
+    },
+  },
+  checkoutAddresses: {
+    label: "Usar una dirección guardada",
+    manual: "Escribir otra dirección",
+    filled: (label) => `Dirección rellenada: ${label}`,
+    reverted: "Dirección editada. La selección pasó a «Escribir otra dirección».",
+    otherCountry: "Tienes direcciones guardadas, pero ninguna para este país de entrega.",
+  },
+  thanks: {
+    title: "Gracias | Memoria Print",
+    heading: "Estamos confirmando tu pago",
+    lead: "En cuanto se confirme el pago, recibirás un email. Puede tardar unos minutos.",
+    note: "Esta página no confirma el pago por sí sola. No hace falta pagar de nuevo.",
+    track: "Seguir un pedido",
+    catalog: "Volver a los prints",
+  },
+  support: {
+    link: "Habla con nosotros",
+    generalSubject: "Atención al cliente",
+    orderSubject: "Atención al pedido {number}",
+    newTitle: "Nueva solicitud de ayuda",
+    newHeading: "Escríbenos",
+    newLead: "Cuéntanos qué pasa. El equipo responde en tu cuenta y por correo.",
+    cardWarning: "No envíes datos de tarjeta ni contraseñas.",
+    categoryLabel: "Asunto de la solicitud",
+    categories: { order: "Pedido", dataRequest: "Solicitud de datos", other: "Otro asunto" },
+    kindLabel: "Qué necesitas",
+    kinds: {
+      access: "Acceder a mis datos",
+      erasure: "Borrar mis datos",
+      rectification: "Corregir mis datos",
+      other: "Otra solicitud",
+    },
+    dataHint:
+      "Puedes exportar o eliminar tus datos directamente en los ajustes de la cuenta. Esta solicitud queda registrada.",
+    dataExportLink: "Exportar mis datos",
+    dataEraseLink: "Eliminar cuenta",
+    orderLabel: "Número de pedido (opcional)",
+    orderHint: "Solo pedidos hechos con el correo de esta cuenta.",
+    subjectLabel: "Título",
+    bodyLabel: "Mensaje",
+    bodyCount: (used, max) => `${used} de ${max} caracteres`,
+    attachmentsLabel: "Imágenes (opcional)",
+    attachmentsHint: "Hasta 3 imágenes JPEG, PNG o WebP, de 5 MB como máximo cada una.",
+    addImages: "Añadir imágenes",
+    removeImage: (name) => `Quitar la imagen ${name}`,
+    previewAlt: (name) => `Vista previa de ${name}`,
+    imageCount: (used, max) => `${used} de ${max} imágenes`,
+    honeypotLabel: "Deja este campo vacío",
+    submit: "Enviar solicitud",
+    sending: "Enviando...",
+    errors: {
+      category: "Elige el asunto de la solicitud.",
+      kind: "Elige qué necesitas.",
+      subject: "El título debe tener entre 3 y 120 caracteres.",
+      body: "El mensaje debe tener entre 1 y 4000 caracteres.",
+      order: "Revisa el número de pedido.",
+      orderNotFound: "No hemos encontrado ese pedido en esta cuenta.",
+      attachmentMime: "Solo se aceptan imágenes JPEG, PNG o WebP.",
+      attachmentSize: "Cada imagen puede pesar 5 MB como máximo.",
+      attachmentCount: "Puedes adjuntar hasta 3 imágenes.",
+      attachmentUnavailable: "No se pudieron guardar las imágenes. Inténtalo de nuevo.",
+      requestTooLarge:
+        "No se pudo enviar la solicitud. Puede ser demasiado grande: reduce las imágenes e inténtalo de nuevo.",
+      limit: "Tienes demasiadas solicitudes abiertas. Cierra alguna antes de abrir otra.",
+      rateLimited: "Has enviado muchas solicitudes seguidas. Inténtalo más tarde.",
+      generic: "No se pudo enviar la solicitud. Inténtalo de nuevo.",
+    },
+    successHeading: "Solicitud enviada",
+    successNumber: (number) => `Tu solicitud tiene el número ${number}.`,
+    successBody: "El equipo responderá en tu cuenta y por correo.",
+    successView: "Ver la solicitud",
+    successAgain: "Enviar otra solicitud",
+    emailFallback: "¿Prefieres el correo?",
+    navLabel: "Soporte",
+    orderHelp: "Necesito ayuda con este pedido",
+    ticketLink: "Abrir una solicitud de ayuda",
+    listTitle: "Mis solicitudes de ayuda",
+    listHeading: "Tus solicitudes de ayuda",
+    listLead: "Sigue aquí tus conversaciones con el equipo.",
+    listLabel: "Solicitudes de ayuda",
+    loadMore: "Ver más solicitudes",
+    loadError: "No hemos podido cargar tus solicitudes de ayuda.",
+    emptyTitle: "Todavía no tienes solicitudes de ayuda",
+    emptyBody:
+      "Si necesitas ayuda con un pedido o con tu cuenta, abre una solicitud y el equipo responderá aquí.",
+    emptyCta: "Abrir una solicitud de ayuda",
+    newRequest: "Nueva solicitud",
+    orderRef: (number) => `Pedido ${number}`,
+    lastActivity: (date) => `Última actividad: ${date}`,
+    statuses: {
+      open: "Abierta",
+      answered: "Respondida",
+      waitingCustomer: "Esperando tu respuesta",
+      closed: "Cerrada",
+    },
+    statusHints: {
+      open: "Hemos recibido tu solicitud. El equipo responderá en esta página y por correo.",
+      answered:
+        "El equipo ha respondido. Si ya está resuelto, puedes cerrarla; si no, responde abajo.",
+      waitingCustomer: "El equipo necesita más información tuya. Responde abajo para continuar.",
+      closed: "Esta solicitud está cerrada.",
+    },
+    threadTitle: "Solicitud de ayuda",
+    back: "Volver a las solicitudes de ayuda",
+    ticketNumber: (number) => `Solicitud n.º ${number}`,
+    openedOn: (date) => `Abierta el ${date}`,
+    messagesLabel: "Mensajes",
+    authors: { customer: "Tú", staff: "Equipo Memoria Print" },
+    notFoundTitle: "Solicitud no encontrada",
+    notFoundBody: "Esta solicitud de ayuda no existe o no pertenece a esta cuenta.",
+    attachmentsShown: "Imágenes adjuntas",
+    attachmentView: (name) => `Ver la imagen ${name}`,
+    attachmentLoading: "Cargando la imagen...",
+    attachmentError: "No hemos podido abrir la imagen. Inténtalo de nuevo.",
+    attachmentOpen: (name) => `Abrir la imagen ${name} en una pestaña nueva`,
+    attachmentAlt: (name) => `Imagen adjunta: ${name}`,
+    attachmentNameless: "imagen",
+    replyHeading: "Responder",
+    replyLabel: "Tu respuesta",
+    replySubmit: "Enviar respuesta",
+    replySending: "Enviando...",
+    replyDone: "Respuesta enviada.",
+    closedReopen:
+      "Esta solicitud está cerrada. Si respondes en los próximos 30 días, se vuelve a abrir.",
+    closedExpired:
+      "Esta solicitud lleva demasiado tiempo cerrada para reabrirse. Abre una nueva solicitud.",
+    replyUnavailable: "No es posible responder a esta solicitud ahora mismo.",
+    closeButton: "Cerrar solicitud",
+    closeTitle: "¿Cerrar esta solicitud?",
+    closeBody:
+      "Quedará marcada como resuelta. Puedes reabrirla respondiendo en los 30 días siguientes.",
+    closeConfirm: "Cerrar solicitud",
+    closeCancel: "Cancelar",
+    closing: "Cerrando...",
+    closeDone: "Solicitud cerrada.",
+    expired: "Esta solicitud ya no puede reabrirse. Abre una nueva solicitud.",
+    messageLimit: "Esta solicitud alcanzó el límite de mensajes. Abre una nueva solicitud.",
+    attachmentLimit: "Esta solicitud alcanzó el límite de imágenes.",
+  },
+  dataRequest: {
+    heading: "Tus datos",
+    body: "Para cualquier otra solicitud sobre datos personales, abre una solicitud de datos. El equipo responde tras confirmar tu identidad.",
+    subject: "Solicitud sobre datos personales",
+    link: "Abrir solicitud de datos",
+    requestHeading: "Solicitud de datos",
+    eraseHint: "También puedes eliminar tu cuenta directamente:",
+  },
+  dataExport: {
+    heading: "Descargar tus datos",
+    body: "Recibe un archivo JSON con los datos de tu cuenta: correo, idioma, métodos de acceso, sesiones, resumen de pedidos, favoritos y direcciones guardadas. No incluye contraseñas ni códigos. Por seguridad, te pediremos que confirmes tu identidad.",
+    button: "Descargar mis datos",
+    busy: "Preparando el archivo…",
+    done: "El archivo se ha descargado. Guárdalo en un lugar seguro.",
+    error: "No pudimos preparar el archivo. Inténtalo de nuevo más tarde.",
+  },
+  claim: {
+    heading: "Guarda tus pedidos",
+    body: "Crea una cuenta para ver este y los próximos pedidos en un solo lugar.",
+    signUp: "Crear cuenta",
+    signIn: "¿Ya tienes cuenta? Entrar",
+  },
+  track: {
+    title: "Seguir pedido | Memoria Print",
+    heading: "Sigue tu pedido",
+    lead: "Indica el pedido y el email. Enviamos un código para confirmar que es tuyo.",
+    order: "Número de pedido",
+    email: "Email del pedido",
+    code: "Código recibido por email",
+    request: "Enviar código",
+    verify: "Ver pedido",
+    busy: "Espera…",
+    status: "Estado",
+    total: "Total",
+    statuses: {
+      confirmed: "Confirmado",
+      in_progress: "En preparación",
+      ready: "Listo",
+      delivering: "En camino",
+      completed: "Entregado",
+      cancelled: "Cancelado",
+    },
+    statusFallback: "En curso",
+    invalid: "No se pudo confirmar. Revisa el pedido, el email y el código e inténtalo de nuevo.",
+  },
+  summary: {
+    title: "Resumen",
+    items: (count) => (count === 1 ? "1 print" : `${count} prints`),
+    subtotal: "Subtotal",
+    shipping: "Gastos de envío",
+    total: "Total",
+    atPayment: "En el pago",
+    totalAtPayment: "Calculado en el pago",
+    note: "Los gastos de envío y el total los calculamos nosotros y se muestran en la página de pago de Stripe, antes de confirmar.",
+  },
+  line: {
+    decrease: (name) => `Reducir la cantidad de ${name}`,
+    increase: (name) => `Aumentar la cantidad de ${name}`,
+    remove: (name) => `Quitar ${name} de la cesta`,
+    each: "cada uno",
+    quantityShort: (count) => `Cant. ${count}`,
+  },
+  payFlow: {
+    contactTitle: "Tus datos",
+    deliveryTitle: "Entrega",
+    termsTitle: "Términos de compra",
+    beforePayTitle: "Antes de pagar",
+    pay: "Pagarás el total calculado por nosotros, con el envío, que te mostramos en la página de pago de Stripe antes de confirmar.",
+    card: "Los datos de la tarjeta los gestiona Stripe. No pasan por nuestros servidores.",
+    confirmation:
+      "El pago solo queda confirmado cuando lo recibimos de Stripe, y no por la página a la que vuelves.",
+    withdrawal:
+      "Consulta los términos de compra para las condiciones de devolución y desistimiento.",
+    secure: "A continuación, irás al entorno seguro de Stripe.",
+  },
+  pdp: {
+    addToBag: "Añadir a la cesta",
+    shippingTitle: "Envío y pago",
+    shippingBody:
+      "El envío y el total se calculan y se muestran en la página de pago seguro de Stripe antes de confirmar.",
+    decrease: "Disminuir cantidad",
+    increase: "Aumentar cantidad",
+    quantityOf: (count) => `Cantidad: ${count}`,
+    defaultVariant: "Formato único",
+    galleryLabel: "Imágenes del print",
+    added: "Print añadido a tu cesta.",
+  },
+  timeline: {
+    label: "Estado del pedido",
+    done: "completado",
+    current: "actual",
+  },
+  account: {
+    title: {
+      signIn: "Iniciar sesión | Memoria Print",
+      signUp: "Crear cuenta | Memoria Print",
+      forgot: "Restablecer contraseña | Memoria Print",
+      code: "Introducir código | Memoria Print",
+      password: "Iniciar sesión con contraseña | Memoria Print",
+      resetPassword: "Definir contraseña | Memoria Print",
+      orders: "Tus pedidos | Memoria Print",
+      orderDetail: "Pedido | Memoria Print",
+      settings: "Ajustes | Memoria Print",
+    },
+    heading: {
+      signIn: "Iniciar sesión",
+      signUp: "Crear cuenta",
+      forgot: "Restablecer contraseña",
+      password: "Iniciar sesión con contraseña",
+      resetPassword: "Definir contraseña",
+    },
+    lead: {
+      signIn: "Indica tu correo. Te enviamos un código para entrar, sin contraseña.",
+      signUp: "Indica tu correo. Te enviamos un código para crear tu cuenta.",
+      forgot: "Indica tu correo. Te enviamos un código para definir una nueva contraseña.",
+      password: "Entra con tu correo y tu contraseña.",
+      resetPassword: "Elige la contraseña de tu cuenta.",
+    },
+    email: "Correo electrónico",
+    emailHint: "Los pedidos hechos con este correo aparecen en tu cuenta.",
+    password: {
+      label: "Contraseña",
+      show: "Mostrar contraseña",
+      invalid:
+        "Correo o contraseña incorrectos. También puedes entrar con un código enviado por correo.",
+      useCode: "Enviarme un código",
+      forgot: "He olvidado la contraseña",
+    },
+    newPassword: "Nueva contraseña",
+    confirmPassword: "Confirmar contraseña",
+    policy: {
+      hint: "10 o más caracteres. Cuanto más larga, mejor. Puedes pegarla.",
+      short: "Usa al menos 10 caracteres.",
+      common: "Esta contraseña es demasiado común. Elige otra.",
+      email: "La contraseña no puede contener parte de tu correo.",
+      mismatch: "Las contraseñas no coinciden.",
+    },
+    method: {
+      code: "Continuar con código por correo",
+      password: "Entrar con contraseña",
+      google: "Continuar con Google",
+      or: "o",
+    },
+    link: {
+      forgot: "He olvidado la contraseña",
+      signUp: "¿Primera vez? Crear cuenta",
+      hasAccount: "¿Ya tienes cuenta? Iniciar sesión",
+      usePassword: "Usar contraseña",
+    },
+    terms: {
+      lead: "Al continuar aceptas las ",
+      terms: "condiciones de compra",
+      join: " y la ",
+      privacy: "política de privacidad",
+      end: ".",
+    },
+    skip: "Omitir por ahora",
+    code: {
+      title: {
+        login: "Introduce el código",
+        reset: "Introduce el código",
+        linkGoogle: "Confirma que es tu cuenta",
+        changeEmail: "Confirma tu nuevo correo",
+      },
+      help: (email, minutes) =>
+        `Enviamos un código de 6 dígitos a ${email}. Dura ${minutes} minutos.`,
+      label: "Código de 6 dígitos",
+      confirm: "Confirmar",
+      resend: "Reenviar código",
+      resendIn: (seconds) => `Reenviar en ${seconds} s`,
+      another: "Usar otro correo",
+      invalid: "Ese código no funcionó. Revísalo o pide uno nuevo.",
+      expired: "El código caducó. Pide uno nuevo.",
+    },
+    sent: "Si este correo se puede usar, hemos enviado un código.",
+    stepUpSent: (email) => `Hemos enviado un código de verificación a ${email}.`,
+    submit: "Continuar",
+    busy: "Espera…",
+    orders: {
+      heading: "Tus pedidos",
+      listLabel: "Lista de pedidos",
+      signedInAs: (email) => `Sesión iniciada como ${email}`,
+      empty: "Todavía no tienes pedidos en esta cuenta.",
+      emptyHint: "Los pedidos hechos con otro correo no aparecen aquí.",
+      emptyCta: "Ver los prints",
+      total: "Total",
+      items: (count) => (count === 1 ? "1 print" : `${count} prints`),
+      loadMore: "Ver más pedidos",
+      loadError: "No se pudieron cargar más pedidos.",
+      support: "Habla con nosotros",
+    },
+    customOrders: {
+      heading: "Pedidos personalizados",
+      listLabel: "Lista de pedidos personalizados",
+      hint: "Los pedidos personalizados se siguen y se aprueban con el enlace de nuestro equipo.",
+      due: (date) => `Entrega prevista: ${date}`,
+      awaitingApproval: "A la espera de tu aprobación",
+      withLink:
+        "Usa el enlace del correo de nuestro equipo o pídenos ayuda. La página pide la contraseña que te indique el equipo.",
+      withoutLink: "Si no encuentras el enlace, escríbenos.",
+      loadError: "No se pudieron cargar los pedidos personalizados.",
+    },
+    orderDetail: {
+      back: "Tus pedidos",
+      notFound: "No encontramos este pedido.",
+      codeNote: "Puedes seguir consultando este pedido con el código que enviamos por e-mail.",
+      codeNoteLink: "Seguir un pedido",
+    },
+    nav: {
+      label: "Cuenta",
+      orders: "Pedidos",
+      settings: "Ajustes",
+      signOut: "Cerrar sesión",
+      signingOut: "Cerrando sesión…",
+    },
+    signOutFailed: "No se pudo cerrar la sesión ahora. Inténtalo de nuevo.",
+    state: {
+      title: {
+        expired: "Tu sesión terminó",
+        locked: "Demasiados intentos",
+        rateLimited: "Demasiados intentos",
+        generic: "Algo salió mal",
+        notFound: "No encontramos este pedido",
+      },
+      body: {
+        expired: "Por seguridad tu sesión terminó. Inicia sesión de nuevo para continuar.",
+        locked: "Demasiados intentos. Inténtalo más tarde.",
+        rateLimited: "Demasiados intentos. Inténtalo más tarde.",
+        generic: "No se pudo completar ahora. Inténtalo de nuevo.",
+        notFound: "Revisa el número del pedido o vuelve a tus pedidos.",
+      },
+      retry: "Intentar de nuevo",
+      backToSignIn: "Volver a iniciar sesión",
+      backToOrders: "Volver a los pedidos",
+    },
+    error: {
+      oauth:
+        "No pudimos iniciarte sesión con Google. Inténtalo de nuevo o usa un código por correo.",
+    },
+    passwordSaved: "Contraseña guardada. Se cerró la sesión en los demás dispositivos.",
+    settings: {
+      heading: "Ajustes",
+      lead: "Gestione cómo entra y sus preferencias.",
+      linkedNotice: "Google quedó vinculado a su cuenta.",
+      unlinkedNotice: "Google se desvinculó de su cuenta.",
+      failed: "No se pudo completar ahora. Inténtelo de nuevo.",
+      methods: {
+        heading: "Formas de entrar",
+        code: "Código por correo",
+        codeState: "Siempre disponible",
+        password: "Contraseña",
+        passwordSet: "Definida",
+        passwordNotSet: "Sin definir",
+        setPassword: "Definir contraseña",
+        changePassword: "Cambiar contraseña",
+        google: "Google",
+        googleLinked: "Vinculado",
+        googleNotLinked: "No vinculado",
+        linkGoogle: "Vincular Google",
+        unlink: "Desvincular Google",
+        unlinkTitle: "¿Desvincular Google?",
+        unlinkBody:
+          "Ya no podrá entrar con Google. Podrá seguir entrando con un código por correo.",
+        unlinkConfirm: "Desvincular",
+        cancel: "Cancelar",
+        stepUpHint: "Le pediremos que confirme que es usted antes de continuar.",
+      },
+      language: {
+        heading: "Idioma",
+        label: "Idioma preferido",
+        save: "Guardar idioma",
+        saving: "Guardando…",
+        saved: "Idioma guardado.",
+        conflict:
+          "Las preferencias cambiaron en otro lugar. Recargue la página e inténtelo de nuevo.",
+        reload: "Recargar",
+        failed: "No se pudo guardar el idioma. Inténtelo de nuevo.",
+        options: { pt: "Português", en: "English", es: "Español" },
+      },
+      more: {
+        heading: "Cuenta y seguridad",
+        email: "Cambiar correo",
+        sessions: "Sesiones activas",
+        erase: "Eliminar cuenta",
+        addressesHeading: "Direcciones guardadas",
+        addressesLink: "Gestionar direcciones",
+      },
+    },
+    linkGoogle: {
+      title: "Confirmar cuenta | Memoria Print",
+      heading: "Confirme que la cuenta es suya",
+      lead: (email) =>
+        `Ya existe una cuenta con este correo. Enviamos un código de 6 dígitos a ${email} para vincular Google.`,
+    },
+    sessions: {
+      title: "Sesiones activas | Memoria Print",
+      heading: "Sesiones activas",
+      lead: "Los dispositivos en los que has iniciado sesión. Cierra los que no reconozcas.",
+      listLabel: "Lista de sesiones",
+      current: "Este dispositivo",
+      unknownDevice: "Dispositivo desconocido",
+      country: (name) => `País: ${name}`,
+      createdAt: (date) => `Iniciada el ${date}`,
+      lastSeen: (date) => `Último uso: ${date}`,
+      revoke: "Cerrar sesión",
+      revokeFor: (label) => `Cerrar la sesión en ${label}`,
+      revoked: "Sesión cerrada en ese dispositivo.",
+      revokeOthers: "Cerrar sesión en los demás dispositivos",
+      revokeOthersDone: "Cerraste la sesión en los demás dispositivos.",
+      stepUpHint: "Por seguridad, te pediremos un código antes de cerrar todas las sesiones.",
+      noOthers: "No hay otras sesiones activas.",
+      loadError: "No se pudieron cargar las sesiones.",
+      listUnavailable:
+        "Ahora no podemos mostrar la lista completa. Inténtalo de nuevo en un momento.",
+      back: "Volver a ajustes",
+      activity: {
+        heading: "Actividad de seguridad reciente",
+        listLabel: "Lista de actividad de seguridad",
+        empty: "Todavía no hay actividad de seguridad.",
+        loadError: "No se pudo cargar la actividad.",
+        unknown: "Actividad en la cuenta",
+        events: {
+          passwordChanged: "Contraseña cambiada",
+          passwordReset: "Contraseña restablecida",
+          credentialAdded: "Método de acceso añadido",
+          credentialRemoved: "Método de acceso eliminado",
+          emailChanged: "Email cambiado",
+          sessionsRevoked: "Sesiones cerradas",
+          locked: "Acceso bloqueado temporalmente",
+          googleLinked: "Cuenta de Google vinculada",
+          dataExported: "Datos descargados",
+        },
+      },
+    },
+    emailChange: {
+      title: "Cambiar email | Memoria Print",
+      heading: "Cambiar email",
+      lead: "Indica el nuevo email. Enviamos un código a esa dirección para confirmar que es tuya.",
+      warning:
+        "Tus pedidos siguen a tu email: tras el cambio, verás los pedidos hechos con el nuevo.",
+      newEmail: "Nuevo email",
+      send: "Enviar código",
+      sent: "Si la dirección puede usarse, te enviaremos un código.",
+      codeHelp: (email) => `Escribe el código de 6 dígitos que enviamos a ${email}.`,
+      confirm: "Confirmar cambio",
+      resend: "Reenviar código",
+      another: "Usar otro email",
+      invalid: "Ese código no funcionó. Revísalo o pide uno nuevo.",
+      doneHeading: "Email cambiado",
+      done: "Tu email se ha actualizado. Avisamos a la dirección anterior y cerramos la sesión en los demás dispositivos.",
+      back: "Volver a ajustes",
+    },
+    erase: {
+      title: "Eliminar cuenta | Memoria Print",
+      heading: "Eliminar cuenta",
+      lead: "Esta acción es definitiva y no se puede deshacer.",
+      deletesTitle: "Qué eliminamos",
+      deletes: [
+        "Tu cuenta y tus métodos de acceso (código por email, contraseña, Google).",
+        "Las sesiones abiertas y el historial de actividad de seguridad.",
+        "Tu suscripción a avisos y a la lista de espera con este email.",
+      ],
+      keepsTitle: "Qué conservamos y por qué",
+      keeps: [
+        "Pedidos, pagos y facturas, porque la ley nos obliga a conservarlos.",
+        "Los datos de entrega de esos pedidos, solo mientras sea necesario para ello.",
+      ],
+      reentry:
+        "Si más adelante vuelves a entrar con este email, se crea una cuenta nueva y vacía; tus pedidos aparecen de nuevo porque están asociados al email.",
+      stepUpHint: "Por seguridad, te pediremos un código antes de eliminar la cuenta.",
+      confirm: "Entiendo que se eliminará mi cuenta y que no se puede deshacer.",
+      submit: "Eliminar cuenta",
+      goodbyeHeading: "Cuenta eliminada",
+      goodbyeBody: "Tu cuenta se ha eliminado. Gracias por haber estado con nosotros.",
+      goodbyeSignIn: "Ir a iniciar sesión",
+      goodbyeShop: "Ver los prints",
+      back: "Volver a ajustes",
+    },
+  },
+};
+
+export const shopTexts: Record<Language, ShopTexts> = { pt, en, es };

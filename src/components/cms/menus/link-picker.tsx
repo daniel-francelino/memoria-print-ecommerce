@@ -1,0 +1,218 @@
+import { FieldGroup } from "@/components/shared/admin/field-group";
+import { Link2 } from "lucide-react";
+import { SelectField, TextField } from "@/components/shared/admin/form-fields";
+import { Checkbox } from "@/components/shared/ui/checkbox";
+import { Label } from "@/components/shared/ui/label";
+import { Skeleton } from "@/components/shared/ui/skeleton";
+import { LINK_KINDS, emptyLink, type Link, type LinkKind } from "@/lib/shared/content/link";
+import { emptyTranslatable, type Language } from "@/lib/shared/content/types";
+import { TranslatableField } from "@/components/cms/editor/translatable-field";
+import { useQuery } from "@tanstack/react-query";
+import { listProductChoices } from "@/lib/cms/showcase/showcase.functions";
+import { QueryKey } from "@/lib/shared/query-keys";
+import { useLinkTargets } from "@/hooks/cms/menus/use-link-targets";
+
+const NONE = "none";
+
+export function LinkPicker({
+  id,
+  label,
+  hint,
+  value,
+  onChange,
+  optional = false,
+  activeLanguages,
+  error,
+  disabled,
+}: {
+  id: string;
+  label: string;
+  hint?: string | undefined;
+  value: Link | null;
+  onChange: (value: Link | null) => void;
+  optional?: boolean;
+  activeLanguages: Language[];
+  error?: string | undefined;
+  disabled?: boolean | undefined;
+}) {
+  const targets = useLinkTargets();
+  const products = useQuery({
+    queryKey: [QueryKey.SiteProductChoices],
+    queryFn: () => listProductChoices(),
+    enabled: value?.kind === "product",
+  });
+  const productOptions = products.data?.ok ? products.data.products : [];
+  const data = targets.data?.ok ? targets.data.targets : null;
+  const kind = value?.kind ?? NONE;
+  const off = disabled ?? false;
+
+  const setKind = (next: string) => {
+    if (next === NONE) return onChange(null);
+    if (next === value?.kind) return;
+    onChange(emptyLink(next as LinkKind));
+  };
+
+  const pages = data?.pages ?? [];
+  const opensInNewTab =
+    value && "newTab" in value ? (
+      <div className="flex min-h-9 items-center gap-2">
+        <Checkbox
+          id={`${id}-newtab`}
+          checked={Boolean(value.newTab)}
+          disabled={off}
+          onCheckedChange={(checked) => onChange({ ...value, newTab: checked === true })}
+        />
+        <Label htmlFor={`${id}-newtab`} className="font-normal">
+          Abrir noutra aba
+        </Label>
+      </div>
+    ) : null;
+
+  return (
+    <FieldGroup legend={label} icon={Link2} variant="boxed" gap="sm">
+      {hint ? <p className="-mt-1 text-xs text-muted-foreground">{hint}</p> : null}
+
+      <SelectField
+        id={`${id}-kind`}
+        label="Para onde leva"
+        value={kind}
+        onValueChange={setKind}
+        options={[
+          ...(optional ? [{ value: NONE, label: "Sem link (o botão não aparece)" }] : []),
+          ...LINK_KINDS.map((item) => ({ value: item.kind, label: item.label })),
+        ]}
+        placeholder="Escolha o destino"
+        error={!value && !optional ? error : undefined}
+        disabled={off}
+      />
+
+      {targets.isLoading && value && ["page", "anchor", "collection"].includes(value.kind) ? (
+        <Skeleton
+          role="status"
+          aria-label="Carregando os destinos"
+          className="h-10 w-full rounded-md"
+        />
+      ) : null}
+
+      {value?.kind === "page" || value?.kind === "anchor" ? (
+        <SelectField
+          id={`${id}-page`}
+          label="Página"
+          value={value.pageId}
+          onValueChange={(pageId) =>
+            onChange(
+              value.kind === "anchor" ? { ...value, pageId, blockId: "" } : { ...value, pageId },
+            )
+          }
+          options={pages.map((page) => ({
+            value: page.id,
+            label: `${page.title} (${page.path})${page.marked ? "" : " — fora do site"}`,
+          }))}
+          placeholder="Escolha a página"
+          error={error}
+          disabled={off}
+        />
+      ) : null}
+
+      {value?.kind === "anchor" ? (
+        <SelectField
+          id={`${id}-block`}
+          label="Secção da página"
+          value={value.blockId}
+          onValueChange={(blockId) => onChange({ ...value, blockId })}
+          options={(pages.find((page) => page.id === value.pageId)?.blocks ?? [])
+            .filter((block) => block.anchor)
+            .map((block) => ({ value: block.id, label: `${block.label} (#${block.anchor})` }))}
+          placeholder="Escolha a secção"
+          error={error}
+          disabled={off || !value.pageId}
+        />
+      ) : null}
+      {value?.kind === "anchor" &&
+      value.pageId &&
+      !(pages.find((page) => page.id === value.pageId)?.blocks ?? []).some(
+        (block) => block.anchor,
+      ) ? (
+        <p className="text-xs text-muted-foreground">
+          Esta página ainda não tem blocos com âncora. Dê uma âncora ao bloco no editor da página.
+        </p>
+      ) : null}
+
+      {value?.kind === "collection" ? (
+        <SelectField
+          id={`${id}-collection`}
+          label="Coleção"
+          value={value.collectionId}
+          onValueChange={(collectionId) => onChange({ ...value, collectionId })}
+          options={(data?.collections ?? []).map((item) => ({ value: item.id, label: item.name }))}
+          placeholder="Escolha a coleção"
+          error={error}
+          disabled={off}
+        />
+      ) : null}
+
+      {value?.kind === "product" ? (
+        <SelectField
+          id={`${id}-product`}
+          label="Print"
+          value={value.productId}
+          onValueChange={(productId) => onChange({ ...value, productId })}
+          options={productOptions.map((item) => ({ value: item.id, label: item.title }))}
+          placeholder="Escolha o print"
+          error={error}
+          disabled={off}
+        />
+      ) : null}
+
+      {value?.kind === "url" ? (
+        <TextField
+          id={`${id}-url`}
+          label="Endereço"
+          hint="Um endereço completo (https://…) ou um caminho do site, como /catalog."
+          value={value.url}
+          onValueChange={(url) => onChange({ ...value, url })}
+          maxLength={500}
+          error={error}
+          disabled={off}
+        />
+      ) : null}
+
+      {value?.kind === "whatsapp" ? (
+        <TranslatableField
+          id={`${id}-message`}
+          label="Mensagem já escrita"
+          hint="Aceita {{print}} e {{collection}}. O número vem das Configurações."
+          required
+          rows={2}
+          maxLength={300}
+          value={value.message}
+          onChange={(lang, text) =>
+            onChange({ ...value, message: { ...value.message, [lang]: text } })
+          }
+          activeLanguages={activeLanguages}
+          errors={error ? { pt: error } : {}}
+          disabled={off}
+        />
+      ) : null}
+
+      {value?.kind === "email" ? (
+        <TranslatableField
+          id={`${id}-subject`}
+          label="Assunto"
+          maxLength={120}
+          value={value.subject ?? emptyTranslatable()}
+          onChange={(lang, text) =>
+            onChange({
+              ...value,
+              subject: { ...(value.subject ?? emptyTranslatable()), [lang]: text },
+            })
+          }
+          activeLanguages={activeLanguages}
+          disabled={off}
+        />
+      ) : null}
+
+      {opensInNewTab}
+    </FieldGroup>
+  );
+}

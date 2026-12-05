@@ -1,5 +1,5 @@
 -- Point of sale, phase 2 (selling at a fair): one search that serves the grid of the PDV, the filters and the lookup
--- of a sale by its idempotency key. See docs/pdv.md. It only reads; nothing here writes sales or stock.
+-- of a sale by its idempotency key. See docs/espacos/pdv.md. It only reads; nothing here writes sales or stock.
 
 -- Sellable variants for a session: at a fair only what is on the stand, otherwise the free stock. Adds the category,
 -- the collection, how much was already sold in this session (to put the best sellers first) and, at a fair, the

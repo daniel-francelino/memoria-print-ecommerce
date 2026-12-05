@@ -45,11 +45,17 @@ function walk(dir) {
     if (webpPath !== file) fs.unlinkSync(file);
     totalBefore += before;
     totalAfter += buf.length;
-    console.log(file, (before / 1024).toFixed(0) + "KB -> " + (buf.length / 1024).toFixed(0) + "KB (webp)");
+    console.log(
+      file,
+      (before / 1024).toFixed(0) + "KB -> " + (buf.length / 1024).toFixed(0) + "KB (webp)",
+    );
   }
   console.log("---");
   console.log(
     "TOTAL",
-    (totalBefore / 1024 / 1024).toFixed(2) + "MB -> " + (totalAfter / 1024 / 1024).toFixed(2) + "MB",
+    (totalBefore / 1024 / 1024).toFixed(2) +
+      "MB -> " +
+      (totalAfter / 1024 / 1024).toFixed(2) +
+      "MB",
   );
 })();

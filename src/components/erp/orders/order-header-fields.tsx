@@ -1,0 +1,122 @@
+import { FieldGroup } from "@/components/shared/admin/field-group";
+import { MoneyField, SelectField, type SelectOption } from "@/components/shared/admin/form-fields";
+import { ClipboardList } from "lucide-react";
+import { CustomerPicker, type PickedCustomer } from "@/components/erp/customers/customer-picker";
+import { DatePickerField } from "@/components/shared/ui/date-picker-field";
+import {
+  channelLabels,
+  deliveryMethodLabels,
+  staffPaymentTermsLabels,
+  priorityLabels,
+  type Assignee,
+  type Channel,
+  type DeliveryMethod,
+  type PaymentTerms,
+  type Priority,
+} from "@/lib/erp/orders/types";
+
+export const NONE = "none";
+
+export type OrderHeader = {
+  customer: PickedCustomer | null;
+  channel: Channel;
+  dueDate: string;
+  responsibleId: string;
+  priority: Priority;
+  delivery: DeliveryMethod;
+  terms: PaymentTerms | typeof NONE;
+  deposit: string;
+};
+
+const toOptions = (labels: Record<string, string>): SelectOption[] =>
+  Object.entries(labels).map(([value, label]) => ({ value, label }));
+
+const notSet: SelectOption = { value: NONE, label: "Por indicar" };
+
+export function OrderHeaderFields({
+  header,
+  onChange,
+  assignees,
+  errors,
+  disabled,
+}: {
+  header: OrderHeader;
+  onChange: (patch: Partial<OrderHeader>) => void;
+  assignees: Assignee[];
+  errors: Record<string, string | undefined>;
+  disabled: boolean;
+}) {
+  return (
+    <FieldGroup legend="Pedido" icon={ClipboardList} variant="section" disabled={disabled}>
+      <CustomerPicker
+        value={header.customer}
+        onChange={(customer) => onChange({ customer })}
+        disabled={disabled}
+        error={errors["customerId"]}
+      />
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        <SelectField
+          id="order-channel"
+          label="Canal de origem"
+          value={header.channel}
+          onValueChange={(value) => onChange({ channel: value as Channel })}
+          options={toOptions(channelLabels)}
+        />
+        <DatePickerField
+          id="order-due"
+          label="Prazo prometido"
+          clearable
+          error={errors["dueDate"]}
+          value={header.dueDate}
+          onChange={(dueDate) => onChange({ dueDate })}
+        />
+        <SelectField
+          id="order-responsible"
+          label="Responsável"
+          value={header.responsibleId}
+          onValueChange={(responsibleId) => onChange({ responsibleId })}
+          options={[
+            notSet,
+            ...assignees.map((person) => ({ value: person.id, label: person.name })),
+          ]}
+        />
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-4">
+        <SelectField
+          id="order-priority"
+          label="Prioridade"
+          value={header.priority}
+          onValueChange={(value) => onChange({ priority: value as Priority })}
+          options={toOptions(priorityLabels)}
+        />
+        <SelectField
+          id="order-delivery"
+          label="Entrega"
+          value={header.delivery}
+          onValueChange={(value) => onChange({ delivery: value as DeliveryMethod })}
+          options={toOptions(deliveryMethodLabels)}
+        />
+        <SelectField
+          id="order-terms"
+          label="Condições de pagamento"
+          value={header.terms}
+          onValueChange={(value) => onChange({ terms: value as PaymentTerms | typeof NONE })}
+          options={[notSet, ...toOptions(staffPaymentTermsLabels)]}
+        />
+        <MoneyField
+          id="order-deposit"
+          label="Sinal acordado "
+          tip={{
+            label: "Sobre o sinal acordado",
+            content: "Apenas registrado: o recebimento chega com os Pagamentos.",
+          }}
+          error={errors["depositCents"]}
+          value={header.deposit}
+          onValueChange={(deposit) => onChange({ deposit })}
+        />
+      </div>
+    </FieldGroup>
+  );
+}

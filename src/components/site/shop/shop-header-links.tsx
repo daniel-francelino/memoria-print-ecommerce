@@ -1,0 +1,96 @@
+import { useQuery } from "@tanstack/react-query";
+import { useRouterState } from "@tanstack/react-router";
+import { ShoppingBag, User } from "lucide-react";
+import { BagDrawer } from "@/components/site/shop/bag-drawer";
+import { BAG_PULSE_CLASS, useBagPulse } from "@/components/site/shop/use-bag-pulse";
+import { useCart } from "@/components/site/shop/use-cart";
+import { useShopOpen } from "@/components/site/shop/use-shop-offer";
+import { useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { QueryKey } from "@/lib/shared/query-keys";
+import { cn } from "@/lib/shared/utils";
+import { ACCOUNT_PATH, ACCOUNT_SIGN_IN_PATH } from "@/lib/site/shop/account/account-paths";
+import { getAccountSession } from "@/lib/site/shop/account/account.functions";
+import { BAG_PATH, isPath } from "@/lib/site/shop/shop-paths";
+
+const bagButtonClass =
+  "relative flex size-11 min-w-11 shrink-0 items-center justify-center rounded-full border border-borda text-tinta transition-colors hover:text-terracota focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
+function BagBadge({ count }: { count: number }) {
+  return (
+    <>
+      <ShoppingBag className="size-5" aria-hidden />
+      {count > 0 ? (
+        <span
+          data-testid="bag-count"
+          className="absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-terracota text-xs font-semibold text-areia-clara"
+        >
+          {count}
+        </span>
+      ) : null}
+    </>
+  );
+}
+
+function BagLink() {
+  const texts = useShopTexts();
+  const onBagPage = useRouterState({
+    select: (state) => isPath(state.location.pathname, BAG_PATH),
+  });
+  const pulsing = useBagPulse();
+  const count = (useCart().data?.items ?? []).reduce((sum, item) => sum + item.quantity, 0);
+  const label = count > 0 ? texts.nav.bagWithCount(count) : texts.nav.bag;
+  if (onBagPage) {
+    return (
+      <a
+        href={BAG_PATH}
+        aria-label={label}
+        className={cn(bagButtonClass, pulsing && BAG_PULSE_CLASS)}
+      >
+        <BagBadge count={count} />
+      </a>
+    );
+  }
+  return (
+    <BagDrawer>
+      <button
+        type="button"
+        aria-label={label}
+        className={cn(bagButtonClass, pulsing && BAG_PULSE_CLASS)}
+      >
+        <BagBadge count={count} />
+      </button>
+    </BagDrawer>
+  );
+}
+
+const SESSION_STALE_MS = 5 * 60 * 1000;
+
+function AccountLink() {
+  const texts = useShopTexts();
+  const session = useQuery({
+    queryKey: [QueryKey.AccountSession],
+    queryFn: () => getAccountSession(),
+    staleTime: SESSION_STALE_MS,
+    retry: false,
+    refetchOnWindowFocus: false,
+  });
+  const signedIn = session.data?.signedIn === true;
+  return (
+    <a
+      href={signedIn ? ACCOUNT_PATH : ACCOUNT_SIGN_IN_PATH}
+      aria-label={signedIn ? texts.nav.account : texts.nav.signIn}
+      data-testid="account-link"
+      className={bagButtonClass}
+    >
+      <User className="size-5" aria-hidden />
+    </a>
+  );
+}
+
+export function ShopAccountLink() {
+  return useShopOpen() ? <AccountLink /> : null;
+}
+
+export function ShopBagLink() {
+  return useShopOpen() ? <BagLink /> : null;
+}

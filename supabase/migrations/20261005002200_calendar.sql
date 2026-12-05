@@ -2,7 +2,7 @@
 -- One place for everything that has a date: order deliveries and tasks, fairs (and their set-up, take-down and
 -- application deadline), fair tasks, installments due, material arriving and free appointments. Only the free
 -- appointments are stored (`calendar_entries`); everything else is read from where it lives, so there is nothing to
--- keep in sync. See docs/calendario.md.
+-- keep in sync. See docs/modulos/calendario.md.
 
 update public.notification_kinds set available = true where kind = 'calendar.reminder';
 

@@ -1,5 +1,5 @@
 -- Payments: one receivable per order or direct sale, immutable money movements, installments
--- and the derived balances (due, received, to collect, to refund). See docs/pagamentos.md.
+-- and the derived balances (due, received, to collect, to refund). See docs/modulos/pagamentos.md.
 --
 -- Error codes raised by the functions (mapped to Portuguese in the app):
 --   forbidden, receivable_not_found, payment_invalid, payment_exceeds_balance, verification_required,

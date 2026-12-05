@@ -1,0 +1,53 @@
+import { Check, GripVertical, X } from "lucide-react";
+import type { ReactNode } from "react";
+import { Button } from "@/components/shared/ui/button";
+
+export function EditorBox({ children }: { children: ReactNode }) {
+  return <div className="rounded-lg border border-border bg-background p-3">{children}</div>;
+}
+
+export function DragHandle({
+  setRef,
+  listeners,
+  attributes,
+}: {
+  setRef: (element: HTMLElement | null) => void;
+  listeners: Record<string, unknown> | undefined;
+  attributes: Record<string, unknown>;
+}) {
+  return (
+    <button
+      type="button"
+      ref={setRef}
+      aria-label="Arrastar para reordenar"
+      className="inline-flex shrink-0 cursor-grab touch-none rounded-sm text-muted-foreground hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring active:cursor-grabbing"
+      {...attributes}
+      {...listeners}
+    >
+      <GripVertical className="size-4" aria-hidden="true" />
+    </button>
+  );
+}
+
+export function EditorActions({
+  submitLabel,
+  onSubmit,
+  onCancel,
+}: {
+  submitLabel: string;
+  onSubmit: () => void;
+  onCancel: () => void;
+}) {
+  return (
+    <div className="flex gap-2">
+      <Button type="button" size="sm" onClick={onSubmit}>
+        <Check aria-hidden="true" />
+        {submitLabel}
+      </Button>
+      <Button type="button" size="sm" variant="outline" onClick={onCancel}>
+        <X aria-hidden="true" />
+        Cancelar
+      </Button>
+    </div>
+  );
+}

@@ -1,0 +1,150 @@
+import { z } from "zod";
+import type { ValueOf } from "@/lib/shared/enums";
+
+export const CATALOG_DEFAULT_LIMIT = 24;
+export const CATALOG_MAX_LIMIT = 48;
+export const CATALOG_MAX_OFFSET = 10_000;
+export const CATALOG_SEARCH_MAX = 80;
+
+export const CatalogStatus = {
+  Ok: "ok",
+  MarketNotOpen: "market_not_open",
+  Unavailable: "unavailable",
+  ItemUnavailable: "item_unavailable",
+} as const;
+export type CatalogStatus = ValueOf<typeof CatalogStatus>;
+
+export const catalogStatusLabels: Record<
+  Exclude<CatalogStatus, typeof CatalogStatus.Ok>,
+  string
+> = {
+  [CatalogStatus.MarketNotOpen]: "A loja ainda não envia para o seu país.",
+  [CatalogStatus.Unavailable]: "Indisponível no momento. Tente novamente mais tarde.",
+  [CatalogStatus.ItemUnavailable]: "Este item não está disponível no momento.",
+};
+
+const centsSchema = z.number().int().min(1);
+const currencySchema = z.string().regex(/^[A-Z]{3}$/);
+
+export const publicMarketSchema = z.object({
+  id: z.string().uuid(),
+  countryCode: z.string().regex(/^[A-Z]{2}$/),
+  name: z.string(),
+  currency: currencySchema,
+  defaultLocale: z.string().nullable(),
+  locales: z.array(z.string()),
+  urlPrefix: z.string().nullable(),
+});
+export type PublicMarket = z.infer<typeof publicMarketSchema>;
+
+export const publicMarketsSchema = z.array(publicMarketSchema);
+
+const translatedTextSchema = z.object({ pt: z.string(), en: z.string(), es: z.string() });
+
+export const shopImageSchema = z.object({
+  url: z.string(),
+  thumbUrl: z.string(),
+  width: z.number(),
+  height: z.number(),
+  alt: translatedTextSchema,
+});
+export type ShopImage = z.infer<typeof shopImageSchema>;
+
+export const catalogItemSchema = z.object({
+  id: z.string().uuid(),
+  name: z.string(),
+  fromPriceCents: centsSchema,
+  variantCount: z.number().int().min(1),
+  image: shopImageSchema.nullable().default(null),
+});
+export type CatalogItem = z.infer<typeof catalogItemSchema>;
+
+export const catalogPageSchema = z.object({
+  status: z.nativeEnum(CatalogStatus),
+  currency: currencySchema.nullable(),
+  total: z.number().int().min(0),
+  items: z.array(catalogItemSchema),
+});
+export type CatalogPage = z.infer<typeof catalogPageSchema>;
+
+export const productVariantSchema = z.object({
+  id: z.string().uuid(),
+  sku: z.string(),
+  priceCents: centsSchema,
+  leadTimeDays: z.number().int().nullable(),
+  options: z.array(z.object({ attribute: z.string(), option: z.string() })),
+});
+export type ProductVariant = z.infer<typeof productVariantSchema>;
+
+export const shopProductSchema = z.object({
+  status: z.nativeEnum(CatalogStatus),
+  currency: currencySchema.nullable(),
+  product: z
+    .object({
+      id: z.string().uuid(),
+      name: z.string(),
+      description: z.string().nullable(),
+      images: z.array(shopImageSchema).default([]),
+      variants: z.array(productVariantSchema).min(1),
+    })
+    .nullable(),
+});
+export type ShopProduct = z.infer<typeof shopProductSchema>;
+
+export const catalogRequestSchema = z.object({
+  marketId: z.string().uuid(),
+  search: z.string().max(CATALOG_SEARCH_MAX).optional(),
+  limit: z.number().int().min(1).max(CATALOG_MAX_LIMIT).default(CATALOG_DEFAULT_LIMIT),
+  offset: z.number().int().min(0).max(CATALOG_MAX_OFFSET).default(0),
+});
+
+export const productRequestSchema = z.object({
+  marketId: z.string().uuid(),
+  productId: z.string().uuid(),
+});
+
+export const LISTING_MAX_PRODUCTS = 60;
+
+export const listingRequestSchema = z.object({
+  marketId: z.string().uuid().optional(),
+  collectionId: z.string().uuid().optional(),
+  productIds: z.array(z.string().uuid()).max(LISTING_MAX_PRODUCTS).optional(),
+  featuredOnly: z.boolean().optional(),
+});
+export type ListingRequest = z.infer<typeof listingRequestSchema>;
+
+export const listingBuyableSchema = z.object({
+  fromPriceCents: centsSchema,
+  variantCount: z.number().int().min(1),
+});
+
+export const listingItemSchema = z.object({
+  productId: z.string().uuid(),
+  collectionId: z.string().uuid().nullable(),
+  title: translatedTextSchema,
+  text: translatedTextSchema,
+  featured: z.boolean(),
+  sortOrder: z.number(),
+  showcasePriceCents: z.number().int().nullable(),
+  image: shopImageSchema.nullable(),
+  buyable: listingBuyableSchema.nullable(),
+});
+export type ListingItem = z.infer<typeof listingItemSchema>;
+
+export const listingCollectionSchema = z.object({
+  id: z.string().uuid(),
+  slug: z.string(),
+  name: z.string(),
+  description: translatedTextSchema,
+  featured: z.boolean(),
+  sortOrder: z.number(),
+  cover: z.object({ url: z.string(), width: z.number(), height: z.number() }).nullable(),
+});
+export type ListingCollection = z.infer<typeof listingCollectionSchema>;
+
+export const shopListingSchema = z.object({
+  currency: currencySchema.nullable(),
+  collections: z.array(listingCollectionSchema),
+  items: z.array(listingItemSchema),
+});
+export type ShopListing = z.infer<typeof shopListingSchema>;

@@ -1,4 +1,4 @@
--- Site (CMS): global settings, published releases and the public read. See docs/cms-site.md (phases 0 and 1).
+-- Site (CMS): global settings, published releases and the public read. See docs/espacos/cms-site.md (phases 0 and 1).
 --
 -- The CMS edits a working copy (site_settings); "Publicar" freezes the whole working copy into an immutable
 -- snapshot (site_releases). The public site will only ever read the latest snapshot, through

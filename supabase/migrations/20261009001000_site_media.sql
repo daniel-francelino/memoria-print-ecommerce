@@ -1,4 +1,4 @@
--- Site (CMS), phase 4: public media. See docs/cms-site.md, section 9.
+-- Site (CMS), phase 4: public media. See docs/espacos/cms-site.md, section 9.
 --
 -- Uploading to the library never makes a file public. When the site is published (or a release restored),
 -- the server copies the web copies of every image the content uses (the 400 px and 1600 px WebP made in the
@@ -288,7 +288,7 @@ begin
 end $$;
 
 -- Storage: the public space when files live in Supabase Storage ---------------------------------------------
--- (With Cloudflare R2 the public space is a bucket of its own with a custom domain: see docs/armazenamento-r2.md.)
+-- (With Cloudflare R2 the public space is a bucket of its own with a custom domain: see docs/espacos/armazenamento-r2.md.)
 
 do $$
 begin

@@ -1,4 +1,4 @@
--- Customers (docs/clientes.md): contact records with sources, duplicate detection and
+-- Customers (docs/modulos/clientes.md): contact records with sources, duplicate detection and
 -- archiving. A customer is a commercial contact, not a backoffice user.
 --
 -- Error codes: forbidden, customer_not_found

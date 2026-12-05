@@ -1,0 +1,96 @@
+import { Link } from "@tanstack/react-router";
+import { useInfiniteQuery } from "@tanstack/react-query";
+import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
+import { CustomOrdersSection } from "@/components/site/shop/account/custom-orders-section";
+import { useCustomOrders } from "@/components/site/shop/account/use-custom-orders";
+import { OrderRow } from "@/components/site/shop/account/order-row";
+import { useSessionExpiry } from "@/components/site/shop/account/use-session-expiry";
+import { ShopError, ShopLoading, ShopLoadingVariant } from "@/components/site/shop/shop-states";
+import { shopLinkClass, shopSecondaryButtonClass } from "@/components/site/shop/shop-styles";
+import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { QueryKey } from "@/lib/shared/query-keys";
+import { listAccountOrders } from "@/lib/site/shop/account/account-orders.functions";
+import { SupportLink } from "@/components/site/shop/support-link";
+import { siteButtonClass } from "@/lib/site/button-class";
+
+const PAGE_SIZE = 10;
+const LOAD_FAILED = "account_orders_load_failed";
+
+function OrdersEmpty({ custom }: { custom: ReturnType<typeof useCustomOrders> }) {
+  const texts = useShopTexts().account.orders;
+  const language = useShopLanguage();
+  const customHasItems = custom.isSuccess && custom.data.length > 0;
+  if (custom.isPending || customHasItems) {
+    return <CustomOrdersSection ordersEmpty query={custom} />;
+  }
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <h2 className="font-display text-xl text-tinta">{texts.empty}</h2>
+      <p className="text-sm text-tinta-suave">{texts.emptyHint}</p>
+      <Link to="/$lang/collection" params={{ lang: language }} className={siteButtonClass("md")}>
+        {texts.emptyCta}
+      </Link>
+      <SupportLink />
+      <CustomOrdersSection ordersEmpty query={custom} />
+    </div>
+  );
+}
+
+export function OrdersList() {
+  const shopTexts = useShopTexts();
+  const texts = shopTexts.account.orders;
+  const query = useInfiniteQuery({
+    queryKey: [QueryKey.AccountOrders],
+    initialPageParam: null as string | null,
+    queryFn: async ({ pageParam }) => {
+      const result = await listAccountOrders({ data: { cursor: pageParam, limit: PAGE_SIZE } });
+      if (!result.ok) throw new Error(LOAD_FAILED);
+      return result;
+    },
+    getNextPageParam: (last) => last.next,
+    retry: false,
+    gcTime: 0,
+    refetchOnWindowFocus: false,
+  });
+  const custom = useCustomOrders();
+  useSessionExpiry(query.isError);
+
+  if (query.isPending) return <ShopLoading variant={ShopLoadingVariant.Orders} />;
+  if (query.isError && !query.data) {
+    return <ShopError message={texts.loadError} onRetry={() => void query.refetch()} />;
+  }
+  const items = query.data?.pages.flatMap((page) => page.items) ?? [];
+  if (items.length === 0) return <OrdersEmpty custom={custom} />;
+  return (
+    <div className="flex flex-col gap-4">
+      <CustomOrdersSection ordersEmpty={false} query={custom} />
+      <ul aria-label={texts.listLabel} className="flex flex-col">
+        {items.map((order) => (
+          <OrderRow key={order.number} order={order} />
+        ))}
+      </ul>
+      {query.isFetchNextPageError ? (
+        <div className="flex flex-col items-start gap-1">
+          <AccountMessage message={texts.loadError} kind={AccountMessageKind.Error} />
+          <button
+            type="button"
+            onClick={() => void query.fetchNextPage()}
+            className={shopLinkClass}
+          >
+            {shopTexts.state.retry}
+          </button>
+        </div>
+      ) : null}
+      {query.hasNextPage && !query.isFetchNextPageError ? (
+        <button
+          type="button"
+          disabled={query.isFetchingNextPage}
+          onClick={() => void query.fetchNextPage()}
+          className={shopSecondaryButtonClass}
+        >
+          {texts.loadMore}
+        </button>
+      ) : null}
+    </div>
+  );
+}
