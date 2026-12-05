@@ -22,6 +22,6 @@ export const countAddToBag = async (
       p_language: null,
     });
   } catch {
-    return;
+    return undefined;
   }
 };
