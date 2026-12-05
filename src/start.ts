@@ -1,7 +1,27 @@
 import { createStart, createCsrfMiddleware, createMiddleware } from "@tanstack/react-start";
 import { renderErrorPage } from "./lib/shared/error-page";
+import {
+  MAINTENANCE_ENV,
+  MAINTENANCE_RETRY_AFTER_SECONDS,
+  renderMaintenancePage,
+  servesMaintenance,
+} from "./lib/shared/maintenance";
 import { logError } from "@/lib/shared/logger";
 import { isOversizedFormRequest } from "@/lib/site/support/support-body-limit";
+
+const maintenanceMiddleware = createMiddleware().server(async ({ next, request, handlerType }) => {
+  const pathname = new URL(request.url).pathname;
+  if (!servesMaintenance(process.env[MAINTENANCE_ENV], pathname, handlerType)) return next();
+  return new Response(renderMaintenancePage(request.headers.get("accept-language")), {
+    status: 503,
+    headers: {
+      "content-type": "text/html; charset=utf-8",
+      "cache-control": "no-store",
+      "retry-after": String(MAINTENANCE_RETRY_AFTER_SECONDS),
+      "x-robots-tag": "noindex, nofollow",
+    },
+  });
+});
 
 const errorMiddleware = createMiddleware().server(async ({ next }) => {
   try {
@@ -38,5 +58,5 @@ const csrfMiddleware = createCsrfMiddleware({
 });
 
 export const startInstance = createStart(() => ({
-  requestMiddleware: [errorMiddleware, formSizeMiddleware, csrfMiddleware],
+  requestMiddleware: [maintenanceMiddleware, errorMiddleware, formSizeMiddleware, csrfMiddleware],
 }));
