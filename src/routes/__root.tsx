@@ -10,6 +10,7 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { NavigationProgress } from "@/components/site/motion/navigation-progress";
 import { PageTransition } from "@/components/site/motion/page-transition";
 import appCss from "@/styles.css?url";
 import { logError } from "@/lib/shared/logger";
@@ -148,9 +149,12 @@ function RootComponent() {
         {isBackoffice ? (
           <Outlet />
         ) : (
-          <PageTransition pathname={pathname}>
-            <Outlet />
-          </PageTransition>
+          <>
+            <NavigationProgress />
+            <PageTransition pathname={pathname}>
+              <Outlet />
+            </PageTransition>
+          </>
         )}
       </UnsavedChangesProvider>
     </QueryClientProvider>

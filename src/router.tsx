@@ -28,7 +28,7 @@ export const getRouter = () => {
         return url;
       },
     },
-    defaultPreloadStaleTime: 0,
+    defaultPreload: "intent",
     dehydrate: () => ({
       queryState: JSON.parse(
         JSON.stringify(
