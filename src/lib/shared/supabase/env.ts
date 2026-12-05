@@ -1,6 +1,5 @@
-export const supabaseUrl = import.meta.env["VITE_SUPABASE_URL"] as string;
-export const supabasePublishableKey = import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] as string;
+export const supabaseUrl = (import.meta.env["VITE_SUPABASE_URL"] as string | undefined) ?? "";
+export const supabasePublishableKey =
+  (import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] as string | undefined) ?? "";
 
-if (!supabaseUrl || !supabasePublishableKey) {
-  throw new Error("Missing VITE_SUPABASE_URL or VITE_SUPABASE_PUBLISHABLE_KEY.");
-}
+export const isSupabaseConfigured = Boolean(supabaseUrl && supabasePublishableKey);
