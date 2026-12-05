@@ -47,6 +47,11 @@ const FIELD_IDS = {
 
 const HONEYPOT_NAME = "website";
 
+const SECTION_CLASS = "px-6 py-12 sm:py-16";
+const CARD_CLASS =
+  "mx-auto max-w-3xl rounded-3xl border border-borda bg-areia-clara px-6 py-10 text-center sm:px-12 sm:py-14";
+const TITLE_CLASS = "font-display text-3xl text-tinta sm:text-4xl";
+
 const emailSchema = z.string().trim().email().max(254);
 
 const FORM_TEXTS: Record<
@@ -133,9 +138,9 @@ export function NewsletterSection({ t }: { t: NewsletterTexts }) {
 
   if (state === "sent") {
     return (
-      <section className="px-6 py-12 sm:py-16" aria-labelledby={FIELD_IDS.title}>
-        <div className="mx-auto max-w-xl text-center">
-          <h2 id={FIELD_IDS.title} className="font-display text-2xl text-tinta sm:text-3xl">
+      <section className={SECTION_CLASS} aria-labelledby={FIELD_IDS.title}>
+        <div className={CARD_CLASS}>
+          <h2 id={FIELD_IDS.title} className={TITLE_CLASS}>
             {t.title}
           </h2>
           <p
@@ -162,39 +167,50 @@ export function NewsletterSection({ t }: { t: NewsletterTexts }) {
     .join(" ");
 
   return (
-    <section className="px-6 py-12 sm:py-16" aria-labelledby={FIELD_IDS.title}>
-      <FadeIn className="mx-auto max-w-xl">
-        <div className="text-center">
-          <h2 id={FIELD_IDS.title} className="font-display text-2xl text-tinta sm:text-3xl">
-            {t.title}
-          </h2>
-          <p className="mt-3 text-base text-tinta-suave">{t.text}</p>
-        </div>
+    <section className={SECTION_CLASS} aria-labelledby={FIELD_IDS.title}>
+      <FadeIn className={CARD_CLASS}>
+        <h2 id={FIELD_IDS.title} className={TITLE_CLASS}>
+          {t.title}
+        </h2>
+        <p className="mx-auto mt-3 max-w-md text-base text-tinta-suave">{t.text}</p>
         <form
           onSubmit={submit}
           noValidate
           aria-busy={busy}
-          className="mt-6 flex flex-col gap-4 text-left"
+          className="mx-auto mt-8 flex max-w-lg flex-col gap-4 text-left"
         >
           <div className="flex flex-col gap-2">
-            <Label htmlFor={FIELD_IDS.email}>{texts.email}</Label>
-            <Input
-              id={FIELD_IDS.email}
-              name="email"
-              type="email"
-              inputMode="email"
-              autoComplete="email"
-              required
-              disabled={busy}
-              className="min-h-11"
-              aria-invalid={emailError ? true : undefined}
-              aria-describedby={emailError ? FIELD_IDS.emailError : undefined}
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              onBlur={() => setTouched(true)}
-            />
+            <Label htmlFor={FIELD_IDS.email} className="sr-only">
+              {texts.email}
+            </Label>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Input
+                id={FIELD_IDS.email}
+                name="email"
+                type="email"
+                inputMode="email"
+                autoComplete="email"
+                placeholder={texts.email}
+                required
+                disabled={busy}
+                className="min-h-12 flex-1 rounded-full bg-areia px-5"
+                aria-invalid={emailError ? true : undefined}
+                aria-describedby={emailError ? FIELD_IDS.emailError : undefined}
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                onBlur={() => setTouched(true)}
+              />
+              <Button
+                type="submit"
+                disabled={!ready}
+                aria-describedby={describedBy || undefined}
+                className="min-h-12 rounded-full px-8"
+              >
+                {busy ? texts.sending : t.buttonLabel}
+              </Button>
+            </div>
             {emailError ? (
-              <p id={FIELD_IDS.emailError} className="text-sm text-terracota-escura">
+              <p id={FIELD_IDS.emailError} className="px-2 text-sm text-terracota-escura">
                 {emailError}
               </p>
             ) : null}
@@ -211,7 +227,7 @@ export function NewsletterSection({ t }: { t: NewsletterTexts }) {
               onChange={(event) => setHoneypot(event.target.value)}
             />
           </div>
-          <div className="relative flex items-start gap-3">
+          <div className="relative flex items-start gap-3 px-2">
             <Checkbox
               id={FIELD_IDS.consent}
               checked={consent}
@@ -221,7 +237,7 @@ export function NewsletterSection({ t }: { t: NewsletterTexts }) {
             />
             <Label
               htmlFor={FIELD_IDS.consent}
-              className="min-h-11 text-sm font-normal leading-relaxed text-tinta-suave"
+              className="min-h-11 text-xs font-normal leading-relaxed text-tinta-suave"
             >
               {NEWSLETTER_CONSENT_TEXT[locale]}{" "}
               <LegalLink page={LegalPage.Privacy} newTab>
@@ -231,20 +247,12 @@ export function NewsletterSection({ t }: { t: NewsletterTexts }) {
             </Label>
           </div>
           {problem ? (
-            <p role="alert" className="text-sm text-terracota-escura">
+            <p role="alert" className="px-2 text-sm text-terracota-escura">
               {problem}
             </p>
           ) : null}
-          <Button
-            type="submit"
-            disabled={!ready}
-            aria-describedby={describedBy || undefined}
-            className="min-h-11"
-          >
-            {busy ? texts.sending : t.buttonLabel}
-          </Button>
           {ready ? null : (
-            <p id={FIELD_IDS.hint} className="text-sm text-tinta-suave">
+            <p id={FIELD_IDS.hint} className="px-2 text-xs text-tinta-suave">
               {inPreview ? texts.preview : texts.hint}
             </p>
           )}

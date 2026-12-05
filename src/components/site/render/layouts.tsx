@@ -9,6 +9,7 @@ import { siteFocusRingClass } from "@/components/site/shop/shop-styles";
 import type { BlockContent } from "@/lib/shared/content/blocks";
 import type { RenderLayout, RenderMenuItem } from "@/lib/shared/content/render-model";
 import type { Language, Translatable } from "@/lib/shared/content/types";
+import { formatPhone } from "@/lib/shared/phone";
 import { cn } from "@/lib/shared/utils";
 import { siteButtonClass } from "@/lib/site/button-class";
 import { useRender } from "@/hooks/site/render/use-render";
@@ -266,6 +267,12 @@ function Contacts({ content }: { content: BlockContent }) {
           {instagram.replace(/\/+$/, "").split("/").pop()}
         </a>
       ) : null}
+      {content["showEmail"] !== false && email ? (
+        <a href={`mailto:${email}`} className={row}>
+          <Mail className="size-4" aria-hidden />
+          {email}
+        </a>
+      ) : null}
       {content["showWhatsapp"] !== false && whatsapp ? (
         <a
           href={`https://wa.me/${whatsapp}`}
@@ -273,13 +280,8 @@ function Contacts({ content }: { content: BlockContent }) {
           rel="noopener noreferrer"
           className={row}
         >
-          <WhatsAppIcon className="size-4" />+{whatsapp}
-        </a>
-      ) : null}
-      {content["showEmail"] !== false && email ? (
-        <a href={`mailto:${email}`} className={row}>
-          <Mail className="size-4" aria-hidden />
-          {email}
+          <WhatsAppIcon className="size-4" />
+          {formatPhone(`+${whatsapp}`)}
         </a>
       ) : null}
     </div>
