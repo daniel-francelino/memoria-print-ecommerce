@@ -30,8 +30,13 @@ export type Cart = z.infer<typeof cartSchema>;
 
 const quantitySchema = z.number().int().min(1).max(CART_MAX_QUANTITY);
 
+export const currencyCodeSchema = z.string().regex(/^[A-Z]{3}$/);
+
+export const cartSetCurrencySchema = z.object({ currency: currencyCodeSchema });
+
 export const cartAddSchema = z.object({
   marketId: z.string().uuid(),
+  currency: currencyCodeSchema.nullish(),
   variantId: z.string().uuid(),
   quantity: quantitySchema,
 });

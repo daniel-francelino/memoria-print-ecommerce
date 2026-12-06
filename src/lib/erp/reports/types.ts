@@ -25,6 +25,7 @@ export type ReportFilters = {
   from: string;
   to: string;
   channel?: string | undefined;
+  currency?: string | undefined;
   offer?: Offer | undefined;
   categoryId?: string | undefined;
   collectionId?: string | undefined;
@@ -43,6 +44,8 @@ export type Overview = {
   generatedAt: string;
   from: string;
   to: string;
+  currency: string;
+  costComparable: boolean;
   filtered: boolean;
   scoped: boolean;
   sales: {
@@ -129,6 +132,7 @@ export type FilterOptions = {
   channels: { key: string; name: string }[];
   categories: { id: string; name: string }[];
   collections: { id: string; name: string }[];
+  currencies: string[];
 };
 
 export const groupLabels: Record<Group, string> = {

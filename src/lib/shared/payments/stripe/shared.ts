@@ -6,6 +6,8 @@ import type { Money } from "@/lib/shared/payments/types";
 export const SESSION_ID_PATTERN = /^cs_(test|live)_[A-Za-z0-9]+$/;
 export const PAYMENT_ID_PATTERN = /^pi_[A-Za-z0-9_]+$/;
 export const REFUND_ID_PATTERN = /^re_[A-Za-z0-9_]+$/;
+export const DISPUTE_ID_PATTERN = /^(dp|du)_[A-Za-z0-9_]+$/;
+export const BALANCE_TRANSACTION_ID_PATTERN = /^txn_[A-Za-z0-9_]+$/;
 
 export const idOrObjectSchema = z.union([z.string(), z.object({ id: z.string() })]).nullish();
 

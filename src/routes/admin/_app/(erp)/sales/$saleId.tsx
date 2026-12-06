@@ -131,7 +131,10 @@ function SalePage() {
           <p className="mt-2 text-foreground">
             Custo{" "}
             {sale.margin.costCents === null ? "por apurar" : formatMoney(sale.margin.costCents)} ·
-            margem {formatMoney(sale.margin.marginCents)}
+            margem{" "}
+            {sale.margin.marginCents === null
+              ? "não comparável"
+              : formatMoney(sale.margin.marginCents)}
             {sale.margin.provisional ? (
               <Badge variant="secondary" className="ml-2">
                 Provisória

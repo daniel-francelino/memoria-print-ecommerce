@@ -32,6 +32,7 @@ import type {
   SaleListItem,
 } from "./types";
 import { ALL } from "@/lib/shared/enums";
+import { CURRENCY } from "@/lib/shared/format";
 import { SaleStatus } from "./types";
 import { Action } from "@/lib/shared/auth/actions";
 
@@ -40,7 +41,7 @@ const one = <T>(value: T | T[] | null): T | null =>
   Array.isArray(value) ? (value[0] ?? null) : value;
 
 const LIST_SELECT =
-  "id, number, sale_date, status, channel, channel_ref, total_cents, customers(name), orders(number), sale_returns(credit_cents)";
+  "id, number, sale_date, status, channel, channel_ref, total_cents, currency, customers(name), orders(number), sale_returns(credit_cents)";
 
 const toListItem = (row: Record<string, unknown>): SaleListItem => ({
   id: row["id"] as string,
@@ -53,6 +54,7 @@ const toListItem = (row: Record<string, unknown>): SaleListItem => ({
   orderNumber:
     one(row["orders"] as { number: string } | { number: string }[] | null)?.number ?? null,
   totalCents: num(row["total_cents"]),
+  currency: (row["currency"] as string | null) ?? CURRENCY,
   returnedCents: ((row["sale_returns"] ?? []) as { credit_cents: number }[]).reduce(
     (sum, item) => sum + num(item.credit_cents),
     0,
@@ -123,24 +125,36 @@ export const listSales = createServerFn({ method: "GET" })
 
 export const listCustomerSales = createServerFn({ method: "GET" })
   .validator(customerSalesSchema)
-  .handler(async ({ data }): Promise<Result<{ sales: SaleListItem[]; netCents: number }>> => {
-    const caller = await requireActionServer(Action.Sales.View);
-    if (!caller) return denied;
+  .handler(
+    async ({
+      data,
+    }): Promise<
+      Result<{ sales: SaleListItem[]; netByCurrency: { currency: string; netCents: number }[] }>
+    > => {
+      const caller = await requireActionServer(Action.Sales.View);
+      if (!caller) return denied;
 
-    const { data: rows, error } = await caller.supabase
-      .from("sales")
-      .select(LIST_SELECT)
-      .eq("customer_id", data.customerId)
-      .order("sale_date", { ascending: false })
-      .limit(50);
-    if (error) return fail(error, "Não foi possível carregar as compras.");
+      const { data: rows, error } = await caller.supabase
+        .from("sales")
+        .select(LIST_SELECT)
+        .eq("customer_id", data.customerId)
+        .order("sale_date", { ascending: false })
+        .limit(50);
+      if (error) return fail(error, "Não foi possível carregar as compras.");
 
-    const sales = rows.map(toListItem);
-    const netCents = sales
-      .filter((sale) => sale.status === SaleStatus.Confirmed)
-      .reduce((sum, sale) => sum + sale.totalCents - sale.returnedCents, 0);
-    return { ok: true, sales, netCents };
-  });
+      const sales = rows.map(toListItem);
+      const totals = new Map<string, number>();
+      for (const sale of sales) {
+        if (sale.status !== SaleStatus.Confirmed) continue;
+        totals.set(
+          sale.currency,
+          (totals.get(sale.currency) ?? 0) + sale.totalCents - sale.returnedCents,
+        );
+      }
+      const netByCurrency = [...totals].map(([currency, netCents]) => ({ currency, netCents }));
+      return { ok: true, sales, netByCurrency };
+    },
+  );
 
 export const getSale = createServerFn({ method: "GET" })
   .validator(saleIdSchema)
@@ -240,7 +254,7 @@ export const getSale = createServerFn({ method: "GET" })
         margin: margin.data
           ? {
               costCents: margin.data.cost_cents === null ? null : num(margin.data.cost_cents),
-              marginCents: num(margin.data.margin_cents),
+              marginCents: margin.data.margin_cents === null ? null : num(margin.data.margin_cents),
               provisional: Boolean(margin.data.provisional),
             }
           : null,

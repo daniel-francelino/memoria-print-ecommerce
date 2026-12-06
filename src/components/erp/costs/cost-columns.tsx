@@ -73,5 +73,9 @@ export const marginColumns: DataTableColumn<SaleMarginRow>[] = [
         <Badge variant="outline">Final</Badge>
       ),
   },
-  { id: "margin", label: "Margem", cell: (item) => formatMoney(item.marginCents) },
+  {
+    id: "margin",
+    label: "Margem",
+    cell: (item) => (item.marginCents === null ? "—" : formatMoney(item.marginCents)),
+  },
 ];

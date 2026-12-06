@@ -1,3 +1,4 @@
+import { useSelectedCurrency } from "@/components/site/shop/use-selected-currency";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Check, Loader2, ShoppingBag } from "lucide-react";
@@ -35,6 +36,7 @@ export function ProductCard({
   const texts = useShopTexts();
   const lang = useShopLanguage();
   const queryClient = useQueryClient();
+  const { requestCurrency } = useSelectedCurrency();
   const [state, setState] = useState<QuickAddState>(QuickAddState.Idle);
   const singleVariant = item.variantCount === 1;
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -57,14 +59,18 @@ export function ProductCard({
     clearReset();
     setState(QuickAddState.Busy);
     try {
-      const detail = await queryClient.fetchQuery(shopProductQuery(marketId, item.id));
+      const detail = await queryClient.fetchQuery(
+        shopProductQuery(marketId, item.id, requestCurrency),
+      );
       const variants = detail.status === CatalogStatus.Ok ? (detail.product?.variants ?? []) : [];
       const variant = variants.length === 1 ? variants[0] : undefined;
       if (!variant) {
         settle(QuickAddState.Failed);
         return;
       }
-      const result = await addToCart({ data: { marketId, variantId: variant.id, quantity: 1 } });
+      const result = await addToCart({
+        data: { marketId, variantId: variant.id, quantity: 1, currency: requestCurrency },
+      });
       if (!result.ok) {
         settle(QuickAddState.Failed);
         return;

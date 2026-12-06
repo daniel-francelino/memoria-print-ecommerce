@@ -24,6 +24,7 @@ import type {
   TopItem,
 } from "./types";
 import { Action } from "@/lib/shared/auth/actions";
+import { CURRENCY } from "@/lib/shared/format";
 import type { ProductRanking } from "@/lib/erp/reports/types";
 
 const num = (value: unknown) => Number(value ?? 0);
@@ -38,6 +39,7 @@ const params = (filters: ReportFilters) => ({
   p_category: filters.categoryId ?? null,
   p_collection: filters.collectionId ?? null,
   p_product: filters.productId ?? null,
+  p_currency: filters.currency ?? null,
 });
 
 const REPORT_ERROR = "Não foi possível calcular o relatório.";
@@ -162,6 +164,7 @@ export const getChannels = createServerFn({ method: "GET" })
       p_category: data.categoryId ?? null,
       p_collection: data.collectionId ?? null,
       p_product: data.productId ?? null,
+      p_currency: data.currency ?? null,
     });
     if (error) return fail(error, REPORT_ERROR);
     return {
@@ -217,6 +220,7 @@ export const getCashflow = createServerFn({ method: "GET" })
       p_from: data.from,
       p_to: data.to,
       p_bucket: data.bucket,
+      p_currency: data.currency ?? null,
     });
     if (error) return fail(error, REPORT_ERROR);
     return {
@@ -262,8 +266,9 @@ export const exportTopItems = createServerFn({ method: "POST" })
     const truncated = all.length < total;
     const withCost = all.some((item) => item.costCents !== null || item.costMissing !== null);
 
-    const header = ["Posição", "Designação", "Unidades líquidas", "Vendas líquidas (EUR)"];
-    if (withCost) header.push("Custo (EUR)", "Custo por apurar");
+    const currency = data.currency ?? CURRENCY;
+    const header = ["Posição", "Designação", "Unidades líquidas", `Vendas líquidas (${currency})`];
+    if (withCost) header.push(`Custo (${currency})`, "Custo por apurar");
     const lines = [
       `# Produtos mais vendidos por ${data.group} (ordenado por ${data.order === "units" ? "unidades" : "receita"})`,
       `# Período ${data.from} a ${data.to}; canal ${data.channel ?? "todos"}; oferta ${data.offer ?? "todas"}`,

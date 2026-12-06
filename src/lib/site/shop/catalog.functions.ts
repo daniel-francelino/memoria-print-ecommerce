@@ -9,10 +9,12 @@ import {
   catalogRequestSchema,
   listingRequestSchema,
   productRequestSchema,
+  publicCurrenciesSchema,
   publicMarketsSchema,
   shopProductSchema,
   type CatalogItem,
   type CatalogPage,
+  type PublicCurrency,
   type PublicMarket,
   type ShopListing,
   type ShopProduct,
@@ -70,18 +72,36 @@ export const getShopMarkets = createServerFn({ method: "GET" }).handler(
     }),
 );
 
+export const getShopCurrencies = createServerFn({ method: "GET" }).handler(
+  (): Promise<Result<{ currencies: PublicCurrency[] }>> =>
+    readThrough("currencies", async () => {
+      const { data, error } = await getSupabaseAnonClient().rpc("shop_currencies_public");
+      if (error) return fail(error, UNAVAILABLE_MESSAGE);
+      const parsed = parseOutput(publicCurrenciesSchema, data, UNAVAILABLE_MESSAGE);
+      return parsed.ok ? { ok: true, currencies: parsed.value } : parsed;
+    }),
+);
+
 export const getShopCatalog = createServerFn({ method: "GET" })
   .validator(catalogRequestSchema)
   .handler(({ data }): Promise<Result<{ catalog: CatalogPage }>> => {
     const search = data.search?.trim() || null;
     return readThrough(
-      JSON.stringify(["catalog", data.marketId, search?.toLowerCase(), data.limit, data.offset]),
+      JSON.stringify([
+        "catalog",
+        data.marketId,
+        data.currency ?? null,
+        search?.toLowerCase(),
+        data.limit,
+        data.offset,
+      ]),
       async () => {
         const { data: raw, error } = await getSupabaseAnonClient().rpc("shop_catalog", {
           p_market: data.marketId,
           p_search: search,
           p_limit: data.limit,
           p_offset: data.offset,
+          p_currency: data.currency ?? null,
         });
         if (error) return fail(error, UNAVAILABLE_MESSAGE);
         const parsed = parseOutput(catalogPageSchema, raw, UNAVAILABLE_MESSAGE);
@@ -95,23 +115,28 @@ export const getShopCatalog = createServerFn({ method: "GET" })
 export const getShopProduct = createServerFn({ method: "GET" })
   .validator(productRequestSchema)
   .handler(({ data }): Promise<Result<{ detail: ShopProduct }>> =>
-    readThrough(JSON.stringify(["product", data.marketId, data.productId]), async () => {
-      const { data: raw, error } = await getSupabaseAnonClient().rpc("shop_product", {
-        p_market: data.marketId,
-        p_product: data.productId,
-      });
-      if (error) return fail(error, UNAVAILABLE_MESSAGE);
-      const parsed = parseOutput(shopProductSchema, raw, UNAVAILABLE_MESSAGE);
-      return parsed.ok
-        ? { ok: true, detail: withProductImages(parsed.value, await publishedSite()) }
-        : parsed;
-    }),
+    readThrough(
+      JSON.stringify(["product", data.marketId, data.currency ?? null, data.productId]),
+      async () => {
+        const { data: raw, error } = await getSupabaseAnonClient().rpc("shop_product", {
+          p_market: data.marketId,
+          p_product: data.productId,
+          p_currency: data.currency ?? null,
+        });
+        if (error) return fail(error, UNAVAILABLE_MESSAGE);
+        const parsed = parseOutput(shopProductSchema, raw, UNAVAILABLE_MESSAGE);
+        return parsed.ok
+          ? { ok: true, detail: withProductImages(parsed.value, await publishedSite()) }
+          : parsed;
+      },
+    ),
   );
 
 const LISTING_MAX_PAGES = 10;
 
 const openCatalog = async (
   marketId: string,
+  requested: string | null,
 ): Promise<{ currency: string; items: CatalogItem[] } | null> => {
   const items: CatalogItem[] = [];
   let currency: string | null = null;
@@ -121,6 +146,7 @@ const openCatalog = async (
       p_search: null,
       p_limit: CATALOG_MAX_LIMIT,
       p_offset: page * CATALOG_MAX_LIMIT,
+      p_currency: requested,
     });
     if (error) return null;
     const parsed = parseOutput(catalogPageSchema, raw, UNAVAILABLE_MESSAGE);
@@ -141,10 +167,13 @@ export const getShopListing = createServerFn({ method: "GET" })
     if (!site) return fail({ message: UNAVAILABLE_MESSAGE }, UNAVAILABLE_MESSAGE);
     const { marketId } = data;
     if (!marketId) return { ok: true, listing: buildListing(site, data, null) };
-    const catalog = await readThrough(JSON.stringify(["open-catalog", marketId]), async () => {
-      const value = await openCatalog(marketId);
-      return value ? { ok: true as const, value } : fail({ message: UNAVAILABLE_MESSAGE });
-    });
+    const catalog = await readThrough(
+      JSON.stringify(["open-catalog", marketId, data.currency ?? null]),
+      async () => {
+        const value = await openCatalog(marketId, data.currency ?? null);
+        return value ? { ok: true as const, value } : fail({ message: UNAVAILABLE_MESSAGE });
+      },
+    );
     return {
       ok: true,
       listing: buildListing(site, data, catalog.ok ? catalog.value : null),

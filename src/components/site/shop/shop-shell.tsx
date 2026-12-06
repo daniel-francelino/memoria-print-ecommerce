@@ -3,6 +3,7 @@ import { RenderProvider } from "@/components/site/render/context";
 import { LayoutView } from "@/components/site/render/layouts";
 import { useInternalLinkClick } from "@/components/site/render/use-internal-links";
 import { CountryBar } from "@/components/site/shop/country-bar";
+import { PreferencesMenu } from "@/components/site/shop/preferences-menu";
 import { ShopCollectionsNav } from "@/components/site/shop/shop-collections-nav";
 import { shopLinkClass } from "@/components/site/shop/shop-styles";
 import { ShopLanguageContext, useShopTexts } from "@/components/site/shop/use-shop-texts";
@@ -91,6 +92,13 @@ export function ShopShell({
       <RenderProvider site={site} language={chrome.language} onLanguageChange={onLanguageChange}>
         <div className={frame} onClick={onClick}>
           {header ? <LayoutView layout={header} /> : null}
+          {minimalHeader ? null : (
+            <div className="border-b border-borda/70">
+              <div className="mx-auto flex max-w-6xl justify-end px-6 py-1">
+                <PreferencesMenu onLanguageChange={onLanguageChange} />
+              </div>
+            </div>
+          )}
           {minimalHeader ? null : <CountryBar />}
           {minimalHeader || hideCollectionsNav ? null : <ShopCollectionsNav />}
           <main className={body}>{children}</main>

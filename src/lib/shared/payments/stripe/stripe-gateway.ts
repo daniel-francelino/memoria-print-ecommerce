@@ -1,24 +1,20 @@
 import { z } from "zod";
-import {
-  PaymentError,
-  PaymentErrorCode,
-  paymentErrorFromStatus,
-} from "@/lib/shared/payments/errors";
+import { PaymentError, PaymentErrorCode } from "@/lib/shared/payments/errors";
 import type { PaymentGateway } from "@/lib/shared/payments/gateway";
 import {
-  STRIPE_API_BASE_URL,
-  STRIPE_API_VERSION,
   STRIPE_CHECKOUT_SESSIONS_PATH,
-  STRIPE_DEFAULT_TIMEOUT_MS,
   STRIPE_EXPIRE_SESSION_PATH,
-  STRIPE_IDEMPOTENCY_HEADER,
   STRIPE_KEY_LIVE_PREFIX,
   STRIPE_KEY_TEST_PREFIX,
   STRIPE_MIN_KEY_LENGTH,
   STRIPE_REFUNDS_PATH,
   STRIPE_REFUND_LIST_LIMIT,
-  STRIPE_VERSION_HEADER,
 } from "@/lib/shared/payments/stripe/endpoints";
+import {
+  createStripeRequest,
+  unexpected,
+  type StripeFetch,
+} from "@/lib/shared/payments/stripe/http";
 import { decodeReference, mapStripeEvent } from "@/lib/shared/payments/stripe/events";
 import {
   assertIdempotencyKey,
@@ -52,7 +48,7 @@ import {
   type RefundInput,
 } from "@/lib/shared/payments/types";
 
-export type StripeFetch = (input: string, init: RequestInit) => Promise<Response>;
+export type { StripeFetch };
 
 export type StripeGatewayConfig = {
   secretKey: string;
@@ -93,14 +89,6 @@ const refundListSchema = z.object({
   has_more: z.boolean(),
 });
 
-const errorBodySchema = z.object({ error: z.object({ type: z.string() }) });
-
-const IDEMPOTENCY_ERROR_TYPE = "idempotency_error";
-
-function unexpected(outcomeUnknown: boolean, status = 200): PaymentError {
-  return new PaymentError(PaymentErrorCode.UnexpectedResponse, { status, outcomeUnknown });
-}
-
 function livemodeOfKey(secretKey: string): boolean {
   const long = secretKey.length >= STRIPE_MIN_KEY_LENGTH;
   if (long && secretKey.startsWith(STRIPE_KEY_LIVE_PREFIX)) return true;
@@ -137,67 +125,15 @@ function toFoundRefund(data: z.infer<typeof refundSchema>): GatewayRefund | null
 export function createStripeGateway(config: StripeGatewayConfig): PaymentGateway {
   const secretKey = config.secretKey;
   const expectedLivemode = livemodeOfKey(secretKey);
-  const send: StripeFetch = config.fetch ?? ((input, init) => fetch(input, init));
-  const timeoutMs = config.timeoutMs ?? STRIPE_DEFAULT_TIMEOUT_MS;
+  const request = createStripeRequest({
+    secretKey,
+    fetch: config.fetch,
+    timeoutMs: config.timeoutMs,
+  });
   const now = config.now ?? (() => new Date());
   const tolerance = assertTolerance(
     config.webhookToleranceSeconds ?? WEBHOOK_DEFAULT_TOLERANCE_SECONDS,
   );
-
-  async function readErrorType(response: Response): Promise<string | null> {
-    try {
-      const parsed = errorBodySchema.safeParse(await response.json());
-      return parsed.success ? parsed.data.error.type : null;
-    } catch {
-      return null;
-    }
-  }
-
-  async function request(
-    method: "GET" | "POST",
-    path: string,
-    options: { form?: URLSearchParams; idempotencyKey?: string } = {},
-  ): Promise<unknown> {
-    const write = method === "POST";
-    const headers: Record<string, string> = {
-      Authorization: `Bearer ${secretKey}`,
-      [STRIPE_VERSION_HEADER]: STRIPE_API_VERSION,
-    };
-    if (write) headers["Content-Type"] = "application/x-www-form-urlencoded";
-    if (options.idempotencyKey) headers[STRIPE_IDEMPOTENCY_HEADER] = options.idempotencyKey;
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
-    try {
-      const response = await send(`${STRIPE_API_BASE_URL}${path}`, {
-        method,
-        headers,
-        redirect: "error",
-        signal: controller.signal,
-        ...(options.form ? { body: options.form.toString() } : {}),
-      });
-      if (!response.ok) {
-        const errorType = await readErrorType(response);
-        throw paymentErrorFromStatus(response.status, {
-          idempotencyError: errorType === IDEMPOTENCY_ERROR_TYPE,
-          write,
-        });
-      }
-      try {
-        return await response.json();
-      } catch (error) {
-        if (controller.signal.aborted) throw error;
-        throw unexpected(write, response.status);
-      }
-    } catch (error) {
-      if (error instanceof PaymentError) throw error;
-      const aborted =
-        controller.signal.aborted || (error instanceof Error && error.name === "AbortError");
-      const code = aborted ? PaymentErrorCode.Timeout : PaymentErrorCode.Network;
-      throw new PaymentError(code, { outcomeUnknown: write });
-    } finally {
-      clearTimeout(timer);
-    }
-  }
 
   function parseSession(body: unknown, write: boolean) {
     const parsed = sessionSchema.safeParse(body);

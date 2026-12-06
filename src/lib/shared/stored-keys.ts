@@ -6,6 +6,7 @@ export const StoredKey = {
   ChatName: "memoria-print:chat-name",
   Language: "memoria-print-language",
   Market: "memoria-print-market",
+  Currency: "memoria-print-currency",
   SitePreview: "memoria-print-site-preview",
   CalendarPrefs: "memoria.calendar.prefs",
   PosFloat: "memoria.pos.float",

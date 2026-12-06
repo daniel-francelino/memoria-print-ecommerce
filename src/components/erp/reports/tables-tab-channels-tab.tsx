@@ -1,6 +1,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { DataTable, type DataTableColumn } from "@/components/shared/admin/data-table";
-import { formatMoney, formatNumber } from "@/lib/shared/format";
+import { formatNumber } from "@/lib/shared/format";
+import { useReportMoney } from "./report-currency";
 import { getChannels } from "@/lib/erp/reports/reports.functions";
 import type { ChannelRow, ReportFilters } from "@/lib/erp/reports/types";
 import { ChartFrame, RankedBars, SERIES } from "./charts";
@@ -27,6 +28,7 @@ function Share({ part, total }: { part: number; total: number }) {
 }
 
 export function ChannelsTab({ filters }: { filters: ReportFilters }) {
+  const formatMoney = useReportMoney();
   const { channel: _channel, ...rest } = filters;
   const { data, isLoading } = useQuery({
     queryKey: [QueryKey.ReportChannels, rest],

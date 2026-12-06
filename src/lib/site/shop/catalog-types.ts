@@ -39,6 +39,15 @@ export type PublicMarket = z.infer<typeof publicMarketSchema>;
 
 export const publicMarketsSchema = z.array(publicMarketSchema);
 
+export const publicCurrencySchema = z.object({
+  code: currencySchema,
+  name: z.string(),
+  exponent: z.number().int(),
+});
+export type PublicCurrency = z.infer<typeof publicCurrencySchema>;
+
+export const publicCurrenciesSchema = z.array(publicCurrencySchema);
+
 const translatedTextSchema = z.object({ pt: z.string(), en: z.string(), es: z.string() });
 
 export const shopImageSchema = z.object({
@@ -91,8 +100,11 @@ export const shopProductSchema = z.object({
 });
 export type ShopProduct = z.infer<typeof shopProductSchema>;
 
+const requestCurrencySchema = currencySchema.nullish();
+
 export const catalogRequestSchema = z.object({
   marketId: z.string().uuid(),
+  currency: requestCurrencySchema,
   search: z.string().max(CATALOG_SEARCH_MAX).optional(),
   limit: z.number().int().min(1).max(CATALOG_MAX_LIMIT).default(CATALOG_DEFAULT_LIMIT),
   offset: z.number().int().min(0).max(CATALOG_MAX_OFFSET).default(0),
@@ -100,6 +112,7 @@ export const catalogRequestSchema = z.object({
 
 export const productRequestSchema = z.object({
   marketId: z.string().uuid(),
+  currency: requestCurrencySchema,
   productId: z.string().uuid(),
 });
 
@@ -107,6 +120,7 @@ export const LISTING_MAX_PRODUCTS = 60;
 
 export const listingRequestSchema = z.object({
   marketId: z.string().uuid().optional(),
+  currency: requestCurrencySchema,
   collectionId: z.string().uuid().optional(),
   productIds: z.array(z.string().uuid()).max(LISTING_MAX_PRODUCTS).optional(),
   featuredOnly: z.boolean().optional(),

@@ -2,7 +2,12 @@ import { createServerFn } from "@tanstack/react-start";
 import { denied, type Result } from "@/lib/shared/server-utils";
 import { ServiceRpc } from "@/lib/shared/supabase/service.server";
 import { clearCartToken, isSameOrigin, readCartToken } from "@/lib/site/shop/cart-cookie";
-import { cartAddSchema, cartRemoveSchema, cartSetQuantitySchema } from "@/lib/site/shop/cart-types";
+import {
+  cartAddSchema,
+  cartRemoveSchema,
+  cartSetCurrencySchema,
+  cartSetQuantitySchema,
+} from "@/lib/site/shop/cart-types";
 import { allowed } from "@/lib/site/shop/rate-limit";
 import { countAddToBag } from "@/lib/site/shop/analytics.server";
 import {
@@ -36,7 +41,9 @@ export const getCart = createServerFn({ method: "GET" }).handler(async (): Promi
 export const addToCart = createServerFn({ method: "POST" })
   .validator(cartAddSchema)
   .handler(async ({ data }) => {
-    const result = await mutate(addMutation(data.marketId, data.variantId, data.quantity));
+    const result = await mutate(
+      addMutation(data.marketId, data.variantId, data.quantity, data.currency ?? null),
+    );
     await countAddToBag(data.marketId, data.variantId, result);
     return result;
   });
@@ -48,6 +55,12 @@ export const setCartQuantity = createServerFn({ method: "POST" })
       name: ServiceRpc.ShopCartSetQuantity,
       args: { p_variant: data.variantId, p_quantity: data.quantity },
     }),
+  );
+
+export const setCartCurrency = createServerFn({ method: "POST" })
+  .validator(cartSetCurrencySchema)
+  .handler(({ data }) =>
+    mutate({ name: ServiceRpc.ShopCartSetCurrency, args: { p_currency: data.currency } }),
   );
 
 export const removeCartItem = createServerFn({ method: "POST" })

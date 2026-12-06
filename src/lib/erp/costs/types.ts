@@ -166,6 +166,6 @@ export type SaleMarginRow = {
   channel: string;
   netCents: number;
   costCents: number | null;
-  marginCents: number;
+  marginCents: number | null;
   provisional: boolean;
 };

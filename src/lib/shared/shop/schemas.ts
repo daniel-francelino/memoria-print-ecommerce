@@ -57,6 +57,21 @@ export const marginFloorInput = z.object({
 });
 export type MarginFloorInput = z.infer<typeof marginFloorInput>;
 
+export const fxBufferInput = z.object({
+  bps: z.number().int().min(0).max(10000),
+  reason: z.string().trim().min(1).max(MARKET_REASON_MAX),
+});
+export type FxBufferInput = z.infer<typeof fxBufferInput>;
+
+export const methodFeeCurrencyInput = z.object({
+  method: z.string().trim().min(1).max(40),
+  currency: z.string().regex(/^[A-Z]{3}$/),
+  feeBps: z.number().int().min(0).max(10000),
+  feeFixedCents: z.number().int().min(0).max(100000000),
+  version: z.number().int().min(1).nullable(),
+});
+export type MethodFeeCurrencyInput = z.infer<typeof methodFeeCurrencyInput>;
+
 export const legalDocumentPublishInput = z.object({
   kind: z.nativeEnum(LegalDocumentKind),
   locale: z.string().regex(/^[a-z]{2}(-[A-Z]{2})?$/),

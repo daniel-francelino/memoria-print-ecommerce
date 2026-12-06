@@ -11,6 +11,7 @@ import {
 import { shopLinkClass } from "@/components/site/shop/shop-styles";
 import { UnavailableProduct } from "@/components/site/shop/unavailable-product";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { useSelectedCurrency } from "@/components/site/shop/use-selected-currency";
 import { useSelectedMarket } from "@/components/site/shop/use-selected-market";
 import { logError } from "@/lib/shared/logger";
 import { isSupportedLanguage } from "@/lib/shared/language";
@@ -53,11 +54,14 @@ export const Route = createFileRoute("/(site)/_store/$lang/product/$productId")(
 function ProductBody({ marketId, productId }: { marketId: string; productId: string }) {
   const texts = useShopTexts();
   const queryClient = useQueryClient();
-  const query = useQuery(shopProductQuery(marketId, productId));
+  const { requestCurrency } = useSelectedCurrency();
+  const query = useQuery(shopProductQuery(marketId, productId, requestCurrency));
 
   const add = async (variantId: string, quantity: number): Promise<AddOutcome> => {
     try {
-      const result = await addToCart({ data: { marketId, variantId, quantity } });
+      const result = await addToCart({
+        data: { marketId, variantId, quantity, currency: requestCurrency },
+      });
       if (!result.ok) return { ok: false, message: result.message };
       await queryClient.invalidateQueries({ queryKey: [QueryKey.ShopCart] });
       return { ok: true };

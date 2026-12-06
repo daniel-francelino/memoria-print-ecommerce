@@ -22,11 +22,13 @@ export function ReportFilterBar({
   onChange,
   hideChannel = false,
   hideArticleFilters = false,
+  hideCurrency = false,
 }: {
   value: FilterState;
   onChange: (next: FilterState) => void;
   hideChannel?: boolean;
   hideArticleFilters?: boolean;
+  hideCurrency?: boolean;
 }) {
   const options = useQuery({
     queryKey: [QueryKey.ReportOptions],
@@ -35,7 +37,7 @@ export function ReportFilterBar({
   });
   const opts = options.data?.ok
     ? options.data.options
-    : { channels: [], categories: [], collections: [] };
+    : { channels: [], categories: [], collections: [], currencies: [] };
 
   const [productSearch, setProductSearch] = useState("");
   const debounced = useDebouncedValue(productSearch.trim(), 300);
@@ -78,6 +80,18 @@ export function ReportFilterBar({
           value={value.to}
           onChange={(to) => set({ to })}
         />
+
+        {!hideCurrency && opts.currencies.length > 1 ? (
+          <SelectField
+            id="rep-currency"
+            label="Moeda"
+            value={value.currency ?? opts.currencies[0] ?? ""}
+            onValueChange={(next) =>
+              set({ currency: next === opts.currencies[0] ? undefined : next })
+            }
+            options={opts.currencies.map((code) => ({ value: code, label: code }))}
+          />
+        ) : null}
 
         {!hideChannel ? (
           <SelectField

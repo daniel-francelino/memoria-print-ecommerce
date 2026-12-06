@@ -1244,6 +1244,40 @@ export type Database = {
           },
         ];
       };
+      fx_reference_rates: {
+        Row: {
+          as_of: string;
+          base: string;
+          created_at: string;
+          entered_by: string | null;
+          id: number;
+          quote: string;
+          rate_micro: number;
+          source: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          as_of: string;
+          base: string;
+          created_at?: string;
+          entered_by?: string | null;
+          id?: number;
+          quote: string;
+          rate_micro: number;
+          source: string;
+        };
+        Update: {
+          as_of?: string;
+          base?: string;
+          created_at?: string;
+          entered_by?: string | null;
+          id?: number;
+          quote?: string;
+          rate_micro?: number;
+          source?: string;
+        };
+        Relationships: [];
+      };
       jobs: {
         Row: {
           attempts: number;
@@ -1426,6 +1460,7 @@ export type Database = {
       };
       market_settings: {
         Row: {
+          fx_buffer_bps: number | null;
           multi_currency_ready: boolean;
           quote_max_age_active: boolean;
           quote_max_age_days: number;
@@ -1434,6 +1469,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          fx_buffer_bps?: number | null;
           multi_currency_ready?: boolean;
           quote_max_age_active?: boolean;
           quote_max_age_days?: number;
@@ -1441,6 +1477,7 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          fx_buffer_bps?: number | null;
           multi_currency_ready?: boolean;
           quote_max_age_active?: boolean;
           quote_max_age_days?: number;
@@ -4052,6 +4089,81 @@ export type Database = {
           },
         ];
       };
+      payment_fx_records: {
+        Row: {
+          balance_transaction_id: string;
+          checkout_id: string | null;
+          created_at: string;
+          dispute_id: string | null;
+          provider_rate_pres_to_settled: string | null;
+          id: number;
+          kind: string;
+          occurred_at: string;
+          payment_id: string;
+          presentment_amount_cents: number;
+          presentment_currency: string;
+          provider: string;
+          reference_as_of: string | null;
+          reference_rate_settled_to_pres_micro: number | null;
+          refund_id: string | null;
+          settled_currency: string;
+          settled_gross_cents: number;
+          settled_net_cents: number;
+          stripe_fee_cents: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          balance_transaction_id: string;
+          checkout_id?: string | null;
+          created_at?: string;
+          dispute_id?: string | null;
+          provider_rate_pres_to_settled?: string | null;
+          id?: number;
+          kind: string;
+          occurred_at: string;
+          payment_id: string;
+          presentment_amount_cents: number;
+          presentment_currency: string;
+          provider: string;
+          reference_as_of?: string | null;
+          reference_rate_settled_to_pres_micro?: number | null;
+          refund_id?: string | null;
+          settled_currency: string;
+          settled_gross_cents: number;
+          settled_net_cents: number;
+          stripe_fee_cents: number;
+        };
+        Update: {
+          balance_transaction_id?: string;
+          checkout_id?: string | null;
+          created_at?: string;
+          dispute_id?: string | null;
+          provider_rate_pres_to_settled?: string | null;
+          id?: number;
+          kind?: string;
+          occurred_at?: string;
+          payment_id?: string;
+          presentment_amount_cents?: number;
+          presentment_currency?: string;
+          provider?: string;
+          reference_as_of?: string | null;
+          reference_rate_settled_to_pres_micro?: number | null;
+          refund_id?: string | null;
+          settled_currency?: string;
+          settled_gross_cents?: number;
+          settled_net_cents?: number;
+          stripe_fee_cents?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "payment_fx_records_payment_id_fkey";
+            columns: ["payment_id"];
+            isOneToOne: false;
+            referencedRelation: "payments";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       payment_gateway_events: {
         Row: {
           attempts: number;
@@ -4171,6 +4283,40 @@ export type Database = {
             referencedColumns: ["id"];
           },
         ];
+      };
+      payment_method_fees: {
+        Row: {
+          created_at: string;
+          currency: string;
+          fee_bps: number;
+          fee_fixed_cents: number;
+          method: string;
+          updated_at: string;
+          updated_by: string | null;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          currency: string;
+          fee_bps: number;
+          fee_fixed_cents: number;
+          method: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          version?: number;
+        };
+        Update: {
+          created_at?: string;
+          currency?: string;
+          fee_bps?: number;
+          fee_fixed_cents?: number;
+          method?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          version?: number;
+        };
+        Relationships: [];
       };
       payment_method_catalog: {
         Row: {
@@ -9666,6 +9812,8 @@ export type Database = {
         Row: {
           channel: string | null;
           cost_cents: number | null;
+          cost_currency: string | null;
+          currency: string | null;
           margin_cents: number | null;
           net_cents: number | null;
           number: string | null;
@@ -10304,6 +10452,54 @@ export type Database = {
         };
         Returns: string;
       };
+      fx_latest_rate_micro: {
+        Args: { p_base: string | null; p_quote: string | null };
+        Returns: number | null;
+      };
+      fx_rate_record: {
+        Args: {
+          p_base: string | null;
+          p_quote: string | null;
+          p_rate_micro: number | null;
+          p_as_of: string | null;
+          p_source: string | null;
+        };
+        Returns: number | null;
+      };
+      fx_rate_record_service: {
+        Args: {
+          p_base: string | null;
+          p_quote: string | null;
+          p_rate_micro: number | null;
+          p_as_of: string | null;
+          p_source: string | null;
+        };
+        Returns: number | null;
+      };
+      fx_refresh_targets: { Args: Record<PropertyKey, never>; Returns: string[] };
+      payment_fx_pending: {
+        Args: { p_limit?: number; p_window?: string };
+        Returns: Json;
+      };
+      payment_fx_record_service: {
+        Args: {
+          p_payment: string;
+          p_kind: string;
+          p_refund: string | null;
+          p_dispute: string | null;
+          p_provider: string;
+          p_balance_transaction: string;
+          p_presentment_currency: string;
+          p_presentment_amount_cents: number;
+          p_settled_currency: string;
+          p_settled_gross_cents: number;
+          p_stripe_fee_cents: number;
+          p_settled_net_cents: number;
+          p_provider_rate_pres_to_settled: string | null;
+          p_occurred_at: string;
+        };
+        Returns: number;
+      };
       generate_due_notifications: { Args: Record<PropertyKey, never>; Returns: undefined };
       has_action: { Args: { p_action: string | null }; Returns: boolean };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
@@ -10671,6 +10867,29 @@ export type Database = {
         };
         Returns: Json;
       };
+      market_price_drift_report: {
+        Args: {
+          p_currency: string | null;
+          p_ending_cents?: number | null;
+          p_market: string | null;
+          p_warning_bps?: number | null;
+        };
+        Returns: {
+          band: string;
+          fx_as_of: string | null;
+          margin_cents: number | null;
+          margin_required_cents: number | null;
+          min_price_cents: number | null;
+          price_cents: number;
+          price_id: string;
+          product_name: string;
+          shortfall_cents: number | null;
+          sku: string;
+          status: string;
+          suggested_price_cents: number | null;
+          variant_id: string;
+        }[];
+      };
       market_price_retire: {
         Args: {
           p_price: string | null;
@@ -10680,12 +10899,36 @@ export type Database = {
       };
       market_price_set: {
         Args: {
+          p_currency?: string | null;
           p_market: string | null;
           p_price_cents: number | null;
           p_variant: string | null;
           p_version: number | null;
         };
         Returns: string;
+      };
+      market_price_suggest: {
+        Args: {
+          p_currency: string | null;
+          p_ending_cents?: number | null;
+          p_market: string | null;
+        };
+        Returns: {
+          current_price_cents: number | null;
+          current_price_id: string | null;
+          current_state: string | null;
+          current_version: number | null;
+          differs: boolean;
+          eur_price_cents: number;
+          fx_as_of: string | null;
+          min_price_cents: number | null;
+          product_name: string;
+          shortfall_cents: number | null;
+          sku: string;
+          status: string;
+          suggested_price_cents: number | null;
+          variant_id: string;
+        }[];
       };
       market_set_criterion: {
         Args: {
@@ -10734,8 +10977,13 @@ export type Database = {
         Args: { p_from: string | null; p_to: string | null };
         Returns: boolean;
       };
+      market_fx_buffer_set: {
+        Args: { p_bps: number | null; p_reason: string | null };
+        Returns: undefined;
+      };
       market_unit_economics: {
         Args: {
+          p_currency?: string | null;
           p_market: string | null;
           p_price_cents?: number | null;
           p_strict?: boolean | null;
@@ -11024,6 +11272,16 @@ export type Database = {
         Returns: string;
       };
       payment_exception_redact: { Args: { p_id: string | null }; Returns: undefined };
+      payment_method_fee_currency_set: {
+        Args: {
+          p_currency: string | null;
+          p_fee_bps: number | null;
+          p_fee_fixed_cents: number | null;
+          p_method: string | null;
+          p_version: number | null;
+        };
+        Returns: undefined;
+      };
       payment_method_fee_set: {
         Args: {
           p_code: string | null;
@@ -11736,9 +11994,15 @@ export type Database = {
         Returns: undefined;
       };
       report_cashflow: {
-        Args: { p_bucket: string | null; p_from: string | null; p_to: string | null };
+        Args: {
+          p_bucket: string | null;
+          p_currency: string | null;
+          p_from: string | null;
+          p_to: string | null;
+        };
         Returns: {
           bucket: string;
+          currency: string;
           net_cents: number;
           receipts_cents: number;
           refunds_cents: number;
@@ -11750,6 +12014,7 @@ export type Database = {
         Args: {
           p_category: string | null;
           p_collection: string | null;
+          p_currency: string | null;
           p_from: string | null;
           p_offer: string | null;
           p_product: string | null;
@@ -11759,6 +12024,7 @@ export type Database = {
           channel: string;
           cost_cents: number;
           cost_missing: boolean;
+          currency: string;
           name: string;
           net_cents: number;
           sales: number;
@@ -11793,6 +12059,7 @@ export type Database = {
           p_category: string | null;
           p_channel: string | null;
           p_collection: string | null;
+          p_currency: string | null;
           p_from: string | null;
           p_offer: string | null;
           p_product: string | null;
@@ -11821,6 +12088,7 @@ export type Database = {
           p_category: string | null;
           p_channel: string | null;
           p_collection: string | null;
+          p_currency: string | null;
           p_from: string | null;
           p_offer: string | null;
           p_product: string | null;
@@ -11833,6 +12101,7 @@ export type Database = {
           p_category: string | null;
           p_channel: string | null;
           p_collection: string | null;
+          p_currency: string | null;
           p_from: string | null;
           p_offer: string | null;
           p_product: string | null;
@@ -11868,6 +12137,7 @@ export type Database = {
           p_category: string | null;
           p_channel: string | null;
           p_collection: string | null;
+          p_currency: string | null;
           p_from: string | null;
           p_offer: string | null;
           p_product: string | null;
@@ -11876,6 +12146,7 @@ export type Database = {
         Returns: {
           bucket: string;
           cost_cents: number;
+          currency: string;
           net_cents: number;
           sales: number;
           units: number;
@@ -11886,6 +12157,7 @@ export type Database = {
           p_category: string | null;
           p_channel: string | null;
           p_collection: string | null;
+          p_currency: string | null;
           p_from: string | null;
           p_group: string | null;
           p_limit: number | null;
@@ -11898,6 +12170,7 @@ export type Database = {
         Returns: {
           cost_cents: number;
           cost_missing: boolean;
+          currency: string;
           group_key: string;
           label: string;
           revenue_cents: number;
@@ -12277,7 +12550,11 @@ export type Database = {
       };
       shop_cart_clear: { Args: { p_token_hash: string | null }; Returns: Json };
       shop_cart_create: {
-        Args: { p_market: string | null; p_token_hash: string | null };
+        Args: { p_currency?: string | null; p_market: string | null; p_token_hash: string | null };
+        Returns: Json;
+      };
+      shop_cart_set_currency: {
+        Args: { p_currency: string | null; p_token_hash: string | null };
         Returns: Json;
       };
       shop_cart_get: { Args: { p_token_hash: string | null }; Returns: Json };
@@ -12292,6 +12569,7 @@ export type Database = {
       shop_carts_purge_expired: { Args: { p_limit: number | null }; Returns: number };
       shop_catalog: {
         Args: {
+          p_currency?: string | null;
           p_limit: number | null;
           p_market: string | null;
           p_offset: number | null;
@@ -12361,6 +12639,7 @@ export type Database = {
         Returns: Json;
       };
       shop_current_terms: { Args: { p_locales: string[] }; Returns: Json };
+      shop_currencies_public: { Args: Record<PropertyKey, never>; Returns: Json };
       shop_markets_public: { Args: Record<PropertyKey, never>; Returns: Json };
       shop_order_create: {
         Args: {
@@ -12376,12 +12655,13 @@ export type Database = {
         Returns: string;
       };
       shop_product: {
-        Args: { p_market: string | null; p_product: string | null };
+        Args: { p_currency?: string | null; p_market: string | null; p_product: string | null };
         Returns: Json;
       };
       shop_quote: {
         Args: {
           p_country: string | null;
+          p_currency?: string | null;
           p_lines: Json | null;
           p_market: string | null;
           p_region: string | null;
@@ -12391,6 +12671,7 @@ export type Database = {
       shop_quote_diagnostics: {
         Args: {
           p_country: string | null;
+          p_currency?: string | null;
           p_lines: Json | null;
           p_market: string | null;
           p_region: string | null;

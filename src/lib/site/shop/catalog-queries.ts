@@ -5,11 +5,21 @@ import { QueryKey } from "@/lib/shared/query-keys";
 import { CATALOG_DEFAULT_LIMIT, type ListingRequest } from "@/lib/site/shop/catalog-types";
 import {
   getShopCatalog,
+  getShopCurrencies,
   getShopListing,
   getShopMarkets,
   getShopProduct,
 } from "@/lib/site/shop/catalog.functions";
 import { defaultOpenMarket } from "@/lib/site/shop/open-market";
+
+export const shopCurrenciesQuery = queryOptions({
+  queryKey: [QueryKey.ShopCurrencies],
+  queryFn: async () => {
+    const result = await getShopCurrencies();
+    if (!result.ok) throw new Error(result.message);
+    return result.currencies;
+  },
+});
 
 export const shopMarketsQuery = queryOptions({
   queryKey: [QueryKey.ShopMarkets],
@@ -20,13 +30,14 @@ export const shopMarketsQuery = queryOptions({
   },
 });
 
-export const shopCatalogQuery = (marketId: string, page: number) =>
+export const shopCatalogQuery = (marketId: string, page: number, currency: string | null = null) =>
   queryOptions({
-    queryKey: [QueryKey.ShopCatalog, marketId, page],
+    queryKey: [QueryKey.ShopCatalog, marketId, page, currency],
     queryFn: async () => {
       const result = await getShopCatalog({
         data: {
           marketId,
+          currency,
           limit: CATALOG_DEFAULT_LIMIT,
           offset: (page - 1) * CATALOG_DEFAULT_LIMIT,
         },
@@ -36,11 +47,15 @@ export const shopCatalogQuery = (marketId: string, page: number) =>
     },
   });
 
-export const shopProductQuery = (marketId: string, productId: string) =>
+export const shopProductQuery = (
+  marketId: string,
+  productId: string,
+  currency: string | null = null,
+) =>
   queryOptions({
-    queryKey: [QueryKey.ShopProduct, marketId, productId],
+    queryKey: [QueryKey.ShopProduct, marketId, productId, currency],
     queryFn: async () => {
-      const result = await getShopProduct({ data: { marketId, productId } });
+      const result = await getShopProduct({ data: { marketId, productId, currency } });
       if (!result.ok) throw new Error(result.message);
       return result.detail;
     },

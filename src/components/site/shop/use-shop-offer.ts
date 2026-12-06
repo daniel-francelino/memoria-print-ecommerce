@@ -1,5 +1,6 @@
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { useSelectedMarket } from "@/components/site/shop/use-selected-market";
+import { useSelectedCurrency } from "@/components/site/shop/use-selected-currency";
 import { useShopMarkets } from "@/components/site/shop/use-shop-markets";
 import { shopCatalogQuery } from "@/lib/site/shop/catalog-queries";
 import { CATALOG_DEFAULT_LIMIT, CatalogStatus } from "@/lib/site/shop/catalog-types";
@@ -10,12 +11,16 @@ export const useShopOpen = (): boolean => (useShopMarkets().data?.length ?? 0) >
 
 export const useShopOffer = (): ShopOffer | null => {
   const { market } = useSelectedMarket();
+  const { requestCurrency } = useSelectedCurrency();
   const marketId = market?.id ?? "";
-  const first = useQuery({ ...shopCatalogQuery(marketId, 1), enabled: Boolean(market) });
+  const first = useQuery({
+    ...shopCatalogQuery(marketId, 1, requestCurrency),
+    enabled: Boolean(market),
+  });
   const extraPages = Math.max(Math.ceil((first.data?.total ?? 0) / CATALOG_DEFAULT_LIMIT) - 1, 0);
   const rest = useQueries({
     queries: Array.from({ length: extraPages }, (_, index) => ({
-      ...shopCatalogQuery(marketId, index + 2),
+      ...shopCatalogQuery(marketId, index + 2, requestCurrency),
       enabled: Boolean(market),
     })),
   });

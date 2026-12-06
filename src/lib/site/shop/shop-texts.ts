@@ -118,6 +118,14 @@ export interface ShopTexts {
     closedPick: string;
     placeholder: string;
   };
+  preferences: {
+    trigger: string;
+    language: string;
+    currency: string;
+    currencyHint: string;
+    currencyHintMulti: string;
+    currencyChangeFailed: string;
+  };
   waitlist: {
     title: string;
     lead: string;
@@ -831,6 +839,16 @@ const pt: ShopTexts = {
     closedOption: "O meu país não está na lista",
     closedPick: "Qual é o seu país?",
     placeholder: "Escolha o país",
+  },
+  preferences: {
+    trigger: "Idioma e moeda",
+    language: "Idioma",
+    currency: "Moeda",
+    currencyHint: "Os preços são apresentados e cobrados em euros.",
+    currencyHintMulti:
+      "Os preços são apresentados e cobrados na moeda escolhida. Ao mudar de moeda, a sua sacola é atualizada.",
+    currencyChangeFailed:
+      "Não foi possível mudar de moeda agora. A sua sacola mantém a moeda anterior.",
   },
   waitlist: {
     title: "A loja ainda não chegou ao seu país",
@@ -1693,6 +1711,16 @@ const en: ShopTexts = {
     closedPick: "What is your country?",
     placeholder: "Choose a country",
   },
+  preferences: {
+    trigger: "Language and currency",
+    language: "Language",
+    currency: "Currency",
+    currencyHint: "Prices are shown and charged in euros.",
+    currencyHintMulti:
+      "Prices are shown and charged in the chosen currency. Changing currency updates your bag.",
+    currencyChangeFailed:
+      "Could not change currency right now. Your bag keeps its previous currency.",
+  },
   waitlist: {
     title: "The shop has not reached your country yet",
     lead: "Leave your email and we will let you know when it is time to receive your prints.",
@@ -2544,6 +2572,16 @@ const es: ShopTexts = {
     closedOption: "Mi país no está en la lista",
     closedPick: "¿Cuál es tu país?",
     placeholder: "Elige el país",
+  },
+  preferences: {
+    trigger: "Idioma y moneda",
+    language: "Idioma",
+    currency: "Moneda",
+    currencyHint: "Los precios se muestran y se cobran en euros.",
+    currencyHintMulti:
+      "Los precios se muestran y se cobran en la moneda elegida. Al cambiar de moneda se actualiza tu bolsa.",
+    currencyChangeFailed:
+      "No se pudo cambiar la moneda ahora. Tu bolsa mantiene la moneda anterior.",
   },
   waitlist: {
     title: "La tienda todavía no ha llegado a tu país",

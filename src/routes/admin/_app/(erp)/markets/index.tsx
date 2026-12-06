@@ -5,6 +5,7 @@ import { DataTable, type DataTableAction } from "@/components/shared/admin/data-
 import { EmptyState } from "@/components/shared/admin/empty-state";
 import { PageHeader } from "@/components/shared/admin/page-header";
 import { marketColumns } from "@/components/erp/markets/market-columns";
+import { CurrencyEconomicsCard } from "@/components/erp/markets/currency-economics-card";
 import { CustomerSwitchesCard } from "@/components/erp/shop/customer-switches-card";
 import { StoreLimitsCard } from "@/components/erp/markets/store-limits-card";
 import { StorePauseCard } from "@/components/erp/markets/store-pause-card";
@@ -45,6 +46,7 @@ function MarketsPage() {
       />
       <StorePauseCard />
       <StoreLimitsCard />
+      <CurrencyEconomicsCard />
       <CustomerSwitchesCard />
       <DataTable
         caption="Mercados"

@@ -249,7 +249,13 @@ function Purchases({ customerId }: { customerId: string }) {
         <>
           <p className="text-sm text-foreground">
             Total líquido (sem vendas anuladas, descontadas devoluções):{" "}
-            <strong>{formatMoney(data.netCents)}</strong>
+            <strong>
+              {data.netByCurrency.length === 0
+                ? formatMoney(0)
+                : data.netByCurrency
+                    .map((item) => formatMoney(item.netCents, item.currency))
+                    .join(" · ")}
+            </strong>
           </p>
           <ul className="space-y-2">
             {data.sales.map((sale) => (
@@ -260,7 +266,7 @@ function Purchases({ customerId }: { customerId: string }) {
                   </span>
                   <span className="flex items-center gap-2">
                     <span className="text-muted-foreground">
-                      {formatMoney(sale.totalCents - sale.returnedCents)}
+                      {formatMoney(sale.totalCents - sale.returnedCents, sale.currency)}
                     </span>
                     <SaleStatusBadge status={sale.status} />
                   </span>

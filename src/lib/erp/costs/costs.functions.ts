@@ -510,7 +510,7 @@ export const listSaleMargins = createServerFn({ method: "GET" })
         channel: row["channel"] as string,
         netCents: num(row["net_cents"]),
         costCents: numOrNull(row["cost_cents"]),
-        marginCents: num(row["margin_cents"]),
+        marginCents: numOrNull(row["margin_cents"]),
         provisional: Boolean(row["provisional"]),
       })),
     };

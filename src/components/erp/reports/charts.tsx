@@ -15,7 +15,8 @@ import {
   YAxis,
 } from "recharts";
 import { ChartContainer } from "@/components/shared/ui/chart";
-import { formatMoney, formatCompact, formatNumber } from "@/lib/shared/format";
+import { formatNumber } from "@/lib/shared/format";
+import { useReportAxisMoney, useReportMoney } from "./report-currency";
 import { SectionCard } from "@/components/shared/admin/section-card";
 
 export const SERIES = {
@@ -27,8 +28,6 @@ export const SERIES = {
   previous: "var(--tinta-suave)",
   ink: "var(--tinta)",
 } as const;
-
-const axisMoney = (cents: number) => `${formatCompact(cents / 100)} €`;
 
 function Tip({
   active,
@@ -110,8 +109,8 @@ export function TrendChart({
   valueLabel,
   previousLabel = "Período anterior",
   color = SERIES.sales,
-  format = formatMoney,
-  axisFormat = axisMoney,
+  format: formatOverride,
+  axisFormat: axisOverride,
 }: {
   points: { label: string; value: number; previous?: number | null }[];
   valueLabel: string;
@@ -120,6 +119,10 @@ export function TrendChart({
   format?: (value: number) => string;
   axisFormat?: (value: number) => string;
 }) {
+  const money = useReportMoney();
+  const axisMoney = useReportAxisMoney();
+  const format = formatOverride ?? money;
+  const axisFormat = axisOverride ?? axisMoney;
   const hasPrevious = points.some((point) => point.previous !== undefined);
   const best = points.reduce<(typeof points)[number] | null>(
     (top, point) => (top === null || point.value > top.value ? point : top),
@@ -204,7 +207,7 @@ export function RankedBars({
   valueLabel,
   color = SERIES.sales,
   negativeColor = SERIES.cost,
-  format = formatMoney,
+  format: formatOverride,
 }: {
   rows: { label: string; value: number }[];
   valueLabel: string;
@@ -212,6 +215,8 @@ export function RankedBars({
   negativeColor?: string;
   format?: (value: number) => string;
 }) {
+  const money = useReportMoney();
+  const format = formatOverride ?? money;
   const height = Math.max(rows.length * 34 + 16, 80);
   const short = (text: string) => (text.length > 26 ? `${text.slice(0, 25)}…` : text);
   const hasNegative = rows.some((row) => row.value < 0);
@@ -270,6 +275,8 @@ export function FlowChart({
 }: {
   points: { label: string; received: number; refunded: number; net: number }[];
 }) {
+  const money = useReportMoney();
+  const axisMoney = useReportAxisMoney();
   const data = points.map((point) => ({ ...point, refundedDown: -point.refunded }));
   const names = { received: "Recebido", refundedDown: "Reembolsado", net: "Líquido" };
   return (
@@ -296,7 +303,7 @@ export function FlowChart({
         <YAxis tickLine={false} axisLine={false} tick={AXIS} width={56} tickFormatter={axisMoney} />
         <Tooltip
           cursor={{ fill: "var(--muted)" }}
-          content={<Tip names={names} format={(value) => formatMoney(Math.abs(value))} />}
+          content={<Tip names={names} format={(value) => money(Math.abs(value))} />}
         />
         <Bar
           dataKey="received"
@@ -332,6 +339,7 @@ export function CompositionBar({
   costCents: number;
   expensesCents: number;
 }) {
+  const formatMoney = useReportMoney();
   const spent = costCents + expensesCents;
   const total = Math.max(netCents, spent, 1);
   const left = netCents - spent;

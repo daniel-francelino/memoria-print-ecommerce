@@ -57,6 +57,7 @@ export type SaleListItem = {
   channelRef: string | null;
   orderNumber: string | null;
   totalCents: number;
+  currency: string;
   returnedCents: number;
 };
 
@@ -101,7 +102,7 @@ export type SaleDetail = {
   createdAt: string;
   items: SaleItem[];
   returns: SaleReturn[];
-  margin: { costCents: number | null; marginCents: number; provisional: boolean } | null;
+  margin: { costCents: number | null; marginCents: number | null; provisional: boolean } | null;
 };
 
 export const costQualityLabels = {

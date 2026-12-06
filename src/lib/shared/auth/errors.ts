@@ -174,6 +174,7 @@ const messages: Record<string, string> = {
   range_too_large:
     "Período demasiado longo para este detalhe. Reduza o período ou agrupe por semana ou mês.",
   bucket_invalid: "Agrupamento inválido.",
+  currency_invalid: "Moeda inválida para este relatório.",
   group_invalid: "Agrupamento do ranking inválido.",
   fair_not_found: "Feira não encontrada.",
   fair_invalid: "Dados da feira inválidos: confirme o nome e que o fim não é anterior ao início.",
@@ -353,8 +354,9 @@ const messages: Record<string, string> = {
     "O preço está abaixo do custo, frete, taxa do método e margem mínima. Veja o valor em falta no cálculo.",
   multi_currency_not_ready:
     "Há mais de uma moeda ativa e a liberação de várias moedas não foi feita.",
-  currency_not_released:
-    "Só a moeda base é aceita enquanto a liberação de várias moedas não for feita.",
+  currency_not_released: "Esta moeda ainda não foi liberada para a loja.",
+  fx_buffer_unknown: "A margem de câmbio das moedas não base ainda não foi definida.",
+  fx_rate_missing: "Não há taxa de câmbio de referência para esta moeda.",
   currency_mismatch: "A moeda do pagamento, do recebível e do pedido precisa ser a mesma.",
   currency_immutable: "A moeda de um registro de dinheiro não pode ser alterada.",
   currency_not_base: "Vendas de feira e do PDV, e pedidos de feira, só aceitam a moeda base.",
@@ -595,6 +597,7 @@ const messages: Record<string, string> = {
   analytics_purge_invalid: "O limite da limpeza de estatísticas da loja não é válido.",
   ops_panel_invalid: "O período do painel é inválido. Escolha entre 1 e 365 dias.",
   cap_reached: SHOP_CAP_REACHED_MESSAGE,
+  fx_rate_invalid: "A taxa de câmbio informada não é válida.",
   cart_not_found: "Carrinho não encontrado.",
   cart_item_not_found: "Este item não está no carrinho.",
   tracking_purge_invalid: "O limite da limpeza de códigos de acompanhamento não é válido.",
