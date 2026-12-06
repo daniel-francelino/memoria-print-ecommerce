@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { SectionCard } from "@/components/shared/admin/section-card";
+import { Button } from "@/components/shared/ui/button";
 import { Label } from "@/components/shared/ui/label";
 import {
   Select,
@@ -21,6 +22,7 @@ import {
 import {
   COL_BAG_COUNT,
   COL_BAG_PER_100,
+  COL_CITIES,
   COL_COUNTRY,
   COL_DAY,
   COL_PERSON_RENDERS,
@@ -45,8 +47,10 @@ import {
   COUNTRIES_TABLE_TITLE,
   COUNTRIES_TITLE,
   EMPTY,
+  CITY_VIEW_BUTTON,
   GROUP_LABEL,
   RULES_MIXED,
+  cityViewLabelOf,
   rulesLabelOf,
 } from "@/lib/erp/analytics/analytics-texts";
 import { getBagCountryReport } from "@/lib/erp/analytics/bag-country.functions";
@@ -57,21 +61,24 @@ import {
   countryLabelOf,
   countryRowsOf,
   interestRowsOf,
+  isCountryBucket,
   robotCountriesOf,
   topPeopleCountriesOf,
   type GroupCounts,
   type RankedCountry,
 } from "@/lib/erp/analytics/country-derive";
+import { SMALL_CELL_LIMIT } from "@/lib/erp/analytics/derive";
 import { getTrafficReport } from "@/lib/erp/analytics/traffic.functions";
 import type { TrafficReport } from "@/lib/erp/analytics/traffic-types";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { cellOf, percentOfBps } from "./format";
+import { CityDrilldown } from "./city-drilldown";
 import { ReportBody } from "./report-body";
 
 const BAG_COUNTRY_KEY = "bag-country";
 const FILTER_ID = "analytics-country-filter";
 
-function GroupHeads({ first }: { first: string }) {
+function GroupHeads({ first, extra }: { first: string; extra?: string }) {
   return (
     <TableHeader>
       <TableRow>
@@ -88,6 +95,7 @@ function GroupHeads({ first }: { first: string }) {
         <TableHead scope="col" className="text-right">
           {COL_TOTAL}
         </TableHead>
+        {extra ? <TableHead scope="col">{extra}</TableHead> : null}
       </TableRow>
     </TableHeader>
   );
@@ -257,6 +265,8 @@ function InterestCard({ report, days }: { report: TrafficReport; days: number })
 }
 
 function CountriesContent({ report, days }: { report: TrafficReport; days: number }) {
+  const [cityChoice, setCityChoice] = useState<{ country: string; days: number } | null>(null);
+  const cityCountry = cityChoice?.days === days ? cityChoice.country : null;
   const rows = countryRowsOf(report.rows);
   if (rows.length === 0) return <p className="text-sm text-muted-foreground">{EMPTY}</p>;
   return (
@@ -269,7 +279,7 @@ function CountriesContent({ report, days }: { report: TrafficReport; days: numbe
           <TableCaption className="sr-only">
             {COUNTRIES_TABLE_TITLE} ({rulesLabelOf(report.rule_versions)})
           </TableCaption>
-          <GroupHeads first={COL_COUNTRY} />
+          <GroupHeads first={COL_COUNTRY} extra={COL_CITIES} />
           <TableBody>
             {rows.map((row) => (
               <TableRow key={row.code}>
@@ -277,11 +287,30 @@ function CountriesContent({ report, days }: { report: TrafficReport; days: numbe
                   {countryLabelOf(row.code)}
                 </TableHead>
                 <GroupCells counts={row} />
+                <TableCell>
+                  {!isCountryBucket(row.code) && row.person >= SMALL_CELL_LIMIT ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      aria-expanded={cityCountry === row.code}
+                      aria-label={cityViewLabelOf(countryLabelOf(row.code))}
+                      onClick={() =>
+                        setCityChoice(cityCountry === row.code ? null : { country: row.code, days })
+                      }
+                    >
+                      {CITY_VIEW_BUTTON}
+                    </Button>
+                  ) : null}
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
       </SectionCard>
+      {cityCountry !== null ? (
+        <CityDrilldown country={cityCountry} days={days} onClose={() => setCityChoice(null)} />
+      ) : null}
       <RankedTable
         title={COUNTRIES_PEOPLE_TITLE}
         note={COUNTRIES_PEOPLE_NOTE}

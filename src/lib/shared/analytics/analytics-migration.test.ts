@@ -2,7 +2,12 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ANALYTICS_COUNTER_EVENTS } from "@/lib/shared/analytics/events";
 import {
+  CITY_CAP_PER_COUNTRY_DAY,
+  CITY_MAX_LENGTH,
+  CITY_MIN_WINDOW_DAYS,
+  CityColumn,
   RenderActor,
+  RenderCityBucket,
   RenderCountryBucket,
   RenderItemKind,
   RenderKind,
@@ -10,6 +15,8 @@ import {
   UtmMedium,
   UtmSource,
 } from "@/lib/shared/analytics/render-constants";
+
+const SMALL_CELL_LIMIT = 5;
 
 const sql = readFileSync("supabase/migrations/20270202002800_shop_analytics.sql", "utf8").replace(
   /^--.*$/gm,
@@ -254,6 +261,136 @@ describe("shop country dimension migration", () => {
     );
     expect(countryReportsSql).toContain(
       "revoke all on function public.shop_bag_country_report(date, date) from public, anon, service_role;",
+    );
+  });
+});
+
+const citySql = stripComments(
+  readFileSync("supabase/migrations/20270205000300_shop_city_dimension.sql", "utf8"),
+);
+const cityReportSql = stripComments(
+  readFileSync("supabase/migrations/20270205000400_shop_city_report.sql", "utf8"),
+);
+const cityTableBody = citySql.slice(
+  citySql.indexOf("create table public.shop_render_city_daily"),
+  citySql.indexOf("primary key", citySql.indexOf("create table public.shop_render_city_daily")),
+);
+const cityColumns = [...cityTableBody.matchAll(/^ {2}([a-z_]+) {2,}/gm)].map((match) => match[1]);
+
+describe("shop city dimension migration", () => {
+  it("stores only the five contract columns and none that locate or identify a person", () => {
+    expect(cityColumns).toEqual(["day", "country_code", "actor", "rule_version", "cities"]);
+    for (const column of cityColumns)
+      expect(column).not.toMatch(
+        /ip|agent|visitor|session|cookie|url|query|path|order|customer|region|postal|lat|lon|timezone|asn|product|collection|source|utm|language|kind/,
+      );
+  });
+
+  it("keeps the city switch off by default and allowlists the same actors", () => {
+    expect(citySql).toContain("add column analytics_city_enabled boolean not null default false;");
+    expect(cityTableBody).toContain(`check (actor in (${list(RenderActor)}))`);
+    expect(cityTableBody).toContain("jsonb_typeof(cities) = 'object'");
+    expect(cityTableBody).toContain(
+      `country_code not in ('${RenderCountryBucket.Unknown}', '${RenderCountryBucket.Missing}')`,
+    );
+  });
+
+  it("mirrors the city constants", () => {
+    expect(citySql).toContain(`'${RenderCityBucket.Unknown}'`);
+    expect(citySql).toContain(`'${RenderCityBucket.Other}'`);
+    expect(citySql).toContain(`k not like '~%') < ${CITY_CAP_PER_COUNTRY_DAY}`);
+    expect(citySql).toContain(`not between 1 and ${CITY_MAX_LENGTH}`);
+    expect(Object.values(RenderCityBucket).every((bucket) => bucket.startsWith("~"))).toBe(true);
+  });
+
+  it("has RLS with no grants, a service_role-only writer and a kill switch before validation", () => {
+    expect(citySql).toContain(
+      "alter table public.shop_render_city_daily enable row level security;",
+    );
+    expect(citySql).toContain(
+      "revoke all on table public.shop_render_city_daily from public, anon, authenticated, service_role;",
+    );
+    expect(citySql).not.toMatch(/grant [a-z, ]+ on table/);
+    const fn = citySql.slice(citySql.indexOf("create function public.shop_city_count"));
+    expect(fn.indexOf("analytics_city_enabled")).toBeLessThan(fn.indexOf("analytics_invalid"));
+    expect(fn).toContain("analytics_render_enabled");
+    const signature = "shop_city_count(text, text, text, smallint)";
+    expect(citySql).toContain(
+      `revoke all on function public.${signature} from public, anon, authenticated;`,
+    );
+    expect(citySql).toContain(`grant execute on function public.${signature} to service_role;`);
+    expect(citySql).not.toContain("has_action");
+  });
+
+  it("purges the city table last with the same signature and grants", () => {
+    expect(citySql).toContain(
+      "create or replace function public.shop_analytics_purge(p_limit int)",
+    );
+    expect(citySql.indexOf("delete from public.shop_bag_country_daily")).toBeLessThan(
+      citySql.indexOf("delete from public.shop_render_city_daily"),
+    );
+    expect(citySql).toContain("interval '13 months'");
+    expect(citySql).toContain(
+      "grant execute on function public.shop_analytics_purge(int) to service_role;",
+    );
+  });
+
+  it("gates the city report by shop.view and grants it to authenticated only", () => {
+    expect(cityReportSql.match(/has_action\('shop\.view'\)/g)).toHaveLength(1);
+    expect(cityReportSql).toContain(
+      "grant execute on function public.shop_city_report(date, date, text) to authenticated;",
+    );
+    expect(cityReportSql).toContain(
+      "revoke all on function public.shop_city_report(date, date, text) from public, anon, service_role;",
+    );
+  });
+});
+
+const hardeningSql = stripComments(
+  readFileSync("supabase/migrations/20270205000500_shop_city_hardening.sql", "utf8"),
+);
+
+describe("shop city hardening migration", () => {
+  it("constrains the stored object without touching applied migrations", () => {
+    expect(hardeningSql).toContain("shop_render_city_daily_values_positive");
+    expect(hardeningSql).toContain("shop_render_city_daily_sentinel_keys");
+    expect(hardeningSql).toContain("shop_render_city_daily_key_cap");
+    expect(hardeningSql).toContain(`<= ${CITY_CAP_PER_COUNTRY_DAY}`);
+    for (const bucket of Object.values(RenderCityBucket))
+      expect(hardeningSql).toContain(`@ != "${bucket}"`);
+    expect(hardeningSql).toContain("drop index public.shop_render_city_daily_day_idx;");
+  });
+
+  it("replaces the writer with an allowlist, same cap and same grants", () => {
+    const fn = hardeningSql.slice(
+      hardeningSql.indexOf("create or replace function public.shop_city_count"),
+      hardeningSql.indexOf("create or replace function public.shop_city_report"),
+    );
+    expect(fn).toContain(`k not like '~%') < ${CITY_CAP_PER_COUNTRY_DAY}`);
+    expect(fn).toContain(`not between 1 and ${CITY_MAX_LENGTH}`);
+    expect(fn).toContain("[[:alpha:]");
+    expect(fn).not.toContain("[[:cntrl:]");
+    expect(fn.indexOf("analytics_city_enabled")).toBeLessThan(fn.indexOf("analytics_invalid"));
+    const signature = "shop_city_count(text, text, text, smallint)";
+    expect(hardeningSql).toContain(
+      `revoke all on function public.${signature} from public, anon, authenticated;`,
+    );
+    expect(hardeningSql).toContain(
+      `grant execute on function public.${signature} to service_role;`,
+    );
+  });
+
+  it("masks the report on the server with the documented minimum window", () => {
+    expect(hardeningSql.match(/has_action\('shop\.view'\)/g)).toHaveLength(1);
+    expect(hardeningSql).toContain(`p_to - p_from + 1 < ${CITY_MIN_WINDOW_DAYS}`);
+    expect(hardeningSql).toContain(`r.total >= ${SMALL_CELL_LIMIT}`);
+    expect(hardeningSql).toContain(`f.total between 1 and ${SMALL_CELL_LIMIT - 1}`);
+    for (const column of Object.values(CityColumn)) expect(hardeningSql).toContain(`'${column}'`);
+    expect(hardeningSql).toContain(
+      "grant execute on function public.shop_city_report(date, date, text) to authenticated;",
+    );
+    expect(hardeningSql).toContain(
+      "revoke all on function public.shop_city_report(date, date, text) from public, anon, service_role;",
     );
   });
 });

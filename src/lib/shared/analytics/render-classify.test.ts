@@ -274,6 +274,15 @@ describe("kind, language and ids", () => {
   });
 });
 
+describe("city", () => {
+  it("classifies the optional city input", () => {
+    expect(render({ city: "São Paulo" }).city).toBe("São Paulo");
+    expect(render({ city: "<b>" }).city).toBe("~unknown");
+    expect(render({ city: 12 }).city).toBe("~unknown");
+    expect(render().city).toBe("~unknown");
+  });
+});
+
 describe("egress", () => {
   it("returns only the allowed keys and never raw inputs", () => {
     const event = render({
@@ -285,6 +294,7 @@ describe("egress", () => {
       [
         "kind",
         "country",
+        "city",
         "language",
         "productId",
         "collectionSlug",

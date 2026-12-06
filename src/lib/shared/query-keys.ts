@@ -112,6 +112,7 @@ export const QueryKey = {
   ShopCart: "shop-cart",
   ShopCurrencies: "shop-currencies",
   ShopCatalog: "shop-catalog",
+  ShopCities: "shop-cities",
   ShopFunnel: "shop-funnel",
   ShopItems: "shop-items",
   ShopRenderStatus: "shop-render-status",

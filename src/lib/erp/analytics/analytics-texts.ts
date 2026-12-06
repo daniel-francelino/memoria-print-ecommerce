@@ -190,7 +190,7 @@ export const COUNTRIES_NOTICES: readonly string[] = [
   "O país de um robô é onde fica a rede dele, não o público.",
   `"${GROUP_LABEL[VisitorGroup.AiOnRequest]}" é uma IA buscando a página para uma pessoa: fica separada e não entra em "${GROUP_LABEL[VisitorGroup.Person]}" nem em "${GROUP_LABEL[VisitorGroup.Robot]}".`,
   "O país de um pedido é o país do endereço de entrega (mercado), não de onde veio a visita. Não há conversão por país do visitante.",
-  "A cidade do visitante não é coletada.",
+  "A cidade só aparece ao abrir um país, quando a contagem de cidade está ligada.",
   "Os dias são UTC.",
 ];
 export const COUNTRIES_TABLE_TITLE = "Tráfego por país e tipo de visitante";
@@ -211,6 +211,31 @@ export const COL_ROBOT_RENDERS = "Renderizações de robôs";
 export const COL_BAG_PER_100 = "Interesse (sacola por 100)";
 export const COL_BAG_COUNT = "Na sacola";
 export const COL_RANK = "Posição";
+
+export const COL_CITIES = "Cidades";
+export const COL_CITY = "Cidade";
+export const COL_PERSON_GROUP = GROUP_LABEL[VisitorGroup.Person];
+export const COL_ROBOT_AI_GROUP = "Robô e IA";
+export const CITY_VIEW_BUTTON = "Ver cidades";
+export const CITY_CLOSE_BUTTON = "Fechar";
+export const CITY_UNKNOWN_LABEL = "Cidade desconhecida";
+export const CITY_OTHER_LABEL = "Outras cidades";
+export const cityTitleOf = (countryLabel: string) => `Cidades de ${countryLabel}`;
+export const cityViewLabelOf = (countryLabel: string) => `Ver cidades de ${countryLabel}`;
+export const CITY_EMPTY = "Sem dados de cidade";
+export const CITY_DISABLED = "Contagem de cidade desligada";
+export const citySinceOf = (day: string | null) =>
+  day === null
+    ? "Ainda não há contagem de cidade."
+    : `Contagem de cidade desde ${day}. Pode diferir da tabela de países, que tem outro início e inclui linhas sem cidade.`;
+export const CITY_NOTICES: readonly string[] = [
+  "A cidade é uma estimativa pelo IP e costuma errar em celulares e VPN.",
+  "Os números são renderizações de páginas, não pessoas.",
+  `Valores abaixo de ${SMALL_CELL_LIMIT} não são exibidos: as cidades pequenas são reunidas em "${CITY_OTHER_LABEL}" e a célula escondida aparece como "${NO_VALUE}", para não revelar visitas isoladas.`,
+  "O total de uma linha só aparece quando nenhuma célula dela está mascarada.",
+  "A cidade de um robô é a do datacenter dele, não a do público.",
+  "Não há interesse nem conversão por cidade. Os dias são UTC.",
+];
 
 export const UNKNOWN_TITLE = "O que você não vai saber por aqui";
 export const UNKNOWN_ITEMS: readonly string[] = [

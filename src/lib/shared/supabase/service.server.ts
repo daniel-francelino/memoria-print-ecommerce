@@ -56,6 +56,7 @@ export const ServiceRpc = {
   ShopAnalyticsCount: "shop_analytics_count",
   ShopAnalyticsPurge: "shop_analytics_purge",
   ShopBagCountryCount: "shop_bag_country_count",
+  ShopCityCount: "shop_city_count",
   ShopRenderCount: "shop_render_count",
   ShopCartCreate: "shop_cart_create",
   ShopCartGet: "shop_cart_get",

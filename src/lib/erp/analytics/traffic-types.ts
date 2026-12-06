@@ -1,5 +1,12 @@
 import { z } from "zod";
-import { RenderActor, RenderKind, RenderSource } from "@/lib/shared/analytics/render-constants";
+import {
+  CITY_MAX_LENGTH,
+  CityColumn,
+  RenderActor,
+  RenderKind,
+  RenderSource,
+} from "@/lib/shared/analytics/render-constants";
+import { CountryBucket } from "./country-constants";
 
 export const ANALYTICS_PERIOD_DAYS = [7, 30, 90, 365] as const;
 export type AnalyticsPeriodDays = (typeof ANALYTICS_PERIOD_DAYS)[number];
@@ -78,6 +85,34 @@ export const bagCountryReportSchema = z.object({
   rows: z.array(z.object({ country_code: country, total })),
 });
 
+const CITY_COUNTRY_PATTERN = /^[A-Z]{2}$/;
+const NON_CITY_COUNTRIES: readonly string[] = [CountryBucket.Unknown, CountryBucket.Missing];
+
+export const cityPeriodInput = analyticsPeriodInput.extend({
+  country: z
+    .string()
+    .regex(CITY_COUNTRY_PATTERN)
+    .refine((value) => !NON_CITY_COUNTRIES.includes(value)),
+});
+
+export const cityReportSchema = z.object({
+  enabled: z.boolean(),
+  cities_since: z.string().regex(DATE_PATTERN).nullable(),
+  rule_versions: ruleVersions,
+  rows: z.array(
+    z.object({
+      city: z
+        .string()
+        .min(1)
+        .refine((value) => [...value].length <= CITY_MAX_LENGTH),
+      column: z.nativeEnum(CityColumn),
+      total: z.number().int().min(1).nullable(),
+    }),
+  ),
+});
+
+export type CityReport = z.infer<typeof cityReportSchema>;
+export type CityRow = CityReport["rows"][number];
 export type BagCountryReport = z.infer<typeof bagCountryReportSchema>;
 export type BagCountryRow = BagCountryReport["rows"][number];
 export type TrafficReport = z.infer<typeof trafficReportSchema>;

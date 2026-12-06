@@ -1,6 +1,7 @@
 import { toInternalPath } from "@/lib/shared/content/store-paths";
 import { SUPPORTED_LANGUAGES } from "@/lib/shared/language";
 import { ISO_COUNTRY_CODES } from "./country-codes";
+import { classifyCity } from "./render-city";
 import {
   RENDER_HOST_SOURCES,
   RENDER_RULE_VERSION,
@@ -27,12 +28,14 @@ export type RenderInput = {
   userAgent: string | null;
   referer: string | null;
   country: string | null;
+  city?: unknown;
   status: number;
 };
 
 export type RenderEvent = {
   kind: RenderKind;
   country: string;
+  city: string;
   language: string;
   productId: string | null;
   collectionSlug: string | null;
@@ -232,6 +235,7 @@ export const classifyRender = (input: RenderInput): RenderEvent | null => {
   return {
     ...route,
     country: classifyCountry(input.country),
+    city: classifyCity(input.city),
     actor,
     source,
     refHost: keepHost ? refHost : "",

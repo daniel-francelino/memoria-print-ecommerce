@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  cityRpcArgs,
   isCountableRequest,
   recordRender,
   renderRpcArgs,
@@ -23,6 +24,8 @@ const ARG_KEYS = [
   "p_utm_medium",
   "p_rule_version",
 ].sort();
+
+const CITY_ARG_KEYS = ["p_country", "p_city", "p_actor", "p_rule_version"].sort();
 
 const html = (status = 200, extra: Record<string, string> = {}) =>
   new Response("<html></html>", {
@@ -76,7 +79,7 @@ describe("recordRender", () => {
       rpc,
     );
     await flush();
-    expect(rpc).toHaveBeenCalledTimes(1);
+    expect(rpc).toHaveBeenCalledTimes(2);
     const [name, args = {}] = rpc.mock.calls[0] ?? [];
     expect(name).toBe("shop_render_count");
     expect(Object.keys(args).sort()).toEqual(ARG_KEYS);
@@ -219,6 +222,7 @@ describe("renderRpcArgs", () => {
     const args = renderRpcArgs({
       kind: "home",
       country: "PT",
+      city: "Lisboa",
       language: "und",
       productId: null,
       collectionSlug: null,
@@ -230,6 +234,126 @@ describe("renderRpcArgs", () => {
       ruleVersion: 1,
     });
     expect(Object.keys(args).sort()).toEqual(ARG_KEYS);
+    expect(JSON.stringify(args)).not.toContain("Lisboa");
+  });
+});
+
+describe("cityRpcArgs", () => {
+  const event = (country: string) => ({
+    kind: "home" as const,
+    country,
+    city: "Lisboa",
+    language: "und",
+    productId: null,
+    collectionSlug: null,
+    actor: "likely_human" as const,
+    source: "direct" as const,
+    refHost: "",
+    utmSource: "",
+    utmMedium: "",
+    ruleVersion: 1,
+  });
+
+  it("has exactly the four city argument names", () => {
+    const args = cityRpcArgs(event("PT"));
+    expect(Object.keys(args ?? {}).sort()).toEqual(CITY_ARG_KEYS);
+    expect(args).toEqual({
+      p_country: "PT",
+      p_city: "Lisboa",
+      p_actor: "likely_human",
+      p_rule_version: 1,
+    });
+  });
+
+  it.each(["XX", "T1", "ZZ"])("returns null for the bucket country %s", (country) => {
+    expect(cityRpcArgs(event(country))).toBeNull();
+  });
+});
+
+describe("recordRender city call", () => {
+  const cityCalls = (rpc: ReturnType<typeof okRpc>) =>
+    rpc.mock.calls.filter(([name]) => name === "shop_city_count");
+
+  it("counts the country first and then the city with cf.city", async () => {
+    const rpc = okRpc();
+    const request = Object.assign(get("https://shop.test/", { "cf-ipcountry": "PT" }), {
+      cf: { city: "Porto", region: "Porto", postalCode: "4000" },
+    });
+    recordRender(request, html(), rpc);
+    await flush();
+    expect(rpc.mock.calls.map(([name]) => name)).toEqual(["shop_render_count", "shop_city_count"]);
+    const args = cityCalls(rpc)[0]?.[1] ?? {};
+    expect(args).toEqual({
+      p_country: "PT",
+      p_city: "Porto",
+      p_actor: "likely_human",
+      p_rule_version: 1,
+    });
+    expect(JSON.stringify(rpc.mock.calls)).not.toMatch(/4000|region/);
+  });
+
+  it("ignores the cf-ipcity header and sends the unknown bucket without cf.city", async () => {
+    const rpc = okRpc();
+    recordRender(
+      get("https://shop.test/", { "cf-ipcountry": "PT", "cf-ipcity": "Lisboa" }),
+      html(),
+      rpc,
+    );
+    recordRender(get("https://shop.test/", { "cf-ipcountry": "PT" }), html(), rpc);
+    await flush();
+    expect(cityCalls(rpc).map(([, args]) => args?.["p_city"])).toEqual(["~unknown", "~unknown"]);
+  });
+
+  it.each(["XX", "T1", "pt"])("makes no city call for country header %j", async (header) => {
+    const rpc = okRpc();
+    recordRender(
+      get("https://shop.test/", { "cf-ipcountry": header, "cf-ipcity": "Lisboa" }),
+      html(),
+      rpc,
+    );
+    await flush();
+    expect(cityCalls(rpc)).toHaveLength(0);
+    expect(rpc).toHaveBeenCalledTimes(1);
+  });
+
+  it("makes no city call without a country header", async () => {
+    const rpc = okRpc();
+    recordRender(get("https://shop.test/", { "cf-ipcity": "Lisboa" }), html(), rpc);
+    await flush();
+    expect(cityCalls(rpc)).toHaveLength(0);
+  });
+
+  it("still returns at once and keeps the country call when the city call hangs", async () => {
+    const rpc = vi.fn((name: string, _args: Record<string, unknown>) =>
+      name === "shop_city_count" ? new Promise<never>(() => undefined) : Promise.resolve(undefined),
+    );
+    const waitUntil = vi.fn();
+    const request = Object.assign(get("https://shop.test/", { "cf-ipcountry": "PT" }), {
+      waitUntil,
+    });
+    const started = Date.now();
+    expect(recordRender(request, html(), rpc)).toBeUndefined();
+    expect(Date.now() - started).toBeLessThan(50);
+    await flush();
+    expect(rpc.mock.calls[0]?.[0]).toBe("shop_render_count");
+    expect(waitUntil).toHaveBeenCalledTimes(1);
+  });
+
+  it("swallows a failing city call", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const unhandled = vi.fn();
+    process.on("unhandledRejection", unhandled);
+    const rpc = vi.fn(async (name: string, _args: Record<string, unknown>) => {
+      if (name === "shop_city_count") throw new Error("db down");
+    });
+    expect(() =>
+      recordRender(get("https://shop.test/", { "cf-ipcountry": "PT" }), html(), rpc),
+    ).not.toThrow();
+    await flush();
+    await flush();
+    process.off("unhandledRejection", unhandled);
+    expect(rpc).toHaveBeenCalledTimes(2);
+    expect(unhandled).not.toHaveBeenCalled();
   });
 });
 

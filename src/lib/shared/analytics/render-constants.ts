@@ -86,6 +86,21 @@ export const RenderCountryBucket = {
 } as const;
 export type RenderCountryBucket = ValueOf<typeof RenderCountryBucket>;
 
+export const RenderCityBucket = {
+  Unknown: "~unknown",
+  Other: "~other",
+} as const;
+export type RenderCityBucket = ValueOf<typeof RenderCityBucket>;
+
+export const CityColumn = {
+  Person: "person",
+  Bots: "bots",
+} as const;
+export type CityColumn = ValueOf<typeof CityColumn>;
+
+export const CITY_MAX_LENGTH = 60;
+export const CITY_MIN_WINDOW_DAYS = 7;
+export const CITY_CAP_PER_COUNTRY_DAY = 25;
 export const RENDER_COUNTRY_HEADER = "cf-ipcountry";
 export const RENDER_UNKNOWN_COUNTRY = RenderCountryBucket.Unknown;
 export const RENDER_HOST_SOURCES: readonly RenderSource[] = [

@@ -9779,6 +9779,31 @@ export type Database = {
         };
         Relationships: [];
       };
+      shop_render_city_daily: {
+        Row: {
+          actor: string;
+          cities: NonNullable<Json>;
+          country_code: string;
+          day: string;
+          rule_version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          actor: string;
+          cities?: NonNullable<Json>;
+          country_code: string;
+          day: string;
+          rule_version: number;
+        };
+        Update: {
+          actor?: string;
+          cities?: NonNullable<Json>;
+          country_code?: string;
+          day?: string;
+          rule_version?: number;
+        };
+        Relationships: [];
+      };
       shop_render_daily: {
         Row: {
           actor: string;
@@ -9867,6 +9892,7 @@ export type Database = {
           account_session_idle_days: number;
           account_session_max_days: number;
           account_step_up_minutes: number;
+          analytics_city_enabled: boolean;
           analytics_render_enabled: boolean;
           cart_ttl_days: number;
           checkout_retention_active: boolean;
@@ -9911,6 +9937,7 @@ export type Database = {
           account_session_idle_days?: number;
           account_session_max_days?: number;
           account_step_up_minutes?: number;
+          analytics_city_enabled?: boolean;
           analytics_render_enabled?: boolean;
           cart_ttl_days?: number;
           checkout_retention_active?: boolean;
@@ -9954,6 +9981,7 @@ export type Database = {
           account_session_idle_days?: number;
           account_session_max_days?: number;
           account_step_up_minutes?: number;
+          analytics_city_enabled?: boolean;
           analytics_render_enabled?: boolean;
           cart_ttl_days?: number;
           checkout_retention_active?: boolean;
@@ -16021,6 +16049,19 @@ export type Database = {
           p_subtotal: number | null;
         };
         Returns: boolean;
+      };
+      shop_city_count: {
+        Args: {
+          p_actor: string | null;
+          p_city: string | null;
+          p_country: string | null;
+          p_rule_version: number | null;
+        };
+        Returns: undefined;
+      };
+      shop_city_report: {
+        Args: { p_country: string | null; p_from: string | null; p_to: string | null };
+        Returns: Json;
       };
       shop_currencies_public: { Args: Record<PropertyKey, never>; Returns: Json };
       shop_current_terms: { Args: { p_locales: string[] | null }; Returns: Json };

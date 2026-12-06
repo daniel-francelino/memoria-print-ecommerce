@@ -35,6 +35,14 @@ const constantValues = (name) => {
   return null;
 };
 
+const constantValue = (name) => {
+  for (const text of sourceText.values()) {
+    const match = text.match(new RegExp(`export const ${name} = (\\d+);`));
+    if (match) return match[1];
+  }
+  return null;
+};
+
 const difference = (left, right) => [...left].filter((item) => !right.has(item)).sort();
 const report = (title, items) => {
   if (items.length > 0) problems.push(`${title}: ${items.join(", ")}`);
@@ -197,6 +205,7 @@ const CHECKED_COLUMNS = [
   ["shop_render_daily", "utm_medium", "UtmMedium"],
   ["shop_render_item_daily", "kind", "RenderItemKind"],
   ["shop_render_item_daily", "actor", "RenderActor"],
+  ["shop_render_city_daily", "actor", "RenderActor"],
   ["shop_analytics_daily", "event", "AnalyticsCounterEvent"],
   ["shop_checkouts", "state", "CheckoutState"],
 ];
@@ -209,6 +218,18 @@ else
     if (!accepted)
       problems.push(`RenderCountryBucket ${bucket}: not accepted by the country CHECK`);
   }
+
+const cityBuckets = constantValues("RenderCityBucket");
+if (!cityBuckets) problems.push("Constant RenderCityBucket not found");
+else
+  for (const bucket of cityBuckets)
+    if (!sql.includes(`'${bucket}'`))
+      problems.push(`RenderCityBucket ${bucket}: not used by the city SQL`);
+
+const cityCap = constantValue("CITY_CAP_PER_COUNTRY_DAY");
+if (!cityCap) problems.push("Constant CITY_CAP_PER_COUNTRY_DAY not found");
+else if (!new RegExp(`k not like '~%'\\) < ${cityCap}\\b`).test(sql))
+  problems.push(`CITY_CAP_PER_COUNTRY_DAY ${cityCap}: not the cap used by shop_city_count`);
 
 const databaseContainer = () => {
   try {

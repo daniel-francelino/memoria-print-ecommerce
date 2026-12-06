@@ -1,4 +1,6 @@
 import { classifyRender, type RenderEvent } from "@/lib/shared/analytics/render-classify";
+import { ISO_COUNTRY_CODES } from "@/lib/shared/analytics/country-codes";
+import { cityOfRequest } from "@/lib/shared/analytics/render-city";
 import { RENDER_COUNTRY_HEADER } from "@/lib/shared/analytics/render-constants";
 import { countSafely, type AnalyticsRpc } from "@/lib/shared/jobs/analytics-count";
 import { runInBackground } from "@/lib/shared/jobs/background.server";
@@ -38,6 +40,22 @@ export const renderRpcArgs = (event: RenderEvent): Record<string, unknown> => ({
   p_rule_version: event.ruleVersion,
 });
 
+export const cityRpcArgs = (event: RenderEvent): Record<string, unknown> | null =>
+  ISO_COUNTRY_CODES.has(event.country)
+    ? {
+        p_country: event.country,
+        p_city: event.city,
+        p_actor: event.actor,
+        p_rule_version: event.ruleVersion,
+      }
+    : null;
+
+const countRender = async (rpc: AnalyticsRpc, event: RenderEvent): Promise<void> => {
+  await countSafely(rpc, ServiceRpc.ShopRenderCount, renderRpcArgs(event));
+  const cityArgs = cityRpcArgs(event);
+  if (cityArgs) await countSafely(rpc, ServiceRpc.ShopCityCount, cityArgs);
+};
+
 export const recordRender = (
   request: Request,
   response: Response,
@@ -51,13 +69,11 @@ export const recordRender = (
       userAgent: request.headers.get(HeaderName.UserAgent),
       referer: request.headers.get(HeaderName.Referer),
       country: request.headers.get(HeaderName.Country),
+      city: cityOfRequest(request),
       status: response.status,
     });
     if (!event) return;
-    runInBackground(
-      () => countSafely(rpc, ServiceRpc.ShopRenderCount, renderRpcArgs(event)),
-      request,
-    );
+    runInBackground(() => countRender(rpc, event), request);
   } catch {
     return undefined;
   }

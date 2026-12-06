@@ -84,6 +84,7 @@ describe("PR-09 no ip, visitor or cookie APIs in analytics files", () => {
     "src/lib/shared/analytics/render-constants.ts",
     "src/lib/shared/analytics/render-rules.ts",
     "src/lib/shared/analytics/render-classify.ts",
+    "src/lib/shared/analytics/render-city.ts",
     "src/lib/shared/analytics/events.ts",
     "src/lib/shared/jobs/analytics-count.ts",
     "src/lib/shared/jobs/background.server.ts",
@@ -107,7 +108,7 @@ describe("C1 country comes from the cf-ipcountry constant only", () => {
     "src/lib/site/shop/render-count.server.ts",
     "src/lib/site/shop/analytics.server.ts",
   ];
-  it("has no ip, geo object, city or market read", () => {
+  it("has no ip, geo object or market read outside the city module", () => {
     for (const file of countryPath)
       expect(read(file), file).not.toMatch(
         /cf-connecting-ip|x-forwarded-for|x-real-ip|request\.cf\b|\.cf\?|cf-ipcity|cf-region|cf-postal|cf-timezone|cf-iplatitude|cf-iplongitude|x-vercel-ip/i,
@@ -119,6 +120,54 @@ describe("C1 country comes from the cf-ipcountry constant only", () => {
     expect(read("src/lib/shared/analytics/render-constants.ts")).toContain(
       'RENDER_COUNTRY_HEADER = "cf-ipcountry"',
     );
+  });
+});
+
+describe("C8 only render-city.ts names the cf object and the city header", () => {
+  const CITY_FILE = "src/lib/shared/analytics/render-city.ts";
+  const analyticsDirs = [
+    "src/lib/shared/analytics",
+    "src/lib/shared/jobs",
+    "src/lib/erp/analytics",
+  ];
+  const shopFiles = [
+    "src/lib/site/shop/analytics.server.ts",
+    "src/lib/site/shop/render-count.server.ts",
+  ];
+  const scanned = () =>
+    [...analyticsDirs.flatMap(sources), ...shopFiles, "src/start.ts"]
+      .map(slash)
+      .filter((f) => f !== CITY_FILE);
+  const GEO_FIELDS =
+    /cf-connecting-ip|x-forwarded-for|x-real-ip|cf-region|cf-postal|cf-timezone|cf-iplatitude|cf-iplongitude|cf-metro|cf-ipcontinent|x-vercel-ip/i;
+  const CF_OBJECT = /request\.cf\b|\.cf\?|(?<![\w-])cf(?![\w-])/;
+
+  it("keeps cf and the city header out of every other analytics file", () => {
+    const files = scanned();
+    expect(files.length).toBeGreaterThan(10);
+    for (const file of files) {
+      const text = read(file);
+      expect(text, file).not.toMatch(CF_OBJECT);
+      expect(text, file).not.toMatch(/cf-ipcity/i);
+    }
+  });
+
+  it("reads no other geo field anywhere", () => {
+    for (const file of [...scanned(), CITY_FILE]) expect(read(file), file).not.toMatch(GEO_FIELDS);
+  });
+
+  it("render-city.ts reads only the city field", () => {
+    const text = read(CITY_FILE);
+    const fields = [...text.matchAll(/Reflect\.get\([^,]+,\s*"([^"]+)"\)/g)].map((m) => m[1]);
+    expect(fields).toEqual(["cf", "city"]);
+    expect(text).not.toMatch(/region|postal|latitude|longitude|timezone|asn|metro|continent/i);
+    expect(text).not.toMatch(/cf-ipcity|headers\.get|RENDER_CITY_HEADER/i);
+  });
+
+  it("render-count.server.ts takes the city only through cityOfRequest", () => {
+    const text = read("src/lib/site/shop/render-count.server.ts");
+    expect(text).toContain("cityOfRequest(request)");
+    expect(text).toContain("ShopCityCount");
   });
 });
 
