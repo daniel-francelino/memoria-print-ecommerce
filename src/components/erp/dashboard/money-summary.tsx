@@ -76,6 +76,7 @@ export function MoneySummary() {
   }
 
   const o = current.data.overview;
+  const money = (cents: number) => formatMoney(cents, o.currency);
   const prev = previous.data?.ok ? previous.data.overview : null;
   const profit = o.profit;
   const q = o.quality;
@@ -96,7 +97,7 @@ export function MoneySummary() {
         <Kpi
           label="Vendas líquidas"
           icon={TrendingUp}
-          value={formatMoney(o.sales.netCents)}
+          value={money(o.sales.netCents)}
           definition="Vendas confirmadas, após descontos e devoluções. Não é dinheiro recebido."
           delta={prev ? <Delta current={o.sales.netCents} previous={prev.sales.netCents} /> : null}
         />
@@ -110,14 +111,14 @@ export function MoneySummary() {
         <Kpi
           label="Valor médio por venda"
           icon={ShoppingBag}
-          value={o.sales.averageCents === null ? "—" : formatMoney(o.sales.averageCents)}
+          value={o.sales.averageCents === null ? "—" : money(o.sales.averageCents)}
           definition="Vendas líquidas ÷ número de vendas."
         />
         {o.cash ? (
           <Kpi
             label="Recebido líquido"
             icon={Wallet}
-            value={formatMoney(o.cash.netCents)}
+            value={money(o.cash.netCents)}
             definition="Dinheiro recebido menos reembolsos, pela data do movimento."
           />
         ) : null}
@@ -125,10 +126,10 @@ export function MoneySummary() {
           <Kpi
             label="A receber"
             icon={HandCoins}
-            value={formatMoney(o.balances.toCollectCents)}
+            value={money(o.balances.toCollectCents)}
             note={
               o.balances.overdueAccounts > 0
-                ? `${o.balances.overdueAccounts} conta(s) em atraso (${formatMoney(o.balances.overdueCents)})`
+                ? `${o.balances.overdueAccounts} conta(s) em atraso (${money(o.balances.overdueCents)})`
                 : undefined
             }
             definition="Saldo atual das contas a receber, qualquer que seja o mês."
@@ -138,7 +139,7 @@ export function MoneySummary() {
           <Kpi
             label={resultLabel[profit.costState]}
             icon={Calculator}
-            value={profit.resultCents === null ? "A apurar" : formatMoney(profit.resultCents)}
+            value={profit.resultCents === null ? "A apurar" : money(profit.resultCents)}
             note={profit.resultCents === null ? undefined : percent(profit.resultPercent)}
             definition="Vendas líquidas − custo vendido − despesas operacionais. Valor de gestão, não fiscal."
           />
