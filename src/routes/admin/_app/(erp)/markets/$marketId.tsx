@@ -4,6 +4,7 @@ import { MarketForm } from "@/components/erp/markets/market-form";
 import { MarketHistory } from "@/components/erp/markets/market-history";
 import { MarketStateActions } from "@/components/erp/markets/market-state-actions";
 import { MarketStateBadge } from "@/components/erp/markets/market-state-badge";
+import { PriceTools } from "@/components/erp/markets/price-tools";
 import { PageHeader } from "@/components/shared/admin/page-header";
 import { RecordUnavailable } from "@/components/shared/admin/record-unavailable";
 import { PageSkeleton } from "@/components/shared/admin/skeletons";
@@ -61,6 +62,7 @@ function MarketPage() {
         market={market}
         readOnly={!can(auth, Action.Markets.Configure)}
       />
+      <PriceTools marketId={market.id} />
       <MarketHistory log={market.log} />
     </div>
   );

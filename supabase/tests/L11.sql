@@ -439,7 +439,7 @@ begin
                     '[]', '[]', '1406', '500', '1906');
 
   got := pg_temp.v('V19', pt, 'PT', jsonb_build_array(pg_temp.ln(m, '1')), 'blocked',
-                   '["price_currency_mismatch"]', '["item_unavailable"]', null, null, null);
+                   '["price_unavailable"]', '["item_unavailable"]', null, null, null);
   if got->>'currency' <> 'EUR' then raise exception 'V19 currency must be the market currency'; end if;
 
   perform pg_temp.owner();
