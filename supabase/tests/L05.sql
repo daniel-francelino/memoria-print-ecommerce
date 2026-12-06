@@ -76,7 +76,7 @@ begin
   perform public.market_set_state(pt, 'paused', 'pause from waitlist', null);
   perform public.l05_expect(format($f$select public.market_set_state(%L, 'open', 'skip pilot', null)$f$, pt), 'market_transition_invalid');
 
-  perform public.market_upsert(pt, '{"tax_mode":"inclusive","duty_mode":"not_applicable","shipping_mode":"quoted","min_margin_kind":"percent_bps","min_margin_value":2500,"weekly_order_cap":10,"default_locale":"pt-PT"}'::jsonb, null);
+  perform public.market_upsert(pt, '{"tax_mode":"inclusive","duty_mode":"not_applicable","shipping_mode":"quoted","default_locale":"pt-PT"}'::jsonb, null);
   foreach code in array array['E1','E2','E3','E4','E5','E6','E7','E8','E9','E10'] loop
     perform public.market_set_criterion(pt, code, 'met', 'evidence');
   end loop;

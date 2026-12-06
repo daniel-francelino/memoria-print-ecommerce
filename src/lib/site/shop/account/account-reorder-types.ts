@@ -34,7 +34,9 @@ export const ReorderFailureKind = {
 } as const;
 export type ReorderFailureKind = (typeof ReorderFailureKind)[keyof typeof ReorderFailureKind];
 
-export const reorderAccountOrderSchema = getAccountOrderSchema;
+export const reorderAccountOrderSchema = getAccountOrderSchema.extend({
+  marketId: z.string().uuid().optional(),
+});
 export type ReorderAccountOrder = z.infer<typeof reorderAccountOrderSchema>;
 
 export const reorderLineSchema = z

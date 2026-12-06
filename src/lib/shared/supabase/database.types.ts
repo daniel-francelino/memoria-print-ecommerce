@@ -7594,6 +7594,31 @@ export type Database = {
           },
         ];
       };
+      shop_margin_floors: {
+        Row: {
+          currency: string;
+          min_cents: number;
+          updated_at: string;
+          updated_by: string | null;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          currency: string;
+          min_cents: number;
+          updated_at?: string;
+          updated_by?: string | null;
+          version?: number;
+        };
+        Update: {
+          currency?: string;
+          min_cents?: number;
+          updated_at?: string;
+          updated_by?: string | null;
+          version?: number;
+        };
+        Relationships: [];
+      };
       shop_pause_log: {
         Row: {
           actor_id: string | null;
@@ -7623,6 +7648,7 @@ export type Database = {
           cart_ttl_days: number;
           customer_cancellation_enabled: boolean;
           customer_invoices_enabled: boolean;
+          daily_order_cap: number | null;
           invoice_required_to_release: boolean;
           checkout_retention_active: boolean;
           checkout_retention_days: number;
@@ -7651,6 +7677,7 @@ export type Database = {
           cart_ttl_days?: number;
           customer_cancellation_enabled?: boolean;
           customer_invoices_enabled?: boolean;
+          daily_order_cap?: number | null;
           invoice_required_to_release?: boolean;
           checkout_retention_active?: boolean;
           checkout_retention_days?: number;
@@ -7678,6 +7705,7 @@ export type Database = {
           cart_ttl_days?: number;
           customer_cancellation_enabled?: boolean;
           customer_invoices_enabled?: boolean;
+          daily_order_cap?: number | null;
           invoice_required_to_release?: boolean;
           checkout_retention_active?: boolean;
           checkout_retention_days?: number;
@@ -12392,6 +12420,24 @@ export type Database = {
         Returns: undefined;
       };
       shop_order_invoice_ok: { Args: { p_order: string }; Returns: boolean };
+      shop_cap_usage: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          orders_24h: number;
+          orders_7d: number;
+          next_daily_free_at: string | null;
+          next_weekly_free_at: string | null;
+        }[];
+      };
+      shop_margin_floor_set: {
+        Args: {
+          p_currency: string | null;
+          p_cents: number | null;
+          p_reason: string | null;
+          p_version: number | null;
+        };
+        Returns: undefined;
+      };
       shop_market_cap_reached: { Args: { p_market: string | null }; Returns: boolean };
       shop_settings_set: {
         Args: { p_patch: Json | null; p_version: number | null };

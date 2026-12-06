@@ -57,9 +57,6 @@ export const GATE_FIELDS = [
   "tax_mode",
   "duty_mode",
   "shipping_mode",
-  "min_margin_kind",
-  "min_margin_value",
-  "weekly_order_cap",
   "payment_methods",
 ] as const;
 

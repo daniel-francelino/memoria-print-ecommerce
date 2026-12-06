@@ -6,6 +6,7 @@ import { EmptyState } from "@/components/shared/admin/empty-state";
 import { PageHeader } from "@/components/shared/admin/page-header";
 import { marketColumns } from "@/components/erp/markets/market-columns";
 import { CustomerSwitchesCard } from "@/components/erp/shop/customer-switches-card";
+import { StoreLimitsCard } from "@/components/erp/markets/store-limits-card";
 import { StorePauseCard } from "@/components/erp/markets/store-pause-card";
 import { listMarkets } from "@/lib/erp/markets/markets.functions";
 import type { MarketListItem } from "@/lib/erp/markets/types";
@@ -43,6 +44,7 @@ function MarketsPage() {
         breadcrumbs={[{ label: "Administração" }, { label: "Mercados" }]}
       />
       <StorePauseCard />
+      <StoreLimitsCard />
       <CustomerSwitchesCard />
       <DataTable
         caption="Mercados"

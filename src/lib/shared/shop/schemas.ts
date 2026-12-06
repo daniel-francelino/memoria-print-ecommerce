@@ -21,6 +21,7 @@ export const shopSettingsPatch = z
       .int()
       .min(CHECKOUT_MIN_TTL_MINUTES)
       .max(CHECKOUT_MAX_TTL_MINUTES),
+    daily_order_cap: z.number().int().min(1).max(100000).nullable(),
     weekly_order_cap_default: z.number().int().min(1).max(100000),
     weekly_order_cap_active: z.boolean(),
     checkout_retention_days: z.number().int().min(1).max(3650),
@@ -47,6 +48,14 @@ export const storePauseInput = z.object({
   version: z.number().int().min(1),
 });
 export type StorePauseInput = z.infer<typeof storePauseInput>;
+
+export const marginFloorInput = z.object({
+  currency: z.string().regex(/^[A-Z]{3}$/),
+  cents: z.number().int().min(0).max(100000000),
+  reason: z.string().trim().min(1).max(MARKET_REASON_MAX),
+  version: z.number().int().min(1).nullable(),
+});
+export type MarginFloorInput = z.infer<typeof marginFloorInput>;
 
 export const legalDocumentPublishInput = z.object({
   kind: z.nativeEnum(LegalDocumentKind),

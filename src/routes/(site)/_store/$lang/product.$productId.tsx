@@ -11,13 +11,12 @@ import {
 import { shopLinkClass } from "@/components/site/shop/shop-styles";
 import { UnavailableProduct } from "@/components/site/shop/unavailable-product";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
-import { useShopMarkets } from "@/components/site/shop/use-shop-markets";
+import { useSelectedMarket } from "@/components/site/shop/use-selected-market";
 import { logError } from "@/lib/shared/logger";
 import { isSupportedLanguage } from "@/lib/shared/language";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { addToCart } from "@/lib/site/shop/cart.functions";
 import { CatalogStatus } from "@/lib/site/shop/catalog-types";
-import { defaultOpenMarket } from "@/lib/site/shop/open-market";
 import { prefetchProduct, shopProductQuery } from "@/lib/site/shop/catalog-queries";
 import { shopTextsOf } from "@/lib/site/shop/shop-head";
 import { buildShopHead } from "@/lib/site/shop/seo";
@@ -93,11 +92,11 @@ function ShopProductPage() {
   const { productId, lang } = Route.useParams();
   const { country } = Route.useSearch();
   const texts = useShopTexts();
-  const markets = useShopMarkets();
+  const { markets, market: selected } = useSelectedMarket();
   const market = markets.data
     ? country
       ? (markets.data.find((item) => item.countryCode === country) ?? null)
-      : defaultOpenMarket(markets.data)
+      : selected
     : null;
 
   return (

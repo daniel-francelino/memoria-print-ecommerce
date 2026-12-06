@@ -51,6 +51,11 @@ language sql stable as $$
   select version from public.market_shipping_rates where market_id = p_market and zone = p_zone and method = p_method
 $$;
 
+create function pg_temp.fver() returns int
+language sql stable as $$
+  select version from public.shop_margin_floors where currency = 'EUR'
+$$;
+
 create function pg_temp.eco(p_variant uuid, p_market uuid, p_price int, p_strict boolean default false) returns jsonb
 language sql stable as $$
   select public.market_unit_economics(p_variant, p_market, p_price, p_strict)
@@ -135,6 +140,16 @@ begin
   if n <> 0 then raise exception 'fee log must start empty'; end if;
   select count(*) into n from public.markets where min_margin_kind is not null or min_margin_value is not null;
   if n <> 0 then raise exception 'minimum margin must stay null until the owner defines it'; end if;
+  select count(*) into n from public.shop_margin_floors where currency = 'EUR' and min_cents = 1000 and version = 1;
+  if n <> 1 then raise exception 'the EUR floor must be seeded at 1000 cents'; end if;
+  select count(*) into n from public.shop_margin_floors;
+  if n <> 1 then raise exception 'only the EUR floor may be seeded'; end if;
+  select count(*) into n from public.shop_settings
+   where daily_order_cap is null and weekly_order_cap is null and weekly_order_cap_default = 10 and not weekly_order_cap_active;
+  if n <> 1 then raise exception 'store cap must be seeded off with no daily or weekly value'; end if;
+  alter table public.shop_margin_floors disable trigger shop_margin_floors_no_delete_trg;
+  delete from public.shop_margin_floors;
+  alter table public.shop_margin_floors enable trigger shop_margin_floors_no_delete_trg;
   if (select quote_max_age_active or quote_max_age_days <> 7 from public.market_settings) then
     raise exception 'quote age limit must be seeded as 7 days and inactive';
   end if;
@@ -303,7 +318,8 @@ begin
   perform pg_temp.expect(format($q$select public.market_price_activate(%L, 1)$q$, p1), 'quote_manual');
   perform pg_temp.quote_ok(v1, l1, 'uid-l10-1', 1000, 500);
   perform pg_temp.expect(format($q$select public.market_price_activate(%L, 1)$q$, p1), 'margin_unset');
-  perform public.market_upsert(pt, '{"min_margin_kind": "percent_bps", "min_margin_value": 2500}'::jsonb, null);
+  perform pg_temp.expect($q$select public.shop_margin_floor_set('EUR', 350, 'floor', 1)$q$, 'version_conflict');
+  perform public.shop_margin_floor_set('EUR', 350, 'floor', null);
   perform pg_temp.expect(format($q$select public.market_price_activate(%L, 1)$q$, p1), 'payment_method_missing');
 
   perform pg_temp.expect(format($q$select public.market_payment_method_set(%L, 'mb_way', true, 0, null)$q$, gb), 'payment_method_not_allowed');
@@ -326,31 +342,31 @@ begin
   eco := pg_temp.eco(v1, pt, null);
   if eco->>'status' <> 'below_minimum' or (eco->>'price_cents')::int <> 1400 or (eco->>'total_cents')::int <> 1900
      or (eco->>'fee_cents')::int <> 54 or (eco->>'margin_required_cents')::int <> 350
-     or (eco->>'margin_cents')::int <> 346 or (eco->>'min_price_cents')::int <> 1406
-     or (eco->>'shortfall_cents')::int <> 6 or (eco->>'cost_cents')::int <> 1000
+     or (eco->>'margin_cents')::int <> 346 or (eco->>'min_price_cents')::int <> 1404
+     or (eco->>'shortfall_cents')::int <> 4 or (eco->>'cost_cents')::int <> 1000
      or (eco->>'shipping_charged_cents')::int <> 500 or eco->>'fee_method' <> 'card'
      or eco->>'tax_status' <> 'not_modeled' or (eco->'tax_cents') <> 'null'::jsonb
      or eco->>'shipping_mode' <> 'quoted' then
     raise exception 'economics vector 1400 failed: %', eco;
   end if;
   perform pg_temp.expect_detail(format($q$select public.market_price_activate(%L, 1)$q$, p1),
-    'margin_below_minimum', 'shortfall_cents=6 min_price_cents=1406 currency=EUR');
-  perform public.market_price_set(pt, v1, 1405, 1);
+    'margin_below_minimum', 'shortfall_cents=4 min_price_cents=1404 currency=EUR');
+  perform public.market_price_set(pt, v1, 1403, 1);
   perform pg_temp.expect_detail(format($q$select public.market_price_activate(%L, 2)$q$, p1),
-    'margin_below_minimum', 'shortfall_cents=1 min_price_cents=1406 currency=EUR');
+    'margin_below_minimum', 'shortfall_cents=1 min_price_cents=1404 currency=EUR');
   select count(*) into n from public.market_variant_prices where id = p1 and state = 'active';
   if n <> 0 then raise exception 'a refused activation must leave the price a draft'; end if;
-  perform public.market_price_set(pt, v1, 1406, 2);
+  perform public.market_price_set(pt, v1, 1404, 2);
   eco := pg_temp.eco(v1, pt, null);
-  if eco->>'status' <> 'ok' or (eco->>'fee_cents')::int <> 54 or (eco->>'margin_cents')::int <> 352
+  if eco->>'status' <> 'ok' or (eco->>'fee_cents')::int <> 54 or (eco->>'margin_cents')::int <> 350
      or (eco->>'shortfall_cents')::int <> 0 then
-    raise exception 'economics vector 1406 failed: %', eco;
+    raise exception 'economics vector 1404 failed: %', eco;
   end if;
 
   eco := public.market_price_activate(p1, 3);
   if eco->>'status' <> 'ok' then raise exception 'activation must return the economics snapshot'; end if;
   select count(*) into n from public.market_variant_prices
-   where id = p1 and state = 'active' and activated_at is not null and price_cents = 1406;
+   where id = p1 and state = 'active' and activated_at is not null and price_cents = 1404;
   if n <> 1 then raise exception 'price must be active'; end if;
   perform pg_temp.expect(format($q$select public.market_price_activate(%L, 4)$q$, p1), 'setting_invalid');
   select count(*) into n from public.market_variant_price_log where price_id = p1 and event = 'set';
@@ -364,10 +380,10 @@ begin
 
   p2 := public.market_price_set(pt, v1, 1500, null);
   if p2 = p1 then raise exception 'a new price over an active one must be a new row'; end if;
-  select count(*) into n from public.market_variant_prices where id = p1 and state = 'active' and price_cents = 1406;
+  select count(*) into n from public.market_variant_prices where id = p1 and state = 'active' and price_cents = 1404;
   if n <> 1 then raise exception 'the active price must not change while a draft is edited'; end if;
   perform public.market_price_activate(p2, 1);
-  select count(*) into n from public.market_variant_prices where id = p1 and state = 'retired' and price_cents = 1406;
+  select count(*) into n from public.market_variant_prices where id = p1 and state = 'retired' and price_cents = 1404;
   if n <> 1 then raise exception 'the old price must be retired, not deleted'; end if;
   select count(*) into n from public.market_variant_prices where market_id = pt and variant_id = v1 and state = 'active';
   if n <> 1 then raise exception 'exactly one active price per market and variation'; end if;
@@ -377,7 +393,7 @@ begin
   perform public.payment_method_fee_set('card', 200, 25, 'EUR', 2);
   eco := pg_temp.eco(v1, pt, 1406);
   if eco->>'status' <> 'below_minimum' or (eco->>'fee_cents')::int <> 63 or (eco->>'margin_cents')::int <> 343
-     or (eco->>'min_price_cents')::int <> 1418 or (eco->>'shortfall_cents')::int <> 12 then
+     or (eco->>'min_price_cents')::int <> 1413 or (eco->>'shortfall_cents')::int <> 7 then
     raise exception 'fee rise vector failed: %', eco;
   end if;
   perform public.payment_method_fee_set('card', 150, 25, 'EUR', 3);
@@ -400,10 +416,10 @@ begin
   perform pg_temp.quote_ok(v2, l2, 'uid-l10-2', 1000, 0);
   eco := pg_temp.eco(v2, pt, null);
   if eco->>'status' <> 'price_unknown' or (eco->>'cost_cents')::int <> 1000 or (eco->>'shipping_cents')::int <> 0
-     or (eco->>'shipping_charged_cents')::int <> 0 or (eco->>'min_price_cents')::int <> 1395 then
+     or (eco->>'shipping_charged_cents')::int <> 0 or (eco->>'min_price_cents')::int <> 1396 then
     raise exception 'zero shipping vector failed: %', eco;
   end if;
-  perform public.market_upsert(pt, '{"min_margin_kind": "absolute_cents", "min_margin_value": 300}'::jsonb, null);
+  perform public.shop_margin_floor_set('EUR', 300, 'floor 300', pg_temp.fver());
   eco := pg_temp.eco(v2, pt, 1345);
   if eco->>'status' <> 'ok' or (eco->>'min_price_cents')::int <> 1345 or (eco->>'margin_cents')::int <> 300
      or (eco->>'fee_cents')::int <> 45 then
@@ -412,21 +428,21 @@ begin
   if pg_temp.eco(v2, pt, 1344)->>'status' <> 'below_minimum' then
     raise exception 'one cent below the absolute minimum must fail';
   end if;
-  perform public.market_upsert(pt, '{"min_margin_kind": "percent_bps", "min_margin_value": 9900}'::jsonb, null);
+  perform public.shop_margin_floor_set('EUR', 100000000, 'floor max', pg_temp.fver());
   if pg_temp.eco(v2, pt, 5000)->>'status' <> 'impossible' then
-    raise exception 'fee plus margin above 100 percent must be impossible';
+    raise exception 'a floor above the reachable price must be impossible';
   end if;
-  perform public.market_upsert(pt, '{"min_margin_kind": "percent_bps", "min_margin_value": 2500}'::jsonb, null);
+  perform public.shop_margin_floor_set('EUR', 350, 'floor 350', pg_temp.fver());
 
   perform public.payment_method_fee_set('google_pay', 290, 0, 'EUR', 1);
   perform public.market_payment_method_set(pt, 'google_pay', true, 2, null);
   perform pg_temp.quote_ok(v3, l3, 'uid-l10-3', 1000, 500);
-  eco := pg_temp.eco(v3, pt, 1407);
-  if eco->>'status' <> 'ok' or (eco->>'min_price_cents')::int <> 1407 or eco->>'fee_method' <> 'google_pay'
+  eco := pg_temp.eco(v3, pt, 1405);
+  if eco->>'status' <> 'ok' or (eco->>'min_price_cents')::int <> 1405 or eco->>'fee_method' <> 'google_pay'
      or (eco->>'fee_cents')::int <> 55 then
     raise exception 'two method vector failed: %', eco;
   end if;
-  if pg_temp.eco(v3, pt, 1406)->>'status' <> 'below_minimum' then
+  if pg_temp.eco(v3, pt, 1404)->>'status' <> 'below_minimum' then
     raise exception 'the dearest method must set the minimum';
   end if;
 
@@ -540,8 +556,11 @@ begin
   perform public.pod_set_destination(l2, 'GB', 'verified', 'GB', 'other country is free to change', null);
 
   perform public.market_upsert(pt,
-    '{"tax_mode": "inclusive", "duty_mode": "dap", "weekly_order_cap": 10, "shipping_mode": "quoted"}'::jsonb, null);
-  perform pg_temp.expect(format($q$select public.market_upsert(%L, '{"min_margin_kind": "absolute_cents", "min_margin_value": 100000001}'::jsonb, null)$q$, pt),
+    '{"tax_mode": "inclusive", "duty_mode": "dap", "shipping_mode": "quoted"}'::jsonb, null);
+  perform pg_temp.expect($q$select public.shop_margin_floor_set('EUR', 100000001, 'x', 5)$q$, 'setting_invalid');
+  perform pg_temp.expect(format($q$select public.market_upsert(%L, '{"min_margin_kind": "absolute_cents", "min_margin_value": 100}'::jsonb, null)$q$, pt),
+    'setting_invalid');
+  perform pg_temp.expect(format($q$select public.market_upsert(%L, '{"weekly_order_cap": 10}'::jsonb, null)$q$, pt),
     'setting_invalid');
   perform public.market_set_criterion(pt, 'E1', 'met', 'evidence');
   perform public.market_set_criterion(pt, 'E2', 'met', 'evidence');

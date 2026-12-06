@@ -23,6 +23,11 @@ export function languageFromHeader(header: string | null | undefined): Language 
   return null;
 }
 
+export function languageFromLocale(locale: string | null | undefined): Language | null {
+  const code = (locale ?? "").split("-")[0]?.toLowerCase() ?? "";
+  return isSupportedLanguage(code) ? code : null;
+}
+
 export function rememberLanguage(next: Language) {
   writeStoredText(StoredKey.Language, next);
   document.cookie = `${LANGUAGE_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;

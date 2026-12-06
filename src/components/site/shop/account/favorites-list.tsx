@@ -7,7 +7,7 @@ import { ProductImage } from "@/components/site/shop/product-image";
 import { ShopError, ShopLoading, ShopLoadingVariant } from "@/components/site/shop/shop-states";
 import { shopMutedLinkClass, shopSecondaryButtonClass } from "@/components/site/shop/shop-styles";
 import { pulseBag } from "@/components/site/shop/use-bag-pulse";
-import { useShopMarkets } from "@/components/site/shop/use-shop-markets";
+import { useSelectedMarket } from "@/components/site/shop/use-selected-market";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { formatMoney } from "@/lib/shared/format";
 import { QueryKey } from "@/lib/shared/query-keys";
@@ -25,7 +25,6 @@ import {
 } from "@/lib/site/shop/account/account-favorites.functions";
 import type { FavoriteItem } from "@/lib/site/shop/account/account-favorites-types";
 import { addToCart } from "@/lib/site/shop/cart.functions";
-import { defaultOpenMarket } from "@/lib/site/shop/open-market";
 
 const LOAD_FAILED = "account_favorites_load_failed";
 const EMPTY_HEADING_ID = "favorites-empty-heading";
@@ -33,9 +32,8 @@ const removeButtonId = (productId: string) => `favorite-remove-${productId}`;
 const focusId = (id: string) => requestAnimationFrame(() => document.getElementById(id)?.focus());
 
 export function FavoritesList() {
-  const markets = useShopMarkets();
+  const { markets, market } = useSelectedMarket();
   const texts = useShopTexts().favorites;
-  const market = markets.data ? defaultOpenMarket(markets.data) : null;
   if (markets.isPending) return <ShopLoading variant={ShopLoadingVariant.Grid} />;
   if (markets.isError || !market) {
     return <ShopError message={texts.loadError} onRetry={() => void markets.refetch()} />;

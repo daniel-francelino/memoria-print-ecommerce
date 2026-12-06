@@ -1,8 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { useShopMarkets } from "@/components/site/shop/use-shop-markets";
+import { useSelectedMarket } from "@/components/site/shop/use-selected-market";
 import { shopListingQuery } from "@/lib/site/shop/catalog-queries";
 import type { ListingRequest, ShopListing } from "@/lib/site/shop/catalog-types";
-import { defaultOpenMarket } from "@/lib/site/shop/open-market";
 
 export type OpenListing = {
   listing: ShopListing;
@@ -21,8 +20,7 @@ export type OpenListingState = {
 export const useOpenListingState = (
   request: Omit<ListingRequest, "marketId">,
 ): OpenListingState => {
-  const markets = useShopMarkets();
-  const market = markets.data ? defaultOpenMarket(markets.data) : null;
+  const { markets, market } = useSelectedMarket();
   const query = useQuery({
     ...shopListingQuery({ ...request, marketId: market?.id ?? "" }),
     enabled: Boolean(market),

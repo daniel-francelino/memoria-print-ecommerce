@@ -4,12 +4,7 @@ import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { FormError } from "@/components/shared/admin/auth-shell";
 import { FieldGroup } from "@/components/shared/admin/field-group";
-import {
-  NumberField,
-  SelectField,
-  TextAreaField,
-  TextField,
-} from "@/components/shared/admin/form-fields";
+import { SelectField, TextAreaField, TextField } from "@/components/shared/admin/form-fields";
 import { SectionCard } from "@/components/shared/admin/section-card";
 import { Button } from "@/components/shared/ui/button";
 import { Checkbox } from "@/components/shared/ui/checkbox";
@@ -20,12 +15,7 @@ import { saveMarketSchema } from "@/lib/erp/markets/schemas";
 import type { MarketDetail } from "@/lib/erp/markets/types";
 import { Offer, offerLabels } from "@/lib/shared/enums";
 import { isGateLocked } from "@/lib/shared/markets/rules";
-import {
-  dutyModeLabels,
-  marginKindLabels,
-  shippingModeLabels,
-  taxModeLabels,
-} from "@/lib/shared/markets/types";
+import { dutyModeLabels, shippingModeLabels, taxModeLabels } from "@/lib/shared/markets/types";
 
 const NONE = "none";
 
@@ -36,8 +26,6 @@ const csv = (value: string) =>
     .filter(Boolean);
 const orNull = (value: string) => value.trim() || null;
 const selectOrNull = (value: string) => (value === NONE ? null : value);
-const numberOrNull = (value: string) => (value.trim() === "" ? null : Number(value));
-const digits = (value: string) => value.replace(/\D/g, "");
 
 const optional = (labels: Record<string, string>) => [
   { value: NONE, label: "A definir" },
@@ -53,14 +41,10 @@ export function MarketForm({ market, readOnly }: { market: MarketDetail; readOnl
   const [currency, setCurrency] = useState(market.currency);
   const [defaultLocale, setDefaultLocale] = useState(market.defaultLocale ?? "");
   const [locales, setLocales] = useState(market.locales.join(", "));
-  const [urlPrefix, setUrlPrefix] = useState(market.urlPrefix ?? "");
   const [offers, setOffers] = useState<string[]>(market.offers);
   const [taxMode, setTaxMode] = useState(market.taxMode ?? NONE);
   const [dutyMode, setDutyMode] = useState(market.dutyMode ?? NONE);
   const [shippingMode, setShippingMode] = useState(market.shippingMode ?? NONE);
-  const [marginKind, setMarginKind] = useState(market.minMarginKind ?? NONE);
-  const [marginValue, setMarginValue] = useState(String(market.minMarginValue ?? ""));
-  const [weeklyCap, setWeeklyCap] = useState(String(market.weeklyOrderCap ?? ""));
   const [paymentMethods, setPaymentMethods] = useState(market.paymentMethods.join(", "));
   const [notes, setNotes] = useState(market.notes ?? "");
 
@@ -75,7 +59,7 @@ export function MarketForm({ market, readOnly }: { market: MarketDetail; readOnl
 
   function onSubmit(event: FormEvent) {
     event.preventDefault();
-    const base = { name, url_prefix: orNull(urlPrefix), notes: orNull(notes) };
+    const base = { name, notes: orNull(notes) };
     const gate = {
       currency: currency.trim().toUpperCase(),
       default_locale: orNull(defaultLocale),
@@ -84,9 +68,6 @@ export function MarketForm({ market, readOnly }: { market: MarketDetail; readOnl
       tax_mode: selectOrNull(taxMode),
       duty_mode: selectOrNull(dutyMode),
       shipping_mode: selectOrNull(shippingMode),
-      min_margin_kind: selectOrNull(marginKind),
-      min_margin_value: numberOrNull(marginValue),
-      weekly_order_cap: numberOrNull(weeklyCap),
       payment_methods: csv(paymentMethods),
     };
     void form.submit(
@@ -105,32 +86,21 @@ export function MarketForm({ market, readOnly }: { market: MarketDetail; readOnl
       {locked ? (
         <p className="flex items-start gap-2 rounded-xl border border-border bg-muted p-3 text-sm text-muted-foreground">
           <Lock className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          Com o mercado em piloto ou aberto, só o nome, o prefixo do endereço e as notas se editam.
-          Para mudar moeda, idiomas, impostos, margem ou limites, pause o mercado antes.
+          Com o mercado em piloto ou aberto, só o nome e as notas se editam. Para mudar moeda,
+          idiomas dos textos legais, impostos ou métodos de pagamento, pause o mercado antes.
         </p>
       ) : null}
 
       <FieldGroup legend="Identificação" icon={Globe} variant="section" disabled={disabled}>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <TextField
-            id="market-name"
-            label="Nome"
-            required
-            maxLength={80}
-            error={form.errors["name"]}
-            value={name}
-            onValueChange={setName}
-          />
-          <TextField
-            id="market-prefix"
-            label="Prefixo do endereço"
-            maxLength={40}
-            placeholder="pt"
-            error={form.errors["url_prefix"]}
-            value={urlPrefix}
-            onValueChange={setUrlPrefix}
-          />
-        </div>
+        <TextField
+          id="market-name"
+          label="Nome"
+          required
+          maxLength={80}
+          error={form.errors["name"]}
+          value={name}
+          onValueChange={setName}
+        />
       </FieldGroup>
 
       <FieldGroup
@@ -150,7 +120,7 @@ export function MarketForm({ market, readOnly }: { market: MarketDetail; readOnl
           />
           <TextField
             id="market-locale"
-            label="Idioma principal"
+            label="Idioma principal dos textos legais"
             maxLength={5}
             placeholder="pt-BR"
             error={form.errors["default_locale"]}
@@ -159,8 +129,8 @@ export function MarketForm({ market, readOnly }: { market: MarketDetail; readOnl
           />
           <TextField
             id="market-locales"
-            label="Idiomas oferecidos"
-            hint="Separe com vírgulas."
+            label="Idiomas dos textos legais"
+            hint="Separe com vírgulas. Não limita o idioma de navegação."
             error={form.errors["locales"]}
             value={locales}
             onValueChange={setLocales}
@@ -206,35 +176,6 @@ export function MarketForm({ market, readOnly }: { market: MarketDetail; readOnl
             value={shippingMode}
             onValueChange={setShippingMode}
             options={optional(shippingModeLabels)}
-            disabled={gateDisabled}
-          />
-          <SelectField
-            id="market-margin-kind"
-            label="Margem mínima"
-            value={marginKind}
-            onValueChange={setMarginKind}
-            options={optional(marginKindLabels)}
-            disabled={gateDisabled}
-          />
-          <NumberField
-            id="market-margin-value"
-            label="Valor da margem"
-            tip={{
-              label: "Sobre o valor da margem",
-              content:
-                "Em pontos base para porcentagem (2500 equivale a 25%) ou em centavos para valor fixo.",
-            }}
-            value={marginValue}
-            onValueChange={(value) => setMarginValue(digits(value))}
-            error={form.errors["min_margin_value"]}
-            disabled={gateDisabled}
-          />
-          <NumberField
-            id="market-weekly-cap"
-            label="Teto de pedidos por semana"
-            value={weeklyCap}
-            onValueChange={(value) => setWeeklyCap(digits(value))}
-            error={form.errors["weekly_order_cap"]}
             disabled={gateDisabled}
           />
         </div>

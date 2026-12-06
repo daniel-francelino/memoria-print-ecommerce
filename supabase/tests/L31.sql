@@ -89,9 +89,10 @@ begin
   update public.payment_method_catalog set fee_bps = 150, fee_fixed_cents = 25, fee_currency = 'EUR' where code = 'card';
   update public.markets
      set tax_mode = 'not_collected', duty_mode = 'dap', shipping_mode = 'quoted',
-         min_margin_kind = 'percent_bps', min_margin_value = 2500, weekly_order_cap = 10, offers = '{authorial}',
+         offers = '{authorial}',
          state = 'pilot', locales = '{pt-BR}', default_locale = 'pt-BR'
    where id = pt;
+  update public.shop_margin_floors set min_cents = 352 where currency = 'EUR';
   insert into public.market_payment_methods (market_id, method, enabled) values (pt, 'card', true);
   perform pg_temp.mk(a, 'uid-l31-a');
   perform pg_temp.mk(b, 'uid-l31-b');
@@ -277,10 +278,9 @@ begin
     format('select public.shop_checkout_begin(%L, %s, %L, %L, %L, %L, true)', h2, pg_temp.rev(h2), 'k-1', ship, cust, terms),
     'checkout_idempotency_conflict');
 
-  -- weekly cap: expired and failed checkouts do not count; another cart's open one does
+  -- global daily cap, enabled explicitly (off by default): expired and failed checkouts do not count; another cart's open one does
   perform pg_temp.owner();
-  update public.shop_settings set weekly_order_cap_active = true;
-  update public.markets set weekly_order_cap = 1 where id = pt;
+  update public.shop_settings set weekly_order_cap_active = true, daily_order_cap = 1;
   perform pg_temp.as_role('service_role');
   got := public.shop_checkout_begin(h2, pg_temp.rev(h2), 'k-5', ship, cust, terms, true);
   if got->>'status' <> 'ok' then raise exception 'expired and failed checkouts must not count against the cap: %', got; end if;

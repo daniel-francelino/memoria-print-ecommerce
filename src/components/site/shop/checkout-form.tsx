@@ -146,6 +146,11 @@ export function CheckoutForm({
   const flow = allTexts.payFlow;
   const [values, setValues] = useState<Values>(EMPTY_VALUES);
   const [accepted, setAccepted] = useState(false);
+  const [acceptedTermsId, setAcceptedTermsId] = useState(terms?.id ?? null);
+  if ((terms?.id ?? null) !== acceptedTermsId) {
+    setAcceptedTermsId(terms?.id ?? null);
+    setAccepted(false);
+  }
   const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
   const [termsError, setTermsError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);

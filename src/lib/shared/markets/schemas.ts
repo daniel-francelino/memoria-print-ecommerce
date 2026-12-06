@@ -6,7 +6,6 @@ import {
   CriterionStatus,
   DutyMode,
   MARKET_REASON_MAX,
-  MarginKind,
   MarketState,
   ShippingMode,
   TaxMode,
@@ -39,17 +38,10 @@ export const marketPatch = z
       .regex(/^[a-z]{2}(-[A-Z]{2})?$/)
       .nullable(),
     locales: z.array(z.string()).max(10),
-    url_prefix: z
-      .string()
-      .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)
-      .nullable(),
     offers: z.array(z.nativeEnum(Offer)),
     tax_mode: z.nativeEnum(TaxMode).nullable(),
     duty_mode: z.nativeEnum(DutyMode).nullable(),
     shipping_mode: z.nativeEnum(ShippingMode).nullable(),
-    min_margin_kind: z.nativeEnum(MarginKind).nullable(),
-    min_margin_value: z.number().int().min(0).nullable(),
-    weekly_order_cap: z.number().int().min(1).nullable(),
     payment_methods: z.array(z.string()).max(20),
     notes: z.string().trim().max(1000).nullable(),
   })

@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
 import { shopLinkClass, shopSecondaryButtonClass } from "@/components/site/shop/shop-styles";
 import { pulseBag } from "@/components/site/shop/use-bag-pulse";
+import { useSelectedMarket } from "@/components/site/shop/use-selected-market";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { reorderAccountOrder } from "@/lib/site/shop/account/account-reorder.functions";
@@ -32,6 +33,7 @@ const reasonText = (texts: ReorderTexts, status: ReorderLineStatus): string => {
 export function ReorderButton({ number }: { number: string }) {
   const texts = useShopTexts().reorder;
   const queryClient = useQueryClient();
+  const { market } = useSelectedMarket();
   const [busy, setBusy] = useState(false);
   const running = useRef(false);
   const [outcome, setOutcome] = useState<AccountReorderOutcome | null>(null);
@@ -42,7 +44,7 @@ export function ReorderButton({ number }: { number: string }) {
     setBusy(true);
     setOutcome(null);
     try {
-      const result = await reorderAccountOrder({ data: { number } });
+      const result = await reorderAccountOrder({ data: { number, marketId: market?.id } });
       setOutcome(result);
       if (result.ok && result.added > 0) {
         await queryClient.invalidateQueries({ queryKey: [QueryKey.ShopCart] });

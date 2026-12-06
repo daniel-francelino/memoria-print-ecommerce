@@ -38,6 +38,10 @@ const buildDeps = (): AccountReorderDeps => {
       const result = await getShopMarkets();
       return result.ok ? (defaultOpenMarket(result.markets)?.id ?? null) : null;
     },
+    isOpenMarket: async (marketId) => {
+      const result = await getShopMarkets();
+      return result.ok && result.markets.some((market) => market.id === marketId);
+    },
     addLine: async (marketId, variantId, quantity) => {
       const result = await add(marketId, variantId, quantity);
       return result.ok ? { ok: true } : { ok: false, message: result.message };

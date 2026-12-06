@@ -107,6 +107,11 @@ export interface ShopTexts {
     lead: string;
   };
   market: {
+    buyingIn: string;
+    changeTitle: string;
+    changeBody: string;
+    changeConfirm: string;
+    changeCancel: string;
     country: string;
     language: string;
     closedOption: string;
@@ -815,6 +820,12 @@ const pt: ShopTexts = {
     lead: "Escolha um print, o formato que lhe serve e leve-o para casa.",
   },
   market: {
+    buyingIn: "A comprar em",
+    changeTitle: "Mudar de país?",
+    changeBody:
+      "O seu saco tem artigos de outro país. Ao mudar, o saco atual é descartado e começa um novo.",
+    changeConfirm: "Mudar e começar novo saco",
+    changeCancel: "Manter o país atual",
     country: "País de entrega",
     language: "Idioma",
     closedOption: "O meu país não está na lista",
@@ -1670,6 +1681,12 @@ const en: ShopTexts = {
     lead: "Pick a print, choose the size that suits you and take it home.",
   },
   market: {
+    buyingIn: "Shopping in",
+    changeTitle: "Change country?",
+    changeBody:
+      "Your bag has items for another country. If you change, the current bag is discarded and a new one starts.",
+    changeConfirm: "Change and start a new bag",
+    changeCancel: "Keep current country",
     country: "Delivery country",
     language: "Language",
     closedOption: "My country is not on the list",
@@ -2516,6 +2533,12 @@ const es: ShopTexts = {
     lead: "Elige un print, el formato que te encaje y llévalo a casa.",
   },
   market: {
+    buyingIn: "Comprando en",
+    changeTitle: "¿Cambiar de país?",
+    changeBody:
+      "Tu bolsa tiene artículos de otro país. Si cambias, la bolsa actual se descarta y empieza una nueva.",
+    changeConfirm: "Cambiar y empezar una bolsa nueva",
+    changeCancel: "Mantener el país actual",
     country: "País de entrega",
     language: "Idioma",
     closedOption: "Mi país no está en la lista",

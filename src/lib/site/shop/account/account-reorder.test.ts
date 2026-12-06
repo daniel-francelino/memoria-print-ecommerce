@@ -23,6 +23,9 @@ const ORDER_MARKET = "33333333-3333-4333-8333-333333333333";
 const CART_MARKET = "44444444-4444-4444-8444-444444444444";
 const DEFAULT_MARKET = "55555555-5555-4555-8555-555555555555";
 
+const SELECTED_MARKET = "66666666-6666-4666-8666-666666666666";
+const UNKNOWN_MARKET = "77777777-7777-4777-8777-777777777777";
+
 const okAnswer = (marketOpen = true, lines = defaultLines()) => ({
   status: "ok",
   marketId: ORDER_MARKET,
@@ -46,6 +49,7 @@ const makeDeps = (answer: unknown, overrides: Partial<AccountReorderDeps> = {}) 
     fail: vi.fn(),
     cartMarket: vi.fn(async () => null),
     defaultMarket: vi.fn(async () => DEFAULT_MARKET),
+    isOpenMarket: vi.fn(async (id: string) => id === SELECTED_MARKET),
     addLine,
     ...overrides,
   };
@@ -148,6 +152,27 @@ describe("runReorderAccountOrder", () => {
     await runReorderAccountOrder(deps, IP, "tok", { number: NUMBER });
     expect(addLine.mock.calls.map((call) => call[0])).toEqual([CART_MARKET, CART_MARKET]);
     expect(deps.defaultMarket).not.toHaveBeenCalled();
+  });
+
+  it("uses the selected open market over the order market when the cart is empty", async () => {
+    const { deps, addLine } = makeDeps(okAnswer());
+    await runReorderAccountOrder(deps, IP, "tok", { number: NUMBER, marketId: SELECTED_MARKET });
+    expect(addLine.mock.calls.map((call) => call[0])).toEqual([SELECTED_MARKET, SELECTED_MARKET]);
+  });
+
+  it("ignores a selected market that is not open and keeps the cart market first", async () => {
+    const unknown = makeDeps(okAnswer());
+    await runReorderAccountOrder(unknown.deps, IP, "tok", {
+      number: NUMBER,
+      marketId: UNKNOWN_MARKET,
+    });
+    expect(unknown.addLine.mock.calls.map((call) => call[0])).toEqual([ORDER_MARKET, ORDER_MARKET]);
+    const cart = makeDeps(okAnswer(), { cartMarket: vi.fn(async () => CART_MARKET) });
+    await runReorderAccountOrder(cart.deps, IP, "tok", {
+      number: NUMBER,
+      marketId: SELECTED_MARKET,
+    });
+    expect(cart.addLine.mock.calls.map((call) => call[0])).toEqual([CART_MARKET, CART_MARKET]);
   });
 
   it("falls back to the default open market when the order market is closed", async () => {

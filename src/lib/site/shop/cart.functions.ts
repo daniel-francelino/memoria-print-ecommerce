@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
-import { denied } from "@/lib/shared/server-utils";
+import { denied, type Result } from "@/lib/shared/server-utils";
 import { ServiceRpc } from "@/lib/shared/supabase/service.server";
-import { clearCartToken, readCartToken } from "@/lib/site/shop/cart-cookie";
+import { clearCartToken, isSameOrigin, readCartToken } from "@/lib/site/shop/cart-cookie";
 import { cartAddSchema, cartRemoveSchema, cartSetQuantitySchema } from "@/lib/site/shop/cart-types";
 import { allowed } from "@/lib/site/shop/rate-limit";
 import { countAddToBag } from "@/lib/site/shop/analytics.server";
@@ -55,6 +55,12 @@ export const removeCartItem = createServerFn({ method: "POST" })
   .handler(({ data }) =>
     mutate({ name: ServiceRpc.ShopCartRemove, args: { p_variant: data.variantId } }),
   );
+
+export const discardCart = createServerFn({ method: "POST" }).handler(async (): Promise<Result> => {
+  if (!isSameOrigin()) return denied;
+  clearCartToken();
+  return { ok: true };
+});
 
 export const clearCart = createServerFn({ method: "POST" }).handler(() =>
   mutate({ name: ServiceRpc.ShopCartClear, args: {} }),

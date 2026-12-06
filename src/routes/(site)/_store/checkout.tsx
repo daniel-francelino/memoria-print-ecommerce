@@ -7,10 +7,10 @@ import { ShopError, ShopLoading, ShopLoadingVariant } from "@/components/site/sh
 import { shopLinkClass, shopStickyTopClass } from "@/components/site/shop/shop-styles";
 import { useCart } from "@/components/site/shop/use-cart";
 import { useShopMarkets } from "@/components/site/shop/use-shop-markets";
-import { useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { cn } from "@/lib/shared/utils";
 import { QueryKey } from "@/lib/shared/query-keys";
-import type { PublicMarket } from "@/lib/site/shop/catalog-types";
+import { termsLocalesFor } from "@/lib/site/shop/market-language";
 import { listAccountAddresses } from "@/lib/site/shop/account/account-addresses.functions";
 import { prefillLoad } from "@/lib/site/shop/checkout-prefill";
 import { startCheckout } from "@/lib/site/shop/checkout.functions";
@@ -31,24 +31,20 @@ export const Route = createFileRoute("/(site)/_store/checkout")({
   component: CheckoutPage,
 });
 
-const localesOf = (market: PublicMarket | null): string[] => {
-  if (!market) return [];
-  const list = market.locales.length > 0 ? market.locales : [market.defaultLocale];
-  return list.filter((locale): locale is string => Boolean(locale));
-};
-
 function CheckoutPage() {
   const catalogHref = useCollectionIndexPath();
   const texts = useShopTexts();
+  const language = useShopLanguage();
   const cartQuery = useCart();
   const markets = useShopMarkets();
   const cart = cartQuery.data;
   const market = markets.data?.find((item) => item.id === cart?.marketId) ?? null;
+  const termsLocales = termsLocalesFor(market, language);
   const terms = useQuery({
-    queryKey: [QueryKey.ShopTerms, market?.id],
+    queryKey: [QueryKey.ShopTerms, market?.id, termsLocales],
     enabled: Boolean(market),
     queryFn: async () => {
-      const result = await getCurrentTerms({ data: { locales: localesOf(market) } });
+      const result = await getCurrentTerms({ data: { locales: termsLocales } });
       if (!result.ok) throw new Error(result.message);
       return result.terms;
     },

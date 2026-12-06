@@ -2,6 +2,7 @@ import { useEffect, type ReactNode } from "react";
 import { RenderProvider } from "@/components/site/render/context";
 import { LayoutView } from "@/components/site/render/layouts";
 import { useInternalLinkClick } from "@/components/site/render/use-internal-links";
+import { CountryBar } from "@/components/site/shop/country-bar";
 import { ShopCollectionsNav } from "@/components/site/shop/shop-collections-nav";
 import { shopLinkClass } from "@/components/site/shop/shop-styles";
 import { ShopLanguageContext, useShopTexts } from "@/components/site/shop/use-shop-texts";
@@ -90,6 +91,7 @@ export function ShopShell({
       <RenderProvider site={site} language={chrome.language} onLanguageChange={onLanguageChange}>
         <div className={frame} onClick={onClick}>
           {header ? <LayoutView layout={header} /> : null}
+          {minimalHeader ? null : <CountryBar />}
           {minimalHeader || hideCollectionsNav ? null : <ShopCollectionsNav />}
           <main className={body}>{children}</main>
           {footer ? <LayoutView layout={footer} /> : null}

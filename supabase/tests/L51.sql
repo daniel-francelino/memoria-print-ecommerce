@@ -112,9 +112,11 @@ begin
   update public.payment_method_catalog set fee_bps = 150, fee_fixed_cents = 25, fee_currency = 'EUR' where code = 'card';
   update public.markets
      set tax_mode = 'not_collected', duty_mode = 'dap', shipping_mode = 'quoted',
-         min_margin_kind = 'percent_bps', min_margin_value = 2500, weekly_order_cap = 1, offers = '{authorial}',
+         offers = '{authorial}',
          state = 'pilot', locales = '{pt-BR}', default_locale = 'pt-BR'
    where id = pt;
+  update public.shop_margin_floors set min_cents = 352 where currency = 'EUR';
+  update public.shop_settings set weekly_order_cap_active = true, daily_order_cap = 1, weekly_order_cap = null;
   insert into public.market_payment_methods (market_id, method, enabled) values (pt, 'card', true);
   perform pg_temp.mk(a, 'uid-l51-a');
   insert into public.market_variant_prices (market_id, variant_id, currency, price_cents, state, activated_at)
@@ -163,7 +165,9 @@ begin
   if public.shop_market_cap_reached(gen_random_uuid()) then raise exception 'unknown market must not be capped'; end if;
   update public.shop_settings set weekly_order_cap_active = false;
   if public.shop_market_cap_reached(pt) then raise exception 'inactive cap must never be reached'; end if;
-  update public.shop_settings set weekly_order_cap_active = true;
+  update public.shop_settings set weekly_order_cap_active = true, daily_order_cap = null;
+  if public.shop_market_cap_reached(pt) then raise exception 'switch on without a value must never cap'; end if;
+  update public.shop_settings set daily_order_cap = 1;
   if public.shop_market_cap_reached(pt) then raise exception 'cap must not be reached with no checkout'; end if;
   q := public.shop_quote(pt, 'PT', null, lines);
   if q->>'status' <> 'ok' then raise exception 'uncapped quote must be ok: %', q; end if;
@@ -174,13 +178,13 @@ begin
   c1 := pg_temp.checkout(cart, pt, terms, 'l51-expired');
   perform pg_temp.age(c1, 'expired', interval '1 hour', interval '1 hour');
   c2 := pg_temp.checkout(cart, pt, terms, 'l51-old-paid');
-  perform pg_temp.age(c2, 'paid', interval '8 days', interval '1 hour');
+  perform pg_temp.age(c2, 'paid', interval '2 days', interval '1 hour');
   c3 := pg_temp.checkout(cart, pt, terms, 'l51-failed');
   perform pg_temp.age(c3, 'failed', interval '1 hour', interval '1 hour');
   c4 := pg_temp.checkout(cart, pt, terms, 'l51-lapsed-open');
   perform pg_temp.age(c4, 'awaiting_payment', interval '2 hours', interval '-1 minute');
   if public.shop_market_cap_reached(pt) then
-    raise exception 'expired, older than 7 days, failed and lapsed checkouts must not count';
+    raise exception 'expired, older than 24 hours, failed and lapsed checkouts must not count';
   end if;
 
   perform pg_temp.checkout(cart, pt, terms, 'l51-open');
@@ -198,7 +202,7 @@ begin
   if q->'lines'->0->'unitPriceCents' <> 'null'::jsonb then raise exception 'capped quote must hide line prices: %', q; end if;
 
   perform pg_temp.owner();
-  update public.markets set weekly_order_cap = 2 where id = pt;
+  update public.shop_settings set daily_order_cap = 2;
   if public.shop_market_cap_reached(pt) then raise exception 'cap of 2 must not be reached by one checkout'; end if;
   update public.markets set state = 'paused' where id = pt;
   q := public.shop_quote(pt, 'PT', null, lines);

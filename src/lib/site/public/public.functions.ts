@@ -15,6 +15,10 @@ import { renderModelFromPublished, type RenderModel } from "@/lib/shared/content
 import { submitCustomRequestSchema } from "@/lib/shared/content/schemas";
 import { buildRobots, buildSitemap } from "@/lib/shared/content/sitemap";
 import type { Language } from "@/lib/shared/content/types";
+import { getShopMarkets } from "@/lib/site/shop/catalog.functions";
+import { marketLanguage } from "@/lib/site/shop/market-language";
+import { MARKET_COOKIE } from "@/lib/site/shop/market-store";
+import { selectOpenMarket } from "@/lib/site/shop/open-market";
 import { getShopSitemapEntries } from "@/lib/site/shop/seo.functions";
 import { mergeSitemapEntries } from "@/lib/site/shop/seo";
 
@@ -40,11 +44,21 @@ export type ShopChrome =
 
 const CHROME_DEFAULT_LANGUAGE: Language = "pt";
 
+const marketCookieLanguage = async (): Promise<Language | null> => {
+  try {
+    const result = await getShopMarkets();
+    if (!result.ok) return null;
+    return marketLanguage(selectOpenMarket(result.markets, getCookie(MARKET_COOKIE)));
+  } catch {
+    return null;
+  }
+};
+
 export const getShopChrome = createServerFn({ method: "GET" }).handler(
   async (): Promise<ShopChrome> => {
     setResponseHeader("Cache-Control", "private, no-store");
     setResponseHeader("Vary", "Cookie, Accept-Language");
-    const preferred = visitorLanguage();
+    const preferred = visitorLanguage() ?? (await marketCookieLanguage());
     const read = await readCached();
     if (read.kind !== "ok") {
       return { status: "unavailable", language: preferred ?? CHROME_DEFAULT_LANGUAGE };
