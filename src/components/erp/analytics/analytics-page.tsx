@@ -24,6 +24,7 @@ import {
   PAGE_TITLE,
   PERIOD_LABEL,
   PERIOD_NOTE,
+  TAB_COUNTRIES,
   TAB_CRAWLERS,
   TAB_FUNNEL,
   TAB_ITEMS,
@@ -36,6 +37,7 @@ import {
 import { getRenderStatus } from "@/lib/erp/analytics/traffic.functions";
 import { ANALYTICS_PERIOD_DAYS, DEFAULT_ANALYTICS_DAYS } from "@/lib/erp/analytics/traffic-types";
 import { QueryKey } from "@/lib/shared/query-keys";
+import { CountriesTab } from "./countries-tab";
 import { CrawlersTab } from "./crawlers-tab";
 import { ItemsTab } from "./items-tab";
 import { SourcesTab } from "./sources-tab";
@@ -47,6 +49,7 @@ const TabValue = {
   Funnel: "funnel",
   Items: "items",
   Crawlers: "crawlers",
+  Countries: "countries",
 } as const;
 
 const PERIOD_ID = "analytics-period";
@@ -109,6 +112,7 @@ export function AnalyticsPage() {
         <div className="overflow-x-auto">
           <TabsList>
             <TabsTrigger value={TabValue.Traffic}>{TAB_TRAFFIC}</TabsTrigger>
+            <TabsTrigger value={TabValue.Countries}>{TAB_COUNTRIES}</TabsTrigger>
             <TabsTrigger value={TabValue.Sources}>{TAB_SOURCES}</TabsTrigger>
             <TabsTrigger value={TabValue.Funnel}>{TAB_FUNNEL}</TabsTrigger>
             <TabsTrigger value={TabValue.Items}>{TAB_ITEMS}</TabsTrigger>
@@ -117,6 +121,9 @@ export function AnalyticsPage() {
         </div>
         <TabsContent value={TabValue.Traffic}>
           <TrafficTab days={days} />
+        </TabsContent>
+        <TabsContent value={TabValue.Countries}>
+          <CountriesTab days={days} />
         </TabsContent>
         <TabsContent value={TabValue.Sources}>
           <SourcesTab days={days} />

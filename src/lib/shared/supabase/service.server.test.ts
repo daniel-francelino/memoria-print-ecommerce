@@ -163,6 +163,7 @@ describe("service rpc allowlist", () => {
       "return_request_refund_link",
       "shop_analytics_count",
       "shop_analytics_purge",
+      "shop_bag_country_count",
       "shop_cart_add",
       "shop_cart_clear",
       "shop_cart_create",

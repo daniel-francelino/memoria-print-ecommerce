@@ -4,6 +4,7 @@ import {
   RenderKind,
   RenderSource,
 } from "@/lib/shared/analytics/render-constants";
+import { CountryBucket, TOP_COUNTRIES_LIMIT, VisitorGroup } from "./country-constants";
 import { ItemFlag, ItemStep, MIN_HUMAN_RENDERS, SMALL_CELL_LIMIT } from "./derive";
 
 export const PAGE_TITLE = "Análise da loja";
@@ -21,6 +22,7 @@ export const TAB_SOURCES = "Origens";
 export const TAB_FUNNEL = "Funil";
 export const TAB_ITEMS = "Produtos e coleções";
 export const TAB_CRAWLERS = "Rastreadores";
+export const TAB_COUNTRIES = "Países";
 
 export const LOADING = "Carregando…";
 export const EMPTY = "Sem dados no período.";
@@ -107,7 +109,6 @@ export const TRAFFIC_NOTE =
   "Renderizações de páginas da loja, separadas entre humanos e robôs pelo agente do navegador. A divisão é uma estimativa: o agente pode ser falsificado e os IPs não são verificados. Agente vazio conta como robô.";
 export const TRAFFIC_SPLIT_TITLE = "Humanos e robôs";
 export const TRAFFIC_DAYS_TITLE = "Por dia";
-export const TRAFFIC_COUNTRY_TITLE = "Por país do visitante";
 export const TRAFFIC_LANDING_TITLE = "Páginas mais vistas por humanos";
 export const COL_DAY = "Dia";
 export const COL_COUNTRY = "País";
@@ -169,11 +170,54 @@ export const CRAWLERS_NOT_FOUND = "Robôs em páginas não encontradas (404)";
 export const CRAWLERS_NOINDEX = "Robôs em páginas noindex (sacola, pagamento, conta)";
 export const CRAWLERS_ITEMS_EMPTY = "Nenhum robô em produtos ou coleções no período.";
 
+export const GROUP_LABEL: Record<VisitorGroup, string> = {
+  [VisitorGroup.Person]: "Pessoa provável",
+  [VisitorGroup.Robot]: "Robô",
+  [VisitorGroup.AiOnRequest]: "IA a pedido",
+};
+export const COUNTRY_BUCKET_LABEL: Record<CountryBucket, string> = {
+  [CountryBucket.Unknown]: "Desconhecido",
+  [CountryBucket.Tor]: "Rede Tor",
+  [CountryBucket.Missing]: "Sem dado",
+};
+
+export const COUNTRIES_TITLE = "Países dos visitantes";
+export const COUNTRIES_NOTE = `País estimado pelo IP, lido pela Cloudflare; o IP não é guardado. Valores são ${ESTIMATE_LABEL}. Células abaixo de ${SMALL_CELL_LIMIT} aparecem como "${SMALL_CELL_TEXT}".`;
+export const COUNTRIES_NOTICES: readonly string[] = [
+  "VPN, roaming, viagens e proxies de empresas distorcem o país. Não é nacionalidade, idioma nem residência.",
+  `"${GROUP_LABEL[VisitorGroup.Person]}" é um limite superior: a classificação usa só o agente do navegador, e robôs que se passam por navegador contam como pessoas.`,
+  "Os números são renderizações de páginas, não pessoas: uma pessoa com cinco páginas conta cinco.",
+  "O país de um robô é onde fica a rede dele, não o público.",
+  `"${GROUP_LABEL[VisitorGroup.AiOnRequest]}" é uma IA buscando a página para uma pessoa: fica separada e não entra em "${GROUP_LABEL[VisitorGroup.Person]}" nem em "${GROUP_LABEL[VisitorGroup.Robot]}".`,
+  "O país de um pedido é o país do endereço de entrega (mercado), não de onde veio a visita. Não há conversão por país do visitante.",
+  "A cidade do visitante não é coletada.",
+  "Os dias são UTC.",
+];
+export const COUNTRIES_TABLE_TITLE = "Tráfego por país e tipo de visitante";
+export const COUNTRIES_PEOPLE_TITLE = "Países de pessoas prováveis";
+export const COUNTRIES_PEOPLE_NOTE = `Países com pelo menos ${MIN_HUMAN_RENDERS} renderizações de pessoas prováveis, no máximo ${TOP_COUNTRIES_LIMIT}. Desconhecido, Rede Tor e Sem dado ficam só na tabela geral.`;
+export const COUNTRIES_PEOPLE_EMPTY = `Nenhum país chegou a ${MIN_HUMAN_RENDERS} renderizações de pessoas prováveis no período. Com menos volume, qualquer ranking seria ruído.`;
+export const COUNTRIES_ROBOTS_TITLE = "Países de robôs";
+export const COUNTRIES_ROBOTS_CAPTION = "Origem da rede do robô";
+export const COUNTRIES_ROBOTS_NOTE = "Origem da rede do robô, não do público.";
+export const COUNTRIES_SERIES_TITLE = "Por dia";
+export const COUNTRIES_FILTER_LABEL = "País";
+export const COUNTRIES_FILTER_ALL = "Todos os países";
+export const COUNTRIES_INTEREST_TITLE = "Interesse por país";
+export const COUNTRIES_INTEREST_NOTE = `Adições à sacola por 100 renderizações de pessoas prováveis. Só países com pelo menos ${MIN_HUMAN_RENDERS} renderizações de pessoas e contagem de sacola não mascarada. É interesse, não conversão: não há como ligar uma compra ao país da visita.`;
+export const COUNTRIES_INTEREST_EMPTY = `Nenhum país com ${MIN_HUMAN_RENDERS} renderizações de pessoas e sacola visível no período.`;
+export const COL_PERSON_RENDERS = "Renderizações de pessoas";
+export const COL_ROBOT_RENDERS = "Renderizações de robôs";
+export const COL_BAG_PER_100 = "Interesse (sacola por 100)";
+export const COL_BAG_COUNT = "Na sacola";
+export const COL_RANK = "Posição";
+
 export const UNKNOWN_TITLE = "O que você não vai saber por aqui";
 export const UNKNOWN_ITEMS: readonly string[] = [
   "Visitantes únicos, retornos e tempo de visita: não há identificador sem consentimento.",
   "Que páginas uma pessoa viu antes de comprar: exigiria ligar a pessoa às visitas.",
   "Conversão por origem: só a participação nas visitas.",
+  "Quem compra por país do visitante: o país do pedido é o do endereço de entrega.",
   "Tamanhos, cliques no WhatsApp, rolagem e erros de formulário: eventos do navegador dependem de consentimento.",
   "Termos de busca: não são guardados.",
   "A parcela real de robôs: o agente pode ser falsificado e não há verificação de IP.",

@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { classifyActor, classifyRender, type RenderInput } from "./render-classify";
-import { RENDER_RULE_VERSION } from "./render-constants";
+import { ISO_COUNTRY_CODES } from "./country-codes";
+import {
+  classifyActor,
+  classifyCountry,
+  classifyRender,
+  type RenderInput,
+} from "./render-classify";
+import { RENDER_RULE_VERSION, RenderCountryBucket } from "./render-constants";
 
 const BROWSER =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36";
@@ -22,6 +28,46 @@ const render = (overrides: Partial<RenderInput> = {}) => {
   if (!event) throw new Error("expected an event");
   return event;
 };
+
+describe("classifyCountry", () => {
+  const table: [string, string | null, string][] = [
+    ["assigned PT", "PT", "PT"],
+    ["assigned BR", "BR", "BR"],
+    ["assigned US", "US", "US"],
+    ["unknown bucket", "XX", "XX"],
+    ["tor bucket", "T1", "T1"],
+    ["missing bucket", "ZZ", "ZZ"],
+    ["header missing", null, "ZZ"],
+    ["empty", "", "ZZ"],
+    ["only whitespace", "   ", "ZZ"],
+    ["lowercase", "pt", "ZZ"],
+    ["mixed case", "Pt", "ZZ"],
+    ["padded", " PT ", "PT"],
+    ["three letters", "PTT", "ZZ"],
+    ["alpha-3 code", "PRT", "ZZ"],
+    ["letter and digit", "P1", "ZZ"],
+    ["digits", "12", "ZZ"],
+    ["unassigned pair", "AA", "ZZ"],
+    ["user-assigned XK", "XK", "ZZ"],
+    ["lowercase bucket", "t1", "ZZ"],
+    ["extra junk", "PT, FR", "ZZ"],
+    ["trailing junk", "PT;drop", "ZZ"],
+    ["inner whitespace", "P T", "ZZ"],
+    ["newline injection", "PT\nFR", "ZZ"],
+  ];
+  it.each(table)("%s", (_name, raw, expected) => {
+    expect(classifyCountry(raw)).toBe(expected);
+  });
+
+  it("holds every officially assigned alpha-2 code and only well-formed ones", () => {
+    expect(ISO_COUNTRY_CODES.size).toBe(249);
+    for (const code of ISO_COUNTRY_CODES) expect(code).toMatch(/^[A-Z]{2}$/);
+    for (const code of ["PT", "BR", "ES", "FR", "DE", "GB", "US", "AX", "SS", "CW", "SX", "BQ"])
+      expect(ISO_COUNTRY_CODES.has(code)).toBe(true);
+    for (const bucket of Object.values(RenderCountryBucket))
+      expect(ISO_COUNTRY_CODES.has(bucket)).toBe(false);
+  });
+});
 
 describe("classifyActor", () => {
   const table: [string, string | null, string][] = [
@@ -215,9 +261,11 @@ describe("kind, language and ids", () => {
   });
 
   it("normalises country", () => {
-    expect(render({ country: "pt" }).country).toBe("PT");
-    expect(render({ country: "T1" }).country).toBe("XX");
-    expect(render({ country: null }).country).toBe("XX");
+    expect(render({ country: "PT" }).country).toBe("PT");
+    expect(render({ country: "pt" }).country).toBe("ZZ");
+    expect(render({ country: "T1" }).country).toBe("T1");
+    expect(render({ country: "XX" }).country).toBe("XX");
+    expect(render({ country: null }).country).toBe("ZZ");
   });
 
   it("stamps the rule version and rejects an invalid url", () => {

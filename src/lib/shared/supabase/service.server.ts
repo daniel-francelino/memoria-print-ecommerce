@@ -55,6 +55,7 @@ export const ServiceRpc = {
   RateLimitPurge: "rate_limit_purge",
   ShopAnalyticsCount: "shop_analytics_count",
   ShopAnalyticsPurge: "shop_analytics_purge",
+  ShopBagCountryCount: "shop_bag_country_count",
   ShopRenderCount: "shop_render_count",
   ShopCartCreate: "shop_cart_create",
   ShopCartGet: "shop_cart_get",

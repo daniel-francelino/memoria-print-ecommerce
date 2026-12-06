@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { ANALYTICS_BUDGET_MS } from "@/lib/shared/jobs/analytics-count";
-import { countAddToBag } from "@/lib/site/shop/analytics.server";
+import { countAddToBag, countAddToBagCountry } from "@/lib/site/shop/analytics.server";
 import type { CartResult } from "@/lib/site/shop/cart-core.server";
 
 const MARKET = "11111111-1111-4111-8111-111111111111";
@@ -31,6 +31,58 @@ const cartWith = (variantId: string): CartResult => ({
       },
     ],
   },
+});
+
+describe("countAddToBagCountry", () => {
+  it("sends only the classified country, never product, market or ids", async () => {
+    const rpc = vi.fn(async () => undefined);
+    await countAddToBagCountry("PT", cartWith(VARIANT), rpc);
+    expect(rpc).toHaveBeenCalledTimes(1);
+    expect(rpc).toHaveBeenCalledWith("shop_bag_country_count", { p_country: "PT" });
+    const text = JSON.stringify(rpc.mock.calls);
+    for (const leak of [PRODUCT, MARKET, VARIANT]) expect(text).not.toContain(leak);
+  });
+
+  it.each([
+    [null, "ZZ"],
+    ["pt", "ZZ"],
+    ["T1", "T1"],
+    ["XX", "XX"],
+    ["PT, FR", "ZZ"],
+  ])("classifies the raw header %j as %s", async (raw, expected) => {
+    const rpc = vi.fn(async () => undefined);
+    await countAddToBagCountry(raw, cartWith(VARIANT), rpc);
+    expect(rpc).toHaveBeenCalledWith("shop_bag_country_count", { p_country: expected });
+  });
+
+  it("does not count a failed add or an empty cart", async () => {
+    const rpc = vi.fn(async () => undefined);
+    await countAddToBagCountry("PT", { ok: false, code: "unavailable", message: "x" }, rpc);
+    await countAddToBagCountry("PT", { ok: true, cart: null }, rpc);
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it("never throws when the rpc rejects", async () => {
+    const rpc = vi.fn(async () => {
+      throw new Error("boom");
+    });
+    await expect(countAddToBagCountry("PT", cartWith(VARIANT), rpc)).resolves.toBeUndefined();
+  });
+
+  it("stops waiting after the budget when the rpc hangs", async () => {
+    vi.useFakeTimers();
+    const rpc = vi.fn(() => new Promise<never>(() => undefined));
+    let settled = false;
+    const pending = countAddToBagCountry("PT", cartWith(VARIANT), rpc).then(() => {
+      settled = true;
+    });
+    await vi.advanceTimersByTimeAsync(ANALYTICS_BUDGET_MS - 1);
+    expect(settled).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    await pending;
+    vi.useRealTimers();
+    expect(settled).toBe(true);
+  });
 });
 
 describe("countAddToBag", () => {

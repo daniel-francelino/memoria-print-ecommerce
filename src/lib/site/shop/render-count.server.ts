@@ -1,4 +1,5 @@
 import { classifyRender, type RenderEvent } from "@/lib/shared/analytics/render-classify";
+import { RENDER_COUNTRY_HEADER } from "@/lib/shared/analytics/render-constants";
 import { countSafely, type AnalyticsRpc } from "@/lib/shared/jobs/analytics-count";
 import { runInBackground } from "@/lib/shared/jobs/background.server";
 import { ServiceRpc, serviceRpc } from "@/lib/shared/supabase/service.server";
@@ -12,7 +13,7 @@ const EXCLUDED_PATH = /^\/(admin|api|s|o)(\/|$)/;
 const HeaderName = {
   UserAgent: "user-agent",
   Referer: "referer",
-  Country: "cf-ipcountry",
+  Country: RENDER_COUNTRY_HEADER,
   ContentType: "content-type",
 } as const;
 

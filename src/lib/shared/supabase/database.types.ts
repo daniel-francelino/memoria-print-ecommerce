@@ -9266,6 +9266,25 @@ export type Database = {
         };
         Relationships: [];
       };
+      shop_bag_country_daily: {
+        Row: {
+          country_code: string;
+          day: string;
+          total: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          country_code: string;
+          day: string;
+          total?: number;
+        };
+        Update: {
+          country_code?: string;
+          day?: string;
+          total?: number;
+        };
+        Relationships: [];
+      };
       shop_cart_items: {
         Row: {
           added_price_cents: number;
@@ -9763,12 +9782,10 @@ export type Database = {
       shop_render_daily: {
         Row: {
           actor: string;
-          collection_id: string | null;
           country_code: string;
           day: string;
           kind: string;
           language: string;
-          product_id: string | null;
           ref_host: string;
           rule_version: number;
           source_class: string;
@@ -9779,12 +9796,10 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           actor: string;
-          collection_id?: string | null;
           country_code: string;
           day: string;
           kind: string;
           language?: string;
-          product_id?: string | null;
           ref_host?: string;
           rule_version: number;
           source_class: string;
@@ -9794,18 +9809,47 @@ export type Database = {
         };
         Update: {
           actor?: string;
-          collection_id?: string | null;
           country_code?: string;
           day?: string;
           kind?: string;
           language?: string;
-          product_id?: string | null;
           ref_host?: string;
           rule_version?: number;
           source_class?: string;
           total?: number;
           utm_medium?: string;
           utm_source?: string;
+        };
+        Relationships: [];
+      };
+      shop_render_item_daily: {
+        Row: {
+          actor: string;
+          collection_id: string | null;
+          day: string;
+          kind: string;
+          product_id: string | null;
+          rule_version: number;
+          total: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          actor: string;
+          collection_id?: string | null;
+          day: string;
+          kind: string;
+          product_id?: string | null;
+          rule_version: number;
+          total?: number;
+        };
+        Update: {
+          actor?: string;
+          collection_id?: string | null;
+          day?: string;
+          kind?: string;
+          product_id?: string | null;
+          rule_version?: number;
+          total?: number;
         };
         Relationships: [];
       };
@@ -15842,6 +15886,11 @@ export type Database = {
       shop_analytics_window: {
         Args: { p_from: string | null; p_to: string | null };
         Returns: undefined;
+      };
+      shop_bag_country_count: { Args: { p_country: string | null }; Returns: undefined };
+      shop_bag_country_report: {
+        Args: { p_from: string | null; p_to: string | null };
+        Returns: Json;
       };
       shop_cap_reached: { Args: Record<PropertyKey, never>; Returns: boolean };
       shop_cap_usage: {

@@ -100,6 +100,28 @@ describe("PR-09 no ip, visitor or cookie APIs in analytics files", () => {
   });
 });
 
+describe("C1 country comes from the cf-ipcountry constant only", () => {
+  const countryPath = [
+    "src/lib/shared/analytics/country-codes.ts",
+    "src/lib/shared/analytics/render-classify.ts",
+    "src/lib/site/shop/render-count.server.ts",
+    "src/lib/site/shop/analytics.server.ts",
+  ];
+  it("has no ip, geo object, city or market read", () => {
+    for (const file of countryPath)
+      expect(read(file), file).not.toMatch(
+        /cf-connecting-ip|x-forwarded-for|x-real-ip|request\.cf\b|\.cf\?|cf-ipcity|cf-region|cf-postal|cf-timezone|cf-iplatitude|cf-iplongitude|x-vercel-ip/i,
+      );
+  });
+  it("reads the header through the shared constant", () => {
+    expect(read("src/lib/site/shop/render-count.server.ts")).toContain("RENDER_COUNTRY_HEADER");
+    expect(read("src/lib/site/shop/cart.functions.ts")).toContain("RENDER_COUNTRY_HEADER");
+    expect(read("src/lib/shared/analytics/render-constants.ts")).toContain(
+      'RENDER_COUNTRY_HEADER = "cf-ipcountry"',
+    );
+  });
+});
+
 describe("PR-08 only constant tags are logged", () => {
   const SECRET_UA = "SecretAgent/9 jane@example.test";
   const failing = async () => {
@@ -138,10 +160,14 @@ describe("PR-08 only constant tags are logged", () => {
 describe("NB-06 add to bag is not awaited", () => {
   const text = read("src/lib/site/shop/cart.functions.ts");
   it("counts through runInBackground only", () => {
-    expect(text).toMatch(/runInBackground\(\s*\(\)\s*=>\s*countAddToBag\(/);
+    expect(text).toMatch(
+      /runInBackground\(\s*\(\)\s*=>\s*Promise\.all\(\[\s*countAddToBag\([^)]*\),\s*countAddToBagCountry\(/,
+    );
     expect(text).not.toMatch(/await\s+countAddToBag/);
     expect(text).not.toMatch(/await\s+runInBackground/);
-    expect(text.match(/countAddToBag/g)).toHaveLength(2);
+    expect(text.match(/runInBackground\(/g)).toHaveLength(1);
+    expect(text.match(/countAddToBag\(/g)).toHaveLength(1);
+    expect(text.match(/countAddToBagCountry\(/g)).toHaveLength(1);
   });
   it("requestOrNull swallows a getRequest failure", () => {
     expect(text).toMatch(

@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import { ANALYTICS_COUNTER_EVENTS } from "@/lib/shared/analytics/events";
 import {
   RenderActor,
+  RenderCountryBucket,
+  RenderItemKind,
   RenderKind,
   RenderSource,
   UtmMedium,
@@ -180,5 +182,78 @@ describe("shop render counters migration", () => {
       "revoke all on function public.shop_analytics_window(date, date) from public, anon, authenticated, service_role;",
     );
     expect(reportsSql).not.toMatch(/grant execute on function public\.shop_analytics_window/);
+  });
+});
+
+const countrySql = stripComments(
+  readFileSync("supabase/migrations/20270205000100_shop_country_dimension.sql", "utf8"),
+);
+const countryReportsSql = stripComments(
+  readFileSync("supabase/migrations/20270205000200_shop_country_reports.sql", "utf8"),
+);
+const tableBody = (name: string) =>
+  countrySql.slice(
+    countrySql.indexOf(`create table public.${name}`),
+    countrySql.indexOf(");", countrySql.indexOf(`create table public.${name}`)),
+  );
+const columnsOf = (name: string) =>
+  [...tableBody(name).matchAll(/^ {2}([a-z_]+) {2,}/gm)].map((match) => match[1]);
+
+describe("shop country dimension migration", () => {
+  it("keeps country away from items and items away from country", () => {
+    expect(countrySql).toContain("drop column product_id;");
+    expect(countrySql).toContain("drop column collection_id;");
+    expect(columnsOf("shop_render_item_daily")).toEqual([
+      "day",
+      "kind",
+      "product_id",
+      "collection_id",
+      "actor",
+      "rule_version",
+      "total",
+    ]);
+    expect(columnsOf("shop_bag_country_daily")).toEqual(["day", "country_code", "total"]);
+    for (const table of ["shop_render_item_daily", "shop_bag_country_daily"])
+      for (const column of columnsOf(table))
+        expect(column).not.toMatch(/ip|agent|visitor|session|cookie|url|query|path|order|customer/);
+  });
+
+  it("allowlists the same values as the TypeScript constants", () => {
+    expect(tableBody("shop_render_item_daily")).toContain(
+      `check (kind in (${list(RenderItemKind)}))`,
+    );
+    expect(tableBody("shop_render_item_daily")).toContain(
+      `check (actor in (${list(RenderActor)}))`,
+    );
+    expect(countrySql).toContain(`country_code = '${RenderCountryBucket.Tor}'`);
+    expect(countrySql).toContain(`'${RenderCountryBucket.Missing}' end`);
+  });
+
+  it("has RLS with no grants and a service_role-only writer", () => {
+    for (const table of ["shop_render_item_daily", "shop_bag_country_daily"]) {
+      expect(countrySql).toContain(`alter table public.${table} enable row level security;`);
+      expect(countrySql).toContain(
+        `revoke all on table public.${table} from public, anon, authenticated, service_role;`,
+      );
+    }
+    expect(countrySql).not.toMatch(/grant [a-z, ]+ on table/);
+    expect(countrySql).toContain(
+      "revoke all on function public.shop_bag_country_count(text) from public, anon, authenticated;",
+    );
+    expect(countrySql).toContain(
+      "grant execute on function public.shop_bag_country_count(text) to service_role;",
+    );
+  });
+
+  it("purges the new tables and gates the bag report by shop.view", () => {
+    expect(countrySql).toContain("delete from public.shop_render_item_daily");
+    expect(countrySql).toContain("delete from public.shop_bag_country_daily");
+    expect(countryReportsSql.match(/has_action\('shop\.view'\)/g)).toHaveLength(2);
+    expect(countryReportsSql).toContain(
+      "grant execute on function public.shop_bag_country_report(date, date) to authenticated;",
+    );
+    expect(countryReportsSql).toContain(
+      "revoke all on function public.shop_bag_country_report(date, date) from public, anon, service_role;",
+    );
   });
 });

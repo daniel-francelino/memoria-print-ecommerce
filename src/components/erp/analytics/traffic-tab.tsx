@@ -13,7 +13,6 @@ import {
   BOT_SHARE_LABEL,
   COL_BOTS,
   COL_BOT_SHARE,
-  COL_COUNTRY,
   COL_DAY,
   COL_HUMAN,
   COL_PAGE,
@@ -22,7 +21,6 @@ import {
   KIND_LABEL,
   RULES_MIXED,
   TOTAL_RENDERS_LABEL,
-  TRAFFIC_COUNTRY_TITLE,
   TRAFFIC_DAYS_TITLE,
   TRAFFIC_LANDING_TITLE,
   TRAFFIC_NOTE,
@@ -30,13 +28,7 @@ import {
   TRAFFIC_TITLE,
   rulesLabelOf,
 } from "@/lib/erp/analytics/analytics-texts";
-import {
-  countryRowsOf,
-  dayRowsOf,
-  landingRowsOf,
-  ratioBps,
-  trafficSummaryOf,
-} from "@/lib/erp/analytics/derive";
+import { dayRowsOf, landingRowsOf, ratioBps, trafficSummaryOf } from "@/lib/erp/analytics/derive";
 import { getTrafficReport } from "@/lib/erp/analytics/traffic.functions";
 import type { TrafficReport } from "@/lib/erp/analytics/traffic-types";
 import { RenderKind } from "@/lib/shared/analytics/render-constants";
@@ -140,12 +132,6 @@ function TrafficContent({ report }: { report: TrafficReport }) {
         caption={TRAFFIC_DAYS_TITLE}
         firstColumn={COL_DAY}
         rows={dayRowsOf(report.rows).map((row) => ({ ...row, label: row.day }))}
-      />
-      <Group
-        title={TRAFFIC_COUNTRY_TITLE}
-        caption={TRAFFIC_COUNTRY_TITLE}
-        firstColumn={COL_COUNTRY}
-        rows={countryRowsOf(report.rows).map((row) => ({ ...row, label: row.key }))}
       />
       <Group
         title={TRAFFIC_LANDING_TITLE}

@@ -26,7 +26,7 @@ const ruleVersions = z.array(z.number().int().min(0));
 const kind = z.nativeEnum(RenderKind);
 const actor = z.nativeEnum(RenderActor);
 const sourceClass = z.nativeEnum(RenderSource);
-const country = z.string().regex(/^[A-Z]{2}$/);
+const country = z.string().regex(/^([A-Z]{2}|T1)$/);
 const uuid = z.string().uuid();
 
 export const trafficReportSchema = z.object({
@@ -73,6 +73,13 @@ export const itemsReportSchema = z.object({
   checkouts: z.array(z.object({ product_id: uuid, started: total, paid: total })),
 });
 
+export const bagCountryReportSchema = z.object({
+  counters_since: z.string().regex(DATE_PATTERN).nullable(),
+  rows: z.array(z.object({ country_code: country, total })),
+});
+
+export type BagCountryReport = z.infer<typeof bagCountryReportSchema>;
+export type BagCountryRow = BagCountryReport["rows"][number];
 export type TrafficReport = z.infer<typeof trafficReportSchema>;
 export type TrafficRow = TrafficReport["rows"][number];
 export type SourcesReport = z.infer<typeof sourcesReportSchema>;

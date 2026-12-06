@@ -594,6 +594,8 @@ const messages: Record<string, string> = {
     "Este pedido já virou uma encomenda: o estado dele não pode mais ser alterado aqui.",
   order_already_linked: "Esta encomenda já está vinculada a outro pedido.",
   analytics_invalid: "O período ou o evento de estatística não é válido.",
+  analytics_country_not_empty:
+    "A migração dos países das estatísticas foi interrompida: há contadores por produto ou coleção.",
   analytics_purge_invalid: "O limite da limpeza de estatísticas da loja não é válido.",
   ops_panel_invalid: "O período do painel é inválido. Escolha entre 1 e 365 dias.",
   cap_reached: SHOP_CAP_REACHED_MESSAGE,

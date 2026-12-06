@@ -106,6 +106,44 @@ describe("recordRender", () => {
     }
   });
 
+  it.each([
+    ["PT", "PT"],
+    ["T1", "T1"],
+    ["XX", "XX"],
+    ["pt", "ZZ"],
+    ["PT, FR", "ZZ"],
+    ["", "ZZ"],
+  ])("maps the cf-ipcountry header %j to %s", async (header, expected) => {
+    const rpc = okRpc();
+    recordRender(get("https://shop.test/", { "cf-ipcountry": header }), html(), rpc);
+    await flush();
+    expect(rpc.mock.calls[0]?.[1]).toMatchObject({ p_country: expected });
+  });
+
+  it("sends ZZ when the header is missing", async () => {
+    const rpc = okRpc();
+    recordRender(get("https://shop.test/"), html(), rpc);
+    await flush();
+    expect(rpc.mock.calls[0]?.[1]).toMatchObject({ p_country: "ZZ" });
+  });
+
+  it("never reads other geo or ip headers for the country", async () => {
+    const rpc = okRpc();
+    recordRender(
+      get("https://shop.test/", {
+        "cf-connecting-ip": "203.0.113.9",
+        "cf-ipcity": "Lisbon",
+        "x-vercel-ip-country": "BR",
+      }),
+      html(),
+      rpc,
+    );
+    await flush();
+    const args = rpc.mock.calls[0]?.[1] ?? {};
+    expect(args).toMatchObject({ p_country: "ZZ" });
+    expect(JSON.stringify(args)).not.toMatch(/203\.0\.113\.9|Lisbon|BR/);
+  });
+
   it("keeps a listed referrer host for humans", async () => {
     const rpc = okRpc();
     recordRender(

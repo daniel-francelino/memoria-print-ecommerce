@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
+import { RENDER_COUNTRY_HEADER } from "@/lib/shared/analytics/render-constants";
 import { runInBackground } from "@/lib/shared/jobs/background.server";
 import { denied, type Result } from "@/lib/shared/server-utils";
 import { ServiceRpc } from "@/lib/shared/supabase/service.server";
@@ -11,7 +12,7 @@ import {
   cartSetQuantitySchema,
 } from "@/lib/site/shop/cart-types";
 import { allowed } from "@/lib/site/shop/rate-limit";
-import { countAddToBag } from "@/lib/site/shop/analytics.server";
+import { countAddToBag, countAddToBagCountry } from "@/lib/site/shop/analytics.server";
 import {
   addMutation,
   callCart,
@@ -54,7 +55,16 @@ export const addToCart = createServerFn({ method: "POST" })
     const result = await mutate(
       addMutation(data.marketId, data.variantId, data.quantity, data.currency ?? null),
     );
-    runInBackground(() => countAddToBag(data.marketId, data.variantId, result), requestOrNull());
+    const request = requestOrNull();
+    const rawCountry = request?.headers.get(RENDER_COUNTRY_HEADER) ?? null;
+    runInBackground(
+      () =>
+        Promise.all([
+          countAddToBag(data.marketId, data.variantId, result),
+          countAddToBagCountry(rawCountry, result),
+        ]),
+      request,
+    );
     return result;
   });
 

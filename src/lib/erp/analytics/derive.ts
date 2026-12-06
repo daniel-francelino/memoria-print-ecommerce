@@ -82,9 +82,6 @@ const groupOf = (rows: readonly TrafficRow[], keyOf: (row: TrafficRow) => string
   return [...groups.values()].sort((a, b) => b.total - a.total || a.key.localeCompare(b.key));
 };
 
-export const countryRowsOf = (rows: readonly TrafficRow[]) =>
-  groupOf(rows, (row) => row.country_code);
-
 export const kindRowsOf = (rows: readonly TrafficRow[]) => groupOf(rows, (row) => row.kind);
 
 export const landingRowsOf = (rows: readonly TrafficRow[]): GroupRow[] =>

@@ -1,9 +1,25 @@
 import { AnalyticsEvent } from "@/lib/shared/analytics/events";
+import { classifyCountry } from "@/lib/shared/analytics/render-classify";
 import { countSafely, type AnalyticsRpc } from "@/lib/shared/jobs/analytics-count";
 import { ServiceRpc, serviceRpc } from "@/lib/shared/supabase/service.server";
 import type { CartResult } from "@/lib/site/shop/cart-core.server";
 
 const defaultRpc: AnalyticsRpc = (name, args) => serviceRpc(name, args);
+
+export const countAddToBagCountry = async (
+  rawCountry: string | null,
+  result: CartResult,
+  rpc: AnalyticsRpc = defaultRpc,
+): Promise<void> => {
+  try {
+    if (!result.ok || !result.cart) return;
+    await countSafely(rpc, ServiceRpc.ShopBagCountryCount, {
+      p_country: classifyCountry(rawCountry),
+    });
+  } catch {
+    return undefined;
+  }
+};
 
 export const countAddToBag = async (
   marketId: string,

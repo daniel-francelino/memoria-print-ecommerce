@@ -190,7 +190,25 @@ const CHECKED_COLUMNS = [
   ["collections", "status", "CollectionStatus"],
   ["fairs", "status", "FairStatus"],
   ["fairs", "kind", "FairKind"],
+  ["shop_render_daily", "kind", "RenderKind"],
+  ["shop_render_daily", "actor", "RenderActor"],
+  ["shop_render_daily", "source_class", "RenderSource"],
+  ["shop_render_daily", "utm_source", "UtmSource"],
+  ["shop_render_daily", "utm_medium", "UtmMedium"],
+  ["shop_render_item_daily", "kind", "RenderItemKind"],
+  ["shop_render_item_daily", "actor", "RenderActor"],
+  ["shop_analytics_daily", "event", "AnalyticsCounterEvent"],
+  ["shop_checkouts", "state", "CheckoutState"],
 ];
+
+const countryBuckets = constantValues("RenderCountryBucket");
+if (!countryBuckets) problems.push("Constant RenderCountryBucket not found");
+else
+  for (const bucket of countryBuckets) {
+    const accepted = /^[A-Z]{2}$/.test(bucket) || sql.includes(`country_code = '${bucket}'`);
+    if (!accepted)
+      problems.push(`RenderCountryBucket ${bucket}: not accepted by the country CHECK`);
+  }
 
 const databaseContainer = () => {
   try {
@@ -228,9 +246,9 @@ if (!container) {
       ],
       { encoding: "utf8" },
     ).split("\n");
-    const definition = definitions.find(
-      (line) => line.includes(`(${column} = ANY`) || line.includes(`${column} = ANY`),
-    );
+    const definition = definitions
+      .filter((line) => line.includes(`(${column} = ANY`) || line.includes(`${column} = ANY`))
+      .sort((left, right) => right.length - left.length)[0];
     if (!definition) {
       notes.push(`No CHECK list found on ${table}.${column}`);
       continue;

@@ -16,6 +16,12 @@ export const RenderKind = {
 } as const;
 export type RenderKind = ValueOf<typeof RenderKind>;
 
+export const RenderItemKind = {
+  Collection: "collection",
+  Product: "product",
+} as const;
+export type RenderItemKind = ValueOf<typeof RenderItemKind>;
+
 export const RenderActor = {
   LikelyHuman: "likely_human",
   SearchBot: "search_bot",
@@ -73,7 +79,15 @@ export const AnalyticsCounterEvent = {
 export type AnalyticsCounterEvent = ValueOf<typeof AnalyticsCounterEvent>;
 
 export const RENDER_REF_HOST_MAX = 60;
-export const RENDER_UNKNOWN_COUNTRY = "XX";
+export const RenderCountryBucket = {
+  Unknown: "XX",
+  Tor: "T1",
+  Missing: "ZZ",
+} as const;
+export type RenderCountryBucket = ValueOf<typeof RenderCountryBucket>;
+
+export const RENDER_COUNTRY_HEADER = "cf-ipcountry";
+export const RENDER_UNKNOWN_COUNTRY = RenderCountryBucket.Unknown;
 export const RENDER_HOST_SOURCES: readonly RenderSource[] = [
   RenderSource.Search,
   RenderSource.Social,

@@ -1,10 +1,11 @@
 import { toInternalPath } from "@/lib/shared/content/store-paths";
 import { SUPPORTED_LANGUAGES } from "@/lib/shared/language";
+import { ISO_COUNTRY_CODES } from "./country-codes";
 import {
   RENDER_HOST_SOURCES,
   RENDER_RULE_VERSION,
-  RENDER_UNKNOWN_COUNTRY,
   RenderActor,
+  RenderCountryBucket,
   RenderKind,
   RenderSource,
   UtmMedium,
@@ -49,7 +50,6 @@ const WWW_PREFIX = "www.";
 const UTM_SOURCE_PARAM = "utm_source";
 const UTM_MEDIUM_PARAM = "utm_medium";
 const HTTP_PROTOCOLS: readonly string[] = ["http:", "https:"];
-const COUNTRY_PATTERN = /^[A-Z]{2}$/;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const SLUG_PATTERN = /^[a-z0-9-]{1,80}$/;
 const HOST_PATTERN = /^[a-z0-9.-]{1,60}$/;
@@ -89,6 +89,17 @@ export const classifyActor = (userAgent: string | null): RenderActor => {
   if (includesAny(agent, SEARCH_BOT_AGENTS)) return RenderActor.SearchBot;
   if (includesAny(agent, GENERIC_AUTOMATION_AGENTS)) return RenderActor.AutomatedUnknown;
   return RenderActor.LikelyHuman;
+};
+
+const KEPT_COUNTRY_BUCKETS: readonly string[] = [
+  RenderCountryBucket.Unknown,
+  RenderCountryBucket.Tor,
+];
+
+export const classifyCountry = (raw: string | null): string => {
+  const value = (raw ?? "").trim();
+  if (ISO_COUNTRY_CODES.has(value) || KEPT_COUNTRY_BUCKETS.includes(value)) return value;
+  return RenderCountryBucket.Missing;
 };
 
 const stripWww = (host: string): string =>
@@ -217,11 +228,10 @@ export const classifyRender = (input: RenderInput): RenderEvent | null => {
     utmSource,
     utmMedium,
   );
-  const country = (input.country ?? "").trim().toUpperCase();
   const keepHost = human && RENDER_HOST_SOURCES.includes(source);
   return {
     ...route,
-    country: COUNTRY_PATTERN.test(country) ? country : RENDER_UNKNOWN_COUNTRY,
+    country: classifyCountry(input.country),
     actor,
     source,
     refHost: keepHost ? refHost : "",
