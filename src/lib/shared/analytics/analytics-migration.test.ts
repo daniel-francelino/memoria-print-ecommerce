@@ -1,6 +1,13 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ANALYTICS_COUNTER_EVENTS } from "@/lib/shared/analytics/events";
+import {
+  RenderActor,
+  RenderKind,
+  RenderSource,
+  UtmMedium,
+  UtmSource,
+} from "@/lib/shared/analytics/render-constants";
 
 const sql = readFileSync("supabase/migrations/20270202002800_shop_analytics.sql", "utf8").replace(
   /^--.*$/gm,
@@ -80,5 +87,98 @@ describe("shop analytics migration", () => {
     expect(ops).toContain("p_days - 1");
     expect(ops).not.toContain("shop_analytics_daily");
     expect(ops).not.toContain("v_since");
+  });
+});
+
+const stripComments = (text: string) => text.replace(/^--.*$/gm, "");
+const renderSql = stripComments(
+  readFileSync("supabase/migrations/20270204000100_shop_render_counters.sql", "utf8"),
+);
+const reportsSql = stripComments(
+  readFileSync("supabase/migrations/20270204000200_shop_render_reports.sql", "utf8"),
+);
+const renderTable = renderSql.slice(
+  renderSql.indexOf("create table public.shop_render_daily"),
+  renderSql.indexOf("create unique index"),
+);
+const list = (values: Record<string, string>) =>
+  Object.values(values)
+    .map((value) => `'${value}'`)
+    .join(", ");
+
+describe("shop render counters migration", () => {
+  it("stores only the contract columns and none that identify a person", () => {
+    const columns = [...renderTable.matchAll(/^ {2}([a-z_]+) {2,}/gm)].map((match) => match[1]);
+    expect(columns).toEqual([
+      "day",
+      "kind",
+      "country_code",
+      "language",
+      "product_id",
+      "collection_id",
+      "actor",
+      "source_class",
+      "ref_host",
+      "utm_source",
+      "utm_medium",
+      "rule_version",
+      "total",
+    ]);
+    for (const column of columns)
+      expect(column).not.toMatch(/ip|agent|visitor|session|cookie|url|query|path|order|customer/);
+  });
+
+  it("allowlists the same values as the TypeScript constants", () => {
+    expect(renderTable).toContain(`check (kind in (${list(RenderKind)}))`);
+    expect(renderTable).toContain(`check (actor in (${list(RenderActor)}))`);
+    expect(renderTable).toContain(`check (source_class in (${list(RenderSource)}))`);
+    expect(renderTable).toContain(`check (utm_source in ('', ${list(UtmSource)}))`);
+    expect(renderTable).toContain(`check (utm_medium in ('', ${list(UtmMedium)}))`);
+  });
+
+  it("has the kill switch off by default and RLS with no grants", () => {
+    expect(renderSql).toContain(
+      "add column analytics_render_enabled boolean not null default false;",
+    );
+    expect(renderSql).toContain("alter table public.shop_render_daily enable row level security;");
+    expect(renderSql).toContain(
+      "revoke all on table public.shop_render_daily from public, anon, authenticated, service_role;",
+    );
+    expect(renderSql).not.toMatch(/grant [a-z, ]+ on table/);
+  });
+
+  it("returns early on the kill switch and grants the writer to service_role only", () => {
+    const fn = renderSql.slice(renderSql.indexOf("create function public.shop_render_count"));
+    expect(fn.indexOf("analytics_render_enabled")).toBeLessThan(fn.indexOf("analytics_invalid"));
+    const signature =
+      "shop_render_count(text, text, text, uuid, text, text, text, text, text, text, smallint)";
+    expect(renderSql).toContain(
+      `revoke all on function public.${signature} from public, anon, authenticated;`,
+    );
+    expect(renderSql).toContain(`grant execute on function public.${signature} to service_role;`);
+  });
+
+  it("purges both tables after 13 months", () => {
+    expect(renderSql).toContain(
+      "create or replace function public.shop_analytics_purge(p_limit int)",
+    );
+    expect(renderSql).toContain("delete from public.shop_render_daily");
+    expect(renderSql).toContain("interval '13 months'");
+  });
+
+  it("gates the reports by shop.view and keeps the window helper ungranted", () => {
+    expect(reportsSql.match(/has_action\('shop\.view'\)/g)).toHaveLength(3);
+    for (const fn of ["shop_traffic_report", "shop_sources_report", "shop_items_report"]) {
+      expect(reportsSql).toContain(
+        `grant execute on function public.${fn}(date, date) to authenticated;`,
+      );
+      expect(reportsSql).toContain(
+        `revoke all on function public.${fn}(date, date) from public, anon, service_role;`,
+      );
+    }
+    expect(reportsSql).toContain(
+      "revoke all on function public.shop_analytics_window(date, date) from public, anon, authenticated, service_role;",
+    );
+    expect(reportsSql).not.toMatch(/grant execute on function public\.shop_analytics_window/);
   });
 });

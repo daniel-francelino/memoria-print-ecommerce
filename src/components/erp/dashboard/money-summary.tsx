@@ -18,7 +18,8 @@ import {
 import { Delta, Kpi, Notice } from "@/components/erp/reports/widgets";
 import { formatDate, formatMoney } from "@/lib/shared/format";
 import { todayLisbon } from "@/lib/erp/reports/dates";
-import { getOverview } from "@/lib/erp/reports/reports.functions";
+import { getOverview, getReportOptions } from "@/lib/erp/reports/reports.functions";
+import { otherCurrenciesNotice } from "@/lib/erp/reports/currency-notice";
 import { previousRange, CostState } from "@/lib/erp/reports/types";
 import { percent } from "@/lib/erp/reports/format";
 import { QueryKey } from "@/lib/shared/query-keys";
@@ -44,6 +45,16 @@ export function MoneySummary() {
     queryFn: () => getOverview({ data: before }),
     ...LIVE,
   });
+
+  const options = useQuery({
+    queryKey: [QueryKey.ReportOptions],
+    queryFn: () => getReportOptions(),
+    staleTime: 300_000,
+  });
+  const otherCurrencies =
+    options.data?.ok && options.data.options.currencies.length > 1
+      ? otherCurrenciesNotice(options.data.options.baseCurrency)
+      : null;
 
   const title = "Dinheiro e resultado do mês";
   const reportLink = (
@@ -86,6 +97,7 @@ export function MoneySummary() {
       <p className="text-xs text-muted-foreground">
         De {formatDate(from)} a {formatDate(to)} (até hoje). Mesmas configurações dos relatórios.
       </p>
+      {otherCurrencies ? <Notice>{otherCurrencies}</Notice> : null}
       {profit && profit.costState !== CostState.Definitive ? (
         <Notice>
           {profit.costState === CostState.Pending

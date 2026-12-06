@@ -1,9 +1,9 @@
 import { ZoomableThumb } from "@/components/shared/media/zoomable-thumb";
 import { useVariantThumbs } from "@/hooks/erp/catalog/use-thumbs";
-import { formatMoney } from "@/lib/shared/format";
+import { CURRENCY, formatMoney } from "@/lib/shared/format";
 import { costQualityLabels, lineNetCents, type SaleItem } from "@/lib/erp/sales/types";
 
-export function SaleLines({ items }: { items: SaleItem[] }) {
+export function SaleLines({ items, currency }: { items: SaleItem[]; currency: string }) {
   const thumbs = useVariantThumbs(
     items.flatMap((item) => (item.variantId ? [item.variantId] : [])),
   );
@@ -26,17 +26,22 @@ export function SaleLines({ items }: { items: SaleItem[] }) {
                 {item.quantity}× {item.description}
               </span>
               <span className="block text-xs text-muted-foreground">
-                {item.sku} · {formatMoney(item.unitPriceCents)} cada
-                {item.discountCents ? ` · desconto ${formatMoney(item.discountCents)}` : ""}
+                {item.sku} · {formatMoney(item.unitPriceCents, currency)} cada
+                {item.discountCents
+                  ? ` · desconto ${formatMoney(item.discountCents, currency)}`
+                  : ""}
                 {item.returned ? ` · devolvidos ${item.returned}` : ""}
               </span>
             </span>
           </span>
           <span className="text-right">
-            <span className="block text-foreground">{formatMoney(lineNetCents(item))}</span>
+            <span className="block text-foreground">
+              {formatMoney(lineNetCents(item), currency)}
+            </span>
             {item.costQuality ? (
               <span className="block text-xs text-muted-foreground">
-                Custo {item.costCents === null ? "por apurar" : formatMoney(item.costCents)} ·{" "}
+                Custo{" "}
+                {item.costCents === null ? "por apurar" : formatMoney(item.costCents, CURRENCY)} ·{" "}
                 {costQualityLabels[item.costQuality]}
               </span>
             ) : null}

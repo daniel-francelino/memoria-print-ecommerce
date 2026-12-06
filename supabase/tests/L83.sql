@@ -69,6 +69,11 @@ declare
   pa uuid;
   rec record;
   n int;
+  mv_user uuid := gen_random_uuid();
+  cv_user uuid := gen_random_uuid();
+  mv_role uuid;
+  cv_role uuid;
+  lk uuid;
 begin
   if cardinality(vs) < 2 or pt is null or admin_id is null then
     raise exception 'needs two active authorial variations of distinct products, the seeded PT market and an approved admin';
@@ -100,9 +105,32 @@ begin
   insert into public.market_variant_prices (market_id, variant_id, currency, price_cents, state, activated_at)
   values (pt, a, 'EUR', 1406, 'active', now()), (pt, b, 'EUR', 1300, 'active', now());
 
+  insert into auth.users (id, email) values (mv_user, 'l83-markets-view@example.test'), (cv_user, 'l83-costs-view@example.test');
+  insert into public.roles (key, name) values ('l83_markets_view', 'l83_markets_view') returning id into mv_role;
+  insert into public.roles (key, name) values ('l83_costs_view', 'l83_costs_view') returning id into cv_role;
+  insert into public.role_actions (role_id, action_key) values (mv_role, 'markets.view'), (cv_role, 'costs.view');
+  update public.profiles set status = 'approved', role_id = mv_role where id = mv_user;
+  update public.profiles set status = 'approved', role_id = cv_role where id = cv_user;
+
   perform pg_temp.as_user(gen_random_uuid());
   perform pg_temp.expect(format('select * from public.market_price_suggest(%L, %L, 90)', pt, 'USD'), 'forbidden');
   perform pg_temp.expect(format('select * from public.market_price_drift_report(%L, %L)', pt, 'USD'), 'forbidden');
+  perform pg_temp.owner();
+
+  perform pg_temp.as_user(mv_user);
+  perform pg_temp.expect(format('select * from public.market_price_suggest(%L, %L, 90)', pt, 'USD'), 'forbidden');
+  perform pg_temp.expect(format('select * from public.market_price_drift_report(%L, %L)', pt, 'USD'), 'forbidden');
+  perform pg_temp.owner();
+
+  perform pg_temp.as_user(cv_user);
+  perform pg_temp.expect(format('select * from public.market_price_suggest(%L, %L, 90)', pt, 'USD'), 'forbidden');
+  perform pg_temp.expect(format('select * from public.market_price_drift_report(%L, %L)', pt, 'USD'), 'forbidden');
+  perform pg_temp.owner();
+
+  perform set_config('request.jwt.claims', '', true);
+  set local role anon;
+  perform pg_temp.expect(format('select * from public.market_price_suggest(%L, %L, 90)', pt, 'USD'), 'permission denied');
+  perform pg_temp.expect(format('select * from public.market_price_drift_report(%L, %L)', pt, 'USD'), 'permission denied');
   perform pg_temp.owner();
 
   perform pg_temp.as_user(admin_id);
@@ -141,7 +169,9 @@ begin
   perform pg_temp.as_user(admin_id);
   select * into rec from public.market_price_suggest(pt, 'USD', 90) s where s.variant_id = a;
   if rec.status <> 'ok' or rec.suggested_price_cents <> 1590 or rec.min_price_cents <> 1572 or rec.eur_price_cents <> 1406
-     or rec.current_price_cents is not null or rec.current_state is not null or not rec.differs or rec.fx_as_of is null then
+     or rec.current_price_cents is not null or rec.current_state is not null or not rec.differs or rec.fx_as_of is null
+     or rec.fx_rate_age_hours <> 0 or rec.quote_environment <> 'production' or rec.quote_source <> 'provider'
+     or rec.quote_stale or rec.quote_age_hours is null then
     raise exception 'USD suggestion for a failed (1406 x 1.10 = 1546.6 -> 1547 -> 1590): %', rec;
   end if;
   select * into rec from public.market_price_suggest(pt, 'USD', 99) s where s.variant_id = a;
@@ -202,6 +232,27 @@ begin
   select * into rec from public.market_price_drift_report(pt, 'USD', 1000, 99) d where d.variant_id = b;
   if rec.suggested_price_cents <> 1599 then
     raise exception 'drift ending 99 must suggest 1599, got %', rec.suggested_price_cents;
+  end if;
+  perform pg_temp.owner();
+
+  select l.id into lk from public.pod_variant_links l where l.variant_id = b and l.status = 'verified';
+  insert into public.pod_cost_quotes
+    (link_id, variant_id, provider, product_uid, country_code, currency, product_cents, shipping_cents,
+     quoted_at, environment, source)
+  values (lk, b, 'gelato', 'uid-l83-b', 'PT', 'EUR', 1000, 500, now(), 'sandbox', 'manual');
+
+  perform pg_temp.as_user(admin_id);
+  select * into rec from public.market_price_suggest(pt, 'USD', 90) s where s.variant_id = b;
+  if rec.status <> 'below_minimum' or rec.quote_environment <> 'sandbox' or rec.quote_source <> 'manual' or rec.quote_stale then
+    raise exception 'non-strict suggestion must still compute but expose the sandbox/manual quote: %', rec;
+  end if;
+  select * into rec from public.market_price_drift_report(pt, 'USD') d where d.variant_id = b;
+  if rec.band <> 'blocked' or rec.quote_environment <> 'sandbox' or rec.quote_source <> 'manual' or rec.fx_rate_age_hours <> 0 then
+    raise exception 'drift must expose the sandbox/manual quote: %', rec;
+  end if;
+  select * into rec from public.market_price_drift_report(pt, 'USD') d where d.variant_id = a;
+  if rec.quote_environment <> 'production' or rec.quote_source <> 'provider' then
+    raise exception 'drift must expose the production provider quote for a: %', rec;
   end if;
   perform pg_temp.owner();
 

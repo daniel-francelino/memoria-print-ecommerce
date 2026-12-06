@@ -72,7 +72,7 @@ begin
   values (link, 'PT', 'verified', 'l47 evidence', admin_id, now());
   foreach att_order in array array[oa, ob] loop
     insert into public.order_attachments (order_id, title, storage_key, checksum, mime, size_bytes)
-    values (att_order, 'Art', 'l47/a.png', 'l47a', 'image/png', 100) returning id into att;
+    values (att_order, 'Art', 'l47/att-' || gen_random_uuid()::text, 'l47a', 'image/png', 100) returning id into att;
     insert into public.print_files
       (link_id, variant_id, order_attachment_id, storage_key, source_checksum, spec, spec_hash, mime, size_bytes, width_px, height_px, status)
     values (link, var, att, 'l47/a.png', repeat('a', 64), '{}', repeat('b', 64), 'image/png', 100, 3000, 2000, 'ready');

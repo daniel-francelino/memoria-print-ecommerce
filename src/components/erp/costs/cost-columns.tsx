@@ -4,7 +4,7 @@ import { RecordCell } from "@/components/shared/admin/record-cell";
 import { CostQualityBadge } from "@/components/erp/costs/cost-quality-badge";
 import { Badge } from "@/components/shared/ui/badge";
 import type { OrderCostSummary, SaleMarginRow } from "@/lib/erp/costs/types";
-import { formatDate, formatMoney } from "@/lib/shared/format";
+import { CURRENCY, formatDate, formatMoney } from "@/lib/shared/format";
 
 export const COST_PAGE_SIZE = 10;
 
@@ -22,8 +22,8 @@ export const orderCostColumns: DataTableColumn<OrderCostSummary>[] = [
     cell: (item) => (
       <RecordCell
         subtitle={`Estimado ${
-          item.estimatedCents === null ? "por apurar" : formatMoney(item.estimatedCents)
-        }${item.estimateIncomplete && item.estimatedCents !== null ? " (incompleto)" : ""} · apurado ${formatMoney(item.actualCents)}`}
+          item.estimatedCents === null ? "por apurar" : formatMoney(item.estimatedCents, CURRENCY)
+        }${item.estimateIncomplete && item.estimatedCents !== null ? " (incompleto)" : ""} · apurado ${formatMoney(item.actualCents, CURRENCY)}`}
         truncateSubtitle
       >
         <Link to="/admin/costs/$orderId" params={{ orderId: item.orderId }}>
@@ -41,7 +41,8 @@ export const orderCostColumns: DataTableColumn<OrderCostSummary>[] = [
   {
     id: "effective",
     label: "Valor",
-    cell: (item) => (item.effectiveCents === null ? "—" : formatMoney(item.effectiveCents)),
+    cell: (item) =>
+      item.effectiveCents === null ? "—" : formatMoney(item.effectiveCents, CURRENCY),
   },
 ];
 
@@ -51,8 +52,12 @@ export const marginColumns: DataTableColumn<SaleMarginRow>[] = [
     label: "Venda",
     cell: (item) => (
       <RecordCell
-        subtitle={`Líquido ${formatMoney(item.netCents)} · custo ${
-          item.costCents === null ? "por apurar" : formatMoney(item.costCents)
+        subtitle={`Líquido ${formatMoney(item.netCents, item.currency)} · custo ${
+          item.costCents === null
+            ? item.currency === CURRENCY
+              ? "por apurar"
+              : "não comparável"
+            : formatMoney(item.costCents, CURRENCY)
         }`}
         truncateSubtitle
       >
@@ -76,6 +81,7 @@ export const marginColumns: DataTableColumn<SaleMarginRow>[] = [
   {
     id: "margin",
     label: "Margem",
-    cell: (item) => (item.marginCents === null ? "—" : formatMoney(item.marginCents)),
+    cell: (item) =>
+      item.marginCents === null ? "—" : formatMoney(item.marginCents, item.currency),
   },
 ];

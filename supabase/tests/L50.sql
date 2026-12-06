@@ -91,7 +91,7 @@ begin
   values (link, 'PT', 'verified', 'l50 evidence', admin_id, now());
   foreach att_order in array array[oa, ob, oc, od] loop
     insert into public.order_attachments (order_id, title, storage_key, checksum, mime, size_bytes)
-    values (att_order, 'Art', 'l50/a.png', 'l50a', 'image/png', 100) returning id into att;
+    values (att_order, 'Art', 'l50/att-' || gen_random_uuid()::text, 'l50a', 'image/png', 100) returning id into att;
     insert into public.print_files
       (link_id, variant_id, order_attachment_id, storage_key, source_checksum, spec, spec_hash, mime, size_bytes, width_px, height_px, status)
     values (link, var, att, 'l50/a.png', repeat('a', 64), '{}', repeat('b', 64), 'image/png', 100, 3000, 2000, 'ready');
@@ -109,7 +109,7 @@ begin
   pd := pg_temp.failed_attempt(od, admin_id);
   oe := pg_temp.site_order(var, cust);
   insert into public.order_attachments (order_id, title, storage_key, checksum, mime, size_bytes)
-  values (oe, 'Art', 'l50/a.png', 'l50a', 'image/png', 100) returning id into att;
+  values (oe, 'Art', 'l50/att-' || gen_random_uuid()::text, 'l50a', 'image/png', 100) returning id into att;
   insert into public.print_files
     (link_id, variant_id, order_attachment_id, storage_key, source_checksum, spec, spec_hash, mime, size_bytes, width_px, height_px, status)
   values (link, var, att, 'l50/a.png', repeat('a', 64), '{}', repeat('b', 64), 'image/png', 100, 3000, 2000, 'ready');

@@ -7,6 +7,7 @@ import {
   servesMaintenance,
 } from "./lib/shared/maintenance";
 import { logError } from "@/lib/shared/logger";
+import { isCountableRequest, recordRender } from "@/lib/site/shop/render-count.server";
 import { isOversizedFormRequest } from "@/lib/site/support/support-body-limit";
 
 const maintenanceMiddleware = createMiddleware().server(async ({ next, request, handlerType }) => {
@@ -22,6 +23,15 @@ const maintenanceMiddleware = createMiddleware().server(async ({ next, request, 
     },
   });
 });
+
+const renderCountMiddleware = createMiddleware().server(
+  async ({ next, request, handlerType, pathname }) => {
+    if (!isCountableRequest(handlerType, request.method, pathname)) return next();
+    const result = await next();
+    recordRender(request, result.response);
+    return result;
+  },
+);
 
 const errorMiddleware = createMiddleware().server(async ({ next }) => {
   try {
@@ -58,5 +68,11 @@ const csrfMiddleware = createCsrfMiddleware({
 });
 
 export const startInstance = createStart(() => ({
-  requestMiddleware: [maintenanceMiddleware, errorMiddleware, formSizeMiddleware, csrfMiddleware],
+  requestMiddleware: [
+    maintenanceMiddleware,
+    renderCountMiddleware,
+    errorMiddleware,
+    formSizeMiddleware,
+    csrfMiddleware,
+  ],
 }));

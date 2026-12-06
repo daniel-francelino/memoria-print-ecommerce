@@ -1,4 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
+import { runInBackground } from "@/lib/shared/jobs/background.server";
 import { denied, type Result } from "@/lib/shared/server-utils";
 import { ServiceRpc } from "@/lib/shared/supabase/service.server";
 import { clearCartToken, isSameOrigin, readCartToken } from "@/lib/site/shop/cart-cookie";
@@ -23,6 +25,14 @@ import {
   type CartResult,
 } from "@/lib/site/shop/cart-core.server";
 
+const requestOrNull = (): Request | null => {
+  try {
+    return getRequest();
+  } catch {
+    return null;
+  }
+};
+
 export const getCart = createServerFn({ method: "GET" }).handler(async (): Promise<CartResult> => {
   const token = readCartToken();
   if (!token) return { ok: true, cart: null };
@@ -44,7 +54,7 @@ export const addToCart = createServerFn({ method: "POST" })
     const result = await mutate(
       addMutation(data.marketId, data.variantId, data.quantity, data.currency ?? null),
     );
-    await countAddToBag(data.marketId, data.variantId, result);
+    runInBackground(() => countAddToBag(data.marketId, data.variantId, result), requestOrNull());
     return result;
   });
 

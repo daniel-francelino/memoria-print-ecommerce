@@ -26,6 +26,7 @@ import type {
   ReceivableStatus,
 } from "./types";
 import { Action } from "@/lib/shared/auth/actions";
+import { CURRENCY } from "@/lib/shared/format";
 
 const num = (value: unknown) => Number(value ?? 0);
 
@@ -36,6 +37,7 @@ const toReceivable = (row: Record<string, unknown>): Receivable => ({
   saleId: row["sale_id"] as string | null,
   saleNumber: (row["sale_number"] as string | null) ?? null,
   customerName: (row["customer_name"] as string | null) ?? null,
+  currency: (row["currency"] as string | null) ?? CURRENCY,
   dueCents: num(row["due_cents"]),
   receivedCents: num(row["received_cents"]),
   toCollectCents: num(row["to_collect_cents"]),
@@ -50,6 +52,7 @@ const toMovement = (row: Record<string, unknown>, reversedIds: Set<string>): Pay
   receivableId: row["receivable_id"] as string,
   kind: row["kind"] as PaymentKind,
   method: row["method"] as PaymentMethod,
+  currency: (row["currency"] as string | null) ?? CURRENCY,
   amountCents: num(row["amount_cents"]),
   effectCents: num(row["effect_cents"]),
   effectiveDate: row["effective_date"] as string,

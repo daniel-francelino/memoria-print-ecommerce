@@ -4,6 +4,7 @@ import { requireAllActions } from "@/lib/erp/pod/guards";
 import { denied, fail, type Result } from "@/lib/shared/server-utils";
 import { CURRENCY } from "@/lib/shared/format";
 import {
+  DEFAULT_ENDING_CENTS,
   priceDriftInput,
   priceSuggestionsInput,
   saveDraftsInput,
@@ -59,6 +60,11 @@ export const getPriceSuggestions = createServerFn({ method: "GET" })
           status: row.status,
           differs: row.differs,
           fxAsOf: row.fx_as_of,
+          fxRateAgeHours: row.fx_rate_age_hours,
+          quoteEnvironment: row.quote_environment,
+          quoteSource: row.quote_source,
+          quoteAgeHours: row.quote_age_hours,
+          quoteStale: row.quote_stale,
         })),
       },
     };
@@ -95,6 +101,11 @@ export const getPriceDrift = createServerFn({ method: "GET" })
           shortfallCents: row.shortfall_cents,
           suggestedPriceCents: row.suggested_price_cents,
           fxAsOf: row.fx_as_of,
+          fxRateAgeHours: row.fx_rate_age_hours,
+          quoteEnvironment: row.quote_environment,
+          quoteSource: row.quote_source,
+          quoteAgeHours: row.quote_age_hours,
+          quoteStale: row.quote_stale,
         })),
       },
     };
@@ -114,7 +125,7 @@ export const saveSuggestedDrafts = createServerFn({ method: "POST" })
     const { data: rows, error } = await caller.supabase.rpc("market_price_suggest", {
       p_market: data.marketId,
       p_currency: data.currency,
-      p_ending_cents: 90,
+      p_ending_cents: DEFAULT_ENDING_CENTS,
     });
     if (error) return fail(error, "Não foi possível validar os preços antes de guardar.");
     const minimumBy = new Map((rows ?? []).map((row) => [row.variant_id, row.min_price_cents]));

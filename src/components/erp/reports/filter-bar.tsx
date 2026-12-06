@@ -11,6 +11,7 @@ import { getReportOptions, searchReportProducts } from "@/lib/erp/reports/report
 import { presets, todayLisbon } from "@/lib/erp/reports/dates";
 import type { ReportFilters } from "@/lib/erp/reports/types";
 import { SectionCard } from "@/components/shared/admin/section-card";
+import { CURRENCY } from "@/lib/shared/format";
 import { QueryKey } from "@/lib/shared/query-keys";
 
 const ALL = "all";
@@ -37,7 +38,7 @@ export function ReportFilterBar({
   });
   const opts = options.data?.ok
     ? options.data.options
-    : { channels: [], categories: [], collections: [], currencies: [] };
+    : { channels: [], categories: [], collections: [], currencies: [], baseCurrency: CURRENCY };
 
   const [productSearch, setProductSearch] = useState("");
   const debounced = useDebouncedValue(productSearch.trim(), 300);

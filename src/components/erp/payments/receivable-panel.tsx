@@ -48,10 +48,22 @@ export function ReceivablePanel({
       </div>
 
       <dl className="grid gap-3 text-sm sm:grid-cols-4">
-        <Figure label="Valor devido" value={formatMoney(receivable.dueCents)} />
-        <Figure label="Recebido" value={formatMoney(receivable.receivedCents)} />
-        <Figure label="Por receber" value={formatMoney(receivable.toCollectCents)} />
-        <Figure label="Por devolver" value={formatMoney(receivable.toRefundCents)} />
+        <Figure
+          label="Valor devido"
+          value={formatMoney(receivable.dueCents, receivable.currency)}
+        />
+        <Figure
+          label="Recebido"
+          value={formatMoney(receivable.receivedCents, receivable.currency)}
+        />
+        <Figure
+          label="Por receber"
+          value={formatMoney(receivable.toCollectCents, receivable.currency)}
+        />
+        <Figure
+          label="Por devolver"
+          value={formatMoney(receivable.toRefundCents, receivable.currency)}
+        />
       </dl>
 
       <GatewayIndicatorCard receivableId={receivable.id} />
@@ -84,7 +96,8 @@ export function ReceivablePanel({
                     {installmentLabels[item.label]} · vence {formatDate(item.dueDate)}
                   </span>
                   <span className="text-muted-foreground">
-                    {formatMoney(item.paidCents)} de {formatMoney(item.amountCents)}
+                    {formatMoney(item.paidCents, receivable.currency)} de{" "}
+                    {formatMoney(item.amountCents, receivable.currency)}
                   </span>
                 </li>
               ))}
@@ -113,14 +126,14 @@ export function ReceivablePanel({
                   <span className="block text-xs text-muted-foreground">
                     {[item.reference, item.reason].filter(Boolean).join(" — ")}
                     {item.tenderedCents !== null && item.tenderedCents > item.amountCents
-                      ? ` Entregue ${formatMoney(item.tenderedCents)}, troco ${formatMoney(item.tenderedCents - item.amountCents)}.`
+                      ? ` Entregue ${formatMoney(item.tenderedCents, receivable.currency)}, troco ${formatMoney(item.tenderedCents - item.amountCents, receivable.currency)}.`
                       : ""}
                   </span>
                 </span>
                 <span className="flex items-center gap-2">
                   <span className="text-foreground">
                     {item.effectCents < 0 ? "−" : ""}
-                    {formatMoney(item.amountCents)}
+                    {formatMoney(item.amountCents, receivable.currency)}
                   </span>
                   {item.kind !== PaymentKind.Reversal &&
                   !item.reversed &&
@@ -148,6 +161,7 @@ export function ReceivablePanel({
         onOpenChange={setPaying}
         receivableId={receivable.id}
         toCollectCents={receivable.toCollectCents}
+        currency={receivable.currency}
         title={title}
         onDone={refresh}
       />
@@ -156,6 +170,7 @@ export function ReceivablePanel({
         onOpenChange={setRefunding}
         receivableId={receivable.id}
         toRefundCents={receivable.toRefundCents}
+        currency={receivable.currency}
         onDone={refresh}
       />
       <ReverseDialog paymentId={reversing} onClose={() => setReversing(null)} onDone={refresh} />

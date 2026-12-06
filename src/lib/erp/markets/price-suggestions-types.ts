@@ -5,6 +5,17 @@ export const SuggestionStatus = {
   FxRateMissing: "fx_rate_missing",
   FxBufferUnknown: "fx_buffer_unknown",
   CurrencyNotReleased: "currency_not_released",
+  MultiCurrencyNotReady: "multi_currency_not_ready",
+  CurrencyMismatch: "currency_mismatch",
+  MarginUnset: "margin_unset",
+  ShippingUnset: "shipping_unset",
+  PaymentMethodMissing: "payment_method_missing",
+  FeeUnknown: "fee_unknown",
+  PriceUnknown: "price_unknown",
+  Impossible: "impossible",
+  QuoteSandbox: "quote_sandbox",
+  QuoteManual: "quote_manual",
+  QuoteStale: "quote_stale",
 } as const;
 export type SuggestionStatus = (typeof SuggestionStatus)[keyof typeof SuggestionStatus];
 
@@ -15,6 +26,14 @@ export const DriftBand = {
   Unknown: "unknown",
 } as const;
 export type DriftBand = (typeof DriftBand)[keyof typeof DriftBand];
+
+export type QuoteTrust = {
+  fxRateAgeHours: number | null;
+  quoteEnvironment: string | null;
+  quoteSource: string | null;
+  quoteAgeHours: number | null;
+  quoteStale: boolean;
+};
 
 export type PriceSuggestionRow = {
   variantId: string;
@@ -31,7 +50,7 @@ export type PriceSuggestionRow = {
   status: string;
   differs: boolean;
   fxAsOf: string | null;
-};
+} & QuoteTrust;
 
 export type PriceSuggestions = {
   currency: string;
@@ -53,7 +72,7 @@ export type PriceDriftRow = {
   shortfallCents: number | null;
   suggestedPriceCents: number | null;
   fxAsOf: string | null;
-};
+} & QuoteTrust;
 
 export type PriceDrift = {
   currency: string;

@@ -224,6 +224,7 @@ export const getSale = createServerFn({ method: "GET" })
         discountCents: num(row.discount_cents),
         shippingCents: num(row.shipping_cents),
         totalCents: num(row.total_cents),
+        currency: row.currency,
         returnedCents,
         zeroReason: row.zero_reason,
         voidReason: row.void_reason,

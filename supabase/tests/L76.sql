@@ -1,5 +1,5 @@
 -- Usage: psql -v ON_ERROR_STOP=1 -f supabase/tests/L76.sql "$DATABASE_URL"   (rolls back; ISOLATED/LOCAL DATABASE ONLY, superuser)
--- Needs migrations up to 20270203000300, the seeded PT and GB markets and an approved system admin profile. NOT executed yet.
+-- Needs migrations up to 20270203000300, the seeded PT market and an approved system admin profile. NOT executed yet.
 -- Two-session concurrency (manual, needs two psql sessions on a copy, daily_order_cap = 3 and the switch on (both off by default), PT pilot with prices, no open checkouts):
 --   run shop_checkout_begin concurrently from N >= 6 sessions, mixed between PT and a second open market, each with its own cart.
 --   Expected: exactly 3 answer status ok, the rest status cap_reached, no error, and count(*) of counted checkouts in the last 24 h = 3.
@@ -46,7 +46,7 @@ begin
      ship_to, customer_email, customer_name, locale, terms_version_id, terms_accepted_at, idempotency_key, expires_at)
   values (p_cart, p_market, (select currency from public.markets where id = p_market),
           '[{"variantId":"00000000-0000-0000-0000-000000000001","sku":"L76","name":"P","unitCents":1000,"quantity":1,"lineCents":1000,"priceRowId":"00000000-0000-0000-0000-000000000002","priceRevision":1}]',
-          1000, 0, 0, false, 1000, '{"country":"PT"}', 'l76@example.com', 'Ana', 'pt-BR',
+          1000, 0, 0, false, 1000, jsonb_build_object('country', (select country_code from public.markets where id = p_market)), 'l76@example.com', 'Ana', 'pt-BR',
           p_terms, now(), p_key, now() + interval '30 minutes')
   returning id into v_id;
   return v_id;
@@ -76,7 +76,7 @@ declare
                        and not exists (select 1 from public.role_actions ra where ra.role_id = r.id and ra.action_key = 'markets.configure')
                      limit 1);
   pt uuid := (select id from public.markets where country_code = 'PT');
-  gb uuid := (select id from public.markets where country_code = 'GB');
+  gb uuid;
   cart_pt uuid;
   cart_gb uuid;
   terms uuid;
@@ -85,8 +85,8 @@ declare
   n int;
   c1 uuid; c2 uuid; c3 uuid; c4 uuid; c5 uuid;
 begin
-  if admin_id is null or pt is null or gb is null then
-    raise exception 'needs the seeded PT and GB markets and an approved admin';
+  if admin_id is null or pt is null then
+    raise exception 'needs the seeded PT market and an approved admin';
   end if;
 
   select count(*) into n from public.shop_margin_floors where currency = 'EUR' and min_cents = 1000;
@@ -177,8 +177,10 @@ begin
   values ('terms', 'pt-BR', 'l76-v1', repeat('a', 64)) returning id into terms;
   insert into public.shop_carts (token_hash, market_id, country_code, expires_at)
   values (decode(repeat('76', 32), 'hex'), pt, 'PT', now() + interval '1 day') returning id into cart_pt;
+  insert into public.markets (country_code, name, currency) values ('ES', 'Spain L76', 'EUR') returning id into gb;
+  update public.markets set state = 'open' where id in (pt, gb);
   insert into public.shop_carts (token_hash, market_id, country_code, expires_at)
-  values (decode(repeat('77', 32), 'hex'), gb, 'GB', now() + interval '1 day') returning id into cart_gb;
+  values (decode(repeat('77', 32), 'hex'), gb, 'ES', now() + interval '1 day') returning id into cart_gb;
 
   update public.shop_settings set weekly_order_cap_active = true, daily_order_cap = null, weekly_order_cap = null;
   if public.shop_cap_reached() then raise exception 'switch on with no values must never reach the cap'; end if;

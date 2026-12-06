@@ -6,7 +6,10 @@ import {
   formatCentsInput,
   parseAmountToCents,
   parseEnding,
+  isRateOld,
   parseWarningBps,
+  statusLabel,
+  trustWarnings,
 } from "./price-suggestions-view";
 
 const row = (patch: Partial<PriceSuggestionRow> = {}): PriceSuggestionRow => ({
@@ -24,6 +27,11 @@ const row = (patch: Partial<PriceSuggestionRow> = {}): PriceSuggestionRow => ({
   status: "ok",
   differs: true,
   fxAsOf: null,
+  fxRateAgeHours: null,
+  quoteEnvironment: "production",
+  quoteSource: "provider",
+  quoteAgeHours: 1,
+  quoteStale: false,
   ...patch,
 });
 
@@ -112,5 +120,26 @@ describe("schemas", () => {
       saveDraftsInput.safeParse({ ...base, items: [{ ...item, priceCents: 15.9 }] }).success,
     ).toBe(false);
     expect(saveDraftsInput.safeParse({ ...base, items: [] }).success).toBe(false);
+  });
+});
+
+describe("trust warnings", () => {
+  it("flags sandbox, manual and stale quotes only", () => {
+    expect(trustWarnings(row())).toEqual([]);
+    expect(trustWarnings(row({ quoteEnvironment: "sandbox", quoteSource: "manual" }))).toHaveLength(
+      2,
+    );
+    expect(trustWarnings(row({ quoteStale: true }))).toHaveLength(1);
+  });
+
+  it("flags rates older than 48 hours", () => {
+    expect(isRateOld(48)).toBe(false);
+    expect(isRateOld(49)).toBe(true);
+    expect(isRateOld(null)).toBe(false);
+  });
+
+  it("labels every economics status", () => {
+    expect(statusLabel("fee_unknown")).not.toBe(statusLabel("unexpected"));
+    expect(statusLabel("impossible")).not.toBe(statusLabel("unexpected"));
   });
 });

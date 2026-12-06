@@ -133,6 +133,7 @@ export type FilterOptions = {
   categories: { id: string; name: string }[];
   collections: { id: string; name: string }[];
   currencies: string[];
+  baseCurrency: string;
 };
 
 export const groupLabels: Record<Group, string> = {

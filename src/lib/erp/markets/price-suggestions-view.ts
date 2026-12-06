@@ -1,5 +1,10 @@
 import { PRICE_CENTS_MAX } from "@/lib/shared/markets/pricing-types";
-import { DriftBand, SuggestionStatus, type PriceSuggestionRow } from "./price-suggestions-types";
+import {
+  DriftBand,
+  SuggestionStatus,
+  type PriceSuggestionRow,
+  type QuoteTrust,
+} from "./price-suggestions-types";
 
 export const PANEL_TITLE = "Preços por moeda";
 export const PANEL_INTRO =
@@ -34,6 +39,14 @@ export const SAVE_SUCCESS = "Rascunhos guardados.";
 export const SAVE_PARTIAL = "Alguns rascunhos não foram guardados.";
 export const AMOUNT_BELOW_MINIMUM_MESSAGE = "Valor abaixo do preço mínimo para esta moeda.";
 
+export const FX_RATE_MAX_AGE_HOURS = 48;
+export const WARNING_QUOTE_SANDBOX = "Cotação de teste";
+export const WARNING_QUOTE_MANUAL = "Cotação manual";
+export const WARNING_QUOTE_STALE = "Cotação desatualizada";
+export const WARNING_RATE_OLD = "Taxa de referência com mais de 48 horas";
+export const WARNING_ACTIVATION_NOTE =
+  "A ativação exige cotação de produção, fornecida pelo fornecedor e atual.";
+
 export const DRIFT_TITLE = "Desvio cambial";
 export const DRIFT_INTRO =
   "Compara a margem dos preços ativos nesta moeda com o mínimo, à taxa de referência atual. Só leitura: reajustar preços é uma ação deliberada na ferramenta acima.";
@@ -43,6 +56,7 @@ export const WARNING_BPS_INVALID = "Indique um valor entre 0 e 10000.";
 export const DRIFT_BLOCKED_TITLE = "Bloqueados (abaixo do mínimo)";
 export const DRIFT_WARNING_TITLE = "Em aviso (perto do mínimo)";
 export const DRIFT_UNKNOWN_TITLE = "Sem cálculo possível";
+export const DRIFT_OK_UNTRUSTED = "Dentro da margem mas com cotação não fiável:";
 export const DRIFT_OK_COUNT = "Preços dentro da margem:";
 export const DRIFT_EMPTY = "Sem preços ativos nesta moeda.";
 export const DRIFT_ALL_OK = "Nenhum preço em aviso ou bloqueado.";
@@ -60,6 +74,17 @@ const statusLabels: Record<string, string> = {
   [SuggestionStatus.FxRateMissing]: "Sem taxa de câmbio",
   [SuggestionStatus.FxBufferUnknown]: "Margem de câmbio não definida",
   [SuggestionStatus.CurrencyNotReleased]: "Moeda não libertada",
+  [SuggestionStatus.MultiCurrencyNotReady]: "Multimoeda ainda não ativada",
+  [SuggestionStatus.CurrencyMismatch]: "Cotação de custo noutra moeda",
+  [SuggestionStatus.MarginUnset]: "Margem mínima não definida",
+  [SuggestionStatus.ShippingUnset]: "Portes do mercado não definidos",
+  [SuggestionStatus.PaymentMethodMissing]: "Sem método de pagamento ativo",
+  [SuggestionStatus.FeeUnknown]: "Taxas de pagamento em falta para esta moeda",
+  [SuggestionStatus.PriceUnknown]: "Preço por definir",
+  [SuggestionStatus.Impossible]: "Mínimo impossível de calcular",
+  [SuggestionStatus.QuoteSandbox]: WARNING_QUOTE_SANDBOX,
+  [SuggestionStatus.QuoteManual]: WARNING_QUOTE_MANUAL,
+  [SuggestionStatus.QuoteStale]: WARNING_QUOTE_STALE,
 };
 const STATUS_FALLBACK = "Não calculável";
 
@@ -80,6 +105,17 @@ const bandLabels: Record<string, string> = {
   [DriftBand.Unknown]: STATUS_FALLBACK,
 };
 export const bandLabel = (band: string) => bandLabels[band] ?? STATUS_FALLBACK;
+
+export function trustWarnings(trust: QuoteTrust): string[] {
+  const warnings: string[] = [];
+  if (trust.quoteEnvironment === "sandbox") warnings.push(WARNING_QUOTE_SANDBOX);
+  if (trust.quoteSource === "manual") warnings.push(WARNING_QUOTE_MANUAL);
+  if (trust.quoteStale) warnings.push(WARNING_QUOTE_STALE);
+  return warnings;
+}
+
+export const isRateOld = (ageHours: number | null) =>
+  ageHours !== null && ageHours > FX_RATE_MAX_AGE_HOURS;
 
 export function parseEnding(text: string): number | null {
   const trimmed = text.trim();

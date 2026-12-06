@@ -46,6 +46,7 @@ declare
                        and not exists (select 1 from public.role_actions ra where ra.role_id = r.id and ra.action_key = 'payments.view')
                      limit 1);
   oid uuid;
+  sid uuid;
   rid uuid;
   rid2 uuid;
   pay_usd uuid;
@@ -66,8 +67,14 @@ begin
     raise exception 'needs an approved admin';
   end if;
 
+  update public.market_settings set multi_currency_ready = true;
+  update public.currencies set active = true where code in ('USD', 'GBP');
   insert into public.orders (id, status) values (gen_random_uuid(), 'draft') returning id into oid;
-  rid := public.receivable_create(oid, null, null, 1000, 0, null);
+  insert into public.sales (channel, sale_date, currency, subtotal_cents, total_cents)
+  values ('direct', current_date, 'USD', 1000, 1000) returning id into sid;
+  insert into public.sale_items (sale_id, line_no, sku, description, offer, quantity, unit_price_cents)
+  values (sid, 1, 'L82-USD', 'L82 usd line', 'authorial', 1, 1000);
+  insert into public.receivables (sale_id, base_cents, currency) values (sid, 1000, 'USD') returning id into rid;
   pay_usd := pg_temp.pay(rid, 'pi_l82_usd', 2000, 'USD');
   insert into public.orders (id, status) values (gen_random_uuid(), 'draft') returning id into oid;
   rid2 := public.receivable_create(oid, null, null, 500, 0, null);
@@ -177,7 +184,9 @@ begin
                                            null, '2026-12-20T09:00:00Z');
   perform public.payment_fx_record_service(pay_usd, 'dispute', null, v_dispute, 'stripe', 'txn_l82_dis_fee', 'USD', 2000, 'EUR', 0, 100, -100,
                                            null, '2026-12-21T09:00:00Z');
+  reset role;
   select count(*) into n from public.payment_fx_records where dispute_id = v_dispute;
+  perform pg_temp.as_role('service_role');
   if n <> 3 then raise exception 'L82: a dispute must keep every balance transaction, saw %', n; end if;
   perform pg_temp.expect(format($q$select public.payment_fx_record_service(%L, 'refund', %L, null, 'stripe', 'txn_l82_bad8', 'USD', 400, 'EUR', -360, 0, -360, null, now())$q$, pay_usd, v_refund_id), 'gateway_record_invalid');
   perform pg_temp.expect(format($q$select public.payment_fx_record_service(%L, 'refund', %L, null, 'stripe', 'txn_l82_bad9', 'USD', 500, 'EUR', -458, 0, -458, null, now())$q$, pay_eur, v_refund_id), 'gateway_record_invalid');

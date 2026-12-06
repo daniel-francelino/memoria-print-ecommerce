@@ -4,7 +4,8 @@
 --     Nothing is written; the owner saves drafts through market_price_set and activates through market_price_activate (gate).
 --   * market_price_drift_report: read-only. For each active price in a non-base currency: ok, warning (margin within
 --     p_warning_bps of the floor above it), blocked (below the minimum, with shortfall and a suggested new price) or unknown.
---   * Economics are evaluated non-strict (margin math only); sandbox/manual/stale quote checks stay in the activation gate.
+--   * Economics are evaluated non-strict (margin math only); sandbox/manual/stale quote checks stay in the activation gate,
+--     but both functions expose quote_environment, quote_source, quote_age_hours, quote_stale and fx_rate_age_hours so the UI can warn.
 --   * Integer math only. Guard: markets.view and costs.view.
 
 create function public.market_price_round_up(p_cents bigint, p_ending_cents int) returns bigint
@@ -30,7 +31,12 @@ returns table (
   shortfall_cents       bigint,
   status                text,
   differs               boolean,
-  fx_as_of              timestamptz
+  fx_as_of              timestamptz,
+  fx_rate_age_hours     int,
+  quote_environment     text,
+  quote_source          text,
+  quote_age_hours       int,
+  quote_stale           boolean
 )
 language plpgsql stable security definer set search_path = public as $$
 #variable_conflict use_column
@@ -40,6 +46,10 @@ declare
   v_cur text := upper(btrim(coalesce(p_currency, '')));
   v_rate bigint;
   v_as_of timestamptz;
+  v_fx_age int;
+  v_qat timestamptz;
+  v_max_active boolean;
+  v_max_days int;
   v_raw bigint;
   v_sug bigint;
   v_eco jsonb;
@@ -61,12 +71,14 @@ begin
     raise exception 'setting_invalid';
   end if;
 
+  select ms.quote_max_age_active, ms.quote_max_age_days into v_max_active, v_max_days from public.market_settings ms;
   v_rate := public.fx_latest_rate_micro(v_base, v_cur);
   select fr.as_of into v_as_of
     from public.fx_reference_rates fr
    where fr.base = v_base and fr.quote = v_cur
    order by fr.as_of desc, fr.id desc
    limit 1;
+  v_fx_age := case when v_as_of is null then null else floor(extract(epoch from now() - v_as_of) / 3600)::int end;
 
   for r in
     select p.variant_id as vid, v.sku as vsku, pr.name as pname, p.price_cents as eur_cents,
@@ -88,6 +100,7 @@ begin
     v_sug := null;
     v_status := null;
     v_eco := null;
+    v_qat := null;
     if v_rate is not null then
       v_raw := public.market_fx_convert_cents(r.eur_cents, v_rate, 0, true);
       v_sug := public.market_price_round_up(greatest(coalesce(v_raw, -1), 1), p_ending_cents);
@@ -99,6 +112,7 @@ begin
     if v_status is null then
       v_eco := public.market_unit_economics_calc(r.vid, p_market, v_sug::int, false, v_cur);
       v_status := v_eco->>'status';
+      select q.quoted_at into v_qat from public.pod_cost_quotes q where q.id = (v_eco->>'quote_id')::bigint;
     end if;
 
     variant_id := r.vid;
@@ -115,6 +129,11 @@ begin
     status := v_status;
     differs := v_sug is not null and v_sug is distinct from r.cur_cents::bigint;
     fx_as_of := v_as_of;
+    fx_rate_age_hours := v_fx_age;
+    quote_environment := v_eco->>'quote_environment';
+    quote_source := v_eco->>'quote_source';
+    quote_age_hours := case when v_qat is null then null else floor(extract(epoch from now() - v_qat) / 3600)::int end;
+    quote_stale := coalesce(v_max_active and v_qat is not null and v_qat < now() - make_interval(days => v_max_days), false);
     return next;
   end loop;
 end $$;
@@ -135,7 +154,12 @@ returns table (
   min_price_cents       bigint,
   shortfall_cents       bigint,
   suggested_price_cents bigint,
-  fx_as_of              timestamptz
+  fx_as_of              timestamptz,
+  fx_rate_age_hours     int,
+  quote_environment     text,
+  quote_source          text,
+  quote_age_hours       int,
+  quote_stale           boolean
 )
 language plpgsql stable security definer set search_path = public as $$
 #variable_conflict use_column
@@ -150,6 +174,10 @@ declare
   v_required bigint;
   v_min bigint;
   v_sug bigint;
+  v_qat timestamptz;
+  v_fx timestamptz;
+  v_max_active boolean;
+  v_max_days int;
   r record;
 begin
   if not (public.has_action('markets.view') and public.has_action('costs.view')) then
@@ -168,6 +196,7 @@ begin
   if not found then
     raise exception 'setting_invalid';
   end if;
+  select ms.quote_max_age_active, ms.quote_max_age_days into v_max_active, v_max_days from public.market_settings ms;
 
   for r in
     select p.id as pid, p.variant_id as vid, v.sku as vsku, pr.name as pname, p.price_cents as cents
@@ -183,6 +212,8 @@ begin
     v_required := (v_eco->>'margin_required_cents')::bigint;
     v_min := (v_eco->>'min_price_cents')::bigint;
     v_sug := null;
+    v_fx := (v_eco->>'fx_as_of')::timestamptz;
+    select q.quoted_at into v_qat from public.pod_cost_quotes q where q.id = (v_eco->>'quote_id')::bigint;
     if v_status = 'ok' then
       v_band := case
         when v_margin < v_required + (v_required * p_warning_bps + 9999) / 10000 then 'warning'
@@ -210,7 +241,12 @@ begin
     min_price_cents := v_min;
     shortfall_cents := (v_eco->>'shortfall_cents')::bigint;
     suggested_price_cents := v_sug;
-    fx_as_of := (v_eco->>'fx_as_of')::timestamptz;
+    fx_as_of := v_fx;
+    fx_rate_age_hours := case when v_fx is null then null else floor(extract(epoch from now() - v_fx) / 3600)::int end;
+    quote_environment := v_eco->>'quote_environment';
+    quote_source := v_eco->>'quote_source';
+    quote_age_hours := case when v_qat is null then null else floor(extract(epoch from now() - v_qat) / 3600)::int end;
+    quote_stale := coalesce(v_max_active and v_qat is not null and v_qat < now() - make_interval(days => v_max_days), false);
     return next;
   end loop;
 end $$;

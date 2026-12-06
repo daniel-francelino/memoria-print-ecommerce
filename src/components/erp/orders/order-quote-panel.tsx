@@ -118,7 +118,11 @@ export function OrderQuotePanel({ order }: { order: OrderDetail }) {
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="font-medium text-foreground">
-                  Versão {quote.version} · {formatMoney(quote.snapshot.totalCents)}
+                  Versão {quote.version} ·{" "}
+                  {formatMoney(
+                    quote.snapshot.totalCents,
+                    quote.snapshot.currency ?? order.currency,
+                  )}
                 </p>
                 <Badge variant="outline">{quoteStatusLabels[quote.status]}</Badge>
               </div>

@@ -36,11 +36,10 @@ const EMPTY = "Sem dados no período.";
 const MARGIN_TITLE = "Margem por destino";
 const MARGIN_NOTE =
   "Receita reconhecida na entrega, sem impostos, menos reembolsos, disputas perdidas e o custo de todas as tentativas de produção. O frete conta como receita: decisão do dono ainda pendente. O custo cobrado e a estimativa por cotação aparecem em colunas separadas. Reimpressões têm coluna própria e a receita conta uma vez, na primeira entrega. Sem margem quando as moedas diferem ou falta custo.";
-const CONVERSION_COUNTRY_NOTE =
-  " O país dos visitantes é o escolhido no site; o dos pedidos é o da entrega, e podem diferir.";
+const CONVERSION_COUNTRY_NOTE = " O país é o da entrega.";
 const CONVERSION_TITLE = "Conversão por destino";
 const CONVERSION_NOTE =
-  "Conversão = pagos sobre checkouts iniciados, ambos dos checkouts da loja criados no período (mesma população e mesma janela de dias UTC inteiros, hoje incluído). Pago é o checkout que está pago agora; os não pagos incluem checkouts aguardando pagamento. Visitantes e pedidos pagos são informativos: visitantes só contam com consentimento.";
+  "Conversão = pagos sobre checkouts iniciados, ambos dos checkouts da loja criados no período (mesma população e mesma janela de dias UTC inteiros, hoje incluído). Pago é o checkout que está pago agora; os não pagos incluem checkouts aguardando pagamento. Encomendas pagas são informativas.";
 const CONVERSION_FLAG = " (!) pagos acima dos iniciados: dados inconsistentes";
 const QUALITY_TITLE = "Qualidade e entrega por destino";
 const DIVERGENCE_TITLE = "Divergência de custo";
@@ -150,7 +149,6 @@ function ConversionTable({ rows }: { rows: OpsPanels["conversion"] }) {
         <TableHeader>
           <TableRow>
             <TableHead>País</TableHead>
-            <TableHead className="text-right">Visitantes (consentimento)</TableHead>
             <TableHead className="text-right">Checkouts iniciados</TableHead>
             <TableHead className="text-right">Checkouts pagos</TableHead>
             <TableHead className="text-right">Encomendas pagas</TableHead>
@@ -161,7 +159,6 @@ function ConversionTable({ rows }: { rows: OpsPanels["conversion"] }) {
           {rows.map((row) => (
             <TableRow key={row.country_code}>
               <TableCell>{row.country_code}</TableCell>
-              <TableCell className="text-right">{row.visitors}</TableCell>
               <TableCell className="text-right">{row.checkouts}</TableCell>
               <TableCell className="text-right">{row.paid_counted}</TableCell>
               <TableCell className="text-right">{row.paid_orders}</TableCell>

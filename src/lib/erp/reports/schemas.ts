@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { Offer } from "@/lib/erp/catalog/types";
 import { ProductRanking, Bucket, Group } from "@/lib/erp/reports/types";
+import { CURRENCY } from "@/lib/shared/format";
 import { pageField, pageSizeField } from "@/lib/shared/pagination";
 
 const id = z.string().uuid();
@@ -58,4 +59,5 @@ export const filterOptionsSchema = z.object({
   categories: z.array(z.object({ id: z.string(), name: z.string() })).default([]),
   collections: z.array(z.object({ id: z.string(), name: z.string() })).default([]),
   currencies: z.array(z.string()).default([]),
+  baseCurrency: z.string().length(3).default(CURRENCY),
 });

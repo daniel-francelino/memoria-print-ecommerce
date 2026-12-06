@@ -12,6 +12,7 @@ import {
   FileCode2,
   FileText,
   Folders,
+  Funnel,
   Earth,
   Globe,
   HandCoins,
@@ -136,6 +137,7 @@ export const navigation: NavSection[] = [
       { title: "Vendas", icon: Receipt, to: "/admin/sales", action: Action.Sales.View },
       { title: "Feiras", icon: Tent, to: "/admin/fairs", action: Action.Fairs.View },
       { title: "Clientes", icon: Contact, to: "/admin/customers", action: Action.Customers.View },
+      { title: "Análise da loja", icon: Funnel, to: "/admin/analytics", action: Action.Shop.View },
       {
         title: "Stock",
         icon: Warehouse,

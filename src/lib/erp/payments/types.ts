@@ -46,6 +46,7 @@ export type Receivable = {
   saleId: string | null;
   saleNumber: string | null;
   customerName: string | null;
+  currency: string;
   dueCents: number;
   receivedCents: number;
   toCollectCents: number;
@@ -85,6 +86,7 @@ export type PaymentMovement = {
   receivableId: string;
   kind: PaymentKind;
   method: PaymentMethod;
+  currency: string;
   amountCents: number;
   effectCents: number;
   effectiveDate: string;

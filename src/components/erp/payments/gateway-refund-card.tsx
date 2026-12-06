@@ -112,11 +112,11 @@ export function GatewayRefundCard({
           <li key={row.paymentId} className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-foreground">
               {paymentMethodLabels[row.method as PaymentMethod] ?? row.method} ·{" "}
-              {formatMoney(row.amountCents)}
+              {formatMoney(row.amountCents, row.currency)}
               <span className="block text-xs text-muted-foreground">
                 {row.blocked
                   ? refundBlockLabels[row.blocked]
-                  : `Ainda dá para devolver ${formatMoney(row.refundableCents)}`}
+                  : `Ainda dá para devolver ${formatMoney(row.refundableCents, row.currency)}`}
               </span>
             </span>
             {canRefund && row.refundableCents > 0 ? (
@@ -133,7 +133,8 @@ export function GatewayRefundCard({
           {refunds.map((item) => (
             <li key={item.id} className="flex flex-wrap items-center justify-between gap-2">
               <span>
-                {formatMoney(item.amountCents)} · {formatDateTime(item.createdAt)} · {item.reason}
+                {formatMoney(item.amountCents, item.currency)} · {formatDateTime(item.createdAt)} ·{" "}
+                {item.reason}
               </span>
               <Badge variant="outline">{refundStateLabels[item.state]}</Badge>
             </li>
@@ -145,7 +146,7 @@ export function GatewayRefundCard({
         onOpenChange={(next) => !next && setTarget(null)}
         icon={Undo2}
         title="Reembolsar pelo gateway"
-        description={`O valor volta ao cliente pelo mesmo meio do pagamento. Máximo: ${formatMoney(target?.refundableCents ?? 0)}.`}
+        description={`O valor volta ao cliente pelo mesmo meio do pagamento. Máximo: ${formatMoney(target?.refundableCents ?? 0, target?.currency)}.`}
         confirmLabel="Reembolsar"
         minLength={1}
         onSubmit={submit}

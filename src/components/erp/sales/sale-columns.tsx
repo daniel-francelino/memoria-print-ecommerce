@@ -58,6 +58,6 @@ export const saleColumns = (
   {
     id: "total",
     label: "Total",
-    cell: (sale) => formatMoney(sale.totalCents - sale.returnedCents),
+    cell: (sale) => formatMoney(sale.totalCents - sale.returnedCents, sale.currency),
   },
 ];

@@ -99,6 +99,7 @@ declare
   rcv uuid;
 begin
   if admin_id is null then raise exception 'needs an approved system admin profile'; end if;
+  update public.markets set state = 'open' where country_code = 'PT';
   insert into public.customer_accounts (email_norm) values (mail) returning id into acc;
   insert into public.customer_sessions (account_id, token_hash, method, idle_expires_at, expires_at)
   values (acc, pg_temp.h('l74-tok'), 'email_code', now() + interval '1 day', now() + interval '2 days');

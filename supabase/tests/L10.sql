@@ -474,13 +474,13 @@ begin
   end if;
   perform public.market_shipping_rate_set(pt, 'default', 'free', 'fixed', 0, true, 1);
   eco := pg_temp.eco(v3, pt, 2080);
-  if eco->>'status' <> 'ok' or (eco->>'min_price_cents')::int <> 2080 or (eco->>'shipping_charged_cents')::int <> 0
+  if eco->>'status' <> 'ok' or (eco->>'min_price_cents')::int <> 1905 or (eco->>'shipping_charged_cents')::int <> 0
      or (eco->>'total_cents')::int <> 2080 or (eco->>'cost_cents')::int <> 1500
      or (eco->>'shipping_rate_cents')::int <> 0 or eco->>'shipping_mode' <> 'flat_zone'
      or (eco->>'fee_cents')::int <> 60 then
     raise exception 'flat zone vector failed: %', eco;
   end if;
-  if pg_temp.eco(v3, pt, 2079)->>'status' <> 'below_minimum' then
+  if pg_temp.eco(v3, pt, 1904)->>'status' <> 'below_minimum' then
     raise exception 'flat zone must use the quoted shipping as cost';
   end if;
   perform pg_temp.expect(format($q$select public.market_upsert(%L, '{"shipping_mode": "quoted"}'::jsonb, null)$q$, pt),

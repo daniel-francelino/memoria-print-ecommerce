@@ -94,7 +94,7 @@ export function OrderLines({ order }: { order: OrderDetail }) {
     toast.success(
       result.priceBefore === result.priceAfter
         ? "O preço da linha já era o atual. Descrição e custo foram atualizados."
-        : `Linha atualizada: preço de ${formatMoney(result.priceBefore)} para ${formatMoney(result.priceAfter)}.`,
+        : `Linha atualizada: preço de ${formatMoney(result.priceBefore, order.currency)} para ${formatMoney(result.priceAfter, order.currency)}.`,
     );
     await router.invalidate();
     return true;
@@ -128,7 +128,7 @@ export function OrderLines({ order }: { order: OrderDetail }) {
                     </p>
                     <p className="text-xs text-muted-foreground">
                       {line.sku} · {line.supply === Supply.Stock ? "Em estoque" : "Por encomenda"} ·{" "}
-                      {formatMoney(lineTotalCents(line))}
+                      {formatMoney(lineTotalCents(line), order.currency)}
                     </p>
                   </div>
                 </div>

@@ -96,6 +96,7 @@ export type SaleDetail = {
   discountCents: number;
   shippingCents: number;
   totalCents: number;
+  currency: string;
   returnedCents: number;
   zeroReason: string | null;
   voidReason: string | null;

@@ -13,7 +13,7 @@ import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
 import { useAuth } from "@/lib/shared/auth/use-auth";
-import { formatDate, formatMoney } from "@/lib/shared/format";
+import { CURRENCY, formatDate, formatMoney } from "@/lib/shared/format";
 import { getReceivable } from "@/lib/erp/payments/payments.functions";
 import { getSale, listChannels } from "@/lib/erp/sales/sales.functions";
 import { SectionCard } from "@/components/shared/admin/section-card";
@@ -51,6 +51,8 @@ function SalePage() {
     ? (channels.channels.find((item) => item.key === sale.channel)?.name ?? sale.channel)
     : sale.channel;
   const account = receivable.ok ? receivable.receivable : null;
+  const money = (cents: number) => formatMoney(cents, sale.currency);
+  const costComparable = sale.currency === CURRENCY;
 
   return (
     <div className="mx-auto w-full max-w-4xl space-y-6">
@@ -82,23 +84,23 @@ function SalePage() {
           <ShoppingBag className="size-5 text-argila" aria-hidden="true" />
           Linhas
         </h2>
-        <SaleLines items={sale.items} />
+        <SaleLines items={sale.items} currency={sale.currency} />
 
         <dl className="space-y-1 text-sm">
-          <DetailRow label="Subtotal" value={formatMoney(sale.subtotalCents)} />
+          <DetailRow label="Subtotal" value={money(sale.subtotalCents)} />
           {sale.discountCents > 0 ? (
-            <DetailRow label="Desconto" value={`−${formatMoney(sale.discountCents)}`} />
+            <DetailRow label="Desconto" value={`−${money(sale.discountCents)}`} />
           ) : null}
           {sale.shippingCents > 0 ? (
-            <DetailRow label="Frete" value={formatMoney(sale.shippingCents)} />
+            <DetailRow label="Frete" value={money(sale.shippingCents)} />
           ) : null}
-          <DetailRow label="Total" value={formatMoney(sale.totalCents)} emphasis="strong" />
+          <DetailRow label="Total" value={money(sale.totalCents)} emphasis="strong" />
           {sale.returnedCents > 0 ? (
             <>
-              <DetailRow label="Devolvido" value={`−${formatMoney(sale.returnedCents)}`} />
+              <DetailRow label="Devolvido" value={`−${money(sale.returnedCents)}`} />
               <DetailRow
                 label="Total líquido"
-                value={formatMoney(sale.totalCents - sale.returnedCents)}
+                value={money(sale.totalCents - sale.returnedCents)}
                 emphasis="strong"
               />
             </>
@@ -130,11 +132,13 @@ function SalePage() {
           </h2>
           <p className="mt-2 text-foreground">
             Custo{" "}
-            {sale.margin.costCents === null ? "por apurar" : formatMoney(sale.margin.costCents)} ·
-            margem{" "}
-            {sale.margin.marginCents === null
-              ? "não comparável"
-              : formatMoney(sale.margin.marginCents)}
+            {sale.margin.costCents === null
+              ? costComparable
+                ? "por apurar"
+                : "não comparável"
+              : formatMoney(sale.margin.costCents, CURRENCY)}{" "}
+            · margem{" "}
+            {sale.margin.marginCents === null ? "não comparável" : money(sale.margin.marginCents)}
             {sale.margin.provisional ? (
               <Badge variant="secondary" className="ml-2">
                 Provisória
@@ -162,7 +166,7 @@ function SalePage() {
                   {formatDate(item.createdAt)} — {item.reason}
                   {item.restocked ? " (artigos repostos em estoque)" : ""}
                 </span>
-                <span className="text-muted-foreground">−{formatMoney(item.creditCents)}</span>
+                <span className="text-muted-foreground">−{money(item.creditCents)}</span>
               </li>
             ))}
           </ul>

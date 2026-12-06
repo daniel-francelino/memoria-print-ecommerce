@@ -5,18 +5,18 @@
 --   * Costs, operating expenses, supplier payments and fair results are base-currency only (no FX conversion, D10 pending):
 --     for another currency profit, result and supplier flow are not returned.
 --   * report_filter_options lists the currencies that have data, so the app can offer a choice.
---   * sale_margin exposes the sale currency and returns no margin for a sale outside the base currency.
+--   * sale_margin exposes the sale currency and returns no cost and no margin for a sale outside the base currency.
 -- Error codes: currency_invalid (plus the existing forbidden, range_invalid, range_too_large, bucket_invalid, group_invalid).
 
 create function public.report_currency(p_currency text) returns char(3)
 language plpgsql stable security definer set search_path = public as $$
 declare
-  c char(3) := coalesce(upper(nullif(btrim(p_currency), '')), public.money_base_currency());
+  c text := coalesce(upper(nullif(btrim(p_currency), '')), public.money_base_currency());
 begin
-  if not exists (select 1 from public.currencies where code = c) then
+  if char_length(c) <> 3 or not exists (select 1 from public.currencies where code = c) then
     raise exception 'currency_invalid';
   end if;
-  return c;
+  return c::char(3);
 end $$;
 
 drop function public.report_overview(date, date, text, text, uuid, uuid, uuid);
@@ -103,11 +103,11 @@ create function public.report_overview(
 language plpgsql stable security definer set search_path = public as $$
 #variable_conflict use_column
 declare
-  cur char(3) := public.report_currency(p_currency);
-  comparable boolean := cur = public.money_base_currency();
+  cur char(3);
+  comparable boolean;
   filtered boolean := p_offer is not null or p_category is not null or p_collection is not null or p_product is not null;
   scoped boolean := filtered or p_channel is not null;
-  profit boolean := public.has_action('reports.view_profit') and public.has_action('costs.view') and cur = public.money_base_currency();
+  profit boolean;
   a record;
   ret_count int := null;
   opex bigint := 0;
@@ -121,6 +121,9 @@ declare
   open_orders jsonb := null;
 begin
   perform public.report_check_range(p_from, p_to);
+  cur := public.report_currency(p_currency);
+  comparable := cur = public.money_base_currency();
+  profit := public.has_action('reports.view_profit') and public.has_action('costs.view') and comparable;
 
   select count(*)::int as sales, coalesce(sum(revenue_cents), 0)::bigint as net, coalesce(sum(units), 0)::bigint as units,
          coalesce(sum(returned_credit_cents), 0)::bigint as returned, sum(cost_cents)::bigint as cost,
@@ -218,11 +221,13 @@ create function public.report_series(
 language plpgsql stable security definer set search_path = public as $$
 #variable_conflict use_column
 declare
-  cur char(3) := public.report_currency(p_currency);
+  cur char(3);
   filtered boolean := p_offer is not null or p_category is not null or p_collection is not null or p_product is not null;
-  profit boolean := public.has_action('reports.view_profit') and public.has_action('costs.view') and cur = public.money_base_currency();
+  profit boolean;
 begin
   perform public.report_check_range(p_from, p_to);
+  cur := public.report_currency(p_currency);
+  profit := public.has_action('reports.view_profit') and public.has_action('costs.view') and cur = public.money_base_currency();
   if p_bucket not in ('day', 'week', 'month') then
     raise exception 'bucket_invalid';
   end if;
@@ -256,12 +261,14 @@ create function public.report_top_items(
 language plpgsql stable security definer set search_path = public as $$
 #variable_conflict use_column
 declare
-  cur char(3) := public.report_currency(p_currency);
-  profit boolean := public.has_action('reports.view_profit') and public.has_action('costs.view') and cur = public.money_base_currency();
+  cur char(3);
+  profit boolean;
   lim int := least(greatest(coalesce(p_limit, 10), 1), 200);
   off int := greatest(coalesce(p_offset, 0), 0);
 begin
   perform public.report_check_range(p_from, p_to);
+  cur := public.report_currency(p_currency);
+  profit := public.has_action('reports.view_profit') and public.has_action('costs.view') and cur = public.money_base_currency();
   if p_group not in ('product', 'variant', 'category', 'collection') then
     raise exception 'group_invalid';
   end if;
@@ -302,11 +309,13 @@ create function public.report_channels(
 language plpgsql stable security definer set search_path = public as $$
 #variable_conflict use_column
 declare
-  cur char(3) := public.report_currency(p_currency);
+  cur char(3);
   filtered boolean := p_offer is not null or p_category is not null or p_collection is not null or p_product is not null;
-  profit boolean := public.has_action('reports.view_profit') and public.has_action('costs.view') and cur = public.money_base_currency();
+  profit boolean;
 begin
   perform public.report_check_range(p_from, p_to);
+  cur := public.report_currency(p_currency);
+  profit := public.has_action('reports.view_profit') and public.has_action('costs.view') and cur = public.money_base_currency();
   return query
   select per.channel, coalesce(sc.name, per.channel), count(*)::int, sum(per.revenue_cents)::bigint,
          sum(per.units)::bigint, case when profit then sum(per.cost_cents)::bigint end,
@@ -378,13 +387,15 @@ returns table (
 language plpgsql stable security definer set search_path = public as $$
 #variable_conflict use_column
 declare
-  cur char(3) := public.report_currency(p_currency);
-  see_suppliers boolean := public.has_action('expenses.view') and cur = public.money_base_currency();
+  cur char(3);
+  see_suppliers boolean;
 begin
   perform public.report_check_range(p_from, p_to);
   if not public.has_action('payments.view') then
     raise exception 'forbidden';
   end if;
+  cur := public.report_currency(p_currency);
+  see_suppliers := public.has_action('expenses.view') and cur = public.money_base_currency();
   if p_bucket not in ('day', 'week', 'month') then
     raise exception 'bucket_invalid';
   end if;
@@ -432,13 +443,14 @@ begin
           or exists (select 1 from public.sales s where s.currency = c.code)
           or exists (select 1 from public.payments p where p.currency = c.code)
           or exists (select 1 from public.receivables r where r.currency = c.code)
+          or exists (select 1 from public.orders o where o.currency = c.code)
     ), '[]'::jsonb)
   );
 end $$;
 
 create or replace view public.sale_margin as
   select s.id as sale_id, s.number, s.sale_date, s.channel, t.net_cents,
-         sum(sc.cost_cents)::bigint as cost_cents,
+         case when s.currency = public.money_base_currency() then sum(sc.cost_cents)::bigint end as cost_cents,
          case when s.currency = public.money_base_currency()
               then (t.net_cents - coalesce(sum(sc.cost_cents), 0))::bigint end as margin_cents,
          (bool_or(sc.cost_cents is null) or bool_or(sc.quality <> 'actual')) as provisional,

@@ -25,7 +25,7 @@ import {
 } from "@/lib/erp/costs/costs.functions";
 import { costEntrySchema, entryAmountSchema } from "@/lib/erp/costs/schemas";
 import { costComponentLabels, type CostComponent, type OrderLineCost } from "@/lib/erp/costs/types";
-import { formatMoney, parseEurosToCents } from "@/lib/shared/format";
+import { CURRENCY, formatMoney, parseEurosToCents } from "@/lib/shared/format";
 import { SectionCard } from "@/components/shared/admin/section-card";
 import { FormDialog } from "@/components/shared/admin/form-dialog";
 
@@ -113,15 +113,17 @@ function OrderCostsPage() {
                   </p>
                   <p className="text-sm text-muted-foreground">
                     {line.quantity} un. · estimado{" "}
-                    {line.estimatedCents === null ? "por apurar" : formatMoney(line.estimatedCents)}{" "}
-                    · apurado {formatMoney(line.actualCents)}
+                    {line.estimatedCents === null
+                      ? "por apurar"
+                      : formatMoney(line.estimatedCents, CURRENCY)}{" "}
+                    · apurado {formatMoney(line.actualCents, CURRENCY)}
                   </p>
                 </div>
               </div>
               <div className="flex items-center gap-2 text-sm">
                 <CostQualityBadge quality={line.quality} />
                 <span className="text-foreground">
-                  {line.effectiveCents === null ? "—" : formatMoney(line.effectiveCents)}
+                  {line.effectiveCents === null ? "—" : formatMoney(line.effectiveCents, CURRENCY)}
                 </span>
               </div>
             </div>
@@ -139,7 +141,7 @@ function OrderCostsPage() {
                     <span className="flex items-center gap-2 text-muted-foreground">
                       {entry.amountCents === null
                         ? "Custo por apurar"
-                        : formatMoney(entry.amountCents)}
+                        : formatMoney(entry.amountCents, CURRENCY)}
                       {entry.amountCents === null && manage ? (
                         <Button
                           type="button"

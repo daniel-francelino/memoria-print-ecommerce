@@ -31,7 +31,7 @@ const RIGHT = PAGE_WIDTH - MARGIN;
 
 const NBSP = new RegExp(`[${String.fromCharCode(160, 8239)}]`, "g");
 const plain = (text: string) => text.replace(NBSP, " ");
-const money = (cents: number) => plain(formatMoney(cents));
+const moneyIn = (currency: string) => (cents: number) => plain(formatMoney(cents, currency));
 
 const loadLogo = async () => {
   try {
@@ -65,6 +65,7 @@ export const buildOrderPdf = async (
     loadLogo(),
   ]);
 
+  const money = moneyIn(order.currency);
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   const title = `${documentKindLabels[options.kind]} ${order.number}`;
   doc.setProperties({ title, author: "Memoria Print", subject: title });

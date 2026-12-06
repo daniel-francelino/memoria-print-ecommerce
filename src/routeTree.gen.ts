@@ -71,6 +71,7 @@ import { Route as AdminAppcmsSiteRequestsRouteImport } from './routes/admin/_app
 import { Route as AdminAppcmsSiteSeoRouteImport } from './routes/admin/_app/(cms)/site/seo'
 import { Route as AdminAppcmsSiteSettingsRouteImport } from './routes/admin/_app/(cms)/site/settings'
 import { Route as AdminAppcmsSiteSitemapRouteImport } from './routes/admin/_app/(cms)/site/sitemap'
+import { Route as AdminApperpAnalyticsIndexRouteImport } from './routes/admin/_app/(erp)/analytics/index'
 import { Route as AdminApperpCategoriesIndexRouteImport } from './routes/admin/_app/(erp)/categories/index'
 import { Route as AdminApperpCategoriesCategoryIdRouteImport } from './routes/admin/_app/(erp)/categories/$categoryId'
 import { Route as AdminApperpCategoriesNewRouteImport } from './routes/admin/_app/(erp)/categories/new'
@@ -479,6 +480,12 @@ const AdminAppcmsSiteSitemapRoute = AdminAppcmsSiteSitemapRouteImport.update({
   path: '/site/sitemap',
   getParentRoute: () => AdminAppRoute,
 } as any)
+const AdminApperpAnalyticsIndexRoute =
+  AdminApperpAnalyticsIndexRouteImport.update({
+    id: '/(erp)/analytics/',
+    path: '/analytics/',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
 const AdminApperpCategoriesIndexRoute =
   AdminApperpCategoriesIndexRouteImport.update({
     id: '/(erp)/categories/',
@@ -1003,6 +1010,7 @@ export interface FileRoutesByFullPath {
   '/account/': typeof siteStoreAccountAuthIndexRoute
   '/account/sign-in/': typeof siteStoreAccountSignInIndexRoute
   '/admin/site/': typeof AdminAppcmsSiteIndexRoute
+  '/admin/analytics/': typeof AdminApperpAnalyticsIndexRoute
   '/admin/categories/': typeof AdminApperpCategoriesIndexRoute
   '/admin/collections/': typeof AdminApperpCollectionsIndexRoute
   '/admin/costs/': typeof AdminApperpCostsIndexRoute
@@ -1139,6 +1147,7 @@ export interface FileRoutesByTo {
   '/account': typeof siteStoreAccountAuthIndexRoute
   '/account/sign-in': typeof siteStoreAccountSignInIndexRoute
   '/admin/site': typeof AdminAppcmsSiteIndexRoute
+  '/admin/analytics': typeof AdminApperpAnalyticsIndexRoute
   '/admin/categories': typeof AdminApperpCategoriesIndexRoute
   '/admin/collections': typeof AdminApperpCollectionsIndexRoute
   '/admin/costs': typeof AdminApperpCostsIndexRoute
@@ -1279,6 +1288,7 @@ export interface FileRoutesById {
   '/(site)/_store/account/_auth/': typeof siteStoreAccountAuthIndexRoute
   '/(site)/_store/account/sign-in/': typeof siteStoreAccountSignInIndexRoute
   '/admin/_app/(cms)/site/': typeof AdminAppcmsSiteIndexRoute
+  '/admin/_app/(erp)/analytics/': typeof AdminApperpAnalyticsIndexRoute
   '/admin/_app/(erp)/categories/': typeof AdminApperpCategoriesIndexRoute
   '/admin/_app/(erp)/collections/': typeof AdminApperpCollectionsIndexRoute
   '/admin/_app/(erp)/costs/': typeof AdminApperpCostsIndexRoute
@@ -1419,6 +1429,7 @@ export interface FileRouteTypes {
     | '/account/'
     | '/account/sign-in/'
     | '/admin/site/'
+    | '/admin/analytics/'
     | '/admin/categories/'
     | '/admin/collections/'
     | '/admin/costs/'
@@ -1555,6 +1566,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/account/sign-in'
     | '/admin/site'
+    | '/admin/analytics'
     | '/admin/categories'
     | '/admin/collections'
     | '/admin/costs'
@@ -1694,6 +1706,7 @@ export interface FileRouteTypes {
     | '/(site)/_store/account/_auth/'
     | '/(site)/_store/account/sign-in/'
     | '/admin/_app/(cms)/site/'
+    | '/admin/_app/(erp)/analytics/'
     | '/admin/_app/(erp)/categories/'
     | '/admin/_app/(erp)/collections/'
     | '/admin/_app/(erp)/costs/'
@@ -2194,6 +2207,13 @@ declare module '@tanstack/react-router' {
       path: '/site/sitemap'
       fullPath: '/admin/site/sitemap'
       preLoaderRoute: typeof AdminAppcmsSiteSitemapRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(erp)/analytics/': {
+      id: '/admin/_app/(erp)/analytics/'
+      path: '/analytics'
+      fullPath: '/admin/analytics/'
+      preLoaderRoute: typeof AdminApperpAnalyticsIndexRouteImport
       parentRoute: typeof AdminAppRoute
     }
     '/admin/_app/(erp)/categories/': {
@@ -2869,6 +2889,7 @@ interface AdminAppRouteChildren {
   AdminAppsharedMediaOrdersRoute: typeof AdminAppsharedMediaOrdersRoute
   AdminAppsharedMediaSharesRoute: typeof AdminAppsharedMediaSharesRoute
   AdminAppcmsSiteIndexRoute: typeof AdminAppcmsSiteIndexRoute
+  AdminApperpAnalyticsIndexRoute: typeof AdminApperpAnalyticsIndexRoute
   AdminApperpCategoriesIndexRoute: typeof AdminApperpCategoriesIndexRoute
   AdminApperpCollectionsIndexRoute: typeof AdminApperpCollectionsIndexRoute
   AdminApperpCostsIndexRoute: typeof AdminApperpCostsIndexRoute
@@ -2959,6 +2980,7 @@ const AdminAppRouteChildren: AdminAppRouteChildren = {
   AdminAppsharedMediaOrdersRoute: AdminAppsharedMediaOrdersRoute,
   AdminAppsharedMediaSharesRoute: AdminAppsharedMediaSharesRoute,
   AdminAppcmsSiteIndexRoute: AdminAppcmsSiteIndexRoute,
+  AdminApperpAnalyticsIndexRoute: AdminApperpAnalyticsIndexRoute,
   AdminApperpCategoriesIndexRoute: AdminApperpCategoriesIndexRoute,
   AdminApperpCollectionsIndexRoute: AdminApperpCollectionsIndexRoute,
   AdminApperpCostsIndexRoute: AdminApperpCostsIndexRoute,

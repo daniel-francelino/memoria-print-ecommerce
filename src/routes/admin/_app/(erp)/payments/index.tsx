@@ -188,6 +188,7 @@ function Accounts({
           onOpenChange={(open) => !open && setPaying(null)}
           receivableId={paying.id}
           toCollectCents={paying.toCollectCents}
+          currency={paying.currency}
           title={`${paying.customerName ?? "Sem cliente"} · ${paying.orderNumber ?? paying.saleNumber ?? ""}`}
           onDone={() => queryClient.invalidateQueries({ queryKey: [QueryKey.Receivables] })}
         />
@@ -198,6 +199,7 @@ function Accounts({
           onOpenChange={(open) => !open && setRefunding(null)}
           receivableId={refunding.id}
           toRefundCents={refunding.toRefundCents}
+          currency={refunding.currency}
           onDone={() => queryClient.invalidateQueries({ queryKey: [QueryKey.Receivables] })}
         />
       ) : null}

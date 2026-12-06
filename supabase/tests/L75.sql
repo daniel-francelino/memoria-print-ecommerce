@@ -83,7 +83,7 @@ declare
   att uuid;
 begin
   insert into public.order_attachments (order_id, title, storage_key, checksum, mime, size_bytes)
-  values (p_order, 'Art', 'l75/a.png', 'l75a', 'image/png', 100) returning id into att;
+  values (p_order, 'Art', 'l75/att-' || gen_random_uuid()::text, 'l75a', 'image/png', 100) returning id into att;
   insert into public.print_files
     (link_id, variant_id, order_attachment_id, storage_key, source_checksum, spec, spec_hash, mime, size_bytes, width_px, height_px, status)
   values (p_link, p_var, att, 'l75/a.png', repeat('a', 64), '{}', repeat('b', 64), 'image/png', 100, 3000, 2000, 'ready');

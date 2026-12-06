@@ -50,14 +50,18 @@ import {
   SAVE_PARTIAL,
   SAVE_PERMISSION,
   SAVE_SUCCESS,
+  WARNING_ACTIVATION_NOTE,
+  WARNING_RATE_OLD,
   SELECT_ALL_LABEL,
   SELECT_ROW_LABEL,
   decideRow,
   formatCentsInput,
+  isRateOld,
   parseAmountToCents,
   parseEnding,
   statusLabel,
   statusTone,
+  trustWarnings,
 } from "@/lib/erp/markets/price-suggestions-view";
 import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
@@ -103,7 +107,9 @@ function SuggestionTable({
   );
   const saveableCount = decisions.filter(({ decision }) => decision.saveable).length;
   const allSelected = saveableCount > 0 && selected.length === saveableCount;
-  const fxAsOf = rows.find((row) => row.fxAsOf)?.fxAsOf ?? null;
+  const fxRow = rows.find((row) => row.fxAsOf);
+  const fxAsOf = fxRow?.fxAsOf ?? null;
+  const rateOld = isRateOld(fxRow?.fxRateAgeHours ?? null);
 
   function toggleAll(next: boolean) {
     setChosen(Object.fromEntries(decisions.map(({ row }) => [row.variantId, next])));
@@ -147,7 +153,8 @@ function SuggestionTable({
     <div className="space-y-3">
       {fxAsOf ? (
         <p className="text-xs text-muted-foreground">
-          {RATE_AS_OF} {formatDateTime(fxAsOf)}
+          {RATE_AS_OF} {formatDateTime(fxAsOf)}{" "}
+          {rateOld ? <ToneBadge tone="warning">{WARNING_RATE_OLD}</ToneBadge> : null}
         </p>
       ) : null}
       <div className="overflow-x-auto">
@@ -236,6 +243,15 @@ function SuggestionTable({
                         ? statusLabel("below_minimum")
                         : statusLabel(row.status)}
                     </ToneBadge>
+                    {trustWarnings(row).length > 0 ? (
+                      <div className="mt-1 flex flex-wrap gap-1" title={WARNING_ACTIVATION_NOTE}>
+                        {trustWarnings(row).map((warning) => (
+                          <ToneBadge key={warning} tone="warning">
+                            {warning}
+                          </ToneBadge>
+                        ))}
+                      </div>
+                    ) : null}
                   </TableCell>
                 </TableRow>
               );

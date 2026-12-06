@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { focusIds, FocusKind } from "@/lib/erp/dashboard/focus";
+import { CURRENCY } from "@/lib/shared/format";
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import {
   notFound,
@@ -509,6 +510,7 @@ export const listSaleMargins = createServerFn({ method: "GET" })
         saleDate: row["sale_date"] as string,
         channel: row["channel"] as string,
         netCents: num(row["net_cents"]),
+        currency: (row["currency"] as string | null) ?? CURRENCY,
         costCents: numOrNull(row["cost_cents"]),
         marginCents: numOrNull(row["margin_cents"]),
         provisional: Boolean(row["provisional"]),

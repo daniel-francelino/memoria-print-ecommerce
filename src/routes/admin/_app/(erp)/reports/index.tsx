@@ -3,6 +3,9 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { PageHeader } from "@/components/shared/admin/page-header";
 import { ReportFilterBar, type FilterState } from "@/components/erp/reports/filter-bar";
 import { ReportCurrencyProvider } from "@/components/erp/reports/report-currency";
+import { useQuery } from "@tanstack/react-query";
+import { getReportOptions } from "@/lib/erp/reports/reports.functions";
+import { QueryKey } from "@/lib/shared/query-keys";
 import { CURRENCY } from "@/lib/shared/format";
 import { OverviewTab } from "@/components/erp/reports/overview-tab";
 import { CashTab, ChannelsTab, FairsTab, ProductsTab } from "@/components/erp/reports/tables-tab";
@@ -109,6 +112,13 @@ function ReportsPage() {
       }),
     });
 
+  const options = useQuery({
+    queryKey: [QueryKey.ReportOptions],
+    queryFn: () => getReportOptions(),
+    staleTime: 300_000,
+  });
+  const baseCurrency = options.data?.ok ? options.data.options.baseCurrency : CURRENCY;
+
   const invalid = search.to < search.from;
 
   return (
@@ -157,7 +167,7 @@ function ReportsPage() {
       ) : search.area === "fairs" ? (
         <FairsTab filters={reportFilters} />
       ) : (
-        <ReportCurrencyProvider value={search.currency ?? CURRENCY}>
+        <ReportCurrencyProvider value={search.currency ?? baseCurrency}>
           {search.area === "overview" ? (
             <OverviewTab filters={reportFilters} />
           ) : search.area === "products" ? (

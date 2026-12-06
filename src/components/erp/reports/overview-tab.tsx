@@ -19,7 +19,8 @@ import { useState } from "react";
 import { InfoTip } from "@/components/shared/admin/info-tip";
 import { formatDate, formatDateTime } from "@/lib/shared/format";
 import { useReportMoney } from "./report-currency";
-import { getOverview, getSeries } from "@/lib/erp/reports/reports.functions";
+import { getOverview, getReportOptions, getSeries } from "@/lib/erp/reports/reports.functions";
+import { otherCurrenciesNotice } from "@/lib/erp/reports/currency-notice";
 import { bucketLabel } from "@/lib/erp/reports/dates";
 import {
   bucketFor,
@@ -52,6 +53,11 @@ export function OverviewTab({ filters }: { filters: ReportFilters }) {
     queryKey: [QueryKey.ReportOverview, filters],
     queryFn: () => getOverview({ data: filters }),
     placeholderData: keepPreviousData,
+  });
+  const options = useQuery({
+    queryKey: [QueryKey.ReportOptions],
+    queryFn: () => getReportOptions(),
+    staleTime: 300_000,
   });
   const before = useQuery({
     queryKey: [QueryKey.ReportOverview, { ...filters, ...previous }],
@@ -113,7 +119,11 @@ export function OverviewTab({ filters }: { filters: ReportFilters }) {
         </Notice>
       ) : null}
 
-      {!o.costComparable ? <Notice>{NOT_COMPARABLE_NOTICE(o.currency)}</Notice> : null}
+      {!o.costComparable ? (
+        <Notice>{NOT_COMPARABLE_NOTICE(o.currency)}</Notice>
+      ) : options.data?.ok && options.data.options.currencies.length > 1 ? (
+        <Notice>{otherCurrenciesNotice(options.data.options.baseCurrency)}</Notice>
+      ) : null}
 
       <section aria-labelledby="rep-sales" className="space-y-3">
         <h2 id="rep-sales" className="flex items-center gap-2 heading-card text-foreground">
