@@ -679,3 +679,184 @@ Order: WP1 first, but a small contract commit (`render-constants.ts` buckets and
 - Non-blocking: RPC hang or throw on render and on add-to-bag: response unchanged.
 - UI: labels (Pessoa provável, Robô, IA a pedido, "origem da rede do robô", "interesse", "< 5"), absence of "conversão" near country, notices, empty and error states.
 - Release gates (not code): C7 preview check of `cf-ipcountry` on the public domain (`XX`, `T1`, spoofed header), jurist on Q3 plus 19.5, Ops cache check, preview `waitUntil` check; then the switch.
+
+## 21. Design: visitor city with country drill-down (architect, 2026-12-06)
+
+Status: owner decided "store country and city; report by country with drill-down into its cities". PO defaults accepted. This supersedes D7 and 19.8 ("not in MVP") for storage; the flag stays OFF by default. Builds on applied-or-pending `20270205000100/0200` (never edited). Nothing here is implemented. Highest SQL test today is `L91`; highest migration `20270205000200`.
+
+### 21.1 Source of the city [E] / [confirmar]
+
+| Option | Evidence | Verdict |
+|---|---|---|
+| `request.cf.city` | [E] Nitro `cloudflare-module` `augmentReq` mutates the original Cloudflare `Request` (keeps `.cf`, adds `waitUntil`) in `node_modules/nitro/dist/presets/cloudflare/runtime/_module-handler.mjs`; dev plugin sets `request.cf = proxy.cf` (`plugin.dev.mjs:18`). Needs no dashboard change | Preferred |
+| `cf-ipcity` header | Exists only if the Managed Transform "Add visitor location headers" is on. That transform also adds region, postal code, latitude, longitude, timezone headers to every request. Dashboard setting, not visible to agents | Not used (removed in 21.12): a client can send it when the transform is off |
+| Neither | Local dev without Cloudflare | City is `~unknown` |
+
+[confirmar] (preview deploy, same check family as C7): (a) the `request` seen by Start middleware is the same object that carries `.cf` (h3/srvx may wrap it); if not, the header is the only path and the transform must be enabled; (b) `cf.city` is present on the plan in use, and how often it is empty (mobile, VPN); (c) encoding: `cf.city` is UTF-8, the header variant may be ASCII-transliterated, so the two sources can give different spellings for one city (do not mix them in one release; pick one); (d) no client-sent `cf-ipcity` is trusted: a client header is overwritten by Cloudflare only when the transform is on [H]. Prefer `request.cf`, which a client cannot send.
+
+Repo facts [E]: no city read exists; `analytics-zone.test.ts` (C1) bans `request.cf` and `cf-ipcity` anywhere in analytics files, so that test is updated in WP-B (21.7) to allow them in exactly one new file.
+
+### 21.2 Data model (jsonb, chosen; comparison in 21.11)
+
+New kill switch and table, two new migrations (forward-only, no edit of applied ones):
+
+| Migration | Content |
+|---|---|
+| `20270205000300_shop_city_dimension.sql` | (1) `alter table shop_settings add column analytics_city_enabled boolean not null default false`. (2) `shop_render_city_daily` (below). (3) `shop_city_count` (21.3). (4) `create or replace shop_analytics_purge(int)`: copy the body from `20270205000100`, add the city table as a fifth batch step, same signature and grants. (5) revoke/grant for the new function |
+| `20270205000400_shop_city_report.sql` | `shop_city_report` (21.4) and its grants |
+
+`shop_render_city_daily` (RLS on, no policy, all grants revoked, written only by the definer function). One row per `(day, country, actor, rule_version)`:
+
+| Column | Rule |
+|---|---|
+| `day date` | UTC |
+| `country_code char(2)` | `^[A-Z]{2}$` and not `XX`, `ZZ` (`T1` fails the pattern). Country buckets never get a city row |
+| `actor text` | same check as the render tables. Keeps bot cities apart from people (a bot city is a datacenter) |
+| `rule_version smallint` | same meaning as in the render tables |
+| `cities jsonb not null default '{}'` | object `{ "<city>": <count> }`. Keys: NFC, 1..60 chars, no control chars, digits or `/ \ < > @ ? : #`, or the sentinels `~unknown` (missing, empty or invalid) and `~other` (cap overflow). `~` cannot come out of normalisation. Values: positive integers. CHECK: `jsonb_typeof(cities) = 'object'` (key and count rules are enforced in the function and tested; a CHECK cannot call the key-count function) |
+
+Primary key `(day, country_code, actor, rule_version)`; index on `day`. No ip, user-agent, region, postcode, latitude, longitude, timezone, ASN, product, collection, source, UTM, language or kind column (extend P3 to list these). City never shares a row with an item (D2). No separate `total` column: the sum of values is the total (one source, no drift).
+
+Rows per day are bounded by `countries x 5 actors`; keys per row by the cap.
+
+### 21.3 Functions (writes)
+
+`shop_city_count(p_country text, p_city text, p_actor text, p_rule_version smallint) returns void`. Definer, `service_role` only (revoke from public, anon, authenticated). No `has_action`: it is a service-side counter like `shop_render_count`. Behaviour, in order:
+
+1. Return without writing unless `analytics_render_enabled` AND `analytics_city_enabled` are both true (city is a no-op when the render switch is off; country counting is unaffected by the city switch).
+2. Raise `analytics_invalid` for actor outside the list or rule_version < 1 (same as `shop_render_count`).
+3. Country not `^[A-Z]{2}$` or in (`XX`, `ZZ`): return (no row, no bucket). `T1` also returns.
+4. Normalise city in SQL (never trust TS): `normalize(btrim(regexp_replace(coalesce(p_city,''), '\s+', ' ', 'g')), NFC)`; if length is not 1..60 or it matches the forbidden set, use `~unknown`. Case is kept as received (the source is consistent); no lower-casing so accents and display survive.
+5. Cap and increment in ONE statement, no job and no rollup table:
+   ```
+   insert into shop_render_city_daily as d (day, country_code, actor, rule_version, cities)
+   values (v_day, v_country, p_actor, p_rule_version, jsonb_build_object(v_city, 1))
+   on conflict (day, country_code, actor, rule_version) do update set cities =
+     case
+       when d.cities ? v_city or v_city like '~%' or (select count(*) from jsonb_object_keys(d.cities) k where k not like '~%') < 25
+         then d.cities || jsonb_build_object(v_city, coalesce((d.cities ->> v_city)::bigint, 0) + 1)
+       else d.cities || jsonb_build_object('~other', coalesce((d.cities ->> '~other')::bigint, 0) + 1)
+     end;
+   ```
+   (`v_city` is first replaced by `~other` on the insert path when needed; the first insert of a row has one key, so it never exceeds the cap.) The row lock taken by `ON CONFLICT DO UPDATE` makes read, cap check and write one atomic step.
+6. `cap = 25` non-sentinel keys per `(day, country, actor)`. Constant in the function body, mirrored by TS `CITY_CAP_PER_COUNTRY_DAY` and checked by a SQL test.
+
+Trade-off, stated: this is first-N-seen per day, not true top-N. Big cities appear early every day, so the bias is small, and it costs one update. A true top-N needs a nightly compaction job (read, rank, rewrite): not worth it at pilot volume; revisit only if `~other` exceeds, say, 20 % of human city renders. The cap is exact (no overshoot) because the check and write share the row lock. Hot-row contention: see 21.11.
+
+Service RPC (WP-A contract commit): `ServiceRpc.ShopCityCount: "shop_city_count"` in `src/lib/shared/supabase/service.server.ts` (alphabetical, after `ShopBagCountryCount`) and the name `"shop_city_count"` in the sorted expected list of `src/lib/shared/supabase/service.server.test.ts` ("lists exactly the expected names"). The automatic revoke/grant check in `check:consistency` then covers it.
+
+Why a second RPC and not a 12th argument on `shop_render_count`: adding an argument creates an overload that makes named-argument calls ambiguous (PostgREST), so the old function would have to be dropped and recreated, touching the working country path. A separate function keeps country counting untouched and lets the city switch fail independently. Cost: one extra subrequest per human or bot render, in the same background task. If load matters later, fold it in with drop and recreate.
+
+### 21.4 Report function
+
+`shop_city_report(p_from date, p_to date, p_country text) returns jsonb`: authenticated, `has_action('shop.view')` else `forbidden`, stable definer; `perform shop_analytics_window(...)`; `p_country` must match `^[A-Z]{2}$` and not be `XX`/`ZZ`, else `analytics_invalid`; revoke from public, anon, service_role. Returns:
+
+`{ enabled: bool, cities_since: date|null, rule_versions: [int], rows: [{city, actor, total}] }`
+
+`rows` is, for that country, `select key, actor, sum(value::bigint)` over `shop_render_city_daily d, jsonb_each_text(d.cities)` in the window, grouped by `(key as city, actor)`, including the two sentinels. `enabled` mirrors the city switch so the UI can say "contagem de cidade desligada". `cities_since` = min day in the table. Superseded by 21.12: the report masks in SQL (the shape of `rows` is `{city, column, total|null}`); ranking and display stay in TS.
+
+### 21.5 Masking, totals and subtraction (TS, pure, `city-derive.ts`)
+
+Per country drill-down, two columns: people (`likely_human`) and robots and AI (every other actor, AI on request included). Unlike the country tab, AI on request is not a separate column here. Masking runs in SQL since 21.12; the TS rules below stay as a defensive second layer:
+
+- A cell below 5 is shown "< 5" (`SMALL_CELL_LIMIT`).
+- Complementary suppression: all cities (and sentinels) whose displayed count is below 5 in a column are folded into one row "Outras cidades". If that folded row sums to 1..4, also fold the smallest remaining city into it until the row is 0 or at least 5; then it is shown exactly. This prevents `total - sum(shown)` from revealing a hidden cell under 5.
+- A row total is shown only when none of its cells is masked; otherwise the total shows "< 5" if it is below 5, else "-".
+- The drill-down header uses the city table's own total ("desde `cities_since`"), never the country table total, and states that the two tables can differ (city switch on later, bucketed rows). Since the two sources are shown side by side, the same folding rule is applied to the drill-down so a reader subtracting country total minus shown cities gets at least 5 or zero.
+- `~unknown` is shown as "Cidade desconhecida" only if it passes the same rules, else folded. `~other` is always folded into "Outras cidades".
+- A city is ranked only with at least 5 people renders (owner may raise to the 20-render rule X4 later). No interest or conversion by city. No add-to-bag by city (not in scope).
+- Bots: caption "origem da rede do robô"; city of a bot is its datacenter.
+
+### 21.6 UI (pt-BR, `shop.view`, in the "Países" tab)
+
+- In the country table, each row of a real country (not `XX`, `T1`, `ZZ`) with an unmasked people count gets a button "Ver cidades" (aria-expanded). It sets a selected-country state in `countries-tab.tsx`.
+- New component `city-drilldown.tsx` renders under the table: `SectionCard` titled "Cidades de <país>", note, table (Cidade, Pessoa provável, Robô e IA, Total), empty state "Sem dados de cidade" / "Contagem de cidade desligada" (from `enabled`), error state via the existing `ReportBody`.
+- Notices (constants in `analytics-texts.ts`): city is an IP-based estimate and often wrong on mobile and VPN; counts are renders, not people; "estimativa por cidade"; counts since `cities_since`; "< 5" and "Outras cidades" rules; UTC days.
+- Query: server fn `getCityReport({ days, country })`, key from `QueryKey` plus country; `enabled` only when a country is selected. Country label via existing `countryLabelOf`.
+
+### 21.7 TypeScript changes per file
+
+| File | Change | Owner |
+|---|---|---|
+| `src/lib/shared/analytics/render-constants.ts` | add `RenderCityBucket = { Unknown: "~unknown", Other: "~other" } as const`, `CITY_MAX_LENGTH = 60`, `CITY_CAP_PER_COUNTRY_DAY = 25`, `RENDER_CITY_HEADER = "cf-ipcity"` | A |
+| `src/lib/shared/supabase/service.server.ts`, `.test.ts` | `ShopCityCount` (21.3) | A |
+| `scripts/check-consistency.mjs` | add `["shop_render_city_daily","actor","RenderActor"]`; check that the sentinel values appear in the new SQL (note-level, like the buckets) | A |
+| `src/lib/shared/supabase/database.types.ts` | regenerate with `db:types` after local apply | A |
+| `src/lib/shared/analytics/analytics-migration.test.ts` | P3 column list for the new table; forbidden-name regex extended with `region\|postal\|lat\|lon\|timezone\|asn` | A |
+| `src/lib/shared/analytics/render-city.ts` (new) | pure `classifyCity(raw: unknown): string` (trim, collapse spaces, NFC, cap 60, allowlist letters incl. accents, space, hyphen, apostrophe, period; else `~unknown`) and `cityOfRequest(request): unknown` reading only `request.cf?.city` (type-guarded, no `any`) then the `cf-ipcity` header. The only file allowed to name `cf` or `cf-ipcity` | B |
+| `src/lib/shared/analytics/render-classify.ts` | `classifyRender` input gets optional `city`; `RenderEvent` gets `city`; country path and egress list of `renderRpcArgs` unchanged | B |
+| `src/lib/site/shop/render-count.server.ts` | read city via `cityOfRequest`; in the same `runInBackground`, after the render call, call `ShopCityCount` with `{p_country, p_city, p_actor, p_rule_version}` only when country is an assigned ISO code (not a bucket); `cityRpcArgs(event)` exported and unit-tested; failures swallowed by `countSafely` | B |
+| `src/lib/site/shop/analytics-zone.test.ts` | C1 keeps banning `cf-connecting-ip`, `x-forwarded-for`, region, postal, lat/long, timezone everywhere; `request.cf` and `cf-ipcity` allowed only in `render-city.ts`; add C8 (21.8) | B |
+| `src/lib/erp/analytics/traffic-types.ts` | zod `cityReportSchema` (sentinels allowed in `city`), `cityPeriodInput` (days, country `^[A-Z]{2}$`) | C |
+| `src/lib/erp/analytics/city.functions.ts` (new) | `getCityReport`, same pattern as `bag-country.functions.ts` (`requireActionServer(Action.Shop.View)`, zod parse, constant error message) | C |
+| `src/lib/erp/analytics/city-derive.ts` (new) + test | folding, complementary suppression, labels, ranking (21.5) | C |
+| `src/lib/erp/analytics/analytics-texts.ts` | all new pt-BR strings | C |
+| `src/components/erp/analytics/city-drilldown.tsx` (new), `countries-tab.tsx` | drill-down (21.6) | C |
+| `src/lib/shared/query-keys.ts` | one new key | C |
+
+Switch runbook (no UI in this scope): `update shop_settings set analytics_city_enabled = true`; off the same way. Turning `analytics_render_enabled` off stops city too.
+
+### 21.8 Test plan
+
+SQL (`L92.sql` count and privacy, `L93.sql` report and permissions, `L94.sql` purge and concurrency):
+- Both switches: city off or render off gives zero city rows while country rows still count; both on writes.
+- Country `XX`, `ZZ`, `T1`, `zz`, null: no city row. Valid ISO: row written.
+- Normalisation: padded, double spaces, accents kept, decomposed accents become NFC (one key), 61 chars, empty, digits, `a/b`, `<script>`, URL-like value give `~unknown`.
+- Cap: 25 distinct cities fill, the 26th and later land in `~other`, existing cities keep incrementing past the cap; per actor and per country independent; sentinels never count toward the cap.
+- Concurrency: 100 parallel calls on one key total 100; 30 parallel distinct new cities never exceed 25 keys (exact cap).
+- Shape: every key passes the key rule and every value is a positive integer after random-input calls; `cities` stays an object.
+- No column outside the 21.2 list; no row combines city with an item; one row per (day, country, actor, rule).
+- Report: `forbidden` without `shop.view`; `anon`/`authenticated` cannot call the count; `service_role` cannot call the report; bucket or malformed country gives `analytics_invalid`; window rules as `shop_analytics_window`; `enabled` flag reflects the switch.
+- Purge: city rows older than 13 months removed, newer kept, batch limit shared by five tables; `analytics_purge_invalid` unchanged.
+- `check:consistency` and `service.server.test.ts` allowlist.
+
+TS: `classifyCity` fixtures (the SQL cases plus non-string, object, very long, emoji, RTL, `São Paulo`, `Saint-Denis`, `L'Aquila`); `cityOfRequest` prefers `cf.city`, falls back to header, never reads other `cf` fields (spy on a proxy); `cityRpcArgs` keys equal exactly the four names; no city RPC for bucket countries; non-blocking (city RPC hangs 10 s or throws: response unchanged, country call still made first); static tests C1 (updated), C8: only `render-city.ts` names `cf`/`cf-ipcity`, no region, postal, lat/long, timezone, `cf-connecting-ip` anywhere, P7 and P8 still pass.
+`city-derive`: masking at 4/5, folding and complementary suppression (one masked cell, several, all masked, none), totals hidden when a cell is masked, `~unknown`/`~other` handling, "Outras cidades" is 0 or at least 5 in every generated case (property test), empty and disabled states.
+UI: "Ver cidades" absent for buckets and masked countries, aria state, pt-BR strings and notices present, no "conversão" and no add-to-bag by city, empty/error states.
+Release gates (not code): C8 preview check (21.1 a to d), jurist (21.9), then the city switch. Not run today: nothing was executed for this design.
+
+### 21.9 Legal points for the jurist (flag stays off until answered)
+
+- City is a finer geolocation of an IP address than country. Whether aggregated, daily, cookieless city counts need consent or another basis in PT/EU (GDPR, ePrivacy) and BR (LGPD). Adds to Q3 and 19.5.
+- Re-identification in a small store: a city with one or two visits per day. Mitigations: mask below 5, complementary suppression, cap, 13 months, no product or time of day, no raw export.
+- Whether country plus city requires a privacy-notice update and a record of processing entry; Cloudflare's role in deriving the city.
+- Whether bot city rows (datacenters) are out of scope.
+- If the jurist says no: leave `analytics_city_enabled` false; the table can stay empty or be dropped in a later migration.
+
+### 21.10 Implementation plan
+
+Step 0 (sequential, small, WP-A, merge first): contract commit with `render-constants.ts` additions, `ServiceRpc.ShopCityCount` and its allowlist test entry. Then three developers in parallel; each owns its files exclusively.
+
+| WP | Owns | Acceptance |
+|---|---|---|
+| A Data | `supabase/migrations/20270205000300_shop_city_dimension.sql`, `20270205000400_shop_city_report.sql`; `supabase/tests/L92.sql`, `L93.sql`, `L94.sql`; `scripts/check-consistency.mjs`; `analytics-migration.test.ts`; `database.types.ts` via `db:types` | Applies on a clean DB after `20270205000200` and on a copy with the country migrations; no applied migration edited; switch default false; SQL cases in 21.8 pass; `check:consistency`, typecheck, lint pass |
+| B Recording | `render-city.ts` (+ test), `render-classify.ts` (+ `render-classify.test.ts`, `render-edge.test.ts`), `render-count.server.ts` (+ test), `analytics-zone.test.ts` | Fixtures and static tests pass; country call and its args unchanged; city call only for ISO countries; non-blocking proven; typecheck and lint pass |
+| C ERP | `traffic-types.ts`, `city.functions.ts`, `city-derive.ts` (+ test), `analytics-texts.ts`, `city-drilldown.tsx`, `countries-tab.tsx`, `query-keys.ts` | Masking property holds; drill-down per 21.6; pt-BR; denied without `shop.view`; typecheck and lint pass |
+
+Dependencies: B and C need the Step 0 constants; C needs regenerated `database.types.ts` from A only for typecheck of the rpc name (C can use the typed-cast pattern of `bag-country.functions.ts` until A lands). No shared files between A, B and C. After all three: run `npm run typecheck`, `lint`, `check:consistency`, `format:check`, unit tests and the SQL tests in an isolated DB; then `code-reviewer` plus `security-analyst` and `data-integrity-auditor` (critical zone: customer data). Update `RENDER_RULE_VERSION` only if rows exist at release (city rows follow the same rule as 20.1). Update this doc status line and mark D7 and 19.8 as superseded once implemented.
+
+### 21.11 Evaluation: jsonb row per (day, country, actor) versus row per city (owner request)
+
+Both were weighed for the same behaviour (cap 25, "< 5", 13 months). Verdict: jsonb is viable at current traffic and is chosen (21.2).
+
+| Criterion | jsonb per (day, country, actor) | Row per (day, country, actor, city) |
+|---|---|---|
+| Write contention | Every render of one country and actor on one day updates the same row, so writes to it serialise on its row lock (for PT people, all city renders of the day). Each lock is held for one short statement, roughly 1 ms; a sustained rate near several hundred writes per second to one row would queue. The pilot is far below that. Existing render tables spread load over kind, source and UTM; this concentrates it | Contention only per city row; big cities (Lisboa) still hot, others free |
+| Rewrite cost of growing jsonb | Each update rewrites the whole value (Postgres MVCC writes a new row version anyway for a counter). Bounded by the cap: 25 keys of up to 60 chars plus counts is bounded: the worst case (25 keys of 60 two-byte characters plus a maximal `~other`) measures 3640 bytes with `pg_column_size`, real city names are far shorter, and TOAST compression only matters near the worst case, so cost is about that of a normal row update; no index on the jsonb column keeps updates HOT-eligible. Without a cap it would grow without limit, so the cap is a requirement, not an option | Constant small row |
+| Cap on distinct keys | Exact and trivial: count the keys of the row you already hold under lock, in the same statement. No overshoot | Needs a second count query on first sight of a city, and can overshoot under concurrency |
+| "< 5" and subtraction protection | Identical: masking, folding and complementary suppression are pure TS on the report output (21.5); SQL returns raw counts either way | Identical |
+| 13-month purge | Same `day`-based delete, far fewer rows (countries x actors per day instead of x cities) | Same delete, more rows |
+| Drill-down query | `jsonb_each_text` lateral join, sum and group; one short query, as in 21.4. Slightly less obvious than a plain group by, and no index help on a single city (not needed: the filter is by country and day) | Plain `group by city` |
+| Consistency with country tables | Same key style and RLS, but the first counter table with a free-form value column. Column-level checks and `information_schema` privacy tests (P3) see only the column name, so key content is guarded by the function and its SQL tests, not by schema. `check:consistency` cannot compare keys with a constant | Fully column-checkable, same shape as `shop_render_daily` |
+
+Real flaws found: none that block. Costs accepted: (1) hot-row serialisation per (day, country, actor); (2) key and value validity live only in the function and tests; (3) no per-city index or plain column queries. Revisit triggers: p95 of `shop_city_count` above 50 ms, or lock waits on this table in the Supabase logs; the fallback is the row-per-city design (a new migration; history converts with `jsonb_each`) or adding a small shard column to the key. Any later feature that must join a city to anything else also points back to rows (not planned: D2).
+
+### 21.12 Hardening after review (`20270205000500_shop_city_hardening.sql`, reviews `city-dimension-*`)
+
+- Source: only `request.cf.city`; the `cf-ipcity` header and `RENDER_CITY_HEADER` are gone (a client can send the header when the Managed Transform is off). No city gives `~unknown`. 21.1 (c) and (d) no longer apply.
+- Constraints on `cities`: values are positive integers, only `~unknown` and `~other` start with `~`, at most 25 non-sentinel keys (jsonpath CHECKs). The 21.2 remark that a CHECK cannot enforce this is obsolete.
+- Key rule in `shop_city_count`: allowlist (letters, marks, space, apostrophe, period, hyphen; first character a letter or mark), equal to `classifyCity`; the mark ranges are listed in the SQL because `[[:alpha:]]` does not match marks under `en_US.UTF-8`. Length counts code points in SQL, TS and zod. [confirmar] the production collation gives the same `[[:alpha:]]` result (SQL test L92 on the production image).
+- Report masking in SQL: window of at least 7 days (`analytics_invalid` below). Counts are per `(city, column)`, `column` is `person` or `bots`. A cell below 5 is never returned: small cells and `~other` fold into the `~other` row of their column; a remainder of 1 to 4 is topped up with the smallest visible city of the column; a remainder that still cannot reach 5 is dropped. A withheld cell next to a visible cell of the other column has `total: null` (shown "—"); a city with no visible cell is not named. Overlapping windows (7, 30, 90, 365 days) can still be differenced; tell the jurist (21.9).
+- The extra `shop_city_count` call per render stays: no settings read exists in the render path, and the flag is read inside the SQL function. A read in the path would cost the same round trip.
+- The redundant `day` index is dropped (the primary key starts with `day`).
+- Concurrency: `supabase/tests/pgbench/city-concurrency.sh` (local stack only) runs 100 parallel calls on one key and 30 parallel new cities and checks the totals and the cap.

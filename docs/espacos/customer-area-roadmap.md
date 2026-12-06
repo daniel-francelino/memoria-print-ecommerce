@@ -1,8 +1,8 @@
 # Customer area: delivery roadmap
 
-Status: plan, 2026-12-03. Backlog and CAP/F ids: `customer-area-product.md`. Auth design: `customer-account-architecture.md`. Patterns: `customer-account-ui-plan.md`. Nothing here is implemented. Labels: **[code]** verified in files; **[owner]** owner decision; **[confirmar]** unverified.
+Status: plan, 2026-12-03. P0-P6 (newsletter) , P5a, P9 and P10 (support tickets) built in code, uncommitted, migrations not applied, no browser run (see section 5). Backlog and CAP/F ids: `customer-area-product.md`. Auth design: `customer-account-architecture.md`. Patterns: `customer-account-ui-plan.md`. Section 1 is the state before P0 (historical). Labels: **[code]** verified in files; **[owner]** owner decision; **[confirmar]** unverified.
 
-## 1. Current state (verified in code)
+## 1. State before P0 (verified in code, historical)
 
 | Item | State | Evidence |
 |---|---|---|
@@ -171,3 +171,43 @@ Only after P4 and a dedicated review. Scope: select a saved address at checkout,
 | Texts | Every string in `shop-texts.ts` pt/en/es; pt-PT register; no "compre", "promoção" |
 | Unchanged | Guest checkout, `/track`, `/o/$token`; no phase edits them except P0 adding a CTA beside (not inside) their logic |
 | Tests | No SQL tests exist; money-adjacent phases (P2, P8) need `test-designer` plans before done |
+
+## 5. Build status (2026-12-03)
+
+All code is uncommitted. No migration was applied; run `db:types` and `check:consistency` with the DB up after applying. No browser run yet. Reviews: `docs/auditorias/customer-area-p0-p1-security.md`, `customer-area-p2-reorder-review.md`, `customer-area-p4-addresses-review.md`, `customer-area-p3-export-review.md`, `customer-area-p5-custom-orders-review.md`, `customer-area-p9-checkout-prefill-review.md`. Last run: vitest `src/lib/site/shop` + `src/lib/shared/email` 28 files, 390 tests passed; tsc only the old `disputes.test.ts:56` error.
+
+| Phase | Code | Review | Still needed |
+|---|---|---|---|
+| P0 | Built: support link (mailto, `hello@memoriaprint.pt` constant), data-request block, claim CTA (hidden when signed in), `/track` sign-in link, code-flow note | No blockers | Owner 8 (who answers, deadline) and confirm the mailbox; request logging deferred (needs migration); privacy-text line; WhatsApp not wired; browser check of `/track` |
+| P1 | Built: favorites, wishlist to bag, migration `20270202001000` | No blockers (N1-N7 non-blocking) | Apply migration and SQL checks (isolation, race at 49, erase); list cost (up to 50 `shop_product` calls) |
+| P2 | Built: reorder, migration `20270202001100`, shared cart session fix for B1 | B1 found and fixed; re-review clear | Apply migration; browser checklist (no cookie with 3 lines, other-market cart, cap, closed market, double click) |
+| P3 | Built: JSON export, step-up in SQL, owner e-mail notice, migration `20270202001400`; includes favorites and addresses | No blockers; M1, L1-L3 fixed | Apply migration; end-to-end test of `customer_data_export`; confirm the host does not log response bodies; order export is summary only (check portability copy) |
+| P4 | Built: saved addresses (max 5), migration `20270202001200`; no checkout prefill | No blockers | Apply migration; concurrency and erase tests; country rule is stricter than checkout (A-Z, 2 letters) |
+| P5a | Built: list of ERP custom orders by verified e-mail (customer active, not draft, no site checkout), no portal token shown, migration `20270202001500`; `awaitingApproval` mirrors portal statuses | No blockers; F1, F2 fixed | Owner accepts the staff e-mail typo exposure (number, status, dates, flags only); apply migration; copy review pt-PT; P5b in-account approval needs D9 |
+| P6 | Built: newsletter (home CMS block, double opt-in, confirm/unsubscribe pages, admin list and CSV at `/admin/site/newsletter`) and the account checkbox (sign-up and settings); migration `20270202001600`; review fixes F1-F7 applied | Review: no blockers for collection; fixes applied | Apply migration before code (shop.purge calls newsletter_purge); `IP_HASH_SECRET` in prod; lawyer review of consent text; add the home block in the CMS of published sites; assign `newsletter.view/export` to roles |
+| P7 | Not started (can be built off by default) | | Accountant decision (owner 6) |
+| P8 | Not started | | Gelato send live, gateway refund tested, `test-designer` plan |
+| P9 | Built: client-side prefill select on `/checkout`, server path unchanged, no server/SQL file touched | No blockers; select resets on manual edit | Browser checklist in `customer-area-p9-checkout-prefill-review.md`; layout shift when the select appears (not fixed) |
+
+## 6. Owner decisions recorded (2026-12-03)
+
+| Decision | Answer |
+|---|---|
+| Support mailbox (owner 8) | `hello@memoriaprint.pt` (constant in `src/lib/shared/contact.ts`) stays as the mailbox and fallback. Corrected 2026-12-03: the owner WANTS the in-system ticket system (customer opens a ticket, team answers in the admin); the earlier "e-mail only" note was a misreading. Answer deadline for data requests: to set with the lawyer |
+| WhatsApp support (owner 12) | Not wired; e-mail only for now |
+| P5a staff e-mail typo exposure | Accepted (number, status, dates, flags only; never link, password, items, prices, address) |
+| Next build | Newsletter (unblocks P6) |
+| Support tickets | Wanted. Phase P10 (design by software-architect first, then build); see section 7 when written |
+
+## 7. P10 Support tickets
+
+Design written 2026-12-03 in `support-tickets.md` (not built). Customer opens a ticket from the account, team answers in `/admin/site/support`; new permissions `support.view/reply/close`; slices S1 to S6, waves of up to 3 developers; owner decisions T1 to T13 in that doc.
+
+## 8. Build status update (2026-12-03, later)
+
+| Item | State |
+|---|---|
+| P10 Support tickets | Built end to end: DB (`20270202001700`, `20270202001800`), customer server and UI (`/account/support`, `/new`, `/$number`), admin (`/admin/site/support`), e-mails, attachments (3 images), erase trigger. Reviews: SQL/server and UI, no blockers; fixes applied. Decisions: account-only, 3 images, badge only, closed tickets kept without time limit (RGPD risk open) |
+| Validation run in the main session | vitest `src`: 95 files, 1419 tests passed; eslint `src` clean; prettier clean; check:consistency consistent (CHECK lists not compared, DB down); tsc: only the old `disputes.test.ts:56` error |
+| Never run | Any migration against a DB (12 files from `20270202001000` to `20270202001800` plus `001400`, `001500`, `001600`), `db:types`, any browser pass, any e-mail send |
+| Open owner items | Support mailbox confirmed; retention of closed tickets (RGPD) and consent texts need the lawyer; staff assign select needs a SQL function; no sweeper for orphaned support files; P7, P8, P5b still blocked as in section 5 |

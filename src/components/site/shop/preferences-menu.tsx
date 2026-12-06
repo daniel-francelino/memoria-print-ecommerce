@@ -1,8 +1,9 @@
 import { useId } from "react";
 import { ChevronDown } from "lucide-react";
+import { CountryFlag } from "@/components/shared/admin/country-flag";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/shared/ui/popover";
 import { RadioGroup, RadioGroupItem } from "@/components/shared/ui/radio-group";
-import { shopControlClass, siteFocusRingClass } from "@/components/site/shop/shop-styles";
+import { siteFocusRingClass } from "@/components/site/shop/shop-styles";
 import { useCurrencyChange } from "@/components/site/shop/use-currency-change";
 import { useSelectedCurrency } from "@/components/site/shop/use-selected-currency";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
@@ -13,8 +14,7 @@ import {
   type Language,
 } from "@/lib/shared/language";
 import { cn } from "@/lib/shared/utils";
-
-const SEPARATOR = " · ";
+import { currencyFlag, SHOP_LANGUAGE_FLAGS } from "@/lib/site/shop/preference-flags";
 
 export function PreferencesMenu({
   onLanguageChange,
@@ -27,20 +27,28 @@ export function PreferencesMenu({
   const changeCurrency = useCurrencyChange();
   const languageLabelId = useId();
   const currencyLabelId = useId();
-  const triggerText = [language.toUpperCase(), currency?.code].filter(Boolean).join(SEPARATOR);
+  const triggerText = [language.toUpperCase(), currency?.code].filter(Boolean).join(" · ");
+  const triggerCurrencyFlag = currency ? currencyFlag(currency.code) : null;
 
   return (
     <Popover>
       <PopoverTrigger
         className={cn(
-          shopControlClass,
           siteFocusRingClass,
-          "inline-flex w-auto items-center gap-1 text-sm font-medium",
+          "flex min-h-11 items-center gap-2 rounded-full border border-borda px-3 py-1.5 text-sm font-medium text-tinta-suave transition-colors hover:border-terracota hover:text-terracota",
         )}
         aria-label={`${texts.trigger}: ${triggerText}`}
       >
-        {triggerText}
-        <ChevronDown aria-hidden className="size-4" />
+        <CountryFlag code={SHOP_LANGUAGE_FLAGS[language]} />
+        {language.toUpperCase()}
+        {currency ? (
+          <>
+            <span aria-hidden>·</span>
+            {triggerCurrencyFlag ? <CountryFlag code={triggerCurrencyFlag} /> : null}
+            {currency.code}
+          </>
+        ) : null}
+        <ChevronDown aria-hidden className="size-3.5" />
       </PopoverTrigger>
       <PopoverContent align="end" className="w-72 space-y-5 bg-areia-clara text-tinta">
         <section className="space-y-2">
@@ -57,6 +65,7 @@ export function PreferencesMenu({
             {SUPPORTED_LANGUAGES.map((code) => (
               <label key={code} className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
                 <RadioGroupItem value={code} />
+                <CountryFlag code={SHOP_LANGUAGE_FLAGS[code]} />
                 {LANGUAGE_LABELS[code]}
               </label>
             ))}
@@ -77,6 +86,9 @@ export function PreferencesMenu({
                 className="flex min-h-11 cursor-pointer items-center gap-3 text-sm"
               >
                 <RadioGroupItem value={item.code} />
+                {currencyFlag(item.code) ? (
+                  <CountryFlag code={currencyFlag(item.code) ?? ""} />
+                ) : null}
                 {item.code} - {item.name}
               </label>
             ))}

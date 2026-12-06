@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo } from "react";
+import { createContext, useContext, useMemo, type ReactNode } from "react";
 import type { CommonTranslation } from "@/lib/shared/content/section-texts";
 import { fillMessage } from "@/lib/shared/content/link";
 import type { Link, ResolvedLink, ResolvedLinks } from "@/lib/shared/content/link";
@@ -9,6 +9,7 @@ export type Render = {
   site: RenderSite;
   language: Language;
   setLanguage: (language: Language) => void;
+  preferences?: ReactNode;
   resolve: (link: Link | null | undefined) => ResolvedLink | null;
   pictureOf: (image: { versionId: string } | null | undefined) => string | null;
 };

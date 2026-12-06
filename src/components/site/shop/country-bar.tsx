@@ -29,7 +29,7 @@ export function CountryBar() {
   const [failed, setFailed] = useState(false);
   const [pending, setPending] = useState(false);
   const list = markets.data ?? [];
-  if (!market) return null;
+  if (!market || list.length <= 1) return null;
 
   const hasItems = (cart.data?.items.length ?? 0) > 0;
 
@@ -67,26 +67,20 @@ export function CountryBar() {
   return (
     <div className="border-b border-borda/70">
       <div className="mx-auto flex max-w-6xl items-center gap-2 px-6 py-1 text-sm text-tinta-suave">
-        {list.length > 1 ? (
-          <label className="flex items-center gap-2">
-            {texts.buyingIn}
-            <select
-              className={cn(shopControlClass, "w-auto font-medium")}
-              value={market.countryCode}
-              onChange={(event) => pick(event.target.value)}
-            >
-              {list.map((item) => (
-                <option key={item.id} value={item.countryCode}>
-                  {item.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : (
-          <p className="inline-flex min-h-11 items-center gap-1">
-            {texts.buyingIn} <span className="font-medium text-tinta">{market.name}</span>
-          </p>
-        )}
+        <label className="flex items-center gap-2">
+          {texts.buyingIn}
+          <select
+            className={cn(shopControlClass, "w-auto font-medium")}
+            value={market.countryCode}
+            onChange={(event) => pick(event.target.value)}
+          >
+            {list.map((item) => (
+              <option key={item.id} value={item.countryCode}>
+                {item.name}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
       <AlertDialog
         open={target !== null}

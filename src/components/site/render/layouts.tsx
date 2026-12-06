@@ -73,7 +73,7 @@ const linkProps = (entry: { newTab: boolean }) =>
   entry.newTab ? { target: "_blank", rel: "noopener noreferrer" } : {};
 
 function HeaderStandard({ content }: { content: BlockContent }) {
-  const { site, language, setLanguage, resolve } = useRender();
+  const { site, language, setLanguage, resolve, preferences } = useRender();
   const [open, setOpen] = useState(false);
   const menu = useMenu(content["menuId"]);
   const cta = resolve(content["ctaLink"] as never);
@@ -89,10 +89,10 @@ function HeaderStandard({ content }: { content: BlockContent }) {
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-6 py-3 sm:py-4">
         <Logo />
-        <div className="flex items-center gap-3 sm:gap-6">
+        <div className="flex items-center gap-2 sm:gap-3">
           <nav
             aria-label="Menu principal"
-            className="hidden items-center gap-8 text-sm font-medium text-tinta-suave md:flex"
+            className="mr-3 hidden items-center gap-8 text-sm font-medium text-tinta-suave md:mr-5 md:flex"
           >
             {menu.map((item) =>
               item.children.length > 0 ? (
@@ -139,13 +139,15 @@ function HeaderStandard({ content }: { content: BlockContent }) {
           </nav>
           <ShopAccountLink />
           <ShopBagLink />
-          {content["languageSwitcher"] !== false ? (
-            <LanguageSwitcher
-              language={language}
-              onChange={setLanguage}
-              languages={site.languages.active}
-            />
-          ) : null}
+          {content["languageSwitcher"] !== false
+            ? (preferences ?? (
+                <LanguageSwitcher
+                  language={language}
+                  onChange={setLanguage}
+                  languages={site.languages.active}
+                />
+              ))
+            : null}
           {cta && ctaLabel ? (
             <MotionLink
               href={cta.href}
@@ -256,11 +258,11 @@ function Contacts({ content }: { content: BlockContent }) {
   const { whatsapp, email } = site.contacts;
   const instagram = site.social.instagram;
   const row = cn(
-    "flex items-center gap-2 text-sm font-medium text-tinta-suave transition-colors hover:text-terracota",
+    "flex min-h-9 items-center gap-2 text-sm font-medium text-tinta-suave transition-colors hover:text-terracota",
     siteFocusRingClass,
   );
   return (
-    <div className="flex flex-col items-center gap-2 md:items-end">
+    <div className="flex flex-col items-center md:items-end">
       {content["showInstagram"] !== false && instagram ? (
         <a href={instagram} target="_blank" rel="noopener noreferrer" className={row}>
           <Instagram className="size-4" aria-hidden />
@@ -329,13 +331,16 @@ function FooterColumn({ title, menuId }: { title: string; menuId: unknown }) {
   return (
     <nav aria-label={title || "Links"} className="text-center md:text-left">
       {title ? <p className="font-display text-lg font-semibold text-tinta">{title}</p> : null}
-      <ul className="mt-3 space-y-2 text-sm font-medium text-tinta-suave">
+      <ul className="mt-3 text-sm font-medium text-tinta-suave">
         {menu.map((item) => (
           <li key={item.id}>
             <a
               href={item.href}
               {...linkProps(item)}
-              className={cn("transition-colors hover:text-terracota", siteFocusRingClass)}
+              className={cn(
+                "inline-flex min-h-9 items-center transition-colors hover:text-terracota",
+                siteFocusRingClass,
+              )}
             >
               {item.label}
             </a>

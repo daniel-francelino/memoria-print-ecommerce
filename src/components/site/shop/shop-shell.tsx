@@ -17,8 +17,7 @@ const HOME_PATH = "/";
 const LOGO_WIDTH = 740;
 const LOGO_HEIGHT = 410;
 
-const frame =
-  "flex min-h-screen flex-col bg-areia text-tinta [&_footer_a]:inline-flex [&_footer_a]:min-h-11 [&_footer_a]:items-center";
+const frame = "flex min-h-screen flex-col bg-areia text-tinta";
 const body = "mx-auto w-full max-w-6xl flex-1 px-6 py-12";
 
 const minimalHeaderOf = (layouts: Record<string, RenderLayout>): RenderLayout | null =>
@@ -89,16 +88,14 @@ export function ShopShell({
 
   return (
     <ShopLanguageContext.Provider value={chrome.language}>
-      <RenderProvider site={site} language={chrome.language} onLanguageChange={onLanguageChange}>
+      <RenderProvider
+        site={site}
+        language={chrome.language}
+        onLanguageChange={onLanguageChange}
+        preferences={<PreferencesMenu onLanguageChange={onLanguageChange} />}
+      >
         <div className={frame} onClick={onClick}>
           {header ? <LayoutView layout={header} /> : null}
-          {minimalHeader ? null : (
-            <div className="border-b border-borda/70">
-              <div className="mx-auto flex max-w-6xl justify-end px-6 py-1">
-                <PreferencesMenu onLanguageChange={onLanguageChange} />
-              </div>
-            </div>
-          )}
           {minimalHeader ? null : <CountryBar />}
           {minimalHeader || hideCollectionsNav ? null : <ShopCollectionsNav />}
           <main className={body}>{children}</main>
