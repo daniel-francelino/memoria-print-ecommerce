@@ -1,4 +1,5 @@
 import type { Offer, ValueOf } from "@/lib/shared/enums";
+import type { RichTranslatable } from "./richtext";
 import { LANGUAGE_LABELS, SUPPORTED_LANGUAGES, type Language } from "@/lib/shared/language";
 
 export const LayoutRegion = {
@@ -249,6 +250,7 @@ export type PublishedSite = {
       title: Translatable;
       text: Translatable;
       alt: Translatable;
+      description?: RichTranslatable;
       image: PublishedImage | null;
       price: { fromCents: number } | null;
     }[];
@@ -324,6 +326,7 @@ export type ShowcaseProduct = Omit<ShowcaseProductRow, "title" | "sortOrder" | "
   titleRaw: Translatable;
   textRaw: Translatable;
   altRaw: Translatable;
+  descriptionRaw: JsonValue | null;
   erpAlt: string | null;
   imageCustom: boolean;
   publishedPriceCents: number | null;

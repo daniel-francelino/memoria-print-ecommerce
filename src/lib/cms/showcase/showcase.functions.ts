@@ -17,6 +17,7 @@ import type {
   ShowcaseProductRow,
 } from "@/lib/shared/content/types";
 import { Action } from "@/lib/shared/auth/actions";
+import { serializeDescription } from "@/lib/shared/content/product-description";
 
 type VersionRow = {
   id: string;
@@ -306,6 +307,7 @@ export const saveProductListing = createServerFn({ method: "POST" })
       p_title: data.title,
       p_text: data.text,
       p_alt: data.alt,
+      p_description: serializeDescription(data.description),
       p_image: data.imageVersionId,
       p_show_price: data.showPrice,
       p_version: data.version,

@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { AddToCartButton, type AddOutcome } from "@/components/site/shop/add-to-cart-button";
 import { FavoriteButton } from "@/components/site/shop/favorite-button";
+import { ProductDescription } from "@/components/site/shop/product-description";
 import { ProductGallery } from "@/components/site/shop/product-gallery";
 import { QuantityStepper } from "@/components/site/shop/quantity-stepper";
 import { shopStickyTopClass } from "@/components/site/shop/shop-styles";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { VariantPicker } from "@/components/site/shop/variant-picker";
+import type { JsonValue } from "@/lib/shared/content/types";
 import { formatMoney } from "@/lib/shared/format";
 import { cn } from "@/lib/shared/utils";
 import type { ProductVariant, ShopImage } from "@/lib/site/shop/catalog-types";
@@ -21,7 +23,7 @@ export function ProductDetail({
 }: {
   productId: string;
   name: string;
-  description: string | null;
+  description: JsonValue | null | undefined;
   images: ShopImage[];
   variants: ProductVariant[];
   currency: string;
@@ -46,7 +48,7 @@ export function ProductDetail({
         <p className="font-display text-2xl text-terracota-escura">
           {formatMoney(selected.priceCents, currency)}
         </p>
-        {description ? <p className="text-tinta-suave">{description}</p> : null}
+        <ProductDescription description={description} />
         <VariantPicker
           variants={variants}
           currency={currency}

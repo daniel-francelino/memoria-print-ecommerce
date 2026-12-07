@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { PAGE_COMPONENTS, layoutComponents, appearanceSchema } from "./blocks";
 import { linkSchema } from "./link";
+import { productDescriptionSchema } from "./product-description";
 import {
   ACCENTS,
   REQUEST_STATUSES,
@@ -190,6 +191,7 @@ export const saveProductListingSchema = z.object({
   title: translatable(80, { optional: true }),
   text: translatable(300, { optional: true }),
   alt: translatable(200, { optional: true }),
+  description: productDescriptionSchema,
   imageVersionId: id.nullable(),
   showPrice: z.boolean(),
   version: listingVersion,

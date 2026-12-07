@@ -84,7 +84,7 @@ function ProductBody({ marketId, productId }: { marketId: string; productId: str
       key={product.id}
       productId={product.id}
       name={product.name}
-      description={product.description}
+      description={product.richDescription}
       images={product.images}
       variants={product.variants}
       currency={currency}

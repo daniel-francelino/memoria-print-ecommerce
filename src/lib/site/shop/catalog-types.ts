@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { ValueOf } from "@/lib/shared/enums";
+import type { JsonValue } from "@/lib/shared/content/types";
 
 export const CATALOG_DEFAULT_LIMIT = 24;
 export const CATALOG_MAX_LIMIT = 48;
@@ -25,6 +26,9 @@ export const catalogStatusLabels: Record<
 
 const centsSchema = z.number().int().min(1);
 const currencySchema = z.string().regex(/^[A-Z]{3}$/);
+const richDescriptionSchema = z.custom<JsonValue>(
+  (value) => typeof value === "object" && value !== null,
+);
 
 export const publicMarketSchema = z.object({
   id: z.string().uuid(),
@@ -89,6 +93,7 @@ export const productShowcaseSchema = z.object({
   id: z.string().uuid(),
   title: translatedTextSchema,
   text: translatedTextSchema,
+  description: richDescriptionSchema,
   image: shopImageSchema.nullable(),
   collection: z.object({ slug: z.string(), name: z.string() }).nullable(),
 });
@@ -103,6 +108,7 @@ export const shopProductSchema = z.object({
       id: z.string().uuid(),
       name: z.string(),
       description: z.string().nullable(),
+      richDescription: richDescriptionSchema.optional(),
       images: z.array(shopImageSchema).default([]),
       variants: z.array(productVariantSchema).min(1),
     })

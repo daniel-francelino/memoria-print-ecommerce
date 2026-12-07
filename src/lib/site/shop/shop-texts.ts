@@ -576,7 +576,6 @@ export interface ShopTexts {
     zoomTitle: string;
     zoomIn: string;
     zoomOut: string;
-    zoomReset: string;
     zoomClose: string;
     zoomHint: string;
   };
@@ -1363,7 +1362,6 @@ const pt: ShopTexts = {
     zoomTitle: "Imagem ampliada",
     zoomIn: "Aumentar zoom",
     zoomOut: "Diminuir zoom",
-    zoomReset: "Repor zoom",
     zoomClose: "Fechar",
     zoomHint:
       "Use a roda do rato, os botões ou o gesto de pinça para ampliar e arraste para mover.",
@@ -2234,7 +2232,6 @@ const en: ShopTexts = {
     zoomTitle: "Enlarged image",
     zoomIn: "Zoom in",
     zoomOut: "Zoom out",
-    zoomReset: "Reset zoom",
     zoomClose: "Close",
     zoomHint: "Use the mouse wheel, the buttons or a pinch gesture to zoom, and drag to move.",
   },
@@ -3103,7 +3100,6 @@ const es: ShopTexts = {
     zoomTitle: "Imagen ampliada",
     zoomIn: "Acercar",
     zoomOut: "Alejar",
-    zoomReset: "Restablecer zoom",
     zoomClose: "Cerrar",
     zoomHint:
       "Usa la rueda del ratón, los botones o el gesto de pellizco para ampliar y arrastra para mover.",

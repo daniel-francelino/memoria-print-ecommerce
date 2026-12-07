@@ -10650,6 +10650,7 @@ export type Database = {
       site_product_listings: {
         Row: {
           alt: NonNullable<Json>;
+          description: NonNullable<Json>;
           featured: boolean;
           image_version_id: string | null;
           product_id: string;
@@ -10665,6 +10666,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           alt?: NonNullable<Json>;
+          description?: NonNullable<Json>;
           featured?: boolean;
           image_version_id?: string | null;
           product_id: string;
@@ -10679,6 +10681,7 @@ export type Database = {
         };
         Update: {
           alt?: NonNullable<Json>;
+          description?: NonNullable<Json>;
           featured?: boolean;
           image_version_id?: string | null;
           product_id?: string;
@@ -16725,6 +16728,7 @@ export type Database = {
       site_save_product_listing: {
         Args: {
           p_alt: Json | null;
+          p_description: Json | null;
           p_featured: boolean | null;
           p_image: string | null;
           p_product: string | null;

@@ -1,4 +1,4 @@
-import { Minus, Plus, RotateCcw } from "lucide-react";
+import { Minus, Plus } from "lucide-react";
 import {
   useCallback,
   useEffect,
@@ -140,10 +140,10 @@ function ZoomStage({ image, name }: { image: ShopImage; name: string }) {
 
   const zoomed = view.scale > MIN_SCALE;
   const buttonClass =
-    "inline-flex size-11 items-center justify-center rounded-full border border-borda bg-areia text-tinta transition-colors hover:bg-areia-clara disabled:cursor-not-allowed disabled:opacity-40";
+    "inline-flex size-11 items-center justify-center rounded-full border border-borda bg-areia/90 text-tinta shadow-sm backdrop-blur transition-colors hover:bg-areia-clara disabled:cursor-not-allowed disabled:opacity-40";
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="relative">
       <div
         ref={setStage}
         role="group"
@@ -155,7 +155,8 @@ function ZoomStage({ image, name }: { image: ShopImage; name: string }) {
         onPointerMove={onPointerMove}
         onPointerUp={onPointerEnd}
         onPointerCancel={onPointerEnd}
-        className={`flex h-[70dvh] touch-none select-none items-center justify-center overflow-hidden rounded-md bg-areia-clara focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracota ${
+        onDoubleClick={() => setView(INITIAL_VIEW)}
+        className={`touch-none select-none overflow-hidden focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-terracota ${
           zoomed ? "cursor-grab active:cursor-grabbing" : "cursor-zoom-in"
         }`}
       >
@@ -168,13 +169,13 @@ function ZoomStage({ image, name }: { image: ShopImage; name: string }) {
             ...protectedImageStyle,
             transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})`,
           }}
-          className="max-h-full max-w-full object-contain will-change-transform"
+          className="block h-auto max-h-[calc(100dvh-1.5rem)] w-auto max-w-[calc(100vw-1.5rem)] will-change-transform"
         />
       </div>
       <p id="zoom-hint" className="sr-only">
         {texts.zoomHint}
       </p>
-      <div className="flex items-center justify-center gap-2">
+      <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2">
         <button
           type="button"
           onClick={() => zoomStep(-BUTTON_STEP)}
@@ -183,15 +184,6 @@ function ZoomStage({ image, name }: { image: ShopImage; name: string }) {
           className={buttonClass}
         >
           <Minus className="size-4" aria-hidden />
-        </button>
-        <button
-          type="button"
-          onClick={() => setView(INITIAL_VIEW)}
-          disabled={!zoomed}
-          aria-label={texts.zoomReset}
-          className={buttonClass}
-        >
-          <RotateCcw className="size-4" aria-hidden />
         </button>
         <button
           type="button"
@@ -225,7 +217,10 @@ export function ZoomableImage({
       >
         {children}
       </DialogTrigger>
-      <DialogContent closeLabel={texts.zoomClose} className="max-w-4xl bg-areia">
+      <DialogContent
+        closeLabel={texts.zoomClose}
+        className="w-fit max-w-[calc(100vw-1.5rem)] gap-0 overflow-hidden border-0 bg-transparent p-0 shadow-none sm:p-0 [&>button:last-child]:rounded-full [&>button:last-child]:bg-areia/90 [&>button:last-child]:opacity-100"
+      >
         <DialogTitle className="sr-only">{texts.zoomTitle}</DialogTitle>
         <DialogDescription className="sr-only">{name}</DialogDescription>
         <ZoomStage image={image} name={name} />

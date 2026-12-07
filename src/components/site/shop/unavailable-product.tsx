@@ -1,6 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { PackageX } from "lucide-react";
 import { useEffect, useId } from "react";
+import { ProductDescription } from "@/components/site/shop/product-description";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { ZoomableImage } from "@/components/site/shop/zoomable-image";
 import { QueryKey } from "@/lib/shared/query-keys";
@@ -17,7 +18,6 @@ export function UnavailableProduct({ showcase }: { showcase: ProductShowcase }) 
     queryClient.setQueryData([QueryKey.ShopProductShowcase, showcase.id], showcase);
   }, [queryClient, showcase]);
   const name = showcase.title[language] || showcase.title.pt;
-  const text = showcase.text[language] || showcase.text.pt;
   const image = showcase.image;
   return (
     <article className="grid gap-8 lg:grid-cols-2 lg:gap-12">
@@ -39,7 +39,7 @@ export function UnavailableProduct({ showcase }: { showcase: ProductShowcase }) 
       )}
       <div className="flex flex-col gap-6">
         <h1 className="font-display text-3xl text-tinta md:text-4xl">{name}</h1>
-        {text ? <p className="leading-relaxed text-tinta-suave">{text}</p> : null}
+        <ProductDescription description={showcase.description} />
         <button
           type="button"
           disabled
