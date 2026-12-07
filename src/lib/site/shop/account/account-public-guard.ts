@@ -4,6 +4,7 @@ import {
   AccountCodeFlow,
   CodeRouteDecision,
   decideCodeRoute,
+  passwordStepHref,
 } from "@/lib/site/shop/account/account-auth-flow";
 import {
   ACCOUNT_PATH,
@@ -20,13 +21,15 @@ export const redirectWhenSignedIn = async (returnTo: string | undefined): Promis
 export const guardCodeRoute = async (
   purpose: AccountCodeFlow,
   returnTo: string | undefined,
+  signUp = false,
 ): Promise<{ stepUpEmail: string | null }> => {
   const session = await getAccountSession().catch(() => null);
   if (!session) return { stepUpEmail: null };
   const decision = decideCodeRoute(purpose, session);
   if (decision === CodeRouteDecision.Redirect) {
     const fallback = purpose === AccountCodeFlow.Reset ? ACCOUNT_RESET_PASSWORD_PATH : ACCOUNT_PATH;
-    throw redirect({ href: accountHref(resolveReturnTo(returnTo, fallback)) });
+    const target = signUp ? passwordStepHref(returnTo, true) : resolveReturnTo(returnTo, fallback);
+    throw redirect({ href: accountHref(target) });
   }
   const stepUpEmail =
     decision === CodeRouteDecision.StepUp && session.signedIn ? session.email : null;

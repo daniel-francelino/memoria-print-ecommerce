@@ -1,3 +1,4 @@
+import { skipToken, useQuery } from "@tanstack/react-query";
 import { useMatches } from "@tanstack/react-router";
 import { Fragment } from "react";
 import {
@@ -9,6 +10,8 @@ import {
   BreadcrumbSeparator,
 } from "@/components/shared/ui/breadcrumb";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { QueryKey } from "@/lib/shared/query-keys";
+import type { ProductShowcase } from "@/lib/site/shop/catalog-types";
 import { useRender } from "@/hooks/site/render/use-render";
 import { showcaseCollections } from "@/lib/shared/content/showcase-render";
 import {
@@ -32,6 +35,13 @@ export function ShopBreadcrumbs() {
   const texts = useShopTexts();
   const language = useShopLanguage();
   const leaf = useMatches().at(-1);
+  const productKey = (leaf?.params as Record<string, string | undefined> | undefined)?.[
+    "productId"
+  ];
+  const unavailable = useQuery<ProductShowcase>({
+    queryKey: [QueryKey.ShopProductShowcase, productKey],
+    queryFn: skipToken,
+  }).data;
   const routeId: string = leaf?.routeId ?? "";
   const params = (leaf?.params ?? {}) as Record<string, string | undefined>;
 
@@ -49,11 +59,15 @@ export function ShopBreadcrumbs() {
         collection.prints.some((print) => print.id === params["productId"]),
       );
       const print = owner?.prints.find((item) => item.id === params["productId"]);
-      const name = print?.title[language];
+      const name =
+        print?.title[language] ?? (unavailable?.title[language] || unavailable?.title.pt);
+      const parent = owner
+        ? { name: owner.name, slug: owner.slug }
+        : (unavailable?.collection ?? null);
       return [
         home,
         collections,
-        ...(owner ? [{ label: owner.name, href: collectionPath(language, owner.slug) }] : []),
+        ...(parent ? [{ label: parent.name, href: collectionPath(language, parent.slug) }] : []),
         ...(name ? [{ label: name }] : []),
       ];
     }

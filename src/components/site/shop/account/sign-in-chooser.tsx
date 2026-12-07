@@ -43,13 +43,18 @@ export function SignInChooser({
   const submit = (event: FormEvent) => {
     event.preventDefault();
     void run(async () => {
-      const sent = await requestCodeFor(email, AccountCodeFlow.Login, language);
+      const purpose = isSignUp ? AccountCodeFlow.Reset : AccountCodeFlow.Login;
+      const sent = await requestCodeFor(email, purpose, language);
       if (!sent) return texts.state.body.generic;
       writeFlowEmail(email);
       writeNewsletterChoice(email, isSignUp && newsletter);
       await navigate({
         to: "/account/sign-in/code",
-        search: { purpose: AccountCodeFlow.Login, ...searchWithReturnTo(returnTo) },
+        search: {
+          purpose,
+          ...(isSignUp ? { signUp: true as const } : {}),
+          ...searchWithReturnTo(returnTo),
+        },
       });
       return null;
     });
@@ -75,6 +80,12 @@ export function SignInChooser({
           required
         />
         {isSignUp ? (
+          <NewsletterConsentField checked={newsletter} onCheckedChange={setNewsletter} />
+        ) : null}
+        <button type="submit" disabled={busy} className={cn(siteButtonClass("md"), "w-full")}>
+          {busy ? texts.busy : texts.method.code}
+        </button>
+        {isSignUp ? (
           <p className="text-sm text-tinta-suave">
             {texts.terms.lead}
             <LegalLink page={LegalPage.Terms}>{texts.terms.terms}</LegalLink>
@@ -83,12 +94,6 @@ export function SignInChooser({
             {texts.terms.end}
           </p>
         ) : null}
-        {isSignUp ? (
-          <NewsletterConsentField checked={newsletter} onCheckedChange={setNewsletter} />
-        ) : null}
-        <button type="submit" disabled={busy} className={cn(siteButtonClass("md"), "w-full")}>
-          {busy ? texts.busy : texts.method.code}
-        </button>
         {error ? <AccountMessage message={error} kind={AccountMessageKind.Error} /> : null}
       </form>
       {googleAvailable ? (

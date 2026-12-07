@@ -72,8 +72,10 @@ function ProductBody({ marketId, productId }: { marketId: string; productId: str
   if (query.isPending) return <ShopLoading variant={ShopLoadingVariant.Product} />;
   if (query.isError)
     return <ShopError message={texts.errors.product} onRetry={() => query.refetch()} />;
-  const { status, product, currency } = query.data;
-  if (status === CatalogStatus.ItemUnavailable) return <UnavailableProduct productId={productId} />;
+  const { status, product, currency, showcase } = query.data;
+  if (status === CatalogStatus.ItemUnavailable && showcase) {
+    return <UnavailableProduct showcase={showcase} />;
+  }
   if (status !== CatalogStatus.Ok) return <ShopError message={texts.status[status]} />;
   if (!product || !currency) return <ShopError message={texts.errors.product} />;
   if (product.variants.length === 0) return <ShopEmpty />;

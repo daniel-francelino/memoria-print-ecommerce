@@ -126,7 +126,10 @@ export const getShopProduct = createServerFn({ method: "GET" })
         if (error) return fail(error, UNAVAILABLE_MESSAGE);
         const parsed = parseOutput(shopProductSchema, raw, UNAVAILABLE_MESSAGE);
         return parsed.ok
-          ? { ok: true, detail: withProductImages(parsed.value, await publishedSite()) }
+          ? {
+              ok: true,
+              detail: withProductImages(parsed.value, await publishedSite(), data.productId),
+            }
           : parsed;
       },
     ),

@@ -598,7 +598,13 @@ export interface ShopTexts {
     terms: { lead: string; terms: string; join: string; privacy: string; end: string };
     skip: string;
     code: {
-      title: { login: string; reset: string; linkGoogle: string; changeEmail: string };
+      title: {
+        login: string;
+        reset: string;
+        signUp: string;
+        linkGoogle: string;
+        changeEmail: string;
+      };
       help: (email: string, minutes: number) => string;
       label: string;
       confirm: string;
@@ -1373,7 +1379,8 @@ const pt: ShopTexts = {
     },
     lead: {
       signIn: "Entre com o seu e-mail e a sua palavra-passe.",
-      signUp: "Indique o seu e-mail. Enviamos um código para criar a sua conta.",
+      signUp:
+        "Indique o seu e-mail. Confirmamos com um código e depois define a sua palavra-passe.",
       forgot: "Indique o seu e-mail. Enviamos um código para definir uma nova palavra-passe.",
       password: "Entre com o seu e-mail e a sua palavra-passe.",
       resetPassword: "Escolha a palavra-passe da sua conta.",
@@ -1420,6 +1427,7 @@ const pt: ShopTexts = {
       title: {
         login: "Introduza o código",
         reset: "Introduza o código",
+        signUp: "Confirme o seu e-mail",
         linkGoogle: "Confirme que a conta é sua",
         changeEmail: "Confirme o novo e-mail",
       },
@@ -2234,7 +2242,7 @@ const en: ShopTexts = {
     },
     lead: {
       signIn: "Sign in with your email and password.",
-      signUp: "Enter your email. We send a code to create your account.",
+      signUp: "Enter your email. We confirm it with a code, then you set your password.",
       forgot: "Enter your email. We send a code to set a new password.",
       password: "Sign in with your email and password.",
       resetPassword: "Choose a password for your account.",
@@ -2280,6 +2288,7 @@ const en: ShopTexts = {
       title: {
         login: "Enter the code",
         reset: "Enter the code",
+        signUp: "Confirm your email",
         linkGoogle: "Confirm it is your account",
         changeEmail: "Confirm your new email",
       },
@@ -3095,7 +3104,7 @@ const es: ShopTexts = {
     },
     lead: {
       signIn: "Entra con tu correo y tu contraseña.",
-      signUp: "Indica tu correo. Te enviamos un código para crear tu cuenta.",
+      signUp: "Indica tu correo. Lo confirmamos con un código y después defines tu contraseña.",
       forgot: "Indica tu correo. Te enviamos un código para definir una nueva contraseña.",
       password: "Entra con tu correo y tu contraseña.",
       resetPassword: "Elige la contraseña de tu cuenta.",
@@ -3142,6 +3151,7 @@ const es: ShopTexts = {
       title: {
         login: "Introduce el código",
         reset: "Introduce el código",
+        signUp: "Confirma tu correo",
         linkGoogle: "Confirma que es tu cuenta",
         changeEmail: "Confirma tu nuevo correo",
       },

@@ -15,7 +15,11 @@ import {
   passwordIssueOfMessage,
   stepUpHref,
 } from "@/lib/site/shop/account/account-area";
-import { ACCOUNT_PATH, ACCOUNT_RESET_PASSWORD_PATH } from "@/lib/site/shop/account/account-paths";
+import {
+  destinationAfterSignUpPassword,
+  passwordStepHref,
+} from "@/lib/site/shop/account/account-auth-flow";
+import { ACCOUNT_PATH } from "@/lib/site/shop/account/account-paths";
 import { AccountActionReason } from "@/lib/site/shop/account/account-types";
 
 const SAVED_VALUE = "1";
@@ -23,7 +27,15 @@ const NEW_PASSWORD_NAME = "new-password";
 const CONFIRM_PASSWORD_NAME = "confirm-password";
 const fieldIdOf = (name: string) => `account-${name}`;
 
-export function PasswordForm({ canSkip }: { canSkip: boolean }) {
+export function PasswordForm({
+  canSkip,
+  signUp = false,
+  returnTo,
+}: {
+  canSkip: boolean;
+  signUp?: boolean;
+  returnTo?: string | undefined;
+}) {
   const texts = useShopTexts().account;
   const hintId = useId();
   const errorId = useId();
@@ -64,11 +76,15 @@ export function PasswordForm({ canSkip }: { canSkip: boolean }) {
       const result = await setAccountPassword({ data: { newPassword: password } });
       if (result.ok) {
         await queryClient.invalidateQueries({ queryKey: [QueryKey.AccountSession] });
-        await router.navigate({ href: `${ACCOUNT_PATH}?${PASSWORD_SAVED_PARAM}=${SAVED_VALUE}` });
+        await router.navigate({
+          href: signUp
+            ? destinationAfterSignUpPassword(returnTo)
+            : `${ACCOUNT_PATH}?${PASSWORD_SAVED_PARAM}=${SAVED_VALUE}`,
+        });
         return;
       }
       if (result.reason === AccountActionReason.StepUpRequired) {
-        await router.navigate({ href: stepUpHref(ACCOUNT_RESET_PASSWORD_PATH) });
+        await router.navigate({ href: stepUpHref(passwordStepHref(returnTo, signUp)) });
         return;
       }
       const serverIssue =

@@ -4,11 +4,14 @@ import {
   CodeRouteDecision,
   codeFlowOf,
   decideCodeRoute,
+  destinationAfterSignUpPassword,
   destinationAfterStepUp,
   destinationAfterVerify,
   isEmailAddress,
   maskEmail,
   parseCodeSearch,
+  parsePasswordStepSearch,
+  passwordStepHref,
   parseSignInSearch,
   RESEND_COOLDOWN_SECONDS,
   searchWithReturnTo,
@@ -55,6 +58,26 @@ describe("search parsing", () => {
     });
   });
 
+  it("keeps the sign-up flag only for the reset purpose", () => {
+    expect(parseCodeSearch({ purpose: "reset", signUp: true })).toEqual({
+      purpose: AccountCodeFlow.Reset,
+      signUp: true,
+    });
+    expect(parseCodeSearch({ purpose: "reset", signUp: "true" }).signUp).toBe(true);
+    expect(parseCodeSearch({ purpose: "login", signUp: true })).toEqual({
+      purpose: AccountCodeFlow.Login,
+    });
+    expect(parseCodeSearch({ purpose: "reset", signUp: "yes" }).signUp).toBeUndefined();
+  });
+
+  it("parses the password step search", () => {
+    expect(parsePasswordStepSearch({ signUp: true, returnTo: "/account/orders" })).toEqual({
+      signUp: true,
+      returnTo: "/account/orders",
+    });
+    expect(parsePasswordStepSearch({ signUp: false, returnTo: "//evil.com" })).toEqual({});
+  });
+
   it("only accepts the oauth error marker", () => {
     expect(parseSignInSearch({ error: "oauth" })).toEqual({ error: "oauth" });
     expect(parseSignInSearch({ error: "x", returnTo: "/shop" })).toEqual({});
@@ -74,6 +97,34 @@ describe("destinationAfterVerify", () => {
     expect(
       destinationAfterVerify(AccountCodeFlow.Login, AccountNext.SetPassword, "/account/settings"),
     ).toBe(`${ACCOUNT_RESET_PASSWORD_PATH}?returnTo=%2Faccount%2Fsettings`);
+  });
+
+  it("keeps the sign-up flag on the password step only for reset", () => {
+    expect(
+      destinationAfterVerify(AccountCodeFlow.Reset, AccountNext.SetPassword, undefined, true),
+    ).toBe(`${ACCOUNT_RESET_PASSWORD_PATH}?signUp=true`);
+    expect(
+      destinationAfterVerify(
+        AccountCodeFlow.Reset,
+        AccountNext.SetPassword,
+        "/account/orders/1",
+        true,
+      ),
+    ).toBe(`${ACCOUNT_RESET_PASSWORD_PATH}?returnTo=%2Faccount%2Forders%2F1&signUp=true`);
+    expect(destinationAfterVerify(AccountCodeFlow.Login, AccountNext.Orders, undefined, true)).toBe(
+      ACCOUNT_PATH,
+    );
+  });
+
+  it("builds the password step href", () => {
+    expect(passwordStepHref(undefined, false)).toBe(ACCOUNT_RESET_PASSWORD_PATH);
+    expect(passwordStepHref("//evil.com", true)).toBe(`${ACCOUNT_RESET_PASSWORD_PATH}?signUp=true`);
+  });
+
+  it("sends a finished sign-up to a safe returnTo or the account home", () => {
+    expect(destinationAfterSignUpPassword(undefined)).toBe(ACCOUNT_PATH);
+    expect(destinationAfterSignUpPassword("https://evil.com")).toBe(ACCOUNT_PATH);
+    expect(destinationAfterSignUpPassword("/account/orders/1")).toBe("/account/orders/1");
   });
 
   it("uses a safe returnTo or the account home", () => {

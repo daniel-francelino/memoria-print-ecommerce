@@ -7,6 +7,7 @@ import {
 import { AccountCodePurpose, AccountNext } from "@/lib/site/shop/account/account-types";
 
 export const RESEND_COOLDOWN_SECONDS = 60;
+export const SIGN_UP_PARAM = "signUp";
 export const GOOGLE_SIGN_IN_INTENT = "signin";
 export const OAUTH_ERROR_PARAM = "oauth";
 export const FLOW_EMAIL_STORAGE_KEY = "memoria-account-flow-email";
@@ -44,7 +45,9 @@ export const codeFlowOf = (value: unknown): AccountCodeFlow =>
 
 export type ReturnToSearch = { returnTo?: string };
 export type SignInSearch = ReturnToSearch & { error?: typeof OAUTH_ERROR_PARAM };
-export type CodeSearch = ReturnToSearch & { purpose: AccountCodeFlow };
+export type SignUpSearch = { signUp?: true };
+export type CodeSearch = ReturnToSearch & SignUpSearch & { purpose: AccountCodeFlow };
+export type PasswordStepSearch = ReturnToSearch & SignUpSearch;
 
 const returnToOf = (search: Record<string, unknown>): ReturnToSearch => {
   const returnTo = safeReturnTo(search["returnTo"]);
@@ -59,9 +62,23 @@ export const parseSignInSearch = (search: Record<string, unknown>): SignInSearch
   ...(search["error"] === OAUTH_ERROR_PARAM ? { error: OAUTH_ERROR_PARAM } : {}),
 });
 
-export const parseCodeSearch = (search: Record<string, unknown>): CodeSearch => ({
+const isSignUpFlag = (value: unknown): boolean => value === true || value === "true";
+
+const signUpOf = (search: Record<string, unknown>): SignUpSearch =>
+  isSignUpFlag(search[SIGN_UP_PARAM]) ? { signUp: true } : {};
+
+export const parseCodeSearch = (search: Record<string, unknown>): CodeSearch => {
+  const purpose = codeFlowOf(search["purpose"]);
+  return {
+    ...returnToOf(search),
+    ...(purpose === AccountCodeFlow.Reset ? signUpOf(search) : {}),
+    purpose,
+  };
+};
+
+export const parsePasswordStepSearch = (search: Record<string, unknown>): PasswordStepSearch => ({
   ...returnToOf(search),
-  purpose: codeFlowOf(search["purpose"]),
+  ...signUpOf(search),
 });
 
 export const searchWithReturnTo = (returnTo: string | undefined): ReturnToSearch =>
@@ -86,16 +103,28 @@ export const decideCodeRoute = (
 export const destinationAfterStepUp = (returnTo: string | undefined): string =>
   safeReturnTo(returnTo) ?? ACCOUNT_RESET_PASSWORD_PATH;
 
+export const passwordStepHref = (returnTo: string | undefined, signUp: boolean): string => {
+  const safe = safeReturnTo(returnTo);
+  const params = [
+    ...(safe ? [`returnTo=${encodeURIComponent(safe)}`] : []),
+    ...(signUp ? [`${SIGN_UP_PARAM}=true`] : []),
+  ];
+  return params.length > 0
+    ? `${ACCOUNT_RESET_PASSWORD_PATH}?${params.join("&")}`
+    : ACCOUNT_RESET_PASSWORD_PATH;
+};
+
 export const destinationAfterVerify = (
   purpose: AccountCodeFlow,
   next: AccountNext,
   returnTo: string | undefined,
+  signUp = false,
 ): string => {
-  const safe = safeReturnTo(returnTo);
   if (purpose === AccountCodeFlow.Reset || next === AccountNext.SetPassword) {
-    return safe
-      ? `${ACCOUNT_RESET_PASSWORD_PATH}?returnTo=${encodeURIComponent(safe)}`
-      : ACCOUNT_RESET_PASSWORD_PATH;
+    return passwordStepHref(returnTo, signUp && purpose === AccountCodeFlow.Reset);
   }
-  return safe ?? ACCOUNT_ORDERS_PATH;
+  return safeReturnTo(returnTo) ?? ACCOUNT_ORDERS_PATH;
 };
+
+export const destinationAfterSignUpPassword = (returnTo: string | undefined): string =>
+  safeReturnTo(returnTo) ?? ACCOUNT_ORDERS_PATH;

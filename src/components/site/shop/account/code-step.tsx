@@ -48,10 +48,12 @@ const TICK_MS = 1000;
 export function CodeStep({
   purpose,
   returnTo,
+  signUp,
   stepUpEmail,
 }: {
   purpose: AccountCodeFlow;
   returnTo: string | undefined;
+  signUp: boolean;
   stepUpEmail: string | null;
 }) {
   const texts = useShopTexts().account;
@@ -100,7 +102,12 @@ export function CodeStep({
     return () => window.clearTimeout(timer);
   }, [cooldown]);
 
-  const title = texts.code.title[purpose];
+  const leadOf = signUp
+    ? texts.lead.signUp
+    : purpose === AccountCodeFlow.Reset
+      ? texts.lead.forgot
+      : texts.lead.signIn;
+  const title = signUp ? texts.code.title.signUp : texts.code.title[purpose];
 
   if (!ready) return <AccountShell heading={title}>{null}</AccountShell>;
 
@@ -130,7 +137,7 @@ export function CodeStep({
   const confirmLogin = async (address: string): Promise<string | null> => {
     const outcome = await verifyAccountCode({ data: { email: address, code, purpose } });
     if (!outcome.ok) return outcome.message;
-    if (purpose === AccountCodeFlow.Login) {
+    if (purpose === AccountCodeFlow.Login || signUp) {
       await applySignUpNewsletterChoice({
         readChoice: () => readNewsletterChoice(address),
         clearChoice: clearNewsletterChoice,
@@ -138,7 +145,7 @@ export function CodeStep({
       });
     }
     clearAccountFlowStorage();
-    await finishSignIn(destinationAfterVerify(purpose, outcome.next, returnTo));
+    await finishSignIn(destinationAfterVerify(purpose, outcome.next, returnTo, signUp));
     return null;
   };
 
@@ -175,10 +182,7 @@ export function CodeStep({
       void requestFor(draft);
     };
     return (
-      <AccountShell
-        heading={title}
-        lead={purpose === AccountCodeFlow.Reset ? texts.lead.forgot : texts.lead.signIn}
-      >
+      <AccountShell heading={title} lead={leadOf}>
         <form method="post" onSubmit={submit} className="flex flex-col gap-4">
           <CheckoutField
             name="email"

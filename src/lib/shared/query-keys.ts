@@ -122,6 +122,7 @@ export const QueryKey = {
   ShopListing: "shop-listing",
   ShopMarkets: "shop-markets",
   ShopProduct: "shop-product",
+  ShopProductShowcase: "shop-product-showcase",
   ShopQuote: "shop-quote",
   ShopTerms: "shop-terms",
   StorePause: "store-pause",

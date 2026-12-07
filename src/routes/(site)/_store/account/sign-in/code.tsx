@@ -9,7 +9,8 @@ const ROBOTS_NOINDEX = "noindex";
 
 export const Route = createFileRoute("/(site)/_store/account/sign-in/code")({
   validateSearch: parseCodeSearch,
-  beforeLoad: ({ search }) => guardCodeRoute(search.purpose, search.returnTo),
+  beforeLoad: ({ search }) =>
+    guardCodeRoute(search.purpose, search.returnTo, search.signUp === true),
   headers: () => ACCOUNT_RESPONSE_HEADERS,
   head: ({ matches }) => ({
     meta: [
@@ -21,7 +22,15 @@ export const Route = createFileRoute("/(site)/_store/account/sign-in/code")({
 });
 
 function CodePage() {
-  const { purpose, returnTo } = Route.useSearch();
+  const { purpose, returnTo, signUp } = Route.useSearch();
   const { stepUpEmail } = Route.useRouteContext();
-  return <CodeStep key={purpose} purpose={purpose} returnTo={returnTo} stepUpEmail={stepUpEmail} />;
+  return (
+    <CodeStep
+      key={`${purpose}:${signUp === true}`}
+      purpose={purpose}
+      returnTo={returnTo}
+      signUp={signUp === true}
+      stepUpEmail={stepUpEmail}
+    />
+  );
 }

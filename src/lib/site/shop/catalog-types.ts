@@ -85,9 +85,19 @@ export const productVariantSchema = z.object({
 });
 export type ProductVariant = z.infer<typeof productVariantSchema>;
 
+export const productShowcaseSchema = z.object({
+  id: z.string().uuid(),
+  title: translatedTextSchema,
+  text: translatedTextSchema,
+  image: shopImageSchema.nullable(),
+  collection: z.object({ slug: z.string(), name: z.string() }).nullable(),
+});
+export type ProductShowcase = z.infer<typeof productShowcaseSchema>;
+
 export const shopProductSchema = z.object({
   status: z.nativeEnum(CatalogStatus),
   currency: currencySchema.nullable(),
+  showcase: productShowcaseSchema.nullable().optional(),
   product: z
     .object({
       id: z.string().uuid(),

@@ -1,37 +1,44 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { PackageX } from "lucide-react";
-import { useMemo } from "react";
-import { ShopError } from "@/components/site/shop/shop-states";
+import { useEffect } from "react";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
-import { useRender } from "@/hooks/site/render/use-render";
-import { showcaseCollections } from "@/lib/shared/content/showcase-render";
+import { QueryKey } from "@/lib/shared/query-keys";
+import type { ProductShowcase } from "@/lib/site/shop/catalog-types";
 
-export function UnavailableProduct({ productId }: { productId: string }) {
-  const { site } = useRender();
+const FALLBACK_RATIO = { width: 4, height: 5 };
+
+export function UnavailableProduct({ showcase }: { showcase: ProductShowcase }) {
   const texts = useShopTexts();
   const language = useShopLanguage();
-  const print = useMemo(
-    () =>
-      showcaseCollections(site)
-        ?.flatMap((collection) => collection.prints)
-        .find((entry) => entry.id === productId),
-    [site, productId],
-  );
-  if (!print) return <ShopError message={texts.status.item_unavailable} />;
-  const name = print.title[language];
+  const queryClient = useQueryClient();
+  useEffect(() => {
+    queryClient.setQueryData([QueryKey.ShopProductShowcase, showcase.id], showcase);
+  }, [queryClient, showcase]);
+  const name = showcase.title[language] || showcase.title.pt;
+  const text = showcase.text[language] || showcase.text.pt;
+  const image = showcase.image;
   return (
     <article className="grid gap-8 lg:grid-cols-2 lg:gap-12">
-      <img
-        src={print.image}
-        alt={print.alt[language] || name}
-        width={print.format.width}
-        height={print.format.height}
-        className="aspect-[4/5] w-full rounded-md border border-borda bg-areia-clara object-cover"
-      />
+      {image ? (
+        <img
+          src={image.url}
+          alt={image.alt[language] || image.alt.pt || name}
+          width={image.width}
+          height={image.height}
+          className="aspect-[4/5] w-full rounded-md border border-borda bg-areia-clara object-cover"
+        />
+      ) : (
+        <div
+          style={{ aspectRatio: `${FALLBACK_RATIO.width} / ${FALLBACK_RATIO.height}` }}
+          className="w-full rounded-md border border-borda bg-areia-clara"
+        />
+      )}
       <div className="flex flex-col gap-6">
         <h1 className="font-display text-3xl text-tinta md:text-4xl">{name}</h1>
-        {print.text[language] ? (
-          <p className="leading-relaxed text-tinta-suave">{print.text[language]}</p>
-        ) : null}
+        {text ? <p className="leading-relaxed text-tinta-suave">{text}</p> : null}
+        <p role="status" className="text-sm text-terracota">
+          {texts.status.item_unavailable}
+        </p>
         <button
           type="button"
           disabled

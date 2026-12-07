@@ -1,9 +1,11 @@
 import type { PublishedSite } from "@/lib/shared/content/types";
 import type { Cart } from "@/lib/site/shop/cart-types";
+import { CatalogStatus } from "@/lib/site/shop/catalog-types";
 import type {
   CatalogItem,
   CatalogPage,
   ListingRequest,
+  ProductShowcase,
   ShopImage,
   ShopListing,
   ShopProduct,
@@ -37,8 +39,31 @@ export const withCatalogImages = (page: CatalogPage, site: PublishedSite | null)
   return { ...page, items };
 };
 
-export const withProductImages = (detail: ShopProduct, site: PublishedSite | null): ShopProduct => {
-  if (!site || !detail.product) return detail;
+const showcaseOf = (
+  site: PublishedSite,
+  status: CatalogStatus,
+  productId: string,
+): ProductShowcase | null => {
+  if (status !== CatalogStatus.ItemUnavailable) return null;
+  const product = publishedProductsById(site).get(productId);
+  if (!product) return null;
+  const collection = site.showcase.collections.find((item) => item.id === product.collectionId);
+  return {
+    id: product.id,
+    title: product.title,
+    text: product.text,
+    image: imageOf(site, product),
+    collection: collection ? { slug: collection.slug, name: collection.name } : null,
+  };
+};
+
+export const withProductImages = (
+  detail: ShopProduct,
+  site: PublishedSite | null,
+  productId: string,
+): ShopProduct => {
+  if (!site) return detail;
+  if (!detail.product) return { ...detail, showcase: showcaseOf(site, detail.status, productId) };
   const published = publishedProductsById(site).get(detail.product.id);
   const image = published ? imageOf(site, published) : null;
   return { ...detail, product: { ...detail.product, images: image ? [image] : [] } };
