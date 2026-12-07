@@ -1,9 +1,12 @@
 import type { ValueOf } from "@/lib/shared/enums";
 import { assertValidOrderInput } from "@/lib/shared/pod/gelato/mapping";
 import { PodError, PodErrorCode } from "@/lib/shared/pod/errors";
+import { GELATO_CORRELATION_TAG_PREFIX } from "@/lib/shared/pod/gelato/endpoints";
 import {
   GELATO_CREATE_AMBIGUOUS_REASON,
+  GELATO_DELETE_NOT_APPLIED_REASON,
   GELATO_SEARCH_INCONCLUSIVE_REASON,
+  GELATO_STORE_LIST_INCONCLUSIVE_REASON,
 } from "@/lib/shared/pod/gelato/unconfirmed";
 import type { PodProvider } from "@/lib/shared/pod/provider";
 import {
@@ -11,6 +14,8 @@ import {
   PodOrderStatus,
   PodQuoteConfidence,
   PodStockStatus,
+  PodStoreConnection,
+  PodStoreProductStatus,
   type PodCreateOrderResult,
   type PodOrder,
   type PodOrderInput,
@@ -21,6 +26,14 @@ import {
   type PodQuote,
   type PodQuoteInput,
   type PodReferenceLookup,
+  type PodStoreCreateInput,
+  type PodStoreCreateResult,
+  type PodStoreDeleteResult,
+  type PodStoreLookup,
+  type PodStoreProduct,
+  type PodStorePublishOptions,
+  type PodStoreUpdateInput,
+  type PodTemplate,
 } from "@/lib/shared/pod/types";
 
 export const FakeFailure = {
@@ -33,6 +46,13 @@ export const FakeFailure = {
   CreateConflict: "create_conflict",
   MultipleOrders: "multiple_orders",
   SearchRateLimited: "search_rate_limited",
+  StoreCreateLostResponse: "store_create_lost_response",
+  StoreCreateRejected: "store_create_rejected",
+  StoreDeleteNotApplied: "store_delete_not_applied",
+  StoreDeleteQueued: "store_delete_queued",
+  StorePublishError: "store_publish_error",
+  StoreListTagIgnored: "store_list_tag_ignored",
+  StoreMultipleProducts: "store_multiple_products",
 } as const;
 
 export type FakeFailure = ValueOf<typeof FakeFailure>;
@@ -118,6 +138,33 @@ export const FAKE_PRODUCTS: Readonly<Record<string, FakeProductFixture>> = {
 };
 
 export const FAKE_CATALOG_UID = "posters";
+export const FAKE_QUEUED_DELETE_READS = 1;
+export const FAKE_STORE_ID = "fake-store";
+export const FAKE_TEMPLATE_ID = "fake-template-a4";
+export const FAKE_TEMPLATE_VARIANT_ID = "fake-template-variant-a4";
+export const FAKE_TEMPLATE_PRODUCT_UID = "fake-poster-a4-matte";
+export const FAKE_TEMPLATE_PLACEHOLDER = "fake-placeholder";
+
+export const FAKE_TEMPLATES: Readonly<Record<string, PodTemplate>> = {
+  [FAKE_TEMPLATE_ID]: {
+    id: FAKE_TEMPLATE_ID,
+    name: "Fake template A4",
+    title: "Fake poster A4",
+    variants: [
+      {
+        id: FAKE_TEMPLATE_VARIANT_ID,
+        title: "A4",
+        productUid: FAKE_TEMPLATE_PRODUCT_UID,
+        options: [{ name: "Size", value: "A4" }],
+        imagePlaceholders: [
+          { name: FAKE_TEMPLATE_PLACEHOLDER, printArea: "front", widthMm: 218, heightMm: 308.29 },
+        ],
+      },
+    ],
+  },
+};
+
+const FAKE_STORE_PATH_ID = /^[A-Za-z0-9_-]{1,100}$/;
 
 export const FAKE_STOCK: Readonly<Record<string, PodRegionStock[]>> = {
   "fake-frame-30x40": [
@@ -176,8 +223,166 @@ export function createFakePodProvider(options: FakePodOptions = {}): PodProvider
     return found;
   }
 
+  const storeProducts = new Map<string, PodStoreProduct>();
+  const pendingAdvance = new Set<string>();
+  const queuedDeletes = new Map<string, number>();
+
+  function cloneProduct(product: PodStoreProduct): PodStoreProduct {
+    return structuredClone(product);
+  }
+
+  function advanceQueuedDelete(productId: string) {
+    const readsLeft = queuedDeletes.get(productId);
+    if (readsLeft === undefined) return;
+    if (readsLeft > 0) {
+      queuedDeletes.set(productId, readsLeft - 1);
+      return;
+    }
+    storeProducts.delete(productId);
+    queuedDeletes.delete(productId);
+  }
+
+  function storeProduct(productId: string): PodStoreProduct {
+    if (!FAKE_STORE_PATH_ID.test(productId)) throw new PodError(PodErrorCode.InvalidRequest);
+    advanceQueuedDelete(productId);
+    const found = storeProducts.get(productId);
+    if (!found) throw new PodError(PodErrorCode.NotFound, 404);
+    return found;
+  }
+
+  function createStoreProduct(input: PodStoreCreateInput): PodStoreProduct {
+    const template = FAKE_TEMPLATES[input.templateId];
+    if (!template) throw new PodError(PodErrorCode.NotFound, 404);
+    const variants = input.variants.map((variant, index) => {
+      const source = template.variants.find((entry) => entry.id === variant.templateVariantId);
+      if (!source) throw new PodError(PodErrorCode.InvalidRequest, 400);
+      return {
+        id: `fake-store-variant-${storeProducts.size + 1}-${index + 1}`,
+        title: source.title,
+        productUid: source.productUid,
+        connection: PodStoreConnection.Connected,
+        externalId: null,
+      };
+    });
+    const product: PodStoreProduct = {
+      id: `fake-store-product-${storeProducts.size + 1}`,
+      storeId: FAKE_STORE_ID,
+      externalId: null,
+      title: input.title,
+      descriptionHtml: input.descriptionHtml,
+      status: PodStoreProductStatus.Created,
+      publishingErrorCode: null,
+      tags: [...input.tags],
+      variants,
+      updatedAt: now().toISOString(),
+    };
+    storeProducts.set(product.id, product);
+    return product;
+  }
+
   return {
     provider: "gelato",
+    async getTemplate(templateId: string): Promise<PodTemplate> {
+      failIfConfigured();
+      if (!FAKE_STORE_PATH_ID.test(templateId)) throw new PodError(PodErrorCode.InvalidRequest);
+      const found = FAKE_TEMPLATES[templateId];
+      if (!found) throw new PodError(PodErrorCode.NotFound, 404);
+      return structuredClone(found);
+    },
+    async createStoreProductFromTemplate(
+      input: PodStoreCreateInput,
+    ): Promise<PodStoreCreateResult> {
+      if (options.failure === FakeFailure.StoreCreateLostResponse) {
+        createStoreProduct(input);
+        return { kind: "unknown_outcome", reason: PodErrorCode.Timeout };
+      }
+      if (options.failure === FakeFailure.StoreCreateRejected) {
+        throw new PodError(PodErrorCode.InvalidRequest, 400);
+      }
+      failIfConfigured();
+      if (options.failure === FakeFailure.CreateConflict) {
+        createStoreProduct(input);
+        return { kind: "unknown_outcome", reason: GELATO_CREATE_AMBIGUOUS_REASON };
+      }
+      return { kind: "created", product: cloneProduct(createStoreProduct(input)) };
+    },
+    async getStoreProduct(productId: string): Promise<PodStoreProduct> {
+      failIfConfigured();
+      const found = storeProduct(productId);
+      if (pendingAdvance.delete(productId)) {
+        found.status = PodStoreProductStatus.Active;
+      }
+      return cloneProduct(found);
+    },
+    async findStoreProductByTag(tag: string): Promise<PodStoreLookup> {
+      failIfConfigured();
+      if (options.failure === FakeFailure.SearchRateLimited) {
+        throw new PodError(PodErrorCode.RateLimited, 429);
+      }
+      if (options.failure === FakeFailure.StoreListTagIgnored) {
+        return { kind: PodLookupKind.Inconclusive, reason: GELATO_STORE_LIST_INCONCLUSIVE_REASON };
+      }
+      const matches = [...storeProducts.values()].filter((product) => product.tags.includes(tag));
+      if (matches.length > 1 || options.failure === FakeFailure.StoreMultipleProducts) {
+        throw new PodError(PodErrorCode.MultipleProducts, 200);
+      }
+      const [match] = matches;
+      if (match) return { kind: PodLookupKind.Found, product: cloneProduct(match) };
+      if (!options.searchFilterConfirmed) {
+        return { kind: PodLookupKind.Inconclusive, reason: GELATO_STORE_LIST_INCONCLUSIVE_REASON };
+      }
+      return { kind: PodLookupKind.NoneConfirmed };
+    },
+    async updateStoreProduct(
+      productId: string,
+      patch: PodStoreUpdateInput,
+    ): Promise<PodStoreProduct> {
+      failIfConfigured();
+      const found = storeProduct(productId);
+      const correlation = found.tags.filter((tag) => tag.startsWith(GELATO_CORRELATION_TAG_PREFIX));
+      found.title = patch.title;
+      found.descriptionHtml = patch.descriptionHtml;
+      found.tags = [...new Set([...patch.tags, ...correlation])];
+      found.updatedAt = now().toISOString();
+      return cloneProduct(found);
+    },
+    async publishStoreProduct(
+      productId: string,
+      _options: PodStorePublishOptions,
+    ): Promise<PodStoreProduct> {
+      failIfConfigured();
+      const found = storeProduct(productId);
+      if (options.failure === FakeFailure.StorePublishError) {
+        found.status = PodStoreProductStatus.PublishingError;
+        found.publishingErrorCode = "store_blocked";
+      } else {
+        found.status = PodStoreProductStatus.Publishing;
+        pendingAdvance.add(productId);
+      }
+      return cloneProduct(found);
+    },
+    async disconnectStoreProduct(productId: string): Promise<PodStoreProduct> {
+      failIfConfigured();
+      const found = storeProduct(productId);
+      found.variants = found.variants.map((variant) => ({
+        ...variant,
+        connection: PodStoreConnection.NotConnected,
+      }));
+      return cloneProduct(found);
+    },
+    async deleteStoreProduct(productId: string): Promise<PodStoreDeleteResult> {
+      failIfConfigured();
+      storeProduct(productId);
+      if (options.failure === FakeFailure.StoreDeleteNotApplied) {
+        return { kind: "not_applied", reason: GELATO_DELETE_NOT_APPLIED_REASON };
+      }
+      if (options.failure === FakeFailure.StoreDeleteQueued) {
+        queuedDeletes.set(productId, FAKE_QUEUED_DELETE_READS);
+        return { kind: "pending" };
+      }
+      storeProducts.delete(productId);
+      return { kind: "deleted" };
+    },
     async createOrder(input: PodOrderInput): Promise<PodCreateOrderResult> {
       if (options.failure === FakeFailure.CreateLostResponse) {
         storeOrder(input);

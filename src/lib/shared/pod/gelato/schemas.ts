@@ -83,3 +83,67 @@ export const gelatoOrderSearchSchema = z
   .passthrough();
 
 export type GelatoOrder = z.infer<typeof gelatoOrderSchema>;
+
+export const gelatoPlaceholderSchema = z
+  .object({
+    name: z.string().min(1),
+    printArea: tolerant(z.string()),
+    width: z.number().positive().finite(),
+    height: z.number().positive().finite(),
+  })
+  .passthrough();
+
+export const gelatoTemplateOptionSchema = z
+  .object({ name: z.string().min(1), value: z.string() })
+  .passthrough();
+
+export const gelatoTemplateVariantSchema = z
+  .object({
+    id: z.string().min(1),
+    title: tolerant(z.string()),
+    productUid: z.string().min(1),
+    variantOptions: tolerant(z.array(z.unknown())),
+    imagePlaceholders: tolerant(z.array(z.unknown())),
+  })
+  .passthrough();
+
+export const gelatoTemplateSchema = z
+  .object({
+    id: z.string().min(1),
+    templateName: tolerant(z.string()),
+    title: tolerant(z.string()),
+    variants: tolerant(z.array(z.unknown())),
+  })
+  .passthrough();
+
+export const gelatoStoreVariantSchema = z
+  .object({
+    id: z.string().min(1),
+    title: tolerant(z.string()),
+    productUid: tolerant(z.string()),
+    connectionStatus: tolerant(z.string()),
+    externalId: tolerant(z.string().nullable()),
+  })
+  .passthrough();
+
+export const gelatoStoreProductSchema = z
+  .object({
+    id: z.string().min(1),
+    storeId: tolerant(z.string()),
+    externalId: tolerant(z.string().nullable()),
+    title: tolerant(z.string()),
+    description: tolerant(z.string().nullable()),
+    status: tolerant(z.string()),
+    publishingErrorCode: tolerant(z.string().nullable()),
+    tags: tolerant(z.array(z.unknown())),
+    variants: tolerant(z.array(z.unknown())),
+    updatedAt: tolerant(z.string()),
+  })
+  .passthrough();
+
+export const gelatoStoreProductListSchema = z
+  .object({ products: z.array(z.unknown()) })
+  .passthrough();
+
+export type GelatoTemplate = z.infer<typeof gelatoTemplateSchema>;
+export type GelatoStoreProduct = z.infer<typeof gelatoStoreProductSchema>;

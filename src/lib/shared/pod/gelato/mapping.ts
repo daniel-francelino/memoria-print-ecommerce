@@ -1,6 +1,8 @@
 import { PodError, PodErrorCode } from "@/lib/shared/pod/errors";
 import {
+  GELATO_CORRELATION_TAG_PREFIX,
   GELATO_ORDER_TYPE,
+  GELATO_SALES_CHANNEL_WEB,
   GELATO_QUOTE_TTL_MS,
   GELATO_TWO_DECIMAL_CURRENCIES,
   MINOR_UNIT_EXPONENT,
@@ -10,18 +12,37 @@ import {
   GELATO_QUOTE_COUNTRY_LEVEL_REASON,
   GelatoUnconfirmed,
 } from "@/lib/shared/pod/gelato/unconfirmed";
-import type {
-  GelatoOrder,
-  GelatoProduct,
-  GelatoQuoteResponse,
+import {
+  gelatoPlaceholderSchema,
+  gelatoStoreVariantSchema,
+  gelatoTemplateOptionSchema,
+  gelatoTemplateVariantSchema,
+  type GelatoOrder,
+  type GelatoProduct,
+  type GelatoQuoteResponse,
+  type GelatoStoreProduct,
+  type GelatoTemplate,
 } from "@/lib/shared/pod/gelato/schemas";
-import { PodOrderStatus, PodQuoteConfidence, PodStockStatus } from "@/lib/shared/pod/types";
+import {
+  PodOrderStatus,
+  PodQuoteConfidence,
+  PodStockStatus,
+  PodStoreConnection,
+  PodStoreProductStatus,
+} from "@/lib/shared/pod/types";
 import type {
   PodOrder,
   PodOrderInput,
   PodProduct,
   PodQuote,
   PodQuoteInput,
+  PodStoreCreateInput,
+  PodStoreProduct,
+  PodStoreUpdateInput,
+  PodStoreVariant,
+  PodTemplate,
+  PodTemplatePlaceholder,
+  PodTemplateVariant,
 } from "@/lib/shared/pod/types";
 
 export function toCents(amount: number): number {
@@ -267,4 +288,164 @@ const STOCK_STATUSES: Readonly<Record<string, PodStockStatus>> = {
 
 export function mapRegionStatus(raw: string): PodStockStatus {
   return STOCK_STATUSES[raw.trim().toLowerCase()] ?? PodStockStatus.Unknown;
+}
+
+const STORE_STATUS_MAP: Readonly<Record<string, PodStoreProductStatus>> = {
+  [PodStoreProductStatus.Created]: PodStoreProductStatus.Created,
+  [PodStoreProductStatus.PublishingQueued]: PodStoreProductStatus.PublishingQueued,
+  [PodStoreProductStatus.Publishing]: PodStoreProductStatus.Publishing,
+  [PodStoreProductStatus.PublishingError]: PodStoreProductStatus.PublishingError,
+  [PodStoreProductStatus.ReviewFailed]: PodStoreProductStatus.ReviewFailed,
+  [PodStoreProductStatus.Active]: PodStoreProductStatus.Active,
+};
+
+const STORE_CONNECTION_MAP: Readonly<Record<string, PodStoreConnection>> = {
+  [PodStoreConnection.Created]: PodStoreConnection.Created,
+  [PodStoreConnection.Connected]: PodStoreConnection.Connected,
+  [PodStoreConnection.NotConnected]: PodStoreConnection.NotConnected,
+  [PodStoreConnection.Ignored]: PodStoreConnection.Ignored,
+};
+
+const READ_ONLY_PRODUCT_KEYS: readonly string[] = [
+  "id",
+  "storeId",
+  "status",
+  "previewUrl",
+  "externalPreviewUrl",
+  "externalThumbnailUrl",
+  "publishingErrorCode",
+  "publishedAt",
+  "createdAt",
+  "updatedAt",
+  "variants",
+];
+
+export function mapStoreStatus(raw: string | undefined): PodStoreProductStatus {
+  return (
+    (raw !== undefined ? STORE_STATUS_MAP[raw.toLowerCase()] : undefined) ??
+    PodStoreProductStatus.Unknown
+  );
+}
+
+export function mapStoreConnection(raw: string | undefined): PodStoreConnection {
+  return (
+    (raw !== undefined ? STORE_CONNECTION_MAP[raw.toLowerCase()] : undefined) ??
+    PodStoreConnection.Unknown
+  );
+}
+
+function mapTemplatePlaceholders(items: unknown[] | undefined): PodTemplatePlaceholder[] {
+  const result: PodTemplatePlaceholder[] = [];
+  for (const item of items ?? []) {
+    const parsed = gelatoPlaceholderSchema.safeParse(item);
+    if (!parsed.success) continue;
+    result.push({
+      name: parsed.data.name,
+      printArea: parsed.data.printArea ?? null,
+      widthMm: parsed.data.width,
+      heightMm: parsed.data.height,
+    });
+  }
+  return result;
+}
+
+function mapTemplateVariant(raw: unknown): PodTemplateVariant | null {
+  const parsed = gelatoTemplateVariantSchema.safeParse(raw);
+  if (!parsed.success) return null;
+  const options = (parsed.data.variantOptions ?? []).flatMap((option) => {
+    const item = gelatoTemplateOptionSchema.safeParse(option);
+    return item.success ? [{ name: item.data.name, value: item.data.value }] : [];
+  });
+  return {
+    id: parsed.data.id,
+    title: parsed.data.title ?? "",
+    productUid: parsed.data.productUid,
+    options,
+    imagePlaceholders: mapTemplatePlaceholders(parsed.data.imagePlaceholders),
+  };
+}
+
+export function mapTemplate(template: GelatoTemplate): PodTemplate {
+  const variants: PodTemplateVariant[] = [];
+  for (const raw of template.variants ?? []) {
+    const variant = mapTemplateVariant(raw);
+    if (variant) variants.push(variant);
+  }
+  return {
+    id: template.id,
+    name: template.templateName ?? "",
+    title: template.title ?? "",
+    variants,
+  };
+}
+
+function mapStoreVariants(items: unknown[] | undefined): PodStoreVariant[] {
+  const result: PodStoreVariant[] = [];
+  for (const raw of items ?? []) {
+    const parsed = gelatoStoreVariantSchema.safeParse(raw);
+    if (!parsed.success) continue;
+    result.push({
+      id: parsed.data.id,
+      title: parsed.data.title ?? "",
+      productUid: parsed.data.productUid ?? "",
+      connection: mapStoreConnection(parsed.data.connectionStatus),
+      externalId: parsed.data.externalId ?? null,
+    });
+  }
+  return result;
+}
+
+export function mapStoreProduct(product: GelatoStoreProduct): PodStoreProduct {
+  return {
+    id: product.id,
+    storeId: product.storeId ?? "",
+    externalId: product.externalId ?? null,
+    title: product.title ?? "",
+    descriptionHtml: product.description ?? "",
+    status: mapStoreStatus(product.status),
+    publishingErrorCode: product.publishingErrorCode ?? null,
+    tags: storeProductTags(product),
+    variants: mapStoreVariants(product.variants),
+    updatedAt: product.updatedAt ?? null,
+  };
+}
+
+export function storeProductTags(product: Pick<GelatoStoreProduct, "tags">): string[] {
+  return (product.tags ?? []).filter((tag): tag is string => typeof tag === "string");
+}
+
+export function buildCreateFromTemplateRequest(input: PodStoreCreateInput) {
+  return {
+    templateId: input.templateId,
+    title: input.title,
+    description: input.descriptionHtml,
+    tags: input.tags,
+    publishProduct: false,
+    isVisibleInTheOnlineStore: false,
+    salesChannels: [GELATO_SALES_CHANNEL_WEB],
+    variants: input.variants.map((variant) => ({
+      templateVariantId: variant.templateVariantId,
+      imagePlaceholders: variant.placeholders.map((placeholder) => ({
+        name: placeholder.name,
+        fileUrl: placeholder.fileUrl,
+      })),
+    })),
+  };
+}
+
+export function buildUpdateBody(
+  current: GelatoStoreProduct,
+  patch: PodStoreUpdateInput,
+): Record<string, unknown> {
+  const body: Record<string, unknown> = { ...current };
+  for (const key of READ_ONLY_PRODUCT_KEYS) delete body[key];
+  const correlation = storeProductTags(current).filter((tag) =>
+    tag.startsWith(GELATO_CORRELATION_TAG_PREFIX),
+  );
+  return {
+    ...body,
+    title: patch.title,
+    description: patch.descriptionHtml,
+    tags: [...new Set([...patch.tags, ...correlation])],
+  };
 }

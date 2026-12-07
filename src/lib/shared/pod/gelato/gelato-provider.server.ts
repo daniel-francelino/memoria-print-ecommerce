@@ -7,6 +7,22 @@ import {
   GELATO_CATALOG_UID_PLACEHOLDER,
   GELATO_SEARCH_PRODUCTS_MAX,
   GELATO_DEFAULT_TIMEOUT_MS,
+  GELATO_DELETE_FAILURE_BODY,
+  GELATO_ECOMMERCE_BASE_URL,
+  GELATO_LIST_ORDER_DIRECTION,
+  GELATO_LIST_ORDER_FIELD,
+  GELATO_PATH_ID_PATTERN,
+  GELATO_PRODUCT_ID_PLACEHOLDER,
+  GELATO_STORE_CREATE_FROM_TEMPLATE_PATH,
+  GELATO_STORE_DISCONNECT_PATH,
+  GELATO_STORE_ID_PLACEHOLDER,
+  GELATO_STORE_LIST_MAX_PAGES,
+  GELATO_STORE_LIST_PAGE_SIZE,
+  GELATO_STORE_PRODUCT_PATH,
+  GELATO_STORE_PRODUCTS_PATH,
+  GELATO_STORE_PUBLISH_PATH,
+  GELATO_TEMPLATE_ID_PLACEHOLDER,
+  GELATO_TEMPLATE_PATH,
   GELATO_ORDER_BASE_URL,
   GELATO_ORDER_CANCEL_PATH,
   GELATO_ORDER_PATH,
@@ -24,17 +40,26 @@ import {
 import {
   GELATO_CREATE_AMBIGUOUS_REASON,
   GELATO_CREATE_AMBIGUOUS_STATUSES,
+  GELATO_DELETE_NOT_APPLIED_REASON,
   GELATO_SEARCH_EMPTY_REASON,
   GELATO_SEARCH_INCONCLUSIVE_REASON,
   GELATO_SEARCH_REFERENCE_FIELD,
+  GELATO_STORE_LIST_INCONCLUSIVE_REASON,
+  GELATO_STORE_LIST_TRUNCATED_REASON,
+  GELATO_STORE_UNEXPECTED_CREATE_REASON,
   GelatoUnconfirmed,
 } from "@/lib/shared/pod/gelato/unconfirmed";
 import {
   assertSupportedCurrency,
   assertValidOrderInput,
+  buildCreateFromTemplateRequest,
   buildOrderRequest,
   buildQuoteRequest,
+  buildUpdateBody,
   mapOrder,
+  mapStoreProduct,
+  mapTemplate,
+  storeProductTags,
   mapProduct,
   mapRegionStatus,
   mapQuoteResponse,
@@ -48,6 +73,10 @@ import {
   gelatoProductSearchSchema,
   gelatoQuoteResponseSchema,
   gelatoRegionAvailabilitySchema,
+  gelatoStoreProductListSchema,
+  gelatoStoreProductSchema,
+  gelatoTemplateSchema,
+  type GelatoStoreProduct,
 } from "@/lib/shared/pod/gelato/schemas";
 import type { PodProvider } from "@/lib/shared/pod/provider";
 import {
@@ -62,12 +91,21 @@ import {
   type PodQuote,
   type PodQuoteInput,
   type PodReferenceLookup,
+  type PodStoreCreateInput,
+  type PodStoreCreateResult,
+  type PodStoreDeleteResult,
+  type PodStoreLookup,
+  type PodStoreProduct,
+  type PodStorePublishOptions,
+  type PodStoreUpdateInput,
+  type PodTemplate,
 } from "@/lib/shared/pod/types";
 
 export type GelatoFetch = (input: string, init: RequestInit) => Promise<Response>;
 
 export type GelatoConfig = {
   apiKey: string;
+  storeId?: string;
   fetch?: GelatoFetch;
   now?: () => Date;
   timeoutMs?: number;
@@ -90,7 +128,10 @@ export function createGelatoPodProvider(config: GelatoConfig): PodProvider {
   const timeoutMs = config.timeoutMs ?? GELATO_DEFAULT_TIMEOUT_MS;
   const sleep = config.sleep ?? ((ms: number) => new Promise<void>((done) => setTimeout(done, ms)));
 
-  async function request(url: string, init: RequestInit): Promise<unknown> {
+  async function exchange(
+    url: string,
+    init: RequestInit,
+  ): Promise<{ status: number; text: string }> {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     const timedOut = (error: unknown) =>
@@ -111,14 +152,22 @@ export function createGelatoPodProvider(config: GelatoConfig): PodProvider {
       }
       if (!response.ok) throw podErrorFromStatus(response.status);
       try {
-        const text = await response.text();
-        return text.length === 0 ? null : JSON.parse(text);
+        return { status: response.status, text: await response.text() };
       } catch (error) {
         if (timedOut(error)) throw new PodError(PodErrorCode.Timeout);
         throw new PodError(PodErrorCode.UnexpectedResponse, response.status);
       }
     } finally {
       clearTimeout(timer);
+    }
+  }
+
+  async function request(url: string, init: RequestInit): Promise<unknown> {
+    const { status, text } = await exchange(url, init);
+    try {
+      return text.length === 0 ? null : JSON.parse(text);
+    } catch {
+      throw new PodError(PodErrorCode.UnexpectedResponse, status);
     }
   }
 
@@ -141,6 +190,68 @@ export function createGelatoPodProvider(config: GelatoConfig): PodProvider {
 
   function orderUrl(template: string, externalId: string): string {
     return `${GELATO_ORDER_BASE_URL}${template.replace(GELATO_ORDER_ID_PLACEHOLDER, encodeURIComponent(externalId))}`;
+  }
+
+  function pathId(value: string): string {
+    if (!GELATO_PATH_ID_PATTERN.test(value)) throw new PodError(PodErrorCode.InvalidRequest);
+    return encodeURIComponent(value);
+  }
+
+  function storeId(): string {
+    if (!config.storeId || !GELATO_PATH_ID_PATTERN.test(config.storeId)) {
+      throw new PodError(PodErrorCode.NotConfigured);
+    }
+    return encodeURIComponent(config.storeId);
+  }
+
+  function templateUrl(templateId: string): string {
+    return `${GELATO_ECOMMERCE_BASE_URL}${GELATO_TEMPLATE_PATH.replace(GELATO_TEMPLATE_ID_PLACEHOLDER, pathId(templateId))}`;
+  }
+
+  function storeUrl(path: string, productId?: string): string {
+    const withStore = path.replace(GELATO_STORE_ID_PLACEHOLDER, storeId());
+    const resolved =
+      productId === undefined
+        ? withStore
+        : withStore.replace(GELATO_PRODUCT_ID_PLACEHOLDER, pathId(productId));
+    return `${GELATO_ECOMMERCE_BASE_URL}${resolved}`;
+  }
+
+  function parseStoreProductRaw(body: unknown): GelatoStoreProduct {
+    const parsed = gelatoStoreProductSchema.safeParse(body);
+    if (!parsed.success) throw new PodError(PodErrorCode.UnexpectedResponse, 200);
+    return parsed.data;
+  }
+
+  function parseStoreProduct(body: unknown): PodStoreProduct {
+    return mapStoreProduct(parseStoreProductRaw(body));
+  }
+
+  async function readStoreProduct(productId: string): Promise<GelatoStoreProduct> {
+    const body = await idempotentRequest(storeUrl(GELATO_STORE_PRODUCT_PATH, productId), {
+      method: "GET",
+    });
+    return parseStoreProductRaw(body);
+  }
+
+  async function storeProductIsGone(productId: string): Promise<boolean> {
+    try {
+      await readStoreProduct(productId);
+      return false;
+    } catch (error) {
+      if (error instanceof PodError && error.code === PodErrorCode.NotFound) return true;
+      throw error;
+    }
+  }
+
+  function listPageUrl(offset: number): string {
+    const query = new URLSearchParams({
+      order: GELATO_LIST_ORDER_DIRECTION,
+      orderBy: GELATO_LIST_ORDER_FIELD,
+      offset: String(offset),
+      limit: String(GELATO_STORE_LIST_PAGE_SIZE),
+    });
+    return `${storeUrl(GELATO_STORE_PRODUCTS_PATH)}?${query.toString()}`;
   }
 
   function parseOrder(body: unknown): PodOrder {
@@ -286,6 +397,110 @@ export function createGelatoPodProvider(config: GelatoConfig): PodProvider {
       const parsed = gelatoQuoteResponseSchema.safeParse(body);
       if (!parsed.success) throw new PodError(PodErrorCode.UnexpectedResponse, 200);
       return mapQuoteResponse(parsed.data, currency, startedAt, input.shipTo);
+    },
+    async getTemplate(templateId: string): Promise<PodTemplate> {
+      const body = await idempotentRequest(templateUrl(templateId), { method: "GET" });
+      const parsed = gelatoTemplateSchema.safeParse(body);
+      if (!parsed.success) throw new PodError(PodErrorCode.UnexpectedResponse, 200);
+      return mapTemplate(parsed.data);
+    },
+    async createStoreProductFromTemplate(
+      input: PodStoreCreateInput,
+    ): Promise<PodStoreCreateResult> {
+      pathId(input.templateId);
+      const url = storeUrl(GELATO_STORE_CREATE_FROM_TEMPLATE_PATH);
+      const payload = JSON.stringify(buildCreateFromTemplateRequest(input));
+      try {
+        const body = await request(url, { method: "POST", body: payload });
+        const parsed = gelatoStoreProductSchema.safeParse(body);
+        if (!parsed.success) {
+          return { kind: "unknown_outcome", reason: GELATO_STORE_UNEXPECTED_CREATE_REASON };
+        }
+        return { kind: "created", product: mapStoreProduct(parsed.data) };
+      } catch (error) {
+        if (error instanceof PodError && isAmbiguousCreateRejection(error)) {
+          return { kind: "unknown_outcome", reason: GELATO_CREATE_AMBIGUOUS_REASON };
+        }
+        if (error instanceof PodError && !CREATE_DEFINITE_FAILURES.has(error.code)) {
+          return { kind: "unknown_outcome", reason: error.code };
+        }
+        throw error;
+      }
+    },
+    async getStoreProduct(productId: string): Promise<PodStoreProduct> {
+      return mapStoreProduct(await readStoreProduct(productId));
+    },
+    async findStoreProductByTag(tag: string): Promise<PodStoreLookup> {
+      const matches = new Map<string, PodStoreProduct>();
+      let exhausted = false;
+      for (let page = 0; page < GELATO_STORE_LIST_MAX_PAGES; page += 1) {
+        const body = await idempotentRequest(listPageUrl(page * GELATO_STORE_LIST_PAGE_SIZE), {
+          method: "GET",
+        });
+        const parsed = gelatoStoreProductListSchema.safeParse(body);
+        if (!parsed.success) throw new PodError(PodErrorCode.UnexpectedResponse, 200);
+        for (const item of parsed.data.products) {
+          const product = gelatoStoreProductSchema.safeParse(item);
+          if (product.success && storeProductTags(product.data).includes(tag)) {
+            matches.set(product.data.id, mapStoreProduct(product.data));
+          }
+        }
+        if (parsed.data.products.length < GELATO_STORE_LIST_PAGE_SIZE) {
+          exhausted = true;
+          break;
+        }
+      }
+      if (matches.size > 1) throw new PodError(PodErrorCode.MultipleProducts, 200);
+      const [match] = matches.values();
+      if (match) return { kind: PodLookupKind.Found, product: match };
+      if (!GelatoUnconfirmed.StoreListTagFilter) {
+        return { kind: PodLookupKind.Inconclusive, reason: GELATO_STORE_LIST_INCONCLUSIVE_REASON };
+      }
+      if (!exhausted) {
+        return { kind: PodLookupKind.Inconclusive, reason: GELATO_STORE_LIST_TRUNCATED_REASON };
+      }
+      return { kind: PodLookupKind.NoneConfirmed };
+    },
+    async updateStoreProduct(
+      productId: string,
+      patch: PodStoreUpdateInput,
+    ): Promise<PodStoreProduct> {
+      const current = await readStoreProduct(productId);
+      const body = await request(storeUrl(GELATO_STORE_PRODUCT_PATH, productId), {
+        method: "PUT",
+        body: JSON.stringify(buildUpdateBody(current, patch)),
+      });
+      return parseStoreProduct(body);
+    },
+    async publishStoreProduct(
+      productId: string,
+      options: PodStorePublishOptions,
+    ): Promise<PodStoreProduct> {
+      const body = await request(storeUrl(GELATO_STORE_PUBLISH_PATH, productId), {
+        method: "POST",
+        body: JSON.stringify({ isVisibleInTheOnlineStore: options.visible }),
+      });
+      return parseStoreProduct(body);
+    },
+    async disconnectStoreProduct(productId: string): Promise<PodStoreProduct> {
+      const body = await request(storeUrl(GELATO_STORE_DISCONNECT_PATH, productId), {
+        method: "POST",
+      });
+      return parseStoreProduct(body);
+    },
+    async deleteStoreProduct(productId: string): Promise<PodStoreDeleteResult> {
+      const url = storeUrl(GELATO_STORE_PRODUCT_PATH, productId);
+      let text: string;
+      try {
+        text = (await exchange(url, { method: "DELETE" })).text;
+      } catch (error) {
+        if (await storeProductIsGone(productId).catch(() => false)) return { kind: "deleted" };
+        throw error;
+      }
+      if (text.includes(GELATO_DELETE_FAILURE_BODY)) {
+        return { kind: "not_applied", reason: GELATO_DELETE_NOT_APPLIED_REASON };
+      }
+      return (await storeProductIsGone(productId)) ? { kind: "deleted" } : { kind: "pending" };
     },
   };
 }

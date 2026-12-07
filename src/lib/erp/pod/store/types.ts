@@ -1,0 +1,55 @@
+export const PodStoreState = {
+  Creating: "creating",
+  CreateUnknown: "create_unknown",
+  CreateFailed: "create_failed",
+  Draft: "draft",
+  Publishing: "publishing",
+  Active: "active",
+  PublishFailed: "publish_failed",
+  Disconnected: "disconnected",
+  Deleting: "deleting",
+  Deleted: "deleted",
+} as const;
+export type PodStoreState = (typeof PodStoreState)[keyof typeof PodStoreState];
+
+export const PodStoreOp = {
+  Create: "create",
+  Publish: "publish",
+  Update: "update",
+  Disconnect: "disconnect",
+  Delete: "delete",
+} as const;
+export type PodStoreOp = (typeof PodStoreOp)[keyof typeof PodStoreOp];
+
+export const PodStoreVariantConnection = {
+  Pending: "pending",
+  Created: "created",
+  Connected: "connected",
+  NotConnected: "not_connected",
+  Ignored: "ignored",
+  Unknown: "unknown",
+} as const;
+export type PodStoreVariantConnection =
+  (typeof PodStoreVariantConnection)[keyof typeof PodStoreVariantConnection];
+
+export const PodStoreEventAction = {
+  Create: "create",
+  Link: "link",
+  Refresh: "refresh",
+  Reconcile: "reconcile",
+  Webhook: "webhook",
+  Publish: "publish",
+  Update: "update",
+  Disconnect: "disconnect",
+  Delete: "delete",
+  Override: "override",
+  AckImage: "ack_image",
+} as const;
+export type PodStoreEventAction = (typeof PodStoreEventAction)[keyof typeof PodStoreEventAction];
+
+export const PodStoreOutcome = {
+  Ok: "ok",
+  Failed: "failed",
+  Unknown: "unknown",
+} as const;
+export type PodStoreOutcome = (typeof PodStoreOutcome)[keyof typeof PodStoreOutcome];

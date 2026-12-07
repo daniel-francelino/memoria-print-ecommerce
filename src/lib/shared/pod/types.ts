@@ -160,3 +160,103 @@ export type PodReferenceLookup =
   | { kind: "found"; order: PodOrder }
   | { kind: "none_confirmed" }
   | { kind: "inconclusive"; reason: string };
+
+export const PodStoreProductStatus = {
+  Created: "created",
+  PublishingQueued: "publishing_queued",
+  Publishing: "publishing",
+  PublishingError: "publishing_error",
+  ReviewFailed: "review_failed",
+  Active: "active",
+  Unknown: "unknown",
+} as const;
+
+export type PodStoreProductStatus =
+  (typeof PodStoreProductStatus)[keyof typeof PodStoreProductStatus];
+
+export const PodStoreConnection = {
+  Created: "created",
+  Connected: "connected",
+  NotConnected: "not_connected",
+  Ignored: "ignored",
+  Unknown: "unknown",
+} as const;
+
+export type PodStoreConnection = (typeof PodStoreConnection)[keyof typeof PodStoreConnection];
+
+export type PodTemplatePlaceholder = {
+  name: string;
+  printArea: string | null;
+  widthMm: number;
+  heightMm: number;
+};
+
+export type PodTemplateOption = { name: string; value: string };
+
+export type PodTemplateVariant = {
+  id: string;
+  title: string;
+  productUid: string;
+  options: PodTemplateOption[];
+  imagePlaceholders: PodTemplatePlaceholder[];
+};
+
+export type PodTemplate = {
+  id: string;
+  name: string;
+  title: string;
+  variants: PodTemplateVariant[];
+};
+
+export type PodStoreVariant = {
+  id: string;
+  title: string;
+  productUid: string;
+  connection: PodStoreConnection;
+  externalId: string | null;
+};
+
+export type PodStoreProduct = {
+  id: string;
+  storeId: string;
+  externalId: string | null;
+  title: string;
+  descriptionHtml: string;
+  status: PodStoreProductStatus;
+  publishingErrorCode: string | null;
+  tags: string[];
+  variants: PodStoreVariant[];
+  updatedAt: string | null;
+};
+
+export type PodStoreCreateVariantInput = {
+  templateVariantId: string;
+  placeholders: { name: string; fileUrl: string }[];
+};
+
+export type PodStoreCreateInput = {
+  templateId: string;
+  title: string;
+  descriptionHtml: string;
+  tags: string[];
+  variants: PodStoreCreateVariantInput[];
+};
+
+export type PodStoreUpdateInput = {
+  title: string;
+  descriptionHtml: string;
+  tags: string[];
+};
+
+export type PodStorePublishOptions = { visible: boolean };
+
+export type PodStoreCreateResult =
+  { kind: "created"; product: PodStoreProduct } | { kind: "unknown_outcome"; reason: string };
+
+export type PodStoreLookup =
+  | { kind: "found"; product: PodStoreProduct }
+  | { kind: "none_confirmed" }
+  | { kind: "inconclusive"; reason: string };
+
+export type PodStoreDeleteResult =
+  { kind: "deleted" } | { kind: "pending" } | { kind: "not_applied"; reason: string };

@@ -147,6 +147,8 @@ export const Action = {
     Send: "pod.send",
     Cancel: "pod.cancel",
     Reprint: "pod.reprint",
+    StoreManage: "pod.store_manage",
+    StorePublish: "pod.store_publish",
   },
   Returns: {
     View: "returns.view",

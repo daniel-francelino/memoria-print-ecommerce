@@ -316,6 +316,15 @@ const messages: Record<string, string> = {
   pod_link_not_found: "Vínculo com o fornecedor de impressão não encontrado.",
   pod_provider_not_found: "Fornecedor de impressão não encontrado.",
   pod_variant_already_linked: "Esta variação já tem um vínculo ativo com outro fornecedor.",
+  store_not_found: "Produto da loja Gelato não encontrado.",
+  store_state_invalid: "Esta mudança de estado do produto da loja Gelato não é permitida.",
+  store_in_flight:
+    "Já há uma operação em andamento neste produto da loja Gelato. Aguarde ou verifique o estado.",
+  store_duplicate:
+    "Já existe um produto da loja Gelato para este produto e template, ou a variação já está vinculada a outro produto.",
+  store_uid_mismatch: "A Gelato devolveu um produto diferente do template. Nada foi vinculado.",
+  store_open_orders: "Há pedidos em produção para estas variações.",
+  store_links_pending: "Vincule as variações antes de publicar o produto na Gelato.",
   pod_provider_inactive: "O fornecedor de impressão está inativo.",
   pod_provider_not_configured: "A conexão com o fornecedor de impressão não está configurada.",
   pod_provider_auth: "O fornecedor de impressão recusou as credenciais configuradas.",
