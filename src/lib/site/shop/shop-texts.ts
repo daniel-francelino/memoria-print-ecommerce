@@ -572,6 +572,13 @@ export interface ShopTexts {
     defaultVariant: string;
     galleryLabel: string;
     added: string;
+    zoomOpen: string;
+    zoomTitle: string;
+    zoomIn: string;
+    zoomOut: string;
+    zoomReset: string;
+    zoomClose: string;
+    zoomHint: string;
   };
   timeline: {
     label: string;
@@ -1352,6 +1359,14 @@ const pt: ShopTexts = {
     defaultVariant: "Formato único",
     galleryLabel: "Imagens do print",
     added: "Print adicionado à sacola.",
+    zoomOpen: "Ampliar imagem",
+    zoomTitle: "Imagem ampliada",
+    zoomIn: "Aumentar zoom",
+    zoomOut: "Diminuir zoom",
+    zoomReset: "Repor zoom",
+    zoomClose: "Fechar",
+    zoomHint:
+      "Use a roda do rato, os botões ou o gesto de pinça para ampliar e arraste para mover.",
   },
   timeline: {
     label: "Estado da encomenda",
@@ -2215,6 +2230,13 @@ const en: ShopTexts = {
     defaultVariant: "Single size",
     galleryLabel: "Print images",
     added: "Print added to your bag.",
+    zoomOpen: "Enlarge image",
+    zoomTitle: "Enlarged image",
+    zoomIn: "Zoom in",
+    zoomOut: "Zoom out",
+    zoomReset: "Reset zoom",
+    zoomClose: "Close",
+    zoomHint: "Use the mouse wheel, the buttons or a pinch gesture to zoom, and drag to move.",
   },
   timeline: {
     label: "Order status",
@@ -3077,6 +3099,14 @@ const es: ShopTexts = {
     defaultVariant: "Formato único",
     galleryLabel: "Imágenes del print",
     added: "Print añadido a tu cesta.",
+    zoomOpen: "Ampliar imagen",
+    zoomTitle: "Imagen ampliada",
+    zoomIn: "Acercar",
+    zoomOut: "Alejar",
+    zoomReset: "Restablecer zoom",
+    zoomClose: "Cerrar",
+    zoomHint:
+      "Usa la rueda del ratón, los botones o el gesto de pellizco para ampliar y arrastra para mover.",
   },
   timeline: {
     label: "Estado del pedido",
