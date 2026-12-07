@@ -583,7 +583,6 @@ export interface ShopTexts {
     heading: Record<AccountFormKey, string>;
     lead: Record<AccountFormKey, string>;
     email: string;
-    emailHint: string;
     password: {
       label: string;
       show: string;
@@ -1380,7 +1379,6 @@ const pt: ShopTexts = {
       resetPassword: "Escolha a palavra-passe da sua conta.",
     },
     email: "E-mail",
-    emailHint: "As encomendas feitas com este e-mail aparecem na sua conta.",
     password: {
       label: "Palavra-passe",
       show: "Mostrar palavra-passe",
@@ -2242,7 +2240,6 @@ const en: ShopTexts = {
       resetPassword: "Choose a password for your account.",
     },
     email: "Email",
-    emailHint: "Orders placed with this email show up in your account.",
     password: {
       label: "Password",
       show: "Show password",
@@ -3104,7 +3101,6 @@ const es: ShopTexts = {
       resetPassword: "Elige la contraseña de tu cuenta.",
     },
     email: "Correo electrónico",
-    emailHint: "Los pedidos hechos con este correo aparecen en tu cuenta.",
     password: {
       label: "Contraseña",
       show: "Mostrar contraseña",

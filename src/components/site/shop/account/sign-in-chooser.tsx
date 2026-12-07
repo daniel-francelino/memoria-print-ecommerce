@@ -74,19 +74,15 @@ export function SignInChooser({
           onChange={(event) => setEmail(event.target.value)}
           required
         />
-        <p className="text-sm text-tinta-suave">
-          {isSignUp ? (
-            <>
-              {texts.terms.lead}
-              <LegalLink page={LegalPage.Terms}>{texts.terms.terms}</LegalLink>
-              {texts.terms.join}
-              <LegalLink page={LegalPage.Privacy}>{texts.terms.privacy}</LegalLink>
-              {texts.terms.end}
-            </>
-          ) : (
-            texts.emailHint
-          )}
-        </p>
+        {isSignUp ? (
+          <p className="text-sm text-tinta-suave">
+            {texts.terms.lead}
+            <LegalLink page={LegalPage.Terms}>{texts.terms.terms}</LegalLink>
+            {texts.terms.join}
+            <LegalLink page={LegalPage.Privacy}>{texts.terms.privacy}</LegalLink>
+            {texts.terms.end}
+          </p>
+        ) : null}
         {isSignUp ? (
           <NewsletterConsentField checked={newsletter} onCheckedChange={setNewsletter} />
         ) : null}
