@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, createFileRoute, notFound } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import type { AddOutcome } from "@/components/site/shop/add-to-cart-button";
 import { ProductDetail } from "@/components/site/shop/product-detail";
 import {
@@ -8,7 +8,6 @@ import {
   ShopLoading,
   ShopLoadingVariant,
 } from "@/components/site/shop/shop-states";
-import { shopLinkClass } from "@/components/site/shop/shop-styles";
 import { UnavailableProduct } from "@/components/site/shop/unavailable-product";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { useSelectedCurrency } from "@/components/site/shop/use-selected-currency";
@@ -93,7 +92,7 @@ function ProductBody({ marketId, productId }: { marketId: string; productId: str
 }
 
 function ShopProductPage() {
-  const { productId, lang } = Route.useParams();
+  const { productId } = Route.useParams();
   const { country } = Route.useSearch();
   const texts = useShopTexts();
   const { markets, market: selected } = useSelectedMarket();
@@ -105,9 +104,6 @@ function ShopProductPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <Link to="/$lang/collection" params={{ lang }} className={shopLinkClass}>
-        {texts.product.back}
-      </Link>
       {markets.isPending ? <ShopLoading variant={ShopLoadingVariant.Product} /> : null}
       {markets.isError ? (
         <ShopError message={texts.errors.product} onRetry={() => markets.refetch()} />

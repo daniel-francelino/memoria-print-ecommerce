@@ -4,6 +4,7 @@ import { LayoutView } from "@/components/site/render/layouts";
 import { useInternalLinkClick } from "@/components/site/render/use-internal-links";
 import { CountryBar } from "@/components/site/shop/country-bar";
 import { PreferencesMenu } from "@/components/site/shop/preferences-menu";
+import { ShopBreadcrumbs } from "@/components/site/shop/shop-breadcrumbs";
 import { shopLinkClass } from "@/components/site/shop/shop-styles";
 import { ShopLanguageContext, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import logoMemoria from "@/assets/shared/logo-memoria-transparent.png";
@@ -94,6 +95,7 @@ export function ShopShell({
         <div className={frame} onClick={onClick}>
           {header ? <LayoutView layout={header} /> : null}
           {minimalHeader ? null : <CountryBar />}
+          {minimalHeader ? null : <ShopBreadcrumbs />}
           <main className={body}>{children}</main>
           {footer ? <LayoutView layout={footer} /> : null}
         </div>

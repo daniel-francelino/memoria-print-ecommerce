@@ -1,5 +1,6 @@
 import { useRouter } from "@tanstack/react-router";
 import { useCallback, useEffect } from "react";
+import { PreferencesMenu } from "@/components/site/shop/preferences-menu";
 import { rememberLanguage, useLanguage } from "@/lib/shared/language";
 import type { PublicPageData } from "@/lib/shared/content/public-page";
 import { RenderPageView } from "./render-page";
@@ -38,7 +39,12 @@ export function PublicPageView({ page }: { page: PublicPageData }) {
 
   return (
     <div onClick={onClick}>
-      <RenderPageView model={page.model} language={language} onLanguageChange={onLanguageChange} />
+      <RenderPageView
+        model={page.model}
+        language={language}
+        onLanguageChange={onLanguageChange}
+        preferences={<PreferencesMenu onLanguageChange={onLanguageChange} />}
+      />
     </div>
   );
 }
