@@ -50,6 +50,10 @@
   --color-amarelo: var(--amarelo);
   --color-argila: var(--argila);
   --color-borda: var(--borda);
+  --color-google-red: #ea4335;
+  --color-google-blue: #4285f4;
+  --color-google-yellow: #fbbc05;
+  --color-google-green: #34a853;
 
   /* Mapeamento shadcn */
   --color-background: var(--background);
