@@ -259,6 +259,7 @@ export const publishedShowcaseSchema = z.object({
       title: anyTranslatable,
       text: anyTranslatable,
       alt: anyTranslatable,
+      description: productDescriptionSchema.optional(),
       image: publishedImage,
       price: z.object({ fromCents: z.number().int() }).nullable(),
     }),
