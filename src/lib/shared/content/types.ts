@@ -250,7 +250,7 @@ export type PublishedSite = {
       title: Translatable;
       text: Translatable;
       alt: Translatable;
-      description?: RichTranslatable;
+      description?: RichTranslatable | undefined;
       image: PublishedImage | null;
       price: { fromCents: number } | null;
     }[];
