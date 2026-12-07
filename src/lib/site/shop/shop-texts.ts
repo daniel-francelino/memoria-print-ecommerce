@@ -1373,7 +1373,7 @@ const pt: ShopTexts = {
       resetPassword: "Definir palavra-passe",
     },
     lead: {
-      signIn: "Indique o seu e-mail. Enviamos um código para entrar, sem palavra-passe.",
+      signIn: "Entre com o seu e-mail e a sua palavra-passe.",
       signUp: "Indique o seu e-mail. Enviamos um código para criar a sua conta.",
       forgot: "Indique o seu e-mail. Enviamos um código para definir uma nova palavra-passe.",
       password: "Entre com o seu e-mail e a sua palavra-passe.",
@@ -2235,7 +2235,7 @@ const en: ShopTexts = {
       resetPassword: "Set password",
     },
     lead: {
-      signIn: "Enter your email. We send a code so you can sign in, no password needed.",
+      signIn: "Sign in with your email and password.",
       signUp: "Enter your email. We send a code to create your account.",
       forgot: "Enter your email. We send a code to set a new password.",
       password: "Sign in with your email and password.",
@@ -3097,7 +3097,7 @@ const es: ShopTexts = {
       resetPassword: "Definir contraseña",
     },
     lead: {
-      signIn: "Indica tu correo. Te enviamos un código para entrar, sin contraseña.",
+      signIn: "Entra con tu correo y tu contraseña.",
       signUp: "Indica tu correo. Te enviamos un código para crear tu cuenta.",
       forgot: "Indica tu correo. Te enviamos un código para definir una nueva contraseña.",
       password: "Entra con tu correo y tu contraseña.",

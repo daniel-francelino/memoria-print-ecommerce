@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
 import { requestCodeFor } from "@/components/site/shop/account/email-code-request";
+import { GoogleButton } from "@/components/site/shop/account/google-button";
 import { PasswordField } from "@/components/site/shop/account/password-field";
 import { useFinishSignIn } from "@/components/site/shop/account/use-finish-sign-in";
 import { useAccountRun } from "@/components/site/shop/account/use-account-run";
@@ -26,7 +27,15 @@ import { cn } from "@/lib/shared/utils";
 const PASSWORD_FIELD_ID = "account-password";
 const EMAIL_FIELD_ID = "checkout-email";
 
-export function PasswordSignInForm({ returnTo }: { returnTo: string | undefined }) {
+export function PasswordSignInForm({
+  returnTo,
+  googleAvailable = false,
+  notice,
+}: {
+  returnTo: string | undefined;
+  googleAvailable?: boolean;
+  notice?: string | undefined;
+}) {
   const texts = useShopTexts().account;
   const language = useShopLanguage();
   const navigate = useNavigate();
@@ -103,20 +112,42 @@ export function PasswordSignInForm({ returnTo }: { returnTo: string | undefined 
         {busy ? texts.busy : texts.method.password}
       </button>
       <AccountMessage
-        message={failed ? texts.password.invalid : error}
+        message={failed ? texts.password.invalid : (error ?? notice)}
         kind={AccountMessageKind.Error}
       />
-      <button
-        type="button"
-        onClick={sendCode}
-        disabled={busy}
-        className={cn(shopSecondaryButtonClass, "w-full")}
-      >
-        {texts.password.useCode}
-      </button>
-      <Link to="/account/forgot-password" search={search} className={shopMutedLinkClass}>
-        {texts.password.forgot}
-      </Link>
+      {failed ? (
+        <button
+          type="button"
+          onClick={sendCode}
+          disabled={busy}
+          className={cn(shopSecondaryButtonClass, "w-full")}
+        >
+          {texts.password.useCode}
+        </button>
+      ) : null}
+      {googleAvailable ? (
+        <div className="flex flex-col gap-4">
+          <div className="flex items-center gap-3 text-sm text-tinta-suave">
+            <span className="h-px flex-1 bg-borda" aria-hidden />
+            <span>{texts.method.or}</span>
+            <span className="h-px flex-1 bg-borda" aria-hidden />
+          </div>
+          <GoogleButton />
+        </div>
+      ) : null}
+      <nav className="flex flex-col items-start">
+        <Link
+          to="/account/forgot-password"
+          search={search}
+          onClick={() => writeFlowEmail(email)}
+          className={shopMutedLinkClass}
+        >
+          {texts.password.forgot}
+        </Link>
+        <Link to="/account/sign-up" search={search} className={shopMutedLinkClass}>
+          {texts.link.signUp}
+        </Link>
+      </nav>
     </form>
   );
 }

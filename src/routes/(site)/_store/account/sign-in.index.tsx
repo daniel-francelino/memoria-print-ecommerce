@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AccountShell } from "@/components/site/shop/account/account-shell";
-import { SignInChooser, SignInChooserMode } from "@/components/site/shop/account/sign-in-chooser";
+import { PasswordSignInForm } from "@/components/site/shop/account/password-sign-in-form";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { getGoogleAvailability } from "@/lib/site/shop/account/account-google.functions";
 import { OAUTH_ERROR_PARAM, parseSignInSearch } from "@/lib/site/shop/account/account-auth-flow";
@@ -30,8 +30,7 @@ function SignInPage() {
   const google = Route.useLoaderData();
   return (
     <AccountShell heading={texts.heading.signIn} lead={texts.lead.signIn}>
-      <SignInChooser
-        mode={SignInChooserMode.SignIn}
+      <PasswordSignInForm
         returnTo={returnTo}
         googleAvailable={google.available}
         notice={error === OAUTH_ERROR_PARAM ? texts.error.oauth : undefined}
