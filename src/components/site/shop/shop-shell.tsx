@@ -4,7 +4,6 @@ import { LayoutView } from "@/components/site/render/layouts";
 import { useInternalLinkClick } from "@/components/site/render/use-internal-links";
 import { CountryBar } from "@/components/site/shop/country-bar";
 import { PreferencesMenu } from "@/components/site/shop/preferences-menu";
-import { ShopCollectionsNav } from "@/components/site/shop/shop-collections-nav";
 import { shopLinkClass } from "@/components/site/shop/shop-styles";
 import { ShopLanguageContext, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import logoMemoria from "@/assets/shared/logo-memoria-transparent.png";
@@ -57,13 +56,11 @@ function UnavailableFrame({ children }: { children: ReactNode }) {
 export function ShopShell({
   chrome,
   minimalHeader,
-  hideCollectionsNav = false,
   onLanguageChange,
   children,
 }: {
   chrome: ShopChrome;
   minimalHeader: boolean;
-  hideCollectionsNav?: boolean;
   onLanguageChange: (language: Language) => void;
   children: ReactNode;
 }) {
@@ -97,7 +94,6 @@ export function ShopShell({
         <div className={frame} onClick={onClick}>
           {header ? <LayoutView layout={header} /> : null}
           {minimalHeader ? null : <CountryBar />}
-          {minimalHeader || hideCollectionsNav ? null : <ShopCollectionsNav />}
           <main className={body}>{children}</main>
           {footer ? <LayoutView layout={footer} /> : null}
         </div>

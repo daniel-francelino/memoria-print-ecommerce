@@ -93,9 +93,6 @@ export function PreferencesMenu({
               </label>
             ))}
           </RadioGroup>
-          <p className="text-xs text-tinta-suave">
-            {released.length > 1 ? texts.currencyHintMulti : texts.currencyHint}
-          </p>
         </section>
       </PopoverContent>
     </Popover>

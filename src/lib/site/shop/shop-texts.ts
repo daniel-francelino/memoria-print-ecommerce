@@ -122,8 +122,6 @@ export interface ShopTexts {
     trigger: string;
     language: string;
     currency: string;
-    currencyHint: string;
-    currencyHintMulti: string;
     currencyChangeFailed: string;
   };
   waitlist: {
@@ -844,9 +842,6 @@ const pt: ShopTexts = {
     trigger: "Idioma e moeda",
     language: "Idioma",
     currency: "Moeda",
-    currencyHint: "Os preços são apresentados e cobrados em euros.",
-    currencyHintMulti:
-      "Os preços são apresentados e cobrados na moeda escolhida. Ao mudar de moeda, a sua sacola é atualizada.",
     currencyChangeFailed:
       "Não foi possível mudar de moeda agora. A sua sacola mantém a moeda anterior.",
   },
@@ -1715,9 +1710,6 @@ const en: ShopTexts = {
     trigger: "Language and currency",
     language: "Language",
     currency: "Currency",
-    currencyHint: "Prices are shown and charged in euros.",
-    currencyHintMulti:
-      "Prices are shown and charged in the chosen currency. Changing currency updates your bag.",
     currencyChangeFailed:
       "Could not change currency right now. Your bag keeps its previous currency.",
   },
@@ -2577,9 +2569,6 @@ const es: ShopTexts = {
     trigger: "Idioma y moneda",
     language: "Idioma",
     currency: "Moneda",
-    currencyHint: "Los precios se muestran y se cobran en euros.",
-    currencyHintMulti:
-      "Los precios se muestran y se cobran en la moneda elegida. Al cambiar de moneda se actualiza tu bolsa.",
     currencyChangeFailed:
       "No se pudo cambiar la moneda ahora. Tu bolsa mantiene la moneda anterior.",
   },
