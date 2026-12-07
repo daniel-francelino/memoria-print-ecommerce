@@ -41,14 +41,14 @@ export function ShopBreadcrumbs() {
   const trail = ((): Crumb[] | null => {
     if (routeId === ROUTE_COLLECTION_INDEX) return [home, { label: collections.label }];
     if (routeId === ROUTE_COLLECTION) {
-      const entry = Object.values(site.collections).find((item) => item.slug === params.slug);
+      const entry = Object.values(site.collections).find((item) => item.slug === params["slug"]);
       return [home, collections, ...(entry ? [{ label: entry.name }] : [])];
     }
     if (routeId === ROUTE_PRODUCT) {
       const owner = showcaseCollections(site)?.find((collection) =>
-        collection.prints.some((print) => print.id === params.productId),
+        collection.prints.some((print) => print.id === params["productId"]),
       );
-      const print = owner?.prints.find((item) => item.id === params.productId);
+      const print = owner?.prints.find((item) => item.id === params["productId"]);
       const name = print?.title[language];
       return [
         home,
