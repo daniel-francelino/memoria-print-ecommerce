@@ -4,7 +4,7 @@ import {
   createGelatoPodProvider,
   type GelatoFetch,
 } from "@/lib/shared/pod/gelato/gelato-provider.server";
-import { buildQuoteRequest, toCents } from "@/lib/shared/pod/gelato/mapping";
+import { buildQuoteRequest, mapProduct, toCents } from "@/lib/shared/pod/gelato/mapping";
 
 const json = (body: unknown) =>
   new Response(JSON.stringify(body), { headers: { "Content-Type": "application/json" } });
@@ -127,5 +127,27 @@ describe("gelato mapping", () => {
       () => new Date(calls++ * 60_000),
     ).quote(quoteInput);
     expect(quotes[0]?.validUntil).toBe("1970-01-01T00:15:00.000Z");
+  });
+});
+
+describe("gelato product mapping", () => {
+  it("keeps only millimetre dimensions and normalized countries", () => {
+    const mapped = mapProduct({
+      productUid: "u",
+      title: "T",
+      dimensions: {
+        Width: { value: 10, measureUnit: "mm" },
+        Height: { value: 5, measureUnit: "in" },
+      },
+      supportedCountries: [" pt ", "BR", "BR", "bad"],
+    });
+    expect(mapped.dimensionsMm).toEqual({ widthMm: 10, heightMm: null });
+    expect(mapped.supportedCountries).toEqual(["BR", "PT"]);
+    expect(mapped.title).toBe("T");
+  });
+
+  it("omits fields the response did not carry", () => {
+    const mapped = mapProduct({ productUid: "u" });
+    expect(Object.keys(mapped).sort()).toEqual(["details", "productUid", "title"]);
   });
 });

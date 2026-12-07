@@ -1,15 +1,28 @@
 import { Globe } from "lucide-react";
 import { useRef, useState } from "react";
-import { InlineNote, ToneBadge, type Tone } from "@/components/erp/catalog/external-supply-parts";
+import {
+  InlineNote,
+  NETWORK_ERROR_MESSAGE,
+  ToneBadge,
+  type Tone,
+} from "@/components/erp/catalog/external-supply-parts";
 import { SectionCard } from "@/components/shared/admin/section-card";
 import { SelectField, TextAreaField, TextField } from "@/components/shared/admin/form-fields";
 import { Button } from "@/components/shared/ui/button";
 import { useServerAction } from "@/hooks/shared/use-server-action";
 import {
+  DESTINATIONS_BLOCKED_ERROR,
+  DESTINATIONS_BLOCKED_SUFFIX,
+  DESTINATIONS_EMPTY_PROPOSAL_NOTE,
+  DESTINATIONS_INSPECT_BUSY_LABEL,
+  DESTINATIONS_INSPECT_LABEL,
+  DESTINATIONS_NEED_INSPECTION_NOTE,
+  DESTINATIONS_PROPOSED_NOTE,
   LINK_LOCKED_BY_PRICE_NOTE,
   validateDestination,
 } from "@/lib/erp/catalog/external-supply-view";
-import { setPodDestination } from "@/lib/erp/pod/links.functions";
+import { inspectPodProduct, setPodDestination } from "@/lib/erp/pod/links.functions";
+import type { PodProductView } from "@/lib/erp/pod/product-inspect";
 import {
   POD_EVIDENCE_MAX,
   PodDestinationStatus,
@@ -47,9 +60,55 @@ export function VariantPodDestinationsCard({
   const [editing, setEditing] = useState<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [inspecting, setInspecting] = useState(false);
+  const [inspected, setInspected] = useState<PodProductView | null>(null);
+  const [inspectError, setInspectError] = useState<string | null>(null);
 
   const editable = canLink && link !== null && link.status !== PodLinkStatus.Retired;
   const current = link?.destinations.find((item) => item.country === country);
+
+  const countryNames = new Map(countries.map((item) => [item.code, item.name]));
+  const labelOf = (code: string) => {
+    const name = countryNames.get(code);
+    return name ? `${name} (${code})` : code;
+  };
+  const blockedCodes = new Set(inspected?.blockedDestinations ?? []);
+  const baseOptions = inspected
+    ? [
+        ...inspected.proposedDestinations.map((code) => ({ value: code, label: labelOf(code) })),
+        ...inspected.blockedDestinations.map((code) => ({
+          value: code,
+          label: `${labelOf(code)} · ${DESTINATIONS_BLOCKED_SUFFIX}`,
+          disabled: status !== PodDestinationStatus.Unavailable,
+        })),
+      ]
+    : countries.map((item) => ({ value: item.code, label: `${item.name} (${item.code})` }));
+  const countryOptions =
+    editing !== null && !baseOptions.some((item) => item.value === editing)
+      ? [...baseOptions, { value: editing, label: labelOf(editing) }]
+      : baseOptions;
+
+  const inspect = async () => {
+    if (!link) return;
+    setInspecting(true);
+    setInspectError(null);
+    try {
+      const result = await inspectPodProduct({
+        data: { provider: link.provider, productUid: link.productUid },
+      });
+      if (result.ok) {
+        setInspected(result.product);
+      } else {
+        setInspected(null);
+        setInspectError(result.message);
+      }
+    } catch {
+      setInspected(null);
+      setInspectError(NETWORK_ERROR_MESSAGE);
+    } finally {
+      setInspecting(false);
+    }
+  };
 
   const edit = (destination: PodDestinationView) => {
     setEditing(destination.country);
@@ -78,6 +137,12 @@ export function VariantPodDestinationsCard({
     const next = validateDestination({ status, fulfillmentCountry: fulfillment, evidence });
     if (!/^[A-Z]{2}$/.test(country.trim().toUpperCase())) {
       next["country"] = "Escolha o país do destino.";
+    }
+    if (
+      blockedCodes.has(country.trim().toUpperCase()) &&
+      status !== PodDestinationStatus.Unavailable
+    ) {
+      next["country"] = DESTINATIONS_BLOCKED_ERROR;
     }
     setErrors(next);
     if (Object.keys(next).length > 0) return;
@@ -177,6 +242,31 @@ export function VariantPodDestinationsCard({
             void save();
           }}
         >
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={inspecting}
+              onClick={() => void inspect()}
+            >
+              {inspecting ? DESTINATIONS_INSPECT_BUSY_LABEL : DESTINATIONS_INSPECT_LABEL}
+            </Button>
+          </div>
+          {inspectError ? (
+            <p role="alert" className="text-xs text-destructive">
+              {inspectError}
+            </p>
+          ) : null}
+          {inspected ? (
+            <InlineNote>
+              {inspected.proposedDestinations.length === 0
+                ? DESTINATIONS_EMPTY_PROPOSAL_NOTE
+                : DESTINATIONS_PROPOSED_NOTE}
+            </InlineNote>
+          ) : countryOptions.length === 0 ? (
+            <InlineNote>{DESTINATIONS_NEED_INSPECTION_NOTE}</InlineNote>
+          ) : null}
           {editing ? (
             <div className="flex flex-wrap items-center gap-2">
               <ToneBadge tone="neutral">Editando destino {editing}</ToneBadge>
@@ -186,7 +276,7 @@ export function VariantPodDestinationsCard({
             </div>
           ) : null}
           <div className="grid gap-4 sm:grid-cols-3">
-            {countries.length > 0 ? (
+            {countryOptions.length > 0 ? (
               <SelectField
                 id="pod-destination-country"
                 label="País"
@@ -195,10 +285,7 @@ export function VariantPodDestinationsCard({
                 onValueChange={setCountry}
                 placeholder="Escolha o país"
                 disabled={editing !== null}
-                options={countries.map((item) => ({
-                  value: item.code,
-                  label: `${item.name} (${item.code})`,
-                }))}
+                options={countryOptions}
                 error={errors["country"]}
               />
             ) : (

@@ -3,6 +3,8 @@ import type {
   PodOrder,
   PodOrderInput,
   PodProduct,
+  PodProductAvailability,
+  PodProductSearchInput,
   PodQuote,
   PodQuoteInput,
   PodReferenceLookup,
@@ -11,6 +13,8 @@ import type {
 export interface PodProvider {
   readonly provider: "gelato";
   getProduct(productUid: string): Promise<PodProduct>;
+  getRegionAvailability?(productUids: string[]): Promise<PodProductAvailability[]>;
+  searchProducts?(input: PodProductSearchInput): Promise<PodProduct[]>;
   listDestinations?(productUid: string): Promise<string[]>;
   quote(input: PodQuoteInput): Promise<PodQuote[]>;
   validateOrderInput?(input: PodOrderInput): void;

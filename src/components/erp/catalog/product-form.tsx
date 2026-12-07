@@ -16,6 +16,7 @@ import {
   ProductVariantsField,
   type VariantsPermissions,
 } from "@/components/erp/catalog/product-variants-field";
+import { ProductPodGroupLinkCard } from "@/components/erp/catalog/product-pod-group-link-card";
 import { Button } from "@/components/shared/ui/button";
 import { Label } from "@/components/shared/ui/label";
 import { Switch } from "@/components/shared/ui/switch";
@@ -337,6 +338,8 @@ export function ProductForm({
           disabled={form.busy}
         />
       ) : null}
+
+      {product && variants ? <ProductPodGroupLinkCard productId={product.id} /> : null}
 
       {product && variants ? (
         <ProductVariantsField

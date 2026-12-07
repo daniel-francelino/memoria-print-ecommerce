@@ -10,9 +10,19 @@ import {
   GELATO_QUOTE_COUNTRY_LEVEL_REASON,
   GelatoUnconfirmed,
 } from "@/lib/shared/pod/gelato/unconfirmed";
-import type { GelatoOrder, GelatoQuoteResponse } from "@/lib/shared/pod/gelato/schemas";
-import { PodOrderStatus, PodQuoteConfidence } from "@/lib/shared/pod/types";
-import type { PodOrder, PodOrderInput, PodQuote, PodQuoteInput } from "@/lib/shared/pod/types";
+import type {
+  GelatoOrder,
+  GelatoProduct,
+  GelatoQuoteResponse,
+} from "@/lib/shared/pod/gelato/schemas";
+import { PodOrderStatus, PodQuoteConfidence, PodStockStatus } from "@/lib/shared/pod/types";
+import type {
+  PodOrder,
+  PodOrderInput,
+  PodProduct,
+  PodQuote,
+  PodQuoteInput,
+} from "@/lib/shared/pod/types";
 
 export function toCents(amount: number): number {
   return Math.round(Number((amount * 10 ** MINOR_UNIT_EXPONENT).toFixed(6)));
@@ -189,4 +199,72 @@ export function assertValidOrderInput(input: PodOrderInput): string {
     );
   if (!valid) throw new PodError(PodErrorCode.InvalidRequest);
   return currency;
+}
+
+const COUNTRY_PATTERN = /^[A-Z]{2}$/;
+const ORIENTATION_ATTRIBUTE = "Orientation";
+const WIDTH_DIMENSION = "Width";
+const HEIGHT_DIMENSION = "Height";
+const MILLIMETER_UNIT = "mm";
+
+function normalizeCountries(values: string[]): string[] {
+  const codes = values
+    .map((value) => value.trim().toUpperCase())
+    .filter((value) => COUNTRY_PATTERN.test(value));
+  return [...new Set(codes)].sort();
+}
+
+function readDimensionMm(dimensions: NonNullable<GelatoProduct["dimensions"]>, key: string) {
+  const entry = dimensions[key];
+  if (!entry || entry.measureUnit.toLowerCase() !== MILLIMETER_UNIT || entry.value <= 0)
+    return null;
+  return entry.value;
+}
+
+function stringAttributes(source: Record<string, unknown>): Record<string, string> {
+  const result: Record<string, string> = {};
+  for (const [key, value] of Object.entries(source)) {
+    if (typeof value === "string") result[key] = value;
+  }
+  return result;
+}
+
+export function mapProduct(product: GelatoProduct): PodProduct {
+  const mapped: PodProduct = {
+    productUid: product.productUid,
+    title: product.title ?? null,
+    details: product,
+  };
+  if (product.attributes) {
+    const attributes = stringAttributes(product.attributes);
+    mapped.attributes = attributes;
+  }
+  const orientation = mapped.attributes?.[ORIENTATION_ATTRIBUTE];
+  if (orientation) mapped.orientation = orientation;
+  if (product.dimensions) {
+    mapped.dimensionsMm = {
+      widthMm: readDimensionMm(product.dimensions, WIDTH_DIMENSION),
+      heightMm: readDimensionMm(product.dimensions, HEIGHT_DIMENSION),
+    };
+  }
+  if (product.supportedCountries) {
+    mapped.supportedCountries = normalizeCountries(product.supportedCountries);
+  }
+  if (product.notSupportedCountries) {
+    mapped.notSupportedCountries = normalizeCountries(product.notSupportedCountries);
+  }
+  if (product.isStockable !== undefined) mapped.isStockable = product.isStockable;
+  return mapped;
+}
+
+const STOCK_STATUSES: Readonly<Record<string, PodStockStatus>> = {
+  "in-stock": PodStockStatus.InStock,
+  "out-of-stock-replenishable": PodStockStatus.OutOfStockReplenishable,
+  "out-of-stock": PodStockStatus.OutOfStock,
+  "non-stockable": PodStockStatus.NonStockable,
+  "not-supported": PodStockStatus.NotSupported,
+};
+
+export function mapRegionStatus(raw: string): PodStockStatus {
+  return STOCK_STATUSES[raw.trim().toLowerCase()] ?? PodStockStatus.Unknown;
 }

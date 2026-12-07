@@ -24,6 +24,24 @@ export const podLinkVariantInput = z.object({
 });
 export type PodLinkVariantInput = z.infer<typeof podLinkVariantInput>;
 
+export const podInspectProductInput = z.object({
+  provider: z.string().regex(/^[a-z][a-z0-9_]{1,29}$/),
+  productUid: z.string().trim().min(1).max(POD_PRODUCT_UID_MAX),
+});
+export type PodInspectProductInput = z.infer<typeof podInspectProductInput>;
+
+export const podSuggestProductInput = z.object({
+  variantId: uuid,
+  provider: z.string().regex(/^[a-z][a-z0-9_]{1,29}$/),
+});
+export type PodSuggestProductInput = z.infer<typeof podSuggestProductInput>;
+
+export const podGroupLinkInput = z.object({
+  productId: uuid,
+  provider: z.string().regex(/^[a-z][a-z0-9_]{1,29}$/),
+});
+export type PodGroupLinkInput = z.infer<typeof podGroupLinkInput>;
+
 export const podLinkStatusInput = z.object({
   linkId: uuid,
   status: z.nativeEnum(PodLinkStatus),

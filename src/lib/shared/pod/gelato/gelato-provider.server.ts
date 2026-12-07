@@ -1,6 +1,11 @@
 import { PodError, PodErrorCode, podErrorFromStatus } from "@/lib/shared/pod/errors";
 import {
   GELATO_API_KEY_HEADER,
+  GELATO_AVAILABILITY_MAX_PRODUCTS,
+  GELATO_REGION_AVAILABILITY_PATH,
+  GELATO_CATALOG_SEARCH_PATH,
+  GELATO_CATALOG_UID_PLACEHOLDER,
+  GELATO_SEARCH_PRODUCTS_MAX,
   GELATO_DEFAULT_TIMEOUT_MS,
   GELATO_ORDER_BASE_URL,
   GELATO_ORDER_CANCEL_PATH,
@@ -30,13 +35,19 @@ import {
   buildOrderRequest,
   buildQuoteRequest,
   mapOrder,
+  mapProduct,
+  mapRegionStatus,
   mapQuoteResponse,
 } from "@/lib/shared/pod/gelato/mapping";
 import {
+  gelatoAvailabilityResponseSchema,
   gelatoOrderSchema,
   gelatoOrderSearchSchema,
+  gelatoProductAvailabilitySchema,
   gelatoProductSchema,
+  gelatoProductSearchSchema,
   gelatoQuoteResponseSchema,
+  gelatoRegionAvailabilitySchema,
 } from "@/lib/shared/pod/gelato/schemas";
 import type { PodProvider } from "@/lib/shared/pod/provider";
 import {
@@ -46,6 +57,8 @@ import {
   type PodOrder,
   type PodOrderInput,
   type PodProduct,
+  type PodProductAvailability,
+  type PodProductSearchInput,
   type PodQuote,
   type PodQuoteInput,
   type PodReferenceLookup,
@@ -209,11 +222,59 @@ export function createGelatoPodProvider(config: GelatoConfig): PodProvider {
       const body = await request(`${GELATO_PRODUCT_BASE_URL}${path}`, { method: "GET" });
       const parsed = gelatoProductSchema.safeParse(body);
       if (!parsed.success) throw new PodError(PodErrorCode.UnexpectedResponse, 200);
-      return {
-        productUid: parsed.data.productUid,
-        title: parsed.data.title ?? null,
-        details: parsed.data,
-      };
+      return mapProduct(parsed.data);
+    },
+    async getRegionAvailability(productUids: string[]): Promise<PodProductAvailability[]> {
+      const unique = [...new Set(productUids)];
+      if (unique.length < 1 || unique.length > GELATO_AVAILABILITY_MAX_PRODUCTS) {
+        throw new PodError(PodErrorCode.InvalidRequest);
+      }
+      const body = await idempotentRequest(
+        `${GELATO_PRODUCT_BASE_URL}${GELATO_REGION_AVAILABILITY_PATH}`,
+        { method: "POST", body: JSON.stringify({ products: unique }) },
+      );
+      const parsed = gelatoAvailabilityResponseSchema.safeParse(body);
+      if (!parsed.success) throw new PodError(PodErrorCode.UnexpectedResponse, 200);
+      const result: PodProductAvailability[] = [];
+      for (const item of parsed.data.productsAvailability) {
+        const product = gelatoProductAvailabilitySchema.safeParse(item);
+        if (!product.success) continue;
+        const regions = product.data.availability.flatMap((entry) => {
+          const region = gelatoRegionAvailabilitySchema.safeParse(entry);
+          if (!region.success) return [];
+          return [
+            {
+              regionUid: region.data.stockRegionUid,
+              status: mapRegionStatus(region.data.status),
+              replenishmentDate: region.data.replenishmentDate ?? null,
+            },
+          ];
+        });
+        result.push({ productUid: product.data.productUid, regions });
+      }
+      return result;
+    },
+    async searchProducts(input: PodProductSearchInput): Promise<PodProduct[]> {
+      const path = GELATO_CATALOG_SEARCH_PATH.replace(
+        GELATO_CATALOG_UID_PLACEHOLDER,
+        encodeURIComponent(input.catalogUid),
+      );
+      const limit = Math.min(
+        Math.max(input.limit ?? GELATO_SEARCH_PRODUCTS_MAX, 1),
+        GELATO_SEARCH_PRODUCTS_MAX,
+      );
+      const body = await idempotentRequest(`${GELATO_PRODUCT_BASE_URL}${path}`, {
+        method: "POST",
+        body: JSON.stringify({ attributeFilters: input.attributeFilters, limit, offset: 0 }),
+      });
+      const parsed = gelatoProductSearchSchema.safeParse(body);
+      if (!parsed.success) throw new PodError(PodErrorCode.UnexpectedResponse, 200);
+      const products: PodProduct[] = [];
+      for (const item of parsed.data.products) {
+        const product = gelatoProductSchema.safeParse(item);
+        if (product.success) products.push(mapProduct(product.data));
+      }
+      return products;
     },
     async quote(input: PodQuoteInput): Promise<PodQuote[]> {
       const currency = assertSupportedCurrency(input.currency);

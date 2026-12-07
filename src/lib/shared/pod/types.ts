@@ -13,10 +13,49 @@ export type PodFileSpec = {
   type: string;
 };
 
+export type PodDimensionsMm = {
+  widthMm: number | null;
+  heightMm: number | null;
+};
+
 export type PodProduct = {
   productUid: string;
   title: string | null;
   details: unknown;
+  dimensionsMm?: PodDimensionsMm;
+  orientation?: string;
+  attributes?: Record<string, string>;
+  supportedCountries?: string[];
+  notSupportedCountries?: string[];
+  isStockable?: boolean;
+};
+
+export type PodProductSearchInput = {
+  catalogUid: string;
+  attributeFilters: Record<string, string[]>;
+  limit?: number;
+};
+
+export const PodStockStatus = {
+  InStock: "in_stock",
+  OutOfStockReplenishable: "out_of_stock_replenishable",
+  OutOfStock: "out_of_stock",
+  NonStockable: "non_stockable",
+  NotSupported: "not_supported",
+  Unknown: "unknown",
+} as const;
+
+export type PodStockStatus = (typeof PodStockStatus)[keyof typeof PodStockStatus];
+
+export type PodRegionStock = {
+  regionUid: string;
+  status: PodStockStatus;
+  replenishmentDate: string | null;
+};
+
+export type PodProductAvailability = {
+  productUid: string;
+  regions: PodRegionStock[];
 };
 
 export type PodQuoteItem = {

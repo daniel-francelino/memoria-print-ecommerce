@@ -10,10 +10,14 @@ import {
   PodLookupKind,
   PodOrderStatus,
   PodQuoteConfidence,
+  PodStockStatus,
   type PodCreateOrderResult,
   type PodOrder,
   type PodOrderInput,
   type PodProduct,
+  type PodProductAvailability,
+  type PodProductSearchInput,
+  type PodRegionStock,
   type PodQuote,
   type PodQuoteInput,
   type PodReferenceLookup,
@@ -40,17 +44,91 @@ export type FakePodOptions = {
 };
 
 export const FAKE_PILOT_COUNTRY = "PT";
+export const FAKE_AVAILABILITY_MAX = 250;
 export const FAKE_QUOTE_TTL_MS = 15 * 60 * 1000;
 
 type FakeProductFixture = {
   title: string;
   unitCents: number;
   countries: string[];
+  notSupportedCountries: string[];
+  widthMm: number;
+  heightMm: number;
+  orientation: string;
+  isStockable: boolean;
+  attributes: Record<string, string>;
 };
 
 export const FAKE_PRODUCTS: Readonly<Record<string, FakeProductFixture>> = {
-  "fake-frame-30x40": { title: "Framed print 30x40", unitCents: 2400, countries: ["PT", "BR"] },
-  "fake-poster-50x70": { title: "Poster 50x70", unitCents: 1500, countries: ["PT"] },
+  "fake-frame-30x40": {
+    title: "Framed print 30x40",
+    unitCents: 2400,
+    countries: ["BR", "PT"],
+    notSupportedCountries: ["US"],
+    widthMm: 300,
+    heightMm: 400,
+    orientation: "ver",
+    isStockable: true,
+    attributes: { Orientation: "ver", PaperFormat: "30x40" },
+  },
+  "fake-poster-50x70": {
+    title: "Poster 50x70",
+    unitCents: 1500,
+    countries: ["PT"],
+    notSupportedCountries: ["BR", "US"],
+    widthMm: 500,
+    heightMm: 700,
+    orientation: "ver",
+    isStockable: false,
+    attributes: { Orientation: "ver", PaperFormat: "50x70" },
+  },
+  "fake-poster-a4-matte": {
+    title: "Poster A4 matte",
+    unitCents: 900,
+    countries: ["PT"],
+    notSupportedCountries: ["US"],
+    widthMm: 210,
+    heightMm: 297,
+    orientation: "ver",
+    isStockable: false,
+    attributes: { Orientation: "ver", PaperFormat: "A4", PaperType: "fake-matte" },
+  },
+  "fake-poster-a4-silk": {
+    title: "Poster A4 silk",
+    unitCents: 950,
+    countries: ["PT"],
+    notSupportedCountries: ["US"],
+    widthMm: 210,
+    heightMm: 297,
+    orientation: "ver",
+    isStockable: false,
+    attributes: { Orientation: "ver", PaperFormat: "A4", PaperType: "fake-silk" },
+  },
+  "fake-poster-a5-matte": {
+    title: "Poster A5 matte",
+    unitCents: 600,
+    countries: ["PT"],
+    notSupportedCountries: ["US"],
+    widthMm: 148,
+    heightMm: 210,
+    orientation: "ver",
+    isStockable: false,
+    attributes: { Orientation: "ver", PaperFormat: "A5", PaperType: "fake-matte" },
+  },
+};
+
+export const FAKE_CATALOG_UID = "posters";
+
+export const FAKE_STOCK: Readonly<Record<string, PodRegionStock[]>> = {
+  "fake-frame-30x40": [
+    { regionUid: "EU", status: PodStockStatus.InStock, replenishmentDate: null },
+    {
+      regionUid: "SA",
+      status: PodStockStatus.OutOfStockReplenishable,
+      replenishmentDate: "2026-12-20",
+    },
+    { regionUid: "US-CA", status: PodStockStatus.OutOfStock, replenishmentDate: null },
+  ],
 };
 
 const FAKE_SHIPMENTS = [
@@ -156,7 +234,46 @@ export function createFakePodProvider(options: FakePodOptions = {}): PodProvider
     async getProduct(productUid: string): Promise<PodProduct> {
       failIfConfigured();
       const found = fixture(productUid);
-      return { productUid, title: found.title, details: found };
+      return {
+        productUid,
+        title: found.title,
+        details: found,
+        dimensionsMm: { widthMm: found.widthMm, heightMm: found.heightMm },
+        orientation: found.orientation,
+        attributes: { ...found.attributes },
+        supportedCountries: [...found.countries],
+        notSupportedCountries: [...found.notSupportedCountries],
+        isStockable: found.isStockable,
+      };
+    },
+    async searchProducts(input: PodProductSearchInput): Promise<PodProduct[]> {
+      failIfConfigured();
+      if (input.catalogUid !== FAKE_CATALOG_UID) throw new PodError(PodErrorCode.NotFound, 404);
+      const matches = Object.keys(FAKE_PRODUCTS).filter((uid) =>
+        Object.entries(input.attributeFilters).every(([name, values]) =>
+          values.includes(fixture(uid).attributes[name] ?? ""),
+        ),
+      );
+      const limited = input.limit === undefined ? matches : matches.slice(0, input.limit);
+      return Promise.all(limited.map((uid) => this.getProduct(uid)));
+    },
+    async getRegionAvailability(productUids: string[]): Promise<PodProductAvailability[]> {
+      failIfConfigured();
+      if (productUids.length < 1 || productUids.length > FAKE_AVAILABILITY_MAX) {
+        throw new PodError(PodErrorCode.InvalidRequest, 400);
+      }
+      return productUids.map((productUid) => {
+        const stock = FAKE_STOCK[productUid];
+        const status = FAKE_PRODUCTS[productUid]
+          ? PodStockStatus.NonStockable
+          : PodStockStatus.NotSupported;
+        return {
+          productUid,
+          regions: stock
+            ? stock.map((item) => ({ ...item }))
+            : [{ regionUid: "EU", status, replenishmentDate: null }],
+        };
+      });
     },
     async listDestinations(productUid: string): Promise<string[]> {
       failIfConfigured();

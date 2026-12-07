@@ -2,6 +2,10 @@ import type { Json } from "@/lib/shared/supabase/database.types";
 import { QuoteEnvironment, QuoteSource } from "@/lib/shared/markets/pricing-types";
 import { normalizePrintSpec, PRINT_FORMATS, PRINT_ORIENTATIONS } from "@/lib/erp/pod/file-spec";
 import type { PrintFormat, PrintOrientation } from "@/lib/erp/pod/file-spec";
+import type { PrintSpecProposal } from "@/lib/erp/pod/file-spec-prefill";
+import type { PodProductSnapshot } from "@/lib/erp/pod/product-inspect";
+import type { PodProductCandidate } from "@/lib/erp/pod/product-suggest";
+import { PodStockStatus } from "@/lib/shared/pod/types";
 import { podReadinessGapLabels, type PodReadinessGap } from "@/lib/erp/pod/readiness";
 import {
   POD_EVIDENCE_MAX,
@@ -297,3 +301,132 @@ export function quoteBlockHint(
 
 export const QUOTE_FORCE_HINT_NO_LINK = "Vincule a variação ao fornecedor antes de cotar.";
 export const QUOTE_FORCE_HINT_NO_PERMISSION = "Você não tem permissão para atualizar cotações.";
+
+export const INSPECT_PRODUCT_LABEL = "Consultar produto no fornecedor";
+export const INSPECT_PRODUCT_BUSY_LABEL = "Consultando...";
+export const INSPECT_PRODUCT_NEEDS_UID_NOTE =
+  "Informe o identificador do produto para consultá-lo.";
+export const INSPECT_SAVE_VALIDATES_NOTE =
+  "Ao salvar, o produto é consultado no fornecedor: um identificador desconhecido bloqueia o vínculo. Se o fornecedor não responder, o vínculo é salvo como rascunho sem validação e o aviso aparece depois de salvar.";
+export const DESTINATIONS_BLOCKED_ERROR =
+  "País não suportado pelo fornecedor: só pode ser registrado como «Indisponível».";
+export const SNAPSHOT_TITLE = "Dados do produto no fornecedor";
+export const SNAPSHOT_EMPTY_NOTE =
+  "Ainda não há dados do fornecedor para este vínculo. Consulte o produto ou salve o vínculo.";
+export const DESTINATIONS_INSPECT_LABEL = "Consultar países do fornecedor";
+export const DESTINATIONS_INSPECT_BUSY_LABEL = "Consultando...";
+export const DESTINATIONS_NEED_INSPECTION_NOTE =
+  "Consulte os países do fornecedor para escolher o destino.";
+export const DESTINATIONS_BLOCKED_SUFFIX = "não suportado";
+export const DESTINATIONS_PROPOSED_NOTE =
+  "Países propostos pelo fornecedor. Países não suportados só podem ser registrados como «Indisponível». O destino só conta como pronto depois de verificado.";
+export const DESTINATIONS_EMPTY_PROPOSAL_NOTE =
+  "O fornecedor não informou países suportados para este produto.";
+
+export function snapshotLines(snapshot: PodProductSnapshot): string[] {
+  const lines: string[] = [];
+  if (snapshot.widthMm !== null && snapshot.heightMm !== null) {
+    lines.push(`Dimensões: ${snapshot.widthMm} × ${snapshot.heightMm} mm`);
+  }
+  if (snapshot.orientation) lines.push(`Orientação: ${snapshot.orientation}`);
+  if (snapshot.isStockable !== null) {
+    lines.push(`Estoque limitado: ${snapshot.isStockable ? "sim" : "não"}`);
+  }
+  if (snapshot.supportedCount !== null) {
+    lines.push(`Países suportados: ${snapshot.supportedCount}`);
+  }
+  if (snapshot.notSupportedCount !== null) {
+    lines.push(`Países não suportados: ${snapshot.notSupportedCount}`);
+  }
+  const attributes = Object.entries(snapshot.attributes);
+  if (attributes.length > 0) {
+    lines.push(`Atributos: ${attributes.map(([key, value]) => `${key}=${value}`).join(", ")}`);
+  }
+  return lines;
+}
+
+export const SUGGEST_LABEL = "Sugerir produto Gelato";
+export const SUGGEST_BUSY_LABEL = "Buscando...";
+export const SUGGEST_TITLE = "Candidatos do fornecedor";
+export const SUGGEST_EMPTY_NOTE =
+  "O fornecedor não encontrou produtos para as opções desta variação. Informe o identificador manualmente.";
+export const SUGGEST_TRUNCATED_NOTE =
+  "Há mais candidatos do que o exibido. Informe o identificador manualmente se o produto não estiver na lista.";
+export const SUGGEST_UNMAPPED_NOTE =
+  "Opções sem correspondência no fornecedor, não usadas na busca:";
+export const SUGGEST_PROVISIONAL_NOTE =
+  "O mapeamento de opções é provisório. Confira o produto escolhido antes de salvar; nada é vinculado sozinho.";
+export const SUGGEST_USE_LABEL = "Usar este";
+export const PREFILL_TITLE = "Sugestão de especificação do arquivo";
+export const PREFILL_APPLY_LABEL = "Aplicar sugestão";
+export const PREFILL_NOTE =
+  "A sugestão só preenche largura, altura e orientação. Sangria e formatos não mudam, e nada é salvo até você salvar o vínculo.";
+
+export function prefillLine(proposal: PrintSpecProposal): string {
+  return `${proposal.widthPx} × ${proposal.heightPx} px (${orientationLabels[proposal.orientation]}, ${proposal.dpi} DPI)`;
+}
+
+export function prefillDiffers(proposal: PrintSpecProposal, form: PodSpecForm): boolean {
+  return (
+    form.widthPx.trim() !== String(proposal.widthPx) ||
+    form.heightPx.trim() !== String(proposal.heightPx) ||
+    form.orientation !== proposal.orientation
+  );
+}
+
+export function candidateLine(candidate: PodProductCandidate): string {
+  const attributes = Object.entries(candidate.attributes)
+    .map(([key, value]) => `${key}=${value}`)
+    .join(", ");
+  return [candidate.title, candidate.productUid, attributes].filter(Boolean).join(" · ");
+}
+
+export const AVAILABILITY_TITLE = "Disponibilidade no fornecedor";
+export const AVAILABILITY_DISPLAY_ONLY_NOTE =
+  "Apenas informativo: a disponibilidade não bloqueia nem libera vendas ou envios.";
+export const AVAILABILITY_LOADING_NOTE = "Consultando a disponibilidade...";
+
+export const stockStatusLabels: Record<PodStockStatus, string> = {
+  [PodStockStatus.InStock]: "Em estoque",
+  [PodStockStatus.OutOfStockReplenishable]: "Sem estoque, com reposição prevista",
+  [PodStockStatus.OutOfStock]: "Sem estoque",
+  [PodStockStatus.NonStockable]: "Sem controle de estoque",
+  [PodStockStatus.NotSupported]: "Produto não reconhecido",
+  [PodStockStatus.Unknown]: "Desconhecido",
+};
+
+export const stockStatusTones: Record<
+  PodStockStatus,
+  "success" | "warning" | "negative" | "neutral"
+> = {
+  [PodStockStatus.InStock]: "success",
+  [PodStockStatus.OutOfStockReplenishable]: "warning",
+  [PodStockStatus.OutOfStock]: "negative",
+  [PodStockStatus.NonStockable]: "neutral",
+  [PodStockStatus.NotSupported]: "negative",
+  [PodStockStatus.Unknown]: "neutral",
+};
+
+export const stockRegionLabels: Record<string, string> = {
+  "US-CA": "EUA e Canadá",
+  EU: "Europa",
+  UK: "Reino Unido",
+  SA: "América do Sul",
+  OC: "Oceania",
+  AS: "Ásia",
+  ROW: "Resto do mundo",
+};
+
+export const stockRegionLabel = (regionUid: string): string =>
+  stockRegionLabels[regionUid] ?? regionUid;
+
+export const GROUP_LINK_TITLE = "Vínculos em grupo com o fornecedor";
+export const GROUP_LINK_LABEL = "Preparar vínculos em grupo";
+export const GROUP_LINK_BUSY_LABEL = "Preparando...";
+export const GROUP_LINK_NOTE =
+  "Cria apenas vínculos em rascunho, para variações «Produção externa» sem vínculo e com um único produto candidato. Nada é verificado, nenhum destino é alterado e vínculos existentes não são sobrescritos. Cada variação é verificada depois, uma a uma.";
+export const GROUP_LINK_NO_PROVIDER_NOTE = "Nenhum fornecedor de impressão ativo cadastrado.";
+export const GROUP_LINK_LINKED_TITLE = "Vinculadas em rascunho";
+export const GROUP_LINK_SKIPPED_TITLE = "Ignoradas";
+export const GROUP_LINK_FAILED_TITLE = "Com falha";
+export const GROUP_LINK_NONE_NOTE = "Nenhuma";

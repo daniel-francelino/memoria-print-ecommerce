@@ -1,9 +1,32 @@
 import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
 import type { Json } from "@/lib/shared/supabase/database.types";
 import { Action } from "@/lib/shared/auth/actions";
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
-import { denied, fail, notFound, type Result } from "@/lib/shared/server-utils";
+import { logError } from "@/lib/shared/logger";
+import { denied, fail, notFound, parseOutput, type Result } from "@/lib/shared/server-utils";
 import { requireAllActions } from "./guards";
+import {
+  POD_PROVIDER_LOAD_FAILED_MESSAGE,
+  PodInspectKind,
+  inspectFailure,
+  inspectPodProduct as inspectProduct,
+  prepareLinkSpec,
+  stripSnapshot,
+  type PodProductView,
+} from "./product-inspect";
+import { PodResolutionError } from "./quote-refresh";
+import { checkProductAvailability, type PodAvailabilityView } from "./product-availability";
+import { runGroupLink, type GroupLinkSummary, type GroupLinkVariant } from "./group-link";
+import { mapVariantOptions, type VariantOptionInput } from "./option-mapping";
+import {
+  POD_OPTIONS_LOAD_FAILED_MESSAGE,
+  mappingIssue,
+  podSuggestMessages,
+  suggestProducts,
+  type PodSuggestion,
+} from "./product-suggest";
+import type { PodProvider } from "@/lib/shared/pod/provider";
 import {
   evaluateVariantReadiness,
   type PodCountryReadiness,
@@ -11,8 +34,11 @@ import {
 } from "./readiness";
 import {
   podDestinationInput,
+  podInspectProductInput,
   podLinkStatusInput,
+  podGroupLinkInput,
   podLinkVariantInput,
+  podSuggestProductInput,
   podVariantRefInput,
 } from "./schemas";
 import {
@@ -91,21 +117,267 @@ export const getVariantPodLink = createServerFn({ method: "GET" })
     };
   });
 
-export const linkVariantToPod = createServerFn({ method: "POST" })
-  .validator(podLinkVariantInput)
-  .handler(async ({ data }): Promise<Result<{ linkId: string }>> => {
+type PodCaller = NonNullable<Awaited<ReturnType<typeof requireActionServer>>>;
+
+async function loadPodProvider(
+  caller: PodCaller,
+  code: string,
+): Promise<PodProvider | null | undefined> {
+  const { data: row, error } = await caller.supabase
+    .from("pod_providers")
+    .select("active")
+    .eq("code", code)
+    .maybeSingle();
+  if (error) return undefined;
+  try {
+    const { podProviderFor } = await import("./provider-factory.server");
+    return podProviderFor(code, row);
+  } catch (failure) {
+    if (failure instanceof PodResolutionError) return null;
+    logError("pod provider resolution failed", failure instanceof Error ? failure.name : "unknown");
+    return null;
+  }
+}
+
+export const inspectPodProduct = createServerFn({ method: "POST" })
+  .validator(podInspectProductInput)
+  .handler(async ({ data }): Promise<Result<{ product: PodProductView }>> => {
     const caller = await requireActionServer(Action.Pod.Link);
     if (!caller) return denied;
+
+    const provider = await loadPodProvider(caller, data.provider);
+    if (provider === undefined) {
+      return {
+        ok: false,
+        code: "unavailable",
+        message: POD_PROVIDER_LOAD_FAILED_MESSAGE,
+      };
+    }
+    if (provider === null) {
+      const failure = inspectFailure(PodInspectKind.NotConfigured);
+      return { ok: false, code: "invalid", message: failure.message };
+    }
+    const result = await inspectProduct(provider, data.productUid);
+    if (result.ok) return { ok: true, product: result.product };
+    return {
+      ok: false,
+      code: result.kind === PodInspectKind.NotFound ? "not_found" : "unavailable",
+      message: result.message,
+    };
+  });
+
+async function loadVariantOptions(
+  caller: PodCaller,
+  variantId: string,
+): Promise<VariantOptionInput[] | null> {
+  const { data, error } = await caller.supabase
+    .from("product_variant_options")
+    .select("product_attributes(name), product_attribute_options(name)")
+    .eq("variant_id", variantId);
+  if (error) return null;
+  return (data ?? []).flatMap((row) => {
+    const attribute = row.product_attributes?.name;
+    const option = row.product_attribute_options?.name;
+    return attribute && option ? [{ attribute, option }] : [];
+  });
+}
+
+export type PodVariantHints = {
+  sizeMm: { widthMm: number; heightMm: number } | null;
+  issue: string | null;
+};
+
+export const getPodVariantHints = createServerFn({ method: "GET" })
+  .validator(podVariantRefInput)
+  .handler(async ({ data }): Promise<Result<{ hints: PodVariantHints }>> => {
+    const caller = await requireActionServer(Action.Pod.Link);
+    if (!caller) return denied;
+
+    const options = await loadVariantOptions(caller, data.variantId);
+    if (options === null) {
+      return { ok: false, code: "unavailable", message: POD_OPTIONS_LOAD_FAILED_MESSAGE };
+    }
+    const mapping = mapVariantOptions(options);
+    return {
+      ok: true,
+      hints: mapping.ok
+        ? { sizeMm: mapping.size, issue: null }
+        : { sizeMm: null, issue: podSuggestMessages[mappingIssue(mapping)] },
+    };
+  });
+
+export const suggestPodProducts = createServerFn({ method: "POST" })
+  .validator(podSuggestProductInput)
+  .handler(async ({ data }): Promise<Result<{ suggestion: PodSuggestion }>> => {
+    const caller = await requireActionServer(Action.Pod.Link);
+    if (!caller) return denied;
+
+    const provider = await loadPodProvider(caller, data.provider);
+    if (provider === undefined) {
+      return { ok: false, code: "unavailable", message: POD_PROVIDER_LOAD_FAILED_MESSAGE };
+    }
+    if (provider === null) {
+      const failure = inspectFailure(PodInspectKind.NotConfigured);
+      return { ok: false, code: "invalid", message: failure.message };
+    }
+    const options = await loadVariantOptions(caller, data.variantId);
+    if (options === null) {
+      return { ok: false, code: "unavailable", message: POD_OPTIONS_LOAD_FAILED_MESSAGE };
+    }
+    const result = await suggestProducts(provider, options);
+    if (result.ok) return { ok: true, suggestion: result.suggestion };
+    return { ok: false, code: result.notFound ? "not_found" : "invalid", message: result.message };
+  });
+
+export const getVariantPodAvailability = createServerFn({ method: "GET" })
+  .validator(podVariantRefInput)
+  .handler(async ({ data }): Promise<Result<{ availability: PodAvailabilityView }>> => {
+    const caller = await requireActionServer(Action.Pod.View);
+    if (!caller) return denied;
+
+    const { data: links, error } = await caller.supabase
+      .from("pod_variant_links")
+      .select("provider, product_uid, spec")
+      .eq("variant_id", data.variantId)
+      .neq("status", PodLinkStatus.Retired)
+      .limit(1);
+    if (error) return fail(error, "Não foi possível carregar o vínculo.");
+    const link = links?.[0] ?? null;
+    const provider = link ? await loadPodProvider(caller, link.provider) : null;
+    const availability = await checkProductAvailability({
+      provider: provider ?? null,
+      link: link ? { productUid: link.product_uid, spec: link.spec } : null,
+    });
+    return { ok: true, availability };
+  });
+
+const rawGroupVariantsSchema = z.array(
+  z.object({
+    id: z.string(),
+    sku: z.string(),
+    supply: z.string(),
+    product_variant_options: z.array(
+      z.object({
+        product_attributes: z.object({ name: z.string() }).nullable(),
+        product_attribute_options: z.object({ name: z.string() }).nullable(),
+      }),
+    ),
+  }),
+);
+
+export const groupLinkProductVariants = createServerFn({ method: "POST" })
+  .validator(podGroupLinkInput)
+  .handler(async ({ data }): Promise<Result<{ summary: GroupLinkSummary }>> => {
+    const caller = await requireAllActions([Action.Pod.Link, Action.Pod.View]);
+    if (!caller) return denied;
+
+    const provider = await loadPodProvider(caller, data.provider);
+    if (provider === undefined) {
+      return { ok: false, code: "unavailable", message: POD_PROVIDER_LOAD_FAILED_MESSAGE };
+    }
+    if (provider === null) {
+      const failure = inspectFailure(PodInspectKind.NotConfigured);
+      return { ok: false, code: "invalid", message: failure.message };
+    }
+
+    const { data: rows, error } = await caller.supabase
+      .from("product_variants")
+      .select(
+        "id, sku, supply, product_variant_options(product_attributes(name), product_attribute_options(name))",
+      )
+      .eq("product_id", data.productId)
+      .eq("status", "active")
+      .order("sku");
+    if (error) return fail(error, "Não foi possível carregar as variações.");
+    const parsedRows = parseOutput(
+      rawGroupVariantsSchema,
+      rows ?? [],
+      "Não foi possível carregar as variações.",
+    );
+    if (!parsedRows.ok) return parsedRows;
+    const variantRows = parsedRows.value;
+    const ids = variantRows.map((row) => row.id);
+    const { data: existing, error: existingError } = await caller.supabase
+      .from("pod_variant_links")
+      .select("variant_id")
+      .in("variant_id", ids);
+    if (existingError) return fail(existingError, "Não foi possível carregar os vínculos.");
+    const linked = new Set((existing ?? []).map((item) => item.variant_id));
+
+    const variants: GroupLinkVariant[] = variantRows.map((row) => ({
+      variantId: row.id,
+      sku: row.sku,
+      supply: row.supply,
+      hasLink: linked.has(row.id),
+      options: row.product_variant_options.flatMap((item) => {
+        const attribute = item.product_attributes?.name;
+        const option = item.product_attribute_options?.name;
+        return attribute && option ? [{ attribute, option }] : [];
+      }),
+    }));
+
+    const summary = await runGroupLink({
+      provider,
+      variants,
+      save: async (input) => {
+        const { error: rpcError } = await caller.supabase.rpc("pod_link_variant", {
+          p_variant: input.variantId,
+          p_provider: data.provider,
+          p_product_uid: input.productUid,
+          p_spec: input.spec as Json,
+          p_version: null,
+        });
+        return rpcError ? fail(rpcError, "Não foi possível vincular a variação.").message : null;
+      },
+    });
+    return { ok: true, summary };
+  });
+
+export const linkVariantToPod = createServerFn({ method: "POST" })
+  .validator(podLinkVariantInput)
+  .handler(async ({ data }): Promise<Result<{ linkId: string; warning: string | null }>> => {
+    const caller = await requireActionServer(Action.Pod.Link);
+    if (!caller) return denied;
+
+    const provider = await loadPodProvider(caller, data.provider);
+    if (provider === undefined) {
+      return {
+        ok: false,
+        code: "unavailable",
+        message: POD_PROVIDER_LOAD_FAILED_MESSAGE,
+      };
+    }
+    const { data: existing, error: existingError } = await caller.supabase
+      .from("pod_variant_links")
+      .select("product_uid, spec")
+      .eq("variant_id", data.variantId)
+      .eq("provider", data.provider)
+      .maybeSingle();
+    if (existingError) return fail(existingError, "Não foi possível carregar o vínculo.");
+
+    const prepared = await prepareLinkSpec({
+      provider,
+      productUid: data.productUid,
+      spec: stripSnapshot(data.spec),
+      existing: existing ? { productUid: existing.product_uid, spec: existing.spec } : null,
+    });
+    if (!prepared.ok) {
+      return {
+        ok: false,
+        code: prepared.kind === PodInspectKind.NotFound ? "not_found" : "unavailable",
+        message: prepared.message,
+      };
+    }
 
     const { data: linkId, error } = await caller.supabase.rpc("pod_link_variant", {
       p_variant: data.variantId,
       p_provider: data.provider,
       p_product_uid: data.productUid,
-      p_spec: data.spec as Json,
+      p_spec: prepared.spec as Json,
       p_version: data.version,
     });
     if (error) return fail(error, "Não foi possível vincular a variação.");
-    return { ok: true, linkId };
+    return { ok: true, linkId, warning: prepared.warning };
   });
 
 export const setPodLinkStatus = createServerFn({ method: "POST" })

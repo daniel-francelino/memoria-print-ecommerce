@@ -271,7 +271,12 @@ export function MoneyField({
   );
 }
 
-export type SelectOption = { value: string; label: string; icon?: ReactNode };
+export type SelectOption = {
+  value: string;
+  label: string;
+  icon?: ReactNode;
+  disabled?: boolean;
+};
 
 export function SelectField({
   id,
@@ -314,7 +319,7 @@ export function SelectField({
         </SelectTrigger>
         <SelectContent>
           {options.map((option) => (
-            <SelectItem key={option.value} value={option.value}>
+            <SelectItem key={option.value} value={option.value} disabled={option.disabled ?? false}>
               {option.icon ? (
                 <span className="flex items-center gap-2">
                   {option.icon}

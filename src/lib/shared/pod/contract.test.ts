@@ -19,6 +19,7 @@ const Scenario = {
 type Scenario = (typeof Scenario)[keyof typeof Scenario];
 
 const REFERENCE = "MP-2001-R2";
+const PRODUCT_UID = "fake-frame-30x40";
 
 const input: PodOrderInput = {
   referenceId: REFERENCE,
@@ -91,7 +92,50 @@ const gelatoFixture = (scenario: Scenario): GelatoFetch => {
     order.fulfillmentStatus = "canceled";
     return new Response(null, { status: 204 });
   };
+  const product = (url: string): Response => {
+    const uid = decodeURIComponent(url.split("/v3/products/")[1] ?? "");
+    if (uid !== PRODUCT_UID) return json({}, 404);
+    return json({
+      productUid: PRODUCT_UID,
+      attributes: { Orientation: "ver" },
+      dimensions: {
+        Width: { value: 300, measureUnit: "mm" },
+        Height: { value: 400, measureUnit: "mm" },
+      },
+      supportedCountries: ["PT", "BR"],
+      notSupportedCountries: ["US"],
+      isStockable: true,
+    });
+  };
+  const catalogSearch = (url: string, body: { attributeFilters?: Record<string, string[]> }) => {
+    if (!url.includes("/v3/catalogs/posters/")) return json({}, 404);
+    const filters = Object.entries(body.attributeFilters ?? {});
+    const all: Record<string, Record<string, string>> = {
+      "fake-poster-a4-matte": { PaperFormat: "A4" },
+      "fake-poster-a4-silk": { PaperFormat: "A4" },
+      "fake-poster-a5-matte": { PaperFormat: "A5" },
+    };
+    const products = Object.entries(all)
+      .filter(([, attributes]) =>
+        filters.every(([name, values]) => values.includes(attributes[name] ?? "")),
+      )
+      .map(([productUid, attributes]) => ({ productUid, attributes }));
+    return json({ products, hits: {} });
+  };
   return async (url, init) => {
+    if (url.endsWith("/stock/region-availability")) {
+      const wanted: string[] = JSON.parse(String(init.body)).products;
+      return json({
+        productsAvailability: wanted.map((uid) => ({
+          productUid: uid,
+          availability: [{ stockRegionUid: "EU", status: "in-stock", replenishmentDate: null }],
+        })),
+      });
+    }
+    if (url.includes("/products:search")) {
+      return catalogSearch(url, JSON.parse(String(init.body)));
+    }
+    if (url.includes("/v3/products/")) return product(url);
     const post = init.method === "POST";
     const body = typeof init.body === "string" ? JSON.parse(init.body) : null;
     if (post && url.endsWith("/v4/orders")) return create(body.orderReferenceId);
@@ -190,6 +234,56 @@ describe.each(adapters)("pod provider contract: $name", ({ build }) => {
   it("types an unknown external id as not_found and never as none_confirmed (S2-03)", async () => {
     await expect(build(Scenario.Normal).getOrder("g-missing")).rejects.toMatchObject({
       code: PodErrorCode.NotFound,
+    });
+  });
+
+  it("returns the same typed product fields from getProduct", async () => {
+    const product = await build(Scenario.Normal).getProduct(PRODUCT_UID);
+    expect(product).toMatchObject({
+      productUid: PRODUCT_UID,
+      dimensionsMm: { widthMm: 300, heightMm: 400 },
+      orientation: "ver",
+      attributes: { Orientation: "ver" },
+      supportedCountries: ["BR", "PT"],
+      notSupportedCountries: ["US"],
+      isStockable: true,
+    });
+  });
+
+  it("searches a catalog by attribute filters with the same candidate uids", async () => {
+    const provider = build(Scenario.Normal);
+    const a4 = await provider.searchProducts?.({
+      catalogUid: "posters",
+      attributeFilters: { PaperFormat: ["A4"] },
+    });
+    expect(a4?.map((item) => item.productUid).sort()).toEqual([
+      "fake-poster-a4-matte",
+      "fake-poster-a4-silk",
+    ]);
+    const none = await provider.searchProducts?.({
+      catalogUid: "posters",
+      attributeFilters: { PaperFormat: ["ZZ"] },
+    });
+    expect(none).toEqual([]);
+    await expect(
+      provider.searchProducts?.({ catalogUid: "unknown", attributeFilters: {} }),
+    ).rejects.toMatchObject({ code: PodErrorCode.NotFound });
+  });
+
+  it("returns regional availability with typed statuses and enforces the request size", async () => {
+    const provider = build(Scenario.Normal);
+    const result = await provider.getRegionAvailability?.([PRODUCT_UID]);
+    expect(result?.[0]?.productUid).toBe(PRODUCT_UID);
+    expect(result?.[0]?.regions[0]).toMatchObject({ regionUid: "EU", status: "in_stock" });
+    await expect(provider.getRegionAvailability?.([])).rejects.toMatchObject({
+      code: PodErrorCode.InvalidRequest,
+    });
+  });
+
+  it("types an unknown product uid as not_found", async () => {
+    await expect(build(Scenario.Normal).getProduct("unknown-uid")).rejects.toMatchObject({
+      code: PodErrorCode.NotFound,
+      retryable: false,
     });
   });
 
