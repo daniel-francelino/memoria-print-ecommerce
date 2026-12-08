@@ -17,6 +17,7 @@ export const POD_SIZE_MAPPING: Readonly<Record<string, SizeMapping>> = {
 
 export const POD_PAPER_MAPPING: Readonly<Record<string, string | null>> = {
   "papel couche fosco|250g": null,
+  "premium matte paper|200g": "200-gsm-80lb-uncoated",
 };
 
 export type VariantOptionInput = { attribute: string; option: string };
