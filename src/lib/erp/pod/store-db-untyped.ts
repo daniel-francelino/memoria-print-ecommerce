@@ -24,6 +24,7 @@ export const StoreRpcName = {
   LinkVariants: "pod_store_link_variants",
   BeginAction: "pod_store_begin_action",
   RecordRemote: "pod_store_record_remote",
+  RecordMissing: "pod_store_record_missing",
   FinishAction: "pod_store_finish_action",
   RecordUpdate: "pod_store_record_update",
   AckImage: "pod_store_ack_image",

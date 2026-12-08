@@ -1,3 +1,5 @@
+import { GelatoUnconfirmed } from "@/lib/shared/pod/gelato/unconfirmed";
+
 export const STORE_DESCRIPTION_MAX = 2000;
 
 const PARAGRAPH_SPLIT = /\n[ \t]*\n+/;
@@ -33,4 +35,14 @@ export function isDescriptionEmpty(text: string | null | undefined): boolean {
 
 export function isDescriptionTooLong(text: string | null | undefined): boolean {
   return (text?.length ?? 0) > STORE_DESCRIPTION_MAX;
+}
+
+export function storeDescriptionHtml(
+  description: string | null | undefined,
+  title: string,
+  emptyAccepted: boolean = GelatoUnconfirmed.StoreEmptyDescriptionAccepted,
+): string {
+  const html = descriptionToHtml(description);
+  if (html !== "" || emptyAccepted) return html;
+  return descriptionToHtml(title.trim());
 }

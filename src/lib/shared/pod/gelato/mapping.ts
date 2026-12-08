@@ -439,6 +439,9 @@ export function buildUpdateBody(
 ): Record<string, unknown> {
   const body: Record<string, unknown> = { ...current };
   for (const key of READ_ONLY_PRODUCT_KEYS) delete body[key];
+  for (const [key, value] of Object.entries(body)) {
+    if (value === null || value === undefined) delete body[key];
+  }
   const correlation = storeProductTags(current).filter((tag) =>
     tag.startsWith(GELATO_CORRELATION_TAG_PREFIX),
   );

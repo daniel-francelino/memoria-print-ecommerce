@@ -29,7 +29,7 @@ export type PodStoreObservation =
       variants: { gelatoVariantId: string; productUid: string; connectionStatus: string }[];
       adopt?: { title: string; descriptionHash: string };
     }
-  | { kind: typeof PodStoreObservationKind.NotFound }
+  | { kind: typeof PodStoreObservationKind.NotFound; storeId?: string }
   | { kind: typeof PodStoreObservationKind.StoreMismatch };
 
 export const storeTargetSchema = z.object({
@@ -94,7 +94,12 @@ async function observe(
     const product = await provider.getStoreProduct(target.product_id);
     return await buildFoundObservation(product, target.adoptable === true);
   } catch (error) {
-    if (isRemoteNotFound(error)) return { kind: PodStoreObservationKind.NotFound };
+    if (isRemoteNotFound(error)) {
+      return {
+        kind: PodStoreObservationKind.NotFound,
+        ...(deps.expectedStoreId === undefined ? {} : { storeId: deps.expectedStoreId }),
+      };
+    }
     throw error;
   }
 }

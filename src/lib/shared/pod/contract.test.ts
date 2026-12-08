@@ -36,6 +36,7 @@ const Scenario = {
   StoreDeleteNotApplied: "store_delete_not_applied",
   StoreDeleteQueued: "store_delete_queued",
   StorePublishError: "store_publish_error",
+  StorePublishQueued: "store_publish_queued",
 } as const;
 type Scenario = (typeof Scenario)[keyof typeof Scenario];
 
@@ -76,6 +77,7 @@ const FAKE_FAILURES: Record<Scenario, FakeFailure | undefined> = {
   [Scenario.StoreDeleteNotApplied]: FakeFailure.StoreDeleteNotApplied,
   [Scenario.StoreDeleteQueued]: FakeFailure.StoreDeleteQueued,
   [Scenario.StorePublishError]: FakeFailure.StorePublishError,
+  [Scenario.StorePublishQueued]: FakeFailure.StorePublishQueued,
 };
 
 const json = (body: unknown, status = 200) =>
@@ -185,8 +187,9 @@ const gelatoStoreFixture = (scenario: Scenario): GelatoFetch => {
     if (!product) return json({ code: "NOT_FOUND" }, 404);
     if (method === "POST" && url.endsWith(":publish")) {
       const failed = scenario === Scenario.StorePublishError;
-      product.status = failed ? "publishing_error" : "publishing";
-      publishedPending = failed ? publishedPending : product.id;
+      const queued = scenario === Scenario.StorePublishQueued;
+      product.status = failed ? "publishing_error" : queued ? "publishing" : "active";
+      publishedPending = queued ? product.id : publishedPending;
       return json(product);
     }
     if (method === "POST" && url.endsWith(":disconnect")) {
@@ -319,6 +322,7 @@ const adapters: Adapter[] = [
       createGelatoPodProvider({
         apiKey: "test-key",
         storeId: STORE_ID,
+        updateConfirmed: true,
         fetch: gelatoFixture(scenario),
         sleep: async () => undefined,
         now: () => new Date(0),
@@ -534,8 +538,15 @@ describe.each(adapters)("pod store contract: $name", ({ build }) => {
     expect(updated?.tags).toEqual(expect.arrayContaining(["extra", TAG]));
   });
 
-  it("publishes through publishing to active", async () => {
+  it("publishes straight to active on a store without an external platform", async () => {
     const provider = build(Scenario.Normal);
+    const product = await createdProduct(provider);
+    const published = await provider.publishStoreProduct?.(product.id, { visible: false });
+    expect(published?.status).toBe(PodStoreProductStatus.Active);
+  });
+
+  it("publishes through publishing to active when the store queues it", async () => {
+    const provider = build(Scenario.StorePublishQueued);
     const product = await createdProduct(provider);
     const published = await provider.publishStoreProduct?.(product.id, { visible: false });
     expect(published?.status).toBe(PodStoreProductStatus.Publishing);

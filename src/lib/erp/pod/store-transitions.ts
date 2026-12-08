@@ -39,13 +39,34 @@ export const StoreObservationCode = {
 
 export const STORE_TRANSITIONS: Readonly<Record<StoreState, readonly StoreState[]>> = {
   [StoreState.Creating]: [StoreState.Draft, StoreState.CreateUnknown, StoreState.CreateFailed],
-  [StoreState.CreateUnknown]: [StoreState.Draft, StoreState.CreateFailed],
+  [StoreState.CreateUnknown]: [StoreState.Draft, StoreState.CreateFailed, StoreState.Deleting],
   [StoreState.CreateFailed]: [],
-  [StoreState.Draft]: [StoreState.Publishing, StoreState.Disconnected, StoreState.Deleting],
-  [StoreState.Publishing]: [StoreState.Active, StoreState.PublishFailed],
-  [StoreState.PublishFailed]: [StoreState.Publishing, StoreState.Disconnected, StoreState.Deleting],
+  [StoreState.Draft]: [
+    StoreState.Publishing,
+    StoreState.Active,
+    StoreState.PublishFailed,
+    StoreState.Disconnected,
+    StoreState.Deleting,
+  ],
+  [StoreState.Publishing]: [
+    StoreState.Active,
+    StoreState.PublishFailed,
+    StoreState.Disconnected,
+    StoreState.Deleting,
+  ],
+  [StoreState.PublishFailed]: [
+    StoreState.Publishing,
+    StoreState.Active,
+    StoreState.Disconnected,
+    StoreState.Deleting,
+  ],
   [StoreState.Active]: [StoreState.PublishFailed, StoreState.Disconnected, StoreState.Deleting],
-  [StoreState.Disconnected]: [StoreState.Deleting],
+  [StoreState.Disconnected]: [
+    StoreState.Publishing,
+    StoreState.Active,
+    StoreState.PublishFailed,
+    StoreState.Deleting,
+  ],
   [StoreState.Deleting]: [StoreState.Deleted],
   [StoreState.Deleted]: [],
 };
@@ -118,6 +139,10 @@ const isOlder = (observedAt: string | null, lastObservedAt: string | null): bool
 const allDisconnected = (connections: readonly StoreConnection[]): boolean =>
   connections.length > 0 && connections.every((item) => item === StoreConnection.NotConnected);
 
+const isBackward = (current: StoreState, target: StoreState): boolean =>
+  (target === StoreState.Draft && current !== StoreState.Draft) ||
+  (target === StoreState.Publishing && current === StoreState.Active);
+
 export function applyObservation(input: StoreObservationInput): StoreObservationResult {
   const { current } = input;
   const unchanged = { kind: StoreObservationKind.Unchanged, next: current, code: null };
@@ -139,6 +164,7 @@ export function applyObservation(input: StoreObservationInput): StoreObservation
   if (canTransition(current, target)) {
     return { kind: StoreObservationKind.Applied, next: target, code: null };
   }
+  if (isBackward(current, target)) return unchanged;
   return {
     kind: StoreObservationKind.Drift,
     next: current,

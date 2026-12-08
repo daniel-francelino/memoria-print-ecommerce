@@ -26,9 +26,10 @@ const TAG = "mp-0123456789ab";
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
-const build = (fetchImpl: GelatoFetch, storeId: string | null = STORE_ID) =>
+const build = (fetchImpl: GelatoFetch, storeId: string | null = STORE_ID, updateConfirmed = true) =>
   createGelatoPodProvider({
     apiKey: "test-key",
+    updateConfirmed,
     ...(storeId === null ? {} : { storeId }),
     fetch: fetchImpl,
     now: () => new Date(0),
@@ -166,7 +167,6 @@ describe("store adapter", () => {
   it.each([
     ["timeout/network", () => Promise.reject(new TypeError("lost"))],
     ["5xx", async () => json({}, 503)],
-    ["429", async () => json({}, 429)],
     ["409", async () => json({}, 409)],
     ["unreadable body", async () => json({ nope: true })],
   ])("returns unknown_outcome on create %s", async (_name, handler) => {
@@ -176,7 +176,7 @@ describe("store adapter", () => {
     expect(result).toMatchObject({ kind: "unknown_outcome" });
   });
 
-  it.each([400, 401, 403])("throws on a definite create rejection %i", async (status) => {
+  it.each([400, 401, 403, 404, 429])("throws on a definite create rejection %i", async (status) => {
     await expect(
       build(async () => json({}, status)).createStoreProductFromTemplate?.(createInput),
     ).rejects.toMatchObject({ status });
@@ -194,6 +194,33 @@ describe("store adapter", () => {
       tags: [],
     });
     expect(calls).toEqual(["GET", "PUT"]);
+  });
+
+  it("refuses to PUT while the update contract is unconfirmed, without any call", async () => {
+    const fetchImpl = vi.fn<GelatoFetch>(async () => json(fullProduct));
+    await expect(
+      build(fetchImpl, STORE_ID, false).updateStoreProduct?.(PRODUCT_ID, {
+        title: "N",
+        descriptionHtml: "<p>N</p>",
+        tags: [],
+      }),
+    ).rejects.toMatchObject({ code: PodErrorCode.NotConfigured });
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it("reads the unconfirmed flag by default", async () => {
+    const provider = createGelatoPodProvider({
+      apiKey: "k",
+      storeId: STORE_ID,
+      fetch: async () => json(fullProduct),
+    });
+    const attempt = provider.updateStoreProduct?.(PRODUCT_ID, {
+      title: "N",
+      descriptionHtml: "",
+      tags: [],
+    });
+    if (GelatoUnconfirmed.StoreUpdateKeepsVariants) await expect(attempt).resolves.toBeDefined();
+    else await expect(attempt).rejects.toMatchObject({ code: PodErrorCode.NotConfigured });
   });
 
   it("does not PUT when the Get fails", async () => {

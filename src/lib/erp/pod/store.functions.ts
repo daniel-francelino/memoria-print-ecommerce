@@ -79,6 +79,7 @@ const isFailure = (value: StoreRuntime | Failure): value is Failure => "ok" in v
 
 const depsOf = (caller: Pick<Caller, "supabase">, runtime: StoreRuntime): StoreDeps => ({
   provider: runtime.provider,
+  storeId: runtime.storeId,
   rpc: makeStoreRpc(caller),
   sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
 });
@@ -269,10 +270,16 @@ export const linkStoreVariants = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<Result<{ linksSynced: boolean; version: number }>> => {
     const caller = await guard(StoreOperation.LinkVariants);
     if (!caller) return denied;
-    return runStoreLinkVariants(
-      { rpc: makeStoreRpc(caller) },
-      { id: data.id, version: data.version },
-    );
+    const runtime = await resolveStore(caller);
+    if (isFailure(runtime)) return runtime;
+    const loaded = await loadOwnedRow(caller, data.id, runtime.storeId);
+    if (!loaded.ok) return loaded;
+    return runStoreLinkVariants(depsOf(caller, runtime), {
+      id: data.id,
+      version: data.version,
+      gelatoProductId: loaded.row.gelato_product_id,
+      variantsMissing: loaded.variants.some((item) => item.gelato_variant_id === null),
+    });
   });
 
 export const publishStoreProduct = createServerFn({ method: "POST" })

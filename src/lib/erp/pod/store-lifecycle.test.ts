@@ -173,6 +173,10 @@ function harness(
       record("rpc.beginAction", a);
       return ok({ state: "draft", version: a.version + 1, openOrders: 0 });
     },
+    recordMissing: async (a) => {
+      record("rpc.recordMissing", a);
+      return ok({ state: "draft", version: a.version, code: "remote_missing" });
+    },
     recordRemote: async (a) => {
       record("rpc.recordRemote", a);
       return ok({ state: "draft", version: a.version + 1, code: null });
@@ -206,6 +210,7 @@ function harness(
     provider,
     rpc,
     storeId: "fake-store",
+    updateConfirmed: true,
     sleep: async (ms) => {
       sleeps.push(ms);
     },
@@ -470,6 +475,50 @@ describe("runStoreCreate", () => {
   });
 });
 
+describe("create variant re-read and fallbacks", () => {
+  it("re-reads the product when the create response has no variants", async () => {
+    const h = harness({ fake: FakeFailure.StoreCreateWithoutVariants });
+    const result = await runStoreCreate(h.deps, context(), createInput());
+    expect(result).toMatchObject({ ok: true, linksSynced: true });
+    expect(h.calls).toContain("provider.get");
+    const recorded = h.args["rpc.recordCreate"]?.[0] as { variants: { gelatoVariantId: string }[] };
+    expect(recorded.variants[0]?.gelatoVariantId).toBeTruthy();
+  });
+
+  it("keeps recording with null ids when the re-read never returns variants", async () => {
+    const h = harness({ fake: FakeFailure.StoreCreateWithoutVariants });
+    h.deps.provider = {
+      ...h.provider,
+      getStoreProduct: async (id) => ({ ...(await h.provider.getStoreProduct(id)), variants: [] }),
+    };
+    await runStoreCreate(h.deps, context(), createInput());
+    expect(h.sleeps.length).toBeGreaterThan(0);
+    const recorded = h.args["rpc.recordCreate"]?.[0] as { variants: { gelatoVariantId: null }[] };
+    expect(recorded.variants[0]?.gelatoVariantId).toBeNull();
+  });
+
+  it("sends the escaped title when the description is empty", async () => {
+    const h = harness();
+    await runStoreCreate(h.deps, { ...context(), description: null }, createInput());
+    const sent = h.args["provider.create"]?.[0] as { descriptionHtml: string; title: string };
+    expect(sent.descriptionHtml).toBe(`<p>${sent.title}</p>`);
+  });
+});
+
+describe("runStoreUpdate gate", () => {
+  it("is disabled without any call while the contract is unconfirmed", async () => {
+    const h = harness();
+    const { ref, product } = await seedRemote(h);
+    h.deps.updateConfirmed = false;
+    const result = await runStoreUpdate(h.deps, ref, refsFor(product), {
+      title: "T",
+      description: null,
+    });
+    expect(result).toMatchObject({ ok: false, message: StoreMessage.UpdateDisabled });
+    expect(h.calls).toEqual([]);
+  });
+});
+
 describe("runStoreReconcile", () => {
   const creating = (overrides: Partial<StoreRowRef> = {}) =>
     row({ state: "create_unknown", version: 2, ...overrides });
@@ -568,6 +617,11 @@ describe("runStoreRefresh", () => {
       code: "not_found",
       message: StoreMessage.RemoteGone,
     });
+    expect(h.args["rpc.recordMissing"]?.[0]).toMatchObject({
+      observedStoreId: "fake-store",
+      source: "refresh",
+    });
+    expect(h.calls).not.toContain("rpc.finishDelete");
   });
 });
 

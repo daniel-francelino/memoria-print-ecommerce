@@ -348,7 +348,10 @@ export async function loadStoreViews(
   const images = await loadImageRows(caller, productId);
   if (!images.ok) return images;
   const attached = images.value.map((image) => image.versionId);
-  const currentHash = await storeDescriptionHash(parsedProduct.value.description);
+  const currentHash = await storeDescriptionHash(
+    parsedProduct.value.description,
+    parsedProduct.value.name,
+  );
 
   return {
     ok: true,

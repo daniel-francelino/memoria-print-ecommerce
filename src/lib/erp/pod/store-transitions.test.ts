@@ -18,17 +18,26 @@ const ALLOWED: ReadonlyArray<readonly [StoreState, StoreState]> = [
   ["creating", "create_failed"],
   ["create_unknown", "draft"],
   ["create_unknown", "create_failed"],
+  ["create_unknown", "deleting"],
   ["draft", "publishing"],
+  ["draft", "active"],
+  ["draft", "publish_failed"],
   ["draft", "disconnected"],
   ["draft", "deleting"],
   ["publishing", "active"],
   ["publishing", "publish_failed"],
+  ["publishing", "disconnected"],
+  ["publishing", "deleting"],
   ["publish_failed", "publishing"],
+  ["publish_failed", "active"],
   ["publish_failed", "disconnected"],
   ["publish_failed", "deleting"],
   ["active", "publish_failed"],
   ["active", "disconnected"],
   ["active", "deleting"],
+  ["disconnected", "publishing"],
+  ["disconnected", "active"],
+  ["disconnected", "publish_failed"],
   ["disconnected", "deleting"],
   ["deleting", "deleted"],
 ];
@@ -53,7 +62,7 @@ describe("STORE_TRANSITIONS", () => {
   });
 
   it("never moves back to creating or draft after publishing starts", () => {
-    for (const from of [StoreState.Publishing, StoreState.Active, StoreState.Disconnected]) {
+    for (const from of [StoreState.Publishing, StoreState.Active]) {
       expect(canTransition(from, StoreState.Draft)).toBe(false);
       expect(canTransition(from, StoreState.Creating)).toBe(false);
     }
@@ -95,16 +104,38 @@ describe("applyObservation", () => {
     ).toMatchObject({ kind: StoreObservationKind.Applied, next: "publish_failed" });
   });
 
+  it("moves a draft straight to active when the store has no external platform", () => {
+    expect(
+      observe({ current: StoreState.Draft, remoteStatus: StoreRemoteStatus.Active }),
+    ).toMatchObject({ kind: StoreObservationKind.Applied, next: "active" });
+    expect(
+      observe({ current: StoreState.PublishFailed, remoteStatus: StoreRemoteStatus.Active }),
+    ).toMatchObject({ kind: StoreObservationKind.Applied, next: "active" });
+  });
+
+  it("keeps a fresh draft whose variants are all not connected", () => {
+    expect(
+      observe({
+        current: StoreState.Draft,
+        remoteStatus: StoreRemoteStatus.Created,
+        variantConnections: [StoreConnection.NotConnected],
+      }),
+    ).toMatchObject({ kind: StoreObservationKind.Unchanged, next: "draft" });
+  });
+
   it("moves active to publish_failed on a later review failure", () => {
     expect(
       observe({ current: StoreState.Active, remoteStatus: StoreRemoteStatus.ReviewFailed }),
     ).toMatchObject({ next: "publish_failed" });
   });
 
-  it("never regresses: created observed while active is drift", () => {
+  it("never regresses: backward observations are silent no-ops", () => {
     expect(
       observe({ current: StoreState.Active, remoteStatus: StoreRemoteStatus.Created }),
-    ).toEqual({ kind: StoreObservationKind.Drift, next: "active", code: "remote_drift" });
+    ).toEqual({ kind: StoreObservationKind.Unchanged, next: "active", code: null });
+    expect(
+      observe({ current: StoreState.Active, remoteStatus: StoreRemoteStatus.Publishing }),
+    ).toMatchObject({ kind: StoreObservationKind.Unchanged, next: "active" });
   });
 
   it("keeps the state when the observation matches", () => {

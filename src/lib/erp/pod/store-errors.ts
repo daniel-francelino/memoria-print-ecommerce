@@ -35,6 +35,10 @@ export const StoreMessage = {
   ContentInvalid: "O t√≠tulo ou a descri√ß√£o n√£o cumprem os limites da Gelato.",
   RecordRemoteFailed:
     "A Gelato aplicou a mudan√ßa, mas o registo falhou. Atualize o estado do produto.",
+  UpdateDisabled:
+    "A atualizaÁ„o de produtos na Gelato est· desativada atÈ o contrato da Gelato ser confirmado.",
+  UpdateVariantsChanged:
+    "A Gelato alterou as variaÁıes ao atualizar. Atualize o estado e verifique o produto no painel.",
   TemplateVariantMissing: "A varia√ß√£o do template n√£o foi encontrada.",
 } as const;
 
@@ -57,6 +61,11 @@ const UNKNOWN_WRITE_CODES: ReadonlySet<PodErrorCode> = new Set([
 export function isUnknownWriteOutcome(error: unknown): boolean {
   if (!(error instanceof PodError)) return true;
   return UNKNOWN_WRITE_CODES.has(error.code);
+}
+
+export function isUnknownCreateOutcome(error: unknown): boolean {
+  if (error instanceof PodError && error.code === PodErrorCode.RateLimited) return false;
+  return isUnknownWriteOutcome(error);
 }
 
 export function storeErrorCode(error: unknown): string {

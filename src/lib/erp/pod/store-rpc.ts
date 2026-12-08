@@ -23,7 +23,7 @@ export type StoreRemoteVariantArg = {
 export type StoreCreateVariantArg = StoreRemoteVariantArg & { templateVariantId: string };
 
 export type StoreActionName = "publish" | "update" | "disconnect" | "delete";
-export type StoreRemoteSource = "refresh" | "webhook" | "reconcile" | "action";
+export type StoreRemoteSource = "refresh" | "reconcile" | "action";
 
 export type StoreRpcPort = {
   beginCreate(args: {
@@ -66,6 +66,13 @@ export type StoreRpcPort = {
     gelatoStatus: string | null;
     errorCode: string | null;
     variants: StoreRemoteVariantArg[];
+    source: StoreRemoteSource;
+  }): Promise<StoreStep<{ state: string; version: number; code: string | null }>>;
+  recordMissing(args: {
+    id: string;
+    version: number;
+    observedStoreId: string;
+    observedAt: string;
     source: StoreRemoteSource;
   }): Promise<StoreStep<{ state: string; version: number; code: string | null }>>;
   finishAction(args: {
@@ -233,6 +240,22 @@ export function makeStoreRpc(caller: Pick<Caller, "supabase">): StoreRpcPort {
           p_error_code: a.errorCode,
           p_variants: a.variants,
           p_observed_at: null,
+          p_source: a.source,
+        },
+        remoteOut,
+        FALLBACK,
+      );
+      return mapStep(step, (v) => ({ state: v.state, version: v.version, code: v.code ?? null }));
+    },
+    async recordMissing(a) {
+      const step = await call(
+        caller,
+        StoreRpcName.RecordMissing,
+        {
+          p_id: a.id,
+          p_version: a.version,
+          p_observed_store_id: a.observedStoreId,
+          p_observed_at: a.observedAt,
           p_source: a.source,
         },
         remoteOut,

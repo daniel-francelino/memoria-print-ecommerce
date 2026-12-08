@@ -1,8 +1,9 @@
 import { mapVariantOptions, type VariantOptionInput } from "@/lib/erp/pod/option-mapping";
-import { descriptionToHtml, isDescriptionTooLong } from "@/lib/erp/pod/store-description";
+import { isDescriptionTooLong, storeDescriptionHtml } from "@/lib/erp/pod/store-description";
 import {
   StoreMessage,
   isRemoteNotFound,
+  isUnknownCreateOutcome,
   isUnknownWriteOutcome,
   mapStoreProviderError,
   storeErrorCode,
@@ -31,6 +32,7 @@ import {
   STORE_DELETE_POLL_ATTEMPTS,
   STORE_DELETE_POLL_INTERVAL_MS,
 } from "@/lib/erp/pod/store/types";
+import { GelatoUnconfirmed } from "@/lib/shared/pod/gelato/unconfirmed";
 import type { PodProvider } from "@/lib/shared/pod/provider";
 import type { PodStoreProduct, PodTemplate, PodTemplateVariant } from "@/lib/shared/pod/types";
 import type { Failure } from "@/lib/shared/server-utils";
@@ -130,6 +132,10 @@ export type StoreEvaluation = {
 
 export type StoreBlocked = Failure & { issues: StoreIssue[] };
 
+export const STORE_CREATE_REREAD_ATTEMPTS = 3;
+export const STORE_CREATE_REREAD_DELAY_MS = 700;
+export const STORE_REMOTE_MISSING_CODE = "remote_missing";
+
 const ProviderCreate = { Created: "created", Unknown: "unknown_outcome" } as const;
 
 export async function sha256Hex(text: string): Promise<string> {
@@ -137,8 +143,8 @@ export async function sha256Hex(text: string): Promise<string> {
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-export const storeDescriptionHash = (description: string | null | undefined) =>
-  sha256Hex(descriptionToHtml(description));
+export const storeDescriptionHash = (description: string | null | undefined, title: string) =>
+  sha256Hex(storeDescriptionHtml(description, title));
 
 const RANK: Readonly<Record<ImageCandidateStatus, number>> = {
   [ImageCandidateStatus.Pass]: 0,
@@ -334,6 +340,9 @@ export type StoreDeps = {
   provider: StoreProviderPort;
   rpc: StoreRpcPort;
   sleep: (ms: number) => Promise<void>;
+  updateConfirmed?: boolean;
+  storeId?: string;
+  now?: () => Date;
 };
 
 export type StoreCreateDeps = StoreDeps & {
@@ -359,6 +368,29 @@ export type StoreVariantRef = {
   gelatoVariantId: string | null;
   productUid: string | null;
 };
+
+async function completeCreatedVariants(
+  deps: StoreDeps,
+  refs: readonly { templateVariantId: string; expectedProductUid: string }[],
+  product: PodStoreProduct,
+): Promise<PodStoreProduct> {
+  let current = product;
+  const complete = (candidate: PodStoreProduct) =>
+    matchRemoteVariants(refs, candidate).every((item) => item.remote !== null);
+  for (
+    let attempt = 0;
+    attempt < STORE_CREATE_REREAD_ATTEMPTS && !complete(current);
+    attempt += 1
+  ) {
+    await deps.sleep(STORE_CREATE_REREAD_DELAY_MS);
+    try {
+      current = await deps.provider.getStoreProduct(product.id);
+    } catch {
+      continue;
+    }
+  }
+  return current;
+}
 
 export type StoreCreateOutcome =
   | {
@@ -400,7 +432,7 @@ export async function runStoreCreate(
   if (!fileUrl) return storeFailure("unavailable", StoreMessage.FileUrlFailed);
 
   const title = context.title.trim();
-  const descriptionHtml = descriptionToHtml(context.description);
+  const descriptionHtml = storeDescriptionHtml(context.description, title);
   const begin = await deps.rpc.beginCreate({
     productId: input.productId,
     templateId: input.templateId,
@@ -430,7 +462,7 @@ export async function runStoreCreate(
       })),
     });
   } catch (error) {
-    const unknown = isUnknownWriteOutcome(error);
+    const unknown = isUnknownCreateOutcome(error);
     await deps.rpc.markCreateFailed({
       id,
       version,
@@ -452,12 +484,13 @@ export async function runStoreCreate(
     return storeFailure("unavailable", StoreMessage.UnknownOutcome);
   }
 
-  const matched = matchRemoteVariants(evaluation.resolved, result.product);
+  const created = await completeCreatedVariants(deps, evaluation.resolved, result.product);
+  const matched = matchRemoteVariants(evaluation.resolved, created);
   const record = await deps.rpc.recordCreate({
     id,
     version,
-    gelatoProductId: result.product.id,
-    gelatoStatus: result.product.status,
+    gelatoProductId: created.id,
+    gelatoStatus: created.status,
     title,
     descriptionHash: await sha256Hex(descriptionHtml),
     variants: matched.map((item) => ({
@@ -494,11 +527,46 @@ export async function runStoreCreate(
 
 export type StoreStateOutcome = { ok: true; state: string; version: number } | Failure;
 
+async function fillMissingVariants(
+  deps: Pick<StoreDeps, "rpc"> & { provider: Pick<StoreProviderPort, "getStoreProduct"> },
+  row: { id: string; version: number; gelatoProductId: string },
+): Promise<{ ok: true; version: number } | Failure> {
+  let product: PodStoreProduct;
+  try {
+    product = await deps.provider.getStoreProduct(row.gelatoProductId);
+  } catch (error) {
+    if (isRemoteNotFound(error)) return storeFailure("not_found", StoreMessage.RemoteGone);
+    return mapStoreProviderError(error, false, StoreMessage.ProductNotFound);
+  }
+  const filled = await deps.rpc.recordRemote({
+    id: row.id,
+    version: row.version,
+    gelatoStatus: product.status,
+    errorCode: safeCode(product.publishingErrorCode),
+    variants: remoteVariantArgs(product),
+    source: "refresh",
+  });
+  return filled.ok ? { ok: true, version: filled.value.version } : filled.failure;
+}
+
 export async function runStoreLinkVariants(
-  deps: Pick<StoreDeps, "rpc">,
-  row: Pick<StoreRowRef, "id" | "version">,
+  deps: Pick<StoreDeps, "rpc"> & { provider?: Pick<StoreProviderPort, "getStoreProduct"> },
+  row: Pick<StoreRowRef, "id" | "version"> & {
+    gelatoProductId?: string | null;
+    variantsMissing?: boolean;
+  },
 ): Promise<{ ok: true; linksSynced: boolean; version: number } | Failure> {
-  const step = await deps.rpc.linkVariants({ id: row.id, version: row.version });
+  const needsFill = row.variantsMissing && row.gelatoProductId && deps.provider;
+  const filled =
+    needsFill && deps.provider && row.gelatoProductId
+      ? await fillMissingVariants(
+          { rpc: deps.rpc, provider: deps.provider },
+          { id: row.id, version: row.version, gelatoProductId: row.gelatoProductId },
+        )
+      : { ok: true as const, version: row.version };
+  if (!filled.ok) return filled;
+  const version = filled.version;
+  const step = await deps.rpc.linkVariants({ id: row.id, version });
   if (!step.ok) return step.failure;
   return { ok: true, linksSynced: step.value.linksSynced, version: step.value.version };
 }
@@ -512,6 +580,19 @@ const LIVE_REFRESH_STATES: readonly string[] = [
   StoreState.Deleting,
 ];
 
+async function recordMissingProduct(deps: StoreDeps, row: StoreRowRef): Promise<Failure> {
+  if (deps.storeId) {
+    await deps.rpc.recordMissing({
+      id: row.id,
+      version: row.version,
+      observedStoreId: deps.storeId,
+      observedAt: (deps.now?.() ?? new Date()).toISOString(),
+      source: "refresh",
+    });
+  }
+  return storeFailure("not_found", StoreMessage.RemoteGone);
+}
+
 export async function runStoreRefresh(
   deps: StoreDeps,
   row: StoreRowRef,
@@ -524,7 +605,7 @@ export async function runStoreRefresh(
   try {
     product = await deps.provider.getStoreProduct(row.gelatoProductId);
   } catch (error) {
-    if (isRemoteNotFound(error)) return storeFailure("not_found", StoreMessage.RemoteGone);
+    if (isRemoteNotFound(error)) return recordMissingProduct(deps, row);
     return mapStoreProviderError(error, false, StoreMessage.ProductNotFound);
   }
   const step = await deps.rpc.recordRemote({
@@ -695,6 +776,9 @@ export async function runStoreUpdate(
   variants: readonly StoreVariantRef[],
   content: { title: string; description: string | null },
 ): Promise<StoreStateOutcome> {
+  if (!(deps.updateConfirmed ?? GelatoUnconfirmed.StoreUpdateKeepsVariants)) {
+    return storeFailure("unavailable", StoreMessage.UpdateDisabled);
+  }
   if (!row.gelatoProductId) return storeFailure("invalid", StoreMessage.NoRemoteId);
   if (contentIssue(content.title, content.description) !== null) {
     return storeFailure("invalid", StoreMessage.ContentInvalid);
@@ -721,7 +805,7 @@ export async function runStoreUpdate(
   if (!begin.ok) return begin.failure;
 
   const title = content.title.trim();
-  const descriptionHtml = descriptionToHtml(content.description);
+  const descriptionHtml = storeDescriptionHtml(content.description, title);
   let updated: PodStoreProduct;
   try {
     updated = await deps.provider.updateStoreProduct(row.gelatoProductId, {
@@ -740,6 +824,7 @@ export async function runStoreUpdate(
     );
   }
 
+  const lostVariants = updated.variants.length < current.variants.length;
   const recorded = await deps.rpc.recordUpdate({
     id: row.id,
     version: begin.value.version,
@@ -755,6 +840,7 @@ export async function runStoreUpdate(
     variants: remoteVariantArgs(updated),
     source: "action",
   });
+  if (lostVariants) return storeFailure("conflict", StoreMessage.UpdateVariantsChanged);
   return remote.ok
     ? { ok: true, state: remote.value.state, version: remote.value.version }
     : { ok: true, state: recorded.value.state, version: recorded.value.version };

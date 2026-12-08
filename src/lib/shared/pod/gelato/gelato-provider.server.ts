@@ -1,3 +1,4 @@
+import { logError } from "@/lib/shared/logger";
 import { PodError, PodErrorCode, podErrorFromStatus } from "@/lib/shared/pod/errors";
 import {
   GELATO_API_KEY_HEADER,
@@ -46,6 +47,7 @@ import {
   GELATO_SEARCH_REFERENCE_FIELD,
   GELATO_STORE_LIST_INCONCLUSIVE_REASON,
   GELATO_STORE_LIST_TRUNCATED_REASON,
+  GELATO_STORE_LIST_UNPARSABLE_REASON,
   GELATO_STORE_UNEXPECTED_CREATE_REASON,
   GelatoUnconfirmed,
 } from "@/lib/shared/pod/gelato/unconfirmed";
@@ -106,6 +108,7 @@ export type GelatoFetch = (input: string, init: RequestInit) => Promise<Response
 export type GelatoConfig = {
   apiKey: string;
   storeId?: string;
+  updateConfirmed?: boolean;
   fetch?: GelatoFetch;
   now?: () => Date;
   timeoutMs?: number;
@@ -115,6 +118,12 @@ export type GelatoConfig = {
 const CREATE_DEFINITE_FAILURES: ReadonlySet<PodErrorCode> = new Set([
   PodErrorCode.InvalidRequest,
   PodErrorCode.Auth,
+]);
+
+const STORE_CREATE_DEFINITE_FAILURES: ReadonlySet<PodErrorCode> = new Set([
+  ...CREATE_DEFINITE_FAILURES,
+  PodErrorCode.NotFound,
+  PodErrorCode.RateLimited,
 ]);
 
 const isAmbiguousCreateRejection = (error: PodError) =>
@@ -421,7 +430,7 @@ export function createGelatoPodProvider(config: GelatoConfig): PodProvider {
         if (error instanceof PodError && isAmbiguousCreateRejection(error)) {
           return { kind: "unknown_outcome", reason: GELATO_CREATE_AMBIGUOUS_REASON };
         }
-        if (error instanceof PodError && !CREATE_DEFINITE_FAILURES.has(error.code)) {
+        if (error instanceof PodError && !STORE_CREATE_DEFINITE_FAILURES.has(error.code)) {
           return { kind: "unknown_outcome", reason: error.code };
         }
         throw error;
@@ -433,6 +442,7 @@ export function createGelatoPodProvider(config: GelatoConfig): PodProvider {
     async findStoreProductByTag(tag: string): Promise<PodStoreLookup> {
       const matches = new Map<string, PodStoreProduct>();
       let exhausted = false;
+      let unparsable = 0;
       for (let page = 0; page < GELATO_STORE_LIST_MAX_PAGES; page += 1) {
         const body = await idempotentRequest(listPageUrl(page * GELATO_STORE_LIST_PAGE_SIZE), {
           method: "GET",
@@ -441,18 +451,26 @@ export function createGelatoPodProvider(config: GelatoConfig): PodProvider {
         if (!parsed.success) throw new PodError(PodErrorCode.UnexpectedResponse, 200);
         for (const item of parsed.data.products) {
           const product = gelatoStoreProductSchema.safeParse(item);
-          if (product.success && storeProductTags(product.data).includes(tag)) {
+          if (!product.success) {
+            unparsable += 1;
+            continue;
+          }
+          if (storeProductTags(product.data).includes(tag)) {
             matches.set(product.data.id, mapStoreProduct(product.data));
           }
         }
         if (parsed.data.products.length < GELATO_STORE_LIST_PAGE_SIZE) {
-          exhausted = true;
+          exhausted = page === 0 || GelatoUnconfirmed.StoreListQueryStringPaging;
           break;
         }
       }
+      if (unparsable > 0) logError(GELATO_STORE_LIST_UNPARSABLE_REASON, unparsable);
       if (matches.size > 1) throw new PodError(PodErrorCode.MultipleProducts, 200);
       const [match] = matches.values();
       if (match) return { kind: PodLookupKind.Found, product: match };
+      if (unparsable > 0) {
+        return { kind: PodLookupKind.Inconclusive, reason: GELATO_STORE_LIST_UNPARSABLE_REASON };
+      }
       if (!GelatoUnconfirmed.StoreListTagFilter) {
         return { kind: PodLookupKind.Inconclusive, reason: GELATO_STORE_LIST_INCONCLUSIVE_REASON };
       }
@@ -465,6 +483,9 @@ export function createGelatoPodProvider(config: GelatoConfig): PodProvider {
       productId: string,
       patch: PodStoreUpdateInput,
     ): Promise<PodStoreProduct> {
+      if (!(config.updateConfirmed ?? GelatoUnconfirmed.StoreUpdateKeepsVariants)) {
+        throw new PodError(PodErrorCode.NotConfigured);
+      }
       const current = await readStoreProduct(productId);
       const body = await request(storeUrl(GELATO_STORE_PRODUCT_PATH, productId), {
         method: "PUT",

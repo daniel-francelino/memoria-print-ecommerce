@@ -273,7 +273,7 @@ describe("store event observation (trigger, not truth)", () => {
     );
     expect(observed(gone.rpc)[0]?.[1]).toEqual({
       p_event: EVENT_UUID,
-      p_observation: { kind: "not_found" },
+      p_observation: { kind: "not_found", storeId: "store-1" },
     });
   });
 

@@ -53,6 +53,8 @@ export const FakeFailure = {
   StorePublishError: "store_publish_error",
   StoreListTagIgnored: "store_list_tag_ignored",
   StoreMultipleProducts: "store_multiple_products",
+  StorePublishQueued: "store_publish_queued",
+  StoreCreateWithoutVariants: "store_create_without_variants",
 } as const;
 
 export type FakeFailure = ValueOf<typeof FakeFailure>;
@@ -304,7 +306,9 @@ export function createFakePodProvider(options: FakePodOptions = {}): PodProvider
         createStoreProduct(input);
         return { kind: "unknown_outcome", reason: GELATO_CREATE_AMBIGUOUS_REASON };
       }
-      return { kind: "created", product: cloneProduct(createStoreProduct(input)) };
+      const created = cloneProduct(createStoreProduct(input));
+      if (options.failure === FakeFailure.StoreCreateWithoutVariants) created.variants = [];
+      return { kind: "created", product: created };
     },
     async getStoreProduct(productId: string): Promise<PodStoreProduct> {
       failIfConfigured();
@@ -355,9 +359,11 @@ export function createFakePodProvider(options: FakePodOptions = {}): PodProvider
       if (options.failure === FakeFailure.StorePublishError) {
         found.status = PodStoreProductStatus.PublishingError;
         found.publishingErrorCode = "store_blocked";
-      } else {
+      } else if (options.failure === FakeFailure.StorePublishQueued) {
         found.status = PodStoreProductStatus.Publishing;
         pendingAdvance.add(productId);
+      } else {
+        found.status = PodStoreProductStatus.Active;
       }
       return cloneProduct(found);
     },

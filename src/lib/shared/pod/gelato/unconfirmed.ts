@@ -14,7 +14,6 @@ export const GelatoUnconfirmed = {
   DuplicateReferenceResponse: false,
   StoreListTagFilter: false,
   StoreEcommerceHostSharesApiKey: false,
-  StoreCreateAcceptsExternalId: false,
   StoreEmptyDescriptionAccepted: false,
   StoreUpdateKeepsVariants: false,
   StoreListQueryStringPaging: false,
@@ -37,6 +36,7 @@ export const GELATO_CREATE_AMBIGUOUS_STATUSES: ReadonlySet<number> = new Set([40
 export const GELATO_CREATE_AMBIGUOUS_REASON = "create_rejected_ambiguous";
 
 export const GELATO_STORE_LIST_INCONCLUSIVE_REASON = "store_list_tag_unconfirmed";
+export const GELATO_STORE_LIST_UNPARSABLE_REASON = "store_list_item_unparsable";
 export const GELATO_STORE_LIST_TRUNCATED_REASON = "store_list_truncated";
 export const GELATO_STORE_UNEXPECTED_CREATE_REASON = "create_response_unreadable";
 export const GELATO_DELETE_NOT_APPLIED_REASON = "delete_not_applied";
