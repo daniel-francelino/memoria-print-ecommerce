@@ -36,9 +36,9 @@ export const StoreMessage = {
   RecordRemoteFailed:
     "A Gelato aplicou a mudan√ßa, mas o registo falhou. Atualize o estado do produto.",
   UpdateDisabled:
-    "A atualizaÁ„o de produtos na Gelato est· desativada atÈ o contrato da Gelato ser confirmado.",
+    "A atualiza√ß√£o de produtos na Gelato est√° desativada at√© o contrato da Gelato ser confirmado.",
   UpdateVariantsChanged:
-    "A Gelato alterou as variaÁıes ao atualizar. Atualize o estado e verifique o produto no painel.",
+    "A Gelato alterou as varia√ß√µes ao atualizar. Atualize o estado e verifique o produto no painel.",
   TemplateVariantMissing: "A varia√ß√£o do template n√£o foi encontrada.",
 } as const;
 

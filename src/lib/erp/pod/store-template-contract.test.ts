@@ -4,8 +4,8 @@ import { createGelatoPodProvider } from "@/lib/shared/pod/gelato/gelato-provider
 
 const TEMPLATE_SAMPLE = {
   id: "0e265d8a-e9a1-474f-8fa1-17a68a12803b",
-  templateName: "A4 Art Print – Premium Matte Paper (21 x 29.7 cm)",
-  title: "A4 Art Print – Premium Matte Paper (21 x 29.7 cm)",
+  templateName: "A4 Art Print â€“ Premium Matte Paper (21 x 29.7 cm)",
+  title: "A4 Art Print â€“ Premium Matte Paper (21 x 29.7 cm)",
   productType: null,
   vendor: null,
   variants: [
