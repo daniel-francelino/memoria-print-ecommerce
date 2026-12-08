@@ -45,7 +45,6 @@ export function MarketForm({ market, readOnly }: { market: MarketDetail; readOnl
   const [taxMode, setTaxMode] = useState(market.taxMode ?? NONE);
   const [dutyMode, setDutyMode] = useState(market.dutyMode ?? NONE);
   const [shippingMode, setShippingMode] = useState(market.shippingMode ?? NONE);
-  const [paymentMethods, setPaymentMethods] = useState(market.paymentMethods.join(", "));
   const [notes, setNotes] = useState(market.notes ?? "");
 
   const disabled = form.busy || readOnly;
@@ -68,7 +67,6 @@ export function MarketForm({ market, readOnly }: { market: MarketDetail; readOnl
       tax_mode: selectOrNull(taxMode),
       duty_mode: selectOrNull(dutyMode),
       shipping_mode: selectOrNull(shippingMode),
-      payment_methods: csv(paymentMethods),
     };
     void form.submit(
       saveMarketSchema,
@@ -179,15 +177,6 @@ export function MarketForm({ market, readOnly }: { market: MarketDetail; readOnl
             disabled={gateDisabled}
           />
         </div>
-        <TextField
-          id="market-payments"
-          label="Métodos de pagamento"
-          hint="Separe com vírgulas."
-          error={form.errors["payment_methods"]}
-          value={paymentMethods}
-          onValueChange={setPaymentMethods}
-          disabled={gateDisabled}
-        />
       </FieldGroup>
 
       <FieldGroup legend="Notas" icon={StickyNote} variant="section" disabled={disabled}>
