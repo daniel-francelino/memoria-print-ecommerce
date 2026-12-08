@@ -136,8 +136,8 @@ export type StoreEvaluation = {
 
 export type StoreBlocked = Failure & { issues: StoreIssue[] };
 
-export const STORE_CREATE_REREAD_ATTEMPTS = 3;
-export const STORE_CREATE_REREAD_DELAY_MS = 700;
+export const STORE_CREATE_REREAD_ATTEMPTS = 6;
+export const STORE_CREATE_REREAD_DELAY_MS = 1500;
 export const STORE_REMOTE_MISSING_CODE = "remote_missing";
 
 const ProviderCreate = { Created: "created", Unknown: "unknown_outcome" } as const;
