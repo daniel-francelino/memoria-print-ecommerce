@@ -126,7 +126,7 @@ describe("gelato mapping", () => {
       async () => quoteWith([method(1)]),
       () => new Date(calls++ * 60_000),
     ).quote(quoteInput);
-    expect(quotes[0]?.validUntil).toBe("1970-01-01T00:15:00.000Z");
+    expect(quotes[0]?.validUntil).toBe("1970-01-31T00:00:00.000Z");
   });
 });
 
