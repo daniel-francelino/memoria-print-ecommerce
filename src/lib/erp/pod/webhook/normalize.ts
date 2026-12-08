@@ -1,5 +1,6 @@
 import { z } from "zod";
 import {
+  POD_STORE_ID_PATTERN,
   POD_WEBHOOK_DEFAULT_CARRIER,
   POD_WEBHOOK_INVALID_TYPE,
   normalizedPodEventSchema,
@@ -25,6 +26,10 @@ const rawGelatoEventSchema = z
     orderReferenceId: text,
     fulfillmentStatus: text,
     created: text,
+    storeProductId: text,
+    storeId: text,
+    updatedAt: text,
+    status: text,
     livemode: z.boolean().optional().catch(undefined),
     items: z
       .array(
@@ -38,6 +43,11 @@ const rawGelatoEventSchema = z
   .merge(fulfillmentSchema);
 
 type RawGelatoEvent = z.infer<typeof rawGelatoEventSchema>;
+
+const storeIdOf = (value: string | undefined): string | undefined => {
+  const trimmed = value?.trim();
+  return trimmed !== undefined && POD_STORE_ID_PATTERN.test(trimmed) ? trimmed : undefined;
+};
 
 const MAX = { eventId: 200, type: 200, reference: 64, external: 200, status: 60, at: 40 } as const;
 const MAX_TRACKING = { carrier: 80, code: 120, url: 500 } as const;
@@ -80,6 +90,7 @@ async function eventIdOf(raw: RawGelatoEvent, tracking: { code: string } | undef
     raw.fulfillmentStatus,
     raw.created,
     tracking?.code,
+    ...(raw.storeProductId === undefined ? [] : [raw.storeProductId, raw.updatedAt, raw.status]),
   ];
   return `h:${await sha256Hex(parts.map((part) => part ?? "").join("|"))}`;
 }
@@ -118,6 +129,8 @@ export async function normalizeGelatoEvent(
     status: clip(raw.data.fulfillmentStatus, MAX.status),
     tracking,
     occurredAt: clip(raw.data.created, MAX.at),
+    storeProductId: storeIdOf(raw.data.storeProductId),
+    storeId: storeIdOf(raw.data.storeId),
     ...(raw.data.livemode === undefined ? { envUnverified: true } : {}),
   });
   return parsed.success ? parsed.data : invalidShapeEvent(rawBody, expectedLivemode);

@@ -33,6 +33,7 @@ export const ServiceRpc = {
   PodEventReprocess: "pod_event_reprocess",
   PodEventsAlertSweep: "pod_events_alert_sweep",
   PodEventsDue: "pod_events_due",
+  PodStoreEventObserve: "pod_store_event_observe",
   PodExceptionCostRecord: "pod_exception_cost_record",
   PodExceptionNote: "pod_exception_note",
   PodExceptionOpen: "pod_exception_open",

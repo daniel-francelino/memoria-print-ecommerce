@@ -53,3 +53,14 @@ export const PodStoreOutcome = {
   Unknown: "unknown",
 } as const;
 export type PodStoreOutcome = (typeof PodStoreOutcome)[keyof typeof PodStoreOutcome];
+
+export const GELATO_PUBLISH_VISIBLE = false;
+export const GELATO_STORE_FILE_URL_SECONDS = 24 * 3600;
+export const GELATO_STORE_THUMB_URL_SECONDS = 300;
+export const STORE_DELETE_POLL_ATTEMPTS = 3;
+export const STORE_DELETE_POLL_INTERVAL_MS = 1500;
+export const STORE_PROVIDER_CODE = "gelato";
+export const STORE_ID_PATTERN = /^[A-Za-z0-9_-]{1,100}$/;
+export const STORE_REASON_MIN = 3;
+export const STORE_REASON_MAX = 300;
+export const STORE_MAPPING_MAX = 100;

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { logError } from "@/lib/shared/logger";
 import { PodOrderStatus } from "@/lib/shared/pod/types";
 import { ServiceRpc } from "@/lib/shared/supabase/service.server";
+import { observeStoreEvent, storeTargetSchema } from "@/lib/erp/pod/webhook/store-observe";
 import {
   PodConfirmOutcome,
   type PodProviderResolver,
@@ -12,6 +13,7 @@ const LOG_TAG = "pod_event_confirm";
 
 const targetSchema = z.object({
   required: z.boolean(),
+  store: storeTargetSchema.optional(),
   external_id: z.string().min(1).nullish(),
   reference_id: z.string().min(1).nullish(),
   fresh: z.boolean().nullish(),
@@ -21,6 +23,7 @@ export type PodConfirmDeps = {
   rpc: PodWebhookRpc;
   resolveProvider: PodProviderResolver;
   timeoutMs?: number;
+  expectedStoreId?: string | undefined;
 };
 
 async function confirmWithProvider(
@@ -30,6 +33,17 @@ async function confirmWithProvider(
   const target = targetSchema.parse(
     await deps.rpc(ServiceRpc.PodEventConfirmTarget, { p_event: eventId }),
   );
+  if (target.store !== undefined) {
+    return observeStoreEvent(
+      {
+        rpc: deps.rpc,
+        resolveProvider: deps.resolveProvider,
+        expectedStoreId: deps.expectedStoreId,
+      },
+      eventId,
+      target.store,
+    );
+  }
   if (!target.required) return PodConfirmOutcome.NotRequired;
   if (!target.external_id) return PodConfirmOutcome.NoOrder;
   if (target.fresh) return PodConfirmOutcome.Fresh;
@@ -73,6 +87,7 @@ export async function confirmPodEvent(
     if (
       outcome !== PodConfirmOutcome.Confirmed &&
       outcome !== PodConfirmOutcome.Fresh &&
+      outcome !== PodConfirmOutcome.StoreObserved &&
       outcome !== PodConfirmOutcome.NotRequired
     ) {
       logError(LOG_TAG, outcome, eventId);

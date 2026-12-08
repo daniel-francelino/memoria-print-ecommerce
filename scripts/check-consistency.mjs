@@ -208,6 +208,11 @@ const CHECKED_COLUMNS = [
   ["shop_render_city_daily", "actor", "RenderActor"],
   ["shop_analytics_daily", "event", "AnalyticsCounterEvent"],
   ["shop_checkouts", "state", "CheckoutState"],
+  ["pod_store_products", "state", "PodStoreState"],
+  ["pod_store_products", "op", "PodStoreOp"],
+  ["pod_store_variants", "connection_status", "PodStoreVariantConnection"],
+  ["pod_store_events", "action", "PodStoreEventAction"],
+  ["pod_store_events", "outcome", "PodStoreOutcome"],
 ];
 
 const countryBuckets = constantValues("RenderCountryBucket");

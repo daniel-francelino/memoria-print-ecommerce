@@ -153,6 +153,7 @@ describe("service rpc allowlist", () => {
       "pod_send_split_flag",
       "pod_send_stuck_list",
       "pod_shipment_record",
+      "pod_store_event_observe",
       "pod_submit_blocked_record",
       "pod_submit_context",
       "pod_submit_sweep",

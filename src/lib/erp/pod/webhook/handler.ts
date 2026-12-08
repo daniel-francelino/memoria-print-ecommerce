@@ -3,6 +3,7 @@ import { confirmPodEvent } from "@/lib/erp/pod/webhook/confirm";
 import { ingestPodWebhook } from "@/lib/erp/pod/webhook/ingest";
 import {
   POD_CONFIRM_INLINE_TIMEOUT_MS,
+  PodWebhookEnv,
   PodWebhookOutcome,
   PodWebhookStatus,
   type PodProviderResolver,
@@ -61,6 +62,7 @@ export async function handleGelatoWebhook(
             rpc: deps.rpc,
             resolveProvider: deps.resolveProvider ?? (() => null),
             timeoutMs: POD_CONFIRM_INLINE_TIMEOUT_MS,
+            expectedStoreId: deps.readEnv(PodWebhookEnv.StoreId)?.trim() || undefined,
           },
           eventId,
         ),
