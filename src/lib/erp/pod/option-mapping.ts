@@ -6,7 +6,14 @@ export const POD_MAPPING_PAPER_ATTRIBUTE = "Papel";
 export const POD_MAPPING_WEIGHT_ATTRIBUTE = "Gramatura";
 export const POD_MAPPING_FORMAT_FILTER = "PaperFormat";
 export const POD_MAPPING_PAPER_FILTER = "PaperType";
+export const POD_STORE_FORMAT_ATTRIBUTE = "UnifiedPaperFormat";
+export const POD_STORE_PAPER_ATTRIBUTE = "UnifiedPaperType";
 export const POD_SUGGESTION_LIMIT = 20;
+
+export const POD_STORE_FORMAT_MAPPING: Readonly<Record<string, string>> = {
+  A4: "A4-8x12-inch",
+  A5: "150x200-mm-6x8-inch",
+};
 
 type SizeMapping = { gelatoFormat: string; size: PrintSizeMm };
 
@@ -73,4 +80,18 @@ export function mapVariantOptions(options: readonly VariantOptionInput[]): Optio
     size: size.size,
     unmapped,
   };
+}
+
+export function toStoreFilters(
+  filters: Readonly<Record<string, readonly string[]>>,
+): Record<string, string[]> {
+  const result: Record<string, string[]> = {};
+  const formats = (filters[POD_MAPPING_FORMAT_FILTER] ?? []).flatMap((value) => {
+    const unified = POD_STORE_FORMAT_MAPPING[value.toUpperCase()];
+    return unified ? [unified] : [];
+  });
+  result[POD_STORE_FORMAT_ATTRIBUTE] = formats;
+  const paper = filters[POD_MAPPING_PAPER_FILTER];
+  if (paper) result[POD_STORE_PAPER_ATTRIBUTE] = [...paper];
+  return result;
 }

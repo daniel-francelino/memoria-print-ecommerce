@@ -1,4 +1,8 @@
-import { mapVariantOptions, type VariantOptionInput } from "@/lib/erp/pod/option-mapping";
+import {
+  mapVariantOptions,
+  toStoreFilters,
+  type VariantOptionInput,
+} from "@/lib/erp/pod/option-mapping";
 import { isDescriptionTooLong, storeDescriptionHtml } from "@/lib/erp/pod/store-description";
 import {
   StoreMessage,
@@ -236,7 +240,8 @@ export async function evaluateStoreInput(args: {
       supplyExternal: row.supply === "external",
       mapped: true,
       placeholderCount: templateVariant.imagePlaceholders.length,
-      paperFilters: mapped.ok && mapped.unmapped.length === 0 ? mapped.attributeFilters : null,
+      paperFilters:
+        mapped.ok && mapped.unmapped.length === 0 ? toStoreFilters(mapped.attributeFilters) : null,
       templateAttributes: await attributesOf(templateVariant.productUid),
       linkConflict:
         row.link !== null &&

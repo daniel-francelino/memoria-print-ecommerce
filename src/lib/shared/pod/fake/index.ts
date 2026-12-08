@@ -113,7 +113,12 @@ export const FAKE_PRODUCTS: Readonly<Record<string, FakeProductFixture>> = {
     heightMm: 297,
     orientation: "ver",
     isStockable: false,
-    attributes: { Orientation: "ver", PaperFormat: "A4", PaperType: "fake-matte" },
+    attributes: {
+      Orientation: "ver",
+      PaperFormat: "A4",
+      UnifiedPaperFormat: "A4-8x12-inch",
+      PaperType: "fake-matte",
+    },
   },
   "fake-poster-a4-silk": {
     title: "Poster A4 silk",
@@ -124,7 +129,12 @@ export const FAKE_PRODUCTS: Readonly<Record<string, FakeProductFixture>> = {
     heightMm: 297,
     orientation: "ver",
     isStockable: false,
-    attributes: { Orientation: "ver", PaperFormat: "A4", PaperType: "fake-silk" },
+    attributes: {
+      Orientation: "ver",
+      PaperFormat: "A4",
+      UnifiedPaperFormat: "A4-8x12-inch",
+      PaperType: "fake-silk",
+    },
   },
   "fake-poster-a5-matte": {
     title: "Poster A5 matte",
@@ -135,7 +145,12 @@ export const FAKE_PRODUCTS: Readonly<Record<string, FakeProductFixture>> = {
     heightMm: 210,
     orientation: "ver",
     isStockable: false,
-    attributes: { Orientation: "ver", PaperFormat: "A5", PaperType: "fake-matte" },
+    attributes: {
+      Orientation: "ver",
+      PaperFormat: "A5",
+      UnifiedPaperFormat: "150x200-mm-6x8-inch",
+      PaperType: "fake-matte",
+    },
   },
 };
 
