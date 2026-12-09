@@ -149,6 +149,7 @@ export const Action = {
     Reprint: "pod.reprint",
     StoreManage: "pod.store_manage",
     StorePublish: "pod.store_publish",
+    ShippingOverride: "pod.shipping_override",
   },
   Returns: {
     View: "returns.view",
