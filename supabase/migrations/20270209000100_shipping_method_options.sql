@@ -23,9 +23,9 @@ alter table public.shop_checkouts
   add column shipment_method text
     constraint shop_checkouts_shipment_method_check check (shipment_method is null or char_length(shipment_method) between 1 and 200),
   add column shipping_eta_min int
-    constraint shop_checkouts_eta_min_check check (shipping_eta_min is null or shipping_eta_min between 0 and 365),
+    constraint shop_checkouts_shipping_eta_min_check check (shipping_eta_min is null or shipping_eta_min between 0 and 365),
   add column shipping_eta_max int
-    constraint shop_checkouts_eta_max_check check (shipping_eta_max is null or shipping_eta_max between 0 and 365),
+    constraint shop_checkouts_shipping_eta_max_check check (shipping_eta_max is null or shipping_eta_max between 0 and 365),
   add column shipping_options jsonb
     constraint shop_checkouts_shipping_options_check
       check (shipping_options is null or (jsonb_typeof(shipping_options) = 'array' and jsonb_array_length(shipping_options) between 1 and 2)),
@@ -33,7 +33,7 @@ alter table public.shop_checkouts
   add column shipping_quotes_valid_until timestamptz,
   add constraint shop_checkouts_shipment_pair_check check ((shipment_method is null) = (shipping_options is null)),
   add constraint shop_checkouts_shipment_option_check check (public.shop_shipping_option_has(shipping_options, shipment_method, shipping_cents)),
-  add constraint shop_checkouts_eta_order_check check (shipping_eta_min is null or shipping_eta_max is null or shipping_eta_min <= shipping_eta_max);
+  add constraint shop_checkouts_shipping_eta_order_check check (shipping_eta_min is null or shipping_eta_max is null or shipping_eta_min <= shipping_eta_max);
 
 alter table public.orders
   add column shipment_method text
