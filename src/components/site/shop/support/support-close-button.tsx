@@ -1,3 +1,4 @@
+import { XCircle } from "lucide-react";
 import { useRef, useState } from "react";
 import {
   AlertDialog,
@@ -9,7 +10,12 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/shared/ui/alert-dialog";
-import { shopSecondaryButtonClass } from "@/components/site/shop/shop-styles";
+import {
+  shopButtonContentClass,
+  shopButtonIconClass,
+  shopSecondaryButtonClass,
+} from "@/components/site/shop/shop-styles";
+import { cn } from "@/lib/shared/utils";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { closeSupportTicket } from "@/lib/site/shop/support/support.functions";
 import { supportFailureMessage } from "@/lib/site/shop/support/support-view";
@@ -51,8 +57,9 @@ export function SupportCloseButton({
         type="button"
         disabled={busy}
         onClick={() => setOpen(true)}
-        className={shopSecondaryButtonClass}
+        className={cn(shopSecondaryButtonClass, shopButtonContentClass)}
       >
+        <XCircle className={shopButtonIconClass} aria-hidden />
         {busy ? texts.closing : texts.closeButton}
       </button>
       <AlertDialog open={open} onOpenChange={setOpen}>

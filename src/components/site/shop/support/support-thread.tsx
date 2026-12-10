@@ -88,11 +88,7 @@ export function SupportThread({ number: raw }: { number: string }) {
   const canReply = mode === SupportThreadMode.Reply || mode === SupportThreadMode.ReopenByReply;
 
   return (
-    <AccountShell
-      heading={ticket.subject}
-      lead={texts.ticketNumber(ticket.number)}
-      width={AccountShellWidth.App}
-    >
+    <AccountShell heading={ticket.subject} width={AccountShellWidth.App}>
       <Link to="/$lang/account/support" params={{ lang }} className={shopMutedLinkClass}>
         {texts.back}
       </Link>
@@ -116,6 +112,7 @@ export function SupportThread({ number: raw }: { number: string }) {
       {canReply ? (
         <SupportReplyForm
           number={ticket.number}
+          subject={ticket.subject}
           reopenHint={mode === SupportThreadMode.ReopenByReply}
           onSent={() => refresh(texts.replyDone)}
         />

@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Heart, ShoppingBag, X } from "lucide-react";
+import { ArrowRight, Heart, Loader2, ShoppingBag, X } from "lucide-react";
 import { AccountEmptyState } from "@/components/site/shop/account/account-empty-state";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -48,6 +48,8 @@ const removeButtonId = (productId: string) => `favorite-remove-${productId}`;
 const removeButtonClass =
   "absolute right-0.5 top-0.5 inline-flex size-11 items-center justify-center rounded-full text-tinta-suave transition-colors hover:bg-areia-escura hover:text-terracota-escura focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60";
 const compactButtonClass = cn(shopSecondaryButtonClass, "min-h-10 gap-2 px-4 py-2");
+const cardClass =
+  "relative flex gap-3 rounded-2xl border border-borda bg-areia-clara p-3 transition-opacity";
 const focusId = (id: string) => requestAnimationFrame(() => document.getElementById(id)?.focus());
 
 export function FavoritesList() {
@@ -66,7 +68,7 @@ function FavoritesItems({ marketId }: { marketId: string }) {
   const queryClient = useQueryClient();
   const [results, setResults] = useState<Map<string, FavoriteBagResult["status"]>>(new Map());
   const [busy, setBusy] = useState(false);
-  const [removing, setRemoving] = useState(false);
+  const [removingId, setRemovingId] = useState<string | null>(null);
   const [liveMessage, setLiveMessage] = useState("");
   const query = useQuery({
     queryKey: [QueryKey.AccountFavorites, marketId],
@@ -109,9 +111,9 @@ function FavoritesItems({ marketId }: { marketId: string }) {
   };
 
   const remove = async (item: FavoriteItem, name: string, neighborId: string | null) => {
-    if (busy || removing) return;
-    setRemoving(true);
-    setLiveMessage("");
+    if (busy || removingId) return;
+    setRemovingId(item.productId);
+    setLiveMessage(texts.removing);
     try {
       const result = await setAccountFavorite({ data: { productId: item.productId, on: false } });
       if (!result.ok) {
@@ -125,7 +127,7 @@ function FavoritesItems({ marketId }: { marketId: string }) {
     } catch {
       setLiveMessage(texts.saveFailed);
     } finally {
-      setRemoving(false);
+      setRemovingId(null);
     }
   };
 
@@ -182,6 +184,7 @@ function FavoritesItems({ marketId }: { marketId: string }) {
             const status = results.get(item.productId);
             const variantId = favoriteBagVariant(item);
             const neighbor = items[index + 1] ?? items[index - 1] ?? null;
+            const isRemoving = removingId === item.productId;
             const name = item.available ? item.name : texts.unavailableName;
             const removeButton = (
               <Tooltip>
@@ -189,12 +192,19 @@ function FavoritesItems({ marketId }: { marketId: string }) {
                   <button
                     type="button"
                     id={removeButtonId(item.productId)}
-                    disabled={busy || removing}
+                    disabled={busy || removingId !== null}
                     aria-label={texts.remove(name)}
                     onClick={() => void remove(item, name, neighbor ? neighbor.productId : null)}
                     className={removeButtonClass}
                   >
-                    <X className={shopButtonIconClass} aria-hidden />
+                    {isRemoving ? (
+                      <Loader2
+                        className={cn(shopButtonIconClass, "motion-safe:animate-spin")}
+                        aria-hidden
+                      />
+                    ) : (
+                      <X className={shopButtonIconClass} aria-hidden />
+                    )}
                   </button>
                 </TooltipTrigger>
                 <TooltipContent className="bg-tinta text-areia-clara">
@@ -206,7 +216,8 @@ function FavoritesItems({ marketId }: { marketId: string }) {
               return (
                 <li
                   key={item.productId}
-                  className="relative flex gap-3 rounded-2xl border border-borda bg-areia-clara p-3"
+                  aria-busy={isRemoving}
+                  className={cn(cardClass, isRemoving && "opacity-60")}
                 >
                   <div className="w-20 shrink-0 opacity-50" aria-hidden="true">
                     <ProductImage image={null} name={name} />
@@ -224,7 +235,8 @@ function FavoritesItems({ marketId }: { marketId: string }) {
             return (
               <li
                 key={item.productId}
-                className="relative flex gap-3 rounded-2xl border border-borda bg-areia-clara p-3"
+                aria-busy={isRemoving}
+                className={cn(cardClass, isRemoving && "opacity-60")}
               >
                 <Link
                   to="/$lang/product/$productId"

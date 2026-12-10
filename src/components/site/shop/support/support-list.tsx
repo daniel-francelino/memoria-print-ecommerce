@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { LifeBuoy, Plus } from "lucide-react";
+import { ChevronDown, LifeBuoy, Plus } from "lucide-react";
 import { AccountEmptyState } from "@/components/site/shop/account/account-empty-state";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
@@ -15,6 +15,7 @@ import {
 } from "@/components/site/shop/shop-styles";
 import { SupportRow } from "@/components/site/shop/support/support-row";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { cn } from "@/lib/shared/utils";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { siteButtonClass } from "@/lib/site/button-class";
 import { listSupportTickets } from "@/lib/site/shop/support/support.functions";
@@ -115,8 +116,9 @@ export function SupportList() {
             type="button"
             disabled={query.isFetchingNextPage}
             onClick={loadMore}
-            className={shopSecondaryButtonClass}
+            className={cn(shopSecondaryButtonClass, shopButtonContentClass)}
           >
+            <ChevronDown className={shopButtonIconClass} aria-hidden />
             {texts.loadMore}
           </button>
         ) : null}

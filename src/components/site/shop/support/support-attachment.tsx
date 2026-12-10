@@ -1,6 +1,12 @@
+import { Image } from "lucide-react";
 import { useRef, useState } from "react";
+import { cn } from "@/lib/shared/utils";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
-import { shopSecondaryButtonClass } from "@/components/site/shop/shop-styles";
+import {
+  shopButtonContentClass,
+  shopButtonIconClass,
+  shopSecondaryButtonClass,
+} from "@/components/site/shop/shop-styles";
 import { getSupportAttachmentUrl } from "@/lib/site/shop/support/support.functions";
 import { isSafeSupportUrl } from "@/lib/site/shop/support/support-view";
 import type { SupportAttachmentView } from "@/lib/site/support/support-types";
@@ -76,8 +82,9 @@ export function SupportAttachment({
         type="button"
         disabled={state === LoadState.Loading}
         onClick={() => void load()}
-        className={shopSecondaryButtonClass}
+        className={cn(shopSecondaryButtonClass, shopButtonContentClass)}
       >
+        <Image className={shopButtonIconClass} aria-hidden />
         {state === LoadState.Loading ? texts.attachmentLoading : texts.attachmentView(name)}
       </button>
       {state === LoadState.Failed ? (

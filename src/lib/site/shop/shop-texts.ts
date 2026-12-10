@@ -244,6 +244,7 @@ export interface ShopTexts {
     unavailable: string;
     unavailableName: string;
     removeTooltip: string;
+    removing: string;
     addToBagFor: (name: string) => string;
     removedMessage: (name: string) => string;
   };
@@ -444,7 +445,6 @@ export interface ShopTexts {
     newTitle: string;
     newHeading: string;
     newLead: string;
-    cardWarning: string;
     categoryLabel: string;
     categories: { order: string; dataRequest: string; other: string };
     kindLabel: string;
@@ -453,7 +453,6 @@ export interface ShopTexts {
     dataExportLink: string;
     dataEraseLink: string;
     orderLabel: string;
-    orderHint: string;
     subjectLabel: string;
     bodyLabel: string;
     bodyCount: (used: number, max: number) => string;
@@ -483,9 +482,10 @@ export interface ShopTexts {
       generic: string;
     };
     successHeading: string;
-    successNumber: (number: number) => string;
     successBody: string;
     successView: string;
+    successSubject: string;
+    successBack: string;
     successAgain: string;
     emailFallback: string;
     navLabel: string;
@@ -507,7 +507,6 @@ export interface ShopTexts {
     statusHints: { open: string; answered: string; waitingCustomer: string; closed: string };
     threadTitle: string;
     back: string;
-    ticketNumber: (number: number) => string;
     openedOn: (date: string) => string;
     messagesLabel: string;
     authors: { customer: string; staff: string };
@@ -1018,6 +1017,7 @@ const pt: ShopTexts = {
     unavailable: "Indisponível",
     unavailableName: "Print indisponível",
     removeTooltip: "Remover dos favoritos",
+    removing: "A remover…",
     addToBagFor: (name) => `Adicionar à sacola: ${name}`,
     removedMessage: (name) => `${name} foi retirado dos favoritos.`,
   },
@@ -1238,7 +1238,6 @@ const pt: ShopTexts = {
     newTitle: "Novo pedido de apoio",
     newHeading: "Fale connosco",
     newLead: "Conte-nos o que se passa. A equipa responde na sua conta e por e-mail.",
-    cardWarning: "Não envie dados de cartão nem palavras-passe.",
     categoryLabel: "Assunto do pedido",
     categories: {
       order: "Encomenda",
@@ -1256,12 +1255,11 @@ const pt: ShopTexts = {
       "Pode exportar ou apagar os seus dados diretamente nas definições da conta. Este pedido fica registado como prova.",
     dataExportLink: "Exportar os meus dados",
     dataEraseLink: "Apagar conta",
-    orderLabel: "Número da encomenda (opcional)",
-    orderHint: "Só encomendas feitas com o e-mail desta conta.",
+    orderLabel: "Número da encomenda",
     subjectLabel: "Título",
     bodyLabel: "Mensagem",
     bodyCount: (used, max) => `${used} de ${max} caracteres`,
-    attachmentsLabel: "Imagens (opcional)",
+    attachmentsLabel: "Imagens",
     attachmentsHint: "Até 3 imagens JPEG, PNG ou WebP, com no máximo 5 MB cada.",
     addImages: "Adicionar imagens",
     removeImage: (name) => `Remover a imagem ${name}`,
@@ -1269,7 +1267,7 @@ const pt: ShopTexts = {
     imageCount: (used, max) => `${used} de ${max} imagens`,
     honeypotLabel: "Deixe este campo vazio",
     submit: "Enviar pedido",
-    sending: "A enviar...",
+    sending: "A enviar…",
     errors: {
       category: "Escolha o assunto do pedido.",
       kind: "Escolha o que pretende.",
@@ -1288,9 +1286,10 @@ const pt: ShopTexts = {
       generic: "Não foi possível enviar o pedido. Tente novamente.",
     },
     successHeading: "Pedido enviado",
-    successNumber: (number) => `O seu pedido tem o número ${number}.`,
     successBody: "A equipa vai responder na sua conta e por e-mail.",
     successView: "Ver o pedido",
+    successSubject: "Assunto",
+    successBack: "Voltar ao apoio",
     successAgain: "Enviar outro pedido",
     emailFallback: "Prefere e-mail?",
     navLabel: "Suporte",
@@ -1324,7 +1323,6 @@ const pt: ShopTexts = {
     },
     threadTitle: "Pedido de apoio",
     back: "Voltar aos pedidos de apoio",
-    ticketNumber: (number) => `Pedido n.º ${number}`,
     openedOn: (date) => `Aberto em ${date}`,
     messagesLabel: "Mensagens",
     authors: { customer: "Você", staff: "Equipa Memoria Print" },
@@ -1340,7 +1338,7 @@ const pt: ShopTexts = {
     replyHeading: "Responder",
     replyLabel: "A sua resposta",
     replySubmit: "Enviar resposta",
-    replySending: "A enviar...",
+    replySending: "A enviar…",
     replyDone: "Resposta enviada.",
     closedReopen:
       "Este pedido está fechado. Se responder nos próximos 30 dias, volta a ser aberto.",
@@ -1938,6 +1936,7 @@ const en: ShopTexts = {
     unavailable: "Unavailable",
     unavailableName: "Unavailable print",
     removeTooltip: "Remove from favorites",
+    removing: "Removing…",
     addToBagFor: (name) => `Add to bag: ${name}`,
     removedMessage: (name) => `${name} was removed from favorites.`,
   },
@@ -2158,7 +2157,6 @@ const en: ShopTexts = {
     newTitle: "New support request",
     newHeading: "Contact us",
     newLead: "Tell us what is going on. The team replies in your account and by e-mail.",
-    cardWarning: "Do not send card details or passwords.",
     categoryLabel: "Request topic",
     categories: { order: "Order", dataRequest: "Data request", other: "Something else" },
     kindLabel: "What you need",
@@ -2172,12 +2170,11 @@ const en: ShopTexts = {
       "You can export or delete your data directly in the account settings. This request is kept as a record.",
     dataExportLink: "Export my data",
     dataEraseLink: "Delete account",
-    orderLabel: "Order number (optional)",
-    orderHint: "Only orders placed with this account e-mail.",
+    orderLabel: "Order number",
     subjectLabel: "Title",
     bodyLabel: "Message",
     bodyCount: (used, max) => `${used} of ${max} characters`,
-    attachmentsLabel: "Images (optional)",
+    attachmentsLabel: "Images",
     attachmentsHint: "Up to 3 JPEG, PNG or WebP images, 5 MB each at most.",
     addImages: "Add images",
     removeImage: (name) => `Remove image ${name}`,
@@ -2185,7 +2182,7 @@ const en: ShopTexts = {
     imageCount: (used, max) => `${used} of ${max} images`,
     honeypotLabel: "Leave this field empty",
     submit: "Send request",
-    sending: "Sending...",
+    sending: "Sending…",
     errors: {
       category: "Choose the request topic.",
       kind: "Choose what you need.",
@@ -2204,9 +2201,10 @@ const en: ShopTexts = {
       generic: "The request could not be sent. Please try again.",
     },
     successHeading: "Request sent",
-    successNumber: (number) => `Your request number is ${number}.`,
     successBody: "The team will reply in your account and by e-mail.",
     successView: "View the request",
+    successSubject: "Subject",
+    successBack: "Back to support",
     successAgain: "Send another request",
     emailFallback: "Prefer e-mail?",
     navLabel: "Support",
@@ -2240,7 +2238,6 @@ const en: ShopTexts = {
     },
     threadTitle: "Support request",
     back: "Back to support requests",
-    ticketNumber: (number) => `Request no. ${number}`,
     openedOn: (date) => `Opened on ${date}`,
     messagesLabel: "Messages",
     authors: { customer: "You", staff: "Memoria Print team" },
@@ -2256,7 +2253,7 @@ const en: ShopTexts = {
     replyHeading: "Reply",
     replyLabel: "Your reply",
     replySubmit: "Send reply",
-    replySending: "Sending...",
+    replySending: "Sending…",
     replyDone: "Reply sent.",
     closedReopen: "This request is closed. If you reply within 30 days, it will be reopened.",
     closedExpired:
@@ -2849,6 +2846,7 @@ const es: ShopTexts = {
     unavailable: "No disponible",
     unavailableName: "Print no disponible",
     removeTooltip: "Quitar de favoritos",
+    removing: "Quitando…",
     addToBagFor: (name) => `Añadir a la cesta: ${name}`,
     removedMessage: (name) => `${name} se quitó de favoritos.`,
   },
@@ -3070,7 +3068,6 @@ const es: ShopTexts = {
     newTitle: "Nueva solicitud de ayuda",
     newHeading: "Escríbenos",
     newLead: "Cuéntanos qué pasa. El equipo responde en tu cuenta y por correo.",
-    cardWarning: "No envíes datos de tarjeta ni contraseñas.",
     categoryLabel: "Asunto de la solicitud",
     categories: { order: "Pedido", dataRequest: "Solicitud de datos", other: "Otro asunto" },
     kindLabel: "Qué necesitas",
@@ -3084,12 +3081,11 @@ const es: ShopTexts = {
       "Puedes exportar o eliminar tus datos directamente en los ajustes de la cuenta. Esta solicitud queda registrada.",
     dataExportLink: "Exportar mis datos",
     dataEraseLink: "Eliminar cuenta",
-    orderLabel: "Número de pedido (opcional)",
-    orderHint: "Solo pedidos hechos con el correo de esta cuenta.",
+    orderLabel: "Número de pedido",
     subjectLabel: "Título",
     bodyLabel: "Mensaje",
     bodyCount: (used, max) => `${used} de ${max} caracteres`,
-    attachmentsLabel: "Imágenes (opcional)",
+    attachmentsLabel: "Imágenes",
     attachmentsHint: "Hasta 3 imágenes JPEG, PNG o WebP, de 5 MB como máximo cada una.",
     addImages: "Añadir imágenes",
     removeImage: (name) => `Quitar la imagen ${name}`,
@@ -3097,7 +3093,7 @@ const es: ShopTexts = {
     imageCount: (used, max) => `${used} de ${max} imágenes`,
     honeypotLabel: "Deja este campo vacío",
     submit: "Enviar solicitud",
-    sending: "Enviando...",
+    sending: "Enviando…",
     errors: {
       category: "Elige el asunto de la solicitud.",
       kind: "Elige qué necesitas.",
@@ -3116,9 +3112,10 @@ const es: ShopTexts = {
       generic: "No se pudo enviar la solicitud. Inténtalo de nuevo.",
     },
     successHeading: "Solicitud enviada",
-    successNumber: (number) => `Tu solicitud tiene el número ${number}.`,
     successBody: "El equipo responderá en tu cuenta y por correo.",
     successView: "Ver la solicitud",
+    successSubject: "Asunto",
+    successBack: "Volver a atención",
     successAgain: "Enviar otra solicitud",
     emailFallback: "¿Prefieres el correo?",
     navLabel: "Soporte",
@@ -3152,7 +3149,6 @@ const es: ShopTexts = {
     },
     threadTitle: "Solicitud de ayuda",
     back: "Volver a las solicitudes de ayuda",
-    ticketNumber: (number) => `Solicitud n.º ${number}`,
     openedOn: (date) => `Abierta el ${date}`,
     messagesLabel: "Mensajes",
     authors: { customer: "Tú", staff: "Equipo Memoria Print" },
@@ -3168,7 +3164,7 @@ const es: ShopTexts = {
     replyHeading: "Responder",
     replyLabel: "Tu respuesta",
     replySubmit: "Enviar respuesta",
-    replySending: "Enviando...",
+    replySending: "Enviando…",
     replyDone: "Respuesta enviada.",
     closedReopen:
       "Esta solicitud está cerrada. Si respondes en los próximos 30 días, se vuelve a abrir.",

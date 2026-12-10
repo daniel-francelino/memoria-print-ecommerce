@@ -18,7 +18,7 @@ export function SupportRow({ ticket, index }: { ticket: SupportTicketSummary; in
         <span className="flex min-w-0 flex-col gap-1">
           <span className="break-words font-display text-xl text-tinta">{ticket.subject}</span>
           <span className="text-sm text-tinta-suave">
-            {texts.ticketNumber(ticket.number)} · {supportCategoryLabel(texts, ticket.category)}
+            {supportCategoryLabel(texts, ticket.category)}
             {ticket.orderNumber ? ` · ${texts.orderRef(ticket.orderNumber)}` : ""}
           </span>
           <span className="text-sm text-tinta-suave">

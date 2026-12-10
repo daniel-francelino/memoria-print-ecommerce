@@ -100,18 +100,18 @@ const COPY: Record<EmailLocale, Copy> = {
         `Não quer receber? Apague o seu e-mail aqui: ${unsubscribeUrl}`,
       ),
     }),
-    supportReceived: (ticketNumber, ticketUrl) => ({
-      subject: `Recebemos o seu pedido de apoio #${ticketNumber}`,
+    supportReceived: (_ticketNumber, ticketUrl) => ({
+      subject: `Recebemos o seu pedido de apoio`,
       text: lines(
-        `Recebemos o seu pedido de apoio #${ticketNumber}. Já está nas mãos da nossa equipa.`,
+        `Recebemos o seu pedido de apoio. Já está nas mãos da nossa equipa.`,
         `Pode acompanhá-lo na sua conta: ${ticketUrl}`,
         "Para ver o pedido, entre na sua conta.",
       ),
     }),
-    supportReply: (ticketNumber, ticketUrl) => ({
-      subject: `A nossa equipa respondeu ao seu pedido #${ticketNumber}`,
+    supportReply: (_ticketNumber, ticketUrl) => ({
+      subject: `A nossa equipa respondeu ao seu pedido`,
       text: lines(
-        `A nossa equipa respondeu ao seu pedido de apoio #${ticketNumber}.`,
+        `A nossa equipa respondeu ao seu pedido de apoio.`,
         `Leia a resposta na sua conta: ${ticketUrl}`,
         "Para ver a resposta, entre na sua conta.",
       ),
@@ -211,18 +211,18 @@ const COPY: Record<EmailLocale, Copy> = {
         `Não quer receber? Apague seu e-mail aqui: ${unsubscribeUrl}`,
       ),
     }),
-    supportReceived: (ticketNumber, ticketUrl) => ({
-      subject: `Recebemos o seu pedido de ajuda #${ticketNumber}`,
+    supportReceived: (_ticketNumber, ticketUrl) => ({
+      subject: `Recebemos o seu pedido de ajuda`,
       text: lines(
-        `Recebemos o seu pedido de ajuda #${ticketNumber}. Ele já está com a nossa equipe.`,
+        `Recebemos o seu pedido de ajuda. Ele já está com a nossa equipe.`,
         `Você pode acompanhar na sua conta: ${ticketUrl}`,
         "Para ver o pedido, entre na sua conta.",
       ),
     }),
-    supportReply: (ticketNumber, ticketUrl) => ({
-      subject: `A nossa equipe respondeu ao seu pedido #${ticketNumber}`,
+    supportReply: (_ticketNumber, ticketUrl) => ({
+      subject: `A nossa equipe respondeu ao seu pedido`,
       text: lines(
-        `A nossa equipe respondeu ao seu pedido de ajuda #${ticketNumber}.`,
+        `A nossa equipe respondeu ao seu pedido de ajuda.`,
         `Leia a resposta na sua conta: ${ticketUrl}`,
         "Para ver a resposta, entre na sua conta.",
       ),
@@ -321,18 +321,18 @@ const COPY: Record<EmailLocale, Copy> = {
         `Do not want it? Delete your email here: ${unsubscribeUrl}`,
       ),
     }),
-    supportReceived: (ticketNumber, ticketUrl) => ({
-      subject: `We received your support request #${ticketNumber}`,
+    supportReceived: (_ticketNumber, ticketUrl) => ({
+      subject: `We received your support request`,
       text: lines(
-        `We received your support request #${ticketNumber}. It is now with our team.`,
+        `We received your support request. It is now with our team.`,
         `You can follow it in your account: ${ticketUrl}`,
         "To view the request, sign in to your account.",
       ),
     }),
-    supportReply: (ticketNumber, ticketUrl) => ({
-      subject: `Our team replied to your request #${ticketNumber}`,
+    supportReply: (_ticketNumber, ticketUrl) => ({
+      subject: `Our team replied to your request`,
       text: lines(
-        `Our team replied to your support request #${ticketNumber}.`,
+        `Our team replied to your support request.`,
         `Read the reply in your account: ${ticketUrl}`,
         "To view the reply, sign in to your account.",
       ),

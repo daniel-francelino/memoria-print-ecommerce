@@ -139,11 +139,11 @@ describe("support e-mails", () => {
   const ticketUrl = "https://shop.example/account/support/42";
   const templates = [EmailTemplate.SupportReceived, EmailTemplate.SupportReply] as const;
 
-  it("renders every locale with the number and link, no sales language or customer text", () => {
+  it("renders every locale with the link and no ticket number, no sales language or customer text", () => {
     for (const template of templates) {
       for (const locale of [...Object.values(EmailLocale), "es", "pt"]) {
         const mail = renderEmail(locale, { template, ticketNumber: 42, ticketUrl });
-        expect(mail.subject).toContain("#42");
+        expect(`${mail.subject} ${mail.text}`).not.toMatch(/#|42/);
         expect(mail.text).toContain(ticketUrl);
         expect(mail.text).not.toContain("?");
         expect(`${mail.subject} ${mail.text}`).not.toMatch(
