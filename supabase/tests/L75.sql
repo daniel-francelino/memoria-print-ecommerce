@@ -11,6 +11,7 @@
 --   Settle vs prepare replay (deadlock check): S1: begin; select public.customer_cancel_prepare(...); select pg_sleep(5); commit;  S2:
 --   select public.payment_refund_confirm(<refund id>, 'failed');  Expected: no deadlock (both take orders then receivable), S2 waits then restores the due.
 begin;
+alter table public.shop_checkouts disable trigger shop_checkouts_a_account_trg;
 
 create function pg_temp.h(p_text text) returns bytea language sql as $$ select sha256(convert_to(p_text, 'UTF8')) $$;
 

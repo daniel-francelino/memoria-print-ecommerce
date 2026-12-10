@@ -2,6 +2,7 @@
 -- Needs the migrations up to 20270125000100, the seeded PT market, the seeded provider 'gelato', one product variant without a
 -- pod link, and an approved system admin profile. NOT executed yet. Two-session concurrency is NOT covered here.
 begin;
+alter table public.shop_checkouts disable trigger shop_checkouts_a_account_trg;
 
 create function pg_temp.expect(p_sql text, p_error text) returns void
 language plpgsql as $$

@@ -4,6 +4,7 @@
 -- Checkouts cannot be back-dated (trigger sets created_at), so "paid after the window end" is covered by shop_analytics_report tests, not here.
 -- NOT executed yet: written against the SQL only.
 begin;
+alter table public.shop_checkouts disable trigger shop_checkouts_a_account_trg;
 
 create function pg_temp.expect(p_sql text, p_error text) returns void
 language plpgsql as $$

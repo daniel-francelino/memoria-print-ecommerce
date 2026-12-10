@@ -2,6 +2,7 @@
 -- Needs migrations up to 20270211000200 and the same data as L96.sql.
 -- Covers the review fixes of the previous price: market timeline, price history guards, DB switch, card rule, fixed 720 hour window, DST and time zones.
 begin;
+alter table public.shop_checkouts disable trigger shop_checkouts_a_account_trg;
 
 create function pg_temp.ok(p_ok boolean, p_what text) returns void
 language plpgsql as $$

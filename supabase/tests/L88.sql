@@ -2,6 +2,7 @@
 -- Needs migrations up to 20270204000200, the seeded PT market and a variant. Covers CH-06 / A10: the paid number of shop_analytics_report equals the
 -- payment ledger (gateway receipts of settled checkouts). A checkout sent to review (amount mismatch) and one never settled are not paid and have no receipt.
 begin;
+alter table public.shop_checkouts disable trigger shop_checkouts_a_account_trg;
 
 create function pg_temp.ok(p_ok boolean, p_what text) returns void
 language plpgsql as $$

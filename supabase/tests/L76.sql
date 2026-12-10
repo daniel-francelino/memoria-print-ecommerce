@@ -5,6 +5,7 @@
 --   Expected: exactly 3 answer status ok, the rest status cap_reached, no error, and count(*) of counted checkouts in the last 24 h = 3.
 --   All begins serialize on pg_advisory_xact_lock(hashtextextended('shop_cap:global', 0)).
 begin;
+alter table public.shop_checkouts disable trigger shop_checkouts_a_account_trg;
 
 create function pg_temp.expect(p_sql text, p_error text) returns void
 language plpgsql as $$

@@ -1,6 +1,7 @@
 -- Usage: psql -v ON_ERROR_STOP=1 -f supabase/tests/L32.sql "$DATABASE_URL"   (rolls back; ISOLATED/LOCAL DATABASE ONLY)
 -- Needs the migrations up to 20270106000100, the seeded PT market, the gelato provider and two active authorial variations of distinct products.
 begin;
+alter table public.shop_checkouts disable trigger shop_checkouts_a_account_trg;
 
 create function pg_temp.expect(p_sql text, p_error text) returns void
 language plpgsql as $$

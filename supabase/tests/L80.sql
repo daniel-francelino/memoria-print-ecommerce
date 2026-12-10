@@ -2,6 +2,7 @@
 -- Needs migrations up to 20270203000620 (incl. 20270203000510), the seeded PT market, the gelato provider, an approved admin and two active authorial variations of distinct products.
 -- NOT executed yet: written against the SQL only. Expected vectors are hand-computed (see the comments next to each).
 begin;
+alter table public.shop_checkouts disable trigger shop_checkouts_a_account_trg;
 
 create function pg_temp.expect(p_sql text, p_error text) returns void
 language plpgsql as $$

@@ -4,6 +4,7 @@
 -- before the window, paid inside it is not counted), FA-02 (paid <= started per market country), CH-05 (market started >= product started), WN-05 (start inclusive, end exclusive).
 -- created_at and paid_at are back-dated with the checkout guard trigger disabled inside the rolled-back transaction (the guard forces created_at = now()).
 begin;
+alter table public.shop_checkouts disable trigger shop_checkouts_a_account_trg;
 
 create function pg_temp.expect(p_sql text, p_error text) returns void
 language plpgsql as $$

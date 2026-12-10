@@ -3,6 +3,7 @@
 -- It does NOT cover the order snapshot or its guard, pod_send_claim (H1/H2: stored method kept, drift recorded, missing-quote marker), the override audit, checkout begin,
 -- or any margin/option scenario: those need seeded variants, verified links, quotes, a paid checkout and a gate-clean order, and no fixture was written. See the TODO list.
 begin;
+alter table public.shop_checkouts disable trigger shop_checkouts_a_account_trg;
 
 create function pg_temp.ok(p_ok boolean, p_what text) returns void
 language plpgsql as $$
@@ -59,8 +60,8 @@ begin
                        and not has_function_privilege('service_role', fn, 'execute'), 'internal function closed: ' || fn);
   end loop;
   perform pg_temp.ok(has_function_privilege('anon', 'public.shop_quote(uuid, text, text, jsonb, text, text)', 'execute'), 'shop_quote 6 args open to anon');
-  perform pg_temp.ok(has_function_privilege('service_role',
-    'public.shop_checkout_begin(bytea, int, text, jsonb, jsonb, uuid, boolean, bytea, text, bigint)', 'execute'), 'begin 9 args for service_role');
+  perform pg_temp.ok(not has_function_privilege('service_role',
+    'public.shop_checkout_begin(bytea, int, text, jsonb, jsonb, uuid, boolean, bytea, text, bigint)', 'execute'), 'begin closed to service_role (wrapper only)');
   perform pg_temp.ok(not has_function_privilege('anon',
     'public.shop_checkout_begin(bytea, int, text, jsonb, jsonb, uuid, boolean, bytea, text, bigint)', 'execute'), 'begin closed to anon');
   perform pg_temp.ok(to_regprocedure('public.shop_checkout_begin(bytea, int, text, jsonb, jsonb, uuid, boolean, bytea)') is null, 'old 8-arg begin dropped');

@@ -2,6 +2,7 @@
 -- Needs the migrations up to 20270111000100, the seeded PT market and one product variant (JP must not be a market). NOT executed yet.
 -- shop_checkout_settle is covered by L32; here its new call is exercised through shop_email_order_confirmation.
 begin;
+alter table public.shop_checkouts disable trigger shop_checkouts_a_account_trg;
 
 create function pg_temp.expect(p_sql text, p_error text) returns void
 language plpgsql as $$

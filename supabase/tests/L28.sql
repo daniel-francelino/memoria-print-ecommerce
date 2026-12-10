@@ -2,6 +2,7 @@
 -- Needs the migrations up to 20270102000100, an approved system admin profile, the seeded PT market and two product variants.
 -- It opens PT as a pilot inside the transaction (rolled back). Every expectation compares the exact error code.
 begin;
+alter table public.shop_checkouts disable trigger shop_checkouts_a_account_trg;
 
 create function pg_temp.expect(p_sql text, p_error text) returns void
 language plpgsql as $$

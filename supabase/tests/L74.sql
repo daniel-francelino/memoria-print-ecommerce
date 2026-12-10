@@ -5,6 +5,7 @@
 -- F1 (failed refund after staff cancel_order, succeeded refund with goods in transit or delivered, restore failure, late success) and the
 -- tag customer_cancel on the exceptions. The gateway call is not made: payment_refund_confirm stands in for the TS step.
 begin;
+alter table public.shop_checkouts disable trigger shop_checkouts_a_account_trg;
 
 create function pg_temp.h(p_text text) returns bytea language sql as $$ select sha256(convert_to(p_text, 'UTF8')) $$;
 

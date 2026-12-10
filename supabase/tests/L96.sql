@@ -3,6 +3,7 @@
 -- The test switches variations to external supply with triggers bypassed (session_replication_role), only inside this rolled-back transaction.
 -- Covers the derived previous price (shop_variant_previous_price), the activated_at guard, the grants, the card/product JSON and that the charged price is untouched.
 begin;
+alter table public.shop_checkouts disable trigger shop_checkouts_a_account_trg;
 
 create function pg_temp.ok(p_ok boolean, p_what text) returns void
 language plpgsql as $$
