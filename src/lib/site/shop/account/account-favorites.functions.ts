@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { logError } from "@/lib/shared/logger";
+import { getSupabaseAnonClient } from "@/lib/shared/supabase/anon";
 import { serviceRpc } from "@/lib/shared/supabase/service.server";
 import { markNoStore, readAccountToken } from "@/lib/site/shop/account/account-cookie";
 import {
@@ -7,6 +8,7 @@ import {
   runListAccountFavorites,
   runSetAccountFavorite,
   withFavoriteImages,
+  withFavoriteSlugs,
   type AccountFavoritesDeps,
 } from "@/lib/site/shop/account/account-favorites";
 import {
@@ -65,8 +67,14 @@ export const listAccountFavorites = createServerFn({ method: "POST" })
     const result = await runListAccountFavorites(buildDeps(), ipHash, readAccountToken(), data);
     if (!result.ok) return result;
     const read = await readCached();
+    const slugs = await getSupabaseAnonClient().rpc("shop_product_slugs", {
+      p_market: data.marketId,
+    });
     return {
       ...result,
-      items: withFavoriteImages(result.items, read.kind === "ok" ? read.site : null),
+      items: withFavoriteSlugs(
+        withFavoriteImages(result.items, read.kind === "ok" ? read.site : null),
+        slugs.error ? [] : (slugs.data ?? []),
+      ),
     };
   });

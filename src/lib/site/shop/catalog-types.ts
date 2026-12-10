@@ -1,6 +1,8 @@
 import { z } from "zod";
 import type { ValueOf } from "@/lib/shared/enums";
+import type { ProductSlugs } from "@/lib/shared/content/link";
 import type { JsonValue } from "@/lib/shared/content/types";
+import { DEFAULT_LANGUAGE_CODE, SUPPORTED_LANGUAGES } from "@/lib/shared/language";
 
 export const CATALOG_DEFAULT_LIMIT = 24;
 export const CATALOG_MAX_LIMIT = 48;
@@ -52,6 +54,24 @@ export type PublicCurrency = z.infer<typeof publicCurrencySchema>;
 
 export const publicCurrenciesSchema = z.array(publicCurrencySchema);
 
+const localeSchema = z.enum(SUPPORTED_LANGUAGES).default(DEFAULT_LANGUAGE_CODE);
+
+export const productSlugsSchema = z.record(z.enum(SUPPORTED_LANGUAGES), z.string());
+export type { ProductSlugs };
+export type PtProductSlugs = ProductSlugs & { pt: string };
+export type SitemapProductSlugs = PtProductSlugs & { sellable?: boolean | undefined };
+
+export const productSlugRowsSchema = z.array(
+  z.object({
+    product_id: z.string().uuid(),
+    locale: z.enum(SUPPORTED_LANGUAGES),
+    slug: z.string().min(1),
+    sellable: z.boolean().optional(),
+  }),
+);
+
+export const productSlugsRequestSchema = z.object({ marketId: z.string().uuid() });
+
 const translatedTextSchema = z.object({ pt: z.string(), en: z.string(), es: z.string() });
 
 export const shopImageSchema = z.object({
@@ -66,6 +86,8 @@ export type ShopImage = z.infer<typeof shopImageSchema>;
 export const catalogItemSchema = z.object({
   id: z.string().uuid(),
   name: z.string(),
+  slug: z.string().min(1),
+  slugs: productSlugsSchema,
   fromPriceCents: centsSchema,
   variantCount: z.number().int().min(1),
   image: shopImageSchema.nullable().default(null),
@@ -107,6 +129,8 @@ export const shopProductSchema = z.object({
     .object({
       id: z.string().uuid(),
       name: z.string(),
+      slug: z.string().min(1),
+      slugs: productSlugsSchema,
       description: z.string().nullable(),
       richDescription: richDescriptionSchema.optional(),
       images: z.array(shopImageSchema).default([]),
@@ -124,12 +148,14 @@ export const catalogRequestSchema = z.object({
   search: z.string().max(CATALOG_SEARCH_MAX).optional(),
   limit: z.number().int().min(1).max(CATALOG_MAX_LIMIT).default(CATALOG_DEFAULT_LIMIT),
   offset: z.number().int().min(0).max(CATALOG_MAX_OFFSET).default(0),
+  locale: localeSchema,
 });
 
 export const productRequestSchema = z.object({
   marketId: z.string().uuid(),
   currency: requestCurrencySchema,
   productId: z.string().uuid(),
+  locale: localeSchema,
 });
 
 export const LISTING_MAX_PRODUCTS = 60;

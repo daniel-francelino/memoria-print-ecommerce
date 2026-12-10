@@ -1,9 +1,15 @@
-import { classifyRender, type RenderEvent } from "@/lib/shared/analytics/render-classify";
+import {
+  classifyRender,
+  productSlugRefOf,
+  type ProductSlugRef,
+  type RenderEvent,
+} from "@/lib/shared/analytics/render-classify";
 import { ISO_COUNTRY_CODES } from "@/lib/shared/analytics/country-codes";
 import { cityOfRequest } from "@/lib/shared/analytics/render-city";
-import { RENDER_COUNTRY_HEADER } from "@/lib/shared/analytics/render-constants";
+import { RENDER_COUNTRY_HEADER, RenderKind } from "@/lib/shared/analytics/render-constants";
 import { countSafely, type AnalyticsRpc } from "@/lib/shared/jobs/analytics-count";
 import { runInBackground } from "@/lib/shared/jobs/background.server";
+import { getSupabaseAnonClient } from "@/lib/shared/supabase/anon";
 import { ServiceRpc, serviceRpc } from "@/lib/shared/supabase/service.server";
 
 const defaultRpc: AnalyticsRpc = (name, args) => serviceRpc(name, args);
@@ -50,6 +56,35 @@ export const cityRpcArgs = (event: RenderEvent): Record<string, unknown> | null 
       }
     : null;
 
+export type ProductSlugResolver = (ref: ProductSlugRef) => Promise<string | null>;
+
+const PRODUCT_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+const defaultResolveProduct: ProductSlugResolver = async ({ language, slug }) => {
+  const { data, error } = await getSupabaseAnonClient().rpc("shop_product_ref", {
+    p_locale: language,
+    p_ref: slug,
+  });
+  if (error || typeof data !== "object" || data === null || Array.isArray(data)) return null;
+  const id = (data as Record<string, unknown>)["id"];
+  return typeof id === "string" && PRODUCT_ID_PATTERN.test(id) ? id : null;
+};
+
+const withProductId = async (
+  event: RenderEvent,
+  url: string,
+  resolve: ProductSlugResolver,
+): Promise<RenderEvent> => {
+  if (event.kind !== RenderKind.Product || event.productId !== null) return event;
+  const ref = productSlugRefOf(url);
+  if (!ref) return event;
+  try {
+    return { ...event, productId: await resolve(ref) };
+  } catch {
+    return event;
+  }
+};
+
 const countRender = async (rpc: AnalyticsRpc, event: RenderEvent): Promise<void> => {
   await countSafely(rpc, ServiceRpc.ShopRenderCount, renderRpcArgs(event));
   const cityArgs = cityRpcArgs(event);
@@ -60,6 +95,7 @@ export const recordRender = (
   request: Request,
   response: Response,
   rpc: AnalyticsRpc = defaultRpc,
+  resolveProduct: ProductSlugResolver = defaultResolveProduct,
 ): void => {
   try {
     const contentType = response.headers.get(HeaderName.ContentType) ?? "";
@@ -73,7 +109,10 @@ export const recordRender = (
       status: response.status,
     });
     if (!event) return;
-    runInBackground(() => countRender(rpc, event), request);
+    runInBackground(
+      async () => countRender(rpc, await withProductId(event, request.url, resolveProduct)),
+      request,
+    );
   } catch {
     return undefined;
   }

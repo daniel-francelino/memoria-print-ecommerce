@@ -11,6 +11,8 @@ import {
 import { UnavailableCard } from "@/components/site/shop/unavailable-card";
 import { useOpenListingState } from "@/components/site/shop/use-open-listing";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { useRender } from "@/hooks/site/render/use-render";
+import { productRefFor } from "@/lib/shared/content/link";
 import { cn } from "@/lib/shared/utils";
 import {
   batchEntries,
@@ -140,14 +142,19 @@ function CardOf({
   country: string;
   marketId: string;
 }) {
+  const { site } = useRender();
+  const lang = useShopLanguage();
+  const slug = productRefFor(site.links.productSlugs, entry.id, lang);
   if (!entry.buyable) {
-    return <UnavailableCard id={entry.id} name={entry.name} image={entry.image} />;
+    return <UnavailableCard slug={slug} name={entry.name} image={entry.image} />;
   }
   return (
     <ProductCard
       item={{
         id: entry.id,
         name: entry.name,
+        slug,
+        slugs: site.links.productSlugs[entry.id] ?? {},
         fromPriceCents: entry.buyable.fromPriceCents,
         variantCount: entry.buyable.variantCount,
         image: entry.image,

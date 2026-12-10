@@ -9,6 +9,7 @@ import { shopMutedLinkClass, shopSecondaryButtonClass } from "@/components/site/
 import { pulseBag } from "@/components/site/shop/use-bag-pulse";
 import { useSelectedMarket } from "@/components/site/shop/use-selected-market";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
+import type { Language } from "@/lib/shared/language";
 import { formatMoney } from "@/lib/shared/format";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { siteButtonClass } from "@/lib/site/button-class";
@@ -28,6 +29,8 @@ import { addToCart } from "@/lib/site/shop/cart.functions";
 
 const LOAD_FAILED = "account_favorites_load_failed";
 const EMPTY_HEADING_ID = "favorites-empty-heading";
+const productRefOf = (item: FavoriteItem, language: Language) =>
+  item.slugs[language] || item.slugs.pt || item.productId;
 const removeButtonId = (productId: string) => `favorite-remove-${productId}`;
 const focusId = (id: string) => requestAnimationFrame(() => document.getElementById(id)?.focus());
 
@@ -162,7 +165,7 @@ function FavoritesItems({ marketId }: { marketId: string }) {
             <li key={item.productId} className="flex gap-4 border-b border-borda py-4">
               <Link
                 to="/$lang/product/$productId"
-                params={{ lang: language, productId: item.productId }}
+                params={{ lang: language, productId: productRefOf(item, language) }}
                 aria-hidden="true"
                 tabIndex={-1}
                 className="block w-24 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -172,7 +175,7 @@ function FavoritesItems({ marketId }: { marketId: string }) {
               <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
                 <Link
                   to="/$lang/product/$productId"
-                  params={{ lang: language, productId: item.productId }}
+                  params={{ lang: language, productId: productRefOf(item, language) }}
                   className="font-display text-lg text-tinta hover:text-terracota-escura"
                 >
                   {item.name}
@@ -194,7 +197,7 @@ function FavoritesItems({ marketId }: { marketId: string }) {
                 ) : (
                   <Link
                     to="/$lang/product/$productId"
-                    params={{ lang: language, productId: item.productId }}
+                    params={{ lang: language, productId: productRefOf(item, language) }}
                     className={shopSecondaryButtonClass}
                   >
                     {texts.chooseOptions}

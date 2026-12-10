@@ -5,6 +5,7 @@ import {
   runListAccountFavorites,
   runSetAccountFavorite,
   withFavoriteImages,
+  withFavoriteSlugs,
   type AccountFavoritesDeps,
 } from "@/lib/site/shop/account/account-favorites";
 import {
@@ -37,6 +38,7 @@ const row = (productId: string, variantCount: number, variantId: string | null) 
 const item = (productId: string, variantCount: number, variantId: string | null): FavoriteItem => ({
   ...row(productId, variantCount, variantId),
   image: null,
+  slugs: {},
 });
 
 const makeDeps = (answer: unknown, overrides: Partial<AccountFavoritesDeps> = {}) => {
@@ -172,6 +174,25 @@ describe("withFavoriteImages", () => {
   it("keeps the items when there is no published site", () => {
     const items = [item(PRODUCT, 1, VARIANT)];
     expect(withFavoriteImages(items, null)).toBe(items);
+  });
+});
+
+describe("withFavoriteSlugs", () => {
+  it("attaches the locale slugs of each product and ignores unknown locales", () => {
+    const out = withFavoriteSlugs(
+      [item(PRODUCT, 1, VARIANT)],
+      [
+        { product_id: PRODUCT, locale: "pt", slug: "mar-azul" },
+        { product_id: PRODUCT, locale: "en", slug: "blue-sea" },
+        { product_id: PRODUCT, locale: "fr", slug: "mer" },
+        { product_id: "other", locale: "pt", slug: "x" },
+      ],
+    );
+    expect(out[0]?.slugs).toEqual({ pt: "mar-azul", en: "blue-sea" });
+  });
+
+  it("leaves slugs empty when the product has none", () => {
+    expect(withFavoriteSlugs([item(PRODUCT, 1, VARIANT)], [])[0]?.slugs).toEqual({});
   });
 });
 

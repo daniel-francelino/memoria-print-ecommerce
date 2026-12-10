@@ -17,6 +17,7 @@ import { Route as siteSitemapDotxmlRouteImport } from './routes/(site)/sitemap[.
 import { Route as AdminAppRouteImport } from './routes/admin/_app'
 import { Route as erpOTokenRouteImport } from './routes/(erp)/o.$token'
 import { Route as sharedSTokenRouteImport } from './routes/(shared)/s.$token'
+import { Route as siteLangIndexRouteImport } from './routes/(site)/$lang.index'
 import { Route as siteStoreLangRouteRouteImport } from './routes/(site)/_store/$lang/route'
 import { Route as AdminsharedAccessDeniedRouteImport } from './routes/admin/(shared)/access-denied'
 import { Route as AdminsharedCallbackRouteImport } from './routes/admin/(shared)/callback'
@@ -186,6 +187,11 @@ const erpOTokenRoute = erpOTokenRouteImport.update({
 const sharedSTokenRoute = sharedSTokenRouteImport.update({
   id: '/(shared)/s/$token',
   path: '/s/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const siteLangIndexRoute = siteLangIndexRouteImport.update({
+  id: '/(site)/$lang/',
+  path: '/$lang/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const siteStoreLangRouteRoute = siteStoreLangRouteRouteImport.update({
@@ -942,6 +948,7 @@ export interface FileRoutesByFullPath {
   '/api/jobs/tick': typeof ApiJobsTickRoute
   '/api/webhooks/gelato': typeof ApiWebhooksGelatoRoute
   '/api/webhooks/stripe': typeof ApiWebhooksStripeRoute
+  '/$lang/': typeof siteLangIndexRoute
   '/$lang/bag': typeof siteStoreLangBagRoute
   '/$lang/checkout': typeof siteStoreLangCheckoutRoute
   '/$lang/thanks': typeof siteStoreLangThanksRoute
@@ -1066,7 +1073,7 @@ export interface FileRoutesByTo {
   '/robots.txt': typeof siteRobotsDottxtRoute
   '/sitemap.xml': typeof siteSitemapDotxmlRoute
   '/': typeof siteIndexRoute
-  '/$lang': typeof siteStoreLangRouteRouteWithChildren
+  '/$lang': typeof siteLangIndexRoute
   '/o/$token': typeof erpOTokenRoute
   '/s/$token': typeof sharedSTokenRoute
   '/admin/access-denied': typeof AdminsharedAccessDeniedRoute
@@ -1222,6 +1229,7 @@ export interface FileRoutesById {
   '/api/jobs/tick': typeof ApiJobsTickRoute
   '/api/webhooks/gelato': typeof ApiWebhooksGelatoRoute
   '/api/webhooks/stripe': typeof ApiWebhooksStripeRoute
+  '/(site)/$lang/': typeof siteLangIndexRoute
   '/(site)/_store/$lang/bag': typeof siteStoreLangBagRoute
   '/(site)/_store/$lang/checkout': typeof siteStoreLangCheckoutRoute
   '/(site)/_store/$lang/thanks': typeof siteStoreLangThanksRoute
@@ -1364,6 +1372,7 @@ export interface FileRouteTypes {
     | '/api/jobs/tick'
     | '/api/webhooks/gelato'
     | '/api/webhooks/stripe'
+    | '/$lang/'
     | '/$lang/bag'
     | '/$lang/checkout'
     | '/$lang/thanks'
@@ -1643,6 +1652,7 @@ export interface FileRouteTypes {
     | '/api/jobs/tick'
     | '/api/webhooks/gelato'
     | '/api/webhooks/stripe'
+    | '/(site)/$lang/'
     | '/(site)/_store/$lang/bag'
     | '/(site)/_store/$lang/checkout'
     | '/(site)/_store/$lang/thanks'
@@ -1784,6 +1794,7 @@ export interface RootRouteChildren {
   ApiJobsTickRoute: typeof ApiJobsTickRoute
   ApiWebhooksGelatoRoute: typeof ApiWebhooksGelatoRoute
   ApiWebhooksStripeRoute: typeof ApiWebhooksStripeRoute
+  siteLangIndexRoute: typeof siteLangIndexRoute
   siteAccountGoogleCallbackRoute: typeof siteAccountGoogleCallbackRoute
 }
 
@@ -1843,6 +1854,13 @@ declare module '@tanstack/react-router' {
       path: '/s/$token'
       fullPath: '/s/$token'
       preLoaderRoute: typeof sharedSTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/(site)/$lang/': {
+      id: '/(site)/$lang/'
+      path: '/$lang'
+      fullPath: '/$lang/'
+      preLoaderRoute: typeof siteLangIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/(site)/_store/$lang': {
@@ -3081,6 +3099,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiJobsTickRoute: ApiJobsTickRoute,
   ApiWebhooksGelatoRoute: ApiWebhooksGelatoRoute,
   ApiWebhooksStripeRoute: ApiWebhooksStripeRoute,
+  siteLangIndexRoute: siteLangIndexRoute,
   siteAccountGoogleCallbackRoute: siteAccountGoogleCallbackRoute,
 }
 export const routeTree = rootRouteImport

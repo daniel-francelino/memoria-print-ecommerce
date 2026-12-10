@@ -109,6 +109,44 @@ describe("recordRender", () => {
     }
   });
 
+  it("resolves the product id of a slug path in the background", async () => {
+    const rpc = okRpc();
+    const resolve = vi.fn(async () => PRODUCT);
+    recordRender(get("https://shop.test/en/print/blue-sea"), html(), rpc, resolve);
+    await flush();
+    expect(resolve).toHaveBeenCalledWith({ language: "en", slug: "blue-sea" });
+    expect(rpc.mock.calls[0]?.[1]).toMatchObject({ p_kind: "product", p_product: PRODUCT });
+  });
+
+  it("counts the view without an id when the slug lookup fails or finds nothing", async () => {
+    const failing = okRpc();
+    recordRender(
+      get("https://shop.test/en/print/blue-sea"),
+      html(),
+      failing,
+      vi.fn(async () => {
+        throw new Error("lookup");
+      }),
+    );
+    const unknown = okRpc();
+    recordRender(
+      get("https://shop.test/en/print/nope"),
+      html(),
+      unknown,
+      vi.fn(async () => null),
+    );
+    await flush();
+    expect(failing.mock.calls[0]?.[1]).toMatchObject({ p_kind: "product", p_product: null });
+    expect(unknown.mock.calls[0]?.[1]).toMatchObject({ p_kind: "product", p_product: null });
+  });
+
+  it("does not look up a legacy uuid path", async () => {
+    const resolve = vi.fn(async () => null);
+    recordRender(get(`https://shop.test/pt/print/${PRODUCT}`), html(), okRpc(), resolve);
+    await flush();
+    expect(resolve).not.toHaveBeenCalled();
+  });
+
   it.each([
     ["PT", "PT"],
     ["T1", "T1"],

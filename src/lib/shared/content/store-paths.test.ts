@@ -98,6 +98,41 @@ describe("path rewrite", () => {
     expect(new Set(account).size).toBe(account.length);
   });
 
+  it("matches the documented account children for every language", () => {
+    const expected: Record<AccountRoute, readonly [string, string, string]> = {
+      [AccountRoute.SignIn]: ["entrar", "sign-in", "entrar"],
+      [AccountRoute.Code]: ["codigo", "code", "codigo"],
+      [AccountRoute.Password]: ["palavra-passe", "password", "contrasena"],
+      [AccountRoute.SignUp]: ["criar", "sign-up", "crear"],
+      [AccountRoute.ForgotPassword]: ["recuperar", "forgot-password", "recuperar"],
+      [AccountRoute.ResetPassword]: ["redefinir", "reset-password", "restablecer"],
+      [AccountRoute.Link]: ["ligar", "link", "vincular"],
+      [AccountRoute.Addresses]: ["moradas", "addresses", "direcciones"],
+      [AccountRoute.Favorites]: ["favoritos", "favorites", "favoritos"],
+      [AccountRoute.Orders]: ["pedidos", "orders", "pedidos"],
+      [AccountRoute.Settings]: ["definicoes", "settings", "ajustes"],
+      [AccountRoute.Email]: ["email", "email", "correo"],
+      [AccountRoute.Delete]: ["eliminar", "delete", "eliminar"],
+      [AccountRoute.Sessions]: ["sessoes", "sessions", "sesiones"],
+      [AccountRoute.Support]: ["apoio", "support", "soporte"],
+      [AccountRoute.New]: ["novo", "new", "nuevo"],
+    };
+    const roots = { pt: "conta", en: "account", es: "cuenta" } as const;
+    for (const child of children) {
+      expect(accountPath("pt", child)).toBe(`/pt/${roots.pt}/${expected[child][0]}`);
+      expect(accountPath("en", child)).toBe(`/en/${roots.en}/${expected[child][1]}`);
+      expect(accountPath("es", child)).toBe(`/es/${roots.es}/${expected[child][2]}`);
+    }
+  });
+
+  it("marks every wrong-language store segment as not found", () => {
+    expect(toInternalPath("/pt/checkout")).toBe("/pt/-/checkout");
+    expect(toInternalPath("/en/pagamento")).toBe("/en/pagamento");
+    expect(toInternalPath("/es/bag")).toBe("/es/-/bag");
+    expect(toInternalPath("/es/conta")).toBe("/es/conta");
+    expect(toInternalPath("/es/cuenta/sign-in")).toBe("/es/-/cuenta/sign-in");
+  });
+
   it("keeps nested and dynamic segments", () => {
     expect(toInternalPath("/pt/conta/pedidos/MP-1")).toBe("/pt/account/orders/MP-1");
     expect(toPublicPath("/pt/account/orders/MP-1")).toBe("/pt/conta/pedidos/MP-1");

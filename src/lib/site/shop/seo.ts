@@ -1,13 +1,18 @@
 import { escapeXml } from "@/lib/shared/content/sitemap";
 import { SUPPORTED_LANGUAGES, type Language } from "@/lib/shared/content/types";
 import { collectionIndexPath, collectionPath, productPath } from "@/lib/site/shop/shop-paths";
-import type { PublicMarket } from "@/lib/site/shop/catalog-types";
+import type {
+  PtProductSlugs,
+  PublicMarket,
+  SitemapProductSlugs,
+} from "@/lib/site/shop/catalog-types";
 
 const SEO_LANGUAGE = "pt";
 export const X_DEFAULT = "x-default";
 export const BRAND_NAME = "Memoria Print";
 export const JSON_LD_TYPE = "application/ld+json";
 export const ROBOTS_NOINDEX_FOLLOW = "noindex,follow";
+export const TRANSLATED_PRODUCT_CONTENT_READY = false;
 const LANGUAGE_PATTERN = /^[A-Za-z]{2,3}/;
 const SCHEMA_CONTEXT = "https://schema.org";
 const DEFAULT_FRACTION_DIGITS = 2;
@@ -29,8 +34,9 @@ export type ShopHead = {
 export type ShopSeoInput = {
   base: string;
   markets: PublicMarket[];
-  productIdsByMarket: Record<string, string[]>;
+  productsByMarket: Record<string, SitemapProductSlugs[]>;
   collectionSlugs: string[];
+  translated?: boolean | undefined;
 };
 export type BreadcrumbLabels = { home: string; collections: string };
 export type JsonLdBreadcrumb = {
@@ -41,10 +47,12 @@ export type JsonLdBreadcrumb = {
 };
 export type JsonLdProduct = {
   base: string;
+  language: Language;
   currency: string;
+  translated?: boolean | undefined;
   product: {
-    id: string;
     name: string;
+    slugs: PtProductSlugs;
     description: string | null;
     variants: { priceCents: number; sku: string }[];
   };
@@ -71,7 +79,7 @@ export const resolveBaseUrl = (
 export const shopUrl = (
   base: string,
   options: {
-    productId?: string | undefined;
+    productSlug?: string | undefined;
     country?: string | null | undefined;
     page?: number | undefined;
     language?: Language | undefined;
@@ -79,8 +87,8 @@ export const shopUrl = (
   },
 ): string => {
   const language = options.language ?? SEO_LANGUAGE;
-  const path = options.productId
-    ? productPath(language, options.productId)
+  const path = options.productSlug
+    ? productPath(language, encodeURIComponent(options.productSlug))
     : options.collectionSlug
       ? collectionPath(language, encodeURIComponent(options.collectionSlug))
       : collectionIndexPath(language);
@@ -102,6 +110,51 @@ export const buildCatalogAlternates = (
   { hreflang: X_DEFAULT, href: shopUrl(base, { collectionSlug }) },
 ];
 
+export const productSlugOf = (slugs: PtProductSlugs, language: Language): string =>
+  slugs[language] ?? slugs.pt;
+
+export const productUrl = (base: string, slugs: PtProductSlugs, language: Language): string =>
+  shopUrl(base, { language, productSlug: productSlugOf(slugs, language) });
+
+export const productSeoLanguage = (language: Language, translated: boolean): Language =>
+  translated ? language : SEO_LANGUAGE;
+
+export const productIndexableLanguages = (slugs: PtProductSlugs, translated: boolean): Language[] =>
+  SUPPORTED_LANGUAGES.filter(
+    (language) => language === SEO_LANGUAGE || (translated && Boolean(slugs[language])),
+  );
+
+export const isProductNoindex = (
+  language: Language,
+  translated: boolean = TRANSLATED_PRODUCT_CONTENT_READY,
+): boolean => !translated && language !== SEO_LANGUAGE;
+
+export const buildProductAlternates = (
+  base: string,
+  slugs: PtProductSlugs,
+  translated: boolean = TRANSLATED_PRODUCT_CONTENT_READY,
+): HreflangLink[] => [
+  ...productIndexableLanguages(slugs, translated).map((language) => ({
+    hreflang: language,
+    href: productUrl(base, slugs, language),
+  })),
+  { hreflang: X_DEFAULT, href: productUrl(base, slugs, SEO_LANGUAGE) },
+];
+
+export const minimalProductSeo = (
+  base: string,
+  language: Language,
+  slug: string,
+  translated: boolean = TRANSLATED_PRODUCT_CONTENT_READY,
+): ShopSeo => ({
+  canonical: shopUrl(base, { language, productSlug: slug }),
+  alternates: [],
+  title: null,
+  description: null,
+  jsonLd: null,
+  noindex: isProductNoindex(language, translated),
+});
+
 export const marketHreflangs = (market: PublicMarket): string[] => {
   const locales = market.locales.length > 0 ? market.locales : [market.defaultLocale];
   const languages = locales.flatMap((locale) => {
@@ -111,15 +164,11 @@ export const marketHreflangs = (market: PublicMarket): string[] => {
   return [...new Set(languages)].map((language) => `${language}-${market.countryCode}`);
 };
 
-export const buildHreflangLinks = (
-  base: string,
-  markets: PublicMarket[],
-  productId?: string,
-): HreflangLink[] => {
+export const buildHreflangLinks = (base: string, markets: PublicMarket[]): HreflangLink[] => {
   const seen = new Set<string>();
   const links: HreflangLink[] = [];
   for (const market of markets) {
-    const href = shopUrl(base, { productId, country: market.countryCode });
+    const href = shopUrl(base, { country: market.countryCode });
     for (const hreflang of marketHreflangs(market)) {
       if (seen.has(hreflang)) continue;
       seen.add(hreflang);
@@ -151,7 +200,11 @@ export const buildProductJsonLd = (input: JsonLdProduct): Record<string, unknown
   if (prices.length === 0) return null;
   const low = Math.min(...prices);
   const high = Math.max(...prices);
-  const url = shopUrl(input.base, { productId: input.product.id });
+  const url = productUrl(
+    input.base,
+    input.product.slugs,
+    productSeoLanguage(input.language, input.translated ?? TRANSLATED_PRODUCT_CONTENT_READY),
+  );
   const offers =
     low === high
       ? {
@@ -182,7 +235,8 @@ export type JsonLdOrganization = { name: string; url: string; sameAs: string[] }
 export type JsonLdItemList = {
   base: string;
   language?: Language | undefined;
-  items: { id: string; name: string }[];
+  translated?: boolean | undefined;
+  items: { slugs: PtProductSlugs; name: string }[];
 };
 
 export const buildOrganizationJsonLd = (input: JsonLdOrganization): Record<string, unknown> => ({
@@ -212,7 +266,14 @@ export const buildItemListJsonLd = (input: JsonLdItemList): Record<string, unkno
       "@type": "ListItem",
       position: index + 1,
       name: item.name,
-      url: shopUrl(input.base, { productId: item.id, language: input.language }),
+      url: productUrl(
+        input.base,
+        item.slugs,
+        productSeoLanguage(
+          input.language ?? SEO_LANGUAGE,
+          input.translated ?? TRANSLATED_PRODUCT_CONTENT_READY,
+        ),
+      ),
     })),
   };
 };
@@ -278,19 +339,19 @@ export const buildShopSitemapEntries = (input: ShopSeoInput): string[] => {
       entries.push(sitemapEntry(shopUrl(input.base, { language, collectionSlug }), links));
     }
   }
-  const owners = new Map<string, PublicMarket[]>();
+  const translated = input.translated ?? TRANSLATED_PRODUCT_CONTENT_READY;
+  const products = new Map<string, PtProductSlugs>();
   for (const market of input.markets) {
-    for (const productId of input.productIdsByMarket[market.id] ?? []) {
-      owners.set(productId, [...(owners.get(productId) ?? []), market]);
+    for (const slugs of input.productsByMarket[market.id] ?? []) {
+      if (slugs.sellable === false) continue;
+      if (!products.has(slugs.pt)) products.set(slugs.pt, slugs);
     }
   }
-  for (const [productId, markets] of owners) {
-    entries.push(
-      sitemapEntry(
-        shopUrl(input.base, { productId }),
-        buildHreflangLinks(input.base, markets, productId),
-      ),
-    );
+  for (const slugs of products.values()) {
+    const links = buildProductAlternates(input.base, slugs, translated);
+    for (const language of productIndexableLanguages(slugs, translated)) {
+      entries.push(sitemapEntry(productUrl(input.base, slugs, language), links));
+    }
   }
   return entries;
 };

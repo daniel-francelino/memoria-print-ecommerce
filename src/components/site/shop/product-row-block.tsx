@@ -3,6 +3,7 @@ import { catalogItemOf } from "@/components/site/shop/listing-card";
 import { StorefrontSkeleton } from "@/components/site/shop/storefront-skeleton";
 import { useOpenListingState } from "@/components/site/shop/use-open-listing";
 import { useShopLanguage } from "@/components/site/shop/use-shop-texts";
+import { useRender } from "@/hooks/site/render/use-render";
 
 const FALLBACK_COUNT = 8;
 
@@ -22,13 +23,14 @@ export function ProductRowBlock({
   fallbackToAll?: boolean;
 }) {
   const language = useShopLanguage();
+  const { site } = useRender();
   const { open, pending } = useOpenListingState(
     productIds.length > 0 ? { productIds } : fallbackToAll ? {} : { featuredOnly: true },
   );
   if (pending) return <StorefrontSkeleton />;
   if (!open) return null;
   const cards = open.listing.items.flatMap((item) => {
-    const card = catalogItemOf(item, language);
+    const card = catalogItemOf(item, language, site.links.productSlugs);
     return card ? [card] : [];
   });
   const items = productIds.length === 0 && fallbackToAll ? cards.slice(0, FALLBACK_COUNT) : cards;

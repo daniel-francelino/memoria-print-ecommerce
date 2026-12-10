@@ -633,6 +633,8 @@ const messages: Record<string, string> = {
   waitlist_purge_invalid: "O limite da limpeza da lista de espera não é válido.",
   cart_purge_invalid: "O limite da limpeza de carrinhos não é válido.",
   cart_immutable: "A identificação do carrinho não pode ser alterada.",
+  product_slug_immutable: "O endereço do produto não pode ser alterado nem removido.",
+  product_slug_locale_invalid: "O idioma do endereço do produto não é válido.",
   cart_market_mismatch: "O país do carrinho não corresponde ao mercado.",
   cart_too_many_lines: "O carrinho atingiu o máximo de itens diferentes.",
   checkout_record_invalid: "Os dados do checkout não são válidos.",

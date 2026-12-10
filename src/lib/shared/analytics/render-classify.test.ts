@@ -4,6 +4,7 @@ import {
   classifyActor,
   classifyCountry,
   classifyRender,
+  productSlugRefOf,
   type RenderInput,
 } from "./render-classify";
 import { RENDER_RULE_VERSION, RenderCountryBucket } from "./render-constants";
@@ -253,6 +254,30 @@ describe("kind, language and ids", () => {
     expect(kind("/pt/print/nope", 404).kind).toBe("not_found");
     expect(kind("/pt/print/nope")).toMatchObject({ kind: "product", productId: null });
     expect(kind("/x", 500).kind).toBe("other");
+  });
+
+  it("classifies a slug path as a product view without an id and keeps the legacy uuid", () => {
+    expect(kind("/en/print/blue-sea")).toMatchObject({
+      kind: "product",
+      language: "en",
+      productId: null,
+    });
+    expect(kind(`/es/print/${PRODUCT.toUpperCase()}`)).toMatchObject({
+      kind: "product",
+      productId: PRODUCT,
+    });
+  });
+
+  it("extracts only a slug reference from a product path", () => {
+    expect(productSlugRefOf(`${SITE}/en/print/Blue-Sea?x=1`)).toEqual({
+      language: "en",
+      slug: "blue-sea",
+    });
+    expect(productSlugRefOf(`${SITE}/pt/print/${PRODUCT}`)).toBeNull();
+    expect(productSlugRefOf(`${SITE}/pt/print/bad%20slug`)).toBeNull();
+    expect(productSlugRefOf(`${SITE}/fr/print/blue-sea`)).toBeNull();
+    expect(productSlugRefOf(`${SITE}/pt/colecao/blue-sea`)).toBeNull();
+    expect(productSlugRefOf("not a url")).toBeNull();
   });
 
   it("nulls an invalid slug and defaults language", () => {

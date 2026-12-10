@@ -102,15 +102,27 @@ export function emptyLink(kind: LinkKind): Link {
   }
 }
 
+export type ProductSlugs = Partial<Record<Language, string>>;
+
 export type LinkContext = {
   pages: Record<string, { paths: Record<Language, string>; anchors: Record<string, string> }>;
   collections: Record<string, { slug: string }>;
+  productSlugs: Record<string, ProductSlugs>;
   catalogPageId: string | null;
   homePageId: string | null;
   whatsapp: string;
   email: string;
   languageInUrl: boolean;
   defaultLanguage: Language;
+};
+
+export const productRefFor = (
+  productSlugs: Record<string, ProductSlugs>,
+  productId: string,
+  lang: Language,
+): string => {
+  const slugs = productSlugs[productId];
+  return slugs?.[lang] || slugs?.pt || productId;
 };
 
 export type ResolvedLink = { href: string; newTab: boolean };
@@ -158,7 +170,10 @@ export function resolveLink(
     }
     case "product":
       return link.productId
-        ? { href: productPath(lang, link.productId), newTab: Boolean(link.newTab) }
+        ? {
+            href: productPath(lang, productRefFor(ctx.productSlugs, link.productId, lang)),
+            newTab: Boolean(link.newTab),
+          }
         : null;
     case "bag":
       return { href: bagPath(lang), newTab: Boolean(link.newTab) };

@@ -1,3 +1,4 @@
+import { SUPPORTED_LANGUAGES } from "@/lib/shared/language";
 import type { PublishedSite } from "@/lib/shared/content/types";
 import { ServiceRpc } from "@/lib/shared/supabase/service.server";
 import type { AccountOrdersDeps } from "@/lib/site/shop/account/account-orders";
@@ -20,6 +21,7 @@ import {
 } from "@/lib/site/shop/account/account-favorites-types";
 import { imageOf } from "@/lib/site/shop/showcase-join";
 
+const SLUG_LOCALES: readonly string[] = SUPPORTED_LANGUAGES;
 const HOUR = "1 hour";
 const SCOPE_READ = "acct-fav";
 const SCOPE_WRITE = "acct-fav-set";
@@ -123,12 +125,26 @@ export const runListAccountFavorites = async (
     return {
       ok: true,
       currency: parsed.data.currency,
-      items: parsed.data.items.map((row) => ({ ...row, image: null })),
+      items: parsed.data.items.map((row) => ({ ...row, image: null, slugs: {} })),
     };
   } catch {
     deps.fail(AccountFavoritesFailure.ListFailed);
     return listFailure();
   }
+};
+
+export type FavoriteSlugRow = { product_id: string; locale: string; slug: string };
+
+export const withFavoriteSlugs = (
+  items: FavoriteItem[],
+  rows: readonly FavoriteSlugRow[],
+): FavoriteItem[] => {
+  const byProduct = new Map<string, FavoriteItem["slugs"]>();
+  for (const row of rows) {
+    if (!SLUG_LOCALES.some((locale) => locale === row.locale)) continue;
+    byProduct.set(row.product_id, { ...byProduct.get(row.product_id), [row.locale]: row.slug });
+  }
+  return items.map((item) => ({ ...item, slugs: byProduct.get(item.productId) ?? {} }));
 };
 
 export const withFavoriteImages = (

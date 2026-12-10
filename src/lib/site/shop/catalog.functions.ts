@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { DEFAULT_LANGUAGE_CODE } from "@/lib/shared/language";
 import { fail, parseOutput, type Result } from "@/lib/shared/server-utils";
 import { getSupabaseAnonClient } from "@/lib/shared/supabase/anon";
 import { clientIp } from "@/lib/site/shop/cart-cookie";
@@ -9,22 +10,26 @@ import {
   catalogRequestSchema,
   listingRequestSchema,
   productRequestSchema,
+  productSlugRowsSchema,
+  productSlugsRequestSchema,
   publicCurrenciesSchema,
   publicMarketsSchema,
   shopProductSchema,
   type CatalogItem,
   type CatalogPage,
+  type ProductSlugs,
   type PublicCurrency,
   type PublicMarket,
   type ShopListing,
   type ShopProduct,
+  type SitemapProductSlugs,
 } from "@/lib/site/shop/catalog-types";
 import { readCached } from "@/lib/site/public/published-read";
 import { hashIp } from "@/lib/site/shop/ip-hash";
 import { allowed } from "@/lib/site/shop/rate-limit";
 import { buildListing, withCatalogImages, withProductImages } from "@/lib/site/shop/showcase-join";
 
-const UNAVAILABLE_MESSAGE = "Indisponível no momento. Tente novamente mais tarde.";
+export const UNAVAILABLE_MESSAGE = "Indisponível de momento. Tente novamente mais tarde.";
 const CACHE_TTL_MS = 30_000;
 const CACHE_MAX_ENTRIES = 200;
 
@@ -94,6 +99,7 @@ export const getShopCatalog = createServerFn({ method: "GET" })
         search?.toLowerCase(),
         data.limit,
         data.offset,
+        data.locale,
       ]),
       async () => {
         const { data: raw, error } = await getSupabaseAnonClient().rpc("shop_catalog", {
@@ -102,6 +108,7 @@ export const getShopCatalog = createServerFn({ method: "GET" })
           p_limit: data.limit,
           p_offset: data.offset,
           p_currency: data.currency ?? null,
+          p_locale: data.locale,
         });
         if (error) return fail(error, UNAVAILABLE_MESSAGE);
         const parsed = parseOutput(catalogPageSchema, raw, UNAVAILABLE_MESSAGE);
@@ -116,12 +123,19 @@ export const getShopProduct = createServerFn({ method: "GET" })
   .validator(productRequestSchema)
   .handler(({ data }): Promise<Result<{ detail: ShopProduct }>> =>
     readThrough(
-      JSON.stringify(["product", data.marketId, data.currency ?? null, data.productId]),
+      JSON.stringify([
+        "product",
+        data.marketId,
+        data.currency ?? null,
+        data.productId,
+        data.locale,
+      ]),
       async () => {
         const { data: raw, error } = await getSupabaseAnonClient().rpc("shop_product", {
           p_market: data.marketId,
           p_product: data.productId,
           p_currency: data.currency ?? null,
+          p_locale: data.locale,
         });
         if (error) return fail(error, UNAVAILABLE_MESSAGE);
         const parsed = parseOutput(shopProductSchema, raw, UNAVAILABLE_MESSAGE);
@@ -133,6 +147,37 @@ export const getShopProduct = createServerFn({ method: "GET" })
           : parsed;
       },
     ),
+  );
+
+export const getShopProductSlugs = createServerFn({ method: "GET" })
+  .validator(productSlugsRequestSchema)
+  .handler(({ data }): Promise<Result<{ products: Record<string, SitemapProductSlugs> }>> =>
+    readThrough(JSON.stringify(["product-slugs", data.marketId]), async () => {
+      const { data: raw, error } = await getSupabaseAnonClient().rpc("shop_product_slugs", {
+        p_market: data.marketId,
+      });
+      if (error) return fail(error, UNAVAILABLE_MESSAGE);
+      const parsed = parseOutput(productSlugRowsSchema, raw, UNAVAILABLE_MESSAGE);
+      if (!parsed.ok) return parsed;
+      const grouped = new Map<string, ProductSlugs>();
+      const sellable = new Map<string, boolean>();
+      for (const row of parsed.value) {
+        grouped.set(row.product_id, { ...grouped.get(row.product_id), [row.locale]: row.slug });
+        if (row.sellable !== undefined) {
+          sellable.set(row.product_id, (sellable.get(row.product_id) ?? true) && row.sellable);
+        }
+      }
+      const products: Record<string, SitemapProductSlugs> = {};
+      for (const [id, slugs] of grouped) {
+        if (!slugs.pt) continue;
+        const flag = sellable.get(id);
+        products[id] =
+          flag === undefined
+            ? { ...slugs, pt: slugs.pt }
+            : { ...slugs, pt: slugs.pt, sellable: flag };
+      }
+      return { ok: true, products };
+    }),
   );
 
 const LISTING_MAX_PAGES = 10;
@@ -150,6 +195,7 @@ const openCatalog = async (
       p_limit: CATALOG_MAX_LIMIT,
       p_offset: page * CATALOG_MAX_LIMIT,
       p_currency: requested,
+      p_locale: DEFAULT_LANGUAGE_CODE,
     });
     if (error) return null;
     const parsed = parseOutput(catalogPageSchema, raw, UNAVAILABLE_MESSAGE);

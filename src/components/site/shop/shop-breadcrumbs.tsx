@@ -55,10 +55,13 @@ export function ShopBreadcrumbs() {
       return [home, collections, ...(entry ? [{ label: entry.name }] : [])];
     }
     if (routeId === ROUTE_PRODUCT) {
+      const ref = params["productId"];
+      const isRef = (id: string) =>
+        id === ref || Object.values(site.links.productSlugs[id] ?? {}).includes(ref ?? "");
       const owner = showcaseCollections(site)?.find((collection) =>
-        collection.prints.some((print) => print.id === params["productId"]),
+        collection.prints.some((print) => isRef(print.id)),
       );
-      const print = owner?.prints.find((item) => item.id === params["productId"]);
+      const print = owner?.prints.find((item) => isRef(item.id));
       const name =
         print?.title[language] ?? (unavailable?.title[language] || unavailable?.title.pt);
       const parent = owner

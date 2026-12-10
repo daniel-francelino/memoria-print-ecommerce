@@ -22,6 +22,7 @@ const WHITESPACE = /\s+/g;
 const NO_LINK_TARGETS: LinkContext = {
   pages: {},
   collections: {},
+  productSlugs: {},
   catalogPageId: null,
   homePageId: null,
   whatsapp: "",

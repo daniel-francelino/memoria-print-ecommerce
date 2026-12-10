@@ -1,5 +1,6 @@
 import { queryOptions, type QueryClient } from "@tanstack/react-query";
 import type { ComponentType } from "@/lib/shared/content/blocks";
+import { DEFAULT_LANGUAGE_CODE, type Language } from "@/lib/shared/language";
 import { errorLabel, logError } from "@/lib/shared/logger";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { CATALOG_DEFAULT_LIMIT, type ListingRequest } from "@/lib/site/shop/catalog-types";
@@ -30,9 +31,14 @@ export const shopMarketsQuery = queryOptions({
   },
 });
 
-export const shopCatalogQuery = (marketId: string, page: number, currency: string | null = null) =>
+export const shopCatalogQuery = (
+  marketId: string,
+  page: number,
+  currency: string | null = null,
+  locale: Language = DEFAULT_LANGUAGE_CODE,
+) =>
   queryOptions({
-    queryKey: [QueryKey.ShopCatalog, marketId, page, currency],
+    queryKey: [QueryKey.ShopCatalog, marketId, page, currency, locale],
     queryFn: async () => {
       const result = await getShopCatalog({
         data: {
@@ -40,6 +46,7 @@ export const shopCatalogQuery = (marketId: string, page: number, currency: strin
           currency,
           limit: CATALOG_DEFAULT_LIMIT,
           offset: (page - 1) * CATALOG_DEFAULT_LIMIT,
+          locale,
         },
       });
       if (!result.ok) throw new Error(result.message);
@@ -51,11 +58,12 @@ export const shopProductQuery = (
   marketId: string,
   productId: string,
   currency: string | null = null,
+  locale: Language = DEFAULT_LANGUAGE_CODE,
 ) =>
   queryOptions({
-    queryKey: [QueryKey.ShopProduct, marketId, productId, currency],
+    queryKey: [QueryKey.ShopProduct, marketId, productId, currency, locale],
     queryFn: async () => {
-      const result = await getShopProduct({ data: { marketId, productId, currency } });
+      const result = await getShopProduct({ data: { marketId, productId, currency, locale } });
       if (!result.ok) throw new Error(result.message);
       return result.detail;
     },
@@ -79,10 +87,13 @@ export const prefetchProduct = async (
   queryClient: QueryClient,
   country: string | undefined,
   productId: string,
+  locale: Language = DEFAULT_LANGUAGE_CODE,
 ): Promise<void> => {
   try {
     const market = await marketOf(queryClient, country);
-    if (market) await queryClient.ensureQueryData(shopProductQuery(market.id, productId));
+    if (market) {
+      await queryClient.ensureQueryData(shopProductQuery(market.id, productId, null, locale));
+    }
   } catch (error) {
     logError("shop product prefetch failed", errorLabel(error));
   }

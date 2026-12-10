@@ -88,7 +88,7 @@ export function ProductCard({
       <div className="relative">
         <Link
           to="/$lang/product/$productId"
-          params={{ lang, productId: item.id }}
+          params={{ lang, productId: item.slug }}
           search={{ country }}
           aria-label={item.name}
           className="block rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -115,7 +115,7 @@ export function ProductCard({
         ) : (
           <Link
             to="/$lang/product/$productId"
-            params={{ lang, productId: item.id }}
+            params={{ lang, productId: item.slug }}
             search={{ country }}
             aria-label={texts.card.chooseOptionsFor(item.name)}
             className={overlayClass}
@@ -128,7 +128,7 @@ export function ProductCard({
         <h2 className="font-display text-lg leading-snug text-tinta">
           <Link
             to="/$lang/product/$productId"
-            params={{ lang, productId: item.id }}
+            params={{ lang, productId: item.slug }}
             search={{ country }}
             className="rounded-sm hover:text-terracota-escura focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >

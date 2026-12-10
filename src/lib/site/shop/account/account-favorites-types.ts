@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { shopImageSchema } from "@/lib/site/shop/catalog-types";
+import { productSlugsSchema, shopImageSchema } from "@/lib/site/shop/catalog-types";
 
 export const ACCOUNT_FAVORITES_MAX = 50;
 
@@ -55,6 +55,7 @@ export type FavoriteRow = z.infer<typeof favoriteRowSchema>;
 
 export const favoriteItemSchema = favoriteRowSchema.extend({
   image: shopImageSchema.nullable(),
+  slugs: productSlugsSchema,
 });
 export type FavoriteItem = z.infer<typeof favoriteItemSchema>;
 

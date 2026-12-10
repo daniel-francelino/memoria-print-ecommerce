@@ -217,6 +217,22 @@ const classifyRoute = (pathname: string, status: number): RouteInfo => {
   return route;
 };
 
+export type ProductSlugRef = { language: string; slug: string };
+
+export const productSlugRefOf = (rawUrl: string): ProductSlugRef | null => {
+  let pathname: string;
+  try {
+    pathname = new URL(rawUrl).pathname;
+  } catch {
+    return null;
+  }
+  const [, language = "", segment = "", ref = ""] = toInternalPath(pathname).split("/");
+  const slug = ref.toLowerCase();
+  if (!isSupportedLanguage(language) || segment !== RouteSegment.Product) return null;
+  if (UUID_PATTERN.test(slug) || !SLUG_PATTERN.test(slug)) return null;
+  return { language, slug };
+};
+
 export const classifyRender = (input: RenderInput): RenderEvent | null => {
   let url: URL;
   try {

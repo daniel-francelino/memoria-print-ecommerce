@@ -1,4 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
+import { useParams } from "@tanstack/react-router";
 import { PackageX } from "lucide-react";
 import { useEffect, useId } from "react";
 import { ProductDescription } from "@/components/site/shop/product-description";
@@ -14,9 +15,11 @@ export function UnavailableProduct({ showcase }: { showcase: ProductShowcase }) 
   const language = useShopLanguage();
   const queryClient = useQueryClient();
   const descriptionId = useId();
+  const { productId: routeRef } = useParams({ strict: false });
   useEffect(() => {
     queryClient.setQueryData([QueryKey.ShopProductShowcase, showcase.id], showcase);
-  }, [queryClient, showcase]);
+    if (routeRef) queryClient.setQueryData([QueryKey.ShopProductShowcase, routeRef], showcase);
+  }, [queryClient, showcase, routeRef]);
   const name = showcase.title[language] || showcase.title.pt;
   const image = showcase.image;
   return (
