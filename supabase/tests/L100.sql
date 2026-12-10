@@ -1,5 +1,5 @@
 -- Usage: docker exec -i supabase_db_memoria-print psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < supabase/tests/L100.sql   (rolls back; ISOLATED/LOCAL DATABASE ONLY, superuser)
--- Needs migrations up to 20270212000400 and the seeded PT market.
+-- Needs migrations up to 20270213000100 and the seeded PT market.
 -- Covers the account gate counters: allowlist, market country, no product, repeat adds up, unknown event and market rejected, table check,
 -- report rows (shop.view only), purge by day, grants.
 begin;
@@ -94,6 +94,11 @@ begin
   perform pg_temp.ok((select (e ->> 'total')::int from jsonb_array_elements(r -> 'rows') e
                        where e ->> 'event' = 'account_gate_done' and e ->> 'country_code' = 'PT') = 1, 'report done');
 
+  delete from public.shop_render_city_daily;
+  delete from public.shop_render_daily;
+  delete from public.shop_render_item_daily;
+  delete from public.shop_bag_country_daily;
+  delete from public.shop_client_event_daily;
   insert into public.shop_analytics_daily (day, event, country_code, language, total)
   values (today - 500, 'account_gate_seen', 'PT', 'und', 3);
   perform pg_temp.ok(public.shop_analytics_purge(100) = 1, 'purge removes the old gate row only');

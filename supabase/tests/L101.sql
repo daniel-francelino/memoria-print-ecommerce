@@ -1,5 +1,5 @@
 -- Usage: psql -v ON_ERROR_STOP=1 -f supabase/tests/L101.sql "$DATABASE_URL"   (rolls back; ISOLATED/LOCAL DATABASE ONLY, superuser)
--- Needs migrations up to 20270213000200. Covers shop_client_event_count (kill switch no-op, strict validation, unknown ids, one upsert, 100 increments),
+-- Needs migrations up to 20270213000300. Covers shop_client_analytics_enabled (follows the switch, grants), shop_client_event_count (kill switch no-op, strict validation, unknown ids, one upsert, 100 increments),
 -- the table (check constraints, column privacy list, RLS, no grants), the grant matrix, shop_client_events_report (shop.view, window, shape),
 -- and shop_analytics_purge over the six tables (13 months, shared batch limit, client table last).
 begin;
@@ -70,7 +70,8 @@ begin
 
   perform pg_temp.ok((select column_default from information_schema.columns where table_name = 'shop_settings' and column_name = 'analytics_client_enabled') = 'false',
                      'kill switch default false');
-  perform pg_temp.ok((select analytics_client_enabled from public.shop_settings limit 1) is false, 'kill switch off in the stored settings row');
+  update public.shop_settings set analytics_client_enabled = false;
+  perform pg_temp.ok(public.shop_client_analytics_enabled() is false, 'flag function is false when the switch is off');
 
   delete from public.shop_client_event_daily;
   perform public.shop_client_event_count('product_view', '', prod, 'PT', 'pt', 1::smallint);
@@ -78,6 +79,13 @@ begin
   perform pg_temp.ok((select count(*) from public.shop_client_event_daily) = 0, 'switch off: no write and no validation error');
 
   update public.shop_settings set analytics_client_enabled = true;
+  perform pg_temp.ok(public.shop_client_analytics_enabled() is true, 'flag function is true when the switch is on');
+  set local role anon;
+  perform pg_temp.ok(public.shop_client_analytics_enabled() is true, 'anon reads the flag');
+  perform pg_temp.owner();
+  set local role authenticated;
+  perform pg_temp.ok(public.shop_client_analytics_enabled() is true, 'authenticated reads the flag');
+  perform pg_temp.owner();
 
   perform public.shop_client_event_count('product_view', '', prod, 'pt', 'PT', 1::smallint);
   perform public.shop_client_event_count('product_view', null, prod, 'PT', 'PT', 1::smallint);
@@ -114,6 +122,10 @@ begin
   perform pg_temp.expect(format('insert into public.shop_client_event_daily (day, event, origin, country_code, rule_version) values (%L, %L, %L, %L, 1)', today, 'bag_view', '', 'pt'), 'new row for relation');
   perform pg_temp.expect(format('insert into public.shop_client_event_daily (day, event, origin, language, country_code, rule_version) values (%L, %L, %L, %L, %L, 1)', today, 'bag_view', '', 'portuguese', 'PT'), 'new row for relation');
   perform pg_temp.expect(format('insert into public.shop_client_event_daily (day, event, origin, country_code, rule_version, total) values (%L, %L, %L, %L, 1, -1)', today, 'bag_view', '', 'PT'), 'new row for relation');
+
+  perform pg_temp.expect(format('insert into public.shop_client_event_daily (day, event, origin, product_id, collection_id, country_code, rule_version) values (%L, %L, %L, %L, %L, %L, 1)', today, 'product_view', '', prod, coll, 'PT'), 'new row for relation');
+  perform pg_temp.expect(format('insert into public.shop_client_event_daily (day, event, origin, product_id, country_code, rule_version) values (%L, %L, %L, %L, %L, 1)', today, 'add_to_bag_click', 'card', null::uuid, 'PT'), 'new row for relation');
+  perform pg_temp.expect(format('insert into public.shop_client_event_daily (day, event, origin, collection_id, country_code, rule_version) values (%L, %L, %L, %L, %L, 1)', today, 'collection_view', '', null::uuid, 'PT'), 'new row for relation');
 
   select array_agg(column_name::text order by ordinal_position) into cols
     from information_schema.columns where table_schema = 'public' and table_name = 'shop_client_event_daily';
@@ -187,6 +199,12 @@ begin
   perform pg_temp.ok(public.shop_analytics_purge(10) = 0, 'purge is idempotent');
   perform pg_temp.expect('select public.shop_analytics_purge(0)', 'analytics_purge_invalid');
   perform pg_temp.expect('select public.shop_analytics_purge(5001)', 'analytics_purge_invalid');
+
+  perform pg_temp.ok(has_function_privilege('anon', 'public.shop_client_analytics_enabled()', 'execute')
+                     and has_function_privilege('authenticated', 'public.shop_client_analytics_enabled()', 'execute')
+                     and not has_function_privilege('public', 'public.shop_client_analytics_enabled()', 'execute'), 'flag function grants');
+  update public.shop_settings set analytics_client_enabled = false;
+  perform pg_temp.ok(public.shop_client_analytics_enabled() is false, 'flag function follows the switch back to off');
 
   foreach sig in array array['shop_client_event_count(text,text,uuid,text,text,smallint)', 'shop_analytics_purge(integer)'] loop
     perform pg_temp.ok(has_function_privilege('service_role', 'public.' || sig, 'execute'), sig || ' service_role');
